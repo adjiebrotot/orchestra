@@ -532,8 +532,15 @@ seat have no melody. The stars of a part come from its moments per second (`STAR
   moment before keeps the lead, so that a melody stays in one seat. Else the highest pitch leads.
 - The lane follows the contour of the lead pitches: a higher pitch moves to the right, a lower
   pitch to the left, and the same pitch keeps its lane.
-- A long note gives a hold (`holdMinSec`). On "Hard", a moment on a beat with a wide span gives a
-  chord of two lanes, with the second gem from the lowest seat.
+- Each gem is a tap, a hold, or a roll (`NoteKind`). A long note of the lead seat gives a hold:
+  at least `holdMinBeats`, or `HOLD_LONG_SEC` at a slow tempo, and at most `HOLD_MAX_SEC`. On
+  "Easy" and "Medium", a hold hides the moments to its end. On "Hard", these moments stay as taps
+  in the other lanes (`tapsUnderHolds`), so that the user holds one lane and taps the others.
+- A fast run of the lead seat gives a roll: a tremolo, a trill, or a fast scale (`ROLL_GAP_SEC`).
+  The user taps the lane fast to the end of the roll. A roll hides the moments to its end, and
+  the next roll comes after at least `ROLL_REST_SEC`.
+- A moment with a wide span gives a chord of two lanes on the downbeats of "Medium" and on each
+  beat of "Hard" (`chords`). The second gem comes from the lowest seat.
 - Each fourth phrase is a gold phrase (`GOLD_EVERY`).
 
 **Judge.** `Performance` of `game/judge.ts` gets the song time of each event, and reads no clock.
@@ -541,7 +548,9 @@ seat have no melody. The stars of a part come from its moments per second (`STAR
 add 1 to the multiplier, up to `MAX_MULTIPLIER`. A gold phrase with no miss fills a quarter of the
 spotlight. From `SPOTLIGHT_MIN`, Space or the spotlight button starts it: it doubles the points,
 the light of the stage falls on the part, and the camera moves closer. The grade comes from the
-accuracy (`gradeOf()`).
+accuracy (`gradeOf()`). A hold gives points for each second that the user holds it, and an early
+release breaks its tail with no miss. Each tap of a roll gives points, and the roll gets its
+result at its end from the share of its `taps` (`ROLL_SHARES`).
 
 **Sound.** The music plays from the score, so a hit needs no sound of its own and has no latency.
 A miss silences the seat of its note until the next hit of that seat, for at most
@@ -556,10 +565,13 @@ the browser (2.7).
 phone gets a higher and wider camera. The lanes stand between the conductor and the camera
 (`FIELD` of `game/note-field.ts`). A gem starts at the heads of its seat with a flash, flies in an
 arc to the far end of its lane, and slides down the lane in the last `LANE_SHARE` of its time.
-The stage scene draws the notes, the pads, the beams, and the sparks on its own canvas, in a last
-pass with the camera of the frame and no post effects (`StageScene.render()`), so that they stay
-sharp. The scene of the game has no letterbox (`StageSceneOptions.letterbox`). The DOM shows the
-texts: the result, the combo, the multiplier, and the banners.
+The tail of a hold glows while the user holds it, and sparks rise from its pad. A roll has a wide
+band with one stripe for each tap, and its head waits on the pad to its end. The flight part of a
+tail or a band fades toward the seat. The stage scene draws the notes, the pads, the beams, and the
+sparks on its own canvas, in a last pass with the camera of the frame and no post effects
+(`StageScene.render()`), so that they stay sharp. The scene of the game has no letterbox
+(`StageSceneOptions.letterbox`). The DOM shows the texts: the result, the taps of a roll, the
+combo, the multiplier, and the banners.
 
 **Input.** The keys D, F, J, and K, or the arrow keys, press the lanes. On a touch screen, the
 lower part of the screen holds the four touch areas, and the outer lanes reach the edges. A hidden
