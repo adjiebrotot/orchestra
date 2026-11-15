@@ -260,6 +260,37 @@ export function glowTexture(): CanvasTexture {
 }
 
 /**
+ * Makes the texture of a star flare: four thin soft rays and a bright core, for the glints on the
+ * gems and the flares of a hit (design 2.9). The material gives it its color.
+ *
+ * @returns The texture.
+ */
+export function starTexture(): CanvasTexture {
+  const size = 128;
+  const half = size / 2;
+  const [canvas, g] = textureCanvas(size, size);
+  const core = g.createRadialGradient(half, half, 0, half, half, half * 0.42);
+  core.addColorStop(0, 'rgba(255, 255, 255, 1)');
+  core.addColorStop(0.3, 'rgba(255, 255, 255, 0.5)');
+  core.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  g.fillStyle = core;
+  g.fillRect(0, 0, size, size);
+  for (const [w, h] of [
+    [half, 3.2],
+    [3.2, half],
+  ] as const) {
+    const ray = g.createRadialGradient(half, half, 0, half, half, half);
+    ray.addColorStop(0, 'rgba(255, 255, 255, 1)');
+    ray.addColorStop(1, 'rgba(255, 255, 255, 0)');
+    g.fillStyle = ray;
+    g.beginPath();
+    g.ellipse(half, half, w, h, 0, 0, Math.PI * 2);
+    g.fill();
+  }
+  return textureOf(canvas);
+}
+
+/**
  * Makes the texture of a thin ring, for the rings that grow from a pad after a hit.
  *
  * @returns The texture.

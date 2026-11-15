@@ -6,8 +6,6 @@ import {
   Mesh,
   MeshBasicMaterial,
   NormalBlending,
-  Points,
-  PointsMaterial,
   Scene,
   Sprite,
   SpriteMaterial,
@@ -19,6 +17,7 @@ import type { Beat } from '../score/types.ts';
 import { LANE_COUNTS } from './chart.ts';
 import type { Chart, ChartNote } from './chart.ts';
 import type { Performance, PlayEvent } from './judge.ts';
+import { Particles } from './particles.ts';
 import {
   ACCENT,
   DANGER,
@@ -29,6 +28,7 @@ import {
   glowTexture,
   padTexture,
   ringTexture,
+  starTexture,
 } from './textures.ts';
 
 /**
@@ -66,13 +66,35 @@ const GEM_SHARE = 0.84;
 const PALETTES = { four: [0, 1, 2, 3], two: [0, 3] } as const;
 
 /** The largest number of each pool. */
-const POOL = { gems: 96, flashes: 32, rings: 16, sparks: 600, quads: 900 } as const;
-
-/** The gravity of the sparks, in meters per second squared. */
-const GRAVITY = 5.5;
+const POOL = {
+  gems: 96,
+  flashes: 32,
+  rings: 16,
+  flares: 16,
+  sparks: 900,
+  glitter: 700,
+  quads: 1600,
+} as const;
 
 /** The ages of the effects, in seconds. */
-const LIFE = { beam: 0.28, ring: 0.38, flash: 0.55, miss: 0.25, pulse: 0.14 } as const;
+const LIFE = {
+  beam: 0.28,
+  ring: 0.38,
+  flash: 0.55,
+  miss: 0.25,
+  pulse: 0.14,
+  flare: 0.42,
+  laneFlash: 0.24,
+} as const;
+
+/** The length of the comet trail behind a gem, as a share of the time from the seat to the pad. */
+const TRAIL_SHARE = 0.12;
+
+/** The glitter that each gem sheds in each second, in its flight and in its lane. */
+const GLITTER_PER_SEC = 12;
+
+/** The time constant of the bounce of the gems at each beat, in song seconds. */
+const BEAT_BOUNCE_SEC = 0.12;
 
 /** The sparks of each second at the pad of a held hold note. */
 const HOLD_SPARKS_PER_SEC = 36;
@@ -114,7 +136,24 @@ const scratch = {
   d: new Vector3(),
   e: new Vector3(),
   f: new Vector3(),
+  g: new Vector3(),
 };
+
+/**
+ * Gives the level direction across a path between two points: to the right of a gem that slides
+ * down a lane, and across the arc of a flight from a seat at the side.
+ *
+ * @param from The near point.
+ * @param to The far point.
+ * @param out The direction, which the function writes.
+ * @returns `out`, a unit vector.
+ */
+function sideOf(from: Vector3, to: Vector3, out: Vector3): Vector3 {
+  const dx = to.x - from.x;
+  const dz = to.z - from.z;
+  const length = Math.hypot(dx, dz);
+  return length < 1e-5 ? out.set(1, 0, 0) : out.set(-dz / length, 0, dx / length);
+}
 
 /**
  * Gives the linear values of a CSS color, for the vertex colors.
@@ -282,21 +321,24 @@ export class NoteField {
   readonly #glows: readonly Sprite[];
   readonly #flashSprites: readonly Sprite[];
   readonly #ringSprites: readonly Sprite[];
+  /** The star glint on each gem. */
+  readonly #glints: readonly Sprite[];
+  readonly #flareSprites: readonly Sprite[];
   readonly #lanes = new QuadBatch(NormalBlending, 0);
   readonly #light = new QuadBatch(AdditiveBlending, 6);
-  readonly #sparks: Points;
-  readonly #sparkPositions: Float32Array;
-  readonly #sparkColors: Float32Array;
-  readonly #sparkVelocity: Float32Array;
-  readonly #sparkLife: Float32Array;
-  readonly #sparkAge: Float32Array;
-  readonly #sparkColor: Color[] = [];
-  #sparkCount = 0;
+  /** The sparks of the hits, which fly up and fall. */
+  readonly #sparks: Particles;
+  /** The fine glitter that the gems shed, which floats and twinkles. */
+  readonly #glitter: Particles;
   readonly #flashes: Effect[] = [];
   readonly #rings: Effect[] = [];
+  /** The star flares of the hits. */
+  readonly #flares: Effect[] = [];
   /** The time and the strength of the last beam of each lane. */
   readonly #beams: readonly { startMs: number; level: number }[];
   readonly #missMs: number[];
+  /** The time and the strength of the last flash along each lane. */
+  readonly #laneFlashes: readonly { startMs: number; level: number }[];
   /** The time of the last tap of a roll in each lane, for the pulse of its head. */
   readonly #pulseMs: number[];
   /** The sparks of each held lane that wait for the next frame. */
@@ -320,6 +362,8 @@ export class NoteField {
   readonly #gemWidth: number;
   /** The linear color of each lane. */
   readonly #laneColors: readonly Color[];
+  /** The color of the glitter of each lane: the color of the lane, lighter. */
+  readonly #glitterColors: readonly Color[];
 
   /**
    * Makes the field around a podium.
@@ -333,7 +377,9 @@ export class NoteField {
     this.#gemWidth = this.#spacing * GEM_SHARE;
     const palette = laneCount === LANE_COUNTS.touch ? PALETTES.two : PALETTES.four;
     this.#laneColors = palette.map((color) => LINEAR.lanes[color] ?? LINEAR.accent);
+    this.#glitterColors = this.#laneColors.map((color) => color.clone().lerp(LINEAR.white, 0.45));
     this.#beams = Array.from({ length: laneCount }, () => ({ startMs: -Infinity, level: 0 }));
+    this.#laneFlashes = Array.from({ length: laneCount }, () => ({ startMs: -Infinity, level: 0 }));
     this.#missMs = Array.from({ length: laneCount }, () => -Infinity);
     this.#pulseMs = Array.from({ length: laneCount }, () => -Infinity);
     this.#holdSparks = new Float32Array(laneCount);
@@ -385,33 +431,21 @@ export class NoteField {
       sprite(glow, AdditiveBlending, 5),
     );
     this.#ringSprites = Array.from({ length: POOL.rings }, () => sprite(ring, AdditiveBlending, 7));
-    this.scene.add(this.#light.mesh);
-
-    this.#sparkPositions = new Float32Array(POOL.sparks * 3);
-    this.#sparkColors = new Float32Array(POOL.sparks * 4);
-    this.#sparkVelocity = new Float32Array(POOL.sparks * 3);
-    this.#sparkLife = new Float32Array(POOL.sparks);
-    this.#sparkAge = new Float32Array(POOL.sparks);
-    const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new BufferAttribute(this.#sparkPositions, 3));
-    geometry.setAttribute('color', new BufferAttribute(this.#sparkColors, 4));
-    this.#sparks = new Points(
-      geometry,
-      new PointsMaterial({
-        map: glow,
-        size: 0.07,
-        sizeAttenuation: true,
-        vertexColors: true,
-        transparent: true,
-        blending: AdditiveBlending,
-        depthTest: false,
-        depthWrite: false,
-        toneMapped: false,
-      }),
+    const star = starTexture();
+    this.#glints = Array.from({ length: POOL.gems }, () => sprite(star, AdditiveBlending, 5));
+    this.#flareSprites = Array.from({ length: POOL.flares }, () =>
+      sprite(star, AdditiveBlending, 7),
     );
-    this.#sparks.frustumCulled = false;
-    this.#sparks.renderOrder = 8;
-    this.scene.add(this.#sparks);
+    this.scene.add(this.#light.mesh);
+    this.#sparks = new Particles(
+      { max: POOL.sparks, size: 0.07, gravity: 5.5, drag: 0, twinkle: false, renderOrder: 8 },
+      glow,
+    );
+    this.#glitter = new Particles(
+      { max: POOL.glitter, size: 0.055, gravity: 0.3, drag: 1.6, twinkle: true, renderOrder: 8 },
+      glow,
+    );
+    this.scene.add(this.#sparks.points, this.#glitter.points);
   }
 
   /**
@@ -459,7 +493,12 @@ export class NoteField {
     this.#lastSongSec = -Infinity;
     this.#flashes.length = 0;
     this.#rings.length = 0;
-    this.#sparkCount = 0;
+    this.#flares.length = 0;
+    this.#sparks.clear();
+    this.#glitter.clear();
+    for (const flash of this.#laneFlashes) {
+      flash.startMs = -Infinity;
+    }
     this.#spotlightMs = null;
     for (const beam of this.#beams) {
       beam.startMs = -Infinity;
@@ -489,9 +528,20 @@ export class NoteField {
           beam.level = level;
         }
         const pad = this.#pads[event.lane];
+        const flash = this.#laneFlashes[event.lane];
+        if (flash) {
+          flash.startMs = nowMs;
+          flash.level = level;
+        }
         if (pad) {
-          this.#rings.push({ startMs: nowMs, position: [pad.x, pad.y, pad.z], color, strong });
-          this.#spray(pad, strong ? 26 : 14, color, 1);
+          const position: Vec3 = [pad.x, pad.y, pad.z];
+          this.#rings.push({ startMs: nowMs, position, color, strong });
+          this.#flares.push({ startMs: nowMs, position, color, strong });
+          if (this.#flares.length > POOL.flares) {
+            this.#flares.shift();
+          }
+          this.#spray(pad, strong ? 30 : 16, color, strong ? 1.15 : 0.95);
+          this.#sprinkle(position, strong ? 14 : 6, color, 0.9);
         }
         break;
       }
@@ -563,19 +613,35 @@ export class NoteField {
    * @param power The factor of the speed.
    */
   #spray(at: Vector3, count: number, color: Color, power: number): void {
-    for (let n = 0; n < count && this.#sparkCount < POOL.sparks; n++) {
-      const i = this.#sparkCount++;
+    for (let n = 0; n < count && !this.#sparks.full; n++) {
       const angle = Math.random() * Math.PI * 2;
       const out = (0.4 + Math.random() * 0.9) * power;
-      this.#sparkPositions[i * 3] = at.x + (Math.random() - 0.5) * 0.2;
-      this.#sparkPositions[i * 3 + 1] = at.y;
-      this.#sparkPositions[i * 3 + 2] = at.z + (Math.random() - 0.5) * 0.1;
-      this.#sparkVelocity[i * 3] = Math.cos(angle) * out;
-      this.#sparkVelocity[i * 3 + 1] = (1.6 + Math.random() * 1.8) * power;
-      this.#sparkVelocity[i * 3 + 2] = Math.sin(angle) * out * 0.6;
-      this.#sparkLife[i] = 0.45 + Math.random() * 0.4;
-      this.#sparkAge[i] = 0;
-      this.#sparkColor[i] = color;
+      this.#sparks.add(
+        [at.x + (Math.random() - 0.5) * 0.2, at.y, at.z + (Math.random() - 0.5) * 0.1],
+        [Math.cos(angle) * out, (1.6 + Math.random() * 1.8) * power, Math.sin(angle) * out * 0.6],
+        0.45 + Math.random() * 0.4,
+        color,
+      );
+    }
+  }
+
+  /**
+   * Adds glitter at a point: fine sparkles that drift out slowly and twinkle.
+   *
+   * @param at The point.
+   * @param count The number of sparkles.
+   * @param color The color.
+   * @param spread The radius of the drift, in meters.
+   */
+  #sprinkle(at: Vec3, count: number, color: Color, spread: number): void {
+    const r = (): number => (Math.random() - 0.5) * 2;
+    for (let n = 0; n < count && !this.#glitter.full; n++) {
+      this.#glitter.add(
+        [at[0] + r() * 0.06, at[1] + r() * 0.04, at[2] + r() * 0.06],
+        [r() * spread, (0.2 + Math.random() * 0.6) * spread, r() * spread * 0.5],
+        0.5 + Math.random() * 0.5,
+        color,
+      );
     }
   }
 
@@ -631,13 +697,15 @@ export class NoteField {
     const spot = this.#spotlightLevel(frame.nowMs);
     this.#drawLanes(spot);
     this.#drawBeats(frame, spot);
+    this.#drawLaneFlashes(frame.nowMs);
     this.#drawTails(frame);
     this.#drawGems(frame);
     this.#drawPads(frame);
     this.#drawBeams(frame);
     this.#sprayHolds(frame);
     this.#drawEffects(frame.nowMs);
-    this.#moveSparks(frame.dtSec);
+    this.#sparks.step(frame.dtSec);
+    this.#glitter.step(frame.dtSec);
     this.#lanes.end();
     this.#light.end();
   }
@@ -664,6 +732,7 @@ export class NoteField {
       }
       const color = note.gold ? LINEAR.gold : this.#colorOf(note.lane);
       this.#flashes.push({ startMs: frame.nowMs, position: seat, color, strong: note.gold });
+      this.#sprinkle(seat, note.gold ? 12 : 7, color, 0.7);
       if (this.#flashes.length > POOL.flashes) {
         this.#flashes.shift();
       }
@@ -828,12 +897,13 @@ export class NoteField {
       const s1 = from + ((to - from) * (s + 1)) / steps;
       this.#pathPoint(note, s0, point);
       this.#pathPoint(note, s1, next);
+      const side = sideOf(point, next, scratch.g);
       const w0 = half * this.#gemScale(s0);
       const w1 = half * this.#gemScale(s1);
-      a.set(point.x - w0, point.y, point.z);
-      b.set(point.x + w0, point.y, point.z);
-      c.set(next.x + w1, next.y, next.z);
-      d.set(next.x - w1, next.y, next.z);
+      a.copy(point).addScaledVector(side, -w0);
+      b.copy(point).addScaledVector(side, w0);
+      c.copy(next).addScaledVector(side, w1);
+      d.copy(next).addScaledVector(side, -w1);
       const alpha0 = (nearAlpha + (farAlpha - nearAlpha) * (s / steps)) * flightFade(s0);
       const alpha1 = (nearAlpha + (farAlpha - nearAlpha) * ((s + 1) / steps)) * flightFade(s1);
       batch.quad(a, b, c, d, color, alpha0, alpha1);
@@ -955,7 +1025,8 @@ export class NoteField {
    * @param frame The state of the frame.
    */
   #drawGems(frame: FieldFrame): void {
-    const { chart, performance, songSec, lookAheadSec } = frame;
+    const { chart, performance, songSec, lookAheadSec, nowMs } = frame;
+    const bounce = 1 + this.#beatBounce(frame);
     let used = 0;
     for (let i = this.#firstVisible(frame); i < chart.notes.length && used < POOL.gems; i++) {
       const note = chart.notes[i];
@@ -975,8 +1046,9 @@ export class NoteField {
       }
       const gem = this.#gems[used];
       const glow = this.#glows[used];
+      const glint = this.#glints[used];
       used++;
-      if (!gem || !glow) {
+      if (!gem || !glow || !glint) {
         continue;
       }
       const texture = this.#textureOf(note, result === 'miss');
@@ -986,7 +1058,8 @@ export class NoteField {
       this.#pathPoint(note, at, gem.position);
       const pulseAge = (frame.nowMs - (this.#pulseMs[note.lane] ?? -Infinity)) / 1000;
       const pulse = rolling && pulseAge < LIFE.pulse ? 1 + 0.3 * (1 - pulseAge / LIFE.pulse) : 1;
-      const scale = this.#gemScale(at) * pulse;
+      const pending = result === null;
+      const scale = this.#gemScale(at) * pulse * (pending ? bounce : 1);
       const padX = (GEM_TEXTURE.width / (GEM_TEXTURE.width - 2 * GEM_TEXTURE.pad)) * this.#gemWidth;
       gem.scale.set(padX * scale, padX * scale * 0.5, 1);
       const enter = Math.min(1, (1 - at) * 8);
@@ -998,16 +1071,144 @@ export class NoteField {
       glow.material.color.copy(note.gold ? LINEAR.gold : this.#colorOf(note.lane));
       glow.material.opacity = result === 'miss' ? 0 : 0.5 * enter * past;
       glow.visible = true;
+      const color = note.gold ? LINEAR.gold : this.#colorOf(note.lane);
+      this.#drawGlint(glint, gem.position, scale, i, nowMs, pending ? enter * past : 0);
+      if (pending && note.kind === 'tap' && at > 0) {
+        this.#trail(note, at, color);
+      }
+      const rate = GLITTER_PER_SEC * (note.gold ? 2 : 1);
+      if (pending && at > 0 && Math.random() < frame.dtSec * rate) {
+        const sparkle = note.gold ? LINEAR.gold : (this.#glitterColors[note.lane] ?? LINEAR.white);
+        const { x, y, z } = gem.position;
+        this.#sprinkle([x, y, z], 1, sparkle, 0.25);
+      }
     }
     for (let i = used; i < POOL.gems; i++) {
-      const gem = this.#gems[i];
-      const glow = this.#glows[i];
-      if (gem) {
-        gem.visible = false;
+      for (const sprite of [this.#gems[i], this.#glows[i], this.#glints[i]]) {
+        if (sprite) {
+          sprite.visible = false;
+        }
       }
-      if (glow) {
-        glow.visible = false;
+    }
+  }
+
+  /**
+   * Gives the bounce of the gems at the last beat: a short swell that dies away, stronger on a
+   * downbeat, so that the gems move with the music (design 2.9).
+   *
+   * @param frame The state of the frame.
+   * @returns The extra scale, from 0 to about 0.1.
+   */
+  #beatBounce(frame: FieldFrame): number {
+    const { beats, songSec } = frame;
+    let low = 0;
+    let high = beats.length;
+    while (low < high) {
+      const mid = (low + high) >> 1;
+      if ((beats[mid]?.timeSec ?? Infinity) <= songSec) {
+        low = mid + 1;
+      } else {
+        high = mid;
       }
+    }
+    const beat = beats[low - 1];
+    if (!beat) {
+      return 0;
+    }
+    const strength = beat.indexInBar === 0 ? 0.1 : 0.055;
+    return strength * Math.exp(-(songSec - beat.timeSec) / BEAT_BOUNCE_SEC);
+  }
+
+  /**
+   * Shows the star glint at the upper left of a gem: it turns slowly and twinkles.
+   *
+   * @param glint The sprite of the glint.
+   * @param at The middle of the gem.
+   * @param scale The scale of the gem.
+   * @param seed The index of the note, so that each glint twinkles at its own time.
+   * @param nowMs The time of the frame, in milliseconds.
+   * @param alpha The alpha of the gem, or 0 to hide the glint.
+   */
+  #drawGlint(
+    glint: Sprite,
+    at: Vector3,
+    scale: number,
+    seed: number,
+    nowMs: number,
+    alpha: number,
+  ): void {
+    if (alpha <= 0) {
+      glint.visible = false;
+      return;
+    }
+    const width = this.#gemWidth * scale;
+    const twinkle = 0.5 + 0.5 * Math.sin(nowMs / 160 + seed * 2.3);
+    glint.visible = true;
+    glint.position.set(at.x - width * 0.3, at.y + width * 0.09, at.z);
+    const size = width * (0.35 + 0.35 * twinkle);
+    glint.scale.set(size, size, 1);
+    glint.material.rotation = nowMs / 900 + seed * 0.7;
+    glint.material.opacity = alpha * (0.45 + 0.55 * twinkle);
+  }
+
+  /**
+   * Draws the comet trail behind a gem: a streak of light along its path that thins and fades
+   * toward the seat (design 2.9).
+   *
+   * @param note The note.
+   * @param at The share of the time that is left at the gem.
+   * @param color The color of the gem.
+   */
+  #trail(note: ChartNote, at: number, color: Color): void {
+    const { a, b, c, d } = scratch;
+    const point = scratch.e;
+    const next = scratch.f;
+    const to = Math.min(1, at + TRAIL_SHARE);
+    const steps = 6;
+    for (let s = 0; s < steps; s++) {
+      const s0 = at + ((to - at) * s) / steps;
+      const s1 = at + ((to - at) * (s + 1)) / steps;
+      if (s1 <= s0) {
+        break;
+      }
+      this.#pathPoint(note, s0, point);
+      this.#pathPoint(note, s1, next);
+      const side = sideOf(point, next, scratch.g);
+      const k0 = 1 - s / steps;
+      const k1 = 1 - (s + 1) / steps;
+      const w0 = this.#gemWidth * 0.16 * k0 * this.#gemScale(s0);
+      const w1 = this.#gemWidth * 0.16 * k1 * this.#gemScale(s1);
+      a.copy(point).addScaledVector(side, -w0);
+      b.copy(point).addScaledVector(side, w0);
+      c.copy(next).addScaledVector(side, w1);
+      d.copy(next).addScaledVector(side, -w1);
+      this.#light.quad(a, b, c, d, color, 0.42 * k0 * k0, 0.42 * k1 * k1);
+    }
+  }
+
+  /**
+   * Draws the flash of light that runs up a lane after a hit.
+   *
+   * @param nowMs The time of the frame.
+   */
+  #drawLaneFlashes(nowMs: number): void {
+    const { a, b, c, d } = scratch;
+    for (let lane = 0; lane < this.#laneCount; lane++) {
+      const flash = this.#laneFlashes[lane];
+      if (!flash) {
+        continue;
+      }
+      const age = (nowMs - flash.startMs) / 1000;
+      if (age > LIFE.laneFlash) {
+        continue;
+      }
+      const fade = flash.level * (1 - age / LIFE.laneFlash) ** 2;
+      const reach = Math.min(1, 0.25 + age * 5);
+      this.#across(lane * 2 + 0.1, 0, a);
+      this.#across(lane * 2 + 1.9, 0, b);
+      this.#across(lane * 2 + 1.9, reach, c);
+      this.#across(lane * 2 + 0.1, reach, d);
+      this.#light.quad(a, b, c, d, this.#colorOf(lane), 0.45 * fade, 0);
     }
   }
 
@@ -1110,7 +1311,7 @@ export class NoteField {
   }
 
   /**
-   * Draws the rings at the pads and the flashes at the seats.
+   * Draws the rings and the star flares at the pads, and the flashes at the seats.
    *
    * @param nowMs The time of the frame.
    */
@@ -1119,7 +1320,7 @@ export class NoteField {
       effects: Effect[],
       sprites: readonly Sprite[],
       life: number,
-      ring: boolean,
+      kind: 'ring' | 'flash' | 'flare',
     ): void => {
       let kept = 0;
       for (const effect of effects) {
@@ -1139,10 +1340,15 @@ export class NoteField {
         sprite.visible = true;
         sprite.position.set(...effect.position);
         sprite.material.color.copy(effect.color);
-        if (ring) {
+        if (kind === 'ring') {
           const size = this.#gemWidth * (0.6 + 0.9 * grow) * (effect.strong ? 1.15 : 1);
           sprite.scale.set(size, size * 0.55, 1);
           sprite.material.opacity = (effect.strong ? 1 : 0.7) * (1 - t);
+        } else if (kind === 'flare') {
+          const size = this.#gemWidth * (effect.strong ? 3.4 : 2.3) * (0.45 + 0.55 * grow);
+          sprite.scale.set(size, size, 1);
+          sprite.material.rotation = 0.25 + 0.9 * t;
+          sprite.material.opacity = (effect.strong ? 1 : 0.7) * (1 - t) ** 1.6;
         } else {
           const size = (effect.strong ? 0.75 : 0.5) * (0.6 + 0.6 * grow);
           sprite.scale.set(size, size, 1);
@@ -1150,46 +1356,9 @@ export class NoteField {
         }
       }
     };
-    show(this.#rings, this.#ringSprites, LIFE.ring, true);
-    show(this.#flashes, this.#flashSprites, LIFE.flash, false);
-  }
-
-  /**
-   * Moves the sparks, and removes the dead ones.
-   *
-   * @param dtSec The time since the last frame, in seconds.
-   */
-  #moveSparks(dtSec: number): void {
-    let kept = 0;
-    const p = this.#sparkPositions;
-    const v = this.#sparkVelocity;
-    for (let i = 0; i < this.#sparkCount; i++) {
-      const age = (this.#sparkAge[i] ?? 0) + dtSec;
-      const life = this.#sparkLife[i] ?? 0;
-      if (age >= life) {
-        continue;
-      }
-      const j = kept++;
-      this.#sparkAge[j] = age;
-      this.#sparkLife[j] = life;
-      this.#sparkColor[j] = this.#sparkColor[i] ?? LINEAR.white;
-      for (let k = 0; k < 3; k++) {
-        v[j * 3 + k] = v[i * 3 + k] ?? 0;
-        p[j * 3 + k] = (p[i * 3 + k] ?? 0) + (v[j * 3 + k] ?? 0) * dtSec;
-      }
-      v[j * 3 + 1] = (v[j * 3 + 1] ?? 0) - GRAVITY * dtSec;
-      const color = this.#sparkColor[j] ?? LINEAR.white;
-      const fade = 1 - age / life;
-      this.#sparkColors[j * 4] = color.r;
-      this.#sparkColors[j * 4 + 1] = color.g;
-      this.#sparkColors[j * 4 + 2] = color.b;
-      this.#sparkColors[j * 4 + 3] = fade;
-    }
-    this.#sparkCount = kept;
-    const geometry = this.#sparks.geometry;
-    geometry.setDrawRange(0, kept);
-    geometry.getAttribute('position').needsUpdate = true;
-    geometry.getAttribute('color').needsUpdate = true;
+    show(this.#rings, this.#ringSprites, LIFE.ring, 'ring');
+    show(this.#flares, this.#flareSprites, LIFE.flare, 'flare');
+    show(this.#flashes, this.#flashSprites, LIFE.flash, 'flash');
   }
 
   /**
