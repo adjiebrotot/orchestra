@@ -126,6 +126,8 @@ always gives the correct pose.
 - `src/gallery/`: The development pages `gallery.html` and `views.html`.
 - `src/test-page/`: The development page `test.html` at `/test`: one animal plays or conducts a
   test phrase of its role on the stage of the app.
+- `src/game/`: The game page `play.html` at `/play`: the user catches the notes that the animals
+  send, in time with the music.
 - `tools/`: The build scripts, the probes, and the image tools
   ([`docs/agents/commands.md`](docs/agents/commands.md)).
 

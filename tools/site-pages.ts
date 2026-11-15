@@ -229,7 +229,7 @@ const PRIVACY: SitePage = {
       kind: 'list',
       items: [
         'It has no account and no sign-in.',
-        'It sets no cookies and writes nothing to the storage of your browser.',
+        'It sets no cookies. Only the game at /play writes to the storage of your browser: your best scores and your tap offset. They stay on your device.',
         'It has no ads, and no scripts that follow you to other sites.',
         'It installs no service worker.',
       ],

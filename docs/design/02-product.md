@@ -243,7 +243,8 @@ pixel ratio of a Retina screen, because the GPU time grows with the pixels and t
 ## 2.7 Privacy
 
 The site counts the page views with Vercel Web Analytics (`@vercel/analytics`), and has no cookies
-and no service worker. The owner of the project needs the number of visits, and Web Analytics
+and no service worker. Only the game page (2.9) writes to the local storage of the browser: the
+best plays and the tap offset. They stay on the device, and no request sends them. The owner of the project needs the number of visits, and Web Analytics
 gives it with no cookie and no identifier that follows a visitor to other sites.
 
 - Only the build of `pnpm deploy:vercel` loads the analytics. The script sets
@@ -505,3 +506,62 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   mode, the focus or the pointer on the bar, the drawer, or the link of the title keeps the bar
   and the drawer, and an open drawer does not (2.3). The title does not hide. The hidden controls
   stay in the focus order.
+
+## 2.9 Play along
+
+The page `/play` (`play.html`, `src/game/`) is a rhythm game on the stage of the app. Gems fly
+from the seats that play to four lanes in front of the conductor, and the user hits each gem when
+it reaches its pad. The user is the conductor, so the music comes to the user from the orchestra.
+
+**Menu.** A glass panel at the left (a sheet at the bottom of a phone) holds the demo list, the
+parts, the levels "Easy", "Medium", and "Hard", the tap offset, and "Start". The stage shows
+behind it from the audience, and the light of the stage falls on the seat of a part of one seat.
+The URL hash `#demo=<id>&part=<n>&level=<level>` keeps the selection.
+
+**Parts.** `partChoices()` of `game/chart.ts` gives "The whole orchestra" first, then each seat
+with a melody and at least `MIN_ONSETS` moments on the medium level. The drums and the sound-only
+seat have no melody. The stars of a part come from its moments per second (`STARS_STEP`).
+
+**Chart.** `buildChart()` is a function of the score, so a file gives the same chart each time:
+
+- The onsets of the seats of the part join into moments (`ONSET_JOIN_SEC`). A level keeps the
+  moments that are at least `minGapSec` apart, and a moment on a beat replaces a weaker one
+  (`LEVEL_RULES`).
+- Each moment has a lead seat, from which its gem starts. A seat that enters after a rest of
+  `ENTRY_REST_SEC` leads, because an entry is the cue of a section. Else the lead seat of the
+  moment before keeps the lead, so that a melody stays in one seat. Else the highest pitch leads.
+- The lane follows the contour of the lead pitches: a higher pitch moves to the right, a lower
+  pitch to the left, and the same pitch keeps its lane.
+- A long note gives a hold (`holdMinSec`). On "Hard", a moment on a beat with a wide span gives a
+  chord of two lanes, with the second gem from the lowest seat.
+- Each fourth phrase is a gold phrase (`GOLD_EVERY`).
+
+**Judge.** `Performance` of `game/judge.ts` gets the song time of each event, and reads no clock.
+`WINDOWS_SEC` gives the windows of "Perfect", "Great", and "Good". Each `COMBO_STEP` hits in a row
+add 1 to the multiplier, up to `MAX_MULTIPLIER`. A gold phrase with no miss fills a quarter of the
+spotlight. From `SPOTLIGHT_MIN`, Space or the spotlight button starts it: it doubles the points,
+the light of the stage falls on the part, and the camera moves closer. The grade comes from the
+accuracy (`gradeOf()`).
+
+**Sound.** The music plays from the score, so a hit needs no sound of its own and has no latency.
+A miss silences the seat of its note until the next hit of that seat, for at most
+`MISS_SILENCE_SEC`, and plays a soft thump (`playMissSound()`). The poses keep the music, so the
+animals do not stop and start at each miss.
+
+**Time.** A tap takes the song time of `Player.now()` (6.7) at the `timeStamp` of its event, plus
+the tap offset of the user. The page stores the offset and the best plays in the local storage of
+the browser (2.7).
+
+**Stage.** In the play, the camera stands behind and above the conductor (`PLAY_CAMERA`), and a
+phone gets a higher and wider camera. The lanes stand between the conductor and the camera
+(`FIELD` of `game/note-field.ts`). A gem starts at the heads of its seat with a flash, flies in an
+arc to the far end of its lane, and slides down the lane in the last `LANE_SHARE` of its time.
+The stage scene draws the notes, the pads, the beams, and the sparks on its own canvas, in a last
+pass with the camera of the frame and no post effects (`StageScene.render()`), so that they stay
+sharp. The scene of the game has no letterbox (`StageSceneOptions.letterbox`). The DOM shows the
+texts: the result, the combo, the multiplier, and the banners.
+
+**Input.** The keys D, F, J, and K, or the arrow keys, press the lanes. On a touch screen, the
+lower part of the screen holds the four touch areas, and the outer lanes reach the edges. A hidden
+tab pauses the play. Escape pauses and resumes. The dev server takes the queries `autoplay` (a
+perfect play) and `from` (a start point in seconds) for the probes.
