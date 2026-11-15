@@ -530,8 +530,10 @@ seat have no melody. The stars of a part come from its moments per second (`STAR
 - Each moment has a lead seat, from which its gem starts. A seat that enters after a rest of
   `ENTRY_REST_SEC` leads, because an entry is the cue of a section. Else the lead seat of the
   moment before keeps the lead, so that a melody stays in one seat. Else the highest pitch leads.
-- The lane follows the contour of the lead pitches: a higher pitch moves to the right, a lower
-  pitch to the left, and the same pitch keeps its lane.
+- A chart has four lanes, or two on a touch screen, one for each thumb (`LANE_COUNTS`). The lane
+  follows the contour of the lead pitches: a higher pitch moves to the right, a lower pitch to the
+  left, and the same pitch keeps its lane. With two lanes, a fast gem that keeps its lane goes to
+  the other thumb (`ALTERNATE_SEC`), so that the thumbs take turns.
 - Each gem is a tap, a hold, or a roll (`NoteKind`). A long note of the lead seat gives a hold:
   at least `holdMinBeats`, or `HOLD_LONG_SEC` at a slow tempo, and at most `HOLD_MAX_SEC`. On
   "Easy" and "Medium", a hold hides the moments to its end. On "Hard", these moments stay as taps
@@ -540,7 +542,8 @@ seat have no melody. The stars of a part come from its moments per second (`STAR
   The user taps the lane fast to the end of the roll. A roll hides the moments to its end, and
   the next roll comes after at least `ROLL_REST_SEC`.
 - A moment with a wide span gives a chord of two lanes on the downbeats of "Medium" and on each
-  beat of "Hard" (`chords`). The second gem comes from the lowest seat.
+  beat of "Hard" (`chords`). The second gem goes to the other hand, and comes from the lowest
+  seat.
 - Each fourth phrase is a gold phrase (`GOLD_EVERY`).
 
 **Judge.** `Performance` of `game/judge.ts` gets the song time of each event, and reads no clock.
@@ -573,7 +576,8 @@ sparks on its own canvas, in a last pass with the camera of the frame and no pos
 (`StageSceneOptions.letterbox`). The DOM shows the texts: the result, the taps of a roll, the
 combo, the multiplier, and the banners.
 
-**Input.** The keys D, F, J, and K, or the arrow keys, press the lanes. On a touch screen, the
-lower part of the screen holds the four touch areas, and the outer lanes reach the edges. A hidden
-tab pauses the play. Escape pauses and resumes. The dev server takes the queries `autoplay` (a
+**Input.** The keys D, F, J, and K, or the arrow keys, press the lanes. A touch screen (a coarse
+pointer) has two lanes: coral at the left and blue at the right. The lower part of the screen
+holds their touch areas, which reach the edges, and the left keys press the left lane. Two lanes
+let each thumb rest on its pad, so that a phone needs no aim. A hidden tab pauses the play. Escape pauses and resumes. The dev server takes the queries `autoplay` (a
 perfect play) and `from` (a start point in seconds) for the probes.
