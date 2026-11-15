@@ -32,21 +32,21 @@ interface LevelRules {
 /** The rules of each level (design 2.9). */
 export const LEVEL_RULES: Readonly<Record<Level, LevelRules>> = {
   easy: {
-    minGapSec: 0.42,
+    minGapSec: 0.8,
     holdMinBeats: 1.75,
     chords: 'none',
     tapsUnderHolds: false,
-    rollTapsPerSec: 4,
+    rollTapsPerSec: 3,
   },
   medium: {
-    minGapSec: 0.21,
+    minGapSec: 0.4,
     holdMinBeats: 1.5,
     chords: 'downbeats',
     tapsUnderHolds: false,
     rollTapsPerSec: 5,
   },
   hard: {
-    minGapSec: 0.15,
+    minGapSec: 0.22,
     holdMinBeats: 1.5,
     chords: 'beats',
     tapsUnderHolds: true,
@@ -761,7 +761,7 @@ export interface PartChoice {
 }
 
 /** The moments per second of the medium chart that give one more star. */
-const STARS_STEP = 0.85;
+const STARS_STEP = 0.45;
 
 /**
  * Gives the stars of the moments of a medium chart.
