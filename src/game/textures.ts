@@ -99,12 +99,49 @@ function drawStar(
 export type GemKind = { readonly lane: number } | 'gold' | 'missed';
 
 /**
- * Makes the texture of a gem: a glossy capsule with a soft glow (design 2.9).
+ * Draws the stripes of the head of a roll on a gem: three bright slants (design 2.9).
+ *
+ * @param g The context.
+ * @param x The left of the body.
+ * @param y The top of the body.
+ * @param w The width of the body.
+ * @param h The height of the body.
+ */
+function drawRollStripes(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
+  g.save();
+  g.beginPath();
+  g.roundRect(x, y, w, h, h / 2);
+  g.clip();
+  const step = w / 5;
+  for (let i = 1; i <= 3; i++) {
+    const cx = x + step * (i + 0.5);
+    g.beginPath();
+    g.moveTo(cx - h * 0.18, y + h);
+    g.lineTo(cx + h * 0.06, y + h);
+    g.lineTo(cx + h * 0.42, y);
+    g.lineTo(cx + h * 0.18, y);
+    g.closePath();
+    g.fillStyle = 'rgba(255, 255, 255, 0.78)';
+    g.fill();
+  }
+  g.restore();
+}
+
+/**
+ * Makes the texture of a gem: a glossy capsule with a soft glow (design 2.9). The head of a roll
+ * has bright slants.
  *
  * @param kind The kind of gem.
+ * @param roll True for the head of a roll.
  * @returns The texture.
  */
-export function gemTexture(kind: GemKind): CanvasTexture {
+export function gemTexture(kind: GemKind, roll = false): CanvasTexture {
   const [canvas, g] = textureCanvas(GEM_TEXTURE.width, GEM_TEXTURE.height);
   const { pad } = GEM_TEXTURE;
   const w = GEM_TEXTURE.width - 2 * pad;
@@ -157,7 +194,9 @@ export function gemTexture(kind: GemKind): CanvasTexture {
   g.fillStyle = dim ? 'rgba(255, 255, 255, 0.08)' : 'rgba(255, 255, 255, 0.55)';
   g.fill();
 
-  if (gold) {
+  if (roll) {
+    drawRollStripes(g, pad, pad, w, h);
+  } else if (gold) {
     drawStar(g, pad + w / 2, pad + h / 2 + 1, h * 0.34, '#b8741a');
   }
   return textureOf(canvas);

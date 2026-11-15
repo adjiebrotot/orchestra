@@ -68,10 +68,49 @@ const POOL = { gems: 96, flashes: 32, rings: 16, sparks: 600, quads: 900 } as co
 const GRAVITY = 5.5;
 
 /** The ages of the effects, in seconds. */
-const LIFE = { beam: 0.28, ring: 0.38, flash: 0.55, miss: 0.25 } as const;
+const LIFE = { beam: 0.28, ring: 0.38, flash: 0.55, miss: 0.25, pulse: 0.14 } as const;
+
+/** The sparks of each second at the pad of a held hold note. */
+const HOLD_SPARKS_PER_SEC = 36;
+
+/** The half width of the tail of a hold, as a share of the width of a gem. */
+const TAIL_HALF = 0.26;
+
+/** The half width of the band of a roll, as a share of the width of a gem. */
+const ROLL_HALF = 0.44;
+
+/** The share of the time of one tap of a roll that its stripe fills. */
+const STRIPE_SHARE = 0.55;
+
+/**
+ * Gives the factor of the alpha of a ribbon at a share of its path: 1 in the lane, and less in the
+ * flight toward the seat, so that a long ribbon does not hide the stage.
+ *
+ * @param share The share of the time that is left.
+ * @returns The factor, from 0.35 to 1.
+ */
+function flightFade(share: number): number {
+  return share <= LANE_SHARE ? 1 : 1 - 0.65 * Math.min(1, (share - LANE_SHARE) / (1 - LANE_SHARE));
+}
+
+/** The textures of the gems (design 2.9). */
+interface GemTextures {
+  readonly lanes: readonly CanvasTexture[];
+  readonly gold: CanvasTexture;
+  readonly missed: CanvasTexture;
+  readonly rollLanes: readonly CanvasTexture[];
+  readonly rollGold: CanvasTexture;
+}
 
 /** The scratch vectors of the paths. They hold no state between calls. */
-const scratch = { a: new Vector3(), b: new Vector3(), c: new Vector3(), d: new Vector3() };
+const scratch = {
+  a: new Vector3(),
+  b: new Vector3(),
+  c: new Vector3(),
+  d: new Vector3(),
+  e: new Vector3(),
+  f: new Vector3(),
+};
 
 /**
  * Gives the linear values of a CSS color, for the vertex colors.
@@ -234,7 +273,7 @@ export class NoteField {
   readonly #entries: readonly Vector3[];
   readonly #padSprites: readonly Sprite[];
   readonly #padTextures: readonly (readonly [CanvasTexture, CanvasTexture])[];
-  readonly #gemTextures: readonly CanvasTexture[];
+  readonly #gemTextures: GemTextures;
   readonly #gems: readonly Sprite[];
   readonly #glows: readonly Sprite[];
   readonly #flashSprites: readonly Sprite[];
@@ -254,6 +293,10 @@ export class NoteField {
   /** The time and the strength of the last beam of each lane. */
   readonly #beams = Array.from({ length: LANE_COUNT }, () => ({ startMs: -Infinity, level: 0 }));
   readonly #missMs = Array.from({ length: LANE_COUNT }, () => -Infinity);
+  /** The time of the last tap of a roll in each lane, for the pulse of its head. */
+  readonly #pulseMs = Array.from({ length: LANE_COUNT }, () => -Infinity);
+  /** The sparks of each held lane that wait for the next frame. */
+  readonly #holdSparks = new Float32Array(LANE_COUNT);
   /** The first note that did not start its flight. */
   #spawnNext = 0;
   /** The song time of the last frame, to find a seek back. */
@@ -281,11 +324,13 @@ export class NoteField {
           padTexture(lane, true, keys?.[lane] ?? null),
         ] as const,
     );
-    this.#gemTextures = [
-      ...LANE_COLORS.map((_, lane) => gemTexture({ lane })),
-      gemTexture('gold'),
-      gemTexture('missed'),
-    ];
+    this.#gemTextures = {
+      lanes: LANE_COLORS.map((_, lane) => gemTexture({ lane })),
+      gold: gemTexture('gold'),
+      missed: gemTexture('missed'),
+      rollLanes: LANE_COLORS.map((_, lane) => gemTexture({ lane }, true)),
+      rollGold: gemTexture('gold', true),
+    };
     const glow = glowTexture();
     const ring = ringTexture();
     const sprite = (map: CanvasTexture, blending: Blending, renderOrder: number): Sprite => {
@@ -312,7 +357,7 @@ export class NoteField {
     });
     this.#glows = Array.from({ length: POOL.gems }, () => sprite(glow, AdditiveBlending, 3));
     this.#gems = Array.from({ length: POOL.gems }, () =>
-      sprite(this.#gemTextures[0] ?? glow, NormalBlending, 4),
+      sprite(this.#gemTextures.gold, NormalBlending, 4),
     );
     this.#flashSprites = Array.from({ length: POOL.flashes }, () =>
       sprite(glow, AdditiveBlending, 5),
@@ -388,6 +433,8 @@ export class NoteField {
       beam.startMs = -Infinity;
     }
     this.#missMs.fill(-Infinity);
+    this.#pulseMs.fill(-Infinity);
+    this.#holdSparks.fill(0);
   }
 
   /**
@@ -435,7 +482,38 @@ export class NoteField {
       case 'hold-end': {
         const pad = this.#pads[event.lane];
         if (pad && event.full) {
-          this.#spray(pad, 12, LINEAR.lanes[event.lane] ?? LINEAR.accent, 0.8);
+          const color = LINEAR.lanes[event.lane] ?? LINEAR.accent;
+          this.#rings.push({
+            startMs: nowMs,
+            position: [pad.x, pad.y, pad.z],
+            color,
+            strong: true,
+          });
+          this.#spray(pad, 24, color, 1.1);
+        }
+        break;
+      }
+      case 'roll': {
+        const pad = this.#pads[event.lane];
+        const full = event.taps >= event.goal;
+        const color = full ? LINEAR.gold : (LINEAR.lanes[event.lane] ?? LINEAR.accent);
+        this.#pulseMs[event.lane] = nowMs;
+        const beam = this.#beams[event.lane];
+        if (beam) {
+          beam.startMs = nowMs;
+          beam.level = full ? 0.8 : 0.55;
+        }
+        if (pad) {
+          this.#spray(
+            pad,
+            event.taps === event.goal ? 30 : 7,
+            color,
+            event.taps === event.goal ? 1.3 : 0.75,
+          );
+          if (event.taps === event.goal) {
+            const position: Vec3 = [pad.x, pad.y, pad.z];
+            this.#rings.push({ startMs: nowMs, position, color: LINEAR.gold, strong: true });
+          }
         }
         break;
       }
@@ -524,7 +602,8 @@ export class NoteField {
     this.#drawTails(frame);
     this.#drawGems(frame);
     this.#drawPads(frame);
-    this.#drawBeams(frame.nowMs);
+    this.#drawBeams(frame);
+    this.#sprayHolds(frame);
     this.#drawEffects(frame.nowMs);
     this.#moveSparks(frame.dtSec);
     this.#lanes.end();
@@ -686,60 +765,141 @@ export class NoteField {
   }
 
   /**
-   * Draws the tails of the hold notes along their paths. A held tail glows.
+   * Adds a ribbon along the path of a note between two shares of its time.
+   *
+   * @param note The note.
+   * @param from The share at the near end.
+   * @param to The share at the far end.
+   * @param half The half width, in meters, at the scale 1 of a gem.
+   * @param batch The batch of the quads.
+   * @param color The color.
+   * @param nearAlpha The alpha at the near end.
+   * @param farAlpha The alpha at the far end.
+   */
+  #ribbon(
+    note: ChartNote,
+    from: number,
+    to: number,
+    half: number,
+    batch: QuadBatch,
+    color: Color,
+    nearAlpha: number,
+    farAlpha: number,
+  ): void {
+    const { a, b, c, d } = scratch;
+    const point = scratch.e;
+    const next = scratch.f;
+    // The part in the lane is straight, and the part in the flight needs more steps.
+    const steps = to > LANE_SHARE ? 10 : 2;
+    for (let s = 0; s < steps; s++) {
+      const s0 = from + ((to - from) * s) / steps;
+      const s1 = from + ((to - from) * (s + 1)) / steps;
+      this.#pathPoint(note, s0, point);
+      this.#pathPoint(note, s1, next);
+      const w0 = half * this.#gemScale(s0);
+      const w1 = half * this.#gemScale(s1);
+      a.set(point.x - w0, point.y, point.z);
+      b.set(point.x + w0, point.y, point.z);
+      c.set(next.x + w1, next.y, next.z);
+      d.set(next.x - w1, next.y, next.z);
+      const alpha0 = (nearAlpha + (farAlpha - nearAlpha) * (s / steps)) * flightFade(s0);
+      const alpha1 = (nearAlpha + (farAlpha - nearAlpha) * ((s + 1) / steps)) * flightFade(s1);
+      batch.quad(a, b, c, d, color, alpha0, alpha1);
+    }
+  }
+
+  /**
+   * Draws the tails of the hold notes and the bands of the rolls along their paths (design 2.9).
+   * A held tail glows, and the rest of a tail after an early release goes dim.
    *
    * @param frame The state of the frame.
    */
   #drawTails(frame: FieldFrame): void {
     const { chart, performance, songSec, lookAheadSec } = frame;
-    const { a, b, c, d } = scratch;
-    const point = new Vector3();
-    const next = new Vector3();
     for (let i = this.#firstVisible(frame); i < chart.notes.length; i++) {
       const note = chart.notes[i];
       if (!note || note.timeSec > songSec + lookAheadSec) {
         break;
       }
-      if (note.endSec <= note.timeSec || note.endSec < songSec) {
+      if (note.kind === 'tap' || note.endSec < songSec) {
         continue;
       }
       const result = performance.resultOf(i);
-      const held = performance.heldNote(note.lane) === i;
-      if (result !== null && result !== 'miss' && !held) {
+      if (note.kind === 'roll') {
+        if (result === null) {
+          this.#drawRoll(frame, i, note);
+        }
         continue;
       }
-      const from = held ? 0 : Math.max(-PAST_SHARE, (note.timeSec - songSec) / lookAheadSec);
+      const held = performance.heldNote(note.lane) === i;
+      const hit = result !== null && result !== 'miss';
+      const startSec = held ? songSec : hit ? performance.holdScoredTo(i) : note.timeSec;
+      const from = Math.max(-PAST_SHARE, (startSec - songSec) / lookAheadSec);
       const to = Math.min(1, (note.endSec - songSec) / lookAheadSec);
       if (to <= from) {
         continue;
       }
+      const lit = !hit || held;
       const color =
-        result === 'miss'
+        !lit || result === 'miss'
           ? LINEAR.white
           : note.gold
             ? LINEAR.gold
             : (LINEAR.lanes[note.lane] ?? LINEAR.accent);
-      const steps = 10;
-      const width = GEM_WIDTH * 0.2;
-      for (let s = 0; s < steps; s++) {
-        const s0 = from + ((to - from) * s) / steps;
-        const s1 = from + ((to - from) * (s + 1)) / steps;
-        this.#pathPoint(note, s0, point);
-        this.#pathPoint(note, s1, next);
-        const scale0 = this.#gemScale(s0);
-        const scale1 = this.#gemScale(s1);
-        a.set(point.x - width * scale0, point.y, point.z);
-        b.set(point.x + width * scale0, point.y, point.z);
-        c.set(next.x + width * scale1, next.y, next.z);
-        d.set(next.x - width * scale1, next.y, next.z);
-        const alpha0 = result === 'miss' ? 0.25 : held ? 0.95 : 0.7;
-        const fade0 = alpha0 * (1 - (s / steps) * 0.7);
-        const fade1 = alpha0 * (1 - ((s + 1) / steps) * 0.7);
-        this.#lanes.quad(a, b, c, d, color, fade0, fade1);
+      const alpha = !lit || result === 'miss' ? 0.2 : held ? 0.95 : 0.78;
+      const half = GEM_WIDTH * TAIL_HALF;
+      this.#ribbon(note, from, to, half, this.#lanes, color, alpha, alpha * 0.55);
+      if (lit && result !== 'miss') {
+        const core = held ? 0.85 : 0.45;
+        this.#ribbon(note, from, to, half * 0.28, this.#light, LINEAR.white, core, core * 0.4);
         if (held) {
-          this.#light.quad(a, b, c, d, color, 0.35 * fade0, 0.35 * fade1);
+          this.#ribbon(note, from, to, half * 1.9, this.#light, color, 0.3, 0.1);
         }
       }
+    }
+  }
+
+  /**
+   * Draws the band of a roll: a wide ribbon with one stripe for each tap that fills it. The band
+   * turns gold when the taps fill it (design 2.9).
+   *
+   * @param frame The state of the frame.
+   * @param index The index of the roll.
+   * @param note The roll.
+   */
+  #drawRoll(frame: FieldFrame, index: number, note: ChartNote): void {
+    const { songSec, lookAheadSec, performance } = frame;
+    const from = Math.max(0, (note.timeSec - songSec) / lookAheadSec);
+    const to = Math.min(1, (note.endSec - songSec) / lookAheadSec);
+    if (to <= from) {
+      return;
+    }
+    const full = performance.rollTaps(index) >= note.taps;
+    const color = full || note.gold ? LINEAR.gold : (LINEAR.lanes[note.lane] ?? LINEAR.accent);
+    const half = GEM_WIDTH * ROLL_HALF;
+    this.#ribbon(note, from, to, half, this.#lanes, LINEAR.shade, 0.55, 0.3);
+    this.#ribbon(note, from, to, half, this.#lanes, color, 0.32, 0.16);
+    const tapSec = (note.endSec - note.timeSec) / Math.max(1, note.taps);
+    for (let k = 0; k < note.taps; k++) {
+      const s0 = Math.max(from, (note.timeSec + k * tapSec - songSec) / lookAheadSec);
+      const s1 = Math.min(
+        to,
+        (note.timeSec + (k + STRIPE_SHARE) * tapSec - songSec) / lookAheadSec,
+      );
+      if (s1 <= s0) {
+        continue;
+      }
+      this.#ribbon(note, s0, s1, half, this.#lanes, color, 0.85, 0.85);
+      this.#ribbon(
+        note,
+        s0,
+        s1,
+        half * 0.8,
+        this.#light,
+        color,
+        full ? 0.5 : 0.25,
+        full ? 0.5 : 0.25,
+      );
     }
   }
 
@@ -774,8 +934,11 @@ export class NoteField {
       if (result !== null && result !== 'miss') {
         continue;
       }
+      // The head of a roll waits on the pad to the end of the roll.
+      const rolling = note.kind === 'roll' && result === null;
       const share = (note.timeSec - songSec) / lookAheadSec;
-      if (share < -PAST_SHARE) {
+      const at = rolling ? Math.max(0, share) : share;
+      if (at < -PAST_SHARE) {
         continue;
       }
       const gem = this.#gems[used];
@@ -784,21 +947,18 @@ export class NoteField {
       if (!gem || !glow) {
         continue;
       }
-      const texture =
-        result === 'miss'
-          ? this.#gemTextures[LANE_COUNT + 1]
-          : note.gold
-            ? this.#gemTextures[LANE_COUNT]
-            : this.#gemTextures[note.lane];
-      if (texture && gem.material.map !== texture) {
+      const texture = this.#textureOf(note, result === 'miss');
+      if (gem.material.map !== texture) {
         gem.material.map = texture;
       }
-      this.#pathPoint(note, share, gem.position);
-      const scale = this.#gemScale(share);
+      this.#pathPoint(note, at, gem.position);
+      const pulseAge = (frame.nowMs - (this.#pulseMs[note.lane] ?? -Infinity)) / 1000;
+      const pulse = rolling && pulseAge < LIFE.pulse ? 1 + 0.3 * (1 - pulseAge / LIFE.pulse) : 1;
+      const scale = this.#gemScale(at) * pulse;
       const padX = (GEM_TEXTURE.width / (GEM_TEXTURE.width - 2 * GEM_TEXTURE.pad)) * GEM_WIDTH;
       gem.scale.set(padX * scale, padX * scale * 0.5, 1);
-      const enter = Math.min(1, (1 - share) * 8);
-      const past = share < 0 ? 1 + share / PAST_SHARE : 1;
+      const enter = Math.min(1, (1 - at) * 8);
+      const past = at < 0 ? 1 + at / PAST_SHARE : 1;
       gem.material.opacity = Math.max(0, enter * past * (result === 'miss' ? 0.55 : 1));
       gem.visible = true;
       glow.position.copy(gem.position);
@@ -818,6 +978,47 @@ export class NoteField {
       if (glow) {
         glow.visible = false;
       }
+    }
+  }
+
+  /**
+   * Gives the texture of a gem.
+   *
+   * @param note The note.
+   * @param missed True after a miss.
+   * @returns The texture.
+   */
+  #textureOf(note: ChartNote, missed: boolean): CanvasTexture {
+    const textures = this.#gemTextures;
+    if (missed) {
+      return textures.missed;
+    }
+    if (note.kind === 'roll') {
+      return note.gold ? textures.rollGold : (textures.rollLanes[note.lane] ?? textures.rollGold);
+    }
+    return note.gold ? textures.gold : (textures.lanes[note.lane] ?? textures.gold);
+  }
+
+  /**
+   * Sends sparks up from the pad of each held hold note.
+   *
+   * @param frame The state of the frame.
+   */
+  #sprayHolds(frame: FieldFrame): void {
+    for (let lane = 0; lane < LANE_COUNT; lane++) {
+      const pad = this.#pads[lane];
+      const note = frame.chart.notes[frame.performance.heldNote(lane)];
+      if (!pad || !note) {
+        this.#holdSparks[lane] = 0;
+        continue;
+      }
+      let due = (this.#holdSparks[lane] ?? 0) + frame.dtSec * HOLD_SPARKS_PER_SEC;
+      const color = note.gold ? LINEAR.gold : (LINEAR.lanes[lane] ?? LINEAR.accent);
+      while (due >= 1) {
+        this.#spray(pad, 1, color, 0.55);
+        due -= 1;
+      }
+      this.#holdSparks[lane] = due;
     }
   }
 
@@ -843,12 +1044,13 @@ export class NoteField {
   }
 
   /**
-   * Draws the beam of light that rises from a pad after a hit.
+   * Draws the beam of light that rises from a pad after a hit, and the soft beam of a held lane.
    *
-   * @param nowMs The time of the frame.
+   * @param frame The state of the frame.
    */
-  #drawBeams(nowMs: number): void {
+  #drawBeams(frame: FieldFrame): void {
     const { a, b, c, d } = scratch;
+    const { nowMs } = frame;
     for (let lane = 0; lane < LANE_COUNT; lane++) {
       const beam = this.#beams[lane];
       const pad = this.#pads[lane];
@@ -856,10 +1058,12 @@ export class NoteField {
         continue;
       }
       const age = (nowMs - beam.startMs) / 1000;
-      if (age > LIFE.beam) {
+      const hit = age > LIFE.beam ? 0 : beam.level * (1 - age / LIFE.beam);
+      const held = frame.performance.heldNote(lane) >= 0 ? 0.4 + 0.12 * Math.sin(nowMs / 55) : 0;
+      const level = Math.max(hit, held);
+      if (level <= 0) {
         continue;
       }
-      const level = beam.level * (1 - age / LIFE.beam);
       const color = LINEAR.lanes[lane] ?? LINEAR.accent;
       const half = GEM_WIDTH * 0.5;
       a.set(pad.x - half, pad.y, pad.z);
