@@ -1871,9 +1871,9 @@ front of the grip (`SNARE_DRUM.stick`), because the short arms reach the head on
 vertex of a player is below the floor.
 
 **Bowed strings** (`models/instruments/strings.ts`). The strings stay at one height over the
-board (`VIOLIN`), because the holds and the play targets read that height. The neck under the
-first positions is open below the board (`NECK_OPEN`), so the left paw of the hippo does not go
-through it. The chin rest of the violin and the viola is at the left of the tailpiece, on the side
+board (`VIOLIN`), because the holds and the play targets read that height. Past the heel, the
+neck and the board are as deep as a real neck at the scale of the model (`NECK_RINGS`), so the
+neck reads thin under the left paw, and the paw of the hippo does not go through it. The chin rest of the violin and the viola is at the left of the tailpiece, on the side
 of the G string (`CHIN_REST`), because a violinist rests the left side of the jaw on it. The
 shoulder rest is a bent bar under the back of the lower bout, with a foot on each rib
 (`SHOULDER_REST`), because a violinist holds the instrument between the chin rest and the shoulder
@@ -1892,8 +1892,9 @@ that the holds read stay: the nut, the bridge, the strings, the bow contact, and
   break near the neck (`BASS_BREAK`). The curve and the arches stay inside the earlier outline of
   straight segments, except near the two ends of the outline. Reason: a curve through the points
   of the earlier outline put the paws of the hippo deeper into the contrabass.
-- **Head.** The pegbox is hollow, with a dark open slot (`PEGBOX`). The ebony pegs cross the slot,
-  with a collar and a round thumb piece (`PEG_PROFILE`). The contrabass has brass machine heads: a
+- **Head.** The pegbox is hollow, with a dark open slot (`PEGBOX`). Its back slopes down from
+  the neck to the scroll (`SCROLL.nutRing`). The ebony pegs cross the slot, with a collar and a
+  round thumb piece that stand out as far as on a real violin (`PEG_PROFILE`). The contrabass has brass machine heads: a
   plate on each side, keys with an oval paddle, and a roller across the slot for each string
   (`MACHINES`).
 - **Tail end.** The ebony tailpiece has a round top end (`TAILPIECE`), and an ebony saddle lies on

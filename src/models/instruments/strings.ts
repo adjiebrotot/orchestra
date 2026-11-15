@@ -539,14 +539,19 @@ export const FINGERBOARD = {
 /**
  * The rings of the neck, from the heel inside the body to the nut: the place along the violin,
  * the half width, and the height of the bottom. The top of each ring is the underside of the
- * fingerboard. The first rings come down to the back as the round heel of the neck.
+ * fingerboard. The first rings come down to the back as the round heel of the neck. Past the
+ * heel, the neck and the fingerboard are 0.0125 to 0.014 deep, as the 18 mm to 20 mm of a real
+ * violin neck at the scale of the model. With a bottom near the back, the neck read as a tall
+ * plank under the paw in the close shots.
  */
 const NECK_RINGS: readonly (readonly [x: number, halfWidth: number, bottom: number])[] = [
   [0.232, 0.0105, 0.003],
-  [0.246, 0.0105, 0.009],
-  [0.256, 0.01, 0.022],
-  [0.268, 0.0095, 0.0285],
-  [VIOLIN.nut, 0.008, 0.0305],
+  [0.243, 0.0105, 0.01],
+  [0.252, 0.0101, 0.024],
+  [0.259, 0.0098, 0.036],
+  [0.267, 0.0095, 0.0435],
+  [0.278, 0.0093, 0.0458],
+  [VIOLIN.nut, 0.008, 0.0478],
 ];
 
 /**
@@ -585,57 +590,6 @@ function boardRing(x: number): Vec3[] {
 }
 
 /**
- * The open part of the neck under the first positions, in meters in the violin axes: from this
- * place along the violin to the nut, the top of the neck is at this height, below the fingerboard,
- * and two thin side walls close the space up to the board. The left wrist of the hippo passes
- * through the middle of the neck there, and a solid neck put it 1.7 cm deep in place of 1.5 cm.
- */
-const NECK_OPEN = { from: 0.268, top: 0.048, wall: 0.0008 } as const;
-
-/**
- * Gives the height of the top of the neck at a place along the violin.
- *
- * @param x The place along the violin.
- * @returns The height: under the fingerboard, or the top of the open part.
- */
-function neckTop(x: number): number {
-  const f = FINGERBOARD;
-  return x >= NECK_OPEN.from ? NECK_OPEN.top : alongBoard(x, f.endUnder, f.nutUnder) + 0.0003;
-}
-
-/**
- * Makes the two side walls of the open part of the neck ({@link NECK_OPEN}), from the top of the
- * neck up to the underside of the fingerboard.
- *
- * @returns The corner list.
- */
-function neckWalls(): number[] {
-  const f = FINGERBOARD;
-  const [, startHalf] = NECK_RINGS[3] ?? [0, 0, 0];
-  const [, endHalf] = NECK_RINGS[4] ?? [0, 0, 0];
-  const from = NECK_OPEN.from;
-  const to = VIOLIN.nut;
-  const bottom = NECK_OPEN.top - 0.0005;
-  const out: number[] = [];
-  for (const side of [-1, 1]) {
-    const ring = (x: number, half: number): Vec3[] => {
-      const outer = side * 0.85 * half;
-      const inner = outer - side * NECK_OPEN.wall;
-      const top = alongBoard(x, f.endUnder, f.nutUnder);
-      return [
-        [x, bottom, Math.min(outer, inner)],
-        [x, top, Math.min(outer, inner)],
-        [x, top, Math.max(outer, inner)],
-        [x, bottom, Math.max(outer, inner)],
-      ];
-    };
-    // The ends of a wall touch the neck and the nut, so they need no caps.
-    out.push(...sweep([ring(from, startHalf), ring(to, endHalf)], false));
-  }
-  return out;
-}
-
-/**
  * Makes a ring of the neck: a flat top under the fingerboard, and a round back.
  *
  * @param ring The ring of {@link NECK_RINGS}.
@@ -645,7 +599,7 @@ function neckWalls(): number[] {
 function neckRing([x, half, low]: (typeof NECK_RINGS)[number], form: StringForm): Vec3[] {
   // The heel stays on the back where the back of the contrabass rises toward the neck.
   const bottom = Math.max(low, backRise(form, x - VIOLIN.bodyLength / 2) + 0.002);
-  const top = neckTop(x);
+  const top = alongBoard(x, FINGERBOARD.endUnder, FINGERBOARD.nutUnder) + 0.0003;
   const middle = bottom + 0.55 * (top - bottom);
   return [
     [x, bottom, -0.55 * half],
@@ -667,9 +621,12 @@ const SCROLL = {
   /** The end of the pegbox along the violin, at the throat of the scroll. */
   pegboxEnd: 0.375,
   /** The half width, the bottom, and the top of the pegbox at the nut. */
-  nutRing: [0.0095, 0.032, 0.0595],
-  /** The half width, the bottom, and the top of the pegbox at the throat. */
-  throatRing: [0.0085, 0.033, 0.058],
+  nutRing: [0.0095, 0.041, 0.0595],
+  /**
+   * The half width, the bottom, and the top of the pegbox at the throat. The back slopes down from
+   * a little below the neck at the nut to the outer turn of the scroll, as on a real pegbox.
+   */
+  throatRing: [0.0085, 0.034, 0.058],
   /** The center of the spiral: along the violin, and the height. */
   center: [0.386, 0.0466],
   /**
@@ -705,18 +662,22 @@ const PEGS: readonly (readonly [x: number, side: 1 | -1])[] = [
  * The profile of a peg along its shaft, from the end that stands out of the far wall of the
  * pegbox to the tip of the head, as a real ebony peg: the shaft through the slot, a collar at the
  * outer face of the wall, a thin neck, and the round thumb piece. The head is flat (`PEG_FLAT`), so
- * that its wide faces show from the front and from the back.
+ * that its wide faces show from the front and from the back. The peg stands 0.02 out of the wall,
+ * and the thumb piece is 0.0124 wide, as the 30 mm and the 18 mm of a real peg at the scale of the
+ * model. With half of these sizes, the pegs read as flat buttons on the pegbox in the close shots.
  */
 const PEG_PROFILE: readonly ProfilePoint[] = [
   [0.0012, 0],
   [0.0016, 0.0205],
-  [0.0025, 0.0207],
-  [0.0025, 0.022],
-  [0.0018, 0.0225],
-  [0.0036, 0.0243],
-  [0.0048, 0.027],
-  [0.0038, 0.0297],
-  [0, 0.0315],
+  [0.0027, 0.0208],
+  [0.0027, 0.0225],
+  [0.0017, 0.0232],
+  [0.0017, 0.0262],
+  [0.0042, 0.0285],
+  [0.0062, 0.0325],
+  [0.0055, 0.0365],
+  [0.003, 0.0392],
+  [0, 0.04],
 ];
 
 /** The number of faces around a peg and a key of a machine head. */
@@ -1689,7 +1650,6 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
   part(fHoles(arch), dark, [0, 0, 0]);
   // The neck with its round heel, the fingerboard as a tapered board, and the nut.
   part(sweep(NECK_RINGS.map((ring) => neckRing(ring, form))), wood, [0, 0, 0]);
-  part(neckWalls(), wood, [0, 0, 0]);
   part(sweep([boardRing(v.fingerboardEnd), boardRing(v.nut)]), dark, [0, 0, 0]);
   const nutWidth = FINGERBOARD.nutWidth + 0.001;
   const nutTop = v.stringHeight - STRING_SIZE;
