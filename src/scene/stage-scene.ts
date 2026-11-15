@@ -127,6 +127,11 @@ interface StageSceneOptions {
   readonly targetFormat: TargetFormat;
   /** True if the user prefers reduced motion (design 2.5). */
   readonly reducedMotion: boolean;
+  /**
+   * False to show the camera of a shot with no letterbox: the game page moves its own camera
+   * over the full canvas (design 2.9). The default is true.
+   */
+  readonly letterbox?: boolean;
 }
 
 /**
@@ -494,6 +499,8 @@ export class StageScene {
   readonly #cullViews: Frustum[] = [];
   #tier: QualityTier;
   readonly #reducedMotion: boolean;
+  /** False if the camera of a shot shows with no letterbox (`StageSceneOptions.letterbox`). */
+  readonly #letterbox: boolean;
   /** The pool of the stage lights (design 4.5), which the materials of the scene share. */
   readonly #pool = createPoolUniforms();
   /** The light of a close shot (design 4.5, 5.6), which the shared material reads. */
@@ -546,6 +553,7 @@ export class StageScene {
     this.#tier = options.tier;
     setBodyMapScale(TIER_SETTINGS[options.tier].bodyMapScale);
     this.#reducedMotion = options.reducedMotion;
+    this.#letterbox = options.letterbox ?? true;
     this.#devicePixelRatio = options.devicePixelRatio;
     // A GPU with no target of floats renders with no post effects, so its canvas has the MSAA
     // (design 2.6).
@@ -1174,19 +1182,24 @@ export class StageScene {
    *   or `null` while it does not show. The stage shrinks until it is clear of it.
    * @param poser The poses of the frame, or `null` to keep the poses of the players. Then all
    *   players show.
+   * @param overlay The objects of the page over the frame, such as the notes of the game (design
+   *   2.9), or `null`. They render last, with the camera of the frame and no post effects.
    */
   render(
     shot: CameraPose | null,
     cover: FrameCover,
     ring: ScreenBox | null,
     poser: FramePoser | null,
+    overlay: Scene | null = null,
   ): void {
     const view = this.#view;
     if (!view) {
       return;
     }
     const nowMs = performance.now();
-    const share = this.#followMode(view.camera, shot !== null, nowMs);
+    // With no letterbox, a shot is the camera of the page, and the mode never changes.
+    const cinematic = shot !== null && this.#letterbox;
+    const share = this.#followMode(view.camera, cinematic, nowMs);
     let beam: number;
     let light: number;
     let spot = 0;
@@ -1203,7 +1216,7 @@ export class StageScene {
     }
     // The blend of a change of the mode moves the values of the last frame toward the live ones.
     const shown = this.#shown;
-    const cinema = mix(shown.cinema, shot ? 1 : 0, share);
+    const cinema = mix(shown.cinema, cinematic ? 1 : 0, share);
     beam = mix(shown.beam, beam, share);
     light = mix(shown.light, light, share);
     spot = mix(shown.spot, spot, share);
@@ -1255,8 +1268,30 @@ export class StageScene {
         this.#renderer.render(view.scene, camera);
       }
     });
+    if (overlay) {
+      this.#renderOverlay(overlay, camera);
+    }
     view.scene.matrixWorldAutoUpdate = true;
     releaseSkeletons(view.players);
+  }
+
+  /**
+   * Renders the objects of a page over the frame on the canvas (design 2.9): with the camera of
+   * the frame, over the depth of nothing, and with no post effects, so that they stay sharp and
+   * keep their colors. The scene has no lights, so it renders no shadow map.
+   *
+   * @param overlay The objects.
+   * @param camera The camera of the frame.
+   */
+  #renderOverlay(overlay: Scene, camera: PerspectiveCamera): void {
+    const renderer = this.#renderer;
+    renderer.setRenderTarget(null);
+    renderer.setScissorTest(false);
+    const autoClear = renderer.autoClear;
+    renderer.autoClear = false;
+    renderer.clearDepth();
+    renderer.render(overlay, camera);
+    renderer.autoClear = autoClear;
   }
 
   /**
