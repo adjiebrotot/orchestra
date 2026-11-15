@@ -42,6 +42,18 @@ const SPOTLIGHT_DRAIN_PER_SEC = SPOTLIGHT_GAIN / 3.2;
 /** A release this near to the end of a hold note completes it, in song seconds. */
 const HOLD_RELEASE_GRACE_SEC = 0.12;
 
+/** The points of one tap of a roll, before the multiplier. */
+const ROLL_TAP_POINTS = 20;
+
+/** A tap this long after the end of a roll still counts, in song seconds. */
+const ROLL_GRACE_SEC = 0.1;
+
+/** The least share of the taps of a roll that gives each result. Fewer taps give `good`. */
+const ROLL_SHARES: readonly (readonly [Exclude<Judgment, 'miss'>, number])[] = [
+  ['perfect', 1],
+  ['great', 0.6],
+];
+
 /** The combos that show a banner (design 2.9). */
 const COMBO_BANNERS: ReadonlySet<number> = new Set([25, 50, 100, 150, 200, 300, 400, 500]);
 
@@ -63,6 +75,15 @@ export type PlayEvent =
     }
   | { readonly kind: 'miss'; readonly lane: number; readonly note: number }
   | { readonly kind: 'hold-end'; readonly lane: number; readonly full: boolean }
+  | {
+      readonly kind: 'roll';
+      readonly lane: number;
+      readonly note: number;
+      /** The taps of the roll up to now. */
+      readonly taps: number;
+      /** The taps that fill the roll. */
+      readonly goal: number;
+    }
   | { readonly kind: 'gold'; readonly phrase: number }
   | { readonly kind: 'spotlight'; readonly on: boolean }
   | { readonly kind: 'combo'; readonly combo: number };
@@ -132,6 +153,8 @@ export class Performance {
   readonly #holds: Int32Array;
   /** The song time up to which each note got the points of its hold. */
   readonly #holdScored: Float64Array;
+  /** The taps of each roll. */
+  readonly #rollTaps: Uint16Array;
   /** The first note that can still be pending. */
   #next = 0;
   #score = 0;
@@ -153,6 +176,7 @@ export class Performance {
     const count = chart.notes.length;
     this.#results = new Uint8Array(count);
     this.#holdScored = new Float64Array(count);
+    this.#rollTaps = new Uint16Array(count);
     this.#holds = new Int32Array(LANE_COUNT).fill(-1);
     this.#phraseOf = new Int32Array(count).fill(-1);
     this.#goldLeft = new Int32Array(chart.goldPhrases.length);
@@ -256,13 +280,35 @@ export class Performance {
     return this.#holds[lane] ?? -1;
   }
 
+  /**
+   * Gives the song time up to which a hold note got its points: its end after a full hold, or the
+   * time of an early release.
+   *
+   * @param note The index of the note in the chart.
+   * @returns The song time, or 0 before its hit.
+   */
+  holdScoredTo(note: number): number {
+    return this.#holdScored[note] ?? 0;
+  }
+
+  /**
+   * Gives the taps of a roll up to now.
+   *
+   * @param note The index of the note in the chart.
+   * @returns The taps.
+   */
+  rollTaps(note: number): number {
+    return this.#rollTaps[note] ?? 0;
+  }
+
   /** The points of one hit or of one second of a hold: the multiplier and the spotlight. */
   get #factor(): number {
     return this.multiplier * (this.#spotlightOn ? 2 : 1);
   }
 
   /**
-   * Judges a tap in a lane: it hits the nearest pending note of the lane in the window.
+   * Judges a tap in a lane: it counts in a roll of the lane that is on, or it hits the nearest
+   * pending note of the lane in the window.
    *
    * @param lane The lane.
    * @param songSec The song time of the tap.
@@ -282,6 +328,9 @@ export class Performance {
       if (note.lane !== lane || this.#results[i] !== PENDING) {
         continue;
       }
+      if (note.kind === 'roll' && songSec <= note.endSec + ROLL_GRACE_SEC) {
+        return this.#rollTap(i, songSec);
+      }
       const distance = Math.abs(note.timeSec - songSec);
       if (distance < bestDistance) {
         best = i;
@@ -297,9 +346,51 @@ export class Performance {
     if (!judgment) {
       return [];
     }
+    const events: PlayEvent[] = [];
+    this.#hit(best, judgment, offsetSec, events);
+    if (note.kind === 'hold') {
+      this.#holds[lane] = best;
+      this.#holdScored[best] = Math.max(note.timeSec, songSec);
+    }
+    return events;
+  }
 
-    const events: PlayEvent[] = [{ kind: 'hit', lane, note: best, judgment, offsetSec }];
-    this.#results[best] = RESULT_CODES.indexOf(judgment) + 1;
+  /**
+   * Counts a tap in a roll (design 2.9): each tap gives points, and the roll gets its result at
+   * its end.
+   *
+   * @param note The index of the roll.
+   * @param songSec The song time of the tap.
+   * @returns The events of the tap.
+   */
+  #rollTap(note: number, songSec: number): PlayEvent[] {
+    const roll = this.chart.notes[note];
+    if (!roll || songSec < roll.timeSec - WINDOWS_SEC.good) {
+      return [];
+    }
+    const taps = (this.#rollTaps[note] ?? 0) + 1;
+    this.#rollTaps[note] = taps;
+    this.#score += ROLL_TAP_POINTS * this.#factor;
+    return [{ kind: 'roll', lane: roll.lane, note, taps, goal: roll.taps }];
+  }
+
+  /**
+   * Records a hit: the result, the combo, the points, and the gold phrase of the note.
+   *
+   * @param note The index of the note.
+   * @param judgment The result.
+   * @param offsetSec The tap time less the note time, in song seconds.
+   * @param events The events of the call, which get the hit.
+   */
+  #hit(
+    note: number,
+    judgment: Exclude<Judgment, 'miss'>,
+    offsetSec: number,
+    events: PlayEvent[],
+  ): void {
+    const lane = this.chart.notes[note]?.lane ?? 0;
+    events.push({ kind: 'hit', lane, note, judgment, offsetSec });
+    this.#results[note] = RESULT_CODES.indexOf(judgment) + 1;
     this.#counts[judgment]++;
     this.#combo++;
     this.#maxCombo = Math.max(this.#maxCombo, this.#combo);
@@ -307,11 +398,7 @@ export class Performance {
       events.push({ kind: 'combo', combo: this.#combo });
     }
     this.#score += POINTS[judgment] * this.#factor;
-    if (note.endSec > note.timeSec) {
-      this.#holds[lane] = best;
-      this.#holdScored[best] = Math.max(note.timeSec, songSec);
-    }
-    const phrase = this.#phraseOf[best] ?? -1;
+    const phrase = this.#phraseOf[note] ?? -1;
     if (phrase >= 0) {
       const left = (this.#goldLeft[phrase] ?? 0) - 1;
       this.#goldLeft[phrase] = left;
@@ -320,7 +407,6 @@ export class Performance {
         events.push({ kind: 'gold', phrase });
       }
     }
-    return events;
   }
 
   /**
@@ -376,10 +462,10 @@ export class Performance {
         this.#next++;
         continue;
       }
-      if (note.timeSec + window >= songSec) {
+      if (this.#deadline(this.#next, window) >= songSec) {
         break;
       }
-      this.#miss(this.#next, events);
+      this.#close(this.#next, events);
       this.#next++;
     }
     // A pending note after `#next` can pass its window when an earlier note waits.
@@ -388,8 +474,8 @@ export class Performance {
       if (!note || note.timeSec + window >= songSec) {
         break;
       }
-      if (this.#results[i] === PENDING) {
-        this.#miss(i, events);
+      if (this.#results[i] === PENDING && this.#deadline(i, window) < songSec) {
+        this.#close(i, events);
       }
     }
 
@@ -416,6 +502,41 @@ export class Performance {
       }
     }
     return events;
+  }
+
+  /**
+   * Gives the song time after which a pending note gets its result: the end of the window of a
+   * tap or a hold, or the end of a roll.
+   *
+   * @param note The index of the note.
+   * @param window The half width of the window of `good`, in song seconds.
+   * @returns The song time.
+   */
+  #deadline(note: number, window: number): number {
+    const item = this.chart.notes[note];
+    if (!item) {
+      return -Infinity;
+    }
+    return item.kind === 'roll' ? item.endSec + ROLL_GRACE_SEC : item.timeSec + window;
+  }
+
+  /**
+   * Gives a note that passed its deadline its result: a roll gets the result of its taps, and
+   * another note is a miss.
+   *
+   * @param note The index of the note.
+   * @param events The events of the call, which get the result.
+   */
+  #close(note: number, events: PlayEvent[]): void {
+    const item = this.chart.notes[note];
+    const taps = this.#rollTaps[note] ?? 0;
+    if (item?.kind !== 'roll' || taps === 0) {
+      this.#miss(note, events);
+      return;
+    }
+    const share = taps / Math.max(1, item.taps);
+    const judgment = ROLL_SHARES.find(([, least]) => share >= least)?.[0] ?? 'good';
+    this.#hit(note, judgment, 0, events);
   }
 
   /**
