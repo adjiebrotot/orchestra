@@ -54,7 +54,7 @@ const KEY_LANES: ReadonlyMap<string, number> = new Map([
 const KEY_LABELS = ['D', 'F', 'J', 'K'] as const;
 
 /** The song seconds from the seat to the pad, for each level (design 2.9). */
-const LOOK_AHEAD_SEC: Readonly<Record<Level, number>> = { easy: 2.4, medium: 2, hard: 1.7 };
+const LOOK_AHEAD_SEC: Readonly<Record<Level, number>> = { easy: 3.6, medium: 3, hard: 2.5 };
 
 /** The wall seconds from the song end to the results, so that the conductor bows first. */
 const RESULTS_DELAY_SEC = 2.4;

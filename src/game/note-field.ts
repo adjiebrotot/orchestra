@@ -53,7 +53,7 @@ export const FIELD = {
 } as const;
 
 /** The share of the time from the seat to the pad that a gem spends in its lane (design 2.9). */
-const LANE_SHARE = 0.42;
+const LANE_SHARE = 0.5;
 
 /** The depth past the pads where a passed gem fades out, as a share of the time to the pad. */
 const PAST_SHARE = 0.06;
