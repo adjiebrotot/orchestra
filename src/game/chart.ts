@@ -6,8 +6,11 @@ export const LEVELS = ['easy', 'medium', 'hard'] as const;
 /** One level of the game. */
 export type Level = (typeof LEVELS)[number];
 
-/** The number of lanes of the game (design 2.9). Each level uses all of them. */
-export const LANE_COUNT = 4;
+/**
+ * The number of lanes of the game (design 2.9): four for the keys, and two on a touch screen, one
+ * for each thumb. Each level uses all of them.
+ */
+export const LANE_COUNTS = { keys: 4, touch: 2 } as const;
 
 /** The beats on which a moment can give a chord of two lanes (design 2.9). */
 type ChordBeats = 'none' | 'downbeats' | 'beats';
@@ -62,6 +65,12 @@ const ENTRY_REST_SEC = 0.8;
 
 /** The half width of the window of the pitch range of a lane, in song seconds (design 2.9). */
 const RANGE_WINDOW_SEC = 4;
+
+/**
+ * With two lanes, a gem this near to the gem before goes to the other thumb when the contour keeps
+ * its lane, so that the thumbs take turns in a fast passage (design 2.9), in song seconds.
+ */
+const ALTERNATE_SEC = 0.25;
 
 /** The least pitch span of a chord of two lanes, in semitones. */
 const CHORD_MIN_SPAN = 3;
@@ -131,7 +140,7 @@ export interface ChartNote {
   readonly kind: NoteKind;
   /** The song time of the note, in song seconds. */
   readonly timeSec: number;
-  /** The lane, from 0 (left) to {@link LANE_COUNT} - 1 (right). */
+  /** The lane, from 0 (left) to {@link Chart.lanes} - 1 (right). */
   readonly lane: number;
   /** The end of a hold or a roll, in song seconds. It is `timeSec` for a tap. */
   readonly endSec: number;
@@ -156,6 +165,8 @@ export interface Chart {
   /** The seats of the part: one seat, or each seat of the whole orchestra. */
   readonly seats: readonly number[];
   readonly level: Level;
+  /** The number of lanes: a value of {@link LANE_COUNTS}. */
+  readonly lanes: number;
   /** Sorted by time, then by lane. */
   readonly notes: readonly ChartNote[];
   /** The number of moments: a chord is one moment. */
@@ -432,12 +443,14 @@ function leadOnsets(moments: readonly Moment[]): Onset[] {
  * Gives the lane of each lead onset from the contour of the melody (design 2.9). The lane comes
  * from the place of the pitch in the range of the near onsets. Then a higher pitch than the onset
  * before moves at least one lane to the right, a lower pitch at least one lane to the left, and
- * the same pitch keeps the lane.
+ * the same pitch keeps the lane. With two lanes, a fast gem that keeps its lane goes to the other
+ * thumb.
  *
  * @param onsets The lead onsets, sorted by time.
+ * @param laneCount The number of lanes.
  * @returns The lane of each onset.
  */
-function contourLanes(onsets: readonly Onset[]): number[] {
+function contourLanes(onsets: readonly Onset[], laneCount: number): number[] {
   const lanes: number[] = [];
   let start = 0;
   let end = 0;
@@ -456,16 +469,20 @@ function contourLanes(onsets: readonly Onset[]): number[] {
       high = Math.max(high, pitch);
     }
     const place = high > low ? (onset.top - low) / (high - low) : 0.5;
-    let lane = Math.round(place * (LANE_COUNT - 1));
+    let lane = Math.round(place * (laneCount - 1));
     const before = onsets[i - 1];
     const beforeLane = lanes[i - 1];
     if (before && beforeLane !== undefined) {
       if (onset.top > before.top && lane <= beforeLane) {
-        lane = Math.min(LANE_COUNT - 1, beforeLane + 1);
+        lane = Math.min(laneCount - 1, beforeLane + 1);
       } else if (onset.top < before.top && lane >= beforeLane) {
         lane = Math.max(0, beforeLane - 1);
       } else if (onset.top === before.top) {
         lane = beforeLane;
+      }
+      const fast = onset.timeSec - before.timeSec < ALTERNATE_SEC;
+      if (laneCount === LANE_COUNTS.touch && fast && lane === beforeLane) {
+        lane = 1 - lane;
       }
     }
     lanes.push(lane);
@@ -650,8 +667,9 @@ function stepsOf(
  *
  * @param steps The steps of the chart.
  * @param lanes The lane of each step, which the function changes.
+ * @param laneCount The number of lanes.
  */
-function clearHoldLanes(steps: readonly Step[], lanes: number[]): void {
+function clearHoldLanes(steps: readonly Step[], lanes: number[], laneCount: number): void {
   for (const [i, step] of steps.entries()) {
     if (step.under === null) {
       continue;
@@ -662,7 +680,7 @@ function clearHoldLanes(steps: readonly Step[], lanes: number[]): void {
     }
     const up = step.lead.top >= (steps[step.under]?.lead.top ?? 0);
     const toward = up ? holdLane + 1 : holdLane - 1;
-    lanes[i] = toward < 0 || toward >= LANE_COUNT ? holdLane + (up ? -1 : 1) : toward;
+    lanes[i] = toward < 0 || toward >= laneCount ? holdLane + (up ? -1 : 1) : toward;
   }
 }
 
@@ -674,16 +692,22 @@ function clearHoldLanes(steps: readonly Step[], lanes: number[]): void {
  * @param score The score.
  * @param seats The seats of the part: one seat, or the seats of {@link partChoices}.
  * @param level The level.
+ * @param laneCount The number of lanes: a value of {@link LANE_COUNTS}.
  * @returns The chart.
  */
-export function buildChart(score: Score, seats: readonly number[], level: Level): Chart {
+export function buildChart(
+  score: Score,
+  seats: readonly number[],
+  level: Level,
+  laneCount: number,
+): Chart {
   const rules = LEVEL_RULES[level];
   const seatLists = new Map(seats.map((seat) => [seat, seatOnsets(score.notes, seat)] as const));
   const moments = keepMoments(momentsOf(score, [...seatLists.values()]), rules.minGapSec);
   const steps = stepsOf(score, moments, leadOnsets(moments), seatLists, rules);
   const leads = steps.map((step) => step.lead);
-  const lanes = contourLanes(leads);
-  clearHoldLanes(steps, lanes);
+  const lanes = contourLanes(leads, laneCount);
+  clearHoldLanes(steps, lanes, laneCount);
   const goldPhrases = goldPhrasesOf(phrasesOf(leads));
   const gold = new Uint8Array(steps.length);
   for (const phrase of goldPhrases) {
@@ -701,7 +725,9 @@ export function buildChart(score: Score, seats: readonly number[], level: Level)
     const second =
       kind === 'tap' && step.under === null ? chordSeat(moment, lead, rules.chords) : null;
     if (second !== null) {
-      const otherLane = lane <= 1 ? lane + 2 : lane - 2;
+      // The second gem goes to the other half of the lanes: the other hand.
+      const half = laneCount / 2;
+      const otherLane = lane < half ? lane + half : lane - half;
       notes.push({
         kind,
         timeSec,
@@ -715,7 +741,7 @@ export function buildChart(score: Score, seats: readonly number[], level: Level)
     }
   }
   notes.sort((a, b) => a.timeSec - b.timeSec || a.lane - b.lane);
-  return { seats, level, notes, onsetCount: steps.length, goldPhrases };
+  return { seats, level, lanes: laneCount, notes, onsetCount: steps.length, goldPhrases };
 }
 
 /** The sections that the game does not offer: the drums have no melody. */

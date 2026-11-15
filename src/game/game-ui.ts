@@ -58,7 +58,7 @@ export interface HudAnchor {
   /** The middle of the line of the pads, in CSS pixels. */
   readonly x: number;
   readonly y: number;
-  /** The width of the four lanes at the pads, in CSS pixels. */
+  /** The width of the lanes at the pads, in CSS pixels. */
   readonly width: number;
 }
 
@@ -302,8 +302,8 @@ export class GameUi {
       'p',
       'help',
       touch
-        ? 'Tap the four lanes when the gems reach the line. Hold a long note. Tap the spotlight when it glows.'
-        : 'Keys D F J K, or the arrow keys. Hold a long note. Space starts the spotlight, and Escape pauses.',
+        ? 'One thumb on each lane. Hold a long note, tap fast on a striped roll, and tap the spotlight when it glows.'
+        : 'Keys D F J K, or the arrow keys. Hold a long note, and tap fast on a striped roll. Space starts the spotlight, and Escape pauses.',
     );
     const body = el('div', 'menu-body');
     const pieceBlock = el('div', 'block');

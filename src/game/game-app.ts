@@ -28,7 +28,7 @@ import type { CameraPoseBuffer } from '../shots/types.ts';
 import { bestKey, localStorageOf, readBest, readOffset, writeBest, writeOffset } from './best.ts';
 import type { BestTable } from './best.ts';
 import { gameCamera, seatCenter } from './camera.ts';
-import { LANE_COUNT, LEVELS, buildChart, partChoices } from './chart.ts';
+import { LANE_COUNTS, LEVELS, buildChart, partChoices } from './chart.ts';
 import type { Level, PartChoice } from './chart.ts';
 import { GameUi, LEVEL_TEXT, scoreText } from './game-ui.ts';
 import type { PartRow, PieceRow, StartView } from './game-ui.ts';
@@ -38,7 +38,10 @@ import { NoteField, laneAt } from './note-field.ts';
 import { playMissSound } from './sounds.ts';
 import { ACCENT } from './textures.ts';
 
-/** The physical key of each lane, by `KeyboardEvent.code` (design 2.9). */
+/**
+ * The physical key of each of the four lanes, by `KeyboardEvent.code` (design 2.9). With two
+ * lanes, the left keys press the left lane.
+ */
 const KEY_LANES: ReadonlyMap<string, number> = new Map([
   ['KeyD', 0],
   ['KeyF', 1],
@@ -182,6 +185,8 @@ export class GameApp {
   readonly #ui: GameUi;
   readonly #stageCanvas: HTMLCanvasElement;
   readonly #touch: boolean;
+  /** The number of lanes: four, or two on a touch screen (design 2.9). */
+  readonly #lanes: number;
   readonly #storage: Storage | null;
   readonly #mix: MixName = mixOfQuery(window.location.search);
   /**
@@ -214,7 +219,7 @@ export class GameApp {
   /** The wall time until which a miss silences each seat, by the seat (design 2.9). */
   readonly #silentUntil = new Map<number, number>();
   /** The number of keys and fingers that press each lane. */
-  readonly #pressCounts = Array.from({ length: LANE_COUNT }, () => 0);
+  readonly #pressCounts: number[];
   /** The lane of each finger on the touch layer. */
   readonly #pointerLanes = new Map<number, number>();
   /** The keys that press a lane now, so that a held key does not count two times. */
@@ -254,7 +259,9 @@ export class GameApp {
     this.#stageCanvas = stageCanvas;
     this.#scene = scene;
     this.#touch = window.matchMedia('(pointer: coarse)').matches;
-    this.#field = new NoteField(this.#touch ? null : KEY_LABELS);
+    this.#lanes = this.#touch ? LANE_COUNTS.touch : LANE_COUNTS.keys;
+    this.#pressCounts = Array.from({ length: this.#lanes }, () => 0);
+    this.#field = new NoteField(this.#lanes, this.#touch ? null : KEY_LABELS);
     this.#storage = localStorageOf(window);
     this.#best = readBest(this.#storage);
     this.#offsetMs = readOffset(this.#storage);
@@ -323,7 +330,7 @@ export class GameApp {
       this.#keyDown(event);
     });
     window.addEventListener('keyup', (event) => {
-      const lane = KEY_LANES.get(event.code);
+      const lane = this.#laneOfKey(event.code);
       if (lane !== undefined && this.#heldKeys.delete(event.code)) {
         this.#release(lane);
       }
@@ -362,6 +369,17 @@ export class GameApp {
   }
 
   /**
+   * Gives the lane of a key.
+   *
+   * @param code The `KeyboardEvent.code` of the key.
+   * @returns The lane, or `undefined` for a key of no lane.
+   */
+  #laneOfKey(code: string): number | undefined {
+    const lane = KEY_LANES.get(code);
+    return lane === undefined ? undefined : Math.floor((lane * this.#lanes) / LANE_COUNTS.keys);
+  }
+
+  /**
    * Does the action of a key (design 2.9).
    *
    * @param event The key event.
@@ -371,7 +389,7 @@ export class GameApp {
       return;
     }
     const phase = this.#phase;
-    const lane = KEY_LANES.get(event.code);
+    const lane = this.#laneOfKey(event.code);
     if (phase === 'play') {
       if (lane !== undefined) {
         event.preventDefault();
@@ -448,7 +466,7 @@ export class GameApp {
     this.#heldKeys.clear();
     this.#pointerLanes.clear();
     const run = this.#performance;
-    for (let lane = 0; lane < LANE_COUNT; lane++) {
+    for (let lane = 0; lane < this.#lanes; lane++) {
       this.#pressCounts[lane] = 0;
       if (run) {
         this.#handle(run.release(lane, this.#songTime));
@@ -865,7 +883,7 @@ export class GameApp {
       return;
     }
     this.#startWhenReady = false;
-    const chart = buildChart(piece.score, part.seats, this.#level);
+    const chart = buildChart(piece.score, part.seats, this.#level, this.#lanes);
     this.#performance = new Performance(chart);
     this.#field.reset();
     this.#releaseAll();
@@ -1080,7 +1098,7 @@ export class GameApp {
         this.#handle(run.tap(note.lane, note.timeSec, RATE));
       }
     }
-    for (let lane = 0; lane < LANE_COUNT; lane++) {
+    for (let lane = 0; lane < this.#lanes; lane++) {
       const held = run.chart.notes[run.heldNote(lane)];
       this.#pressCounts[lane] = held ? 1 : 0;
       if (held && songSec >= held.endSec - 0.05) {

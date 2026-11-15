@@ -1,4 +1,3 @@
-import { LANE_COUNT } from './chart.ts';
 import type { Chart } from './chart.ts';
 
 /** The result of one note (design 2.9). */
@@ -177,7 +176,7 @@ export class Performance {
     this.#results = new Uint8Array(count);
     this.#holdScored = new Float64Array(count);
     this.#rollTaps = new Uint16Array(count);
-    this.#holds = new Int32Array(LANE_COUNT).fill(-1);
+    this.#holds = new Int32Array(chart.lanes).fill(-1);
     this.#phraseOf = new Int32Array(count).fill(-1);
     this.#goldLeft = new Int32Array(chart.goldPhrases.length);
     this.#goldBroken = new Uint8Array(chart.goldPhrases.length);

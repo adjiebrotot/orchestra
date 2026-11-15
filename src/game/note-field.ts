@@ -16,7 +16,7 @@ import {
 import type { Blending, CanvasTexture, PerspectiveCamera } from 'three';
 import type { Vec3 } from '../models/tuples.ts';
 import type { Beat } from '../score/types.ts';
-import { LANE_COUNT } from './chart.ts';
+import { LANE_COUNTS } from './chart.ts';
 import type { Chart, ChartNote } from './chart.ts';
 import type { Performance, PlayEvent } from './judge.ts';
 import {
@@ -36,8 +36,9 @@ import {
  * orchestra to the audience, so the pads stand between the conductor and the camera.
  */
 export const FIELD = {
-  /** The distance between the middles of two lanes. */
+  /** The distance between the middles of two lanes, with four lanes and with two. */
   laneSpacing: 0.44,
+  twoLaneSpacing: 0.6,
   /** The pads: forward of the podium, and their height above it. */
   padZ: 1.8,
   padY: 0.75,
@@ -58,8 +59,11 @@ const LANE_SHARE = 0.5;
 /** The depth past the pads where a passed gem fades out, as a share of the time to the pad. */
 const PAST_SHARE = 0.06;
 
-/** The width of a gem in its lane, in meters. */
-const GEM_WIDTH = FIELD.laneSpacing * 0.84;
+/** The width of a gem as a share of the distance between two lanes. */
+const GEM_SHARE = 0.84;
+
+/** The colors of {@link LANE_COLORS} of the lanes: all four, or the outer two for two lanes. */
+const PALETTES = { four: [0, 1, 2, 3], two: [0, 3] } as const;
 
 /** The largest number of each pool. */
 const POOL = { gems: 96, flashes: 32, rings: 16, sparks: 600, quads: 900 } as const;
@@ -291,12 +295,12 @@ export class NoteField {
   readonly #flashes: Effect[] = [];
   readonly #rings: Effect[] = [];
   /** The time and the strength of the last beam of each lane. */
-  readonly #beams = Array.from({ length: LANE_COUNT }, () => ({ startMs: -Infinity, level: 0 }));
-  readonly #missMs = Array.from({ length: LANE_COUNT }, () => -Infinity);
+  readonly #beams: readonly { startMs: number; level: number }[];
+  readonly #missMs: number[];
   /** The time of the last tap of a roll in each lane, for the pulse of its head. */
-  readonly #pulseMs = Array.from({ length: LANE_COUNT }, () => -Infinity);
+  readonly #pulseMs: number[];
   /** The sparks of each held lane that wait for the next frame. */
-  readonly #holdSparks = new Float32Array(LANE_COUNT);
+  readonly #holdSparks: Float32Array;
   /** The first note that did not start its flight. */
   #spawnNext = 0;
   /** The song time of the last frame, to find a seek back. */
@@ -308,27 +312,45 @@ export class NoteField {
   #screen: PadScreen | null = null;
   #longestHold = 0;
   #chart: Chart | null = null;
+  /** The number of lanes. */
+  readonly #laneCount: number;
+  /** The distance between the middles of two lanes, in meters. */
+  readonly #spacing: number;
+  /** The width of a gem in its lane, in meters. */
+  readonly #gemWidth: number;
+  /** The linear color of each lane. */
+  readonly #laneColors: readonly Color[];
 
   /**
    * Makes the field around a podium.
    *
+   * @param laneCount The number of lanes: a value of {@link LANE_COUNTS}.
    * @param keys The key of each lane, or `null` on a touch screen.
    */
-  constructor(keys: readonly string[] | null) {
-    this.#pads = Array.from({ length: LANE_COUNT }, () => new Vector3());
-    this.#entries = Array.from({ length: LANE_COUNT }, () => new Vector3());
-    this.#padTextures = LANE_COLORS.map(
-      (_, lane) =>
+  constructor(laneCount: number, keys: readonly string[] | null) {
+    this.#laneCount = laneCount;
+    this.#spacing = laneCount === LANE_COUNTS.touch ? FIELD.twoLaneSpacing : FIELD.laneSpacing;
+    this.#gemWidth = this.#spacing * GEM_SHARE;
+    const palette = laneCount === LANE_COUNTS.touch ? PALETTES.two : PALETTES.four;
+    this.#laneColors = palette.map((color) => LINEAR.lanes[color] ?? LINEAR.accent);
+    this.#beams = Array.from({ length: laneCount }, () => ({ startMs: -Infinity, level: 0 }));
+    this.#missMs = Array.from({ length: laneCount }, () => -Infinity);
+    this.#pulseMs = Array.from({ length: laneCount }, () => -Infinity);
+    this.#holdSparks = new Float32Array(laneCount);
+    this.#pads = Array.from({ length: laneCount }, () => new Vector3());
+    this.#entries = Array.from({ length: laneCount }, () => new Vector3());
+    this.#padTextures = palette.map(
+      (color, lane) =>
         [
-          padTexture(lane, false, keys?.[lane] ?? null),
-          padTexture(lane, true, keys?.[lane] ?? null),
+          padTexture(color, false, keys?.[lane] ?? null),
+          padTexture(color, true, keys?.[lane] ?? null),
         ] as const,
     );
     this.#gemTextures = {
-      lanes: LANE_COLORS.map((_, lane) => gemTexture({ lane })),
+      lanes: palette.map((color) => gemTexture({ lane: color })),
       gold: gemTexture('gold'),
       missed: gemTexture('missed'),
-      rollLanes: LANE_COLORS.map((_, lane) => gemTexture({ lane }, true)),
+      rollLanes: palette.map((color) => gemTexture({ lane: color }, true)),
       rollGold: gemTexture('gold', true),
     };
     const glow = glowTexture();
@@ -393,6 +415,16 @@ export class NoteField {
   }
 
   /**
+   * Gives the linear color of a lane.
+   *
+   * @param lane The lane.
+   * @returns The color.
+   */
+  #colorOf(lane: number): Color {
+    return this.#laneColors[lane] ?? LINEAR.accent;
+  }
+
+  /**
    * Places the lanes at a podium, and sets the start point of each seat (design 2.9).
    *
    * @param podium The podium center of the layout.
@@ -400,15 +432,15 @@ export class NoteField {
    */
   place(podium: Vec3, seatPoints: readonly (Vec3 | null)[]): void {
     const [x, y, z] = podium;
-    for (let lane = 0; lane < LANE_COUNT; lane++) {
-      const across = (lane - (LANE_COUNT - 1) / 2) * FIELD.laneSpacing;
+    for (let lane = 0; lane < this.#laneCount; lane++) {
+      const across = (lane - (this.#laneCount - 1) / 2) * this.#spacing;
       this.#pads[lane]?.set(x + across, y + FIELD.padY, z + FIELD.padZ);
       this.#entries[lane]?.set(x + across * FIELD.entrySpread, y + FIELD.entryY, z + FIELD.entryZ);
       const pad = this.#padSprites[lane];
       const at = this.#pads[lane];
       if (pad && at) {
         pad.position.copy(at);
-        pad.scale.set(GEM_WIDTH * 1.04, GEM_WIDTH * 0.52, 1);
+        pad.scale.set(this.#gemWidth * 1.04, this.#gemWidth * 0.52, 1);
       }
     }
     this.#seatPoints = seatPoints.map((point) =>
@@ -448,7 +480,7 @@ export class NoteField {
     switch (event.kind) {
       case 'hit': {
         const note = chart.notes[event.note];
-        const color = note?.gold ? LINEAR.gold : (LINEAR.lanes[event.lane] ?? LINEAR.accent);
+        const color = note?.gold ? LINEAR.gold : this.#colorOf(event.lane);
         const strong = event.judgment === 'perfect';
         const level = strong ? 1 : event.judgment === 'great' ? 0.75 : 0.5;
         const beam = this.#beams[event.lane];
@@ -482,7 +514,7 @@ export class NoteField {
       case 'hold-end': {
         const pad = this.#pads[event.lane];
         if (pad && event.full) {
-          const color = LINEAR.lanes[event.lane] ?? LINEAR.accent;
+          const color = this.#colorOf(event.lane);
           this.#rings.push({
             startMs: nowMs,
             position: [pad.x, pad.y, pad.z],
@@ -496,7 +528,7 @@ export class NoteField {
       case 'roll': {
         const pad = this.#pads[event.lane];
         const full = event.taps >= event.goal;
-        const color = full ? LINEAR.gold : (LINEAR.lanes[event.lane] ?? LINEAR.accent);
+        const color = full ? LINEAR.gold : this.#colorOf(event.lane);
         this.#pulseMs[event.lane] = nowMs;
         const beam = this.#beams[event.lane];
         if (beam) {
@@ -630,7 +662,7 @@ export class NoteField {
       if (!seat || note.timeSec < until - frame.lookAheadSec * 0.15) {
         continue;
       }
-      const color = note.gold ? LINEAR.gold : (LINEAR.lanes[note.lane] ?? LINEAR.accent);
+      const color = note.gold ? LINEAR.gold : this.#colorOf(note.lane);
       this.#flashes.push({ startMs: frame.nowMs, position: seat, color, strong: note.gold });
       if (this.#flashes.length > POOL.flashes) {
         this.#flashes.shift();
@@ -654,7 +686,7 @@ export class NoteField {
 
   /**
    * Gives a point across the lanes at a share of the lane: -1 at the left edge of lane 0, and
-   * {@link LANE_COUNT} * 2 - 1 at the right edge of the last lane, in half lanes.
+   * twice the number of lanes at the right edge of the last lane, in half lanes.
    *
    * @param halfLane The place across, in half lanes from the left edge.
    * @param share The share along the lane: 0 at the pads, 1 at the far end.
@@ -662,11 +694,11 @@ export class NoteField {
    * @returns `out`.
    */
   #across(halfLane: number, share: number, out: Vector3): Vector3 {
-    const lane = Math.min(LANE_COUNT - 1, Math.max(0, Math.floor(halfLane / 2)));
+    const lane = Math.min(this.#laneCount - 1, Math.max(0, Math.floor(halfLane / 2)));
     const pad = this.#pads[lane] ?? scratch.a;
     const entry = this.#entries[lane] ?? scratch.a;
     out.copy(pad).lerp(entry, share);
-    const offset = (halfLane / 2 - lane - 0.5) * FIELD.laneSpacing;
+    const offset = (halfLane / 2 - lane - 0.5) * this.#spacing;
     out.x += offset * (1 + (FIELD.entrySpread - 1) * share);
     return out;
   }
@@ -679,8 +711,8 @@ export class NoteField {
   #drawLanes(spot: number): void {
     const near = -PAST_SHARE / LANE_SHARE;
     const { a, b, c, d } = scratch;
-    for (let lane = 0; lane < LANE_COUNT; lane++) {
-      const color = LINEAR.lanes[lane] ?? LINEAR.accent;
+    for (let lane = 0; lane < this.#laneCount; lane++) {
+      const color = this.#colorOf(lane);
       this.#across(lane * 2 + 0.06, near, a);
       this.#across(lane * 2 + 1.94, near, b);
       this.#across(lane * 2 + 1.94, 1, c);
@@ -688,7 +720,7 @@ export class NoteField {
       this.#lanes.quad(a, b, c, d, LINEAR.shade, 0.62, 0.1);
       this.#lanes.quad(a, b, c, d, color, 0.12 + 0.12 * spot, 0);
     }
-    for (let edge = 2; edge < LANE_COUNT * 2; edge += 2) {
+    for (let edge = 2; edge < this.#laneCount * 2; edge += 2) {
       this.#across(edge - 0.02, near, a);
       this.#across(edge + 0.02, near, b);
       this.#across(edge + 0.02, 1, c);
@@ -696,7 +728,7 @@ export class NoteField {
       this.#lanes.quad(a, b, c, d, LINEAR.white, 0.22, 0);
     }
     const railColor = spot > 0 ? LINEAR.white : LINEAR.accent;
-    for (const edge of [0, LANE_COUNT * 2]) {
+    for (const edge of [0, this.#laneCount * 2]) {
       this.#across(edge - 0.04, near, a);
       this.#across(edge + 0.04, near, b);
       this.#across(edge + 0.04, 1, c);
@@ -705,8 +737,8 @@ export class NoteField {
     }
     // The hit line.
     this.#across(0, -0.008, a);
-    this.#across(LANE_COUNT * 2, -0.008, b);
-    this.#across(LANE_COUNT * 2, 0.008, c);
+    this.#across(this.#laneCount * 2, -0.008, b);
+    this.#across(this.#laneCount * 2, 0.008, c);
     this.#across(0, 0.008, d);
     this.#light.quad(a, b, c, d, LINEAR.white, 0.4, 0.4);
   }
@@ -733,8 +765,8 @@ export class NoteField {
       const down = beat.indexInBar === 0;
       const half = down ? 0.035 : 0.02;
       this.#across(0, share - half, a);
-      this.#across(LANE_COUNT * 2, share - half, b);
-      this.#across(LANE_COUNT * 2, share + half, c);
+      this.#across(this.#laneCount * 2, share - half, b);
+      this.#across(this.#laneCount * 2, share + half, c);
       this.#across(0, share + half, d);
       const color = spot > 0 ? LINEAR.gold : LINEAR.white;
       const alpha = (down ? 0.45 : 0.2) * fade;
@@ -845,9 +877,9 @@ export class NoteField {
           ? LINEAR.white
           : note.gold
             ? LINEAR.gold
-            : (LINEAR.lanes[note.lane] ?? LINEAR.accent);
+            : this.#colorOf(note.lane);
       const alpha = !lit || result === 'miss' ? 0.2 : held ? 0.95 : 0.78;
-      const half = GEM_WIDTH * TAIL_HALF;
+      const half = this.#gemWidth * TAIL_HALF;
       this.#ribbon(note, from, to, half, this.#lanes, color, alpha, alpha * 0.55);
       if (lit && result !== 'miss') {
         const core = held ? 0.85 : 0.45;
@@ -875,8 +907,8 @@ export class NoteField {
       return;
     }
     const full = performance.rollTaps(index) >= note.taps;
-    const color = full || note.gold ? LINEAR.gold : (LINEAR.lanes[note.lane] ?? LINEAR.accent);
-    const half = GEM_WIDTH * ROLL_HALF;
+    const color = full || note.gold ? LINEAR.gold : this.#colorOf(note.lane);
+    const half = this.#gemWidth * ROLL_HALF;
     this.#ribbon(note, from, to, half, this.#lanes, LINEAR.shade, 0.55, 0.3);
     this.#ribbon(note, from, to, half, this.#lanes, color, 0.32, 0.16);
     const tapSec = (note.endSec - note.timeSec) / Math.max(1, note.taps);
@@ -955,17 +987,15 @@ export class NoteField {
       const pulseAge = (frame.nowMs - (this.#pulseMs[note.lane] ?? -Infinity)) / 1000;
       const pulse = rolling && pulseAge < LIFE.pulse ? 1 + 0.3 * (1 - pulseAge / LIFE.pulse) : 1;
       const scale = this.#gemScale(at) * pulse;
-      const padX = (GEM_TEXTURE.width / (GEM_TEXTURE.width - 2 * GEM_TEXTURE.pad)) * GEM_WIDTH;
+      const padX = (GEM_TEXTURE.width / (GEM_TEXTURE.width - 2 * GEM_TEXTURE.pad)) * this.#gemWidth;
       gem.scale.set(padX * scale, padX * scale * 0.5, 1);
       const enter = Math.min(1, (1 - at) * 8);
       const past = at < 0 ? 1 + at / PAST_SHARE : 1;
       gem.material.opacity = Math.max(0, enter * past * (result === 'miss' ? 0.55 : 1));
       gem.visible = true;
       glow.position.copy(gem.position);
-      glow.scale.set(GEM_WIDTH * 1.9 * scale, GEM_WIDTH * 1.3 * scale, 1);
-      glow.material.color.copy(
-        note.gold ? LINEAR.gold : (LINEAR.lanes[note.lane] ?? LINEAR.accent),
-      );
+      glow.scale.set(this.#gemWidth * 1.9 * scale, this.#gemWidth * 1.3 * scale, 1);
+      glow.material.color.copy(note.gold ? LINEAR.gold : this.#colorOf(note.lane));
       glow.material.opacity = result === 'miss' ? 0 : 0.5 * enter * past;
       glow.visible = true;
     }
@@ -1005,7 +1035,7 @@ export class NoteField {
    * @param frame The state of the frame.
    */
   #sprayHolds(frame: FieldFrame): void {
-    for (let lane = 0; lane < LANE_COUNT; lane++) {
+    for (let lane = 0; lane < this.#laneCount; lane++) {
       const pad = this.#pads[lane];
       const note = frame.chart.notes[frame.performance.heldNote(lane)];
       if (!pad || !note) {
@@ -1013,7 +1043,7 @@ export class NoteField {
         continue;
       }
       let due = (this.#holdSparks[lane] ?? 0) + frame.dtSec * HOLD_SPARKS_PER_SEC;
-      const color = note.gold ? LINEAR.gold : (LINEAR.lanes[lane] ?? LINEAR.accent);
+      const color = note.gold ? LINEAR.gold : this.#colorOf(lane);
       while (due >= 1) {
         this.#spray(pad, 1, color, 0.55);
         due -= 1;
@@ -1051,7 +1081,7 @@ export class NoteField {
   #drawBeams(frame: FieldFrame): void {
     const { a, b, c, d } = scratch;
     const { nowMs } = frame;
-    for (let lane = 0; lane < LANE_COUNT; lane++) {
+    for (let lane = 0; lane < this.#laneCount; lane++) {
       const beam = this.#beams[lane];
       const pad = this.#pads[lane];
       if (!beam || !pad) {
@@ -1064,8 +1094,8 @@ export class NoteField {
       if (level <= 0) {
         continue;
       }
-      const color = LINEAR.lanes[lane] ?? LINEAR.accent;
-      const half = GEM_WIDTH * 0.5;
+      const color = this.#colorOf(lane);
+      const half = this.#gemWidth * 0.5;
       a.set(pad.x - half, pad.y, pad.z);
       b.set(pad.x + half, pad.y, pad.z);
       c.set(pad.x + half * 0.6, pad.y + 1.4, pad.z - 0.4);
@@ -1110,7 +1140,7 @@ export class NoteField {
         sprite.position.set(...effect.position);
         sprite.material.color.copy(effect.color);
         if (ring) {
-          const size = GEM_WIDTH * (0.6 + 0.9 * grow) * (effect.strong ? 1.15 : 1);
+          const size = this.#gemWidth * (0.6 + 0.9 * grow) * (effect.strong ? 1.15 : 1);
           sprite.scale.set(size, size * 0.55, 1);
           sprite.material.opacity = (effect.strong ? 1 : 0.7) * (1 - t);
         } else {
