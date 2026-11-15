@@ -321,8 +321,6 @@ export class NoteField {
   readonly #glows: readonly Sprite[];
   readonly #flashSprites: readonly Sprite[];
   readonly #ringSprites: readonly Sprite[];
-  /** The star glint on each gem. */
-  readonly #glints: readonly Sprite[];
   readonly #flareSprites: readonly Sprite[];
   readonly #lanes = new QuadBatch(NormalBlending, 0);
   readonly #light = new QuadBatch(AdditiveBlending, 6);
@@ -432,7 +430,6 @@ export class NoteField {
     );
     this.#ringSprites = Array.from({ length: POOL.rings }, () => sprite(ring, AdditiveBlending, 7));
     const star = starTexture();
-    this.#glints = Array.from({ length: POOL.gems }, () => sprite(star, AdditiveBlending, 5));
     this.#flareSprites = Array.from({ length: POOL.flares }, () =>
       sprite(star, AdditiveBlending, 7),
     );
@@ -1025,7 +1022,7 @@ export class NoteField {
    * @param frame The state of the frame.
    */
   #drawGems(frame: FieldFrame): void {
-    const { chart, performance, songSec, lookAheadSec, nowMs } = frame;
+    const { chart, performance, songSec, lookAheadSec } = frame;
     const bounce = 1 + this.#beatBounce(frame);
     let used = 0;
     for (let i = this.#firstVisible(frame); i < chart.notes.length && used < POOL.gems; i++) {
@@ -1046,9 +1043,8 @@ export class NoteField {
       }
       const gem = this.#gems[used];
       const glow = this.#glows[used];
-      const glint = this.#glints[used];
       used++;
-      if (!gem || !glow || !glint) {
+      if (!gem || !glow) {
         continue;
       }
       const texture = this.#textureOf(note, result === 'miss');
@@ -1072,7 +1068,6 @@ export class NoteField {
       glow.material.opacity = result === 'miss' ? 0 : 0.5 * enter * past;
       glow.visible = true;
       const color = note.gold ? LINEAR.gold : this.#colorOf(note.lane);
-      this.#drawGlint(glint, gem.position, scale, i, nowMs, pending ? enter * past : 0);
       if (pending && note.kind === 'tap' && at > 0) {
         this.#trail(note, at, color);
       }
@@ -1084,7 +1079,7 @@ export class NoteField {
       }
     }
     for (let i = used; i < POOL.gems; i++) {
-      for (const sprite of [this.#gems[i], this.#glows[i], this.#glints[i]]) {
+      for (const sprite of [this.#gems[i], this.#glows[i]]) {
         if (sprite) {
           sprite.visible = false;
         }
@@ -1117,38 +1112,6 @@ export class NoteField {
     }
     const strength = beat.indexInBar === 0 ? 0.1 : 0.055;
     return strength * Math.exp(-(songSec - beat.timeSec) / BEAT_BOUNCE_SEC);
-  }
-
-  /**
-   * Shows the star glint at the upper left of a gem: it turns slowly and twinkles.
-   *
-   * @param glint The sprite of the glint.
-   * @param at The middle of the gem.
-   * @param scale The scale of the gem.
-   * @param seed The index of the note, so that each glint twinkles at its own time.
-   * @param nowMs The time of the frame, in milliseconds.
-   * @param alpha The alpha of the gem, or 0 to hide the glint.
-   */
-  #drawGlint(
-    glint: Sprite,
-    at: Vector3,
-    scale: number,
-    seed: number,
-    nowMs: number,
-    alpha: number,
-  ): void {
-    if (alpha <= 0) {
-      glint.visible = false;
-      return;
-    }
-    const width = this.#gemWidth * scale;
-    const twinkle = 0.5 + 0.5 * Math.sin(nowMs / 160 + seed * 2.3);
-    glint.visible = true;
-    glint.position.set(at.x - width * 0.3, at.y + width * 0.09, at.z);
-    const size = width * (0.35 + 0.35 * twinkle);
-    glint.scale.set(size, size, 1);
-    glint.material.rotation = nowMs / 900 + seed * 0.7;
-    glint.material.opacity = alpha * (0.45 + 0.55 * twinkle);
   }
 
   /**
