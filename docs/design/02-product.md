@@ -568,7 +568,10 @@ the browser (2.7).
 phone gets a higher and wider camera. The lanes stand between the conductor and the camera
 (`FIELD` of `game/note-field.ts`). A gem starts at the heads of its seat with a flash, flies in an
 arc to the far end of its lane, and slides down the lane in the last `LANE_SHARE` of its time.
-The tail of a hold glows while the user holds it, and sparks rise from its pad. A roll has a wide
+Each gem has a comet trail (`TRAIL_SHARE`), a star glint that turns and twinkles, and glitter
+that floats and twinkles (`Particles` of `game/particles.ts`), and the gems swell a little at each
+beat. A hit gives a star flare, a ring, sparks, glitter, and a flash up the lane. The tail of a
+hold glows while the user holds it, and sparks rise from its pad. A roll has a wide
 band with one stripe for each tap, and its head waits on the pad to its end. The flight part of a
 tail or a band fades toward the seat. The stage scene draws the notes, the pads, the beams, and the
 sparks on its own canvas, in a last pass with the camera of the frame and no post effects
