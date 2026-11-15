@@ -459,12 +459,10 @@ export const PERCUSSION_HOLDS = {
   // front kettles: each hand strikes the front kettle of its side, and the outer kettles stand
   // beyond its reach (pair). The paw rests above the near rim, and the mallet strikes 0.25 m in
   // from the rim, for the look of the reference images. As a real timpanist with the German grip,
-  // the palm of each paw faces down, the shaft lies under the stump at its palm side, and the
-  // head leaves the paw below the nails (TIMPANI.malletTilt, malletSpotL). The homes stand 0.66 H
-  // out from the shoulders, so that the mallets point forward and 27° to 34° in, a V of about 60°,
-  // and each forearm stands 45° to 63° from its shaft at a strike. With the homes 0.48 H out, the
-  // shaft ran along the forearm and left the end of the stump. With 0.7 H, a right strike missed
-  // its target by 7 mm. Between strikes and at rest, each mallet keeps its strike direction, and
+  // the palm of each paw faces down, and the shaft runs along the stump and leaves its end below
+  // the nails, as a stick leaves the front of a fist (TIMPANI.malletTilt, malletSpotL). The homes
+  // stand 0.66 H out from the shoulders, so that the mallets point forward and in, a V of about
+  // 60°. With 0.7 H, a right strike missed its target by 7 mm. Between strikes and at rest, each mallet keeps its strike direction, and
   // the wrist lifts the head 0.3 rad (across.pitch): the mallet then slopes 13° to 17° down, and
   // its felt ball is about one inch over the head, as in the set position of a real timpanist.
   // The rest height of the lift (sizes.rest) and the peak share go with the pitch, so the full
@@ -539,18 +537,18 @@ export const PERCUSSION_HOLDS = {
       speed: 1.2,
       arc: 0.04,
     },
-    // The end of the stump paw of the Tripo elephant curls 30° down toward the shaft under it
-    // (TIMPANI.malletSpotL and malletSpotR), so that the sole and the nails tilt toward the shaft.
+    // The end of the stump paw of the Tripo elephant curls 30° down toward the shaft below the
+    // nails (TIMPANI.malletSpotL and malletSpotR), so that the sole and the nails close on it.
     // The stump has one bone for its end, no fingers, and no thumb, so it cannot wrap the shaft.
     // With 45°, the dark color of the sole spread between the nails, and 16 faces of the nail
     // ring folded at rest. With 60°, the edge of the sole stood out below the stump as a sharp
     // wedge. With a curl of 100° (the old paw), 44 and 43 faces folded at rest.
     curl: [30 * MathUtils.DEG2RAD, 30 * MathUtils.DEG2RAD],
-    // Each paw turns around the shaft until it has no side bend at the strike, and keeps that roll
-    // between strikes, so that the shaft stays under the palm side of the stump. Each hand strikes
-    // one kettle in one direction, so the roll stays near one value. With no roll, the shafts
-    // leave the paws 80° from the thumb side between strikes.
-    strikeRoll: true,
+    // The forearm lies in the plane of the palm. The shaft runs along the stump, so a roll around
+    // the shaft turns the stump around its own axis: with the roll of the badger, each paw twisted
+    // 59° to 76° on its forearm in the play, and the nails went 2.8 cm into the heads. With no
+    // roll, the paws twist 8° to 9° (pnpm hold-fit timpanist).
+    strikeRoll: false,
     keepPaw: false,
   },
   // The badger stands behind the drum, and the right paw holds the beater at the near rim of the

@@ -235,11 +235,11 @@ and the instruments in `src/models/instruments/percussion.ts`. The strokes come 
 The app follows these facts:
 
 - **The grip (sections 1 and 2).** The palm of the stump paw of the Tripo elephant faces down,
-  as in the German grip, and the shaft lies under the stump, in the skin of its palm side
-  (`TIMPANI.malletSpotL`, `malletSpotR`, `malletTilt`). The end of the stump curls 30° down
-  toward the shaft (`PercussionHold.curl`), and the head leaves the paw below the nails. The butt
-  end stays in the skin of the stump (`TIMPANI.malletButt`), so no part of the shaft goes through
-  the stump or the forearm.
+  as in the German grip, and the shaft runs along the stump and leaves its end below the nails,
+  as the head leaves the front of the fist (`TIMPANI.malletSpotL`, `malletSpotR`, `malletTilt`).
+  The end of the stump curls 30° down toward the shaft (`PercussionHold.curl`). The butt end
+  stays inside the stump (`TIMPANI.malletButt`), so no part of the shaft goes through the
+  forearm.
 - **The rest.** No source of this file gives the rest of a timpanist. At rest, the felt balls lie
   on the heads, and the paws stay over the kettles (`PercussionHold.restPitch`), because the
   hanging paws reach into the large kettles.
@@ -295,8 +295,8 @@ The app does not follow these facts:
 - **The set position (section 3).** Between strikes, the shaft slopes 13° to 17° down. A real
   player holds it parallel to the floor, but the stump paws stand over the heads, and a lower grip
   put them into the kettles. At a strike, the shaft slopes 24° to 26° down, a little more than the 10° to
-  25° of a real player. Each paw keeps the roll that has no side bend at the strike
-  (`PercussionHold.strikeRoll`), so the shaft stays in the paw.
+  25° of a real player. The forearm lies in the plane of the palm (`PercussionHold.strikeRoll`),
+  so the stump does not turn around the shaft along it.
 - **The kettle of a roll (section 4).** A real roll plays with both mallets on one head. Each paw
   plays only the front kettle on its side (`PercussionHold.pair`), so the second paw of a roll or
   a fast run strikes the other front kettle, and the sound plays the pitch of the note. A slower

@@ -864,9 +864,12 @@ The rest of each family:
   (`steadyRoll()`, `PercussionRig.steadyChest`), so the sway and the breath do not turn the paw
   around the shaft. Reason: the forearm of the elephant stands where the two solutions of the
   roll meet, and the roll of the posed arm changed by up to 20° in one frame. The palm of
-  each stump paw of the timpanist faces down, as in the German grip, and the shaft lies under the
-  stump, in the skin of its palm side (`TIMPANI.malletSpotL`, `malletButt`). Reason: the stump
-  has no fingers, and a shaft through the stump came out of the lower side of the forearm.
+  each stump paw of the timpanist faces down, as in the German grip, and the shaft runs along the
+  stump and leaves its end below the nails, as a stick leaves the front of a fist
+  (`TIMPANI.malletTilt`, `malletSpotL`, `malletButt`). The timpanist has no roll rule
+  (`PercussionHold.strikeRoll`). Reason: with the shaft across the sole, the mallet read as a
+  stick on the sole and not in the paw. With the shaft along the stump, the roll rule turned the
+  stump around its own axis and twisted the paw on its forearm.
 - **Kept paws.** A hold with `PercussionHold.keepPaw` keeps each paw that holds a piece on the
   hand of the player: the pose gives the paw the turn 0 in the plane of its palm (`pawTurnL`,
   `pawTurnR`, design 4.4). Reason: the piece follows the hand of the player, and the turn of the

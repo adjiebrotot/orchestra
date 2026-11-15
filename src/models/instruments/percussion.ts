@@ -84,31 +84,27 @@ export const TIMPANI = {
   front: 0.12,
   /**
    * The angle of each mallet below the level in the bind pose, toward the fingers of the hanging
-   * paw, in radians: the shaft runs 30° from the thumb toward the fingers. A real timpanist holds
-   * the shaft across the palm, with the head out of the front of the fist
-   * (`docs/reference/percussion-technique.md` 1). The paw of the app has no side bend on the
-   * forearm (`PercussionHold.strikeRoll`), so the forearm stands at least 60° from the shaft for a
-   * straight paw. At the strikes of the elephant, the forearm stands 45° to 63° from the shaft, and
-   * the shaft crosses the palm side of the stump. At 45°, the forearm stood 20° to 44° from the
-   * shaft, and the shaft ran along the stump and left its end.
+   * paw, in radians: the shaft runs 60° from the thumb toward the fingers, so that it runs along
+   * the stump of the elephant and leaves its end below the nails. A real timpanist holds the shaft
+   * across the palm, with the head out of the front of the fist
+   * (`docs/reference/percussion-technique.md` 1), and the stump has no fingers to close on it.
+   * With 30°, the shaft crossed under the stump at nearly a right angle to the forearm, so the
+   * mallet read as a stick on the sole and not in the paw.
    */
-  malletTilt: 30 * MathUtils.DEG2RAD,
+  malletTilt: 60 * MathUtils.DEG2RAD,
   /**
-   * The grip of the mallet in the left paw of the elephant (`MalletSpot`): 8.6 cm toward the palm,
-   * 0.6 cm along the fingers, and 1.2 cm toward the thumb. The stump is a round column, about
-   * 19 cm thick, with the palm point on its axis, and it has no fingers and no thumb. The palm of
-   * the stump faces down at the kettles, so the shaft lies under the stump, at most 1 cm in its
-   * skin, where the palm side meets the sole, and the head leaves the paw below the nails. The
-   * end of the stump curls down toward the shaft (`PERCUSSION_HOLDS.timpani.curl`). With the grip
-   * 4.2 cm toward the palm, the shaft went 14 cm through the stump and the wrist. With 8.9 cm, the
-   * shaft lay on the outer side of the stump in the side views.
+   * The grip of the mallet in the left paw of the elephant (`MalletSpot`), in head heights: toward
+   * the palm and along the fingers, on the middle line of the stump. The stump is a round column,
+   * about 19 cm thick, with the palm point on its axis, and it has no fingers and no thumb. Thus
+   * the butt stays inside the stump, and the shaft leaves the end of the stump on its palm side,
+   * under the nails, as a stick leaves the front of a fist.
    */
-  malletSpotL: [0.145, 0.01, 0.02],
+  malletSpotL: [0.06, 0.06, 0],
   /** The grip of the mallet in the right paw, as in the left paw. */
-  malletSpotR: [0.145, 0.01, 0.02],
+  malletSpotR: [0.06, 0.06, 0],
   /**
    * The length of each shaft behind its grip, in meters ({@link MALLET_BUTT}). The butt end stays
-   * in the skin of the palm side of the stump, so no view shows it. A real player holds 13 mm to
+   * inside the stump, so no view shows it. A real player holds 13 mm to
    * 25 mm behind the hand (`docs/reference/percussion-technique.md` 1). With 0.165 m, the butt end
    * came out of the lower side of the forearm, and with 0.07 m, its tip showed on the side of the
    * stump.
