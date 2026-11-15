@@ -9,21 +9,46 @@ export type Level = (typeof LEVELS)[number];
 /** The number of lanes of the game (design 2.9). Each level uses all of them. */
 export const LANE_COUNT = 4;
 
+/** The beats on which a moment can give a chord of two lanes (design 2.9). */
+type ChordBeats = 'none' | 'downbeats' | 'beats';
+
 /** The rules of the chart of one level (design 2.9). */
 interface LevelRules {
   /** The least time between two kept moments, in song seconds. */
   readonly minGapSec: number;
-  /** The least length of a hold note, in song seconds. A shorter note is a tap. */
-  readonly holdMinSec: number;
-  /** True if a moment with a wide span of pitches gives a chord of two lanes. */
-  readonly chords: boolean;
+  /** The least length of a hold note, in beats. A shorter note is a tap. */
+  readonly holdMinBeats: number;
+  /** The beats on which a moment with a wide span of pitches gives a chord of two lanes. */
+  readonly chords: ChordBeats;
+  /** True if the moments go on in the other lanes during a hold. Else a hold has the lanes. */
+  readonly tapsUnderHolds: boolean;
+  /** The taps of each second of a roll that fill it. */
+  readonly rollTapsPerSec: number;
 }
 
 /** The rules of each level (design 2.9). */
 export const LEVEL_RULES: Readonly<Record<Level, LevelRules>> = {
-  easy: { minGapSec: 0.42, holdMinSec: 0.9, chords: false },
-  medium: { minGapSec: 0.21, holdMinSec: 0.65, chords: false },
-  hard: { minGapSec: 0.15, holdMinSec: 0.5, chords: true },
+  easy: {
+    minGapSec: 0.42,
+    holdMinBeats: 1.75,
+    chords: 'none',
+    tapsUnderHolds: false,
+    rollTapsPerSec: 4,
+  },
+  medium: {
+    minGapSec: 0.21,
+    holdMinBeats: 1.5,
+    chords: 'downbeats',
+    tapsUnderHolds: false,
+    rollTapsPerSec: 5,
+  },
+  hard: {
+    minGapSec: 0.15,
+    holdMinBeats: 1.5,
+    chords: 'beats',
+    tapsUnderHolds: true,
+    rollTapsPerSec: 6,
+  },
 };
 
 /** Notes that start within this time are one onset or one moment, in song seconds. */
@@ -41,8 +66,41 @@ const RANGE_WINDOW_SEC = 4;
 /** The least pitch span of a chord of two lanes, in semitones. */
 const CHORD_MIN_SPAN = 3;
 
-/** A hold ends this much before the next moment, in song seconds, so that the user can release. */
+/**
+ * A hold ends this much before the next onset of its seat, and the next gem in its lane comes
+ * this much after its end, in song seconds, so that the user can release.
+ */
 const HOLD_GAP_SEC = 0.15;
+
+/** The least length of a hold note, in song seconds, at a fast tempo. */
+const HOLD_MIN_SEC = 0.5;
+
+/** A note of this length or more is long at each tempo, so it gives a hold, in song seconds. */
+const HOLD_LONG_SEC = 0.95;
+
+/** The longest hold, in song seconds, so that a long note of one seat does not hide a melody. */
+const HOLD_MAX_SEC = 3.2;
+
+/** Two onsets of a seat this near or nearer are in one fast run, in song seconds (design 2.9). */
+const ROLL_GAP_SEC = 0.135;
+
+/** A fast run of a seat with this many onsets or more can give a roll. */
+const ROLL_MIN_ONSETS = 6;
+
+/** The least length of a roll, in song seconds. */
+const ROLL_MIN_SEC = 0.85;
+
+/** The longest roll, in song seconds. The rest of a longer run gives taps. */
+const ROLL_MAX_SEC = 2.4;
+
+/** The least time from the end of a roll to the start of the next roll, in song seconds. */
+const ROLL_REST_SEC = 8;
+
+/** The next gem comes at least this long after the end of a roll, in song seconds. */
+const ROLL_AFTER_SEC = 0.3;
+
+/** The fewest taps that fill a roll. */
+const ROLL_MIN_TAPS = 4;
 
 /** A rest of this length or more ends a phrase, in song seconds. */
 const PHRASE_REST_SEC = 0.9;
@@ -62,14 +120,23 @@ const GOLD_EVERY = 4;
 /** The index of the first gold phrase, so that the first one comes soon. */
 const GOLD_FIRST = 1;
 
+/**
+ * The kinds of note (design 2.9): a tap, a hold that the user keeps pressed to its end, and a roll
+ * that the user taps fast to its end.
+ */
+export type NoteKind = 'tap' | 'hold' | 'roll';
+
 /** One note of the chart: a gem in one lane (design 2.9). */
 export interface ChartNote {
+  readonly kind: NoteKind;
   /** The song time of the note, in song seconds. */
   readonly timeSec: number;
   /** The lane, from 0 (left) to {@link LANE_COUNT} - 1 (right). */
   readonly lane: number;
-  /** The end of a hold, in song seconds. It is `timeSec` for a tap note. */
+  /** The end of a hold or a roll, in song seconds. It is `timeSec` for a tap. */
   readonly endSec: number;
+  /** The taps that fill a roll. It is 1 for a tap and a hold. */
+  readonly taps: number;
   /** True for a note of a gold phrase, which fills the spotlight (design 2.9). */
   readonly gold: boolean;
   /** The index of the moment of the note. The notes of one chord share it. */
@@ -146,6 +213,77 @@ function beatStrength(beats: readonly Beat[], timeSec: number): number {
 }
 
 /**
+ * Gives the length of the beat at a time.
+ *
+ * @param beats The beats of the score, sorted by time.
+ * @param timeSec The time, in song seconds.
+ * @returns The beat length, in song seconds, or 0.5 with no beats.
+ */
+function beatSecAt(beats: readonly Beat[], timeSec: number): number {
+  const next = beats.findIndex((beat) => beat.timeSec > timeSec);
+  const a = beats[next <= 0 ? 0 : next - 1];
+  const b = beats[next <= 0 ? 1 : next];
+  const length = a && b ? Math.abs(b.timeSec - a.timeSec) : 0;
+  return length > 0 ? length : 0.5;
+}
+
+/** One fast run of a seat: a tremolo, a trill, or a fast scale (design 2.9). */
+interface Run {
+  readonly startSec: number;
+  readonly endSec: number;
+}
+
+/**
+ * Gives the fast runs of the onsets of a seat: at least {@link ROLL_MIN_ONSETS} onsets, each
+ * {@link ROLL_GAP_SEC} or nearer to the one before, for at least {@link ROLL_MIN_SEC}.
+ *
+ * @param onsets The onsets of the seat, sorted by time.
+ * @returns The runs, sorted by time.
+ */
+function runsOf(onsets: readonly Onset[]): Run[] {
+  const runs: Run[] = [];
+  let first = 0;
+  for (let i = 1; i <= onsets.length; i++) {
+    const onset = onsets[i];
+    const before = onsets[i - 1];
+    if (onset && before && onset.timeSec - before.timeSec <= ROLL_GAP_SEC) {
+      continue;
+    }
+    const start = onsets[first];
+    if (start && before && i - first >= ROLL_MIN_ONSETS) {
+      const endSec = Math.min(before.endSec, before.timeSec + ROLL_GAP_SEC);
+      if (endSec - start.timeSec >= ROLL_MIN_SEC) {
+        runs.push({ startSec: start.timeSec, endSec });
+      }
+    }
+    first = i;
+  }
+  return runs;
+}
+
+/**
+ * Gives the time of the next onset of a list after a time.
+ *
+ * @param onsets The onsets, sorted by time.
+ * @param timeSec The time, in song seconds.
+ * @returns The time of the first onset that starts after {@link ONSET_JOIN_SEC} past the time, or
+ *   `Infinity`.
+ */
+function nextOnsetSec(onsets: readonly Onset[], timeSec: number): number {
+  let low = 0;
+  let high = onsets.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if ((onsets[mid]?.timeSec ?? Infinity) <= timeSec + ONSET_JOIN_SEC) {
+      low = mid + 1;
+    } else {
+      high = mid;
+    }
+  }
+  return onsets[low]?.timeSec ?? Infinity;
+}
+
+/**
  * Joins the notes of one seat into onsets: the notes that start within {@link ONSET_JOIN_SEC}.
  *
  * @param notes The notes of the score, sorted by start.
@@ -202,12 +340,12 @@ function seatOnsets(notes: readonly PlayerNote[], seatIndex: number): Onset[] {
  * {@link ONSET_JOIN_SEC} of the first onset of the moment.
  *
  * @param score The score.
- * @param seats The seats of the part.
+ * @param seatLists The onsets of each seat of the part.
  * @returns The moments, sorted by time.
  */
-function momentsOf(score: Score, seats: readonly number[]): Moment[] {
-  const onsets = seats
-    .flatMap((seatIndex) => seatOnsets(score.notes, seatIndex))
+function momentsOf(score: Score, seatLists: readonly (readonly Onset[])[]): Moment[] {
+  const onsets = seatLists
+    .flat()
     .toSorted((a, b) => a.timeSec - b.timeSec || a.seatIndex - b.seatIndex);
   const moments: Moment[] = [];
   let group: Onset[] = [];
@@ -392,73 +530,192 @@ function goldPhrasesOf(phrases: readonly GoldPhrase[]): GoldPhrase[] {
   return gold;
 }
 
+/** The least strength in the bar of a chord on each kind of {@link ChordBeats}. */
+const CHORD_STRENGTH: Readonly<Record<ChordBeats, number>> = {
+  none: Infinity,
+  downbeats: 2,
+  beats: 1,
+};
+
 /**
- * Gives the second onset of a chord on the hard level (design 2.9): on a beat, the lowest onset of
+ * Gives the second onset of a chord (design 2.9): on a beat of the level, the lowest onset of
  * another seat, or the lowest note of the lead seat. A chord needs a span of
  * {@link CHORD_MIN_SPAN} semitones.
  *
  * @param moment The moment.
  * @param lead The lead onset of the moment.
+ * @param beats The beats of the level that can give a chord.
  * @returns The seat of the second gem, or `null` for no chord.
  */
-function chordSeat(moment: Moment, lead: Onset): number | null {
+function chordSeat(moment: Moment, lead: Onset, beats: ChordBeats): number | null {
+  if (moment.strength < CHORD_STRENGTH[beats]) {
+    return null;
+  }
   let other: Onset | null = null;
-  if (moment.strength > 0) {
-    for (const onset of moment.onsets) {
-      if (onset.seatIndex !== lead.seatIndex && (!other || onset.bottom < other.bottom)) {
-        other = onset;
-      }
+  for (const onset of moment.onsets) {
+    if (onset.seatIndex !== lead.seatIndex && (!other || onset.bottom < other.bottom)) {
+      other = onset;
     }
   }
   if (other && lead.top - other.bottom >= CHORD_MIN_SPAN) {
     return other.seatIndex;
   }
-  const wide = moment.strength > 0 && lead.top - lead.bottom >= CHORD_MIN_SPAN;
-  return wide ? lead.seatIndex : null;
+  return lead.top - lead.bottom >= CHORD_MIN_SPAN ? lead.seatIndex : null;
+}
+
+/** One kept moment of a chart, with the kind of its gem. */
+interface Step {
+  readonly moment: Moment;
+  readonly lead: Onset;
+  readonly kind: NoteKind;
+  readonly endSec: number;
+  readonly taps: number;
+  /** The index of the hold step that this tap starts under, on a level with taps under holds. */
+  readonly under: number | null;
+}
+
+/**
+ * Gives the kind of the gem of each kept moment (design 2.9). The lead seat of a moment at the
+ * start of a fast run gives a roll, which hides the moments to its end. A long note of the lead
+ * seat gives a hold. A hold hides the moments to its end, or on "Hard" keeps them as taps in the
+ * other lanes.
+ *
+ * @param score The score.
+ * @param moments The kept moments.
+ * @param leads The lead onset of each moment.
+ * @param seatLists The onsets of each seat, by seat.
+ * @param rules The rules of the level.
+ * @returns The steps of the chart.
+ */
+function stepsOf(
+  score: Score,
+  moments: readonly Moment[],
+  leads: readonly Onset[],
+  seatLists: ReadonlyMap<number, readonly Onset[]>,
+  rules: LevelRules,
+): Step[] {
+  const runs = new Map([...seatLists].map(([seat, onsets]) => [seat, runsOf(onsets)] as const));
+  const steps: Step[] = [];
+  let hiddenUntil = -Infinity;
+  let holdUntil = -Infinity;
+  let holdStep = -1;
+  let nextRollSec = -Infinity;
+  for (const [i, moment] of moments.entries()) {
+    const lead = leads[i];
+    const t = moment.timeSec;
+    if (!lead || t < hiddenUntil) {
+      continue;
+    }
+    if (t < holdUntil) {
+      steps.push({ moment, lead, kind: 'tap', endSec: t, taps: 1, under: holdStep });
+      continue;
+    }
+    const run =
+      t >= nextRollSec
+        ? runs
+            .get(lead.seatIndex)
+            ?.find((r) => r.startSec <= t + ONSET_JOIN_SEC && r.endSec - t >= ROLL_MIN_SEC)
+        : undefined;
+    if (run) {
+      const endSec = Math.min(run.endSec, t + ROLL_MAX_SEC);
+      const taps = Math.max(ROLL_MIN_TAPS, Math.round((endSec - t) * rules.rollTapsPerSec));
+      steps.push({ moment, lead, kind: 'roll', endSec, taps, under: null });
+      hiddenUntil = endSec + ROLL_AFTER_SEC;
+      nextRollSec = endSec + ROLL_REST_SEC;
+      continue;
+    }
+    const seatNext = nextOnsetSec(seatLists.get(lead.seatIndex) ?? [], lead.timeSec);
+    const length = Math.min(lead.endSec, seatNext) - t;
+    const beats = rules.holdMinBeats * beatSecAt(score.beats, t);
+    const holdMin = Math.min(HOLD_LONG_SEC, Math.max(HOLD_MIN_SEC, beats));
+    const holdEnd = Math.min(lead.endSec, seatNext - HOLD_GAP_SEC, t + HOLD_MAX_SEC);
+    if (length >= holdMin && holdEnd - t >= HOLD_MIN_SEC) {
+      steps.push({ moment, lead, kind: 'hold', endSec: holdEnd, taps: 1, under: null });
+      if (rules.tapsUnderHolds) {
+        holdUntil = holdEnd + HOLD_GAP_SEC;
+        holdStep = steps.length - 1;
+      } else {
+        hiddenUntil = holdEnd + HOLD_GAP_SEC;
+      }
+      continue;
+    }
+    steps.push({ moment, lead, kind: 'tap', endSec: t, taps: 1, under: null });
+  }
+  return steps;
+}
+
+/**
+ * Moves the taps under a hold out of the lane of the hold: one lane toward the contour of the
+ * melody, or the next lane at an edge.
+ *
+ * @param steps The steps of the chart.
+ * @param lanes The lane of each step, which the function changes.
+ */
+function clearHoldLanes(steps: readonly Step[], lanes: number[]): void {
+  for (const [i, step] of steps.entries()) {
+    if (step.under === null) {
+      continue;
+    }
+    const holdLane = lanes[step.under] ?? 0;
+    if (lanes[i] !== holdLane) {
+      continue;
+    }
+    const up = step.lead.top >= (steps[step.under]?.lead.top ?? 0);
+    const toward = up ? holdLane + 1 : holdLane - 1;
+    lanes[i] = toward < 0 || toward >= LANE_COUNT ? holdLane + (up ? -1 : 1) : toward;
+  }
 }
 
 /**
  * Makes the chart of a part at one level (design 2.9): one gem for each kept moment, from the
- * lead seat of the moment, and a second gem of a chord on the hard level. The chart is a
- * function of the score, so each file gives the same chart each time.
+ * lead seat of the moment, as a tap, a hold, or a roll, and a second gem of a chord on the beats
+ * of the level. The chart is a function of the score, so each file gives the same chart each time.
  *
  * @param score The score.
- * @param seats The seats of the part: one seat, or the seats of {@link seatChoices}.
+ * @param seats The seats of the part: one seat, or the seats of {@link partChoices}.
  * @param level The level.
  * @returns The chart.
  */
 export function buildChart(score: Score, seats: readonly number[], level: Level): Chart {
   const rules = LEVEL_RULES[level];
-  const moments = keepMoments(momentsOf(score, seats), rules.minGapSec);
-  const leads = leadOnsets(moments);
+  const seatLists = new Map(seats.map((seat) => [seat, seatOnsets(score.notes, seat)] as const));
+  const moments = keepMoments(momentsOf(score, [...seatLists.values()]), rules.minGapSec);
+  const steps = stepsOf(score, moments, leadOnsets(moments), seatLists, rules);
+  const leads = steps.map((step) => step.lead);
   const lanes = contourLanes(leads);
+  clearHoldLanes(steps, lanes);
   const goldPhrases = goldPhrasesOf(phrasesOf(leads));
-  const gold = new Uint8Array(leads.length);
+  const gold = new Uint8Array(steps.length);
   for (const phrase of goldPhrases) {
     gold.fill(1, phrase.first, phrase.last + 1);
   }
 
   const notes: ChartNote[] = [];
-  for (const [i, lead] of leads.entries()) {
-    const moment = moments[i];
-    if (!moment) {
-      continue;
-    }
-    const lane = lanes[i] ?? 0;
-    const nextSec = moments[i + 1]?.timeSec ?? Infinity;
-    const holdEnd = Math.min(lead.endSec, nextSec - HOLD_GAP_SEC);
-    const endSec = holdEnd - lead.timeSec >= rules.holdMinSec ? holdEnd : lead.timeSec;
-    const isGold = gold[i] === 1;
+  for (const [onset, step] of steps.entries()) {
+    const { moment, lead, kind, endSec, taps } = step;
+    const lane = lanes[onset] ?? 0;
+    const isGold = gold[onset] === 1;
     const timeSec = moment.timeSec;
-    notes.push({ timeSec, lane, endSec, gold: isGold, onset: i, seatIndex: lead.seatIndex });
-    const second = rules.chords ? chordSeat(moment, lead) : null;
+    const seatIndex = lead.seatIndex;
+    notes.push({ kind, timeSec, lane, endSec, taps, gold: isGold, onset, seatIndex });
+    const second =
+      kind === 'tap' && step.under === null ? chordSeat(moment, lead, rules.chords) : null;
     if (second !== null) {
       const otherLane = lane <= 1 ? lane + 2 : lane - 2;
-      notes.push({ timeSec, lane: otherLane, endSec, gold: isGold, onset: i, seatIndex: second });
+      notes.push({
+        kind,
+        timeSec,
+        lane: otherLane,
+        endSec,
+        taps,
+        gold: isGold,
+        onset,
+        seatIndex: second,
+      });
     }
   }
   notes.sort((a, b) => a.timeSec - b.timeSec || a.lane - b.lane);
-  return { seats, level, notes, onsetCount: leads.length, goldPhrases };
+  return { seats, level, notes, onsetCount: steps.length, goldPhrases };
 }
 
 /** The sections that the game does not offer: the drums have no melody. */
@@ -507,7 +764,7 @@ export function partChoices(score: Score): PartChoice[] {
     if (NO_MELODY.has(seat.section)) {
       continue;
     }
-    const moments = keepMoments(momentsOf(score, [seatIndex]), minGap);
+    const moments = keepMoments(momentsOf(score, [seatOnsets(score.notes, seatIndex)]), minGap);
     if (moments.length >= MIN_ONSETS) {
       seats.push({ seats: [seatIndex], stars: starsOf(moments), onsets: moments.length });
     }
@@ -516,6 +773,7 @@ export function partChoices(score: Score): PartChoice[] {
     return seats;
   }
   const all = seats.map((part) => part.seats[0] ?? 0);
-  const moments = keepMoments(momentsOf(score, all), minGap);
+  const lists = all.map((seat) => seatOnsets(score.notes, seat));
+  const moments = keepMoments(momentsOf(score, lists), minGap);
   return [{ seats: all, stars: starsOf(moments), onsets: moments.length }, ...seats];
 }
