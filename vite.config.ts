@@ -172,33 +172,34 @@ const INDEX_VALUES: Plugin = {
 };
 
 /**
- * The mode of the second pass of `pnpm build`, which builds the test page alone (design 7.1, 7.2).
- * The test page shares modules with the start page, such as the stage scene. In one build, Rolldown
- * put these modules into common chunks, and the first download grew by about 1 kB. A build of its
- * own keeps the chunks of the start page as they are.
+ * The mode of the second pass of `pnpm build`, which builds the test page and the game page
+ * (design 2.9, 7.1, 7.2). These pages share modules with the start page, such as the stage scene.
+ * In one build, Rolldown put these modules into common chunks, and the first download grew by
+ * about 1 kB. A build of their own keeps the chunks of the start page as they are.
  */
-const TEST_PAGE_MODE = 'test-page';
+const SIDE_PAGES_MODE = 'side-pages';
 
 /**
- * Tells if a plugin applies: in the first pass of the build, and not in the pass of the test page.
+ * Tells if a plugin applies: in the first pass of the build, and not in the pass of the side
+ * pages.
  *
  * @param _config The user config.
  * @param env The command and the mode.
  * @returns True in the first pass of the build.
  */
 function mainBuild(_config: UserConfig, env: ConfigEnv): boolean {
-  return env.command === 'build' && env.mode !== TEST_PAGE_MODE;
+  return env.command === 'build' && env.mode !== SIDE_PAGES_MODE;
 }
 
 /**
- * The plugin of the pass of the test page (`vite build --mode test-page`, design 7.1). The pass
- * builds only `test.html`, and it adds its files to the `dist/` of the first pass. It keeps the
- * manifest of the first pass for `pnpm size`, and it copies no file of `public/` again, because
- * the first pass gzipped the audio files in place.
+ * The plugin of the pass of the side pages (`vite build --mode side-pages`, design 7.1). The pass
+ * builds only `test.html` and `play.html`, and it adds their files to the `dist/` of the first
+ * pass. It keeps the manifest of the first pass for `pnpm size`, and it copies no file of
+ * `public/` again, because the first pass gzipped the audio files in place.
  */
-const TEST_PAGE_BUILD: Plugin = {
-  name: 'pawchestra:test-page-build',
-  apply: (_config, env) => env.command === 'build' && env.mode === TEST_PAGE_MODE,
+const SIDE_PAGES_BUILD: Plugin = {
+  name: 'pawchestra:side-pages-build',
+  apply: (_config, env) => env.command === 'build' && env.mode === SIDE_PAGES_MODE,
   config(config) {
     // The deep merge of a returned config would keep the other entries, so the hook sets them.
     config.publicDir = false;
@@ -206,9 +207,12 @@ const TEST_PAGE_BUILD: Plugin = {
       ...config.build,
       emptyOutDir: false,
       manifest: false,
-      // The entry chunk of the test page holds three.js and the scene code, about 1.1 MB.
+      // The common chunk of the two pages holds three.js and the scene code, about 1.1 MB.
       chunkSizeWarningLimit: 1200,
-      rolldownOptions: { ...config.build?.rolldownOptions, input: { test: 'test.html' } },
+      rolldownOptions: {
+        ...config.build?.rolldownOptions,
+        input: { test: 'test.html', play: 'play.html' },
+      },
     };
   },
 };
@@ -354,6 +358,34 @@ const LOCAL_CLIPS: Plugin = {
   },
 };
 
+/**
+ * Makes the handler that serves the game page at `/play` (design 2.9), as `vercel.json` does on
+ * the site. Vite serves `play.html` only at its file name.
+ *
+ * @param base The base path of the site.
+ * @returns The handler of the server.
+ */
+function playPath(base: string): Connect.NextHandleFunction {
+  return (request, _response, next) => {
+    const [path, query] = (request.url ?? '').split('?');
+    if (path === `${base}play`) {
+      request.url = `${base}play.html${query === undefined ? '' : `?${query}`}`;
+    }
+    next();
+  };
+}
+
+/** The plugin that serves the game page at `/play` in the dev server and the preview server. */
+const PLAY_PATH: Plugin = {
+  name: 'pawchestra:play-path',
+  configureServer(server) {
+    server.middlewares.use(playPath(server.config.base));
+  },
+  configurePreviewServer(server) {
+    server.middlewares.use(playPath(server.config.base));
+  },
+};
+
 export default defineConfig({
   base: BASE,
   // `src/main.ts` reads the constant. A build with no analytics drops the code of the package.
@@ -367,7 +399,8 @@ export default defineConfig({
     GZIP_AUDIO,
     DEV_LICENSES,
     LOCAL_CLIPS,
-    TEST_PAGE_BUILD,
+    SIDE_PAGES_BUILD,
+    PLAY_PATH,
   ],
   build: {
     // tools/size.ts reads the manifest to find the static imports of the entry chunk.
@@ -379,7 +412,8 @@ export default defineConfig({
     chunkSizeWarningLimit: 1000,
     rolldownOptions: {
       // The gallery and the animal views are separate entries, so they do not add to the first
-      // download (7.1, 7.2). The test page has a pass of its own (`TEST_PAGE_MODE`).
+      // download (7.1, 7.2). The test page and the game page have a pass of their own
+      // (`SIDE_PAGES_MODE`).
       input: {
         index: 'index.html',
         gallery: 'gallery.html',

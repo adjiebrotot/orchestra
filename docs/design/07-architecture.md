@@ -36,6 +36,7 @@ first download                                lazy, after the first frame
 | `app/`, `ui/` | Load flow, transport, seat list, URL hash, settings. | no | first download |
 | `gallery/` | The development pages `gallery.html` and `views.html`. | no | own entry |
 | `test-page/` | The development page `test.html`, at `/test`. | no | own build pass |
+| `game/` | The game page `play.html`, at `/play` (2.9). `chart.ts` and `judge.ts` read no clock and no DOM. | no | own build pass |
 | `tools/` | The build scripts, the tools of a body (4.4), the probes, and the image tools (`docs/agents/commands.md`). | no | build only |
 
 ### Pure modules
@@ -184,11 +185,12 @@ check the real motion and the sound of one role with no MIDI file.
 - **Link.** The URL hash names the role and rest mode, such as `/test#rabbit-violin` or
   `/test#rabbit-violin&rest`, so a reload or a shared link shows the same role in the same mode.
 
-`pnpm build` builds the test page in a second pass (`TEST_PAGE_MODE` of `vite.config.ts`). As a
-fourth entry of one build, it put the modules that it shares with the start page into common
-chunks, and the first download grew. The pass adds its files to `dist/` and keeps the manifest of
-the first pass. `vercel.json` routes `/test` to `test.html`, and the html fallback of Vite serves
-it in dev and in preview.
+`pnpm build` builds the test page and the game page in a second pass (`SIDE_PAGES_MODE` of
+`vite.config.ts`). As a fourth entry of one build, the test page put the modules that it shares
+with the start page into common chunks, and the first download grew. The pass adds its files to
+`dist/` and keeps the manifest of the first pass. `vercel.json` routes `/test` to `test.html` and
+`/play` to `play.html`. The html fallback of Vite serves `/test` in dev and in preview, and
+`PLAY_PATH` of `vite.config.ts` serves `/play`.
 
 ```typescript
 /** One role of the test page: a player, or the conductor. */
