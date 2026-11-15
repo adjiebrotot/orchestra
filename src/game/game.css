@@ -580,6 +580,23 @@ button {
   color: var(--danger);
 }
 
+.callout[data-kind='roll'] {
+  font-family: inherit;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 243, 214, 0.9);
+}
+
+.callout[data-kind='roll-full'] {
+  font-family: inherit;
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  color: #ffe39a;
+  text-shadow:
+    0 0 22px rgba(255, 216, 119, 0.85),
+    0 2px 8px rgba(0, 0, 0, 0.85);
+}
+
 .combo {
   left: var(--pad-x, 50%);
   top: calc(var(--pad-y, 80%) - var(--pad-width, 400px) * 0.62);

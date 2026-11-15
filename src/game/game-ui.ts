@@ -570,8 +570,36 @@ export class GameUi {
    * @param kind The result.
    */
   showCallout(kind: CalloutKind): void {
+    this.#popCallout(CALLOUT_TEXT[kind], kind);
+    if (kind !== 'miss') {
+      this.#comboValue.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], {
+        duration: 160,
+        easing: 'ease-out',
+      });
+    }
+  }
+
+  /**
+   * Shows the taps of a roll over the pads: the taps and the goal, and only the taps in gold
+   * after the taps fill the roll (design 2.9).
+   *
+   * @param taps The taps of the roll up to now.
+   * @param goal The taps that fill the roll.
+   */
+  showRollTaps(taps: number, goal: number): void {
+    const full = taps >= goal;
+    this.#popCallout(full ? `${taps}` : `${taps} / ${goal}`, full ? 'roll-full' : 'roll');
+  }
+
+  /**
+   * Shows a text over the pads, with a short pop.
+   *
+   * @param text The text.
+   * @param kind The kind of the text, for its style.
+   */
+  #popCallout(text: string, kind: string): void {
     const callout = this.#callout;
-    callout.textContent = CALLOUT_TEXT[kind];
+    callout.textContent = text;
     callout.dataset['kind'] = kind;
     callout.getAnimations().forEach((animation) => {
       animation.cancel();
@@ -585,12 +613,6 @@ export class GameUi {
       ],
       { duration: 600, easing: 'ease-out' },
     );
-    if (kind !== 'miss') {
-      this.#comboValue.animate([{ transform: 'scale(1.18)' }, { transform: 'scale(1)' }], {
-        duration: 160,
-        easing: 'ease-out',
-      });
-    }
   }
 
   /**

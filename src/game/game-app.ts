@@ -502,6 +502,9 @@ export class GameApp {
             this.#ui.showBanner('Spotlight');
           }
           break;
+        case 'roll':
+          this.#ui.showRollTaps(event.taps, event.goal);
+          break;
         case 'hold-end':
           break;
       }
@@ -1064,7 +1067,16 @@ export class GameApp {
       if (note.timeSec > songSec) {
         break;
       }
-      if (run.resultOf(i) === null && songSec - note.timeSec < 0.12) {
+      if (run.resultOf(i) !== null) {
+        continue;
+      }
+      if (note.kind === 'roll') {
+        // Seven taps each second fill each roll.
+        const due = Math.min(songSec, note.endSec) - note.timeSec;
+        if (songSec <= note.endSec && run.rollTaps(i) < Math.floor(due * 7) + 1) {
+          this.#handle(run.tap(note.lane, songSec, RATE));
+        }
+      } else if (songSec - note.timeSec < 0.12) {
         this.#handle(run.tap(note.lane, note.timeSec, RATE));
       }
     }
