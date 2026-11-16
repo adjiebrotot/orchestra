@@ -67,9 +67,9 @@ The UI has the style of a video player. The theme is dark only, because the scen
   mode looked like a fault.
 - In Cinematic mode, the piece title, the composer, and the link to GitHub fade out and stay
   hidden, because the title card shows the piece in the frame. The logo stays at the top-left
-  corner of the frame and moves with the bars (`--letterbox` and `--letterbox-side` of
-  `ui/ui.css`). The title stays a live region, so that a screen reader still reads a new piece.
-  The link hides after the fade, so that it takes no focus and no pointer.
+  corner of the frame and moves with the bars (`--letterbox` and
+  `--letterbox-side` of `ui/ui.css`). The title stays a live region, so that a screen reader
+  still reads a new piece. The link hides after the fade, so that it takes no focus and no pointer.
 - In Cinematic mode during play, all controls and panels hide after the same time: the bar, the
   drawer (also when it is open), each tooltip, and the pointer (`uiShown()` of
   `app/bar-rules.ts`). A pointer motion, a tap, or Tab shows them all. They stay while the
@@ -168,7 +168,8 @@ page starts in Free mode (`app/camera-mode.ts`).
   the top and the bottom of a view narrower than 21:9, and at the sides of a wider view. The
   frame is the same in each view, also on a phone in portrait, as a film player shows a film. The
   shots of 5.6 take this aspect in each view, so a piece gives the same film on each screen. The
-  drawer and the bar do not move the frame. The title stands at its top-left corner (2.3). Free
+  drawer and the bar do not move the frame. The title
+  stands at its top-left corner (2.3). Free
   mode has no bars.
 - On a touch screen in portrait, the frame fills about a fifth of the screen height, so one line
   below it says "Turn the phone for a larger film." (`TURN_HINT_TEXT`). A portrait shot plan
@@ -201,6 +202,18 @@ page starts in Free mode (`app/camera-mode.ts`).
   frame uses the view of the stage at the default distance in the current direction, so a drag
   changes it and a zoom does not. Thus a wheel or a pinch zooms the camera there as during play,
   and a zoom in can move the stage under the play button.
+- **Strip.** The note lights (2.8) and the sheet music (11.6) stand in a strip above the bar, up
+  to 45% of the window. The stage and the players then fit between the top of the page and the
+  strip (`stageCover()` of `app/stage-cover.ts`). A move up by half of the strip cut the heads of
+  the back row.
+  - In Free mode, the frame moves up until the top of the stage reaches `STRIP_FIT.top`, below
+    the logo and the title. Then it shrinks toward the top of the stage until the front edge of
+    the stage is above the strip (`fitAboveStrip()` of `shots/frame.ts`). The box of the stage is
+    the box of the first screen, so a zoom stays. A stage that is clear of the strip keeps its
+    frame.
+  - The frame takes the place of the strip while the bar shows (`STRIP_BASE`), so that a tap that
+    shows the bar does not move the strip over the stage.
+  - The frame glides to its new place, as for the drawer.
 - A pinch never zooms the page, because the page is the frame of the stage. On the stage, a pinch
   zooms the camera. The root takes `touch-action: pan-x pan-y`, and the app stops the gesture
   events of Safari, which does not obey that rule for a pinch.
@@ -435,8 +448,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   - **Place.** The strip takes no pointer, and a screen reader skips it. It fades in at the start
     of the piece, so that it does not cover the first screen. While the bar hides, the roll moves
     down into its place, as the captions of a video player do. The roll ends at the left of the
-    open drawer of a wider screen. The camera moves its frame up by half of the height of the
-    roll (`stageCover()`), so that the roll does not cover the front row of the stage.
+    open drawer of a wider screen. The camera fits the stage above the roll (`stageCover()`, 2.5),
+    so that the roll does not cover the front row of the stage.
   - **Reduced motion.** The roll shows pages that stay in their place. The play line moves across
     a page, and no spark and no ember shows (`rollView()`).
   - **Controls.** The button "Note lights" of the bar and the key N toggle the lights (2.4). The

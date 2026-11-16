@@ -8,6 +8,7 @@ import {
   boxOnCanvas,
   clearFirstScreen,
   clearedFrame,
+  fitAboveStrip,
   viewFrame,
   viewOffset,
 } from '../shots/frame.ts';
@@ -189,7 +190,7 @@ export class StageCamera {
   readonly #reducedMotion: boolean;
   #glide: TargetGlide | null = null;
   /** The parts of the page over the canvas in the last frame, as the frame shows them now. */
-  #cover: FrameCover = { right: 0, lift: 0 };
+  #cover: FrameCover = { right: 0, lift: 0, strip: 0 };
   /** The time of the last call of {@link StageCamera.frameTo}, or `null` before the first. */
   #frameMs: number | null = null;
   #frame: ViewFrame = { scale: 1, x: 0.5, y: 0.5 };
@@ -273,7 +274,9 @@ export class StageCamera {
 
   /**
    * Moves the frame to the free area of the page (design 2.8, 4.5): above the bar, left of the
-   * open drawer of a wide window, and above the sheet of a phone. The canvas fills the window,
+   * open drawer of a wide window, and above the sheet of a phone. In Free mode, a strip above the
+   * bar fits the stage between the top of the page and the strip (design 2.5). The canvas fills
+   * the window,
    * and the camera also renders the area under the bar and the drawer. The frame glides to a new
    * place in about 200 ms, at once with reduced motion and at the first call. While the play
    * button of the first screen shows in Free mode, the frame shrinks until the stage is clear of
@@ -296,12 +299,13 @@ export class StageCamera {
     this.#cover = {
       right: glideTo(this.#cover.right, cover.right, dtMs, FRAME_GLIDE_MS, 0.01),
       lift: glideTo(this.#cover.lift, cover.lift, dtMs, FRAME_GLIDE_MS, 0.01),
+      strip: glideTo(this.#cover.strip, cover.strip, dtMs, FRAME_GLIDE_MS, 0.01),
     };
     this.#cinema = cinema;
     let factor = 1;
     const stage = ring ? this.#stageBox() : null;
     if (ring && stage) {
-      const base = viewFrame(this.#width, this.#height, this.#cover, this.#fit);
+      const base = this.#freeFrame();
       const onCanvas =
         cinema > 0
           ? stageOnCanvas(stage, this.#imageBox(base))
@@ -668,12 +672,28 @@ export class StageCamera {
   }
 
   /**
+   * Gives the frame of Free mode before the clear of the first screen: the free area of the page,
+   * with the stage fitted above the strip of the note lights or of the sheet music (design 2.5).
+   *
+   * @returns The frame.
+   */
+  #freeFrame(): ViewFrame {
+    const frame = viewFrame(this.#width, this.#height, this.#cover, this.#fit);
+    const stage = this.#cover.strip > 0 && this.#cinema < 1 ? this.#stageBox() : null;
+    if (!stage) {
+      return frame;
+    }
+    const onCanvas = boxOnCanvas(stage, this.#width, this.#height, frame);
+    return fitAboveStrip(frame, onCanvas, this.#height, this.#cover.strip);
+  }
+
+  /**
    * Sets the aspect and the view offset of the frame. The caller updates the projection matrix.
    * In Free mode, the image has the aspect of the canvas. In Cinematic mode, it has the aspect
    * `CINEMA_ASPECT`, and the canvas shows the image and the scene around it (design 2.5).
    */
   #applyFrame(): void {
-    const frame = viewFrame(this.#width, this.#height, this.#cover, this.#fit);
+    const frame = this.#freeFrame();
     if (this.#cinema <= 0) {
       this.#frame = clearedFrame(frame, this.#clear);
       this.camera.aspect = this.#width / this.#height;

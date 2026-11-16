@@ -66,7 +66,7 @@ const FREE_AREA = { top: 1 - (2 * 92) / 844, bottom: -1 + (2 * 64) / 844 } as co
 const FULL_VIEW = { top: 1, bottom: -1 } as const;
 
 /** The page with the drawer closed: nothing covers the canvas but the bar. */
-const NO_COVER = { right: 0, lift: 0 } as const;
+const NO_COVER = { right: 0, lift: 0, strip: 0 } as const;
 
 /**
  * The frame rule of design 5.6 for the close shots, as numbers of the design.

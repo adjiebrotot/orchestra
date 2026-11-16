@@ -15,7 +15,7 @@ import {
 import type { ScreenBox, ViewFrame } from './frame.ts';
 import { VIEW_OFFSET_Y } from './view.ts';
 
-const OPEN = { right: 0, lift: 0 } as const;
+const OPEN = { right: 0, lift: 0, strip: 0 } as const;
 
 /**
  * Gives the box of the frame on the canvas.

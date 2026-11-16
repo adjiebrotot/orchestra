@@ -60,7 +60,7 @@ const LOOP_EARLY_SEC = 0.03;
  * The test page has no bar, and its panel floats over the canvas, so the frame moves down by half
  * the bar to the middle of the page.
  */
-const PAGE_COVER: FrameCover = { right: 0, lift: -BAR_COVER / 2 };
+const PAGE_COVER: FrameCover = { right: 0, lift: -BAR_COVER / 2, strip: 0 };
 
 /**
  * The space above the head bone of a player that the stage scene gives to the near limit of Free

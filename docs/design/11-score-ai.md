@@ -297,8 +297,9 @@ such a module makes common chunks (7.2).
 **Place.** The strip follows the place rules of the note lights (2.8). It stands above the bar,
 and it moves down while the bar hides. It ends at the left of the open drawer. Its height is the
 height of its staves, at most 45% of the window, and 40% on a phone (`sheet/sheet.css`). A taller
-system scrolls inside the strip. A `ResizeObserver` gives the height (`SheetMusic.height`), and
-the camera moves its frame up by half of it (`stageCover()`), so a frame reads no layout. The
+system scrolls inside the strip. A `ResizeObserver` gives the height (`SheetMusic.height`), so a frame
+reads no layout. The camera fits the stage and the players between the top of the page and the
+strip in Free mode (`stageCover()`, 2.5). The
 hint "Drag to look around" hides while the strip shows, because it would stand behind it.
 
 **First screen.** The strip can show before the first play, as the note lights cannot. The page

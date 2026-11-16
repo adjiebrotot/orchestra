@@ -1145,10 +1145,12 @@ export class GameApp {
     const height = this.#stageCanvas.clientHeight;
     if (this.#phase !== 'menu') {
       // On a phone, the frame moves down, so that the pads stand near the thumbs.
-      return { right: 0, lift: -BAR_COVER / 2 - (this.#tall() ? height * 0.13 : 0) };
+      return { right: 0, lift: -BAR_COVER / 2 - (this.#tall() ? height * 0.13 : 0), strip: 0 };
     }
     const free = (height - BAR_COVER) / 2;
-    return this.#tall() ? { right: 0, lift: free - height * 0.2 } : { right: -MENU_COVER, lift: 0 };
+    return this.#tall()
+      ? { right: 0, lift: free - height * 0.2, strip: 0 }
+      : { right: -MENU_COVER, lift: 0, strip: 0 };
   }
 
   /**

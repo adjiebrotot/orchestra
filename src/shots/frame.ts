@@ -22,6 +22,11 @@ export interface FrameCover {
   readonly right: number;
   /** The move of the frame up above the sheet of a phone, or 0. */
   readonly lift: number;
+  /**
+   * The height that a strip above the bar and the bar below it cover at the bottom of the canvas:
+   * the note lights (2.8) or the sheet music (11.6), or 0 for none.
+   */
+  readonly strip: number;
 }
 
 /** A box on the canvas, in CSS pixels. */
@@ -68,6 +73,47 @@ export function viewFrame(width: number, height: number, cover: FrameCover, fit 
     x: freeWidth / 2,
     y: freeHeight / 2 - cover.lift,
   };
+}
+
+/**
+ * The fit of the stage above a strip (design 2.5): the highest place of the top of the stage on
+ * the canvas, below the logo and the title, in CSS pixels, and the least scale of the frame.
+ */
+const STRIP_FIT = { top: 136, least: 0.25 } as const;
+
+/**
+ * Fits the stage and the players above the strip of the note lights or of the sheet music (design
+ * 2.5, 11.6). The frame moves up until the top of the stage reaches {@link STRIP_FIT.top}. Then it
+ * shrinks toward the top of the stage until the front edge of the stage is above the strip. A
+ * stage that is clear of the strip keeps its frame. The strip covers the canvas from its bottom
+ * edge, or from the front edge of a stage below that edge, so that a strip of 0 changes nothing.
+ *
+ * @param frame The frame with no strip.
+ * @param stage The box of the stage on the canvas in that frame.
+ * @param height The height of the canvas, in CSS pixels.
+ * @param strip The height that the strip covers (`FrameCover.strip`), in CSS pixels.
+ * @returns The frame.
+ */
+export function fitAboveStrip(
+  frame: ViewFrame,
+  stage: ScreenBox,
+  height: number,
+  strip: number,
+): ViewFrame {
+  const stripTop = Math.max(height, stage.bottom) - strip;
+  const over = stage.bottom - stripTop;
+  if (over <= 0) {
+    return frame;
+  }
+
+  const lift = Math.min(over, Math.max(0, stage.top - STRIP_FIT.top));
+  const top = stage.top - lift;
+  const factor = Math.max(
+    STRIP_FIT.least,
+    Math.min(1, (stripTop - top) / (stage.bottom - stage.top)),
+  );
+  const middle = (stage.left + stage.right) / 2;
+  return clearedFrame({ ...frame, y: frame.y - lift }, { factor, x: middle, y: top });
 }
 
 /** The space between the stage and the play button of the first screen, in CSS pixels. */

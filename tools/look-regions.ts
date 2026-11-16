@@ -92,7 +92,7 @@ export function defaultCamera(stageSide: number, width: number, height: number):
   camera.position.set(...view.position);
   camera.lookAt(new Vector3(...view.target));
   camera.setViewOffset(
-    ...viewOffset(width, height, viewFrame(width, height, { right: 0, lift: 0 })),
+    ...viewOffset(width, height, viewFrame(width, height, { right: 0, lift: 0, strip: 0 })),
   );
   camera.updateMatrixWorld();
   camera.updateProjectionMatrix();
