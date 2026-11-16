@@ -700,8 +700,9 @@ built, and the deploy changes in these ways:
   out PGlite through dynamic imports. `config.json` holds the routes of `vercel.json`, and the
   routes `^/api/(.*)$` and `^/m/(.*)$` to `/api` stand before `handle: filesystem`.
 - `.vc-config.json` of the function sets `nodejs24.x`, `supportsResponseStreaming`, and
-  `maxDuration: 300`. Three AI calls of `AI_LIMITS.callSeconds` can need 360 s, so this value is
-  an open point.
+  `maxDuration: 300` (`MAX_DURATION_SEC`). One deadline of `AI_LIMITS.taskSeconds` ends each
+  AI task with all its calls (11.8), so its stream ends with `done` or `error` before the
+  function stops. The output tool refuses a deadline at or above the function limit.
 - `tools/deploy-vercel.sh --accounts` builds with `PAWCHESTRA_ACCOUNTS=1`, runs the output tool,
   and deploys the function with `vercel deploy --prebuilt`. With no option, it deploys the static
   site as before. Vercel runs no build.

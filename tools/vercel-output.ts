@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { build } from 'vite';
 
 import { TEMPLATE_FILE } from '../packages/server/src/page/template.ts';
+import { AI_LIMITS } from '../src/library/api.ts';
 
 /** The root of the repository. */
 const ROOT = join(import.meta.dirname, '..');
@@ -35,8 +36,9 @@ export const FUNCTION_FILE = 'index.mjs';
 const ENTRY = join(ROOT, 'packages', 'server', 'src', 'vercel.ts');
 
 /**
- * The longest run of the function, in seconds. An AI request makes at most three calls
- * (`AI_LIMITS.calls`), and 300 s is the limit of each plan of Vercel with fluid compute.
+ * The longest run of the function, in seconds: the limit of each plan of Vercel with fluid
+ * compute. An AI task ends at `AI_LIMITS.taskSeconds`, below this value, so its stream ends with
+ * an event (design 10.11).
  */
 const MAX_DURATION_SEC = 300;
 
@@ -107,6 +109,10 @@ async function main(): Promise<void> {
     await stat(join(DIST, 'index.html'));
   } catch {
     console.error('dist/index.html is missing. Run PAWCHESTRA_ACCOUNTS=1 pnpm build first.');
+    process.exit(1);
+  }
+  if (AI_LIMITS.taskSeconds >= MAX_DURATION_SEC) {
+    console.error('AI_LIMITS.taskSeconds must be below the function limit MAX_DURATION_SEC.');
     process.exit(1);
   }
 

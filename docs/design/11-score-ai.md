@@ -638,7 +638,9 @@ answer and the first `AI_LIMITS.problems` problems as the next messages, at most
 `AI_LIMITS.calls` calls for one request. The answer of a bar range must also keep the voices
 and the number of bars of the excerpt, and the whole text after `spliceBars()` gets the checks
 of a save. The HTTP status 401 or 403 of the service gives `bad-key`, 429 gives `rate`, and
-each other failure and a call above `AI_LIMITS.callSeconds` give `service`. After the last
+each other failure, a call above `AI_LIMITS.callSeconds`, and a task above
+`AI_LIMITS.taskSeconds` give `service`. The task deadline holds all calls of one request, and it
+stays below the function limit of Vercel (10.11). After the last
 call, `error` with the code `invalid` gives the problems and the text. The page then offers the
 text in the tab "Text" of the editor, where the user corrects it by hand.
 
@@ -657,6 +659,7 @@ address cannot reset the limits.
 | `calls` | 3 | One call and two repairs. |
 | `problems` | 20 | The first problems show the faults of a text, and a long list costs tokens. |
 | `callSeconds` | 120 | A call that hangs must end. |
+| `taskSeconds` | 270 | The stream ends with an event before the 300 s limit of the function. |
 | `perMinute`, `perDay` | 4, 100 | For each user, with each key. |
 | `freePerDay`, `freeTotalPerDay` | 5, 100 | With the key of the server: for each user, and for all users. |
 | `editChars`, `editBars` | 24,000, 32 | The largest whole-score change, and the largest bar range. |

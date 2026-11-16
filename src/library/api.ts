@@ -330,6 +330,12 @@ export const AI_LIMITS = {
   problems: 20,
   /** The longest call, in seconds. A call that hangs must end. */
   callSeconds: 120,
+  /**
+   * The longest AI task with all its calls, in seconds. It stays below the 300 s limit of the
+   * function (`MAX_DURATION_SEC` of `tools/vercel-output.ts`), so the stream always ends with
+   * `done` or `error`.
+   */
+  taskSeconds: 270,
   /** The largest number of requests of one user in one minute, with each key. */
   perMinute: 4,
   /** The largest number of requests of one user in one day, with each key. */

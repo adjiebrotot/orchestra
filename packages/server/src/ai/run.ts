@@ -119,6 +119,7 @@ export function failureCode(error: Error): ServiceFailure {
  * @param messages The messages of the call.
  * @param call The number of the call, from 1.
  * @param usage The usage, which gets the tokens of the call.
+ * @param deadline The end of the whole task (`AI_LIMITS.taskSeconds`).
  * @returns The text of the answer.
  * @throws Error of the AI SDK when the call fails or stops.
  */
@@ -127,8 +128,13 @@ async function callModel(
   messages: readonly ModelMessage[],
   call: number,
   usage: TaskUsage,
+  deadline: AbortSignal,
 ): Promise<string> {
-  const signal = AbortSignal.any([task.signal, AbortSignal.timeout(AI_LIMITS.callSeconds * 1000)]);
+  const signal = AbortSignal.any([
+    task.signal,
+    deadline,
+    AbortSignal.timeout(AI_LIMITS.callSeconds * 1000),
+  ]);
   const result = streamText({
     model: task.model,
     instructions: SCORE_PROMPT,
@@ -169,6 +175,7 @@ async function callModel(
  * @param messages The messages of the call, which get the answer and the repair message.
  * @param call The number of the call, from 1.
  * @param usage The usage, which gets the tokens and the calls.
+ * @param deadline The end of the whole task.
  * @returns The outcome.
  */
 async function attempt(
@@ -176,13 +183,17 @@ async function attempt(
   messages: ModelMessage[],
   call: number,
   usage: TaskUsage,
+  deadline: AbortSignal,
 ): Promise<TaskOutcome> {
   let answer: string;
   try {
-    answer = await callModel(task, messages, call, usage);
+    answer = await callModel(task, messages, call, usage, deadline);
   } catch (error) {
     if (task.signal.aborted) {
       return { kind: 'stopped' };
+    }
+    if (deadline.aborted) {
+      return { kind: 'error', code: 'service' };
     }
     return { kind: 'error', code: error instanceof Error ? failureCode(error) : 'service' };
   }
@@ -209,13 +220,14 @@ async function attempt(
     { role: 'assistant', content: answer },
     { role: 'user', content: repairMessage(problems) },
   );
-  return attempt(task, messages, call + 1, usage);
+  return attempt(task, messages, call + 1, usage, deadline);
 }
 
 /**
  * Runs an AI task with its checks and repairs (design 11.8). Each call streams its progress. The
  * server takes the code block of each answer and checks it, and a text with problems goes back
- * to the model, at most `AI_LIMITS.calls` calls in all.
+ * to the model, at most `AI_LIMITS.calls` calls in all. One deadline of `AI_LIMITS.taskSeconds`
+ * ends the whole task with `service`, before the function limit of Vercel stops it with no event.
  *
  * @param task The task.
  * @param usage The usage, which gets the tokens and the calls.
@@ -223,5 +235,6 @@ async function attempt(
  */
 export async function runScoreTask(task: ScoreTask, usage: TaskUsage): Promise<TaskOutcome> {
   await task.emit({ type: 'status', phase: 'write', call: 1, bars: 0, problems: 0 });
-  return attempt(task, [{ role: 'user', content: task.message }], 1, usage);
+  const deadline = AbortSignal.timeout(AI_LIMITS.taskSeconds * 1000);
+  return attempt(task, [{ role: 'user', content: task.message }], 1, usage, deadline);
 }
