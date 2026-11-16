@@ -185,7 +185,7 @@ export function toolSpecs(values: SpecValues): readonly ToolSpec[] {
       name: 'play_midi',
       title: 'Play a MIDI file',
       description:
-        'Plays a Standard MIDI File of format 0 or 1, from base64 text or from an https URL whose host permits CORS. Give base64 or url, not both.',
+        'Plays a Standard MIDI File of format 0 or 1, from base64 text or from an https URL whose host permits CORS. Give one of base64 and url.',
       group: player,
       inputSchema: input({
         base64: {
