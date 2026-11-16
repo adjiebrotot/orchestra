@@ -598,8 +598,9 @@ music (11.6), `app/piece-link.ts`, and the `import()` calls. A commit states its
   requests at the same time give the piece and its MIDI bytes. The panel loads when the drawer
   shows it.
 - The first download of the build with the server grew by about 2 kB after gzip: the switch, the
-  load of the chunks, the host of the panel, and the link code. A build with no server drops this
-  code with `ACCOUNTS`.
+  load of the chunks, the host of the panel, and the link code. With `ACCOUNTS` off, `openLink()`,
+  `openPiece()`, and the load of the chunk `library` stop at once, so the minifier drops their
+  code, and the build with no server grew by about 0.9 kB.
 - The page asks `/api/me` only when the library panel or the piece client needs the user. Thus a
   visitor who never opens the library makes no request to the server, and the page stores no
   flag.
