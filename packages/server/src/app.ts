@@ -9,15 +9,17 @@ import type { Auth } from './auth.ts';
 import type { Db } from './db/client.ts';
 import type { ServerEnv } from './env.ts';
 import { errorAnswer } from './errors.ts';
+import type { TemplateSource } from './page/template.ts';
 import { configRoutes } from './routes/config.ts';
 import { devSignInRoutes } from './routes/dev-sign-in.ts';
 import { meRoutes } from './routes/me.ts';
+import { pageRoutes } from './routes/page.ts';
 import { pieceRoutes } from './routes/pieces.ts';
 import { shareImageRoutes } from './routes/share-image.ts';
 
 /**
  * Makes the Hono app of the server (design 10.11). The local server and the function of the
- * site serve the same app. Each route is under `/api`.
+ * site serve the same app. Each route is under `/api`, and the page of a link is `/m/<id>`.
  *
  * - `bodyLimit()` refuses a body above `LIMITS.bodyBytes` before a route reads it (10.8).
  * - `csrf()` refuses a form of a different origin. better-auth has its own origin check.
@@ -26,9 +28,15 @@ import { shareImageRoutes } from './routes/share-image.ts';
  * @param env The settings of the server.
  * @param auth The better-auth instance.
  * @param db The database.
+ * @param template The source of the template of the page of a link (design 10.4).
  * @returns The app.
  */
-export function createApp(env: ServerEnv, auth: Auth, db: Db): Hono<AppEnv> {
+export function createApp(
+  env: ServerEnv,
+  auth: Auth,
+  db: Db,
+  template: TemplateSource,
+): Hono<AppEnv> {
   const app = new Hono<AppEnv>();
 
   app.use(
@@ -50,6 +58,7 @@ export function createApp(env: ServerEnv, auth: Auth, db: Db): Hono<AppEnv> {
   app.route('/api', meRoutes(auth, db));
   app.route('/api', pieceRoutes(db));
   app.route('/api', shareImageRoutes(db));
+  app.route('/', pageRoutes(env, db, template));
   if (env.devSignIn) {
     app.route('/api', devSignInRoutes(auth));
   }
