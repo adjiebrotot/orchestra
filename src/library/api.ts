@@ -138,6 +138,45 @@ export interface MeUpdate {
   publicName: string | null;
 }
 
+/** The answer of `GET /api/pieces` (design 10.6). */
+export interface PieceList {
+  /** The pieces of the user, the newest change first. */
+  pieces: PieceSummary[];
+}
+
+/** The body of `POST /api/pieces` (design 10.6). */
+export interface PieceUpload {
+  /** The name of the file, such as `bolero.mid`. The title comes from it with no sequence name. */
+  fileName: string;
+  /** The bytes of the MIDI file as base64 text. */
+  midi: string;
+}
+
+/** The body of `PATCH /api/pieces/:id` (design 10.6). Each field is optional. */
+export interface PieceUpdate {
+  /** The new title. It must not be empty. */
+  title?: string;
+  /** The new composer, or an empty text. */
+  composer?: string;
+  /** The new visibility. */
+  visibility?: Visibility;
+}
+
+/**
+ * The characters of a piece id: the lower-case Crockford base 32 alphabet, with no `i`, `l`,
+ * `o`, and `u` (design 10.3).
+ */
+export const PIECE_ID_ALPHABET = '0123456789abcdefghjkmnpqrstvwxyz';
+
+/** The number of characters of a piece id: 60 bits (design 10.3). */
+export const PIECE_ID_LENGTH = 12;
+
+/** The pattern of a piece id. The server and the page refuse each other id before a request. */
+export const PIECE_ID_PATTERN = /^[0-9a-hjkmnp-tv-z]{12}$/u;
+
+/** The size of the share image of a piece, in pixels: a large card of Open Graph (design 10.4). */
+export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const;
+
 /** The code of an error answer (design 10.6). */
 export type ErrorCode =
   | 'invalid'
