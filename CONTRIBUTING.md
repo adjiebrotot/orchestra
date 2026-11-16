@@ -20,6 +20,10 @@ section of an area before you change it. A pointer "design X.Y" in the code name
    pnpm dev
    ```
 
+   `pnpm dev` also starts the local server of the accounts (`packages/server/`, design 10.11)
+   with an embedded database and the dev sign-in, so it needs no `.env` file and no secret.
+   `.env.example` lists the variables. `pnpm dev:static` starts only the player.
+
 The rigging tools (`pnpm rig-export`, `pnpm hand-chain`) also need [Blender](https://www.blender.org/). The app and
 the other checks do not need it.
 
@@ -27,7 +31,8 @@ the other checks do not need it.
 
 | Command | It does |
 |---|---|
-| `pnpm dev` | Prepares the SoundFont parts and the demo files, then starts the Vite dev server. |
+| `pnpm dev` | Prepares the SoundFont parts and the demo files, then starts the local server and the Vite dev server. |
+| `pnpm dev:static` | The same with no server: the player with no account control. |
 | `pnpm build` | Makes the static site in `dist/` and writes the third-party license file. |
 | `pnpm typecheck` | Runs `tsc` with the strict options of `tsconfig.json`. |
 | `pnpm lint` | Runs `oxlint --type-aware .` with the anti-slop rules of `tools/oxlint/`. |
@@ -40,6 +45,12 @@ the other checks do not need it.
 
 [`docs/agents/commands.md`](docs/agents/commands.md) gives the probe, image, and rigging tools,
 with their options and their outputs.
+
+## Workspace
+
+The repository is a pnpm workspace. The root package is the player. `packages/server/`
+(`@pawchestra/server`) is the server of the accounts and the library, and each server dependency
+belongs to it (design 10.12). The typecheck, the lint, and the format check read both packages.
 
 ## Checks
 
