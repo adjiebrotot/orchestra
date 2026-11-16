@@ -173,7 +173,8 @@ page starts in Free mode (`app/camera-mode.ts`).
   mode has no bars.
 - On a touch screen in portrait, the frame fills about a fifth of the screen height, so one line
   below it says "Turn the phone for a larger film." (`TURN_HINT_TEXT`). A portrait shot plan
-  would break the rule of the same film on each screen, so the frame stays.
+  would break the rule of the same film on each screen, so the frame stays. The open sheet music
+  (11.6) takes the space below the frame, so the line does not show with it.
 - **Mode blend** (`MODE_BLEND`, `scene/mode-blend.ts`). The toggle moves the camera into the new
   mode as a crane move of a film, with a smoothstep, because a cut from the orbit view into a
   close shot was jarring. A blend into Cinematic mode goes to the live camera of the shots, which

@@ -167,6 +167,11 @@ body:not(:has(.camera[aria-pressed='true'])) #stage:active {
     text-align: center;
     pointer-events: none;
   }
+
+  /* The open sheet music takes the bottom bar of the letterbox, so the hint does not show. */
+  body:has(.camera[aria-pressed='true']):has(.sheet:not([hidden])) .turn-hint {
+    display: none;
+  }
 }
 
 /* The note lights: a strip above the bar, with the roll of the notes on a canvas (design 2.8).
