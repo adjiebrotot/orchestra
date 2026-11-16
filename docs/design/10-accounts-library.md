@@ -127,6 +127,12 @@ after it.
   most users, so the app never shows it to a different person.
 - **Share image.** A preview of the image of 10.4 and the button "Use the current view".
 
+A change to public that an agent asks for (12.5) opens a separate dialog of the agent chip. It
+holds only the visibility part: the help line, the checkbox, and "Make public", with the same
+texts of `LIBRARY_TEXTS`. The agent asks for one change, so the dialog shows no link, no public
+name, and no share image. Thus the user answers one question, and the chunk `agent` loads no
+code of the dialog "Share".
+
 **A link opens.** The first screen shows the piece as it shows a demo. The title paints with the
 first paint (10.4), and the large play button starts the piece. The second title line is the
 composer. With a public name, it is "{composer} · Shared by {public name}", or "Shared by {public

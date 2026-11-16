@@ -247,7 +247,9 @@ safety, and a hint of the page is only advice (S1). Thus the page also protects 
 - **A change to public.** The tool opens a dialog "Share" of the agent chip with the line that
   names the agent, the title, the help line of 10.2, and the checkbox of the right to share. The
   user sets the checkbox and pushes "Make public", because an agent cannot hold that right. The
-  dialog uses the texts of `LIBRARY_TEXTS`. A change to private acts at once.
+  dialog uses the texts of `LIBRARY_TEXTS`. A change to private acts at once. The dialog stays
+  separate from `ShareDialog` of the library (10.2): it asks one question, and it holds no link,
+  no public name, and no share image.
 - **A save of a file of the user.** A file that the user opened stays on the device until the
   user sends it (10.1). Music from `play_abc` or `play_midi` came from the agent, so its save
   does not ask.
