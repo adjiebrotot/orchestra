@@ -22,9 +22,9 @@ import { readBody } from '../body.ts';
 import type { Db } from '../db/client.ts';
 import { piece, revision } from '../db/schema.ts';
 import { errorAnswer } from '../errors.ts';
-import { revisionCount, userBytes } from '../limits.ts';
+import { lockLibrary, revisionCount } from '../limits.ts';
 import { cleanText } from '../text.ts';
-import { midiAnswer, pieceDetail, rateAnswer, revisionCached } from './pieces.ts';
+import { limitAnswer, midiAnswer, pieceDetail, rateAnswer, revisionCached } from './pieces.ts';
 
 /** The schema of a revision number in a body. */
 const REVISION_NUMBER = z.int().min(1);
@@ -114,21 +114,27 @@ export function checkedText(
 }
 
 /**
- * Adds a revision as the new head of a piece in one transaction. The update of the piece needs
- * the head that the caller read, so two saves from one parent give one new head, and the second
- * gets `null`.
+ * Adds a revision as the new head of a piece in one transaction. The transaction first locks the
+ * library of the owner and checks `LIMITS.userBytes` (`lockLibrary()`, design 10.8), so two
+ * parallel saves cannot both pass the limit. The update of the piece needs the head that the
+ * caller read, so two saves from one parent give one new head, and the second gets `conflict`.
  *
  * @param db The database.
  * @param owned The piece, as the caller read it.
  * @param content The content of the revision.
- * @returns The new row of the piece, or `null` when the head changed after the read.
+ * @returns The new row of the piece, `conflict` when the head changed after the read, or
+ *   `userBytes` when the library is full.
  */
 export async function addRevision(
   db: Db,
   owned: PieceRow,
   content: RevisionContent,
-): Promise<PieceRow | null> {
-  return db.transaction(async (tx) => {
+): Promise<PieceRow | 'conflict' | 'userBytes'> {
+  const added = content.midi.length + Buffer.byteLength(content.scoreText ?? '', 'utf8');
+  return db.transaction(async (tx): Promise<PieceRow | 'conflict' | 'userBytes'> => {
+    if (await lockLibrary(tx, owned.ownerId, false, added)) {
+      return 'userBytes';
+    }
     const number = owned.headNumber + 1;
     const rows = await tx
       .update(piece)
@@ -142,7 +148,7 @@ export async function addRevision(
       .returning(PIECE_COLUMNS);
     const row = rows[0];
     if (!row) {
-      return null;
+      return 'conflict';
     }
     await tx.insert(revision).values({
       pieceId: owned.id,
@@ -252,13 +258,11 @@ async function saveRevision(c: Context<AppEnv>, db: Db): Promise<Response> {
       durationSec: result.checked.durationSec,
     };
   }
-  const added = content.midi.length + Buffer.byteLength(content.scoreText ?? '', 'utf8');
-  if ((await userBytes(db, user.id)) + added > LIMITS.userBytes) {
-    return errorAnswer(c, 409, 'limit', 'The library has LIMITS.userBytes bytes.');
-  }
-
   const row = await addRevision(db, owned, content);
-  if (!row) {
+  if (row === 'userBytes') {
+    return limitAnswer(c, row);
+  }
+  if (row === 'conflict') {
     return errorAnswer(c, 409, 'conflict', 'The parent is not the head of the piece.');
   }
   c.header('Cache-Control', 'private, no-store');

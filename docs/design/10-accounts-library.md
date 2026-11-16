@@ -571,7 +571,7 @@ never has a password sign-in.
   key. AI requests have their own limits (11.8). The count of the database also holds on a host
   that starts many function instances.
 - **Library limits.** `LIMITS.pieces` and `LIMITS.userBytes` count in the transaction of the
-  write: the upload and the save of a generated piece.
+  write: the upload, the save of a generated piece, and a save or a restore of a revision.
   `lockLibrary()` of `limits.ts` first takes `pg_advisory_xact_lock` of the user, then counts.
   Thus two parallel writes cannot both pass a limit, also on several instances. The lock has the
   user id as its key, so two users do not wait for each other.
