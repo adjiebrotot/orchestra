@@ -25,6 +25,11 @@ pose/: poses for the scene       audio/: the worklet plays the synth events
 
 The sound and the visuals come from the same `Score`. Thus they follow the same rules.
 
+A score text (section 11) takes the same path: `scoreMidi()` of `notation/` writes its bytes
+with `writeSmf()` of `midi/smf.ts`, and `buildScore()` reads them (11.4). Each note of the
+timeline (`Note` of `score/timeline.ts`) keeps its start tick and its end tick next to its
+seconds, because `transcribe()` puts the notes on the grid of the bars of the file (11.3).
+
 ## 3.2 Data model
 
 `score/types.ts` holds the types. The snippet shows the main fields, with no `readonly`.
