@@ -1274,6 +1274,7 @@ export class App {
       phone: this.#phone.matches,
       drawerOpen: drawer.open,
       height: this.#scene.height,
+      noteLights: this.#noteLightsSetting === 'on',
     });
     // The sheet of a phone covers the first screen, so the stage does not need to clear it.
     const ring = this.#phone.matches && drawer.open ? null : this.#ui.firstScreen.ringBox;

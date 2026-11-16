@@ -405,7 +405,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   - **Place.** The strip takes no pointer, and a screen reader skips it. It fades in at the start
     of the piece, so that it does not cover the first screen. While the bar hides, the roll moves
     down into its place, as the captions of a video player do. The roll ends at the left of the
-    open drawer of a wider screen.
+    open drawer of a wider screen. The camera moves its frame up by half of the height of the
+    roll (`stageCover()`), so that the roll does not cover the front row of the stage.
   - **Reduced motion.** The roll shows pages that stay in their place. The play line moves across
     a page, and no spark and no ember shows (`rollView()`).
   - **Load.** The setting starts at "Off", and the page does not store it (2.7). The module loads
