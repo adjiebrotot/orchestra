@@ -92,6 +92,18 @@ export type EditResult =
     }
   | { readonly ok: false; readonly reason: EditRefusal };
 
+/** The state of the tools for one element (design 11.7). */
+export interface ElementMarks {
+  /** The alteration of the written accidental of the first pitch, or `null` with none. */
+  readonly alter: number | null;
+  /** True if the element has a tie to the next note. */
+  readonly tie: boolean;
+  /** True if the element has a staccato dot. */
+  readonly staccato: boolean;
+  /** The dynamics mark before the element, or `null` for none. */
+  readonly mark: DynamicMark | null;
+}
+
 /** A written pitch: the letter, the alteration, and the octave of ABC (0 for `C` to `B`). */
 interface Pitch {
   /** The index of the letter in C, D, E, F, G, A, B. */
@@ -703,12 +715,7 @@ export function elementMarks(
   text: string,
   layout: ScoreLayout,
   element: ScoreElement,
-): {
-  readonly alter: number | null;
-  readonly tie: boolean;
-  readonly staccato: boolean;
-  readonly mark: DynamicMark | null;
-} | null {
+): ElementMarks | null {
   const span = readSpan(text, element.startChar, element.endChar);
   const place = barOf(
     scoreLines(text).systems,
