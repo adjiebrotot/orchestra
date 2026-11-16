@@ -16,6 +16,7 @@ import { CAPTURE, ENVIRONMENT } from './environment.ts';
 import { EYE_LIGHT_LOOK } from './eye-light.ts';
 import { CONTACT_SHADE, FLOOR_GLOSS } from './surface.ts';
 import { FUR_LOOK } from './fur.ts';
+import { FUR_SHELLS } from './fur-shells.ts';
 import { FREE_LENS, LENS } from './focus.ts';
 import { GRADE } from './grade.ts';
 import { GLOW_LIGHT, HALL_COLORS, HALL_FLOOR, HALL_LIGHT } from './hall.ts';
@@ -64,6 +65,7 @@ const LOOK_ROOTS = {
   FREE_LENS,
   FREE_LIGHT_FADE,
   FUR_LOOK,
+  FUR_SHELLS,
   GLOW_LIGHT,
   GRADE,
   HALL_COLORS,

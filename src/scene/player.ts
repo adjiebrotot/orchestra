@@ -43,6 +43,7 @@ import type { BodyPose, BodyRig } from '../models/body-rig.ts';
 import type { Skeleton as PlayerSkeleton } from '../models/rig.ts';
 import type { AnimalPose, ScenePose } from '../pose/types.ts';
 import { bodyMapMaterial } from './body-texture.ts';
+import { addFurShells } from './fur-shells.ts';
 import { eyeLightMaterial } from './eye-light.ts';
 import { createGeometry } from './geometry.ts';
 import { createDepthGeometry, shareCorners } from './shared-corners.ts';
@@ -1109,6 +1110,7 @@ export function* createPlayersSteps(
       yield;
     }
     const mesh = createPlayerMesh(model, geometry, materials);
+    addFurShells(mesh, spot.species);
     readPoseLocals(mesh);
     mesh.position.set(...spot.position);
     mesh.rotation.y = spot.facing;
