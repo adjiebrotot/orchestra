@@ -453,11 +453,9 @@ export class ShareDialog {
     const shownPublic = asking || piece.visibility === 'public';
     setAttribute(this.#private, 'aria-pressed', String(!shownPublic));
     setAttribute(this.#public, 'aria-pressed', String(shownPublic));
-    this.#help.hidden = asking;
-    setText(
-      this.#help,
-      piece.visibility === 'public' ? LIBRARY_TEXTS.publicHelp : LIBRARY_TEXTS.privateHelp,
-    );
+    // The help line of "Public" stays while the change waits, so that the user reads what the
+    // checkbox and the button do.
+    setText(this.#help, shownPublic ? LIBRARY_TEXTS.publicHelp : LIBRARY_TEXTS.privateHelp);
     this.#confirm.hidden = !asking;
     this.#rights.checked = false;
     this.#makePublic.disabled = true;
