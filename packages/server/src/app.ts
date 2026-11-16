@@ -12,6 +12,7 @@ import { errorAnswer } from './errors.ts';
 import type { TemplateSource } from './page/template.ts';
 import { configRoutes } from './routes/config.ts';
 import { devSignInRoutes } from './routes/dev-sign-in.ts';
+import { keyRoutes } from './routes/keys.ts';
 import { meRoutes } from './routes/me.ts';
 import { pageRoutes } from './routes/page.ts';
 import { pieceRoutes } from './routes/pieces.ts';
@@ -56,7 +57,8 @@ export function createApp(
   });
 
   app.route('/api', configRoutes(env));
-  app.route('/api', meRoutes(auth, db));
+  app.route('/api', meRoutes(env, auth, db));
+  app.route('/api', keyRoutes(env, db));
   app.route('/api', pieceRoutes(db));
   app.route('/api', revisionRoutes(db));
   app.route('/api', shareImageRoutes(db));

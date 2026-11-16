@@ -5,11 +5,14 @@ import { z } from 'zod';
 
 import type { Me } from '../../../../src/library/api.ts';
 import { LIMITS } from '../../../../src/library/api.ts';
+import { keyInfos } from '../ai/key-store.ts';
+import { freeLeftOf, usageCounts } from '../ai/limits.ts';
 import type { AppEnv, SessionUser } from '../app-env.ts';
 import type { Auth } from '../auth.ts';
 import { readBody } from '../body.ts';
 import type { Db } from '../db/client.ts';
 import { user as userTable } from '../db/schema.ts';
+import type { ServerEnv } from '../env.ts';
 import { errorAnswer } from '../errors.ts';
 import { cleanText } from '../text.ts';
 
@@ -17,17 +20,29 @@ import { cleanText } from '../text.ts';
 const ME_UPDATE = z.strictObject({ publicName: z.string().nullable() });
 
 /**
- * Makes the answer of `GET /api/me` (design 10.6). The AI keys and the free requests come in a
- * later round, so the user has no key and no free request.
+ * Makes the answer of `GET /api/me` (design 10.6): the user, the AI keys with their last four
+ * characters, and the free AI requests that remain today (11.8).
  *
+ * @param env The settings of the server.
+ * @param db The database.
  * @param user The user of the session, or `null`.
  * @param publicName The public name to give in place of the one of the session.
  * @returns The answer.
  */
-function meOf(user: SessionUser | null, publicName?: string | null): Me {
+async function meOf(
+  env: ServerEnv,
+  db: Db,
+  user: SessionUser | null,
+  publicName?: string | null,
+): Promise<Me> {
   if (!user) {
     return { user: null, keys: [], freeLeft: 0 };
   }
+
+  const [keys, counts] = await Promise.all([
+    keyInfos(db, user.id),
+    usageCounts(db, user.id, new Date()),
+  ]);
   return {
     user: {
       id: user.id,
@@ -35,8 +50,8 @@ function meOf(user: SessionUser | null, publicName?: string | null): Me {
       email: user.email,
       publicName: publicName === undefined ? (user.publicName ?? null) : publicName,
     },
-    keys: [],
-    freeLeft: 0,
+    keys,
+    freeLeft: freeLeftOf(env, counts),
   };
 }
 
@@ -44,15 +59,16 @@ function meOf(user: SessionUser | null, publicName?: string | null): Me {
  * Makes the routes of the user of the session (design 10.6): `GET /me`, `PATCH /me` for the
  * public name, and `DELETE /me` for the account.
  *
+ * @param env The settings of the server.
  * @param auth The better-auth instance.
  * @param db The database.
  * @returns The routes, for the mount at `/api`.
  */
-export function meRoutes(auth: Auth, db: Db): Hono<AppEnv> {
+export function meRoutes(env: ServerEnv, auth: Auth, db: Db): Hono<AppEnv> {
   return new Hono<AppEnv>()
-    .get('/me', (c) => {
+    .get('/me', async (c) => {
       c.header('Cache-Control', 'private, no-store');
-      return c.json(meOf(c.var.user));
+      return c.json(await meOf(env, db, c.var.user));
     })
     .patch('/me', async (c) => {
       const user = c.var.user;
@@ -73,7 +89,7 @@ export function meRoutes(auth: Auth, db: Db): Hono<AppEnv> {
         .where(eq(userTable.id, user.id));
 
       c.header('Cache-Control', 'private, no-store');
-      return c.json(meOf(user, publicName));
+      return c.json(await meOf(env, db, user, publicName));
     })
     .delete('/me', async (c) => {
       const user = c.var.user;
