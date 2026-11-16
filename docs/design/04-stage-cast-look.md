@@ -34,9 +34,9 @@ These product choices apply to each area:
 - **Fur by shading only.** A body with a color map gets a sheen and strand normals on its fur
   faces (4.5, materials). The strands of the fur are only in the color map and the normal map
   (4.5, "Added strands"). The material has no shells, no tufts, no fins, and no hair cards, in
-  each shot and on each tier. Reason: shell fur made a close body grainy, with dark fuzz on the
-  paws and noise over the face, so the same animal had two looks in the close and the wide
-  shots. The shells also cost about 1.5 ms of GPU time for each close body.
+  each shot and on each tier. Reason: shell fur put dark fuzz on the paws and noise over the
+  face of a close body. Thus the same animal had two looks in the close and the wide shots. The
+  shells also cost about 1.5 ms of GPU time for each close body.
 
 ## 4.2 Layout
 
