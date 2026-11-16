@@ -12,6 +12,9 @@ export type RevisionOrigin = 'upload' | 'manual' | 'ai-generate' | 'ai-edit' | '
 /** The two AI services: the Vercel AI Gateway and OpenRouter (design 11.8). */
 export type AiProvider = 'gateway' | 'openrouter';
 
+/** Each AI service, in the order of the dialog "AI keys" (design 11.8). */
+export const AI_PROVIDERS: readonly AiProvider[] = ['gateway', 'openrouter'];
+
 /** The sign-in providers of the server (design 10.7). */
 export type AuthProvider = 'google' | 'github';
 
@@ -79,6 +82,26 @@ export interface RevisionInfo {
   createdAt: string;
 }
 
+/** One stored AI key of a user: the service and the last four characters (design 11.8). */
+export interface AiKeyInfo {
+  /** The AI service of the key. */
+  provider: AiProvider;
+  /** The last four characters of the key. No route gives more of a key. */
+  last4: string;
+}
+
+/** The answer of `GET /api/ai/keys` (design 11.8). */
+export interface AiKeyList {
+  /** The stored keys of the user, in the order of {@link AI_PROVIDERS}. */
+  keys: AiKeyInfo[];
+}
+
+/** The body of `PUT /api/ai/keys/:provider` (design 11.8). */
+export interface AiKeySave {
+  /** The API key of the service. */
+  key: string;
+}
+
 /** The signed-in user of `Me`. */
 export interface MeUser {
   /** The id of better-auth. */
@@ -96,7 +119,7 @@ export interface Me {
   /** The user of the session, or `null` with no session. */
   user: MeUser | null;
   /** The AI keys of the user, with the last four characters only (11.8). */
-  keys: { provider: AiProvider; last4: string }[];
+  keys: AiKeyInfo[];
   /** The free AI requests that remain today, or 0 with no server key (11.8). */
   freeLeft: number;
 }
@@ -161,6 +184,165 @@ export interface PieceUpdate {
   /** The new visibility. */
   visibility?: Visibility;
 }
+
+/** The answer of `GET /api/pieces/:id/score` and of the score route of a revision (design 10.6). */
+export interface ScoreAnswer {
+  /** The number of the revision. */
+  revision: number;
+  /** What the revision holds. */
+  kind: RevisionKind;
+  /** The score text, or `null` for the kind `midi`. The page then makes the text (11.3). */
+  text: string | null;
+}
+
+/** The answer of `GET /api/pieces/:id/revisions` (design 10.6). */
+export interface RevisionList {
+  /** The revisions of the piece, the newest first. */
+  revisions: RevisionInfo[];
+}
+
+/** A save of a score text as a new revision (design 11.7). */
+export interface ScoreSave {
+  /** The number of the head that the editor loaded. A different head gives 409 `conflict`. */
+  parent: number;
+  /** The score text. The server runs `normalizeScore()` and `checkScore()` on it. */
+  text: string;
+  /** `ai-edit` when the draft holds a change of the AI, else `manual`. */
+  origin: 'manual' | 'ai-edit';
+  /** The last instruction of the AI, or an empty text. */
+  note: string;
+}
+
+/** A restore of a revision as a new head (design 11.7). */
+export interface RevisionRestore {
+  /** The number of the head that the editor loaded. A different head gives 409 `conflict`. */
+  parent: number;
+  /** The number of the revision whose content becomes the new head. */
+  restore: number;
+}
+
+/** The body of `POST /api/pieces/:id/revisions` (design 11.7). The answer is 201 `PieceDetail`. */
+export type SaveRequest = ScoreSave | RevisionRestore;
+
+/** The lengths of a new score of the AI, in bars (design 11.8). */
+export const AI_BAR_COUNTS = [8, 16, 32, 64] as const;
+
+/** One length of a new score of the AI, in bars. */
+export type AiBarCount = (typeof AI_BAR_COUNTS)[number];
+
+/** The body of `POST /api/ai/generate` (design 11.8). */
+export interface GenerateRequest {
+  /** The text of the user, at most `AI_LIMITS.promptChars`. */
+  prompt: string;
+  /** The number of bars of the new score. */
+  bars: AiBarCount;
+  /** The AI service of a key of the user. With no value, the server selects the service. */
+  provider?: AiProvider;
+  /** A model id of `ServerConfig.ai.models`. The key of the server uses its own model. */
+  model?: string;
+}
+
+/** The part of a score that the AI changes: the whole score, or the systems of a bar range. */
+export type EditScope =
+  | {
+      /** The whole score. */
+      kind: 'all';
+    }
+  | {
+      /** The systems that hold the bars `from` to `to`. */
+      kind: 'bars';
+      /** The first bar, from 1. */
+      from: number;
+      /** The last bar, from 1. */
+      to: number;
+    };
+
+/** The body of `POST /api/ai/edit` (design 11.8). */
+export interface EditRequest {
+  /** The id of a piece that the user owns. */
+  pieceId: string;
+  /** The draft of the editor. The scope `all` needs at most `AI_LIMITS.editChars` characters. */
+  text: string;
+  /** The instruction of the user, at most `AI_LIMITS.promptChars`. */
+  instruction: string;
+  /** The whole score, or the bars `from` to `to` (from 1), at most `AI_LIMITS.editBars`. */
+  scope: EditScope;
+  /** The AI service of a key of the user. With no value, the server selects the service. */
+  provider?: AiProvider;
+  /** A model id of `ServerConfig.ai.models`. The key of the server uses its own model. */
+  model?: string;
+}
+
+/** The step of an AI request: the model writes, the server checks, or the model repairs. */
+export type AiPhase = 'write' | 'check' | 'repair';
+
+/** The code of an `error` event of an AI request (design 11.8). */
+export type AiErrorCode = 'no-key' | 'bad-key' | 'limit' | 'rate' | 'invalid' | 'service';
+
+/**
+ * One event of the event stream of an AI route (design 11.8). The name of each event is its
+ * `type`, and its data is the JSON of the event.
+ */
+export type AiEvent =
+  | {
+      /** The kind of the event, and the name of the event in the stream. */
+      type: 'status';
+      /** The step. */
+      phase: AiPhase;
+      /** The call of the model, from 1 to `AI_LIMITS.calls`. */
+      call: number;
+      /** The number of bars of the first voice in the text that the model wrote so far. */
+      bars: number;
+      /** The number of problems that the repair corrects, or 0 in the other steps. */
+      problems: number;
+    }
+  | {
+      /** The kind of the event, and the name of the event in the stream. */
+      type: 'done';
+      /** The new piece of `POST /api/ai/generate`. */
+      piece?: PieceDetail;
+      /** The new text of the draft of `POST /api/ai/edit`. */
+      text?: string;
+    }
+  | {
+      /** The kind of the event, and the name of the event in the stream. */
+      type: 'error';
+      /** The reason. */
+      code: AiErrorCode;
+      /** The problems of the last text, for the code `invalid`. */
+      problems?: Problem[];
+      /** The last text of the model, for the code `invalid`. */
+      text?: string;
+    };
+
+/**
+ * The limits of the AI (design 11.8). The server refuses a request above a limit, and the page
+ * checks the same limit first. The rows of the table `ai_usage` give the counts of the requests.
+ */
+export const AI_LIMITS = {
+  /** The longest description or instruction, in characters. A description of music is short. */
+  promptChars: 2000,
+  /** The largest answer of one call, in tokens: several times the text of 64 bars of 12 voices. */
+  outputTokens: 32_000,
+  /** The largest number of calls of one request: one call and two repairs. */
+  calls: 3,
+  /** The largest number of problems that a repair call gives the model. */
+  problems: 20,
+  /** The longest call, in seconds. A call that hangs must end. */
+  callSeconds: 120,
+  /** The largest number of requests of one user in one minute, with each key. */
+  perMinute: 4,
+  /** The largest number of requests of one user in one day, with each key. */
+  perDay: 100,
+  /** The free requests of one user in one day, with the key of the server. */
+  freePerDay: 5,
+  /** The free requests of all users in one day, with the key of the server. */
+  freeTotalPerDay: 100,
+  /** The largest score text of a change of the whole score, in characters. */
+  editChars: 24_000,
+  /** The largest bar range of a change. */
+  editBars: 32,
+} as const;
 
 /**
  * The characters of a piece id: the lower-case Crockford base 32 alphabet, with no `i`, `l`,
