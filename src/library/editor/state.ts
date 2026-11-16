@@ -26,6 +26,8 @@ export class EditorState {
   #index = 0;
   /** The index of the step that holds the saved text, or -1 when no step holds it. */
   #saved = 0;
+  /** The saved text. The draft is changed when its text differs from this text. */
+  #savedText: string;
 
   /**
    * Creates the draft of a saved text.
@@ -34,6 +36,7 @@ export class EditorState {
    */
   constructor(text: string) {
     this.#steps = [{ text, select: null, instruction: null }];
+    this.#savedText = text;
   }
 
   /** The score text of the draft. */
@@ -56,9 +59,12 @@ export class EditorState {
     return this.#index < this.#steps.length - 1;
   }
 
-  /** True if the draft differs from the saved text. */
+  /**
+   * True if the draft differs from the saved text. The check compares the texts, because a new
+   * step after an undo can take the index of the saved step.
+   */
   get changed(): boolean {
-    return this.#index !== this.#saved;
+    return this.text !== this.#savedText;
   }
 
   /**
@@ -66,7 +72,7 @@ export class EditorState {
    * came after it. A save then has the origin `ai-edit` with the instruction as its note.
    */
   get instruction(): string | null {
-    if (this.#saved < 0 || this.#index <= this.#saved) {
+    if (this.#index <= this.#saved) {
       return null;
     }
     for (let i = this.#index; i > this.#saved; i--) {
@@ -85,7 +91,7 @@ export class EditorState {
 
   /**
    * Adds a new text as one undo step. The steps after the current step go, and the oldest step
-   * goes above `EDITOR.undoSteps`.
+   * goes above `EDITOR.undoSteps`. When the saved step goes, no step holds the saved text.
    *
    * @param text The new text.
    * @param select The place of the selected element, or `null`.
@@ -97,12 +103,15 @@ export class EditorState {
       return;
     }
     this.#steps = this.#steps.slice(0, this.#index + 1);
+    if (this.#saved > this.#index) {
+      this.#saved = -1;
+    }
     this.#steps.push({ text, select, instruction });
     this.#index++;
     if (this.#steps.length > EDITOR.undoSteps) {
       this.#steps.shift();
       this.#index--;
-      this.#saved--;
+      this.#saved = Math.max(-1, this.#saved - 1);
     }
   }
 
@@ -132,6 +141,7 @@ export class EditorState {
   /** Marks the current text as saved. */
   markSaved(): void {
     this.#saved = this.#index;
+    this.#savedText = this.text;
   }
 }
 

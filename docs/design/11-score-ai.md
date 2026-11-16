@@ -397,7 +397,9 @@ editor" shows the stage again.
 **Draft.** The editor holds a draft: the score text, the selected element, and the undo steps
 (`EditorState` of `library/editor/state.ts`). The draft of a `midi` revision is the text of
 `transcribe()`. Each change gives a new text. `checkScoreWith()` (11.4) runs on each new text, and
-the page draws again. Undo and redo move between the texts, at most `EDITOR.undoSteps`.
+the page draws again. Undo and redo move between the texts, at most `EDITOR.undoSteps`. The draft
+is changed when its text differs from the saved text. The check compares the texts, because a new
+step after an undo can take the place of the saved step.
 
 **Notes.** A click selects a note or a rest: the drawn element of the clicked node, else the
 nearest drawn element within `CLICK_REACH`. The editor finds the element itself, because the
