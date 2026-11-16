@@ -315,9 +315,9 @@ voices of these seats. Thus a click on an animal (2.3) also shows its part. `Tra
 **Text.** A `score` revision of a library gives its text from the server (10.6):
 `loadScoreText()` of `library/piece-client.ts` reads it when a shown strip prepares the piece. A
 draft of the editor gives its own text. A piece of `play_abc` (12.4) gives the text of the agent
-(`Piece.givenText` of `app/app.ts`), so it shows no chip. For each other piece, and after a failed load, the page
-makes the text with `transcribe()` from the bytes that play (11.5), in slices of the main thread
-(7.2). `readLayout()` then reads it in one task. A given text gives each voice the seat of the
+(`Piece.givenText` of `app/app.ts`), so it shows no chip. For each other piece, and after a failed
+load, the page makes the text with `transcribe()` from the bytes that play (11.5), in slices of
+the main thread (7.2). `readLayout()` then reads it in one task. A given text gives each voice the seat of the
 first note on its port and channel (`voiceChannels()`, `voiceSeats()` of `sheet/pages.ts`). A
 shown strip prepares a new piece at its first frame. A hidden strip prepares nothing.
 
@@ -607,7 +607,8 @@ type AiErrorCode = 'no-key' | 'bad-key' | 'limit' | 'rate' | 'invalid' | 'servic
   in one way. Only the faults of the page get a JSON error before the stream (`ApiError`, 10.6):
   401 with no session, 400 for a body off its schema, a scope above its limit, or a bar range
   that ends after the last bar, 404 for a piece of the scope `edit` that the user does not own,
-  and 409 `limit` for a full library of `generate`. These cases have no text of 11.8, and the page checks them first.
+  and 409 `limit` for a full library of `generate`. These cases have no text of 11.8, and the
+  page checks them first.
 - **Events.** The event name is the type, and the data is the JSON of the event. A call sends
   `write` each time the first voice gets a bar, then `check`. A repair sends `repair` with the
   next call and the number of problems that it sends, for the progress line. A request that ends

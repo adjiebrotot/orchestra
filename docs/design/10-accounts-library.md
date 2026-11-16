@@ -304,8 +304,8 @@ of a title.
 
 The database is PostgreSQL. `packages/server/src/db/schema.ts` holds the tables for Drizzle. The
 five tables of better-auth (`user`, `session`, `account`, `verification`, `rate_limit`) come from
-its schema tool (10.7). Each time is a `timestamptz`. Each foreign key deletes its rows with the parent row,
-except `ai_usage.user_id`, which becomes null.
+its schema tool (10.7). Each time is a `timestamptz`. Each foreign key deletes its rows with the
+parent row, except `ai_usage.user_id`, which becomes null.
 
 | Table | Fields | Notes |
 |---|---|---|
