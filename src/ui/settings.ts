@@ -1,6 +1,5 @@
 import {
   FRAME_RATE_OPTIONS,
-  FUR_OPTIONS,
   NOTE_LIGHTS_OPTIONS,
   QUALITY_OPTIONS,
   SECTION_SIZE_OPTIONS,
@@ -10,7 +9,6 @@ import {
 import type {
   AutoLabels,
   FrameRateSetting,
-  FurSetting,
   NoteLightsSetting,
   QualitySetting,
   SettingOption,
@@ -117,9 +115,10 @@ function createGroup(
 
 /**
  * The settings of the drawer (design 2.3, 2.8, 11.6): "Note lights", "Sheet music", "Section
- * size", "Quality", "Fur strands", and "Frame rate", each with a dim line that explains its
- * values. "Frame rate" shows the rate of the drawn frames at the right of its label. On a phone, the "Playback" group at the top holds the speed menu, the volume
- * slider, "Reset view", and full screen of the bar, each with a visible label.
+ * size", "Quality", and "Frame rate", each with a dim line that explains its values. "Frame
+ * rate" shows the rate of the drawn frames at the right of its label. On a phone, the "Playback"
+ * group at the top holds the speed menu, the volume slider, "Reset view", and full screen of the
+ * bar, each with a visible label.
  */
 export class Settings {
   readonly element: HTMLElement;
@@ -129,19 +128,17 @@ export class Settings {
   readonly #sheet: Segmented<SheetSetting>;
   readonly #sectionSize: Segmented<SectionSize>;
   readonly #quality: Segmented<QualitySetting>;
-  readonly #fur: Segmented<FurSetting>;
   readonly #frameRate: Segmented<FrameRateSetting>;
   /** The counter of the drawn frames, at the right of the label "Frame rate". */
   readonly #fps = createElement('span', 'setting-value');
 
   /**
-   * Creates the six segmented controls.
+   * Creates the five segmented controls.
    *
    * @param onNoteLights The action of a new setting of the note lights.
    * @param onSheet The action of a new setting of the sheet music.
    * @param onSectionSize The action of a new section size.
    * @param onQuality The action of a new quality setting.
-   * @param onFur The action of a new setting of the fur strands.
    * @param onFrameRate The action of a new frame rate setting.
    */
   constructor(
@@ -149,7 +146,6 @@ export class Settings {
     onSheet: (sheet: SheetSetting) => void,
     onSectionSize: (size: SectionSize) => void,
     onQuality: (quality: QualitySetting) => void,
-    onFur: (fur: FurSetting) => void,
     onFrameRate: (frameRate: FrameRateSetting) => void,
   ) {
     this.element = createElement('div', 'settings');
@@ -168,7 +164,6 @@ export class Settings {
     this.#sheet = new Segmented('Sheet music', SHEET_OPTIONS, onSheet);
     this.#sectionSize = new Segmented('Section size', SECTION_SIZE_OPTIONS, onSectionSize);
     this.#quality = new Segmented('Quality', QUALITY_OPTIONS, onQuality);
-    this.#fur = new Segmented('Fur strands', FUR_OPTIONS, onFur);
     this.#frameRate = new Segmented('Frame rate', FRAME_RATE_OPTIONS, onFrameRate);
     this.element.append(
       playback,
@@ -176,7 +171,6 @@ export class Settings {
       createGroup('Sheet music', this.#sheet.element, SETTING_HELP.sheet),
       createGroup('Section size', this.#sectionSize.element, SETTING_HELP.sectionSize),
       createGroup('Quality', this.#quality.element, SETTING_HELP.quality),
-      createGroup('Fur strands', this.#fur.element, SETTING_HELP.fur),
       createGroup('Frame rate', this.#frameRate.element, SETTING_HELP.frameRate, this.#fps),
     );
   }
@@ -188,7 +182,6 @@ export class Settings {
    * @param sheet The setting "Sheet music".
    * @param sectionSize The setting "Section size".
    * @param quality The setting "Quality".
-   * @param fur The setting "Fur strands".
    * @param frameRate The setting "Frame rate".
    * @param auto The labels of the buttons "Auto", from `autoLabels()`.
    */
@@ -197,7 +190,6 @@ export class Settings {
     sheet: SheetSetting,
     sectionSize: SectionSize,
     quality: QualitySetting,
-    fur: FurSetting,
     frameRate: FrameRateSetting,
     auto: AutoLabels,
   ): void {
@@ -205,7 +197,6 @@ export class Settings {
     this.#sheet.show(sheet, '');
     this.#sectionSize.show(sectionSize, auto.sectionSize);
     this.#quality.show(quality, auto.quality);
-    this.#fur.show(fur, auto.fur);
     this.#frameRate.show(frameRate, 'Auto');
   }
 

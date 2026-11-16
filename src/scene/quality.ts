@@ -46,8 +46,8 @@ interface TierSettings {
    */
   readonly bodyMapScale: 1 | 0.5;
   /**
-   * The number of fur shells of the bodies of a close shot (`FUR_SHELLS` of `fur-shells.ts`) when
-   * the setting "Fur strands" is "Auto". 0 shows no shells.
+   * The number of fur shells of the bodies of a close shot (`FUR_SHELLS` of `fur-shells.ts`). 0
+   * shows no shells.
    */
   readonly furShells: number;
 }

@@ -235,7 +235,7 @@ each pixel. The medium tier has a cheap contact shade at a quarter size, so a ph
 flat. The low tier has neither. The medium and the low tiers load the color maps and the normal
 maps of the bodies at half size (`bodyMapScale`), because the maps of a large cast at full size
 took about four times the GPU memory, and a phone browser can lose the WebGL context. A map keeps
-the size of its load when the tier drops later. Only the high tier draws the fur shells of a close shot (`furShells`, 4.5) when the setting "Fur strands" is "Auto", because they cost about 1.5 ms of GPU time for one close body. No tier has side light shadows, because they cost GPU time in each frame and changed only small shadows on the players. Each tier
+the size of its load when the tier drops later. Only the high tier draws the fur shells of a close shot (`furShells`, 4.5), because they cost about 1.5 ms of GPU time for one close body. No tier has side light shadows, because they cost GPU time in each frame and changed only small shadows on the players. Each tier
 keeps MSAA, because the hard edges of the low-poly parts show steps (4.5). No tier uses the full
 pixel ratio of a Retina screen, because the GPU time grows with the pixels and the frame target of
 9.7 comes first. The image is a little softer.
@@ -419,10 +419,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     line. The dot is small and faint while its seat is silent, and full with a soft glow while it
     plays (`seatLevels()`). A dark fur gets a lighter glow that keeps 3:1 (`ringColor()`).
   - **Settings**: "Note lights" (Off, On), "Sheet music" (Off, On, 11.6), "Section size" (Auto, One per part, Full), "Quality"
-    (Auto, High, Medium, Low), "Fur strands" (Auto, On, Off), and "Frame rate" (Auto, 60 fps,
-    30 fps). "Auto" names its current value, such as "Auto (Full)". "Fur strands" turns the fur
-    shells of a close shot on or off (4.5). Its "Auto" follows the tier (2.6), and "On" draws the
-    shells on each tier. `SETTING_HELP` gives the help lines. A counter beside "Frame
+    (Auto, High, Medium, Low), and "Frame rate" (Auto, 60 fps, 30 fps). "Auto" names its current
+    value, such as "Auto (Full)". `SETTING_HELP` gives the help lines. A counter beside "Frame
     rate" shows the drawn rate (`measuredFrameRate()`).
   - **Credits**: the link "Credits" is a `button` with `aria-haspopup="dialog"`, because it opens a
     native `<dialog>` and goes to no page. The dialog has the layout of the end credits of a film:

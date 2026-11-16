@@ -172,18 +172,16 @@ describe('autoLabels (design 2.8, audit 2026-10-05-ux-design, DR4)', () => {
       }
       return result.score.orchestral;
     };
-    expect(autoLabels(orchestral('boulanger-matin.mid'), 'high', 'high')).toEqual({
+    expect(autoLabels(orchestral('boulanger-matin.mid'), 'high')).toEqual({
       sectionSize: 'Auto (Full)',
       quality: 'Auto (High)',
-      fur: 'Auto (On)',
     });
     // Eine kleine Nachtmusik is not an orchestral file (8.2).
-    expect(autoLabels(orchestral('mozart-k525.mid'), 'low', 'low')).toEqual({
+    expect(autoLabels(orchestral('mozart-k525.mid'), 'low')).toEqual({
       sectionSize: 'Auto (One per part)',
       quality: 'Auto (Low)',
-      fur: 'Auto (Off)',
     });
-    expect(autoLabels(null, 'medium', 'medium').sectionSize).toBe('Auto');
+    expect(autoLabels(null, 'medium').sectionSize).toBe('Auto');
   });
 
   it('explains each setting in one line', () => {

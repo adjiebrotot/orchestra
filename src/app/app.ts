@@ -74,14 +74,12 @@ import {
   autoLabels,
   followFrame,
   frameDue,
-  furShellCount,
   measuredFrameRate,
   renderTier,
   watchTier,
 } from './settings.ts';
 import type {
   FrameRateSetting,
-  FurSetting,
   NoteLightsSetting,
   QualitySetting,
   SheetSetting,
@@ -367,8 +365,6 @@ export class App {
   #quality: QualitySetting = 'auto';
   /** The value of the setting "Frame rate" (design 2.6). */
   #frameRate: FrameRateSetting = 'auto';
-  /** The value of the setting "Fur strands" (design 2.8, 4.5). */
-  #fur: FurSetting = 'auto';
   /** The value of the setting "Note lights" (design 2.8). */
   #noteLightsSetting: NoteLightsSetting = 'off';
   /** The name of each seat of the current piece, for the lanes of the note lights (2.8). */
@@ -527,10 +523,6 @@ export class App {
           this.#quality = quality;
           this.#applySettings();
         },
-        onFur: (fur) => {
-          this.#fur = fur;
-          this.#applySettings();
-        },
         onFrameRate: (frameRate) => {
           this.#frameRate = frameRate;
           this.#applySettings();
@@ -663,24 +655,18 @@ export class App {
     }
   }
 
-  /**
-   * Shows the settings, and gives the renderer the tier of the quality setting (design 2.6) and the
-   * fur shells of the setting "Fur strands" (4.5).
-   */
+  /** Shows the settings, and gives the renderer the tier of the quality setting (design 2.6). */
   #applySettings(): void {
-    const tier = renderTier(this.#quality, this.#tierWatch);
-    const auto = autoLabels(this.#piece?.score.orchestral ?? null, this.#tierWatch.tier, tier);
+    const auto = autoLabels(this.#piece?.score.orchestral ?? null, this.#tierWatch.tier);
     this.#ui.settings.show(
       this.#noteLightsSetting,
       this.#sheetSetting,
       this.#sectionSize,
       this.#quality,
-      this.#fur,
       this.#frameRate,
       auto,
     );
-    this.#scene.setTier(tier);
-    this.#scene.setFurShells(furShellCount(this.#fur, tier));
+    this.#scene.setTier(renderTier(this.#quality, this.#tierWatch));
   }
 
   /** Toggles the note lights: the toggle of the bar, or the key N (design 2.4, 2.8). */

@@ -1,5 +1,3 @@
-import { FUR_SHELLS } from '../scene/fur-shells.ts';
-import { TIER_SETTINGS } from '../scene/quality.ts';
 import type { QualityTier } from '../scene/quality.ts';
 import type { SectionSize } from '../score/types.ts';
 
@@ -72,36 +70,8 @@ export const SHEET_OPTIONS = [
   { value: 'on', label: 'On' },
 ] as const satisfies readonly SettingOption<SheetSetting>[];
 
-/**
- * The value of the setting "Fur strands": the fur shells of the bodies of a close shot follow the
- * tier, show, or hide (design 2.8, 4.5).
- */
-export type FurSetting = 'auto' | 'on' | 'off';
-
-/** The buttons of the setting "Fur strands", in order (design 2.8). */
-export const FUR_OPTIONS = [
-  { value: 'auto', label: 'Auto' },
-  { value: 'on', label: 'On' },
-  { value: 'off', label: 'Off' },
-] as const satisfies readonly SettingOption<FurSetting>[];
-
-/**
- * Gives the number of fur shells of the bodies of a close shot (design 4.5, "Shell fur").
- *
- * @param setting The setting "Fur strands".
- * @param tier The tier of the renderer.
- * @returns 0 for no shells, the count of the tier for "Auto", or the full count for "On".
- */
-export function furShellCount(setting: FurSetting, tier: QualityTier): number {
-  if (setting === 'off') {
-    return 0;
-  }
-  return setting === 'on' ? FUR_SHELLS.count : TIER_SETTINGS[tier].furShells;
-}
-
 /** The dim line below each setting, which explains its values (design 2.8). */
 export const SETTING_HELP = {
-  fur: 'Draws the strands of the fur on the animals of a close shot. Auto draws them only at the high quality.',
   noteLights:
     'Shows the notes of each seat as lights at the bottom of the page. Each family of instruments has its color.',
   sheet: 'Shows the score of the music above the bar.',
@@ -177,8 +147,6 @@ export interface AutoLabels {
   readonly sectionSize: string;
   /** For example "Auto (High)". */
   readonly quality: string;
-  /** For example "Auto (On)". */
-  readonly fur: string;
 }
 
 /**
@@ -187,14 +155,9 @@ export interface AutoLabels {
  *
  * @param orchestral `Score.orchestral` of the current piece, or `null` before the first piece.
  * @param tier The automatic tier.
- * @param shown The tier of the renderer, which sets the fur shells of "Auto".
- * @returns The labels, for example "Auto (Full)", "Auto (High)", and "Auto (On)".
+ * @returns The labels, for example "Auto (Full)" and "Auto (High)".
  */
-export function autoLabels(
-  orchestral: boolean | null,
-  tier: QualityTier,
-  shown: QualityTier,
-): AutoLabels {
+export function autoLabels(orchestral: boolean | null, tier: QualityTier): AutoLabels {
   const label = <T extends string>(options: readonly SettingOption<T>[], value: T): string =>
     `Auto (${options.find((option) => option.value === value)?.label ?? value})`;
   return {
@@ -203,7 +166,6 @@ export function autoLabels(
         ? 'Auto'
         : label(SECTION_SIZE_OPTIONS, orchestral ? 'full' : 'one-per-part'),
     quality: label(QUALITY_OPTIONS, SETTING_OF_TIER[tier]),
-    fur: label(FUR_OPTIONS, furShellCount('auto', shown) > 0 ? 'on' : 'off'),
   };
 }
 
