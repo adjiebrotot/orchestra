@@ -36,7 +36,9 @@ A row gives the main options. The head comment of `tools/<name>.ts` gives each o
 | `pnpm --filter @pawchestra/server <script>` | The scripts of the server: `dev` (the server alone), `db:generate` (`drizzle-kit generate` after a change of `db/schema.ts`), and `db:migrate` (the migrations on `DATABASE_URL`, or on PGlite). `PAWCHESTRA_DB_DIR=memory` gives a database in memory. |
 | `pnpm build` | Builds the site into `dist/` with the license file (design 7.3) and the gzipped presets and demos (design 7.2). A second pass (`vite build --mode side-pages`) adds the test page and the game page (design 7.1). `PAWCHESTRA_ANALYTICS=1` adds Vercel Web Analytics (design 2.7). |
 | `pnpm size [--base <ref>]` | Prints the gzip size of the first download after `pnpm build`, and fails above 1 MB (design 7.2). |
-| `pnpm deploy:vercel [--preview]` | Builds the site with analytics, and deploys `dist/` to the Vercel project `pawchestra` (design 9.2). `--preview` also points `pawchestra-preview.vercel.app` to the deploy. Production only with the approval of the user. Code: `tools/deploy-vercel.sh`. |
+| `pnpm deploy:vercel [--preview] [--accounts]` | Builds the site with analytics, and deploys `dist/` to the Vercel project `pawchestra` (design 9.2). `--preview` also points `pawchestra-preview.vercel.app` to the deploy. `--accounts` deploys the output of `vercel-output` with `vercel deploy --prebuilt` (design 10.11). Production only with the approval of the user. Code: `tools/deploy-vercel.sh`. |
+| `pnpm vercel-output` | Writes `.vercel/output/` (design 10.11): the static site of `dist/` and one bundle of the function. Run `PAWCHESTRA_ACCOUNTS=1 pnpm build` first. It deploys nothing. |
+| `pnpm serve-output [--port <n>]` | Serves `.vercel/output/` on port 4190 with the routes of `config.json` and the function, on PGlite in memory with one public piece of the default demo, and prints the link `/m/<id>`. |
 | `pnpm load-probe [--phone] [--base <ref>]` | Measures the load of the default demo after `pnpm build`: FCP, LCP, the first frame, the time until play is ready, and the bytes. |
 | `pnpm lighthouse [--quick]` | Audits the page with the pinned Lighthouse after `pnpm build`. |
 | `pnpm typecheck` | Runs `tsc` with no output files. |
@@ -54,6 +56,17 @@ await (await fetch('/api/me')).json();
 
 The user `bear` is the second user. `POST /api/auth/sign-out` signs out. A `curl` call needs a
 cookie jar (`-c` and `-b`) and the header `Origin: http://localhost:5173` on each write.
+
+The AI routes answer with an event stream (design 11.8). With no AI key, the dev entry uses the
+offline model, and the word "broken" in a prompt gives one repair. `curl -N` shows the events:
+
+```bash
+curl -sN -b jar -H 'Origin: http://localhost:5173' -H 'Content-Type: application/json' \
+  -d '{"prompt":"A broken waltz for flute","bars":8}' http://localhost:5173/api/ai/generate
+```
+
+A user makes at most `AI_LIMITS.perMinute` requests in one minute, and `AI_FREE_PER_DAY` raises
+the free requests of the offline model for a long check.
 
 ## Images
 
