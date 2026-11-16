@@ -135,6 +135,20 @@ function start(canvas: HTMLCanvasElement, scene: StageScene): void {
       if (ACCOUNTS) {
         app.showHashPanel(hash);
       }
+      // The agent tools load after the first frame of the first piece, and only in a browser
+      // with WebMCP, so that each other browser loads no byte of them (design 12.6).
+      if ('modelContext' in document) {
+        requestAnimationFrame(() => {
+          import('./agent/main.ts')
+            .then(({ startAgentTools }) => {
+              startAgentTools(app.agentControls(), {
+                scoreText: () => import('./agent/score-text.ts'),
+                libraryTools: () => import('./agent/library-tools.ts'),
+              });
+            })
+            .catch(reportError);
+        });
+      }
     })
     .catch(reportError);
   requestAnimationFrame(frame);
