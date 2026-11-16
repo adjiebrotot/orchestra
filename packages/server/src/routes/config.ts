@@ -1,12 +1,15 @@
 import { Hono } from 'hono';
 
 import type { AuthProvider, ServerConfig } from '../../../../src/library/api.ts';
+import { hasFreeRequests } from '../ai/limits.ts';
+import { AI_MODELS, USER_MODEL } from '../ai/models.ts';
 import type { AppEnv } from '../app-env.ts';
 import type { ServerEnv } from '../env.ts';
 
 /**
  * Makes the facts of the server for the page (design 10.6): the sign-in providers, the dev
- * sign-in, and the AI. The AI routes come in a later round, so the list of models is empty.
+ * sign-in, and the AI (11.8). `serverKey` is also true with the offline model, which serves the
+ * free requests of the local run as a key of the server does.
  *
  * @param env The settings of the server.
  * @returns The answer of `GET /api/config`.
@@ -23,9 +26,9 @@ export function serverConfig(env: ServerEnv): ServerConfig {
     providers,
     devSignIn: env.devSignIn,
     ai: {
-      serverKey: env.aiGatewayKey !== null || env.openRouterKey !== null,
-      models: [],
-      defaultModel: '',
+      serverKey: hasFreeRequests(env),
+      models: [...AI_MODELS],
+      defaultModel: USER_MODEL,
     },
   };
 }
