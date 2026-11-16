@@ -48,15 +48,15 @@ The UI has the style of a video player. The theme is dark only, because the scen
 │                                                      │                 │ │
 │                                                      └─────────────────┘ │
 │ ┌──────────────────────────────────────────────────────────────────────┐ │
-│ │ [>] 1:23 ---o----------- 5:16  1.0×  vol --o-  [c] [o] [ ] [|]       │ │
+│ │ [>] 1:23 ---o----------- 5:16  1.0×  vol --o-  [c] [o] [s] [ ] [|]   │ │
 │ └──────────────────────────────────────────────────────────────────────┘ │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
 - The bar holds play and pause, the seek bar, the times, the speed, the volume, and the buttons
-  "Cinematic camera", "Note lights" (2.8), "Reset view" (2.5), full screen, and the drawer. During play, the bar and
-  the pointer hide after a short time with no pointer motion. A hidden bar ignores the pointer, so
-  the first tap only shows it.
+  "Cinematic camera", "Note lights" (2.8), "Sheet music" (11.6), "Reset view" (2.5), full screen,
+  and the drawer. During play, the bar and the pointer hide after a short time with no pointer
+  motion. A hidden bar ignores the pointer, so the first tap only shows it.
 - The bar keeps its place at the bottom of the window in both camera modes. In Cinematic mode it
   covers the bottom of the frame when it shows, because a bar that moved at each change of the
   mode looked like a fault.
@@ -100,8 +100,8 @@ The UI has the style of a video player. The theme is dark only, because the scen
   1.5×.
 - Space plays and pauses. The left and the right arrows seek 5 s, and Home goes to the start. The
   up and the down arrows move the volume slider by 5 of 100, and turn the mute off, as the slider
-  does. C toggles the cinematic camera, N the note lights (2.8), M the mute, and F the full
-  screen. Escape closes the
+  does. C toggles the cinematic camera, N the note lights (2.8), S the sheet music (11.6), M the
+  mute, and F the full screen. Escape closes the
   drawer, a message, or the dialog. The keys do nothing in a text field, with Ctrl, Alt, or Meta,
   while the dialog is open, and when the focused control uses the key (`keyAction()` in
   `app/keys.ts`). C also acts on a focused button or slider, because no control uses it. A row of
@@ -346,16 +346,16 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   stopped there (`endCardView()`), as `titleCardLevel()` is of the song time, so a seek back or a
   play hides it. A file of the user has no next demo, so its card shows only "Play again". The
   card shows in both modes, with no fade with reduced motion.
-- **Bar**: "Cinematic camera" is pressed in Cinematic mode, and "Note lights" while the note
-  lights show. At the song end, play becomes "Play
+- **Bar**: "Cinematic camera" is pressed in Cinematic mode, "Note lights" while the note lights
+  show, and "Sheet music" while the sheet music shows (11.6). At the song end, play becomes "Play
   again" (6.5), and the end card offers the next demo. The seek bar seeks only when the samples are
   ready (`app/seek.ts`). The volume gain is the square of the position (6.8). The drawer button says
   "Open the drawer" or "Close the drawer", and the full screen button "Full screen" or "Exit full
   screen". Each control stays inside the bar at each width. From 900 px, the controls stand in the
   groups of the mockup. From 700 px to 899 px, the groups do not fit, so the controls stand closer.
   The volume slider shrinks to half its width before a control leaves the bar. A bar narrower
-  than 900 px shows no "Note lights", because the button put the drawer button outside the bar
-  at 700 px. There the setting of the drawer shows the lights.
+  than 900 px shows no "Note lights" and no "Sheet music", because the button put the drawer
+  button outside the bar at 700 px. There the settings of the drawer show them.
 - **First screen**: a round play button below the front edge of the stage, so that it does not
   cover the orchestra. In Free mode, the camera frame shrinks until the stage is clear of it
   (`clearFirstScreen()`). Cinematic mode keeps its full frame (2.5). A ring shows the load
@@ -390,7 +390,7 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     buttons "Mute" and "Solo" ("Mute {name}", "Solo {name}"). Only a screen reader reads the source
     line. The dot is small and faint while its seat is silent, and full with a soft glow while it
     plays (`seatLevels()`). A dark fur gets a lighter glow that keeps 3:1 (`ringColor()`).
-  - **Settings**: "Note lights" (Off, On), "Section size" (Auto, One per part, Full), "Quality"
+  - **Settings**: "Note lights" (Off, On), "Sheet music" (Off, On, 11.6), "Section size" (Auto, One per part, Full), "Quality"
     (Auto, High, Medium, Low), "Fur strands" (Auto, On, Off), and "Frame rate" (Auto, 60 fps,
     30 fps). "Auto" names its current value, such as "Auto (Full)". "Fur strands" turns the fur
     shells of a close shot on or off (4.5). Its "Auto" follows the tier (2.6), and "On" draws the
@@ -429,7 +429,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   - **Reduced motion.** The roll shows pages that stay in their place. The play line moves across
     a page, and no spark and no ember shows (`rollView()`).
   - **Controls.** The button "Note lights" of the bar and the key N toggle the lights (2.4). The
-    setting of the drawer shows the same state, and its help line tells what the lights are.
+    setting of the drawer shows the same state, and its help line tells what the lights are. The
+    sheet music takes the place of the lights, so a change to one turns the other off (11.6).
   - **Load.** The lights start off, and the page does not store their state (2.7). The module
     loads at the first use, so the first download does not hold it (7.2).
 - **Phone**, narrower than 700 px: the drawer is a sheet above the bar with a drag handle, and a
@@ -446,6 +447,7 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   file (`pageTitle()`). The default demo keeps the title of the start page (7.4).
 - **Tooltips** name the action and its key: "Play (Space)", "Pause (Space)", "Play again (Space)",
   "Seek (← →, Home)", "Mute (M)", "Volume (↑ ↓)", "Cinematic camera (C)", "Note lights (N)",
+  "Sheet music (S)",
   "Full screen (F)", "Exit full screen (F)", and "Speed", "Reset view", and "Open the drawer" with no key. The tooltip of the
   seek bar adds the time under the pointer before its text, "1:23 · Seek (← →, Home)", and follows
   the pointer. The link to GitHub shows "Pawchestra on GitHub". The tooltips keep their keys,
@@ -458,7 +460,7 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   with the stroke weight of the other icons. A movie camera with two reels is too busy at 20 px,
   a frame with filled letterbox bars reads as a card, a film strip reads as a media file, and a
   still camera looks like a button that takes a photo. "Note lights" shows three notes of a roll
-  below a spark. A play line through three notes read as letters at 20 px.
+  below a spark. "Sheet music" shows three staff lines and one note. A play line through three notes read as letters at 20 px.
 
 **Seat texts**
 
