@@ -218,18 +218,17 @@ const CONTACT: SitePage = {
 const PRIVACY: SitePage = {
   path: 'privacy',
   title: 'Privacy',
-  description: `${APP_NAME} has no account and no cookies, and your MIDI files stay in your browser. It counts the page views with no personal identifier.`,
+  description: `${APP_NAME} sets a cookie only after you sign in. Your MIDI files stay in your browser until you upload them. Page views count with no personal identifier.`,
   blocks: [
     {
       kind: 'paragraph',
-      text: `${APP_NAME} counts the page views, but it does not identify you. This page tells which data the site uses and where the data goes.`,
+      text: `${APP_NAME} counts the page views, but it does not identify a visitor who does not sign in. This page tells which data the site uses and where the data goes.`,
     },
     { kind: 'heading', text: 'What the app does not do' },
     {
       kind: 'list',
       items: [
-        'It has no account and no sign-in.',
-        'It sets no cookies. Only the game at /play writes to the storage of your browser: your best scores and your tap offset. They stay on your device.',
+        'It sets a cookie only after you sign in. Only the game at /play writes to the storage of your browser: your best scores and your tap offset. They stay on your device.',
         'It has no ads, and no scripts that follow you to other sites.',
         'It installs no service worker.',
       ],
@@ -237,12 +236,31 @@ const PRIVACY: SitePage = {
     { kind: 'heading', text: 'Page views' },
     {
       kind: 'paragraph',
-      text: 'The site counts the page views with [Vercel Web Analytics](https://vercel.com/docs/analytics/privacy-policy). For each page view, Vercel stores the address of the page, the page that sent you, your country and city, your browser, your operating system, and the type of your device. Vercel identifies a visit with a hash of the request, and discards the hash after 24 hours. The data does not show who you are.',
+      text: 'The site counts the page views with [Vercel Web Analytics](https://vercel.com/docs/analytics/privacy-policy). For each page view, Vercel stores the address of the page, the page that sent you, your country and city, your browser, your operating system, and the type of your device. Vercel identifies a visit with a hash of the request, and discards the hash after 24 hours. The data does not show who you are. A link to a piece of a library counts as a page view of its address, and the id of the piece names no person.',
     },
     { kind: 'heading', text: 'Your MIDI files' },
     {
       kind: 'paragraph',
-      text: 'When you open or drop a MIDI file, the app reads it in your browser. The file goes to no server, and the app keeps no copy after you close the page.',
+      text: 'When you open or drop a MIDI file, the app reads it in your browser. The file stays in your browser until you upload it to your library, and the app keeps no copy after you close the page.',
+    },
+    { kind: 'heading', text: 'Your account' },
+    {
+      kind: 'paragraph',
+      text: 'An account is optional. It keeps your music in a library, and it gives you a link to share. When you sign in, the site stores this data:',
+    },
+    {
+      kind: 'list',
+      items: [
+        'Your name and your email address from Google or GitHub. Only you see them. The email address joins two sign-ins of one person.',
+        'A session cookie, which keeps you signed in for 30 days.',
+        'A public name, if you set one. It shows with the music that you make public.',
+        'The MIDI files that you upload, their scores, and their share images. Each piece is private until you share it.',
+        'Your AI keys, if you add them. The site stores them encrypted, and uses them only to call the AI service for you.',
+      ],
+    },
+    {
+      kind: 'paragraph',
+      text: 'The sign-in sends your browser to Google or to GitHub, and that site gets the request of your browser. The app loads nothing from these sites on any other page. An AI request sends your prompt and your score text to the AI service that you select, with no name and no email address. "Delete account" removes your account and all your music at once.',
     },
     { kind: 'heading', text: 'Requests to other sites' },
     {
