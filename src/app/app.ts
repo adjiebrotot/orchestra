@@ -18,6 +18,7 @@ import type { CameraPose, ShotPlan } from '../shots/types.ts';
 import { CINEMA_ASPECT } from '../shots/view.ts';
 import type { Score, SectionSize } from '../score/types.ts';
 import { focusKindOf, keepKeysAfterClick } from '../ui/dom.ts';
+import type { LibraryPiece } from '../library/host.ts';
 import type { NoteLights } from '../ui/note-lights.ts';
 import type { SheetMusic } from '../sheet/sheet.ts';
 import { createIcon } from '../ui/icons.ts';
@@ -27,7 +28,7 @@ import { DEFAULT_SPEED, DEFAULT_VOLUME, uiShown, volumeGain } from './bar-rules.
 import { motionEvent, nextMode } from './camera-mode.ts';
 import type { CameraEvent, CameraMode } from './camera-mode.ts';
 import type { Speed } from './bar-rules.ts';
-import { DEMOS, PERF_60, demoUrl, isDemoId } from './demos.ts';
+import { DEFAULT_DEMO, DEMOS, PERF_60, demoUrl, isDemoId } from './demos.ts';
 import { endCardView, nextDemo } from './end-card.ts';
 import type { StageFile } from './demos.ts';
 import { FILE_ERROR_TEXTS, fileTitle, readScoreFile } from './file-rules.ts';
@@ -39,7 +40,7 @@ import type { Failure, Message } from './messages.ts';
 import type { TitleLines } from './file-rules.ts';
 import { mixOfQuery } from './mix-query.ts';
 import { pageTitle } from './page-title.ts';
-import { pieceLink } from './piece-link.ts';
+import { pieceLink, sharedLine } from './piece-link.ts';
 import {
   atSongEnd,
   firstScreenView,
@@ -98,6 +99,8 @@ interface Piece {
    */
   libraryId: string | null;
   title: TitleLines;
+  /** The title of the page for the piece (design 2.8, 10.3). */
+  pageTitle: string;
   /** The bytes of the file. A change of the section size builds the score again from them. */
   readonly bytes: Uint8Array;
   /** The score. A change of the section size replaces it, its plan, and its poses (design 3.8). */
@@ -180,6 +183,22 @@ function stageFileTitle(file: StageFile): TitleLines {
   return isDemoId(file) ? DEMOS[file] : { title: `${PERF_60}.mid`, composer: '' };
 }
 
+/** The bytes of a new piece of the user or of a library, with its texts (`#showBytes()`). */
+interface BytesSource {
+  /** The id of a piece of a library, or `null` for a file of the user. */
+  readonly libraryId: string | null;
+  readonly title: TitleLines;
+  /** The title of the page, from `pageTitle()`. */
+  readonly pageTitle: string;
+  /** The name of the file for an error of the build. */
+  readonly name: string;
+  readonly bytes: Uint8Array;
+  /** The score of the bytes when the page built it already, or `null`. */
+  readonly score: Score | null;
+  /** The section size of that score. */
+  readonly scoreSize: SectionSize;
+}
+
 /** The file of a new piece: its score and bytes, its title, and its demo. */
 interface PieceFile {
   /** The demo or `perf-60.mid`, or `null` for a file of the user. */
@@ -187,6 +206,8 @@ interface PieceFile {
   /** The id of a piece of a library, or `null`. */
   readonly libraryId: string | null;
   readonly title: TitleLines;
+  /** The title of the page, from `pageTitle()`. */
+  readonly pageTitle: string;
   readonly bytes: Uint8Array;
   readonly score: Score;
 }
@@ -955,7 +976,8 @@ export class App {
     const ticket = ++this.#request;
     if (!current) {
       // Before the first piece, the title names the file at once, also on a slow network.
-      this.#showTitle(stageFileTitle(file), true);
+      const lines = stageFileTitle(file);
+      this.#showTitle(lines, pageTitle(lines, true));
     }
     const bytes = await fetchStageFile(file).catch((error: Error) => {
       if (ticket === this.#request) {
@@ -990,7 +1012,7 @@ export class App {
     const { score, scene, prepared } = built;
     const title = stageFileTitle(file);
     const piece = preparePiece(
-      { file, libraryId: null, title, bytes, score },
+      { file, libraryId: null, title, pageTitle: pageTitle(title, true), bytes, score },
       scene,
       playWhenReady || this.#playWhenShown,
     );
@@ -1170,6 +1192,116 @@ export class App {
       this.#showMessage(FILE_ERROR_TEXTS[result.error]);
       return;
     }
+    const title = fileTitle(result.score.sequenceName, file.name);
+    const source = {
+      libraryId: null,
+      title,
+      pageTitle: pageTitle(title, false),
+      name: file.name,
+      bytes: result.bytes,
+      score: result.score,
+      scoreSize: sectionSize,
+    };
+    const piece = await this.#showBytes(source, true, (score) => {
+      this.#ownFile = file;
+      this.#ui.demoList.showFile(title.title, title.composer, wholeSeconds(score.durationSec));
+    });
+    // A link cannot open a file of the user, so the hash of the earlier demo goes (design 2.2).
+    if (piece) {
+      this.#writeLink();
+    }
+  }
+
+  /**
+   * Shows a piece of a library, and plays it when its samples are ready (design 10.2, 10.3). The
+   * title shows the composer and the public name of the owner, and the address bar the link of
+   * the piece. A piece whose bytes play already, such as a file of the user that "Save to the
+   * library" uploaded, only takes the new title and link.
+   *
+   * @param source The piece and its bytes.
+   * @param playWhenReady True if the piece starts when its samples are ready.
+   * @returns True if the piece shows. False if a later selection replaced it.
+   */
+  async openPiece(source: LibraryPiece, playWhenReady: boolean): Promise<boolean> {
+    const title = { title: source.title, composer: sharedLine(source.composer, source.sharedBy) };
+    const page = pageTitle({ title: source.title, composer: source.composer }, true);
+    const current = this.#piece;
+    if (current && current.bytes === source.bytes) {
+      current.libraryId = source.id;
+      current.title = title;
+      current.pageTitle = page;
+      this.#showTitle(title, page);
+      this.#ui.endCard.setPiece(title.title, title.composer, null);
+      this.#showListRow(current);
+      this.#writeLink();
+      return true;
+    }
+
+    const piece = await this.#showBytes(
+      {
+        libraryId: source.id,
+        title,
+        pageTitle: page,
+        name: source.title,
+        bytes: source.bytes,
+        score: source.score,
+        scoreSize: this.#sectionSize,
+      },
+      playWhenReady,
+    );
+    if (piece) {
+      this.#writeLink();
+    }
+    return piece !== null;
+  }
+
+  /**
+   * Opens the link `/m/<id>` of a piece of a library (design 10.3): `library/piece-client.ts`
+   * loads the piece and its bytes before the first frame. A link with no piece for this user shows
+   * the default demo with the message of 10.2, and the address goes back to the start page. A
+   * selection during the load replaces the link.
+   *
+   * @param id The id of the path.
+   */
+  async openLink(id: string): Promise<void> {
+    const ticket = this.#request;
+    const { loadLinkedPiece } = await import('../library/piece-client.ts');
+    const linked = await loadLinkedPiece(id);
+    if (ticket !== this.#request) {
+      return;
+    }
+    if ('detail' in linked) {
+      const { detail, bytes } = linked;
+      const { title, composer, sharedBy } = detail;
+      await this.openPiece({ id, title, composer, sharedBy, bytes, score: null }, false);
+      return;
+    }
+
+    const shown = await this.select(DEFAULT_DEMO, false);
+    if (!shown) {
+      return;
+    }
+    // A new piece clears the message, so it shows after the default demo.
+    this.#showMessage(linked.text);
+    if (linked.missing) {
+      this.#writeLink();
+    }
+  }
+
+  /**
+   * Builds and shows a piece from its bytes: a file of the user or a piece of a library. The stage
+   * fades out during the build, and a later selection replaces it.
+   *
+   * @param source The bytes, the score when the page built it already, and the texts.
+   * @param playWhenReady True if the piece starts when its samples are ready.
+   * @param beforeShow Runs with the new score before the piece shows, or `undefined`.
+   * @returns The piece, or `null` if a later selection replaced it.
+   */
+  async #showBytes(
+    source: BytesSource,
+    playWhenReady: boolean,
+    beforeShow?: (score: Score) => void,
+  ): Promise<Piece | null> {
     const ticket = ++this.#request;
     // An accepted file closes the sheet of a phone, so that the new piece shows. A refused file
     // keeps it, so that the user can select another file (design 2.8).
@@ -1180,16 +1312,18 @@ export class App {
       await this.#ui.coverStage();
       if (ticket !== this.#request) {
         this.#ui.uncoverStage();
-        return;
+        return null;
       }
     }
-    const { bytes } = result;
+    const { bytes, score: given } = source;
     // The section size can change while the page reads the file.
     const size = this.#sectionSize;
     // The new piece replaces a build of the section size of the current piece.
     this.#rebuilds++;
     const built = await this.#build(
-      sectionSize === size ? planScoreSteps(result.score) : planFileSteps(bytes, size, file.name),
+      given && source.scoreSize === size
+        ? planScoreSteps(given)
+        : planFileSteps(bytes, size, source.name),
       () => ticket === this.#request,
     );
     if (!built) {
@@ -1197,20 +1331,22 @@ export class App {
       if (covered) {
         this.#ui.uncoverStage();
       }
-      return;
+      return null;
     }
     const { score, scene, prepared } = built;
-    const title = fileTitle(score.sequenceName, file.name);
-    const piece = preparePiece({ file: null, libraryId: null, title, bytes, score }, scene, true);
-    this.#ownFile = file;
-    this.#ui.demoList.showFile(title.title, title.composer, wholeSeconds(score.durationSec));
+    const { libraryId, title, pageTitle: page } = source;
+    const piece = preparePiece(
+      { file: null, libraryId, title, pageTitle: page, bytes, score },
+      scene,
+      playWhenReady || this.#playWhenShown,
+    );
+    beforeShow?.(score);
     this.#showPiece(piece, prepared);
-    // A link cannot open a file of the user, so the hash of the earlier demo goes (design 2.2).
-    this.#writeLink();
     if (covered) {
       this.#ui.uncoverStage();
     }
     this.#followSectionSize(piece, size);
+    return piece;
   }
 
   /**
@@ -1251,10 +1387,10 @@ export class App {
     // The mode stays. Cinematic mode takes the shots of the new score (design 2.5).
     this.#changeCamera('new-piece');
     const demo = piece.file !== null && isDemoId(piece.file) ? piece.file : null;
-    this.#showTitle(piece.title, piece.file !== null);
+    this.#showTitle(piece.title, piece.pageTitle);
     const next = demo === null ? null : DEMOS[nextDemo(demo)].title;
     this.#ui.endCard.setPiece(piece.title.title, piece.title.composer, next);
-    this.#ui.demoList.show(piece.file === null ? 'file' : demo);
+    this.#showListRow(piece);
     this.#ui.credits.show(demo);
     this.#showSeats(piece);
     // The button "Auto" of the section size names the size of the new piece (design 2.8).
@@ -1266,16 +1402,31 @@ export class App {
   }
 
   /**
+   * Marks the row of a piece in the demo list: a demo, or the row of the file of the user. A piece
+   * of a library has no row there.
+   *
+   * @param piece The current piece.
+   */
+  #showListRow(piece: Piece): void {
+    const { file } = piece;
+    if (file !== null) {
+      this.#ui.demoList.show(isDemoId(file) ? file : null);
+    } else {
+      this.#ui.demoList.show(piece.libraryId === null ? 'file' : null);
+    }
+  }
+
+  /**
    * Shows the title of a piece at the top left and in the title of the page (design 2.8).
    *
    * @param lines The title lines.
-   * @param stageFile True for a demo or `perf-60.mid`, false for a file of the user.
+   * @param page The title of the page, from `pageTitle()`.
    */
-  #showTitle(lines: TitleLines, stageFile: boolean): void {
+  #showTitle(lines: TitleLines, page: string): void {
     this.#ui.title.show(lines.title, lines.composer);
     this.#ui.titleCard.setPiece(lines.title, lines.composer);
     this.#media.showPiece(lines);
-    document.title = pageTitle(lines, stageFile);
+    document.title = page;
   }
 
   /**

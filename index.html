@@ -35,9 +35,13 @@
          (design 7.2). The fetch of src/app/app.ts then takes it from the preload. Its low
          priority keeps the scripts first. It starts after the first contentful paint, because a
          request that ends before that paint adds to the LCP that Lighthouse simulates. A hash
-         that names a demo opens that demo (design 2.2), so the page preloads nothing. -->
+         that names a demo opens that demo (design 2.2), and a path /m/<id> opens a piece of a
+         library (design 10.3), so the page preloads nothing. -->
     <script>
-      if (!new URLSearchParams(location.hash.slice(1)).has('demo')) {
+      if (
+        !location.pathname.startsWith('/m/') &&
+        !new URLSearchParams(location.hash.slice(1)).has('demo')
+      ) {
         const preload = () => {
           const link = document.createElement('link');
           link.rel = 'preload';
@@ -81,9 +85,13 @@
       <p>%DEFAULT_DEMO_COMPOSER%</p>
       <!--/title-->
     </header>
-    <!-- A hash that names a demo opens that demo (design 2.2), and the app writes its title. -->
+    <!-- A hash that names a demo opens that demo (design 2.2), and the app writes its title. A
+         path /m/<id> keeps the lines that the server wrote (design 10.3, 10.4). -->
     <script>
-      if (new URLSearchParams(location.hash.slice(1)).has('demo')) {
+      if (
+        !location.pathname.startsWith('/m/') &&
+        new URLSearchParams(location.hash.slice(1)).has('demo')
+      ) {
         for (const line of document.querySelectorAll('.title h2, .title p')) {
           line.textContent = '';
         }

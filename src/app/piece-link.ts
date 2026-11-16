@@ -69,3 +69,16 @@ export function pieceLink(
   const hash = file !== null && isDemoId(file) ? demoHash(file, film) : '';
   return `${start}${search}${hash}`;
 }
+
+/**
+ * Gives the second title line of a piece of a library (design 10.2, 10.4): "{composer} · Shared by
+ * {public name}", or one of the two parts. `sharedLine()` of the server gives the same line.
+ *
+ * @param composer The composer, or an empty text.
+ * @param sharedBy The public name of the owner, or `null`.
+ * @returns The line, or an empty text.
+ */
+export function sharedLine(composer: string, sharedBy: string | null): string {
+  const shared = sharedBy ? `Shared by ${sharedBy}` : '';
+  return composer && shared ? `${composer} · ${shared}` : composer || shared;
+}

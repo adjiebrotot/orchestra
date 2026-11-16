@@ -3,9 +3,11 @@
 import { soloFromQuery } from './app/look-override.ts';
 import { inject } from '@vercel/analytics';
 import { App } from './app/app.ts';
-import { fileFromHash, filmFromHash } from './app/demos.ts';
+import { ACCOUNTS } from './app/accounts.ts';
+import { filmFromHash } from './app/demos.ts';
 import type { DevHook } from './app/dev-hook.ts';
 import { NO_WEBGL2_TEXT } from './app/messages.ts';
+import { linkTarget } from './app/piece-link.ts';
 import { yieldToMain } from './app/slices.ts';
 import { probeWebgl2 } from './app/webgl.ts';
 import { boneIndex } from './models/rig.ts';
@@ -116,18 +118,28 @@ function start(canvas: HTMLCanvasElement, scene: StageScene): void {
     installDevHook(app, scene);
     soloFromQuery(app, scene);
   }
-  // The URL hash `#demo=<id>` opens a demo (design 2.2). A change of the hash in the address bar
-  // shows its demo. It is no user gesture, so the first screen waits for a click.
-  window.addEventListener('hashchange', () => {
-    app.setFilmAtPlay(filmFromHash(location.hash));
-    app.select(fileFromHash(location.hash, import.meta.env.DEV), false).catch(reportError);
+  // The path `/m/<id>` opens a piece of a library, and the URL hash `#demo=<id>` a demo (design
+  // 2.2, 10.3). A change of the address shows its piece. It is no user gesture, so the first
+  // screen waits for a click.
+  window.addEventListener('popstate', () => {
+    openAddress(app);
   });
-  // `film=1` starts the piece in Cinematic mode at the first play (design 2.2).
-  app.setFilmAtPlay(filmFromHash(location.hash));
-  const first = fileFromHash(location.hash, import.meta.env.DEV);
-  // The first screen waits for a click, because the browser needs a user gesture (design 2.2).
-  app.select(first, false).catch(reportError);
+  openAddress(app);
   requestAnimationFrame(frame);
+}
+
+/**
+ * Shows the piece of the address of the page (design 2.2, 10.3). `film=1` starts the piece in
+ * Cinematic mode at the first play. The first screen waits for a click, because the browser
+ * needs a user gesture.
+ *
+ * @param app The app.
+ */
+function openAddress(app: App): void {
+  app.setFilmAtPlay(filmFromHash(location.hash));
+  const target = linkTarget(location.pathname, location.hash, import.meta.env.DEV, ACCOUNTS);
+  const opened = 'piece' in target ? app.openLink(target.piece) : app.select(target.file, false);
+  opened.catch(reportError);
 }
 
 // The deploy build counts the page views with Vercel Web Analytics. The script comes from the
