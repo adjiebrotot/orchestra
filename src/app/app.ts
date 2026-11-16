@@ -108,6 +108,11 @@ interface Piece {
   libraryId: string | null;
   /** The owner flag and the head of a piece of a library, or `null` (design 11.6). */
   library: LibraryHead | null;
+  /**
+   * The score text that an agent gave with the bytes of a file (`play_abc`, design 12.4), or
+   * `null`. The sheet music shows it in place of the text of `transcribe()`.
+   */
+  givenText: string | null;
   title: TitleLines;
   /** The title of the page for the piece (design 2.8, 10.3). */
   pageTitle: string;
@@ -223,6 +228,8 @@ interface BytesSource {
   readonly scoreSize: SectionSize;
   /** The owner flag and the head of a piece of a library, or `null`. */
   readonly library: LibraryHead | null;
+  /** The score text that an agent gave with the bytes of a file, or `null`. */
+  readonly givenText: string | null;
   /** The song time at which the piece starts when its samples are ready, in seconds. */
   readonly startSec: number;
 }
@@ -286,6 +293,7 @@ function preparePiece(source: PieceFile, scene: ScoreScene, playWhenReady: boole
     glow: seatSpans(score.notes, score.seats.length),
     poses: createScenePose(plan),
     library: null,
+    givenText: null,
     startSec: 0,
     samples: 'loading',
     progress: null,
@@ -944,6 +952,7 @@ export class App {
         score: null,
         scoreSize: this.#sectionSize,
         library: { ...current.library, text },
+        givenText: null,
         startSec,
       },
       play,
@@ -1019,6 +1028,8 @@ export class App {
       let text: Promise<string | null> | null = null;
       if (head?.text) {
         text = Promise.resolve(head.text);
+      } else if (piece.givenText !== null) {
+        text = Promise.resolve(piece.givenText);
       } else if (ACCOUNTS && id !== null && head?.kind === 'score') {
         text = import('../library/piece-client.ts').then(async (client) =>
           client.loadScoreText(id),
@@ -1488,9 +1499,14 @@ export class App {
    * @param file The file.
    * @param playWhenReady True if the piece starts when its samples are ready. An agent can give
    *   false (design 12.4).
+   * @param givenText The score text of the bytes from an agent, for the sheet music, or `null`.
    * @returns `null` when the file shows, else the reason of the file rules, or `replaced`.
    */
-  async openFile(file: File, playWhenReady = true): Promise<OpenFailure | null> {
+  async openFile(
+    file: File,
+    playWhenReady = true,
+    givenText: string | null = null,
+  ): Promise<OpenFailure | null> {
     const before = this.#request;
     const sectionSize = this.#sectionSize;
     const result = await readScoreFile(file, sectionSize);
@@ -1511,6 +1527,7 @@ export class App {
       score: result.score,
       scoreSize: sectionSize,
       library: null,
+      givenText,
       startSec: 0,
     };
     const piece = await this.#showBytes(source, playWhenReady, (score) => {
@@ -1564,6 +1581,7 @@ export class App {
         score: source.score?.score ?? null,
         scoreSize: source.score?.size ?? this.#sectionSize,
         library,
+        givenText: null,
         startSec: 0,
       },
       playWhenReady,
@@ -1664,6 +1682,7 @@ export class App {
       playWhenReady || this.#playWhenShown,
     );
     piece.library = source.library;
+    piece.givenText = source.givenText;
     piece.startSec = source.startSec;
     beforeShow?.(score);
     this.#showPiece(piece, prepared);
@@ -2174,8 +2193,8 @@ export class App {
         }
         return shown ? null : this.#failedFile === id ? 'load' : 'replaced';
       },
-      openBytes: (bytes, fileName, play) =>
-        this.openFile(new File([bytes.slice()], fileName), play),
+      openBytes: (bytes, fileName, play, text) =>
+        this.openFile(new File([bytes.slice()], fileName), play, text),
       openPiece: (piece, play) => this.openPiece(piece, play),
       setPlayback: (change) => {
         const piece = this.#piece;

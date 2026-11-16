@@ -168,9 +168,15 @@ export interface AgentControls {
    * @param bytes The bytes.
    * @param fileName The name of the file.
    * @param play True if the piece starts when its samples are ready.
+   * @param text The score text of the bytes (`play_abc`), which the sheet music shows, or `null`.
    * @returns `null` when the piece shows, else the reason.
    */
-  openBytes(bytes: Uint8Array, fileName: string, play: boolean): Promise<OpenFailure | null>;
+  openBytes(
+    bytes: Uint8Array,
+    fileName: string,
+    play: boolean,
+    text: string | null,
+  ): Promise<OpenFailure | null>;
   /**
    * Shows a piece of a library (`App.openPiece()`). A piece whose bytes play already only takes
    * the new title and link.

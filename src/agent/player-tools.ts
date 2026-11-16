@@ -286,7 +286,7 @@ export function playerTools(context: AgentContext): ReadonlyMap<ToolName, ToolRu
         }
         const name = midiFileName(checked.title);
         const result = await startPiece(context, values.flags.get('play') ?? true, (play) =>
-          controls.openBytes(checked.bytes, name, play),
+          controls.openBytes(checked.bytes, name, play, checked.text),
         );
         if (!result.ok) {
           const fileError = result.error.fileError;
@@ -310,7 +310,7 @@ export function playerTools(context: AgentContext): ReadonlyMap<ToolName, ToolRu
           return midi;
         }
         const result = await startPiece(context, values.flags.get('play') ?? true, (play) =>
-          controls.openBytes(midi.bytes, midi.name, play),
+          controls.openBytes(midi.bytes, midi.name, play, null),
         );
         const piece = context.piece();
         if (result.ok && piece) {

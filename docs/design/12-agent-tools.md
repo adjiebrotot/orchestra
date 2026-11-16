@@ -209,7 +209,8 @@ interface ToolInputs {
   `normalizeScore()`. Problems give the code `score`, and the stage keeps its piece. The file
   rules of the last step run in `openBytes()`, and a refusal gives `score` with a problem of the
   code `file`. The title comes from `T:`. The agent tools keep the text of the bytes that play,
-  so `get_score_text` and `save_piece` use it.
+  so `get_score_text` and `save_piece` use it. `openBytes()` also gives the text to the app, so
+  the sheet music (11.6) shows the text of the agent in place of the text of `transcribe()`.
 - **`play_midi`.** The input has `base64` or `url`, and never both. The size check with
   `MAX_FILE_BYTES` comes before the decode. `openBytes()` runs the file rules of 3.3, and a
   refused file keeps the piece on the stage. A piece of an agent is a piece of the device
@@ -353,7 +354,7 @@ the tools: `AgentContext` makes `AgentState`, the links, and the seat list.
 | `state()`, `seats()` | The raw state of the stage, and the seat rows with their flags. |
 | `editing()` | True while the score editor shows a changed draft (11.7): `LibraryPanel.editing`, which reads `ScoreEditor.changed`. It gives false until the chunk `editor` loads. |
 | `resumeAudio()` | Resumes the audio context, and gives its state, or `null` before the audio module loads. |
-| `selectDemo(id, play)`, `openBytes(bytes, fileName, play)`, `openPiece(piece, play)` | Show a demo, bytes as a file of the device (`openFile()`), or a piece of a library. A piece that does not show gives its `FileError`, `load`, or `replaced`. |
+| `selectDemo(id, play)`, `openBytes(bytes, fileName, play, text)`, `openPiece(piece, play)` | Show a demo, bytes as a file of the device (`openFile()`), or a piece of a library. A piece that does not show gives its `FileError`, `load`, or `replaced`. |
 | `setPlayback(change)`, `setView(change)`, `setSeatFlags(flags)` | The changes of `set_playback`, `set_view`, and `set_seats`. `Bar.showSpeed()` shows a new speed. |
 | `firstScreen` | The element of the first screen, for the line of a waiting play. |
 
