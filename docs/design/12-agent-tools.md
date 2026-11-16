@@ -351,7 +351,7 @@ the tools: `AgentContext` makes `AgentState`, the links, and the seat list.
 |---|---|
 | `tools` | `agentTools()`: the functions and the values of the first download that the chunk uses, as `SheetTools` does (11.6). |
 | `state()`, `seats()` | The raw state of the stage, and the seat rows with their flags. |
-| `editing()` | True while the score editor holds a changed draft (11.7). It gives false until the editor exists. |
+| `editing()` | True while the score editor shows a changed draft (11.7): `LibraryPanel.editing`, which reads `ScoreEditor.changed`. It gives false until the chunk `editor` loads. |
 | `resumeAudio()` | Resumes the audio context, and gives its state, or `null` before the audio module loads. |
 | `selectDemo(id, play)`, `openBytes(bytes, fileName, play)`, `openPiece(piece, play)` | Show a demo, bytes as a file of the device (`openFile()`), or a piece of a library. A piece that does not show gives its `FileError`, `load`, or `replaced`. |
 | `setPlayback(change)`, `setView(change)`, `setSeatFlags(flags)` | The changes of `set_playback`, `set_view`, and `set_seats`. `Bar.showSpeed()` shows a new speed. |

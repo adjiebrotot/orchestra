@@ -514,6 +514,11 @@ export class ScoreEditor {
     return !this.element.hidden;
   }
 
+  /** True while the editor shows a draft that differs from its saved text (design 12.5). */
+  get changed(): boolean {
+    return this.open && (this.#state?.changed ?? false);
+  }
+
   /**
    * Opens the editor for a piece of the user (design 11.7). The piece shows on the stage first,
    * so that the user can play it. The draft is the score text of the head, or the text of

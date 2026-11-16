@@ -144,6 +144,8 @@ export class LibraryPanel {
   #loaded: Promise<void>;
   /** The load of the chunk `editor`, or `null` before the first use and after a failure. */
   #screens: Promise<EditorScreens> | null = null;
+  /** The score editor after the load of the chunk `editor`, or `null` before it. */
+  #editor: ScoreEditor | null = null;
 
   /**
    * Creates the panel and starts its load: the settings of the server and the user, then the list.
@@ -350,6 +352,14 @@ export class LibraryPanel {
   }
 
   /**
+   * True while the score editor holds a changed draft (design 11.7). A tool of an agent that
+   * replaces the piece then gives `busy` (12.5).
+   */
+  get editing(): boolean {
+    return this.#editor?.changed ?? false;
+  }
+
+  /**
    * Marks the row of the piece on the stage, and gives it the level meter (design 10.2).
    *
    * @param id The id of the piece of a library on the stage, or `null`.
@@ -414,11 +424,15 @@ export class LibraryPanel {
   #withScreens(action: (screens: EditorScreens) => void): void {
     if (!this.#screens) {
       const context = this.#editorContext();
-      const load = this.#host.loadEditor().then((module) => ({
-        editor: new module.ScoreEditor(context),
-        generate: new module.GenerateDialog(context),
-        keys: new module.KeysDialog(context),
-      }));
+      const load = this.#host.loadEditor().then((module) => {
+        const editor = new module.ScoreEditor(context);
+        this.#editor = editor;
+        return {
+          editor,
+          generate: new module.GenerateDialog(context),
+          keys: new module.KeysDialog(context),
+        };
+      });
       load.catch((error: Error) => {
         this.#screens = null;
         console.error(error);

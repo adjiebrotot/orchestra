@@ -2162,8 +2162,7 @@ export class App {
           audible: piece.audible,
         };
       },
-      // The score editor of design 11.7 holds no draft yet.
-      editing: () => false,
+      editing: () => this.#library?.editing ?? false,
       resumeAudio: () => {
         this.#audio?.resume();
         return this.#audio?.contextState() ?? null;
