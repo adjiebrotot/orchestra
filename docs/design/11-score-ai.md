@@ -587,12 +587,14 @@ type AiEvent =
   | { type: 'done'; piece?: PieceDetail; text?: string }
   | { type: 'error'; code: AiErrorCode; problems?: Problem[]; text?: string };
 
-type AiErrorCode = 'no-key' | 'bad-key' | 'limit' | 'rate' | 'invalid' | 'service';
+type AiErrorCode = 'no-key' | 'bad-key' | 'limit' | 'rate' | 'invalid' | 'service' | 'full';
 ```
 
 - **Generate.** The server saves a valid result at once as a new private piece, with the origin
-  `ai-generate` and the prompt as the note. The title and the composer come from `T:` and `C:`. Thus a result that cost tokens is never lost. `done`
-  gives the piece, and the page plays it.
+  `ai-generate` and the prompt as the note. The title and the composer come from `T:` and `C:`.
+  Thus a result that cost tokens is never lost. `done` gives the piece, and the page plays it.
+  The limits of the library count again before the save, because another tab can add music
+  during the stream. A full library then gives the `error` event `full`.
 - **Edit.** `done` gives the new text of the draft, and the server saves nothing. The editor
   owns the draft.
 - **Bar range.** For the scope `bars`, the server sends the model the header and the systems of
@@ -727,6 +729,7 @@ of a full library (10.2).
 | `service` | The AI service did not answer. Try again later. |
 | `limit` | You reached the limit of today. Try again tomorrow. |
 | `rate` | Too many requests. Wait one minute. |
+| `full` | Your library is full. Delete music to add more. |
 | AI keys | AI keys / Vercel AI Gateway / OpenRouter / No key / Key ends with {last4} / Key / New key / Save / Remove / Get a key |
 | AI keys, help | The server keeps your key encrypted. It uses the key only for your requests, and it does not show the key again. |
 | AI keys, a key of a wrong form | A key has 8 to 500 characters with no space. |

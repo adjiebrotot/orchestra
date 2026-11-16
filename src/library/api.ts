@@ -277,7 +277,7 @@ export interface EditRequest {
 export type AiPhase = 'write' | 'check' | 'repair';
 
 /** The code of an `error` event of an AI request (design 11.8). */
-export type AiErrorCode = 'no-key' | 'bad-key' | 'limit' | 'rate' | 'invalid' | 'service';
+export type AiErrorCode = 'no-key' | 'bad-key' | 'limit' | 'rate' | 'invalid' | 'service' | 'full';
 
 /**
  * One event of the event stream of an AI route (design 11.8). The name of each event is its

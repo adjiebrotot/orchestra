@@ -1,5 +1,6 @@
 import type { AiErrorCode, AiEvent, AiProvider, RevisionInfo } from '../api.ts';
 import type { EditRefusal } from '../../notation/edit.ts';
+import { LIBRARY_TEXTS } from '../texts.ts';
 
 /** The texts of the score editor and of the AI screens (design 11.7, 11.8). */
 export const EDITOR_TEXTS = {
@@ -94,6 +95,7 @@ export const AI_ERROR_TEXTS: Readonly<Record<AiErrorCode, string>> = {
   rate: 'Too many requests. Wait one minute.',
   invalid: 'The AI did not make a valid score. Try again, or correct the text.',
   service: 'The AI service did not answer. Try again later.',
+  full: LIBRARY_TEXTS.full,
 };
 
 /** The name of each origin of a revision in the versions list (design 11.7). */
