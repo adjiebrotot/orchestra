@@ -1,6 +1,3 @@
-import { parseMidi } from './parse.ts';
-import type { MidiFile } from './types.ts';
-
 /**
  * One event of a track: the tick from the start of the track, and the bytes of the event
  * with no delta time. A channel message with no status byte uses running status.
@@ -27,21 +24,6 @@ export interface SmfFile {
 }
 
 const TEXT = new TextEncoder();
-
-/**
- * Parses a test file with the real parser.
- *
- * @param file The file as events.
- * @returns The parsed file.
- * @throws Error if `parseMidi()` refuses the file.
- */
-export function parseTestFile(file: SmfFile): MidiFile {
-  const result = parseMidi(writeSmf(file));
-  if (!result.ok) {
-    throw new Error(`The test file was refused: ${result.error}.`);
-  }
-  return result.file;
-}
 
 /**
  * Writes the bytes of a Standard MIDI File. The tests, the test page (design 7.1), and

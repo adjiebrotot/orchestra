@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { noteOff, noteOn, parseTestFile, tempo, timeSignature } from '../midi/smf.ts';
+import { noteOff, noteOn, tempo, timeSignature } from '../midi/smf.ts';
+import { parseTestFile } from '../midi/test-file.ts';
 import type { SmfFile } from '../midi/smf.ts';
 import { TempoMap, eventsOfType } from './tempo-map.ts';
 

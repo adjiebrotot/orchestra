@@ -6,7 +6,6 @@ import {
   endOfTrack,
   noteOff,
   noteOn,
-  parseTestFile,
   port,
   programChange,
   sysEx,
@@ -16,6 +15,7 @@ import {
   writeSmf,
 } from './smf.ts';
 import type { SmfEvent } from './smf.ts';
+import { parseTestFile } from './test-file.ts';
 import type { MidiError, MidiFile } from './types.ts';
 
 function refusal(bytes: Uint8Array): MidiError | undefined {
