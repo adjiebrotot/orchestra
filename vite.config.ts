@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import type { ConfigEnv, Connect, Plugin, UserConfig } from 'vite';
+import type { ConfigEnv, Connect, Plugin, ProxyOptions, UserConfig } from 'vite';
 import { LICENSES_FILE } from './src/app/credits.ts';
 import { DEFAULT_DEMO, DEMOS, demoUrl } from './src/app/demos.ts';
 import {
@@ -77,6 +77,32 @@ const BASE = process.env['PAWCHESTRA_BASE'] ?? '/';
  * for its script.
  */
 const ANALYTICS = process.env['PAWCHESTRA_ANALYTICS'] === '1';
+
+/**
+ * The URL of the local server of the accounts (design 10.11), or `undefined`. `pnpm dev`
+ * (`tools/dev.ts`) sets `PAWCHESTRA_API`. Then the dev server and the preview server send `/api/`
+ * and `/m/` to the server, so the browser sees one origin, and the cookie and the origin check
+ * work as in production.
+ */
+const API = process.env['PAWCHESTRA_API'] || undefined;
+
+/**
+ * True in a build with the account controls (design 10.1, 10.11): with the local server, or with
+ * `PAWCHESTRA_ACCOUNTS=1` for a host with the function. A build with no server shows no account
+ * control, and each feature of sections 1 to 9 works as before.
+ */
+const ACCOUNTS = API !== undefined || process.env['PAWCHESTRA_ACCOUNTS'] === '1';
+
+/**
+ * Makes the proxy of the dev server and of the preview server to the server of {@link API}.
+ *
+ * @returns The proxy rules, or no rule with no server.
+ */
+function apiProxy() {
+  return API === undefined
+    ? {}
+    : ({ '/api/': { target: API }, '/m/': { target: API } } satisfies Record<string, ProxyOptions>);
+}
 
 /**
  * The plugin that gives the production build an empty module in place of the look override of
@@ -389,7 +415,14 @@ const PLAY_PATH: Plugin = {
 export default defineConfig({
   base: BASE,
   // `src/main.ts` reads the constant. A build with no analytics drops the code of the package.
-  define: { PAWCHESTRA_ANALYTICS: JSON.stringify(ANALYTICS) },
+  // `src/app/accounts.ts` reads `PAWCHESTRA_ACCOUNTS`, so a build with no server drops the code
+  // of the account controls.
+  define: {
+    PAWCHESTRA_ANALYTICS: JSON.stringify(ANALYTICS),
+    PAWCHESTRA_ACCOUNTS: JSON.stringify(ACCOUNTS),
+  },
+  server: { proxy: apiProxy() },
+  preview: { proxy: apiProxy() },
   plugins: [
     DEV_LOOK_OVERRIDE,
     BROWSER_BODIES,
