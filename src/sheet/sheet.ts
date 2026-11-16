@@ -1,17 +1,14 @@
 import abcjs from 'abcjs';
 import type { TuneObject } from 'abcjs';
-import { runSliced } from '../app/slices.ts';
 import { pageText, scoreLines } from '../notation/bars.ts';
 import { cursorAt, cursorTable } from '../notation/cursor.ts';
 import { readLayout } from '../notation/engine.ts';
 import { transcribeSteps } from '../notation/from-midi.ts';
 import type { CursorEntry, PageText, ScoreLayout, ScoreSystem } from '../notation/types.ts';
-import { assignSeatsSteps } from '../score/seats.ts';
+import type { assignSeatsSteps } from '../score/seats.ts';
 import type { Steps } from '../score/steps.ts';
-import { buildTimelineSteps } from '../score/timeline.ts';
-import type { Timeline } from '../score/timeline.ts';
+import type { Timeline, buildTimelineSteps } from '../score/timeline.ts';
 import { createButton, createElement, setAttribute, setText } from '../ui/dom.ts';
-import { createIcon } from '../ui/icons.ts';
 import { pageAt, playLineX, shownVoices } from './pages.ts';
 import type { Onset } from './pages.ts';
 import './sheet.css';
@@ -46,6 +43,22 @@ const CHIP_TEXT = 'From the MIDI file';
 /** The tooltip of the chip (design 11.6). */
 const CHIP_TITLE =
   'The app made this score from the MIDI file. It can differ from the printed score.';
+
+/**
+ * The functions of the first download that the strip uses. The app gives them, so that the chunk
+ * `sheet` imports no module of the first download: such an import makes common chunks, and the
+ * first download grew by about 1.2 kB (design 7.2, 10.10).
+ */
+export interface SheetTools {
+  /** Runs steps in slices of the main thread: `runSliced()` of `app/slices.ts`. */
+  readonly run: <T>(steps: Steps<T>, live: () => boolean) => Promise<T | null>;
+  /** Builds the timeline of MIDI bytes in steps: `buildTimelineSteps()` of `score/timeline.ts`. */
+  readonly timelineSteps: typeof buildTimelineSteps;
+  /** Gives the seats of a timeline in steps: `assignSeatsSteps()` of `score/seats.ts`. */
+  readonly seatSteps: typeof assignSeatsSteps;
+  /** Makes the icon of the button "Close the score": `createIcon('close')` of `ui/icons.ts`. */
+  readonly closeIcon: () => SVGSVGElement;
+}
 
 /** The score of the current piece, ready to draw. */
 interface PreparedScore {
@@ -102,13 +115,14 @@ export interface SheetFrame {
 function* prepareSteps(
   bytes: Uint8Array,
   names: readonly string[],
+  tools: SheetTools,
 ): Steps<PreparedScore | 'too-long' | null> {
-  const built = yield* buildTimelineSteps(bytes);
+  const built = yield* tools.timelineSteps(bytes);
   if (!built.ok) {
     return null;
   }
   const timeline = built.timeline;
-  const seating = yield* assignSeatsSteps(timeline);
+  const seating = yield* tools.seatSteps(timeline);
   const transcript = yield* transcribeSteps(timeline, seating, names);
   if (!transcript) {
     return 'too-long';
@@ -162,6 +176,7 @@ export class SheetMusic {
   readonly #hosts: readonly [HTMLElement, HTMLElement];
   /** The media query of reduced motion. */
   readonly #still: MediaQueryList;
+  readonly #tools: SheetTools;
   /** The score of the piece, `too-long`, or `null` while it is not ready. */
   #score: PreparedScore | 'too-long' | null = null;
   /** The ticket of the last preparation: a new piece replaces an older one. */
@@ -181,8 +196,10 @@ export class SheetMusic {
    *
    * @param target The window of the page.
    * @param onClose The action of the button "Close the score".
+   * @param tools The functions of the first download that the strip uses.
    */
-  constructor(target: Window, onClose: () => void) {
+  constructor(target: Window, onClose: () => void, tools: SheetTools) {
+    this.#tools = tools;
     this.element = createElement('section', 'sheet');
     this.element.setAttribute('aria-label', 'Sheet music');
     this.element.hidden = true;
@@ -193,7 +210,7 @@ export class SheetMusic {
     this.#chip.hidden = true;
     const close = createButton('sheet-close', 'Close the score');
     close.title = 'Close the score';
-    close.append(createIcon('close'));
+    close.append(tools.closeIcon());
     close.addEventListener('click', onClose);
     head.append(this.#barsText, this.#chip, createElement('span', 'spacer'), close);
     this.#message = createElement('p', 'sheet-message');
@@ -243,7 +260,8 @@ export class SheetMusic {
     const ticket = ++this.#ticket;
     this.#score = null;
     this.#clearPages();
-    const prepared = await runSliced(prepareSteps(bytes, names), () => ticket === this.#ticket);
+    const steps = prepareSteps(bytes, names, this.#tools);
+    const prepared = await this.#tools.run(steps, () => ticket === this.#ticket);
     if (ticket !== this.#ticket) {
       return;
     }

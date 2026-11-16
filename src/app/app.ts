@@ -9,6 +9,8 @@ import type { ScenePoseBuffer } from '../pose/pose-at.ts';
 import type { SeatAudibility } from '../pose/types.ts';
 import type { FramePoser, PreparedLayout, StageScene } from '../scene/stage-scene.ts';
 import type { Steps } from '../score/steps.ts';
+import { assignSeatsSteps } from '../score/seats.ts';
+import { buildTimelineSteps } from '../score/timeline.ts';
 import { stageMix } from '../score/stage-mix.ts';
 import type { ChannelMix } from '../score/stage-mix.ts';
 import { cameraAt, createCameraPose } from '../shots/camera-at.ts';
@@ -18,6 +20,7 @@ import type { Score, SectionSize } from '../score/types.ts';
 import { focusKindOf, keepKeysAfterClick } from '../ui/dom.ts';
 import type { NoteLights } from '../ui/note-lights.ts';
 import type { SheetMusic } from '../sheet/sheet.ts';
+import { createIcon } from '../ui/icons.ts';
 import { Ui } from '../ui/ui.ts';
 import { playWithSilentSwitch, warmAudioOutput } from './audio-session.ts';
 import { DEFAULT_SPEED, DEFAULT_VOLUME, uiShown, volumeGain } from './bar-rules.ts';
@@ -646,9 +649,19 @@ export class App {
     this.#sheetAsked = true;
     import('../sheet/sheet.ts')
       .then(({ SheetMusic: Sheet }) => {
-        const sheet = new Sheet(window, () => {
-          this.#setSheet('off');
-        });
+        const tools = {
+          run: runSliced,
+          timelineSteps: buildTimelineSteps,
+          seatSteps: assignSeatsSteps,
+          closeIcon: () => createIcon('close'),
+        };
+        const sheet = new Sheet(
+          window,
+          () => {
+            this.#setSheet('off');
+          },
+          tools,
+        );
         this.#ui.placeSheet(sheet.element);
         sheet.setShown(this.#sheetSetting === 'on');
         this.#sheet = sheet;
