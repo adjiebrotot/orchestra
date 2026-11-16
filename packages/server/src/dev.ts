@@ -3,13 +3,7 @@ import { serve } from '@hono/node-server';
 import { createApp } from './app.ts';
 import { createAuth } from './auth.ts';
 import { openDatabase } from './db/client.ts';
-import { readEnv } from './env.ts';
-
-/**
- * The host of the local server. It answers only this machine, and the proxy of Vite gives it the
- * requests of the browser (design 10.11).
- */
-export const DEV_HOST = '127.0.0.1';
+import { DEV_HOST, readEnv } from './env.ts';
 
 /**
  * Starts the local server on Node (design 10.11): the settings with the dev defaults, the

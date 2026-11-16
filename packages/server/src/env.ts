@@ -53,6 +53,12 @@ export interface ServerEnv {
 /** The port of the local server with no `PAWCHESTRA_PORT`. */
 export const DEFAULT_PORT = 8787;
 
+/**
+ * The host of the local server. It answers only this machine, and the proxy of Vite gives it the
+ * requests of the browser (design 10.11).
+ */
+export const DEV_HOST = '127.0.0.1';
+
 /** The origin of the site with no `BETTER_AUTH_URL`: the dev server of Vite. */
 export const DEFAULT_SITE_URL = 'http://localhost:5173';
 
