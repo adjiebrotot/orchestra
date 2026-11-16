@@ -53,7 +53,13 @@
   cursor: default;
 }
 
-/* The line of a play that waits for a click on the play button of the first screen. */
+/* The line of a play that waits for a click on the play button of the first screen. It takes the
+   place of the intro, so that the bar does not cover the first screen. */
+.first-screen:has(.agent-waiting:not([hidden])) .intro {
+  display: none;
+}
+
+/* The line itself. */
 .agent-waiting {
   max-width: min(320px, calc(100vw - 32px));
   margin: 0;
