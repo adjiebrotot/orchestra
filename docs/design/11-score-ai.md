@@ -1,0 +1,753 @@
+# 11. Score and AI
+
+This section adds the score of a piece (the sheet music) with its play cursor, and the score
+editor. It also adds the AI that writes and changes a score. Section 10 gives the accounts, the
+library, and the server. The prototype [`prototype/library.html`](../prototype/library.html) shows
+the screens.
+
+## 11.1 Engine and format
+
+- **Score text.** The score text of a piece is ABC 2.1 text in the profile of 11.2. It is the
+  one form that a person edits, that an AI model writes, and that the engine draws.
+- **Engine.** abcjs 6.7.2 (MIT) parses and draws the score text in the browser. The server uses
+  its parser for the checks.
+
+The format decides the engine. An AI model must write the format with few faults, so the format
+must be short and common in public text. ABC gives a note in one to four characters, and many
+public tunes use it. MusicXML and MEI need about 10 lines of XML for one note.
+
+| Engine | License | Input | Result |
+|---|---|---|---|
+| abcjs 6.7.2 | MIT | ABC, with many voices | Used. 149 kB after gzip, plain JavaScript, and each drawn note knows its place in the text. |
+| Verovio 6.4.1 | LGPL-3.0 | MEI, MusicXML, Humdrum, ABC | Refused. Its ABC import warns "Multi-voice music is not supported", its other inputs are long XML or column text, and its WASM file has 2.4 MB after gzip. Its engraving is better. |
+| OpenSheetMusicDisplay 2.3.1 | BSD-3-Clause | MusicXML | Refused for the format. |
+| VexFlow 5.1.0 | MIT | API calls | Refused. It has no text format and no layout of a full score. |
+| alphaTab 1.9.0 | MPL-2.0 | alphaTex, MusicXML | Refused. It serves guitar tablature first. |
+| LilyPond | GPL-3.0 | LilyPond text | Refused. It is a native program, so a browser and a function of Vercel cannot run it. |
+
+Three facts of abcjs shape the design:
+
+- `parseOnly()` and `setUpAudio()` need no DOM, so the same code checks a text in the browser
+  and on the server.
+- Each parsed element has `startChar` and `endChar`, its place in the text. The cursor, a click,
+  and each edit use these places.
+- A draw of a full symphony movement takes more than 1 s and makes about 170,000 SVG nodes. A
+  draw of 4 bars of 13 staves takes about 20 ms. Thus the page draws one system at a time (11.6).
+
+## 11.2 Score text
+
+A **voice** is one staff. A **system** is `PAGE_BARS` bars of each voice.
+
+```text
+X:1
+T:Morning Walk
+C:Example
+M:3/4
+L:1/8
+Q:1/4=96
+K:G
+V:flute1 name="Flute" clef=treble
+%%MIDI program 73
+V:cello1 name="Cellos" clef=bass
+%%MIDI program 42
+V:perc1 name="Percussion" clef=perc
+%%MIDI channel 10
+% bars 1-4
+[V:flute1] !mf! d2 g2 b2 | a4 g2 | (3fga b2 a2 | g6 |
+[V:cello1] !p! G,6 | D,6 | D,4 D,2 | G,6 |
+[V:perc1] [K:C] z6 | z6 | z6 | C,,2 z4 |
+% bars 5-8
+[V:flute1] [Q:1/4=88] e2 g2 c'2 | b4 a2 | g2 f2 a2 | g6 |]
+[V:cello1] C,6 | D,6 | D,6 | G,,6 |]
+[V:perc1] z6 | z6 | z6 | C,,6 |]
+```
+
+**Header.** The fields come in this order.
+
+| Line | Rule |
+|---|---|
+| `X:1` | Always. |
+| `T:`, `C:` | The title, and the composer (optional). No `<`, `>`, `"`, or control character. |
+| `M:n/d` | The meter: `n` from 1 to 12, and `d` 2, 4, 8, or 16. |
+| `L:1/d` | The unit length: 1/4, 1/8, or 1/16. |
+| `Q:1/4=n` | Quarter notes for each minute, from 20 to 300. |
+| `K:` | A major or a minor key, such as `G`, `Bb`, or `F#m`. |
+| `V:id name="..." clef=...` | One line for each voice. The id has letters and digits. The clef is `treble`, `alto`, `tenor`, `bass`, or `perc`. |
+| `%%MIDI program n` | After each `V:` line: the GM program, 0 to 127. The program gives the seat and the animal (3.5). |
+| `%%MIDI channel 10` | In place of the program for a percussion voice. A line `%%MIDI program n` after it selects the drum kit (3.6). |
+
+**Body.**
+
+- A comment line `% bars a-b` starts each system.
+- Each voice has one line in each system, in the order of the header: `[V:id]`, then the bars.
+  `|` ends each bar, and `|]` ends the last bar of the piece.
+- Each bar is full: its lengths sum to the meter. A piece has no pickup bar. A piece starts with
+  rests in its place.
+- Each voice has the same number of bars.
+- An inline field stands only at the start of a bar. `[M:n/d]` and `[K:key]` stand in each voice
+  at the same bar. `[Q:1/4=n]` stands only in the first voice.
+- A percussion voice writes each drum key as a pitch (3.6). It starts with `[K:C]`, so that the
+  key of the piece does not change a drum key.
+- Each pitch is the pitch that sounds. No voice transposes.
+
+| Permitted | Refused |
+|---|---|
+| Notes, rests `z`, chords `[CEG]`, ties, slurs, tuplets `(3` and `(p:q:r`, grace notes | Repeats and endings (`\|:`, `:\|`, `[1`), and parts `P:` |
+| The dynamics `!pp!` to `!ff!`, crescendo and diminuendo marks, staccato, accent, tenuto, fermata, trill | Lyrics (`w:`, `W:`), and voice overlays `&` |
+| Text above a staff (`"^pizz."`) and chord names. They make no sound. | Multi-bar rests `Z`, hidden rests `x`, and broken rhythm `>` `<` |
+| | Each other field and each other `%%` line |
+
+- **No repeats.** With no repeat, each drawn note has one time, so the cursor needs no jump
+  (11.6). A text writes a repeated part two times.
+- **Fixed lines.** One line holds the bars of one voice in one system. Thus a page, a bar range
+  for the AI, and an edit are line operations on the text (`notation/bars.ts`).
+- **Few fields.** A field that the profile refuses can change the sound or the layout in a way
+  that the checks do not know.
+
+`normalizeScore()` writes this layout for a text whose lines hold whole bars in a different
+grouping, such as two bars in each line. The server runs it on each text of an AI model before
+the checks.
+
+## 11.3 From MIDI to score text
+
+`transcribe()` of `notation/from-midi.ts` writes the score text of MIDI bytes. It is a pure
+function of the timeline and the seats of the file (3.1), so a file gives the same text each
+time. The page makes the text of each piece, also of a demo. `Note` of `score/timeline.ts` gives
+the start tick and the end tick of each note for it.
+
+- **Voices.** Each seat with notes gives one voice, in the order of the seats (3.2). A seat of
+  the piano or the harp gives two voices: the notes from `SPLIT_PITCH` up, and the notes below
+  it. The name is the seat name of 2.8, and the program is the first program of the seat. A
+  rhythm seat gives a percussion voice with its kit.
+- **Clef.** A viola seat gets `alto`. Each other voice gets `bass` when its median pitch is below
+  `BASS_CLEF_PITCH`, else `treble`. A percussion voice gets `perc`.
+- **Bars.** The time signatures of the file give the bars, from tick 0. A time signature inside
+  a bar acts from the next bar.
+- **Grid.** The unit length is 1/16. In each quarter note of each voice, the onsets go to the
+  nearer of two grids: four steps, or three steps. The three steps win only when their summed
+  distance to the onsets is smaller by `TRIPLET_MARGIN`. Three steps give a tuplet `(3`. Two
+  onsets on one step make a chord.
+- **Lengths.** A note lasts to the next onset of its voice when that onset comes within one
+  quarter note. A note that sounds for less than `STACCATO_SHARE` of this time gets a staccato
+  dot. With a later next onset, the note keeps its own length on the grid, at least one step, and
+  rests fill the gap.
+- **Held notes.** A note can still sound at the next onset of its voice. It then joins the next
+  chord with a tie, so the text keeps its length.
+- **Note values.** A note across a bar line splits into tied notes. Inside a bar, a length that
+  is no single note value becomes tied notes, the largest value first. Rests split in the same
+  way, and an empty bar is one rest.
+- **Tempo.** `Q:` is the tempo at tick 0. A bar whose mean tempo differs from the tempo in effect
+  by more than `TEMPO_STEP` starts with `[Q:]` and its mean tempo. Thus each bar of the text
+  lasts about as long as the bar of the file.
+- **Key.** One key for the piece, from the pitch classes of all notes against the major and the
+  minor key profiles (`estimateKey()`). The key gives the spelling of each pitch.
+- **Dynamics.** The mean velocity of a voice in a bar gives one of six marks, `!pp!` to `!ff!`.
+  `VELOCITY_MARKS` holds the velocity that abcjs plays for each mark. A voice gets a mark at its
+  first note and at each bar where the mark changes.
+- **Limits.** A file with more than `SCORE_LIMITS.bars` bars or `SCORE_LIMITS.voices` voices has
+  no score text, and the page shows a message (11.6).
+
+The text of a file keeps the pitches, the bars, and the rhythm on the grid. It loses the exact
+times, the velocity of each note, the controllers, the pedal, and the pitch bends. It also loses
+a program change inside a seat, such as pizzicato. The file itself stays the sound (11.5).
+
+`transcribeSteps()` is the step form (7.2), because a symphony movement has about 28,000 notes
+and gives a text of about 160,000 characters.
+
+## 11.4 From score text to MIDI
+
+`checkScore()` of `notation/check.ts` checks a score text and makes its MIDI bytes. The page and
+the server run the same function, so a text that the editor accepts also saves.
+
+```typescript
+/** One fault of a score text, at a place of the text. */
+interface Problem {
+  /** The line of the text, from 1. */
+  line: number;
+  /** The column of the line, from 1. */
+  column: number;
+  code: 'size' | 'header' | 'layout' | 'refused' | 'syntax' | 'bar-length' | 'bar-count' | 'file';
+  /** A full sentence, such as "Bar 5 of the voice flute1 has 5 eighth notes of 6." */
+  message: string;
+}
+
+type ScoreCheck =
+  | { ok: true; tune: ScoreTune; midi: ScoreMidi }
+  | { ok: false; problems: Problem[] };
+```
+
+The checks run in this order, and a failed step ends the run:
+
+1. **Size.** At most `LIMITS.scoreChars` characters.
+2. **Profile.** `readHeader()` and `scoreLines()` of `notation/` read the header and the lines
+   with their own small reader. They give the problems of the header, of the layout, and of each
+   refused field.
+3. **Syntax.** `readScore()` of `notation/engine.ts` parses the text with `parseOnly()` of
+   abcjs. Each warning of abcjs is a problem. The reader takes the line, the column, and the
+   message from the warning. It drops the HTML part, which holds a part of the text (10.8).
+4. **Bars.** The reader sums the lengths of each bar. Each element of a tuplet has its length
+   times the `tripletMultiplier` of the first element of the tuplet. A bar that does not fill its
+   meter is a problem, and so are voices with different bar counts.
+5. **File.** `scoreMidi()` writes the MIDI bytes, and `buildScore()` reads them with the file
+   rules of 3.3. Thus each saved text gives a score that the stage can show.
+
+**Notes.** `setUpAudio({ chordsOff: true })` of abcjs gives the notes of each voice, with the
+ties joined. A note has its pitch after the key and the accidentals, and its velocity after the
+dynamics. Its start and its length are in whole notes. The reader calls the function on a copy
+of the text in which spaces replace each `[Q:]` field, because abcjs scales the times after a
+tempo change. The copy keeps the times in whole notes, and the spaces keep each place of the
+text. A note with no place in the text is a grace note.
+
+**Bytes.** `scoreMidi()` of `notation/to-midi.ts` writes a format 1 file with `SCORE_PPQ` ticks
+for each quarter note (`writeSmf()` of `midi/smf.ts`).
+
+- Track 0 holds the title, the tempos, and the time signatures: `Q:` and `M:` at tick 0, and
+  each `[Q:]` and `[M:]` at the start of its bar.
+- Each voice has one track with its name, its port, its program, and its notes. The sounding
+  length of a note is its length minus the `gap` that abcjs gives a staccato note.
+- The melodic voices take the channels 1 to 9 and 11 to 16 of port 0, then of port 1 (3.4). The
+  percussion voice number `n` takes channel 10 of port `n − 1`.
+
+`buildScore()` then gives the seats from the programs (3.5), as for each MIDI file. Thus the
+sound and the visuals of a score text come from one `Score`.
+
+## 11.5 Revisions
+
+A revision has one of two kinds (10.5).
+
+| Kind | Holds | Sound | Score that the page shows |
+|---|---|---|---|
+| `midi` | The bytes of an uploaded file | The bytes | The text of `transcribe()`, with the chip "From the MIDI file" |
+| `score` | A score text, and the MIDI bytes that the server made from it | The bytes of the server | The text |
+
+- **An edit of a file makes a score.** The editor opens a `midi` revision with the text of
+  `transcribe()`. A save adds a revision of the kind `score` with the `midi` revision as its
+  parent. From then, the music plays from the score, so the notes that the user sees are the
+  notes that sound.
+- **The file stays.** The `midi` revision keeps the played file with each detail. The versions
+  list shows it as "Original", and "Restore" makes a new head from it (11.7). The editor tells
+  this fact before the first save.
+- **The server makes the bytes.** A save sends only the text. The server runs `checkScore()` and
+  stores its own bytes, so the stored sound always comes from the stored text.
+- **A draft plays from the page.** The editor runs `checkScore()` on its draft and gives the
+  bytes to the stage. Thus a user hears a change before the save.
+- **No merge.** A new upload is a new piece. No function joins a new file into an edited score.
+
+## 11.6 Sheet music and play cursor
+
+The sheet music shows the score of the current piece in a strip above the bar. It works for each
+piece and needs no account.
+
+```text
+┌──────────────────────────────────────────────────────────────────────────┐
+│ Title                                                                    │
+│                          3D scene                                        │
+│ ┌──────────────────────────────────────────────────────────────────────┐ │
+│ │ Bars 5 to 8 of 64   (From the MIDI file)       [Edit the score] [x]  │ │
+│ │ Flute    ──o──o──┃──o───o─│─────────│─────────│   ┃ = the play line   │ │
+│ │ Cellos   ──o─────┃────────│──o──────│─────────│                       │ │
+│ └──────────────────────────────────────────────────────────────────────┘ │
+│ [>] 1:23 ---o----------- 5:16  1.0×  vol --o-  [c] [o] [s] [ ] [|]       │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+**Controls.** The bar has the toggle button "Sheet music" with the key S. The settings have "Sheet
+music" (Off, On). The note lights have the same controls (2.8). The strip takes the place of the
+note lights, so a change to one turns the other off. A bar narrower than 900 px shows no button,
+and the setting stays. The first use loads the chunk `sheet` (10.10).
+
+**Place.** The strip follows the place rules of the note lights (2.8). It stands above the bar,
+and it moves down while the bar hides. It ends at the left of the open drawer, and the camera
+moves its frame up (`stageCover()`). Its height is the height of its staves, at most
+`SHEET.maxShare` of the window (`sheetHeight()`). A taller system scrolls inside the strip.
+
+**Look.** The strip has the glass panel of the drawer (`--panel-glass`). The notes have `--text`,
+the staff lines `--text-dim`, and the play line and the notes that sound `--accent`. The theme
+stays dark (2.3). The options `foregroundColor` and `selectionColor` of abcjs and the classes of
+`add_classes`, such as `abcjs-note` and `abcjs-staff`, give these colors.
+
+**Staves.** The strip shows each voice. While one or more seats have a solo, it shows only the
+voices of these seats. Thus a click on an animal (2.3) also shows its part. `Transcript.seats` and
+`ScoreMidi.channels` give the seat of each voice.
+
+**Text.** A `score` revision of a library gives its text from the server (10.6). For each other
+piece, the page makes the text with `transcribe()` from the bytes that play (11.5).
+
+**Pages.** A page is one system. `pageText()` of `notation/bars.ts` makes the text of a page: the
+header, the lines of the shown voices, and the lines of the system. It gives the place of each
+line in the full text, so a place on the page maps to the score text. `renderAbc()` of abcjs
+draws the page with `add_classes`, and with the width of the strip as `staffwidth`.
+
+**Cursor.** `cursorTable()` of `notation/cursor.ts` gives each drawn note and rest its start and
+its end in song seconds.
+
+- The place of an element is its bar and its offset in the bar, in whole notes. The tick is that
+  place times the ticks of a whole note. The tempo map of the bytes that play (`TempoMap`, 3.3)
+  gives the seconds. Thus the cursor follows each tempo change of the sound, also for a played
+  file whose notes are not on the grid.
+- `cursorAt(table, songSec)` is a pure function of the table and the song time of `Player.now()`
+  (6.7), the clock of the poses. Thus a seek, a pause, and the speed are always correct, as for
+  the note lights.
+- In each frame, the strip marks the elements that sound (`is-now`), and moves a play line. The
+  line moves between the x places of two onsets with the song time. With reduced motion, it
+  jumps from onset to onset.
+- At the end of a page, the next page shows. The strip draws that page in a hidden element
+  `SHEET.aheadSec` before the turn, so the turn itself draws nothing.
+
+**Head line.** The line shows "Bars {a} to {b} of {n}" and the button "Close the score". A
+`midi` revision adds the chip "From the MIDI file". The owner of a piece of a library also gets
+the button "Edit the score". The chip has the tooltip "The app made this score from the MIDI
+file. It can differ from the printed score."
+
+**Phone.** The page keeps a least width (`SHEET.minWidth`) and scrolls sideways, so that the play
+line stays in view.
+
+**Accessibility.** The drawn page is an image with the label "Score, bars {a} to {b}". A screen
+reader reads the notes in the editor (11.7). The strip itself takes no focus, and its buttons
+do.
+
+| Case | Text |
+|---|---|
+| Bar button, tooltip, and setting | Sheet music (S) / Sheet music: Off, On |
+| Help line of the setting | Shows the score of the music above the bar. |
+| Head line | Bars {a} to {b} of {n} / From the MIDI file / Edit the score / Close the score |
+| A file above `SCORE_LIMITS` | This music is too long for the score. |
+| The chunk did not load (with "Try again") | The score did not load. Check the connection. |
+
+## 11.7 Editor
+
+"Edit the score" opens the score editor for a piece that the user owns. The editor is a panel
+over the stage, from the top of the window to the bar, and it closes the drawer. The bar stays,
+so the user plays the music during an edit. "Close the editor" shows the stage again.
+
+```text
+┌ Score editor ────────────────────────────────────────────────────────────┐
+│ Morning Walk   Not saved               [Undo] [Redo] [ Save ] [Close]    │
+│ [Notes] [Text] [Versions]               < Bars 5 to 8 of 64 >   Score    │
+│ ┌──────────────────────────────────────────────┐ ┌ AI ─────────────────┐ │
+│ │ Flute   ──o──[o]──│──o───o─│────────│─────   │ │ Tell the AI what    │ │
+│ │ Cellos  ──o───────│────────│──o─────│─────   │ │ to change           │ │
+│ └──────────────────────────────────────────────┘ │ [                 ] │ │
+│ [Up] [Down] [#] [b] [Rest] [Split] [Join] [Tie]  │ (o) Bars 5 to 8     │ │
+│ Flute, bar 5, note G5, quarter note              │ [Change the score]  │ │
+│                                                  └─────────────────────┘ │
+└──────────────────────────────────────────────────────────────────────────┘
+```
+
+**Draft.** The editor holds a draft: the score text, the selected element, and the undo steps
+(`EditorState` of `library/editor/state.ts`). Each change gives a new text. `checkScore()` runs
+after each change, and the page draws again. Undo and redo move between the texts, at most
+`EDITOR.undoSteps`.
+
+**Notes.** A click selects a note or a rest (`clickListener` of abcjs gives its place in the
+text). The left and the right arrow keys move the selection in the staff. `editElement()` of
+`notation/edit.ts` is a pure function that changes the text at the element.
+
+| Action | Key | Effect on the text |
+|---|---|---|
+| Pitch up, Pitch down | ↑ ↓ | One step of the scale of the key |
+| Octave up, Octave down | Shift + ↑ ↓ | 12 semitones |
+| Sharp, Flat, Natural | `+` `-` `N` | Sets the accidental of the note |
+| Note name | A to G | Sets the pitch, in the octave nearest to the old pitch. A rest becomes a note. |
+| Rest | Delete, Backspace | The note becomes a rest of the same length |
+| Split | `[` | Two elements of half the length each |
+| Join | `]` | One element with the length of the element and the next element of its bar |
+| Tie | T | Adds or removes the tie to the next note |
+| Staccato | `.` | Adds or removes the dot |
+| Dynamics | the menu | Sets or removes the mark before the note |
+
+- **The bar stays full.** Each action keeps the length of its bar, so no action can make a bar
+  that the checks refuse. A split and a join give each rhythm.
+- **Refused actions.** A join needs a sum that is one note value. A split and a join do not act
+  inside a tuplet. A refused action changes nothing and shows its reason.
+- **Score menu.** The menu "Score" has the actions on the full score. It hides and shows staves.
+  "Add a staff" asks for a name and an instrument of `PROMPT_INSTRUMENTS` (11.8), and "Remove the
+  staff" removes the staff of the selection. "Add 4 bars" adds a system of rests at the end, and
+  "Remove the last bars" removes the last system. "Title, composer, and tempo" opens a dialog
+  with these three fields.
+
+**Text.** The tab "Text" shows the lines of the page in a text field with a fixed-width font, and
+the header on page 1. A change acts after `EDITOR.textDelayMs`. Below it, a list gives each
+problem with its line and column. This tab is also the way for a screen reader to read and write
+each note.
+
+**Play.** Space plays and pauses, also in the editor, except in a text field. Before a play, a
+changed draft with no problem replaces the bytes of the stage (`App.replaceBytes()`). The music
+then starts at the first bar of the page.
+
+**Save.** "Save" (also Ctrl or Cmd + S) sends the draft.
+
+```typescript
+/** The body of `POST /api/pieces/:id/revisions` (10.6). */
+type SaveRequest =
+  | { parent: number; text: string; origin: 'manual' | 'ai-edit'; note: string }
+  | { parent: number; restore: number };
+```
+
+- `parent` is the head that the editor loaded. With a different head, the server gives 409, and
+  the editor keeps the draft and offers to load the new head.
+- The origin is `ai-edit` when the draft holds a change of the AI, with the last instruction as
+  the note. Else it is `manual`, with an empty note.
+- The server runs `normalizeScore()` and `checkScore()`. Problems give 422. The new revision is
+  the head.
+- A draft with a problem cannot save. The button tells the reason.
+- A close with a changed draft opens a dialog first.
+
+**Versions.** The tab lists the revisions, the newest first: the number, the kind, the origin,
+the date, and the note. "Listen" plays a revision on the stage with no change of the head.
+"Restore" adds a new head with the content of that revision. "Delete" removes a revision that is
+not the head, after a dialog. A piece at `LIMITS.revisions` saves no new version until the user
+deletes one.
+
+**AI.** The AI panel stands at the right of the page, in each tab. It changes the draft with an
+AI model (11.8). The result is one undo step, and the user listens before a save.
+
+**Accessibility.** The drawn page has `role="application"` with the label "Score editor, notes".
+A polite live region names the selected element (`elementLabel()`): the voice, the bar, the
+pitch or "rest", and the note value. Each tool is a button with its key in `aria-keyshortcuts`
+and in its tooltip.
+
+**Phone.** The editor fills the screen. The tools scroll sideways in one row of 44 px. The AI
+panel is a fourth tab, "AI".
+
+| Case | Text |
+|---|---|
+| Heading, state | Score editor / Saved / Not saved |
+| Buttons | Undo / Redo / Save / Close the editor |
+| Tabs | Notes / Text / Versions, and AI on a phone |
+| Menu "Score" | Show the staves / Add a staff / Remove the staff / Add 4 bars / Remove the last bars / Title, composer, and tempo |
+| Before the first save of a `midi` revision | This score comes from your MIDI file. After you save an edit, the music plays from the score. The MIDI file stays in the versions. |
+| Tools | Pitch up / Pitch down / Octave up / Octave down / Sharp / Flat / Natural / Rest / Split / Join / Tie / Staccato / Dynamics |
+| Refused actions | A tuplet keeps its notes. / These two notes do not make one note value. |
+| Selected element | {voice}, bar {n}, note {pitch}, {note value} |
+| Problems | {n} problems / Line {line}, column {column}: {message} |
+| "Save" with problems | Correct the problems before you save. |
+| A newer head | A newer version of this music exists. Load it, and then make your change again. |
+| Close with a changed draft | Discard the changes? / Discard / Keep editing |
+| Versions row | Version {n} · {MIDI file or Score} · {origin} · {date} |
+| Origins | Upload / Edit / AI / AI edit / Restored |
+| Marks of a row | Original / Current |
+| Versions buttons | Listen / Restore / Delete |
+| Versions at the limit | This music has 50 versions. Delete a version to save a new one. |
+
+## 11.8 AI
+
+An AI model writes a new score from a text of the user, and changes a score from an instruction.
+The server calls the model with the AI SDK (`ai` 7): `streamText()` with `instructions`,
+`prompt`, `maxOutputTokens`, and `abortSignal`.
+
+**Providers and keys.**
+
+```typescript
+/** The two AI services: the Vercel AI Gateway and OpenRouter. */
+type AiProvider = 'gateway' | 'openrouter';
+```
+
+- `createGateway({ apiKey })` of `ai` and `createOpenRouter({ apiKey })` of
+  `@openrouter/ai-sdk-provider` make the model of a request (`modelFor()` of `ai/providers.ts`).
+- **Both key kinds.** A user stores an own key for each service ("AI keys"). The server can also
+  hold `AI_GATEWAY_API_KEY` and `OPENROUTER_API_KEY`. A key of the user lets a person use the AI
+  with no cost for the project. A key of the server lets a new user try the AI at once, inside a
+  small free limit.
+- **Order.** A request uses the key of the user for its service, else the other key of the user.
+  With no key of the user, it uses the key of the server while the free limit lasts. With no
+  key, the page shows "Add an API key to use the AI."
+- **Stored keys.** `PUT /api/ai/keys/:provider` with `{ key }` stores the key with AES-256-GCM
+  (`sealKey()` of `ai/keys.ts`). The secret is `PAWCHESTRA_KEY_SECRET`, and the nonce is random.
+  The user id and the service name are the additional data, so a row does not open for a
+  different user. The answer and `Me.keys` give only the last four characters. `DELETE` removes
+  the key.
+- **Models.** `AI_MODELS` of `ai/models.ts` lists the models that the page offers. Both services
+  use the same ids (the public lists `https://ai-gateway.vercel.sh/v1/models` and
+  `https://openrouter.ai/api/v1/models`, read on 16 November 2026).
+
+| Model id | Use |
+|---|---|
+| `anthropic/claude-sonnet-5.5` | The default with a key of the user |
+| `anthropic/claude-haiku-5.5` | The model with the key of the server, because its price is the lowest of the list |
+| `anthropic/claude-opus-5.5`, `openai/gpt-6-luna`, `google/gemini-4-hydrogen` | Other choices with a key of the user |
+
+**Requests.** Both routes answer with an event stream (`text/event-stream`), because a call can
+take more than one minute, and the page shows its progress. Each event has the name of its type
+and one JSON line.
+
+```typescript
+/** The body of `POST /api/ai/generate`. */
+interface GenerateRequest {
+  /** The text of the user, at most `AI_LIMITS.promptChars`. */
+  prompt: string;
+  bars: 8 | 16 | 32 | 64;
+  provider?: AiProvider;
+  model?: string;
+}
+
+/** The body of `POST /api/ai/edit`. */
+interface EditRequest {
+  pieceId: string;
+  /** The draft of the editor. */
+  text: string;
+  instruction: string;
+  /** The whole score, or the systems that hold the bars `from` to `to`. */
+  scope: { kind: 'all' } | { kind: 'bars'; from: number; to: number };
+  provider?: AiProvider;
+  model?: string;
+}
+
+/** `bars` is the number of bars of the first voice in the text that the model wrote so far. */
+type AiEvent =
+  | { type: 'status'; phase: 'write' | 'check' | 'repair'; call: number; bars: number }
+  | { type: 'done'; piece?: PieceDetail; text?: string }
+  | { type: 'error'; code: AiErrorCode; problems?: Problem[]; text?: string };
+
+type AiErrorCode = 'no-key' | 'bad-key' | 'limit' | 'rate' | 'invalid' | 'service';
+```
+
+- **Generate.** The server saves a valid result at once as a new private piece, with the origin
+  `ai-generate` and the prompt as the note. Thus a result that cost tokens is never lost. `done`
+  gives the piece, and the page plays it.
+- **Edit.** `done` gives the new text of the draft, and the server saves nothing. The editor
+  owns the draft.
+- **Bar range.** For the scope `bars`, the server sends the model the header and the systems of
+  the range (`sliceBars()`). It puts the answer back with `spliceBars()`. The answer must keep the
+  voices and the number of bars. A text above `AI_LIMITS.editChars` needs a bar range.
+- **Stop.** "Stop" closes the stream. The server then stops the call of the model.
+- **One answer form.** A request that the server refuses before the call of the model, such as
+  `no-key` or `limit`, also gets a stream with one `error` event. Thus the page reads each result
+  in one way.
+
+**Prompt.** `SCORE_PROMPT` of `ai/prompts.ts` is the instruction text. It holds:
+
+1. The task: write music as a score text, and answer with one code block that holds the full
+   text and no other text.
+2. The rules of 11.2, as a short list.
+3. `PROMPT_INSTRUMENTS`: a table of the instruments with their GM program, clef, and range, one
+   for each section of 3.5. The piano has two voices.
+4. The example of 11.2.
+
+The user message of a new score is the text of the user and the number of bars. The user message
+of a change is the instruction, the scope, and the score text. The model has no tools, and the
+server uses its answer only as a score text. Thus a text of the user cannot make the server do a
+different task.
+
+**Check and repair.** The server takes the code block of the answer, and runs `normalizeScore()`
+and `checkScore()` (11.4). With problems, it calls the model again with the text and the first
+`AI_LIMITS.problems` problems, at most `AI_LIMITS.calls` calls for one request. After the last
+call, `error` with the code `invalid` gives the problems and the text. The page then offers the
+text in the tab "Text" of the editor, where the user corrects it by hand.
+
+**Limits.** `AI_LIMITS` of `ai/limits.ts` holds each value. The rows of `ai_usage` (10.5) give
+the counts.
+
+| Limit | First value | Reason |
+|---|---|---|
+| `promptChars` | 2,000 | A description of music is short. |
+| `outputTokens` | 32,000 | Several times the text of 64 bars of 12 voices. |
+| `calls` | 3 | One call and two repairs. |
+| `callSeconds` | 120 | A call that hangs must end. |
+| `perMinute`, `perDay` | 4, 100 | For each user, with each key. |
+| `freePerDay`, `freeTotalPerDay` | 5, 100 | With the key of the server: for each user, and for all users. |
+| `editChars`, `editBars` | 24,000, 32 | The largest whole-score change, and the largest bar range. |
+
+The free limit is the cost guard. A call of 3,000 input tokens and 8,000 output tokens costs
+about 0.005 USD with the model of the server key. Thus 100 free requests of three calls each
+cost at most about 1.50 USD for each day.
+
+**Offline model.** `PAWCHESTRA_AI_FAKE=1` replaces both services with `fakeModel()` of
+`ai/fake.ts`: a `MockLanguageModelV4` of `ai/test` that streams a text in parts. Thus the local
+run needs no key, and the stream, the checks, and the repair run through the code of
+production.
+
+- `fakeScore()` makes the text from the prompt with a seeded generator. The word "waltz" gives
+  3/4, and each other prompt gives 4/4. The voices are the instruments that the prompt names, or
+  flute, violin, and cello.
+- A prompt with the word "broken" gives one short bar in the first answer and a correct second
+  answer. Thus a check can see the repair.
+- A change moves the first voice of the scope up by one octave, so a person hears it.
+- The production entry stops at its start when the variable is set (10.11).
+
+**Privacy.** A request sends the prompt and the score text to the service, and through it to
+the company of the model. It sends no name, no email address, and no user id (10.9).
+
+**Screens.**
+
+- **Make music with AI.** The dialog has the text field "Describe the music", "Length" (8, 16,
+  32, or 64 bars), the key line, and "Make music". A key of the user adds "Model". During the
+  run, it shows the progress line and "Stop". At the end, it closes, the new piece plays, and its
+  row shows in the library.
+- **AI panel of the editor.** The panel has the text field "Tell the AI what to change" and the
+  button "Change the score". The scope is "The whole score" or "Bars {a} to {b}", the bars of
+  the page.
+- **AI keys.** A dialog with one row for each service: the state, a password field, "Save", and
+  "Remove". A link "Get a key" opens the key page of the service in a new tab, with no referrer
+  (2.7).
+
+| Case | Text |
+|---|---|
+| Dialog | Make music with AI / Describe the music / Length / Model / Make music / Stop |
+| Example in the text field | A happy waltz for flute, two violins, and cello |
+| Key line | Uses your key of {service}. / Free requests left today: {n}. / Add an API key to use the AI. |
+| Progress | The AI writes the music: {n} bars / The app checks the score. / The AI corrects {n} problems (call {k} of 3). |
+| Editor panel | Tell the AI what to change / The whole score / Bars {a} to {b} / Change the score |
+| After a change | The AI changed the score. Listen, and then save or undo. |
+| `invalid` | The AI did not make a valid score. Try again, or correct the text. |
+| `bad-key` | The AI service refused the key. Check the key. |
+| `service` | The AI service did not answer. Try again later. |
+| `limit` | You reached the limit of today. Try again tomorrow. |
+| `rate` | Too many requests. Wait one minute. |
+| AI keys | AI keys / Vercel AI Gateway / OpenRouter / No key / Key ends with {last4} / Save / Remove / Get a key |
+| AI keys, help | The server keeps your key encrypted. It uses the key only for your requests, and it does not show the key again. |
+
+## 11.9 Modules
+
+| Module | Job | Pure | Loads |
+|---|---|---|---|
+| `notation/` | The score text: the profile, the lines, the checks, both conversions, the cursor table, and the edits | yes | chunk `sheet`, and the server |
+| `sheet/` | The strip: the pages that abcjs draws, the play line, and the staves | no | chunk `sheet` |
+| `library/` | The API client, the library panel, the dialogs, and the share image | no | chunk `library` |
+| `library/editor/` | The score editor, the versions, and the AI screens | no | chunk `editor` |
+| `packages/server/` | The server of 10.11 | no | server only |
+
+`notation/` follows the rules of a pure module (7.1): each input is an argument, and it reads no
+clock and no DOM. It uses `parseOnly()` and `setUpAudio()` of abcjs, which read neither. Only
+`notation/engine.ts` imports abcjs, and only `sheet/` calls `renderAbc()`.
+
+```typescript
+/** The header of a score text (11.2). */
+interface ScoreHeader {
+  title: string;
+  composer: string;
+  meter: { beats: number; unit: number };
+  /** The unit length of `L:`: 4, 8, or 16. */
+  unitLength: number;
+  /** Quarter notes for each minute. */
+  tempo: number;
+  key: string;
+  voices: VoiceInfo[];
+}
+
+interface VoiceInfo {
+  id: string;
+  name: string;
+  clef: 'treble' | 'alto' | 'tenor' | 'bass' | 'perc';
+  /** The GM program, or the drum kit of a percussion voice. */
+  program: number;
+  percussion: boolean;
+}
+
+/** One bar of the piece. All voices share it. */
+interface ScoreBar {
+  /** Whole notes from the start of the piece. */
+  start: number;
+  length: number;
+  meter: { beats: number; unit: number };
+  /** Quarter notes for each minute at the start of the bar. */
+  tempo: number;
+}
+
+/** One drawn note or rest. */
+interface ScoreElement {
+  voice: number;
+  bar: number;
+  /** Whole notes from the start of the bar. */
+  offset: number;
+  length: number;
+  kind: 'note' | 'rest';
+  /** The place in the score text. */
+  startChar: number;
+  endChar: number;
+  tuplet: boolean;
+}
+
+/** One sounding note, with its ties joined. */
+interface ScoreNote {
+  voice: number;
+  pitch: number;
+  velocity: number;
+  /** Whole notes from the start of the piece. */
+  start: number;
+  length: number;
+  /** The place in the score text, or `null` for a grace note. */
+  startChar: number | null;
+}
+
+interface ScoreTune {
+  header: ScoreHeader;
+  bars: ScoreBar[];
+  elements: ScoreElement[];
+  notes: ScoreNote[];
+}
+
+interface ScoreMidi {
+  bytes: Uint8Array;
+  /** The port and the channel of each voice (11.4). */
+  channels: { port: number; channel: number }[];
+}
+
+interface Transcript {
+  text: string;
+  /** The index of the seat of each voice (11.3). */
+  seats: number[];
+}
+
+/** The text of one page, and the place of each of its lines in the score text (11.6). */
+interface PageText {
+  text: string;
+  lines: { pageStart: number; textStart: number; length: number }[];
+}
+
+/** The time of one drawn element (11.6). */
+interface CursorEntry {
+  startSec: number;
+  endSec: number;
+  startChar: number;
+  voice: number;
+  bar: number;
+}
+
+// notation/profile.ts and notation/bars.ts
+function readHeader(text: string): { header: ScoreHeader | null; problems: Problem[] };
+/** Gives the bars of each voice in each system, with the place of each bar in the text. */
+function scoreLines(text: string): { systems: ScoreSystem[]; problems: Problem[] };
+function normalizeScore(text: string): string;
+function pageCount(text: string): number;
+function pageText(text: string, page: number, voices: readonly string[]): PageText;
+function sliceBars(text: string, from: number, to: number): string;
+function spliceBars(text: string, from: number, to: number, excerpt: string): string;
+
+// notation/engine.ts, notation/check.ts, and notation/to-midi.ts
+function readScore(text: string): { tune: ScoreTune | null; problems: Problem[] };
+function checkScore(text: string): ScoreCheck;
+function scoreMidi(tune: ScoreTune): ScoreMidi;
+
+// notation/from-midi.ts
+function transcribe(timeline: Timeline, seating: Seating, names: readonly string[]): Transcript;
+
+// notation/cursor.ts
+function cursorTable(tune: ScoreTune, timeline: Timeline): CursorEntry[];
+/** Gives the range of the entries that sound at a song time, and the page that holds them. */
+function cursorAt(table: readonly CursorEntry[], songSec: number): CursorPlace;
+
+// notation/edit.ts
+function editElement(text: string, element: ScoreElement, action: EditAction): EditResult;
+function elementLabel(tune: ScoreTune, element: ScoreElement): string;
+```
+
+The app gets two entry points for the new sources of a piece (`app/app.ts`):
+
+```typescript
+/** Where a piece comes from. A piece of a library has a link (10.3). */
+type PieceSource =
+  | { kind: 'demo'; file: StageFile }
+  | { kind: 'device' }
+  | { kind: 'library'; id: string; revision: number; owner: boolean };
+
+/** Shows the bytes of a piece on the stage, as `select()` and `openFile()` do (2.2). */
+openPiece(
+  source: PieceSource,
+  bytes: Uint8Array,
+  title: TitleLines,
+  play: boolean,
+): Promise<boolean>;
+/** Replaces the bytes of the current piece and keeps its source: a draft of the editor (11.7). */
+replaceBytes(bytes: Uint8Array, startSec: number): Promise<void>;
+```
