@@ -1,0 +1,4 @@
+# The packages of the workspace (design 10.12). The root is the player, and `packages/server/` is
+# the server of the accounts and the library.
+packages:
+  - packages/*
