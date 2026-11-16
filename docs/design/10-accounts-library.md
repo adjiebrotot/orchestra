@@ -500,9 +500,10 @@ calls do the work (`library/auth-client.ts`), so the lazy chunk stays small.
   `GOOGLE_CLIENT_SECRET`, and GitHub only with `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`. The
   scopes are the defaults: the name and the email address. The redirect URL of each OAuth client
   is `<site>/api/auth/callback/<provider>`.
-- **One user for one email address.** `account.accountLinking` trusts both providers, because
-  both verify the address. Thus a sign-in with Google and a later sign-in with GitHub at the same
-  address give one user.
+- **One user for one email address.** `account.accountLinking` trusts only Google, because Google
+  gives only verified addresses. A GitHub account can hold an address that nobody verified, so a
+  GitHub sign-in joins an existing user only when GitHub marks the address as verified. Thus a
+  sign-in with Google and a later sign-in with GitHub at the same verified address give one user.
 - **Least data.** The app calls no API of a provider. Thus database hooks remove the access
   token, the refresh token, and the ID token before the server writes an `account` row, and
   `account.updateAccountOnSignIn` is off. The hooks also keep the photo URL of the user, the IP

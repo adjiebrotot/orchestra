@@ -15,8 +15,12 @@ const SESSION_SECONDS = 30 * 24 * 60 * 60;
 /** The age after which a use of a session renews it, in seconds: one day (design 10.7). */
 const SESSION_RENEW_SECONDS = 24 * 60 * 60;
 
-/** The providers whose verified email address joins two sign-ins into one user (design 10.7). */
-const TRUSTED_PROVIDERS: readonly AuthProvider[] = ['google', 'github'];
+/**
+ * The providers whose email address always joins two sign-ins into one user (design 10.7). Google
+ * gives only verified addresses. A GitHub sign-in joins a user only when GitHub marks its address
+ * as verified, because a GitHub account can have an address that nobody verified.
+ */
+const TRUSTED_PROVIDERS: readonly AuthProvider[] = ['google'];
 
 /**
  * The headers that give the IP address of the client to the rate limit of better-auth (design
