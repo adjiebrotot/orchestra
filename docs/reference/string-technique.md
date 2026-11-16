@@ -475,9 +475,12 @@ The app follows these facts:
   shoulder at the end of the lift. Thus the scroll never swings in toward the chest, and the arm
   does not roll. At rest, the viola stands upright at the outer side of the left thigh, out from
   the round belly, with its lower end beside the thigh, as the red fox and the rabbit rest their
-  violins. Its top plate faces the front, and the neck goes through the middle of the closed left
-  paw a little above the upper bout (`CAT_HOLD.rest`, `restPlace`, `restGapL`), as the left hand
-  holds the neck in [73]. The neck stays in the closed paw in the lift and the lowering.
+  violins. Its top plate faces the front, and the left paw holds the neck a little above the upper
+  bout from the outer side, as the left hand holds the neck in [73]: the back of the paw faces
+  out, the pads face the neck, the fingers close around the front of the neck, and the wrist is
+  in line with the forearm (`CAT_HOLD.rest`, `restPlace`, `restRollL`, `restPawTurnL`). The neck
+  stays in the closed paw in the lift and the lowering, and the paw turns once around the top
+  plate on the way (`CAT_HOLD.restYawL`), so that the viola keeps the scroll up and out.
 
 The app does not follow these facts:
 

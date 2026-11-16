@@ -1300,31 +1300,43 @@ export const BOWED_HOLDS = {
  * and 0.35 H below the top of the leg there (`rest.lap`). Thus its lower end stands beside the
  * thigh at the height of the hip joint, and the viola stays out of the round belly. The scroll
  * leans 6° back (`rest.axis`), and the bow rests in the right paw at the front of the lap. The left
- * paw holds the viola at 0.6 of the fingerboard from the nut, a little above the upper bout
- * (`restPlace`), with the elbow bent about 70°, and the left elbow points out, down, and back,
- * (-1.4, -1, 0.6) (`restPoleL`), as the elbow of the red fox. The round belly covers the top of
+ * paw holds the viola at 0.45 of the fingerboard from the nut, above the upper bout
+ * (`restPlace`), with the left elbow at the side. The round belly covers the top of
  * the thighs: on the top of the thigh at 0.7 of the way, the viola stood in front of the belly,
  * its lower bout went 1.1 cm into the belly (`pnpm hold-fit violist`), and the paw held it in
  * front of the chest. At 0.55 of the way or less, the top of the leg is the belly, and the viola
  * stood 0.7 H higher. At the side, the short arm reaches the neck with a bend only with the lower
  * end low and the scroll leaned back: with the scroll 12° forward, the elbow bent 22°. With the
- * scroll 20° back, the scroll went into the left upper arm. With the grip at 0.75, the left forearm
- * went 2.0 cm into the upper bout at rest (1.4 cm at 0.6, limit 1.5, `pnpm body-clip violist`).
- * The left paw closes around the neck in the rest
- * grip, as a seated violist holds the neck with the left hand
- * (`docs/reference/string-technique.md`, section 2.9): the playing grip at the rest place, curled
- * 115°, turned -130° around the normal of the top plate (`restYawL`), with no turn in the plane of
- * its palm (`restPawTurnL`), and pressed 0.08 H into the edge of the fingerboard (`restGapL`).
- * The neck then goes through the middle of the closed paw, 0.8 cm from it (`pnpm wind-grip
- * violist`), and each view shows the neck in the paw. The playing grip lays the pads of the
- * finger block on the strings, so with the palm 0.02 H off the fingerboard, the middle of the paw
- * stood 3.0 cm from the neck, in front of it and on the side of the high strings. In a close shot
- * from the front left, the paw then lay empty between the neck and the chest, and the forearm
- * passed behind the neck. A roll of that grip around the neck to its outer side bent the paw 100°
- * to 135° on its wrist (20° p95 with this grip, `pnpm arm-check violist`). With this gap, the
- * wrist end of the forearm goes 1.3 cm into the viola of 0.85 at rest (limit 1.5, `pnpm body-clip
- * violist`), and with 0.02 H, 1.9 cm. With the top plate 45° to the right, the viola showed its
- * rib to the front.
+ * scroll 20° back, the scroll went into the left upper arm.
+ *
+ * The left paw holds the neck from the outer side in the rest grip, as a seated violist holds the
+ * neck with the left hand (`docs/reference/string-technique.md`, section 2.9): the back of the
+ * paw faces out, the pads face the neck, the fingers close around the front of the neck, the thumb
+ * side is up, and the wrist is in line with the forearm. The grip is the playing grip at the rest
+ * place, curled 115°, rolled 40° around the neck to the high strings (`restRollL`), turned -30° in
+ * the plane of its palm, down onto the line of the forearm (`restPawTurnL`), and pressed 0.06 H
+ * into the edge of the fingerboard (`restGapL`). The neck stays in the closed paw (`pnpm wind-grip
+ * violist`: holds and grasps at rest, 2.4 cm from the middle of the paw), and the paw bends 10° on
+ * its wrist (`scratch/paw-grip-probe.ts`). With the grip turned -130° around the normal of the top
+ * plate, toward the grip of the play, the palm faced out and up, the back of the paw faced in, and
+ * the paw bent 59° on its wrist. The grip holds the neck at 0.45 of the fingerboard (`restPlace`):
+ * at 0.6, the wrist end of the forearm went 2.0 cm into the upper bout at rest (0.5 cm at 0.45,
+ * `pnpm body-clip violist`, limit 1.5). The left elbow hangs down at the side, a little out and
+ * back, (-0.75, -1, 1) (`restPoleL`), so that the forearm comes forward and down to the paw, and
+ * the paw twists about 125° on its forearm at rest (`pnpm arm-check violist`, 99° with the old
+ * grip): with the elbow out, (-1.4, -1, 0.6), 139°, and with the elbow down, (0, -1, 0.3), 98°,
+ * but the upper arm went 3.9 cm into the belly at rest (1.4 cm with this elbow). With the top plate 45° to the right, the viola
+ * showed its rib to the front.
+ *
+ * In each move, the rest grip turns one full turn around the normal of the top plate
+ * (`restYawL` -360°), which the rest pose does not show. The bind paw of the cat is pronated, and
+ * its playing grip is far supinated, so from the palm-in rest the twist of the forearm that stays
+ * on one side of 180° (`mixTwist()` of `pose/bowed.ts`) turns the paw the long way: the viola left
+ * its short arc by about 120° in each move (`pnpm carry-check violist`). With the full turn, the
+ * paw turns on the neck in the move, and the viola takes about the way of the old grip, with the
+ * scroll up and out: 50° off the short arc (25° with the old grip). A carry via
+ * (`carryVia`) kept the viola on its short arc, but the paw then twisted past 180° on its forearm.
+ * A rest elbow or a lift elbow changed the arc by 10° at most.
  *
  * The grip of the bow rests at the front of the lap, 0.3 H out, 0.3 H up, and 0.2 H to the front
  * at 0.6 of the way to the knee, with the tip a little forward, (0.15, 1, -0.45): 0.4 H up, the
@@ -1345,9 +1357,9 @@ export const BOWED_HOLDS = {
  * moves 0.4 H out, 0.1 H up, and 0.3 H to the front (`liftReach`), the elbow mixes the rest
  * elbow and the play elbow (`liftPoleL` null), and the wrist stays within 0.85 of the arm length
  * from the shoulder (`moveReach`), so that the elbow keeps a bend. The scroll never swings in
- * toward the chest, and the forearm twists 101° at most (`pnpm arm-check violist`: twist p95 24,
- * forearm twist p95 67). The viola turns 125° with a detour of 32° from the short arc
- * (`pnpm carry-check violist`). With the wrist 0.1 H up only, the
+ * toward the chest, and the paw twists 125° at most on its forearm (`pnpm arm-check violist`:
+ * twist p95 12, forearm twist p95 56). The viola turns 125° with a detour of 50° from the short
+ * arc (`pnpm carry-check violist`). With the wrist 0.1 H up only, the
  * viola rises close in front of the chest and goes 7.5 cm into the belly in the lift. With no
  * `moveReach`, the left arm goes straight to the front in the middle of the move. With the paw in
  * front of the chest, the top plate 53° to the left, and the paw turned 45° on the neck, the
@@ -1399,26 +1411,20 @@ export const BOWED_HOLDS = {
  * In the rest pose, the top plate of the viola faces the front and a little to the right, as the
  * red fox rests its violin (`rest.top` (0.3, 0, -1), `docs/reference/string-technique.md`,
  * section 2.9). Thus the audience sees the top plate and the neck in the closed paw. With the top
- * plate to the left, the paw turns the viola the long way in the lift. With the grip of the red
- * fox (`restYawL` -30°, the palm on the neck), the viola turns upside down in the lift (detour
- * 133°), and with `restYawL` 60°, 170°.
+ * plate to the left, the paw turns the viola the long way in the lift.
  *
  * The arms of the hand rig of the Tripo P2 cat (design 4.4, "Hand rig") take each turn of the paw
  * on two parts: the roll of the upper arm and the twist of the forearm. Each part takes at most
  * about 45° in each moment of the violist, so that the skin does not twist into a thin neck. The
  * left elbow points further out in the play, (-2, -0.8, -0.71), so that the upper arm
- * takes 44° of the turn: with (-1, -1, -0.75), it takes 15°, and the forearm 90°. At rest, the
- * left elbow points out, down, and back, (-1.4, -1, 0.6), and the left paw turns -130° around
- * the normal of the top plate (`restYawL`), so that the forearm twists 104° at most at rest and in
- * the moves: with -90°, 148°.
+ * takes 44° of the turn: with (-1, -1, -0.75), it takes 15°, and the forearm 90°.
  *
  * The thighs of the Tripo cat are thinner than the lower bout of the viola, so the viola stands on
  * the thigh only at its middle line, and the viola stands beside it. With the bow grip 0.4 H out
  * and 0.6 H up, the right upper arm stood 55° from the vertical at rest, as a wing, and with this
- * grip and elbow, 31°. With the viola beside the thigh, the left paw swings 53° on the wrist at
- * rest (p95 of `pnpm arm-check violist`, limit 70, 20° with the viola on the thigh). A turn of
- * 30° in the plane of the palm (`restPawTurnL`) takes the swing to 27°, but the paw then does
- * not grasp the neck (`pnpm wind-grip violist`).
+ * grip and elbow, 31°. The left paw swings 38° on the wrist at most, in the lift (p95 of `pnpm
+ * arm-check violist`, limit 70): with the grip turned around the top plate toward the grip of the
+ * play, it swung 53° at rest.
  */
 const CAT_HOLD = {
   ...BOWED_HOLDS.viola,
@@ -1439,8 +1445,8 @@ const CAT_HOLD = {
   pluckSide: 0.294654,
   reach: 36 * MathUtils.DEG2RAD,
   restPoleR: [0.6, -1, 0.1],
-  restPoleL: [-1.4, -1, 0.6],
-  restPlace: 0.6,
+  restPoleL: [-0.75, -1, 1],
+  restPlace: 0.45,
   rest: {
     axis: [0, 1, 0.1],
     top: [0.3, 0, -1],
@@ -1449,9 +1455,10 @@ const CAT_HOLD = {
   liftReach: [-0.4, 0.1, -0.3],
   moveReach: 0.85,
   restCurlL: 115 * MathUtils.DEG2RAD,
-  restPawTurnL: 0,
-  restYawL: -130 * MathUtils.DEG2RAD,
-  restGapL: -0.08,
+  restPawTurnL: -30 * MathUtils.DEG2RAD,
+  restYawL: -360 * MathUtils.DEG2RAD,
+  restRollL: 40 * MathUtils.DEG2RAD,
+  restGapL: -0.06,
   liftPoleL: null,
   restBow: {
     lap: { along: 0.6, offset: [0.3, 0.3, -0.2] },
