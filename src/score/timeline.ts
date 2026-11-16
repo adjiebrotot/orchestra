@@ -40,6 +40,10 @@ export interface Note {
   readonly startSec: number;
   /** Seconds, at key release. At least `startSec`. */
   readonly endSec: number;
+  /** The tick of the note on, from the start of the file (design 11.3). */
+  readonly startTick: number;
+  /** The tick of the key release. At least `startTick`. */
+  readonly endTick: number;
   /**
    * The program of the channel at the note on: the last program change before it, or 0 (3.3).
    * On a rhythm channel, the drum kit (3.6).
@@ -125,27 +129,38 @@ export function* buildTimelineSteps(bytes: Uint8Array): Steps<TimelineResult> {
   const programs = new ChannelPrograms();
   const pairing = new NotePairing();
   let timeSec = 0;
+  let tick = 0;
   let count = 0;
   for (const item of mergeTracks(file)) {
     if (++count % EVENTS_PER_STEP === 0) {
       yield;
     }
-    timeSec = tempoMap.toSeconds(item.tick);
+    tick = item.tick;
+    timeSec = tempoMap.toSeconds(tick);
     const event = item.event;
     const port = ports[item.track] ?? 0;
     const synthChannel = port * 16 + (event?.channel ?? 0);
     if (!event) {
-      pairing.endTrack(item.track, timeSec);
+      pairing.endTrack(item.track, timeSec, tick);
     } else if (event.kind === 0x80 || (event.kind === 0x90 && event.data2 === 0)) {
-      pairing.noteOff(synthChannel, event.data1, event.kind === 0x80 ? event.data2 : 0, timeSec);
+      const velocity = event.kind === 0x80 ? event.data2 : 0;
+      pairing.noteOff(synthChannel, event.data1, velocity, timeSec, tick);
     } else if (event.kind === 0x90) {
-      pairing.noteOn(item.track, port, synthChannel, event, timeSec, programs.at(synthChannel));
+      pairing.noteOn(
+        item.track,
+        port,
+        synthChannel,
+        event,
+        timeSec,
+        tick,
+        programs.at(synthChannel),
+      );
     } else {
       programs.apply(synthChannel, event);
       pairing.events.push(timed(event, timeSec, synthChannel, -1));
     }
   }
-  pairing.endAll(timeSec);
+  pairing.endAll(timeSec, tick);
   if (pairing.notes.length === 0) {
     return { ok: false, error: 'no-notes' };
   }
@@ -247,6 +262,8 @@ interface OpenNote {
   readonly velocity: number;
   readonly startSec: number;
   endSec: number;
+  readonly startTick: number;
+  endTick: number;
   readonly program: number;
   readonly bank: number;
 }
@@ -267,6 +284,7 @@ class NotePairing {
     synthChannel: number,
     event: MidiChannelEvent,
     timeSec: number,
+    tick: number,
     preset: ChannelPreset,
   ): void {
     const note = this.notes.length;
@@ -279,6 +297,8 @@ class NotePairing {
       velocity: event.data2,
       startSec: timeSec,
       endSec: timeSec,
+      startTick: tick,
+      endTick: tick,
       program: preset.program,
       bank: preset.bank,
     });
@@ -296,13 +316,20 @@ class NotePairing {
    * Ends the oldest open note on a key. A note off with no open note has no effect on the synth,
    * so the timeline drops it.
    */
-  noteOff(synthChannel: number, pitch: number, velocity: number, timeSec: number): void {
+  noteOff(
+    synthChannel: number,
+    pitch: number,
+    velocity: number,
+    timeSec: number,
+    tick: number,
+  ): void {
     const note = this.#open.get(synthChannel * 128 + pitch)?.shift();
     const open = note === undefined ? undefined : this.notes[note];
     if (note === undefined || !open) {
       return;
     }
     open.endSec = timeSec;
+    open.endTick = tick;
     this.events.push({ timeSec, synthChannel, kind: 0x80, data1: pitch, data2: velocity, note });
   }
 
@@ -311,25 +338,25 @@ class NotePairing {
    * off ends the oldest open note on its key, as in the synth. That note can come from another
    * track on the same channel.
    */
-  endTrack(track: number, timeSec: number): void {
-    this.#endOpen(timeSec, track);
+  endTrack(track: number, timeSec: number, tick: number): void {
+    this.#endOpen(timeSec, tick, track);
   }
 
   /**
    * Ends all open notes at the end of the last track. Only a note whose key another track ended
    * early can remain open.
    */
-  endAll(timeSec: number): void {
-    this.#endOpen(timeSec);
+  endAll(timeSec: number, tick: number): void {
+    this.#endOpen(timeSec, tick);
   }
 
   /** Adds a note off for each open note, in ascending order, or only for those of one track. */
-  #endOpen(timeSec: number, track?: number): void {
+  #endOpen(timeSec: number, tick: number, track?: number): void {
     const open = [...this.#open.values()].flat().toSorted((a, b) => a - b);
     for (const note of open) {
       const item = this.notes[note];
       if (item && (track === undefined || item.track === track)) {
-        this.noteOff(item.synthChannel, item.pitch, 0, timeSec);
+        this.noteOff(item.synthChannel, item.pitch, 0, timeSec, tick);
       }
     }
   }
