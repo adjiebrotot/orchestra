@@ -57,7 +57,7 @@ import { BeamDepth, setBeamFrame } from './beam.ts';
 import { setBodyMapScale } from './body-texture.ts';
 import { isShellMesh, markShells } from './fur-shells.ts';
 import { letterbox, mixBox, uvRectOf } from './letterbox.ts';
-import type { UvRect } from './letterbox.ts';
+import type { FrameBox, UvRect } from './letterbox.ts';
 import { blendFocus, blendShare, mix, modeBlendWeight } from './mode-blend.ts';
 import { boneSpheres, fitPoseSphere } from './bounds.ts';
 import type { BoneSpheres } from './bounds.ts';
@@ -1086,38 +1086,57 @@ export class StageScene {
   }
 
   /**
-   * The height of each of the top and the bottom bars of the letterbox, in CSS pixels (design
-   * 2.5): 0 in Free mode and on a canvas wider than 21:9. It comes from the current canvas size
-   * and the move of the bars, not from the visible box of the last frame. A frame with no layout,
-   * such as a frame during the load, does not update that box, so the box of a 1 × 1 canvas lifted
-   * the bar of the controls to the middle of the window.
+   * The height of the top bar of the letterbox, in CSS pixels (design 2.5): 0 in Free mode and on
+   * a canvas wider than 21:9 with no strip. It comes from the current canvas size, the strip, and
+   * the move of the bars, not from the visible box of the last frame. A frame with no layout, such
+   * as a frame during the load, does not update that box, so the box of a 1 × 1 canvas lifted the
+   * bar of the controls to the middle of the window.
    */
   get letterboxBar(): number {
-    return this.#barSize(this.#height, letterbox(this.#width, this.#height).height);
+    const box = this.#cinemaBox();
+    return this.#barSize(box.y - box.height / 2);
+  }
+
+  /**
+   * The height of the bottom bar of the letterbox, in CSS pixels (design 2.5). A strip above the
+   * bar makes it higher than the top bar. It has the source of {@link StageScene.letterboxBar}.
+   */
+  get letterboxBottom(): number {
+    const box = this.#cinemaBox();
+    return this.#barSize(this.#height - box.y - box.height / 2);
   }
 
   /**
    * The width of each of the side bars of the letterbox, in CSS pixels (design 2.5): 0 in Free
-   * mode and on a canvas narrower than 21:9. It has the source of {@link StageScene.letterboxBar}.
+   * mode and on a canvas narrower than 21:9 with no strip. It has the source of
+   * {@link StageScene.letterboxBar}.
    */
   get letterboxSide(): number {
-    return this.#barSize(this.#width, letterbox(this.#width, this.#height).width);
+    return this.#barSize((this.#width - this.#cinemaBox().width) / 2);
   }
 
   /**
-   * Gives the size of one bar of the letterbox at the current move of the bars: the half of the
-   * space that the frame leaves on one axis.
+   * Gives the frame of Cinematic mode on the canvas: the letterbox above the strip of the page
+   * (design 2.5). With no layout, it has no strip.
    *
-   * @param canvas The size of the canvas on the axis, in CSS pixels.
-   * @param frame The size of the frame of Cinematic mode on the axis, in CSS pixels.
+   * @returns The box, in CSS pixels.
+   */
+  #cinemaBox(): FrameBox {
+    return this.#view?.camera.cinemaBox ?? letterbox(this.#width, this.#height);
+  }
+
+  /**
+   * Gives the size of one bar of the letterbox at the current move of the bars.
+   *
+   * @param full The size of the bar in Cinematic mode, in CSS pixels.
    * @returns The size of the bar, in CSS pixels.
    */
-  #barSize(canvas: number, frame: number): number {
+  #barSize(full: number): number {
     const share = this.#shown.cinema;
     if (share <= 0) {
       return 0;
     }
-    return Math.max(0, ((canvas - frame) / 2) * share);
+    return Math.max(0, full * share);
   }
 
   /**
@@ -1178,7 +1197,7 @@ export class StageScene {
 
     const width = this.#width;
     const height = this.#height;
-    const frame = letterbox(width, height);
+    const frame = this.#cinemaBox();
     const visible = mixBox({ x: width / 2, y: height / 2, width, height }, frame, share);
     return {
       rect: uvRectOf(visible, width, height),
@@ -1246,8 +1265,9 @@ export class StageScene {
     // mode shows more of the stage, so it keeps the map of the stage (design 4.5).
     fitKeyShadow(view.lights, shot && share >= 1 ? (shot.shadowFit ?? null) : null);
     this.#lightShot(view, light, spot);
+    // The frame of the camera glides first, so the letterbox of the post effects has its strip.
+    view.camera.frameTo(cover, ring, performance.now(), Math.max(0, cinema));
     const postView = this.#letterboxView(cinema);
-    view.camera.frameTo(cover, ring, performance.now(), postView.cinema);
     const foot = this.#followAim(view, performance.now());
     const camera = view.camera.camera;
     const timeSec = effectTime(performance.now(), this.#reducedMotion);

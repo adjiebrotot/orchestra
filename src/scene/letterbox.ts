@@ -25,18 +25,24 @@ export interface UvRect {
 
 /**
  * Gives the frame of Cinematic mode (design 2.5): the largest box of the aspect
- * {@link CINEMA_ASPECT} inside the canvas, at its middle. A canvas narrower than 21:9 gets bars at
- * the top and the bottom, and a wider canvas gets bars at the sides.
+ * {@link CINEMA_ASPECT} inside the canvas above a strip, at the middle of the canvas. A canvas
+ * narrower than 21:9 gets bars at the top and the bottom, and a wider canvas gets bars at the
+ * sides. A strip above the bar that covers the bottom of the box moves the box up, and a tall
+ * strip also shrinks it.
  *
  * @param width The width of the canvas, in CSS pixels.
  * @param height The height of the canvas, in CSS pixels.
+ * @param strip The height that a strip and the bar cover at the bottom of the canvas
+ *   (`FrameCover.strip`), in CSS pixels.
  * @returns The box.
  */
-export function letterbox(width: number, height: number): FrameBox {
-  if (width / height > CINEMA_ASPECT) {
-    return { x: width / 2, y: height / 2, width: height * CINEMA_ASPECT, height };
-  }
-  return { x: width / 2, y: height / 2, width, height: width / CINEMA_ASPECT };
+export function letterbox(width: number, height: number, strip = 0): FrameBox {
+  const free = height - strip;
+  const box =
+    width / free > CINEMA_ASPECT
+      ? { width: free * CINEMA_ASPECT, height: free }
+      : { width, height: width / CINEMA_ASPECT };
+  return { x: width / 2, y: Math.min(height / 2, free - box.height / 2), ...box };
 }
 
 /**

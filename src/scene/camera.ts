@@ -274,18 +274,17 @@ export class StageCamera {
 
   /**
    * Moves the frame to the free area of the page (design 2.8, 4.5): above the bar, left of the
-   * open drawer of a wide window, and above the sheet of a phone. In Free mode, a strip above the
-   * bar fits the stage between the top of the page and the strip (design 2.5). The canvas fills
-   * the window,
+   * open drawer of a wide window, and above the sheet of a phone. A strip above the bar fits the
+   * stage between the top of the page and the strip (design 2.5). The canvas fills the window,
    * and the camera also renders the area under the bar and the drawer. The frame glides to a new
    * place in about 200 ms, at once with reduced motion and at the first call. While the play
    * button of the first screen shows in Free mode, the frame shrinks until the stage is clear of
    * it (design 2.2, 2.8). After the first play, it grows back to the default view in about 0.4 s.
    * Cinematic mode does not shrink the frame, so its film starts with no zoom.
    *
-   * In Cinematic mode, the frame is the letterbox of the aspect `CINEMA_ASPECT` (design 2.5). The
-   * parts of the page over the canvas do not move it. While the bars move, the frame moves from the
-   * frame of Free mode to the letterbox by the share.
+   * In Cinematic mode, the frame is the letterbox of the aspect `CINEMA_ASPECT` above the strip
+   * (design 2.5). The bar and the drawer do not move it. While the bars move, the frame moves from
+   * the frame of Free mode to the letterbox by the share.
    *
    * @param cover The parts of the page over the canvas.
    * @param ring The box of the load ring of the play button of the first screen, in CSS pixels,
@@ -668,7 +667,15 @@ export class StageCamera {
    */
   #imageBox(frame: ViewFrame): FrameBox {
     const free = boxOfFrame(frame, this.#width, this.#height);
-    return mixBox(free, letterbox(this.#width, this.#height), this.#cinema);
+    return mixBox(free, this.cinemaBox, this.#cinema);
+  }
+
+  /**
+   * The frame of Cinematic mode on the canvas: the letterbox above the strip of the page (design
+   * 2.5), in CSS pixels.
+   */
+  get cinemaBox(): FrameBox {
+    return letterbox(this.#width, this.#height, this.#cover.strip);
   }
 
   /**

@@ -67,7 +67,7 @@ The UI has the style of a video player. The theme is dark only, because the scen
   mode looked like a fault.
 - In Cinematic mode, the piece title, the composer, and the link to GitHub fade out and stay
   hidden, because the title card shows the piece in the frame. The logo stays at the top-left
-  corner of the frame and moves with the bars (`--letterbox` and
+  corner of the frame and moves with the bars (`--letterbox`, `--letterbox-bottom`, and
   `--letterbox-side` of `ui/ui.css`). The title stays a live region, so that a screen reader
   still reads a new piece. The link hides after the fade, so that it takes no focus and no pointer.
 - In Cinematic mode during play, all controls and panels hide after the same time: the bar, the
@@ -168,7 +168,7 @@ page starts in Free mode (`app/camera-mode.ts`).
   the top and the bottom of a view narrower than 21:9, and at the sides of a wider view. The
   frame is the same in each view, also on a phone in portrait, as a film player shows a film. The
   shots of 5.6 take this aspect in each view, so a piece gives the same film on each screen. The
-  drawer and the bar do not move the frame. The title
+  drawer and the bar do not move the frame, and a strip above the bar does (Strip). The title
   stands at its top-left corner (2.3). Free
   mode has no bars.
 - On a touch screen in portrait, the frame fills about a fifth of the screen height, so one line
@@ -211,7 +211,10 @@ page starts in Free mode (`app/camera-mode.ts`).
     the stage is above the strip (`fitAboveStrip()` of `shots/frame.ts`). The box of the stage is
     the box of the first screen, so a zoom stays. A stage that is clear of the strip keeps its
     frame.
-  - The frame takes the place of the strip while the bar shows (`STRIP_BASE`), so that a tap that
+  - In Cinematic mode, the frame is the largest 21:9 box above the strip, as near to the middle
+    of the viewport as the strip lets it be (`letterbox()` of `scene/letterbox.ts`). The shots
+    keep their aspect, and the strip covers no part of the film.
+  - Both modes take the place of the strip while the bar shows (`STRIP_BASE`), so that a tap that
     shows the bar does not move the strip over the stage.
   - The frame glides to its new place, as for the drawer.
 - A pinch never zooms the page, because the page is the frame of the stage. On the stage, a pinch

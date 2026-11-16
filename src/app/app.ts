@@ -1927,7 +1927,8 @@ export class App {
     // The sheet of a phone covers the first screen, so the stage does not need to clear it.
     const ring = this.#phone.matches && drawer.open ? null : this.#ui.firstScreen.ringBox;
     this.#scene.render(shot, cover, ring, poser);
-    this.#ui.showLetterbox(this.#scene.letterboxBar, this.#scene.letterboxSide);
+    const scene = this.#scene;
+    this.#ui.showLetterbox(scene.letterboxBar, scene.letterboxBottom, scene.letterboxSide);
     this.#showFrame();
     if (piece && !this.#audioStarted) {
       this.#audioStarted = true;

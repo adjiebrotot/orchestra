@@ -159,7 +159,7 @@ body:not(:has(.camera[aria-pressed='true'])) #stage:active {
     position: fixed;
     left: 16px;
     right: 16px;
-    top: calc(100vh - var(--letterbox, 0px) + 16px);
+    top: calc(100vh - var(--letterbox-bottom, 0px) + 16px);
     display: block;
     margin: 0;
     color: var(--text-dim);
@@ -267,8 +267,9 @@ svg {
 }
 
 /* In Cinematic mode, the title stands at the top-left corner of the frame, at the insets of Free
-   mode (design 2.3). The app sets --letterbox, the height of the top and the bottom bars, and
-   --letterbox-side, the width of each side bar, so the title moves with the bars. */
+   mode (design 2.3). The app sets --letterbox, the height of the top bar, --letterbox-bottom, the
+   height of the bottom bar, and --letterbox-side, the width of each side bar, so the title moves
+   with the bars. */
 .title {
   --logo-lift: -2px;
   position: fixed;
@@ -457,7 +458,10 @@ body:has(.camera[aria-pressed='true']) .title::before {
   position: fixed;
   left: calc(var(--letterbox-side, 0px) + 24px);
   right: calc(var(--letterbox-side, 0px) + 24px);
-  bottom: calc(var(--letterbox, 0px) + (100vh - 2 * var(--letterbox, 0px)) * 0.08);
+  bottom: calc(
+    var(--letterbox-bottom, 0px) + (100vh - var(--letterbox, 0px) - var(--letterbox-bottom, 0px)) *
+      0.08
+  );
   display: grid;
   justify-items: center;
   gap: 10px;

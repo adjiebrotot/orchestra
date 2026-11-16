@@ -299,7 +299,7 @@ and it moves down while the bar hides. It ends at the left of the open drawer. I
 height of its staves, at most 45% of the window, and 40% on a phone (`sheet/sheet.css`). A taller
 system scrolls inside the strip. A `ResizeObserver` gives the height (`SheetMusic.height`), so a frame
 reads no layout. The camera fits the stage and the players between the top of the page and the
-strip in Free mode (`stageCover()`, 2.5). The
+strip, in Free mode and in Cinematic mode (`stageCover()`, 2.5). The
 hint "Drag to look around" hides while the strip shows, because it would stand behind it.
 
 **First screen.** The strip can show before the first play, as the note lights cannot. The page

@@ -130,8 +130,10 @@ export class Ui {
   readonly #root: HTMLElement;
   /** The element that holds the UI, which gets the class `is-ui-hidden`. */
   readonly #parent: HTMLElement;
-  /** The height of the top and the bottom bars of the letterbox that the page shows, in CSS px. */
+  /** The height of the top bar of the letterbox that the page shows, in CSS pixels. */
   #letterboxHeight = 0;
+  /** The height of the bottom bar of the letterbox that the page shows, in CSS pixels. */
+  #letterboxBottom = 0;
   /** The width of each side bar of the letterbox that the page shows, in CSS pixels. */
   #letterboxWidth = 0;
   /** The height of the roll of the note lights that the page shows, in CSS pixels. */
@@ -465,15 +467,18 @@ export class Ui {
 
   /**
    * Gives the CSS the sizes of the bars of the letterbox of Cinematic mode (design 2.3, 2.5):
-   * `--letterbox`, the height of the top and the bottom bars, and `--letterbox-side`, the width of
-   * each side bar. The title stands at the top-left corner of the frame. The bar of the controls
-   * keeps its place. It writes the DOM only when a size changes by half a pixel or more.
+   * `--letterbox`, the height of the top bar, `--letterbox-bottom`, the height of the bottom bar,
+   * and `--letterbox-side`, the width of each side bar. A strip above the bar makes the bottom bar
+   * higher. The title stands at the top-left corner of the frame. The bar of the controls keeps
+   * its place. It writes the DOM only when a size changes by half a pixel or more.
    *
-   * @param height The height of the top and the bottom bars, in CSS pixels: 0 for none.
+   * @param height The height of the top bar, in CSS pixels: 0 for none.
+   * @param bottom The height of the bottom bar, in CSS pixels: 0 for none.
    * @param width The width of each side bar, in CSS pixels: 0 for none.
    */
-  showLetterbox(height: number, width: number): void {
+  showLetterbox(height: number, bottom: number, width: number): void {
     this.#letterboxHeight = this.#showPixels('--letterbox', this.#letterboxHeight, height);
+    this.#letterboxBottom = this.#showPixels('--letterbox-bottom', this.#letterboxBottom, bottom);
     this.#letterboxWidth = this.#showPixels('--letterbox-side', this.#letterboxWidth, width);
   }
 
