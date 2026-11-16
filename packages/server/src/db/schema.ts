@@ -1,4 +1,5 @@
 import {
+  bigint,
   boolean,
   customType,
   index,
@@ -117,6 +118,18 @@ export const verification = pgTable(
   },
   (table) => [index('verification_identifier_idx').on(table.identifier)],
 );
+
+/**
+ * The rate limit of better-auth (design 10.7): one row for each client IP address and path of
+ * `/api/auth/`. The database store serves each function instance of Vercel, where a store in
+ * memory holds the requests of one instance only. `last_request` is a time in milliseconds.
+ */
+export const rateLimit = pgTable('rate_limit', {
+  id: text('id').primaryKey(),
+  key: text('key').notNull().unique(),
+  count: integer('count').notNull(),
+  lastRequest: bigint('last_request', { mode: 'number' }).notNull(),
+});
 
 /**
  * A column of bytes (`bytea`): the MIDI bytes of a revision and the share image of a piece

@@ -19,6 +19,12 @@ const SESSION_RENEW_SECONDS = 24 * 60 * 60;
 const TRUSTED_PROVIDERS: readonly AuthProvider[] = ['google', 'github'];
 
 /**
+ * The headers that give the IP address of the client to the rate limit of better-auth (design
+ * 10.7). Vercel writes `x-forwarded-for` with the one address of the client.
+ */
+const IP_HEADERS = ['x-forwarded-for'] as const;
+
+/**
  * The values that remove the tokens of a provider from an `account` row. The app calls no API
  * of a provider, so the server keeps no token (design 10.7).
  */
@@ -58,7 +64,9 @@ function socialProviders(env: ServerEnv): SocialClients {
 
 /**
  * Makes the better-auth instance of the server with its Drizzle adapter (design 10.7). It keeps
- * the least data: no token of a provider, no photo URL, no IP address, and no user agent. The dev
+ * the least data: no token of a provider, no photo URL, no IP address, and no user agent. Only
+ * the rate limit reads the IP address. Its rows of `rate_limit` hold the address with a path, and
+ * better-auth deletes the rows of past windows. The dev
  * sign-in turns on the email and password sign-in of better-auth, which only the route
  * `POST /api/dev/sign-in` uses.
  *
@@ -90,12 +98,14 @@ export function createAuth(env: ServerEnv, db: Db) {
       updateAccountOnSignIn: false,
       accountLinking: { enabled: true, trustedProviders: [...TRUSTED_PROVIDERS] },
     },
-    rateLimit: { enabled: env.mode === 'production', storage: 'memory' },
+    rateLimit: { enabled: env.mode === 'production', storage: 'database' },
     telemetry: { enabled: false },
     advanced: {
       cookiePrefix: COOKIE_PREFIX,
       useSecureCookies: env.mode === 'production',
-      ipAddress: { disableIpTracking: true },
+      // The rate limit reads the IP address of this header, which Vercel writes. The hooks of the
+      // sessions keep the address out of the database.
+      ipAddress: { ipAddressHeaders: [...IP_HEADERS] },
     },
     databaseHooks: {
       user: {

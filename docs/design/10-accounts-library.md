@@ -297,8 +297,8 @@ of a title.
 ## 10.5 Data
 
 The database is PostgreSQL. `packages/server/src/db/schema.ts` holds the tables for Drizzle. The
-four tables of better-auth (`user`, `session`, `account`, `verification`) come from its schema
-tool (10.7). Each time is a `timestamptz`. Each foreign key deletes its rows with the parent row,
+five tables of better-auth (`user`, `session`, `account`, `verification`, `rate_limit`) come from
+its schema tool (10.7). Each time is a `timestamptz`. Each foreign key deletes its rows with the parent row,
 except `ai_usage.user_id`, which becomes null.
 
 | Table | Fields | Notes |
@@ -309,6 +309,7 @@ except `ai_usage.user_id`, which becomes null.
 | `ai_key` | `user_id`, `provider`, `nonce` (bytea), `secret` (bytea), `last4` (text), `updated_at` | The key is (`user_id`, `provider`). `secret` holds the encrypted key and its 16-byte tag. 11.8 gives the encryption. |
 | `ai_usage` | `id` (int identity), `user_id` (null), `account_key` (text), `provider`, `model`, `key_source`, `task`, `input_tokens`, `output_tokens`, `calls`, `result`, `created_at` | One row for each AI request. `account_key` is the HMAC of the email address (11.8). `key_source` is `user`, `server`, or `fake`. `task` is `generate` or `edit`. `result` is `running`, `ok`, `invalid`, `error`, or `stopped`. The limits of 11.8 count these rows. |
 | `rate_bucket` | `key` (text, key), `window_start`, `count` | A fixed window counter for the write limits of 10.8. |
+| `rate_limit` | `id` (text, key), `key` (text, unique), `count`, `last_request` (bigint, ms) | The rate limit of better-auth (10.7). `key` is the IP address and the path. |
 
 ```typescript
 /** Who can open a piece. */
@@ -336,7 +337,8 @@ type RevisionOrigin = 'upload' | 'manual' | 'ai-generate' | 'ai-edit' | 'restore
   key holds the user id, and the next window writes over it. The migration `drizzle/0002_ai.sql`
   adds `ai_key` and `ai_usage` with the index `ai_usage_source_created_idx`. The migration
   `drizzle/0003_usage_account.sql` adds `account_key` with the index
-  `ai_usage_account_created_idx`, and keeps a usage row with a null `user_id` after a delete.
+  `ai_usage_account_created_idx`, and keeps a usage row with a null `user_id` after a delete. The
+  migration `drizzle/0004_rate_limit.sql` adds `rate_limit`.
 - **No image in a list.** `PIECE_COLUMNS` of `access.ts` reads each field of `piece` and the flag
   `hasShareImage` in place of the image bytes. Thus a list of 100 pieces and each access check read
   no image. Only `GET .../share.jpg` reads the bytes.
@@ -504,8 +506,7 @@ calls do the work (`library/auth-client.ts`), so the lazy chunk stays small.
 - **Least data.** The app calls no API of a provider. Thus database hooks remove the access
   token, the refresh token, and the ID token before the server writes an `account` row, and
   `account.updateAccountOnSignIn` is off. The hooks also keep the photo URL of the user, the IP
-  address, and the user agent of a session empty (`advanced.ipAddress.disableIpTracking`).
-  `telemetry` is off.
+  address, and the user agent of a session empty. `telemetry` is off.
 - **Session.** One cookie, `pawchestra.session_token` (`advanced.cookiePrefix`): `HttpOnly`,
   `SameSite=Lax`, and the path `/`. In production, `advanced.useSecureCookies` adds `Secure`, and
   better-auth then adds the prefix `__Secure-` to the name. The session lasts 30 days, and a use after one day renews it
@@ -517,10 +518,14 @@ calls do the work (`library/auth-client.ts`), so the lazy chunk stays small.
   value of `BETTER_AUTH_URL`. The `csrf()` middleware of Hono refuses a form body from a different
   origin with 403. A JSON body from a different origin needs a CORS preflight, which the server
   does not answer. The cookie is `SameSite=Lax`, so a form of a different site sends no cookie.
-- **Rate limit.** The rate limit of better-auth is on in production with its memory store, and off
-  in the dev entry. The production sign-in has no password, so a guess attack has no target.
-- **Schema.** `db/schema.ts` holds the four tables with the fields of better-auth 1.7 in
-  snake_case columns. The tables come from the context of better-auth (`auth.$context.tables`),
+- **Rate limit.** The rate limit of better-auth is on in production, and off in the dev entry.
+  Its rule for a sign-in path is 3 requests in 10 seconds for one IP address and path. It reads
+  the address from `x-forwarded-for`, which Vercel writes (`advanced.ipAddress.ipAddressHeaders`).
+  The option `disableIpTracking` stays off, because it turns off the rate limit too. The store is
+  the table `rate_limit` (`storage: 'database'`), because a memory store counts the requests of
+  one function instance only.
+- **Schema.** `db/schema.ts` holds the five tables of better-auth 1.7 (10.5) in snake_case
+  columns. The tables come from the context of better-auth (`auth.$context.tables`),
   which needs no download of a CLI. A probe compares the two after an update of better-auth.
   `drizzle-kit generate` writes the SQL of `drizzle/` (`db:generate`).
 - **Delete.** `DELETE /api/me` deletes the `user` row in one transaction. The foreign keys remove
@@ -587,6 +592,7 @@ An account adds these facts, and `PRIVACY` of `tools/site-pages.ts` tells them.
 | MIDI files, score texts, share images | the tables `piece` and `revision` | The library. |
 | AI keys of the user | the table `ai_key`, encrypted | To call the AI service for the user. |
 | AI requests: an HMAC of the email address, the model, the tokens, and the time | the table `ai_usage` | To count the AI limits of 11.8, also after a delete of the account. |
+| IP address of a request to `/api/auth/` | the table `rate_limit`, until better-auth deletes the rows of past windows | To stop a flood of sign-in requests (10.7). |
 | AI prompts and score texts | the AI service that the user selects (11.8) | To make or change music. The request holds no name and no email address. |
 
 - The sign-in sends the browser to Google or to GitHub, and that site gets the request of the

@@ -29,6 +29,13 @@
       "when": 1794830419912,
       "tag": "0003_usage_account",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794830675613,
+      "tag": "0004_rate_limit",
+      "breakpoints": true
     }
   ]
 }

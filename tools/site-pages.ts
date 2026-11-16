@@ -300,7 +300,7 @@ const PRIVACY: SitePage = {
     },
     {
       kind: 'paragraph',
-      text: 'The sign-in sends your browser to Google or to GitHub, and that site gets the request of your browser. The app loads nothing from these sites on any other page. An AI request sends your prompt and your score text to the AI service that you select, with no name and no email address. "Delete account" removes your account and all your music at once. Only the records of the AI requests stay, with the keyed hash and no name, so that a new account cannot reset the daily limit.',
+      text: 'The sign-in sends your browser to Google or to GitHub, and that site gets the request of your browser. The app loads nothing from these sites on any other page. To stop a flood of sign-in requests, the site counts the sign-in requests of your IP address for a few seconds. An AI request sends your prompt and your score text to the AI service that you select, with no name and no email address. "Delete account" removes your account and all your music at once. Only the records of the AI requests stay, with the keyed hash and no name, so that a new account cannot reset the daily limit.',
     },
     { kind: 'heading', text: 'Requests to other sites' },
     {
