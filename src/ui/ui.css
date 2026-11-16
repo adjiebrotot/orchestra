@@ -43,6 +43,8 @@
   --title-top: 14px;
   /* The space between the bar and the bottom edge of the window. */
   --bar-gap: 12px;
+  /* The height of the roll of the note lights (design 2.8). */
+  --note-lights-height: clamp(104px, 20vh, 184px);
   color-scheme: dark;
   font-family:
     system-ui,
@@ -159,6 +161,63 @@ body:not(:has(.camera[aria-pressed='true'])) #stage:active {
     text-align: center;
     pointer-events: none;
   }
+}
+
+/* The note lights: a strip above the bar, with the roll of the notes on a canvas (design 2.8).
+   The pointer goes through it to the stage. A shade below the roll keeps the notes clear over
+   the floor of the stage. The strip fades in at the start of the piece. */
+.note-lights {
+  /* The height of the bar and the two gaps around it. */
+  --bar-zone: calc(var(--bar-gap) + 64px);
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--note-lights-height) + var(--bar-zone) + 32px);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    rgba(11, 9, 8, 0.5) 32%,
+    var(--title-shade) 62%
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+}
+
+.note-lights.is-lit {
+  opacity: 1;
+}
+
+/* The roll fades out at its two ends, so that a note comes and goes with no hard edge. */
+.note-lights canvas {
+  position: absolute;
+  left: 0;
+  bottom: var(--bar-zone);
+  width: 100%;
+  height: var(--note-lights-height);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 86%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 9%, #000 86%, transparent);
+  transition: translate 0.2s;
+}
+
+/* While the bar hides, the roll moves down into its place, as the captions of a video player
+   do. */
+body:has(.bar.is-hidden) .note-lights canvas {
+  translate: 0 calc(var(--bar-zone) - 12px);
+}
+
+/* The open drawer of a wider screen covers the right end of the strip, so the roll ends at the
+   left of the drawer. */
+@media (min-width: 700px) {
+  body:has(.drawer:not([hidden])) .note-lights canvas {
+    width: calc(100% - 364px);
+  }
+}
+
+/* The hint stands above the note lights. */
+body:has(.note-lights:not([hidden])) .drag-hint {
+  bottom: calc(var(--note-lights-height) + 92px);
 }
 
 /* The label of the seat of a clicked player, just above the point of the click (design 2.3). The
@@ -1981,6 +2040,8 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
 
 @media (prefers-reduced-motion: reduce) {
   .bar,
+  .note-lights,
+  .note-lights canvas,
   .drawer,
   .drawer[hidden],
   #stage,

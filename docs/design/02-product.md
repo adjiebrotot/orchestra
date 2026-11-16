@@ -382,15 +382,34 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     buttons "Mute" and "Solo" ("Mute {name}", "Solo {name}"). Only a screen reader reads the source
     line. The dot is small and faint while its seat is silent, and full with a soft glow while it
     plays (`seatLevels()`). A dark fur gets a lighter glow that keeps 3:1 (`ringColor()`).
-  - **Settings**: "Section size" (Auto, One per part, Full), "Quality" (Auto, High, Medium, Low),
-    and "Frame rate" (Auto, 60 fps, 30 fps). "Auto" names its current value, such as "Auto
-    (Full)". `SETTING_HELP` gives the help lines. A counter beside "Frame rate" shows the drawn
-    rate (`measuredFrameRate()`).
+  - **Settings**: "Note lights" (Off, On), "Section size" (Auto, One per part, Full), "Quality"
+    (Auto, High, Medium, Low), and "Frame rate" (Auto, 60 fps, 30 fps). "Auto" names its current
+    value, such as "Auto (Full)". `SETTING_HELP` gives the help lines. A counter beside "Frame
+    rate" shows the drawn rate (`measuredFrameRate()`).
   - **Credits**: the link "Credits" is a `button` with `aria-haspopup="dialog"`, because it opens a
     native `<dialog>` and goes to no page. The dialog has the layout of the end credits of a film:
     a title card with the author, then "Now playing" (8.2), "Sounds" (6.2, 6.8), and "Other
     pieces" (7.3, 8.1), and an end card with the copyright line and "Third-party licenses"
     (`creditTexts()`). Each link opens a new tab, so that the music does not stop.
+- **Note lights**: the setting "Note lights" shows a roll of the notes of the piece in a strip
+  above the bar (`NoteLights` of `ui/note-lights.ts`). The time runs to the right, and the height
+  gives the key. The notes move to the left through a play line in `--accent`. A note that starts
+  throws sparks, and a held note has a flare and leaves embers (`sparkAt()`, `emberAt()` of
+  `app/note-lights.ts`).
+  - **Colors.** Each family of the orchestra has one color (`TONE_COLORS`). The first four are
+    the lane colors of the game (2.9). Many fur colors are near to each other, so they do not
+    tell the seats apart on the roll. A silent seat (6.6) is gray and gives no light.
+  - **No state.** The song time alone gives each bar, spark, and ember, with seeded paths. Thus
+    the lights follow a seek, a pause, and the speed. All players of a section give one note
+    (`noteTrack()`), so the section size does not change the roll.
+  - **Place.** The strip takes no pointer, and a screen reader skips it. It fades in at the start
+    of the piece, so that it does not cover the first screen. While the bar hides, the roll moves
+    down into its place, as the captions of a video player do. The roll ends at the left of the
+    open drawer of a wider screen.
+  - **Reduced motion.** The roll shows pages that stay in their place. The play line moves across
+    a page, and no spark and no ember shows (`rollView()`).
+  - **Load.** The setting starts at "Off", and the page does not store it (2.7). The module loads
+    at the first use, so the first download does not hold it (7.2).
 - **Phone**, narrower than 700 px: the drawer is a sheet above the bar with a drag handle, and a
   selection closes it. The speed, the volume, "Reset view", and full screen move into the group
   "Playback" of the settings, so that the page has one control of each kind. The bar shows no

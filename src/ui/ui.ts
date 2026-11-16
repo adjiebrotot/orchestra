@@ -1,6 +1,6 @@
 import type { DemoId } from '../app/demos.ts';
 import type { SeatFlag } from '../app/seat-flags.ts';
-import type { FrameRateSetting, QualitySetting } from '../app/settings.ts';
+import type { FrameRateSetting, NoteLightsSetting, QualitySetting } from '../app/settings.ts';
 import type { SectionSize } from '../score/types.ts';
 import { CLOSE_CREDITS_LABEL, CREDITS_TEXT, licensesUrl } from '../app/credits.ts';
 import { REPOSITORY_LABEL } from '../app/page-title.ts';
@@ -51,6 +51,8 @@ interface UiActions extends BarActions {
   readonly onFile: (file: File) => void;
   /** A click on the mute or the solo button of a seat. */
   readonly onSeatFlag: (seatIndex: number, flag: SeatFlag) => void;
+  /** A click on a button of the setting "Note lights". */
+  readonly onNoteLights: (noteLights: NoteLightsSetting) => void;
   /** A click on a button of the setting "Section size". */
   readonly onSectionSize: (size: SectionSize) => void;
   /** A click on a button of the setting "Quality". */
@@ -164,7 +166,12 @@ export class Ui {
       this.drawer.focusTab('seats');
     });
     this.drawer.addTab('seats', 'Seats', this.seatList.element);
-    this.settings = new Settings(actions.onSectionSize, actions.onQuality, actions.onFrameRate);
+    this.settings = new Settings(
+      actions.onNoteLights,
+      actions.onSectionSize,
+      actions.onQuality,
+      actions.onFrameRate,
+    );
     // The link "Credits" is a button, because it opens a dialog and goes to no page (design 2.8).
     this.creditsDialog = new ModalDialog(
       'credits-dialog',
@@ -297,6 +304,16 @@ export class Ui {
     this.drawer.setOpen(true);
     this.demoList.element.scrollTop = 0;
     this.demoList.focusCurrent();
+  }
+
+  /**
+   * Puts the strip of the note lights on the page, below each other part of the UI (design 2.8).
+   * The module of the lights loads at the first use, so the app gives the strip here.
+   *
+   * @param strip The strip, `NoteLights.element`.
+   */
+  placeNoteLights(strip: HTMLElement): void {
+    this.#parent.insertBefore(strip, this.titleCard.element);
   }
 
   /**

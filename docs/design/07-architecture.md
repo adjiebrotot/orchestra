@@ -233,9 +233,9 @@ owner. A change that moves the size by more than 5 KB states the reason in its c
 `pnpm size` (`tools/size.ts`) sums the gzip sizes of `index.html`, the CSS, the entry chunk with
 its static imports and their assets, the MIDI file of the default demo (`DEFAULT_DEMO`, 8.2), and
 the chunks of the bodies that the default demo casts. It does not count the audio code, the SF3 files, the development pages, and the other demos. The
-app loads the audio code after the first frame, and another demo when the user selects it. A
-file that is gzip data already counts with its own size, because the host sends it with no
-second gzip. `--base <ref>` also builds a commit, and prints both totals.
+app loads the audio code after the first frame, another demo when the user selects it, and the
+note lights at their first use (2.8). A file that is gzip data already counts with its own size,
+because the host sends it with no second gzip. `--base <ref>` also builds a commit, and prints both totals.
 
 The packed meshes of the bodies are the largest part of the app. Thus each body module
 is a chunk of its own, and the app loads only the bodies that a piece casts. The first step of

@@ -16,6 +16,7 @@ import type { CameraPose, ShotPlan } from '../shots/types.ts';
 import { CINEMA_ASPECT } from '../shots/view.ts';
 import type { Score, SectionSize } from '../score/types.ts';
 import { focusKindOf, keepKeysAfterClick } from '../ui/dom.ts';
+import type { NoteLights } from '../ui/note-lights.ts';
 import { Ui } from '../ui/ui.ts';
 import { playWithSilentSwitch, warmAudioOutput } from './audio-session.ts';
 import { DEFAULT_SPEED, DEFAULT_VOLUME, uiShown, volumeGain } from './bar-rules.ts';
@@ -64,7 +65,7 @@ import {
   renderTier,
   watchTier,
 } from './settings.ts';
-import type { FrameRateSetting, QualitySetting, TierWatch } from './settings.ts';
+import type { FrameRateSetting, NoteLightsSetting, QualitySetting, TierWatch } from './settings.ts';
 import { SystemMedia } from './system-media.ts';
 import { songTimeValue, wholeSeconds } from './time-text.ts';
 import { titleCardLevel } from './title-card.ts';
@@ -273,6 +274,12 @@ export class App {
   #quality: QualitySetting = 'auto';
   /** The value of the setting "Frame rate" (design 2.6). */
   #frameRate: FrameRateSetting = 'auto';
+  /** The value of the setting "Note lights" (design 2.8). */
+  #noteLightsSetting: NoteLightsSetting = 'off';
+  /** The note lights, or `null` until their module loads at the first use (design 2.8). */
+  #noteLights: NoteLights | null = null;
+  /** True after the start of the load of the module of the note lights. */
+  #noteLightsAsked = false;
   /** The time of the last drawn frame, in milliseconds, or `null` before the first. */
   #lastDrawMs: number | null = null;
   /** The times of the drawn frames of the last {@link FPS_WINDOW_MS}, in milliseconds. */
@@ -379,6 +386,9 @@ export class App {
         },
         onSeatFlag: (seatIndex, flag) => {
           this.#toggleSeat(seatIndex, flag);
+        },
+        onNoteLights: (noteLights) => {
+          this.#setNoteLights(noteLights);
         },
         onSectionSize: (size) => {
           this.#setSectionSize(size);
@@ -514,8 +524,45 @@ export class App {
   /** Shows the settings, and gives the renderer the tier of the quality setting (design 2.6). */
   #applySettings(): void {
     const auto = autoLabels(this.#piece?.score.orchestral ?? null, this.#tierWatch.tier);
-    this.#ui.settings.show(this.#sectionSize, this.#quality, this.#frameRate, auto);
+    this.#ui.settings.show(
+      this.#noteLightsSetting,
+      this.#sectionSize,
+      this.#quality,
+      this.#frameRate,
+      auto,
+    );
     this.#scene.setTier(renderTier(this.#quality, this.#tierWatch));
+  }
+
+  /**
+   * Shows or hides the note lights (design 2.8). The first use loads their module, so that the
+   * first download does not hold it (7.2).
+   *
+   * @param setting The value of the setting "Note lights".
+   */
+  #setNoteLights(setting: NoteLightsSetting): void {
+    this.#noteLightsSetting = setting;
+    this.#applySettings();
+    this.#noteLights?.setShown(setting === 'on');
+    if (setting === 'off' || this.#noteLightsAsked) {
+      return;
+    }
+
+    this.#noteLightsAsked = true;
+    import('../ui/note-lights.ts')
+      .then(({ NoteLights: Lights }) => {
+        const lights = new Lights(window);
+        this.#ui.placeNoteLights(lights.element);
+        lights.setShown(this.#noteLightsSetting === 'on');
+        this.#noteLights = lights;
+      })
+      .catch((error: Error) => {
+        // A later click on "On" loads the module again.
+        this.#noteLightsAsked = false;
+        this.#noteLightsSetting = 'off';
+        this.#applySettings();
+        reportError(error);
+      });
   }
 
   /**
@@ -1362,6 +1409,12 @@ export class App {
       );
       const started = status.playing || songSec > 0;
       ui.demoList.showLevels(meterLevels(piece.meter, songSec, this.#meterLevels), started);
+      this.#noteLights?.draw({
+        score: piece.score,
+        songSec,
+        audible: piece.audible,
+        lit: started,
+      });
       if (this.#seatLevels.length !== piece.score.seats.length) {
         this.#seatLevels = new Float32Array(piece.score.seats.length);
       }

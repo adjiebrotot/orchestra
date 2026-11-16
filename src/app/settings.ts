@@ -52,8 +52,19 @@ export const FRAME_RATE_OPTIONS = [
   { value: '30', label: '30 fps' },
 ] as const satisfies readonly SettingOption<FrameRateSetting>[];
 
+/** The value of the setting "Note lights": the note lights show or not (design 2.8). */
+export type NoteLightsSetting = 'off' | 'on';
+
+/** The buttons of the setting "Note lights", in order (design 2.8). */
+export const NOTE_LIGHTS_OPTIONS = [
+  { value: 'off', label: 'Off' },
+  { value: 'on', label: 'On' },
+] as const satisfies readonly SettingOption<NoteLightsSetting>[];
+
 /** The dim line below each setting, which explains its values (design 2.8). */
 export const SETTING_HELP = {
+  noteLights:
+    'Shows the notes of the music as lights at the bottom of the page. Each family of instruments has its color.',
   sectionSize:
     'The number of animals in the strings and the choir. Auto gives full sections to an orchestral file.',
   quality:
