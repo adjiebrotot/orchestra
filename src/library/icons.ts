@@ -14,6 +14,11 @@ const LIBRARY_ICONS = {
   delete: '<path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7"/>',
   more: '<circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/>',
   'chevron-down': '<path d="M6 9.5l6 6 6-6"/>',
+  'chevron-left': '<path d="M14.5 6l-6 6 6 6"/>',
+  'chevron-right': '<path d="M9.5 6l6 6-6 6"/>',
+  undo: '<path d="M8 5L4 9l4 4"/><path d="M4 9h10a5 5 0 0 1 0 10h-3"/>',
+  redo: '<path d="M16 5l4 4-4 4"/><path d="M20 9H10a5 5 0 0 0 0 10h3"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
   sparkle:
     '<path d="M12 3c.9 4.4 3.1 6.6 7.5 7.5-4.4.9-6.6 3.1-7.5 7.5-.9-4.4-3.1-6.6-7.5-7.5C8.9 9.6 11.1 7.4 12 3z"/>',
 } as const;

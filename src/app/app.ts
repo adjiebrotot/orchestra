@@ -9,6 +9,7 @@ import type { ScenePoseBuffer } from '../pose/pose-at.ts';
 import type { SeatAudibility } from '../pose/types.ts';
 import type { FramePoser, PreparedLayout, StageScene } from '../scene/stage-scene.ts';
 import type { Steps } from '../score/steps.ts';
+import { buildScore } from '../score/score.ts';
 import { assignSeatsSteps } from '../score/seats.ts';
 import { buildTimelineSteps } from '../score/timeline.ts';
 import { stageMix } from '../score/stage-mix.ts';
@@ -110,6 +111,8 @@ interface Piece {
   pageTitle: string;
   /** The bytes of the file. A change of the section size builds the score again from them. */
   readonly bytes: Uint8Array;
+  /** The song time at which the piece starts when its samples are ready, in seconds. */
+  startSec: number;
   /** The score. A change of the section size replaces it, its plan, and its poses (design 3.8). */
   score: Score;
   /**
@@ -216,6 +219,8 @@ interface BytesSource {
   readonly scoreSize: SectionSize;
   /** The owner flag and the head of a piece of a library, or `null`. */
   readonly library: LibraryHead | null;
+  /** The song time at which the piece starts when its samples are ready, in seconds. */
+  readonly startSec: number;
 }
 
 /** The file of a new piece: its score and bytes, its title, and its demo. */
@@ -277,6 +282,7 @@ function preparePiece(source: PieceFile, scene: ScoreScene, playWhenReady: boole
     glow: seatSpans(score.notes, score.seats.length),
     poses: createScenePose(plan),
     library: null,
+    startSec: 0,
     samples: 'loading',
     progress: null,
     loadStartSec: performance.now() / 1000,
@@ -733,6 +739,9 @@ export class App {
           () => {
             this.#setSheet('off');
           },
+          () => {
+            this.#editScore();
+          },
           sheetTools(),
         );
         this.#ui.placeSheet(sheet.element);
@@ -856,8 +865,86 @@ export class App {
       closeSheet: () => {
         this.#ui.closeSheetAfterSelection();
       },
+      closeDrawer: () => {
+        this.#ui.closeDrawer();
+      },
+      transcribe: async (bytes) => {
+        const { transcribeBytes } = await import('../sheet/sheet.ts');
+        return transcribeBytes(bytes, this.#seatNames, sheetTools());
+      },
+      replaceBytes: (bytes, text, startSec, play) => {
+        this.#audio?.resume();
+        return this.#replaceBytes(bytes, text, startSec, play);
+      },
+      setHead: (id, kind, text) => {
+        const piece = this.#piece;
+        if (piece?.libraryId === id) {
+          piece.library = { owner: true, kind, text };
+        }
+      },
+      togglePlay: () => {
+        this.#audio?.resume();
+        this.#clickPlay();
+      },
+      checkBytes: (bytes) => {
+        const built = buildScore(bytes, 'auto');
+        return built.ok ? null : built.error;
+      },
       loadEditor: () => import('../library/editor/editor.ts'),
     };
+  }
+
+  /**
+   * Opens the score editor for the piece of a library on the stage: the button "Edit the score"
+   * of the sheet music (design 11.6, 11.7). The chunk `library` loads first.
+   */
+  #editScore(): void {
+    const id = this.#piece?.libraryId ?? null;
+    if (!ACCOUNTS || id === null) {
+      return;
+    }
+    this.#loadLibrary()
+      .then((panel) => {
+        panel.editPiece(id);
+      })
+      .catch(() => undefined);
+  }
+
+  /**
+   * Replaces the bytes of the piece of a library on the stage, and keeps its link, its title, and
+   * its owner (design 11.7).
+   *
+   * @param bytes The MIDI bytes.
+   * @param text The score text of the bytes, or `null`.
+   * @param startSec The song time of the start, in seconds.
+   * @param play True if the piece plays from the start when its samples are ready.
+   * @returns True if the bytes show.
+   */
+  async #replaceBytes(
+    bytes: Uint8Array,
+    text: string | null,
+    startSec: number,
+    play: boolean,
+  ): Promise<boolean> {
+    const current = this.#piece;
+    if (!ACCOUNTS || !current?.library) {
+      return false;
+    }
+    const piece = await this.#showBytes(
+      {
+        libraryId: current.libraryId,
+        title: current.title,
+        pageTitle: current.pageTitle,
+        name: current.title.title,
+        bytes,
+        score: null,
+        scoreSize: this.#sectionSize,
+        library: { ...current.library, text },
+        startSec,
+      },
+      play,
+    );
+    return piece !== null;
   }
 
   /**
@@ -933,7 +1020,8 @@ export class App {
           client.loadScoreText(id),
         );
       }
-      sheet.setPiece(piece.bytes, this.#seatNames, text).catch(reportError);
+      const source = { text, editable: id !== null && head?.owner === true };
+      sheet.setPiece(piece.bytes, this.#seatNames, source).catch(reportError);
     }
     sheet.draw({ songSec, flags: piece.flags });
   }
@@ -1416,6 +1504,7 @@ export class App {
       score: result.score,
       scoreSize: sectionSize,
       library: null,
+      startSec: 0,
     };
     const piece = await this.#showBytes(source, true, (score) => {
       this.#ownFile = file;
@@ -1467,6 +1556,7 @@ export class App {
         score: source.score?.score ?? null,
         scoreSize: source.score?.size ?? this.#sectionSize,
         library,
+        startSec: 0,
       },
       playWhenReady,
     );
@@ -1566,6 +1656,7 @@ export class App {
       playWhenReady || this.#playWhenShown,
     );
     piece.library = source.library;
+    piece.startSec = source.startSec;
     beforeShow?.(score);
     this.#showPiece(piece, prepared);
     if (covered) {
@@ -2168,6 +2259,10 @@ export class App {
         loading.samples = 'ready';
         this.#sendSilentSeats(loading);
         if (loading === this.#piece && loading.playWhenReady) {
+          // A draft of the score editor starts at the first bar of its page (design 11.7).
+          if (loading.startSec > 0) {
+            this.#seek(loading.startSec);
+          }
           this.#play(loading);
         }
       })

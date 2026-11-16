@@ -4,6 +4,7 @@ import type { FileError, Score, SectionSize } from '../score/types.ts';
 import type { ViewFrame } from '../shots/frame.ts';
 import type { IconName } from '../ui/icons.ts';
 import type { ModalDialog } from '../ui/modal-dialog.ts';
+import type { BytesCheck } from '../notation/score-check.ts';
 import type { RevisionKind } from './api.ts';
 import type * as EditorScreens from './editor/editor.ts';
 
@@ -133,6 +134,45 @@ export interface LibraryHost {
   captureStage(): StageCapture;
   /** Closes the sheet of the phone layout after a selection in it (design 2.8). */
   closeSheet(): void;
+  /** Closes the drawer, so that the score editor has the stage (design 11.7). */
+  closeDrawer(): void;
+  /**
+   * Makes the score text of MIDI bytes with `transcribe()` (design 11.3), with the seat names of
+   * the piece on the stage. The chunk `sheet` loads at the first use.
+   *
+   * @param bytes The bytes of the piece on the stage.
+   * @returns The text, or `null` for music that the score cannot hold.
+   */
+  transcribe(bytes: Uint8Array): Promise<string | null>;
+  /**
+   * Replaces the bytes of the piece of a library on the stage, and keeps its link and its title:
+   * a draft of the editor or an older version (design 11.7).
+   *
+   * @param bytes The MIDI bytes.
+   * @param text The score text of the bytes, or `null` to make it with `transcribe()`.
+   * @param startSec The song time of the start, in seconds.
+   * @param play True if the piece plays from the start when its samples are ready.
+   * @returns True if the bytes show. False if a later selection replaced them.
+   */
+  replaceBytes(
+    bytes: Uint8Array,
+    text: string | null,
+    startSec: number,
+    play: boolean,
+  ): Promise<boolean>;
+  /**
+   * Gives the piece on the stage the new head of a save or a restore (design 11.5), so that the
+   * sheet music shows its text.
+   *
+   * @param id The id.
+   * @param kind The kind of the new head.
+   * @param text The score text of the new head, or `null` for the kind `midi`.
+   */
+  setHead(id: string, kind: RevisionKind, text: string | null): void;
+  /** Plays or pauses the piece on the stage, as Space does (design 2.4). */
+  togglePlay(): void;
+  /** Checks the MIDI bytes of a score text with the file rules: `buildScore()` (design 11.4). */
+  readonly checkBytes: BytesCheck;
   /**
    * Loads the chunk `editor` (design 10.10). The app loads it, so that the chunk `library` has no
    * dynamic import, which would split the preload helper of Vite out of the first download.

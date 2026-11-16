@@ -45,6 +45,20 @@ const CHIP_TEXT = 'From the MIDI file';
 const CHIP_TITLE =
   'The app made this score from the MIDI file. It can differ from the printed score.';
 
+/** The text of the button that opens the score editor for the owner (design 11.6). */
+const EDIT_TEXT = 'Edit the score';
+
+/** Where the score text of a piece comes from (design 11.6). */
+export interface SheetSource {
+  /**
+   * The score text of the bytes, from the server or from the editor, or `null` to make it with
+   * `transcribe()`. A failed load also makes it with `transcribe()`.
+   */
+  readonly text: Promise<string | null> | null;
+  /** True if the user owns the piece of a library: the head line shows "Edit the score". */
+  readonly editable: boolean;
+}
+
 /**
  * The functions of the first download that the strip uses. The app gives them, so that the chunk
  * `sheet` imports no module of the first download: such an import makes common chunks, and the
@@ -75,7 +89,7 @@ interface PreparedScore {
 }
 
 /** One drawn note or rest of a page. */
-interface DrawnElement {
+export interface DrawnElement {
   /** The SVG groups of the element, which get the class `is-now`. */
   readonly nodes: readonly SVGElement[];
   /** The x of the element in the page, in CSS pixels. */
@@ -153,6 +167,24 @@ function* prepareSteps(
 }
 
 /**
+ * Makes the score text of MIDI bytes with `transcribe()`, in slices of the main thread (design
+ * 7.2, 11.3). The score editor opens a revision of the kind `midi` with it (11.5).
+ *
+ * @param bytes The MIDI bytes.
+ * @param names The name of each seat, as in the seat list.
+ * @param tools The functions of the first download.
+ * @returns The text, or `null` above `SCORE_LIMITS` and for bytes that the file rules refuse.
+ */
+export async function transcribeBytes(
+  bytes: Uint8Array,
+  names: readonly string[],
+  tools: SheetTools,
+): Promise<string | null> {
+  const prepared = await tools.run(prepareSteps(bytes, names, tools, null), () => true);
+  return prepared && prepared !== 'too-long' ? prepared.text : null;
+}
+
+/**
  * Maps a place of a page text to its place in the score text.
  *
  * @param page The page text.
@@ -179,6 +211,8 @@ export class SheetMusic {
   readonly element: HTMLElement;
   readonly #barsText: HTMLElement;
   readonly #chip: HTMLElement;
+  /** The button "Edit the score", which only the owner of a piece of a library sees. */
+  readonly #edit: HTMLButtonElement;
   readonly #message: HTMLElement;
   /** The scroll area of the pages. */
   readonly #view: HTMLElement;
@@ -206,9 +240,10 @@ export class SheetMusic {
    *
    * @param target The window of the page.
    * @param onClose The action of the button "Close the score".
+   * @param onEdit The action of the button "Edit the score".
    * @param tools The functions of the first download that the strip uses.
    */
-  constructor(target: Window, onClose: () => void, tools: SheetTools) {
+  constructor(target: Window, onClose: () => void, onEdit: () => void, tools: SheetTools) {
     this.#tools = tools;
     this.element = createElement('section', 'sheet');
     this.element.setAttribute('aria-label', 'Sheet music');
@@ -222,7 +257,11 @@ export class SheetMusic {
     close.title = 'Close the score';
     close.append(tools.closeIcon());
     close.addEventListener('click', onClose);
-    head.append(this.#barsText, this.#chip, createElement('span', 'spacer'), close);
+    this.#edit = createButton('sheet-edit', '');
+    this.#edit.textContent = EDIT_TEXT;
+    this.#edit.hidden = true;
+    this.#edit.addEventListener('click', onEdit);
+    head.append(this.#barsText, this.#chip, createElement('span', 'spacer'), this.#edit, close);
     this.#message = createElement('p', 'sheet-message');
     this.#message.hidden = true;
     this.#view = createElement('div', 'sheet-view');
@@ -265,19 +304,15 @@ export class SheetMusic {
    *
    * @param bytes The bytes of the piece.
    * @param names The name of each seat, as in the seat list.
-   * @param given The score text of the bytes from the server, or `null` to make it with
-   *   `transcribe()`. A failed load also makes it with `transcribe()`.
+   * @param source The text of the bytes, or `null` for none, and the owner flag.
    * @returns A promise that ends when the score is ready, or when a later piece replaced it.
    */
-  async setPiece(
-    bytes: Uint8Array,
-    names: readonly string[],
-    given: Promise<string | null> | null,
-  ): Promise<void> {
+  async setPiece(bytes: Uint8Array, names: readonly string[], source: SheetSource): Promise<void> {
     const ticket = ++this.#ticket;
     this.#score = null;
     this.#clearPages();
-    const text = await (given ?? Promise.resolve(null)).catch((error: Error) => {
+    this.#edit.hidden = !source.editable;
+    const text = await (source.text ?? Promise.resolve(null)).catch((error: Error) => {
       console.error(error);
       return null;
     });
@@ -478,7 +513,7 @@ export class SheetMusic {
  *
  * @param canvas The element of the drawing.
  */
-function scaleDrawing(canvas: HTMLElement): void {
+export function scaleDrawing(canvas: HTMLElement): void {
   canvas.removeAttribute('style');
   const svg = canvas.querySelector('svg');
   if (!svg) {
@@ -500,7 +535,10 @@ function scaleDrawing(canvas: HTMLElement): void {
  * @param page The page text.
  * @returns The drawn elements.
  */
-function drawnElements(tune: TuneObject | undefined, page: PageText): Map<number, DrawnElement> {
+export function drawnElements(
+  tune: TuneObject | undefined,
+  page: PageText,
+): Map<number, DrawnElement> {
   const elements = new Map<number, DrawnElement>();
   for (const line of tune?.lines ?? []) {
     for (const staff of line.staff ?? []) {

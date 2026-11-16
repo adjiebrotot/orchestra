@@ -33,7 +33,7 @@ import {
   textButton,
 } from './dialogs.ts';
 import type { AiState, EditorContext } from './editor/context.ts';
-import type { GenerateDialog, KeysDialog } from './editor/editor.ts';
+import type { GenerateDialog, KeysDialog, ScoreEditor } from './editor/editor.ts';
 import type { CheckedFile, CheckedScore, LibraryHost, LibraryPiece } from './host.ts';
 import { libraryIcon } from './icons.ts';
 import './library.css';
@@ -46,6 +46,7 @@ type PanelState = 'loading' | 'failed' | 'signed-out' | 'signed-in';
 
 /** The screens of the chunk `editor` (design 10.10, 11.9). */
 interface EditorScreens {
+  readonly editor: ScoreEditor;
   readonly generate: GenerateDialog;
   readonly keys: KeysDialog;
 }
@@ -248,6 +249,17 @@ export class LibraryPanel {
       libraryIcon('share'),
     );
     this.#rowMenu.addItem(
+      LIBRARY_TEXTS.editScore,
+      () => {
+        const piece = this.#menuPiece;
+        if (piece) {
+          this.#host.closeSheet();
+          this.editPiece(piece.id);
+        }
+      },
+      libraryIcon('edit'),
+    );
+    this.#rowMenu.addItem(
       LIBRARY_TEXTS.rename,
       () => {
         this.#startRename();
@@ -375,6 +387,25 @@ export class LibraryPanel {
   }
 
   /**
+   * Opens the score editor for a piece of the user (design 11.7): "Edit the score" of the row
+   * menu and of the sheet music. The chunk `editor` loads at the first use.
+   *
+   * @param id The id of the piece.
+   */
+  editPiece(id: string): void {
+    this.#loaded
+      .then(() => {
+        const piece = this.#pieces.find((item) => item.id === id);
+        if (piece) {
+          this.#withScreens((screens) => {
+            screens.editor.edit(piece).catch(reportError);
+          });
+        }
+      })
+      .catch(reportError);
+  }
+
+  /**
    * Runs an action with the screens of the chunk `editor`, which loads at the first use (design
    * 10.10). A failed load shows the message of a server failure, and the next use loads again.
    *
@@ -384,6 +415,7 @@ export class LibraryPanel {
     if (!this.#screens) {
       const context = this.#editorContext();
       const load = this.#host.loadEditor().then((module) => ({
+        editor: new module.ScoreEditor(context),
         generate: new module.GenerateDialog(context),
         keys: new module.KeysDialog(context),
       }));

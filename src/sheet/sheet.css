@@ -81,6 +81,24 @@ body:has(.sheet:not([hidden])) .drag-hint {
   min-height: var(--target-compact);
 }
 
+/* The button "Edit the score": a text button of the library (design 10.2). */
+.sheet-edit {
+  min-width: 0;
+  min-height: var(--target-compact);
+  padding: 0 8px;
+  font-size: 13px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.sheet-edit:hover {
+  color: var(--text);
+}
+
+.sheet-edit[hidden] {
+  display: none;
+}
+
 .sheet-close svg {
   width: 18px;
   height: 18px;

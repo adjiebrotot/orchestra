@@ -173,10 +173,17 @@ export class ConfirmDialog {
    * @param className The class of the dialog.
    * @param heading The heading.
    * @param confirmText The text of the red button.
+   * @param cancelText The text of the button that keeps the state.
    */
-  constructor(tools: LibraryTools, className: string, heading: string, confirmText: string) {
+  constructor(
+    tools: LibraryTools,
+    className: string,
+    heading: string,
+    confirmText: string,
+    cancelText: string = LIBRARY_TEXTS.cancel,
+  ) {
     this.#question = paragraph('');
-    const cancel = textButton('button-line', LIBRARY_TEXTS.cancel);
+    const cancel = textButton('button-line', cancelText);
     this.#confirm = textButton('button-danger', confirmText);
     const actions = createElement('div', 'modal-actions');
     actions.append(cancel, this.#confirm);
