@@ -52,7 +52,7 @@ interface UiActions extends BarActions {
   /** A click on the mute or the solo button of a seat. */
   readonly onSeatFlag: (seatIndex: number, flag: SeatFlag) => void;
   /** A click on a button of the setting "Note lights". */
-  readonly onNoteLights: (noteLights: NoteLightsSetting) => void;
+  readonly onNoteLightsSetting: (noteLights: NoteLightsSetting) => void;
   /** A click on a button of the setting "Section size". */
   readonly onSectionSize: (size: SectionSize) => void;
   /** A click on a button of the setting "Quality". */
@@ -169,7 +169,7 @@ export class Ui {
     });
     this.drawer.addTab('seats', 'Seats', this.seatList.element);
     this.settings = new Settings(
-      actions.onNoteLights,
+      actions.onNoteLightsSetting,
       actions.onSectionSize,
       actions.onQuality,
       actions.onFrameRate,

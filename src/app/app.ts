@@ -389,7 +389,10 @@ export class App {
         onSeatFlag: (seatIndex, flag) => {
           this.#toggleSeat(seatIndex, flag);
         },
-        onNoteLights: (noteLights) => {
+        onNoteLights: () => {
+          this.#toggleNoteLights();
+        },
+        onNoteLightsSetting: (noteLights) => {
           this.#setNoteLights(noteLights);
         },
         onSectionSize: (size) => {
@@ -509,6 +512,8 @@ export class App {
       this.#clickPlay();
     } else if (action === 'camera') {
       this.#changeCamera('toggle');
+    } else if (action === 'note-lights') {
+      this.#toggleNoteLights();
     } else if (action === 'mute') {
       this.#toggleMute();
     } else if (action === 'volume-up' || action === 'volume-down') {
@@ -534,6 +539,11 @@ export class App {
       auto,
     );
     this.#scene.setTier(renderTier(this.#quality, this.#tierWatch));
+  }
+
+  /** Toggles the note lights: the toggle of the bar, or the key N (design 2.4, 2.8). */
+  #toggleNoteLights(): void {
+    this.#setNoteLights(this.#noteLightsSetting === 'on' ? 'off' : 'on');
   }
 
   /**
@@ -1403,6 +1413,7 @@ export class App {
       muted: this.#muted || this.#volume === 0,
       volume: this.#volume,
       cinematicCamera: this.#cameraMode === 'cinematic',
+      noteLights: this.#noteLightsSetting === 'on',
       fullScreen: document.fullscreenElement !== null,
       drawerOpen: ui.drawer.open,
       shown: shown.bar,

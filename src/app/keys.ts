@@ -6,7 +6,7 @@ const KEY_VOLUME_STEP = 5;
 
 /**
  * The action of a key of the page (design 2.4). `camera` toggles the cinematic camera (2.5),
- * `mute` the mute button, and `full-screen` the full screen.
+ * `note-lights` the note lights (2.8), `mute` the mute button, and `full-screen` the full screen.
  */
 type KeyAction =
   | 'play'
@@ -16,6 +16,7 @@ type KeyAction =
   | 'volume-up'
   | 'volume-down'
   | 'camera'
+  | 'note-lights'
   | 'mute'
   | 'full-screen';
 
@@ -27,10 +28,12 @@ type VolumeAction = Extract<KeyAction, 'volume-up' | 'volume-down'>;
 
 /**
  * The letter keys that toggle a control of the bar, in lower case (design 2.4): C the automatic
- * camera, M the mute button, and F the full screen. No control of the page uses these letters.
+ * camera, N the note lights, M the mute button, and F the full screen. No control of the page
+ * uses these letters.
  */
 const LETTER_ACTIONS: ReadonlyMap<string, KeyAction> = new Map([
   ['c', 'camera'],
+  ['n', 'note-lights'],
   ['m', 'mute'],
   ['f', 'full-screen'],
 ]);
@@ -55,7 +58,7 @@ export interface KeyPress {
 /**
  * Gives the action of a key of the page (design 2.4): Space plays and pauses, the left and the
  * right arrows seek 5 s, Home goes to the start, the up and the down arrows change the volume, C
- * toggles the cinematic camera, M the mute button, and F the full screen. The keys do nothing
+ * toggles the cinematic camera, N the note lights, M the mute button, and F the full screen. The keys do nothing
  * while the focus is in a text field, while a modal dialog is open, with Ctrl, Alt, or Meta, and
  * when the control with the focus uses the key itself. Space and the letters do not repeat, so
  * that a held key does not toggle many times.

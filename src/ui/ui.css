@@ -901,6 +901,15 @@ body.is-ui-hidden .drawer * {
   }
 }
 
+/* A bar narrower than 900 px has no room for the toggle of the note lights: at 700 px with touch,
+   it put the drawer button outside the bar. The setting "Note lights" of the drawer does the same
+   (design 2.8). */
+@media (max-width: 899px) {
+  .bar .note-lights-toggle {
+    display: none;
+  }
+}
+
 /* On a wider screen, the controls of the bar stand apart in groups, as in the mockup. */
 @media (min-width: 900px) {
   .bar {
@@ -1046,8 +1055,10 @@ input[type='range']:disabled::-moz-range-thumb {
   background: var(--panel);
 }
 
-/* The icon of the cinematic camera is in the accent color while the toggle is on (design 2.8). */
-.camera[aria-pressed='true'] {
+/* The icon of the cinematic camera or of the note lights is in the accent color while its toggle
+   is on (design 2.8). */
+.camera[aria-pressed='true'],
+.note-lights-toggle[aria-pressed='true'] {
   color: var(--accent);
 }
 

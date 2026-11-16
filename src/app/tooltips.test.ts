@@ -18,6 +18,7 @@ describe('tooltipText (design 2.8, audit 2026-10-05-ux-design, CT1)', () => {
       mute: ['m'],
       volume: ['ArrowUp', 'ArrowDown'],
       camera: ['c'],
+      noteLights: ['n'],
       fullScreen: ['f'],
     } as const;
     for (const [control, keys] of Object.entries(actions)) {

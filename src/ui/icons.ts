@@ -44,6 +44,9 @@ const ICONS = {
   // stripes. It reads as film at 20 px (design 2.8).
   clapperboard:
     '<rect x="3.5" y="10.5" width="17" height="9" rx="1.5"/><path d="M3.5 10.5l16.42-4.4-.91-3.38L2.59 7.12z"/><path d="M8.43 9.18l.73-3.82M13.68 7.77l.73-3.82"/>',
+  // Three notes of a roll below a spark for "Note lights" (design 2.8).
+  'note-lights':
+    '<path d="M3.5 10.5h7M8 15h9.5M4.5 19.5h7"/><path d="M17 3c.45 2.2 1.55 3.3 3.75 3.75C18.55 7.2 17.45 8.3 17 10.5c-.45-2.2-1.55-3.3-3.75-3.75C15.45 6.3 16.55 5.2 17 3z"/>',
   'full-screen':
     '<path d="M4 8.5V4h4.5M4 4l5.5 5.5M20 8.5V4h-4.5M20 4l-5.5 5.5M4 15.5V20h4.5M4 20l5.5-5.5M20 15.5V20h-4.5M20 20l-5.5-5.5"/>',
   'exit-full-screen':
