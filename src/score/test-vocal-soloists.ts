@@ -1,11 +1,11 @@
-import { chord, note, programChange, tempo, track } from '../midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../midi/test-smf.ts';
+import { chord, note, programChange, tempo, track } from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 
 /** The ticks of one quarter note. */
 const Q = 480;
 
 /** The strings and the timpani of a test piece, 16 bars: an orchestral file. */
-export const ORCHESTRA: readonly TestEvent[][] = [
+export const ORCHESTRA: readonly SmfEvent[][] = [
   track(
     [programChange(0, 0, 40)],
     ...Array.from({ length: 64 }, (_, b) => note(b * Q, 0, 67, b * Q + Q - 20)),
@@ -24,7 +24,7 @@ export const ORCHESTRA: readonly TestEvent[][] = [
  * The vocal soloists on channel 8: a recitative of one voice in bars 0 to 3, then a quartet of
  * four voices in bars 4 to 7.
  */
-export const SOLOISTS: TestEvent[] = track(
+export const SOLOISTS: SmfEvent[] = track(
   [programChange(0, 8, 52)],
   ...Array.from({ length: 16 }, (_, b) => note(b * Q, 8, 50 + (b % 5), b * Q + Q - 20)),
   ...Array.from({ length: 4 }, (_, b) =>
@@ -38,7 +38,7 @@ export const SOLOISTS: TestEvent[] = track(
  * @param from The first bar: 8 after the soloists, or 4 to sing with them.
  * @returns The track of the choir.
  */
-export function choir(from: number): TestEvent[] {
+export function choir(from: number): SmfEvent[] {
   return track(
     [programChange(0, 10, 52)],
     ...Array.from({ length: 8 }, (_, b) =>
@@ -54,6 +54,6 @@ export function choir(from: number): TestEvent[] {
  *
  * @returns The file at 120 BPM.
  */
-export function vocalSoloistsFile(): TestFile {
+export function vocalSoloistsFile(): SmfFile {
   return { tracks: [[tempo(0, 120)], ...ORCHESTRA, SOLOISTS, choir(8)] };
 }

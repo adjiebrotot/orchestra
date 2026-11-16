@@ -9,8 +9,8 @@ import {
   timeSignature,
   track,
   writeSmf,
-} from '../midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../midi/test-smf.ts';
+} from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 import type { Score } from '../score/types.ts';
 import { angleDifference, viewAngle } from './camera-keys.ts';
 import { layoutScene } from '../models/layout-scene.ts';
@@ -451,7 +451,7 @@ describe('the choice of the shots of prepareShots() (design 5.6)', () => {
     // cuts in the rest have no active seat, so no subject fits. The previous shot holds on, and
     // then the conductor fills the time. In the Beethoven 8 demo, a wide shot there came just
     // before the last wide shot, against rule 3, and made a jump cut.
-    const file: TestFile = {
+    const file: SmfFile = {
       tracks: [
         [tempo(0, 120), timeSignature(0, 4, 4)],
         ...[40, 41, 42, 43].map((program, channel) =>
@@ -507,8 +507,8 @@ function bars(
   from: number,
   to: number,
   velocity: number,
-): TestEvent[] {
-  const events: TestEvent[] = [];
+): SmfEvent[] {
+  const events: SmfEvent[] = [];
   for (let bar = from; bar < to; bar++) {
     events.push(
       noteOn(bar * BAR, channel, key, velocity),
@@ -525,7 +525,7 @@ function bars(
  * @returns The bytes of the file.
  */
 function hornEntryFile(): Uint8Array {
-  const file: TestFile = {
+  const file: SmfFile = {
     tracks: [
       [tempo(0, 120), timeSignature(0, 4, 4)],
       track([programChange(0, 0, 40)], bars(0, 67, 0, 40, 40)),
@@ -681,7 +681,7 @@ describe('the choir shots of prepareShots() (design 5.6)', () => {
  * @returns The bytes of the file.
  */
 function soloistEntryFile(program: number): Uint8Array {
-  const file: TestFile = {
+  const file: SmfFile = {
     tracks: [
       [tempo(0, 120), timeSignature(0, 4, 4)],
       track([programChange(0, 0, 43)], bars(0, 36, 0, 30, 50)),
@@ -712,7 +712,7 @@ describe('the music of the shots of prepareShots() (design 5.6)', () => {
     // rule 3 needs three other shots after the opening and before the last shot.
     const programs = [40, 41, 42, 43, 73, 68, 71, 70, 60, 56, 57, 58];
     const channels = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12];
-    const file: TestFile = {
+    const file: SmfFile = {
       tracks: [
         [tempo(0, 120), timeSignature(0, 4, 4)],
         ...channels.map((channel, i) =>
@@ -764,11 +764,11 @@ describe('the music of the shots of prepareShots() (design 5.6)', () => {
     // downbeats 0.5 s before and 1 s after the entry.
     const BAR_34 = QUARTER * 3;
     const programs = [40, 41, 42, 43, 73, 68, 71, 70, 46, 47];
-    const file: TestFile = {
+    const file: SmfFile = {
       tracks: [
         [tempo(0, 120), timeSignature(0, 3, 4)],
         ...programs.map((program, channel) => {
-          const notes: TestEvent[] = [];
+          const notes: SmfEvent[] = [];
           for (let bar = 0; bar < 30; bar++) {
             notes.push(
               noteOn(bar * BAR_34, channel, 55 + channel, 120),

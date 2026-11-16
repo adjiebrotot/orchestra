@@ -23,8 +23,8 @@ import { demoLayout } from './demo-layout.ts';
 import { patchedDemos } from './patch-demos.ts';
 import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
 import { rulesMain } from './shot-rules.ts';
-import { writeSmf } from '../src/midi/test-smf.ts';
-import type { TestFile } from '../src/midi/test-smf.ts';
+import { writeSmf } from '../src/midi/smf.ts';
+import type { SmfFile } from '../src/midi/smf.ts';
 import {
   stringQuartetFile,
   violinPianoDuoFile,
@@ -44,7 +44,7 @@ import type {
 import type { Shot } from '../src/shots/types.ts';
 
 /** The chamber test files of the shot tests (design 4.2), by the name that the tool takes. */
-const CHAMBER_FILES: ReadonlyMap<string, () => TestFile> = new Map([
+const CHAMBER_FILES: ReadonlyMap<string, () => SmfFile> = new Map([
   ['piano-solo', pianoSoloFile],
   ['violin-piano', violinPianoDuoFile],
   ['string-quartet', stringQuartetFile],

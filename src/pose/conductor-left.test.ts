@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { patchedDemos } from '../../tools/patch-demos.ts';
-import { noteOff, noteOn, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../midi/test-smf.ts';
+import { noteOff, noteOn, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import {
   LEFT_HAND_RULES,
@@ -53,12 +53,12 @@ function velocityOf(beat: number): number {
  * (16 s to 24 s), a diminuendo in bars 12 to 15 (24 s to 32 s), and soft in bars 16 and 17. Then
  * all seats hold a chord of 3 s from 36 s to the song end at 39 s.
  */
-const FILE: TestFile = {
+const FILE: SmfFile = {
   tracks: [
     [tempo(0, 120), timeSignature(0, 4, 4)],
     ...SEATS.map(([channel, program]) => {
       const key = 60 + channel * 2;
-      const beats = Array.from({ length: 72 }, (_, beat): TestEvent[] => [
+      const beats = Array.from({ length: 72 }, (_, beat): SmfEvent[] => [
         noteOn(beat * 480, channel, key, velocityOf(beat)),
         noteOff(beat * 480 + 470, channel, key),
       ]);
@@ -117,9 +117,9 @@ describe('findHolds (design 5.4)', () => {
   it('finds a long note before the next notes, and no hold in a rest', () => {
     // Quarter notes from 0 s, a note of 1.5 s at 1.5 s, quarter notes from 3 s, a rest of 1.5 s,
     // and a last quarter note at 5 s. A beat is 0.5 s.
-    const quarters = (...ticks: number[]): TestEvent[][] =>
+    const quarters = (...ticks: number[]): SmfEvent[][] =>
       ticks.map((t) => [noteOn(t, 0, 60), noteOff(t + 470, 0, 60)]);
-    const file: TestFile = {
+    const file: SmfFile = {
       tracks: [
         [tempo(0, 120), timeSignature(0, 4, 4)],
         track(
@@ -136,7 +136,7 @@ describe('findHolds (design 5.4)', () => {
 
   it('makes one hold of a run of long notes', () => {
     // Three notes of 1.5 s from 0 s, then a rest. A beat is 0.5 s.
-    const file: TestFile = {
+    const file: SmfFile = {
       tracks: [
         [tempo(0, 120), timeSignature(0, 4, 4)],
         track(

@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { note, programChange, trackName, writeSmf } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { note, programChange, trackName, writeSmf } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { FILE_ERROR_TEXTS, dragHasFiles, fileTitle, readScoreFile } from './file-rules.ts';
 import type { FileSource } from './file-rules.ts';
 
 /** A file of one track with one violin note and a sequence name. */
-const VIOLIN: TestFile = {
+const VIOLIN: SmfFile = {
   tracks: [[trackName('Spring'), programChange(0, 0, 40), ...note(0, 0, 76)]],
 };
 

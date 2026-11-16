@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { chord, programChange, tempo, track } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { chord, programChange, tempo, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { perf60File } from '../models/test-perf-60.ts';
 import { timeRatio } from '../test-speed.ts';
 import { createScenePose, poseAt } from './pose-at.ts';
@@ -25,7 +25,7 @@ const ROUNDS = 60;
 const SONG_TIMES = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5] as const;
 
 /** Ten violin seats of six players: 60 bowed string players, the slowest family of step 5. */
-const SIXTY_VIOLINS: TestFile = {
+const SIXTY_VIOLINS: SmfFile = {
   tracks: [
     [tempo(0, 120)],
     ...Array.from({ length: 10 }, (_, i) => {

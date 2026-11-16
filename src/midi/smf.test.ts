@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { noteOff, noteOn, tempo, variableLength, writeSmf } from './test-smf.ts';
+import { noteOff, noteOn, tempo, variableLength, writeSmf } from './smf.ts';
 
 describe('variableLength', () => {
   it('encodes the examples of the SMF specification', () => {

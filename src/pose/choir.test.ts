@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { Quaternion, Vector3 } from 'three';
-import { note, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { boneIndex } from '../models/rig.ts';
 import { CHOIR_MOTION } from './choir-notes.ts';
 import { boneRotation } from './frames.ts';
@@ -22,7 +22,7 @@ import { NOT_STARTED, PLAYING, allAudible, firstPlayers, sceneOf } from './test-
 import type { Transport } from './types.ts';
 
 /** One singer at 120 BPM in 4/4: a phrase of three notes from 0.5 s to 3.5 s, then one note. */
-const FILE: TestFile = {
+const FILE: SmfFile = {
   tracks: [
     [tempo(0, 120), timeSignature(0, 4, 4)],
     track(

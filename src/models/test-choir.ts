@@ -1,5 +1,5 @@
-import { chord, note, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../midi/test-smf.ts';
+import { chord, note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 
 /** The ticks of one quarter note. */
 const Q = 480;
@@ -38,7 +38,7 @@ const VOICES: readonly (readonly [channel: number, program: number, key: number,
  * Makes the phrases of one voice of the choir. The third phrase of the soprano ends with a chord
  * of two notes, so that the seat divides its singers (divisi, design 3.8).
  */
-function voice(channel: number, key: number, delay: number): TestEvent[][] {
+function voice(channel: number, key: number, delay: number): SmfEvent[][] {
   return PHRASE_STARTS.flatMap((phraseStart, phrase) =>
     PHRASE.map(([start, length], i) => {
       const tick = (phraseStart + delay + start) * Q;
@@ -59,7 +59,7 @@ function voice(channel: number, key: number, delay: number): TestEvent[][] {
  * @param keys The keys of each quarter. More than one key makes a chord.
  * @param every The step between two notes, in quarter notes.
  */
-function quarters(channel: number, keys: readonly number[], every = 1): TestEvent[][] {
+function quarters(channel: number, keys: readonly number[], every = 1): SmfEvent[][] {
   return Array.from({ length: (BARS * 4) / every }, (_, i) => {
     const tick = i * every * Q;
     return chord(tick, channel, keys, tick + Q * 0.9);
@@ -75,8 +75,8 @@ function quarters(channel: number, keys: readonly number[], every = 1): TestEven
  *
  * @returns The test file.
  */
-export function choirFile(): TestFile {
-  const melodic = (channel: number, program: number, ...lists: TestEvent[][]): TestEvent[] =>
+export function choirFile(): SmfFile {
+  const melodic = (channel: number, program: number, ...lists: SmfEvent[][]): SmfEvent[] =>
     track([programChange(0, channel, program)], ...lists);
   return {
     tracks: [

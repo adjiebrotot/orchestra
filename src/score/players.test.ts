@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { chord, port, programChange, tempo, track } from '../midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../midi/test-smf.ts';
+import { chord, port, programChange, tempo, track } from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 import { assignPlayersSteps } from './players.ts';
 import type { PlayerAssignment } from './players.ts';
 import { assignSeats } from './seats.ts';
@@ -9,7 +9,7 @@ import { runAll } from './steps.ts';
 import { timelineOf } from './test-score.ts';
 import type { SectionSize } from './types.ts';
 
-function cast(file: TestFile, sectionSize: SectionSize = 'auto'): PlayerAssignment {
+function cast(file: SmfFile, sectionSize: SectionSize = 'auto'): PlayerAssignment {
   const timeline = timelineOf(file);
   return runAll(assignPlayersSteps(timeline, assignSeats(timeline), sectionSize));
 }
@@ -19,7 +19,7 @@ function part(
   channel: number,
   program: number,
   ...chords: readonly (readonly number[])[]
-): TestEvent[] {
+): SmfEvent[] {
   return track(
     [programChange(0, channel, program)],
     ...chords.map((keys, i) => chord(i * 480, channel, keys)),
@@ -84,7 +84,7 @@ describe('assignPlayersSteps', () => {
 
   it('counts an overlap of at most 50 ms as one note, for a legato or a grace note', () => {
     // At 120 BPM and 480 ticks for each quarter note, 1 tick is 1/960 s.
-    const legato = (overlap: number): TestFile => ({
+    const legato = (overlap: number): SmfFile => ({
       tracks: [
         track(
           [tempo(0, 120), programChange(0, 0, 73)],
@@ -101,7 +101,7 @@ describe('assignPlayersSteps', () => {
 
   it('joins notes that start at most 50 ms apart into one chord (design 3.8)', () => {
     // At 125 BPM and 480 ticks for each quarter note, 1 tick is 1 ms.
-    const violins = (starts: readonly number[]): TestFile => ({
+    const violins = (starts: readonly number[]): SmfFile => ({
       tracks: [
         [tempo(0, 125)],
         track(
@@ -226,7 +226,7 @@ describe('assignPlayersSteps', () => {
   });
 
   it('gives the techniques of the programs to the player notes (design 3.5)', () => {
-    const file: TestFile = {
+    const file: SmfFile = {
       tracks: [
         track(
           [programChange(0, 0, 40)],
@@ -244,7 +244,7 @@ describe('assignPlayersSteps', () => {
   });
 
   it('gives each player note the synth channel of its note on (design 3.2)', () => {
-    const file: TestFile = {
+    const file: SmfFile = {
       tracks: [
         track(
           [programChange(0, 0, 40), programChange(0, 1, 40)],
@@ -322,8 +322,8 @@ describe('assignPlayersSteps', () => {
   });
 
   it('follows the section size setting (design 3.8)', () => {
-    const orchestral: TestFile = { tracks: [[], part(0, 40, [70, 74]), part(1, 73, [80])] };
-    const other: TestFile = { tracks: [part(0, 40, [70, 74], [72])] };
+    const orchestral: SmfFile = { tracks: [[], part(0, 40, [70, 74]), part(1, 73, [80])] };
+    const other: SmfFile = { tracks: [part(0, 40, [70, 74], [72])] };
 
     expect(counts(cast(orchestral, 'auto'))).toEqual(['violin 4', 'flute 1']);
     expect(counts(cast(orchestral, 'one-per-part'))).toEqual(['violin 2', 'flute 1']);
@@ -430,7 +430,7 @@ describe('assignPlayersSteps', () => {
 
   describe('above 60 players (design 3.8)', () => {
     /** Makes one track for each part, with the 15 melodic channels of each port. */
-    function tracks(parts: readonly ((channel: number) => TestEvent[])[]): TestEvent[][] {
+    function tracks(parts: readonly ((channel: number) => SmfEvent[])[]): SmfEvent[][] {
       const melodic = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15];
       return [
         [],
@@ -517,7 +517,7 @@ describe('assignPlayersSteps', () => {
           (channel: number) =>
             i < 16 ? part(channel, 40, [70]) : part(channel, 40, [70], [72]),
       );
-      const file: TestFile = { tracks: tracks(violins) };
+      const file: SmfFile = { tracks: tracks(violins) };
 
       for (const size of ['auto', 'one-per-part', 'full'] as const) {
         const result = cast(file, size);

@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
-import { controlChange, noteOff, noteOn, port, programChange, sysEx } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { controlChange, noteOff, noteOn, port, programChange, sysEx } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { assignSeats } from './seats.ts';
 import { buildSynthEvents, listPresets } from './synth.ts';
 import { timelineOf } from './test-score.ts';
 import type { SynthEvent } from './types.ts';
 
-function synthEvents(file: TestFile): SynthEvent[] {
+function synthEvents(file: SmfFile): SynthEvent[] {
   const result = timelineOf(file);
   return buildSynthEvents(result, assignSeats(result).noteSeats);
 }

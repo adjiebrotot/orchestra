@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { note, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { describeRoleClearance, describeSceneClearance } from './test-role-clearance.ts';
 import { sceneOf } from './test-scene.ts';
 import { VIOLINIST_SWEEP } from './test-sweep-roles.ts';
@@ -34,7 +34,7 @@ const SOLO_KEYS = [55, 62, 69, 76, 88, 60, 79, 57];
  * rabbit stands (`castScore()` of `models/cast.ts`, design 4.2). The demos have no standing
  * rabbit, and a file of a user can have one.
  */
-const SOLO_VIOLIN: TestFile = {
+const SOLO_VIOLIN: SmfFile = {
   tracks: [
     [tempo(0, 120), timeSignature(0, 4, 4)],
     track(

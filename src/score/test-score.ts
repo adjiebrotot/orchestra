@@ -1,5 +1,5 @@
-import { writeSmf } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { writeSmf } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { buildScore } from './score.ts';
 import { buildTimeline } from './timeline.ts';
 import type { Timeline } from './timeline.ts';
@@ -14,7 +14,7 @@ import type { Score, SectionSize } from './types.ts';
  * @returns The score.
  * @throws Error if `buildScore()` refuses the file.
  */
-export function scoreOf(file: TestFile | Uint8Array, sectionSize: SectionSize = 'auto'): Score {
+export function scoreOf(file: SmfFile | Uint8Array, sectionSize: SectionSize = 'auto'): Score {
   const result = buildScore(file instanceof Uint8Array ? file : writeSmf(file), sectionSize);
   if (!result.ok) {
     throw new Error(`The test file was refused: ${result.error}.`);
@@ -29,7 +29,7 @@ export function scoreOf(file: TestFile | Uint8Array, sectionSize: SectionSize = 
  * @returns The timeline.
  * @throws Error if `buildTimeline()` refuses the file.
  */
-export function timelineOf(file: TestFile | Uint8Array): Timeline {
+export function timelineOf(file: SmfFile | Uint8Array): Timeline {
   const result = buildTimeline(file instanceof Uint8Array ? file : writeSmf(file));
   if (!result.ok) {
     throw new Error(`The test file was refused: ${result.error}.`);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { note, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import { findEntries } from './entries.ts';
 
@@ -16,7 +16,7 @@ const BAR = 1920;
  * @param bpm The tempo.
  * @returns The file.
  */
-function entryFile(fluteBars: number[], violinBars: number[], bpm = 120): TestFile {
+function entryFile(fluteBars: number[], violinBars: number[], bpm = 120): SmfFile {
   const notes = (channel: number, program: number, bars: number[]) =>
     track(
       [programChange(0, channel, program)],
@@ -37,7 +37,7 @@ function entryFile(fluteBars: number[], violinBars: number[], bpm = 120): TestFi
  * @param file The file.
  * @returns The start and the section of each entry.
  */
-function entriesOf(file: TestFile): string[] {
+function entriesOf(file: SmfFile): string[] {
   const score = scoreOf(file);
   return findEntries(score.beats, score.notes, score.seats.length, () => true).map(
     (e) => `${e.start} ${score.seats[e.seatIndex]?.section}`,

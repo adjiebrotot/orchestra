@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { MathUtils, Quaternion, Vector3 } from 'three';
-import { chord, note, programChange, tempo, track } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { chord, note, programChange, tempo, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { toVec3 } from '../models/tuples.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { boneIndex } from '../models/rig.ts';
@@ -41,7 +41,7 @@ const HARP_KEYS = [24, 103, 36, 84, 47, 72, 55, 64] as const;
  * The piano and the harp at 120 BPM: single notes of the two hands in turn, then a chord of two
  * hands.
  */
-const FILE: TestFile = {
+const FILE: SmfFile = {
   tracks: [
     [tempo(0, 120)],
     track(
@@ -417,7 +417,7 @@ describe('the reach of the hands (design 5.3)', () => {
 
 describe('the head and the harp (review of step 5, U1)', () => {
   /** Notes on the lowest and the highest string of the harp. */
-  const HARP_FILE: TestFile = {
+  const HARP_FILE: SmfFile = {
     tracks: [
       [tempo(0, 120)],
       track([programChange(0, 0, 46)], note(0, 0, 24, 900), note(960, 0, 103, 1860)),

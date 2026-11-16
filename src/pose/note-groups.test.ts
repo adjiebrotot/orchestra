@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { noteOff, noteOn, note, programChange, tempo, track } from '../midi/test-smf.ts';
-import type { TestEvent } from '../midi/test-smf.ts';
+import { noteOff, noteOn, note, programChange, tempo, track } from '../midi/smf.ts';
+import type { SmfEvent } from '../midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import type { PlayerNote } from '../score/types.ts';
 import { noteLoudness } from './loudness.ts';
@@ -17,7 +17,7 @@ interface PlayerNotes {
  * Builds the notes and the loudness of one violin player. At 125 BPM and 480 ticks for each
  * quarter note, one tick is 1 ms.
  */
-function notesOf(...events: (readonly TestEvent[])[]): PlayerNotes {
+function notesOf(...events: (readonly SmfEvent[])[]): PlayerNotes {
   const score = scoreOf(
     { tracks: [track([tempo(0, 125), programChange(0, 0, 40)], ...events)] },
     'one-per-part',

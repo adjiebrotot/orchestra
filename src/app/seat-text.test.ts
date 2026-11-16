@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { patchedDemo } from '../../tools/patch-demos.ts';
-import { note, port, programChange, track } from '../midi/test-smf.ts';
+import { note, port, programChange, track } from '../midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import type { Score, SectionSize } from '../score/types.ts';
 import { layoutScene } from '../models/layout-scene.ts';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { chord, note, programChange, track } from '../midi/test-smf.ts';
+import { chord, note, programChange, track } from '../midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import { patchedDemos } from '../../tools/patch-demos.ts';
 import { CHAMBER_PLAYERS, castScore, chamberFormOf, speciesOf } from './cast.ts';

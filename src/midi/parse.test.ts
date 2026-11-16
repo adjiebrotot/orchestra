@@ -14,8 +14,8 @@ import {
   timeSignature,
   trackName,
   writeSmf,
-} from './test-smf.ts';
-import type { TestEvent } from './test-smf.ts';
+} from './smf.ts';
+import type { SmfEvent } from './smf.ts';
 import type { MidiError, MidiFile } from './types.ts';
 
 function refusal(bytes: Uint8Array): MidiError | undefined {
@@ -35,7 +35,7 @@ function rawTrack(...events: (readonly number[])[]): Uint8Array {
   return rawFile(events.flatMap((event) => [0x00, ...event]));
 }
 
-const NOTE: readonly TestEvent[] = [noteOn(0, 0, 60), noteOff(480, 0, 60)];
+const NOTE: readonly SmfEvent[] = [noteOn(0, 0, 60), noteOff(480, 0, 60)];
 
 describe('parseMidi', () => {
   it('reads the header and the channel events with their ticks', () => {

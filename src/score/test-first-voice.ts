@@ -1,5 +1,5 @@
-import { noteOff, noteOn, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../midi/test-smf.ts';
+import { noteOff, noteOn, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 
 /** The ticks of one quarter note. */
 const Q = 480;
@@ -19,8 +19,8 @@ const STRINGS_BAR = 4;
  *
  * @returns The track of the oboe.
  */
-function firstVoice(): TestEvent[] {
-  const events: TestEvent[] = [];
+function firstVoice(): SmfEvent[] {
+  const events: SmfEvent[] = [];
   for (let bar = 0; bar < BARS; bar++) {
     for (const beat of bar === 0 ? [2] : [0, 2]) {
       const start = bar * BAR + beat * Q;
@@ -40,8 +40,8 @@ function firstVoice(): TestEvent[] {
  * @param key The key of each note.
  * @returns The track of the seat.
  */
-function strings(channel: number, program: number, key: number): TestEvent[] {
-  const events: TestEvent[] = [];
+function strings(channel: number, program: number, key: number): SmfEvent[] {
+  const events: SmfEvent[] = [];
   for (let bar = STRINGS_BAR; bar < BARS; bar++) {
     events.push(noteOn(bar * BAR, channel, key, 30), noteOff(bar * BAR + BAR - 10, channel, key));
   }
@@ -57,7 +57,7 @@ function strings(channel: number, program: number, key: number): TestEvent[] {
  *
  * @returns The file at 120 BPM, 32 bars of 4/4 (64 s).
  */
-export function firstVoiceFile(): TestFile {
+export function firstVoiceFile(): SmfFile {
   return {
     tracks: [
       [tempo(0, 120), timeSignature(0, 4, 4)],

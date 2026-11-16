@@ -1,5 +1,5 @@
 import { patchedDemo } from '../../tools/patch-demos.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { conductorOn, layoutScene } from '../models/layout-scene.ts';
 import type { SceneLayout } from '../models/layout.ts';
 import { ModelCache } from '../models/model-cache.ts';
@@ -49,7 +49,7 @@ export interface Recast {
  * @returns The scene.
  */
 export function sceneOf(
-  file: TestFile | Uint8Array,
+  file: SmfFile | Uint8Array,
   seed = 1,
   sectionSize: SectionSize = 'auto',
 ): TestScene {
@@ -140,7 +140,7 @@ export async function demoSceneOf(file: string): Promise<TestScene> {
  * @param file The file as events, or its bytes.
  * @returns The scene, with a conductor.
  */
-export function conductedSceneOf(file: TestFile | Uint8Array): TestScene {
+export function conductedSceneOf(file: SmfFile | Uint8Array): TestScene {
   const score = scoreOf(file);
   const models = new ModelCache();
   const chamber = layoutScene(score, models);

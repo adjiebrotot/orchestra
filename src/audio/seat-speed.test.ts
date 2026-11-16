@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { noteOff, noteOn, programChange, track } from '../midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../midi/test-smf.ts';
+import { noteOff, noteOn, programChange, track } from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import { packSynthEvents } from './synth-events.ts';
 import { OfflineHarness } from './test-banks.ts';
@@ -26,11 +26,11 @@ const NOTES = 800;
 const PROGRAMS = [40, 41, 42, 43, 73, 68, 71, 70, 60, 56, 57, 58, 52, 19, 89] as const;
 
 /** A file of 15 channels and at least 15 seats. Each channel holds two notes at each time. */
-function fifteenSeats(): TestFile {
+function fifteenSeats(): SmfFile {
   return {
     tracks: PROGRAMS.map((program, i) => {
       const channel = i < 9 ? i : i + 1;
-      const notes = Array.from({ length: NOTES }, (_, n): TestEvent[] => {
+      const notes = Array.from({ length: NOTES }, (_, n): SmfEvent[] => {
         const key = 48 + ((n * 5 + i * 3) % 24);
         return [noteOn(n * EIGHTH, channel, key), noteOff(n * EIGHTH + 2 * EIGHTH, channel, key)];
       });

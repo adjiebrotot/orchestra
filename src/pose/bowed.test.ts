@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { note, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
 import { toVec3 } from '../models/tuples.ts';
@@ -58,7 +58,7 @@ function section(channel: number, program: number, keys: readonly number[]) {
  * violins. The first violins are rabbits with the shoulder hold, and the second violins are red
  * foxes with the chin hold.
  */
-const FILE: TestFile = {
+const FILE: SmfFile = {
   tracks: [
     [tempo(0, 120), timeSignature(0, 4, 4)],
     section(0, 40, [55, 62, 69, 76, 88, 60, 79, 57]),
@@ -536,7 +536,7 @@ describe('the head and the neck of a floor instrument (review of step 5, F2)', (
   const MARGIN = 0.03;
 
   /** Notes on the lowest and the highest string of the cello and of the contrabass. */
-  const FLOOR_FILE: TestFile = {
+  const FLOOR_FILE: SmfFile = {
     tracks: [
       [tempo(0, 120), timeSignature(0, 4, 4)],
       track([programChange(0, 2, 42)], note(0, 2, 36, 900), note(960, 2, 81, 1860)),

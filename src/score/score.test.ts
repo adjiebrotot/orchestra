@@ -8,8 +8,8 @@ import {
   timeSignature,
   trackName,
   writeSmf,
-} from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+} from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { buildScore } from './score.ts';
 import { scoreOf, timelineOf } from './test-score.ts';
 import { buildTimeline } from './timeline.ts';
@@ -62,7 +62,7 @@ describe('buildScore', () => {
     '1 2 3',
     '---',
   ])('gives an empty sequence name for the name "%s" (design 8.2)', (name) => {
-    const file: TestFile = { tracks: [[trackName(name)], note(0, 0, 60)] };
+    const file: SmfFile = { tracks: [[trackName(name)], note(0, 0, 60)] };
 
     expect(scoreOf(file).sequenceName).toBe('');
   });
@@ -70,7 +70,7 @@ describe('buildScore', () => {
   it.each(['Allegro', 'Track of the night', 'Sinfonía 2', 'Conductor march', 'Ésquisse'])(
     'keeps the sequence name "%s" (design 8.2)',
     (name) => {
-      const file: TestFile = { tracks: [[trackName(name)], note(0, 0, 60)] };
+      const file: SmfFile = { tracks: [[trackName(name)], note(0, 0, 60)] };
 
       expect(scoreOf(file).sequenceName).toBe(name);
     },
@@ -109,7 +109,7 @@ describe('buildScore', () => {
     // 75 violin seats on 5 ports, one track for each channel. Only the 15 seats of port 0 have
     // one note, so they move.
     const melodic = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15];
-    const file: TestFile = {
+    const file: SmfFile = {
       tracks: [
         [],
         ...Array.from({ length: 75 }, (...[, i]) => {

@@ -1,13 +1,5 @@
-import {
-  chord,
-  note,
-  programChange,
-  tempo,
-  timeSignature,
-  track,
-  trackName,
-} from '../midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../midi/test-smf.ts';
+import { chord, note, programChange, tempo, timeSignature, track, trackName } from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 
 /** The ticks of one quarter note. */
 const Q = 480;
@@ -49,7 +41,7 @@ const PHRASE_END: readonly (readonly [start: number, length: number, step: numbe
  * @param bar The bar, from 0.
  * @returns The events of the bar.
  */
-function barOf(part: ChamberPart, bar: number): TestEvent[][] {
+function barOf(part: ChamberPart, bar: number): SmfEvent[][] {
   const tick = bar * 4 * Q;
   const shift = [0, 3, -2, 5][bar % 4] ?? 0;
   const key = part.key + shift;
@@ -90,7 +82,7 @@ function barOf(part: ChamberPart, bar: number): TestEvent[][] {
  * @param parts The parts.
  * @returns The test file.
  */
-function chamberFile(name: string, parts: readonly ChamberPart[]): TestFile {
+function chamberFile(name: string, parts: readonly ChamberPart[]): SmfFile {
   return {
     tracks: [
       [trackName(name), tempo(0, 100), timeSignature(0, 4, 4)],
@@ -112,7 +104,7 @@ function chamberFile(name: string, parts: readonly ChamberPart[]): TestFile {
  *
  * @returns The test file.
  */
-export function violinPianoDuoFile(): TestFile {
+export function violinPianoDuoFile(): SmfFile {
   return chamberFile('Duo Test', [
     { name: 'Violin', channel: 0, program: 40, key: 74, kind: 'melody', rest: [8, 9] },
     { name: 'Piano', channel: 1, program: 0, key: 60, kind: 'piano', rest: null },
@@ -125,7 +117,7 @@ export function violinPianoDuoFile(): TestFile {
  *
  * @returns The test file.
  */
-export function stringQuartetFile(): TestFile {
+export function stringQuartetFile(): SmfFile {
   return chamberFile('Quartet Test', [
     { name: 'Violin I', channel: 0, program: 40, key: 76, kind: 'melody', rest: null },
     { name: 'Violin II', channel: 1, program: 40, key: 67, kind: 'inner', rest: [4, 7] },
@@ -140,7 +132,7 @@ export function stringQuartetFile(): TestFile {
  *
  * @returns The test file.
  */
-export function windQuintetFile(): TestFile {
+export function windQuintetFile(): SmfFile {
   return chamberFile('Quintet Test', [
     { name: 'Flute', channel: 0, program: 73, key: 79, kind: 'melody', rest: null },
     { name: 'Oboe', channel: 1, program: 68, key: 72, kind: 'inner', rest: [8, 11] },
@@ -156,7 +148,7 @@ export function windQuintetFile(): TestFile {
  *
  * @returns The test file.
  */
-export function stringSextetFile(): TestFile {
+export function stringSextetFile(): SmfFile {
   return chamberFile('Sextet Test', [
     { name: 'Violin I', channel: 0, program: 40, key: 76, kind: 'melody', rest: null },
     { name: 'Violin II', channel: 1, program: 40, key: 67, kind: 'inner', rest: null },

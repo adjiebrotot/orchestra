@@ -1,5 +1,5 @@
-import { writeSmf } from '../midi/test-smf.ts';
-import type { TestEvent } from '../midi/test-smf.ts';
+import { writeSmf } from '../midi/smf.ts';
+import type { SmfEvent } from '../midi/smf.ts';
 import type { InstrumentId } from '../models/instruments/types.ts';
 import { RHYTHM_CHANNEL } from '../score/drum-map.ts';
 import type { TestNote } from '../gallery/notes.ts';
@@ -331,7 +331,7 @@ export interface PhrasePart {
  */
 export function partsFile(parts: readonly PhrasePart[]): Uint8Array<ArrayBuffer> {
   const tick = (sec: number): number => Math.round(sec * TICKS_PER_SEC);
-  const programs: TestEvent[] = [];
+  const programs: SmfEvent[] = [];
   const notes: { tick: number; on: boolean; channel: number; key: number; velocity: number }[] = [];
   let next = 0;
   for (const part of parts) {
@@ -355,10 +355,10 @@ export function partsFile(parts: readonly PhrasePart[]): Uint8Array<ArrayBuffer>
   }
   // At one tick, a note-off comes before a note-on, so that a repeated key sounds again.
   const sorted = notes.toSorted((a, b) => a.tick - b.tick || Number(a.on) - Number(b.on));
-  const events: TestEvent[] = [
+  const events: SmfEvent[] = [
     { tick: 0, bytes: TEMPO_120 },
     ...programs,
-    ...sorted.map((note): TestEvent => ({
+    ...sorted.map((note): SmfEvent => ({
       tick: note.tick,
       bytes: note.on
         ? [0x90 | note.channel, note.key, note.velocity]

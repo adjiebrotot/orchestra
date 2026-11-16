@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { MathUtils, Vector3 } from 'three';
-import { note, programChange, tempo, track } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { note, programChange, tempo, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { boneIndex } from '../models/rig.ts';
 import type { BoneName } from '../models/rig.ts';
 import { placePoint } from '../models/instruments/hold.ts';
@@ -40,7 +40,7 @@ const XYLOPHONE_KEYS = [72, 73, 79, 84, 90, 96, 101, 74] as const;
  * The timpani, the percussion of the Orchestra kit, and the xylophone at 120 BPM, one note each
  * 0.5 s, then a fast roll of the timpani.
  */
-const FILE: TestFile = {
+const FILE: SmfFile = {
   tracks: [
     [tempo(0, 120)],
     track(

@@ -1,16 +1,9 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 
-import {
-  note,
-  programChange,
-  tempo,
-  timeSignature,
-  track,
-  trackName,
-} from '../src/midi/test-smf.ts';
-import { writeSmf } from '../src/midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../src/midi/test-smf.ts';
+import { note, programChange, tempo, timeSignature, track, trackName } from '../src/midi/smf.ts';
+import { writeSmf } from '../src/midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../src/midi/smf.ts';
 import { RHYTHM_CHANNEL } from '../src/score/drum-map.ts';
 import { patchedDemos } from './patch-demos.ts';
 import type { DemoFile } from './patch-demos.ts';
@@ -40,7 +33,7 @@ const XYLOPHONE_KEYS = [72, 101] as const;
  * @param key The GM1 key.
  * @returns The events of the note, a sixteenth note long.
  */
-function hit(beat: number, key: number): TestEvent[] {
+function hit(beat: number, key: number): SmfEvent[] {
   const tick = Math.round(beat * Q);
   return note(tick, RHYTHM_CHANNEL, key, tick + Q / 4 - 10);
 }
@@ -54,7 +47,7 @@ function hit(beat: number, key: number): TestEvent[] {
  * @param bar The bar, from 0.
  * @returns The events of the bar.
  */
-function drumBar(bar: number): TestEvent[][] {
+function drumBar(bar: number): SmfEvent[][] {
   const at = bar * 4;
   const notes = [hit(at, DRUM_KEYS.bass), hit(at + 2, DRUM_KEYS.bass)];
   const snare = bar % 4 === 3 ? [2, 2.25, 2.5, 2.75, 3, 3.25, 3.5, 3.75] : [1, 3];
@@ -73,7 +66,7 @@ function drumBar(bar: number): TestEvent[][] {
  * @param channel The channel.
  * @returns The events.
  */
-function xylophoneNotes(channel: number): TestEvent[][] {
+function xylophoneNotes(channel: number): SmfEvent[][] {
   const [low, high] = XYLOPHONE_KEYS;
   const span = high - low;
   return Array.from({ length: BARS * 8 }, (_, i) => {
@@ -94,7 +87,7 @@ function xylophoneNotes(channel: number): TestEvent[][] {
  *
  * @returns The test file.
  */
-function percussionTestFile(): TestFile {
+function percussionTestFile(): SmfFile {
   return {
     tracks: [
       [trackName('Percussion Test'), tempo(0, 100), timeSignature(0, 4, 4)],
@@ -112,7 +105,7 @@ function percussionTestFile(): TestFile {
  * The scores of the probe tools that are no demo, by their file name: scores with the parts that
  * no demo plays.
  */
-const TOOL_SCORES: ReadonlyMap<string, () => TestFile> = new Map([
+const TOOL_SCORES: ReadonlyMap<string, () => SmfFile> = new Map([
   ['percussion-test.mid', percussionTestFile],
 ]);
 

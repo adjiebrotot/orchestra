@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { note, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { note, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import {
   COUNT_IN,
@@ -15,7 +15,7 @@ import {
 } from './count-in.ts';
 
 /** Gives the times of the conducted beats of a test file, as `PosePlan.beats` holds them. */
-function beatsOf(file: TestFile): Float64Array {
+function beatsOf(file: SmfFile): Float64Array {
   return Float64Array.from(scoreOf(file).beats, (beat) => beat.timeSec);
 }
 
@@ -23,12 +23,12 @@ function beatsOf(file: TestFile): Float64Array {
  * Eight bars of 2/4 at 192 BPM, as the first movement of Beethoven's Symphony No. 5: one conducted
  * beat in each bar (design 5.4).
  */
-const IN_ONE: TestFile = {
+const IN_ONE: SmfFile = {
   tracks: [[tempo(0, 192), timeSignature(0, 2, 4)], track([], note(0, 0, 60, 8 * 960))],
 };
 
 /** Two bars of 4/4 at 120 BPM, then two bars at 60 BPM. */
-const SLOWER: TestFile = {
+const SLOWER: SmfFile = {
   tracks: [
     [tempo(0, 120), timeSignature(0, 4, 4), tempo(2 * 1920, 60)],
     track([], note(0, 0, 60, 4 * 1920)),

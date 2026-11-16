@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { tempo } from '../midi/test-smf.ts';
-import type { TestEvent } from '../midi/test-smf.ts';
+import { tempo } from '../midi/smf.ts';
+import type { SmfEvent } from '../midi/smf.ts';
 import { patchedDemos } from '../../tools/patch-demos.ts';
 import { choirFile } from '../models/test-choir.ts';
 import { scoreOf } from './test-score.ts';
@@ -9,7 +9,7 @@ import { ORCHESTRA, SOLOISTS, choir, vocalSoloistsFile } from './test-vocal-solo
 import type { Score, SectionSize } from './types.ts';
 
 /** Builds the score of a test piece. */
-function piece(parts: readonly TestEvent[][], size: SectionSize = 'auto'): Score {
+function piece(parts: readonly SmfEvent[][], size: SectionSize = 'auto'): Score {
   return scoreOf({ tracks: [[tempo(0, 120)], ...parts] }, size);
 }
 

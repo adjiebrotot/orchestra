@@ -9,8 +9,8 @@ import {
   timeSignature,
   track,
   writeSmf,
-} from '../midi/test-smf.ts';
-import type { TestEvent } from '../midi/test-smf.ts';
+} from '../midi/smf.ts';
+import type { SmfEvent } from '../midi/smf.ts';
 import { violinPianoDuoFile } from '../models/test-chamber.ts';
 import { viewAngle } from './camera-keys.ts';
 import { FILM_GRAMMAR } from './grammar.ts';
@@ -31,8 +31,8 @@ const BAR = 480 * 4;
  * @param to The bar after the last bar.
  * @returns The events.
  */
-function bars(channel: number, key: number, from: number, to: number): TestEvent[] {
-  const events: TestEvent[] = [];
+function bars(channel: number, key: number, from: number, to: number): SmfEvent[] {
+  const events: SmfEvent[] = [];
   for (let bar = from; bar < to; bar++) {
     events.push(noteOn(bar * BAR, channel, key, 64), noteOff(bar * BAR + BAR - 10, channel, key));
   }

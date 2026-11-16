@@ -12,7 +12,7 @@ import {
   sysEx,
   trackName,
   writeSmf,
-} from '../src/midi/test-smf.ts';
+} from '../src/midi/smf.ts';
 import {
   applyPatch,
   checkDemo,

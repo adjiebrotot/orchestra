@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { Vector3 } from 'three';
 
-import { chord, note, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { chord, note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { toVec3 } from '../models/tuples.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { CONDUCTOR } from '../models/cast.ts';
@@ -39,7 +39,7 @@ const STILL = 2e-6;
  * Legato notes, notes after rests, a chord of more notes than players (double stops), pizzicato,
  * and tremolo, on the violins and the cellos, at 120 BPM.
  */
-const FILE: TestFile = {
+const FILE: SmfFile = {
   tracks: [
     [tempo(0, 120)],
     track(
@@ -230,7 +230,7 @@ describe('the pose timing (design 9.7)', () => {
 });
 
 /** Legato notes, leaps, repeated notes, and rests on five wind sections, at 120 BPM. */
-const WIND_FILE: TestFile = {
+const WIND_FILE: SmfFile = {
   tracks: [
     [tempo(0, 120)],
     ...(
@@ -377,7 +377,7 @@ function largestHandError(scene: TestScene, until: number): EventCheck {
 }
 
 /** Fast notes, chords, and leaps of the two hands of the piano and of the harp, at 120 BPM. */
-const HANDS_FILE: TestFile = {
+const HANDS_FILE: SmfFile = {
   tracks: [
     [tempo(0, 120)],
     ...(
@@ -460,7 +460,7 @@ function largestChoirError(scene: TestScene, until: number): EventCheck {
 }
 
 /** Legato notes, repeated notes, rests, and a chord of a choir, at 120 BPM. */
-const CHOIR_FILE: TestFile = {
+const CHOIR_FILE: SmfFile = {
   tracks: [
     [tempo(0, 120)],
     track(
@@ -583,7 +583,7 @@ function largestStrikeError(scene: TestScene, until: number): EventCheck {
 }
 
 /** Fast and slow strikes of the timpani, the percussion of the Orchestra kit, and the xylophone. */
-const STRIKE_FILE: TestFile = {
+const STRIKE_FILE: SmfFile = {
   tracks: [
     [tempo(0, 120)],
     track(
@@ -664,7 +664,7 @@ function largestBeatError(scene: TestScene, until: number): EventCheck {
 }
 
 /** Two bars each of 4/4, 3/4, 6/8, and 5/4 at 70 BPM, with a violin note in each bar. */
-const BEATS_FILE: TestFile = {
+const BEATS_FILE: SmfFile = {
   tracks: [
     [
       tempo(0, 70),

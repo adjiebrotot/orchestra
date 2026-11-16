@@ -1,8 +1,8 @@
 import type { SpessaSynthProcessor } from 'spessasynth_core';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { controlChange, noteOff, noteOn, port, programChange } from '../midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../midi/test-smf.ts';
+import { controlChange, noteOff, noteOn, port, programChange } from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import type { SectionId } from '../score/types.ts';
 import type { ClockAnchor } from './clock.ts';
@@ -14,17 +14,17 @@ import { OfflineHarness, TEST_SAMPLE_RATE, copyBanks, testBanks } from './test-b
 /** The ticks of one second at the default 120 BPM and 480 ticks for each quarter. */
 const SECOND = 960;
 
-const on = (sec: number, channel: number, key: number): TestEvent =>
+const on = (sec: number, channel: number, key: number): SmfEvent =>
   noteOn(sec * SECOND, channel, key);
 
-const off = (sec: number, channel: number, key: number): TestEvent =>
+const off = (sec: number, channel: number, key: number): SmfEvent =>
   noteOff(sec * SECOND, channel, key);
 
-const program = (sec: number, channel: number, value: number): TestEvent =>
+const program = (sec: number, channel: number, value: number): SmfEvent =>
   programChange(sec * SECOND, channel, value);
 
 /** A file with a note on channel 4 of port 1, which is synth channel 20 (design 3.4). */
-const SECOND_PORT: TestFile = {
+const SECOND_PORT: SmfFile = {
   tracks: [[program(0, 0, 0)], [port(1), on(0, 4, 60), off(1, 4, 60)]],
 };
 
@@ -42,7 +42,7 @@ interface SeatRun {
  * @param events The events of the track, with ticks from {@link SECOND}.
  * @returns The harness, the message log, and the seat finder.
  */
-function seatRun(banks: readonly EngineBank[], events: readonly TestEvent[]): SeatRun {
+function seatRun(banks: readonly EngineBank[], events: readonly SmfEvent[]): SeatRun {
   const score = scoreOf({ tracks: [events] });
   const run = new OfflineHarness(packSynthEvents(score.synthEvents), score.durationSec, banks);
   return {
@@ -66,7 +66,7 @@ function seatRun(banks: readonly EngineBank[], events: readonly TestEvent[]): Se
  */
 function harness(
   banks: readonly EngineBank[],
-  events: readonly TestEvent[],
+  events: readonly SmfEvent[],
   durationSec?: number,
 ): OfflineHarness {
   const score = scoreOf({ tracks: [events] });
@@ -278,7 +278,7 @@ describe('SynthEngine', () => {
     const BLOCK_SEC = BLOCK_FRAMES / TEST_SAMPLE_RATE;
 
     /** A violin from the downbeat to 6 s. */
-    const VIOLIN: readonly TestEvent[] = [program(0, 0, 40), on(0, 0, 60), off(6, 0, 60)];
+    const VIOLIN: readonly SmfEvent[] = [program(0, 0, 40), on(0, 0, 60), off(6, 0, 60)];
 
     /**
      * The highest sample of the tail of released voices and of the reverb, about 3 s after a
@@ -380,7 +380,7 @@ describe('SynthEngine', () => {
 
   describe('seat audibility (design 6.5, 6.6)', () => {
     /** A violin on channel 0 and a piano on channel 1, from 0 to 6 s. */
-    const VIOLIN_AND_PIANO: readonly TestEvent[] = [
+    const VIOLIN_AND_PIANO: readonly SmfEvent[] = [
       program(0, 0, 40),
       program(0, 1, 0),
       on(0, 0, 60),
@@ -520,7 +520,7 @@ describe('SynthEngine', () => {
      * A violin and a piano from the start, and a string ensemble that enters at 2.5 s on the
      * channel of the violin.
      */
-    const ENTRIES: readonly TestEvent[] = [
+    const ENTRIES: readonly SmfEvent[] = [
       program(0, 0, 40),
       program(0, 1, 0),
       on(0, 0, 60),
@@ -578,7 +578,7 @@ describe('SynthEngine', () => {
      * @param controls The controller events before the note, at the song start.
      * @returns The sum of the squares of both channels over 2 s.
      */
-    function noteEnergy(controls: readonly TestEvent[]): number {
+    function noteEnergy(controls: readonly SmfEvent[]): number {
       const run = harness(banks, [program(0, 0, 40), ...controls, on(0, 0, 60), off(1, 0, 60)]);
       run.engine.enqueue({ type: 'play', countInSec: 0 });
       const left = new Float32Array(BLOCK_FRAMES);

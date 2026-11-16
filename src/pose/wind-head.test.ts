@@ -1,8 +1,8 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { note, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { boneIndex } from '../models/rig.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { posedAt, posedPiecePoint, posedPoint } from './test-kinematics.ts';
@@ -11,7 +11,7 @@ import { NOT_STARTED, firstPlayers, sceneOf } from './test-scene.ts';
 import { FOX_FLUTE_BACK, windHoldOf } from './winds.ts';
 
 /** A flute on its own: eighth notes at 120 BPM for 4 s. */
-const FLUTE: TestFile = {
+const FLUTE: SmfFile = {
   tracks: [
     [tempo(0, 120), timeSignature(0, 4, 4)],
     track(

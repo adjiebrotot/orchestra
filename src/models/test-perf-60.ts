@@ -1,5 +1,5 @@
-import { chord, port, programChange, track } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { chord, port, programChange, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 
 /**
  * The seats of `perf-60.mid` (design 9.5): the program, or -1 for the rhythm channel, and the
@@ -37,7 +37,7 @@ const PERF_60_SEATS: readonly (readonly [program: number, keys: readonly number[
  * @param chords The number of chords of each seat.
  * @returns The test file.
  */
-export function perf60File(chords = 2): TestFile {
+export function perf60File(chords = 2): SmfFile {
   const ticks = Array.from({ length: chords }, (_, i) => i * 960);
   let next = 0;
   const tracks = PERF_60_SEATS.map(([program, keys]) => {

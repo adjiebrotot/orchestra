@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { chord, noteOff, noteOn, programChange, track, writeSmf } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { chord, noteOff, noteOn, programChange, track, writeSmf } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import { vocalSoloistsFile } from '../score/test-vocal-soloists.ts';
 import type { Score, SectionSize } from '../score/types.ts';
@@ -50,7 +50,7 @@ import {
 } from './test-silhouettes.ts';
 
 /** The chamber test files, and the sextet, which keeps the conductor (design 4.2). */
-const CHAMBER_FILES: readonly (readonly [name: string, file: TestFile])[] = [
+const CHAMBER_FILES: readonly (readonly [name: string, file: SmfFile])[] = [
   ['piano solo', pianoSoloFile()],
   ['violin and piano', violinPianoDuoFile()],
   ['string quartet', stringQuartetFile()],
@@ -121,7 +121,7 @@ function rowsOf(layout: SceneLayout): Map<number, number[]> {
  * @param program The program of the piano.
  * @returns The file.
  */
-function pianoConcerto(program: number): TestFile {
+function pianoConcerto(program: number): SmfFile {
   const part = (channel: number, prog: number, key: number) =>
     track(
       [programChange(0, channel, prog)],

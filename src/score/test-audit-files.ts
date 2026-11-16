@@ -6,8 +6,8 @@ import {
   timeSignature,
   track,
   trackName,
-} from '../midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../midi/test-smf.ts';
+} from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 
 /** The ticks of one quarter note. */
 const Q = 480;
@@ -24,7 +24,7 @@ function part(
   channel: number,
   steps: readonly (readonly [start: number, length: number, keys: readonly number[]])[],
   velocity: number,
-): TestEvent[] {
+): SmfEvent[] {
   return steps.flatMap(([start, length, keys]) =>
     keys.flatMap((key) => [
       noteOn(start * Q, channel, key, velocity),
@@ -82,7 +82,7 @@ function soloMelody(): [number, number, readonly number[]][] {
  *
  * @returns The test file.
  */
-export function violinConcertinoFile(): TestFile {
+export function violinConcertinoFile(): SmfFile {
   return {
     tracks: [
       [tempo(0, 120), timeSignature(0, 4, 4)],
@@ -144,7 +144,7 @@ export function violinConcertinoFile(): TestFile {
  *
  * @returns The test file.
  */
-export function pianoSoloFile(): TestFile {
+export function pianoSoloFile(): SmfFile {
   const left = bars(25, [
     [0, 2, [48, 55, 60]],
     [2, 2, [47, 55, 62]],

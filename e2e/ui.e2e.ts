@@ -6,7 +6,7 @@ import type { DemoId } from '../src/app/demos.ts';
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { ABOUT_TEXT, NO_WEBGL2_TEXT } from '../src/app/messages.ts';
 import { SETTING_HELP } from '../src/app/settings.ts';
-import { note, writeSmf } from '../src/midi/test-smf.ts';
+import { note, writeSmf } from '../src/midi/smf.ts';
 import { INTRO_TEXT, LOADING_TEXT, SELECT_PIECE_TEXT, WAIT_TEXT } from '../src/app/play-control.ts';
 
 /**

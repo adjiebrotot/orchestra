@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { MathUtils } from 'three';
-import { note, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { perf60File } from '../models/test-perf-60.ts';
 import { CONDUCTOR } from '../models/cast.ts';
@@ -49,7 +49,7 @@ import type { TestScene } from './test-scene.ts';
 import type { AnimalPose, SeatAudibility, Transport } from './types.ts';
 
 /** Four bars at 120 BPM in 4/4: a violin, a cello, and the timpani, each on its own track. */
-const FILE: TestFile = {
+const FILE: SmfFile = {
   tracks: [
     [tempo(0, 120), timeSignature(0, 4, 4)],
     track(
@@ -109,7 +109,7 @@ describe('poseAt (design 5.1)', () => {
     // reads them, so that no player and no frame changes the pose of another. The states seek
     // back and forth, and cover the rest pose, a lowering after a pause, a lift, a silent seat,
     // pizzicato, tremolo, and a cue of the conductor.
-    const articulations: TestFile = {
+    const articulations: SmfFile = {
       tracks: [
         [tempo(0, 120), timeSignature(0, 4, 4)],
         track([programChange(0, 0, 45)], ...[0, 480, 960, 7680].map((t) => note(t, 0, 67))),
@@ -368,7 +368,7 @@ describe('preparePlayer and prepareConductor (design 5.1, 5.4)', () => {
 
   it('gives no cue to a seat with no player', () => {
     // The cello enters after two full bars of rest, so the conductor cues it (design 5.4).
-    const entry: TestFile = {
+    const entry: SmfFile = {
       tracks: [
         [tempo(0, 120), timeSignature(0, 4, 4)],
         track(
@@ -621,7 +621,7 @@ describe('the seeded rest motions (design 5.2, 5.5)', () => {
     const fastestScene = sceneOf(fastest.demo.bytes);
     // A file of 5/4 at 600 BPM has a conducted beat of 0.1 s, so its count-in is 1.3 s. A bar of
     // 4/4 at this tempo gets one beat (design 5.4).
-    const short: TestFile = {
+    const short: SmfFile = {
       tracks: [[tempo(0, 600), timeSignature(0, 5, 4)], track([], note(0, 0, 60, 2400))],
     };
     for (const all of [fastestScene, sceneOf(short)]) {

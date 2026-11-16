@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { chord, note, noteOff, noteOn, programChange, tempo, track } from '../midi/test-smf.ts';
-import type { TestEvent } from '../midi/test-smf.ts';
+import { chord, note, noteOff, noteOn, programChange, tempo, track } from '../midi/smf.ts';
+import type { SmfEvent } from '../midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import type { SectionSize } from '../score/types.ts';
 import { fingerboardPlace } from './fingering.ts';
@@ -15,7 +15,7 @@ const RANGE = [0.03, 0.47] as const;
 
 /** Builds the strokes of one player of a one-channel file at 120 BPM (a quarter is 0.5 s). */
 function strokesOf(
-  events: readonly TestEvent[],
+  events: readonly SmfEvent[],
   program = 40,
   sectionSize: SectionSize = 'auto',
   player = 0,

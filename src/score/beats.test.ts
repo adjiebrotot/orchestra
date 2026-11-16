@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { noteOff, noteOn, tempo, timeSignature } from '../midi/test-smf.ts';
-import type { TestEvent } from '../midi/test-smf.ts';
+import { noteOff, noteOn, tempo, timeSignature } from '../midi/smf.ts';
+import type { SmfEvent } from '../midi/smf.ts';
 import { buildBeats, MAX_BEATS } from './beats.ts';
 import { timelineOf } from './test-score.ts';
 import type { Beat } from './types.ts';
@@ -11,7 +11,7 @@ import type { Beat } from './types.ts';
  * undefined for a file with too many beats.
  */
 function maybeBeats(
-  events: readonly TestEvent[],
+  events: readonly SmfEvent[],
   endTick: number,
   ticksPerQuarter = 480,
 ): Beat[] | undefined {
@@ -22,7 +22,7 @@ function maybeBeats(
 }
 
 /** Builds the beats of a file of one track with a note from tick 0 to `endTick`. */
-function beats(events: readonly TestEvent[], endTick: number): Beat[] {
+function beats(events: readonly SmfEvent[], endTick: number): Beat[] {
   const result = maybeBeats(events, endTick);
   if (!result) {
     throw new Error('The test file has too many beats.');

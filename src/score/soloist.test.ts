@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { noteOff, noteOn, programChange, track } from '../midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../midi/test-smf.ts';
+import { noteOff, noteOn, programChange, track } from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 import { patchedDemos } from '../../tools/patch-demos.ts';
 import { violinConcertinoFile } from './test-audit-files.ts';
 import { scoreOf } from './test-score.ts';
@@ -25,8 +25,8 @@ function line(
   program: number,
   key: (beat: number) => number | null,
   velocity = 70,
-): TestEvent[] {
-  const notes: TestEvent[] = [];
+): SmfEvent[] {
+  const notes: SmfEvent[] = [];
   for (let beat = 0; beat < BEATS; beat++) {
     const k = key(beat);
     if (k !== null) {
@@ -37,7 +37,7 @@ function line(
 }
 
 /** The strings of a test piece: violins, viola, cello, and contrabass, from 50 to 76. */
-function strings(top = 76): TestEvent[][] {
+function strings(top = 76): SmfEvent[][] {
   return [
     line(0, 40, (b) => top - (b % 3)),
     line(1, 41, () => 62),
@@ -53,8 +53,8 @@ function strings(top = 76): TestEvent[][] {
  * @param sectionSize The section size setting.
  * @returns The score.
  */
-function piece(parts: readonly TestEvent[][], sectionSize: SectionSize = 'auto'): Score {
-  const file: TestFile = { tracks: [[], ...parts] };
+function piece(parts: readonly SmfEvent[][], sectionSize: SectionSize = 'auto'): Score {
+  const file: SmfFile = { tracks: [[], ...parts] };
   return scoreOf(file, sectionSize);
 }
 

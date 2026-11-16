@@ -1,5 +1,5 @@
 import { patchedDemo } from '../../tools/patch-demos.ts';
-import { writeSmf } from '../midi/test-smf.ts';
+import { writeSmf } from '../midi/smf.ts';
 import { stringQuartetFile, violinPianoDuoFile, windQuintetFile } from '../models/test-chamber.ts';
 import { pianoSoloFile } from '../score/test-audit-files.ts';
 import { layoutScene } from '../models/layout-scene.ts';

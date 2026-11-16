@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { noteOff, noteOn, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestEvent } from '../midi/test-smf.ts';
+import { noteOff, noteOn, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfEvent } from '../midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import type { Beat, Score } from '../score/types.ts';
 import { gestureSize, noteLoudness } from './loudness.ts';
@@ -10,7 +10,7 @@ import { BEAT_PATTERNS, CONDUCTOR_MOTION, batonAt, buildBatonTrack } from './con
 import type { BatonState, BatonTrack, PatternPoint } from './conductor-notes.ts';
 
 /** A violin note on each beat unit of `bars` bars, at a velocity. */
-function violins(bars: number, beatsInBar: number, unit: number, velocity = 100): TestEvent[] {
+function violins(bars: number, beatsInBar: number, unit: number, velocity = 100): SmfEvent[] {
   return track(
     [programChange(0, 0, 40)],
     ...Array.from({ length: bars * beatsInBar }, (_, i) => [

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { noteOff, noteOn, parseTestFile, tempo, timeSignature } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { noteOff, noteOn, parseTestFile, tempo, timeSignature } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { TempoMap, eventsOfType } from './tempo-map.ts';
 
-function tempoMap(file: TestFile): TempoMap {
+function tempoMap(file: SmfFile): TempoMap {
   return new TempoMap(parseTestFile(file));
 }
 

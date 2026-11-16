@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { MathUtils, Vector3 } from 'three';
-import { chord, note, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { chord, note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { boneIndex } from '../models/rig.ts';
 import type { BoneName } from '../models/rig.ts';
@@ -53,7 +53,7 @@ const INSTRUMENTS = Object.keys(PROGRAMS).filter((id): id is WindInstrument => i
  * Each wind section on its own channel: eighth notes at 120 BPM, a rest, then a chord of two
  * notes. The tuba has one player (3.8), so that player gets both notes of the chord.
  */
-const FILE: TestFile = {
+const FILE: SmfFile = {
   tracks: [
     [tempo(0, 120), timeSignature(0, 4, 4)],
     ...INSTRUMENTS.map((id, channel) =>

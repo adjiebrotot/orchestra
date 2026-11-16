@@ -1,17 +1,17 @@
 import { describe, expect, it } from 'vitest';
 
-import { chord, note, port, programChange, track } from '../midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../midi/test-smf.ts';
+import { chord, note, port, programChange, track } from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 import { assignSeats } from './seats.ts';
 import type { Seating } from './seats.ts';
 import { timelineOf } from './test-score.ts';
 
-function seating(file: TestFile): Seating {
+function seating(file: SmfFile): Seating {
   return assignSeats(timelineOf(file));
 }
 
 /** Makes a program change at tick 0 and one note at tick 0. */
-function part(channel: number, program: number, pitch = 60): TestEvent[] {
+function part(channel: number, program: number, pitch = 60): SmfEvent[] {
   return [programChange(0, channel, program), ...note(0, channel, pitch)];
 }
 

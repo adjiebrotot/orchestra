@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { noteOff, noteOn, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../midi/test-smf.ts';
+import { noteOff, noteOn, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 import { CONDUCTOR } from '../models/cast.ts';
 import { boneIndex } from '../models/rig.ts';
 import { scoreOf } from '../score/test-score.ts';
@@ -44,11 +44,11 @@ function fileOf(
   parts: readonly Part[],
   bpm = 120,
   signature: readonly [number, number] = [4, 4],
-): TestFile {
+): SmfFile {
   return {
     tracks: [
       [tempo(0, bpm), timeSignature(0, signature[0], signature[1])],
-      ...parts.map((part, channel): TestEvent[] =>
+      ...parts.map((part, channel): SmfEvent[] =>
         track(
           [programChange(0, channel, PROGRAMS[part.section])],
           ...part.notes.map(([start, end, velocity = 64]) => [
@@ -72,7 +72,7 @@ function held(section: Part['section'], end = 40 * Q): Part {
  * @param file The file.
  * @returns The entries.
  */
-function entriesOf(file: TestFile): string[] {
+function entriesOf(file: SmfFile): string[] {
   const score = scoreOf(file);
   return findEntries(score.beats, score.notes, noteLoudness(score), () => true).map(
     (e) => `${e.start} ${score.seats[e.seatIndex]?.section}`,
@@ -91,7 +91,7 @@ interface SceneCues {
  * @param file The file.
  * @returns The scene and its cues.
  */
-function cuesOf(file: TestFile): SceneCues {
+function cuesOf(file: SmfFile): SceneCues {
   const scene = sceneOf(file, 1, 'full');
   const note = ofConductor(scene.plan.conductor).note;
   if (note.family !== 'conductor') {
@@ -112,7 +112,7 @@ function describeCue(scene: TestScene, cue: Cue): string {
   return `${cue.landSec} ${cue.kind} ${sections}`;
 }
 
-function describeAll(file: TestFile): string[] {
+function describeAll(file: SmfFile): string[] {
   const { scene, track: cues } = cuesOf(file);
   return cues.cues.map((cue) => describeCue(scene, cue));
 }

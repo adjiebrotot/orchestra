@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { MathUtils, Quaternion, Vector3 } from 'three';
-import { noteOff, noteOn, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestEvent, TestFile } from '../midi/test-smf.ts';
+import { noteOff, noteOn, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 import { CONDUCTOR } from '../models/cast.ts';
 import { buildPlayer } from '../models/player.ts';
 import { boneIndex } from '../models/rig.ts';
@@ -38,13 +38,7 @@ import type { SeatAudibility, Transport } from './types.ts';
  * @param velocity The velocity: soft by default.
  * @returns The two events.
  */
-function soft(
-  start: number,
-  channel: number,
-  key: number,
-  end: number,
-  velocity = 64,
-): TestEvent[] {
+function soft(start: number, channel: number, key: number, end: number, velocity = 64): SmfEvent[] {
   return [noteOn(start, channel, key, velocity), noteOff(end, channel, key)];
 }
 
@@ -54,7 +48,7 @@ function soft(
  * bar 5 (a cue of the left hand at 10 s), and the trumpets come in loud at bar 7 (a cue of the
  * baton at 14 s). The violins and the horns start at the downbeat of the count-in.
  */
-const FILE: TestFile = {
+const FILE: SmfFile = {
   tracks: [
     [tempo(0, 120), timeSignature(0, 4, 4)],
     track(

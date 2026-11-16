@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { Vector3 } from 'three';
 
-import { note, programChange, tempo, timeSignature, track } from '../midi/test-smf.ts';
-import type { TestFile } from '../midi/test-smf.ts';
+import { note, programChange, tempo, timeSignature, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 import { BOW } from '../models/instruments/strings.ts';
 import type { PlayerModel } from '../models/player.ts';
 import type { BoneName } from '../models/rig.ts';
@@ -17,7 +17,7 @@ import { PLAYING, demoSceneOf, sceneOf } from './test-scene.ts';
 import type { TestScene } from './test-scene.ts';
 
 /** Four quarter notes at 120 BPM for each bowed section. */
-const STRINGS: TestFile = {
+const STRINGS: SmfFile = {
   tracks: [
     [tempo(0, 120), timeSignature(0, 4, 4)],
     ...[40, 41, 42, 43].map((program, channel) =>
