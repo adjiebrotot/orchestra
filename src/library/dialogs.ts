@@ -2,6 +2,7 @@ import { createButton, createElement, setAttribute, setText } from '../ui/dom.ts
 import type { ModalDialog } from '../ui/modal-dialog.ts';
 import { LIMITS } from './api.ts';
 import type { AuthProvider, DevUser, PieceSummary, ServerConfig, Visibility } from './api.ts';
+import { shareImageUrl } from './client.ts';
 import type { LibraryTools } from './host.ts';
 import { googleMark } from './icons.ts';
 import { LIBRARY_TEXTS } from './texts.ts';
@@ -467,9 +468,7 @@ export class ShareDialog {
       URL.revokeObjectURL(this.#previewUrl);
       this.#previewUrl = null;
     }
-    this.#preview.src = piece.hasShareImage
-      ? `/api/pieces/${piece.id}/share.jpg?v=${encodeURIComponent(piece.updatedAt)}`
-      : '/share.jpg';
+    this.#preview.src = piece.hasShareImage ? shareImageUrl(piece) : '/share.jpg';
   }
 
   /** Shows the checkbox and the button of a change to "Public". */
