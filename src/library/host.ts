@@ -1,4 +1,22 @@
-import type { Score } from '../score/types.ts';
+import type { clockText, spokenTime } from '../app/time-text.ts';
+import type { shareLink, shareStatusText } from '../app/share-link.ts';
+import type { FileError, Score, SectionSize } from '../score/types.ts';
+import type { ViewFrame } from '../shots/frame.ts';
+import type { IconName } from '../ui/icons.ts';
+import type { ModalDialog } from '../ui/modal-dialog.ts';
+
+/** A score that the page built from the bytes of a file, with its section size. */
+export interface CheckedScore {
+  readonly score: Score;
+  /** The section size of the build (design 3.8). */
+  readonly size: SectionSize;
+}
+
+/** A file that passed the file rules of design 3.3. */
+export interface CheckedFile extends CheckedScore {
+  /** The bytes of the file. */
+  readonly bytes: Uint8Array;
+}
 
 /** A piece of a library for the stage (design 10.2, 10.3). */
 export interface LibraryPiece {
@@ -13,5 +31,98 @@ export interface LibraryPiece {
   /** The MIDI bytes of the head. */
   readonly bytes: Uint8Array;
   /** The score of the bytes when the page built it already, or `null`. */
-  readonly score: Score | null;
+  readonly score: CheckedScore | null;
+}
+
+/** One rendered frame of the stage, for the share image (design 10.4). */
+export interface StageCapture {
+  /** The canvas of the stage, which holds the frame until the task ends. */
+  readonly canvas: HTMLCanvasElement;
+  /** The frame of the camera on the canvas, in CSS pixels, or `null` with no layout. */
+  readonly frame: ViewFrame | null;
+}
+
+/**
+ * The functions and the texts of the first download that the chunk `library` uses. The app gives
+ * them, so that the chunk imports no module of the first download: such an import makes common
+ * chunks (design 7.2, 10.10). Only `ui/dom.ts` is in a common chunk already.
+ */
+export interface LibraryTools {
+  /** Makes an icon of the UI: `createIcon()` of `ui/icons.ts`. */
+  readonly icon: (name: IconName, className?: string) => SVGSVGElement;
+  /** Makes a modal dialog of design 2.8 with the close label of the page: `ModalDialog`. */
+  readonly dialog: (className: string, heading: string, ...content: Element[]) => ModalDialog;
+  /** Gives the length text of a row: `clockText()` of `app/time-text.ts`. */
+  readonly clockText: typeof clockText;
+  /** Gives the spoken length of a row: `spokenTime()` of `app/time-text.ts`. */
+  readonly spokenTime: typeof spokenTime;
+  /** Copies or shares a link: `shareLink()` of `app/share-link.ts`. */
+  readonly shareLink: typeof shareLink;
+  /** Gives the status line of a copy: `shareStatusText()` of `app/share-link.ts`. */
+  readonly shareStatusText: typeof shareStatusText;
+  /** The file types of the file dialog: `MIDI_FILE_TYPES` of `app/file-rules.ts`. */
+  readonly fileTypes: string;
+  /** Gives the message of a reason of the file rules: `FILE_ERROR_TEXTS` (design 3.3). */
+  readonly fileErrorText: (error: FileError) => string;
+  /** The paw, the wordmark, and its view box of the logo, for the share image (design 10.4). */
+  readonly marks: {
+    readonly paw: string;
+    readonly wordmark: string;
+    readonly wordmarkViewBox: string;
+  };
+}
+
+/** The parts of the app that the library panel uses (design 10.2). */
+export interface LibraryHost {
+  /** The functions of the first download. */
+  readonly tools: LibraryTools;
+  /** The level meter of the current row (`DemoList.meter`), which the current row holds. */
+  readonly meter: HTMLElement;
+  /** The id of the piece of a library on the stage, or `null`. */
+  readonly currentId: string | null;
+  /**
+   * Reads a file with the file rules of design 3.3, and builds its score.
+   *
+   * @param file The file.
+   * @returns The file, or the message of a refused file.
+   */
+  checkFile(file: File): Promise<{ readonly file: CheckedFile } | { readonly text: string }>;
+  /**
+   * Shows a piece of the library on the stage (`App.openPiece()`).
+   *
+   * @param piece The piece and its bytes.
+   * @param play True if the piece starts when its samples are ready.
+   * @returns True if the piece shows.
+   */
+  openPiece(piece: LibraryPiece, play: boolean): Promise<boolean>;
+  /** Plays the piece on the stage, as a click on the current demo does. */
+  playCurrent(): void;
+  /**
+   * Shows the new title of a piece when the stage shows it.
+   *
+   * @param id The id.
+   * @param title The title.
+   * @param composer The composer, or an empty text.
+   */
+  renamePiece(id: string, title: string, composer: string): void;
+  /**
+   * Removes the link of a deleted piece from the address of the page. The piece keeps playing.
+   *
+   * @param id The id.
+   */
+  unlinkPiece(id: string): void;
+  /**
+   * Shows a message of design 2.8 with no button.
+   *
+   * @param text The text.
+   */
+  showMessage(text: string): void;
+  /**
+   * Renders one frame of the stage now, for the share image (design 10.4).
+   *
+   * @returns The canvas and the frame of the camera.
+   */
+  captureStage(): StageCapture;
+  /** Closes the sheet of the phone layout after a selection in it (design 2.8). */
+  closeSheet(): void;
 }

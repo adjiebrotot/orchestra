@@ -53,7 +53,6 @@ export const LIBRARY_TEXTS = {
   missing: 'No music is at this link. It can be private or deleted.',
   sessionEnded: 'Your session ended. Sign in again.',
   serverFailed: 'The server did not answer. Try again.',
-  closeDialog: 'Close the dialog',
 } as const;
 
 /**

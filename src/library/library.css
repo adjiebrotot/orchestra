@@ -1,0 +1,466 @@
+/* The library screens of design 10.2, from docs/prototype/library.html with the tokens of 2.8. The
+   chunk `library` loads this file, so the inline CSS of index.html does not grow (10.10). */
+
+svg.fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* The library takes the place of the demo list in the tab "Music". Only its list scrolls, and the
+   buttons stay below it. */
+.library {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.library > .list {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 240, 220, 0.18) transparent;
+}
+
+/* The head row: the disc with the first letter of the name, the name, and "Account". */
+.library-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 2px 8px 10px;
+  border-bottom: 1px solid var(--line-faint);
+}
+
+.avatar {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.library-head .who {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+}
+
+.text-button {
+  min-width: 0;
+  min-height: var(--target-compact);
+  padding: 0 8px;
+  gap: 4px;
+  grid-auto-flow: column;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.text-button:hover {
+  color: var(--text);
+}
+
+.text-button svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* A row of the library: the row button and the menu button are two controls, so the menu
+   button is a sibling of the row and stands over its right end. */
+.piece {
+  position: relative;
+}
+
+.piece .demo {
+  padding-right: 46px;
+}
+
+.piece .more {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  translate: 0 -50%;
+  min-width: var(--target-compact);
+  min-height: var(--target-compact);
+  width: var(--target-compact);
+  height: var(--target-compact);
+  color: var(--text-dim);
+}
+
+.piece .more:hover,
+.piece .more[aria-expanded='true'] {
+  color: var(--text);
+  background: var(--line);
+}
+
+/* The text field of "Rename" takes the place of the title. */
+.rename {
+  grid-column: text;
+  height: 28px;
+  padding: 0 8px;
+  font-size: 13px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+}
+
+/* The row of an upload that runs: a dim row with a line that moves. */
+.uploading .demo {
+  color: var(--text-dim);
+  cursor: default;
+}
+
+.uploading .demo::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 3px;
+  height: 2px;
+  border-radius: 1px;
+  background: linear-gradient(to right, var(--accent) 40%, var(--track) 40%) 0 0 / 250% 100%;
+  animation: upload-line 1.2s linear infinite;
+}
+
+@keyframes upload-line {
+  to {
+    background-position: -150% 0;
+  }
+}
+
+/* The load state, the signed-out state, and the empty state. */
+.library .empty {
+  flex: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 10px;
+  padding: 16px 12px;
+  text-align: center;
+}
+
+.library .empty svg {
+  width: 28px;
+  height: 28px;
+  color: var(--accent);
+}
+
+.library .empty h3 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.library .empty p {
+  margin: 0;
+  max-width: 250px;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-dim);
+}
+
+.library .file-picker {
+  display: grid;
+  gap: 8px;
+}
+
+.library .file-button {
+  min-height: var(--target);
+}
+
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--text-dim);
+}
+
+/* A menu: the row menu and the account menu, after the menu button pattern. */
+.menu {
+  position: fixed;
+  z-index: 5;
+  min-width: 208px;
+  padding: 6px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+
+.menu-head {
+  padding: 6px 10px 8px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--line-faint);
+  font-size: 13px;
+}
+
+.menu-head small {
+  display: block;
+  color: var(--text-dim);
+  font-size: 12px;
+}
+
+.menu-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: var(--target-compact);
+  padding: 0 10px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.menu-item svg {
+  width: 16px;
+  height: 16px;
+  color: var(--text-dim);
+}
+
+.menu-item.danger,
+.menu-item.danger svg {
+  color: var(--danger);
+}
+
+.menu hr {
+  border: 0;
+  border-top: 1px solid var(--line-faint);
+  margin: 4px 0;
+}
+
+/* The three kinds of button with a text: the main action in gold, a plain action with a line,
+   and a red action that deletes. */
+.button-primary,
+.button-line,
+.button-danger {
+  min-height: var(--target-compact);
+  padding: 0 14px;
+  gap: 6px;
+  grid-auto-flow: column;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.button-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.button-primary:hover {
+  background: var(--accent-strong);
+}
+
+.button-primary[disabled] {
+  background: rgba(255, 240, 220, 0.12);
+  color: var(--text-dim);
+  cursor: default;
+}
+
+.button-line {
+  border: 1px solid var(--line);
+}
+
+.button-line[disabled] {
+  color: var(--text-dim);
+  cursor: default;
+}
+
+.button-danger {
+  border: 1px solid var(--danger);
+  color: var(--danger);
+}
+
+.button-danger:hover {
+  background: rgba(224, 121, 106, 0.12);
+}
+
+/* The dialogs of the library: the parts of the body stand in a grid. */
+.library-dialog .modal-body {
+  display: grid;
+  gap: 16px;
+  padding: 16px 20px 20px;
+}
+
+.modal.wide {
+  width: min(520px, calc(100vw - 32px));
+}
+
+.library-dialog .modal-body p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 19px;
+  color: var(--text-dim);
+}
+
+.library-dialog .modal-body a {
+  color: var(--accent);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* The buttons of the sign-in dialog: the mark at the left, and the text in the middle. */
+.provider {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 44px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid var(--line);
+  background: rgba(255, 240, 220, 0.04);
+}
+
+.provider svg {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 18px;
+  height: 18px;
+  stroke: none;
+}
+
+.provider .github {
+  fill: var(--github-mark);
+}
+
+.provider.dev {
+  border-style: dashed;
+  color: var(--text-dim);
+  font-weight: 400;
+}
+
+.rule-text {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.rule-text::before,
+.rule-text::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+/* A field with its label and its help line. */
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field > label,
+.field > .label {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.text-input {
+  width: 100%;
+  min-height: var(--target-compact);
+  padding: 6px 10px;
+  font-size: 13px;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+}
+
+.text-input:focus-visible {
+  outline-offset: 0;
+}
+
+.input-row {
+  display: flex;
+  gap: 8px;
+}
+
+.input-row .text-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.check input {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.status-text {
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+/* The share image of a piece, 1200 × 630, with its button. */
+.share-image {
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 12px;
+  align-items: center;
+}
+
+.share-image .preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg-overlay);
+}
+
+.share-image .button-line {
+  justify-self: start;
+}
+
+@media (max-width: 699px) {
+  .modal.wide {
+    width: calc(100vw - 16px);
+  }
+
+  .share-image {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (pointer: coarse), (max-width: 699px) {
+  .provider {
+    min-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uploading .demo::after {
+    animation: none;
+  }
+}

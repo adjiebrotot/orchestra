@@ -1245,8 +1245,8 @@ export class App {
         pageTitle: page,
         name: source.title,
         bytes: source.bytes,
-        score: source.score,
-        scoreSize: this.#sectionSize,
+        score: source.score?.score ?? null,
+        scoreSize: source.score?.size ?? this.#sectionSize,
       },
       playWhenReady,
     );
