@@ -17,6 +17,7 @@ export const CONTROL_KEYS = {
   volume: { text: '↑ ↓', shortcuts: 'ArrowUp ArrowDown' },
   camera: { text: 'C', shortcuts: 'C' },
   noteLights: { text: 'N', shortcuts: 'N' },
+  sheet: { text: 'S', shortcuts: 'S' },
   fullScreen: { text: 'F', shortcuts: 'F' },
 } as const satisfies Readonly<Record<string, ControlKey>>;
 

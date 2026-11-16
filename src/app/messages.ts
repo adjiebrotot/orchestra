@@ -13,6 +13,9 @@ export const LOAD_FAILURE_TEXT = 'The instruments did not load. Check the connec
  */
 export const PLAY_FAILURE_TEXT = 'An error stopped the music. Try again.';
 
+/** The message of the chunk of the sheet music that did not load (design 11.6). */
+export const SHEET_FAILURE_TEXT = 'The score did not load. Check the connection.';
+
 /**
  * The line about the app above the full-page message of a browser with no WebGL2, below the name
  * "Pawchestra" (design 2.8).
@@ -29,15 +32,16 @@ export const RETRY_TEXT = 'Try again';
 /**
  * The kind of a failure: `file` for a demo file that did not load (design 2.2), `load` for the
  * audio module or the samples of a piece, and `play` for an audio failure that no load reports,
- * for example during play (design 6.8).
+ * for example during play (design 6.8), and `sheet` for the chunk of the sheet music (11.6).
  */
-export type Failure = 'file' | 'load' | 'play';
+export type Failure = 'file' | 'load' | 'play' | 'sheet';
 
 /** The message text of each kind of failure (design 2.8). */
 const FAILURE_TEXTS = {
   file: FILE_FAILURE_TEXT,
   load: LOAD_FAILURE_TEXT,
   play: PLAY_FAILURE_TEXT,
+  sheet: SHEET_FAILURE_TEXT,
 } as const satisfies Readonly<Record<Failure, string>>;
 
 /** A message at the bottom center of the page (design 2.8). */

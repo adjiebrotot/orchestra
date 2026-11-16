@@ -24,6 +24,8 @@ export interface BarActions {
   readonly onCamera: () => void;
   /** A click on the "Note lights" toggle (design 2.8). */
   readonly onNoteLights: () => void;
+  /** A click on the "Sheet music" toggle (design 11.6). */
+  readonly onSheet: () => void;
   readonly onResetView: () => void;
   readonly onFullScreen: () => void;
   readonly onDrawer: () => void;
@@ -54,6 +56,8 @@ interface BarView {
   readonly cinematicCamera: boolean;
   /** True while the note lights show: the "Note lights" toggle is on (design 2.8). */
   readonly noteLights: boolean;
+  /** True while the sheet music shows: the "Sheet music" toggle is on (design 11.6). */
+  readonly sheet: boolean;
   readonly fullScreen: boolean;
   readonly drawerOpen: boolean;
   /** False while the bar hides during play (design 2.3). */
@@ -165,8 +169,9 @@ function createButtonText(text: string): HTMLElement {
 /**
  * The bar at the bottom (design 2.3, 2.8). From left to right: play or pause, the current time,
  * the seek bar, the duration, the speed menu, mute, the volume slider, "Cinematic camera", "Note
- * lights", "Reset view", full screen, and the drawer button. A bar narrower than 900 px shows no
- * "Note lights" toggle, because it has no room: the setting of the drawer does the same.
+ * lights", "Sheet music", "Reset view", full screen, and the drawer button. A bar narrower than
+ * 900 px shows no "Note lights" and no "Sheet music", because it has no room: the settings of the
+ * drawer do the same.
  */
 export class Bar {
   readonly element: HTMLElement;
@@ -181,6 +186,7 @@ export class Bar {
   readonly #volume: HTMLInputElement;
   readonly #camera: HTMLButtonElement;
   readonly #noteLights: HTMLButtonElement;
+  readonly #sheet: HTMLButtonElement;
   readonly #reset: HTMLButtonElement;
   readonly #fullScreen: HTMLButtonElement;
   readonly #fullScreenIcon: SVGSVGElement;
@@ -263,6 +269,11 @@ export class Bar {
     this.#noteLights.append(createIcon('note-lights'));
     this.#noteLights.addEventListener('click', actions.onNoteLights);
 
+    this.#sheet = createButton('sheet-toggle', 'Sheet music');
+    this.#sheet.setAttribute('aria-pressed', 'false');
+    this.#sheet.append(createIcon('sheet-music'));
+    this.#sheet.addEventListener('click', actions.onSheet);
+
     this.#reset = createButton('reset', 'Reset view');
     this.#reset.append(createIcon('reset-view'), createButtonText('Reset view'));
     this.#reset.addEventListener('click', actions.onResetView);
@@ -293,6 +304,7 @@ export class Bar {
     this.#addTooltip(this.#volume, CONTROL_KEYS.volume);
     this.#addTooltip(this.#camera, CONTROL_KEYS.camera);
     this.#addTooltip(this.#noteLights, CONTROL_KEYS.noteLights);
+    this.#addTooltip(this.#sheet, CONTROL_KEYS.sheet);
     this.#addTooltip(this.#reset, null);
     this.#addTooltip(this.#fullScreen, CONTROL_KEYS.fullScreen);
     this.#addTooltip(this.#drawer, null);
@@ -307,6 +319,7 @@ export class Bar {
       this.#volume,
       this.#camera,
       this.#noteLights,
+      this.#sheet,
       this.#reset,
       this.#fullScreen,
       this.#drawer,
@@ -407,8 +420,9 @@ export class Bar {
   /**
    * Moves the speed menu, the volume slider, "Reset view", and full screen into the "Playback"
    * group of the settings on a phone, or back into the bar (design 2.8). "Cinematic camera" stays
-   * in the bar, and `ui.css` hides "Note lights" on a phone. The page has one control of each kind, so the two places never differ. In the
-   * group, each control has a visible label.
+   * in the bar, and `ui.css` hides "Note lights" and "Sheet music" on a phone. The page has one
+   * control of each kind, so the two places never differ. In the group, each control has a
+   * visible label.
    *
    * @param slots The places of the "Playback" group, or `null` for the bar.
    */
@@ -420,7 +434,7 @@ export class Bar {
     } else {
       this.#length.after(this.#speed);
       this.#mute.after(this.#volume);
-      this.#noteLights.after(this.#reset, this.#fullScreen);
+      this.#sheet.after(this.#reset, this.#fullScreen);
     }
   }
 
@@ -489,6 +503,7 @@ export class Bar {
 
     setAttribute(this.#camera, 'aria-pressed', String(view.cinematicCamera));
     setAttribute(this.#noteLights, 'aria-pressed', String(view.noteLights));
+    setAttribute(this.#sheet, 'aria-pressed', String(view.sheet));
 
     setAttribute(
       this.#fullScreen,

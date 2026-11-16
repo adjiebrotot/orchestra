@@ -901,11 +901,12 @@ body.is-ui-hidden .drawer * {
   }
 }
 
-/* A bar narrower than 900 px has no room for the toggle of the note lights: at 700 px with touch,
-   it put the drawer button outside the bar. The setting "Note lights" of the drawer does the same
-   (design 2.8). */
+/* A bar narrower than 900 px has no room for the toggles of the note lights and the sheet music:
+   at 700 px with touch, they put the drawer button outside the bar. The settings "Note lights"
+   and "Sheet music" of the drawer do the same (design 2.8, 11.6). */
 @media (max-width: 899px) {
-  .bar .note-lights-toggle {
+  .bar .note-lights-toggle,
+  .bar .sheet-toggle {
     display: none;
   }
 }
@@ -1055,10 +1056,11 @@ input[type='range']:disabled::-moz-range-thumb {
   background: var(--panel);
 }
 
-/* The icon of the cinematic camera or of the note lights is in the accent color while its toggle
-   is on (design 2.8). */
+/* The icon of the cinematic camera, the note lights, or the sheet music is in the accent color
+   while its toggle is on (design 2.8, 11.6). */
 .camera[aria-pressed='true'],
-.note-lights-toggle[aria-pressed='true'] {
+.note-lights-toggle[aria-pressed='true'],
+.sheet-toggle[aria-pressed='true'] {
   color: var(--accent);
 }
 

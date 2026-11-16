@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { stageCover } from './stage-cover.ts';
 
-const CLOSED = { phone: false, drawerOpen: false, height: 900, noteLights: 0 } as const;
+const CLOSED = { phone: false, drawerOpen: false, height: 900, strip: 0 } as const;
 
 describe('stageCover (design 2.8)', () => {
   it('covers nothing while the drawer is closed', () => {
@@ -16,7 +16,7 @@ describe('stageCover (design 2.8)', () => {
   });
 
   it('moves the frame up above the sheet of a phone', () => {
-    const sheet = { phone: true, drawerOpen: true, height: 844, noteLights: 0 };
+    const sheet = { phone: true, drawerOpen: true, height: 844, strip: 0 };
     expect(stageCover(sheet).right).toBe(0);
     expect(stageCover(sheet).lift).toBeCloseTo(0.3 * 844 - 20, 9);
   });

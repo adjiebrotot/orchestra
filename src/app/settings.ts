@@ -63,6 +63,15 @@ export const NOTE_LIGHTS_OPTIONS = [
   { value: 'on', label: 'On' },
 ] as const satisfies readonly SettingOption<NoteLightsSetting>[];
 
+/** The value of the setting "Sheet music": the sheet music shows or not (design 11.6). */
+export type SheetSetting = 'off' | 'on';
+
+/** The buttons of the setting "Sheet music", in order (design 11.6). */
+export const SHEET_OPTIONS = [
+  { value: 'off', label: 'Off' },
+  { value: 'on', label: 'On' },
+] as const satisfies readonly SettingOption<SheetSetting>[];
+
 /**
  * The value of the setting "Fur strands": the fur shells of the bodies of a close shot follow the
  * tier, show, or hide (design 2.8, 4.5).
@@ -95,6 +104,7 @@ export const SETTING_HELP = {
   fur: 'Draws the strands of the fur on the animals of a close shot. Auto draws them only at the high quality.',
   noteLights:
     'Shows the notes of each seat as lights at the bottom of the page. Each family of instruments has its color.',
+  sheet: 'Shows the score of the music above the bar.',
   sectionSize:
     'The number of animals in the strings and the choir. Auto gives full sections to an orchestral file.',
   quality:

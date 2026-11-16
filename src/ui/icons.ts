@@ -47,6 +47,9 @@ const ICONS = {
   // Three notes of a roll below a spark for "Note lights" (design 2.8).
   'note-lights':
     '<path d="M3.5 10.5h7M8 15h9.5M4.5 19.5h7"/><path d="M17 3c.45 2.2 1.55 3.3 3.75 3.75C18.55 7.2 17.45 8.3 17 10.5c-.45-2.2-1.55-3.3-3.75-3.75C15.45 6.3 16.55 5.2 17 3z"/>',
+  // Three staff lines with one note for "Sheet music" (design 11.6).
+  'sheet-music':
+    '<path d="M3 7h18M3 12h18M3 17h18"/><ellipse cx="9.5" cy="17" rx="2.6" ry="1.9" fill="currentColor"/><path d="M12.1 17V5.5l5 1.5v3"/>',
   'full-screen':
     '<path d="M4 8.5V4h4.5M4 4l5.5 5.5M20 8.5V4h-4.5M20 4l-5.5 5.5M4 15.5V20h4.5M4 20l5.5-5.5M20 15.5V20h-4.5M20 20l-5.5-5.5"/>',
   'exit-full-screen':

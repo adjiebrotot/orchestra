@@ -5,6 +5,7 @@ import type {
   FurSetting,
   NoteLightsSetting,
   QualitySetting,
+  SheetSetting,
 } from '../app/settings.ts';
 import type { SectionSize } from '../score/types.ts';
 import { CLOSE_CREDITS_LABEL, CREDITS_TEXT, licensesUrl } from '../app/credits.ts';
@@ -58,6 +59,8 @@ interface UiActions extends BarActions {
   readonly onSeatFlag: (seatIndex: number, flag: SeatFlag) => void;
   /** A click on a button of the setting "Note lights". */
   readonly onNoteLightsSetting: (noteLights: NoteLightsSetting) => void;
+  /** A click on a button of the setting "Sheet music". */
+  readonly onSheetSetting: (sheet: SheetSetting) => void;
   /** A click on a button of the setting "Section size". */
   readonly onSectionSize: (size: SectionSize) => void;
   /** A click on a button of the setting "Quality". */
@@ -177,6 +180,7 @@ export class Ui {
     this.drawer.addTab('seats', 'Seats', this.seatList.element);
     this.settings = new Settings(
       actions.onNoteLightsSetting,
+      actions.onSheetSetting,
       actions.onSectionSize,
       actions.onQuality,
       actions.onFur,
@@ -323,6 +327,16 @@ export class Ui {
    * @param strip The strip, `NoteLights.element`.
    */
   placeNoteLights(strip: HTMLElement): void {
+    this.#parent.insertBefore(strip, this.titleCard.element);
+  }
+
+  /**
+   * Puts the strip of the sheet music on the page, below each other part of the UI (design
+   * 11.6). The chunk `sheet` loads at the first use, so the app gives the strip here.
+   *
+   * @param strip The strip, `SheetMusic.element`.
+   */
+  placeSheet(strip: HTMLElement): void {
     this.#parent.insertBefore(strip, this.titleCard.element);
   }
 

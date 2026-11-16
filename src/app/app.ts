@@ -17,6 +17,7 @@ import { CINEMA_ASPECT } from '../shots/view.ts';
 import type { Score, SectionSize } from '../score/types.ts';
 import { focusKindOf, keepKeysAfterClick } from '../ui/dom.ts';
 import type { NoteLights } from '../ui/note-lights.ts';
+import type { SheetMusic } from '../sheet/sheet.ts';
 import { Ui } from '../ui/ui.ts';
 import { playWithSilentSwitch, warmAudioOutput } from './audio-session.ts';
 import { DEFAULT_SPEED, DEFAULT_VOLUME, uiShown, volumeGain } from './bar-rules.ts';
@@ -71,6 +72,7 @@ import type {
   FurSetting,
   NoteLightsSetting,
   QualitySetting,
+  SheetSetting,
   TierWatch,
 } from './settings.ts';
 import { SystemMedia } from './system-media.ts';
@@ -291,6 +293,16 @@ export class App {
   #noteLights: NoteLights | null = null;
   /** True after the start of the load of the module of the note lights. */
   #noteLightsAsked = false;
+  /** The value of the setting "Sheet music" (design 11.6). */
+  #sheetSetting: SheetSetting = 'off';
+  /** The sheet music, or `null` until the chunk `sheet` loads at the first use (design 11.6). */
+  #sheet: SheetMusic | null = null;
+  /** True after the start of the load of the chunk `sheet`. */
+  #sheetAsked = false;
+  /** True after the chunk `sheet` did not load: "Try again" loads it again. */
+  #sheetFailed = false;
+  /** The bytes of the piece that the sheet music shows, or `null` for none. */
+  #sheetBytes: Uint8Array | null = null;
   /** The time of the last drawn frame, in milliseconds, or `null` before the first. */
   #lastDrawMs: number | null = null;
   /** The times of the drawn frames of the last {@link FPS_WINDOW_MS}, in milliseconds. */
@@ -404,6 +416,12 @@ export class App {
         onNoteLightsSetting: (noteLights) => {
           this.#setNoteLights(noteLights);
         },
+        onSheet: () => {
+          this.#setSheet(this.#sheetSetting === 'on' ? 'off' : 'on');
+        },
+        onSheetSetting: (sheet) => {
+          this.#setSheet(sheet);
+        },
         onSectionSize: (size) => {
           this.#setSectionSize(size);
         },
@@ -421,7 +439,9 @@ export class App {
         },
         onRetry: () => {
           this.#message = null;
-          if (this.#failedFile !== null) {
+          if (this.#sheetFailed) {
+            this.#setSheet('on');
+          } else if (this.#failedFile !== null) {
             this.#selectDemo(this.#failedFile);
           } else if (this.#piece?.samples === 'failed') {
             this.#retry(this.#piece);
@@ -527,6 +547,8 @@ export class App {
       this.#changeCamera('toggle');
     } else if (action === 'note-lights') {
       this.#toggleNoteLights();
+    } else if (action === 'sheet') {
+      this.#setSheet(this.#sheetSetting === 'on' ? 'off' : 'on');
     } else if (action === 'mute') {
       this.#toggleMute();
     } else if (action === 'volume-up' || action === 'volume-down') {
@@ -550,6 +572,7 @@ export class App {
     const auto = autoLabels(this.#piece?.score.orchestral ?? null, this.#tierWatch.tier, tier);
     this.#ui.settings.show(
       this.#noteLightsSetting,
+      this.#sheetSetting,
       this.#sectionSize,
       this.#quality,
       this.#fur,
@@ -573,6 +596,10 @@ export class App {
    */
   #setNoteLights(setting: NoteLightsSetting): void {
     this.#noteLightsSetting = setting;
+    // The sheet music takes the place of the note lights (design 11.6).
+    if (setting === 'on' && this.#sheetSetting === 'on') {
+      this.#setSheet('off');
+    }
     this.#applySettings();
     this.#noteLights?.setShown(setting === 'on');
     if (setting === 'off' || this.#noteLightsAsked) {
@@ -594,6 +621,66 @@ export class App {
         this.#applySettings();
         reportError(error);
       });
+  }
+
+  /**
+   * Shows or hides the sheet music (design 11.6): the toggle of the bar, the key S, the setting,
+   * and the button "Close the score". The strip takes the place of the note lights, so a change
+   * to one turns the other off. The first use loads the chunk `sheet`, so that the first
+   * download does not hold it, and a failed load shows the message with "Try again".
+   *
+   * @param setting The value of the setting "Sheet music".
+   */
+  #setSheet(setting: SheetSetting): void {
+    this.#sheetSetting = setting;
+    this.#sheetFailed = false;
+    if (setting === 'on' && this.#noteLightsSetting === 'on') {
+      this.#setNoteLights('off');
+    }
+    this.#applySettings();
+    this.#sheet?.setShown(setting === 'on');
+    if (setting === 'off' || this.#sheetAsked) {
+      return;
+    }
+
+    this.#sheetAsked = true;
+    import('../sheet/sheet.ts')
+      .then(({ SheetMusic: Sheet }) => {
+        const sheet = new Sheet(window, () => {
+          this.#setSheet('off');
+        });
+        this.#ui.placeSheet(sheet.element);
+        sheet.setShown(this.#sheetSetting === 'on');
+        this.#sheet = sheet;
+      })
+      .catch((error: Error) => {
+        // "Try again" loads the chunk again.
+        this.#sheetAsked = false;
+        this.#sheetSetting = 'off';
+        this.#sheetFailed = true;
+        this.#applySettings();
+        this.#message = failureMessage('sheet', performance.now() / 1000);
+        reportError(error);
+      });
+  }
+
+  /**
+   * Gives the sheet music the frame of a song time (design 11.6). A shown strip prepares the score
+   * of a new piece first, from the bytes that play.
+   *
+   * @param piece The current piece.
+   * @param songSec The song time that the bar shows, in seconds.
+   */
+  #drawSheet(piece: Piece, songSec: number): void {
+    const sheet = this.#sheet;
+    if (!sheet || this.#sheetSetting !== 'on') {
+      return;
+    }
+    if (this.#sheetBytes !== piece.bytes) {
+      this.#sheetBytes = piece.bytes;
+      sheet.setPiece(piece.bytes, this.#seatNames).catch(reportError);
+    }
+    sheet.draw({ songSec, flags: piece.flags });
   }
 
   /**
@@ -1309,11 +1396,12 @@ export class App {
         ? noteLightsHeight(piece.score.seats.length, this.#scene.height)
         : 0;
     this.#ui.showNoteLightsHeight(rollHeight);
+    const sheetHeight = this.#sheetSetting === 'on' ? (this.#sheet?.height ?? 0) : 0;
     const cover = stageCover({
       phone: this.#phone.matches,
       drawerOpen: drawer.open,
       height: this.#scene.height,
-      noteLights: rollHeight,
+      strip: rollHeight + sheetHeight,
     });
     // The sheet of a phone covers the first screen, so the stage does not need to clear it.
     const ring = this.#phone.matches && drawer.open ? null : this.#ui.firstScreen.ringBox;
@@ -1433,6 +1521,7 @@ export class App {
       volume: this.#volume,
       cinematicCamera: this.#cameraMode === 'cinematic',
       noteLights: this.#noteLightsSetting === 'on',
+      sheet: this.#sheetSetting === 'on',
       fullScreen: document.fullscreenElement !== null,
       drawerOpen: ui.drawer.open,
       shown: shown.bar,
@@ -1457,6 +1546,7 @@ export class App {
         audible: piece.audible,
         lit: started,
       });
+      this.#drawSheet(piece, songSec);
       if (this.#seatLevels.length !== piece.score.seats.length) {
         this.#seatLevels = new Float32Array(piece.score.seats.length);
       }
