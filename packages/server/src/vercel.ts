@@ -8,13 +8,7 @@ import type { AppEnv } from './app-env.ts';
 import { createAuth } from './auth.ts';
 import { openDatabase } from './db/client.ts';
 import { readEnv } from './env.ts';
-import { fileTemplate } from './page/template.ts';
-
-/**
- * The file of the template of the page of a link (design 10.4): the built `index.html`, which
- * `tools/vercel-output.ts` copies beside the bundle of the function.
- */
-export const TEMPLATE_FILE = 'index.html';
+import { fileTemplate, TEMPLATE_FILE } from './page/template.ts';
 
 /**
  * Makes the app of the function of the site on Vercel (design 10.11). It reads the settings with
