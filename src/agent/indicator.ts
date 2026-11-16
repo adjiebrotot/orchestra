@@ -118,7 +118,13 @@ export class AgentIndicator {
 
     this.#waiting = createElement('p', 'agent-waiting', AGENT_TEXTS.waiting);
     this.#waiting.hidden = true;
-    firstScreen.append(this.#waiting);
+    // The line stands right below the play button, above the status and the intro.
+    const button = firstScreen.firstElementChild;
+    if (button) {
+      button.after(this.#waiting);
+    } else {
+      firstScreen.append(this.#waiting);
+    }
   }
 
   /**
