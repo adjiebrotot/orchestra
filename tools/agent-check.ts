@@ -371,11 +371,19 @@ async function checkNoWebmcp(browser: Browser, url: string): Promise<void> {
  * @param base The base commit.
  */
 function checkSize(base: string): void {
-  execFileSync('pnpm', ['-s', 'build'], { cwd: ROOT, stdio: 'ignore' });
-  const output = execFileSync('node', ['tools/size.ts', '--base', base], {
-    cwd: ROOT,
-    encoding: 'utf8',
-  });
+  let output: string;
+  try {
+    execFileSync('pnpm', ['-s', 'build'], { cwd: ROOT, stdio: 'ignore' });
+    output = execFileSync('node', ['tools/size.ts', '--base', base], {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+  } catch (error) {
+    const first = (error instanceof Error ? error.message : String(error)).split('\n')[0] ?? '';
+    record('1. first download grows by at most 1 kB', false, `the size tool failed: ${first}`);
+    return;
+  }
   const line = output.split('\n').find((text) => text.includes('difference')) ?? '';
   const change = Number(line.replace(/[^\d-]/gu, '').replace(/^-$/u, '0') || '0');
   record('1. first download grows by at most 1 kB', change <= SIZE_GROWTH_BYTES, line.trim());
