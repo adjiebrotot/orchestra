@@ -122,9 +122,21 @@ function start(canvas: HTMLCanvasElement, scene: StageScene): void {
   // 2.2, 10.3). A change of the address shows its piece. It is no user gesture, so the first
   // screen waits for a click.
   window.addEventListener('popstate', () => {
-    openAddress(app);
+    // The hash `#library` only opens the library, and the piece stays (design 10.2).
+    if (!ACCOUNTS || !app.showHashPanel(location.hash)) {
+      openAddress(app).catch(reportError);
+    }
   });
-  openAddress(app);
+  // The library opens after the first piece shows, because a new piece clears the message of a
+  // failed sign-in.
+  const hash = location.hash;
+  openAddress(app)
+    .then(() => {
+      if (ACCOUNTS) {
+        app.showHashPanel(hash);
+      }
+    })
+    .catch(reportError);
   requestAnimationFrame(frame);
 }
 
@@ -134,12 +146,16 @@ function start(canvas: HTMLCanvasElement, scene: StageScene): void {
  * needs a user gesture.
  *
  * @param app The app.
+ * @returns A promise that resolves when the piece shows, or when its load stops.
  */
-function openAddress(app: App): void {
+async function openAddress(app: App): Promise<void> {
   app.setFilmAtPlay(filmFromHash(location.hash));
   const target = linkTarget(location.pathname, location.hash, import.meta.env.DEV, ACCOUNTS);
-  const opened = 'piece' in target ? app.openLink(target.piece) : app.select(target.file, false);
-  opened.catch(reportError);
+  if ('piece' in target) {
+    await app.openLink(target.piece);
+  } else {
+    await app.select(target.file, false);
+  }
 }
 
 // The deploy build counts the page views with Vercel Web Analytics. The script comes from the

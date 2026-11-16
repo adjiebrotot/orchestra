@@ -8,6 +8,7 @@ import type {
   SheetSetting,
 } from '../app/settings.ts';
 import type { SectionSize } from '../score/types.ts';
+import { ACCOUNTS } from '../app/accounts.ts';
 import { CLOSE_CREDITS_LABEL, CREDITS_TEXT, licensesUrl } from '../app/credits.ts';
 import { REPOSITORY_LABEL } from '../app/page-title.ts';
 import { DRAG_HINT_TEXT, TURN_HINT_TEXT } from '../app/camera-mode.ts';
@@ -26,6 +27,7 @@ import { FilePicker } from './file-picker.ts';
 import { FirstScreen } from './first-screen.ts';
 import { MessageBox } from './message-box.ts';
 import { ModalDialog } from './modal-dialog.ts';
+import { MusicSwitch } from './music-switch.ts';
 import { SeatList } from './seat-list.ts';
 import { Settings } from './settings.ts';
 import { Title } from './title.ts';
@@ -51,6 +53,10 @@ interface UiActions extends BarActions {
   readonly onSelectDemo: (id: DemoId) => void;
   /** A click on the row of the last file of the user. */
   readonly onSelectFile: () => void;
+  /** Each show of "Library" in the tab "Music" (design 10.2). */
+  readonly onLibrary: () => void;
+  /** A click on "Save to the library" of the row of the last file of the user (design 10.2). */
+  readonly onSaveFile: (button: HTMLButtonElement) => void;
   /** A click on "Next: {title}" of the end card. */
   readonly onNextDemo: () => void;
   /** A file that the user selected with the file button or dropped on the page. */
@@ -93,6 +99,8 @@ export class Ui {
   readonly message: MessageBox;
   readonly drawer: Drawer;
   readonly demoList: DemoList;
+  /** The switch "Demos" and "Library", or `null` in a build with no server (design 10.2). */
+  readonly musicSwitch: MusicSwitch | null = null;
   readonly seatList: SeatList;
   readonly settings: Settings;
   readonly credits = new Credits(licensesUrl(import.meta.env.BASE_URL));
@@ -166,14 +174,21 @@ export class Ui {
         this.bar.focusPlay();
       },
     });
-    this.demoList = new DemoList(actions.onSelectDemo, actions.onSelectFile);
-    // The file button stands below the demo list, because it also selects a piece (design 2.8).
-    this.drawer.addTab(
-      'demos',
-      'Music',
-      this.demoList.element,
-      new FilePicker(actions.onFile).element,
+    this.demoList = new DemoList(
+      actions.onSelectDemo,
+      actions.onSelectFile,
+      ACCOUNTS ? actions.onSaveFile : null,
     );
+    // The file button stands below the demo list, because it also selects a piece (design 2.8).
+    const demos = [this.demoList.element, new FilePicker(actions.onFile).element];
+    if (ACCOUNTS) {
+      // With the server, the switch "Demos" and "Library" stands at the top (design 10.2).
+      const musicSwitch = new MusicSwitch(demos, actions.onLibrary);
+      this.musicSwitch = musicSwitch;
+      this.drawer.addTab('demos', 'Music', musicSwitch.element, ...demos, musicSwitch.library);
+    } else {
+      this.drawer.addTab('demos', 'Music', ...demos);
+    }
     this.seatList = new SeatList(actions.onSeatFlag, this.tooltips, () => {
       this.drawer.focusTab('seats');
     });
@@ -314,10 +329,31 @@ export class Ui {
    * 2.8). The button "Select music" of the first screen uses it.
    */
   openDemoList(): void {
+    this.musicSwitch?.show('demos');
     this.drawer.showTab('demos');
     this.drawer.setOpen(true);
     this.demoList.element.scrollTop = 0;
     this.demoList.focusCurrent();
+  }
+
+  /**
+   * Opens the drawer at "Library" (design 10.2): the hash `#library`, and the return from a
+   * sign-in.
+   */
+  openLibrary(): void {
+    this.drawer.showTab('demos');
+    this.musicSwitch?.show('library');
+    this.drawer.setOpen(true);
+  }
+
+  /**
+   * Puts the library panel into its slot of the tab "Music" (design 10.2). The chunk `library`
+   * loads at the first show of "Library", so the app gives the panel here.
+   *
+   * @param panel The panel, `LibraryPanel.element`.
+   */
+  placeLibrary(panel: HTMLElement): void {
+    this.musicSwitch?.library.append(panel);
   }
 
   /**

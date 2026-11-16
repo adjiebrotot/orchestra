@@ -16,6 +16,9 @@ const STILL_LEVELS = [0.35, 0.55, 0.8, 0.6, 0.95, 0.7, 0.5, 0.65, 0.4] as const;
 /** The start of the name of the row of a file of the user (design 2.8). */
 const OWN_FILE_TEXT = 'Your file';
 
+/** The button of the row of a file of the user that uploads it (design 10.2). */
+const SAVE_FILE_TEXT = 'Save to the library';
+
 /** The current row of the list: a demo, the file of the user, or none. */
 export type DemoListRow = DemoId | 'file' | null;
 
@@ -29,10 +32,15 @@ export class DemoList {
   readonly #rows = new Map<DemoId, HTMLButtonElement>();
   /** The action of a click on the row of the file of the user. */
   readonly #onSelectFile: () => void;
+  /** The action of "Save to the library", or `null` in a build with no server. */
+  readonly #onSaveFile: ((button: HTMLButtonElement) => void) | null;
   /** The row of the last file of the user in the session, or `null` before the first file. */
   #fileRow: HTMLButtonElement | null = null;
-  /** The level meter, in the row of the current demo (design 2.8). */
-  readonly #meter: HTMLElement;
+  /**
+   * The level meter, in the row of the current piece (design 2.8). A row of the library takes it
+   * while the demo list has no current row (10.2).
+   */
+  readonly meter: HTMLElement;
   readonly #bars: HTMLElement[] = [];
   /** The scale of each bar that the DOM shows, so that a frame writes only a change. */
   readonly #shown = new Float32Array(METER_BARS).fill(-1);
@@ -42,18 +50,25 @@ export class DemoList {
    *
    * @param onSelect The action of a click on a row.
    * @param onSelectFile The action of a click on the row of the file of the user.
+   * @param onSaveFile The action of "Save to the library" with its button, or `null` in a build
+   *   with no server.
    */
-  constructor(onSelect: (id: DemoId) => void, onSelectFile: () => void) {
+  constructor(
+    onSelect: (id: DemoId) => void,
+    onSelectFile: () => void,
+    onSaveFile: ((button: HTMLButtonElement) => void) | null,
+  ) {
     this.#onSelectFile = onSelectFile;
+    this.#onSaveFile = onSaveFile;
     this.element = createElement('ul', 'list');
     this.element.setAttribute('aria-label', 'Music');
-    this.#meter = createElement('span', 'meter');
-    this.#meter.setAttribute('aria-hidden', 'true');
+    this.meter = createElement('span', 'meter');
+    this.meter.setAttribute('aria-hidden', 'true');
     for (const still of STILL_LEVELS) {
       const bar = createElement('span');
       bar.style.setProperty('--still', String(still));
       this.#bars.push(bar);
-      this.#meter.append(bar);
+      this.meter.append(bar);
     }
     for (const id of DEMO_IDS) {
       const demo = DEMOS[id];
@@ -95,7 +110,8 @@ export class DemoList {
 
   /**
    * Shows the row of the last file of the user at the top of the list, so that the file plays
-   * again after a demo (design 2.8). The row lives in memory only: the page stores no file.
+   * again after a demo (design 2.8). The row lives in memory only: the page stores no file. With
+   * the server, the button "Save to the library" below the row uploads the file (10.2).
    *
    * @param title The title of the file.
    * @param second The second line of the title, or '' for none.
@@ -112,11 +128,21 @@ export class DemoList {
       createElement('small', '', second),
     );
     row.addEventListener('click', this.#onSelectFile);
+    const parts: HTMLElement[] = [row];
+    const onSave = this.#onSaveFile;
+    if (onSave) {
+      const save = createButton('text-link save-file', '');
+      save.textContent = SAVE_FILE_TEXT;
+      save.addEventListener('click', () => {
+        onSave(save);
+      });
+      parts.push(save);
+    }
     if (this.#fileRow?.parentElement) {
-      this.#fileRow.parentElement.replaceChildren(row);
+      this.#fileRow.parentElement.replaceChildren(...parts);
     } else {
       const item = createElement('li');
-      item.append(row);
+      item.append(...parts);
       this.element.prepend(item);
     }
     this.#fileRow = row;
@@ -148,9 +174,9 @@ export class DemoList {
       row = this.#rows.get(current);
     }
     if (row) {
-      row.querySelector('.length')?.before(this.#meter);
+      row.querySelector('.length')?.before(this.meter);
     } else {
-      this.#meter.remove();
+      this.meter.remove();
     }
   }
 
@@ -164,8 +190,8 @@ export class DemoList {
    */
   showLevels(levels: Float32Array, started: boolean): void {
     const visibility = started ? '' : 'hidden';
-    if (this.#meter.style.visibility !== visibility) {
-      this.#meter.style.visibility = visibility;
+    if (this.meter.style.visibility !== visibility) {
+      this.meter.style.visibility = visibility;
     }
     for (const [i, bar] of this.#bars.entries()) {
       const scale = METER_FLOOR + (1 - METER_FLOOR) * (levels[i] ?? 0);

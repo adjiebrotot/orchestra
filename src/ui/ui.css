@@ -761,8 +761,9 @@ body:has(.camera[aria-pressed='true']) .title::before {
 
 /* While the drawer shows the demo list, "Select music" has nothing to open, so it goes. A wide
    window opens the drawer at the demo list at start (design 2.8). "Watch as a film" keeps the
-   height of the line, so that the first screen and the stage do not move. */
-body:has(.drawer:not([hidden]) #panel-demos:not([hidden]))
+   height of the line, so that the first screen and the stage do not move. The library in place
+   of the demo list keeps the button (10.2). */
+body:has(.drawer:not([hidden]) #panel-demos:not([hidden]) > .list:not([hidden]))
   .first-screen
   .select-piece:not(.watch-film) {
   display: none;
@@ -1334,6 +1335,25 @@ body.is-building #stage {
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
   font-size: 12px;
+}
+
+/* The switch "Demos" and "Library" at the top of the tab "Music" of a build with the server
+   (design 10.2). The slot of the library fills the rest of the tab, as the demo list does. */
+.music-switch {
+  flex: none;
+  margin: 2px 0 10px;
+}
+
+.library-slot {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* "Save to the library" below the row of the file of the user (design 10.2). */
+.save-file {
+  margin: -4px 0 6px 4px;
 }
 
 /* The file button below the demo list. It stays at the bottom of the drawer while the rows

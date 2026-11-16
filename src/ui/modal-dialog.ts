@@ -1,6 +1,9 @@
 import { createButton, createElement } from './dom.ts';
 import { createIcon } from './icons.ts';
 
+/** The label of the close button of a dialog of the library (design 10.2). */
+export const CLOSE_DIALOG_LABEL = 'Close the dialog';
+
 /** The dialogs of the page that are open now. */
 const openDialogs = new Set<HTMLDialogElement>();
 
