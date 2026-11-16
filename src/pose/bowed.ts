@@ -714,7 +714,7 @@ function yawOnNeck(
  * @param place The place of the instrument.
  * @param strings The strings at their posed place.
  * @param at The place on the target `fingerboard`: 0 at the nut, 1 at the end.
- * @param roll The roll, in radians.
+ * @param angle The roll, in radians.
  * @param out The hand. The function turns it in place.
  * @returns `out`.
  */
@@ -723,10 +723,10 @@ function rollOnNeck(
   place: InstrumentPlace,
   strings: StringsPlace,
   at: number,
-  roll: number,
+  angle: number,
   out: StopHand,
 ): StopHand {
-  return turnOnNeck(rig, place, strings, at, strings.axis, roll, out);
+  return turnOnNeck(rig, place, strings, at, strings.axis, angle, out);
 }
 
 /**
