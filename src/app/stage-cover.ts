@@ -8,22 +8,28 @@ interface CoverState {
   readonly drawerOpen: boolean;
   /** The height of the canvas, in CSS pixels. */
   readonly height: number;
-  /** True while the note lights show above the bar (design 2.8). */
-  readonly noteLights: boolean;
+  /** The height of the roll of the note lights above the bar, in CSS pixels, or 0 for none. */
+  readonly noteLights: number;
 }
 
-/** The limits of the height of the roll of the note lights, as `--note-lights-height` of `ui.css`. */
-const ROLL_HEIGHT = { min: 104, share: 0.2, max: 184 } as const;
+/**
+ * The height of the roll of the note lights (design 2.8): the height of the lane of one seat,
+ * the free height above and below the lanes for the lights, the least height, and the largest
+ * height as a share of the height of the window. All but the share are in CSS pixels.
+ */
+export const ROLL_HEIGHT = { lane: 14, pad: 36, min: 96, share: 0.36 } as const;
 
 /**
- * Gives the move of the frame up above the note lights (design 2.8): half of the height of their
- * roll, so that the stage stays in the middle of the free area above it.
+ * Gives the height of the roll of the note lights (design 2.8): one lane for each seat, up to a
+ * share of the height of the window. The lanes of a large orchestra are then lower.
  *
+ * @param seatCount The number of seats of the piece.
  * @param height The height of the window, in CSS pixels.
- * @returns The move up, in CSS pixels.
+ * @returns The height of the roll, in CSS pixels.
  */
-function noteLightsLift(height: number): number {
-  return Math.min(ROLL_HEIGHT.max, Math.max(ROLL_HEIGHT.min, ROLL_HEIGHT.share * height)) / 2;
+export function noteLightsHeight(seatCount: number, height: number): number {
+  const lanes = seatCount * ROLL_HEIGHT.lane + ROLL_HEIGHT.pad;
+  return Math.round(Math.max(ROLL_HEIGHT.min, Math.min(lanes, ROLL_HEIGHT.share * height)));
 }
 
 /**
@@ -36,7 +42,8 @@ function noteLightsLift(height: number): number {
  * @returns The cover.
  */
 export function stageCover(state: CoverState): FrameCover {
-  const lift = state.noteLights ? noteLightsLift(state.height) : 0;
+  // The stage stays in the middle of the free area above the roll.
+  const lift = state.noteLights / 2;
   if (state.phone) {
     return { right: 0, lift: state.drawerOpen ? sheetLift(state.height) : lift };
   }

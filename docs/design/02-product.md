@@ -392,13 +392,18 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     pieces" (7.3, 8.1), and an end card with the copyright line and "Third-party licenses"
     (`creditTexts()`). Each link opens a new tab, so that the music does not stop.
 - **Note lights**: the setting "Note lights" shows a roll of the notes of the piece in a strip
-  above the bar (`NoteLights` of `ui/note-lights.ts`). The time runs to the right, and the height
-  gives the key. The notes move to the left through a play line in `--accent`. A note that starts
-  throws sparks, and a held note has a flare and leaves embers (`sparkAt()`, `emberAt()` of
-  `app/note-lights.ts`).
-  - **Colors.** Each family of the orchestra has one color (`TONE_COLORS`). The first four are
-    the lane colors of the game (2.9). Many fur colors are near to each other, so they do not
-    tell the seats apart on the roll. A silent seat (6.6) is gray and gives no light.
+  above the bar (`NoteLights` of `ui/note-lights.ts`). Each seat has a lane, with the name of the
+  seat list at the left of its lane. The time runs to the right, and the keys of the seat give
+  the height of a note in its lane. The notes move to the left through a play line in `--accent`.
+  A note that starts throws sparks, and a held note has a flare and leaves embers (`sparkAt()`,
+  `emberAt()` of `app/note-lights.ts`).
+  - **Lanes.** One roll for all seats did not show the instrument of a note. The name of a seat
+    is bright while the seat plays. The roll has a lane of `ROLL_HEIGHT.lane` for each seat, up
+    to a share of the height of the window (`noteLightsHeight()`).
+  - **Colors.** Each family of the orchestra has one color (`TONE_COLORS`), so the lanes of a
+    family read as a group. The first four are the lane colors of the game (2.9). Many fur
+    colors are near to each other, so they do not tell the lanes apart. A silent seat (6.6) is
+    gray and gives no light.
   - **No state.** The song time alone gives each bar, spark, and ember, with seeded paths. Thus
     the lights follow a seek, a pause, and the speed. All players of a section give one note
     (`noteTrack()`), so the section size does not change the roll.

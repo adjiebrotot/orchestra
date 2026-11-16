@@ -106,6 +106,8 @@ export class Ui {
   #letterboxHeight = 0;
   /** The width of each side bar of the letterbox that the page shows, in CSS pixels. */
   #letterboxWidth = 0;
+  /** The height of the roll of the note lights that the page shows, in CSS pixels. */
+  #noteLightsHeight = 0;
 
   /**
    * Creates the UI and adds it to a parent element.
@@ -314,6 +316,23 @@ export class Ui {
    */
   placeNoteLights(strip: HTMLElement): void {
     this.#parent.insertBefore(strip, this.titleCard.element);
+  }
+
+  /**
+   * Gives the CSS the height of the roll of the note lights, `--note-lights-height` (design 2.8).
+   * The roll has one lane for each seat, so a new piece changes it. It writes the DOM only on a
+   * change.
+   *
+   * @param height The height of the roll, in CSS pixels, or 0 while the lights do not show.
+   */
+  showNoteLightsHeight(height: number): void {
+    if (height > 0) {
+      this.#noteLightsHeight = this.#showPixels(
+        '--note-lights-height',
+        this.#noteLightsHeight,
+        height,
+      );
+    }
   }
 
   /**

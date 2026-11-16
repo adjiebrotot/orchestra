@@ -64,7 +64,7 @@ export const NOTE_LIGHTS_OPTIONS = [
 /** The dim line below each setting, which explains its values (design 2.8). */
 export const SETTING_HELP = {
   noteLights:
-    'Shows the notes of the music as lights at the bottom of the page. Each family of instruments has its color.',
+    'Shows the notes of each seat as lights at the bottom of the page. Each family of instruments has its color.',
   sectionSize:
     'The number of animals in the strings and the choir. Auto gives full sections to an orchestral file.',
   quality:

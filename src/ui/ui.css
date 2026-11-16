@@ -43,8 +43,9 @@
   --title-top: 14px;
   /* The space between the bar and the bottom edge of the window. */
   --bar-gap: 12px;
-  /* The height of the roll of the note lights (design 2.8). */
-  --note-lights-height: clamp(104px, 20vh, 184px);
+  /* The height of the roll of the note lights (design 2.8). The app sets it for each piece,
+     because the roll has one lane for each seat (`noteLightsHeight()`). */
+  --note-lights-height: 160px;
   color-scheme: dark;
   font-family:
     system-ui,
@@ -164,8 +165,8 @@ body:not(:has(.camera[aria-pressed='true'])) #stage:active {
 }
 
 /* The note lights: a strip above the bar, with the roll of the notes on a canvas (design 2.8).
-   The pointer goes through it to the stage. A shade below the roll keeps the notes clear over
-   the floor of the stage. The strip fades in at the start of the piece. */
+   The pointer goes through it to the stage. A shade behind the roll keeps the notes and the seat
+   names clear over the floor of the stage. The strip fades in at the start of the piece. */
 .note-lights {
   /* The height of the bar and the two gaps around it. */
   --bar-zone: calc(var(--bar-gap) + 64px);
@@ -177,8 +178,8 @@ body:not(:has(.camera[aria-pressed='true'])) #stage:active {
   background: linear-gradient(
     to bottom,
     transparent,
-    rgba(11, 9, 8, 0.5) 32%,
-    var(--title-shade) 62%
+    rgba(11, 9, 8, 0.66) 44px,
+    var(--title-shade)
   );
   opacity: 0;
   pointer-events: none;
@@ -189,15 +190,16 @@ body:not(:has(.camera[aria-pressed='true'])) #stage:active {
   opacity: 1;
 }
 
-/* The roll fades out at its two ends, so that a note comes and goes with no hard edge. */
+/* The roll fades out at its right end, so that a note comes with no hard edge. The canvas fades
+   the passed notes at the seat names. */
 .note-lights canvas {
   position: absolute;
   left: 0;
   bottom: var(--bar-zone);
   width: 100%;
   height: var(--note-lights-height);
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 86%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 9%, #000 86%, transparent);
+  -webkit-mask-image: linear-gradient(to right, #000 86%, transparent);
+  mask-image: linear-gradient(to right, #000 86%, transparent);
   transition: translate 0.2s;
 }
 

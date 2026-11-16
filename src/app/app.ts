@@ -51,7 +51,7 @@ import { changedSeats, followAudibility, seatsAudible, toggleSeatFlag } from './
 import type { SeatFlag, SeatFlags } from './seat-flags.ts';
 import { playerCounts, seatRows } from './seat-text.ts';
 import { followSeek, shownSongTime } from './seek.ts';
-import { stageCover } from './stage-cover.ts';
+import { noteLightsHeight, stageCover } from './stage-cover.ts';
 import { PHONE_LAYOUT_QUERY } from './phone-layout.ts';
 import { planFileSteps, planScoreSteps } from './scene-plan.ts';
 import type { PlannedScore, ScoreScene } from './scene-plan.ts';
@@ -276,6 +276,8 @@ export class App {
   #frameRate: FrameRateSetting = 'auto';
   /** The value of the setting "Note lights" (design 2.8). */
   #noteLightsSetting: NoteLightsSetting = 'off';
+  /** The name of each seat of the current piece, for the lanes of the note lights (2.8). */
+  #seatNames: readonly string[] = [];
   /** The note lights, or `null` until their module loads at the first use (design 2.8). */
   #noteLights: NoteLights | null = null;
   /** True after the start of the load of the module of the note lights. */
@@ -1145,7 +1147,9 @@ export class App {
   #showSeats(piece: Piece): void {
     const { seats, soloist } = piece.score;
     const counts = playerCounts(piece.plan.players, seats.length);
-    this.#ui.seatList.show(seatRows(seats, counts, soloist));
+    const rows = seatRows(seats, counts, soloist);
+    this.#seatNames = rows.map((row) => row.name);
+    this.#ui.seatList.show(rows);
   }
 
   /**
@@ -1270,11 +1274,17 @@ export class App {
     this.#followTier(wallTime);
     this.#updateUi(wallTime);
     const drawer = this.#ui.drawer;
+    // The roll of the note lights has one lane for each seat (design 2.8).
+    const rollHeight =
+      piece && this.#noteLightsSetting === 'on'
+        ? noteLightsHeight(piece.score.seats.length, this.#scene.height)
+        : 0;
+    this.#ui.showNoteLightsHeight(rollHeight);
     const cover = stageCover({
       phone: this.#phone.matches,
       drawerOpen: drawer.open,
       height: this.#scene.height,
-      noteLights: this.#noteLightsSetting === 'on',
+      noteLights: rollHeight,
     });
     // The sheet of a phone covers the first screen, so the stage does not need to clear it.
     const ring = this.#phone.matches && drawer.open ? null : this.#ui.firstScreen.ringBox;
@@ -1412,6 +1422,7 @@ export class App {
       ui.demoList.showLevels(meterLevels(piece.meter, songSec, this.#meterLevels), started);
       this.#noteLights?.draw({
         score: piece.score,
+        names: this.#seatNames,
         songSec,
         audible: piece.audible,
         lit: started,

@@ -44,11 +44,9 @@ const SECTION_TONES = {
   'sound-only': 6,
 } as const satisfies Readonly<Record<SectionId, number>>;
 
-/** The lowest and the highest key of a track with no notes. */
-const EMPTY_KEYS = [60, 72] as const;
-
 /**
- * The notes of a piece for the note lights (design 2.8), sorted by their start. All players of a
+ * The notes of a piece for the note lights (design 2.8), sorted by their start. Each seat has a
+ * lane of its own in the roll, and the keys of the seat give the place of a note in the lane. All players of a
  * section play one note of the file, and the track holds that note one time. Thus the section size
  * does not change the lights.
  */
@@ -69,10 +67,12 @@ export interface NoteTrack {
   readonly seats: Uint16Array;
   /** The color of each note, as an index of {@link TONE_COLORS}. */
   readonly tones: Uint8Array;
-  /** The lowest key of the track. */
-  readonly lowPitch: number;
-  /** The highest key of the track. */
-  readonly highPitch: number;
+  /** The color of each seat, as an index of {@link TONE_COLORS}. */
+  readonly seatTones: Uint8Array;
+  /** The lowest key of each seat. A seat with no notes has the key 0. */
+  readonly seatLows: Uint8Array;
+  /** The highest key of each seat. A seat with no notes has the key 0. */
+  readonly seatHighs: Uint8Array;
 }
 
 /**
@@ -109,8 +109,10 @@ export function noteTrack(notes: readonly PlayerNote[], seats: readonly Seat[]):
     levels: new Float32Array(count),
     seats: new Uint16Array(count),
     tones: new Uint8Array(count),
+    seatTones: Uint8Array.from(seats, (seat) => SECTION_TONES[seat.section]),
+    seatLows: new Uint8Array(seats.length).fill(127),
+    seatHighs: new Uint8Array(seats.length),
   };
-  let [lowPitch, highPitch] = count > 0 ? [127, 0] : EMPTY_KEYS;
   let reach = 0;
   for (const [i, note] of kept.entries()) {
     reach = Math.max(reach, note.endSec);
@@ -120,11 +122,15 @@ export function noteTrack(notes: readonly PlayerNote[], seats: readonly Seat[]):
     track.pitches[i] = note.pitch;
     track.levels[i] = note.velocity / 127;
     track.seats[i] = note.seatIndex;
-    track.tones[i] = SECTION_TONES[seats[note.seatIndex]?.section ?? 'sound-only'];
-    lowPitch = Math.min(lowPitch, note.pitch);
-    highPitch = Math.max(highPitch, note.pitch);
+    track.tones[i] = track.seatTones[note.seatIndex] ?? 0;
+    const seat = note.seatIndex;
+    track.seatLows[seat] = Math.min(track.seatLows[seat] ?? 0, note.pitch);
+    track.seatHighs[seat] = Math.max(track.seatHighs[seat] ?? 0, note.pitch);
   }
-  return { ...track, lowPitch, highPitch };
+  for (const [seat, high] of track.seatHighs.entries()) {
+    track.seatLows[seat] = Math.min(track.seatLows[seat] ?? 0, high);
+  }
+  return track;
 }
 
 /**
@@ -173,10 +179,10 @@ export function firstNoteAfter(track: NoteTrack, timeSec: number): number {
   return firstPast(track.starts, track.count, timeSec, false);
 }
 
-/** The place of the play line in the roll, as a share of the width from the left. */
-const HEAD_SHARE = 0.3;
+/** The place of the play line in the lanes, as a share of their width from the left. */
+const HEAD_SHARE = 0.24;
 
-/** The song time that the width of the roll shows, in seconds, between the two speed limits. */
+/** The song time that the width of the lanes shows, in seconds, between the two speed limits. */
 const ROLL_SEC = 9;
 
 /** The lowest speed of the roll, in CSS pixels for each second of song time. */
@@ -186,11 +192,10 @@ const ROLL_SPEED_MIN = 70;
 const ROLL_SPEED_MAX = 170;
 
 /**
- * The left and the right end of a page of the roll with reduced motion, as shares of the width.
- * The roll fades out outside them (`.note-lights canvas` of `ui.css`), so the play line stays
- * clear of the fade.
+ * The left and the right end of a page of the roll with reduced motion, as shares of the width of
+ * the lanes. The roll fades out outside them, so the play line stays clear of the fade.
  */
-const PAGE_ENDS = [0.09, 0.86] as const;
+const PAGE_ENDS = [0.08, 0.84] as const;
 
 /** The place of the song time in the roll (design 2.8). */
 export interface RollView {
@@ -205,20 +210,22 @@ export interface RollView {
  * play line that stays in its place. With reduced motion, the roll shows one page of notes that
  * stays in its place, the play line moves across it, and the next page replaces it.
  *
- * @param width The width of the roll, in CSS pixels.
+ * @param left The x of the left end of the lanes, after the names of the seats, in CSS pixels.
+ * @param width The width of the roll with the names, in CSS pixels.
  * @param songSec The song time, in seconds.
  * @param still True with reduced motion.
  * @returns The play line and the speed. A time `t` is at `headX + (t - songSec) * speed`.
  */
-export function rollView(width: number, songSec: number, still: boolean): RollView {
-  const speed = Math.min(ROLL_SPEED_MAX, Math.max(ROLL_SPEED_MIN, width / ROLL_SEC));
+export function rollView(left: number, width: number, songSec: number, still: boolean): RollView {
+  const lanes = width - left;
+  const speed = Math.min(ROLL_SPEED_MAX, Math.max(ROLL_SPEED_MIN, lanes / ROLL_SEC));
   if (!still) {
-    return { headX: width * HEAD_SHARE, speed };
+    return { headX: left + lanes * HEAD_SHARE, speed };
   }
-  const [left, right] = PAGE_ENDS;
-  const pageSec = ((right - left) * width) / speed;
+  const [pageLeft, pageRight] = PAGE_ENDS;
+  const pageSec = ((pageRight - pageLeft) * lanes) / speed;
   const inPageSec = songSec - Math.floor(songSec / pageSec) * pageSec;
-  return { headX: left * width + inPageSec * speed, speed };
+  return { headX: left + pageLeft * lanes + inPageSec * speed, speed };
 }
 
 /** The life of a spark, in seconds of song time. */
