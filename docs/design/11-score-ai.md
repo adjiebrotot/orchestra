@@ -594,8 +594,8 @@ type AiErrorCode = 'no-key' | 'bad-key' | 'limit' | 'rate' | 'invalid' | 'servic
 - **Generate.** The server saves a valid result at once as a new private piece, with the origin
   `ai-generate` and the prompt as the note. The title and the composer come from `T:` and `C:`.
   Thus a result that cost tokens is never lost. `done` gives the piece, and the page plays it.
-  The limits of the library count again before the save, because another tab can add music
-  during the stream. A full library then gives the `error` event `full`.
+  The limits of the library count again in the transaction of the save (10.8), because another
+  tab can add music during the stream. A full library then gives the `error` event `full`.
 - **Edit.** `done` gives the new text of the draft, and the server saves nothing. The editor
   owns the draft.
 - **Bar range.** For the scope `bars`, the server sends the model the header and the systems of

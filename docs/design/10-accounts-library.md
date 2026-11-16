@@ -569,9 +569,12 @@ never has a password sign-in.
   counts them with one `INSERT ... ON CONFLICT` statement, and a refused request counts too. A
   save, a restore, and the delete of a revision count, and so do the save and the removal of an AI
   key. AI requests have their own limits (11.8). The count of the database also holds on a host
-  that starts many function instances. The checks of
-  `LIMITS.pieces` and `LIMITS.userBytes` and the insert are separate statements, so two uploads at
-  the same time can pass a limit by one piece.
+  that starts many function instances.
+- **Library limits.** `LIMITS.pieces` and `LIMITS.userBytes` count in the transaction of the
+  write: the upload and the save of a generated piece.
+  `lockLibrary()` of `limits.ts` first takes `pg_advisory_xact_lock` of the user, then counts.
+  Thus two parallel writes cannot both pass a limit, also on several instances. The lock has the
+  user id as its key, so two users do not wait for each other.
 - **Cross-site scripting.** The page writes each text of a user with `textContent` (`setText()`
   of `ui/dom.ts`), never as HTML. The server writes a title only through `escapeHtml()` (10.4).
   A warning text of the score engine holds a part of the score text (11.4), so the page never

@@ -15,7 +15,8 @@ import type { Db } from '../db/client.ts';
 import { piece, revision, user as userTable } from '../db/schema.ts';
 import { errorAnswer } from '../errors.ts';
 import { newPieceId } from '../ids.ts';
-import { pieceCount, uploadAllowed, userBytes, writeAllowed } from '../limits.ts';
+import type { LibraryLimit } from '../limits.ts';
+import { lockLibrary, uploadAllowed, writeAllowed } from '../limits.ts';
 import { cleanText } from '../text.ts';
 
 /** The schema of the body of `POST /api/pieces` (`PieceUpload`). */
@@ -151,22 +152,34 @@ export type FirstRevision = Pick<
   'kind' | 'origin' | 'note' | 'midi' | 'scoreText'
 >;
 
+/** The result of {@link insertPiece}: the row of the new piece, or the library limit it would pass. */
+export type InsertResult =
+  | { readonly ok: true; readonly row: PieceRow }
+  | { readonly ok: false; readonly limit: LibraryLimit };
+
 /**
- * Stores a new piece and its first revision in one transaction. The id has 60 random bits, so
- * two pieces get the same id almost never. Then the key of the table refuses the insert, and the
+ * Stores a new piece and its first revision in one transaction. The transaction first locks the
+ * library of the owner and checks `LIMITS.pieces` and `LIMITS.userBytes` (`lockLibrary()`, design
+ * 10.8), so two parallel inserts cannot both pass a limit. The id has 60 random bits, so two
+ * pieces get the same id almost never. Then the key of the table refuses the insert, and the
  * request fails with 500.
  *
  * @param db The database.
  * @param values The fields of the piece, with no id.
  * @param first The first revision: an upload, or a score of the AI (design 11.8).
- * @returns The row of the piece.
+ * @returns The row of the piece, or the limit that refused it.
  */
 export async function insertPiece(
   db: Db,
   values: Omit<typeof piece.$inferInsert, 'id'>,
   first: FirstRevision,
-): Promise<PieceRow> {
-  return db.transaction(async (tx) => {
+): Promise<InsertResult> {
+  const added = first.midi.length + Buffer.byteLength(first.scoreText ?? '', 'utf8');
+  return db.transaction(async (tx): Promise<InsertResult> => {
+    const limit = await lockLibrary(tx, values.ownerId, true, added);
+    if (limit) {
+      return { ok: false, limit };
+    }
     const rows = await tx
       .insert(piece)
       .values({ ...values, id: newPieceId() })
@@ -176,8 +189,24 @@ export async function insertPiece(
       throw new Error('The insert of the piece gave no row.');
     }
     await tx.insert(revision).values({ ...first, pieceId: row.id, number: 1 });
-    return row;
+    return { ok: true, row };
   });
+}
+
+/**
+ * Gives the answer 409 `limit` of a library limit (design 10.6).
+ *
+ * @param c The context of the request.
+ * @param limit The limit that refused the write.
+ * @returns The answer.
+ */
+export function limitAnswer(c: Context, limit: LibraryLimit): Response {
+  return errorAnswer(
+    c,
+    409,
+    'limit',
+    `The library has LIMITS.${limit} ${limit === 'pieces' ? 'pieces' : 'bytes'}.`,
+  );
 }
 
 /**
@@ -226,15 +255,9 @@ async function uploadPiece(c: Context<AppEnv>, db: Db): Promise<Response> {
       fileError: result.error,
     });
   }
-  if ((await pieceCount(db, user.id)) >= LIMITS.pieces) {
-    return errorAnswer(c, 409, 'limit', 'The library has LIMITS.pieces pieces.');
-  }
-  if ((await userBytes(db, user.id)) + midi.length > LIMITS.userBytes) {
-    return errorAnswer(c, 409, 'limit', 'The library has LIMITS.userBytes bytes.');
-  }
 
   const { title } = fileTitle(result.score.sequenceName, fileName);
-  const row = await insertPiece(
+  const inserted = await insertPiece(
     db,
     {
       ownerId: user.id,
@@ -247,8 +270,11 @@ async function uploadPiece(c: Context<AppEnv>, db: Db): Promise<Response> {
     },
     { kind: 'midi', origin: 'upload', midi },
   );
+  if (!inserted.ok) {
+    return limitAnswer(c, inserted.limit);
+  }
   c.header('Cache-Control', 'private, no-store');
-  return c.json(pieceDetail(row, user.id, user.publicName ?? null), 201);
+  return c.json(pieceDetail(inserted.row, user.id, user.publicName ?? null), 201);
 }
 
 /**

@@ -1,5 +1,6 @@
 import { count, eq, sql } from 'drizzle-orm';
 
+import { LIMITS } from '../../../src/library/api.ts';
 import type { Db } from './db/client.ts';
 import { piece, rateBucket, revision } from './db/schema.ts';
 
@@ -123,4 +124,41 @@ export async function revisionCount(db: Db, pieceId: string): Promise<number> {
     .from(revision)
     .where(eq(revision.pieceId, pieceId));
   return rows[0]?.revisions ?? 0;
+}
+
+/**
+ * The class id of the advisory lock of the library limits of one user (design 10.8). The second
+ * key of the lock is `hashtext()` of the user id, so two users do not wait for each other.
+ */
+const LIBRARY_LOCK = 4_177_012;
+
+/** A library limit that a new piece or a new revision would pass. */
+export type LibraryLimit = 'pieces' | 'userBytes';
+
+/**
+ * Locks the library of one user until the end of the transaction, and checks `LIMITS.pieces`
+ * and `LIMITS.userBytes` for a write (design 10.8). Call it in the transaction of the insert,
+ * before the insert. In READ COMMITTED, each count after the lock sees the rows of the writes
+ * before it, so two parallel writes cannot both pass a limit, also on several instances.
+ *
+ * @param tx The transaction of the write.
+ * @param userId The id of the user.
+ * @param newPiece True when the write adds a piece.
+ * @param added The bytes that the write adds: the MIDI bytes and the score text.
+ * @returns The limit that the write would pass, or `null` when the library has room.
+ */
+export async function lockLibrary(
+  tx: Db,
+  userId: string,
+  newPiece: boolean,
+  added: number,
+): Promise<LibraryLimit | null> {
+  await tx.execute(sql`select pg_advisory_xact_lock(${LIBRARY_LOCK}, hashtext(${userId}))`);
+  if (newPiece && (await pieceCount(tx, userId)) >= LIMITS.pieces) {
+    return 'pieces';
+  }
+  if ((await userBytes(tx, userId)) + added > LIMITS.userBytes) {
+    return 'userBytes';
+  }
+  return null;
 }

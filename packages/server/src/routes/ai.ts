@@ -326,8 +326,8 @@ function wholeCheck(answer: string): TextCheck {
  * saves a valid result at once as a new private piece with the origin `ai-generate` and the
  * description as its note, so a result that cost tokens is never lost. The session, the body,
  * and the limits of the library give a JSON error before the stream. The limits of the library
- * count again before the save, because the library can change during the stream: a full library
- * then gives the `error` event `full`.
+ * count again in the transaction of the save (`insertPiece()`), because the library can change
+ * during the stream: a full library then gives the `error` event `full`.
  *
  * @param c The context of the request.
  * @param env The settings of the server.
@@ -360,15 +360,8 @@ async function generate(c: Context<AppEnv>, env: ServerEnv, db: Db): Promise<Res
       if (!checked.ok) {
         return { type: 'error', code: 'invalid', problems: [...checked.problems], text };
       }
-      const added = checked.checked.midi.length + Buffer.byteLength(checked.checked.text);
-      if (
-        (await pieceCount(db, user.id)) >= LIMITS.pieces ||
-        (await userBytes(db, user.id)) + added > LIMITS.userBytes
-      ) {
-        return { type: 'error', code: 'full' };
-      }
       const header = readHeader(text).header;
-      const row = await insertPiece(
+      const inserted = await insertPiece(
         db,
         {
           ownerId: user.id,
@@ -387,7 +380,10 @@ async function generate(c: Context<AppEnv>, env: ServerEnv, db: Db): Promise<Res
           scoreText: checked.checked.text,
         },
       );
-      return { type: 'done', piece: pieceDetail(row, user.id, user.publicName ?? null) };
+      if (!inserted.ok) {
+        return { type: 'error', code: 'full' };
+      }
+      return { type: 'done', piece: pieceDetail(inserted.row, user.id, user.publicName ?? null) };
     },
   });
 }

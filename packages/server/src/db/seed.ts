@@ -21,7 +21,8 @@ export const SEED_USER = {
  * @param midi The bytes of the MIDI file.
  * @param fileName The name of the file, for the title.
  * @returns The id of the piece.
- * @throws Error when the file rules refuse the bytes.
+ * @throws Error when the file rules refuse the bytes, or when the library of the seed user is
+ *   full.
  */
 export async function seedPiece(db: Db, midi: Uint8Array, fileName: string): Promise<string> {
   const built = buildScore(midi, 'auto');
@@ -30,7 +31,7 @@ export async function seedPiece(db: Db, midi: Uint8Array, fileName: string): Pro
   }
 
   await db.insert(user).values(SEED_USER).onConflictDoNothing();
-  const row = await insertPiece(
+  const inserted = await insertPiece(
     db,
     {
       ownerId: SEED_USER.id,
@@ -43,5 +44,8 @@ export async function seedPiece(db: Db, midi: Uint8Array, fileName: string): Pro
     },
     { kind: 'midi', origin: 'upload', midi },
   );
-  return row.id;
+  if (!inserted.ok) {
+    throw new Error(`The library of the seed user has LIMITS.${inserted.limit}.`);
+  }
+  return inserted.row.id;
 }
