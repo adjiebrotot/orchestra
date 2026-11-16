@@ -141,7 +141,8 @@ name}" with no composer. A link with no piece for this user shows the default de
 message. The end card of a piece of a library shows only "Play again", as for a file (2.8).
 
 **Phone.** The library is in the sheet of the drawer, and a selection closes the sheet (2.8). A
-dialog fills the width. Each control keeps 44 px.
+dialog fills the width. Each control keeps 44 px, also the field of "Rename". Each text field has
+a font of 16 px on a touch screen, because Safari on iOS zooms the page into a smaller font.
 
 **Keyboard and accessibility.**
 
