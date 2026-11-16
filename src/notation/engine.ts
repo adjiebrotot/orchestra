@@ -8,6 +8,7 @@ import type {
   ScoreBar,
   ScoreElement,
   ScoreHeader,
+  ScoreLayout,
   ScoreNote,
   ScoreSystem,
   ScoreTune,
@@ -48,6 +49,12 @@ export interface ScoreRead {
   readonly problems: Problem[];
 }
 
+/** The result of {@link readLayout}: the layout, or `null` with the problems. */
+export interface LayoutRead {
+  readonly layout: ScoreLayout | null;
+  readonly problems: Problem[];
+}
+
 /** One bar of one voice line, with its voice, its index in the piece, and its line. */
 interface PlacedBar {
   readonly bar: BarText;
@@ -68,15 +75,34 @@ interface PlacedBar {
  * @returns The tune, or `null` with the problems of the syntax and of the bars.
  */
 export function readScore(text: string): ScoreRead {
+  const read = readLayout(text);
+  const layout = read.layout;
+  if (!layout) {
+    return { tune: null, problems: read.problems };
+  }
+  const { systems } = scoreLines(text);
+  const notes = soundingNotes(text, systems, placeBars(systems));
+  return { tune: { ...layout, notes }, problems: [] };
+}
+
+/**
+ * Reads the drawn part of a score text with `parseOnly()` of abcjs, as {@link readScore} does,
+ * with no sounding notes. The sheet music needs only this part for its cursor (design 11.6), and
+ * it takes half the time.
+ *
+ * @param text The score text.
+ * @returns The layout, or `null` with the problems of the syntax and of the bars.
+ */
+export function readLayout(text: string): LayoutRead {
   const { header } = readHeader(text);
   const { systems } = scoreLines(text);
   if (!header) {
-    return { tune: null, problems: [problem(1, 1, 'header', 'The header is not valid.')] };
+    return { layout: null, problems: [problem(1, 1, 'header', 'The header is not valid.')] };
   }
   const parsed = abcjs.parseOnly(text)[0];
   const syntax = syntaxProblems(parsed);
   if (syntax.length > 0) {
-    return { tune: null, problems: syntax };
+    return { layout: null, problems: syntax };
   }
 
   const placed = placeBars(systems);
@@ -95,14 +121,11 @@ export function readScore(text: string): ScoreRead {
     ...lengthProblems(header, placed, bars, sums),
   ];
   if (problems.length > 0) {
-    return { tune: null, problems };
+    return { layout: null, problems };
   }
 
   elements.sort((a, b) => a.voice - b.voice || a.startChar - b.startChar);
-  return {
-    tune: { header, bars, elements, notes: soundingNotes(text, systems, placed) },
-    problems,
-  };
+  return { layout: { header, bars, elements }, problems };
 }
 
 /**

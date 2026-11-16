@@ -1,5 +1,5 @@
 import type { Timeline } from '../score/timeline.ts';
-import type { CursorEntry, CursorPlace, ScoreTune } from './types.ts';
+import type { CursorEntry, CursorPlace, ScoreLayout } from './types.ts';
 
 /**
  * Gives each drawn note and rest its start and its end in song seconds (design 11.6). The place
@@ -8,11 +8,11 @@ import type { CursorEntry, CursorPlace, ScoreTune } from './types.ts';
  * Thus the cursor follows each tempo change of the sound, also for a played file whose notes are
  * not on the grid.
  *
- * @param tune The tune of the score text.
+ * @param tune The layout of the score text, or its tune.
  * @param timeline The timeline of the bytes that play.
  * @returns The entries, sorted by their start, then by their voice.
  */
-export function cursorTable(tune: ScoreTune, timeline: Timeline): CursorEntry[] {
+export function cursorTable(tune: ScoreLayout, timeline: Timeline): CursorEntry[] {
   const wholeTicks = timeline.ticksPerQuarter * 4;
   const seconds = (wholeNotes: number): number =>
     timeline.tempoMap.toSeconds(wholeNotes * wholeTicks);

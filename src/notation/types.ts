@@ -135,12 +135,16 @@ export interface ScoreNote {
   readonly startChar: number | null;
 }
 
-/** A score text after the reader: its header, its bars, its drawn elements, and its notes. */
-export interface ScoreTune {
+/** The drawn part of a score text after the reader: its header, its bars, and its elements. */
+export interface ScoreLayout {
   readonly header: ScoreHeader;
   readonly bars: readonly ScoreBar[];
   /** In the order of the voices, then of the text. */
   readonly elements: readonly ScoreElement[];
+}
+
+/** A score text after the reader: its layout and its sounding notes. */
+export interface ScoreTune extends ScoreLayout {
   readonly notes: readonly ScoreNote[];
 }
 
