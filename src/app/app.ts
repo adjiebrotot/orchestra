@@ -856,6 +856,7 @@ export class App {
       closeSheet: () => {
         this.#ui.closeSheetAfterSelection();
       },
+      loadEditor: () => import('../library/editor/editor.ts'),
     };
   }
 

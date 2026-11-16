@@ -1,0 +1,166 @@
+/* The score editor and the AI screens of design 11.7 and 11.8, from docs/prototype/library.html
+   with the tokens of 2.8. The chunk `editor` loads this file, and the chunk `library` gives the
+   buttons, the fields, and the dialogs (library.css). */
+
+.text-area {
+  width: 100%;
+  min-height: 84px;
+  padding: 6px 10px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 19px;
+  resize: vertical;
+  background: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+}
+
+.text-area:focus-visible {
+  outline-offset: 0;
+}
+
+.select {
+  height: var(--target-compact);
+  padding: 0 8px;
+  font-size: 13px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+}
+
+.field.grow {
+  flex: 1;
+}
+
+.link-button {
+  display: inline;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  font-size: inherit;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.link-button:hover {
+  background: transparent;
+  color: var(--accent-strong);
+}
+
+.form-error {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 19px;
+  border-left: 4px solid var(--danger);
+  border-radius: var(--radius-button);
+  background: rgba(224, 121, 106, 0.08);
+}
+
+.form-error[hidden] {
+  display: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 11px;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.chip.gold {
+  border-color: rgba(231, 180, 90, 0.5);
+  color: var(--accent);
+}
+
+/* The progress of an AI request. */
+.progress {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+  background: rgba(255, 240, 220, 0.03);
+}
+
+.progress[hidden] {
+  display: none;
+}
+
+.progress-bar {
+  height: 3px;
+  border-radius: 2px;
+  background: var(--track);
+  overflow: hidden;
+}
+
+.progress-bar span {
+  display: block;
+  width: 40%;
+  height: 100%;
+  background: var(--accent);
+  animation: ai-progress 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes ai-progress {
+  from {
+    translate: -100% 0;
+  }
+
+  to {
+    translate: 250% 0;
+  }
+}
+
+.progress-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.progress-row .spacer {
+  flex: 1;
+}
+
+/* One service in the dialog "AI keys". */
+.key-row {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+}
+
+.key-row .key-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.key-row .key-state {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-dim);
+}
+
+.key-row a {
+  justify-self: start;
+  font-size: 13px;
+  color: var(--accent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-bar span {
+    animation: none;
+  }
+}

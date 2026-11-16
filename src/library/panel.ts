@@ -32,6 +32,8 @@ import {
   nameField,
   textButton,
 } from './dialogs.ts';
+import type { AiState, EditorContext } from './editor/context.ts';
+import type { GenerateDialog, KeysDialog } from './editor/editor.ts';
 import type { CheckedFile, CheckedScore, LibraryHost, LibraryPiece } from './host.ts';
 import { libraryIcon } from './icons.ts';
 import './library.css';
@@ -41,6 +43,12 @@ import { LIBRARY_TEXTS, deleteText, moreText, uploadingText } from './texts.ts';
 
 /** The state of the panel: the load, a failed load, or the library of a user or of nobody. */
 type PanelState = 'loading' | 'failed' | 'signed-out' | 'signed-in';
+
+/** The screens of the chunk `editor` (design 10.10, 11.9). */
+interface EditorScreens {
+  readonly generate: GenerateDialog;
+  readonly keys: KeysDialog;
+}
 
 /**
  * Gives the second line of a row (design 10.2): "{Private or Public} · {MIDI file or Score}".
@@ -133,6 +141,8 @@ export class LibraryPanel {
   #current: string | null;
   /** The end of the running load. */
   #loaded: Promise<void>;
+  /** The load of the chunk `editor`, or `null` before the first use and after a failure. */
+  #screens: Promise<EditorScreens> | null = null;
 
   /**
    * Creates the panel and starts its load: the settings of the server and the user, then the list.
@@ -201,8 +211,21 @@ export class LibraryPanel {
     this.#uploadButton.addEventListener('click', () => {
       input.click();
     });
+    const aiButton = createButton('file-button', '');
+    aiButton.setAttribute('aria-haspopup', 'dialog');
+    aiButton.append(
+      libraryIcon('sparkle', 'file-icon'),
+      LIBRARY_TEXTS.makeWithAi,
+      tools.icon('chevron', 'chevron'),
+    );
+    aiButton.addEventListener('click', () => {
+      this.#withScreens((screens) => {
+        screens.generate.show(aiButton);
+      });
+    });
     this.#picker.append(
       this.#uploadButton,
+      aiButton,
       input,
       createElement('p', 'hint', LIBRARY_TEXTS.uploadHint),
     );
@@ -255,6 +278,11 @@ export class LibraryPanel {
     this.#accountMenu.addItem(LIBRARY_TEXTS.publicName, () => {
       this.#nameInput.value = this.#user?.publicName ?? '';
       this.#nameDialog.show(account);
+    });
+    this.#accountMenu.addItem(LIBRARY_TEXTS.aiKeys, () => {
+      this.#withScreens((screens) => {
+        screens.keys.show(account);
+      });
     });
     this.#accountMenu.addItem(LIBRARY_TEXTS.signOut, () => {
       this.#signOut().catch(reportError);
@@ -344,6 +372,65 @@ export class LibraryPanel {
         await this.#upload(file, checked);
       })
       .catch(reportError);
+  }
+
+  /**
+   * Runs an action with the screens of the chunk `editor`, which loads at the first use (design
+   * 10.10). A failed load shows the message of a server failure, and the next use loads again.
+   *
+   * @param action The action.
+   */
+  #withScreens(action: (screens: EditorScreens) => void): void {
+    if (!this.#screens) {
+      const context = this.#editorContext();
+      const load = this.#host.loadEditor().then((module) => ({
+        generate: new module.GenerateDialog(context),
+        keys: new module.KeysDialog(context),
+      }));
+      load.catch((error: Error) => {
+        this.#screens = null;
+        console.error(error);
+        this.#host.showMessage(LIBRARY_TEXTS.serverFailed);
+      });
+      this.#screens = load;
+    }
+    this.#screens.then(action).catch(() => undefined);
+  }
+
+  /**
+   * Gives the chunk `editor` the parts of the panel that it uses (design 11.9).
+   *
+   * @returns The context.
+   */
+  #editorContext(): EditorContext {
+    return {
+      host: this.#host,
+      aiState: async (): Promise<AiState> => {
+        const known = this.#config;
+        const [config, me] = await Promise.all([known ? known : getConfig(), getMe()]);
+        return { config, keys: me.keys, freeLeft: me.freeLeft };
+      },
+      showPiece: async (piece, play) => {
+        const bytes = await this.#attempt(pieceMidi(piece.id), LIBRARY_TEXTS.serverFailed);
+        return bytes ? this.#host.openPiece(libraryPiece(piece, bytes, null), play) : false;
+      },
+      onPiece: (piece) => {
+        this.#replace(piece);
+      },
+      onNewPiece: (piece) => {
+        this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
+        this.#renderRows();
+        this.#play(piece).catch(reportError);
+      },
+      onFailure: (error, fallback) => {
+        this.#fail(error, fallback);
+      },
+      openKeys: (opener) => {
+        this.#withScreens((screens) => {
+          screens.keys.show(opener);
+        });
+      },
+    };
   }
 
   /** Tells the user that the sign-in at a provider did not finish (design 10.2, 10.7). */

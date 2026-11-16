@@ -5,6 +5,7 @@ import type { ViewFrame } from '../shots/frame.ts';
 import type { IconName } from '../ui/icons.ts';
 import type { ModalDialog } from '../ui/modal-dialog.ts';
 import type { RevisionKind } from './api.ts';
+import type * as EditorScreens from './editor/editor.ts';
 
 /** A score that the page built from the bytes of a file, with its section size. */
 export interface CheckedScore {
@@ -132,4 +133,11 @@ export interface LibraryHost {
   captureStage(): StageCapture;
   /** Closes the sheet of the phone layout after a selection in it (design 2.8). */
   closeSheet(): void;
+  /**
+   * Loads the chunk `editor` (design 10.10). The app loads it, so that the chunk `library` has no
+   * dynamic import, which would split the preload helper of Vite out of the first download.
+   *
+   * @returns The module of the score editor and the AI screens.
+   */
+  loadEditor(): Promise<typeof EditorScreens>;
 }

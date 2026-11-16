@@ -24,6 +24,8 @@ export const LIBRARY_TEXTS = {
   midiKind: 'MIDI file',
   scoreKind: 'Score',
   share: 'Share',
+  makeWithAi: 'Make music with AI',
+  aiKeys: 'AI keys',
   rename: 'Rename',
   download: 'Download the MIDI file',
   delete: 'Delete',
