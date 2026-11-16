@@ -145,6 +145,12 @@ export async function rateAnswer(
   return errorAnswer(c, 429, 'rate', 'The user made too many writes. Try again later.');
 }
 
+/** The fields of the first revision of a new piece. Its number is 1, and it has no parent. */
+export type FirstRevision = Pick<
+  typeof revision.$inferInsert,
+  'kind' | 'origin' | 'note' | 'midi' | 'scoreText'
+>;
+
 /**
  * Stores a new piece and its first revision in one transaction. The id has 60 random bits, so
  * two pieces get the same id almost never. Then the key of the table refuses the insert, and the
@@ -152,13 +158,13 @@ export async function rateAnswer(
  *
  * @param db The database.
  * @param values The fields of the piece, with no id.
- * @param midi The MIDI bytes of the first revision.
+ * @param first The first revision: an upload, or a score of the AI (design 11.8).
  * @returns The row of the piece.
  */
-async function insertPiece(
+export async function insertPiece(
   db: Db,
   values: Omit<typeof piece.$inferInsert, 'id'>,
-  midi: Uint8Array,
+  first: FirstRevision,
 ): Promise<PieceRow> {
   return db.transaction(async (tx) => {
     const rows = await tx
@@ -169,9 +175,7 @@ async function insertPiece(
     if (!row) {
       throw new Error('The insert of the piece gave no row.');
     }
-    await tx
-      .insert(revision)
-      .values({ pieceId: row.id, number: 1, kind: 'midi', origin: 'upload', midi });
+    await tx.insert(revision).values({ ...first, pieceId: row.id, number: 1 });
     return row;
   });
 }
@@ -241,7 +245,7 @@ async function uploadPiece(c: Context<AppEnv>, db: Db): Promise<Response> {
       kind: 'midi',
       durationSec: Math.round(result.score.durationSec),
     },
-    midi,
+    { kind: 'midi', origin: 'upload', midi },
   );
   c.header('Cache-Control', 'private, no-store');
   return c.json(pieceDetail(row, user.id, user.publicName ?? null), 201);
