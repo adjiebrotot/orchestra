@@ -31,8 +31,12 @@ These product choices apply to each area:
   no blush.
 - **Natural balance.** A body that stands, or that plays with no chair, keeps its center of mass
   over the middle of its soles, where a real stance is most stable (4.4, seat).
-- **Fur by shading only.** The material has no tufts, no shells, no fins, and no hair cards. A
-  body with a color map gets a sheen and strand normals on its fur faces (4.5, materials).
+- **Fur by shading, and shells in close shots.** A body with a color map gets a sheen and strand
+  normals on its fur faces (4.5, materials). The few bodies that fill a large part of the frame
+  also get fur shells: layers of the fur faces that show the strand tips, so that a close shot
+  has real strands and a soft outline (4.5, "Shell fur"). The material has no tufts, no fins, and
+  no hair cards. Reason: in a wide shot a body is about 150 px high, shells show no strand there,
+  and on all 60 players of `perf-60.mid` they cost more than the frame target (9.7).
 
 ## 4.2 Layout
 
