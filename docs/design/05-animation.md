@@ -335,10 +335,14 @@ The rest of each family:
   front and in, so that the bow turns little from the rest to the move and the paw does not flip. The cat stands the viola on the top of the left thigh, leaned a little forward, and
   holds its neck with the elbow bent near the side (`CAT_HOLD.rest`, `restPoleL`), as a seated
   violinist does. Its top plate faces the front and a little to the right, as the violin of the red
-  fox, and the paw closes over the neck from the outer side. Reason: with the top plate 45° to the
-  right, the viola showed its rib to the front, and the paw lay between the neck and the chest, so
-  the paw did not read as a grip in a close shot. With the top plate to the left, the viola turns
-  the long way in a move. Also, at the outer side of the thigh, the viola
+  fox, and the neck goes through the middle of the closed left paw: the rest grip presses the paw
+  into the edge of the fingerboard (`CAT_HOLD.restGapL`). Reason: the playing grip lays the pads
+  of the finger block on the strings, so with the palm off the fingerboard, the middle of the paw
+  stood in front of the neck on the side of the high strings. In a close shot from the front, the
+  paw then lay empty between the neck and the chest, and the forearm passed behind the neck. A
+  roll of the grip around the neck to the outer side bent the paw far on its wrist. With the top
+  plate 45° to the right, the viola showed its rib to the front. With the top plate to the left,
+  the viola turns the long way in a move. Also, at the outer side of the thigh, the viola
   hung from the paw beside the hip, with its lower end below the top of the thigh, and the left
   arm went straight to the front in the middle of each move. The rest grip of a carried instrument lies in the reach of the left arm, because
   the instrument hangs from the solved paw from the first frame of a move: a grip out of reach

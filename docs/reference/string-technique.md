@@ -473,8 +473,9 @@ The app follows these facts:
   `BowedHold.liftPoleL`). The cat rests and lifts its viola as the red fox does its violin: the
   paw carries the upright viola out and forward with the elbow bent, and the viola tips onto the
   shoulder at the end of the lift. Thus the scroll never swings in toward the chest, and the arm
-  does not roll. At rest, the top plate of the viola faces the front, and the left paw closes over
-  the neck from the outer side (`CAT_HOLD.rest`), as the left hand holds the neck in [73].
+  does not roll. At rest, the top plate of the viola faces the front, and the neck goes through
+  the middle of the closed left paw (`CAT_HOLD.rest`, `restGapL`), as the left hand holds the neck
+  in [73]. The neck stays in the closed paw in the lift and the lowering.
 
 The app does not follow these facts:
 

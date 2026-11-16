@@ -1295,14 +1295,18 @@ export const BOWED_HOLDS = {
  * front, its lower end stood 29 cm over the thigh. The left paw closes around the neck in the rest
  * grip, as a seated violist holds the neck with the left hand
  * (`docs/reference/string-technique.md`, section 2.9): the playing grip at the rest place, curled
- * 115°, the palm 0.02 H off the fingerboard (`restGapL`), turned -130° around the normal of the
- * top plate (`restYawL`), and with no turn in the plane of its palm (`restPawTurnL`). With the
- * top plate to the front, the paw closes over the neck from the outer side, and the front view
- * shows the neck in the paw. With the top plate 45° to the right, the viola showed its rib to the
- * front, and the paw lay between the neck and the chest: the paw did not read as a grip in the
- * close shots. With the palm on the neck, the thick wrist end of the forearm went 1.8 cm into the
- * viola of 0.85 at rest (limit 1.5, `pnpm body-clip violist`). Curled 90° and 11 mm off the neck,
- * the paw closes beside the neck as a fist and does not hold the viola.
+ * 115°, turned -130° around the normal of the top plate (`restYawL`), with no turn in the plane of
+ * its palm (`restPawTurnL`), and pressed 0.08 H into the edge of the fingerboard (`restGapL`).
+ * The neck then goes through the middle of the closed paw, 0.8 cm from it (`pnpm wind-grip
+ * violist`), and each view shows the neck in the paw. The playing grip lays the pads of the
+ * finger block on the strings, so with the palm 0.02 H off the fingerboard, the middle of the paw
+ * stood 3.0 cm from the neck, in front of it and on the side of the high strings. In a close shot
+ * from the front left, the paw then lay empty between the neck and the chest, and the forearm
+ * passed behind the neck. A roll of that grip around the neck to its outer side bent the paw 100°
+ * to 135° on its wrist (20° p95 with this grip, `pnpm arm-check violist`). With this gap, the
+ * wrist end of the forearm goes 1.3 cm into the viola of 0.85 at rest (limit 1.5, `pnpm body-clip
+ * violist`), and with 0.02 H, 1.9 cm. With the top plate 45° to the right, the viola showed its
+ * rib to the front.
  *
  * The grip of the bow rests at the front of the lap, 0.3 H out, 0.3 H up, and 0.2 H to the front
  * at 0.6 of the way to the knee, with the tip a little forward, (0.15, 1, -0.45): 0.4 H up, the
@@ -1427,7 +1431,7 @@ const CAT_HOLD = {
   restCurlL: 115 * MathUtils.DEG2RAD,
   restPawTurnL: 0,
   restYawL: -130 * MathUtils.DEG2RAD,
-  restGapL: 0.02,
+  restGapL: -0.08,
   liftPoleL: null,
   restBow: {
     lap: { along: 0.6, offset: [0.3, 0.3, -0.2] },
