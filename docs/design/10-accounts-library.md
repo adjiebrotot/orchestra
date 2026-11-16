@@ -5,8 +5,10 @@ Section 11 adds the score (the sheet music), the editor, and the AI. The prototy
 [`prototype/library.html`](../prototype/library.html) shows the screens of both sections with the
 tokens of 2.8.
 
-Sections 10 and 11 are a plan: no part of them is built. The rounds of 10.13 build them, and each
-round makes the text of its part the current state.
+The rounds of 10.13 build sections 10 and 11, and each round makes the text of its part the
+current state. Round 1 built the workspace (10.12), the server with its database and the sign-in
+(10.7), the routes `config`, `me`, and `dev/sign-in` (10.6), and the local run (10.11). Each other
+part of sections 10 and 11 is a plan.
 
 ## 10.1 Scope
 
@@ -292,7 +294,9 @@ and the page checks the same limit first.
 
 All routes are under `/api` on the origin of the site. A body is JSON unless the table says
 bytes. The session cookie identifies the user. `src/library/api.ts` holds the types of each body,
-and the server and the page import them, so the two sides cannot differ.
+and the server and the page import them, so the two sides cannot differ. It also holds `Problem`
+(11.4), because an error body gives it: `notation/` imports the type from there. `MeUser`,
+`MeUpdate`, `DevSignInRequest`, and `AiModelInfo` name the inline types of the block below.
 
 ```typescript
 interface PieceSummary {
@@ -346,10 +350,10 @@ interface ApiError {
 
 | Route | Who | Request | Answer |
 |---|---|---|---|
-| `GET /api/config` | all | | `ServerConfig` |
-| `ALL /api/auth/*` | all | the routes of better-auth (10.7) | |
+| `GET /api/config` | all | | `ServerConfig`. `ai.models` is empty until the AI round. |
+| `GET`, `POST /api/auth/*` | all | the routes of better-auth (10.7) | |
 | `POST /api/dev/sign-in` | all, local server only | `{ user: 'fox' \| 'bear' }` | 204 with the session cookie |
-| `GET /api/me` | all | | `Me` |
+| `GET /api/me` | all | | `Me`. `keys` and `freeLeft` are empty until the AI round. |
 | `PATCH /api/me` | user | `{ publicName: string \| null }` | `Me` |
 | `DELETE /api/me` | user | | 204, and the cookie goes |
 | `GET /api/pieces` | user | | `{ pieces: PieceSummary[] }`, the newest change first |
@@ -416,33 +420,38 @@ calls do the work (`library/auth-client.ts`), so the lazy chunk stays small.
   both verify the address. Thus a sign-in with Google and a later sign-in with GitHub at the same
   address give one user.
 - **Least data.** The app calls no API of a provider. Thus database hooks remove the access
-  token, the refresh token, and the ID token before the server writes an `account` row. They
-  store no photo URL, no IP address, and no user agent (`advanced.ipAddress.disableIpTracking`).
+  token, the refresh token, and the ID token before the server writes an `account` row, and
+  `account.updateAccountOnSignIn` is off. The hooks also keep the photo URL of the user, the IP
+  address, and the user agent of a session empty (`advanced.ipAddress.disableIpTracking`).
   `telemetry` is off.
-- **Session.** One cookie, `pawchestra.session_token`: `HttpOnly`, `SameSite=Lax`, the path `/`,
-  and `Secure` in production. The session lasts 30 days, and a use after one day renews it
+- **Session.** One cookie, `pawchestra.session_token` (`advanced.cookiePrefix`): `HttpOnly`,
+  `SameSite=Lax`, and the path `/`. In production, `advanced.useSecureCookies` adds `Secure`, and
+  better-auth then adds the prefix `__Secure-` to the name. The session lasts 30 days, and a use after one day renews it
   (`session.expiresIn`, `session.updateAge`). The cookie cache is off, so a sign-out and a
   deleted account end each session at the next request.
 - **Additional field.** `user.additionalFields.publicName` adds the field to the schema, with
   `input: false`. Only `PATCH /api/me` writes it.
 - **Origin check.** better-auth refuses a write from an origin outside `trustedOrigins`: the
-  value of `BETTER_AUTH_URL`. The routes of the app get the same check from the `csrf()`
-  middleware of Hono. The cookie is `SameSite=Lax`, and each write body is JSON or bytes, so a
-  form of a different site cannot send it.
-- **Rate limit.** The rate limit of better-auth stays on in production with its memory store. The
-  production sign-in has no password, so a guess attack has no target.
-- **Schema.** `pnpm dlx auth@latest generate` writes the four tables for Drizzle. The round
-  copies them into `db/schema.ts`, and `drizzle-kit generate` writes the SQL of `drizzle/`.
+  value of `BETTER_AUTH_URL`. The `csrf()` middleware of Hono refuses a form body from a different
+  origin with 403. A JSON body from a different origin needs a CORS preflight, which the server
+  does not answer. The cookie is `SameSite=Lax`, so a form of a different site sends no cookie.
+- **Rate limit.** The rate limit of better-auth is on in production with its memory store, and off
+  in the dev entry. The production sign-in has no password, so a guess attack has no target.
+- **Schema.** `db/schema.ts` holds the four tables with the fields of better-auth 1.7 in
+  snake_case columns. The tables come from the context of better-auth (`auth.$context.tables`),
+  which needs no download of a CLI. A probe compares the two after an update of better-auth.
+  `drizzle-kit generate` writes the SQL of `drizzle/` (`db:generate`).
 - **Delete.** `DELETE /api/me` deletes the `user` row in one transaction. The foreign keys remove
   the sessions, the accounts, the pieces, the revisions, the AI keys, and the usage rows.
 
 **Dev sign-in.** A machine with no OAuth client still needs a user, so that a person and an agent
 can check each screen. `PAWCHESTRA_DEV_SIGN_IN=1` turns on `emailAndPassword` of better-auth and
-the route `POST /api/dev/sign-in`. The route signs in one of two fixed users, "Dev Fox" and "Dev
-Bear", with `auth.api.signInEmail()`, and makes the user first with `auth.api.signUpEmail()`. It
-gives the cookie of that answer to the browser. Two users let a check prove that Bear cannot
-read a private piece of Fox. The production entry of the server (10.11) stops at its start when
-the variable is set, so production never has a password sign-in.
+the route `POST /api/dev/sign-in` (`routes/dev-sign-in.ts`). The route signs in one of two fixed
+users of `DEV_USERS`, "Dev Fox" and "Dev Bear", with `auth.api.signInEmail()`. When that gives
+401, it makes the user with `auth.api.signUpEmail()`, which also signs in. It gives the cookie of
+that answer to the browser. Two users let a check prove that Bear cannot read a private piece of
+Fox. `readEnv()` of `env.ts` refuses the variable for the production entry (10.11), so production
+never has a password sign-in.
 
 ## 10.8 Security
 
@@ -530,16 +539,19 @@ The server is one Hono app (`createApp()` of `packages/server/src/app.ts`) with 
 **Local run with no secret.** `pnpm dev` starts the server and the dev server of Vite
 (`tools/dev.ts`), and stops both at its end.
 
-- The server listens on `PAWCHESTRA_PORT`. With no `DATABASE_URL`, it opens PGlite, the embedded
-  PostgreSQL, and applies the migrations of `drizzle/` at its start. PGlite speaks the SQL of the
-  production database, so one schema and one set of migrations serve both.
+- The server listens on `127.0.0.1` at `PAWCHESTRA_PORT`. With no `DATABASE_URL`, it opens
+  PGlite, the embedded PostgreSQL (`openDatabase()` of `db/client.ts`). It applies the migrations
+  of `drizzle/` at its start, also to a `DATABASE_URL`. PGlite speaks the SQL of the production
+  database, so one schema and one set of migrations serve both.
 - With no variable, the dev entry uses a fixed dev secret, the dev sign-in (10.7), and the
   offline AI model (11.8). Thus a clean clone runs each screen with no account at Google, GitHub,
   or an AI service.
-- `tools/dev.ts` gives Vite `PAWCHESTRA_API`, the URL of the server. `vite.config.ts` then sets
-  the build constant `PAWCHESTRA_ACCOUNTS` and proxies `/api` and `/m` to the server, in the dev
-  server and in `vite preview`. The browser sees one origin, so the cookie and the origin check
-  work as in production.
+- `tools/dev.ts` reads `.env` when it exists, and gives Vite `PAWCHESTRA_API`, the URL of the
+  server. `vite.config.ts` then sets the build constant `PAWCHESTRA_ACCOUNTS` (`ACCOUNTS` of
+  `app/accounts.ts`) and proxies `/api/` and `/m/` to the server, in the dev server and in `vite
+  preview`. The browser sees one origin, so the cookie and the origin check work as in
+  production. Vite takes the port of `BETTER_AUTH_URL` with `--strictPort`, because a different
+  port is a different origin.
 - The server reads the template of 10.4 from `<BETTER_AUTH_URL>/index.html`, which the dev server
   answers.
 - `pnpm dev:static` starts only Vite, as before. `tools/smoke.ts` and `tools/round-checks.sh`
@@ -548,7 +560,7 @@ The server is one Hono app (`createApp()` of `packages/server/src/app.ts`) with 
 | Variable | Read by | Meaning | With no value |
 |---|---|---|---|
 | `PAWCHESTRA_PORT` | server | The port of the local server. | 8787 |
-| `BETTER_AUTH_URL` | server | The origin of the site. | `http://localhost:5173` |
+| `BETTER_AUTH_URL` | server | The origin of the site. | `http://localhost:5173`. Production stops. |
 | `BETTER_AUTH_SECRET` | server | The secret of the sessions, 32 or more random characters. | a dev value. Production stops. |
 | `DATABASE_URL` | server | The PostgreSQL database. | PGlite. Production stops. |
 | `PAWCHESTRA_DB_DIR` | server | The folder of PGlite, or `memory`. | `packages/server/.data/pglite` |
@@ -623,11 +635,13 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 | `@electric-sql/pglite` (dev) | 0.5.16 | Apache-2.0 | The local database |
 | `@electric-sql/pglite-socket` (dev) | 0.2.19 | Apache-2.0 | The database of `tools/serve-output.ts` |
 | `drizzle-kit` (dev) | 0.31.11 | MIT | The migration files |
+| `@types/pg` (dev) | 8.23.1 | MIT | The types of `pg` for the typecheck |
 
 Each license permits the use in this project (7.3). `tools/licenses.ts` adds abcjs to
 `BUNDLED_PACKAGES`, and lists the dependencies of the server in a second group, "Server". It
-fails when a dependency of either `package.json` has no entry. The three dev packages get no
-entry, as each tool that the site does not ship (7.3). The mark of Google is a trademark, with
+fails when a dependency of either `package.json` has no entry. `drizzle-orm` ships no license
+file, so its entry gives the Apache-2.0 text of `LICENSE` of the root (`NO_LICENSE_FILE`). The
+four dev packages get no entry, as each tool that the site does not ship (7.3). The mark of Google is a trademark, with
 its rules in `assets/google-g/README.md`.
 
 ## 10.13 Rounds
@@ -645,7 +659,7 @@ pair, the two rounds change different files. The web round owns `src/`, and the 
 changes only one file of `src/`: the API types of `src/library/api.ts`, which the web round does
 not change.
 
-**Round 1: base.** It runs alone.
+**Round 1: base.** It runs alone. It is built.
 
 - **Goal.** The workspace, each new dependency of all rounds, the server with the database and
   the sign-in, and the local run.
