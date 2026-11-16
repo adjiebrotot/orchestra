@@ -1,5 +1,6 @@
 import type { AgentControls } from '../app/agent-controls.ts';
-import type { Me } from '../library/api.ts';
+import { SESSION_EVENT } from '../library/api.ts';
+import type { Me, SessionChange } from '../library/api.ts';
 import { AgentContext } from './context.ts';
 import type { AgentLoaders } from './context.ts';
 import { AGENT_TEXTS, AgentIndicator } from './indicator.ts';
@@ -18,9 +19,6 @@ import type { ToolGroup, ToolSpec } from './specs.ts';
 /** True in a build with the server of the accounts (`vite.config.ts`, design 10.1). */
 declare const PAWCHESTRA_ACCOUNTS: boolean;
 
-/** The paths of the session routes whose request can change the user of the session (10.7). */
-const SESSION_PATHS: ReadonlySet<string> = new Set(['/api/dev/sign-in', '/api/auth/sign-out']);
-
 /** The path of the user of the session (design 10.6). */
 const ME_PATH = '/api/me';
 
@@ -37,9 +35,8 @@ class AgentTools {
   #stopped = false;
   /** The first check of the session, at the first call (design 12.6), or `null` before it. */
   #session: Promise<void> | null = null;
-  /** The requests of `/api/me` of this module whose entries the watch of the session skips. */
-  #ownChecks = 0;
-  #recheck: ReturnType<typeof setTimeout> | undefined;
+  /** The number of session events of the library panel. A check after the first one is stale. */
+  #sessionEvents = 0;
 
   /**
    * Creates the tools and the hidden chip.
@@ -58,9 +55,20 @@ class AgentTools {
     this.#specs = toolSpecs({ demoIds, speeds, maxFileBytes });
   }
 
-  /** Registers the player group (design 12.6). */
+  /**
+   * Registers the player group, and follows the session event of the library panel (design
+   * 12.6).
+   */
   start(): void {
     this.#register('player', playerTools(this.#context)).catch(reportError);
+    if (PAWCHESTRA_ACCOUNTS) {
+      document.addEventListener(SESSION_EVENT, (event) => {
+        // SAFETY: the library panel dispatches this event with a `SessionChange` (design 12.6).
+        const { signedIn } = (event as CustomEvent<SessionChange>).detail;
+        this.#sessionEvents++;
+        this.#setSignedIn(signedIn);
+      });
+    }
   }
 
   /**
@@ -123,7 +131,7 @@ class AgentTools {
         return failure('invalid', checked.message);
       }
       this.#context.indicator.show(spec.act === 'read' ? AGENT_TEXTS.read : AGENT_TEXTS.control);
-      this.#session ??= this.#followSession();
+      this.#session ??= this.#checkSession();
       await this.#session;
       const result: ToolOutput = await run(checked.values);
       return result;
@@ -134,34 +142,14 @@ class AgentTools {
   };
 
   /**
-   * Starts to follow the user of the session (design 12.6): one request of `/api/me` at the first
-   * call, then one after each request of the page that can change the session. A visitor with no
-   * agent makes no request.
+   * Reads the user of the session at the first call (design 12.6), and registers or removes the
+   * library group. A visitor with no agent makes no request. The check does nothing after a
+   * session event of the library panel, which knows the session already.
    */
-  async #followSession(): Promise<void> {
-    if (!PAWCHESTRA_ACCOUNTS) {
+  async #checkSession(): Promise<void> {
+    if (!PAWCHESTRA_ACCOUNTS || this.#sessionEvents > 0) {
       return;
     }
-    const observer = new PerformanceObserver((list) => {
-      for (const entry of list.getEntries()) {
-        const path = new URL(entry.name, location.href).pathname;
-        if (path === ME_PATH && this.#ownChecks > 0) {
-          this.#ownChecks--;
-        } else if (path === ME_PATH || SESSION_PATHS.has(path)) {
-          clearTimeout(this.#recheck);
-          this.#recheck = setTimeout(() => {
-            this.#checkSession().catch(reportError);
-          }, 100);
-        }
-      }
-    });
-    observer.observe({ type: 'resource' });
-    await this.#checkSession();
-  }
-
-  /** Reads the user of the session, and registers or removes the library group. */
-  async #checkSession(): Promise<void> {
-    this.#ownChecks++;
     const me = await fetch(ME_PATH, { credentials: 'same-origin' })
       .then(async (answer) => {
         if (!answer.ok) {
@@ -171,7 +159,7 @@ class AgentTools {
         return (await answer.json()) as Me;
       })
       .catch(() => null);
-    if (!me) {
+    if (!me || this.#sessionEvents > 0) {
       return;
     }
     this.#setSignedIn(me.user !== null);
@@ -205,7 +193,8 @@ class AgentTools {
 
 /**
  * Starts the agent tools of WebMCP (design 12.6): the chip, and the player group. The library
- * group follows the session from the first call. The page calls it only in a browser with
+ * group follows the session event of the library panel, and a check of the session at the first
+ * call. The page calls it only in a browser with
  * `document.modelContext`.
  *
  * @param controls The facade of the app.

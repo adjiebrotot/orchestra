@@ -367,12 +367,13 @@ the tools: `AgentContext` makes `AgentState`, the links, and the seat list.
 - In a build with accounts, the module asks `GET /api/me` one time, at the first tool call of
   the page. A tool call proves that an agent acts. Thus a visitor with no agent makes no request
   to the server (10.10).
-- The library group then follows the user of the session. A `PerformanceObserver` of the
-  resource entries sees each request of the page to `/api/dev/sign-in`, `/api/auth/sign-out`,
-  and `/api/me`, and the module asks `/api/me` again. The group registers at a sign-in, and it
-  aborts at a sign-out and at a deleted account. A library tool that gets `signed-out` also
-  aborts it. The module watches the requests, because the chunk `library` gives no event of the
-  session.
+- The library group then follows the session event of the library panel: `SESSION_EVENT` of
+  `library/api.ts` on `document`, with `SessionChange` as its detail. The panel dispatches it
+  after each load of the user, which includes a sign-in, and at a sign-out, an ended session, and
+  a deleted account. The group registers at a signed-in event, and it aborts at a signed-out
+  event. After an event, the first call asks no `/api/me`. A library tool that gets `signed-out`
+  also aborts the group. A sign-in at a provider loads the page again, so the first call reads
+  that session.
 
 ## 12.7 Discovery
 

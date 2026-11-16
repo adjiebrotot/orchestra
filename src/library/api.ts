@@ -362,6 +362,19 @@ export const PIECE_ID_LENGTH = 12;
 /** The pattern of a piece id. The server and the page refuse each other id before a request. */
 export const PIECE_ID_PATTERN = /^[0-9a-hjkmnp-tv-z]{12}$/u;
 
+/**
+ * The name of the event on `document` that the library panel dispatches at each change of the
+ * session: the load of the user, a sign-out, an ended session, and a deleted account (design
+ * 12.6). Its `detail` is a {@link SessionChange}. The agent tools follow it.
+ */
+export const SESSION_EVENT = 'pawchestra-session';
+
+/** The `detail` of a {@link SESSION_EVENT}. */
+export interface SessionChange {
+  /** True while a user is signed in. */
+  readonly signedIn: boolean;
+}
+
 /** The size of the share image of a piece, in pixels: a large card of Open Graph (design 10.4). */
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 

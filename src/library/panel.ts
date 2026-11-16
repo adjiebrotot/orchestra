@@ -1,8 +1,9 @@
 import { createButton, createElement, setAttribute, setText } from '../ui/dom.ts';
-import { LIMITS } from './api.ts';
+import { LIMITS, SESSION_EVENT } from './api.ts';
 import type {
   AuthProvider,
   DevUser,
+  SessionChange,
   MeUser,
   PieceSummary,
   ServerConfig,
@@ -88,6 +89,16 @@ function libraryPiece(
  */
 function newestFirst(pieces: readonly PieceSummary[]): PieceSummary[] {
   return pieces.toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+}
+
+/**
+ * Dispatches the session event of the page (design 12.6), which the agent tools follow.
+ *
+ * @param signedIn True while a user is signed in.
+ */
+function tellSession(signedIn: boolean): void {
+  const detail: SessionChange = { signedIn };
+  document.dispatchEvent(new CustomEvent(SESSION_EVENT, { detail }));
 }
 
 /**
@@ -504,6 +515,7 @@ export class LibraryPanel {
     this.#user = loaded.user;
     this.#pieces = newestFirst(loaded.pieces);
     this.#show(loaded.user ? 'signed-in' : 'signed-out');
+    tellSession(loaded.user !== null);
   }
 
   /**
@@ -978,6 +990,7 @@ export class LibraryPanel {
     this.#rowMenu.close(false);
     this.#accountMenu.close(false);
     this.#show('signed-out');
+    tellSession(false);
   }
 
   /**
