@@ -6,8 +6,8 @@
   through the file rules of 3.3. A drop of several files plays the first one. The drop overlay
   shows only for a drag of files.
 - The user selects a demo from the demo list (section 8).
-- Version 1 has no URL load and no live MIDI input. With a file, the app knows each note before
-  it sounds, so an animal can move before the note.
+- A link opens a piece of a library (10.3). The app has no live MIDI input. With a file, the app
+  knows each note before it sounds, so an animal can move before the note.
 
 ## 2.2 First screen
 
@@ -18,7 +18,7 @@
   demo list writes the hash with `history.replaceState()`. `film=1` in the hash starts the first
   play in Cinematic mode (`filmFromHash()`), and each change of the mode writes or removes it, so
   that a copied link opens the same piece in the same mode. A dropped file removes the hash,
-  because a link cannot open a file of the user.
+  because a link cannot open a file on the device. A piece of a library has a link (10.3).
 - "Copy link" in the settings of the drawer gives the URL of the page: the share sheet of the
   system on a touch device, else the clipboard with a short status line (`shareLink()` of
   `app/share-link.ts`).
@@ -268,6 +268,10 @@ and the link sends no referrer (`rel="noopener noreferrer"`).
 
 The page `/privacy` (7.4) gives these facts to the visitors, from `PRIVACY` of
 `tools/site-pages.ts`. A change of this section updates that page in the same commit.
+
+These facts hold for a visitor who does not sign in. A sign-in (section 10) sets a session cookie,
+and the server then stores the data of the account. 10.9 lists that data and the changes of
+`/privacy`.
 
 ## 2.8 UI spec
 

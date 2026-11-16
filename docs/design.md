@@ -5,7 +5,7 @@ play the music on a small stage.
 
 The design is the single source of truth for the product and design decisions. Each section holds
 the current state, the rules, and the reasons. The tuned values live in the code, and a section
-names the constant that holds each one. The text of sections 1 to 9 is in [`design/`](design/),
+names the constant that holds each one. The text of sections 1 to 11 is in [`design/`](design/),
 in one file for each section. The two-digit number at the start of a file name is the number of
 its section. Thus a pointer "design X.Y" names the heading "X.Y" in the file of section X. For
 example, design 4.5 is the heading "4.5 Visual values" in `design/04-stage-cast-look.md`. Read
@@ -26,3 +26,5 @@ history keeps the old decision files and research reports.
 | [`07-architecture.md`](design/07-architecture.md)       | 7. Architecture: modules, first download, third-party licenses, and search and share (7.1 to 7.4)                                     |
 | [`08-demos.md`](design/08-demos.md)                     | 8. Demos: license rules, list, changes to the files, OpenScore files, and demo tests (8.1 to 8.5)                                     |
 | [`09-process.md`](design/09-process.md)                 | 9. Process: repository, CI, tests, manual test, order of work, docs, targets, and reviews (9.1 to 9.8)                                |
+| [`10-accounts-library.md`](design/10-accounts-library.md) | 10. Accounts and library: screens, links, Open Graph, data, HTTP API, auth, security, privacy, server, workspace, and rounds (10.1 to 10.13) |
+| [`11-score-ai.md`](design/11-score-ai.md)               | 11. Score and AI: engine, score text, conversions, revisions, sheet music, editor, AI, and modules (11.1 to 11.9)                     |

@@ -39,6 +39,9 @@ first download                                lazy, after the first frame
 | `game/` | The game page `play.html`, at `/play` (2.9). `chart.ts` and `judge.ts` read no clock and no DOM. | no | own build pass |
 | `tools/` | The build scripts, the tools of a body (4.4), the probes, and the image tools (`docs/agents/commands.md`). | no | build only |
 
+Sections 10 and 11 add the modules `notation/` (pure), `sheet/`, and `library/`, and the server
+package `packages/server/` (11.9, 10.12).
+
 ### Pure modules
 
 A pure module gets all inputs as arguments, reads no clock, uses only seeded randomness, and
@@ -350,6 +353,8 @@ GeneralUser GS (GeneralUser GS License v2.0), VSCO 2 CE (CC0 1.0), and VCSL (CC0
 holds the two hall impulse responses (CC BY 4.0, 6.8), the GitHub mark (MIT, Primer Octicons,
 2.8), and the font Fraunces of the wordmark (SIL Open Font License 1.1, 2.8).
 
+The packages of sections 10 and 11 get their entries with the rules of 10.12.
+
 `tools/licenses.ts` writes the file after the Vite build, and the plugin `DEV_LICENSES` of
 `vite.config.ts` serves the same text on the dev server. The script fails when a package in
 `dependencies` is not in its list, and when a package of the list is not installed. Thus a new
@@ -406,6 +411,8 @@ it with the status 308, so that the old links stay good. The plugin `INDEX_VALUE
   of the build, so the license file (7.3) does not change. A close shot of the players under the
   wordmark shows the faces larger at 300 px wide (`--camera` of the tool), but each trial cut or
   blurred a body at an edge or in front, so the card keeps the stage view of the target.
+- **Pieces of a library**: the link of a piece gets its own share tags and its own share image
+  from the server (10.4).
 - **Icons and manifest**: `index.html` links `favicon.svg`, `apple-touch-icon.png` (180 px, the
   paw of the favicon on a full square, because iOS rounds the corners), and `site.webmanifest`
   with the name, the colors of the page, and both icons. The browser asks for them only when it

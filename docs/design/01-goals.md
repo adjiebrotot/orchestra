@@ -2,7 +2,8 @@
 
 ### Goals
 
-- The app is a static site on Vercel. It has no server.
+- The player is a static site on Vercel, and it needs no server. The accounts and the library
+  of section 10 add a server, and the player works with no server (10.1).
 - Desktop browsers come first. Phones must play the music, with lower visual quality.
 - The code license is Apache-2.0. The animal models are under CC BY-NC 4.0 (the license
   section of `README.md`).
