@@ -4,9 +4,8 @@ This section adds tools that an AI agent calls in the browser of the user. The p
 them with WebMCP. An agent then plays ABC notation text or a MIDI file on the stage, and controls
 the player and the library.
 
-This section is a plan: no part of it is built. Round 7 (12.9) builds it after the rounds of
-10.13. Where the code of sections 10 and 11 then differs from a name of this section, the code
-wins.
+Round 7 (12.9) built it. Where the code of sections 10 and 11 differs from a name of this
+section, the code wins.
 
 ## 12.1 Scope
 
@@ -39,7 +38,8 @@ standard (S1). These facts were read on 16 November 2026.
 | Topic | Fact | Source |
 |---|---|---|
 | Entry | `document.modelContext`, in a secure context. The guides no longer use `navigator.modelContext`, the entry of the Intent to Experiment. | S1, S3, S6 |
-| Tool | `registerTool(tool, { signal })` registers a tool, and an abort of `signal` removes it. A tool has `name`, `title`, `description`, `inputSchema`, `execute()`, and `annotations`. The annotations `readOnlyHint`, `untrustedContentHint`, and `consequentialHint` are advice for the agent. | S1, S5 |
+| Tool | `registerTool(tool, { signal })` registers a tool and gives a promise, and an abort of `signal` removes it. A tool has `name`, `title`, `description`, `inputSchema`, `execute()`, and `annotations`. A name has 1 to 128 ASCII letters, digits, `_`, `-`, and `.`. A second tool of the same name rejects the promise. The annotations `readOnlyHint`, `untrustedContentHint`, and `consequentialHint` are advice for the agent. | S1, S5 |
+| Caller | `getTools()` gives the registered tools, and `executeTool(tool, input)` runs one and gives its result as a JSON string. | S1 |
 | Result | The browser sends the value of `execute()` as JSON. A rejection gives only an `OperationError` with no message. The browser does not check the input against the schema. | S1 |
 | Not defined | The draft has no API by which a tool asks the user: `requestUserInteraction()` of an older Chrome guide is not in it. It has no form tools (only Chrome has the attribute `toolname`), and no manifest, `<meta>`, or link for discovery. | S1, S2, S3, S5 |
 | Browsers | Chrome: an origin trial from M149 to M156, M157 as the planned release, and the flag `chrome://flags/#enable-webmcp-testing`. Edge: an origin trial from Edge 150. Firefox and Safari: no implementation. | S3, S6, S7 |
@@ -129,8 +129,10 @@ list or text comes in pages, and the result names the next page.
 
 ## 12.4 Tools
 
-`TOOL_SPECS` of `agent/specs.ts` holds each tool: its name, its title, the description that the
-agent reads, the input schema, the hints, and its group. The **player** group is always
+`toolSpecs()` of `agent/specs.ts` gives each tool: its name, its title, the description that the
+agent reads, the input schema, the hints, its group, and its kind for the limits. The demo ids,
+the speeds, and `MAX_FILE_BYTES` come as arguments, so that the chunk `agent` imports no module
+of the first download (7.2). The **player** group is always
 registered. The **library** group, the last four tools, is registered only while a user is signed
 in (12.6).
 
@@ -140,16 +142,16 @@ that replaces the piece can give `busy`, and a library tool can give the codes o
 | Tool | Description | Result | Own errors |
 |---|---|---|---|
 | `get_state` | Gets the state of the Pawchestra player: the piece with its link, the playback, the view, and the library status. | `state` | |
-| `list_demos` | Lists the demo pieces with their ids, titles, composers, and lengths. | `demos` | |
+| `list_demos` | Lists the demo pieces with their ids, titles, composers, and lengths. | `demos`, `nextOffset` | |
 | `play_demo` | Shows a demo piece, and the animal orchestra plays it. | `state` | `fetch` |
 | `play_abc` | Plays music that you write as ABC notation text. Read get_score_guide first. A text with faults gives the faults with line and column, so correct it and call again. | `state` | `score` |
-| `play_midi` | Plays a Standard MIDI File of format 0 or 1, from base64 text or from an https URL whose host permits CORS. | `state` | `file`, `fetch` |
+| `play_midi` | Plays a Standard MIDI File of format 0 or 1, from base64 text or from an https URL whose host permits CORS. Give one of base64 and url. | `state` | `file`, `fetch` |
 | `set_playback` | Changes the playback: play or pause, the position in seconds, the speed (0.5 to 1.5), the volume (0 to 100), and the mute. Give only the values that change. | `state` | `not-ready` |
-| `set_view` | Changes the view: the free or the cinematic camera, and the strip above the bar (note lights, sheet music, or none). | `state` | `no-score` |
+| `set_view` | Changes the view: the free or the cinematic camera, and the strip above the bar (note lights, sheet music, or none). | `state` | |
 | `list_seats` | Lists the seats: the index, the instrument, the animals, and the mute and solo flags. | `seats`, `nextOffset` | |
 | `set_seats` | Mutes seats or plays seats alone (solo). Each list replaces its flag for all seats: solo [2] plays only seat 2, and solo [] plays all. | `muted`, `soloed`, `audible` | |
 | `get_score_text` | Gets the score of the piece as ABC notation text, for a range of bars. To change the music, send the changed full text to play_abc. | `origin`, `text`, `bars`, `nextBar` | `no-score` |
-| `get_score_guide` | Gets the rules of the score text for play_abc: the profile, the instruments, and an example. Read all three before you write a score. | `text` | |
+| `get_score_guide` | Gets the rules of the score text for play_abc: the header, the body, the instruments, and an example. Read all four before you write a score. | `topic`, `text` | |
 | `download_midi` | Saves the piece as a MIDI file in the downloads of the user. | `fileName` | |
 | `list_my_pieces` | Lists the music in the library of the user, with ids, titles, visibility, lengths, and links. | `pieces`, `nextOffset` | |
 | `open_piece` | Shows a piece of the library and plays it. Give its id or its link. | `state` | |
@@ -157,8 +159,9 @@ that replaces the piece can give `busy`, and a library tool can give the codes o
 | `set_piece_visibility` | Makes a piece of the library private or public. For public, the user must confirm in a dialog of the page. | `piece` | `declined` |
 
 ```typescript
-/** The input of each tool. `get_state`, `list_demos`, and `download_midi` take no input. */
+/** The input of each tool. `get_state` and `download_midi` take no input. */
 interface ToolInputs {
+  list_demos: { offset?: number };
   play_demo: { id: DemoId; play?: boolean };
   play_abc: { text: string; play?: boolean };
   play_midi: { base64?: string; url?: string; fileName?: string; play?: boolean };
@@ -173,7 +176,7 @@ interface ToolInputs {
   list_seats: { offset?: number };
   set_seats: { mute?: number[]; solo?: number[] };
   get_score_text: { fromBar?: number; toBar?: number };
-  get_score_guide: { topic: 'rules' | 'instruments' | 'example' };
+  get_score_guide: { topic: 'header' | 'body' | 'instruments' | 'example' };
   list_my_pieces: { offset?: number };
   open_piece: { piece: string; play?: boolean };
   save_piece: { title?: string; composer?: string };
@@ -190,8 +193,8 @@ interface ToolInputs {
   `volume` goes from 0 to 100, and `speed` is one of `SPEEDS`. An offset, an index, and a bar are
   integers. `play` has the default true.
 - **Check.** The schemas have no `oneOf`, because the function format of some models refuses
-  it. `checkInput()` of `agent/input.ts` checks each input against its schema and the rules
-  below.
+  it. `checkInput()` of `agent/input.ts` checks each input against its schema, and gives the
+  values in one map for each type. The tools check the rules below.
 - **Hints.** The `get_` tools and the `list_` tools have `readOnlyHint`, and
   `set_piece_visibility` has `consequentialHint`. A result with a title, a file name, or a score
   text has `untrustedContentHint`. A file or a public piece of a different person can give that
@@ -199,11 +202,14 @@ interface ToolInputs {
 
 **Rules of the tools**
 
-- **`play_abc`.** The tool loads the chunk `sheet` (10.10), and runs `normalizeScore()` and
-  `checkScore()` (11.2, 11.4). Problems give the code `score`, and the stage keeps its piece. A
-  valid text gives its MIDI bytes and the text to `AgentControls.openBytes()`. `PieceSource` of
-  the kind `device` gets the optional field `text` for it, and the sheet music (11.6) shows this
-  text.
+- **`play_abc`.** The tool loads the score code (`agent/score-text.ts`), which shares abcjs
+  and `notation/` with the chunk `sheet` (10.10). `checkText()` runs the checks of
+  `checkScore()` (11.4) up to the MIDI bytes on the text as it is, so each problem names a line
+  of the text of the agent. A text whose only problems are of the layout runs again after
+  `normalizeScore()`. Problems give the code `score`, and the stage keeps its piece. The file
+  rules of the last step run in `openBytes()`, and a refusal gives `score` with a problem of the
+  code `file`. The title comes from `T:`. The agent tools keep the text of the bytes that play,
+  so `get_score_text` and `save_piece` use it.
 - **`play_midi`.** The input has `base64` or `url`, and never both. The size check with
   `MAX_FILE_BYTES` comes before the decode. `openBytes()` runs the file rules of 3.3, and a
   refused file keeps the piece on the stage. A piece of an agent is a piece of the device
@@ -212,18 +218,21 @@ interface ToolInputs {
   volume with no `muted` turns the mute off, as the slider does (2.4).
 - **`set_seats`.** A list that is not in the input keeps its flag. A seat of `list_seats` has
   `index`, `name`, `animals` (2.8), `muted`, `soloed`, and `audible`.
-- **`get_score_text`.** A `text` piece gives its text. Each other piece gives the text of
-  `transcribe()` (11.3), and `origin` tells which. The result holds the header and the systems
-  of the bar range (`sliceBars()`), so it is a valid score text. `nextBar` names the first bar
-  that did not fit.
-- **`get_score_guide`.** `SCORE_GUIDE` of `notation/guide.ts` holds the rules of 11.2 as a short
-  list, `PROMPT_INSTRUMENTS`, and the example of 11.2. `SCORE_PROMPT` (11.8) takes them from
-  there, so the agent and the AI of the server get the same rules.
+- **`get_score_text`.** A `text` piece gives its text: a text of `play_abc`, or of a `score`
+  revision that `open_piece` loaded. Each other piece gives the text of `transcribe()` (11.3),
+  and `origin` tells which. The result holds the header and the systems
+  of the bar range (`sliceBars()`), so it is a valid score text. It holds whole systems, at
+  least one. `nextBar` names the first bar that did not fit.
+- **`get_score_guide`.** `SCORE_GUIDE` of `notation/guide.ts` holds the rules of 11.2 in four
+  parts, each inside the result budget: the header, the body with the symbols, the table of
+  `PROMPT_INSTRUMENTS`, and the example of 11.2. `SCORE_PROMPT` (11.8) joins the parts, so the
+  agent and the AI of the server get the same rules.
 - **`save_piece`.** The tool uploads the bytes with `POST /api/pieces`. For a `text` piece, it
   then adds a revision with the text and the origin `manual` (11.7), so the head has the kind
   `score`. A title or a composer of the input goes with `PATCH`. The piece on the stage gets the
   source `library` and keeps its play state. A piece that the user owns gives its `piece` with
-  no save.
+  no save. A demo and a piece of a different person give `invalid`, because the UI cannot save
+  them.
 - **Link.** `AgentState` and each `piece` hold the link, so no tool gives only the link. A
   `piece` of a library tool is the `PieceSummary` of 10.6 with its `link`.
 
@@ -234,9 +243,10 @@ safety, and a hint of the page is only advice (S1). Thus the page also protects 
 
 **Confirmation in the page.** A dialog (`ModalDialog`, 2.8) asks the user in two cases.
 
-- **A change to public.** The tool opens the dialog "Share" (10.2) with one more line that names
-  the agent. The user sets the checkbox of the right to share and pushes "Make public", because
-  an agent cannot hold that right. A change to private acts at once.
+- **A change to public.** The tool opens a dialog "Share" of the agent chip with the line that
+  names the agent, the title, the help line of 10.2, and the checkbox of the right to share. The
+  user sets the checkbox and pushes "Make public", because an agent cannot hold that right. The
+  dialog uses the texts of `LIBRARY_TEXTS`. A change to private acts at once.
 - **A save of a file of the user.** A file that the user opened stays on the device until the
   user sends it (10.1). Music from `play_abc` or `play_midi` came from the agent, so its save
   does not ask.
@@ -260,7 +270,8 @@ and the draft does not make a tool call a gesture. Each play of a tool resumes t
 - A context that runs plays the piece, with the status `playing` or `loading`.
 - A context that stays suspended starts no transport, so the animals never play with no sound.
   The status is `needs-user-gesture`, and `hint` tells the agent to ask for one click. The page
-  shows the large play button of the first screen (2.2) with one line about the agent.
+  shows the large play button of the first screen (2.2) with one line about the agent below it.
+  The line goes when the music plays.
 
 **URL of a MIDI file.** `midiUrlProblem()` and `fetchMidi()` of `agent/midi-url.ts` hold the
 rules.
@@ -292,46 +303,59 @@ in a fixed window, with the time as an argument.
 
 | Case | Text |
 |---|---|
-| Chip | An agent reads this page. / An agent controls the player. / An agent started "{title}". / An agent saved "{title}" to your downloads. / An agent saved "{title}" to your library. / An agent made "{title}" private. |
+| Chip | An agent reads this page. / An agent controls the player. / An agent started "{title}". / An agent saved "{title}" to your downloads. / An agent saved "{title}" to your library. / An agent made "{title}" private. / An agent made "{title}" public. |
 | Chip, the button, and the text after it | Stop the agent / The agent tools are off. Load the page again to turn them on. |
 | First screen, a play that waits | An agent asks to play this music. Push the play button. |
-| Save dialog | An agent asks to save "{title}" to your library. The file goes to the server. / Save / Cancel |
-| Dialog "Share", the first line | An agent asks to make this music public. |
+| Save dialog | Save to the library / An agent asks to save "{title}" to your library. The file goes to the server. / Save / Cancel |
+| Dialog "Share" | An agent asks to make this music public. / "{title}" / the texts of 10.2 / Cancel / Make public |
 
 ## 12.6 Modules
 
 The chunk `agent` holds `src/agent/`. `app/agent-controls.ts` holds the interface
-`AgentControls`, and `notation/guide.ts` holds `SCORE_GUIDE` (12.4).
+`AgentControls` and `agentTools()`, and `notation/guide.ts` holds `SCORE_GUIDE` (12.4).
 
 | File of `agent/` | Job |
 |---|---|
-| `main.ts`, `register.ts` | The entry `startAgentTools()`, and `registerGroup()`. |
-| `specs.ts` | `TOOL_SPECS`: plain data with no DOM, so `tools/site-pages.ts` reads it too (12.7). |
-| `input.ts`, `limits.ts`, `midi-url.ts` | `checkInput()`, `allowCall()`, and `midiUrlProblem()`, which read no clock and no DOM. |
+| `main.ts`, `register.ts` | The entry `startAgentTools()`, the call wrapper, the session, and `registerGroup()`. |
+| `specs.ts` | `toolSpecs()`: plain data with no DOM, so `tools/site-pages.ts` reads it too (12.7). |
+| `input.ts`, `limits.ts`, `midi-url.ts` | `checkInput()`, `allowCall()`, and `midiUrlProblem()`, which read no clock and no DOM, and `fetchMidi()`. |
+| `result.ts` | The result form of 12.3, and `pageOf()` for a list in pages. |
+| `context.ts` | `AgentContext`: the facade, the chip, the texts of the pieces, `AgentState`, and the wait for a gesture. |
 | `player-tools.ts`, `library-tools.ts` | The `execute()` function of each tool. |
-| `indicator.ts`, `agent.css` | The agent chip and the save dialog. |
+| `score-text.ts` | `checkText()`, `transcribeBytes()`, and `barPage()`, a lazy part (below). |
+| `indicator.ts`, `agent.css` | The agent chip, the line of a waiting play, and the dialogs that ask the user. |
 | `model-context.ts` | The types of the used parts of `document.modelContext`. They replace a types package, so the page gets no new dependency (7.3). |
 
-**Lazy load.** After the first frame of the first piece, `main.ts` tests `'modelContext' in
-document`. Only a true test imports `agent/main.ts`. Thus a browser with no WebMCP loads no byte
-of the chunk, and each other browser loads it after the stage shows (7.2).
+**Lazy load.** After the first piece shows, `main.ts` waits one animation frame and tests
+`'modelContext' in document`. Only a true test imports `agent/main.ts`. Thus a browser with no
+WebMCP loads no byte of the chunk, and each other browser loads it after the stage shows (7.2).
 
-- The first download grows by at most 1 kB after gzip: the test, the `import()`, and
-  `App.agentControls()`. The round states the size in its commit (7.2).
-- `play_abc` and `get_score_text` load the chunk `sheet` at their first use, and the library
-  tools load the chunk `library` (10.10).
+- The first download grows by 980 B after gzip, inside the limit of 1 kB: the test, the
+  `import()`, and the facade.
+- `score-text.ts` loads at the first use of `play_abc` or `get_score_text`, and shares abcjs and
+  `notation/` with the chunk `sheet`. `library-tools.ts` loads at a sign-in, and shares the client
+  of the chunk `library` (10.10).
+- `main.ts` of the page gives the two `import()` calls of these parts to `startAgentTools()`
+  (`AgentLoaders`). An `import()` inside the chunk needs the preload helper of Vite, and a helper
+  that two chunks share became a chunk of the first download (751 B).
+- `writeSmf()` of `midi/smf.ts` imports no module of the first download. The test parser
+  `parseTestFile()` is in `midi/test-file.ts`, because its import of `midi/parse.ts` made a
+  common chunk of the first download for each lazy chunk that writes MIDI bytes.
 
 **Interface.** The tools reach the app only through the object of `App.agentControls()`, with
-plain values. It calls the methods that the controls of the UI call, such as `App.select()` and
-`openPiece()` (11.9).
+plain values. It calls the methods that the controls of the UI call, such as `App.select()`,
+`openFile()`, and `openPiece()`. It gives the raw state, so the first download holds no rule of
+the tools: `AgentContext` makes `AgentState`, the links, and the seat list.
 
-| Method of `AgentControls` | Job |
+| Member of `AgentControls` | Job |
 |---|---|
-| `state()`, `seats()` | The `AgentState`, and the seats of `list_seats`. |
-| `editing()` | True while the score editor holds a changed draft (11.7). |
-| `selectDemo(id, play)`, `openBytes(bytes, fileName, text, play)` | Show a demo, or bytes as a piece of the device with a score text or `null`. A piece that does not show gives its `FileError`, `load`, or `replaced`. |
-| `setPlayback(change)`, `setView(change)`, `setSeatFlags(mute, solo)` | The changes of `set_playback`, `set_view`, and `set_seats`. A play resumes the audio first (12.5). |
-| `piece()` | The bytes that play, with their score text and their source. |
+| `tools` | `agentTools()`: the functions and the values of the first download that the chunk uses, as `SheetTools` does (11.6). |
+| `state()`, `seats()` | The raw state of the stage, and the seat rows with their flags. |
+| `editing()` | True while the score editor holds a changed draft (11.7). It gives false until the editor exists. |
+| `resumeAudio()` | Resumes the audio context, and gives its state, or `null` before the audio module loads. |
+| `selectDemo(id, play)`, `openBytes(bytes, fileName, play)`, `openPiece(piece, play)` | Show a demo, bytes as a file of the device (`openFile()`), or a piece of a library. A piece that does not show gives its `FileError`, `load`, or `replaced`. |
+| `setPlayback(change)`, `setView(change)`, `setSeatFlags(flags)` | The changes of `set_playback`, `set_view`, and `set_seats`. `Bar.showSpeed()` shows a new speed. |
+| `firstScreen` | The element of the first screen, for the line of a waiting play. |
 
 **Registration.** `registerGroup()` registers the tools of one group with one `AbortController`.
 
@@ -340,12 +364,15 @@ plain values. It calls the methods that the controls of the UI call, such as `Ap
 - One wrapper of `execute()` checks the rate and the input, shows the chip, calls the tool, and
   gives a `ToolResult` also for a thrown error.
 - The player group registers at the start of the module. "Stop the agent" aborts both groups.
-- The library group follows the user of the session (`library/auth-client.ts`, 10.7). It
-  registers at a sign-in, and it aborts at a sign-out, at a deleted account, and when the
-  session ends.
 - In a build with accounts, the module asks `GET /api/me` one time, at the first tool call of
   the page. A tool call proves that an agent acts. Thus a visitor with no agent makes no request
   to the server (10.10).
+- The library group then follows the user of the session. A `PerformanceObserver` of the
+  resource entries sees each request of the page to `/api/dev/sign-in`, `/api/auth/sign-out`,
+  and `/api/me`, and the module asks `/api/me` again. The group registers at a sign-in, and it
+  aborts at a sign-out and at a deleted account. A library tool that gets `signed-out` also
+  aborts it. The module watches the requests, because the chunk `library` gives no event of the
+  session.
 
 ## 12.7 Discovery
 
@@ -353,7 +380,7 @@ The draft defines no way to find the tools of a site before a visit (12.2). Thus
 `<meta>`, no link, and no manifest entry for WebMCP. The text for agents of 7.4 tells the tools.
 
 - **Page `/agents`.** `tools/site-pages.ts` writes the page and its Markdown copy `agents.md`
-  from `TOOL_SPECS` and `SCORE_GUIDE`. The page gives each tool with its description and its
+  from `toolSpecs()` and `SCORE_GUIDE`. The page gives each tool with its description and its
   input, and the result form of 12.3. One source keeps the page and the tools the same. The
   site map lists the page.
 - **`index.md` and `llms.txt`.** The start text gets the section "Agent tools", which names each
@@ -361,8 +388,8 @@ The draft defines no way to find the tools of a site before a visit (12.2). Thus
   different tool" loses the lines that the tools make false.
 - **Trial tokens.** Until a browser releases WebMCP, a site needs an origin trial token of that
   browser (S3). The project owner gets the tokens, which are public text. They go into the
-  `Origin-Trial` header of the page in `vercel.json`, so `index.html` does not grow. With no
-  token, the tools work with the flag of 12.2.
+  `Origin-Trial` header of the page in `vercel.json`, so `index.html` does not grow. No token is
+  set yet, so the tools work with the flag of 12.2.
 
 ## 12.8 Refused tools
 
@@ -377,25 +404,33 @@ The draft defines no way to find the tools of a site before a visit (12.2). Thus
 
 ## 12.9 Round 7
 
-Round 7 follows round 6 of 10.13 and runs alone. It ends with `tools/round-checks.sh` and its
-design text.
+Round 7 built this section, at the same time as round 6 of 10.13 in a different worktree. It
+ended with `tools/round-checks.sh`.
 
 - **Goal.** The tools of 12.4, the rules of 12.5, the page `/agents`, and the check.
 - **Owns.** `src/agent/`, `src/app/agent-controls.ts`, `src/notation/guide.ts`, and the changes
   of `src/app/app.ts`, `src/main.ts`, and `packages/server/src/ai/prompts.ts`. It also owns
   `tools/agent-check.ts`, `tools/agent-stub.ts`, `tools/site-pages.ts`, `public/sitemap.xml`,
   `vercel.json`, the script of `package.json`, and `docs/agents/commands.md`. It edits the design
-  files 02, 07, 09, 10, 11, and 12, and it adds this round to 9.5.
+  files 02, 07, 09, and 12. The files of round 6 (`src/library/`, design 10 and 11) stay as they
+  are.
 - **Check.** `pnpm agent-check` (`tools/agent-check.ts`) opens the page of `pnpm dev` in headless
   Chromium, as `tools/smoke.ts` does, with the dev sign-in and no secret. It runs on request
-  after the round (`AGENTS.md`, "Checks").
+  after the round (`AGENTS.md`, "Checks"). `--size-base <ref>` also builds both trees for the
+  size step, and the screenshots go into `reports/<date>-agent/`.
 - **Stub.** `MODEL_CONTEXT_STUB` of `tools/agent-stub.ts` is an init script that adds
   `document.modelContext` with `registerTool()`, `getTools()`, and `executeTool()`. It follows
-  the draft for the removal by `signal` and for the JSON string result. A stub gives the check
-  no dependency. The polyfills (S9) stay out, because the round cannot pin them to a date of
-  the draft.
+  the draft for the name rule, the removal by `signal`, and the JSON string result. A stub gives
+  the check no dependency. The polyfills (S9) stay out, because the round cannot pin them to a
+  date of the draft.
+- **Autoplay.** Each `page.evaluate()` of Playwright counts as a user gesture, and its Chromium
+  starts each audio context also with the flag `--autoplay-policy`. Thus step 5 calls the tools
+  through `Runtime.evaluate` of the DevTools protocol with `userGesture: false`, waits for the
+  page with no `waitForSelector()`, and adds the rule of a browser as an init script: an audio
+  context stays suspended until `navigator.userActivation.hasBeenActive`.
 
-**Done when.** `pnpm agent-check` passes each of these steps:
+**Done when.** `pnpm agent-check` passes each of these steps. All steps passed at the end of the
+round.
 
 1. With no stub, the page asks for no file of the chunk `agent`, and `pnpm size` grows by at
    most 1 kB. With the stub, `getTools()` gives the 12 tools of the player group, each inside
@@ -404,13 +439,13 @@ design text.
    title "Morning Walk", and `list_seats` gives the seats of its three voices. A text with a
    short bar then gives the code `score` with the line of the bar, and the stage keeps the
    piece.
-3. `play_midi` plays the base64 text of a demo file, and the URL of that file on the dev server.
-   An `http:` URL of a different host gives `fetch` with no request in the network log.
+3. `play_midi` plays the base64 text of a demo file, and the URL of a demo file on the dev
+   server. An `http:` URL of a different host gives `fetch` with no request in the network log.
 4. `set_playback` starts the piece, and the song time of the dev hook grows. A seek, the speed,
    `set_view`, and `set_seats` show in `get_state`, in `list_seats`, and in the dev hook. The
    chip shows the text of each act, and after "Stop the agent", `getTools()` gives no tool.
-5. A second browser starts with no autoplay flag of `chromiumArgs()`. `play_demo` gives
-   `needs-user-gesture`, and after one click on the play button `get_state` gives `playing`.
+5. A second browser blocks the autoplay as above. `play_demo` gives `needs-user-gesture`, and
+   after one click on the play button `get_state` gives `playing`.
 6. Signed out, no library tool shows. After "Dev sign-in: Fox", the four library tools show,
    and `save_piece` after `play_abc` gives a piece of the kind `score` in `list_my_pieces`.
    `set_piece_visibility` with `public` opens the dialog, and after "Make public" the link plays
