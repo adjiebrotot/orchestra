@@ -1379,7 +1379,8 @@ fox.
 - **Depth.** The shells cast no shadow and draw into no depth pass (`writesDepth()` of
   `scene/variants.ts`). A depth material draws each shell in full, so the inflated faces would
   move the focus and the contact shade.
-- The tier sets the number of shells (`TIER_SETTINGS.furShells`, 2.6).
+- The setting "Fur strands" (2.8) and the tier (`TIER_SETTINGS.furShells`, 2.6) set the number
+  of shells. "On" draws them on each tier.
 
 The stage has its own wood material (`createStageMaterial()` of `scene/stage.ts`). A test of its
 shader must not make a line thinner than one pixel inside a face. Reason: MSAA smooths only the

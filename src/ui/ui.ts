@@ -1,6 +1,11 @@
 import type { DemoId } from '../app/demos.ts';
 import type { SeatFlag } from '../app/seat-flags.ts';
-import type { FrameRateSetting, NoteLightsSetting, QualitySetting } from '../app/settings.ts';
+import type {
+  FrameRateSetting,
+  FurSetting,
+  NoteLightsSetting,
+  QualitySetting,
+} from '../app/settings.ts';
 import type { SectionSize } from '../score/types.ts';
 import { CLOSE_CREDITS_LABEL, CREDITS_TEXT, licensesUrl } from '../app/credits.ts';
 import { REPOSITORY_LABEL } from '../app/page-title.ts';
@@ -57,6 +62,8 @@ interface UiActions extends BarActions {
   readonly onSectionSize: (size: SectionSize) => void;
   /** A click on a button of the setting "Quality". */
   readonly onQuality: (quality: QualitySetting) => void;
+  /** A click on a button of the setting "Fur strands". */
+  readonly onFur: (fur: FurSetting) => void;
   /** A click on a button of the setting "Frame rate". */
   readonly onFrameRate: (frameRate: FrameRateSetting) => void;
   /** A click on "Try again" in the message of a failure. */
@@ -172,6 +179,7 @@ export class Ui {
       actions.onNoteLightsSetting,
       actions.onSectionSize,
       actions.onQuality,
+      actions.onFur,
       actions.onFrameRate,
     );
     // The link "Credits" is a button, because it opens a dialog and goes to no page (design 2.8).

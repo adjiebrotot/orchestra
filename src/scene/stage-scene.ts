@@ -1049,8 +1049,9 @@ export class StageScene {
   }
 
   /**
-   * Sets the number of fur shells of the bodies of a close shot (design 4.5, "Shell fur"). The
-   * next frame shows them.
+   * Sets the number of fur shells of the bodies of a close shot (design 4.5, "Shell fur"), for the
+   * setting "Fur strands". Call it after {@link StageScene.setTier}, which sets the count of the
+   * tier. The next frame shows them.
    *
    * @param count The number of shells: 0 shows no shells.
    */
