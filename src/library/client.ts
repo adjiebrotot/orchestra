@@ -1,5 +1,9 @@
 import type { FileError } from '../score/types.ts';
 import type {
+  AiKeyInfo,
+  AiKeyList,
+  AiKeySave,
+  AiProvider,
   ApiError,
   ErrorCode,
   Me,
@@ -9,6 +13,11 @@ import type {
   PieceSummary,
   PieceUpdate,
   PieceUpload,
+  Problem,
+  RevisionInfo,
+  RevisionList,
+  SaveRequest,
+  ScoreAnswer,
   ServerConfig,
 } from './api.ts';
 
@@ -24,17 +33,21 @@ export class ApiFailure extends Error {
   readonly code: FailureCode;
   /** The reason of the file rules for the code `file` (design 3.3), or `undefined`. */
   readonly fileError: FileError | undefined;
+  /** The problems of a score text for the code `score` (design 11.4), or an empty list. */
+  readonly problems: readonly Problem[];
 
   /**
    * Creates the failure.
    *
    * @param code The code.
    * @param fileError The reason of the file rules, or `undefined`.
+   * @param problems The problems of a score text, or an empty list.
    */
-  constructor(code: FailureCode, fileError?: FileError) {
+  constructor(code: FailureCode, fileError?: FileError, problems: readonly Problem[] = []) {
     super(`The request failed: ${code}.`);
     this.code = code;
     this.fileError = fileError;
+    this.problems = problems;
   }
 }
 
@@ -63,7 +76,7 @@ export async function request(path: string, init: RequestInit = {}): Promise<Res
   const body = (await answer.json().catch(() => null)) as Partial<ApiError> | null;
   const error = body?.error;
   if (error?.code) {
-    throw new ApiFailure(error.code, error.fileError);
+    throw new ApiFailure(error.code, error.fileError, error.problems);
   }
   // An answer with no error body, such as a 401 of better-auth or a proxy error, keeps its sense.
   throw new ApiFailure(answer.status === 401 ? 'signed-out' : 'server');
@@ -97,7 +110,7 @@ async function readJson<T>(answer: Response): Promise<T> {
 async function sendJson<T>(
   path: string,
   method: string,
-  body: PieceUpload | PieceUpdate | MeUpdate,
+  body: PieceUpload | PieceUpdate | MeUpdate | SaveRequest | AiKeySave,
 ): Promise<T> {
   const answer = await request(path, {
     method,
@@ -172,6 +185,99 @@ export async function pieceMidi(id: string): Promise<Uint8Array> {
   } catch {
     throw new ApiFailure('network');
   }
+}
+
+/**
+ * Reads the score text of the head of a piece (design 10.6). The text is `null` for a revision of
+ * the kind `midi`: the page then makes it with `transcribe()` (11.3).
+ *
+ * @param id The id.
+ * @returns The number and the kind of the head, and its text.
+ */
+export async function getScore(id: string): Promise<ScoreAnswer> {
+  return readJson<ScoreAnswer>(await request(`/pieces/${id}/score`));
+}
+
+/**
+ * Lists the revisions of a piece of the user, the newest first (design 11.7).
+ *
+ * @param id The id.
+ * @returns The revisions.
+ */
+export async function listRevisions(id: string): Promise<readonly RevisionInfo[]> {
+  return (await readJson<RevisionList>(await request(`/pieces/${id}/revisions`))).revisions;
+}
+
+/**
+ * Adds a revision to a piece of the user: a saved score text or a restore (design 11.7). The new
+ * revision is the head.
+ *
+ * @param id The id.
+ * @param save The parent and the text, or the parent and the number of the restored revision.
+ * @returns The piece with its new head.
+ */
+export function saveRevision(id: string, save: SaveRequest): Promise<PieceDetail> {
+  return sendJson<PieceDetail>(`/pieces/${id}/revisions`, 'POST', save);
+}
+
+/**
+ * Reads the MIDI bytes and the score text of one revision of a piece of the user (design 11.7).
+ *
+ * @param id The id.
+ * @param revision The number of the revision.
+ * @returns The bytes and the text, which is `null` for the kind `midi`.
+ */
+export async function revisionContent(
+  id: string,
+  revision: number,
+): Promise<{ readonly bytes: Uint8Array; readonly text: string | null }> {
+  const path = `/pieces/${id}/revisions/${revision}`;
+  const [midi, score] = await Promise.all([request(`${path}/midi`), request(`${path}/score`)]);
+  const answer = await readJson<ScoreAnswer>(score);
+  try {
+    return { bytes: new Uint8Array(await midi.arrayBuffer()), text: answer.text };
+  } catch {
+    throw new ApiFailure('network');
+  }
+}
+
+/**
+ * Deletes one revision of a piece of the user. The head cannot go (design 11.7).
+ *
+ * @param id The id.
+ * @param revision The number of the revision.
+ */
+export async function deleteRevision(id: string, revision: number): Promise<void> {
+  await request(`/pieces/${id}/revisions/${revision}`, { method: 'DELETE' });
+}
+
+/**
+ * Lists the AI keys of the user, with the last four characters of each (design 11.8).
+ *
+ * @returns The keys.
+ */
+export async function listKeys(): Promise<readonly AiKeyInfo[]> {
+  return (await readJson<AiKeyList>(await request('/ai/keys'))).keys;
+}
+
+/**
+ * Stores an AI key of the user for one service (design 11.8).
+ *
+ * @param provider The service.
+ * @param key The key.
+ * @returns The stored key, with the last four characters only.
+ */
+export function putKey(provider: AiProvider, key: string): Promise<AiKeyInfo> {
+  return sendJson<AiKeyInfo>(`/ai/keys/${provider}`, 'PUT', { key });
+}
+
+/**
+ * Removes the AI key of the user for one service (design 11.8).
+ *
+ * @param provider The service.
+ */
+export async function deleteKey(provider: AiProvider): Promise<void> {
+  await request(`/ai/keys/${provider}`, { method: 'DELETE' });
 }
 
 /**

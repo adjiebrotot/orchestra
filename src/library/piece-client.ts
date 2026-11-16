@@ -1,6 +1,6 @@
 import { PIECE_ID_PATTERN } from './api.ts';
 import type { PieceDetail } from './api.ts';
-import { ApiFailure, getPiece, pieceMidi } from './client.ts';
+import { ApiFailure, getPiece, getScore, pieceMidi } from './client.ts';
 import { LIBRARY_TEXTS } from './texts.ts';
 
 /** A piece of a link with its MIDI bytes. */
@@ -44,4 +44,15 @@ export async function loadLinkedPiece(id: string): Promise<LinkedPiece | LinkFai
     console.error(error);
     return { missing: false, text: LIBRARY_TEXTS.serverFailed };
   }
+}
+
+/**
+ * Loads the score text of the head of a piece for the sheet music (design 11.6).
+ *
+ * @param id The id.
+ * @returns The text, or `null` for a head of the kind `midi`.
+ * @throws ApiFailure when the request fails.
+ */
+export async function loadScoreText(id: string): Promise<string | null> {
+  return (await getScore(id)).text;
 }
