@@ -68,6 +68,11 @@ export const FUR_SHELLS = {
    */
   ramp: 3,
   /**
+   * The length factor of the fur on the head, the ears, and the jaw. A real animal has short fur
+   * on its head. The skin weights blend the factor into the neck.
+   */
+  head: 0.3,
+  /**
    * The projected height of a body, as a part of the image height, at which its shells start to
    * grow and at which they have their full length. The fade grows the fur in, so the free camera
    * shows no pop.
@@ -195,6 +200,30 @@ const MATTE_FINISH = FINISH_ORDER.indexOf('matte');
 /** The indices of the eye bones in the joints of a body. The lids follow them. */
 const EYE_JOINTS = new Set([BODY_BONES.indexOf('eye_L'), BODY_BONES.indexOf('eye_R')]);
 
+/** The indices of the bones of the head in the joints of a body, for {@link FUR_SHELLS}.head. */
+const HEAD_JOINTS = new Set(
+  (['head', 'ear_L', 'ear_R', 'jaw'] as const).map((bone) => BODY_BONES.indexOf(bone)),
+);
+
+/**
+ * Gives the length factor of a corner from its weight on the bones of the head.
+ *
+ * @param geometry The body geometry.
+ * @param corner The index of the corner.
+ * @returns 1 for a corner with no weight on the head, down to {@link FUR_SHELLS}.head.
+ */
+function headFactor(geometry: BufferGeometry, corner: number): number {
+  const joints = geometry.getAttribute('skinIndex');
+  const weights = geometry.getAttribute('skinWeight');
+  let head = 0;
+  for (let k = 0; k < 4; k++) {
+    if (HEAD_JOINTS.has(joints.getComponent(corner, k))) {
+      head += weights.getComponent(corner, k);
+    }
+  }
+  return 1 - Math.min(1, head) * (1 - FUR_SHELLS.head);
+}
+
 /**
  * Tells if a corner of a body geometry is a fur corner: it has a texture point, the finish
  * `matte`, and no weight on an eye bone (the eyes and the lids).
@@ -227,8 +256,9 @@ function isFurCorner(geometry: BufferGeometry, corner: number): boolean {
  * and each morph attribute of the body, with an index of the fur triangles only and the
  * attribute `furOffset`. Its xyz is the smooth normal of the place of the corner, so that the
  * shells do not open at a crease. Its w is the length factor: 0 at each place of a face with no
- * fur, and a ramp to 1 over {@link FUR_SHELLS}.ramp edges. The geometry also keeps the tiles of
- * the strand map for each unit of the texture points, in `userData.tiling`.
+ * fur, a ramp to 1 over {@link FUR_SHELLS}.ramp edges, and a shorter length on the head
+ * ({@link headFactor}). The geometry also keeps the tiles of the strand map for each unit of the
+ * texture points, in `userData.tiling`.
  *
  * @param geometry The body geometry, with the texture points `uv1`.
  * @returns The shell geometry, or `null` for a geometry with no fur triangles.
@@ -323,7 +353,8 @@ function createShellGeometry(geometry: BufferGeometry): InstancedBufferGeometry 
     if (n.lengthSq() > 0) {
       n.normalize();
     }
-    offsets.set([n.x, n.y, n.z, Math.min(1, (steps[place] ?? 0) / FUR_SHELLS.ramp)], v * 4);
+    const ramp = Math.min(1, (steps[place] ?? 0) / FUR_SHELLS.ramp);
+    offsets.set([n.x, n.y, n.z, ramp * headFactor(geometry, v)], v * 4);
   }
 
   const shells = new InstancedBufferGeometry();

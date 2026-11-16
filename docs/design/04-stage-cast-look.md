@@ -1365,15 +1365,17 @@ fox.
   the strand at each texel. A shell pixel above its strand fails the alpha test, and alpha to
   coverage softens the edge with the MSAA samples. The roots are darker than the tips
   (`rootTone`), which gives the depth of the fur.
-- **Length.** The length grows from 0 at each face with no fur, such as the eyes and the nose,
-  over a few edges (`ramp`). A species with little fur, such as the hippo, gets no shells
+- **Length.** The fur on the body is long, so its strands show on a close body. The head,
+  the ears, and the jaw get a shorter fur (`head`), so the fur does not cover the eyes. The skin
+  weights blend the two lengths at the neck. The length also grows from 0 at each face with no
+  fur, such as the eyes and the nose, over a few edges (`ramp`). A species with little fur, such as the hippo, gets no shells
   (`FUR_SHELLS.species`). The tips droop toward down of the world and lean along the surface. The
   shells hold no state, so a seek or a pause gives the same fur.
 - **Choice of the bodies.** `markShells()` reads the cull sphere of each body and its distance
   from the camera in each frame. Only a body in the view of the camera counts, because the key
   shadow also poses bodies near the camera and out of the view. The largest bodies above a
-  projected height (`fade`) get the shells, at most `maxPlayers`. The fur grows in over a band of heights, so the free camera shows
-  no pop. Reason: in the research prototype on the development Mac, 16 shells on one close body
+  projected height (`fade`) get the shells, at most `maxPlayers`. The fur grows in over a band
+  of heights, so the free camera shows no pop. Reason: in the research prototype on the development Mac, 16 shells on one close body
   cost about 1.2 to 1.5 ms of GPU time, and on all 60 bodies of a wide view 5.4 ms, with no
   visible strand at a body height of 150 px.
 - **Depth.** The shells cast no shadow and draw into no depth pass (`writesDepth()` of
