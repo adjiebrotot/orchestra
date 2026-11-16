@@ -58,7 +58,10 @@ function replaceBlock(html: string, marks: BlockMarks, block: string): string {
   if (start < 0 || end < 0) {
     throw new Error(`The template has no pair of the marks ${marks.start} and ${marks.end}.`);
   }
-  return `${html.slice(0, start + marks.start.length)}\n${block}\n${html.slice(end)}`;
+  // The end mark keeps the indent of its line.
+  const lineStart = html.slice(html.lastIndexOf('\n', end) + 1, end);
+  const indent = /^[ \t]*$/u.test(lineStart) ? lineStart : '';
+  return `${html.slice(0, start + marks.start.length)}\n${block}\n${indent}${html.slice(end)}`;
 }
 
 /**
