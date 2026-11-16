@@ -9,8 +9,9 @@ The rounds of 10.13 build sections 10 and 11, and each round makes the text of i
 current state. Round 1 built the workspace (10.12), the server with its database and the sign-in
 (10.7), the routes `config`, `me`, and `dev/sign-in` (10.6), and the local run (10.11). Round 3
 built the tables of the pieces (10.5), the routes of the pieces and of the share image (10.6),
-the page of a link (10.4), the access checks, the limits, and the admin tool (10.8). Each other
-part of sections 10 and 11 is a plan.
+the page of a link (10.4), the access checks, the limits, and the admin tool (10.8). Round 4
+built the screens of 10.2 with no AI part, the links of 10.3 in the app, the share image of 10.4,
+and the privacy page of 10.9. Each other part of sections 10 and 11 is a plan.
 
 ## 10.1 Scope
 
@@ -144,6 +145,31 @@ dialog fills the width. Each control keeps 44 px.
   visibility.
 - A text field never loses its text at a failure.
 
+**Built parts.** `LibraryPanel` of `library/panel.ts` holds the states, the head row, the rows,
+and the upload. `Menu` of `library/menu.ts` is the menu button pattern, and `library/dialogs.ts`
+holds the sign-in dialog, the dialog "Share", the dialogs that ask before a delete, and the field
+of the public name. Round 6 adds "Make music with AI", "Edit the score", and "AI keys" (11.7,
+11.8), so the panel shows none of them yet.
+
+- **Session.** The panel reads `/api/config` and `/api/me` at its first show, and then the list.
+  An answer `signed-out` to a later request shows "Your session ended. Sign in again." and the
+  signed-out library.
+- **Meter.** The current row takes the level meter of the demo list (`DemoList.meter`).
+- **Rename.** A move of the focus also saves the title. A failed save shows the field again with
+  the new text.
+- **Composer of an upload.** The server gives a file with a sequence name its file name as the
+  composer (`fileTitle()`, 10.6). The page clears it with a `PATCH` after the upload, because a
+  file name is no composer, and the link would show it to each person.
+- **Save to the library.** The file that plays gives its bytes and its score, so the stage only
+  takes the new title and the link. A user with no session gets the sign-in dialog, and selects
+  the button again after the sign-in.
+- **Share image.** The first change to "Public" makes the image only for the piece on the stage.
+  "Use the current view" for another piece opens it on the stage first, with no play.
+- **Live regions.** The help line of the visibility and the status line of "Copy link" are polite
+  live regions. The title of the page (2.8) reads an uploaded piece when it shows.
+- **Delete.** A delete of the piece on the stage keeps the music, and the address goes back to
+  the start page.
+
 **Texts**
 
 | Case | Text |
@@ -197,7 +223,14 @@ A piece has the link `<site>/m/<id>`, for example `https://www.pawchestra.com/m/
   (`pieceLink()`). A demo writes `/#demo=<id>`, a piece of a library writes `/m/<id>`, and a file
   of the device writes `/`. Thus "Copy link" of the settings (2.2) gives the link of each piece.
 - **Read.** `linkTarget()` reads the path and the hash at the start and at `popstate`. A path
-  `/m/<id>` wins over a hash `demo`.
+  `/m/<id>` wins over a hash `demo`. `App.openLink()` then loads the piece with
+  `library/piece-client.ts`. A link with no piece shows the default demo, writes its hash, and
+  shows the message of 10.2. `index.html` does not preload the default demo on a `/m/` path, and
+  it keeps the title lines of the server.
+- **Library hashes.** `#library` (`LIBRARY_HASH`) opens the drawer at "Library", and
+  `#sign-in-error` (`SIGN_IN_ERROR_HASH`) also shows "The sign-in did not finish. Try again."
+  The app reads them after the first piece shows, because a new piece clears the message, and
+  then removes them from the address.
 - **Page title.** "{title}, {composer} · Pawchestra", or "{title} · Pawchestra" with no composer
   (`pageTitle()`).
 - **Static build.** A build with no server has no `/m/` path. Its demo links stay hash links.
@@ -244,12 +277,14 @@ draws the stage with its cast. A server image would need a rasterizer and a font
 of a title.
 
 - `shareImage()` of `library/share-image.ts` renders one frame of the stage. In the same task,
-  it draws the canvas into a 2D canvas of 1200 × 630 with a cover fit. Thus the user frames the
-  image with the camera of Free mode.
+  it draws the canvas into a 2D canvas of 1200 × 630 with a cover fit of the frame of the camera
+  (`StageScene.frame`). The crop stays inside the canvas, because the frame of an open drawer
+  moves to the left. Thus the user frames the image with the camera of Free mode.
 - On top, it draws a shade from the top (`--title-shade`), and the paw and the wordmark in
   `--accent` (`WORDMARK_PATH`). Then it draws the title in `--font-serif` and the composer. The
   system fonts draw each script.
-- It writes a JPEG and lowers the quality until the file fits `LIMITS.shareImageBytes`.
+- It writes a JPEG and lowers the quality in the steps of `JPEG_QUALITIES` until the file fits
+  `LIMITS.shareImageBytes`.
 - The first change to "Public" makes the image, and "Use the current view" makes it again.
 - The server accepts only a JPEG of exactly `SHARE_IMAGE_SIZE` from the owner. `jpegSize()` of
   `packages/server/src/jpeg.ts` reads the size from the frame header of the file, with no image
@@ -527,8 +562,7 @@ never has a password sign-in.
 ## 10.9 Privacy
 
 2.7 stays true for a visitor who does not sign in: no cookie, and no request with personal data.
-An account adds these facts, and `PRIVACY` of `tools/site-pages.ts` tells them in the round that
-adds the sign-in to the page.
+An account adds these facts, and `PRIVACY` of `tools/site-pages.ts` tells them.
 
 | Data | Where | Why |
 |---|---|---|
@@ -556,12 +590,16 @@ music (11.6), `app/piece-link.ts`, and the `import()` calls. A commit states its
 
 | Chunk | Holds | Loads at |
 |---|---|---|
-| `library` | `src/library/`: the API client, the library panel, the dialogs, and their CSS | The first show of "Library", a `/m/` path, `#library`, or "Save to the library" |
+| `library` | `src/library/`: the chunk `panel` (the panel, the menus, the dialogs, the share image, and `library.css`), the chunk `piece-client`, and their common chunk with `api.ts`, `client.ts`, and `texts.ts` | The first show of "Library", `#library`, or "Save to the library". A `/m/` path loads only `piece-client` and the common chunk. |
 | `sheet` | `src/sheet/`, `src/notation/`, and abcjs (149 kB after gzip) | The first use of "Sheet music" or of the editor (11.6) |
 | `editor` | `src/library/editor/`: the score editor and the AI panel | "Edit the score" or "Make music with AI" (11.7) |
 
 - A `/m/` path loads only `library/piece-client.ts` before the first frame of the piece: two
-  requests give the piece and its MIDI bytes. The panel loads when the drawer shows it.
+  requests at the same time give the piece and its MIDI bytes. The panel loads when the drawer
+  shows it.
+- The first download of the build with the server grew by about 2 kB after gzip: the switch, the
+  load of the chunks, the host of the panel, and the link code. A build with no server drops this
+  code with `ACCOUNTS`.
 - The page asks `/api/me` only when the library panel or the piece client needs the user. Thus a
   visitor who never opens the library makes no request to the server, and the page stores no
   flag.
@@ -744,7 +782,7 @@ not change.
   `og:title`. After a change to private, the same request gives the status 404 and the tags of
   the start page. Bear gets 404 for the private piece of Fox.
 
-**Round 4: library screens.** After rounds 2 and 3, beside round 5.
+**Round 4: library screens.** After rounds 2 and 3, beside round 5. It is built.
 
 - **Goal.** Each screen of 10.2, the links of 10.3 in the app, the share image, and the privacy
   page (10.9).
