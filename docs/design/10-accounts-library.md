@@ -7,7 +7,9 @@ tokens of 2.8.
 
 The rounds of 10.13 build sections 10 and 11, and each round makes the text of its part the
 current state. Round 1 built the workspace (10.12), the server with its database and the sign-in
-(10.7), the routes `config`, `me`, and `dev/sign-in` (10.6), and the local run (10.11). Each other
+(10.7), the routes `config`, `me`, and `dev/sign-in` (10.6), and the local run (10.11). Round 3
+built the tables of the pieces (10.5), the routes of the pieces and of the share image (10.6),
+the page of a link (10.4), the access checks, the limits, and the admin tool (10.8). Each other
 part of sections 10 and 11 is a plan.
 
 ## 10.1 Scope
@@ -183,9 +185,11 @@ A piece has the link `<site>/m/<id>`, for example `https://www.pawchestra.com/m/
 
 - **Path.** The link is a path, because a crawler does not send a hash to the server. The server
   writes the Open Graph tags of 10.4 for each path. `PIECE_PATH` of `app/piece-link.ts` is `/m/`.
-- **Id.** The id has 12 characters of the lower-case Crockford base 32 alphabet (`newPieceId()`),
-  from the random source of the system. It holds 60 bits, so a person cannot guess an id. Lower
-  case only keeps a typed link correct.
+- **Id.** The id has 12 characters of the lower-case Crockford base 32 alphabet
+  (`PIECE_ID_ALPHABET` of `library/api.ts`). `newPieceId()` of `packages/server/src/ids.ts` takes
+  the low 5 bits of each of 12 bytes from the random source of the system. The id holds 60 bits,
+  so a person cannot guess an id. Lower case only keeps a typed link correct. `PIECE_ID_PATTERN`
+  lets the server and the page refuse each other text before a request.
 - **Head.** The link always plays the head. A link to an old revision does not exist, because a
   shared link must show what the owner shows.
 - **Options.** `#film=1` starts Cinematic mode as for a demo (2.2): `/m/<id>#film=1`.
@@ -205,22 +209,31 @@ The server answers `GET /m/<id>` with the HTML of the start page and new share t
 
 - **Template.** The template is the built `index.html`. Two comment pairs mark the parts that the
   server replaces. `<!--share-->` and `<!--/share-->` stand around the title, the description,
-  the canonical link, and the Open Graph and Twitter tags of 7.4. `<!--title-->` and
-  `<!--/title-->` stand around the two title lines of the header (2.8). The server writes each
-  block again from the piece. On the local server, the template comes from the dev server
-  (10.11).
-- **Tags of a public piece.** `og:title` and the title are the page title of 10.3. `og:url` and
-  the canonical link are the link. The description is "{composer}. Shared by {public name}. An
-  orchestra of animals plays this music in your browser.", with no sentence for a missing value.
-  `og:image` is the share image of the piece with its update time as the query `v`, or
-  `SHARE_IMAGE` (7.4) for a piece with no image. The size is 1200 × 630, and `twitter:card` is
-  `summary_large_image`.
+  the canonical link, the Markdown link, and the Open Graph and Twitter tags of 7.4. The theme
+  color, the icons, and the manifest stand above the block. `<!--title-->` and `<!--/title-->`
+  stand around the two title lines of the header (2.8). The server writes each block again from
+  the piece, and the marks stay. A template with no pair of marks gives the status 500.
+- **Template source.** `routes/page.ts` gets a `TemplateSource` (`page/template.ts`).
+  `devTemplate()` reads `<BETTER_AUTH_URL>/index.html` from the dev server of Vite at each
+  request, so the page has the values of `INDEX_VALUES` and a change of `index.html` shows at
+  once. `fileTemplate()` reads a built file one time, for the function (10.11).
+- **Tags of a public piece.** `og:title` and the title are the page title of 10.3, from
+  `pageTitle()` of `app/page-title.ts` with the title lines of a demo. `og:url` and the canonical
+  link are the link, on the origin of `BETTER_AUTH_URL`. The description is "{composer}. Shared by
+  {public name}. An orchestra of animals plays this music in your browser.", with no sentence
+  for a missing value. `og:image` is the share image of the piece with its time as the query `v`,
+  or `SHARE_IMAGE` (7.4) for a piece with no image. The size is `SHARE_IMAGE_SIZE`, and
+  `twitter:card` is `summary_large_image`. The page has no Markdown link, because the Markdown
+  copy tells about the start page.
+- **Title lines of a public piece.** The first line is the title. The second line is "{composer}
+  · Shared by {public name}", with no part for a missing value (`sharedLine()`, 10.2).
 - **Other pieces.** A private piece and a missing id get the same answer, also for the owner:
-  the tags of the start page, empty title lines, and the status 404. A crawler sends no cookie,
-  and one answer for both cases tells nobody that a private id exists. The app then loads the
-  piece with the session of the owner, or shows the default demo, and writes the title.
-- **No index.** Each `/m/` page has `<meta name="robots" content="noindex">`, because the project
-  has no moderation for pages that a search engine lists.
+  the tags of the start page, empty title lines, and the status 404. The route reads no session.
+  A crawler sends no cookie, and one answer for both cases tells nobody that a private id
+  exists. The app then loads the piece with the session of the owner, or shows the default demo,
+  and writes the title. Each other path under `/m/` gets the same answer.
+- **No index.** Each `/m/` page has `<meta name="robots" content="noindex">` at the end of the
+  share block, because the project has no moderation for pages that a search engine lists.
 - **Escape.** Each value goes through `escapeHtml()` of `tools/site-pages.ts`, in a tag text and
   in an attribute.
 - **Cache.** A public page sends `Cache-Control: public, max-age=60`. Each other answer sends
@@ -238,8 +251,12 @@ of a title.
   system fonts draw each script.
 - It writes a JPEG and lowers the quality until the file fits `LIMITS.shareImageBytes`.
 - The first change to "Public" makes the image, and "Use the current view" makes it again.
-- The server accepts only a JPEG of exactly 1200 × 630. It reads the size from the frame header
-  of the file. It serves the image with `X-Content-Type-Options: nosniff`.
+- The server accepts only a JPEG of exactly `SHARE_IMAGE_SIZE` from the owner. `jpegSize()` of
+  `packages/server/src/jpeg.ts` reads the size from the frame header of the file, with no image
+  library. Each other body gives 400 `invalid`. The server serves the image with
+  `X-Content-Type-Options: nosniff` and the time of the image as the `ETag`. A public piece sends
+  `public, max-age=60`, as its page does, and the owner of a private piece gets
+  `private, no-cache`.
 
 ## 10.5 Data
 
@@ -275,6 +292,14 @@ type RevisionOrigin = 'upload' | 'manual' | 'ai-generate' | 'ai-edit' | 'restore
   revision, with a dialog (11.7).
 - **Two values of the visibility.** `private` and `public` are the values, with `private` as the
   default. A third value such as "unlisted" has no effect while no page lists the pieces (10.1).
+- **Built columns.** The migration `drizzle/0001_library.sql` adds `piece`, `revision`, and
+  `rate_bucket`. A bytes column is a custom type of Drizzle for `bytea`. `composer` and `note` are
+  empty texts by default. The index `piece_owner_updated_idx` on (`owner_id`, `updated_at`) serves
+  the list. `revision.parent` has no foreign key. A row of `rate_bucket` has no foreign key: its
+  key holds the user id, and the next window writes over it.
+- **No image in a list.** `PIECE_COLUMNS` of `access.ts` reads each field of `piece` and the flag
+  `hasShareImage` in place of the image bytes. Thus a list of 100 pieces and each access check read
+  no image. Only `GET .../share.jpg` reads the bytes.
 
 `LIMITS` of `src/library/api.ts` holds the limits. The server refuses a request above a limit,
 and the page checks the same limit first.
@@ -296,7 +321,8 @@ All routes are under `/api` on the origin of the site. A body is JSON unless the
 bytes. The session cookie identifies the user. `src/library/api.ts` holds the types of each body,
 and the server and the page import them, so the two sides cannot differ. It also holds `Problem`
 (11.4), because an error body gives it: `notation/` imports the type from there. `MeUser`,
-`MeUpdate`, `DevSignInRequest`, and `AiModelInfo` name the inline types of the block below.
+`MeUpdate`, `DevSignInRequest`, `AiModelInfo`, `PieceList`, `PieceUpload`, and `PieceUpdate` name
+the inline types of the block and the table below.
 
 ```typescript
 interface PieceSummary {
@@ -375,11 +401,20 @@ interface ApiError {
 
 - **Reader.** The owner reads each of the pieces of the owner. Each other caller, also with no
   session, reads only a public piece.
-- **Upload.** The server decodes the base64 text, checks the size, and builds the score with
-  `buildScore()` (3.3). The title and the second line come from `fileTitle()` (8.2). The piece is
-  private, and its first revision has the kind `midi` and the origin `upload`.
+- **Built routes.** `routes/pieces.ts` serves the list, the upload, the read, the update, the
+  delete, and the MIDI bytes of the head. `routes/share-image.ts` serves the share image, and
+  `routes/page.ts` serves `/m/`. The routes of the revisions, the score, and the AI are plans.
+- **Upload.** The steps are in this order: the session, the write limits (10.8), the schema, the
+  file name, the size of the base64 text, the decode, `buildScore()` with the section size `auto`
+  (3.3), `LIMITS.pieces`, and `LIMITS.userBytes`. The title and the second line come from
+  `fileTitle()` (8.2): the sequence name and the file name, or the file name with no extension
+  and no composer. The piece is private, and its first revision has the kind `midi` and the
+  origin `upload`. `durationSec` is the rounded length of the score.
+- **Update.** A `PATCH` changes only the fields that it gives, and it sets `updatedAt`. A title
+  that is empty after the clean of 10.8 gives 400 `invalid`. A composer can be empty.
 - **MIDI answer.** The answer has an `ETag` of the revision number, `Cache-Control: private,
-  no-cache`, and `Content-Disposition: attachment`. "Download the MIDI file" reads this route.
+  no-cache`, `nosniff`, and `Content-Disposition: attachment` with the title as the file name. A
+  request with the same `If-None-Match` gets 304. "Download the MIDI file" reads this route.
 - **Score answer.** `text` is `null` for the kind `midi`. The page then makes the text from the
   MIDI bytes (11.3).
 - **JSON for the upload.** One body form for each write keeps the client and the checks simple. A
@@ -387,7 +422,7 @@ interface ApiError {
 
 | Status | `code` | Case |
 |---|---|---|
-| 400 | `invalid` | A body that does not match its schema. `message` names the field. |
+| 400 | `invalid` | A body that does not match its schema, or a share image that is not a JPEG of `SHARE_IMAGE_SIZE`. `message` names the field. |
 | 401 | `signed-out` | The route needs a user. |
 | 404 | `not-found` | No piece for this caller: a missing id, or a piece that the caller cannot read. |
 | 409 | `conflict` | The parent of a save is not the head (11.7), or a delete of the head. |
@@ -459,7 +494,8 @@ never has a password sign-in.
   only to its owner, or to each caller when it is public. `ownedPiece()` gives it only to its
   owner. Each route of a piece calls one of the two before it reads a field or a byte. A piece
   that the caller cannot read gives 404, as a missing id does.
-- **Ids.** A route refuses an id that does not match the id pattern before it queries.
+- **Ids.** `readablePiece()` and `ownedPiece()` refuse an id that does not match
+  `PIECE_ID_PATTERN` before they query, with the answer of a missing id.
 - **Uploads.** The MIDI bytes go through `buildScore()` with each file rule of 3.3. The size
   check comes before the decode. The server stores the bytes as they came, and it never runs or
   renders them.
@@ -468,8 +504,12 @@ never has a password sign-in.
 - **Schemas.** A zod schema checks each JSON body. A title, a composer, a note, and a public name
   lose their control characters and their outer spaces, and keep at most their limit.
 - **Write limits.** A user makes at most `WRITE_LIMITS.perMinute` writes and
-  `WRITE_LIMITS.uploadsPerHour` uploads (`rate_bucket`). The count of the database also holds on
-  a host that starts many function instances.
+  `WRITE_LIMITS.uploadsPerHour` uploads (`limits.ts`). Each write route of a piece counts: the
+  upload, the update, the delete, and the share image. A fixed window counter of `rate_bucket`
+  counts them with one `INSERT ... ON CONFLICT` statement, and a refused request counts too. The
+  count of the database also holds on a host that starts many function instances. The checks of
+  `LIMITS.pieces` and `LIMITS.userBytes` and the insert are separate statements, so two uploads at
+  the same time can pass a limit by one piece.
 - **Cross-site scripting.** The page writes each text of a user with `textContent` (`setText()`
   of `ui/dom.ts`), never as HTML. The server writes a title only through `escapeHtml()` (10.4).
   A warning text of the score engine holds a part of the score text (11.4), so the page never
@@ -480,7 +520,9 @@ never has a password sign-in.
   key, no cookie, and no email address.
 - **Rights.** A user is responsible for the music that the user shares, and the dialog "Share"
   asks for the right to share. `/about` names the contact page for a report (7.4). The project
-  owner removes a piece or a user with `pnpm --filter @pawchestra/server admin` (`admin.ts`).
+  owner removes a piece or a user with `pnpm --filter @pawchestra/server admin` (`admin.ts`):
+  `show-piece <id>`, `delete-piece <id>`, and `delete-user <email>`. The tool opens the database
+  of `DATABASE_URL`, or PGlite, applies no migration, and prints no email address.
 
 ## 10.9 Privacy
 
@@ -553,7 +595,8 @@ The server is one Hono app (`createApp()` of `packages/server/src/app.ts`) with 
   production. Vite takes the port of `BETTER_AUTH_URL` with `--strictPort`, because a different
   port is a different origin.
 - The server reads the template of 10.4 from `<BETTER_AUTH_URL>/index.html`, which the dev server
-  answers.
+  answers (`devTemplate()`). The function gives `createApp()` the `fileTemplate()` of the built
+  `index.html`.
 - `pnpm dev:static` starts only Vite, as before. `tools/smoke.ts` and `tools/round-checks.sh`
   start no server, so they check the player with no accounts.
 
@@ -615,9 +658,12 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 - **Dependencies by package.** A package that the browser loads is a dependency of the root:
   only abcjs is new. Each server package is a dependency of `@pawchestra/server`, so the build of
   the player cannot import one.
-- **Shared code.** The server imports four parts of `src/` with relative paths: `midi/`,
-  `score/`, `notation/` (11.9), and `library/api.ts`. Each one is pure or holds only types and
-  constants. A workspace package for them would move the pure core out of `src/` (7.1).
+- **Shared code.** The server imports these parts of `src/` with relative paths: `midi/`,
+  `score/`, `notation/` (11.9), `library/api.ts`, `fileTitle()` of `app/file-rules.ts` (8.2), and
+  `pageTitle()` and `SHARE_IMAGE` of `app/page-title.ts` (10.4). It also imports `escapeHtml()`
+  of `tools/site-pages.ts`. Each one is pure or holds only types and constants, so one function
+  gives each text on both sides. A workspace package for them would move the pure core out of
+  `src/` (7.1).
 - **Node runs the server from its TypeScript files**, as it runs the tools. The server code
   follows `docs/agents/code.md`.
 
@@ -686,7 +732,7 @@ not change.
   stays on the notes that sound, also after a seek and at the speed 0.5×. A solo of a seat shows
   only its staff. A dropped MIDI file shows its score.
 
-**Round 3: library API.** After round 1, beside round 2.
+**Round 3: library API.** After round 1, beside round 2. It is built.
 
 - **Goal.** The routes of the pieces and of the share image, with the access checks and the
   limits. The page of a link with its tags (10.3 to 10.8).
