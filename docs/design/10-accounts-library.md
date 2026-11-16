@@ -11,7 +11,9 @@ current state. Round 1 built the workspace (10.12), the server with its database
 built the tables of the pieces (10.5), the routes of the pieces and of the share image (10.6),
 the page of a link (10.4), the access checks, the limits, and the admin tool (10.8). Round 4
 built the screens of 10.2 with no AI part, the links of 10.3 in the app, the share image of 10.4,
-and the privacy page of 10.9. Each other part of sections 10 and 11 is a plan.
+and the privacy page of 10.9. Round 5 built the routes of the revisions, the AI routes, the AI
+keys, and the deploy build (10.11). Round 6 built the score editor, the versions, and the AI
+screens (11.7, 11.8). The menu "Score" of the editor (11.7) is a plan.
 
 ## 10.1 Scope
 
@@ -148,8 +150,10 @@ dialog fills the width. Each control keeps 44 px.
 **Built parts.** `LibraryPanel` of `library/panel.ts` holds the states, the head row, the rows,
 and the upload. `Menu` of `library/menu.ts` is the menu button pattern, and `library/dialogs.ts`
 holds the sign-in dialog, the dialog "Share", the dialogs that ask before a delete, and the field
-of the public name. Round 6 adds "Make music with AI", "Edit the score", and "AI keys" (11.7,
-11.8), so the panel shows none of them yet.
+of the public name. The chunk `editor` (10.10) holds the score editor and the dialogs "Make music
+with AI" and "AI keys" (`library/editor/`, 11.7, 11.8). The panel makes them at the first use,
+and gives them an `EditorContext`: the host, the AI facts of `/api/config` and `/api/me`, and the
+changes of the list.
 
 - **Session.** The panel reads `/api/config` and `/api/me` at its first show, and then the list.
   An answer `signed-out` to a later request shows "Your session ended. Sign in again." and the
@@ -301,8 +305,8 @@ tool (10.7). Each time is a `timestamptz`. Each foreign key deletes its rows wit
 | `user` | the fields of better-auth, and `public_name` (text, null) | The server stores no photo URL. |
 | `piece` | `id` (text, key), `owner_id` (user), `title`, `composer`, `visibility`, `head_number` (int), `kind`, `duration_sec` (int), `share_image` (bytea, null), `share_image_at` (null), `created_at`, `updated_at` | `kind` and `duration_sec` copy the head, so the list needs no join. |
 | `revision` | `piece_id`, `number` (int, from 1), `kind`, `origin`, `parent` (int, null), `note` (text), `midi` (bytea), `score_text` (text, null), `created_at` | The key is (`piece_id`, `number`). `score_text` is set for the kind `score`. |
-| `ai_key` | `user_id`, `provider`, `nonce` (bytea), `secret` (bytea), `last4` (text), `updated_at` | The key is (`user_id`, `provider`). 11.8 gives the encryption. |
-| `ai_usage` | `id`, `user_id`, `provider`, `model`, `key_source`, `task`, `input_tokens`, `output_tokens`, `calls`, `result`, `created_at` | One row for each AI request. The limits of 11.8 count these rows. |
+| `ai_key` | `user_id`, `provider`, `nonce` (bytea), `secret` (bytea), `last4` (text), `updated_at` | The key is (`user_id`, `provider`). `secret` holds the encrypted key and its 16-byte tag. 11.8 gives the encryption. |
+| `ai_usage` | `id` (int identity), `user_id`, `provider`, `model`, `key_source`, `task`, `input_tokens`, `output_tokens`, `calls`, `result`, `created_at` | One row for each AI request. `key_source` is `user`, `server`, or `fake`. `task` is `generate` or `edit`. `result` is `running`, `ok`, `invalid`, `error`, or `stopped`. The limits of 11.8 count these rows. |
 | `rate_bucket` | `key` (text, key), `window_start`, `count` | A fixed window counter for the write limits of 10.8. |
 
 ```typescript
@@ -328,13 +332,15 @@ type RevisionOrigin = 'upload' | 'manual' | 'ai-generate' | 'ai-edit' | 'restore
   `rate_bucket`. A bytes column is a custom type of Drizzle for `bytea`. `composer` and `note` are
   empty texts by default. The index `piece_owner_updated_idx` on (`owner_id`, `updated_at`) serves
   the list. `revision.parent` has no foreign key. A row of `rate_bucket` has no foreign key: its
-  key holds the user id, and the next window writes over it.
+  key holds the user id, and the next window writes over it. The migration `drizzle/0002_ai.sql`
+  adds `ai_key` and `ai_usage` with the indexes `ai_usage_user_created_idx` and
+  `ai_usage_source_created_idx`.
 - **No image in a list.** `PIECE_COLUMNS` of `access.ts` reads each field of `piece` and the flag
   `hasShareImage` in place of the image bytes. Thus a list of 100 pieces and each access check read
   no image. Only `GET .../share.jpg` reads the bytes.
 
 `LIMITS` of `src/library/api.ts` holds the limits. The server refuses a request above a limit,
-and the page checks the same limit first.
+and the page checks the same limit first. `AI_LIMITS` of the same file holds the limits of 11.8.
 
 | Constant | First value | Reason |
 |---|---|---|
@@ -354,7 +360,10 @@ bytes. The session cookie identifies the user. `src/library/api.ts` holds the ty
 and the server and the page import them, so the two sides cannot differ. It also holds `Problem`
 (11.4), because an error body gives it: `notation/` imports the type from there. `MeUser`,
 `MeUpdate`, `DevSignInRequest`, `AiModelInfo`, `PieceList`, `PieceUpload`, and `PieceUpdate` name
-the inline types of the block and the table below.
+the inline types of the block and the table below. The types of 11.5, 11.7, and 11.8 are also
+there: `ScoreAnswer`, `RevisionList`, `ScoreSave`, `RevisionRestore`, `SaveRequest`, `AiKeyInfo`,
+`AiKeyList`, `AiKeySave`, `GenerateRequest`, `EditRequest`, `EditScope`, `AiEvent`, `AiPhase`,
+`AiErrorCode`, `AI_LIMITS`, `AI_PROVIDERS`, and `AI_BAR_COUNTS`.
 
 ```typescript
 interface PieceSummary {
@@ -408,10 +417,10 @@ interface ApiError {
 
 | Route | Who | Request | Answer |
 |---|---|---|---|
-| `GET /api/config` | all | | `ServerConfig`. `ai.models` is empty until the AI round. |
+| `GET /api/config` | all | | `ServerConfig` |
 | `GET`, `POST /api/auth/*` | all | the routes of better-auth (10.7) | |
 | `POST /api/dev/sign-in` | all, local server only | `{ user: 'fox' \| 'bear' }` | 204 with the session cookie |
-| `GET /api/me` | all | | `Me`. `keys` and `freeLeft` are empty until the AI round. |
+| `GET /api/me` | all | | `Me` |
 | `PATCH /api/me` | user | `{ publicName: string \| null }` | `Me` |
 | `DELETE /api/me` | user | | 204, and the cookie goes |
 | `GET /api/pieces` | user | | `{ pieces: PieceSummary[] }`, the newest change first |
@@ -427,7 +436,9 @@ interface ApiError {
 | `POST /api/pieces/:id/revisions` | owner | 11.7 | 201 `PieceDetail` |
 | `GET /api/pieces/:id/revisions/:n/midi`, `.../score` | owner | | as the routes of the head |
 | `DELETE /api/pieces/:id/revisions/:n` | owner | | 204. The head gives 409. |
-| `PUT /api/ai/keys/:provider`, `DELETE` | user | 11.8 | |
+| `GET /api/ai/keys` | user | | `AiKeyList` |
+| `PUT /api/ai/keys/:provider` | user | `{ key }` (11.8) | `AiKeyInfo` |
+| `DELETE /api/ai/keys/:provider` | user | | 204 |
 | `POST /api/ai/generate`, `POST /api/ai/edit` | user | 11.8 | an event stream |
 | `GET /m/:id` | all | | the HTML of 10.4 |
 
@@ -435,7 +446,8 @@ interface ApiError {
   session, reads only a public piece.
 - **Built routes.** `routes/pieces.ts` serves the list, the upload, the read, the update, the
   delete, and the MIDI bytes of the head. `routes/share-image.ts` serves the share image, and
-  `routes/page.ts` serves `/m/`. The routes of the revisions, the score, and the AI are plans.
+  `routes/page.ts` serves `/m/`. `routes/revisions.ts` serves the score and the revisions,
+  `routes/keys.ts` the AI keys, and `routes/ai.ts` the AI requests.
 - **Upload.** The steps are in this order: the session, the write limits (10.8), the schema, the
   file name, the size of the base64 text, the decode, `buildScore()` with the section size `auto`
   (3.3), `LIMITS.pieces`, and `LIMITS.userBytes`. The title comes from `fileTitle()` (8.2): the
@@ -539,8 +551,10 @@ never has a password sign-in.
 - **Write limits.** A user makes at most `WRITE_LIMITS.perMinute` writes and
   `WRITE_LIMITS.uploadsPerHour` uploads (`limits.ts`). Each write route of a piece counts: the
   upload, the update, the delete, and the share image. A fixed window counter of `rate_bucket`
-  counts them with one `INSERT ... ON CONFLICT` statement, and a refused request counts too. The
-  count of the database also holds on a host that starts many function instances. The checks of
+  counts them with one `INSERT ... ON CONFLICT` statement, and a refused request counts too. A
+  save, a restore, and the delete of a revision count, and so do the save and the removal of an AI
+  key. AI requests have their own limits (11.8). The count of the database also holds on a host
+  that starts many function instances. The checks of
   `LIMITS.pieces` and `LIMITS.userBytes` and the insert are separate statements, so two uploads at
   the same time can pass a limit by one piece.
 - **Cross-site scripting.** The page writes each text of a user with `textContent` (`setText()`
@@ -590,7 +604,7 @@ music (11.6), `app/piece-link.ts`, and the `import()` calls. A commit states its
 |---|---|---|
 | `library` | `src/library/`: the chunk `panel` (the panel, the menus, the dialogs, the share image, and `library.css`), the chunk `piece-client`, and their common chunk with `api.ts`, `client.ts`, and `texts.ts` | The first show of "Library", `#library`, or "Save to the library". A `/m/` path loads only `piece-client` and the common chunk. |
 | `sheet` | `src/sheet/`, `src/notation/`, and abcjs (149 kB after gzip) | The first use of "Sheet music" or of the editor (11.6) |
-| `editor` | `src/library/editor/`: the score editor and the AI panel | "Edit the score" or "Make music with AI" (11.7) |
+| `editor` | `src/library/editor/`: the score editor with the versions and the AI panel, the dialogs "Make music with AI" and "AI keys", and `editor.css`. It shares `sheet/sheet.ts`, `notation/`, and abcjs with the chunk `sheet` through a common chunk. | "Edit the score", "Make music with AI", or "AI keys" (11.7, 11.8) |
 
 - A `/m/` path loads only `library/piece-client.ts` before the first frame of the piece: two
   requests at the same time give the piece and its MIDI bytes. The panel loads when the drawer
@@ -605,6 +619,12 @@ music (11.6), `app/piece-link.ts`, and the `import()` calls. A commit states its
 - Each chunk imports its own CSS file, so the inline CSS of `index.html` (7.2) does not grow.
 - A lazy chunk that imports a module of the first download can make a common chunk
   (`docs/agents/workflow.md`). Check the chunks after each new `import()`.
+- The app loads the chunk `editor` (`LibraryHost.loadEditor()`), so the chunk `library` has no
+  `import()`. An `import()` in a lazy chunk needs the preload helper of Vite, which then leaves
+  the entry chunk as a common chunk of the first download.
+- The chunk `editor` imports no module of the first download. The app gives it `buildScore()` as
+  `LibraryHost.checkBytes` for `checkScoreWith()` (11.4). `midi/smf.ts` imports no parser,
+  because the test helper `parseTestFile()` stands in `midi/test-file.ts`.
 
 ## 10.11 Server, local run, and deploy
 
@@ -624,7 +644,8 @@ The server is one Hono app (`createApp()` of `packages/server/src/app.ts`) with 
   database, so one schema and one set of migrations serve both.
 - With no variable, the dev entry uses a fixed dev secret, the dev sign-in (10.7), and the
   offline AI model (11.8). Thus a clean clone runs each screen with no account at Google, GitHub,
-  or an AI service.
+  or an AI service. The offline model serves the free requests as a key of the server does, so
+  `ServerConfig.ai.serverKey` is true with it.
 - `tools/dev.ts` reads `.env` when it exists, and gives Vite `PAWCHESTRA_API`, the URL of the
   server. `vite.config.ts` then sets the build constant `PAWCHESTRA_ACCOUNTS` (`ACCOUNTS` of
   `app/accounts.ts`) and proxies `/api/` and `/m/` to the server, in the dev server and in `vite
@@ -658,24 +679,30 @@ The server is one Hono app (`createApp()` of `packages/server/src/app.ts`) with 
 `.env.example` lists each variable with an empty value. The server reads `.env` of the root with
 `--env-file-if-exists`, and git ignores that file.
 
-**Deploy.** No deploy happens until the project owner starts one (9.1). The deploy changes in
-these ways:
+**Deploy.** No deploy happens until the project owner starts one (9.1). `src/vercel.ts` is
+built, and the deploy changes in these ways:
 
-- `tools/vercel-output.ts` writes `.vercel/output/` in the Build Output API of Vercel, version 3.
-  `static/` holds `dist/`. `functions/api.func/` holds one bundle of `src/vercel.ts`, which Vite
-  builds, with `dist/index.html` as the template. `config.json` holds the routes of `vercel.json`
-  and two routes that send `/api/(.*)` and `/m/(.*)` to the function.
-- `tools/deploy-vercel.sh` builds with `PAWCHESTRA_ACCOUNTS=1`, runs the output tool, and
-  deploys with `vercel deploy --prebuilt`. As today, Vercel runs no build.
+- `tools/vercel-output.ts` (`pnpm vercel-output`) writes `.vercel/output/` in the Build Output
+  API of Vercel, version 3. `static/` holds `dist/`. `functions/api.func/` holds one bundle of
+  `src/vercel.ts`, which Vite builds, with `dist/index.html` as the template. The bundle leaves
+  out PGlite through dynamic imports. `config.json` holds the routes of `vercel.json`, and the
+  routes `^/api/(.*)$` and `^/m/(.*)$` to `/api` stand before `handle: filesystem`.
+- `.vc-config.json` of the function sets `nodejs24.x`, `supportsResponseStreaming`, and
+  `maxDuration: 300`. Three AI calls of `AI_LIMITS.callSeconds` can need 360 s, so this value is
+  an open point.
+- `tools/deploy-vercel.sh --accounts` builds with `PAWCHESTRA_ACCOUNTS=1`, runs the output tool,
+  and deploys the function with `vercel deploy --prebuilt`. With no option, it deploys the static
+  site as before. Vercel runs no build.
 - The function exports the listener of `getRequestListener(app.fetch)` of `@hono/node-server`,
   with response streaming on for the event streams of 11.8.
 - The Vercel project needs a PostgreSQL database and the variables of the table.
   `pnpm --filter @pawchestra/server db:migrate` applies the migrations before a deploy.
-- `tools/serve-output.ts` serves `.vercel/output/` on one local port, so that a person checks the
-  bundle with no deploy. The bundle refuses each dev flag, so the tool gives it a database with
-  one public piece (`seedPiece()` of `db/seed.ts`) and prints the link. The database is PGlite
-  behind the PostgreSQL socket of `@electric-sql/pglite-socket`. That socket serves one
-  connection at a time, so the tool sets `PAWCHESTRA_DB_POOL=1`.
+- `tools/serve-output.ts` (`pnpm serve-output`) serves `.vercel/output/` on one local port, 4190
+  by default, so that a person checks the bundle with no deploy. The bundle refuses each dev
+  flag, so the tool gives it a database with one public piece (`seedPiece()` of `db/seed.ts`) and
+  prints the link. The database is PGlite behind the PostgreSQL socket of
+  `@electric-sql/pglite-socket` (`openSocketDatabase()` of `db/socket.ts`). That socket serves
+  one connection at a time, so the tool sets `PAWCHESTRA_DB_POOL=1`.
 
 ## 10.12 Workspace
 
@@ -795,7 +822,7 @@ not change.
   music is at this link." The share image shows at `/api/pieces/<id>/share.jpg`. "Sign out" and
   "Delete" work. The first download grows by at most 3 kB.
 
-**Round 5: score API, AI, and deploy build.** After rounds 2 and 3, beside round 4.
+**Round 5: score API, AI, and deploy build.** After rounds 2 and 3, beside round 4. It is built.
 
 - **Goal.** The routes of the revisions, the AI routes with the offline model, the AI keys, and
   the usage limits (11.7, 11.8). The deploy build of 10.11, with no deploy.
@@ -811,13 +838,15 @@ not change.
   bar gives 422 with the problem. A saved AI key shows only `last4`. `tools/serve-output.ts`
   serves the built site, and the link of its piece plays there and has its tags.
 
-**Round 6: editor and AI screens.** After rounds 4 and 5. It runs alone.
+**Round 6: editor and AI screens.** After rounds 4 and 5, beside the agent tools of section 12.
+It is built, with no menu "Score" (11.7).
 
 - **Goal.** The score editor, the versions, and the AI screens (11.7, 11.8).
-- **Owns.** `src/library/editor/`, `src/notation/edit.ts`, and the menu items that open the
-  editor and the AI dialog. It edits the design files 10 and 11.
+- **Owns.** `src/library/`, `src/notation/edit.ts`, `src/notation/score-check.ts`, `src/sheet/`,
+  `src/midi/test-file.ts`, and small hooks in `src/app/app.ts`: the host functions of the editor
+  and the source of the score text of the strip. It edits the design files 10 and 11.
 - **Done when.** In the browser: "Edit the score" opens the editor of an uploaded piece. A
   selected note moves up with the arrow key, Space plays the change, and "Save" makes version 2.
   "Restore" of version 1 makes version 3 with the first sound. "Change the score" with the
   offline model changes the bars of the page. "Make music with AI" makes a piece that plays and
-  shows in the library.
+  shows in the library. "AI keys" saves a key and shows only its last four characters.
