@@ -15,7 +15,7 @@
  * 255), the largest difference, the count of changed pixels, and the part of the pixels with a
  * difference above 16. It exits with 1 when a pixel changed.
  */
-import { existsSync, symlinkSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 
@@ -27,7 +27,7 @@ import type { InlineConfig } from 'vite';
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { chromiumArgs } from './chromium-args.ts';
 import { startCinematic } from './cinematic-mode.ts';
-import { ROOT, optionValue, runChild, shortHash, withRefTree } from './ref-tree.ts';
+import { ROOT, linkModules, optionValue, runChild, shortHash, withRefTree } from './ref-tree.ts';
 
 /**
  * The frozen shots: the demo, the song time of the pause, and Free mode at the default view. The
@@ -376,7 +376,7 @@ async function main(): Promise<void> {
     await withRefTree(
       args.base,
       async (dir) => {
-        symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'), 'dir');
+        linkModules(dir);
         await writeAssets(dir);
         await renderShots(browser, dir, baseDir, args.shots, {
           canvasOnly,

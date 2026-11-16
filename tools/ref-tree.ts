@@ -535,7 +535,7 @@ export function withProbeTree<T>(
       for (const file of options.scripts ?? []) {
         copyFileSync(join(ROOT, 'tools', file), join(dir, 'tools', file));
       }
-      symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'), 'dir');
+      linkModules(dir);
       run('git', ['init', '--quiet'], dir);
       if (options.role) {
         checkRefRole(dir, ref, options.role);
@@ -1208,12 +1208,35 @@ export function withRefBuild<T>(
     async (dir) => {
       // The overlay comes before the link, so that no removal can follow the link.
       overlayTree(dir, overlay);
-      symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'), 'dir');
+      linkModules(dir);
       await runChild('pnpm', ['run', 'build'], dir);
       return await use(dir);
     },
     options,
   );
+}
+
+/**
+ * Links the installed packages of the repository into a tree of a commit: the root
+ * `node_modules`, and the `node_modules` of each package of the workspace (`packages/*`) that the
+ * tree holds. pnpm installs the dependencies of a workspace package into its own folder, so a
+ * build of the tree, such as the server bundle and the license file (design 10.12), needs both.
+ *
+ * @param dir The folder of the tree, with no `node_modules` yet.
+ */
+export function linkModules(dir: string): void {
+  symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'), 'dir');
+  const packages = join(ROOT, 'packages');
+  if (!existsSync(packages)) {
+    return;
+  }
+  for (const name of readdirSync(packages)) {
+    const modules = join(packages, name, 'node_modules');
+    const target = join(dir, 'packages', name);
+    if (existsSync(modules) && existsSync(target)) {
+      symlinkSync(modules, join(target, 'node_modules'), 'dir');
+    }
+  }
 }
 
 /**

@@ -16,14 +16,7 @@
  * it.
  */
 import { spawnSync } from 'node:child_process';
-import {
-  appendFileSync,
-  copyFileSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  symlinkSync,
-} from 'node:fs';
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { basename, join, relative } from 'node:path';
 
@@ -32,6 +25,7 @@ import type { JSONReport, JSONReportSuite, JSONReportTest } from '@playwright/te
 import { e2ePort } from './e2e-port.ts';
 import {
   ROOT,
+  linkModules,
   probeCacheDir,
   runChildren,
   sha256,
@@ -438,7 +432,7 @@ async function baseOutcomes(args: E2eBaseArgs, port: number, stamp: string): Pro
       if (!existsSync(join(dir, 'tools', 'e2e-port.ts'))) {
         throw new Error(`${label} has no tools/e2e-port.ts, so its tests use the port 4182.`);
       }
-      symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'), 'dir');
+      linkModules(dir);
       return runTests(dir, port, run, args.testArgs);
     },
     { prefix: 'e2e-base-' },

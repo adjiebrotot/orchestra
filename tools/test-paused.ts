@@ -8,11 +8,11 @@
  * Usage: pnpm test:paused [--base <ref>] [<path>]...
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { ROOT, runChildren, shortHash, withRefTree } from './ref-tree.ts';
+import { ROOT, linkModules, runChildren, shortHash, withRefTree } from './ref-tree.ts';
 import type { ChildEnd } from './ref-tree.ts';
 import type { PausedReport } from './paused-reporter.ts';
 
@@ -253,7 +253,7 @@ async function compareBase(ref: string, paths: readonly string[]): Promise<numbe
   return withRefTree(
     ref,
     async (dir) => {
-      symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'), 'dir');
+      linkModules(dir);
       writeFileSync(join(dir, BASE_CONFIG), baseConfig(join(dir, '.vite-cache')));
       const files = { base: join(dir, 'base.json'), tree: join(dir, 'tree.json') };
       // Both runs start before the first await, so a stop ends both.

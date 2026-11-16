@@ -17,7 +17,7 @@
  * shot. The output of each run is in `<out>` (default `scratch/frame-compare/`).
  */
 import { spawn } from 'node:child_process';
-import { existsSync, symlinkSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { basename, join, resolve } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -26,7 +26,7 @@ import { chromium } from '@playwright/test';
 
 import { chromiumArgs } from './chromium-args.ts';
 import { SHOT_NAMES, comparePngs, diffLine } from './frozen.ts';
-import { ROOT, run, shortHash, withRefTree } from './ref-tree.ts';
+import { ROOT, linkModules, run, shortHash, withRefTree } from './ref-tree.ts';
 
 /** The owner name of the measure lock. */
 const OWNER = 'frame-compare';
@@ -304,7 +304,7 @@ async function withTrees<T>(
       if (item.patch !== null) {
         run('git', ['apply', item.patch], dir);
       }
-      symlinkSync(join(ROOT, 'node_modules'), join(dir, 'node_modules'), 'dir');
+      linkModules(dir);
       return withTrees(rest, use, [...roots, dir]);
     },
     { prefix: 'frame-compare-' },
