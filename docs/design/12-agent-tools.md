@@ -412,8 +412,9 @@ ended with `tools/round-checks.sh`.
   of `src/app/app.ts`, `src/main.ts`, and `packages/server/src/ai/prompts.ts`. It also owns
   `tools/agent-check.ts`, `tools/agent-stub.ts`, `tools/site-pages.ts`, `public/sitemap.xml`,
   `vercel.json`, the script of `package.json`, and `docs/agents/commands.md`. It edits the design
-  files 02, 07, 09, and 12. The files of round 6 (`src/library/`, design 10 and 11) stay as they
-  are.
+  files 02, 07, 09, and 12. It also changed `Bar.showSpeed()` of `ui/bar.ts`, the test parser of
+  `midi/` (12.6), and the import of `PROMPT_INSTRUMENTS` in `ai/fake.ts`, which now comes from
+  `notation/guide.ts`. The files of round 6 (`src/library/`, design 10 and 11) stay as they are.
 - **Check.** `pnpm agent-check` (`tools/agent-check.ts`) opens the page of `pnpm dev` in headless
   Chromium, as `tools/smoke.ts` does, with the dev sign-in and no secret. It runs on request
   after the round (`AGENTS.md`, "Checks"). `--size-base <ref>` also builds both trees for the
