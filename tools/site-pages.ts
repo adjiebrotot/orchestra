@@ -1,6 +1,11 @@
+import { toolSpecs } from '../src/agent/specs.ts';
+import type { ToolSpec } from '../src/agent/specs.ts';
+import { SPEEDS } from '../src/app/bar-rules.ts';
 import { AUTHOR_LINK, LICENSES_FILE } from '../src/app/credits.ts';
 import { DEMO_IDS, DEMOS } from '../src/app/demos.ts';
 import { APP_NAME, REPOSITORY_URL, SITE_DESCRIPTION, SITE_URL } from '../src/app/page-title.ts';
+import { MAX_FILE_BYTES } from '../src/midi/parse.ts';
+import { GUIDE_TOPICS, SCORE_GUIDE } from '../src/notation/guide.ts';
 
 /**
  * One block of a site page. A text can hold links in the Markdown form `[text](target)`. A target
@@ -30,6 +35,18 @@ type Block =
       readonly kind: 'steps';
       /** The text of each step, with links. */
       readonly items: readonly string[];
+    }
+  | {
+      /** A heading of a part of a section, below a heading. */
+      readonly kind: 'subheading';
+      /** The text of the heading. */
+      readonly text: string;
+    }
+  | {
+      /** A block of code or of plain text, with no links. */
+      readonly kind: 'code';
+      /** The text, which the page shows as it is. */
+      readonly text: string;
     };
 
 /** One page of the site with a Markdown copy and an HTML copy (design 7.4). */
@@ -59,6 +76,19 @@ const DEMO_LIST: Block = {
   items: DEMO_IDS.map((id) => `[${DEMOS[id].title}, ${DEMOS[id].composer}](/#demo=${id})`),
 };
 
+/** The tools of the page for an agent (design 12.4). The page `/agents` gives their inputs. */
+const AGENT_TOOLS: readonly ToolSpec[] = toolSpecs({
+  demoIds: DEMO_IDS,
+  speeds: SPEEDS,
+  maxFileBytes: MAX_FILE_BYTES,
+});
+
+/** The list of the agent tools, one line for each (design 12.7). */
+const AGENT_TOOL_LIST: Block = {
+  kind: 'list',
+  items: AGENT_TOOLS.map((tool) => `${tool.name}: ${tool.description}`),
+};
+
 /**
  * The start page in Markdown, for an agent that accepts `text/markdown`, and `llms.txt` (design
  * 7.4). The sections "When to use" and "When to use a different tool" tell an agent when the app
@@ -80,15 +110,17 @@ const HOME: SitePage = {
         'A person wants to hear a MIDI file and see which instrument plays each note.',
         'A person wants to show an orchestra and its instruments to children or students.',
         `A person wants to hear classical music by ${COMPOSERS}, played by an animated orchestra.`,
+        'An AI agent in the browser of a person writes music as ABC notation text, or gives a MIDI file, and the orchestra plays it.',
+        'An AI agent saves the music into the library of the person, makes it public, and gives the link or the MIDI file.',
       ],
     },
     { kind: 'heading', text: 'When to use a different tool' },
     {
       kind: 'list',
       items: [
-        'To write, edit, or convert a MIDI file. Pawchestra only plays MIDI files.',
+        'To edit a MIDI file in a sequencer, or to convert an audio recording to MIDI.',
         'To play an audio recording, such as an MP3 file.',
-        'To play live MIDI input, or a MIDI file from a URL. Pawchestra cannot do these.',
+        'To play live MIDI input. Pawchestra cannot do this.',
       ],
     },
     { kind: 'heading', text: 'How to use it' },
@@ -101,6 +133,12 @@ const HOME: SitePage = {
         `To open a demo directly, add its hash to the URL, such as [${SITE_URL}#demo=beethoven-9](/#demo=beethoven-9).`,
       ],
     },
+    { kind: 'heading', text: 'Agent tools' },
+    {
+      kind: 'paragraph',
+      text: `In a browser with WebMCP, the start page gives these tools to an AI agent of the user. [Agent tools](/agents) gives the input of each tool and the rules of the score text.`,
+    },
+    AGENT_TOOL_LIST,
     { kind: 'heading', text: 'Pieces' },
     DEMO_LIST,
     { kind: 'heading', text: 'Pages' },
@@ -108,6 +146,7 @@ const HOME: SitePage = {
       kind: 'list',
       items: [
         '[About](/about): what Pawchestra is and how it works.',
+        '[Agent tools](/agents): the WebMCP tools for an AI agent in the browser.',
         '[Privacy](/privacy): the data that the site uses.',
         '[Contact](/contact): how to report a problem or send an idea.',
         `[Source code](${REPOSITORY_URL}): the repository on GitHub, under the Apache License 2.0.`,
@@ -267,6 +306,10 @@ const PRIVACY: SitePage = {
       kind: 'paragraph',
       text: `The page, the sounds, the demo pieces, and the script that counts the page views come from the site itself. The page loads no fonts, scripts, or images from other sites. A link to a different site, such as GitHub, loads nothing until you click it.`,
     },
+    {
+      kind: 'paragraph',
+      text: 'An AI agent in your browser can ask the page to load a MIDI file from an address that the agent gives ([agent tools](/agents)). The page then asks that site for the file with no cookie and no referrer. That site gets your IP address and the type of your browser, as for a link that you open.',
+    },
     { kind: 'heading', text: 'The host' },
     {
       kind: 'paragraph',
@@ -280,8 +323,90 @@ const PRIVACY: SitePage = {
   ],
 };
 
-/** The pages "About", "Contact", and "Privacy", each one in HTML and in Markdown (design 7.4). */
-const TRUST_PAGES: readonly SitePage[] = [ABOUT, CONTACT, PRIVACY];
+/**
+ * Gives the lines of the input of a tool: the name, the type, the values, and the description of
+ * each property.
+ *
+ * @param tool The tool.
+ * @returns The lines, or one line for a tool with no input.
+ */
+function inputLines(tool: ToolSpec): string[] {
+  const { properties, required } = tool.inputSchema;
+  const lines = Object.entries(properties).map(([name, property]) => {
+    const type = property.type === 'array' ? 'list of integers' : property.type;
+    const values = property.enum ? `, one of ${property.enum.join(', ')}` : '';
+    const need = required.includes(name) ? 'required' : 'optional';
+    return `${name} (${type}${values}, ${need}): ${property.description}`;
+  });
+  return lines.length > 0 ? lines : ['No input.'];
+}
+
+/**
+ * Gives the blocks of one group of tools for the page `/agents`.
+ *
+ * @param group The group.
+ * @returns A part with a heading, the description, and the input of each tool.
+ */
+function toolBlocks(group: ToolSpec['group']): Block[] {
+  return AGENT_TOOLS.filter((tool) => tool.group === group).flatMap((tool): Block[] => [
+    { kind: 'subheading', text: tool.name },
+    { kind: 'paragraph', text: tool.description },
+    { kind: 'list', items: inputLines(tool) },
+  ]);
+}
+
+/** The form of the result of each tool (design 12.3). */
+const RESULT_FORM = `{ "ok": true, "hint"?: "One sentence when you must act", ...data }
+{ "ok": false, "error": { "code": "invalid" | "score" | "file" | "fetch" | "no-piece" | "not-ready"
+  | "no-score" | "busy" | "declined" | "rate" | "signed-out" | "not-found" | "limit" | "too-large"
+  | "server", "message": "One sentence with the next step", "problems"?: [{ "line", "column",
+  "message" }], "fileError"?: "...", "retryAfterSec"?: 60 } }`;
+
+/** The page "Agent tools" (design 12.7), written from the specs of the tools and the score guide. */
+const AGENTS: SitePage = {
+  path: 'agents',
+  title: 'Agent tools',
+  description: `${APP_NAME} gives WebMCP tools to an AI agent in the browser: play ABC notation or a MIDI file, control the player, and save music to a library.`,
+  blocks: [
+    {
+      kind: 'paragraph',
+      text: `The start page of ${APP_NAME} registers tools for an AI agent with WebMCP (document.modelContext), a draft of the W3C Web Machine Learning Community Group. An agent that runs in the browser of the user, such as the assistant of the browser or an extension, calls them in place of clicks. A browser with no WebMCP loads no code of the tools.`,
+    },
+    { kind: 'heading', text: 'How it works' },
+    {
+      kind: 'list',
+      items: [
+        'Each tool does what the user can do in the page, and the page shows each change. A pill at the top of the page names each act of the agent, with the button "Stop the agent".',
+        'A browser starts the sound only after a user gesture. A play before the first click gives the status needs-user-gesture: ask the user to push the play button once.',
+        'A change of a piece to public, and a save of a file of the user, wait for the user to agree in a dialog of the page.',
+        'The library tools show only while the user is signed in.',
+        'A tool that changes the piece, the playback, or the view gives the new state, so you need no second call. A long list or text comes in pages.',
+      ],
+    },
+    { kind: 'heading', text: 'Results' },
+    {
+      kind: 'paragraph',
+      text: 'Each tool gives a JSON object. A failure is a result too, with a code and a message for the next step.',
+    },
+    { kind: 'code', text: RESULT_FORM },
+    { kind: 'heading', text: 'Player tools' },
+    ...toolBlocks('player'),
+    { kind: 'heading', text: 'Library tools (signed in)' },
+    ...toolBlocks('library'),
+    { kind: 'heading', text: 'Score text for play_abc' },
+    {
+      kind: 'paragraph',
+      text: 'play_abc plays ABC 2.1 text in a strict profile. The tool get_score_guide gives the same four parts as these blocks. A text with faults gives each fault with its line and column.',
+    },
+    ...GUIDE_TOPICS.map((topic): Block => ({ kind: 'code', text: SCORE_GUIDE[topic] })),
+  ],
+};
+
+/**
+ * The pages "About", "Contact", "Privacy", and "Agent tools", each one in HTML and in Markdown
+ * (design 7.4, 12.7).
+ */
+const TRUST_PAGES: readonly SitePage[] = [ABOUT, CONTACT, PRIVACY, AGENTS];
 
 /**
  * The Markdown body of a missing page, for an agent that accepts `text/markdown` (design 7.4). It
@@ -371,6 +496,10 @@ function pageMarkdown(page: SitePage): string {
   for (const block of page.blocks) {
     if (block.kind === 'heading') {
       parts.push(`## ${block.text}`);
+    } else if (block.kind === 'subheading') {
+      parts.push(`### ${block.text}`);
+    } else if (block.kind === 'code') {
+      parts.push(`\`\`\`text\n${block.text}\n\`\`\``);
     } else if (block.kind === 'paragraph') {
       parts.push(markdownText(block.text));
     } else {
@@ -393,6 +522,8 @@ nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
 header nav a:first-child { font-weight: 700; margin-right: auto; }
 h1 { font-family: 'Palatino Linotype', Palatino, 'Iowan Old Style', Georgia, serif; font-size: 2rem; line-height: 1.2; margin: 40px 0 16px; }
 h2 { font-size: 1.15rem; margin: 32px 0 8px; }
+h3 { font-size: 1rem; margin: 24px 0 4px; font-family: ui-monospace, Menlo, Consolas, monospace; }
+pre { overflow-x: auto; padding: 12px; border-radius: 8px; background: rgba(255, 240, 220, 0.06); font-size: 0.85rem; line-height: 1.45; }
 footer { margin-top: 48px; border-top: 1px solid rgba(255, 240, 220, 0.1); padding-top: 16px; color: #b5aa99; }
 `.trim();
 
@@ -400,6 +531,7 @@ footer { margin-top: 48px; border-top: 1px solid rgba(255, 240, 220, 0.1); paddi
 const NAV_LINKS: readonly string[] = [
   `[${APP_NAME}](/)`,
   '[About](/about)',
+  '[Agent tools](/agents)',
   '[Privacy](/privacy)',
   '[Contact](/contact)',
 ];
@@ -417,6 +549,10 @@ function pageHtml(page: SitePage, base: string): string {
   for (const block of page.blocks) {
     if (block.kind === 'heading') {
       body.push(`<h2>${htmlText(block.text, base)}</h2>`);
+    } else if (block.kind === 'subheading') {
+      body.push(`<h3>${escapeHtml(block.text)}</h3>`);
+    } else if (block.kind === 'code') {
+      body.push(`<pre>${escapeHtml(block.text)}</pre>`);
     } else if (block.kind === 'paragraph') {
       body.push(`<p>${htmlText(block.text, base)}</p>`);
     } else {
@@ -462,9 +598,9 @@ ${body.join('\n')}
 }
 
 /**
- * Gives the files of the site pages for the build (design 7.4): the Markdown copy of the start
- * page as `index.md` and as `llms.txt`, the pages "About", "Contact", and "Privacy" in HTML and in
- * Markdown, and `404.md`, the Markdown body of a missing page. `vercel.json` sends a Markdown file
+ * Gives the files of the site pages for the build (design 7.4, 12.7): the Markdown copy of the
+ * start page as `index.md` and as `llms.txt`, the pages "About", "Contact", "Privacy", and "Agent
+ * tools" in HTML and in Markdown, and `404.md`, the Markdown body of a missing page. `vercel.json` sends a Markdown file
  * for a request that accepts `text/markdown`.
  *
  * @param base The base path of the site, with a final `/`.
