@@ -105,12 +105,15 @@ body:has(.sheet:not([hidden])) .drag-hint {
   color: var(--text);
 }
 
-/* The hidden host draws the next page before the turn. abcjs measures its text, so the host keeps
-   its layout and only hides. */
+/* The hidden host draws the next page before the turn. abcjs measures its text, so the drawing
+   keeps its layout and only hides. The host has no size, so that it adds no scroll width. */
 .sheet-page.is-ahead {
   position: absolute;
-  top: 6px;
-  left: 12px;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
   visibility: hidden;
   pointer-events: none;
 }

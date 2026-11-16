@@ -449,8 +449,11 @@ export class SheetMusic {
 /**
  * Scales the SVG of abcjs by {@link SHEET} with a view box, so that its layout box has the size of
  * the drawing. The option `scale` of abcjs scales with a CSS transform and keeps the large box.
+ * abcjs also gives its element the height of the drawing and no overflow, so the element loses
+ * that style: it takes the size of the scaled drawing, and a wide page scrolls sideways.
  */
 function scaleDrawing(canvas: HTMLElement): void {
+  canvas.removeAttribute('style');
   const svg = canvas.querySelector('svg');
   if (!svg) {
     return;
