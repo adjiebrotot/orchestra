@@ -28,6 +28,8 @@ import { PAW_MARKUP, WORDMARK_PATH, WORDMARK_VIEW_BOX, createIcon } from '../ui/
 import { CLOSE_DIALOG_LABEL, ModalDialog } from '../ui/modal-dialog.ts';
 import { Ui } from '../ui/ui.ts';
 import { ACCOUNTS } from './accounts.ts';
+import { agentTools } from './agent-controls.ts';
+import type { AgentControls, OpenFailure, StageState } from './agent-controls.ts';
 import { playWithSilentSwitch, warmAudioOutput } from './audio-session.ts';
 import { DEFAULT_SPEED, DEFAULT_VOLUME, uiShown, volumeGain } from './bar-rules.ts';
 import { motionEvent, nextMode } from './camera-mode.ts';
@@ -175,6 +177,8 @@ interface Audio {
    * calls it, because Safari can reject a resume outside a user gesture (design 2.4, 6.8).
    */
   readonly resume: () => void;
+  /** Gives the state of the audio context: the agent tools test the autoplay rule (12.5). */
+  readonly contextState: () => AudioContextState;
 }
 
 /** A score with its scene, and the 3D scene of its layout, ready to show. */
@@ -1482,17 +1486,20 @@ export class App {
    * reads the file replaces the file.
    *
    * @param file The file.
+   * @param playWhenReady True if the piece starts when its samples are ready. An agent can give
+   *   false (design 12.4).
+   * @returns `null` when the file shows, else the reason of the file rules, or `replaced`.
    */
-  async openFile(file: File): Promise<void> {
+  async openFile(file: File, playWhenReady = true): Promise<OpenFailure | null> {
     const before = this.#request;
     const sectionSize = this.#sectionSize;
     const result = await readScoreFile(file, sectionSize);
     if (before !== this.#request) {
-      return;
+      return 'replaced';
     }
     if (!result.ok) {
       this.#showMessage(FILE_ERROR_TEXTS[result.error]);
-      return;
+      return result.error;
     }
     const title = fileTitle(result.score.sequenceName, file.name);
     const source = {
@@ -1506,7 +1513,7 @@ export class App {
       library: null,
       startSec: 0,
     };
-    const piece = await this.#showBytes(source, true, (score) => {
+    const piece = await this.#showBytes(source, playWhenReady, (score) => {
       this.#ownFile = file;
       this.#ui.demoList.showFile(title.title, title.composer, wholeSeconds(score.durationSec));
     });
@@ -1514,6 +1521,7 @@ export class App {
     if (piece) {
       this.#writeLink();
     }
+    return piece ? null : 'replaced';
   }
 
   /**
@@ -2131,6 +2139,150 @@ export class App {
   }
 
   /**
+   * Gives the agent tools of WebMCP the parts of the app that they use (design 12.6). Each method
+   * calls the function that a control of the UI calls, so the UI shows each change of an agent.
+   *
+   * @returns The controls.
+   */
+  agentControls(): AgentControls {
+    return {
+      tools: agentTools(),
+      firstScreen: this.#ui.firstScreen.element,
+      state: () => this.#agentState(),
+      seats: () => {
+        const piece = this.#piece;
+        if (!piece) {
+          return [];
+        }
+        const { seats, soloist } = piece.score;
+        const rows = seatRows(seats, playerCounts(piece.plan.players, seats.length), soloist);
+        return rows.map((row, index) => ({
+          index,
+          name: row.name,
+          animals: row.animals,
+          muted: piece.flags[index]?.muted ?? false,
+          soloed: piece.flags[index]?.soloed ?? false,
+          audible: piece.audible[index] ?? true,
+        }));
+      },
+      // The score editor of design 11.7 holds no draft yet.
+      editing: () => false,
+      resumeAudio: () => {
+        this.#audio?.resume();
+        return this.#audio?.contextState() ?? null;
+      },
+      selectDemo: async (id, play) => {
+        const shown = await this.select(id, play);
+        if (shown) {
+          this.#writeLink();
+        }
+        return shown ? null : this.#failedFile === id ? 'load' : 'replaced';
+      },
+      openBytes: (bytes, fileName, play) =>
+        this.openFile(new File([bytes.slice()], fileName), play),
+      openPiece: (piece, play) => this.openPiece(piece, play),
+      setPlayback: (change) => {
+        const piece = this.#piece;
+        if (!piece) {
+          return 'no-piece';
+        }
+        if (change.positionSec !== undefined && piece.samples !== 'ready') {
+          return 'not-ready';
+        }
+        if (change.speed !== undefined) {
+          this.#speed = change.speed;
+          this.#audio?.player.setRate(change.speed);
+          this.#ui.bar.showSpeed(change.speed);
+        }
+        if (change.volume !== undefined) {
+          this.#setVolume(change.volume);
+        }
+        if (change.muted !== undefined && change.muted !== this.#muted) {
+          this.#toggleMute();
+        }
+        if (change.positionSec !== undefined) {
+          this.#seek(change.positionSec);
+        }
+        const going = this.#state.transport.playing || piece.playWhenReady;
+        if (change.playing !== undefined && change.playing !== going) {
+          this.#clickPlay();
+        }
+        return null;
+      },
+      setView: ({ camera, strip }) => {
+        if (camera !== undefined && camera !== this.#cameraMode) {
+          this.#changeCamera('toggle');
+        }
+        if (strip !== undefined) {
+          this.#setNoteLights(strip === 'note-lights' ? 'on' : 'off');
+          this.#setSheet(strip === 'sheet' ? 'on' : 'off');
+        }
+      },
+      setSeatFlags: (mute, solo) => {
+        const piece = this.#piece;
+        if (piece) {
+          this.#setSeatFlags(
+            piece.score.seats.map((_seat, i) => ({
+              muted: mute ? mute.includes(i) : (piece.flags[i]?.muted ?? false),
+              soloed: solo ? solo.includes(i) : (piece.flags[i]?.soloed ?? false),
+            })),
+          );
+        }
+      },
+    };
+  }
+
+  /**
+   * Gives the state of the stage for the agent tools (design 12.3).
+   *
+   * @returns The state.
+   */
+  #agentState(): StageState {
+    const piece = this.#piece;
+    const playing = this.#state.transport.playing;
+    const songSec = shownSongTime(this.#seekSec, this.#songTime);
+    let status: StageState['transport']['status'] = 'loading';
+    if (playing) {
+      status = 'playing';
+    } else if (piece && piece.samples !== 'loading') {
+      const ended = atSongEnd({ ...piece, playing }, songSec, piece.score.durationSec);
+      status = ended ? 'ended' : 'paused';
+    }
+    let shown: StageState['piece'] = null;
+    if (piece) {
+      const { file, libraryId, title, score, bytes } = piece;
+      const linked = libraryId === null ? (file === null ? null : { file }) : { piece: libraryId };
+      const path = linked
+        ? pieceLink(linked, false, location.pathname, '', import.meta.env.BASE_URL)
+        : null;
+      shown = {
+        source: file !== null ? 'demo' : libraryId === null ? 'device' : 'library',
+        id: file ?? libraryId,
+        title: title.title,
+        composer: title.composer,
+        durationSec: score.durationSec,
+        link: path === null ? null : new URL(path, location.href).href,
+        bytes,
+      };
+    }
+    const sheet = this.#sheetSetting === 'on' ? 'sheet' : 'none';
+    return {
+      piece: shown,
+      transport: {
+        status,
+        positionSec: songSec,
+        speed: this.#speed,
+        volume: this.#volume,
+        muted: this.#muted,
+      },
+      view: {
+        camera: this.#cameraMode,
+        strip: this.#noteLightsSetting === 'on' ? 'note-lights' : sheet,
+      },
+    };
+  }
+
+  /**
    * Plays the piece, and records the change in the transport of the pose. A play starts the
    * count-in from the start point (design 5.4, 6.5): the seek point that the listener does not
    * hear yet, else the song time of the `Player`.
@@ -2329,6 +2481,7 @@ export class App {
         // `play()` gives a rejection to the error function (design 6.8).
         player.context.resume().catch(() => undefined);
       },
+      contextState: () => player.context.state,
     };
     if (this.#piece) {
       this.#loadAudio(this.#piece);
