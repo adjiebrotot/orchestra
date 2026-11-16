@@ -295,11 +295,12 @@ const PRIVACY: SitePage = {
         'A public name, if you set one. It shows with the music that you make public.',
         'The MIDI files that you upload, their scores, and their share images. Each piece is private until you share it.',
         'Your AI keys, if you add them. The site stores them encrypted, and uses them only to call the AI service for you.',
+        'A record of each AI request: the model, the size of the request and of the answer, the time, and a keyed hash of your email address. The record counts the daily limit of AI requests.',
       ],
     },
     {
       kind: 'paragraph',
-      text: 'The sign-in sends your browser to Google or to GitHub, and that site gets the request of your browser. The app loads nothing from these sites on any other page. An AI request sends your prompt and your score text to the AI service that you select, with no name and no email address. "Delete account" removes your account and all your music at once.',
+      text: 'The sign-in sends your browser to Google or to GitHub, and that site gets the request of your browser. The app loads nothing from these sites on any other page. An AI request sends your prompt and your score text to the AI service that you select, with no name and no email address. "Delete account" removes your account and all your music at once. Only the records of the AI requests stay, with the keyed hash and no name, so that a new account cannot reset the daily limit.',
     },
     { kind: 'heading', text: 'Requests to other sites' },
     {

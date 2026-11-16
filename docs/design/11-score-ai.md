@@ -641,7 +641,10 @@ text in the tab "Text" of the editor, where the user corrects it by hand.
 **Limits.** `AI_LIMITS` of `library/api.ts` holds each value, because the page checks the same
 limits first, as for `LIMITS` (10.5). `usageCounts()` of `ai/limits.ts` counts the rows of
 `ai_usage` (10.5) since the start of the UTC day and in the last minute. Above `perMinute`, the
-answer is `rate`. Above `perDay` or the free limit, it is `limit`.
+answer is `rate`. Above `perDay` or the free limit, it is `limit`. The counts of a user use the
+account key of a row (`accountKey()`): the HMAC-SHA256 of the email address in lower case, with
+the secret of the sessions. A delete of the account keeps the rows, so a new account with the same
+address cannot reset the limits.
 
 | Limit | First value | Reason |
 |---|---|---|

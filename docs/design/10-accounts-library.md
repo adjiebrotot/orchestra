@@ -298,7 +298,8 @@ of a title.
 
 The database is PostgreSQL. `packages/server/src/db/schema.ts` holds the tables for Drizzle. The
 four tables of better-auth (`user`, `session`, `account`, `verification`) come from its schema
-tool (10.7). Each time is a `timestamptz`. Each foreign key deletes its rows with the parent row.
+tool (10.7). Each time is a `timestamptz`. Each foreign key deletes its rows with the parent row,
+except `ai_usage.user_id`, which becomes null.
 
 | Table | Fields | Notes |
 |---|---|---|
@@ -306,7 +307,7 @@ tool (10.7). Each time is a `timestamptz`. Each foreign key deletes its rows wit
 | `piece` | `id` (text, key), `owner_id` (user), `title`, `composer`, `visibility`, `head_number` (int), `kind`, `duration_sec` (int), `share_image` (bytea, null), `share_image_at` (null), `created_at`, `updated_at` | `kind` and `duration_sec` copy the head, so the list needs no join. |
 | `revision` | `piece_id`, `number` (int, from 1), `kind`, `origin`, `parent` (int, null), `note` (text), `midi` (bytea), `score_text` (text, null), `created_at` | The key is (`piece_id`, `number`). `score_text` is set for the kind `score`. |
 | `ai_key` | `user_id`, `provider`, `nonce` (bytea), `secret` (bytea), `last4` (text), `updated_at` | The key is (`user_id`, `provider`). `secret` holds the encrypted key and its 16-byte tag. 11.8 gives the encryption. |
-| `ai_usage` | `id` (int identity), `user_id`, `provider`, `model`, `key_source`, `task`, `input_tokens`, `output_tokens`, `calls`, `result`, `created_at` | One row for each AI request. `key_source` is `user`, `server`, or `fake`. `task` is `generate` or `edit`. `result` is `running`, `ok`, `invalid`, `error`, or `stopped`. The limits of 11.8 count these rows. |
+| `ai_usage` | `id` (int identity), `user_id` (null), `account_key` (text), `provider`, `model`, `key_source`, `task`, `input_tokens`, `output_tokens`, `calls`, `result`, `created_at` | One row for each AI request. `account_key` is the HMAC of the email address (11.8). `key_source` is `user`, `server`, or `fake`. `task` is `generate` or `edit`. `result` is `running`, `ok`, `invalid`, `error`, or `stopped`. The limits of 11.8 count these rows. |
 | `rate_bucket` | `key` (text, key), `window_start`, `count` | A fixed window counter for the write limits of 10.8. |
 
 ```typescript
@@ -333,8 +334,9 @@ type RevisionOrigin = 'upload' | 'manual' | 'ai-generate' | 'ai-edit' | 'restore
   empty texts by default. The index `piece_owner_updated_idx` on (`owner_id`, `updated_at`) serves
   the list. `revision.parent` has no foreign key. A row of `rate_bucket` has no foreign key: its
   key holds the user id, and the next window writes over it. The migration `drizzle/0002_ai.sql`
-  adds `ai_key` and `ai_usage` with the indexes `ai_usage_user_created_idx` and
-  `ai_usage_source_created_idx`.
+  adds `ai_key` and `ai_usage` with the index `ai_usage_source_created_idx`. The migration
+  `drizzle/0003_usage_account.sql` adds `account_key` with the index
+  `ai_usage_account_created_idx`, and keeps a usage row with a null `user_id` after a delete.
 - **No image in a list.** `PIECE_COLUMNS` of `access.ts` reads each field of `piece` and the flag
   `hasShareImage` in place of the image bytes. Thus a list of 100 pieces and each access check read
   no image. Only `GET .../share.jpg` reads the bytes.
@@ -522,7 +524,8 @@ calls do the work (`library/auth-client.ts`), so the lazy chunk stays small.
   which needs no download of a CLI. A probe compares the two after an update of better-auth.
   `drizzle-kit generate` writes the SQL of `drizzle/` (`db:generate`).
 - **Delete.** `DELETE /api/me` deletes the `user` row in one transaction. The foreign keys remove
-  the sessions, the accounts, the pieces, the revisions, the AI keys, and the usage rows.
+  the sessions, the accounts, the pieces, the revisions, and the AI keys. The usage rows stay
+  with a null `user_id`, so a delete does not reset the AI limits of 11.8.
 
 **Dev sign-in.** A machine with no OAuth client still needs a user, so that a person and an agent
 can check each screen. `PAWCHESTRA_DEV_SIGN_IN=1` turns on `emailAndPassword` of better-auth and
@@ -583,11 +586,13 @@ An account adds these facts, and `PRIVACY` of `tools/site-pages.ts` tells them.
 | Session cookie | the browser, and the table `session` | To keep the user signed in for 30 days. |
 | MIDI files, score texts, share images | the tables `piece` and `revision` | The library. |
 | AI keys of the user | the table `ai_key`, encrypted | To call the AI service for the user. |
+| AI requests: an HMAC of the email address, the model, the tokens, and the time | the table `ai_usage` | To count the AI limits of 11.8, also after a delete of the account. |
 | AI prompts and score texts | the AI service that the user selects (11.8) | To make or change music. The request holds no name and no email address. |
 
 - The sign-in sends the browser to Google or to GitHub, and that site gets the request of the
   browser. The app loads nothing from these sites on any other page.
-- "Delete account" removes each row of the user at once.
+- "Delete account" removes each row of the user at once. Only the usage rows stay, with no user
+  id and with the HMAC of the email address, which only the server can join with an address.
 - The privacy page replaces "It has no account and no sign-in." with these facts. It replaces
   "It sets no cookies." with "It sets a cookie only after you sign in.". The section "Your MIDI
   files" says that a file stays in the browser until the user uploads it.

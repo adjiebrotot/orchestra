@@ -1,3 +1,5 @@
+import { createHmac } from 'node:crypto';
+
 import { and, count, eq, gte, inArray } from 'drizzle-orm';
 
 import { AI_LIMITS } from '../../../../src/library/api.ts';
@@ -14,7 +16,7 @@ const MINUTE_MS = 60_000;
 
 /** The counts of the AI requests of one user, for the limits of design 11.8. */
 export interface UsageCounts {
-  /** The requests of the user in the last minute, with each key. */
+  /** The requests of the account in the last minute, with each key. */
   readonly minute: number;
   /** The requests of the user since the start of the day, with each key. */
   readonly day: number;
@@ -22,6 +24,20 @@ export interface UsageCounts {
   readonly freeDay: number;
   /** The free requests of all users since the start of the day. */
   readonly freeTotal: number;
+}
+
+/**
+ * Gives the account key of the usage rows (design 11.8): the HMAC-SHA256 of the email address in
+ * lower case, keyed with the secret of the sessions. The limits count the rows of this key. A
+ * delete of the account keeps the rows, so a new account with the same address gets the same
+ * counts. Only the server can join a key with an address.
+ *
+ * @param env The settings of the server.
+ * @param email The email address of the user.
+ * @returns The key, as hex.
+ */
+export function accountKey(env: ServerEnv, email: string): string {
+  return createHmac('sha256', env.authSecret).update(email.trim().toLowerCase()).digest('hex');
 }
 
 /**
@@ -69,24 +85,24 @@ export interface FreeLimits {
 }
 
 /**
- * Counts the AI requests of a user and the free requests of all users. A row counts from the
- * start of its request, so two requests at the same time both count.
+ * Counts the AI requests of an account key and the free requests of all users. A row counts from
+ * the start of its request, so two requests at the same time both count.
  *
  * @param db The database.
- * @param userId The id of the user.
+ * @param account The account key of the user ({@link accountKey}).
  * @param now The time of the request.
  * @returns The counts.
  */
-export async function usageCounts(db: Db, userId: string, now: Date): Promise<UsageCounts> {
+export async function usageCounts(db: Db, account: string, now: Date): Promise<UsageCounts> {
   const day = startOfDay(now);
   const minuteAgo = new Date(now.getTime() - MINUTE_MS);
-  const ofUser = and(eq(aiUsage.userId, userId), gte(aiUsage.createdAt, day));
+  const ofUser = and(eq(aiUsage.accountKey, account), gte(aiUsage.createdAt, day));
   const free = inArray(aiUsage.keySource, [...FREE_SOURCES]);
   const [minute, dayRows, freeDay, freeTotal] = await Promise.all([
     db
       .select({ n: count() })
       .from(aiUsage)
-      .where(and(eq(aiUsage.userId, userId), gte(aiUsage.createdAt, minuteAgo))),
+      .where(and(eq(aiUsage.accountKey, account), gte(aiUsage.createdAt, minuteAgo))),
     db.select({ n: count() }).from(aiUsage).where(ofUser),
     db.select({ n: count() }).from(aiUsage).where(and(ofUser, free)),
     db

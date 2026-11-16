@@ -16,7 +16,7 @@ import { checkScore } from '../../../../src/notation/check.ts';
 import { problem, readHeader } from '../../../../src/notation/profile.ts';
 import { ownedPiece } from '../access.ts';
 import { openedKeys } from '../ai/key-store.ts';
-import { freeLeftOf, usageCounts } from '../ai/limits.ts';
+import { accountKey, freeLeftOf, usageCounts } from '../ai/limits.ts';
 import { isModelId } from '../ai/models.ts';
 import { editMessage, generateMessage } from '../ai/prompts.ts';
 import type { KeyChoice, ModelRequest } from '../ai/providers.ts';
@@ -124,17 +124,17 @@ function errorEvent(outcome: TaskOutcome): AiEvent | null {
  *
  * @param env The settings of the server.
  * @param db The database.
- * @param userId The id of the user.
+ * @param user The user of the session.
  * @param request The service and the model of the request.
  * @returns The key, or the `error` event of the refusal.
  */
 async function requestKey(
   env: ServerEnv,
   db: Db,
-  userId: string,
+  user: SessionUser,
   request: ModelRequest,
 ): Promise<KeyChoice | AiEvent> {
-  const counts = await usageCounts(db, userId, new Date());
+  const counts = await usageCounts(db, accountKey(env, user.email), new Date());
   if (counts.minute >= AI_LIMITS.perMinute) {
     return { type: 'error', code: 'rate' };
   }
@@ -142,7 +142,7 @@ async function requestKey(
     return { type: 'error', code: 'limit' };
   }
 
-  const keys = await openedKeys(db, env.keySecret, userId);
+  const keys = await openedKeys(db, env.keySecret, user.id);
   const choice = chooseKey(env, keys, request, freeLeftOf(env, counts));
   if (choice === null) {
     return { type: 'error', code: 'no-key' };
@@ -181,7 +181,7 @@ function aiAnswer(
     async (stream) => {
       const stop = new AbortController();
       stream.onAbort(() => stop.abort());
-      const choice = await requestKey(env, db, user.id, request);
+      const choice = await requestKey(env, db, user, request);
       if (!('source' in choice)) {
         await sendEvent(stream, choice);
         return;
@@ -191,6 +191,7 @@ function aiAnswer(
         .insert(aiUsage)
         .values({
           userId: user.id,
+          accountKey: accountKey(env, user.email),
           provider: choice.provider,
           model: choice.modelId,
           keySource: choice.source,

@@ -208,16 +208,17 @@ export const aiKey = pgTable(
 
 /**
  * The AI requests (design 10.5, 11.8): one row for each request that calls the model. The limits
- * of `ai/usage.ts` count the rows of a user and the free rows of all users since the start of the
- * day. The two indexes serve these counts.
+ * of `ai/limits.ts` count the rows of an account key and the free rows of all users since the
+ * start of the day. The two indexes serve these counts. A delete of the user keeps the rows with
+ * no user id, so a new account with the same email address gets the same counts.
  */
 export const aiUsage = pgTable(
   'ai_usage',
   {
     id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
-    userId: text('user_id')
-      .notNull()
-      .references(() => user.id, { onDelete: 'cascade' }),
+    userId: text('user_id').references(() => user.id, { onDelete: 'set null' }),
+    /** The HMAC of the email address of the user (`accountKey()` of `ai/limits.ts`). */
+    accountKey: text('account_key').notNull(),
     provider: text('provider').$type<AiProvider>().notNull(),
     model: text('model').notNull(),
     keySource: text('key_source').$type<AiKeySource>().notNull(),
@@ -229,7 +230,7 @@ export const aiUsage = pgTable(
     createdAt: time('created_at').notNull().defaultNow(),
   },
   (table) => [
-    index('ai_usage_user_created_idx').on(table.userId, table.createdAt),
+    index('ai_usage_account_created_idx').on(table.accountKey, table.createdAt),
     index('ai_usage_source_created_idx').on(table.keySource, table.createdAt),
   ],
 );

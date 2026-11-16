@@ -6,7 +6,7 @@ import { z } from 'zod';
 import type { Me } from '../../../../src/library/api.ts';
 import { LIMITS } from '../../../../src/library/api.ts';
 import { keyInfos } from '../ai/key-store.ts';
-import { freeLeftOf, usageCounts } from '../ai/limits.ts';
+import { accountKey, freeLeftOf, usageCounts } from '../ai/limits.ts';
 import type { AppEnv, SessionUser } from '../app-env.ts';
 import type { Auth } from '../auth.ts';
 import { readBody } from '../body.ts';
@@ -41,7 +41,7 @@ async function meOf(
 
   const [keys, counts] = await Promise.all([
     keyInfos(db, user.id),
-    usageCounts(db, user.id, new Date()),
+    usageCounts(db, accountKey(env, user.email), new Date()),
   ]);
   return {
     user: {
@@ -97,7 +97,8 @@ export function meRoutes(env: ServerEnv, auth: Auth, db: Db): Hono<AppEnv> {
         return errorAnswer(c, 401, 'signed-out', 'The route needs a user.');
       }
 
-      // The foreign keys delete the sessions, the accounts, and each row of the user.
+      // The foreign keys delete the sessions, the accounts, and each row of the user, except
+      // the usage rows, which keep their account key for the AI limits (design 11.8).
       await db.transaction(async (tx) => {
         await tx.delete(userTable).where(eq(userTable.id, user.id));
       });
