@@ -256,6 +256,14 @@ A revision has one of two kinds (10.5).
 - **A draft plays from the page.** The editor runs `checkScore()` on its draft and gives the
   bytes to the stage. Thus a user hears a change before the save.
 - **No merge.** A new upload is a new piece. No function joins a new file into an edited score.
+- **One head for one parent.** `addRevision()` of `routes/revisions.ts` updates the head only
+  where it still has the number of the parent. Thus two saves from one parent give one new head
+  and one 409 `conflict`.
+- **A restore copies.** The new head gets the kind, the bytes, and the text of the old revision,
+  the origin `restore`, and that revision as its parent. Thus the versions list can show
+  "Restored from version {n}".
+- **The title stays.** A save changes the head, the kind, and the length of the piece, and keeps
+  its title and its composer. The editor changes them with `PATCH` (10.6).
 
 ## 11.6 Sheet music and play cursor
 
@@ -430,8 +438,9 @@ type SaveRequest =
   the editor keeps the draft and offers to load the new head.
 - The origin is `ai-edit` when the draft holds a change of the AI, with the last instruction as
   the note. Else it is `manual`, with an empty note.
-- The server runs `normalizeScore()` and `checkScore()`. Problems give 422. The new revision is
-  the head.
+- The server runs `normalizeScore()` and `checkScore()`, and stores the normalized text. Problems
+  give 422 `score` with the problems. The new revision is the head. A save, a restore, and a
+  delete count as writes (10.8).
 - A draft with a problem cannot save. The button tells the reason.
 - A close with a changed draft opens a dialog first.
 
@@ -476,7 +485,7 @@ panel is a fourth tab, "AI".
 
 An AI model writes a new score from a text of the user, and changes a score from an instruction.
 The server calls the model with the AI SDK (`ai` 7): `streamText()` with `instructions`,
-`prompt`, `maxOutputTokens`, and `abortSignal`.
+`messages`, `maxOutputTokens`, and `abortSignal` (`runScoreTask()` of `ai/run.ts`).
 
 **Providers and keys.**
 
@@ -492,13 +501,16 @@ type AiProvider = 'gateway' | 'openrouter';
   with no cost for the project. A key of the server lets a new user try the AI at once, inside a
   small free limit.
 - **Order.** A request uses the key of the user for its service, else the other key of the user.
-  With no key of the user, it uses the key of the server while the free limit lasts. With no
-  key, the page shows "Add an API key to use the AI."
+  With no key of the user, it uses the key of the server while the free limit lasts, with
+  `SERVER_MODEL` (`chooseKey()` of `ai/providers.ts`). With no key, the page shows "Add an API
+  key to use the AI."
 - **Stored keys.** `PUT /api/ai/keys/:provider` with `{ key }` stores the key with AES-256-GCM
   (`sealKey()` of `ai/keys.ts`). The secret is `PAWCHESTRA_KEY_SECRET`, and the nonce is random.
   The user id and the service name are the additional data, so a row does not open for a
-  different user. The answer and `Me.keys` give only the last four characters. `DELETE` removes
-  the key.
+  different user. `secret` holds the encrypted key and its tag. A row that does not open counts
+  as no key. The answer, `GET /api/ai/keys`, and `Me.keys` give only the last four characters
+  (`AiKeyInfo`). `DELETE` removes the key. A key has 8 to 500 printable ASCII characters and no
+  space. A save and a removal count as writes (10.8).
 - **Models.** `AI_MODELS` of `ai/models.ts` lists the models that the page offers. Both services
   use the same ids (the public lists `https://ai-gateway.vercel.sh/v1/models` and
   `https://openrouter.ai/api/v1/models`, read on 16 November 2026).
@@ -537,7 +549,7 @@ interface EditRequest {
 
 /** `bars` is the number of bars of the first voice in the text that the model wrote so far. */
 type AiEvent =
-  | { type: 'status'; phase: 'write' | 'check' | 'repair'; call: number; bars: number }
+  | { type: 'status'; phase: 'write' | 'check' | 'repair'; call: number; bars: number; problems: number }
   | { type: 'done'; piece?: PieceDetail; text?: string }
   | { type: 'error'; code: AiErrorCode; problems?: Problem[]; text?: string };
 
@@ -545,7 +557,7 @@ type AiErrorCode = 'no-key' | 'bad-key' | 'limit' | 'rate' | 'invalid' | 'servic
 ```
 
 - **Generate.** The server saves a valid result at once as a new private piece, with the origin
-  `ai-generate` and the prompt as the note. Thus a result that cost tokens is never lost. `done`
+  `ai-generate` and the prompt as the note. The title and the composer come from `T:` and `C:`. Thus a result that cost tokens is never lost. `done`
   gives the piece, and the page plays it.
 - **Edit.** `done` gives the new text of the draft, and the server saves nothing. The editor
   owns the draft.
@@ -555,36 +567,56 @@ type AiErrorCode = 'no-key' | 'bad-key' | 'limit' | 'rate' | 'invalid' | 'servic
 - **Stop.** "Stop" closes the stream. The server then stops the call of the model.
 - **One answer form.** A request that the server refuses before the call of the model, such as
   `no-key` or `limit`, also gets a stream with one `error` event. Thus the page reads each result
-  in one way.
+  in one way. Only the faults of the page get a JSON error before the stream (`ApiError`, 10.6):
+  401 with no session, 400 for a body off its schema or a scope above its limit, 404 for a piece
+  of the scope `edit` that the user does not own, and 409 `limit` for a full library of
+  `generate`. These cases have no text of 11.8, and the page checks them first.
+- **Events.** The event name is the type, and the data is the JSON of the event. A call sends
+  `write` each time the first voice gets a bar, then `check`. A repair sends `repair` with the
+  next call and the number of problems that it sends, for the progress line. A request that ends
+  with `done` or `error` closes the stream.
+- **Usage rows.** A request adds its row to `ai_usage` before the first call, with the result
+  `running`. Thus two requests at the same time both count. At the end, the row gets the tokens,
+  the calls, and `ok`, `invalid`, `error`, or `stopped`.
 
 **Prompt.** `SCORE_PROMPT` of `ai/prompts.ts` is the instruction text. It holds:
 
 1. The task: write music as a score text, and answer with one code block that holds the full
    text and no other text.
 2. The rules of 11.2, as a short list.
-3. `PROMPT_INSTRUMENTS`: a table of the instruments with their GM program, clef, and range, one
-   for each section of 3.5. The piano has two voices.
+3. `PROMPT_INSTRUMENTS`: a table of the instruments with their GM program, clef, and range that
+   sounds, one for each section of 3.5, and the drum kit. The piano has two voices. The
+   percussion voice plays the standard kit, because the Orchestra kit puts timpani on the keys of
+   the hi-hat and the crash cymbal (3.6).
 4. The example of 11.2.
 
 The user message of a new score is the text of the user and the number of bars. The user message
-of a change is the instruction, the scope, and the score text. The model has no tools, and the
+of a change is the instruction, the scope, and the score text. Each message starts with fixed
+words (`GENERATE_START`, `EDIT_START`, `REPAIR_START`), which the offline model reads. The model has no tools, and the
 server uses its answer only as a score text. Thus a text of the user cannot make the server do a
 different task.
 
-**Check and repair.** The server takes the code block of the answer, and runs `normalizeScore()`
-and `checkScore()` (11.4). With problems, it calls the model again with the text and the first
-`AI_LIMITS.problems` problems, at most `AI_LIMITS.calls` calls for one request. After the last
+**Check and repair.** The server takes the code block of the answer (`answerText()`), and runs
+`normalizeScore()` and `checkScore()` (11.4). With problems, it calls the model again with its
+answer and the first `AI_LIMITS.problems` problems as the next messages, at most
+`AI_LIMITS.calls` calls for one request. The answer of a bar range must also keep the voices
+and the number of bars of the excerpt, and the whole text after `spliceBars()` gets the checks
+of a save. The HTTP status 401 or 403 of the service gives `bad-key`, 429 gives `rate`, and
+each other failure and a call above `AI_LIMITS.callSeconds` give `service`. After the last
 call, `error` with the code `invalid` gives the problems and the text. The page then offers the
 text in the tab "Text" of the editor, where the user corrects it by hand.
 
-**Limits.** `AI_LIMITS` of `ai/limits.ts` holds each value. The rows of `ai_usage` (10.5) give
-the counts.
+**Limits.** `AI_LIMITS` of `library/api.ts` holds each value, because the page checks the same
+limits first, as for `LIMITS` (10.5). `usageCounts()` of `ai/limits.ts` counts the rows of
+`ai_usage` (10.5) since the start of the UTC day and in the last minute. Above `perMinute`, the
+answer is `rate`. Above `perDay` or the free limit, it is `limit`.
 
 | Limit | First value | Reason |
 |---|---|---|
 | `promptChars` | 2,000 | A description of music is short. |
 | `outputTokens` | 32,000 | Several times the text of 64 bars of 12 voices. |
 | `calls` | 3 | One call and two repairs. |
+| `problems` | 20 | The first problems show the faults of a text, and a long list costs tokens. |
 | `callSeconds` | 120 | A call that hangs must end. |
 | `perMinute`, `perDay` | 4, 100 | For each user, with each key. |
 | `freePerDay`, `freeTotalPerDay` | 5, 100 | With the key of the server: for each user, and for all users. |
@@ -597,11 +629,16 @@ cost at most about 1.50 USD for each day.
 **Offline model.** `PAWCHESTRA_AI_FAKE=1` replaces both services with `fakeModel()` of
 `ai/fake.ts`: a `MockLanguageModelV4` of `ai/test` that streams a text in parts. Thus the local
 run needs no key, and the stream, the checks, and the repair run through the code of
-production.
+production. The module loads only with the variable.
+
+- With no key of the user, the offline model serves the free requests as a key of the server
+  does: the row has the key source `fake`, the free limit counts it, and `ServerConfig.ai.serverKey`
+  is true. Thus the local run shows the key line and the free count of production.
+  `AI_FREE_PER_DAY` raises the limit for a long check.
 
 - `fakeScore()` makes the text from the prompt with a seeded generator. The word "waltz" gives
   3/4, and each other prompt gives 4/4. The voices are the instruments that the prompt names, or
-  flute, violin, and cello.
+  flute, violin, and cello. The title is the first six words of the prompt.
 - A prompt with the word "broken" gives one short bar in the first answer and a correct second
   answer. Thus a check can see the repair.
 - A change moves the first voice of the scope up by one octave, so a person hears it.
@@ -648,6 +685,11 @@ the company of the model. It sends no name, no email address, and no user id (10
 | `library/` | The API client, the library panel, the dialogs, and the share image | no | chunk `library` |
 | `library/editor/` | The score editor, the versions, and the AI screens | no | chunk `editor` |
 | `packages/server/` | The server of 10.11 | no | server only |
+
+The AI code of the server is in `packages/server/src/ai/`: `keys.ts` (`sealKey()`, `openKey()`),
+`key-store.ts` (the rows of `ai_key`), `limits.ts` (the counts), `models.ts` (`AI_MODELS`),
+`prompts.ts`, `providers.ts`, `run.ts` (the calls, the checks, and the repairs), and `fake.ts`.
+The routes are `routes/revisions.ts` (11.5, 11.7), `routes/keys.ts`, and `routes/ai.ts` (11.8).
 
 `notation/` follows the rules of a pure module (7.1): each input is an argument, and it reads no
 clock and no DOM. It uses `parseOnly()` and `setUpAudio()` of abcjs, which read neither. Only
