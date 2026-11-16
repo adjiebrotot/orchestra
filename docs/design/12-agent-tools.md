@@ -270,8 +270,8 @@ and the draft does not make a tool call a gesture. Each play of a tool resumes t
 - A context that runs plays the piece, with the status `playing` or `loading`.
 - A context that stays suspended starts no transport, so the animals never play with no sound.
   The status is `needs-user-gesture`, and `hint` tells the agent to ask for one click. The page
-  shows the large play button of the first screen (2.2) with one line about the agent below it.
-  The line goes when the music plays.
+  shows the large play button of the first screen (2.2) with one line about the agent below it,
+  in the place of the intro. The line goes when the music plays.
 
 **URL of a MIDI file.** `midiUrlProblem()` and `fetchMidi()` of `agent/midi-url.ts` hold the
 rules.
