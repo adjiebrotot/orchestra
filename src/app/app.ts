@@ -2152,18 +2152,15 @@ export class App {
       seats: () => {
         const piece = this.#piece;
         if (!piece) {
-          return [];
+          return null;
         }
         const { seats, soloist } = piece.score;
-        const rows = seatRows(seats, playerCounts(piece.plan.players, seats.length), soloist);
-        return rows.map((row, index) => ({
-          index,
-          name: row.name,
-          animals: row.animals,
-          muted: piece.flags[index]?.muted ?? false,
-          soloed: piece.flags[index]?.soloed ?? false,
-          audible: piece.audible[index] ?? true,
-        }));
+        const counts = playerCounts(piece.plan.players, seats.length);
+        return {
+          rows: seatRows(seats, counts, soloist),
+          flags: piece.flags,
+          audible: piece.audible,
+        };
       },
       // The score editor of design 11.7 holds no draft yet.
       editing: () => false,
@@ -2218,67 +2215,38 @@ export class App {
           this.#setSheet(strip === 'sheet' ? 'on' : 'off');
         }
       },
-      setSeatFlags: (mute, solo) => {
-        const piece = this.#piece;
-        if (piece) {
-          this.#setSeatFlags(
-            piece.score.seats.map((_seat, i) => ({
-              muted: mute ? mute.includes(i) : (piece.flags[i]?.muted ?? false),
-              soloed: solo ? solo.includes(i) : (piece.flags[i]?.soloed ?? false),
-            })),
-          );
-        }
+      setSeatFlags: (flags) => {
+        this.#setSeatFlags(flags);
       },
     };
   }
 
   /**
-   * Gives the state of the stage for the agent tools (design 12.3).
+   * Gives the state of the stage for the agent tools, with plain values (design 12.3).
    *
    * @returns The state.
    */
   #agentState(): StageState {
     const piece = this.#piece;
-    const playing = this.#state.transport.playing;
-    const songSec = shownSongTime(this.#seekSec, this.#songTime);
-    let status: StageState['transport']['status'] = 'loading';
-    if (playing) {
-      status = 'playing';
-    } else if (piece && piece.samples !== 'loading') {
-      const ended = atSongEnd({ ...piece, playing }, songSec, piece.score.durationSec);
-      status = ended ? 'ended' : 'paused';
-    }
-    let shown: StageState['piece'] = null;
-    if (piece) {
-      const { file, libraryId, title, score, bytes } = piece;
-      const linked = libraryId === null ? (file === null ? null : { file }) : { piece: libraryId };
-      const path = linked
-        ? pieceLink(linked, false, location.pathname, '', import.meta.env.BASE_URL)
-        : null;
-      shown = {
-        source: file !== null ? 'demo' : libraryId === null ? 'device' : 'library',
-        id: file ?? libraryId,
-        title: title.title,
-        composer: title.composer,
-        durationSec: score.durationSec,
-        link: path === null ? null : new URL(path, location.href).href,
-        bytes,
-      };
-    }
-    const sheet = this.#sheetSetting === 'on' ? 'sheet' : 'none';
     return {
-      piece: shown,
-      transport: {
-        status,
-        positionSec: songSec,
-        speed: this.#speed,
-        volume: this.#volume,
-        muted: this.#muted,
+      piece: piece && {
+        file: piece.file,
+        libraryId: piece.libraryId,
+        title: piece.title,
+        durationSec: piece.score.durationSec,
+        bytes: piece.bytes,
+        samples: piece.samples,
+        played: piece.played,
+        playWhenReady: piece.playWhenReady,
       },
-      view: {
-        camera: this.#cameraMode,
-        strip: this.#noteLightsSetting === 'on' ? 'note-lights' : sheet,
-      },
+      playing: this.#state.transport.playing,
+      songSec: shownSongTime(this.#seekSec, this.#songTime),
+      speed: this.#speed,
+      volume: this.#volume,
+      muted: this.#muted,
+      camera: this.#cameraMode,
+      noteLights: this.#noteLightsSetting === 'on',
+      sheet: this.#sheetSetting === 'on',
     };
   }
 

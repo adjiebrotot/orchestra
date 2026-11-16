@@ -10,17 +10,12 @@ import { SPEEDS } from './bar-rules.ts';
 import type { Speed } from './bar-rules.ts';
 import type { CameraMode } from './camera-mode.ts';
 import { DEMO_IDS, DEMOS } from './demos.ts';
-import type { DemoId } from './demos.ts';
+import type { DemoId, StageFile } from './demos.ts';
+import type { TitleLines } from './file-rules.ts';
+import type { SampleState } from './play-control.ts';
+import type { SeatFlags } from './seat-flags.ts';
+import type { SeatRowText } from './seat-text.ts';
 import { runSliced } from './slices.ts';
-
-/** One demo for the tool `list_demos` (design 12.4). */
-export interface AgentDemo {
-  readonly id: DemoId;
-  readonly title: string;
-  readonly composer: string;
-  /** The length in whole seconds. */
-  readonly lengthSec: number;
-}
 
 /**
  * The functions and the values of the first download that the chunk `agent` uses. The app gives
@@ -38,8 +33,10 @@ export interface AgentTools {
   readonly plainBytes: typeof plainBytes;
   /** Makes a modal dialog of design 2.8 with the close label of the page: `ModalDialog`. */
   readonly dialog: (className: string, heading: string, ...content: Element[]) => ModalDialog;
-  /** The demos, in the order of the demo list (design 8.2). */
-  readonly demos: readonly AgentDemo[];
+  /** The ids of the demos, in the order of the demo list (design 8.2). */
+  readonly demoIds: readonly DemoId[];
+  /** The texts and the length of each demo. */
+  readonly demos: typeof DEMOS;
   /** The speeds of the speed menu (design 2.4). */
   readonly speeds: readonly Speed[];
   /** The largest MIDI file, in bytes: `MAX_FILE_BYTES` of the file rules (design 3.3). */
@@ -59,10 +56,8 @@ export function agentTools(): AgentTools {
     plainBytes,
     dialog: (className, heading, ...content) =>
       new ModalDialog(className, heading, CLOSE_DIALOG_LABEL, ...content),
-    demos: DEMO_IDS.map((id) => {
-      const { title, composer, lengthSec } = DEMOS[id];
-      return { id, title, composer, lengthSec };
-    }),
+    demoIds: DEMO_IDS,
+    demos: DEMOS,
     speeds: SPEEDS,
     maxFileBytes: MAX_FILE_BYTES,
   };
@@ -71,47 +66,49 @@ export function agentTools(): AgentTools {
 /** The strip above the bar (design 2.8, 11.6). */
 export type Strip = 'none' | 'note-lights' | 'sheet';
 
-/** The piece on the stage, as the app gives it to the agent tools (design 12.3). */
+/** The piece on the stage, as the app gives it to the agent tools. */
 export interface StagePiece {
-  readonly source: 'demo' | 'device' | 'library';
-  /** The id of the demo or of the piece of the library, or `null`. */
-  readonly id: string | null;
-  readonly title: string;
-  /** The second title line: the composer, the name of a file, or an empty text. */
-  readonly composer: string;
+  /** The demo or `perf-60.mid`, or `null` for a piece of the device or of a library. */
+  readonly file: StageFile | null;
+  /** The id of a piece of a library (design 10.3), or `null`. */
+  readonly libraryId: string | null;
+  readonly title: TitleLines;
   readonly durationSec: number;
-  /** The full URL that opens the piece (design 2.2, 10.3), or `null` for a piece of the device. */
-  readonly link: string | null;
   /** The bytes that play. */
   readonly bytes: Uint8Array;
+  readonly samples: SampleState;
+  /** True after the first play of the piece. */
+  readonly played: boolean;
+  /** True if the piece starts when its samples are ready (design 2.2). */
+  readonly playWhenReady: boolean;
 }
 
-/** The state of the stage that the app gives to the agent tools (`AgentState` of design 12.3). */
+/**
+ * The state of the stage with plain values. The agent tools make `AgentState` (design 12.3) from
+ * it, so that the first download holds no rule of the tools.
+ */
 export interface StageState {
   readonly piece: StagePiece | null;
-  readonly transport: {
-    /** `needs-user-gesture` comes from the agent tools, which know their wait (design 12.5). */
-    readonly status: 'loading' | 'paused' | 'playing' | 'ended';
-    readonly positionSec: number;
-    readonly speed: Speed;
-    /** The position of the volume slider, from 0 to 100. */
-    readonly volume: number;
-    readonly muted: boolean;
-  };
-  readonly view: { readonly camera: CameraMode; readonly strip: Strip };
+  readonly playing: boolean;
+  /** The song time that the bar shows, in seconds. */
+  readonly songSec: number;
+  readonly speed: Speed;
+  /** The position of the volume slider, from 0 to 100. */
+  readonly volume: number;
+  readonly muted: boolean;
+  readonly camera: CameraMode;
+  readonly noteLights: boolean;
+  readonly sheet: boolean;
 }
 
-/** One seat of the tool `list_seats` (design 12.4). */
-export interface AgentSeat {
-  readonly index: number;
-  /** The name of the seat row, such as "Violins 1" (design 2.8). */
-  readonly name: string;
-  /** The players of the seat, such as "5 rabbits". */
-  readonly animals: string;
-  readonly muted: boolean;
-  readonly soloed: boolean;
-  /** True if the seat sounds (design 6.6). */
-  readonly audible: boolean;
+/** The seats of the piece for the tool `list_seats` (design 12.4). */
+export interface StageSeats {
+  /** The texts of each seat row (design 2.8). */
+  readonly rows: readonly SeatRowText[];
+  /** The mute and the solo flags of each seat. A missing entry has no flag. */
+  readonly flags: readonly SeatFlags[];
+  /** True for each seat that sounds (design 6.6). */
+  readonly audible: readonly boolean[];
 }
 
 /** The changes of the tool `set_playback`. A missing value stays. */
@@ -147,8 +144,8 @@ export interface AgentControls {
   readonly firstScreen: HTMLElement;
   /** Gives the state of the stage. */
   state(): StageState;
-  /** Gives the seats of the piece, or an empty list with no piece. */
-  seats(): AgentSeat[];
+  /** Gives the seats of the piece, or `null` with no piece. */
+  seats(): StageSeats | null;
   /** Tells if the score editor holds a changed draft (design 11.7). */
   editing(): boolean;
   /**
@@ -197,11 +194,9 @@ export interface AgentControls {
    */
   setView(change: ViewChange): void;
   /**
-   * Sets the mute and the solo flags of the seats (design 6.6). A list replaces its flag for all
-   * seats, and `null` keeps the flag.
+   * Sets the mute and the solo flags of the seats (design 6.6), as the toggles of the seat list do.
    *
-   * @param mute The seats to mute, or `null`.
-   * @param solo The seats to play alone, or `null`.
+   * @param flags The new flags of each seat.
    */
-  setSeatFlags(mute: readonly number[] | null, solo: readonly number[] | null): void;
+  setSeatFlags(flags: readonly SeatFlags[]): void;
 }
