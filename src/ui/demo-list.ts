@@ -1,3 +1,4 @@
+import { ACCOUNTS } from '../app/accounts.ts';
 import { DEMOS, DEMO_IDS, demoRowLabel } from '../app/demos.ts';
 import type { DemoId } from '../app/demos.ts';
 import { METER_BARS } from '../app/meter.ts';
@@ -130,7 +131,7 @@ export class DemoList {
     row.addEventListener('click', this.#onSelectFile);
     const parts: HTMLElement[] = [row];
     const onSave = this.#onSaveFile;
-    if (onSave) {
+    if (ACCOUNTS && onSave) {
       const save = createButton('text-link save-file', '');
       save.textContent = SAVE_FILE_TEXT;
       save.addEventListener('click', () => {

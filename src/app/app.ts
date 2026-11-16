@@ -25,6 +25,7 @@ import type { SheetMusic } from '../sheet/sheet.ts';
 import { PAW_MARKUP, WORDMARK_PATH, WORDMARK_VIEW_BOX, createIcon } from '../ui/icons.ts';
 import { CLOSE_DIALOG_LABEL, ModalDialog } from '../ui/modal-dialog.ts';
 import { Ui } from '../ui/ui.ts';
+import { ACCOUNTS } from './accounts.ts';
 import { playWithSilentSwitch, warmAudioOutput } from './audio-session.ts';
 import { DEFAULT_SPEED, DEFAULT_VOLUME, uiShown, volumeGain } from './bar-rules.ts';
 import { motionEvent, nextMode } from './camera-mode.ts';
@@ -731,6 +732,10 @@ export class App {
    * @returns The panel.
    */
   #loadLibrary(): Promise<LibraryPanel> {
+    // A build with no server has no library, so the minifier drops the code below (design 10.1).
+    if (!ACCOUNTS) {
+      return Promise.reject(new Error('This build has no library.'));
+    }
     if (this.#libraryLoad) {
       return this.#libraryLoad;
     }
@@ -1394,6 +1399,9 @@ export class App {
    * @returns True if the piece shows. False if a later selection replaced it.
    */
   async openPiece(source: LibraryPiece, playWhenReady: boolean): Promise<boolean> {
+    if (!ACCOUNTS) {
+      return false;
+    }
     const title = { title: source.title, composer: sharedLine(source.composer, source.sharedBy) };
     const page = pageTitle({ title: source.title, composer: source.composer }, true);
     const current = this.#piece;
@@ -1435,6 +1443,9 @@ export class App {
    * @param id The id of the path.
    */
   async openLink(id: string): Promise<void> {
+    if (!ACCOUNTS) {
+      return;
+    }
     const ticket = this.#request;
     const { loadLinkedPiece } = await import('../library/piece-client.ts');
     const linked = await loadLinkedPiece(id);
