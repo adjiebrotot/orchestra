@@ -539,6 +539,15 @@ async function checkPlayer(browser: Browser, url: string, out: string): Promise<
     `origin ${String(field(text, 'origin'))}, bars ${JSON.stringify(field(text, 'bars'))}, next ${String(field(text, 'nextBar'))}`,
   );
 
+  const download = page.waitForEvent('download', { timeout: 10_000 });
+  const saved = await callTool(page, 'download_midi');
+  const fileName = (await download).suggestedFilename();
+  record(
+    '4. download_midi saves the MIDI file',
+    saved['ok'] === true && fileName.endsWith('.mid'),
+    fileName,
+  );
+
   await callTool(page, 'set_view', { camera: 'free' });
   const chip = await page.locator('.agent-chip').textContent();
   await page.screenshot({ path: join(out, '1-chip.png') });
@@ -639,6 +648,15 @@ async function checkLibrary(browser: Browser, url: string, out: string): Promise
     '6. save_piece makes a piece of the kind score',
     saved['ok'] === true && field(row, 'kind') === 'score',
     `${id}, kind ${String(field(row, 'kind'))}`,
+  );
+
+  await callTool(page, 'play_demo', { id: 'mozart-k191', play: false });
+  const opened = await callTool(page, 'open_piece', { piece: id, play: false });
+  record(
+    '6. open_piece shows the piece of the library',
+    field(opened, 'state.piece.source') === 'library' &&
+      field(opened, 'state.piece.score') === 'text',
+    `${String(field(opened, 'state.piece.source'))}, score ${String(field(opened, 'state.piece.score'))}`,
   );
 
   await startTool(page, 'set_piece_visibility', { id, visibility: 'public' });
