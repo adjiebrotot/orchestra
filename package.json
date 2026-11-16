@@ -50,6 +50,7 @@
     "clip-views": "node tools/clip-views.ts",
     "keyboard": "pnpm build && node tools/keyboard-check.ts",
     "smoke": "pnpm prepare-site && node tools/smoke.ts",
+    "agent-check": "node tools/agent-check.ts",
     "rig-export": "sh -c '\"${BLENDER:-blender}\" -b --factory-startup --python-exit-code 1 --python tools/blender/export_rig.py -- \"$@\"' rig-export",
     "rig-trial": "node tools/rig-trial.ts",
     "hand-chain": "tools/hand-chain.sh",
