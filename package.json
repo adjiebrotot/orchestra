@@ -11,6 +11,8 @@
     "dev:static": "pnpm prepare-site && node tools/write-perf-60.ts && vite",
     "build": "pnpm prepare-site && vite build && vite build --mode side-pages && node tools/licenses.ts",
     "deploy:vercel": "tools/deploy-vercel.sh",
+    "vercel-output": "node tools/vercel-output.ts",
+    "serve-output": "node tools/serve-output.ts",
     "round-checks": "tools/round-checks.sh",
     "typecheck": "tsc",
     "test": "vitest run --project unit",
