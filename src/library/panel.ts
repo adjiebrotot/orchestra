@@ -32,7 +32,7 @@ import {
   nameField,
   textButton,
 } from './dialogs.ts';
-import type { CheckedFile, LibraryHost } from './host.ts';
+import type { CheckedFile, CheckedScore, LibraryHost, LibraryPiece } from './host.ts';
 import { libraryIcon } from './icons.ts';
 import './library.css';
 import { Menu } from './menu.ts';
@@ -52,6 +52,23 @@ function rowLine(piece: PieceSummary): string {
   const visibility = piece.visibility === 'public' ? LIBRARY_TEXTS.public : LIBRARY_TEXTS.private;
   const kind = piece.kind === 'score' ? LIBRARY_TEXTS.scoreKind : LIBRARY_TEXTS.midiKind;
   return `${visibility} · ${kind}`;
+}
+
+/**
+ * Gives a piece of the user for the stage (design 10.2).
+ *
+ * @param piece The piece.
+ * @param bytes The MIDI bytes of the head.
+ * @param score The score of the bytes when the page built it already, or `null`.
+ * @returns The piece for `LibraryHost.openPiece()`.
+ */
+function libraryPiece(
+  piece: PieceSummary,
+  bytes: Uint8Array,
+  score: CheckedScore | null,
+): LibraryPiece {
+  const { id, title, composer, kind } = piece;
+  return { id, title, composer, sharedBy: null, bytes, score, owner: true, kind, text: null };
 }
 
 /**
@@ -529,8 +546,7 @@ export class LibraryPanel {
     if (!bytes) {
       return;
     }
-    const { id, title, composer } = piece;
-    await host.openPiece({ id, title, composer, sharedBy: null, bytes, score: null }, true);
+    await host.openPiece(libraryPiece(piece, bytes, null), true);
   }
 
   /**
@@ -581,9 +597,7 @@ export class LibraryPanel {
     this.#uploading = null;
     this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
     this.#renderRows();
-    const { id, title, composer } = piece;
-    const { bytes } = ready;
-    await host.openPiece({ id, title, composer, sharedBy: null, bytes, score: ready }, true);
+    await host.openPiece(libraryPiece(piece, ready.bytes, ready), true);
   }
 
   /**
@@ -704,9 +718,7 @@ export class LibraryPanel {
     const host = this.#host;
     if (host.currentId !== piece.id) {
       const bytes = await this.#attempt(pieceMidi(piece.id), LIBRARY_TEXTS.serverFailed);
-      const { id, title, composer } = piece;
-      const source = { id, title, composer, sharedBy: null, score: null };
-      if (!bytes || !(await host.openPiece({ ...source, bytes }, false))) {
+      if (!bytes || !(await host.openPiece(libraryPiece(piece, bytes, null), false))) {
         return null;
       }
     }

@@ -4,6 +4,7 @@ import type { FileError, Score, SectionSize } from '../score/types.ts';
 import type { ViewFrame } from '../shots/frame.ts';
 import type { IconName } from '../ui/icons.ts';
 import type { ModalDialog } from '../ui/modal-dialog.ts';
+import type { RevisionKind } from './api.ts';
 
 /** A score that the page built from the bytes of a file, with its section size. */
 export interface CheckedScore {
@@ -32,6 +33,12 @@ export interface LibraryPiece {
   readonly bytes: Uint8Array;
   /** The score of the bytes when the page built it already, or `null`. */
   readonly score: CheckedScore | null;
+  /** True if the user owns the piece: the sheet music shows "Edit the score" (design 11.6). */
+  readonly owner: boolean;
+  /** The kind of the head (design 11.5). */
+  readonly kind: RevisionKind;
+  /** The score text of the head when the page has it, or `null` (design 11.6). */
+  readonly text: string | null;
 }
 
 /** One rendered frame of the stage, for the share image (design 10.4). */

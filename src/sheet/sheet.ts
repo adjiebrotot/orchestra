@@ -4,12 +4,13 @@ import { pageText, scoreLines } from '../notation/bars.ts';
 import { cursorAt, cursorTable } from '../notation/cursor.ts';
 import { readLayout } from '../notation/engine.ts';
 import { transcribeSteps } from '../notation/from-midi.ts';
+import { voiceChannels } from '../notation/to-midi.ts';
 import type { CursorEntry, PageText, ScoreLayout, ScoreSystem } from '../notation/types.ts';
 import type { assignSeatsSteps } from '../score/seats.ts';
 import type { Steps } from '../score/steps.ts';
 import type { Timeline, buildTimelineSteps } from '../score/timeline.ts';
 import { createButton, createElement, setAttribute, setText } from '../ui/dom.ts';
-import { pageAt, playLineX, shownVoices } from './pages.ts';
+import { pageAt, playLineX, shownVoices, voiceSeats } from './pages.ts';
 import type { Onset } from './pages.ts';
 import './sheet.css';
 
@@ -69,6 +70,8 @@ interface PreparedScore {
   readonly timeline: Timeline;
   /** The seat of each voice. */
   readonly seats: readonly number[];
+  /** True for a text of `transcribe()`: the head line shows the chip "From the MIDI file". */
+  readonly fromMidi: boolean;
 }
 
 /** One drawn note or rest of a page. */
@@ -107,7 +110,8 @@ export interface SheetFrame {
 
 /**
  * Prepares the score of a piece in steps (design 7.2): the timeline and the seats of the bytes,
- * the score text of `transcribe()`, its layout, and the cursor table.
+ * the score text, its layout, and the cursor table. A given text gives the seat of each voice
+ * from its channel (design 11.4). With no text, `transcribe()` makes the text and the seats.
  *
  * @returns The steps, which return the score, `too-long` above `SCORE_LIMITS`, or `null` for
  *   bytes that the file rules refuse.
@@ -116,6 +120,7 @@ function* prepareSteps(
   bytes: Uint8Array,
   names: readonly string[],
   tools: SheetTools,
+  given: string | null,
 ): Steps<PreparedScore | 'too-long' | null> {
   const built = yield* tools.timelineSteps(bytes);
   if (!built.ok) {
@@ -123,30 +128,35 @@ function* prepareSteps(
   }
   const timeline = built.timeline;
   const seating = yield* tools.seatSteps(timeline);
-  const transcript = yield* transcribeSteps(timeline, seating, names);
-  if (!transcript) {
+  const transcript = given === null ? yield* transcribeSteps(timeline, seating, names) : null;
+  const text = given ?? transcript?.text;
+  if (text === undefined) {
     return 'too-long';
   }
   yield;
-  const read = readLayout(transcript.text);
+  const read = readLayout(text);
   if (!read.layout) {
     console.error('The score text of the piece has problems.', read.problems.slice(0, 5));
     return null;
   }
   yield;
+  const channels = voiceChannels(read.layout.header.voices);
   return {
-    text: transcript.text,
+    text,
     layout: read.layout,
-    systems: scoreLines(transcript.text).systems,
+    systems: scoreLines(text).systems,
     table: cursorTable(read.layout, timeline),
     timeline,
-    seats: transcript.seats,
+    seats: transcript?.seats ?? voiceSeats(channels, timeline.notes, seating.noteSeats),
+    fromMidi: transcript !== null,
   };
 }
 
 /**
  * Maps a place of a page text to its place in the score text.
  *
+ * @param page The page text.
+ * @param char The place in the page text.
  * @returns The place in the score text, or -1 for a line that the page made.
  */
 function textPlace(page: PageText, char: number): number {
@@ -249,18 +259,32 @@ export class SheetMusic {
   }
 
   /**
-   * Prepares the score of a new piece in slices of the main thread (design 7.2). The text comes
-   * from `transcribe()` of the bytes that play (design 11.6).
+   * Prepares the score of a new piece in slices of the main thread (design 7.2). The text of a
+   * `score` revision comes from the server, and each other text from `transcribe()` of the bytes
+   * that play (design 11.6).
    *
    * @param bytes The bytes of the piece.
    * @param names The name of each seat, as in the seat list.
+   * @param given The score text of the bytes from the server, or `null` to make it with
+   *   `transcribe()`. A failed load also makes it with `transcribe()`.
    * @returns A promise that ends when the score is ready, or when a later piece replaced it.
    */
-  async setPiece(bytes: Uint8Array, names: readonly string[]): Promise<void> {
+  async setPiece(
+    bytes: Uint8Array,
+    names: readonly string[],
+    given: Promise<string | null> | null,
+  ): Promise<void> {
     const ticket = ++this.#ticket;
     this.#score = null;
     this.#clearPages();
-    const steps = prepareSteps(bytes, names, this.#tools);
+    const text = await (given ?? Promise.resolve(null)).catch((error: Error) => {
+      console.error(error);
+      return null;
+    });
+    if (ticket !== this.#ticket) {
+      return;
+    }
+    const steps = prepareSteps(bytes, names, this.#tools, text);
     const prepared = await this.#tools.run(steps, () => ticket === this.#ticket);
     if (ticket !== this.#ticket) {
       return;
@@ -269,7 +293,7 @@ export class SheetMusic {
     const tooLong = prepared === 'too-long';
     setText(this.#message, tooLong ? SHEET_TOO_LONG_TEXT : '');
     this.#message.hidden = !tooLong;
-    this.#chip.hidden = !prepared || tooLong;
+    this.#chip.hidden = !prepared || tooLong || !prepared.fromMidi;
   }
 
   /** Removes the drawn pages of the old piece. */
@@ -451,6 +475,8 @@ export class SheetMusic {
  * the drawing. The option `scale` of abcjs scales with a CSS transform and keeps the large box.
  * abcjs also gives its element the height of the drawing and no overflow, so the element loses
  * that style: it takes the size of the scaled drawing, and a wide page scrolls sideways.
+ *
+ * @param canvas The element of the drawing.
  */
 function scaleDrawing(canvas: HTMLElement): void {
   canvas.removeAttribute('style');
@@ -467,7 +493,13 @@ function scaleDrawing(canvas: HTMLElement): void {
   svg.setAttribute('aria-hidden', 'true');
 }
 
-/** Gives the drawn notes and rests of a page by their place in the score text. */
+/**
+ * Gives the drawn notes and rests of a page by their place in the score text.
+ *
+ * @param tune The tune of `renderAbc()`.
+ * @param page The page text.
+ * @returns The drawn elements.
+ */
 function drawnElements(tune: TuneObject | undefined, page: PageText): Map<number, DrawnElement> {
   const elements = new Map<number, DrawnElement>();
   for (const line of tune?.lines ?? []) {

@@ -18,10 +18,11 @@ import type { CameraPose, ShotPlan } from '../shots/types.ts';
 import { CINEMA_ASPECT } from '../shots/view.ts';
 import type { Score, SectionSize } from '../score/types.ts';
 import { focusKindOf, keepKeysAfterClick } from '../ui/dom.ts';
+import type { RevisionKind } from '../library/api.ts';
 import type { LibraryHost, LibraryPiece } from '../library/host.ts';
 import type { LibraryPanel } from '../library/panel.ts';
 import type { NoteLights } from '../ui/note-lights.ts';
-import type { SheetMusic } from '../sheet/sheet.ts';
+import type { SheetMusic, SheetTools } from '../sheet/sheet.ts';
 import { PAW_MARKUP, WORDMARK_PATH, WORDMARK_VIEW_BOX, createIcon } from '../ui/icons.ts';
 import { CLOSE_DIALOG_LABEL, ModalDialog } from '../ui/modal-dialog.ts';
 import { Ui } from '../ui/ui.ts';
@@ -102,6 +103,8 @@ interface Piece {
    * library" sets it for a file of the user that plays.
    */
   libraryId: string | null;
+  /** The owner flag and the head of a piece of a library, or `null` (design 11.6). */
+  library: LibraryHead | null;
   title: TitleLines;
   /** The title of the page for the piece (design 2.8, 10.3). */
   pageTitle: string;
@@ -142,6 +145,16 @@ interface Piece {
   audible: readonly boolean[];
   /** The audibility of each seat for `poseAt()` (design 5.5). */
   audibility: readonly (SeatAudibility | undefined)[];
+}
+
+/** The owner flag and the head of a piece of a library, for the sheet music (design 11.6). */
+interface LibraryHead {
+  /** True if the user owns the piece: the strip shows "Edit the score". */
+  readonly owner: boolean;
+  /** The kind of the head. */
+  readonly kind: RevisionKind;
+  /** The score text of the bytes when the page has it, or `null`. */
+  readonly text: string | null;
 }
 
 /** The audio of the page: the `Player` and its helpers, from the module that loads late. */
@@ -201,6 +214,8 @@ interface BytesSource {
   readonly score: Score | null;
   /** The section size of that score. */
   readonly scoreSize: SectionSize;
+  /** The owner flag and the head of a piece of a library, or `null`. */
+  readonly library: LibraryHead | null;
 }
 
 /** The file of a new piece: its score and bytes, its title, and its demo. */
@@ -214,6 +229,20 @@ interface PieceFile {
   readonly pageTitle: string;
   readonly bytes: Uint8Array;
   readonly score: Score;
+}
+
+/**
+ * Gives the chunk `sheet` the functions of the first download that it uses (design 11.6).
+ *
+ * @returns The tools.
+ */
+function sheetTools(): SheetTools {
+  return {
+    run: runSliced,
+    timelineSteps: buildTimelineSteps,
+    seatSteps: assignSeatsSteps,
+    closeIcon: () => createIcon('close'),
+  };
 }
 
 /**
@@ -247,6 +276,7 @@ function preparePiece(source: PieceFile, scene: ScoreScene, playWhenReady: boole
     meter: meterTrack(score.notes, score.durationSec),
     glow: seatSpans(score.notes, score.seats.length),
     poses: createScenePose(plan),
+    library: null,
     samples: 'loading',
     progress: null,
     loadStartSec: performance.now() / 1000,
@@ -339,6 +369,8 @@ export class App {
   #sheetFailed = false;
   /** The bytes of the piece that the sheet music shows, or `null` for none. */
   #sheetBytes: Uint8Array | null = null;
+  /** The head of the piece of a library that the sheet music shows, or `null` for none. */
+  #sheetHead: LibraryHead | null = null;
   /** The library panel, or `null` until the chunk `library` loads at the first use (10.10). */
   #library: LibraryPanel | null = null;
   /** The load of the chunk `library`, or `null` before the first use and after a failure. */
@@ -696,18 +728,12 @@ export class App {
     this.#sheetAsked = true;
     import('../sheet/sheet.ts')
       .then(({ SheetMusic: Sheet }) => {
-        const tools = {
-          run: runSliced,
-          timelineSteps: buildTimelineSteps,
-          seatSteps: assignSeatsSteps,
-          closeIcon: () => createIcon('close'),
-        };
         const sheet = new Sheet(
           window,
           () => {
             this.#setSheet('off');
           },
-          tools,
+          sheetTools(),
         );
         this.#ui.placeSheet(sheet.element);
         sheet.setShown(this.#sheetSetting === 'on');
@@ -893,9 +919,20 @@ export class App {
     if (!sheet || this.#sheetSetting !== 'on') {
       return;
     }
-    if (this.#sheetBytes !== piece.bytes) {
+    const head = piece.library;
+    if (this.#sheetBytes !== piece.bytes || this.#sheetHead !== head) {
       this.#sheetBytes = piece.bytes;
-      sheet.setPiece(piece.bytes, this.#seatNames).catch(reportError);
+      this.#sheetHead = head;
+      const id = piece.libraryId;
+      let text: Promise<string | null> | null = null;
+      if (head?.text) {
+        text = Promise.resolve(head.text);
+      } else if (ACCOUNTS && id !== null && head?.kind === 'score') {
+        text = import('../library/piece-client.ts').then(async (client) =>
+          client.loadScoreText(id),
+        );
+      }
+      sheet.setPiece(piece.bytes, this.#seatNames, text).catch(reportError);
     }
     sheet.draw({ songSec, flags: piece.flags });
   }
@@ -1377,6 +1414,7 @@ export class App {
       bytes: result.bytes,
       score: result.score,
       scoreSize: sectionSize,
+      library: null,
     };
     const piece = await this.#showBytes(source, true, (score) => {
       this.#ownFile = file;
@@ -1405,8 +1443,10 @@ export class App {
     const title = { title: source.title, composer: sharedLine(source.composer, source.sharedBy) };
     const page = pageTitle({ title: source.title, composer: source.composer }, true);
     const current = this.#piece;
+    const library = { owner: source.owner, kind: source.kind, text: source.text };
     if (current && current.bytes === source.bytes) {
       current.libraryId = source.id;
+      current.library = library;
       current.title = title;
       current.pageTitle = page;
       this.#showTitle(title, page);
@@ -1425,6 +1465,7 @@ export class App {
         bytes: source.bytes,
         score: source.score?.score ?? null,
         scoreSize: source.score?.size ?? this.#sectionSize,
+        library,
       },
       playWhenReady,
     );
@@ -1454,8 +1495,9 @@ export class App {
     }
     if ('detail' in linked) {
       const { detail, bytes } = linked;
-      const { title, composer, sharedBy } = detail;
-      await this.openPiece({ id, title, composer, sharedBy, bytes, score: null }, false);
+      const { title, composer, sharedBy, owner, kind } = detail;
+      const piece = { id, title, composer, sharedBy, bytes, score: null, owner, kind, text: null };
+      await this.openPiece(piece, false);
       return;
     }
 
@@ -1522,6 +1564,7 @@ export class App {
       scene,
       playWhenReady || this.#playWhenShown,
     );
+    piece.library = source.library;
     beforeShow?.(score);
     this.#showPiece(piece, prepared);
     if (covered) {

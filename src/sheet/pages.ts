@@ -78,3 +78,23 @@ export function playLineX(onsets: readonly Onset[], songSec: number, still: bool
   const share = Math.min(1, (songSec - from.sec) / (to.sec - from.sec));
   return from.x + (to.x - from.x) * share;
 }
+
+/**
+ * Gives the seat of each voice of a score text from the channel of the voice (design 11.4, 11.6):
+ * the seat of the first note of the bytes on that port and channel.
+ *
+ * @param channels The port and the channel of each voice, from `voiceChannels()`.
+ * @param notes The port and the channel of each note of the timeline.
+ * @param noteSeats The seat of each note.
+ * @returns The seat of each voice, or -1 for a voice with no note.
+ */
+export function voiceSeats(
+  channels: readonly { readonly port: number; readonly channel: number }[],
+  notes: readonly { readonly port: number; readonly channel: number }[],
+  noteSeats: readonly number[],
+): number[] {
+  return channels.map(({ port, channel }) => {
+    const index = notes.findIndex((note) => note.port === port && note.channel === channel);
+    return index < 0 ? -1 : (noteSeats[index] ?? -1);
+  });
+}
