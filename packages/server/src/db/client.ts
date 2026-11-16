@@ -1,12 +1,9 @@
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
-import { PGlite } from '@electric-sql/pglite';
 import { drizzle as drizzlePg } from 'drizzle-orm/node-postgres';
 import { migrate as migratePg } from 'drizzle-orm/node-postgres/migrator';
 import type { PgDatabase, PgQueryResultHKT } from 'drizzle-orm/pg-core';
-import { drizzle as drizzlePglite } from 'drizzle-orm/pglite';
-import { migrate as migratePglite } from 'drizzle-orm/pglite/migrator';
 import { Pool } from 'pg';
 
 import type { ServerEnv } from '../env.ts';
@@ -35,7 +32,9 @@ export const MIGRATIONS_DIR = join(import.meta.dirname, '..', '..', 'drizzle');
 /**
  * Opens the database of the settings (design 10.11): PostgreSQL with `DATABASE_URL`, or else
  * PGlite, the embedded PostgreSQL, in its folder or in memory. PGlite speaks the SQL of the
- * production database, so one schema and one set of migrations serve both.
+ * production database, so one schema and one set of migrations serve both. PGlite is a dev
+ * package, so its modules load only in this branch, and the bundle of the function holds none
+ * of them (design 10.11).
  *
  * @param env The settings of the server.
  * @param migrate True to apply the migrations of {@link MIGRATIONS_DIR} first.
@@ -51,6 +50,11 @@ export async function openDatabase(env: ServerEnv, migrate: boolean): Promise<Da
     return { db, label: 'PostgreSQL of DATABASE_URL', close: () => pool.end() };
   }
 
+  const [{ PGlite }, { drizzle: drizzlePglite }, { migrate: migratePglite }] = await Promise.all([
+    import('@electric-sql/pglite'),
+    import('drizzle-orm/pglite'),
+    import('drizzle-orm/pglite/migrator'),
+  ]);
   const memory = env.dbDir === MEMORY_DB;
   if (!memory) {
     await mkdir(env.dbDir, { recursive: true });
