@@ -1,6 +1,9 @@
 import { createButton, createElement } from './dom.ts';
 import { createIcon } from './icons.ts';
 
+/** The dialogs of the page that are open now. */
+const openDialogs = new Set<HTMLDialogElement>();
+
 /**
  * A modal dialog of the page (design 2.8), on a native `<dialog>` element: a heading, a compact
  * close button with the icon "close", and a scroll area for the content. It opens with
@@ -55,6 +58,7 @@ export class ModalDialog {
       this.#pressOnBackdrop = false;
     });
     this.element.addEventListener('close', () => {
+      openDialogs.delete(this.element);
       this.#opener?.focus();
       this.#opener = null;
     });
@@ -63,6 +67,14 @@ export class ModalDialog {
   /** True while the dialog is open. */
   get open(): boolean {
     return this.element.open;
+  }
+
+  /**
+   * True while a dialog of the page is open: the credits, or a dialog of the library (design
+   * 2.8, 10.2). No key of the page acts then, and the UI stays.
+   */
+  static get anyOpen(): boolean {
+    return openDialogs.size > 0;
   }
 
   /**
@@ -78,6 +90,7 @@ export class ModalDialog {
 
     this.#opener = opener;
     this.element.showModal();
+    openDialogs.add(this.element);
   }
 
   /** Closes the dialog. The control that opened it gets the focus. */

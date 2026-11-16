@@ -22,6 +22,7 @@ import type { LibraryPiece } from '../library/host.ts';
 import type { NoteLights } from '../ui/note-lights.ts';
 import type { SheetMusic } from '../sheet/sheet.ts';
 import { createIcon } from '../ui/icons.ts';
+import { ModalDialog } from '../ui/modal-dialog.ts';
 import { Ui } from '../ui/ui.ts';
 import { playWithSilentSwitch, warmAudioOutput } from './audio-session.ts';
 import { DEFAULT_SPEED, DEFAULT_VOLUME, uiShown, volumeGain } from './bar-rules.ts';
@@ -550,9 +551,9 @@ export class App {
    * right arrows seek 5 s, Home goes to the start, the up and the down arrows change the volume, C
    * toggles the cinematic camera, M the mute button, and F the full screen. Escape closes the
    * drawer, and the drawer button gets the focus that the drawer held. A key action shows the bar,
-   * as a pointer motion does, and Tab shows the hidden UI of Cinematic mode (design 2.3). While the
-   * credits dialog is open, no key of the page acts, and Escape closes only the dialog (design
-   * 2.8).
+   * as a pointer motion does, and Tab shows the hidden UI of Cinematic mode (design 2.3). While a
+   * dialog is open, such as the credits, no key of the page acts, and Escape closes only the
+   * dialog (design 2.8, 10.2).
    *
    * @param event The key event.
    */
@@ -561,7 +562,7 @@ export class App {
     if (event.key === 'Tab') {
       this.#activeAt = performance.now() / 1000;
     }
-    const dialog = this.#ui.creditsDialog.open;
+    const dialog = ModalDialog.anyOpen;
     if (event.key === 'Escape' && !modified && this.#ui.drawer.open && !dialog) {
       this.#ui.closeDrawer();
       return;
@@ -1660,7 +1661,7 @@ export class App {
       drawerOpen: ui.drawer.open,
       panelFocused: cinematic && ui.panelFocused,
       panelHovered: cinematic && ui.panelHovered,
-      held: this.#message !== null || ui.creditsDialog.open,
+      held: this.#message !== null || ModalDialog.anyOpen,
     });
     ui.showPanels(shown.panels);
     // The hint shows with the bar during the first piece in Free mode, until the first drag.
