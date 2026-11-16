@@ -60,10 +60,14 @@ body:has(.sheet:not([hidden])) .drag-hint {
   flex: 1;
 }
 
+/* The chip gives way first in a narrow head, so that the buttons keep their size. */
 .sheet .chip {
-  display: inline-flex;
-  align-items: center;
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
   height: 20px;
+  line-height: 18px;
   padding: 0 8px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -77,12 +81,14 @@ body:has(.sheet:not([hidden])) .drag-hint {
 }
 
 .sheet-close {
+  flex: none;
   min-width: var(--target-compact);
   min-height: var(--target-compact);
 }
 
 /* The button "Edit the score": a text button of the library (design 10.2). */
 .sheet-edit {
+  flex: none;
   min-width: 0;
   min-height: var(--target-compact);
   padding: 0 8px;
@@ -192,6 +198,18 @@ body:has(.sheet:not([hidden])) .drag-hint {
 
   .sheet-head {
     padding-left: 12px;
+  }
+}
+
+/* A touch control keeps 44 px (design 2.8). */
+@media (pointer: coarse) {
+  .sheet-close,
+  .sheet-edit {
+    min-height: 44px;
+  }
+
+  .sheet-close {
+    min-width: 44px;
   }
 }
 

@@ -363,7 +363,8 @@ chunk `library` and opens the editor (11.7). The chip has the tooltip "The app m
 from the MIDI file. It can differ from the printed score."
 
 **Phone.** The page keeps a least width (`SHEET.minWidth`) and scrolls sideways, so that the play
-line stays in view.
+line stays in view. In a narrow head line, the chip shortens with an ellipsis, so that "Edit the
+score" and "Close the score" keep their size, 44 px on a touch screen.
 
 **Accessibility.** The drawn page is an image with the label "Score, bars {a} to {b}", and its
 SVG is hidden from a screen reader. A screen reader reads the notes in the editor (11.7). The
