@@ -355,7 +355,8 @@ function inEffect(text: string, systems: readonly ScoreSystem[], index: number):
  * Makes the text of one page of the sheet music (design 11.6): a header with the meter and the key
  * in effect, the `V:` lines of the shown voices, the comment line, and the lines of the shown
  * voices in one system. The page has no title, no composer, and no tempo, so that abcjs draws
- * only the staves.
+ * only the staves. Its directives give the bar numbers of the piece, and stretch the one system
+ * to the full width.
  *
  * @param text The score text.
  * @param page The index of the system, from 0.
@@ -382,6 +383,7 @@ export function pageText(text: string, page: number, voices: readonly string[]):
     `K:${effect.key}`,
     '%%barnumbers 1',
     `%%setbarnb ${system.firstBar + 1}`,
+    '%%stretchlast 1',
   ];
   const copied: { pageStart: number; textStart: number; length: number }[] = [];
   let pageStart = out.reduce((sum, line) => sum + line.length + 1, 0);
