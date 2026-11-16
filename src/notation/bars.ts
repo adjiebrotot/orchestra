@@ -281,6 +281,7 @@ export function scoreLines(text: string): LinesRead {
       const message = `This system has ${draft.lines.length} voice lines of ${ids.length}.`;
       problems.push(problem(draft.line.number, 1, 'layout', message));
     }
+    problems.push(...fieldProblems(draft.lines));
     systems.push({
       firstBar,
       line: draft.line.number,
@@ -304,6 +305,33 @@ export function scoreLines(text: string): LinesRead {
     }
   }
   return { systems, problems };
+}
+
+/**
+ * Gives the problems of the inline fields of one system (design 11.2): a `[Q:]` field stands only
+ * in the first voice, and a `[M:]` field stands in each voice at the same bar.
+ */
+function fieldProblems(lines: readonly VoiceLine[]): Problem[] {
+  const problems: Problem[] = [];
+  const first = lines[0];
+  for (const line of lines) {
+    for (const [i, bar] of line.bars.entries()) {
+      const column = bar.start - line.start + 1;
+      if (line.voice !== 0 && bar.fields.tempo !== null) {
+        problems.push(
+          problem(line.line, column, 'layout', 'A field [Q:] stands only in the first voice.'),
+        );
+      }
+      const meter = bar.fields.meter;
+      const expected = first?.bars[i]?.fields.meter ?? null;
+      const same = meter?.beats === expected?.beats && meter?.unit === expected?.unit;
+      if (line !== first && !same) {
+        const message = `Bar ${i + 1} of this system needs the same field [M:] in each voice.`;
+        problems.push(problem(line.line, column, 'layout', message));
+      }
+    }
+  }
+  return problems;
 }
 
 /**
