@@ -438,6 +438,16 @@ export class Bar {
     }
   }
 
+  /**
+   * Shows a speed that did not come from the speed menu, such as a speed of an agent (design
+   * 12.4).
+   *
+   * @param speed The speed.
+   */
+  showSpeed(speed: Speed): void {
+    this.#speed.value = String(speed);
+  }
+
   /** Moves the keyboard focus to the play button. */
   focusPlay(): void {
     this.#play.focus();
