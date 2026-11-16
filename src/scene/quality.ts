@@ -45,11 +45,6 @@ interface TierSettings {
    * memory.
    */
   readonly bodyMapScale: 1 | 0.5;
-  /**
-   * The number of fur shells of the bodies of a close shot (`FUR_SHELLS` of `fur-shells.ts`). 0
-   * shows no shells.
-   */
-  readonly furShells: number;
 }
 
 /** The values of the medium tier ({@link TIER_SETTINGS}). Its steps change only the pixel ratio. */
@@ -66,7 +61,6 @@ const MEDIUM_TIER = {
   surfaceLevel: 2,
   floorGloss: false,
   bodyMapScale: 0.5,
-  furShells: 0,
 } as const satisfies TierSettings;
 
 /**
@@ -80,8 +74,6 @@ const MEDIUM_TIER = {
  * cast took about 390 MB of GPU memory at full size, and a phone can lose the WebGL context
  * with so much. A head of a close shot on a phone is about 350 pixels high, so half size is
  * enough.
- * Only the high tier has the fur shells of a close shot: they cost about 1.2 to 1.5 ms of
- * GPU time for one close body on the development Mac, and the tier drops first on a slow GPU.
  * No tier has the shadows of the side lights: they cost about 0.9 ms of GPU time in each frame of
  * `perf-60.mid`, and they changed only small shadows on the players.
  * The steps `medium-125` and `medium-100` lower only the pixel ratio of the medium tier, because
@@ -105,7 +97,6 @@ export const TIER_SETTINGS = {
     surfaceLevel: 1,
     floorGloss: true,
     bodyMapScale: 1,
-    furShells: 16,
   },
   medium: MEDIUM_TIER,
   'medium-125': { ...MEDIUM_TIER, maxPixelRatio: 1.25 },
@@ -123,7 +114,6 @@ export const TIER_SETTINGS = {
     surfaceLevel: 1,
     floorGloss: false,
     bodyMapScale: 0.5,
-    furShells: 0,
   },
 } as const satisfies Readonly<Record<QualityTier, TierSettings>>;
 

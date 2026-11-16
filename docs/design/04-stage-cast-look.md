@@ -31,12 +31,12 @@ These product choices apply to each area:
   no blush.
 - **Natural balance.** A body that stands, or that plays with no chair, keeps its center of mass
   over the middle of its soles, where a real stance is most stable (4.4, seat).
-- **Fur by shading, and shells in close shots.** A body with a color map gets a sheen and strand
-  normals on its fur faces (4.5, materials). The few bodies that fill a large part of the frame
-  also get fur shells: layers of the fur faces that show the strand tips, so that a close shot
-  has real strands and a soft outline (4.5, "Shell fur"). The material has no tufts, no fins, and
-  no hair cards. Reason: in a wide shot a body is about 150 px high, shells show no strand there,
-  and on all 60 players of `perf-60.mid` they cost more than the frame target (9.7).
+- **Fur by shading only.** A body with a color map gets a sheen and strand normals on its fur
+  faces (4.5, materials). The strands of the fur are only in the color map and the normal map
+  (4.5, "Added strands"). The material has no shells, no tufts, no fins, and no hair cards, in
+  each shot and on each tier. Reason: shell fur made a close body grainy, with dark fuzz on the
+  paws and noise over the face, so the same animal had two looks in the close and the wide
+  shots. The shells also cost about 1.5 ms of GPU time for each close body.
 
 ## 4.2 Layout
 
@@ -1350,38 +1350,6 @@ faces keep the shared shading.
 The fur of the Tripo rabbit is near the shoulder of the tone curve, so the sheen adds little
 light at the outline. Its source paints the fur smooth, so its maps tool adds strands, as for the
 fox.
-
-**Shell fur.** The few bodies that fill a large part of the frame get fur shells
-(`scene/fur-shells.ts`, `FUR_SHELLS`), after the shell method of Lengyel et al. (2001,
-"Real-Time Fur over Arbitrary Surfaces").
-
-- **Shells.** Each body with a color map gets a second skinned mesh as its child. It shares the
-  skeleton, the attributes, and the weights of the corrective shapes of the body. Its index holds
-  only the fur triangles: texture points, the finish `matte`, and no weight on an eye bone, so the
-  eyes and the lids get no fur. One instanced draw gives all shells of the body. Each shell moves
-  the fur faces out along their smooth normal before the skinning, so the shells do not open at a
-  crease.
-- **Strands.** A tiled strand map, made from a seed after the first frame, holds the height of
-  the strand at each texel. A shell pixel above its strand fails the alpha test, and alpha to
-  coverage softens the edge with the MSAA samples. The roots are darker than the tips
-  (`rootTone`), which gives the depth of the fur.
-- **Length.** The fur on the body is long, so its strands show on a close body. The head,
-  the ears, and the jaw get a shorter fur (`head`), so the fur does not cover the eyes. The skin
-  weights blend the two lengths at the neck. The length also grows from 0 at each face with no
-  fur, such as the eyes and the nose, over a few edges (`ramp`). A species with little fur, such as the hippo, gets no shells
-  (`FUR_SHELLS.species`). The tips droop toward down of the world and lean along the surface. The
-  shells hold no state, so a seek or a pause gives the same fur.
-- **Choice of the bodies.** `markShells()` reads the cull sphere of each body and its distance
-  from the camera in each frame. Only a body in the view of the camera counts, because the key
-  shadow also poses bodies near the camera and out of the view. The largest bodies above a
-  projected height (`fade`) get the shells, at most `maxPlayers`. The fur grows in over a band
-  of heights, so the free camera shows no pop. Reason: in the research prototype on the development Mac, 16 shells on one close body
-  cost about 1.2 to 1.5 ms of GPU time, and on all 60 bodies of a wide view 5.4 ms, with no
-  visible strand at a body height of 150 px.
-- **Depth.** The shells cast no shadow and draw into no depth pass (`writesDepth()` of
-  `scene/variants.ts`). A depth material draws each shell in full, so the inflated faces would
-  move the focus and the contact shade.
-- The tier sets the number of shells (`TIER_SETTINGS.furShells`, 2.6).
 
 The stage has its own wood material (`createStageMaterial()` of `scene/stage.ts`). A test of its
 shader must not make a line thinner than one pixel inside a face. Reason: MSAA smooths only the

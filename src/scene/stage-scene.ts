@@ -55,7 +55,6 @@ import { createMaterials } from './geometry.ts';
 import { createHall, setHallCamera } from './hall.ts';
 import { BeamDepth, setBeamFrame } from './beam.ts';
 import { setBodyMapScale } from './body-texture.ts';
-import { isShellMesh, markShells } from './fur-shells.ts';
 import { letterbox, mixBox, uvRectOf } from './letterbox.ts';
 import type { FrameBox, UvRect } from './letterbox.ts';
 import { blendFocus, blendShare, mix, modeBlendWeight } from './mode-blend.ts';
@@ -499,8 +498,6 @@ export class StageScene {
   /** The views of the cull of the poses of the frame (design 9.7), written in each frame. */
   readonly #cullViews: Frustum[] = [];
   #tier: QualityTier;
-  /** The number of fur shells of the bodies of a close shot (design 4.5). 0 shows no shells. */
-  #furShells: number;
   readonly #reducedMotion: boolean;
   /** False if the camera of a shot shows with no letterbox (`StageSceneOptions.letterbox`). */
   readonly #letterbox: boolean;
@@ -554,7 +551,6 @@ export class StageScene {
   constructor(canvas: HTMLCanvasElement, options: StageSceneOptions) {
     this.#canvas = canvas;
     this.#tier = options.tier;
-    this.#furShells = TIER_SETTINGS[options.tier].furShells;
     setBodyMapScale(TIER_SETTINGS[options.tier].bodyMapScale);
     this.#reducedMotion = options.reducedMotion;
     this.#letterbox = options.letterbox ?? true;
@@ -779,15 +775,9 @@ export class StageScene {
       }
     });
     for (const mesh of meshes) {
-      // The fur shells hide until a close shot, and a compile skips a hidden object.
-      const shells = isShellMesh(mesh);
-      mesh.visible ||= shells;
       compileInto(renderer, target, () => {
         renderer.compile(mesh, camera, scene);
       });
-      if (shells) {
-        mesh.visible = false;
-      }
       yield;
     }
     for (const mesh of meshes) {
@@ -1039,7 +1029,6 @@ export class StageScene {
       return;
     }
     this.#tier = tier;
-    this.#furShells = TIER_SETTINGS[tier].furShells;
     setBodyMapScale(TIER_SETTINGS[tier].bodyMapScale);
     if (this.#view) {
       setLightsTier(this.#view.lights, tier);
@@ -1384,7 +1373,6 @@ export class StageScene {
         mesh.visible = needed[i] === 1;
       }
     }
-    markShells(view.players, cull, view.camera.camera, this.#furShells);
 
     view.scene.updateMatrixWorld();
     view.scene.matrixWorldAutoUpdate = false;

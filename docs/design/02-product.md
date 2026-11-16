@@ -235,7 +235,7 @@ each pixel. The medium tier has a cheap contact shade at a quarter size, so a ph
 flat. The low tier has neither. The medium and the low tiers load the color maps and the normal
 maps of the bodies at half size (`bodyMapScale`), because the maps of a large cast at full size
 took about four times the GPU memory, and a phone browser can lose the WebGL context. A map keeps
-the size of its load when the tier drops later. Only the high tier draws the fur shells of a close shot (`furShells`, 4.5), because they cost about 1.5 ms of GPU time for one close body. No tier has side light shadows, because they cost GPU time in each frame and changed only small shadows on the players. Each tier
+the size of its load when the tier drops later. No tier has side light shadows, because they cost GPU time in each frame and changed only small shadows on the players. Each tier
 keeps MSAA, because the hard edges of the low-poly parts show steps (4.5). No tier uses the full
 pixel ratio of a Retina screen, because the GPU time grows with the pixels and the frame target of
 9.7 comes first. The image is a little softer.

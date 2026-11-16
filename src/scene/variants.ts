@@ -7,7 +7,6 @@ import {
 } from 'three';
 import type { BufferGeometry, Material, MaterialEventMap, Object3D, RenderItem } from 'three';
 
-import { isShellMesh } from './fur-shells.ts';
 import { depthGeometryOf } from './shared-corners.ts';
 
 declare module 'three' {
@@ -52,14 +51,13 @@ function programVariant(mesh: Mesh): string {
 
 /**
  * Tells if an object draws into the depth passes of a frame: a mesh whose materials each write
- * depth. The light effects write no depth, and the depth passes hide them. The fur shells
- * (`addFurShells()`) draw into no depth pass, because a depth material draws each shell in full.
+ * depth. The light effects write no depth, and the depth passes hide them.
  *
  * @param object The object.
  * @returns True for such a mesh.
  */
 function writesDepth(object: Object3D): object is Mesh {
-  if (!(object instanceof Mesh) || isShellMesh(object)) {
+  if (!(object instanceof Mesh)) {
     return false;
   }
   const own: readonly Material[] = Array.isArray(object.material)
