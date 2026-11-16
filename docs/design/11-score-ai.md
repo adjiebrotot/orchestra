@@ -59,7 +59,7 @@ V:perc1 name="Percussion" clef=perc
 % bars 5-8
 [V:flute1] [Q:1/4=88] e2 g2 c'2 | b4 a2 | g2 f2 a2 | g6 |]
 [V:cello1] C,6 | D,6 | D,6 | G,,6 |]
-[V:perc1] z6 | z6 | z6 | C,,6 |]
+[V:perc1] [K:C] z6 | z6 | z6 | C,,6 |]
 ```
 
 **Header.** The fields come in this order.
@@ -78,16 +78,18 @@ V:perc1 name="Percussion" clef=perc
 
 **Body.**
 
-- A comment line `% bars a-b` starts each system.
+- A comment line `% bars a-b` starts each system. The text has no empty line, because an empty
+  line ends a tune in ABC.
 - Each voice has one line in each system, in the order of the header: `[V:id]`, then the bars.
-  `|` ends each bar, and `|]` ends the last bar of the piece.
+  `|` or `||` ends each bar, and `|]` ends the last bar of the piece.
 - Each bar is full: its lengths sum to the meter. A piece has no pickup bar. A piece starts with
   rests in its place.
 - Each voice has the same number of bars.
 - An inline field stands only at the start of a bar. `[M:n/d]` and `[K:key]` stand in each voice
   at the same bar. `[Q:1/4=n]` stands only in the first voice.
-- A percussion voice writes each drum key as a pitch (3.6). It starts with `[K:C]`, so that the
-  key of the piece does not change a drum key.
+- A percussion voice writes each drum key as a pitch (3.6). Each of its lines starts with
+  `[K:C]`, so that the key of the piece does not change a drum key, also on a page or in an
+  excerpt of one system.
 - Each pitch is the pitch that sounds. No voice transposes.
 
 | Permitted | Refused |
@@ -105,8 +107,13 @@ V:perc1 name="Percussion" clef=perc
   that the checks do not know.
 
 `normalizeScore()` writes this layout for a text whose lines hold whole bars in a different
-grouping, such as two bars in each line. The server runs it on each text of an AI model before
-the checks.
+grouping, such as two bars in each line. A music line can also follow a line `V:id`. The server
+runs it on each text of an AI model before the checks.
+
+abcjs 6.7.2 gives a whole rest the length of the meter of the header when that meter is shorter
+than a whole note, also after a `[M:]` field (`durationOfMeasure()` of abcjs). Such a bar does not
+fill its meter, and the check gives its problem. `transcribe()` thus writes no whole rest under
+such a header.
 
 ## 11.3 From MIDI to score text
 
@@ -116,36 +123,46 @@ time. The page makes the text of each piece, also of a demo. `Note` of `score/ti
 the start tick and the end tick of each note for it.
 
 - **Voices.** Each seat with notes gives one voice, in the order of the seats (3.2). A seat of
-  the piano or the harp gives two voices: the notes from `SPLIT_PITCH` up, and the notes below
-  it. The name is the seat name of 2.8, and the program is the first program of the seat. A
-  rhythm seat gives a percussion voice with its kit.
+  the piano or the harp gives two voices with the same name: the notes from `SPLIT_PITCH` up,
+  and the notes below it. The name is the seat name of 2.8, and the program is the program of
+  the first note. The notes of a rhythm channel give a percussion voice with their kit. The id
+  is the section and a count, such as `violin2`, and `other1` for the sound-only seat.
 - **Clef.** A viola seat gets `alto`. Each other voice gets `bass` when its median pitch is below
   `BASS_CLEF_PITCH`, else `treble`. A percussion voice gets `perc`.
 - **Bars.** The time signatures of the file give the bars, from tick 0. A time signature inside
-  a bar acts from the next bar.
+  a bar acts from the next bar. A time signature that the profile cannot write, such as 13/8,
+  gives bars of the same length in parts of at most 12 sixteenth notes (`profileMeters()`).
 - **Grid.** The unit length is 1/16. In each quarter note of each voice, the onsets go to the
   nearer of two grids: four steps, or three steps. The three steps win only when their summed
-  distance to the onsets is smaller by `TRIPLET_MARGIN`. Three steps give a tuplet `(3`. Two
-  onsets on one step make a chord.
+  distance to the onsets is smaller by `TRIPLET_MARGIN`. Three steps give a tuplet `(3` of three
+  triplet eighths, with ties for a longer note. Two onsets on one step make a chord. The
+  elements of one quarter note stand together, so that abcjs beams them.
 - **Lengths.** A note lasts to the next onset of its voice when that onset comes within one
   quarter note. A note that sounds for less than `STACCATO_SHARE` of this time gets a staccato
   dot. With a later next onset, the note keeps its own length on the grid, at least one step, and
   rests fill the gap.
 - **Held notes.** A note can still sound at the next onset of its voice. It then joins the next
-  chord with a tie, so the text keeps its length.
+  chord with a tie, so the text keeps its length. A tie follows the length of a note (`c2-`), and
+  stands on each note of a chord that goes on (`[c-e]2`).
 - **Note values.** A note across a bar line splits into tied notes. Inside a bar, a length that
   is no single note value becomes tied notes, the largest value first. Rests split in the same
-  way, and an empty bar is one rest.
+  way, and an empty bar is one rest when its length is one note value (11.2 gives the exception
+  of the whole rest).
 - **Tempo.** `Q:` is the tempo at tick 0. A bar whose mean tempo differs from the tempo in effect
   by more than `TEMPO_STEP` starts with `[Q:]` and its mean tempo. Thus each bar of the text
   lasts about as long as the bar of the file.
-- **Key.** One key for the piece, from the pitch classes of all notes against the major and the
-  minor key profiles (`estimateKey()`). The key gives the spelling of each pitch.
+- **Key.** One key for the piece, from the pitch classes of the melodic notes, weighted by their
+  lengths, against the major and the minor key profiles of Krumhansl and Kessler
+  (`estimateKey()` of `notation/key.ts`). The key gives the spelling of each pitch
+  (`spellPitch()`). A note out of the scale is a natural when it can be, else a sharp in a sharp
+  key and a flat in a flat key. A minor key raises its sixth and seventh degree, and C major
+  uses C♯, E♭, F♯, G♯, and B♭. An accidental acts on its letter and octave to the end of the
+  bar, as in abcjs, so the text writes it again after a bar line, also on a tied note.
 - **Dynamics.** The mean velocity of a voice in a bar gives one of six marks, `!pp!` to `!ff!`.
   `VELOCITY_MARKS` holds the velocity that abcjs plays for each mark. A voice gets a mark at its
   first note and at each bar where the mark changes.
 - **Limits.** A file with more than `SCORE_LIMITS.bars` bars or `SCORE_LIMITS.voices` voices has
-  no score text, and the page shows a message (11.6).
+  no score text (`transcribe()` gives `null`), and the strip shows a message (11.6).
 
 The text of a file keeps the pitches, the bars, and the rhythm on the grid. It loses the exact
 times, the velocity of each note, the controllers, the pedal, and the pitch bends. It also loses
@@ -178,7 +195,9 @@ type ScoreCheck =
 
 The checks run in this order, and a failed step ends the run:
 
-1. **Size.** At most `LIMITS.scoreChars` characters.
+1. **Size.** At most `SCORE_LIMITS.chars` characters, the value of `LIMITS.scoreChars` (10.5).
+   `notation/` imports only the types of `library/api.ts`, so that the chunk `sheet` and the
+   server hold no API code.
 2. **Profile.** `readHeader()` and `scoreLines()` of `notation/` read the header and the lines
    with their own small reader. They give the problems of the header, of the layout, and of each
    refused field.
@@ -190,6 +209,9 @@ The checks run in this order, and a failed step ends the run:
    meter is a problem, and so are voices with different bar counts.
 5. **File.** `scoreMidi()` writes the MIDI bytes, and `buildScore()` reads them with the file
    rules of 3.3. Thus each saved text gives a score that the stage can show.
+
+**Layout.** `readLayout()` gives the header, the bars, and the drawn elements with one parse and
+no `setUpAudio()`. The sheet music needs only this part (11.6). `readScore()` adds the notes.
 
 **Notes.** `setUpAudio({ chordsOff: true })` of abcjs gives the notes of each voice, with the
 ties joined. A note has its pitch after the key and the accidentals, and its velocity after the
@@ -205,7 +227,9 @@ for each quarter note (`writeSmf()` of `midi/smf.ts`).
   each `[Q:]` and `[M:]` at the start of its bar.
 - Each voice has one track with its name, its port, its program, and its notes. The sounding
   length of a note is its length minus the `gap` that abcjs gives a staccato note.
-- The melodic voices take the channels 1 to 9 and 11 to 16 of port 0, then of port 1 (3.4). The
+- The melodic voices take the channels 1 to 9 and 11 to 16 of port 0, then of port 1 (3.4). A
+  voice with the name and the program of the voice before it shares its channel
+  (`voiceChannels()`), so that the two staves of a piano or a harp stay one seat (3.7). The
   percussion voice number `n` takes channel 10 of port `n − 1`.
 
 `buildScore()` then gives the seats from the programs (3.5), as for each MIDI file. Thus the
@@ -254,29 +278,40 @@ piece and needs no account.
 **Controls.** The bar has the toggle button "Sheet music" with the key S. The settings have "Sheet
 music" (Off, On). The note lights have the same controls (2.8). The strip takes the place of the
 note lights, so a change to one turns the other off. A bar narrower than 900 px shows no button,
-and the setting stays. The first use loads the chunk `sheet` (10.10).
+and the setting stays. The first use loads the chunk `sheet` (10.10). The chunk gets the
+functions of the first download that it uses from the app (`SheetTools`), because an import of
+such a module makes common chunks (7.2).
 
 **Place.** The strip follows the place rules of the note lights (2.8). It stands above the bar,
-and it moves down while the bar hides. It ends at the left of the open drawer, and the camera
-moves its frame up (`stageCover()`). Its height is the height of its staves, at most
-`SHEET.maxShare` of the window (`sheetHeight()`). A taller system scrolls inside the strip.
+and it moves down while the bar hides. It ends at the left of the open drawer. Its height is the
+height of its staves, at most 45% of the window, and 40% on a phone (`sheet/sheet.css`). A taller
+system scrolls inside the strip. A `ResizeObserver` gives the height (`SheetMusic.height`), and
+the camera moves its frame up by half of it (`stageCover()`), so a frame reads no layout. The
+hint "Drag to look around" hides while the strip shows, because it would stand behind it.
 
 **Look.** The strip has the glass panel of the drawer (`--panel-glass`). The notes have `--text`,
 the staff lines `--text-dim`, and the play line and the notes that sound `--accent`. The theme
-stays dark (2.3). The options `foregroundColor` and `selectionColor` of abcjs and the classes of
-`add_classes`, such as `abcjs-note` and `abcjs-staff`, give these colors.
+stays dark (2.3). abcjs draws with `currentColor`, and the classes of `add_classes`, such as
+`abcjs-staff` and `abcjs-voice-name`, give these colors in `sheet/sheet.css`. The drawing gets a
+view box with the scale `SHEET.scale`, because the option `scale` of abcjs scales with a CSS
+transform and keeps the large layout box.
 
 **Staves.** The strip shows each voice. While one or more seats have a solo, it shows only the
 voices of these seats. Thus a click on an animal (2.3) also shows its part. `Transcript.seats` and
 `ScoreMidi.channels` give the seat of each voice.
 
 **Text.** A `score` revision of a library gives its text from the server (10.6). For each other
-piece, the page makes the text with `transcribe()` from the bytes that play (11.5).
+piece, the page makes the text with `transcribe()` from the bytes that play (11.5), in slices of
+the main thread (7.2). `readLayout()` then reads it in one task. A shown strip prepares a new
+piece at its first frame. A hidden strip prepares nothing.
 
 **Pages.** A page is one system. `pageText()` of `notation/bars.ts` makes the text of a page: the
-header, the lines of the shown voices, and the lines of the system. It gives the place of each
-line in the full text, so a place on the page maps to the score text. `renderAbc()` of abcjs
-draws the page with `add_classes`, and with the width of the strip as `staffwidth`.
+meter and the key in effect at the system, the lines of the shown voices, and the lines of the
+system. It has no title, no composer, and no tempo, so abcjs draws only the staves. The
+directives `%%barnumbers`, `%%setbarnb`, and `%%stretchlast` give the bar numbers of the piece
+and fill the width. It gives the place of each copied line in the full text, so a place on the
+page maps to the score text. `renderAbc()` of abcjs draws the page with `add_classes`, and with
+the width of the strip as `staffwidth`, at least `SHEET.minWidth`.
 
 **Cursor.** `cursorTable()` of `notation/cursor.ts` gives each drawn note and rest its start and
 its end in song seconds.
@@ -289,10 +324,14 @@ its end in song seconds.
   (6.7), the clock of the poses. Thus a seek, a pause, and the speed are always correct, as for
   the note lights.
 - In each frame, the strip marks the elements that sound (`is-now`), and moves a play line. The
-  line moves between the x places of two onsets with the song time. With reduced motion, it
-  jumps from onset to onset.
-- At the end of a page, the next page shows. The strip draws that page in a hidden element
-  `SHEET.aheadSec` before the turn, so the turn itself draws nothing.
+  line moves between the x places of two onsets with the song time (`playLineX()` of
+  `sheet/pages.ts`). With reduced motion, it jumps from onset to onset. The x of an onset is the
+  leftmost element that starts there, because abcjs draws a rest of a full bar in the middle of
+  the bar, and the line never moves back. After the last onset, the line moves to the last bar
+  line, which it reaches at the start of the next bar.
+- At the end of a page, the next page shows. The strip draws that page in a hidden host
+  `SHEET.aheadSec` before the turn, so the turn itself draws nothing. The hidden host keeps its
+  layout and only hides, because abcjs measures its text.
 
 **Head line.** The line shows "Bars {a} to {b} of {n}" and the button "Close the score". A
 `midi` revision adds the chip "From the MIDI file". The owner of a piece of a library also gets
@@ -302,16 +341,19 @@ file. It can differ from the printed score."
 **Phone.** The page keeps a least width (`SHEET.minWidth`) and scrolls sideways, so that the play
 line stays in view.
 
-**Accessibility.** The drawn page is an image with the label "Score, bars {a} to {b}". A screen
-reader reads the notes in the editor (11.7). The strip itself takes no focus, and its buttons
-do.
+**Accessibility.** The drawn page is an image with the label "Score, bars {a} to {b}", and its
+SVG is hidden from a screen reader. A screen reader reads the notes in the editor (11.7). The
+strip itself takes no focus, and its buttons do.
+
+**Size.** The chunk `sheet` is about 160 kB after gzip, and abcjs is most of it. The toggle, the
+key, the setting, and the code that loads the chunk add about 0.6 kB to the first download.
 
 | Case | Text |
 |---|---|
 | Bar button, tooltip, and setting | Sheet music (S) / Sheet music: Off, On |
 | Help line of the setting | Shows the score of the music above the bar. |
 | Head line | Bars {a} to {b} of {n} / From the MIDI file / Edit the score / Close the score |
-| A file above `SCORE_LIMITS` | This music is too long for the score. |
+| A file above `SCORE_LIMITS` (a line in the strip) | This music is too long for the score. |
 | The chunk did not load (with "Try again") | The score did not load. Check the connection. |
 
 ## 11.7 Editor
@@ -609,7 +651,13 @@ the company of the model. It sends no name, no email address, and no user id (10
 
 `notation/` follows the rules of a pure module (7.1): each input is an argument, and it reads no
 clock and no DOM. It uses `parseOnly()` and `setUpAudio()` of abcjs, which read neither. Only
-`notation/engine.ts` imports abcjs, and only `sheet/` calls `renderAbc()`.
+`notation/engine.ts` imports abcjs, and only `sheet/` calls `renderAbc()`. The files of
+`notation/` are `types.ts`, `profile.ts`, `bars.ts`, `engine.ts`, `check.ts`, `to-midi.ts`,
+`from-midi.ts`, `key.ts`, and `cursor.ts`. The files of `sheet/` are `sheet.ts` (`SheetMusic`),
+`pages.ts` (the pure helpers of the strip), and `sheet.css`.
+
+`notation/types.ts` holds the types, with `readonly` on each field. The snippet leaves it out.
+`Problem` comes from `library/api.ts` as a type.
 
 ```typescript
 /** The header of a score text (11.2). */
@@ -632,6 +680,8 @@ interface VoiceInfo {
   /** The GM program, or the drum kit of a percussion voice. */
   program: number;
   percussion: boolean;
+  /** The line of the `V:` field, from 1. */
+  line: number;
 }
 
 /** One bar of the piece. All voices share it. */
@@ -670,10 +720,14 @@ interface ScoreNote {
   startChar: number | null;
 }
 
-interface ScoreTune {
+/** The drawn part of a score text: the input of the cursor table. */
+interface ScoreLayout {
   header: ScoreHeader;
   bars: ScoreBar[];
   elements: ScoreElement[];
+}
+
+interface ScoreTune extends ScoreLayout {
   notes: ScoreNote[];
 }
 
@@ -689,24 +743,45 @@ interface Transcript {
   seats: number[];
 }
 
-/** The text of one page, and the place of each of its lines in the score text (11.6). */
+/** One system: its comment line and one line for each voice, with the place of each bar. */
+interface ScoreSystem {
+  /** The first bar of the system, from 0. */
+  firstBar: number;
+  line: number;
+  start: number;
+  end: number;
+  lines: VoiceLine[];
+}
+
+/** The text of one page, and the place of each copied line in the score text (11.6). */
 interface PageText {
   text: string;
   lines: { pageStart: number; textStart: number; length: number }[];
+  firstBar: number;
+  barCount: number;
 }
 
 /** The time of one drawn element (11.6). */
 interface CursorEntry {
   startSec: number;
   endSec: number;
+  /** The latest end of this entry and of each entry before it, for the search of cursorAt(). */
+  reachSec: number;
   startChar: number;
   voice: number;
   bar: number;
 }
 
+/** The entries from `first` to `end` (excluded) whose end is after the time sound. */
+interface CursorPlace {
+  first: number;
+  end: number;
+  /** The bar of the last entry that starts at or before the time. */
+  bar: number;
+}
+
 // notation/profile.ts and notation/bars.ts
 function readHeader(text: string): { header: ScoreHeader | null; problems: Problem[] };
-/** Gives the bars of each voice in each system, with the place of each bar in the text. */
 function scoreLines(text: string): { systems: ScoreSystem[]; problems: Problem[] };
 function normalizeScore(text: string): string;
 function pageCount(text: string): number;
@@ -715,22 +790,37 @@ function sliceBars(text: string, from: number, to: number): string;
 function spliceBars(text: string, from: number, to: number, excerpt: string): string;
 
 // notation/engine.ts, notation/check.ts, and notation/to-midi.ts
+function readLayout(text: string): { layout: ScoreLayout | null; problems: Problem[] };
 function readScore(text: string): { tune: ScoreTune | null; problems: Problem[] };
 function checkScore(text: string): ScoreCheck;
 function scoreMidi(tune: ScoreTune): ScoreMidi;
 
-// notation/from-midi.ts
-function transcribe(timeline: Timeline, seating: Seating, names: readonly string[]): Transcript;
+// notation/from-midi.ts and notation/key.ts
+function transcribe(
+  timeline: Timeline,
+  seating: Seating,
+  names: readonly string[],
+): Transcript | null;
+/** The step form of transcribe() (7.2): one step for each voice. */
+function transcribeSteps(
+  timeline: Timeline,
+  seating: Seating,
+  names: readonly string[],
+): Steps<Transcript | null>;
+function estimateKey(weights: readonly number[]): KeyInfo;
 
 // notation/cursor.ts
-function cursorTable(tune: ScoreTune, timeline: Timeline): CursorEntry[];
-/** Gives the range of the entries that sound at a song time, and the page that holds them. */
+function cursorTable(layout: ScoreLayout, timeline: Timeline): CursorEntry[];
 function cursorAt(table: readonly CursorEntry[], songSec: number): CursorPlace;
 
-// notation/edit.ts
+// notation/edit.ts (round 6)
 function editElement(text: string, element: ScoreElement, action: EditAction): EditResult;
 function elementLabel(tune: ScoreTune, element: ScoreElement): string;
 ```
+
+The server imports `notation/` with relative paths, as the tools do: `checkScore()` of
+`src/notation/check.ts` gives the bytes of a saved text. It runs in Node with no DOM, because
+`notation/engine.ts` imports the CommonJS entry of abcjs as a default import.
 
 The app gets two entry points for the new sources of a piece (`app/app.ts`):
 
