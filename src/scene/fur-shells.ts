@@ -37,19 +37,19 @@ export const FUR_SHELLS = {
   /** The full number of shells of a body. */
   count: 16,
   /** The fur length at the full length factor, in meters. */
-  length: 0.02,
+  length: 0.05,
   /** The drop of the shell tips under gravity, as a part of the length at the outer shell. */
   droop: 0.25,
   /** The bend of the strands toward down along the surface, at the outer shell. */
   lean: 0.9,
   /** The tone of the strand roots, as a factor of the fur color. The tips keep the color. */
-  rootTone: 0.55,
+  rootTone: 0.35,
   /** The exponent of the ramp of the tone from the root to the tip. */
   rootGamma: 1.2,
   /** The change of the tone between strands: 0 gives one tone to all strands. */
-  variation: 0.3,
+  variation: 0.4,
   /** The side of one tile of the strand map on the fur, in meters. */
-  tile: 0.09,
+  tile: 0.15,
   /** The side of the strand map, in texels. */
   mapSize: 512,
   /** The number of strands in one tile of the strand map. */
