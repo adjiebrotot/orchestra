@@ -174,7 +174,10 @@ and gives a text of about 160,000 characters.
 ## 11.4 From score text to MIDI
 
 `checkScore()` of `notation/check.ts` checks a score text and makes its MIDI bytes. The page and
-the server run the same function, so a text that the editor accepts also saves.
+the server run the same checks, so a text that the editor accepts also saves. The checks are
+`checkScoreWith(text, checkBytes)` of `notation/score-check.ts`. `checkScore()` gives it
+`buildScore()` as the check of the bytes. The editor gets that check from the app, so that the
+chunk `editor` imports no module of the first download (10.10).
 
 ```typescript
 /** One fault of a score text, at a place of the text. */
@@ -207,8 +210,9 @@ The checks run in this order, and a failed step ends the run:
 4. **Bars.** The reader sums the lengths of each bar. Each element of a tuplet has its length
    times the `tripletMultiplier` of the first element of the tuplet. A bar that does not fill its
    meter is a problem, and so are voices with different bar counts.
-5. **File.** `scoreMidi()` writes the MIDI bytes, and `buildScore()` reads them with the file
-   rules of 3.3. Thus each saved text gives a score that the stage can show.
+5. **File.** `scoreMidi()` writes the MIDI bytes, and the check of the bytes (`buildScore()`)
+   reads them with the file rules of 3.3. Thus each saved text gives a score that the stage can
+   show.
 
 **Layout.** `readLayout()` gives the header, the bars, and the drawn elements with one parse and
 no `setUpAudio()`. The sheet music needs only this part (11.6). `readScore()` adds the notes.
@@ -253,7 +257,7 @@ A revision has one of two kinds (10.5).
   this fact before the first save.
 - **The server makes the bytes.** A save sends only the text. The server runs `checkScore()` and
   stores its own bytes, so the stored sound always comes from the stored text.
-- **A draft plays from the page.** The editor runs `checkScore()` on its draft and gives the
+- **A draft plays from the page.** The editor runs the checks of 11.4 on its draft and gives the
   bytes to the stage. Thus a user hears a change before the save.
 - **No merge.** A new upload is a new piece. No function joins a new file into an edited score.
 - **One head for one parent.** `addRevision()` of `routes/revisions.ts` updates the head only
@@ -308,10 +312,13 @@ transform and keeps the large layout box.
 voices of these seats. Thus a click on an animal (2.3) also shows its part. `Transcript.seats` and
 `ScoreMidi.channels` give the seat of each voice.
 
-**Text.** A `score` revision of a library gives its text from the server (10.6). For each other
-piece, the page makes the text with `transcribe()` from the bytes that play (11.5), in slices of
-the main thread (7.2). `readLayout()` then reads it in one task. A shown strip prepares a new
-piece at its first frame. A hidden strip prepares nothing.
+**Text.** A `score` revision of a library gives its text from the server (10.6):
+`loadScoreText()` of `library/piece-client.ts` reads it when a shown strip prepares the piece. A
+draft of the editor gives its own text. For each other piece, and after a failed load, the page
+makes the text with `transcribe()` from the bytes that play (11.5), in slices of the main thread
+(7.2). `readLayout()` then reads it in one task. A given text gives each voice the seat of the
+first note on its port and channel (`voiceChannels()`, `voiceSeats()` of `sheet/pages.ts`). A
+shown strip prepares a new piece at its first frame. A hidden strip prepares nothing.
 
 **Pages.** A page is one system. `pageText()` of `notation/bars.ts` makes the text of a page: the
 meter and the key in effect at the system, the lines of the shown voices, and the lines of the
@@ -341,10 +348,11 @@ its end in song seconds.
   `SHEET.aheadSec` before the turn, so the turn itself draws nothing. The hidden host keeps its
   layout and only hides, because abcjs measures its text.
 
-**Head line.** The line shows "Bars {a} to {b} of {n}" and the button "Close the score". A
-`midi` revision adds the chip "From the MIDI file". The owner of a piece of a library also gets
-the button "Edit the score". The chip has the tooltip "The app made this score from the MIDI
-file. It can differ from the printed score."
+**Head line.** The line shows "Bars {a} to {b} of {n}" and the button "Close the score". A text
+of `transcribe()` adds the chip "From the MIDI file": a `midi` revision, a demo, and a file of the
+device. The owner of a piece of a library also gets the button "Edit the score", which loads the
+chunk `library` and opens the editor (11.7). The chip has the tooltip "The app made this score
+from the MIDI file. It can differ from the printed score."
 
 **Phone.** The page keeps a least width (`SHEET.minWidth`) and scrolls sideways, so that the play
 line stays in view.
@@ -366,64 +374,78 @@ key, the setting, and the code that loads the chunk add about 0.6 kB to the firs
 
 ## 11.7 Editor
 
-"Edit the score" opens the score editor for a piece that the user owns. The editor is a panel
-over the stage, from the top of the window to the bar, and it closes the drawer. The bar stays,
-so the user plays the music during an edit. "Close the editor" shows the stage again.
+"Edit the score" opens the score editor for a piece that the user owns: an item of the row menu
+(10.2) and a button of the sheet music (11.6). The editor is a panel over the stage, from the top
+of the window to the bar, and it closes the drawer. A piece that the stage does not show opens
+there first, with no play. The bar stays, so the user plays the music during an edit. "Close the
+editor" shows the stage again.
 
 ```text
 ┌ Score editor ────────────────────────────────────────────────────────────┐
-│ Morning Walk   Not saved               [Undo] [Redo] [ Save ] [Close]    │
-│ [Notes] [Text] [Versions]               < Bars 5 to 8 of 64 >   Score    │
+│ Morning Walk   Not saved                      [Undo] [Redo] [Save] [x]   │
+│ [Notes] [Text] [Versions]                       < Bars 5 to 8 of 64 >    │
 │ ┌──────────────────────────────────────────────┐ ┌ AI ─────────────────┐ │
 │ │ Flute   ──o──[o]──│──o───o─│────────│─────   │ │ Tell the AI what    │ │
 │ │ Cellos  ──o───────│────────│──o─────│─────   │ │ to change           │ │
 │ └──────────────────────────────────────────────┘ │ [                 ] │ │
-│ [Up] [Down] [#] [b] [Rest] [Split] [Join] [Tie]  │ (o) Bars 5 to 8     │ │
-│ Flute, bar 5, note G5, quarter note              │ [Change the score]  │ │
-│                                                  └─────────────────────┘ │
+│ [Up][Down] [Oct up][Oct down] [#][b][n]          │ (o) Bars 5 to 8     │ │
+│ [Rest][Split][Join] [Tie][Staccato] [Dynamics v] │ [Change the score]  │ │
+│ Flute, bar 5, note G5, quarter note              └─────────────────────┘ │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
 **Draft.** The editor holds a draft: the score text, the selected element, and the undo steps
-(`EditorState` of `library/editor/state.ts`). Each change gives a new text. `checkScore()` runs
-after each change, and the page draws again. Undo and redo move between the texts, at most
-`EDITOR.undoSteps`.
+(`EditorState` of `library/editor/state.ts`). The draft of a `midi` revision is the text of
+`transcribe()`. Each change gives a new text. `checkScoreWith()` (11.4) runs on each new text, and
+the page draws again. Undo and redo move between the texts, at most `EDITOR.undoSteps`.
 
-**Notes.** A click selects a note or a rest (`clickListener` of abcjs gives its place in the
-text). The left and the right arrow keys move the selection in the staff. `editElement()` of
-`notation/edit.ts` is a pure function that changes the text at the element.
+**Notes.** A click selects a note or a rest: the drawn element of the clicked node, else the
+nearest drawn element within `CLICK_REACH`. The editor finds the element itself, because the
+view box of the drawing (11.6) moves the places that the `clickListener` of abcjs gives. The left
+and the right arrow keys move the selection in its voice, and turn the page at its end. With no
+selection, the first arrow key selects the first element of the page.
+`editElement(text, layout, element, action)` of `notation/edit.ts` is a pure function that
+changes the text at the element. It needs the layout for the key and for the next element of a
+join.
 
 | Action | Key | Effect on the text |
 |---|---|---|
 | Pitch up, Pitch down | ↑ ↓ | One step of the scale of the key |
 | Octave up, Octave down | Shift + ↑ ↓ | 12 semitones |
 | Sharp, Flat, Natural | `+` `-` `N` | Sets the accidental of the note |
-| Note name | A to G | Sets the pitch, in the octave nearest to the old pitch. A rest becomes a note. |
-| Rest | Delete, Backspace | The note becomes a rest of the same length |
-| Split | `[` | Two elements of half the length each |
-| Join | `]` | One element with the length of the element and the next element of its bar |
+| Note name | A to G | Sets the pitch, in the octave nearest to the old pitch. A rest becomes a note near the middle line of its clef. |
+| Rest | Delete, Backspace | The note becomes a rest of the same length, with no tie and no staccato dot |
+| Split | `[` | Two elements of half the length each. The second keeps the tie. |
+| Join | `]` | One element with the pitches of the element and the length of both. The tie of the next element stays only on the same pitches. |
 | Tie | T | Adds or removes the tie to the next note |
 | Staccato | `.` | Adds or removes the dot |
 | Dynamics | the menu | Sets or removes the mark before the note |
 
 - **The bar stays full.** Each action keeps the length of its bar, so no action can make a bar
   that the checks refuse. A split and a join give each rhythm.
-- **Refused actions.** A join needs a sum that is one note value. A split and a join do not act
-  inside a tuplet. A refused action changes nothing and shows its reason.
-- **Score menu.** The menu "Score" has the actions on the full score. It hides and shows staves.
-  "Add a staff" asks for a name and an instrument of `PROMPT_INSTRUMENTS` (11.8), and "Remove the
-  staff" removes the staff of the selection. "Add 4 bars" adds a system of rests at the end, and
-  "Remove the last bars" removes the last system. "Title, composer, and tempo" opens a dialog
-  with these three fields.
+- **Other notes keep their sound.** An accidental acts to the end of its bar (11.3). After each
+  action, `editElement()` writes the accidentals of the bar again: each other note gets the
+  accidental that keeps its pitch.
+- **Refused actions.** A join needs a sum that is one note value, and a split a half that is one
+  note value of at least a sixty-fourth note. A split and a join do not act inside a tuplet. A
+  pitch stays in the MIDI range. A refused action changes nothing and shows its reason.
+- **Score menu.** The menu "Score" is a plan. It will have the actions on the full score: it
+  hides and shows staves, "Add a staff" asks for a name and an instrument of
+  `PROMPT_INSTRUMENTS` (11.8), and "Remove the staff" removes the staff of the selection. "Add 4
+  bars" adds a system of rests at the end, and "Remove the last bars" removes the last system.
+  "Title, composer, and tempo" opens a dialog with these three fields. `PROMPT_INSTRUMENTS` moves
+  into a pure module of `notation/` when "Add a staff" needs it.
 
 **Text.** The tab "Text" shows the lines of the page in a text field with a fixed-width font, and
-the header on page 1. A change acts after `EDITOR.textDelayMs`. Below it, a list gives each
-problem with its line and column. This tab is also the way for a screen reader to read and write
-each note.
+the header on page 1. A change acts after `EDITOR.textDelayMs` as one undo step. Below it, a list
+gives each problem with its line and column in the full text. This tab is also the way for a
+screen reader to read and write each note. A draft with problems shows their count in place of
+the drawing.
 
-**Play.** Space plays and pauses, also in the editor, except in a text field. Before a play, a
-changed draft with no problem replaces the bytes of the stage (`App.replaceBytes()`). The music
-then starts at the first bar of the page.
+**Play.** Space plays and pauses, also in the editor, except in a text field and on a control
+that the keyboard focused. Before a play, a changed draft with no problem replaces the bytes of
+the stage (`LibraryHost.replaceBytes()`). The music then starts at the first bar of the page
+(`barStartSec()`). The play button of the bar plays the bytes on the stage.
 
 **Save.** "Save" (also Ctrl or Cmd + S) sends the draft.
 
@@ -435,50 +457,58 @@ type SaveRequest =
 ```
 
 - `parent` is the head that the editor loaded. With a different head, the server gives 409, and
-  the editor keeps the draft and offers to load the new head.
-- The origin is `ai-edit` when the draft holds a change of the AI, with the last instruction as
-  the note. Else it is `manual`, with an empty note.
+  the editor keeps the draft and offers "Load the new version".
+- The origin is `ai-edit` when the draft holds a change of the AI since the last save, with the
+  last instruction as the note. Else it is `manual`, with an empty note.
 - The server runs `normalizeScore()` and `checkScore()`, and stores the normalized text. Problems
-  give 422 `score` with the problems. The new revision is the head. A save, a restore, and a
-  delete count as writes (10.8).
-- A draft with a problem cannot save. The button tells the reason.
-- A close with a changed draft opens a dialog first.
+  give 422 `score` with the problems, and the editor shows the tab "Text". The new revision is
+  the head. A save, a restore, and a delete count as writes (10.8).
+- After a save, a stage that plays a different text gets the bytes of the saved text, and the
+  strip shows the saved text (`LibraryHost.setHead()`). The row of the piece shows "Score".
+- A draft with a problem cannot save. "Save" then shows the tab "Text" with the reason.
+- A close with a changed draft opens a dialog first. After "Discard", a stage that plays a draft
+  gets the bytes of the head again.
 
 **Versions.** The tab lists the revisions, the newest first: the number, the kind, the origin,
-the date, and the note. "Listen" plays a revision on the stage with no change of the head.
-"Restore" adds a new head with the content of that revision. "Delete" removes a revision that is
-not the head, after a dialog. A piece at `LIMITS.revisions` saves no new version until the user
+the date, and the note. The uploaded file has the mark "Original", and the head the mark
+"Current". "Listen" plays a revision on the stage with no change of the head. "Restore" adds a
+new head with the content of that revision, after a dialog for a changed draft. The draft then
+starts from the new head, and the stage gets its bytes. "Delete" removes a revision that is not
+the head, after a dialog. A piece at `LIMITS.revisions` saves no new version until the user
 deletes one.
 
 **AI.** The AI panel stands at the right of the page, in each tab. It changes the draft with an
 AI model (11.8). The result is one undo step, and the user listens before a save.
 
 **Accessibility.** The drawn page has `role="application"` with the label "Score editor, notes".
-A polite live region names the selected element (`elementLabel()`): the voice, the bar, the
-pitch or "rest", and the note value. Each tool is a button with its key in `aria-keyshortcuts`
-and in its tooltip.
+A polite live region names the selected element (`elementLabel()` of `notation/edit.ts`): the
+voice, the bar, the pitch or "rest", and the note value. A refused action shows its reason in the
+same region. Each tool is a button with its key in `aria-keyshortcuts` and in its tooltip.
 
-**Phone.** The editor fills the screen. The tools scroll sideways in one row of 44 px. The AI
-panel is a fourth tab, "AI".
+**Phone.** The editor fills the screen above the bar. The tools scroll sideways in one row of
+44 px. The AI panel is a fourth tab, "AI".
 
 | Case | Text |
 |---|---|
 | Heading, state | Score editor / Saved / Not saved |
 | Buttons | Undo / Redo / Save / Close the editor |
 | Tabs | Notes / Text / Versions, and AI on a phone |
-| Menu "Score" | Show the staves / Add a staff / Remove the staff / Add 4 bars / Remove the last bars / Title, composer, and tempo |
+| Pager | Bars before / Next bars / Bars {a} to {b} of {n} |
 | Before the first save of a `midi` revision | This score comes from your MIDI file. After you save an edit, the music plays from the score. The MIDI file stays in the versions. |
-| Tools | Pitch up / Pitch down / Octave up / Octave down / Sharp / Flat / Natural / Rest / Split / Join / Tie / Staccato / Dynamics |
-| Refused actions | A tuplet keeps its notes. / These two notes do not make one note value. |
-| Selected element | {voice}, bar {n}, note {pitch}, {note value} |
+| Load | Loading the score / This music is too long for the score. |
+| Tools | Pitch up / Pitch down / Octave up / Octave down / Sharp / Flat / Natural / Rest / Split / Join / Tie / Staccato / Dynamics / No mark |
+| No selection | Select a note or a rest. The arrow keys move the selection. |
+| Refused actions | A tuplet keeps its notes. / These two notes do not make one note value. / This note does not split into two note values. / The bar has no next note to join. / This tool acts only on a note. / The note cannot go higher or lower. / The editor cannot change this element. Change it in the tab Text. |
+| Selected element | {voice}, bar {n}, note {pitch}, {note value} / {voice}, bar {n}, chord {pitches}, {note value} / {voice}, bar {n}, rest, {note value} |
 | Problems | {n} problems / Line {line}, column {column}: {message} |
 | "Save" with problems | Correct the problems before you save. |
-| A newer head | A newer version of this music exists. Load it, and then make your change again. |
+| A newer head | A newer version of this music exists. Load it, and then make your change again. / Load the new version |
 | Close with a changed draft | Discard the changes? / Discard / Keep editing |
-| Versions row | Version {n} · {MIDI file or Score} · {origin} · {date} |
+| Versions row | Version {n} · {MIDI file or Score} · {origin} / {date}, {time} · {note} / Restored from version {n} |
 | Origins | Upload / Edit / AI / AI edit / Restored |
 | Marks of a row | Original / Current |
 | Versions buttons | Listen / Restore / Delete |
+| Delete a version | Delete this version? You cannot undo this. |
 | Versions at the limit | This music has 50 versions. Delete a version to save a new one. |
 
 ## 11.8 AI
@@ -647,18 +677,30 @@ production. The module loads only with the variable.
 **Privacy.** A request sends the prompt and the score text to the service, and through it to
 the company of the model. It sends no name, no email address, and no user id (10.9).
 
-**Screens.**
+**Screens.** The chunk `editor` holds the three screens (`library/editor/`, 10.10).
+`runAiRequest()` of `library/editor/stream.ts` sends a request with `fetch` and reads the events
+of its stream. A JSON error before the stream gives the text of its code: `limit` gives the text
+of a full library (10.2).
 
+- **Key line.** "Uses your key of {service}." names the service of the first key of the user. A
+  request then sends that service, and the server uses the other key when this one is missing.
+  With no key of the user, the line gives the free requests of the key of the server, else "Add
+  an API key to use the AI.". The link "AI keys" of the line opens the dialog "AI keys".
 - **Make music with AI.** The dialog has the text field "Describe the music", "Length" (8, 16,
-  32, or 64 bars), the key line, and "Make music". A key of the user adds "Model". During the
-  run, it shows the progress line and "Stop". At the end, it closes, the new piece plays, and its
-  row shows in the library.
-- **AI panel of the editor.** The panel has the text field "Tell the AI what to change" and the
-  button "Change the score". The scope is "The whole score" or "Bars {a} to {b}", the bars of
-  the page.
+  32, or 64 bars, 16 first), the key line, and "Make music". A key of the user adds "Model" with
+  the models of `ServerConfig.ai`. During the run, the progress line and "Stop" take the place of
+  the button, and a close of the dialog also stops the request. At the end, the dialog closes,
+  the new piece plays, and its row shows in the library. A failure shows its text in the dialog.
+- **AI panel of the editor.** The panel has the text field "Tell the AI what to change", the
+  scope, the button "Change the score", and the key line. The scope is "Bars {a} to {b}", the
+  bars of the page, or "The whole score". A draft above `AI_LIMITS.editChars` has only the bar
+  range. The request sends no model, so the server uses the default model. The result line tells
+  the end. An `invalid` result with a text becomes one undo step, and the tab "Text" shows its
+  problems.
 - **AI keys.** A dialog with one row for each service: the state, a password field, "Save", and
-  "Remove". A link "Get a key" opens the key page of the service in a new tab, with no referrer
-  (2.7).
+  "Remove". The page checks the form of a key before the request. The status line tells each
+  result. A link "Get a key" opens the key page of the service in a new tab, with no referrer
+  (2.7): `KEY_PAGES` of `library/editor/texts.ts`.
 
 | Case | Text |
 |---|---|
@@ -673,17 +715,19 @@ the company of the model. It sends no name, no email address, and no user id (10
 | `service` | The AI service did not answer. Try again later. |
 | `limit` | You reached the limit of today. Try again tomorrow. |
 | `rate` | Too many requests. Wait one minute. |
-| AI keys | AI keys / Vercel AI Gateway / OpenRouter / No key / Key ends with {last4} / Save / Remove / Get a key |
+| AI keys | AI keys / Vercel AI Gateway / OpenRouter / No key / Key ends with {last4} / Key / New key / Save / Remove / Get a key |
 | AI keys, help | The server keeps your key encrypted. It uses the key only for your requests, and it does not show the key again. |
+| AI keys, a key of a wrong form | A key has 8 to 500 characters with no space. |
+| AI keys, status | {service}: Key ends with {last4} / {service}: No key |
 
 ## 11.9 Modules
 
 | Module | Job | Pure | Loads |
 |---|---|---|---|
-| `notation/` | The score text: the profile, the lines, the checks, both conversions, the cursor table, and the edits | yes | chunk `sheet`, and the server |
+| `notation/` | The score text: the profile, the lines, the checks, both conversions, the cursor table, and the edits | yes | chunk `sheet`, chunk `editor`, and the server |
 | `sheet/` | The strip: the pages that abcjs draws, the play line, and the staves | no | chunk `sheet` |
 | `library/` | The API client, the library panel, the dialogs, and the share image | no | chunk `library` |
-| `library/editor/` | The score editor, the versions, and the AI screens | no | chunk `editor` |
+| `library/editor/` | The score editor, the versions, and the AI screens: `editor.ts` (`ScoreEditor`), `state.ts` (`EditorState`), `ai-dialogs.ts` (`GenerateDialog`, `KeysDialog`), `stream.ts`, `context.ts` (`EditorContext`), `texts.ts`, and `editor.css` | no | chunk `editor` |
 | `packages/server/` | The server of 10.11 | no | server only |
 
 The AI code of the server is in `packages/server/src/ai/`: `keys.ts` (`sealKey()`, `openKey()`),
@@ -693,10 +737,11 @@ The routes are `routes/revisions.ts` (11.5, 11.7), `routes/keys.ts`, and `routes
 
 `notation/` follows the rules of a pure module (7.1): each input is an argument, and it reads no
 clock and no DOM. It uses `parseOnly()` and `setUpAudio()` of abcjs, which read neither. Only
-`notation/engine.ts` imports abcjs, and only `sheet/` calls `renderAbc()`. The files of
-`notation/` are `types.ts`, `profile.ts`, `bars.ts`, `engine.ts`, `check.ts`, `to-midi.ts`,
-`from-midi.ts`, `key.ts`, and `cursor.ts`. The files of `sheet/` are `sheet.ts` (`SheetMusic`),
-`pages.ts` (the pure helpers of the strip), and `sheet.css`.
+`notation/engine.ts` imports abcjs, and only `sheet/` and the editor call `renderAbc()`. The
+files of `notation/` are `types.ts`, `profile.ts`, `bars.ts`, `engine.ts`, `score-check.ts`,
+`check.ts`, `to-midi.ts`, `from-midi.ts`, `key.ts`, `cursor.ts`, and `edit.ts`. The files of
+`sheet/` are `sheet.ts` (`SheetMusic`, and `transcribeBytes()` for the editor), `pages.ts` (the
+pure helpers of the strip), and `sheet.css`.
 
 `notation/types.ts` holds the types, with `readonly` on each field. The snippet leaves it out.
 `Problem` comes from `library/api.ts` as a type.
@@ -855,31 +900,36 @@ function estimateKey(weights: readonly number[]): KeyInfo;
 function cursorTable(layout: ScoreLayout, timeline: Timeline): CursorEntry[];
 function cursorAt(table: readonly CursorEntry[], songSec: number): CursorPlace;
 
-// notation/edit.ts (round 6)
-function editElement(text: string, element: ScoreElement, action: EditAction): EditResult;
-function elementLabel(tune: ScoreTune, element: ScoreElement): string;
+// notation/score-check.ts and notation/edit.ts
+function checkScoreWith(text: string, checkBytes: BytesCheck): ScoreCheck;
+function editElement(
+  text: string,
+  layout: ScoreLayout,
+  element: ScoreElement,
+  action: EditAction,
+): EditResult;
+function elementLabel(text: string, layout: ScoreLayout, element: ScoreElement): string;
+/** The state of the tools for an element: its accidental, tie, staccato dot, and mark. */
+function elementMarks(text: string, layout: ScoreLayout, element: ScoreElement): ElementMarks | null;
 ```
 
 The server imports `notation/` with relative paths, as the tools do: `checkScore()` of
 `src/notation/check.ts` gives the bytes of a saved text. It runs in Node with no DOM, because
 `notation/engine.ts` imports the CommonJS entry of abcjs as a default import.
 
-The app gets two entry points for the new sources of a piece (`app/app.ts`):
+The app shows a piece of a library with `App.openPiece()` (10.3). The piece carries its owner
+flag, the kind of its head, and its score text when the page has it (`LibraryPiece`). The
+editor reaches the stage through `LibraryHost` of `library/host.ts`:
 
 ```typescript
-/** Where a piece comes from. A piece of a library has a link (10.3). */
-type PieceSource =
-  | { kind: 'demo'; file: StageFile }
-  | { kind: 'device' }
-  | { kind: 'library'; id: string; revision: number; owner: boolean };
-
-/** Shows the bytes of a piece on the stage, as `select()` and `openFile()` do (2.2). */
-openPiece(
-  source: PieceSource,
-  bytes: Uint8Array,
-  title: TitleLines,
-  play: boolean,
-): Promise<boolean>;
-/** Replaces the bytes of the current piece and keeps its source: a draft of the editor (11.7). */
-replaceBytes(bytes: Uint8Array, startSec: number): Promise<void>;
+/** Makes the score text of MIDI bytes with transcribe() of the chunk `sheet` (11.3). */
+transcribe(bytes: Uint8Array): Promise<string | null>;
+/** Replaces the bytes of the piece on the stage, and keeps its link, its title, and its owner. */
+replaceBytes(bytes: Uint8Array, text: string | null, startSec: number, play: boolean): Promise<boolean>;
+/** Gives the piece on the stage the new head of a save or a restore, for the strip (11.6). */
+setHead(id: string, kind: RevisionKind, text: string | null): void;
+/** buildScore() as the check of the bytes of checkScoreWith() (11.4). */
+readonly checkBytes: BytesCheck;
+/** Loads the chunk `editor` (10.10). */
+loadEditor(): Promise<typeof EditorScreens>;
 ```
