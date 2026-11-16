@@ -1,0 +1,100 @@
+/* The agent chip (design 12.5): a pill at the top center of the window, in both camera modes. It
+   stands above the title and the panels, and below a modal dialog, which the top layer holds. */
+.agent-chip {
+  position: fixed;
+  top: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 32px);
+  padding: 6px 6px 6px 14px;
+  border-radius: 999px;
+  background: var(--panel-glass);
+  border: 1px solid var(--pill-line);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.agent-chip[hidden],
+.agent-waiting[hidden],
+.agent-stop[hidden] {
+  display: none;
+}
+
+.agent-stop,
+.agent-button {
+  min-height: var(--target-compact);
+  padding: 0 12px;
+  border-radius: var(--radius-button);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.agent-yes {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.agent-yes:hover {
+  background: var(--accent-strong);
+}
+
+.agent-yes[disabled] {
+  border-color: var(--line);
+  background: rgba(255, 240, 220, 0.12);
+  color: var(--text-dim);
+  cursor: default;
+}
+
+/* The line of a play that waits for a click on the play button of the first screen. */
+.agent-waiting {
+  max-width: min(320px, calc(100vw - 32px));
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-overlay);
+  border: 1px solid var(--accent);
+  font-size: 13px;
+  line-height: 16px;
+  text-align: center;
+}
+
+.agent-dialog .modal-body {
+  display: grid;
+  gap: 16px;
+  padding: 16px 20px 20px;
+}
+
+.agent-dialog .modal-body p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.agent-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.agent-check input {
+  width: 16px;
+  height: 16px;
+  margin: 2px 0 0;
+  accent-color: var(--accent);
+}
+
+.agent-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
