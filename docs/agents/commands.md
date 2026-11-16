@@ -157,6 +157,7 @@ All tests are paused ([`workflow.md`](workflow.md), "Tests").
 | `pnpm test:e2e` | Runs the Playwright tests of `e2e/*.e2e.ts` on the built site, on the port `PAWCHESTRA_E2E_PORT` (4182 by default). |
 | `pnpm e2e-base <ref>` | Runs the Chromium e2e tests on the working tree and on `<ref>`, and prints the failures of the tree that pass on the base. |
 | `pnpm smoke` | Runs the smoke test on the Vite dev server: the bow arm of a violin and the camera modes. |
+| `pnpm agent-check [--url <page>] [--out <dir>] [--size-base <ref>]` | Runs the done steps of the agent tools (design 12.9) with a stub of `document.modelContext` and the dev sign-in, against `BETTER_AUTH_URL=http://localhost:5197 PAWCHESTRA_PORT=8797 PAWCHESTRA_DB_DIR=memory pnpm dev`. `--size-base` also builds both trees for the size step. Screenshots go into `reports/<date>-agent/`. |
 | `pnpm round-checks [--fast] [<log dir>]` | Runs the end checks of a round (`AGENTS.md`, "Checks") one at a time, each into `<log dir>/<check>.log` (default `scratch/checks/`), and prints `<check> exit <n>`. `--fast` skips the smoke test. Exit code 1 when a check failed. Code: `tools/round-checks.sh`. |
 | `pnpm frame [--demo=<id>]` | Measures the frame target of design 9.7 in Google Chrome with a Metal System Trace (`tools/measure-frame.ts`). About 3 minutes. |
 | `pnpm frozen [--base <ref>]` | Renders the four frozen shots. `--base` also renders the commit, and exits with 1 when a pixel changed. |
