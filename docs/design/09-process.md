@@ -42,7 +42,11 @@ names, so they stay in the cache for one year with no new check. `index.html` an
 `sf/index.json` hold the new names, so the browser checks them on each load. The demo files keep
 their names, so they stay in the cache for one hour.
 
-The server of section 10 changes the deploy (10.11). No deploy of that server exists.
+`pnpm deploy:vercel --accounts` deploys the site with the function of the server of section 10
+(10.11): `pnpm vercel-output` writes the Build Output of Vercel, and `vercel deploy --prebuilt`
+sends it. Before such a deploy, the Vercel project needs its database and the variables of 10.11.
+`pnpm serve-output` serves the same output on a local port with PGlite, so a person checks the
+bundle with no deploy. No deploy of that server exists.
 
 ## 9.3 Tests
 
