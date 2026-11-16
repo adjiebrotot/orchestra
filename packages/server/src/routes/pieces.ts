@@ -179,8 +179,11 @@ async function insertPiece(
 /**
  * Handles `POST /api/pieces` (design 10.6). The server checks the size of the base64 text before
  * the decode, builds the score with each file rule of design 3.3, and checks the limits of the
- * user. The title and the second line come from `fileTitle()` (8.2). The piece is private, and
- * its first revision has the kind `midi` and the origin `upload`.
+ * user. The title comes from `fileTitle()` (8.2): the sequence name, or the file name with no
+ * extension. The composer is empty, because the second line of `fileTitle()` is the file name
+ * when the file has a sequence name, and a file name is no composer. The owner sets the composer
+ * with `PATCH`. The piece is private, and its first revision has the kind `midi` and the origin
+ * `upload`.
  *
  * @param c The context of the request.
  * @param db The database.
@@ -226,13 +229,13 @@ async function uploadPiece(c: Context<AppEnv>, db: Db): Promise<Response> {
     return errorAnswer(c, 409, 'limit', 'The library has LIMITS.userBytes bytes.');
   }
 
-  const lines = fileTitle(result.score.sequenceName, fileName);
+  const { title } = fileTitle(result.score.sequenceName, fileName);
   const row = await insertPiece(
     db,
     {
       ownerId: user.id,
-      title: cleanText(lines.title, LIMITS.titleChars) || fileName,
-      composer: cleanText(lines.composer, LIMITS.titleChars),
+      title: cleanText(title, LIMITS.titleChars) || fileName,
+      composer: '',
       visibility: 'private',
       headNumber: 1,
       kind: 'midi',
