@@ -29,6 +29,12 @@ const TRUSTED_PROVIDERS: readonly AuthProvider[] = ['google'];
 const IP_HEADERS = ['x-forwarded-for'] as const;
 
 /**
+ * The address of a failed sign-in that has no address of its own, such as a callback with an
+ * expired or unknown state (design 10.7). It opens the start page with the sign-in message.
+ */
+const SIGN_IN_ERROR_URL = '/#sign-in-error';
+
+/**
  * The values that remove the tokens of a provider from an `account` row. The app calls no API
  * of a provider, so the server keeps no token (design 10.7).
  */
@@ -88,6 +94,7 @@ export function createAuth(env: ServerEnv, db: Db) {
     database: drizzleAdapter(db, { provider: 'pg', schema }),
     socialProviders: socialProviders(env),
     emailAndPassword: { enabled: env.devSignIn },
+    onAPIError: { errorURL: SIGN_IN_ERROR_URL },
     user: {
       additionalFields: {
         publicName: { type: 'string', required: false, input: false },

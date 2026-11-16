@@ -502,7 +502,7 @@ calls do the work (`library/auth-client.ts`), so the lazy chunk stays small.
 | Step | Request |
 |---|---|
 | Sign in | `POST /api/auth/sign-in/social` with `{ provider, callbackURL, errorCallbackURL }`. The answer gives the URL of the provider, and the page goes there. |
-| Come back | The provider calls `GET /api/auth/callback/<provider>`. better-auth sets the cookie and sends the browser to `callbackURL`: the path of the page with `#library`. A failure goes to the same path with `#sign-in-error`. |
+| Come back | The provider calls `GET /api/auth/callback/<provider>`. better-auth sets the cookie and sends the browser to `callbackURL`: the path of the page with `#library`. A failure goes to the same path with `#sign-in-error`. A callback with an expired or unknown state has no path, so it goes to `/#sign-in-error` (`SIGN_IN_ERROR_URL`). |
 | Sign out | `POST /api/auth/sign-out`. |
 
 - **Providers.** `socialProviders` holds Google only with `GOOGLE_CLIENT_ID` and
