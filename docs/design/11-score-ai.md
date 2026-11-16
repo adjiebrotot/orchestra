@@ -608,8 +608,10 @@ type AiErrorCode = 'no-key' | 'bad-key' | 'limit' | 'rate' | 'invalid' | 'servic
   next call and the number of problems that it sends, for the progress line. A request that ends
   with `done` or `error` closes the stream.
 - **Usage rows.** A request adds its row to `ai_usage` before the first call, with the result
-  `running`. Thus two requests at the same time both count. At the end, the row gets the tokens,
-  the calls, and `ok`, `invalid`, `error`, or `stopped`.
+  `running`. `reserveRequest()` of `routes/ai.ts` counts the limits and adds the row in one
+  transaction that holds the advisory lock `USAGE_LOCK`. Thus two requests at the same time both
+  count, also on two instances. At the end, the row gets the tokens, the calls, and `ok`,
+  `invalid`, `error`, or `stopped`.
 
 **Prompt.** `SCORE_PROMPT` of `ai/prompts.ts` is the instruction text. It holds:
 

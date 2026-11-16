@@ -1,4 +1,4 @@
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
@@ -117,40 +117,74 @@ function errorEvent(outcome: TaskOutcome): AiEvent | null {
   }
 }
 
+/** The id of the advisory lock that makes the check of the AI limits and the new usage row one step. */
+const USAGE_LOCK = 4_177_011;
+
+/** A reserved AI request: its key and the id of its row of `ai_usage`. */
+interface Reservation {
+  /** The key of the request. */
+  readonly choice: KeyChoice;
+  /** The id of the row of `ai_usage`. */
+  readonly usageId: number;
+}
+
 /**
- * Selects the key of a request after the limits of the user (design 11.8). A request of the
- * last minute above `AI_LIMITS.perMinute` gives `rate`, and a day above `AI_LIMITS.perDay` or
- * above the free limit gives `limit`.
+ * Selects the key of a request after the limits of the user, and adds its row of `ai_usage` with
+ * the result `running` (design 11.8). One transaction holds an advisory lock of the whole
+ * database, counts the rows, and adds the row. Thus parallel requests count each other, also on
+ * several instances. A request of the last minute above `AI_LIMITS.perMinute` gives `rate`, and a
+ * day above `AI_LIMITS.perDay` or above the free limit gives `limit`.
  *
  * @param env The settings of the server.
  * @param db The database.
  * @param user The user of the session.
  * @param request The service and the model of the request.
- * @returns The key, or the `error` event of the refusal.
+ * @param task The task of the request.
+ * @returns The reservation, or the `error` event of the refusal.
  */
-async function requestKey(
+async function reserveRequest(
   env: ServerEnv,
   db: Db,
   user: SessionUser,
   request: ModelRequest,
-): Promise<KeyChoice | AiEvent> {
-  const counts = await usageCounts(db, accountKey(env, user.email), new Date());
-  if (counts.minute >= AI_LIMITS.perMinute) {
-    return { type: 'error', code: 'rate' };
-  }
-  if (counts.day >= AI_LIMITS.perDay) {
-    return { type: 'error', code: 'limit' };
-  }
-
+  task: AiTask,
+): Promise<Reservation | AiEvent> {
   const keys = await openedKeys(db, env.keySecret, user.id);
-  const choice = chooseKey(env, keys, request, freeLeftOf(env, counts));
-  if (choice === null) {
-    return { type: 'error', code: 'no-key' };
-  }
-  if (choice === 'limit') {
-    return { type: 'error', code: 'limit' };
-  }
-  return choice;
+  const account = accountKey(env, user.email);
+
+  return db.transaction(async (tx) => {
+    // In READ COMMITTED, each count after the lock sees the rows of the requests before it.
+    await tx.execute(sql`select pg_advisory_xact_lock(${USAGE_LOCK})`);
+    const counts = await usageCounts(tx, account, new Date());
+    if (counts.minute >= AI_LIMITS.perMinute) {
+      return { type: 'error', code: 'rate' } satisfies AiEvent;
+    }
+    if (counts.day >= AI_LIMITS.perDay) {
+      return { type: 'error', code: 'limit' } satisfies AiEvent;
+    }
+
+    const choice = chooseKey(env, keys, request, freeLeftOf(env, counts));
+    if (choice === null) {
+      return { type: 'error', code: 'no-key' } satisfies AiEvent;
+    }
+    if (choice === 'limit') {
+      return { type: 'error', code: 'limit' } satisfies AiEvent;
+    }
+
+    const rows = await tx
+      .insert(aiUsage)
+      .values({
+        userId: user.id,
+        accountKey: account,
+        provider: choice.provider,
+        model: choice.modelId,
+        keySource: choice.source,
+        task,
+        result: 'running',
+      })
+      .returning({ id: aiUsage.id });
+    return { choice, usageId: rows[0]?.id ?? 0 };
+  });
 }
 
 /**
@@ -181,24 +215,13 @@ function aiAnswer(
     async (stream) => {
       const stop = new AbortController();
       stream.onAbort(() => stop.abort());
-      const choice = await requestKey(env, db, user, request);
-      if (!('source' in choice)) {
-        await sendEvent(stream, choice);
+      const reserved = await reserveRequest(env, db, user, request, work.task);
+      if ('type' in reserved) {
+        await sendEvent(stream, reserved);
         return;
       }
 
-      const rows = await db
-        .insert(aiUsage)
-        .values({
-          userId: user.id,
-          accountKey: accountKey(env, user.email),
-          provider: choice.provider,
-          model: choice.modelId,
-          keySource: choice.source,
-          task: work.task,
-          result: 'running',
-        })
-        .returning({ id: aiUsage.id });
+      const { choice, usageId } = reserved;
       const usage: TaskUsage = { inputTokens: 0, outputTokens: 0, calls: 0 };
       let result: AiResult = 'error';
       try {
@@ -221,7 +244,7 @@ function aiAnswer(
         await db
           .update(aiUsage)
           .set({ ...usage, result })
-          .where(eq(aiUsage.id, rows[0]?.id ?? 0));
+          .where(eq(aiUsage.id, usageId));
       }
     },
     async (error, stream) => {
