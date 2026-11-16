@@ -12,7 +12,36 @@ const BUNDLED_PACKAGES: readonly string[] = [
   'spessasynth_core',
   'stb-vorbis',
   '@vercel/analytics',
+  'abcjs',
 ];
+
+/**
+ * npm packages of the server `@pawchestra/server` (design 10.12). The function of the site runs
+ * them, so the license file lists them in the group {@link SERVER_GROUP}.
+ */
+const SERVER_PACKAGES: readonly string[] = [
+  'hono',
+  '@hono/node-server',
+  'better-auth',
+  'drizzle-orm',
+  'pg',
+  'zod',
+  'ai',
+  '@openrouter/ai-sdk-provider',
+];
+
+/** The name of the group of the server packages in the license file (design 10.12). */
+const SERVER_GROUP = 'Server';
+
+/** The folder of the server package, relative to the root. */
+const SERVER_DIR = join('packages', 'server');
+
+/**
+ * The SPDX license of each package that ships no license file. The package `drizzle-orm` names
+ * Apache-2.0 in its package.json, and its repository holds the standard text of that license,
+ * which `LICENSE` of the root also holds.
+ */
+const NO_LICENSE_FILE: ReadonlyMap<string, 'Apache-2.0'> = new Map([['drizzle-orm', 'Apache-2.0']]);
 
 /** Link to the legal code of CC0 1.0, which has no condition, so the file holds no copy of it. */
 const CC0_LINK = 'CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/legalcode';
@@ -27,6 +56,8 @@ interface LicenseEntry {
   readonly source: string;
   /** Full license text. */
   readonly text: string;
+  /** The group of the entry, such as `Server`. The file prints a heading before each new group. */
+  readonly group?: string;
 }
 
 /** Fields of a package.json file that this script reads. */
@@ -46,11 +77,20 @@ interface PackageManifest {
  */
 export function licenseDocument(entries: readonly LicenseEntry[]): string {
   const rule = '='.repeat(72);
-  const sections = entries.map((entry) =>
-    [rule, `${entry.title} (${entry.license})`, entry.source, rule, '', entry.text.trimEnd()].join(
-      '\n',
-    ),
-  );
+  const sections = entries.map((entry, index) => {
+    const section = [
+      rule,
+      `${entry.title} (${entry.license})`,
+      entry.source,
+      rule,
+      '',
+      entry.text.trimEnd(),
+    ].join('\n');
+    const group = entry.group;
+    return group !== undefined && entries[index - 1]?.group !== group
+      ? `${group}\n${'-'.repeat(group.length)}\n\n${section}`
+      : section;
+  });
   const header =
     'Pawchestra includes the third-party software and data below, under these licenses.';
   return `${[header, ...sections].join('\n\n')}\n`;
@@ -76,17 +116,34 @@ function packageDir(root: string, name: string): string | undefined {
   return folder ? join(store, folder, 'node_modules', name) : undefined;
 }
 
-async function packageEntry(dir: string): Promise<LicenseEntry> {
+async function packageEntry(dir: string, licenseRoot: string): Promise<LicenseEntry> {
   const manifest = await readManifest(join(dir, 'package.json'));
   const file = readdirSync(dir).find((name) => /^(licen[cs]e|copying)(\.|$)/i.test(name));
-  if (!file) {
+  const title = `${manifest.name} ${manifest.version}`;
+  const source = manifest.homepage ?? `https://www.npmjs.com/package/${manifest.name}`;
+  if (file) {
+    return {
+      title,
+      license: manifest.license ?? 'see the text',
+      source,
+      text: await readFile(join(dir, file), 'utf8'),
+    };
+  }
+
+  const license = NO_LICENSE_FILE.get(manifest.name);
+  if (!license || manifest.license !== license) {
     throw new Error(`${manifest.name} has no license file in ${dir}.`);
   }
+  const standard = await readFile(join(licenseRoot, 'LICENSE'), 'utf8');
   return {
-    title: `${manifest.name} ${manifest.version}`,
-    license: manifest.license ?? 'see the text',
-    source: manifest.homepage ?? `https://www.npmjs.com/package/${manifest.name}`,
-    text: await readFile(join(dir, file), 'utf8'),
+    title,
+    license,
+    source,
+    text: [
+      `The package holds no license file. Its package.json names ${license}, and this is the text of that license.`,
+      '',
+      standard,
+    ].join('\n'),
   };
 }
 
@@ -95,22 +152,41 @@ async function packageEntry(dir: string): Promise<LicenseEntry> {
  *
  * @param root The folder of the root package.json.
  * @param names The package names.
+ * @param packageRoot The folder of the package.json that names the packages: the root, or the
+ *   folder of a package of the workspace.
  * @returns One entry for each name, in the order of `names`.
- * @throws Error if a package is not installed, or if it has no license file.
+ * @throws Error if a package is not installed, or if it has no license file and no entry in
+ *   `NO_LICENSE_FILE`.
  */
 export async function packageEntries(
   root: string,
   names: readonly string[],
+  packageRoot: string = root,
 ): Promise<LicenseEntry[]> {
   const entries: LicenseEntry[] = [];
   for (const name of names) {
-    const dir = packageDir(root, name);
+    const dir = packageDir(packageRoot, name);
     if (!dir) {
       throw new Error(`${name} is not installed, so the license file cannot include it.`);
     }
-    entries.push(await packageEntry(dir));
+    entries.push(await packageEntry(dir, root));
   }
   return entries;
+}
+
+/**
+ * Gives the dependencies of a package.json that a list does not name.
+ *
+ * @param manifestPath The path of the package.json.
+ * @param listed The names of the list.
+ * @returns The names that the list does not hold.
+ */
+async function unlistedDependencies(
+  manifestPath: string,
+  listed: readonly string[],
+): Promise<string[]> {
+  const manifest = await readManifest(manifestPath);
+  return Object.keys(manifest.dependencies ?? {}).filter((name) => !listed.includes(name));
 }
 
 /**
@@ -208,23 +284,33 @@ export async function soundFontEntries(root: string): Promise<LicenseEntry[]> {
 }
 
 /**
- * Reads all entries of the third-party license file (design 7.3): the bundled packages, the
- * sources of the SoundFont, the hall impulse response, and the GitHub mark.
+ * Reads all entries of the third-party license file (design 7.3, 10.12): the bundled packages,
+ * the sources of the SoundFont, the hall impulse response, the GitHub mark, the font of the
+ * wordmark, and the packages of the server in the group {@link SERVER_GROUP}.
  *
  * @param root The folder of the root package.json.
  * @returns The entries, in the order of the file.
- * @throws Error if a dependency is not in `BUNDLED_PACKAGES`, or if a license file is missing.
+ * @throws Error if a dependency of the root is not in `BUNDLED_PACKAGES`, if a dependency of the
+ *   server is not in `SERVER_PACKAGES`, or if a license file is missing.
  */
 export async function licenseEntries(root: string): Promise<LicenseEntry[]> {
-  const rootManifest = await readManifest(join(root, 'package.json'));
-  const unlisted = Object.keys(rootManifest.dependencies ?? {}).filter(
-    (name) => !BUNDLED_PACKAGES.includes(name),
-  );
+  const unlisted = await unlistedDependencies(join(root, 'package.json'), BUNDLED_PACKAGES);
   if (unlisted.length > 0) {
     throw new Error(
       `Add these dependencies to BUNDLED_PACKAGES in tools/licenses.ts: ${unlisted.join(', ')}.`,
     );
   }
+  const serverRoot = join(root, SERVER_DIR);
+  const unlistedServer = await unlistedDependencies(
+    join(serverRoot, 'package.json'),
+    SERVER_PACKAGES,
+  );
+  if (unlistedServer.length > 0) {
+    throw new Error(
+      `Add these dependencies to SERVER_PACKAGES in tools/licenses.ts: ${unlistedServer.join(', ')}.`,
+    );
+  }
+
   const entries = await packageEntries(root, BUNDLED_PACKAGES);
   entries.push(...(await soundFontEntries(root)));
   entries.push(
@@ -237,6 +323,10 @@ export async function licenseEntries(root: string): Promise<LicenseEntry[]> {
   );
   entries.push(await githubMarkEntry(root));
   entries.push(await frauncesEntry(root));
+  const serverEntries = await packageEntries(root, SERVER_PACKAGES, serverRoot);
+  for (const entry of serverEntries) {
+    entries.push({ ...entry, group: SERVER_GROUP });
+  }
   return entries;
 }
 

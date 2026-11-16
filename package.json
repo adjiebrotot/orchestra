@@ -75,6 +75,7 @@
   },
   "dependencies": {
     "@vercel/analytics": "2.0.1",
+    "abcjs": "6.7.2",
     "spessasynth_core": "4.3.22",
     "three": "0.187.0"
   },

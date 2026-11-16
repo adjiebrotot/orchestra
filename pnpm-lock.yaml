@@ -15,6 +15,9 @@ importers:
       '@vercel/analytics':
         specifier: 2.0.1
         version: 2.0.1
+      abcjs:
+        specifier: 6.7.2
+        version: 6.7.2
       spessasynth_core:
         specifier: 4.3.22
         version: 4.3.22
@@ -1351,6 +1354,9 @@ packages:
 
   '@workflow/serde@4.1.0':
     resolution: {integrity: sha512-pav4F2BoirECWR7Nf1TKt+2eETcBj7jj4cBefQ8VXQCA6NPkaKeLfj/zMgi+3zYV5ZIBT4GuUiphsj0/b9hPQQ==}
+
+  abcjs@6.7.2:
+    resolution: {integrity: sha512-cHCyf8j0hAcxTuwZ9l2QznaSlLK1TD2s5oVw6Ig8Kfss6VfJKoNJ1kAzMBwa6DDWeyNl2JH7mN/U+MJ8MYbC5g==}
 
   agent-base@7.1.4:
     resolution: {integrity: sha512-MnA+YT8fwfJPgBx3m60MNqakm30XOkyIoH1y6huTQvC0PwZG7ki8NacLBcrPbNoo8vEZy7Jpuk7+jMO+CUovTQ==}
@@ -3224,6 +3230,8 @@ snapshots:
   '@vitest/spy@5.0.3': {}
 
   '@workflow/serde@4.1.0': {}
+
+  abcjs@6.7.2: {}
 
   agent-base@7.1.4: {}
 
