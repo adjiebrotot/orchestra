@@ -385,8 +385,10 @@ key, the setting, and the code that loads the chunk add about 0.6 kB to the firs
 "Edit the score" opens the score editor for a piece that the user owns: an item of the row menu
 (10.2) and a button of the sheet music (11.6). The editor is a panel over the stage, from the top
 of the window to the bar, and it closes the drawer. A piece that the stage does not show opens
-there first, with no play. The bar stays, so the user plays the music during an edit. "Close the
-editor" shows the stage again.
+there first, with no play. The bar stays, so the user plays the music during an edit. The
+strip of the sheet music and the note lights hide while the editor shows, because the editor
+covers them, and a strip that moves down with the hidden bar (2.3) showed below the editor.
+"Close the editor" shows the stage again.
 
 ```text
 ┌ Score editor ────────────────────────────────────────────────────────────┐

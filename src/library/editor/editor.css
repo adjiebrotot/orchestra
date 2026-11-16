@@ -182,6 +182,12 @@
   display: none;
 }
 
+/* The editor covers the strips above the bar. While the bar hides, a strip moves down, so it
+   would show below the editor (design 11.7). */
+body:has(.editor:not([hidden])) :is(.sheet, .note-lights) {
+  visibility: hidden;
+}
+
 .editor [hidden] {
   display: none !important;
 }
