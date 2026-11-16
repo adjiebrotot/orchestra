@@ -8,6 +8,9 @@
 - The user selects a demo from the demo list (section 8).
 - A link opens a piece of a library (10.3). The app has no live MIDI input. With a file, the app
   knows each note before it sounds, so an animal can move before the note.
+- In a browser with WebMCP, an AI agent of the user gives ABC notation text or a MIDI file
+  through the agent tools (section 12). The piece of an agent is a piece of the device, as a
+  dropped file is, and its row in the demo list is the row of the file of the user.
 
 ## 2.2 First screen
 
@@ -24,7 +27,8 @@
   system on a touch device, else the clipboard with a short status line (`shareLink()` of
   `app/share-link.ts`).
 - Only the first screen waits for a click, because the browser needs a user gesture before it
-  plays audio. A piece that the user selects later starts when its samples are ready.
+  plays audio. A piece that the user selects later starts when its samples are ready. A play of
+  an agent before that click shows a line below the play button (12.5).
 - A click on play while the samples load starts the piece when they are ready, and a second click
   cancels the wait (`playAction()` in `app/play-control.ts`). The click resumes the suspended
   `AudioContext` at once, because Safari can refuse a resume outside a user gesture (6.8).
@@ -264,6 +268,10 @@ gives it with no cookie and no identifier that follows a visitor to other sites.
   the hash after 24 hours.
 - Web Analytics must be on in the settings of the Vercel project. Else the script gets a 404, and
   the app works with no count.
+
+An agent tool can load a MIDI file from a URL that the agent gives (12.5). The request sends no
+cookie and no referrer, and the host gets the IP address and the browser name, as for a link
+that the user opens. The page `/privacy` tells this fact.
 
 The link to the repository on GitHub (2.8) is a plain link. The page loads nothing from GitHub,
 and the link sends no referrer (`rel="noopener noreferrer"`).

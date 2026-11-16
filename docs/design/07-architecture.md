@@ -26,17 +26,18 @@ first download                                lazy, after the first frame
 
 | Module | Job | Pure | Loads |
 |---|---|---|---|
-| `midi/` | Parse the bytes of a Standard MIDI File into tracks of events in ticks. Write a file from events (`writeSmf()` of `midi/smf.ts`). | yes | first download (the writer: chunk `sheet` and the tests) |
+| `midi/` | Parse the bytes of a Standard MIDI File into tracks of events in ticks. Write a file from events (`writeSmf()` of `midi/smf.ts`). | yes | first download (the writer: the score code of the chunks `sheet` and `agent`, and the tests) |
 | `score/` | Apply the rules of section 3, and build the `Score` with `buildScore()` (3.2). | yes | first download |
 | `pose/` | `poseAt()` (5.1). | yes | first download |
 | `models/` | The species, the bodies, the instruments, and `layoutScene()`. | yes | first download; each body with the piece that casts it (7.2) |
 | `shots/` | The camera shots of 5.6: `prepareShots()` and `cameraAt()`. | yes | first download |
 | `scene/` | Three.js: stage, lights, camera, quality tiers, poses applied to bones. | no | first download |
 | `audio/` | The `Player`, the Worker, and the worklet processor. | no (the block scheduler is pure) | lazy |
-| `notation/` | The score text of section 11: the profile, the lines, the checks, both conversions, and the cursor table (11.9). | yes | chunk `sheet`, and the server |
+| `notation/` | The score text of section 11: the profile, the lines, the checks, both conversions, the cursor table (11.9), and the score guide (12.4). | yes | chunk `sheet`, the score code of the agent tools, and the server |
 | `sheet/` | The sheet music: the pages that abcjs draws, the play line, and the staves (11.6). | no | chunk `sheet` |
 | `library/` | The API types and the client, the library panel with its menus and dialogs, the share image, and the client of a link (10.2 to 10.4). | no | lazy: the chunks `panel` and `piece-client` (10.10). The server imports `api.ts`. |
-| `app/`, `ui/` | Load flow, transport, seat list, URL hash, settings. | no | first download |
+| `app/`, `ui/` | Load flow, transport, seat list, URL hash, settings, and the facade of the agent tools (`app/agent-controls.ts`). | no | first download |
+| `agent/` | The WebMCP tools of section 12, the agent chip, and their dialogs (12.6). | no (`input.ts`, `limits.ts`, `midi-url.ts`, and `specs.ts` read no clock and no DOM) | lazy: only in a browser with `document.modelContext`, after the first piece |
 | `gallery/` | The development pages `gallery.html` and `views.html`. | no | own entry |
 | `test-page/` | The development page `test.html`, at `/test`. | no | own build pass |
 | `game/` | The game page `play.html`, at `/play` (2.9). `chart.ts` and `judge.ts` read no clock and no DOM. | no | own build pass |
@@ -242,7 +243,8 @@ its static imports and their assets, the MIDI file of the default demo (`DEFAULT
 the chunks of the bodies that the default demo casts. It does not count the audio code, the SF3 files, the development pages, and the other demos. The
 app loads the audio code after the first frame, another demo when the user selects it, the
 note lights at their first use (2.8), the chunk `sheet` at the first use of the sheet music
-(11.6), and the chunks of the library at the first show of "Library" or at a `/m/` path (10.10). A file that is gzip data already counts with its own size,
+(11.6), the chunks of the library at the first show of "Library" or at a `/m/` path (10.10), and
+the chunk `agent` only in a browser with WebMCP (12.6). A file that is gzip data already counts with its own size,
 because the host sends it with no second gzip. `--base <ref>` also builds a commit, and prints both totals.
 
 The packed meshes of the bodies are the largest part of the app. Thus each body module
@@ -295,7 +297,10 @@ three entries, so Rolldown moves such a module into a common chunk, and each com
 gzip overhead and a request. The chunk `sheet` thus gets `runSliced()`, `buildTimelineSteps()`,
 `assignSeatsSteps()`, and `createIcon()` from the app (`SheetTools` of `sheet/sheet.ts`). Its
 direct imports made three common chunks and 1.2 kB more in the first download. The library panel
-gets its functions of the first download in the same way (`LibraryTools` of `library/host.ts`).
+gets its functions of the first download in the same way (`LibraryTools` of `library/host.ts`),
+and so do the agent tools (`AgentTools` of `app/agent-controls.ts`). A lazy chunk also holds no
+`import()`: the preload helper of Vite that two chunks share becomes a chunk of the first
+download, so the entry gives such loads to the chunk (12.6).
 Only `ui/dom.ts` is in a common chunk already, so both chunks import it.
 
 The plugin `INDEX_VALUES` of `vite.config.ts` writes the URL and the title lines from
@@ -442,9 +447,10 @@ it with the status 308, so that the old links stay good. The plugin `INDEX_VALUE
   WebGL2, the full-page message shows the name as its `h1`, `ABOUT_TEXT`, and the message (2.6).
   Each text is visible, and each visitor gets the same HTML. The start page adds no long text for
   crawlers, because a visible text block covers the stage and a hidden one breaks this rule.
-  An agent reads the Markdown copy and the site pages.
+  An agent reads the Markdown copy and the site pages. An agent in the browser of the user gets
+  the tools of section 12, and the page `/agents` tells them (12.7).
 - **Site pages**: `tools/site-pages.ts` writes them from one source into the build. `/about`,
-  `/contact`, and `/privacy` are static HTML pages in the colors of the UI, with all text in the
+  `/contact`, `/privacy`, and `/agents` (12.7) are static HTML pages in the colors of the UI, with all text in the
   HTML, because an agent checks such pages before it names a site. The contact page sends each
   message to the issues of the repository, so no page holds an email address.
 - **Markdown for agents**: each site page and the start page have a Markdown copy. `llms.txt` holds
