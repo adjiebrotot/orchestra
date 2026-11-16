@@ -32,7 +32,8 @@ export interface HangAngles {
   readonly minOut?: number;
   /**
    * A swing out to the side that each part adds to the swing of the search, so that the arm keeps
-   * clear of a round belly in 3D. The search sees the body only along x. 0 when absent.
+   * clear of a round belly in 3D, or holds a violin out at the side of the thigh. The search sees
+   * the body only along x. 0 when absent.
    */
   readonly extraOut?: number;
 }

@@ -323,8 +323,11 @@ The rest of each family:
   its hanging wrist, and the right paw the upright bow. Reason: a rest place on the thigh puts the
   upper arms of the recast bodies into the trunk, and the bind elbow keeps the bind overlap of the
   arm root. On the new rabbit body, the lap places at the knees made both arms reach nearly
-  straight forward. The rabbit holds its violin upright on the lap with the left elbow near the
-  side. Its right paw rests at the top of the right thigh near the hip, with the elbow bent near
+  straight forward. The rabbit holds its violin upright at the outer side of the left thigh, with
+  the lower end beside the thigh and the left paw closed over the neck a little above the upper
+  bout. Its left arm swings further out to the side (`RABBIT_HOLD.restArms`, `restGapL`). Reason:
+  with the left arm near the side, the violin stood between the knees in front of the body, and
+  the paw floated near the scroll off the fingerboard. Its right paw rests at the top of the right thigh near the hip, with the elbow bent near
   the side, and holds the bow at the frog with the tip up, out, and forward
   (`RABBIT_HOLD.restArms`, `restBow`). In a move, its bow tip turns to the left through the
   front, below the chin (`restBow.via`). Reason: a seated violinist rests the bow pointing up,

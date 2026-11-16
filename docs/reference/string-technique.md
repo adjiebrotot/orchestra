@@ -565,8 +565,9 @@ The app follows these facts:
   `BowedHold.restPawTurnL`), and the left elbow hangs near the side (`BowedHold.restPoleL`). In
   the shared violin hold and the hold of the rabbit, both arms hang out to the sides until they
   clear the body, and the elbows bend forward (`BowedHold.restArms`). The upright violin then stands at the left paw in
-  front of the thigh, and the upright bow at the right paw. The rabbit holds its violin upright on
-  the lap with the left elbow near the side. Its right paw rests at the top of the right thigh near
+  front of the thigh, and the upright bow at the right paw. The rabbit holds its violin upright at
+  the outer side of the left thigh, with the lower end beside the thigh, and closes the left paw
+  over the neck a little above the upper bout (`RABBIT_HOLD.restArms`). Its right paw rests at the top of the right thigh near
   the hip and holds the bow at the frog in a closed paw, with the tip up, out, and
   forward, away from the music desk and the face (`RABBIT_HOLD`, [86]). In a move, its bow tip
   turns to the left below the chin, so that the bow does not cross the face. The cat stands the viola upright
