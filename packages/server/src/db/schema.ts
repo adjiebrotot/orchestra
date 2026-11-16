@@ -9,7 +9,27 @@ import {
   timestamp,
 } from 'drizzle-orm/pg-core';
 
-import type { RevisionKind, RevisionOrigin, Visibility } from '../../../../src/library/api.ts';
+import type {
+  AiProvider,
+  RevisionKind,
+  RevisionOrigin,
+  Visibility,
+} from '../../../../src/library/api.ts';
+
+/**
+ * The key of an AI request (design 11.8): a key of the user, the key of the server, or the offline
+ * model. The free limit counts the kinds `server` and `fake`.
+ */
+export type AiKeySource = 'user' | 'server' | 'fake';
+
+/** The task of an AI request: a new score, or a change of a score. */
+export type AiTask = 'generate' | 'edit';
+
+/**
+ * The result of an AI request: `running` until it ends, then a valid score, the problems of the
+ * last text, a failure of the service, or a stop of the page.
+ */
+export type AiResult = 'running' | 'ok' | 'invalid' | 'error' | 'stopped';
 
 /**
  * Makes a column of a time with its time zone (design 10.5).
@@ -165,3 +185,51 @@ export const rateBucket = pgTable('rate_bucket', {
   windowStart: time('window_start').notNull(),
   count: integer('count').notNull(),
 });
+
+/**
+ * The AI keys of the users (design 10.5, 11.8): one row for each user and AI service. `secret`
+ * holds the key encrypted with AES-256-GCM and its tag, and `nonce` the random nonce of
+ * `sealKey()` of `ai/keys.ts`. `last4` is the only part of a key that a route gives.
+ */
+export const aiKey = pgTable(
+  'ai_key',
+  {
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    provider: text('provider').$type<AiProvider>().notNull(),
+    nonce: bytea('nonce').notNull(),
+    secret: bytea('secret').notNull(),
+    last4: text('last4').notNull(),
+    updatedAt: time('updated_at').notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.provider] })],
+);
+
+/**
+ * The AI requests (design 10.5, 11.8): one row for each request that calls the model. The limits
+ * of `ai/usage.ts` count the rows of a user and the free rows of all users since the start of the
+ * day. The two indexes serve these counts.
+ */
+export const aiUsage = pgTable(
+  'ai_usage',
+  {
+    id: integer('id').primaryKey().generatedAlwaysAsIdentity(),
+    userId: text('user_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    provider: text('provider').$type<AiProvider>().notNull(),
+    model: text('model').notNull(),
+    keySource: text('key_source').$type<AiKeySource>().notNull(),
+    task: text('task').$type<AiTask>().notNull(),
+    inputTokens: integer('input_tokens').notNull().default(0),
+    outputTokens: integer('output_tokens').notNull().default(0),
+    calls: integer('calls').notNull().default(0),
+    result: text('result').$type<AiResult>().notNull(),
+    createdAt: time('created_at').notNull().defaultNow(),
+  },
+  (table) => [
+    index('ai_usage_user_created_idx').on(table.userId, table.createdAt),
+    index('ai_usage_source_created_idx').on(table.keySource, table.createdAt),
+  ],
+);
