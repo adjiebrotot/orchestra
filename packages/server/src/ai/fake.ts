@@ -1,8 +1,9 @@
 import { simulateReadableStream } from 'ai';
 import { MockLanguageModelV4 } from 'ai/test';
 
-import type { PromptInstrument } from './prompts.ts';
-import { EDIT_START, GENERATE_START, PROMPT_INSTRUMENTS, QUOTE, REPAIR_START } from './prompts.ts';
+import { PROMPT_INSTRUMENTS } from '../../../../src/notation/guide.ts';
+import type { PromptInstrument } from '../../../../src/notation/guide.ts';
+import { EDIT_START, GENERATE_START, QUOTE, REPAIR_START } from './prompts.ts';
 
 /** The options of one call of a model, as the AI SDK gives them to the offline model. */
 type CallOptions = Parameters<MockLanguageModelV4['doStream']>[0];
