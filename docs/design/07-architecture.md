@@ -35,14 +35,15 @@ first download                                lazy, after the first frame
 | `audio/` | The `Player`, the Worker, and the worklet processor. | no (the block scheduler is pure) | lazy |
 | `notation/` | The score text of section 11: the profile, the lines, the checks, both conversions, and the cursor table (11.9). | yes | chunk `sheet`, and the server |
 | `sheet/` | The sheet music: the pages that abcjs draws, the play line, and the staves (11.6). | no | chunk `sheet` |
+| `library/` | The API types and the client, the library panel with its menus and dialogs, the share image, and the client of a link (10.2 to 10.4). | no | lazy: the chunks `panel` and `piece-client` (10.10). The server imports `api.ts`. |
 | `app/`, `ui/` | Load flow, transport, seat list, URL hash, settings. | no | first download |
 | `gallery/` | The development pages `gallery.html` and `views.html`. | no | own entry |
 | `test-page/` | The development page `test.html`, at `/test`. | no | own build pass |
 | `game/` | The game page `play.html`, at `/play` (2.9). `chart.ts` and `judge.ts` read no clock and no DOM. | no | own build pass |
 | `tools/` | The build scripts, the tools of a body (4.4), the probes, and the image tools (`docs/agents/commands.md`). | no | build only |
 
-Sections 10 and 11 also add the module `library/` and the server package `packages/server/`
-(11.9, 10.12).
+The server package `packages/server/` (10.12) imports the pure modules and `library/api.ts`
+(11.9).
 
 ### Pure modules
 
@@ -240,8 +241,8 @@ owner. A change that moves the size by more than 5 KB states the reason in its c
 its static imports and their assets, the MIDI file of the default demo (`DEFAULT_DEMO`, 8.2), and
 the chunks of the bodies that the default demo casts. It does not count the audio code, the SF3 files, the development pages, and the other demos. The
 app loads the audio code after the first frame, another demo when the user selects it, the
-note lights at their first use (2.8), and the chunk `sheet` at the first use of the sheet music
-(11.6). A file that is gzip data already counts with its own size,
+note lights at their first use (2.8), the chunk `sheet` at the first use of the sheet music
+(11.6), and the chunks of the library at the first show of "Library" or at a `/m/` path (10.10). A file that is gzip data already counts with its own size,
 because the host sends it with no second gzip. `--base <ref>` also builds a commit, and prints both totals.
 
 The packed meshes of the bodies are the largest part of the app. Thus each body module
@@ -280,7 +281,7 @@ pixel ratio of 2. The normal map of the fur (`<name>-normal.webp`) loads in the 
 the same frame.
 
 `index.html` preloads the file of the default demo with a low priority when the hash names no
-demo, so that the score build does not wait for a fetch after the scripts. The preload starts
+demo and the path is no link `/m/<id>` (10.3), so that the score build does not wait for a fetch after the scripts. The preload starts
 after the first contentful paint. The LCP that Lighthouse simulates holds each request that ends
 before the paint of the LCP element, and the file of 30 kB added 150 ms on mobile.
 
@@ -293,7 +294,9 @@ A lazy chunk imports no module of the first download that the entry chunk holds.
 three entries, so Rolldown moves such a module into a common chunk, and each common chunk adds
 gzip overhead and a request. The chunk `sheet` thus gets `runSliced()`, `buildTimelineSteps()`,
 `assignSeatsSteps()`, and `createIcon()` from the app (`SheetTools` of `sheet/sheet.ts`). Its
-direct imports made three common chunks and 1.2 kB more in the first download.
+direct imports made three common chunks and 1.2 kB more in the first download. The library panel
+gets its functions of the first download in the same way (`LibraryTools` of `library/host.ts`).
+Only `ui/dom.ts` is in a common chunk already, so both chunks import it.
 
 The plugin `INDEX_VALUES` of `vite.config.ts` writes the URL and the title lines from
 `DEFAULT_DEMO` into the placeholders of `index.html`, so that the page and the app cannot differ.

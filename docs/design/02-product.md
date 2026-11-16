@@ -18,7 +18,8 @@
   demo list writes the hash with `history.replaceState()`. `film=1` in the hash starts the first
   play in Cinematic mode (`filmFromHash()`), and each change of the mode writes or removes it, so
   that a copied link opens the same piece in the same mode. A dropped file removes the hash,
-  because a link cannot open a file on the device. A piece of a library has a link (10.3).
+  because a link cannot open a file on the device. A piece of a library writes its link
+  `/m/<id>` (`pieceLink()` of `app/piece-link.ts`, 10.3).
 - "Copy link" in the settings of the drawer gives the URL of the page: the share sheet of the
   system on a touch device, else the clipboard with a short status line (`shareLink()` of
   `app/share-link.ts`).
@@ -77,7 +78,8 @@ The UI has the style of a video player. The theme is dark only, because the scen
   drawer button opens it. A change back to Free mode does not open the drawer again, so that a
   drag does not make a panel jump into view.
 - The drawer has the tabs "Music" (the demos and the file button), "Seats", and "Settings" (with
-  the link "Credits"). The UI says "Music", because each user knows the word, and it covers a demo
+  the link "Credits"). A build with the server adds the switch "Demos" and "Library" at the top of
+  "Music" (`MusicSwitch` of `ui/music-switch.ts`, 10.2). The UI says "Music", because each user knows the word, and it covers a demo
   and a MIDI file of the user. "Track" names a track of a MIDI file, and "song" does not fit the
   movement of a symphony. The code keeps the names "demo" and "piece". Each tab shows a 16 px
   icon before its text: two notes for "Music", a seat of a hall for "Seats", and two sliders for
@@ -103,7 +105,7 @@ The UI has the style of a video player. The theme is dark only, because the scen
   does. C toggles the cinematic camera, N the note lights (2.8), S the sheet music (11.6), M the
   mute, and F the full screen. Escape closes the
   drawer, a message, or the dialog. The keys do nothing in a text field, with Ctrl, Alt, or Meta,
-  while the dialog is open, and when the focused control uses the key (`keyAction()` in
+  while a dialog is open (`ModalDialog.anyOpen`), and when the focused control uses the key (`keyAction()` in
   `app/keys.ts`). C also acts on a focused button or slider, because no control uses it. A row of
   the piece list uses only Enter, so Space plays and pauses after a click on a piece. A button or
   a tab that a click focused gives each key to the page (`keepKeysAfterClick()`), so Space pauses
@@ -382,7 +384,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     notes of the score (`meterLevels()`), so the UI owns no audio code. The meter has a column of
     its own, so the text does not move. After a file of the user plays, a row "Your file:
     {title}" at the top of the list plays it again, so that the user can go back to it after a
-    demo. The row holds the file in memory only, so a reload removes it (2.7).
+    demo. The row holds the file in memory only, so a reload removes it (2.7). With the server,
+    the button "Save to the library" below the row uploads the file (10.2).
   - **File button**: "Open a MIDI file", with the second line "From this device, or drop it on the
     page" ("From this device" on a touch screen). It stands below the demo list, because it also
     selects a piece. It does not say "Upload", because the file stays on the device.
