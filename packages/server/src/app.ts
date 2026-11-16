@@ -15,6 +15,7 @@ import { devSignInRoutes } from './routes/dev-sign-in.ts';
 import { meRoutes } from './routes/me.ts';
 import { pageRoutes } from './routes/page.ts';
 import { pieceRoutes } from './routes/pieces.ts';
+import { revisionRoutes } from './routes/revisions.ts';
 import { shareImageRoutes } from './routes/share-image.ts';
 
 /**
@@ -57,6 +58,7 @@ export function createApp(
   app.route('/api', configRoutes(env));
   app.route('/api', meRoutes(auth, db));
   app.route('/api', pieceRoutes(db));
+  app.route('/api', revisionRoutes(db));
   app.route('/api', shareImageRoutes(db));
   app.route('/', pageRoutes(env, db, template));
   if (env.devSignIn) {
