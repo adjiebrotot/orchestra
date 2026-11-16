@@ -117,6 +117,16 @@ export class Ui {
   /** The number of builds that cover the stage now. */
   #covers = 0;
   /** The root element of the page, which holds the sizes of the letterbox bars. */
+  /**
+   * Gives the CSS the height of the strip of the sheet music, `--sheet-height` (design 11.6). The
+   * play button of the first screen stands above the strip. It writes the DOM only on a change.
+   *
+   * @param height The height of the strip, in CSS pixels, or 0 while the strip does not show.
+   */
+  showSheetHeight(height: number): void {
+    this.#sheetHeight = this.#showPixels('--sheet-height', this.#sheetHeight, height);
+  }
+
   readonly #root: HTMLElement;
   /** The element that holds the UI, which gets the class `is-ui-hidden`. */
   readonly #parent: HTMLElement;
@@ -126,6 +136,8 @@ export class Ui {
   #letterboxWidth = 0;
   /** The height of the roll of the note lights that the page shows, in CSS pixels. */
   #noteLightsHeight = 0;
+  /** The height of the strip of the sheet music that the page shows, in CSS pixels. */
+  #sheetHeight = 0;
 
   /**
    * Creates the UI and adds it to a parent element.

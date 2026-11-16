@@ -31,9 +31,14 @@
   --target: 40px;
   /* The size of the compact controls in the drawer and in messages. */
   --target-compact: 32px;
+  /* The height of the strip of the sheet music, or 0 while it hides (design 11.6). The app sets
+     it (`showSheetHeight()`). */
+  --sheet-height: 0px;
   /* The center of the play button of the first screen: 72% of the height, and at least 230 px
-     above the bottom, so that the texts below it stay clear of the bar (design 2.8). */
-  --play-y: min(72%, calc(100% - 230px));
+     above the bottom, so that the texts below it stay clear of the bar (design 2.8). Above the
+     sheet music, the button and the load text stand 164 px above the top of the strip less the
+     bar zone, with 12 px free (11.6). */
+  --play-y: min(72%, calc(100% - 230px), calc(100% - var(--sheet-height) - 164px));
   /* The serif of the piece title, from the fonts of the system (design 2.8). */
   --font-serif:
     'Palatino Linotype', Palatino, 'Book Antiqua', 'Iowan Old Style', Georgia, 'Noto Serif', serif;
@@ -766,6 +771,12 @@ body:has(.camera[aria-pressed='true']) .title::before {
 body:has(.drawer:not([hidden]) #panel-demos:not([hidden]) > .list:not([hidden]))
   .first-screen
   .select-piece:not(.watch-film) {
+  display: none;
+}
+
+/* The sheet music has no room for the intro, and a user who opened the score knows the app
+   (design 11.6). */
+body:has(.sheet:not([hidden])) .first-screen .intro {
   display: none;
 }
 
@@ -2230,7 +2241,7 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
   }
 
   :root {
-    --play-y: min(70%, calc(100% - 240px));
+    --play-y: min(70%, calc(100% - 240px), calc(100% - var(--sheet-height) - 164px));
     --bar-gap: 8px;
   }
 
@@ -2290,10 +2301,12 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
     --side-left: calc(50% + 37dvh + 24px);
   }
 
+  /* The middle of the box stands 146 px above the top of the sheet music less the bar zone, so
+     that the play button and the load text stay above the strip (11.6). */
   .first-screen {
     left: var(--side-left);
     right: 24px;
-    top: calc(50% - 8px);
+    top: min(calc(50% - 8px), calc(100% - var(--sheet-height) - 146px));
     transform: translateY(-50%);
     container-type: inline-size;
   }

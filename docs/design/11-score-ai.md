@@ -301,6 +301,13 @@ system scrolls inside the strip. A `ResizeObserver` gives the height (`SheetMusi
 the camera moves its frame up by half of it (`stageCover()`), so a frame reads no layout. The
 hint "Drag to look around" hides while the strip shows, because it would stand behind it.
 
+**First screen.** The strip can show before the first play, as the note lights cannot. The page
+gives its height to the CSS (`--sheet-height`, `showSheetHeight()` of `ui/ui.ts`), and the play
+button and the load text of the first screen (2.8) stand above the strip (`--play-y` of
+`ui/ui.css`). The intro line and its two buttons hide while the strip shows, because a tall strip
+leaves no room for them, and a user who opened the score already knows the app. The camera frame
+clears the play button in its new place (`clearFirstScreen()`, 2.5).
+
 **Look.** The strip has the glass panel of the drawer (`--panel-glass`). The notes have `--text`,
 the staff lines `--text-dim`, and the play line and the notes that sound `--accent`. The theme
 stays dark (2.3). abcjs draws with `currentColor`, and the classes of `add_classes`, such as

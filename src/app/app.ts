@@ -1917,6 +1917,7 @@ export class App {
         : 0;
     this.#ui.showNoteLightsHeight(rollHeight);
     const sheetHeight = this.#sheetSetting === 'on' ? (this.#sheet?.height ?? 0) : 0;
+    this.#ui.showSheetHeight(sheetHeight);
     const cover = stageCover({
       phone: this.#phone.matches,
       drawerOpen: drawer.open,
