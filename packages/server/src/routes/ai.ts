@@ -256,6 +256,19 @@ function aiAnswer(
 }
 
 /**
+ * Counts the bars of a score text: the bars of the first voice of each system.
+ *
+ * @param text The score text.
+ * @returns The number of bars.
+ */
+function barCount(text: string): number {
+  return scoreLines(text).systems.reduce(
+    (sum, system) => sum + (system.lines[0]?.bars.length ?? 0),
+    0,
+  );
+}
+
+/**
  * Checks the answer of a change of a bar range (design 11.8). The answer must keep the voices
  * and the number of bars of the excerpt. `spliceBars()` puts it back, and the whole text gets
  * the checks of a save.
@@ -273,10 +286,7 @@ function rangeCheck(
   excerpt: string,
 ): (answer: string) => TextCheck {
   const voices = readHeader(excerpt).header?.voices.map((voice) => voice.id) ?? [];
-  const bars = scoreLines(normalizeScore(excerpt)).systems.reduce(
-    (sum, system) => sum + (system.lines[0]?.bars.length ?? 0),
-    0,
-  );
+  const bars = barCount(normalizeScore(excerpt));
   return (answer) => {
     const normal = normalizeScore(answer);
     const check = checkScore(normal);
@@ -412,6 +422,9 @@ async function edit(c: Context<AppEnv>, env: ServerEnv, db: Db): Promise<Respons
 
   if (scope.to < scope.from || scope.to - scope.from + 1 > AI_LIMITS.editBars) {
     return errorAnswer(c, 400, 'invalid', 'The bar range must have 1 to AI_LIMITS.editBars bars.');
+  }
+  if (scope.to > barCount(request.text)) {
+    return errorAnswer(c, 400, 'invalid', 'The bar range must end at or before the last bar.');
   }
   const excerpt = sliceBars(request.text, scope.from, scope.to);
   return aiAnswer(c, env, db, user, request, {

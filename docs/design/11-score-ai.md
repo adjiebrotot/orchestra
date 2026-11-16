@@ -602,9 +602,9 @@ type AiErrorCode = 'no-key' | 'bad-key' | 'limit' | 'rate' | 'invalid' | 'servic
 - **One answer form.** A request that the server refuses before the call of the model, such as
   `no-key` or `limit`, also gets a stream with one `error` event. Thus the page reads each result
   in one way. Only the faults of the page get a JSON error before the stream (`ApiError`, 10.6):
-  401 with no session, 400 for a body off its schema or a scope above its limit, 404 for a piece
-  of the scope `edit` that the user does not own, and 409 `limit` for a full library of
-  `generate`. These cases have no text of 11.8, and the page checks them first.
+  401 with no session, 400 for a body off its schema, a scope above its limit, or a bar range
+  that ends after the last bar, 404 for a piece of the scope `edit` that the user does not own,
+  and 409 `limit` for a full library of `generate`. These cases have no text of 11.8, and the page checks them first.
 - **Events.** The event name is the type, and the data is the JSON of the event. A call sends
   `write` each time the first voice gets a bar, then `check`. A repair sends `repair` with the
   next call and the number of problems that it sends, for the progress line. A request that ends
