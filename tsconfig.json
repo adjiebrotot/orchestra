@@ -22,6 +22,6 @@
     "erasableSyntaxOnly": true,
     "noPropertyAccessFromIndexSignature": true
   },
-  "include": ["src", "tools", "e2e", "*.ts"],
+  "include": ["src", "tools", "e2e", "*.ts", "packages/*/src", "packages/*/*.ts"],
   "exclude": ["tools/oxlint"]
 }
