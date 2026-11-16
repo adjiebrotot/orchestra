@@ -10,6 +10,7 @@ import type { Db } from './db/client.ts';
 import type { ServerEnv } from './env.ts';
 import { errorAnswer } from './errors.ts';
 import type { TemplateSource } from './page/template.ts';
+import { aiRoutes } from './routes/ai.ts';
 import { configRoutes } from './routes/config.ts';
 import { devSignInRoutes } from './routes/dev-sign-in.ts';
 import { keyRoutes } from './routes/keys.ts';
@@ -59,6 +60,7 @@ export function createApp(
   app.route('/api', configRoutes(env));
   app.route('/api', meRoutes(env, auth, db));
   app.route('/api', keyRoutes(env, db));
+  app.route('/api', aiRoutes(env, db));
   app.route('/api', pieceRoutes(db));
   app.route('/api', revisionRoutes(db));
   app.route('/api', shareImageRoutes(db));
