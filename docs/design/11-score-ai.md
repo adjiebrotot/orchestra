@@ -468,6 +468,8 @@ type SaveRequest =
 - After a save, a stage that plays a different text gets the bytes of the saved text, and the
   strip shows the saved text (`LibraryHost.setHead()`). The row of the piece shows "Score".
 - A draft with a problem cannot save. "Save" then shows the tab "Text" with the reason.
+- "Save" is off while a save waits for the server, and Ctrl+S then does nothing. Thus a double
+  click makes one revision, and no false conflict.
 - A close with a changed draft opens a dialog first. After "Discard", a stage that plays a draft
   gets the bytes of the head again.
 

@@ -253,6 +253,8 @@ export class ScoreEditor {
   #state: EditorState | null = null;
   /** The text of the last save or load. */
   #savedText = '';
+  /** True while a save waits for the server. A second save then does nothing. */
+  #saving = false;
   /** The score text of the bytes on the stage, or `null` for bytes of no draft. */
   #stageText: string | null = null;
   /** The checks of the draft, for its text. */
@@ -775,7 +777,7 @@ export class ScoreEditor {
     this.#banner.hidden = !state || !this.#fromMidi;
     this.#undo.disabled = !state?.canUndo;
     this.#redo.disabled = !state?.canRedo;
-    this.#save.disabled = !state?.changed;
+    this.#save.disabled = !state?.changed || this.#saving;
     setText(
       this.#saveState,
       state ? (state.changed ? EDITOR_TEXTS.notSaved : EDITOR_TEXTS.saved) : '',
@@ -1178,8 +1180,26 @@ export class ScoreEditor {
     host.togglePlay();
   }
 
-  /** Saves the draft as a new revision of the kind `score` (design 11.7). */
+  /**
+   * Saves the draft as a new revision of the kind `score` (design 11.7). Save stays off during the
+   * request, and a second save during it does nothing, so a double click makes one revision.
+   */
   async #saveDraft(): Promise<void> {
+    if (this.#saving) {
+      return;
+    }
+    this.#saving = true;
+    this.#save.disabled = true;
+    try {
+      await this.#writeDraft();
+    } finally {
+      this.#saving = false;
+      this.#save.disabled = !this.#state?.changed;
+    }
+  }
+
+  /** Sends the draft to the server as a new revision, and shows the new head. */
+  async #writeDraft(): Promise<void> {
     const state = this.#state;
     const piece = this.#piece;
     if (!state || !piece || !state.changed) {
