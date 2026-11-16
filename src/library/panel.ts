@@ -1,5 +1,5 @@
 import { createButton, createElement, setAttribute, setText } from '../ui/dom.ts';
-import { LIMITS, SESSION_EVENT } from './api.ts';
+import { LIMITS, PIECE_EVENT, SESSION_EVENT } from './api.ts';
 import type {
   AuthProvider,
   DevUser,
@@ -359,6 +359,10 @@ export class LibraryPanel {
       nameDialog.element,
     );
 
+    document.addEventListener(PIECE_EVENT, (event) => {
+      // SAFETY: the agent tools dispatch this event with a `PieceSummary` (design 12.6).
+      this.#showPiece((event as CustomEvent<PieceSummary>).detail);
+    });
     this.#loaded = this.#load();
   }
 
@@ -743,6 +747,20 @@ export class LibraryPanel {
     this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
     this.#renderRows();
     await host.openPiece(libraryPiece(piece, ready.bytes, ready), true);
+  }
+
+  /**
+   * Shows a piece that an agent added or changed (design 12.6): a new row, or the new state of its
+   * row. A signed-out panel shows no row.
+   *
+   * @param piece The piece.
+   */
+  #showPiece(piece: PieceSummary): void {
+    if (this.#state !== 'signed-in') {
+      return;
+    }
+    this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
+    this.#renderRows();
   }
 
   /**

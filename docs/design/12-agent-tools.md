@@ -374,6 +374,9 @@ the tools: `AgentContext` makes `AgentState`, the links, and the seat list.
   event. After an event, the first call asks no `/api/me`. A library tool that gets `signed-out`
   also aborts the group. A sign-in at a provider loads the page again, so the first call reads
   that session.
+- After `save_piece` and `set_piece_visibility`, the tool dispatches `PIECE_EVENT` of
+  `library/api.ts` on `document` with the new `PieceSummary`. The library panel puts the row
+  into its list at once, so the list never shows an old state.
 
 ## 12.7 Discovery
 

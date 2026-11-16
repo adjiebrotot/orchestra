@@ -375,6 +375,13 @@ export interface SessionChange {
   readonly signedIn: boolean;
 }
 
+/**
+ * The name of the event on `document` that the agent tools dispatch after they add a piece or
+ * change its visibility (design 12.6). Its `detail` is the new `PieceSummary`, and the library
+ * panel shows it in its list at once.
+ */
+export const PIECE_EVENT = 'pawchestra-piece';
+
 /** The size of the share image of a piece, in pixels: a large card of Open Graph (design 10.4). */
 export const SHARE_IMAGE_SIZE = { width: 1200, height: 630 } as const;
 

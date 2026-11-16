@@ -1,4 +1,4 @@
-import { PIECE_ID_PATTERN } from '../library/api.ts';
+import { PIECE_EVENT, PIECE_ID_PATTERN } from '../library/api.ts';
 import type {
   PieceDetail,
   PieceSummary,
@@ -57,6 +57,16 @@ function agentPiece(piece: PieceSummary): AgentPiece {
     durationSec: Math.round(piece.durationSec * 10) / 10,
     link: new URL(`/m/${piece.id}`, location.href).href,
   };
+}
+
+/**
+ * Tells the library panel about a piece that a tool added or changed (design 12.6), so that its
+ * list shows the piece at once.
+ *
+ * @param piece The piece of the server.
+ */
+function tellPiece(piece: PieceSummary): void {
+  document.dispatchEvent(new CustomEvent(PIECE_EVENT, { detail: piece }));
 }
 
 /**
@@ -305,6 +315,7 @@ export function libraryTools(
           },
           false,
         );
+        tellPiece(detail);
         indicator.show(savedText(detail.title));
         return { ok: true, piece: agentPiece(detail) };
       },
@@ -340,6 +351,7 @@ export function libraryTools(
         if (!('value' in changed)) {
           return changed;
         }
+        tellPiece(changed.value);
         indicator.show(visibilityText(changed.value.title, visibility));
         return { ok: true, piece: agentPiece(changed.value) };
       },
