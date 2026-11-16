@@ -397,9 +397,13 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   the height of a note in its lane. The notes move to the left through a play line in `--accent`.
   A note that starts throws sparks, and a held note has a flare and leaves embers (`sparkAt()`,
   `emberAt()` of `app/note-lights.ts`).
-  - **Lanes.** One roll for all seats did not show the instrument of a note. The name of a seat
-    is bright while the seat plays. The roll has a lane of `ROLL_HEIGHT.lane` for each seat, up
-    to a share of the height of the window (`noteLightsHeight()`).
+  - **Lanes.** One roll for all seats did not show the instrument of a note. The roll has a lane
+    of `ROLL_HEIGHT.lane` for each seat, up to a share of the height of the window
+    (`noteLightsHeight()`).
+  - **Names.** The name of a seat stands in spaced capitals, as the composer line of the title
+    card, with a lamp between the name and the lane. While the seat plays, the name is bright in
+    a soft glow, the lamp shines, and a beam goes from the lamp to the play line. The lamp grows
+    for a moment at the start of each note. Plain names did not fit the lights of the roll.
   - **Colors.** Each family of the orchestra has one color (`TONE_COLORS`), so the lanes of a
     family read as a group. The first four are the lane colors of the game (2.9). Many fur
     colors are near to each other, so they do not tell the lanes apart. A silent seat (6.6) is

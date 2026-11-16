@@ -43,17 +43,34 @@ const PAD_BOTTOM = 22;
 /** The limits of the height of the bar of a note, in CSS pixels, and its share of a lane. */
 const BAR = { min: 2, max: 3.5, share: 0.22 } as const;
 
-/** The limits of the size of the seat names, in CSS pixels, and the free height in a lane. */
-const NAME = { min: 9, max: 12, free: 3 } as const;
+/**
+ * The seat names: spaced capitals, as the composer line of the title card (design 2.8). The
+ * limits of their size and the free height in a lane are in CSS pixels, and the space between
+ * two letters is a share of the size.
+ */
+const NAME = { min: 8, max: 11, free: 4, weight: 600, spacing: 0.1 } as const;
 
-/** The space between a seat name and the lanes, and before the longest name, in CSS pixels. */
+/** The space before the longest seat name, in CSS pixels. */
 const NAME_GAP = 12;
 
-/** The largest width of the seat names, as a share of the width of the roll. */
-const NAME_SHARE = 0.36;
+/** The largest width of the seat names with their lamps, as a share of the width of the roll. */
+const NAME_SHARE = 0.4;
 
 /** The opacity of the name of a seat that does not play. The name of a seat that plays is full. */
-const NAME_ALPHA = 0.62;
+const NAME_ALPHA = 0.6;
+
+/** The largest blur of the glow around the name of a seat that plays, in CSS pixels. */
+const NAME_GLOW = 7;
+
+/**
+ * The lamp of a lane, between the seat name and the lane, in CSS pixels: the width of its place,
+ * the radius of the dot of a seat that does not play, the size of the light of a seat that
+ * plays, and the growth of the light at the start of a note.
+ */
+const LAMP = { place: 20, idle: 1.75, size: 16, flash: 9 } as const;
+
+/** The largest opacity of the beam from the lamp of a seat that plays to the play line. */
+const BEAM_ALPHA = 0.22;
 
 /** The time in which the name of a seat goes dim after its last note, in seconds. */
 const NAME_FADE_SEC = 0.3;
@@ -136,9 +153,34 @@ function createGlow(color: string): HTMLCanvasElement {
 }
 
 /**
+ * Makes the image of a beam: a band of a color that is faint at its left end and full at its
+ * right end. The roll draws it from the lamp of a lane to the play line.
+ *
+ * @param color The color, as `#rrggbb`.
+ * @returns The image.
+ * @throws Error if the browser gives no 2D context.
+ */
+function createBeam(color: string): HTMLCanvasElement {
+  const canvas = createElement('canvas');
+  canvas.width = GLOW_PX;
+  canvas.height = 1;
+  const context = canvas.getContext('2d');
+  if (!context) {
+    throw new Error('The browser gives no 2D context.');
+  }
+
+  const fill = context.createLinearGradient(0, 0, GLOW_PX, 0);
+  fill.addColorStop(0, `${color}40`);
+  fill.addColorStop(1, color);
+  context.fillStyle = fill;
+  context.fillRect(0, 0, GLOW_PX, 1);
+  return canvas;
+}
+
+/**
  * The note lights at the bottom of the page (design 2.8): a roll of the notes of the piece, with
- * one lane for each seat and the name of the seat at the left of its lane. A lane has the color
- * of the family of its seat. The notes move through a play line. A note that starts throws
+ * one lane for each seat. The name of the seat stands at the left of its lane in spaced capitals,
+ * with a lamp that shines while the seat plays. A lane has the color of the family of its seat. The notes move through a play line. A note that starts throws
  * sparks, and a held note has a flare and leaves embers. The song time alone gives each frame,
  * so the lights follow a seek, a pause, and the speed with no state. With reduced motion, the
  * roll shows pages that stay in their place, with no sparks and no embers.
@@ -152,6 +194,8 @@ export class NoteLights {
   readonly #target: Window;
   /** The image of the light of each color of {@link TONE_COLORS}. */
   readonly #glows: readonly HTMLCanvasElement[];
+  /** The image of the beam of each color of {@link TONE_COLORS}, from the lamp to the play line. */
+  readonly #beams: readonly HTMLCanvasElement[];
   /** The image of the glow of the play line. */
   readonly #headGlow: HTMLCanvasElement;
   /** The media query of reduced motion. */
@@ -166,11 +210,18 @@ export class NoteLights {
   #steps = new Float32Array(0);
   /** The level of the name of each seat, from 0 to 1. Each frame writes it before a read. */
   #levels = new Float32Array(0);
+  /** The flash of the lamp of each seat, from 0 to 1. Each frame writes it before a read. */
+  #flashes = new Float32Array(0);
   /** The score of the track. */
   #score: Score | null = null;
   #track: NoteTrack | null = null;
-  /** The names and the font of the measured width of the seat names. */
-  #measured: { names: readonly string[]; font: string; width: number } | null = null;
+  /** The seat names in capitals, with the names and the font of their measured width. */
+  #measured: {
+    names: readonly string[];
+    font: string;
+    capitals: readonly string[];
+    width: number;
+  } | null = null;
   /** The width of the canvas, in CSS pixels, or 0 before the first layout. */
   #width = 0;
   /** The height of the canvas, in CSS pixels. */
@@ -197,6 +248,7 @@ export class NoteLights {
     }
     this.#context = context;
     this.#glows = TONE_COLORS.map(createGlow);
+    this.#beams = TONE_COLORS.map(createBeam);
     this.#headGlow = createGlow(HEAD_COLOR);
     this.#still = target.matchMedia('(prefers-reduced-motion: reduce)');
     // A frame reads the size from here, so that it does not make the browser do a layout.
@@ -257,11 +309,13 @@ export class NoteLights {
 
     const laneHeight = (height - PAD_TOP - PAD_BOTTOM) / seatCount;
     const nameSize = Math.min(NAME.max, Math.max(NAME.min, Math.round(laneHeight - NAME.free)));
-    const font = `${nameSize}px ${NAME_FONT}`;
+    context.font = `${NAME.weight} ${nameSize}px ${NAME_FONT}`;
+    context.letterSpacing = `${(nameSize * NAME.spacing).toFixed(2)}px`;
+    const names = this.#measureNames(frame.names, context.font);
     const lanes: Lanes = {
       top: PAD_TOP,
       height: laneHeight,
-      left: Math.min(this.#nameWidth(frame.names, font) + 2 * NAME_GAP, width * NAME_SHARE),
+      left: Math.min(names.width + NAME_GAP + LAMP.place, width * NAME_SHARE),
       right: width,
       thick: Math.min(BAR.max, Math.max(BAR.min, laneHeight * BAR.share)),
     };
@@ -273,29 +327,32 @@ export class NoteLights {
     this.#fadePassed(view, lanes, height);
     this.#drawHead(view, height);
     this.#drawLights(track, frame, view, lanes, still);
-    this.#drawNames(track, frame, lanes, font);
+    this.#drawNames(track, frame, view, lanes, names.capitals);
   }
 
   /**
-   * Measures the width of the longest seat name. It measures again only for new names or a new
-   * font.
+   * Makes the capitals of the seat names, and measures the width of the longest one in the font
+   * of the context. It does both again only for new names or a new font.
    *
    * @param names The seat names.
-   * @param font The font of the names.
-   * @returns The width, in CSS pixels.
+   * @param font The font of the context.
+   * @returns The names in capitals, and the width of the longest one in CSS pixels.
    */
-  #nameWidth(names: readonly string[], font: string): number {
+  #measureNames(
+    names: readonly string[],
+    font: string,
+  ): { readonly capitals: readonly string[]; readonly width: number } {
     const measured = this.#measured;
     if (measured && measured.names === names && measured.font === font) {
-      return measured.width;
+      return measured;
     }
-    this.#context.font = font;
+    const capitals = names.map((name) => name.toUpperCase());
     let width = 0;
-    for (const name of names) {
+    for (const name of capitals) {
       width = Math.max(width, this.#context.measureText(name).width);
     }
-    this.#measured = { names, font, width };
-    return width;
+    this.#measured = { names, font, capitals, width };
+    return this.#measured;
   }
 
   /**
@@ -311,6 +368,7 @@ export class NoteLights {
       this.#bases = new Float32Array(seatCount);
       this.#steps = new Float32Array(seatCount);
       this.#levels = new Float32Array(seatCount);
+      this.#flashes = new Float32Array(seatCount);
     }
     const free = lanes.height - lanes.thick - 2;
     for (let seat = 0; seat < seatCount; seat++) {
@@ -467,7 +525,8 @@ export class NoteLights {
    * Draws the lights of the notes at the play line: the flare of each note that sounds, the
    * embers that a held note leaves, and the sparks of each start. A silent seat gives no light.
    * With reduced motion, only the steady flare of a held note shows. It also writes the level of
-   * the name of each seat: 1 while the seat plays, with a short fade after its last note.
+   * the name of each seat: 1 while the seat plays, with a short fade after its last note. The
+   * flash of the lamp of a seat is 1 at the start of a note, and it fades fast.
    *
    * @param track The track.
    * @param frame The song time and the seats that sound.
@@ -487,7 +546,9 @@ export class NoteLights {
     const context = this.#context;
     const spot = this.#spot;
     const levels = this.#levels;
+    const flashes = this.#flashes;
     levels.fill(0);
+    flashes.fill(0);
     context.globalCompositeOperation = 'lighter';
     const end = firstNoteAfter(track, songSec);
     for (let i = firstNoteAt(track, songSec - EMBER_SEC); i < end; i++) {
@@ -506,6 +567,7 @@ export class NoteLights {
       levels[seat] = Math.max(levels[seat] ?? 0, sounds);
 
       const flash = still ? 0 : Math.exp(-ageSec / FLARE_DECAY_SEC);
+      flashes[seat] = Math.max(flashes[seat] ?? 0, flash);
       const flare = Math.min(1, 0.45 * held + 0.7 * flash);
       if (flare > 0.02) {
         const size = lanes.thick * 2.5 + (6 + 14 * level) * (0.5 * held + flash);
@@ -553,28 +615,62 @@ export class NoteLights {
   }
 
   /**
-   * Draws the name of each seat at the left of its lane, in the color of the lane. The name of a
-   * seat that plays is bright, and the name of a silent seat is gray.
+   * Draws the name of each seat at the left of its lane, with the lamp of the lane (design 2.8).
+   * The name is in spaced capitals in the color of the lane. While the seat plays, the name is
+   * bright in a soft glow, the lamp shines, and a beam goes from the lamp to the play line. The
+   * lamp grows for a moment at the start of each note. A silent seat is gray, with no light.
    *
    * @param track The track.
-   * @param frame The seat names and the seats that sound.
+   * @param frame The seats that sound.
+   * @param view The place of the song time in the roll.
    * @param lanes The lanes.
-   * @param font The font of the names.
+   * @param names The seat names in capitals. The context has their font.
    */
-  #drawNames(track: NoteTrack, frame: NoteLightsFrame, lanes: Lanes, font: string): void {
+  #drawNames(
+    track: NoteTrack,
+    frame: NoteLightsFrame,
+    view: RollView,
+    lanes: Lanes,
+    names: readonly string[],
+  ): void {
     const context = this.#context;
-    context.font = font;
     context.textAlign = 'right';
     context.textBaseline = 'middle';
-    const x = lanes.left - NAME_GAP;
-    for (const [seat, name] of frame.names.entries()) {
+    const lampX = lanes.left - LAMP.place / 2;
+    const nameX = lanes.left - LAMP.place;
+    for (const [seat, name] of names.entries()) {
+      const tone = track.seatTones[seat] ?? 0;
       const silent = frame.audible[seat] === false;
-      const level = Math.max(0, this.#levels[seat] ?? 0);
-      context.fillStyle = silent
-        ? SILENT_COLOR
-        : (TONE_COLORS[track.seatTones[seat] ?? 0] ?? SILENT_COLOR);
+      const level = silent ? 0 : Math.max(0, this.#levels[seat] ?? 0);
+      const y = lanes.top + (seat + 0.5) * lanes.height;
+      const color = silent ? SILENT_COLOR : (TONE_COLORS[tone] ?? SILENT_COLOR);
+      const glow = this.#glows[tone];
+      const beam = this.#beams[tone];
+      if (level > 0 && glow && beam) {
+        const size = LAMP.size * level + LAMP.flash * (this.#flashes[seat] ?? 0);
+        context.globalCompositeOperation = 'lighter';
+        context.globalAlpha = BEAM_ALPHA * level;
+        context.drawImage(
+          beam,
+          lampX,
+          y - lanes.height / 2 + 1,
+          view.headX - lampX,
+          lanes.height - 2,
+        );
+        context.globalAlpha = level;
+        context.drawImage(glow, lampX - size / 2, y - size / 2, size, size);
+        context.globalCompositeOperation = 'source-over';
+      }
+
+      context.fillStyle = color;
       context.globalAlpha = NAME_ALPHA + (1 - NAME_ALPHA) * level;
-      context.fillText(name, x, lanes.top + (seat + 0.5) * lanes.height, x - NAME_GAP / 2);
+      context.beginPath();
+      context.arc(lampX, y, LAMP.idle, 0, 2 * Math.PI);
+      context.fill();
+      context.shadowColor = color;
+      context.shadowBlur = NAME_GLOW * level;
+      context.fillText(name, nameX, y, nameX - NAME_GAP / 2);
+      context.shadowBlur = 0;
     }
     context.globalAlpha = 1;
   }
