@@ -13,6 +13,7 @@ import { configRoutes } from './routes/config.ts';
 import { devSignInRoutes } from './routes/dev-sign-in.ts';
 import { meRoutes } from './routes/me.ts';
 import { pieceRoutes } from './routes/pieces.ts';
+import { shareImageRoutes } from './routes/share-image.ts';
 
 /**
  * Makes the Hono app of the server (design 10.11). The local server and the function of the
@@ -48,6 +49,7 @@ export function createApp(env: ServerEnv, auth: Auth, db: Db): Hono<AppEnv> {
   app.route('/api', configRoutes(env));
   app.route('/api', meRoutes(auth, db));
   app.route('/api', pieceRoutes(db));
+  app.route('/api', shareImageRoutes(db));
   if (env.devSignIn) {
     app.route('/api', devSignInRoutes(auth));
   }
