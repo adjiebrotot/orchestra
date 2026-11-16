@@ -318,38 +318,53 @@ function midiDisposition(title: string): string {
 }
 
 /**
- * Handles `GET /api/pieces/:id/midi` (design 10.6): the MIDI bytes of the head, as an attachment
- * with the revision number as the `ETag`.
+ * Sets the cache headers of the answer of one revision: the revision number as the `ETag`, and a
+ * check on each use. A revision never changes, so the `ETag` of its number stays true.
+ *
+ * @param c The context of the request.
+ * @param number The number of the revision.
+ * @returns True if the request has the same `If-None-Match`. The answer is then 304.
+ */
+export function revisionCached(c: Context, number: number): boolean {
+  const etag = `"${number}"`;
+  c.header('ETag', etag);
+  c.header('Cache-Control', 'private, no-cache');
+  return c.req.header('If-None-Match') === etag;
+}
+
+/**
+ * Answers with the MIDI bytes of one revision of a piece (design 10.6), as an attachment with the
+ * title as the file name and the revision number as the `ETag`. The caller checks the access to
+ * the piece first.
  *
  * @param c The context of the request.
  * @param db The database.
- * @returns The bytes, the answer 304 for a known `ETag`, or an error.
+ * @param readable The piece, from `readablePiece()` or `ownedPiece()`.
+ * @param number The number of the revision.
+ * @returns The bytes, the answer 304 for a known `ETag`, or 404 for a missing revision.
  */
-async function headMidi(c: Context<AppEnv>, db: Db): Promise<Response> {
-  const readable = await readablePiece(db, c.req.param('id') ?? '', c.var.user?.id ?? null);
-  if (!readable) {
-    return errorAnswer(c, 404, 'not-found', 'No piece for this caller.');
-  }
-
-  const etag = `"${readable.headNumber}"`;
-  c.header('ETag', etag);
-  c.header('Cache-Control', 'private, no-cache');
-  if (c.req.header('If-None-Match') === etag) {
+export async function midiAnswer(
+  c: Context,
+  db: Db,
+  readable: PieceRow,
+  number: number,
+): Promise<Response> {
+  if (revisionCached(c, number)) {
     return c.body(null, 304);
   }
   const rows = await db
     .select({ midi: revision.midi })
     .from(revision)
-    .where(and(eq(revision.pieceId, readable.id), eq(revision.number, readable.headNumber)))
+    .where(and(eq(revision.pieceId, readable.id), eq(revision.number, number)))
     .limit(1);
-  const head = rows[0];
-  if (!head) {
-    return errorAnswer(c, 404, 'not-found', 'The piece has no head revision.');
+  const found = rows[0];
+  if (!found) {
+    return errorAnswer(c, 404, 'not-found', 'The piece has no revision of this number.');
   }
   c.header('Content-Type', 'audio/midi');
   c.header('Content-Disposition', midiDisposition(readable.title));
   c.header('X-Content-Type-Options', 'nosniff');
-  return c.body(new Uint8Array(head.midi));
+  return c.body(new Uint8Array(found.midi));
 }
 
 /**
@@ -408,5 +423,12 @@ export function pieceRoutes(db: Db): Hono<AppEnv> {
       await db.delete(piece).where(and(eq(piece.id, owned.id), eq(piece.ownerId, user.id)));
       return c.body(null, 204);
     })
-    .get('/pieces/:id/midi', (c) => headMidi(c, db));
+    .get('/pieces/:id/midi', async (c) => {
+      const readable = await readablePiece(db, c.req.param('id'), c.var.user?.id ?? null);
+      if (!readable) {
+        return errorAnswer(c, 404, 'not-found', 'No piece for this caller.');
+      }
+
+      return midiAnswer(c, db, readable, readable.headNumber);
+    });
 }
