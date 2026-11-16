@@ -180,6 +180,7 @@ export function libraryTools(
           return loaded;
         }
         const [detail, bytes] = loaded.value;
+        let text: string | null = null;
         if (detail.kind === 'score') {
           const answer = await attempt(
             request(`/pieces/${id}/score`).then(async (r) => {
@@ -188,14 +189,15 @@ export function libraryTools(
             }),
           );
           if ('value' in answer && answer.value.text !== null) {
-            context.texts.set(bytes, answer.value.text);
+            text = answer.value.text;
+            context.texts.set(bytes, text);
           }
         }
-        const { title, composer, sharedBy } = detail;
+        const { title, composer, sharedBy, owner, kind } = detail;
         const play = values.flags.get('play') ?? true;
         const running = play ? await context.audioRuns() : true;
         const shown = await controls.openPiece(
-          { id, title, composer, sharedBy, bytes, score: null },
+          { id, title, composer, sharedBy, bytes, score: null, owner, kind, text },
           play && running,
         );
         if (!shown) {
@@ -297,6 +299,9 @@ export function libraryTools(
             sharedBy: null,
             bytes: piece.bytes,
             score: null,
+            owner: true,
+            kind: detail.kind,
+            text: context.texts.get(piece.bytes) ?? null,
           },
           false,
         );
