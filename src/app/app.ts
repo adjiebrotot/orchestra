@@ -27,7 +27,7 @@ import { DEFAULT_SPEED, DEFAULT_VOLUME, uiShown, volumeGain } from './bar-rules.
 import { motionEvent, nextMode } from './camera-mode.ts';
 import type { CameraEvent, CameraMode } from './camera-mode.ts';
 import type { Speed } from './bar-rules.ts';
-import { DEMOS, PERF_60, demoHash, demoUrl, isDemoId } from './demos.ts';
+import { DEMOS, PERF_60, demoUrl, isDemoId } from './demos.ts';
 import { endCardView, nextDemo } from './end-card.ts';
 import type { StageFile } from './demos.ts';
 import { FILE_ERROR_TEXTS, fileTitle, readScoreFile } from './file-rules.ts';
@@ -39,6 +39,7 @@ import type { Failure, Message } from './messages.ts';
 import type { TitleLines } from './file-rules.ts';
 import { mixOfQuery } from './mix-query.ts';
 import { pageTitle } from './page-title.ts';
+import { pieceLink } from './piece-link.ts';
 import {
   atSongEnd,
   firstScreenView,
@@ -89,9 +90,14 @@ const FPS_COUNTER_SEC = 0.5;
 
 /** The current piece: its score, its pose plan, the pose buffer of its frames, and its load. */
 interface Piece {
-  /** The demo or `perf-60.mid`, or `null` for a file of the user (design 2.1). */
+  /** The demo or `perf-60.mid`, or `null` for a file of the user or a piece of a library. */
   readonly file: StageFile | null;
-  readonly title: TitleLines;
+  /**
+   * The id of the piece of a library (design 10.3), or `null` for each other piece. "Save to the
+   * library" sets it for a file of the user that plays.
+   */
+  libraryId: string | null;
+  title: TitleLines;
   /** The bytes of the file. A change of the section size builds the score again from them. */
   readonly bytes: Uint8Array;
   /** The score. A change of the section size replaces it, its plan, and its poses (design 3.8). */
@@ -178,6 +184,8 @@ function stageFileTitle(file: StageFile): TitleLines {
 interface PieceFile {
   /** The demo or `perf-60.mid`, or `null` for a file of the user. */
   readonly file: StageFile | null;
+  /** The id of a piece of a library, or `null`. */
+  readonly libraryId: string | null;
   readonly title: TitleLines;
   readonly bytes: Uint8Array;
   readonly score: Score;
@@ -873,25 +881,27 @@ export class App {
     const changed = mode !== this.#cameraMode;
     this.#cameraMode = mode;
     if (changed) {
-      this.#writeHash();
+      this.#writeLink();
     }
   }
 
   /**
-   * Writes the URL hash of the current piece (design 2.2): the demo, with `film=1` in Cinematic
-   * mode, so that a copied link opens the same piece in the same mode. A file of the user has no
-   * hash, because a link cannot open it. The hash adds no entry to the history.
+   * Writes the address of the current piece (design 2.2, 10.3): the hash of a demo, or the path
+   * `/m/<id>` of a piece of a library, with `film=1` in Cinematic mode, so that a copied link
+   * opens the same piece in the same mode. A file of the user has no hash, because a link cannot
+   * open it. The address adds no entry to the history.
    */
-  #writeHash(): void {
-    const file = this.#piece?.file;
-    if (file === undefined) {
+  #writeLink(): void {
+    const piece = this.#piece;
+    if (!piece) {
       return;
     }
-    const { pathname, search } = window.location;
-    const hash =
-      file !== null && isDemoId(file) ? demoHash(file, this.#cameraMode === 'cinematic') : '';
-    if (window.location.hash !== hash) {
-      history.replaceState(history.state, '', `${pathname}${search}${hash}`);
+    const { pathname, search, hash } = window.location;
+    const shown = piece.libraryId === null ? { file: piece.file } : { piece: piece.libraryId };
+    const film = this.#cameraMode === 'cinematic';
+    const link = pieceLink(shown, film, pathname, search, import.meta.env.BASE_URL);
+    if (`${pathname}${search}${hash}` !== link) {
+      history.replaceState(history.state, '', link);
     }
   }
 
@@ -980,7 +990,7 @@ export class App {
     const { score, scene, prepared } = built;
     const title = stageFileTitle(file);
     const piece = preparePiece(
-      { file, title, bytes, score },
+      { file, libraryId: null, title, bytes, score },
       scene,
       playWhenReady || this.#playWhenShown,
     );
@@ -1054,7 +1064,7 @@ export class App {
       .then((shown) => {
         // The hash opens the demo again after a reload.
         if (shown) {
-          this.#writeHash();
+          this.#writeLink();
         }
       })
       .catch(reportError);
@@ -1191,12 +1201,12 @@ export class App {
     }
     const { score, scene, prepared } = built;
     const title = fileTitle(score.sequenceName, file.name);
-    const piece = preparePiece({ file: null, title, bytes, score }, scene, true);
+    const piece = preparePiece({ file: null, libraryId: null, title, bytes, score }, scene, true);
     this.#ownFile = file;
     this.#ui.demoList.showFile(title.title, title.composer, wholeSeconds(score.durationSec));
     this.#showPiece(piece, prepared);
     // A link cannot open a file of the user, so the hash of the earlier demo goes (design 2.2).
-    this.#writeHash();
+    this.#writeLink();
     if (covered) {
       this.#ui.uncoverStage();
     }
