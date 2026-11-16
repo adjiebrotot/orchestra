@@ -157,9 +157,6 @@ of the public name. Round 6 adds "Make music with AI", "Edit the score", and "AI
 - **Meter.** The current row takes the level meter of the demo list (`DemoList.meter`).
 - **Rename.** A move of the focus also saves the title. A failed save shows the field again with
   the new text.
-- **Composer of an upload.** The server gives a file with a sequence name its file name as the
-  composer (`fileTitle()`, 10.6). The page clears it with a `PATCH` after the upload, because a
-  file name is no composer, and the link would show it to each person.
 - **Save to the library.** The file that plays gives its bytes and its score, so the stage only
   takes the new title and the link. A user with no session gets the sign-in dialog, and selects
   the button again after the sign-in.
@@ -441,10 +438,11 @@ interface ApiError {
   `routes/page.ts` serves `/m/`. The routes of the revisions, the score, and the AI are plans.
 - **Upload.** The steps are in this order: the session, the write limits (10.8), the schema, the
   file name, the size of the base64 text, the decode, `buildScore()` with the section size `auto`
-  (3.3), `LIMITS.pieces`, and `LIMITS.userBytes`. The title and the second line come from
-  `fileTitle()` (8.2): the sequence name and the file name, or the file name with no extension
-  and no composer. The piece is private, and its first revision has the kind `midi` and the
-  origin `upload`. `durationSec` is the rounded length of the score.
+  (3.3), `LIMITS.pieces`, and `LIMITS.userBytes`. The title comes from `fileTitle()` (8.2): the
+  sequence name, or the file name with no extension. The composer is always empty, because the
+  second line of `fileTitle()` is the file name, and a link would show it to each person. The
+  piece is private, and its first revision has the kind `midi` and the origin `upload`.
+  `durationSec` is the rounded length of the score.
 - **Update.** A `PATCH` changes only the fields that it gives, and it sets `updatedAt`. A title
   that is empty after the clean of 10.8 gives 400 `invalid`. A composer can be empty.
 - **MIDI answer.** The answer has an `ETag` of the revision number, `Cache-Control: private,

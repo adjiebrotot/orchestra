@@ -572,18 +572,11 @@ export class LibraryPanel {
     this.#uploading = row;
     this.#renderRows();
     const upload = { fileName: file.name, midi: base64Text(ready.bytes) };
-    let piece = await this.#attempt(uploadPiece(upload), LIBRARY_TEXTS.uploadFailed);
+    const piece = await this.#attempt(uploadPiece(upload), LIBRARY_TEXTS.uploadFailed);
     if (!piece) {
       this.#uploading = null;
       this.#renderRows();
       return;
-    }
-    // The server gives a file with a sequence name the file name as its composer (`fileTitle()`,
-    // design 10.6). A file name is no composer, and a link would show it to each person, so the
-    // page clears it.
-    if (piece.composer === file.name) {
-      const uploaded = piece;
-      piece = await updatePiece(piece.id, { composer: '' }).catch(() => uploaded);
     }
     this.#uploading = null;
     this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
