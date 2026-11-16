@@ -26,21 +26,23 @@ first download                                lazy, after the first frame
 
 | Module | Job | Pure | Loads |
 |---|---|---|---|
-| `midi/` | Parse the bytes of a Standard MIDI File into tracks of events in ticks. | yes | first download |
+| `midi/` | Parse the bytes of a Standard MIDI File into tracks of events in ticks. Write a file from events (`writeSmf()` of `midi/smf.ts`). | yes | first download (the writer: chunk `sheet` and the tests) |
 | `score/` | Apply the rules of section 3, and build the `Score` with `buildScore()` (3.2). | yes | first download |
 | `pose/` | `poseAt()` (5.1). | yes | first download |
 | `models/` | The species, the bodies, the instruments, and `layoutScene()`. | yes | first download; each body with the piece that casts it (7.2) |
 | `shots/` | The camera shots of 5.6: `prepareShots()` and `cameraAt()`. | yes | first download |
 | `scene/` | Three.js: stage, lights, camera, quality tiers, poses applied to bones. | no | first download |
 | `audio/` | The `Player`, the Worker, and the worklet processor. | no (the block scheduler is pure) | lazy |
+| `notation/` | The score text of section 11: the profile, the lines, the checks, both conversions, and the cursor table (11.9). | yes | chunk `sheet`, and the server |
+| `sheet/` | The sheet music: the pages that abcjs draws, the play line, and the staves (11.6). | no | chunk `sheet` |
 | `app/`, `ui/` | Load flow, transport, seat list, URL hash, settings. | no | first download |
 | `gallery/` | The development pages `gallery.html` and `views.html`. | no | own entry |
 | `test-page/` | The development page `test.html`, at `/test`. | no | own build pass |
 | `game/` | The game page `play.html`, at `/play` (2.9). `chart.ts` and `judge.ts` read no clock and no DOM. | no | own build pass |
 | `tools/` | The build scripts, the tools of a body (4.4), the probes, and the image tools (`docs/agents/commands.md`). | no | build only |
 
-Sections 10 and 11 add the modules `notation/` (pure), `sheet/`, and `library/`, and the server
-package `packages/server/` (11.9, 10.12).
+Sections 10 and 11 also add the module `library/` and the server package `packages/server/`
+(11.9, 10.12).
 
 ### Pure modules
 
@@ -49,7 +51,8 @@ touches no DOM. It can use the math classes of `three/src/math/`, because they a
 JavaScript that runs in Node, and Three.js is already in the first download. It uses no
 scene-graph object of Three.js (`Object3D`, `Mesh`, `Bone`, geometry, material, or renderer). It
 returns plain data: typed arrays, tuples, or plain objects. Thus a test can compare it, and
-`poseAt()` stays stateless (5.1). A long calculation, such as `layoutScene()`, also has a step
+`poseAt()` stays stateless (5.1). `notation/` uses `parseOnly()` and `setUpAudio()` of abcjs,
+which read no DOM and no clock, so the server runs the same checks (11.9). A long calculation, such as `layoutScene()`, also has a step
 form that the app runs in slices of the main thread (7.2, "Short tasks during the load").
 
 A point or a rotation at a module boundary is a readonly tuple of `models/tuples.ts`. A function
@@ -236,8 +239,9 @@ owner. A change that moves the size by more than 5 KB states the reason in its c
 `pnpm size` (`tools/size.ts`) sums the gzip sizes of `index.html`, the CSS, the entry chunk with
 its static imports and their assets, the MIDI file of the default demo (`DEFAULT_DEMO`, 8.2), and
 the chunks of the bodies that the default demo casts. It does not count the audio code, the SF3 files, the development pages, and the other demos. The
-app loads the audio code after the first frame, another demo when the user selects it, and the
-note lights at their first use (2.8). A file that is gzip data already counts with its own size,
+app loads the audio code after the first frame, another demo when the user selects it, the
+note lights at their first use (2.8), and the chunk `sheet` at the first use of the sheet music
+(11.6). A file that is gzip data already counts with its own size,
 because the host sends it with no second gzip. `--base <ref>` also builds a commit, and prints both totals.
 
 The packed meshes of the bodies are the largest part of the app. Thus each body module
@@ -284,6 +288,12 @@ The largest contentful paint (LCP) of the page is the piece title (2.8). `index.
 title lines of the default demo, so the browser paints them with the first paint, before the
 scripts run. `Title` keeps the header and its text nodes, because a new or a moved node paints
 its text again as a later LCP candidate.
+
+A lazy chunk imports no module of the first download that the entry chunk holds. The build has
+three entries, so Rolldown moves such a module into a common chunk, and each common chunk adds
+gzip overhead and a request. The chunk `sheet` thus gets `runSliced()`, `buildTimelineSteps()`,
+`assignSeatsSteps()`, and `createIcon()` from the app (`SheetTools` of `sheet/sheet.ts`). Its
+direct imports made three common chunks and 1.2 kB more in the first download.
 
 The plugin `INDEX_VALUES` of `vite.config.ts` writes the URL and the title lines from
 `DEFAULT_DEMO` into the placeholders of `index.html`, so that the page and the app cannot differ.
