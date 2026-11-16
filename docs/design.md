@@ -5,7 +5,7 @@ play the music on a small stage.
 
 The design is the single source of truth for the product and design decisions. Each section holds
 the current state, the rules, and the reasons. The tuned values live in the code, and a section
-names the constant that holds each one. The text of sections 1 to 11 is in [`design/`](design/),
+names the constant that holds each one. The text of sections 1 to 12 is in [`design/`](design/),
 in one file for each section. The two-digit number at the start of a file name is the number of
 its section. Thus a pointer "design X.Y" names the heading "X.Y" in the file of section X. For
 example, design 4.5 is the heading "4.5 Visual values" in `design/04-stage-cast-look.md`. Read

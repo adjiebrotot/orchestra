@@ -9,7 +9,7 @@ This file holds the rules of each round. The modules in `docs/agents/` hold the 
 ## Where the truth lives
 
 - **Design.** `docs/design.md` is the index of the design files `docs/design/01-*.md` to
-  `11-*.md`, the single source of truth for the product. A pointer "design X.Y" names the heading
+  `12-*.md`, the single source of truth for the product. A pointer "design X.Y" names the heading
   "X.Y" in the file whose number is X. Read the section of an area before you change it.
 - **Conflicts.** When a change conflicts with the design, ask the user when the user is available.
   Else follow the newest request of the user and the reference images, and update the design
