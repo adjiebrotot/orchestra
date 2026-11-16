@@ -1320,7 +1320,8 @@ export class App {
     }
     this.#audio?.resume();
     const piece = this.#piece;
-    if (piece?.file === null) {
+    // A piece of a library also has no file, but it is no file of the user.
+    if (piece?.file === null && piece.libraryId === null) {
       if (!this.#state.transport.playing && !piece.playWhenReady) {
         this.#clickPlay();
       }
