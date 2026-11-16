@@ -326,6 +326,15 @@ export interface BowedHold {
    */
   readonly restYawL: number;
   /**
+   * The roll of the rest grip of the left paw around the neck, around the axis of the strings
+   * through the middle of the neck, from the playing grip at the rest place, in radians
+   * (`restHandAt()` of `pose/bowed.ts`, design 5.2). A positive roll moves the paw to the high
+   * strings. On an upright instrument, the roll turns the paw around the upright neck, so that the
+   * line of the paw and the forearm meet with a straight wrist. In the moves, it goes to 0 at the
+   * play, as {@link BowedHold.restYawL}. 0 keeps the playing grip.
+   */
+  readonly restRollL: number;
+  /**
    * The free space between the pads of the left palm and the edge of the fingerboard in the rest
    * grip, in head heights `H` (`restHandAt()` of `pose/bowed.ts`). A space below 0 presses the
    * palm onto the edge.
@@ -546,6 +555,7 @@ const CHIN_HOLD = {
   restCurlL: 0,
   restPawTurnL: null,
   restYawL: 0,
+  restRollL: 0,
   restGapL: 0,
   gapL: 0,
   girthFit: null,
@@ -631,6 +641,7 @@ const FLOOR_HOLD = {
   restCurlL: 0,
   restPawTurnL: null,
   restYawL: 0,
+  restRollL: 0,
   restGapL: 0,
   gapL: 0,
   girthFit: null,

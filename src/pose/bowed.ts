@@ -652,11 +652,12 @@ const restStop: StopGrip = { curl: 0, tilt: 0, turn: 0, gap: 0 };
  * Places the left paw in its rest grip on the neck of a violin or a viola (design 5.2): the
  * playing grip of the middle finger in the first position, at the rest place
  * (`BowedHold.restPlace`), with the fingers closed around the neck by `BowedHold.restCurlL`, the
- * palm off the fingerboard by `BowedRig.restGapL`, and turned a little around the normal of the
- * top plate through the middle of the neck by `BowedHold.restYawL`. The paw that the viewer sees
- * turns around its contact with the strings in the plane of its palm by `BowedHold.restPawTurnL`
- * (`carryLift()`, design 4.4). Thus the paw holds the neck from the side of the high strings,
- * near the grip of the play.
+ * palm off the fingerboard by `BowedRig.restGapL`, turned around the normal of the top plate
+ * through the middle of the neck by `BowedHold.restYawL`, and rolled around the neck by
+ * `BowedHold.restRollL`. The paw that the viewer sees turns around its contact with the strings in
+ * the plane of its palm by `BowedHold.restPawTurnL` (`carryLift()`, design 4.4). Thus the paw
+ * holds the neck from the side of the high strings, near the grip of the play, or from the side
+ * to which the roll moves it.
  *
  * @param rig The points of the player.
  * @param place The place of the instrument.
@@ -677,7 +678,8 @@ export function restHandAt(
   restStop.turn = hold.restPawTurnL ?? hold.turnL;
   restStop.gap = rig.restGapL;
   stopHandAt(rig, place, strings, at, restStop, MIDDLE_FINGER, out);
-  return yawOnNeck(rig, place, strings, at, hold.restYawL, out);
+  yawOnNeck(rig, place, strings, at, hold.restYawL, out);
+  return rollOnNeck(rig, place, strings, at, hold.restRollL, out);
 }
 
 /**
@@ -700,7 +702,55 @@ function yawOnNeck(
   yaw: number,
   out: StopHand,
 ): StopHand {
-  if (yaw === 0) {
+  return turnOnNeck(rig, place, strings, at, strings.top, yaw, out);
+}
+
+/**
+ * Rolls a hand around the neck, around the axis of the strings through the middle of the neck at
+ * a place on the fingerboard (`BowedHold.restRollL`). A positive roll moves the paw to the high
+ * strings, as the roll of a finger on a higher string in {@link stopHandAt}.
+ *
+ * @param rig The points of the player.
+ * @param place The place of the instrument.
+ * @param strings The strings at their posed place.
+ * @param at The place on the target `fingerboard`: 0 at the nut, 1 at the end.
+ * @param roll The roll, in radians.
+ * @param out The hand. The function turns it in place.
+ * @returns `out`.
+ */
+function rollOnNeck(
+  rig: RigPoints,
+  place: InstrumentPlace,
+  strings: StringsPlace,
+  at: number,
+  roll: number,
+  out: StopHand,
+): StopHand {
+  return turnOnNeck(rig, place, strings, at, strings.axis, roll, out);
+}
+
+/**
+ * Turns a hand around an axis through the middle of the neck at a place on the fingerboard.
+ *
+ * @param rig The points of the player.
+ * @param place The place of the instrument.
+ * @param strings The strings at their posed place.
+ * @param at The place on the target `fingerboard`: 0 at the nut, 1 at the end.
+ * @param axis The axis of the turn. It need not be a unit vector.
+ * @param angle The turn, in radians.
+ * @param out The hand. The function turns it in place.
+ * @returns `out`.
+ */
+function turnOnNeck(
+  rig: RigPoints,
+  place: InstrumentPlace,
+  strings: StringsPlace,
+  at: number,
+  axis: Vector3,
+  angle: number,
+  out: StopHand,
+): StopHand {
+  if (angle === 0) {
     return out;
   }
   onInstrument(
@@ -713,7 +763,7 @@ function yawOnNeck(
     .normalize()
     .multiplyScalar(-BOWED_HANDS.neckDepth * neck.length())
     .add(stopPoint);
-  handTurn.setFromAxisAngle(rollAxis.copy(strings.top).normalize(), yaw);
+  handTurn.setFromAxisAngle(rollAxis.copy(axis).normalize(), angle);
   out.wrist.sub(rollPivot).applyQuaternion(handTurn).add(rollPivot);
   out.rotation.premultiply(handTurn);
   return out;
@@ -1230,8 +1280,9 @@ const seenMix = new Quaternion();
  * (`BowedHold.restPawTurnL`), and at the play the turn of the hold (`BowedHold.turnL`). In the
  * move, the paw takes the turn of the play plus the rest difference times `(1 - weight)²`: with
  * the difference times `1 - weight`, the claws of the cat go 2.4 cm into the viola in a lowering.
- * Each value of the grip (the place on the neck, the curl, the tilt, the turn, the gap, and the
- * turn around the top plate) goes from the rest grip to the playing grip of the note, so that the
+ * Each value of the grip (the place on the neck, the curl, the tilt, the turn, the gap, the turn
+ * around the top plate, and the roll around the neck) goes from the rest grip to the playing grip
+ * of the note, so that the
  * neck stays between the palm and the finger block on the way ({@link stopHandAt}). The wrist
  * moves on a
  * line from its rest place to its playing place, plus `4 × weight × (1 - weight)` times
@@ -1343,6 +1394,7 @@ function carryLift(
     MIDDLE_FINGER.stopString + (state.stopString - MIDDLE_FINGER.stopString) * weight;
   stopHandAt(rig, liftPlay, carryStrings, stop, carryGrip, playFinger, mixHand);
   yawOnNeck(rig, liftPlay, carryStrings, stop, hold.restYawL * (1 - weight), mixHand);
+  rollOnNeck(rig, liftPlay, carryStrings, stop, hold.restRollL * (1 - weight), mixHand);
   gripOf(liftPlay, mixHand.wrist, turnedPaw(mixHand.rotation, angle, seenGrip), grip);
 
   // The instrument hangs from the paw that the viewer sees by this grip. With a via, the

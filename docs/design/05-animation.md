@@ -302,8 +302,8 @@ The rest of each family:
   upright on the left thigh, the neck through the closed left paw, and the bow upright at the
   right side (`restHandAt()`, `UPRIGHT_BOW`). In a move, the instrument turns with the left paw as
   one rigid object (`carryLift()`), and the bow tip turns through the front (`BowVia`). Each value
-  of the grip (the place on the neck, the curl, the tilt, the turn, and the gap) goes from the
-  rest grip to the grip of the play (5.3, "Left paw on the neck"), so that the neck stays between
+  of the grip (the place on the neck, the curl, the tilt, the turn, the gap, the turn around the
+  top plate, and the roll around the neck) goes from the rest grip to the grip of the play (5.3, "Left paw on the neck"), so that the neck stays between
   the palm and the finger block on the way. Reason: with a mix of the two paw places, the paw
   went into the neck in the middle of the move. The
   instrument turns the short way from the rest to the play: the scroll stays up, and the body
