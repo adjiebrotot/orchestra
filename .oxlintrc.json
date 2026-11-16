@@ -59,6 +59,7 @@
   ],
   "ignorePatterns": [
     "**/dist",
+    ".vercel/**",
     "**/node_modules",
     "docs/**",
     "tools/oxlint/anti-slop/**",

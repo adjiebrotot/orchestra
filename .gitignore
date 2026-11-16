@@ -40,5 +40,8 @@ reports/
 # The local database of the server: the PGlite folder (design 10.11).
 packages/server/.data/
 
+# The output of tools/vercel-output.ts: the Build Output API folder of Vercel (design 10.11).
+.vercel/
+
 # The local variables of the server (design 10.11). `.env.example` lists each variable.
 .env
