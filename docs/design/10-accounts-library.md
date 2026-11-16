@@ -119,7 +119,8 @@ after it.
 - **Visibility.** The segmented control "Private" and "Public", with one help line for each
   value. A change to "Public" needs the checkbox "I have the right to share this music." and the
   button "Make public", and the help line of "Public" shows above them. A change to "Private"
-  acts at once.
+  acts at once. The dialog keeps its top edge and grows down when the checkbox shows, so that it
+  does not jump.
 - **Link.** A read-only field with the link (10.3) and the button "Copy link" with the status
   line of 2.8. A touch device gets the share sheet of the system (`shareLink()`, 2.2). While the
   piece is private, a line tells that the link opens only for the owner.

@@ -301,6 +301,14 @@ svg.fill {
   width: min(520px, calc(100vw - 32px));
 }
 
+/* The checkbox row of "Public" makes the share dialog higher. The dialog keeps its top edge, so
+   that it grows down and does not jump to a new middle. */
+.share-dialog {
+  --share-top: max(24px, 8dvh);
+  margin-top: var(--share-top);
+  max-height: min(720px, calc(100dvh - var(--share-top) - 24px));
+}
+
 .library-dialog .modal-body p {
   margin: 0;
   font-size: 13px;
