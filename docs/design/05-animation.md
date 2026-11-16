@@ -327,7 +327,10 @@ The rest of each family:
   the lower end beside the thigh and the left paw closed over the neck a little above the upper
   bout. Its left arm swings further out to the side (`RABBIT_HOLD.restArms`, `restGapL`). Reason:
   with the left arm near the side, the violin stood between the knees in front of the body, and
-  the paw floated near the scroll off the fingerboard. Its right paw rests at the top of the right thigh near the hip, with the elbow bent near
+  the paw floated near the scroll off the fingerboard. The paw holds the neck from the outer side,
+  with the back of the paw out and the wrist in line with the forearm (`RABBIT_HOLD.restRollL`,
+  `restPawTurnL`, `restCurlL`). Reason: with the paw turned toward the scroll, the level forearm
+  met a paw that hung down over the neck as a hook. Its right paw rests at the top of the right thigh near the hip, with the elbow bent near
   the side, and holds the bow at the frog with the tip up, out, and forward
   (`RABBIT_HOLD.restArms`, `restBow`). In a move, its bow tip turns to the left through the
   front, below the chin (`restBow.via`). Reason: a seated violinist rests the bow pointing up,

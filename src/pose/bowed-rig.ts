@@ -1727,12 +1727,21 @@ const HIPPO_HOLD = {
  * knees in front of the body. With the bend of 80° of the shorter arm, the longer arm held the
  * violin 15 cm above the lap, and with 49° and 63°, the arm reached forward and held the violin
  * up in front of the chest. The left paw holds the neck at 0.45 of the fingerboard, a little above
- * the upper bout (`restPlace`), with the palm on the edge of the fingerboard (`restGapL`), and
- * turns 45° in the plane of its palm around its contact with the strings (`restPawTurnL`). Thus
- * the paw closes over the neck. With the paw at 0.25 and the palm 1.5 cm off the fingerboard, the
- * paw floated in front of the neck near the scroll. At rest, the left forearm goes 0.6 cm and the
- * paw 0.4 cm into the violin (`pnpm body-clip violinist`, limit 1.4 cm). At 0.35 with a turn of
- * 90°, the wrist lay beside the upper bout: the left forearm went 2.0 cm into the violin at rest.
+ * the upper bout (`restPlace`), from the outer side, as a seated violinist holds the neck: the
+ * back of the paw faces out, the pads face the neck, and the wrist is in line with the forearm.
+ * The rest grip rolls 35° around the neck to the high strings (`restRollL`), turns -20° in the
+ * plane of its palm, down onto the line of the forearm (`restPawTurnL`), curls 75° around the
+ * neck (`restCurlL`), and presses the palm 0.08 H into the edge of the fingerboard (`restGapL`).
+ * Thus the paw bends 7° on its wrist, and the neck stays 3.0 cm from the middle line of the paw
+ * (`scratch/paw-grip-probe.ts`). With the grip turned 45° toward the scroll in the plane of its
+ * palm and no roll, the forearm came across nearly level and the paw bent 76° on its wrist over
+ * the neck, as a hook. With the curl of 60° of the shoulder hold and the palm 0.03 H into the
+ * edge, the paw lay beside the neck, and with a curl of 85° or more, the faces of the paw fold at
+ * rest (`pnpm arm-check violinist`: left folds 16 with 100°, 2 with 75°). With
+ * the paw at 0.25 and the palm 1.5 cm off the fingerboard, the paw floated in front of the neck
+ * near the scroll. At rest, the left forearm keeps out of the violin, and the paw goes 0.3 cm into
+ * it (`pnpm body-clip violinist`, limit 1.4 cm). At 0.35 with a turn of 90°, the wrist lay beside
+ * the upper bout: the left forearm went 2.0 cm into the violin at rest.
  *
  * The right upper arm swings 10° forward and the elbow bends 50° (`restArms`), so that the paw
  * rests at the top of the right thigh near the hip, with the elbow near the side. The paw holds the
@@ -1794,8 +1803,10 @@ const RABBIT_HOLD = {
   },
   poleL: [-0.3, -1, -0.5],
   restPoleL: [-1, -0.9, -0.2],
-  restPawTurnL: 45 * MathUtils.DEG2RAD,
-  restGapL: 0,
+  restCurlL: 75 * MathUtils.DEG2RAD,
+  restPawTurnL: -20 * MathUtils.DEG2RAD,
+  restRollL: 35 * MathUtils.DEG2RAD,
+  restGapL: -0.08,
   liftReach: [0, 0.3, -0.15],
   liftPoleL: [-1, -1.2, 0],
   restBow: {
