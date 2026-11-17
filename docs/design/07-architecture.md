@@ -261,8 +261,9 @@ its static imports and their assets, the MIDI file of the default demo (`DEFAULT
 the chunks of the bodies that the default demo casts. It does not count the audio code, the SF3 files, the development pages, and the other demos. The
 app loads the audio code after the first frame, another demo when the user selects it, the
 note lights at their first use (2.8), the chunk `sheet` at the first use of the sheet music
-(11.6), the chunks of the library at the first show of "Library" or at a `/m/` path (10.10), and
-the chunk `agent` only in a browser with WebMCP (12.6). A file that is gzip data already counts with its own size,
+(11.6), the chunks of the library at the first show of "Library" or at a `/m/` path (10.10), the
+chunk `agent` only in a browser with WebMCP (12.6), and the shaders of the painted look only on a
+page with the query `paint` (4.5). A file that is gzip data already counts with its own size,
 because the host sends it with no second gzip. `--base <ref>` also builds a commit, and prints both totals.
 
 The packed meshes of the bodies are the largest part of the app. Thus each body module

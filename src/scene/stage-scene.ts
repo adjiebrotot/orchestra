@@ -87,6 +87,7 @@ import { createPoseCull, markNeeded } from './pose-cull.ts';
 import type { PoseCull } from './pose-cull.ts';
 import { setBandViewHeight } from './harp-strings.ts';
 import { createSheetMesh } from './sheets.ts';
+import type { PaintShaders } from './paint.ts';
 import { PostPipeline, targetFormatOf } from './post.ts';
 import type { HazeFrame, PostView, TargetFormat } from './post.ts';
 import { FRAME_VIGNETTE, POST_LOOK } from './post.ts';
@@ -132,6 +133,11 @@ interface StageSceneOptions {
    * over the full canvas (design 2.9). The default is true.
    */
   readonly letterbox?: boolean;
+  /**
+   * The painted look of the query `paint` (`scene/paint.ts`, design 4.5), or `null` for the film
+   * look. The default is `null`.
+   */
+  readonly paint?: PaintShaders | null;
 }
 
 /**
@@ -491,6 +497,8 @@ export class StageScene {
   #post: PostPipeline | null = null;
   /** The color format of the targets of the post effects, or `none` for no post effects. */
   readonly #postFormat: TargetFormat;
+  /** The painted look of the post effects, or `null` for the film look (design 4.5). */
+  readonly #paint: PaintShaders | null;
   /** The depth of the scene for the haze of the beam (design 4.5). */
   readonly #beamDepth = new BeamDepth();
   /** The view of the camera of the frame for the cull of the poses, written in each frame. */
@@ -554,6 +562,7 @@ export class StageScene {
     setBodyMapScale(TIER_SETTINGS[options.tier].bodyMapScale);
     this.#reducedMotion = options.reducedMotion;
     this.#letterbox = options.letterbox ?? true;
+    this.#paint = options.paint ?? null;
     this.#devicePixelRatio = options.devicePixelRatio;
     // A GPU with no target of floats renders with no post effects, so its canvas has the MSAA
     // (design 2.6).
@@ -576,7 +585,13 @@ export class StageScene {
       return undefined;
     }
     yield* gradeLutSteps();
-    const post = new PostPipeline(this.#renderer, this.#postFormat, this.#tier, this.#variants);
+    const post = new PostPipeline(
+      this.#renderer,
+      this.#postFormat,
+      this.#tier,
+      this.#variants,
+      this.#paint,
+    );
     const buffer = this.#renderer.getDrawingBufferSize(new Vector2());
     post.setSize(buffer.x, buffer.y);
     this.#post = post;
