@@ -21,7 +21,15 @@
         Hide the controls
       </button>
       <div id="panel-body">
-      <p id="role-name"></p>
+      <div id="panel-head">
+        <button id="role-prev" class="icon-button" type="button" aria-label="Previous role">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>
+        </button>
+        <p id="role-name"></p>
+        <button id="role-next" class="icon-button" type="button" aria-label="Next role">
+          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+        </button>
+      </div>
       <button id="mode" type="button" role="switch" aria-checked="false" aria-label="Rest mode">
         <span data-side="play">Playing</span><span data-side="rest">Resting</span>
       </button>

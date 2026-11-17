@@ -99,9 +99,31 @@ body {
   display: none;
 }
 
+/* The head of the panel: the name of the role between the buttons of the role before and the
+   role after. */
+#panel-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
 #role-name {
+  flex: 1;
+  min-width: 0;
   margin: 0;
+  overflow: hidden;
   font-weight: 600;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.icon-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--target-compact);
+  padding: 0;
 }
 
 #panel {
@@ -361,5 +383,9 @@ pre {
 @media (pointer: coarse) {
   button {
     min-height: 44px;
+  }
+
+  .icon-button {
+    width: 44px;
   }
 }

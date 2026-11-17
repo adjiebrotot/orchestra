@@ -147,7 +147,9 @@ check the real motion and the sound of one role with no MIDI file.
   (`rolesBySpecies()`). The conductor is in the group of the bear, which comes first. A click on
   the title of a group folds or unfolds it, and all groups start unfolded. The panel marks the
   picked role (`aria-current`), and a click on a role picks it. The panel scrolls on its own, and
-  the stage fills the rest of the width.
+  the stage fills the rest of the width. In the panel of the controls, two arrow buttons at the
+  two sides of the role name pick the role before and the role after in the list. The list wraps
+  around at its ends.
 - **Phrase.** `phraseOf()` of `test-page/phrases.ts` gives each instrument a test note list of
   about 8 s: long notes, fast notes, string crossings or changes of the register, and rests.
   `partsFile()` writes it as a MIDI file, and the score rules read it. Thus the sound and the

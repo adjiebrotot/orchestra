@@ -390,6 +390,12 @@ class TestPage {
     window.addEventListener('hashchange', () => {
       this.#pickHash(location.hash);
     });
+    element('#role-prev', HTMLButtonElement).addEventListener('click', () => {
+      this.#stepRole(-1);
+    });
+    element('#role-next', HTMLButtonElement).addEventListener('click', () => {
+      this.#stepRole(1);
+    });
     this.#mode.addEventListener('click', () => {
       this.#setRest(!this.#rest);
     });
@@ -571,6 +577,21 @@ class TestPage {
       console.error(error);
       this.#showStatus(`The role did not build: ${error.message}`);
     });
+  }
+
+  /**
+   * Picks the role before or after the picked role in the list. The list wraps around, so the
+   * role after the last role is the first role.
+   *
+   * @param step -1 for the role before, 1 for the role after.
+   */
+  #stepRole(step: number): void {
+    const count = this.#roles.length;
+    const at = this.#picked ? this.#roles.indexOf(this.#picked) : 0;
+    const role = this.#roles[(((at + step) % count) + count) % count];
+    if (role) {
+      this.#pickId(role.id);
+    }
   }
 
   /**
