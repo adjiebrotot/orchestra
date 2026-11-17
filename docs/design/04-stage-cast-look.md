@@ -1885,9 +1885,14 @@ chin rest, the shoulder rest, and the heel follow the body. With the body parall
 the side view did not read as a violin. Past the heel, the neck and the
 board are as deep as a real neck at the scale of the model (`NECK_RINGS`), so the neck reads thin
 under the left paw, and the paw of the hippo does not go through it. The violin board is thinner,
-with near-vertical sides, and the top of the neck is as wide as its underside
-(`FINGERBOARD.thinUnder`, `FINGERBOARD.sides`). Reason: the dark underside of a sloped side read as
-a gap between the board and the neck. The chin rest of the violin and
+with near-vertical sides, and the top of the neck is as wide as its underside (`FINGERBOARD.violin`,
+`FINGERBOARD.sides`). Reason: the dark underside of a sloped side read as a gap between the board
+and the neck. The top of the violin board lies just under the strings, as on a real violin: the
+strings are low at the nut, higher at the end, and highest over the side of the G string. The neck
+rises with the board (`NECK_LIFT`), so it keeps the depth of a real neck, and the nut does not stand
+as a post over the board. The play targets stay on the strings, so no pose
+changes. The cello and the contrabass keep a lower board, because a higher board put the left paw
+of the hippo deeper into it. The chin rest of the violin and
 the viola is at the left of the tailpiece, on the side of the G string (`CHIN_REST`), because a
 violinist rests the left side of the jaw on it. It is a thin cup in the form of a kidney, as a
 Guarneri chin rest, on a narrow foot near the tail end (`chinRestCup()`). Its outer side follows the

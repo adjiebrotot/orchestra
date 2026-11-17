@@ -580,12 +580,12 @@ function bodyBands(
 /**
  * The fingerboard of the violin model, in meters in the violin axes: a board that is thin at the
  * nut and thicker at the end over the body. The strings stay at `VIOLIN.stringHeight` over the
- * whole length, so the board keeps the height and the end thickness of the earlier box board. The
- * left paw of the hippo goes through the board in a high position, and a top 4 mm higher or a
- * thicker end put it 2.4 cm or 1.9 cm deep in place of 1.5 cm. The board of the violin form has
- * the same top, a higher underside, and near-vertical sides: 4 mm at the edges, as a real ebony
- * board. With the sides of the cello board, the dark underside of the board read as a gap
- * between the board and the neck.
+ * whole length. The board of the cello and the contrabass keeps the height and the end thickness
+ * of the earlier box board, because the left paw of the hippo goes through the board in a high
+ * position, and a top 4 mm higher or a thicker end put it 2.4 cm or 1.9 cm deep in place of
+ * 1.5 cm. The violin form has its own
+ * board ({@link FINGERBOARD.violin}) with near-vertical sides. With the sides of the cello board,
+ * the dark underside of the board read as a gap between the board and the neck.
  */
 export const FINGERBOARD = {
   /** The width at the nut. */
@@ -600,8 +600,22 @@ export const FINGERBOARD = {
   nutUnder: 0.0555,
   /** The height of the underside at the end. */
   endUnder: 0.052,
-  /** The heights of the underside of the violin form at the end and at the nut. */
-  thinUnder: [0.055, 0.056],
+  /**
+   * The board of the violin form, as (at the end, at the nut): the height of the middle of the
+   * top, the height of the underside, and the drop of the edge on the side of the G string (-z)
+   * below the middle of the top. The top lies just under the strings, as on a real violin: at the
+   * scale of a real violin, the strings stand 0.5 mm over the board at the nut, and 3.5 mm (E) to
+   * 5.5 mm (G) at the end. The edge on the side of the G string drops more at the end, so the G
+   * string has more room to swing. The board is 4 mm to 7 mm thick at the edges, and its end
+   * stands 19 mm over the arch. With the top of the board of the cello, the strings stood 11 mm
+   * over the board, and the nut stood as a tall black post over the end of the board. The play
+   * targets stay on the strings, so no target moves.
+   */
+  violin: {
+    top: [0.0644, 0.0666],
+    under: [0.0578, 0.062],
+    bassDrop: [0.0038, 0.0018],
+  },
   /** The half width at the underside of each form, as a part of the half width at the top. */
   sides: { violin: 0.96, cello: 0.72, contrabass: 0.72 },
   /** The drop of the edges below the middle of the top, as the curve of a real fingerboard. */
@@ -629,6 +643,14 @@ const NECK_RINGS: readonly (readonly [x: number, halfWidth: number, bottom: numb
 ];
 
 /**
+ * The rise of the neck of the violin form with its board ({@link FINGERBOARD.violin}): the neck
+ * keeps the depth of a real violin neck under the higher board. The bottom of the neck rises by
+ * the rise of the top of the board, by a share from 0 at the place `from` along the violin to 1
+ * at the place `to`, so that the heel keeps its curve.
+ */
+const NECK_LIFT = { from: 0.252, to: 0.278 } as const;
+
+/**
  * Gives a value of the fingerboard at a place along the violin, between its value at the end
  * over the body and its value at the nut.
  *
@@ -652,8 +674,20 @@ function alongBoard(x: number, atEnd: number, atNut: number): number {
 function boardUnder(x: number, form: StringForm): number {
   const f = FINGERBOARD;
   return form === 'violin'
-    ? alongBoard(x, f.thinUnder[0], f.thinUnder[1])
+    ? alongBoard(x, ...f.violin.under)
     : alongBoard(x, f.endUnder, f.nutUnder);
+}
+
+/**
+ * Gives the height of the middle of the top of the fingerboard at a place along the violin.
+ *
+ * @param x The place along the violin.
+ * @param form The form of the body.
+ * @returns The height.
+ */
+function boardTop(x: number, form: StringForm): number {
+  const f = FINGERBOARD;
+  return form === 'violin' ? alongBoard(x, ...f.violin.top) : alongBoard(x, f.endTop, f.nutTop);
 }
 
 /**
@@ -667,12 +701,13 @@ function boardUnder(x: number, form: StringForm): number {
 function boardRing(x: number, form: StringForm): Vec3[] {
   const f = FINGERBOARD;
   const half = alongBoard(x, f.endWidth, f.nutWidth) / 2;
-  const top = alongBoard(x, f.endTop, f.nutTop);
+  const top = boardTop(x, form);
   const under = boardUnder(x, form);
   const side = f.sides[form];
+  const bassDrop = form === 'violin' ? alongBoard(x, ...f.violin.bassDrop) : f.crown;
   return [
     [x, under, -side * half],
-    [x, top - f.crown, -half],
+    [x, top - bassDrop, -half],
     [x, top, 0],
     [x, top - f.crown, half],
     [x, under, side * half],
@@ -682,8 +717,8 @@ function boardRing(x: number, form: StringForm): Vec3[] {
 /**
  * Makes a ring of the neck: a flat top under the fingerboard, and a round back. On the violin
  * form, the top of the neck is as wide as the underside of the board, so that the sides of the
- * neck go into the sides of the board, and the heel follows the tilt of the body
- * ({@link NECK_SET}).
+ * neck go into the sides of the board, the heel follows the tilt of the body ({@link NECK_SET}),
+ * and the neck rises with the board ({@link NECK_LIFT}).
  *
  * @param ring The ring of {@link NECK_RINGS}.
  * @param form The form of the body.
@@ -693,8 +728,10 @@ function neckRing([x, half, low]: (typeof NECK_RINGS)[number], form: StringForm)
   const [heelStart = 0] = NECK_RINGS[0] ?? [];
   const heel = Math.min(1, Math.max(0, (NECK_SET.heelEnd - x) / (NECK_SET.heelEnd - heelStart)));
   // The heel stays on the back where the back of the contrabass rises toward the neck.
+  const lift = Math.min(1, Math.max(0, (x - NECK_LIFT.from) / (NECK_LIFT.to - NECK_LIFT.from)));
+  const boardRise = boardTop(x, form) - boardTop(x, 'cello');
   const bottom = Math.max(
-    low + heel * tiltRise(form, x),
+    low + heel * tiltRise(form, x) + lift * boardRise,
     backRise(form, x - VIOLIN.bodyLength / 2) + 0.002,
   );
   const top = boardUnder(x, form) + 0.0003;
