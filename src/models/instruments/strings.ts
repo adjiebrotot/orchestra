@@ -1865,19 +1865,22 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
     (nutTop + nutUnder) / 2,
     0,
   ]);
-  // The hollow pegbox with its dark slot, the scroll, and the four pegs across the slot.
+  // The hollow pegbox with its dark slot, the scroll, and the four pegs across the slot. The head
+  // of the violin form rises with the top of its board at the nut, so that the back of the
+  // pegbox stays a little below the back of the neck.
   const sc = SCROLL;
+  const headLift = boardTop(v.nut, form) - boardTop(v.nut, 'cello');
   const hollow = pegbox(v.nut + FINGERBOARD.nutLength);
-  part(hollow.wood, wood, [0, 0, 0]);
-  part(hollow.dark, dark, [0, 0, 0]);
-  part(scrollSpiral(), top, [0, 0, 0]);
+  part(hollow.wood, wood, [0, headLift, 0]);
+  part(hollow.dark, dark, [0, headLift, 0]);
+  part(scrollSpiral(), top, [0, headLift, 0]);
   part(
     cylinder(sc.coreRadius, sc.coreRadius, 2 * sc.coreHalfWidth, 6),
     wood,
-    [sc.center[0], sc.center[1], -sc.coreHalfWidth],
+    [sc.center[0], sc.center[1] + headLift, -sc.coreHalfWidth],
     toQuat(new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), Math.PI / 2)),
   );
-  const pegY = (sc.nutRing[1] + sc.nutRing[2]) / 2;
+  const pegY = (sc.nutRing[1] + sc.nutRing[2]) / 2 + headLift;
   if (bass) {
     addMachines(piece, frame, pegY);
   }

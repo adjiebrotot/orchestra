@@ -1889,8 +1889,8 @@ with near-vertical sides, and the top of the neck is as wide as its underside (`
 `FINGERBOARD.sides`). Reason: the dark underside of a sloped side read as a gap between the board
 and the neck. The top of the violin board lies just under the strings, as on a real violin: the
 strings are low at the nut, higher at the end, and highest over the side of the G string. The neck
-rises with the board (`NECK_LIFT`), so it keeps the depth of a real neck, and the nut does not stand
-as a post over the board. The play targets stay on the strings, so no pose
+and the head rise with the board (`NECK_LIFT`), so the neck keeps the depth of a real neck and the
+nut does not stand as a post over the board. The play targets stay on the strings, so no pose
 changes. The cello and the contrabass keep a lower board, because a higher board put the left paw
 of the hippo deeper into it. The chin rest of the violin and
 the viola is at the left of the tailpiece, on the side of the G string (`CHIN_REST`), because a
