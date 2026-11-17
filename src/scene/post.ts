@@ -30,6 +30,7 @@ import { LENS } from './focus.ts';
 import { cropTarget } from './letterbox.ts';
 import type { UvRect } from './letterbox.ts';
 import { gradeLut } from './grade.ts';
+import type { PaintShaders } from './paint.ts';
 import { compileInto, programsReadySteps, setUniform } from './programs.ts';
 import type { UniformValue } from './programs.ts';
 import type { Focus } from './focus.ts';
@@ -39,8 +40,8 @@ import {
   BLUR_GATHER_FRAGMENT,
   BLUR_PREPARE_FRAGMENT,
   DEPTH_COPY_FRAGMENT,
-  FINAL_FRAGMENT,
   FULL_SCREEN_VERTEX,
+  finalFragment,
 } from './post-shaders.ts';
 import { TIER_SETTINGS } from './quality.ts';
 import type { QualityTier } from './quality.ts';
@@ -404,8 +405,32 @@ interface Targets {
   readonly surfaceRows: WebGLRenderTarget | null;
   /** The contact shade and the floor gloss at half or quarter size, after the blur. */
   readonly surfaceBlur: WebGLRenderTarget | null;
+  /** The targets of the painted look, or `null` with no painted look. */
+  readonly paint: PaintTargets | null;
   /** Each target above, for the crop of each frame and the disposal. */
   readonly all: readonly WebGLRenderTarget[];
+}
+
+/** The targets of the painted look (`scene/paint.ts`). */
+interface PaintTargets {
+  /** The structure tensor of the scene at half size. */
+  readonly tensor: WebGLRenderTarget;
+  /** The structure tensor after its blur, at half size. */
+  readonly tensorBlur: WebGLRenderTarget;
+  /** The painted scene at full size, with the ink in the alpha channel. */
+  readonly brush: WebGLRenderTarget;
+}
+
+/** The pass materials of the painted look (`scene/paint.ts`). */
+interface PaintPasses {
+  /** The shaders and the factors of the look. */
+  readonly shaders: PaintShaders;
+  /** The pass of the structure tensor. */
+  readonly tensor: ShaderMaterial;
+  /** The blur of the structure tensor. */
+  readonly tensorBlur: ShaderMaterial;
+  /** The pass of the brush, the cel tones, and the ink. */
+  readonly brush: ShaderMaterial;
 }
 
 /** The inputs of the depth pass of the depth of field ({@link PostPipeline}). */
@@ -451,6 +476,9 @@ interface TierChange {
  * beam depth + hall ──> [depth 1/2] ──────────^ (only with a shallow focus)    v  v
  *           [scene target] ───────────────────────────────────────────────> final pass ──> canvas
  * ```
+ *
+ * With the painted look (`scene/paint.ts`), the brush pass makes a painted image of the scene
+ * target, and the depth of field and the final pass read that image in place of the scene.
  */
 export class PostPipeline {
   readonly #renderer: WebGLRenderer;
@@ -470,6 +498,8 @@ export class PostPipeline {
   readonly #surfaceRows: ShaderMaterial;
   #surfaceBlur: ShaderMaterial;
   #final: ShaderMaterial;
+  /** The passes of the painted look, or `null` with no painted look (design 4.5). */
+  readonly #paint: PaintPasses | null;
   /** The change of the tier that waits for its programs, or `null` (design 2.6). */
   #change: TierChange | null = null;
   /**
@@ -494,12 +524,21 @@ export class PostPipeline {
    * @param tier The quality tier. It sets the bloom levels and the samples of the blur.
    * @param depth Draws the depth pass of the depth of field with a depth material that writes no
    *   color in place of the material of each mesh (`VariantMaterials.renderDepth()`).
+   * @param paint The painted look of the query `paint` (`scene/paint.ts`), or `null` for the
+   *   film look.
    */
-  constructor(renderer: WebGLRenderer, format: TargetFormat, tier: QualityTier, depth: DepthDraw) {
+  constructor(
+    renderer: WebGLRenderer,
+    format: TargetFormat,
+    tier: QualityTier,
+    depth: DepthDraw,
+    paint: PaintShaders | null = null,
+  ) {
     this.#renderer = renderer;
     this.#format = format;
     this.#tier = tier;
     this.#depth = depth;
+    this.#paint = paint ? createPaintPasses(paint) : null;
     const geometry = new BufferGeometry();
     // One triangle that covers the view.
     geometry.setAttribute(
@@ -537,7 +576,7 @@ export class PostPipeline {
       uTexel: { value: new Vector2() },
       uClamp: { value: new Vector4(0, 0, 1, 1) },
     });
-    const passes = createTierPasses(tier);
+    const passes = createTierPasses(tier, paint);
     this.#blurGather = passes.blurGather;
     this.#surface = passes.surface;
     this.#surfaceBlur = passes.surfaceBlur;
@@ -576,7 +615,7 @@ export class PostPipeline {
     if (tier === this.#tier) {
       return;
     }
-    const passes = createTierPasses(tier);
+    const passes = createTierPasses(tier, this.#paint?.shaders ?? null);
     const steps = this.#compilePassSteps([
       [passes.blurGather, target],
       [passes.surface, target],
@@ -655,12 +694,14 @@ export class PostPipeline {
     const depth = frame.depth;
     const surface = depth ? this.#renderSurface(targets, camera, depth.texture) : null;
     const bloom = this.#renderBloom(targets);
+    // The depth of field and the final pass read the painted image in place of the scene.
+    const image = this.#renderPaint(targets, camera, depth?.texture ?? null) ?? targets.scene;
     const blur = focus.active
-      ? this.#renderBlur(targets, scene, camera, focus, { effects, depth }, view.imageHeight)
+      ? this.#renderBlur(targets, image, scene, camera, focus, { effects, depth }, view.imageHeight)
       : null;
 
     const final = this.#final;
-    setUniform(final.uniforms, 'uScene', targets.scene.texture);
+    setUniform(final.uniforms, 'uScene', image.texture);
     setUniform(final.uniforms, 'uBloom', bloom?.texture ?? null);
     setUniform(final.uniforms, 'uBlur', blur?.texture ?? null);
     setUniform(final.uniforms, 'uBlurOn', blur ? 1 : 0);
@@ -683,7 +724,7 @@ export class PostPipeline {
     this.#setFocus(final, camera, focus, (this.#height / 2) * view.imageHeight);
     setUniform(final.uniforms, 'uAspect', this.#width / this.#height);
     this.#setHaze(final, camera, frame.haze);
-    setUniform(final.uniforms, 'uVignette', frame.vignette);
+    setUniform(final.uniforms, 'uVignette', frame.vignette * (this.#paint?.shaders.vignette ?? 1));
     setUniform(final.uniforms, 'uCinema', view.cinema);
     setUniform(final.uniforms, 'uSeed', grainSeed(timeSec));
     setUniform(final.uniforms, 'uFringe', LENS_FRINGE.shift);
@@ -712,6 +753,7 @@ export class PostPipeline {
    * @returns The steps.
    */
   *compileSteps(target: WebGLRenderTarget): Steps<undefined> {
+    const paint = this.#paint;
     yield* this.#compileEachSteps([
       [this.#bloomPrefilter, target],
       [this.#bloomDown, target],
@@ -722,6 +764,9 @@ export class PostPipeline {
       [this.#surface, target],
       [this.#surfaceRows, target],
       [this.#surfaceBlur, target],
+      ...(paint ? [paint.tensor, paint.tensorBlur, paint.brush] : []).map(
+        (material): PassCompile => [material, target],
+      ),
       [this.#final, null],
     ]);
     return undefined;
@@ -789,6 +834,15 @@ export class PostPipeline {
       ? floatTarget(surfaceWidth, surfaceHeight, 'half')
       : null;
     const surfaceBlur = shade ? floatTarget(surfaceWidth, surfaceHeight, 'half') : null;
+    // The tensor has negative values and the brush has the ink in the alpha channel, so these
+    // targets hold half floats.
+    const paint = this.#paint
+      ? {
+          tensor: floatTarget(halfWidth, halfHeight, 'half'),
+          tensorBlur: floatTarget(halfWidth, halfHeight, 'half'),
+          brush: floatTarget(width, height, 'half'),
+        }
+      : null;
     const all = [
       scene,
       ...bloomDown,
@@ -799,6 +853,9 @@ export class PostPipeline {
       surface,
       surfaceRows,
       surfaceBlur,
+      paint?.tensor ?? null,
+      paint?.tensorBlur ?? null,
+      paint?.brush ?? null,
     ].filter((target) => target !== null);
     return {
       scene,
@@ -810,8 +867,69 @@ export class PostPipeline {
       surface,
       surfaceRows,
       surfaceBlur,
+      paint,
       all,
     };
+  }
+
+  /**
+   * Renders the painted image of the scene (`scene/paint.ts`): the structure tensor at half size,
+   * its blur, and the brush pass at full size.
+   *
+   * @param targets The targets.
+   * @param camera The camera of the frame.
+   * @param depth The depth of the scene at full size, or `null` with no depth pass. The cel tones
+   *   and the ink need it.
+   * @returns The target of the painted image, or `null` with no painted look.
+   */
+  #renderPaint(
+    targets: Targets,
+    camera: PerspectiveCamera,
+    depth: Texture | null,
+  ): WebGLRenderTarget | null {
+    const passes = this.#paint;
+    const to = targets.paint;
+    if (!passes || !to) {
+      return null;
+    }
+    const { scene } = targets;
+    const tensor = passes.tensor;
+    setUniform(tensor.uniforms, 'uSource', scene.texture);
+    setTexel(tensor, scene);
+    setClamp(tensor, 'uClamp', scene);
+    this.#pass(tensor, to.tensor);
+    const tensorBlur = passes.tensorBlur;
+    setUniform(tensorBlur.uniforms, 'uSource', to.tensor.texture);
+    setTexel(tensorBlur, to.tensor);
+    setClamp(tensorBlur, 'uClamp', to.tensor);
+    this.#pass(tensorBlur, to.tensorBlur);
+
+    const brush = passes.brush;
+    const { uniforms } = brush;
+    setUniform(uniforms, 'uSource', scene.texture);
+    setUniform(uniforms, 'uTensor', to.tensorBlur.texture);
+    setUniform(uniforms, 'uSceneDepth', depth);
+    setUniform(uniforms, 'uDepthOn', depth ? 1 : 0);
+    setTexel(brush, scene);
+    setClamp(brush, 'uClamp', scene);
+    setClamp(brush, 'uTensorClamp', to.tensorBlur);
+    setUniform(uniforms, 'uRadius', passes.shaders.radius * this.#height);
+    setUniform(uniforms, 'uNear', camera.near);
+    setUniform(uniforms, 'uFar', camera.far);
+    // The projection gives the height of the image at the distance 1, for the full target.
+    const scale = camera.projectionMatrix.elements[5] ?? 1;
+    setUniform(uniforms, 'uPixelAngle', 2 / (scale * this.#height));
+    setUniform(
+      uniforms,
+      'uLine',
+      Math.max(1, Math.round((passes.shaders.line * this.#height) / 1080)),
+    );
+    const inverse = uniforms['uInverse']?.value;
+    if (inverse instanceof Matrix4) {
+      inverse.multiplyMatrices(camera.matrixWorld, camera.projectionMatrixInverse);
+    }
+    this.#pass(brush, to.brush);
+    return to.brush;
   }
 
   /**
@@ -891,6 +1009,7 @@ export class PostPipeline {
    * the soft image.
    *
    * @param targets The targets.
+   * @param image The image of the scene: the scene target, or the painted image.
    * @param scene The scene.
    * @param camera The camera.
    * @param focus The focus of the frame.
@@ -900,6 +1019,7 @@ export class PostPipeline {
    */
   #renderBlur(
     targets: Targets,
+    image: WebGLRenderTarget,
     scene: Scene,
     camera: PerspectiveCamera,
     focus: Focus,
@@ -913,8 +1033,8 @@ export class PostPipeline {
     this.#renderDepth(depth, scene, camera, sources);
     const pixelsPerBlur = (blurPrepare.height / 2) * imageHeight;
     const prepare = this.#blurPrepare;
-    setUniform(prepare.uniforms, 'uColor', targets.scene.texture);
-    setClamp(prepare, 'uClamp', targets.scene);
+    setUniform(prepare.uniforms, 'uColor', image.texture);
+    setClamp(prepare, 'uClamp', image);
     this.#setFocus(prepare, camera, focus, pixelsPerBlur);
     this.#pass(prepare, blurPrepare);
     const gather = this.#blurGather;
@@ -1024,7 +1144,8 @@ export class PostPipeline {
     setUniform(material.uniforms, 'uNear', camera.near);
     setUniform(material.uniforms, 'uFar', camera.far);
     setUniform(material.uniforms, 'uFocus', focus.distance);
-    setUniform(material.uniforms, 'uBlurScale', focus.scale);
+    // A painted background stays almost sharp, so the painted look has a smaller blur.
+    setUniform(material.uniforms, 'uBlurScale', focus.scale * (this.#paint?.shaders.focus ?? 1));
     setUniform(material.uniforms, 'uPixelsPerBlur', pixelsPerBlur);
   }
 
@@ -1132,21 +1253,62 @@ function createSurfaceBlur(tier: QualityTier): ShaderMaterial {
 }
 
 /**
+ * Creates the passes of the painted look (`scene/paint.ts`).
+ *
+ * @param shaders The shaders and the factors of the look.
+ * @returns The materials.
+ */
+function createPaintPasses(shaders: PaintShaders): PaintPasses {
+  const source = () => ({
+    uSource: { value: null },
+    uTexel: { value: new Vector2() },
+    uClamp: { value: new Vector4(0, 0, 1, 1) },
+  });
+  return {
+    shaders,
+    tensor: passMaterial(shaders.tensor, source()),
+    tensorBlur: passMaterial(shaders.tensorBlur, source()),
+    brush: passMaterial(
+      shaders.brush,
+      {
+        ...source(),
+        uTensor: { value: null },
+        uTensorClamp: { value: new Vector4(0, 0, 1, 1) },
+        uSceneDepth: { value: null },
+        uDepthOn: { value: 0 },
+        uRadius: { value: 1 },
+        uNear: { value: 0.1 },
+        uFar: { value: 100 },
+        uPixelAngle: { value: 0.001 },
+        uLine: { value: 1 },
+        uInverse: { value: new Matrix4() },
+      },
+      { ...shaders.defines },
+    ),
+  };
+}
+
+/**
  * Creates the final pass of a tier, which draws to the canvas.
  *
  * @param tier The quality tier.
+ * @param paint The painted look, or `null` for the film look. The painted look has no lens
+ *   fringe and no film grain, because a painting has no lens and no film.
  * @returns The material.
  */
-function createFinal(tier: QualityTier): ShaderMaterial {
+function createFinal(tier: QualityTier, paint: PaintShaders | null): ShaderMaterial {
   const settings = TIER_SETTINGS[tier];
   const defines: Record<string, number> = {};
+  if (paint) {
+    defines['PAINT'] = 1;
+  }
   if (settings.bloomLevels > 0) {
     defines['BLOOM'] = 1;
   }
   if (settings.blurSamples > 0) {
     defines['DEPTH_OF_FIELD'] = 1;
   }
-  if (settings.lensFringe) {
+  if (settings.lensFringe && !paint) {
     defines['LENS_FRINGE'] = 1;
   }
   if (settings.contactSamples > 0 || settings.floorGloss) {
@@ -1157,7 +1319,7 @@ function createFinal(tier: QualityTier): ShaderMaterial {
   }
   const look = POST_LOOK;
   const material = passMaterial(
-    FINAL_FRAGMENT,
+    finalFragment(paint?.final),
     {
       uFrame: { value: new Vector4(0, 0, 1, 1) },
       uHalfClamp: { value: new Vector4(0, 0, 1, 1) },
@@ -1168,7 +1330,7 @@ function createFinal(tier: QualityTier): ShaderMaterial {
       uSurface: { value: null },
       uSurfaceOn: { value: 0 },
       uSurfaceClamp: { value: new Vector4(0, 0, 1, 1) },
-      uBloomStrength: { value: look.bloomStrength },
+      uBloomStrength: { value: look.bloomStrength * (paint?.glow ?? 1) },
       uHalation: { value: new Vector3(...look.halation) },
       uSceneDepth: { value: null },
       uHazeOn: { value: 0 },
@@ -1183,7 +1345,7 @@ function createFinal(tier: QualityTier): ShaderMaterial {
       uCinema: { value: 0 },
       // The fall does not change, so no frame sets it.
       uFrameVignette: { value: new Vector2(...FRAME_VIGNETTE.fall) },
-      uGrain: { value: look.grain },
+      uGrain: { value: paint ? 0 : look.grain },
       uSeed: { value: 0 },
       uFringe: { value: LENS_FRINGE.shift },
       ...focusUniforms(),
@@ -1199,13 +1361,14 @@ function createFinal(tier: QualityTier): ShaderMaterial {
  * Creates the pass materials whose programs change with the tier.
  *
  * @param tier The quality tier.
+ * @param paint The painted look, or `null` for the film look.
  * @returns The materials.
  */
-function createTierPasses(tier: QualityTier): TierPasses {
+function createTierPasses(tier: QualityTier, paint: PaintShaders | null): TierPasses {
   return {
     blurGather: createBlurGather(tier),
     surface: createSurface(tier),
     surfaceBlur: createSurfaceBlur(tier),
-    final: createFinal(tier),
+    final: createFinal(tier, paint),
   };
 }
