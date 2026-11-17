@@ -445,6 +445,11 @@ pre {
   outline-offset: 2px;
 }
 
+/* A button that a click focused shows no focus ring after a key of the page (design 2.4). */
+[data-pointer-focus]:focus-visible {
+  outline: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   button,
   #roles {
