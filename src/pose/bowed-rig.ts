@@ -1373,8 +1373,10 @@ export const BOWED_HOLDS = {
  * middle, the bow tip points to the left, to the front,
  * and a little down, (-0.8, -0.2, -0.6), with the hair back and down, (0, -0.5, 1), and the grip
  * moves 0.5 H out,
- * 0.3 H up, and 0.15 H to the front (`restBow.via`), so that the stick comes to the strings from
+ * 0.5 H up, and 0.15 H to the front (`restBow.via`), so that the stick comes to the strings from
  * the left, below the chin, and the bow arm passes outside the round belly and the viola. With
+ * the short paw turn of the left paw, a grip 0.3 H up put the stick 0.7 cm into the viola body
+ * for 0.1 s in one lowering of 102 (`pnpm carry-check violist`), and this grip gives 0 moves. With
  * the tip forward and a little out and up, (0.4, 0.3, -1), the bow stood up in front of the left
  * cheek in the last quarter of the lift and in the first half of the lowering, 0.9 cm from the
  * left eye in the front view. With this via, the stick keeps 15.8 cm off the eyes in that view
@@ -1469,7 +1471,7 @@ const CAT_HOLD = {
     lap: { along: 0.6, offset: [0.3, 0.3, -0.2] },
     tip: [0.15, 1, -0.45],
     hair: [0, 0, -1],
-    via: { tip: [-0.8, -0.2, -0.6], hair: [0, -0.5, 1], reach: [0.5, 0.3, -0.15] },
+    via: { tip: [-0.8, -0.2, -0.6], hair: [0, -0.5, 1], reach: [0.5, 0.5, -0.15] },
   },
   standBow: HANGING_BOW,
 } as const satisfies BowedHold;
