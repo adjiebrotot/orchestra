@@ -1096,15 +1096,16 @@ const CHIN_REST = {
   /**
    * The two metal barrels of the clamp on the rib near the tail end, under the outer side of the
    * cup, as on a chin rest with a side mount: the place of each along the violin and across, on
-   * the edge of the body, then the radius, the bottom, and the top. The barrels go from under the
-   * edge of the back to the underside of the cup. They stay off the middle of the tail end, so
-   * that the rest place beside the thigh (design 5.2) does not put them into the body.
+   * the edge of the body, then the radius, the bottom, and the top. The barrels go from just above
+   * the edge of the back to the underside of the cup, so that the edge hides their bottom ends in
+   * a side view. They stay off the middle of the tail end, so that the rest place beside the thigh
+   * (design 5.2) does not put them into the body.
    */
   barrels: [
     [0.0098, -0.03],
     [0.0135, -0.04],
   ],
-  barrel: [0.0012, 0.004, 0.049],
+  barrel: [0.0012, 0.0065, 0.049],
 } as const;
 
 /**
