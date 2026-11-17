@@ -1,5 +1,6 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
+import { smoothstep } from '../math.ts';
 import type { PlayerModel } from '../models/player.ts';
 import { boneIndex } from '../models/rig.ts';
 import type { SpeciesId } from '../models/species.ts';
@@ -123,8 +124,8 @@ export interface WindHold {
    * of a seated player from the top of its left thigh (on the thigh, or on the top of the haunch
    * near the hip, as for the tan fox), the side of the palm, and the direction of the fingers. The
    * left arm of a standing player hangs (`hangingArm()`). The lift and the lowering move the left
-   * paw between its rest place and its grip by the weight of the playing pose, the weight that
-   * also moves the instrument, with the arc of the paw. `null` keeps the left palm on its grip,
+   * paw between its rest place and its grip in the step of {@link WindHold.gripStep}, with the arc
+   * of the paw. `null` keeps the left palm on its grip,
    * also in the rest pose.
    */
   readonly restFreeL: FreePaw | null;
@@ -188,10 +189,10 @@ export interface WindHold {
   readonly gripShiftR: Vec3;
   /**
    * The move of the grip of the left palm in the rest pose, as {@link WindHold.gripShiftL}, or
-   * `null` for the move of the playing pose. The lift and the lowering slide the paw along the
-   * tube between the two grips, by the weight of the playing pose, so that a paw can hold the
-   * upper end of an instrument that rests low, such as the barrel of a clarinet with its bell on
-   * the seat.
+   * `null` for the move of the playing pose. The lift and the lowering move the paw between the two
+   * grips in the step of {@link WindHold.gripStep}, at the rest end of the move. A paw that holds
+   * at rest and in the play keeps the grip of the play where it reaches it, because the instrument
+   * then slides through the paw.
    */
   readonly restGripShiftL: Vec3 | null;
   /** The move of the grip of the right palm in the rest pose, as {@link WindHold.restGripShiftL}. */
@@ -221,6 +222,17 @@ export interface WindHold {
    * the tube then turns over in one frame. `false` slides each grip on a straight line.
    */
   readonly gripAround: boolean;
+  /**
+   * The weight of the playing pose at which a paw ends each change of its grip in the lift, and
+   * from which it starts it in the lowering ({@link gripStep}): the free left paw comes from its
+   * rest place onto its grip ({@link WindHold.restFreeL}), and a paw with another rest grip
+   * ({@link WindHold.restGripShiftL}) moves to its grip of the play. The instrument then rides in
+   * the closed paws over the rest of the move, as a real player first takes the instrument in
+   * both hands and then lifts it to the mouth. With the whole weight, the free paw came to the
+   * moving tube slowly and closed on it only at the end of the lift, and a held tube slid through
+   * the paw over the whole move. A value above 0, up to 1.
+   */
+  readonly gripStep: number;
 }
 
 /** The side of a paw that faces its tube (`WindHold.faceTube`). */
@@ -231,8 +243,8 @@ export interface FreePaw extends LapHand {
   /**
    * The move of the wrist away from the straight line from its rest place to its grip, at the
    * middle of the lift and the lowering, in head heights: out to the left, up, and forward. The
-   * move grows and shrinks with `4 w (1 - w)` of the weight `w` of the playing pose, so that the
-   * paw passes in front of a round belly.
+   * move grows and shrinks with `4 s (1 - s)` of the share `s` of the grip step
+   * (`WindHold.gripStep`), so that the paw passes in front of a round belly.
    */
   readonly arc: Vec3;
   /**
@@ -292,6 +304,7 @@ const WOODWIND = {
   restAim: 0,
   gripCurl: null,
   gripAround: false,
+  gripStep: 0.3,
 } as const satisfies WindHold;
 
 /**
@@ -2020,16 +2033,29 @@ function curlOf(closed: number, weight: number, grip: number | null): number {
  * (`WindHold.restFreeL`). At rest, the empty paw is relaxed and half open
  * ({@link WIND_BODY.curlOpen}), as the free hand of a real player lies open on the thigh or hangs
  * beside it (`docs/reference/wind-technique.md` 3). The paw closes to the curl of its grip by the
- * square of the weight, so that it stays open in the air and closes when it comes to the tube.
+ * square of the share of its grip step, so that it stays open in the air and closes when it comes to the tube.
  * With the grip curl at each weight, the empty paw was a fist with no tube in it.
  *
  * @param play The curl of the paw on its grip in the playing pose ({@link curlOf} at the weight 1).
- * @param weight The weight of the playing pose.
+ * @param step The share of the grip step ({@link gripStep}).
  * @returns The curl angle.
  */
-function freeCurlOf(play: number, weight: number): number {
+function freeCurlOf(play: number, step: number): number {
   const open = WIND_BODY.curlOpen;
-  return open + (play - open) * weight * weight;
+  return open + (play - open) * step * step;
+}
+
+/**
+ * Gives the share of the change of a grip at a weight of the playing pose
+ * ({@link WindHold.gripStep}): 0 at rest, 1 from the weight of the step, with an ease at both
+ * ends. A pose reads only the weight, so the step takes the same frames at each seek.
+ *
+ * @param hold The hold.
+ * @param weight The eased weight of the playing pose: 0 is the rest pose.
+ * @returns The share, from 0 to 1.
+ */
+function gripStep(hold: WindHold, weight: number): number {
+  return smoothstep(weight / hold.gripStep);
 }
 
 const local = new Quaternion();
@@ -2277,7 +2303,7 @@ function handOnGrip(
 
 /**
  * Writes one arm and its fingers on the grip of the instrument. A paw that is free in the rest pose
- * moves from its rest place to its grip by the weight of the playing pose.
+ * moves from its rest place to its grip in the grip step ({@link gripStep}).
  *
  * @param rig The points of the player.
  * @param side The side of the body.
@@ -2301,31 +2327,33 @@ function poseSide(
   rotations: Float32Array,
 ): void {
   const { chest, root } = frames;
+  // Each change of the grip takes a short step at the rest end of the move (`gripStep`).
+  const step = gripStep(rig.hold, weight);
   restGrip.fromArray(side.restGrip);
   playGrip.fromArray(side.grip);
   if (rig.hold.gripAround) {
-    aroundTube(restGrip, playGrip, side.tube, weight, grip);
+    aroundTube(restGrip, playGrip, side.tube, step, grip);
   } else {
-    grip.lerpVectors(restGrip, playGrip, weight);
+    grip.lerpVectors(restGrip, playGrip, step);
   }
   if (side.onSlide) {
     grip.add(slide);
   }
   grip.sub(pivotBind.fromArray(rig.pivot)).applyQuaternion(rotation).add(pivot);
   poseShoulder(side.arm, chest, rig.chestBind, turn, shoulder);
-  // A paw that leaves its grip at rest takes the aim and the roll of its grip by the weight of
-  // the playing pose alone, so that it faces its tube in the play and keeps the aim and the roll
+  // A paw that leaves its grip at rest takes the aim and the roll of its grip by the grip step
+  // alone, so that it faces its tube in the play and keeps the aim and the roll
   // of its shoulder at rest: with the roll of the grip at rest, the mix from its rest paw flips to
   // the other side of its forearm in the middle of the move. With no roll in the play, the left
   // flute paw of the tan fox points at the flute from below and misses it.
   // The share of the aim and the roll of the play: a hold can keep them in the rest pose.
-  const aim = free ? weight : rig.hold.restAim + (1 - rig.hold.restAim) * weight;
+  const aim = free ? step : rig.hold.restAim + (1 - rig.hold.restAim) * step;
   handOnGrip(rig, side, shoulder, grip, aim, hand);
   const wrist = grip.sub(palm.fromArray(side.arm.palm).applyQuaternion(hand));
 
-  // In the playing pose, the paw is on its grip with no mix, so that the pose is the pose of the
-  // grip with no free paw.
-  if (free && weight < 1) {
+  // From the end of the step, the paw is on its grip with no mix, so that the instrument rides in
+  // the closed paw, and the play has the pose of the grip with no free paw.
+  if (free && step < 1) {
     // A paw on the thigh follows the root, and a hanging arm follows its shoulder.
     if (free.kind === 'lap') {
       posePoint(root, ORIGIN, free.wrist, restWrist);
@@ -2341,20 +2369,20 @@ function poseSide(
         restHand.multiply(rollTurn.fromArray(free.roll));
       }
     }
-    wrist.lerpVectors(restWrist, wrist, weight);
+    wrist.lerpVectors(restWrist, wrist, step);
     wrist.add(
       arcMove
         .fromArray(free.arc)
         .applyQuaternion(root.rotation)
-        .multiplyScalar(4 * weight * (1 - weight)),
+        .multiplyScalar(4 * step * (1 - step)),
     );
     if (free.moveReach !== null) {
-      keepMoveBend(side.arm, shoulder.position, free.moveReach, weight, wrist);
+      keepMoveBend(side.arm, shoulder.position, free.moveReach, step, wrist);
     }
     if (rig.hold.roundArms !== null) {
-      keepBent(side.arm, shoulder.position, weight, wrist);
+      keepBent(side.arm, shoulder.position, step, wrist);
     }
-    mixRotation(restHand, hand, weight, hand);
+    mixRotation(restHand, hand, step, hand);
   }
 
   writeArm({ arm: side.arm, shoulder, wrist, hand, pole }, chest.rotation, rotations);
@@ -2485,7 +2513,7 @@ interface WindGrip {
  * Gives the posed grips of a wind player and the shoulder joints that reach them, with the chest
  * in its bind pose (design 4.6, 5.3). The arm reaches a grip when the distance from the joint to
  * the grip is at most the length of the arm. The grip of each palm mixes its rest grip and its grip
- * of the play by the weight ({@link WindHold.restGripShiftL}). `pnpm hold-reach --instrument flute`
+ * of the play by the grip step ({@link WindHold.restGripShiftL}, {@link gripStep}). `pnpm hold-reach --instrument flute`
  * reads it.
  *
  * @param rig The points of the player.
@@ -2497,7 +2525,7 @@ export function windGrips(rig: WindRig, weight: number): Readonly<Record<'L' | '
   placeWind(rig, chest, weight);
   const side = (s: WindSide, turn: Quaternion): WindGrip => {
     const at = new Vector3()
-      .lerpVectors(new Vector3(...s.restGrip), new Vector3(...s.grip), weight)
+      .lerpVectors(new Vector3(...s.restGrip), new Vector3(...s.grip), gripStep(rig.hold, weight))
       .sub(new Vector3(...rig.pivot))
       .applyQuaternion(rotation)
       .add(pivot);
@@ -2548,7 +2576,7 @@ export function poseWind(
   const { freeL } = rig;
   const gripL = hold.gripCurl?.[0] ?? null;
   const left = freeL
-    ? freeCurlOf(curlOf(state.fingersL, 1, gripL), weight)
+    ? freeCurlOf(curlOf(state.fingersL, 1, gripL), gripStep(hold, weight))
     : curlOf(state.fingersL, weight, gripL);
   const restPoleL = freeL?.kind === 'hang' ? freeL.hang.pole : rig.restPoleL;
   const poleL = mixPole(restPoleL, hold.poleL, weight);

@@ -281,6 +281,13 @@ count-in (5.4, 6.5), and lower them when the hold of `transport.holdSec` after a
   a few frames where the path comes back into the reach. On the red fox, the bow elbow and the
   carrying left elbow went straight in each move, and the free left flute paw of the tan fox
   folded its elbow in one frame. No source gives the arm path of the lift (strings 3.2).
+- **Grips in the moves.** In a wind move, each paw that holds the instrument at rest and in the
+  play keeps one grip on it, so the instrument rides in the closed paw. A paw that changes its
+  grip does it in a short step at the rest end of the move (`WindHold.gripStep`, `gripStep()` of
+  `pose/winds.ts`). The free left paw comes onto its grip at the start of the lift, and leaves it
+  at the end of the lowering. Reason: a real player takes the instrument in both hands before the
+  lift (winds 2.4, 3). With the whole weight of the move, the free paw closed on the moving tube
+  only at the end of the lift, and the clarinet slid 16 cm through the right paw of the wolf.
 - **Seated posture.** Each seated player sits tall off the chair back, with the hips above the
   knees, vertical shins, and the soles flat, as real seated string players sit: "The main point
   is that your hips are higher than your knees" (violinist.com, discussion 9372). The seat stays
@@ -431,7 +438,7 @@ The rest of each family:
   nearest to its bind (`restFreeL.palm`, `fingers`). Reason: the left paw turn of the fox chain
   fits the violin, so a paw that faced the body bent at the wrist and twisted on its forearm.
   A free paw is relaxed and half open at rest (`WIND_BODY.curlOpen`), and it closes to its grip
-  curl by the square of the weight of the playing pose (`freeCurlOf()`). Reason: with the grip
+  curl by the square of the share of its grip step (`freeCurlOf()`). Reason: with the grip
   curl at each weight, the empty paw was a fist with no tube in it.
   The panda holds the trombone upright in front of the body, below the mouth,
   with the slide down and a little forward (`PANDA_TROMBONE`), as a seated player holds the slide
