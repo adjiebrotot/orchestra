@@ -630,6 +630,47 @@ function setTubaPipe(species: SpeciesId, text: string): HoldChange {
 }
 
 /**
+ * Changes the bow grip of a species in memory, such as `rabbit.bowGrip=-0.01,-0.04,0.05,40deg`
+ * (`SpeciesParams.bowGrip`, design 4.6): the place of the stick from the middle of the right palm,
+ * in head heights, and its turn. A grip that the species does not give is the grip of the bind
+ * pose of the bow, and the undo removes the new grip again.
+ *
+ * @param species The species, the root of the path.
+ * @param text The place and the turn, as four numbers with commas, in brackets or not.
+ * @returns The change.
+ * @throws Error if the text is not four numbers.
+ */
+function setBowGrip(species: SpeciesId, text: string): HoldChange {
+  const path = `${species}.bowGrip`;
+  const parts = text.replace(/^\[|\]$/g, '').split(',');
+  if (parts.length !== 4) {
+    throw new Error(
+      `The value of ${path} must be four numbers, the place x, y, z and the turn, and it is "${text}".`,
+    );
+  }
+  const [x, y, z, turn] = parts.map((p) => parseNumber(p, path));
+  const value = { at: [x ?? 0, y ?? 0, z ?? 0], turn: turn ?? 0 } as const;
+  const params: SpeciesParams = SPECIES[species];
+  const had = Object.hasOwn(params, 'bowGrip');
+  const old = params.bowGrip;
+  Reflect.set(params, 'bowGrip', value);
+  const textOf = (grip: SpeciesParams['bowGrip']): string =>
+    grip ? `${grip.at.join(',')},${(grip.turn * MathUtils.RAD2DEG).toFixed(1)}deg` : 'bind';
+  return {
+    undo: () => {
+      if (had) {
+        Reflect.set(params, 'bowGrip', old);
+      } else {
+        Reflect.deleteProperty(params, 'bowGrip');
+      }
+    },
+    before: textOf(old),
+    after: textOf(value),
+    also: [],
+  };
+}
+
+/**
  * Parses one number of a `--set` value. A number with the unit `deg` is an angle in degrees, and
  * the hold gets it in radians.
  *
@@ -746,8 +787,9 @@ function copyPath(hold: object, keys: readonly string[]): PathCopy {
  * `violin.restBow.lap.along`, changes the shared object, and gives the other paths that it moves
  * too, such as `viola.restBow.lap.along`. A path with the id of a species as the root changes a
  * scale of an instrument of the species ({@link setScale}), such as `mouse.oboeScale=0.8`, or the
- * form of its cymbals ({@link setCymbalForm}), such as `badger.cymbalForm=suspended`, or the
- * lead pipe of its tuba ({@link setTubaPipe}), such as `rhino.tubaPipe=0.25,0.1`.
+ * form of its cymbals ({@link setCymbalForm}), such as `badger.cymbalForm=suspended`, the
+ * lead pipe of its tuba ({@link setTubaPipe}), such as `rhino.tubaPipe=0.25,0.1`, or its bow grip
+ * ({@link setBowGrip}), such as `rabbit.bowGrip=-0.01,-0.04,0.05,40deg`.
  *
  * @param change The change, as `<path>=<value>`.
  * @returns A function that puts the old value back, the texts of the old and the new value, and
@@ -765,6 +807,9 @@ export function setHold(change: string): HoldChange {
   if (isSpeciesId(first)) {
     if (keys.length === 1 && keys[0] === 'tubaPipe') {
       return setTubaPipe(first, text);
+    }
+    if (keys.length === 1 && keys[0] === 'bowGrip') {
+      return setBowGrip(first, text);
     }
     return keys.length === 1 && keys[0] === 'cymbalForm'
       ? setCymbalForm(first, text)
