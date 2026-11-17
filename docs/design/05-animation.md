@@ -323,14 +323,14 @@ The rest of each family:
   its hanging wrist, and the right paw the upright bow. Reason: a rest place on the thigh puts the
   upper arms of the recast bodies into the trunk, and the bind elbow keeps the bind overlap of the
   arm root. On the new rabbit body, the lap places at the knees made both arms reach nearly
-  straight forward. The rabbit holds its violin upright at the outer side of the left thigh, with
-  the lower end beside the thigh and the left paw closed over the neck a little above the upper
-  bout. Its left arm swings further out to the side (`RABBIT_HOLD.restArms`, `restGapL`). Reason:
-  with the left arm near the side, the violin stood between the knees in front of the body, and
-  the paw floated near the scroll off the fingerboard. The paw holds the neck from the outer side,
-  with the back of the paw out and the wrist in line with the forearm (`RABBIT_HOLD.restRollL`,
-  `restPawTurnL`, `restCurlL`). Reason: with the paw turned toward the scroll, the level forearm
-  met a paw that hung down over the neck as a hook. Its right paw rests at the top of the right thigh near the hip, with the elbow bent near
+  straight forward. The rabbit stands its violin upright on the lap: the tail end stands on the
+  top of the left thigh, and the scroll leans a little in and forward (`RABBIT_HOLD.rest`). The
+  left arm holds the violin at that place (`BowedHold.restArms` with no left angles, `restPoleL`),
+  while the right paw holds the bow at its hanging wrist. Reason: a seated player rests the violin
+  on the lap (strings 2.9), and at the hanging left wrist, the violin hung beside the thigh. The
+  paw holds the neck from the outer side, with the back of the paw out and the wrist in line with
+  the forearm (`RABBIT_HOLD.restYawL`, `restCurlL`). Reason: with the paw turned toward the scroll,
+  the level forearm met a paw that hung down over the neck as a hook. Its right paw rests at the top of the right thigh near the hip, with the elbow bent near
   the side, and holds the bow at the frog with the tip up, out, and forward
   (`RABBIT_HOLD.restArms`, `restBow`). In a move, its bow tip turns to the left through the
   front, below the chin (`restBow.via`). Reason: a seated violinist rests the bow pointing up,
