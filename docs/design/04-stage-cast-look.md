@@ -1876,7 +1876,13 @@ front of the grip (`SNARE_DRUM.stick`), because the short arms reach the head on
 vertex of a player is below the floor.
 
 **Bowed strings** (`models/instruments/strings.ts`). The strings stay at one height over the board
-(`VIOLIN`), because the holds and the play targets read that height. Past the heel, the neck and the
+(`VIOLIN`), because the holds and the play targets read that height. On the violin and the viola,
+the body tilts against the strings by the neck set (`NECK_SET`), as the neck angle of a real violin.
+The neck end of the body rises toward the strings, and the tail end keeps the place of the chin
+rest. Thus the bridge is as high as a real bridge, the neck stands a little over the top edge, and
+the end of the board stands clear of the arch. The bridge, the tailpiece, the saddle, the foot of the
+chin rest, the shoulder rest, and the heel follow the body. With the body parallel to the strings,
+the side view did not read as a violin. Past the heel, the neck and the
 board are as deep as a real neck at the scale of the model (`NECK_RINGS`), so the neck reads thin
 under the left paw, and the paw of the hippo does not go through it. The violin board is thinner,
 with near-vertical sides, and the top of the neck is as wide as its underside

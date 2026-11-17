@@ -359,6 +359,57 @@ const VIOLIN_LEVELS: readonly BodyLevel[] = [
 ];
 
 /**
+ * The neck set of the violin and the viola: the slope of the body against the strings, and the
+ * place along the violin where the body keeps its height. A real violin has its neck at an angle
+ * to the body, so that the strings stand 33 mm over the top at the bridge and the neck stands
+ * 6 mm to 7 mm over the top edge at the body. The strings, the fingerboard, the neck, and the grips
+ * keep their places, and the body tilts: its neck end rises toward the strings, and its tail end
+ * keeps the place of the chin rest. Thus the bridge is 33 mm high, the neck stands 9 mm over the
+ * top edge, and the end of the fingerboard stands 5 mm clear of the arch, at the scale of a real
+ * violin. With the body parallel to the strings, the bridge was 41 mm high, and the neck stood
+ * 35 mm over the top edge, so the side view did not read as a violin.
+ */
+const NECK_SET = {
+  /** The rise of the body for each meter along the violin: 4.6°. */
+  slope: 0.08,
+  /** The place along the violin where the body keeps its height, under the chin rest. */
+  pivot: 0.0234,
+  /**
+   * The place along the violin where the heel of the neck ends. From the first ring of the neck to
+   * this place, the bottom of the heel rises with the back by a share that falls to 0.
+   */
+  heelEnd: 0.267,
+} as const;
+
+/**
+ * Gives the rise of the body of a bowed string over its height at a place along the violin, by the
+ * {@link NECK_SET}. Only the violin form tilts.
+ *
+ * @param form The form of the body.
+ * @param x The place along the violin, from the tail end.
+ * @returns The rise.
+ */
+function tiltRise(form: StringForm, x: number): number {
+  return form === 'violin' ? (x - NECK_SET.pivot) * NECK_SET.slope : 0;
+}
+
+/**
+ * Moves each corner of a corner list up by the rise of {@link tiltRise}.
+ *
+ * @param corners The corner list.
+ * @param form The form of the body.
+ * @param offset The place along the violin of the origin of the corner list.
+ * @returns The new corner list.
+ */
+function tiltCorners(corners: readonly number[], form: StringForm, offset = 0): number[] {
+  const out = [...corners];
+  for (let i = 0; i + 2 < out.length; i += 3) {
+    out[i + 1] = (out[i + 1] ?? 0) + tiltRise(form, (out[i] ?? 0) + offset);
+  }
+  return out;
+}
+
+/**
  * The outline of the contrabass body, as {@link VIOLIN_OUTLINE}: the shoulders slope down from the
  * neck to the widest point of the upper bout, as on a real double bass, and the upper corners
  * stand out less. The smooth curve stays inside the earlier outline in the same way.
@@ -615,15 +666,21 @@ function boardRing(x: number, form: StringForm): Vec3[] {
 /**
  * Makes a ring of the neck: a flat top under the fingerboard, and a round back. On the violin
  * form, the top of the neck is as wide as the underside of the board, so that the sides of the
- * neck go into the sides of the board.
+ * neck go into the sides of the board, and the heel follows the tilt of the body
+ * ({@link NECK_SET}).
  *
  * @param ring The ring of {@link NECK_RINGS}.
  * @param form The form of the body.
  * @returns The corners, counterclockwise when seen from the nut.
  */
 function neckRing([x, half, low]: (typeof NECK_RINGS)[number], form: StringForm): Vec3[] {
+  const [heelStart = 0] = NECK_RINGS[0] ?? [];
+  const heel = Math.min(1, Math.max(0, (NECK_SET.heelEnd - x) / (NECK_SET.heelEnd - heelStart)));
   // The heel stays on the back where the back of the contrabass rises toward the neck.
-  const bottom = Math.max(low, backRise(form, x - VIOLIN.bodyLength / 2) + 0.002);
+  const bottom = Math.max(
+    low + heel * tiltRise(form, x),
+    backRise(form, x - VIOLIN.bodyLength / 2) + 0.002,
+  );
   const top = boardUnder(x, form) + 0.0003;
   const middle = bottom + 0.55 * (top - bottom);
   const board =
@@ -876,7 +933,8 @@ function pegbox(from: number): PegboxFaces {
  * The rings of the tailpiece, from the end at the edge of the body to the end near the bridge:
  * the place along the violin, the width, the height of the underside, and the thickness. The
  * tailpiece is narrow at the edge, with sides that curve in a little, wide near its round top
- * end, and follows the arch of the top a little above it.
+ * end, and follows the arch of the top a little above it. The heights are before the tilt of the
+ * body ({@link NECK_SET}).
  */
 const TAILPIECE: readonly (readonly [x: number, width: number, under: number, thick: number])[] = [
   [0.001, 0.011, 0.0345, 0.004],
@@ -961,7 +1019,10 @@ const BRIDGE_OUTLINE: readonly OutlinePoint[] = [
   [-0.0105, 0.0095],
 ];
 
-/** The bridge: the height of its feet on the arch, its thickness, and the center of its outline. */
+/**
+ * The bridge: the height of its feet on the arch before the tilt of the body ({@link NECK_SET}),
+ * its thickness, and the center of its outline.
+ */
 const BRIDGE = {
   feet: 0.04,
   thickness: 0.0025,
@@ -1011,6 +1072,7 @@ const CHIN_REST = {
   /**
    * The point of the foot on the top plate, along the violin, up, and across: toward the tail end
    * from the dish, where a real chin rest stands on the edge, and a little inside the top plate.
+   * The height is before the tilt of the body ({@link NECK_SET}).
    */
   foot: [0.01, 0.0325, -0.026],
   /** The scale of the outline at the crest of the rim. */
@@ -1037,6 +1099,8 @@ const CHIN_REST = {
  * @returns 8 triangles for each point of the outline, as one closed surface.
  */
 function chinRestCup(): number[] {
+  const [footX, footY, footZ] = CHIN_REST.foot;
+  const footPoint: Vec3 = [footX, footY + tiltRise('violin', footX), footZ];
   const c = CHIN_REST;
   const [dx, , dz] = c.dish;
   const ring = (scale: number, height: (crest: number) => number): Vec3[] =>
@@ -1054,7 +1118,7 @@ function chinRestCup(): number[] {
   const rim = rings.at(-1) ?? [];
   for (let i = 0; i < c.outline.length; i++) {
     const k = (i + 1) % c.outline.length;
-    corners.push(...c.foot, ...(foot[k] ?? c.foot), ...(foot[i] ?? c.foot));
+    corners.push(...footPoint, ...(foot[k] ?? footPoint), ...(foot[i] ?? footPoint));
     corners.push(...c.dish, ...(rim[i] ?? c.dish), ...(rim[k] ?? c.dish));
   }
   return corners;
@@ -1077,8 +1141,9 @@ const SHOULDER_REST = {
   /**
    * The line of the flat outer face, as points (across, height, width along the violin): the top
    * and the bottom of the foot at the low end, the middle of the bar, and the bottom and the top of
-   * the foot at the high end. The outer face of each foot is a little inside the edge of the top
-   * and the back. The feet are narrower than the bar.
+   * the foot at the high end, before the tilt of the body ({@link NECK_SET}). The outer face of
+   * each foot is a little inside the edge of the top and the back. The feet are narrower than the
+   * bar.
    */
   line: [
     [-0.0635, 0.0075, 0.009],
@@ -1509,7 +1574,7 @@ function addTailEnd(piece: PieceBuilder, frame: Transform, form: StringForm): vo
   const v = VIOLIN;
   const place = (p: Vec3): Vec3 => applyTransform(frame, p);
   const [from, to, height, width] = t.saddle;
-  const edge = t.edge * v.bodyThickness;
+  const edge = t.edge * v.bodyThickness + tiltRise(form, (from + to) / 2);
   piece.add(
     box(to - from, height + 0.001, width),
     dark,
@@ -1716,20 +1781,22 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
 
   // The body: the outline with its corners at each level, with the darker edges (design 4.5,
   // instrument colors).
-  // The contrabass has its own outline and a flat back with a break.
+  // The contrabass has its own outline and a flat back with a break. The body of the violin
+  // form tilts against the strings by the neck set.
   const bass = form === 'contrabass';
   const levels = bass ? BASS_LEVELS : VIOLIN_LEVELS;
   const outline = smoothHalf(bass ? BASS_OUTLINE : VIOLIN_OUTLINE, OUTLINE_POINTS[form]);
   const bands = bodyBands(mirrorOutline(outline), levels, v.bodyThickness);
   const ribTop = RIB_TOP * v.bodyThickness;
+  const center = v.bodyLength / 2;
   const body = {
-    top: breakBack(bands.top, form, ribTop),
-    edge: breakBack(bands.edge, form, ribTop),
+    top: tiltCorners(breakBack(bands.top, form, ribTop), form, center),
+    edge: tiltCorners(breakBack(bands.edge, form, ribTop), form, center),
   };
-  part(body.top, top, [v.bodyLength / 2, 0, 0]);
-  part(body.edge, wood, [v.bodyLength / 2, 0, 0]);
+  part(body.top, top, [center, 0, 0]);
+  part(body.edge, wood, [center, 0, 0]);
   // The f-holes: dark S-shaped stems with round eyes, a little above the arch.
-  const arch = placeCorners(body.top, transform([v.bodyLength / 2, 0, 0]));
+  const arch = placeCorners(body.top, transform([center, 0, 0]));
   part(fHoles(arch), dark, [0, 0, 0]);
   // The neck with its round heel, the fingerboard as a tapered board, and the nut.
   part(sweep(NECK_RINGS.map((ring) => neckRing(ring, form))), wood, [0, 0, 0]);
@@ -1771,12 +1838,13 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
   }
   // The tailpiece, which tapers from its top end to the edge of the body, the saddle, the
   // tailgut and the fine tuners of the upright forms, the chin rest, and the shoulder rest.
-  part(sweep(TAILPIECE.map(tailRing)), dark, [0, 0, 0]);
+  part(tiltCorners(sweep(TAILPIECE.map(tailRing)), form), dark, [0, 0, 0]);
   addTailEnd(piece, frame, form);
   if (!upright) {
     part(chinRestCup(), INSTRUMENT_COLORS.chinRest, [0, 0, 0]);
-    const [radius, bottom, height] = CHIN_REST.barrel;
+    const [radius, low, height] = CHIN_REST.barrel;
     for (const [x, z] of CHIN_REST.barrels) {
+      const bottom = low + tiltRise(form, x);
       piece.add(
         cylinder(radius, radius, height - bottom, 3),
         INSTRUMENT_COLORS.silver,
@@ -1784,7 +1852,7 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
         'metal',
       );
     }
-    part(shoulderRest(), INSTRUMENT_COLORS.shoulderRest, [0, 0, 0]);
+    part(tiltCorners(shoulderRest(), form), INSTRUMENT_COLORS.shoulderRest, [0, 0, 0]);
   }
   // The bridge: a thin plate across the violin, with its feet on the arch.
   const across = new Vector3(0, 0, 1);
@@ -1794,14 +1862,21 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
       new Matrix4().makeBasis(across, along, new Vector3().crossVectors(across, along)),
     ),
   );
+  // The feet rise with the tilt of the body, and the top stays under the strings.
+  const feet = BRIDGE.feet + tiltRise(form, v.bridge);
+  const bridgeTop = Math.max(...BRIDGE_OUTLINE.map(([, y]) => y));
+  const bridgeHeight = (BRIDGE.feet + bridgeTop - feet) / bridgeTop;
   part(
     prism(
-      BRIDGE_OUTLINE.map(([z, y]): OutlinePoint => [z, y - BRIDGE.center]).toReversed(),
+      BRIDGE_OUTLINE.map(([z, y]): OutlinePoint => [
+        z,
+        (y - BRIDGE.center) * bridgeHeight,
+      ]).toReversed(),
       -BRIDGE.thickness / 2,
       BRIDGE.thickness / 2,
     ),
     INSTRUMENT_COLORS.bridge,
-    [v.bridge, BRIDGE.feet + BRIDGE.center, 0],
+    [v.bridge, feet + BRIDGE.center * bridgeHeight, 0],
     bridgeTurn,
   );
   // The four strings, from the end of the tailpiece over the bridge to the nut (design 4.5,
@@ -1813,7 +1888,11 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
   for (let i = 0; i < 4; i++) {
     const share = i / 3 - 0.5;
     const outer = i === 0 || i === 3 ? 0 : 1;
-    const tail: Vec3 = [st.tailEnd[0], st.tailEnd[1] + STRING_SIZE / 2, share * st.tailSpan];
+    const tail: Vec3 = [
+      st.tailEnd[0],
+      st.tailEnd[1] + tiltRise(form, st.tailEnd[0]) + STRING_SIZE / 2,
+      share * st.tailSpan,
+    ];
     const bridge: Vec3 = [
       v.bridge,
       middle - st.bridgeDrop[outer],
