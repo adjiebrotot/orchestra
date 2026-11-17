@@ -739,10 +739,11 @@ changes its trunk, limbs, legs, or tail, its map keeps the colors of the source
 Its chair fits its legs: the shins of its bind stand nearly vertical and the heels are a little up,
 with the toes on the floor. Reason: with flat feet, the chair read too low. The higher eyes
 change the sight pass of the layout (4.5) in five demos. The only form edits are those of the eyes, of the mouth corners, and of the
-front paws. The point edit `paw` makes each front paw shorter and narrower past the wrist joint,
-and the digits a little shorter again past the knuckles (the values are in its README). Reason:
-the paws and the digits of the source read too large in the app. Against the arm, the paw now has
-the length and the width of the paw of the cat of main. Its
+front paws. The point edit `paw` makes each front paw shorter, narrower, and a little thinner
+past the wrist joint, and the digits a little shorter again past the knuckles (the values are in
+its README). Reason: the paws and the digits of the source read too large in the app. The cat
+sheet (`cat-views.png`) sets the size: against the head and the forearm, its paw has about the
+length of the paw of the edit, and it is narrower. Thus the edit takes more width than length. Its
 eyeballs and sockets are smaller than in the source, each ball sits a little deeper, and the skin of
 each upper lid turns down a little over the top of the iris (`assets/models/cat/README.md`, "Eyes").
 Reason: at the source size, each eye opening was about 0.15 of the head width, the ball bulged out
