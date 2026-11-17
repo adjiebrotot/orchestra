@@ -1325,24 +1325,23 @@ export const BOWED_HOLDS = {
  * at 0.6, the wrist end of the forearm went 2.0 cm into the upper bout at rest (0.5 cm at 0.45,
  * `pnpm body-clip violist`, limit 1.5). The left elbow hangs down at the side, a little out and
  * back, (-0.75, -1, 1) (`restPoleL`), so that the forearm comes forward and down to the paw, and
- * the paw twists about 125° on its forearm at rest (`pnpm arm-check violist`, 99° with the old
- * grip): with the elbow out, (-1.4, -1, 0.6), 139°, and with the elbow down, (0, -1, 0.3), 98°,
+ * the paw twists about 115° on its forearm at rest (`pnpm arm-check violist`). With 1 ring step of
+ * the paw turn, it twisted 125° (99° with the old grip), with the elbow out, (-1.4, -1, 0.6),
+ * 139°, and with the elbow down, (0, -1, 0.3), 98°,
  * but the upper arm went 3.9 cm into the belly at rest (1.4 cm with this elbow). With the top plate 45° to the right, the viola
  * showed its rib to the front.
  *
- * In each move, the rest grip turns one full turn around the normal of the top plate
- * (`restYawL` -360°), which the rest pose does not show. The bind paw of the cat is pronated, and
- * its playing grip is far supinated, so from the palm-in rest the twist of the forearm that stays
- * on one side of 180° (`mixTwist()` of `pose/bowed.ts`) turns the paw the long way: the viola left
- * its short arc by about 120° in each move (`pnpm carry-check violist`). With the full turn, the
- * paw turns on the neck in the move, and the viola takes about the way of the old grip, with the
- * scroll up and out: 50° off the short arc (25° with the old grip). A carry via
- * (`carryVia`) kept the viola on its short arc, but the paw then twisted past 180° on its forearm.
- * A rest elbow or a lift elbow changed the arc by 10° at most. A twist the short way, a supination
- * from -125° to -279° from the bind, turns the paw with the viola, 41° off the short arc, but it
- * passes 180°, where the twist bone turns over (`pnpm arm-check violist`: move twist 180°, limit
- * 176). Only a left paw of the rig turned toward supination by about 4 ring steps (`pawTurn`,
- * `pnpm bind-supination cat`: -127°) keeps that twist under 180°.
+ * In each move, the left paw supinates the short way, about 154°, and carries the viola with it,
+ * with no turn of the grip around the normal of the top plate (`restYawL` 0): the viola leaves its
+ * short arc by 41° at most, and the paw and the viola turn in the same sense (`pnpm carry-check
+ * violist`). The left paw of the cat rig turns by 5 ring steps (`pawTurn` of
+ * `tools/blender/hand/cat/params.json`), so the paw twists from 115° at rest to about -40° in the
+ * play, through 0, and the twist of the forearm stays under 180° (`mixTwist()` of
+ * `pose/bowed.ts`). With 1 ring step, the playing grip lay past 180° of supination from the bind:
+ * the paw turned the long way, and the viola left its short arc by about 120°, or, with the grip
+ * turned one full turn around the top plate (`restYawL` -360°), the paw turned on the neck against
+ * the viola. The supination then passed 180°, where the twist bone turns over. A carry via
+ * (`carryVia`) and a rest elbow or a lift elbow did not remove the long way.
  *
  * The grip of the bow rests at the front of the lap, 0.3 H out, 0.3 H up, and 0.2 H to the front
  * at 0.6 of the way to the knee, with the tip a little forward, (0.15, 1, -0.45): 0.4 H up, the
@@ -1363,8 +1362,8 @@ export const BOWED_HOLDS = {
  * moves 0.4 H out, 0.1 H up, and 0.3 H to the front (`liftReach`), the elbow mixes the rest
  * elbow and the play elbow (`liftPoleL` null), and the wrist stays within 0.85 of the arm length
  * from the shoulder (`moveReach`), so that the elbow keeps a bend. The scroll never swings in
- * toward the chest, and the paw twists 125° at most on its forearm (`pnpm arm-check violist`:
- * twist p95 12, forearm twist p95 56). The viola turns 125° with a detour of 50° from the short
+ * toward the chest, and the paw twists 115° at most on its forearm (`pnpm arm-check violist`:
+ * twist p95 12, forearm twist p95 74). The viola turns 125° with a detour of 41° from the short
  * arc (`pnpm carry-check violist`). With the wrist 0.1 H up only, the
  * viola rises close in front of the chest and goes 7.5 cm into the belly in the lift. With no
  * `moveReach`, the left arm goes straight to the front in the middle of the move. With the paw in
@@ -1462,7 +1461,7 @@ const CAT_HOLD = {
   moveReach: 0.85,
   restCurlL: 115 * MathUtils.DEG2RAD,
   restPawTurnL: -30 * MathUtils.DEG2RAD,
-  restYawL: -360 * MathUtils.DEG2RAD,
+  restYawL: 0,
   restRollL: 40 * MathUtils.DEG2RAD,
   restGapL: -0.06,
   liftPoleL: null,

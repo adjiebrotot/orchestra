@@ -479,8 +479,9 @@ The app follows these facts:
   bout from the outer side, as the left hand holds the neck in [73]: the back of the paw faces
   out, the pads face the neck, the fingers close around the front of the neck, and the wrist is
   in line with the forearm (`CAT_HOLD.rest`, `restPlace`, `restRollL`, `restPawTurnL`). The neck
-  stays in the closed paw in the lift and the lowering, and the paw turns once around the top
-  plate on the way (`CAT_HOLD.restYawL`), so that the viola keeps the scroll up and out.
+  stays in the closed paw in the lift and the lowering. The paw supinates the short way and
+  carries the viola with it, with no turn on the neck (`CAT_HOLD.restYawL` 0), so that the scroll
+  rises in one smooth direction.
 
 The app does not follow these facts:
 

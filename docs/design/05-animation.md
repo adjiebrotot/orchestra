@@ -361,13 +361,13 @@ The rest of each family:
   faces in and the line of the paw meets the forearm, and the paw turns down in the plane of its
   palm onto the line of the forearm. Reason: with the rest grip turned around the top plate toward
   the grip of the play, the back of the paw faced in and up, the pads faced out, and the paw bent
-  far on its wrist. In each move, the grip of the cat turns one full turn around the top plate
-  (`CAT_HOLD.restYawL`), and the viola takes about the way of that old grip, with the scroll up
-  and out. Reason: the bind paw of the cat is pronated, and its playing grip is far supinated.
-  From the palm-in rest, the twist of the forearm that stays on one side of 180° (`mixTwist()`)
-  goes the long way, and with no full turn the viola swung about 120° off its short arc. The
-  short way, a supination, passes 180° of twist, where the twist bone turns over. Only a left paw
-  of the cat rig turned toward supination by whole ring steps (`pawTurn`) keeps it under 180°. With the
+  far on its wrist. In each move, the left paw of the cat supinates the short way and carries the
+  viola with it, with no turn of the grip around the top plate (`CAT_HOLD.restYawL` 0), as a
+  violist turns the hand when the viola comes up from the lap. Reason: the bind paw of the cat
+  turns by whole ring steps (4.4), so the twist of the forearm stays under 180° on this way
+  (`mixTwist()`). With a smaller turn, the playing grip lay past 180° from the bind, the paw turned
+  the long way, and the viola swung about 120° off its short arc, or the paw turned one full turn
+  on the neck against the viola. With the
   top plate 45° to the right, the viola showed its rib to the front. With the top plate to the
   left, the viola turns the long way in a move. The rest grip of a carried instrument lies in the reach of the left arm, because
   the instrument hangs from the solved paw from the first frame of a move: a grip out of reach
