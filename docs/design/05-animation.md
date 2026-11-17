@@ -365,7 +365,9 @@ The rest of each family:
   (`CAT_HOLD.restYawL`), and the viola takes about the way of that old grip, with the scroll up
   and out. Reason: the bind paw of the cat is pronated, and its playing grip is far supinated.
   From the palm-in rest, the twist of the forearm that stays on one side of 180° (`mixTwist()`)
-  goes the long way, and with no full turn the viola swung about 120° off its short arc. With the
+  goes the long way, and with no full turn the viola swung about 120° off its short arc. The
+  short way, a supination, passes 180° of twist, where the twist bone turns over. Only a left paw
+  of the cat rig turned toward supination by whole ring steps (`pawTurn`) keeps it under 180°. With the
   top plate 45° to the right, the viola showed its rib to the front. With the top plate to the
   left, the viola turns the long way in a move. The rest grip of a carried instrument lies in the reach of the left arm, because
   the instrument hangs from the solved paw from the first frame of a move: a grip out of reach

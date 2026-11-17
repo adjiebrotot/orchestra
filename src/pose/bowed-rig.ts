@@ -1338,7 +1338,11 @@ export const BOWED_HOLDS = {
  * paw turns on the neck in the move, and the viola takes about the way of the old grip, with the
  * scroll up and out: 50° off the short arc (25° with the old grip). A carry via
  * (`carryVia`) kept the viola on its short arc, but the paw then twisted past 180° on its forearm.
- * A rest elbow or a lift elbow changed the arc by 10° at most.
+ * A rest elbow or a lift elbow changed the arc by 10° at most. A twist the short way, a supination
+ * from -125° to -279° from the bind, turns the paw with the viola, 41° off the short arc, but it
+ * passes 180°, where the twist bone turns over (`pnpm arm-check violist`: move twist 180°, limit
+ * 176). Only a left paw of the rig turned toward supination by about 4 ring steps (`pawTurn`,
+ * `pnpm bind-supination cat`: -127°) keeps that twist under 180°.
  *
  * The grip of the bow rests at the front of the lap, 0.3 H out, 0.3 H up, and 0.2 H to the front
  * at 0.6 of the way to the knee, with the tip a little forward, (0.15, 1, -0.45): 0.4 H up, the
