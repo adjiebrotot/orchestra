@@ -330,9 +330,11 @@ class TestPage {
   readonly #roleButtons = new Map<string, HTMLButtonElement>();
   /** The pause button, which shows the action of its next click. */
   readonly #play = element('#play', HTMLButtonElement);
+  /** The text of the pause button: "Pause" or "Play". */
   readonly #playLabel = element('#play .label', HTMLSpanElement);
   /** The switch of the sound: on while the page plays the sound. */
   readonly #sound = element('#sound', HTMLButtonElement);
+  /** The text of the sound switch: "Sound on" or "Sound off". */
   readonly #soundLabel = element('#sound .label', HTMLSpanElement);
   readonly #time = element('#time', HTMLInputElement);
   readonly #timeValue = element('#time-value', HTMLOutputElement);
@@ -341,6 +343,10 @@ class TestPage {
   readonly #status = element('#status', HTMLParagraphElement);
   /** The switch of rest mode: on in rest mode, off in play mode. */
   readonly #mode = element('#mode', HTMLButtonElement);
+  /** The speed buttons, with the speed in `data-speed`. */
+  readonly #speeds = [...document.querySelectorAll<HTMLButtonElement>('[data-speed]')];
+  /** The buttons of the camera presets, with the name of the preset in `data-view`. */
+  readonly #views = [...document.querySelectorAll<HTMLButtonElement>('[data-view]')];
   /** The shown piece, or `null` before the first build. */
   #piece: Piece | null = null;
   /** The role of the last pick, which a build makes into a piece. */
@@ -400,14 +406,21 @@ class TestPage {
     this.#time.addEventListener('change', () => {
       this.#dragging = false;
     });
-    for (const input of document.querySelectorAll<HTMLInputElement>('input[name="speed"]')) {
-      input.addEventListener('change', () => {
-        this.#setSpeed(Number(input.value));
+    for (const button of this.#speeds) {
+      button.addEventListener('click', () => {
+        this.#setSpeed(Number(button.dataset['speed']));
       });
     }
-    for (const button of document.querySelectorAll<HTMLButtonElement>('[data-view]')) {
+    for (const button of this.#views) {
       button.addEventListener('click', () => {
         this.#showView(button.dataset['view'] ?? 'front');
+      });
+    }
+    // A turn or a zoom of the orbit controls leaves the camera of the preset.
+    const canvas = element('#stage', HTMLCanvasElement);
+    for (const type of ['pointerdown', 'wheel'] as const) {
+      canvas.addEventListener(type, () => {
+        this.#markView(null);
       });
     }
     this.#pickHash(location.hash);
@@ -588,6 +601,7 @@ class TestPage {
     this.#piece = piece;
     this.#time.max = String(piece.score.durationSec);
     this.#view = viewCamera('front', piece.subject);
+    this.#markView('front');
     this.#startLoop(piece);
     this.#showStatus('');
     this.#loadAudio(piece);
@@ -665,6 +679,9 @@ class TestPage {
       return;
     }
     this.#speed = speed;
+    for (const button of this.#speeds) {
+      button.setAttribute('aria-pressed', String(Number(button.dataset['speed']) === speed));
+    }
     this.#silent.setRate(speed);
     this.#audio?.player.setRate(speed);
   }
@@ -779,6 +796,18 @@ class TestPage {
       return;
     }
     this.#view = viewCamera(name, piece.subject);
+    this.#markView(name);
+  }
+
+  /**
+   * Marks the button of the camera preset that the stage shows.
+   *
+   * @param name The name of the preset, or `null` after a turn of the orbit controls.
+   */
+  #markView(name: ViewName | null): void {
+    for (const button of this.#views) {
+      button.setAttribute('aria-pressed', String(button.dataset['view'] === name));
+    }
   }
 
   /**

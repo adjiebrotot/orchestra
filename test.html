@@ -46,19 +46,17 @@
       </div>
       <label for="time">Time <output id="time-value" for="time">0.00 s</output></label>
       <input id="time" type="range" min="0" max="8" step="0.01" value="0" />
-      <fieldset id="speed">
-        <legend>Speed</legend>
-        <label><input type="radio" name="speed" value="0.25" />0.25x</label>
-        <label><input type="radio" name="speed" value="0.5" />0.5x</label>
-        <label><input type="radio" name="speed" value="1" checked />1x</label>
-      </fieldset>
-      <fieldset id="views">
-        <legend>Camera</legend>
-        <button type="button" data-view="front">Front</button>
-        <button type="button" data-view="side">Side</button>
-        <button type="button" data-view="back">Back</button>
-        <button type="button" data-view="close">Close</button>
-      </fieldset>
+      <div id="speed" class="segmented" role="group" aria-label="Speed">
+        <button type="button" data-speed="0.25" aria-pressed="false">0.25×</button>
+        <button type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
+        <button type="button" data-speed="1" aria-pressed="true">1×</button>
+      </div>
+      <div id="views" class="segmented" role="group" aria-label="Camera">
+        <button type="button" data-view="front" aria-pressed="false">Front</button>
+        <button type="button" data-view="side" aria-pressed="false">Side</button>
+        <button type="button" data-view="back" aria-pressed="false">Back</button>
+        <button type="button" data-view="close" aria-pressed="false">Close</button>
+      </div>
       <a id="link" href="#rabbit-violin">Link to this role</a>
       <details>
         <summary>Test notes: start (s), length (s), key</summary>

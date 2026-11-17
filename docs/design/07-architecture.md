@@ -188,7 +188,10 @@ check the real motion and the sound of one role with no MIDI file.
   preset target stays less than 1 m from the default target, and each camera stays outside the
   near limit (`viewCamera()` of `test-page/views.ts`). The presets turn with the side that the
   animal faces (`ViewSubject.turn`), so the front view shows the face of the conductor, who faces
-  the orchestra. The frame moves down by half the bar, because the page has no bar.
+  the orchestra. The frame moves down by half the bar, because the page has no bar. The button
+  of the last preset has the accent color until a turn or a zoom of the orbit controls.
+- **Speed.** One row of segmented buttons sets the speed of the loop and of the sound: 0.25×,
+  0.5×, or 1×. The button of the current speed has the accent color.
 - **Panel.** The panel of the controls floats over the stage, at the right of the role panel. A
   button at its top folds and unfolds the controls. On a screen of 600 px or less, the panel goes
   to the bottom, over the floor, and starts folded, so that it does not cover the animal. The role

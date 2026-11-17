@@ -175,7 +175,6 @@ body {
 }
 
 #panel label,
-#panel legend,
 #panel summary {
   color: var(--text-dim);
 }
@@ -288,35 +287,35 @@ input[type='range'] {
   accent-color: var(--accent);
 }
 
-fieldset {
+/* A row of buttons in one outline, as the segmented buttons of design 2.8. The button of the
+   current speed or camera preset has the accent color. */
+.segmented {
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin: 0;
-  padding: 0;
-  border: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
 }
 
-legend {
-  margin-bottom: 4px;
-  padding: 0;
-}
-
-#speed label {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-height: var(--target-compact);
-  padding-right: 6px;
-  color: var(--text);
-}
-
-#speed input {
-  accent-color: var(--accent);
-}
-
-#views button {
+.segmented button {
   flex: 1;
+  min-width: 0;
+  padding: 0 4px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.segmented button:hover {
+  background: rgba(255, 240, 220, 0.12);
+}
+
+.segmented button + button {
+  border-left: 1px solid var(--line);
+}
+
+.segmented button[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
 }
 
 output {
@@ -360,8 +359,7 @@ pre {
 }
 
 @media (pointer: coarse) {
-  button,
-  #speed label {
+  button {
     min-height: 44px;
   }
 }
