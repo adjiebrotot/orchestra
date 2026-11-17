@@ -142,7 +142,12 @@ const NULL_FIELDS: ReadonlyMap<string, HoldValue> = new Map<string, HoldValue>([
       R: { forward: 0, bend: 0 },
     } satisfies NonNullable<BowedHold['restArms']>,
   ],
-  ['restArms.L', { forward: 0, bend: 0 } satisfies NonNullable<NonNullable<BowedHold['restArms']>['L']>],
+  [
+    'restArms.L',
+    { forward: 0, bend: 0, minOut: 0, extraOut: 0 } satisfies NonNullable<
+      NonNullable<BowedHold['restArms']>['L']
+    >,
+  ],
   [
     'restFreeL',
     {
