@@ -194,8 +194,10 @@ check the real motion and the sound of one role with no MIDI file.
   of the last preset has the accent color until a turn or a zoom of the orbit controls.
 - **Speed.** One row of segmented buttons sets the speed of the loop and of the sound: 0.25×,
   0.5×, or 1×. The button of the current speed has the accent color.
-- **Panel.** The panel of the controls floats over the stage, at the right of the role panel. A
-  button at its top folds and unfolds the controls. On a screen of 600 px or less, the panel goes
+- **Panel.** The panel of the controls floats over the stage, at the right of the role panel. Its
+  head holds the role name with the two arrow buttons, and an icon button in the top right corner
+  folds and unfolds the controls. The folded panel keeps only its head, so the role name and the
+  arrows stay. An empty status line takes no space. On a screen of 600 px or less, the panel goes
   to the bottom, over the floor, and starts folded, so that it does not cover the animal. The role
   panel becomes a drawer there: a button at the top left opens it, and a pick closes it.
 - **Link.** The URL hash names the role and rest mode, such as `/test#rabbit-violin` or

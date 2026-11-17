@@ -921,8 +921,10 @@ function roleDrawer(): void {
 }
 
 /**
- * Lets the button at the top of the panel fold and unfold the controls. On a narrow screen, such
- * as a phone, the panel covers the animal, so it starts folded.
+ * Lets the icon button at the top right of the panel fold and unfold the controls. The folded
+ * panel keeps its head: the role name with the buttons of the role before and the role after,
+ * and the icon button. On a narrow screen, such as a phone, the panel covers the animal, so it
+ * starts folded.
  */
 function foldPanel(): void {
   const toggle = element('#panel-toggle', HTMLButtonElement);
@@ -930,7 +932,9 @@ function foldPanel(): void {
   const show = (open: boolean): void => {
     body.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
-    toggle.textContent = open ? 'Hide the controls' : 'Show the controls';
+    const label = open ? 'Hide the controls' : 'Show the controls';
+    toggle.setAttribute('aria-label', label);
+    toggle.title = label;
   };
   toggle.addEventListener('click', () => {
     show(toggle.getAttribute('aria-expanded') !== 'true');

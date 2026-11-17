@@ -17,10 +17,6 @@
     </button>
     <canvas id="stage"></canvas>
     <form id="panel" aria-label="Test controls">
-      <button id="panel-toggle" type="button" aria-expanded="true" aria-controls="panel-body">
-        Hide the controls
-      </button>
-      <div id="panel-body">
       <div id="panel-head">
         <button id="role-prev" class="icon-button" type="button" aria-label="Previous role">
           <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>
@@ -29,7 +25,25 @@
         <button id="role-next" class="icon-button" type="button" aria-label="Next role">
           <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
         </button>
+        <button
+          id="panel-toggle"
+          class="icon-button"
+          type="button"
+          aria-expanded="true"
+          aria-controls="panel-body"
+          aria-label="Hide the controls"
+        >
+          <svg class="icon when-open" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M3 8h10" />
+          </svg>
+          <svg class="icon when-folded" viewBox="0 0 16 16" aria-hidden="true">
+            <path d="M2 4.5h5M10 4.5h4M2 11.5h2M7 11.5h7" />
+            <circle cx="8.5" cy="4.5" r="1.5" />
+            <circle cx="5.5" cy="11.5" r="1.5" />
+          </svg>
+        </button>
       </div>
+      <div id="panel-body">
       <button id="mode" type="button" role="switch" aria-checked="false" aria-label="Rest mode">
         <span data-side="play">Playing</span><span data-side="rest">Resting</span>
       </button>
