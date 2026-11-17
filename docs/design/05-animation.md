@@ -1346,7 +1346,10 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   baton in each pose, also at rest and in the bow (`batonCurl`), because a conductor keeps the
   baton in the closed hand. Reason: the open rest paw of the Tripo bear showed the baton under
   the tips of its claws. The curl stays below the angle at which the knuckle crease of the Tripo
-  bear folds.
+  bear folds. The baton follows the hand of the player, and the body turns its paw toward the
+  forearm in the plane of the palm (`PAW_TURN`, design 4.4). So each pose keeps the hand of the
+  player near the line of its forearm, or gives the body the opposite bend, so that the visible
+  paw keeps the grip.
 - **Baton line.** In the beat, the baton is a longer line of the forearm, a little in
   ([conductor technique](../reference/conductor-technique.md) 7a). The baton points a little in at
   beat 1 (`batonPivot`), the tip is far enough forward that the arm reaches out (`beatPoint`),
@@ -1357,14 +1360,20 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
 - **Paws of the arm gate.** In the ready gesture the left palm faces in and down, as in the quiet
   place (`readyRoll`), so the left forearm does not twist from the one to the other. In the rest
   pose the arms hang relaxed beside the round belly, a little forward, with a small bend of the
-  elbows and the elbows down and back (`restArm`, `restPoleL`, `restPoleR`). The baton of the
-  hanging paw hangs down beside the leg, a little forward (`restBaton`), as the baton hangs in the
-  relaxed hand of a conductor with the arms down. The paw turns with no twist on its forearm, so
-  the baton comes only near to its direction. In the ready gesture the left paw points level
-  (`readyLift`), so that it waits at the height of the right paw. The ready gesture keeps a loose
-  left fist below the curl at which the knuckle crease folds (`readyCurl`), and a nearly straight
-  arm (`readyReach`). The elbow of a nearly
-  straight hanging arm is ill defined, so the conductor gives it a fixed direction. The search of
+  elbows and the elbows down and back (`restArm`, `restPoleL`, `restPoleR`). The hanging right
+  paw keeps the grip of the play, with the thumb forward, and bends off its forearm toward the
+  little finger (`restBend`). The baton leaves the fist between the thumb and the first finger,
+  and its tip points down and forward in front of the leg. The pose gives the body the opposite
+  bend of the paw (`pawBendR`), because the body turns a paw back to its forearm in the plane of
+  the palm (`PAW_TURN`, design 4.4). The bend fades out with the turn of the paw in the lift.
+  Reason: the forearm of the round bear points forward at rest, so with no bend the baton pointed
+  forward. With the body turn alone, the visible paw lost the bend, and the baton left the fist at
+  the little finger, with its butt out of the palm. A turn of the paw on its forearm with the palm
+  down twisted the skin of the forearm past the stretch limit of the arm gate. In the ready
+  gesture the left paw points level (`readyLift`), so that it waits at the height of the right
+  paw. The ready gesture keeps a loose left fist below the curl at which the knuckle crease folds
+  (`readyCurl`), and a nearly straight arm (`readyReach`). The elbow of a nearly straight hanging
+  arm is ill defined, so the conductor gives it a fixed direction. The search of
   the swing out to the side sees the body only along x, so the rest arm adds an extra swing
   (`restArm.extraOut`). Reason: with the swing of the search alone, both elbows go into the round
   belly, and the full upper arms of the Tripo bear go into the sides of its chest.

@@ -37,8 +37,9 @@ export interface AnimalPose {
   readonly pawTurnR?: number | null;
   /**
    * The bend of the right paw off the line of its forearm, in radians, after the turn of the
-   * retarget toward the forearm (4.4): the bow paw of a hold with `BowedHold.pawBendR` (5.3). A
-   * pose with no value takes 0.
+   * retarget toward the forearm (4.4): the bow paw of a hold with `BowedHold.pawBendR` (5.3), and
+   * the baton paw of the conductor at rest (`CONDUCTOR_HOLD.restBend`, 5.4). A pose with no value
+   * takes 0.
    */
   readonly pawBendR?: number;
   /**

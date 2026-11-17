@@ -83,18 +83,21 @@ export const CONDUCTOR_HOLD = {
    */
   batonCurl: 50 * MathUtils.DEG2RAD,
   /**
-   * In the rest pose (5.2), the baton of the hanging right paw turns toward this direction, in the
-   * model axes: down, in, and a little back. The turn keeps no twist of the paw on its forearm, so
-   * the baton comes only near to it: it hangs down beside the leg, about 17° forward of the
-   * vertical, as the baton hangs in the relaxed hand of a conductor with the arms down. With no
-   * turn, the baton follows the fingers of the hanging paw, and it points out to the side and
-   * forward, past the width of the belly. With the direction (-0.35, -1, 0.2), it pointed 26°
-   * forward. A baton nearer the vertical turned the right wrist 2,794°/s at the start of a lift
-   * while the lift had its own swing of the baton. With the eased turn of the lift
-   * ({@link LIFT_HAND_EASE}), the largest turn is about 400°/s (`pnpm arm-check conductor`, move
-   * turn, limit 3,000).
+   * In the rest pose (5.2), the hanging right paw bends this far off the line of its forearm,
+   * toward the little finger, in the plane of its palm. The baton keeps the grip of the play: its
+   * butt in the heel of the palm, and its stick out between the thumb and the first finger
+   * ({@link BATON_ALONG}). The forearm of the round bear points forward and out at rest
+   * (`restArm`), with the thumb up, so with no bend the baton points forward, about 78° from the
+   * vertical. With the bend, the tip points down and forward, about 49° from the vertical, in
+   * front of the leg. The body turns a paw back to its forearm in the plane of its palm (`PAW_TURN`
+   * of `models/body-rig.ts`), so the pose gives the body the opposite bend (`pawBendR`), and the
+   * visible paw keeps the bend and the grip. The earlier rest bent the paw 70° and let the body
+   * turn it back, so the baton left the fist at the side of the little finger, with its butt out
+   * of the palm. A turn of 45° on the forearm, with the palm down, also pointed the tip down, but
+   * it twisted the skin of the forearm, and the arm gate counted a stretch of 0.36 from the rest
+   * (limit 0.35).
    */
-  restBaton: [-0.35, -1, 0.5],
+  restBend: 35 * MathUtils.DEG2RAD,
   /**
    * The roll of the right paw around the baton from the top up, in radians, positive by the right
    * hand around the direction of the baton. The `palm` of the Tripo bear is the true palm of its
@@ -318,8 +321,6 @@ export interface ConductorRig {
   readonly beatUp: Vec3;
   /** The head height `H` of the bear: the unit of the places of the hands. */
   readonly headHeight: number;
-  /** The unit direction of the baton in the rest pose ({@link CONDUCTOR_HOLD.restBaton}). */
-  readonly restBaton: Vec3;
   /** The unit direction of the left hand in the ready gesture: up and a little outward. */
   readonly readyDirection: Vec3;
   /** The legs, which bend so that the feet stay on the podium when the hips drop. */
@@ -384,7 +385,6 @@ export function conductorRig(model: PlayerModel): ConductorRig {
     beatRight: toVec3(beatRight),
     beatUp: toVec3(beatUp),
     headHeight: h,
-    restBaton: toVec3(new Vector3(...CONDUCTOR_HOLD.restBaton).normalize()),
     readyDirection: [
       -Math.sin(CONDUCTOR_HOLD.readyOut) * Math.cos(CONDUCTOR_HOLD.readyLift),
       Math.sin(CONDUCTOR_HOLD.readyLift),
@@ -466,11 +466,10 @@ const offset = new Vector3();
 const wristBind = new Vector3();
 const wrist = new Vector3();
 const hand = new Quaternion();
-const liftTurn = new Quaternion();
-const liftTwist = new Quaternion();
-const handInverse = new Quaternion();
 const hanging = new Vector3();
 const restHand = new Quaternion();
+/** The bend of the hanging right paw (`restBend`). Each call writes it first. */
+const restBend = new Quaternion();
 const direction = new Vector3();
 const toCue = new Vector3();
 const readyTurn = new Quaternion();
@@ -478,9 +477,6 @@ const pivot = new Vector3();
 const place = new Vector3();
 const fingers = new Vector3();
 const toPlace = new Vector3();
-
-/** The direction of the baton in the rest pose. Each call writes it first. */
-const restBaton = new Vector3();
 const bodyTurn = new Quaternion();
 /** The turn of a clavicle in the rise of the shoulders. Each call writes it first. */
 const shrugTurn = new Quaternion();
@@ -605,6 +601,9 @@ function directionOf(yaw: number, lift: number, out: Vector3): Vector3 {
  * @param state The motion at the song time.
  * @param weight The eased weight of the playing pose: 0 is the rest pose (5.2).
  * @param rotations The rotations of the pose to write.
+ * @returns The bend of the right paw of the body off its forearm, in radians (`pawBendR` of
+ *   `AnimalPose`): the bend of the rest paw ({@link CONDUCTOR_HOLD.restBend}), faded out with the
+ *   turn of the paw in the lift.
  */
 export function poseConductor(
   rig: ConductorRig,
@@ -612,7 +611,7 @@ export function poseConductor(
   state: ConductorState,
   weight: number,
   rotations: Float32Array,
-): void {
+): number {
   const hold = CONDUCTOR_HOLD;
   const chest = frames.chest;
   const { cue } = state;
@@ -628,14 +627,11 @@ export function poseConductor(
   levelOf(right, frames.root);
   hangingWrist(rig.hangR, hangFrame, hanging);
   limitReach(rig.right, right.position, wrist);
-  hangingHand(rig.hangR, hangFrame, restHand);
-  if (weight < 1) {
-    // The baton of the hanging paw points down and a little forward and in.
-    along.fromArray(BATON_ALONG).applyQuaternion(restHand);
-    restBaton.fromArray(rig.restBaton).applyQuaternion(hangFrame.rotation);
-    restHand.multiply(swingOf(restHand, along, restBaton));
-  }
-  mixRotation(restHand, hand, 1 - (1 - weight) ** LIFT_HAND_EASE, hand);
+  // The hanging paw bends toward the little finger, so that the baton points down and forward.
+  restBend.setFromAxisAngle(X_AXIS, -hold.restBend);
+  hangingHand(rig.hangR, hangFrame, restHand).multiply(restBend);
+  const mix = 1 - (1 - weight) ** LIFT_HAND_EASE;
+  mixRotation(restHand, hand, mix, hand);
   writeArm(
     {
       arm: rig.right,
@@ -651,27 +647,8 @@ export function poseConductor(
   writeCurl(rig.right, hold.batonCurl, rotations);
 
   poseLeftHand(rig, frames, state, weight, rotations);
-}
-
-/**
- * Writes the module rotation `liftTurn`: the turn of a paw that turns a direction of the paw
- * toward another direction, in the axes of the paw, with no twist around the line of the forearm
- * (+y). A full twist of about 130° turns the paw past 180° on its forearm, and its twist bone
- * jumps by 180°. Thus the direction comes only near to the target.
- *
- * @param paw The world rotation of the paw.
- * @param from The unit direction of the paw to turn, in the model axes.
- * @param to The unit target direction, in the model axes.
- * @returns `liftTurn`, to multiply onto the rotation of the paw.
- */
-function swingOf(paw: Quaternion, from: Vector3, to: Vector3): Quaternion {
-  liftTurn.setFromUnitVectors(from, to);
-  liftTurn.premultiply(handInverse.copy(paw).invert()).multiply(paw);
-  liftTwist.set(0, liftTurn.y, 0, liftTurn.w).normalize();
-  if (liftTwist.w < 0) {
-    liftTwist.set(0, -liftTwist.y, 0, -liftTwist.w);
-  }
-  return liftTurn.multiply(liftTwist.invert());
+  // The body turns the paw back to its forearm, so the bend of the body keeps the bend of the rest.
+  return -hold.restBend * (1 - mix);
 }
 
 /**

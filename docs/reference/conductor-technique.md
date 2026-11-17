@@ -167,11 +167,14 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   32° off the forearm (median of the play), and nearly all of that angle is inward. A fist of a
   bear paw holds the baton at an angle to the paw, and a baton nearer to straight forward touched
   the desk of the stand after a final chord, so the app does not reach a straight line.
-- **The rest pose.** Before the start and after the bow, the arms hang relaxed beside the body,
-  and the baton hangs down beside the leg, about 17° forward of the vertical
-  (`CONDUCTOR_HOLD.restBaton`), as the closed hand of section 7a hangs with the arm (derived).
-  No source of section 9 gives the rest place. The paw turns with no twist on its forearm, so the
-  baton does not reach the vertical. In the lift, the paw turns early toward the paw of the beat
+- **The rest pose.** Before the start and after the bow, the arms hang relaxed beside the body.
+  The right paw keeps the grip of section 7a: the butt in the palm, and the stick out between the
+  thumb and the first finger (derived). The thumb points forward, and the paw bends off its
+  forearm toward the little finger (`CONDUCTOR_HOLD.restBend`), so that the tip points down and
+  forward, about 49° from the vertical, in front of the leg. No source of section 9 gives the
+  rest place. The pose gives the body the opposite bend of the paw (`pawBendR`), because the body
+  turns a bent paw back to its forearm, and the baton then left the fist at the little finger.
+  In the lift, the bend fades out, and the paw turns early toward the paw of the beat
   (`LIFT_HAND_EASE`), so that the tip points forward and then forward and up, as the baton
   continues the line of the forearm of section 7a (derived).
 - **The left hand (section 2).** The left hand rises open in a crescendo and comes down open in a

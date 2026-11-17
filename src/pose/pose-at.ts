@@ -856,7 +856,7 @@ function poseAnimal(
       } else if (conductor.drop > 0 || conductor.shift !== 0) {
         plantFeet(note.rig.legs, pose.rootOffset, pose.rotations);
       }
-      poseConductor(note.rig, scratch.torso, conductor, arms, pose.rotations);
+      pose.pawBendR = poseConductor(note.rig, scratch.torso, conductor, arms, pose.rotations);
       break;
     }
     default: {
