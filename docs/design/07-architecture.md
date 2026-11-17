@@ -171,8 +171,10 @@ check the real motion and the sound of one role with no MIDI file.
   has the count-in and the lift of the app (5.2). At the end of the phrase, the page seeks to 0.
   A pause holds the pose at its song time, so the time slider shows each moment of the play.
   Until the samples of the `Player` are ready, a song clock with no sound runs the loop
-  (`SilentClock`). The button "Start the sound" makes the `Player` in its click, and the
-  `Player` then plays on from the song time of the clock.
+  (`SilentClock`). The first click on the sound switch makes the `Player`, and the `Player` then
+  plays on from the song time of the clock. Each later click turns the mute on or off. The switch
+  shows "Sound on" or "Sound off" with a speaker icon. The pause button shows the action of its
+  next click, and it has an accent outline while the loop is paused.
 - **Mode.** One switch under the role name shows the two modes, Playing and Resting, and one
   click changes the mode. In play mode, the animal plays the phrase. In rest mode, the page makes
   no sound, and the animal holds the rest pose of its role with its idle motion. Each seat of the

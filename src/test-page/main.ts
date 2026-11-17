@@ -328,8 +328,12 @@ class TestPage {
   readonly #roleName = element('#role-name', HTMLParagraphElement);
   /** The button of each role in the list, by the name of the role. */
   readonly #roleButtons = new Map<string, HTMLButtonElement>();
+  /** The pause button, which shows the action of its next click. */
   readonly #play = element('#play', HTMLButtonElement);
+  readonly #playLabel = element('#play .label', HTMLSpanElement);
+  /** The switch of the sound: on while the page plays the sound. */
   readonly #sound = element('#sound', HTMLButtonElement);
+  readonly #soundLabel = element('#sound .label', HTMLSpanElement);
   readonly #time = element('#time', HTMLInputElement);
   readonly #timeValue = element('#time-value', HTMLOutputElement);
   readonly #link = element('#link', HTMLAnchorElement);
@@ -351,6 +355,8 @@ class TestPage {
   #silent = new SilentClock();
   /** The audio, or `null` before the first click on the sound button. */
   #audio: Audio | null = null;
+  /** True from the first click on the sound button until the audio module has loaded. */
+  #audioStarting = false;
   #muted = false;
   /**
    * True in rest mode: each player holds the rest pose of a long rest, and the page makes no
@@ -628,7 +634,8 @@ class TestPage {
   /** Pauses the loop, or plays it again. A pause holds the pose at its song time. */
   #togglePause(): void {
     this.#paused = !this.#paused;
-    this.#play.textContent = this.#paused ? 'Play' : 'Pause';
+    this.#play.toggleAttribute('data-paused', this.#paused);
+    this.#playLabel.textContent = this.#paused ? 'Play' : 'Pause';
     const clock = this.#clock();
     if (this.#paused) {
       clock.pause();
@@ -664,11 +671,19 @@ class TestPage {
 
   /** Starts the sound on the first click, then turns the mute on or off. */
   #clickSound(): void {
+    if (this.#audioStarting) {
+      return;
+    }
     if (!this.#audio) {
-      this.#startAudio().catch((error: Error) => {
-        console.error(error);
-        this.#showStatus('The sound did not start. The animal plays with no sound.');
-      });
+      this.#audioStarting = true;
+      this.#startAudio()
+        .catch((error: Error) => {
+          console.error(error);
+          this.#showStatus('The sound did not start. The animal plays with no sound.');
+        })
+        .finally(() => {
+          this.#audioStarting = false;
+        });
       return;
     }
     this.#muted = !this.#muted;
@@ -676,15 +691,11 @@ class TestPage {
     this.#showSoundButton();
   }
 
-  /** Shows the state of the sound on its button. */
+  /** Shows the state of the sound on its switch: on after the start of the sound, with no mute. */
   #showSoundButton(): void {
-    if (!this.#audio) {
-      this.#sound.textContent = 'Start the sound';
-      this.#sound.removeAttribute('aria-pressed');
-      return;
-    }
-    this.#sound.textContent = 'Mute';
-    this.#sound.setAttribute('aria-pressed', String(this.#muted));
+    const on = this.#audio !== null && !this.#muted;
+    this.#sound.setAttribute('aria-checked', String(on));
+    this.#soundLabel.textContent = on ? 'Sound on' : 'Sound off';
   }
 
   /**

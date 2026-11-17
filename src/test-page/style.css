@@ -206,14 +206,42 @@ button[aria-pressed='true'] {
   background: rgba(255, 240, 220, 0.18);
 }
 
-#play {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-accent);
+/* The pause button and the sound switch: an icon and a short text. While the loop is paused, the
+   pause button has an accent outline. While the sound plays, the sound switch has one. */
+.buttons button {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 
-#play:hover {
-  background: var(--accent-strong);
+.icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#play[data-paused],
+#sound[aria-checked='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+#play[data-paused] .when-playing,
+#play:not([data-paused]) .when-paused,
+#sound[aria-checked='true'] .when-off,
+#sound[aria-checked='false'] .when-on {
+  display: none;
+}
+
+#sound[aria-checked='false'] {
+  color: var(--text-dim);
 }
 
 /* The switch of rest mode shows both modes, with the current one in the accent color. A click
@@ -253,10 +281,6 @@ button[aria-pressed='true'] {
 .buttons {
   display: flex;
   gap: 8px;
-}
-
-.buttons button {
-  flex: 1;
 }
 
 input[type='range'] {
