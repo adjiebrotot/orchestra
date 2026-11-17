@@ -941,40 +941,94 @@ const BRIDGE = {
 
 /**
  * The chin rest of the violin and the viola at the left of the tailpiece, in meters in the
- * violin axes: an oval cup with a rim. The rim is at the chin grip of {@link buildBowedString},
- * so the chin rests on it. The cup is on the side of the G string (-z), which is the high side
- * near the neck in the hold, because a violinist rests the left side of the jaw on it
- * (`docs/reference/string-technique.md`, section 1.10).
+ * violin axes: a low cup in the form of a kidney, as a Guarneri or a Flesch chin rest
+ * (`docs/reference/string-technique.md`, section 1.10). The cup is on the side of the G string
+ * (-z), which is the high side near the neck in the hold, because a violinist rests the left side
+ * of the jaw on it. Its outer side follows the edge of the lower bout, its tail side reaches a
+ * little over the edge, and its inner side reaches a little over the tailpiece. The rim is higher
+ * on the outer side, and the dish in the middle is a little below the chin grip of
+ * {@link buildBowedString}, so the chin rests in the dish.
  */
 const CHIN_REST = {
-  /** The center of the oval: along the violin, and across (-z is the side of the G string). */
-  center: [0.023, -0.028],
-  /** The half length and the half width of the oval. */
-  half: [0.019, 0.0145],
-  /** The height of the bottom on the edge of the top. */
-  bottom: 0.0335,
   /**
-   * The levels from the bottom: the scale of the oval and the height above the bottom. The last
-   * level is the floor of the cup, below the rim.
+   * The outline of the cup, counterclockwise when seen from +y: each point along the violin and
+   * across (-z is the side of the G string), and the height of the crest of the rim at it. The
+   * side toward the bridge curves in a little.
    */
-  levels: [
-    [0.85, 0],
-    [1, 0.019],
-    [0.6, 0.017],
-  ] satisfies readonly PlateLevel[],
+  outline: [
+    [0.034, -0.03, 0.0515],
+    [0.037, -0.042, 0.0535],
+    [0.03, -0.053, 0.0555],
+    [0.019, -0.0505, 0.0555],
+    [0.0115, -0.0375, 0.055],
+    [0.0045, -0.0235, 0.0535],
+    [0.004, -0.011, 0.052],
+    [0.012, -0.007, 0.0505],
+    [0.025, -0.0095, 0.0505],
+    [0.032, -0.019, 0.0505],
+  ],
+  /** The bottom of the dish, along the violin, up, and across. The outline scales around it. */
+  dish: [0.0195, 0.0495, -0.029],
+  /**
+   * The rings of the cup under the crest, as the scale of the outline and the drop below the
+   * crest: the top of the foot under the middle of the cup, the underside of the lip, and the
+   * outer edge of the lip. Thus the cup is a thin shell over a narrow foot.
+   */
+  rings: [
+    [0.3, 0.009],
+    [0.92, 0.0055],
+    [1, 0.0015],
+  ],
+  /**
+   * The point of the foot on the top plate, along the violin, up, and across: toward the tail end
+   * from the dish, where a real chin rest stands on the edge, and a little inside the top plate.
+   */
+  foot: [0.01, 0.0325, -0.026],
+  /** The scale of the outline at the crest of the rim. */
+  crest: 0.82,
+  /**
+   * The two metal barrels of the clamp on the rib near the tail end, under the outer side of the
+   * cup, as on a chin rest with a side mount: the place of each along the violin and across, on
+   * the edge of the body, then the radius, the bottom, and the top. The barrels go from under the
+   * edge of the back to the underside of the cup. They stay off the middle of the tail end, so
+   * that the rest place beside the thigh (design 5.2) does not put them into the body.
+   */
+  barrels: [
+    [0.0098, -0.03],
+    [0.0135, -0.04],
+  ],
+  barrel: [0.0012, 0.004, 0.049],
 } as const;
 
 /**
- * Makes the oval outline of the chin rest.
+ * Makes the cup of the chin rest ({@link CHIN_REST}): the underside, the lip, and the rim with
+ * the outline at each ring, a fan from the bottom of the dish to the crest of the rim, and a fan
+ * from the top plate to the underside as the foot.
  *
- * @returns The outline, counterclockwise when seen from +y.
+ * @returns 8 triangles for each point of the outline, as one closed surface.
  */
-function chinRestOutline(): OutlinePoint[] {
-  const [a, b] = CHIN_REST.half;
-  return Array.from({ length: 8 }, (_, k): OutlinePoint => {
-    const angle = (-k / 8) * 2 * Math.PI;
-    return [a * Math.cos(angle), b * Math.sin(angle)];
-  });
+function chinRestCup(): number[] {
+  const c = CHIN_REST;
+  const [dx, , dz] = c.dish;
+  const ring = (scale: number, height: (crest: number) => number): Vec3[] =>
+    c.outline.map(([x, z, crest]): Vec3 => [
+      dx + (x - dx) * scale,
+      height(crest),
+      dz + (z - dz) * scale,
+    ]);
+  const rings = [
+    ...c.rings.map(([scale, drop]) => ring(scale, (crest) => crest - drop)),
+    ring(c.crest, (crest) => crest),
+  ];
+  const corners = sweep(rings, false);
+  const foot = rings[0] ?? [];
+  const rim = rings.at(-1) ?? [];
+  for (let i = 0; i < c.outline.length; i++) {
+    const k = (i + 1) % c.outline.length;
+    corners.push(...c.foot, ...(foot[k] ?? c.foot), ...(foot[i] ?? c.foot));
+    corners.push(...c.dish, ...(rim[i] ?? c.dish), ...(rim[k] ?? c.dish));
+  }
+  return corners;
 }
 
 /**
@@ -1690,11 +1744,16 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
   part(sweep(TAILPIECE.map(tailRing)), dark, [0, 0, 0]);
   addTailEnd(piece, frame, form);
   if (!upright) {
-    part(plate(chinRestOutline(), CHIN_REST.levels), dark, [
-      CHIN_REST.center[0],
-      CHIN_REST.bottom,
-      CHIN_REST.center[1],
-    ]);
+    part(chinRestCup(), INSTRUMENT_COLORS.chinRest, [0, 0, 0]);
+    const [radius, bottom, height] = CHIN_REST.barrel;
+    for (const [x, z] of CHIN_REST.barrels) {
+      piece.add(
+        cylinder(radius, radius, height - bottom, 3),
+        INSTRUMENT_COLORS.silver,
+        inFrame(frame, transform([x, bottom, z])),
+        'metal',
+      );
+    }
     part(shoulderRest(), dark, [0, 0, 0]);
   }
   // The bridge: a thin plate across the violin, with its feet on the arch.

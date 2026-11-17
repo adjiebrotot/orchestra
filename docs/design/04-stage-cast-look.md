@@ -1234,9 +1234,10 @@ when no light value can match the lit pixels of the reference.
   color rule of a rig can move the fur toward it. All bead eyes are black with a light. A body that
   shows the eyes of its mesh takes the eye colors of its color map (4.4, "Hand rig").
 - **Instrument colors.** `INSTRUMENT_COLORS`. The bowed strings are varnished wood with a lighter
-  top and darker edges. The clarinet and the oboe are black lacquer with silver keys, the
-  bassoon is a dark red maple, the flutes are silver, the brass is gold with lit bells and nickel
-  silver trim, and the timpani are copper. The piano is a black polish with a gold
+  top and darker edges, ebony fittings, and a rosewood chin rest. The
+  clarinet and the oboe are black lacquer with silver keys, the bassoon is a dark red maple, the
+  flutes are silver, the brass is gold with lit bells and nickel silver trim, and the timpani are
+  copper. The piano is a black polish with a gold
   plate, light steel strings, and copper bass strings in its open case (`PIANO_INSIDE`). The harp is varnished maple with a
   lighter soundboard, gilded parts, and red C strings and dark blue F strings. The timpani are a
   deep red-brown copper in a black frame with chrome lugs (`kettle`), because a lighter copper read
@@ -1874,17 +1875,23 @@ butt (`SNARE_DRUM.malletButt`), as a real player holds the fulcrum, and keeps th
 front of the grip (`SNARE_DRUM.stick`), because the short arms reach the head only with it. No
 vertex of a player is below the floor.
 
-**Bowed strings** (`models/instruments/strings.ts`). The strings stay at one height over the
-board (`VIOLIN`), because the holds and the play targets read that height. Past the heel, the
-neck and the board are as deep as a real neck at the scale of the model (`NECK_RINGS`), so the
-neck reads thin under the left paw, and the paw of the hippo does not go through it. The chin rest of the violin and the viola is at the left of the tailpiece, on the side
-of the G string (`CHIN_REST`), because a violinist rests the left side of the jaw on it. The
-shoulder rest is a bent bar under the back of the lower bout, with a foot on each rib
-(`SHOULDER_REST`), because a violinist holds the instrument between the chin rest and the shoulder
-rest. Its high end is on the side of the E string, because the left shoulder and the upper arm
-lie under that side in the hold. The strings of the violin and the viola have a triangle section
-(`STRING_SECTION`), because they are about 1 mm thick on the stage, so the shoulder rest fits in
-the triangle budget. The layout reads a simple box of each bowed string (`addLayoutSpace()`), so a
+**Bowed strings** (`models/instruments/strings.ts`). The strings stay at one height over the board
+(`VIOLIN`), because the holds and the play targets read that height. Past the heel, the neck and the
+board are as deep as a real neck at the scale of the model (`NECK_RINGS`), so the neck reads thin
+under the left paw, and the paw of the hippo does not go through it. The chin rest of the violin and
+the viola is at the left of the tailpiece, on the side of the G string (`CHIN_REST`), because a
+violinist rests the left side of the jaw on it. It is a thin cup in the form of a kidney, as a
+Guarneri chin rest, on a narrow foot near the tail end (`chinRestCup()`). Its outer side follows the
+edge of the lower bout, and its rim is higher on that side. The chin grip stays a little above the
+dish, so the holds do not change. Two silver barrels clamp it to the rib under its outer side, off
+the middle of the tail end, so that the rest place beside the thigh (5.2) does not put them into the
+body. It is a dark rosewood, lighter than the ebony (`chinRest`), because a black cup read as a
+solid block. The shoulder rest is a bent bar under the back of the lower bout, with a foot on each
+rib (`SHOULDER_REST`), because a violinist holds the instrument between the chin rest and the
+shoulder rest. Its high end is on the side of the E string, because the left shoulder and the upper
+arm lie under that side in the hold. The strings of the violin and the viola have a triangle section
+(`STRING_SECTION`), because they are about 1 mm thick on the stage, so the shoulder rest fits in the
+triangle budget. The layout reads a simple box of each bowed string (`addLayoutSpace()`), so a
 change of the detail does not move the seats. The parts follow a real instrument, and the points
 that the holds read stay: the nut, the bridge, the strings, the bow contact, and the end pin.
 

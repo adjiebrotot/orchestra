@@ -72,6 +72,11 @@ export const INSTRUMENT_COLORS = {
   /** The black rubber tip of the end pin of the cello and the contrabass. */
   endPinRubber: srgb('#151312'),
   fingerboard: srgb('#1b1714'),
+  /**
+   * The chin rest of the violin and the viola: a dark rosewood, lighter than the ebony of the
+   * fingerboard, so that the light shows the rim and the dish of the cup.
+   */
+  chinRest: srgb('#3e2a1f'),
   bowStick: srgb('#3b2a20'),
   bowHair: srgb('#e8e2d4'),
   strings: srgb('#9a9080'),
