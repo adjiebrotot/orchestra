@@ -644,7 +644,10 @@ The app does not follow these facts:
   180°, and the forearm skin follows the paw with no jump. In the middle of the move, the wrist
   moves off its line (`BowedHold.liftReach`), so that the instrument keeps out of the body near
   the jaw. A banjo roll with the scroll to the side avoids the twist, but no source gives it as a
-  rest. On a body with a pronated bind paw, the playing grip lies more than 180° from the bind in
+  rest. The bow leaves the strings at the start of a lowering and comes onto them at the end of a
+  lift (`MOVE_LIFT` of `src/pose/bowed.ts`), so that no part of the bow goes into the instrument
+  in the move. No source gives the path of the bow. On a body with a pronated bind paw, the
+  playing grip lies more than 180° from the bind in
   the supination. There the paw turns the other way, through the direction of no paw twist
   (`bodyPawTwist()`), so that the skin of the forearm does not turn over. No source gives this
   turn.

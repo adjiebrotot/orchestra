@@ -301,7 +301,12 @@ The rest of each family:
 - **Violin and viola.** A seated player rests as a seated violinist (strings 2.9): the instrument
   upright on the left thigh, the neck through the closed left paw, and the bow upright at the
   right side (`restHandAt()`, `UPRIGHT_BOW`). In a move, the instrument turns with the left paw as
-  one rigid object (`carryLift()`), and the bow tip turns through the front (`BowVia`). Each value
+  one rigid object (`carryLift()`), and the bow tip turns through the front (`BowVia`). The
+  playing bow of a move leaves the strings first in a lowering and comes onto them last in a lift:
+  its hair rises to `MOVE_LIFT` above the strings over the part of the move next to the play
+  (`MOVE_LIFT_SPAN` of `pose/bowed.ts`). Reason: the pose mixes the rest bow and the playing bow,
+  and near the play the small turn toward the rest bow put the hair and the stick of the rabbit,
+  the red fox, and the cat up to 2.3 cm into the body of the instrument (`pnpm carry-check`). Each value
   of the grip (the place on the neck, the curl, the tilt, the turn, the gap, the turn around the
   top plate, and the roll around the neck) goes from the rest grip to the grip of the play (5.3, "Left paw on the neck"), so that the neck stays between
   the palm and the finger block on the way. Reason: with a mix of the two paw places, the paw

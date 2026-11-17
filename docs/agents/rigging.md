@@ -185,6 +185,8 @@ Design 4.4 gives the rule and the reason of each config key.
 - A turned paw moves on an arc around the wrist: put the bow stick along it. A forearm turn
   against the bow slides the paw on the stick: turn the hand around a mid-paw grip
   (`stickTurnR`). A direct mix from an upright rest bow turns the tip through the head: use a via (`BowVia`).
+- The corners of the long stick miss a bow through the instrument. `pnpm carry-check` measures
+  the bow at each 1 cm in each move. A change of a via or of `MOVE_LIFT` reruns it.
 
 ### Clearance and probes
 

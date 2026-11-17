@@ -923,6 +923,25 @@ const ROLL_PASSES = 3;
  * limit ({@link holdArm}).
  */
 const ROLL_SPREAD = 30 * MathUtils.DEG2RAD;
+
+/**
+ * The height of the hair above the strings of the playing bow of a carried violin or viola in the
+ * lift and the lowering, in meters (design 5.2). The bow rises to this height over the part of the
+ * move next to the play ({@link MOVE_LIFT_SPAN}), so that it leaves the strings first in a
+ * lowering and comes down onto them last in a lift. The pose mixes the rest bow and the playing
+ * bow, and with no lift, the small turn toward the rest bow near the play turned the bow on its
+ * grip, so that the hair and the stick went up to 2.3 cm into the body of the instrument of the
+ * cat and 2.1 cm into the violin of the red fox (`pnpm carry-check`). With 10 cm over a share of
+ * 0.15, the bow still went 0.2 cm into the viola of the cat.
+ */
+const MOVE_LIFT = 0.1;
+
+/**
+ * The share of the move next to the play over which the bow rises to {@link MOVE_LIFT}, as one
+ * less the weight of the playing pose, with an eased start (design 5.2).
+ */
+const MOVE_LIFT_SPAN = 0.1;
+
 const pole = new Vector3();
 const holdPole = new Vector3();
 const tipPole = new Vector3();
@@ -2011,8 +2030,10 @@ export function poseBowed(
   const bowPlace = carried ? instrumentAt(rig, frames, weight, bowInstrument) : place;
   turnToPlay(rig, frames, bowPlace);
   soundingPointAt(rig, state.loudness, stringsAt(rig, bowPlace, strings));
-  // The hand holds the bow with no tilt, and the fingers turn the stick by the tilt.
-  const tilt = heldBowAt(rig, strings, state.string, state.bow, state.lift, tilted, bow);
+  // The hand holds the bow with no tilt, and the fingers turn the stick by the tilt. In the move
+  // of a carried instrument, the bow is off the strings.
+  const lift = state.lift + (carried ? MOVE_LIFT * smoothstep((1 - weight) / MOVE_LIFT_SPAN) : 0);
+  const tilt = heldBowAt(rig, strings, state.string, state.bow, lift, tilted, bow);
 
   // Pizzicato: the right palm above the strings, with the bow tip up.
   tip.fromArray(rig.hold.pizzicatoTip).applyQuaternion(chest.rotation);
