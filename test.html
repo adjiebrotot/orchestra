@@ -22,17 +22,15 @@
       </button>
       <div id="panel-body">
       <p id="role-name"></p>
+      <button id="mode" type="button" role="switch" aria-checked="false" aria-label="Rest mode">
+        <span data-side="play">Playing</span><span data-side="rest">Resting</span>
+      </button>
       <div class="buttons">
         <button id="play" type="button">Pause</button>
         <button id="sound" type="button">Start the sound</button>
       </div>
       <label for="time">Time <output id="time-value" for="time">0.00 s</output></label>
       <input id="time" type="range" min="0" max="8" step="0.01" value="0" />
-      <fieldset id="mode">
-        <legend>Mode</legend>
-        <label><input type="radio" name="mode" value="play" checked />Playing</label>
-        <label><input type="radio" name="mode" value="rest" />Resting (no sound)</label>
-      </fieldset>
       <fieldset id="speed">
         <legend>Speed</legend>
         <label><input type="radio" name="speed" value="0.25" />0.25x</label>

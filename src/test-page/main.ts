@@ -335,7 +335,8 @@ class TestPage {
   readonly #link = element('#link', HTMLAnchorElement);
   readonly #notes = element('#notes', HTMLPreElement);
   readonly #status = element('#status', HTMLParagraphElement);
-  readonly #modes = document.querySelectorAll<HTMLInputElement>('input[name="mode"]');
+  /** The switch of rest mode: on in rest mode, off in play mode. */
+  readonly #mode = element('#mode', HTMLButtonElement);
   /** The shown piece, or `null` before the first build. */
   #piece: Piece | null = null;
   /** The role of the last pick, which a build makes into a piece. */
@@ -377,11 +378,9 @@ class TestPage {
     window.addEventListener('hashchange', () => {
       this.#pickHash(location.hash);
     });
-    for (const input of this.#modes) {
-      input.addEventListener('change', () => {
-        this.#setRest(input.value === REST_FLAG);
-      });
-    }
+    this.#mode.addEventListener('click', () => {
+      this.#setRest(!this.#rest);
+    });
     this.#play.addEventListener('click', () => {
       this.#togglePause();
     });
@@ -498,9 +497,7 @@ class TestPage {
    * @param rest True for rest mode.
    */
   #setRest(rest: boolean): void {
-    for (const input of this.#modes) {
-      input.checked = input.value === (rest ? REST_FLAG : 'play');
-    }
+    this.#mode.setAttribute('aria-checked', String(rest));
     if (rest === this.#rest) {
       return;
     }

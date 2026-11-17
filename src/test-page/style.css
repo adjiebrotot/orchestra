@@ -216,6 +216,40 @@ button[aria-pressed='true'] {
   background: var(--accent-strong);
 }
 
+/* The switch of rest mode shows both modes, with the current one in the accent color. A click
+   anywhere on it changes the mode. */
+#mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  min-height: 44px;
+  padding: 3px;
+  font-weight: 600;
+}
+
+#mode span {
+  display: grid;
+  place-items: center;
+  border-radius: calc(var(--radius-button) - 2px);
+  color: var(--text-dim);
+}
+
+#mode[aria-checked='false'] [data-side='play'],
+#mode[aria-checked='true'] [data-side='rest'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+#mode:hover [data-side] {
+  color: var(--text);
+}
+
+#mode:hover[aria-checked='false'] [data-side='play'],
+#mode:hover[aria-checked='true'] [data-side='rest'] {
+  background: var(--accent-strong);
+  color: var(--on-accent);
+}
+
 .buttons {
   display: flex;
   gap: 8px;
@@ -244,8 +278,7 @@ legend {
   padding: 0;
 }
 
-#speed label,
-#mode label {
+#speed label {
   display: flex;
   align-items: center;
   gap: 4px;
@@ -254,8 +287,7 @@ legend {
   color: var(--text);
 }
 
-#speed input,
-#mode input {
+#speed input {
   accent-color: var(--accent);
 }
 
@@ -305,8 +337,7 @@ pre {
 
 @media (pointer: coarse) {
   button,
-  #speed label,
-  #mode label {
+  #speed label {
     min-height: 44px;
   }
 }

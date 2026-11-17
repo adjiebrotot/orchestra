@@ -173,10 +173,11 @@ check the real motion and the sound of one role with no MIDI file.
   Until the samples of the `Player` are ready, a song clock with no sound runs the loop
   (`SilentClock`). The button "Start the sound" makes the `Player` in its click, and the
   `Player` then plays on from the song time of the clock.
-- **Mode.** In play mode, the animal plays the phrase. In rest mode, the page makes no sound, and
-  the animal holds the rest pose of its role with its idle motion. Each seat of the score is
-  silent, as a mute of the app makes it (`changeAudibility()`, 5.5), so `poseAt()` lowers each
-  instrument to the rest pose of a long rest. The conductor has no seat. Its rest pose comes from
+- **Mode.** One switch under the role name shows the two modes, Playing and Resting, and one
+  click changes the mode. In play mode, the animal plays the phrase. In rest mode, the page makes
+  no sound, and the animal holds the rest pose of its role with its idle motion. Each seat of the
+  score is silent, as a mute of the app makes it (`changeAudibility()`, 5.5), so `poseAt()` lowers
+  each instrument to the rest pose of a long rest. The conductor has no seat. Its rest pose comes from
   the transport, so rest mode pauses the transport of the pose, as a pause of the app does (5.2):
   the arms stay up for the hold of a pause, then hang beside the body. The song time runs on in
   both modes, so a change back to play mode lifts the instruments in the phrase.
