@@ -1234,7 +1234,7 @@ when no light value can match the lit pixels of the reference.
   color rule of a rig can move the fur toward it. All bead eyes are black with a light. A body that
   shows the eyes of its mesh takes the eye colors of its color map (4.4, "Hand rig").
 - **Instrument colors.** `INSTRUMENT_COLORS`. The bowed strings are varnished wood with a lighter
-  top and darker edges, ebony fittings, and a rosewood chin rest. The
+  top and darker edges, ebony fittings, a rosewood chin rest, and a dark gray shoulder rest. The
   clarinet and the oboe are black lacquer with silver keys, the bassoon is a dark red maple, the
   flutes are silver, the brass is gold with lit bells and nickel silver trim, and the timpani are
   copper. The piano is a black polish with a gold
@@ -1889,11 +1889,14 @@ body. It is a dark rosewood, lighter than the ebony (`chinRest`), because a blac
 solid block. The shoulder rest is a bent bar under the back of the lower bout, with a foot on each
 rib (`SHOULDER_REST`), because a violinist holds the instrument between the chin rest and the
 shoulder rest. Its high end is on the side of the E string, because the left shoulder and the upper
-arm lie under that side in the hold. The strings of the violin and the viola have a triangle section
-(`STRING_SECTION`), because they are about 1 mm thick on the stage, so the shoulder rest fits in the
-triangle budget. The layout reads a simple box of each bowed string (`addLayoutSpace()`), so a
-change of the detail does not move the seats. The parts follow a real instrument, and the points
-that the holds read stay: the nut, the bridge, the strings, the bow contact, and the end pin.
+arm lie under that side in the hold. The ridge of the bar points to the violin, and the outer face
+of each foot stays inside the edge of the top. Thus only a small foot shows at each rib from the
+front, and no edge stands out at the sides. It is a dark gray plastic (`shoulderRest`). The strings
+of the violin and the viola have a triangle section (`STRING_SECTION`), because they are about 1 mm
+thick on the stage, so the rests fit in the triangle budget. The layout reads a simple box of each
+bowed string (`addLayoutSpace()`), so a change of the detail does not move the seats. The parts
+follow a real instrument, and the points that the holds read stay: the nut, the bridge, the strings,
+the bow contact, and the end pin.
 
 - **Body.** A smooth curve through the points of the outline gives the upper bout, the C-bouts,
   and the lower bout (`VIOLIN_OUTLINE`, `BASS_OUTLINE`, `smoothHalf()`). The tip of each corner

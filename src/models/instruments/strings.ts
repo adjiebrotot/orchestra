@@ -1033,38 +1033,39 @@ function chinRestCup(): number[] {
 
 /**
  * The shoulder rest of the violin and the viola under the back of the lower bout, in meters in
- * the violin axes: a bar across the back, with a foot at each end that holds the edge of the body.
+ * the violin axes: a bent bar across the back, with a foot on each rib, as a Kun shoulder rest.
  * A violinist holds the instrument between the chin rest and the shoulder rest
  * (`docs/reference/string-technique.md`, section 1.10). The high end is at +z, on the side of the
  * E string, because the left shoulder and the upper arm lie under that side in the hold. Under the
- * side of the G string, the body falls away.
+ * side of the G string, the body falls away. Each foot holds the edge of the back from below, and
+ * its outer face stays inside the edge of the top, so the feet do not stand out at the sides.
  */
 const SHOULDER_REST = {
   /** The place of the bar along the violin. */
   along: 0.07,
-  /** The width of the bar along the violin. */
-  width: 0.02,
-  /** The depth of the bar from its flat face to its edge away from the violin. */
-  depth: 0.007,
+  /** The height of the ridge of the bar toward the violin, from its flat outer face. */
+  depth: 0.0035,
   /**
-   * The line of the flat face, as points (across, height): the top and the bottom of the foot at
-   * the low end, the middle of the bar, and the bottom and the top of the foot at the high end.
-   * The flat face of each foot lies on the rib, inside the edge of the back.
+   * The line of the flat outer face, as points (across, height, width along the violin): the top
+   * and the bottom of the foot at the low end, the middle of the bar, and the bottom and the top of
+   * the foot at the high end. The outer face of each foot is a little inside the edge of the top
+   * and the back. The feet are narrower than the bar.
    */
   line: [
-    [-0.0645, 0.009],
-    [-0.0645, -0.012],
-    [0, -0.011],
-    [0.0645, -0.018],
-    [0.0645, 0.009],
+    [-0.0635, 0.0075, 0.009],
+    [-0.0635, -0.003, 0.009],
+    [0, -0.0105, 0.02],
+    [0.0635, -0.014, 0.009],
+    [0.0635, 0.0075, 0.009],
   ],
 } as const;
 
 /**
  * Makes the shoulder rest ({@link SHOULDER_REST}): a bent bar with a triangle section, with its
- * flat face toward the violin and its edge away from it.
+ * flat face away from the violin and its ridge toward it. Thus the ridge of each foot points into
+ * the rib, and no edge stands out at the sides.
  *
- * @returns 26 triangles, as one closed surface.
+ * @returns 30 triangles, as one closed surface.
  */
 function shoulderRest(): number[] {
   const r = SHOULDER_REST;
@@ -1081,16 +1082,15 @@ function shoulderRest(): number[] {
       .clone()
       .add(normals[i] ?? new Vector3())
       .normalize();
-    const edge = p.clone().addScaledVector(normal, -r.depth);
+    const ridge = p.clone().addScaledVector(normal, r.depth);
+    const half = (r.line[i]?.[2] ?? 0) / 2;
     return [
-      [r.along + r.width / 2, p.y, p.z],
-      [r.along - r.width / 2, p.y, p.z],
-      [r.along, edge.y, edge.z],
+      [r.along - half, p.y, p.z],
+      [r.along + half, p.y, p.z],
+      [r.along, ridge.y, ridge.z],
     ];
   });
-  const [a0 = [0, 0, 0], b0 = [0, 0, 0], c0 = [0, 0, 0]] = rings[0] ?? [];
-  const [a1 = [0, 0, 0], b1 = [0, 0, 0], c1 = [0, 0, 0]] = rings.at(-1) ?? [];
-  return [...sweep(rings, false), ...a0, ...c0, ...b0, ...a1, ...b1, ...c1];
+  return sweep(rings);
 }
 
 /**
@@ -1129,7 +1129,7 @@ const STRING_SECTIONS = {
 /**
  * The section of the strings of each form. The strings of the violin and the viola are
  * triangles, because they are about 1 mm thick on the stage. Thus the violin keeps 16 triangles
- * of its triangle budget for the shoulder rest (design 4.6).
+ * of its triangle budget for the chin rest and the shoulder rest (design 4.6).
  */
 const STRING_SECTION = {
   violin: 'triangle',
@@ -1754,7 +1754,7 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
         'metal',
       );
     }
-    part(shoulderRest(), dark, [0, 0, 0]);
+    part(shoulderRest(), INSTRUMENT_COLORS.shoulderRest, [0, 0, 0]);
   }
   // The bridge: a thin plate across the violin, with its feet on the arch.
   const across = new Vector3(0, 0, 1);

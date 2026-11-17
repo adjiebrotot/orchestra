@@ -77,6 +77,8 @@ export const INSTRUMENT_COLORS = {
    * fingerboard, so that the light shows the rim and the dish of the cup.
    */
   chinRest: srgb('#3e2a1f'),
+  /** The shoulder rest of the violin and the viola: a dark gray plastic with rubber feet. */
+  shoulderRest: srgb('#3a3835'),
   bowStick: srgb('#3b2a20'),
   bowHair: srgb('#e8e2d4'),
   strings: srgb('#9a9080'),
