@@ -754,7 +754,9 @@ corners, and the mouth read sad. The map paints a soft light in each pupil, so t
 finish `varnish` and no eye light, with one light in each eye. Its paws turn about the forearms by
 whole ring steps, its elbow axes turn, and its bind upper arm points down and forward, so that each
 part of each arm takes at most about 45° of roll or twist in the moments of the violist, the rest
-included. Its thighs spread 20° in the seated bind. Reason: with less spread, its round belly
+included. The turn of the left paw is the bind supination of that side by the rule below
+(`pawTurn` of its chain). Reason: with a smaller turn, the playing grip of the viola lay past 180°
+of supination from the bind, so the lift and the lowering turned the paw the long way. Its thighs spread 20° in the seated bind. Reason: with less spread, its round belly
 covered the lap point, and the rest lifted the viola and the bow to the chest. Its tail goes back
 over the back edge of the seat and hangs down behind the chair between the back posts (the key
 `bind_tail`), and it does not sway. Reason: a tail on the seat beside the haunch went through the

@@ -101,8 +101,10 @@ left side, y the height, in the source):
 - **Knee rings.** The same call with 1 cut on the leg band of 12 edges from y 0.157 to 0.189. The
   knee joint is at y 0.165.
 - **Paws turned.** Each vertex past the arm loop at x 0.284 turns rigidly about the rest forearm
-  axis by whole ring steps of 30 degrees: 30 degrees on the left (1 step) and 90 degrees on the
-  right (3 steps), 398 and 399 vertices. New quads join the two loops with the step offset, and
+  axis by whole ring steps of 30 degrees: 150 degrees on the left (5 steps) and 90 degrees on the
+  right (3 steps), 398 and 399 vertices. The left turn is the bind supination of `pnpm
+  bind-supination cat` (the change that remains is 4.5 degrees). With 1 step, the playing grip of
+  the viola lay past 180 degrees from the bind, and the lift turned the paw the long way. New quads join the two loops with the step offset, and
   the far loop takes the form of the loop before the turn (a fade to 0 at 0.02 units). The new
   quads keep the UVs of the old band. The paws keep their form ("Arm twist"). The loop at x 0.284
   does not turn. It is slanted (0.080 to 0.094 units along the forearm axis), so 5 of its 12
@@ -361,8 +363,8 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/cat.rig.glb` | 1,191,172 bytes | `94adf10fe6519189a5d90fb7012fc9ec2a2e07aa12fd8cc1780692321afb845c` |
-| `tripo-hand/cat.rig.json` | 18,465 bytes | `9891213795eb1aaaeb88f1935d9982fb80a2bfc04975b5c7a026a0a0f500256e` |
+| `tripo-hand/cat.rig.glb` | 1,191,168 bytes | `7c98058dce63b756ac61b1f3747fe075fb400ffd042961ec535bb43b8a47cbae` |
+| `tripo-hand/cat.rig.json` | 18,465 bytes | `27f31771a74ac5054e90427878abe87fa3f777f46382995fe819a3369b010d15` |
 | `tripo-hand/cat-color.webp` | 312,842 bytes, 2048 × 2048 | `cb365d40c472fdd23f5874fd8e5336b7f76fbf7ebfaf4ff0ab1ad76179a11b2a` |
 | `tripo-hand/cat-normal.webp` | 129,298 bytes, 1024 × 1024 | `039d58a13f55967f5152f30696548c0ed672d1186bf8c0d3f8f8279730ccf4f6` |
 

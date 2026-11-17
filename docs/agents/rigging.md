@@ -17,7 +17,7 @@ folder gives the files of each step.
 | rabbit | Hand rig of the fourth Tripo rabbit, thicker arms (`armGirth`), arms 1.25 times longer (`armStretch`), a smaller violin. | `violinist` |
 | fox-red | Hand rig, arms 1.25 times longer, a smaller fore paw, own joints for the legs and the right ear of a source that is no mirror. | `fox-violinist` |
 | fox-tan | The red fox rig with a tan palette (`palettes`). | `flutist` |
-| cat | Hand rig, a tail curled on the seat, a viola of `violaScale`. | `violist` |
+| cat | Hand rig, a tail curled on the seat, the left paw turned by 5 ring steps, a viola of `violaScale`. | `violist` |
 | dog | Hand rig of the beagle. | `cellist` |
 | panda | Hand rig, arms 1.2 times longer. Stands as a soloist. | `trombonist` |
 | hippo | Hand rig, arms 1.2 times longer. Stands at the contrabass. | `bassist` |
