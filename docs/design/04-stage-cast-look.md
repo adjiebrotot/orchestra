@@ -1900,7 +1900,8 @@ rib (`SHOULDER_REST`), because a violinist holds the instrument between the chin
 shoulder rest. Its high end is on the side of the E string, because the left shoulder and the upper
 arm lie under that side in the hold. The ridge of the bar points to the violin, and the outer face
 of each foot stays inside the edge of the top. Thus only a small foot shows at each rib from the
-front, and no edge stands out at the sides. It is a dark gray plastic (`shoulderRest`). The strings
+front, and no edge stands out at the sides. The bar and the feet stay close under the back, because
+longer feet read as black spikes out of the side of the body in a side view. It is a dark gray plastic (`shoulderRest`). The strings
 of the violin and the viola have a triangle section (`STRING_SECTION`), because they are about 1 mm
 thick on the stage, so the rests fit in the triangle budget. The layout reads a simple box of each
 bowed string (`addLayoutSpace()`), so a change of the detail does not move the seats. The parts

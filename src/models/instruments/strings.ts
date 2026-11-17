@@ -1159,14 +1159,16 @@ const SHOULDER_REST = {
    * and the bottom of the foot at the low end, the middle of the bar, and the bottom and the top of
    * the foot at the high end, before the tilt of the body ({@link NECK_SET}). The outer face of
    * each foot is a little inside the edge of the top and the back. The feet are narrower than the
-   * bar.
+   * bar. The bar is 11 mm below the middle of the back, and the feet go 8 mm and 20 mm below the
+   * edge of the back. With 43% longer feet, each foot read as a black spike out of the side of
+   * the body in a side view.
    */
   line: [
-    [-0.0635, 0.0075, 0.009],
-    [-0.0635, -0.003, 0.009],
-    [0, -0.0105, 0.02],
-    [0.0635, -0.014, 0.009],
-    [0.0635, 0.0075, 0.009],
+    [-0.0635, 0.0092, 0.009],
+    [-0.0635, 0.0019, 0.009],
+    [0, -0.0074, 0.02],
+    [0.0635, -0.0058, 0.009],
+    [0.0635, 0.0092, 0.009],
   ],
 } as const;
 
