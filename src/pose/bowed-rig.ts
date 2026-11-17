@@ -935,8 +935,10 @@ const SHOULDER_HOLD = {
  * forward and a little up, (0.4, 0.3, -1), the bow stood up across the snout and the mouth in the
  * middle of each move. With the tip (-1, -0.2, -0.8) and the grip 0.3 H to the front, the bow went
  * 1.6 cm into the violin in a lowering. With the hair of the via down, (0, -1, 0), and of the rest
- * to the front, the right paw twists up to 84° on its forearm in a move (49° with these hairs), and
- * with the hair of the via in, (-1, 0, 0), the tip passes 3 cm below the mouth.
+ * to the front, the right paw twisted up to 84° on its forearm in a move with the old via, and
+ * with the hair of the via in, (-1, 0, 0), the tip passed 3 cm below the mouth. With these hairs
+ * and this via, the right paw twists up to 76° on its forearm in a move (p95 44°, `pnpm
+ * arm-check fox-violinist`).
  *
  * The left elbow turns toward the body by 2° for each lower string of the finger: with the 5° of
  * the chin hold, the left forearm goes 2.4 cm into the violin in the middle of the lift and of the
