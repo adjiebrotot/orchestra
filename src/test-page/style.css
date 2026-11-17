@@ -310,14 +310,17 @@ button[aria-pressed='true'] {
   color: var(--on-accent);
 }
 
-#mode:hover [data-side] {
-  color: var(--text);
-}
+/* A touch screen keeps the hover after a tap, so only a mouse shows the hover of the switch. */
+@media (hover: hover) {
+  #mode:hover [data-side] {
+    color: var(--text);
+  }
 
-#mode:hover[aria-checked='false'] [data-side='play'],
-#mode:hover[aria-checked='true'] [data-side='rest'] {
-  background: var(--accent-strong);
-  color: var(--on-accent);
+  #mode:hover[aria-checked='false'] [data-side='play'],
+  #mode:hover[aria-checked='true'] [data-side='rest'] {
+    background: var(--accent-strong);
+    color: var(--on-accent);
+  }
 }
 
 .buttons {
