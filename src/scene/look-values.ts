@@ -22,6 +22,7 @@ import { GLOW_LIGHT, HALL_COLORS, HALL_FLOOR, HALL_LIGHT } from './hall.ts';
 import { STRING_SWING } from './harp-strings.ts';
 import { LIGHT_POOL } from './light-pool.ts';
 import { MODE_BLEND } from './mode-blend.ts';
+import { PAINT_LOOK } from './paint.ts';
 import {
   BACK_ROW_LIGHT,
   CONDUCTOR_LIGHT,
@@ -77,6 +78,7 @@ const LOOK_ROOTS = {
   LIGHT_POOL,
   MODE_BLEND,
   OCCLUSION,
+  PAINT_LOOK,
   POST_LOOK,
   RIM_LIGHT,
   RIM_PLACE,
