@@ -658,11 +658,11 @@ export const WIND_HOLDS = {
  * hand on the right-hand keys (George, `docs/reference/wind-technique.md` 2.4). The foot touches
  * the skin of the thigh top, 0.8 cm deep at most (`pnpm hold-fit flutist`). With the rest move
  * (0.668, -0.758, 0.313), the foot hung beside the right thigh at the seat edge. The closed right
- * paw holds it 0.376 H nearer to the lip plate than in the play, about 0.2 m below the lip plate on
- * the upper body of the flute, with its fingers on the tube (`restGripShiftR`, `restAim` 0). The
- * lift moves the right grip around the flute (`gripAround`): on a straight line, the grip crosses
- * the axis of the tube, and the paw turns 180° in one frame. With the roll of the play at rest, the
- * paw passes through the tube at the end of the lift and turns 175°. The elbows point down, a
+ * paw keeps its grip of the play on the right-hand keys, with the roll of its shoulder at rest
+ * (`restAim` 0), so that the flute does not slide through the paw in the lift and the lowering.
+ * With a rest grip 0.376 H nearer to the lip plate, the flute slid 16 cm through the paw in each
+ * move. With the roll of the play at rest, the paw passes through the tube at the end of the lift
+ * and turns 175°. The elbows point down, a
  * little out, and back at rest. The left paw leaves its grip ({@link WindHold.restFreeL}) and rests
  * on the top of the left haunch. A standing fox hangs the left arm with a small bend of the elbow
  * ({@link FOX_HANG}), and the hanging paw turns 150° around its long axis (`hangRoll`), so that
@@ -709,12 +709,10 @@ export const WIND_HOLDS = {
  * with 115° and 106°, the short paws of the mesh fold 13 to 23 faces in each play sample. The right
  * rest elbow points back, (0.8, -1, 0.3), so
  * that the right upper arm takes about half of the turn at rest: with (0.8, -1, 0.6), the right
- * forearm twisted 55° on the first Tripo fox. The rest grip of the right
- * paw keeps the distance of the play grip from the axis of the tube (`restGripShiftR`). The right
- * palm then faces the flute at rest (9°), and the right paw turns at most 401° each second in the
- * lift. With the rest grip 0.1 H nearer to the axis, the paw turned 748° each second.
+ * forearm twisted 55° on the first Tripo fox. The right palm faces
+ * the flute at rest (22°).
  *
- * The rest values in H (`restShift`, `restGripShiftR`, and the lap offset of `restFreeL`) keep the
+ * The rest values in H (`restShift` and the lap offset of `restFreeL`) keep the
  * rest of the arms in meters when the head of the body grows. They are the values of the head
  * height 0.323 m times 0.835, for the head height 0.387 m of the larger head. With the old values,
  * the rest moved the flute 20 % further out, and the right forearm twisted 47°.
@@ -749,9 +747,7 @@ const FOX_FLUTE = {
   aimSigns: [-1, -1],
   gripShiftL: [-0.04, 0, 0.08],
   gripShiftR: [0, 0, -0.14],
-  restGripShiftR: [-0.376, 0, -0.067],
   gripCurl: curls(90, 85),
-  gripAround: true,
 } as const satisfies WindHold;
 
 /**
@@ -1227,14 +1223,17 @@ const WOLF_CLARINET_FORWARD = 10;
  * away from the body, as the elbows of a real player stay away from the sides
  * (`docs/reference/wind-technique.md` 1.8).
  *
- * At rest, the bell stands on the front of the right knee, as a seated clarinetist puts the bell
- * on the knee (`docs/reference/wind-technique.md` 3). The right paw holds the upper joint, 0.4 H
- * along the tube toward the mouthpiece from the grip of the play (`restGripShiftR`), at the
- * hanging right palm with the upper arm 25° forward and the elbow bent 45° (`restArms`). The
+ * At rest, the bell stands 4.5 cm above the front of the right knee, as a seated clarinetist puts
+ * the bell on the knee with the right thumb on the thumb rest (`docs/reference/wind-technique.md`
+ * 3). The right paw keeps its grip of the play on the lower joint, at the hanging right palm with
+ * the upper arm 25° forward and the elbow bent 10° (`restArms`), so that the clarinet does not
+ * slide through the paw in the lift and the lowering. With a rest grip 0.45 H up the tube, on the
+ * upper joint, the clarinet slid 16 cm through the right paw in each move, and the bell pressed
+ * the knee 0.5 cm. With the grip of the play and the elbow bent 45°, the bell stood 13.6 cm above
+ * the knee, and with the bell on the knee, the right paw missed its grip by 3.5 cm. The
  * clarinet turns its lower end 5° back of the vertical and 10° to the left (`rest`), so that the
  * bell comes in over the knee and the top leans out to the right. It moves 0.17 H down and 0.05 H
- * back (`restShift`), so that the bell presses the skin of the knee 0.5 cm. With the clarinet
- * upright at the side, the bell stood 26 cm above the thigh. With the upper arm straight down
+ * back (`restShift`). With the clarinet upright at the side, the bell stood 26 cm above the thigh. With the upper arm straight down
  * and the elbow bent 70°, the bell stood on the top of the thigh, but the right forearm went
  * 3.8 cm into the belly at the start of the lift (1.0 cm with these values, limit 1.5 cm). The
  * left paw leaves its grip and hangs beside the left haunch with the upper arm 5° forward and
@@ -1254,14 +1253,13 @@ const WOLF_CLARINET = {
   rest: holdTurn(-30, -10),
   restArms: {
     L: { forward: 5 * MathUtils.DEG2RAD, bend: 15 * MathUtils.DEG2RAD },
-    R: { forward: 25 * MathUtils.DEG2RAD, bend: 45 * MathUtils.DEG2RAD },
+    R: { forward: 25 * MathUtils.DEG2RAD, bend: 10 * MathUtils.DEG2RAD },
   },
   restShift: [0, -0.17, 0.05],
   aimSigns: null,
   aimSide: [0.5, 0.5],
   gripShiftL: [0.15, 0.06, -0.11],
   gripShiftR: [0.05, 0.11, -0.11],
-  restGripShiftR: [-0.4, 0.11, -0.11],
   lipShift: [0, -0.1, 0.21],
   gripCurl: curls(115, 105),
   play: holdTurn(WOLF_CLARINET_FORWARD, 0),

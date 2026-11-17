@@ -460,7 +460,8 @@ The app follows these facts:
   of both paws curl over the top onto the keys (`aimSide`, `gripCurl`). The right paw points up,
   and its palm faces the flute and the audience, as a flutist turns the right palm away from the
   body (`aimSigns`). At rest, the flute stands on
-  the right thigh in the right paw (`rest`, `restShift`, `gripAround`). A seated flutist can rest
+  the right thigh, with the right paw on its grip of the play, as a flutist keeps the right hand
+  on the right-hand keys [42] (`rest`, `restShift`). A seated flutist can rest
   the free left hand on the thigh, but the short arm of the fox does not reach the top of the thigh.
   So the seated fox rests the free left paw on the top of the left haunch near the hip. The paw
   hangs in line with the forearm, with no bend at the wrist, as a relaxed hand hangs from a loose
@@ -515,11 +516,12 @@ The app follows these facts:
   the clarinet from the side of its own shoulder, with the palm on the tube and the fingers curled
   over the front (`gripShiftL`, `gripShiftR`, `aimSide`, `gripCurl`): the left paw on the upper
   joint and the right paw on the lower joint, as the fingering chart puts the left hand above the
-  right hand [93], with the right paw below the thumb rest [49] [50]. At rest, the bell stands on
-  the front of the right knee, and the clarinet leans with its top out to the right and a little
-  forward (`rest`, `restShift`), as a seated player puts the bell on the knee [60]. The right paw
-  holds the upper joint (`restGripShiftR`), and the left paw hangs free beside the left haunch
-  (`restArms`, `restFreeL`). The round belly leaves no room for the clarinet between the knees.
+  right hand [93], with the right paw below the thumb rest [49] [50]. At rest, the bell stands a
+  little above the front of the right knee, and the clarinet leans with its top out to the right
+  and a little forward (`rest`, `restShift`), as a seated player puts the bell on the knee [60].
+  The right paw keeps its grip of the play below the thumb rest [60], and the left paw hangs free
+  beside the left haunch (`restArms`, `restFreeL`). The round belly leaves no room for the clarinet
+  between the knees.
 - **The woodwind palms (2.3, 2.4, 3).** Each paw of the oboe, the clarinet, and the bassoon holds
   its tube from the side of its own shoulder. The palm faces the tube, the fingers curl over the
   front in a C, and the thumb points up the tube (`faceTube`, `aimAcross`, `aimSide`).
@@ -621,9 +623,9 @@ The app does not follow these facts:
 - **The shared clarinet rest (3).** The clarinet stands at the right side in the right paw, with
   the bell on nothing, and the left paw leaves its grip. A seated player keeps the right thumb on
   the thumb rest with the bell on the chair or the knee.
-- **The clarinet rest (3).** The bell rests on nothing. The round belly reaches the seat front, so
-  an upright clarinet has no room on the seat, and on the right knee the left forearm goes into
-  the belly.
+- **The clarinet rest (3).** The bell stands a little above the front of the right knee. The
+  right paw keeps its grip of the play, and the right arm does not reach lower. The round belly
+  reaches the seat front, so an upright clarinet has no room on the seat.
 - **The bassoon (3).** The app has no strap. The Tripo beaver has short arms, so it plays a
   bassoon of 0.7 (`SpeciesParams.bassoonScale`), its shoulders turn forward (`reach`,
   `reachL`), and the boot joint turns forward of the round belly (`BEAVER_PLAY`). The bell top

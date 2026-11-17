@@ -421,22 +421,22 @@ The rest of each family:
   than in the play, with the reed to the left below the chin (`BEAVER_BASSOON`). Reason: its short
   arms reach no lower rest with both paws on the bassoon, and with the right paw alone on the
   bassoon upright at its side, the bassoon went through the head in the lift and into the right
-  thigh in the lowering. The wolf sets the clarinet bell on the front of its
-  right knee, with the right paw on the upper joint (`restGripShiftR`), as a seated clarinetist
-  rests the bell on the knee (winds 3). A shared hold with rest arms
-  (`WindHold.restArms`, `armRest()` of `pose/winds.ts`) rests from the hanging arms of the body:
-  the right paw holds the flute or the clarinet nearly upright at its side, at the hanging palm,
-  as a flutist rests the flute vertically on the right leg (winds 2.4), and the free left paw
-  hangs with the roll of its grip (`freeRoll()`). Reason: a rest place in `H` from the mouth fits
-  one body only, and with both paws on the clarinet at the middle of the hanging palms, the arms
-  went into the body. The seated tan fox holds the flute upright at its right side in the right
-  paw, and rests the free left paw on the top of the left haunch near the hip (`FOX_FLUTE`). Each
-  rest place of a free paw lies in the reach of its arm. Reason: the top of the thigh is out of
-  reach of the short arm, and with a place out of reach, the arm stayed straight in the lift until
-  the paw came into reach, and then the elbow folded in a few frames. The free left paw of the fox
-  hangs in line with its forearm, turned about its long axis to the turn at which its skin is
-  nearest to its bind (`restFreeL.palm`, `fingers`). Reason: the left paw turn of the fox chain
-  fits the violin, so a paw that faced the body bent at the wrist and twisted on its forearm.
+  thigh in the lowering. The wolf holds the clarinet bell a little above the front of its right
+  knee, with the right paw on its grip of the play, as a seated clarinetist keeps the right thumb on
+  the thumb rest and rests the bell on the knee (winds 3). A shared hold with rest arms
+  (`WindHold.restArms`, `armRest()` of `pose/winds.ts`) rests from the hanging arms of the body: the
+  right paw holds the flute or the clarinet nearly upright at its side, at the hanging palm, as a
+  flutist rests the flute vertically on the right leg (winds 2.4), and the free left paw hangs with
+  the roll of its grip (`freeRoll()`). Reason: a rest place in `H` from the mouth fits one body
+  only, and with both paws on the clarinet at the middle of the hanging palms, the arms went into
+  the body. The seated tan fox holds the flute upright at its right side, with the right paw on its
+  grip of the play, and rests the free left paw on the top of the left haunch near the hip
+  (`FOX_FLUTE`). Each rest place of a free paw lies in the reach of its arm. Reason: the top of the
+  thigh is out of reach of the short arm, and with a place out of reach, the arm stayed straight in
+  the lift until the paw came into reach, and then the elbow folded in a few frames. The free left
+  paw of the fox hangs in line with its forearm, turned about its long axis to the turn at which its
+  skin is nearest to its bind (`restFreeL.palm`, `fingers`). Reason: the left paw turn of the fox
+  chain fits the violin, so a paw that faced the body bent at the wrist and twisted on its forearm.
   A free paw is relaxed and half open at rest (`WIND_BODY.curlOpen`), and it closes to its grip
   curl by the square of the share of its grip step (`freeCurlOf()`). Reason: with the grip
   curl at each weight, the empty paw was a fist with no tube in it.
