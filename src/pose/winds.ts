@@ -662,7 +662,10 @@ export const WIND_HOLDS = {
  * (`restAim` 0), so that the flute does not slide through the paw in the lift and the lowering.
  * With a rest grip 0.376 H nearer to the lip plate, the flute slid 16 cm through the paw in each
  * move. With the roll of the play at rest, the paw passes through the tube at the end of the lift
- * and turns 175°. The elbows point down, a
+ * and turns 175°. The free left paw takes the flute by the weight 0.5 of the playing pose
+ * (`gripStep`), because it reaches across the body to the upright flute at the right side: with
+ * 0.3, the paw twisted up to 143° on its forearm in the move, and with 1, 47°, but it then
+ * closed on the moving flute only at the end of the lift. The elbows point down, a
  * little out, and back at rest. The left paw leaves its grip ({@link WindHold.restFreeL}) and rests
  * on the top of the left haunch. A standing fox hangs the left arm with a small bend of the elbow
  * ({@link FOX_HANG}), and the hanging paw turns 150° around its long axis (`hangRoll`), so that
@@ -748,6 +751,7 @@ const FOX_FLUTE = {
   gripShiftL: [-0.04, 0, 0.08],
   gripShiftR: [0, 0, -0.14],
   gripCurl: curls(90, 85),
+  gripStep: 0.5,
 } as const satisfies WindHold;
 
 /**
