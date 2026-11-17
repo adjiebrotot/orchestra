@@ -432,9 +432,11 @@ export interface BowedHold {
    * out until it clears the side of the body, and each elbow bends forward by its angle. The left
    * paw holds the upright instrument in its rest grip, and the right paw holds the bow in its rest
    * turn (`restBow`). Thus the rest elbows stay near the sides on each body. `null` keeps the rest
-   * places of `rest.lap` and `restBow.lap`.
+   * places of `rest.lap` and `restBow.lap`. A left arm of `null` keeps the instrument at its place
+   * on the lap (`rest.lap`), and the left elbow points to `restPoleL`, so that an instrument can lie
+   * on the thighs while the bow paw hangs.
    */
-  readonly restArms: { readonly L: HangAngles; readonly R: HangAngles } | null;
+  readonly restArms: { readonly L: HangAngles | null; readonly R: HangAngles } | null;
 }
 
 /**
@@ -2538,7 +2540,8 @@ function forearmGrip(model: PlayerModel, direction: Vec3): Vec3 {
  * holds the bow in its rest turn at the hanging wrist. A rest grip nearer to the nut by the rule of
  * the wrist clearance (`BowedHold.wristFit`) keeps the place of the instrument of the rest place
  * before the rule (`RigPoints.restCarryPlace`), and the left paw moves up the neck from the
- * hanging wrist.
+ * hanging wrist. With no left angles, the instrument stays at its place on the thigh, and the left
+ * elbow keeps `restPoleL`.
  *
  * @param model The player model.
  * @param rig The points of the player, with the rest place on the thigh.
@@ -2550,8 +2553,38 @@ function armRest(
   rig: RigPoints,
   arms: NonNullable<BowedHold['restArms']>,
 ): RigPoints {
-  const hangL = hangingArm(model, rig.armL, arms.L);
   const hangR = hangingArm(model, rig.armR, arms.R);
+  const wristR = new Vector3(...rig.armR.bind.shoulder).add(new Vector3(...hangR.wrist));
+  const bowHand = new Quaternion(...rig.restBow.rotation);
+  const left = arms.L ? leftHangRest(model, rig, arms.L) : null;
+  return {
+    ...rig,
+    restPivot: left?.restPivot ?? rig.restPivot,
+    restPoleL: left?.restPoleL ?? rig.restPoleL,
+    restPoleR: hangR.pole,
+    restBow: {
+      ...rig.restBow,
+      grip: toVec3(new Vector3(...rig.grip).applyQuaternion(bowHand).add(wristR)),
+    },
+  };
+}
+
+/**
+ * Gives the rest place of an instrument at the hanging left wrist (`armRest()`): the instrument
+ * moves from its place on the thigh so that the left paw holds its neck in the rest grip at the
+ * wrist.
+ *
+ * @param model The player model.
+ * @param rig The points of the player, with the rest place on the thigh.
+ * @param angles The angles of the left arm.
+ * @returns The rest pivot of the instrument and the rest pole of the left elbow.
+ */
+function leftHangRest(
+  model: PlayerModel,
+  rig: RigPoints,
+  angles: HangAngles,
+): Pick<RigPoints, 'restPivot' | 'restPoleL'> {
+  const hangL = hangingArm(model, rig.armL, angles);
   const { place, strings } = createBowPlaces();
   instrumentAt(rig, bindFrames(rig), 0, place);
   stringsAt(rig, place, strings);
@@ -2563,17 +2596,9 @@ function armRest(
     rig.restCarryPlace,
   );
   const wristL = new Vector3(...rig.armL.bind.shoulder).add(new Vector3(...hangL.wrist));
-  const wristR = new Vector3(...rig.armR.bind.shoulder).add(new Vector3(...hangR.wrist));
-  const bowHand = new Quaternion(...rig.restBow.rotation);
   return {
-    ...rig,
     restPivot: toVec3(new Vector3(...rig.restPivot).add(wristL.sub(hand.wrist))),
     restPoleL: hangL.pole,
-    restPoleR: hangR.pole,
-    restBow: {
-      ...rig.restBow,
-      grip: toVec3(new Vector3(...rig.grip).applyQuaternion(bowHand).add(wristR)),
-    },
   };
 }
 
