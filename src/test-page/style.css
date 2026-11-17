@@ -102,6 +102,10 @@ body {
 /* The head of the panel: the name of the role between the buttons of the role before and the
    role after, and the button that folds the controls in the corner. The head stays when the
    controls fold. */
+#panel button {
+  white-space: nowrap;
+}
+
 #panel-head {
   display: flex;
   align-items: center;
@@ -120,6 +124,7 @@ body {
 }
 
 .icon-button {
+  position: relative;
   display: grid;
   flex: none;
   place-items: center;
@@ -133,7 +138,7 @@ body {
   left: calc(var(--roles-width) + 16px);
   display: grid;
   gap: 8px;
-  width: 272px;
+  width: 288px;
   max-height: calc(100% - 32px);
   overflow-y: auto;
   box-sizing: border-box;
@@ -285,7 +290,7 @@ button[aria-pressed='true'] {
    anywhere on it changes the mode. */
 #mode {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: 1fr 1fr auto;
   gap: 4px;
   min-height: 44px;
   padding: 3px;
@@ -356,6 +361,51 @@ input[type='range'] {
   color: var(--on-accent);
 }
 
+/* The key hint of a control. A touch screen has no keys, so the hints do not show there. */
+kbd {
+  margin-left: 4px;
+  padding: 0 3px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+}
+
+#mode kbd {
+  align-self: center;
+  margin: 0 4px;
+}
+
+/* The hint of an icon button sits in its bottom right corner. */
+.icon-button kbd {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  margin: 0;
+  padding: 0 2px;
+  border: 0;
+  font-size: 9px;
+  line-height: 10px;
+}
+
+[aria-pressed='true'] > kbd {
+  border-color: rgba(26, 20, 13, 0.3);
+  color: var(--on-accent);
+}
+
+.time-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.time-row kbd {
+  margin-left: 2px;
+}
+
 output {
   color: var(--text);
   font-variant-numeric: tabular-nums;
@@ -406,5 +456,10 @@ pre {
 
   .icon-button {
     width: 44px;
+  }
+
+  kbd,
+  .time-row .keys {
+    display: none;
   }
 }

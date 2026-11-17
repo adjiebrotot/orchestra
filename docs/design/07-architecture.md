@@ -200,6 +200,13 @@ check the real motion and the sound of one role with no MIDI file.
   arrows stay. An empty status line takes no space. On a screen of 600 px or less, the panel goes
   to the bottom, over the floor, and starts folded, so that it does not cover the animal. The role
   panel becomes a drawer there: a button at the top left opens it, and a pick closes it.
+- **Keys.** Each control has a key, and a small hint on the control shows it (`testKeyAction()`
+  of `test-page/keys.ts`): R the mode, Space the pause, M the sound, 1, 2, and 3 the speeds, F, S,
+  B, and C the presets, [ and ] the role before and after, and H the fold of the controls. The
+  left and the right arrows step the song time by 0.1 s, or by 1 s with Shift, so the time slider
+  gives the arrows to the page. The keys do nothing in a text field, with Ctrl, Alt, or Meta, and
+  when a control from the keyboard uses the key, as the keys of the app (2.4). A touch screen
+  shows no hints.
 - **Link.** The URL hash names the role and rest mode, such as `/test#rabbit-violin` or
   `/test#rabbit-violin&rest`, so a reload or a shared link shows the same role in the same mode.
 

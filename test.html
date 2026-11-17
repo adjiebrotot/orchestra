@@ -16,14 +16,31 @@
       Show the roles
     </button>
     <canvas id="stage"></canvas>
+    <!-- Each control shows its key in a <kbd> hint (testKeyAction() of src/test-page/keys.ts). -->
     <form id="panel" aria-label="Test controls">
       <div id="panel-head">
-        <button id="role-prev" class="icon-button" type="button" aria-label="Previous role">
+        <button
+          id="role-prev"
+          class="icon-button"
+          type="button"
+          aria-label="Previous role"
+          aria-keyshortcuts="["
+          title="Previous role"
+        >
           <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>
+          <kbd aria-hidden="true">[</kbd>
         </button>
         <p id="role-name"></p>
-        <button id="role-next" class="icon-button" type="button" aria-label="Next role">
+        <button
+          id="role-next"
+          class="icon-button"
+          type="button"
+          aria-label="Next role"
+          aria-keyshortcuts="]"
+          title="Next role"
+        >
           <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5" /></svg>
+          <kbd aria-hidden="true">]</kbd>
         </button>
         <button
           id="panel-toggle"
@@ -32,6 +49,7 @@
           aria-expanded="true"
           aria-controls="panel-body"
           aria-label="Hide the controls"
+          aria-keyshortcuts="H"
         >
           <svg class="icon when-open" viewBox="0 0 16 16" aria-hidden="true">
             <path d="M3 8h10" />
@@ -41,49 +59,96 @@
             <circle cx="8.5" cy="4.5" r="1.5" />
             <circle cx="5.5" cy="11.5" r="1.5" />
           </svg>
+          <kbd aria-hidden="true">H</kbd>
         </button>
       </div>
       <div id="panel-body">
-      <button id="mode" type="button" role="switch" aria-checked="false" aria-label="Rest mode">
-        <span data-side="play">Playing</span><span data-side="rest">Resting</span>
-      </button>
-      <div class="buttons">
-        <button id="play" type="button">
-          <svg class="icon when-playing" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M5 3v10M11 3v10" />
-          </svg>
-          <svg class="icon when-paused" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M5 3l8 5-8 5z" />
-          </svg>
-          <span class="label">Pause</span>
+        <button
+          id="mode"
+          type="button"
+          role="switch"
+          aria-checked="false"
+          aria-label="Rest mode"
+          aria-keyshortcuts="R"
+        >
+          <span data-side="play">Playing</span><span data-side="rest">Resting</span>
+          <kbd aria-hidden="true">R</kbd>
         </button>
-        <button id="sound" type="button" role="switch" aria-checked="false" aria-label="Sound">
-          <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M2 6h3l4-3v10l-4-3H2z" />
-            <path class="when-on" d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13.5 3.5a6.5 6.5 0 0 1 0 9" />
-            <path class="when-off" d="M11 6l4 4M15 6l-4 4" />
-          </svg>
-          <span class="label">Sound off</span>
-        </button>
-      </div>
-      <label for="time">Time <output id="time-value" for="time">0.00 s</output></label>
-      <input id="time" type="range" min="0" max="8" step="0.01" value="0" />
-      <div id="speed" class="segmented" role="group" aria-label="Speed">
-        <button type="button" data-speed="0.25" aria-pressed="false">0.25×</button>
-        <button type="button" data-speed="0.5" aria-pressed="false">0.5×</button>
-        <button type="button" data-speed="1" aria-pressed="true">1×</button>
-      </div>
-      <div id="views" class="segmented" role="group" aria-label="Camera">
-        <button type="button" data-view="front" aria-pressed="false">Front</button>
-        <button type="button" data-view="side" aria-pressed="false">Side</button>
-        <button type="button" data-view="back" aria-pressed="false">Back</button>
-        <button type="button" data-view="close" aria-pressed="false">Close</button>
-      </div>
-      <a id="link" href="#rabbit-violin">Link to this role</a>
-      <details>
-        <summary>Test notes: start (s), length (s), key</summary>
-        <pre id="notes"></pre>
-      </details>
+        <div class="buttons">
+          <button id="play" type="button" aria-keyshortcuts="Space">
+            <svg class="icon when-playing" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M5 3v10M11 3v10" />
+            </svg>
+            <svg class="icon when-paused" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M5 3l8 5-8 5z" />
+            </svg>
+            <span class="label">Pause</span>
+            <kbd aria-hidden="true">Space</kbd>
+          </button>
+          <button
+            id="sound"
+            type="button"
+            role="switch"
+            aria-checked="false"
+            aria-label="Sound"
+            aria-keyshortcuts="M"
+          >
+            <svg class="icon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M2 6h3l4-3v10l-4-3H2z" />
+              <path class="when-on" d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13.5 3.5a6.5 6.5 0 0 1 0 9" />
+              <path class="when-off" d="M11 6l4 4M15 6l-4 4" />
+            </svg>
+            <span class="label">Sound off</span>
+            <kbd aria-hidden="true">M</kbd>
+          </button>
+        </div>
+        <div class="time-row">
+          <label for="time">Time <output id="time-value" for="time">0.00 s</output></label>
+          <span class="keys" aria-hidden="true" title="Step 0.1 s, or 1 s with Shift">
+            <kbd>←</kbd><kbd>→</kbd>
+          </span>
+        </div>
+        <!-- The page keys step the time, so the slider gives the arrows to the page. -->
+        <input
+          id="time"
+          type="range"
+          min="0"
+          max="8"
+          step="0.01"
+          value="0"
+          data-focus-kind="page"
+          aria-keyshortcuts="ArrowLeft ArrowRight Shift+ArrowLeft Shift+ArrowRight"
+        />
+        <div id="speed" class="segmented" role="group" aria-label="Speed">
+          <button type="button" data-speed="0.25" aria-pressed="false" aria-keyshortcuts="1">
+            0.25×<kbd aria-hidden="true">1</kbd>
+          </button>
+          <button type="button" data-speed="0.5" aria-pressed="false" aria-keyshortcuts="2">
+            0.5×<kbd aria-hidden="true">2</kbd>
+          </button>
+          <button type="button" data-speed="1" aria-pressed="true" aria-keyshortcuts="3">
+            1×<kbd aria-hidden="true">3</kbd>
+          </button>
+        </div>
+        <div id="views" class="segmented" role="group" aria-label="Camera">
+          <button type="button" data-view="front" aria-pressed="false" aria-keyshortcuts="F">
+            Front<kbd aria-hidden="true">F</kbd>
+          </button>
+          <button type="button" data-view="side" aria-pressed="false" aria-keyshortcuts="S">
+            Side<kbd aria-hidden="true">S</kbd>
+          </button>
+          <button type="button" data-view="back" aria-pressed="false" aria-keyshortcuts="B">
+            Back<kbd aria-hidden="true">B</kbd>
+          </button>
+          <button type="button" data-view="close" aria-pressed="false" aria-keyshortcuts="C">
+            Close<kbd aria-hidden="true">C</kbd>
+          </button>
+        </div>
+        <a id="link" href="#rabbit-violin">Link to this role</a>
+        <details>
+          <summary>Test notes: start (s), length (s), key</summary>
+          <pre id="notes"></pre>
+        </details>
       </div>
       <p id="status" role="status"></p>
     </form>

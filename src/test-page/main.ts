@@ -39,9 +39,12 @@ import type { Score } from '../score/types.ts';
 import { BAR_COVER } from '../shots/frame.ts';
 import type { FrameCover } from '../shots/frame.ts';
 import type { CameraPose } from '../shots/types.ts';
+import { focusKindOf, keepKeysAfterClick } from '../ui/dom.ts';
 import { SilentClock } from './clock.ts';
 import type { SongClock } from './clock.ts';
 import { conductorPhrase } from './conductor-phrase.ts';
+import { testKeyAction } from './keys.ts';
+import type { TestKeyAction } from './keys.ts';
 import { partsFile, phraseFile, phraseOf } from './phrases.ts';
 import { roleOfHash, rolesBySpecies, testRoles } from './roles.ts';
 import type { ConductorRole, PlayerRole, TestRole } from './roles.ts';
@@ -341,6 +344,8 @@ class TestPage {
   readonly #link = element('#link', HTMLAnchorElement);
   readonly #notes = element('#notes', HTMLPreElement);
   readonly #status = element('#status', HTMLParagraphElement);
+  /** The icon button that folds and unfolds the controls (`foldPanel()`). */
+  readonly #panelToggle = element('#panel-toggle', HTMLButtonElement);
   /** The switch of rest mode: on in rest mode, off in play mode. */
   readonly #mode = element('#mode', HTMLButtonElement);
   /** The speed buttons, with the speed in `data-speed`. */
@@ -429,7 +434,65 @@ class TestPage {
         this.#markView(null);
       });
     }
+    keepKeysAfterClick(document);
+    document.addEventListener('keydown', (event) => {
+      this.#pressKey(event);
+    });
     this.#pickHash(location.hash);
+  }
+
+  /**
+   * Does the action of a key of the page (design 7.1, `testKeyAction()`).
+   *
+   * @param event The key event.
+   */
+  #pressKey(event: KeyboardEvent): void {
+    const press = {
+      key: event.key,
+      repeat: event.repeat,
+      modified: event.ctrlKey || event.altKey || event.metaKey,
+      shift: event.shiftKey,
+    };
+    const action = testKeyAction(press, focusKindOf(document.activeElement));
+    if (!action) {
+      return;
+    }
+    event.preventDefault();
+    this.#doKeyAction(action);
+  }
+
+  /**
+   * Does a key action with the same code as a click on its control.
+   *
+   * @param action The action.
+   */
+  #doKeyAction(action: TestKeyAction): void {
+    switch (action.kind) {
+      case 'pause':
+        this.#togglePause();
+        break;
+      case 'mode':
+        this.#setRest(!this.#rest);
+        break;
+      case 'sound':
+        this.#clickSound();
+        break;
+      case 'panel':
+        this.#panelToggle.click();
+        break;
+      case 'speed':
+        this.#setSpeed(action.speed);
+        break;
+      case 'view':
+        this.#showView(action.view);
+        break;
+      case 'step':
+        this.#stepTime(action.sec);
+        break;
+      case 'role':
+        this.#stepRole(action.step);
+        break;
+    }
   }
 
   /**
@@ -688,6 +751,20 @@ class TestPage {
     this.#clock().seek(songSec);
     this.#state = seekPlayState(this.#state, songSec);
     this.#loopArmed = true;
+  }
+
+  /**
+   * Moves the song time of the loop by a step, inside the phrase.
+   *
+   * @param sec The step, in song seconds: negative to go back.
+   */
+  #stepTime(sec: number): void {
+    const piece = this.#piece;
+    if (!piece) {
+      return;
+    }
+    const songSec = Math.max(0, this.#clock().now()) + sec;
+    this.#seek(Math.min(Math.max(0, songSec), piece.score.durationSec));
   }
 
   /**
