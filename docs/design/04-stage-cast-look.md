@@ -1911,7 +1911,8 @@ the bow contact, and the end pin.
   and the lower bout (`VIOLIN_OUTLINE`, `BASS_OUTLINE`, `smoothHalf()`). The tip of each corner
   stays sharp. The cello and the contrabass have more points than the violin (`OUTLINE_POINTS`),
   because they are large in the close shots. The top and the back rise in an arch of several
-  levels to a flat middle under the bridge (`TOP_LEVELS`). The contrabass has a flat back with a
+  levels to a flat middle under the bridge (`TOP_LEVELS`). The violin has a higher back arch and
+  lower ribs than the cello (`VIOLIN_LEVELS`, `CELLO_LEVELS`), as a real violin. The contrabass has a flat back with a
   break near the neck (`BASS_BREAK`). The curve and the arches stay inside the earlier outline of
   straight segments, except near the two ends of the outline. Reason: a curve through the points
   of the earlier outline put the paws of the hippo deeper into the contrabass.

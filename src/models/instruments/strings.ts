@@ -343,17 +343,33 @@ const TOP_LEVELS: readonly BodyLevel[] = [
 ];
 
 /**
- * The levels of the violin body from the back to the top: the arch of the back, the back edge
+ * The levels of the cello body from the back to the top: the arch of the back, the back edge
  * that stands out over the ribs, the ribs, and the levels of the top ({@link TOP_LEVELS}). The
  * arch of the back stays inside the earlier straight back from the scale 0.8 to the edge, so that
  * no part of a player goes deeper into it.
  */
-const VIOLIN_LEVELS: readonly BodyLevel[] = [
+const CELLO_LEVELS: readonly BodyLevel[] = [
   { scale: 0.6, y: 0, band: 'top' },
   { scale: 0.8, y: 0.03, band: 'top' },
   { scale: 0.92, y: 0.08, band: 'top' },
   { scale: 1, y: 0.13, band: 'top' },
   { scale: 0.965, y: 0.17, band: 'edge' },
+  { scale: 0.965, y: 0.76, band: 'top' },
+  ...TOP_LEVELS,
+];
+
+/**
+ * The levels of the violin body, as {@link CELLO_LEVELS} with a higher arch of the back. The ribs
+ * are 0.52 of the body thickness: 31 mm on a body of 356 mm, as on a real violin. The back arch
+ * is 11 mm, and the top arch is 12 mm above the top edge. The back edge and the ribs are higher
+ * than on the cello, so no part of a player goes deeper into the back.
+ */
+const VIOLIN_LEVELS: readonly BodyLevel[] = [
+  { scale: 0.6, y: 0, band: 'top' },
+  { scale: 0.8, y: 0.06, band: 'top' },
+  { scale: 0.92, y: 0.13, band: 'top' },
+  { scale: 1, y: 0.19, band: 'top' },
+  { scale: 0.965, y: 0.24, band: 'edge' },
   { scale: 0.965, y: 0.76, band: 'top' },
   ...TOP_LEVELS,
 ];
@@ -1784,7 +1800,7 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
   // The contrabass has its own outline and a flat back with a break. The body of the violin
   // form tilts against the strings by the neck set.
   const bass = form === 'contrabass';
-  const levels = bass ? BASS_LEVELS : VIOLIN_LEVELS;
+  const levels = { violin: VIOLIN_LEVELS, cello: CELLO_LEVELS, contrabass: BASS_LEVELS }[form];
   const outline = smoothHalf(bass ? BASS_OUTLINE : VIOLIN_OUTLINE, OUTLINE_POINTS[form]);
   const bands = bodyBands(mirrorOutline(outline), levels, v.bodyThickness);
   const ribTop = RIB_TOP * v.bodyThickness;
