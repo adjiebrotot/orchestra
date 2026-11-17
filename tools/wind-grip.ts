@@ -198,6 +198,12 @@ const ROLES = {
     parts: { L: ['instrument'], R: ['instrument'] },
     shafts: [],
   },
+  // The right paw of the rabbit around the stick of the bow, and its left paw on the neck of the
+  // violin. A violinist holds the stick in the fingers, with the frog at the side of the little
+  // finger (string-technique 2.1).
+  violinist: bowedGrip('rabbit', 'violin'),
+  // The same paws of the red fox, for a compare with the rabbit.
+  'fox-bow': bowedGrip('fox-red', 'violin'),
   // The left paw of the cat on the neck of the viola, also at rest, where a seated violist holds
   // the neck with the left hand (string-technique 2.9).
   violist: {
@@ -268,6 +274,28 @@ function wind(
     placeAxes,
     parts: { L: ['instrument', 'slide'], R: ['instrument', 'slide'] },
     shafts: [],
+  };
+}
+
+/**
+ * Gives the role of a violinist with the left paw on the neck and the right paw around the stick
+ * of the bow.
+ *
+ * @param species The species.
+ * @param id The instrument.
+ * @returns The role.
+ */
+function bowedGrip(species: SpeciesId, id: InstrumentId): RoleGrip {
+  return {
+    sweep: 'violinist',
+    species,
+    instrument: id,
+    tube: (posed, side) => (side === 'L' ? neckOf(posed) : stickOf(posed)),
+    paws: ['L', 'R'],
+    places: {},
+    placeAxes: 'chest',
+    parts: { L: ['instrument'], R: ['bow'] },
+    shafts: ['R'],
   };
 }
 
