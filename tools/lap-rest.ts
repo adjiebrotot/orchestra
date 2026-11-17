@@ -209,7 +209,7 @@ function bowEnds(
  * @param corners The corners, three for each triangle.
  * @returns The points.
  */
-function edgePoints(corners: readonly Vector3[]): Vector3[] {
+export function edgePoints(corners: readonly Vector3[]): Vector3[] {
   const seen = new Set<string>();
   const key = (p: Vector3): string => `${p.x.toFixed(5)} ${p.y.toFixed(5)} ${p.z.toFixed(5)}`;
   const points: Vector3[] = [];

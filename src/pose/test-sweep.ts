@@ -264,7 +264,7 @@ const END_PIN_FROM = 0.005;
  * @param point The posed point.
  * @returns The part, or `null` for an instrument with no fingerboard.
  */
-function bowedPlace(posed: PosedSkeleton, point: Vector3): string | null {
+export function bowedPlace(posed: PosedSkeleton, point: Vector3): string | null {
   const board = posed.model.instrument.targets.find((target) => target.kind === 'fingerboard');
   if (!board) {
     return null;

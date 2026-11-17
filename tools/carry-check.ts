@@ -15,6 +15,12 @@
  *   less the turn from the first step to the last step. A turn on the short arc has a detour near
  *   0°. A turn the long way round, such as a viola that swings upside down on its way to the jaw,
  *   has a large detour.
+ * - the deepest point of the bow in the instrument over one move, with its move: a point at each
+ *   1 cm along each edge of the bow (`edgePoints()` of `tools/lap-rest.ts`), so that the middle of
+ *   the long stick counts too, in the closed shells of the instrument (the body, the neck, the
+ *   fingerboard, the scroll, and the chin rest), at steps of {@link BOW_STEPS} steps of the move.
+ *   The row gives the depth, the part of the instrument, and the place of the point along the bow
+ *   from the frog end, and the count of the moves with a point deeper than {@link BOW_CLEAR}.
  *
  * With `--base <ref>`, the commit and the working tree run at the same time, each in a child
  * process (`probeBeside()` of `tools/ref-tree.ts`), and each value of the commit follows in
@@ -26,24 +32,31 @@
  */
 import { writeFileSync } from 'node:fs';
 
-import { Quaternion, Vector3 } from 'three';
+import { Matrix4, Quaternion, Vector3 } from 'three';
 
 import { MOVE_STEP, demoMoves } from './arm-check.ts';
 import { turnOf } from './bone-turns.ts';
 import { FOLD_ROLES, findRole, isRole, roleBodies, roleScene } from './fold-probe.ts';
 import { setHolds } from './hold-sets.ts';
+import { edgePoints } from './lap-rest.ts';
 import type { DemoFile } from './patch-demos.ts';
 import { probeDemos } from './probe-demos.ts';
 import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
 import type { InstrumentId } from '../src/models/instruments/types.ts';
+import type { PlayerModel } from '../src/models/player.ts';
 import { boneIndex } from '../src/models/rig.ts';
 import { BODY_BONES } from '../src/models/body-format.ts';
 import { createBodyPose, poseBodyBones, bodyOffsets } from '../src/models/body-rig.ts';
 import { countInAt } from '../src/pose/count-in.ts';
 import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
 import { LIFT_FIT_SEC, LOWER_MAX_SEC } from '../src/pose/rest.ts';
+import { closeSurface, closedDepth, openLoops, posedPart } from '../src/pose/test-clearance.ts';
+import type { ClosedSurface } from '../src/pose/test-clearance.ts';
+import { cornerShown, posedPiecePoint, poseSkeleton } from '../src/pose/test-kinematics.ts';
+import type { PosedSkeleton } from '../src/pose/test-kinematics.ts';
 import { PLAYING, allAudible } from '../src/pose/test-scene.ts';
-import type { Transport } from '../src/pose/types.ts';
+import { bowedPlace } from '../src/pose/test-sweep.ts';
+import type { AnimalPose, Transport } from '../src/pose/types.ts';
 
 /** The usage text of `pnpm carry-check`. */
 const USAGE =
@@ -62,13 +75,31 @@ const FAST_TURN = 20;
 const OPPOSED_ANGLE = 90;
 
 /** The format version of the JSON text of `--json` (`probeFormat()` of `tools/ref-tree.ts`). */
-const CARRY_FORMAT = 2;
+const CARRY_FORMAT = 3;
 
 /**
  * The oldest format version whose fields {@link CARRY_FORMAT} keeps: the version 2 only adds the
- * turn of the instrument in the stage.
+ * turn of the instrument in the stage, and the version 3 only adds the bow in the instrument.
  */
 const CARRY_SINCE = 1;
+
+/**
+ * The number of steps of {@link MOVE_STEP} between two samples of the bow in the instrument: a
+ * sample each 0.05 s. The bow moves less than 1 cm in a step at the rates of the moves.
+ */
+const BOW_STEPS = 5;
+
+/**
+ * The depth of the bow in the instrument above which a move counts as a clip, in meters. The
+ * hair lies on the strings in the play, and the strings are no closed shell.
+ */
+const BOW_CLEAR = 0.001;
+
+/** The free end of the hair at the frog of the bow model, in the units of the bow piece. */
+const HAIR_START = 0.025;
+
+/** The length of the hair target of the bow model, in the units of the bow piece. */
+const HAIR_LENGTH = 0.4;
 
 /** The values of one lift or one lowering of one body. */
 interface MoveCarry {
@@ -98,6 +129,23 @@ interface MoveCarry {
    * ({@link detourOf}). A text of the format version 1 does not have it.
    */
   readonly detour?: number;
+  /**
+   * The deepest point of the bow in the instrument over the move ({@link BowClip}), or `null` when
+   * no point of the bow goes in. A text of the format version 1 or 2 does not have it.
+   */
+  readonly bow?: BowClip | null;
+}
+
+/** The deepest point of the bow in the closed shells of the instrument in one move. */
+interface BowClip {
+  /** The depth, in meters. */
+  readonly depth: number;
+  /** The wall time of the sample from the start of the move, in seconds. */
+  readonly wall: number;
+  /** The part of the instrument at the point: the body, the neck, or the scroll. */
+  readonly place: string;
+  /** The place of the point along the bow from the frog end, in meters. */
+  readonly along: number;
 }
 
 /** The moves of one role, as the JSON text of `--json` holds them. */
@@ -129,6 +177,15 @@ interface CarrySummary {
    * detour (a text of the format version 1).
    */
   readonly detour: MoveCarry | null;
+  /**
+   * The move of the deepest point of the bow in the instrument, or `null` when no move has a bow
+   * point in it, or with a text of the format version 1 or 2.
+   */
+  readonly bow: MoveCarry | null;
+  /** The moves with a bow point deeper than {@link BOW_CLEAR} in the instrument. */
+  readonly bowClips: number;
+  /** True when the moves have the bow measure (a text of the format version 3 or later). */
+  readonly bowMeasured: boolean;
 }
 
 /** The command line of `pnpm carry-check`. */
@@ -335,6 +392,133 @@ function stepsCarry(steps: readonly CarryStep[]): StepValues {
   };
 }
 
+/** The bow and the instrument of a model in the bind pose, for {@link bowDepth}. */
+interface BowBind {
+  /** The points of the bow ({@link edgePoints}), in the model axes of the bind pose. */
+  readonly points: readonly Vector3[];
+  /** The closed shells of the instrument, in the model axes of the bind pose. */
+  readonly shells: ClosedSurface;
+  /** The bind skeleton, for the part of the instrument at a point (`bowedPlace()`). */
+  readonly bind: PosedSkeleton;
+  /** The frog end of the bow, in the model axes of the bind pose. */
+  readonly frog: Vector3;
+  /** The direction from the frog to the tip, in the model axes of the bind pose. */
+  readonly axis: Vector3;
+}
+
+/** The bow and the instrument of each model in the bind pose. */
+const BOW_BINDS = new WeakMap<PlayerModel, BowBind | null>();
+
+/**
+ * Gives the bow and the instrument of a model in the bind pose: no turn on any bone, no root move,
+ * and no instrument move.
+ *
+ * @param model The model.
+ * @param pose A pose of the model, for the fields that the bind keeps.
+ * @returns The bow and the instrument, or `null` for a model with no bow or no hair target.
+ */
+function bowBind(model: PlayerModel, pose: AnimalPose): BowBind | null {
+  const known = BOW_BINDS.get(model);
+  if (known !== undefined) {
+    return known;
+  }
+  const rotations = new Float32Array(pose.rotations.length);
+  for (let i = 3; i < rotations.length; i += 4) {
+    rotations[i] = 1;
+  }
+  const bind = poseSkeleton(model, {
+    ...pose,
+    rotations,
+    rootOffset: [0, 0, 0],
+    instrumentOffset: [0, 0, 0],
+  });
+  const { positions, bones } = model.mesh;
+  const bow = boneIndex('bow');
+  const corners: Vector3[] = [];
+  for (let c = 0; c + 2 < bones.length; c += 3) {
+    if (bones[c] === bow && cornerShown(bind, c)) {
+      for (let k = 0; k < 3; k++) {
+        corners.push(new Vector3().fromArray(positions, (c + k) * 3));
+      }
+    }
+  }
+  const hair = model.instrument.targets.find((t) => t.kind === 'bow-hair');
+  if (corners.length === 0 || !hair) {
+    BOW_BINDS.set(model, null);
+    return null;
+  }
+  const part = posedPart(bind, ['instrument']);
+  const closed = (part.closed?.() ?? [part]).filter((shell) => openLoops(shell.triangles) === 0);
+  const from = new Vector3(...posedPiecePoint(bind, { bone: hair.bone, at: hair.from }));
+  const to = new Vector3(...posedPiecePoint(bind, { bone: hair.bone, at: hair.to }));
+  const axis = to.clone().sub(from).normalize();
+  const size = to.distanceTo(from) / HAIR_LENGTH;
+  const found: BowBind = {
+    points: edgePoints(corners),
+    shells: closeSurface(
+      closed.flatMap((shell) => shell.triangles),
+      0,
+    ),
+    bind,
+    frog: from.clone().addScaledVector(axis, -HAIR_START * size),
+    axis,
+  };
+  BOW_BINDS.set(model, found);
+  return found;
+}
+
+/**
+ * Gives the rigid move of a bone from the bind pose to a pose: the matrix that moves a point of
+ * the model axes of the bind pose that follows the bone.
+ *
+ * @param posed The posed skeleton.
+ * @param bone The bone.
+ * @returns The matrix.
+ */
+function boneMove(posed: PosedSkeleton, bone: 'bow' | 'instrument'): Matrix4 {
+  const index = boneIndex(bone);
+  const frame = posed.frames[index];
+  const bind = posed.model.skeleton.positions[index] ?? [0, 0, 0];
+  if (!frame) {
+    throw new Error(`The bone "${bone}" has no frame.`);
+  }
+  return new Matrix4()
+    .compose(frame.position, frame.rotation, new Vector3(1, 1, 1))
+    .multiply(new Matrix4().makeTranslation(-bind[0], -bind[1], -bind[2]));
+}
+
+/**
+ * Gives the deepest point of the bow in the closed shells of the instrument in one pose. The bow
+ * and the instrument are rigid, so the tool moves the points of the bow into the bind pose of the
+ * instrument and measures them against its shells of the bind pose.
+ *
+ * @param model The model.
+ * @param pose The pose.
+ * @param wall The wall time of the sample from the start of the move, in seconds.
+ * @returns The deepest point, or `null` when no point of the bow goes in.
+ */
+function bowDepth(model: PlayerModel, pose: AnimalPose, wall: number): BowClip | null {
+  const bow = bowBind(model, pose);
+  if (!bow) {
+    return null;
+  }
+  const posed = poseSkeleton(model, pose);
+  const move = boneMove(posed, 'instrument').invert().multiply(boneMove(posed, 'bow'));
+  const moved = bow.points.map((p) => p.clone().applyMatrix4(move));
+  const deepest = closedDepth(moved, bow.shells);
+  const point = moved[deepest.index];
+  const own = bow.points[deepest.index];
+  if (deepest.depth <= 0 || !point || !own) {
+    return null;
+  }
+  return {
+    depth: deepest.depth,
+    wall,
+    place: bowedPlace(bow.bind, point) ?? 'instrument',
+    along: own.clone().sub(bow.frog).dot(bow.axis),
+  };
+}
+
 /**
  * Measures the carry of one role in each lift and each lowering of the demos. A lift starts from
  * the rest pose and takes {@link LIFT_FIT_SEC}. A lowering starts after the hold of the play pose
@@ -375,6 +559,7 @@ function measureCarry(role: string, demos: readonly DemoFile[]): MoveCarry[] {
         const from = move.kind === 'lift' ? 0 : transport.holdSec;
         const count = Math.round((span - from) / MOVE_STEP) + 1;
         const steps: CarryStep[] = [];
+        let bow: BowClip | null = null;
         for (let k = 0; k < count; k++) {
           const wall = from + k * MOVE_STEP;
           const song = move.kind === 'lift' ? Math.min(move.at, move.at - lead + wall) : move.at;
@@ -386,9 +571,14 @@ function measureCarry(role: string, demos: readonly DemoFile[]): MoveCarry[] {
               held: turnOf(bodyPose.matrices, paw),
               carried: turnOf(bodyPose.matrices, instrument),
             });
+            const clip =
+              k % BOW_STEPS === 0 || k === count - 1 ? bowDepth(model, pose, wall) : null;
+            if (clip && clip.depth > (bow?.depth ?? 0)) {
+              bow = clip;
+            }
           }
         }
-        moves.push({ demo: demo.file, kind: move.kind, at: move.at, ...stepsCarry(steps) });
+        moves.push({ demo: demo.file, kind: move.kind, at: move.at, ...stepsCarry(steps), bow });
       }
     }
   }
@@ -404,7 +594,11 @@ function measureCarry(role: string, demos: readonly DemoFile[]): MoveCarry[] {
 function carrySummary(moves: readonly MoveCarry[]): CarrySummary {
   let worst: MoveCarry | null = null;
   let detour: MoveCarry | null = null;
+  let bow: MoveCarry | null = null;
   for (const move of moves) {
+    if (move.bow && (!bow?.bow || move.bow.depth > bow.bow.depth)) {
+      bow = move;
+    }
     if (!worst || move.angle > worst.angle) {
       worst = move;
     }
@@ -421,6 +615,9 @@ function carrySummary(moves: readonly MoveCarry[]): CarrySummary {
     path: Math.max(0, ...moves.map((move) => move.path)),
     net: Math.max(0, ...moves.map((move) => move.net)),
     detour,
+    bow,
+    bowClips: moves.filter((move) => (move.bow?.depth ?? 0) > BOW_CLEAR).length,
+    bowMeasured: moves.some((move) => move.bow !== undefined),
   };
 }
 
@@ -434,8 +631,8 @@ function carrySummary(moves: readonly MoveCarry[]): CarrySummary {
 function carryLines(tree: readonly RoleCarry[], base: readonly RoleCarry[] | null): string[] {
   const degrees = (value: number): string => `${value.toFixed(0)}°`;
   const lines = [
-    `| Role | Moves | Steps >${OPPOSED_ANGLE}° of the fast steps | Largest angle | Turn in the paw: path | Turn in the paw: net | Move of the largest angle | Detour in the stage | Move of the largest detour |`,
-    '|---|---|---|---|---|---|---|---|---|',
+    `| Role | Moves | Steps >${OPPOSED_ANGLE}° of the fast steps | Largest angle | Turn in the paw: path | Turn in the paw: net | Move of the largest angle | Detour in the stage | Move of the largest detour | Bow in the instrument: moves >${BOW_CLEAR * 1000} mm | Deepest bow point | Move of the deepest bow point |`,
+    '|---|---|---|---|---|---|---|---|---|---|---|---|',
   ];
   for (const own of tree) {
     const now = carrySummary(own.moves);
@@ -447,6 +644,18 @@ function carryLines(tree: readonly RoleCarry[], base: readonly RoleCarry[] | nul
     // The detour of a move, with the turn of its short arc: `-` for a text of the version 1.
     const detour = (s: CarrySummary): string =>
       s.detour ? `${degrees(s.detour.detour ?? 0)} of ${degrees(s.detour.turn ?? 0)}` : '-';
+    // The deepest bow point: `-` for a text of the version 1 or 2, and 0 with no point in.
+    const bowDeep = (s: CarrySummary): string => {
+      if (!s.bowMeasured) {
+        return '-';
+      }
+      const clip = s.bow?.bow;
+      return clip
+        ? `${(clip.depth * 100).toFixed(1)} cm in the ${clip.place}, ${(clip.along * 100).toFixed(0)} cm from the frog end`
+        : '0.0 cm';
+    };
+    const bowMove = (move: MoveCarry | null): string =>
+      move?.bow ? `${moveName(move)}, wall ${move.bow.wall.toFixed(2)} s` : '-';
     const cells = [
       own.role,
       pair((s) => String(s.moves)),
@@ -457,6 +666,9 @@ function carryLines(tree: readonly RoleCarry[], base: readonly RoleCarry[] | nul
       moveName(now.worst),
       pair(detour),
       moveName(now.detour),
+      pair((s) => (s.bowMeasured ? `${s.bowClips} of ${s.moves}` : '-')),
+      pair(bowDeep),
+      bowMove(now.bow),
     ];
     lines.push(`| ${cells.join(' | ')} |`);
   }
