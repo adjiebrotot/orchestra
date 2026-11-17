@@ -666,8 +666,11 @@ The app does not follow these facts:
 - **The bow at rest (2.9).** The source gives the bow up with a fist around the frog [86], and
   no place of the right hand. The short arms of the rabbit do not reach the top of the thigh in
   front of the hip, so its frog end stands beside the thigh and not on it. The frog end of the
-  red fox stays 16 cm above the thigh. In a move, the bow tip of the red fox turns to the left
-  below the snout, and its grip moves out and to the front (`restBow.via`). The bow tip of the cat
+  red fox stays 16 cm above the thigh. In a move, the bow tip of the red fox turns to the left and
+  the front below the snout, and its grip moves out (`restBow.via`). No source gives the path of
+  the bow arm from the lap to the strings, so the forearm turns the stick from up to the left, the
+  paw stays near the line of the forearm, and the elbow stays bent and out at the side, as in the
+  bow hold of the play. The bow tip of the cat
   turns to the left below the chin, so that the stick does not cross its face. The roll of the paw
   on the stick mixes from the roll of the rest arm to the roll of the play (`restRollOf()`), so
   the paw does not roll over where the stick points near the elbow.

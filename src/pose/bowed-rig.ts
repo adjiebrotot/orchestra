@@ -917,13 +917,16 @@ const SHOULDER_HOLD = {
  * move up, the lower bout stood in front of the crotch in the middle of the lift. The violin then
  * stays within the clip limit of the body (`pnpm body-clip fox-red:violin`). With 0.1 H up and
  * 0.2 H to the front, it went 2.6 cm into the body near the jaw. In the middle of the move, the bow
- * tip points to the left, down, and to the front, (-1, -0.6, -0.5), with the hair in and a little
- * down, (-1, -0.3, 0), and the grip moves 0.3 H out, 0.2 H up, and 0.3 H to the front
- * (`restBow.via`), so that the tip passes below the snout, in front of the belly, and to the left
- * of the violin. With no move of the grip, the bow goes 2.0 cm into the violin in a lowering (0 cm
- * with the violin of the rest near the hip) and the right forearm 1.3 cm into the body in the lift
- * (0 cm) (`pnpm hold-fit fox-violinist`). The roll of the bow paw mixes from the roll of the rest
- * arm (`restRollOf()` of `pose/bowed.ts`).
+ * tip points to the left, to the front, and a little down, (-1, -0.3, -1), with the hair in and a
+ * little down, (-1, -0.3, 0), and the grip moves 0.4 H out and 0.1 H up (`restBow.via`), so that
+ * the tip passes below the snout and to the left of the violin. Thus the forearm turns the stick
+ * from up to the left, as a violinist turns the forearm, the paw stays near the line of the
+ * forearm, and the elbow stays bent and out at the side. With the tip further down,
+ * (-1, -0.6, -0.5), and the grip also 0.2 H up and 0.3 H to the front, the paw bent up to 68° off
+ * its forearm (26° in the play), and the elbow opened in the middle of the move and then folded
+ * at up to 700°/s near the play (at most 420°/s with this via). With the tip level, (-1, 0, -1), the bow goes 1.4 cm into
+ * the violin in a lowering (`pnpm carry-check fox-violinist`). The roll of the bow paw mixes from
+ * the roll of the rest arm (`restRollOf()` of `pose/bowed.ts`).
  * The bow path leaves the reach of the short arm in the middle of the move, so each elbow keeps
  * a bend there (`moveReach`): the wrist comes no further than 0.9 of the arm length from the
  * shoulder joint. With no limit, the bow arm locked straight in each move and then folded its
@@ -1018,7 +1021,7 @@ const FOX_HOLD = {
     lap: { along: 0.5, offset: [0.2, 0, -0.3] },
     tip: [0.1, 1, -0.2],
     hair: [-1, 0, -1],
-    via: { tip: [-1, -0.6, -0.5], hair: [-1, -0.3, 0], reach: [0.3, 0.2, -0.3] },
+    via: { tip: [-1, -0.3, -1], hair: [-1, -0.3, 0], reach: [0.4, 0.1, 0] },
   },
 } as const satisfies BowedHold;
 

@@ -388,8 +388,12 @@ The rest of each family:
   violinist keeps the back of the left hand in line with the elbow (strings 1.9). With the grip at
   the end of the reach, the arm locked straight down to the neck, and the paw bent about 60° off
   the forearm over the neck. Its bow tip turns to the left below the snout in a move
-  (`FOX_HOLD.restBow.via`), so that the bow does not cross the snout. The grip also moves out and to the front in the move, and
-  the elbows keep a bend ("Bent elbows in the moves"). The bow tip of the cat turns to the left
+  (`FOX_HOLD.restBow.via`), so that the bow does not cross the snout. The tip points to the front
+  and only a little down, and the grip moves out and a little up, so that the forearm turns the
+  stick and the paw stays near the line of the forearm, and the elbows keep a bend ("Bent elbows
+  in the moves"). Reason: with the tip further down and the grip further to the front, the paw bent
+  up to 68° off the forearm, and the bow elbow opened and then folded at up to 700°/s near the
+  play. With the tip level, the bow goes into the violin in a lowering. The bow tip of the cat turns to the left
   below the chin in a move (`CAT_HOLD.restBow.via`). Reason: with the tip forward and up, the
   stick stood in front of the left cheek and the left eye near the play. A hold can lift the head at rest
   (`BowedHold.restHeadLift`). The cat keeps the head lift of its play at rest. Reason: from the
