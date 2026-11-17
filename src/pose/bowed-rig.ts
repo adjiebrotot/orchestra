@@ -1759,13 +1759,16 @@ const HIPPO_HOLD = {
  * (1, 0, 1), the forearm twisted 8° at rest, but the bow turned about 150° in a move,
  * and the paw flipped early in each lift (`pnpm arm-check violinist`). In the lift and the
  * lowering, the bow tip turns to the left through the front, (-0.8, 0, -0.6), with the hair back
- * and down, (0, -0.5, 1), and the grip moves 0.4 H out and 0.15 H to the front (`restBow.via`), so
- * that the stick comes to the strings from the left, below the chin, as on the cat. The bow keeps
- * 30 cm from the music desk, the bow paw twists 42° on its forearm at most in a move, and the
- * right upper arm keeps out of the belly: with the grip 0.3 H out and 0.1 H to the front, it goes
- * 2.3 cm into the belly in a lowering. With the tip out to the right through the front,
+ * and down, (0, -0.5, 1), and the grip moves 0.4 H out, 0.2 H up, and 0.4 H to the front
+ * (`restBow.via`), so that the stick comes to the strings from the left, below the chin, as on the
+ * cat, and passes in front of the violin. The bow paw twists 44° on its forearm at most in a move
+ * (`pnpm arm-check violinist`). With the grip 0.4 H out and 0.15 H to the front only, the stick
+ * crossed the violin body in the middle of the lowering, 1.9 cm deep (`pnpm carry-check
+ * violinist`). With the grip 0.3 H out and 0.1 H to the front, the right upper arm went 2.3 cm
+ * into the belly in a lowering. With the tip out to the right through the front,
  * (0.7, 0.05, -1), and the hair to the front, the bow stood in front of the left cheek in the
- * last quarter of the lift, 5.2 cm from the left eye in the front view (13.1 cm with this via),
+ * last quarter of the lift, 5.2 cm from the left eye in the front view (13.1 cm with the tip to
+ * the left),
  * and the bow paw twisted 65° in a move. With the tip (0.3, 0.6, -1), the bow tip stood
  * over the right eye in the front view in the middle of the lift, and the stick crossed the mouth
  * in the lowering. With the tip (0.7, 0.3, -1), the tip came to the right eye in the lowering.
@@ -1816,7 +1819,7 @@ const RABBIT_HOLD = {
     ...SHOULDER_HOLD.restBow,
     tip: [0.45, 1, -0.45],
     hair: [-1, 0, -1],
-    via: { tip: [-0.8, 0, -0.6], hair: [0, -0.5, 1], reach: [0.4, 0, -0.15] },
+    via: { tip: [-0.8, 0, -0.6], hair: [0, -0.5, 1], reach: [0.4, 0.2, -0.4] },
   },
 } as const satisfies BowedHold;
 

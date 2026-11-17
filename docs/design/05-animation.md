@@ -338,10 +338,12 @@ The rest of each family:
   the level forearm met a paw that hung down over the neck as a hook. Its right paw rests at the top of the right thigh near the hip, with the elbow bent near
   the side, and holds the bow at the frog with the tip up, out, and forward
   (`RABBIT_HOLD.restArms`, `restBow`). In a move, its bow tip turns to the left through the
-  front, below the chin (`restBow.via`). Reason: a seated violinist rests the bow pointing up,
+  front, below the chin, and the grip moves out, up, and to the front (`restBow.via`), so that the
+  stick passes in front of the violin. Reason: a seated violinist rests the bow pointing up,
   with a fist around the frog (strings 2.9). A tip only a little out stood in front of the cheek,
   a tip that turned up through the front crossed the right eye in the front view, and a tip out
-  to the right stood in front of the left cheek near the play. The paw grips the stick across the palm, so the stick rises from the thumb
+  to the right stood in front of the left cheek near the play. With the grip only out, the stick
+  crossed the violin body in the middle of the lowering. The paw grips the stick across the palm, so the stick rises from the thumb
   side of the closed paw, and a tip down twists the forearm. The hair of the rest bow faces the
   front and in, so that the bow turns little from the rest to the move and the paw does not flip. The cat stands the viola upright at the outer side of the left thigh, out from the round belly,
   with the lower end beside the thigh, and holds the neck a little above the upper bout with the
