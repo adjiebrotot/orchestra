@@ -283,18 +283,21 @@ const SPECIES_ENTRIES = {
    * (0.299 m) and a violin of 0.9, the left paw stopped the strings only from 0.64 of the
    * fingerboard, next to the upper bout.
    *
-   * The stick of the bow passes through the middle of the closed right paw, as for the cat. The
-   * stick lies 40° from square toward the wrist, near the line of the middles of the turned paw, so
-   * that the paw keeps the stick in each turn. The paw holds the stick 2.3 cm nearer to the tip
-   * than the grip of `BOW_GRIP`: at the place of that grip along the stick, the skin of the right
-   * upper arm folds in 2.3% of the play samples, and at this place in 1.3%. With the grip of
+   * The stick of the bow passes through the middle of the closed right paw, between the fingers
+   * and the thumb side, as for the red fox: the middle of the paw lies at most 0.4 cm from the
+   * stick in the play, the lift, the rest, and the lowering (`pnpm wind-grip violinist`). The stick
+   * lies 40° from square toward the wrist, near the line of the middles of the turned paw, so that
+   * the paw keeps the stick in each turn. The frog lies under the little-finger side of the paw,
+   * and the paw covers it at rest. With a grip 3.2 cm further to the side of the little finger,
+   * the paw held the stick 2.8 cm nearer to the tip, the stick lay 1.4 cm to 2.1 cm from the middle
+   * of the paw, and the frog hung out under the heel of the paw. With the grip of
    * `BOW_GRIP`, the stick lies 3.7 cm to 5.3 cm out from the middle of the paw on the palm side,
    * under the paw.
    */
   rabbit: {
     body: 'rabbit',
     violinScale: 0.75,
-    bowGrip: { at: [-0.0084, -0.04, 0.0553], turn: 40 * (Math.PI / 180) },
+    bowGrip: { at: [-0.0237, -0.0229, -0.0504], turn: 40 * (Math.PI / 180) },
   },
   /**
    * Red-orange fox with a white face, the second violins (reference image). It has the body

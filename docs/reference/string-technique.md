@@ -523,7 +523,8 @@ The app does not follow these facts:
 
 The app follows these facts:
 
-- **The bow hold (2.1).** The stick passes through the middle of the closed right paw
+- **The bow hold (2.1).** The stick passes through the middle of the closed right paw, between
+  the fingers and the thumb side, with the frog under the little-finger side
   (`SpeciesParams.bowGrip`), as the fingers of a real player close around it.
 - **The tilt of the stick (2.1).** `heldBowAt()` turns the bow around its hair by
   `BowedHold.bowTilt`, less on the lower instruments.
