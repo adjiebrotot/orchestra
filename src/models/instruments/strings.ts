@@ -515,7 +515,10 @@ function bodyBands(
  * nut and thicker at the end over the body. The strings stay at `VIOLIN.stringHeight` over the
  * whole length, so the board keeps the height and the end thickness of the earlier box board. The
  * left paw of the hippo goes through the board in a high position, and a top 4 mm higher or a
- * thicker end put it 2.4 cm or 1.9 cm deep in place of 1.5 cm.
+ * thicker end put it 2.4 cm or 1.9 cm deep in place of 1.5 cm. The board of the violin form has
+ * the same top, a higher underside, and near-vertical sides: 4 mm at the edges, as a real ebony
+ * board. With the sides of the cello board, the dark underside of the board read as a gap
+ * between the board and the neck.
  */
 export const FINGERBOARD = {
   /** The width at the nut. */
@@ -530,6 +533,10 @@ export const FINGERBOARD = {
   nutUnder: 0.0555,
   /** The height of the underside at the end. */
   endUnder: 0.052,
+  /** The heights of the underside of the violin form at the end and at the nut. */
+  thinUnder: [0.055, 0.056],
+  /** The half width at the underside of each form, as a part of the half width at the top. */
+  sides: { violin: 0.96, cello: 0.72, contrabass: 0.72 },
   /** The drop of the edges below the middle of the top, as the curve of a real fingerboard. */
   crown: 0.0018,
   /** The length of the nut along the violin, after `VIOLIN.nut`. */
@@ -569,28 +576,46 @@ function alongBoard(x: number, atEnd: number, atNut: number): number {
 }
 
 /**
- * Makes the ring of the fingerboard at a place along the violin: a flat underside, sides that
- * slope out, and a top with a ridge in the middle.
+ * Gives the height of the underside of the fingerboard at a place along the violin.
  *
  * @param x The place along the violin.
+ * @param form The form of the body.
+ * @returns The height.
+ */
+function boardUnder(x: number, form: StringForm): number {
+  const f = FINGERBOARD;
+  return form === 'violin'
+    ? alongBoard(x, f.thinUnder[0], f.thinUnder[1])
+    : alongBoard(x, f.endUnder, f.nutUnder);
+}
+
+/**
+ * Makes the ring of the fingerboard at a place along the violin: a flat underside, the sides, and
+ * a top with a ridge in the middle.
+ *
+ * @param x The place along the violin.
+ * @param form The form of the body.
  * @returns The corners, counterclockwise when seen from the nut.
  */
-function boardRing(x: number): Vec3[] {
+function boardRing(x: number, form: StringForm): Vec3[] {
   const f = FINGERBOARD;
   const half = alongBoard(x, f.endWidth, f.nutWidth) / 2;
   const top = alongBoard(x, f.endTop, f.nutTop);
-  const under = alongBoard(x, f.endUnder, f.nutUnder);
+  const under = boardUnder(x, form);
+  const side = f.sides[form];
   return [
-    [x, under, -0.72 * half],
+    [x, under, -side * half],
     [x, top - f.crown, -half],
     [x, top, 0],
     [x, top - f.crown, half],
-    [x, under, 0.72 * half],
+    [x, under, side * half],
   ];
 }
 
 /**
- * Makes a ring of the neck: a flat top under the fingerboard, and a round back.
+ * Makes a ring of the neck: a flat top under the fingerboard, and a round back. On the violin
+ * form, the top of the neck is as wide as the underside of the board, so that the sides of the
+ * neck go into the sides of the board.
  *
  * @param ring The ring of {@link NECK_RINGS}.
  * @param form The form of the body.
@@ -599,13 +624,17 @@ function boardRing(x: number): Vec3[] {
 function neckRing([x, half, low]: (typeof NECK_RINGS)[number], form: StringForm): Vec3[] {
   // The heel stays on the back where the back of the contrabass rises toward the neck.
   const bottom = Math.max(low, backRise(form, x - VIOLIN.bodyLength / 2) + 0.002);
-  const top = alongBoard(x, FINGERBOARD.endUnder, FINGERBOARD.nutUnder) + 0.0003;
+  const top = boardUnder(x, form) + 0.0003;
   const middle = bottom + 0.55 * (top - bottom);
+  const board =
+    (0.99 * FINGERBOARD.sides.violin * alongBoard(x, FINGERBOARD.endWidth, FINGERBOARD.nutWidth)) /
+    2;
+  const edge = form === 'violin' ? board : 0.85 * half;
   return [
     [x, bottom, -0.55 * half],
     [x, middle, -half],
-    [x, top, -0.85 * half],
-    [x, top, 0.85 * half],
+    [x, top, -edge],
+    [x, top, edge],
     [x, middle, half],
     [x, bottom, 0.55 * half],
   ];
@@ -1704,12 +1733,13 @@ function addViolinParts(piece: PieceBuilder, frame: Transform, form: StringForm)
   part(fHoles(arch), dark, [0, 0, 0]);
   // The neck with its round heel, the fingerboard as a tapered board, and the nut.
   part(sweep(NECK_RINGS.map((ring) => neckRing(ring, form))), wood, [0, 0, 0]);
-  part(sweep([boardRing(v.fingerboardEnd), boardRing(v.nut)]), dark, [0, 0, 0]);
+  part(sweep([boardRing(v.fingerboardEnd, form), boardRing(v.nut, form)]), dark, [0, 0, 0]);
   const nutWidth = FINGERBOARD.nutWidth + 0.001;
   const nutTop = v.stringHeight - STRING_SIZE;
-  part(box(FINGERBOARD.nutLength, nutTop - FINGERBOARD.nutUnder, nutWidth), dark, [
+  const nutUnder = boardUnder(v.nut, form);
+  part(box(FINGERBOARD.nutLength, nutTop - nutUnder, nutWidth), dark, [
     v.nut + FINGERBOARD.nutLength / 2,
-    (nutTop + FINGERBOARD.nutUnder) / 2,
+    (nutTop + nutUnder) / 2,
     0,
   ]);
   // The hollow pegbox with its dark slot, the scroll, and the four pegs across the slot.

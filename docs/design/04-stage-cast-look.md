@@ -1878,7 +1878,10 @@ vertex of a player is below the floor.
 **Bowed strings** (`models/instruments/strings.ts`). The strings stay at one height over the board
 (`VIOLIN`), because the holds and the play targets read that height. Past the heel, the neck and the
 board are as deep as a real neck at the scale of the model (`NECK_RINGS`), so the neck reads thin
-under the left paw, and the paw of the hippo does not go through it. The chin rest of the violin and
+under the left paw, and the paw of the hippo does not go through it. The violin board is thinner,
+with near-vertical sides, and the top of the neck is as wide as its underside
+(`FINGERBOARD.thinUnder`, `FINGERBOARD.sides`). Reason: the dark underside of a sloped side read as
+a gap between the board and the neck. The chin rest of the violin and
 the viola is at the left of the tailpiece, on the side of the G string (`CHIN_REST`), because a
 violinist rests the left side of the jaw on it. It is a thin cup in the form of a kidney, as a
 Guarneri chin rest, on a narrow foot near the tail end (`chinRestCup()`). Its outer side follows the
