@@ -20,7 +20,8 @@
  *   the long stick counts too, in the closed shells of the instrument (the body, the neck, the
  *   fingerboard, the scroll, and the chin rest), at steps of {@link BOW_STEPS} steps of the move.
  *   The row gives the depth, the part of the instrument, and the place of the point along the bow
- *   from the frog end, and the count of the moves with a point deeper than {@link BOW_CLEAR}.
+ *   from the frog end, the count of the moves with a point deeper than {@link BOW_CLEAR}, and
+ *   the longest time of one move with such a point.
  *
  * With `--base <ref>`, the commit and the working tree run at the same time, each in a child
  * process (`probeBeside()` of `tools/ref-tree.ts`), and each value of the commit follows in
@@ -134,6 +135,11 @@ interface MoveCarry {
    * no point of the bow goes in. A text of the format version 1 or 2 does not have it.
    */
   readonly bow?: BowClip | null;
+  /**
+   * The time of the samples of the move with a bow point deeper than {@link BOW_CLEAR} in the
+   * instrument, in seconds. A text of the format version 1 or 2 does not have it.
+   */
+  readonly bowSec?: number;
 }
 
 /** The deepest point of the bow in the closed shells of the instrument in one move. */
@@ -184,6 +190,8 @@ interface CarrySummary {
   readonly bow: MoveCarry | null;
   /** The moves with a bow point deeper than {@link BOW_CLEAR} in the instrument. */
   readonly bowClips: number;
+  /** The largest time of one move with a bow point in the instrument, in seconds. */
+  readonly bowSec: number;
   /** True when the moves have the bow measure (a text of the format version 3 or later). */
   readonly bowMeasured: boolean;
 }
@@ -560,6 +568,7 @@ function measureCarry(role: string, demos: readonly DemoFile[]): MoveCarry[] {
         const count = Math.round((span - from) / MOVE_STEP) + 1;
         const steps: CarryStep[] = [];
         let bow: BowClip | null = null;
+        let bowSec = 0;
         for (let k = 0; k < count; k++) {
           const wall = from + k * MOVE_STEP;
           const song = move.kind === 'lift' ? Math.min(move.at, move.at - lead + wall) : move.at;
@@ -576,9 +585,19 @@ function measureCarry(role: string, demos: readonly DemoFile[]): MoveCarry[] {
             if (clip && clip.depth > (bow?.depth ?? 0)) {
               bow = clip;
             }
+            if (clip && clip.depth > BOW_CLEAR) {
+              bowSec += BOW_STEPS * MOVE_STEP;
+            }
           }
         }
-        moves.push({ demo: demo.file, kind: move.kind, at: move.at, ...stepsCarry(steps), bow });
+        moves.push({
+          demo: demo.file,
+          kind: move.kind,
+          at: move.at,
+          ...stepsCarry(steps),
+          bow,
+          bowSec,
+        });
       }
     }
   }
@@ -617,6 +636,7 @@ function carrySummary(moves: readonly MoveCarry[]): CarrySummary {
     detour,
     bow,
     bowClips: moves.filter((move) => (move.bow?.depth ?? 0) > BOW_CLEAR).length,
+    bowSec: Math.max(0, ...moves.map((move) => move.bowSec ?? 0)),
     bowMeasured: moves.some((move) => move.bow !== undefined),
   };
 }
@@ -631,7 +651,7 @@ function carrySummary(moves: readonly MoveCarry[]): CarrySummary {
 function carryLines(tree: readonly RoleCarry[], base: readonly RoleCarry[] | null): string[] {
   const degrees = (value: number): string => `${value.toFixed(0)}°`;
   const lines = [
-    `| Role | Moves | Steps >${OPPOSED_ANGLE}° of the fast steps | Largest angle | Turn in the paw: path | Turn in the paw: net | Move of the largest angle | Detour in the stage | Move of the largest detour | Bow in the instrument: moves >${BOW_CLEAR * 1000} mm | Deepest bow point | Move of the deepest bow point |`,
+    `| Role | Moves | Steps >${OPPOSED_ANGLE}° of the fast steps | Largest angle | Turn in the paw: path | Turn in the paw: net | Move of the largest angle | Detour in the stage | Move of the largest detour | Bow in the instrument: moves >${BOW_CLEAR * 1000} mm, longest time in a move | Deepest bow point | Move of the deepest bow point |`,
     '|---|---|---|---|---|---|---|---|---|---|---|---|',
   ];
   for (const own of tree) {
@@ -666,7 +686,7 @@ function carryLines(tree: readonly RoleCarry[], base: readonly RoleCarry[] | nul
       moveName(now.worst),
       pair(detour),
       moveName(now.detour),
-      pair((s) => (s.bowMeasured ? `${s.bowClips} of ${s.moves}` : '-')),
+      pair((s) => (s.bowMeasured ? `${s.bowClips} of ${s.moves}, ${s.bowSec.toFixed(2)} s` : '-')),
       pair(bowDeep),
       bowMove(now.bow),
     ];
