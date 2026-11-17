@@ -1050,10 +1050,10 @@ const BRIDGE = {
  * violin axes: a low cup in the form of a kidney, as a Guarneri or a Flesch chin rest
  * (`docs/reference/string-technique.md`, section 1.10). The cup is on the side of the G string
  * (-z), which is the high side near the neck in the hold, because a violinist rests the left side
- * of the jaw on it. Its outer side follows the edge of the lower bout, its tail side reaches a
- * little over the edge, and its inner side reaches a little over the tailpiece. The rim is higher
- * on the outer side, and the dish in the middle is a little below the chin grip of
- * {@link buildBowedString}, so the chin rests in the dish.
+ * of the jaw on it. Its outer side follows the edge of the lower bout, its tail side stays inside
+ * the edge, and its inner side reaches a little over the tailpiece. The rim is higher on the outer
+ * side, and the dish in the middle is a little below the chin grip of {@link buildBowedString},
+ * so the chin rests in the dish.
  */
 const CHIN_REST = {
   /**
@@ -1065,10 +1065,10 @@ const CHIN_REST = {
     [0.034, -0.03, 0.0515],
     [0.037, -0.042, 0.0535],
     [0.03, -0.053, 0.0555],
-    [0.019, -0.0505, 0.0555],
-    [0.0115, -0.0375, 0.055],
-    [0.0045, -0.0235, 0.0535],
-    [0.004, -0.011, 0.052],
+    [0.021, -0.049, 0.0555],
+    [0.013, -0.0375, 0.055],
+    [0.0075, -0.0235, 0.0535],
+    [0.006, -0.011, 0.052],
     [0.012, -0.007, 0.0505],
     [0.025, -0.0095, 0.0505],
     [0.032, -0.019, 0.0505],

@@ -1891,7 +1891,7 @@ a gap between the board and the neck. The chin rest of the violin and
 the viola is at the left of the tailpiece, on the side of the G string (`CHIN_REST`), because a
 violinist rests the left side of the jaw on it. It is a thin cup in the form of a kidney, as a
 Guarneri chin rest, on a narrow foot near the tail end (`chinRestCup()`). Its outer side follows the
-edge of the lower bout, and its rim is higher on that side. The chin grip stays a little above the
+edge of the lower bout, its tail side stays inside the edge, and its rim is higher on that side. The chin grip stays a little above the
 dish, so the holds do not change. Two silver barrels clamp it to the rib under its outer side, off
 the middle of the tail end, so that the rest place beside the thigh (5.2) does not put them into the
 body. It is a dark rosewood, lighter than the ebony (`chinRest`), because a black cup read as a
