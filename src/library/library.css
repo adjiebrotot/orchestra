@@ -222,6 +222,7 @@ svg.fill {
 .library .empty p {
   margin: 0;
   max-width: 250px;
+  text-wrap: balance;
   font-size: 13px;
   line-height: 19px;
   color: var(--text-dim);
