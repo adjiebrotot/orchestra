@@ -13,6 +13,7 @@ import type { TemplateSource } from './page/template.ts';
 import { aiRoutes } from './routes/ai.ts';
 import { configRoutes } from './routes/config.ts';
 import { devSignInRoutes } from './routes/dev-sign-in.ts';
+import { discoverRoutes } from './routes/discover.ts';
 import { keyRoutes } from './routes/keys.ts';
 import { meRoutes } from './routes/me.ts';
 import { pageRoutes } from './routes/page.ts';
@@ -64,6 +65,7 @@ export function createApp(
   app.route('/api', pieceRoutes(db));
   app.route('/api', revisionRoutes(db));
   app.route('/api', shareImageRoutes(db));
+  app.route('/api', discoverRoutes(db));
   app.route('/', pageRoutes(env, db, template));
   if (env.devSignIn) {
     app.route('/api', devSignInRoutes(auth));
