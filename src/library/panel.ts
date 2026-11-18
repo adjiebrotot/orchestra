@@ -175,7 +175,8 @@ export class LibraryPanel {
   readonly #account: HTMLButtonElement;
   readonly #avatar: HTMLElement;
   readonly #who: HTMLElement;
-  readonly #create: HTMLElement;
+  /** The two buttons below the list, with the line about the upload and the count. */
+  readonly #picker: HTMLElement;
   readonly #aiButton: HTMLButtonElement;
   readonly #uploadButton: HTMLButtonElement;
   readonly #search: HTMLElement;
@@ -183,7 +184,6 @@ export class LibraryPanel {
   readonly #list: HTMLUListElement;
   readonly #empty: HTMLElement;
   readonly #noMatch: HTMLElement;
-  readonly #foot: HTMLElement;
   readonly #count: HTMLElement;
   /** The status line, for the result of "Copy link". */
   readonly #statusLine = new StatusLine();
@@ -290,19 +290,27 @@ export class LibraryPanel {
         this.#upload(file, null).catch(reportError);
       }
     });
-    this.#aiButton = textButton('button-primary', LIBRARY_TEXTS.makeWithAi);
-    this.#aiButton.prepend(tools.icon('sparkle'));
-    this.#aiButton.setAttribute('aria-haspopup', 'dialog');
-    this.#aiButton.addEventListener('click', () => {
-      this.#showGenerate(this.#aiButton);
-    });
-    this.#uploadButton = textButton('button-line', LIBRARY_TEXTS.upload);
-    this.#uploadButton.prepend(libraryIcon('upload'));
+    // The two buttons are file buttons of design 2.8 below the list, in the place and the order
+    // of the two buttons below the demo list. Thus the user finds each action in one place.
+    this.#uploadButton = createButton('file-button', '');
+    this.#uploadButton.append(
+      libraryIcon('upload', 'file-icon'),
+      LIBRARY_TEXTS.upload,
+      tools.icon('chevron', 'chevron'),
+    );
     this.#uploadButton.addEventListener('click', () => {
       input.click();
     });
-    this.#create = createElement('div', 'create');
-    this.#create.append(this.#aiButton, this.#uploadButton, input);
+    this.#aiButton = createButton('file-button', '');
+    this.#aiButton.setAttribute('aria-haspopup', 'dialog');
+    this.#aiButton.append(
+      tools.icon('sparkle', 'file-icon'),
+      LIBRARY_TEXTS.makeWithAi,
+      tools.icon('chevron', 'chevron'),
+    );
+    this.#aiButton.addEventListener('click', () => {
+      this.#showGenerate(this.#aiButton);
+    });
 
     this.#search = createElement('div', 'search');
     this.#searchInput = createElement('input', 'text-input');
@@ -338,20 +346,21 @@ export class LibraryPanel {
     this.#noMatch.setAttribute('role', 'status');
 
     this.#count = createElement('span', 'count');
-    this.#foot = createElement('p', 'hint foot');
-    this.#foot.append(createElement('span', '', LIBRARY_TEXTS.uploadHint), this.#count);
+    const foot = createElement('p', 'hint foot');
+    foot.append(createElement('span', '', LIBRARY_TEXTS.uploadHint), this.#count);
+    this.#picker = createElement('div', 'file-picker');
+    this.#picker.append(this.#uploadButton, this.#aiButton, input, foot);
 
     this.element.append(
       this.#status,
       this.#signedOut,
       this.#head,
-      this.#create,
       this.#search,
       this.#list,
       this.#empty,
       this.#noMatch,
       this.#statusLine.element,
-      this.#foot,
+      this.#picker,
     );
 
     this.#rowMenu = new Menu('');
@@ -756,8 +765,7 @@ export class LibraryPanel {
     this.#retry.hidden = state !== 'failed';
     this.#signedOut.hidden = state !== 'signed-out';
     this.#head.hidden = !signedIn;
-    this.#create.hidden = !signedIn;
-    this.#foot.hidden = !signedIn;
+    this.#picker.hidden = !signedIn;
     const user = this.#user;
     if (signedIn && user) {
       setText(this.#avatar, [...user.name.trim()][0]?.toUpperCase() ?? '');

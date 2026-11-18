@@ -63,20 +63,27 @@ new rule (2.3).
 │ │ Demos  │ Discover │  Library  │    │   │ Each person with the link can open    │
 │ └────────┴──────────┴───────────┘    │   │ this music.                           │
 │ (F) Dev Fox                       v  │   │ Link                                  │
-│ [ Make music with AI ] [ Upload a  ] │   │ [ https://…/m/7k2m9x4q8r1t ] [Copy]   │
-│                        [ MIDI file ] │   │ [x] Show in Discover                  │
-│ [ Search your library              ] │   │ Public name (optional) [ Fox      ]   │
-│ Spring walk                 0:48 [⋯] │   │ ┌ Share image ─────────┐ [Use the     │
-│ (lock) Private · Today               │   │ │ (1200 × 630 preview) │  current     │
-│ Sonata in C            ▂▅▃  3:20 [⋯] │   │ └──────────────────────┘  view]       │
-│ (globe) In Discover · 3 days ago     │   │ ───────────────────────────────────── │
-│ An uploaded file goes to…   2 of 100 │   │ [ Make private ]                      │
-└──────────────────────────────────────┘   └───────────────────────────────────────┘
+│ [ Search your library              ] │   │ [ https://…/m/7k2m9x4q8r1t ] [Copy]   │
+│ Spring walk                 0:48 [⋯] │   │ [x] Show in Discover                  │
+│ (lock) Private · Today               │   │ Public name (optional) [ Fox      ]   │
+│ Sonata in C            ▂▅▃  3:20 [⋯] │   │ ┌ Share image ─────────┐ [Use the     │
+│ (globe) In Discover · 3 days ago     │   │ │ (1200 × 630 preview) │  current     │
+│ ──────────────────────────────────── │   │ └──────────────────────┘  view]       │
+│ [ Upload a MIDI file             > ] │   │ ───────────────────────────────────── │
+│ [ Make music with AI             > ] │   │ [ Make private ]                      │
+│ An uploaded file goes to…   2 of 100 │   └───────────────────────────────────────┘
+└──────────────────────────────────────┘
 ```
 
-**Each screen has one main action.** The main action is the gold button: "Sign in", "Make music
-with AI", "Make public", "Copy link", and "Save". A screen shows only the controls of its state,
+**Each screen has one main action.** The main action is the gold button: "Sign in", "Make
+music", "Make public", "Copy link", and "Save". A screen shows only the controls of its state,
 so a user does not read a control that cannot act.
+
+**Components.** The screens use the components of 2.8 with no change of their style: the file
+button, the segmented control, the demo row, and the modal dialog. A dialog of the library is
+440 px wide, and a wide dialog 520 px, as in the prototype (`.library-dialog`). A row has the
+class `library-row`. The class `piece` is a row of the credits (2.8), and it gave the rows a dim
+title.
 
 **Music tab.** With accounts, the top of the tab has the switch "Demos", "Discover", and
 "Library", a segmented control of 2.8 (`MusicSwitch`). "Demos" shows the demo list, the file
@@ -85,7 +92,7 @@ button of 2.8, and the button "Make music with AI". "Discover" shows the public 
 `#library` opens the drawer at "Library".
 
 **Ways to the AI.** "Make music with AI" stands in three places: after "Select music" on the
-first screen (2.2), below the file button of "Demos", and at the top of the library. Thus a
+first screen (2.2), below the file button of "Demos", and below the list of the library. Thus a
 visitor finds the AI before a sign-in. A window narrower than 432 px shows no button on the first
 screen, because a second line of buttons stands behind the bar.
 
@@ -118,8 +125,10 @@ because the page does not keep a file of the device.
 - **Account button.** The first row is one button: a disc with the first letter of the name, the
   name, and a chevron. It opens the account menu. The disc has no photo, because a photo of
   Google or GitHub loads from a different site (2.7).
-- **Create row.** "Make music with AI" (11.8), in gold, and "Upload a MIDI file" stand above the
-  list, so that they show with no scroll for each length of the list.
+- **Buttons.** "Upload a MIDI file" and "Make music with AI" (11.8) stand below the list as two
+  file buttons of 2.8. They have the place and the order of the two buttons below the demo list,
+  so the user finds each action in one place in both lists. Only the list scrolls, so the
+  buttons always show.
 - **Search.** A library with `SEARCH_MIN` or more pieces shows the field "Search your library".
   It keeps the rows whose title or composer holds the text. Escape clears the text.
 - **Rows.** A row has the layout of a demo row (2.8): the title, a second line, the level meter of
@@ -132,9 +141,9 @@ because the page does not keep a file of the device.
   "Delete" opens a dialog that names the piece.
 - **Rename.** A dialog with the fields "Title" and "Composer (optional)", "Cancel", and "Save".
   Enter saves. An uploaded file has no composer (10.6), so the owner writes it here.
-- **Foot.** One line tells that an uploaded file goes to the server, with the count of the
-  pieces, such as "6 of 100".
-- **Status line.** A polite live region above the foot shows the result of "Copy link" for
+- **Foot.** One line below the buttons tells that an uploaded file goes to the server, with the
+  count of the pieces, such as "6 of 100".
+- **Status line.** A polite live region above the buttons shows the result of "Copy link" for
   `STATUS_MS` (`StatusLine`).
 - **States.** The load shows "Loading your library". A failure shows its text with "Try again".
   An empty library shows two lines that name the two buttons. A search with no result shows
@@ -265,7 +274,7 @@ list.
 | Library, load | Loading your library |
 | Library, load failure (with "Try again") | The library did not load. Check the connection. |
 | Library, empty | Your library is empty. / Make music with AI, or upload a MIDI file. Your music then shows here. |
-| Library, the buttons | Make music with AI / Upload a MIDI file |
+| Library, the buttons | Upload a MIDI file / Make music with AI |
 | Library, the search | Search your library / No music matches "{text}". |
 | Library, the foot | An uploaded file goes to the server. Your music stays private until you share it. / {n} of 100 |
 | Second line of a row | {Private, Public, or In Discover} · {Today, Yesterday, {n} days ago, or the date} |

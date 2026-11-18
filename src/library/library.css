@@ -77,26 +77,7 @@ svg.fill {
   white-space: nowrap;
 }
 
-/* The two ways to add music stand above the list: the gold button "Make music with AI", and
-   "Upload a MIDI file". Each takes half of the row, and a long text wraps. */
-.create {
-  flex: none;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  padding-bottom: 10px;
-}
-
-.create button {
-  min-height: var(--target);
-  padding: 6px 10px;
-  white-space: normal;
-  line-height: 16px;
-  text-align: left;
-  justify-content: start;
-}
-
-.create button svg,
+/* The icon of a button with a text, such as "Copy link". */
 .button-primary svg,
 .button-line svg {
   flex: none;
@@ -277,12 +258,21 @@ svg.fill {
 }
 
 /* The line below the list: the hint about the server, and the count of the pieces. */
+/* The two file buttons below the list, as below the demo list (design 2.8), and the line about
+   the upload with the count of the pieces. */
+.library .file-picker {
+  display: grid;
+  gap: 8px;
+}
+
+.library .file-button {
+  min-height: var(--target);
+}
+
 .foot {
-  flex: none;
   display: flex;
   align-items: flex-end;
   gap: 12px;
-  padding-top: 10px;
 }
 
 .foot .count {
@@ -429,7 +419,13 @@ svg.fill {
   background: rgba(224, 121, 106, 0.12);
 }
 
-/* The dialogs of the library: the parts of the body stand in a grid. */
+/* The dialogs of the library have the width of the prototype: 440 px, and 520 px for a wide
+   dialog. The credits dialog of 2.8 is wider, because it holds long lists. The parts of the body
+   stand in a grid. */
+.library-dialog {
+  width: min(440px, calc(100vw - 32px));
+}
+
 .library-dialog .modal-body {
   display: grid;
   gap: 16px;
