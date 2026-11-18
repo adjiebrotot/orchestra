@@ -177,17 +177,17 @@
 
   /* New: a row of the library. The row button and the menu button are two controls, so the
      menu button is a sibling of the row and stands over its right end. */
-  .piece .demo { padding-right: 46px; }
-  .piece .more {
+  .library-row .demo { padding-right: 46px; }
+  .library-row .more {
     position: absolute; right: 4px; top: 50%; translate: 0 -50%;
     min-width: var(--target-compact); min-height: var(--target-compact);
     width: var(--target-compact); height: var(--target-compact); color: var(--text-dim);
   }
-  .piece .more:hover, .piece .more[aria-expanded='true'] { color: var(--text); background: var(--line); }
+  .library-row .more:hover, .library-row .more[aria-expanded='true'] { color: var(--text); background: var(--line); }
   /* The text field of "Rename" takes the place of the title. */
-  .piece .state { display: inline-flex; align-items: center; gap: 4px; vertical-align: bottom; }
-  .piece .state svg { width: 12px; height: 12px; }
-  .piece .state.shared { color: var(--accent); }
+  .library-row .state { display: inline-flex; align-items: center; gap: 4px; vertical-align: bottom; }
+  .library-row .state svg { width: 12px; height: 12px; }
+  .library-row .state.shared { color: var(--accent); }
   .uploading .demo { color: var(--text-dim); cursor: default; }
   .uploading .demo::after {
     content: ''; position: absolute; left: 10px; right: 10px; bottom: 3px; height: 2px;
@@ -212,15 +212,24 @@
   .text-button svg { width: 14px; height: 14px; }
 
   /* The two ways to add music, the search field, the foot, and the status line (design 10.2). */
-  .create { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 10px; }
-  .create button { min-height: var(--target); padding: 6px 10px; white-space: normal;
-                   line-height: 16px; text-align: left; justify-content: start; }
+  /* The buttons below a list: the file button of design 2.8. The library has two. */
+  .file-picker { flex: none; display: grid; gap: 8px; margin: 4px -16px -16px;
+                 padding: 12px 16px 16px;
+                 background: linear-gradient(to bottom, transparent, var(--panel) 12px); }
+  .file-button {
+    display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%;
+    padding: 0 10px 0 12px; border: 1px solid rgba(231, 180, 90, 0.35);
+    background: rgba(231, 180, 90, 0.04); font-size: 13px; text-align: left;
+  }
+  .file-button:hover { border-color: rgba(231, 180, 90, 0.6); background: rgba(231, 180, 90, 0.1); }
+  .file-button .file-icon { color: var(--accent); }
+  .file-button .chevron { width: 16px; height: 16px; margin-left: auto; color: var(--text-dim); }
   .button-primary svg, .button-line svg { flex: none; width: 16px; height: 16px; }
   .search { flex: none; position: relative; margin-bottom: 6px; }
   .search svg { position: absolute; left: 10px; top: 50%; translate: 0 -50%; width: 14px;
                 height: 14px; color: var(--text-dim); pointer-events: none; }
   .search .text-input { padding-left: 32px; }
-  .foot { flex: none; display: flex; align-items: flex-end; gap: 12px; padding-top: 10px; }
+  .foot { display: flex; align-items: flex-end; gap: 12px; }
   .foot .count { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .list-status { flex: none; margin: 8px 0 0; padding: 8px 12px; font-size: 13px; line-height: 19px;
                  border-radius: var(--radius-button); background: rgba(255, 240, 220, 0.07); }
@@ -367,6 +376,9 @@
   .ideas-label { font-size: 12px; color: var(--text-dim); margin-right: 2px; }
   .idea { min-width: 0; min-height: 26px; padding: 0 10px; border-radius: 999px;
           border: 1px solid var(--line); font-size: 12px; color: var(--text-dim); }
+
+  .ai-foot { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 16px; }
+  .ai-foot .hint { flex: 1 1 200px; }
 
   .messages { position: fixed; left: 50%; bottom: 84px; z-index: 4; transform: translateX(-50%);
               width: max-content; max-width: min(520px, calc(100vw - 24px)); }
@@ -616,7 +628,7 @@
       <input class="text-input" type="search" placeholder="Search Discover" aria-label="Search Discover">
     </div>
     <ul class="list" aria-label="Discover" data-show="discover report">
-      <li class="piece">
+      <li class="library-row">
         <button type="button" class="demo" aria-current="true"
                 aria-label="Morning Walk, Example · Shared by Fox, 48 seconds">
           <span class="name">Morning Walk</span>
@@ -626,7 +638,7 @@
         </button>
         <button type="button" class="more" aria-label="More actions for Morning Walk" aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
       </li>
-      <li class="piece">
+      <li class="library-row">
         <button type="button" class="demo" aria-label="Winter dance, Shared by Bear, 2 minutes 10 seconds">
           <span class="name">Winter dance</span>
           <small>Shared by Bear</small>
@@ -635,7 +647,7 @@
         <!-- The row menu of "Discover" has "Copy link", and "Report" for a piece of a different user. -->
         <button type="button" class="more" aria-label="More actions for Winter dance" aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
       </li>
-      <li class="piece">
+      <li class="library-row">
         <button type="button" class="demo" aria-label="Canon for three flutes, 1 minute 32 seconds">
           <span class="name">Canon for three flutes</span>
           <small></small>
@@ -670,12 +682,6 @@
       </button>
     </div>
 
-    <!-- The two ways to add music stand above the list. -->
-    <div class="create" data-hide="signed-out sign-in discover report">
-      <button type="button" class="button-primary" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.9 4.4 3.1 6.6 7.5 7.5-4.4.9-6.6 3.1-7.5 7.5-.9-4.4-3.1-6.6-7.5-7.5C8.9 9.6 11.1 7.4 12 3z"/></svg>Make music with AI</button>
-      <button type="button" class="button-line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14"/></svg>Upload a MIDI file</button>
-    </div>
-
     <!-- A library with 6 or more pieces shows the search field. -->
     <div class="search" data-hide="signed-out sign-in discover report empty">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>
@@ -691,14 +697,14 @@
 
     <!-- Signed in: the pieces. The newest change comes first. -->
     <ul class="list" aria-label="Library" data-hide="signed-out sign-in empty discover report">
-      <li class="piece uploading" data-show="upload">
+      <li class="library-row uploading" data-show="upload">
         <button type="button" class="demo" aria-busy="true" disabled>
           <span class="name">Uploading sonata-in-c.mid</span>
           <small>Private</small>
         </button>
       </li>
       <!-- The second line gives the state and the date of the last change. -->
-      <li class="piece">
+      <li class="library-row">
         <button type="button" class="demo" aria-current="true"
                 aria-label="Morning Walk, In Discover, Today, 48 seconds">
           <span class="name">Morning Walk</span>
@@ -709,7 +715,7 @@
         <button type="button" class="more row-menu-button" aria-label="More actions for Morning Walk"
                 aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
       </li>
-      <li class="piece">
+      <li class="library-row">
         <button type="button" class="demo" aria-label="Sonata in C, Private, Yesterday, 3 minutes 20 seconds">
           <span class="name">Sonata in C</span>
           <small><span class="state"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Private</span> · Yesterday</small>
@@ -717,7 +723,7 @@
         </button>
         <button type="button" class="more" aria-label="More actions for Sonata in C" aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
       </li>
-      <li class="piece">
+      <li class="library-row">
         <button type="button" class="demo" aria-label="Rain on the pond, Public, 3 days ago, 1 minute 4 seconds">
           <span class="name">Rain on the pond</span>
           <small><span class="state shared"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.3 2.5 13.7 0 16M12 4c-2.5 2.3-2.5 13.7 0 16"/></svg>Public</span> · 3 days ago</small>
@@ -727,13 +733,28 @@
       </li>
     </ul>
 
-    <!-- The status line shows the result of "Copy link" for 4 s. The foot tells where an uploaded
-         file goes, with the count of the pieces. -->
+    <!-- The status line shows the result of "Copy link" for 4 s. -->
     <p class="list-status" role="status" data-show="row-menu">The link is copied.</p>
-    <p class="hint foot" data-hide="signed-out sign-in discover report">
-      <span>An uploaded file goes to the server. Your music stays private until you share it.</span>
-      <span class="count">3 of 100</span>
-    </p>
+
+    <!-- The two file buttons below the list, in the place and the order of the buttons below the
+         demo list. The line below them tells where an uploaded file goes, with the count of the
+         pieces. -->
+    <div class="file-picker" data-hide="signed-out sign-in discover report">
+      <button type="button" class="file-button">
+        <svg class="file-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14"/></svg>
+        Upload a MIDI file
+        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+      </button>
+      <button type="button" class="file-button" aria-haspopup="dialog">
+        <svg class="file-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.9 4.4 3.1 6.6 7.5 7.5-4.4.9-6.6 3.1-7.5 7.5-.9-4.4-3.1-6.6-7.5-7.5C8.9 9.6 11.1 7.4 12 3z"/></svg>
+        Make music with AI
+        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
+      </button>
+      <p class="hint foot">
+        <span>An uploaded file goes to the server. Your music stays private until you share it.</span>
+        <span class="count">3 of 100</span>
+      </p>
+    </div>
   </div>
 </aside>
 
@@ -952,10 +973,13 @@
       <p aria-live="polite">16 bars, about 30 seconds.</p>
     </div>
     <!-- Only a key of the user shows the field "AI model". -->
-    <!-- The key line. The other texts: "Uses your key of Vercel AI Gateway." with the link "AI
-         keys", "You used the free requests of today. Add your own key to make more music.", and
-         "Add an API key to use the AI." -->
-    <p class="hint">Free requests left today: 4. <a href="#">Use your own key</a></p>
+    <!-- The end of the dialog is one row: the key line at the left, and "Make music" at the
+         right before a run. The other texts of the key line: "Uses your key of Vercel AI
+         Gateway." with the link "AI keys", "You used the free requests of today. Add your own
+         key to make more music.", and "Add an API key to use the AI." -->
+    <div class="ai-foot">
+      <p class="hint">Free requests left today: 4. <a href="#">Use your own key</a></p>
+    </div>
     <!-- During a run, the fields are off, and the progress replaces the button "Make music". The
          bar shows the part of the bars that the AI wrote. -->
     <div class="progress" role="status">
