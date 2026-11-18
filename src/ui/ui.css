@@ -735,8 +735,8 @@ body:has(.camera[aria-pressed='true']) .title::before {
   /* The box of the first screen starts at the middle of the window, so its width stops at half
      the window. The intro takes its own width, so that its buttons fit in one line: two, or
      three with "Make music with AI" in a build with the server (10.2). */
-  width: min(430px, calc(100vw - 32px));
-  max-width: min(430px, calc(100vw - 32px));
+  width: min(400px, calc(100vw - 32px));
+  max-width: min(400px, calc(100vw - 32px));
   text-align: center;
   text-shadow: 0 1px 2px #000;
 }
@@ -778,7 +778,7 @@ body:has(.camera[aria-pressed='true']) .title::before {
 /* A window too narrow for three buttons in one line shows no "Make music with AI" here, because
    a second line stands behind the bar. "Select music" opens the tab "Music", which has the
    button (design 10.2). */
-@media (max-width: 461px) {
+@media (max-width: 431px) {
   .first-screen .make-music {
     display: none;
   }
@@ -1440,34 +1440,9 @@ body.is-building #stage {
   color: var(--text-dim);
 }
 
-/* "Make music with AI" below the file button, in a build with the server (design 10.2). It has
-   the gold light, because it is the way to the AI for each visitor. */
+/* "Make music with AI" below the file button, in a build with the server (design 10.2). */
 .file-button.make-music {
   margin-top: 8px;
-  min-height: 46px;
-  font-weight: 600;
-  border-color: rgba(231, 180, 90, 0.5);
-  background:
-    radial-gradient(120% 160% at 0% 0%, rgba(244, 207, 134, 0.24), transparent 60%),
-    rgba(231, 180, 90, 0.07);
-}
-
-.file-button.make-music:hover {
-  border-color: rgba(231, 180, 90, 0.75);
-  background:
-    radial-gradient(120% 160% at 0% 0%, rgba(244, 207, 134, 0.34), transparent 60%),
-    rgba(231, 180, 90, 0.12);
-}
-
-/* The sparkle before "Make music with AI" on the first screen. */
-.first-screen .make-music svg {
-  width: 16px;
-  height: 16px;
-  margin-right: 6px;
-}
-
-.first-screen .make-music {
-  grid-auto-flow: column;
 }
 
 /* A compact control of the drawer (design 2.8). A toggle of a seat row has a word, so it is as

@@ -128,7 +128,7 @@ export class FirstScreen {
     actions.append(watchFilm, selectPiece);
     if (onMakeMusic) {
       const makeMusic = createButton('select-piece make-music', '');
-      makeMusic.append(createIcon('sparkle'), MAKE_MUSIC_TEXT);
+      makeMusic.textContent = MAKE_MUSIC_TEXT;
       makeMusic.setAttribute('aria-haspopup', 'dialog');
       makeMusic.addEventListener('click', () => {
         onMakeMusic(makeMusic);
