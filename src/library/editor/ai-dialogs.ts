@@ -232,6 +232,10 @@ export class GenerateDialog {
     this.#error.setAttribute('role', 'alert');
     this.#error.hidden = true;
 
+    // The key line and "Make music" stand in one row at the end of the dialog, so that the main
+    // button stands beside the fact that it depends on: the requests that remain.
+    const foot = createElement('div', 'ai-foot');
+    foot.append(this.#keyLine.element, this.#actions);
     this.#dialog = libraryDialog(
       context.host.tools,
       'ai-dialog',
@@ -240,8 +244,7 @@ export class GenerateDialog {
       lengthField,
       this.#modelField,
       this.#error,
-      this.#keyLine.element,
-      this.#actions,
+      foot,
       this.#progress,
     );
     this.#dialog.element.classList.add('wide');

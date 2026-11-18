@@ -83,6 +83,23 @@
   opacity: 0.6;
 }
 
+/* The end of the dialog "Make music with AI": the key line at the left, and "Make music" at the
+   right. On a narrow screen, the button stands below the line. */
+.ai-foot {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.ai-foot .key-line {
+  flex: 1 1 200px;
+}
+
+.ai-foot .modal-actions {
+  margin-left: auto;
+}
+
 .chip {
   display: inline-flex;
   align-items: center;

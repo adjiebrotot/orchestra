@@ -716,8 +716,10 @@ of a full library (10.2).
   of the line opens the dialog "AI keys". Its text is "Use your own key" for a user with no key,
   because "AI keys" tells a new user nothing (`showKeyLine()`).
 - **Make music with AI.** The dialog opens from the first screen, the tab "Music", and the
-  library (10.2). It has the text field "Describe the music", the ideas, "Length", the key line,
-  and "Make music".
+  library (10.2). It has the text field "Describe the music", the ideas, "Length", and one row
+  at its end: the key line at the left, and "Make music" at the right. Thus the main button
+  stands beside the requests that remain. On a narrow screen, the button stands below the
+  line.
   - **Ideas.** Four small buttons write a description into the text field (`AI_IDEAS`), so that
     a user with no idea starts with one click and then changes the text.
   - **Length.** A segmented control of four names, "Medium" first (`LENGTH_TEXTS`). A help line
