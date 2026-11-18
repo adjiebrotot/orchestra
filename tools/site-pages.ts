@@ -267,7 +267,7 @@ const PRIVACY: SitePage = {
     {
       kind: 'list',
       items: [
-        'It sets a cookie only after you sign in. Only the game at /play writes to the storage of your browser: your best scores and your tap offset. They stay on your device.',
+        'It sets a cookie only after you sign in. The game at /play writes your best scores and your tap offset to the storage of your browser, and they stay on your device. A sign-in at Google or GitHub keeps one word in your browser until you come back, so that the app continues what you started.',
         'It has no ads, and no scripts that follow you to other sites.',
         'It installs no service worker.',
       ],
@@ -294,6 +294,8 @@ const PRIVACY: SitePage = {
         'A session cookie, which keeps you signed in for 30 days.',
         'A public name, if you set one. It shows with the music that you make public.',
         'The MIDI files that you upload, their scores, and their share images. Each piece is private until you share it.',
+        'Your selection "Show in Discover" for a public piece. The list Discover then shows its title, its composer, its length, and your public name to each visitor. It never shows your account name or your email address.',
+        'The reports that you send: the piece, the reason, and the time. The project owner uses them to check the list Discover.',
         'Your AI keys, if you add them. The site stores them encrypted, and uses them only to call the AI service for you.',
         'A record of each AI request: the model, the size of the request and of the answer, the time, and a keyed hash of your email address. The record counts the daily limit of AI requests.',
       ],

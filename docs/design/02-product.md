@@ -268,8 +268,10 @@ pixel ratio of a Retina screen, because the GPU time grows with the pixels and t
 
 The site counts the page views with Vercel Web Analytics (`@vercel/analytics`), and has no cookies
 and no service worker. Only the game page (2.9) writes to the local storage of the browser: the
-best plays and the tap offset. They stay on the device, and no request sends them. The owner of the project needs the number of visits, and Web Analytics
-gives it with no cookie and no identifier that follows a visitor to other sites.
+best plays and the tap offset. They stay on the device, and no request sends them. A sign-in at
+a provider writes one word into the session storage of the tab until the return (10.2). The owner
+of the project needs the number of visits, and Web Analytics gives it with no cookie and no
+identifier that follows a visitor to other sites.
 
 - Only the build of `pnpm deploy:vercel` loads the analytics. The script sets
   `PAWCHESTRA_ANALYTICS=1`, and `vite.config.ts` gives the constant `PAWCHESTRA_ANALYTICS` to
@@ -393,8 +395,11 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   icon in the bar has no text and no tooltip on a touch screen, so the first screen names it.
   While the drawer shows the demo list, "Select music" has nothing to open, so it hides. "Watch as
   a film" keeps the height of the line, so that the first screen keeps its size. A wide window
-  opens the drawer at the demo list at start, so there the film button shows alone. ASD-STE100
-  has no verb "choose", so the buttons say "Select".
+  opens the drawer at the demo list at start, so there the film button shows with no "Select
+  music". ASD-STE100 has no verb "choose", so the buttons say "Select". With the server, "Make
+  music with AI" is the last button of the line (10.2). The intro of `ui.css` has room for three
+  buttons in one line. A window narrower than 432 px shows no "Make music with AI"
+  here, because a second line stands behind the bar.
   `index.html` holds the same load state as static HTML and the style sheets in its head (inline
   in the build, 7.2), so the first paint shows no unstyled page.
 - **Drawer**: a floating panel in `--panel-glass`, nearly opaque, so that its dim text keeps
@@ -413,7 +418,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     the button "Save to the library" below the row uploads the file (10.2).
   - **File button**: "Open a MIDI file", with the second line "From this device, or drop it on the
     page" ("From this device" on a touch screen). It stands below the demo list, because it also
-    selects a piece. It does not say "Upload", because the file stays on the device.
+    selects a piece. It does not say "Upload", because the file stays on the device. With the
+    server, the button "Make music with AI" stands below it, with the icon "sparkle" (10.2).
   - **Seats**: a row with a dot in the fur color, the seat name, the animal line, and the toggle
     buttons "Mute" and "Solo" ("Mute {name}", "Solo {name}"). Only a screen reader reads the source
     line. The dot is small and faint while its seat is silent, and full with a soft glow while it
@@ -543,6 +549,7 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
 | First screen, until the first play of the session | An orchestra of animals plays classical music. It also plays your MIDI file. |
 | First screen, the button that opens the demo list | Select music |
 | First screen, the button that starts the piece in Cinematic mode | Watch as a film |
+| First screen and tab "Music", the button of the AI, with the server | Make music with AI |
 | Settings, the button that copies or shares the link of the page | Copy link |
 | Over the stage in Free mode, until the first drag | Drag to look around |
 | Demo list, the row of the last file of the user | Your file: {title} |

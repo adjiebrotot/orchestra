@@ -13,7 +13,8 @@ the page of a link (10.4), the access checks, the limits, and the admin tool (10
 built the screens of 10.2 with no AI part, the links of 10.3 in the app, the share image of 10.4,
 and the privacy page of 10.9. Round 5 built the routes of the revisions, the AI routes, the AI
 keys, and the deploy build (10.11). Round 6 built the score editor, the versions, and the AI
-screens (11.7, 11.8). The menu "Score" of the editor (11.7) is a plan.
+screens (11.7, 11.8). The menu "Score" of the editor (11.7) is a plan. Round 8 built the list
+"Discover" with its reports (10.2, 10.8), and the screens of 10.2 and 11.8 as they are now.
 
 ## 10.1 Scope
 
@@ -32,6 +33,8 @@ A user can do these tasks:
 5. Copy a link to a piece. A public link opens for each person, with a link preview (Open Graph).
 6. See the score of each piece, edit it by hand or with an AI model, and make new music with an AI
    model (section 11).
+7. Show a public piece in the list "Discover", play the pieces of other users there, and report a
+   piece.
 
 These rules limit the scope:
 
@@ -39,8 +42,10 @@ These rules limit the scope:
   feature of sections 1 to 9 works as before. The build constant `PAWCHESTRA_ACCOUNTS` turns the
   account controls on (10.11). The copy on GitHub Pages and the smoke test use the build with no
   server.
-- **No public list.** No page lists the public pieces, and no search finds them. A person needs
-  the link. A list needs moderation, which the project does not have.
+- **A public piece is not listed by default.** A person needs its link. The list "Discover" shows
+  a public piece only after its owner selects "Show in Discover". The list needs moderation, so
+  it has the reports, the hide rule, and the admin commands of 10.8. No search engine lists a
+  piece (10.4).
 - **No copy of a piece of another user**, no comments, and no shared editing.
 - **A file on the device stays local.** A dropped file plays with no upload (2.1). Only "Upload a
   MIDI file" and "Save to the library" send a file to the server.
@@ -52,82 +57,122 @@ page has no account button over the stage, so the stage stays clear and Cinemati
 new rule (2.3).
 
 ```text
-┌ Drawer ──────────────────────────────┐   ┌ Dialog "Share" ───────────────────────┐
+┌ Drawer ──────────────────────────────┐   ┌ Dialog "Share", a public piece ───────┐
 │ [Music] Seats  Settings          [x] │   │ Share                             [x] │
-│ ┌──────────┬───────────┐             │   │ [ Private | Public ]                  │
-│ │  Demos   │  Library  │             │   │ Each person with the link can open    │
-│ └──────────┴───────────┘             │   │ this music.                           │
-│ (F) Dev Fox              [Account v] │   │ [ https://…/m/7k2m9x4q8r1t ] [Copy]   │
-│ ──────────────────────────────────── │   │ Public name (optional) [ Fox      ]   │
-│ Spring walk                 0:48 [⋯] │   │ ┌ Share image ─────────┐              │
-│ Private · Score                      │   │ │ (1200 × 630 preview) │ [Use the     │
-│ Sonata in C            ▂▅▃  3:20 [⋯] │   │ └──────────────────────┘  current     │
-│ Public · MIDI file                   │   │                           view]       │
-│ ──────────────────────────────────── │   └───────────────────────────────────────┘
-│ [ Upload a MIDI file ]               │
-│ [ Make music with AI ]               │
-└──────────────────────────────────────┘
+│ ┌────────┬──────────┬───────────┐    │   │ (globe) Public                        │
+│ │ Demos  │ Discover │  Library  │    │   │ Each person with the link can open    │
+│ └────────┴──────────┴───────────┘    │   │ this music.                           │
+│ (F) Dev Fox                       v  │   │ Link                                  │
+│ [ Make music with AI ] [ Upload a  ] │   │ [ https://…/m/7k2m9x4q8r1t ] [Copy]   │
+│                        [ MIDI file ] │   │ [x] Show in Discover                  │
+│ [ Search your library              ] │   │ Public name (optional) [ Fox      ]   │
+│ Spring walk                 0:48 [⋯] │   │ ┌ Share image ─────────┐ [Use the     │
+│ (lock) Private · Today               │   │ │ (1200 × 630 preview) │  current     │
+│ Sonata in C            ▂▅▃  3:20 [⋯] │   │ └──────────────────────┘  view]       │
+│ (globe) In Discover · 3 days ago     │   │ ───────────────────────────────────── │
+│ An uploaded file goes to…   2 of 100 │   │ [ Make private ]                      │
+└──────────────────────────────────────┘   └───────────────────────────────────────┘
 ```
 
-**Music tab.** With accounts, the top of the tab has the switch "Demos" and "Library", a
-segmented control of 2.8. "Demos" shows the demo list and the file button of 2.8. "Library" shows
-the library. The switch keeps its value while the page lives. The hash `#library` opens the
-drawer at "Library".
+**Each screen has one main action.** The main action is the gold button: "Sign in", "Make music
+with AI", "Make public", "Copy link", and "Save". A screen shows only the controls of its state,
+so a user does not read a control that cannot act.
 
-**Library, signed out.** The heading "Your library", one line of text, and the button "Sign in".
+**Music tab.** With accounts, the top of the tab has the switch "Demos", "Discover", and
+"Library", a segmented control of 2.8 (`MusicSwitch`). "Demos" shows the demo list, the file
+button of 2.8, and the button "Make music with AI". "Discover" shows the public list, and
+"Library" shows the library. The switch keeps its value while the page lives. The hash
+`#library` opens the drawer at "Library".
 
-**Sign-in dialog.** A modal dialog of 2.8 with one button for each provider that the server has
-(`ServerConfig.providers`): "Continue with Google" and "Continue with GitHub". Each button shows
-the mark of its provider. The GitHub mark of 2.8 has `--github-mark`. The Google "G" has its
-standard colors, as the brand rules of Google ask (`assets/google-g/README.md`). A click sends
-the browser to the provider. The provider sends the browser back to the same path with the hash
-`#library`. On a local server, the dialog also shows "Dev sign-in: Fox" and "Dev sign-in: Bear"
-(10.7). The last line links to `/privacy`.
+**Ways to the AI.** "Make music with AI" stands in three places: after "Select music" on the
+first screen (2.2), below the file button of "Demos", and at the top of the library. Thus a
+visitor finds the AI before a sign-in. A window narrower than 432 px shows no button on the first
+screen, because a second line of buttons stands behind the bar.
+
+**Library, signed out.** The heading "Your library", one line of text, the three uses of an
+account (`ACCOUNT_USES`), the button "Sign in", and the line "No account yet? The first sign-in
+makes one."
+
+**Sign-in dialog.** A modal dialog of 2.8. Its first line tells why the user signs in: the line
+of the library, or the line of the action that needs the account (`SIGN_IN_REASONS`). Then it has
+one button for each provider that the server has (`ServerConfig.providers`): "Continue with
+Google" and "Continue with GitHub". Each button shows the mark of its provider. The GitHub mark
+of 2.8 has `--github-mark`. The Google "G" has its standard colors, as the brand rules of Google
+ask (`assets/google-g/README.md`). A sign-in also makes the account, so the dialog has no second
+form, and one line tells this. A click turns all buttons off and sends the browser to the
+provider. The provider sends the browser back to the same path with the hash `#library`. On a
+local server, the dialog also shows "Dev sign-in: Fox" and "Dev sign-in: Bear" (10.7). The last
+line links to `/privacy`.
+
+**The action continues after the sign-in.** The sign-in dialog opens for one of four intents
+(`SignInIntent` of `library/intent.ts`): the library, "Make music with AI", "Save to the
+library", or a report. After a sign-in that stays on the page, the action runs at once: the AI
+dialog opens, the file uploads, or the report dialog opens. A sign-in at a provider leaves the
+page, so `keepIntent()` writes the intent, one word, into the session storage of the tab. The
+first load of the panel after the return reads and removes it (`takeIntent()`). The intent
+`make` then opens the AI dialog. The intent `save` shows a message that asks for the file again,
+because the page does not keep a file of the device.
 
 **Library, signed in.**
 
-- **Head row.** A disc with the first letter of the name, the name, and the button "Account". The
-  disc has no photo, because a photo of Google or GitHub loads from a different site (2.7).
+- **Account button.** The first row is one button: a disc with the first letter of the name, the
+  name, and a chevron. It opens the account menu. The disc has no photo, because a photo of
+  Google or GitHub loads from a different site (2.7).
+- **Create row.** "Make music with AI" (11.8), in gold, and "Upload a MIDI file" stand above the
+  list, so that they show with no scroll for each length of the list.
+- **Search.** A library with `SEARCH_MIN` or more pieces shows the field "Search your library".
+  It keeps the rows whose title or composer holds the text. Escape clears the text.
 - **Rows.** A row has the layout of a demo row (2.8): the title, a second line, the level meter of
-  the current row, and the length. The second line gives the visibility and the kind of the head:
-  "Private · Score" or "Public · MIDI file". A click plays the piece and writes its link into the
-  address bar (10.3). The newest change comes first.
-- **Row menu.** The button "More actions for {title}" opens a menu: "Share", "Edit the score"
-  (11.7), "Rename", "Download the MIDI file", and "Delete". "Rename" makes the title of the row a
-  text field: Enter saves it, and Escape cancels. "Delete" opens a dialog that names the piece.
-- **Buttons.** "Upload a MIDI file" and "Make music with AI" (11.8) stand below the list, as the
-  file button stands below the demo list. A line below them tells that the file goes to the
-  server.
+  the current row, and the length. The second line gives the state and the date of the last
+  change: "Private · Today" or "In Discover · 3 days ago" (`changedText()`). A lock shows for
+  "Private". A gold globe shows for "Public" and for "In Discover". A click plays the piece and
+  writes its link into the address bar (10.3). The newest change comes first.
+- **Row menu.** The button "More actions for {title}" opens a menu: "Share", "Copy link" for a
+  public piece, "Edit the score" (11.7), "Rename", "Download the MIDI file", and "Delete".
+  "Delete" opens a dialog that names the piece.
+- **Rename.** A dialog with the fields "Title" and "Composer (optional)", "Cancel", and "Save".
+  Enter saves. An uploaded file has no composer (10.6), so the owner writes it here.
+- **Foot.** One line tells that an uploaded file goes to the server, with the count of the
+  pieces, such as "6 of 100".
+- **Status line.** A polite live region above the foot shows the result of "Copy link" for
+  `STATUS_MS` (`StatusLine`).
 - **States.** The load shows "Loading your library". A failure shows its text with "Try again".
-  An empty library shows one line that names the two buttons.
+  An empty library shows two lines that name the two buttons. A search with no result shows
+  "No music matches".
 
-**Account menu.** The button "Account" opens a menu. Its head shows the name and the email
-address. Its items are "Public name", "AI keys" (11.8), "Sign out", and "Delete account". "Public
-name" opens a dialog with the name field of the dialog "Share". "Delete account" opens a dialog,
-and its red button deletes the user with each piece.
+**Account menu.** Its head shows the name and the email address. Its items are "Public name", "AI
+keys" (11.8), "Sign out", and "Delete account". "Public name" opens a dialog with the name field
+of the dialog "Share". "Delete account" opens a dialog, and its red button deletes the user with
+each piece.
 
 **Upload.** "Upload a MIDI file" opens the file dialog with `MIDI_FILE_TYPES`. The page checks the
 file with the file rules of 3.3 and with `LIMITS.uploadBytes` before the request, so a bad file
 costs no upload. A row "Uploading {file name}" shows during the request. Then the piece plays, and
 its row is the current row. After a file of the device plays (2.8), its row "Your file: {title}"
 shows the button "Save to the library", which uploads that file. A signed-out user gets the
-sign-in dialog first. A sign-in at a provider leaves the page, so the user selects the file again
-after it.
+sign-in dialog first.
 
-**Share.** The dialog has four parts.
+**Share.** The dialog shows the state of the piece at its top, and then only the controls of
+that state. Thus no control shows a state that the server does not have, and a private piece
+shows no link that other people cannot open.
 
-- **Visibility.** The segmented control "Private" and "Public", with one help line for each
-  value. A change to "Public" needs the checkbox "I have the right to share this music." and the
-  button "Make public", and the help line of "Public" shows above them. A change to "Private"
-  acts at once. The dialog keeps its top edge and grows down when the checkbox shows, so that it
-  does not jump.
-- **Link.** A read-only field with the link (10.3) and the button "Copy link" with the status
-  line of 2.8. A touch device gets the share sheet of the system (`shareLink()`, 2.2). While the
-  piece is private, a line tells that the link opens only for the owner.
+- **A private piece.** The state "Private" with a lock, one line that tells how to share, the
+  checkbox "I have the right to share this music.", and the button "Make public". The button is
+  off until the checkbox is on.
+- **A public piece.** The state "Public" with a gold globe. Below it stand the link (10.3) with
+  "Copy link", the checkbox "Show in Discover", the public name, the share image, and the button
+  "Make private" below a line.
+- **Link.** A read-only field and the gold button "Copy link" with the status line of 2.8. A
+  touch device gets the share sheet of the system (`shareLink()`, 2.2). After "Make public", the
+  focus is on "Copy link".
+- **Show in Discover.** The checkbox acts at once, and a status line tells the result. A change
+  to private also removes the piece from "Discover".
 - **Public name.** A text field. The name shows with each public piece of the user. With no
   name, a public piece shows no person. The account name of Google or GitHub is the real name of
-  most users, so the app never shows it to a different person.
+  most users, so the app never shows it to a different person. A save shows "Saved".
 - **Share image.** A preview of the image of 10.4 and the button "Use the current view".
+- **Size.** The dialog keeps its top edge and grows down at the change to "Public", so that it
+  does not jump.
 
 A change to public that an agent asks for (12.5) opens a separate dialog of the agent chip. It
 holds only the visibility part: the help line, the checkbox, and "Make public", with the same
@@ -135,48 +180,69 @@ texts of `LIBRARY_TEXTS`. The agent asks for one change, so the dialog shows no 
 name, and no share image. Thus the user answers one question, and the chunk `agent` loads no
 code of the dialog "Share".
 
+**Discover.** The list shows the public pieces that their owners listed, the newest first
+(`DiscoverPanel` of `library/discover.ts`). Each visitor sees it, with no session.
+
+- **Rows.** A row has the title, the second title line of a link ("{composer} · Shared by {public
+  name}", `sharedText()`), and the length. A click plays the piece and writes its link into the
+  address bar, as a link does.
+- **Search and pages.** The field "Search Discover" sends its text `SEARCH_DELAY_MS` after the
+  last key. "Show more" adds the next page of `DISCOVER.pageSize` pieces.
+- **Row menu.** "Copy link", and "Report" for a piece of a different user.
+- **Report.** A dialog with one radio button for each reason (`REPORT_REASONS`), "Cancel", and
+  "Send the report". The report holds no free text, so a report needs no moderation. A
+  signed-out user gets the sign-in dialog first. The status line then thanks the user.
+- **States.** The load, a failure with "Try again", an empty list with the way to add music, and
+  a search with no result.
+- **Fresh list.** The list loads at the first show of "Discover". After a change of the user that
+  the list can show, such as "Show in Discover", a rename, or a delete, the next show loads it
+  again past the cache of the browser.
+
 **A link opens.** The first screen shows the piece as it shows a demo. The title paints with the
 first paint (10.4), and the large play button starts the piece. The second title line is the
 composer. With a public name, it is "{composer} · Shared by {public name}", or "Shared by {public
 name}" with no composer. A link with no piece for this user shows the default demo and one
 message. The end card of a piece of a library shows only "Play again", as for a file (2.8).
 
-**Phone.** The library is in the sheet of the drawer, and a selection closes the sheet (2.8). A
-dialog fills the width. Each control keeps 44 px, also the field of "Rename". Each text field has
-a font of 16 px on a touch screen, because Safari on iOS zooms the page into a smaller font.
+**Phone.** The lists are in the sheet of the drawer, and a selection closes the sheet (2.8). A
+dialog fills the width. Each control keeps 44 px. Each text field has a font of 16 px on a touch
+screen, because Safari on iOS zooms the page into a smaller font.
 
 **Keyboard and accessibility.**
 
-- The switch, each row, and each button are `button` elements. The row menu and the account menu
-  follow the menu button pattern of WAI-ARIA. The button has `aria-haspopup="menu"` and
+- The switch, each row, and each button are `button` elements. The row menus and the account
+  menu follow the menu button pattern of WAI-ARIA. The button has `aria-haspopup="menu"` and
   `aria-expanded`. The arrow keys move between the items, and Escape goes back to the button.
-- A row has the label "{title}, {visibility}, {kind}, {spoken length}".
-- Each dialog is a `ModalDialog` of 2.8, so the focus goes in and comes back.
-- A polite live region tells each result: the upload, the copy of the link, and the change of the
-  visibility.
+- A row of the library has the label "{title}, {state}, {date}, {spoken length}".
+- Each dialog is a `ModalDialog` of 2.8, so the focus goes in and comes back. Each dialog starts
+  with the focus on its main control.
+- A polite live region tells each result: the upload, the copy of the link, the change of the
+  visibility, the place in "Discover", and a report.
 - A text field never loses its text at a failure.
 
-**Built parts.** `LibraryPanel` of `library/panel.ts` holds the states, the head row, the rows,
-and the upload. `Menu` of `library/menu.ts` is the menu button pattern, and `library/dialogs.ts`
-holds the sign-in dialog, the dialog "Share", the dialogs that ask before a delete, and the field
-of the public name. The chunk `editor` (10.10) holds the score editor and the dialogs "Make music
-with AI" and "AI keys" (`library/editor/`, 11.7, 11.8). The panel makes them at the first use,
-and gives them an `EditorContext`: the host, the AI facts of `/api/config` and `/api/me`, and the
-changes of the list.
+**Built parts.** `LibraryPanel` of `library/panel.ts` holds the states, the account button, the
+rows, the upload, and the sign-in flow. It also makes the `DiscoverPanel` and gives it the stage,
+the sign-in, and the report. `Menu` of `library/menu.ts` is the menu button pattern.
+`library/dialogs.ts` holds the sign-in dialog, the dialogs "Share", "Rename", and "Report this
+music", the dialogs that ask before a delete, and the field of the public name. The chunk
+`editor` (10.10) holds the score editor and the dialogs "Make music with AI" and "AI keys"
+(`library/editor/`, 11.7, 11.8). The panel makes them at the first use, and gives them an
+`EditorContext`: the host, the AI facts of `/api/config` and `/api/me`, and the changes of the
+list.
 
-- **Session.** The panel reads `/api/config` and `/api/me` at its first show, and then the list.
-  An answer `signed-out` to a later request shows "Your session ended. Sign in again." and the
-  signed-out library.
-- **Meter.** The current row takes the level meter of the demo list (`DemoList.meter`).
-- **Rename.** A move of the focus also saves the title. A failed save shows the field again with
-  the new text.
+- **Session.** The panel reads `/api/config` and `/api/me` when the chunk loads, and then the
+  list. An answer `signed-out` to a later request shows "Your session ended. Sign in again." and
+  the signed-out library.
+- **Meter.** The current row takes the level meter of the demo list (`DemoList.meter`). A piece
+  with a row in both lists shows the meter in the list that the tab shows
+  (`LibraryPanel.showView()`).
 - **Save to the library.** The file that plays gives its bytes and its score, so the stage only
-  takes the new title and the link. A user with no session gets the sign-in dialog, and selects
-  the button again after the sign-in.
+  takes the new title and the link.
 - **Share image.** The first change to "Public" makes the image only for the piece on the stage.
   "Use the current view" for another piece opens it on the stage first, with no play.
-- **Live regions.** The help line of the visibility and the status line of "Copy link" are polite
-  live regions. The title of the page (2.8) reads an uploaded piece when it shows.
+- **A new piece of the AI.** The tab "Music" changes to "Library", so that the user sees the row
+  of the new piece (`LibraryHost.showLibrary()`). The drawer opens on a screen wider than the
+  phone layout.
 - **Delete.** A delete of the piece on the stage keeps the music, and the address goes back to
   the start page.
 
@@ -184,33 +250,46 @@ changes of the list.
 
 | Case | Text |
 |---|---|
-| Music tab, the switch | Demos / Library |
-| Library, signed out | Your library / Sign in to save MIDI files, to make music with AI, and to share a link. / Sign in |
+| Music tab, the switch | Demos / Discover / Library |
+| First screen and "Demos", the button | Make music with AI |
+| Library, signed out | Your library / Sign in to keep your music in one place. / Make music with AI / Save your MIDI files / Share a link, or show your music in Discover / Sign in / No account yet? The first sign-in makes one. |
+| Sign-in dialog, the first line | Sign in to make music with AI, to save your MIDI files, and to share your music. / Sign in to make music with AI. / Sign in to save this file to your library. / Sign in to report this music. |
 | Sign-in dialog, the buttons | Continue with Google / Continue with GitHub |
 | Sign-in dialog, a local server | Dev sign-in: Fox / Dev sign-in: Bear / Only a local server shows the dev sign-in. |
 | Sign-in dialog, the last line | The sign-in sets a cookie for your session. Read the privacy page. |
 | Sign-in dialog, no provider | The sign-in is not set up on this server. |
 | A sign-in that did not finish | The sign-in did not finish. Try again. |
+| After a sign-in at a provider for "Save to the library" | You are signed in. Open the file again, and then save it to the library. |
 | Library, load | Loading your library |
 | Library, load failure (with "Try again") | The library did not load. Check the connection. |
-| Library, empty | Your library is empty. Upload a MIDI file, or make music with AI. |
-| Library, the buttons | Upload a MIDI file / Make music with AI |
-| Library, below the buttons | An uploaded file goes to the server. It is private until you share it. |
-| Second line of a row | {Private or Public} · {MIDI file or Score} |
-| Row menu | Share / Edit the score / Rename / Download the MIDI file / Delete |
+| Library, empty | Your library is empty. / Make music with AI, or upload a MIDI file. Your music then shows here. |
+| Library, the buttons | Make music with AI / Upload a MIDI file |
+| Library, the search | Search your library / No music matches "{text}". |
+| Library, the foot | An uploaded file goes to the server. Your music stays private until you share it. / {n} of 100 |
+| Second line of a row | {Private, Public, or In Discover} · {Today, Yesterday, {n} days ago, or the date} |
+| Row menu | Share / Copy link / Edit the score / Rename / Download the MIDI file / Delete |
+| Rename dialog | Rename / Title / Composer (optional) / Give the music a title. / Cancel / Save |
 | Row "Your file", the button | Save to the library |
 | Upload, the row | Uploading {file name} |
 | Upload, a large file | This file is larger than 1 MB. The library keeps files of at most 1 MB. |
 | Upload, failure | The upload did not finish. Check the connection. |
 | Library at its limit | Your library is full. Delete music to add more. |
 | Delete dialog | Delete "{title}" and all its versions? You cannot undo this. / Delete / Cancel |
+| Account button, the label | Account: {name} |
 | Account menu | Public name / AI keys / Sign out / Delete account |
 | Delete account dialog | Delete your account and all your music? You cannot undo this. / Delete account / Cancel |
-| Share, the values | Private: Only you can open this music. / Public: Each person with the link can open this music. |
-| Share, the change to public | I have the right to share this music. / Make public |
-| Share, a private link | The link opens only for you while the music is private. |
-| Share, the name | Public name (optional) / It shows with your public music. With no name, the music shows no person. |
+| Share, a private piece | Private / Only you can open this music. / To share this music, make it public. You then get a link for other people. / I have the right to share this music. / Make public |
+| Share, a public piece | Public / Each person with the link can open this music. / Link / Copy link / Make private |
+| Share, the list | Show in Discover / The list Discover shows this music to each visitor. / Discover now shows this music. / Discover does not show this music now. |
+| Share, the name | Public name (optional) / It shows with your public music. With no name, the music shows no person. / Saved |
 | Share, the image | Share image / Use the current view / The image shows in the preview of the link. |
+| Discover, the search | Search Discover / No music matches "{text}". |
+| Discover, load | Loading Discover / Discover did not load. Check the connection. / Show more |
+| Discover, empty | Discover has no music yet. / To add your music, open Share in your library, and select "Show in Discover". |
+| Discover, the row menu | Copy link / Report |
+| Discover, a piece that is not public now | This music is not public now. |
+| Report dialog | Report this music / What is wrong with "{title}"? / It uses music with no right to share it / Its title or its name is offensive / It is spam / It has a different problem / Cancel / Send the report |
+| After a report | Thank you. The project owner will check this music. |
 | A link with no piece for this user | No music is at this link. It can be private or deleted. |
 | A session that ended | Your session ended. Sign in again. |
 | A server failure | The server did not answer. Try again. |
@@ -313,8 +392,9 @@ parent row, except `ai_usage.user_id`, which becomes null.
 | Table | Fields | Notes |
 |---|---|---|
 | `user` | the fields of better-auth, and `public_name` (text, null) | The server stores no photo URL. |
-| `piece` | `id` (text, key), `owner_id` (user), `title`, `composer`, `visibility`, `head_number` (int), `kind`, `duration_sec` (int), `share_image` (bytea, null), `share_image_at` (null), `created_at`, `updated_at` | `kind` and `duration_sec` copy the head, so the list needs no join. |
+| `piece` | `id` (text, key), `owner_id` (user), `title`, `composer`, `visibility`, `head_number` (int), `kind`, `duration_sec` (int), `share_image` (bytea, null), `share_image_at` (null), `listed_at` (null), `created_at`, `updated_at` | `kind` and `duration_sec` copy the head, so the list needs no join. `listed_at` is the time when the owner put the piece into "Discover", or null. |
 | `revision` | `piece_id`, `number` (int, from 1), `kind`, `origin`, `parent` (int, null), `note` (text), `midi` (bytea), `score_text` (text, null), `created_at` | The key is (`piece_id`, `number`). `score_text` is set for the kind `score`. |
+| `report` | `piece_id`, `reporter_id` (user), `reason`, `created_at` | The key is (`piece_id`, `reporter_id`): one report for each user and piece (10.8). |
 | `ai_key` | `user_id`, `provider`, `nonce` (bytea), `secret` (bytea), `last4` (text), `updated_at` | The key is (`user_id`, `provider`). `secret` holds the encrypted key and its 16-byte tag. 11.8 gives the encryption. |
 | `ai_usage` | `id` (int identity), `user_id` (null), `account_key` (text), `provider`, `model`, `key_source`, `task`, `input_tokens`, `output_tokens`, `calls`, `result`, `created_at` | One row for each AI request. `account_key` is the HMAC of the email address (11.8). `key_source` is `user`, `server`, or `fake`. `task` is `generate` or `edit`. `result` is `running`, `ok`, `invalid`, `error`, or `stopped`. The limits of 11.8 count these rows. |
 | `rate_bucket` | `key` (text, key), `window_start`, `count` | A fixed window counter for the write limits of 10.8. |
@@ -338,7 +418,9 @@ type RevisionOrigin = 'upload' | 'manual' | 'ai-generate' | 'ai-edit' | 'restore
 - **No silent loss.** A save adds a revision and never changes one. Only the owner deletes a
   revision, with a dialog (11.7).
 - **Two values of the visibility.** `private` and `public` are the values, with `private` as the
-  default. A third value such as "unlisted" has no effect while no page lists the pieces (10.1).
+  default. The place in "Discover" is the separate field `listed_at`, so each check of the access
+  reads only the visibility. One field gives the flag and the order of the list. The server
+  clears it at a change to private.
 - **Built columns.** The migration `drizzle/0001_library.sql` adds `piece`, `revision`, and
   `rate_bucket`. A bytes column is a custom type of Drizzle for `bytea`. `composer` and `note` are
   empty texts by default. The index `piece_owner_updated_idx` on (`owner_id`, `updated_at`) serves
@@ -347,13 +429,16 @@ type RevisionOrigin = 'upload' | 'manual' | 'ai-generate' | 'ai-edit' | 'restore
   adds `ai_key` and `ai_usage` with the index `ai_usage_source_created_idx`. The migration
   `drizzle/0003_usage_account.sql` adds `account_key` with the index
   `ai_usage_account_created_idx`, and keeps a usage row with a null `user_id` after a delete. The
-  migration `drizzle/0004_rate_limit.sql` adds `rate_limit`.
+  migration `drizzle/0004_rate_limit.sql` adds `rate_limit`. The migration
+  `drizzle/0005_discover.sql` adds `piece.listed_at` with the index `piece_listed_idx`, and the
+  table `report`.
 - **No image in a list.** `PIECE_COLUMNS` of `access.ts` reads each field of `piece` and the flag
   `hasShareImage` in place of the image bytes. Thus a list of 100 pieces and each access check read
   no image. Only `GET .../share.jpg` reads the bytes.
 
 `LIMITS` of `src/library/api.ts` holds the limits. The server refuses a request above a limit,
-and the page checks the same limit first. `AI_LIMITS` of the same file holds the limits of 11.8.
+and the page checks the same limit first. `AI_LIMITS` of the same file holds the limits of 11.8,
+and `DISCOVER` the page size, the longest search text, and the hide rule of the list (10.8).
 
 | Constant | First value | Reason |
 |---|---|---|
@@ -372,8 +457,8 @@ All routes are under `/api` on the origin of the site. A body is JSON unless the
 bytes. The session cookie identifies the user. `src/library/api.ts` holds the types of each body,
 and the server and the page import them, so the two sides cannot differ. It also holds `Problem`
 (11.4), because an error body gives it: `notation/` imports the type from there. `MeUser`,
-`MeUpdate`, `DevSignInRequest`, `AiModelInfo`, `PieceList`, `PieceUpload`, and `PieceUpdate` name
-the inline types of the block and the table below. The types of 11.5, 11.7, and 11.8 are also
+`MeUpdate`, `DevSignInRequest`, `AiModelInfo`, `PieceList`, `PieceUpload`, `PieceUpdate`,
+`DiscoverList`, and `PieceReport` name the inline types of the block and the table below. The types of 11.5, 11.7, and 11.8 are also
 there: `ScoreAnswer`, `RevisionList`, `ScoreSave`, `RevisionRestore`, `SaveRequest`, `AiKeyInfo`,
 `AiKeyList`, `AiKeySave`, `GenerateRequest`, `EditRequest`, `EditScope`, `AiEvent`, `AiPhase`,
 `AiErrorCode`, `AI_LIMITS`, `AI_PROVIDERS`, and `AI_BAR_COUNTS`.
@@ -389,8 +474,22 @@ interface PieceSummary {
   revision: number;
   durationSec: number;
   hasShareImage: boolean;
+  /** True if the list "Discover" shows the piece. */
+  listed: boolean;
   /** ISO 8601. */
   updatedAt: string;
+}
+
+/** One piece of the list "Discover". */
+interface DiscoverPiece {
+  id: string;
+  title: string;
+  composer: string;
+  durationSec: number;
+  /** The public name of the owner, or `null`. */
+  sharedBy: string | null;
+  /** ISO 8601. */
+  listedAt: string;
 }
 
 interface PieceDetail extends PieceSummary {
@@ -439,7 +538,7 @@ interface ApiError {
 | `GET /api/pieces` | user | | `{ pieces: PieceSummary[] }`, the newest change first |
 | `POST /api/pieces` | user | `{ fileName: string; midi: string }` (base64) | 201 `PieceDetail` |
 | `GET /api/pieces/:id` | reader | | `PieceDetail` |
-| `PATCH /api/pieces/:id` | owner | `{ title?, composer?, visibility? }` | `PieceDetail` |
+| `PATCH /api/pieces/:id` | owner | `{ title?, composer?, visibility?, listed? }` | `PieceDetail` |
 | `DELETE /api/pieces/:id` | owner | | 204 |
 | `GET /api/pieces/:id/midi` | reader | | the MIDI bytes of the head (`audio/midi`) |
 | `GET /api/pieces/:id/score` | reader | | `{ revision: number; kind: RevisionKind; text: string \| null }` |
@@ -449,6 +548,8 @@ interface ApiError {
 | `POST /api/pieces/:id/revisions` | owner | 11.7 | 201 `PieceDetail` |
 | `GET /api/pieces/:id/revisions/:n/midi`, `.../score` | owner | | as the routes of the head |
 | `DELETE /api/pieces/:id/revisions/:n` | owner | | 204. The head gives 409. |
+| `GET /api/discover` | all | the queries `q` and `before` | `{ pieces: DiscoverPiece[]; next: string \| null }` |
+| `POST /api/pieces/:id/report` | user | `{ reason }` (`ReportReason`) | 204 |
 | `GET /api/ai/keys` | user | | `AiKeyList` |
 | `PUT /api/ai/keys/:provider` | user | `{ key }` (11.8) | `AiKeyInfo` |
 | `DELETE /api/ai/keys/:provider` | user | | 204 |
@@ -460,7 +561,8 @@ interface ApiError {
 - **Built routes.** `routes/pieces.ts` serves the list, the upload, the read, the update, the
   delete, and the MIDI bytes of the head. `routes/share-image.ts` serves the share image, and
   `routes/page.ts` serves `/m/`. `routes/revisions.ts` serves the score and the revisions,
-  `routes/keys.ts` the AI keys, and `routes/ai.ts` the AI requests.
+  `routes/keys.ts` the AI keys, `routes/ai.ts` the AI requests, and `routes/discover.ts` the
+  list "Discover" and the reports.
 - **Upload.** The steps are in this order: the session, the write limits (10.8), the schema, the
   file name, the size of the base64 text, the decode, `buildScore()` with the section size `auto`
   (3.3), `LIMITS.pieces`, and `LIMITS.userBytes`. The title comes from `fileTitle()` (8.2): the
@@ -469,7 +571,16 @@ interface ApiError {
   piece is private, and its first revision has the kind `midi` and the origin `upload`.
   `durationSec` is the rounded length of the score.
 - **Update.** A `PATCH` changes only the fields that it gives, and it sets `updatedAt`. A title
-  that is empty after the clean of 10.8 gives 400 `invalid`. A composer can be empty.
+  that is empty after the clean of 10.8 gives 400 `invalid`. A composer can be empty. `listed`
+  stays true only for a public piece, and a change to private clears it. A piece that stays
+  listed keeps its `listed_at`, and thus its place in the list.
+- **Discover.** `routes/discover.ts` gives one page of `DISCOVER.pageSize` pieces, the newest
+  `listed_at` first. `q` keeps the pieces whose title or composer holds the text, with no
+  wildcard. `before` is the `next` value of the page before: the `listed_at` of its last piece.
+  The answer names no caller, so it sends `Cache-Control: public, max-age=20`
+  (`LIST_MAX_AGE_SEC`). The page reads past that cache after a change of the user (10.2).
+- **Report.** The route needs a user and a public piece, and it counts as a write (10.8). A
+  second report of the same user replaces the first. A report of an own piece stores nothing.
 - **MIDI answer.** The answer has an `ETag` of the revision number, `Cache-Control: private,
   no-cache`, `nosniff`, and `Content-Disposition: attachment` with the title as the file name. A
   request with the same `If-None-Match` gets 304. "Download the MIDI file" reads this route.
@@ -568,7 +679,7 @@ never has a password sign-in.
   lose their control characters and their outer spaces, and keep at most their limit.
 - **Write limits.** A user makes at most `WRITE_LIMITS.perMinute` writes and
   `WRITE_LIMITS.uploadsPerHour` uploads (`limits.ts`). Each write route of a piece counts: the
-  upload, the update, the delete, and the share image. A fixed window counter of `rate_bucket`
+  upload, the update, the delete, the share image, and a report. A fixed window counter of `rate_bucket`
   counts them with one `INSERT ... ON CONFLICT` statement, and a refused request counts too. A
   save, a restore, and the delete of a revision count, and so do the save and the removal of an AI
   key. AI requests have their own limits (11.8). The count of the database also holds on a host
@@ -587,10 +698,18 @@ never has a password sign-in.
 - **Secrets.** An AI key is stored encrypted, and no route returns it (11.8). A log line holds no
   key, no cookie, and no email address.
 - **Rights.** A user is responsible for the music that the user shares, and the dialog "Share"
-  asks for the right to share. `/about` names the contact page for a report (7.4). The project
-  owner removes a piece or a user with `pnpm --filter @pawchestra/server admin` (`admin.ts`):
-  `show-piece <id>`, `delete-piece <id>`, and `delete-user <email>`. The tool opens the database
-  of `DATABASE_URL`, or PGlite, applies no migration, and prints no email address.
+  asks for the right to share. `/about` names the contact page for a report (7.4).
+- **Moderation of "Discover".** Four rules keep the list safe with no moderator at each hour.
+  The owner lists each piece with a separate checkbox, after the checkbox of the right to share.
+  The list shows only a title, a composer, and a public name as text, and the page writes them
+  with `textContent`. A signed-in user reports a piece with one of four fixed reasons, and a
+  report holds no free text. A piece with `DISCOVER.hideReports` reports of different users
+  leaves the list at once, and it stays public for its link. A new account costs a sign-in at
+  Google or GitHub, so a false hide costs three accounts, and the project owner clears it.
+- **Admin tool.** The project owner acts with `pnpm --filter @pawchestra/server admin`
+  (`admin.ts`): `reports` lists the reported pieces, `show-piece <id>`, `unlist-piece <id>`,
+  `clear-reports <id>`, `delete-piece <id>`, and `delete-user <email>`. The tool opens the
+  database of `DATABASE_URL`, or PGlite, applies no migration, and prints no email address.
 
 ## 10.9 Privacy
 
@@ -603,6 +722,8 @@ An account adds these facts, and `PRIVACY` of `tools/site-pages.ts` tells them.
 | Public name | the table `user` | The user sets it. It shows with public pieces. |
 | Session cookie | the browser, and the table `session` | To keep the user signed in for 30 days. |
 | MIDI files, score texts, share images | the tables `piece` and `revision` | The library. |
+| Reports: the user id, the piece, the reason, and the time | the table `report` | To hide a reported piece, and to let the project owner check it (10.8). |
+| The intent of a sign-in, one word | the session storage of the tab, from the click on a provider to the return | To continue the action of the user after the sign-in (10.2). |
 | AI keys of the user | the table `ai_key`, encrypted | To call the AI service for the user. |
 | AI requests: an HMAC of the email address, the model, the tokens, and the time | the table `ai_usage` | To count the AI limits of 11.8, also after a delete of the account. |
 | IP address of a request to `/api/auth/` | the table `rate_limit`, until better-auth deletes the rows of past windows | To stop a flood of sign-in requests (10.7). |
@@ -610,8 +731,12 @@ An account adds these facts, and `PRIVACY` of `tools/site-pages.ts` tells them.
 
 - The sign-in sends the browser to Google or to GitHub, and that site gets the request of the
   browser. The app loads nothing from these sites on any other page.
-- "Delete account" removes each row of the user at once. Only the usage rows stay, with no user
-  id and with the HMAC of the email address, which only the server can join with an address.
+- "Delete account" removes each row of the user at once, also the reports of the user. Only the
+  usage rows stay, with no user id and with the HMAC of the email address, which only the server
+  can join with an address.
+- "Discover" shows a listed piece to each visitor: its title, its composer, its length, and the
+  public name of its owner. It never shows the account name or the email address. A visitor who
+  opens "Discover" sends one request for the list, with no personal data.
 - The privacy page replaces "It has no account and no sign-in." with these facts. It replaces
   "It sets no cookies." with "It sets a cookie only after you sign in.". The section "Your MIDI
   files" says that a file stays in the browser until the user uploads it.
@@ -620,13 +745,14 @@ An account adds these facts, and `PRIVACY` of `tools/site-pages.ts` tells them.
 ## 10.10 First download
 
 The first download (7.2) grows by at most 3 kB after gzip. It gets only the parts that show
-before a click. These are the switch of the tab "Music", the button and the key of the sheet
-music (11.6), `app/piece-link.ts`, and the `import()` calls. A commit states its size change
+before a click. These are the switch of the tab "Music", the buttons "Make music with AI" of the
+first screen and of "Demos", the button and the key of the sheet music (11.6),
+`app/piece-link.ts`, and the `import()` calls. A commit states its size change
 (7.2).
 
 | Chunk | Holds | Loads at |
 |---|---|---|
-| `library` | `src/library/`: the chunk `panel` (the panel, the menus, the dialogs, the share image, and `library.css`), the chunk `piece-client`, and their common chunk with `api.ts`, `client.ts`, and `texts.ts` | The first show of "Library", `#library`, or "Save to the library". A `/m/` path loads only `piece-client` and the common chunk. |
+| `library` | `src/library/`: the chunk `panel` (the panel, the list "Discover", the menus, the dialogs, the share image, and `library.css`), the chunk `piece-client`, and their common chunk with `api.ts`, `client.ts`, and `texts.ts` | The first show of "Library" or of "Discover", `#library`, "Make music with AI", or "Save to the library". A `/m/` path loads only `piece-client` and the common chunk. |
 | `sheet` | `src/sheet/`, `src/notation/`, and abcjs (149 kB after gzip) | The first use of "Sheet music" or of the editor (11.6) |
 | `editor` | `src/library/editor/`: the score editor with the versions and the AI panel, the dialogs "Make music with AI" and "AI keys", and `editor.css`. It shares `sheet/sheet.ts`, `notation/`, and abcjs with the chunk `sheet` through a common chunk. | "Edit the score", "Make music with AI", or "AI keys" (11.7, 11.8) |
 
@@ -637,9 +763,9 @@ music (11.6), `app/piece-link.ts`, and the `import()` calls. A commit states its
   load of the chunks, the host of the panel, and the link code. With `ACCOUNTS` off, `openLink()`,
   `openPiece()`, and the load of the chunk `library` stop at once, so the minifier drops their
   code, and the build with no server grew by about 0.9 kB.
-- The page asks `/api/me` only when the library panel or the piece client needs the user. Thus a
-  visitor who never opens the library makes no request to the server, and the page stores no
-  flag.
+- The page asks `/api/me` only when the chunk `library` loads or the piece client needs the
+  user. Thus a visitor who never opens the library or "Discover" makes no request to the server,
+  and the page stores no flag.
 - Each chunk imports its own CSS file, so the inline CSS of `index.html` (7.2) does not grow.
 - A lazy chunk that imports a module of the first download can make a common chunk
   (`docs/agents/workflow.md`). Check the chunks after each new `import()`.
@@ -781,8 +907,9 @@ its rules in `assets/google-g/README.md`.
 
 ## 10.13 Rounds
 
-Six rounds build sections 10 and 11. Each round ends with `tools/round-checks.sh` and its design
-text. A "done" check needs only `pnpm dev` and a browser, with no secret.
+Rounds 1 to 6 build sections 10 and 11, and round 8 adds "Discover" and the screens as they are
+now. Round 7 builds the agent tools (12.9). Each round ends with `tools/round-checks.sh` and its
+design text. A "done" check needs only `pnpm dev` and a browser, with no secret.
 
 ```text
 1 base ──┬── 2 score core and sheet (web) ──┬── 4 library screens (web) ──┬── 6 editor and AI
@@ -875,3 +1002,18 @@ It is built, with no menu "Score" (11.7).
   "Restore" of version 1 makes version 3 with the first sound. "Change the score" with the
   offline model changes the bars of the page. "Make music with AI" makes a piece that plays and
   shows in the library. "AI keys" saves a key and shows only its last four characters.
+
+**Round 8: Discover and the screens.** After round 6 and the agent tools of section 12. It is
+built.
+
+- **Goal.** The list "Discover" with its reports, and screens that a new user reads with no help:
+  the ways to the AI, the sign-in that continues the action, the library, and the dialog "Share"
+  (10.2, 10.8, 11.8).
+- **Owns.** `src/library/`, `src/ui/music-switch.ts`, `src/ui/first-screen.ts`,
+  `src/ui/file-picker.ts`, the hooks of `src/app/app.ts` and `src/ui/ui.ts`,
+  `packages/server/src/routes/discover.ts`, `admin.ts`, a migration, and `tools/site-pages.ts`.
+  It edits the design files 02, 10, and 11.
+- **Done when.** In the browser, with no session: "Make music with AI" of the first screen opens
+  the sign-in dialog with its reason. After "Dev sign-in: Fox", the AI dialog opens, and the new
+  piece plays and shows in "Library". "Share" makes it public, and "Show in Discover" puts it
+  into "Discover". Bear plays it there and reports it. `admin reports` lists the piece.

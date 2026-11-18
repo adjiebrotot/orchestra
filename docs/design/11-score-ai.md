@@ -711,13 +711,26 @@ of a full library (10.2).
 
 - **Key line.** "Uses your key of {service}." names the service of the first key of the user. A
   request then sends that service, and the server uses the other key when this one is missing.
-  With no key of the user, the line gives the free requests of the key of the server, else "Add
-  an API key to use the AI.". The link "AI keys" of the line opens the dialog "AI keys".
-- **Make music with AI.** The dialog has the text field "Describe the music", "Length" (8, 16,
-  32, or 64 bars, 16 first), the key line, and "Make music". A key of the user adds "Model" with
-  the models of `ServerConfig.ai`. During the run, the progress line and "Stop" take the place of
-  the button, and a close of the dialog also stops the request. At the end, the dialog closes,
-  the new piece plays, and its row shows in the library. A failure shows its text in the dialog.
+  With no key of the user, the line gives the free requests of the key of the server, or tells
+  that the user used them. With no key at all, it says "Add an API key to use the AI.". The link
+  of the line opens the dialog "AI keys". Its text is "Use your own key" for a user with no key,
+  because "AI keys" tells a new user nothing (`showKeyLine()`).
+- **Make music with AI.** The dialog opens from the first screen, the tab "Music", and the
+  library (10.2). It has the text field "Describe the music", the ideas, "Length", the key line,
+  and "Make music".
+  - **Ideas.** Four small buttons write a description into the text field (`AI_IDEAS`), so that
+    a user with no idea starts with one click and then changes the text.
+  - **Length.** A segmented control of four names, "Medium" first (`LENGTH_TEXTS`). A help line
+    gives the bars and the time of the selection, because most users do not count in bars.
+  - **Model.** A key of the user adds "AI model" with the models of `ServerConfig.ai`.
+  - **Send.** "Make music", or Ctrl or Cmd with Enter in the text field. An empty description
+    shows "Describe the music first." and keeps the focus in the field.
+  - **Run.** The fields are off. The progress and "Stop" take the place of the button. The bar
+    shows the part of the bars that the AI wrote, from the `bars` of the status events, and it
+    moves with no known part during a repair. One line tells that the run can take one minute.
+    A close of the dialog also stops the request.
+  - **End.** The dialog closes, the new piece plays, and the tab "Music" shows its row in
+    "Library". A failure shows its text in the dialog, and the description stays.
 - **AI panel of the editor.** The panel has the text field "Tell the AI what to change", the
   scope, the button "Change the score", and the key line. The scope is "Bars {a} to {b}", the
   bars of the page, or "The whole score". A draft above `AI_LIMITS.editChars` has only the bar
@@ -725,16 +738,20 @@ of a full library (10.2).
   the end. An `invalid` result with a text becomes one undo step, and the tab "Text" shows its
   problems.
 - **AI keys.** A dialog with one row for each service: the state, a password field, "Save", and
-  "Remove". The page checks the form of a key before the request. The status line tells each
+  "Remove". Its first line tells that the free requests need no key, and what an own key gives. The page checks the form of a key before the request. The status line tells each
   result. A link "Get a key" opens the key page of the service in a new tab, with no referrer
   (2.7): `KEY_PAGES` of `library/editor/texts.ts`.
 
 | Case | Text |
 |---|---|
-| Dialog | Make music with AI / Describe the music / Length / Model / Make music / Stop |
+| Dialog | Make music with AI / Describe the music / Ideas / Length / AI model / Make music / Stop |
 | Example in the text field | A happy waltz for flute, two violins, and cello |
-| Key line | Uses your key of {service}. / Free requests left today: {n}. / Add an API key to use the AI. |
-| Progress | The AI writes the music: {n} bars / The app checks the score. / The AI corrects {n} problems (call {k} of 3). |
+| Ideas | Happy waltz / Sad piano / Brass march / Lullaby |
+| Lengths | Short: 8 bars, about 15 seconds. / Medium: 16 bars, about 30 seconds. / Long: 32 bars, about 1 minute. / Very long: 64 bars, about 2 minutes. The AI needs more time for it. |
+| An empty description | Describe the music first. |
+| Key line | Uses your key of {service}. / Free requests left today: {n}. / You used the free requests of today. Add your own key to make more music. / Add an API key to use the AI. |
+| Key line, the link | AI keys / Use your own key |
+| Progress | The AI writes the music: {n} bars / The app checks the score. / The AI corrects {n} problems (call {k} of 3). / This can take one minute. The music plays when it is ready. |
 | Editor panel | Tell the AI what to change / The whole score / Bars {a} to {b} / Change the score |
 | After a change | The AI changed the score. Listen, and then save or undo. |
 | `invalid` | The AI did not make a valid score. Try again, or correct the text. |
@@ -744,7 +761,7 @@ of a full library (10.2).
 | `rate` | Too many requests. Wait one minute. |
 | `full` | Your library is full. Delete music to add more. |
 | AI keys | AI keys / Vercel AI Gateway / OpenRouter / No key / Key ends with {last4} / Key / New key / Save / Remove / Get a key |
-| AI keys, help | The server keeps your key encrypted. It uses the key only for your requests, and it does not show the key again. |
+| AI keys, help | You need no key for the free requests. With your own key, you have no free limit, and you select the AI model. / The server keeps your key encrypted. It uses the key only for your requests, and it does not show the key again. |
 | AI keys, a key of a wrong form | A key has 8 to 500 characters with no space. |
 | AI keys, status | {service}: Key ends with {last4} / {service}: No key |
 
