@@ -831,7 +831,7 @@ export class LibraryPanel {
    */
   #createRow(piece: PieceSummary, now: Date): HTMLLIElement {
     const { tools } = this.#host;
-    const item = createElement('li', 'piece');
+    const item = createElement('li', 'library-row');
     const state = stateText(piece);
     const changed = changedText(piece.updatedAt, now);
     const spoken = tools.spokenTime(piece.durationSec);
@@ -1007,7 +1007,7 @@ export class LibraryPanel {
       ready = result.file;
     }
 
-    const row = createElement('li', 'piece uploading');
+    const row = createElement('li', 'library-row uploading');
     const button = createButton('demo', '');
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');

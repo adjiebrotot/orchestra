@@ -127,16 +127,17 @@ svg.fill {
 }
 
 /* A row of the library: the row button and the menu button are two controls, so the menu
-   button is a sibling of the row and stands over its right end. */
-.piece {
+   button is a sibling of the row and stands over its right end. The class is not `piece`,
+   because that class is a row of the credits and gives a dim text color. */
+.library-row {
   position: relative;
 }
 
-.piece .demo {
+.library-row .demo {
   padding-right: 46px;
 }
 
-.piece .more {
+.library-row .more {
   position: absolute;
   right: 4px;
   top: 50%;
@@ -148,27 +149,27 @@ svg.fill {
   color: var(--text-dim);
 }
 
-.piece .more:hover,
-.piece .more[aria-expanded='true'] {
+.library-row .more:hover,
+.library-row .more[aria-expanded='true'] {
   color: var(--text);
   background: var(--line);
 }
 
 /* The state of a piece in the second line of its row: a lock for "Private", and a globe in gold
    for "Public" and "In Discover". */
-.piece .state {
+.library-row .state {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   vertical-align: bottom;
 }
 
-.piece .state svg {
+.library-row .state svg {
   width: 12px;
   height: 12px;
 }
 
-.piece .state.shared {
+.library-row .state.shared {
   color: var(--accent);
 }
 

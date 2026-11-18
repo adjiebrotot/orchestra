@@ -295,7 +295,7 @@ export class DiscoverPanel {
    */
   #createRow(piece: DiscoverPiece): HTMLLIElement {
     const { tools } = this.#host;
-    const item = createElement('li', 'piece');
+    const item = createElement('li', 'library-row');
     const line = sharedText(piece.composer, piece.sharedBy);
     const spoken = tools.spokenTime(piece.durationSec);
     const label = line ? `${piece.title}, ${line}, ${spoken}` : `${piece.title}, ${spoken}`;
