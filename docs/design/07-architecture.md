@@ -35,7 +35,7 @@ first download                                lazy, after the first frame
 | `audio/` | The `Player`, the Worker, and the worklet processor. | no (the block scheduler is pure) | lazy |
 | `notation/` | The score text of section 11: the profile, the lines, the checks, both conversions, the cursor table (11.9), and the score guide (12.4). | yes | chunk `sheet`, the score code of the agent tools, and the server |
 | `sheet/` | The sheet music: the pages that abcjs draws, the play line, and the staves (11.6). | no | chunk `sheet` |
-| `library/` | The API types and the client, the library panel with its menus and dialogs, the share image, and the client of a link (10.2 to 10.4). | no | lazy: the chunks `panel` and `piece-client` (10.10). The server imports `api.ts`. |
+| `library/` | The API types and the client, the library panel with its menus and dialogs, the list "Discover", the share image, and the client of a link (10.2 to 10.4). | no | lazy: the chunks `panel` and `piece-client` (10.10). The server imports `api.ts`. |
 | `app/`, `ui/` | Load flow, transport, seat list, URL hash, settings, and the facade of the agent tools (`app/agent-controls.ts`). | no | first download |
 | `agent/` | The WebMCP tools of section 12, the agent chip, and their dialogs (12.6). | no (`input.ts`, `limits.ts`, `midi-url.ts`, and `specs.ts` read no clock and no DOM) | lazy: only in a browser with `document.modelContext`, after the first piece |
 | `gallery/` | The development pages `gallery.html` and `views.html`. | no | own entry |
@@ -261,7 +261,8 @@ its static imports and their assets, the MIDI file of the default demo (`DEFAULT
 the chunks of the bodies that the default demo casts. It does not count the audio code, the SF3 files, the development pages, and the other demos. The
 app loads the audio code after the first frame, another demo when the user selects it, the
 note lights at their first use (2.8), the chunk `sheet` at the first use of the sheet music
-(11.6), the chunks of the library at the first show of "Library" or at a `/m/` path (10.10), and
+(11.6), the chunks of the library at the first show of "Library" or of "Discover", or at a `/m/`
+path (10.10), and
 the chunk `agent` only in a browser with WebMCP (12.6). A file that is gzip data already counts with its own size,
 because the host sends it with no second gzip. `--base <ref>` also builds a commit, and prints both totals.
 

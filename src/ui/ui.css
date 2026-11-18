@@ -1368,8 +1368,8 @@ body.is-building #stage {
   font-size: 12px;
 }
 
-/* The switch "Demos" and "Library" at the top of the tab "Music" of a build with the server
-   (design 10.2). The slot of the library fills the rest of the tab, as the demo list does. */
+/* The switch "Demos", "Discover", and "Library" at the top of the tab "Music" of a build with the
+   server (design 10.2). The slot of a list fills the rest of the tab, as the demo list does. */
 .music-switch {
   flex: none;
   margin: 2px 0 10px;

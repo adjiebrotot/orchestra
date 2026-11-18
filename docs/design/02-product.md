@@ -82,9 +82,9 @@ The UI has the style of a video player. The theme is dark only, because the scen
   drawer button opens it. A change back to Free mode does not open the drawer again, so that a
   drag does not make a panel jump into view.
 - The drawer has the tabs "Music" (the demos and the file button), "Seats", and "Settings" (with
-  the link "Credits"). A build with the server adds the switch "Demos" and "Library" at the top of
-  "Music" (`MusicSwitch` of `ui/music-switch.ts`, 10.2). The UI says "Music", because each user knows the word, and it covers a demo
-  and a MIDI file of the user. "Track" names a track of a MIDI file, and "song" does not fit the
+  the link "Credits"). A build with the server adds the switch "Demos", "Discover", and
+  "Library" at the top of "Music" (`MusicSwitch` of `ui/music-switch.ts`, 10.2). The UI says
+  "Music", because each user knows the word, and it covers a demo and a MIDI file of the user. "Track" names a track of a MIDI file, and "song" does not fit the
   movement of a symphony. The code keeps the names "demo" and "piece". Each tab shows a 16 px
   icon before its text: two notes for "Music", a seat of a hall for "Seats", and two sliders for
   "Settings" (`TAB_ICONS` of `ui/drawer.ts`).
