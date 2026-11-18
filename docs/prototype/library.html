@@ -185,10 +185,9 @@
   }
   .piece .more:hover, .piece .more[aria-expanded='true'] { color: var(--text); background: var(--line); }
   /* The text field of "Rename" takes the place of the title. */
-  .rename { grid-column: text; height: 28px; padding: 0 8px; font-size: 13px;
-            background: rgba(0, 0, 0, 0.3); border: 1px solid var(--accent);
-            border-radius: 6px; }
-  /* The row of an upload that runs: a dim row with a moving line. */
+  .piece .state { display: inline-flex; align-items: center; gap: 4px; vertical-align: bottom; }
+  .piece .state svg { width: 12px; height: 12px; }
+  .piece .state.shared { color: var(--accent); }
   .uploading .demo { color: var(--text-dim); cursor: default; }
   .uploading .demo::after {
     content: ''; position: absolute; left: 10px; right: 10px; bottom: 3px; height: 2px;
@@ -197,19 +196,41 @@
   }
 
   /* New: the head row of the library, with the letter disc, the name, and "Account". */
-  .library-head { flex: none; display: flex; align-items: center; gap: 10px; padding: 0 2px 8px 10px;
-                  border-bottom: 1px solid var(--line-faint); }
+  .library-head { flex: none; padding-bottom: 8px; }
+  .account { display: flex; align-items: center; gap: 10px; width: 100%; min-height: var(--target);
+             padding: 0 8px 0 10px; text-align: left; font-size: 13px; }
+  .account:hover, .account[aria-expanded='true'] { background: var(--line-faint); }
+  .account > svg { flex: none; width: 14px; height: 14px; color: var(--text-dim); }
   .avatar { flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid;
             place-items: center; background: var(--accent); color: var(--on-accent);
             font-size: 12px; font-weight: 600; }
-  .library-head .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
-                       white-space: nowrap; font-size: 13px; }
+  .account .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
+                  white-space: nowrap; }
   .text-button { min-width: 0; min-height: var(--target-compact); padding: 0 8px; gap: 4px;
                  grid-auto-flow: column; font-size: 13px; color: var(--text-dim); }
   .text-button:hover { color: var(--text); }
   .text-button svg { width: 14px; height: 14px; }
 
-  /* New: a menu (the row menu and the account menu), after the menu button pattern. */
+  /* The two ways to add music, the search field, the foot, and the status line (design 10.2). */
+  .create { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 10px; }
+  .create button { min-height: var(--target); padding: 6px 10px; white-space: normal;
+                   line-height: 16px; text-align: left; justify-content: start; }
+  .button-primary svg, .button-line svg { flex: none; width: 16px; height: 16px; }
+  .search { flex: none; position: relative; margin-bottom: 6px; }
+  .search svg { position: absolute; left: 10px; top: 50%; translate: 0 -50%; width: 14px;
+                height: 14px; color: var(--text-dim); pointer-events: none; }
+  .search .text-input { padding-left: 32px; }
+  .foot { flex: none; display: flex; align-items: flex-end; gap: 12px; padding-top: 10px; }
+  .foot .count { margin-left: auto; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .list-status { flex: none; margin: 8px 0 0; padding: 8px 12px; font-size: 13px; line-height: 19px;
+                 border-radius: var(--radius-button); background: rgba(255, 240, 220, 0.07); }
+  .uses { list-style: none; margin: 2px 0 6px; padding: 0; display: grid; gap: 6px;
+          text-align: left; font-size: 13px; line-height: 19px; }
+  .uses li { display: flex; align-items: flex-start; gap: 8px; }
+  .empty .uses svg { flex: none; width: 16px; height: 16px; margin-top: 1px; }
+  .empty p.strong { font-size: 14px; color: var(--text); }
+  .more-row { display: grid; justify-items: center; padding: 10px 0 4px; }
+
   .menu {
     position: fixed; z-index: 5; min-width: 208px; padding: 6px;
     background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-panel);
@@ -233,18 +254,6 @@
   .empty h3 { margin: 0; font-size: 15px; font-weight: 500; }
   .empty p { margin: 0; max-width: 250px; font-size: 13px; line-height: 19px; color: var(--text-dim); }
 
-  /* The buttons below a list: the file button of design 2.8. The library has two. */
-  .file-picker { flex: none; display: grid; gap: 8px; margin: 4px -16px -16px;
-                 padding: 12px 16px 16px;
-                 background: linear-gradient(to bottom, transparent, var(--panel) 12px); }
-  .file-button {
-    display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%;
-    padding: 0 10px 0 12px; border: 1px solid rgba(231, 180, 90, 0.35);
-    background: rgba(231, 180, 90, 0.04); font-size: 13px; text-align: left;
-  }
-  .file-button:hover { border-color: rgba(231, 180, 90, 0.6); background: rgba(231, 180, 90, 0.1); }
-  .file-button .file-icon { color: var(--accent); }
-  .file-button .chevron { width: 16px; height: 16px; margin-left: auto; color: var(--text-dim); }
   .hint { margin: 0; font-size: 12px; line-height: 17px; color: var(--text-dim); }
 
   /* New: three kinds of button with a text: the main action in gold, a plain action with a line,
@@ -337,6 +346,28 @@
   .key-row .key-state { font-size: 12px; font-weight: 400; color: var(--text-dim); }
 
   /* A message (design 2.8). */
+  /* The state of the dialog "Share", the first line of the sign-in dialog, the ideas, and the
+     reasons of a report (design 10.2, 11.8). */
+  .modal-body p.lead { font-size: 14px; line-height: 20px; color: var(--text); }
+  .share-state { display: flex; align-items: center; gap: 12px; padding: 12px;
+                 border: 1px solid var(--line); border-radius: var(--radius-button);
+                 background: rgba(255, 240, 220, 0.03); }
+  .share-state .state-icon { flex: none; display: grid; place-items: center; width: 32px;
+                             height: 32px; border-radius: 50%; background: var(--line);
+                             color: var(--text-dim); }
+  .share-state .state-icon svg { width: 18px; height: 18px; }
+  .share-state.is-public .state-icon { background: var(--accent); color: var(--on-accent); }
+  .modal-body .state-text { display: grid; gap: 1px; }
+  .state-text strong { font-size: 14px; font-weight: 600; color: var(--text); }
+  .share-end { display: flex; padding-top: 14px; border-top: 1px solid var(--line-faint); }
+  .form { display: grid; gap: 16px; }
+  .reasons { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+  .reasons legend { padding: 0 0 4px; font-size: 13px; line-height: 19px; font-weight: 500; }
+  .ideas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .ideas-label { font-size: 12px; color: var(--text-dim); margin-right: 2px; }
+  .idea { min-width: 0; min-height: 26px; padding: 0 10px; border-radius: 999px;
+          border: 1px solid var(--line); font-size: 12px; color: var(--text-dim); }
+
   .messages { position: fixed; left: 50%; bottom: 84px; z-index: 4; transform: translateX(-50%);
               width: max-content; max-width: min(520px, calc(100vw - 24px)); }
   .message { display: flex; align-items: center; gap: 8px; padding: 10px 8px 10px 14px;
@@ -485,6 +516,7 @@
   @media (pointer: coarse), (max-width: 699px) {
     :root { --target: 44px; --target-compact: 44px; }
     .provider { min-height: 48px; }
+    .idea { min-height: 44px; padding: 0 14px; font-size: 13px; }
   }
 </style>
 </head>
@@ -500,9 +532,12 @@
     <option value="empty">Library, empty</option>
     <option value="upload">Upload</option>
     <option value="row-menu">Row menu</option>
-    <option value="rename">Rename</option>
+    <option value="rename">Rename dialog</option>
     <option value="account">Account menu</option>
-    <option value="share">Share dialog</option>
+    <option value="share-private">Share dialog, private</option>
+    <option value="share">Share dialog, public</option>
+    <option value="discover">Discover</option>
+    <option value="report">Report dialog</option>
     <option value="delete">Delete dialog</option>
     <option value="missing">Link with no piece</option>
     <option value="sheet">Sheet music</option>
@@ -551,7 +586,7 @@
 
 <!-- The drawer at the tab "Music", with the new switch and the library panel (design 10.2). -->
 <aside class="drawer" aria-label="Drawer"
-       data-show="signed-out sign-in library empty upload row-menu rename account share delete ai-create ai-keys">
+       data-show="signed-out sign-in library empty upload row-menu rename account share-private share discover report delete ai-create ai-keys">
   <div class="handle" aria-hidden="true"></div>
   <div class="drawer-top">
     <div class="tab-list" role="tablist" aria-label="Drawer">
@@ -568,110 +603,148 @@
   </div>
 
   <div class="tab-panel" role="tabpanel" aria-label="Music">
-    <!-- The switch between the demo list and the library. -->
+    <!-- The switch between the demo list, the list "Discover", and the library. -->
     <div class="segmented music-switch" role="group" aria-label="Music list">
       <button type="button" aria-pressed="false">Demos</button>
-      <button type="button" aria-pressed="true">Library</button>
+      <button type="button" aria-pressed="false" class="discover-switch">Discover</button>
+      <button type="button" aria-pressed="true" class="library-switch">Library</button>
     </div>
+
+    <!-- The list "Discover" (design 10.2): the public music that its owners listed. -->
+    <div class="search" data-show="discover report">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>
+      <input class="text-input" type="search" placeholder="Search Discover" aria-label="Search Discover">
+    </div>
+    <ul class="list" aria-label="Discover" data-show="discover report">
+      <li class="piece">
+        <button type="button" class="demo" aria-current="true"
+                aria-label="Morning Walk, Example · Shared by Fox, 48 seconds">
+          <span class="name">Morning Walk</span>
+          <small>Example · Shared by Fox</small>
+          <span class="meter" aria-hidden="true"><span style="transform:scaleY(.4)"></span><span style="transform:scaleY(.8)"></span><span style="transform:scaleY(.55)"></span><span style="transform:scaleY(1)"></span><span style="transform:scaleY(.7)"></span><span style="transform:scaleY(.35)"></span><span style="transform:scaleY(.6)"></span><span style="transform:scaleY(.25)"></span><span style="transform:scaleY(.15)"></span></span>
+          <span class="length">0:48</span>
+        </button>
+        <button type="button" class="more" aria-label="More actions for Morning Walk" aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
+      </li>
+      <li class="piece">
+        <button type="button" class="demo" aria-label="Winter dance, Shared by Bear, 2 minutes 10 seconds">
+          <span class="name">Winter dance</span>
+          <small>Shared by Bear</small>
+          <span class="length">2:10</span>
+        </button>
+        <!-- The row menu of "Discover" has "Copy link", and "Report" for a piece of a different user. -->
+        <button type="button" class="more" aria-label="More actions for Winter dance" aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
+      </li>
+      <li class="piece">
+        <button type="button" class="demo" aria-label="Canon for three flutes, 1 minute 32 seconds">
+          <span class="name">Canon for three flutes</span>
+          <small></small>
+          <span class="length">1:32</span>
+        </button>
+        <button type="button" class="more" aria-label="More actions for Canon for three flutes" aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
+      </li>
+    </ul>
+    <div class="more-row" data-show="discover report"><button type="button" class="button-line">Show more</button></div>
 
     <!-- Signed out. -->
     <div class="empty" data-show="signed-out sign-in">
       <svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="4.8" cy="10.6" rx="2.1" ry="2.7" transform="rotate(-24 4.8 10.6)"/><ellipse cx="9.3" cy="5.6" rx="2.2" ry="2.9" transform="rotate(-8 9.3 5.6)"/><ellipse cx="14.7" cy="5.6" rx="2.2" ry="2.9" transform="rotate(8 14.7 5.6)"/><ellipse cx="19.2" cy="10.6" rx="2.1" ry="2.7" transform="rotate(24 19.2 10.6)"/><path d="M12 11.6c-3.4 0-6.6 3.7-6.6 6.6 0 1.9 1.5 3 3.2 3 1.4 0 2.3-.7 3.4-.7s2 .7 3.4.7c1.7 0 3.2-1.1 3.2-3 0-2.9-3.2-6.6-6.6-6.6z"/></svg>
       <h3>Your library</h3>
-      <p>Sign in to save MIDI files, to make music with AI, and to share a link.</p>
+      <p>Sign in to keep your music in one place.</p>
+      <ul class="uses">
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Make music with AI</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Save your MIDI files</li>
+        <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Share a link, or show your music in Discover</li>
+      </ul>
       <button type="button" class="button-primary" aria-haspopup="dialog">Sign in</button>
+      <p class="hint">No account yet? The first sign-in makes one.</p>
     </div>
 
-    <!-- Signed in: the head row. -->
-    <div class="library-head" data-hide="signed-out sign-in">
-      <span class="avatar" aria-hidden="true">F</span>
-      <span class="who">Dev Fox</span>
-      <button type="button" class="text-button account-button" aria-haspopup="menu" aria-expanded="false">
-        Account
+    <!-- Signed in: the account button, which opens the account menu. -->
+    <div class="library-head" data-hide="signed-out sign-in discover report">
+      <button type="button" class="account account-button" aria-label="Account: Dev Fox"
+              aria-haspopup="menu" aria-expanded="false">
+        <span class="avatar">F</span>
+        <span class="who">Dev Fox</span>
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9.5l6 6 6-6"/></svg>
       </button>
+    </div>
+
+    <!-- The two ways to add music stand above the list. -->
+    <div class="create" data-hide="signed-out sign-in discover report">
+      <button type="button" class="button-primary" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.9 4.4 3.1 6.6 7.5 7.5-4.4.9-6.6 3.1-7.5 7.5-.9-4.4-3.1-6.6-7.5-7.5C8.9 9.6 11.1 7.4 12 3z"/></svg>Make music with AI</button>
+      <button type="button" class="button-line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14"/></svg>Upload a MIDI file</button>
+    </div>
+
+    <!-- A library with 6 or more pieces shows the search field. -->
+    <div class="search" data-hide="signed-out sign-in discover report empty">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/></svg>
+      <input class="text-input" type="search" placeholder="Search your library" aria-label="Search your library">
     </div>
 
     <!-- Signed in, with no piece. -->
     <div class="empty" data-show="empty">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/></svg>
-      <p>Your library is empty. Upload a MIDI file, or make music with AI.</p>
+      <p class="strong">Your library is empty.</p>
+      <p>Make music with AI, or upload a MIDI file. Your music then shows here.</p>
     </div>
 
     <!-- Signed in: the pieces. The newest change comes first. -->
-    <ul class="list" aria-label="Library" data-hide="signed-out sign-in empty">
+    <ul class="list" aria-label="Library" data-hide="signed-out sign-in empty discover report">
       <li class="piece uploading" data-show="upload">
         <button type="button" class="demo" aria-busy="true" disabled>
           <span class="name">Uploading sonata-in-c.mid</span>
-          <small>MIDI file</small>
+          <small>Private</small>
         </button>
       </li>
-      <!-- During "Rename", the row is no button, and its title is a text field. Enter saves the
-           title, and Escape cancels. -->
-      <li class="piece" data-show="rename">
-        <div class="demo" aria-current="true">
-          <input class="rename" value="Morning Walk" maxlength="120" aria-label="Title of Morning Walk">
-          <small>Public · Score</small>
-          <span class="length">0:48</span>
-        </div>
-      </li>
-      <li class="piece" data-hide="rename">
+      <!-- The second line gives the state and the date of the last change. -->
+      <li class="piece">
         <button type="button" class="demo" aria-current="true"
-                aria-label="Morning Walk, Public, Score, 48 seconds">
+                aria-label="Morning Walk, In Discover, Today, 48 seconds">
           <span class="name">Morning Walk</span>
-          <small>Public · Score</small>
+          <small><span class="state shared"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.3 2.5 13.7 0 16M12 4c-2.5 2.3-2.5 13.7 0 16"/></svg>In Discover</span> · Today</small>
           <span class="meter" aria-hidden="true"><span style="transform:scaleY(.4)"></span><span style="transform:scaleY(.8)"></span><span style="transform:scaleY(.55)"></span><span style="transform:scaleY(1)"></span><span style="transform:scaleY(.7)"></span><span style="transform:scaleY(.35)"></span><span style="transform:scaleY(.6)"></span><span style="transform:scaleY(.25)"></span><span style="transform:scaleY(.15)"></span></span>
           <span class="length">0:48</span>
         </button>
         <button type="button" class="more row-menu-button" aria-label="More actions for Morning Walk"
-                aria-haspopup="menu" aria-expanded="false">
-          <svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>
-        </button>
+                aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
       </li>
       <li class="piece">
-        <button type="button" class="demo" aria-label="Sonata in C, Private, MIDI file, 3 minutes 20 seconds">
+        <button type="button" class="demo" aria-label="Sonata in C, Private, Yesterday, 3 minutes 20 seconds">
           <span class="name">Sonata in C</span>
-          <small>Private · MIDI file</small>
+          <small><span class="state"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Private</span> · Yesterday</small>
           <span class="length">3:20</span>
         </button>
-        <button type="button" class="more" aria-label="More actions for Sonata in C" aria-haspopup="menu" aria-expanded="false">
-          <svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>
-        </button>
+        <button type="button" class="more" aria-label="More actions for Sonata in C" aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
       </li>
       <li class="piece">
-        <button type="button" class="demo" aria-label="Rain on the pond, Private, Score, 1 minute 4 seconds">
+        <button type="button" class="demo" aria-label="Rain on the pond, Public, 3 days ago, 1 minute 4 seconds">
           <span class="name">Rain on the pond</span>
-          <small>Private · Score</small>
+          <small><span class="state shared"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.3 2.5 13.7 0 16M12 4c-2.5 2.3-2.5 13.7 0 16"/></svg>Public</span> · 3 days ago</small>
           <span class="length">1:04</span>
         </button>
-        <button type="button" class="more" aria-label="More actions for Rain on the pond" aria-haspopup="menu" aria-expanded="false">
-          <svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>
-        </button>
+        <button type="button" class="more" aria-label="More actions for Rain on the pond" aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
       </li>
     </ul>
 
-    <!-- The two buttons below the list, and the line about the upload. -->
-    <div class="file-picker" data-hide="signed-out sign-in">
-      <button type="button" class="file-button">
-        <svg class="file-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14"/></svg>
-        Upload a MIDI file
-        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
-      </button>
-      <button type="button" class="file-button" aria-haspopup="dialog">
-        <svg class="file-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.9 4.4 3.1 6.6 7.5 7.5-4.4.9-6.6 3.1-7.5 7.5-.9-4.4-3.1-6.6-7.5-7.5C8.9 9.6 11.1 7.4 12 3z"/></svg>
-        Make music with AI
-        <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6"/></svg>
-      </button>
-      <p class="hint">An uploaded file goes to the server. It is private until you share it.</p>
-    </div>
+    <!-- The status line shows the result of "Copy link" for 4 s. The foot tells where an uploaded
+         file goes, with the count of the pieces. -->
+    <p class="list-status" role="status" data-show="row-menu">The link is copied.</p>
+    <p class="hint foot" data-hide="signed-out sign-in discover report">
+      <span>An uploaded file goes to the server. Your music stays private until you share it.</span>
+      <span class="count">3 of 100</span>
+    </p>
   </div>
 </aside>
 
 <!-- The row menu: the menu button pattern of WAI-ARIA. The app puts it at its button. -->
 <div class="menu" role="menu" aria-label="More actions for Morning Walk" data-show="row-menu"
-     style="top: 172px; right: 60px;">
+     style="top: 262px; right: 60px;">
   <button type="button" class="menu-item" role="menuitem">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M8 8l4-4 4 4M6 12v7h12v-7"/></svg>Share</button>
+  <!-- Only a public piece shows "Copy link". -->
+  <button type="button" class="menu-item" role="menuitem">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy link</button>
   <button type="button" class="menu-item" role="menuitem">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/><path d="M12.1 17V5.5l5 1.5"/></svg>Edit the score</button>
   <button type="button" class="menu-item" role="menuitem">
@@ -693,7 +766,7 @@
   <button type="button" class="menu-item danger" role="menuitem">Delete account</button>
 </div>
 
-<div class="backdrop" data-show="sign-in share delete ai-create ai-keys"></div>
+<div class="backdrop" data-show="sign-in share-private share rename report delete ai-create ai-keys"></div>
 
 <!-- The sign-in dialog (design 10.2). A provider that the server does not have shows no button. -->
 <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sign-in-heading" data-show="sign-in">
@@ -702,6 +775,9 @@
     <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="modal-body">
+    <!-- The first line tells why the user signs in. The other lines: "Sign in to make music with
+         AI.", "Sign in to save this file to your library.", and "Sign in to report this music." -->
+    <p class="lead">Sign in to make music with AI, to save your MIDI files, and to share your music.</p>
     <button type="button" class="provider">
       <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z"/></svg>
       Continue with Google
@@ -710,6 +786,7 @@
       <svg class="github" viewBox="0 0 24 24" aria-hidden="true"><path d="M10.226 17.284c-2.965-.36-5.054-2.493-5.054-5.256 0-1.123.404-2.336 1.078-3.144-.292-.741-.247-2.314.09-2.965.898-.112 2.111.36 2.83 1.01.853-.269 1.752-.404 2.853-.404 1.1 0 1.999.135 2.807.382.696-.629 1.932-1.1 2.83-.988.315.606.36 2.179.067 2.942.72.854 1.101 2 1.101 3.167 0 2.763-2.089 4.852-5.098 5.234.763.494 1.28 1.572 1.28 2.807v2.336c0 .674.561 1.056 1.235.786 4.066-1.55 7.255-5.615 7.255-10.646C23.5 6.188 18.334 1 11.978 1 5.62 1 .5 6.188.5 12.545c0 4.986 3.167 9.12 7.435 10.669.606.225 1.19-.18 1.19-.786V20.63a2.9 2.9 0 0 1-1.078.224c-1.483 0-2.359-.808-2.987-2.313-.247-.607-.517-.966-1.034-1.033-.27-.023-.359-.135-.359-.27 0-.27.45-.471.898-.471.652 0 1.213.404 1.797 1.235.45.651.921.943 1.483.943.561 0 .92-.202 1.437-.719.382-.381.674-.718.944-.943"/></svg>
       Continue with GitHub
     </button>
+    <p>No account yet? The first sign-in makes one.</p>
     <!-- Only a local server shows this part (design 10.7). -->
     <div class="rule-text">Local server</div>
     <button type="button" class="provider dev">Dev sign-in: Fox</button>
@@ -719,31 +796,48 @@
   </div>
 </div>
 
-<!-- The dialog "Share" (design 10.2): the visibility, the link, the public name, and the image. -->
+<!-- The dialog "Share" of a private piece (design 10.2): the state, the checkbox, and "Make public". -->
+<div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="share-private-heading" data-show="share-private">
+  <div class="modal-header">
+    <h2 id="share-private-heading">Share</h2>
+    <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="modal-body">
+    <div class="share-state">
+      <span class="state-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></span>
+      <p class="state-text" aria-live="polite"><strong>Private</strong><span>Only you can open this music.</span></p>
+    </div>
+    <div class="field">
+      <p>To share this music, make it public. You then get a link for other people.</p>
+      <label class="check"><input type="checkbox"> I have the right to share this music.</label>
+      <div class="modal-actions"><button type="button" class="button-primary" disabled>Make public</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- The dialog "Share" of a public piece: the link, "Show in Discover", the public name, the share
+     image, and "Make private". -->
 <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="share-heading" data-show="share">
   <div class="modal-header">
     <h2 id="share-heading">Share</h2>
     <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="modal-body">
-    <div class="field">
-      <div class="segmented" role="group" aria-label="Who can open this music">
-        <button type="button" aria-pressed="false">Private</button>
-        <button type="button" aria-pressed="true">Public</button>
-      </div>
-      <p>Each person with the link can open this music.</p>
-      <!-- A change from "Private" to "Public" shows this part in place of the line above:
-      <label class="check"><input type="checkbox"> I have the right to share this music.</label>
-      <div class="modal-actions"><button type="button" class="button-primary" disabled>Make public</button></div>
-      -->
+    <div class="share-state is-public">
+      <span class="state-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.3 2.5 13.7 0 16M12 4c-2.5 2.3-2.5 13.7 0 16"/></svg></span>
+      <p class="state-text" aria-live="polite"><strong>Public</strong><span>Each person with the link can open this music.</span></p>
     </div>
     <div class="field">
       <label for="share-link">Link</label>
       <div class="input-row">
         <input id="share-link" class="text-input" readonly value="https://www.pawchestra.com/m/7k2m9x4q8r1t">
-        <button type="button" class="button-line">Copy link</button>
+        <button type="button" class="button-primary"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy link</button>
       </div>
       <span class="status-text" role="status">The link is copied.</span>
+    </div>
+    <div class="field">
+      <label class="check"><input type="checkbox" checked> Show in Discover</label>
+      <p>The list Discover shows this music to each visitor.</p>
     </div>
     <div class="field">
       <label for="public-name">Public name (optional)</label>
@@ -761,6 +855,52 @@
           <p>The image shows in the preview of the link.</p>
         </div>
       </div>
+    </div>
+    <div class="share-end"><button type="button" class="button-line"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Make private</button></div>
+  </div>
+</div>
+
+<!-- The dialog "Rename" (design 10.2): the title and the composer. Enter saves. -->
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rename-heading" data-show="rename">
+  <div class="modal-header">
+    <h2 id="rename-heading">Rename</h2>
+    <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="modal-body">
+    <form class="form">
+      <div class="field">
+        <label for="details-title">Title</label>
+        <input id="details-title" class="text-input" value="Morning Walk" maxlength="120">
+      </div>
+      <div class="field">
+        <label for="details-composer">Composer (optional)</label>
+        <input id="details-composer" class="text-input" value="Example" maxlength="120">
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="button-line">Cancel</button>
+        <button type="submit" class="button-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- The dialog "Report this music" (design 10.2, 10.8): one fixed reason, and no free text. -->
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="report-heading" data-show="report">
+  <div class="modal-header">
+    <h2 id="report-heading">Report this music</h2>
+    <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="modal-body">
+    <fieldset class="reasons">
+      <legend>What is wrong with "Winter dance"?</legend>
+      <label class="check"><input type="radio" name="report-reason"> It uses music with no right to share it</label>
+      <label class="check"><input type="radio" name="report-reason"> Its title or its name is offensive</label>
+      <label class="check"><input type="radio" name="report-reason" checked> It is spam</label>
+      <label class="check"><input type="radio" name="report-reason"> It has a different problem</label>
+    </fieldset>
+    <div class="modal-actions">
+      <button type="button" class="button-line">Cancel</button>
+      <button type="button" class="button-primary">Send the report</button>
     </div>
   </div>
 </div>
@@ -780,7 +920,8 @@
   </div>
 </div>
 
-<!-- The dialog "Make music with AI" (design 11.8), during a run. -->
+<!-- The dialog "Make music with AI" (design 11.8), during a run. It opens from the first screen,
+     the tab "Music", and the library. -->
 <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="ai-heading" data-show="ai-create">
   <div class="modal-header">
     <h2 id="ai-heading">Make music with AI</h2>
@@ -789,32 +930,46 @@
   <div class="modal-body">
     <div class="field">
       <label for="ai-prompt">Describe the music</label>
-      <textarea id="ai-prompt" class="text-area" maxlength="2000"
-                placeholder="A happy waltz for flute, two violins, and cello">A calm morning walk for flute and cello, in G major</textarea>
-    </div>
-    <div class="input-row">
-      <div class="field">
-        <label for="ai-length">Length</label>
-        <select id="ai-length" class="select"><option>8 bars</option><option selected>16 bars</option><option>32 bars</option><option>64 bars</option></select>
-      </div>
-      <div class="field" style="flex:1">
-        <label for="ai-model">Model</label>
-        <select id="ai-model" class="select"><option selected>anthropic/claude-sonnet-5.5</option><option>anthropic/claude-haiku-5.5</option><option>anthropic/claude-opus-5.5</option><option>openai/gpt-6-luna</option><option>google/gemini-4-hydrogen</option></select>
+      <textarea id="ai-prompt" class="text-area" maxlength="2000" disabled
+                placeholder="A happy waltz for flute, two violins, and cello">A calm lullaby for harp, flute, and violins</textarea>
+      <!-- An idea writes its description into the text field. -->
+      <div class="ideas" role="group" aria-label="Ideas">
+        <span class="ideas-label">Ideas</span>
+        <button type="button" class="idea" disabled>Happy waltz</button>
+        <button type="button" class="idea" disabled>Sad piano</button>
+        <button type="button" class="idea" disabled>Brass march</button>
+        <button type="button" class="idea" disabled>Lullaby</button>
       </div>
     </div>
-    <!-- The key line. The other texts: "Free requests left today: 4." and "Add an API key to use the AI." -->
-    <p>Uses your key of Vercel AI Gateway. <a href="#">AI keys</a></p>
-    <!-- During a run, the progress replaces the button "Make music". -->
+    <div class="field">
+      <span class="label" id="ai-length">Length</span>
+      <div class="segmented" role="group" aria-labelledby="ai-length">
+        <button type="button" aria-pressed="false" disabled>Short</button>
+        <button type="button" aria-pressed="true" disabled>Medium</button>
+        <button type="button" aria-pressed="false" disabled>Long</button>
+        <button type="button" aria-pressed="false" disabled>Very long</button>
+      </div>
+      <p aria-live="polite">16 bars, about 30 seconds.</p>
+    </div>
+    <!-- Only a key of the user shows the field "AI model". -->
+    <!-- The key line. The other texts: "Uses your key of Vercel AI Gateway." with the link "AI
+         keys", "You used the free requests of today. Add your own key to make more music.", and
+         "Add an API key to use the AI." -->
+    <p class="hint">Free requests left today: 4. <a href="#">Use your own key</a></p>
+    <!-- During a run, the fields are off, and the progress replaces the button "Make music". The
+         bar shows the part of the bars that the AI wrote. -->
     <div class="progress" role="status">
       <div class="progress-bar" aria-hidden="true"><span></span></div>
       <div class="progress-row">
         <span class="spacer">The AI writes the music: 7 bars</span>
         <button type="button" class="button-line">Stop</button>
       </div>
+      <p class="hint">This can take one minute. The music plays when it is ready.</p>
     </div>
     <!-- Before a run:
     <div class="modal-actions"><button type="button" class="button-primary">Make music</button></div>
-    After a failure, the text of design 11.8 shows in a .message in the dialog. -->
+    An empty description shows "Describe the music first." in a .form-error above the key line.
+    After a failure, the text of design 11.8 shows there. -->
   </div>
 </div>
 
@@ -825,6 +980,7 @@
     <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="modal-body">
+    <p>You need no key for the free requests. With your own key, you have no free limit, and you select the AI model.</p>
     <p>The server keeps your key encrypted. It uses the key only for your requests, and it does not show the key again.</p>
     <div class="key-row">
       <div class="key-head"><span>Vercel AI Gateway</span><span class="key-state">Key ends with a1b2</span></div>
@@ -994,6 +1150,9 @@
     for (const tab of document.querySelectorAll('[data-tab]')) {
       tab.setAttribute('aria-selected', String(tab.dataset.tab === state));
     }
+    const discover = state === 'discover' || state === 'report';
+    document.querySelector('.discover-switch').setAttribute('aria-pressed', String(discover));
+    document.querySelector('.library-switch').setAttribute('aria-pressed', String(!discover));
     document.querySelector('.row-menu-button').setAttribute('aria-expanded', String(state === 'row-menu'));
     document.querySelector('.account-button').setAttribute('aria-expanded', String(state === 'account'));
     document.querySelector('.sheet-toggle').setAttribute('aria-pressed', String(state === 'sheet'));
