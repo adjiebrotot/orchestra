@@ -1,4 +1,4 @@
-import type { AiErrorCode, AiEvent, AiProvider, RevisionInfo } from '../api.ts';
+import type { AiBarCount, AiErrorCode, AiEvent, AiProvider, RevisionInfo } from '../api.ts';
 import type { EditRefusal } from '../../notation/edit.ts';
 import { LIBRARY_TEXTS } from '../texts.ts';
 
@@ -42,9 +42,12 @@ export const EDITOR_TEXTS = {
   aiHeading: 'Make music with AI',
   describe: 'Describe the music',
   example: 'A happy waltz for flute, two violins, and cello',
+  ideas: 'Ideas',
+  describeFirst: 'Describe the music first.',
   length: 'Length',
-  model: 'Model',
+  model: 'AI model',
   make: 'Make music',
+  takesTime: 'This can take one minute. The music plays when it is ready.',
   stop: 'Stop',
   change: 'Tell the AI what to change',
   changeExample: 'Make the flute play one octave higher',
@@ -53,7 +56,11 @@ export const EDITOR_TEXTS = {
   changeButton: 'Change the score',
   changed: 'The AI changed the score. Listen, and then save or undo.',
   addKey: 'Add an API key to use the AI.',
+  freeUsed: 'You used the free requests of today. Add your own key to make more music.',
+  ownKey: 'Use your own key',
   keysHeading: 'AI keys',
+  keysIntro:
+    'You need no key for the free requests. With your own key, you have no free limit, and you select the AI model.',
   keysHelp:
     'The server keeps your key encrypted. It uses the key only for your requests, and it does not show the key again.',
   noKey: 'No key',
@@ -63,6 +70,41 @@ export const EDITOR_TEXTS = {
   getKey: 'Get a key',
   badKey: 'A key has 8 to 500 characters with no space.',
 } as const;
+
+/** One idea of the dialog "Make music with AI": the text of its button, and its description. */
+export interface AiIdea {
+  /** The text of the button. */
+  readonly label: string;
+  /** The description that the button writes into the text field. */
+  readonly prompt: string;
+}
+
+/**
+ * The ideas of the dialog "Make music with AI" (design 11.8). Each one names instruments of
+ * `PROMPT_INSTRUMENTS`, and the first is the example of the text field.
+ */
+export const AI_IDEAS: readonly AiIdea[] = [
+  { label: 'Happy waltz', prompt: EDITOR_TEXTS.example },
+  { label: 'Sad piano', prompt: 'A slow, sad piece for piano and cello' },
+  { label: 'Brass march', prompt: 'A proud march for trumpets, horns, trombone, and timpani' },
+  { label: 'Lullaby', prompt: 'A calm lullaby for harp, flute, and violins' },
+];
+
+/** The name and the help line of one length of the dialog "Make music with AI". */
+interface LengthText {
+  /** The text of the button. */
+  readonly label: string;
+  /** The line below the buttons, with the bars and the time at a moderate tempo. */
+  readonly help: string;
+}
+
+/** The texts of each length of a new score (design 11.8). */
+export const LENGTH_TEXTS: Readonly<Record<AiBarCount, LengthText>> = {
+  8: { label: 'Short', help: '8 bars, about 15 seconds.' },
+  16: { label: 'Medium', help: '16 bars, about 30 seconds.' },
+  32: { label: 'Long', help: '32 bars, about 1 minute.' },
+  64: { label: 'Very long', help: '64 bars, about 2 minutes. The AI needs more time for it.' },
+};
 
 /** The name of each AI service (design 11.8). */
 export const PROVIDER_NAMES: Readonly<Record<AiProvider, string>> = {
@@ -179,7 +221,10 @@ export function keyLineText(provider: AiProvider | null, freeLeft: number | null
   if (provider) {
     return `Uses your key of ${PROVIDER_NAMES[provider]}.`;
   }
-  return freeLeft === null ? EDITOR_TEXTS.addKey : `Free requests left today: ${freeLeft}.`;
+  if (freeLeft === null) {
+    return EDITOR_TEXTS.addKey;
+  }
+  return freeLeft > 0 ? `Free requests left today: ${freeLeft}.` : EDITOR_TEXTS.freeUsed;
 }
 
 /**

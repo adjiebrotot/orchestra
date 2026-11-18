@@ -67,6 +67,9 @@ const ICONS = {
   sliders:
     '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',
   chevron: '<path d="M9.5 6l6 6-6 6"/>',
+  // The mark of the AI (design 10.2, 11.8): the button "Make music with AI" of the first download.
+  sparkle:
+    '<path d="M12 3c.9 4.4 3.1 6.6 7.5 7.5-4.4.9-6.6 3.1-7.5 7.5-.9-4.4-3.1-6.6-7.5-7.5C8.9 9.6 11.1 7.4 12 3z"/>',
 } as const;
 
 /** The name of one icon of the UI. */

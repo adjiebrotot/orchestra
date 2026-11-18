@@ -1,4 +1,4 @@
-import { createButton, createElement, setText } from '../../ui/dom.ts';
+import { createButton, createElement, setAttribute, setText } from '../../ui/dom.ts';
 import type { ModalDialog } from '../../ui/modal-dialog.ts';
 import { AI_BAR_COUNTS, AI_LIMITS, AI_PROVIDERS } from '../api.ts';
 import type { AiBarCount, AiEvent, AiProvider, GenerateRequest } from '../api.ts';
@@ -9,8 +9,10 @@ import type { AiState, EditorContext } from './context.ts';
 import { runAiRequest } from './stream.ts';
 import {
   AI_ERROR_TEXTS,
+  AI_IDEAS,
   EDITOR_TEXTS,
   KEY_PAGES,
+  LENGTH_TEXTS,
   PROVIDER_NAMES,
   keyLineText,
   keyStateText,
@@ -34,28 +36,18 @@ export function userProvider(state: AiState): AiProvider | null {
   return state.keys[0]?.provider ?? null;
 }
 
-/**
- * Gives the key line of the AI screens (design 11.8).
- *
- * @param state The AI facts.
- * @returns The text.
- */
-export function keyLine(state: AiState): string {
-  const provider = userProvider(state);
-  return keyLineText(provider, state.config.ai.serverKey ? state.freeLeft : null);
-}
-
-/** The key line of the AI screens, and its part that holds the text. */
+/** The key line of the AI screens: the text, and the link that opens the dialog "AI keys". */
 export interface KeyLine {
   readonly element: HTMLParagraphElement;
   readonly text: HTMLSpanElement;
+  readonly link: HTMLButtonElement;
 }
 
 /**
- * Creates the key line with the link "AI keys" (design 11.8).
+ * Creates the key line with the link to the dialog "AI keys" (design 11.8).
  *
  * @param context The parts of the library panel.
- * @returns The line and its text part.
+ * @returns The line, its text part, and its link.
  */
 export function createKeyLine(context: EditorContext): KeyLine {
   const element = createElement('p', 'hint key-line');
@@ -67,7 +59,21 @@ export function createKeyLine(context: EditorContext): KeyLine {
     context.openKeys(link);
   });
   element.append(text, ' ', link);
-  return { element, text };
+  return { element, text, link };
+}
+
+/**
+ * Shows the AI facts in a key line (design 11.8): the key of the user, the free requests of the
+ * key of the server, or the need of a key. With no key of the user, the link says "Use your own
+ * key", so that the user knows what the dialog "AI keys" is for.
+ *
+ * @param line The key line.
+ * @param state The AI facts.
+ */
+export function showKeyLine(line: KeyLine, state: AiState): void {
+  const provider = userProvider(state);
+  setText(line.text, keyLineText(provider, state.config.ai.serverKey ? state.freeLeft : null));
+  setText(line.link, provider ? EDITOR_TEXTS.keysHeading : EDITOR_TEXTS.ownKey);
 }
 
 /**
@@ -95,22 +101,29 @@ export function refusalText(error: Error): string {
 }
 
 /**
- * The dialog "Make music with AI" (design 11.8): the description, the length, the model with a
- * key of the user, the key line, and "Make music". During the run, the progress line and "Stop"
- * take the place of the button. At the end, the dialog closes, and the new piece plays.
+ * The dialog "Make music with AI" (design 11.8): the description with its ideas, the length, the
+ * model with a key of the user, the key line, and "Make music". During the run, the fields are
+ * off, and the progress with "Stop" takes the place of the button. At the end, the dialog closes,
+ * and the new piece plays.
  */
 export class GenerateDialog {
   readonly #context: EditorContext;
   readonly #dialog: ModalDialog;
   readonly #prompt: HTMLTextAreaElement;
-  readonly #bars: HTMLSelectElement;
+  readonly #ideas: HTMLButtonElement[] = [];
+  readonly #lengths = new Map<AiBarCount, HTMLButtonElement>();
+  readonly #lengthHelp: HTMLElement;
   readonly #modelField: HTMLElement;
   readonly #model: HTMLSelectElement;
-  readonly #keyText: HTMLSpanElement;
+  readonly #keyLine: KeyLine;
   readonly #actions: HTMLElement;
   readonly #progress: HTMLElement;
+  readonly #progressBar: HTMLElement;
+  readonly #progressFill: HTMLElement;
   readonly #progressText: HTMLElement;
   readonly #error: HTMLElement;
+  /** The selected length, in bars. */
+  #bars: AiBarCount = DEFAULT_BARS;
   /** The AI facts of the last show. */
   #state: AiState | null = null;
   /** The control of the running request, or `null`. */
@@ -130,34 +143,66 @@ export class GenerateDialog {
     this.#prompt.id = 'ai-prompt';
     this.#prompt.maxLength = AI_LIMITS.promptChars;
     this.#prompt.placeholder = EDITOR_TEXTS.example;
-    promptField.append(promptLabel, this.#prompt);
-
-    const row = createElement('div', 'input-row');
-    const barsField = createElement('div', 'field');
-    const barsLabel = createElement('label', '', EDITOR_TEXTS.length);
-    barsLabel.htmlFor = 'ai-length';
-    this.#bars = createElement('select', 'select');
-    this.#bars.id = 'ai-length';
-    for (const bars of AI_BAR_COUNTS) {
-      const option = createElement('option', '', `${bars} bars`);
-      option.value = String(bars);
-      option.selected = bars === DEFAULT_BARS;
-      this.#bars.append(option);
+    this.#prompt.addEventListener('keydown', (event) => {
+      // The page does not get the keys of the text field. Ctrl or Cmd with Enter sends it.
+      event.stopPropagation();
+      if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+        event.preventDefault();
+        this.#make().catch(reportError);
+      }
+    });
+    this.#prompt.addEventListener('input', () => {
+      this.#error.hidden = true;
+    });
+    const ideas = createElement('div', 'ideas');
+    ideas.setAttribute('role', 'group');
+    ideas.setAttribute('aria-label', EDITOR_TEXTS.ideas);
+    ideas.append(createElement('span', 'ideas-label', EDITOR_TEXTS.ideas));
+    for (const idea of AI_IDEAS) {
+      const button = createButton('idea', '');
+      button.textContent = idea.label;
+      button.addEventListener('click', () => {
+        this.#prompt.value = idea.prompt;
+        this.#error.hidden = true;
+        this.#prompt.focus();
+      });
+      this.#ideas.push(button);
+      ideas.append(button);
     }
-    barsField.append(barsLabel, this.#bars);
-    this.#modelField = createElement('div', 'field grow');
+    promptField.append(promptLabel, this.#prompt, ideas);
+
+    const lengthField = createElement('div', 'field');
+    const lengthLabel = createElement('span', 'label', EDITOR_TEXTS.length);
+    lengthLabel.id = 'ai-length';
+    const lengths = createElement('div', 'segmented');
+    lengths.setAttribute('role', 'group');
+    lengths.setAttribute('aria-labelledby', lengthLabel.id);
+    for (const bars of AI_BAR_COUNTS) {
+      const button = createButton('', '');
+      button.textContent = LENGTH_TEXTS[bars].label;
+      button.addEventListener('click', () => {
+        this.#showLength(bars);
+      });
+      this.#lengths.set(bars, button);
+      lengths.append(button);
+    }
+    this.#lengthHelp = createElement('p', '');
+    this.#lengthHelp.setAttribute('aria-live', 'polite');
+    lengthField.append(lengthLabel, lengths, this.#lengthHelp);
+
+    this.#modelField = createElement('div', 'field');
     const modelLabel = createElement('label', '', EDITOR_TEXTS.model);
     modelLabel.htmlFor = 'ai-model';
     this.#model = createElement('select', 'select');
     this.#model.id = 'ai-model';
     this.#modelField.append(modelLabel, this.#model);
-    row.append(barsField, this.#modelField);
+    this.#modelField.hidden = true;
 
-    const keyLineParts = createKeyLine(context);
-    this.#keyText = keyLineParts.text;
+    this.#keyLine = createKeyLine(context);
 
     this.#actions = createElement('div', 'modal-actions');
     const make = textButton('button-primary', EDITOR_TEXTS.make);
+    make.prepend(context.host.tools.icon('sparkle'));
     make.addEventListener('click', () => {
       this.#make().catch(reportError);
     });
@@ -166,9 +211,10 @@ export class GenerateDialog {
     this.#progress = createElement('div', 'progress');
     this.#progress.setAttribute('role', 'status');
     this.#progress.hidden = true;
-    const bar = createElement('div', 'progress-bar');
-    bar.setAttribute('aria-hidden', 'true');
-    bar.append(createElement('span', ''));
+    this.#progressBar = createElement('div', 'progress-bar');
+    this.#progressBar.setAttribute('aria-hidden', 'true');
+    this.#progressFill = createElement('span', '');
+    this.#progressBar.append(this.#progressFill);
     const progressRow = createElement('div', 'progress-row');
     this.#progressText = createElement('span', 'spacer');
     const stop = textButton('button-line', EDITOR_TEXTS.stop);
@@ -176,7 +222,11 @@ export class GenerateDialog {
       this.#run?.abort();
     });
     progressRow.append(this.#progressText, stop);
-    this.#progress.append(bar, progressRow);
+    this.#progress.append(
+      this.#progressBar,
+      progressRow,
+      createElement('p', 'hint', EDITOR_TEXTS.takesTime),
+    );
 
     this.#error = createElement('p', 'form-error');
     this.#error.setAttribute('role', 'alert');
@@ -187,11 +237,12 @@ export class GenerateDialog {
       'ai-dialog',
       EDITOR_TEXTS.aiHeading,
       promptField,
-      row,
-      keyLineParts.element,
+      lengthField,
+      this.#modelField,
+      this.#error,
+      this.#keyLine.element,
       this.#actions,
       this.#progress,
-      this.#error,
     );
     this.#dialog.element.classList.add('wide');
     // A close during a run stops the request.
@@ -199,10 +250,12 @@ export class GenerateDialog {
       this.#run?.abort();
     });
     document.body.append(this.#dialog.element);
+    this.#showLength(DEFAULT_BARS);
   }
 
   /**
-   * Opens the dialog, and reads the AI facts for the key line and the models.
+   * Opens the dialog with the focus in the text field, and reads the AI facts for the key line
+   * and the models. The description and the length of the last use stay.
    *
    * @param opener The control that opens it.
    */
@@ -221,13 +274,26 @@ export class GenerateDialog {
   }
 
   /**
+   * Selects a length, and shows its help line.
+   *
+   * @param bars The length, in bars.
+   */
+  #showLength(bars: AiBarCount): void {
+    this.#bars = bars;
+    for (const [count, button] of this.#lengths) {
+      setAttribute(button, 'aria-pressed', String(count === bars));
+    }
+    setText(this.#lengthHelp, LENGTH_TEXTS[bars].help);
+  }
+
+  /**
    * Shows the key line, and the model choice with a key of the user.
    *
    * @param state The AI facts.
    */
   #showState(state: AiState): void {
     this.#state = state;
-    setText(this.#keyText, keyLine(state));
+    showKeyLine(this.#keyLine, state);
     const userKey = userProvider(state) !== null;
     this.#modelField.hidden = !userKey;
     if (userKey && this.#model.options.length === 0) {
@@ -250,39 +316,64 @@ export class GenerateDialog {
     this.#error.hidden = false;
   }
 
+  /**
+   * Turns the fields off during a run, and shows the progress in place of "Make music".
+   *
+   * @param running True during a run.
+   */
+  #showRunning(running: boolean): void {
+    this.#prompt.disabled = running;
+    this.#model.disabled = running;
+    for (const button of [...this.#ideas, ...this.#lengths.values()]) {
+      button.disabled = running;
+    }
+    this.#actions.hidden = running;
+    this.#progress.hidden = !running;
+  }
+
+  /**
+   * Shows one status event of the run: its text, and the part of the bars that the AI wrote. The
+   * bar moves with no known part while the AI corrects problems.
+   *
+   * @param event The status event.
+   */
+  #showProgress(event: Extract<AiEvent, { type: 'status' }>): void {
+    setText(this.#progressText, progressText(event, AI_LIMITS.calls));
+    const known = event.phase !== 'repair';
+    const share = event.phase === 'check' ? 1 : Math.min(1, event.bars / this.#bars);
+    this.#progressBar.classList.toggle('known', known);
+    this.#progressFill.style.width = known ? `${Math.round(share * 100)}%` : '';
+  }
+
   /** Sends the request, shows its progress, and plays the new piece (design 11.8). */
   async #make(): Promise<void> {
+    if (this.#run) {
+      return;
+    }
     const prompt = this.#prompt.value.trim();
-    if (!prompt || this.#run) {
+    if (!prompt) {
+      this.#showError(EDITOR_TEXTS.describeFirst);
       this.#prompt.focus();
       return;
     }
+    const run = new AbortController();
+    this.#run = run;
     const state = this.#state ?? (await this.#context.aiState().catch(() => null));
     const provider = state ? userProvider(state) : null;
-    const bars = AI_BAR_COUNTS.find((count) => String(count) === this.#bars.value) ?? DEFAULT_BARS;
-    const body: GenerateRequest = { prompt, bars };
+    const body: GenerateRequest = { prompt, bars: this.#bars };
     if (provider) {
       body.provider = provider;
       body.model = this.#model.value;
     }
 
-    const run = new AbortController();
-    this.#run = run;
     this.#error.hidden = true;
-    this.#actions.hidden = true;
-    this.#progress.hidden = false;
-    setText(
-      this.#progressText,
-      progressText(
-        { type: 'status', phase: 'write', call: 1, bars: 0, problems: 0 },
-        AI_LIMITS.calls,
-      ),
-    );
+    this.#showRunning(true);
+    this.#showProgress({ type: 'status', phase: 'write', call: 1, bars: 0, problems: 0 });
     let last: AiEvent | null = null;
     try {
       last = await runAiRequest('/ai/generate', body, run.signal, (event) => {
         if (event.type === 'status') {
-          setText(this.#progressText, progressText(event, AI_LIMITS.calls));
+          this.#showProgress(event);
         }
       });
     } catch (error) {
@@ -291,9 +382,9 @@ export class GenerateDialog {
       }
     }
     this.#run = null;
-    this.#actions.hidden = false;
-    this.#progress.hidden = true;
+    this.#showRunning(false);
     if (run.signal.aborted) {
+      this.#prompt.focus();
       return;
     }
 
@@ -342,7 +433,10 @@ export class KeysDialog {
   constructor(context: EditorContext) {
     this.#context = context;
     const rows = new Map<AiProvider, KeyRow>();
-    const parts: HTMLElement[] = [createElement('p', '', EDITOR_TEXTS.keysHelp)];
+    const parts: HTMLElement[] = [
+      createElement('p', '', EDITOR_TEXTS.keysIntro),
+      createElement('p', '', EDITOR_TEXTS.keysHelp),
+    ];
     for (const provider of AI_PROVIDERS) {
       const name = PROVIDER_NAMES[provider];
       const box = createElement('div', 'key-row');

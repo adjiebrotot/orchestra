@@ -48,18 +48,39 @@
   color: var(--accent-strong);
 }
 
-.form-error {
-  margin: 0;
-  padding: 8px 12px;
-  font-size: 13px;
-  line-height: 19px;
-  border-left: 4px solid var(--danger);
-  border-radius: var(--radius-button);
-  background: rgba(224, 121, 106, 0.08);
+/* The ideas of the dialog "Make music with AI": small buttons that write a description. */
+.ideas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
 }
 
-.form-error[hidden] {
-  display: none;
+.ideas-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-right: 2px;
+}
+
+.idea {
+  min-width: 0;
+  min-height: 26px;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+.idea:hover {
+  color: var(--text);
+  border-color: rgba(231, 180, 90, 0.6);
+}
+
+.idea[disabled],
+.segmented button[disabled] {
+  cursor: default;
+  opacity: 0.6;
 }
 
 .chip {
@@ -116,6 +137,13 @@
   to {
     translate: 250% 0;
   }
+}
+
+/* While the AI writes, the bar shows the part of the bars that it wrote. */
+.progress-bar.known span {
+  animation: none;
+  translate: none;
+  transition: width 0.3s ease-out;
 }
 
 .progress-row {
@@ -594,6 +622,12 @@ body:has(.editor:not([hidden])) :is(.sheet, .note-lights) {
   .text-area,
   .score-text {
     font-size: 16px;
+  }
+
+  .idea {
+    min-height: 44px;
+    padding: 0 14px;
+    font-size: 13px;
   }
 }
 

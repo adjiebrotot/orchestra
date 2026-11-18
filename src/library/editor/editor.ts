@@ -21,7 +21,8 @@ import {
 import { ConfirmDialog, textButton } from '../dialogs.ts';
 import { libraryIcon } from '../icons.ts';
 import { LIBRARY_TEXTS } from '../texts.ts';
-import { createKeyLine, keyLine, refusalText, userProvider } from './ai-dialogs.ts';
+import { createKeyLine, refusalText, showKeyLine, userProvider } from './ai-dialogs.ts';
+import type { KeyLine } from './ai-dialogs.ts';
 import type { EditorContext } from './context.ts';
 import './editor.css';
 import { EDITOR, EditorState, barStartSec } from './state.ts';
@@ -241,7 +242,7 @@ export class ScoreEditor {
   readonly #progress: HTMLElement;
   readonly #progressText: HTMLElement;
   readonly #result: HTMLElement;
-  readonly #keyText: HTMLElement;
+  readonly #keyLine: KeyLine;
   readonly #discardDialog: ConfirmDialog;
   readonly #deleteDialog: ConfirmDialog;
   /** The piece of the editor, or `null` while it is closed. */
@@ -435,7 +436,7 @@ export class ScoreEditor {
     this.#side = createElement('aside', 'editor-side');
     this.#side.setAttribute('aria-label', EDITOR_TEXTS.ai);
     const sideHead = createElement('h3', '');
-    sideHead.append(libraryIcon('sparkle'), EDITOR_TEXTS.ai);
+    sideHead.append(tools.icon('sparkle'), EDITOR_TEXTS.ai);
     const field = createElement('div', 'field');
     const label = createElement('label', '', EDITOR_TEXTS.change);
     label.htmlFor = 'ai-change';
@@ -475,8 +476,7 @@ export class ScoreEditor {
     this.#result = createElement('p', 'result');
     this.#result.setAttribute('role', 'status');
     this.#result.hidden = true;
-    const keyLineParts = createKeyLine(context);
-    this.#keyText = keyLineParts.text;
+    this.#keyLine = createKeyLine(context);
     this.#side.append(
       sideHead,
       field,
@@ -484,7 +484,7 @@ export class ScoreEditor {
       this.#changeButton,
       this.#progress,
       this.#result,
-      keyLineParts.element,
+      this.#keyLine.element,
     );
     body.append(main, this.#side);
 
@@ -1434,7 +1434,7 @@ export class ScoreEditor {
     this.#context
       .aiState()
       .then((state) => {
-        setText(this.#keyText, keyLine(state));
+        showKeyLine(this.#keyLine, state);
       })
       .catch(() => undefined);
   }
