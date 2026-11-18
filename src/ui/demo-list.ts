@@ -149,6 +149,14 @@ export class DemoList {
     this.#fileRow = row;
   }
 
+  /**
+   * Removes the button "Save to the library" of the row of the file of the user, after the
+   * library saved the file (design 10.2). A new file gets the button again.
+   */
+  hideSaveFile(): void {
+    this.#fileRow?.parentElement?.querySelector('.save-file')?.remove();
+  }
+
   /** Moves the keyboard focus to the row of the current demo, or to the first row. */
   focusCurrent(): void {
     const rows = [...this.#rows.values()];

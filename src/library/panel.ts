@@ -540,22 +540,30 @@ export class LibraryPanel {
   /**
    * Uploads the file of the device that played (design 10.2, "Save to the library"). A user with
    * no session gets the sign-in dialog first. A sign-in that does not leave the page then
-   * uploads the file.
+   * uploads the file. After the upload, the tab "Music" shows "Library" with the new row, so
+   * that the user sees the result.
    *
    * @param file The file.
    * @param checked The bytes and the score of the file that plays now, or `null` to read the file.
    * @param opener The control of the action, which gets the focus after a dialog.
    */
   saveFile(file: File, checked: CheckedFile | null, opener: HTMLElement): void {
+    const save = async (): Promise<void> => {
+      const id = await this.#upload(file, checked);
+      if (id !== null) {
+        this.#host.showSavedFile();
+        this.#rows.get(id)?.querySelector<HTMLElement>('.demo')?.focus();
+      }
+    };
     this.#loaded
       .then(async () => {
         if (this.#state === 'signed-out') {
           this.#openSignIn(opener, 'save', () => {
-            this.#upload(file, checked).catch(reportError);
+            save().catch(reportError);
           });
           return;
         }
-        await this.#upload(file, checked);
+        await save();
       })
       .catch(reportError);
   }
@@ -978,22 +986,23 @@ export class LibraryPanel {
    *
    * @param file The file.
    * @param checked The bytes and the score of the file, or `null` to read the file.
+   * @returns The id of the new piece, or `null` when the file did not upload.
    */
-  async #upload(file: File, checked: CheckedFile | null): Promise<void> {
+  async #upload(file: File, checked: CheckedFile | null): Promise<string | null> {
     const host = this.#host;
     if (this.#uploading) {
-      return;
+      return null;
     }
     if (file.size > LIMITS.uploadBytes) {
       host.showMessage(LIBRARY_TEXTS.uploadTooLarge);
-      return;
+      return null;
     }
     let ready = checked;
     if (!ready) {
       const result = await host.checkFile(file);
       if ('text' in result) {
         host.showMessage(result.text);
-        return;
+        return null;
       }
       ready = result.file;
     }
@@ -1015,11 +1024,12 @@ export class LibraryPanel {
     this.#uploading = null;
     if (!piece) {
       this.#renderRows();
-      return;
+      return null;
     }
     this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
     this.#renderRows();
     await host.openPiece(libraryPiece(piece, ready.bytes, ready), true);
+    return piece.id;
   }
 
   /**

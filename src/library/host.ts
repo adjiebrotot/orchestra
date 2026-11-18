@@ -139,6 +139,11 @@ export interface LibraryHost {
    * (design 11.8). The drawer opens on a screen wider than the phone layout.
    */
   showLibrary(): void;
+  /**
+   * Shows that "Save to the library" saved the file of the device (design 10.2): the row "Your
+   * file" loses its button, and the tab "Music" shows "Library" with the row of the new piece.
+   */
+  showSavedFile(): void;
   /** Closes the drawer, so that the score editor has the stage (design 11.7). */
   closeDrawer(): void;
   /**

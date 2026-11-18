@@ -877,6 +877,10 @@ export class App {
       showLibrary: () => {
         this.#ui.showLibrary();
       },
+      showSavedFile: () => {
+        this.#ui.demoList.hideSaveFile();
+        this.#ui.showLibrary();
+      },
       closeDrawer: () => {
         this.#ui.closeDrawer();
       },

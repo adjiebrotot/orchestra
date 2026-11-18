@@ -237,7 +237,9 @@ list.
   with a row in both lists shows the meter in the list that the tab shows
   (`LibraryPanel.showView()`).
 - **Save to the library.** The file that plays gives its bytes and its score, so the stage only
-  takes the new title and the link.
+  takes the new title and the link. After the upload, the row "Your file" loses its button, and
+  the tab "Music" shows "Library" with the focus on the new row (`LibraryHost.showSavedFile()`).
+  Thus the user sees the result, and a second click cannot upload the file again.
 - **Share image.** The first change to "Public" makes the image only for the piece on the stage.
   "Use the current view" for another piece opens it on the stage first, with no play.
 - **A new piece of the AI.** The tab "Music" changes to "Library", so that the user sees the row
