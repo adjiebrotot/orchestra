@@ -7,7 +7,6 @@ import { ACCOUNTS } from './app/accounts.ts';
 import { filmFromHash } from './app/demos.ts';
 import type { DevHook } from './app/dev-hook.ts';
 import { NO_WEBGL2_TEXT } from './app/messages.ts';
-import { loadPaint } from './app/paint-query.ts';
 import { linkTarget } from './app/piece-link.ts';
 import { yieldToMain } from './app/slices.ts';
 import { probeWebgl2 } from './app/webgl.ts';
@@ -36,7 +35,6 @@ async function createScene(canvas: HTMLCanvasElement): Promise<StageScene | null
     return null;
   }
   await yieldToMain();
-  const paint = await loadPaint(location.search);
   let scene: StageScene;
   try {
     scene = new StageScene(canvas, {
@@ -44,7 +42,6 @@ async function createScene(canvas: HTMLCanvasElement): Promise<StageScene | null
       devicePixelRatio: window.devicePixelRatio,
       targetFormat,
       reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-      paint,
     });
   } catch (error) {
     console.error(error);

@@ -16,8 +16,7 @@
 - A square stage of glossy walnut planks with cut corners, a raised lip, and no steps, as in
   `orchestra-latest.png`. Yellow chairs and black music stands.
 - Post effects make the image of a film: a bloom, a depth of field in the close shots, a warm
-  color grade, a vignette, and a fine grain (4.5, post effects). The query `paint` shows the
-  image of a hand-painted animation film in place of it (4.5, painted look).
+  color grade, a vignette, and a fine grain (4.5, post effects).
 - The bear conductor stands on a podium at the front center. A chamber group of at most 5
   players has no conductor and no podium (4.2).
 
@@ -1548,65 +1547,6 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   and the bottom edges darken as much as the sides, and the vignette shows on the lit stage. A
   close shot gets the stronger vignette of `SHOT_LOOK`, and the letterbox takes the same ratio as
   a boost (`vignetteOf()` of `scene/stage-scene.ts`).
-
-**Painted look**
-
-The query `paint` of the page, such as `?paint`, shows the stage as a hand-painted animation
-film (`scene/paint.ts`, `PAINT_LOOK`). The players and the props look as cels: flat tones and
-thin ink lines. The hall and the stage floor look as a painted background. The look is a trial,
-so the settings have no control for it, and the film look stays the default. The look changes
-only the post effects. The scene, the lights, and the materials stay.
-
-```text
-[scene target] ──> tensor 1/2 ──> tensor blur 1/2 ──┐
-[scene target] ─────────────────────────────────────┴──> brush pass ──> [painted image + ink]
-beam depth ─────────────────────────────────────────────────^
-[painted image + ink] ──> depth of field, final pass (in place of the scene target)
-```
-
-- **Brush.** The brush pass is an anisotropic Kuwahara filter with polynomial weights
-  (Kyprianidis, 2010). It gives each pixel the mean color of the calmest of 8 sectors around it,
-  so the areas become flat and the edges stay sharp, as paint from a brush. The structure tensor
-  of the scene turns the brush along each edge and makes it longer there (`stroke`), so the
-  strokes follow the forms. The filter works on values with the spacing of the eye
-  (`BRUSH_SPACE`), so that a bright lamp does not take a whole stroke.
-- **Sector weights.** The weight of a sector falls with its variance above the smallest variance
-  of the 8 sectors. The weight of the published filter falls with the variance alone. With it,
-  each weight became 0 on a far player, where each sector has many colors, and the player became
-  black.
-- **Brush size.** On a player or a prop, the brush has a size on the surface (`brushSize`), to a
-  limit on the screen (`brush`). A far player thus gets a small brush, and its face keeps its
-  eyes. The background gets a larger brush (`backBrush`).
-- **Layers.** A pixel with a depth of the beam pass above the stage top is a player or a prop.
-  The hall has no depth and the stage top is at the height 0, so they are the background. The
-  background gets no cel tones and no cel brush. The stage top can get the ink of a prop that
-  stands on it.
-- **Cel tones.** On the players and the props, the brightness moves to steps of `celStep` stops,
-  as the light tone and the shade tone of a cel. The steps come after the brush, so their
-  borders are smooth.
-- **Ink.** The alpha channel of the painted image holds the ink. The second difference of the
-  depth value along each screen axis is 0 on a flat face, because the depth value of a plane is
-  linear on the screen. An outline and a crease give a large value. The slope of the surface
-  divides the value, so a steep fur face does not fill with lines. The start of the ink grows
-  with the size of a pixel on the surface (`inkCurve`), and the strength falls with it
-  (`inkNear`). Thus a far player keeps a light outline and loses the lines of its small folds.
-  The ink multiplies the color below it by a dark warm brown (`inkColor`), as the colored trace
-  lines of a cel. A soft part of the depth of field has no ink.
-- **Colors.** The final pass lifts the dark parts of the linear light before the tone mapping
-  (`lift`), so the hall is a painted dark with its balconies. After the grade, it moves the
-  balance toward a neutral white, adds saturation, makes the middle tones lighter, gives the dark
-  tones a cool tint, and maps black to a deep blue and white to a cream (`shadow`, `light`). A
-  painting has no pure black and no pure white.
-- **Paper.** A fine noise and a wide noise multiply the image, as the tooth of the paper and
-  the uneven wash of the paint (`paper`, `wash`). They stay fixed on the screen and do not change
-  with the time.
-- **Film effects.** The painted look has no lens fringe and no film grain. The vignette and the
-  depth of field are weaker (`vignette`, `focus`), because a painted background stays almost
-  sharp. The bloom is stronger (`glow`), as the soft glow of a painted light.
-- **Load.** The shaders are in a chunk of their own, which only a page with the query loads
-  (`loadPaint()` of `app/paint-query.ts`, 7.2). `PostPipeline` holds the passes and the targets.
-- **Cost.** The brush pass reads `taps` rings of samples for each pixel at full size. `taps` is
-  3, because 4 gave the same image and cost about twice the GPU time of the look.
 
 **Camera**
 
