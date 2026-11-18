@@ -1,8 +1,16 @@
+import type { ReportReason } from './api.ts';
+
 /** The texts of the library screens (design 10.2). */
 export const LIBRARY_TEXTS = {
   heading: 'Your library',
-  signedOut: 'Sign in to save MIDI files, to make music with AI, and to share a link.',
+  signedOut: 'Sign in to keep your music in one place.',
   signIn: 'Sign in',
+  newAccount: 'No account yet? The first sign-in makes one.',
+  signInIntro: 'Sign in to make music with AI, to save your MIDI files, and to share your music.',
+  signInToMake: 'Sign in to make music with AI.',
+  signInToSave: 'Sign in to save this file to your library.',
+  signInToReport: 'Sign in to report this music.',
+  signedInSaveAgain: 'You are signed in. Open the file again, and then save it to the library.',
   google: 'Continue with Google',
   github: 'Continue with GitHub',
   devFox: 'Dev sign-in: Fox',
@@ -16,18 +24,23 @@ export const LIBRARY_TEXTS = {
   loading: 'Loading your library',
   loadFailed: 'The library did not load. Check the connection.',
   tryAgain: 'Try again',
-  empty: 'Your library is empty. Upload a MIDI file, or make music with AI.',
+  empty: 'Your library is empty.',
+  emptyHelp: 'Make music with AI, or upload a MIDI file. Your music then shows here.',
   upload: 'Upload a MIDI file',
-  uploadHint: 'An uploaded file goes to the server. It is private until you share it.',
+  uploadHint: 'An uploaded file goes to the server. Your music stays private until you share it.',
+  search: 'Search your library',
   private: 'Private',
   public: 'Public',
-  midiKind: 'MIDI file',
-  scoreKind: 'Score',
+  inDiscover: 'In Discover',
   share: 'Share',
   editScore: 'Edit the score',
   makeWithAi: 'Make music with AI',
   aiKeys: 'AI keys',
   rename: 'Rename',
+  title: 'Title',
+  composer: 'Composer (optional)',
+  noTitle: 'Give the music a title.',
+  save: 'Save',
   download: 'Download the MIDI file',
   delete: 'Delete',
   cancel: 'Cancel',
@@ -41,15 +54,20 @@ export const LIBRARY_TEXTS = {
   deleteAccount: 'Delete account',
   deleteAccountText: 'Delete your account and all your music? You cannot undo this.',
   privateHelp: 'Only you can open this music.',
+  shareHow: 'To share this music, make it public. You then get a link for other people.',
   publicHelp: 'Each person with the link can open this music.',
-  visibility: 'Who can open this music',
   rights: 'I have the right to share this music.',
   makePublic: 'Make public',
+  makePrivate: 'Make private',
   link: 'Link',
   copyLink: 'Copy link',
-  privateLink: 'The link opens only for you while the music is private.',
+  listed: 'Show in Discover',
+  listedHelp: 'The list Discover shows this music to each visitor.',
+  nowListed: 'Discover now shows this music.',
+  notListed: 'Discover does not show this music now.',
   nameLabel: 'Public name (optional)',
   nameHelp: 'It shows with your public music. With no name, the music shows no person.',
+  saved: 'Saved',
   shareImage: 'Share image',
   useView: 'Use the current view',
   imageHelp: 'The image shows in the preview of the link.',
@@ -57,6 +75,37 @@ export const LIBRARY_TEXTS = {
   sessionEnded: 'Your session ended. Sign in again.',
   serverFailed: 'The server did not answer. Try again.',
 } as const;
+
+/** The three uses of an account, in the signed-out library (design 10.2). */
+export const ACCOUNT_USES = [
+  'Make music with AI',
+  'Save your MIDI files',
+  'Share a link, or show your music in Discover',
+] as const;
+
+/** The texts of the list "Discover" and of a report (design 10.2). */
+export const DISCOVER_TEXTS = {
+  intro: 'Music that other people shared.',
+  search: 'Search Discover',
+  loading: 'Loading Discover',
+  loadFailed: 'Discover did not load. Check the connection.',
+  empty: 'Discover has no music yet.',
+  emptyHelp: 'To add your music, open Share in your library, and select "Show in Discover".',
+  showMore: 'Show more',
+  gone: 'This music is not public now.',
+  report: 'Report',
+  reportHeading: 'Report this music',
+  reportSend: 'Send the report',
+  reported: 'Thank you. The project owner will check this music.',
+} as const;
+
+/** The text of each reason of a report (design 10.2). */
+export const REPORT_TEXTS: Readonly<Record<ReportReason, string>> = {
+  rights: 'It uses music with no right to share it',
+  offensive: 'Its title or its name is offensive',
+  spam: 'It is spam',
+  other: 'It has a different problem',
+};
 
 /**
  * Gives the text of the dialog "Delete" (design 10.2).
@@ -86,4 +135,90 @@ export function uploadingText(fileName: string): string {
  */
 export function moreText(title: string): string {
   return `More actions for ${title}`;
+}
+
+/**
+ * Gives the name of the account button (design 10.2).
+ *
+ * @param name The name of the user.
+ * @returns The text.
+ */
+export function accountText(name: string): string {
+  return `${LIBRARY_TEXTS.account}: ${name}`;
+}
+
+/**
+ * Gives the line of a search with no result (design 10.2).
+ *
+ * @param query The search text.
+ * @returns The text.
+ */
+export function noMatchText(query: string): string {
+  return `No music matches "${query}".`;
+}
+
+/**
+ * Gives the count line below the list of the library (design 10.2).
+ *
+ * @param count The number of pieces.
+ * @param limit The largest number of pieces.
+ * @returns The text, such as "3 of 100".
+ */
+export function countText(count: number, limit: number): string {
+  return `${count} of ${limit}`;
+}
+
+/**
+ * Gives the question of the dialog "Report this music" (design 10.2).
+ *
+ * @param title The title of the piece.
+ * @returns The text.
+ */
+export function reportText(title: string): string {
+  return `What is wrong with "${title}"?`;
+}
+
+/** One day, in milliseconds. */
+const DAY_MS = 86_400_000;
+
+/** The date of a row for a change of 7 or more days before. */
+const ROW_DATE = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+});
+
+/**
+ * Gives the date of the last change of a piece for its row (design 10.2): "Today", "Yesterday",
+ * "{n} days ago" to 6 days, and then the date.
+ *
+ * @param time The time of the change, in ISO 8601.
+ * @param now The time of now.
+ * @returns The text.
+ */
+export function changedText(time: string, now: Date): string {
+  const changed = new Date(time);
+  const startOfDay = (date: Date): number =>
+    new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const days = Math.round((startOfDay(now) - startOfDay(changed)) / DAY_MS);
+  if (days <= 0) {
+    return 'Today';
+  }
+  if (days === 1) {
+    return 'Yesterday';
+  }
+  return days < 7 ? `${days} days ago` : ROW_DATE.format(changed);
+}
+
+/**
+ * Gives the second line of a row of "Discover" (design 10.2): "{composer} · Shared by {public
+ * name}", or one of the two parts, as the second title line of a link (`sharedLine()`).
+ *
+ * @param composer The composer, or an empty text.
+ * @param sharedBy The public name of the owner, or `null`.
+ * @returns The line, or an empty text.
+ */
+export function sharedText(composer: string, sharedBy: string | null): string {
+  const shared = sharedBy ? `Shared by ${sharedBy}` : '';
+  return composer && shared ? `${composer} · ${shared}` : composer || shared;
 }

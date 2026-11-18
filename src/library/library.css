@@ -26,14 +26,34 @@ svg.fill {
   scrollbar-color: rgba(255, 240, 220, 0.18) transparent;
 }
 
-/* The head row: the disc with the first letter of the name, the name, and "Account". */
+/* The head row is the account button: the disc with the first letter of the name, the name, and
+   a chevron. The full row opens the account menu. */
 .library-head {
   flex: none;
+  padding-bottom: 8px;
+}
+
+.account {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 0 2px 8px 10px;
-  border-bottom: 1px solid var(--line-faint);
+  width: 100%;
+  min-height: var(--target);
+  padding: 0 8px 0 10px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.account:hover,
+.account[aria-expanded='true'] {
+  background: var(--line-faint);
+}
+
+.account > svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text-dim);
 }
 
 .avatar {
@@ -49,32 +69,61 @@ svg.fill {
   font-weight: 600;
 }
 
-.library-head .who {
+.account .who {
   flex: 1;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 13px;
 }
 
-.text-button {
-  min-width: 0;
-  min-height: var(--target-compact);
-  padding: 0 8px;
-  gap: 4px;
-  grid-auto-flow: column;
-  font-size: 13px;
-  color: var(--text-dim);
+/* The two ways to add music stand above the list: the gold button "Make music with AI", and
+   "Upload a MIDI file". Each takes half of the row, and a long text wraps. */
+.create {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding-bottom: 10px;
 }
 
-.text-button:hover {
-  color: var(--text);
+.create button {
+  min-height: var(--target);
+  padding: 6px 10px;
+  white-space: normal;
+  line-height: 16px;
+  text-align: left;
+  justify-content: start;
 }
 
-.text-button svg {
+.create button svg,
+.button-primary svg,
+.button-line svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* The search field of a list: the icon stands in the field. */
+.search {
+  flex: none;
+  position: relative;
+  margin-bottom: 6px;
+}
+
+.search svg {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  translate: 0 -50%;
   width: 14px;
   height: 14px;
+  color: var(--text-dim);
+  pointer-events: none;
+}
+
+.search .text-input {
+  padding-left: 32px;
 }
 
 /* A row of the library: the row button and the menu button are two controls, so the menu
@@ -105,17 +154,22 @@ svg.fill {
   background: var(--line);
 }
 
-/* The text field of "Rename" takes the place of the title. */
-.rename {
-  grid-column: text;
-  height: 28px;
-  padding: 0 8px;
-  font-size: 13px;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  /* The focus ring stays clear of the second line of the row. */
-  margin-bottom: 3px;
+/* The state of a piece in the second line of its row: a lock for "Private", and a globe in gold
+   for "Public" and "In Discover". */
+.piece .state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: bottom;
+}
+
+.piece .state svg {
+  width: 12px;
+  height: 12px;
+}
+
+.piece .state.shared {
+  color: var(--accent);
 }
 
 /* The row of an upload that runs: a dim row with a line that moves. */
@@ -173,13 +227,34 @@ svg.fill {
   color: var(--text-dim);
 }
 
-.library .file-picker {
+.library .empty p.strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
+/* The uses of an account in the signed-out library: three lines with a gold check mark. */
+.uses {
+  list-style: none;
+  margin: 2px 0 6px;
+  padding: 0;
   display: grid;
+  gap: 6px;
+  text-align: left;
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.uses li {
+  display: flex;
+  align-items: flex-start;
   gap: 8px;
 }
 
-.library .file-button {
-  min-height: var(--target);
+.library .empty .uses svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 1px;
 }
 
 .hint {
@@ -187,6 +262,68 @@ svg.fill {
   font-size: 12px;
   line-height: 17px;
   color: var(--text-dim);
+}
+
+/* The line of a search with no result. */
+.no-match {
+  flex: 1;
+  margin: 0;
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* The line below the list: the hint about the server, and the count of the pieces. */
+.foot {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  padding-top: 10px;
+}
+
+.foot .count {
+  margin-left: auto;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The status line of a list, such as "Link copied". It takes no room while it is empty. */
+.list-status {
+  flex: none;
+  margin: 8px 0 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 19px;
+  border-radius: var(--radius-button);
+  background: rgba(255, 240, 220, 0.07);
+}
+
+.list-status:empty {
+  display: none;
+}
+
+/* The list "Discover": the rows and "Show more" scroll together below the search field. */
+.discover > .scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0 -16px;
+  padding: 0 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 240, 220, 0.18) transparent;
+}
+
+.more-row {
+  display: grid;
+  justify-items: center;
+  padding: 10px 0 4px;
+}
+
+.more-row:has(> [hidden]) {
+  display: none;
 }
 
 /* A menu: the row menu and the account menu, after the menu button pattern. */
@@ -326,6 +463,110 @@ svg.fill {
   gap: 8px;
 }
 
+/* The first line of the sign-in dialog tells why the user signs in, in the text color. */
+.library-dialog .modal-body p.lead {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--text);
+}
+
+/* The state of a piece at the top of the dialog "Share": the icon in a disc, the word, and the
+   help line. A public piece shows them in gold. */
+.share-state {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-button);
+  background: rgba(255, 240, 220, 0.03);
+}
+
+.share-state .state-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--line);
+  color: var(--text-dim);
+}
+
+.share-state .state-icon svg {
+  width: 18px;
+  height: 18px;
+}
+
+.share-dialog.is-public .state-icon {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.library-dialog .modal-body .state-text {
+  display: grid;
+  gap: 1px;
+}
+
+.state-text strong {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.share-public,
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.share-public[hidden],
+.form[hidden] {
+  display: none;
+}
+
+/* "Make private" stands apart at the end of the dialog, below a line. */
+.share-end {
+  display: flex;
+  padding-top: 14px;
+  border-top: 1px solid var(--line-faint);
+}
+
+/* The reasons of a report: a group of radio buttons with the question as its legend. */
+.reasons {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.reasons legend {
+  padding: 0 0 4px;
+  font-size: 13px;
+  line-height: 19px;
+  font-weight: 500;
+}
+
+.form-error {
+  margin: 0;
+  padding: 8px 12px;
+  font-size: 13px;
+  line-height: 19px;
+  border-left: 4px solid var(--danger);
+  border-radius: var(--radius-button);
+  background: rgba(224, 121, 106, 0.08);
+}
+
+.library-dialog .modal-body p.form-error {
+  color: var(--text);
+}
+
+.form-error[hidden] {
+  display: none;
+}
+
 /* The buttons of the sign-in dialog: the mark at the left, and the text in the middle. */
 .provider {
   position: relative;
@@ -350,6 +591,11 @@ svg.fill {
 
 .provider .github {
   fill: var(--github-mark);
+}
+
+.provider[disabled] {
+  color: var(--text-dim);
+  cursor: default;
 }
 
 .provider.dev {
@@ -470,11 +716,6 @@ svg.fill {
 
   /* A touch control keeps 44 px (10.2). Safari on iOS zooms the page into a text field with a
      font below 16 px. */
-  .rename {
-    height: 44px;
-    font-size: 16px;
-  }
-
   .text-input {
     min-height: 44px;
     font-size: 16px;

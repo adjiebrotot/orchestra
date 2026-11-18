@@ -1,41 +1,50 @@
 import { createButton, createElement, setAttribute } from './dom.ts';
 
-/** A list of the tab "Music": the demos or the library (design 10.2). */
-export type MusicView = 'demos' | 'library';
+/** A list of the tab "Music": the demos, the list "Discover", or the library (design 10.2). */
+export type MusicView = 'demos' | 'discover' | 'library';
+
+/** The lists, in the order of the switch. */
+const MUSIC_VIEWS: readonly MusicView[] = ['demos', 'discover', 'library'];
 
 /** The texts of the switch (design 10.2). */
-const SWITCH_TEXTS: Readonly<Record<MusicView, string>> = { demos: 'Demos', library: 'Library' };
+const SWITCH_TEXTS: Readonly<Record<MusicView, string>> = {
+  demos: 'Demos',
+  discover: 'Discover',
+  library: 'Library',
+};
 
 /**
- * The switch "Demos" and "Library" at the top of the tab "Music" (design 10.2): a segmented
- * control of 2.8. Only a build with the server has it. "Demos" shows the demo list and the file
- * button, and "Library" the slot of the library panel, which the chunk `library` fills. The
- * switch keeps its value while the page lives.
+ * The switch "Demos", "Discover", and "Library" at the top of the tab "Music" (design 10.2): a
+ * segmented control of 2.8. Only a build with the server has it. "Demos" shows the demo list and
+ * the buttons below it. "Discover" and "Library" show the slots that the chunk `library` fills.
+ * The switch keeps its value while the page lives.
  */
 export class MusicSwitch {
   /** The segmented control. */
   readonly element: HTMLElement;
+  /** The slot of the list "Discover". */
+  readonly discover = createElement('div', 'library-slot');
   /** The slot of the library panel. */
   readonly library = createElement('div', 'library-slot');
   readonly #buttons = new Map<MusicView, HTMLButtonElement>();
-  /** The demo list and the file button. */
+  /** The demo list and the buttons below it. */
   readonly #demos: readonly HTMLElement[];
-  readonly #onLibrary: () => void;
+  readonly #onServerView: (view: 'discover' | 'library') => void;
   #view: MusicView = 'demos';
 
   /**
    * Creates the switch at "Demos".
    *
-   * @param demos The demo list and the file button.
-   * @param onLibrary The action of each show of the library.
+   * @param demos The demo list and the buttons below it.
+   * @param onServerView The action of each show of "Discover" or of "Library".
    */
-  constructor(demos: readonly HTMLElement[], onLibrary: () => void) {
+  constructor(demos: readonly HTMLElement[], onServerView: (view: 'discover' | 'library') => void) {
     this.#demos = demos;
-    this.#onLibrary = onLibrary;
+    this.#onServerView = onServerView;
     this.element = createElement('div', 'segmented music-switch');
     this.element.setAttribute('role', 'group');
     this.element.setAttribute('aria-label', 'Music list');
-    for (const view of ['demos', 'library'] as const) {
+    for (const view of MUSIC_VIEWS) {
       const button = createButton('', '');
       button.textContent = SWITCH_TEXTS[view];
       button.addEventListener('click', () => {
@@ -53,7 +62,8 @@ export class MusicSwitch {
   }
 
   /**
-   * Shows a list. Each show of the library runs its action, which loads the chunk the first time.
+   * Shows a list. Each show of "Discover" or of "Library" runs its action, which loads the chunk
+   * the first time.
    *
    * @param view The list.
    */
@@ -65,9 +75,10 @@ export class MusicSwitch {
     for (const part of this.#demos) {
       part.hidden = view !== 'demos';
     }
+    this.discover.hidden = view !== 'discover';
     this.library.hidden = view !== 'library';
-    if (view === 'library') {
-      this.#onLibrary();
+    if (view !== 'demos') {
+      this.#onServerView(view);
     }
   }
 }

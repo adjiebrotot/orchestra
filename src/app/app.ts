@@ -491,8 +491,12 @@ export class App {
           this.#ui.closeSheetAfterSelection();
           this.#selectOwnFile();
         },
-        onLibrary: () => {
-          this.#loadLibrary().catch(() => undefined);
+        onServerView: (view) => {
+          this.#loadLibrary()
+            .then((panel) => {
+              panel.showView(view);
+            })
+            .catch(() => undefined);
         },
         onSaveFile: (button) => {
           this.#saveOwnFile(button);
@@ -758,9 +762,9 @@ export class App {
   }
 
   /**
-   * Loads the chunk `library` at its first use (design 10.10): the first show of "Library", the
-   * hash `#library`, or "Save to the library". The panel then reads the session. A failed load
-   * shows the message with "Try again".
+   * Loads the chunk `library` at its first use (design 10.10): the first show of "Library" or of
+   * "Discover", the hash `#library`, "Make music with AI", or "Save to the library". The panel
+   * then reads the session. A failed load shows the message with "Try again".
    *
    * @returns The panel.
    */
@@ -776,7 +780,7 @@ export class App {
     this.#libraryFailed = false;
     const load = import('../library/panel.ts').then(({ LibraryPanel: Panel }) => {
       const panel = new Panel(this.#libraryHost());
-      this.#ui.placeLibrary(panel.element);
+      this.#ui.placeLibrary(panel.element, panel.discover.element);
       this.#library = panel;
       return panel;
     });
@@ -833,13 +837,13 @@ export class App {
           this.#clickPlay();
         }
       },
-      renamePiece: (id, title) => {
+      renamePiece: (id, title, composer) => {
         const piece = this.#piece;
         if (piece?.libraryId !== id) {
           return;
         }
-        // A rename changes only the title, so the second line stays.
-        const lines = { title, composer: piece.title.composer };
+        // Only the owner renames a piece, and the title of the owner shows no "Shared by" part.
+        const lines = { title, composer };
         piece.title = lines;
         piece.pageTitle = pageTitle(lines, true);
         this.#showTitle(lines, piece.pageTitle);
@@ -862,6 +866,9 @@ export class App {
       },
       closeSheet: () => {
         this.#ui.closeSheetAfterSelection();
+      },
+      showLibrary: () => {
+        this.#ui.showLibrary();
       },
       closeDrawer: () => {
         this.#ui.closeDrawer();

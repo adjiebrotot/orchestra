@@ -3,11 +3,13 @@ import { LIMITS, PIECE_EVENT, SESSION_EVENT } from './api.ts';
 import type {
   AuthProvider,
   DevUser,
-  SessionChange,
+  DiscoverPiece,
   MeUser,
   PieceSummary,
+  PieceUpdate,
+  ReportReason,
   ServerConfig,
-  Visibility,
+  SessionChange,
 } from './api.ts';
 import { devSignIn, signIn, signOut } from './auth-client.ts';
 import {
@@ -17,30 +19,67 @@ import {
   deletePiece,
   getConfig,
   getMe,
+  getPiece,
   listPieces,
   midiUrl,
   pieceMidi,
   putShareImage,
+  reportPiece,
   updateMe,
   updatePiece,
   uploadPiece,
 } from './client.ts';
 import {
   ConfirmDialog,
+  DetailsDialog,
+  ReportDialog,
   ShareDialog,
   SignInDialog,
   libraryDialog,
   nameField,
   textButton,
 } from './dialogs.ts';
+import type { ReportedPiece } from './dialogs.ts';
+import { DiscoverPanel } from './discover.ts';
 import type { AiState, EditorContext } from './editor/context.ts';
 import type { GenerateDialog, KeysDialog, ScoreEditor } from './editor/editor.ts';
 import type { CheckedFile, CheckedScore, LibraryHost, LibraryPiece } from './host.ts';
 import { libraryIcon } from './icons.ts';
+import { keepIntent, takeIntent } from './intent.ts';
+import type { SignInIntent } from './intent.ts';
 import './library.css';
 import { Menu } from './menu.ts';
 import { shareImage } from './share-image.ts';
-import { LIBRARY_TEXTS, deleteText, moreText, uploadingText } from './texts.ts';
+import { StatusLine } from './status-line.ts';
+import {
+  ACCOUNT_USES,
+  DISCOVER_TEXTS,
+  LIBRARY_TEXTS,
+  accountText,
+  changedText,
+  countText,
+  deleteText,
+  moreText,
+  noMatchText,
+  uploadingText,
+} from './texts.ts';
+
+/** The number of pieces from which the library shows its search field (design 10.2). */
+const SEARCH_MIN = 6;
+
+/**
+ * The time that the sign-in buttons stay off after the page starts to leave for a provider, in
+ * milliseconds. A page that comes back from the history shows them on again.
+ */
+const LEAVE_WAIT_MS = 10_000;
+
+/** The line of the sign-in dialog for each intent (design 10.2). */
+const SIGN_IN_REASONS: Readonly<Record<SignInIntent, string>> = {
+  library: LIBRARY_TEXTS.signInIntro,
+  make: LIBRARY_TEXTS.signInToMake,
+  save: LIBRARY_TEXTS.signInToSave,
+  report: LIBRARY_TEXTS.signInToReport,
+};
 
 /** The state of the panel: the load, a failed load, or the library of a user or of nobody. */
 type PanelState = 'loading' | 'failed' | 'signed-out' | 'signed-in';
@@ -53,15 +92,27 @@ interface EditorScreens {
 }
 
 /**
- * Gives the second line of a row (design 10.2): "{Private or Public} · {MIDI file or Score}".
+ * Gives the state of a piece for its row (design 10.2): "Private", "Public", or "In Discover" for
+ * a public piece that the list "Discover" shows.
  *
  * @param piece The piece.
- * @returns The line.
+ * @returns The text.
  */
-function rowLine(piece: PieceSummary): string {
-  const visibility = piece.visibility === 'public' ? LIBRARY_TEXTS.public : LIBRARY_TEXTS.private;
-  const kind = piece.kind === 'score' ? LIBRARY_TEXTS.scoreKind : LIBRARY_TEXTS.midiKind;
-  return `${visibility} · ${kind}`;
+function stateText(piece: PieceSummary): string {
+  if (piece.visibility !== 'public') {
+    return LIBRARY_TEXTS.private;
+  }
+  return piece.listed ? LIBRARY_TEXTS.inDiscover : LIBRARY_TEXTS.public;
+}
+
+/**
+ * Gives the link of a piece on the origin of the page (design 10.3).
+ *
+ * @param id The id of the piece.
+ * @returns The address.
+ */
+function pieceUrl(id: string): string {
+  return new URL(`/m/${id}`, window.location.href).href;
 }
 
 /**
@@ -102,14 +153,17 @@ function tellSession(signedIn: boolean): void {
 }
 
 /**
- * The library in the tab "Music" (design 10.2): the sign-in for a user with no session, and the
- * head row with the account menu, the rows of the pieces, and the button "Upload a MIDI file" for
- * a user. It reads the session only when it loads, at the first show of "Library", so that a
- * visitor who never opens the library makes no request (10.10).
+ * The library in the tab "Music" (design 10.2). A user with no session sees the uses of an
+ * account and "Sign in". A user sees the account button with its menu, the buttons "Make music
+ * with AI" and "Upload a MIDI file", a search field for a long list, and the rows of the pieces.
+ * The panel also makes the list "Discover", and gives it the sign-in and the stage. It reads the
+ * session when the chunk loads, at the first show of "Library" or "Discover" (10.10).
  */
 export class LibraryPanel {
   /** The panel, which the tab "Music" shows in place of the demo list. */
   readonly element: HTMLElement;
+  /** The list "Discover", which the tab "Music" shows in its own slot. */
+  readonly discover: DiscoverPanel;
   readonly #host: LibraryHost;
   /** The load state, and the failure with its "Try again". */
   readonly #status: HTMLElement;
@@ -118,35 +172,54 @@ export class LibraryPanel {
   readonly #signedOut: HTMLElement;
   readonly #signInButton: HTMLButtonElement;
   readonly #head: HTMLElement;
+  readonly #account: HTMLButtonElement;
   readonly #avatar: HTMLElement;
   readonly #who: HTMLElement;
+  readonly #create: HTMLElement;
+  readonly #aiButton: HTMLButtonElement;
+  readonly #uploadButton: HTMLButtonElement;
+  readonly #search: HTMLElement;
+  readonly #searchInput: HTMLInputElement;
   readonly #list: HTMLUListElement;
   readonly #empty: HTMLElement;
-  readonly #picker: HTMLElement;
-  readonly #uploadButton: HTMLButtonElement;
+  readonly #noMatch: HTMLElement;
+  readonly #foot: HTMLElement;
+  readonly #count: HTMLElement;
+  /** The status line, for the result of "Copy link". */
+  readonly #statusLine = new StatusLine();
   readonly #rowMenu: Menu;
+  /** The item "Copy link" of the row menu, which only a public piece shows. */
+  readonly #copyItem: HTMLButtonElement;
   readonly #accountMenu: Menu;
   readonly #accountHead: HTMLElement;
   readonly #accountEmail: HTMLElement;
   readonly #deleteDialog: ConfirmDialog;
   readonly #deleteAccountDialog: ConfirmDialog;
   readonly #shareDialog: ShareDialog;
+  readonly #detailsDialog: DetailsDialog;
+  readonly #reportDialog: ReportDialog;
   /** The dialog "Public name", with its text field. */
   readonly #nameDialog: { readonly show: (opener: HTMLElement) => void };
   readonly #nameInput: HTMLInputElement;
   #signInDialog: SignInDialog | null = null;
+  /** The intent of the open sign-in dialog, which a sign-in at a provider keeps (10.2). */
+  #signInIntent: SignInIntent = 'library';
+  /** The action after a sign-in that does not leave the page, or `null`. */
+  #afterSignIn: (() => void) | null = null;
+  /** True until the first load, which reads the kept intent of a sign-in at a provider. */
+  #firstLoad = true;
   #state: PanelState = 'loading';
+  /** The list of the panel that the tab "Music" shows, or showed last. */
+  #view: 'discover' | 'library' = 'library';
   #config: ServerConfig | null = null;
   #user: MeUser | null = null;
   #pieces: PieceSummary[] = [];
-  /** The row of each piece by its id. */
+  /** The search text of the list, in lower case, or an empty text. */
+  #query = '';
+  /** The row of each piece that shows, by its id. */
   readonly #rows = new Map<string, HTMLLIElement>();
   /** The piece of the open row menu, or `null`. */
   #menuPiece: PieceSummary | null = null;
-  /** The id of the piece whose title is a text field, or `null`. */
-  #renaming: string | null = null;
-  /** The text of the field of "Rename" after a failed save, or `null` for the title. */
-  #renameText: string | null = null;
   /** The row of the running upload, or `null`. */
   #uploading: HTMLLIElement | null = null;
   /** The id of the piece on the stage, or `null`. */
@@ -178,33 +251,34 @@ export class LibraryPanel {
     });
     this.#status.append(this.#statusText, this.#retry);
 
-    this.#signedOut = createElement('div', 'empty');
+    this.#signedOut = createElement('div', 'empty signed-out');
     this.#signInButton = textButton('button-primary', LIBRARY_TEXTS.signIn);
     this.#signInButton.setAttribute('aria-haspopup', 'dialog');
     this.#signInButton.addEventListener('click', () => {
-      this.#openSignIn(this.#signInButton);
+      this.#openSignIn(this.#signInButton, 'library', null);
     });
+    const uses = createElement('ul', 'uses');
+    for (const use of ACCOUNT_USES) {
+      const item = createElement('li', '');
+      item.append(libraryIcon('check'), use);
+      uses.append(item);
+    }
     this.#signedOut.append(
       tools.icon('paw', 'fill'),
       createElement('h3', '', LIBRARY_TEXTS.heading),
       createElement('p', '', LIBRARY_TEXTS.signedOut),
+      uses,
       this.#signInButton,
+      createElement('p', 'hint', LIBRARY_TEXTS.newAccount),
     );
 
     this.#head = createElement('div', 'library-head');
     this.#avatar = createElement('span', 'avatar');
-    this.#avatar.setAttribute('aria-hidden', 'true');
     this.#who = createElement('span', 'who');
-    const account = createButton('text-button', '');
-    account.append(LIBRARY_TEXTS.account, libraryIcon('chevron-down'));
-    this.#head.append(this.#avatar, this.#who, account);
+    this.#account = createButton('account', LIBRARY_TEXTS.account);
+    this.#account.append(this.#avatar, this.#who, libraryIcon('chevron-down'));
+    this.#head.append(this.#account);
 
-    this.#list = createElement('ul', 'list');
-    this.#list.setAttribute('aria-label', 'Library');
-    this.#empty = createElement('div', 'empty');
-    this.#empty.append(tools.icon('music'), createElement('p', '', LIBRARY_TEXTS.empty));
-
-    this.#picker = createElement('div', 'file-picker');
     const input = createElement('input');
     input.type = 'file';
     input.accept = tools.fileTypes;
@@ -216,41 +290,68 @@ export class LibraryPanel {
         this.#upload(file, null).catch(reportError);
       }
     });
-    this.#uploadButton = createButton('file-button', '');
-    this.#uploadButton.append(
-      libraryIcon('upload', 'file-icon'),
-      LIBRARY_TEXTS.upload,
-      tools.icon('chevron', 'chevron'),
-    );
+    this.#aiButton = textButton('button-primary', LIBRARY_TEXTS.makeWithAi);
+    this.#aiButton.prepend(tools.icon('sparkle'));
+    this.#aiButton.setAttribute('aria-haspopup', 'dialog');
+    this.#aiButton.addEventListener('click', () => {
+      this.#showGenerate(this.#aiButton);
+    });
+    this.#uploadButton = textButton('button-line', LIBRARY_TEXTS.upload);
+    this.#uploadButton.prepend(libraryIcon('upload'));
     this.#uploadButton.addEventListener('click', () => {
       input.click();
     });
-    const aiButton = createButton('file-button', '');
-    aiButton.setAttribute('aria-haspopup', 'dialog');
-    aiButton.append(
-      libraryIcon('sparkle', 'file-icon'),
-      LIBRARY_TEXTS.makeWithAi,
-      tools.icon('chevron', 'chevron'),
-    );
-    aiButton.addEventListener('click', () => {
-      this.#withScreens((screens) => {
-        screens.generate.show(aiButton);
-      });
+    this.#create = createElement('div', 'create');
+    this.#create.append(this.#aiButton, this.#uploadButton, input);
+
+    this.#search = createElement('div', 'search');
+    this.#searchInput = createElement('input', 'text-input');
+    this.#searchInput.type = 'search';
+    this.#searchInput.placeholder = LIBRARY_TEXTS.search;
+    this.#searchInput.setAttribute('aria-label', LIBRARY_TEXTS.search);
+    this.#searchInput.autocomplete = 'off';
+    this.#searchInput.addEventListener('input', () => {
+      this.#query = this.#searchInput.value.trim().toLowerCase();
+      this.#renderRows();
     });
-    this.#picker.append(
-      this.#uploadButton,
-      aiButton,
-      input,
-      createElement('p', 'hint', LIBRARY_TEXTS.uploadHint),
+    this.#searchInput.addEventListener('keydown', (event) => {
+      // The page does not get the keys of the text field. Escape clears a search text first.
+      event.stopPropagation();
+      if (event.key === 'Escape' && this.#searchInput.value) {
+        event.preventDefault();
+        this.#searchInput.value = '';
+        this.#query = '';
+        this.#renderRows();
+      }
+    });
+    this.#search.append(libraryIcon('search'), this.#searchInput);
+
+    this.#list = createElement('ul', 'list');
+    this.#list.setAttribute('aria-label', 'Library');
+    this.#empty = createElement('div', 'empty');
+    this.#empty.append(
+      tools.icon('music'),
+      createElement('p', 'strong', LIBRARY_TEXTS.empty),
+      createElement('p', '', LIBRARY_TEXTS.emptyHelp),
     );
+    this.#noMatch = createElement('p', 'no-match');
+    this.#noMatch.setAttribute('role', 'status');
+
+    this.#count = createElement('span', 'count');
+    this.#foot = createElement('p', 'hint foot');
+    this.#foot.append(createElement('span', '', LIBRARY_TEXTS.uploadHint), this.#count);
 
     this.element.append(
       this.#status,
       this.#signedOut,
       this.#head,
+      this.#create,
+      this.#search,
       this.#list,
       this.#empty,
-      this.#picker,
+      this.#noMatch,
+      this.#statusLine.element,
+      this.#foot,
     );
 
     this.#rowMenu = new Menu('');
@@ -260,6 +361,16 @@ export class LibraryPanel {
         this.#share();
       },
       libraryIcon('share'),
+    );
+    this.#copyItem = this.#rowMenu.addItem(
+      LIBRARY_TEXTS.copyLink,
+      () => {
+        const piece = this.#menuPiece;
+        if (piece) {
+          this.#copyLink(piece.id, piece.title, this.#statusLine);
+        }
+      },
+      libraryIcon('link'),
     );
     this.#rowMenu.addItem(
       LIBRARY_TEXTS.editScore,
@@ -275,7 +386,11 @@ export class LibraryPanel {
     this.#rowMenu.addItem(
       LIBRARY_TEXTS.rename,
       () => {
-        this.#startRename();
+        const piece = this.#menuPiece;
+        const opener = piece ? this.#moreButton(piece.id) : null;
+        if (piece && opener) {
+          this.#detailsDialog.show(piece, opener);
+        }
       },
       libraryIcon('rename'),
     );
@@ -296,6 +411,7 @@ export class LibraryPanel {
       true,
     );
 
+    const account = this.#account;
     this.#accountMenu = new Menu(LIBRARY_TEXTS.account);
     this.#accountHead = createElement('span', '');
     this.#accountEmail = createElement('small', '');
@@ -336,15 +452,15 @@ export class LibraryPanel {
       LIBRARY_TEXTS.deleteAccount,
     );
     this.#shareDialog = new ShareDialog(tools, {
-      onVisibility: (piece, visibility) => this.#setVisibility(piece, visibility),
+      onUpdate: (piece, update) => this.#update(piece, update),
       onImage: (piece) => this.#makeImage(piece),
-      onName: (name) => {
-        this.#saveName(name);
-      },
+      onName: (name) => this.#saveName(name),
     });
-    const name = nameField('account-name', (value) => {
-      this.#saveName(value);
-    });
+    this.#detailsDialog = new DetailsDialog(tools, (piece, title, composer) =>
+      this.#saveDetails(piece, title, composer),
+    );
+    this.#reportDialog = new ReportDialog(tools, (piece, reason) => this.#report(piece, reason));
+    const name = nameField('account-name', (value) => this.#saveName(value));
     this.#nameInput = name.input;
     const nameDialog = libraryDialog(tools, 'name-dialog', LIBRARY_TEXTS.publicName, name.element);
     this.#nameDialog = {
@@ -356,8 +472,21 @@ export class LibraryPanel {
       this.#deleteDialog.element,
       this.#deleteAccountDialog.element,
       this.#shareDialog.element,
+      this.#detailsDialog.element,
+      this.#reportDialog.element,
       nameDialog.element,
     );
+
+    this.discover = new DiscoverPanel(host, {
+      play: (piece) => this.#playShared(piece),
+      copyLink: (piece) => {
+        this.#copyLink(piece.id, piece.title, this.discover.status);
+      },
+      report: (piece, opener) => {
+        this.#askReport(piece, opener);
+      },
+      canReport: (piece) => !this.#pieces.some((own) => own.id === piece.id),
+    });
 
     document.addEventListener(PIECE_EVENT, (event) => {
       // SAFETY: the agent tools dispatch this event with a `PieceSummary` (design 12.6).
@@ -375,7 +504,9 @@ export class LibraryPanel {
   }
 
   /**
-   * Marks the row of the piece on the stage, and gives it the level meter (design 10.2).
+   * Marks the row of the piece on the stage in the library and in "Discover", and gives it the
+   * level meter (design 10.2). A piece in both lists shows the meter in the list that the tab
+   * shows.
    *
    * @param id The id of the piece of a library on the stage, or `null`.
    */
@@ -387,13 +518,29 @@ export class LibraryPanel {
         setAttribute(row, 'aria-current', String(rowId === id));
       }
     }
-    const length = id === null ? null : this.#rows.get(id)?.querySelector('.length');
-    length?.before(this.#host.meter);
+    const row = id === null ? undefined : this.#rows.get(id);
+    row?.querySelector('.length')?.before(this.#host.meter);
+    this.discover.showCurrent(id, this.#view === 'discover' || !row);
+  }
+
+  /**
+   * Each show of "Discover" or of "Library" in the tab "Music" (design 10.2). "Discover" loads its
+   * list at the first show, and the current row of the shown list takes the level meter.
+   *
+   * @param view The list that the tab shows.
+   */
+  showView(view: 'discover' | 'library'): void {
+    this.#view = view;
+    if (view === 'discover') {
+      this.discover.show();
+    }
+    this.showCurrent(this.#current);
   }
 
   /**
    * Uploads the file of the device that played (design 10.2, "Save to the library"). A user with
-   * no session gets the sign-in dialog first.
+   * no session gets the sign-in dialog first. A sign-in that does not leave the page then
+   * uploads the file.
    *
    * @param file The file.
    * @param checked The bytes and the score of the file that plays now, or `null` to read the file.
@@ -403,10 +550,35 @@ export class LibraryPanel {
     this.#loaded
       .then(async () => {
         if (this.#state === 'signed-out') {
-          this.#openSignIn(opener);
+          this.#openSignIn(opener, 'save', () => {
+            this.#upload(file, checked).catch(reportError);
+          });
           return;
         }
         await this.#upload(file, checked);
+      })
+      .catch(reportError);
+  }
+
+  /**
+   * Opens the dialog "Make music with AI" (design 11.8): the buttons of the first screen, of the
+   * demo list, and of the library. A user with no session gets the sign-in dialog first, and the
+   * dialog opens after the sign-in.
+   *
+   * @param opener The control of the action, which gets the focus after a dialog.
+   */
+  makeMusic(opener: HTMLElement): void {
+    this.#loaded
+      .then(() => {
+        if (this.#state === 'signed-out') {
+          this.#openSignIn(opener, 'make', () => {
+            this.#showGenerate(opener);
+          });
+        } else if (this.#state === 'signed-in') {
+          this.#showGenerate(opener);
+        } else {
+          this.#host.showMessage(LIBRARY_TEXTS.loadFailed);
+        }
       })
       .catch(reportError);
   }
@@ -459,6 +631,17 @@ export class LibraryPanel {
   }
 
   /**
+   * Opens the dialog "Make music with AI" for the user.
+   *
+   * @param opener The control that opens it.
+   */
+  #showGenerate(opener: HTMLElement): void {
+    this.#withScreens((screens) => {
+      screens.generate.show(opener);
+    });
+  }
+
+  /**
    * Gives the chunk `editor` the parts of the panel that it uses (design 11.9).
    *
    * @returns The context.
@@ -480,7 +663,10 @@ export class LibraryPanel {
       },
       onNewPiece: (piece) => {
         this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
+        this.#clearSearch();
         this.#renderRows();
+        // The user sees where the new music is, also after a start from the first screen.
+        this.#host.showLibrary();
         this.#play(piece).catch(reportError);
       },
       onFailure: (error, fallback) => {
@@ -499,7 +685,10 @@ export class LibraryPanel {
     this.#host.showMessage(LIBRARY_TEXTS.signInFailed);
   }
 
-  /** Loads the settings of the server, the user, and the list of the user. */
+  /**
+   * Loads the settings of the server, the user, and the list of the user. The first load after
+   * the return from a provider also continues the action of the user (design 10.2).
+   */
   async #load(): Promise<void> {
     this.#show('loading');
     const loaded = await Promise.all([getConfig(), getMe()])
@@ -511,6 +700,8 @@ export class LibraryPanel {
         console.error(error);
         return null;
       });
+    const intent = this.#firstLoad ? takeIntent() : null;
+    this.#firstLoad = false;
     if (!loaded) {
       this.#show('failed');
       return;
@@ -520,6 +711,11 @@ export class LibraryPanel {
     this.#pieces = newestFirst(loaded.pieces);
     this.#show(loaded.user ? 'signed-in' : 'signed-out');
     tellSession(loaded.user !== null);
+    if (loaded.user && intent === 'make') {
+      this.#showGenerate(this.#aiButton);
+    } else if (loaded.user && intent === 'save') {
+      this.#host.showMessage(LIBRARY_TEXTS.signedInSaveAgain);
+    }
   }
 
   /**
@@ -552,25 +748,42 @@ export class LibraryPanel {
     this.#retry.hidden = state !== 'failed';
     this.#signedOut.hidden = state !== 'signed-out';
     this.#head.hidden = !signedIn;
-    this.#picker.hidden = !signedIn;
+    this.#create.hidden = !signedIn;
+    this.#foot.hidden = !signedIn;
     const user = this.#user;
     if (signedIn && user) {
       setText(this.#avatar, [...user.name.trim()][0]?.toUpperCase() ?? '');
       setText(this.#who, user.name);
+      setAttribute(this.#account, 'aria-label', accountText(user.name));
       setText(this.#accountHead, user.name);
       setText(this.#accountEmail, user.email);
     }
     this.#renderRows();
   }
 
-  /** Writes the rows of the pieces again, with the row of a running upload at the top. */
+  /** Empties the search field, so that a new or changed piece shows in the list. */
+  #clearSearch(): void {
+    this.#searchInput.value = '';
+    this.#query = '';
+  }
+
+  /**
+   * Writes the rows of the pieces again, with the row of a running upload at the top. A search
+   * text keeps only the pieces whose title or composer holds it.
+   */
   #renderRows(): void {
     const signedIn = this.#state === 'signed-in';
+    const query = this.#query;
     const items: HTMLLIElement[] = [];
+    const now = new Date();
     this.#rows.clear();
     if (signedIn) {
       for (const piece of this.#pieces) {
-        const item = this.#createRow(piece);
+        const text = `${piece.title}\n${piece.composer}`.toLowerCase();
+        if (query && !text.includes(query)) {
+          continue;
+        }
+        const item = this.#createRow(piece, now);
         this.#rows.set(piece.id, item);
         items.push(item);
       }
@@ -578,39 +791,53 @@ export class LibraryPanel {
     if (this.#uploading) {
       items.unshift(this.#uploading);
     }
+    const count = this.#pieces.length;
     this.#list.replaceChildren(...items);
     this.#list.hidden = !signedIn || items.length === 0;
-    this.#empty.hidden = !signedIn || items.length > 0;
+    this.#empty.hidden = !signedIn || count > 0 || this.#uploading !== null;
+    this.#search.hidden = !signedIn || (count < SEARCH_MIN && !query);
+    const noMatch = signedIn && count > 0 && items.length === 0;
+    this.#noMatch.hidden = !noMatch;
+    setText(this.#noMatch, noMatch ? noMatchText(this.#searchInput.value.trim()) : '');
+    setText(this.#count, count > 0 ? countText(count, LIMITS.pieces) : '');
     this.showCurrent(this.#current);
   }
 
   /**
-   * Creates the row of a piece: the row button, which plays the piece, and its menu button. During
-   * "Rename", the title is a text field and the row is no button.
+   * Gives the menu button of the row of a piece.
+   *
+   * @param id The id of the piece.
+   * @returns The button, or `null` for a piece with no row.
+   */
+  #moreButton(id: string): HTMLElement | null {
+    return this.#rows.get(id)?.querySelector<HTMLElement>('.more') ?? null;
+  }
+
+  /**
+   * Creates the row of a piece: the row button, which plays the piece, and its menu button. The
+   * second line gives the state and the date of the last change.
    *
    * @param piece The piece.
+   * @param now The time of now, for the date.
    * @returns The list item.
    */
-  #createRow(piece: PieceSummary): HTMLLIElement {
+  #createRow(piece: PieceSummary, now: Date): HTMLLIElement {
     const { tools } = this.#host;
     const item = createElement('li', 'piece');
-    const line = rowLine(piece);
-    const length = createElement('span', 'length', tools.clockText(piece.durationSec));
-    if (this.#renaming === piece.id) {
-      const row = createElement('div', 'demo');
-      row.append(this.#createRenameField(piece), createElement('small', '', line), length);
-      item.append(row);
-      return item;
-    }
-
+    const state = stateText(piece);
+    const changed = changedText(piece.updatedAt, now);
     const spoken = tools.spokenTime(piece.durationSec);
-    const row = createButton('demo', `${piece.title}, ${line.replace(' · ', ', ')}, ${spoken}`);
+    const row = createButton('demo', `${piece.title}, ${state}, ${changed}, ${spoken}`);
     // A row with the focus gives Space to the page, as a row of the demo list does (design 2.4).
     row.dataset['focusKind'] = 'page';
+    const line = createElement('small', '');
+    const mark = createElement('span', piece.visibility === 'public' ? 'state shared' : 'state');
+    mark.append(libraryIcon(piece.visibility === 'public' ? 'globe' : 'lock'), state);
+    line.append(mark, ` · ${changed}`);
     row.append(
       createElement('span', 'name', piece.title),
-      createElement('small', '', line),
-      length,
+      line,
+      createElement('span', 'length', tools.clockText(piece.durationSec)),
     );
     row.addEventListener('click', () => {
       this.#play(piece).catch(reportError);
@@ -625,57 +852,12 @@ export class LibraryPanel {
         return;
       }
       this.#menuPiece = piece;
+      this.#copyItem.hidden = piece.visibility !== 'public';
       this.#rowMenu.element.setAttribute('aria-label', moreText(piece.title));
       this.#rowMenu.show(more);
     });
     item.append(row, more);
     return item;
-  }
-
-  /**
-   * Creates the text field of "Rename" (design 10.2): Enter or a move of the focus saves the
-   * title, and Escape cancels.
-   *
-   * @param piece The piece.
-   * @returns The text field.
-   */
-  #createRenameField(piece: PieceSummary): HTMLInputElement {
-    const input = createElement('input', 'rename');
-    input.value = this.#renameText ?? piece.title;
-    this.#renameText = null;
-    input.maxLength = LIMITS.titleChars;
-    input.setAttribute('aria-label', `Title of ${piece.title}`);
-    let done = false;
-    const end = (save: boolean): void => {
-      if (done) {
-        return;
-      }
-      done = true;
-      const title = input.value.trim();
-      this.#renaming = null;
-      if (save && title && title !== piece.title) {
-        this.#rename(piece, title).catch(reportError);
-      } else {
-        this.#renderRows();
-      }
-      this.#rows.get(piece.id)?.querySelector<HTMLElement>('.more')?.focus();
-    };
-    input.addEventListener('keydown', (event) => {
-      // The page does not get the keys of the text field, so that Escape does not close the
-      // drawer.
-      event.stopPropagation();
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        end(true);
-      } else if (event.key === 'Escape') {
-        event.preventDefault();
-        end(false);
-      }
-    });
-    input.addEventListener('blur', () => {
-      end(true);
-    });
-    return input;
   }
 
   /**
@@ -696,6 +878,97 @@ export class LibraryPanel {
       return;
     }
     await host.openPiece(libraryPiece(piece, bytes, null), true);
+  }
+
+  /**
+   * Plays a piece of "Discover" (design 10.2): the piece and its bytes come in two requests at
+   * the same time, as for a link.
+   *
+   * @param piece The piece.
+   * @returns False if the piece is not public now.
+   */
+  async #playShared(piece: DiscoverPiece): Promise<boolean> {
+    const host = this.#host;
+    if (host.currentId === piece.id) {
+      host.closeSheet();
+      host.playCurrent();
+      return true;
+    }
+    try {
+      const [detail, bytes] = await Promise.all([getPiece(piece.id), pieceMidi(piece.id)]);
+      const { id, title, composer, sharedBy, owner, kind } = detail;
+      await host.openPiece(
+        { id, title, composer, sharedBy, bytes, score: null, owner, kind, text: null },
+        true,
+      );
+    } catch (error) {
+      if (error instanceof ApiFailure && error.code === 'not-found') {
+        return false;
+      }
+      this.#fail(
+        error instanceof Error ? error : new ApiFailure('server'),
+        LIBRARY_TEXTS.serverFailed,
+      );
+    }
+    return true;
+  }
+
+  /**
+   * Copies the link of a public piece, or opens the share sheet of a touch device (design 2.2),
+   * and shows the result in a status line.
+   *
+   * @param id The id of the piece.
+   * @param title The title of the piece.
+   * @param status The status line of the list of the action.
+   */
+  #copyLink(id: string, title: string, status: StatusLine): void {
+    const { tools } = this.#host;
+    const touch = window.matchMedia('(pointer: coarse)').matches;
+    tools
+      .shareLink(navigator, pieceUrl(id), title, touch)
+      .then((result) => {
+        status.show(tools.shareStatusText(result));
+      })
+      .catch(reportError);
+  }
+
+  /**
+   * Opens the dialog "Report this music" for a piece of "Discover". A user with no session gets
+   * the sign-in dialog first.
+   *
+   * @param piece The piece.
+   * @param opener The menu button of the row.
+   */
+  #askReport(piece: DiscoverPiece, opener: HTMLElement): void {
+    this.#loaded
+      .then(() => {
+        if (this.#state === 'signed-out') {
+          this.#openSignIn(opener, 'report', () => {
+            this.#reportDialog.show(piece, opener);
+          });
+        } else if (this.#state === 'signed-in') {
+          this.#reportDialog.show(piece, opener);
+        } else {
+          this.#host.showMessage(LIBRARY_TEXTS.loadFailed);
+        }
+      })
+      .catch(reportError);
+  }
+
+  /**
+   * Sends a report (design 10.8).
+   *
+   * @param piece The piece.
+   * @param reason The reason.
+   * @returns True after the report.
+   */
+  async #report(piece: ReportedPiece, reason: ReportReason): Promise<boolean> {
+    const sent = reportPiece(piece.id, reason).then(() => true);
+    if (!(await this.#attempt(sent, LIBRARY_TEXTS.serverFailed))) {
+      return false;
+    }
+    this.discover.status.show(DISCOVER_TEXTS.reported);
+    return true;
   }
 
   /**
@@ -731,19 +1004,19 @@ export class LibraryPanel {
     button.setAttribute('aria-busy', 'true');
     button.append(
       createElement('span', 'name', uploadingText(file.name)),
-      createElement('small', '', LIBRARY_TEXTS.midiKind),
+      createElement('small', '', LIBRARY_TEXTS.private),
     );
     row.append(button);
     this.#uploading = row;
+    this.#clearSearch();
     this.#renderRows();
     const upload = { fileName: file.name, midi: base64Text(ready.bytes) };
     const piece = await this.#attempt(uploadPiece(upload), LIBRARY_TEXTS.uploadFailed);
+    this.#uploading = null;
     if (!piece) {
-      this.#uploading = null;
       this.#renderRows();
       return;
     }
-    this.#uploading = null;
     this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
     this.#renderRows();
     await host.openPiece(libraryPiece(piece, ready.bytes, ready), true);
@@ -760,54 +1033,44 @@ export class LibraryPanel {
       return;
     }
     this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
+    this.discover.markStale();
     this.#renderRows();
   }
 
   /**
-   * Replaces a piece of the list with its changed copy from the server.
+   * Replaces a piece of the list with its changed copy from the server. The list "Discover" can
+   * show the piece, so it loads again at its next show.
    *
    * @param piece The changed piece.
    */
   #replace(piece: PieceSummary): void {
     this.#pieces = newestFirst(this.#pieces.map((p) => (p.id === piece.id ? piece : p)));
+    this.discover.markStale();
     this.#renderRows();
-  }
-
-  /** Starts "Rename" for the piece of the row menu. */
-  #startRename(): void {
-    const piece = this.#menuPiece;
-    if (!piece) {
-      return;
-    }
-    this.#renaming = piece.id;
-    this.#renderRows();
-    const input = this.#rows.get(piece.id)?.querySelector('input');
-    input?.focus();
-    input?.select();
   }
 
   /**
-   * Saves a new title.
+   * Saves the title and the composer of a piece: the dialog "Rename" (design 10.2).
    *
    * @param piece The piece.
    * @param title The new title.
+   * @param composer The new composer, or an empty text.
+   * @returns True after the save.
    */
-  async #rename(piece: PieceSummary, title: string): Promise<void> {
-    this.#replace({ ...piece, title });
+  async #saveDetails(piece: PieceSummary, title: string, composer: string): Promise<boolean> {
+    if (title === piece.title && composer === piece.composer) {
+      return true;
+    }
     const changed = await this.#attempt(
-      updatePiece(piece.id, { title }),
+      updatePiece(piece.id, { title, composer }),
       LIBRARY_TEXTS.serverFailed,
     );
-    if (changed) {
-      this.#replace(changed);
-      this.#host.renamePiece(changed.id, changed.title, changed.composer);
-      return;
+    if (!changed) {
+      return false;
     }
-    // The field comes back with the new title, so that the text does not go.
-    this.#renaming = piece.id;
-    this.#renameText = title;
-    this.#replace(piece);
-    this.#rows.get(piece.id)?.querySelector('input')?.focus();
+    this.#replace(changed);
+    this.#host.renamePiece(changed.id, changed.title, changed.composer);
+    return true;
   }
 
   /** Downloads the MIDI file of the piece of the row menu. The server names the file. */
@@ -825,8 +1088,7 @@ export class LibraryPanel {
   /** Asks, then deletes the piece of the row menu with each version. */
   async #delete(): Promise<void> {
     const piece = this.#menuPiece;
-    const item = piece ? this.#rows.get(piece.id) : undefined;
-    const opener = item?.querySelector<HTMLElement>('.more');
+    const opener = piece ? this.#moreButton(piece.id) : null;
     if (!piece || !opener) {
       return;
     }
@@ -838,32 +1100,30 @@ export class LibraryPanel {
       return;
     }
     this.#pieces = this.#pieces.filter((p) => p.id !== piece.id);
+    this.discover.markStale();
     this.#renderRows();
     this.#host.unlinkPiece(piece.id);
-    this.#uploadButton.focus();
+    this.#aiButton.focus();
   }
 
   /** Opens the dialog "Share" for the piece of the row menu. */
   #share(): void {
     const piece = this.#menuPiece;
-    const opener = piece ? this.#rows.get(piece.id)?.querySelector<HTMLElement>('.more') : null;
+    const opener = piece ? this.#moreButton(piece.id) : null;
     if (piece && opener) {
       this.#shareDialog.show(piece, this.#user?.publicName ?? null, opener);
     }
   }
 
   /**
-   * Changes the visibility of a piece (design 10.2).
+   * Changes the visibility of a piece, or its place in "Discover" (design 10.2).
    *
    * @param piece The piece.
-   * @param visibility The new visibility.
+   * @param update The changed fields.
    * @returns The changed piece, or `null` after a failure.
    */
-  async #setVisibility(piece: PieceSummary, visibility: Visibility): Promise<PieceSummary | null> {
-    const changed = await this.#attempt(
-      updatePiece(piece.id, { visibility }),
-      LIBRARY_TEXTS.serverFailed,
-    );
+  async #update(piece: PieceSummary, update: PieceUpdate): Promise<PieceSummary | null> {
+    const changed = await this.#attempt(updatePiece(piece.id, update), LIBRARY_TEXTS.serverFailed);
     if (changed) {
       this.#replace(changed);
     }
@@ -902,18 +1162,19 @@ export class LibraryPanel {
    * Saves the public name of the user (design 10.2).
    *
    * @param name The name, or `null` for none.
+   * @returns True after a save. False for the same name and after a failure.
    */
-  #saveName(name: string | null): void {
+  async #saveName(name: string | null): Promise<boolean> {
     if (name === (this.#user?.publicName ?? null)) {
-      return;
+      return false;
     }
-    updateMe({ publicName: name })
-      .then((me) => {
-        this.#user = me.user;
-      })
-      .catch((error: Error) => {
-        this.#fail(error, LIBRARY_TEXTS.serverFailed);
-      });
+    const me = await this.#attempt(updateMe({ publicName: name }), LIBRARY_TEXTS.serverFailed);
+    if (!me) {
+      return false;
+    }
+    this.#user = me.user;
+    this.discover.markStale();
+    return true;
   }
 
   /**
@@ -921,40 +1182,49 @@ export class LibraryPanel {
    * first use.
    *
    * @param opener The control that opens it.
+   * @param intent What the user wanted to do. The dialog tells it, and the return from a provider
+   *   continues it.
+   * @param then The action after a sign-in that does not leave the page, or `null`.
    */
-  #openSignIn(opener: HTMLElement): void {
+  #openSignIn(opener: HTMLElement, intent: SignInIntent, then: (() => void) | null): void {
     const config = this.#config;
     if (!config) {
       return;
     }
     if (!this.#signInDialog) {
       const dialog = new SignInDialog(this.#host.tools, config, {
-        onProvider: (provider) => {
-          this.#signInAt(provider);
-        },
-        onDevUser: (user) => {
-          this.#devSignIn(user).catch(reportError);
-        },
+        onProvider: (provider) => this.#signInAt(provider),
+        onDevUser: (user) => this.#devSignIn(user),
       });
       document.body.append(dialog.element);
       this.#signInDialog = dialog;
     }
-    this.#signInDialog.show(opener);
+    this.#signInIntent = intent;
+    this.#afterSignIn = then;
+    this.#signInDialog.show(opener, SIGN_IN_REASONS[intent]);
   }
 
   /**
-   * Sends the browser to a provider (design 10.7).
+   * Sends the browser to a provider (design 10.7). The session storage keeps the intent of the
+   * user for the return.
    *
    * @param provider The provider.
    */
-  #signInAt(provider: AuthProvider): void {
-    signIn(provider, window).catch((error: Error) => {
-      this.#fail(error, LIBRARY_TEXTS.serverFailed);
+  async #signInAt(provider: AuthProvider): Promise<void> {
+    keepIntent(this.#signInIntent);
+    const left = signIn(provider, window).then(() => true);
+    if (!(await this.#attempt(left, LIBRARY_TEXTS.serverFailed))) {
+      takeIntent();
+      return;
+    }
+    // The page leaves now. The buttons stay off until then.
+    await new Promise((resolve) => {
+      setTimeout(resolve, LEAVE_WAIT_MS);
     });
   }
 
   /**
-   * Signs in a dev user, and loads the library (design 10.7).
+   * Signs in a dev user, loads the library, and continues the action of the user (design 10.7).
    *
    * @param user The dev user.
    */
@@ -963,10 +1233,19 @@ export class LibraryPanel {
     if (!(await this.#attempt(done, LIBRARY_TEXTS.serverFailed))) {
       return;
     }
+    const then = this.#afterSignIn;
+    this.#afterSignIn = null;
     this.#signInDialog?.close();
     this.#loaded = this.#load();
     await this.#loaded;
-    this.#uploadButton.focus();
+    if (this.#state !== 'signed-in') {
+      return;
+    }
+    if (then) {
+      then();
+    } else {
+      this.#aiButton.focus();
+    }
   }
 
   /** Ends the session, and shows the signed-out library. */
@@ -993,9 +1272,10 @@ export class LibraryPanel {
       return;
     }
     const current = this.#current;
-    if (current !== null && this.#rows.has(current)) {
+    if (current !== null && this.#pieces.some((piece) => piece.id === current)) {
       this.#host.unlinkPiece(current);
     }
+    this.discover.markStale();
     this.#endSession();
     this.#signInButton.focus();
   }
@@ -1004,7 +1284,7 @@ export class LibraryPanel {
   #endSession(): void {
     this.#user = null;
     this.#pieces = [];
-    this.#renaming = null;
+    this.#clearSearch();
     this.#rowMenu.close(false);
     this.#accountMenu.close(false);
     this.#show('signed-out');

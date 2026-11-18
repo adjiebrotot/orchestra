@@ -52,8 +52,8 @@ interface UiActions extends BarActions {
   readonly onSelectDemo: (id: DemoId) => void;
   /** A click on the row of the last file of the user. */
   readonly onSelectFile: () => void;
-  /** Each show of "Library" in the tab "Music" (design 10.2). */
-  readonly onLibrary: () => void;
+  /** Each show of "Discover" or of "Library" in the tab "Music" (design 10.2). */
+  readonly onServerView: (view: 'discover' | 'library') => void;
   /** A click on "Save to the library" of the row of the last file of the user (design 10.2). */
   readonly onSaveFile: (button: HTMLButtonElement) => void;
   /** A click on "Next: {title}" of the end card. */
@@ -96,7 +96,10 @@ export class Ui {
   readonly message: MessageBox;
   readonly drawer: Drawer;
   readonly demoList: DemoList;
-  /** The switch "Demos" and "Library", or `null` in a build with no server (design 10.2). */
+  /**
+   * The switch "Demos", "Discover", and "Library", or `null` in a build with no server (design
+   * 10.2).
+   */
   readonly musicSwitch: MusicSwitch | null = null;
   readonly seatList: SeatList;
   readonly settings: Settings;
@@ -193,10 +196,17 @@ export class Ui {
     // The file button stands below the demo list, because it also selects a piece (design 2.8).
     const demos = [this.demoList.element, new FilePicker(actions.onFile).element];
     if (ACCOUNTS) {
-      // With the server, the switch "Demos" and "Library" stands at the top (design 10.2).
-      const musicSwitch = new MusicSwitch(demos, actions.onLibrary);
+      // With the server, the switch "Demos", "Discover", and "Library" stands at the top (10.2).
+      const musicSwitch = new MusicSwitch(demos, actions.onServerView);
       this.musicSwitch = musicSwitch;
-      this.drawer.addTab('demos', 'Music', musicSwitch.element, ...demos, musicSwitch.library);
+      this.drawer.addTab(
+        'demos',
+        'Music',
+        musicSwitch.element,
+        ...demos,
+        musicSwitch.discover,
+        musicSwitch.library,
+      );
     } else {
       this.drawer.addTab('demos', 'Music', ...demos);
     }
@@ -357,13 +367,28 @@ export class Ui {
   }
 
   /**
-   * Puts the library panel into its slot of the tab "Music" (design 10.2). The chunk `library`
-   * loads at the first show of "Library", so the app gives the panel here.
-   *
-   * @param panel The panel, `LibraryPanel.element`.
+   * Shows "Library" in the tab "Music" after the AI made a new piece (design 11.8). The drawer
+   * opens on a screen wider than the phone layout. On a phone, the sheet stays closed, so that the
+   * new piece shows on the stage, and the next open of the sheet shows the library.
    */
-  placeLibrary(panel: HTMLElement): void {
-    this.musicSwitch?.library.append(panel);
+  showLibrary(): void {
+    this.drawer.showTab('demos');
+    this.musicSwitch?.show('library');
+    if (!this.#phone.matches) {
+      this.drawer.setOpen(true);
+    }
+  }
+
+  /**
+   * Puts the library panel and the list "Discover" into their slots of the tab "Music" (design
+   * 10.2). The chunk `library` loads at the first show of one of them, so the app gives them here.
+   *
+   * @param library The library panel, `LibraryPanel.element`.
+   * @param discover The list "Discover", `DiscoverPanel.element`.
+   */
+  placeLibrary(library: HTMLElement, discover: HTMLElement): void {
+    this.musicSwitch?.library.append(library);
+    this.musicSwitch?.discover.append(discover);
   }
 
   /**

@@ -107,7 +107,7 @@ export interface LibraryHost {
   /** Plays the piece on the stage, as a click on the current demo does. */
   playCurrent(): void;
   /**
-   * Shows the new title of a piece when the stage shows it.
+   * Shows the new title and the new composer of a piece of the user when the stage shows it.
    *
    * @param id The id.
    * @param title The title.
@@ -134,6 +134,11 @@ export interface LibraryHost {
   captureStage(): StageCapture;
   /** Closes the sheet of the phone layout after a selection in it (design 2.8). */
   closeSheet(): void;
+  /**
+   * Shows "Library" in the tab "Music", so that the user sees a new piece of the AI in its list
+   * (design 11.8). The drawer opens on a screen wider than the phone layout.
+   */
+  showLibrary(): void;
   /** Closes the drawer, so that the score editor has the stage (design 11.7). */
   closeDrawer(): void;
   /**

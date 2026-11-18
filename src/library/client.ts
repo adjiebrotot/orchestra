@@ -5,15 +5,18 @@ import type {
   AiKeySave,
   AiProvider,
   ApiError,
+  DiscoverList,
   ErrorCode,
   Me,
   MeUpdate,
   PieceDetail,
   PieceList,
+  PieceReport,
   PieceSummary,
   PieceUpdate,
   PieceUpload,
   Problem,
+  ReportReason,
   RevisionInfo,
   RevisionList,
   SaveRequest,
@@ -118,6 +121,47 @@ async function sendJson<T>(
     body: JSON.stringify(body),
   });
   return readJson<T>(answer);
+}
+
+/**
+ * Reads one page of the list "Discover" (design 10.6): the public pieces that their owners
+ * listed, the newest first.
+ *
+ * @param query The search text for the title and the composer, or an empty text.
+ * @param before The value `next` of the page before, or `null` for the first page.
+ * @param fresh True to read past the cache of the browser, after a change of the user.
+ * @returns The page.
+ */
+export async function listDiscover(
+  query: string,
+  before: string | null,
+  fresh: boolean,
+): Promise<DiscoverList> {
+  const params = new URLSearchParams();
+  if (query) {
+    params.set('q', query);
+  }
+  if (before !== null) {
+    params.set('before', before);
+  }
+  const search = params.size > 0 ? `?${params.toString()}` : '';
+  const answer = await request(`/discover${search}`, fresh ? { cache: 'reload' } : {});
+  return readJson<DiscoverList>(answer);
+}
+
+/**
+ * Reports a public piece to the project owner (design 10.8).
+ *
+ * @param id The id of the piece.
+ * @param reason The reason.
+ */
+export async function reportPiece(id: string, reason: ReportReason): Promise<void> {
+  const body: PieceReport = { reason };
+  await request(`/pieces/${id}/report`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
 }
 
 /**
@@ -291,7 +335,7 @@ export function uploadPiece(upload: PieceUpload): Promise<PieceDetail> {
 }
 
 /**
- * Changes the title, the composer, or the visibility of a piece.
+ * Changes the title, the composer, the visibility, or the place in "Discover" of a piece.
  *
  * @param id The id.
  * @param update The changed fields.

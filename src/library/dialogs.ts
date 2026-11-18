@@ -1,11 +1,18 @@
-import { createButton, createElement, setAttribute, setText } from '../ui/dom.ts';
+import { createButton, createElement, setText } from '../ui/dom.ts';
 import type { ModalDialog } from '../ui/modal-dialog.ts';
-import { LIMITS } from './api.ts';
-import type { AuthProvider, DevUser, PieceSummary, ServerConfig, Visibility } from './api.ts';
+import { LIMITS, REPORT_REASONS } from './api.ts';
+import type {
+  AuthProvider,
+  DevUser,
+  PieceSummary,
+  PieceUpdate,
+  ReportReason,
+  ServerConfig,
+} from './api.ts';
 import { shareImageUrl } from './client.ts';
 import type { LibraryTools } from './host.ts';
-import { googleMark } from './icons.ts';
-import { LIBRARY_TEXTS } from './texts.ts';
+import { googleMark, libraryIcon } from './icons.ts';
+import { DISCOVER_TEXTS, LIBRARY_TEXTS, REPORT_TEXTS, reportText } from './texts.ts';
 
 /** The time that the status of "Copy link" stays, in milliseconds, as in the settings (2.8). */
 const LINK_STATUS_MS = 4000;
@@ -15,10 +22,13 @@ const PRIVACY_PATH = '/privacy';
 
 /** The actions of the sign-in dialog. */
 interface SignInActions {
-  /** A click on the button of a provider. */
-  readonly onProvider: (provider: AuthProvider) => void;
-  /** A click on a button of the dev sign-in. */
-  readonly onDevUser: (user: DevUser) => void;
+  /**
+   * A click on the button of a provider. The buttons wait until the promise ends: the page
+   * leaves for the provider, or the request fails.
+   */
+  readonly onProvider: (provider: AuthProvider) => Promise<void>;
+  /** A click on a button of the dev sign-in. The buttons wait until the promise ends. */
+  readonly onDevUser: (user: DevUser) => Promise<void>;
 }
 
 /**
@@ -42,6 +52,38 @@ function field(label: HTMLElement, ...parts: HTMLElement[]): HTMLElement {
   const box = createElement('div', 'field');
   box.append(label, ...parts);
   return box;
+}
+
+/**
+ * Keeps the keys of a text field from the page, so that Escape closes only the dialog and a
+ * letter is no key of the page (design 2.4).
+ *
+ * @param input The text field.
+ */
+function keepKeys(input: HTMLElement): void {
+  input.addEventListener('keydown', (event) => {
+    event.stopPropagation();
+  });
+}
+
+/**
+ * Shows a text in a status line for {@link LINK_STATUS_MS}, as the status of "Copy link" (2.8).
+ *
+ * @param line The status line, a polite live region.
+ * @param text The text.
+ * @param timer The timer of the last text of the line, or `undefined`.
+ * @returns The timer of this text.
+ */
+function showStatus(
+  line: HTMLElement,
+  text: string,
+  timer: ReturnType<typeof setTimeout> | undefined,
+): ReturnType<typeof setTimeout> {
+  clearTimeout(timer);
+  setText(line, text);
+  return setTimeout(() => {
+    setText(line, '');
+  }, LINK_STATUS_MS);
 }
 
 /**
@@ -80,11 +122,17 @@ export function libraryDialog(
 }
 
 /**
- * The sign-in dialog (design 10.2): one button for each provider of the server, the dev sign-in
- * of a local server, and the line about the cookie with the link to the privacy page.
+ * The sign-in dialog (design 10.2): the reason of the sign-in, one button for each provider of
+ * the server, a line for a person with no account, the dev sign-in of a local server, and the
+ * line about the cookie with the link to the privacy page. A sign-in also makes the account, so
+ * the dialog has no second form.
  */
 export class SignInDialog {
   readonly #dialog: ModalDialog;
+  /** The line that tells why the user signs in. */
+  readonly #reason: HTMLParagraphElement;
+  /** Each button that starts a sign-in. */
+  readonly #buttons: HTMLButtonElement[] = [];
 
   /**
    * Creates the closed dialog.
@@ -94,7 +142,8 @@ export class SignInDialog {
    * @param actions The actions of the buttons.
    */
   constructor(tools: LibraryTools, config: ServerConfig, actions: SignInActions) {
-    const parts: HTMLElement[] = [];
+    this.#reason = createElement('p', 'lead');
+    const parts: HTMLElement[] = [this.#reason];
     const providers: readonly [AuthProvider, string, () => SVGSVGElement][] = [
       ['google', LIBRARY_TEXTS.google, googleMark],
       ['github', LIBRARY_TEXTS.github, () => tools.icon('github', 'github')],
@@ -104,10 +153,14 @@ export class SignInDialog {
         const button = textButton('provider', text);
         button.prepend(mark());
         button.addEventListener('click', () => {
-          actions.onProvider(provider);
+          this.#wait(actions.onProvider(provider));
         });
+        this.#buttons.push(button);
         parts.push(button);
       }
+    }
+    if (config.providers.length > 0) {
+      parts.push(paragraph(LIBRARY_TEXTS.newAccount));
     }
     if (config.devSignIn) {
       parts.push(createElement('div', 'rule-text', LIBRARY_TEXTS.localServer));
@@ -118,13 +171,14 @@ export class SignInDialog {
       for (const [user, text] of users) {
         const button = textButton('provider dev', text);
         button.addEventListener('click', () => {
-          actions.onDevUser(user);
+          this.#wait(actions.onDevUser(user));
         });
+        this.#buttons.push(button);
         parts.push(button);
       }
       parts.push(paragraph(LIBRARY_TEXTS.devNote));
     }
-    if (parts.length === 0) {
+    if (this.#buttons.length === 0) {
       parts.push(paragraph(LIBRARY_TEXTS.noProvider));
     }
     const privacy = paragraph(LIBRARY_TEXTS.privacyStart);
@@ -141,12 +195,33 @@ export class SignInDialog {
   }
 
   /**
-   * Opens the dialog.
+   * Turns the buttons off until a sign-in ends, so that a second click starts no second sign-in.
+   *
+   * @param done The end of the sign-in.
+   */
+  #wait(done: Promise<void>): void {
+    for (const button of this.#buttons) {
+      button.disabled = true;
+    }
+    done
+      .finally(() => {
+        for (const button of this.#buttons) {
+          button.disabled = false;
+        }
+      })
+      .catch(reportError);
+  }
+
+  /**
+   * Opens the dialog. The focus starts on the first sign-in button.
    *
    * @param opener The control that opens it, which gets the focus when it closes.
+   * @param reason The line that tells why the user signs in.
    */
-  show(opener: HTMLElement): void {
+  show(opener: HTMLElement, reason: string): void {
+    setText(this.#reason, reason);
     this.#dialog.show(opener);
+    this.#buttons[0]?.focus();
   }
 
   /** Closes the dialog. */
@@ -236,50 +311,59 @@ export class ConfirmDialog {
 
 /** The field of the public name, with its text input. */
 export interface NameField {
-  /** The field: the label, the text input, and the help line. */
+  /** The field: the label, the text input, the help line, and the status line. */
   readonly element: HTMLElement;
   /** The text input. */
   readonly input: HTMLInputElement;
 }
 
 /**
- * Creates the field of the public name (design 10.2): the label, the text field, and its help
- * line. A change saves the name when the field loses the focus or at Enter. The field keeps its
- * text after a failure.
+ * Creates the field of the public name (design 10.2): the label, the text field, its help line,
+ * and a status line. A change saves the name when the field loses the focus or at Enter, and the
+ * status line then shows "Saved". The field keeps its text after a failure.
  *
  * @param id The id of the text field.
- * @param onSave Saves the name: the trimmed text, or `null` for an empty field.
+ * @param onSave Saves the name: the trimmed text, or `null` for an empty field. It gives true
+ *   after a save.
  * @returns The field and its text input.
  */
-export function nameField(id: string, onSave: (name: string | null) => void): NameField {
+export function nameField(
+  id: string,
+  onSave: (name: string | null) => Promise<boolean>,
+): NameField {
   const label = createElement('label', '', LIBRARY_TEXTS.nameLabel);
   label.htmlFor = id;
   const input = createElement('input', 'text-input');
   input.id = id;
   input.maxLength = LIMITS.nameChars;
+  input.autocomplete = 'off';
+  const status = createElement('span', 'status-text');
+  status.setAttribute('role', 'status');
+  let timer: ReturnType<typeof setTimeout> | undefined;
   input.addEventListener('change', () => {
-    onSave(input.value.trim() || null);
+    onSave(input.value.trim() || null)
+      .then((saved) => {
+        if (saved) {
+          timer = showStatus(status, LIBRARY_TEXTS.saved, timer);
+        }
+      })
+      .catch(reportError);
   });
-  input.addEventListener('keydown', (event) => {
-    // The page does not get the keys of a text field, so that Escape closes only the dialog.
-    event.stopPropagation();
-  });
-  return { element: field(label, input, paragraph(LIBRARY_TEXTS.nameHelp)), input };
+  keepKeys(input);
+  const help = paragraph(LIBRARY_TEXTS.nameHelp);
+  return { element: field(label, input, help, status), input };
 }
 
 /** The actions of the dialog "Share". */
 export interface ShareActions {
   /**
-   * Changes the visibility of the piece.
+   * Changes the visibility of the piece, or its place in "Discover".
    *
    * @param piece The piece.
-   * @param visibility The new visibility.
+   * @param update The changed fields.
    * @returns The changed piece, or `null` after a failure.
    */
-  readonly onVisibility: (
-    piece: PieceSummary,
-    visibility: Visibility,
-  ) => Promise<PieceSummary | null>;
+  readonly onUpdate: (piece: PieceSummary, update: PieceUpdate) => Promise<PieceSummary | null>;
   /**
    * Makes the share image from the current view, and stores it.
    *
@@ -291,35 +375,44 @@ export interface ShareActions {
    * Saves the public name of the user.
    *
    * @param name The name, or `null` for none.
+   * @returns True after a save.
    */
-  readonly onName: (name: string | null) => void;
+  readonly onName: (name: string | null) => Promise<boolean>;
 }
 
 /**
- * The dialog "Share" (design 10.2): the visibility, the link with "Copy link", the public name,
- * and the share image with "Use the current view".
+ * The dialog "Share" (design 10.2). It shows one of two states. A private piece shows the
+ * checkbox of the right to share and the button "Make public". A public piece shows the link with
+ * "Copy link", the checkbox "Show in Discover", the public name, the share image, and the button
+ * "Make private". Thus each state has one main action.
  */
 export class ShareDialog {
   readonly #dialog: ModalDialog;
   readonly #tools: LibraryTools;
   readonly #actions: ShareActions;
-  readonly #private: HTMLButtonElement;
-  readonly #public: HTMLButtonElement;
-  /** The help line of the visibility, a polite live region. */
-  readonly #help: HTMLParagraphElement;
-  /** The checkbox of the right to share, and the button "Make public". */
-  readonly #confirm: HTMLElement;
+  /** The state line: the icon, the word, and the help line, a polite live region. */
+  readonly #stateIcon: HTMLElement;
+  readonly #stateName: HTMLElement;
+  readonly #stateHelp: HTMLElement;
+  /** The parts of a private piece: the checkbox of the right to share and "Make public". */
+  readonly #privateParts: HTMLElement;
   readonly #rights: HTMLInputElement;
   readonly #makePublic: HTMLButtonElement;
+  /** The parts of a public piece. */
+  readonly #publicParts: HTMLElement;
   readonly #link: HTMLInputElement;
+  readonly #copy: HTMLButtonElement;
   readonly #linkStatus: HTMLElement;
-  readonly #privateLine: HTMLParagraphElement;
+  readonly #listed: HTMLInputElement;
+  readonly #listedStatus: HTMLElement;
   readonly #name: HTMLInputElement;
   readonly #preview: HTMLImageElement;
   readonly #useView: HTMLButtonElement;
+  readonly #makePrivate: HTMLButtonElement;
   /** The address of the image that the preview shows when it is a new image in memory. */
   #previewUrl: string | null = null;
-  #statusTimer: ReturnType<typeof setTimeout> | undefined;
+  #linkTimer: ReturnType<typeof setTimeout> | undefined;
+  #listedTimer: ReturnType<typeof setTimeout> | undefined;
   /** The piece of the open dialog. */
   #piece: PieceSummary | null = null;
 
@@ -333,42 +426,56 @@ export class ShareDialog {
     this.#tools = tools;
     this.#actions = actions;
 
-    const segmented = createElement('div', 'segmented');
-    segmented.setAttribute('role', 'group');
-    segmented.setAttribute('aria-label', LIBRARY_TEXTS.visibility);
-    this.#private = textButton('', LIBRARY_TEXTS.private);
-    this.#public = textButton('', LIBRARY_TEXTS.public);
-    segmented.append(this.#private, this.#public);
-    this.#help = paragraph('');
-    this.#help.setAttribute('aria-live', 'polite');
+    this.#stateIcon = createElement('span', 'state-icon');
+    this.#stateIcon.setAttribute('aria-hidden', 'true');
+    this.#stateName = createElement('strong', '');
+    this.#stateHelp = createElement('span', '');
+    const stateText = createElement('p', 'state-text');
+    stateText.setAttribute('aria-live', 'polite');
+    stateText.append(this.#stateName, this.#stateHelp);
+    const state = createElement('div', 'share-state');
+    state.append(this.#stateIcon, stateText);
+
     const rightsLabel = createElement('label', 'check');
     this.#rights = createElement('input');
     this.#rights.type = 'checkbox';
     rightsLabel.append(this.#rights, ` ${LIBRARY_TEXTS.rights}`);
     this.#makePublic = textButton('button-primary', LIBRARY_TEXTS.makePublic);
-    const confirmRow = createElement('div', 'modal-actions');
-    confirmRow.append(this.#makePublic);
-    this.#confirm = createElement('div', 'field');
-    this.#confirm.append(rightsLabel, confirmRow);
-    const visibility = createElement('div', 'field');
-    visibility.append(segmented, this.#help, this.#confirm);
+    const publicRow = createElement('div', 'modal-actions');
+    publicRow.append(this.#makePublic);
+    this.#privateParts = createElement('div', 'field');
+    this.#privateParts.append(paragraph(LIBRARY_TEXTS.shareHow), rightsLabel, publicRow);
 
     const linkLabel = createElement('label', '', LIBRARY_TEXTS.link);
     linkLabel.htmlFor = 'share-link';
     this.#link = createElement('input', 'text-input');
     this.#link.id = 'share-link';
     this.#link.readOnly = true;
-    const copy = textButton('button-line', LIBRARY_TEXTS.copyLink);
+    this.#link.addEventListener('focus', () => {
+      this.#link.select();
+    });
+    keepKeys(this.#link);
+    this.#copy = textButton('button-primary', LIBRARY_TEXTS.copyLink);
+    this.#copy.prepend(libraryIcon('link'));
     const linkRow = createElement('div', 'input-row');
-    linkRow.append(this.#link, copy);
+    linkRow.append(this.#link, this.#copy);
     this.#linkStatus = createElement('span', 'status-text');
     this.#linkStatus.setAttribute('role', 'status');
-    this.#privateLine = paragraph(LIBRARY_TEXTS.privateLink);
-    const link = field(linkLabel, linkRow, this.#linkStatus, this.#privateLine);
+    const link = field(linkLabel, linkRow, this.#linkStatus);
 
-    const name = nameField('share-name', (value) => {
-      actions.onName(value);
-    });
+    const listedLabel = createElement('label', 'check');
+    this.#listed = createElement('input');
+    this.#listed.type = 'checkbox';
+    this.#listed.setAttribute('aria-describedby', 'share-listed-help');
+    listedLabel.append(this.#listed, ` ${LIBRARY_TEXTS.listed}`);
+    const listedHelp = paragraph(LIBRARY_TEXTS.listedHelp);
+    listedHelp.id = 'share-listed-help';
+    this.#listedStatus = createElement('span', 'status-text');
+    this.#listedStatus.setAttribute('role', 'status');
+    const listed = createElement('div', 'field');
+    listed.append(listedLabel, listedHelp, this.#listedStatus);
+
+    const name = nameField('share-name', (value) => actions.onName(value));
     this.#name = name.input;
 
     this.#preview = createElement('img', 'preview');
@@ -382,30 +489,37 @@ export class ShareDialog {
     imageRow.append(this.#preview, imageSide);
     const image = field(createElement('span', 'label', LIBRARY_TEXTS.shareImage), imageRow);
 
+    this.#makePrivate = textButton('button-line', LIBRARY_TEXTS.makePrivate);
+    this.#makePrivate.prepend(libraryIcon('lock'));
+    const privateRow = createElement('div', 'share-end');
+    privateRow.append(this.#makePrivate);
+
+    this.#publicParts = createElement('div', 'share-public');
+    this.#publicParts.append(link, listed, name.element, image, privateRow);
+
     this.#dialog = libraryDialog(
       tools,
       'share-dialog',
       LIBRARY_TEXTS.share,
-      visibility,
-      link,
-      name.element,
-      image,
+      state,
+      this.#privateParts,
+      this.#publicParts,
     );
     this.#dialog.element.classList.add('wide');
 
-    this.#private.addEventListener('click', () => {
-      this.#setVisibility('private');
-    });
-    this.#public.addEventListener('click', () => {
-      this.#askPublic();
-    });
     this.#rights.addEventListener('change', () => {
       this.#makePublic.disabled = !this.#rights.checked;
     });
     this.#makePublic.addEventListener('click', () => {
-      this.#setVisibility('public');
+      this.#update({ visibility: 'public' });
     });
-    copy.addEventListener('click', () => {
+    this.#makePrivate.addEventListener('click', () => {
+      this.#update({ visibility: 'private' });
+    });
+    this.#listed.addEventListener('change', () => {
+      this.#update({ listed: this.#listed.checked });
+    });
+    this.#copy.addEventListener('click', () => {
       this.#copyLink();
     });
     this.#useView.addEventListener('click', () => {
@@ -427,7 +541,8 @@ export class ShareDialog {
   }
 
   /**
-   * Opens the dialog for a piece.
+   * Opens the dialog for a piece. The focus starts on the main control of its state: the
+   * checkbox of a private piece, or "Copy link" of a public piece.
    *
    * @param piece The piece.
    * @param publicName The public name of the user, or `null`.
@@ -437,29 +552,45 @@ export class ShareDialog {
     this.#piece = piece;
     this.#name.value = publicName ?? '';
     setText(this.#linkStatus, '');
+    setText(this.#listedStatus, '');
     this.#link.value = new URL(`/m/${piece.id}`, window.location.href).href;
-    this.#showPiece(piece, false);
+    this.#showPiece(piece);
     this.#showImage(piece);
     this.#dialog.show(opener);
+    this.#focusMain(piece);
   }
 
   /**
-   * Shows the visibility of the piece, and the parts of a change to "Public".
+   * Shows the state of the piece: the state line, and the parts of that state.
    *
    * @param piece The piece.
-   * @param asking True while the change to "Public" waits for the checkbox and the button.
    */
-  #showPiece(piece: PieceSummary, asking: boolean): void {
-    const shownPublic = asking || piece.visibility === 'public';
-    setAttribute(this.#private, 'aria-pressed', String(!shownPublic));
-    setAttribute(this.#public, 'aria-pressed', String(shownPublic));
-    // The help line of "Public" stays while the change waits, so that the user reads what the
-    // checkbox and the button do.
-    setText(this.#help, shownPublic ? LIBRARY_TEXTS.publicHelp : LIBRARY_TEXTS.privateHelp);
-    this.#confirm.hidden = !asking;
+  #showPiece(piece: PieceSummary): void {
+    const shared = piece.visibility === 'public';
+    this.#stateIcon.replaceChildren(libraryIcon(shared ? 'globe' : 'lock'));
+    this.#dialog.element.classList.toggle('is-public', shared);
+    setText(this.#stateName, shared ? LIBRARY_TEXTS.public : LIBRARY_TEXTS.private);
+    setText(this.#stateHelp, shared ? LIBRARY_TEXTS.publicHelp : LIBRARY_TEXTS.privateHelp);
+    this.#privateParts.hidden = shared;
+    this.#publicParts.hidden = !shared;
     this.#rights.checked = false;
     this.#makePublic.disabled = true;
-    this.#privateLine.hidden = piece.visibility === 'public';
+    this.#makePrivate.disabled = false;
+    this.#listed.disabled = false;
+    this.#listed.checked = piece.listed;
+  }
+
+  /**
+   * Gives the focus to the main control of the state of a piece.
+   *
+   * @param piece The piece.
+   */
+  #focusMain(piece: PieceSummary): void {
+    if (piece.visibility === 'public') {
+      this.#copy.focus();
+    } else {
+      this.#rights.focus();
+    }
   }
 
   /**
@@ -476,40 +607,41 @@ export class ShareDialog {
     this.#preview.src = piece.hasShareImage ? shareImageUrl(piece) : '/share.jpg';
   }
 
-  /** Shows the checkbox and the button of a change to "Public". */
-  #askPublic(): void {
-    const piece = this.#piece;
-    if (piece?.visibility === 'private') {
-      this.#showPiece(piece, true);
-      this.#rights.focus();
-    }
-  }
-
   /**
-   * Changes the visibility. The first change to "Public" also makes the share image.
+   * Changes the visibility or the place in "Discover". The first change to "Public" also makes
+   * the share image. A failure shows the state of before.
    *
-   * @param visibility The new visibility.
+   * @param update The changed fields.
    */
-  #setVisibility(visibility: Visibility): void {
+  #update(update: PieceUpdate): void {
     const piece = this.#piece;
     if (!piece) {
       return;
     }
-    if (piece.visibility === visibility) {
-      this.#showPiece(piece, false);
-      return;
-    }
     this.#makePublic.disabled = true;
+    this.#makePrivate.disabled = true;
+    this.#listed.disabled = true;
     this.#actions
-      .onVisibility(piece, visibility)
+      .onUpdate(piece, update)
       .then((changed) => {
         if (this.#piece?.id !== piece.id) {
           return;
         }
         const shown = changed ?? piece;
         this.#piece = shown;
-        this.#showPiece(shown, false);
-        if (changed?.visibility === 'public' && !changed.hasShareImage) {
+        this.#showPiece(shown);
+        if (!changed) {
+          return;
+        }
+        if (update.visibility !== undefined) {
+          this.#focusMain(changed);
+        }
+        if (update.listed !== undefined) {
+          const text = changed.listed ? LIBRARY_TEXTS.nowListed : LIBRARY_TEXTS.notListed;
+          this.#listedTimer = showStatus(this.#listedStatus, text, this.#listedTimer);
+          this.#listed.focus();
+        }
+        if (changed.visibility === 'public' && !changed.hasShareImage) {
           this.#makeImage();
         }
       })
@@ -523,11 +655,8 @@ export class ShareDialog {
     this.#tools
       .shareLink(navigator, this.#link.value, title, touch)
       .then((result) => {
-        clearTimeout(this.#statusTimer);
-        setText(this.#linkStatus, this.#tools.shareStatusText(result));
-        this.#statusTimer = setTimeout(() => {
-          setText(this.#linkStatus, '');
-        }, LINK_STATUS_MS);
+        const text = this.#tools.shareStatusText(result);
+        this.#linkTimer = showStatus(this.#linkStatus, text, this.#linkTimer);
       })
       .catch(reportError);
   }
@@ -554,5 +683,213 @@ export class ShareDialog {
         this.#preview.src = this.#previewUrl;
       })
       .catch(reportError);
+  }
+}
+
+/**
+ * The dialog "Rename" (design 10.2): the title and the composer of a piece, "Cancel", and "Save".
+ * Enter in a field saves. The dialog stays open with its texts after a failure.
+ */
+export class DetailsDialog {
+  readonly #dialog: ModalDialog;
+  readonly #title: HTMLInputElement;
+  readonly #composer: HTMLInputElement;
+  readonly #error: HTMLElement;
+  readonly #save: HTMLButtonElement;
+  /** The piece of the open dialog. */
+  #piece: PieceSummary | null = null;
+
+  /**
+   * Creates the closed dialog.
+   *
+   * @param tools The functions of the first download.
+   * @param onSave Saves the title and the composer, and gives true after a save.
+   */
+  constructor(
+    tools: LibraryTools,
+    onSave: (piece: PieceSummary, title: string, composer: string) => Promise<boolean>,
+  ) {
+    const titleLabel = createElement('label', '', LIBRARY_TEXTS.title);
+    titleLabel.htmlFor = 'details-title';
+    this.#title = createElement('input', 'text-input');
+    this.#title.id = 'details-title';
+    this.#title.maxLength = LIMITS.titleChars;
+    this.#title.autocomplete = 'off';
+    const composerLabel = createElement('label', '', LIBRARY_TEXTS.composer);
+    composerLabel.htmlFor = 'details-composer';
+    this.#composer = createElement('input', 'text-input');
+    this.#composer.id = 'details-composer';
+    this.#composer.maxLength = LIMITS.titleChars;
+    this.#composer.autocomplete = 'off';
+    this.#error = createElement('p', 'form-error');
+    this.#error.setAttribute('role', 'alert');
+    this.#error.hidden = true;
+    const cancel = textButton('button-line', LIBRARY_TEXTS.cancel);
+    this.#save = textButton('button-primary', LIBRARY_TEXTS.save);
+    this.#save.type = 'submit';
+    const actions = createElement('div', 'modal-actions');
+    actions.append(cancel, this.#save);
+    const form = createElement('form', 'form');
+    form.noValidate = true;
+    form.append(
+      field(titleLabel, this.#title),
+      field(composerLabel, this.#composer),
+      this.#error,
+      actions,
+    );
+    this.#dialog = libraryDialog(tools, 'details-dialog', LIBRARY_TEXTS.rename, form);
+    keepKeys(this.#title);
+    keepKeys(this.#composer);
+    cancel.addEventListener('click', () => {
+      this.#dialog.close();
+    });
+    form.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const piece = this.#piece;
+      const title = this.#title.value.trim();
+      if (!piece || this.#save.disabled) {
+        return;
+      }
+      if (!title) {
+        this.#error.hidden = false;
+        this.#title.focus();
+        return;
+      }
+      this.#error.hidden = true;
+      this.#save.disabled = true;
+      onSave(piece, title, this.#composer.value.trim())
+        .then((saved) => {
+          this.#save.disabled = false;
+          if (saved) {
+            this.#dialog.close();
+          }
+        })
+        .catch(reportError);
+    });
+  }
+
+  /** The `<dialog>` element. */
+  get element(): HTMLDialogElement {
+    return this.#dialog.element;
+  }
+
+  /**
+   * Opens the dialog for a piece, with the title selected.
+   *
+   * @param piece The piece.
+   * @param opener The control that opens it, which gets the focus when it closes.
+   */
+  show(piece: PieceSummary, opener: HTMLElement): void {
+    this.#piece = piece;
+    this.#title.value = piece.title;
+    this.#composer.value = piece.composer;
+    setText(this.#error, LIBRARY_TEXTS.noTitle);
+    this.#error.hidden = true;
+    this.#save.disabled = false;
+    this.#dialog.show(opener);
+    this.#title.focus();
+    this.#title.select();
+  }
+}
+
+/** The piece of a report: its id and its title. */
+export interface ReportedPiece {
+  readonly id: string;
+  readonly title: string;
+}
+
+/**
+ * The dialog "Report this music" (design 10.2, 10.8): the question with the title, one radio
+ * button for each reason, "Cancel", and "Send the report". The report holds no free text, so that
+ * a report needs no moderation.
+ */
+export class ReportDialog {
+  readonly #dialog: ModalDialog;
+  readonly #question: HTMLElement;
+  readonly #reasons: HTMLInputElement[] = [];
+  readonly #send: HTMLButtonElement;
+  /** The piece of the open dialog. */
+  #piece: ReportedPiece | null = null;
+
+  /**
+   * Creates the closed dialog.
+   *
+   * @param tools The functions of the first download.
+   * @param onSend Sends the report, and gives true after it.
+   */
+  constructor(
+    tools: LibraryTools,
+    onSend: (piece: ReportedPiece, reason: ReportReason) => Promise<boolean>,
+  ) {
+    const group = createElement('fieldset', 'reasons');
+    this.#question = createElement('legend', '');
+    group.append(this.#question);
+    for (const reason of REPORT_REASONS) {
+      const label = createElement('label', 'check');
+      const input = createElement('input');
+      input.type = 'radio';
+      input.name = 'report-reason';
+      input.value = reason;
+      input.addEventListener('change', () => {
+        this.#send.disabled = false;
+      });
+      label.append(input, ` ${REPORT_TEXTS[reason]}`);
+      this.#reasons.push(input);
+      group.append(label);
+    }
+    const cancel = textButton('button-line', LIBRARY_TEXTS.cancel);
+    this.#send = textButton('button-primary', DISCOVER_TEXTS.reportSend);
+    const actions = createElement('div', 'modal-actions');
+    actions.append(cancel, this.#send);
+    this.#dialog = libraryDialog(
+      tools,
+      'report-dialog',
+      DISCOVER_TEXTS.reportHeading,
+      group,
+      actions,
+    );
+    cancel.addEventListener('click', () => {
+      this.#dialog.close();
+    });
+    this.#send.addEventListener('click', () => {
+      const piece = this.#piece;
+      const reason = REPORT_REASONS.find(
+        (value) => this.#reasons.find((input) => input.checked)?.value === value,
+      );
+      if (!piece || !reason) {
+        return;
+      }
+      this.#send.disabled = true;
+      onSend(piece, reason)
+        .then((sent) => {
+          this.#send.disabled = false;
+          if (sent) {
+            this.#dialog.close();
+          }
+        })
+        .catch(reportError);
+    });
+  }
+
+  /** The `<dialog>` element. */
+  get element(): HTMLDialogElement {
+    return this.#dialog.element;
+  }
+
+  /**
+   * Opens the dialog for a piece, with no reason selected.
+   *
+   * @param piece The piece.
+   * @param opener The control that opens it, which gets the focus when it closes.
+   */
+  show(piece: ReportedPiece, opener: HTMLElement): void {
+    this.#piece = piece;
+    setText(this.#question, reportText(piece.title));
+    for (const input of this.#reasons) {
+      input.checked = false;
+    }
+    this.#send.disabled = true;
+    this.#dialog.show(opener);
+    this.#reasons[0]?.focus();
   }
 }
