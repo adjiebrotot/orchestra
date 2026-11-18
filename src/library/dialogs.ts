@@ -10,6 +10,7 @@ import type {
   ServerConfig,
 } from './api.ts';
 import { shareImageUrl } from './client.ts';
+import { emblem } from './cover.ts';
 import type { LibraryTools } from './host.ts';
 import { googleMark, libraryIcon } from './icons.ts';
 import { DISCOVER_TEXTS, LIBRARY_TEXTS, REPORT_TEXTS, reportText } from './texts.ts';
@@ -143,7 +144,7 @@ export class SignInDialog {
    */
   constructor(tools: LibraryTools, config: ServerConfig, actions: SignInActions) {
     this.#reason = createElement('p', 'lead');
-    const parts: HTMLElement[] = [this.#reason];
+    const parts: HTMLElement[] = [emblem(tools.icon('paw', 'fill')), this.#reason];
     const providers: readonly [AuthProvider, string, () => SVGSVGElement][] = [
       ['google', LIBRARY_TEXTS.google, googleMark],
       ['github', LIBRARY_TEXTS.github, () => tools.icon('github', 'github')],
@@ -168,20 +169,21 @@ export class SignInDialog {
         ['fox', LIBRARY_TEXTS.devFox],
         ['bear', LIBRARY_TEXTS.devBear],
       ];
+      const devRow = createElement('div', 'dev-row');
       for (const [user, text] of users) {
         const button = textButton('provider dev', text);
         button.addEventListener('click', () => {
           this.#wait(actions.onDevUser(user));
         });
         this.#buttons.push(button);
-        parts.push(button);
+        devRow.append(button);
       }
-      parts.push(paragraph(LIBRARY_TEXTS.devNote));
+      parts.push(devRow, paragraph(LIBRARY_TEXTS.devNote));
     }
     if (this.#buttons.length === 0) {
       parts.push(paragraph(LIBRARY_TEXTS.noProvider));
     }
-    const privacy = paragraph(LIBRARY_TEXTS.privacyStart);
+    const privacy = createElement('p', 'fine-print', LIBRARY_TEXTS.privacyStart);
     const link = createElement('a', '', LIBRARY_TEXTS.privacyLink);
     link.href = PRIVACY_PATH;
     privacy.append(link, '.');
@@ -463,17 +465,22 @@ export class ShareDialog {
     this.#linkStatus.setAttribute('role', 'status');
     const link = field(linkLabel, linkRow, this.#linkStatus);
 
-    const listedLabel = createElement('label', 'check');
-    this.#listed = createElement('input');
+    // The checkbox shows as a switch, because it acts at once. The label holds its name and its
+    // help line, so a click on either one changes it.
+    const listedLabel = createElement('label', 'switch-row');
+    this.#listed = createElement('input', 'switch');
     this.#listed.type = 'checkbox';
-    this.#listed.setAttribute('aria-describedby', 'share-listed-help');
-    listedLabel.append(this.#listed, ` ${LIBRARY_TEXTS.listed}`);
-    const listedHelp = paragraph(LIBRARY_TEXTS.listedHelp);
-    listedHelp.id = 'share-listed-help';
+    this.#listed.setAttribute('role', 'switch');
+    const listedText = createElement('span', 'switch-text');
+    listedText.append(
+      createElement('strong', '', LIBRARY_TEXTS.listed),
+      createElement('small', '', LIBRARY_TEXTS.listedHelp),
+    );
+    listedLabel.append(listedText, this.#listed);
     this.#listedStatus = createElement('span', 'status-text');
     this.#listedStatus.setAttribute('role', 'status');
     const listed = createElement('div', 'field');
-    listed.append(listedLabel, listedHelp, this.#listedStatus);
+    listed.append(listedLabel, this.#listedStatus);
 
     const name = nameField('share-name', (value) => actions.onName(value));
     this.#name = name.input;

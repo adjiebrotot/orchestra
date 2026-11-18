@@ -40,6 +40,7 @@ import {
   textButton,
 } from './dialogs.ts';
 import type { ReportedPiece } from './dialogs.ts';
+import { coverTile, emblem } from './cover.ts';
 import { DiscoverPanel } from './discover.ts';
 import type { AiState, EditorContext } from './editor/context.ts';
 import type { GenerateDialog, KeysDialog, ScoreEditor } from './editor/editor.ts';
@@ -103,6 +104,23 @@ function stateText(piece: PieceSummary): string {
     return LIBRARY_TEXTS.private;
   }
   return piece.listed ? LIBRARY_TEXTS.inDiscover : LIBRARY_TEXTS.public;
+}
+
+/**
+ * Creates one of the two large buttons above the list (design 10.2): an icon in a disc, and the
+ * text below it.
+ *
+ * @param className The class: `action-tile`, with `gold` for the main action.
+ * @param icon The icon.
+ * @param text The text.
+ * @returns The button.
+ */
+function actionTile(className: string, icon: SVGSVGElement, text: string): HTMLButtonElement {
+  const button = createButton(className, '');
+  const disc = createElement('span', 'tile-icon');
+  disc.append(icon);
+  button.append(disc, createElement('span', 'tile-text', text));
+  return button;
 }
 
 /**
@@ -184,6 +202,8 @@ export class LibraryPanel {
   readonly #empty: HTMLElement;
   readonly #noMatch: HTMLElement;
   readonly #foot: HTMLElement;
+  /** The line above the list: "Your music" and the count of the pieces. */
+  readonly #listHead: HTMLElement;
   readonly #count: HTMLElement;
   /** The status line, for the result of "Copy link". */
   readonly #statusLine = new StatusLine();
@@ -264,7 +284,7 @@ export class LibraryPanel {
       uses.append(item);
     }
     this.#signedOut.append(
-      tools.icon('paw', 'fill'),
+      emblem(tools.icon('paw', 'fill')),
       createElement('h3', '', LIBRARY_TEXTS.heading),
       createElement('p', '', LIBRARY_TEXTS.signedOut),
       uses,
@@ -290,14 +310,16 @@ export class LibraryPanel {
         this.#upload(file, null).catch(reportError);
       }
     });
-    this.#aiButton = textButton('button-primary', LIBRARY_TEXTS.makeWithAi);
-    this.#aiButton.prepend(tools.icon('sparkle'));
+    this.#aiButton = actionTile(
+      'action-tile gold',
+      tools.icon('sparkle'),
+      LIBRARY_TEXTS.makeWithAi,
+    );
     this.#aiButton.setAttribute('aria-haspopup', 'dialog');
     this.#aiButton.addEventListener('click', () => {
       this.#showGenerate(this.#aiButton);
     });
-    this.#uploadButton = textButton('button-line', LIBRARY_TEXTS.upload);
-    this.#uploadButton.prepend(libraryIcon('upload'));
+    this.#uploadButton = actionTile('action-tile', libraryIcon('upload'), LIBRARY_TEXTS.upload);
     this.#uploadButton.addEventListener('click', () => {
       input.click();
     });
@@ -330,7 +352,7 @@ export class LibraryPanel {
     this.#list.setAttribute('aria-label', 'Library');
     this.#empty = createElement('div', 'empty');
     this.#empty.append(
-      tools.icon('music'),
+      emblem(tools.icon('music')),
       createElement('p', 'strong', LIBRARY_TEXTS.empty),
       createElement('p', '', LIBRARY_TEXTS.emptyHelp),
     );
@@ -338,14 +360,17 @@ export class LibraryPanel {
     this.#noMatch.setAttribute('role', 'status');
 
     this.#count = createElement('span', 'count');
+    this.#listHead = createElement('div', 'list-head');
+    this.#listHead.append(createElement('span', '', LIBRARY_TEXTS.yourMusic), this.#count);
     this.#foot = createElement('p', 'hint foot');
-    this.#foot.append(createElement('span', '', LIBRARY_TEXTS.uploadHint), this.#count);
+    this.#foot.append(libraryIcon('lock'), createElement('span', '', LIBRARY_TEXTS.uploadHint));
 
     this.element.append(
       this.#status,
       this.#signedOut,
       this.#head,
       this.#create,
+      this.#listHead,
       this.#search,
       this.#list,
       this.#empty,
@@ -519,7 +544,7 @@ export class LibraryPanel {
       }
     }
     const row = id === null ? undefined : this.#rows.get(id);
-    row?.querySelector('.length')?.before(this.#host.meter);
+    row?.querySelector('.cover')?.append(this.#host.meter);
     this.discover.showCurrent(id, this.#view === 'discover' || !row);
   }
 
@@ -804,6 +829,7 @@ export class LibraryPanel {
     this.#list.hidden = !signedIn || items.length === 0;
     this.#empty.hidden = !signedIn || count > 0 || this.#uploading !== null;
     this.#search.hidden = !signedIn || (count < SEARCH_MIN && !query);
+    this.#listHead.hidden = !signedIn || count === 0;
     const noMatch = signedIn && count > 0 && items.length === 0;
     this.#noMatch.hidden = !noMatch;
     setText(this.#noMatch, noMatch ? noMatchText(this.#searchInput.value.trim()) : '');
@@ -831,7 +857,7 @@ export class LibraryPanel {
    */
   #createRow(piece: PieceSummary, now: Date): HTMLLIElement {
     const { tools } = this.#host;
-    const item = createElement('li', 'piece');
+    const item = createElement('li', 'library-row');
     const state = stateText(piece);
     const changed = changedText(piece.updatedAt, now);
     const spoken = tools.spokenTime(piece.durationSec);
@@ -843,6 +869,7 @@ export class LibraryPanel {
     mark.append(libraryIcon(piece.visibility === 'public' ? 'globe' : 'lock'), state);
     line.append(mark, ` · ${changed}`);
     row.append(
+      coverTile(piece.id, tools),
       createElement('span', 'name', piece.title),
       line,
       createElement('span', 'length', tools.clockText(piece.durationSec)),
@@ -1007,11 +1034,12 @@ export class LibraryPanel {
       ready = result.file;
     }
 
-    const row = createElement('li', 'piece uploading');
+    const row = createElement('li', 'library-row uploading');
     const button = createButton('demo', '');
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     button.append(
+      coverTile('upload', host.tools),
       createElement('span', 'name', uploadingText(file.name)),
       createElement('small', '', LIBRARY_TEXTS.private),
     );

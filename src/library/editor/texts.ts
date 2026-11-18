@@ -90,20 +90,26 @@ export const AI_IDEAS: readonly AiIdea[] = [
   { label: 'Lullaby', prompt: 'A calm lullaby for harp, flute, and violins' },
 ];
 
-/** The name and the help line of one length of the dialog "Make music with AI". */
+/** The texts of one length of the dialog "Make music with AI". */
 interface LengthText {
-  /** The text of the button. */
+  /** The name of the button. */
   readonly label: string;
-  /** The line below the buttons, with the bars and the time at a moderate tempo. */
+  /** The second line of the button: the bars. */
+  readonly bars: string;
+  /** The line below the buttons: the time at a moderate tempo. */
   readonly help: string;
 }
 
 /** The texts of each length of a new score (design 11.8). */
 export const LENGTH_TEXTS: Readonly<Record<AiBarCount, LengthText>> = {
-  8: { label: 'Short', help: '8 bars, about 15 seconds.' },
-  16: { label: 'Medium', help: '16 bars, about 30 seconds.' },
-  32: { label: 'Long', help: '32 bars, about 1 minute.' },
-  64: { label: 'Very long', help: '64 bars, about 2 minutes. The AI needs more time for it.' },
+  8: { label: 'Short', bars: '8 bars', help: 'About 15 seconds of music.' },
+  16: { label: 'Medium', bars: '16 bars', help: 'About 30 seconds of music.' },
+  32: { label: 'Long', bars: '32 bars', help: 'About 1 minute of music.' },
+  64: {
+    label: 'Very long',
+    bars: '64 bars',
+    help: 'About 2 minutes of music. The AI needs more time for it.',
+  },
 };
 
 /** The name of each AI service (design 11.8). */

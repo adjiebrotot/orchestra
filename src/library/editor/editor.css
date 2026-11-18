@@ -5,27 +5,50 @@
 .text-area {
   width: 100%;
   min-height: 84px;
-  padding: 6px 10px;
+  padding: 8px 12px;
   font: inherit;
   font-size: 13px;
   line-height: 19px;
   resize: vertical;
-  background: rgba(0, 0, 0, 0.3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-button);
+  background: var(--well);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  transition:
+    border-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.text-area::placeholder {
+  color: rgba(181, 170, 153, 0.7);
+}
+
+.text-area:hover {
+  border-color: rgba(255, 240, 220, 0.24);
 }
 
 .text-area:focus-visible {
-  outline-offset: 0;
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+.text-area[disabled] {
+  color: var(--text-dim);
 }
 
 .select {
-  height: var(--target-compact);
-  padding: 0 8px;
+  height: 36px;
+  padding: 0 10px;
   font-size: 13px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-button);
+  background: var(--well);
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+}
+
+.select:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
 }
 
 .field.grow {
@@ -40,7 +63,7 @@
   font-size: inherit;
   color: var(--accent);
   text-decoration: underline;
-  text-underline-offset: 2px;
+  text-underline-offset: 3px;
 }
 
 .link-button:hover {
@@ -48,39 +71,152 @@
   color: var(--accent-strong);
 }
 
-/* The ideas of the dialog "Make music with AI": small buttons that write a description. */
+/* The dialog "Make music with AI". A gold sparkle stands before its heading. */
+.ai-dialog .modal-header h2::before {
+  content: '';
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  margin-right: 10px;
+  vertical-align: -2px;
+  background: linear-gradient(160deg, var(--gold-top), var(--gold-bottom));
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2c1 5.2 3.8 8 9 9-5.2 1-8 3.8-9 9-1-5.2-3.8-8-9-9 5.2-1 8-3.8 9-9z'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+}
+
+/* The description is the main field: a larger text on a deep well, with a gold line at the
+   focus. */
+.ai-dialog .text-area {
+  min-height: 104px;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 22px;
+  border-radius: 12px;
+  background:
+    radial-gradient(120% 90px at 0% 0%, rgba(231, 180, 90, 0.07), transparent 70%), var(--well);
+}
+
+/* The ideas of the dialog: small buttons that write a description. */
 .ideas {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
+  margin-top: 3px;
 }
 
 .ideas-label {
-  font-size: 12px;
+  margin-right: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-dim);
-  margin-right: 2px;
 }
 
 .idea {
   min-width: 0;
-  min-height: 26px;
-  padding: 0 10px;
+  min-height: 28px;
+  padding: 0 12px;
   border-radius: 999px;
-  border: 1px solid var(--line);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
   font-size: 12px;
-  color: var(--text-dim);
+  font-weight: 500;
+  color: var(--text);
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s,
+    color 0.15s,
+    transform 0.15s var(--ease);
 }
 
 .idea:hover {
-  color: var(--text);
-  border-color: rgba(231, 180, 90, 0.6);
+  background: var(--gold-tint);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
+  color: #fbe9c4;
+  transform: translateY(-1px);
 }
 
 .idea[disabled],
+.length-option[disabled],
 .segmented button[disabled] {
   cursor: default;
-  opacity: 0.6;
+  opacity: 0.55;
+  transform: none;
+}
+
+/* The lengths: four buttons with a name and the bars. The selected one has the gold light. */
+.lengths {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.length-option {
+  display: grid;
+  justify-items: start;
+  gap: 2px;
+  min-width: 0;
+  min-height: 54px;
+  padding: 9px 12px;
+  text-align: left;
+  border-radius: 11px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+  transition:
+    background-color 0.15s,
+    box-shadow 0.15s;
+}
+
+.length-option strong {
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.length-option small {
+  font-size: 12px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.length-option:hover {
+  background: var(--surface-hover);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+
+.length-option[aria-pressed='true'] {
+  background:
+    radial-gradient(120% 120% at 0% 0%, rgba(244, 207, 134, 0.26), transparent 62%),
+    rgba(231, 180, 90, 0.08);
+  box-shadow:
+    inset 0 0 0 1.5px var(--accent),
+    0 6px 18px -10px var(--gold-glow);
+  color: #fbe9c4;
+}
+
+.length-option[aria-pressed='true'] small {
+  color: var(--accent);
+}
+
+/* The end of the dialog: the key line at the left, and "Make music" at the right. */
+.ai-foot {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-faint);
+}
+
+.ai-foot .key-line {
+  flex: 1;
+}
+
+.ai-foot .button-primary {
+  min-height: 40px;
+  padding: 0 18px;
+  font-size: 14px;
 }
 
 .chip {
@@ -100,14 +236,15 @@
   color: var(--accent);
 }
 
-/* The progress of an AI request. */
+/* The progress of an AI request: a box in gold light with the text, "Stop", and the bar. */
 .progress {
   display: grid;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-button);
-  background: rgba(255, 240, 220, 0.03);
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background:
+    radial-gradient(120% 140% at 0% 0%, rgba(244, 207, 134, 0.14), transparent 60%), var(--surface);
+  box-shadow: inset 0 0 0 1px var(--gold-line);
 }
 
 .progress[hidden] {
@@ -115,9 +252,9 @@
 }
 
 .progress-bar {
-  height: 3px;
+  height: 4px;
   border-radius: 2px;
-  background: var(--track);
+  background: rgba(255, 240, 220, 0.12);
   overflow: hidden;
 }
 
@@ -125,7 +262,9 @@
   display: block;
   width: 40%;
   height: 100%;
-  background: var(--accent);
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--gold-bottom), var(--gold-top));
+  box-shadow: 0 0 10px var(--gold-glow);
   animation: ai-progress 1.6s ease-in-out infinite alternate;
 }
 
@@ -143,6 +282,7 @@
 .progress-bar.known span {
   animation: none;
   translate: none;
+  min-width: 4px;
   transition: width 0.3s ease-out;
 }
 
@@ -151,19 +291,66 @@
   align-items: center;
   gap: 12px;
   font-size: 13px;
+  font-weight: 500;
 }
 
 .progress-row .spacer {
   flex: 1;
 }
 
+/* Five bars move beside the text while the AI works, as the level meter of a row does. */
+.working {
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 18px;
+  height: 14px;
+}
+
+.working span {
+  flex: 1;
+  height: 100%;
+  border-radius: 1px;
+  background: var(--accent);
+  transform-origin: bottom;
+  animation: working 0.9s ease-in-out infinite alternate;
+}
+
+.working span:nth-child(2) {
+  animation-delay: -0.35s;
+}
+
+.working span:nth-child(3) {
+  animation-delay: -0.7s;
+}
+
+.working span:nth-child(4) {
+  animation-delay: -0.2s;
+}
+
+.working span:nth-child(5) {
+  animation-delay: -0.55s;
+}
+
+@keyframes working {
+  from {
+    transform: scaleY(0.25);
+  }
+
+  to {
+    transform: scaleY(1);
+  }
+}
+
 /* One service in the dialog "AI keys". */
 .key-row {
   display: grid;
-  gap: 8px;
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-button);
+  gap: 10px;
+  padding: 14px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
 }
 
 .key-row .key-head {
@@ -172,7 +359,7 @@
   justify-content: space-between;
   gap: 8px;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .key-row .key-state {
@@ -629,6 +816,24 @@ body:has(.editor:not([hidden])) :is(.sheet, .note-lights) {
     padding: 0 14px;
     font-size: 13px;
   }
+
+  .select {
+    height: 44px;
+    font-size: 16px;
+  }
+
+  .lengths {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .ai-foot {
+    flex-wrap: wrap;
+  }
+
+  .ai-foot .button-primary {
+    flex: 1 1 100%;
+    min-height: 46px;
+  }
 }
 
 @media (max-width: 699px) {
@@ -694,7 +899,8 @@ body:has(.editor:not([hidden])) :is(.sheet, .note-lights) {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .progress-bar span {
+  .progress-bar span,
+  .working span {
     animation: none;
   }
 }
