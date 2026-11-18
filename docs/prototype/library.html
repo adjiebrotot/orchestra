@@ -14,11 +14,6 @@
   abcjs gives its SVG (add_classes), so that the colors of the CSS match the app.
   A dialog of the app is a native <dialog> (ModalDialog of src/ui/modal-dialog.ts). The prototype
   shows the same box as a <div class="modal"> with a backdrop.
-
-  The look of the library screens comes from the style sheets of the app, which this page links
-  after its own rules: src/library/library.css and src/library/editor/editor.css. Thus the
-  prototype shows the look of the app with no second copy of its values. Open the page from the
-  repository, or at /docs/prototype/library.html of the dev server.
 -->
 <style>
   :root {
@@ -524,17 +519,6 @@
     .idea { min-height: 44px; padding: 0 14px; font-size: 13px; }
   }
 </style>
-<link rel="stylesheet" href="../../src/library/library.css">
-<link rel="stylesheet" href="../../src/library/editor/editor.css">
-<style>
-  /* The rules of the prototype that stand after the style sheets of the app. A dialog of the
-     prototype is a box in the middle of the page, so the top edge rule of the dialog "Share"
-     does not apply, and the editor of the prototype keeps its own place. */
-  .share-dialog { margin-top: 0; }
-  .modal { width: min(560px, calc(100vw - 32px)); }
-  .modal.wide { width: min(520px, calc(100vw - 32px)); }
-  .list-status { animation: none; }
-</style>
 </head>
 <body>
 <div class="stage" role="img" aria-label="An orchestra of animals on a stage"></div>
@@ -618,7 +602,7 @@
     </button>
   </div>
 
-  <div class="tab-panel library" role="tabpanel" aria-label="Music">
+  <div class="tab-panel" role="tabpanel" aria-label="Music">
     <!-- The switch between the demo list, the list "Discover", and the library. -->
     <div class="segmented music-switch" role="group" aria-label="Music list">
       <button type="button" aria-pressed="false">Demos</button>
@@ -632,19 +616,18 @@
       <input class="text-input" type="search" placeholder="Search Discover" aria-label="Search Discover">
     </div>
     <ul class="list" aria-label="Discover" data-show="discover report">
-      <li class="library-row">
+      <li class="piece">
         <button type="button" class="demo" aria-current="true"
                 aria-label="Morning Walk, Example · Shared by Fox, 48 seconds">
-          <span class="cover" aria-hidden="true" style="--cover-light:350;--cover-dark:312"><svg class="note" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/></svg><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span class="meter" aria-hidden="true"><span style="transform:scaleY(.4)"></span><span style="transform:scaleY(.8)"></span><span style="transform:scaleY(.55)"></span><span style="transform:scaleY(1)"></span><span style="transform:scaleY(.7)"></span><span style="transform:scaleY(.35)"></span><span style="transform:scaleY(.6)"></span><span style="transform:scaleY(.25)"></span><span style="transform:scaleY(.15)"></span></span></span>
           <span class="name">Morning Walk</span>
           <small>Example · Shared by Fox</small>
+          <span class="meter" aria-hidden="true"><span style="transform:scaleY(.4)"></span><span style="transform:scaleY(.8)"></span><span style="transform:scaleY(.55)"></span><span style="transform:scaleY(1)"></span><span style="transform:scaleY(.7)"></span><span style="transform:scaleY(.35)"></span><span style="transform:scaleY(.6)"></span><span style="transform:scaleY(.25)"></span><span style="transform:scaleY(.15)"></span></span>
           <span class="length">0:48</span>
         </button>
         <button type="button" class="more" aria-label="More actions for Morning Walk" aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
       </li>
-      <li class="library-row">
+      <li class="piece">
         <button type="button" class="demo" aria-label="Winter dance, Shared by Bear, 2 minutes 10 seconds">
-          <span class="cover" aria-hidden="true" style="--cover-light:205;--cover-dark:172"><svg class="note" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/></svg><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
           <span class="name">Winter dance</span>
           <small>Shared by Bear</small>
           <span class="length">2:10</span>
@@ -652,9 +635,8 @@
         <!-- The row menu of "Discover" has "Copy link", and "Report" for a piece of a different user. -->
         <button type="button" class="more" aria-label="More actions for Winter dance" aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
       </li>
-      <li class="library-row">
+      <li class="piece">
         <button type="button" class="demo" aria-label="Canon for three flutes, 1 minute 32 seconds">
-          <span class="cover" aria-hidden="true" style="--cover-light:262;--cover-dark:222"><svg class="note" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/></svg><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
           <span class="name">Canon for three flutes</span>
           <small></small>
           <span class="length">1:32</span>
@@ -665,8 +647,8 @@
     <div class="more-row" data-show="discover report"><button type="button" class="button-line">Show more</button></div>
 
     <!-- Signed out. -->
-    <div class="empty signed-out" data-show="signed-out sign-in">
-      <span class="emblem" aria-hidden="true"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="4.8" cy="10.6" rx="2.1" ry="2.7" transform="rotate(-24 4.8 10.6)"/><ellipse cx="9.3" cy="5.6" rx="2.2" ry="2.9" transform="rotate(-8 9.3 5.6)"/><ellipse cx="14.7" cy="5.6" rx="2.2" ry="2.9" transform="rotate(8 14.7 5.6)"/><ellipse cx="19.2" cy="10.6" rx="2.1" ry="2.7" transform="rotate(24 19.2 10.6)"/><path d="M12 11.6c-3.4 0-6.6 3.7-6.6 6.6 0 1.9 1.5 3 3.2 3 1.4 0 2.3-.7 3.4-.7s2 .7 3.4.7c1.7 0 3.2-1.1 3.2-3 0-2.9-3.2-6.6-6.6-6.6z"/></svg></span>
+    <div class="empty" data-show="signed-out sign-in">
+      <svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="4.8" cy="10.6" rx="2.1" ry="2.7" transform="rotate(-24 4.8 10.6)"/><ellipse cx="9.3" cy="5.6" rx="2.2" ry="2.9" transform="rotate(-8 9.3 5.6)"/><ellipse cx="14.7" cy="5.6" rx="2.2" ry="2.9" transform="rotate(8 14.7 5.6)"/><ellipse cx="19.2" cy="10.6" rx="2.1" ry="2.7" transform="rotate(24 19.2 10.6)"/><path d="M12 11.6c-3.4 0-6.6 3.7-6.6 6.6 0 1.9 1.5 3 3.2 3 1.4 0 2.3-.7 3.4-.7s2 .7 3.4.7c1.7 0 3.2-1.1 3.2-3 0-2.9-3.2-6.6-6.6-6.6z"/></svg>
       <h3>Your library</h3>
       <p>Sign in to keep your music in one place.</p>
       <ul class="uses">
@@ -688,22 +670,10 @@
       </button>
     </div>
 
-    <!-- The two ways to add music stand above the list as two tiles. The tile of the AI has the
-         gold light. -->
+    <!-- The two ways to add music stand above the list. -->
     <div class="create" data-hide="signed-out sign-in discover report">
-      <button type="button" class="action-tile gold" aria-haspopup="dialog">
-        <span class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.9 4.4 3.1 6.6 7.5 7.5-4.4.9-6.6 3.1-7.5 7.5-.9-4.4-3.1-6.6-7.5-7.5C8.9 9.6 11.1 7.4 12 3z"/></svg></span>
-        <span class="tile-text">Make music with AI</span>
-      </button>
-      <button type="button" class="action-tile">
-        <span class="tile-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14"/></svg></span>
-        <span class="tile-text">Upload a MIDI file</span>
-      </button>
-    </div>
-
-    <!-- The line above the list: its name, and the count of the pieces. -->
-    <div class="list-head" data-hide="signed-out sign-in discover report empty">
-      <span>Your music</span><span class="count">3 of 100</span>
+      <button type="button" class="button-primary" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.9 4.4 3.1 6.6 7.5 7.5-4.4.9-6.6 3.1-7.5 7.5-.9-4.4-3.1-6.6-7.5-7.5C8.9 9.6 11.1 7.4 12 3z"/></svg>Make music with AI</button>
+      <button type="button" class="button-line"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V5M7.5 9.5L12 5l4.5 4.5M5 19h14"/></svg>Upload a MIDI file</button>
     </div>
 
     <!-- A library with 6 or more pieces shows the search field. -->
@@ -714,44 +684,41 @@
 
     <!-- Signed in, with no piece. -->
     <div class="empty" data-show="empty">
-      <span class="emblem" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/></svg></span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/></svg>
       <p class="strong">Your library is empty.</p>
       <p>Make music with AI, or upload a MIDI file. Your music then shows here.</p>
     </div>
 
     <!-- Signed in: the pieces. The newest change comes first. -->
     <ul class="list" aria-label="Library" data-hide="signed-out sign-in empty discover report">
-      <li class="library-row uploading" data-show="upload">
+      <li class="piece uploading" data-show="upload">
         <button type="button" class="demo" aria-busy="true" disabled>
-          <span class="cover" aria-hidden="true" style="--cover-light:38;--cover-dark:18"><svg class="note" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/></svg><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
           <span class="name">Uploading sonata-in-c.mid</span>
           <small>Private</small>
         </button>
       </li>
       <!-- The second line gives the state and the date of the last change. -->
-      <li class="library-row">
+      <li class="piece">
         <button type="button" class="demo" aria-current="true"
                 aria-label="Morning Walk, In Discover, Today, 48 seconds">
-          <span class="cover" aria-hidden="true" style="--cover-light:22;--cover-dark:352"><svg class="note" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/></svg><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg><span class="meter" aria-hidden="true"><span style="transform:scaleY(.4)"></span><span style="transform:scaleY(.8)"></span><span style="transform:scaleY(.55)"></span><span style="transform:scaleY(1)"></span><span style="transform:scaleY(.7)"></span><span style="transform:scaleY(.35)"></span><span style="transform:scaleY(.6)"></span><span style="transform:scaleY(.25)"></span><span style="transform:scaleY(.15)"></span></span></span>
           <span class="name">Morning Walk</span>
           <small><span class="state shared"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.3 2.5 13.7 0 16M12 4c-2.5 2.3-2.5 13.7 0 16"/></svg>In Discover</span> · Today</small>
+          <span class="meter" aria-hidden="true"><span style="transform:scaleY(.4)"></span><span style="transform:scaleY(.8)"></span><span style="transform:scaleY(.55)"></span><span style="transform:scaleY(1)"></span><span style="transform:scaleY(.7)"></span><span style="transform:scaleY(.35)"></span><span style="transform:scaleY(.6)"></span><span style="transform:scaleY(.25)"></span><span style="transform:scaleY(.15)"></span></span>
           <span class="length">0:48</span>
         </button>
         <button type="button" class="more row-menu-button" aria-label="More actions for Morning Walk"
                 aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
       </li>
-      <li class="library-row">
+      <li class="piece">
         <button type="button" class="demo" aria-label="Sonata in C, Private, Yesterday, 3 minutes 20 seconds">
-          <span class="cover" aria-hidden="true" style="--cover-light:318;--cover-dark:268"><svg class="note" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/></svg><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
           <span class="name">Sonata in C</span>
           <small><span class="state"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>Private</span> · Yesterday</small>
           <span class="length">3:20</span>
         </button>
         <button type="button" class="more" aria-label="More actions for Sonata in C" aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
       </li>
-      <li class="library-row">
+      <li class="piece">
         <button type="button" class="demo" aria-label="Rain on the pond, Public, 3 days ago, 1 minute 4 seconds">
-          <span class="cover" aria-hidden="true" style="--cover-light:165;--cover-dark:96"><svg class="note" viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/></svg><svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg></span>
           <span class="name">Rain on the pond</span>
           <small><span class="state shared"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.3 2.5 13.7 0 16M12 4c-2.5 2.3-2.5 13.7 0 16"/></svg>Public</span> · 3 days ago</small>
           <span class="length">1:04</span>
@@ -761,11 +728,11 @@
     </ul>
 
     <!-- The status line shows the result of "Copy link" for 4 s. The foot tells where an uploaded
-         file goes. -->
-    <p class="list-status" role="status" data-show="row-menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span>The link is copied.</span></p>
+         file goes, with the count of the pieces. -->
+    <p class="list-status" role="status" data-show="row-menu">The link is copied.</p>
     <p class="hint foot" data-hide="signed-out sign-in discover report">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg>
       <span>An uploaded file goes to the server. Your music stays private until you share it.</span>
+      <span class="count">3 of 100</span>
     </p>
   </div>
 </aside>
@@ -802,7 +769,7 @@
 <div class="backdrop" data-show="sign-in share-private share rename report delete ai-create ai-keys"></div>
 
 <!-- The sign-in dialog (design 10.2). A provider that the server does not have shows no button. -->
-<div class="modal library-dialog sign-in-dialog" role="dialog" aria-modal="true" aria-labelledby="sign-in-heading" data-show="sign-in">
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="sign-in-heading" data-show="sign-in">
   <div class="modal-header">
     <h2 id="sign-in-heading">Sign in</h2>
     <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -810,7 +777,6 @@
   <div class="modal-body">
     <!-- The first line tells why the user signs in. The other lines: "Sign in to make music with
          AI.", "Sign in to save this file to your library.", and "Sign in to report this music." -->
-    <span class="emblem" aria-hidden="true"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="4.8" cy="10.6" rx="2.1" ry="2.7" transform="rotate(-24 4.8 10.6)"/><ellipse cx="9.3" cy="5.6" rx="2.2" ry="2.9" transform="rotate(-8 9.3 5.6)"/><ellipse cx="14.7" cy="5.6" rx="2.2" ry="2.9" transform="rotate(8 14.7 5.6)"/><ellipse cx="19.2" cy="10.6" rx="2.1" ry="2.7" transform="rotate(24 19.2 10.6)"/><path d="M12 11.6c-3.4 0-6.6 3.7-6.6 6.6 0 1.9 1.5 3 3.2 3 1.4 0 2.3-.7 3.4-.7s2 .7 3.4.7c1.7 0 3.2-1.1 3.2-3 0-2.9-3.2-6.6-6.6-6.6z"/></svg></span>
     <p class="lead">Sign in to make music with AI, to save your MIDI files, and to share your music.</p>
     <button type="button" class="provider">
       <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z"/></svg>
@@ -823,17 +789,15 @@
     <p>No account yet? The first sign-in makes one.</p>
     <!-- Only a local server shows this part (design 10.7). -->
     <div class="rule-text">Local server</div>
-    <div class="dev-row">
-      <button type="button" class="provider dev">Dev sign-in: Fox</button>
-      <button type="button" class="provider dev">Dev sign-in: Bear</button>
-    </div>
+    <button type="button" class="provider dev">Dev sign-in: Fox</button>
+    <button type="button" class="provider dev">Dev sign-in: Bear</button>
     <p>Only a local server shows the dev sign-in.</p>
-    <p class="fine-print">The sign-in sets a cookie for your session. Read the <a href="#">privacy page</a>.</p>
+    <p>The sign-in sets a cookie for your session. Read the <a href="#">privacy page</a>.</p>
   </div>
 </div>
 
 <!-- The dialog "Share" of a private piece (design 10.2): the state, the checkbox, and "Make public". -->
-<div class="modal wide library-dialog share-dialog" role="dialog" aria-modal="true" aria-labelledby="share-private-heading" data-show="share-private">
+<div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="share-private-heading" data-show="share-private">
   <div class="modal-header">
     <h2 id="share-private-heading">Share</h2>
     <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -853,13 +817,13 @@
 
 <!-- The dialog "Share" of a public piece: the link, "Show in Discover", the public name, the share
      image, and "Make private". -->
-<div class="modal wide library-dialog share-dialog is-public" role="dialog" aria-modal="true" aria-labelledby="share-heading" data-show="share">
+<div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="share-heading" data-show="share">
   <div class="modal-header">
     <h2 id="share-heading">Share</h2>
     <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
   </div>
   <div class="modal-body">
-    <div class="share-state">
+    <div class="share-state is-public">
       <span class="state-icon" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M4 12h16M12 4c2.5 2.3 2.5 13.7 0 16M12 4c-2.5 2.3-2.5 13.7 0 16"/></svg></span>
       <p class="state-text" aria-live="polite"><strong>Public</strong><span>Each person with the link can open this music.</span></p>
     </div>
@@ -872,11 +836,8 @@
       <span class="status-text" role="status">The link is copied.</span>
     </div>
     <div class="field">
-      <!-- A checkbox with the role switch, because it acts at once. -->
-      <label class="switch-row">
-        <span class="switch-text"><strong>Show in Discover</strong><small>The list Discover shows this music to each visitor.</small></span>
-        <input class="switch" type="checkbox" role="switch" checked>
-      </label>
+      <label class="check"><input type="checkbox" checked> Show in Discover</label>
+      <p>The list Discover shows this music to each visitor.</p>
     </div>
     <div class="field">
       <label for="public-name">Public name (optional)</label>
@@ -900,7 +861,7 @@
 </div>
 
 <!-- The dialog "Rename" (design 10.2): the title and the composer. Enter saves. -->
-<div class="modal library-dialog" role="dialog" aria-modal="true" aria-labelledby="rename-heading" data-show="rename">
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="rename-heading" data-show="rename">
   <div class="modal-header">
     <h2 id="rename-heading">Rename</h2>
     <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -924,7 +885,7 @@
 </div>
 
 <!-- The dialog "Report this music" (design 10.2, 10.8): one fixed reason, and no free text. -->
-<div class="modal library-dialog" role="dialog" aria-modal="true" aria-labelledby="report-heading" data-show="report">
+<div class="modal" role="dialog" aria-modal="true" aria-labelledby="report-heading" data-show="report">
   <div class="modal-header">
     <h2 id="report-heading">Report this music</h2>
     <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -945,7 +906,7 @@
 </div>
 
 <!-- A dialog that deletes: the red button, and "Cancel". -->
-<div class="modal library-dialog" role="alertdialog" aria-modal="true" aria-labelledby="delete-heading" data-show="delete">
+<div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-heading" data-show="delete">
   <div class="modal-header">
     <h2 id="delete-heading">Delete</h2>
     <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -961,7 +922,7 @@
 
 <!-- The dialog "Make music with AI" (design 11.8), during a run. It opens from the first screen,
      the tab "Music", and the library. -->
-<div class="modal wide library-dialog ai-dialog" role="dialog" aria-modal="true" aria-labelledby="ai-heading" data-show="ai-create">
+<div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="ai-heading" data-show="ai-create">
   <div class="modal-header">
     <h2 id="ai-heading">Make music with AI</h2>
     <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -982,45 +943,38 @@
     </div>
     <div class="field">
       <span class="label" id="ai-length">Length</span>
-      <!-- Four buttons with the name and the bars. The help line gives the time. -->
-      <div class="lengths" role="group" aria-labelledby="ai-length">
-        <button type="button" class="length-option" aria-pressed="false" disabled><strong>Short</strong><small>8 bars</small></button>
-        <button type="button" class="length-option" aria-pressed="true" disabled><strong>Medium</strong><small>16 bars</small></button>
-        <button type="button" class="length-option" aria-pressed="false" disabled><strong>Long</strong><small>32 bars</small></button>
-        <button type="button" class="length-option" aria-pressed="false" disabled><strong>Very long</strong><small>64 bars</small></button>
+      <div class="segmented" role="group" aria-labelledby="ai-length">
+        <button type="button" aria-pressed="false" disabled>Short</button>
+        <button type="button" aria-pressed="true" disabled>Medium</button>
+        <button type="button" aria-pressed="false" disabled>Long</button>
+        <button type="button" aria-pressed="false" disabled>Very long</button>
       </div>
-      <p aria-live="polite">About 30 seconds of music.</p>
+      <p aria-live="polite">16 bars, about 30 seconds.</p>
     </div>
     <!-- Only a key of the user shows the field "AI model". -->
-    <!-- The end of the dialog: the key line, and "Make music" before a run. The other texts of
-         the key line: "Uses your key of Vercel AI Gateway." with the link "AI keys", "You used
-         the free requests of today. Add your own key to make more music.", and "Add an API key
-         to use the AI." -->
-    <div class="ai-foot">
-      <p class="hint key-line">Free requests left today: 4. <a href="#">Use your own key</a></p>
-      <!-- Before a run:
-      <div class="modal-actions"><button type="button" class="button-primary">Make music</button></div>
-      -->
-    </div>
-    <!-- During a run, the fields are off, and the progress replaces the button "Make music".
-         Five bars move beside the text, and the bar shows the part of the bars that the AI
-         wrote. -->
+    <!-- The key line. The other texts: "Uses your key of Vercel AI Gateway." with the link "AI
+         keys", "You used the free requests of today. Add your own key to make more music.", and
+         "Add an API key to use the AI." -->
+    <p class="hint">Free requests left today: 4. <a href="#">Use your own key</a></p>
+    <!-- During a run, the fields are off, and the progress replaces the button "Make music". The
+         bar shows the part of the bars that the AI wrote. -->
     <div class="progress" role="status">
+      <div class="progress-bar" aria-hidden="true"><span></span></div>
       <div class="progress-row">
-        <span class="working" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
         <span class="spacer">The AI writes the music: 7 bars</span>
         <button type="button" class="button-line">Stop</button>
       </div>
-      <div class="progress-bar known" aria-hidden="true"><span style="width: 44%"></span></div>
       <p class="hint">This can take one minute. The music plays when it is ready.</p>
     </div>
-    <!-- An empty description shows "Describe the music first." in a .form-error above the foot.
-         After a failure, the text of design 11.8 shows there. -->
+    <!-- Before a run:
+    <div class="modal-actions"><button type="button" class="button-primary">Make music</button></div>
+    An empty description shows "Describe the music first." in a .form-error above the key line.
+    After a failure, the text of design 11.8 shows there. -->
   </div>
 </div>
 
 <!-- The dialog "AI keys" (design 11.8). The page never gets a stored key back. -->
-<div class="modal wide library-dialog" role="dialog" aria-modal="true" aria-labelledby="keys-heading" data-show="ai-keys">
+<div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="keys-heading" data-show="ai-keys">
   <div class="modal-header">
     <h2 id="keys-heading">AI keys</h2>
     <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
