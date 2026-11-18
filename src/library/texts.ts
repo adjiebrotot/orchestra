@@ -29,7 +29,6 @@ export const LIBRARY_TEXTS = {
   upload: 'Upload a MIDI file',
   uploadHint: 'An uploaded file goes to the server. Your music stays private until you share it.',
   search: 'Search your library',
-  yourMusic: 'Your music',
   private: 'Private',
   public: 'Public',
   inDiscover: 'In Discover',

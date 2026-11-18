@@ -716,20 +716,18 @@ of a full library (10.2).
   of the line opens the dialog "AI keys". Its text is "Use your own key" for a user with no key,
   because "AI keys" tells a new user nothing (`showKeyLine()`).
 - **Make music with AI.** The dialog opens from the first screen, the tab "Music", and the
-  library (10.2). A gold sparkle stands before its heading. It has the text field "Describe the
-  music", the ideas, "Length", and one row at its end with the key line and "Make music".
+  library (10.2). It has the text field "Describe the music", the ideas, "Length", the key line,
+  and "Make music".
   - **Ideas.** Four small buttons write a description into the text field (`AI_IDEAS`), so that
     a user with no idea starts with one click and then changes the text.
-  - **Length.** Four buttons, each with a name and the bars, "Medium" first (`LENGTH_TEXTS`).
-    The selected button has the gold light. A help line gives the time of the selection,
-    because most users do not count in bars. On a phone, the buttons stand in two rows.
+  - **Length.** A segmented control of four names, "Medium" first (`LENGTH_TEXTS`). A help line
+    gives the bars and the time of the selection, because most users do not count in bars.
   - **Model.** A key of the user adds "AI model" with the models of `ServerConfig.ai`.
   - **Send.** "Make music", or Ctrl or Cmd with Enter in the text field. An empty description
     shows "Describe the music first." and keeps the focus in the field.
-  - **Run.** The fields are off. The progress and "Stop" take the place of the button, in a box
-    with the gold light. Five small bars move beside the text. The bar shows the part of the
-    bars that the AI wrote, from the `bars` of the status events, and it moves with no known
-    part during a repair. One line tells that the run can take one minute.
+  - **Run.** The fields are off. The progress and "Stop" take the place of the button. The bar
+    shows the part of the bars that the AI wrote, from the `bars` of the status events, and it
+    moves with no known part during a repair. One line tells that the run can take one minute.
     A close of the dialog also stops the request.
   - **End.** The dialog closes, the new piece plays, and the tab "Music" shows its row in
     "Library". A failure shows its text in the dialog, and the description stays.
@@ -749,8 +747,7 @@ of a full library (10.2).
 | Dialog | Make music with AI / Describe the music / Ideas / Length / AI model / Make music / Stop |
 | Example in the text field | A happy waltz for flute, two violins, and cello |
 | Ideas | Happy waltz / Sad piano / Brass march / Lullaby |
-| Lengths, the buttons | Short, 8 bars / Medium, 16 bars / Long, 32 bars / Very long, 64 bars |
-| Lengths, the help line | About 15 seconds of music. / About 30 seconds of music. / About 1 minute of music. / About 2 minutes of music. The AI needs more time for it. |
+| Lengths | Short: 8 bars, about 15 seconds. / Medium: 16 bars, about 30 seconds. / Long: 32 bars, about 1 minute. / Very long: 64 bars, about 2 minutes. The AI needs more time for it. |
 | An empty description | Describe the music first. |
 | Key line | Uses your key of {service}. / Free requests left today: {n}. / You used the free requests of today. Add your own key to make more music. / Add an API key to use the AI. |
 | Key line, the link | AI keys / Use your own key |

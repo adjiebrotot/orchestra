@@ -2,7 +2,6 @@ import { createButton, createElement, setAttribute, setText } from '../ui/dom.ts
 import { DISCOVER } from './api.ts';
 import type { DiscoverPiece } from './api.ts';
 import { listDiscover } from './client.ts';
-import { coverTile, emblem } from './cover.ts';
 import { textButton } from './dialogs.ts';
 import type { LibraryHost } from './host.ts';
 import { libraryIcon } from './icons.ts';
@@ -131,12 +130,7 @@ export class DiscoverPanel {
     this.#retry.addEventListener('click', () => {
       this.#load(false, true).catch(reportError);
     });
-    this.#notice.append(
-      emblem(libraryIcon('globe')),
-      this.#noticeText,
-      this.#noticeHelp,
-      this.#retry,
-    );
+    this.#notice.append(libraryIcon('globe'), this.#noticeText, this.#noticeHelp, this.#retry);
 
     this.#list = createElement('ul', 'list');
     this.#list.setAttribute('aria-label', 'Discover');
@@ -214,7 +208,7 @@ export class DiscoverPanel {
       }
     }
     if (id !== null && takesMeter) {
-      this.#rows.get(id)?.querySelector('.cover')?.append(this.#host.meter);
+      this.#rows.get(id)?.querySelector('.length')?.before(this.#host.meter);
     }
   }
 
@@ -301,7 +295,7 @@ export class DiscoverPanel {
    */
   #createRow(piece: DiscoverPiece): HTMLLIElement {
     const { tools } = this.#host;
-    const item = createElement('li', 'library-row');
+    const item = createElement('li', 'piece');
     const line = sharedText(piece.composer, piece.sharedBy);
     const spoken = tools.spokenTime(piece.durationSec);
     const label = line ? `${piece.title}, ${line}, ${spoken}` : `${piece.title}, ${spoken}`;
@@ -309,7 +303,6 @@ export class DiscoverPanel {
     // A row with the focus gives Space to the page, as a row of the demo list does (design 2.4).
     row.dataset['focusKind'] = 'page';
     row.append(
-      coverTile(piece.id, tools),
       createElement('span', 'name', piece.title),
       createElement('small', '', line),
       createElement('span', 'length', tools.clockText(piece.durationSec)),

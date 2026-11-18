@@ -74,29 +74,9 @@ new rule (2.3).
 └──────────────────────────────────────┘   └───────────────────────────────────────┘
 ```
 
-**Each screen has one main action.** The main action has the gold light: "Sign in", "Make music
+**Each screen has one main action.** The main action is the gold button: "Sign in", "Make music
 with AI", "Make public", "Copy link", and "Save". A screen shows only the controls of its state,
 so a user does not read a control that cannot act.
-
-**Look.** The screens take the look of the hall: gold light on dark wood. `library.css` holds
-the values on the root, such as `--gold-top`, `--gold-bottom`, `--surface`, and `--well`.
-
-- **Main button.** A gold gradient with a light top edge and a soft gold shadow
-  (`.button-primary`). A plain button stands on a quiet surface (`.button-line`).
-- **Dialogs.** The light of the hall falls on the top of each dialog, as a soft gold gradient.
-  The heading has the serif of the piece title (`--font-serif`). A dialog has a radius of 16 px.
-- **Emblem.** An icon in a gold disc with a soft light (`emblem()` of `library/cover.ts`). It
-  stands at the top of the sign-in dialog, of the signed-out library, and of an empty list.
-- **Cover tile.** Each row of the library and of "Discover" starts with a square of 36 px in two
-  colors (`coverTile()`). The colors come from the id of the piece (`COVER_HUES`), so a piece
-  keeps its look in each list. The tile shows a note, and a play mark while the pointer is on
-  the row. The tile of the piece on the stage has a gold ring and holds the level meter.
-- **Fields.** A text field is a dark well. At the focus, its line is gold with a soft ring. A
-  checkbox and a radio button are gold when they are on, and "Show in Discover" is a switch.
-- **Motion.** A dialog, a menu, and the status line come in with a short move. Reduced motion
-  turns the moves off.
-- **Row class.** A row has the class `library-row`. The class `piece` is a row of the credits
-  (2.8), and it gave the rows a dim title.
 
 **Music tab.** With accounts, the top of the tab has the switch "Demos", "Discover", and
 "Library", a segmented control of 2.8 (`MusicSwitch`). "Demos" shows the demo list, the file
@@ -105,26 +85,24 @@ button of 2.8, and the button "Make music with AI". "Discover" shows the public 
 `#library` opens the drawer at "Library".
 
 **Ways to the AI.** "Make music with AI" stands in three places: after "Select music" on the
-first screen (2.2), below the file button of "Demos", and at the top of the library. Each one shows
-the icon "sparkle", and the button of "Demos" has the gold light. Thus a visitor finds the AI
-before a sign-in. A window narrower than 462 px shows no button on the first screen, because a
-second line of buttons stands behind the bar.
+first screen (2.2), below the file button of "Demos", and at the top of the library. Thus a
+visitor finds the AI before a sign-in. A window narrower than 432 px shows no button on the first
+screen, because a second line of buttons stands behind the bar.
 
-**Library, signed out.** The emblem with the paw, the heading "Your library" in the serif, one
-line of text, the three uses of an account in a quiet box (`ACCOUNT_USES`), the button "Sign in",
-and the line "No account yet? The first sign-in makes one."
+**Library, signed out.** The heading "Your library", one line of text, the three uses of an
+account (`ACCOUNT_USES`), the button "Sign in", and the line "No account yet? The first sign-in
+makes one."
 
-**Sign-in dialog.** A modal dialog of 2.8, with its content in the middle. Below the emblem with
-the paw, its first line tells in the serif why the user signs in: the line of the library, or
-the line of the action that needs the account (`SIGN_IN_REASONS`). Then it has
+**Sign-in dialog.** A modal dialog of 2.8. Its first line tells why the user signs in: the line
+of the library, or the line of the action that needs the account (`SIGN_IN_REASONS`). Then it has
 one button for each provider that the server has (`ServerConfig.providers`): "Continue with
 Google" and "Continue with GitHub". Each button shows the mark of its provider. The GitHub mark
 of 2.8 has `--github-mark`. The Google "G" has its standard colors, as the brand rules of Google
 ask (`assets/google-g/README.md`). A sign-in also makes the account, so the dialog has no second
 form, and one line tells this. A click turns all buttons off and sends the browser to the
 provider. The provider sends the browser back to the same path with the hash `#library`. On a
-local server, the dialog also shows "Dev sign-in: Fox" and "Dev sign-in: Bear" in one row with a
-dashed line (10.7). The last line links to `/privacy`.
+local server, the dialog also shows "Dev sign-in: Fox" and "Dev sign-in: Bear" (10.7). The last
+line links to `/privacy`.
 
 **The action continues after the sign-in.** The sign-in dialog opens for one of four intents
 (`SignInIntent` of `library/intent.ts`): the library, "Make music with AI", "Save to the
@@ -140,15 +118,12 @@ because the page does not keep a file of the device.
 - **Account button.** The first row is one button: a disc with the first letter of the name, the
   name, and a chevron. It opens the account menu. The disc has no photo, because a photo of
   Google or GitHub loads from a different site (2.7).
-- **Create row.** "Make music with AI" (11.8) and "Upload a MIDI file" stand above the list as
-  two tiles, so that they show with no scroll for each length of the list. A tile has its icon
-  in a disc and its text below. The tile of the AI has the gold light.
-- **List head.** The line "Your music" in small capitals, with the count of the pieces, such as
-  "6 of 100".
+- **Create row.** "Make music with AI" (11.8), in gold, and "Upload a MIDI file" stand above the
+  list, so that they show with no scroll for each length of the list.
 - **Search.** A library with `SEARCH_MIN` or more pieces shows the field "Search your library".
   It keeps the rows whose title or composer holds the text. Escape clears the text.
-- **Rows.** A row has the cover tile, the title, a second line, and the length. The tile takes
-  the place of the meter column of a demo row (2.8). The second line gives the state and the date of the last
+- **Rows.** A row has the layout of a demo row (2.8): the title, a second line, the level meter of
+  the current row, and the length. The second line gives the state and the date of the last
   change: "Private · Today" or "In Discover · 3 days ago" (`changedText()`). A lock shows for
   "Private". A gold globe shows for "Public" and for "In Discover". A click plays the piece and
   writes its link into the address bar (10.3). The newest change comes first.
@@ -157,9 +132,10 @@ because the page does not keep a file of the device.
   "Delete" opens a dialog that names the piece.
 - **Rename.** A dialog with the fields "Title" and "Composer (optional)", "Cancel", and "Save".
   Enter saves. An uploaded file has no composer (10.6), so the owner writes it here.
-- **Foot.** One line with a lock tells that an uploaded file goes to the server.
+- **Foot.** One line tells that an uploaded file goes to the server, with the count of the
+  pieces, such as "6 of 100".
 - **Status line.** A polite live region above the foot shows the result of "Copy link" for
-  `STATUS_MS` (`StatusLine`): a pill with a gold check mark.
+  `STATUS_MS` (`StatusLine`).
 - **States.** The load shows "Loading your library". A failure shows its text with "Try again".
   An empty library shows two lines that name the two buttons. A search with no result shows
   "No music matches".
@@ -189,9 +165,8 @@ shows no link that other people cannot open.
 - **Link.** A read-only field and the gold button "Copy link" with the status line of 2.8. A
   touch device gets the share sheet of the system (`shareLink()`, 2.2). After "Make public", the
   focus is on "Copy link".
-- **Show in Discover.** A switch in a row with its name and its help line. It is a checkbox with
-  the role `switch`, because it acts at once. A status line tells the result. A change to
-  private also removes the piece from "Discover".
+- **Show in Discover.** The checkbox acts at once, and a status line tells the result. A change
+  to private also removes the piece from "Discover".
 - **Public name.** A text field. The name shows with each public piece of the user. With no
   name, a public piece shows no person. The account name of Google or GitHub is the real name of
   most users, so the app never shows it to a different person. A save shows "Saved".
@@ -208,8 +183,8 @@ code of the dialog "Share".
 **Discover.** The list shows the public pieces that their owners listed, the newest first
 (`DiscoverPanel` of `library/discover.ts`). Each visitor sees it, with no session.
 
-- **Rows.** A row has the cover tile, the title, the second title line of a link ("{composer} ·
-  Shared by {public name}", `sharedText()`), and the length. A click plays the piece and writes its link into the
+- **Rows.** A row has the title, the second title line of a link ("{composer} · Shared by {public
+  name}", `sharedText()`), and the length. A click plays the piece and writes its link into the
   address bar, as a link does.
 - **Search and pages.** The field "Search Discover" sends its text `SEARCH_DELAY_MS` after the
   last key. "Show more" adds the next page of `DISCOVER.pageSize` pieces.
@@ -229,9 +204,8 @@ composer. With a public name, it is "{composer} · Shared by {public name}", or 
 name}" with no composer. A link with no piece for this user shows the default demo and one
 message. The end card of a piece of a library shows only "Play again", as for a file (2.8).
 
-**Phone.** The lists are in the sheet of the drawer, and a selection closes the sheet (2.8). The
-sheet is short, so the two tiles are low with the icon beside the text, and the list head does
-not show. A dialog fills the width. Each control keeps 44 px. Each text field has a font of 16 px on a touch
+**Phone.** The lists are in the sheet of the drawer, and a selection closes the sheet (2.8). A
+dialog fills the width. Each control keeps 44 px. Each text field has a font of 16 px on a touch
 screen, because Safari on iOS zooms the page into a smaller font.
 
 **Keyboard and accessibility.**
@@ -259,9 +233,9 @@ list.
 - **Session.** The panel reads `/api/config` and `/api/me` when the chunk loads, and then the
   list. An answer `signed-out` to a later request shows "Your session ended. Sign in again." and
   the signed-out library.
-- **Meter.** The cover tile of the current row takes the level meter of the demo list
-  (`DemoList.meter`). A piece with a row in both lists shows the meter in the list that the tab
-  shows (`LibraryPanel.showView()`).
+- **Meter.** The current row takes the level meter of the demo list (`DemoList.meter`). A piece
+  with a row in both lists shows the meter in the list that the tab shows
+  (`LibraryPanel.showView()`).
 - **Save to the library.** The file that plays gives its bytes and its score, so the stage only
   takes the new title and the link. After the upload, the row "Your file" loses its button, and
   the tab "Music" shows "Library" with the focus on the new row (`LibraryHost.showSavedFile()`).
@@ -293,8 +267,7 @@ list.
 | Library, empty | Your library is empty. / Make music with AI, or upload a MIDI file. Your music then shows here. |
 | Library, the buttons | Make music with AI / Upload a MIDI file |
 | Library, the search | Search your library / No music matches "{text}". |
-| Library, the list head | Your music / {n} of 100 |
-| Library, the foot | An uploaded file goes to the server. Your music stays private until you share it. |
+| Library, the foot | An uploaded file goes to the server. Your music stays private until you share it. / {n} of 100 |
 | Second line of a row | {Private, Public, or In Discover} · {Today, Yesterday, {n} days ago, or the date} |
 | Row menu | Share / Copy link / Edit the score / Rename / Download the MIDI file / Delete |
 | Rename dialog | Rename / Title / Composer (optional) / Give the music a title. / Cancel / Save |

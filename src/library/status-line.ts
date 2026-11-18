@@ -1,27 +1,21 @@
 import { createElement, setText } from '../ui/dom.ts';
-import { libraryIcon } from './icons.ts';
 
 /** The time that a status stays, in milliseconds, as the status of "Copy link" (design 2.8). */
 const STATUS_MS = 4000;
 
 /**
  * A status line at the bottom of a list of the library (design 10.2): a polite live region that
- * shows the result of an action with no dialog, such as "Link copied", for a short time. A check
- * mark stands before the text.
+ * shows the result of an action with no dialog, such as "Link copied", for a short time.
  */
 export class StatusLine {
-  /** The line. It takes no room while its text is empty. */
+  /** The line. It takes no room while it is empty. */
   readonly element: HTMLElement;
-  /** The text of the line. */
-  readonly #text: HTMLElement;
   #timer: ReturnType<typeof setTimeout> | undefined;
 
   /** Creates the empty line. */
   constructor() {
     this.element = createElement('p', 'list-status');
     this.element.setAttribute('role', 'status');
-    this.#text = createElement('span', '');
-    this.element.append(libraryIcon('check'), this.#text);
   }
 
   /**
@@ -31,9 +25,9 @@ export class StatusLine {
    */
   show(text: string): void {
     clearTimeout(this.#timer);
-    setText(this.#text, text);
+    setText(this.element, text);
     this.#timer = setTimeout(() => {
-      setText(this.#text, '');
+      setText(this.element, '');
     }, STATUS_MS);
   }
 }

@@ -174,15 +174,12 @@ export class GenerateDialog {
     const lengthField = createElement('div', 'field');
     const lengthLabel = createElement('span', 'label', EDITOR_TEXTS.length);
     lengthLabel.id = 'ai-length';
-    const lengths = createElement('div', 'lengths');
+    const lengths = createElement('div', 'segmented');
     lengths.setAttribute('role', 'group');
     lengths.setAttribute('aria-labelledby', lengthLabel.id);
     for (const bars of AI_BAR_COUNTS) {
-      const button = createButton('length-option', '');
-      button.append(
-        createElement('strong', '', LENGTH_TEXTS[bars].label),
-        createElement('small', '', LENGTH_TEXTS[bars].bars),
-      );
+      const button = createButton('', '');
+      button.textContent = LENGTH_TEXTS[bars].label;
       button.addEventListener('click', () => {
         this.#showLength(bars);
       });
@@ -224,16 +221,10 @@ export class GenerateDialog {
     stop.addEventListener('click', () => {
       this.#run?.abort();
     });
-    // Five bars move beside the text while the AI works.
-    const bars = createElement('span', 'working');
-    bars.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < 5; i += 1) {
-      bars.append(createElement('span', ''));
-    }
-    progressRow.append(bars, this.#progressText, stop);
+    progressRow.append(this.#progressText, stop);
     this.#progress.append(
-      progressRow,
       this.#progressBar,
+      progressRow,
       createElement('p', 'hint', EDITOR_TEXTS.takesTime),
     );
 
@@ -241,9 +232,6 @@ export class GenerateDialog {
     this.#error.setAttribute('role', 'alert');
     this.#error.hidden = true;
 
-    // The key line and "Make music" stand in one row at the end of the dialog.
-    const foot = createElement('div', 'ai-foot');
-    foot.append(this.#keyLine.element, this.#actions);
     this.#dialog = libraryDialog(
       context.host.tools,
       'ai-dialog',
@@ -252,7 +240,8 @@ export class GenerateDialog {
       lengthField,
       this.#modelField,
       this.#error,
-      foot,
+      this.#keyLine.element,
+      this.#actions,
       this.#progress,
     );
     this.#dialog.element.classList.add('wide');
