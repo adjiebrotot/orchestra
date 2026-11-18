@@ -398,8 +398,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   opens the drawer at the demo list at start, so there the film button shows with no "Select
   music". ASD-STE100 has no verb "choose", so the buttons say "Select". With the server, "Make
   music with AI" is the last button of the line (10.2). The intro of `ui.css` has room for three
-  buttons in one line. A window narrower than 432 px shows no "Make music with AI"
-  here, because a second line stands behind the bar.
+  buttons in one line. The button has the icon "sparkle" before its text. A window narrower than
+  462 px shows no "Make music with AI" here, because a second line stands behind the bar.
   `index.html` holds the same load state as static HTML and the style sheets in its head (inline
   in the build, 7.2), so the first paint shows no unstyled page.
 - **Drawer**: a floating panel in `--panel-glass`, nearly opaque, so that its dim text keeps
@@ -419,7 +419,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   - **File button**: "Open a MIDI file", with the second line "From this device, or drop it on the
     page" ("From this device" on a touch screen). It stands below the demo list, because it also
     selects a piece. It does not say "Upload", because the file stays on the device. With the
-    server, the button "Make music with AI" stands below it, with the icon "sparkle" (10.2).
+    server, the button "Make music with AI" stands below it, with the icon "sparkle" and the
+    gold light of 10.2.
   - **Seats**: a row with a dot in the fur color, the seat name, the animal line, and the toggle
     buttons "Mute" and "Solo" ("Mute {name}", "Solo {name}"). Only a screen reader reads the source
     line. The dot is small and faint while its seat is silent, and full with a soft glow while it
