@@ -12,6 +12,7 @@ import {
 
 import type {
   AiProvider,
+  ReportReason,
   RevisionKind,
   RevisionOrigin,
   Visibility,
@@ -142,7 +143,8 @@ const bytea = customType<{ data: Uint8Array; driverData: Uint8Array }>({
 /**
  * The pieces of the libraries (design 10.5). `kind` and `duration_sec` copy the head revision, so
  * the list needs no join. The list of a user reads the index on the owner and the time of the
- * last change.
+ * last change. `listed_at` is the time when the owner put a public piece into the list "Discover",
+ * or null for a piece that the list does not show.
  */
 export const piece = pgTable(
   'piece',
@@ -159,10 +161,33 @@ export const piece = pgTable(
     durationSec: integer('duration_sec').notNull(),
     shareImage: bytea('share_image'),
     shareImageAt: time('share_image_at'),
+    listedAt: time('listed_at'),
     createdAt: time('created_at').notNull().defaultNow(),
     updatedAt: time('updated_at').notNull().defaultNow(),
   },
-  (table) => [index('piece_owner_updated_idx').on(table.ownerId, table.updatedAt)],
+  (table) => [
+    index('piece_owner_updated_idx').on(table.ownerId, table.updatedAt),
+    index('piece_listed_idx').on(table.listedAt),
+  ],
+);
+
+/**
+ * The reports of the public pieces (design 10.5, 10.8): one row for each piece and user. The list
+ * "Discover" hides a piece with `DISCOVER.hideReports` rows, and the admin tool reads the rows.
+ */
+export const report = pgTable(
+  'report',
+  {
+    pieceId: text('piece_id')
+      .notNull()
+      .references(() => piece.id, { onDelete: 'cascade' }),
+    reporterId: text('reporter_id')
+      .notNull()
+      .references(() => user.id, { onDelete: 'cascade' }),
+    reason: text('reason').$type<ReportReason>().notNull(),
+    createdAt: time('created_at').notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.pieceId, table.reporterId] })],
 );
 
 /**

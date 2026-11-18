@@ -27,6 +27,7 @@ const PIECE_UPDATE = z.strictObject({
   title: z.string().optional(),
   composer: z.string().optional(),
   visibility: z.enum(['private', 'public']).optional(),
+  listed: z.boolean().optional(),
 });
 
 /** The pattern of base64 text with its padding. */
@@ -46,6 +47,8 @@ interface PieceChange {
   composer?: string;
   /** The new visibility. */
   visibility?: 'private' | 'public';
+  /** The time when the list "Discover" got the piece, or `null` for a piece off the list. */
+  listedAt?: Date | null;
   /** The time of the change. */
   updatedAt: Date;
 }
@@ -66,6 +69,7 @@ export function pieceSummary(row: PieceRow): PieceSummary {
     revision: row.headNumber,
     durationSec: row.durationSec,
     hasShareImage: row.hasShareImage,
+    listed: row.listedAt !== null,
     updatedAt: row.updatedAt.toISOString(),
   };
 }
@@ -278,8 +282,9 @@ async function uploadPiece(c: Context<AppEnv>, db: Db): Promise<Response> {
 }
 
 /**
- * Handles `PATCH /api/pieces/:id` (design 10.6): the title, the composer, and the visibility. A
- * title loses its control characters and its outer spaces, and it must not be empty then.
+ * Handles `PATCH /api/pieces/:id` (design 10.6): the title, the composer, the visibility, and the
+ * place in the list "Discover". A title loses its control characters and its outer spaces, and it
+ * must not be empty then. A private piece is never listed.
  *
  * @param c The context of the request.
  * @param db The database.
@@ -315,6 +320,12 @@ async function updatePiece(c: Context<AppEnv>, db: Db): Promise<Response> {
   }
   if (body.value.visibility !== undefined) {
     change.visibility = body.value.visibility;
+  }
+  // Only a public piece stays in the list "Discover", and a listed piece keeps its place.
+  const visibility = change.visibility ?? owned.visibility;
+  const listed = visibility === 'public' && (body.value.listed ?? owned.listedAt !== null);
+  if (listed !== (owned.listedAt !== null)) {
+    change.listedAt = listed ? change.updatedAt : null;
   }
 
   const rows = await db

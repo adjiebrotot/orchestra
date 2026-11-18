@@ -54,6 +54,8 @@ export interface PieceSummary {
   durationSec: number;
   /** True if the piece has a share image (design 10.4). */
   hasShareImage: boolean;
+  /** True if the list "Discover" shows the piece. Only a public piece can be listed. */
+  listed: boolean;
   /** The time of the last change, in ISO 8601. */
   updatedAt: string;
 }
@@ -181,9 +183,57 @@ export interface PieceUpdate {
   title?: string;
   /** The new composer, or an empty text. */
   composer?: string;
-  /** The new visibility. */
+  /** The new visibility. A change to `private` also removes the piece from "Discover". */
   visibility?: Visibility;
+  /** True to show the piece in the list "Discover". The server keeps it only for a public piece. */
+  listed?: boolean;
 }
+
+/** One piece of the list "Discover": a public piece that its owner listed (design 10.6). */
+export interface DiscoverPiece {
+  /** The id of the link (design 10.3). */
+  id: string;
+  /** The title. */
+  title: string;
+  /** The composer, or an empty text. */
+  composer: string;
+  /** The length of the head in seconds. */
+  durationSec: number;
+  /** The public name of the owner, or `null`. */
+  sharedBy: string | null;
+  /** The time when the owner listed the piece, in ISO 8601. */
+  listedAt: string;
+}
+
+/** The answer of `GET /api/discover` (design 10.6). */
+export interface DiscoverList {
+  /** One page of the listed pieces, the newest first. */
+  pieces: DiscoverPiece[];
+  /** The value of the query `before` for the next page, or `null` at the end of the list. */
+  next: string | null;
+}
+
+/** The reasons of a report of a public piece (design 10.8). */
+export const REPORT_REASONS = ['rights', 'offensive', 'spam', 'other'] as const;
+
+/** One reason of a report. */
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+/** The body of `POST /api/pieces/:id/report` (design 10.6). */
+export interface PieceReport {
+  /** Why the user reports the piece. */
+  reason: ReportReason;
+}
+
+/** The values of the list "Discover" (design 10.6, 10.8). */
+export const DISCOVER = {
+  /** The number of pieces of one page. */
+  pageSize: 30,
+  /** The longest search text, in characters. */
+  queryChars: 60,
+  /** The number of reports of different users that hides a piece from the list. */
+  hideReports: 3,
+} as const;
 
 /** The answer of `GET /api/pieces/:id/score` and of the score route of a revision (design 10.6). */
 export interface ScoreAnswer {
