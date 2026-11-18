@@ -1,4 +1,9 @@
-import { INTRO_TEXT, SELECT_PIECE_TEXT, WATCH_FILM_TEXT } from '../app/play-control.ts';
+import {
+  INTRO_TEXT,
+  MAKE_MUSIC_TEXT,
+  SELECT_PIECE_TEXT,
+  WATCH_FILM_TEXT,
+} from '../app/play-control.ts';
 import type { ScreenBox } from '../shots/frame.ts';
 import { createButton, createElement, setAttribute, setText } from './dom.ts';
 import { createIcon, setIcon } from './icons.ts';
@@ -62,7 +67,8 @@ function createRingCircle(className: string): SVGCircleElement {
  * While the samples load, a ring around the button shows the progress, and a label below it shows
  * the load text. A polite live region reads the load text (2.8). Until the first play of the
  * session, a line tells what the app does, a text button starts the piece as a film, and a text
- * button opens the demo list.
+ * button opens the demo list. A build with the server adds the text button "Make music with AI"
+ * (10.2).
  */
 export class FirstScreen {
   readonly element: HTMLElement;
@@ -83,12 +89,15 @@ export class FirstScreen {
    *   mode.
    * @param focusAfterHide Gets the keyboard focus when the first screen hides with the keyboard
    *   focus in it.
+   * @param onMakeMusic The action of "Make music with AI" with its button, or `null` in a build
+   *   with no server.
    */
   constructor(
     onPlay: () => void,
     onSelectPiece: () => void,
     onWatchFilm: () => void,
     focusAfterHide: () => void,
+    onMakeMusic: ((button: HTMLButtonElement) => void) | null,
   ) {
     this.#focusAfterHide = focusAfterHide;
     this.element = createElement('div', 'first-screen');
@@ -117,6 +126,15 @@ export class FirstScreen {
     watchFilm.addEventListener('click', onWatchFilm);
     const actions = createElement('div', 'intro-actions');
     actions.append(watchFilm, selectPiece);
+    if (onMakeMusic) {
+      const makeMusic = createButton('select-piece make-music', '');
+      makeMusic.textContent = MAKE_MUSIC_TEXT;
+      makeMusic.setAttribute('aria-haspopup', 'dialog');
+      makeMusic.addEventListener('click', () => {
+        onMakeMusic(makeMusic);
+      });
+      actions.append(makeMusic);
+    }
     this.#intro.append(line, actions);
     this.element.append(button, this.#status, this.#intro);
   }

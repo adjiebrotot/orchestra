@@ -733,15 +733,17 @@ body:has(.camera[aria-pressed='true']) .title::before {
   justify-items: center;
   gap: 2px;
   /* The box of the first screen starts at the middle of the window, so its width stops at half
-     the window. The intro takes its own width, so that its two buttons fit in one line. */
-  width: min(360px, calc(100vw - 32px));
-  max-width: min(360px, calc(100vw - 32px));
+     the window. The intro takes its own width, so that its buttons fit in one line: two, or
+     three with "Make music with AI" in a build with the server (10.2). */
+  width: min(400px, calc(100vw - 32px));
+  max-width: min(400px, calc(100vw - 32px));
   text-align: center;
   text-shadow: 0 1px 2px #000;
 }
 
 .first-screen .intro p {
   margin: 0;
+  max-width: 360px;
   font-size: 13px;
   /* A narrow first screen beside the stage keeps lines of about the same length. */
   text-wrap: balance;
@@ -773,13 +775,22 @@ body:has(.camera[aria-pressed='true']) .title::before {
   justify-content: center;
 }
 
+/* A window too narrow for three buttons in one line shows no "Make music with AI" here, because
+   a second line stands behind the bar. "Select music" opens the tab "Music", which has the
+   button (design 10.2). */
+@media (max-width: 431px) {
+  .first-screen .make-music {
+    display: none;
+  }
+}
+
 /* While the drawer shows the demo list, "Select music" has nothing to open, so it goes. A wide
    window opens the drawer at the demo list at start (design 2.8). "Watch as a film" keeps the
    height of the line, so that the first screen and the stage do not move. The library in place
    of the demo list keeps the button (10.2). */
 body:has(.drawer:not([hidden]) #panel-demos:not([hidden]) > .list:not([hidden]))
   .first-screen
-  .select-piece:not(.watch-film) {
+  .select-piece:not(.watch-film, .make-music) {
   display: none;
 }
 
@@ -1427,6 +1438,11 @@ body.is-building #stage {
   height: 16px;
   margin-left: auto;
   color: var(--text-dim);
+}
+
+/* "Make music with AI" below the file button, in a build with the server (design 10.2). */
+.file-button.make-music {
+  margin-top: 8px;
 }
 
 /* A compact control of the drawer (design 2.8). A toggle of a seat row has a word, so it is as

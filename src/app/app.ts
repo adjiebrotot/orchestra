@@ -498,6 +498,13 @@ export class App {
             })
             .catch(() => undefined);
         },
+        onMakeMusic: (button) => {
+          this.#loadLibrary()
+            .then((panel) => {
+              panel.makeMusic(button);
+            })
+            .catch(() => undefined);
+        },
         onSaveFile: (button) => {
           this.#saveOwnFile(button);
         },

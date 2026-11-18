@@ -54,6 +54,11 @@ interface UiActions extends BarActions {
   readonly onSelectFile: () => void;
   /** Each show of "Discover" or of "Library" in the tab "Music" (design 10.2). */
   readonly onServerView: (view: 'discover' | 'library') => void;
+  /**
+   * A click on "Make music with AI" of the first screen or of the tab "Music" (design 10.2).
+   * The button gets the focus after the dialog.
+   */
+  readonly onMakeMusic: (button: HTMLButtonElement) => void;
   /** A click on "Save to the library" of the row of the last file of the user (design 10.2). */
   readonly onSaveFile: (button: HTMLButtonElement) => void;
   /** A click on "Next: {title}" of the end card. */
@@ -180,6 +185,7 @@ export class Ui {
       () => {
         this.bar.focusPlay();
       },
+      ACCOUNTS ? actions.onMakeMusic : null,
     );
     this.message = new MessageBox({
       onRetry: actions.onRetry,
@@ -194,7 +200,8 @@ export class Ui {
       ACCOUNTS ? actions.onSaveFile : null,
     );
     // The file button stands below the demo list, because it also selects a piece (design 2.8).
-    const demos = [this.demoList.element, new FilePicker(actions.onFile).element];
+    const picker = new FilePicker(actions.onFile, ACCOUNTS ? actions.onMakeMusic : null);
+    const demos = [this.demoList.element, picker.element];
     if (ACCOUNTS) {
       // With the server, the switch "Demos", "Discover", and "Library" stands at the top (10.2).
       const musicSwitch = new MusicSwitch(demos, actions.onServerView);
