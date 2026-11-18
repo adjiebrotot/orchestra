@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { WebGLRenderer } from 'three';
 
-import { GRADE_FUNCTION, finalFragment } from './post-shaders.ts';
+import { FINAL_FRAGMENT, GRADE_FUNCTION } from './post-shaders.ts';
 import { GRAIN_RATE, bloomSizes, grainSeed, targetFormatOf } from './post.ts';
 
 describe('bloomSizes', () => {
@@ -49,13 +49,12 @@ describe('targetFormatOf (design 2.6)', () => {
 
 describe('the final pass (design 4.5, post effects)', () => {
   it('tone maps with the renderer, and converts to the output color space before the grade', () => {
-    const final = finalFragment();
-    const toneMap = final.indexOf('toneMapping(color)');
-    const output = final.indexOf('#include <colorspace_fragment>');
+    const toneMap = FINAL_FRAGMENT.indexOf('toneMapping(color)');
+    const output = FINAL_FRAGMENT.indexOf('#include <colorspace_fragment>');
     expect(toneMap).toBeGreaterThan(0);
     expect(output).toBeGreaterThan(toneMap);
-    expect(final.indexOf('grade(gl_FragColor.rgb)')).toBeGreaterThan(output);
-    expect(final).toContain(GRADE_FUNCTION);
+    expect(FINAL_FRAGMENT.indexOf('grade(gl_FragColor.rgb)')).toBeGreaterThan(output);
+    expect(FINAL_FRAGMENT).toContain(GRADE_FUNCTION);
     expect(GRADE_FUNCTION).toContain('texture(uGradeLut, c)');
   });
 });

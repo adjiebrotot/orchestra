@@ -254,22 +254,14 @@ vec3 grade(vec3 color) {
 `;
 
 /**
- * Makes the final pass to the canvas (design 4.5, post effects): the lens fringe, the depth of
- * field, the contact shade, the room haze, the bloom, the tone mapping of the renderer, the color
- * grade, the vignette, and the film grain. One pass does all of them, so each pixel of the canvas
- * reads the scene one time, and two more times for the lens fringe. Outside the frame `uFrame`
- * (left, bottom, right, top), the pass writes the black of the letterbox bars of Cinematic mode
- * (design 2.5), and reads no texture.
- *
- * With the define `PAINT`, the pass also makes the painted look (design 4.5, painted look): the
- * scene is the image of the brush pass, with its ink in the alpha channel.
- *
- * @param paint The GLSL of the painted look (`PaintShaders.final` of `scene/paint.ts`), or an
- *   empty text for a pass with no painted look.
- * @returns The fragment shader.
+ * The final pass to the canvas (design 4.5, post effects): the lens fringe, the depth of field, the
+ * contact shade, the room haze, the bloom, the tone mapping of the renderer, the color grade, the vignette, and the
+ * film grain. One pass does all of them, so each pixel of the canvas reads the scene one time,
+ * and two more times for the lens fringe. Outside the frame `uFrame` (left, bottom, right, top),
+ * the pass writes the black of the letterbox bars of Cinematic mode (design 2.5), and reads no
+ * texture.
  */
-export function finalFragment(paint = ''): string {
-  return /* glsl */ `
+export const FINAL_FRAGMENT = /* glsl */ `
 uniform vec4 uFrame;
 // The part of the half-size bloom and blur that the frame wrote.
 uniform vec4 uHalfClamp;
@@ -363,10 +355,6 @@ float hash(vec2 p) {
   return fract((q.x + q.y) * q.z);
 }
 
-#ifdef PAINT
-${paint}
-#endif
-
 void main() {
   if (vUv.x < uFrame.x || vUv.y < uFrame.y || vUv.x > uFrame.z || vUv.y > uFrame.w) {
     gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
@@ -374,9 +362,6 @@ void main() {
   }
   vec2 halfUv = clamp(vUv, uHalfClamp.xy, uHalfClamp.zw);
   vec3 color = texture(uScene, vUv).rgb;
-#ifdef PAINT
-  float ink = paintInk();
-#endif
 #ifdef LENS_FRINGE
   // The lateral color of a real lens: the red image is a little larger and the blue image a
   // little smaller, with the square of the distance from the middle of the frame. The middle stays
@@ -391,12 +376,7 @@ void main() {
   // The blur at full size decides how much of the soft image the pixel takes, so the outline of a
   // sharp subject stays sharp.
   if (uBlurOn > 0.5) {
-    float soft = softShareAt();
-    color = mix(color, texture(uBlur, halfUv).rgb, soft);
-#ifdef PAINT
-    // A soft part of the image has no ink line.
-    ink *= 1.0 - soft;
-#endif
+    color = mix(color, texture(uBlur, halfUv).rgb, softShareAt());
   }
 #endif
 #ifdef SURFACE
@@ -417,9 +397,6 @@ void main() {
   // The halation: the glow is warmer than the light, as the red glow around a light on film.
   color += texture(uBloom, halfUv).rgb * uBloomStrength * uHalation;
 #endif
-#ifdef PAINT
-  color = paintLift(color);
-#endif
 #ifdef TONE_MAPPING
   color = toneMapping(color);
 #endif
@@ -427,9 +404,6 @@ void main() {
   #include <colorspace_fragment>
   // The grade works on the display values (sRGB).
   vec3 c = grade(gl_FragColor.rgb);
-#ifdef PAINT
-  c = paintFinish(c, ink);
-#endif
   float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
   // The vignette of Free mode darkens the corners. The distance keeps the aspect, so the shape is
   // round.
@@ -450,4 +424,3 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
 }
 `;
-}
