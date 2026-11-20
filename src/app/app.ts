@@ -19,7 +19,7 @@ import type { CameraPose, ShotPlan } from '../shots/types.ts';
 import { CINEMA_ASPECT } from '../shots/view.ts';
 import type { Score, SectionSize } from '../score/types.ts';
 import { focusKindOf, keepKeysAfterClick } from '../ui/dom.ts';
-import type { RevisionKind } from '../library/api.ts';
+import type { DiscoverPiece, RevisionKind } from '../library/api.ts';
 import type { LibraryHost, LibraryPiece } from '../library/host.ts';
 import type { LibraryPanel } from '../library/panel.ts';
 import type { NoteLights } from '../ui/note-lights.ts';
@@ -416,6 +416,11 @@ export class App {
    */
   #ownFile: File | null = null;
   /**
+   * The public piece of another user that the address of the page opened (design 10.3), or
+   * `null`. The list "Discover" shows it as a row (`LibraryHost.linkedPiece`).
+   */
+  #linked: DiscoverPiece | null = null;
+  /**
    * The state of the countdown of the end card (design 2.8): `idle` before the song end,
    * `running` at the end, `stopped` after a tap or a key, and `done` after it started the next
    * demo.
@@ -809,6 +814,7 @@ export class App {
    */
   #libraryHost(): LibraryHost {
     const currentId = (): string | null => this.#piece?.libraryId ?? null;
+    const linkedPiece = (): DiscoverPiece | null => this.#linked;
     return {
       tools: {
         icon: (name, className) => createIcon(name, className),
@@ -825,6 +831,9 @@ export class App {
       meter: this.#ui.demoList.meter,
       get currentId() {
         return currentId();
+      },
+      get linkedPiece() {
+        return linkedPiece();
       },
       checkFile: async (file) => {
         const size = this.#sectionSize;
@@ -1621,7 +1630,21 @@ export class App {
       const { detail, bytes } = linked;
       const { title, composer, sharedBy, owner, kind } = detail;
       const piece = { id, title, composer, sharedBy, bytes, score: null, owner, kind, text: null };
-      await this.openPiece(piece, false);
+      const shown = await this.openPiece(piece, false);
+      const score = this.#piece?.score;
+      if (!shown || !score) {
+        return;
+      }
+      // The tab "Music" shows the list that holds the piece of the link: the library of its owner,
+      // or "Discover" with the piece as a row (design 10.2). The list loads after the next frame,
+      // so that the chunk `library` does not slow the first frame of the piece.
+      if (!owner) {
+        const durationSec = wholeSeconds(score.durationSec);
+        this.#linked = { id, title, composer, sharedBy, durationSec, listedAt: '' };
+      }
+      requestAnimationFrame(() => {
+        this.#ui.showMusicView(owner ? 'library' : 'discover');
+      });
       return;
     }
 

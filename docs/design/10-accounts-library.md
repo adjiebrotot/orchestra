@@ -231,6 +231,15 @@ composer. With a public name, it is "{composer} · Shared by {public name}", or 
 name}" with no composer. A link with no piece for this user shows the default demo and one
 message. The end card of a piece of a library shows only "Play again", as for a file (2.8).
 
+**The tab "Music" shows the piece of a link.** After the piece shows, the switch goes to the list
+that holds it (`Ui.showMusicView()`): "Library" for its owner, and "Discover" for each other
+person. The drawer and its tab do not change. "Discover" shows the piece as its current row. When
+the list does not hold the piece, it is the first row (`LibraryHost.linkedPiece`): a public piece
+that its owner did not list, or a piece of a later page. Thus the visitor of a link gets "Copy
+link" and "Report", a way back to the piece after a different selection, and more music below
+it. The switch changes after the next frame, so the chunk `library` does not slow the first
+frame of the piece.
+
 **Phone.** The lists are in the sheet of the drawer, and a selection closes the sheet (2.8). A
 dialog fills the width. Each control keeps 44 px. Each text field has a font of 16 px on a touch
 screen, because Safari on iOS zooms the page into a smaller font.

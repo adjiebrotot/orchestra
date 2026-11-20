@@ -374,6 +374,17 @@ export class Ui {
   }
 
   /**
+   * Shows "Discover" or "Library" in the tab "Music" for the piece of a link (design 10.2), with
+   * no change of the drawer and of its tab. Thus an open drawer shows the list that holds the
+   * piece, and a closed drawer stays closed.
+   *
+   * @param view The list.
+   */
+  showMusicView(view: 'discover' | 'library'): void {
+    this.musicSwitch?.show(view);
+  }
+
+  /**
    * Shows "Library" in the tab "Music" after the AI made a new piece (design 11.8). The drawer
    * opens on a screen wider than the phone layout. On a phone, the sheet stays closed, so that the
    * new piece shows on the stage, and the next open of the sheet shows the library.

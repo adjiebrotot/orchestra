@@ -5,7 +5,7 @@ import type { ViewFrame } from '../shots/frame.ts';
 import type { IconName } from '../ui/icons.ts';
 import type { ModalDialog } from '../ui/modal-dialog.ts';
 import type { BytesCheck } from '../notation/score-check.ts';
-import type { RevisionKind } from './api.ts';
+import type { DiscoverPiece, RevisionKind } from './api.ts';
 import type * as EditorScreens from './editor/editor.ts';
 
 /** A score that the page built from the bytes of a file, with its section size. */
@@ -89,6 +89,12 @@ export interface LibraryHost {
   readonly meter: HTMLElement;
   /** The id of the piece of a library on the stage, or `null`. */
   readonly currentId: string | null;
+  /**
+   * The public piece of another user that the address of the page opened (design 10.3), or
+   * `null`. The list "Discover" shows it as its first row when the list does not hold it, so that
+   * the visitor of a link has the actions of a row and a way back to the piece.
+   */
+  readonly linkedPiece: DiscoverPiece | null;
   /**
    * Reads a file with the file rules of design 3.3, and builds its score.
    *
