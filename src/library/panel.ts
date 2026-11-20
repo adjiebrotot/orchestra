@@ -42,7 +42,7 @@ import {
 import type { ReportedPiece } from './dialogs.ts';
 import { DiscoverPanel } from './discover.ts';
 import type { AiState, EditorContext } from './editor/context.ts';
-import type { GenerateDialog, KeysDialog, ScoreEditor } from './editor/editor.ts';
+import type { ChangeDialog, GenerateDialog, KeysDialog, ScoreEditor } from './editor/editor.ts';
 import type { CheckedFile, CheckedScore, LibraryHost, LibraryPiece } from './host.ts';
 import { libraryIcon } from './icons.ts';
 import { keepFile, keepIntent, takeFile, takeIntent } from './intent.ts';
@@ -56,6 +56,8 @@ import {
   DISCOVER_TEXTS,
   LIBRARY_TEXTS,
   accountText,
+  aiChangedText,
+  aiMadeText,
   changedText,
   countText,
   deleteText,
@@ -88,6 +90,7 @@ type PanelState = 'loading' | 'failed' | 'signed-out' | 'signed-in';
 interface EditorScreens {
   readonly editor: ScoreEditor;
   readonly generate: GenerateDialog;
+  readonly change: ChangeDialog;
   readonly keys: KeysDialog;
 }
 
@@ -190,6 +193,8 @@ export class LibraryPanel {
   readonly #rowMenu: Menu;
   /** The item "Copy link" of the row menu, which only a public piece shows. */
   readonly #copyItem: HTMLButtonElement;
+  /** The button "Change with AI", which the current row holds below its row button. */
+  readonly #changeLink: HTMLButtonElement;
   readonly #accountMenu: Menu;
   readonly #accountHead: HTMLElement;
   readonly #accountEmail: HTMLElement;
@@ -387,6 +392,17 @@ export class LibraryPanel {
       libraryIcon('link'),
     );
     this.#rowMenu.addItem(
+      LIBRARY_TEXTS.changeWithAi,
+      () => {
+        const piece = this.#menuPiece;
+        const opener = piece ? this.#moreButton(piece.id) : null;
+        if (piece && opener) {
+          this.#changeWithAi(piece, opener);
+        }
+      },
+      tools.icon('sparkle'),
+    );
+    this.#rowMenu.addItem(
       LIBRARY_TEXTS.editScore,
       () => {
         const piece = this.#menuPiece;
@@ -397,6 +413,29 @@ export class LibraryPanel {
       },
       libraryIcon('edit'),
     );
+    this.#rowMenu.addItem(
+      LIBRARY_TEXTS.versions,
+      () => {
+        const piece = this.#menuPiece;
+        if (piece) {
+          this.#host.closeSheet();
+          this.editPiece(piece.id, true);
+        }
+      },
+      libraryIcon('versions'),
+    );
+
+    // "Change with AI" stands below the current row: the action of the piece that plays, as
+    // "Save to the library" stands below the row of a file of the device.
+    this.#changeLink = createButton('text-link row-action', '');
+    this.#changeLink.textContent = LIBRARY_TEXTS.changeWithAi;
+    this.#changeLink.setAttribute('aria-haspopup', 'dialog');
+    this.#changeLink.addEventListener('click', () => {
+      const piece = this.#pieces.find((item) => item.id === this.#current);
+      if (piece) {
+        this.#changeWithAi(piece, this.#changeLink);
+      }
+    });
     this.#rowMenu.addItem(
       LIBRARY_TEXTS.rename,
       () => {
@@ -531,9 +570,15 @@ export class LibraryPanel {
       if (row) {
         setAttribute(row, 'aria-current', String(rowId === id));
       }
+      item.classList.toggle('has-action', rowId === id);
     }
     const row = id === null ? undefined : this.#rows.get(id);
     row?.querySelector('.length')?.before(this.#host.meter);
+    if (row) {
+      row.append(this.#changeLink);
+    } else {
+      this.#changeLink.remove();
+    }
     this.discover.showCurrent(id, this.#view === 'discover' || !row);
   }
 
@@ -630,18 +675,39 @@ export class LibraryPanel {
    * menu and of the sheet music. The chunk `editor` loads at the first use.
    *
    * @param id The id of the piece.
+   * @param versions True to open the tab "Versions": the item "Versions" of the row menu.
    */
-  editPiece(id: string): void {
+  editPiece(id: string, versions = false): void {
     this.#loaded
       .then(() => {
         const piece = this.#pieces.find((item) => item.id === id);
         if (piece) {
           this.#withScreens((screens) => {
-            screens.editor.edit(piece).catch(reportError);
+            screens.editor.edit(piece, versions).catch(reportError);
           });
         }
       })
       .catch(reportError);
+  }
+
+  /**
+   * Opens the dialog "Change the music with AI" for a piece of the user (design 11.8): the
+   * button below the current row, and the item of the row menu. An open score editor closes
+   * first, because the change makes a new head, and a draft of the editor has the old head.
+   *
+   * @param piece The piece.
+   * @param opener The control that opens the dialog.
+   */
+  #changeWithAi(piece: PieceSummary, opener: HTMLElement): void {
+    this.#withScreens((screens) => {
+      const show = async (): Promise<void> => {
+        if (screens.editor.open && !(await screens.editor.close())) {
+          return;
+        }
+        screens.change.show(piece, opener);
+      };
+      show().catch(reportError);
+    });
   }
 
   /**
@@ -659,6 +725,7 @@ export class LibraryPanel {
         return {
           editor,
           generate: new module.GenerateDialog(context),
+          change: new module.ChangeDialog(context),
           keys: new module.KeysDialog(context),
         };
       });
@@ -709,7 +776,13 @@ export class LibraryPanel {
         this.#renderRows();
         // The user sees where the new music is, also after a start from the first screen.
         this.#host.showLibrary();
+        this.#statusLine.show(aiMadeText(piece.title));
         this.#play(piece).catch(reportError);
+      },
+      onChangedPiece: (piece) => {
+        this.#replace(piece);
+        this.#host.showLibrary();
+        this.#statusLine.show(aiChangedText(piece.title));
       },
       onFailure: (error, fallback) => {
         this.#fail(error, fallback);

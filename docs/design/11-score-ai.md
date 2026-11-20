@@ -732,7 +732,23 @@ of a full library (10.2).
     moves with no known part during a repair. One line tells that the run can take one minute.
     A close of the dialog also stops the request.
   - **End.** The dialog closes, the new piece plays, and the tab "Music" shows its row in
-    "Library". A failure shows its text in the dialog, and the description stays.
+    "Library". The status line of the library names the new piece. A failure shows its text in
+    the dialog, and the description stays.
+- **Change the music with AI.** The dialog `ChangeDialog` changes a piece of the user with one
+  instruction and no editor, so that a user with no knowledge of notes can go on after the first
+  result. It opens from "Change with AI": the button below the current row of the library, and
+  an item of the row menu (10.2). It has a line that names the piece, the text field "Tell the AI
+  what to change", four ideas (`CHANGE_IDEAS`), a line about the versions, and the key line with
+  "Change the music".
+  - **Run.** The piece shows on the stage first, because `transcribe()` uses its seat names for
+    a head of the kind `midi`. The request is `POST /api/ai/edit` with the text of the head and
+    the scope `all`. The page then saves the result as a new revision with the origin `ai-edit`
+    and the instruction as its note (11.5), and plays it. The dialog closes, and the status line
+    of the library tells the result.
+  - **Limits.** A text above `AI_LIMITS.editChars` shows a line that sends the user to the
+    editor, where a change takes the bars of one page. A newer head and a full list of versions
+    show their own lines. An open score editor closes before the dialog opens, because a draft
+    of the editor has the old head.
 - **AI panel of the editor.** The panel has the text field "Tell the AI what to change", the
   scope, the button "Change the score", and the key line. The scope is "Bars {a} to {b}", the
   bars of the page, or "The whole score". A draft above `AI_LIMITS.editChars` has only the bar
@@ -756,6 +772,12 @@ of a full library (10.2).
 | Progress | The AI writes the music: {n} bars / The app checks the score. / The AI corrects {n} problems (call {k} of 3). / This can take one minute. The music plays when it is ready. |
 | Editor panel | Tell the AI what to change / The whole score / Bars {a} to {b} / Change the score |
 | After a change | The AI changed the score. Listen, and then save or undo. |
+| Change dialog | Change the music with AI / The AI changes "{title}", and the result plays. / Tell the AI what to change / Ideas / Each change makes a new version. You can restore an earlier version in "Versions". / Change the music / Stop |
+| Change dialog, the ideas | More dramatic / A soft introduction / Faster / Add a flute |
+| Change dialog, an empty instruction | Tell the AI what to change first. |
+| Change dialog, a text above the limit | This music is too long for one change. Select "Edit the score", and change the bars of one page. |
+| Change dialog, a newer head | A newer version of this music exists. Try the change again. |
+| Library, after the AI made or changed a piece | The AI made "{title}". It plays now. / The AI changed "{title}". It plays now. |
 | `invalid` | The AI did not make a valid score. Try again, or correct the text. |
 | `bad-key` | The AI service refused the key. Check the key. |
 | `service` | The AI service did not answer. Try again later. |
@@ -774,7 +796,7 @@ of a full library (10.2).
 | `notation/` | The score text: the profile, the lines, the checks, both conversions, the cursor table, and the edits | yes | chunk `sheet`, chunk `editor`, and the server |
 | `sheet/` | The strip: the pages that abcjs draws, the play line, and the staves | no | chunk `sheet` |
 | `library/` | The API client, the library panel, the dialogs, and the share image | no | chunk `library` |
-| `library/editor/` | The score editor, the versions, and the AI screens: `editor.ts` (`ScoreEditor`), `state.ts` (`EditorState`), `ai-dialogs.ts` (`GenerateDialog`, `KeysDialog`), `stream.ts`, `context.ts` (`EditorContext`), `texts.ts`, and `editor.css` | no | chunk `editor` |
+| `library/editor/` | The score editor, the versions, and the AI screens: `editor.ts` (`ScoreEditor`), `state.ts` (`EditorState`), `ai-dialogs.ts` (`GenerateDialog`, `ChangeDialog`, `KeysDialog`), `stream.ts`, `context.ts` (`EditorContext`), `texts.ts`, and `editor.css` | no | chunk `editor` |
 | `packages/server/` | The server of 10.11 | no | server only |
 
 The AI code of the server is in `packages/server/src/ai/`: `keys.ts` (`sealKey()`, `openKey()`),

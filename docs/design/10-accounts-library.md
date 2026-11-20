@@ -146,8 +146,14 @@ the user to select "Upload a MIDI file", which stands directly below the line.
   "Private". A gold globe shows for "Public" and for "In Discover". A click plays the piece and
   writes its link into the address bar (10.3). The newest change comes first.
 - **Row menu.** The button "More actions for {title}" opens a menu: "Share", "Copy link" for a
-  public piece, "Edit the score" (11.7), "Rename", "Download the MIDI file", and "Delete".
-  "Delete" opens a dialog that names the piece.
+  public piece, "Change with AI" (11.8), "Edit the score" (11.7), "Versions", "Rename", "Download
+  the MIDI file", and "Delete". "Versions" opens the score editor at its tab "Versions", so that
+  a user finds an earlier version with no search in the editor. "Delete" opens a dialog that
+  names the piece.
+- **Change with AI.** The current row shows the button "Change with AI" below its row button
+  (`LibraryPanel.showCurrent()`). It is the action of the piece that plays, in the place of "Save
+  to the library" below the row of a file of the device. Thus the next step after a result of the
+  AI is one click.
 - **Rename.** A dialog with the fields "Title" and "Composer (optional)", "Cancel", and "Save".
   Enter saves. An uploaded file has no composer (10.6), so the owner writes it here.
 - **Foot.** One line below the buttons tells that an uploaded file goes to the server, with the
@@ -291,7 +297,8 @@ list.
 | Library, the search | Search your library / No music matches "{text}". |
 | Library, the foot | An uploaded file goes to the server. Your music stays private until you share it. / {n} of 100 |
 | Second line of a row | {Private, Public, or In Discover} · {Today, Yesterday, {n} days ago, or the date} |
-| Row menu | Share / Copy link / Edit the score / Rename / Download the MIDI file / Delete |
+| Row menu | Share / Copy link / Change with AI / Edit the score / Versions / Rename / Download the MIDI file / Delete |
+| Current row, the button | Change with AI |
 | Rename dialog | Rename / Title / Composer (optional) / Give the music a title. / Cancel / Save |
 | Row "Your file", the line and the button | This file stays on your device. / Save to the library |
 | Upload, the row | Uploading {file name} |

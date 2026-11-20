@@ -37,6 +37,8 @@ export const LIBRARY_TEXTS = {
   inDiscover: 'In Discover',
   share: 'Share',
   editScore: 'Edit the score',
+  changeWithAi: 'Change with AI',
+  versions: 'Versions',
   makeWithAi: 'Make music with AI',
   aiKeys: 'AI keys',
   rename: 'Rename',
@@ -118,6 +120,26 @@ export const REPORT_TEXTS: Readonly<Record<ReportReason, string>> = {
  */
 export function deleteText(title: string): string {
   return `Delete "${title}" and all its versions? You cannot undo this.`;
+}
+
+/**
+ * Gives the status line of the library after the AI made a piece (design 11.8).
+ *
+ * @param title The title of the new piece.
+ * @returns The text.
+ */
+export function aiMadeText(title: string): string {
+  return `The AI made "${title}". It plays now.`;
+}
+
+/**
+ * Gives the status line of the library after "Change with AI" (design 11.8).
+ *
+ * @param title The title of the piece.
+ * @returns The text.
+ */
+export function aiChangedText(title: string): string {
+  return `The AI changed "${title}". It plays now.`;
 }
 
 /**

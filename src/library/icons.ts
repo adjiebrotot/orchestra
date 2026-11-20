@@ -26,6 +26,7 @@ const LIBRARY_ICONS = {
   search: '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>',
   flag: '<path d="M6 20V4.5M6 5h11l-2.5 3.5L17 12H6"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  versions: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
 } as const;
 
 /**
