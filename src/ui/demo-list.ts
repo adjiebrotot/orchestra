@@ -20,6 +20,15 @@ const OWN_FILE_TEXT = 'Your file';
 /** The button of the row of a file of the user that uploads it (design 10.2). */
 const SAVE_FILE_TEXT = 'Save to the library';
 
+/**
+ * The line below the row of a file of the user, in a build with the server (design 10.2). The
+ * library can upload a file, so the line tells that a file that only plays stays local.
+ */
+const OWN_FILE_NOTE = 'This file stays on your device.';
+
+/** The parts below the row of a file of the user: the line, the button, and its failure. */
+const OWN_FILE_PARTS = '.own-file-note, .save-file, .own-file-error';
+
 /** The current row of the list: a demo, the file of the user, or none. */
 export type DemoListRow = DemoId | 'file' | null;
 
@@ -112,7 +121,8 @@ export class DemoList {
   /**
    * Shows the row of the last file of the user at the top of the list, so that the file plays
    * again after a demo (design 2.8). The row lives in memory only: the page stores no file. With
-   * the server, the button "Save to the library" below the row uploads the file (10.2).
+   * the server, a line below the row tells that the file stays on the device, and the button
+   * "Save to the library" uploads the file (10.2).
    *
    * @param title The title of the file.
    * @param second The second line of the title, or '' for none.
@@ -137,7 +147,7 @@ export class DemoList {
       save.addEventListener('click', () => {
         onSave(save);
       });
-      parts.push(save);
+      parts.push(createElement('p', 'own-file-note', OWN_FILE_NOTE), save);
     }
     if (this.#fileRow?.parentElement) {
       this.#fileRow.parentElement.replaceChildren(...parts);
@@ -150,11 +160,31 @@ export class DemoList {
   }
 
   /**
-   * Removes the button "Save to the library" of the row of the file of the user, after the
-   * library saved the file (design 10.2). A new file gets the button again.
+   * Removes the line and the button "Save to the library" of the row of the file of the user,
+   * after the library saved the file (design 10.2). A new file gets them again.
    */
   hideSaveFile(): void {
-    this.#fileRow?.parentElement?.querySelector('.save-file')?.remove();
+    for (const part of this.#fileRow?.parentElement?.querySelectorAll(OWN_FILE_PARTS) ?? []) {
+      part.remove();
+    }
+  }
+
+  /**
+   * Shows why the library cannot save the file of the user, in place of the button "Save to the
+   * library" (design 10.2). The text stands at the row, so that the user reads it where the
+   * action was. The row gets the focus, because the button goes.
+   *
+   * @param text The text, such as the text of a file above the upload limit.
+   */
+  showSaveError(text: string): void {
+    const save = this.#fileRow?.parentElement?.querySelector('.save-file');
+    if (!save) {
+      return;
+    }
+    const error = createElement('p', 'own-file-error', text);
+    error.setAttribute('role', 'alert');
+    save.replaceWith(error);
+    this.#fileRow?.focus();
   }
 
   /** Moves the keyboard focus to the row of the current demo, or to the first row. */

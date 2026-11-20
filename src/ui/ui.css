@@ -1382,9 +1382,23 @@ body.is-building #stage {
   flex-direction: column;
 }
 
-/* "Save to the library" below the row of the file of the user (design 10.2). */
+/* Below the row of the file of the user (design 10.2): the line that tells where the file is,
+   then "Save to the library", or the reason why the library cannot save the file. */
+.own-file-note,
+.own-file-error {
+  margin: -2px 0 0 10px;
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--text-dim);
+}
+
+.own-file-error {
+  margin: 4px 0 8px 10px;
+  color: var(--danger);
+}
+
 .save-file {
-  margin: -4px 0 6px 4px;
+  margin: 0 0 6px 4px;
 }
 
 /* The file button below the demo list. It stays at the bottom of the drawer while the rows

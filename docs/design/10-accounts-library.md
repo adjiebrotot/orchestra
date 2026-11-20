@@ -159,7 +159,10 @@ file with the file rules of 3.3 and with `LIMITS.uploadBytes` before the request
 costs no upload. A row "Uploading {file name}" shows during the request. Then the piece plays, and
 its row is the current row. After a file of the device plays (2.8), its row "Your file: {title}"
 shows the button "Save to the library", which uploads that file. A signed-out user gets the
-sign-in dialog first.
+sign-in dialog first. The line "This file stays on your device." stands above the button, because
+a build with the server can upload a file, and a file that only plays stays local. A file above
+`LIMITS.uploadBytes` gets its text at the row in place of the button, before the sign-in dialog
+(`LibraryHost.showSaveError()`). Thus nobody signs in for a file that the library cannot keep.
 
 **Share.** The dialog shows the state of the piece at its top, and then only the controls of
 that state. Thus no control shows a state that the server does not have, and a private piece
@@ -280,7 +283,7 @@ list.
 | Second line of a row | {Private, Public, or In Discover} · {Today, Yesterday, {n} days ago, or the date} |
 | Row menu | Share / Copy link / Edit the score / Rename / Download the MIDI file / Delete |
 | Rename dialog | Rename / Title / Composer (optional) / Give the music a title. / Cancel / Save |
-| Row "Your file", the button | Save to the library |
+| Row "Your file", the line and the button | This file stays on your device. / Save to the library |
 | Upload, the row | Uploading {file name} |
 | Upload, a large file | This file is larger than 1 MB. The library keeps files of at most 1 MB. |
 | Upload, failure | The upload did not finish. Check the connection. |

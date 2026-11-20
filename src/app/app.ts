@@ -881,6 +881,9 @@ export class App {
         this.#ui.demoList.hideSaveFile();
         this.#ui.showLibrary();
       },
+      showSaveError: (text) => {
+        this.#ui.demoList.showSaveError(text);
+      },
       closeDrawer: () => {
         this.#ui.closeDrawer();
       },

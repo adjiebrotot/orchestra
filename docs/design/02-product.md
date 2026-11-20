@@ -415,7 +415,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     its own, so the text does not move. After a file of the user plays, a row "Your file:
     {title}" at the top of the list plays it again, so that the user can go back to it after a
     demo. The row holds the file in memory only, so a reload removes it (2.7). With the server,
-    the button "Save to the library" below the row uploads the file (10.2).
+    a line below the row tells that the file stays on the device, and the button "Save to the
+    library" uploads the file (10.2).
   - **File button**: "Open a MIDI file", with the second line "From this device, or drop it on the
     page" ("From this device" on a touch screen). It stands below the demo list, because it also
     selects a piece. It does not say "Upload", because the file stays on the device. With the

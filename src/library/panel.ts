@@ -547,16 +547,21 @@ export class LibraryPanel {
   }
 
   /**
-   * Uploads the file of the device that played (design 10.2, "Save to the library"). A user with
-   * no session gets the sign-in dialog first. A sign-in that does not leave the page then
-   * uploads the file. After the upload, the tab "Music" shows "Library" with the new row, so
-   * that the user sees the result.
+   * Uploads the file of the device that played (design 10.2, "Save to the library"). A file above
+   * the upload limit gets its text at its row, before a sign-in, so that nobody signs in for a
+   * file that the library cannot keep. A user with no session gets the sign-in dialog first. A
+   * sign-in that does not leave the page then uploads the file. After the upload, the tab "Music"
+   * shows "Library" with the new row, so that the user sees the result.
    *
    * @param file The file.
    * @param checked The bytes and the score of the file that plays now, or `null` to read the file.
    * @param opener The control of the action, which gets the focus after a dialog.
    */
   saveFile(file: File, checked: CheckedFile | null, opener: HTMLElement): void {
+    if (file.size > LIMITS.uploadBytes) {
+      this.#host.showSaveError(LIBRARY_TEXTS.uploadTooLarge);
+      return;
+    }
     const save = async (): Promise<void> => {
       const id = await this.#upload(file, checked);
       if (id !== null) {

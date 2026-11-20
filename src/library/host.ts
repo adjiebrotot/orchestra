@@ -144,6 +144,13 @@ export interface LibraryHost {
    * file" loses its button, and the tab "Music" shows "Library" with the row of the new piece.
    */
   showSavedFile(): void;
+  /**
+   * Shows why "Save to the library" cannot save the file of the device, at the row "Your file"
+   * in place of the button (design 10.2).
+   *
+   * @param text The text.
+   */
+  showSaveError(text: string): void;
   /** Closes the drawer, so that the score editor has the stage (design 11.7). */
   closeDrawer(): void;
   /**
