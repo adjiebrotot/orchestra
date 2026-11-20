@@ -10,7 +10,10 @@ export const LIBRARY_TEXTS = {
   signInToMake: 'Sign in to make music with AI.',
   signInToSave: 'Sign in to save this file to your library.',
   signInToReport: 'Sign in to report this music.',
-  signedInSaveAgain: 'You are signed in. Open the file again, and then save it to the library.',
+  signInKeepsFile:
+    'Your file stays in this browser during the sign-in. It goes to the server only after you sign in.',
+  signedInUploadAgain:
+    'You are signed in, but the browser did not keep your file. To save it, select "Upload a MIDI file".',
   google: 'Continue with Google',
   github: 'Continue with GitHub',
   devFox: 'Dev sign-in: Fox',

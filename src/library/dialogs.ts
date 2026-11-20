@@ -123,14 +123,19 @@ export function libraryDialog(
 
 /**
  * The sign-in dialog (design 10.2): the reason of the sign-in, one button for each provider of
- * the server, a line for a person with no account, the dev sign-in of a local server, and the
- * line about the cookie with the link to the privacy page. A sign-in also makes the account, so
- * the dialog has no second form.
+ * the server, a line for a person with no account, a line of the intent about a sign-in that
+ * leaves the page, the dev sign-in of a local server, and the line about the cookie with the
+ * link to the privacy page. A sign-in also makes the account, so the dialog has no second form.
  */
 export class SignInDialog {
   readonly #dialog: ModalDialog;
   /** The line that tells why the user signs in. */
   readonly #reason: HTMLParagraphElement;
+  /**
+   * The line of one intent about a sign-in that leaves the page, or `null` with no provider. A
+   * dev sign-in stays on the page, so a server with no provider has no such line.
+   */
+  readonly #note: HTMLParagraphElement | null = null;
   /** Each button that starts a sign-in. */
   readonly #buttons: HTMLButtonElement[] = [];
 
@@ -160,7 +165,8 @@ export class SignInDialog {
       }
     }
     if (config.providers.length > 0) {
-      parts.push(paragraph(LIBRARY_TEXTS.newAccount));
+      this.#note = paragraph('');
+      parts.push(paragraph(LIBRARY_TEXTS.newAccount), this.#note);
     }
     if (config.devSignIn) {
       parts.push(createElement('div', 'rule-text', LIBRARY_TEXTS.localServer));
@@ -217,9 +223,14 @@ export class SignInDialog {
    *
    * @param opener The control that opens it, which gets the focus when it closes.
    * @param reason The line that tells why the user signs in.
+   * @param note The line about a sign-in that leaves the page, or `null` for none.
    */
-  show(opener: HTMLElement, reason: string): void {
+  show(opener: HTMLElement, reason: string, note: string | null): void {
     setText(this.#reason, reason);
+    if (this.#note) {
+      setText(this.#note, note ?? '');
+      this.#note.hidden = note === null;
+    }
     this.#dialog.show(opener);
     this.#buttons[0]?.focus();
   }

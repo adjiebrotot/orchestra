@@ -267,7 +267,7 @@ const PRIVACY: SitePage = {
     {
       kind: 'list',
       items: [
-        'It sets a cookie only after you sign in. The game at /play writes your best scores and your tap offset to the storage of your browser, and they stay on your device. A sign-in at Google or GitHub keeps one word in your browser until you come back, so that the app continues what you started.',
+        'It sets a cookie only after you sign in. The game at /play writes your best scores and your tap offset to the storage of your browser, and they stay on your device. A sign-in at Google or GitHub keeps one word in your browser until you come back, so that the app continues what you started. If you sign in to save a MIDI file of your device, your browser also keeps that file until you come back. The file goes to the server only after you sign in.',
         'It has no ads, and no scripts that follow you to other sites.',
         'It installs no service worker.',
       ],

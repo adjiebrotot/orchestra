@@ -117,8 +117,17 @@ library", or a report. After a sign-in that stays on the page, the action runs a
 dialog opens, the file uploads, or the report dialog opens. A sign-in at a provider leaves the
 page, so `keepIntent()` writes the intent, one word, into the session storage of the tab. The
 first load of the panel after the return reads and removes it (`takeIntent()`). The intent
-`make` then opens the AI dialog. The intent `save` shows a message that asks for the file again,
-because the page does not keep a file of the device.
+`make` then opens the AI dialog.
+
+**The file of "Save to the library" stays through the sign-in.** For the intent `save`,
+`keepFile()` also writes the name and the bytes of the file into the session storage, as base64
+text. The dialog tells this fact in one line when the server has a provider. After the return,
+`takeFile()` reads and removes the file, and the panel uploads it as after a sign-in that stays
+on the page. The file stays on the device until then: no request holds it before the sign-in.
+Each first load of the panel removes a kept file, also after a sign-in that did not finish, and
+the browser removes it with the tab. A file is at most `LIMITS.uploadBytes`, which is below the
+room of the session storage. When the browser kept no file, the status line of the library tells
+the user to select "Upload a MIDI file", which stands directly below the line.
 
 **Library, signed in.**
 
@@ -273,7 +282,8 @@ list.
 | Sign-in dialog, the last line | The sign-in sets a cookie for your session. Read the privacy page. |
 | Sign-in dialog, no provider | The sign-in is not set up on this server. |
 | A sign-in that did not finish | The sign-in did not finish. Try again. |
-| After a sign-in at a provider for "Save to the library" | You are signed in. Open the file again, and then save it to the library. |
+| Sign-in dialog, the line of "Save to the library" with a provider | Your file stays in this browser during the sign-in. It goes to the server only after you sign in. |
+| After a sign-in at a provider for "Save to the library", with no kept file | You are signed in, but the browser did not keep your file. To save it, select "Upload a MIDI file". |
 | Library, load | Loading your library |
 | Library, load failure (with "Try again") | The library did not load. Check the connection. |
 | Library, empty | Your library is empty. / Make music with AI, or upload a MIDI file. Your music then shows here. |
@@ -738,6 +748,7 @@ An account adds these facts, and `PRIVACY` of `tools/site-pages.ts` tells them.
 | MIDI files, score texts, share images | the tables `piece` and `revision` | The library. |
 | Reports: the user id, the piece, the reason, and the time | the table `report` | To hide a reported piece, and to let the project owner check it (10.8). |
 | The intent of a sign-in, one word | the session storage of the tab, from the click on a provider to the return | To continue the action of the user after the sign-in (10.2). |
+| The file of "Save to the library" | the session storage of the tab, from the click on a provider to the return | To upload the file after the sign-in, with no second selection (10.2). The file stays on the device until then. |
 | AI keys of the user | the table `ai_key`, encrypted | To call the AI service for the user. |
 | AI requests: an HMAC of the email address, the model, the tokens, and the time | the table `ai_usage` | To count the AI limits of 11.8, also after a delete of the account. |
 | IP address of a request to `/api/auth/` | the table `rate_limit`, until better-auth deletes the rows of past windows | To stop a flood of sign-in requests (10.7). |

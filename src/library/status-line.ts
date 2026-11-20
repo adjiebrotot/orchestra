@@ -5,7 +5,8 @@ const STATUS_MS = 4000;
 
 /**
  * A status line at the bottom of a list of the library (design 10.2): a polite live region that
- * shows the result of an action with no dialog, such as "Link copied", for a short time.
+ * shows the result of an action with no dialog, such as "Link copied", for a short time, or an
+ * instruction until the next text.
  */
 export class StatusLine {
   /** The line. It takes no room while it is empty. */
@@ -24,10 +25,20 @@ export class StatusLine {
    * @param text The text.
    */
   show(text: string): void {
-    clearTimeout(this.#timer);
-    setText(this.element, text);
+    this.keep(text);
     this.#timer = setTimeout(() => {
       setText(this.element, '');
     }, STATUS_MS);
+  }
+
+  /**
+   * Shows a text until the next text: an instruction that the user must have time to read and
+   * to follow.
+   *
+   * @param text The text.
+   */
+  keep(text: string): void {
+    clearTimeout(this.#timer);
+    setText(this.element, text);
   }
 }

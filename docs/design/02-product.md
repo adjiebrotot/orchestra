@@ -269,7 +269,8 @@ pixel ratio of a Retina screen, because the GPU time grows with the pixels and t
 The site counts the page views with Vercel Web Analytics (`@vercel/analytics`), and has no cookies
 and no service worker. Only the game page (2.9) writes to the local storage of the browser: the
 best plays and the tap offset. They stay on the device, and no request sends them. A sign-in at
-a provider writes one word into the session storage of the tab until the return (10.2). The owner
+a provider writes one word into the session storage of the tab until the return, and for "Save
+to the library" also the file of the device (10.2). The owner
 of the project needs the number of visits, and Web Analytics gives it with no cookie and no
 identifier that follows a visitor to other sites.
 

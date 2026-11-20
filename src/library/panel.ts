@@ -45,7 +45,7 @@ import type { AiState, EditorContext } from './editor/context.ts';
 import type { GenerateDialog, KeysDialog, ScoreEditor } from './editor/editor.ts';
 import type { CheckedFile, CheckedScore, LibraryHost, LibraryPiece } from './host.ts';
 import { libraryIcon } from './icons.ts';
-import { keepIntent, takeIntent } from './intent.ts';
+import { keepFile, keepIntent, takeFile, takeIntent } from './intent.ts';
 import type { SignInIntent } from './intent.ts';
 import './library.css';
 import { Menu } from './menu.ts';
@@ -204,6 +204,11 @@ export class LibraryPanel {
   #signInDialog: SignInDialog | null = null;
   /** The intent of the open sign-in dialog, which a sign-in at a provider keeps (10.2). */
   #signInIntent: SignInIntent = 'library';
+  /**
+   * The file of "Save to the library" while the sign-in dialog shows for it, or `null`. A
+   * sign-in at a provider keeps it in the session storage (design 10.2).
+   */
+  #saveLater: { readonly file: File; readonly checked: CheckedFile | null } | null = null;
   /** The action after a sign-in that does not leave the page, or `null`. */
   #afterSignIn: (() => void) | null = null;
   /** True until the first load, which reads the kept intent of a sign-in at a provider. */
@@ -572,6 +577,7 @@ export class LibraryPanel {
     this.#loaded
       .then(async () => {
         if (this.#state === 'signed-out') {
+          this.#saveLater = { file, checked };
           this.#openSignIn(opener, 'save', () => {
             save().catch(reportError);
           });
@@ -580,6 +586,20 @@ export class LibraryPanel {
         await save();
       })
       .catch(reportError);
+  }
+
+  /**
+   * Uploads the file that the session storage kept through a sign-in at a provider (design
+   * 10.2), as "Save to the library" does after a sign-in that stays on the page.
+   *
+   * @param file The kept file.
+   */
+  async #saveKept(file: File): Promise<void> {
+    const id = await this.#upload(file, null);
+    if (id !== null) {
+      this.#host.showSavedFile();
+      this.#rows.get(id)?.querySelector<HTMLElement>('.demo')?.focus();
+    }
   }
 
   /**
@@ -723,6 +743,8 @@ export class LibraryPanel {
         return null;
       });
     const intent = this.#firstLoad ? takeIntent() : null;
+    // Each first load removes a kept file, also after a sign-in that did not finish.
+    const kept = this.#firstLoad ? takeFile() : null;
     this.#firstLoad = false;
     if (!loaded) {
       this.#show('failed');
@@ -735,8 +757,11 @@ export class LibraryPanel {
     tellSession(loaded.user !== null);
     if (loaded.user && intent === 'make') {
       this.#showGenerate(this.#aiButton);
+    } else if (loaded.user && intent === 'save' && kept) {
+      this.#saveKept(kept).catch(reportError);
     } else if (loaded.user && intent === 'save') {
-      this.#host.showMessage(LIBRARY_TEXTS.signedInSaveAgain);
+      // The line stands above "Upload a MIDI file", which is the next step of the user.
+      this.#statusLine.keep(LIBRARY_TEXTS.signedInUploadAgain);
     }
   }
 
@@ -1224,20 +1249,34 @@ export class LibraryPanel {
     }
     this.#signInIntent = intent;
     this.#afterSignIn = then;
-    this.#signInDialog.show(opener, SIGN_IN_REASONS[intent]);
+    const save = intent === 'save';
+    if (!save) {
+      this.#saveLater = null;
+    }
+    this.#signInDialog.show(
+      opener,
+      SIGN_IN_REASONS[intent],
+      save ? LIBRARY_TEXTS.signInKeepsFile : null,
+    );
   }
 
   /**
    * Sends the browser to a provider (design 10.7). The session storage keeps the intent of the
-   * user for the return.
+   * user for the return, and the file of "Save to the library".
    *
    * @param provider The provider.
    */
   async #signInAt(provider: AuthProvider): Promise<void> {
     keepIntent(this.#signInIntent);
+    const later = this.#saveLater;
+    if (later) {
+      const bytes = later.checked?.bytes ?? new Uint8Array(await later.file.arrayBuffer());
+      keepFile(later.file.name, base64Text(bytes));
+    }
     const left = signIn(provider, window).then(() => true);
     if (!(await this.#attempt(left, LIBRARY_TEXTS.serverFailed))) {
       takeIntent();
+      takeFile();
       return;
     }
     // The page leaves now. The buttons stay off until then.
