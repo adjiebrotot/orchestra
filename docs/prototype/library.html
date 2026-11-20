@@ -188,6 +188,14 @@
   .library-row .state { display: inline-flex; align-items: center; gap: 4px; vertical-align: bottom; }
   .library-row .state svg { width: 12px; height: 12px; }
   .library-row .state.shared { color: var(--accent); }
+  /* "Change with AI" below the row button of the current row. The menu button stays at the
+     middle of the row button. */
+  .text-link { min-width: 0; min-height: var(--target-compact); margin-left: -6px; padding: 0 6px;
+               font-size: 13px; color: var(--text-dim); text-decoration: underline;
+               text-decoration-color: rgba(181, 170, 153, 0.5); text-underline-offset: 3px; }
+  .text-link:hover { background: transparent; color: var(--text); }
+  .library-row .row-action { margin: -4px 0 6px 4px; }
+  .library-row.has-action .more { top: calc(50% - (var(--target-compact) + 2px) / 2); }
   .uploading .demo { color: var(--text-dim); cursor: default; }
   .uploading .demo::after {
     content: ''; position: absolute; left: 10px; right: 10px; bottom: 3px; height: 2px;
@@ -557,6 +565,7 @@
     <option value="editor-text">Editor: text and problems</option>
     <option value="editor-versions">Editor: versions</option>
     <option value="ai-create">Make music with AI</option>
+    <option value="ai-change">Change the music with AI</option>
     <option value="ai-keys">AI keys</option>
   </select>
 </div>
@@ -598,7 +607,7 @@
 
 <!-- The drawer at the tab "Music", with the new switch and the library panel (design 10.2). -->
 <aside class="drawer" aria-label="Drawer"
-       data-show="signed-out sign-in library empty upload row-menu rename account share-private share discover report delete ai-create ai-keys">
+       data-show="signed-out sign-in library empty upload row-menu rename account share-private share discover report delete ai-create ai-change ai-keys">
   <div class="handle" aria-hidden="true"></div>
   <div class="drawer-top">
     <div class="tab-list" role="tablist" aria-label="Drawer">
@@ -704,7 +713,8 @@
         </button>
       </li>
       <!-- The second line gives the state and the date of the last change. -->
-      <li class="library-row">
+      <!-- The current row shows "Change with AI" below its row button (design 10.2, 11.8). -->
+      <li class="library-row has-action">
         <button type="button" class="demo" aria-current="true"
                 aria-label="Morning Walk, In Discover, Today, 48 seconds">
           <span class="name">Morning Walk</span>
@@ -714,6 +724,7 @@
         </button>
         <button type="button" class="more row-menu-button" aria-label="More actions for Morning Walk"
                 aria-haspopup="menu" aria-expanded="false"><svg class="fill" viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg></button>
+        <button type="button" class="text-link row-action" aria-haspopup="dialog">Change with AI</button>
       </li>
       <li class="library-row">
         <button type="button" class="demo" aria-label="Sonata in C, Private, Yesterday, 3 minutes 20 seconds">
@@ -733,7 +744,11 @@
       </li>
     </ul>
 
-    <!-- The status line shows the result of "Copy link" for 4 s. -->
+    <!-- The status line shows the result of "Copy link" for 4 s, and "The AI made "{title}". It
+         plays now." or "The AI changed "{title}". It plays now." after an AI request. After a
+         sign-in at a provider with no kept file, it shows this text until the next text: "You
+         are signed in, but the browser did not keep your file. To save it, select "Upload a
+         MIDI file"." -->
     <p class="list-status" role="status" data-show="row-menu">The link is copied.</p>
 
     <!-- The two file buttons below the list, in the place and the order of the buttons below the
@@ -767,7 +782,12 @@
   <button type="button" class="menu-item" role="menuitem">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>Copy link</button>
   <button type="button" class="menu-item" role="menuitem">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c.9 4.4 3.1 6.6 7.5 7.5-4.4.9-6.6 3.1-7.5 7.5-.9-4.4-3.1-6.6-7.5-7.5C8.9 9.6 11.1 7.4 12 3z"/></svg>Change with AI</button>
+  <button type="button" class="menu-item" role="menuitem">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h18M3 12h18M3 17h18"/><path d="M12.1 17V5.5l5 1.5"/></svg>Edit the score</button>
+  <!-- "Versions" opens the score editor at its tab "Versions". -->
+  <button type="button" class="menu-item" role="menuitem">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg>Versions</button>
   <button type="button" class="menu-item" role="menuitem">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Rename</button>
   <button type="button" class="menu-item" role="menuitem">
@@ -787,7 +807,7 @@
   <button type="button" class="menu-item danger" role="menuitem">Delete account</button>
 </div>
 
-<div class="backdrop" data-show="sign-in share-private share rename report delete ai-create ai-keys"></div>
+<div class="backdrop" data-show="sign-in share-private share rename report delete ai-create ai-change ai-keys"></div>
 
 <!-- The sign-in dialog (design 10.2). A provider that the server does not have shows no button. -->
 <div class="modal" role="dialog" aria-modal="true" aria-labelledby="sign-in-heading" data-show="sign-in">
@@ -797,7 +817,10 @@
   </div>
   <div class="modal-body">
     <!-- The first line tells why the user signs in. The other lines: "Sign in to make music with
-         AI.", "Sign in to save this file to your library.", and "Sign in to report this music." -->
+         AI.", "Sign in to save this file to your library.", and "Sign in to report this music."
+         For "Save to the library" with a provider, one more line stands below "No account
+         yet?": "Your file stays in this browser during the sign-in. It goes to the server only
+         after you sign in." -->
     <p class="lead">Sign in to make music with AI, to save your MIDI files, and to share your music.</p>
     <button type="button" class="provider">
       <svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.258c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.707A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.707V4.961H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.039l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.961L3.964 7.293C4.672 5.166 6.656 3.58 9 3.58z"/></svg>
@@ -998,6 +1021,37 @@
 </div>
 
 <!-- The dialog "AI keys" (design 11.8). The page never gets a stored key back. -->
+<!-- The dialog "Change the music with AI" (design 11.8): one instruction for the whole score of
+     a piece of the user. It opens from "Change with AI" below the current row and in the row
+     menu. During a run, the fields are off, and the progress replaces the button, as in the
+     dialog "Make music with AI". -->
+<div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="change-heading" data-show="ai-change">
+  <div class="modal-header">
+    <h2 id="change-heading">Change the music with AI</h2>
+    <button type="button" class="close" aria-label="Close the dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="modal-body">
+    <p class="lead">The AI changes "Morning Walk", and the result plays.</p>
+    <div class="field">
+      <label for="ai-change-music">Tell the AI what to change</label>
+      <textarea id="ai-change-music" class="text-area" maxlength="2000"
+                placeholder="Make the flute play one octave higher"></textarea>
+      <div class="ideas" role="group" aria-label="Ideas">
+        <span class="ideas-label">Ideas</span>
+        <button type="button" class="idea">More dramatic</button>
+        <button type="button" class="idea">A soft introduction</button>
+        <button type="button" class="idea">Faster</button>
+        <button type="button" class="idea">Add a flute</button>
+      </div>
+    </div>
+    <p>Each change makes a new version. You can restore an earlier version in "Versions".</p>
+    <div class="ai-foot">
+      <p class="hint">Free requests left today: 3. <a href="#">Use your own key</a></p>
+      <div class="modal-actions"><button type="button" class="button-primary">Change the music</button></div>
+    </div>
+  </div>
+</div>
+
 <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="keys-heading" data-show="ai-keys">
   <div class="modal-header">
     <h2 id="keys-heading">AI keys</h2>
