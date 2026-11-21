@@ -38,6 +38,7 @@ function bindPose(): WritablePose {
     strings: null,
     pedals: null,
     digits: null,
+    digitSpreads: null,
   };
 }
 

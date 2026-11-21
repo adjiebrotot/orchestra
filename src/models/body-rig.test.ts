@@ -304,6 +304,7 @@ describe('poseBodyBones with the offsets of a pose (design 5.1)', () => {
         pawKeep: 0,
         pawBendR: 0,
         digits: null,
+        digitSpreads: null,
       },
       1,
       createBodyPose(),

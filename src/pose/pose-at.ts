@@ -38,7 +38,7 @@ import { plannedLookAt } from './looks.ts';
 import type { PlannedLook } from './looks.ts';
 import { activityAt } from './passages.ts';
 import { pedalLevelAt, posePedalFoot } from './pedal.ts';
-import { digitBendsAt } from './piano-digits.ts';
+import { digitBendsAt, digitSpreadsAt } from './piano-digits.ts';
 import { PIANO_KEY_COUNT, keyLevelsAt } from './piano-keys.ts';
 import { HARP_STRING_COUNT, stringSwingsAt } from './harp-strings.ts';
 import { poseHarpFeet } from './harp-feet.ts';
@@ -84,6 +84,7 @@ export interface WritablePose extends AnimalPose {
   readonly strings: Float32Array | null;
   readonly pedals: Float32Array | null;
   readonly digits: Float32Array | null;
+  readonly digitSpreads: Float32Array | null;
   readonly held?: Float32Array | null;
 }
 
@@ -201,6 +202,7 @@ function createPose(player: PlayerPlan): WritablePose {
         : note.family === 'percussion' && note.rig.hold.grip
           ? gripBends(note.rig.hold.grip)
           : null,
+    digitSpreads: note.family === 'keyboard' && note.digits ? new Float32Array(2 * DIGITS) : null,
     held: note.family === 'percussion' && note.small ? Float32Array.from([0, 1, 1]) : null,
   };
 }
@@ -679,8 +681,20 @@ function poseAnimal(
       }
       // The claw of each key presses it, and the claw of the next key lifts before its strike.
       if (note.digits && pose.digits) {
-        digitBendsAt(note.digits.left, noteTime, weight, pose.digits, 0);
-        digitBendsAt(note.digits.right, noteTime, weight, pose.digits, DIGITS);
+        digitBendsAt(note.digits.left, noteTime, weight, pose.digits, 0, pose.keys);
+        digitBendsAt(note.digits.right, noteTime, weight, pose.digits, DIGITS, pose.keys);
+        // The toes of a chord spread to their keys.
+        if (pose.digitSpreads) {
+          digitSpreadsAt(note.digits.left, noteTime, weight, pose.digitSpreads, pose.digits, 0);
+          digitSpreadsAt(
+            note.digits.right,
+            noteTime,
+            weight,
+            pose.digitSpreads,
+            pose.digits,
+            DIGITS,
+          );
+        }
       }
       // The thumb of a harp hand closes on its own after its pluck (digit 1 of each paw).
       if (note.family === 'harp' && pose.digits) {

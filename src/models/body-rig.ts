@@ -197,6 +197,11 @@ interface ArmDigit {
    * the palm normal. A digit along the palm normal takes the curl axis of the paw.
    */
   readonly axis: Vec3;
+  /**
+   * The unit axis around which the digit spreads to the side of the thumb of its paw, in the bind
+   * pose: at a right angle to the digit and to its bend axis.
+   */
+  readonly spread: Vec3;
   /** True for a thumb on the palm (`BodyDigit.onPalm`). */
   readonly onPalm: boolean;
 }
@@ -296,6 +301,11 @@ interface BoneOffsets {
    * `AnimalPose`), or `null` for no bend.
    */
   readonly digits: Float32Array | null;
+  /**
+   * The spread of each digit to the side of the thumb, in radians, in the order of `digits`
+   * (`digitSpreads` of `AnimalPose`), or `null` for no spread.
+   */
+  readonly digitSpreads: Float32Array | null;
 }
 
 /** The offsets of a pose that moves no bone from its bind place. */
@@ -308,6 +318,7 @@ export const NO_OFFSETS: BoneOffsets = {
   pawKeep: 0,
   pawBendR: 0,
   digits: null,
+  digitSpreads: null,
 };
 
 /** The offsets that a pose of a player holds (`AnimalPose` of `pose/types.ts`, design 5.1). */
@@ -328,6 +339,8 @@ interface PoseOffsets {
   readonly pawBendR?: number;
   /** The bend of each digit, or none for no bend. */
   readonly digits?: Float32Array | null;
+  /** The spread of each digit, or none for no spread. */
+  readonly digitSpreads?: Float32Array | null;
 }
 
 /**
@@ -346,6 +359,7 @@ export function bodyOffsets(pose: PoseOffsets): BoneOffsets {
     pawKeep: pose.pawKeep ?? 0,
     pawBendR: pose.pawBendR ?? 0,
     digits: pose.digits ?? null,
+    digitSpreads: pose.digitSpreads ?? null,
   };
 }
 
@@ -892,15 +906,22 @@ function armDigits(body: Body, side: Side, digits: readonly BodyDigit[]): ArmDig
     if (!bone || !head) {
       return [];
     }
-    const axis = new Vector3(...digit.tip)
-      .sub(new Vector3(...head))
+    const along = new Vector3(...digit.tip).sub(new Vector3(...head)).normalize();
+    const cross = along.clone().cross(palm);
+    const axis = cross.lengthSq() < 0.05 ? pawCurl.clone() : cross.normalize();
+    // A turn around axis x along takes the tip of a left digit toward its thumb, and the tip of a
+    // right digit away from it, because the right paw is the mirror of the left paw.
+    const spread = axis
+      .clone()
+      .cross(along)
       .normalize()
-      .cross(palm);
+      .multiplyScalar(side === 'L' ? 1 : -1);
     return [
       {
         index: BODY_BONES.indexOf(bone),
         head,
-        axis: toVec3(axis.lengthSq() < 0.05 ? pawCurl : axis.normalize()),
+        axis: toVec3(axis),
+        spread: toVec3(spread),
         onPalm: digit.onPalm === true,
       },
     ];
@@ -1060,6 +1081,7 @@ const handTurn = new Quaternion();
 const fingersTurn = new Quaternion();
 const palmTurn = new Quaternion();
 const curlTurn = new Quaternion();
+const spreadTurn = new Quaternion();
 const curlAxis = new Vector3();
 const digitAt = new Vector3();
 const X_AXIS = new Vector3(1, 0, 0);
@@ -1488,7 +1510,7 @@ function poseArm(
     .add(wrist);
   writeMatrix(out.matrices, arm.bones.fingers, fingersTurn, bind.fromArray(h[keys.fingers]), head);
   if (arm.digits) {
-    poseDigits(rig, arm, offsets.digits, wrist, head, out);
+    poseDigits(rig, arm, offsets.digits, offsets.digitSpreads, wrist, head, out);
   }
   if (arm.segments) {
     poseSegments(rig, arm.segments, side, twist, out);
@@ -1505,6 +1527,8 @@ function poseArm(
  * @param rig The body rig.
  * @param arm The arm, with its digits.
  * @param bends The bend of each digit, the left paw first, or `null` for no bend.
+ * @param spreads The spread of each digit to the side of the thumb, or `null` for no spread. A
+ *   digit bends first, and then spreads around its knuckle.
  * @param wristAt The posed head of the paw.
  * @param fingersAt The posed head of the fingers.
  * @param out The pose to write.
@@ -1513,6 +1537,7 @@ function poseDigits(
   rig: BodyRig,
   arm: BodyArm,
   bends: Float32Array | null,
+  spreads: Float32Array | null,
   wristAt: Vector3,
   fingersAt: Vector3,
   out: BodyPose,
@@ -1523,7 +1548,12 @@ function poseDigits(
   for (const [k, digit] of (arm.digits ?? []).entries()) {
     curlTurn.setFromAxisAngle(curlAxis.fromArray(digit.axis), bends?.[first + k] ?? 0);
     const parentTurn = digit.onPalm ? handTurn : fingersTurn;
-    segmentTurn.copy(parentTurn).multiply(curlTurn);
+    segmentTurn.copy(parentTurn);
+    const spread = spreads?.[first + k] ?? 0;
+    if (spread !== 0) {
+      segmentTurn.multiply(spreadTurn.setFromAxisAngle(curlAxis.fromArray(digit.spread), spread));
+    }
+    segmentTurn.multiply(curlTurn);
     digitAt
       .fromArray(digit.head)
       .sub(bind.fromArray(h[digit.onPalm ? keys.hand : keys.fingers]))

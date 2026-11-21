@@ -59,6 +59,12 @@ export interface AnimalPose {
    */
   readonly digits?: Float32Array | null;
   /**
+   * The spread of each digit of a body with digit bones to the side of the thumb of its paw, in
+   * radians, in the order of `digits` (5.3): the toes of a pianist spread to the keys of a chord
+   * (`digitSpreadsAt()` of `pose/piano-digits.ts`). It is `null` or absent for no spread.
+   */
+  readonly digitSpreads?: Float32Array | null;
+  /**
    * 0 is open eyes, 1 is closed eyes. The eye bones scale on y by `max(0.05, 1 - blink)`, or turn
    * the lids of a body with lids (`Body.lids`).
    */
