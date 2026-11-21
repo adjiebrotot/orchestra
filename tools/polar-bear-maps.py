@@ -21,6 +21,7 @@ from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gaze_shift  # noqa: E402
+import palm_paint  # noqa: E402
 from fur_maps import (  # noqa: E402
     SIZE, linear, linear_of_oklab, normal_map, oklab, smoothstep, srgb8,
 )
@@ -30,6 +31,9 @@ NORMAL_SOURCE = 'assets/models/polar-bear/tripo-p2/polar-bear.fbm/polar-bear_nor
 RIG = 'assets/models/polar-bear/tripo-hand/polar-bear.rig.glb'
 COLOR_OUT = 'assets/models/polar-bear/tripo-hand/polar-bear-color.webp'
 NORMAL_OUT = 'assets/models/polar-bear/tripo-hand/polar-bear-normal.webp'
+#: The paw triangles of the chain: the end of each mitten takes plain fur (tools/palm_paint.py),
+#: because the build puts the digits there.
+PALMS = 'assets/models/polar-bear/tripo-hand/polar-bear-palms.json'
 QUALITY = 60
 
 #: The Oklab lightness, chroma, and hue (degrees) of the tan fur of the source map: the median
@@ -265,7 +269,11 @@ def color_map(rig):
     eyes = gaze_shift.eye_mask(rig, SIZE, EYE_MARGIN)
     count = len(rig[3]['L']['faces']) + len(rig[3]['R']['faces'])
     moved[eyes] = lab[eyes]
-    out = srgb8(linear_of_oklab(moved))
+    out = srgb8(linear_of_oklab(moved)).astype(np.float64)
+    palms = palm_paint.read_palms(PALMS)
+    out, palm_count = palm_paint.paint_palms(out, palms, palm_paint.patch_mean(out, palms))
+    out = np.round(out).astype(np.uint8)
+    print(f'palm paint: {len(palms["faces"])} triangles, {palm_count} texels')
     Image.fromarray(out).save(COLOR_OUT, 'WEBP', quality=QUALITY, method=6)
     print(f'{COLOR_OUT}: {SIZE} x {SIZE}, {count} eye triangles kept ({int(eyes.sum())} texels), '
           f'{claw_count} claws ({int(claws.sum())} texels), {nose_count} nose triangles '
@@ -277,7 +285,7 @@ def main():
     if 'color' in which:
         color_map(gaze_shift.read_rig(RIG))
     if 'normal' in which:
-        a = normal_map(NORMAL_SOURCE, NORMAL_OUT)
+        a = normal_map(NORMAL_SOURCE, NORMAL_OUT, palms=palm_paint.read_palms(PALMS))
         print(f'{NORMAL_OUT}: {int((a[..., 2] < 0).sum())} texels with z below 0')
 
 

@@ -20,6 +20,7 @@ import type {
   BodyArmBone,
   Body,
   BodyBone,
+  BodyDigit,
   BodyHeads,
   BodyMesh,
   BodyRaise,
@@ -181,12 +182,23 @@ interface BodyArm {
   readonly sheet: Vec3;
   /** The arm segments and the helpers of a body with them, or `null` (design 4.4, 4.7). */
   readonly segments: BodyArmSegments | null;
+  /** The digits of a hand rig, from the thumb side, or `null` for a body with no digits. */
+  readonly digits: readonly ArmDigit[] | null;
+}
+
+/** One digit of a paw of a hand rig for {@link poseBodyBones} (`Body.digits`). */
+interface ArmDigit {
+  /** The index of the bone of the digit in `BODY_BONES`. */
+  readonly index: number;
+  /** The head of the bone in the bind pose: the knuckle. */
+  readonly head: Vec3;
   /**
-   * The digit bones of a hand rig, from the thumb side: the index in `BODY_BONES` and the head
-   * in the bind pose, or `null` for a body with no digits (`DIGIT_BONES` of
-   * `models/body-format.ts`).
+   * The unit axis around which the digit bends toward the palm, in the bind pose: the digit ×
+   * the palm normal. A digit along the palm normal takes the curl axis of the paw.
    */
-  readonly digits: readonly { readonly index: number; readonly head: Vec3 }[] | null;
+  readonly axis: Vec3;
+  /** True for a thumb on the palm (`BodyDigit.onPalm`). */
+  readonly onPalm: boolean;
 }
 
 /**
@@ -268,6 +280,11 @@ interface BoneOffsets {
    */
   readonly pawTurnR: number | null;
   /**
+   * The share by which each paw keeps the turn of the hand of the player, in place of the turn
+   * toward the forearm ({@link PAW_TURN}), from 0 to 1 (`pawKeep` of `AnimalPose`).
+   */
+  readonly pawKeep: number;
+  /**
    * The bend of the right paw off the line of its forearm, in the plane of its palm, in radians,
    * after the turn toward the forearm ({@link PAW_TURN}): 0 puts the paw on the line of the
    * forearm (`pawBendR` of `AnimalPose`). The bend counts from the forearm, so a new bind of the
@@ -275,8 +292,8 @@ interface BoneOffsets {
    */
   readonly pawBendR: number;
   /**
-   * The bend of each digit around the curl axis of its paw, in radians, the left paw first
-   * (`digits` of `AnimalPose`), or `null` for no bend.
+   * The bend of each digit around its axis, in radians, the left paw first (`digits` of
+   * `AnimalPose`), or `null` for no bend.
    */
   readonly digits: Float32Array | null;
 }
@@ -288,6 +305,7 @@ export const NO_OFFSETS: BoneOffsets = {
   slide: [0, 0, 0],
   pawTurnL: null,
   pawTurnR: null,
+  pawKeep: 0,
   pawBendR: 0,
   digits: null,
 };
@@ -304,6 +322,8 @@ interface PoseOffsets {
   readonly pawTurnL?: number | null;
   /** The turn of the right paw in the plane of its palm, or none for the turn of the retarget. */
   readonly pawTurnR?: number | null;
+  /** The share by which each paw keeps the turn of the hand of the player, or none for 0. */
+  readonly pawKeep?: number;
   /** The bend of the right paw off the line of its forearm, in radians, or none for 0. */
   readonly pawBendR?: number;
   /** The bend of each digit, or none for no bend. */
@@ -323,6 +343,7 @@ export function bodyOffsets(pose: PoseOffsets): BoneOffsets {
     slide: pose.slideOffset,
     pawTurnL: pose.pawTurnL ?? null,
     pawTurnR: pose.pawTurnR ?? null,
+    pawKeep: pose.pawKeep ?? 0,
     pawBendR: pose.pawBendR ?? 0,
     digits: pose.digits ?? null,
   };
@@ -791,7 +812,10 @@ function stancePlaces(
   body: Body,
   pose: ChainPose,
   lift: Vector3,
-): Pick<Body, 'heads' | 'palms' | 'fingerTips' | 'headCenter' | 'nose' | 'mouth' | 'eyes'> {
+): Pick<
+  Body,
+  'heads' | 'palms' | 'fingerTips' | 'digits' | 'headCenter' | 'nose' | 'mouth' | 'eyes'
+> {
   const lifted = (p: Vec3): Vec3 => toVec3(new Vector3(...p).add(lift));
   const moved = (bone: BodyBone, p: Vec3): Vec3 =>
     lifted(toVec3(new Vector3(...p).applyMatrix4(boneMatrix(pose, bone))));
@@ -823,8 +847,14 @@ function stancePlaces(
         }
       : null,
   };
+  // The arm bones keep their bind turns in a stance, so each digit moves with its paw.
+  const digits = body.digits && {
+    L: body.digits.L.map((d) => ({ ...d, tip: moved('hand_L', d.tip) })),
+    R: body.digits.R.map((d) => ({ ...d, tip: moved('hand_R', d.tip) })),
+  };
+  const withDigits = digits ? { ...places, digits } : places;
   // With the mouth of the bind pose, the mouthpiece of the standing pig hornist was below its chin.
-  return body.mouth ? { ...places, mouth: moved('head', body.mouth) } : places;
+  return body.mouth ? { ...withDigits, mouth: moved('head', body.mouth) } : withDigits;
 }
 
 /**
@@ -836,6 +866,45 @@ function stancePlaces(
  */
 function boneMatrix(pose: ChainPose, bone: BodyBone): Matrix4 {
   return new Matrix4().fromArray(pose.matrices, BODY_BONES.indexOf(bone) * 16);
+}
+
+/**
+ * Gives the digits of one paw of a hand rig for the pose (design 4.4, "Hand rig"). Each digit
+ * bends around the axis at a right angle to it and to the palm normal, so that a thumb that
+ * points to the side closes under the palm, and a finger of a fan closes in its own plane.
+ *
+ * @param body The body.
+ * @param side The side of the paw.
+ * @param digits The digits of the paw, from the thumb side.
+ * @returns The digits of the arm.
+ */
+function armDigits(body: Body, side: Side, digits: readonly BodyDigit[]): ArmDigit[] {
+  const h = body.heads;
+  const palm = new Vector3(...body.palms[side]);
+  const pawCurl = new Vector3()
+    .subVectors(new Vector3(...h[`fingers_${side}`]), new Vector3(...h[`hand_${side}`]))
+    .cross(palm)
+    .normalize();
+  const bones = DIGIT_BONES.filter((bone) => bone.endsWith(side));
+  return digits.flatMap((digit, k) => {
+    const bone = bones[k];
+    const head = bone ? h[bone] : undefined;
+    if (!bone || !head) {
+      return [];
+    }
+    const axis = new Vector3(...digit.tip)
+      .sub(new Vector3(...head))
+      .normalize()
+      .cross(palm);
+    return [
+      {
+        index: BODY_BONES.indexOf(bone),
+        head,
+        axis: toVec3(axis.lengthSq() < 0.05 ? pawCurl : axis.normalize()),
+        onPalm: digit.onPalm === true,
+      },
+    ];
+  });
 }
 
 /**
@@ -913,12 +982,7 @@ export function bodyRig(bound: Body, stands = false): BodyRig {
             wrist: BODY_BONES.indexOf(`wrist_${side}`),
           }
         : null,
-      digits: h[`digit1_${side}`]
-        ? DIGIT_BONES.filter((bone) => bone.endsWith(side)).map((bone) => ({
-            index: BODY_BONES.indexOf(bone),
-            head: h[bone] ?? h[`fingers_${side}`],
-          }))
-        : null,
+      digits: body.digits ? armDigits(body, side, body.digits[side]) : null,
     };
   };
   return {
@@ -1392,7 +1456,10 @@ function poseArm(
   const hand = rotations[arm.drivers.hand] ?? local;
   const ownTurn = arm.side === 'L' ? offsets.pawTurnL : offsets.pawTurnR;
   const bend = arm.side === 'R' ? offsets.pawBendR : 0;
-  palmTurn.setFromAxisAngle(X_AXIS, (ownTurn ?? palmTurnAngle(arm.side, hand, fore)) + bend);
+  palmTurn.setFromAxisAngle(
+    X_AXIS,
+    (ownTurn ?? (1 - offsets.pawKeep) * palmTurnAngle(arm.side, hand, fore)) + bend,
+  );
   paw.fromArray(arm.paw);
   handTurn.copy(hand).multiply(palmTurn).multiply(paw);
 
@@ -1421,7 +1488,7 @@ function poseArm(
     .add(wrist);
   writeMatrix(out.matrices, arm.bones.fingers, fingersTurn, bind.fromArray(h[keys.fingers]), head);
   if (arm.digits) {
-    poseDigits(rig, arm, offsets.digits, head, out);
+    poseDigits(rig, arm, offsets.digits, wrist, head, out);
   }
   if (arm.segments) {
     poseSegments(rig, arm.segments, side, twist, out);
@@ -1429,14 +1496,16 @@ function poseArm(
 }
 
 /**
- * Writes the digit bones of one paw of a hand rig (design 4.4, 5.3) from the turn of the fingers
- * that {@link poseArm} leaves in the module values. Each digit takes the turn of the fingers, then
- * its own bend around the curl axis of the paw, and it turns around its head on the posed fingers.
- * A positive bend curls the claw down toward the palm, as the curl of the fingers does.
+ * Writes the digit bones of one paw of a hand rig (design 4.4, 5.3) from the turns of the paw and
+ * of the fingers that {@link poseArm} leaves in the module values. A digit on the fingers takes
+ * the turn of the fingers, then its own bend around its axis, and it turns around its head on the
+ * posed fingers. A thumb on the palm takes the turn of the paw and its own bend, so the curl of
+ * the fingers does not move it. A positive bend turns the tip of the digit toward the palm.
  *
  * @param rig The body rig.
  * @param arm The arm, with its digits.
  * @param bends The bend of each digit, the left paw first, or `null` for no bend.
+ * @param wristAt The posed head of the paw.
  * @param fingersAt The posed head of the fingers.
  * @param out The pose to write.
  */
@@ -1444,24 +1513,23 @@ function poseDigits(
   rig: BodyRig,
   arm: BodyArm,
   bends: Float32Array | null,
+  wristAt: Vector3,
   fingersAt: Vector3,
   out: BodyPose,
 ): void {
   const h = rig.body.heads;
-  const fingersBind = h[ARM_HEADS[arm.side].fingers];
+  const keys = ARM_HEADS[arm.side];
   const first = arm.side === 'L' ? 0 : DIGITS;
-  curlAxis.fromArray(arm.curl);
   for (const [k, digit] of (arm.digits ?? []).entries()) {
-    const digitBind = digit.head;
-    const index = digit.index;
-    curlTurn.setFromAxisAngle(curlAxis, bends?.[first + k] ?? 0);
-    segmentTurn.copy(fingersTurn).multiply(curlTurn);
+    curlTurn.setFromAxisAngle(curlAxis.fromArray(digit.axis), bends?.[first + k] ?? 0);
+    const parentTurn = digit.onPalm ? handTurn : fingersTurn;
+    segmentTurn.copy(parentTurn).multiply(curlTurn);
     digitAt
-      .fromArray(digitBind)
-      .sub(bind.fromArray(fingersBind))
-      .applyQuaternion(fingersTurn)
-      .add(fingersAt);
-    writeMatrix(out.matrices, index, segmentTurn, bind.fromArray(digitBind), digitAt);
+      .fromArray(digit.head)
+      .sub(bind.fromArray(h[digit.onPalm ? keys.hand : keys.fingers]))
+      .applyQuaternion(parentTurn)
+      .add(digit.onPalm ? wristAt : fingersAt);
+    writeMatrix(out.matrices, digit.index, segmentTurn, bind.fromArray(digit.head), digitAt);
   }
 }
 

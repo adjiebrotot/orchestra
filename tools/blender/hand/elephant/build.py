@@ -23,6 +23,7 @@ os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'blender'))
 sys.path.insert(0, HERE)
 import band_faces as bf  # noqa: E402
+import hand_digits as hd  # noqa: E402
 import redits as ce  # noqa: E402
 import rimport  # noqa: E402
 import rings  # noqa: E402
@@ -33,6 +34,8 @@ import make_config as mc  # noqa: E402
 P = mc.P
 CONFIG = json.load(open(os.path.join(ROOT, 'tools/mesh-rigs/simple/elephant-tripo.json')))
 LOG = []
+#: The frames, the knuckle joints, and the bones of the digits (build_rig()), for digits().
+DIGITS = {}
 
 
 def log(*a):
@@ -402,6 +405,16 @@ def build_rig(rm):
     rig = bpy.data.objects.new('rig', bpy.data.armatures.new('rig'))
     bpy.context.scene.collection.objects.link(rig)
     bpy.context.view_layer.objects.active = rig
+    rig['palm'] = {side: [round(float(x), 6) for x in to_blender(p)] for side, p in palms.items()}
+    if P.get('digits'):
+        # The digit bones come in this one edit session, as on the polar bear: a second edit
+        # session can shear the rest frame of a thigh above the limit of the export.
+        DIGITS['frames'] = {
+            s: hd.paw_frame(heads[f'hand_{s}'], heads[f'fingers_{s}'], palms[s], s) for s in 'LR'
+        }
+        DIGITS['origins'] = {s: heads[f'fingers_{s}'] for s in 'LR'}
+        DIGITS['wrists'] = {s: heads[f'hand_{s}'] for s in 'LR'}
+        DIGITS['bones'] = hd.layout(P['digits'], DIGITS['frames'], DIGITS['origins'])
     bpy.ops.object.mode_set(mode='EDIT')
     for name in rm['BONES']:
         eb = rig.data.edit_bones.new(name)
@@ -410,13 +423,13 @@ def build_rig(rm):
     for name in rm['BONES']:
         if rm['PARENTS'][name]:
             rig.data.edit_bones[name].parent = rig.data.edit_bones[rm['PARENTS'][name]]
+    hd.add_bones(rig, DIGITS.get('bones', {}), to_blender)
     bpy.ops.object.mode_set(mode='OBJECT')
     for bone in rig.data.bones:
         bone.bbone_segments = 1
         bone.use_deform = bone.name not in sa.DRIVERS
         rig.pose.bones[bone.name].rotation_quaternion = (1, 0, 0, 0)
         rig.pose.bones[bone.name].rotation_mode = 'QUATERNION'
-    rig['palm'] = {side: [round(float(x), 6) for x in to_blender(p)] for side, p in palms.items()}
     trunk = rm['trunk_turn'](config, heads, ends, rolls)
     turns = rm['bind_turns'](config, heads, ends, rolls, trunk)
     posed = rm['posed_heads'](heads, turns)
@@ -446,6 +459,34 @@ def build_rig(rm):
     sa.set_world_turns(rig, turns, sa.pose_worlds(rig), key_frame=1)
     log('rig: palms', rig['palm'].to_dict(), 'hinges', rig['hinges'].to_dict())
     return rig
+
+
+def digits(body, rm):
+    """The tubes of the digits (the rule digits of the params, tools/blender/hand_digits.py), after
+    the weights of the body: each digit vertex takes the row of the bone of its digit."""
+    rule = P['digits']
+    if rule.get('palm'):
+        # The end of each stump takes plain skin in the maps (tools/palm_paint.py), so that the
+        # nails that the source paints there do not show between the digits.
+        count = hd.write_palms(
+            body,
+            rule,
+            DIGITS['frames'],
+            DIGITS['wrists'],
+            lambda p: np.asarray(p) @ sa.TO_BODY.T,
+            os.path.join(ROOT, rule['palm']['path']),
+        )
+        log(f'palm paint: {count} triangles to {rule["palm"]["path"]}')
+    owners = hd.add_mesh(body, rule, DIGITS['frames'], DIGITS['origins'], rm['to_blender'])
+    log(
+        'digits:',
+        {
+            n: (np.round(b['head'], 4).tolist(), np.round(b['tail'], 4).tolist(), b['parent'])
+            for n, b in sorted(DIGITS['bones'].items())
+        },
+        'vertices',
+        sum(len(ids) for ids in owners.values()),
+    )
 
 
 def own_eyes(body):
@@ -2075,6 +2116,8 @@ def main():
     lower_lids(body)
     round_lids(body)
     lids(body)
+    if P.get('digits'):
+        digits(body, rm)
     belly_key(body, rig)
     if domes:
         bead_eyes(body, rig, domes)

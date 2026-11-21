@@ -301,6 +301,7 @@ describe('poseBodyBones with the offsets of a pose (design 5.1)', () => {
         slide: [0, 0, -0.4],
         pawTurnL: null,
         pawTurnR: null,
+        pawKeep: 0,
         pawBendR: 0,
         digits: null,
       },

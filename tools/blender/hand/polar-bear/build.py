@@ -22,6 +22,7 @@ OUT = os.path.join(ROOT, 'scratch', 'hand', os.path.basename(HERE))
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'blender'))
 sys.path.insert(0, HERE)
+import hand_digits as hd  # noqa: E402
 import redits as ce  # noqa: E402
 import rimport  # noqa: E402
 import rings  # noqa: E402
@@ -181,11 +182,10 @@ DIGITS = {}
 
 
 def digit_places(body):
-    """One bone for each claw of each paw (DIGIT_BONES of src/models/body-format.ts), as on the
-    earlier Tripo polar bear: from the middle of the open base of the claw to its farthest vertex,
-    with the parent fingers_<side> and the roll of the palm (sa.hint()). digit1 is the claw at the
-    thumb side (the front, +z). Each claw vertex takes the row {digit<k>_<side> 1}, and each claw
-    of a foot the row {toes_<side> 1}."""
+    """The claws of the paws and of the feet, before the armature. Each claw of a paw gives the
+    middle of its open base, its farthest vertex, and its vertices: fingers() puts it on the tip
+    of its digit. digit1 is the claw at the thumb side (the front, +z). Each claw of a foot takes
+    the row {toes_<side> 1}."""
     me = body.data
     paws, feet = claw_parts(me)
     co = np.array([v.co[:] for v in me.vertices])
@@ -213,11 +213,8 @@ def digits(body, rig):
     """The claw rows (digit_places()). The digit bones come in the one edit session of
     build_rig(): a second edit session gave the thigh bones a rest frame with a shear of 5e-5,
     above the limit of the export."""
-    bones = {k: v for k, v in DIGITS.items() if k != '_feet'}
+    bones = {k: v for k, v in DIGITS.items() if not k.startswith('_')}
     feet = DIGITS['_feet']
-    for name, (_, _, ids) in bones.items():
-        for i in ids:
-            sa.set_weight_row(body, int(i), {name: 1.0})
     toes = 0
     for side, claws in feet.items():
         for ids in claws:
@@ -232,6 +229,49 @@ def digits(body, rig):
         },
         'foot claw vertices',
         toes,
+    )
+
+
+def fingers(body, rm):
+    """The tubes of the digits (the rule digits of the params, tools/blender/hand_digits.py), after
+    the weights of the body. Each claw of a paw of the source moves onto the tip of its digit as
+    a rigid part (hd.claw_seat()), and each digit vertex and each claw vertex takes the row of the
+    bone of its digit. The end of each mitten takes plain fur in the maps (tools/palm_paint.py)."""
+    rule = P['digits']
+    frames, origins = DIGITS['_frames'], DIGITS['_origins']
+    claws = {k: v for k, v in DIGITS.items() if not k.startswith('_')}
+    me = body.data
+    count = hd.write_palms(
+        body,
+        rule,
+        frames,
+        DIGITS['_wrists'],
+        lambda p: np.asarray(p) @ sa.TO_BODY.T,
+        os.path.join(ROOT, rule['palm']['path']),
+        skip=[i for _, _, ids in claws.values() for i in ids],
+    )
+    S = body_points(me)
+    by_name = {d['name']: d for d in hd.digits_of(rule)}
+    for name, (base, tip, ids) in claws.items():
+        base, tip = base @ sa.TO_BODY.T, tip @ sa.TO_BODY.T
+        side = name[-1]
+        seat, along = hd.claw_seat(by_name[name[:-2]], frames[side], np.asarray(origins[side]))
+        S[ids] = hd.move_part(S[ids], base, hd.unit(tip - base), seat, along)
+    set_body_points(me, S)
+    owners = hd.add_mesh(body, rule, frames, origins, rm['to_blender'])
+    for name, (_, _, ids) in claws.items():
+        for i in ids:
+            sa.set_weight_row(body, int(i), {name: 1.0})
+    log(
+        'fingers:',
+        {
+            n: (np.round(b['head'], 4).tolist(), np.round(b['tail'], 4).tolist(), b['parent'])
+            for n, b in sorted(DIGITS['_bones'].items())
+        },
+        'tube vertices',
+        sum(len(ids) for ids in owners.values()),
+        'palm paint triangles',
+        count,
     )
 
 
@@ -428,15 +468,15 @@ def build_rig(rm):
         if rm['PARENTS'][name]:
             rig.data.edit_bones[name].parent = rig.data.edit_bones[rm['PARENTS'][name]]
     rig['palm'] = {side: [round(float(x), 6) for x in to_blender(p)] for side, p in palms.items()}
-    for name, item in sorted(DIGITS.items()):
-        if name == '_feet':
-            continue
-        base, tip, _ = item
-        eb = rig.data.edit_bones.new(name)
-        eb.head, eb.tail = Vector(base.tolist()), Vector(tip.tolist())
-        eb.parent = rig.data.edit_bones[f'fingers_{name[-1]}']
-        eb.use_connect = False
-        eb.align_roll(Vector(sa.hint(rig, name).tolist()))
+    # The digit bones come in this one edit session: a second edit session sheared the rest frame
+    # of a thigh above the limit of the export.
+    DIGITS['_frames'] = {
+        s: hd.paw_frame(heads[f'hand_{s}'], heads[f'fingers_{s}'], palms[s], s) for s in 'LR'
+    }
+    DIGITS['_origins'] = {s: heads[f'fingers_{s}'] for s in 'LR'}
+    DIGITS['_wrists'] = {s: heads[f'hand_{s}'] for s in 'LR'}
+    DIGITS['_bones'] = hd.layout(P['digits'], DIGITS['_frames'], DIGITS['_origins'])
+    hd.add_bones(rig, DIGITS['_bones'], to_blender)
     bpy.ops.object.mode_set(mode='OBJECT')
     m = np.array(rig.data.bones['thigh_L'].matrix_local)[:3, :3]
     log(
@@ -1913,6 +1953,7 @@ def main():
     lower_lids(body)
     round_lids(body)
     lids(body)
+    fingers(body, rm)
     belly_key(body, rig)
     if domes:
         bead_eyes(body, rig, domes)
