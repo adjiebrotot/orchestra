@@ -31,6 +31,7 @@ function bindPose(): WritablePose {
     instrumentOffset: [0, 0, 0],
     pawTurnL: null,
     pawTurnR: null,
+    pawKeep: 0,
     pawBendR: 0,
     blink: 0,
     keys: null,

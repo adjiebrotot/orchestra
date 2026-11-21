@@ -23,15 +23,26 @@ interface PianoPaw {
   readonly spanScale: number;
   /** The distance between the tips of two claws in a row, in white keys. */
   readonly clawPitch: number;
+  /**
+   * How far the tip of each claw, from the thumb, lies behind the tip of claw 3, toward the
+   * player, in meters, on the paw of the play. The paw points a little in, and the outer toes are
+   * shorter, so the tips are not in one line along the keys. The paw moves this far in for a
+   * black key of the claw (`keyDepths()` of `pose/hands.ts`).
+   */
+  readonly clawBack: readonly number[];
 }
 
 /**
- * The paw of the polar bear: a row of 5 claws about 9.7 cm wide in the app, so the claws
- * stand about 24 mm apart, 0.87 of a white key. A human hand of 0.9 times the size takes the
- * spans times 0.9 (`docs/reference/piano-technique.md` section 9.2), and the paw spans a little
- * less than its claw row.
+ * The paw of the polar bear: a row of 5 toes about 13 cm wide in the app, so the claws stand
+ * about 32 mm apart along the keys, 1.16 of a white key (`pnpm digit-keys`). A human hand of 0.9
+ * times the size takes the spans times 0.9 (`docs/reference/piano-technique.md` section 9.2), and
+ * the paw spans a little less than its claw row.
  */
-export const POLAR_BEAR_PAW: PianoPaw = { spanScale: 0.85, clawPitch: 0.87 };
+export const POLAR_BEAR_PAW: PianoPaw = {
+  spanScale: 1.1,
+  clawPitch: 1.16,
+  clawBack: [0.031, 0.019, 0, 0.011, 0.009],
+};
 
 /** The width of one white key of the piano, in meters. */
 const WHITE_KEY = (PIANO.keyboardWidth / 52) * PIANO_SCALE;

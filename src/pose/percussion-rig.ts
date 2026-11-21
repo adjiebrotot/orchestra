@@ -375,12 +375,26 @@ interface PercussionHold {
    */
   readonly curl: readonly [left: number, right: number];
   /**
+   * The bend of each digit of a paw with digit bones around a mallet, from the thumb side, in
+   * radians, after the curl of the fingers (`AnimalPose.digits`). The two paws take the same
+   * bends. A hold with no value bends no digit.
+   */
+  readonly grip?: readonly number[];
+  /**
    * True: each paw with a mallet turns around the shaft until it has no side bend on the forearm
    * at the strike, and keeps that roll through the stroke (`gripRoll()` of `pose/percussion.ts`).
    * False: the forearm lies in the plane of the palm, and the paw bends only to the side. That
    * side bend is small when the forearm stands near the angle of the shaft from the fingers.
    */
   readonly strikeRoll: boolean;
+  /**
+   * True: a stroke turns each paw with a mallet across the forearm around its wrist. The wrist
+   * keeps the place that it has at the strike, so the forearm stays still, and the paw with the
+   * mallet in its grip turns on it, as the stroke of a real timpanist turns the wrist and moves
+   * the arm little (`docs/reference/percussion-technique.md` 4). False: the mallet turns around
+   * its grip, and the wrist moves around the grip. A hold with no value takes false.
+   */
+  readonly wristPivot?: boolean;
   /**
    * True: each paw that holds a mallet, a stick, a beater, or the clip of the triangle keeps the
    * turn of the hand of the player, and the retarget does not turn it in the plane of its palm
@@ -459,11 +473,16 @@ export const PERCUSSION_HOLDS = {
   // front kettles: each hand strikes the front kettle of its side, and the outer kettles stand
   // beyond its reach (pair). The paw rests above the near rim, and the mallet strikes 0.25 m in
   // from the rim, for the look of the reference images. As a real timpanist with the German grip,
-  // the palm of each paw faces down, and the shaft runs along the stump and leaves its end below
-  // the nails, as a stick leaves the front of a fist (TIMPANI.malletTilt, malletSpotL). The homes
-  // stand 0.66 H out from the shoulders, so that the mallets point forward and in, a V of about
-  // 60°. With 0.7 H, a right strike missed its target by 7 mm. Between strikes and at rest, each mallet keeps its strike direction, and
-  // the wrist lifts the head 0.3 rad (across.pitch): the mallet then slopes 13° to 17° down, and
+  // the palm of each paw faces down. The shaft lies across the end of the stump, under the three
+  // toe stubs and over the thumb stub, and the stubs close on it in one grip that does not change
+  // (TIMPANI.malletTilt, malletSpotL, grip, keepPaw). A stroke turns the paw around the wrist, and
+  // the forearm stays still (wristPivot). The homes
+  // stand 0.95 H out from the shoulders, so that the mallets point forward and in, as the wide V
+  // of the German grip. With 0.66 H, the upper arms went 1.9 cm into the body in the play of
+  // beethoven-5-4 (limit 1.5), and each play sample folded faces of the arms. With 0.95 H, the
+  // depth is 0.8 cm, 46 % of the samples fold, and each note target is exact (pnpm hold-fit
+  // timpanist). Between strikes and at rest, each mallet keeps its strike direction, and
+  // the wrist lifts the head 0.23 rad (across.pitch) on an arc around the wrist, so that
   // its felt ball is about one inch over the head, as in the set position of a real timpanist.
   // The rest height of the lift (sizes.rest) and the peak share go with the pitch, so the full
   // stroke keeps its turn of up to 1.2 rad by the loudness (sizes.lift). With the pitch of 0.1,
@@ -490,10 +509,10 @@ export const PERCUSSION_HOLDS = {
     poleL: [-0.8, -1, 0.2],
     poleR: [0.8, -1, 0.2],
     rim: 0.25,
-    home: [0.66, -0.25, -0.2],
+    home: [0.95, -0.25, -0.2],
     gripRise: null,
     top: 'shoulder',
-    across: { rest: -1.2, lift: 0.65, pitch: 0.3, peak: 4 },
+    across: { rest: -1.2, lift: 0.65, pitch: 0.12, peak: 5 },
     pitchR: 1,
     ready: true,
     // At rest, the felt balls lie on the heads (restPitch), because the paws cannot hang beside
@@ -537,19 +556,22 @@ export const PERCUSSION_HOLDS = {
       speed: 1.2,
       arc: 0.04,
     },
-    // The end of the stump paw of the Tripo elephant curls 30° down toward the shaft below the
-    // nails (TIMPANI.malletSpotL and malletSpotR), so that the sole and the nails close on it.
-    // The stump has one bone for its end, no fingers, and no thumb, so it cannot wrap the shaft.
-    // With 45°, the dark color of the sole spread between the nails, and 16 faces of the nail
-    // ring folded at rest. With 60°, the edge of the sole stood out below the stump as a sharp
-    // wedge. With a curl of 100° (the old paw), 44 and 43 faces folded at rest.
-    curl: [30 * MathUtils.DEG2RAD, 30 * MathUtils.DEG2RAD],
-    // The forearm lies in the plane of the palm. The shaft runs along the stump, so a roll around
-    // the shaft turns the stump around its own axis: with the roll of the badger, each paw twisted
-    // 59° to 76° on its forearm in the play, and the nails went 2.8 cm into the heads. With no
-    // roll, the paws twist 8° to 9° (pnpm hold-fit timpanist).
+    // Each paw of the Tripo elephant has a thumb stub and three toe stubs, each with a bone of its
+    // own (digits of its chain). The `fingers` bone holds no skin, so its curl is 0, and each stub
+    // bends around its own knuckle until its skin touches the shaft: the thumb stub from below,
+    // and the toe stubs from above and from the front (grip, from the thumb). `pnpm digit-grip
+    // timpanist` gives each stub within 2 mm of the shaft in the whole play. A larger bend puts
+    // the stub into the shaft, and a smaller bend opens a gap.
+    curl: [0, 0],
+    grip: [-5, 0, 5, 13].map((deg) => deg * MathUtils.DEG2RAD),
+    // The forearm lies in the plane of the palm, and the paw keeps the turn of the hand of the
+    // player (keepPaw), so the shaft stays in the grip of the stubs. With the turn of the retarget
+    // toward the forearm, the paw turned off the shaft. The wrist bends to the side in the plane
+    // of the palm, because the shaft crosses the end of the stump (`pnpm arm-check timpanist`,
+    // paw swing).
     strikeRoll: false,
-    keepPaw: false,
+    wristPivot: true,
+    keepPaw: true,
   },
   // The badger stands behind the drum, and the right paw holds the beater at the near rim of the
   // right head, with the beater along the head, 10° down from the level, as a real player holds it
@@ -1165,6 +1187,8 @@ export type PercussionSide =
       readonly inverse: Quat;
       /** The roll of the mallet at the strike (`PercussionHold.strikeRoll`). */
       readonly strikeRoll: boolean;
+      /** The stroke turns the paw around its wrist (`PercussionHold.wristPivot`). */
+      readonly wristPivot: boolean;
     }
   | {
       readonly kind: 'plate';
@@ -1693,6 +1717,7 @@ export function percussionRig(model: PlayerModel, instrument: PercussionInstrume
       length: malletLength(bone),
       inverse: toQuat(turn.clone().invert()),
       strikeRoll: hold.strikeRoll,
+      wristPivot: hold.wristPivot === true,
     };
   };
   const targets = new Map<number, StrikeTarget>();

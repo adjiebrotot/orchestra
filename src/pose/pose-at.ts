@@ -77,6 +77,7 @@ export interface WritablePose extends AnimalPose {
   readonly instrumentOffset: [number, number, number];
   pawTurnL: number | null;
   pawTurnR: number | null;
+  pawKeep: number;
   pawBendR: number;
   blink: number;
   readonly keys: Float32Array | null;
@@ -156,6 +157,21 @@ const BONES = {
 } as const;
 
 /**
+ * Gives the digit bends of a percussion player whose paws hold their mallets in one grip (design
+ * 5.3): the bends of the hold for each paw, the left paw first. The grip does not change in the
+ * play, so the bends stay.
+ *
+ * @param grip The bend of each digit of a paw, from the thumb side (`PercussionHold.grip`).
+ * @returns The bends of both paws.
+ */
+function gripBends(grip: readonly number[]): Float32Array {
+  const bends = new Float32Array(2 * DIGITS);
+  bends.set(grip.slice(0, DIGITS), 0);
+  bends.set(grip.slice(0, DIGITS), DIGITS);
+  return bends;
+}
+
+/**
  * Makes the pose of one animal in the bind pose.
  *
  * @param player The plan of the animal. A pianist gets the levels of its keys, all up, and a harp
@@ -171,6 +187,7 @@ function createPose(player: PlayerPlan): WritablePose {
     instrumentOffset: [0, 0, 0],
     pawTurnL: null,
     pawTurnR: null,
+    pawKeep: 0,
     pawBendR: 0,
     blink: 0,
     keys: note.family === 'keyboard' && note.keys ? new Float32Array(PIANO_KEY_COUNT) : null,
@@ -181,7 +198,9 @@ function createPose(player: PlayerPlan): WritablePose {
     digits:
       (note.family === 'keyboard' && note.digits) || note.family === 'harp'
         ? new Float32Array(2 * DIGITS)
-        : null,
+        : note.family === 'percussion' && note.rig.hold.grip
+          ? gripBends(note.rig.hold.grip)
+          : null,
     held: note.family === 'percussion' && note.small ? Float32Array.from([0, 1, 1]) : null,
   };
 }
@@ -550,6 +569,7 @@ function poseAnimal(
   pose.instrumentOffset.fill(0);
   pose.pawTurnL = null;
   pose.pawTurnR = null;
+  pose.pawKeep = 0;
   pose.pawBendR = 0;
   const note = player.note;
   // The conductor does not sway with the beat. It sways with the phrase (design 5.4).
@@ -634,6 +654,8 @@ function poseAnimal(
       body.roll = -side;
       writeBody(pose, player, scratch);
       poseHands(note.rig, scratch.torso, hands, weight, pose.rotations);
+      // The paws of a hold with keepPaw point as the hands of the player in the play.
+      pose.pawKeep = note.rig.hold.keepPaw ? weight : 0;
       // The damper pedal follows the `slide` bone down, under the right foot of a pianist.
       pose.slideOffset.fill(0);
       if (note.rig.foot) {

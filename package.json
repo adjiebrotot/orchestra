@@ -35,6 +35,8 @@
     "hold-reach": "node tools/hold-reach.ts",
     "hold-fit": "node tools/hold-fit.ts",
     "wind-grip": "node tools/wind-grip.ts",
+    "digit-grip": "node tools/digit-grip.ts",
+    "digit-keys": "node tools/digit-keys.ts",
     "hold-scan": "node tools/hold-scan.ts",
     "pair-scan": "node tools/pair-scan.ts",
     "trunk-form": "node tools/trunk-form.ts",

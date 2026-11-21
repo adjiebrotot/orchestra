@@ -15,7 +15,7 @@ const DIGIT_COUNT = 5;
  */
 const DIGIT_MOTION = {
   /** The bend of a claw on a key at the key bed. */
-  press: 20 * MathUtils.DEG2RAD,
+  press: 11 * MathUtils.DEG2RAD,
   /**
    * The share of the press of a claw, from the rest bend, that each claw next to it follows. Little
    * of the motion of a striking finger goes into its neighbors [38], so the share is small: about

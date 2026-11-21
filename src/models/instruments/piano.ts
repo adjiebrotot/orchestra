@@ -892,31 +892,28 @@ export function pianoPedalTip(pedal: PianoPedal): Vec3 {
 }
 
 /**
- * How far the point of a black key ({@link pianoKeyFront}) stands behind the front edge of the
- * black key, in meters. The claws of the polar bear hang about 3 cm in front of the point,
- * so with no inset they stop over the white keys in front of the black key. A pianist also plays
- * a black key farther in than a white key.
+ * How far the point of a black key ({@link pianoKeyFront}) stands behind the point of a white
+ * key, in meters. The toes of the polar bear are wider than the gap between two black keys, so a
+ * toe plays a white key in front of the black keys, and a black key near its front edge, 1 cm
+ * to 3 cm in. The paw thus moves only this far in for a black key. A pianist also plays a black key
+ * farther in than a white key.
  */
-const BLACK_KEY_INSET = 0.05;
+const BLACK_KEY_REACH = 0.045;
 
 /**
  * Calculates the point of a piano key that the paw of a pianist aims at, at the height of the top
- * of the key, in the piano axes. For a white key, it is the middle of its front edge. The paw of
- * the polar bear is longer than a white key, so the palm stays in front of this point, and
- * the claws lie at the front of the key (design 5.3). A black key is shorter and higher, so its
- * point stands {@link BLACK_KEY_INSET} behind its own front edge, at its top. The claws then
- * reach over the white keys and lie on the black key.
+ * of the key, in the piano axes. For a white key, it is the middle of its front edge. The palm of
+ * the polar bear stands near this point, and its toes lie on the white key in front of the black
+ * keys (design 5.3). A black key is higher, so its point stands at its top,
+ * {@link BLACK_KEY_REACH} behind the point of a white key. The toes then lie on the front of the
+ * black key.
  *
  * @param key The MIDI key. A key outside the piano plays the nearest key.
  * @returns The point.
  */
 export function pianoKeyFront(key: number): Vec3 {
-  const p = PIANO;
   const [x, y] = pianoKeyPosition(key);
-  if (!isBlack(pianoKey(key))) {
-    return [x, y, 0];
-  }
-  return [x, y, -(p.whiteKeyLength - p.blackKeyLength) * PIANO_SCALE - BLACK_KEY_INSET];
+  return [x, y, isBlack(pianoKey(key)) ? -BLACK_KEY_REACH : 0];
 }
 
 /**

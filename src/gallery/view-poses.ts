@@ -221,6 +221,8 @@ export function stillPose(pose: AnimalPose): AnimalPose {
     pawTurnL: pose.pawTurnL ?? null,
     // A percussion paw keeps the turn of the hand that holds its piece (design 5.3).
     pawTurnR: pose.pawTurnR ?? null,
+    // The paws of a pianist keep the turn of the hands in the play (design 5.3).
+    pawKeep: pose.pawKeep ?? 0,
     // The bow paw bends off the forearm by the bend of the hold (design 5.3).
     pawBendR: pose.pawBendR ?? 0,
     blink: 0,

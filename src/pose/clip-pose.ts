@@ -22,6 +22,7 @@ export function createClipPose(): WritablePose {
     instrumentOffset: [0, 0, 0],
     pawTurnL: null,
     pawTurnR: null,
+    pawKeep: 0,
     pawBendR: 0,
     blink: 0,
     keys: null,
@@ -73,6 +74,7 @@ export function clipPoseAt(clip: PlayerClip, time: number, out: WritablePose): W
   out.instrumentOffset.fill(0);
   out.pawTurnL = null;
   out.pawTurnR = null;
+  out.pawKeep = 0;
   out.pawBendR = 0;
   out.blink = 0;
   return out;

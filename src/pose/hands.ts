@@ -86,6 +86,13 @@ interface HandsHold {
    */
   readonly aimL: Vec3 | null;
   readonly aimR: Vec3 | null;
+  /**
+   * True: in the play, each paw of the body keeps the turn of the hand of the player, and the
+   * retarget does not turn it in the plane of its palm toward the forearm (`pawKeep` of
+   * `AnimalPose`). The digits of a pianist then point as {@link HandsHold.aimL} says, so that each
+   * digit stays over its key. False: the retarget turns the paw.
+   */
+  readonly keepPaw: boolean;
   /** The forward lean of the spine in the playing pose. */
   readonly lean: number;
   /**
@@ -164,12 +171,14 @@ interface HighPalm {
 
 /** The holds of the piano and the harp. */
 export const HANDS_HOLDS = {
-  // The paw of the polar bear is longer than a white key, so the palm is 0.039 m (0.092 H)
-  // in front of the front edge of the keys (`pianoKeyFront()`), and the curled claws lie on the
-  // key tops. The left palm is 0.0572 m (0.135 H) above the keys and the right palm 0.0657 m
-  // (0.155 H), because the two paws of the mesh differ. The offsets are in H, so they grow with
-  // the paw. In meters, they are 1.3 times the offsets of the bear at a shoulder height of 1.15 m,
-  // and the claws go at most 1 mm into the case in the play (`pnpm pose-depth pianist`).
+  // The polar bear has a toe with a bone of its own for each of its five claws (digits of its
+  // chain). The palm stands behind and above the point of its key (`pianoKeyFront()`), so that
+  // the toes of the paw of the play lie on the keys: a toe on a white key in front of the black
+  // keys, and a toe on a black key near its front edge (`palmL`, `palmR`, in H). Each paw points
+  // into the keys and 15° in (`aimL`, `aimR`), and it keeps this turn in the play (`keepPaw`), so
+  // that each toe stays over its key: with the turn of the retarget toward the forearm, the toes
+  // stood up to 7 cm beside their keys. The thumb toe then lies nearest to the front edge of the
+  // keys, as the thumb of a pianist does. `pnpm digit-keys` measures each toe on its key.
   // The pose follows a professional pianist (`docs/reference/piano-technique.md`): the trunk leans
   // a little from the hips, less than the 20° of a posture that is not neutral, the elbows stand
   // out from the trunk, and the shoulders stay low (`shoulderDrop`). The polar bear sits tall on a
@@ -216,14 +225,15 @@ export const HANDS_HOLDS = {
   piano: {
     action: 'strike',
     keyPoint: pianoKeyFront,
-    palmL: [0, 0.13529, 0.092244],
-    palmR: [0, 0.155395, 0.092244],
+    palmL: [-0.048, 0.201, 0.0545],
+    palmR: [0.045, 0.201, 0.0545],
     highL: null,
     highR: null,
     faceL: [0, -1, 0],
     faceR: [0, -1, 0],
-    aimL: null,
-    aimR: null,
+    aimL: [0.259, 0, -0.966],
+    aimR: [-0.259, 0, -0.966],
+    keepPaw: true,
     lean: 6 * MathUtils.DEG2RAD,
     restLean: 8 * MathUtils.DEG2RAD,
     restHeadLift: 8 * MathUtils.DEG2RAD,
@@ -381,6 +391,7 @@ export const HANDS_HOLDS = {
     faceR: [-1, -0.55, 0.4],
     aimL: [0, 1, 0.5],
     aimR: null,
+    keepPaw: false,
     lean: 0,
     restLean: 0,
     restHeadLift: 0,
@@ -614,7 +625,7 @@ const KEY_DEPTH = {
    * A piano paw plays the white keys of a note at the depth of a black key of the paw that starts
    * within this time before or after the note, in seconds.
    */
-  holdSec: 0.3,
+  holdSec: 0.15,
   /** Past {@link KEY_DEPTH.holdSec}, the paw moves out from a black key at most this fast, in m/s. */
   outSpeed: 0.3,
 } as const;
@@ -635,13 +646,28 @@ const KEY_DEPTH = {
  *   or `null` for a note with no keys and no near note with keys. A note with no keys, which only
  *   makes way for the other paw, takes the depth of the near notes.
  */
-function keyDepths(rig: HandsRig, notes: readonly HandNote[]): (number | null)[] {
+function keyDepths(
+  rig: HandsRig,
+  notes: readonly HandNote[],
+  fingering: PianoFingering,
+): (number | null)[] {
   const { holdSec, outSpeed } = KEY_DEPTH;
-  const own = notes.map((note) =>
-    note.keys.length === 0
-      ? null
-      : Math.min(...note.keys.map((key) => rig.hold.keyPoint(key, rig.scale)[2])),
-  );
+  // The palm goes in for the black key of a toe whose tip lies behind the tip of claw 3, so that
+  // the toe lies on the black key (`PianoPaw.clawBack`).
+  const own = notes.map((_, i) => {
+    const from = fingering.first[i] ?? 0;
+    const to = fingering.first[i + 1] ?? from;
+    let depth: number | null = null;
+    for (let j = from; j < to; j++) {
+      const key = fingering.keys[j] ?? 60;
+      const point = rig.hold.keyPoint(key, rig.scale)[2];
+      const white = rig.hold.keyPoint(60, rig.scale)[2];
+      const back =
+        point < white ? (POLAR_BEAR_PAW.clawBack[(fingering.fingers[j] ?? 3) - 1] ?? 0) : 0;
+      depth = Math.min(depth ?? Infinity, point - back);
+    }
+    return depth;
+  });
   const known = own.filter((depth) => depth !== null);
   // The depth of the white keys, and the time past which a note cannot move the depth of a note.
   const front = Math.max(...known);
@@ -731,6 +757,11 @@ interface HandTracks {
   readonly right: HandTrack;
   /** The presses of the claws of each piano paw, or `null` for a harp player. */
   readonly digits: { readonly left: DigitTrack; readonly right: DigitTrack } | null;
+  /**
+   * The fingering of each piano paw, in the order of the notes of its track, or `null` for a harp
+   * player. The probe of the digits on the keys reads it (`pnpm digit-keys`).
+   */
+  readonly fingerings: { readonly left: PianoFingering; readonly right: PianoFingering } | null;
 }
 
 /**
@@ -767,7 +798,7 @@ export function* handTracksSteps(
     strings: HarpFingering | null,
     firstKey: number,
   ): HandTrack => {
-    const depths = fingering ? keyDepths(rig, hand) : null;
+    const depths = fingering ? keyDepths(rig, hand, fingering) : null;
     return buildHandTrack(
       hand,
       action,
@@ -804,6 +835,7 @@ export function* handTracksSteps(
             right: buildDigitTrack(right, fingeringR),
           }
         : null,
+    fingerings: fingeringL && fingeringR ? { left: fingeringL, right: fingeringR } : null,
   };
 }
 
@@ -926,7 +958,7 @@ function turnPaw(
  * claws: the wrist kick turns the paw around the tips (`kickPaw()`), so the claws stay on their
  * keys.
  */
-const KICK_PIVOT = 0.06;
+const KICK_PIVOT = 0.08;
 
 const kickAxis = new Vector3();
 const kickTips = new Vector3();
