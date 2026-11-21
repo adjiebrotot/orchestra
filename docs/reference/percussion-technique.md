@@ -258,11 +258,12 @@ The app follows these facts:
   height [42]. The paw turns around the wrist with the mallet in its grip, and the wrist keeps
   its place of the strike, so the forearm stays still (`PercussionHold.wristPivot`), as the
   stroke of a real player turns the wrist and moves the arm little [4] [10]. The wrist lifts the
-  head around the level axis square to the mallet. In the first 120 s of `beethoven-5-4`, with
-  the moves between the kettles and to the muffles, the forearm turns 25 % to 29 % as far as the
-  shaft, and the wrist moves 11 % to 15 % as far as the mallet head. With the turn around the
-  grip, the forearm turned 44 % to 52 % as far as the shaft, and the wrist moved 37 % to 48 % as
-  far as the head. A strike within 0.75 s of the strike before it is a
+  head around the level axis square to the mallet. `pnpm stroke-joints timpanist` measures the
+  joints: in the 28 rolls of each paw of the demos, the forearm turns 3 % to 9 % as far as the
+  shaft, and the wrist moves 1 % to 3 % as far as the mallet head. With the turn around the grip
+  (`timpani.wristPivot=false`), the forearm turned 89 % to 97 % as far as the shaft in the rolls
+  of `beethoven-5-4`, and the wrist moved 63 % to 72 % as far as the head. In all the play, the
+  moves between the kettles and to the muffles add to the forearm. A strike within 0.75 s of the strike before it is a
   legato stroke: the head lifts at once after the strike before, as a real player lifts the
   mallet at once after the attack [40], and waits at its top (`STRIKE_MOTION.legatoSec`). After a
   longer rest, the head lifts one beat before the note, at most 1 s before it
