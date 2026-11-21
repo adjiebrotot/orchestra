@@ -36,6 +36,7 @@ entry of the polar bear points to `tripo-hand/polar-bear.rig.glb`.
 | `tripo-hand/polar-bear.blend` | Made from `tripo-p2/polar-bear.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain polar-bear` |
 | `tripo-hand/polar-bear.rig.glb` | Export of `tripo-hand/polar-bear.blend`. License as the FBX file | `pnpm rig-export polar-bear --blend assets/models/polar-bear/tripo-hand/polar-bear.blend --out assets/models/polar-bear/tripo-hand/polar-bear.rig.glb` |
 | `tripo-hand/polar-bear.rig.json` | Text summary of the export, for diffs | The same run |
+| `tripo-hand/polar-bear-palms.json` | The triangles of the paw ends, for the palm paint of the maps (`tools/blender/hand_digits.py`, `tools/palm_paint.py`) | `pnpm hand-chain polar-bear` |
 | `tripo-hand/polar-bear-color.webp`, `tripo-hand/polar-bear-normal.webp` | Web copies of the color map and the normal map of the FBX ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/polar-bear-maps.py` after the export |
 
 ### tripo-p2/polar-bear.fbx
@@ -79,11 +80,10 @@ scripts of the Tripo fox (`assets/models/fox/README.md`). `make_config.py` write
 
 | Item | Value |
 |---|---|
-| Size | 404,710 bytes |
-| SHA-256 | `19e5ea8c69f3db53bc4012fe034c507363e7a88c598cc494a9ca3c7c5c5a34ac` |
+| Size | 425,217 bytes. A new build gives the same export, but not the same `.blend` bytes |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the head before the edits, the soles at z = 0, the bear faces -y, and +x is its left side. No object has a transform |
-| Mesh | One object `polar_bear`, with the shape key `bind_belly`: 3,772 vertices and 3,950 faces (3,210 quads and 740 triangles, 7,160 triangles), flat faces, and the surface of `sa.add_surface()`. No face is gloss: the 97 faces of the nose box take the slot `fur` and the color map, with the smooth normals of the fur. The 128 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/polar-bear/tripo-hand/polar-bear-color.webp`) |
-| Armature | `polar_bear_rig`: 60 bones. The 30 body bones, the 20 arm segments and helpers, and the 10 digit bones (`digit1_<side>` at the thumb side, +z, to `digit5_<side>`), at the joints of the config. The Action `bind` holds the seated bind. The properties `palm` (0, 0, -1), `seat`, `hinges`, and `lids` come from the steps below |
+| Mesh | One object `polar_bear`, with the shape key `bind_belly`: 4,432 vertices and 4,670 faces (3,770 quads and 900 triangles, 8,440 triangles), with the 10 toes as loose parts, flat faces, and the surface of `sa.add_surface()`. No face is gloss: the 97 faces of the nose box take the slot `fur` and the color map, with the smooth normals of the fur. The 128 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/polar-bear/tripo-hand/polar-bear-color.webp`) |
+| Armature | `polar_bear_rig`: 60 bones. The 30 body bones, the 20 arm segments and helpers, and the 10 digit bones (`digit1_<side>` at the thumb side, +z, to `digit5_<side>`, each from the knuckle of its toe to its tip), at the joints of the config. The Action `bind` holds the seated bind. The properties `palm` (0, 0, -1), `seat`, `hinges`, and `lids` come from the steps below |
 | Facts | `height` 1.346171 (the shoulder joints at 0.672 u at 2.003231 m for each unit, so that H is 0.4228 m, the H of the main polar bear), `crease` 55 |
 | Eyes | The eyeballs of the mesh, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
@@ -108,22 +108,23 @@ left side):
   - Arm girth: each arm point moves toward the line from the shoulder joint to the wrist joint by
     the factor k(x), linear between (0.14, 1), (0.165, 0.8), (0.19, 0.64), and 0.64 from there,
     with the share 1 to 0.115 units from the line and 0 at 0.14, for y 0.5 to 0.84.
-  - Paws: past the wrist joint, the length along the rest forearm axis takes 0.64 and the width
-    (+z) 0.84, with a ramp of 0.015 units (the edit `paw` of the fox).
+  - Paws: past the wrist joint, the length along the rest forearm axis takes 0.56, the width
+    (+z) 0.84, and the thickness 0.8, with a ramp of 0.015 units (the edit `paw` of the fox). The
+    shorter paw is the palm, and the toes stand at its front ("Toes" below).
   - Leg girth: each leg point moves toward the line ankle, knee, hip of its side, in the plane of
     its height, by k(y): (0.05, 1), (0.08, 0.78), (0.15, 0.77), (0.18, 0.75), (0.23, 0.72), (0.30,
     0.8), and (0.37, 1), with the share 1 to 0.11 units and 0 at 0.14.
-  - Claws: each claw of a paw takes the move of its middle, and scales about it by 0.63, so that
-    it fits the smaller paw. The claws of the feet do not change.
+  - Claws: each claw of a paw takes the move of its middle, and scales about it by 0.9. The claws
+    of the feet do not change.
 - **Surface.** `sa.add_surface(polar_bear, 'polar-bear', <base color>, eye_fans=False,
   config=<polar-bear-tripo.json>)`.
 - **Armature.** The joints of the config: the shoulder at x 0.125, the elbow at x 0.245 (0.52 of
   the arm, as on the main polar bear), the wrist at x 0.355, the knuckles at x 0.425, the hip at
   (0.092, 0.29, 0), the knee at (0.104, 0.164, -0.012), and the hips and spine joints of the first
   Tripo polar bear. With other hip and knee places the rest frame of `thigh_L` sheared by up to 5e-5,
-  above the limit of the export (`FRAME_LIMIT`). The digit bones go from the middle of the open base of
-  each claw to its farthest vertex, in the same edit session as the other bones, because a second
-  edit session also sheared the thighs.
+  above the limit of the export (`FRAME_LIMIT`). The digit bones go from the knuckle of each toe to
+  its tip ("Toes" below), in the same edit session as the other bones, because a second edit
+  session also sheared the thighs.
 
 The weights, in the rest pose:
 
@@ -142,8 +143,8 @@ The weights, in the rest pose:
 3. Wrist rows: the bend share of the paw grows in 12 equal steps of 0.004 from 0.04 units before
    the head of `hand_<side>`. Knuckle rows: the fingers share grows in 12 equal steps of 0.0035 from
    0.02 units before the head of `fingers_<side>`.
-4. Each claw vertex of a paw takes {`digit<k>_<side>` 1}, each claw vertex of a foot {`toes_<side>`
-   1}, and the eyeballs and the gloss nose {`head` 1}.
+4. Each toe vertex and each claw vertex of a paw takes {`digit<k>_<side>` 1}, each claw vertex of
+   a foot {`toes_<side>` 1}, and the eyeballs and the gloss nose {`head` 1}.
 
 Then, on the rest mesh after the weights:
 
@@ -163,6 +164,18 @@ Then, on the rest mesh after the weights:
   2.199115 and the hinge axes. The lid faces take the UVs of the fur patch at UV (0.7151, 0.2015)
   at 0.69 UV for each unit, and the row `head` 1. In the 21 steps of the blink no open lid point,
   side edge, or back edge leaves the head, and the open lid lies at least 0.0268 units under it.
+- **Toes.** Each paw has five toes (`digits` of the params, `tools/blender/hand_digits.py`,
+  design 4.4, "Hand rig"), in a row along the front of the paw, 0.0164 units apart (3.3 cm): a
+  closed tube of 66 vertices for each toe, 0.0255 to 0.03 units long (5 cm to 6 cm) and 0.016
+  units thick (3.2 cm), which points 19 to 31 degrees down and curves 35 degrees more toward the
+  palm. The outer toes point further down, so that the five tips are level within 0.4 cm on the
+  keys. Each claw of the source moves as a rigid part onto the tip of its toe, and points 20
+  degrees further down. The toe faces take the clean fur patch at UV (0.9, 0.93) at 0.6 UV for
+  each unit. The palm paint (`digits.palm`): each texel of a paw triangle past 0.01 units from the
+  wrist joint takes the mix of its color and the plain fur of the patch, with the full fur from
+  0.035 units, in both maps, so that the paint of the source around the old claw places does not
+  show. The toes keep the look of a bear: a first version with longer and thinner digits read as
+  the hand of a person. `pnpm digit-keys` measures each toe on its key in the play.
 - **Seat.** The thighs slope 22 degrees down and 12 degrees out in the bind, and the shins lean 5
   degrees forward (`tools/rig/leg_turns.py <config> 22 12 5`). The property `seat` is {`prop`
   `bench`, `front` -0.045, `back` -0.2, `halfWidth` 0.25}, as on the first Tripo polar bear. The
@@ -235,7 +248,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/polar-bear.rig.glb` | 883,036 bytes | `4881e0432286911d67a8f72318bd0f6d16e6532783d523ab268a5d7cfe866dc0` |
-| `tripo-hand/polar-bear.rig.json` | 18,509 bytes | `f5d83381065de71814de2a3bbe72a41b35a4e0fa3e94bce17061dc2e2639eb13` |
-| `tripo-hand/polar-bear-color.webp` | 177,576 bytes, 2048 × 2048 | `3445636300eb5ca1b2d3213048b8de71ae63f2cb7edc34989184015e11396757` |
-| `tripo-hand/polar-bear-normal.webp` | 119,866 bytes, 1024 × 1024 | `a7c97420957c9ba890474f5e429ed9e3740e87616b82b98f1fcbf444711b4e68` |
+| `tripo-hand/polar-bear.rig.glb` | 987,128 bytes | `01dd597b34864d805341a496db502724f60e3def0712c01a2dbfec288a93eabb` |
+| `tripo-hand/polar-bear.rig.json` | 19,654 bytes | `d9bfcb191bd1b3674388405c73a4018d0059242d3cff70875d17af3f09524a29` |
+| `tripo-hand/polar-bear-color.webp` | 175,984 bytes, 2048 × 2048 | `61922f14a57ec5e09dbbc38faf120f49f2c3eadd15c08ab5547bc0ce801d1d54` |
+| `tripo-hand/polar-bear-normal.webp` | 113,056 bytes, 1024 × 1024 | `870392b97d7ce9d1fa95733f2dbf7d0f7ef06b98612263d8a0937d54ec20bb6f` |

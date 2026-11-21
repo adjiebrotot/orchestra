@@ -907,12 +907,18 @@ The rest of each family:
   (`steadyRoll()`, `PercussionRig.steadyChest`), so the sway and the breath do not turn the paw
   around the shaft. Reason: the forearm of the elephant stands where the two solutions of the
   roll meet, and the roll of the posed arm changed by up to 20° in one frame. The palm of
-  each stump paw of the timpanist faces down, as in the German grip, and the shaft runs along the
-  stump and leaves its end below the nails, as a stick leaves the front of a fist
-  (`TIMPANI.malletTilt`, `malletSpotL`, `malletButt`). The timpanist has no roll rule
-  (`PercussionHold.strikeRoll`). Reason: with the shaft across the sole, the mallet read as a
-  stick on the sole and not in the paw. With the shaft along the stump, the roll rule turned the
-  stump around its own axis and twisted the paw on its forearm.
+  each paw of the timpanist faces down, as in the German grip. The shaft lies across the end of
+  the stump, and the four digits of the paw close on it: the three toe stubs from above and from
+  the front, and the thumb stub from below (`TIMPANI.malletTilt`, `malletSpotL`, `malletButt`,
+  `PercussionHold.grip`). The grip does not change: the bend of each stub stays, and the paw
+  keeps the turn of the hand (`keepPaw`). `pnpm digit-grip timpanist` measures the gap of each
+  stub to the shaft. The timpanist has no roll rule (`PercussionHold.strikeRoll`). Reason: a
+  stump with no digits could not hold the shaft, so the mallet read as a stick on the sole.
+- **Wrist stroke.** A hold with `PercussionHold.wristPivot` turns each paw with a mallet around
+  its wrist in a stroke: the wrist keeps the place that it has at the strike, and the head goes
+  up on an arc around it, around the level axis square to the mallet. The timpanist has it, as the stroke of a real timpanist turns the
+  wrist (percussion 4). Reason: with the turn around the grip, the wrist moved around the grip,
+  and the forearm turned about half as far as the shaft in each stroke and each roll.
 - **Kept paws.** A hold with `PercussionHold.keepPaw` keeps each paw that holds a piece on the
   hand of the player: the pose gives the paw the turn 0 in the plane of its palm (`pawTurnL`,
   `pawTurnR`, design 4.4). Reason: the piece follows the hand of the player, and the turn of the
@@ -1138,8 +1144,15 @@ The rest of each family:
 - A lifted paw that comes back to its keys after the next note also draws back from the
   fallboard (`HAND_MOTION.overBack`). Reason: it comes down next to the other paw while that paw
   rises, so the two paws pass at the same height, and they touch there.
-- A paw plays the white keys near a black key at the depth of the black key, between the black
-  keys (`keyDepths()` of `pose/hands.ts`): at the depth of each black key of the paw within
+- The paws of the pianist point into the keys and a little in (`aimL`, `aimR`), and they keep
+  this turn in the play (`HandsHold.keepPaw`, `pawKeep` of the pose), so that the toes stand in a
+  row along the keys. Reason: with the turn of the retarget toward the forearm, the row turned
+  with the forearm, and the toes stood up to 7 cm beside their keys. A toe plays a white key in
+  front of the black keys, and a black key near its front edge (`pianoKeyFront()`), and the paw
+  moves further in for a black key of a toe whose tip lies behind the others
+  (`PianoPaw.clawBack`). `pnpm digit-keys` measures each toe on its key.
+- A paw plays the white keys near a black key at the depth of the black key (`keyDepths()` of
+  `pose/hands.ts`): at the depth of each black key of the paw within
   `KEY_DEPTH.holdSec` of the note, and past that time, it comes out at most `KEY_DEPTH.outSpeed`
   fast. A note that only makes way takes the depth of the near notes, and the place before the
   first note takes the depth of the first note. Thus the paw stays at one depth for a group of

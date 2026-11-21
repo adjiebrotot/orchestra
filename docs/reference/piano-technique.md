@@ -282,14 +282,19 @@ The app follows these facts:
   nearer go into the wide trunk. Each paw plays
   only to a few keys past the middle of the keys (`reach`), because a paw that crosses further puts
   its elbow in front of the chest.
-- **The wrists and the hands (section 5).** The palm faces down, in line with the level forearm
-  (`faceL`, `faceR`). The claws curl (`curl`), and their tips lie on the key tops at each strike.
-  The paw is longer than a white key, so the palm stands in front of the front edge of the keys
-  (`palmL`, `palmR`). For a black key, the whole paw moves in, so the claws lie on the black key
-  (`pianoKeyFront()`, `BLACK_KEY_INSET`). Near a black key, the paw plays the white keys further
-  in, between the black keys, and it stays at one depth (`keyDepths()`, `KEY_DEPTH`), as the hand
-  of section 5 keeps close to the fallboard. At a few far keys, the paw stops at the full reach of
-  the arm, up to 6 cm short.
+- **The wrists and the hands (section 5).** The palm faces down (`faceL`, `faceR`). Each paw has
+  five short toes, each with a claw and a bone of its own, in a row along the front of the broad
+  paw, as the paw of a bear. The toes curve down, so their tips are the lowest points of the paw,
+  as curved fingers play on the tips. Each paw points into the keys and 15° in (`aimL`, `aimR`,
+  `keepPaw`), so the toes stand in a row along the keys, about 1.16 white keys apart, with the
+  thumb toe nearest to the front edge. The palm stands so that each toe of a note lies on its key
+  (`palmL`, `palmR`): a toe on a white key in front of the black keys, because a toe is wider
+  than the gap between two black keys. For a black key, the whole paw moves in, so the toe lies
+  on the front of the black key (`pianoKeyFront()`, `BLACK_KEY_REACH`), and further in for a toe
+  whose tip lies behind the others (`PianoPaw.clawBack`). Near a black key, the paw keeps that
+  depth for a short time (`keyDepths()`, `KEY_DEPTH`), as the hand of section 5 keeps close to
+  the fallboard. `pnpm digit-keys` measures each toe on its key. At a few far keys, the paw stops
+  at the full reach of the arm, up to 6 cm short.
 - **The motion (section 7).** The trunk leans to the side toward the keys of the two paws
   (`sideLeanAt()`, `sideLean`, `sideLeanMax`). The lean follows the mean place of the paws over
   `SIDE_LEAN_WINDOW` before and after the song time. Thus the trunk moves smoothly toward the
@@ -319,7 +324,7 @@ The app follows these facts:
   after the paw leaves the keys, the wrist drops a few degrees at the strike, around the claw
   tips, and rises a little at the release (`HAND_MOTION.kickDrop`, `wristKickAt()`), as the
   take-off of a jump starts with a small down kick of the wrist. The drop grows with the loudness.
-- **The claws (section 9.3).** Each paw has a digit bone for each claw. The claw of each key
+- **The claws (section 9.3).** Each toe turns at its knuckle. The toe of each key
   drops to the key bed at the note start and stays down while the key is held
   (`digitBendsAt()` of `src/pose/piano-digits.ts`). Before its strike, the next claw lifts
   (`DIGIT_MOTION.lift`): the thumb most and the ring claw least, and more at a faster rate. From
@@ -354,6 +359,12 @@ The app does not follow these facts:
   (`KEY_MOTION.releaseSec`), so that the rise shows at 60 frames per second.
 - **The fast repeat (section 7).** Before a repeat, the key comes up the whole way
   (`KEY_MOTION.repeatShare`).
+- **The wrist line (section 5).** The paws point into the keys, and the forearms of the wide
+  body come in from the sides, so each wrist bends to the side in the plane of the palm. A
+  pianist keeps the forearm in line with the third, the fourth, and the fifth fingers [6].
+- **The white keys between the black keys (section 5).** A toe is wider than the gap between two
+  black keys. A white key within `KEY_DEPTH.holdSec` of a black key of the paw plays at the depth
+  of the black key, so its toe lies over the fronts of the black keys beside it.
 - **The yield (section 9.3).** Two human hands play near keys side by side. The wide paws go
   into each other there, so a paw moves out of the way of the other paw (`apart`). In a passage in
   which the two paws share the keys, that move goes at most `HAND_MOTION.yieldSpeed` from the

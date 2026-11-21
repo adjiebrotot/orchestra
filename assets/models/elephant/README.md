@@ -29,7 +29,8 @@ these files and the sections of this file about them.
 rig of the Tripo P2 mesh `tripo-p2/elephant.fbx`, made by one build script in a headless Blender
 5.2, by the route of the Tripo wolf (`../wolf/README.md`, "Tripo hand rig"). The source FBX is the
 target of its look: no point edit changes the head, the face, the ears, the trunk, the tusks, the
-paws, the legs, or the tail, and no color changes. The arms keep the length of the source: no cut,
+legs, or the tail. Each stump paw gets four digits with nails ("Digits" below), and the maps paint
+the old nails of the stump end as skin. The arms keep the length of the source: no cut,
 no split from the trunk, and no stretch. The `ANIMALS` entry of the elephant points to
 `tripo-hand/elephant.rig.glb`. The files of the old elephant above do not change.
 
@@ -39,6 +40,7 @@ no split from the trunk, and no stretch. The `ANIMALS` entry of the elephant poi
 | `tripo-hand/elephant.blend` | Made from `tripo-p2/elephant.fbx` by the scripted edits below. License as the FBX file | `pnpm hand-chain elephant` |
 | `tripo-hand/elephant.rig.glb` | Export of `tripo-hand/elephant.blend`. License as the FBX file | `pnpm rig-export elephant --blend assets/models/elephant/tripo-hand/elephant.blend --out assets/models/elephant/tripo-hand/elephant.rig.glb` |
 | `tripo-hand/elephant.rig.json` | Text summary of the export, for diffs | The same run |
+| `tripo-hand/elephant-palms.json` | The triangles of the stump ends, for the palm paint of the maps (`tools/blender/hand_digits.py`, `tools/palm_paint.py`) | `pnpm hand-chain elephant` |
 | `tripo-hand/elephant-bands.json` | The band faces of the stump turns, for the band fade of the maps (`tools/blender/band_faces.py`) | `pnpm hand-chain elephant` |
 | `tripo-hand/elephant-color.webp`, `tripo-hand/elephant-normal.webp` | Web copies of the color map and the normal map of the FBX, with the band fade ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py elephant`, after the chain (the tool reads the band faces) |
 
@@ -82,10 +84,10 @@ writes `tools/mesh-rigs/simple/elephant-tripo.json`: the joints of the source.
 
 | Item | Value |
 |---|---|
-| Size | 376,803 bytes. A new build gives the same export, but not the same `.blend` bytes |
+| Size | 398,862 bytes. A new build gives the same export, but not the same `.blend` bytes |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the head, the soles at z = 0, the elephant faces -y, and +x is its left side. No object has a transform |
-| Mesh | One object `elephant`: 3,526 vertices and 3,853 faces (3,091 quads and 762 triangles, 6,944 triangles), flat faces, and the surface of `sa.add_surface()`. No face is gloss. The 42 faces of the two painted eyes have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/elephant/tripo-hand/elephant-color.webp`) |
-| Armature | `elephant_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the standing bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
+| Mesh | One object `elephant`: 4,182 vertices and 4,573 faces (3,651 quads and 922 triangles, 8,224 triangles), with the 8 digits as loose parts, flat faces, and the surface of `sa.add_surface()`. No face is gloss. The 42 faces of the two painted eyes have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/elephant/tripo-hand/elephant-color.webp`) |
+| Armature | `elephant_rig`: 59 bones. The 30 body bones, `tail_tip`, the 20 arm segments and helpers, and the 8 digit bones (`digit1_<side>`, the thumb stub, a child of the hand, and `digit2_<side>` to `digit4_<side>`, children of the fingers), at the joints of the config. The Action `bind` holds the standing bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
 | Facts | `height` 1.135511 (the shoulder joints at 1.914859 m for each unit, so that H is 0.593073 m, the H of the elephant of main), `crease` 180, and `headFloor` 0.69 ("Trunk") |
 | Eyes | The painted eye faces of the mesh, with the finish `eye` and the eye light, and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
@@ -107,8 +109,9 @@ left side):
   `tripo-hand/elephant-bands.json` (`bandFade`), and both maps paint their texels as a fade from
   the forearm skin to the turned stump skin (`tools/band_fade.py`). Reason: the stump turned with
   its UVs, so a thin seam line showed across the stump where the band met it.
-- **Point edits.** None. The paw is a stump as wide as the forearm (about 0.10 units, 19 cm), so it
-  does not read too large against the arm, and it keeps its size.
+- **Point edits.** One edit of the stump end (`paw` of the params): past the wrist joint, the
+  width takes 1.04 and the thickness 0.88, with a ramp of 0.03 units. The stump stays a round
+  column, as the paw of an elephant.
 - **Surface.** `sa.add_surface(elephant, 'elephant', <base color>, eye_fans=False,
   config=<elephant-tripo.json>)`. The trunk has no dark nose pad, so no face is gloss
   (`noGloss`).
@@ -216,12 +219,28 @@ With the paws and the elbow axes of the source, the upper arms rolled 46 to 54 d
 axis turn of 20 degrees moves 20 degrees of the twist from the upper arm to the forearm, and the
 paw turn of one ring step takes 27.7 degrees off the forearm.
 
-**Timpani hold.** The timpani hold (`PERCUSSION_HOLDS.timpani` of `src/pose/percussion-rig.ts`,
-design 5.3) changes in two values for the stump paws: the curl of the paw end on the shaft is 20
-degrees (100 before), and the damp reaches 0.52 m and 0.51 m with the spine 3 degrees forward (15
-before), the grip level with the head, the rigid low point of the paw 1.5 cm over the head (1.7 cm
-under it before), and 5 of the pitch of the mallet (9 before). The mallets stay at the grips of the
-elephant of main (`TIMPANI.malletSpotL` and `malletSpotR`), and the kettles do not move. The
+**Digits.** Each stump has four digits (`digits` of the params, `tools/blender/hand_digits.py`,
+design 4.4, "Hand rig"): a thumb stub at the lower inner rim of the stump end, and three toe
+stubs at its upper rim. Each stub is a closed tube of 82 vertices, 0.036 to 0.048 units long and
+0.036 to 0.038 units wide (about 7 cm to 9 cm long and 7 cm wide), which curves 20 to 40 degrees
+toward the shaft side. The back of each tip has a nail: the faces from 0.3 of the length, over
+an arc of 170 degrees, take the cream nail point of the color map (UV 0.3633, 0.7334). The skin
+faces take the clean skin patch at UV (0.0575, 0.163) at 0.5 UV for each unit. The row of the
+stubs stands 12 degrees turned on the stump (`digits.yaw`, about the ring side), so that the
+shaft of the mallet lies along it. Each stub vertex has the row of its digit bone alone, and the
+knuckle rows are off (`rows.knuckle.start` 1), so the stump end follows the paw alone. The palm
+paint (`digits.palm`): each texel of a stump triangle past 0.008 units from the wrist joint
+takes the mix of its color and the plain skin of the patch, with the full skin from 0.03 units,
+in the color map and in the normal map, so that the nails that the source paints on the stump
+end do not show. The stubs keep the look of an elephant: a first version with longer digits on a
+flat palm read as the hand of a person.
+
+**Timpani hold.** The stubs hold the shaft of each mallet across the end of the stump
+(`PERCUSSION_HOLDS.timpani` of `src/pose/percussion-rig.ts`, `TIMPANI.malletSpotL`, design 5.3):
+the thumb stub from below, and the toe stubs from above and from the front. `pnpm digit-grip
+timpanist` gives each stub within 2 mm of the shaft and the stump within 10 mm, in each sample of
+the play, the lift, the rest, and the lowering. The values of the table below are from the stump
+with no digits. The
 sweep of one demo (`pnpm pose-depth timpanist --demo beethoven-5-4`) and the arm gate
 (`pnpm arm-check timpanist --base 204632d8d`), in the play:
 
@@ -280,7 +299,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/elephant.rig.glb` | 1,088,320 bytes | `ad50236ba8eb5278a15d0491ec44ea52f6e89a1f834f94a949a941550cd4d1e6` |
-| `tripo-hand/elephant.rig.json` | 15,348 bytes | `8ff17f3d68bba37d0028e6d8520689d0a672e0708d400da8901080bab3d71183` |
-| `tripo-hand/elephant-color.webp` | 84,808 bytes, 2048 × 2048 | `147a74170ee834bf1060d05d17431f4984db864a0264e14ddd955e782da2496c` |
-| `tripo-hand/elephant-normal.webp` | 66,884 bytes, 1024 × 1024 | `bf2678fac168ddffb83767605e1a1d76a05fbf23f5c3880c1d2efe1859f21656` |
+| `tripo-hand/elephant.rig.glb` | 1,230,132 bytes | `5e9b6379144e49b6f3a1caf875b3ee9e065f3135d802a4576829edaaf153db80` |
+| `tripo-hand/elephant.rig.json` | 17,328 bytes | `62938e966a77686f168ff1f8acdafda41384a879394798d90014d069b6095422` |
+| `tripo-hand/elephant-color.webp` | 84,966 bytes, 2048 × 2048 | `82f91ff7762e3393df423778afe016cec4b5c0848f016a1e4b272b7dcbb2c7f0` |
+| `tripo-hand/elephant-normal.webp` | 64,494 bytes, 1024 × 1024 | `6949f51bca0cc0fe5972596f5bc6a2efe36f497e0539d73b17944bc897b9cea2` |
