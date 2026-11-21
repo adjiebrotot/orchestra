@@ -13,9 +13,11 @@ import type { PlayerModel } from '../models/player.ts';
 import type { BoneName } from '../models/rig.ts';
 import { SPECIES, instrumentScale } from '../models/species.ts';
 import type { SpeciesId, SpeciesParams } from '../models/species.ts';
+import type { Vec3 } from '../models/tuples.ts';
 import { scoreOf } from '../score/test-score.ts';
 import { countInAt } from './count-in.ts';
 import { END_BOW_SEC } from './end-bow.ts';
+import { KICK_PIVOT } from './hands.ts';
 import { preparePoses } from './plan.ts';
 import type { PosePlan } from './plan.ts';
 import { createScenePose, poseAt } from './pose-at.ts';
@@ -405,8 +407,13 @@ export function pianoCase(posed: PosedSkeleton): PianoCase {
 }
 
 /**
- * Gives the note targets of the palms of a pianist: each palm is on its keys 0.02 s after the
- * note start (design 5.3), in a play that started at the count-in.
+ * Gives the note targets of the paws of a pianist: the claw place of each note is over its key
+ * 0.02 s after the note start (design 5.3), in a play that started at the count-in. The claw
+ * place is the point of the paw around which the paw turns and rolls (`turnPaw()` and
+ * `kickPaw()` of `pose/hands.ts`): in front of the palm by `KICK_PIVOT`, and along the claw row
+ * by the pivot of the note. The palm itself moves with a turn of the paw, so it is no target.
+ * The paw of a hold with no aim has its claw place at the palm. The target of a note at which the
+ * paw stays up over the other paw is that high over the keys (`HandTrack.hovers`).
  *
  * @param scene The scene.
  * @param index The index of the pianist.
@@ -422,12 +429,32 @@ function pianistTargets(scene: TestScene, index: number, model: PlayerModel): No
   return (['L', 'R'] as const).flatMap((side) => {
     const track = side === 'L' ? layer.left : layer.right;
     const palm = side === 'L' ? model.body.palmL : model.body.palmR;
+    const hand = side === 'L' ? layer.rig.left : layer.rig.right;
+    // The claw row and the claws of the paw with no turn, in the model axes, and the same
+    // directions in the bind pose of the hand: the fingers hang down, and the claw row lies along
+    // z, toward -z on the left hand.
+    const face = new Vector3(...hand.face);
+    const tip = hand.aim
+      ? new Vector3(...hand.aim)
+          .addScaledVector(face, -new Vector3(...hand.aim).dot(face))
+          .normalize()
+      : null;
+    const lateral = tip ? new Vector3().crossVectors(face, tip).normalize() : null;
     return Array.from(track.starts, (start: number, i): NoteTarget => {
       const point = new Vector3().fromArray(track.points, i * 3);
+      const pivot = track.turns?.pivots[i] ?? 0;
+      const bind: Vec3 =
+        tip && lateral
+          ? [palm[0], palm[1] - KICK_PIVOT, palm[2] + (side === 'L' ? -pivot : pivot)]
+          : palm;
+      if (tip && lateral) {
+        point.addScaledVector(tip, KICK_PIVOT).addScaledVector(lateral, pivot);
+      }
+      point.addScaledVector(face, -(track.hovers?.[i] ?? 0));
       return {
         side,
         sample: playSample(scene, start + timeOffset + 0.02),
-        error: (posed) => new Vector3(...posedPoint(posed, `hand${side}`, palm)).distanceTo(point),
+        error: (posed) => new Vector3(...posedPoint(posed, `hand${side}`, bind)).distanceTo(point),
       };
     });
   });
@@ -465,13 +492,15 @@ export const PIANIST_SWEEP: RoleSweep = {
         'The skin of the upper arm of the round polar bear runs inside the side of its belly to the elbow.',
     })),
     // The paws rest in the lap, and the round belly covers the thighs. The forearms lie on the
-    // belly, and the upper arms hang by its sides.
+    // belly, and the upper arms hang by its sides. The lift ends at the playing pose, in which
+    // the forearms go into the trunk: with the toes on the keys, the left forearm is 3.1 cm in
+    // the belly at the first note of `bach-bwv1047`.
     ...(['rest', 'lift'] as const).flatMap((samples) =>
       (['forearms', 'upper arms'] as const).map((part) => ({
         part,
         into: 'body',
         samples,
-        depth: 0.03,
+        depth: samples === 'lift' && part === 'forearms' ? 0.035 : 0.03,
         reason:
           'The arms of the round polar bear are short. With the paws in the lap and the elbows by the sides, the arms lie on its belly.',
       })),
