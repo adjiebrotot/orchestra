@@ -16,6 +16,24 @@ export const HAND_MOTION = {
   moveSec: 0.15,
   /** A piano hand moves in at most this part of the gap, and stays on its keys for the rest. */
   strikeMove: 0.6,
+  /**
+   * A piano hand that starts a leap or a yield early stays on its keys at least this long after
+   * the strike, in seconds, and at least {@link HAND_MOTION.keyHoldShare} of the gap for a short
+   * gap, as the finger of a pianist stays in the key until the key bed stops it. With no hold,
+   * the paw was more than 5 mm off its keys 0.02 s after the strike of 244 keys of `bach-bwv1050`
+   * (`pnpm digit-keys`).
+   */
+  keyHoldSec: 0.04,
+  /** The share of a short gap for which a piano hand stays on its keys after the strike. */
+  keyHoldShare: 0.35,
+  /**
+   * The mean speed of the palm that the hold on the keys keeps, in meters per second: a move that
+   * is too long for the rest of the gap at this speed holds less. With no such limit, the wrist of
+   * the right paw went at 6.3 m/s in `boulanger-matin`, and its forearm turned faster than 1,000°
+   * per second in 4 frames at 120 frames per second. With 2 m/s, the largest wrist speed of
+   * `bach-bwv1050` goes from 2.6 m/s to 3.4 m/s, and no forearm turns that fast.
+   */
+  keyHoldSpeed: 2,
   /** A piano hand lifts this high in its move, at a gesture size of 1. */
   lift: 0.03,
   /**
@@ -719,7 +737,17 @@ export function buildHandTrack(
     const rise = hovers ? Math.abs((hovers[i] ?? 0) - (hovers[i - 1] ?? 0)) : 0;
     const length = Math.hypot(moveLength(points, first, i), rise);
     const leap = length / (yields(i) ? m.yieldSpeed : m.leapSpeed);
-    return Math.min(late, Math.max(before.start, end - Math.max(pass, leap)));
+    // The hand stays on the keys that it struck for a short time. A hand that only makes way has
+    // no key to stay on.
+    const hold =
+      before.keys.length === 0
+        ? 0
+        : Math.min(
+            m.keyHoldSec,
+            m.keyHoldShare * (end - before.start),
+            Math.max(0, end - before.start - length / m.keyHoldSpeed),
+          );
+    return Math.min(late, Math.max(before.start + hold, end - Math.max(pass, leap)));
   });
   // A piano hand lifts less for a near note. A harp hand pulls less inside a group.
   const harp = fingering
