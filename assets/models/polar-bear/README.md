@@ -80,7 +80,7 @@ scripts of the Tripo fox (`assets/models/fox/README.md`). `make_config.py` write
 
 | Item | Value |
 |---|---|
-| Size | 425,217 bytes. A new build gives the same export, but not the same `.blend` bytes |
+| Size | 424,665 bytes. A new build gives the same export, but not the same `.blend` bytes |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the head before the edits, the soles at z = 0, the bear faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `polar_bear`, with the shape key `bind_belly`: 4,432 vertices and 4,670 faces (3,770 quads and 900 triangles, 8,440 triangles), with the 10 toes as loose parts, flat faces, and the surface of `sa.add_surface()`. No face is gloss: the 97 faces of the nose box take the slot `fur` and the color map, with the smooth normals of the fur. The 128 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/polar-bear/tripo-hand/polar-bear-color.webp`) |
 | Armature | `polar_bear_rig`: 60 bones. The 30 body bones, the 20 arm segments and helpers, and the 10 digit bones (`digit1_<side>` at the thumb side, +z, to `digit5_<side>`, each from the knuckle of its toe to its tip), at the joints of the config. The Action `bind` holds the seated bind. The properties `palm` (0, 0, -1), `seat`, `hinges`, and `lids` come from the steps below |
@@ -167,9 +167,11 @@ Then, on the rest mesh after the weights:
 - **Toes.** Each paw has five toes (`digits` of the params, `tools/blender/hand_digits.py`,
   design 4.4, "Hand rig"), in a row along the front of the paw, 0.0164 units apart (3.3 cm): a
   closed tube of 66 vertices for each toe, 0.0255 to 0.03 units long (5 cm to 6 cm) and 0.016
-  units thick (3.2 cm), which points 19 to 31 degrees down and curves 35 degrees more toward the
-  palm. The outer toes point further down, so that the five tips are level within 0.4 cm on the
-  keys. Each claw of the source moves as a rigid part onto the tip of its toe, and points 20
+  units thick (3.2 cm), at the lower front of the paw, which points 9 to 17 degrees down and
+  curves 30 degrees more toward the palm. The outer toes point further down, so that the five
+  tips are level within 0.2 cm on the keys at the curl of the piano hold. The toes stay this
+  flat, so that a bend at the knuckle moves a tip down onto its key: steeper toes moved their
+  tips back, and a press moved a tip only 0.5 cm for a key dip of 1.2 cm. Each claw of the source moves as a rigid part onto the tip of its toe, and points 20
   degrees further down. The toe faces take the clean fur patch at UV (0.9, 0.93) at 0.6 UV for
   each unit. The palm paint (`digits.palm`): each texel of a paw triangle past 0.01 units from the
   wrist joint takes the mix of its color and the plain fur of the patch, with the full fur from
@@ -248,7 +250,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/polar-bear.rig.glb` | 987,128 bytes | `01dd597b34864d805341a496db502724f60e3def0712c01a2dbfec288a93eabb` |
-| `tripo-hand/polar-bear.rig.json` | 19,654 bytes | `d9bfcb191bd1b3674388405c73a4018d0059242d3cff70875d17af3f09524a29` |
+| `tripo-hand/polar-bear.rig.glb` | 987,132 bytes | `b6cc964c3cf86b36c641bde21ba79bd15b9603de5396a63213a20dbc85e5d822` |
+| `tripo-hand/polar-bear.rig.json` | 19,661 bytes | `6d2f556f47fc534d99663c932f0f7329449ced2455cb916df8ca205453f5b2bf` |
 | `tripo-hand/polar-bear-color.webp` | 175,984 bytes, 2048 × 2048 | `61922f14a57ec5e09dbbc38faf120f49f2c3eadd15c08ab5547bc0ce801d1d54` |
 | `tripo-hand/polar-bear-normal.webp` | 113,056 bytes, 1024 × 1024 | `870392b97d7ce9d1fa95733f2dbf7d0f7ef06b98612263d8a0937d54ec20bb6f` |
