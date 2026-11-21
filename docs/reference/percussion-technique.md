@@ -297,10 +297,11 @@ The app does not follow these facts:
   its knuckle. Longer digits that closed on the shaft under a flat palm read as the hand of a
   person, not as the paw of an elephant.
 - **The wrist (section 2).** The shaft crosses the end of the stump, so the paw points out from
-  the line of the mallet, and the wrist bends to the side in the plane of the palm: more than
-  the limit of the arm gate (`pnpm arm-check timpanist`, paw swing). The row of the stubs stands
-  at a slant on the stump (`digits.yaw` of the chain), which takes 12° off this bend. A real
-  player holds the shaft at a smaller angle to the hand.
+  the line of the mallet, and the wrist bends to the side in the plane of the palm: 57° and 49°
+  at the 95th percentile of the play, inside the limit of the arm gate (`pnpm arm-check
+  timpanist`, paw swing). The row of the stubs stands at a slant on the stump (`digits.yaw` of
+  the chain), and the mallets make a wide V (`PercussionHold.home`), which keep this bend small.
+  A real player holds the shaft at a smaller angle to the hand.
 - **The place of the muffle (section 4).** The paw touches the head between the playing spot and
   the near rim, at least 5 cm in from the rim, as far toward the spot as the short arm reaches
   (`FingersDamp.reach`). The spine leans 3° over the kettles. No source gives a lean. From an
