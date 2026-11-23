@@ -476,24 +476,13 @@ each hand chain, the elbow helper share rises from 0 to 1 at the elbow joint and
 each side (`rows.control` of its params), so that the bend share grows linearly over the elbow.
 Reason: a helper share of 0.75 at the joint put 0.25 of each row on the upper arm before the joint
 and on the forearm after it, so the bend share jumped from 0.375 to 0.625 at the joint, and the
-bent elbow showed a crease and a point. A hand chain can
-give a paw digits (`digits` of its params, `tools/blender/hand_digits.py`): the polar bear has
-five toes on each paw, and the elephant a thumb stub and three toe stubs on each stump. A Tripo
-source has a mitten or a stump with no digits, so the chain makes each digit: a closed tube that
-curves toward the palm, as a loose part, with one bone from its knuckle to its tip
-(`DIGIT_BONES`, `digit1` at the thumb side). The round root of the tube lies in the paw around
-the head of its bone, so the digit turns in the paw as a ball in a socket, and no face folds at
-the knuckle. A digit is a child of the fingers, or of the hand for a thumb that does not turn
-with the curl of the fingers. The export writes the tip of each digit (`Body.digits`), and the
-pose code bends each digit around the axis at a right angle to it and to the palm normal. The
-digits keep the look of the animal: short thick toes with the claws of the source on the broad
-paw of the bear, and short broad stubs with large nails on the round stump of the elephant.
-Reason: longer and thinner digits on a flat palm read as the hand of a person. The row of the
-stubs can stand at a slant on a round stump (`digits.yaw`). The maps tool paints the end of
-each paw as plain skin (`digits.palm`, `tools/palm_paint.py`), because the source paints the
-nails or the claws there. The paw vertices follow the paw and the fingers, and the wrist
+bent elbow showed a crease and a point. Each paw of the polar bear
+has one digit bone for each claw (`DIGIT_BONES`,
+`digit1` at the thumb side to `digit5`), a child of the fingers with its head at the base of its
+claw. Each claw spike follows its digit, and its base at the fur rim and a base that two claws
+share take half of each bone. The paw vertices follow the paw and the fingers, and the wrist
 helper only its own ring. Reason: with half of the wrist helper, the paw turned only about two
-thirds of the hand turn, and one digit could not press a key alone. A trial of a hand rig keeps
+thirds of the hand turn, and one claw could not press a key alone. A trial of a hand rig keeps
 its files outside `tripo-hand/`, such as in `scratch/trials/` of `pnpm rig-trial`, and exports only
 by path (`pnpm rig-export <s> --blend <file> --out <file>`), so that no tool takes it for the body
 of the app.

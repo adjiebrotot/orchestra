@@ -918,7 +918,6 @@ const strikeTurn = new Quaternion();
 const strikeHand = new Quaternion();
 const rollTurn = new Quaternion();
 const strikeDirection = new Vector3();
-const pivotOffset = new Vector3();
 const inward = new Vector3();
 
 /**
@@ -997,10 +996,7 @@ function holdTurn(
   direction.applyQuaternion(swing);
   // With a pitch, the paw keeps the out of the strike, and the wrist lifts the head over its
   // spot by a share of the pitch.
-  // A hold with a wrist pivot lifts the head around the level axis normal to the mallet, so that
-  // the whole turn of the wrist lifts the head. Around the axis normal to the forearm, a mallet
-  // that points across the forearm turned mostly around its own shaft.
-  level.crossVectors(side.wristPivot ? direction : armForearm, Y_AXIS);
+  level.crossVectors(armForearm, Y_AXIS);
   if (across.pitch !== null && level.lengthSq() > 1e-8) {
     swing.setFromAxisAngle(level.normalize(), across.pitch * share);
     out.premultiply(swing);
@@ -1168,23 +1164,9 @@ function acrossHand(
       roll = held;
       turn.multiply(rollTurn.setFromAxisAngle(shaftOf(side, shaftInHand), held));
     }
-    offset.fromArray(side.head).sub(wristBind.fromArray(arm.bind.wrist));
-    if (side.wristPivot) {
-      // The wrist keeps its place of the strike, and the paw turns on it with the mallet. The
-      // forearm then stays still in a stroke, and the head goes up on an arc around the wrist.
-      holdTurn(side, forearm, 0, strikeTurn, strikeDirection);
-      if (side.strikeRoll) {
-        strikeTurn.multiply(rollTurn);
-      }
-      wrist
-        .copy(grip)
-        .addScaledVector(strikeDirection, side.length)
-        .sub(pivotOffset.copy(offset).applyQuaternion(strikeTurn));
-      point.copy(wrist).add(offset.applyQuaternion(turn));
-    } else {
-      point.copy(grip).addScaledVector(along, side.length);
-      wrist.copy(point).sub(offset.applyQuaternion(turn));
-    }
+    point.copy(grip).addScaledVector(along, side.length);
+    offset.fromArray(side.head).sub(wristBind.fromArray(arm.bind.wrist)).applyQuaternion(turn);
+    wrist.copy(point).sub(offset);
   }
   return roll;
 }

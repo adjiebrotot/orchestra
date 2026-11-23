@@ -18,99 +18,23 @@ interface FingeringNote {
 }
 
 /** The size and the claws of the paw that plays the fingering (design 5.3). */
-export interface PianoPaw {
+interface PianoPaw {
   /** The size of the hand, as a part of a human hand: the spans of the table scale with it. */
   readonly spanScale: number;
   /** The distance between the tips of two claws in a row, in white keys. */
   readonly clawPitch: number;
-  /**
-   * How far the tip of each claw, from the thumb, lies behind the tip of claw 3, toward the
-   * player, in meters, on the paw of the play. The paw points a little in, and the outer toes are
-   * shorter, so the tips are not in one line along the keys. The paw moves this far in for a
-   * black key of the claw (`keyDepths()` of `pose/hands.ts`).
-   */
-  readonly clawBack: readonly number[];
-  /**
-   * The distance from the knuckle of each toe to its tip on the key, from the thumb, in meters. A
-   * toe that spreads to the side by an angle moves its tip by this length times the sine of the
-   * angle (`buildDigitTrack()` of `pose/piano-digits.ts`).
-   */
-  readonly clawLever: readonly number[];
-  /**
-   * The drop of the tip of a toe for each radian of its bend, in meters: the level distance from
-   * the knuckle to the tip on the paw of the play. The press of a toe uses it for a key that is
-   * higher or lower than the place of the palm (`buildDigitTrack()`).
-   */
-  readonly clawDrop: number;
-  /**
-   * The distance that a toe reaches to the side when it spreads, in white keys
-   * (`DIGIT_MOTION.spread` of `pose/piano-digits.ts`). A chord whose keys stand farther from the
-   * toes than this has a toe beside its key, so the fingering takes other toes for it.
-   */
-  readonly spreadReach: number;
 }
 
 /**
- * The paw of the polar bear: a row of 5 toes about 13 cm wide in the app, so the claws stand
- * about 32 mm apart along the keys, 1.16 of a white key (`pnpm digit-keys`). A human hand of 0.9
- * times the size takes the spans times 0.9 (`docs/reference/piano-technique.md` section 9.2), and
- * the paw spans a little less than its claw row.
+ * The paw of the polar bear: a row of 5 claws about 9.7 cm wide in the app, so the claws
+ * stand about 24 mm apart, 0.87 of a white key. A human hand of 0.9 times the size takes the
+ * spans times 0.9 (`docs/reference/piano-technique.md` section 9.2), and the paw spans a little
+ * less than its claw row.
  */
-export const POLAR_BEAR_PAW: PianoPaw = {
-  spanScale: 1.1,
-  clawPitch: 1.16,
-  clawBack: [0.009, 0.011, 0, 0, 0],
-  clawLever: [0.051, 0.059, 0.059, 0.059, 0.057],
-  clawDrop: 0.036,
-  spreadReach: 1.2,
-};
+export const POLAR_BEAR_PAW: PianoPaw = { spanScale: 0.85, clawPitch: 0.87 };
 
 /** The width of one white key of the piano, in meters. */
-export const WHITE_KEY = (PIANO.keyboardWidth / 52) * PIANO_SCALE;
-
-/**
- * Gives the place of the palm along the keys for the toes of one note (design 5.3). `places` holds
- * the place at which the palm puts each toe of the note over its key with no spread. The palm
- * stands at their mean when each toe reaches its key from there with a spread
- * (`PianoPaw.spreadReach`). A chord that is wider than the paw has no such place: the palm then
- * stands where the most toes reach their keys, with the toe of the lowest key of the left paw or
- * of the highest key of the right paw among them, as near to the mean as that permits. The other
- * toes spread toward their keys and stay beside them.
- *
- * @param places The place of the palm for each toe of the note, in meters along the keys.
- * @param side The hand.
- * @param paw The paw.
- * @returns The place of the palm, or NaN for a note with no keys.
- */
-export function chordPalm(places: readonly number[], side: 'L' | 'R', paw: PianoPaw): number {
-  if (places.length === 0) {
-    return Number.NaN;
-  }
-  const mean = places.reduce((sum, x) => sum + x, 0) / places.length;
-  const reach = paw.spreadReach * WHITE_KEY;
-  const covered = (palm: number): number =>
-    places.filter((place) => Math.abs(place - palm) <= reach + 1e-9).length;
-  if (covered(mean) === places.length) {
-    return mean;
-  }
-  // The keys are sorted up, so the lowest key is the first one.
-  const anchor = places[side === 'L' ? 0 : places.length - 1] ?? mean;
-  let best = mean;
-  let bestScore = -1;
-  for (const place of places) {
-    for (const palm of [place - reach, place + reach]) {
-      const score =
-        covered(palm) * 4 +
-        (Math.abs(anchor - palm) <= reach + 1e-9 ? 2 : 0) -
-        Math.abs(palm - mean) / (100 * reach);
-      if (score > bestScore) {
-        best = palm;
-        bestScore = score;
-      }
-    }
-  }
-  return best;
-}
+const WHITE_KEY = (PIANO.keyboardWidth / 52) * PIANO_SCALE;
 
 /**
  * Gives the place of the tip of a claw along the keys, from the tip of claw 3 (design 5.3). The
@@ -164,12 +88,6 @@ const PIANO_FINGERING_COSTS = {
    * a chord takes the fingers that fit its keys.
    */
   clawFit: 2,
-  /**
-   * The points for each white key that a claw of a chord stands farther off its key than it can
-   * spread (`PianoPaw.spreadReach`): the claw then lies beside its key. With no such points, an
-   * octave on black keys took the fingers 1 and 4, which reach no octave on the paw.
-   */
-  clawMiss: 12,
   /** Rule 6: the points of finger 4 or 5. */
   weak: 1,
   /** Rule 7: the points of a run of the fingers 3, 4, and 5 in any order. */
@@ -353,7 +271,7 @@ export function* planFingeringSteps(
   paw: PianoPaw,
 ): Steps<PianoFingering> {
   const c = PIANO_FINGERING_COSTS;
-  const { spanScale, clawPitch, spreadReach } = paw;
+  const { spanScale, clawPitch } = paw;
   const limits = spanLimits(spanScale).values;
   const mirror = side === 'R' ? 1 : -1;
   const sounding: SearchNote[] = [];
@@ -482,10 +400,7 @@ export function* planFingeringSteps(
     return fingers.length > 1 ? cost + c.clawFit * clawMisfit(note, fingers) : cost;
   };
 
-  /**
-   * The sum of the distances of the claws of a chord from their keys, in white keys, with each
-   * distance past the reach of a spread toe times `clawMiss / clawFit` more.
-   */
+  /** The sum of the distances of the claws of a chord from their keys, in white keys. */
   const clawMisfit = (note: SearchNote, fingers: Uint8Array): number => {
     let palm = 0;
     for (let j = 0; j < fingers.length; j++) {
@@ -494,8 +409,7 @@ export function* planFingeringSteps(
     palm /= fingers.length;
     let misfit = 0;
     for (let j = 0; j < fingers.length; j++) {
-      const off = Math.abs((note.places[j] ?? 0) - ((fingers[j] ?? 3) - 3) * clawPitch - palm);
-      misfit += off + (c.clawMiss / c.clawFit) * Math.max(0, off - spreadReach);
+      misfit += Math.abs((note.places[j] ?? 0) - ((fingers[j] ?? 3) - 3) * clawPitch - palm);
     }
     return misfit;
   };

@@ -118,19 +118,7 @@ def check_rig(rig, body, rm, bones, order):
     segments = [b for b in rm['segment_bones']() if b in names]
     need(len(segments) in (0, 20), f'The rig has {len(segments)} of the 20 arm segments.')
     digits = [b for b in rm['digit_bones']() if b in names]
-    count = len(digits) // 2
-    need(
-        digits == [f'digit{k}_{side}' for side in 'LR' for k in range(1, count + 1)]
-        and count in (0, 4, 5),
-        f'The rig has the digit bones {digits}: each paw needs digit1 to digit4 or to digit5.',
-    )
-    for name in digits:
-        # A digit is a child of the fingers, or of the hand: a thumb that does not curl with the
-        # fingers (design 4.4, "Hand rig").
-        bone = rig.data.bones[name]
-        parent = bone.parent.name if bone.parent else None
-        if parent == f'hand_{name[-1]}':
-            rm['PARENTS'][name] = parent
+    need(len(digits) in (0, 10), f'The rig has {len(digits)} of the 10 digit bones.')
     for name in bones:
         bone, pb = rig.data.bones[name], rig.pose.bones[name]
         parent = bone.parent.name if bone.parent else None
@@ -645,20 +633,6 @@ def main():
         source = rm['split_shapes'](found, wn, points)
     shapes = {**source, **{n: moves[n] @ sa.TO_BODY.T for n in raises}}
     extras = extras_of(rig, body.data, rm, bones, points, wn, turns, raises)
-    digits = [b for b in rm['digit_bones']() if b in bones]
-    if digits:
-        # The tip and the parent of each digit in the bind: the pose code bends a digit about the
-        # axis at a right angle to it and to the palm normal (design 4.4, "Hand rig").
-        extras['digits'] = {
-            b: {
-                'tip': [
-                    round(float(x), 6) + 0.0
-                    for x in frames[b][1] + frames[b][0][:, 1] * rig.data.bones[b].length
-                ],
-                'parent': rm['PARENTS'][b],
-            }
-            for b in digits
-        }
     if eyes:
         need(
             not face_values(body.data, 'eye', 1, np.zeros(1, bool)).any(),

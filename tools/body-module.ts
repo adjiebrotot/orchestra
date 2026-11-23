@@ -23,7 +23,6 @@ import {
   BODY_RAISES,
   BODY_TAIL_BONES,
   BODY_TRUNK_BONES,
-  DIGIT_BONES,
   packBodyMesh,
   packBodyPalette,
   packBodyUvs,
@@ -33,7 +32,6 @@ import type {
   Side,
   Body,
   BodyBone,
-  BodyDigit,
   BodyEyes,
   BodyHeads,
   BodyPalette,
@@ -844,14 +842,6 @@ interface Gltf {
        * of the file. The file has none with no such rule.
        */
       readonly hinges?: Readonly<Record<Side, readonly number[]>>;
-      /**
-       * The digits of a hand rig with digit bones, by the name of the bone: the tip of the digit
-       * in the bind pose, in the units and the axes of the file, and its parent bone
-       * (`tools/blender/export_rig.py`, `Body.digits`). A file with no digit bones has none.
-       */
-      readonly digits?: Readonly<
-        Record<string, { readonly tip: readonly number[]; readonly parent: string }>
-      >;
       /**
        * The seat under the seated bind pose, or under the sit pose of a standing bind. A file of
        * another tool has none.
@@ -2859,35 +2849,18 @@ export function glbBody(bytes: Uint8Array, source: string, entry: AnimalEntry): 
     }),
   );
 
-  // The end of each finger block: the farthest claw tip along the `fingers` bone. The digits on
-  // the fingers of a hand rig with digit bones are a part of the block.
-  const digitExtras = glb.json.asset?.extras?.digits ?? {};
+  // The end of each finger block: the farthest claw tip along the `fingers` bone.
   const fingerTip = (side: Side): Vec3 => {
     const head = headOf(skeleton, `fingers_${side}`);
     const along = axisOf(skeleton, `fingers_${side}`, 1);
-    const block = new Set([
-      `fingers_${side}`,
-      ...Object.entries(digitExtras).flatMap(([bone, digit]) =>
-        digit.parent === `fingers_${side}` ? [bone] : [],
-      ),
-    ]);
     let far = 0;
     for (const vertex of mesh.vertices) {
-      if (vertex.skin.some(([bone, w]) => block.has(bone) && w > 0.5)) {
+      if (vertex.skin.some(([bone, w]) => bone === `fingers_${side}` && w > 0.5)) {
         far = Math.max(far, vertex.position.clone().sub(head).dot(along));
       }
     }
     return model(head.addScaledVector(along, far));
   };
-  const digitsOf = (side: Side): BodyDigit[] =>
-    DIGIT_BONES.flatMap((bone) => {
-      const digit = bone.endsWith(side) ? digitExtras[bone] : undefined;
-      if (!digit) {
-        return [];
-      }
-      const tip = model(new Vector3(digit.tip[0], digit.tip[1], digit.tip[2]));
-      return [digit.parent === `hand_${side}` ? { tip, onPalm: true as const } : { tip }];
-    });
 
   // The head: the faces of the fur that follow the head bone most. The ears follow ear bones. The
   // holds are in head heights and start at the head center, so a head that the rig grows keeps
@@ -3108,9 +3081,6 @@ export function glbBody(bytes: Uint8Array, source: string, entry: AnimalEntry): 
     crease: settings.crease,
     mesh: packBodyMesh(vertices, ordered.faces, correctives),
   };
-  if (Object.keys(digitExtras).length > 0) {
-    body = { ...body, digits: { L: digitsOf('L'), R: digitsOf('R') } };
-  }
   const lids = lidsOf(glb);
   if (lids) {
     body = {

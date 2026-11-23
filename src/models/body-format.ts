@@ -57,10 +57,10 @@ export type ArmSegmentBone = (typeof ARM_SEGMENT_BONES)[number];
 
 /**
  * The digit bones of a hand rig (design 4.4, "Hand rig"), the left side first: one bone for each
- * digit of a paw, from `digit1` at the thumb side to `digit5`. A paw has four or five digits. The
- * head of a digit is its knuckle, and {@link Body.digits} gives its tip. The pose code bends each
- * digit around its own axis (`poseArm()` of `models/body-rig.ts`), so that one digit presses a
- * key, or a thumb closes on a shaft (design 5.3).
+ * claw of a paw, from `digit1` at the thumb side to `digit5`. Each digit is a child of the fingers
+ * of its side, with its head at the base of its claw and its tail at the claw tip. The pose code
+ * bends each digit around the curl axis of its paw (`poseArm()` of `models/body-rig.ts`), so
+ * that one claw presses a key (design 5.3).
  */
 export const DIGIT_BONES = [
   'digit1_L',
@@ -75,19 +75,8 @@ export const DIGIT_BONES = [
   'digit5_R',
 ] as const;
 
-/** The largest number of digit bones of a paw. */
+/** The number of digit bones of each paw. */
 export const DIGITS = 5;
-
-/** One digit of a paw of a body with digit bones ({@link Body.digits}). */
-export interface BodyDigit {
-  /** The tip of the digit in the bind pose: the end of its bone. */
-  readonly tip: Vec3;
-  /**
-   * True for a thumb on the palm: a child of the `hand` bone, which does not turn with the curl of
-   * the `fingers` bone.
-   */
-  readonly onPalm?: true;
-}
 
 /**
  * The bones of a body (design 4.4, 4.7): the 30 body bones of a rig file, in
@@ -471,11 +460,6 @@ export interface Body {
   readonly palms: Readonly<Record<Side, Vec3>>;
   /** The end of each finger block: the farthest claw tip from the `fingers` bone. */
   readonly fingerTips: Readonly<Record<Side, Vec3>>;
-  /**
-   * The digits of each paw of a body with digit bones ({@link DIGIT_BONES}), from the thumb side.
-   * A body with no digit bones has none.
-   */
-  readonly digits?: Readonly<Record<Side, readonly BodyDigit[]>>;
   /**
    * The direction of each upper arm in the pose of the sheet, in the axes of the chest. The
    * corrective shape of each arm has its full weight in this pose, and the weight 0 in the bind

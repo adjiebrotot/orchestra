@@ -38,7 +38,7 @@ import { plannedLookAt } from './looks.ts';
 import type { PlannedLook } from './looks.ts';
 import { activityAt } from './passages.ts';
 import { pedalLevelAt, posePedalFoot } from './pedal.ts';
-import { digitBendsAt, digitSpreadsAt } from './piano-digits.ts';
+import { digitBendsAt } from './piano-digits.ts';
 import { PIANO_KEY_COUNT, keyLevelsAt } from './piano-keys.ts';
 import { HARP_STRING_COUNT, stringSwingsAt } from './harp-strings.ts';
 import { poseHarpFeet } from './harp-feet.ts';
@@ -77,14 +77,12 @@ export interface WritablePose extends AnimalPose {
   readonly instrumentOffset: [number, number, number];
   pawTurnL: number | null;
   pawTurnR: number | null;
-  pawKeep: number;
   pawBendR: number;
   blink: number;
   readonly keys: Float32Array | null;
   readonly strings: Float32Array | null;
   readonly pedals: Float32Array | null;
   readonly digits: Float32Array | null;
-  readonly digitSpreads: Float32Array | null;
   readonly held?: Float32Array | null;
 }
 
@@ -158,21 +156,6 @@ const BONES = {
 } as const;
 
 /**
- * Gives the digit bends of a percussion player whose paws hold their mallets in one grip (design
- * 5.3): the bends of the hold for each paw, the left paw first. The grip does not change in the
- * play, so the bends stay.
- *
- * @param grip The bend of each digit of a paw, from the thumb side (`PercussionHold.grip`).
- * @returns The bends of both paws.
- */
-function gripBends(grip: readonly number[]): Float32Array {
-  const bends = new Float32Array(2 * DIGITS);
-  bends.set(grip.slice(0, DIGITS), 0);
-  bends.set(grip.slice(0, DIGITS), DIGITS);
-  return bends;
-}
-
-/**
  * Makes the pose of one animal in the bind pose.
  *
  * @param player The plan of the animal. A pianist gets the levels of its keys, all up, and a harp
@@ -188,7 +171,6 @@ function createPose(player: PlayerPlan): WritablePose {
     instrumentOffset: [0, 0, 0],
     pawTurnL: null,
     pawTurnR: null,
-    pawKeep: 0,
     pawBendR: 0,
     blink: 0,
     keys: note.family === 'keyboard' && note.keys ? new Float32Array(PIANO_KEY_COUNT) : null,
@@ -199,10 +181,7 @@ function createPose(player: PlayerPlan): WritablePose {
     digits:
       (note.family === 'keyboard' && note.digits) || note.family === 'harp'
         ? new Float32Array(2 * DIGITS)
-        : note.family === 'percussion' && note.rig.hold.grip
-          ? gripBends(note.rig.hold.grip)
-          : null,
-    digitSpreads: note.family === 'keyboard' && note.digits ? new Float32Array(2 * DIGITS) : null,
+        : null,
     held: note.family === 'percussion' && note.small ? Float32Array.from([0, 1, 1]) : null,
   };
 }
@@ -571,7 +550,6 @@ function poseAnimal(
   pose.instrumentOffset.fill(0);
   pose.pawTurnL = null;
   pose.pawTurnR = null;
-  pose.pawKeep = 0;
   pose.pawBendR = 0;
   const note = player.note;
   // The conductor does not sway with the beat. It sways with the phrase (design 5.4).
@@ -656,8 +634,6 @@ function poseAnimal(
       body.roll = -side;
       writeBody(pose, player, scratch);
       poseHands(note.rig, scratch.torso, hands, weight, pose.rotations);
-      // The paws of a hold with keepPaw point as the hands of the player in the play.
-      pose.pawKeep = note.rig.hold.keepPaw ? weight : 0;
       // The damper pedal follows the `slide` bone down, under the right foot of a pianist.
       pose.slideOffset.fill(0);
       if (note.rig.foot) {
@@ -681,20 +657,8 @@ function poseAnimal(
       }
       // The claw of each key presses it, and the claw of the next key lifts before its strike.
       if (note.digits && pose.digits) {
-        digitBendsAt(note.digits.left, noteTime, weight, pose.digits, 0, pose.keys);
-        digitBendsAt(note.digits.right, noteTime, weight, pose.digits, DIGITS, pose.keys);
-        // The toes of a chord spread to their keys.
-        if (pose.digitSpreads) {
-          digitSpreadsAt(note.digits.left, noteTime, weight, pose.digitSpreads, pose.digits, 0);
-          digitSpreadsAt(
-            note.digits.right,
-            noteTime,
-            weight,
-            pose.digitSpreads,
-            pose.digits,
-            DIGITS,
-          );
-        }
+        digitBendsAt(note.digits.left, noteTime, weight, pose.digits, 0);
+        digitBendsAt(note.digits.right, noteTime, weight, pose.digits, DIGITS);
       }
       // The thumb of a harp hand closes on its own after its pluck (digit 1 of each paw).
       if (note.family === 'harp' && pose.digits) {

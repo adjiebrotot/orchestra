@@ -9,7 +9,6 @@ import numpy as np
 from PIL import Image
 
 import band_fade
-import palm_paint
 
 SIZE = 2048
 NORMAL_SIZE = 1024
@@ -147,7 +146,7 @@ def strand_tilts(height, tilt):
     return t * (tilt / np.sqrt((t**2).sum(-1).mean()))
 
 
-def normal_map(source, out, extra=None, flat=None, bands=None, share=None, palms=None):
+def normal_map(source, out, extra=None, flat=None, bands=None, share=None):
     """Writes the normal map of the fur from the normal map `source` of the FBX to `out`, and
     gives the source normals:
 
@@ -155,8 +154,7 @@ def normal_map(source, out, extra=None, flat=None, bands=None, share=None, palms
        NORMAL_SIZE.
     2. The tilts lose the share `flat` of each texel, if any.
     3. The strand tilts `extra` come in, if any, and each sum is limited to NORMAL_LIMIT again.
-    4. The band fade of tools/band_fade.py on the band faces `bands`, if any, and the palm paint
-       of tools/palm_paint.py on the paw triangles `palms`, if any, toward no tilt.
+    4. The band fade of tools/band_fade.py on the band faces `bands`, if any.
     5. The tilts times `share`, if any, and times NORMAL_GAIN in red and green, 255 in blue (the
        shader does not read it), and cwebp -q 60 -sharp_yuv -m 6. The limit comes before the
        gain, so that no stored value clips."""
@@ -176,8 +174,6 @@ def normal_map(source, out, extra=None, flat=None, bands=None, share=None, palms
         small[over2] *= (NORMAL_LIMIT / length[over2])[:, None]
     if bands is not None:
         small, _ = band_fade.fade_bands(small, bands)
-    if palms is not None:
-        small, _ = palm_paint.paint_palms(small, palms, [0.0, 0.0])
     if share is not None:
         small = small * share
     v = np.clip(small * NORMAL_GAIN, -1, 1)

@@ -1,18 +1,5 @@
 {
- "edits": [
-  {
-   "kind": "paw",
-   "width": [
-    0,
-    0,
-    1
-   ],
-   "length": 1.0,
-   "wide": 1.04,
-   "thick": 0.88,
-   "ramp": 0.03
-  }
- ],
+ "edits": [],
  "sourceTexture": "assets/models/elephant/tripo-p2/elephant.fbm/elephant_basecolor.jpg",
  "palm": [
   0.343,
@@ -123,7 +110,7 @@
    "count": 12
   },
   "knuckle": {
-   "start": 1.0,
+   "start": -0.015,
    "band": 0.0025,
    "count": 12
   }
@@ -223,139 +210,5 @@
  "hingeTurn": {
   "L": 20,
   "R": -20
- },
- "digits": {
-  "segments": 10,
-  "uv": {
-   "skin": [
-    0.0575,
-    0.163
-   ],
-   "density": 0.5,
-   "nail": [
-    0.3633,
-    0.7334
-   ]
-  },
-  "srgb": {
-   "skin": [
-    148,
-    131,
-    123
-   ],
-   "nail": [
-    241,
-    220,
-    190
-   ]
-  },
-  "list": [
-   {
-    "name": "digit1",
-    "parent": "hand",
-    "root": [
-     0.004,
-     0.036,
-     0.026
-    ],
-    "dir": [
-     0.75,
-     0.6,
-     0.1
-    ],
-    "toward": [
-     0,
-     0,
-     -1
-    ],
-    "length": 0.036,
-    "width": 0.036,
-    "thick": 0.032,
-    "curve": 20,
-    "taper": 0.05,
-    "nail": {
-     "from": 0.3,
-     "arc": 170
-    }
-   },
-   {
-    "name": "digit2",
-    "root": [
-     0.01,
-     0.034,
-     -0.022
-    ],
-    "dir": [
-     1,
-     0.15,
-     0.3
-    ],
-    "length": 0.045,
-    "width": 0.038,
-    "thick": 0.034,
-    "curve": 40,
-    "taper": 0.05,
-    "nail": {
-     "from": 0.3,
-     "arc": 170
-    }
-   },
-   {
-    "name": "digit3",
-    "root": [
-     0.01,
-     0.0,
-     -0.022
-    ],
-    "dir": [
-     1,
-     0.0,
-     0.3
-    ],
-    "length": 0.048,
-    "width": 0.038,
-    "thick": 0.034,
-    "curve": 40,
-    "taper": 0.05,
-    "nail": {
-     "from": 0.3,
-     "arc": 170
-    }
-   },
-   {
-    "name": "digit4",
-    "root": [
-     0.01,
-     -0.034,
-     -0.022
-    ],
-    "dir": [
-     1,
-     -0.15,
-     0.3
-    ],
-    "length": 0.044,
-    "width": 0.038,
-    "thick": 0.034,
-    "curve": 40,
-    "taper": 0.05,
-    "nail": {
-     "from": 0.3,
-     "arc": 170
-    }
-   }
-  ],
-  "palm": {
-   "path": "assets/models/elephant/tripo-hand/elephant-palms.json",
-   "from": 0.008,
-   "to": 0.03,
-   "reach": 0.09
-  },
-  "yaw": -12,
-  "center": [
-   0.02,
-   -0.034,
-   0
-  ]
  }
 }

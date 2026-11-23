@@ -282,23 +282,14 @@ The app follows these facts:
   nearer go into the wide trunk. Each paw plays
   only to a few keys past the middle of the keys (`reach`), because a paw that crosses further puts
   its elbow in front of the chest.
-- **The wrists and the hands (section 5).** The palm faces down (`faceL`, `faceR`). Each paw has
-  five short toes, each with a claw and a bone of its own, in a row along the front of the broad
-  paw, as the paw of a bear. The toes curve down, so their tips are the lowest points of the paw,
-  as curved fingers play on the tips. Each paw points into the keys and 8° in (`aimL`, `aimR`,
-  `keepPaw`), so the toes stand in a row along the keys, about 1.16 white keys apart, with the
-  thumb toe nearest to the front edge. The palm stands so that each toe of a note lies on its key
-  (`palmL`, `palmR`): a toe on a white key in front of the black keys, because a toe is wider
-  than the gap between two black keys. For a black key, the whole paw moves in, so the toe lies
-  on the front of the black key (`pianoKeyFront()`, `BLACK_KEY_REACH`), and further in for a toe
-  whose tip lies behind the others (`PianoPaw.clawBack`). After a black key, the paw comes out
-  to the white keys at once (`keyDepths()`, `KEY_DEPTH`). `pnpm digit-keys --all` measures each toe on
-  its key in the four demos with a piano, 0.02 s after each note start. Of all keys, 99.8 %,
-  100 %, 98.1 %, and 81.9 % have their toe on them (`bach-bwv1047`, `bach-bwv1048`,
-  `bach-bwv1050`, `boulanger-matin`). Of the keys of the notes that the paw spans, with the paw
-  on its place, 99.8 %, 100 %, 99.7 %, and 95.7 % have their toe on them. 88 % to 99 % of the
-  white keys have their toe in front of the black keys, and 1.8 % to 8.6 % of the toes that play
-  no key are more than 0.6 cm in a key. At a few far keys, the paw stops at the full reach of the arm, up to 6 cm short.
+- **The wrists and the hands (section 5).** The palm faces down, in line with the level forearm
+  (`faceL`, `faceR`). The claws curl (`curl`), and their tips lie on the key tops at each strike.
+  The paw is longer than a white key, so the palm stands in front of the front edge of the keys
+  (`palmL`, `palmR`). For a black key, the whole paw moves in, so the claws lie on the black key
+  (`pianoKeyFront()`, `BLACK_KEY_INSET`). Near a black key, the paw plays the white keys further
+  in, between the black keys, and it stays at one depth (`keyDepths()`, `KEY_DEPTH`), as the hand
+  of section 5 keeps close to the fallboard. At a few far keys, the paw stops at the full reach of
+  the arm, up to 6 cm short.
 - **The motion (section 7).** The trunk leans to the side toward the keys of the two paws
   (`sideLeanAt()`, `sideLean`, `sideLeanMax`). The lean follows the mean place of the paws over
   `SIDE_LEAN_WINDOW` before and after the song time. Thus the trunk moves smoothly toward the
@@ -324,23 +315,11 @@ The app follows these facts:
   chord.
 - **The jumps (section 9.3).** A long move starts early enough for its length
   (`HAND_MOTION.leapSpeed`), with the drop from over the other paw in its length, at the earliest
-  at the strike of the note before, so the paw gets to its keys ahead of time. The paw first
-  stays on the keys that it struck for a short time (`HAND_MOTION.keyHoldSec`, `keyHoldShare`),
-  as a finger stays in its key until the key bed stops it, but only as long as the move then
-  keeps to a mean speed of 2 m/s (`keyHoldSpeed`). At a loud note
+  at the strike of the note before, so the paw gets to its keys ahead of time. At a loud note
   after the paw leaves the keys, the wrist drops a few degrees at the strike, around the claw
   tips, and rises a little at the release (`HAND_MOTION.kickDrop`, `wristKickAt()`), as the
   take-off of a jump starts with a small down kick of the wrist. The drop grows with the loudness.
-- **The chords (section 9.1).** The toes of a chord spread to the side to their keys, as the
-  fingers of a pianist spread for a chord (`DIGIT_MOTION.spread`, `digitSpreadsAt()`), and the
-  toe of a black key in a chord with a white key presses less far, because its key is higher.
-  The paw spans from about 2.5 to 7 white keys, so it reaches an octave. The fingering takes
-  toes that reach the keys of a chord (`PIANO_FINGERING_COSTS.clawMiss`).
-- **The toe and its key (section 7).** A toe goes below the top of its key only as far as the
-  key is down, so the toe and the key move together. A toe lets its key go when the palm moves
-  to the keys of the next note (`DIGIT_MOTION.holdReach`): the key stays down for its note, as
-  with the damper pedal, and the toe presses no key that does not sound.
-- **The claws (section 9.3).** Each toe turns at its knuckle. The toe of each key
+- **The claws (section 9.3).** Each paw has a digit bone for each claw. The claw of each key
   drops to the key bed at the note start and stays down while the key is held
   (`digitBendsAt()` of `src/pose/piano-digits.ts`). Before its strike, the next claw lifts
   (`DIGIT_MOTION.lift`): the thumb most and the ring claw least, and more at a faster rate. From
@@ -375,23 +354,6 @@ The app does not follow these facts:
   (`KEY_MOTION.releaseSec`), so that the rise shows at 60 frames per second.
 - **The fast repeat (section 7).** Before a repeat, the key comes up the whole way
   (`KEY_MOTION.repeatShare`).
-- **The wrist line (section 5).** The paws point into the keys, and the forearms of the wide
-  body come in from the sides, so each wrist bends to the side in the plane of the palm. A
-  pianist keeps the forearm in line with the third, the fourth, and the fifth fingers [6].
-- **The white keys between the black keys (section 5).** A toe is wider than the gap between two
-  black keys, so a toe does not play a white key between the black keys, as a pianist does in a
-  passage of black and white keys. The paw moves in and out for each black key. In a chord with
-  a black key and a white key, the toe of the white key lies over the fronts of the black keys
-  beside it.
-- **The wide chords (section 9.1).** A chord that is wider than the paw, such as a tenth, has no
-  place of the palm from which each toe reaches its key. The palm stands where the most toes
-  reach their keys (`chordPalm()`), and the other toes spread toward their keys and stay beside
-  them. A pianist rolls such a chord. `bach-bwv1050` has 66 keys in such chords and
-  `boulanger-matin` 54, and 47 % and 37 % of them have their toe on them.
-- **The paw off its place (section 9.3).** In the fast tremolos of two chords of
-  `boulanger-matin`, the paw goes to the next chord before 0.02 s after the strike, because the
-  move has no time for a hold on the keys: 25 keys, of which 24 % have their toe on them. In the
-  Bach demos, 0 to 7 keys are in this class.
 - **The yield (section 9.3).** Two human hands play near keys side by side. The wide paws go
   into each other there, so a paw moves out of the way of the other paw (`apart`). In a passage in
   which the two paws share the keys, that move goes at most `HAND_MOTION.yieldSpeed` from the

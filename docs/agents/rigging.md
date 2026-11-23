@@ -13,7 +13,7 @@ folder gives the files of each step.
 | Species | Body | Role |
 | --- | --- | --- |
 | bear | Hand rig, smaller paws, paws turned by whole ring steps. Stands on the podium. | `conductor` |
-| polar-bear | Hand rig, five toes on each paw with a digit bone and a claw each (`digits`). Sits on a bench that fits the legs, with the thighs sloped down (`benchFitOf()`). | `pianist` |
+| polar-bear | Hand rig, a digit bone for each claw. Sits on a bench that fits the legs, with the thighs sloped down (`benchFitOf()`). | `pianist` |
 | rabbit | Hand rig of the fourth Tripo rabbit, thicker arms (`armGirth`), arms 1.25 times longer (`armStretch`), a smaller violin. | `violinist` |
 | fox-red | Hand rig, arms 1.25 times longer, a smaller fore paw, own joints for the legs and the right ear of a source that is no mirror. | `fox-violinist` |
 | fox-tan | The red fox rig with a tan palette (`palettes`). | `flutist` |
@@ -22,7 +22,7 @@ folder gives the files of each step.
 | panda | Hand rig, arms 1.2 times longer. Stands as a soloist. | `trombonist` |
 | hippo | Hand rig, arms 1.2 times longer. Stands at the contrabass. | `bassist` |
 | mouse | Hand rig, a long tail on the floor, a smaller oboe. No chair: it stands on the legs of its source. | `oboist` |
-| elephant | Hand rig, a thumb stub and three toe stubs on each stump with a digit bone and a nail each (`digits`). Stands at the timpani. | `timpanist` |
+| elephant | Hand rig. Stands at the timpani. | `timpanist` |
 | beaver | Hand rig. No chair: it stands on its short legs. | `bassoonist` |
 | pig | Hand rig. Stands as a soloist. | `hornist` |
 | wolf | Hand rig. | `clarinetist`, `violinist@wolf` (recast) |
@@ -171,14 +171,7 @@ Design 4.4 gives the rule and the reason of each config key.
 - A hold trades folds against clearance. Check each hold change with `hold-fit`, `pose-depth`,
   `arm-check`, and `body-clip` (the trunk, the arms, and the legs in the instrument and the seat).
 - The arm gate and the depths pass while a paw misses its instrument. Measure each grip with
-  `pnpm wind-grip`, and look at the thumb. A paw with digit bones takes `pnpm digit-grip` (each
-  digit on a shaft) and `pnpm digit-keys` (each digit on its piano key).
-- The digits of a hand chain keep the look of the animal: short toes or stubs on the paw of the
-  source. Long digits on a flat palm read as the hand of a person.
-- A digit bends at its knuckle only, around its own head. The curl of the `fingers` bone turns
-  each digit around the knuckle joint of the paw, so it moves the root of a digit that stands far
-  from that joint out of the paw. Give such a paw a curl of 0 and a bend for each digit
-  (`PercussionHold.grip`). A paw that points at its tube cannot face it with the
+  `pnpm wind-grip`, and look at the thumb. A paw that points at its tube cannot face it with the
   palm: put the grip beside the tube.
 - A big head puts the grips at shoulder height: point the elbows down. A deep trunk or a freed
   round arm takes the room of the elbows: point them out, and check the grip turn (design 5.3).

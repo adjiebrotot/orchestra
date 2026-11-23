@@ -36,7 +36,6 @@ import type { ChoirTrack } from './choir-notes.ts';
 import { MOTION_FAMILIES, isInFamily } from './family.ts';
 import type { HandTrack } from './hand-notes.ts';
 import type { DigitTrack } from './piano-digits.ts';
-import type { PianoFingering } from './piano-fingering.ts';
 import { handTracksSteps, handsRig } from './hands.ts';
 import type { HandsRig } from './hands.ts';
 import { idleParams } from './idle.ts';
@@ -200,8 +199,6 @@ export interface HandsLayer {
   readonly strings: StringTrack | null;
   /** The presses of the claws of each paw of a pianist, or `null` for a harp player. */
   readonly digits: { readonly left: DigitTrack; readonly right: DigitTrack } | null;
-  /** The fingering of each paw of a pianist (`HandTracks.fingerings`), or `null`. */
-  readonly fingerings: { readonly left: PianoFingering; readonly right: PianoFingering } | null;
   /** The pedal changes of a harp player (`planPedals()`), or `null` for a pianist. */
   readonly pedals: PedalPlan | null;
 }
@@ -549,12 +546,7 @@ function* noteLayerSteps(
       handsRig(model, instrument, instrumentScale(SPECIES[species], instrument)),
     );
     yield;
-    const { left, right, digits, fingerings } = yield* handTracksSteps(
-      rig,
-      notes,
-      loudness,
-      amplitude,
-    );
+    const { left, right, digits } = yield* handTracksSteps(rig, notes, loudness, amplitude);
     yield;
     const family = MOTION_FAMILIES[instrument];
     const plucks = family === 'harp' ? notePlucks(notes, [left, right]) : null;
@@ -567,7 +559,6 @@ function* noteLayerSteps(
       keys: family === 'keyboard' ? buildKeyTrack(notes) : null,
       strings: plucks ? buildStringTrack(notes, plucks) : null,
       digits,
-      fingerings,
       pedals: plucks ? planPedals(notes, plucks) : null,
     };
   }

@@ -234,36 +234,26 @@ and the instruments in `src/models/instruments/percussion.ts`. The strokes come 
 
 The app follows these facts:
 
-- **The grip (sections 1 and 2).** The palm of each paw of the Tripo elephant faces down, as in
-  the German grip. Each paw has four digits: a thumb stub and three toe stubs, each with a large
-  nail. The shaft lies across the end of the stump, and the stubs close on it: the three toe
-  stubs from above and from the front, and the thumb stub from below (`TIMPANI.malletSpotL`,
-  `malletSpotR`, `malletTilt`, `PercussionHold.grip`). The head leaves the paw at the side of the
-  thumb, as the head leaves the front of the fist, and the butt end sticks out a little at the
-  other side (`TIMPANI.malletButt`). `pnpm digit-grip timpanist` measures each stub within 2 mm
-  of the shaft.
+- **The grip (sections 1 and 2).** The palm of the stump paw of the Tripo elephant faces down,
+  as in the German grip, and the shaft runs along the stump and leaves its end below the nails,
+  as the head leaves the front of the fist (`TIMPANI.malletSpotL`, `malletSpotR`, `malletTilt`).
+  The end of the stump curls 30° down toward the shaft (`PercussionHold.curl`). The butt end
+  stays inside the stump (`TIMPANI.malletButt`), so no part of the shaft goes through the
+  forearm.
 - **The rest.** No source of this file gives the rest of a timpanist. At rest, the felt balls lie
   on the heads, and the paws stay over the kettles (`PercussionHold.restPitch`), because the
   hanging paws reach into the large kettles.
-- **The V (section 2).** Each mallet points forward and in, as the wide V of the German grip
+- **The V (section 2).** Each mallet points forward and 27° to 34° in, a V of about 60°
   (`PercussionHold.home`).
 - **The elbows (section 3).** Each upper arm hangs near the side, and the elbow points down and a
   little out (`poleL`, `poleR`). Elbows farther out show a gap between the arm and the body from
   the back.
-- **The set position (section 3).** Between strikes, the wrist lifts the head a few cm over the
-  drum head (`MalletAcross.pitch`).
+- **The set position (section 3).** Between strikes, the wrist lifts the head about one inch over
+  the drum head, and the shaft slopes 13° to 17° down (`MalletAcross.pitch`).
 - **The stroke (sections 3 and 4).** The head lifts before the note, comes down at its full speed
-  at the note start, and rebounds (`STRIKE_MOTION`). The wrist turns the head up by up to 34°,
+  at the note start, and rebounds (`STRIKE_MOTION`). The wrist turns the head up by 35° to 70°,
   and a louder note lifts higher (`MalletAcross.peak`), as louder notes fall from a greater
-  height [42]. The paw turns around the wrist with the mallet in its grip, and the wrist keeps
-  its place of the strike, so the forearm stays still (`PercussionHold.wristPivot`), as the
-  stroke of a real player turns the wrist and moves the arm little [4] [10]. The wrist lifts the
-  head around the level axis square to the mallet. `pnpm stroke-joints timpanist` measures the
-  joints: in the 28 rolls of each paw of the demos, the forearm turns 3 % to 9 % as far as the
-  shaft, and the wrist moves 1 % to 3 % as far as the mallet head. With the turn around the grip
-  (`timpani.wristPivot=false`), the forearm turned 89 % to 97 % as far as the shaft in the rolls
-  of `beethoven-5-4`, and the wrist moved 63 % to 72 % as far as the head. In all the play, the
-  moves between the kettles and to the muffles add to the forearm. A strike within 0.75 s of the strike before it is a
+  height [42]. The arm moves little. A strike within 0.75 s of the strike before it is a
   legato stroke: the head lifts at once after the strike before, as a real player lifts the
   mallet at once after the attack [40], and waits at its top (`STRIKE_MOTION.legatoSec`). After a
   longer rest, the head lifts one beat before the note, at most 1 s before it
@@ -272,9 +262,9 @@ The app follows these facts:
   the paw that did not strike last, so a roll and a fast run are single strokes from paw to paw
   [53] (`sideHands()`, `STRIKE_MOTION.sideAlternateSec`). The two paws strike at most 12 times
   each second, about the 10.7 strokes of a real roll (`STRIKE_MOTION.rollSec`, `thinRolls()`).
-- **One grip (section 1).** Each paw keeps the turn of the hand that holds the mallet
-  (`PercussionHold.keepPaw`), and the bend of each stub does not change, so the mallet does not
-  move in the paw at rest, in the lift, or in a stroke.
+- **One grip (section 1).** Each paw keeps one roll of its mallet, which comes from the arm of a
+  body that only leans (`steadyRoll()`), so the sway of the body does not turn the paw around the
+  shaft.
 - **The muffle (section 4).** After a note with a rest of at least 0.5 s after it, the paw that
   struck the note lays the end of the closed paw lightly on its head, for at most 0.3 s, and goes
   back before the next note, as a real player muffles at a rest [56] (`FingersDamp`). The spine
@@ -291,18 +281,9 @@ The app does not follow these facts:
   height of the badger (`PercussionHold.fit`), also when the head is far below its elbows. Only
   a body whose belly needs the drum forward sets it higher. With the head below the elbows of each
   body, the sticks of the thin wolf and deer went into the raised drum in the lowering.
-- **The fingers (section 1).** The paw of an elephant has short toe stubs on a round stump, so
-  the stubs cannot wrap the shaft against the palm as the back fingers of a person do. The shaft
-  lies across the end of the stump, between the toe stubs and the thumb stub, and the fulcrum is
-  there, not between the thumb and the index finger. Each stub has one bone, so it bends only at
-  its knuckle. Longer digits that closed on the shaft under a flat palm read as the hand of a
-  person, not as the paw of an elephant.
-- **The wrist (section 2).** The shaft crosses the end of the stump, so the paw points out from
-  the line of the mallet, and the wrist bends to the side in the plane of the palm: 57° and 49°
-  at the 95th percentile of the play, inside the limit of the arm gate (`pnpm arm-check
-  timpanist`, paw swing). The row of the stubs stands at a slant on the stump (`digits.yaw` of
-  the chain), and the mallets make a wide V (`PercussionHold.home`), which keep this bend small.
-  A real player holds the shaft at a smaller angle to the hand.
+- **The fingers (section 1).** The stump paw has no fingers and no thumb, and one bone for its
+  end. It cannot pinch the shaft or wrap it: the shaft lies against the palm side, and
+  `pnpm wind-grip timpanist` counts no grasp. The butt end does not stick out behind the paw.
 - **The place of the muffle (section 4).** The paw touches the head between the playing spot and
   the near rim, at least 5 cm in from the rim, as far toward the spot as the short arm reaches
   (`FingersDamp.reach`). The spine leans 3° over the kettles. No source gives a lean. From an
@@ -311,10 +292,11 @@ The app does not follow these facts:
   0.84 m to 0.94 m of an adjustable kettle, and 6 cm nearer, let the paw reach the head, but they
   moved the left arm past the margins of the arm gate (paw twist p95 170° against 136°). A lean
   of 17° put the forearms up to 1.8 cm into the belly.
-- **The set position (section 3).** Between strikes, the shaft slopes down to the head. A real
+- **The set position (section 3).** Between strikes, the shaft slopes 13° to 17° down. A real
   player holds it parallel to the floor, but the stump paws stand over the heads, and a lower grip
-  put them into the kettles. The forearm lies in the plane of the palm
-  (`PercussionHold.strikeRoll`).
+  put them into the kettles. At a strike, the shaft slopes 24° to 26° down, a little more than the 10° to
+  25° of a real player. The forearm lies in the plane of the palm (`PercussionHold.strikeRoll`),
+  so the stump does not turn around the shaft along it.
 - **The kettle of a roll (section 4).** A real roll plays with both mallets on one head. Each paw
   plays only the front kettle on its side (`PercussionHold.pair`), so the second paw of a roll or
   a fast run strikes the other front kettle, and the sound plays the pitch of the note. A slower

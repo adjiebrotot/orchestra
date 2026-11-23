@@ -35,32 +35,10 @@ Blender comes from the variable `BLENDER`, or from the path.
 | `redits.py` | The point edits that `make_config.py` and `build.py` share |
 | `rings.py`, `rimport.py`, `tail.py` | The ring splits, the import of the source, and the tail rows |
 | `eye-centers.json` | The eye faces of the source, for a body whose params name it in `eyeFaces` |
-| `assets/models/<species>/tripo-hand/<species>-palms.json` | Output: the paw triangles of a body with digits (`digits.palm` of its params, `tools/blender/hand_digits.py`). The maps tool of the species paints the end of each paw as plain skin (`tools/palm_paint.py`), so run that tool after the chain |
 | `assets/models/<species>/tripo-hand/<species>-bands.json` | Output: the band faces of the paw turns, for a body whose params name it in `bandFade`. The maps tool of the species (`tools/tripo-maps.py <species>` or `tools/<species>-maps.py`) reads it, so run that tool after the chain |
 
-The scripts also import `body_armature.py`, `body_eyes.py`, `bind_edit.py`,
-`band_faces.py`, and `hand_digits.py` of `tools/blender/`.
-
-## Digits
-
-The rule `digits` of `params.json` gives a paw digits (`tools/blender/hand_digits.py`, design 4.4,
-"Hand rig"): the polar bear and the elephant have it. Each entry of `digits.list` is one digit in
-the frame of the left paw, from the knuckle joint, in body units: along the fingers, toward the
-thumb, and toward the palm.
-
-| Key | Job |
-|---|---|
-| `root`, `dir`, `length` | The head of the bone, the first direction, and the length of the middle line |
-| `width`, `thick`, `taper` | The size of the tube across the digit and from its back to its pad, and its taper to the tip |
-| `curve`, `toward` | The turn of the digit along its length, in degrees, toward the palm or toward another direction |
-| `parent` | `fingers` (the default), or `hand` for a thumb that does not turn with the curl of the fingers |
-| `nail` | The faces of the back of the tip that take the nail color: from a share of the length, over an arc |
-| `claw` | The seat of a claw of the source on the tip |
-
-`digits.yaw` turns the row of the digits on a round stump, `digits.uv` and `digits.srgb` give the
-clean skin patch and the nail point of the color map, and `digits.palm` the paint of the end of
-the paw. Keep the digits short and thick on the paw of the source, so that the paw keeps the look
-of the animal.
+The scripts also import `body_armature.py`, `body_eyes.py`, `bind_edit.py`, and
+`band_faces.py` of `tools/blender/`.
 
 ## Change a body
 

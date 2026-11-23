@@ -36,14 +36,6 @@ export interface AnimalPose {
    */
   readonly pawTurnR?: number | null;
   /**
-   * The share by which each paw keeps the turn of the hand of the player, from 0 to 1, in place of
-   * the turn of the retarget toward the forearm (4.4). At 1, the paw does not turn in the plane of
-   * its palm: the paws of a pianist then point into the keys, so that each digit stays over its
-   * key (5.3). A pose with no value takes 0. A paw with a turn of its own (`pawTurnL`,
-   * `pawTurnR`) ignores it.
-   */
-  readonly pawKeep?: number;
-  /**
    * The bend of the right paw off the line of its forearm, in radians, after the turn of the
    * retarget toward the forearm (4.4): the bow paw of a hold with `BowedHold.pawBendR` (5.3), and
    * the baton paw of the conductor at rest (`CONDUCTOR_HOLD.restBend`, 5.4). A pose with no value
@@ -58,12 +50,6 @@ export interface AnimalPose {
    * the turn of its paw or of the fingers.
    */
   readonly digits?: Float32Array | null;
-  /**
-   * The spread of each digit of a body with digit bones to the side of the thumb of its paw, in
-   * radians, in the order of `digits` (5.3): the toes of a pianist spread to the keys of a chord
-   * (`digitSpreadsAt()` of `pose/piano-digits.ts`). It is `null` or absent for no spread.
-   */
-  readonly digitSpreads?: Float32Array | null;
   /**
    * 0 is open eyes, 1 is closed eyes. The eye bones scale on y by `max(0.05, 1 - blink)`, or turn
    * the lids of a body with lids (`Body.lids`).

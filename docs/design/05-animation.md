@@ -907,19 +907,12 @@ The rest of each family:
   (`steadyRoll()`, `PercussionRig.steadyChest`), so the sway and the breath do not turn the paw
   around the shaft. Reason: the forearm of the elephant stands where the two solutions of the
   roll meet, and the roll of the posed arm changed by up to 20° in one frame. The palm of
-  each paw of the timpanist faces down, as in the German grip. The shaft lies across the end of
-  the stump, and the four digits of the paw close on it: the three toe stubs from above and from
-  the front, and the thumb stub from below (`TIMPANI.malletTilt`, `malletSpotL`, `malletButt`,
-  `PercussionHold.grip`). The grip does not change: the bend of each stub stays, and the paw
-  keeps the turn of the hand (`keepPaw`). `pnpm digit-grip timpanist` measures the gap of each
-  stub to the shaft. The timpanist has no roll rule (`PercussionHold.strikeRoll`). Reason: a
-  stump with no digits could not hold the shaft, so the mallet read as a stick on the sole.
-- **Wrist stroke.** A hold with `PercussionHold.wristPivot` turns each paw with a mallet around
-  its wrist in a stroke: the wrist keeps the place that it has at the strike, and the head goes
-  up on an arc around it, around the level axis square to the mallet. The timpanist has it, as the stroke of a real timpanist turns the
-  wrist (percussion 4). Reason: with the turn around the grip, the wrist moved around the grip,
-  and the forearm turned about as far as the shaft in each roll. `pnpm stroke-joints timpanist`
-  measures the turn of each joint in all the play and in the rolls alone.
+  each stump paw of the timpanist faces down, as in the German grip, and the shaft runs along the
+  stump and leaves its end below the nails, as a stick leaves the front of a fist
+  (`TIMPANI.malletTilt`, `malletSpotL`, `malletButt`). The timpanist has no roll rule
+  (`PercussionHold.strikeRoll`). Reason: with the shaft across the sole, the mallet read as a
+  stick on the sole and not in the paw. With the shaft along the stump, the roll rule turned the
+  stump around its own axis and twisted the paw on its forearm.
 - **Kept paws.** A hold with `PercussionHold.keepPaw` keeps each paw that holds a piece on the
   hand of the player: the pose gives the paw the turn 0 in the plane of its palm (`pawTurnL`,
   `pawTurnR`, design 4.4). Reason: the piece follows the hand of the player, and the turn of the
@@ -1127,12 +1120,6 @@ The rest of each family:
   (`HandTrack.hovers`). Reason: a move that fit only in a part of a short gap turned the forearm
   faster than 1,000° per second, and a paw that came down 8 cm from over the other paw in 66 ms
   snapped the left forearm 25° in one frame at 30 frames per second.
-- A paw that starts a move early first stays on the keys that it struck: 0.04 s, or 0.35 of a
-  short gap (`HAND_MOTION.keyHoldSec`, `keyHoldShare`). The hold is shorter when the move then
-  goes faster than a mean speed of 2 m/s (`keyHoldSpeed`). Reason: a paw that made way for the
-  other paw, or that started a thumb pass, left its keys at the strike, and 0.02 s later it was
-  more than 5 mm off its place at 244 keys of `bach-bwv1050` (`pnpm digit-keys`). With the hold,
-  7 keys stay, and no forearm turns faster than 1,000° per second.
 - At a loud note after the paw leaves the keys, the wrist drops a few degrees at the strike and
   rises a little at the release (`HAND_MOTION.kickDrop`, `wristKickAt()`), as the take-off of a
   jump starts with a small down kick of the wrist (piano 9.3). The paw turns around its claw tips
@@ -1151,23 +1138,8 @@ The rest of each family:
 - A lifted paw that comes back to its keys after the next note also draws back from the
   fallboard (`HAND_MOTION.overBack`). Reason: it comes down next to the other paw while that paw
   rises, so the two paws pass at the same height, and they touch there.
-- The paws of the pianist point into the keys and a little in (`aimL`, `aimR`), and they keep
-  this turn in the play (`HandsHold.keepPaw`, `pawKeep` of the pose), so that the toes stand in a
-  row along the keys. Reason: with the turn of the retarget toward the forearm, the row turned
-  with the forearm, and the toes stood up to 7 cm beside their keys. A toe plays a white key in
-  front of the black keys, and a black key near its front edge (`pianoKeyFront()`), and the paw
-  moves further in for a black key of a toe whose tip lies behind the others
-  (`PianoPaw.clawBack`). `pnpm digit-keys` measures each toe on its key.
-- The toes of a chord spread to the side to their keys (`DIGIT_MOTION.spread`,
-  `digitSpreads` of the pose). The palm stands at the mean place of the toes of the chord, or,
-  for a chord that is wider than the paw, where the most toes reach their keys (`chordPalm()`).
-  A toe goes below the top of its key only as far as the key is down, and it lets its key go
-  when the palm moves to the next note (`DIGIT_MOTION.holdReach`). Reason: a toe that kept its
-  press while the palm moved pressed a key that did not sound. The toes stand flat enough on the
-  keys that a bend at the knuckle moves a tip down by the key dip (`DIGIT_MOTION.press`, the
-  curl of the hold).
-- A paw can play the white keys near a black key at the depth of the black key (`keyDepths()`
-  of `pose/hands.ts`, `KEY_DEPTH.holdSec`, 0 for the wide toes of the polar bear): at the depth of each black key of the paw within
+- A paw plays the white keys near a black key at the depth of the black key, between the black
+  keys (`keyDepths()` of `pose/hands.ts`): at the depth of each black key of the paw within
   `KEY_DEPTH.holdSec` of the note, and past that time, it comes out at most `KEY_DEPTH.outSpeed`
   fast. A note that only makes way takes the depth of the near notes, and the place before the
   first note takes the depth of the first note. Thus the paw stays at one depth for a group of
@@ -1183,8 +1155,8 @@ The rest of each family:
   for a group of notes. A thumb pass has no hard span limit, and a chord has no legato limit,
   because the arm carries the hand there. With the plain limits, the C major arpeggio took a thumb
   pass on each second note.
-- The paw rolls a little toward the thumb at a thumb pass, and away from it at a finger pass over
-  the thumb. It does not roll in a chord, because each toe of a chord presses to its own key. It turns toward the next key of an arpeggio
+- The paw rolls a little toward the thumb at a thumb pass, away from it at a finger pass over the
+  thumb, and toward the little finger in a chord. It turns toward the next key of an arpeggio
   (`FINGER_MOTION`), as a hand turns like a cartwheel (piano 9.3). The paw turns around the claw
   of the note, so the claw stays on its key. Reason: the paw already turns about 40° on its
   forearm in the play, so larger turns twist the wrist.

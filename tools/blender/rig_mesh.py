@@ -493,9 +493,8 @@ def arm_bones(side):
 
 def digit_bones():
     """Gives the names of the digit bones of a hand rig, the left side first
-    (`DIGIT_BONES` of `src/models/body-format.ts`): one bone for each digit, from `digit1` at the
-    thumb side to `digit5`. A digit is a child of the fingers of its side, or of the hand
-    (`check_rig()` of `export_rig.py`). A paw has four or five digits."""
+    (`DIGIT_BONES` of `src/models/body-format.ts`): one bone for each claw, from `digit1` at the
+    thumb side to `digit5`, each a child of the fingers of its side."""
     return tuple(f'digit{k}_{side}' for side in 'LR' for k in range(1, 6))
 
 
