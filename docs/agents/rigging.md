@@ -209,7 +209,8 @@ Design 4.4 gives the rule and the reason of each config key.
 - A thin face with corners of different weights turns over at a bent joint, so `weights.rigid`
   gives it the mean.
 - Start `rows.control` near the bone heat clavicle share of the armpit (0.55 to 0.7), else the
-  front folds in a reach. Give the arm shares of the back wall to the clavicle (`back_rows()`,
+  front folds in a reach. A new clavicle share moves the bind: keep the old bind with a key
+  (`bind_rows()` of the cat chain). Give the arm shares of the back wall to the clavicle (`back_rows()`,
   badger), else a backward elbow folds it into a slit.
 - Bone heat thigh shares far up the belly pull a seated belly back into a ridge. Move it toward
   the trunk form with a key (`trunk_belly()` of the panda chain), faded out under the arms.

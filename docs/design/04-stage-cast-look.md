@@ -768,7 +768,11 @@ of supination from the bind, so the lift and the lowering turned the paw the lon
 covered the lap point, and the rest lifted the viola and the bow to the chest. Its tail goes back
 over the back edge of the seat and hangs down behind the chair between the back posts (the key
 `bind_tail`), and it does not sway. Reason: a tail on the seat beside the haunch went through the
-seat or near a back post. The large tail of the Tripo fox goes back over the back edge of the
+seat or near a back post. Its first arm row starts near the clavicle share that bone heat gives
+the armpit (`rows.control`), and the key `bind_pit` keeps the bind mesh of the earlier rows
+(`rows.bindControl`). Reason: a first row of 0.4 that fell to 0 in 0.04 units folded the front of
+the right armpit in the bow stroke. With no key, a first row of 0.6 moved the bind of the
+shoulder front by up to 2 cm. The large tail of the Tripo fox goes back over the back edge of the
 seat and hangs down behind the chair (`bind.tailBind`), and its rows start at the root loop of the
 tail on the back. Reason: with rows from the bone heat, the root of the tail counted as the body, the chair grew
 deeper, and the tail went into the seat.
