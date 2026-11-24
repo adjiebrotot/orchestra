@@ -692,6 +692,7 @@ const ACCENT_LEANS: Partial<Readonly<Record<InstrumentId, number>>> = {
   piano: ACCENT_LEAN / 3,
   timpani: ACCENT_LEAN,
   xylophone: ACCENT_LEAN / 2,
+  cello: ACCENT_LEAN,
 };
 
 /**
@@ -982,10 +983,8 @@ function poseAnimal(
       // The violin and the viola lie under the chin while they play, so the head follows the
       // chest. A floor instrument leaves the head free.
       body.level = floorHead ? 1 : 1 - head;
-      // The trunk of a violin or a viola player leans a little into a loud chord.
-      if (!floorHead) {
-        body.lean += accentLean(player, noteTime, trunk, activity);
-      }
+      // The trunk leans a little into a loud chord.
+      body.lean += accentLean(player, noteTime, trunk, activity);
       writeBody(pose, player, scratch);
       bowStateAt(note.strokes, note.starts, noteTime, bow);
       pose.pawBendR = hold.pawBendR;
