@@ -7,7 +7,6 @@ Each step is a scripted point edit on chosen vertices. assets/models/mouse/READM
 call and value.
 """
 
-import json
 import os
 import sys
 
@@ -33,6 +32,7 @@ from build_lib import (  # noqa: E402
     CONFIG,
     LOG,
     auto_weights,
+    band_uvs,
     blend_share,
     body_points,
     color_map,
@@ -44,6 +44,7 @@ from build_lib import (  # noqa: E402
     lower_lids,
     nose_trim,
     part_roots,
+    region_colors,
     relax,
     rot,
     segments,
@@ -665,66 +666,6 @@ def thicken_trunk(body):
     )
 
 
-def region_colors(body):
-    """Gives each face one color of its region (assets/models/fox/README.md, "Smooth surface"): the
-    face colors of add_surface() take the shade that the Tripo texture bakes. By the lightness L
-    and the saturation S of the old color (HLS, sRGB): dark (L below 0.25: the socks, the paws,
-    the ear tips, and the brows), cream (L at least 0.62: the bib, the cheeks, the muzzle, and the
-    tail tip), and the orange fur. Each region takes the color of its face at 0.6 of its luma
-    range. The gloss nose and the faces of the loose parts keep their colors."""
-    import colorsys
-
-    me = body.data
-    rgba = np.empty(len(me.polygons) * 4, np.float32)
-    me.attributes['color'].data.foreach_get('color', rgba)
-    lin = rgba.reshape(-1, 4)[:, :3]
-    srgb = np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.clip(lin, 0, 1) ** (1 / 2.4) - 0.055)
-    hls = np.array([colorsys.rgb_to_hls(*c) for c in srgb])
-    eye = np.zeros(len(me.polygons), bool)
-    me.attributes['eye'].data.foreach_get('value', eye)
-    loose = set(loose_vertices(me))
-    keep = eye | np.array([p.material_index == 1 or p.vertices[0] in loose for p in me.polygons])
-    L = hls[:, 1]
-    rule = P.get('regions', {'dark': 0.25, 'cream': 0.62})
-    if 'white' in rule:
-        hue = hls[:, 0] * 360
-        pink = (
-            ((hue < rule['pinkHue']) | (hue > rule['pinkHueHigh']))
-            & (hls[:, 2] >= rule['pinkSat'])
-            & (L > rule['pinkLight'])
-            & ~keep
-        )
-        white = (L >= rule['white']) & ~pink & ~keep
-        fur = ~pink & ~white & ~keep
-        groups = (('pink', pink), ('white', white), ('fur', fur))
-    elif 'pinkHue' in rule:
-        hue = hls[:, 0] * 360
-        pink = (hue < rule['pinkHue']) & (hls[:, 2] >= rule['pinkSat']) & ~keep
-        fur = ~pink & ~keep
-        groups = (('pink', pink), ('fur', fur))
-    else:
-        dark = (L < rule['dark']) & ~keep
-        cream = (L >= rule['cream']) & ~keep
-        fur = ~dark & ~cream & ~keep
-        groups = (('dark', dark), ('cream', cream), ('fur', fur))
-    luma = srgb @ [0.2126, 0.7152, 0.0722]
-    out = srgb.copy()
-    counts = {}
-    for name, m in groups:
-        if not m.any():
-            continue
-        lo, hi = np.percentile(luma[m], 2), np.percentile(luma[m], 98)
-        target = lo + 0.6 * (hi - lo)
-        pick = np.nonzero(m)[0][np.argmin(np.abs(luma[m] - target))]
-        out[m] = srgb[pick]
-        counts[name] = (int(m.sum()), [int(round(x * 255)) for x in srgb[pick]])
-    new_lin = np.where(out <= 0.04045, out / 12.92, ((out + 0.055) / 1.055) ** 2.4)
-    rgba = np.c_[new_lin, np.ones(len(new_lin))].astype(np.float32).ravel()
-    for name in ('color', 'color_base'):
-        me.attributes[name].data.foreach_set('color', rgba)
-    log('region colors (faces, sRGB):', counts, 'kept', int(keep.sum()))
-
-
 def belly_key(body, rig):
     """The key `bind_belly`: relaxes the posed bind of the lower belly along the normals, as the
     rabbit and the fox (assets/models/rabbit/README.md, "Belly"), then moves the lower belly
@@ -839,61 +780,6 @@ def belly_key(body, rig):
     log(
         f'belly key: {count} vertices move, largest {n.max():.4f}, mean {n[S].mean():.4f}, bind z {Pb[S, 2].min():.3f} to {Pb[S, 2].max():.3f}'
     )
-
-
-def band_uvs(body):
-    """Gives the new quads of the turned paw bands (face attribute `band`: 1 left, 2 right) the
-    planar projection of their corners on their own plane (u along the rest forearm axis, v along
-    the normal x the axis), at the median UV density of the faces next to the bands, about the
-    clean patch `bandPatch.uv` of the color map, as the wrist bands of the fox (assets/models/fox/
-    README.md, "Wrist bands"). The paw turn kept the UVs of the old band, so the UVs of the far
-    ring met the UVs of the turned paw with a gap. Then the attribute goes."""
-    rule = P.get('bandPatch')
-    me = body.data
-    attr = me.attributes.get('band')
-    if attr is None:
-        return
-    flags = np.zeros(len(me.polygons), int)
-    attr.data.foreach_get('value', flags)
-    if rule:
-        S = body_points(me)
-        uv = me.uv_layers.active.data
-        band = np.nonzero(flags)[0]
-        verts = {v for f in band for v in me.polygons[f].vertices}
-        dens = []
-        near_uv = []
-        for p in me.polygons:
-            if flags[p.index] or not any(v in verts for v in p.vertices):
-                continue
-            q = S[list(p.vertices)]
-            u = np.array([uv[l].uv[:] for l in p.loop_indices])
-            a3 = 0.5 * np.linalg.norm(
-                sum(np.cross(q[i] - q[0], q[i + 1] - q[0]) for i in range(1, len(q) - 1))
-            )
-            u2 = 0.5 * abs(
-                sum(np.cross(u[i] - u[0], u[i + 1] - u[0]) for i in range(1, len(u) - 1))
-            )
-            if a3 > 1e-9:
-                dens.append(np.sqrt(u2 / a3))
-            near_uv.append(u.mean(axis=0).tolist())
-        density = float(np.median(dens))
-        json.dump(near_uv, open(os.path.join(OUT, 'band-near.json'), 'w'))
-        center = np.array(rule['uv'], float)
-        for f in band:
-            p = me.polygons[f]
-            side = 'L' if flags[f] == 1 else 'R'
-            _, axis = ce.paw_axis(CONFIG['joints'], side)
-            q = S[list(p.vertices)]
-            n = np.array(p.normal[:]) @ sa.TO_BODY.T
-            a = axis - (axis @ n) * n
-            a /= np.linalg.norm(a)
-            b = np.cross(n, a)
-            mid = q.mean(axis=0)
-            for l, v in zip(p.loop_indices, p.vertices):
-                d = S[v] - mid
-                uv[l].uv = (center + density * np.array([d @ a, d @ b])).tolist()
-        log(f'band UVs: {len(band)} faces about UV {rule["uv"]} at {density:.3f} UV for each unit')
-    me.attributes.remove(me.attributes['band'])
 
 
 def lid_frames(body):
