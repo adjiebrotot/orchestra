@@ -264,6 +264,12 @@ const rollAxis = new Vector3();
 
 /** The angles that the motion family of an animal adds to its body layer (design 5.1, 5.3). */
 interface BodyAngles {
+  /**
+   * The share of the idle breath that turns the spine and the chest. A wind player or a singer
+   * that plays a phrase breathes with the phrase (5.3), so its idle breath fades out with the
+   * weight of the playing pose times the passage weight.
+   */
+  breath: number;
   /** The side sway of the spine with the beat, in radians. */
   sway: number;
   /** The change of {@link BodyAngles.sway} in the last `OVERLAP.lagSec`, for the drag of the tail. */
@@ -355,7 +361,7 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
   const m = BODY_MOTION;
   const r = pose.rotations;
   const { idle, body } = scratch;
-  const breath = idle.breath * bodyScale(player);
+  const breath = idle.breath * body.breath * bodyScale(player);
   turn.setFromAxisAngle(Y_AXIS, body.turn / 2);
   turn.multiply(second.setFromAxisAngle(Z_AXIS, body.sway));
   setBoneRotation(
@@ -573,6 +579,7 @@ function createFrameScratch(): FrameScratch {
     idleBefore: createIdleState(),
     plannedBefore: { weight: 0, blink: 0 },
     body: {
+      breath: 1,
       sway: 0,
       swayStep: 0,
       lean: 0,
@@ -664,6 +671,7 @@ function poseAnimal(
     note.family === 'conductor'
       ? 0
       : body.sway - swayOf(plan, player, lagged, weight, activityBefore);
+  body.breath = 1;
   body.lean = 0;
   body.slouch = 0;
   body.look = 1;
@@ -712,6 +720,7 @@ function poseAnimal(
     case 'brass': {
       const { wind } = scratch;
       windStateAt(note.track, noteTime, wind);
+      body.breath = 1 - weight * activity.weight;
       // The head lifts off the mouthpiece in the rest pose, and keeps still while it plays. A
       // hold can turn the head to the left while the player plays, as a real flutist does, bow
       // it toward a far mouthpiece, and turn the spine back (design 5.3).
@@ -784,6 +793,7 @@ function poseAnimal(
     case 'choir': {
       const { choir } = scratch;
       choirStateAt(note.track, noteTime, choir);
+      body.breath = 1 - weight * activity.weight;
       // The chest turns from side to side with the phrase, and neighbor voices turn to opposite
       // sides. The neck and the head lift a little in each phrase and keep still on each note. The
       // spine leans back with the breath in before a phrase.

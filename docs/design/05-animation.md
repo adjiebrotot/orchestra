@@ -184,7 +184,10 @@ demo shows the same motion on each visit.
 - **Idle layer.** The idle layer uses the wall clock, so the animals stay alive while the music
   stops. Its motions come at seeded times in windows of the wall clock, so they need no state
   (`IDLE_MOTION`). Hanging ears do not twitch, as a real hanging ear does not
-  (`SpeciesParams.hangingEars`).
+  (`SpeciesParams.hangingEars`). A wind player or a singer breathes with its phrases while it
+  plays (5.3), so its idle breath takes `1 - weight × passage`, with the weight of the playing
+  pose and the passage weight (`BodyAngles.breath`). Reason: the idle breath of the wall clock
+  turned the spine and the chest against the breath of the phrase.
 - **Planned looks.** A real player looks up at the conductor for a reason, so most looks come
   from the music (`planLooks()` of `pose/looks.ts`, `LOOK_PLAN`): before an entry after a rest of
   at least `restSec`, at each cue of the conductor to the seat of the player (`findCues()`, 5.4),
