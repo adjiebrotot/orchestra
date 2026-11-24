@@ -838,17 +838,38 @@ function boneMatrix(pose: ChainPose, bone: BodyBone): Matrix4 {
   return new Matrix4().fromArray(pose.matrices, BODY_BONES.indexOf(bone) * 16);
 }
 
+/** The unpacked mesh of each body with its own palette, made on its first use. */
+const unpackedMeshes = new WeakMap<Body, BodyMesh>();
+
 /**
- * Prepares a body to pose (design 4.4): unpacks its mesh, and finds the skeleton of the
- * player and the constants of the arms. A seated body that also stands gets its standing body
- * ({@link standingBody}) for a player that stands. Each other body keeps the stance of its role.
+ * Gives the mesh of a body with its own palette (`unpackBodyMesh()`). Each body unpacks one
+ * time: the rig of each stance and the color map share the arrays. No reader changes them, and
+ * a reader that needs other values copies them first, as {@link standingBody} does.
+ *
+ * @param body The body, as the export wrote it.
+ * @returns The mesh.
+ */
+export function unpackedBodyMesh(body: Body): BodyMesh {
+  let mesh = unpackedMeshes.get(body);
+  if (!mesh) {
+    mesh = unpackBodyMesh(body.mesh);
+    unpackedMeshes.set(body, mesh);
+  }
+  return mesh;
+}
+
+/**
+ * Prepares a body to pose (design 4.4): unpacks its mesh ({@link unpackedBodyMesh}), and finds
+ * the skeleton of the player and the constants of the arms. A seated body that also stands gets
+ * its standing body ({@link standingBody}) for a player that stands. Each other body keeps the
+ * stance of its role.
  *
  * @param bound The body, as the export wrote it.
  * @param stands True for a player that stands.
  * @returns The rig.
  */
 export function bodyRig(bound: Body, stands = false): BodyRig {
-  const unpacked = unpackBodyMesh(bound.mesh);
+  const unpacked = unpackedBodyMesh(bound);
   const { body, mesh }: Pick<PosedBody, 'body' | 'mesh'> =
     stands && bound.standing
       ? standingBody(bound, unpacked)

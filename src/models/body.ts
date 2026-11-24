@@ -16,7 +16,14 @@ import {
 } from './body-format.ts';
 import type { Body, BodyPalette } from './body-format.ts';
 import { bodyCornerColorsSteps, bodyNormals } from './body-normals.ts';
-import { NO_OFFSETS, createBodyPose, poseBodyBones, skinBodyMesh, bodyRig } from './body-rig.ts';
+import {
+  NO_OFFSETS,
+  createBodyPose,
+  poseBodyBones,
+  skinBodyMesh,
+  bodyRig,
+  unpackedBodyMesh,
+} from './body-rig.ts';
 import type { BodyRig } from './body-rig.ts';
 import { BODIES } from './bodies.ts';
 import { BODY_HEIGHTS } from './body-heights.ts';
@@ -380,7 +387,7 @@ function bodyTextureOf(body: Body, total: number): PlayerTexture | null {
   }
   let corners = bodyUvs.get(body);
   if (!corners) {
-    corners = unpackBodyUvs(body.texture.uvs, unpackBodyMesh(body.mesh));
+    corners = unpackBodyUvs(body.texture.uvs, unpackedBodyMesh(body));
     bodyUvs.set(body, corners);
   }
   const uvs = new Float32Array(total * 2).fill(NO_UV);
