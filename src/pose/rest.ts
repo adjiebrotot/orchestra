@@ -227,6 +227,43 @@ export function easeMove(x: number, skew: number): number {
 }
 
 /**
+ * The overlap of the parts of the body in a lift and a lowering (design 5.2). The trunk and a free
+ * head take {@link trunkWeight} of the weight of the playing pose, and the arms, the paws, the
+ * instrument, and a head that holds the instrument take {@link armsWeight}. Thus in a lift the
+ * trunk starts first and the paws settle last, and a lowering takes the reverse order, as a real
+ * player sits up before the instrument comes up. Each remap keeps 0 and 1, so the rest pose and
+ * the playing pose do not change. The conductor and the winds keep one weight for all parts.
+ */
+export const MOVE_OVERLAP = {
+  /** The exponent of the trunk: `1 - (1 - w) ** trunk`. A larger value leads more. */
+  trunk: 2,
+  /** The exponent of the arms: `w ** arms`. A larger value follows later. */
+  arms: 1.5,
+} as const;
+
+/**
+ * Gives the weight of the trunk in a move (design 5.2): ahead of the weight of the playing pose,
+ * with the same ends.
+ *
+ * @param weight The eased weight of the playing pose, in [0, 1].
+ * @returns The weight of the trunk, in [0, 1].
+ */
+export function trunkWeight(weight: number): number {
+  return 1 - (1 - weight) ** MOVE_OVERLAP.trunk;
+}
+
+/**
+ * Gives the weight of the arms and the instrument in a move (design 5.2): behind the weight of the
+ * playing pose, with the same ends.
+ *
+ * @param weight The eased weight of the playing pose, in [0, 1].
+ * @returns The weight of the arms, in [0, 1].
+ */
+export function armsWeight(weight: number): number {
+  return weight ** MOVE_OVERLAP.arms;
+}
+
+/**
  * Gives the eased progress of a move at a time after its start point (design 5.2).
  *
  * @param move The timing of the move.

@@ -182,6 +182,9 @@ The app follows these facts:
 - **The look of the swing (section 5).** The scene draws the envelope of the swing, as a film
   camera with a long shutter sees it (`src/scene/harp-strings.ts`): a translucent band, brightest
   at its edges, where the string turns.
+- **The lift and the lowering (derived).** In the lift, the trunk leans to the harp a moment
+  before the paws move, and the paws and the pedal feet settle last. The lowering takes the
+  reverse order (`MOVE_OVERLAP`, design 5.2). No source gives the times of the overlap.
 
 The app does not follow these facts:
 

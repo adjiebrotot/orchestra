@@ -351,6 +351,9 @@ The app follows these facts:
   out from the trunk. The head lifts against the rest lean (`restHeadLift`), so the gaze is level
   and the face shows over the lid. The keys stand higher than the paws at rest, so the paws go up
   over the front of the case and then onto the keys (`restArc`), as the hand lifts to the keyboard.
+  In the lift, the trunk leans to the keys a moment before the paws move, and the paws and the
+  pedal foot settle last. The lowering takes the reverse order (`MOVE_OVERLAP`, design 5.2). No
+  source gives the times of the overlap (derived).
 
 The app does not follow these facts:
 

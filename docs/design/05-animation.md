@@ -269,6 +269,19 @@ count-in (5.4, 6.5), and lower them when the hold of `transport.holdSec` after a
   }
   ```
 
+- **Overlap of the parts.** In a move, the parts of a player do not move as one. The trunk, the
+  breath gate, the sway, and a free head take `trunkWeight()` of the weight of the playing pose,
+  and the held parts (the arms, the paws, the instrument, the keys, the pedal feet, and a head
+  that holds the instrument) take `armsWeight()` (`MOVE_OVERLAP`). So in a lift the trunk sits up
+  first and the paws settle last, and a lowering takes the reverse order. Both remaps keep 0 and
+  1, so the rest pose, the playing pose, and the time of the move do not change. The head of a
+  violin or a viola moves with the instrument, so that the chin rest meets the jaw at the end of
+  the move. The conductor gives the count-in and moves as one. Reason: with one weight for all
+  bones, a move read as a slide between two poses.
+- **Winds move as one.** A woodwind or a brass player keeps one weight for all parts. Reason: in
+  the middle of a move, the arms of a wind player go into the chest and the belly. With the late
+  arms, they stayed in that part of the move nearer to the entry, and the clearance sweep (9.3)
+  found deeper points in the long rests of the flutist and the trumpeter.
 - **No jump.** A move starts from the height of each player at the change, from
   `transport.before` (`changeTransport()` of `app/transport.ts`).
 - **Count-in.** The slowest lift ends before the downbeat. A shorter count-in scales the lifts of

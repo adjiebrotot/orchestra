@@ -59,7 +59,7 @@ import type { PercussionState } from './percussion.ts';
 import type { IdleState } from './idle.ts';
 import type { NoteLayer, PlayerPlan, PosePlan } from './plan.ts';
 import { clamp01 } from '../math.ts';
-import { seatHeight, transportHeight } from './rest.ts';
+import { armsWeight, seatHeight, transportHeight, trunkWeight } from './rest.ts';
 import { hipsOffset, plantFeet, sideMoveAt, stanceOffset, stepFeet } from './side-move.ts';
 import type { Stance } from './side-move.ts';
 import { createStrikeState, strikeStateAt } from './strikes.ts';
@@ -699,11 +699,18 @@ function poseAnimal(
   activityAt(player.passages, lagged, activityBefore);
   activityAt(player.passages, earlier, activityEarlier);
   const sways = note.family !== 'conductor';
-  body.sway = sways ? swayOf(plan, player, noteTime, weight, activity) : 0;
-  const swayBefore = sways ? swayOf(plan, player, lagged, weight, activityBefore) : 0;
+  // In a lift, the trunk leads, and the held parts (the arms, the paws, and the instrument)
+  // follow. A lowering takes the reverse order. The conductor gives the count-in, so it moves as
+  // one. The arms of a wind player go into the chest in the middle of a move, and late arms stay
+  // longer in that part, so a wind player also moves as one (design 5.2).
+  const overlaps = sways && note.family !== 'woodwind' && note.family !== 'brass';
+  const trunk = overlaps ? trunkWeight(weight) : weight;
+  const held = overlaps ? armsWeight(weight) : weight;
+  body.sway = sways ? swayOf(plan, player, noteTime, trunk, activity) : 0;
+  const swayBefore = sways ? swayOf(plan, player, lagged, trunk, activityBefore) : 0;
   body.swayStep = body.sway - swayBefore;
   body.swayStepBefore =
-    swayBefore - (sways ? swayOf(plan, player, earlier, weight, activityEarlier) : 0);
+    swayBefore - (sways ? swayOf(plan, player, earlier, trunk, activityEarlier) : 0);
   body.breath = 1;
   body.level = 1;
   body.lean = 0;
@@ -732,14 +739,17 @@ function poseAnimal(
     case 'bowed': {
       const { bow } = scratch;
       const { hold } = note.rig;
-      body.lean = hold.lean * weight;
+      body.lean = hold.lean * trunk;
       // A violinist rests the jaw on the chin rest while it plays (`BowedHold.headDrop`). A hold
-      // can lift the head at rest (`BowedHold.restHeadLift`).
-      body.lift = -hold.headDrop * weight + (hold.restHeadLift ?? 0) * (1 - weight);
-      body.headTurn = hold.headTurn * weight;
+      // can lift the head at rest (`BowedHold.restHeadLift`). The head of a carried instrument
+      // moves with the instrument, and a free head leads with the trunk.
+      const floorHead = FLOOR_INSTRUMENTS.has(player.instrument);
+      const head = floorHead ? trunk : held;
+      body.lift = -hold.headDrop * head + (hold.restHeadLift ?? 0) * (1 - head);
+      body.headTurn = hold.headTurn * head;
       // The violin and the viola lie under the chin while they play, so the head follows the
       // chest. A floor instrument leaves the head free.
-      body.level = FLOOR_INSTRUMENTS.has(player.instrument) ? 1 : 1 - weight;
+      body.level = floorHead ? 1 : 1 - head;
       writeBody(pose, player, scratch);
       bowStateAt(note.strokes, note.starts, noteTime, bow);
       pose.pawBendR = hold.pawBendR;
@@ -747,7 +757,7 @@ function poseAnimal(
         note.rig,
         scratch.torso,
         bow,
-        weight,
+        held,
         pose.rotations,
         pose.instrumentOffset,
       );
@@ -777,27 +787,27 @@ function poseAnimal(
       handStateAt(note.left, noteTime, hands.left);
       handStateAt(note.right, noteTime, hands.right);
       const { lean, restLean, restHeadLift } = note.rig.hold;
-      body.lean = restLean + (lean - restLean) * weight;
-      body.lift = restHeadLift * (1 - weight);
+      body.lean = restLean + (lean - restLean) * trunk;
+      body.lift = restHeadLift * (1 - trunk);
       // The head turns back by the side lean toward the far keys, so that the eyes stay level and
       // the muzzle stays over the chest. With the head on the leaned spine, the muzzle of the
       // polar bear came down onto the left forearm at the lowest keys.
-      const side = sideLeanAt(note.rig, note.left, note.right, noteTime) * weight;
+      const side = sideLeanAt(note.rig, note.left, note.right, noteTime) * trunk;
       body.sway += side;
       body.roll = -side;
       writeBody(pose, player, scratch);
-      poseHands(note.rig, scratch.torso, hands, weight, pose.rotations);
+      poseHands(note.rig, scratch.torso, hands, held, pose.rotations);
       // The damper pedal follows the `slide` bone down, under the right foot of a pianist.
       pose.slideOffset.fill(0);
       if (note.rig.foot) {
         const level = pedalLevelAt(note.pedal, noteTime);
-        pose.slideOffset[1] = -posePedalFoot(note.rig.foot, level, weight, pose.rotations);
+        pose.slideOffset[1] = -posePedalFoot(note.rig.foot, level, held, pose.rotations);
       }
       // The keys go down at the note times of the paws, and all keys are up in the rest pose.
       if (note.keys && pose.keys) {
         keyLevelsAt(note.keys, noteTime, pose.keys);
         for (let k = 0; k < pose.keys.length; k++) {
-          pose.keys[k] = (pose.keys[k] ?? 0) * weight;
+          pose.keys[k] = (pose.keys[k] ?? 0) * held;
         }
       }
       // A plucked string swings and decays. The strings of a resting harpist are damped, and a
@@ -805,25 +815,25 @@ function poseAnimal(
       if (note.strings && pose.strings) {
         stringSwingsAt(note.strings, noteTime, pose.strings);
         for (let k = 0; k < pose.strings.length; k += 2) {
-          pose.strings[k] = (pose.strings[k] ?? 0) * weight;
+          pose.strings[k] = (pose.strings[k] ?? 0) * held;
         }
       }
       // The claw of each key presses it, and the claw of the next key lifts before its strike.
       if (note.digits && pose.digits) {
-        digitBendsAt(note.digits.left, noteTime, weight, pose.digits, 0);
-        digitBendsAt(note.digits.right, noteTime, weight, pose.digits, DIGITS);
+        digitBendsAt(note.digits.left, noteTime, held, pose.digits, 0);
+        digitBendsAt(note.digits.right, noteTime, held, pose.digits, DIGITS);
       }
       // The thumb of a harp hand closes on its own after its pluck (digit 1 of each paw).
       if (note.family === 'harp' && pose.digits) {
         const { thumbClosed } = note.rig.hold;
-        pose.digits[0] = hands.left.thumb * thumbClosed * weight;
-        pose.digits[DIGITS] = hands.right.thumb * thumbClosed * weight;
+        pose.digits[0] = hands.left.thumb * thumbClosed * held;
+        pose.digits[DIGITS] = hands.right.thumb * thumbClosed * held;
       }
       // The pedals of a harp go into the notches of the score, and the feet move them.
       if (note.family === 'harp' && note.pedals && pose.pedals) {
         pedalNotchesAt(note.pedals, noteTime, pose.pedals);
         if (note.rig.feet) {
-          poseHarpFeet(note.rig.feet, note.pedals, pose.pedals, noteTime, weight, pose.rotations);
+          poseHarpFeet(note.rig.feet, note.pedals, pose.pedals, noteTime, held, pose.rotations);
         }
       }
       break;
@@ -831,7 +841,7 @@ function poseAnimal(
     case 'choir': {
       const { choir } = scratch;
       choirStateAt(note.track, noteTime, choir);
-      body.breath = 1 - weight * activity.weight;
+      body.breath = 1 - trunk * activity.weight;
       // The chest turns from side to side with the phrase and the felt pulse, with the seeded lag
       // and size of the singer, and neighbor voices turn to opposite sides. The size stays within
       // the largest base size of the singer. The neck and the head lift a little in each phrase
@@ -843,11 +853,11 @@ function poseAnimal(
       );
       body.twist =
         reach *
-        weight *
+        trunk *
         (player.seatIndex % 2 === 0 ? 1 : -1) *
         beatSway(plan.pulses, noteTime, CHOIR_MOTION.swayPulses, lag);
-      body.lift = CHOIR_MOTION.headLift * choir.lift * weight;
-      body.lean = -choir.breath * CHOIR_MOTION.breath * player.amplitude * weight;
+      body.lift = CHOIR_MOTION.headLift * choir.lift * trunk;
+      body.lean = -choir.breath * CHOIR_MOTION.breath * player.amplitude * trunk;
       writeBody(pose, player, scratch);
       setBoneRotation(
         pose.rotations,
@@ -879,7 +889,7 @@ function poseAnimal(
       // the right. The neck and the head turn back by the side lean, so that the eyes stay level
       // over the bars.
       const { legs } = note.rig;
-      const ready = note.rig.hold.ready ? 1 : weight;
+      const ready = note.rig.hold.ready ? 1 : trunk;
       body.lean = note.rig.hold.lean * ready;
       // The neck and the head turn back up by a share of the lean (`PercussionHold.headUp`).
       body.lift = note.rig.hold.headUp * body.lean;
@@ -893,7 +903,7 @@ function poseAnimal(
       // At a damp of the suspended cymbal, the spine leans further over the cymbal (`EdgeDamp`),
       // and at a muffle of the timpani over the kettle (`FingersDamp`), also at rest.
       if (damp?.kind === 'edge') {
-        body.lean += damp.lean * strikes.damp.weight * weight;
+        body.lean += damp.lean * strikes.damp.weight * trunk;
       }
       if (damp?.kind === 'fingers') {
         body.lean += damp.lean * strikes.damp.weight * ready;
@@ -907,7 +917,7 @@ function poseAnimal(
       }
       body.upright = body.lean;
       if (note.side && legs) {
-        const share = sideMoveAt(note.side, noteTime) * weight;
+        const share = sideMoveAt(note.side, noteTime) * trunk;
         body.sway -= share * note.side.move.spine;
         body.roll = share * note.side.move.spine;
         hipsOffset(legs, share * note.side.move.hips, pose.rootOffset);
@@ -924,7 +934,7 @@ function poseAnimal(
       writeBody(pose, player, scratch);
       // In a long rest of the music, the sticks go to their set position (`setRests()`).
       const set = note.rests ? setWeightAt(note.rests, noteTime) : 1;
-      posePercussion(note.rig, scratch.torso, strikes, weight * set, pose.rotations, pose);
+      posePercussion(note.rig, scratch.torso, strikes, held * set, pose.rotations, pose);
       if (note.side && legs) {
         plantFeet(legs, pose.rootOffset, pose.rotations);
       }

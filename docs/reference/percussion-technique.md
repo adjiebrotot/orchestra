@@ -278,6 +278,9 @@ The app follows these facts:
   lifts over the hoop (`FingersDamp.arc`). The upper body does
   not turn. The paw moves to the muffle and back at most at 1.2 m/s (`FingersDamp.speed`), so a
   short rest after a note has no muffle, as a rest does not always need one [58 (secondary)].
+- **The lift and the lowering (derived).** In the lift, the trunk and the side move lead the
+  paws, and the mallets settle last. The lowering takes the reverse order
+  (`MOVE_OVERLAP`, design 5.2). No source gives the times of the overlap.
 
 The app does not follow these facts:
 
