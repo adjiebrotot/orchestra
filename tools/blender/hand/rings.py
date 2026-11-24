@@ -1,6 +1,5 @@
 """Finds the closed edge loops around a limb and the quad bands between them (body axes)."""
 
-import bmesh
 import numpy as np
 
 

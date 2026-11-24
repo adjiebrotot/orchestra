@@ -8,7 +8,6 @@ holds the joints of the edited mesh.
 
 import json
 import os
-import subprocess
 import sys
 
 import numpy as np

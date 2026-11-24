@@ -12,7 +12,6 @@ import sys
 
 import bpy
 import numpy as np
-from mathutils import Matrix
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
