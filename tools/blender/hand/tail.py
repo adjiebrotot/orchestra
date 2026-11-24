@@ -1,5 +1,8 @@
 """The tail of the Tripo cat as a tube along a middle line, in the body axes (pure numpy).
 
+The chains of the badger, the bear, the beaver, the cat, the mouse, and the panda use this file.
+The fox has its own tail.py, with another middle_line() and tip_vertex().
+
 The source tail of the third cat leaves the back at y 0.36 (before the longer shins), hangs down behind the legs,
 and its end hooks back. The middle line comes from the edge distance from the tip vertex: the
 vertices in each band of the distance form a ring of the tube, and the middle of each ring is a
