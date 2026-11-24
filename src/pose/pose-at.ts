@@ -693,6 +693,7 @@ const ACCENT_LEANS: Partial<Readonly<Record<InstrumentId, number>>> = {
   timpani: ACCENT_LEAN,
   xylophone: ACCENT_LEAN / 2,
   cello: ACCENT_LEAN,
+  harp: ACCENT_LEAN,
 };
 
 /**

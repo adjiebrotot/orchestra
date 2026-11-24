@@ -189,6 +189,10 @@ The app follows these facts:
 - **The lift and the lowering (derived).** In the lift, the trunk leans to the harp a moment
   before the paws move, and the paws and the pedal feet settle last. The lowering takes the
   reverse order (`MOVE_OVERLAP`, design 5.2). No source gives the times of the overlap.
+- **The accent of the trunk (derived).** The trunk leans a little forward into a loud chord
+  (`accentAt()`, `ACCENT_LEANS`), with a seeded factor of each player (`PlayerPlan.effort`). The
+  palms keep their places on the strings, so only the arms change their form. No source gives
+  the size.
 
 The app does not follow these facts:
 

@@ -181,14 +181,14 @@ demo shows the same motion on each visit.
   (5.2), so it is 0 at rest. The violin and the viola lie on the chest, and the paws hold them. A
   wind player holds the instrument with the paws and the mouth, and the lean turns the full upper
   body from the hips, so the head, the instrument, and both arms move as one and the mouthpiece
-  stays at the mouth. The palms of a pianist keep their places on the keys, so a lean changes
-  only the form of the arms. A pianist takes a smaller lean, because a larger lean put the belly
-  into the paws. The mallet heads of a timpanist and a xylophonist keep their targets in the same
-  way. A xylophonist takes a smaller lean, because a larger lean folded the right arm. The other
-  percussion players take no lean. The cello stands on the floor, and the bow and the left paw
-  keep their places on it in the same way. A bassist takes no lean, because a lean of 0.5° folded
-  the bow arm past the base (`pnpm arm-check bassist`). Reason: a trunk that kept still in a loud
-  attack read as a machine.
+  stays at the mouth. The palms of a pianist keep their places on the keys, and the palms of a
+  harpist on the strings, so a lean changes only the form of the arms. A pianist takes a smaller
+  lean, because a larger lean put the belly into the paws. The mallet heads of a timpanist and a
+  xylophonist keep their targets in the same way. A xylophonist takes a smaller lean, because a
+  larger lean folded the right arm. The other percussion players take no lean. The cello stands
+  on the floor, and the bow and the left paw keep their places on it in the same way. A bassist
+  takes no lean, because a lean of 0.5° folded the bow arm past the base (`pnpm arm-check
+  bassist`). Reason: a trunk that kept still in a loud attack read as a machine.
 - **Section variety.** Each player has a seeded posture (`PlayerPlan.posture`, `POSTURE_VARIETY`):
   a head tilt, a head turn, a slouch of the spine, and an ear spread, so that the players of a
   section do not look like copies. A wind player that plays keeps the head on the mouthpiece, and
