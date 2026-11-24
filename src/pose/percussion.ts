@@ -10,7 +10,14 @@ import { lastAtOrBefore, mixPole, mixRotation } from './blend.ts';
 import { createFrame, setBoneRotation, setFromBasis } from './frames.ts';
 import type { Frame, TorsoFrames } from './frames.ts';
 import { hangingHand, hangingWrist } from './hang.ts';
-import { limitReach, poseShoulder, solveTwoBone, writeArm, writeCurl } from './ik.ts';
+import {
+  createArmTask,
+  limitReach,
+  poseShoulder,
+  solveTwoBone,
+  writeArm,
+  writeCurl,
+} from './ik.ts';
 import type { ArmRig } from './ik.ts';
 import { groupChords } from './note-groups.ts';
 import type { NoteGroup } from './note-groups.ts';
@@ -870,6 +877,8 @@ export function smallStateAt(
 const shoulder = createFrame();
 const wrist = new Vector3();
 const turn = new Quaternion();
+/** The arm task of {@link poseHand}. Each call writes each field before it reads it. */
+const armTask = createArmTask();
 const hanging = new Vector3();
 const restHand = new Quaternion();
 const head = new Vector3();
@@ -1600,18 +1609,13 @@ function poseHand(
   }
   limitReach(arm, shoulder.position, wrist);
 
-  writeArm(
-    {
-      arm,
-      shoulder,
-      wrist: wrist.lerpVectors(hanging, wrist, play),
-      hand: mixRotation(restHand, turn, play, turn),
-      // The elbow of the hanging arm points back and out, also at the trap table.
-      pole: mixPole(hang.pole, pole, rig.switch ? play * (1 - state.swap.table) : play),
-    },
-    chest.rotation,
-    rotations,
-  );
+  armTask.arm = arm;
+  armTask.shoulder = shoulder;
+  armTask.wrist = wrist.lerpVectors(hanging, wrist, play);
+  armTask.hand = mixRotation(restHand, turn, play, turn);
+  // The elbow of the hanging arm points back and out, also at the trap table.
+  armTask.pole = mixPole(hang.pole, pole, rig.switch ? play * (1 - state.swap.table) : play);
+  writeArm(armTask, chest.rotation, rotations);
   // A paw with a mallet holds it also at rest and in the lift. The free paw keeps its fingers
   // open, also with the palm on a drum head.
   const curl =

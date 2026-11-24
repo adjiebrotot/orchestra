@@ -31,7 +31,15 @@ import type {
   HandTurns,
   PalmMeans,
 } from './hand-notes.ts';
-import { ARM_REACH, armRig, limitReach, poseShoulder, writeArm, writeCurl } from './ik.ts';
+import {
+  ARM_REACH,
+  armRig,
+  createArmTask,
+  limitReach,
+  poseShoulder,
+  writeArm,
+  writeCurl,
+} from './ik.ts';
 import { lapHand } from './lap.ts';
 import type { LapHand } from './lap.ts';
 import type { ArmRig } from './ik.ts';
@@ -976,6 +984,8 @@ const wrist = new Vector3();
 const restWrist = new Vector3();
 const restHand = new Quaternion();
 const arcMove = new Vector3();
+/** The arm task of {@link poseHand}. Each call writes each field before it reads it. */
+const armTask = createArmTask();
 
 /**
  * Turns a piano paw by the roll and the yaw of its hand state, around the claw of the note
@@ -1105,23 +1115,18 @@ function poseHand(
   // In the rest pose, the hand rests in its lap, which does not move with the chest.
   posePoint(root, ORIGIN, side.rest.wrist, restWrist);
   restHand.fromArray(side.rest.rotation).premultiply(root.rotation);
-  writeArm(
-    {
-      arm,
-      shoulder,
-      wrist: wrist.lerpVectors(restWrist, wrist, weight).add(
-        arcMove
-          .fromArray(side.rest.arc)
-          .applyQuaternion(root.rotation)
-          .multiplyScalar(4 * weight * (1 - weight)),
-      ),
-      hand: mixRotation(restHand, turn, weight, turn),
-      // The elbow points out to the side in the rest pose.
-      pole: mixPole(side.rest.pole, pole, weight),
-    },
-    chest.rotation,
-    rotations,
+  armTask.arm = arm;
+  armTask.shoulder = shoulder;
+  armTask.wrist = wrist.lerpVectors(restWrist, wrist, weight).add(
+    arcMove
+      .fromArray(side.rest.arc)
+      .applyQuaternion(root.rotation)
+      .multiplyScalar(4 * weight * (1 - weight)),
   );
+  armTask.hand = mixRotation(restHand, turn, weight, turn);
+  // The elbow points out to the side in the rest pose.
+  armTask.pole = mixPole(side.rest.pole, pole, weight);
+  writeArm(armTask, chest.rotation, rotations);
   // The flat palm of a damp opens the fingers.
   const curl = hold.curl + (hold.curlClosed - hold.curl) * hand.closed;
   writeCurl(arm, curl * (1 - hand.flat) * weight, rotations);

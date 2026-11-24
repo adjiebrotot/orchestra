@@ -238,14 +238,22 @@ export function poseShoulder(
   return out;
 }
 
-/** One arm to solve: the arm, its posed shoulder, and the targets of the hand. */
-interface ArmTask {
-  readonly arm: ArmRig;
+/**
+ * One arm to solve: the arm, its posed shoulder, and the targets of the hand. A caller in the frame
+ * path keeps one task in a module scratch ({@link createArmTask}) and writes its fields before each
+ * call of {@link writeArm}, so that a frame makes no new objects.
+ */
+export interface ArmTask {
+  /** The arm. */
+  arm: ArmRig;
   /** The posed `shoulder` bone, from {@link poseShoulder}. */
-  readonly shoulder: Frame;
-  readonly wrist: Vector3;
-  readonly hand: Quaternion;
-  readonly pole: Vec3;
+  shoulder: Frame;
+  /** The wrist target, in the model axes. */
+  wrist: Vector3;
+  /** The world rotation of the hand. */
+  hand: Quaternion;
+  /** The direction to which the elbow points, in the axes of the chest. */
+  pole: Vec3;
   /**
    * The largest twist of the hand on its forearm, around the bind axis of the forearm, in
    * radians. A larger twist turns the hand back to it around that axis. No limit by default.
@@ -259,6 +267,32 @@ interface ArmTask {
   readonly twist?: number;
   /** The weight of {@link ArmTask.twist}, from 0 to 1. 0 by default. */
   readonly twistWeight?: number;
+}
+
+/** An arm with no bones at the origin: the arm of a new task, until its caller writes it. */
+const NO_ARM: ArmRig = {
+  side: 'L',
+  clavicle: [0, 0, 0],
+  bind: { shoulder: [0, 0, 0], elbow: [0, 0, 0], wrist: [0, 0, 0] },
+  palm: [0, 0, 0],
+  reach: 0,
+  bones: { shoulder: -1, upperArm: -1, forearm: -1, hand: -1, fingers: -1 },
+};
+
+/**
+ * Makes an arm task for a module scratch of a caller in the frame path. The caller writes each
+ * field before each call of {@link writeArm}.
+ *
+ * @returns A task with no arm, no twist, and targets at the origin.
+ */
+export function createArmTask(): ArmTask {
+  return {
+    arm: NO_ARM,
+    shoulder: createFrame(),
+    wrist: new Vector3(),
+    hand: new Quaternion(),
+    pole: [0, 0, 0],
+  };
 }
 
 const twistAxis = new Vector3();

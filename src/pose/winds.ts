@@ -15,7 +15,7 @@ import { NECK_SHARE, createFrame, posePoint, setBoneRotation, setFromBasis } fro
 import type { Frame, TorsoFrames } from './frames.ts';
 import { hangingArm, hangingHand, hangingWrist } from './hang.ts';
 import type { HangAngles, HangingArm } from './hang.ts';
-import { armRig, handToward, poseShoulder, writeArm, writeCurl } from './ik.ts';
+import { armRig, createArmTask, handToward, poseShoulder, writeArm, writeCurl } from './ik.ts';
 import type { ArmRig } from './ik.ts';
 import { lapHand } from './lap.ts';
 import type { LapHand } from './lap.ts';
@@ -2081,6 +2081,8 @@ const restWrist = new Vector3();
 const restHand = new Quaternion();
 const rollTurn = new Quaternion();
 const arcMove = new Vector3();
+/** The arm task of {@link poseSide}. Each call writes each field before it reads it. */
+const armTask = createArmTask();
 
 const tubeSide = new Vector3();
 const tubeAxis = new Vector3();
@@ -2387,7 +2389,12 @@ function poseSide(
     mixRotation(restHand, hand, step, hand);
   }
 
-  writeArm({ arm: side.arm, shoulder, wrist, hand, pole }, chest.rotation, rotations);
+  armTask.arm = side.arm;
+  armTask.shoulder = shoulder;
+  armTask.wrist = wrist;
+  armTask.hand = hand;
+  armTask.pole = pole;
+  writeArm(armTask, chest.rotation, rotations);
   setBoneRotation(rotations, side.arm.bones.shoulder, turn);
   writeCurl(side.arm, curl, rotations);
 }
