@@ -357,7 +357,7 @@
   },
   "bodyNote": "The facts of the body (BODY_FACTS of tools/body-module.ts) beside the height: the crease angle and the back room of the rabbit of main.",
   "eyeSize": 0.177334,
-  "eyeSizeNote": "The size of each pea eye in units: the head height H of the body, as body-module gives a rig-mesh body.",
+  "eyeSizeNote": "make_config.py sets this note.",
   "metersPerUnit": 1.474394,
   "metersPerUnitNote": "The scale of the app. params.json sets it over this value, and its metersPerUnitNote gives the reason.",
   "chairNote": "The seat of the rabbit of main in meters at the scale of this body: a half width of 0.219 m, the front edge at z -0.04 m, and the back edge at z -0.19 m, as on the rabbit of trial 2.",

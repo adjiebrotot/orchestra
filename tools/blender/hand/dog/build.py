@@ -197,9 +197,9 @@ def scale_head(body, rig):
     ear_L, and ear_R. The head, the ears, the eyeballs, the nose, and the muzzle (s = 1) scale as one
     piece, and the move fades with the head weight over the neck rings, so no step shows. The arms,
     the paws, and the trunk have no head weight, so they stay. The bones head, ear_L, and ear_R
-    scale about N with the mesh, so each weight row stays. This is the growth of the head of `pnpm
-    rig-mesh` (headFactor), so the armature takes the property headFactor, and `pnpm body-module`
-    measures H and the head center before the factor (ungrown()): the holds keep their places."""
+    scale about N with the mesh, so each weight row stays. The armature takes the factor as the
+    property headFactor, and `pnpm body-module` measures H and the head center before the factor
+    (ungrown()): the holds keep their places."""
     rule = P.get('headScale')
     if not rule:
         return
