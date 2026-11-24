@@ -529,7 +529,7 @@ of its chain.
 Each Tripo body of `tripo-hand/` comes from a script chain in
 `tools/blender/hand/<s>/`: `params.json` and `base-config.json` hold its values, `make_config.py`
 writes its rig config `tools/mesh-rigs/simple/<s>-tripo.json`, and `build.py` writes its `.blend` in
-headless Blender. `pnpm hand-chain <s>` runs the chain, `rig-export`, and `body-body`. For such a
+headless Blender. `pnpm hand-chain <s>` runs the chain, `rig-export`, and `body-module`. For such a
 body, the chain is the source of truth, and the `.blend` is an output. Reason: git keeps the
 chain, so each worktree and each later round can make the body again byte for byte.
 
@@ -1083,7 +1083,7 @@ source (FBX with quads, or GLB) + base color  ->  weld, face colors (add_surface
   its sheet pose (`standingBody()` of `models/body-rig.ts`).
 
 ```typescript
-/** The seat of a rig in the extras of its GLB file, in the units of the body (`body-body.ts`). */
+/** The seat of a rig in the extras of its GLB file, in the units of the body (`body-module.ts`). */
 interface SeatExtras {
   /** The seat of the app that takes its place: `chair`, or `bench` for the piano bench. */
   readonly prop: string;

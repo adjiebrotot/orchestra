@@ -165,7 +165,7 @@ normal of the faces at its vertex, as the smooth shading of an FBX viewer.
 
 **Trunk.** The trunk hangs from the face down to y 0.44, in front of the chest. The armature fact
 `headFloor` 0.69 (design 4.4) keeps the trunk and the tusks out of the head measures of `pnpm
-body-body`, as on the elephant of main, so that H is the height of the head above the chin.
+body-module`, as on the elephant of main, so that H is the height of the head above the chin.
 
 **Stance.** The elephant stands at its timpani in its bind (`soloist` false in `ANIMALS` of
 `tools/body-module.ts`). The bind keeps the straight legs of the source (`tools/rig/leg_turns.py
