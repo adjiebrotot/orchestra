@@ -665,13 +665,30 @@ function turnShare(form: number, next: number): number {
   return Math.abs(next) !== SIDE_AWAY && Math.sign(next) === Math.sign(form) ? 1 : 0;
 }
 
-/**
- * The lean of the spine forward into a full accent of a violin or a viola player (`accentAt()`,
- * design 5.1, 5.3), at an effort of 1 (`PlayerPlan.effort`). The instrument lies on the chest
- * and the paws hold it, so the paws keep their places on it. A floor instrument, a wind
- * instrument, and a keyboard take no lean (design 5.1).
- */
+/** The largest accent lean (design 5.1), in radians. */
 const ACCENT_LEAN = 1.5 * MathUtils.DEG2RAD;
+
+/**
+ * The lean of the spine forward into a full accent of each instrument that leans (`accentAt()`,
+ * design 5.1, 5.3), at an effort of 1 (`PlayerPlan.effort`). An instrument that is not in the
+ * table takes no lean. The violin and the viola lie on the chest, and a wind player holds the
+ * instrument with the paws and the mouth, so the paws and the mouthpiece move with the trunk. The
+ * keys, the strings of a floor instrument, and the bars stay in place, and the paws keep their
+ * targets in the axes of the instrument, so a lean changes only the form of the arms: these
+ * instruments take the angle that their arm gate and clearance sweep permit.
+ */
+const ACCENT_LEANS: Partial<Readonly<Record<InstrumentId, number>>> = {
+  violin: ACCENT_LEAN,
+  viola: ACCENT_LEAN,
+  flute: ACCENT_LEAN,
+  oboe: ACCENT_LEAN,
+  clarinet: ACCENT_LEAN,
+  bassoon: ACCENT_LEAN,
+  horn: ACCENT_LEAN,
+  trumpet: ACCENT_LEAN,
+  trombone: ACCENT_LEAN,
+  tuba: ACCENT_LEAN,
+};
 
 /**
  * Gives the lean of the spine of a player into its loud chords (design 5.1, 5.3): the accent of
@@ -689,8 +706,12 @@ function accentLean(
   trunk: number,
   activity: Activity,
 ): number {
+  const size = ACCENT_LEANS[player.instrument] ?? 0;
+  if (size === 0) {
+    return 0;
+  }
   const effort = player.effort * activity.weight * trunk;
-  return ACCENT_LEAN * effort * accentAt(player.passages, noteTime);
+  return size * effort * accentAt(player.passages, noteTime);
 }
 
 /**
@@ -983,6 +1004,9 @@ function poseAnimal(
       // hold can turn the head to the left while the player plays, as a real flutist does, bow
       // it toward a far mouthpiece, and turn the spine back (design 5.3).
       body.lean = (note.rig.hold.lean - wind.breath * WIND_BODY.breath * player.amplitude) * weight;
+      // The upper body leans a little into a loud chord. The head and the instrument follow the
+      // chest, so the mouthpiece stays at the mouth.
+      body.lean += accentLean(player, noteTime, weight, activity);
       body.look = 1 - weight;
       body.level = 1 - weight;
       body.peek = weight;

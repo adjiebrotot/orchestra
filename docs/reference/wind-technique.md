@@ -382,6 +382,10 @@ These facts hold for each wind player:
   ends at least one beat before the entry. The oboe does not lie across the legs: each wind keeps
   the rest place of its hold. No source gives the shortest rest in which a player lowers the
   instrument, so the app uses a rest of a few bars.
+- **The accent of the trunk.** The upper body leans a little forward from the hips into a loud
+  chord (`accentAt()`, `ACCENT_LEANS`). The head, the instrument, and both arms follow the chest,
+  so the mouthpiece stays at the mouth. A seeded factor of each player scales the lean
+  (`PlayerPlan.effort`). No source gives the size (derived).
 
 ### 4.1 The trombone of the panda
 
