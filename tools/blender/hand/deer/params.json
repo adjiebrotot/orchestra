@@ -197,6 +197,7 @@
   "path": "assets/models/deer/tripo-hand/deer-color.webp"
  },
  "smooth": false,
+ "smallPart": 200,
  "dropSmall": 30,
  "lids": {
   "back": 135,

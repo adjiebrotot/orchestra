@@ -35,15 +35,18 @@ from build_lib import (  # noqa: E402
     LOG,
     blend_share,
     body_points,
+    color_map,
+    ear_rows,
     facts,
     lid_line,
     log,
+    loose_vertices,
     nose_trim,
     part_roots,
+    relax,
     rot,
     segments,
     set_body_points,
-    set_face_srgb,
     weights_of,
 )
 
@@ -622,14 +625,6 @@ def round_balls(body, eyes):
     log(f'round balls: {moved} hidden ball vertices move in to the sphere of their ball')
 
 
-def loose_vertices(me):
-    """The vertices of each small loose part (fewer than 100 vertices: the eyeballs and the inner
-    mouth). The tail is a large loose part of the source, and it is not in this list."""
-    roots = part_roots(me)
-    count = np.bincount(roots)
-    return np.nonzero(count[roots] < 100)[0].tolist()
-
-
 def tail_vertices(me):
     """The vertices of the tail: the loose part of 100 or more vertices that is not the largest."""
     roots = part_roots(me)
@@ -871,55 +866,6 @@ def auto_weights(body, rig, head_ids):
     )
 
 
-def ear_rows(body):
-    """Splits the head at the base of each ear by a plane (assets/models/fox/README.md, "Ear
-    weights"): the automatic weights give the ear bones shares down to the eyes. With n the unit
-    normal of the plane of the left ear base (x mirrored on the right), d = n . p - offset the
-    height of a rest point p over it, and x its distance from the middle plane, each vertex of a
-    side above y 0.7 with an ear share takes an exact row: {ear 1} for d at least `band` and x
-    above `xmin` (the ear), {ear 0.5, head 0.5} for d from 0 to `band` (the ear base), and else its
-    row with the ear share added to head."""
-    rule = P.get('earPlane')
-    if not rule:
-        return
-    me = body.data
-    S = body_points(me)
-    names = {g.index: g.name for g in body.vertex_groups}
-    # The plane goes through the points of the ear base of the source, mapped by the point edits.
-    Q = ce.map_points(np.array(rule['points'], float), P)
-    mid = Q.mean(0)
-    n = np.linalg.svd(Q - mid)[2][2]
-    n = n if n[1] > 0 else -n
-    rule = dict(rule, offset=float(n @ mid))
-    keep = set(loose_vertices(me)) | {
-        i for p in me.polygons if p.material_index == 1 for i in p.vertices
-    }
-    floor = float(ce.map_points(np.array([[0, 0.7, 0.05]]), P)[0, 1])
-    count = {'ear': 0, 'base': 0, 'head': 0}
-    for v in me.vertices:
-        p = S[v.index]
-        if p[1] < floor or v.index in keep:
-            continue
-        side, sign = ('L', 1.0) if p[0] > 0 else ('R', -1.0)
-        row = {names[g.group]: g.weight for g in v.groups if g.weight > 0}
-        ear = row.pop('ear_L', 0.0) + row.pop('ear_R', 0.0)
-        d = n @ (p * [sign, 1, 1]) - rule['offset']
-        x = sign * p[0]
-        if d >= rule['band'] and x > rule['xmin'] and set(row) <= {'head', 'neck'}:
-            new, kind = {f'ear_{side}': 1.0}, 'ear'
-        elif 0 <= d < rule['band'] and x > rule['xmin'] and set(row) <= {'head', 'neck'}:
-            new, kind = {f'ear_{side}': 0.5, 'head': 0.5}, 'base'
-        elif ear > 0:
-            new = dict(row)
-            new['head'] = new.get('head', 0.0) + ear
-            kind = 'head'
-        else:
-            continue
-        sa.set_weight_row(body, v.index, new)
-        count[kind] += 1
-    log('ear rows:', count, 'normal', np.round(n, 3).tolist(), 'offset', round(rule['offset'], 4))
-
-
 def thicken_trunk(body):
     """Scales each horizontal section of the trunk about its middle in x (width) and z (depth) by the
     factors of trunk.table of the params, by the place u from the hips joint (0) to the neck joint
@@ -1038,41 +984,6 @@ def region_colors(body):
     log('region colors (faces, sRGB):', counts, 'kept', int(keep.sum()))
 
 
-def relax(body, rounds=10, lam=0.5, mu=-0.53, clip=0.01):
-    """Taubin relax of the body: each round moves each free vertex by lam, then by mu, times the
-    mean of its edge neighbors less its place, with each total move clipped to `clip` units. The
-    eyeballs, the loose parts, the gloss nose, the open edges (the eye sockets), and the vertices of
-    the edges of more than two faces (the lip and lid lines) stay."""
-    me = body.data
-    S = body_points(me)
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bm.verts.ensure_lookup_table()
-    held = set(loose_vertices(me))
-    held |= {v for p in me.polygons if p.material_index == 1 for v in p.vertices}
-    for e in bm.edges:
-        if len(e.link_faces) != 2:
-            held |= {v.index for v in e.verts}
-    nbr = [[e.other_vert(v).index for e in v.link_edges] for v in bm.verts]
-    bm.free()
-    free = np.array([i not in held and len(nbr[i]) > 0 for i in range(len(S))])
-    X = S.copy()
-    for _ in range(rounds):
-        for f in (lam, mu):
-            mean = np.array([X[n].mean(0) if n else X[i] for i, n in enumerate(nbr)])
-            X[free] += f * (mean[free] - X[free])
-        d = X - S
-        n = np.linalg.norm(d, axis=1)
-        over = n > clip
-        X[over] = S[over] + d[over] * (clip / n[over])[:, None]
-    set_body_points(me, X)
-    n = np.linalg.norm(X - S, axis=1)
-    log(
-        f'relax: {rounds} Taubin rounds ({lam}, {mu}), {int(free.sum())} free vertices, largest move '
-        f'{n.max():.4f}, mean {n[free].mean():.4f}, {int((n >= clip - 1e-9).sum())} clipped'
-    )
-
-
 def belly_key(body, rig):
     """The key `bind_belly`: relaxes the posed bind of the lower belly along the normals, as the
     rabbit and the fox (assets/models/rabbit/README.md, "Belly"), then moves the lower belly
@@ -1187,44 +1098,6 @@ def belly_key(body, rig):
     log(
         f'belly key: {count} vertices move, largest {n.max():.4f}, mean {n[S].mean():.4f}, bind z {Pb[S, 2].min():.3f} to {Pb[S, 2].max():.3f}'
     )
-
-
-def color_map(body, eyes):
-    """Gives the mesh object the property `texture` (the web copy of the color map, design 4.5)
-    and the faces of the loose parts other than the eyeballs (the whisker strips and the small
-    strips over the eyes) the face attribute `plain`, so that they keep their face colors."""
-    rule = P.get('texture')
-    if not rule:
-        return
-    me = body.data
-    loose = (set(loose_vertices(me)) - set(eyes)) if rule.get('plainLoose') else set()
-    if rule.get('plainSmall'):
-        roots = part_roots(me)
-        count = np.bincount(roots)
-        loose = set(np.nonzero(count[roots] < rule['plainSmall'])[0].tolist())
-    flags = np.array([bool(loose) and all(v in loose for v in p.vertices) for p in me.polygons])
-    attr = me.attributes.get('plain') or me.attributes.new('plain', 'BOOLEAN', 'FACE')
-    attr.data.foreach_set('value', flags)
-    body['texture'] = rule['path']
-    log(f'color map {rule["path"]}: {int(flags.sum())} plain faces')
-
-
-def brow_strips(body):
-    """The brow whisker strips and the small strips over the eyes (the loose parts above the
-    eyeballs) take the fur gray of the color map, so that they do not read as raised brows."""
-    rule = P.get('browStrips')
-    if not rule:
-        return
-    me = body.data
-    S = body_points(me)
-    loose = set(loose_vertices(me))
-    faces = [
-        p.index
-        for p in me.polygons
-        if all(v in loose for v in p.vertices) and S[list(p.vertices), 1].min() > rule['above']
-    ]
-    set_face_srgb(me, faces, rule['srgb'])
-    log(f'brow strips: {len(faces)} faces take sRGB {rule["srgb"]}')
 
 
 def band_uvs(body):
@@ -1441,53 +1314,6 @@ def open_lids(body):
         v.co = p.tolist()
     me.update()
     log(f'open lids: {rule["angle"]} deg, {report}')
-
-
-def mouth_corners(body):
-    """Lifts the corners of the mouth (a smile): each vertex of the head near the lip line (the
-    edges of four faces below the eyes, |x| below the corner x) moves up (+Z) by
-    lift * smoothstep(x0, x1, |x|) * (1 - smoothstep(x2, x3, |x|)) * (1 - smoothstep(g0, g1, e)),
-    with e the distance in y and z from the lip line at min(|x|, corner x). The loose parts stay."""
-    rule = P.get('mouth')
-    if not rule or not rule.get('lift'):
-        return
-    me = body.data
-    co = np.array([v.co[:] for v in me.vertices])
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    lip = set()
-    for e in bm.edges:
-        a, b = e.verts
-        if len(e.link_faces) == 4 and a.co.z < 0.85 and abs(a.co.x) < rule['corner'] + 0.01:
-            lip |= {a.index, b.index}
-    bm.free()
-    lip = sorted(lip)
-    ax = np.abs(co[lip, 0])
-    order = np.argsort(ax)
-    lx, ly, lz = ax[order], co[lip, 1][order], co[lip, 2][order]
-    loose = set(loose_vertices(me))
-    x0, x1, x2, x3 = rule['x']
-    g0, g1 = rule['reach']
-    moved = 0
-    for v in me.vertices:
-        if v.index in loose:
-            continue
-        p = co[v.index]
-        a = abs(p[0])
-        if a > x3:
-            continue
-        q = min(a, rule['corner'])
-        e = np.hypot(p[1] - np.interp(q, lx, ly), p[2] - np.interp(q, lx, lz))
-        w = (
-            ce.smoothstep(x0, x1, a)
-            * (1 - ce.smoothstep(x2, x3, a))
-            * (1 - ce.smoothstep(g0, g1, e))
-        )
-        if w > 0:
-            v.co.z += rule['lift'] * w
-            moved += 1
-    me.update()
-    log(f'mouth corners: lift {rule["lift"]}, lip line {len(lip)} vertices, {moved} vertices move')
 
 
 def lower_lids(body):
