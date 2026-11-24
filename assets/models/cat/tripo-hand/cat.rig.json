@@ -1,5 +1,5 @@
 {
- "sha256": "940b096d785afae1baed8b65c9f810044017460e6bc3b3f035d62fd9295aacd3",
+ "sha256": "94ea2a70355025fc3ba158a1ebd4d930d74ebfc57927212274d34c849d95c3b9",
  "bindSupination": {
   "L": 0.0,
   "R": 0.0
@@ -92,8 +92,8 @@
     0.638626,
     0.041999
    ],
-   "vertices": 177,
-   "weights": "2dc90c70f9e2acb2"
+   "vertices": 187,
+   "weights": "54222bd9c52e0d01"
   },
   "upper_arm_L": {
    "head": [
@@ -146,8 +146,8 @@
     0.638626,
     0.041999
    ],
-   "vertices": 181,
-   "weights": "0c411977be668a4d"
+   "vertices": 191,
+   "weights": "e8b72c59b7902df6"
   },
   "upper_arm_R": {
    "head": [
@@ -291,7 +291,7 @@
     0.058989
    ],
    "vertices": 66,
-   "weights": "0b1635740d03eb1f"
+   "weights": "8304d0899e45c899"
   },
   "upper_arm_seg1_L": {
    "head": [
@@ -300,7 +300,7 @@
     0.075314
    ],
    "vertices": 57,
-   "weights": "1fc0f1072ca607f5"
+   "weights": "4c58ae7e1dd9257f"
   },
   "upper_arm_seg2_L": {
    "head": [
@@ -309,7 +309,7 @@
     0.091639
    ],
    "vertices": 34,
-   "weights": "3d2c937047c8e9f3"
+   "weights": "1b215217d82e9dcf"
   },
   "upper_arm_seg3_L": {
    "head": [
@@ -381,7 +381,7 @@
     0.058989
    ],
    "vertices": 63,
-   "weights": "73be14078fb1cff5"
+   "weights": "f04c6845d2431615"
   },
   "upper_arm_seg1_R": {
    "head": [
@@ -390,7 +390,7 @@
     0.075314
    ],
    "vertices": 59,
-   "weights": "f29e8deab608357e"
+   "weights": "89b88006556a9c46"
   },
   "upper_arm_seg2_R": {
    "head": [
@@ -399,7 +399,7 @@
     0.091639
    ],
    "vertices": 34,
-   "weights": "9aca4919a5b9f40f"
+   "weights": "398227e0c57aa4f6"
   },
   "upper_arm_seg3_R": {
    "head": [

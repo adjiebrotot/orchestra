@@ -132,6 +132,58 @@
   "control": [
    [
     0.095,
+    0.5,
+    0
+   ],
+   [
+    0.105,
+    0.4,
+    0
+   ],
+   [
+    0.115,
+    0.3,
+    0
+   ],
+   [
+    0.125,
+    0.2,
+    0
+   ],
+   [
+    0.135,
+    0.1,
+    0
+   ],
+   [
+    0.145,
+    0,
+    0
+   ],
+   [
+    0.2,
+    0,
+    1.0
+   ],
+   [
+    0.26,
+    0,
+    0
+   ]
+  ],
+  "wrist": {
+   "start": -0.03,
+   "band": 0.004,
+   "count": 12
+  },
+  "knuckle": {
+   "start": -0.024,
+   "band": 0.0035,
+   "count": 12
+  },
+  "bindControl": [
+   [
+    0.095,
     0.4,
     0
    ],
@@ -170,18 +222,9 @@
     0,
     0
    ]
-  ],
-  "wrist": {
-   "start": -0.03,
-   "band": 0.004,
-   "count": 12
-  },
-  "knuckle": {
-   "start": -0.024,
-   "band": 0.0035,
-   "count": 12
-  }
+  ]
  },
+ "rowsNote": "The clavicle share of the arm rows starts at 0.5 at the shoulder joint (x 0.095) and falls to 0 at x 0.145, near the bone heat share of the armpit. With 0.4 that fell to 0 at x 0.135, the right armpit front folded in the bow stroke. The bind keeps the rows of bindControl, the rows of main before the change (bind_rows() of build.py and the key bind_pit), so the bind mesh does not move.",
  "pawTurn": {
   "L": 5,
   "R": 3
