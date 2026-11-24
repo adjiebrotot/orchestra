@@ -130,6 +130,22 @@ export interface WindHold {
    */
   readonly restFreeL: FreePaw | null;
   /**
+   * The move of the instrument at the middle of the lift and the lowering, in head heights: out
+   * to the left, up, and forward (design 5.2, "Wind moves around the chest"). The move grows and
+   * shrinks with `4 w (1 - w)` of the weight `w` of the playing pose, so the rest pose and the
+   * playing pose do not change. No move when it is missing. The elbow of a free left paw turns in
+   * the grip step with its wrist ({@link WindHold.gripStep}). Reason: the instrument turns around
+   * the mouthpiece while the mouthpiece moves on a straight line from its rest place to the
+   * mouth. In the middle of the lift, the left grip of the flute of the tan fox then lay 7 cm
+   * right of the middle of the chest, at the height of the chest and 18 cm in front of the
+   * shoulder joint, so the left arm lay across the chest (`pnpm pose-depth flutist`: the forearm
+   * 6.7 cm and the upper arm 7.9 cm into the chest). The trumpet of the monkey and the clarinet
+   * of the wolf had the same path. The trumpet of the monkey moves less: with the move of the
+   * flute, the right arm of the monkey turned 730° each second in the lift, and with a move out
+   * alone, the left arm turned 1333° each second (`pnpm arm-check trumpeter`, base 619°).
+   */
+  readonly moveArc?: Vec3;
+  /**
    * The side of each paw that faces its tube, for the left paw and the right paw: each paw rolls
    * around the line from its shoulder to its grip until that side faces the tube
    * ({@link faceTube}).
@@ -744,6 +760,7 @@ const FOX_FLUTE = {
     hangRoll: 150 * MathUtils.DEG2RAD,
     moveReach: 0.9,
   },
+  moveArc: [0.25, 0.3, 0.6],
   faceTube: ['palm', 'palm'],
   aimAcross: 1,
   aimSide: [0.5, -0.45],
@@ -1267,6 +1284,7 @@ const WOLF_CLARINET = {
   lipShift: [0, -0.1, 0.21],
   gripCurl: curls(115, 105),
   play: holdTurn(WOLF_CLARINET_FORWARD, 0),
+  moveArc: [0.4, 0.4, 0.8],
 } as const satisfies WindHold;
 
 /**
@@ -1351,6 +1369,7 @@ const MONKEY_TRUMPET = {
     fingers: [0, -1, -0.3],
     arc: [0.3, 0.04, 0.31],
   },
+  moveArc: [0.1, 0.2, 0.2],
   restAim: 1,
   gripCurl: curls(130, 92),
   lipShift: [0, 0, 0.012],
@@ -1563,6 +1582,11 @@ export interface WindRig {
   /** The move of the `instrument` bone in the rest pose, in meters, in the axes of the chest. */
   readonly restOffset: Vec3;
   /**
+   * The move of the `instrument` bone at the middle of the lift and the lowering, in meters, in
+   * the axes of the chest ({@link WindHold.moveArc}), or (0, 0, 0).
+   */
+  readonly moveArc: Vec3;
+  /**
    * The directions to which the elbows point in the rest pose: the rest elbows of the hold, or the
    * elbows of the hanging arms ({@link WindHold.restArms}).
    */
@@ -1607,6 +1631,22 @@ function gripPoint(model: PlayerModel, grip: PiecePoint | null): Vec3 {
     throw new Error(`The ${model.instrument.id} has no grip of a palm.`);
   }
   return placePoint(model.pieces, grip);
+}
+
+/**
+ * Gives the move of the instrument at the middle of the lift and the lowering
+ * ({@link WindHold.moveArc}) in meters, in the axes of the chest.
+ *
+ * @param hold The hold.
+ * @param h The head height of the body.
+ * @returns The move, or (0, 0, 0) for a hold with no move.
+ */
+function moveArcOf(hold: WindHold, h: number): Vec3 {
+  if (!hold.moveArc) {
+    return [0, 0, 0];
+  }
+  const [out, up, forward] = hold.moveArc;
+  return [-out * h, up * h, -forward * h];
 }
 
 /**
@@ -1849,6 +1889,7 @@ export function windRig(
     headBow: bow,
     pivot: at(BONES.instrument),
     restOffset: toVec3(new Vector3(...hold.restShift).multiplyScalar(model.body.headHeight)),
+    moveArc: moveArcOf(hold, model.body.headHeight),
     restPoleL: hold.restPoleL,
     restPoleR: hold.restPoleR,
     chestBind: at(BONES.chest),
@@ -2420,6 +2461,7 @@ function placeWind(rig: Omit<WindRig, 'slideReach'>, chest: Frame, weight: numbe
     .fromArray(turnedMouth(rig, rig.hold.headTurn * weight, rig.headBow * weight))
     .sub(turned.fromArray(rig.pivot));
   shift.addScaledVector(turned.fromArray(rig.restOffset), 1 - weight);
+  shift.addScaledVector(turned.fromArray(rig.moveArc), 4 * weight * (1 - weight));
   posePoint(chest, rig.chestBind, rig.pivot, pivot).add(
     turned.copy(shift).applyQuaternion(chest.rotation),
   );
@@ -2588,7 +2630,8 @@ export function poseWind(
     ? freeCurlOf(curlOf(state.fingersL, 1, gripL), gripStep(hold, weight))
     : curlOf(state.fingersL, weight, gripL);
   const restPoleL = freeL?.kind === 'hang' ? freeL.hang.pole : rig.restPoleL;
-  const poleL = mixPole(restPoleL, hold.poleL, weight);
+  // The elbow of a free paw turns in the grip step with its wrist (`WindHold.moveArc`).
+  const poleL = mixPole(restPoleL, hold.poleL, freeL ? gripStep(hold, weight) : weight);
   leftShoulderTurn(hold, rig.left, leftTurn, turnShare(hold, weight));
   poseSide(rig, rig.left, frames, leftTurn, poleL, left, freeL, weight, out.rotations);
   const right = curlOf(state.fingersR, weight, hold.gripCurl?.[1] ?? null);

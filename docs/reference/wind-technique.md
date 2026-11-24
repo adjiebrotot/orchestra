@@ -373,7 +373,10 @@ These facts hold for each wind player:
 - **The grips in the lift (2.4, 3).** Each paw that holds the instrument at rest keeps its grip
   of the play in the lift and the lowering, so the instrument rides in the closed paw. A free paw
   takes its grip in a short step at the start of the lift, and leaves it at the end of the
-  lowering (`WindHold.gripStep`). No source gives the hand path of the lift.
+  lowering (`WindHold.gripStep`). No source gives the hand path of the lift. The flute, the
+  trumpet, and the clarinet go out to the left, up, and forward in the middle of the move
+  (`WindHold.moveArc`), so that the free left arm stays in front of the chest and away from the
+  torso (1.8).
 - **The long rest (2.3).** In a rest of at least `LONG_REST.minSec` (`src/pose/long-rests.ts`),
   each wind player lowers the instrument to its rest pose, and lifts it again so that the lift
   ends at least one beat before the entry. The oboe does not lie across the legs: each wind keeps

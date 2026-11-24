@@ -332,6 +332,16 @@ count-in (5.4, 6.5), and lower them when the hold of `transport.holdSec` after a
   at the end of the lowering. Reason: a real player takes the instrument in both hands before the
   lift (winds 2.4, 3). With the whole weight of the move, the free paw closed on the moving tube
   only at the end of the lift, and the clarinet slid 16 cm through the right paw of the wolf.
+- **Wind moves around the chest.** In the lift and the lowering, the flute of the fox, the
+  trumpet of the monkey, and the clarinet of the wolf move out to the left, up, and forward at the
+  middle of the move (`WindHold.moveArc`, `placeWind()` of `pose/winds.ts`). A free left elbow
+  turns in the grip step with its wrist. The rest pose and the playing pose do not change. The
+  trumpet moves less, because a larger move turns the arms of the monkey fast in the move.
+  Reason: the instrument turns around the
+  mouthpiece while the mouthpiece moves on a straight line to the mouth, so the left grip of the
+  flute crossed the chest low in the middle of the move, and the left arm went through the chest.
+  A real player brings the instrument up in front of the body and keeps the upper arm away from
+  the torso (winds 1.8). No source gives the path.
 - **Seated posture.** Each seated player sits tall off the chair back, with the hips above the
   knees, vertical shins, and the soles flat, as real seated string players sit: "The main point
   is that your hips are higher than your knees" (violinist.com, discussion 9372). The seat stays
