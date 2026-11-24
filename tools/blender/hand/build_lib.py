@@ -2074,3 +2074,213 @@ def fold_relax(body, fold_faces):
         f'largest {n.max():.4f}, mean {n[list(moved)].mean() if moved else 0:.4f}; left at '
         f'{np.round(S[tris[left]].mean(1), 3).tolist()}'
     )
+
+
+def turn_paws(body, limb_loops):
+    """Turns each paw rigidly about the rest forearm axis by whole ring steps (pawTurn of the
+    params, 45 degrees for the rings of 8 edges): each vertex past the wrist ring at x `turnRing`
+    turns, the 8 quads of the band from the ring before it go, and new quads join the two rings
+    with the same step offset, with the UVs of the old quads."""
+    me = body.data
+    for side, sign in (('L', 1.0), ('R', -1.0)):
+        k = P.get('pawTurn', {}).get(side, 0)
+        if not k:
+            continue
+        angle = ce.paw_turn_angle(P, side)
+        f, axis = ce.paw_axis(P['sourceJoints'], side)
+        R = ce.rotation(axis, angle)
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        uv = bm.loops.layers.uv.active
+        loops = limb_loops(bm, 'arm', sign)
+        a_pos, b_pos = P['turnRings']
+        la = min(loops, key=lambda r: abs(r[0] - a_pos))
+        lb = min(loops, key=lambda r: abs(r[0] - b_pos))
+        assert abs(la[0] - a_pos) < 0.003 and abs(lb[0] - b_pos) < 0.003, (la[0], lb[0])
+        bm.verts.ensure_lookup_table()
+        A = la[1]
+        sb = set(lb[1])
+        B = []
+        for i in A:
+            v = bm.verts[i]
+            B.append(
+                next(e.other_vert(v).index for e in v.link_edges if e.other_vert(v).index in sb)
+            )
+        n = len(A)
+        old = []
+        for i in range(n):
+            quad = [
+                bm.verts[A[i]],
+                bm.verts[A[(i + 1) % n]],
+                bm.verts[B[(i + 1) % n]],
+                bm.verts[B[i]],
+            ]
+            face = next(fc for fc in quad[0].link_faces if set(fc.verts) == set(quad))
+            order = [v.index for v in face.verts]
+            forward = order[(order.index(A[i]) + 1) % 4] == A[(i + 1) % n]
+            uvs = {l.vert.index: tuple(l[uv].uv) for l in face.loops}
+            old.append((forward, [uvs[q.index] for q in quad]))
+            bm.faces.remove(face)
+        # The paw: each arm vertex past ring A along the axis, on the side of the paw. Ring A
+        # stays: it is slanted, so 6 of its 14 vertices lay past the mean, turned with the paw, and
+        # sheared the quads before the ring into a pinched wrist with a stretched texture.
+        S = np.array([rings.body(v.co) for v in bm.verts])
+        Borig = S[B].copy()
+        t_a = float(np.mean((S[A] - f) @ axis))
+        r = np.linalg.norm((S - f) - np.outer((S - f) @ axis, axis), axis=1)
+        move = (((S - f) @ axis) > t_a + 0.002) & (r < 0.08) & (sign * S[:, 0] > 0.15)
+        move[A] = False
+        S[move] = (S[move] - f) @ R.T + f
+        for i in np.nonzero(move)[0]:
+            bm.verts[i].co = Vector((S[i] @ sa.TO_BODY).tolist())
+        # The new quads join A[i] to the turned vertex that now lies where B[i] lay before.
+        Bold = np.array([R.T @ (S[b] - f) + f for b in B])
+        shift = min(
+            range(n),
+            key=lambda s_: sum(np.linalg.norm(S[B[(i + s_) % n]] - Bold[i]) for i in range(n)),
+        )
+        fade = P.get('turnFit')
+        if fade:
+            # The turned ring B takes the form of the ring before the turn: each vertex B[i + shift]
+            # moves to the old place of B[i], and the move fades along the paw to 0 at `fade`
+            # units past the ring, so that the join has no step. Each moved vertex takes the move
+            # of the ring vertex nearest to it by its angle about the axis.
+            delta = np.array([Borig[i] - S[B[(i + shift) % n]] for i in range(n)])
+            ring = np.array([S[B[(i + shift) % n]] for i in range(n)])
+            t_b = float(np.mean((ring - f) @ axis))
+
+            def angle_of(p):
+                v = (p - f) - np.outer((p - f) @ axis, axis)
+                e1 = np.cross(axis, [0.0, 1.0, 0.0])
+                e1 /= np.linalg.norm(e1)
+                e2 = np.cross(axis, e1)
+                return np.arctan2(v @ e2, v @ e1)
+
+            ring_ang = angle_of(ring)
+            ids = np.nonzero(move)[0]
+            ang = angle_of(S[ids])
+            diff = np.abs((ang[:, None] - ring_ang[None, :] + np.pi) % (2 * np.pi) - np.pi)
+            near = diff.argmin(axis=1)
+            w = 1 - ce.smoothstep(0.0, fade, (S[ids] - f) @ axis - t_b)
+            S[ids] += w[:, None] * delta[near]
+            for i in ids:
+                bm.verts[i].co = Vector((S[i] @ sa.TO_BODY).tolist())
+        band = bm.faces.layers.int.get('band') or bm.faces.layers.int.new('band')
+        for i in range(n):
+            forward, uvs = old[i]
+            quad = [
+                bm.verts[A[i]],
+                bm.verts[A[(i + 1) % n]],
+                bm.verts[B[(i + 1 + shift) % n]],
+                bm.verts[B[(i + shift) % n]],
+            ]
+            vs, uv_list = (quad, uvs) if forward else (quad[::-1], uvs[::-1])
+            face = bm.faces.new(vs)
+            face[band] = 1 if side == 'L' else 2
+            face.smooth = False
+            for l, u in zip(face.loops, uv_list):
+                l[uv].uv = u
+        gap = max(np.linalg.norm(S[B[(i + shift) % n]] - Bold[i]) for i in range(n))
+        bm.normal_update()
+        bm.to_mesh(me)
+        bm.free()
+        log(
+            f'paw {side}: turn {np.degrees(angle):.1f} deg ({k} steps), {int(move.sum())} vertices, '
+            f'ring offset {shift}, largest gap of a turned ring vertex from its old place {gap:.4f}'
+        )
+    me.update()
+
+
+def subdivide(body, limb_loops):
+    """Edge ring Subdivide of the clean quad bands of params rings: arms by x, legs by y. A band
+    is the band between two closed loops, at the given places (each within 0.004)."""
+    me = body.data
+    for kind in ('arm', 'leg'):
+        for sign in (1.0, -1.0):
+            for a, b, cuts in P['rings'][kind]:
+                bm = bmesh.new()
+                bm.from_mesh(me)
+                loops = limb_loops(bm, kind, sign)
+                la = min(loops, key=lambda r: abs(r[0] - a))
+                lb = min(loops, key=lambda r: abs(r[0] - b))
+                if abs(la[0] - a) > 0.004 or abs(lb[0] - b) > 0.004:
+                    raise SystemExit(
+                        f'No loops at {a}, {b} of the {kind} ({sign}): {la[0]}, {lb[0]}'
+                    )
+                ring = rings.band_ring(bm, la[1], lb[1])
+                if ring is None:
+                    raise SystemExit(f'The band {a} to {b} of the {kind} is no clean quad ring.')
+                bmesh.ops.subdivide_edges(bm, edges=ring, cuts=cuts, use_grid_fill=True)
+                bm.to_mesh(me)
+                bm.free()
+                log(
+                    f'{kind} {"L" if sign > 0 else "R"}: band {a} to {b}, {len(ring)} edges, {cuts} cuts'
+                )
+    me.update()
+
+
+def exact_rows(body, rig, head_ids, arm_row):
+    """The exact rows of the arms and the paws, and {head 1} for the loose parts and the gloss
+    nose. An arm vertex is a vertex of a side with |x| from rows.start, y below the shoulder joint plus 0.07, and a
+    distance below rows.reach from the line of the rest arm (from the head of upper_arm to the
+    head of hand). Its place is its x on the upper arm and the forearm, and the wrist place plus
+    its distance d along the rest forearm axis past the head of hand on the paw.
+
+    - Arm: {clavicle c, elbow e, the roll segments of the part the rest}, with c and e linear
+      between the control rows (rows.control: x, clavicle, elbow helper).
+    - Wrist: the bend share b of the paw (half the wrist helper, plus the paw bones) grows in
+      rows.wrist.count equal steps, one in each band of rows.wrist.band from d = rows.wrist.start
+      (the cat and the bear of round 12: one short step takes the whole bend and folds the palm).
+      A row with b of 0.5 or less is {wrist 2b, the forearm row the rest}; above 0.5 it is
+      {wrist 2 (1 - b), hand 2b - 1}.
+    - Knuckles: from d = rows.knuckle.start past the head of fingers, the hand share of each row
+      splits into hand and fingers by the fingers share f, which grows in rows.knuckle.count steps
+      of rows.knuckle.band."""
+    R = P['rows']
+    me = body.data
+    S = body_points(me)
+    count = {'arm': 0, 'wrist': 0, 'paw': 0}
+    W, K = R['wrist'], R['knuckle']
+    for side, sign in (('L', 1.0), ('R', -1.0)):
+        bone = lambda n: np.array(rig.data.bones[f'{n}_{side}'].head_local) @ sa.TO_BODY.T
+        ua, fh, hh, gh = bone('upper_arm'), bone('forearm'), bone('hand'), bone('fingers')
+        axis = (hh - fh) / np.linalg.norm(hh - fh)
+        line = (hh - ua) / np.linalg.norm(hh - ua)
+        elbow_x, wrist_x = sign * fh[0], sign * hh[0]
+        knuckle_d = (gh - hh) @ axis
+        Rx = dict(
+            R,
+            shoulder=sign * ua[0],
+            elbow=elbow_x,
+            wrist=wrist_x,
+            control=[[x, c, e, 0.0] for x, c, e in R['control']],
+        )
+        for i, p in enumerate(S):
+            if i in head_ids or sign * p[0] < R['start'] or p[1] > ua[1] + 0.07:
+                continue
+            v = p - ua
+            if np.linalg.norm(v - (v @ line) * line) > R['reach']:
+                continue
+            d = (p - hh) @ axis
+            x = sign * p[0]
+            base = arm_row(min(x, wrist_x - 1e-4), Rx)
+            b = blend_share(d, W['start'], W['band'], W['count'])
+            if b <= 0:
+                row, kind = base, 'arm'
+            elif b <= 0.5:
+                row = {n: w * (1 - 2 * b) for n, w in base.items()}
+                row['wrist'] = row.get('wrist', 0.0) + 2 * b
+                kind = 'wrist'
+            else:
+                row, kind = {'wrist': 2 * (1 - b), 'hand': 2 * b - 1}, 'paw'
+            f = blend_share(d - knuckle_d, K['start'], K['band'], K['count'])
+            if f > 0 and 'hand' in row:
+                h = row.pop('hand')
+                row['hand'] = h * (1 - f)
+                row['fingers'] = h * f
+            row = {n: w for n, w in row.items() if w > 1e-6}
+            sa.set_weight_row(body, i, {f'{n}_{side}': w for n, w in row.items()})
+            count[kind] += 1
+    for i in head_ids:
+        sa.set_weight_row(body, i, {'head': 1.0})
+    log('exact rows:', count, 'head rows', len(head_ids))

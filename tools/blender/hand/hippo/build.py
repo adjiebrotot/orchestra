@@ -58,6 +58,7 @@ from build_lib import (  # noqa: E402
     tail_vertices,
     thicken_trunk,
     trim_balls,
+    turn_paws,
     weights_of,
 )
 
@@ -120,121 +121,6 @@ def subdivide(body):
                 log(
                     f'{kind} {"L" if sign > 0 else "R"}: band {a} to {b}, {len(ring)} edges, {cuts} cuts'
                 )
-    me.update()
-
-
-def turn_paws(body):
-    """Turns each paw rigidly about the rest forearm axis by whole ring steps (pawTurn of the
-    params, 45 degrees for the rings of 8 edges): each vertex past the wrist ring at x `turnRing`
-    turns, the 8 quads of the band from the ring before it go, and new quads join the two rings
-    with the same step offset, with the UVs of the old quads."""
-    me = body.data
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        k = P.get('pawTurn', {}).get(side, 0)
-        if not k:
-            continue
-        angle = ce.paw_turn_angle(P, side)
-        f, axis = ce.paw_axis(P['sourceJoints'], side)
-        R = ce.rotation(axis, angle)
-        bm = bmesh.new()
-        bm.from_mesh(me)
-        uv = bm.loops.layers.uv.active
-        loops = limb_loops(bm, 'arm', sign)
-        a_pos, b_pos = P['turnRings']
-        la = min(loops, key=lambda r: abs(r[0] - a_pos))
-        lb = min(loops, key=lambda r: abs(r[0] - b_pos))
-        assert abs(la[0] - a_pos) < 0.003 and abs(lb[0] - b_pos) < 0.003, (la[0], lb[0])
-        bm.verts.ensure_lookup_table()
-        A = la[1]
-        sb = set(lb[1])
-        B = []
-        for i in A:
-            v = bm.verts[i]
-            B.append(
-                next(e.other_vert(v).index for e in v.link_edges if e.other_vert(v).index in sb)
-            )
-        n = len(A)
-        old = []
-        for i in range(n):
-            quad = [
-                bm.verts[A[i]],
-                bm.verts[A[(i + 1) % n]],
-                bm.verts[B[(i + 1) % n]],
-                bm.verts[B[i]],
-            ]
-            face = next(fc for fc in quad[0].link_faces if set(fc.verts) == set(quad))
-            order = [v.index for v in face.verts]
-            forward = order[(order.index(A[i]) + 1) % 4] == A[(i + 1) % n]
-            uvs = {l.vert.index: tuple(l[uv].uv) for l in face.loops}
-            old.append((forward, [uvs[q.index] for q in quad]))
-            bm.faces.remove(face)
-        # The paw: each arm vertex past ring A along the axis, on the side of the paw. Ring A
-        # stays: it is slanted, so 7 of its 18 vertices lay past the mean, turned with the paw, and
-        # sheared the quads before the ring into a pinched wrist with a stretched texture.
-        S = np.array([rings.body(v.co) for v in bm.verts])
-        Borig = S[B].copy()
-        t_a = float(np.mean((S[A] - f) @ axis))
-        r = np.linalg.norm((S - f) - np.outer((S - f) @ axis, axis), axis=1)
-        move = (((S - f) @ axis) > t_a + 0.002) & (r < 0.08) & (sign * S[:, 0] > 0.15)
-        move[A] = False
-        S[move] = (S[move] - f) @ R.T + f
-        for i in np.nonzero(move)[0]:
-            bm.verts[i].co = Vector((S[i] @ sa.TO_BODY).tolist())
-        # The new quads join A[i] to the turned vertex that now lies where B[i] lay before.
-        Bold = np.array([R.T @ (S[b] - f) + f for b in B])
-        shift = min(
-            range(n),
-            key=lambda s_: sum(np.linalg.norm(S[B[(i + s_) % n]] - Bold[i]) for i in range(n)),
-        )
-        fade = P.get('turnFit')
-        if fade:
-            # The turned ring B takes the form of the ring before the turn: each vertex B[i + shift]
-            # moves to the old place of B[i], and the move fades along the paw to 0 at `fade`
-            # units past the ring, so that the join has no step. Each moved vertex takes the move
-            # of the ring vertex nearest to it by its angle about the axis.
-            delta = np.array([Borig[i] - S[B[(i + shift) % n]] for i in range(n)])
-            ring = np.array([S[B[(i + shift) % n]] for i in range(n)])
-            t_b = float(np.mean((ring - f) @ axis))
-
-            def angle_of(p):
-                v = (p - f) - np.outer((p - f) @ axis, axis)
-                e1 = np.cross(axis, [0.0, 1.0, 0.0])
-                e1 /= np.linalg.norm(e1)
-                e2 = np.cross(axis, e1)
-                return np.arctan2(v @ e2, v @ e1)
-
-            ring_ang = angle_of(ring)
-            ids = np.nonzero(move)[0]
-            ang = angle_of(S[ids])
-            diff = np.abs((ang[:, None] - ring_ang[None, :] + np.pi) % (2 * np.pi) - np.pi)
-            near = diff.argmin(axis=1)
-            w = 1 - ce.smoothstep(0.0, fade, (S[ids] - f) @ axis - t_b)
-            S[ids] += w[:, None] * delta[near]
-            for i in ids:
-                bm.verts[i].co = Vector((S[i] @ sa.TO_BODY).tolist())
-        band = bm.faces.layers.int.get('band') or bm.faces.layers.int.new('band')
-        for i in range(n):
-            forward, uvs = old[i]
-            quad = [
-                bm.verts[A[i]],
-                bm.verts[A[(i + 1) % n]],
-                bm.verts[B[(i + 1 + shift) % n]],
-                bm.verts[B[(i + shift) % n]],
-            ]
-            vs, uv_list = (quad, uvs) if forward else (quad[::-1], uvs[::-1])
-            face = bm.faces.new(vs)
-            face[band] = 1 if side == 'L' else 2
-            face.smooth = False
-            for l, u in zip(face.loops, uv_list):
-                l[uv].uv = u
-        gap = max(np.linalg.norm(S[B[(i + shift) % n]] - Bold[i]) for i in range(n))
-        bm.normal_update()
-        bm.to_mesh(me)
-        bm.free()
-        log(
-            f'paw {side}: turn {np.degrees(angle):.1f} deg ({k} steps), {int(move.sum())} vertices, '
-            f'ring offset {shift}, largest gap of a turned ring vertex from its old place {gap:.4f}'
-        )
     me.update()
 
 
@@ -593,7 +479,7 @@ def main():
     log('import', len(body.data.vertices), 'vertices', len(body.data.polygons), 'faces')
     drop_small(body)
     subdivide(body)
-    turn_paws(body)
+    turn_paws(body, limb_loops)
     point_edits(body)
     trim_balls(body)
     counts = sa.add_surface(body, 'hippo', CONFIG['texture'], eye_fans=False, config=CONFIG)

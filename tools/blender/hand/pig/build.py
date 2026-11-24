@@ -58,6 +58,7 @@ from build_lib import (  # noqa: E402
     remove_balls,
     round_lids,
     sit_key,
+    subdivide,
     tail_vertices,
     thicken_trunk,
     trim_balls,
@@ -65,34 +66,6 @@ from build_lib import (  # noqa: E402
 )
 
 P = mc.P
-
-
-def subdivide(body):
-    """Edge ring Subdivide of the clean quad bands of params rings: arms by x, legs by y. A band
-    is the band between two closed loops, at the given places (each within 0.004)."""
-    me = body.data
-    for kind in ('arm', 'leg'):
-        for sign in (1.0, -1.0):
-            for a, b, cuts in P['rings'][kind]:
-                bm = bmesh.new()
-                bm.from_mesh(me)
-                loops = limb_loops(bm, kind, sign)
-                la = min(loops, key=lambda r: abs(r[0] - a))
-                lb = min(loops, key=lambda r: abs(r[0] - b))
-                if abs(la[0] - a) > 0.004 or abs(lb[0] - b) > 0.004:
-                    raise SystemExit(
-                        f'No loops at {a}, {b} of the {kind} ({sign}): {la[0]}, {lb[0]}'
-                    )
-                ring = rings.band_ring(bm, la[1], lb[1])
-                if ring is None:
-                    raise SystemExit(f'The band {a} to {b} of the {kind} is no clean quad ring.')
-                bmesh.ops.subdivide_edges(bm, edges=ring, cuts=cuts, use_grid_fill=True)
-                bm.to_mesh(me)
-                bm.free()
-                log(
-                    f'{kind} {"L" if sign > 0 else "R"}: band {a} to {b}, {len(ring)} edges, {cuts} cuts'
-                )
-    me.update()
 
 
 def turn_paws(body):
@@ -378,7 +351,7 @@ def main():
     body.data.polygons.foreach_set('use_smooth', [False] * len(body.data.polygons))
     log('import', len(body.data.vertices), 'vertices', len(body.data.polygons), 'faces')
     drop_small(body)
-    subdivide(body)
+    subdivide(body, limb_loops)
     if not P.get('palmOnly'):
         turn_paws(body)
         turn_hooves(body, limb_loops)
