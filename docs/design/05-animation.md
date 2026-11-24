@@ -215,7 +215,10 @@ demo shows the same motion on each visit.
   (`OVERLAP` of `pose/pose-at.ts`). The drag is the change of the look and of the side sway in the
   last `lagSec`, from the closed forms of the look and the sway at the two times, so the pose
   keeps no state. Each drag has a limit, and a hanging ear takes a part of it, because the hanging
-  ear of the dog lies near the cello.
+  ear of the dog lies near the cello. The second tail bone takes the idle sway and the drag one
+  `lagSec` later than the first bone, from the closed forms at one more earlier time, so that the
+  motion travels down the tail. Reason: with one lag, the two bones turned in phase as one stiff
+  part.
 - **Blink.** Each blink closes in `LOOK_BLINK.closeSec` and opens in `openSec`, as the blink of a
   look. The idle blinks fall at seeded times in windows of a seeded length for each animal
   (`IDLE_MOTION.blinkWindowSec`). A seeded part of the windows (`doubleBlink`) holds a second

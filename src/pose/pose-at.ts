@@ -138,7 +138,10 @@ const OVERLAP = {
   hanging: 0.5,
   /** The turn of the first tail bone for each radian of change of the side sway of the spine. */
   tail: 3,
-  /** The largest drag of the first tail bone. The second bone turns in the ratio of the tail sway. */
+  /**
+   * The largest drag of the first tail bone. The second bone turns in the ratio of the tail sway,
+   * from the idle sway and the drag one `lagSec` earlier.
+   */
   tailMax: 8 * MathUtils.DEG2RAD,
 } as const;
 
@@ -274,6 +277,11 @@ interface BodyAngles {
   sway: number;
   /** The change of {@link BodyAngles.sway} in the last `OVERLAP.lagSec`, for the drag of the tail. */
   swayStep: number;
+  /**
+   * The change of the sway in the `OVERLAP.lagSec` before that, for the drag of the second tail
+   * bone, so that the motion travels down the tail.
+   */
+  swayStepBefore: number;
   /** The forward lean of the spine, in radians. */
   lean: number;
   /**
@@ -425,14 +433,13 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
     turn.multiply(second.setFromAxisAngle(Y_AXIS, dragYaw));
     setBoneRotation(r, bone, turn.multiply(second.setFromAxisAngle(X_AXIS, dragPitch)));
   }
-  const tail = idle.tail * player.tailSway;
-  const tailDrag = drag(body.swayStep, o.tail, o.tailMax) * player.tailSway;
-  setBoneRotation(r, BONES.tail1, turn.setFromAxisAngle(Y_AXIS, tail * m.tail1 + tailDrag));
-  setBoneRotation(
-    r,
-    BONES.tail2,
-    turn.setFromAxisAngle(Y_AXIS, (tail * m.tail1 + tailDrag) * (m.tail2 / m.tail1)),
-  );
+  // The second tail bone takes the idle sway and the drag one `lagSec` later than the first, so
+  // that the motion travels down the tail.
+  const tail1 = (idle.tail * m.tail1 + drag(body.swayStep, o.tail, o.tailMax)) * player.tailSway;
+  const tail2 =
+    (idleBefore.tail * m.tail1 + drag(body.swayStepBefore, o.tail, o.tailMax)) * player.tailSway;
+  setBoneRotation(r, BONES.tail1, turn.setFromAxisAngle(Y_AXIS, tail1));
+  setBoneRotation(r, BONES.tail2, turn.setFromAxisAngle(Y_AXIS, tail2 * (m.tail2 / m.tail1)));
   pose.blink = Math.max(idle.blink, planned.blink);
   chainFrames(player.skeleton, r, scratch.chain, pose.rootOffset);
 }
@@ -519,9 +526,13 @@ interface FrameScratch {
   readonly plannedBefore: PlannedLook;
   /** The body angles of the current animal. */
   readonly body: BodyAngles;
-  /** The activity of the current animal at the song time and `OVERLAP.lagSec` earlier. */
+  /**
+   * The activity of the current animal at the song time, `OVERLAP.lagSec` earlier, and two
+   * `lagSec` earlier.
+   */
   readonly activity: Activity;
   readonly activityBefore: Activity;
+  readonly activityEarlier: Activity;
   readonly bow: BowState;
   readonly wind: WindState;
   readonly hands: HandsState;
@@ -584,6 +595,7 @@ function createFrameScratch(): FrameScratch {
       breath: 1,
       sway: 0,
       swayStep: 0,
+      swayStepBefore: 0,
       lean: 0,
       slouch: 0,
       look: 1,
@@ -599,6 +611,7 @@ function createFrameScratch(): FrameScratch {
     },
     activity: createActivity(),
     activityBefore: createActivity(),
+    activityEarlier: createActivity(),
     bow: createBowState(),
     wind: createWindState(),
     hands: { left: createHandState(), right: createHandState() },
@@ -665,14 +678,17 @@ function poseAnimal(
   // The conductor does not sway with the beat. It sways with the phrase (design 5.4).
   const body = scratch.body;
   const lagged = noteTime - OVERLAP.lagSec;
-  const { activity, activityBefore } = scratch;
+  const earlier = lagged - OVERLAP.lagSec;
+  const { activity, activityBefore, activityEarlier } = scratch;
   activityAt(player.passages, noteTime, activity);
   activityAt(player.passages, lagged, activityBefore);
-  body.sway = note.family === 'conductor' ? 0 : swayOf(plan, player, noteTime, weight, activity);
-  body.swayStep =
-    note.family === 'conductor'
-      ? 0
-      : body.sway - swayOf(plan, player, lagged, weight, activityBefore);
+  activityAt(player.passages, earlier, activityEarlier);
+  const sways = note.family !== 'conductor';
+  body.sway = sways ? swayOf(plan, player, noteTime, weight, activity) : 0;
+  const swayBefore = sways ? swayOf(plan, player, lagged, weight, activityBefore) : 0;
+  body.swayStep = body.sway - swayBefore;
+  body.swayStepBefore =
+    swayBefore - (sways ? swayOf(plan, player, earlier, weight, activityEarlier) : 0);
   body.breath = 1;
   body.lean = 0;
   body.slouch = 0;
