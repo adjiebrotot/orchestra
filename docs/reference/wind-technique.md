@@ -570,7 +570,9 @@ The app follows these facts:
   their hold (`restAim`).
 - **The trumpet (2.1, `MONKEY_TRUMPET`).** The right paw presses the valves, and the left paw
   holds the trumpet around the upright casings (`faceTube`). The right palm lies above the valves
-  and faces down, with the fingers arched down onto them (`gripShiftR`, `aimSide`). The right paw
+  and faces down, with the fingers arched down onto them (`gripShiftR`, `aimSide`). The right fingers curl less at
+  the mouth than at rest (`playCurl`), because the full curl folds the knuckle crease of the right
+  paw, and the right paw carries the trumpet at rest. The right paw
   points up along its forearm and a part of the way across the valves, so that the right wrist
   stays nearly straight, as the wrists of a brass player stay in line with the arms (1.1). The
   trumpet points straight ahead and "slightly down" [19]: the line from the mouthpiece to the bell
