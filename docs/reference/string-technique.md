@@ -421,7 +421,9 @@ The app follows these facts:
   position (`shiftSpan()`). No source gives the shortest shift. The time keeps the forearm turn
   below about 1000° a second.
 - **The fingers (1.6).** The finger of each stopped note lands before the note and presses at the
-  note start. An open string has no press. The hand turns a little toward the finger of the note,
+  note start. An open string has no press. A soft note presses less, and the press stops growing
+  at a gesture size near 1 (`BOWED_HANDS.pressGestureMax`), because a larger curl folds the paw
+  skin. The hand turns a little toward the finger of the note,
   and rolls around the neck to its string (`BOWED_HANDS.reachTurn`, `BOWED_HANDS.rollL`).
 - **Vibrato (1.7).** A long stopped note gets vibrato after a short delay, with a seeded rate for
   each player, and wider in a high position and in a loud note (`LEFT_HAND.vibrato`,

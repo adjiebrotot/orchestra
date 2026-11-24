@@ -656,7 +656,10 @@ The rest of each family:
   distance from the knuckles that keeps the pads of the palm the gap of the hold off the edge of
   the fingerboard (`BowedHold.gapL`, `restGapL`), in a part of the block (`BOWED_HANDS.padSpan`).
   The block curls 90° less the tilt of the hand (`tiltL`), plus the dip of the hold (`dipL`,
-  `stopCurl()`). The pose gives the paw its turn in the plane of its palm (`BowedHold.turnL`,
+  `stopCurl()`). The press of a stopped note curls the block further by `BOWED_HANDS.pressL` times
+  the gesture size, at most `pressGestureMax`. Reason: with the loudness stretched to the score, a
+  loud note has a gesture size of up to 1.2 times the amplitude, and the larger press of the first
+  note folded the skin of the left paw at the end of the lift, past the fold limit of the arm gate. The pose gives the paw its turn in the plane of its palm (`BowedHold.turnL`,
   `pawTurnL`, design 4.4), and the paw turns around its contact with the strings. Reason: one
   `fingers` bone moves the whole digit block. With the middle of the block on the strings and the
   turn of the retarget around the wrist, the paw lay along the neck, the fingerboard and the nut

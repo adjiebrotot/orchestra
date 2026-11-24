@@ -22,8 +22,16 @@ export const BOWED_HANDS = {
   pluckHeight: 0.035,
   /** The plucking hand moves this far to each side of the strings, at a gesture size of 1. */
   pluck: 0.012,
-  /** The extra curl of the left fingers of a press at the note start. */
+  /** The extra curl of the left fingers of a press at the note start, at a gesture size of 1. */
   pressL: 15 * MathUtils.DEG2RAD,
+  /**
+   * The largest gesture size of the press of the left fingers. The players take the loudness
+   * stretched to the dynamics of the score, so a loud note has a gesture size of up to 1.2 times
+   * the amplitude. With that size, the press of the first note folded the skin of the left paw at
+   * the end of the lift: 14 faces at the 95th percentile against the limit 8 of the arm gate. With
+   * 1, 10 faces folded, and with 0.95, 8.
+   */
+  pressGestureMax: 0.95,
   /**
    * The part of the length of the left finger block, from the knuckles, on which the contact with
    * the strings can lie ({@link stopHandAt}): nearer to the knuckles, the palm goes into the
@@ -2168,8 +2176,10 @@ export function poseBowed(
   setBoneRotation(rotations, rig.armL.bones.shoulder, turnL);
   setBoneRotation(rotations, BONES.instrument, place.local);
   place.offset.toArray(offset);
-  // The press of a note curls the finger block further onto the strings.
-  writeCurl(rig.armL, curlL + h.pressL * state.press * state.gesture * weight, rotations);
+  // The press of a note curls the finger block further onto the strings. A soft note presses
+  // less, and the press stops growing at the gesture size `pressGestureMax`.
+  const pressSize = Math.min(state.gesture, h.pressGestureMax);
+  writeCurl(rig.armL, curlL + h.pressL * state.press * pressSize * weight, rotations);
   writeCurl(rig.armR, rig.hold.curlR, rotations);
   return carried ? pawTurnL : rig.hold.turnL;
 }
