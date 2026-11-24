@@ -234,6 +234,10 @@ and the instruments in `src/models/instruments/percussion.ts`. The strokes come 
 
 The app follows these facts:
 
+- **The lead of the head (derived).** Before a phrase after a rest of at least
+  `HEAD_LEAD.restBeats` beats, the head of each percussion player nods a few degrees toward the
+  instrument, a seeded `HEAD_LEAD.leadSec` before the mallets lift from rest, and comes back as
+  the phrase starts (`headLeadAt()`, design 5.1). No source gives the size or the time.
 - **The grip (sections 1 and 2).** The palm of the stump paw of the Tripo elephant faces down,
   as in the German grip, and the shaft runs along the stump and leaves its end below the nails,
   as the head leaves the front of the fist (`TIMPANI.malletSpotL`, `malletSpotR`, `malletTilt`).

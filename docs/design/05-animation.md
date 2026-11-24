@@ -215,6 +215,17 @@ demo shows the same motion on each visit.
   `LOOK_BLINK.closeSec` and opens in `openSec`, as a real blink closes fast and opens slower. Each
   turn of a look passes its end by `LOOK_OVERSHOOT.size` and settles (`overshoot()`), as a real
   head passes the end of a fast turn a little.
+- **Head lead.** The head of a keyboard, harp, or percussion player nods toward the instrument
+  before the hands start the approach to a phrase after a rest of at least `HEAD_LEAD.restBeats`
+  beats, and comes back as the phrase starts (`pose/head-lead.ts`). The hands of a keyboard or a
+  harp start `HAND_MOTION.moveSec` before the note, and the mallets one beat before it, at most
+  `STRIKE_MOTION.leadSec`. The nod starts a seeded `HEAD_LEAD.leadSec` earlier, with a seeded
+  size (`HEAD_LEAD.size`), and turns with `LOOK_PLAN.turnSec` and `overshoot()`. The plan keeps
+  the starts of the leads (`PlayerPlan.headLead`), so the nod is a function of the song time. A
+  planned look comes first: the nod takes `1 - weight` of the look. A bowed, wind, or choir head
+  takes no lead, because the instrument holds the head, or a nod brings the head of a cellist to
+  the neck of the cello (5.4). Reason: a real player looks at the place of the first note before
+  the hands go there.
 - **Overlap.** The ears lag behind the head, and the tail behind the sway, as loose parts do
   (`OVERLAP` of `pose/pose-at.ts`). The drag is the change of the look and of the side sway in the
   last `lagSec`, from the closed forms of the look and the sway at the two times, so the pose

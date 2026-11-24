@@ -31,6 +31,7 @@ import type { ChoirState } from './choir-notes.ts';
 import { BIND_ROTATIONS, NECK_SHARE, chainFrames, createFrame, setBoneRotation } from './frames.ts';
 import type { Frame, TorsoFrames } from './frames.ts';
 import { createHandState, handStateAt } from './hand-notes.ts';
+import { headLeadAt } from './head-lead.ts';
 import { poseHands, sideLeanAt } from './hands.ts';
 import type { HandsState } from './hands.ts';
 import { gestureSize } from './loudness.ts';
@@ -735,6 +736,10 @@ function poseAnimal(
   } else if (FREE_HEADS.has(note.family)) {
     body.nodHead = -scratch.leaderNod;
   }
+  // The head of a keyboard, harp, or percussion player nods toward the instrument before the hands
+  // start the approach to a phrase (`headLeadAt()`). A planned look at the conductor comes first.
+  body.nodHead -=
+    headLeadAt(player.headLead, noteTime) * trunk * (1 - clamp01(scratch.planned.weight));
   switch (note.family) {
     case 'bowed': {
       const { bow } = scratch;

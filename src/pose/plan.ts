@@ -40,6 +40,8 @@ import { handTracksSteps, handsRig } from './hands.ts';
 import type { HandsRig } from './hands.ts';
 import { idleParams } from './idle.ts';
 import { LONG_REST, findLongRests } from './long-rests.ts';
+import { NO_HEAD_LEAD, planHeadLead } from './head-lead.ts';
+import type { HeadLead } from './head-lead.ts';
 import { LOOK_PLAN, planLooks } from './looks.ts';
 import type { IdleParams } from './idle.ts';
 import { noteLoudness, stretchLoudness } from './loudness.ts';
@@ -320,6 +322,8 @@ export interface PlayerPlan {
    * four song times for each. It is empty for a family that keeps the playing pose in a rest.
    */
   readonly longRests: Float64Array;
+  /** The lead of the head into the phrases (design 5.1), or `NO_HEAD_LEAD`. */
+  readonly headLead: HeadLead;
   /** The note data and the rig of the motion family of the player. */
   readonly note: NoteLayer;
 }
@@ -707,6 +711,10 @@ function* preparePlayerSteps(
     posture: postureOfSeed(seed),
     looks: planLooks(notes, beats, []),
     longRests,
+    headLead:
+      note.family === 'keyboard' || note.family === 'harp' || note.family === 'percussion'
+        ? planHeadLead(passages, beats, note.family === 'percussion', seed)
+        : NO_HEAD_LEAD,
     note,
   };
 }
@@ -857,6 +865,7 @@ function* prepareConductorSteps(inputs: ConductorInputs, seed: number): Steps<Pl
     posture: PLAIN_POSTURE,
     looks: new Float64Array(),
     longRests: new Float64Array(),
+    headLead: NO_HEAD_LEAD,
     note: {
       family: 'conductor',
       rig,

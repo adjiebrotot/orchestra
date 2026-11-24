@@ -128,6 +128,10 @@ hold `HANDS_HOLDS.harp` of `src/pose/hands.ts`.
 
 The app follows these facts:
 
+- **The lead of the head (derived).** Before a phrase after a rest of at least
+  `HEAD_LEAD.restBeats` beats, the head nods a few degrees toward the strings, a seeded
+  `HEAD_LEAD.leadSec` before the paws start the approach, and comes back as the phrase starts
+  (`headLeadAt()`, design 5.1). No source gives the size or the time.
 - **The size (section 1).** The deer plays a harp of 0.975 of the concert harp of the app
   (`SpeciesParams.harpScale`), 1.27 m high. Its base stands on the floor, so the pedals lie at the
   hooves. The crown and the neck near it stand lower than on a

@@ -260,6 +260,10 @@ piano of `src/models/instruments/piano.ts`.
 
 The app follows these facts:
 
+- **The lead of the head (section 3, derived).** The head stays erect, with the eyes to the keys
+  [5]. Before a phrase after a rest of at least `HEAD_LEAD.restBeats` beats, it nods a few degrees
+  toward the keys, a seeded `HEAD_LEAD.leadSec` before the hands start the approach, and comes back
+  as the phrase starts (`headLeadAt()`, design 5.1). No source gives the size or the time.
 - **The height (section 1).** The bear is larger than a human pianist, so the piano is larger
   than a real piano (`PIANO_SCALE`). The bear sits on a bench that fits its legs (`PIANO_BENCH`,
   `benchFitOf()`), with the seat top about 0.27 m high: the thighs slope about 25° down to the
