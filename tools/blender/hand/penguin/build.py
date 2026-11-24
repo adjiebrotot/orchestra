@@ -253,7 +253,7 @@ def jaw_rows(body, rig):
     d = (tb - hb) / np.linalg.norm(tb - hb)
     # Bone heat gives the jaw a share of the upper beak and the face around the jaw bone. Each
     # vertex out of the lower beak gives its jaw share to the head.
-    jg = body.vertex_groups['jaw'].index
+    body.vertex_groups['jaw']  # A KeyError stops the build with no jaw group.
     names = {g.index: g.name for g in body.vertex_groups}
     moved = 0
     for v in me.vertices:
@@ -413,7 +413,6 @@ def own_eyes(body):
     me = body.data
     S = body_points(me)
     roots = part_roots(me)
-    count = np.bincount(roots)
     lo, hi = np.array(CONFIG['colors']['eyeBox'][0]), np.array(CONFIG['colors']['eyeBox'][1])
     eyes = set()
     for r in np.unique(roots):

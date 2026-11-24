@@ -601,7 +601,6 @@ def tail_rows(body, rig):
                 if w > 1e-6
             },
         )
-    groups = {g.name: g.index for g in body.vertex_groups}
     tube = set(ids.tolist())
     moved = 0
     for v in body.data.vertices:

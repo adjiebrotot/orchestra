@@ -249,7 +249,6 @@ def own_eyes(body):
     me = body.data
     S = body_points(me)
     roots = part_roots(me)
-    count = np.bincount(roots)
     lo, hi = np.array(CONFIG['colors']['eyeBox'][0]), np.array(CONFIG['colors']['eyeBox'][1])
     eyes = set()
     for r in np.unique(roots):
