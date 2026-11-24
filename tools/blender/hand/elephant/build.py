@@ -39,9 +39,10 @@ from build_lib import (  # noqa: E402
     color_map,
     ear_rows,
     facts,
-    lid_line,
+    lid_inside,
     log,
     loose_vertices,
+    lower_lids,
     nose_trim,
     part_roots,
     relax,
@@ -1196,167 +1197,6 @@ def lid_frames(body):
     return out, bvh
 
 
-def open_lids(body):
-    """Turns the upper lid of each eye up about the hinge h through the middle c of the ball, so
-    that the lid edge covers less of the iris (a calm, open eye). For each vertex of the head
-    near the eye (no eyeball vertex): lam = atan2(d.h, d.g) and psi = asin(d.u / |d|), with d = P - c,
-    and the turn w * angle, with w the product of
-      a: smoothstep(psi_line - below[0], psi_line - below[1], psi), psi_line the psi of the lid line
-         at lam (linear between the lid line vertices),
-      b: 1 - smoothstep(psi_line + above[0], psi_line + above[1], psi),
-      c: 1 - smoothstep(reach[0], reach[1], |d| / r),
-      e: smoothstep(-inner[0], inner[1], s) * (1 - smoothstep(outer[0], outer[1], s)), with s the
-         place from the inner end (0) to the outer end (1) of the lid line by lam.
-    A loose part (a whisker strip) turns rigidly with the w of its middle."""
-    rule = P.get('lidOpen')
-    if not rule or not rule.get('angle'):
-        return
-    me = body.data
-    frames, _ = lid_frames(body)
-    co = np.array([v.co[:] for v in me.vertices])
-    eye_attr = np.zeros(len(me.polygons), bool)
-    me.attributes['eye'].data.foreach_get('value', eye_attr)
-    eye_v = {v for p in me.polygons if eye_attr[p.index] for v in p.vertices}
-    loose = loose_vertices(me)
-    parts = {}
-    if loose:
-        sub = set(loose)
-        par = {i: i for i in loose}
-
-        def find(i):
-            while par[i] != i:
-                par[i] = par[par[i]]
-                i = par[i]
-            return i
-
-        for e in me.edges:
-            a, b = e.vertices
-            if a in sub and b in sub:
-                ra, rb = find(a), find(b)
-                if ra != rb:
-                    par[max(ra, rb)] = min(ra, rb)
-        for i in loose:
-            parts.setdefault(find(i), []).append(i)
-    ang = np.radians(rule['angle'])
-    out = co.copy()
-    report = {}
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        f = frames[side]
-        c, r, g, u, h = f['c'], f['r'], f['g'], f['u'], f['h']
-        line = lid_line(me, c, r, sign, eye_v)
-        d = co[line] - c
-        lam_l = np.degrees(np.arctan2(d @ h, d @ g))
-        psi_l = np.degrees(np.arcsin(np.clip((d @ u) / np.linalg.norm(d, axis=1), -1, 1)))
-        order = np.argsort(lam_l)
-        lam_l, psi_l = lam_l[order], psi_l[order]
-        # The outer end of the eye: +h is +x, so it is the largest lam on the left side.
-        inner_end, outer_end = (lam_l[0], lam_l[-1]) if sign > 0 else (lam_l[-1], lam_l[0])
-
-        def weight(p):
-            d = p - c
-            n = np.linalg.norm(d, axis=-1)
-            lam = np.degrees(np.arctan2(d @ h, d @ g))
-            psi = np.degrees(np.arcsin(np.clip((d @ u) / np.maximum(n, 1e-9), -1, 1)))
-            pl = np.interp(lam, lam_l, psi_l)
-            s = (lam - inner_end) / (outer_end - inner_end)
-            w = ce.smoothstep(pl - rule['below'][0], pl - rule['below'][1], psi)
-            w = w * (1 - ce.smoothstep(pl + rule['above'][0], pl + rule['above'][1], psi))
-            w = w * (1 - ce.smoothstep(rule['reach'][0], rule['reach'][1], n / r))
-            w = w * ce.smoothstep(-rule['inner'][0], rule['inner'][1], s)
-            w = w * (1 - ce.smoothstep(rule['outer'][0], rule['outer'][1], s))
-            return w * (d @ g > -0.2 * r)
-
-        ids = np.array(
-            [
-                i
-                for i in range(len(co))
-                if i not in eye_v
-                and sign * co[i, 0] > 0
-                and np.linalg.norm(co[i] - c) < rule['reach'][1] * r
-            ]
-        )
-        loose_set = set(loose)
-        body_ids = np.array([i for i in ids if i not in loose_set], int)
-        w = weight(co[body_ids])
-        for i, wi in zip(body_ids, w):
-            out[i] = c + rot(h, -ang * wi) @ (co[i] - c)
-        moved_parts = 0
-        for root, ids_p in parts.items():
-            if any(i in eye_v for i in ids_p):
-                continue
-            mid = co[ids_p].mean(0)
-            if sign * mid[0] <= 0:
-                continue
-            wp = float(weight(mid[None])[0])
-            if wp > 0:
-                moved_parts += 1
-                R = rot(h, -ang * wp)
-                out[ids_p] = (co[ids_p] - c) @ R.T + c
-        report[side] = dict(
-            line=len(line),
-            lam=[round(float(lam_l[0]), 1), round(float(lam_l[-1]), 1)],
-            psi_max=round(float(psi_l.max()), 1),
-            moved=int((w > 1e-3).sum()),
-            parts=moved_parts,
-            largest=round(float(np.linalg.norm(out - co, axis=1).max()), 4),
-        )
-    for v, p in zip(me.vertices, out):
-        v.co = p.tolist()
-    me.update()
-    log(f'open lids: {rule["angle"]} deg, {report}')
-
-
-def lower_lids(body):
-    """Turns the skin of the upper lid of each eye down about the hinge h through the middle c of
-    the ball (the frames of lid_frames()), so that the upper lid line covers the top of the iris,
-    as on the reference sheet: a full ring of white above the iris reads startled. For each head
-    vertex of the side with d = P - c (no eyeball, no loose part), psi = atan2(d . u, d . g) (up
-    from the eye axis), lam = atan2(d . h, d . g), and |d| in ball radii r, the turn is
-    angle * ss(psi0, psi1, psi) * (1 - ss(psi2, psi3, psi)) * (1 - ss(r0, r1, |d| / r)) *
-    (1 - ss(l0, l1, |lam|)). A turn about c keeps the distance from c, so no vertex goes into the
-    ball."""
-    rule = P.get('lidLower')
-    if not rule or not rule.get('angle'):
-        return
-    me = body.data
-    frames, _ = lid_frames(body)
-    co = np.array([v.co[:] for v in me.vertices])
-    keep = set(loose_vertices(me))
-    ang = np.radians(rule['angle'])
-    report = {}
-    out = co.copy()
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        f = frames[side]
-        c, r, g, u, h = f['c'], f['r'], f['g'], f['u'], f['h']
-        d = co - c
-        n = np.linalg.norm(d, axis=1)
-        psi = np.degrees(np.arctan2(d @ u, d @ g))
-        lam = np.degrees(np.arctan2(d @ h, d @ g))
-        p0, p1, p2, p3 = rule['psi']
-        r0, r1 = rule['reach']
-        l0, l1 = rule['lam']
-        w = (
-            ce.smoothstep(p0, p1, psi)
-            * (1 - ce.smoothstep(p2, p3, psi))
-            * (1 - ce.smoothstep(r0, r1, n / r))
-            * (1 - ce.smoothstep(l0, l1, np.abs(lam)))
-        )
-        w[[i for i in range(len(co)) if i in keep or sign * co[i, 0] <= 0]] = 0
-        w[d @ g < 0] = 0
-        moved = 0
-        for i in np.nonzero(w > 1e-4)[0]:
-            # A turn about h by +angle takes the lid down (lids(): +angle closes a lid).
-            out[i] = c + rot(h, ang * w[i]) @ (co[i] - c)
-            moved += 1
-        report[side] = dict(
-            moved=moved, largest=round(float(np.linalg.norm(out - co, axis=1).max()), 4)
-        )
-    for v, p_ in zip(me.vertices, out):
-        v.co = p_.tolist()
-    me.update()
-    log(f'lower lids: {rule["angle"]} deg, {report}')
-
-
 def round_lids(body):
     """Makes each eye opening rounder: the skin of the upper lid turns up and the skin of the lower
     lid turns down, about the hinge h through the middle c of the ball (the frames of
@@ -1408,18 +1248,6 @@ def round_lids(body):
         v.co = p_.tolist()
     me.update()
     log(f'round lids: {rule["angle"]} deg, {report}')
-
-
-def lid_inside(bvh, c, points):
-    """True for each point under the head surface: a ray from it away from the middle c hits the
-    head."""
-    out = []
-    for p in points:
-        d = (p - c) / np.linalg.norm(p - c)
-        out.append(
-            bvh.ray_cast(Vector((p + 1e-5 * d).tolist()), Vector(d.tolist()), 0.3)[0] is not None
-        )
-    return np.array(out)
 
 
 def lids(body):
@@ -1647,7 +1475,7 @@ def main():
     if P.get('noseTrim'):
         nose_trim(body)
     band_uvs(body)
-    lower_lids(body)
+    lower_lids(body, lid_frames)
     round_lids(body)
     lids(body)
     belly_key(body, rig)
