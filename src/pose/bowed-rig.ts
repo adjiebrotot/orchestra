@@ -1320,11 +1320,14 @@ export const BOWED_HOLDS = {
  * neck with the left hand (`docs/reference/string-technique.md`, section 2.9): the back of the
  * paw faces out, the pads face the neck, the fingers close around the front of the neck, the thumb
  * side is up, and the wrist is in line with the forearm. The grip is the playing grip at the rest
- * place, curled 115°, rolled 40° around the neck to the high strings (`restRollL`), turned -30° in
- * the plane of its palm, down onto the line of the forearm (`restPawTurnL`), and pressed 0.06 H
- * into the edge of the fingerboard (`restGapL`). The neck stays in the closed paw (`pnpm wind-grip
- * violist`: holds and grasps at rest, 2.4 cm from the middle of the paw), and the paw bends 10° on
- * its wrist (`scratch/paw-grip-probe.ts`). With the grip turned -130° around the normal of the top
+ * place, curled 90° (`restCurlL`), rolled 40° around the neck to the high strings (`restRollL`),
+ * turned -30° in the plane of its palm, down onto the line of the forearm (`restPawTurnL`), and
+ * pressed 0.06 H into the edge of the fingerboard (`restGapL`). The neck stays in the closed paw (`pnpm wind-grip
+ * violist`: holds and grasps at rest, 3.5 cm from the middle of the paw). With a curl of 115°, the
+ * palm crease of the short paw folded 37 faces at rest and in the lift (`pnpm arm-check violist`,
+ * limit 8), and with 90°, 11. With 80°, it folded 7, but the paw went 1.6 cm into the viola in the
+ * lowering (limit 1.5, `pnpm pose-depth violist`). The paw bends 10° on its wrist
+ * (`scratch/paw-grip-probe.ts`). With the grip turned -130° around the normal of the top
  * plate, toward the grip of the play, the palm faced out and up, the back of the paw faced in, and
  * the paw bent 59° on its wrist. The grip holds the neck at 0.45 of the fingerboard (`restPlace`):
  * at 0.6, the wrist end of the forearm went 2.0 cm into the upper bout at rest (0.5 cm at 0.45,
@@ -1466,7 +1469,7 @@ const CAT_HOLD = {
   },
   liftReach: [-0.4, 0.1, -0.3],
   moveReach: 0.85,
-  restCurlL: 115 * MathUtils.DEG2RAD,
+  restCurlL: 90 * MathUtils.DEG2RAD,
   restPawTurnL: -30 * MathUtils.DEG2RAD,
   restYawL: 0,
   restRollL: 40 * MathUtils.DEG2RAD,
