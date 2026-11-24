@@ -44,10 +44,12 @@ from build_lib import (  # noqa: E402
     nose_trim,
     part_roots,
     relax,
+    remove_balls,
     rot,
     segments,
     set_body_points,
     tail_vertices,
+    trim_balls,
     weights_of,
 )
 
@@ -74,44 +76,6 @@ def point_edits(body):
         'largest move',
         round(float(np.linalg.norm(T - S, axis=1).max()), 4),
     )
-
-
-def trim_balls(body):
-    """Larger eyes (the edit `eyes` with a scale above 1) take the inner side of each eyeball over
-    the middle plane, deep in the head, so the two balls cross. Each face of an eyeball (a loose
-    part of fewer than 100 vertices in the eye box) with a corner less than ballTrim units from the
-    middle plane on its own side goes, so that the sign of x gives the side of each ball face
-    (lid_frames() and the export). The opening of the eye is far from the middle plane, so no face
-    that shows goes."""
-    margin = P.get('ballTrim')
-    if not margin:
-        return
-    me = body.data
-    S = body_points(me)
-    roots = part_roots(me)
-    count = np.bincount(roots)
-    lo, hi = np.array(CONFIG['colors']['eyeBox'][0]), np.array(CONFIG['colors']['eyeBox'][1])
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bm.faces.ensure_lookup_table()
-    gone = []
-    for r in np.unique(roots[count[roots] < 100]):
-        ids = np.nonzero(roots == r)[0]
-        sign = np.sign(S[ids, 0].mean()) or 1
-        m = S[ids] * [sign, 1, 1]
-        if not (np.all(m.min(0)[1:] > lo[1:] - 0.005) and np.all(m.max(0) < hi + 0.005)):
-            continue
-        part = set(ids.tolist())
-        for f in bm.faces:
-            vs = [v.index for v in f.verts]
-            if vs[0] in part and any(sign * S[i, 0] < margin for i in vs):
-                gone.append(f)
-    bmesh.ops.delete(bm, geom=gone, context='FACES_ONLY')
-    bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS')
-    bm.to_mesh(me)
-    bm.free()
-    me.update()
-    log('trim balls:', len(gone), 'inner ball faces go, margin', margin)
 
 
 def limb_loops(bm, kind, sign):
@@ -458,48 +422,6 @@ def drop_small(body):
     bm.free()
     me.update()
     log('drop small parts:', len(gone), 'vertices')
-
-
-def remove_balls(body):
-    """Bead eyes (beadEyes of the params): the map paints a dark bead on each small dome eyeball of
-    the source and on the face under it, and the dome stands out of the face with no socket, so a
-    lid cannot hide in the head. The domes (the loose parts in the eye box) go, and the app bead
-    eyes take their place (bead_eyes()). Gives, for each side, the middle and the axis of the dome
-    in the body axes of the rest mesh: the middle of the sphere fit, and the mean direction of
-    its vertices from that middle."""
-    me = body.data
-    S = body_points(me)
-    roots = part_roots(me)
-    lo, hi = np.array(CONFIG['colors']['eyeBox'][0]), np.array(CONFIG['colors']['eyeBox'][1])
-    out, gone = {}, []
-    for r in np.unique(roots):
-        ids = np.nonzero(roots == r)[0]
-        q = S[ids]
-        sign = np.sign(q[:, 0].mean()) or 1
-        m = q * [sign, 1, 1]
-        if not (
-            30 < len(ids) < 100 and np.all(m.min(0) > lo - 0.005) and np.all(m.max(0) < hi + 0.005)
-        ):
-            continue
-        fit = np.linalg.lstsq(np.c_[2 * q, np.ones(len(q))], (q**2).sum(1), rcond=None)[0]
-        c = fit[:3]
-        a = ((q - c) / np.linalg.norm(q - c, axis=1)[:, None]).mean(0)
-        out['L' if sign > 0 else 'R'] = (c, a / np.linalg.norm(a))
-        gone += ids.tolist()
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in gone], context='VERTS')
-    bm.to_mesh(me)
-    bm.free()
-    me.update()
-    log(
-        'bead eyes: the dome eyeballs go,',
-        len(gone),
-        'vertices;',
-        {k: (np.round(c, 4).tolist(), np.round(a, 3).tolist()) for k, (c, a) in out.items()},
-    )
-    return out
 
 
 def bead_eyes(body, rig, domes):
