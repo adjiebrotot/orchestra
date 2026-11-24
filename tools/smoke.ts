@@ -7,6 +7,7 @@ import { createServer } from 'vite';
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { chromiumArgs } from './chromium-args.ts';
 import { startCinematic } from './cinematic-mode.ts';
+import { devServerConfig } from './dev-server.ts';
 import { firstPaintFailures, readFirstPaint } from './first-paint.ts';
 import type { FirstPaint } from './first-paint.ts';
 
@@ -381,11 +382,7 @@ async function reducedMode(browser: Browser, base: string): Promise<string> {
 }
 
 async function main(): Promise<void> {
-  const server = await createServer({
-    root: join(import.meta.dirname, '..'),
-    logLevel: 'error',
-    server: { port: 4180, strictPort: false },
-  });
+  const server = await createServer(devServerConfig(join(import.meta.dirname, '..'), 4180));
   await server.listen();
   const base = server.resolvedUrls?.local[0] ?? 'http://localhost:4180/';
   const browser = await chromium.launch({ args: chromiumArgs(process.platform) });

@@ -22,6 +22,7 @@ import { createServer } from 'vite';
 
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { chromiumArgs } from './chromium-args.ts';
+import { devServerConfig } from './dev-server.ts';
 import { ROOT, optionValue } from './ref-tree.ts';
 
 /** The frame rate that the times of each frame assume. */
@@ -292,11 +293,7 @@ function isProfile(value: unknown): value is CpuProfile {
  * @returns The profile.
  */
 async function record(args: CpuProfileArgs): Promise<CpuProfile> {
-  const server = await createServer({
-    root: ROOT,
-    logLevel: 'error',
-    server: { port: 4196, strictPort: false },
-  });
+  const server = await createServer(devServerConfig(ROOT, 4196));
   await server.listen();
   const browser = await chromium.launch({ channel: 'chrome', args: chromiumArgs('darwin') });
   try {

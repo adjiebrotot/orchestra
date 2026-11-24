@@ -27,6 +27,7 @@ import type { InlineConfig } from 'vite';
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { chromiumArgs } from './chromium-args.ts';
 import { startCinematic } from './cinematic-mode.ts';
+import { devServerConfig } from './dev-server.ts';
 import { ROOT, linkModules, optionValue, runChild, shortHash, withRefTree } from './ref-tree.ts';
 
 /**
@@ -175,10 +176,8 @@ async function renderShots(
 ): Promise<void> {
   await mkdir(out, { recursive: true });
   const config: InlineConfig = {
-    root,
+    ...devServerConfig(root, PORT),
     configFile: join(root, 'vite.config.ts'),
-    logLevel: 'error',
-    server: { port: PORT, strictPort: false },
   };
   if (options.cacheDir) {
     config.cacheDir = options.cacheDir;

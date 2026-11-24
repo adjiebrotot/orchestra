@@ -13,6 +13,7 @@ import { createServer } from 'vite';
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { chromiumArgs } from './chromium-args.ts';
 import { startCinematic } from './cinematic-mode.ts';
+import { devServerConfig } from './dev-server.ts';
 import {
   busyMs,
   canvasWriteFrames,
@@ -1346,11 +1347,7 @@ async function main(): Promise<void> {
   const mainLoad = options.gpuOnly ? null : currentLoad();
   const root = join(import.meta.dirname, '..');
   // 4182 is the port of the end-to-end tests, so the server starts higher.
-  const server = await createServer({
-    root,
-    logLevel: 'error',
-    server: { port: 4191, strictPort: false },
-  });
+  const server = await createServer(devServerConfig(root, 4191));
   const close = (): Promise<void> => server.close();
   const onSignal = stopOnSignal(close);
   process.once('SIGINT', onSignal);

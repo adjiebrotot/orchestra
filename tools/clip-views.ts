@@ -49,6 +49,7 @@ import { BODY_OBSTACLE } from '../src/pose/test-sweep.ts';
 import type { SweepObstacle } from '../src/pose/test-sweep.ts';
 import { chromiumArgs } from './chromium-args.ts';
 import { grid } from './close-views.ts';
+import { devServerConfig } from './dev-server.ts';
 import { ROOT, optionValue } from './ref-tree.ts';
 
 /** The usage line. */
@@ -410,11 +411,7 @@ async function main(): Promise<void> {
 
   mkdirSync(args.out, { recursive: true });
   process.env['PAWCHESTRA_CLIPS'] = args.clips;
-  const server = await createServer({
-    root: ROOT,
-    logLevel: 'error',
-    server: { port: 5281, strictPort: false },
-  });
+  const server = await createServer(devServerConfig(ROOT, 5281));
   await server.listen();
   const browser = await chromium.launch({ args: chromiumArgs(process.platform) });
   try {
