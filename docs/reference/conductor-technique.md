@@ -197,7 +197,11 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   beat. A legato stroke moves with no stop, as a change of direction. A staccato or accented
   stroke rebounds fast to the top of its arc, stops there, and falls into the next ictus with its
   full speed (`strokeOf()` of `conductor-notes.ts`): the click of section 4. The app makes the
-  click with the whole stroke, because the wrist of the bear follows the baton.
+  click with the whole stroke. The wrist leads the tip by `BATON_LEAD.wristSec`, and the baton
+  turns back toward the tip of the song time, so the tip follows through behind the wrist, as the
+  end of a whip (derived). The lead comes in over the first conducted beat after the first sound
+  and goes out after a pause (`leadWeightAt()`). The preparatory beat has no lead, so the wrist
+  and the tip move on one curve before the first sound.
 - **Accents (section 5).** An accent is a strong onset well above the onsets of the 2 s before it.
   The head, the upper body, and the shoulders jolt on it in a short pulse (`joltHead`, `joltLean`,
   `joltShrug`), and the knees dip on an accented downbeat (`dip`). Of two accents within
@@ -208,7 +212,9 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   and the hips stay over the feet: the grounded stance of section 6. A side sway with the bar,
   derived from the fluid piano gestures of section 1, read as a metronome on the bear, so the app
   has none. For a cue, the chest twists further toward the section (`cueTwist`), and a left cue
-  takes away a part of a forward lean (`cueUpright`).
+  takes away a part of a forward lean (`cueUpright`). The head finds the section first: it leads
+  the turn of the upper body by `CUE_MOTION.headLeadSec` (derived), with the same weight as the
+  lead of the wrist.
 - **The climax (sections 1, 2, 6).** A climax is a loud downbeat after a rise of the level, at
   least `climaxStartSec` into the piece. Only the largest rises stay: one for each
   `climaxEverySec`, at least `climaxGapSec` apart. Both arms open wide and high for one bar: the

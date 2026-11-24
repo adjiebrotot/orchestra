@@ -1477,7 +1477,16 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   and the right elbow points out to the side (`poleR`), so the forearm points forward and a
   little out. Reason: with the baton 20° in and the elbow down, the baton stood about 50° off the
   forearm. A baton that points straight forward touched the desk of the stand when the arms came
-  down after a final chord.
+  down after a final chord. The wrist leads the tip: it goes to the point of the baton on the beat
+  curve `BATON_LEAD.wristSec` later (`ConductorState.batonLead`), and the hand turns the baton
+  back toward the tip of the song time, so the tip follows through behind the wrist. Reason: with
+  the wrist and the tip on one curve, the baton moved as a rigid pointer. The lead is a time offset
+  on the beat curve, so it is correct only while the song time runs. `leadWeightAt()` scales it:
+  0 in the rest pose, the lift, and the count-in, with a smoothstep over the conducted beat after
+  the first sound, and out in `BATON_LEAD.outSec` of wall time after a pause. Reason: the baton
+  has its full speed at the downbeat. With a full lead in the preparatory beat, the right paw
+  turned more than twice as fast as with no lead at the end of the lift (`move turn max` of
+  `pnpm arm-check`).
 - **Paws of the arm gate.** In the ready gesture the left palm faces in and down, as in the quiet
   place (`readyRoll`), so the left forearm does not twist from the one to the other. In the rest
   pose the arms hang relaxed beside the round belly, a little forward, with a small bend of the
@@ -1576,7 +1585,10 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   went 3.3 cm into the cheek in a turn to the right, and its left paw 5.6 cm into the head in a cue
   to the left. With these facts, no paw and no forearm of the bear goes into its head. At the cue
   point, the left arm is nearly straight (`CUE_MOTION.cueReach`), as a conductor extends the arm
-  to the section. Reason: the bent elbow of the Tripo bear folds at its inner side.
+  to the section. Reason: the bent elbow of the Tripo bear folds at its inner side. The head leads
+  the upper body by `CUE_MOTION.headLeadSec`: it takes the aim of the head and the upper body of
+  that later time, on the upper body of the song time, so the eyes find the section first. The
+  weight of the leads (`leadWeightAt()`) scales this time, as the lead of the wrist.
 
   ```text
   time (s)    -1.1        -0.5      0           0.6         1.2

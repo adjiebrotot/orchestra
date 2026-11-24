@@ -52,6 +52,11 @@ export const CUE_RULES = {
 export const CUE_MOTION = {
   /** The head and the upper body turn to the section in this time, before the preparation. */
   turnSec: 0.6,
+  /**
+   * The head leads the upper body by this time, in seconds, in the turn to a section and back, as
+   * the eyes of a real conductor find the section before the body turns.
+   */
+  headLeadSec: 0.1,
   /** The preparation is the conducted beat before the landing, within these limits. */
   prepMinSec: 0.3,
   prepMaxSec: 0.8,

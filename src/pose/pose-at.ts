@@ -9,7 +9,7 @@ import { poseBowed } from './bowed.ts';
 import { END_BOW, TURN_STEPS, createEndMotion, stepsLegs, transportEndMotion } from './end-bow.ts';
 import type { EndMotion } from './end-bow.ts';
 import { createIdleState, idleAt } from './idle.ts';
-import { poseConductor } from './conductor.ts';
+import { BATON_LEAD, leadWeightAt, poseConductor } from './conductor.ts';
 import type { ConductorState } from './conductor.ts';
 import { createLeftHandState, leftHandAt } from './conductor-left.ts';
 import {
@@ -21,7 +21,8 @@ import {
 import type { ExpressionState } from './conductor-expression.ts';
 import { batonAt, resumeLift } from './conductor-notes.ts';
 import type { BatonState } from './conductor-notes.ts';
-import { createCueState, cueStateAt } from './cues.ts';
+import { CUE_MOTION, createCueState, cueStateAt } from './cues.ts';
+import type { CueState } from './cues.ts';
 import { NO_COUNT_IN, countInAt, leaderNodAt, noteLayerTime, readyAt } from './count-in.ts';
 import type { CountIn } from './count-in.ts';
 import { poseChoir } from './choir.ts';
@@ -548,6 +549,8 @@ interface FrameScratch {
   readonly choir: ChoirState;
   readonly strikes: PercussionState;
   readonly conductor: ConductorState;
+  /** The cue motion of the conductor `CUE_MOTION.headLeadSec` after the song time. */
+  readonly leadCue: CueState;
   /** The expression of the conductor at the song time (design 5.4). */
   readonly expression: ExpressionState;
   /** The point of the baton at the start of the final chord (design 5.4). */
@@ -636,6 +639,7 @@ function createFrameScratch(): FrameScratch {
     },
     conductor: {
       baton: { x: 0, y: 0 },
+      batonLead: { x: 0, y: 0 },
       cue: createCueState(),
       ready: 0,
       left: createLeftHandState(),
@@ -645,6 +649,7 @@ function createFrameScratch(): FrameScratch {
       shrug: 0,
       shift: 0,
     },
+    leadCue: createCueState(),
     expression: createExpressionState(),
     chordPoint: { x: 0, y: 0 },
     audibility: NO_SEATS,
@@ -938,6 +943,13 @@ function poseAnimal(
       const arms = weight * end.arms;
       conductor.ready = readyAt(scratch.countIn, noteTime);
       batonAt(note.baton, noteTime, conductor.baton, conductor.ready);
+      // The wrist leads the tip of the baton by the move of the beat curve in the time
+      // `BATON_LEAD.wristSec` (`poseConductor()`), only while the song time runs.
+      const lead = leadWeightAt(plan.beats, scratch.transport, noteTime, scratch.wallTime);
+      const { batonLead } = conductor;
+      batonAt(note.baton, noteTime + BATON_LEAD.wristSec, batonLead, conductor.ready);
+      batonLead.x = (batonLead.x - conductor.baton.x) * lead;
+      batonLead.y = (batonLead.y - conductor.baton.y) * lead;
       // The expression changes the beat at a climax and on the final chord (design 5.4).
       expressionAt(note.expression, noteTime, expression);
       const { final } = note.expression;
@@ -955,6 +967,14 @@ function poseAnimal(
       // The head and the upper body turn to a cued section, only in the playing pose.
       const { cue } = conductor;
       cueStateAt(note.cues, noteTime, scratch.audibility, scratch.wallTime, cue);
+      // The head leads the upper body by `CUE_MOTION.headLeadSec`: it takes the aim of the head
+      // and the upper body together at that later time, on the upper body of the song time. The
+      // weight of the leads scales this time.
+      const { leadCue } = scratch;
+      const ahead = noteTime + CUE_MOTION.headLeadSec * lead;
+      cueStateAt(note.cues, ahead, scratch.audibility, scratch.wallTime, leadCue);
+      cue.headYaw = leadCue.headYaw + leadCue.torsoYaw - cue.torsoYaw;
+      cue.headPitch = leadCue.headPitch;
       leftHandAt(note.left, noteTime, conductor.left);
       // The left palm keeps a soft passage down, holds the final chord up, and closes at the
       // cut-off.

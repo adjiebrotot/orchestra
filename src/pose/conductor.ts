@@ -6,9 +6,11 @@ import { BATON_ALONG, BATON_TOP } from '../models/instruments/baton.ts';
 import { placePoint } from '../models/instruments/hold.ts';
 import { toVec3 } from '../models/tuples.ts';
 import type { Vec3 } from '../models/tuples.ts';
+import { smoothstep } from '../math.ts';
 import { X_AXIS, Y_AXIS, Z_AXIS } from './axes.ts';
 import { mixPole, mixRotation } from './blend.ts';
 import type { BatonState } from './conductor-notes.ts';
+import { COUNT_IN, beatLengthAt } from './count-in.ts';
 import type { CueState } from './cues.ts';
 import type { LeftHandState } from './conductor-left.ts';
 import { createFrame, setBoneRotation, setFromBasis } from './frames.ts';
@@ -19,6 +21,7 @@ import { armRig, handToward, limitReach, poseShoulder, writeArm, writeCurl } fro
 import type { ArmRig } from './ik.ts';
 import { plantedLegs } from './side-move.ts';
 import type { PlantedLegs } from './side-move.ts';
+import type { Transport } from './types.ts';
 
 /**
  * The hold of the baton and of the left hand of the conductor (design 5.4). The places are in
@@ -399,6 +402,11 @@ export interface ConductorState {
   /** The point of the tip of the baton in the beat plane. */
   readonly baton: BatonState;
   /**
+   * The move of the beat point of the baton in the next `BATON_LEAD.wristSec`, in the beat plane.
+   * The wrist goes to the point of the baton plus this move, and the tip trails it.
+   */
+  readonly batonLead: BatonState;
+  /**
    * The cue motion, with the turns already scaled by the weight of the playing pose. The beat
    * plane turns with the upper body.
    */
@@ -420,6 +428,55 @@ export interface ConductorState {
   shrug: number;
   /** The move of the hips along +x in the steps of the turn at the song end, in meters. */
   shift: number;
+}
+
+/**
+ * The lead of the wrist of the conductor before the tip of the baton (design 5.4,
+ * `conductor-technique.md`): the wrist moves first, and the tip follows through, as the end of a
+ * whip. 0.03 s is about 2 frames at 60 frames each second.
+ */
+export const BATON_LEAD = {
+  /** The wrist is where the beat curve puts it this time later, in seconds. */
+  wristSec: 0.03,
+  /** After a pause, the lead goes out in this wall time, in seconds. */
+  outSec: 0.3,
+} as const;
+
+/**
+ * Gives the weight of the leads of the conductor (design 5.4): the lead of the wrist before the
+ * tip of the baton (`BATON_LEAD.wristSec`) and the lead of the head before the upper body
+ * (`CUE_MOTION.headLeadSec`). A lead is a time offset on a curve of the song time, so it is
+ * correct only while the song time runs. The weight is 0 before the first sound of a play: in
+ * the rest pose, in the lift, and in the count-in, where the song time holds at a pause point or
+ * the baton gives the preparatory beat. It comes in with a smoothstep over the conducted beat
+ * after the first sound. After a pause, it goes out in `BATON_LEAD.outSec` of wall time. Each
+ * change starts from the weight at the change, so the weight has no jump.
+ *
+ * @param beats The times of the conducted beats, sorted (`PosePlan.beats`).
+ * @param transport The play state.
+ * @param time The song time of the note layer.
+ * @param wallTime The wall clock time, in seconds.
+ * @returns The weight, in [0, 1].
+ */
+export function leadWeightAt(
+  beats: Float64Array,
+  transport: Transport,
+  time: number,
+  wallTime: number,
+): number {
+  const changed = transport.changedAtWall;
+  if (changed === null) {
+    return 0;
+  }
+  const from = transport.before ? leadWeightAt(beats, transport.before, time, changed) : 0;
+  const out = from * (1 - smoothstep((wallTime - changed) / BATON_LEAD.outSec));
+  if (!transport.playing) {
+    return out;
+  }
+  // A seek during play has no count-in (`NO_COUNT_IN`), so the song time runs at once.
+  const since = transport.seekStart ? Number.POSITIVE_INFINITY : time - transport.startSec;
+  const beat = Math.min(COUNT_IN.maxBeatSec, beatLengthAt(beats, transport.startSec));
+  return Math.max(since < 0 ? 0 : smoothstep(since / beat), out);
 }
 
 /**
@@ -459,6 +516,8 @@ const hangFrame = createFrame();
  */
 const HANG_FOLLOW = 0.5;
 const tip = new Vector3();
+const leadTip = new Vector3();
+const trail = new Quaternion();
 const lifted: BatonState = { x: 0, y: 0 };
 const along = new Vector3();
 const top = new Vector3();
@@ -623,7 +682,15 @@ export function poseConductor(
   lifted.y = state.baton.y + cue.batonLift;
   batonPoint(rig, state, tip);
   turnWithTorso(rig, followBody(rig, pivot.fromArray(rig.pivot), state, BATON_LEAN), cue.torsoYaw);
-  batonHand(rig, tip, pivot);
+  // The wrist leads the tip by `BATON_LEAD.wristSec`, and the hand turns the baton back toward
+  // the tip of the song time, so that the tip follows through behind the wrist.
+  lifted.x += state.batonLead.x;
+  lifted.y += state.batonLead.y;
+  batonPoint(rig, state, leadTip);
+  batonHand(rig, leadTip, pivot);
+  along.subVectors(leadTip, wrist).normalize();
+  top.subVectors(tip, wrist).normalize();
+  hand.premultiply(trail.setFromUnitVectors(along, top));
   levelOf(right, frames.root);
   hangingWrist(rig.hangR, hangFrame, hanging);
   limitReach(rig.right, right.position, wrist);
