@@ -36,7 +36,8 @@ import { gestureSize } from './loudness.ts';
 import { longRestHeight } from './long-rests.ts';
 import { plannedLookAt } from './looks.ts';
 import type { PlannedLook } from './looks.ts';
-import { activityAt } from './passages.ts';
+import { activityAt, createActivity } from './passages.ts';
+import type { Activity } from './passages.ts';
 import { pedalLevelAt, posePedalFoot } from './pedal.ts';
 import { digitBendsAt } from './piano-digits.ts';
 import { PIANO_KEY_COUNT, keyLevelsAt } from './piano-keys.ts';
@@ -435,10 +436,16 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
  * @param player The plan of the player.
  * @param noteTime The song time of the note layer.
  * @param weight The eased weight of the playing pose.
+ * @param activity The activity of the player at `noteTime` (`activityAt()`).
  * @returns The sway angle, in radians.
  */
-function swayOf(plan: PosePlan, player: PlayerPlan, noteTime: number, weight: number): number {
-  const activity = activityAt(player.passages, noteTime);
+function swayOf(
+  plan: PosePlan,
+  player: PlayerPlan,
+  noteTime: number,
+  weight: number,
+  activity: Activity,
+): number {
   if (activity.weight === 0 || weight === 0) {
     return 0;
   }
@@ -501,6 +508,9 @@ interface FrameScratch {
   readonly plannedBefore: PlannedLook;
   /** The body angles of the current animal. */
   readonly body: BodyAngles;
+  /** The activity of the current animal at the song time and `OVERLAP.lagSec` earlier. */
+  readonly activity: Activity;
+  readonly activityBefore: Activity;
   readonly bow: BowState;
   readonly wind: WindState;
   readonly hands: HandsState;
@@ -575,6 +585,8 @@ function createFrameScratch(): FrameScratch {
       roll: 0,
       upright: 0,
     },
+    activity: createActivity(),
+    activityBefore: createActivity(),
     bow: createBowState(),
     wind: createWindState(),
     hands: { left: createHandState(), right: createHandState() },
@@ -641,9 +653,14 @@ function poseAnimal(
   // The conductor does not sway with the beat. It sways with the phrase (design 5.4).
   const body = scratch.body;
   const lagged = noteTime - OVERLAP.lagSec;
-  body.sway = note.family === 'conductor' ? 0 : swayOf(plan, player, noteTime, weight);
+  const { activity, activityBefore } = scratch;
+  activityAt(player.passages, noteTime, activity);
+  activityAt(player.passages, lagged, activityBefore);
+  body.sway = note.family === 'conductor' ? 0 : swayOf(plan, player, noteTime, weight, activity);
   body.swayStep =
-    note.family === 'conductor' ? 0 : body.sway - swayOf(plan, player, lagged, weight);
+    note.family === 'conductor'
+      ? 0
+      : body.sway - swayOf(plan, player, lagged, weight, activityBefore);
   body.lean = 0;
   body.slouch = 0;
   body.look = 1;

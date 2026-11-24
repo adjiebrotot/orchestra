@@ -164,7 +164,11 @@ demo shows the same motion on each visit.
   `beatSway()` subtracts from the pulse phase, the count of pulses since the first pulse. A lag in
   seconds would step with the pulse length at each tempo change, and all players would jump to
   the side in one frame. The sway fades to 0 over the last pulse, so that it stops at the last
-  pulse with no jump. The sway and the breath of a player are `BODY_MOTION.scale` times the base
+  pulse with no jump. The size of the sway follows the loudness of the passage (5.3). Where one
+  passage fades out and the next one rises, the loudness of each passage counts with its envelope
+  as its weight (`spanMix()` of `pose/note-groups.ts`). Reason: with the loudness of the passage
+  with the larger envelope, the size of the sway jumped in one frame where the two envelopes
+  crossed. The sway and the breath of a player are `BODY_MOTION.scale` times the base
   angles, because the base angles move the head of a player in the default view by about 2
   pixels. The cello, the contrabass, and the harp keep the base angles (`BASE_BODY_INSTRUMENTS`):
   a floor instrument does not lean with the body, and a larger sway put the right upper arm of

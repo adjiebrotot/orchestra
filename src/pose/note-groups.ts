@@ -175,3 +175,72 @@ export function spanEnvelope(
   const previous = envelopeOf(starts, ends, i - 1, time, riseSec, fall);
   return current >= previous ? { index: i, weight: current } : { index: i - 1, weight: previous };
 }
+
+/** The envelope of sorted spans at one time, and the values of the spans mixed by it. */
+export interface SpanMix {
+  /** The envelope, from 0 to 1: the largest envelope of the spans. */
+  weight: number;
+  /**
+   * One mixed value for each list of values: the values of the spans with an envelope above 0,
+   * each with its envelope as its weight, or 0 with no such span.
+   */
+  readonly values: Float64Array;
+}
+
+/**
+ * Makes a mix of spans with no envelope, for {@link spanMix}.
+ *
+ * @param count The number of lists of values.
+ * @returns The mix.
+ */
+export function createSpanMix(count: number): SpanMix {
+  return { weight: 0, values: new Float64Array(count) };
+}
+
+/**
+ * Gives the envelope of sorted spans at a time, as {@link spanEnvelope} does, and mixes the
+ * values of the spans by their envelopes (design 5.1): `(w0 v0 + w1 v1) / (w0 + w1)`. Where a
+ * span fades out and the next span rises, the value thus goes from the one to the other with no
+ * jump. The spans must end in the order of their starts, and `fall` must not rise after the end
+ * of a span, so that the search back stops at the first span with no envelope.
+ *
+ * @param starts The starts of the spans, sorted.
+ * @param ends The ends of the spans, sorted.
+ * @param time The song time.
+ * @param riseSec The time of the rise before the start of a span.
+ * @param fall The weight of a span from its start on.
+ * @param values The lists of values to mix, each with one value for each span.
+ * @param out The mix to write, with one place for each list of `values`.
+ */
+export function spanMix(
+  starts: Float64Array,
+  ends: Float64Array,
+  time: number,
+  riseSec: number,
+  fall: SpanFall,
+  values: readonly ArrayLike<number>[],
+  out: SpanMix,
+): void {
+  out.weight = 0;
+  out.values.fill(0);
+  let sum = 0;
+  const last = lastAtOrBefore(starts, time + riseSec);
+  for (let i = last; i >= 0; i--) {
+    const w = envelopeOf(starts, ends, i, time, riseSec, fall);
+    // The last span can be at the start of its rise. Each span before a span that has fallen to
+    // 0 has fallen to 0 too.
+    if (w <= 0 && i < last) {
+      break;
+    }
+    out.weight = Math.max(out.weight, w);
+    sum += w;
+    for (let k = 0; k < values.length; k++) {
+      out.values[k] = (out.values[k] ?? 0) + w * (values[k]?.[i] ?? 0);
+    }
+  }
+  if (sum > 0) {
+    for (let k = 0; k < out.values.length; k++) {
+      out.values[k] = (out.values[k] ?? 0) / sum;
+    }
+  }
+}
