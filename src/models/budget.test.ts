@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { BODY_TRIANGLE_BUDGET } from '../../tools/body-budgets.ts';
+import { bodyBudget } from '../../tools/body-budgets.ts';
 import { CONDUCTOR, SECTION_INSTRUMENTS, SECTION_SPECIES } from './cast.ts';
 import type { PlayingSection } from './cast.ts';
 import type { MeshData } from './mesh.ts';
@@ -62,7 +62,7 @@ describe('triangle budgets (design 4.5)', () => {
         const { mesh, bodyRig } = buildPlayer(species, id, kettles);
         const { body, instrument } = countParts(mesh);
         expect(body, `${species} with the ${id}`).toBeLessThanOrEqual(
-          bodyRig ? BODY_TRIANGLE_BUDGET : BODY_BUDGET,
+          bodyRig ? bodyBudget(SPECIES[species].body).triangles : BODY_BUDGET,
         );
         expect(instrument, `${species} with the ${id}`).toBeLessThanOrEqual(INSTRUMENT_BUDGETS[id]);
         expect(instrument, `${species} with the ${id}`).toBeGreaterThan(0);

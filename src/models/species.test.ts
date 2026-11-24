@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { BODY_TRIANGLE_BUDGET } from '../../tools/body-budgets.ts';
+import { bodyBudget } from '../../tools/body-budgets.ts';
 import type { BodyBoneName } from './biped.ts';
 import { seated } from './body-frame.ts';
 import { BONE_NAMES, boneIndex, makeSkeleton } from './rig.ts';
@@ -42,7 +42,7 @@ describe('buildBiped for each species', () => {
         // A body keeps the faces of its GLB file. The first download and the frame time
         // stay the limits (design 4.5).
         expect(mesh.positions.length / 9).toBeLessThanOrEqual(
-          bodyRig ? BODY_TRIANGLE_BUDGET : 2600,
+          bodyRig ? bodyBudget(species.body).triangles : 2600,
         );
       });
 

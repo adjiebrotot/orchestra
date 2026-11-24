@@ -287,8 +287,8 @@ export function loadBodies(names?: readonly BodyName[]): Promise<void>;
 export function castBodies(score: Score): BodyName[];
 ```
 
-Each packed mesh has a gzip budget (`BODY_MESH_GZIP_BUDGET` of `tools/body-budgets.ts`), and
-the bodies of the default demo count against the limit. `packBodyMesh()` writes one stream for
+Each packed mesh has a gzip budget (`bodyBudget()` of `tools/body-budgets.ts`, 4.4), and the
+bodies of the default demo count against the limit. `pnpm body-module` stops above the budget. `packBodyMesh()` writes one stream for
 each kind of number, so that gzip finds the repeats.
 
 The texture points of a body with a color map (4.5) are in its module, so they count. An atlas of

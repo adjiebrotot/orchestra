@@ -43,6 +43,7 @@ import type {
   BodyVertex,
 } from '../src/models/body-format.ts';
 import type { Quat, Vec3 } from '../src/models/tuples.ts';
+import { bodyBudget, gzipSize } from './body-budgets.ts';
 import { ROOT, sha256 } from './ref-tree.ts';
 import { paletteMap } from './body-palette.ts';
 import type { PaletteMap } from './body-palette.ts';
@@ -3783,8 +3784,40 @@ async function readBodyGlb(file: string, animal: string): Promise<Buffer> {
 }
 
 /**
+ * Stops a body above its budget (`bodyBudget()` of `tools/body-budgets.ts`, design 4.4, 7.2).
+ *
+ * @param animal The id of the animal.
+ * @param body The body.
+ * @throws Error if the mesh has more triangles than the budget, or a larger gzip size.
+ */
+function checkBudget(animal: string, body: Body): void {
+  const budget = bodyBudget(animal);
+  const triangles = unpackBodyMesh(body.mesh).corners.length / 3;
+  const meshGzip = gzipSize(body.mesh);
+
+  const faults: string[] = [];
+  if (triangles > budget.triangles) {
+    faults.push(`${String(triangles)} triangles (budget ${String(budget.triangles)})`);
+  }
+  if (meshGzip > budget.meshGzip) {
+    faults.push(
+      `a mesh of ${String(meshGzip)} bytes after gzip (budget ${String(budget.meshGzip)})`,
+    );
+  }
+  if (faults.length > 0) {
+    throw new Error(
+      `The body ${animal} is above its budget: ${faults.join(' and ')}. The module stays as it was. Make the mesh smaller, or change the budget in tools/body-budgets.ts with its reason.`,
+    );
+  }
+  console.log(
+    `Budget: ${String(triangles)} of ${String(budget.triangles)} triangles, ${String(meshGzip)} of ${String(budget.meshGzip)} bytes of the mesh after gzip.`,
+  );
+}
+
+/**
  * Writes the module of a body from its GLB file: `node tools/body-module.ts <animal>`
- * (design 4.4). The GLB file is `glb` of the settings of the animal. Then it writes the module of
+ * (design 4.4). The GLB file is `glb` of the settings of the animal. It stops with no write above
+ * the budget of the body ({@link checkBudget}). Then it writes the module of
  * the heights of all bodies ({@link bodyHeightsModule}). With `--heights`, it writes only the
  * module of the heights, from the modules of the bodies. With `--inspect`, it writes no file, and
  * it prints the facts of the GLB file that a new body needs. `--inspect --glb <file>`
@@ -3829,6 +3862,7 @@ async function main(): Promise<void> {
     source,
     settings,
   );
+  checkBudget(animal, body);
   await mkdir(BODY_DIR, { recursive: true });
   const out = join(BODY_DIR, `${animal}.ts`);
   await writeBodyModule(out, animal, settings.constant, body);

@@ -250,10 +250,12 @@ each vertex and each joint by one rule, and a run gives the same bytes again. Th
 - **Intake spec.** A new mesh comes with its arms apart from the trunk and with clean quad rings,
   as the table below gives, so that the rig keeps its faces and adds only the arm segments and the
   weights.
-- **Triangle budget.** The budget of a body allows round forms, such as a round tube for
-  each arm (`BODY_TRIANGLE_BUDGET`, `BODY_MESH_GZIP_BUDGET` of `tools/body-budgets.ts`).
-  The first download of 1 MB and the frame time of 9.7 stay the limits. The whole scene has no
-  triangle limit of its own.
+- **Triangle budget.** The budget of a body (`BODY_BUDGET` of `tools/body-budgets.ts`) gives the
+  most triangles and the largest gzip size of the packed mesh, a little above the largest Tripo
+  body. `pnpm body-module` stops above it and writes no module. The rhino has a budget of its own
+  (`BODY_BUDGET_EXCEPTIONS`), because its Tripo source has about 1.6 times the faces of the
+  other sources. The first download of 1 MB and the frame time of 9.7 stay the limits. The whole
+  scene has no triangle limit of its own.
 - **Licenses.** The project author made the meshes with Meshy or Tripo on a paid plan, and holds
   their rights. The files of `assets/models/` and `src/models/bodies/` are under CC BY-NC 4.0 (the
   `README.md` of the repository), with no entry in the third-party license file (7.3).
@@ -274,7 +276,7 @@ each vertex and each joint by one rule, and a run gives the same bytes again. Th
 | Limb rings | Each arm and leg is a quad tube. Its rings have 16 vertices, stand at a right angle to the bone, and lie about 0.45 to 0.5 radii apart. | Short arm segments keep each turn step small, and close rings keep the faces between them from a spiral fold. A ring of fewer vertices shows a flat side when the arm twists. |
 | Joint rings | At least 3 rings within one radius of each elbow and knee, and 2 of each wrist. | The helper bone of a joint spans these rings, so that the bend spreads over several faces. |
 | Color edges | Each color edge of the texture lies on a ring or another edge, and no arm face crosses one. | Each face takes one color, so a face across a color edge gives a saw-tooth edge. |
-| Faces | Most of the triangles in quads, and at most `BODY_TRIANGLE_BUDGET` triangles. | A triangle stops an edge ring. The budget keeps the download and the frame time. |
+| Faces | Most of the triangles in quads, and at most the triangles of `BODY_BUDGET` after the rig. | A triangle stops an edge ring. The budget keeps the download and the frame time. |
 
 A GLB file holds only triangles. The glTF exporter writes the two triangles of a quad one after
 the other, so the simple route joins each such pair into a quad again (`join_quads()` of
