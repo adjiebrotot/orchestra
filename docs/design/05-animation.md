@@ -534,8 +534,8 @@ The rest of each family:
 - **Loudness.** The size of a gesture comes from the velocity, CC 7, and CC 11 at the note start
   (`pose/loudness.ts`), from `Score.synthEvents`, so the sound and the gestures use the same
   events. The players take the loudness stretched to the dynamics of the score
-  (`stretchLoudness()`): the 5th percentile of the notes becomes 0, and the 95th percentile
-  becomes 1 (`LOUDNESS_RANGE`). A gesture is `0.6 + 0.6 × loudness` times the seeded amplitude
+  (`stretchLoudness()`): the percentile `LOUDNESS_RANGE.low` of the notes becomes 0, and the
+  percentile `high` becomes 1. A gesture is `0.6 + 0.6 × loudness` times the seeded amplitude
   (`gestureSize()`), so its largest size stays 1.2. Reason: the raw loudness of most demos stays
   between about 0.2 and 0.7, so the dynamics changed a gesture by less than the seeded amplitude
   of a player. A score with nearly one loudness (`LOUDNESS_RANGE.minSpread`) keeps the raw values.
