@@ -482,8 +482,10 @@ const BASE_BODY_INSTRUMENTS: ReadonlySet<InstrumentId> = new Set<InstrumentId>([
 ]);
 
 /**
- * The states that `poseAt()` writes for each player. Each call of `poseAt()` makes them one time,
- * so that the players share them.
+ * The states that `poseAt()` writes for each player. One module object holds them, so that a
+ * frame makes no new objects. Each call writes each field before it reads it, so the object holds
+ * no state from one call to the next: `poseAt()` writes the inputs of the frame first, and the
+ * functions of the note layer write each state of an animal before its pose reads it.
  */
 interface FrameScratch {
   /** The frames of the root, the hips, the spine, and the chest of the current animal. */
@@ -510,14 +512,14 @@ interface FrameScratch {
   /** The point of the baton at the start of the final chord (design 5.4). */
   readonly chordPoint: BatonState;
   /** The audibility of the seats and the wall clock time, for the cues of the conductor. */
-  readonly audibility: readonly (SeatAudibility | undefined)[];
-  readonly wallTime: number;
+  audibility: readonly (SeatAudibility | undefined)[];
+  wallTime: number;
   /** The count-in of the last play, or `NO_COUNT_IN` after a seek during play (5.2, 5.4). */
-  readonly countIn: CountIn;
+  countIn: CountIn;
   /** The song time of the frame, for the preparatory beat of a count-in after a pause. */
-  readonly songTime: number;
+  songTime: number;
   /** The play state, for the motion of the conductor at the song end. */
-  readonly transport: Transport;
+  transport: Transport;
   /** The motion of the conductor at the song end (design 5.4). */
   readonly end: EndMotion;
   /**
@@ -526,6 +528,90 @@ interface FrameScratch {
    */
   leaderNod: number;
 }
+
+/** The transport of {@link FRAME} before the first call: the rest pose. Each call replaces it. */
+const NO_TRANSPORT: Transport = {
+  playing: false,
+  changedAtWall: null,
+  before: null,
+  startSec: 0,
+  seekStart: false,
+  endedAtSong: false,
+  holdSec: 0,
+  leadSec: 0,
+};
+
+/** The audibility of {@link FRAME} between two calls, so that it keeps no array of a caller. */
+const NO_SEATS: readonly (SeatAudibility | undefined)[] = [];
+
+/**
+ * Makes the states of a frame for {@link FRAME}.
+ *
+ * @returns The states, with the rest values.
+ */
+function createFrameScratch(): FrameScratch {
+  const root = createFrame();
+  const chest = createFrame();
+  return {
+    chain: [root, createFrame(), createFrame(), chest],
+    torso: { root, chest },
+    idle: createIdleState(),
+    planned: { weight: 0, blink: 0 },
+    idleBefore: createIdleState(),
+    plannedBefore: { weight: 0, blink: 0 },
+    body: {
+      sway: 0,
+      swayStep: 0,
+      lean: 0,
+      slouch: 0,
+      look: 1,
+      peek: 0,
+      lift: 0,
+      twist: 0,
+      turn: 0,
+      headTurn: 0,
+      nod: 0,
+      nodHead: 0,
+      roll: 0,
+      upright: 0,
+    },
+    bow: createBowState(),
+    wind: createWindState(),
+    hands: { left: createHandState(), right: createHandState() },
+    choir: createChoirState(),
+    strikes: {
+      left: createStrikeState(),
+      right: createStrikeState(),
+      damp: createDampState(),
+      ring: createDampState(),
+      swap: createSwitchState(),
+      small: createSmallState(),
+    },
+    conductor: {
+      baton: { x: 0, y: 0 },
+      cue: createCueState(),
+      ready: 0,
+      left: createLeftHandState(),
+      lean: 0,
+      drop: 0,
+      climax: 0,
+      shrug: 0,
+      shift: 0,
+    },
+    expression: createExpressionState(),
+    chordPoint: { x: 0, y: 0 },
+    audibility: NO_SEATS,
+    wallTime: 0,
+    countIn: NO_COUNT_IN,
+    songTime: 0,
+    transport: NO_TRANSPORT,
+    end: createEndMotion(),
+    leaderNod: 0,
+  };
+}
+
+/** The states of the frame that each call of `poseAt()` writes before it reads them. */
+const FRAME = createFrameScratch();
 
 /**
  * Calculates the pose of one animal.
@@ -925,64 +1011,14 @@ export function poseAt(
   out: ScenePoseBuffer = createScenePose(plan),
   needed: Uint8Array | null = null,
 ): ScenePose {
-  const root = createFrame();
-  const chest = createFrame();
-  const scratch: FrameScratch = {
-    chain: [root, createFrame(), createFrame(), chest],
-    torso: { root, chest },
-    idle: createIdleState(),
-    planned: { weight: 0, blink: 0 },
-    idleBefore: createIdleState(),
-    plannedBefore: { weight: 0, blink: 0 },
-    body: {
-      sway: 0,
-      swayStep: 0,
-      lean: 0,
-      slouch: 0,
-      look: 1,
-      peek: 0,
-      lift: 0,
-      twist: 0,
-      turn: 0,
-      headTurn: 0,
-      nod: 0,
-      nodHead: 0,
-      roll: 0,
-      upright: 0,
-    },
-    bow: createBowState(),
-    wind: createWindState(),
-    hands: { left: createHandState(), right: createHandState() },
-    choir: createChoirState(),
-    strikes: {
-      left: createStrikeState(),
-      right: createStrikeState(),
-      damp: createDampState(),
-      ring: createDampState(),
-      swap: createSwitchState(),
-      small: createSmallState(),
-    },
-    conductor: {
-      baton: { x: 0, y: 0 },
-      cue: createCueState(),
-      ready: 0,
-      left: createLeftHandState(),
-      lean: 0,
-      drop: 0,
-      climax: 0,
-      shrug: 0,
-      shift: 0,
-    },
-    expression: createExpressionState(),
-    chordPoint: { x: 0, y: 0 },
-    audibility,
-    wallTime,
-    countIn: transport.seekStart ? NO_COUNT_IN : countInAt(plan.beats, transport.startSec),
-    songTime,
-    transport,
-    end: createEndMotion(),
-    leaderNod: 0,
-  };
+  // The inputs of the frame come first, so that no value of the last call stays.
+  const scratch = FRAME;
+  scratch.audibility = audibility;
+  scratch.wallTime = wallTime;
+  scratch.countIn = transport.seekStart ? NO_COUNT_IN : countInAt(plan.beats, transport.startSec);
+  scratch.songTime = songTime;
+  scratch.transport = transport;
+  scratch.leaderNod = 0;
   // In the count-in after a pause, the note layers hold the pause point (design 5.2).
   const noteTime = noteLayerTime(scratch.countIn, songTime);
   for (let i = 0; i < plan.players.length; i++) {
@@ -1011,5 +1047,7 @@ export function poseAt(
       out.conductor,
     );
   }
+  scratch.audibility = NO_SEATS;
+  scratch.transport = NO_TRANSPORT;
   return out;
 }
