@@ -3777,7 +3777,7 @@ export function bodyGlbPath(animal: string, settings?: AnimalEntry): string {
 async function readBodyGlb(file: string, animal: string): Promise<Buffer> {
   if (!existsSync(file)) {
     throw new Error(
-      `The GLB file ${relative(ROOT, file)} does not exist. Build it with: pnpm rig-mesh ${animal}`,
+      `The GLB file ${relative(ROOT, file)} does not exist. Build it with: pnpm hand-chain ${animal}`,
     );
   }
   return readFile(file);
