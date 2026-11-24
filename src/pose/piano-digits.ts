@@ -2,7 +2,9 @@ import { MathUtils } from 'three';
 
 import type { HandNote } from './hand-notes.ts';
 import type { PianoFingering } from './piano-fingering.ts';
-import { smoothstep } from '../math.ts';
+import { PIANO } from '../models/instruments/piano.ts';
+import { clamp01, smoothstep } from '../math.ts';
+import { KEY_STRIKE_START, keyPressSec, keyStrike } from './piano-keys.ts';
 import { lastAtOrBefore } from './blend.ts';
 
 /** The number of claws of a paw: the digits 1 (the thumb side) to 5. */
@@ -44,6 +46,17 @@ const DIGIT_MOTION = {
   lift: [14, 12.5, 12.5, 11.6, 12.3].map((deg) => deg * MathUtils.DEG2RAD),
   /** The share that the lift grows from 2 notes/s up to {@link DIGIT_MOTION.fastRate} [39]. */
   liftGrowth: 0.3,
+  /**
+   * The share of the lift of a note of loudness 0. The lift grows to the full lift at loudness
+   * 1, as louder notes fall from a greater height. No source gives the share.
+   */
+  liftSoft: 0.5,
+  /**
+   * The turn of a claw through the key dip, in radians: the dip of a white key
+   * (`PIANO.keyDip`) over a claw of about 3 cm. The claw tip meets the key top at the press bend
+   * less this turn.
+   */
+  keyTravel: PIANO.keyDip / 0.03,
   /** The rate of the notes of a hand, in notes/s, at and above which the overlap starts [40]. */
   fastRate: 8,
   /** The time of the drop from the lift to the key bed at a slow tempo, in seconds. */
@@ -61,9 +74,9 @@ const DIGIT_MOTION = {
    */
   stayDownSec: 0.03,
   /**
-   * The largest mean speed of a drop, in radians per second. The eased drop is about 1.5 times
-   * faster at its middle, so a claw turns less than about 1,000° per second. A short drop takes
-   * a smaller lift.
+   * The largest mean speed of a drop, in radians per second. A short drop takes a smaller lift.
+   * The strike curve is fastest at the key bed, where the claw follows its key ({@link dropBend}):
+   * a claw turns at most about 950° per second at a slow tempo.
    */
   dropSpeed: 650 * MathUtils.DEG2RAD,
   /**
@@ -83,6 +96,8 @@ interface DigitPresses {
   readonly ends: Float64Array;
   /** The bend at the start of the drop, in radians: the lift, or less after a short gap. */
   readonly froms: Float64Array;
+  /** The press time of the key of each press, from the touch to the key bottom (`keyPressSec()`). */
+  readonly keySecs: Float64Array;
 }
 
 /** The presses of the five claws of one paw (design 5.3). */
@@ -95,7 +110,9 @@ export interface DigitTrack {
  * hand note is a press of the claw of its finger. The drop takes {@link DIGIT_MOTION.dropSec}, or
  * a share of the time from the note before at {@link DIGIT_MOTION.fastRate} notes/s and faster,
  * so that the claw starts down before the last key reaches the key bed. The lift grows with the
- * rate of the notes.
+ * rate of the notes and with the loudness ({@link DIGIT_MOTION.liftSoft}), within the largest
+ * mean speed of the drop. Each press keeps the press time of its key, so that the claw and the
+ * key take the same strike curve ({@link dropBend}).
  *
  * @param notes The notes of the hand, sorted by start.
  * @param fingering The fingering of the hand.
@@ -103,7 +120,12 @@ export interface DigitTrack {
  */
 export function buildDigitTrack(notes: readonly HandNote[], fingering: PianoFingering): DigitTrack {
   const m = DIGIT_MOTION;
-  const rows: [number, number, number, number][][] = Array.from({ length: DIGIT_COUNT }, () => []);
+  const rows: [number, number, number, number, number][][] = Array.from(
+    { length: DIGIT_COUNT },
+    () => [],
+  );
+  // The last press of each key, as the key track counts a repeat.
+  const lastPress = new Map<number, number>();
   let before = Number.NEGATIVE_INFINITY;
   for (const [i, note] of notes.entries()) {
     const from = fingering.first[i] ?? 0;
@@ -115,14 +137,24 @@ export function buildDigitTrack(notes: readonly HandNote[], fingering: PianoFing
     before = note.start;
     const rate = gap > 0 ? 1 / gap : 0;
     const growth = 1 + m.liftGrowth * MathUtils.clamp((rate - 2) / (m.fastRate - 2), 0, 1);
+    const loud = m.liftSoft + (1 - m.liftSoft) * clamp01(note.loudness);
     const drop = rate >= m.fastRate ? m.fastDrop * gap : Math.min(m.dropSec, gap);
     for (let j = from; j < to; j++) {
       const finger = MathUtils.clamp(fingering.fingers[j] ?? 3, 1, DIGIT_COUNT) - 1;
       const lift = Math.min(
-        (m.lift[finger] ?? 0) * growth,
+        (m.lift[finger] ?? 0) * growth * loud,
         Math.max(0, drop * m.dropSpeed - m.press),
       );
-      rows[finger]?.push([note.start - drop, note.start, Math.max(note.end, note.start), lift]);
+      const key = fingering.keys[j] ?? 0;
+      const keySec = keyPressSec(note.start - (lastPress.get(key) ?? Number.NEGATIVE_INFINITY));
+      lastPress.set(key, note.start);
+      rows[finger]?.push([
+        note.start - drop,
+        note.start,
+        Math.max(note.end, note.start),
+        lift,
+        keySec,
+      ]);
     }
   }
   return {
@@ -139,9 +171,47 @@ export function buildDigitTrack(notes: readonly HandNote[], fingering: PianoFing
         starts: Float64Array.from(presses, (p) => p[1]),
         ends: Float64Array.from(presses, (p) => p[2]),
         froms,
+        keySecs: Float64Array.from(presses, (p) => p[4]),
       };
     }),
   };
+}
+
+/**
+ * Gives the bend of a claw in its drop to the key bed (design 5.3): one strike curve, so that the
+ * claw and its key reach the key bottom together at their full speed. The claw eases out of its
+ * lift and meets the key top ({@link DIGIT_MOTION.keyTravel} above the press) with the speed at
+ * which the key starts ({@link KEY_STRIKE_START}). For the press time of the key, it follows the
+ * key on its strike curve ({@link keyStrike}). A claw that starts on the key top or lower, or a
+ * drop with only the press time, takes the strike curve for the whole drop.
+ *
+ * @param from The bend at the start of the drop, in radians.
+ * @param down The start of the drop.
+ * @param start The note start: the claw is at the key bed.
+ * @param keySec The press time of the key, in seconds.
+ * @param time The song time, from `down` to `start`.
+ * @returns The bend, in radians.
+ */
+function dropBend(from: number, down: number, start: number, keySec: number, time: number): number {
+  const m = DIGIT_MOTION;
+  if (start <= down) {
+    return m.press;
+  }
+  const top = m.press - m.keyTravel;
+  const press = Math.min(keySec, start - down);
+  const touch = start - press;
+  if (from >= top || touch <= down || press <= 0) {
+    return from + (m.press - from) * keyStrike((time - down) / (start - down));
+  }
+  if (time >= touch) {
+    return top + (m.press - top) * keyStrike((time - touch) / press);
+  }
+  // A cubic Hermite step from no speed to the speed of the key at the touch, at most 3 times its
+  // mean speed, so that it does not overshoot.
+  const free = touch - down;
+  const y = clamp01((time - down) / free);
+  const speed = Math.min(3, (KEY_STRIKE_START * m.keyTravel * free) / (press * (top - from)));
+  return from + (top - from) * y * y * (3 - 2 * y + speed * (y - 1));
 }
 
 /**
@@ -158,7 +228,8 @@ function ramp(from: number, to: number, time: number): number {
 
 /**
  * Gives the bend of one claw at a song time (design 5.3). The claw drops from its lift to the key
- * bed at the note start and stays down until the note end, then comes back to the rest bend. Before
+ * bed at the note start on the strike curve of its key ({@link dropBend}), and stays down until
+ * the note end, then comes back to the rest bend. Before
  * its next press, it lifts over {@link DIGIT_MOTION.liftSec}, but not before the end of its last
  * press. A claw with no press near the time keeps the rest bend.
  *
@@ -177,7 +248,7 @@ function digitBendAt(presses: DigitPresses, time: number): number {
     end = presses.ends[i] ?? 0;
     const lift = presses.froms[i] ?? m.rest;
     if (time < start) {
-      bend = lift + (m.press - lift) * ramp(down, start, time);
+      bend = dropBend(lift, down, start, presses.keySecs[i] ?? 0, time);
     } else if (time <= end) {
       bend = m.press;
     } else {

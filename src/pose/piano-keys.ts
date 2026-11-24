@@ -2,7 +2,7 @@ import { PIANO } from '../models/instruments/piano.ts';
 import type { PlayerNote } from '../score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { CHORD_SEC } from './note-groups.ts';
-import { smoothstep } from '../math.ts';
+import { clamp01, smoothstep } from '../math.ts';
 
 /** The number of keys of the piano, from A0 to C8. */
 export const PIANO_KEY_COUNT = PIANO.keys[1] - PIANO.keys[0] + 1;
@@ -20,6 +20,38 @@ const KEY_MOTION = {
    */
   repeatShare: 0.5,
 } as const;
+
+/**
+ * The speed of {@link keyStrike} at the touch, as a part of its mean speed: the claw meets the key
+ * top with this speed, and the key goes on with it.
+ */
+export const KEY_STRIKE_START = 0.5;
+
+/**
+ * Gives the share of the key dip at a share of the press time (design 5.3): the strike curve of a
+ * key and of the claw on it, `u (1 + u) / 2`. The key starts with
+ * {@link KEY_STRIKE_START} of its mean speed, as the claw meets it, and reaches the key bottom at
+ * 1.5 times its mean speed, as the paw strikes it.
+ *
+ * @param share The share of the press time, clamped to 0 to 1.
+ * @returns The share of the key dip, from 0 to 1.
+ */
+export function keyStrike(share: number): number {
+  const u = clamp01(share);
+  return u * (KEY_STRIKE_START + (1 - KEY_STRIKE_START) * u);
+}
+
+/**
+ * Gives the press time of a key, from the touch to the key bottom (design 5.3): at most
+ * {@link KEY_MOTION.pressSec}, and at most {@link KEY_MOTION.repeatShare} of the time from the
+ * press before of the same key.
+ *
+ * @param gapBefore The time from the start of the press before of the key, in seconds.
+ * @returns The press time, in seconds.
+ */
+export function keyPressSec(gapBefore: number): number {
+  return Math.min(KEY_MOTION.pressSec, KEY_MOTION.repeatShare * gapBefore);
+}
 
 /**
  * The presses of the piano keys of one player (design 5.3). Each press has four times: the key
@@ -110,9 +142,9 @@ export function buildKeyTrack(notes: readonly PlayerNote[]): KeyTrack {
       const next = own[i + 1];
       const gapBefore = before ? press.start - before.start : Infinity;
       const gapAfter = next ? next.start - press.start : Infinity;
-      const pressSec = Math.min(m.pressSec, m.repeatShare * gapBefore);
+      const pressSec = keyPressSec(gapBefore);
       const releaseSec = Math.min(m.releaseSec, m.repeatShare * gapAfter);
-      const nextPressSec = Math.min(m.pressSec, m.repeatShare * gapAfter);
+      const nextPressSec = keyPressSec(gapAfter);
       const latestUp = next ? next.start - nextPressSec - releaseSec : Infinity;
       const upStart = Math.max(press.start, Math.min(press.end, latestUp));
       downStarts[j] = press.start - pressSec;
@@ -128,9 +160,9 @@ export function buildKeyTrack(notes: readonly PlayerNote[]): KeyTrack {
 
 /**
  * Calculates the press level of each piano key at a song time (design 5.3): a pure function of
- * the track and the time, with no state between frames. A key goes down with a rising speed, and
- * reaches the key bottom at its full speed at the note start, as the paw strikes it. It comes up
- * with an eased start and stop.
+ * the track and the time, with no state between frames. A key goes down on the strike curve
+ * ({@link keyStrike}) with a rising speed, and reaches the key bottom at its full speed at the
+ * note start, together with the claw on it. It comes up with an eased start and stop.
  *
  * @param track The key track of the player.
  * @param time The song time of the note layer, in seconds.
@@ -153,8 +185,7 @@ export function keyLevelsAt(track: KeyTrack, time: number, out: Float32Array): v
     ) {
       out[k] = 0;
     } else if (time < downEnd) {
-      const share = (time - downStart) / (downEnd - downStart);
-      out[k] = share * share;
+      out[k] = keyStrike((time - downStart) / (downEnd - downStart));
     } else if (time < upStart) {
       out[k] = 1;
     } else {

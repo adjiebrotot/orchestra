@@ -1214,7 +1214,14 @@ The rest of each family:
   turns each digit bone around the curl axis of its paw, from -18° (up) to 20° (down). Reason:
   the claw is about 3 cm long in the app, so a larger bend tears the joined claw bases. A short
   drop takes a smaller lift, and a claw with no gap after its last press stays down, so that no
-  claw turns faster than about 1,000° per second. In the rest pose, the claws bend up a little
+  claw turns faster than about 1,000° per second. The lift also grows with the loudness, from
+  `DIGIT_MOTION.liftSoft` of it at loudness 0, as louder notes fall from a greater height. The
+  claw and its key take one strike curve (`keyStrike()` of `pose/piano-keys.ts`, `dropBend()`):
+  the claw eases out of its lift, meets the key top `DIGIT_MOTION.keyTravel` above the press bend
+  with the start speed of the key (`KEY_STRIKE_START`), and follows the key for its press time.
+  Both reach the key bottom together at their full speed. Reason: the claw slowed to the key bed
+  on a smooth step while the key went down at its full speed, so the key fell away under the
+  claw. In the rest pose, the claws bend up a little
   (`DIGIT_MOTION.lap`), and they blend to the bends of the play in the lift. The lap bend is gone
   early in the lift (`DIGIT_MOTION.lapFade`), when the paw leaves the belly. Reason: with straight
   claws, the claw tips go into the round belly at rest. With the lap bend over the whole lift, they

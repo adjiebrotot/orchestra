@@ -322,7 +322,9 @@ The app follows these facts:
 - **The claws (section 9.3).** Each paw has a digit bone for each claw. The claw of each key
   drops to the key bed at the note start and stays down while the key is held
   (`digitBendsAt()` of `src/pose/piano-digits.ts`). Before its strike, the next claw lifts
-  (`DIGIT_MOTION.lift`): the thumb most and the ring claw least, and more at a faster rate. From
+  (`DIGIT_MOTION.lift`): the thumb most and the ring claw least, more at a faster rate, and more
+  for a louder note (`DIGIT_MOTION.liftSoft`). The claw and its key take one strike curve
+  (`keyStrike()`), so they reach the key bed together at their full speed. From
   8 notes/s, the next claw starts down before the last key reaches the key bed. The other claws
   rest a little up, so the pressing claw shows. Each claw next to a pressing claw follows a small
   part of its press (`DIGIT_MOTION.spill`), as little of the motion of a striking finger goes into
