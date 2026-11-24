@@ -1503,3 +1503,179 @@ def build_rig(rm):
     sa.set_world_turns(rig, turns, sa.pose_worlds(rig), key_frame=1)
     log('rig: palms', rig['palm'].to_dict(), 'hinges', rig['hinges'].to_dict())
     return rig
+
+
+def lid_frames(body):
+    """The frame of each eye in the Blender axes: the middle c and radius r of the sphere of the
+    ball, the open eye g (the mean direction of the ball points that a ray from outside the head
+    reaches), u (+Z made square to g), and the hinge h = u x g. Also the BVH of the head surface
+    (no eye, no loose part) and the ball faces of each side."""
+    from mathutils.bvhtree import BVHTree
+
+    me = body.data
+    eye = np.zeros(len(me.polygons), bool)
+    me.attributes['eye'].data.foreach_get('value', eye)
+    loose = set(loose_vertices(me))
+    co = np.array([v.co[:] for v in me.vertices])
+    head = [p.vertices[:] for p in me.polygons if not eye[p.index] and p.vertices[0] not in loose]
+    bvh = BVHTree.FromPolygons([tuple(v) for v in co], head)
+    out = {}
+    for side, sign in (('L', 1.0), ('R', -1.0)):
+        faces = [p.index for p in me.polygons if eye[p.index] and sign * co[p.vertices[0], 0] > 0]
+        ids = sorted({v for f in faces for v in me.polygons[f].vertices})
+        q = co[ids]
+        fit = np.linalg.lstsq(np.c_[2 * q, np.ones(len(q))], (q**2).sum(1), rcond=None)[0]
+        c = fit[:3]
+        r = float(np.sqrt(fit[3] + c @ c))
+        seen = []
+        # The ball of the fox has few vertices in its small opening, so the samples are the
+        # corners, the face middles, and the edge middles of the ball faces.
+        samples = [q]
+        for f_ in faces:
+            pts = co[list(me.polygons[f_].vertices)]
+            samples.append(pts.mean(0)[None])
+            samples.append((pts + np.roll(pts, 1, axis=0)) / 2)
+        for v in np.vstack(samples):
+            d = (v - c) / np.linalg.norm(v - c)
+            hit = bvh.ray_cast(Vector((v + 1e-4 * d).tolist()), Vector(d.tolist()), 1.0)
+            if hit[0] is None:
+                seen.append(d)
+        g = np.mean(seen, axis=0)
+        g /= np.linalg.norm(g)
+        u = np.array([0.0, 0.0, 1.0]) - g[2] * g
+        u /= np.linalg.norm(u)
+        h = np.cross(u, g)
+        seen = np.array(seen)
+        psi = np.degrees(np.arctan2(seen @ u, seen @ g))
+        lam = np.degrees(np.arcsin(np.clip(seen @ h, -1, 1)))
+        out[side] = dict(
+            c=c,
+            r=r,
+            g=g,
+            u=u,
+            h=h,
+            faces=faces,
+            psi=(psi.min(), psi.max()),
+            lam=(lam.min(), lam.max()),
+            seen=len(seen),
+            balls=len(q),
+        )
+    return out, bvh
+
+
+def arm_row(x, R):
+    ctl = np.array(R['control'])
+    clav, elbow, wrist = (float(np.interp(x, ctl[:, 0], ctl[:, k])) for k in (1, 2, 3))
+    rest = 1 - clav - elbow - wrist
+    row = {
+        n: w * rest for n, w in segments(x, 'upper_arm' if x < R['elbow'] else 'forearm', R).items()
+    }
+    for name, w in (('clavicle', clav), ('elbow', elbow), ('wrist', wrist)):
+        if w > 0:
+            row[name] = w
+    return row
+
+
+def paw_size(body):
+    """Scales the front paws with the edit `paw` of redits.py (the edits of params.json with
+    `after`). The step comes after the automatic weights and before the exact rows, so the
+    automatic weights stay those of the mesh with the paws of the source, and the wrist and
+    knuckle rows take the edited paw and the knuckle joint of the config (moved by the same edit)."""
+    edits = [e for e in P.get('edits', []) if 'after' in e]
+    if not edits:
+        return
+    me = body.data
+    S = body_points(me)
+    T = ce.map_points(S, dict(P, edits=edits))
+    set_body_points(me, T)
+    move = np.linalg.norm(T - S, axis=1)
+    for sign, side in ((1, 'L'), (-1, 'R')):
+        moved = (move > 1e-6) & (sign * S[:, 0] > 0)
+        log(
+            f'paw size {side}: {int(moved.sum())} vertices move, largest {move[moved].max():.4f}, '
+            f'lowest moved |x| {np.abs(S[moved, 0]).min():.4f}, tip |x| {np.abs(S[:, 0]).max():.4f} -> {np.abs(T[:, 0]).max():.4f}'
+        )
+
+
+def face_rows(body):
+    """Face rows (faceRows of the params): each vertex above faceRows.y with a head share keeps
+    its ear shares and gives each other share to head. Bone heat gave the chin and the snout disc
+    shares of the clavicles and the neck (the head hangs over the shoulders), so the face moved
+    with the shoulders, and body-module found no snout vertex with the row head 1."""
+    rule = P.get('faceRows')
+    if not rule:
+        return
+    me = body.data
+    S = body_points(me)
+    names = {g.index: g.name for g in body.vertex_groups}
+    count = 0
+    for v in me.vertices:
+        if S[v.index, 1] <= rule['y']:
+            continue
+        row = {names[g.group]: g.weight for g in v.groups if g.weight > 0}
+        if row.get('head', 0.0) <= 0 or set(row) <= {'head', 'ear_L', 'ear_R'}:
+            continue
+        new = {k: w for k, w in row.items() if k in ('ear_L', 'ear_R')}
+        new['head'] = sum(w for k, w in row.items() if k not in new)
+        sa.set_weight_row(body, v.index, new)
+        count += 1
+    log(f'face rows: {count} vertices above y {rule["y"]}')
+
+
+def sit_key(body, rig):
+    """The key `bind_sit`: puts the underside of the haunch behind the hip joints onto the plane of
+    the thigh underside, so that the haunch rests on the seat (`sit_move()` of
+    tools/blender/bind_edit.py with the rule `sit` of the params). The log gives each moved vertex
+    with its move on z, in units."""
+    import bind_edit as be
+
+    restore = be.pose_bind(body, rig)
+    move, facts = be.sit_move(body, rig, P['sit'])
+    count = be.add_bind_move(body, rig, move, 'bind_sit')
+    restore()
+    moved = np.nonzero(move[:, 2])[0]
+    log(
+        f'sit key: {count} vertices move, down at most {-move[:, 2].min():.4f}; hip y '
+        f'{facts["hipY"]:.4f}, thigh plane z {facts["plane"]:.4f}, back y {facts["back"]:.4f}, '
+        f'lowest point over the seat z {facts["lowBefore"]:.4f} to {facts["lowAfter"]:.4f}'
+    )
+    log('sit moves:', ' '.join(f'{i}:{move[i, 2]:.4f}' for i in moved))
+
+
+def point_edits(body):
+    me = body.data
+    S = body_points(me)
+    tail = np.zeros(len(S), bool)
+    tail[tail_vertices(me)] = True
+    roots = part_roots(me)
+    count = np.bincount(roots)
+    eye_side = np.zeros(len(S))
+    for r in np.unique(roots[count[roots] < 100]):
+        ids = roots == r
+        eye_side[ids] = np.sign(S[ids, 0].mean())
+    part = np.where(count[roots] < 100, roots, -1)
+    T = ce.map_points(S, P, tail, eye_side, part)
+    set_body_points(me, T)
+    log(
+        'point edits',
+        [e['kind'] for e in P.get('edits', [])],
+        'largest move',
+        round(float(np.linalg.norm(T - S, axis=1).max()), 4),
+    )
+
+
+def limb_loops(bm, kind, sign):
+    P_ = np.array([rings.body(v.co) for v in bm.verts])
+    if kind == 'arm':
+        inside = (sign * P_[:, 0] > 0.07) & (P_[:, 1] > 0.55) & (P_[:, 1] < 0.72)
+        axis = (sign, 0, 0)
+    else:
+        me = bpy.data.meshes.new('tmp')
+        bm.to_mesh(me)
+        tail = np.zeros(len(P_), bool)
+        tail[tail_vertices(me)] = True
+        bpy.data.meshes.remove(me)
+        inside = (sign * P_[:, 0] > 0.0) & (P_[:, 1] < 0.45) & (P_[:, 2] > -0.06) & ~tail
+        axis = (0, 1, 0)
+    out, _ = rings.loops_around(bm, inside, axis)
+    return [(abs(a), v) for a, v, closed, _ in out if closed]

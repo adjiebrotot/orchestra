@@ -31,6 +31,7 @@ import make_config as mc  # noqa: E402
 from build_lib import (  # noqa: E402
     CONFIG,
     LOG,
+    arm_row,
     auto_weights,
     band_uvs,
     belly_key,
@@ -48,12 +49,13 @@ from build_lib import (  # noqa: E402
     mouth_rim,
     nose_trim,
     part_roots,
+    paw_size,
     region_colors,
     relax,
     rot,
     round_balls,
-    segments,
     set_body_points,
+    sit_key,
     smile,
     tail_vertices,
     thicken_trunk,
@@ -94,27 +96,6 @@ def point_edits(body):
         '; largest move below y 0.75',
         round(float(move[(S[:, 1] < 0.75) & ~eyeball].max()), 4),
     )
-
-
-def paw_size(body):
-    """Scales the front paws with the edit `paw` of redits.py (the edits of params.json with
-    `after`). The step comes after the automatic weights and before the exact rows, so the
-    automatic weights stay those of the mesh with the paws of the source, and the wrist and
-    knuckle rows take the edited paw and the knuckle joint of the config (moved by the same edit)."""
-    edits = [e for e in P.get('edits', []) if 'after' in e]
-    if not edits:
-        return
-    me = body.data
-    S = body_points(me)
-    T = ce.map_points(S, dict(P, edits=edits))
-    set_body_points(me, T)
-    move = np.linalg.norm(T - S, axis=1)
-    for sign, side in ((1, 'L'), (-1, 'R')):
-        moved = (move > 1e-6) & (sign * S[:, 0] > 0)
-        log(
-            f'paw size {side}: {int(moved.sum())} vertices move, largest {move[moved].max():.4f}, '
-            f'lowest moved |x| {np.abs(S[moved, 0]).min():.4f}, tip |x| {np.abs(S[:, 0]).max():.4f} -> {np.abs(T[:, 0]).max():.4f}'
-        )
 
 
 def limb_loops(bm, kind, sign):
@@ -326,19 +307,6 @@ def own_eyes(body):
             data[f].color = (*lin, 1.0)
     log('own eyes:', len(faces), 'faces,', len(eyes), 'vertices')
     return sorted(eyes)
-
-
-def arm_row(x, R):
-    ctl = np.array(R['control'])
-    clav, elbow, wrist = (float(np.interp(x, ctl[:, 0], ctl[:, k])) for k in (1, 2, 3))
-    rest = 1 - clav - elbow - wrist
-    row = {
-        n: w * rest for n, w in segments(x, 'upper_arm' if x < R['elbow'] else 'forearm', R).items()
-    }
-    for name, w in (('clavicle', clav), ('elbow', elbow), ('wrist', wrist)):
-        if w > 0:
-            row[name] = w
-    return row
 
 
 def exact_rows(body, rig, head_ids):
@@ -752,26 +720,6 @@ def tail_key(body, rig):
         f'root {np.round(root, 4).tolist()}; tube x {T[:, 0].min():.3f} to {T[:, 0].max():.3f}, '
         f'y {T[:, 1].min():.4f} to {T[:, 1].max():.4f}, z {T[:, 2].min():.4f} to {T[:, 2].max():.4f}'
     )
-
-
-def sit_key(body, rig):
-    """The key `bind_sit`: puts the underside of the haunch behind the hip joints onto the plane of
-    the thigh underside, so that the haunch rests on the seat (`sit_move()` of
-    tools/blender/bind_edit.py with the rule `sit` of the params). The log gives each moved vertex
-    with its move on z, in units."""
-    import bind_edit as be
-
-    restore = be.pose_bind(body, rig)
-    move, facts = be.sit_move(body, rig, P['sit'])
-    count = be.add_bind_move(body, rig, move, 'bind_sit')
-    restore()
-    moved = np.nonzero(move[:, 2])[0]
-    log(
-        f'sit key: {count} vertices move, down at most {-move[:, 2].min():.4f}; hip y '
-        f'{facts["hipY"]:.4f}, thigh plane z {facts["plane"]:.4f}, back y {facts["back"]:.4f}, '
-        f'lowest point over the seat z {facts["lowBefore"]:.4f} to {facts["lowAfter"]:.4f}'
-    )
-    log('sit moves:', ' '.join(f'{i}:{move[i, 2]:.4f}' for i in moved))
 
 
 def main():

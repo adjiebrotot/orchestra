@@ -50,6 +50,7 @@ from build_lib import (  # noqa: E402
     mouth_rim,
     nose_trim,
     part_roots,
+    paw_size,
     region_colors,
     relax,
     rot,
@@ -95,27 +96,6 @@ def point_edits(body):
         '; largest move below y 0.75',
         round(float(move[(S[:, 1] < 0.75) & ~eyeball].max()), 4),
     )
-
-
-def paw_size(body):
-    """Scales the front paws with the edit `paw` of redits.py (the edits of params.json with
-    `after`). The step comes after the automatic weights and before the exact rows, so the
-    automatic weights stay those of the mesh with the paws of the source, and the wrist and
-    knuckle rows take the edited paw and the knuckle joint of the config (moved by the same edit)."""
-    edits = [e for e in P.get('edits', []) if 'after' in e]
-    if not edits:
-        return
-    me = body.data
-    S = body_points(me)
-    T = ce.map_points(S, dict(P, edits=edits))
-    set_body_points(me, T)
-    move = np.linalg.norm(T - S, axis=1)
-    for sign, side in ((1, 'L'), (-1, 'R')):
-        moved = (move > 1e-6) & (sign * S[:, 0] > 0)
-        log(
-            f'paw size {side}: {int(moved.sum())} vertices move, largest {move[moved].max():.4f}, '
-            f'lowest moved |x| {np.abs(S[moved, 0]).min():.4f}, tip |x| {np.abs(S[:, 0]).max():.4f} -> {np.abs(T[:, 0]).max():.4f}'
-        )
 
 
 def fill_holes(body):

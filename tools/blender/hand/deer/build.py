@@ -40,9 +40,12 @@ from build_lib import (  # noqa: E402
     color_map,
     drop_small,
     ear_rows,
+    face_rows,
     facts,
     leg_rows,
+    lid_frames,
     lid_inside,
+    limb_loops,
     log,
     loose_vertices,
     lower_lids,
@@ -83,23 +86,6 @@ def point_edits(body):
         'largest move',
         round(float(np.linalg.norm(T - S, axis=1).max()), 4),
     )
-
-
-def limb_loops(bm, kind, sign):
-    P_ = np.array([rings.body(v.co) for v in bm.verts])
-    if kind == 'arm':
-        inside = (sign * P_[:, 0] > 0.07) & (P_[:, 1] > 0.55) & (P_[:, 1] < 0.72)
-        axis = (sign, 0, 0)
-    else:
-        me = bpy.data.meshes.new('tmp')
-        bm.to_mesh(me)
-        tail = np.zeros(len(P_), bool)
-        tail[tail_vertices(me)] = True
-        bpy.data.meshes.remove(me)
-        inside = (sign * P_[:, 0] > 0.0) & (P_[:, 1] < 0.45) & (P_[:, 2] > -0.06) & ~tail
-        axis = (0, 1, 0)
-    out, _ = rings.loops_around(bm, inside, axis)
-    return [(abs(a), v) for a, v, closed, _ in out if closed]
 
 
 def subdivide(body):
@@ -511,89 +497,6 @@ def tail_rows(body, rig):
         f'tail rows: {len(ids)} vertices, {len(root)} root vertices, tip at g {g_tip:.4f}, '
         f'longest g {max(g.values()):.4f}'
     )
-
-
-def face_rows(body):
-    """Face rows (faceRows of the params): each vertex above faceRows.y with a head share keeps
-    its ear shares and gives each other share to head. Bone heat gave the chin and the snout disc
-    shares of the clavicles and the neck (the head hangs over the shoulders), so the face moved
-    with the shoulders, and body-module found no snout vertex with the row head 1."""
-    rule = P.get('faceRows')
-    if not rule:
-        return
-    me = body.data
-    S = body_points(me)
-    names = {g.index: g.name for g in body.vertex_groups}
-    count = 0
-    for v in me.vertices:
-        if S[v.index, 1] <= rule['y']:
-            continue
-        row = {names[g.group]: g.weight for g in v.groups if g.weight > 0}
-        if row.get('head', 0.0) <= 0 or set(row) <= {'head', 'ear_L', 'ear_R'}:
-            continue
-        new = {k: w for k, w in row.items() if k in ('ear_L', 'ear_R')}
-        new['head'] = sum(w for k, w in row.items() if k not in new)
-        sa.set_weight_row(body, v.index, new)
-        count += 1
-    log(f'face rows: {count} vertices above y {rule["y"]}')
-
-
-def lid_frames(body):
-    """The frame of each eye in the Blender axes: the middle c and radius r of the sphere of the
-    ball, the open eye g (the mean direction of the ball points that a ray from outside the head
-    reaches), u (+Z made square to g), and the hinge h = u x g. Also the BVH of the head surface
-    (no eye, no loose part) and the ball faces of each side."""
-    from mathutils.bvhtree import BVHTree
-
-    me = body.data
-    eye = np.zeros(len(me.polygons), bool)
-    me.attributes['eye'].data.foreach_get('value', eye)
-    loose = set(loose_vertices(me))
-    co = np.array([v.co[:] for v in me.vertices])
-    head = [p.vertices[:] for p in me.polygons if not eye[p.index] and p.vertices[0] not in loose]
-    bvh = BVHTree.FromPolygons([tuple(v) for v in co], head)
-    out = {}
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        faces = [p.index for p in me.polygons if eye[p.index] and sign * co[p.vertices[0], 0] > 0]
-        ids = sorted({v for f in faces for v in me.polygons[f].vertices})
-        q = co[ids]
-        fit = np.linalg.lstsq(np.c_[2 * q, np.ones(len(q))], (q**2).sum(1), rcond=None)[0]
-        c = fit[:3]
-        r = float(np.sqrt(fit[3] + c @ c))
-        seen = []
-        # The ball of the fox has few vertices in its small opening, so the samples are the
-        # corners, the face middles, and the edge middles of the ball faces.
-        samples = [q]
-        for f_ in faces:
-            pts = co[list(me.polygons[f_].vertices)]
-            samples.append(pts.mean(0)[None])
-            samples.append((pts + np.roll(pts, 1, axis=0)) / 2)
-        for v in np.vstack(samples):
-            d = (v - c) / np.linalg.norm(v - c)
-            hit = bvh.ray_cast(Vector((v + 1e-4 * d).tolist()), Vector(d.tolist()), 1.0)
-            if hit[0] is None:
-                seen.append(d)
-        g = np.mean(seen, axis=0)
-        g /= np.linalg.norm(g)
-        u = np.array([0.0, 0.0, 1.0]) - g[2] * g
-        u /= np.linalg.norm(u)
-        h = np.cross(u, g)
-        seen = np.array(seen)
-        psi = np.degrees(np.arctan2(seen @ u, seen @ g))
-        lam = np.degrees(np.arcsin(np.clip(seen @ h, -1, 1)))
-        out[side] = dict(
-            c=c,
-            r=r,
-            g=g,
-            u=u,
-            h=h,
-            faces=faces,
-            psi=(psi.min(), psi.max()),
-            lam=(lam.min(), lam.max()),
-            seen=len(seen),
-            balls=len(q),
-        )
-    return out, bvh
 
 
 def lids(body):

@@ -31,6 +31,7 @@ import make_config as mc  # noqa: E402
 from build_lib import (  # noqa: E402
     CONFIG,
     LOG,
+    arm_row,
     auto_weights,
     band_uvs,
     belly_key,
@@ -48,11 +49,11 @@ from build_lib import (  # noqa: E402
     mouth_rim,
     nose_trim,
     part_roots,
+    paw_size,
     region_colors,
     relax,
     rot,
     round_balls,
-    segments,
     set_body_points,
     smile,
     tail_vertices,
@@ -93,27 +94,6 @@ def point_edits(body):
         '; largest move below y 0.75',
         round(float(move[(S[:, 1] < 0.75) & ~eyeball].max()), 4),
     )
-
-
-def paw_size(body):
-    """Scales the front paws with the edit `paw` of redits.py (the edits of params.json with
-    `after`). The step comes after the automatic weights and before the exact rows, so the
-    automatic weights stay those of the mesh with the paws of the source, and the wrist and
-    knuckle rows take the edited paw and the knuckle joint of the config (moved by the same edit)."""
-    edits = [e for e in P.get('edits', []) if 'after' in e]
-    if not edits:
-        return
-    me = body.data
-    S = body_points(me)
-    T = ce.map_points(S, dict(P, edits=edits))
-    set_body_points(me, T)
-    move = np.linalg.norm(T - S, axis=1)
-    for sign, side in ((1, 'L'), (-1, 'R')):
-        moved = (move > 1e-6) & (sign * S[:, 0] > 0)
-        log(
-            f'paw size {side}: {int(moved.sum())} vertices move, largest {move[moved].max():.4f}, '
-            f'lowest moved |x| {np.abs(S[moved, 0]).min():.4f}, tip |x| {np.abs(S[:, 0]).max():.4f} -> {np.abs(T[:, 0]).max():.4f}'
-        )
 
 
 def limb_loops(bm, kind, sign):
@@ -393,19 +373,6 @@ def own_eyes(body):
             data[f].color = (*lin, 1.0)
     log('own eyes:', len(faces), 'faces,', len(eyes), 'vertices')
     return sorted(eyes)
-
-
-def arm_row(x, R):
-    ctl = np.array(R['control'])
-    clav, elbow, wrist = (float(np.interp(x, ctl[:, 0], ctl[:, k])) for k in (1, 2, 3))
-    rest = 1 - clav - elbow - wrist
-    row = {
-        n: w * rest for n, w in segments(x, 'upper_arm' if x < R['elbow'] else 'forearm', R).items()
-    }
-    for name, w in (('clavicle', clav), ('elbow', elbow), ('wrist', wrist)):
-        if w > 0:
-            row[name] = w
-    return row
 
 
 def exact_rows(body, rig, head_ids):

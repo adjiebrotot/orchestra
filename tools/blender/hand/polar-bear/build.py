@@ -30,6 +30,7 @@ import make_config as mc  # noqa: E402
 from build_lib import (  # noqa: E402
     CONFIG,
     LOG,
+    arm_row,
     auto_weights,
     band_uvs,
     bead_eyes,
@@ -39,9 +40,9 @@ from build_lib import (  # noqa: E402
     color_map,
     ear_rows,
     facts,
+    lid_frames,
     lid_inside,
     log,
-    loose_vertices,
     lower_lids,
     nose_trim,
     part_roots,
@@ -50,7 +51,6 @@ from build_lib import (  # noqa: E402
     remove_balls,
     rot,
     round_lids,
-    segments,
     set_body_points,
     set_face_srgb,
     tail_vertices,
@@ -508,19 +508,6 @@ def own_eyes(body):
     return sorted(eyes)
 
 
-def arm_row(x, R):
-    ctl = np.array(R['control'])
-    clav, elbow, wrist = (float(np.interp(x, ctl[:, 0], ctl[:, k])) for k in (1, 2, 3))
-    rest = 1 - clav - elbow - wrist
-    row = {
-        n: w * rest for n, w in segments(x, 'upper_arm' if x < R['elbow'] else 'forearm', R).items()
-    }
-    for name, w in (('clavicle', clav), ('elbow', elbow), ('wrist', wrist)):
-        if w > 0:
-            row[name] = w
-    return row
-
-
 def exact_rows(body, rig, head_ids):
     """The exact rows of the arms and the paws, and {head 1} for the loose parts and the gloss
     nose. An arm vertex is a vertex of a side with |x| from rows.start, y below the shoulder joint plus 0.07, and a
@@ -612,64 +599,6 @@ def tail_rows(body, rig):
         row = {'hips': 1 - a, 'tail': a * (1 - c), 'tail_tip': a * c}
         sa.set_weight_row(body, i, {n: w for n, w in row.items() if w > 1e-6})
     log(f'tail rows: {len(ids)} vertices')
-
-
-def lid_frames(body):
-    """The frame of each eye in the Blender axes: the middle c and radius r of the sphere of the
-    ball, the open eye g (the mean direction of the ball points that a ray from outside the head
-    reaches), u (+Z made square to g), and the hinge h = u x g. Also the BVH of the head surface
-    (no eye, no loose part) and the ball faces of each side."""
-    from mathutils.bvhtree import BVHTree
-
-    me = body.data
-    eye = np.zeros(len(me.polygons), bool)
-    me.attributes['eye'].data.foreach_get('value', eye)
-    loose = set(loose_vertices(me))
-    co = np.array([v.co[:] for v in me.vertices])
-    head = [p.vertices[:] for p in me.polygons if not eye[p.index] and p.vertices[0] not in loose]
-    bvh = BVHTree.FromPolygons([tuple(v) for v in co], head)
-    out = {}
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        faces = [p.index for p in me.polygons if eye[p.index] and sign * co[p.vertices[0], 0] > 0]
-        ids = sorted({v for f in faces for v in me.polygons[f].vertices})
-        q = co[ids]
-        fit = np.linalg.lstsq(np.c_[2 * q, np.ones(len(q))], (q**2).sum(1), rcond=None)[0]
-        c = fit[:3]
-        r = float(np.sqrt(fit[3] + c @ c))
-        seen = []
-        # The ball of the fox has few vertices in its small opening, so the samples are the
-        # corners, the face middles, and the edge middles of the ball faces.
-        samples = [q]
-        for f_ in faces:
-            pts = co[list(me.polygons[f_].vertices)]
-            samples.append(pts.mean(0)[None])
-            samples.append((pts + np.roll(pts, 1, axis=0)) / 2)
-        for v in np.vstack(samples):
-            d = (v - c) / np.linalg.norm(v - c)
-            hit = bvh.ray_cast(Vector((v + 1e-4 * d).tolist()), Vector(d.tolist()), 1.0)
-            if hit[0] is None:
-                seen.append(d)
-        g = np.mean(seen, axis=0)
-        g /= np.linalg.norm(g)
-        u = np.array([0.0, 0.0, 1.0]) - g[2] * g
-        u /= np.linalg.norm(u)
-        h = np.cross(u, g)
-        seen = np.array(seen)
-        psi = np.degrees(np.arctan2(seen @ u, seen @ g))
-        lam = np.degrees(np.arcsin(np.clip(seen @ h, -1, 1)))
-        out[side] = dict(
-            c=c,
-            r=r,
-            g=g,
-            u=u,
-            h=h,
-            faces=faces,
-            psi=(psi.min(), psi.max()),
-            lam=(lam.min(), lam.max()),
-            seen=len(seen),
-            balls=len(q),
-        )
-    return out, bvh
 
 
 def lids(body):
