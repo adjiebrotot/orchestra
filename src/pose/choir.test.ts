@@ -212,7 +212,7 @@ describe('the pose of a singer (design 5.3)', () => {
     expect(elevation(0.75, NOT_STARTED)).toBeCloseTo(rest, 6);
   });
 
-  it('turns the chest 6° to each side in 2 beats of a phrase', () => {
+  it('turns the chest to each side in 2 pulses of a phrase, with the seeded lag and size', () => {
     const twist = (t: number): number => {
       const chest = boneRotation(poseOf(t).rotations, boneIndex('chest'));
       const forward = new Vector3(0, 0, -1).applyQuaternion(chest);
@@ -220,11 +220,28 @@ describe('the pose of a singer (design 5.3)', () => {
     };
     const phrase = plan?.note.family === 'choir' ? plan.note.track.phraseGestures[0] : undefined;
     expect(phrase).toBeDefined();
-    const size = CHOIR_MOTION.sway * (phrase ?? 0);
-    // Beat 1 at 0.5 s and beat 3 at 1.5 s are the two sides. Beat 2 at 1 s is the middle.
-    expect(twist(0.5)).toBeCloseTo(size, 3);
-    expect(twist(1)).toBeCloseTo(0, 3);
-    expect(twist(1.5)).toBeCloseTo(-size, 3);
+    const sway = plan?.sway ?? { lag: 0, size: 0 };
+    const amplitude = plan?.amplitude ?? 0;
+    const side = (plan?.seatIndex ?? 0) % 2 === 0 ? 1 : -1;
+    const size =
+      side *
+      Math.min(
+        CHOIR_MOTION.sway * (phrase ?? 0) * sway.size,
+        CHOIR_MOTION.sway * gestureSize(1, amplitude),
+      );
+    // The time of a pulse, one lag of the singer later.
+    const { pulses } = scene.plan;
+    const pulseAt = (k: number): number => {
+      const at = k + sway.lag;
+      const i = Math.floor(at);
+      const start = pulses[i] ?? 0;
+      return start + (at - i) * ((pulses[i + 1] ?? start) - start);
+    };
+    // Pulse 1 at 0.5 s and pulse 3 at 1.5 s are the two sides. Pulse 2 at 1 s is the middle.
+    expect(pulseAt(1) - sway.lag * 0.5).toBeCloseTo(0.5, 6);
+    expect(twist(pulseAt(1))).toBeCloseTo(size, 3);
+    expect(twist(pulseAt(2))).toBeCloseTo(0, 3);
+    expect(twist(pulseAt(3))).toBeCloseTo(-size, 3);
     // 1 s after the phrase, the sway is over.
     expect(twist(4.75)).toBeCloseTo(0, 6);
   });
@@ -237,14 +254,13 @@ describe('the pose of a singer (design 5.3)', () => {
       return Math.atan2(up.z, up.y);
     };
     const top = CHOIR_MOTION.breath * (plan?.amplitude ?? 0);
-    // The idle breath of the wall clock adds a small lean at each time. The breath in rises in
-    // the 0.4 s before the phrase at 0.5 s, and falls over the phrase. The singer alone leads the
-    // count-in, and its nod ends 0.4 s after the downbeat (design 5.4), so the idle lean comes
-    // from the ready pause.
-    const idle = lean(-1);
-    expect(lean(0.5) - idle).toBeCloseTo(top, 3);
-    expect(lean(2) - idle).toBeGreaterThan(0);
-    expect(lean(2) - idle).toBeLessThan(top);
+    // The breath in rises in the 0.4 s before the phrase at 0.5 s, and falls over the phrase to 0
+    // at its end at 3.5 s. The idle breath of the wall clock fades out while the singer sings
+    // (design 5.1), so the lean at the end of the phrase has no breath.
+    const out = lean(3.5);
+    expect(lean(0.5) - out).toBeCloseTo(top, 3);
+    expect(lean(2) - out).toBeGreaterThan(0);
+    expect(lean(2) - out).toBeLessThan(top);
     expect(lean(0.5, NOT_STARTED)).toBeCloseTo(lean(0, NOT_STARTED), 6);
   });
 });
