@@ -1889,9 +1889,8 @@ export function nearestFaces(
  * Pairs the faces of `--faces-of`, as the commit numbers them, with the faces of the working tree.
  * Two meshes with the same corners keep the index of each face. Else the pairs go in the order of
  * the distance of the middles in the bind pose, the nearest first, up to
- * {@link SAME_FACE_DISTANCE}, and each face goes into one pair at most, as `watchPairs()` of
- * `pnpm rig-mesh --watch` pairs the faces after a `cut`. A named face with no pair folds in no
- * sample of the working tree.
+ * {@link SAME_FACE_DISTANCE}, and each face goes into one pair at most. A named face with no pair
+ * folds in no sample of the working tree.
  *
  * @param base The folds of the commit, with the middles of the named faces (`--middles`).
  * @param tree The folds of the working tree.

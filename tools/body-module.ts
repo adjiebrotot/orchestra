@@ -118,8 +118,8 @@ export interface AnimalSettings {
    */
   readonly eyeFinish?: Finish;
   /**
-   * The GLB file of the body, relative to the repository: the rig that `pnpm rig-mesh` writes from
-   * a source mesh (`docs/agents/rigging.md`, "The asset chain"). Each animal of `ANIMALS` has one.
+   * The GLB file of the body, relative to the repository: the rig that `pnpm rig-export` writes
+   * from a hand rig (`docs/agents/rigging.md`, "The asset chain"). Each animal of `ANIMALS` has one.
    * The scratch settings of a probe or of `--inspect` can have none.
    */
   readonly glb?: string;
@@ -212,8 +212,9 @@ const BODY_FACTS = [
 type BodyFact = (typeof BODY_FACTS)[number];
 
 /**
- * The entry of an animal in `ANIMALS`: all settings of a body of `pnpm rig-mesh`, or the settings
- * of a hand rig with no fact of the body, because its GLB file holds them ({@link settingsOf}).
+ * The entry of an animal in `ANIMALS`: all settings of a mesh rig body (the mannequin), or the
+ * settings of a hand rig with no fact of the body, because its GLB file holds them
+ * ({@link settingsOf}).
  */
 export type AnimalEntry = AnimalSettings | Omit<AnimalSettings, BodyFact>;
 
@@ -669,8 +670,8 @@ export const CORRECTIVE_NAMES = ['arm_down_L', 'arm_down_R'] as const;
 export const LEG_CORRECTIVE_NAMES = ['legs_straight_L', 'legs_straight_R'] as const;
 
 /**
- * The corrective shape of a raised arm or of a bent wrist of a rig of `pnpm rig-mesh` (`raise` of
- * its config) whose pose names no morph target, by the side of the arm: the one shape of a file
+ * The corrective shape of a raised arm or of a bent wrist of a rig (`raise` of its rig
+ * config) whose pose names no morph target, by the side of the arm: the one shape of a file
  * with one pose. A file with a list of poses names the target of each pose, such as `arm_raise_R2`
  * for the second shape of the right arm. These shapes follow {@link CORRECTIVE_NAMES} in the packed
  * mesh.
@@ -802,7 +803,7 @@ interface Gltf {
   readonly materials?: readonly { readonly name?: string }[];
   /** The asset of the file. */
   readonly asset?: {
-    /** The facts of the rig of `pnpm rig-mesh` that the export reads. */
+    /** The facts of the rig that the export reads. */
     readonly extras?: {
       /**
        * The factor by which the rig grows the head around the neck joint (`headFactor` of the
@@ -850,7 +851,7 @@ interface Gltf {
       readonly seat?: SeatExtras;
       /**
        * The bead eyes of a hand rig: the eye objects of its `.blend` (`eyes_of()` of
-       * `tools/blender/export_rig.py`). A file of `pnpm rig-mesh` has none.
+       * `tools/blender/export_rig.py`). A mesh rig file, such as the mannequin, has none.
        */
       readonly eyes?: Readonly<Partial<Record<Side, EyeExtras>>>;
       /**
@@ -866,7 +867,7 @@ interface Gltf {
       readonly lids?: LidExtras;
       /**
        * The facts of the body of a hand rig ({@link BODY_FACTS}): the custom properties of the
-       * armature of its `.blend`. A file of `pnpm rig-mesh` has none.
+       * armature of its `.blend`. A mesh rig file, such as the mannequin, has none.
        */
       readonly body?: Readonly<Record<string, number>>;
       /**
@@ -945,8 +946,8 @@ const EYE_SIZE_GAP = 1e-5;
 const EYE_REACH = 0.3;
 
 /**
- * The pose of a corrective shape of a raised arm or of a bent wrist in the extras of a GLB file of
- * `pnpm rig-mesh` (`raise` of its config), in the axes of the body.
+ * The pose of a corrective shape of a raised arm or of a bent wrist in the extras of a GLB file
+ * (`raise` of its rig config), in the axes of the body.
  */
 interface RaiseExtras {
   /** The side of the arm: `L` or `R`. */
@@ -975,7 +976,7 @@ interface RaiseExtras {
 }
 
 /**
- * The seat of a rig in the extras of a GLB file of `pnpm rig-mesh` (`chair` of its config), in the
+ * The seat of a rig in the extras of a GLB file (`chair` of its rig config), in the
  * axes and the units of the body. The file holds no prop, so that it holds only the animal
  * (design 4.4).
  */
@@ -1016,7 +1017,7 @@ function rimFacesOf(glb: Glb): ReadonlySet<number> {
 
 /**
  * Gives the unit elbow axes of the bind arms in the rig of a GLB file with straight bind arms
- * (`bind.straightArms` of the config of `pnpm rig-mesh`, design 4.4), in the axes of the file.
+ * (`bind.straightArms` of its rig config, design 4.4), in the axes of the file.
  *
  * @param glb The file.
  * @returns The axis of each side, or `null` for a file with bent bind arms.
@@ -1056,8 +1057,8 @@ function sideAxes(
  * Gives the bead eyes of a hand rig from the extras of its GLB file (design 4.4, "Hand rig").
  *
  * @param glb The file.
- * @returns The eye of each side, or `null` for a file with no eyes, such as a file of
- *   `pnpm rig-mesh`.
+ * @returns The eye of each side, or `null` for a file with no eyes, such as the mesh
+ *   rig file of the mannequin.
  * @throws Error if a middle is not three finite numbers, if a direction is not a unit vector, if a
  *   size is not a positive number, or if the two sizes differ by more than {@link EYE_SIZE_GAP}.
  */
@@ -1182,8 +1183,8 @@ export function lidsOf(glb: Glb): FileLids | null {
 }
 
 /**
- * Finds if an entry of `ANIMALS` gives the facts of its body: the entry of a body of
- * `pnpm rig-mesh`.
+ * Finds if an entry of `ANIMALS` gives the facts of its body: the entry of a mesh rig
+ * body (the mannequin).
  *
  * @param entry The entry.
  * @returns True when the entry gives the height and the crease angle.
@@ -1194,7 +1195,7 @@ export function hasBodyFacts(entry: AnimalEntry): entry is AnimalSettings {
 
 /**
  * Gives the entry of an animal of `ANIMALS` that gives the facts of its body: the settings of a
- * body of `pnpm rig-mesh`.
+ * mesh rig body (the mannequin).
  *
  * @param animal The animal.
  * @returns The settings, or `undefined` for an animal that is not in `ANIMALS`.
@@ -1248,7 +1249,7 @@ export function settingsOf(glb: Glb, entry: AnimalEntry): AnimalSettings {
 }
 
 /**
- * Gives the factor by which the rig of a GLB file grows the head (`pnpm rig-mesh`).
+ * Gives the factor by which the rig of a GLB file grows the head (`headFactor` of its extras).
  *
  * @param glb The file.
  * @returns The factor, or 1 when the file has none.
@@ -1263,7 +1264,7 @@ function headFactorOf(glb: Glb): number {
 }
 
 /**
- * Gives the factor by which the rig of a GLB file shortens the neck (`pnpm rig-mesh`).
+ * Gives the factor by which the rig of a GLB file shortens the neck (`neckFactor` of its extras).
  *
  * @param glb The file.
  * @returns The factor, or 1 when the file has none.
@@ -1279,9 +1280,9 @@ function neckFactorOf(glb: Glb): number {
 
 /**
  * Gives the move of the head center of the holds back to the head before the smoothing of the rig
- * of a GLB file (`pnpm rig-mesh`). The smoothing removes the fur spikes at the back of the head of
- * the fox mesh, which set the back of the box of the head, so the move keeps the holds in their
- * places (design 4.4).
+ * of a GLB file (`headShift` of its extras). The smoothing removes the fur spikes at the back of
+ * the head of the fox mesh, which set the back of the box of the head, so the move keeps the holds
+ * in their places (design 4.4).
  *
  * @param glb The file.
  * @returns The move, in the units and the axes of the body, or no move when the file has none.
@@ -1305,7 +1306,7 @@ interface FileRaise {
 
 /**
  * Gives the poses of the corrective shapes of a raised arm or of a bent wrist of the rig of a GLB
- * file (`pnpm rig-mesh`) in the model axes (design 4.4), in their order in the file: the turn turns
+ * file (`raise` of its extras) in the model axes (design 4.4), in their order in the file: the turn turns
  * by a half circle around y, and the angles go to radians. The file holds one pose, or a list of
  * up to {@link BODY_RAISES} poses.
  *
@@ -1377,7 +1378,7 @@ export function raisesOf(glb: Glb): FileRaise[] {
 }
 
 /**
- * The facts of a rig that grows the head and shortens the neck (`pnpm rig-mesh`), in the bind pose
+ * The facts of a rig that grows the head and shortens the neck, in the bind pose
  * of the file. The rig grows the head and the ears around the neck joint by the head factor, then
  * moves them by {@link HeadRig.drop}. The neck stretches by the neck factor between the neck joint
  * and the head joint of the source, so a point of the neck moves along the neck by the neck
@@ -1995,7 +1996,7 @@ function axisOf(skeleton: SourceSkeleton, bone: string, axis: number): Vector3 {
 /**
  * Finds the parts of the eyes of the mesh: the shells of the gloss material on the head that are
  * out of the middle plane. Each eye of the body is a few nested shells and a light, and each eye
- * of a rig of `pnpm rig-mesh` is one gloss fan over the dark faces of the eye. The export drops
+ * of a mesh rig is one gloss fan over the dark faces of the eye. The export drops
  * them, and the app adds the bead eyes at their places (design 4.5).
  *
  * @param mesh The welded mesh.
@@ -2404,7 +2405,9 @@ interface SceneFrame {
 function seatOf(glb: Glb): RigSeat {
   const seat = glb.json.asset?.extras?.seat;
   if (!seat) {
-    throw new Error('The file has no seat in the extras of its asset. Rig it with pnpm rig-mesh.');
+    throw new Error(
+      'The file has no seat in the extras of its asset. Export it with pnpm rig-export.',
+    );
   }
   const size = SEATS.get(seat.prop);
   if (!size) {
@@ -2419,7 +2422,7 @@ function seatOf(glb: Glb): RigSeat {
  * Gives the height of the left shoulder joint of the standing body, the landmark of the scale of
  * an animal on its shoulders (design 4.4): the head of the joint in the bind pose, or in the clip
  * `reference` when a rig reclines the trunk of the seated bind pose (`bind.trunk` of
- * `pnpm rig-mesh`, {@link reclines}), so that the recline does not change the scale.
+ * its rig config, {@link reclines}), so that the recline does not change the scale.
  *
  * @param glb The file.
  * @param skeleton The bind pose.
@@ -2693,7 +2696,7 @@ function standingOf(glb: Glb, skeleton: SourceSkeleton, frame: SceneFrame): Body
     lift: toModelAxes(frame.offset.clone().negate(), frame.scale),
     turns: turns(BODY_LEG_BONES),
   };
-  // A rig with a reclined trunk (`bind.trunk` of `pnpm rig-mesh`) turns the trunk upright
+  // A rig with a reclined trunk (`bind.trunk` of its rig config) turns the trunk upright
   // around the head of the hips, and the arms of the sheet solve the arm shapes of the standing
   // body again (`BodyStanding.armTurns`).
   const upright: BodyStanding = reclined
@@ -2816,7 +2819,7 @@ export function glbBody(bytes: Uint8Array, source: string, entry: AnimalEntry): 
   const direction = (d: Vector3): Vec3 => toModelAxes(d.clone().normalize(), 1);
 
   // The old eyes of the mesh go away, and the app adds the bead eyes at the eye bones (design
-  // 4.5). The faces under the gloss fan of a rig of `pnpm rig-mesh` have the color of the fur
+  // 4.5). The faces under the gloss fan of a mesh rig have the color of the fur
   // around the eye. A hand rig holds its bead eyes, or shows the eyes of its mesh with no bead eyes,
   // so no rule of the settings places them.
   const fileEyes = eyesOf(glb);
@@ -3314,7 +3317,7 @@ interface BodyInspection {
   readonly lowest: Vec3;
   /** The props: the scene nodes with a mesh and no skin. */
   readonly props: readonly InspectedProp[];
-  /** The seat of a rig of `pnpm rig-mesh` in the extras of the asset, or `null` with none. */
+  /** The seat of a rig in the extras of the asset, or `null` with none. */
   readonly seat: SeatExtras | null;
   /** The height of the top of the prop `bench`, or `null` with no bench. */
   readonly benchTop: number | null;

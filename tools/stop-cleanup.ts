@@ -1,7 +1,7 @@
 /**
  * Cleans up after a stop (INT or TERM) of a tool that runs child processes in temporary folders,
- * such as `--glb` of the probes and `pnpm rig-mesh --check`. One handler stops each child that
- * runs, then removes each folder, then ends the process with the exit code 130.
+ * such as `--glb` of the probes. One handler stops each child that runs, then removes each folder,
+ * then ends the process with the exit code 130.
  */
 import type { ChildProcess } from 'node:child_process';
 import { rmSync } from 'node:fs';

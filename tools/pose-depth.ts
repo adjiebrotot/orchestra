@@ -1715,7 +1715,7 @@ async function printPlan(options: Options, role: RoleSweep): Promise<void> {
 
 /**
  * Sweeps the role on the body that the export makes from another GLB file (`--glb <file>`),
- * such as a GLB file of `pnpm rig-mesh --check --keep`. The tool runs again in a child process, in
+ * such as a GLB file of `pnpm rig-export --out`. The tool runs again in a child process, in
  * a copy of `src/` with the module of the file (`withGlbBody()` of `tools/glb-swap.ts`). The files
  * of `assets/` and `src/` do not change, also after a stop or a failure. The child sweeps the tree
  * row each time, because a cache by tree does not know the file ({@link PROBE_NO_CACHE}). With

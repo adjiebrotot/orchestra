@@ -1,7 +1,6 @@
 /**
- * Gives the share of the samples in which each named face of a body skin folds, for `--watch`
- * of `pnpm rig-mesh --check` and `--faces-of` of `pnpm hold-fit`. The face indices are those of
- * `pnpm fold-probe --faces`.
+ * Gives the share of the samples in which each named face of a body skin folds, for `--faces-of`
+ * of `pnpm hold-fit` and `pnpm fold-probe`. The face indices are those of `pnpm fold-probe --faces`.
  */
 import type { SampleSet } from './fold-probe.ts';
 
@@ -53,7 +52,7 @@ export function foldShareText(share: number | null): string {
  * Reads a list of face indices of the command line, such as `617,618`.
  *
  * @param value The text of the option.
- * @param option The name of the option, for the message, such as `--watch`.
+ * @param option The name of the option, for the message, such as `--faces-of`.
  * @returns The indices, in their order.
  * @throws Error if an item is not a whole number of 0 or more.
  */

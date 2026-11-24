@@ -48,7 +48,7 @@
  * and `--demo`.
  *
  * `--glb <file>` fits the hold on the body that the export makes from another GLB file, such
- * as a GLB file of `pnpm rig-mesh --check --keep`: the tool runs again in a child process, in a copy
+ * as a GLB file of `pnpm rig-export --out`: the tool runs again in a child process, in a copy
  * of `src/` with the module of the file (`withGlbBody()` of `tools/glb-swap.ts`). The files of
  * `assets/` and `src/` do not change, also after a stop or a failure. It goes with each option
  * except `--base`.

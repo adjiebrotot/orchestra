@@ -280,8 +280,8 @@ export function scrollReach(tail: Vec3, scroll: Vec3, shoulder: Vec3, factor: nu
 }
 
 /**
- * Gives the factor of the upper arm and the forearm that gives an arm a reach: the paw keeps its
- * size, as the arm factor of `pnpm rig-mesh` does.
+ * Gives the factor of the upper arm and the forearm that gives an arm a reach. The paw keeps its
+ * size.
  *
  * @param reach The reach to give, from the shoulder joint to the middle of the palm.
  * @param arm The current reach of the arm.

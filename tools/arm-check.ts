@@ -61,7 +61,7 @@
  * centimeters against the base ({@link rebindLines}), because the flat share no longer compares.
  *
  * `--glb <file>` gives the working tree the body of another GLB file, such as a file of
- * `pnpm rig-mesh --check --keep`, in a copy of `src/` (`tools/glb-swap.ts`). Each role runs in a
+ * `pnpm rig-export --out`, in a copy of `src/` (`tools/glb-swap.ts`). Each role runs in a
  * child of its own, so each role must have the animal of the file: a role of its species, or a
  * recast role `<role>@<species>` of that species ({@link checkGlbRoles}). Thus one run gates the
  * own role of a new body and its recast roles.
