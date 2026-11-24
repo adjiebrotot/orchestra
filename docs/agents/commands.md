@@ -128,7 +128,9 @@ variants as `--set` options of one run.
 
 ## Rig tools
 
-Blender 5.2 or later comes from the variable `BLENDER`, or from the path.
+Blender 5.2 or later comes from the variable `BLENDER`, or from the path. `pnpm hand-chain`
+stops below 5.2, pins numpy, and writes the versions of Blender, Python, and numpy into
+`versions.log` of its log folder.
 
 | Command | Action |
 |---|---|

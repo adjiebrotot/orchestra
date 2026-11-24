@@ -13,7 +13,9 @@
 #
 # The logs go into scratch/hand/<species>/. Blender comes from the variable BLENDER, or from the
 # path. At the end, the script prints the head height and the seat height of the body. --all runs
-# each chain of tools/blender/hand/.
+# each chain of tools/blender/hand/. The script stops before the first step for a Blender below
+# 5.2. It pins numpy, and prints the versions of Blender, Python, and numpy into versions.log of
+# its log folder.
 #
 # --check writes no tracked file. It copies the tracked files of tools/, src/, and assets/models/
 # of the working tree into scratch/chain-check/tree/, removes the outputs there, and runs the steps
@@ -31,6 +33,11 @@ set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 export BLENDER="${BLENDER:-blender}"
+
+# The lowest Blender of the rig tools (docs/agents/commands.md, "Rig tools").
+blender_min=5.2
+# The numpy of make_config.py. Its call of tools/rig/leg_turns.py runs with the same Python.
+numpy_pin=2.5.5
 
 usage() {
   echo "Usage: tools/hand-chain.sh <species>... | --all [--build | --check]" >&2
@@ -73,7 +80,8 @@ step() {
 chain() {
   local s="$1"
   local rig="assets/models/$s/tripo-hand/$s"
-  step config uv run -q --no-project --with numpy python -I "tools/blender/hand/$s/make_config.py" &&
+  step config uv run -q --no-project --with "numpy==$numpy_pin" python -I \
+    "tools/blender/hand/$s/make_config.py" &&
     step blender "$BLENDER" -b --factory-startup --python-exit-code 1 \
       --python "tools/blender/hand/$s/build.py" -- --out "$rig.blend" &&
     step export "$BLENDER" -b --factory-startup --python-exit-code 1 \
@@ -81,7 +89,29 @@ chain() {
     step body node tools/body-module.ts "$s"
 }
 
+# Writes the versions of Blender, Python, and numpy into the log $1/versions.log, and prints them.
+# Exits with the code 1 for a Blender below $blender_min.
+versions() {
+  local blender python
+  blender="$("$BLENDER" --version 2>/dev/null | command grep -m1 -oE 'Blender [0-9]+\.[0-9]+(\.[0-9]+)?' |
+    cut -d' ' -f2)" || true
+  if [[ -z "$blender" ]]; then
+    echo "hand-chain: $BLENDER gives no Blender version. Set BLENDER to Blender $blender_min or later." >&2
+    exit 1
+  fi
+  autoload -Uz is-at-least
+  if ! is-at-least "$blender_min" "$blender"; then
+    echo "hand-chain: Blender $blender is below $blender_min. Set BLENDER to Blender $blender_min or later." >&2
+    exit 1
+  fi
+  python="$(uv run -q --no-project --with "numpy==$numpy_pin" python -I -c \
+    'import platform, numpy; print(platform.python_version(), numpy.__version__)')"
+  mkdir -p "$1"
+  print "hand-chain: Blender $blender, Python ${python% *}, numpy ${python#* }" | tee "$1/versions.log"
+}
+
 if [[ "$mode" != check ]]; then
+  versions scratch/hand
   for s in "${species[@]}"; do
     out="scratch/hand/$s"
     mkdir -p "$out"
@@ -95,6 +125,7 @@ if [[ "$mode" != check ]]; then
   exit 0
 fi
 
+versions "$root/scratch/chain-check"
 tree="$root/scratch/chain-check/tree"
 rm -rf "$tree"
 mkdir -p "$tree"

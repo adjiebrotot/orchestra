@@ -23,7 +23,10 @@ pnpm hand-chain --all --check        # each chain on a copy, compared with HEAD
 `tools/hand-chain.sh` stops at the first fault and prints the tail of its log. The logs and the
 side files of the build (`build.log`, `band-near.json`) go into `scratch/hand/<species>/`, which
 git ignores. At the end, the script prints the head height and the seat height of the body.
-Blender comes from the variable `BLENDER`, or from the path.
+Blender comes from the variable `BLENDER`, or from the path. The script stops below Blender 5.2.
+It pins numpy (`numpy_pin`), and `make_config.py` runs `tools/rig/leg_turns.py` with its own
+Python, so both use that numpy. `versions.log` of the log folder gives the versions of Blender,
+Python, and numpy.
 
 `--check` copies the tracked files of `tools/`, `src/`, and `assets/models/` into
 `scratch/chain-check/tree/`, and runs the four steps there. It writes no tracked file. It prints
