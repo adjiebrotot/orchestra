@@ -1507,10 +1507,15 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   beats of one length and no groups (`meterPattern()`). The game reads these beats (2.9). Reason:
   the beat strength and the hold length of a chart count the beats of the meter, and a change of
   the baton must not move a gem.
-- **Short pickup bar.** A pickup bar of one beat unit keeps its beat, also when the beat is faster
-  than `ONE_BEAT_TEMPO`, and the count-in takes the length of that beat. Reason: the count-in ends
-  at the first sound (6.5), so with no beat on the pickup, the preparatory beat comes down on the
-  pickup, and a second fast stroke goes to the downbeat.
+- **Short pickup bar.** A first bar that is shorter than the last conducted beat of the second bar
+  gets no conducted beat (`buildBeats()`). The grid of the second bar continues back to one beat
+  before the song start, and the pickup sounds in that beat. The preparatory beat of the count-in
+  has the length of that beat and comes down on it (`CountIn.ictusSec`), and the leader nod
+  follows it. The count-in still ends at the first sound (6.5). A pickup of one conducted beat or
+  more keeps its beats. Reason: a conductor beats an eighth pickup inside the beat before the
+  downbeat. In `bach-bwv1048`, the pickup bar of 1/8 at 0 s gave a beat at 200 beats for each
+  minute. Now the preparatory beat comes down at -0.3 s, the pickup sounds at 0 s, and the first
+  downbeat is at 0.3 s.
 
 - At each beat, the baton tip is at the point of the beat (`BEAT_PATTERNS`). Between two beats,
   the tip rises in an arc and comes down at full speed. The size follows the loudness and the

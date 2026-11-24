@@ -143,7 +143,9 @@ Main thread                           AudioWorklet thread (our processor)
   after the app pauses, and it ignores the next play.
 - **Count-in.** The conductor gives a count-in before the music (5.4). The song time starts one
   count-in before the start point (the pause point, or 0), in song seconds. `startPlay()` of
-  `app/transport.ts` gives both values, so the `Player` and the pose use one count-in.
+  `app/transport.ts` gives both values, so the `Player` and the pose use one count-in. With a
+  short pickup (5.4), the preparatory beat has the length of the conducted beat of the first full
+  bar, and the count-in still ends at the first sound.
 - A seek during play moves the start point to the seek point and sets `Transport.seekStart`
   (`seekPlayState()`). The pose then gives no count-in (5.4), also for a seek to the song
   start.

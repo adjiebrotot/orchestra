@@ -140,6 +140,11 @@ export type BeatRule = 'conducted' | 'meter';
  * bar selects the pattern of the bar. The beats stop before the end of the song. Then
  * {@link markPulses} marks the beats of the felt pulse.
  *
+ * A first bar that is shorter than the last conducted beat of the second bar is a short pickup.
+ * Its conducted beats go, and the grid of the second bar continues back: one beat before the song
+ * start, which the conductor gives at the end of the count-in, and the pickup sounds in it. The
+ * beats of the meter keep the beat of the pickup.
+ *
  * @param timeline The time signatures, the tempo map, and the length of the file.
  * @param rule The conducted beats or the beats of the meter.
  * @returns The beats, sorted by time, or undefined for more than {@link MAX_BEATS} beats.
@@ -148,10 +153,15 @@ export function buildBeats(timeline: Timeline, rule: BeatRule = 'conducted'): Be
   const { durationSec, tempoMap } = timeline;
   const signatures = timeline.timeSignatures;
   const placed: PlacedBeat[] = [];
+  // The tick of the downbeat of the second bar: the end of the first bar.
+  let secondBar = -1;
   for (const [s, signature] of signatures.entries()) {
     const endTick = signatures[s + 1]?.tick ?? Infinity;
     const barTicks = (signature.numerator * 4 * timeline.ticksPerQuarter) / signature.denominator;
     for (let bar = signature.tick; bar < endTick; bar += barTicks) {
+      if (secondBar < 0) {
+        secondBar = Math.min(bar + barTicks, endTick);
+      }
       if (tempoMap.toSeconds(bar) >= durationSec) {
         return markPulses(placed);
       }
@@ -168,6 +178,25 @@ export function buildBeats(timeline: Timeline, rule: BeatRule = 'conducted'): Be
             );
       const unitTicks = barTicks / signature.numerator;
       const beatTicks = groups ? (groups[0] ?? 1) * unitTicks : barTicks / beatsInBar;
+      if (rule === 'conducted' && bar === secondBar) {
+        // The last conducted beat of this bar, before its next downbeat.
+        const lastOffset = groupOffset(groups, beatsInBar - 1, unitTicks, beatTicks);
+        const lastTicks = barTicks - lastOffset;
+        if (bar < lastTicks) {
+          // A short pickup: its beats go, and one beat on the grid of this bar comes before
+          // the song start, at the tempo of this downbeat.
+          const tickSec = tempoMap.tempoAt(bar) / 1_000_000 / timeline.ticksPerQuarter;
+          const timeSec = tempoMap.toSeconds(bar) - lastTicks * tickSec;
+          const index = beatsInBar - 1;
+          placed.length = 0;
+          placed.push({
+            beat: { timeSec, indexInBar: index, beatsInBar, pattern },
+            offset: lastOffset,
+            barTicks,
+            beatTicks: lastTicks,
+          });
+        }
+      }
       for (let indexInBar = 0; indexInBar < beatsInBar; indexInBar += 1) {
         const offset = groupOffset(groups, indexInBar, unitTicks, beatTicks);
         const timeSec = tempoMap.toSeconds(bar + offset);

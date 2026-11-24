@@ -52,6 +52,7 @@ describe('countInAt (design 5.2, 5.4)', () => {
       startSec: 1.2,
       readySec: 0,
       beatSec: 0.5,
+      ictusSec: 1.2,
       lengthSec: 0.5,
     });
     // The third bar starts at 4 s, at 60 BPM: a beat of 1 s gives the longest preparatory beat.

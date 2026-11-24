@@ -37,6 +37,11 @@ export interface CountIn {
   readonly readySec: number;
   /** The preparatory beat: the conducted beat at the start point, at most 0.9 s. */
   readonly beatSec: number;
+  /**
+   * The song time at which the preparatory beat comes down: the start point, or from the song
+   * start the last conducted beat at or before 0. A short pickup sounds after it (design 5.4).
+   */
+  readonly ictusSec: number;
   /** The full count-in: the ready pause plus the preparatory beat. */
   readonly lengthSec: number;
 }
@@ -66,6 +71,11 @@ export function beatLengthAt(beats: Float64Array, time: number): number {
  * the music. A beat longer than {@link COUNT_IN.maxBeatSec} gives a preparatory beat of that
  * length, as a conductor gives a slow beat in two.
  *
+ * A score with a short pickup has a conducted beat before the song start, on the grid of the
+ * first full bar (`buildBeats()`). From the song start, the preparatory beat then has the length
+ * of that beat, and it comes down on that beat. The pickup sounds after it, and the count-in still
+ * ends at the first sound.
+ *
  * @param beats The times of the conducted beats, sorted (`PosePlan.beats`).
  * @param startSec The song time of the first sound: 0, or the pause point.
  * @returns The count-in.
@@ -73,7 +83,9 @@ export function beatLengthAt(beats: Float64Array, time: number): number {
 export function countInAt(beats: Float64Array, startSec: number): CountIn {
   const readySec = startSec <= 0 ? COUNT_IN.readySec : 0;
   const beatSec = Math.min(COUNT_IN.maxBeatSec, beatLengthAt(beats, startSec));
-  return { startSec, readySec, beatSec, lengthSec: readySec + beatSec };
+  const first = beats[0] ?? startSec;
+  const ictusSec = startSec <= 0 && first < startSec ? first : startSec;
+  return { startSec, readySec, beatSec, ictusSec, lengthSec: readySec + beatSec };
 }
 
 /**
@@ -85,6 +97,7 @@ export const NO_COUNT_IN: CountIn = {
   startSec: Number.NEGATIVE_INFINITY,
   readySec: 0,
   beatSec: 0,
+  ictusSec: Number.NEGATIVE_INFINITY,
   lengthSec: 0,
 };
 
@@ -159,7 +172,8 @@ export const LEADER_NOD = {
  * half, it leans forward along a quarter cosine, so that the nod comes down with its full speed on
  * the downbeat, as a conductor brings the baton down. It comes back up in 0.4 s after the
  * downbeat. The ready pause of a play from the song start has no nod: the players lift their
- * instruments in it (design 5.2).
+ * instruments in it (design 5.2). With a short pickup, the nod comes down on the conducted beat
+ * before the song start (`CountIn.ictusSec`), and the pickup sounds after it.
  *
  * @param count The count-in of the last play.
  * @param time The song time.
@@ -167,12 +181,13 @@ export const LEADER_NOD = {
  */
 export function leaderNodAt(count: CountIn, time: number): number {
   const n = LEADER_NOD;
-  const from = count.startSec - count.beatSec;
-  if (time < from || time >= count.startSec + n.settleSec) {
+  const ictus = count.ictusSec;
+  const from = ictus - count.beatSec;
+  if (time < from || time >= ictus + n.settleSec) {
     return 0;
   }
-  if (time >= count.startSec) {
-    return n.nod * (1 - smoothstep((time - count.startSec) / n.settleSec));
+  if (time >= ictus) {
+    return n.nod * (1 - smoothstep((time - ictus) / n.settleSec));
   }
   const u = (time - from) / count.beatSec;
   if (u < n.breathShare) {
