@@ -457,7 +457,9 @@ The rest of each family:
   far on its wrist. The fingers close around the neck with a curl below the angle at which the
   palm crease of the short paw folds (`CAT_HOLD.restCurlL`). Reason: with a full fist, the
   faces of the palm crease turned over in each sample of the rest and the lift, and the neck
-  stays in the paw with the smaller curl (`pnpm wind-grip violist`). In each move, the left paw of the cat supinates the short way and carries the
+  stays in the paw with the smaller curl (`pnpm wind-grip violist`). The paw holds the neck a
+  little further from the upper bout (`CAT_HOLD.restPlace`), so that the more open paw stays out
+  of the viola body in the lift and the lowering. In each move, the left paw of the cat supinates the short way and carries the
   viola with it, with no turn of the grip around the top plate (`CAT_HOLD.restYawL` 0), as a
   violist turns the hand when the viola comes up from the lap. Reason: the bind paw of the cat
   turns by whole ring steps (4.4), so the twist of the forearm stays under 180° on this way

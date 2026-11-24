@@ -1307,7 +1307,7 @@ export const BOWED_HOLDS = {
  * and 0.35 H below the top of the leg there (`rest.lap`). Thus its lower end stands beside the
  * thigh at the height of the hip joint, and the viola stays out of the round belly. The scroll
  * leans 6° back (`rest.axis`), and the bow rests in the right paw at the front of the lap. The left
- * paw holds the viola at 0.45 of the fingerboard from the nut, above the upper bout
+ * paw holds the viola at 0.44 of the fingerboard from the nut, above the upper bout
  * (`restPlace`), with the left elbow at the side. The round belly covers the top of
  * the thighs: on the top of the thigh at 0.7 of the way, the viola stood in front of the belly,
  * its lower bout went 1.1 cm into the belly (`pnpm hold-fit violist`), and the paw held it in
@@ -1326,10 +1326,13 @@ export const BOWED_HOLDS = {
  * violist`: holds and grasps at rest, 3.5 cm from the middle of the paw). With a curl of 115°, the
  * palm crease of the short paw folded 37 faces at rest and in the lift (`pnpm arm-check violist`,
  * limit 8), and with 90°, 11. With 80°, it folded 7, but the paw went 1.6 cm into the viola in the
- * lowering (limit 1.5, `pnpm pose-depth violist`). The paw bends 10° on its wrist
+ * lowering (limit 1.5, `pnpm pose-depth violist`). With 90° at 0.45 of the fingerboard, the paw
+ * went 1.5 cm into the viola in the lift and the lowering of `mozart-k525`, and at 0.44, 1.4 cm
+ * (1.3 cm on `bach-bwv1047`). At 0.42, the palm left the neck for the upper bout in a lowering
+ * (`pnpm hold-fit violist`). The paw bends 10° on its wrist
  * (`scratch/paw-grip-probe.ts`). With the grip turned -130° around the normal of the top
  * plate, toward the grip of the play, the palm faced out and up, the back of the paw faced in, and
- * the paw bent 59° on its wrist. The grip holds the neck at 0.45 of the fingerboard (`restPlace`):
+ * the paw bent 59° on its wrist. The grip holds the neck at 0.44 of the fingerboard (`restPlace`):
  * at 0.6, the wrist end of the forearm went 2.0 cm into the upper bout at rest (0.5 cm at 0.45,
  * `pnpm body-clip violist`, limit 1.5). The left elbow hangs down at the side, a little out and
  * back, (-0.75, -1, 1) (`restPoleL`), so that the forearm comes forward and down to the paw, and
@@ -1461,7 +1464,7 @@ const CAT_HOLD = {
   reach: 36 * MathUtils.DEG2RAD,
   restPoleR: [0.6, -1, 0.1],
   restPoleL: [-0.75, -1, 1],
-  restPlace: 0.45,
+  restPlace: 0.44,
   rest: {
     axis: [0, 1, 0.1],
     top: [0.3, 0, -1],

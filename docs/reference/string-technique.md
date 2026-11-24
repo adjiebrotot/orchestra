@@ -482,7 +482,8 @@ The app follows these facts:
   out, the pads face the neck, the fingers close around the front of the neck, and the wrist is
   in line with the forearm (`CAT_HOLD.rest`, `restPlace`, `restRollL`, `restPawTurnL`). The
   fingers curl less than a fist (`restCurlL`), because the palm crease of the short paw of the cat
-  folds in a fist. The neck stays in the closed paw in the lift and the lowering. The paw supinates the short way and
+  folds in a fist. The paw holds the neck a little further from the upper bout, so that the open
+  paw stays out of the viola body. The neck stays in the closed paw in the lift and the lowering. The paw supinates the short way and
   carries the viola with it, with no turn on the neck (`CAT_HOLD.restYawL` 0), so that the scroll
   rises in one smooth direction. The trunk sits up a moment before the instrument moves, and the
   instrument and the paws settle last. The lowering takes the reverse order (`MOVE_OVERLAP`,
