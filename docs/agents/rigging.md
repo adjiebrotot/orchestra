@@ -217,6 +217,9 @@ Design 4.4 gives the rule and the reason of each config key.
   the belly as a ledge. Fade them out by exact rows (`belly_rows()`, pig).
 - Add a ring at a joint (`refine.rings`) only where `pnpm fold-probe` finds folds. A straight bind
   folds a thick inner elbow: put its rings one arm radius from the joint.
+- A deep finger curl folds the knuckle crease when the fingers share grows over less than the paw
+  thickness times the curl angle. Spread it in many small steps over the fingers (`rows.knuckle`
+  of the monkey).
 - Automatic weights give the clavicle most of a thick arm root, and the wrist helper half of a
   short paw. Check both. `weights.fingers` 1 closes a paw around a tube.
 - A helper share below 1 at the elbow joint makes the bend share jump there. Let it rise from 0
