@@ -26,9 +26,10 @@ declare module 'three' {
  *
  * three.js keeps one current program for each material. When meshes of two variants share a
  * material, each draw after a change of variant looks up the program again
- * (`WebGLRenderer.getProgram()`). The bodies have different counts of morph targets, so
- * one shared material looks up its program at about each player, in each pass of a frame: 1.1 ms
- * of main-thread time on the development Mac.
+ * (`WebGLRenderer.getProgram()`). The players differ in their attributes, such as the texture
+ * points of a color map, and a body can have more morph targets than the two of the arms (a
+ * raised arm or a bent wrist). With one shared material, a draw after a player of another variant
+ * looks up its program again, in each pass of a frame.
  *
  * @param mesh The mesh.
  * @returns A key that is the same for two meshes of one variant.
