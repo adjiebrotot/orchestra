@@ -7,7 +7,6 @@ Each step is a scripted point edit on chosen vertices. assets/models/wolf/README
 call and value.
 """
 
-import json
 import os
 import sys
 
@@ -44,17 +43,17 @@ from build_lib import (  # noqa: E402
     ear_rows,
     facts,
     lid_frames,
-    lid_inside,
+    lids,
     limb_loops,
     log,
     loose_vertices,
     lower_lids,
     nose_trim,
+    own_eyes,
     point_edits,
     region_colors,
     relax,
     remove_balls,
-    rot,
     round_lids,
     tail_vertices,
     thicken_trunk,
@@ -207,33 +206,6 @@ def turn_paws(body):
     me.update()
 
 
-def own_eyes(body):
-    """Gives the faces of the painted eyes the face attribute `eye`. The source has no eyeball: the
-    map paints each eye on faces of the head. The eye faces are the faces of the source with at
-    least half of their pixels in the eye paint of the front view (eyesel.py), found here by their
-    middles (the head takes no point edit)."""
-    me = body.data
-    S = body_points(me)
-    want = np.array(json.load(open(os.path.join(ROOT, P['eyeFaces']))), float)
-    mids = np.array([S[list(p.vertices)].mean(0) for p in me.polygons])
-    faces = []
-    for w in want:
-        d = np.linalg.norm(mids - w, axis=1)
-        k = int(d.argmin())
-        assert d[k] < 1e-5, ('no eye face at', w, d[k])
-        faces.append(k)
-    attr = me.attributes.get('eye') or me.attributes.new('eye', 'BOOLEAN', 'FACE')
-    flags = np.zeros(len(me.polygons), bool)
-    flags[faces] = True
-    attr.data.foreach_set('value', flags)
-    for p in me.polygons:
-        if flags[p.index]:
-            p.material_index = 0
-    eyes = sorted({v for f in faces for v in me.polygons[f].vertices})
-    log('own eyes:', len(faces), 'faces,', len(eyes), 'vertices')
-    return eyes
-
-
 def exact_rows(body, rig, head_ids):
     """The exact rows of the arms and the paws, and {head 1} for the loose parts and the gloss
     nose. An arm vertex is a vertex of a side with |x| from rows.start, y below the shoulder joint plus 0.07, and a
@@ -325,181 +297,6 @@ def tail_rows(body, rig):
         row = {'hips': 1 - a, 'tail': a * (1 - c), 'tail_tip': a * c}
         sa.set_weight_row(body, i, {n: w for n, w in row.items() if w > 1e-6})
     log(f'tail rows: {len(ids)} vertices')
-
-
-def lids(body):
-    """Opens the back of each eyeball and adds a blink lid to each eye (assets/models/wolf/README.md,
-    "Lids" and "Eye light"). The 8 or so ball faces whose corners all lie more than `back` degrees
-    from g go, so that the vector area of the ball gives the eye axis. Each closed lid spans psi
-    (from g toward u) and lam (toward h) over the ranges of the rule, at `radius` times the ball
-    radius, with an extra row at the lowest psi and `strip` times the radius that turns in toward
-    the ball. The file holds the open lid, each point turned up by `angle` degrees about h through
-    c. The lid faces take the slot fur, the face attribute lid, the fur face colors, the UVs of the
-    planar projection of the closed lid on the plane of h and u at `density` UV for each unit about
-    the clean patch `uv`, and the row head 1. The armature takes the property lids."""
-    rule = P.get('lids')
-    if not rule:
-        return
-    me = body.data
-    frames, bvh = lid_frames(body)
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bm.verts.ensure_lookup_table()
-    bm.faces.ensure_lookup_table()
-    gone = []
-    for side, f in frames.items():
-        for fi in f['faces']:
-            face = bm.faces[fi]
-            d = np.array([v.co[:] for v in face.verts]) - f['c']
-            d /= np.linalg.norm(d, axis=1)[:, None]
-            if np.all(np.degrees(np.arccos(np.clip(d @ f['g'], -1, 1))) > rule['back']):
-                gone.append(face)
-    bmesh.ops.delete(bm, geom=gone, context='FACES_ONLY')
-    loose_v = [v for v in bm.verts if not v.link_faces]
-    bmesh.ops.delete(bm, geom=loose_v, context='VERTS')
-    # The export fits the middle of each ball again to the ball faces that stay, with the
-    # vertices split by the sign of x (ball_middle() of export_rig.py), and each lid point must lie
-    # farther from that middle than each ball point. The ball is no true sphere, so the lowest row
-    # of the lid (the strip) comes out to the farthest ball point plus 3 % of the radius.
-    eye_l = bm.faces.layers.bool.get('eye')
-    corners = {v.index for fc in bm.faces if fc[eye_l] for v in fc.verts}
-    allco = np.array([v.co[:] for v in bm.verts])
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        q = allco[sorted(v for v in corners if allco[v, 0] * sign > 0)]
-        fit = np.linalg.lstsq(np.c_[2 * q, np.ones(len(q))], (q**2).sum(1), rcond=None)[0]
-        frames[side]['cx'] = fit[:3]
-        frames[side]['farx'] = float(np.linalg.norm(q - fit[:3], axis=1).max())
-    uv = bm.loops.layers.uv.active
-    lid_layer = bm.faces.layers.bool.get('lid') or bm.faces.layers.bool.new('lid')
-    col = bm.faces.layers.float_color.get('color')
-    base = bm.faces.layers.float_color.get('color_base')
-    fur = np.array(rule['srgb'], float) / 255
-    fur = np.where(fur <= 0.04045, fur / 12.92, ((fur + 0.055) / 1.055) ** 2.4)
-    ang = np.radians(rule['angle'])
-    new_verts = []
-    report = {}
-    for side, f in frames.items():
-        c, r, g, u, h = f['c'], f['r'], f['g'], f['u'], f['h']
-        psis = np.radians(np.linspace(*rule['psi'], rule['steps'][0] + 1))
-        # lam grows toward +x on both sides (h = u x g), so the inner end of the left lid is its
-        # low end and the inner end of the right lid its high end: the right side mirrors the range.
-        lam_range = rule['lam'] if side == 'L' else [-rule['lam'][1], -rule['lam'][0]]
-        lams = np.radians(np.linspace(*lam_range, rule['steps'][1] + 1))
-        # The painted eye of the wolf is no true sphere: each lid row lies at least 3 % of the
-        # radius past the farthest eye point of the fit of the export.
-        k_side = max(rule['radius'], 1.03 * f['farx'] / r)
-        rows = [(psis[0], max(rule['strip'], k_side))] + [(p, k_side) for p in psis]
-        for _ in range(40):
-            closed = np.array(
-                [
-                    [
-                        c + k * r * (np.cos(l) * (np.cos(p) * g + np.sin(p) * u) + np.sin(l) * h)
-                        for l in lams
-                    ]
-                    for p, k in rows
-                ]
-            )
-            gap = (
-                np.linalg.norm(((closed - c) @ rot(h, -ang).T + c) - f['cx'], axis=2).min()
-                / f['farx']
-                if True
-                else 0
-            )
-            if gap > 1.005:
-                break
-            rows[0] = (rows[0][0], rows[0][1] + 0.01)
-        strip_k = rows[0][1]
-        closed = np.array(
-            [
-                [
-                    c + k * r * (np.cos(l) * (np.cos(p) * g + np.sin(p) * u) + np.sin(l) * h)
-                    for l in lams
-                ]
-                for p, k in rows
-            ]
-        )
-        R_open = rot(h, -ang)
-        opened = (closed - c) @ R_open.T + c
-        grid = [
-            [bm.verts.new(opened[i, j].tolist()) for j in range(len(lams))]
-            for i in range(len(rows))
-        ]
-        for i in range(len(rows) - 1):
-            for j in range(len(lams) - 1):
-                quad = [grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]]
-                face = bm.faces.new(quad)
-                mid = closed[i : i + 2, j : j + 2].reshape(-1, 3).mean(0)
-                face.normal_update()
-                fn = np.array(face.normal[:])
-                if fn @ (rot(h, -ang) @ (mid - c)) < 0:
-                    face.normal_flip()
-                face.material_index = 0
-                face.smooth = False
-                face[lid_layer] = True
-                for layer in (col, base):
-                    if layer is not None:
-                        face[layer] = (*fur, 1.0)
-                for loop in face.loops:
-                    ii, jj = next(
-                        (a, b)
-                        for a in range(len(rows))
-                        for b in range(len(lams))
-                        if grid[a][b] is loop.vert
-                    )
-                    d = closed[ii, jj] - c
-                    loop[uv].uv = (
-                        np.array(rule['uv']) + rule['density'] * np.array([d @ h, d @ u])
-                    ).tolist()
-        new_verts += [v for row in grid for v in row]
-        # Ray casts in each step of the blink: the open lid, the side edges, and the back edge
-        # must stay under the head; the lower strip of the closed lid too.
-        counts = []
-        for t in np.linspace(0, 1, 21):
-            P_t = (closed - c) @ rot(h, -ang * (1 - t)).T + c
-            if t == 0:
-                pts = P_t.reshape(-1, 3)
-            else:
-                pts = np.vstack([P_t[:, 0], P_t[:, -1], P_t[-1]])
-            counts.append(int((~lid_inside(bvh, c, pts)).sum()))
-        strip = int((~lid_inside(bvh, c, closed[0])).sum())
-        depth = []
-        for p in opened.reshape(-1, 3):
-            d = (p - c) / np.linalg.norm(p - c)
-            hit = bvh.ray_cast(Vector(p.tolist()), Vector(d.tolist()), 0.3)
-            depth.append(hit[3] if hit[0] is not None else -1)
-        report[side] = dict(
-            k=round(k_side, 3),
-            r=round(r, 5),
-            strip=round(strip_k, 3),
-            gap=round(float(gap), 3),
-            cx=np.round(f['cx'], 4).tolist(),
-            farx=round(f['farx'], 4),
-            seen=f['seen'],
-            psi=np.round(f['psi'], 1).tolist(),
-            lam=np.round(f['lam'], 1).tolist(),
-            out=counts,
-            strip_out=strip,
-            open_depth=round(float(min(depth)), 4),
-            h=np.round(h, 6).tolist(),
-        )
-    bm.to_mesh(me)
-    bm.free()
-    me.update()
-    # The new lid vertices can take the slots of deleted ball vertices, so they come from the
-    # faces with the attribute lid, not from the end of the list.
-    lid_flags = np.zeros(len(me.polygons), bool)
-    me.attributes['lid'].data.foreach_get('value', lid_flags)
-    ids = sorted({v for p in me.polygons if lid_flags[p.index] for v in p.vertices})
-    assert len(ids) == len(new_verts), (len(ids), len(new_verts))
-    for i in ids:
-        sa.set_weight_row(body, i, {'head': 1.0})
-    rig = body.parent
-    rig['lids'] = {
-        'angle': round(float(ang), 6),
-        'L': [round(float(x), 6) for x in frames['L']['h']],
-        'R': [round(float(x), 6) for x in frames['R']['h']],
-    }
-    log(f'lids: {len(gone)} back ball faces go, {len(new_verts)} lid vertices; {report}')
 
 
 def main():
