@@ -34,6 +34,7 @@ from build_lib import (  # noqa: E402
     auto_weights,
     band_uvs,
     bead_eyes,
+    belly_key,
     blend_share,
     body_points,
     color_map,
@@ -538,122 +539,6 @@ def tail_rows(body, rig):
         row = {'hips': 1 - a, 'tail': a * (1 - c), 'tail_tip': a * c}
         sa.set_weight_row(body, i, {n: w for n, w in row.items() if w > 1e-6})
     log(f'tail rows: {len(ids)} vertices')
-
-
-def belly_key(body, rig):
-    """The key `bind_belly`: relaxes the posed bind of the lower belly along the normals, as the
-    fox and the fox (assets/models/wolf/README.md, "Belly"), then moves the lower belly
-    forward (the fox "Lap"). S: each vertex with rest z (Blender) from lo to hi, rest y below 0,
-    theta = atan2(|x|, -y) at most 60 degrees, and a distance from the z axis below 0.2. Each
-    round: P[i] += 0.5 ((mid - P[i]) . n[i]) n[i] for each i of S at the same time, with mid the
-    middle of the mean of the edge neighbors above and the mean of those below (rest z more than
-    0.01 apart), and n the vertex normal of the bind before the key. Then each vertex of S moves
-    along -y (forward) by lap * ss(a, b, zb) * (1 - ss(c, d, zb)) * (1 + cos(pi theta / 60)) / 2,
-    with zb its bind z."""
-    rule = P.get('belly')
-    if not rule:
-        return
-    sys.path.insert(0, os.path.join(ROOT, 'tools', 'blender'))
-    import bind_edit as be
-
-    me = body.data
-    rest = np.array([v.co[:] for v in me.vertices])
-    lo, hi = rule['z']
-    theta = np.degrees(np.arctan2(np.abs(rest[:, 0]), -rest[:, 1]))
-    S = np.nonzero(
-        (rest[:, 2] >= lo)
-        & (rest[:, 2] <= hi)
-        & (rest[:, 1] < 0)
-        & (theta <= 60)
-        & (np.hypot(rest[:, 0], rest[:, 1]) < 0.2)
-    )[0]
-    restore = be.pose_bind(body, rig)
-    Pb = be.bind_points(body)
-    ev = body.evaluated_get(bpy.context.evaluated_depsgraph_get())
-    em = ev.to_mesh()
-    normals = np.array([v.normal[:] for v in em.vertices])
-    ev.to_mesh_clear()
-    nbr = {i: [] for i in S}
-    for e in me.edges:
-        a, b = e.vertices
-        if a in nbr:
-            nbr[a].append(b)
-        if b in nbr:
-            nbr[b].append(a)
-    crotch = rule.get('crotch')
-
-    def smooth_crotch(X, zr, rounds):
-        """The raised thighs fold the faces of the crotch in the bind. A Laplacian smooth of the
-        bind of the chosen vertices C unfolds them: each round moves each vertex of C by lam
-        times the mean of its edge neighbors less its place, all at the same time."""
-        C = np.nonzero(
-            (rest[:, 2] >= zr[0])
-            & (rest[:, 2] <= zr[1])
-            & (np.abs(rest[:, 0]) < crotch['x'])
-            & (rest[:, 1] < crotch['y'])
-        )[0]
-        around = {i: [] for i in C}
-        for e in me.edges:
-            a, b = e.vertices
-            if a in around:
-                around[a].append(b)
-            if b in around:
-                around[b].append(a)
-        for _ in range(rounds):
-            new = X.copy()
-            for i in C:
-                new[i] = X[i] + crotch['lam'] * (X[around[i]].mean(0) - X[i])
-            X = new
-        log(f'crotch: {len(C)} vertices, {rounds} rounds of {crotch["lam"]}')
-        return X, C
-
-    X = Pb.copy()
-    moved = S
-    if crotch:
-        X, C = smooth_crotch(X, crotch['z'], crotch['rounds'])
-        moved = np.union1d(S, C)
-        if crotch.get('rim'):
-            # The faces of the crotch take the face attribute rim: the app gives each corner the
-            # mean of the normals of the fur faces at its vertex with no crease angle, so the fold
-            # of the seated crotch shades smooth.
-            inside = np.zeros(len(me.vertices), bool)
-            inside[C] = True
-            flags = np.array([inside[list(p.vertices)].all() for p in me.polygons])
-            attr = me.attributes.get('rim') or me.attributes.new('rim', 'BOOLEAN', 'FACE')
-            attr.data.foreach_set('value', flags)
-            log(f'crotch rim: {int(flags.sum())} faces')
-    for _ in range(rule.get('rounds', 4)):
-        new = X.copy()
-        for i in S:
-            up = [j for j in nbr[i] if rest[j, 2] > rest[i, 2] + 0.01]
-            down = [j for j in nbr[i] if rest[j, 2] < rest[i, 2] - 0.01]
-            if not up or not down:
-                continue
-            mid = (X[up].mean(0) + X[down].mean(0)) / 2
-            n = normals[i]
-            new[i] = X[i] + 0.5 * ((mid - X[i]) @ n) * n
-        X = new
-    if 'lap' in rule:
-        a, b, c, d = rule['lapBand']
-        zb = Pb[moved, 2]
-        th = np.degrees(np.arctan2(np.abs(rest[moved, 0]), -rest[moved, 1]))
-        w = (
-            ce.smoothstep(a, b, zb)
-            * (1 - ce.smoothstep(c, d, zb))
-            * (1 + np.cos(np.pi * np.minimum(th, 60) / 60))
-            / 2
-        )
-        X[moved, 1] -= rule['lap'] * w
-    if crotch and 'after' in crotch:
-        X, C2 = smooth_crotch(X, crotch['after'], crotch['afterRounds'])
-        moved = np.union1d(moved, C2)
-    move = X - Pb
-    count = be.add_bind_move(body, rig, move, 'bind_belly')
-    restore()
-    n = np.linalg.norm(move, axis=1)
-    log(
-        f'belly key: {count} vertices move, largest {n.max():.4f}, mean {n[S].mean():.4f}, bind z {Pb[S, 2].min():.3f} to {Pb[S, 2].max():.3f}'
-    )
 
 
 def lid_frames(body):

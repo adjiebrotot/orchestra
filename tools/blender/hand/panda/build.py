@@ -35,6 +35,7 @@ from build_lib import (  # noqa: E402
     band_uvs,
     blend_share,
     body_points,
+    build_rig,
     color_map,
     ear_rows,
     facts,
@@ -279,77 +280,6 @@ def turn_paws(body):
             f'ring offset {shift}, largest gap of a turned ring vertex from its old place {gap:.4f}'
         )
     me.update()
-
-
-def build_rig(rm):
-    """build_armature() of body_armature.py with a palm for each side: the palm of the config
-    turned by the paw turn of the side about its rest forearm axis. With hingeTurn of the params,
-    the elbow axis of a side turns about its bind upper arm by that angle in degrees."""
-    config = CONFIG
-    bones = rm['BONES']
-    rm['BONES'] = tuple(b for b in bones if b not in rm['SEGMENT_PARENTS'])
-    heads, ends, rolls, children = rm['joints_of'](config)
-    rm['BONES'] = bones
-    rm['segment_joints'](heads, ends, rolls, children, config['armSegments'])
-    palms = {}
-    for side in 'LR':
-        m = np.array([1.0 if side == 'L' else -1.0, 1, 1])
-        palm = np.array(config['palm'], float) * m
-        palm /= np.linalg.norm(palm)
-        f, axis = ce.paw_axis(config['joints'], side)
-        palms[side] = ce.rotation(axis, ce.paw_turn_angle(P, side)) @ palm
-    for name in rolls:
-        stem = name[:-2].split('_seg')[0] if name[-2:] in ('_L', '_R') else name
-        if stem in sa.PALM_STEMS:
-            rolls[name] = palms[name[-1]]
-    to_blender = rm['to_blender']
-    rig = bpy.data.objects.new('rig', bpy.data.armatures.new('rig'))
-    bpy.context.scene.collection.objects.link(rig)
-    bpy.context.view_layer.objects.active = rig
-    bpy.ops.object.mode_set(mode='EDIT')
-    for name in rm['BONES']:
-        eb = rig.data.edit_bones.new(name)
-        eb.head, eb.tail = to_blender(heads[name]).tolist(), to_blender(ends[name]).tolist()
-        eb.align_roll(Vector(to_blender(rolls[name]).tolist()))
-    for name in rm['BONES']:
-        if rm['PARENTS'][name]:
-            rig.data.edit_bones[name].parent = rig.data.edit_bones[rm['PARENTS'][name]]
-    bpy.ops.object.mode_set(mode='OBJECT')
-    for bone in rig.data.bones:
-        bone.bbone_segments = 1
-        bone.use_deform = bone.name not in sa.DRIVERS
-        rig.pose.bones[bone.name].rotation_quaternion = (1, 0, 0, 0)
-        rig.pose.bones[bone.name].rotation_mode = 'QUATERNION'
-    rig['palm'] = {side: [round(float(x), 6) for x in to_blender(p)] for side, p in palms.items()}
-    trunk = rm['trunk_turn'](config, heads, ends, rolls)
-    turns = rm['bind_turns'](config, heads, ends, rolls, trunk)
-    posed = rm['posed_heads'](heads, turns)
-    hip, knee = posed['thigh_L'], posed['shin_L']
-    seat = {k: float(config['chair'][k]) for k in ('front', 'back', 'halfWidth')}
-    if 'seatGap' in P:
-        seat['front'] = round(float(knee[2] - P['seatGap']), 4)
-    share = (seat['front'] - hip[2]) / (knee[2] - hip[2])
-    rig['seat'] = {'prop': config['chair'].get('prop', 'chair'), **seat}
-    log(
-        f'seat: bind hip z {hip[2]:.4f}, knee z {knee[2]:.4f}, front {seat["front"]}, back '
-        f'{seat["back"]}: {100 * share:.0f} % of the thigh over the seat, front edge '
-        f'{knee[2] - seat["front"]:.4f} units behind the knee; tail root {np.round(posed["tail"], 3).tolist()}'
-    )
-    hinges = rm['bind_hinges'](config, turns, heads, ends)
-    for side, deg in P.get('hingeTurn', {}).items():
-        up = turns[f'upper_arm_{side}'] @ rm['unit'](
-            heads[f'forearm_{side}'] - heads[f'upper_arm_{side}']
-        )
-        hinges[side] = ce.rotation(up, np.radians(deg)) @ np.asarray(hinges[side], float)
-    rig['hinges'] = {
-        side: [round(float(x), 6) for x in to_blender(axis)] for side, axis in hinges.items()
-    }
-    action = bpy.data.actions.new('bind')
-    action.use_fake_user = True
-    rig.animation_data_create().action = action
-    sa.set_world_turns(rig, turns, sa.pose_worlds(rig), key_frame=1)
-    log('rig: palms', rig['palm'].to_dict(), 'hinges', rig['hinges'].to_dict())
-    return rig
 
 
 def own_eyes(body):
