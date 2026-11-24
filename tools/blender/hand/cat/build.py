@@ -443,6 +443,38 @@ def tail_rows(body, rig):
     )
 
 
+def bind_rows(body, rig, head_ids):
+    """The key `bind_pit`: keeps the bind of the arm rows of `rows.bindControl` while the poses
+    take the rows of `rows.control`. A change of the clavicle share of an arm row also moves the
+    bind point of its vertex, because the clavicle does not turn with the arm from the source to
+    the bind. The key moves each such vertex back to its bind point of the bind rows, by the
+    inverse skin of its new row (`add_bind_move()`). Thus the bind mesh stays, and only the poses
+    away from the bind change. With no `bindControl`, the step does nothing."""
+    R = P['rows']
+    keep = R.get('bindControl')
+    if not keep:
+        return
+    import bind_edit as be
+
+    restore = be.pose_bind(body, rig)
+    after = be.bind_points(body)
+    restore()
+    control = R['control']
+    R['control'] = keep
+    exact_rows(body, rig, head_ids, arm_row)
+    restore = be.pose_bind(body, rig)
+    before = be.bind_points(body)
+    restore()
+    R['control'] = control
+    exact_rows(body, rig, head_ids, arm_row)
+    move = before - after
+    move[np.linalg.norm(move, axis=1) < 1e-9] = 0.0
+    restore = be.pose_bind(body, rig)
+    count = be.add_bind_move(body, rig, move, 'bind_pit')
+    restore()
+    log(f'bind rows: {count} vertices keep the bind, largest move {np.linalg.norm(move, axis=1).max():.4f}')
+
+
 def main():
     rest = sys.argv[sys.argv.index('--') + 1 :]
     out = os.path.abspath(rest[rest.index('--out') + 1])
@@ -466,6 +498,7 @@ def main():
     auto_weights(body, rig, set(head_ids))
     paw_size(body)
     exact_rows(body, rig, set(head_ids), arm_row)
+    bind_rows(body, rig, set(head_ids))
     if P.get('tailRows'):
         tail_rows(body, rig)
     thicken_trunk(body)
