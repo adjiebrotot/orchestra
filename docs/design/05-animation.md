@@ -181,10 +181,11 @@ demo shows the same motion on each visit.
   (5.2), so it is 0 at rest. The violin and the viola lie on the chest, and the paws hold them. A
   wind player holds the instrument with the paws and the mouth, and the lean turns the full upper
   body from the hips, so the head, the instrument, and both arms move as one and the mouthpiece
-  stays at the mouth. A cellist, a bassist, and a pianist take no lean, because the instrument or
-  the keys stay in place: a lean folded the right arm of the bassist, and moved the paws of the
-  pianist and the cello against the body. Reason: a trunk that kept still in a loud attack read
-  as a machine.
+  stays at the mouth. The palms of a pianist keep their places on the keys, so a lean changes
+  only the form of the arms. A pianist takes a smaller lean, because a larger lean put the belly
+  into the paws. A cellist and a bassist take no lean, because the instrument stays in place: a
+  lean folded the right arm of the bassist, and moved the cello against the body. Reason: a trunk
+  that kept still in a loud attack read as a machine.
 - **Section variety.** Each player has a seeded posture (`PlayerPlan.posture`, `POSTURE_VARIETY`):
   a head tilt, a head turn, a slouch of the spine, and an ear spread, so that the players of a
   section do not look like copies. A wind player that plays keeps the head on the mouthpiece, and

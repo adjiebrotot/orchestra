@@ -675,7 +675,8 @@ const ACCENT_LEAN = 1.5 * MathUtils.DEG2RAD;
  * instrument with the paws and the mouth, so the paws and the mouthpiece move with the trunk. The
  * keys, the strings of a floor instrument, and the bars stay in place, and the paws keep their
  * targets in the axes of the instrument, so a lean changes only the form of the arms: these
- * instruments take the angle that their arm gate and clearance sweep permit.
+ * instruments take the angle that their arm gate and clearance sweep permit. The contrabass takes
+ * no lean, because a lean of 0.5° folded the bow arm of the bassist past the base.
  */
 const ACCENT_LEANS: Partial<Readonly<Record<InstrumentId, number>>> = {
   violin: ACCENT_LEAN,
@@ -688,6 +689,7 @@ const ACCENT_LEANS: Partial<Readonly<Record<InstrumentId, number>>> = {
   trumpet: ACCENT_LEAN,
   trombone: ACCENT_LEAN,
   tuba: ACCENT_LEAN,
+  piano: ACCENT_LEAN / 3,
 };
 
 /**
@@ -1023,6 +1025,9 @@ function poseAnimal(
       handStateAt(note.right, noteTime, hands.right);
       const { lean, restLean, restHeadLift } = note.rig.hold;
       body.lean = restLean + (lean - restLean) * trunk;
+      // The trunk leans a little into a loud chord. The palms stay on their keys or strings, so
+      // only the arms change their form.
+      body.lean += accentLean(player, noteTime, trunk, activity);
       body.lift = restHeadLift * (1 - trunk);
       // The head turns back by the side lean toward the far keys, so that the eyes stay level and
       // the muzzle stays over the chest. With the head on the leaned spine, the muzzle of the

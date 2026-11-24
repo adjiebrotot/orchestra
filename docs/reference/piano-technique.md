@@ -361,6 +361,11 @@ The app follows these facts:
   In the lift, the trunk leans to the keys a moment before the paws move, and the paws and the
   pedal foot settle last. The lowering takes the reverse order (`MOVE_OVERLAP`, design 5.2). No
   source gives the times of the overlap (derived).
+- **The accent of the trunk (derived).** The trunk leans a little forward into a loud chord
+  (`accentAt()`, `ACCENT_LEANS`), with a seeded factor of each player (`PlayerPlan.effort`). The
+  palms keep their places on the keys, so only the arms change their form. The lean is smaller
+  than the lean of the other families, because a larger lean put the belly into the paws. No
+  source gives the size.
 
 The app does not follow these facts:
 
