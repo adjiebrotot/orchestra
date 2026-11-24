@@ -85,7 +85,9 @@ function fittedPattern(
     for (let k = 0; k < found.beatsInBar; k++) {
       const from = groupOffset(found.groups, k, unitTicks, beatTicks);
       const to =
-        k + 1 < found.beatsInBar ? groupOffset(found.groups, k + 1, unitTicks, beatTicks) : barTicks;
+        k + 1 < found.beatsInBar
+          ? groupOffset(found.groups, k + 1, unitTicks, beatTicks)
+          : barTicks;
       const sec = secondsOf(bar + to) - secondsOf(bar + from);
       if (sec > 0) {
         fastest = Math.max(fastest, (60 * (to - from)) / quarterTicks / sec);
