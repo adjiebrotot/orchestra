@@ -6,6 +6,8 @@ import numpy as np
 
 from redits_lib import (
     arm_girth,
+    arm_source_x,  # noqa: F401 (build.py reads ce.arm_source_x)
+    arm_stretch,
     cheeks,
     head,
     legs,
@@ -70,59 +72,6 @@ def eyes(X, e, params):
         w[(side_of != sign) | (X[:, 2] > e['zKeep'])] = 0
         Y += w[:, None] * (e['scale'] - 1) * (X - c)
     return Y
-
-
-def arm_stretch_parts(params, side):
-    """The line of the rest arm of a side for the edit `armStretch`: the shoulder joint a, the unit
-    direction u from it to the wrist joint, and the length t_w to the wrist joint."""
-    m = np.array([1.0 if side == 'L' else -1.0, 1, 1])
-    a = np.array(params['sourceJoints']['upper_arm_L']['head'], float) * m
-    w = np.array(params['sourceJoints']['hand_L']['head'], float) * m
-    t_w = float(np.linalg.norm(w - a))
-    return a, (w - a) / t_w, t_w
-
-
-def arm_stretch_g(t, e, t_w):
-    """The place along the arm line after the edit `armStretch`: g(t) = t + (k - 1) G(t), G the
-    integral of the band b from 0 to t. b is a smoothstep from 0 at -ramp to 1 at ramp, 1 to the
-    wrist, and a smoothstep to 0 from t_w - ramp to t_w + ramp. Thus the upper arm and the forearm
-    grow by k, and the paw past the wrist moves as one piece by (k - 1) t_w."""
-    r = e['ramp']
-    ts = np.linspace(-0.1, 0.6, 7001)
-    band = smoothstep(-r, r, ts) * (1 - smoothstep(t_w - r, t_w + r, ts))
-    G = np.concatenate([[0], np.cumsum((band[1:] + band[:-1]) / 2 * np.diff(ts))])
-    G -= np.interp(0.0, ts, G)
-    return t + (e['k'] - 1) * np.interp(t, ts, G)
-
-
-def arm_stretch(X, e, params):
-    """Makes the upper arm and the forearm of each side longer by the factor k (the edit
-    `armStretch`): each point of the side with |x| over the shoulder joint moves along the line of
-    the rest arm u (from the shoulder joint to the wrist joint) from its place t on the line to
-    g(t) (arm_stretch_g()). The share fades from 1 at the distance reach[0] from the line to 0 at
-    reach[1], so that the jowls and the belly stay. The paw keeps its size and its form."""
-    Y = X.copy()
-    r0, r1 = e['reach']
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        a, u, t_w = arm_stretch_parts(params, side)
-        v = X - a
-        t = v @ u
-        dist = np.linalg.norm(v - np.outer(t, u), axis=1)
-        w = (1 - smoothstep(r0, r1, dist)) * (sign * X[:, 0] > a[0] * sign)
-        Y += (w * (arm_stretch_g(t, e, t_w) - t))[:, None] * u
-    return Y
-
-
-def arm_source_x(x, params):
-    """The x of the source for an x of the left arm after the edit `armStretch`, on the line of
-    the rest arm (the inverse of arm_stretch_g()). With no edit, x stays."""
-    e = next((e for e in params.get('edits', []) if e['kind'] == 'armStretch'), None)
-    if e is None:
-        return x
-    a, u, t_w = arm_stretch_parts(params, 'L')
-    ts = np.linspace(-0.1, 0.6, 7001)
-    t = (np.asarray(x, float) - a[0]) / u[0]
-    return a[0] + np.interp(t, arm_stretch_g(ts, e, t_w), ts) * u[0]
 
 
 EDITS = {

@@ -6,10 +6,13 @@ import numpy as np
 
 from redits_lib import (
     arm_girth,
+    box_distance,
     cheeks,
     eye_balls,
     head,
+    head_wide,
     legs,
+    mouth_fill,
     muzzle,
     paw_axis,
     paw_turn_angle,
@@ -116,56 +119,6 @@ def eyes(X, e, params):
             )
         Y += D
     return Y
-
-
-def head_wide(X, e, params):
-    """Makes the head wider: each point moves away from the middle plane by (s - 1) w x, with w a
-    smoothstep from 0 at the height fade[0] to 1 at fade[1], so that the neck fades. Each loose
-    part (an eyeball, a whisker strip) moves as one piece, so the balls keep their form."""
-    w = smoothstep(e['fade'][0], e['fade'][1], X[:, 1])
-    D = np.zeros_like(X)
-    D[:, 0] = (e['scale'] - 1) * w * X[:, 0]
-    return X + rigid_parts(X, D, params)
-
-
-def mouth_fill(X, e, params):
-    """Makes the mouth slit shallow, so the thick dark line of its shade gets thin and short: each
-    point in the box `box` (x half width, y range, z range) more than the depth `keep` behind the
-    front skin (the largest z of the points within `near` of it in x and y) moves forward to that
-    depth. keep is keep[0] at the middle plane and keep[1] from |x| wide[1] on (a smoothstep from
-    wide[0]), so the line fades to the corners. The loose parts stay."""
-    Y = X.copy()
-    (hx, y0, y1, z0, z1) = e['box']
-    inside = (
-        (np.abs(X[:, 0]) < hx) & (X[:, 1] > y0) & (X[:, 1] < y1) & (X[:, 2] > z0) & (X[:, 2] < z1)
-    )
-    part = (params or {}).get('_part')
-    if part is not None:
-        # The loose parts stay: the eyeballs, and the inside of the mouth, which would show
-        # through the lips as a tongue.
-        inside &= np.asarray(part) < 0
-    ids = np.nonzero(inside)[0]
-    if not len(ids):
-        return Y
-    Q = X[ids]
-    front = np.array(
-        [
-            Q[(np.abs(Q[:, 0] - q[0]) < e['near']) & (np.abs(Q[:, 1] - q[1]) < e['near']), 2].max()
-            for q in Q
-        ]
-    )
-    keep = e['keep'][0] + (e['keep'][1] - e['keep'][0]) * smoothstep(
-        e['wide'][0], e['wide'][1], np.abs(Q[:, 0])
-    )
-    D = np.zeros_like(X)
-    D[ids, 2] = np.maximum(front - keep - Q[:, 2], 0)
-    return X + D
-
-
-def box_distance(X, box):
-    """The distance of each point from the box `box` ([lo, hi] corners), 0 inside."""
-    lo, hi = np.array(box[0], float), np.array(box[1], float)
-    return np.linalg.norm(np.maximum(np.maximum(lo - X, X - hi), 0), axis=1)
 
 
 def smile(X, e, params):

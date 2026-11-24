@@ -6,10 +6,15 @@ import numpy as np
 
 from redits_lib import (
     arm_girth,
+    arm_source_x,  # noqa: F401 (build.py reads ce.arm_source_x)
+    arm_stretch,
+    box_distance,
     cheeks,
     eye_balls,
     head,
+    head_wide,
     legs,
+    mouth_fill,
     muzzle,
     paw_axis,
     paw_turn_angle,
@@ -105,56 +110,6 @@ def eyes(X, e, params):
     return Y
 
 
-def head_wide(X, e, params):
-    """Makes the head wider: each point moves away from the middle plane by (s - 1) w x, with w a
-    smoothstep from 0 at the height fade[0] to 1 at fade[1], so that the neck fades. Each loose
-    part (an eyeball, a whisker strip) moves as one piece, so the balls keep their form."""
-    w = smoothstep(e['fade'][0], e['fade'][1], X[:, 1])
-    D = np.zeros_like(X)
-    D[:, 0] = (e['scale'] - 1) * w * X[:, 0]
-    return X + rigid_parts(X, D, params)
-
-
-def mouth_fill(X, e, params):
-    """Makes the mouth slit shallow, so the thick dark line of its shade gets thin and short: each
-    point in the box `box` (x half width, y range, z range) more than the depth `keep` behind the
-    front skin (the largest z of the points within `near` of it in x and y) moves forward to that
-    depth. keep is keep[0] at the middle plane and keep[1] from |x| wide[1] on (a smoothstep from
-    wide[0]), so the line fades to the corners. The loose parts stay."""
-    Y = X.copy()
-    (hx, y0, y1, z0, z1) = e['box']
-    inside = (
-        (np.abs(X[:, 0]) < hx) & (X[:, 1] > y0) & (X[:, 1] < y1) & (X[:, 2] > z0) & (X[:, 2] < z1)
-    )
-    part = (params or {}).get('_part')
-    if part is not None:
-        # The loose parts stay: the eyeballs, and the inside of the mouth, which would show
-        # through the lips as a tongue.
-        inside &= np.asarray(part) < 0
-    ids = np.nonzero(inside)[0]
-    if not len(ids):
-        return Y
-    Q = X[ids]
-    front = np.array(
-        [
-            Q[(np.abs(Q[:, 0] - q[0]) < e['near']) & (np.abs(Q[:, 1] - q[1]) < e['near']), 2].max()
-            for q in Q
-        ]
-    )
-    keep = e['keep'][0] + (e['keep'][1] - e['keep'][0]) * smoothstep(
-        e['wide'][0], e['wide'][1], np.abs(Q[:, 0])
-    )
-    D = np.zeros_like(X)
-    D[ids, 2] = np.maximum(front - keep - Q[:, 2], 0)
-    return X + D
-
-
-def box_distance(X, box):
-    """The distance of each point from the box `box` ([lo, hi] corners), 0 inside."""
-    lo, hi = np.array(box[0], float), np.array(box[1], float)
-    return np.linalg.norm(np.maximum(np.maximum(lo - X, X - hi), 0), axis=1)
-
-
 def smile(X, e, params):
     """Lifts the corners of the mouth into a slight smile: each point of the front of the muzzle
     moves by lift * a(|x|) * b(y - m(|x|)) * f(z) * c along (0, 1, -back) (a little back as it
@@ -191,61 +146,6 @@ def smile(X, e, params):
             ids = np.flatnonzero(part == p)
             D[ids] = 0 if e.get('whiskers') == 'stay' else D[ids[np.argmin(u[ids])]]
     return X + D
-
-
-def arm_stretch_parts(params, side):
-    """The line of the rest arm of a side for the edit `armStretch`: the shoulder joint a, the unit
-    direction u from it to the wrist joint, and the length t_w to the wrist joint."""
-    m = np.array([1.0 if side == 'L' else -1.0, 1, 1])
-    a = np.array(params['sourceJoints']['upper_arm_L']['head'], float) * m
-    w = np.array(params['sourceJoints']['hand_L']['head'], float) * m
-    t_w = float(np.linalg.norm(w - a))
-    return a, (w - a) / t_w, t_w
-
-
-def arm_stretch_g(t, e, t_w):
-    """The place along the arm line after the edit `armStretch`: g(t) = t + (k - 1) G(t), G the
-    integral of the band b from 0 to t. b is a smoothstep from 0 at -ramp to 1 at ramp, 1 to the
-    wrist, and a smoothstep to 0 from t_w - ramp to t_w + ramp. Thus the upper arm and the forearm
-    grow by k, and the paw past the wrist moves as one piece by (k - 1) t_w."""
-    r = e['ramp']
-    ts = np.linspace(-0.1, 0.6, 7001)
-    band = smoothstep(-r, r, ts) * (1 - smoothstep(t_w - r, t_w + r, ts))
-    G = np.concatenate([[0], np.cumsum((band[1:] + band[:-1]) / 2 * np.diff(ts))])
-    G -= np.interp(0.0, ts, G)
-    return t + (e['k'] - 1) * np.interp(t, ts, G)
-
-
-def arm_stretch(X, e, params):
-    """Makes the upper arm and the forearm of each side longer by the factor k (the edit
-    `armStretch`, as on the fox, the hippo, and the panda): each point of the side with |x| over
-    the shoulder joint moves along the line of the rest arm u (from the shoulder joint to the
-    wrist joint) from its place t on the line to g(t) (arm_stretch_g()). The share fades from 1 at
-    the distance reach[0] from the line to 0 at reach[1], so that the belly and the head stay. The
-    paw keeps its size, its form, and its turn. The paw turns of build.py come before this edit,
-    about the forearm axis of the source."""
-    Y = X.copy()
-    r0, r1 = e['reach']
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        a, u, t_w = arm_stretch_parts(params, side)
-        v = X - a
-        t = v @ u
-        dist = np.linalg.norm(v - np.outer(t, u), axis=1)
-        w = (1 - smoothstep(r0, r1, dist)) * (sign * X[:, 0] > a[0] * sign)
-        Y += (w * (arm_stretch_g(t, e, t_w) - t))[:, None] * u
-    return Y
-
-
-def arm_source_x(x, params):
-    """The x of the source for an x of the left arm after the edit `armStretch`, on the line of
-    the rest arm (the inverse of arm_stretch_g()). With no edit, x stays."""
-    e = next((e for e in params.get('edits', []) if e['kind'] == 'armStretch'), None)
-    if e is None:
-        return x
-    a, u, t_w = arm_stretch_parts(params, 'L')
-    ts = np.linspace(-0.1, 0.6, 7001)
-    t = (np.asarray(x, float) - a[0]) / u[0]
-    return a[0] + np.interp(t, arm_stretch_g(ts, e, t_w), ts) * u[0]
 
 
 EDITS = {
