@@ -13,7 +13,7 @@
 #
 # The logs go into scratch/hand/<species>/. Blender comes from the variable BLENDER, or from the
 # path. At the end, the script prints the head height and the seat height of the body. --all runs
-# each chain of tools/blender/hand/. The script stops before the first step for a Blender below
+# each folder of tools/blender/hand/ with a build.py. The script stops before the first step for a Blender below
 # 5.2. It pins numpy, and prints the versions of Blender, Python, and numpy into versions.log of
 # its log folder.
 #
@@ -42,7 +42,7 @@ numpy_pin=2.5.5
 usage() {
   echo "Usage: tools/hand-chain.sh <species>... | --all [--build | --check]" >&2
   echo "The chains of tools/blender/hand/:" >&2
-  print -l "$root"/tools/blender/hand/*(/:t) >&2
+  print -l "$root"/tools/blender/hand/*/build.py(:h:t) >&2
   exit 2
 }
 
@@ -54,7 +54,7 @@ for arg in "$@"; do
       [[ "$mode" == run ]] || usage
       mode="${arg#--}"
       ;;
-    --all) species+=("$root"/tools/blender/hand/*(/:t)) ;;
+    --all) species+=("$root"/tools/blender/hand/*/build.py(:h:t)) ;;
     -*) usage ;;
     *) species+=("$arg") ;;
   esac
