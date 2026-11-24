@@ -39,8 +39,9 @@ import {
   createBodyPose,
   poseBodyBones,
   bodyOffsets,
+  NO_OFFSETS,
 } from '../models/body-rig.ts';
-import type { BodyPose, BodyRig } from '../models/body-rig.ts';
+import type { BodyPose, BodyRig, WritableBoneOffsets } from '../models/body-rig.ts';
 import type { Skeleton as PlayerSkeleton } from '../models/rig.ts';
 import type { AnimalPose, ScenePose } from '../pose/types.ts';
 import { bodyMapMaterial } from './body-texture.ts';
@@ -523,6 +524,12 @@ function createBodyMesh(
   return mesh;
 }
 
+/** The bone offsets of the pose of {@link applyBodyPose}, which it writes before each read. */
+const frameOffsets: WritableBoneOffsets = { ...NO_OFFSETS };
+
+/** The bones of a mesh whose skeleton reads the pose: none of them gets a copy of the pose. */
+const NO_BONES: readonly Bone[] = [];
+
 /**
  * Copies a pose to the bones of a player mesh with a body: the matrix of each bone and the
  * weights of the corrective shapes (design 4.4, 5.1).
@@ -540,13 +547,14 @@ function applyBodyPose(mesh: SkinnedMesh, pose: AnimalPose): void {
     player.rig,
     player.skeleton,
     pose.rotations,
-    bodyOffsets(pose),
+    bodyOffsets(pose, frameOffsets),
     eyeScale,
     player.pose,
   );
   // A skeleton that reads the pose computes its bone matrices from it, so its bones keep no copy.
   const skeleton = mesh.skeleton;
-  const bones = skeleton instanceof FrameSkeleton && skeleton.readsLocals ? [] : skeleton.bones;
+  const bones =
+    skeleton instanceof FrameSkeleton && skeleton.readsLocals ? NO_BONES : skeleton.bones;
   // A copy by index: an iterator of entries with Matrix4.fromArray() took twice the time.
   for (let b = 0; b < bones.length; b++) {
     const bone = bones[b];
@@ -637,7 +645,7 @@ function writePosedPoint(
 ): void {
   posedMatrix.fromArray(matrices, bone * 16);
   posedPoint
-    .set(...bind)
+    .set(bind[0], bind[1], bind[2])
     .applyMatrix4(posedMatrix)
     .applyMatrix4(mesh.matrixWorld);
   out[0] = posedPoint.x;
@@ -879,9 +887,11 @@ function applyPedals(mesh: SkinnedMesh, notches: Float32Array | null | undefined
 
   let from = Infinity;
   let to = -Infinity;
-  for (const [p, turn] of own.pedals.turns.entries()) {
+  const turns = own.pedals.turns;
+  for (let p = 0; p < turns.length; p++) {
+    const turn = turns[p];
     const notch = notches?.[p] ?? 0;
-    if (notch === own.notches[p]) {
+    if (!turn || notch === own.notches[p]) {
       continue;
     }
     own.notches[p] = notch;
