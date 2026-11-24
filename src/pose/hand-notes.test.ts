@@ -117,8 +117,9 @@ describe('handStateAt (design 5.3)', () => {
     expect(stateAt(t, 1 - HAND_MOTION.moveSec - 0.001).point[0]).toBeCloseTo(0.48, 9);
     const middle = stateAt(t, 1 - HAND_MOTION.moveSec / 2);
     expect(middle.point[0]).toBeCloseTo(0.54, 9);
-    // The lift is 0.03 m at a gesture size of 1, at the middle of the move.
-    expect(middle.lift).toBeCloseTo(HAND_MOTION.lift, 9);
+    // A move of 0.12 m lifts 0.03 m at a gesture size of 1, at 2/3 of the move.
+    expect(stateAt(t, 1 - HAND_MOTION.moveSec / 3).lift).toBeCloseTo(HAND_MOTION.lift, 9);
+    expect(middle.lift).toBeLessThan(HAND_MOTION.lift);
     // Just before the note, the hand comes down fast. At the note, it is on the keys.
     expect(stateAt(t, 0.999).lift).toBeGreaterThan(0.0005);
     expect(stateAt(t, 1).lift).toBe(0);
@@ -130,9 +131,11 @@ describe('handStateAt (design 5.3)', () => {
   it('moves in 0.6 of the gap of two fast notes, and strikes each of them', () => {
     const t = track('strike', [1, 1.1, 1.2], [60, 60, 62]);
     // The hand stays on the keys for 0.04 s, and moves in the last 0.06 s before each note. It
-    // lifts less for a near note.
+    // lifts less for a near note, and for a repeated key, which has no move.
     expect(stateAt(t, 1.039).lift).toBe(0);
-    expect(stateAt(t, 1.07).lift).toBeCloseTo((HAND_MOTION.lift * 0.1) / HAND_MOTION.liftGapSec, 9);
+    const near = (HAND_MOTION.lift * 0.1 * HAND_MOTION.liftFloor) / HAND_MOTION.liftGapSec;
+    expect(stateAt(t, 1.07).lift).toBeGreaterThan(0);
+    expect(stateAt(t, 1.07).lift).toBeLessThan(near);
     expect(stateAt(t, 1.1).lift).toBe(0);
     expect(stateAt(t, 1.17).point[0]).toBeCloseTo(0.61, 9);
   });
@@ -144,8 +147,13 @@ describe('handStateAt (design 5.3)', () => {
     expect(stateAt(t, rest).point[0]).toBeCloseTo(0.6, 9);
     expect(stateAt(t, 1).pull).toBe(0);
     expect(stateAt(t, 1).closed).toBe(0);
-    expect(stateAt(t, 1 + HAND_MOTION.pluckSec / 2).pull).toBeCloseTo(HAND_MOTION.pull / 2, 9);
-    expect(stateAt(t, 1 + HAND_MOTION.pluckSec).pull).toBeCloseTo(HAND_MOTION.pull, 9);
+    // A pluck is a release: it pulls more than half of the way in half of its time, and the palm
+    // floats on to the full pull.
+    expect(stateAt(t, 1 + HAND_MOTION.pluckSec / 2).pull).toBeGreaterThan(HAND_MOTION.pull / 2);
+    expect(stateAt(t, 1 + HAND_MOTION.pluckSec).pull).toBeGreaterThanOrEqual(
+      HAND_MOTION.pull * (1 - HAND_MOTION.float),
+    );
+    expect(stateAt(t, 1.5).pull).toBeCloseTo(HAND_MOTION.pull, 9);
     expect(stateAt(t, 1.5).closed).toBe(1);
     // The hand comes back to the strings for the next note, and rests on its string.
     const next = stateAt(t, 2 - HAND_MOTION.restSec);

@@ -74,14 +74,19 @@ describe('choirStateAt (design 5.3)', () => {
   it('opens with the loudness of the note', () => {
     const notes = [n(1, 2), n(3, 4)];
     const t = buildChoirTrack(notes, [0, 1], 1);
-    expect(stateAt(t, 1.5).jaw).toBeCloseTo(CHOIR_MOTION.jaw * 0.6, 9);
-    expect(stateAt(t, 3.5).jaw).toBeCloseTo(CHOIR_MOTION.jaw * 1.2, 9);
+    expect(t.opens[0]).toBeCloseTo(CHOIR_MOTION.jaw * 0.6, 9);
+    expect(t.opens[1]).toBeCloseTo(CHOIR_MOTION.jaw * 1.2, 9);
+    // Each note settles by at most a small share of its opening on the hold.
+    expect(stateAt(t, 1.5).jaw).toBeGreaterThan(CHOIR_MOTION.jaw * 0.6 * (1 - CHOIR_MOTION.settle));
+    expect(stateAt(t, 3.5).jaw).toBeGreaterThan(CHOIR_MOTION.jaw * 1.2 * (1 - CHOIR_MOTION.settle));
   });
 
   it('sings the notes of a chord as one note', () => {
     const t = track([n(1, 2, 64), n(1.02, 2.5, 67)]);
     expect(t.starts).toHaveLength(1);
-    expect(stateAt(t, 2.3).jaw).toBeCloseTo(OPEN, 9);
+    // The jaw stays open to the last end, and settles a little on the hold.
+    expect(stateAt(t, 2.3).jaw).toBeLessThanOrEqual(OPEN);
+    expect(stateAt(t, 2.3).jaw).toBeGreaterThan(OPEN * (1 - CHOIR_MOTION.settle));
   });
 
   it('sways in a phrase, from 0.4 s before it to 1 s after it', () => {
