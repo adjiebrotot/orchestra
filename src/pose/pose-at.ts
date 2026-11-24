@@ -214,7 +214,7 @@ export function createScenePose(plan: PosePlan): ScenePoseBuffer {
  * @param beats The times of the beats, sorted.
  * @param time The song time.
  * @param beatsPerSide The number of beats of the sway to one side. A singer sways to each side
- *   in 2 beats (design 5.3).
+ *   in 2 pulses of the felt pulse (design 5.3).
  * @param lagBeats The lag of the sway behind the beat, as a part of a beat.
  * @returns The sway, from -1 to 1.
  */
@@ -827,15 +827,20 @@ function poseAnimal(
       const { choir } = scratch;
       choirStateAt(note.track, noteTime, choir);
       body.breath = 1 - weight * activity.weight;
-      // The chest turns from side to side with the phrase, and neighbor voices turn to opposite
-      // sides. The neck and the head lift a little in each phrase and keep still on each note. The
-      // spine leans back with the breath in before a phrase.
+      // The chest turns from side to side with the phrase and the felt pulse, with the seeded lag
+      // and size of the singer, and neighbor voices turn to opposite sides. The size stays within
+      // the largest base size of the singer. The neck and the head lift a little in each phrase
+      // and keep still on each note. The spine leans back with the breath in before a phrase.
+      const { lag, size } = player.sway;
+      const reach = Math.min(
+        CHOIR_MOTION.sway * choir.sway * size,
+        CHOIR_MOTION.sway * gestureSize(1, player.amplitude),
+      );
       body.twist =
-        CHOIR_MOTION.sway *
-        choir.sway *
+        reach *
         weight *
         (player.seatIndex % 2 === 0 ? 1 : -1) *
-        beatSway(plan.beats, noteTime, CHOIR_MOTION.swayBeats);
+        beatSway(plan.pulses, noteTime, CHOIR_MOTION.swayBeats, lag);
       body.lift = CHOIR_MOTION.headLift * choir.lift * weight;
       body.lean = -choir.breath * CHOIR_MOTION.breath * player.amplitude * weight;
       writeBody(pose, player, scratch);

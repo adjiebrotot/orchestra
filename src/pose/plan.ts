@@ -88,6 +88,11 @@ export const SWAY_VARIETY = {
   lagPulses: 0.35,
   /** The part of the players that sway to each side in two pulses, in place of one. */
   slowShare: 0.5,
+  /**
+   * The size of the sway of a singer is from `1 - size` to `1 + size` times its base size, up
+   * to the largest base size of the singer (design 5.3).
+   */
+  size: 0.3,
 } as const;
 
 /** The seeded sway of one player (design 5.1). */
@@ -98,6 +103,8 @@ export interface PlayerSway {
   readonly lag: number;
   /** The number of pulses of the sway to one side: 1 or 2. */
   readonly pulsesPerSide: number;
+  /** The seeded factor of the size of the sway of a singer, near 1 (`SWAY_VARIETY.size`). */
+  readonly size: number;
 }
 
 /**
@@ -149,7 +156,7 @@ function postureOfSeed(seed: number): PlayerPosture {
 }
 
 /** The sway of the conductor and of a player with no seeded sway: with the pulse, to the left. */
-const PLAIN_SWAY: PlayerSway = { sign: 1, lag: 0, pulsesPerSide: 1 };
+const PLAIN_SWAY: PlayerSway = { sign: 1, lag: 0, pulsesPerSide: 1, size: 1 };
 
 /**
  * Chooses the seeded sway of a player (design 5.1).
@@ -163,6 +170,7 @@ function swayOfSeed(seed: number): PlayerSway {
     sign: hashUnit(s, 0) < 0.5 ? 1 : -1,
     lag: SWAY_VARIETY.lagPulses * hashUnit(s, 1),
     pulsesPerSide: hashUnit(s, 2) < SWAY_VARIETY.slowShare ? 2 : 1,
+    size: 1 + SWAY_VARIETY.size * (2 * hashUnit(s, 3) - 1),
   };
 }
 

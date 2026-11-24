@@ -1339,7 +1339,10 @@ rest, the beak closes fully when the rest gives the time, and else as far as it 
 again. In a legato, it closes a part of the way (`dip`), so that each note shows. The head lifts a
 little over each phrase and keeps still on each note, as a real choir singer opens the mouth and
 keeps the head still. Neighbor voices sway to opposite sides, so that the choir does not move as one
-block. The flippers hold the outer edges of the folder with the elbows down and out (`CHOIR_HOLD`). A
+block. The chest turns to each side in `CHOIR_MOTION.swayBeats` pulses of the felt pulse (5.1),
+with the seeded lag of the singer (`PlayerSway.lag`). A seeded factor (`SWAY_VARIETY.size`) scales
+the size of the sway, up to the largest size of the singer with no factor. Reason: on the
+conducted beats with no lag, the singers turned in unison. The flippers hold the outer edges of the folder with the elbows down and out (`CHOIR_HOLD`). A
 flipper is a flat stiff paddle, so it bends only in one gentle curve of about 50° over its outer
 half: each grip lies just outside the lower outer edge, in the plane of the cover
 (`CHOIR_FOLDER.gripIn`, `gripFront`), the paw bends toward the palm at the wrist with the palm on
