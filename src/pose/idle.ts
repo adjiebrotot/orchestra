@@ -32,8 +32,15 @@ export const IDLE_MOTION = {
   earWindowSec: 6,
   earChance: 0.4,
   earSec: 0.3,
-  /** The time of one sway of the tail. */
-  tailSec: 5.5,
+  /** The shortest and the longest time of one sway of the tail. Each animal gets a seeded value. */
+  tailSec: [4, 8],
+  /**
+   * The second, faster sway of the tail: its time as a part of the main time, from the first to
+   * the second value, and its size as a part of the main sway. The two sways add, so that the
+   * tail does not swing as a pendulum.
+   */
+  tailSecond: [0.35, 0.55],
+  tailSecondSize: 0.3,
 } as const;
 
 /** The seeded idle values of one animal. */
@@ -43,7 +50,12 @@ export interface IdleParams {
   readonly breathSec: number;
   /** The start of the breath cycle, from 0 to 1. */
   readonly breathPhase: number;
+  /** The time of one sway of the tail, and the start of its cycle, from 0 to 1. */
+  readonly tailSec: number;
   readonly tailPhase: number;
+  /** The time of the second sway of the tail, and the start of its cycle. */
+  readonly tailSecondSec: number;
+  readonly tailSecondPhase: number;
 }
 
 /** The idle motion of one animal at one wall clock time. */
@@ -56,7 +68,7 @@ export interface IdleState {
   look: number;
   /** The twitch of the ears, from 0 to 1. */
   ear: number;
-  /** The sway of the tail, from -1 to 1. */
+  /** The sway of the tail, from -1 to 1: a seeded slow sway and a smaller, faster one. */
   tail: number;
 }
 
@@ -71,12 +83,19 @@ const SALT = { blink: 0x51ed, look: 0x10c4, ear: 0xea25 } as const;
  */
 export function idleParams(seed: number): IdleParams {
   const next = mulberry32(seed);
-  const [low, high] = IDLE_MOTION.breathSec;
+  const between = ([low, high]: readonly [number, number]): number => low + (high - low) * next();
+  const breathSec = between(IDLE_MOTION.breathSec);
+  const breathPhase = next();
+  const tailPhase = next();
+  const tailSec = between(IDLE_MOTION.tailSec);
   return {
     seed,
-    breathSec: low + (high - low) * next(),
-    breathPhase: next(),
-    tailPhase: next(),
+    breathSec,
+    breathPhase,
+    tailSec,
+    tailPhase,
+    tailSecondSec: tailSec * between(IDLE_MOTION.tailSecond),
+    tailSecondPhase: next(),
   };
 }
 
@@ -132,7 +151,9 @@ export function idleAt(params: IdleParams, wallTime: number, out: IdleState): vo
     m.breathIn,
     m.breathOut,
   );
-  out.tail = Math.sin(2 * Math.PI * (wallTime / m.tailSec + params.tailPhase));
+  const main = Math.sin(2 * Math.PI * (wallTime / params.tailSec + params.tailPhase));
+  const faster = Math.sin(2 * Math.PI * (wallTime / params.tailSecondSec + params.tailSecondPhase));
+  out.tail = (main + m.tailSecondSize * faster) / (1 + m.tailSecondSize);
 
   const blink = windowEvent(params.seed ^ SALT.blink, wallTime, m.blinkWindowSec, 1, m.blinkSec);
   out.blink = blink < 0 ? 0 : 1 - Math.abs(2 * blink - m.blinkSec) / m.blinkSec;

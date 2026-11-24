@@ -187,7 +187,9 @@ demo shows the same motion on each visit.
   (`SpeciesParams.hangingEars`). The breath has a seeded period. It breathes in for the part
   `IDLE_MOTION.breathIn` of it, breathes out for `breathOut`, and pauses for the rest, with each
   step eased (`riseFallCycle()` of `pose/curves.ts`), as a breath at rest breathes in for a
-  shorter time than it breathes out. Reason: a sine breathed as a machine. A wind player or a singer breathes with its phrases while it
+  shorter time than it breathes out. Reason: a sine breathed as a machine. A tail sways with a
+  seeded time (`IDLE_MOTION.tailSec`) and a smaller, faster second sway (`tailSecond`,
+  `tailSecondSize`), so that the tails do not swing as copies of one pendulum. A wind player or a singer breathes with its phrases while it
   plays (5.3), so its idle breath takes `1 - weight × passage`, with the weight of the playing
   pose and the passage weight (`BodyAngles.breath`). Reason: the idle breath of the wall clock
   turned the spine and the chest against the breath of the phrase.
