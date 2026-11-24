@@ -485,7 +485,9 @@ The app follows these facts:
   carries the viola with it, with no turn on the neck (`CAT_HOLD.restYawL` 0), so that the scroll
   rises in one smooth direction. The trunk sits up a moment before the instrument moves, and the
   instrument and the paws settle last. The lowering takes the reverse order (`MOVE_OVERLAP`,
-  design 5.2). No source gives the times of the overlap (derived).
+  design 5.2). No source gives the times of the overlap (derived). A play or a pause in a move
+  keeps the speed of the move at the change (`carrySec()`, design 5.2), so the instrument does
+  not stop in the air (derived).
 
 The app does not follow these facts:
 

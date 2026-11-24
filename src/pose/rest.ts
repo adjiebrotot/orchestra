@@ -294,11 +294,134 @@ export function liftScale(motion: RestMotion, leadSec: number): number {
 }
 
 /**
- * Calculates the height of the instruments of an animal from the transport (design 5.2): 0 is
- * the rest pose, and 1 is the playing pose. Before the first play, it is 0. A play lifts the
- * instruments with the lift of the animal, scaled to fit the count-in. A pause keeps them for
- * `transport.holdSec`, then lowers them with the lowering of the animal. Each move starts from
- * the height of the animal at the change, in `transport.before`, so fast changes make no jump.
+ * Gives the speed of the eased progress of a move: the time derivative of {@link moveProgress}.
+ *
+ * @param move The timing of the move.
+ * @param elapsed The wall clock seconds since the change, or since the end of the hold.
+ * @param scale The factor of the delay and the duration.
+ * @returns The speed, in progress each second, 0 outside the move.
+ */
+function moveRate(move: RestMove, elapsed: number, scale: number): number {
+  const duration = move.durationSec * scale;
+  const x = duration > 0 ? (elapsed - move.delaySec * scale) / duration : 0;
+  if (x <= 0 || x >= 1) {
+    return 0;
+  }
+  // The derivative of smoothstep(x ** skew): 6 y (1 - y) × skew × x ** (skew - 1), with
+  // y = x ** skew, and y × x ** (skew - 1) written as x ** (2 skew - 1).
+  const { skew } = move;
+  return (6 * (1 - x ** skew) * skew * x ** (2 * skew - 1)) / duration;
+}
+
+/**
+ * The height and the speed of the last call of {@link moveAt}. Each call writes both before a
+ * caller reads them, so the object holds no state from one call to the next.
+ */
+const MOVE = {
+  /** The height of the instruments, in [0, 1]. */
+  height: 0,
+  /** The speed of the height, in heights each second. */
+  speed: 0,
+};
+
+/**
+ * Gives the time in which a move brings the speed at its change to 0 (design 5.2): the duration
+ * of the move, or less when the room is small, so that the curve keeps the full speed and stays
+ * in [0, 1]. The carried part of the curve, `carry × s × (1 - s)²` with `carry` the speed times
+ * this time, is at most `4/27 × carry`. So a speed away from the end height takes at most the room
+ * to the near limit, multiplied by 27/4. A speed toward the end height takes at most
+ * `|to - from| × min(1, skew)²`, because the eased progress of the move stays at least that far
+ * from its end.
+ *
+ * @param speed The speed at the change, in heights each second, not 0.
+ * @param from The height at the change.
+ * @param to The end height of the move.
+ * @param skew The skew of the move.
+ * @param span The duration of the move, in seconds.
+ * @returns The time, in seconds, from 0 to `span`.
+ */
+function carrySec(speed: number, from: number, to: number, skew: number, span: number): number {
+  const delta = to - from;
+  const room =
+    speed * delta > 0
+      ? Math.abs(delta) * Math.min(1, skew) ** 2
+      : (speed > 0 ? 1 - from : from) * (27 / 4);
+  return Math.min(span, Math.max(0, room) / Math.abs(speed));
+}
+
+/**
+ * Writes the height and the speed of one move into {@link MOVE} (design 5.2). The eased
+ * progress takes the height from `from` to `to`. A Hermite term keeps the speed at the change:
+ * `speed × T × s × (1 - s)²`, with `T` from {@link carrySec} and `s` the part of `T` since the
+ * change. The term starts with the speed `speed` and ends with no height and no speed. With no
+ * speed at the change, the move is the eased progress alone.
+ *
+ * @param from The height at the change.
+ * @param speed The speed at the change, in heights each second.
+ * @param to The end height of the move.
+ * @param move The timing of the move.
+ * @param elapsed The wall clock seconds since the change.
+ * @param holdSec The wait before the delay of the move: the hold of a pause, or 0.
+ * @param scale The factor of the delay and the duration: 1, or less to fit a short count-in.
+ */
+function moveAt(
+  from: number,
+  speed: number,
+  to: number,
+  move: RestMove,
+  elapsed: number,
+  holdSec: number,
+  scale: number,
+): void {
+  const delta = to - from;
+  MOVE.height = from + delta * moveProgress(move, elapsed - holdSec, scale);
+  MOVE.speed = delta * moveRate(move, elapsed - holdSec, scale);
+  if (speed === 0 || elapsed < 0) {
+    return;
+  }
+  const span = carrySec(speed, from, to, move.skew, move.durationSec * scale);
+  if (elapsed >= span) {
+    return;
+  }
+  const s = elapsed / span;
+  MOVE.height += speed * span * s * (1 - s) ** 2;
+  MOVE.speed += speed * (1 - s) * (1 - 3 * s);
+}
+
+/**
+ * Writes the height and the speed of the instruments of an animal from the transport into
+ * {@link MOVE} (design 5.2): 0 is the rest pose, and 1 is the playing pose. Before the first
+ * play, it is 0. A play lifts the instruments with the lift of the animal, scaled to fit the
+ * count-in. A pause keeps them for `transport.holdSec`, then lowers them with the lowering of the
+ * animal. Each move starts from the height and the speed of the animal at the change, in
+ * `transport.before`, so fast changes make no jump and no stop.
+ *
+ * @param motion The rest motion of the animal.
+ * @param transport The play state.
+ * @param wallTime The wall clock time, in seconds.
+ */
+function transportMove(motion: RestMotion, transport: Transport, wallTime: number): void {
+  const changed = transport.changedAtWall;
+  MOVE.height = 0;
+  MOVE.speed = 0;
+  if (changed === null) {
+    return;
+  }
+  if (transport.before) {
+    transportMove(motion, transport.before, changed);
+  }
+  const { height, speed } = MOVE;
+  if (transport.playing) {
+    const scale = liftScale(motion, transport.leadSec);
+    moveAt(height, speed, 1, motion.lift, wallTime - changed, 0, scale);
+  } else {
+    moveAt(height, speed, 0, motion.lower, wallTime - changed, transport.holdSec, 1);
+  }
+}
+
+/**
+ * Calculates the height of the instruments of an animal from the transport (design 5.2), with
+ * {@link transportMove}.
  *
  * @param motion The rest motion of the animal.
  * @param transport The play state.
@@ -310,23 +433,49 @@ export function transportHeight(
   transport: Transport,
   wallTime: number,
 ): number {
-  const changed = transport.changedAtWall;
-  if (changed === null) {
-    return 0;
+  transportMove(motion, transport, wallTime);
+  return MOVE.height;
+}
+
+/**
+ * Writes the height and the speed of the instruments of a player from the audibility of its seat
+ * into {@link MOVE} (design 5.5). A seat with no change sounds: the height is 1. A silent seat
+ * lowers the instruments with the lowering of the player, and a seat that sounds again lifts them
+ * with the lift of the player. Each move starts from the height and the speed of the player at
+ * the change, in `audibility.before`.
+ *
+ * @param motion The rest motion of the player.
+ * @param audibility The mute and solo result of the seat, or `undefined` for a seat with no change.
+ * @param wallTime The wall clock time, in seconds.
+ */
+function seatMove(
+  motion: RestMotion,
+  audibility: SeatAudibility | undefined,
+  wallTime: number,
+): void {
+  if (!audibility) {
+    MOVE.height = 1;
+    MOVE.speed = 0;
+    return;
   }
-  const from = transport.before ? transportHeight(motion, transport.before, changed) : 0;
-  if (transport.playing) {
-    const scale = liftScale(motion, transport.leadSec);
-    return from + (1 - from) * moveProgress(motion.lift, wallTime - changed, scale);
-  }
-  return from * (1 - moveProgress(motion.lower, wallTime - changed - transport.holdSec, 1));
+  const changed = audibility.changedAtWall;
+  seatMove(motion, audibility.before ?? undefined, changed);
+  const { height, speed } = MOVE;
+  const { audible } = audibility;
+  moveAt(
+    height,
+    speed,
+    audible ? 1 : 0,
+    audible ? motion.lift : motion.lower,
+    wallTime - changed,
+    0,
+    1,
+  );
 }
 
 /**
  * Calculates the height of the instruments of a player from the audibility of its seat (design
- * 5.5). A seat with no change sounds: the height is 1. A silent seat lowers the instruments with
- * the lowering of the player, and a seat that sounds again lifts them with the lift of the
- * player. Each move starts from the height of the player at the change, in `audibility.before`.
+ * 5.5), with {@link seatMove}.
  *
  * @param motion The rest motion of the player.
  * @param audibility The mute and solo result of the seat, or `undefined` for a seat with no change.
@@ -338,16 +487,8 @@ export function seatHeight(
   audibility: SeatAudibility | undefined,
   wallTime: number,
 ): number {
-  if (!audibility) {
-    return 1;
-  }
-  const changed = audibility.changedAtWall;
-  const from = seatHeight(motion, audibility.before ?? undefined, changed);
-  const elapsed = wallTime - changed;
-  if (audibility.audible) {
-    return from + (1 - from) * moveProgress(motion.lift, elapsed, 1);
-  }
-  return from * (1 - moveProgress(motion.lower, elapsed, 1));
+  seatMove(motion, audibility, wallTime);
+  return MOVE.height;
 }
 
 /**

@@ -282,8 +282,13 @@ count-in (5.4, 6.5), and lower them when the hold of `transport.holdSec` after a
   the middle of a move, the arms of a wind player go into the chest and the belly. With the late
   arms, they stayed in that part of the move nearer to the entry, and the clearance sweep (9.3)
   found deeper points in the long rests of the flutist and the trumpeter.
-- **No jump.** A move starts from the height of each player at the change, from
-  `transport.before` (`changeTransport()` of `app/transport.ts`).
+- **No jump.** A move starts from the height and the speed of each player at the change, from
+  `transport.before` (`changeTransport()` of `app/transport.ts`). One recursion over the chain
+  gives both values (`transportMove()`). A Hermite term on the eased move keeps the speed at the
+  change and brings it to 0 in the duration of the move, or sooner when the room to 0 or 1 is
+  small (`carrySec()`), so the height stays in [0, 1]. A move with no speed at the change is the
+  eased move alone. Reason: a move that started with no speed showed a stop at a play soon after
+  a pause, or at a pause in a lift.
 - **Count-in.** The slowest lift ends before the downbeat. A shorter count-in scales the lifts of
   each kind by one factor (`liftScale()`), so the downbeat keeps its time. A carried lift in the
   shortest count-in still takes longer than the lift of the other players. A pause in the
@@ -1732,7 +1737,8 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
 A muted seat, or a seat that a solo makes silent, rests: its instruments go down, and only the
 idle motion continues. Thus what the user sees agrees with what the user hears. Each player
 lowers and lifts with its seeded motion (5.2), with no hold and no scale. A change starts from
-the height of each player at the change, from `SeatAudibility.before`
+the height and the speed of each player at the change, with the curve of 5.2 ("No jump"), from
+`SeatAudibility.before`
 (`changeAudibility()` of `app/transport.ts`).
 
 ## 5.6 Camera shots
