@@ -530,14 +530,16 @@ export function aimRimLights(lights: Group, stageSide: number, x: number, z: num
  * the same values again.
  *
  * @param lights The group of {@link createLights}.
- * @returns The view, or `null` when the key light casts no shadow.
+ * @param place The place of the key light to write, in world axes.
+ * @returns The view, or `null` when the key light casts no shadow. Then `place` does not change.
  */
-export function keyShadowView(lights: Group): Frustum | null {
+export function keyShadowView(lights: Group, place: Vector3): Frustum | null {
   for (const child of lights.children) {
     if (child instanceof SpotLight && child.name === KEY_NAME && child.castShadow) {
       child.updateWorldMatrix(true, false);
       child.target.updateWorldMatrix(true, false);
       child.shadow.updateMatrices(child);
+      place.setFromMatrixPosition(child.matrixWorld);
       return child.shadow.getFrustum();
     }
   }

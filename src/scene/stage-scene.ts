@@ -521,8 +521,8 @@ export class StageScene {
   readonly #beamDepth = new BeamDepth();
   /** The view of the camera of the frame for the cull of the poses, written in each frame. */
   readonly #cameraView = new Frustum();
-  /** The views of the cull of the poses of the frame (design 9.7), written in each frame. */
-  readonly #cullViews: Frustum[] = [];
+  /** The place of the key light for the cull of the poses (design 9.7), written in each frame. */
+  readonly #keyLight = new Vector3();
 
   /** The objects that the depth pass of the beam hides in a frame, written before each read. */
   readonly #hidden: Object3D[] = [];
@@ -1224,7 +1224,8 @@ export class StageScene {
    * 2.5). No pass renders the scene under the bars.
    *
    * When the camera and the key shadow of the frame are set, the frame poses only the players in
-   * their views ({@link FramePoser}, design 5.1, 9.7). The other players hide until a frame needs
+   * the view of the camera, or whose shadow can fall into it ({@link FramePoser},
+   * `markNeeded()`, design 5.1, 9.7). The other players hide until a frame needs
    * them again. A pose is a function of the song time, so such a player shows the correct pose.
    *
    * @param shot The camera of the shot of the frame in Cinematic mode, or `null` in Free mode.
@@ -1384,14 +1385,10 @@ export class StageScene {
     const cull = view.poseCull;
     const needed = cull.needed;
     if (poser) {
-      const views = this.#cullViews;
-      views.length = 0;
-      views.push(cameraView(view.camera.camera, this.#cameraView));
-      const shadow = this.#renderer.shadowMap.enabled ? keyShadowView(view.lights) : null;
-      if (shadow) {
-        views.push(shadow);
-      }
-      markNeeded(cull, views);
+      const camera = cameraView(view.camera.camera, this.#cameraView);
+      const light = this.#keyLight;
+      const shadow = this.#renderer.shadowMap.enabled ? keyShadowView(view.lights, light) : null;
+      markNeeded(cull, camera, shadow ? { view: shadow, light } : null);
       const hero = heroMeshIndex(view, shot?.hero ?? null);
       if (hero !== null) {
         needed[hero] = 1;

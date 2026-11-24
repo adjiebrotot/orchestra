@@ -150,10 +150,14 @@ The development Mac is an Apple M1 Max with Chrome.
   and a run for each change cost more than it found. CI has no GPU, so this check is local.
 - A frame poses only the players that it can draw (`scene/pose-cull.ts`). Each player has a cull
   sphere: its bind sphere plus `POSE_CULL.margin`, which is about two times the largest move of
-  its pose sphere past the bind sphere over all demos. The stage tests the sphere against the view
-  of the camera and the view of the key shadow after it sets both, and then calls `poseAt()` with
-  the flags of the needed players (`FramePoser`). A player outside both views gets no pose and no
-  bone matrices, and hides. The pose is a function of the song time (5.1), so a player that shows
+  its pose sphere past the bind sphere over all demos. After the stage sets the camera and the key
+  shadow, it needs each player whose sphere meets the view of the camera. It also needs each
+  player in the view of the key shadow whose shadow can fall into the view of the camera: the
+  capsule from the sphere along the line from the key light down to the hall floor, with the
+  radius of the shadow cone at the floor (`markNeeded()`). Thus a zoomed view of Free mode skips
+  the players outside it, though its key shadow holds the full stage. Then the stage calls
+  `poseAt()` with the flags of the needed players (`FramePoser`). Each other player gets no pose
+  and no bone matrices, and hides. The pose is a function of the song time (5.1), so a player that shows
   again has the correct pose. No player reads the pose of another player, so the bone matrices of
   a posed player do not change. The frozen shots keep each pixel.
 - The stage, the hall, the props, and the player meshes do not move after the build, so they keep

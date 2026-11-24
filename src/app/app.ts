@@ -1910,7 +1910,7 @@ export class App {
    * Poses the players from the song time of the `Player`, updates the UI, and renders the scene
    * (design 5.1). Until the samples of the piece are ready, the song time is 0 and the players
    * keep the rest pose. In Cinematic mode, the camera of the shot of the song time shows (5.6).
-   * The scene poses only the players in the view of the camera or of the key shadow (9.7).
+   * The scene poses only the players in the view of the camera or whose shadow falls into it (9.7).
    */
   frame(): void {
     const wallTime = performance.now() / 1000;
