@@ -195,6 +195,26 @@ function focusSpots(layout: SceneLayout, models: ModelCache): FocusSpot[] {
 }
 
 /**
+ * Fixes the matrices of the static objects of a layout (design 9.7): each object of the trees
+ * composes its matrix one time and keeps it, so an update of the world matrices of a frame does
+ * not compose it again. Nothing moves the stage, the hall, the props, or a player mesh after the
+ * build. A pose moves the bones and the corners of a player, and the mesh stays at its place. An
+ * object that writes its own matrix, such as the bands of a harp, keeps it.
+ *
+ * @param roots The static trees of the layout.
+ */
+function fixMatrices(roots: readonly Object3D[]): void {
+  for (const root of roots) {
+    root.traverse((object) => {
+      if (object.matrixAutoUpdate) {
+        object.updateMatrix();
+        object.matrixAutoUpdate = false;
+      }
+    });
+  }
+}
+
+/**
  * Lets three.js cull the player meshes in each pass (design 4.5): each player whose geometry has
  * bone spheres (`boneSpheres()`) gets a bounding sphere, which the stage fits to the pose of each
  * frame (`fitPoseSphere()`). The players of one model share the spheres of their shared geometry
@@ -645,6 +665,10 @@ export class StageScene {
     const culled = yield* cullPlayersSteps(players);
     const playerGroup = new Group().add(...players);
     scene.add(playerGroup);
+    // The scene stays at the origin, so a frame updates the world matrices of the moved objects
+    // only, such as the lights, with no update of all objects from the root.
+    scene.matrixAutoUpdate = false;
+    fixMatrices([hall, stageGroup, props, playerGroup]);
     playerGroup.updateMatrixWorld();
     const poseCull = createPoseCull(players, culled);
     // The camera gets the pointer events only in `show()`. A drag during the build thus moves

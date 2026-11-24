@@ -156,6 +156,9 @@ The development Mac is an Apple M1 Max with Chrome.
   bone matrices, and hides. The pose is a function of the song time (5.1), so a player that shows
   again has the correct pose. No player reads the pose of another player, so the bone matrices of
   a posed player do not change. The frozen shots keep each pixel.
+- The stage, the hall, the props, and the player meshes do not move after the build, so they keep
+  their matrices (`fixMatrices()` of `scene/stage-scene.ts`), and the scene root does not update
+  all world matrices in each frame. Only a moved object, such as a light, updates its matrices.
 - The frame target leaves a margin of about 4 times for an integrated GPU of the Intel Iris Xe
   class. The manual test (9.4) checks on a real phone which step of the automatic tier (2.6) holds
   30 fps or more.
