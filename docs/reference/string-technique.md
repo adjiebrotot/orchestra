@@ -604,6 +604,10 @@ The app follows these facts:
   instrument up. No source gives the shortest rest in which a violinist lowers the violin, so the
   app uses a rest longer than the rest of the winds, because the carry of the violin is a larger
   move.
+- **The accent of the trunk.** The spine of a violin or a viola player leans a little forward
+  into a loud chord (`accentAt()`, `ACCENT_LEAN`). A seeded factor of each player scales the lean
+  (`PlayerPlan.effort`). A cellist and a bassist take no lean, because their instrument stands on
+  the floor. No source gives the size (derived).
 
 The app does not follow these facts:
 

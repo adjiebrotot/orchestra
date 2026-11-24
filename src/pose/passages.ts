@@ -23,6 +23,23 @@ export const PASSAGE_MOTION = {
   busyRate: [3, 6],
 } as const;
 
+/**
+ * The accent of a loud chord (design 5.1, 5.3): the trunk of a player leans a little into it, as a
+ * real player puts the weight of the body into a loud attack.
+ */
+export const ACCENT_MOTION = {
+  /**
+   * A chord with this loudness or less gives no accent, and the accent grows to its full size at
+   * the loudness 1. The players take the loudness stretched to the score (`stretchLoudness()`),
+   * so only the loud chords of each score give an accent.
+   */
+  soft: 0.5,
+  /** The accent is largest at this time after the chord start, in seconds. */
+  peakSec: 0.12,
+  /** The accent is 0 again at this time after the chord start, in seconds. */
+  endSec: 0.6,
+} as const;
+
 /** The spans in which a player plays, with no long rest, sorted by start. */
 export interface Passages {
   readonly starts: Float64Array;
@@ -35,6 +52,8 @@ export interface Passages {
   readonly onsets: Float64Array;
   /** The note rate at each chord, in notes each second (`PASSAGE_MOTION.rateWindowSec`). */
   readonly rates: Float32Array;
+  /** The size of the accent of each chord, from 0 to 1 (`ACCENT_MOTION`, {@link accentAt}). */
+  readonly accents: Float32Array;
 }
 
 /** The activity of a player at one time. */
@@ -83,6 +102,8 @@ export function buildPassages(notes: readonly PlayerNote[], loudness: readonly n
     const to = lastAtOrBefore(onsets, start + half);
     return (to - from + 1) / PASSAGE_MOTION.rateWindowSec;
   });
+  const { soft } = ACCENT_MOTION;
+  const accents = Float32Array.from(groups, (g) => smoothstep((g.loudness - soft) / (1 - soft)));
   return {
     starts: Float64Array.from(spans, (s) => s.start),
     ends: Float64Array.from(spans, (s) => s.end),
@@ -90,6 +111,7 @@ export function buildPassages(notes: readonly PlayerNote[], loudness: readonly n
     levels: [loud],
     onsets,
     rates,
+    accents,
   };
 }
 
@@ -155,5 +177,31 @@ export function activityAt(
   out.loudness = mix.values[0] ?? 0;
   const [slow, fast] = PASSAGE_MOTION.busyRate;
   out.busy = out.weight * smoothstep((rateAt(passages, time) - slow) / (fast - slow));
+  return out;
+}
+
+/**
+ * Gives the accent of the chords of a player at a song time (design 5.1, 5.3): for each chord, its
+ * size times a curve that rises from 0 at the chord start to 1 at `ACCENT_MOTION.peakSec` and
+ * falls back to 0 at `endSec`, and the largest of these values. The largest value has no jump,
+ * and a fast run of loud chords keeps the size of one accent.
+ *
+ * @param passages The passages of the player.
+ * @param time The song time of the note layer.
+ * @returns The accent, from 0 to 1.
+ */
+export function accentAt(passages: Passages, time: number): number {
+  const { onsets, accents } = passages;
+  const a = ACCENT_MOTION;
+  let out = 0;
+  for (let i = lastAtOrBefore(onsets, time); i >= 0; i--) {
+    const dt = time - (onsets[i] ?? 0);
+    if (dt >= a.endSec) {
+      break;
+    }
+    const x = dt / a.peakSec;
+    const curve = x * Math.exp(1 - x) * (1 - smoothstep(dt / a.endSec));
+    out = Math.max(out, (accents[i] ?? 0) * curve);
+  }
   return out;
 }

@@ -38,7 +38,7 @@ import { gestureSize } from './loudness.ts';
 import { longRestHeight } from './long-rests.ts';
 import { plannedLookAt } from './looks.ts';
 import type { PlannedLook } from './looks.ts';
-import { activityAt, createActivity } from './passages.ts';
+import { accentAt, activityAt, createActivity } from './passages.ts';
 import type { Activity } from './passages.ts';
 import { pedalLevelAt, posePedalFoot } from './pedal.ts';
 import { digitBendsAt } from './piano-digits.ts';
@@ -492,6 +492,34 @@ function swayOf(
 }
 
 /**
+ * The lean of the spine forward into a full accent of a violin or a viola player (`accentAt()`,
+ * design 5.1, 5.3), at an effort of 1 (`PlayerPlan.effort`). The instrument lies on the chest
+ * and the paws hold it, so the paws keep their places on it. A floor instrument, a wind
+ * instrument, and a keyboard take no lean (design 5.1).
+ */
+const ACCENT_LEAN = 1.5 * MathUtils.DEG2RAD;
+
+/**
+ * Gives the lean of the spine of a player into its loud chords (design 5.1, 5.3): the accent of
+ * its chords, with the seeded effort of the player, in its passages and in the playing pose.
+ *
+ * @param player The plan of the player.
+ * @param noteTime The song time of the note layer.
+ * @param trunk The weight of the trunk in the playing pose (`trunkWeight()`).
+ * @param activity The activity of the player at `noteTime`.
+ * @returns The lean, in radians. A positive lean goes forward.
+ */
+function accentLean(
+  player: PlayerPlan,
+  noteTime: number,
+  trunk: number,
+  activity: Activity,
+): number {
+  const effort = player.effort * activity.weight * trunk;
+  return ACCENT_LEAN * effort * accentAt(player.passages, noteTime);
+}
+
+/**
  * Gives the factor of the breath and the sway of an animal (`BODY_MOTION.scale`).
  *
  * @param player The plan of the animal.
@@ -755,6 +783,10 @@ function poseAnimal(
       // The violin and the viola lie under the chin while they play, so the head follows the
       // chest. A floor instrument leaves the head free.
       body.level = floorHead ? 1 : 1 - head;
+      // The trunk of a violin or a viola player leans a little into a loud chord.
+      if (!floorHead) {
+        body.lean += accentLean(player, noteTime, trunk, activity);
+      }
       writeBody(pose, player, scratch);
       bowStateAt(note.strokes, note.starts, noteTime, bow);
       pose.pawBendR = hold.pawBendR;

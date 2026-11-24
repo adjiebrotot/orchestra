@@ -85,6 +85,12 @@ export const PLAYER_OFFSETS = {
  * The seeded sway of each player (design 5.1, the beat layer), so that the players of a section
  * do not sway as one.
  */
+/**
+ * The seeded size of the lean of a player into its loud chords (design 5.1, `PlayerPlan.effort`):
+ * from `1 - size` to `1 + size`, so that a section does not lean as one.
+ */
+export const EFFORT_VARIETY = { size: 0.35 } as const;
+
 export const SWAY_VARIETY = {
   /** The largest lag of the sway behind the pulse, as a part of a pulse. */
   lagPulses: 0.35,
@@ -312,6 +318,11 @@ export interface PlayerPlan {
   readonly sway: PlayerSway;
   /** The seeded head tilt, head turn, slouch, and ear spread of the player. */
   readonly posture: PlayerPosture;
+  /**
+   * The seeded factor of the lean of the trunk into a loud chord (design 5.1, `EFFORT_VARIETY`). 1
+   * for the conductor.
+   */
+  readonly effort: number;
   /**
    * The planned looks at the conductor, or at the leader of a chamber group (`planLooks()`,
    * design 5.1): two song times for each, between which the head is on the target.
@@ -709,6 +720,7 @@ function* preparePlayerSteps(
     passages,
     sway: swayOfSeed(seed),
     posture: postureOfSeed(seed),
+    effort: 1 + EFFORT_VARIETY.size * (2 * hashUnit(mixHash(seed, 5), 0) - 1),
     looks: planLooks(notes, beats, []),
     longRests,
     headLead:
@@ -863,6 +875,7 @@ function* prepareConductorSteps(inputs: ConductorInputs, seed: number): Steps<Pl
     passages: buildPassages([], []),
     sway: PLAIN_SWAY,
     posture: PLAIN_POSTURE,
+    effort: 1,
     looks: new Float64Array(),
     longRests: new Float64Array(),
     headLead: NO_HEAD_LEAD,

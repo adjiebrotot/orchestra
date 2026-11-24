@@ -173,6 +173,15 @@ demo shows the same motion on each visit.
   pixels. The cello, the contrabass, and the harp keep the base angles (`BASE_BODY_INSTRUMENTS`):
   a floor instrument does not lean with the body, and a larger sway put the right upper arm of
   the harpist deeper into the neck of the harp.
+- **Accent lean.** The spine of a violin or a viola player leans a little forward into a loud
+  chord (`accentAt()` of `pose/passages.ts`, `ACCENT_MOTION`, `ACCENT_LEAN`): each chord above the
+  loudness `ACCENT_MOTION.soft` gives an accent that peaks at `peakSec` and is gone at `endSec`,
+  and the largest accent counts. A seeded factor of each player scales it (`PlayerPlan.effort`,
+  `EFFORT_VARIETY`), and it takes the passage weight and the trunk weight (5.2), so it is 0 at
+  rest. The instrument lies on the chest, and the paws hold it, so the paws keep their places on
+  it. A cellist, a bassist, and a pianist take no lean, because the instrument or the keys stay
+  in place: a lean folded the right arm of the bassist, and moved the paws of the pianist and the
+  cello against the body. Reason: a trunk that kept still in a loud attack read as a machine.
 - **Section variety.** Each player has a seeded posture (`PlayerPlan.posture`, `POSTURE_VARIETY`):
   a head tilt, a head turn, a slouch of the spine, and an ear spread, so that the players of a
   section do not look like copies. A wind player that plays keeps the head on the mouthpiece, and
