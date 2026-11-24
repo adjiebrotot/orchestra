@@ -267,6 +267,12 @@ function heroMeshIndex(view: LayoutView, hero: number | null): number | null {
 /** The head of the hero of a frame, which {@link heroDepth} writes before it reads it. */
 const heroHead: HeadPoints = { eyeL: [0, 0, 0], eyeR: [0, 0, 0], head: [0, 0, 0] };
 
+/** The place of the camera of a frame in Free mode, written before each read. */
+const freePlace: [number, number, number] = [0, 0, 0];
+
+/** The point that the camera of a frame looks at, written before each read. */
+const aimPoint = new Vector3();
+
 /**
  * Gives the view depth of the focus on the nearer eye of the hero of a shot, from its posed head
  * (`heroFocusDepth()`, design 4.5, 5.6). The frame must have posed the hero.
@@ -497,6 +503,9 @@ export class StageScene {
   readonly #cameraView = new Frustum();
   /** The views of the cull of the poses of the frame (design 9.7), written in each frame. */
   readonly #cullViews: Frustum[] = [];
+
+  /** The objects that the depth pass of the beam hides in a frame, written before each read. */
+  readonly #hidden: Object3D[] = [];
   #tier: QualityTier;
   readonly #reducedMotion: boolean;
   /** False if the camera of a shot shows with no letterbox (`StageSceneOptions.letterbox`). */
@@ -1229,9 +1238,9 @@ export class StageScene {
       spot = shot.spot;
     } else {
       view.camera.update(nowMs);
-      const [x, y, z] = view.camera.camera.position.toArray();
-      beam = freeBeamOpacity(view.stageSide, this.aspect, [x, y, z]);
-      light = freeShotLight(view.stageSide, this.aspect, [x, y, z]);
+      const place = view.camera.camera.position.toArray(freePlace);
+      beam = freeBeamOpacity(view.stageSide, this.aspect, place);
+      light = freeShotLight(view.stageSide, this.aspect, place);
     }
     // The blend of a change of the mode moves the values of the last frame toward the live ones.
     const shown = this.#shown;
@@ -1253,7 +1262,9 @@ export class StageScene {
     const depthPass = beamGroup instanceof Group;
     if (depthPass) {
       this.#holdPose(view, poser, shot);
-      const hidden = [...view.effects, view.hall];
+      const hidden = this.#hidden;
+      hidden.length = 0;
+      hidden.push(...view.effects, view.hall);
       this.#beamDepth.crop(postView.rect);
       this.#beamDepth.render(this.#renderer, view.scene, camera, hidden, this.#variants);
       setBeamFrame(beamGroup, {
@@ -1357,11 +1368,13 @@ export class StageScene {
         views.push(shadow);
       }
       markNeeded(cull, views);
-      for (const hero of [shot?.hero, shot?.heroFrom]) {
-        const index = heroMeshIndex(view, hero ?? null);
-        if (index !== null) {
-          needed[index] = 1;
-        }
+      const hero = heroMeshIndex(view, shot?.hero ?? null);
+      if (hero !== null) {
+        needed[hero] = 1;
+      }
+      const heroFrom = heroMeshIndex(view, shot?.heroFrom ?? null);
+      if (heroFrom !== null) {
+        needed[heroFrom] = 1;
       }
       applyScenePose(view.players, poser(needed), needed);
     } else {
@@ -1412,7 +1425,7 @@ export class StageScene {
     const camera = view.camera.camera;
     return {
       depth: this.#beamDepth.texture,
-      start: camera.position.distanceTo(new Vector3(...view.camera.target)),
+      start: camera.position.distanceTo(aimPoint.fromArray(view.camera.target)),
       stageSide: view.stageSide,
       light: rimLightPlace(view.stageSide),
       floorY: -STAGE_THICKNESS,
@@ -1474,7 +1487,7 @@ export class StageScene {
       const share = shot.heroShare ?? 1;
       // During a blend, the focus goes from the eye of the hero of the previous shot. A hero with
       // no eye or head in the frame takes the point that the camera looks at.
-      const toPoint = camera.position.distanceTo(new Vector3(...target));
+      const toPoint = camera.position.distanceTo(aimPoint.fromArray(target));
       const depth =
         to === null && from === null
           ? null
@@ -1495,7 +1508,7 @@ export class StageScene {
         const share = Math.exp(-(nowMs - this.#focusMs) / FREE_LENS.glideMs);
         distance += (last - distance) * share;
       }
-      const orbit = camera.position.distanceTo(new Vector3(...target));
+      const orbit = camera.position.distanceTo(aimPoint.fromArray(target));
       focus = freeFocusOf(orbit, distance, camera.fov, camera.far, view.stageSide);
     }
 
