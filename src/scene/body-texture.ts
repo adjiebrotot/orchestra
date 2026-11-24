@@ -34,9 +34,12 @@ interface BodyMap {
   readonly on: { value: number };
   /** True for a map that a body can lack: the normal map. Its missing file is no fault. */
   readonly optional: boolean;
-  /** True after the load starts. */
-  started: boolean;
-  /** True after the load ends, also after a failed load. */
+  /**
+   * The load of the image, after it starts ({@link startLoad}): the decoded image, or null for a
+   * failed load and for a missing optional file.
+   */
+  load: Promise<ImageBitmap | null> | null;
+  /** True after the texture gets its image ({@link releaseGroup}), or after a failed load. */
   settled: boolean;
 }
 
@@ -138,7 +141,7 @@ function bodyMapOf(file: string, kind: BodyMapKind): BodyMap {
       texture,
       on: { value: 0 },
       optional: kind === 'normal',
-      started: false,
+      load: null,
       settled: false,
     };
     maps.set(file, map);
@@ -146,19 +149,90 @@ function bodyMapOf(file: string, kind: BodyMapKind): BodyMap {
   return map;
 }
 
+/** The maps of one body that turn on together, with the result of each load. */
+type MapGroup = readonly (readonly [BodyMap, ImageBitmap | null])[];
+
+/** The groups whose loads ended and that wait for their upload, in the order of their end. */
+const landed: MapGroup[] = [];
+
+/** True while an animation frame of {@link releaseGroup} waits. */
+let releasing = false;
+
 /**
- * Loads the image of a map in the next animation frame, decodes it off the main thread at the
- * scale of the tier ({@link setBodyMapScale}), and turns the map on when the texture points of
- * its body are in the geometries too (`loadBodyUvs()`, design 7.2). A failed load leaves the
- * colors of the faces, or the normals of the mesh. An optional map with no file of the build ends
- * the load with no message.
+ * Gives each map of a group its image and turns it on, or ends a failed load. The next render
+ * uploads the images. A map that an earlier group gave is skipped.
+ *
+ * @param group The group.
+ * @returns The number of images that the group gave.
+ */
+function giveGroup(group: MapGroup): number {
+  let given = 0;
+  for (const [map, bitmap] of group) {
+    if (map.settled) {
+      continue;
+    }
+    if (bitmap) {
+      map.texture.image = bitmap;
+      map.texture.needsUpdate = true;
+      map.on.value = 1;
+      given++;
+    }
+    map.settled = true;
+  }
+  return given;
+}
+
+/**
+ * Queues the upload of the maps of a body ({@link releaseGroup}). Each upload of a map takes
+ * main-thread time in the next render, so the queue releases at most one body in each animation
+ * frame, and the maps of a new layout do not upload together in one frame. The color map and the
+ * normal map of a body turn on in the same frame, so no frame shows the color map with the flat
+ * normals of the mesh. A hidden tab runs no animation frame and draws nothing, so there the group
+ * turns on at once, as with no queue.
+ *
+ * @param group The maps of the body and the result of each load.
+ */
+function queueUpload(group: MapGroup): void {
+  if (document.hidden) {
+    giveGroup(group);
+    return;
+  }
+  landed.push(group);
+  if (!releasing) {
+    releasing = true;
+    requestAnimationFrame(releaseGroup);
+  }
+}
+
+/**
+ * Gives the first group of the queue that has an image to upload ({@link giveGroup}). While
+ * groups wait, the next animation frame releases the next one.
+ */
+function releaseGroup(): void {
+  for (let next = landed.shift(); next; next = landed.shift()) {
+    if (giveGroup(next) > 0) {
+      break;
+    }
+  }
+  releasing = landed.length > 0;
+  if (releasing) {
+    requestAnimationFrame(releaseGroup);
+  }
+}
+
+/**
+ * Loads the image of a map in the next animation frame, and decodes it off the main thread at
+ * the scale of the tier ({@link setBodyMapScale}). The load ends when the texture points of its
+ * body are in the geometries too (`loadBodyUvs()`, design 7.2), so no frame shows a map with no
+ * points. A failed load gives null and leaves the colors of the faces, or the normals of the
+ * mesh. An optional map with no file of the build gives null with no message.
  *
  * @param file The image, relative to the repository.
  * @param map The map.
  * @param texture The color map of the body, whose texture points the map needs.
+ * @returns The load: the decoded image, or null.
  */
-function startLoad(file: string, map: BodyMap, texture: BodyTexture): void {
-  map.started = true;
+function startLoad(file: string, map: BodyMap, texture: BodyTexture): Promise<ImageBitmap | null> {
   const scale = loadScale;
   const image = async (url: () => Promise<string>): Promise<ImageBitmap> => {
     const response = await fetch(await url());
@@ -167,38 +241,38 @@ function startLoad(file: string, map: BodyMap, texture: BodyTexture): void {
     }
     return decodeMap(await response.blob(), scale);
   };
-  const load = async (): Promise<void> => {
+  const load = async (): Promise<ImageBitmap | null> => {
     const url = mapUrls()[`../../${file}`];
     if (!url) {
       if (map.optional) {
-        return;
+        return null;
       }
       throw new Error(`The map ${file} is not an asset of the build.`);
     }
     const [bitmap] = await Promise.all([image(url), loadBodyUvs(texture)]);
-    map.texture.image = bitmap;
-    map.texture.needsUpdate = true;
-    map.on.value = 1;
+    return bitmap;
   };
-  requestAnimationFrame(() => {
-    load()
-      .catch((error: Error) => {
-        console.warn(error.message);
-      })
-      .finally(() => {
-        map.settled = true;
-      });
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => {
+      resolve(
+        load().catch((error: Error) => {
+          console.warn(error.message);
+          return null;
+        }),
+      );
+    });
   });
 }
 
 /**
- * Tells if each map whose load started has loaded or failed, with the texture points of its
- * body. The image tools wait for this before a screenshot (`gallery/main.ts`).
+ * Tells if each map whose load started has its image on its texture, or failed, with the texture
+ * points of its body. A map in the queue of the uploads ({@link queueUpload}) is not settled. The
+ * image tools wait for this before a screenshot (`gallery/main.ts`).
  *
- * @returns True when no load runs.
+ * @returns True when no load runs and no map waits for its upload.
  */
 export function bodyMapsSettled(): boolean {
-  return [...maps.values()].every((map) => !map.started || map.settled);
+  return [...maps.values()].every((map) => !map.load || map.settled);
 }
 
 /**
@@ -279,13 +353,20 @@ export function bodyMapMaterial(
       addFurShading(shader, fur);
     };
     copy.customProgramCacheKey = () => `${shared.customProgramCacheKey()} bodyMap fur`;
+    let queued = false;
     copy.onBeforeRender = () => {
-      if (!map.started) {
-        startLoad(file, map, texture);
+      if (queued) {
+        return;
       }
-      if (!normalMap.started) {
-        startLoad(normalFile, normalMap, texture);
-      }
+      queued = true;
+      map.load ??= startLoad(file, map, texture);
+      normalMap.load ??= startLoad(normalFile, normalMap, texture);
+      void Promise.all([map.load, normalMap.load]).then(([color, normal]) => {
+        queueUpload([
+          [map, color],
+          [normalMap, normal],
+        ]);
+      });
     };
     byFile.set(file, copy);
     material = copy;

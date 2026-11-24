@@ -299,6 +299,12 @@ main thread. Its size is the smallest that shows the fur strands in a close view
 pixel ratio of 2. The normal map of the fur (`<name>-normal.webp`) loads in the same way and in
 the same frame.
 
+The color map and the normal map of a body wait together in a queue of uploads (`queueUpload()`).
+The queue gives the maps of at most one body to the GPU in each animation frame. Thus the uploads
+of a new layout do not stack in one frame, and both maps of a body turn on in the same frame.
+`bodyMapsSettled()` stays false while a map waits in the queue. A hidden tab runs no animation
+frame and draws nothing, so there the maps of a body turn on at the end of their loads.
+
 The texture points of the map load at the same time. `packBodyUvs()` writes two parts. An atlas
 of Tripo has about two points for each vertex, so the code of the corners (`BodyTexture.corners`)
 gives the place of the point of each corner among the points of its vertex. The new points
