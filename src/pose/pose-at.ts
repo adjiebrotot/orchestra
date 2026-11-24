@@ -840,7 +840,7 @@ function poseAnimal(
         reach *
         weight *
         (player.seatIndex % 2 === 0 ? 1 : -1) *
-        beatSway(plan.pulses, noteTime, CHOIR_MOTION.swayBeats, lag);
+        beatSway(plan.pulses, noteTime, CHOIR_MOTION.swayPulses, lag);
       body.lift = CHOIR_MOTION.headLift * choir.lift * weight;
       body.lean = -choir.breath * CHOIR_MOTION.breath * player.amplitude * weight;
       writeBody(pose, player, scratch);

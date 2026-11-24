@@ -1396,7 +1396,7 @@ than `settleSec`, so a long note does not freeze. Each step starts and ends with
 jaw does not jump at the note ends. No source gives the part. The head lifts a
 little over each phrase and keeps still on each note, as a real choir singer opens the mouth and
 keeps the head still. Neighbor voices sway to opposite sides, so that the choir does not move as one
-block. The chest turns to each side in `CHOIR_MOTION.swayBeats` pulses of the felt pulse (5.1),
+block. The chest turns to each side in `CHOIR_MOTION.swayPulses` pulses of the felt pulse (5.1),
 with the seeded lag of the singer (`PlayerSway.lag`). A seeded factor (`SWAY_VARIETY.size`) scales
 the size of the sway, up to the largest size of the singer with no factor. Reason: on the
 conducted beats with no lag, the singers turned in unison. The size follows the loudest note of

@@ -74,8 +74,8 @@ export const CHOIR_MOTION = {
    * (seats) turn to opposite sides. With 3°, the singers move very little in 6 s.
    */
   sway: 6 * MathUtils.DEG2RAD,
-  /** The chest turns to one side in this number of beats. */
-  swayBeats: 2,
+  /** The chest turns to one side in this number of pulses of the felt pulse (design 5.1). */
+  swayPulses: 2,
   /** The sway rises in this time before a phrase, and fades in this time after it. */
   swayRiseSec: 0.4,
   swayFadeSec: 1,
