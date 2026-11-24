@@ -229,14 +229,22 @@ def fix_rolls(rig):
 def set_weight_row(ob, index, row):
     """Replaces all weights of the vertex `index` of the mesh `ob` with `row` ({bone: weight}):
     the `INFLUENCES` largest weights, normalized to a sum of 1. The groups of other bones lose the
-    vertex. Each bone must be a deform bone of the armature of the mesh. Gives the written row.
-    Safe in a live Blender, in Object Mode."""
+    vertex. Prints one warning line with the vertex and each dropped bone when the row has more
+    than `INFLUENCES` positive weights. Each bone must be a deform bone of the armature of the
+    mesh. Gives the written row. Safe in a live Blender, in Object Mode."""
     if ob.mode == 'EDIT':
         raise RuntimeError(
             'Leave Edit Mode first: the vertex groups of an edit mesh do not change.'
         )
     rig = ob.find_armature()
     kept = sorted(((n, float(w)) for n, w in row.items() if w > 0), key=lambda p: -p[1])
+    dropped = kept[INFLUENCES:]
+    if dropped:
+        names = ', '.join(f'{n} {w:.4f}' for n, w in dropped)
+        print(
+            f'set_weight_row: warning: {ob.name} vertex {int(index)} drops {names} '
+            f'(more than {INFLUENCES} influences)'
+        )
     kept = kept[:INFLUENCES]
     total = sum(w for _, w in kept)
     bad = [
