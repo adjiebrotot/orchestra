@@ -47,9 +47,10 @@ export const IDLE_MOTION = {
   /**
    * The second, faster sway of the tail: its time as a part of the main time, from the first to
    * the second value, and its size as a part of the main sway. The two sways add, so that the
-   * tail does not swing as a pendulum.
+   * tail does not swing as a pendulum. The range keeps away from a half and a third of the main
+   * time, because a second sway near such a part locks to the main sway and flattens one side.
    */
-  tailSecond: [0.35, 0.55],
+  tailSecond: [0.36, 0.46],
   tailSecondSize: 0.3,
 } as const;
 
