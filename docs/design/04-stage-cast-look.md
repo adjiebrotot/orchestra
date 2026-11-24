@@ -336,7 +336,8 @@ the facts of its body in its `.blend` ("Hand rig").
 
 The rig file `<s>.rig.glb` (`pnpm rig-export <s>`) holds one mesh of faces with one color each,
 the skeleton of a body (`BODY_BONES`), a skin of up to four bones for each vertex, and up
-to `RAISE_LIMIT` corrective shapes. The rig config of a chain
+to `RAISE_LIMIT` corrective shapes. The export and the app take these shapes, but no body of the
+app holds one now (`Body.raises`). The rig config of a chain
 (`tools/mesh-rigs/simple/<s>-tripo.json`) gives the joints and the rules, each with a note. The
 rig file holds only the animal, so that other tools can read it, and a role-neutral body holds no
 prop of a role. The seat of the config goes into the extras of the asset as numbers ("Seat"), and
@@ -2221,7 +2222,8 @@ type BoneName =
   | 'eyeL' | 'eyeR' | 'earL' | 'earR'
   /** Only if the species has a tail. */
   | 'tail1' | 'tail2'
-  /** Only for the elephant. */
+  /** Children of `head` that move nothing: no body has a trunk bone, and the trunk of the
+   * elephant follows `head` and `neck` (4.4). */
   | 'trunk1' | 'trunk2' | 'trunk3'
   | 'shoulderL' | 'upperArmL' | 'forearmL' | 'handL' | 'fingersL'
   | 'shoulderR' | 'upperArmR' | 'forearmR' | 'handR' | 'fingersR'
