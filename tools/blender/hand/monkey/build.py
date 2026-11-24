@@ -32,6 +32,7 @@ import make_config as mc  # noqa: E402
 from build_lib import (  # noqa: E402
     CONFIG,
     LOG,
+    auto_weights,
     blend_share,
     body_points,
     color_map,
@@ -46,6 +47,7 @@ from build_lib import (  # noqa: E402
     rot,
     segments,
     set_body_points,
+    tail_vertices,
     weights_of,
 )
 
@@ -541,40 +543,6 @@ def bead_eyes(body, rig, domes):
     )
 
 
-def tail_vertices(me):
-    """The vertices of the tail: the loose part of 100 or more vertices that is not the largest, or
-    with tailFlood of the params (a tail joined to the body), the vertices that a flood from the
-    lowest point behind the body (body z below -0.1) reaches over edges, through vertices with
-    body z below tailFlood.z and y below tailFlood.yMax."""
-    rule = P.get('tailFlood')
-    if rule:
-        S = body_points(me)
-        ok = (S[:, 2] < rule['z']) & (S[:, 1] < rule['yMax'])
-        if 'curl' in rule:
-            # The end of the curl turns in toward the back, above the root of the tail.
-            y0, z0 = rule['curl']
-            ok |= (S[:, 1] > y0) & (S[:, 2] < z0) & (S[:, 1] < rule['yMax'])
-        start = int(np.argmin(np.where(S[:, 2] < -0.1, S[:, 1], np.inf)))
-        nbr = [[] for _ in range(len(S))]
-        edges = np.empty(len(me.edges) * 2, int)
-        me.edges.foreach_get('vertices', edges)
-        for a, b in edges.reshape(-1, 2):
-            nbr[a].append(b)
-            nbr[b].append(a)
-        seen, stack = {start}, [start]
-        while stack:
-            v = stack.pop()
-            for w in nbr[v]:
-                if ok[w] and w not in seen:
-                    seen.add(w)
-                    stack.append(w)
-        return sorted(seen)
-    roots = part_roots(me)
-    count = np.bincount(roots)
-    largest = count.argmax()
-    return np.nonzero((count[roots] >= 100) & (roots != largest))[0].tolist()
-
-
 def arm_row(x, R):
     ctl = np.array(R['control'])
     clav, elbow, wrist = (float(np.interp(x, ctl[:, 0], ctl[:, k])) for k in (1, 2, 3))
@@ -748,98 +716,6 @@ def leg_rows(body, rig):
             sa.set_weight_row(body, v.index, {n: w for n, w in row.items() if w > 1e-6})
             count += 1
     log(f'knee rows: {count} vertices, band {rule["band"]}')
-
-
-def auto_weights(body, rig, head_ids):
-    """Automatic Weights (bone heat) on a copy of the body with no loose part and no face on an
-    edge of more than two faces (the 47 lip and lid edges of the source), because bone heat finds
-    no solution on the full mesh. Then Limit Total 4 and Normalize All, and the rows of the copy go
-    back to the body by vertex index. A vertex of the body with no row takes {head 1}: each such
-    vertex lies in the face."""
-    me = body.data
-    copy = body.copy()
-    copy.data = me.copy()
-    bpy.context.scene.collection.objects.link(copy)
-    idx = copy.data.attributes.new('orig', 'INT', 'POINT')
-    idx.data.foreach_set('value', np.arange(len(me.vertices)))
-    bm = bmesh.new()
-    bm.from_mesh(copy.data)
-    bm.verts.ensure_lookup_table()
-    loose = set(loose_vertices(me)) | set(tail_vertices(me))
-    shared = {f for e in bm.edges if len(e.link_faces) > 2 for f in e.link_faces}
-    bmesh.ops.delete(bm, geom=list(shared), context='FACES_ONLY')
-    bmesh.ops.delete(
-        bm, geom=[v for v in bm.verts if v.index in loose or not v.link_faces], context='VERTS'
-    )
-    bm.to_mesh(copy.data)
-    bm.free()
-    for g in list(copy.vertex_groups):
-        copy.vertex_groups.remove(g)
-    empty = sa.skin_mesh(copy, rig, auto=True)
-    orig = np.empty(len(copy.data.vertices), int)
-    copy.data.attributes['orig'].data.foreach_get('value', orig)
-    names = {g.index: g.name for g in copy.vertex_groups}
-    rows = {}
-    for v in copy.data.vertices:
-        row = {names[g.group]: g.weight for g in v.groups if g.weight > 0}
-        if row:
-            rows[int(orig[v.index])] = row
-    body.parent = rig
-    body.modifiers.new('armature', 'ARMATURE').object = rig
-    for name in [b.name for b in rig.data.bones if b.use_deform]:
-        body.vertex_groups.get(name) or body.vertex_groups.new(name=name)
-    # A body vertex with no row (the faces of the shared edges at the front of each armpit) takes
-    # the mean row of its edge neighbors with a row, in rounds, so that it follows the skin
-    # around it. The tail vertices take their rows later (tail_rows()).
-    tail = set(tail_vertices(me))
-    nbr = {i: [] for i in range(len(me.vertices))}
-    for e in me.edges:
-        a, b = e.vertices
-        nbr[a].append(b)
-        nbr[b].append(a)
-    todo = [
-        i for i in range(len(me.vertices)) if i not in rows and i not in head_ids and i not in tail
-    ]
-    filled = 0
-    while todo:
-        left = []
-        for i in todo:
-            got = [rows[j] for j in nbr[i] if j in rows]
-            if not got:
-                left.append(i)
-                continue
-            mean = {}
-            for r in got:
-                for n, w in r.items():
-                    mean[n] = mean.get(n, 0.0) + w / len(got)
-            rows[i] = mean
-            filled += 1
-        if len(left) == len(todo):
-            break
-        todo = left
-    none = 0
-    for i in range(len(me.vertices)):
-        if i in head_ids:
-            continue
-        if i in rows:
-            sa.set_weight_row(body, i, rows[i])
-        else:
-            sa.set_weight_row(body, i, {'head': 1.0})
-            none += 1
-    bpy.data.objects.remove(copy)
-    log(
-        'automatic weights on a copy:',
-        len(shared),
-        'faces of shared edges and',
-        len(loose),
-        'loose and tail vertices out,',
-        empty,
-        'copy vertices with no weight,',
-        filled,
-        'body vertices take the mean row of their neighbors,',
-        none,
-        'take head 1',
-    )
 
 
 def thicken_trunk(body):
