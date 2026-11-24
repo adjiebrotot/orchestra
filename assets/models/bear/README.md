@@ -104,8 +104,10 @@ left side):
 - **Holes.** `fill_holes()` of the polar bear chain closes each open loop of 4 edges or fewer with
   one quad (`holes` of the params): 7 holes. Each new corner takes the UV of a face of its vertex.
 - **No rings.** Only a few arm loops of the source are closed (14 vertices at x 0.201, 0.244,
-  0.336, and 0.368), the elbow region has poles, and the legs have no closed loop. No band is
-  split.
+  0.336, and 0.368, and at x 0.295 on the right arm only), the elbow region has poles and two
+  triangles on the inner side, and the legs have no closed loop. No band is split. A split of the
+  clean band from x 0.241 to 0.270 (`seed_rings()`) gave more folds of the bent elbow (right p95
+  21 against 16).
 - **Folds.** `fold_relax()` with the rule of the beaver: 3 fold triangles become 0 in 2 rounds. 9
   vertices move, at most 0.0094 units.
 - **Paw turn.** Each paw past the closed loop at x 0.336 turns rigidly about the rest forearm axis
@@ -159,8 +161,12 @@ The weights, in the rest pose:
    part.
 2. Arm rows: each vertex of a side with |x| from 0.165, within 0.085 units of the line of the rest
    arm, takes one exact row (`sa.set_weight_row()`): a clavicle share from 0.4 at x 0.165 to 0 at x
-   0.22, an elbow helper share that grows from 0 at x 0.232 to 1 at the elbow joint (x 0.265) and
-   falls to 0 at x 0.303, and the rest on the 4 roll segments.
+   0.22, an elbow helper share that grows from 0 at x 0.22 to 1 at the elbow joint (x 0.265) and
+   falls to 0 at x 0.31, and the rest on the 4 roll segments. Reason: the arm radius at the elbow
+   is about 0.066 units, and the closed loops of the source stand at x 0.201, 0.244, and 0.295
+   only. With a helper ramp from x 0.232, the front vertex of the loop at x 0.244 had a bend share
+   of 0, so the inner elbow faces of the bent baton arm turned over. The ramp from x 0.22 gives
+   that vertex a share of the bend.
 3. Wrist rows and knuckle rows as on the badger: the bend share of the paw grows in 12 equal steps
    of 0.004 from 0.03 units before the head of `hand_<side>`, and the fingers share in 12 equal
    steps of 0.0035 from 0.02 units before the head of `fingers_<side>`.
@@ -249,3 +255,7 @@ The arm gate of the left arm (`pnpm arm-check conductor`) gives a stretch p95 of
 443, 5222, 5223, and 5226) no longer folds at a bend of about 45° (`pnpm fold-probe conductor
 --faces`: lift 94 % to 0 %). The faces 4254, 4258, 4259, and 4262 of the left elbow fold in at
 most 6 % of the play, only at bends of 89° to 142°.
+
+The elbow helper ramp from x 0.22 to 0.31 sets the folds p95 of the arm gate to 5 (left) and 6
+(right), against 7 and 16 with the ramp from x 0.232 to 0.303. The stretch p95 of the right arm
+goes from 0.27 to 0.29 (limit 0.35).
