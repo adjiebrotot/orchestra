@@ -24,7 +24,6 @@ sys.path.insert(0, os.path.join(ROOT, 'tools', 'blender'))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import redits as ce  # noqa: E402
-import rimport  # noqa: E402
 import rings  # noqa: E402
 import tail as tl  # noqa: E402
 import body_armature as sa  # noqa: E402
@@ -1253,7 +1252,7 @@ def main():
     rest = sys.argv[sys.argv.index('--') + 1 :]
     out = os.path.abspath(rest[rest.index('--out') + 1])
     bpy.ops.wm.read_factory_settings(use_empty=True)
-    body = rimport.import_cat(os.path.join(ROOT, CONFIG['source']), CONFIG['weld'])
+    body = sa.import_source(os.path.join(ROOT, CONFIG['source']), CONFIG['weld'])
     body.data.polygons.foreach_set('use_smooth', [False] * len(body.data.polygons))
     log('import', len(body.data.vertices), 'vertices', len(body.data.polygons), 'faces')
     subdivide(body)
