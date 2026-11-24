@@ -21,6 +21,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
 OUT = os.path.join(ROOT, 'scratch', 'hand', os.path.basename(HERE))
 os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'blender'))
+sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import redits as ce  # noqa: E402
 import rimport  # noqa: E402
@@ -28,27 +29,24 @@ import rings  # noqa: E402
 import body_armature as sa  # noqa: E402
 
 import make_config as mc  # noqa: E402
+from build_lib import (  # noqa: E402
+    CONFIG,
+    LOG,
+    blend_share,
+    body_points,
+    facts,
+    lid_line,
+    log,
+    nose_trim,
+    part_roots,
+    rot,
+    segments,
+    set_body_points,
+    set_face_srgb,
+    weights_of,
+)
 
 P = mc.P
-CONFIG = json.load(open(os.path.join(ROOT, 'tools/mesh-rigs/simple/polar-bear-tripo.json')))
-LOG = []
-
-
-def log(*a):
-    text = ' '.join(str(x) for x in a)
-    LOG.append(text)
-    print('build:', text, flush=True)
-
-
-def body_points(me):
-    co = np.empty(len(me.vertices) * 3)
-    me.vertices.foreach_get('co', co)
-    return co.reshape(-1, 3) @ sa.TO_BODY.T
-
-
-def set_body_points(me, S):
-    me.vertices.foreach_set('co', (S @ sa.TO_BODY).ravel())
-    me.update()
 
 
 def point_edits(body):
@@ -619,26 +617,6 @@ def bead_eyes(body, rig, domes):
     )
 
 
-def part_roots(me):
-    """The root of the connected part of each vertex."""
-    n = len(me.vertices)
-    edges = np.empty(len(me.edges) * 2, int)
-    me.edges.foreach_get('vertices', edges)
-    par = np.arange(n)
-
-    def find(i):
-        while par[i] != i:
-            par[i] = par[par[i]]
-            i = par[i]
-        return i
-
-    for a, b in edges.reshape(-1, 2):
-        ra, rb = find(a), find(b)
-        if ra != rb:
-            par[max(ra, rb)] = min(ra, rb)
-    return np.array([find(i) for i in range(n)])
-
-
 def loose_vertices(me):
     """The vertices of each small loose part (fewer than 100 vertices: the eyeballs and the inner
     mouth). The tail is a large loose part of the source, and it is not in this list."""
@@ -677,14 +655,6 @@ def tail_vertices(me):
     return np.nonzero((count[roots] >= 100) & (roots != largest))[0].tolist()
 
 
-def segments(x, part, R):
-    a, b = (R['shoulder'], R['elbow']) if part == 'upper_arm' else (R['elbow'], R['wrist'])
-    u = min(max((x - a) / (b - a) * 4 - 0.5, 0.0), 3.0)
-    k = min(int(np.floor(u)), 2)
-    f = u - k
-    return {n: w for n, w in ((f'{part}_seg{k}', 1 - f), (f'{part}_seg{k + 1}', f)) if w > 1e-9}
-
-
 def arm_row(x, R):
     ctl = np.array(R['control'])
     clav, elbow, wrist = (float(np.interp(x, ctl[:, 0], ctl[:, k])) for k in (1, 2, 3))
@@ -696,17 +666,6 @@ def arm_row(x, R):
         if w > 0:
             row[name] = w
     return row
-
-
-def blend_share(d, start, band, count):
-    """The share of a place d in a blend of `count` equal steps, one in each band of `band` from
-    `start`: (k + 0.5) / count in step k, 0 before the first step, and 1 after the last."""
-    k = int(np.floor((d - start) / band))
-    if k < 0:
-        return 0.0
-    if k >= count:
-        return 1.0
-    return (k + 0.5) / count
 
 
 def exact_rows(body, rig, head_ids):
@@ -892,15 +851,6 @@ def auto_weights(body, rig, head_ids):
         none,
         'take head 1',
     )
-
-
-def weights_of(body, names):
-    """The summed weight of the bones `names` for each vertex."""
-    idx = {g.index for g in body.vertex_groups if g.name in names}
-    out = np.zeros(len(body.data.vertices))
-    for v in body.data.vertices:
-        out[v.index] = sum(g.weight for g in v.groups if g.group in idx)
-    return out
 
 
 def ear_rows(body):
@@ -1215,42 +1165,6 @@ def color_map(body, eyes):
     log(f'color map {rule["path"]}: {int(flags.sum())} plain faces')
 
 
-def face_srgb(me):
-    rgba = np.empty(len(me.polygons) * 4, np.float32)
-    me.attributes['color'].data.foreach_get('color', rgba)
-    lin = rgba.reshape(-1, 4)[:, :3]
-    return np.where(lin <= 0.0031308, lin * 12.92, 1.055 * np.clip(lin, 0, 1) ** (1 / 2.4) - 0.055)
-
-
-def set_face_srgb(me, faces, srgb):
-    srgb = np.asarray(srgb, float) / 255
-    lin = np.where(srgb <= 0.04045, srgb / 12.92, ((srgb + 0.055) / 1.055) ** 2.4)
-    for name in ('color', 'color_base'):
-        data = me.attributes[name].data
-        for f in faces:
-            data[f].color = (*lin, 1.0)
-
-
-def nose_trim(body):
-    """The gloss nose of add_surface() holds the faces of the nose box: the pink nose and the light
-    bridge above it, which showed as a flat light square. Each gloss face that is not pink by its
-    old color (the test of region_colors(): h below 16 or above 340 degrees, S at least 0.38, and L
-    above 0.35) goes back to the slot fur, so that it takes the color map."""
-    import colorsys
-
-    me = body.data
-    srgb = face_srgb(me)
-    back = []
-    for p in me.polygons:
-        if p.material_index != 1:
-            continue
-        h, L, S = colorsys.rgb_to_hls(*srgb[p.index])
-        if not ((h * 360 < 16 or h * 360 > 340) and S >= 0.38 and L > 0.35):
-            p.material_index = 0
-            back.append(p.index)
-    log(f'nose: {len(back)} light gloss faces go back to fur')
-
-
 def brow_strips(body):
     """The brow whisker strips and the small strips over the eyes (the loose parts above the
     eyeballs) take the fur gray of the color map, so that they do not read as raised brows."""
@@ -1324,12 +1238,6 @@ def band_uvs(body):
     me.attributes.remove(me.attributes['band'])
 
 
-def rot(axis, angle):
-    a = np.asarray(axis, float) / np.linalg.norm(axis)
-    K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
-    return np.eye(3) + np.sin(angle) * K + (1 - np.cos(angle)) * K @ K
-
-
 def lid_frames(body):
     """The frame of each eye in the Blender axes: the middle c and radius r of the sphere of the
     ball, the open eye g (the mean direction of the ball points that a ray from outside the head
@@ -1386,24 +1294,6 @@ def lid_frames(body):
             balls=len(q),
         )
     return out, bvh
-
-
-def lid_line(me, c, r, sign, eye_v):
-    """The vertices of the upper lid line of one eye: the ends of the edges of three faces of the
-    head within 2.5 ball radii of the middle c, on the side of the sign of x."""
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    out = set()
-    for e in bm.edges:
-        a, b = e.verts
-        if len(e.link_faces) != 3 or a.index in eye_v or b.index in eye_v:
-            continue
-        for v in (a, b):
-            p = np.array(v.co[:])
-            if np.linalg.norm(p - c) < 2.5 * r and sign * p[0] > 0:
-                out.add(v.index)
-    bm.free()
-    return sorted(out)
 
 
 def open_lids(body):
@@ -1848,19 +1738,6 @@ def lids(body):
         'R': [round(float(x), 6) for x in frames['R']['h']],
     }
     log(f'lids: {len(gone)} back ball faces go, {len(new_verts)} lid vertices; {report}')
-
-
-def facts(rig):
-    for name, value in CONFIG['body'].items():
-        rig[name] = value
-    shoulder = CONFIG['joints']['upper_arm_L']['head'][1]
-    rig['height'] = round(shoulder * CONFIG['metersPerUnit'], 6)
-    for name, value in P.get('rigFacts', {}).items():
-        rig[name] = value
-    log(
-        'facts',
-        {k: rig[k] for k in list(CONFIG['body']) + ['height'] + list(P.get('rigFacts', {}))},
-    )
 
 
 def main():
