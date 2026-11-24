@@ -1,4 +1,8 @@
 {
+ "ballVerts": [
+  30,
+  60
+ ],
  "edits": [
   {
    "kind": "armGirth",

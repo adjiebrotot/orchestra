@@ -186,3 +186,20 @@ def paw_turn_angle(params, side, ring_edges=None):
     """The turn of the paw of a side in radians: whole ring steps of 360 / ring_edges degrees."""
     ring_edges = ring_edges or params.get('ringEdges', 8)
     return np.radians(params.get('pawTurn', {}).get(side, 0) * 360.0 / ring_edges)
+
+
+def eye_balls(X, params):
+    """The side of the eyeball of each point (1 left, -1 right, 0 none): the loose parts with a
+    point count inside `ballVerts` of the params (default 80 to 100, params['_part']), by the
+    sign of their middle x. None with no parts."""
+    part = (params or {}).get('_part')
+    if part is None:
+        return None
+    part = np.asarray(part)
+    lo, hi = params.get('ballVerts', (80, 100))
+    out = np.zeros(len(X))
+    for p in np.unique(part[part >= 0]):
+        ids = part == p
+        if lo < ids.sum() < hi:
+            out[ids] = np.sign(X[ids, 0].mean())
+    return out

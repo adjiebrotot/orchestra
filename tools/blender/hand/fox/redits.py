@@ -7,6 +7,7 @@ import numpy as np
 from redits_lib import (
     arm_girth,
     cheeks,
+    eye_balls,
     head,
     legs,
     muzzle,
@@ -102,23 +103,6 @@ def eyes(X, e, params):
             )
         Y += D
     return Y
-
-
-def eye_balls(X, params):
-    """The side of the eyeball of each point (1 left, -1 right, 0 none): the loose parts with a
-    point count inside `ballVerts` of the params (default 50 to 100, params['_part']), by the
-    sign of their middle x. None with no parts."""
-    part = (params or {}).get('_part')
-    if part is None:
-        return None
-    part = np.asarray(part)
-    lo, hi = params.get('ballVerts', (50, 100))
-    out = np.zeros(len(X))
-    for p in np.unique(part[part >= 0]):
-        ids = part == p
-        if lo < ids.sum() < hi:
-            out[ids] = np.sign(X[ids, 0].mean())
-    return out
 
 
 def head_wide(X, e, params):
