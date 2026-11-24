@@ -909,7 +909,7 @@ function* sideMeansSteps(track: HandTrack): Steps<PalmMeans> {
 /**
  * Gives the mean side place of the palm of one hand over the window of the side lean at a song
  * time: {@link SIDE_LEAN_STEPS} samples before and after the time, with a raised cosine weight.
- * A hand with baked means mixes the two nearest means on a line.
+ * A hand with baked means mixes the four nearest means on a Catmull-Rom curve.
  *
  * @param track The note data of the hand.
  * @param time The song time.
@@ -918,11 +918,19 @@ function* sideMeansSteps(track: HandTrack): Steps<PalmMeans> {
 function meanSideAt(track: HandTrack, time: number): number {
   const means = track.sideMeans;
   if (means) {
+    // A Catmull-Rom curve through the means: the speed of the lean has no step at a mean.
     const { values } = means;
-    const at = MathUtils.clamp((time - means.start) / means.step, 0, values.length - 1);
-    const i = Math.min(Math.floor(at), values.length - 2);
-    const a = values[Math.max(i, 0)] ?? 0;
-    return a + ((values[i + 1] ?? a) - a) * (at - Math.max(i, 0));
+    const last = values.length - 1;
+    const at = MathUtils.clamp((time - means.start) / means.step, 0, last);
+    const i = Math.max(Math.min(Math.floor(at), last - 1), 0);
+    const x = at - i;
+    const p1 = values[i] ?? 0;
+    const p0 = values[i - 1] ?? p1;
+    const p2 = values[i + 1] ?? p1;
+    const p3 = values[i + 2] ?? p2;
+    return (
+      p1 + 0.5 * x * (p2 - p0 + x * (2 * p0 - 5 * p1 + 4 * p2 - p3 + x * (3 * (p1 - p2) + p3 - p0)))
+    );
   }
   let sum = 0;
   for (const [i, weight] of SIDE_LEAN_WEIGHTS.entries()) {
@@ -942,7 +950,7 @@ function meanSideAt(track: HandTrack, time: number): number {
  * its largest lean. The mean takes the palms of the hand tracks over {@link SIDE_LEAN_WINDOW}
  * before and after the song time, with a raised cosine weight, so the lean comes only from the
  * score and the song time. The plan bakes the mean of each hand at 20 times each second
- * ({@link sideMeansSteps}), and the pose mixes the two nearest means. A positive lean goes to the
+ * ({@link sideMeansSteps}), and the pose mixes the nearest means. A positive lean goes to the
  * left of the player (-x).
  *
  * @param rig The points of the player.
