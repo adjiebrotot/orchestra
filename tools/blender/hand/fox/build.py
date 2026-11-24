@@ -42,13 +42,17 @@ from build_lib import (  # noqa: E402
     log,
     loose_vertices,
     lower_lids,
+    mesh_edges,
+    mouth_rim,
     nose_trim,
     part_roots,
     region_colors,
     relax,
     rot,
+    round_balls,
     segments,
     set_body_points,
+    smile,
     tail_vertices,
     thicken_trunk,
 )
@@ -450,48 +454,6 @@ def own_eyes(body):
             data[f].color = (*lin, 1.0)
     log('own eyes:', len(faces), 'faces,', len(eyes), 'vertices')
     return sorted(eyes)
-
-
-def round_balls(body, eyes):
-    """Pulls the hidden back of each eyeball onto the sphere of the ball: each ball vertex more
-    than ballRound degrees from the eye axis (the body direction (0.35, 0, 0.94), x mirrored on
-    the right) and farther from the middle than the radius r of the fitted sphere moves in to r.
-    The Tripo balls are not round (the back reaches 1.09 r), and the lid must lie farther from the
-    middle than each ball vertex. The front of the ball, which shows, stays."""
-    angle = P.get('ballRound')
-    if angle is None:
-        return
-    me = body.data
-    S = body_points(me)
-    moved = 0
-    for sign in (1.0, -1.0):
-        roots = part_roots(me)
-        ids = np.array([i for i in eyes if np.sign(S[roots == roots[i]][:, 0].mean()) == sign], int)
-        q = S[ids]
-        fit = np.linalg.lstsq(np.c_[2 * q, np.ones(len(q))], (q**2).sum(1), rcond=None)[0]
-        c = fit[:3]
-        r = float(np.sqrt(fit[3] + c @ c))
-        g = np.array([0.35 * sign, 0.0, 0.94])
-        g /= np.linalg.norm(g)
-        v = q - c
-        dist = np.linalg.norm(v, axis=1)
-        far = (np.degrees(np.arccos(np.clip((v / dist[:, None]) @ g, -1, 1))) > angle) & (dist > r)
-        S[ids[far]] = c + v[far] * (r / dist[far])[:, None]
-        moved += int(far.sum())
-        k = P.get('ballSphere')
-        if k:
-            # The front of the Tripo ball is not round: the pole stands out to 1.01 r and the ring
-            # from 15 to 30 degrees about it lies at 0.95 r, so the reflection of the hall on it
-            # showed as a wide glossy band. Each ball vertex then moves onto the sphere of k r
-            # about c, so the ball shows one compact light.
-            v = S[ids] - c
-            S[ids] = c + v * (k * r / np.linalg.norm(v, axis=1))[:, None]
-            log(
-                f'round balls: the {len(ids)} ball vertices of side {sign:+.0f} move onto the sphere of '
-                f'{k} r ({k * r:.5f}) about {np.round(c, 5).tolist()}'
-            )
-    set_body_points(me, S)
-    log(f'round balls: {moved} hidden ball vertices move in to the sphere of their ball')
 
 
 def arm_row(x, R):
@@ -945,10 +907,6 @@ def lids(body):
     log(f'lids: {len(gone)} back ball faces go, {len(new_verts)} lid vertices; {report}')
 
 
-def mesh_edges(me):
-    return [tuple(e.vertices) for e in me.edges]
-
-
 def tail_line(body):
     """The middle line of the rest tail (tail.py), the tube vertices, and their places. The tube is
     each vertex past the root ring of the tail (the closed loop of tailLay.ringVerts vertices on the
@@ -1150,81 +1108,6 @@ def sit_key(body, rig):
         f'down at most {max(0.0, -move[:, 2].min()):.4f}, up at most {max(0.0, move[:, 2].max()):.4f}'
     )
     log('sit key vertices', ids.tolist())
-
-
-def mouth_rim(body):
-    """Gives the faces of the mouth slit the face attribute `rim`: the app gives each corner of a
-    rim face the mean normal of the fur faces at its vertex with no crease angle, so the slit
-    shades as the lips around it. The slit faces are the fur faces of the body in the box mouthRim.box (x
-    half width, y range, z range, in the source) with a corner more than mouthRim.depth behind the front
-    skin (the largest z of the points within mouthRim.near in x and y). The deep slit of the
-    source shaded as a thick, wide, dark line."""
-    rule = P.get('mouthRim')
-    if not rule:
-        return
-    me = body.data
-    S = body_points(me)
-    hx, y0, y1, z0, z1 = rule['box']
-    # The box is in the places of the source: its heights take the point edits (the longer shins
-    # lift the head).
-    y0, y1 = (
-        float(y) for y in ce.map_points(np.array([[0, y0, 0.2], [0, y1, 0.2]], float), P)[:, 1]
-    )
-    loose = set(loose_vertices(me))
-    inside = (
-        (np.abs(S[:, 0]) < hx)
-        & (S[:, 1] > y0)
-        & (S[:, 1] < y1)
-        & (S[:, 2] > z0)
-        & (S[:, 2] < z1)
-        & ~np.isin(np.arange(len(S)), list(loose))
-    )
-    ids = np.nonzero(inside)[0]
-    Q = S[ids]
-    front = np.array(
-        [
-            Q[
-                (np.abs(Q[:, 0] - q[0]) < rule['near']) & (np.abs(Q[:, 1] - q[1]) < rule['near']), 2
-            ].max()
-            for q in Q
-        ]
-    )
-    deep = np.zeros(len(S), bool)
-    deep[ids[front - Q[:, 2] > rule['depth']]] = True
-    flags = np.array(
-        [
-            p.material_index == 0
-            and all(inside[v] for v in p.vertices)
-            and any(deep[v] for v in p.vertices)
-            for p in me.polygons
-        ]
-    )
-    attr = me.attributes.get('rim') or me.attributes.new('rim', 'BOOLEAN', 'FACE')
-    old = np.zeros(len(me.polygons), bool)
-    attr.data.foreach_get('value', old)
-    attr.data.foreach_set('value', old | flags)
-    log(f'mouth rim: {int(flags.sum())} faces')
-
-
-def smile(body):
-    """Lifts the corners of the mouth into a slight smile with the map `smile` of redits.py (the
-    values in params.json `smile`). The step comes after the weights, so the automatic weights of
-    the body stay those of the mesh with no smile, and no arm moves."""
-    rule = P.get('smile')
-    if not rule:
-        return
-    me = body.data
-    S = body_points(me)
-    roots = part_roots(me)
-    count = np.bincount(roots)
-    part = np.where(count[roots] < 100, roots, -1)
-    T = ce.smile(S, rule, dict(P, _part=part))
-    set_body_points(me, T)
-    move = np.linalg.norm(T - S, axis=1)
-    log(
-        f'smile: {int((move > 1e-6).sum())} vertices move, {int(((move > 1e-6) & (part >= 0)).sum())} of loose parts, '
-        f'largest {move.max():.4f}, lowest moved y {S[move > 1e-6, 1].min():.4f}'
-    )
 
 
 def main():

@@ -32,6 +32,7 @@ from build_lib import (  # noqa: E402
     LOG,
     auto_weights,
     band_uvs,
+    bead_eyes,
     blend_share,
     body_points,
     color_map,
@@ -503,47 +504,6 @@ def own_eyes(body):
             data[f].color = (*lin, 1.0)
     log('own eyes:', len(faces), 'faces,', len(eyes), 'vertices')
     return sorted(eyes)
-
-
-def bead_eyes(body, rig, domes):
-    """Places the eye objects of the app bead eyes (se.place_eyes()): the middle of each eye is the
-    point of the face under its dome (a ray from the front of the dome back along its axis to the
-    head surface), moved `out` units along the axis and `down` units down, so that the whole oval
-    shows. The direction is the axis of the dome. Both go from the rest to the bind with the head
-    bone. The size is the head height H of the body in units times beadEyes.size."""
-    import body_eyes as se
-    from mathutils.bvhtree import BVHTree
-
-    rule = P['beadEyes']
-    me = body.data
-    co = np.array([v.co[:] for v in me.vertices])
-    loose = set(loose_vertices(me))
-    bvh = BVHTree.FromPolygons(
-        [tuple(v) for v in co], [p.vertices[:] for p in me.polygons if p.vertices[0] not in loose]
-    )
-    rest = np.array(rig.data.bones['head'].matrix_local)
-    bind = se.bind_worlds(rig)['head']
-    move = bind @ np.linalg.inv(rest)
-    eyes = {}
-    for side, (c, a) in domes.items():
-        cb = sa.TO_BODY.T @ c
-        ab = sa.TO_BODY.T @ a
-        hit = bvh.ray_cast(Vector((cb + 0.04 * ab).tolist()), Vector((-ab).tolist()), 0.1)
-        face = np.array(hit[0][:]) if hit[0] is not None else cb
-        mid = face + rule['out'] * ab - np.array([0, 0, rule['down']])
-        eyes[side] = (
-            (move @ np.r_[mid, 1])[:3].tolist(),
-            (move[:3, :3] @ ab).tolist(),
-            rule['size'] * P['eyeSize'],
-        )
-    se.place_eyes(rig, body, eyes)
-    log(
-        'bead eyes: middles and directions in the bind',
-        {
-            k: (np.round(v[0], 4).tolist(), np.round(v[1], 3).tolist(), round(v[2], 4))
-            for k, v in eyes.items()
-        },
-    )
 
 
 def arm_row(x, R):

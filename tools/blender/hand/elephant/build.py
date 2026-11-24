@@ -33,11 +33,14 @@ from build_lib import (  # noqa: E402
     LOG,
     auto_weights,
     band_uvs,
+    bead_eyes,
     blend_share,
     body_points,
     color_map,
+    drop_small,
     ear_rows,
     facts,
+    leg_rows,
     lid_inside,
     log,
     loose_vertices,
@@ -443,67 +446,6 @@ def own_eyes(body):
     return eyes
 
 
-def drop_small(body):
-    """Deletes each loose part of fewer than dropSmall vertices: the open tube of 24 vertices
-    inside the belly of the source, which no view shows."""
-    n = P.get('dropSmall')
-    if not n:
-        return
-    me = body.data
-    roots = part_roots(me)
-    count = np.bincount(roots)
-    gone = np.nonzero(count[roots] < n)[0]
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bm.verts.ensure_lookup_table()
-    bmesh.ops.delete(bm, geom=[bm.verts[i] for i in gone], context='VERTS')
-    bm.to_mesh(me)
-    bm.free()
-    me.update()
-    log('drop small parts:', len(gone), 'vertices')
-
-
-def bead_eyes(body, rig, domes):
-    """Places the eye objects of the app bead eyes (se.place_eyes()): the middle of each eye is the
-    point of the face under its dome (a ray from the front of the dome back along its axis to the
-    head surface), moved `out` units along the axis and `down` units down, so that the whole oval
-    shows. The direction is the axis of the dome. Both go from the rest to the bind with the head
-    bone. The size is the head height H of the body in units times beadEyes.size."""
-    import body_eyes as se
-    from mathutils.bvhtree import BVHTree
-
-    rule = P['beadEyes']
-    me = body.data
-    co = np.array([v.co[:] for v in me.vertices])
-    loose = set(loose_vertices(me))
-    bvh = BVHTree.FromPolygons(
-        [tuple(v) for v in co], [p.vertices[:] for p in me.polygons if p.vertices[0] not in loose]
-    )
-    rest = np.array(rig.data.bones['head'].matrix_local)
-    bind = se.bind_worlds(rig)['head']
-    move = bind @ np.linalg.inv(rest)
-    eyes = {}
-    for side, (c, a) in domes.items():
-        cb = sa.TO_BODY.T @ c
-        ab = sa.TO_BODY.T @ a
-        hit = bvh.ray_cast(Vector((cb + 0.04 * ab).tolist()), Vector((-ab).tolist()), 0.1)
-        face = np.array(hit[0][:]) if hit[0] is not None else cb
-        mid = face + rule['out'] * ab - np.array([0, 0, rule['down']])
-        eyes[side] = (
-            (move @ np.r_[mid, 1])[:3].tolist(),
-            (move[:3, :3] @ ab).tolist(),
-            rule['size'] * P['eyeSize'],
-        )
-    se.place_eyes(rig, body, eyes)
-    log(
-        'bead eyes: middles and directions in the bind',
-        {
-            k: (np.round(v[0], 4).tolist(), np.round(v[1], 3).tolist(), round(v[2], 4))
-            for k, v in eyes.items()
-        },
-    )
-
-
 def arm_row(x, R):
     ctl = np.array(R['control'])
     clav, elbow, wrist = (float(np.interp(x, ctl[:, 0], ctl[:, k])) for k in (1, 2, 3))
@@ -639,44 +581,6 @@ def tail_rows(body, rig):
         f'tail rows: {len(ids)} vertices, {len(root)} root vertices, tip at g {g_tip:.4f}, '
         f'longest g {max(g.values()):.4f}'
     )
-
-
-def leg_rows(body, rig):
-    """Knee rows: each leg vertex within kneeRows.reach of the knee joint along the rest leg (and
-    within kneeRows.radius of the line from the hip joint to the ankle joint) keeps the sum t of
-    its thigh and shin shares from the automatic weights, and splits it as thigh t (1 - k) and
-    shin t k, with k = smoothstep(-band, band) of the place along the leg past the knee joint
-    (down the leg). The automatic weights gave a short blend that folded the back of the bent
-    knee."""
-    rule = P.get('kneeRows')
-    if not rule:
-        return
-    me = body.data
-    S = body_points(me)
-    names = {g.index: g.name for g in body.vertex_groups}
-    count = 0
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        bone = lambda n: np.array(rig.data.bones[f'{n}_{side}'].head_local) @ sa.TO_BODY.T
-        hip, knee, ankle = bone('thigh'), bone('shin'), bone('foot')
-        down = (ankle - hip) / np.linalg.norm(ankle - hip)
-        for v in me.vertices:
-            p = S[v.index]
-            if sign * p[0] <= 0.01:
-                continue
-            d = float((p - knee) @ down)
-            r = p - hip
-            if abs(d) > rule['reach'] or np.linalg.norm(r - (r @ down) * down) > rule['radius']:
-                continue
-            row = {names[g.group]: g.weight for g in v.groups if g.weight > 0}
-            t = row.pop(f'thigh_{side}', 0.0) + row.pop(f'shin_{side}', 0.0)
-            if t <= 0:
-                continue
-            k = float(ce.smoothstep(-rule['band'], rule['band'], d))
-            row[f'thigh_{side}'] = t * (1 - k)
-            row[f'shin_{side}'] = t * k
-            sa.set_weight_row(body, v.index, {n: w for n, w in row.items() if w > 1e-6})
-            count += 1
-    log(f'knee rows: {count} vertices, band {rule["band"]}')
 
 
 def face_rows(body):

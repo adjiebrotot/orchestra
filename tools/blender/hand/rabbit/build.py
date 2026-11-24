@@ -49,6 +49,7 @@ from build_lib import (  # noqa: E402
     rot,
     segments,
     set_body_points,
+    smile,
     tail_vertices,
     thicken_trunk,
 )
@@ -777,27 +778,6 @@ def lids(body):
 def rest_err(rig, where):
     m = np.array(rig.data.bones['thigh_L'].matrix_local)[:3, :3]
     log('rest err thigh_L', where, f'{np.abs(m.T @ m - np.eye(3)).max():.2e}')
-
-
-def smile(body):
-    """Lifts the corners of the mouth into a slight smile with the map `smile` of redits.py (the
-    values in params.json `smile`). The step comes after the weights, so the automatic weights of
-    the body stay those of the mesh with no smile, and no arm moves."""
-    rule = P.get('smile')
-    if not rule:
-        return
-    me = body.data
-    S = body_points(me)
-    roots = part_roots(me)
-    count = np.bincount(roots)
-    part = np.where(count[roots] < 100, roots, -1)
-    T = ce.smile(S, rule, dict(P, _part=part))
-    set_body_points(me, T)
-    move = np.linalg.norm(T - S, axis=1)
-    log(
-        f'smile: {int((move > 1e-6).sum())} vertices move, {int(((move > 1e-6) & (part >= 0)).sum())} of loose parts, '
-        f'largest {move.max():.4f}, lowest moved y {S[move > 1e-6, 1].min():.4f}'
-    )
 
 
 def main():
