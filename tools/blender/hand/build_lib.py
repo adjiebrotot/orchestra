@@ -1,8 +1,13 @@
-"""The functions that the build.py of each hand chain shares (tools/blender/hand/README.md).
+"""The build steps with one body in two or more hand chains (tools/blender/hand/README.md).
 
 A build.py puts its chain folder first on sys.path, then this folder and tools/blender/, and imports
 this module after its make_config.py. This module imports make_config and redits by name, so P,
 CONFIG, and ce are the params, the rig config, and the point edits of the chain that runs.
+
+A step with other bodies in other chains has here the body of its largest group, and each chain
+imports only the steps of its own groups. A function here calls only functions here that each
+chain of its group imports. When a step differs in the group, the function takes it as an
+argument, for example lower_lids(body, lid_frames).
 """
 
 import json
