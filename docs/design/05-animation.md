@@ -920,10 +920,14 @@ The rest of each family:
   above the written G4, and the tuba takes valve 4 for 1-3 and 2-4 for 1-2-3 below B♭2. The
   partials skip the flat seventh partial, as real players do (`PARTIALS`). Reason: a paw has one
   `fingers` bone, so the count of the closed fingers is the part of the chart that shows.
-- **Presses.** A press ends at the note start and takes `WIND_MOTION.pressSec`, and a release
-  `releaseSec`, about two times the measured key times, so that each move shows in one frame. The
-  press adds a small curl to the grip (`WIND_BODY.keyCurl`), so the fingers stay close to the
-  keys, as the fingers of a professional do (winds 7.4).
+- **Presses.** A press or a release ends at the note start and takes `WIND_MOTION.moveShare` of
+  the time from the note before, from `moveMinSec` to `moveMaxSec`. In a note with less than
+  `fastGapSec` to the next note, the close moves toward the mean close of the notes within
+  `meanSec`, in proportion to the time (`calmCloses()`), as the strings, the percussion, and the
+  piano reduce their motion in fast notes. Reason: the paw curls as one block, and with a move of
+  20 ms, a trill flapped the whole paw from 15° to 50° in one or two frames. The press adds a small
+  curl to the grip (`WIND_BODY.keyCurl`), so the fingers stay close to the keys, as the fingers of
+  a professional do (winds 7.4).
 - The trombone slide takes the position of the chart, the lowest one, or an alternate of a fast
   note that saves two positions of travel (`planSlide()`, `SLIDE_ALTERNATE`). The positions map
   into the travel that the arm reaches, by the ratios of the real distances (`slideTravel()`) and

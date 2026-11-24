@@ -1,3 +1,5 @@
+import { MathUtils } from 'three';
+
 import type { PlayerNote } from '../score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { PHRASE_GAP_SEC, groupChords, joinSpans, spanEnvelope } from './note-groups.ts';
@@ -12,13 +14,25 @@ export const WIND_MOTION = {
   /** The breath out lasts the phrase, but at least this time. */
   exhaleSec: 1,
   /**
-   * A press of keys or valves takes at most this time, and arrives at the note start. A flute key
-   * moves in about 10 ms (`docs/reference/wind-technique.md` 7.4). The app takes about two times
-   * that, so that the press shows in at least one frame at 60 frames each second.
+   * A move of the fingers to a note takes this share of the time from the note before, from
+   * {@link WIND_MOTION.moveMinSec} to {@link WIND_MOTION.moveMaxSec}, and arrives at the note
+   * start. A flute key moves in about 10 ms, and a key spring returns in about 16 ms
+   * (`docs/reference/wind-technique.md` 7.4). The paws curl as one block, so the app takes more
+   * time: a move of 20 ms in a trill flapped the whole paw in one or two frames.
    */
-  pressSec: 0.02,
-  /** A release takes at most this time: a key spring returns in about 16 ms (7.4). */
-  releaseSec: 0.03,
+  moveShare: 0.5,
+  /** The shortest move of the fingers, in seconds: two frames at 60 frames each second. */
+  moveMinSec: 0.03,
+  /** The longest move of the fingers, in seconds. */
+  moveMaxSec: 0.08,
+  /**
+   * A note with less than this time to the next note shows a smaller change of the close of the
+   * fingers: the change from the local mean ({@link WIND_MOTION.meanSec}) shrinks in proportion
+   * to the time, as the motion of a player gets smaller in fast notes.
+   */
+  fastGapSec: 0.12,
+  /** The local mean of the close takes the notes within this time of a note, in seconds. */
+  meanSec: 0.2,
   /** The trombone slide takes at most this time to move to the next note. */
   slideSec: 0.1,
 } as const;
@@ -84,18 +98,55 @@ export interface WindTrack {
 }
 
 /**
- * Gives the time of the move of one hand to each note: a press when the hand closes more, and a
- * release when it opens, at most the time from the note before.
+ * Gives the time of the move of the fingers to each note (design 5.3): {@link
+ * WIND_MOTION.moveShare} of the time from the note before, from {@link WIND_MOTION.moveMinSec} to
+ * {@link WIND_MOTION.moveMaxSec}, and at most that time.
  *
- * @param closes The close of the hand for each note.
  * @param starts The note starts.
  * @returns The move time of each note.
  */
-function moveTimes(closes: Float32Array, starts: Float64Array): Float32Array {
+function moveTimes(starts: Float64Array): Float32Array {
+  const m = WIND_MOTION;
+  return Float32Array.from(starts, (start, i) => {
+    const gap = start - (starts[i - 1] ?? -Infinity);
+    return Math.min(gap, MathUtils.clamp(m.moveShare * gap, m.moveMinSec, m.moveMaxSec));
+  });
+}
+
+/**
+ * Shrinks the change of the close of the fingers in fast notes (design 5.3): the close of a note
+ * with less than {@link WIND_MOTION.fastGapSec} to the next note moves toward the mean close of
+ * the notes within {@link WIND_MOTION.meanSec} of it, in proportion to the time. A trill or a fast
+ * run thus moves the paw a little, and a long note keeps its full close. A hand that only holds
+ * (-1) keeps its value and is not in the mean.
+ *
+ * @param closes The close of the hand for each note, from 0 to 1, or -1 to hold.
+ * @param starts The note starts.
+ * @returns The closes to show.
+ */
+function calmCloses(closes: Float32Array, starts: Float64Array): Float32Array {
+  const m = WIND_MOTION;
   return Float32Array.from(closes, (close, i) => {
-    const before = closes[i - 1] ?? close;
-    const time = close > before ? WIND_MOTION.pressSec : WIND_MOTION.releaseSec;
-    return Math.min(time, (starts[i] ?? 0) - (starts[i - 1] ?? -Infinity));
+    const start = starts[i] ?? 0;
+    const share = Math.min(1, ((starts[i + 1] ?? Infinity) - start) / m.fastGapSec);
+    if (close < 0 || share >= 1) {
+      return close;
+    }
+    let sum = 0;
+    let count = 0;
+    for (let j = lastAtOrBefore(starts, start - m.meanSec - 1e-9) + 1; j < closes.length; j++) {
+      const at = starts[j] ?? 0;
+      if (at > start + m.meanSec) {
+        break;
+      }
+      const value = closes[j] ?? -1;
+      if (value >= 0) {
+        sum += value;
+        count++;
+      }
+    }
+    const mean = count > 0 ? sum / count : close;
+    return mean + (close - mean) * share;
   });
 }
 
@@ -117,15 +168,20 @@ export function buildWindTrack(
   const fingerings = shown.map((n, i) => windFingering(instrument, n.pitch, positions?.[i] ?? 0));
   const phrases = joinSpans(shown, PHRASE_GAP_SEC);
   const starts = Float64Array.from(shown, (n) => n.start);
-  const fingersL = Float32Array.from(fingerings, (f) => f.left);
-  const fingersR = Float32Array.from(fingerings, (f) => f.right);
+  const moves = moveTimes(starts);
   return {
     starts,
-    fingersL,
-    fingersR,
+    fingersL: calmCloses(
+      Float32Array.from(fingerings, (f) => f.left),
+      starts,
+    ),
+    fingersR: calmCloses(
+      Float32Array.from(fingerings, (f) => f.right),
+      starts,
+    ),
     slide: Float32Array.from(fingerings, (f) => (f.position > 0 ? slideTravel(f.position) : 0)),
-    moveL: moveTimes(fingersL, starts),
-    moveR: moveTimes(fingersR, starts),
+    moveL: moves,
+    moveR: moves,
     slideMove: Float32Array.from(starts, (start, i) =>
       Math.min(WIND_MOTION.slideSec, start - (starts[i - 1] ?? -Infinity)),
     ),

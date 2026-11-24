@@ -75,11 +75,11 @@ describe('windStateAt (design 5.3)', () => {
   it('releases the fingers just before a note, so that they arrive at its start', () => {
     const start = windFingering('clarinet', 53);
     const end = windFingering('clarinet', 60);
-    expect(stateAt(track, 1.5 - WIND_MOTION.releaseSec - 0.001).fingersR).toBeCloseTo(
+    expect(stateAt(track, 1.5 - WIND_MOTION.moveMaxSec - 0.001).fingersR).toBeCloseTo(
       start.right,
       6,
     );
-    const middle = stateAt(track, 1.5 - WIND_MOTION.releaseSec / 2).fingersR;
+    const middle = stateAt(track, 1.5 - WIND_MOTION.moveMaxSec / 2).fingersR;
     expect(middle).toBeLessThan(start.right);
     expect(middle).toBeGreaterThan(end.right);
     expect(stateAt(track, 1.5).fingersR).toBeCloseTo(end.right, 6);

@@ -1101,13 +1101,16 @@ The app follows these facts:
 - **The slide (7.3, 1.3).** Each note takes the lowest position of the chart. A short note takes
   an alternate position on a higher partial when that saves at least two positions of travel from
   the note before (`SLIDE_ALTERNATE`).
-- **The presses (7.4).** A press and a release end at the note start and take
-  `WIND_MOTION.pressSec` and `releaseSec`, about two times the measured times, so that each move
-  shows in at least one frame at 60 frames each second. The press adds a small curl to the grip
-  of the paw (`WIND_BODY.keyCurl`), so the fingers stay close to the keys.
+- **The presses (7.4).** A press and a release end at the note start. The press adds a small curl
+  to the grip of the paw (`WIND_BODY.keyCurl`), so the fingers stay close to the keys.
 
 The app does not follow these facts:
 
+- **The key time (7.4).** A move of the fingers takes half of the time from the note before, from
+  30 ms to 80 ms (`WIND_MOTION.moveShare`, `moveMinSec`, `moveMaxSec`), in place of the 10 ms to
+  16 ms of a key. In fast notes, the paw shows a part of each change of the close
+  (`WIND_MOTION.fastGapSec`). The paw curls as one block, so a move of a real key time flapped the
+  whole paw in a trill.
 - **Single fingers (7.1).** The paws of the wind bodies have one `fingers` bone, so a paw shows the
   count of its closed holes or pressed valves, and no single finger. No thumb, little finger,
   register key, octave key, whisper key, or trigger moves.
