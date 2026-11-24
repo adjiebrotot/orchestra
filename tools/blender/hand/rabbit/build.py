@@ -26,6 +26,7 @@ sys.path.insert(0, HERE)
 import redits as ce  # noqa: E402
 import rimport  # noqa: E402
 import rings  # noqa: E402
+from edge_rings import edge_rings  # noqa: E402
 import body_armature as sa  # noqa: E402
 
 import make_config as mc  # noqa: E402
@@ -92,7 +93,7 @@ def limb_loops(bm, kind, sign):
 
 def subdivide(body):
     """Edge ring Subdivide of the clean quad bands of params rings: arms by x, legs by y. A band
-    is a closed strip of quads around the limb (rings.edge_rings()), with its mean ends at the
+    is a closed strip of quads around the limb (edge_rings()), with its mean ends at the
     given places (each within 0.004). Its end loops can have poles."""
     me = body.data
     for kind in ('arm', 'leg'):
@@ -114,7 +115,7 @@ def subdivide(body):
                         & (S_[:, 2] > -0.06)
                     )
                     axis = (0, 1, 0)
-                found = rings.edge_rings(bm, inside, axis)
+                found = edge_rings(bm, inside, axis)
                 best = min(found, key=lambda r: abs(r[0] - a) + abs(r[1] - b))
                 if abs(best[0] - a) > 0.004 or abs(best[1] - b) > 0.004:
                     raise SystemExit(
