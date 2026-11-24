@@ -29,6 +29,7 @@ import type {
   HandState,
   HandTrack,
   HandTurns,
+  PalmMeans,
 } from './hand-notes.ts';
 import { ARM_REACH, armRig, limitReach, poseShoulder, writeArm, writeCurl } from './ik.ts';
 import { lapHand } from './lap.ts';
@@ -794,9 +795,13 @@ export function* handTracksSteps(
       strings,
     );
   };
+  const trackL = track('L', left, fingeringL, harp?.[0] ?? null, firstL);
+  const trackR = track('R', right, fingeringR, harp?.[1] ?? null, firstR);
+  // A keyboard player leans by the mean place of its palms, which the plan bakes.
+  const lean = hold.sideLean !== 0;
   return {
-    left: track('L', left, fingeringL, harp?.[0] ?? null, firstL),
-    right: track('R', right, fingeringR, harp?.[1] ?? null, firstR),
+    left: lean ? { ...trackL, sideMeans: yield* sideMeansSteps(trackL) } : trackL,
+    right: lean ? { ...trackR, sideMeans: yield* sideMeansSteps(trackR) } : trackR,
     digits:
       fingeringL && fingeringR
         ? {
@@ -827,15 +832,110 @@ const SIDE_LEAN_WINDOW = 0.3;
 /** The number of samples of the window of the side lean on each side of the song time. */
 const SIDE_LEAN_STEPS = 30;
 
-/** The scratch hand of {@link sideLeanAt}. Each call writes it before it reads it. */
+/**
+ * The number of samples of the window between two baked means of the side lean
+ * ({@link sideMeansSteps}): 5 samples of 0.01 s, so 20 means each second.
+ */
+const SIDE_LEAN_BAKE_STEPS = 5;
+
+/** The number of samples of the palm of the bake of the side lean in one step of the plan. */
+const SIDE_LEAN_SAMPLES_PER_STEP = 20_000;
+
+/** The weights of the samples of the window, from `-SIDE_LEAN_STEPS`, with a sum of 1. */
+const SIDE_LEAN_WEIGHTS = ((): Float64Array => {
+  const weights = Float64Array.from(
+    { length: 2 * SIDE_LEAN_STEPS + 1 },
+    (_, i) => 0.5 + 0.5 * Math.cos((Math.PI * (i - SIDE_LEAN_STEPS)) / (SIDE_LEAN_STEPS + 1)),
+  );
+  const total = weights.reduce((sum, w) => sum + w, 0);
+  return weights.map((w) => w / total);
+})();
+
+/** The scratch hand of {@link sideMeansSteps} and {@link meanSideAt}. Each call writes it first. */
 const sideHand = createHandState();
+
+/**
+ * Bakes the mean side place of the palm of one hand over the window of the side lean (design
+ * 5.3, 7.2), in steps: the mean of {@link meanSideAt} at 20 times each second, from one window
+ * before the first move to one window after the last move. The palm stands still out of that
+ * span, so the nearest mean holds there. The bake samples the palm one time on the grid of the
+ * window samples, and sums the window from the grid, so each baked mean equals the mean of
+ * {@link meanSideAt} at its time.
+ *
+ * @param track The note data of the hand.
+ * @returns The steps, which return the baked means.
+ */
+function* sideMeansSteps(track: HandTrack): Steps<PalmMeans> {
+  const dt = SIDE_LEAN_WINDOW / SIDE_LEAN_STEPS;
+  let last = -Infinity;
+  for (const end of track.moveEnds) {
+    last = Math.max(last, end);
+  }
+  const first = track.moveStarts[0] ?? 0;
+  const from = first - 2 * SIDE_LEAN_WINDOW;
+  const samples = Number.isFinite(last)
+    ? Math.ceil((last - first + 4 * SIDE_LEAN_WINDOW) / dt) + 1
+    : 2 * SIDE_LEAN_STEPS + 1;
+  const xs = new Float64Array(samples);
+  for (let j = 0; j < samples; j++) {
+    handStateAt(track, from + j * dt, sideHand);
+    xs[j] = sideHand.point[0];
+    if ((j + 1) % SIDE_LEAN_SAMPLES_PER_STEP === 0) {
+      yield;
+    }
+  }
+  const count = Math.max(
+    1,
+    Math.floor((samples - 1 - 2 * SIDE_LEAN_STEPS) / SIDE_LEAN_BAKE_STEPS) + 1,
+  );
+  const values = Float32Array.from({ length: count }, (_, b) => {
+    let sum = 0;
+    for (const [i, weight] of SIDE_LEAN_WEIGHTS.entries()) {
+      sum += weight * (xs[b * SIDE_LEAN_BAKE_STEPS + i] ?? 0);
+    }
+    return sum;
+  });
+  return { start: from + SIDE_LEAN_WINDOW, step: SIDE_LEAN_BAKE_STEPS * dt, values };
+}
+
+/**
+ * Gives the mean side place of the palm of one hand over the window of the side lean at a song
+ * time: {@link SIDE_LEAN_STEPS} samples before and after the time, with a raised cosine weight.
+ * A hand with baked means mixes the two nearest means on a line.
+ *
+ * @param track The note data of the hand.
+ * @param time The song time.
+ * @returns The mean place along x, in the model axes.
+ */
+function meanSideAt(track: HandTrack, time: number): number {
+  const means = track.sideMeans;
+  if (means) {
+    const { values } = means;
+    const at = MathUtils.clamp((time - means.start) / means.step, 0, values.length - 1);
+    const i = Math.min(Math.floor(at), values.length - 2);
+    const a = values[Math.max(i, 0)] ?? 0;
+    return a + ((values[i + 1] ?? a) - a) * (at - Math.max(i, 0));
+  }
+  let sum = 0;
+  for (const [i, weight] of SIDE_LEAN_WEIGHTS.entries()) {
+    handStateAt(
+      track,
+      time + ((i - SIDE_LEAN_STEPS) / SIDE_LEAN_STEPS) * SIDE_LEAN_WINDOW,
+      sideHand,
+    );
+    sum += weight * sideHand.point[0];
+  }
+  return sum;
+}
 
 /**
  * Calculates the side lean of the spine toward the keys of the two hands (design 5.3): the mean
  * side offset of the two palms from the middle of the body, times the side lean of the hold, up to
  * its largest lean. The mean takes the palms of the hand tracks over {@link SIDE_LEAN_WINDOW}
  * before and after the song time, with a raised cosine weight, so the lean comes only from the
- * score and the song time. A positive lean goes to the left of the player (-x).
+ * score and the song time. The plan bakes the mean of each hand at 20 times each second
+ * ({@link sideMeansSteps}), and the pose mixes the two nearest means. A positive lean goes to the
+ * left of the player (-x).
  *
  * @param rig The points of the player.
  * @param left The note data of the left hand.
@@ -848,19 +948,8 @@ export function sideLeanAt(rig: HandsRig, left: HandTrack, right: HandTrack, tim
   if (sideLean === 0) {
     return 0;
   }
-  let sum = 0;
-  let total = 0;
-  for (let k = -SIDE_LEAN_STEPS; k <= SIDE_LEAN_STEPS; k++) {
-    const t = time + (k / SIDE_LEAN_STEPS) * SIDE_LEAN_WINDOW;
-    const weight = 0.5 + 0.5 * Math.cos((Math.PI * k) / (SIDE_LEAN_STEPS + 1));
-    handStateAt(left, t, sideHand);
-    let middle = sideHand.point[0];
-    handStateAt(right, t, sideHand);
-    middle = (middle + sideHand.point[0]) / 2;
-    sum += weight * middle;
-    total += weight;
-  }
-  return MathUtils.clamp((-sideLean * sum) / total, -sideLeanMax, sideLeanMax);
+  const middle = (meanSideAt(left, time) + meanSideAt(right, time)) / 2;
+  return MathUtils.clamp(-sideLean * middle, -sideLeanMax, sideLeanMax);
 }
 
 /**

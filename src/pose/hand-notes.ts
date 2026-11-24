@@ -665,6 +665,21 @@ export interface HandTrack {
    * numbers for each note, equal for a note with no damp. `null` for a piano hand.
    */
   readonly damps: Float64Array | null;
+  /**
+   * The mean side place of the palm over a window of song time, baked at plan time for the side
+   * lean of a keyboard player (`sideLeanAt()` of `pose/hands.ts`), or `null` for none.
+   */
+  readonly sideMeans: PalmMeans | null;
+}
+
+/** The values of a function of the song time at a fixed step, baked at plan time. */
+export interface PalmMeans {
+  /** The song time of the first value. */
+  readonly start: number;
+  /** The time from one value to the next, in seconds. */
+  readonly step: number;
+  /** The values. Before the first time and after the last time, the nearest value holds. */
+  readonly values: Float32Array;
 }
 
 /** The wrist kicks of the notes of a piano hand (design 5.3). */
@@ -795,6 +810,7 @@ export function buildHandTrack(
     fingering,
     rolls: harp?.rolls ?? null,
     damps: harp?.damps ?? null,
+    sideMeans: null,
   };
 }
 

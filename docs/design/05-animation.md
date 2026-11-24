@@ -1273,7 +1273,10 @@ The rest of each family:
   deep into the trunk, and elbows that point up slope the forearms down to the keys.
 - The trunk leans toward the keys of the paws over a window of song time (`sideLeanAt()`), so it
   moves smoothly toward the register of a passage, as a real pianist. The neck and the head turn
-  back by the lean (`BodyAngles.roll`), so that the eyes stay level.
+  back by the lean (`BodyAngles.roll`), so that the eyes stay level. The plan bakes the window
+  mean of each palm at 20 times each second (`HandTrack.sideMeans`, `sideMeansSteps()`), and the
+  pose mixes the two nearest means. Reason: the mean took 122 hand states for each pianist in
+  each frame.
 - The right foot presses the damper pedal with the sustain pedal of the score (CC 64,
   `pedalLevelAt()`), and the synth reads the same events.
 
