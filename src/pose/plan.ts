@@ -549,7 +549,7 @@ function* noteLayerSteps(
     return {
       family: MOTION_FAMILIES[instrument],
       rig,
-      track: buildWindTrack(notes, instrument),
+      track: buildWindTrack(notes, instrument, loudness, beats),
     };
   }
   if (isInFamily(instrument, ['keyboard', 'harp'])) {
