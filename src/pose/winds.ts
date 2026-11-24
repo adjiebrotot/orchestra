@@ -724,8 +724,12 @@ export const WIND_HOLDS = {
  * forearm twisted 50°, and the paw 100°. With the share -0.5, the paw bent 57°, and with -0.6, 70°,
  * the limit. With -0.4, the palm turned 58° from the axis. The elbow (1.2, -1.4, -0.3) twisted the
  * forearm 48°.
- * The fingers curl 90° and 85° around the flute (`gripCurl`):
- * with 115° and 106°, the short paws of the mesh fold 13 to 23 faces in each play sample. The right
+ * The left fingers curl 60° and the right fingers 85° around the flute (`gripCurl`): with 115° and
+ * 106°, the short paws of the mesh fold 13 to 23 faces in each play sample. With a left curl of
+ * 90°, the knuckle crease of the left paw folds 20 faces (p95 of the play, `pnpm arm-check
+ * flutist`, limit 8), and with 60°, 2, while the left paw holds the flute in the same share of the
+ * play (`pnpm wind-grip flutist`). A right curl of 65° folds no face of the right paw, but the right
+ * paw then lets the flute go at rest and in the lift (1.1 cm in place of 0.6 cm). The right
  * rest elbow points back, (0.8, -1, 0.3), so
  * that the right upper arm takes about half of the turn at rest: with (0.8, -1, 0.6), the right
  * forearm twisted 55° on the first Tripo fox. The right palm faces
@@ -767,7 +771,7 @@ const FOX_FLUTE = {
   aimSigns: [-1, -1],
   gripShiftL: [-0.04, 0, 0.08],
   gripShiftR: [0, 0, -0.14],
-  gripCurl: curls(90, 85),
+  gripCurl: curls(60, 85),
   gripStep: 0.5,
 } as const satisfies WindHold;
 

@@ -978,7 +978,10 @@ The rest of each family:
   accepted grip, so the right palm of the fox faces the audience behind the flute, with the paw up
   and the digits over the keys, as a flutist turns the right palm away from the body (winds 2.4).
   Reason: the short arms of the Tripo fox put the right paw nearly in the plane of its shoulder and
-  its tube, the sign from the geometry turned, and the palm faced up under the flute. The shared
+  its tube, the sign from the geometry turned, and the palm faced up under the flute. The left
+  fingers of the fox curl less than the right fingers (`FOX_FLUTE.gripCurl`). Reason: a deeper
+  curl folds the knuckle crease of the short left paw, and the left paw holds the flute in the
+  same share of the play with the smaller curl. The shared
   trumpet hold turns both shoulder bones forward (`reach`, `reachL`), as the shoulder blades of a
   real player slide forward. Reason: with
   square shoulders, the paws of most recast bodies miss the valves, also with the smallest trumpet

@@ -469,7 +469,9 @@ The app follows these facts:
   reaches across the body. The flute lies about square to the face and slopes down to the right
   (`FOX_FLUTE_BACK`, `play`). The left paw holds the flute near the lip plate from its front
   (`gripShiftL`), and the right paw lies behind the flute and a little below it, so that the fingers
-  of both paws curl over the top onto the keys (`aimSide`, `gripCurl`). The right paw points up,
+  of both paws curl over the top onto the keys (`aimSide`, `gripCurl`). The left fingers curl
+  less than a grip around the tube, because a deeper curl folds the knuckle crease of the short
+  left paw of the fox. The right paw points up,
   and its palm faces the flute and the audience, as a flutist turns the right palm away from the
   body (`aimSigns`). At rest, the flute stands on
   the right thigh, with the right paw on its grip of the play, as a flutist keeps the right hand
