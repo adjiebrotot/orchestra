@@ -294,11 +294,21 @@ export function digitBendsAt(
   }
   for (let k = 0; k < DIGIT_COUNT; k++) {
     // Each claw follows a part of the press of the claws next to it, as the tendons join them.
-    const press = (j: number): number => Math.max(0, (ownBends[j] ?? m.rest) - m.rest);
     const own = ownBends[k] ?? 0;
-    const play = Math.min(Math.max(own, m.press), own + m.spill * (press(k - 1) + press(k + 1)));
+    const spill = m.spill * (pressOf(k - 1) + pressOf(k + 1));
+    const play = Math.min(Math.max(own, m.press), own + spill);
     out[offset + k] = play * weight + m.lap * (1 - smoothstep(weight / m.lapFade));
   }
+}
+
+/**
+ * Gives the press of one claw past the rest bend, from {@link ownBends}.
+ *
+ * @param k The index of the claw, or an index out of the paw for no claw.
+ * @returns The press, in radians: 0 or more.
+ */
+function pressOf(k: number): number {
+  return Math.max(0, (ownBends[k] ?? DIGIT_MOTION.rest) - DIGIT_MOTION.rest);
 }
 
 /** The bends of the claws of one paw before the spill. Each call writes it before it reads it. */

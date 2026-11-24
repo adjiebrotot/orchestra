@@ -517,15 +517,16 @@ export function createStrikeState(): StrikeState {
 }
 
 /**
- * Reads one point of a flat list of points.
+ * Reads one coordinate of one point of a flat list of points.
  *
  * @param list Three numbers for each point.
  * @param i The index of the point, or -1 for the fallback.
+ * @param k The coordinate: 0, 1, or 2.
  * @param fallback The point for the index -1.
- * @returns The point.
+ * @returns The coordinate.
  */
-function pointAt(list: Float64Array, i: number, fallback: Vec3): Vec3 {
-  return i < 0 ? fallback : [list[3 * i] ?? 0, list[3 * i + 1] ?? 0, list[3 * i + 2] ?? 0];
+function coordAt(list: Float64Array, i: number, k: number, fallback: Vec3): number {
+  return (i < 0 ? fallback[k] : list[3 * i + k]) ?? 0;
 }
 
 /**
@@ -538,20 +539,17 @@ function pointAt(list: Float64Array, i: number, fallback: Vec3): Vec3 {
  */
 function writeTarget(track: StrikeTrack, i: number, t: number, out: StrikeState): void {
   const { points, normals, first } = track;
-  const [px, py, pz] = pointAt(points, i, first.point);
-  const [nx, ny, nz] = pointAt(normals, i, first.normal);
-  const [bx, by, bz] = pointAt(points, Math.max(i - 1, -1), first.point);
-  const [mx, my, mz] = pointAt(normals, Math.max(i - 1, -1), first.normal);
-  out.point[0] = bx + (px - bx) * t;
-  out.point[1] = by + (py - by) * t;
-  out.point[2] = bz + (pz - bz) * t;
-  const x = mx + (nx - mx) * t;
-  const y = my + (ny - my) * t;
-  const z = mz + (nz - mz) * t;
-  const length = Math.hypot(x, y, z) || 1;
-  out.normal[0] = x / length;
-  out.normal[1] = y / length;
-  out.normal[2] = z / length;
+  const before = Math.max(i - 1, -1);
+  for (let k = 0; k < 3; k++) {
+    const b = coordAt(points, before, k, first.point);
+    out.point[k] = b + (coordAt(points, i, k, first.point) - b) * t;
+    const m = coordAt(normals, before, k, first.normal);
+    out.normal[k] = m + (coordAt(normals, i, k, first.normal) - m) * t;
+  }
+  const length = Math.hypot(out.normal[0], out.normal[1], out.normal[2]) || 1;
+  out.normal[0] /= length;
+  out.normal[1] /= length;
+  out.normal[2] /= length;
 }
 
 /**
@@ -646,21 +644,8 @@ function slideAt(track: StrikeTrack, i: number, time: number): number {
   const m = STRIKE_MOTION;
   const start = track.starts[i] ?? 0;
   const upStart = track.upStarts[i] ?? 0;
-  const after = (k: number, at: number): number => {
-    const struck = track.starts[k];
-    if (struck === undefined) {
-      return 0;
-    }
-    const rebound = (track.reboundEnds[k] ?? struck) - struck;
-    const since = at - struck;
-    if (since < rebound) {
-      const share = since / (rebound || 1);
-      return -m.slideContact + (1 + m.slideContact) * share * (2 - share);
-    }
-    return 1 - smoothstep((since - rebound) / m.slideSettleSec);
-  };
   if (time >= start) {
-    return after(i, time);
+    return slideAfter(track, i, time);
   }
   const down = track.downs[i] ?? 0;
   const downStart = start - down;
@@ -668,6 +653,30 @@ function slideAt(track: StrikeTrack, i: number, time: number): number {
     return -1 + (1 - m.slideContact) * (1 - (start - time) / (down || 1));
   }
   // The lift starts from the slide of the strike before at the start of the lift.
-  const from = i > 0 ? after(i - 1, upStart) : 0;
+  const from = i > 0 ? slideAfter(track, i - 1, upStart) : 0;
   return from + (-1 - from) * smoothstep((time - upStart) / (downStart - upStart || 1));
+}
+
+/**
+ * Gives the slide of a glancing stroke after one strike of a track: from `-slideContact` at the
+ * strike on to 1 in the rebound, then back to 0 in `slideSettleSec`.
+ *
+ * @param track The strike data of the hand.
+ * @param k The index of the strike.
+ * @param at The song time, at or after the strike.
+ * @returns The share of the slide.
+ */
+function slideAfter(track: StrikeTrack, k: number, at: number): number {
+  const m = STRIKE_MOTION;
+  const struck = track.starts[k];
+  if (struck === undefined) {
+    return 0;
+  }
+  const rebound = (track.reboundEnds[k] ?? struck) - struck;
+  const since = at - struck;
+  if (since < rebound) {
+    const share = since / (rebound || 1);
+    return -m.slideContact + (1 + m.slideContact) * share * (2 - share);
+  }
+  return 1 - smoothstep((since - rebound) / m.slideSettleSec);
 }

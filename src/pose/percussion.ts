@@ -1575,11 +1575,9 @@ function poseHand(
   if (rig.switch && swap.table > 0) {
     const s = rig.switch;
     // The elbow points as on the hanging arm at the table (`writeArm()` below).
-    const poleAt = (share: number, out: Vector3): Vector3 =>
-      out.fromArray(mixPole(hang.pole, pole, 1 - share)).applyQuaternion(chest.rotation);
-    poleAt(0, playPole);
-    poleAt(1, tablePole);
-    poleAt(swap.table, nowPole);
+    playPole.fromArray(mixPole(hang.pole, pole, 1)).applyQuaternion(chest.rotation);
+    tablePole.fromArray(mixPole(hang.pole, pole, 0)).applyQuaternion(chest.rotation);
+    nowPole.fromArray(mixPole(hang.pole, pole, 1 - swap.table)).applyQuaternion(chest.rotation);
     // The left paw goes from the piece that it puts down to the piece that it takes. The right
     // wrist goes on an arc in front of the belly (`TAMBOURINE_HOLD.beaterArc`).
     const [from, to] = !left
