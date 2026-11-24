@@ -125,24 +125,6 @@ def rot(axis, angle):
     return np.eye(3) + np.sin(angle) * K + (1 - np.cos(angle)) * K @ K
 
 
-def lid_line(me, c, r, sign, eye_v):
-    """The vertices of the upper lid line of one eye: the ends of the edges of three faces of the
-    head within 2.5 ball radii of the middle c, on the side of the sign of x."""
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    out = set()
-    for e in bm.edges:
-        a, b = e.verts
-        if len(e.link_faces) != 3 or a.index in eye_v or b.index in eye_v:
-            continue
-        for v in (a, b):
-            p = np.array(v.co[:])
-            if np.linalg.norm(p - c) < 2.5 * r and sign * p[0] > 0:
-                out.add(v.index)
-    bm.free()
-    return sorted(out)
-
-
 def nose_trim(body):
     """The gloss nose of add_surface() holds the faces of the nose box: the pink nose and the light
     bridge above it, which showed as a flat light square. Each gloss face that is not pink by its
@@ -183,24 +165,6 @@ def loose_vertices(me):
     roots = part_roots(me)
     count = np.bincount(roots)
     return np.nonzero(count[roots] < P.get('smallPart', 100))[0].tolist()
-
-
-def brow_strips(body):
-    """The brow whisker strips and the small strips over the eyes (the loose parts above the
-    eyeballs) take the fur gray of the color map, so that they do not read as raised brows."""
-    rule = P.get('browStrips')
-    if not rule:
-        return
-    me = body.data
-    S = body_points(me)
-    loose = set(loose_vertices(me))
-    faces = [
-        p.index
-        for p in me.polygons
-        if all(v in loose for v in p.vertices) and S[list(p.vertices), 1].min() > rule['above']
-    ]
-    set_face_srgb(me, faces, rule['srgb'])
-    log(f'brow strips: {len(faces)} faces take sRGB {rule["srgb"]}')
 
 
 def color_map(body, eyes):
@@ -256,53 +220,6 @@ def relax(body, rounds=10, lam=0.5, mu=-0.53, clip=0.01):
         f'relax: {rounds} Taubin rounds ({lam}, {mu}), {int(free.sum())} free vertices, largest move '
         f'{n.max():.4f}, mean {n[free].mean():.4f}, {int((n >= clip - 1e-9).sum())} clipped'
     )
-
-
-def mouth_corners(body):
-    """Lifts the corners of the mouth (a smile): each vertex of the head near the lip line (the
-    edges of four faces below the eyes, |x| below the corner x) moves up (+Z) by
-    lift * smoothstep(x0, x1, |x|) * (1 - smoothstep(x2, x3, |x|)) * (1 - smoothstep(g0, g1, e)),
-    with e the distance in y and z from the lip line at min(|x|, corner x). The loose parts stay."""
-    rule = P.get('mouth')
-    if not rule or not rule.get('lift'):
-        return
-    me = body.data
-    co = np.array([v.co[:] for v in me.vertices])
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    lip = set()
-    for e in bm.edges:
-        a, b = e.verts
-        if len(e.link_faces) == 4 and a.co.z < 0.85 and abs(a.co.x) < rule['corner'] + 0.01:
-            lip |= {a.index, b.index}
-    bm.free()
-    lip = sorted(lip)
-    ax = np.abs(co[lip, 0])
-    order = np.argsort(ax)
-    lx, ly, lz = ax[order], co[lip, 1][order], co[lip, 2][order]
-    loose = set(loose_vertices(me))
-    x0, x1, x2, x3 = rule['x']
-    g0, g1 = rule['reach']
-    moved = 0
-    for v in me.vertices:
-        if v.index in loose:
-            continue
-        p = co[v.index]
-        a = abs(p[0])
-        if a > x3:
-            continue
-        q = min(a, rule['corner'])
-        e = np.hypot(p[1] - np.interp(q, lx, ly), p[2] - np.interp(q, lx, lz))
-        w = (
-            ce.smoothstep(x0, x1, a)
-            * (1 - ce.smoothstep(x2, x3, a))
-            * (1 - ce.smoothstep(g0, g1, e))
-        )
-        if w > 0:
-            v.co.z += rule['lift'] * w
-            moved += 1
-    me.update()
-    log(f'mouth corners: lift {rule["lift"]}, lip line {len(lip)} vertices, {moved} vertices move')
 
 
 def ear_rows(body):
@@ -496,116 +413,6 @@ def lid_inside(bvh, c, points):
             is not None
         )
     return np.array(out)
-
-
-def open_lids(body, lid_frames):
-    """Turns the upper lid of each eye up about the hinge h through the middle c of the ball, so
-    that the lid edge covers less of the iris (a calm, open eye). For each vertex of the head
-    near the eye (no eyeball vertex): lam = atan2(d.h, d.g) and psi = asin(d.u / |d|), with d = P - c,
-    and the turn w * angle, with w the product of
-      a: smoothstep(psi_line - below[0], psi_line - below[1], psi), psi_line the psi of the lid line
-         at lam (linear between the lid line vertices),
-      b: 1 - smoothstep(psi_line + above[0], psi_line + above[1], psi),
-      c: 1 - smoothstep(reach[0], reach[1], |d| / r),
-      e: smoothstep(-inner[0], inner[1], s) * (1 - smoothstep(outer[0], outer[1], s)), with s the
-         place from the inner end (0) to the outer end (1) of the lid line by lam.
-    A loose part (a whisker strip) turns rigidly with the w of its middle."""
-    rule = P.get('lidOpen')
-    if not rule or not rule.get('angle'):
-        return
-    me = body.data
-    frames, _ = lid_frames(body)
-    co = np.array([v.co[:] for v in me.vertices])
-    eye_attr = np.zeros(len(me.polygons), bool)
-    me.attributes['eye'].data.foreach_get('value', eye_attr)
-    eye_v = {v for p in me.polygons if eye_attr[p.index] for v in p.vertices}
-    loose = loose_vertices(me)
-    parts = {}
-    if loose:
-        sub = set(loose)
-        par = {i: i for i in loose}
-
-        def find(i):
-            while par[i] != i:
-                par[i] = par[par[i]]
-                i = par[i]
-            return i
-
-        for e in me.edges:
-            a, b = e.vertices
-            if a in sub and b in sub:
-                ra, rb = find(a), find(b)
-                if ra != rb:
-                    par[max(ra, rb)] = min(ra, rb)
-        for i in loose:
-            parts.setdefault(find(i), []).append(i)
-    ang = np.radians(rule['angle'])
-    out = co.copy()
-    report = {}
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        f = frames[side]
-        c, r, g, u, h = f['c'], f['r'], f['g'], f['u'], f['h']
-        line = lid_line(me, c, r, sign, eye_v)
-        d = co[line] - c
-        lam_l = np.degrees(np.arctan2(d @ h, d @ g))
-        psi_l = np.degrees(np.arcsin(np.clip((d @ u) / np.linalg.norm(d, axis=1), -1, 1)))
-        order = np.argsort(lam_l)
-        lam_l, psi_l = lam_l[order], psi_l[order]
-        # The outer end of the eye: +h is +x, so it is the largest lam on the left side.
-        inner_end, outer_end = (lam_l[0], lam_l[-1]) if sign > 0 else (lam_l[-1], lam_l[0])
-
-        def weight(p):
-            d = p - c
-            n = np.linalg.norm(d, axis=-1)
-            lam = np.degrees(np.arctan2(d @ h, d @ g))
-            psi = np.degrees(np.arcsin(np.clip((d @ u) / np.maximum(n, 1e-9), -1, 1)))
-            pl = np.interp(lam, lam_l, psi_l)
-            s = (lam - inner_end) / (outer_end - inner_end)
-            w = ce.smoothstep(pl - rule['below'][0], pl - rule['below'][1], psi)
-            w = w * (1 - ce.smoothstep(pl + rule['above'][0], pl + rule['above'][1], psi))
-            w = w * (1 - ce.smoothstep(rule['reach'][0], rule['reach'][1], n / r))
-            w = w * ce.smoothstep(-rule['inner'][0], rule['inner'][1], s)
-            w = w * (1 - ce.smoothstep(rule['outer'][0], rule['outer'][1], s))
-            return w * (d @ g > -0.2 * r)
-
-        ids = np.array(
-            [
-                i
-                for i in range(len(co))
-                if i not in eye_v
-                and sign * co[i, 0] > 0
-                and np.linalg.norm(co[i] - c) < rule['reach'][1] * r
-            ]
-        )
-        loose_set = set(loose)
-        body_ids = np.array([i for i in ids if i not in loose_set], int)
-        w = weight(co[body_ids])
-        for i, wi in zip(body_ids, w):
-            out[i] = c + rot(h, -ang * wi) @ (co[i] - c)
-        moved_parts = 0
-        for root, ids_p in parts.items():
-            if any(i in eye_v for i in ids_p):
-                continue
-            mid = co[ids_p].mean(0)
-            if sign * mid[0] <= 0:
-                continue
-            wp = float(weight(mid[None])[0])
-            if wp > 0:
-                moved_parts += 1
-                R = rot(h, -ang * wp)
-                out[ids_p] = (co[ids_p] - c) @ R.T + c
-        report[side] = dict(
-            line=len(line),
-            lam=[round(float(lam_l[0]), 1), round(float(lam_l[-1]), 1)],
-            psi_max=round(float(psi_l.max()), 1),
-            moved=int((w > 1e-3).sum()),
-            parts=moved_parts,
-            largest=round(float(np.linalg.norm(out - co, axis=1).max()), 4),
-        )
-    for v, p in zip(me.vertices, out):
-        v.co = p.tolist()
-    me.update()
-    log(f'open lids: {rule["angle"]} deg, {report}')
 
 
 def lower_lids(body, lid_frames):
