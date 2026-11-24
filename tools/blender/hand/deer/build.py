@@ -50,6 +50,7 @@ from build_lib import (  # noqa: E402
     relax,
     remove_balls,
     rot,
+    round_lids,
     segments,
     set_body_points,
     tail_vertices,
@@ -780,59 +781,6 @@ def lid_frames(body):
     return out, bvh
 
 
-def round_lids(body):
-    """Makes each eye opening rounder: the skin of the upper lid turns up and the skin of the lower
-    lid turns down, about the hinge h through the middle c of the ball (the frames of
-    lid_frames()), most in the middle of the opening and not at its corners. For each head vertex
-    of the side with d = P - c (no eyeball, no loose part), psi = atan2(d . u, d . g), lam =
-    atan2(d . h, d . g), and |d| in ball radii r, the share is ss(psi0, psi1, |psi|) * (1 -
-    ss(psi2, psi3, |psi|)) * (1 - ss(r0, r1, |d| / r)) * (1 - ss(l0, l1, |lam - lamMid|)), with
-    lamMid mirrored on the right side. A vertex above the eye axis turns up by angle * share, and a
-    vertex below it turns down. A turn about c keeps the distance from c, so no vertex goes into the
-    ball."""
-    rule = P.get('lidRound')
-    if not rule or not rule.get('angle'):
-        return
-    me = body.data
-    frames, _ = lid_frames(body)
-    co = np.array([v.co[:] for v in me.vertices])
-    keep = set(loose_vertices(me))
-    ang = np.radians(rule['angle'])
-    out = co.copy()
-    report = {}
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        f = frames[side]
-        c, r, g, u, h = f['c'], f['r'], f['g'], f['u'], f['h']
-        d = co - c
-        n = np.linalg.norm(d, axis=1)
-        psi = np.degrees(np.arctan2(d @ u, d @ g))
-        lam = np.degrees(np.arctan2(d @ h, d @ g))
-        p0, p1, p2, p3 = rule['psi']
-        r0, r1 = rule['reach']
-        l0, l1 = rule['lam']
-        mid = rule.get('lamMid', 0.0) * sign
-        w = (
-            ce.smoothstep(p0, p1, np.abs(psi))
-            * (1 - ce.smoothstep(p2, p3, np.abs(psi)))
-            * (1 - ce.smoothstep(r0, r1, n / r))
-            * (1 - ce.smoothstep(l0, l1, np.abs(lam - mid)))
-        )
-        w[[i for i in range(len(co)) if i in keep or sign * co[i, 0] <= 0]] = 0
-        w[d @ g < 0] = 0
-        moved = 0
-        for i in np.nonzero(w > 1e-4)[0]:
-            # A turn about h by +angle takes a point down (lower_lids()).
-            out[i] = c + rot(h, -np.sign(psi[i]) * ang * w[i]) @ (co[i] - c)
-            moved += 1
-        report[side] = dict(
-            moved=moved, largest=round(float(np.linalg.norm(out - co, axis=1).max()), 4)
-        )
-    for v, p_ in zip(me.vertices, out):
-        v.co = p_.tolist()
-    me.update()
-    log(f'round lids: {rule["angle"]} deg, {report}')
-
-
 def lids(body):
     """Opens the back of each eyeball and adds a blink lid to each eye (assets/models/wolf/README.md,
     "Lids" and "Eye light"). The 8 or so ball faces whose corners all lie more than `back` degrees
@@ -1057,7 +1005,7 @@ def main():
         nose_trim(body)
     band_uvs(body)
     lower_lids(body, lid_frames)
-    round_lids(body)
+    round_lids(body, lid_frames)
     lids(body)
     belly_key(body, rig)
     if domes:
