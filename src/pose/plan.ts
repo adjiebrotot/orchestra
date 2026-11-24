@@ -42,7 +42,7 @@ import { idleParams } from './idle.ts';
 import { LONG_REST, findLongRests } from './long-rests.ts';
 import { LOOK_PLAN, planLooks } from './looks.ts';
 import type { IdleParams } from './idle.ts';
-import { noteLoudness } from './loudness.ts';
+import { noteLoudness, stretchLoudness } from './loudness.ts';
 import { buildPassages } from './passages.ts';
 import type { Passages } from './passages.ts';
 import { pedalMotion } from './pedal.ts';
@@ -370,7 +370,10 @@ interface PlayerInputs {
   readonly place: PlayerPlace;
   /** The notes of the player, sorted by start. */
   readonly notes: readonly PlayerNote[];
-  /** The loudness of each note, from 0 to 1, in the order of `notes` (design 5.3). */
+  /**
+   * The loudness of each note, from 0 to 1, in the order of `notes` (design 5.3): the loudness
+   * of the score stretched to its dynamics (`stretchLoudness()`).
+   */
   readonly loudness: readonly number[];
   /** The times of the conducted beats, sorted (`Score.beats`). The slurs of a bow read them. */
   readonly beats: Float64Array;
@@ -1017,9 +1020,12 @@ export function* preparePosesSteps(
   } else if (leader !== null) {
     looks = chamberLooks(layout, models, leader);
   }
+  // The players take the loudness stretched to the dynamics of the score (design 5.3). The
+  // conductor takes the raw loudness, because it measures its levels against the loud beats of
+  // the song itself (`beatLevels()`).
   const loudness = noteLoudness(score);
   yield;
-  const notes = notesOfPlayers(score, layout, loudness);
+  const notes = notesOfPlayers(score, layout, stretchLoudness(loudness));
   yield;
   const pedals = sustainPedals(score);
   const beats = Float64Array.from(score.beats, (b) => b.timeSec);
