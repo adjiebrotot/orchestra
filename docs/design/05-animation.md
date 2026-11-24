@@ -674,7 +674,12 @@ The rest of each family:
   first position to the pegs, so the pegs went through the back of the paw.
 - The bow changes direction on each note, and short notes in one beat join into one slur
   (`slurSizes()`), because the MIDI files have no slurs. Pizzicato plucks the string, and tremolo
-  makes short fast strokes (`BOW_MOTION`).
+  makes short fast strokes (`BOW_MOTION`). Each player takes a seeded tremolo rate within
+  `tremoloHzSpread` of `tremoloHz` (`tremoloRate()`), and a tremolo after a rest or another
+  technique starts at a seeded phase, with its amplitude grown from 0 in `tremoloFadeSec`. A run
+  of tremolo notes goes on with one phase around one place. Reason: with one rate and the phase
+  from each note start, a section shimmered as one machine, and the bow jumped in speed at each
+  note.
 - The bow turns to the string of the next note in a smooth step of `BOW_MOTION.crossSec` for each
   string step, also in fast notes (`crossAt()`). The step ends `BOW_MOTION.crossLeadSec` before
   the note. When it does not fit into the note before, it starts in an earlier note and ends

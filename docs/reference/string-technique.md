@@ -620,6 +620,9 @@ The app does not follow these facts:
   lower elbow turns the broad side of the flat upper arm of the rabbit to the front, and puts the
   upper arm of the cat into the trunk. The right shoulder turns forward (`BowedHold.reach`), so
   that the bow arm keeps off the belly.
+- **The unmeasured tremolo (2.5).** The rate is left to the performer [55], so each player takes
+  its own seeded rate near `BOW_MOTION.tremoloHz` (`tremoloRate()`), and its own start phase. No
+  source gives the rate of a section.
 - **The measured tremolo (2.5).** No source gives its stroke length. `measuredTremolo()` moves
   the bow a short way and back on each note of a fast run of one pitch (`BOW_MOTION.measured`), so
   the arm stays nearly still and only the hand moves.

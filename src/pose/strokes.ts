@@ -3,6 +3,7 @@ import type { PlayerNote, Technique } from '../score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import type { InstrumentOf } from './family.ts';
 import { gestureSize } from './loudness.ts';
+import { hashUnit } from './random.ts';
 import {
   FINGERING_COSTS,
   HAND_FRAMES,
@@ -41,8 +42,21 @@ export const BOW_MOTION = {
   liftSec: 0.1,
   /** The most time that the bow takes to come down on the strings before a note. */
   landSec: 0.15,
-  /** The rate of the tremolo strokes: two strokes for each cycle. */
-  tremoloHz: 7,
+  /**
+   * The mean rate of the tremolo strokes of the players: two strokes for each cycle. Each player
+   * takes a seeded rate within {@link BOW_MOTION.tremoloHzSpread} of it ({@link tremoloRate}), so
+   * that a section does not shimmer as one machine.
+   */
+  tremoloHz: 7.2,
+  /** The seeded change of the tremolo rate of each player, in hertz, to each side. */
+  tremoloHzSpread: 1.2,
+  /**
+   * A tremolo after a rest or after another technique starts at a seeded phase, and its amplitude
+   * grows from 0 in this time, so the bow does not jump at the note start. In a run of tremolo
+   * notes, the phase goes on, and the amplitude moves to the amplitude of the next note in this
+   * time.
+   */
+  tremoloFadeSec: 0.08,
   /** The amplitude of the tremolo strokes in meters, multiplied by the gesture size. */
   tremoloAmplitude: 0.02,
   /**
@@ -228,6 +242,12 @@ export interface Stroke {
   readonly loudnessFrom: number;
   /** The tremolo amplitude in meters. 0 for the other techniques. */
   readonly tremolo: number;
+  /** The tremolo amplitude at the start of the stroke, in meters: it moves to `tremolo`. */
+  readonly tremoloFrom: number;
+  /** The phase of the tremolo at the start of the stroke, in radians. */
+  readonly tremoloPhase: number;
+  /** The rate of the tremolo of the player, in hertz ({@link tremoloRate}). */
+  readonly tremoloHz: number;
   /** Whether the bow moves to `bowFrom` in the rest before the stroke, off the strings. */
   readonly retake: boolean;
   /**
@@ -317,6 +337,45 @@ export function createBowState(): BowState {
 export function vibratoRate(instrument: Bowed, unit: number): number {
   const v = LEFT_HAND.vibrato;
   return v.hz[instrument] + (2 * unit - 1) * v.hzSpread;
+}
+
+/**
+ * Gives a seeded integer of a player from its vibrato rate, which `vibratoRate()` takes from the
+ * seed of the player (`hashUnit()`). Thus the tremolo of each player has its own seeded values
+ * with no new input of the plan.
+ *
+ * @param instrument The bowed string.
+ * @param vibratoHz The vibrato rate of the player, in hertz.
+ * @returns An unsigned 32-bit integer.
+ */
+function playerSeed(instrument: Bowed, vibratoHz: number): number {
+  const v = LEFT_HAND.vibrato;
+  const unit = (vibratoHz - v.hz[instrument] + v.hzSpread) / (2 * v.hzSpread);
+  return Math.round(clamp01(unit) * 0xffffffff) >>> 0;
+}
+
+/**
+ * Gives the rate of the unmeasured tremolo of a player (design 5.3): the mean rate with a seeded
+ * change of each player, as {@link vibratoRate} does.
+ *
+ * @param seed The seeded integer of the player ({@link playerSeed}).
+ * @returns The rate, in hertz.
+ */
+export function tremoloRate(seed: number): number {
+  return BOW_MOTION.tremoloHz + (2 * hashUnit(seed, 1) - 1) * BOW_MOTION.tremoloHzSpread;
+}
+
+/**
+ * Gives the amplitude of a tremolo stroke at a time from its start: from its start amplitude to
+ * its own, in `BOW_MOTION.tremoloFadeSec`.
+ *
+ * @param from The amplitude at the start, in meters.
+ * @param to The amplitude of the stroke, in meters.
+ * @param dt The time from the start of the stroke, in seconds.
+ * @returns The amplitude, in meters.
+ */
+function tremoloAmplitudeAt(from: number, to: number, dt: number): number {
+  return from + (to - from) * smoothstep(dt / BOW_MOTION.tremoloFadeSec);
 }
 
 /**
@@ -783,6 +842,11 @@ export function* buildStrokesSteps(
   let direction = -1;
   let previousEnd = -Infinity;
   let bowed = false;
+  const seed = playerSeed(instrument, vibratoHz);
+  const tremoloHz = tremoloRate(seed);
+  // The tremolo stroke before, while the bow goes on in a run of tremolo notes: its middle, its
+  // phase and its amplitude at its end.
+  let run: { middle: number; phase: number; amplitude: number } | null = null;
   let k = 0;
   let done = 0;
   while (k < pitches.length) {
@@ -800,16 +864,32 @@ export function* buildStrokesSteps(
     let from = bow;
     let to = bow;
     let tremolo = 0;
+    let tremoloFrom = 0;
+    let tremoloPhase = 0;
     let retake = false;
     if (technique === 'tremolo') {
       if (phrase || !bowed) {
         from = low + m.tremoloStart * span;
         retake = true;
       }
+      // A tremolo note right after a tremolo note goes on around the same middle, from the phase
+      // and the amplitude at the end of the note before. Another tremolo starts at a seeded phase
+      // with no amplitude.
+      const goesOn = run && !retake && p.start - previousEnd < m.stayGapSec;
+      if (run && goesOn) {
+        from = run.middle;
+        tremoloPhase = run.phase;
+        tremoloFrom = run.amplitude;
+      } else {
+        tremoloPhase = 2 * Math.PI * hashUnit(seed, Math.round(p.start * 1000));
+      }
       const duration = Math.max(0, p.end - p.start);
       const gesture = gestureSize(p.loudness, amplitude);
       tremolo = Math.max(0, Math.min(m.tremoloAmplitude * gesture, from - low, high - from));
-      to = from + tremolo * Math.sin(2 * Math.PI * m.tremoloHz * duration);
+      const phase = tremoloPhase + 2 * Math.PI * tremoloHz * duration;
+      const reached = tremoloAmplitudeAt(tremoloFrom, tremolo, duration);
+      to = from + reached * Math.sin(phase);
+      run = { middle: from, phase, amplitude: reached };
       bowed = true;
     } else if (technique === 'normal') {
       if (phrase || !bowed) {
@@ -832,6 +912,9 @@ export function* buildStrokesSteps(
       }
       to = Math.min(high, Math.max(low, from + travel));
       bowed = true;
+    }
+    if (technique !== 'tremolo') {
+      run = null;
     }
 
     const slur: BowSlur = {
@@ -870,6 +953,9 @@ export function* buildStrokesSteps(
         loudness: levels[j] ?? 0,
         loudnessFrom: levelsFrom[j] ?? 0,
         tremolo,
+        tremoloFrom,
+        tremoloPhase,
+        tremoloHz,
         retake: retake && j === k,
         plucked: hands.plucked[j] ?? technique === 'pizzicato',
         turnFrom: hands.from[j] ?? Infinity,
@@ -894,7 +980,10 @@ export function* buildStrokesSteps(
 function bowInStroke(stroke: Stroke, time: number): number {
   if (stroke.technique === 'tremolo') {
     const dt = time - stroke.start;
-    return stroke.bowFrom + stroke.tremolo * Math.sin(2 * Math.PI * BOW_MOTION.tremoloHz * dt);
+    const size = tremoloAmplitudeAt(stroke.tremoloFrom, stroke.tremolo, dt);
+    return (
+      stroke.bowFrom + size * Math.sin(stroke.tremoloPhase + 2 * Math.PI * stroke.tremoloHz * dt)
+    );
   }
   return bowInSlur(stroke.slur, time);
 }
