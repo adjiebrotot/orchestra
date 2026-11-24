@@ -310,22 +310,28 @@ interface PoseOffsets {
   readonly digits?: Float32Array | null;
 }
 
+/** Bone offsets that {@link bodyOffsets} writes in place, such as a scratch object of a frame. */
+export type WritableBoneOffsets = { -readonly [K in keyof BoneOffsets]: BoneOffsets[K] };
+
 /**
  * Gives the bone offsets of a pose of a player.
  *
  * @param pose The pose.
- * @returns The offsets of the root, the instrument, and the slide.
+ * @param out The offsets to write. A new object by default.
+ * @returns `out`, with the offsets of the root, the instrument, and the slide.
  */
-export function bodyOffsets(pose: PoseOffsets): BoneOffsets {
-  return {
-    root: pose.rootOffset,
-    instrument: pose.instrumentOffset ?? NO_OFFSETS.instrument,
-    slide: pose.slideOffset,
-    pawTurnL: pose.pawTurnL ?? null,
-    pawTurnR: pose.pawTurnR ?? null,
-    pawBendR: pose.pawBendR ?? 0,
-    digits: pose.digits ?? null,
-  };
+export function bodyOffsets(
+  pose: PoseOffsets,
+  out: WritableBoneOffsets = { ...NO_OFFSETS },
+): BoneOffsets {
+  out.root = pose.rootOffset;
+  out.instrument = pose.instrumentOffset ?? NO_OFFSETS.instrument;
+  out.slide = pose.slideOffset;
+  out.pawTurnL = pose.pawTurnL ?? null;
+  out.pawTurnR = pose.pawTurnR ?? null;
+  out.pawBendR = pose.pawBendR ?? 0;
+  out.digits = pose.digits ?? null;
+  return out;
 }
 
 /** The index of the `instrument` bone of the player. */
@@ -1036,6 +1042,9 @@ const lidAxis = new Vector3();
 const span = new Vector3();
 const current = new Vector3();
 
+/** The shapes of a raised arm of a body with none. */
+const NO_RAISES: readonly BodyRaise[] = [];
+
 /** The turn of an arm bone for {@link raiseWeight}. Each call writes it before it reads it. */
 const raiseTurn: [number, number, number, number] = [0, 0, 0, 0];
 
@@ -1200,7 +1209,7 @@ export function poseBodyBones(
   }
 
   chestInverse.copy(rotations[CHEST] ?? local).invert();
-  const raises = rig.body.raises ?? [];
+  const raises = rig.body.raises ?? NO_RAISES;
   out.correctives.fill(0, RAISED);
   for (let side = 0; side < 2; side++) {
     const arm = side === 0 ? rig.arms.L : rig.arms.R;
@@ -1472,7 +1481,15 @@ function poseDigits(
   const fingersBind = h[ARM_HEADS[arm.side].fingers];
   const first = arm.side === 'L' ? 0 : DIGITS;
   curlAxis.fromArray(arm.curl);
-  for (const [k, digit] of (arm.digits ?? []).entries()) {
+  const digits = arm.digits;
+  if (!digits) {
+    return;
+  }
+  for (let k = 0; k < digits.length; k++) {
+    const digit = digits[k];
+    if (!digit) {
+      continue;
+    }
     const digitBind = digit.head;
     const index = digit.index;
     curlTurn.setFromAxisAngle(curlAxis, bends?.[first + k] ?? 0);
