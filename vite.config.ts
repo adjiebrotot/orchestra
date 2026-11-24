@@ -10,6 +10,7 @@ import {
   SITE_TITLE,
   SITE_URL,
 } from './src/app/page-title.ts';
+import { unwatchedPaths } from './tools/dev-server.ts';
 import { gzipSiteAudio } from './tools/gzip-site.ts';
 import { licenseDocument, licenseEntries } from './tools/licenses.ts';
 import { escapeHtml, sitePages } from './tools/site-pages.ts';
@@ -424,7 +425,9 @@ export default defineConfig({
     PAWCHESTRA_ANALYTICS: JSON.stringify(ANALYTICS),
     PAWCHESTRA_ACCOUNTS: JSON.stringify(ACCOUNTS),
   },
-  server: { proxy: apiProxy() },
+  // An agent worktree in `.claude/worktrees/` writes a `tsconfig.json`, and Vite then reloads each
+  // page. The dev server does not watch the folders of `UNWATCHED_FOLDERS`.
+  server: { proxy: apiProxy(), watch: { ignored: unwatchedPaths(import.meta.dirname) } },
   preview: { proxy: apiProxy() },
   plugins: [
     DEV_LOOK_OVERRIDE,
