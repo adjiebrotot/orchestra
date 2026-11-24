@@ -1303,7 +1303,11 @@ Each hand plays the fingering of a harpist (harp 7, `planHarpFingerings()` of
   fingers move (harp 7.3). The thumb closes on its own after its pluck (`thumbClosed`, digit 1 of
   `AnimalPose.digits`), and fingers 2 to 4 close as one group on the `fingers` bone after the last
   of their plucks in the group (`fingerClosesAt()`). The deer paw is a fist with a free thumb, so
-  fingers 2 to 4 have no bones of their own.
+  fingers 2 to 4 have no bones of their own. The pull of a pluck starts at its full speed and
+  slows to a stop (`pluckAt()`), as the pizzicato of the strings does. Then the palm floats on for
+  `HAND_MOTION.float` of the pull, on a slower curve that stops before the next move and at most
+  `HAND_MOTION.floatSec` after the pluck (`pullAt()`). Reason: a pluck is a release, and the
+  smooth step of the pull started slowly and then stopped dead.
 - **Rolled chords.** A chord of three or more strings of both hands rolls from the lowest string
   to the highest, with the last pluck on the note start (`HARP_FINGERING.rollSec`). A chord of two
   strings, such as an octave, does not roll. Each string swings from the pluck of its finger

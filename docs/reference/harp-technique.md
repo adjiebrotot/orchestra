@@ -163,7 +163,8 @@ The app follows these facts:
 - **The pluck (sections 5, 7.3).** After its pluck, the thumb bends over the palm (`thumbClosed`),
   and fingers 2 to 4 close into the palm (`curlClosed`). The last pluck of a group pulls the palm
   away from the strings, and a pluck inside a group pulls it only a little (`HAND_MOTION` of
-  `src/pose/hand-notes.ts`).
+  `src/pose/hand-notes.ts`). The pull starts at its full speed, as a release, and the palm then
+  floats a little further and stops before the next move (`HAND_MOTION.float`).
 - **The fingering (section 7).** Section 7.10 gives the rules of the app.
 - **The strike point (section 7.3).** Each hand plucks at 0.37 of the string from the soundboard
   (`PLUCK.share` of `src/models/instruments/harp.ts`), so the bass strings are plucked low. The

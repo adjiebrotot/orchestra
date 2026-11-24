@@ -99,6 +99,13 @@ export const HAND_MOTION = {
   /** A pluck pulls the palm this far from the strings, at a gesture size of 1. */
   pull: 0.025,
   /**
+   * The share of the pull that comes after the pluck, as a float of the palm that slows to a stop
+   * (`pullAt()`). No source gives the share.
+   */
+  float: 0.2,
+  /** The float after a pluck ends at most this time after the note start, in seconds. */
+  floatSec: 0.4,
+  /**
    * The share of the pull of a pluck inside a group of a harp hand: the hand stays still in a
    * group, and only the fingers move (`docs/reference/harp-technique.md` section 7.3). The last
    * pluck of a group pulls the whole hand away. No source gives the share.
@@ -1081,13 +1088,12 @@ export function handStateAt(track: HandTrack, time: number, out: HandState): voi
   // rolled chord, the fingers pluck from the first pluck on, and the hand pulls away only after
   // the last pluck, at the note start. The move to the next group of a hand can start before
   // that pull ends, so the pull before eases from its value at the time.
-  const pluckAt = (k: number): number =>
-    smoothstep((time - (track.starts[k] ?? 0)) / (track.pluckTimes[k] ?? 1));
-  const before = i > 0 ? (track.gestures[i - 1] ?? 1) * pluckAt(i - 1) * (1 - eased) : 0;
-  const pluck = time < start ? 0 : pluckAt(i);
+  const before =
+    i > 0 ? (track.gestures[i - 1] ?? 1) * pullAt(track, i - 1, time) * (1 - eased) : 0;
+  const pluck = time < start ? 0 : pluckAt(track, i, time);
   out.lift = 0;
   out.kick = 0;
-  out.pull = HAND_MOTION.pull * (time < start ? before : gesture * pluck);
+  out.pull = HAND_MOTION.pull * (time < start ? before : gesture * pullAt(track, i, time));
   if (track.fingering) {
     fingerClosesAt(track.fingering, time, closes);
     out.closed = closes.fingers;
@@ -1100,6 +1106,46 @@ export function handStateAt(track: HandTrack, time: number, out: HandState): voi
   const flat = track.damps ? dampShare(track.damps, i, time) : 0;
   out.flat = flat;
   out.pull = out.pull * (1 - flat) - HAND_MOTION.dampPress * flat;
+}
+
+/**
+ * Gives the share of the pluck of a harp note at a time (design 5.3): `1 - (1 - x)²` over the
+ * pluck time. A pluck is a release, so it starts at its full speed and slows to a stop, as the
+ * pizzicato of the strings does.
+ *
+ * @param track The note data of the hand.
+ * @param k The index of the note.
+ * @param time The song time.
+ * @returns The share, from 0 to 1.
+ */
+function pluckAt(track: HandTrack, k: number, time: number): number {
+  const x = clamp01((time - (track.starts[k] ?? 0)) / (track.pluckTimes[k] || 1));
+  return x * (2 - x);
+}
+
+/**
+ * Gives the pull of a harp palm after the pluck of a note, as a share of its full pull (design
+ * 5.3). The pluck ({@link pluckAt}) gives `1 - HAND_MOTION.float` of it. The palm floats on for
+ * the rest on a slower release curve, which ends at the start of the move to the next note, and
+ * at most {@link HAND_MOTION.floatSec} after the pluck. So the palm does not stop dead after the
+ * pull, and it is still before the next move. With no time for the float, the pluck gives the
+ * whole pull.
+ *
+ * @param track The note data of the hand.
+ * @param k The index of the note.
+ * @param time The song time, at or after the note start.
+ * @returns The share, from 0 to 1.
+ */
+function pullAt(track: HandTrack, k: number, time: number): number {
+  const m = HAND_MOTION;
+  const start = track.starts[k] ?? 0;
+  const pluck = pluckAt(track, k, time);
+  const span = Math.min(m.floatSec, (track.moveStarts[k + 1] ?? Infinity) - start);
+  if (span <= (track.pluckTimes[k] ?? 0)) {
+    return pluck;
+  }
+  const y = clamp01((time - start) / span);
+  return (1 - m.float) * pluck + m.float * y * (2 - y);
 }
 
 /** The highest value of `sin(πx) sin²(πx / 2)`, at x = 2/3. */
