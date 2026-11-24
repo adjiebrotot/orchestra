@@ -84,7 +84,7 @@ eye edit.
 | Size | 380,214 bytes |
 | SHA-256 | `15ff0f460298083fee42ff8b1a5105c08d1277a3f84b673576a930b5ae967d04` |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the cat faces -y, and +x is its left side. No object has a transform |
-| Mesh | One object `cat`: 3,693 vertices and 3,829 faces (3,274 quads and 555 triangles, 7,103 triangles), flat faces, and the surface of `sa.add_surface()`, with the shape keys `bind_belly` ("Belly"), `bind_tail` ("Tail behind the chair"), and `bind_sit` ("Sit"). No face is gloss: the 45 faces of the nose take the slot `fur` and the color map, with the smooth normals of the fur ("Nose"). The 187 faces of the two eyeballs have the face attribute `eye`, the 312 faces of the two lids `lid`, and the 36 faces of the whisker strips `plain`. The UV map of the FBX, and the property `texture` (`assets/models/cat/tripo-hand/cat-color.webp`) |
+| Mesh | One object `cat`: 3,693 vertices and 3,829 faces (3,274 quads and 555 triangles, 7,103 triangles), flat faces, and the surface of `sa.add_surface()`, with the shape keys `bind_pit` (step 2 of the weights), `bind_belly` ("Belly"), `bind_tail` ("Tail behind the chair"), and `bind_sit` ("Sit"). No face is gloss: the 45 faces of the nose take the slot `fur` and the color map, with the smooth normals of the fur ("Nose"). The 187 faces of the two eyeballs have the face attribute `eye`, the 312 faces of the two lids `lid`, and the 36 faces of the whisker strips `plain`. The UV map of the FBX, and the property `texture` (`assets/models/cat/tripo-hand/cat-color.webp`) |
 | Armature | `cat_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the seated bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
 | Facts | `height` 0.942613 (the shoulder joints at 1.48443 m for each unit, so that H is 0.339381 m, the H of the cat of `cat.rig.glb` at cbc8db5e4), `crease` 180, `seatWidth` 0.46 |
 | Eyes | The eyeballs of the mesh at 0.90 of their size ("Eye size"), with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
@@ -164,11 +164,20 @@ The weights, in the rest pose:
 1. Automatic Weights, then Limit Total 4 and Normalize All, on a copy of the mesh with no loose
    part. The tail is a part of the body ("Tail behind the chair" gives its rows).
 2. Arm rows: each vertex of a side with |x| from 0.095, within 0.06 units of the line of the rest
-   arm, takes one exact row with `sa.set_weight_row()`: a clavicle share from 0.4 at x 0.095 to 0
-   at x 0.135, an elbow helper share that grows from 0 at x 0.145 to 1 at the elbow joint (x 0.2) and
+   arm, takes one exact row with `sa.set_weight_row()`: a clavicle share from 0.5 at x 0.095 to 0
+   at x 0.145 (linear, 0.1 less for each 0.01 units), an elbow helper share that grows from 0 at x 0.145 to 1 at the elbow joint (x 0.2) and
    falls to 0 at x 0.26, and the rest on the 4 roll segments. A fall that ended at x 0.236 (0.036
    units) folded the inner right elbow edge 909-912 to 160° in the lowering: the fall now takes
-   0.06 units, near the 0.055 units of the rise.
+   0.06 units, near the 0.055 units of the rise. The clavicle share starts near the share that bone
+   heat gives the armpit inside the shoulder joint (0.5 to 0.75). With a start of 0.4 and a fall to
+   0 at x 0.135, the arm share jumped by about 0.6 across one edge at the front of the right
+   armpit, and its faces folded in up to 85% of the play samples (arm gate of the violist,
+   folds p95 10 on the right and 11 on the left). With the new rows, the values are 4 and 9.
+   The bind keeps the rows of the old clavicle share (`rows.bindControl` of the params): the key
+   `bind_pit` (`bind_rows()` of the build) moves each of the 90 vertices with a new row back to its
+   bind point by the inverse skin of the new row, at most 0.0101 units. Thus the bind mesh does not
+   move, and only the poses away from the bind change. Without the key, the clavicle start of 0.6
+   moved the bind mesh at the front of the shoulder by up to 2.0 cm.
 3. Wrist rows: the bend share of the paw grows in 12 equal steps of 0.004 from 0.03 units before
    the head of `hand_<side>`. Knuckle rows: the fingers share grows in 12 equal steps of 0.0035 from
    0.024 units before the head of `fingers_<side>`.
@@ -376,8 +385,8 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/cat.rig.glb` | 1,191,164 bytes | `940b096d785afae1baed8b65c9f810044017460e6bc3b3f035d62fd9295aacd3` |
-| `tripo-hand/cat.rig.json` | 18,465 bytes | `f70237c681ba26894c9b7579d9642f54e31710fe87f2ee24b840a22332c48429` |
+| `tripo-hand/cat.rig.glb` | 1,191,160 bytes | `94ea2a70355025fc3ba158a1ebd4d930d74ebfc57927212274d34c849d95c3b9` |
+| `tripo-hand/cat.rig.json` | 18,465 bytes | `6f30cf36801c80dcf1079f1d260394b1438bd71f0319e2b6f5318b270ba87320` |
 | `tripo-hand/cat-color.webp` | 312,842 bytes, 2048 × 2048 | `cb365d40c472fdd23f5874fd8e5336b7f76fbf7ebfaf4ff0ab1ad76179a11b2a` |
 | `tripo-hand/cat-normal.webp` | 129,298 bytes, 1024 × 1024 | `039d58a13f55967f5152f30696548c0ed672d1186bf8c0d3f8f8279730ccf4f6` |
 
