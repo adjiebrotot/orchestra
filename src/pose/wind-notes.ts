@@ -2,17 +2,38 @@ import { MathUtils } from 'three';
 
 import type { PlayerNote } from '../score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
-import { PHRASE_GAP_SEC, groupChords, joinSpans, spanEnvelope } from './note-groups.ts';
-import { smoothstep } from '../math.ts';
+import { PHRASE_GAP_SEC, groupChords, joinSpans } from './note-groups.ts';
+import { beatSecAt } from './strikes.ts';
+import { clamp01, smoothstep } from '../math.ts';
 import { planSlide, windFingering } from './wind-fingering.ts';
 import type { Brass, Woodwind } from './wind-fingering.ts';
 
 /** The times of the note layer of the woodwinds and the brass, in seconds (design 5.3). */
 export const WIND_MOTION = {
-  /** The breath in takes this time, and it ends at the first note of the phrase. */
+  /**
+   * The breath in takes one beat, and it ends at the first note of the phrase. With no beats, it
+   * takes this time.
+   */
   inhaleSec: 0.4,
+  /**
+   * The breath in takes at least this time, and at most this time or the rest before the phrase.
+   * A reed player breathes in about 300 ms, and a breath of one beat at 100 to 150 beats each
+   * minute takes 0.4 s to 0.6 s (`docs/reference/wind-technique.md` 1.6). The conductor takes a
+   * beat within similar limits (`CONDUCTOR_EXPRESSION.breathPrepMinSec`).
+   */
+  inhaleMinSec: 0.25,
+  inhaleMaxSec: 0.8,
   /** The breath out lasts the phrase, but at least this time. */
   exhaleSec: 1,
+  /**
+   * A phrase of at least this length takes the full depth of the breath, in seconds. A shorter
+   * phrase takes less, down to {@link WIND_MOTION.breathShort} for a single short note.
+   */
+  breathFullSec: 2,
+  /** The share of the depth of the breath of a phrase of length 0. */
+  breathShort: 0.3,
+  /** The share of the depth of the breath of a phrase whose loudest note has loudness 0. */
+  breathSoft: 0.6,
   /**
    * A move of the fingers to a note takes this share of the time from the note before, from
    * {@link WIND_MOTION.moveMinSec} to {@link WIND_MOTION.moveMaxSec}, and arrives at the note
@@ -110,6 +131,10 @@ export interface WindTrack {
   /** The start and the end of each phrase. */
   readonly phraseStarts: Float64Array;
   readonly phraseEnds: Float64Array;
+  /** The start of the breath in before each phrase, sorted. It ends at the phrase start. */
+  readonly inhaleStarts: Float64Array;
+  /** The depth of the breath of each phrase, from 0 to 1. */
+  readonly breathDepths: Float32Array;
 }
 
 /**
@@ -198,20 +223,26 @@ function slideMoves(slide: Float32Array, starts: Float64Array): Float64Array {
 /**
  * Calculates the note data of a wind player (design 5.3): the fingering of each shown note from
  * the charts of `pose/wind-fingering.ts`, the trombone position with its alternates, and the
- * phrases for the breath.
+ * phrases for the breath ({@link breathOf}).
  *
  * @param notes The notes of the player, sorted by start.
  * @param instrument The wind instrument.
+ * @param loudness The loudness of each note, in the order of `notes`. With none, each phrase
+ *   breathes as a loud phrase.
+ * @param beats The times of the conducted beats, sorted. With fewer than two beats, each breath
+ *   in takes {@link WIND_MOTION.inhaleSec}.
  * @returns The note data.
  */
 export function buildWindTrack(
   notes: readonly PlayerNote[],
   instrument: Woodwind | Brass,
+  loudness: readonly number[] = [],
+  beats: Float64Array = new Float64Array(),
 ): WindTrack {
   const shown = windNotes(notes);
+  const breath = breathOf(notes, loudness, beats);
   const positions = instrument === 'trombone' ? planSlide(shown) : null;
   const fingerings = shown.map((n, i) => windFingering(instrument, n.pitch, positions?.[i] ?? 0));
-  const phrases = joinSpans(shown, PHRASE_GAP_SEC);
   const starts = Float64Array.from(shown, (n) => n.start);
   const moves = moveTimes(starts);
   const slide = Float32Array.from(fingerings, (f) =>
@@ -236,8 +267,58 @@ export function buildWindTrack(
     moveR: moves,
     slideFrom: slideMoves(slide, starts),
     slideNext,
+    ...breath,
+  };
+}
+
+/** The phrases of a wind player and their breaths (design 5.3). */
+interface Breaths {
+  readonly phraseStarts: Float64Array;
+  readonly phraseEnds: Float64Array;
+  readonly inhaleStarts: Float64Array;
+  readonly breathDepths: Float32Array;
+}
+
+/**
+ * Gives the phrases of a wind player and the breath before each one (design 5.3). The breath in
+ * takes one beat, from {@link WIND_MOTION.inhaleMinSec} to {@link WIND_MOTION.inhaleMaxSec}, and
+ * at most the rest before the phrase. The depth grows with the length of the phrase, from
+ * {@link WIND_MOTION.breathShort} to 1 at {@link WIND_MOTION.breathFullSec}, and with the
+ * loudness of its loudest note, from {@link WIND_MOTION.breathSoft} to 1. A single short note thus
+ * takes a small breath, and a long loud solo takes the full breath.
+ *
+ * @param notes The notes of the player, sorted by start.
+ * @param loudness The loudness of each note, or none.
+ * @param beats The times of the conducted beats, sorted.
+ * @returns The phrases and their breaths.
+ */
+function breathOf(
+  notes: readonly PlayerNote[],
+  loudness: readonly number[],
+  beats: Float64Array,
+): Breaths {
+  const m = WIND_MOTION;
+  const groups = groupChords(notes, loudness);
+  const phrases = joinSpans(groups, PHRASE_GAP_SEC);
+  const inhaleStarts = Float64Array.from(phrases, (p, k) => {
+    const beat = beats.length < 2 ? m.inhaleSec : beatSecAt(beats, p.start);
+    const rest = p.start - (phrases[k - 1]?.end ?? -Infinity);
+    return p.start - Math.min(MathUtils.clamp(beat, m.inhaleMinSec, m.inhaleMaxSec), rest);
+  });
+  const breathDepths = Float32Array.from(phrases, (p) => {
+    const length = Math.min(1, (p.end - p.start) / m.breathFullSec);
+    let loudest = 0;
+    for (let j = p.first; j < p.first + p.count; j++) {
+      loudest = Math.max(loudest, groups[j]?.loudness ?? 0);
+    }
+    const loud = loudness.length > 0 ? m.breathSoft + (1 - m.breathSoft) * clamp01(loudest) : 1;
+    return (m.breathShort + (1 - m.breathShort) * length) * loud;
+  });
+  return {
     phraseStarts: Float64Array.from(phrases, (p) => p.start),
     phraseEnds: Float64Array.from(phrases, (p) => p.end),
+    inhaleStarts,
+    breathDepths,
   };
 }
 
@@ -340,12 +421,35 @@ export function windStateAt(track: WindTrack, time: number, out: WindState): voi
   out.fingersL = moveTo(track.fingersL, track.moveL, track.starts, i, time, firstL);
   out.fingersR = moveTo(track.fingersR, track.moveR, track.starts, i, time, firstR);
   out.slide = slideAt(track, i, time);
-  // The breath in rises in the `inhaleSec` before a phrase.
-  out.breath = spanEnvelope(
-    track.phraseStarts,
-    track.phraseEnds,
-    time,
-    WIND_MOTION.inhaleSec,
-    exhale,
-  ).weight;
+  out.breath = breathAt(track, time);
+}
+
+/**
+ * Gives the breath of a wind player at a song time (design 5.3). The breath in rises from the
+ * breath of the phrase before at that time to the depth of the next phrase, with a smooth step
+ * that starts and ends with no speed of its own. Thus the breath out of one phrase goes into the
+ * breath in of the next with no kink. From the phrase start, the breath falls over the phrase.
+ *
+ * @param track The note data.
+ * @param time The song time.
+ * @returns The breath, from 0 to 1.
+ */
+function breathAt(track: WindTrack, time: number): number {
+  const k = lastAtOrBefore(track.inhaleStarts, time);
+  const from = track.inhaleStarts[k];
+  const start = track.phraseStarts[k];
+  if (from === undefined || start === undefined) {
+    return 0;
+  }
+  const depth = track.breathDepths[k] ?? 0;
+  if (time >= start) {
+    return depth * exhale(time, track.phraseEnds[k] ?? start, start);
+  }
+  const startBefore = track.phraseStarts[k - 1];
+  const before =
+    startBefore === undefined
+      ? 0
+      : (track.breathDepths[k - 1] ?? 0) *
+        exhale(time, track.phraseEnds[k - 1] ?? startBefore, startBefore);
+  return before + (depth - before) * smoothstep((time - from) / (start - from));
 }

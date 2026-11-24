@@ -356,8 +356,11 @@ reaches a key or a thumb rest.
 
 These facts hold for each wind player:
 
-- **The breath time (1.6).** The breath in takes `WIND_MOTION.inhaleSec`, and ends at the first
-  note of a phrase after a gap of at least `PHRASE_GAP_SEC`.
+- **The breath time (1.6).** The breath in takes one beat, as a player breathes on the beat before
+  the entry, within `WIND_MOTION.inhaleMinSec` and `inhaleMaxSec`, about the 300 ms of a reed
+  player and the 0.4 s to 0.6 s of one beat. It ends at the first note of a phrase after a gap of
+  at least `PHRASE_GAP_SEC`. A longer and louder phrase takes a deeper breath
+  (`WIND_MOTION.breathFullSec`, `breathSoft`). No source gives the depth for each length.
 - **The breath motion (1.6).** The app differs: the spine leans back at the top of the breath
   (`WIND_BODY.breath`), in place of an expansion of the chest and the abdomen.
 - **The fingering (7).** Each note takes the fingering of the charts of section 7

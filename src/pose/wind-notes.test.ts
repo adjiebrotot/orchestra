@@ -89,12 +89,12 @@ describe('windStateAt (design 5.3)', () => {
   it('breathes in during the 0.4 s before a phrase, and out over the phrase', () => {
     expect(stateAt(track, 0.5).breath).toBe(0);
     expect(stateAt(track, 0.8).breath).toBeGreaterThan(0.3);
-    expect(stateAt(track, 1).breath).toBeCloseTo(1, 9);
-    expect(stateAt(track, 1.5).breath).toBeLessThan(1);
+    expect(stateAt(track, 1).breath).toBeCloseTo(track.breathDepths[0] ?? 0, 9);
+    expect(stateAt(track, 1.5).breath).toBeLessThan(track.breathDepths[0] ?? 0);
     // A rest of 1.1 s starts a new phrase at 3 s.
     expect(stateAt(track, 2.5).breath).toBe(0);
     expect(stateAt(track, 2.8).breath).toBeGreaterThan(0.3);
-    expect(stateAt(track, 3).breath).toBeCloseTo(1, 9);
+    expect(stateAt(track, 3).breath).toBeCloseTo(track.breathDepths[1] ?? 0, 9);
   });
 
   it('moves the trombone slide in the last 0.1 s before a note', () => {

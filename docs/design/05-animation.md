@@ -850,6 +850,14 @@ The rest of each family:
 
 - A wind player shows one note, and breathes in before a phrase. The mouthpiece stays at the
   mouth, so the look at the conductor turns the head only a little (`BODY_MOTION.peek`, 5.1).
+- **Breath.** The breath in takes one beat, from `WIND_MOTION.inhaleMinSec` to `inhaleMaxSec`,
+  and at most the rest before the phrase, as the conductor breathes on the beat before an entry
+  (5.4). The depth grows with the length of the phrase, from `breathShort` to the full depth at
+  `breathFullSec`, and with its loudest note, from `breathSoft` (`breathOf()`). The breath in
+  rises from the breath out of the phrase before at that time (`breathAt()`). Reason: one depth
+  and one time of 0.4 s gave a single short note the lean of a long solo, and the larger of two
+  envelopes made a kink where two phrases met. With no loudness, each phrase breathes as a loud
+  phrase, and with no beats, the breath in takes `inhaleSec` (`buildWindTrack()`).
 - **Mouthpiece on the lips.** The mouthpiece of each own hold touches the lips over the whole play,
   and the lift ends on the lips (winds 4.2): a brass rim presses the lips 0.2 cm to 0.3 cm, with its
   middle at or a little below the mouth line, so that it lies mostly on the upper lip. A reed or a
