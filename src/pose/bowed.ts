@@ -542,14 +542,17 @@ const seenTurn = new Quaternion();
 
 /**
  * Gives the curl of the left finger block that lays its pads on the strings (design 5.3): 90°
- * minus the tilt of the hand over the neck, plus the dip of the hold (`BowedHold.dipL`).
+ * minus the tilt of the hand over the neck, plus the dip of the hold (`BowedHold.dipL`). In a
+ * high position, the dip changes to `BowedHold.highDipL`.
  *
  * @param hold The hold of the instrument.
  * @param tilt The further tilt of the hand over the neck, in radians ({@link leftTilt}).
+ * @param high The share of the high position, from 0 to 1 ({@link highShare}).
  * @returns The curl, in radians.
  */
-export function stopCurl(hold: BowedHold, tilt: number): number {
-  return Math.PI / 2 - hold.tiltL - tilt + hold.dipL;
+export function stopCurl(hold: BowedHold, tilt: number, high: number): number {
+  const dip = hold.dipL + ((hold.highDipL ?? hold.dipL) - hold.dipL) * high;
+  return Math.PI / 2 - hold.tiltL - tilt + dip;
 }
 
 /**
@@ -1087,8 +1090,20 @@ const HIGH_HAND = [handPlaceOf(HAND_FRAMES.violin, 3), handPlaceOf(HAND_FRAMES.v
  * @returns The tilt, in radians.
  */
 function leftTilt(hold: BowedHold, fingerboard: number): number {
+  return hold.highTilt * highShare(fingerboard);
+}
+
+/**
+ * Gives the share of the high position of the left hand (design 5.3): 0 up to the second
+ * position, 1 from the fifth position, and a smooth change between them ({@link HIGH_HAND}).
+ *
+ * @param fingerboard The place of the hand frame on the target `fingerboard`: 0 at the nut, 1 at
+ *   the end.
+ * @returns The share, from 0 to 1.
+ */
+function highShare(fingerboard: number): number {
   const [from, to] = HIGH_HAND;
-  return hold.highTilt * smoothstep((fingerboard - from) / (to - from));
+  return smoothstep((fingerboard - from) / (to - from));
 }
 
 const turnAxis = new Vector3();
@@ -1377,7 +1392,7 @@ function carryLift(
   const playAngle = hold.turnL;
   const playTilt = leftTilt(hold, state.fingerboard);
   carryGrip.tilt = playTilt;
-  carryGrip.curl = stopCurl(hold, playTilt);
+  carryGrip.curl = stopCurl(hold, playTilt, highShare(state.fingerboard));
   carryGrip.turn = playAngle;
   carryGrip.gap = rig.gapL;
   stopHandAt(rig, liftPlay, carryStrings, note, carryGrip, playFinger, playHand);
@@ -1413,7 +1428,10 @@ function carryLift(
   // of the note, so that the neck stays between the palm and the finger block on the whole way.
   const stop = rig.restCarryPlace + (note - rig.restCarryPlace) * weight;
   carryGrip.tilt = playTilt * weight;
-  carryGrip.curl = hold.restCurlL + (stopCurl(hold, carryGrip.tilt) - hold.restCurlL) * weight;
+  carryGrip.curl =
+    hold.restCurlL +
+    (stopCurl(hold, carryGrip.tilt, highShare(state.fingerboard) * weight) - hold.restCurlL) *
+      weight;
   carryGrip.turn = angle;
   carryGrip.gap = rig.restGapL + (rig.gapL - rig.restGapL) * weight;
   playFinger.reach = state.reach * weight;
@@ -1582,7 +1600,7 @@ function mixTwist(
  * @returns The curl, in radians.
  */
 function restCurlOf(hold: BowedHold): number {
-  return hold.restPawTurnL === null ? stopCurl(hold, 0) : hold.restCurlL;
+  return hold.restPawTurnL === null ? stopCurl(hold, 0, 0) : hold.restCurlL;
 }
 
 /** The bow arm of one hold: the bow on the strings, or pizzicato ({@link holdArm}). */
@@ -2150,7 +2168,9 @@ export function poseBowed(
   finger.stopString = MIDDLE_FINGER.stopString + (state.stopString - 1.5) * weight;
   const handTilt = leftTilt(rig.hold, state.fingerboard) * weight;
   const restCurl = restCurlOf(rig.hold);
-  const curlL = restCurl + (stopCurl(rig.hold, handTilt) - restCurl) * weight;
+  const curlL =
+    restCurl +
+    (stopCurl(rig.hold, handTilt, highShare(state.fingerboard) * weight) - restCurl) * weight;
   if (!carried) {
     playGrip.curl = curlL;
     playGrip.tilt = handTilt;

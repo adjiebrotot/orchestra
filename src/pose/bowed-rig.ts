@@ -72,6 +72,14 @@ export interface BowedHold {
    */
   readonly dipL: number;
   /**
+   * The dip of the left finger block in the high positions, in radians, or `null` to keep
+   * {@link BowedHold.dipL} in each position. The dip changes smoothly from `dipL` at the second
+   * position to this dip at the fifth position, as the tilt of {@link BowedHold.highTilt}
+   * (`stopDip()` of `pose/bowed.ts`). A flat finger block puts the forearm lower, so a smaller dip
+   * in the high positions keeps the forearm out of the upper bout.
+   */
+  readonly highDipL: number | null;
+  /**
    * The turn of the left paw in the plane of its palm while the player plays, in radians
    * (`pawTurnL` of `AnimalPose`), in place of the turn of the retarget toward the forearm (design
    * 4.4). 0 keeps the knuckles along the neck. A positive turn points the paw toward the scroll,
@@ -512,6 +520,7 @@ const CHIN_HOLD = {
   fingers: [0, 1, 0],
   tiltL: 15 * MathUtils.DEG2RAD,
   dipL: 0,
+  highDipL: null,
   turnL: 25 * MathUtils.DEG2RAD,
   poleL: [-0.5, -1, -1],
   elbowToward: [1, 0, 0],
@@ -602,6 +611,7 @@ const FLOOR_HOLD = {
   fingers: [1, 0, 0],
   tiltL: 5 * MathUtils.DEG2RAD,
   dipL: 0,
+  highDipL: null,
   turnL: 0,
   poleL: [-0.6, -1, -0.2],
   elbowToward: [0, 1, 0],
@@ -2212,7 +2222,7 @@ function stopRangeOf(rig: RigPoints): readonly [low: number, high: number] {
   let start = -1;
   let nearestDistance = Infinity;
   const grip = {
-    curl: stopCurl(rig.hold, 0),
+    curl: stopCurl(rig.hold, 0, 0),
     tilt: 0,
     turn: rig.hold.turnL,
     gap: rig.gapL,
@@ -2668,7 +2678,7 @@ function standingRest(
   if (rig.hold.restPawTurnL !== null) {
     restHandAt(rig, place, strings, hand, rig.restCarryPlace);
   } else {
-    const grip = { curl: stopCurl(rig.hold, 0), tilt: 0, turn: rig.hold.turnL, gap: rig.gapL };
+    const grip = { curl: stopCurl(rig.hold, 0, 0), tilt: 0, turn: rig.hold.turnL, gap: rig.gapL };
     stopHandAt(rig, place, strings, rig.restCarryPlace, grip, MIDDLE_FINGER, hand);
   }
   const wristL = new Vector3(...rig.armL.bind.shoulder).add(new Vector3(...hangL.wrist));

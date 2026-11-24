@@ -232,6 +232,14 @@ export interface WindHold {
    */
   readonly gripCurl: readonly [left: number, right: number] | null;
   /**
+   * The curl of the fingers of each paw in the play, in radians (left, right). The curl of a paw
+   * changes from its {@link WindHold.gripCurl} at rest to this curl by the weight of the playing
+   * pose. Thus a paw that carries the instrument at rest and in the lift keeps a full curl there,
+   * and a smaller curl at the mouth keeps the skin of its knuckles open. `null` keeps the grip
+   * curl in the play.
+   */
+  readonly playCurl: readonly [left: number, right: number] | null;
+  /**
    * Whether the lift and the lowering move each grip around the axis of its tube, from its rest
    * place to its place in the play ({@link aroundTube}). A grip that slides on a straight line
    * crosses the axis when the two places lie on different sides of the tube, and the paw that faces
@@ -319,6 +327,7 @@ const WOODWIND = {
   restGripShiftR: null,
   restAim: 0,
   gripCurl: null,
+  playCurl: null,
   gripAround: false,
   gripStep: 0.3,
 } as const satisfies WindHold;
@@ -2076,6 +2085,25 @@ function curlOf(closed: number, weight: number, grip: number | null): number {
 }
 
 /**
+ * Gives the grip curl of one paw at a weight of the playing pose: the curl of
+ * {@link WindHold.gripCurl} at rest, and a smooth change to the curl of
+ * {@link WindHold.playCurl} in the play.
+ *
+ * @param hold The hold.
+ * @param side 0 for the left paw, 1 for the right paw.
+ * @param weight The eased weight of the playing pose: 0 is the rest pose.
+ * @returns The curl angle, or `null` for a hold with no grip curl.
+ */
+function gripCurlAt(hold: WindHold, side: 0 | 1, weight: number): number | null {
+  const grip = hold.gripCurl?.[side] ?? null;
+  const play = hold.playCurl?.[side] ?? null;
+  if (grip === null || play === null) {
+    return grip;
+  }
+  return grip + (play - grip) * weight;
+}
+
+/**
  * Gives the curl of the fingers of a paw that leaves its grip in the rest pose
  * (`WindHold.restFreeL`). At rest, the empty paw is relaxed and half open
  * ({@link WIND_BODY.curlOpen}), as the free hand of a real player lies open on the thigh or hangs
@@ -2629,16 +2657,15 @@ export function poseWind(
     .multiplyScalar(reachedShare(state.slide) * rig.slideReach * weight);
   const { hold } = rig;
   const { freeL } = rig;
-  const gripL = hold.gripCurl?.[0] ?? null;
   const left = freeL
-    ? freeCurlOf(curlOf(state.fingersL, 1, gripL), gripStep(hold, weight))
-    : curlOf(state.fingersL, weight, gripL);
+    ? freeCurlOf(curlOf(state.fingersL, 1, gripCurlAt(hold, 0, 1)), gripStep(hold, weight))
+    : curlOf(state.fingersL, weight, gripCurlAt(hold, 0, weight));
   const restPoleL = freeL?.kind === 'hang' ? freeL.hang.pole : rig.restPoleL;
   // The elbow of a free paw turns in the grip step with its wrist (`WindHold.moveArc`).
   const poleL = mixPole(restPoleL, hold.poleL, freeL ? gripStep(hold, weight) : weight);
   leftShoulderTurn(hold, rig.left, leftTurn, turnShare(hold, weight));
   poseSide(rig, rig.left, frames, leftTurn, poleL, left, freeL, weight, out.rotations);
-  const right = curlOf(state.fingersR, weight, hold.gripCurl?.[1] ?? null);
+  const right = curlOf(state.fingersR, weight, gripCurlAt(hold, 1, weight));
   rightShoulderTurn(hold, rig.right, rightTurn, turnShare(hold, weight));
   const poleR = mixPole(rig.restPoleR, hold.poleR, weight);
   poseSide(rig, rig.right, frames, rightTurn, poleR, right, null, weight, out.rotations);

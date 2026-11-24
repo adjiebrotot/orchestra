@@ -119,7 +119,7 @@ function firstPositionElbow(model: PlayerModel): number {
     shoulderTurnL(rig, 1, new Quaternion()),
   ).position;
   const hand = { wrist: new Vector3(), rotation: new Quaternion() };
-  const grip = { curl: stopCurl(rig.hold, 0), tilt: 0, turn: rig.hold.turnL, gap: rig.gapL };
+  const grip = { curl: stopCurl(rig.hold, 0, 0), tilt: 0, turn: rig.hold.turnL, gap: rig.gapL };
   stopHandAt(rig, place, strings, FIRST_POSITION, grip, MIDDLE_FINGER, hand);
   const bind = rig.armL.bind;
   const upper = new Vector3(...bind.shoulder).distanceTo(new Vector3(...bind.elbow));
