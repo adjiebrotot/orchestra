@@ -609,8 +609,9 @@ The app follows these facts:
 - **The accent of the trunk.** The spine of a violin, a viola, or a cello player leans a little
   forward into a loud chord (`accentAt()`, `ACCENT_LEANS`). A seeded factor of each player scales
   the lean (`PlayerPlan.effort`). The cello stands on the floor, and the paws keep their places on
-  it, so only the arms change their form. A bassist takes no lean, because a lean folded its bow
-  arm. No source gives the size (derived).
+  it, so only the arms change their form. A bassist keeps the trunk still and nods the head into
+  a loud chord (`ACCENT_NODS`), because a lean of the trunk folded its bow arm. No source gives
+  the size (derived).
 
 The app does not follow these facts:
 

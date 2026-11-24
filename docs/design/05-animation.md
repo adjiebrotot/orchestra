@@ -187,8 +187,10 @@ demo shows the same motion on each visit.
   xylophonist keep their targets in the same way. A xylophonist takes a smaller lean, because a
   larger lean folded the right arm. The other percussion players take no lean. The cello stands
   on the floor, and the bow and the left paw keep their places on it in the same way. A bassist
-  takes no lean, because a lean of 0.5° folded the bow arm past the base (`pnpm arm-check
-  bassist`). Reason: a trunk that kept still in a loud attack read as a machine.
+  keeps the trunk still and nods the neck and the head into the accent (`ACCENT_NODS`), because a
+  lean of the spine or of the chest only folded the bow arm past the base (`pnpm arm-check
+  bassist`). The arms hang from the chest, so the nod leaves them as they are. Reason: a trunk
+  that kept still in a loud attack read as a machine.
 - **Section variety.** Each player has a seeded posture (`PlayerPlan.posture`, `POSTURE_VARIETY`):
   a head tilt, a head turn, a slouch of the spine, and an ear spread, so that the players of a
   section do not look like copies. A wind player that plays keeps the head on the mouthpiece, and

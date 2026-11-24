@@ -676,7 +676,8 @@ const ACCENT_LEAN = 1.5 * MathUtils.DEG2RAD;
  * keys, the strings of a floor instrument, and the bars stay in place, and the paws keep their
  * targets in the axes of the instrument, so a lean changes only the form of the arms: these
  * instruments take the angle that their arm gate and clearance sweep permit. The contrabass takes
- * no lean, because a lean of 0.5° folded the bow arm of the bassist past the base.
+ * no lean of the spine, because a lean of 0.5° folded the bow arm of the bassist past the base: a
+ * bassist nods the head ({@link ACCENT_NODS}).
  */
 const ACCENT_LEANS: Partial<Readonly<Record<InstrumentId, number>>> = {
   violin: ACCENT_LEAN,
@@ -697,13 +698,26 @@ const ACCENT_LEANS: Partial<Readonly<Record<InstrumentId, number>>> = {
 };
 
 /**
- * Gives the lean of the spine of a player into its loud chords (design 5.1, 5.3): the accent of
- * its chords, with the seeded effort of the player, in its passages and in the playing pose.
+ * The nod of the neck and the head down into a full accent ({@link ACCENT_LEANS}) of each
+ * instrument that answers an accent with the head only, with the trunk still. Reason: a lean of
+ * the spine (1.5°: folds p95 43 against 40) or of the chest only (1.5°: 41 against 40) folded the
+ * bow arm of the bassist past the base, and the arms hang from the chest, so a nod leaves them as
+ * they are.
+ */
+const ACCENT_NODS: Partial<Readonly<Record<InstrumentId, number>>> = {
+  contrabass: ACCENT_LEAN,
+};
+
+/**
+ * Gives the lean of a player into its loud chords (design 5.1, 5.3): the accent of its chords,
+ * with the seeded effort of the player, in its passages and in the playing pose.
  *
  * @param player The plan of the player.
  * @param noteTime The song time of the note layer.
  * @param trunk The weight of the trunk in the playing pose (`trunkWeight()`).
  * @param activity The activity of the player at `noteTime`.
+ * @param leans The angle of a full accent of each instrument: {@link ACCENT_LEANS} for the spine,
+ *   or {@link ACCENT_NODS} for the neck and the head.
  * @returns The lean, in radians. A positive lean goes forward.
  */
 function accentLean(
@@ -711,8 +725,9 @@ function accentLean(
   noteTime: number,
   trunk: number,
   activity: Activity,
+  leans: Partial<Readonly<Record<InstrumentId, number>>> = ACCENT_LEANS,
 ): number {
-  const size = ACCENT_LEANS[player.instrument] ?? 0;
+  const size = leans[player.instrument] ?? 0;
   if (size === 0) {
     return 0;
   }
@@ -986,6 +1001,8 @@ function poseAnimal(
       body.level = floorHead ? 1 : 1 - head;
       // The trunk leans a little into a loud chord.
       body.lean += accentLean(player, noteTime, trunk, activity);
+      // A bassist nods the head into a loud chord, and the trunk keeps still (`ACCENT_NODS`).
+      body.nodHead -= accentLean(player, noteTime, trunk, activity, ACCENT_NODS);
       writeBody(pose, player, scratch);
       bowStateAt(note.strokes, note.starts, noteTime, bow);
       pose.pawBendR = hold.pawBendR;
