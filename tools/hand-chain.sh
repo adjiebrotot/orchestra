@@ -7,26 +7,27 @@
 #
 #   1. make_config.py writes tools/mesh-rigs/simple/<species>-tripo.json.
 #   2. build.py writes assets/models/<species>/tripo-hand/<species>.blend in headless Blender.
-#   3. tools/blender/export_rig.py (pnpm rig-export) writes <species>.rig.glb and <species>.rig.json.
+#   3. tools/blender/export_rig.py (pnpm rig-export) writes <species>.rig.glb and
+#      <species>.rig.json.
 #   4. tools/body-module.ts writes src/models/bodies/<species>.ts, the module of its texture points
 #      src/models/bodies/<species>-uvs.ts, and src/models/body-heights.ts.
 #   5. With --build, pnpm build builds the app.
 #
 # The logs go into scratch/hand/<species>/. Blender comes from the variable BLENDER, or from the
 # path. At the end, the script prints the head height and the seat height of the body. --all runs
-# each folder of tools/blender/hand/ with a build.py. The script stops before the first step for a Blender below
-# 5.2. It pins numpy, and prints the versions of Blender, Python, and numpy into versions.log of
-# its log folder.
+# each folder of tools/blender/hand/ with a build.py. The script stops before the first step for
+# a Blender below 5.2. It pins numpy, and prints the versions of Blender, Python, and numpy into
+# versions.log of its log folder.
 #
 # --check writes no tracked file. It copies the tracked files of tools/, src/, and assets/models/
 # of the working tree into scratch/chain-check/tree/, removes the outputs there, and runs the steps
 # 1 to 4 there. Then it compares the SHA-256 of each output with the file of HEAD, and prints one
 # line for each file: `same`, `DIFF`, `NEW` (no file in HEAD), or `GONE` (no output for a file of
 # HEAD). It compares the rig config, the rig file, its summary, the body module, the module of its
-# texture points, and the band faces of a chain that writes them. It does not compare the .blend, because each run writes it with
-# other bytes. A step fault prints `FAIL <species>`, and the check goes on with the next species.
-# The logs go into scratch/chain-check/<species>/. After a fault, the copy stays for a look, and
-# the next run removes it.
+# texture points, and the band faces of a chain that writes them. It does not compare the .blend,
+# because each run writes it with other bytes. A step fault prints `FAIL <species>`, and the check
+# goes on with the next species. The logs go into scratch/chain-check/<species>/. After a fault,
+# the copy stays for a look, and the next run removes it.
 #
 # Exit codes: 0 all same, 1 a step fault or a line of --check that is not `same`, 2 a wrong usage.
 set -euo pipefail
