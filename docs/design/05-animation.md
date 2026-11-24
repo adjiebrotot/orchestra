@@ -214,7 +214,12 @@ demo shows the same motion on each visit.
   last `lagSec`, from the closed forms of the look and the sway at the two times, so the pose
   keeps no state. Each drag has a limit, and a hanging ear takes a part of it, because the hanging
   ear of the dog lies near the cello.
-- **Blink.** A blink rises from 0 to 1 and falls back in `blinkSec`. A bead eye scales on y by
+- **Blink.** Each blink closes in `LOOK_BLINK.closeSec` and opens in `openSec`, as the blink of a
+  look. The idle blinks fall at seeded times in windows of a seeded length for each animal
+  (`IDLE_MOTION.blinkWindowSec`). A seeded part of the windows (`doubleBlink`) holds a second
+  blink `doubleBlinkSec` after the first, as a real animal blinks twice at times. The windows of
+  an animal have one length, so the window of a time is a function of the time alone. Reason: a
+  symmetric blink in each window of one length read as a machine. A bead eye scales on y by
   `max(CLOSED_EYE_SCALE, 1 - blink)` about its eye bone. A body with lids (4.4, "Hand rig") turns
   each eye bone about the hinge axis of its lid, through the middle of the eyeball, by the share
   of the way of a bead eye from open to closed, times the angle of the lids

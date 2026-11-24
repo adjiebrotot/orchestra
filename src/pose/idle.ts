@@ -1,6 +1,6 @@
 import { hashUnit, mulberry32 } from './random.ts';
 import { riseFallCycle } from './curves.ts';
-import { lookBlink, overshoot } from './looks.ts';
+import { LOOK_BLINK, lookBlink, overshoot } from './looks.ts';
 
 /** The values of the idle layer (design 5.1). Its clock is the wall clock. */
 export const IDLE_MOTION = {
@@ -13,10 +13,15 @@ export const IDLE_MOTION = {
    */
   breathIn: 0.35,
   breathOut: 0.5,
-  /** Each blink falls at a seeded time in each window of this length. */
-  blinkWindowSec: 4,
-  /** The time from open eyes to closed eyes and back. */
-  blinkSec: 0.16,
+  /**
+   * The shortest and the longest window of the blinks, in seconds. Each animal gets a seeded
+   * length, and each blink falls at a seeded time in each window. The length is the same in all
+   * windows of an animal, so the window of a time is a function of the time alone.
+   */
+  blinkWindowSec: [2.5, 6],
+  /** The part of the windows with a second blink, and its start after the first blink. */
+  doubleBlink: 0.15,
+  doubleBlinkSec: 0.25,
   /** A look at the conductor can start in each window of this length. */
   lookWindowSec: 9,
   /** The part of the windows that hold a look. */
@@ -47,6 +52,8 @@ export const IDLE_MOTION = {
 export interface IdleParams {
   /** The seed of the animal, for the windows of the blinks, the looks, and the ears. */
   readonly seed: number;
+  /** The length of the windows of the blinks, in seconds. */
+  readonly blinkWindowSec: number;
   readonly breathSec: number;
   /** The start of the breath cycle, from 0 to 1. */
   readonly breathPhase: number;
@@ -73,7 +80,10 @@ export interface IdleState {
 }
 
 /** The salts that give each idle motion its own windows. */
-const SALT = { blink: 0x51ed, look: 0x10c4, ear: 0xea25 } as const;
+const SALT = { blink: 0x51ed, double: 0xd0b1, look: 0x10c4, ear: 0xea25 } as const;
+
+/** The time of one blink: the close and the open of a blink at the start of a look. */
+const BLINK_SEC = LOOK_BLINK.closeSec + LOOK_BLINK.openSec;
 
 /**
  * Makes the seeded idle values of one animal.
@@ -96,6 +106,7 @@ export function idleParams(seed: number): IdleParams {
     tailPhase,
     tailSecondSec: tailSec * between(IDLE_MOTION.tailSecond),
     tailSecondPhase: next(),
+    blinkWindowSec: between(IDLE_MOTION.blinkWindowSec),
   };
 }
 
@@ -155,8 +166,19 @@ export function idleAt(params: IdleParams, wallTime: number, out: IdleState): vo
   const faster = Math.sin(2 * Math.PI * (wallTime / params.tailSecondSec + params.tailSecondPhase));
   out.tail = (main + m.tailSecondSize * faster) / (1 + m.tailSecondSize);
 
-  const blink = windowEvent(params.seed ^ SALT.blink, wallTime, m.blinkWindowSec, 1, m.blinkSec);
-  out.blink = blink < 0 ? 0 : 1 - Math.abs(2 * blink - m.blinkSec) / m.blinkSec;
+  // A blink closes fast and opens slower, as the blink of a look. A seeded part of the windows
+  // holds a second blink.
+  const window = params.blinkWindowSec;
+  const blink = windowEvent(
+    params.seed ^ SALT.blink,
+    wallTime,
+    window,
+    1,
+    m.doubleBlinkSec + BLINK_SEC,
+  );
+  const double = hashUnit(params.seed ^ SALT.double, Math.floor(wallTime / window)) < m.doubleBlink;
+  out.blink =
+    blink < 0 ? 0 : Math.max(lookBlink(blink), double ? lookBlink(blink - m.doubleBlinkSec) : 0);
 
   const look = windowEvent(
     params.seed ^ SALT.look,
