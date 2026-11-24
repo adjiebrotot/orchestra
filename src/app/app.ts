@@ -55,7 +55,7 @@ import {
   playAction,
   playLabel,
 } from './play-control.ts';
-import type { SampleState } from './play-control.ts';
+import type { PieceStatus, SampleState } from './play-control.ts';
 import { isClick, pickPlayer } from './pick.ts';
 import type { PointerPoint } from './pick.ts';
 import { prepareClearance } from '../shots/clearance.ts';
@@ -2011,8 +2011,14 @@ export class App {
   #updateUi(wallTime: number): void {
     const piece = this.#piece;
     const ui = this.#ui;
-    const status = piece
-      ? { ...piece, playing: this.#state.transport.playing }
+    // Only the fields of the status: a spread of the piece copied each field of the piece.
+    const status: PieceStatus = piece
+      ? {
+          samples: piece.samples,
+          playing: this.#state.transport.playing,
+          playWhenReady: piece.playWhenReady,
+          played: piece.played,
+        }
       : noPieceStatus(this.#failedFile !== null, this.#playWhenShown);
     const loadSec = piece ? wallTime - piece.loadStartSec : 0;
     ui.firstScreen.update(
