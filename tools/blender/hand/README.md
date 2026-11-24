@@ -42,8 +42,9 @@ difference or a fault.
 | `base-config.json` | The start of the rig config: the body settings, the colors, and the notes |
 | `make_config.py` | Maps the joints of the source through the point edits, and writes the rig config |
 | `build.py` | Builds the `.blend` from the source FBX file: the point edits, the rings, the armature, the weights, the bind, the eyes, and the facts |
-| `redits.py` | The point edits that `make_config.py` and `build.py` share |
-| `rings.py`, `rimport.py`, `tail.py` | The ring splits, the import of the source, and the tail rows |
+| `redits.py` | The point edits that `make_config.py` and `build.py` share. It imports the shared edits of `redits_lib.py` |
+| `tail.py` | The tail rows of the fox only. The other chains with tail rows use the shared `tail.py` |
+| `edge_rings.py` | The quad rings of the limbs of the rabbit only |
 | `eye-centers.json` | The eye faces of the source, for a body whose params name it in `eyeFaces` |
 | `assets/models/<species>/tripo-hand/<species>-bands.json` | Output: the band faces of the paw turns, for a body whose params name it in `bandFade`. The maps tool of the species (`tools/tripo-maps.py <species>` or `tools/<species>-maps.py`) reads it, so run that tool after the chain |
 
@@ -61,8 +62,23 @@ Do not edit a `.blend` of a chain in Blender, because the next run of the chain 
 A run writes the `.blend` with other bytes each time. The rig file, its summary, the body module,
 and the rig config are the same byte for byte for the same chain.
 
-## One copy of build.py for each species
+## Shared code
 
-Each `build.py` is a copy that grew from the build of another species. The copies share most
-functions, but the eyes, the lids, the tail rows, and the hooves differ in code. One shared `build.py` can
-replace them.
+Each `build.py` and `make_config.py` puts its chain folder first on `sys.path`, then this folder
+and `tools/blender/`. Thus a file of the chain wins over a shared file with the same name. These
+files of this folder are shared:
+
+| File | Job |
+|---|---|
+| `build_lib.py` | The build steps with one body in two or more chains, with `P`, `CONFIG`, `LOG`, and `log()`. It imports `make_config` and `redits` of the chain that runs |
+| `redits_lib.py` | The point edits with one body in two or more chains. Each `redits.py` imports the names that it and its callers read |
+| `rings.py` | The edge loops and the quad bands around a limb |
+| `tail.py` | The tail tube of the badger, the bear, the beaver, the cat, the mouse, and the panda |
+
+Each `build.py` imports from `build_lib.py` only the steps that it runs. A step that differs in
+code between chains stays in each `build.py`, for example `lids()`, `own_eyes()`, `turn_paws()`,
+and `exact_rows()`. A shared step that calls such a step takes it as an argument: `lower_lids()`
+and `round_lids()` take `lid_frames()`. A small value that differs between chains comes from
+`params.json`, for example `smallPart` (the vertex count below which a loose part is small) and
+`ballVerts`. Fix a shared step once, and run `pnpm hand-chain --all --check`: the check shows
+each chain that the fix changes.

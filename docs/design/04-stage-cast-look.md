@@ -204,9 +204,10 @@ The simple route makes the `.blend` of a new body with one script ("Simple route
 can also make it by hand ("Hand rig"). The test mannequin keeps a fixed rig file.
 
 Each source mesh has its arms apart from the trunk, so no rig cuts an arm free. A chain changes
-the form of its source only with point edits: pure maps of points in `redits.py`, with their
-values in `edits` of `params.json`. `build.py` moves the mesh with the maps, and `make_config.py`
-moves the joints with the same maps, so that the bones fit the edited mesh. Reason: a map moves
+the form of its source only with point edits: pure maps of points in `redits.py` (or in the
+shared `redits_lib.py` of `tools/blender/hand/`), with their values in `edits` of `params.json`.
+`build.py` moves the mesh with the maps, and `make_config.py` moves the joints with the same
+maps, so that the bones fit the edited mesh. Reason: a map moves
 each vertex and each joint by one rule, and a run gives the same bytes again. The `README.md` of
 `assets/models/<a>/` gives the source, the steps, and the reason of each file.
 [`docs/agents/rigging.md`](../agents/rigging.md) gives the details and the traps of the rig.

@@ -53,10 +53,11 @@ These rules hold for each route:
   follows one bone. Write no fade formula over a region, and paint no brush strokes through MCP.
   After a change of the bind, check all weights again.
 - **Point edits in the chain.** Change the form of a source only with point edits of its chain:
-  a pure map of points in `redits.py`, with its values in `edits` of `params.json`. `build.py`
-  moves the mesh with the map, and `make_config.py` moves the joints with it, so that the bones
-  fit. Try an edit in the live Blender first, then write it into the chain. Cut no arm free of the
-  trunk, and never change the form to remove a dark band.
+  a pure map of points in `redits.py` or in the shared `redits_lib.py` of `tools/blender/hand/`,
+  with its values in `edits` of `params.json`. `build.py` moves the mesh with the map, and
+  `make_config.py` moves the joints with it, so that the bones fit. Try an edit in the live
+  Blender first, then write it into the chain. Cut no arm free of the trunk, and never change the
+  form to remove a dark band.
 - **App body.** A new body or route goes into the app only after the user approves its look there.
 
 ## The asset chain
@@ -89,6 +90,8 @@ Design 4.4 ("Hand rig") gives the layout of the `.blend` and the folder of a tri
 only by path (`--blend <file> --out <file>`), never to `assets/models/<s>/`.
 
 The chain of a Tripo body lives in `tools/blender/hand/<s>/` (`tools/blender/hand/README.md`).
+The steps that two or more chains share live in `build_lib.py` and `redits_lib.py` of
+`tools/blender/hand/`, so a fix there reaches each chain that runs the step.
 Change the chain, never its `.blend`, and run `pnpm hand-chain <s>`. A size change is
 `metersPerUnit` in `params.json`. A worktree has the chain in git, so copy no scratch folder.
 
