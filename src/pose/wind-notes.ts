@@ -33,8 +33,21 @@ export const WIND_MOTION = {
   fastGapSec: 0.12,
   /** The local mean of the close takes the notes within this time of a note, in seconds. */
   meanSec: 0.2,
-  /** The trombone slide takes at most this time to move to the next note. */
+  /**
+   * The trombone slide takes this time to move to the next note, or the time from the note before
+   * when that is shorter. A real slide moves about as fast from the first to the sixth position as
+   * from the first to the second, and its peak speed grows with the distance
+   * (`docs/reference/wind-technique.md` 1.5).
+   */
   slideSec: 0.1,
+  /**
+   * The least time of a move of the slide for each 1.0 of its travel, up to
+   * {@link WIND_MOTION.slideSec}. A long move in fast notes starts in an earlier note of the old
+   * position, as the left hand of the strings does (`LEFT_HAND.shiftSecPerPlace` of
+   * `pose/strokes.ts`). With only the time from the note before, the slide went from the first to
+   * the seventh position in one note of 50 ms.
+   */
+  slideSecPerTravel: 0.2,
 } as const;
 
 /** The highest trombone position: the seventh. */
@@ -90,8 +103,10 @@ export interface WindTrack {
    */
   readonly moveL: Float32Array;
   readonly moveR: Float32Array;
-  /** The time of the move of the slide to each note. It ends at the note start. */
-  readonly slideMove: Float32Array;
+  /** The start of the move of the slide to each note. The move ends at the note start. */
+  readonly slideFrom: Float64Array;
+  /** The index of the next note with another slide travel after each note, or the note count. */
+  readonly slideNext: Uint32Array;
   /** The start and the end of each phrase. */
   readonly phraseStarts: Float64Array;
   readonly phraseEnds: Float64Array;
@@ -151,6 +166,36 @@ function calmCloses(closes: Float32Array, starts: Float64Array): Float32Array {
 }
 
 /**
+ * Gives the start of the move of the trombone slide to each note (design 5.3). A move takes
+ * {@link WIND_MOTION.slideSec}, or the time from the note before when that is shorter, but at
+ * least {@link WIND_MOTION.slideSecPerTravel} for each 1.0 of its travel. A long move in fast
+ * notes thus starts in an earlier note of the old position, at the earliest at the first note of
+ * that position.
+ *
+ * @param slide The slide travel of each note.
+ * @param starts The note starts.
+ * @returns The start of the move to each note.
+ */
+function slideMoves(slide: Float32Array, starts: Float64Array): Float64Array {
+  const m = WIND_MOTION;
+  const from = new Float64Array(starts.length);
+  // The first note of the run of the current slide travel.
+  let runStart = -Infinity;
+  for (let i = 0; i < starts.length; i++) {
+    const start = starts[i] ?? 0;
+    const before = slide[i - 1];
+    const travel = before === undefined ? 0 : Math.abs((slide[i] ?? 0) - before);
+    const least = Math.min(m.slideSec, m.slideSecPerTravel * travel);
+    const time = Math.max(Math.min(m.slideSec, start - (starts[i - 1] ?? -Infinity)), least);
+    from[i] = Math.max(start - time, runStart);
+    if (travel > 0) {
+      runStart = start;
+    }
+  }
+  return from;
+}
+
+/**
  * Calculates the note data of a wind player (design 5.3): the fingering of each shown note from
  * the charts of `pose/wind-fingering.ts`, the trombone position with its alternates, and the
  * phrases for the breath.
@@ -169,6 +214,13 @@ export function buildWindTrack(
   const phrases = joinSpans(shown, PHRASE_GAP_SEC);
   const starts = Float64Array.from(shown, (n) => n.start);
   const moves = moveTimes(starts);
+  const slide = Float32Array.from(fingerings, (f) =>
+    f.position > 0 ? slideTravel(f.position) : 0,
+  );
+  const slideNext = new Uint32Array(slide.length);
+  for (let i = slide.length - 1; i >= 0; i--) {
+    slideNext[i] = slide[i + 1] !== slide[i] ? i + 1 : (slideNext[i + 1] ?? slide.length);
+  }
   return {
     starts,
     fingersL: calmCloses(
@@ -179,12 +231,11 @@ export function buildWindTrack(
       Float32Array.from(fingerings, (f) => f.right),
       starts,
     ),
-    slide: Float32Array.from(fingerings, (f) => (f.position > 0 ? slideTravel(f.position) : 0)),
+    slide,
     moveL: moves,
     moveR: moves,
-    slideMove: Float32Array.from(starts, (start, i) =>
-      Math.min(WIND_MOTION.slideSec, start - (starts[i - 1] ?? -Infinity)),
-    ),
+    slideFrom: slideMoves(slide, starts),
+    slideNext,
     phraseStarts: Float64Array.from(phrases, (p) => p.start),
     phraseEnds: Float64Array.from(phrases, (p) => p.end),
   };
@@ -253,6 +304,27 @@ function moveTo(
 }
 
 /**
+ * Gives the slide travel at a song time: the travel of the last note, or the move to the next
+ * note with another travel, which can start in an earlier note ({@link slideMoves}).
+ *
+ * @param track The note data.
+ * @param i The index of the last note at or before the time.
+ * @param time The song time.
+ * @returns The slide travel, from 0 to 1.
+ */
+function slideAt(track: WindTrack, i: number, time: number): number {
+  const current = track.slide[Math.max(i, 0)] ?? 0;
+  const j = i < 0 ? 0 : (track.slideNext[i] ?? 0);
+  const next = track.slide[j];
+  const from = track.slideFrom[j];
+  const start = track.starts[j];
+  if (i < 0 || next === undefined || from === undefined || start === undefined || time < from) {
+    return current;
+  }
+  return current + (next - current) * smoothstep((time - from) / (start - from));
+}
+
+/**
  * Calculates the fingers, the slide, and the breath of a wind player at a song time (design
  * 5.3). The fingers and the slide arrive at the note start. Before the first note, the fingers
  * and the slide keep the values of the first note.
@@ -267,7 +339,7 @@ export function windStateAt(track: WindTrack, time: number, out: WindState): voi
   const firstR = track.fingersR[0] ?? 0;
   out.fingersL = moveTo(track.fingersL, track.moveL, track.starts, i, time, firstL);
   out.fingersR = moveTo(track.fingersR, track.moveR, track.starts, i, time, firstR);
-  out.slide = moveTo(track.slide, track.slideMove, track.starts, i, time, track.slide[0] ?? 0);
+  out.slide = slideAt(track, i, time);
   // The breath in rises in the `inhaleSec` before a phrase.
   out.breath = spanEnvelope(
     track.phraseStarts,

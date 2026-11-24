@@ -414,7 +414,9 @@ The app follows these facts:
   (`planSlide()`, `SLIDE_ALTERNATE`). The steps keep the order of the real distances
   (`slideTravel()`).
 - **The slide move (1.5).** The slide moves late and fast, ends at the note start, and stops in
-  each position (`WIND_MOTION.slideSec`). The speed grows with the distance.
+  each position (`WIND_MOTION.slideSec`). Each move takes about one time, so the speed grows with
+  the distance. In fast notes, a move takes at least `WIND_MOTION.slideSecPerTravel` for each
+  1.0 of its travel, and a long move starts in an earlier note of the old position.
 - **The rest (1.7).** The slide stays closed.
 - **The seated posture (1.8).** The panda sits upright, off the chair back, with the thighs down
   and the soles flat (design 5.2).

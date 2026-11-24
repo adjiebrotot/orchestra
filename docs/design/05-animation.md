@@ -933,6 +933,11 @@ The rest of each family:
   into the travel that the arm reaches, by the ratios of the real distances (`slideTravel()`) and
   a curve that spreads the near positions (`reachedShare()`). Reason: with the ratios alone, the
   second position moved the slide of the panda about 1 cm, and the slide did not show the notes.
+  A move of the slide takes `WIND_MOTION.slideSec`, or the time from the note before, but at
+  least `slideSecPerTravel` for each 1.0 of its travel, so a long move in fast notes starts in an
+  earlier note of the old position (`slideMoves()`), as a shift of the strings does. Reason: a
+  real slide moves in about one time for each distance (winds 1.5), and with the gap alone, the
+  slide crossed its whole travel in one fast note.
   The arms do not grow in the pose. The panda plays the trombone of the app with the longer arms
   of its mesh (4.4) and points the slide a little to the right of straight ahead and down,
   toward the audience (`PANDA_PLAY`), lower than a real trombonist. Reason: at 45° to the right,
