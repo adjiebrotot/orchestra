@@ -191,7 +191,11 @@ demo shows the same motion on each visit.
   seeded time (`IDLE_MOTION.tailSec`) and a smaller, faster second sway (`tailSecond`,
   `tailSecondSize`), so that the tails do not swing as copies of one pendulum. In a seeded part of
   the ear twitches (`IDLE_MOTION.earBoth`), both ears twitch. In each other twitch, a hash of the
-  window picks one ear, as a real ear turns on its own. A wind player or a singer breathes with its phrases while it
+  window picks one ear, as a real ear turns on its own. The neck and the head turn back by the
+  breath turn of the spine and the chest, so that the gaze stays level (`BodyAngles.level`). A
+  head that holds the instrument follows the chest while it plays: the violin and the viola under
+  the chin, and the mouthpiece of a wind player. Reason: the head sits on the chest, so it bobbed
+  with each breath. A wind player or a singer breathes with its phrases while it
   plays (5.3), so its idle breath takes `1 - weight × passage`, with the weight of the playing
   pose and the passage weight (`BodyAngles.breath`). Reason: the idle breath of the wall clock
   turned the spine and the chest against the breath of the phrase.

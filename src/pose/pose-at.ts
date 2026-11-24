@@ -273,6 +273,12 @@ interface BodyAngles {
    * weight of the playing pose times the passage weight.
    */
   breath: number;
+  /**
+   * The share of the breath turn of the spine and the chest that the neck and the head turn back,
+   * so that the gaze stays level: 1 for a free head. A head that holds the instrument follows the
+   * chest while it plays: the violin under the chin, and the mouthpiece of a wind player.
+   */
+  level: number;
   /** The side sway of the spine with the beat, in radians. */
   sway: number;
   /** The change of {@link BodyAngles.sway} in the last `OVERLAP.lagSec`, for the drag of the tail. */
@@ -397,7 +403,10 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
   const { posture } = player;
   const yaw = (player.lookYaw * look + posture.turn) * body.look + peek + body.headTurn;
   const roll = body.roll + posture.tilt * body.look;
-  const pitch = player.lookPitch * look * body.look + body.lift + body.nodHead;
+  // The neck and the head turn back by the breath of the spine and the chest, so that the gaze
+  // stays level (`BodyAngles.level`).
+  const level = breath * (m.breathSpine + m.breathChest) * body.level;
+  const pitch = player.lookPitch * look * body.look + body.lift + body.nodHead + level;
   for (const [bone, part] of HEAD_SHARES) {
     turn.setFromAxisAngle(rollAxis, roll * part);
     turn.multiply(second.setFromAxisAngle(yawAxis, yaw * part));
@@ -593,6 +602,7 @@ function createFrameScratch(): FrameScratch {
     plannedBefore: { weight: 0, blink: 0 },
     body: {
       breath: 1,
+      level: 1,
       sway: 0,
       swayStep: 0,
       swayStepBefore: 0,
@@ -690,6 +700,7 @@ function poseAnimal(
   body.swayStepBefore =
     swayBefore - (sways ? swayOf(plan, player, earlier, weight, activityEarlier) : 0);
   body.breath = 1;
+  body.level = 1;
   body.lean = 0;
   body.slouch = 0;
   body.look = 1;
@@ -721,6 +732,9 @@ function poseAnimal(
       // can lift the head at rest (`BowedHold.restHeadLift`).
       body.lift = -hold.headDrop * weight + (hold.restHeadLift ?? 0) * (1 - weight);
       body.headTurn = hold.headTurn * weight;
+      // The violin and the viola lie under the chin while they play, so the head follows the
+      // chest. A floor instrument leaves the head free.
+      body.level = FLOOR_INSTRUMENTS.has(player.instrument) ? 1 : 1 - weight;
       writeBody(pose, player, scratch);
       bowStateAt(note.strokes, note.starts, noteTime, bow);
       pose.pawBendR = hold.pawBendR;
@@ -744,6 +758,7 @@ function poseAnimal(
       // it toward a far mouthpiece, and turn the spine back (design 5.3).
       body.lean = (note.rig.hold.lean - wind.breath * WIND_BODY.breath * player.amplitude) * weight;
       body.look = 1 - weight;
+      body.level = 1 - weight;
       body.peek = weight;
       body.lift = WIND_BODY.headLift * (1 - weight) - note.rig.headBow * weight;
       body.headTurn = note.rig.hold.headTurn * weight;
