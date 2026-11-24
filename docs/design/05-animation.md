@@ -972,8 +972,12 @@ The rest of each family:
   player brings the mallets up a beat before an entry, and a lift of 0.25 s read as a start with
   no preparation. A rebound starts no faster than its stroke came down, so it takes more than
   `reboundSec` after a stroke with a top below the rest height (`reboundMaxSec`). Reason: the
-  beater of the triangle left a soft stroke four times faster than it came. A chord takes both
-  hands, a fast repeat takes the other hand, and a hand does not cross the other.
+  beater of the triangle left a soft stroke four times faster than it came. A stroke with a top
+  above the rest height bounces higher by `bounce` of the difference, and settles to the rest
+  height at the end of the rebound, with no change of the speed at the strike. Reason: with one
+  rebound curve, each loudness rebounded to one height, and a real stroke is a toss with a natural
+  rebound (percussion 3, 4). A lift from rest starts at the height of the rebound before. A chord
+  takes both hands, a fast repeat takes the other hand, and a hand does not cross the other.
 - **Timpani hands** (`sideHands()`). Each paw of the elephant strikes only the front kettle on
   its side, because the short arms and the trunk do not let a paw cross (`PercussionHold.pair`).
   A note takes the kettle of its pitch. A note within `sideAlternateSec` of the strike before it

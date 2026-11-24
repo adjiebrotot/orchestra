@@ -3,7 +3,7 @@ import { MathUtils } from 'three';
 import type { Vec3 } from '../models/tuples.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { gestureSize } from './loudness.ts';
-import { smoothstep } from '../math.ts';
+import { clamp01, smoothstep } from '../math.ts';
 
 /**
  * The times of a strike of a mallet, a stick, a beater, or a cymbal (design 5.3). The sizes of
@@ -39,6 +39,13 @@ export const STRIKE_MOTION = {
   reboundMaxSec: 0.4,
   /** The rebound takes at most this part of the time to the next strike of the same hand. */
   reboundShare: 0.4,
+  /**
+   * In the rebound, the head of a stroke with a top above the rest height bounces higher by this
+   * part of the difference, and settles to the rest height at the end of the rebound
+   * (`reboundHeight()`). Thus a loud stroke rebounds higher than a soft stroke, as louder notes
+   * fall from a greater height and the stroke is a toss with a natural rebound (percussion 3, 4).
+   */
+  bounce: 0.3,
   /**
    * A strike within this time of the strike before it takes the other hand. A later strike takes
    * the hand on the side of its target (design 5.3).
@@ -422,7 +429,8 @@ export interface StrikeTrack {
  * it, the mallet rebounds to its rest height in 0.1 s, and in at most 0.4 of the time to the next
  * strike. A rebound starts no faster than its stroke came down: after a stroke with a top below
  * the rest height, it takes more time, at most 0.4 s. In 0.1 s, the beater of the triangle left a
- * soft stroke four times faster than it came, 32° in one frame.
+ * soft stroke four times faster than it came, 32° in one frame. A stroke with a top above the
+ * rest height bounces higher in its rebound (`STRIKE_MOTION.bounce`).
  *
  * @param strikes The strikes of the hand, sorted by start.
  * @param first The target of the hand before its first strike.
@@ -592,16 +600,35 @@ export function strikeStateAt(track: StrikeTrack, time: number, out: StrikeState
     }
     const rise = (time - upStart) / (downStart - upStart || 1);
     // A legato stroke leaves the strike before with its full speed, as a rebound. A lift from
-    // rest starts and ends slowly.
-    out.height = track.legato[i]
+    // rest starts and ends slowly, from the height of the rebound before at its start.
+    const from = i > 0 ? reboundHeight(track, i - 1, upStart) : track.rest;
+    out.height = legato
       ? top * Math.sin((Math.PI / 2) * rise)
-      : track.rest + (top - track.rest) * smoothstep(rise);
+      : from + (top - from) * smoothstep(rise);
     return;
   }
   writeTarget(track, i, 1, out);
-  const rebound = Math.min(1, (time - start) / ((track.reboundEnds[i] ?? start) - start || 1));
-  // The rebound starts with its full speed and slows to the rest height.
-  out.height = track.rest * rebound * (2 - rebound);
+  out.height = reboundHeight(track, i, time);
+}
+
+/**
+ * Gives the height of a mallet in the rebound after one strike of a track (design 5.3). The
+ * rebound starts with its full speed and slows to the rest height. A stroke with a top above the
+ * rest height also bounces higher by `STRIKE_MOTION.bounce` of the difference, and settles to
+ * the rest height at the end of the rebound. The bounce term `16 r² (1 - r)²` is 0 with no speed
+ * at the strike and at the end, so the speed at the strike does not change.
+ *
+ * @param track The strike data of the hand.
+ * @param k The index of the strike.
+ * @param time The song time, at or after the strike.
+ * @returns The height of the mallet head above the target, in meters.
+ */
+function reboundHeight(track: StrikeTrack, k: number, time: number): number {
+  const start = track.starts[k] ?? 0;
+  const r = clamp01((time - start) / ((track.reboundEnds[k] ?? start) - start || 1));
+  const bounce = STRIKE_MOTION.bounce * Math.max(0, (track.peaks[k] ?? 0) - track.rest);
+  const settle = r * (1 - r);
+  return track.rest * r * (2 - r) + 16 * bounce * settle * settle;
 }
 
 /**
