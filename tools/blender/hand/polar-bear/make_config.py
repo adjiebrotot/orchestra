@@ -142,13 +142,7 @@ def main():
     turns = (
         subprocess.run(
             [
-                'uv',
-                'run',
-                '-q',
-                '--no-project',
-                '--with',
-                'numpy',
-                'python',
+                sys.executable,
                 '-I',
                 os.path.join(ROOT, 'tools/rig/leg_turns.py'),
                 path,
