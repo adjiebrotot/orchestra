@@ -228,11 +228,11 @@ describe('poseAt (design 5.1)', () => {
     let wall = 0;
     for (; wall < 300; wall += 0.01) {
       idleAt(player.idle, wall, idle);
-      if (idle.ear > 0.99) {
+      if (Math.min(idle.earL, idle.earR) > 0.99) {
         break;
       }
     }
-    expect(idle.ear).toBeGreaterThan(0.99);
+    expect(Math.min(idle.earL, idle.earR)).toBeGreaterThan(0.99);
     const pose = poseAt(scene.plan, 0, wall, NOT_STARTED, audible).players[timpani];
     for (const bone of ['earL', 'earR'] as const) {
       const turn = turnOf(pose?.rotations ?? new Float32Array(0), boneIndex(bone));

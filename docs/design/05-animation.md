@@ -189,7 +189,9 @@ demo shows the same motion on each visit.
   step eased (`riseFallCycle()` of `pose/curves.ts`), as a breath at rest breathes in for a
   shorter time than it breathes out. Reason: a sine breathed as a machine. A tail sways with a
   seeded time (`IDLE_MOTION.tailSec`) and a smaller, faster second sway (`tailSecond`,
-  `tailSecondSize`), so that the tails do not swing as copies of one pendulum. A wind player or a singer breathes with its phrases while it
+  `tailSecondSize`), so that the tails do not swing as copies of one pendulum. In a seeded part of
+  the ear twitches (`IDLE_MOTION.earBoth`), both ears twitch. In each other twitch, a hash of the
+  window picks one ear, as a real ear turns on its own. A wind player or a singer breathes with its phrases while it
   plays (5.3), so its idle breath takes `1 - weight × passage`, with the weight of the playing
   pose and the passage weight (`BodyAngles.breath`). Reason: the idle breath of the wall clock
   turned the spine and the chest against the breath of the phrase.

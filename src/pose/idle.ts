@@ -37,6 +37,11 @@ export const IDLE_MOTION = {
   earWindowSec: 6,
   earChance: 0.4,
   earSec: 0.3,
+  /**
+   * The part of the twitches with both ears. In each other twitch, one ear twitches, the left ear
+   * or the right ear at even odds, as a real ear turns on its own.
+   */
+  earBoth: 0.3,
   /** The shortest and the longest time of one sway of the tail. Each animal gets a seeded value. */
   tailSec: [4, 8],
   /**
@@ -73,14 +78,21 @@ export interface IdleState {
   blink: number;
   /** The weight of the look at the conductor, from about -0.1 to about 1.1 with the pass over the end. */
   look: number;
-  /** The twitch of the ears, from 0 to 1. */
-  ear: number;
+  /** The twitch of the left ear and of the right ear, from 0 to 1. */
+  earL: number;
+  earR: number;
   /** The sway of the tail, from -1 to 1: a seeded slow sway and a smaller, faster one. */
   tail: number;
 }
 
 /** The salts that give each idle motion its own windows. */
-const SALT = { blink: 0x51ed, double: 0xd0b1, look: 0x10c4, ear: 0xea25 } as const;
+const SALT = {
+  blink: 0x51ed,
+  double: 0xd0b1,
+  look: 0x10c4,
+  ear: 0xea25,
+  earSide: 0x51de,
+} as const;
 
 /** The time of one blink: the close and the open of a blink at the start of a look. */
 const BLINK_SEC = LOOK_BLINK.closeSec + LOOK_BLINK.openSec;
@@ -116,7 +128,7 @@ export function idleParams(seed: number): IdleParams {
  * @returns The state.
  */
 export function createIdleState(): IdleState {
-  return { breath: 0, blink: 0, look: 0, ear: 0, tail: 0 };
+  return { breath: 0, blink: 0, look: 0, earL: 0, earR: 0, tail: 0 };
 }
 
 /**
@@ -198,5 +210,10 @@ export function idleAt(params: IdleParams, wallTime: number, out: IdleState): vo
   }
 
   const ear = windowEvent(params.seed ^ SALT.ear, wallTime, m.earWindowSec, m.earChance, m.earSec);
-  out.ear = ear < 0 ? 0 : Math.sin((Math.PI * ear) / m.earSec);
+  const twitch = ear < 0 ? 0 : Math.sin((Math.PI * ear) / m.earSec);
+  const side = hashUnit(params.seed ^ SALT.earSide, Math.floor(wallTime / m.earWindowSec));
+  const left = side < m.earBoth + (1 - m.earBoth) / 2;
+  const right = side < m.earBoth || !left;
+  out.earL = left ? twitch : 0;
+  out.earR = right ? twitch : 0;
 }

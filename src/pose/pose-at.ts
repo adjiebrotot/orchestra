@@ -413,11 +413,13 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
   );
   const dragPitch = drag(player.lookPitch * (look - lookBefore) * body.look, o.ear, earMax);
   const dragRoll = drag(body.swayStep, o.ear, earMax);
-  const ear =
-    idle.ear * player.earTwitch * m.ear + posture.ear * (player.earTwitch === 0 ? o.hanging : 1);
+  // Each ear twitches out on its own, and the seeded spread turns both ears out.
+  const spread = posture.ear * (player.earTwitch === 0 ? o.hanging : 1);
+  const twitchL = idle.earL * player.earTwitch * m.ear + spread;
+  const twitchR = -(idle.earR * player.earTwitch * m.ear + spread);
   for (const [bone, twitch] of [
-    [BONES.earL, ear],
-    [BONES.earR, -ear],
+    [BONES.earL, twitchL],
+    [BONES.earR, twitchR],
   ] as const) {
     turn.setFromAxisAngle(Z_AXIS, twitch + dragRoll);
     turn.multiply(second.setFromAxisAngle(Y_AXIS, dragYaw));

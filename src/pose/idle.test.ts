@@ -74,10 +74,12 @@ describe('idleAt (design 5.1)', () => {
 
   it('twitches the ears and sways the tail within their ranges', () => {
     const states = samples(11, 0, 60);
-    expect(spans(states.map((s) => s.ear))).toBeGreaterThan(0);
+    expect(spans(states.map((s) => Math.max(s.earL, s.earR)))).toBeGreaterThan(0);
     for (const s of states) {
-      expect(s.ear).toBeGreaterThanOrEqual(0);
-      expect(s.ear).toBeLessThanOrEqual(1);
+      for (const ear of [s.earL, s.earR]) {
+        expect(ear).toBeGreaterThanOrEqual(0);
+        expect(ear).toBeLessThanOrEqual(1);
+      }
       expect(Math.abs(s.tail)).toBeLessThanOrEqual(1);
     }
   });
