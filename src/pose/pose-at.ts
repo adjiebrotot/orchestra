@@ -373,9 +373,10 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
   );
   yawAxis.set(0, Math.cos(body.upright), Math.sin(body.upright));
   rollAxis.set(0, -Math.sin(body.upright), Math.cos(body.upright));
-  // A planned look comes before an idle look, and the idle look fills the rest of the turn.
-  const { planned } = scratch;
-  const look = planned.weight + idle.look * (1 - clamp01(planned.weight));
+  // A planned look comes before an idle look, and the idle look fills the rest of the turn. A busy
+  // player makes no idle look: the gate follows the note rate with no jump (`Activity.busy`).
+  const { planned, activity, activityBefore } = scratch;
+  const look = planned.weight + idle.look * (1 - activity.busy) * (1 - clamp01(planned.weight));
   const peek = MathUtils.clamp(player.lookYaw, -m.peek, m.peek) * planned.weight * body.peek;
   // The seeded turn and tilt of the head follow the share of the look, so that a wind player keeps
   // the mouthpiece on the lips.
@@ -390,7 +391,9 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
   }
   // The ears lag behind the turn of the head and the sway, and the tail behind the sway.
   const { idleBefore, plannedBefore } = scratch;
-  const lookBefore = plannedBefore.weight + idleBefore.look * (1 - clamp01(plannedBefore.weight));
+  const lookBefore =
+    plannedBefore.weight +
+    idleBefore.look * (1 - activityBefore.busy) * (1 - clamp01(plannedBefore.weight));
   const peekBefore =
     MathUtils.clamp(player.lookYaw, -m.peek, m.peek) * plannedBefore.weight * body.peek;
   const o = OVERLAP;

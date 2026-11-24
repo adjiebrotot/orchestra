@@ -190,7 +190,12 @@ demo shows the same motion on each visit.
   at least `restSec`, at each cue of the conductor to the seat of the player (`findCues()`, 5.4),
   and on the final chord (`findFinal()`). In a chamber group the target is the leader. The plan
   keeps two song times for each look (`PlayerPlan.looks`), so the look is a function of the song
-  time. The idle look of the wall clock fills the time between the planned looks. A wind player
+  time. The idle look of the wall clock fills the time between the planned looks. A busy player
+  makes no idle look: the idle look takes `1 - busy`, where `busy` is the passage weight times a
+  ramp of the note rate (`PASSAGE_MOTION.busyRate`, `Activity.busy`). The note rate counts the
+  chords in `rateWindowSec` around each chord, and goes in a straight line from chord to chord,
+  so a look that meets a fast run fades out with no jump. Reason: a real player does not look up
+  in the middle of a fast run, and an idle look of the wall clock started anywhere. A wind player
   that plays turns only a little of a planned look (`BODY_MOTION.peek`), so that the mouthpiece
   stays on the lips. Each look, planned or idle, starts with a blink that closes in
   `LOOK_BLINK.closeSec` and opens in `openSec`, as a real blink closes fast and opens slower. Each

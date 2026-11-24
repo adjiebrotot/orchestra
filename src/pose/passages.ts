@@ -1,4 +1,5 @@
 import type { PlayerNote } from '../score/types.ts';
+import { lastAtOrBefore } from './blend.ts';
 import { createSpanMix, groupChords, joinSpans, spanMix } from './note-groups.ts';
 import { smoothstep } from '../math.ts';
 
@@ -10,6 +11,16 @@ export const PASSAGE_MOTION = {
   leadSec: 0.3,
   /** The sway ends in this time after the last note of a passage. */
   fadeSec: 1,
+  /**
+   * The note rate of a player at a note counts the notes (chords) in a window of this length
+   * around the note, in notes each second.
+   */
+  rateWindowSec: 2,
+  /**
+   * The note rates at which a player starts to be busy, and at which it is fully busy, in notes
+   * each second. A busy player makes no idle look at the conductor (design 5.1).
+   */
+  busyRate: [3, 6],
 } as const;
 
 /** The spans in which a player plays, with no long rest, sorted by start. */
@@ -20,6 +31,10 @@ export interface Passages {
   readonly loudness: Float32Array;
   /** The values of the passages that {@link activityAt} mixes: {@link Passages.loudness}. */
   readonly levels: readonly Float32Array[];
+  /** The start of each chord of the player, sorted. */
+  readonly onsets: Float64Array;
+  /** The note rate at each chord, in notes each second (`PASSAGE_MOTION.rateWindowSec`). */
+  readonly rates: Float32Array;
 }
 
 /** The activity of a player at one time. */
@@ -31,6 +46,12 @@ export interface Activity {
    * with its envelope as its weight.
    */
   loudness: number;
+  /**
+   * How busy the player is, from 0 to 1: the weight times a ramp of the note rate
+   * (`PASSAGE_MOTION.busyRate`). The rate goes in a straight line from chord to chord, so the
+   * value has no jump.
+   */
+  busy: number;
 }
 
 /**
@@ -39,7 +60,7 @@ export interface Activity {
  * @returns The activity.
  */
 export function createActivity(): Activity {
-  return { weight: 0, loudness: 0 };
+  return { weight: 0, loudness: 0, busy: 0 };
 }
 
 /**
@@ -55,11 +76,20 @@ export function buildPassages(notes: readonly PlayerNote[], loudness: readonly n
   const peak = (first: number, count: number): number =>
     Math.max(0, ...groups.slice(first, first + count).map((g) => g.loudness));
   const loud = Float32Array.from(spans, (s) => peak(s.first, s.count));
+  const onsets = Float64Array.from(groups, (g) => g.start);
+  const half = PASSAGE_MOTION.rateWindowSec / 2;
+  const rates = Float32Array.from(onsets, (start) => {
+    const from = lastAtOrBefore(onsets, start - half - 1e-9) + 1;
+    const to = lastAtOrBefore(onsets, start + half);
+    return (to - from + 1) / PASSAGE_MOTION.rateWindowSec;
+  });
   return {
     starts: Float64Array.from(spans, (s) => s.start),
     ends: Float64Array.from(spans, (s) => s.end),
     loudness: loud,
     levels: [loud],
+    onsets,
+    rates,
   };
 }
 
@@ -78,6 +108,26 @@ function passageFall(time: number, end: number): number {
 const mix = createSpanMix(1);
 
 /**
+ * Gives the note rate of a player at a song time: the rate of the chord at or before the time,
+ * in a straight line to the rate of the next chord.
+ *
+ * @param passages The passages of the player.
+ * @param time The song time of the note layer.
+ * @returns The rate, in notes each second, or 0 with no notes.
+ */
+function rateAt(passages: Passages, time: number): number {
+  const { onsets, rates } = passages;
+  const i = lastAtOrBefore(onsets, time);
+  const rate = rates[Math.max(0, i)] ?? 0;
+  const start = onsets[i];
+  const next = onsets[i + 1];
+  if (start === undefined || next === undefined || next <= start) {
+    return rate;
+  }
+  return rate + ((rates[i + 1] ?? rate) - rate) * ((time - start) / (next - start));
+}
+
+/**
  * Gives the activity of a player at a song time (design 5.1). Where a passage fades out and the
  * next one rises, the loudness mixes the two passages by their envelopes ({@link spanMix}), so
  * that the size of the sway has no jump.
@@ -85,7 +135,7 @@ const mix = createSpanMix(1);
  * @param passages The passages of the player.
  * @param time The song time of the note layer.
  * @param out The activity to write. A new activity by default.
- * @returns `out`, with the weight and the loudness.
+ * @returns `out`, with the weight, the loudness, and how busy the player is.
  */
 export function activityAt(
   passages: Passages,
@@ -103,5 +153,7 @@ export function activityAt(
   );
   out.weight = mix.weight;
   out.loudness = mix.values[0] ?? 0;
+  const [slow, fast] = PASSAGE_MOTION.busyRate;
+  out.busy = out.weight * smoothstep((rateAt(passages, time) - slow) / (fast - slow));
   return out;
 }
