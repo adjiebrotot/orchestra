@@ -59,6 +59,7 @@ from build_lib import (  # noqa: E402
     tail_vertices,
     thicken_trunk,
     trim_balls,
+    turn_hooves,
 )
 
 P = mc.P
@@ -221,110 +222,6 @@ def turn_paws(body):
         log(
             f'paw {side}: turn {np.degrees(angle):.1f} deg ({k} steps), {int(move.sum())} vertices, '
             f'ring offset {shift}, largest gap of a turned ring vertex from its old place {gap:.4f}'
-        )
-    me.update()
-
-
-def turn_hooves(body):
-    """Turns each hoof rigidly about the rest forearm axis by whole steps of the closed arm ring at
-    x hoofRing (hoofTurn of the params, in steps of 360 / ring vertices degrees). The arm of the
-    source has no clean quad band at the wrist, so no ring pair of turn_paws() exists. The hoof
-    side is the part of the arm past the ring, found by a flood from the hoof tip that does not
-    cross the ring. The faces between the ring and the hoof side go, the hoof side turns, and
-    Bridge Edge Loops joins the ring to the turned edge again. The new faces take the UVs of their
-    vertices in the faces that went. The hoof, the ring, and the arm keep their form."""
-    rule = P.get('hoofTurn')
-    if not rule:
-        return
-    me = body.data
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        k = rule['steps'].get(side, 0)
-        if not k:
-            continue
-        bm = bmesh.new()
-        bm.from_mesh(me)
-        bm.verts.ensure_lookup_table()
-        uv = bm.loops.layers.uv.active
-        band_l = bm.faces.layers.int.get('band') or bm.faces.layers.int.new('band')
-        loops = limb_loops(bm, 'arm', sign)
-        ring = min(loops, key=lambda r: abs(r[0] - rule['ring']))
-        assert abs(ring[0] - rule['ring']) < 0.003, ring[0]
-        A = ring[1]
-        aset = set(A)
-        S = np.array([rings.body(v.co) for v in bm.verts])
-        tip = int(np.argmax(sign * S[:, 0]))
-        hoof, stack = {tip}, [tip]
-        while stack:
-            v = bm.verts[stack.pop()]
-            for e in v.link_edges:
-                w = e.other_vert(v).index
-                if w not in hoof and w not in aset:
-                    hoof.add(w)
-                    stack.append(w)
-        assert len(hoof) < 2000, len(hoof)
-        band = [
-            fc
-            for fc in bm.faces
-            if any(v.index in aset for v in fc.verts) and any(v.index in hoof for v in fc.verts)
-        ]
-        vuv = {}
-        for fc in band:
-            for l in fc.loops:
-                vuv.setdefault(l.vert.index, []).append(tuple(l[uv].uv))
-        seam = sum(1 for u in vuv.values() if np.ptp(np.array(u), axis=0).max() > 1e-4)
-        B = {v.index for fc in band for v in fc.verts if v.index in hoof}
-        bmesh.ops.delete(bm, geom=band, context='FACES_ONLY')
-        bm.verts.ensure_lookup_table()
-        angle = np.radians(k * 360.0 / len(A))
-        f, axis = ce.paw_axis(P['sourceJoints'], side)
-        R = ce.rotation(axis, angle)
-        for i in hoof:
-            p = (S[i] - f) @ R.T + f
-            bm.verts[i].co = Vector((p @ sa.TO_BODY).tolist())
-        edges = [
-            e
-            for e in bm.edges
-            if e.is_boundary
-            and (
-                (e.verts[0].index in aset and e.verts[1].index in aset)
-                or (e.verts[0].index in B and e.verts[1].index in B)
-            )
-        ]
-        res = bmesh.ops.bridge_loops(bm, edges=edges)
-        new = res['faces']
-        import itertools
-
-        for fc in new:
-            fc[band_l] = 1 if side == 'L' else 2
-            fc.smooth = False
-            # Each new face takes the UVs of the old band at its place, as the new quads of
-            # turn_paws() do: a corner on the ring keeps its UV, and a turned corner takes the UV
-            # of the old edge vertex that lay where it now lies. A vertex on a UV seam has two UVs,
-            # and the face takes the set with the shortest UV outline, so that it lies in one island.
-            opts = []
-            for l in fc.loops:
-                i_ = l.vert.index
-                if i_ in aset:
-                    opts.append(sorted(set(vuv[i_])))
-                else:
-                    p = rings.body(l.vert.co)
-                    b = min(B, key=lambda b_: np.linalg.norm(S[b_] - p))
-                    opts.append(sorted(set(vuv[b])))
-            best = min(
-                itertools.product(*opts),
-                key=lambda c: sum(
-                    np.hypot(c[m][0] - c[m - 1][0], c[m][1] - c[m - 1][1]) for m in range(len(c))
-                ),
-            )
-            for l, u in zip(fc.loops, best):
-                l[uv].uv = u
-        bm.normal_update()
-        bm.to_mesh(me)
-        bm.free()
-        log(
-            f'hoof {side}: turn {np.degrees(angle):.1f} deg ({k} steps of a ring of {len(A)}), '
-            f'{len(hoof)} vertices, {len(band)} faces go, {len(new)} new faces, '
-            f'{len(B)} edge vertices, {seam} band vertices on a UV seam'
         )
     me.update()
 
@@ -548,7 +445,7 @@ def main():
     subdivide(body)
     if not P.get('palmOnly'):
         turn_paws(body)
-        turn_hooves(body)
+        turn_hooves(body, limb_loops)
     point_edits(body)
     trim_balls(body)
     counts = sa.add_surface(body, 'elephant', CONFIG['texture'], eye_fans=False, config=CONFIG)

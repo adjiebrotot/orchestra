@@ -41,6 +41,7 @@ from build_lib import (  # noqa: E402
     color_map,
     ear_rows,
     facts,
+    fold_relax,
     lid_inside,
     log,
     loose_vertices,
@@ -56,6 +57,7 @@ from build_lib import (  # noqa: E402
     round_balls,
     set_body_points,
     smile,
+    tail_key,
     tail_vertices,
     thicken_trunk,
 )
@@ -274,50 +276,6 @@ def fold_faces(S, tris, rule):
     mid = Pt.mean(1)
     inside = (np.abs(mid[:, 0]) < rule['pawX']) & (mid[:, 1] > rule['footY'])
     return np.nonzero((dots.min(1) < np.cos(np.radians(rule['angle']))) & inside)[0]
-
-
-def fold_relax(body):
-    """The folds of the source surface: the FBX viewer shades them with the custom normals of the
-    file, but the app makes its normals from the form, so the faces of a small fold shade dark. Each
-    round moves each vertex of the fold triangles (fold_faces()) by `lam` times the mean of its edge
-    neighbors less its place, until no fold triangle is left or after `rounds` rounds, with the
-    total move of each vertex clipped to `clip` units. The loose parts stay."""
-    rule = P.get('foldRelax')
-    if not rule:
-        return
-    me = body.data
-    me.calc_loop_triangles()
-    loose = set(loose_vertices(me))
-    tris = np.array([t.vertices[:] for t in me.loop_triangles if t.vertices[0] not in loose])
-    S0 = body_points(me)
-    S = S0.copy()
-    nbr = [[] for _ in range(len(S))]
-    for e in me.edges:
-        a, b = e.vertices
-        nbr[a].append(b)
-        nbr[b].append(a)
-    first = len(fold_faces(S, tris, rule))
-    moved = set()
-    for k in range(rule['rounds']):
-        bad = fold_faces(S, tris, rule)
-        if not len(bad):
-            break
-        ids = sorted(set(tris[bad].ravel().tolist()) - loose)
-        moved |= set(ids)
-        mean = np.array([S[nbr[i]].mean(0) for i in ids])
-        S[ids] += rule['lam'] * (mean - S[ids])
-        d = S - S0
-        n = np.linalg.norm(d, axis=1)
-        over = n > rule['clip']
-        S[over] = S0[over] + d[over] * (rule['clip'] / n[over])[:, None]
-    left = fold_faces(S, tris, rule)
-    set_body_points(me, S)
-    n = np.linalg.norm(S - S0, axis=1)
-    log(
-        f'fold relax: {first} fold triangles before, {len(left)} after {k + 1} rounds; {len(moved)} vertices move, '
-        f'largest {n.max():.4f}, mean {n[list(moved)].mean() if moved else 0:.4f}; left at '
-        f'{np.round(S[tris[left]].mean(1), 3).tolist()}'
-    )
 
 
 def own_eyes(body):
@@ -793,50 +751,6 @@ def tail_rows(body, rig):
     )
 
 
-def tail_key(body, rig):
-    """The key `bind_tail`: lays the tail tube of the bind along the path of tailLay (relative to
-    the bind of the root of the middle line, which follows the hips), with the offsets of each
-    vertex from the line in the moving frames (tail.lay()). Each vertex moves by the smoothstep of
-    its place over the root ramp, then `smooth` Taubin rounds by the same share."""
-    import bind_edit as be
-
-    rule = P['tailLay']
-    line, ids, place = tail_line(body)
-    restore = be.pose_bind(body, rig)
-    Pb = be.bind_points(body) @ sa.TO_BODY.T
-    pb = rig.pose.bones['hips']
-    mat = np.array(pb.matrix @ rig.data.bones['hips'].matrix_local.inverted())
-    turn = sa.TO_BODY @ mat[:3, :3] @ sa.TO_BODY.T
-    root = (mat @ np.r_[line[0] @ sa.TO_BODY, 1.0])[:3] @ sa.TO_BODY.T
-    new, ls, lc = tl.lay(
-        body_points(body.data)[ids],
-        place[ids],
-        line,
-        turn,
-        root,
-        np.array(rule['path'], float),
-        np.radians(rule.get('roll', 0.0)),
-    )
-    share = tl.smoothstep(*rule['ramp'], place[ids])
-    out = Pb.copy()
-    out[ids] = Pb[ids] + share[:, None] * (new - Pb[ids])
-    if rule.get('smooth'):
-        rm = sa.rig_mesh_lib()
-        body.data.calc_loop_triangles()
-        tris = np.array([t.vertices[:] for t in body.data.loop_triangles])
-        out = rm['taubin'](out, tris, ids, share, rule['smooth'])
-    move = (out - Pb) @ sa.TO_BODY
-    count = be.add_bind_move(body, rig, move, 'bind_tail')
-    restore()
-    n = np.linalg.norm(out - Pb, axis=1)
-    T = out[ids]
-    log(
-        f'tail key: {count} vertices move, largest {n.max():.4f}; line {ls:.3f} long, path {lc:.3f}; '
-        f'root {np.round(root, 4).tolist()}; tube x {T[:, 0].min():.3f} to {T[:, 0].max():.3f}, '
-        f'y {T[:, 1].min():.4f} to {T[:, 1].max():.4f}, z {T[:, 2].min():.4f} to {T[:, 2].max():.4f}'
-    )
-
-
 def main():
     rest = sys.argv[sys.argv.index('--') + 1 :]
     out = os.path.abspath(rest[rest.index('--out') + 1])
@@ -845,7 +759,7 @@ def main():
     body.data.polygons.foreach_set('use_smooth', [False] * len(body.data.polygons))
     log('import', len(body.data.vertices), 'vertices', len(body.data.polygons), 'faces')
     subdivide(body)
-    fold_relax(body)
+    fold_relax(body, fold_faces)
     turn_paws(body)
     point_edits(body)
     counts = sa.add_surface(body, 'mouse', CONFIG['texture'], eye_fans=False, config=CONFIG)
@@ -880,7 +794,7 @@ def main():
     mouth_rim(body)
     belly_key(body, rig)
     if 'tailLay' in P:
-        tail_key(body, rig)
+        tail_key(body, rig, tail_line)
     if P.get('noseFur'):
         # The nose takes the color map of the source, with its painted nostrils, and the smooth
         # normals of the fur. The flat gloss faces in one dark color showed flat facets and no

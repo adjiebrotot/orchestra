@@ -54,6 +54,7 @@ from build_lib import (  # noqa: E402
     segments,
     set_body_points,
     smile,
+    tail_key,
     tail_vertices,
     thicken_trunk,
 )
@@ -902,50 +903,6 @@ def tail_rows(body, rig):
     )
 
 
-def tail_key(body, rig):
-    """The key `bind_tail`: lays the tail tube of the bind along the path of tailLay (relative to
-    the bind of the root of the middle line, which follows the hips), with the offsets of each
-    vertex from the line in the moving frames (tail.lay()). Each vertex moves by the smoothstep of
-    its place over the root ramp, then `smooth` Taubin rounds by the same share."""
-    import bind_edit as be
-
-    rule = P['tailLay']
-    line, ids, place = tail_line(body)
-    restore = be.pose_bind(body, rig)
-    Pb = be.bind_points(body) @ sa.TO_BODY.T
-    pb = rig.pose.bones['hips']
-    mat = np.array(pb.matrix @ rig.data.bones['hips'].matrix_local.inverted())
-    turn = sa.TO_BODY @ mat[:3, :3] @ sa.TO_BODY.T
-    root = (mat @ np.r_[line[0] @ sa.TO_BODY, 1.0])[:3] @ sa.TO_BODY.T
-    new, ls, lc = tl.lay(
-        body_points(body.data)[ids],
-        place[ids],
-        line,
-        turn,
-        root,
-        np.array(rule['path'], float),
-        np.radians(rule.get('roll', 0.0)),
-    )
-    share = tl.smoothstep(*rule['ramp'], place[ids])
-    out = Pb.copy()
-    out[ids] = Pb[ids] + share[:, None] * (new - Pb[ids])
-    if rule.get('smooth'):
-        rm = sa.rig_mesh_lib()
-        body.data.calc_loop_triangles()
-        tris = np.array([t.vertices[:] for t in body.data.loop_triangles])
-        out = rm['taubin'](out, tris, ids, share, rule['smooth'])
-    move = (out - Pb) @ sa.TO_BODY
-    count = be.add_bind_move(body, rig, move, 'bind_tail')
-    restore()
-    n = np.linalg.norm(out - Pb, axis=1)
-    T = out[ids]
-    log(
-        f'tail key: {count} vertices move, largest {n.max():.4f}; line {ls:.3f} long, path {lc:.3f}; '
-        f'root {np.round(root, 4).tolist()}; tube x {T[:, 0].min():.3f} to {T[:, 0].max():.3f}, '
-        f'y {T[:, 1].min():.4f} to {T[:, 1].max():.4f}, z {T[:, 2].min():.4f} to {T[:, 2].max():.4f}'
-    )
-
-
 def main():
     rest = sys.argv[sys.argv.index('--') + 1 :]
     out = os.path.abspath(rest[rest.index('--out') + 1])
@@ -987,7 +944,7 @@ def main():
     mouth_rim(body)
     belly_key(body, rig)
     if 'tailLay' in P:
-        tail_key(body, rig)
+        tail_key(body, rig, tail_line)
     if P.get('noseFur'):
         # The nose takes the color map of the source, with its painted nostrils, and the smooth
         # normals of the fur. The flat gloss faces in one dark color showed flat facets and no

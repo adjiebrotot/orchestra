@@ -19,6 +19,7 @@ import body_armature as sa
 import make_config as mc
 import redits as ce
 import rings
+import tail as tl
 
 P = mc.P
 ROOT = mc.ROOT
@@ -1881,3 +1882,195 @@ def own_eyes(body):
     eyes = sorted({v for f in faces for v in me.polygons[f].vertices})
     log('own eyes:', len(faces), 'faces,', len(eyes), 'vertices')
     return eyes
+
+
+def tail_key(body, rig, tail_line):
+    """The key `bind_tail`: lays the tail tube of the bind along the path of tailLay (relative to
+    the bind of the root of the middle line, which follows the hips), with the offsets of each
+    vertex from the line in the moving frames (tail.lay()). Each vertex moves by the smoothstep of
+    its place over the root ramp, then `smooth` Taubin rounds by the same share."""
+    import bind_edit as be
+
+    rule = P['tailLay']
+    line, ids, place = tail_line(body)
+    restore = be.pose_bind(body, rig)
+    Pb = be.bind_points(body) @ sa.TO_BODY.T
+    pb = rig.pose.bones['hips']
+    mat = np.array(pb.matrix @ rig.data.bones['hips'].matrix_local.inverted())
+    turn = sa.TO_BODY @ mat[:3, :3] @ sa.TO_BODY.T
+    root = (mat @ np.r_[line[0] @ sa.TO_BODY, 1.0])[:3] @ sa.TO_BODY.T
+    new, ls, lc = tl.lay(
+        body_points(body.data)[ids],
+        place[ids],
+        line,
+        turn,
+        root,
+        np.array(rule['path'], float),
+        np.radians(rule.get('roll', 0.0)),
+    )
+    share = tl.smoothstep(*rule['ramp'], place[ids])
+    out = Pb.copy()
+    out[ids] = Pb[ids] + share[:, None] * (new - Pb[ids])
+    if rule.get('smooth'):
+        rm = sa.rig_mesh_lib()
+        body.data.calc_loop_triangles()
+        tris = np.array([t.vertices[:] for t in body.data.loop_triangles])
+        out = rm['taubin'](out, tris, ids, share, rule['smooth'])
+    move = (out - Pb) @ sa.TO_BODY
+    count = be.add_bind_move(body, rig, move, 'bind_tail')
+    restore()
+    n = np.linalg.norm(out - Pb, axis=1)
+    T = out[ids]
+    log(
+        f'tail key: {count} vertices move, largest {n.max():.4f}; line {ls:.3f} long, path {lc:.3f}; '
+        f'root {np.round(root, 4).tolist()}; tube x {T[:, 0].min():.3f} to {T[:, 0].max():.3f}, '
+        f'y {T[:, 1].min():.4f} to {T[:, 1].max():.4f}, z {T[:, 2].min():.4f} to {T[:, 2].max():.4f}'
+    )
+
+
+def turn_hooves(body, limb_loops):
+    """Turns each hoof rigidly about the rest forearm axis by whole steps of the closed arm ring at
+    x hoofRing (hoofTurn of the params, in steps of 360 / ring vertices degrees). The arm of the
+    source has no clean quad band at the wrist, so no ring pair of turn_paws() exists. The hoof
+    side is the part of the arm past the ring, found by a flood from the hoof tip that does not
+    cross the ring. The faces between the ring and the hoof side go, the hoof side turns, and
+    Bridge Edge Loops joins the ring to the turned edge again. The new faces take the UVs of their
+    vertices in the faces that went. The hoof, the ring, and the arm keep their form."""
+    rule = P.get('hoofTurn')
+    if not rule:
+        return
+    me = body.data
+    for side, sign in (('L', 1.0), ('R', -1.0)):
+        k = rule['steps'].get(side, 0)
+        if not k:
+            continue
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bm.verts.ensure_lookup_table()
+        uv = bm.loops.layers.uv.active
+        band_l = bm.faces.layers.int.get('band') or bm.faces.layers.int.new('band')
+        loops = limb_loops(bm, 'arm', sign)
+        ring = min(loops, key=lambda r: abs(r[0] - rule['ring']))
+        assert abs(ring[0] - rule['ring']) < 0.003, ring[0]
+        A = ring[1]
+        aset = set(A)
+        S = np.array([rings.body(v.co) for v in bm.verts])
+        tip = int(np.argmax(sign * S[:, 0]))
+        hoof, stack = {tip}, [tip]
+        while stack:
+            v = bm.verts[stack.pop()]
+            for e in v.link_edges:
+                w = e.other_vert(v).index
+                if w not in hoof and w not in aset:
+                    hoof.add(w)
+                    stack.append(w)
+        assert len(hoof) < 2000, len(hoof)
+        band = [
+            fc
+            for fc in bm.faces
+            if any(v.index in aset for v in fc.verts) and any(v.index in hoof for v in fc.verts)
+        ]
+        vuv = {}
+        for fc in band:
+            for l in fc.loops:
+                vuv.setdefault(l.vert.index, []).append(tuple(l[uv].uv))
+        seam = sum(1 for u in vuv.values() if np.ptp(np.array(u), axis=0).max() > 1e-4)
+        B = {v.index for fc in band for v in fc.verts if v.index in hoof}
+        bmesh.ops.delete(bm, geom=band, context='FACES_ONLY')
+        bm.verts.ensure_lookup_table()
+        angle = np.radians(k * 360.0 / len(A))
+        f, axis = ce.paw_axis(P['sourceJoints'], side)
+        R = ce.rotation(axis, angle)
+        for i in hoof:
+            p = (S[i] - f) @ R.T + f
+            bm.verts[i].co = Vector((p @ sa.TO_BODY).tolist())
+        edges = [
+            e
+            for e in bm.edges
+            if e.is_boundary
+            and (
+                (e.verts[0].index in aset and e.verts[1].index in aset)
+                or (e.verts[0].index in B and e.verts[1].index in B)
+            )
+        ]
+        res = bmesh.ops.bridge_loops(bm, edges=edges)
+        new = res['faces']
+        import itertools
+
+        for fc in new:
+            fc[band_l] = 1 if side == 'L' else 2
+            fc.smooth = False
+            # Each new face takes the UVs of the old band at its place, as the new quads of
+            # turn_paws() do: a corner on the ring keeps its UV, and a turned corner takes the UV
+            # of the old edge vertex that lay where it now lies. A vertex on a UV seam has two UVs,
+            # and the face takes the set with the shortest UV outline, so that it lies in one island.
+            opts = []
+            for l in fc.loops:
+                i_ = l.vert.index
+                if i_ in aset:
+                    opts.append(sorted(set(vuv[i_])))
+                else:
+                    p = rings.body(l.vert.co)
+                    b = min(B, key=lambda b_: np.linalg.norm(S[b_] - p))
+                    opts.append(sorted(set(vuv[b])))
+            best = min(
+                itertools.product(*opts),
+                key=lambda c: sum(
+                    np.hypot(c[m][0] - c[m - 1][0], c[m][1] - c[m - 1][1]) for m in range(len(c))
+                ),
+            )
+            for l, u in zip(fc.loops, best):
+                l[uv].uv = u
+        bm.normal_update()
+        bm.to_mesh(me)
+        bm.free()
+        log(
+            f'hoof {side}: turn {np.degrees(angle):.1f} deg ({k} steps of a ring of {len(A)}), '
+            f'{len(hoof)} vertices, {len(band)} faces go, {len(new)} new faces, '
+            f'{len(B)} edge vertices, {seam} band vertices on a UV seam'
+        )
+    me.update()
+
+
+def fold_relax(body, fold_faces):
+    """The folds of the source surface: the FBX viewer shades them with the custom normals of the
+    file, but the app makes its normals from the form, so the faces of a small fold shade dark. Each
+    round moves each vertex of the fold triangles (fold_faces()) by `lam` times the mean of its edge
+    neighbors less its place, until no fold triangle is left or after `rounds` rounds, with the
+    total move of each vertex clipped to `clip` units. The loose parts stay."""
+    rule = P.get('foldRelax')
+    if not rule:
+        return
+    me = body.data
+    me.calc_loop_triangles()
+    loose = set(loose_vertices(me))
+    tris = np.array([t.vertices[:] for t in me.loop_triangles if t.vertices[0] not in loose])
+    S0 = body_points(me)
+    S = S0.copy()
+    nbr = [[] for _ in range(len(S))]
+    for e in me.edges:
+        a, b = e.vertices
+        nbr[a].append(b)
+        nbr[b].append(a)
+    first = len(fold_faces(S, tris, rule))
+    moved = set()
+    for k in range(rule['rounds']):
+        bad = fold_faces(S, tris, rule)
+        if not len(bad):
+            break
+        ids = sorted(set(tris[bad].ravel().tolist()) - loose)
+        moved |= set(ids)
+        mean = np.array([S[nbr[i]].mean(0) for i in ids])
+        S[ids] += rule['lam'] * (mean - S[ids])
+        d = S - S0
+        n = np.linalg.norm(d, axis=1)
+        over = n > rule['clip']
+        S[over] = S0[over] + d[over] * (rule['clip'] / n[over])[:, None]
+    left = fold_faces(S, tris, rule)
+    set_body_points(me, S)
+    n = np.linalg.norm(S - S0, axis=1)
+    log(
+        f'fold relax: {first} fold triangles before, {len(left)} after {k + 1} rounds; {len(moved)} vertices move, '
+        f'largest {n.max():.4f}, mean {n[list(moved)].mean() if moved else 0:.4f}; left at '
+        f'{np.round(S[tris[left]].mean(1), 3).tolist()}'
+    )

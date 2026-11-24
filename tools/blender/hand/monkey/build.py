@@ -42,6 +42,7 @@ from build_lib import (  # noqa: E402
     drop_small,
     ear_rows,
     facts,
+    fold_relax,
     leg_rows,
     lid_frames,
     lids,
@@ -56,7 +57,6 @@ from build_lib import (  # noqa: E402
     relax,
     remove_balls,
     round_lids,
-    set_body_points,
     tail_vertices,
     thicken_trunk,
     trim_balls,
@@ -115,50 +115,6 @@ def fold_faces(S, tris, rule):
     inside = (np.abs(mid[:, 0]) < rule['pawX']) & (mid[:, 1] > rule['footY'])
     inside &= mid[:, 1] < rule.get('headY', np.inf)
     return np.nonzero((dots.min(1) < np.cos(np.radians(rule['angle']))) & inside)[0]
-
-
-def fold_relax(body):
-    """The folds of the source surface: the FBX viewer shades them with the custom normals of the
-    file, but the app makes its normals from the form, so the faces of a small fold shade dark. Each
-    round moves each vertex of the fold triangles (fold_faces()) by `lam` times the mean of its edge
-    neighbors less its place, until no fold triangle is left or after `rounds` rounds, with the
-    total move of each vertex clipped to `clip` units. The loose parts stay."""
-    rule = P.get('foldRelax')
-    if not rule:
-        return
-    me = body.data
-    me.calc_loop_triangles()
-    loose = set(loose_vertices(me))
-    tris = np.array([t.vertices[:] for t in me.loop_triangles if t.vertices[0] not in loose])
-    S0 = body_points(me)
-    S = S0.copy()
-    nbr = [[] for _ in range(len(S))]
-    for e in me.edges:
-        a, b = e.vertices
-        nbr[a].append(b)
-        nbr[b].append(a)
-    first = len(fold_faces(S, tris, rule))
-    moved = set()
-    for k in range(rule['rounds']):
-        bad = fold_faces(S, tris, rule)
-        if not len(bad):
-            break
-        ids = sorted(set(tris[bad].ravel().tolist()) - loose)
-        moved |= set(ids)
-        mean = np.array([S[nbr[i]].mean(0) for i in ids])
-        S[ids] += rule['lam'] * (mean - S[ids])
-        d = S - S0
-        n = np.linalg.norm(d, axis=1)
-        over = n > rule['clip']
-        S[over] = S0[over] + d[over] * (rule['clip'] / n[over])[:, None]
-    left = fold_faces(S, tris, rule)
-    set_body_points(me, S)
-    n = np.linalg.norm(S - S0, axis=1)
-    log(
-        f'fold relax: {first} fold triangles before, {len(left)} after {k + 1} rounds; {len(moved)} vertices move, '
-        f'largest {n.max():.4f}, mean {n[list(moved)].mean() if moved else 0:.4f}; left at '
-        f'{np.round(S[tris[left]].mean(1), 3).tolist()}'
-    )
 
 
 def turn_paws(body):
@@ -436,7 +392,7 @@ def main():
     log('import', len(body.data.vertices), 'vertices', len(body.data.polygons), 'faces')
     drop_small(body)
     subdivide(body)
-    fold_relax(body)
+    fold_relax(body, fold_faces)
     turn_paws(body)
     point_edits(body)
     trim_balls(body)
