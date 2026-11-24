@@ -590,11 +590,6 @@ def lids(body):
     log(f'lids: {len(gone)} back ball faces go, {len(new_verts)} lid vertices; {report}')
 
 
-def rest_err(rig, where):
-    m = np.array(rig.data.bones['thigh_L'].matrix_local)[:3, :3]
-    log('rest err thigh_L', where, f'{np.abs(m.T @ m - np.eye(3)).max():.2e}')
-
-
 def main():
     rest = sys.argv[sys.argv.index('--') + 1 :]
     out = os.path.abspath(rest[rest.index('--out') + 1])
