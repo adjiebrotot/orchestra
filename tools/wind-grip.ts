@@ -46,7 +46,9 @@
  * such as the valve casings of a trumpet or the brace of a trombone slide, else the tube of the
  * woodwind from its mouthpiece. The percussionist holds the clip of the triangle in its left paw
  * and the beater in its right paw. The tube of a mallet is its shaft, from its butt end to the
- * middle of its head (`docs/reference/percussion-technique.md` 1).
+ * middle of its head (`docs/reference/percussion-technique.md` 1). Two bowed roles have a grip
+ * too: `violinist` (rabbit) and `fox-bow` (red fox) measure the left paw on the neck and the right
+ * paw on the bow stick.
  *
  * Usage: pnpm wind-grip <role>... [--demo <id>]... [--every <n>] [--set <changes>] [--lines]
  *

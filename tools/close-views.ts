@@ -1,3 +1,14 @@
+/**
+ * Renders the close views of the animals (`pnpm close-views`, `docs/agents/commands.md`). The
+ * role views show the gallery, with no hall and no post effects. The modes: `batch` writes the
+ * image set of a round, `play` shows a demo from a chosen camera or seat, and `audit` writes 2x
+ * crops of the arm seams. With `play`, `--quality <tier>` pins the setting "Quality", because the
+ * automatic tier can drop during a capture.
+ *
+ * The mode `parts` frames the posed mesh of each part of `BODY_PARTS`. Its default moments are two
+ * play moments, the rest, `lift50`, and `stand`. A view with the name `-cut` cuts away all that is
+ * nearer to the camera than the paw. A run of all 23 roles takes about 3 minutes and 2.5 GB.
+ */
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, realpathSync } from 'node:fs';
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
