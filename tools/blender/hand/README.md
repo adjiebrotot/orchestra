@@ -75,9 +75,13 @@ files of this folder are shared:
 | `rings.py` | The edge loops and the quad bands around a limb |
 | `tail.py` | The tail tube of the badger, the bear, the beaver, the cat, the mouse, and the panda |
 
-Each `build.py` imports from `build_lib.py` only the steps that it runs. A step that differs in
-code between chains stays in each `build.py`, for example `lids()`, `own_eyes()`, `turn_paws()`,
-and `exact_rows()`. A shared step that calls such a step takes it as an argument: `lower_lids()`
+Each `build.py` imports from `build_lib.py` only the steps that it runs. When a step has more than
+one body, `build_lib.py` holds the body of the largest group of chains, and each other chain keeps
+its own body in its `build.py`, for example `lids()`, `own_eyes()`, and `point_edits()`. Some
+steps stay in each `build.py`, for example `turn_paws()` and `exact_rows()`, because their group
+bodies call a step that differs in the group. A shared function of `build_lib.py` calls only
+functions of `build_lib.py` that each chain of its group imports. When a shared step calls a step
+that differs between the chains of its group, it takes that step as an argument: `lower_lids()`
 and `round_lids()` take `lid_frames()`. A small value that differs between chains comes from
 `params.json`, for example `smallPart` (the vertex count below which a loose part is small) and
 `ballVerts`. Fix a shared step once, and run `pnpm hand-chain --all --check`: the check shows
