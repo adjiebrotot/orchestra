@@ -18,7 +18,7 @@ import type { BodyName } from '../src/models/body.ts';
 import type { Body } from '../src/models/body-format.ts';
 import { ROOT } from './ref-tree.ts';
 import { trackChild, trackFolder } from './stop-cleanup.ts';
-import { ANIMALS, glbBody, bodyModule } from './body-module.ts';
+import { ANIMALS, glbBody, bodyModule, bodyUvsModule } from './body-module.ts';
 import type { AnimalEntry } from './body-module.ts';
 
 /** The paths of the working tree that the copy holds as files. */
@@ -186,6 +186,11 @@ interface GlbModule {
   readonly body: Body;
   /** The text of the module, before the formatter of the repository. */
   readonly text: string;
+  /**
+   * The text of the module of the texture points of the body (`bodyUvsModule()`, design 7.2),
+   * before the formatter, or `null` for a body with no color map.
+   */
+  readonly uvsText: string | null;
 }
 
 /**
@@ -197,7 +202,7 @@ interface GlbModule {
  * @param bytes The bytes of the file.
  * @param settings The settings of the export: by default the entry of the animal in `ANIMALS`
  *   with the file ({@link glbSettings}).
- * @returns The body and the text of its module.
+ * @returns The body, the text of its module, and the text of the module of its texture points.
  */
 export function glbModule(
   animal: string,
@@ -205,8 +210,12 @@ export function glbModule(
   bytes: Uint8Array,
   settings: AnimalEntry = glbSettings(animal, file),
 ): GlbModule {
-  const { body } = glbBody(bytes, settings.glb ?? '', settings);
-  return { body, text: bodyModule(animal, settings.constant, body) };
+  const { body, uvPoints } = glbBody(bytes, settings.glb ?? '', settings);
+  return {
+    body,
+    text: bodyModule(animal, settings.constant, body),
+    uvsText: uvPoints === null ? null : bodyUvsModule(animal, settings.constant, uvPoints),
+  };
 }
 
 /**
@@ -216,7 +225,7 @@ export function glbModule(
  * and `demos/`. The copy is also an empty git repository, as the probe tree of
  * `withProbeTree()` of `tools/ref-tree.ts` is, so that a git command of a tool works there, such as
  * `probeCacheDir()`. The caches and the times that a tool writes there go away with the folder.
- * Its module of the animal is the export of the file. The folder goes away at the end, also after a failure. After a stop (INT or TERM), `tools/stop-cleanup.ts`
+ * Its module of the animal and the module of its texture points are the export of the file. The folder goes away at the end, also after a failure. After a stop (INT or TERM), `tools/stop-cleanup.ts`
  * stops the children of {@link runTool} first, then removes the folder.
  *
  * @param animal The animal of `ANIMALS`.
@@ -235,7 +244,7 @@ export async function withGlbBody<T>(
   parent: string = tmpdir(),
   settings: AnimalEntry = glbSettings(animal, file),
 ): Promise<T> {
-  const { text } = glbModule(animal, file, new Uint8Array(await readFile(file)), settings);
+  const { text, uvsText } = glbModule(animal, file, new Uint8Array(await readFile(file)), settings);
   const dir = mkdtempSync(join(parent, 'glb-swap-'));
   const release = trackFolder(dir);
   try {
@@ -248,6 +257,9 @@ export async function withGlbBody<T>(
     }
     execFileSync('git', ['init', '--quiet'], { cwd: dir, stdio: 'ignore' });
     await writeFile(join(dir, 'src', 'models', 'bodies', `${animal}.ts`), text);
+    if (uvsText !== null) {
+      await writeFile(join(dir, 'src', 'models', 'bodies', `${animal}-uvs.ts`), uvsText);
+    }
     return await work(dir);
   } finally {
     await rm(dir, { recursive: true, force: true });

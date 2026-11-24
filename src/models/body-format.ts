@@ -420,19 +420,19 @@ export interface BodyLids {
 /**
  * The color map of a body (design 4.5): an image of the fur, and the texture point of each
  * corner of the fur triangles. The pure core holds only the path and the points. The scene loads
- * the image after the first frame (`scene/body-texture.ts`), and the body shows the colors of its
- * faces until then.
+ * the image and the points after the first frame (`scene/body-texture.ts`, design 7.2), and the
+ * body shows the colors of its faces until then.
  */
 export interface BodyTexture {
   /** The web copy of the color map, relative to the repository. */
   readonly file: string;
   /**
    * The packed code of the corners ({@link PackedBodyUvs.corners}): the triangles with a
-   * texture, and the point of each corner among the points of its vertex.
+   * texture, and the point of each corner among the points of its vertex. The new points
+   * ({@link PackedBodyUvs.points}) are in the module of the points of the body
+   * (`bodies/<name>-uvs.ts`), which the scene loads after the first frame (design 7.2).
    */
   readonly corners: string;
-  /** The packed new texture points ({@link PackedBodyUvs.points}). */
-  readonly points: string;
   /**
    * The web copy of the color map of each other palette of the faces ({@link Body.palettes}),
    * relative to the repository, such as the map of the tan fox. A species with a palette that has

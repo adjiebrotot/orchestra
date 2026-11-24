@@ -8,7 +8,8 @@
 #   1. make_config.py writes tools/mesh-rigs/simple/<species>-tripo.json.
 #   2. build.py writes assets/models/<species>/tripo-hand/<species>.blend in headless Blender.
 #   3. tools/blender/export_rig.py (pnpm rig-export) writes <species>.rig.glb and <species>.rig.json.
-#   4. tools/body-module.ts writes src/models/bodies/<species>.ts and src/models/body-heights.ts.
+#   4. tools/body-module.ts writes src/models/bodies/<species>.ts, the module of its texture points
+#      src/models/bodies/<species>-uvs.ts, and src/models/body-heights.ts.
 #   5. With --build, pnpm build builds the app.
 #
 # The logs go into scratch/hand/<species>/. Blender comes from the variable BLENDER, or from the
@@ -21,8 +22,8 @@
 # of the working tree into scratch/chain-check/tree/, removes the outputs there, and runs the steps
 # 1 to 4 there. Then it compares the SHA-256 of each output with the file of HEAD, and prints one
 # line for each file: `same`, `DIFF`, `NEW` (no file in HEAD), or `GONE` (no output for a file of
-# HEAD). It compares the rig config, the rig file, its summary, the body module, and the band faces
-# of a chain that writes them. It does not compare the .blend, because each run writes it with
+# HEAD). It compares the rig config, the rig file, its summary, the body module, the module of its
+# texture points, and the band faces of a chain that writes them. It does not compare the .blend, because each run writes it with
 # other bytes. A step fault prints `FAIL <species>`, and the check goes on with the next species.
 # The logs go into scratch/chain-check/<species>/. After a fault, the copy stays for a look, and
 # the next run removes it.
@@ -140,10 +141,10 @@ for s in "${species[@]}"; do
   mkdir -p "$out"
   rig="assets/models/$s/tripo-hand/$s"
   outputs=("tools/mesh-rigs/simple/$s-tripo.json" "$rig.rig.glb" "$rig.rig.json"
-    "src/models/bodies/$s.ts" "${rig}-bands.json")
-  # A compared file must come from this run, so the copies of HEAD go first. The body module
-  # stays, because tools/body-module.ts imports the module of each body, and it writes the module
-  # each time that the step passes.
+    "src/models/bodies/$s.ts" "src/models/bodies/$s-uvs.ts" "${rig}-bands.json")
+  # A compared file must come from this run, so the copies of HEAD go first. The body module and
+  # the module of its texture points stay, because tools/body-module.ts imports the modules of each
+  # body, and it writes them each time that the step passes.
   for file in "${outputs[@]:#src/*}"; do
     rm -f "$tree/$file"
   done

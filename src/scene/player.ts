@@ -45,6 +45,7 @@ import type { BodyPose, BodyRig, WritableBoneOffsets } from '../models/body-rig.
 import type { Skeleton as PlayerSkeleton } from '../models/rig.ts';
 import type { AnimalPose, ScenePose } from '../pose/types.ts';
 import { bodyMapMaterial } from './body-texture.ts';
+import { fillUvsOnLoad } from './body-uvs.ts';
 import { eyeLightMaterial } from './eye-light.ts';
 import { createGeometry } from './geometry.ts';
 import { createDepthGeometry, shareCorners } from './shared-corners.ts';
@@ -57,8 +58,9 @@ import type { StringBands } from './harp-strings.ts';
  * targets, and the instrument on the bones of the player. The colors of the body hold its
  * baked occlusion, so the geometry adds none. The body gets its smooth normals, with their changes
  * for the corrective shapes as morph normals (design 4.5). The instrument keeps the crease normals
- * of its finishes. A body with a color map gets its texture points as the attribute `uv1`. All
- * players of one model share the geometry.
+ * of its finishes. A body with a color map gets its texture points as the attribute `uv1`, when
+ * they load after the first frame (`fillUvsOnLoad()`, design 7.2). All players of one model share
+ * the geometry.
  *
  * @param model The player model of `models/`.
  * @returns The geometry. Its skin indices point at the bones of {@link createPlayerMesh}.
@@ -105,6 +107,11 @@ function* createPlayerGeometrySteps(model: PlayerModel): Steps<BufferGeometry> {
     createDepthGeometry(geometry);
     yield;
     shareCorners(geometry);
+  }
+  if (render.texture && !render.texture.loaded) {
+    // The texture points of the body load after the first frame (design 7.2). Until then, `uv1`
+    // holds the number of the point of each corner, which shares the same corners.
+    fillUvsOnLoad(geometry, model.bodyRig.body, model.mesh.bones.length);
   }
   return geometry;
 }
@@ -420,10 +427,11 @@ export function createPlayerMesh(
   const own = movesCorners(model) ? ownGeometry(geometry) : geometry;
   const { body } = model.bodyRig;
   const file = model.bodyMap;
+  const texture = body.texture;
   const mapped =
-    file === null
+    file === null || !texture
       ? materials
-      : materials.map((shared) => bodyMapMaterial(shared, file, body.texture?.file));
+      : materials.map((shared) => bodyMapMaterial(shared, file, texture));
   const mesh = createBodyMesh(
     model,
     model.bodyRig,

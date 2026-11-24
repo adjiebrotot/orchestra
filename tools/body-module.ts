@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -2770,6 +2770,11 @@ function clipHead(
 /** The output of the export of a body. */
 interface Export {
   readonly body: Body;
+  /**
+   * The packed new texture points of a body with a color map (`PackedBodyUvs.points`), for the
+   * module of the points of the body ({@link bodyUvsModule}), or `null` for a body with none.
+   */
+  readonly uvPoints: string | null;
   /** The weights of the corrective shapes in the pose of the sheet, for the report. */
   readonly sheetWeights: readonly number[];
   /**
@@ -3133,6 +3138,7 @@ export function glbBody(bytes: Uint8Array, source: string, entry: AnimalEntry): 
     body = { ...body, benchDepth: round(frame.bench.ahead + frame.bench.behind) };
   }
   const texture = glb.json.asset?.extras?.texture;
+  let uvPoints: string | null = null;
   if (texture !== undefined) {
     const uvs = withoutEyes.faces.map((face) => face.uvs ?? null);
     if (!uvs.some((face) => face !== null)) {
@@ -3145,7 +3151,9 @@ export function glbBody(bytes: Uint8Array, source: string, entry: AnimalEntry): 
         throw new Error(`The color map ${file} of a palette is no file of the repository.`);
       }
     }
-    let textured: BodyTexture = { file: texture, ...packBodyUvs(uvs, packed) };
+    const split = packBodyUvs(uvs, packed);
+    uvPoints = split.points;
+    let textured: BodyTexture = { file: texture, corners: split.corners };
     if (maps) {
       textured = { ...textured, palettes: maps };
     }
@@ -3160,6 +3168,7 @@ export function glbBody(bytes: Uint8Array, source: string, entry: AnimalEntry): 
   }
   return {
     body,
+    uvPoints,
     sheetWeights: sheet.weights,
     eyeShifts,
     eyePushes,
@@ -3641,12 +3650,50 @@ export function bodyModule(animal: string, constant: string, body: Body): string
 }
 
 /**
- * Writes the module of a body, in the form of the formatter of the repository (design 9.5).
+ * Writes the TypeScript module of the texture points of a body (design 7.2): the new points of
+ * its color map, which the scene loads after the first frame.
+ *
+ * @param animal The id of the animal.
+ * @param constant The name of the constant of the body. The points take it with `_UVS`.
+ * @param points The packed new points (`PackedBodyUvs.points`).
+ * @returns The source text.
+ */
+export function bodyUvsModule(animal: string, constant: string, points: string): string {
+  return [
+    '// SPDX-License-Identifier: CC-BY-NC-4.0',
+    '',
+    '/**',
+    ` * The texture points of the body of the animal \`${animal}\` (design 4.5, 7.2): the packed`,
+    ' * new points of its color map (`PackedBodyUvs.points`). The scene loads this module after the',
+    ` * first frame. The command \`pnpm body-module ${animal}\` writes this file. Do not change it by`,
+    ' * hand.',
+    ' */',
+    `export const ${constant}_UVS = ${JSON.stringify(points)};`,
+    '',
+  ].join('\n');
+}
+
+/**
+ * Gives the path of the module of the texture points of a body: `<animal>-uvs.ts` beside the
+ * module of the body.
+ *
+ * @param out The path of the module of the body.
+ * @returns The path of the module of the points.
+ */
+export function bodyUvsPath(out: string): string {
+  return out.replace(/\.ts$/, '-uvs.ts');
+}
+
+/**
+ * Writes the module of a body and the module of its texture points ({@link bodyUvsModule}), in
+ * the form of the formatter of the repository (design 9.5). For a body with no color map, it
+ * removes an old module of points.
  *
  * @param out The path of the module.
  * @param animal The id of the animal.
  * @param constant The name of the constant.
  * @param body The body.
+ * @param uvPoints The packed new texture points, or `null` for a body with no color map.
  * @throws Error if the formatter fails.
  */
 export async function writeBodyModule(
@@ -3654,9 +3701,18 @@ export async function writeBodyModule(
   animal: string,
   constant: string,
   body: Body,
+  uvPoints: string | null,
 ): Promise<void> {
   await writeFile(out, bodyModule(animal, constant, body));
-  const format = spawnSync(join(ROOT, 'node_modules', '.bin', 'oxfmt'), [out], {
+  const files = [out];
+  const uvsOut = bodyUvsPath(out);
+  if (uvPoints === null) {
+    await rm(uvsOut, { force: true });
+  } else {
+    await writeFile(uvsOut, bodyUvsModule(animal, constant, uvPoints));
+    files.push(uvsOut);
+  }
+  const format = spawnSync(join(ROOT, 'node_modules', '.bin', 'oxfmt'), files, {
     stdio: 'inherit',
   });
   if (format.status !== 0) {
@@ -3857,7 +3913,7 @@ async function main(): Promise<void> {
 
   const file = bodyGlbPath(animal, settings);
   const source = relative(ROOT, file);
-  const { body, sheetWeights, eyeShifts, eyePushes } = glbBody(
+  const { body, uvPoints, sheetWeights, eyeShifts, eyePushes } = glbBody(
     await readBodyGlb(file, animal),
     source,
     settings,
@@ -3865,7 +3921,7 @@ async function main(): Promise<void> {
   checkBudget(animal, body);
   await mkdir(BODY_DIR, { recursive: true });
   const out = join(BODY_DIR, `${animal}.ts`);
-  await writeBodyModule(out, animal, settings.constant, body);
+  await writeBodyModule(out, animal, settings.constant, body, uvPoints);
   await writeBodyHeights({ animal, body });
   console.log(`Wrote ${relative(ROOT, out)} from ${source} (sha256 ${body.sha256.slice(0, 12)}).`);
   console.log(`Wrote ${relative(ROOT, HEIGHTS_MODULE)}.`);

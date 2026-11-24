@@ -9,7 +9,7 @@ tools/blender/hand/<species>/params.json + base-config.json
   ->  make_config.py (uv, python -I)    ->  tools/mesh-rigs/simple/<species>-tripo.json
   ->  build.py (headless Blender)       ->  assets/models/<species>/tripo-hand/<species>.blend
   ->  pnpm rig-export <species>         ->  <species>.rig.glb + <species>.rig.json
-  ->  pnpm body-module <species>        ->  src/models/bodies/<species>.ts + body-heights.ts
+  ->  pnpm body-module <species>        ->  src/models/bodies/<species>.ts + <species>-uvs.ts + body-heights.ts
 ```
 
 ## Run

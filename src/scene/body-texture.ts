@@ -1,6 +1,8 @@
 import { NoColorSpace, SRGBColorSpace, Texture } from 'three';
 import type { MeshStandardMaterial, WebGLProgramParametersWithUniforms } from 'three';
 
+import type { BodyTexture } from '../models/body-format.ts';
+import { loadBodyUvs } from './body-uvs.ts';
 import { addFurShading, createFurUniforms, furNormalScale } from './fur.ts';
 
 /**
@@ -146,16 +148,25 @@ function bodyMapOf(file: string, kind: BodyMapKind): BodyMap {
 
 /**
  * Loads the image of a map in the next animation frame, decodes it off the main thread at the
- * scale of the tier ({@link setBodyMapScale}), and turns the map on. A failed load leaves the
+ * scale of the tier ({@link setBodyMapScale}), and turns the map on when the texture points of
+ * its body are in the geometries too (`loadBodyUvs()`, design 7.2). A failed load leaves the
  * colors of the faces, or the normals of the mesh. An optional map with no file of the build ends
  * the load with no message.
  *
  * @param file The image, relative to the repository.
  * @param map The map.
+ * @param texture The color map of the body, whose texture points the map needs.
  */
-function startLoad(file: string, map: BodyMap): void {
+function startLoad(file: string, map: BodyMap, texture: BodyTexture): void {
   map.started = true;
   const scale = loadScale;
+  const image = async (url: () => Promise<string>): Promise<ImageBitmap> => {
+    const response = await fetch(await url());
+    if (!response.ok) {
+      throw new Error(`The map ${file} gave the status ${response.status}.`);
+    }
+    return decodeMap(await response.blob(), scale);
+  };
   const load = async (): Promise<void> => {
     const url = mapUrls()[`../../${file}`];
     if (!url) {
@@ -164,11 +175,7 @@ function startLoad(file: string, map: BodyMap): void {
       }
       throw new Error(`The map ${file} is not an asset of the build.`);
     }
-    const response = await fetch(await url());
-    if (!response.ok) {
-      throw new Error(`The map ${file} gave the status ${response.status}.`);
-    }
-    const bitmap = await decodeMap(await response.blob(), scale);
+    const [bitmap] = await Promise.all([image(url), loadBodyUvs(texture)]);
     map.texture.image = bitmap;
     map.texture.needsUpdate = true;
     map.on.value = 1;
@@ -185,8 +192,8 @@ function startLoad(file: string, map: BodyMap): void {
 }
 
 /**
- * Tells if each map whose load started has loaded or failed. The image tools wait for this
- * before a screenshot (`gallery/main.ts`).
+ * Tells if each map whose load started has loaded or failed, with the texture points of its
+ * body. The image tools wait for this before a screenshot (`gallery/main.ts`).
  *
  * @returns True when no load runs.
  */
@@ -235,19 +242,21 @@ function addBodyMap(shader: WebGLProgramParametersWithUniforms, on: { value: num
  * shared material with the map, made once for each shared material and image. The copy keeps the
  * shader patch of the shared material, and adds {@link addBodyMap} and the fur shading
  * (`addFurShading()`): the sheen, and the normal map beside the color map ({@link normalFileOf}),
- * when the build has it. Its first draw starts the load of each image, so the body shows the
- * colors of its faces and the normals of its mesh in the first frame and until the load ends.
+ * when the build has it. Its first draw starts the load of each image and of the texture points
+ * of the body, so the body shows the colors of its faces and the normals of its mesh in the first
+ * frame and until both loads end.
  *
  * @param shared The shared material (`createMaterials()`).
- * @param file The image, relative to the repository (`BodyTexture.file`).
- * @param normalOf The color map whose normal map the fur takes: the map of the body for a map of a
- *   palette (`BodyTexture.palettes`), because the UVs and the strands of both maps are the same.
+ * @param file The image, relative to the repository (`BodyTexture.file`, or a map of
+ *   `BodyTexture.palettes`).
+ * @param texture The color map of the body. The fur takes the normal map of its file, also for a
+ *   map of a palette, because the UVs and the strands of both maps are the same.
  * @returns The material.
  */
 export function bodyMapMaterial(
   shared: MeshStandardMaterial,
   file: string,
-  normalOf: string = file,
+  texture: BodyTexture,
 ): MeshStandardMaterial {
   let byFile = materials.get(shared);
   if (!byFile) {
@@ -257,7 +266,7 @@ export function bodyMapMaterial(
   let material = byFile.get(file);
   if (!material) {
     const map = bodyMapOf(file, 'color');
-    const normalFile = normalFileOf(normalOf);
+    const normalFile = normalFileOf(texture.file);
     const normalMap = bodyMapOf(normalFile, 'normal');
     const fur = createFurUniforms(normalMap.on);
     const copy = shared.clone();
@@ -272,10 +281,10 @@ export function bodyMapMaterial(
     copy.customProgramCacheKey = () => `${shared.customProgramCacheKey()} bodyMap fur`;
     copy.onBeforeRender = () => {
       if (!map.started) {
-        startLoad(file, map);
+        startLoad(file, map, texture);
       }
       if (!normalMap.started) {
-        startLoad(normalFile, normalMap);
+        startLoad(normalFile, normalMap, texture);
       }
     };
     byFile.set(file, copy);

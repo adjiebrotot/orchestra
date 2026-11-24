@@ -40,6 +40,7 @@ import type { Recast } from '../src/pose/test-scene.ts';
 import { chromiumArgs } from './chromium-args.ts';
 import { startCinematic } from './cinematic-mode.ts';
 import { findRole } from './fold-probe.ts';
+import { bodyUvsPath } from './body-module.ts';
 import { glbModule, speciesAnimal } from './glb-swap.ts';
 import { setHolds } from './hold-sets.ts';
 import { patchedDemo } from './patch-demos.ts';
@@ -1363,8 +1364,15 @@ export function closeViewsArgs(args: readonly string[]): CloseViewsArgs | null {
  * for the play frames (`--set`).
  */
 interface SiteVariant {
-  /** The module of the body of the GLB file: its path and its text, or `null`. */
-  readonly body: { readonly path: string; readonly text: string } | null;
+  /**
+   * The module of the body of the GLB file: its path, its text, and the text of the module of its
+   * texture points (`bodyUvsPath()`), or `null`.
+   */
+  readonly body: {
+    readonly path: string;
+    readonly text: string;
+    readonly uvsText: string | null;
+  } | null;
   /**
    * The hold changes of each `--set`, or `null` for none. With more than one, the page applies
    * the changes of the query `holds`, an index in the list ({@link HOLDS_QUERY}).
@@ -1426,10 +1434,10 @@ async function siteVariant(args: CloseViewsArgs, check: boolean): Promise<SiteVa
   if (!args.glb || !animal) {
     return { body: null, holds: holds === null ? null : [holds], entry: GALLERY_ENTRY };
   }
-  const { text } = glbModule(animal, args.glb, new Uint8Array(await readFile(args.glb)));
+  const { text, uvsText } = glbModule(animal, args.glb, new Uint8Array(await readFile(args.glb)));
   console.log(`The ${species} of the working tree takes the body of ${args.glb}.`);
   return {
-    body: { path: join(ROOT, 'src', 'models', 'bodies', `${animal}.ts`), text },
+    body: { path: join(ROOT, 'src', 'models', 'bodies', `${animal}.ts`), text, uvsText },
     holds: holds === null ? null : [holds],
     entry: GALLERY_ENTRY,
   };
@@ -1489,6 +1497,10 @@ function variantPlugin(variant: SiteVariant): Plugin {
     load(id) {
       if (id === resolved) {
         return `import { setHolds } from ${JSON.stringify(holdSets)};\n${apply}`;
+      }
+      const uvsText = variant.body?.uvsText ?? null;
+      if (variant.body && uvsText !== null && id === bodyUvsPath(variant.body.path)) {
+        return uvsText;
       }
       return variant.body && id === variant.body.path ? variant.body.text : null;
     },

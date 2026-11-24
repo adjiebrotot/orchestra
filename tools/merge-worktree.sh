@@ -109,15 +109,24 @@ dirty_files() {
   git status --porcelain --untracked-files=no | cut -c4-
 }
 
-# Writes the named body modules (each one a path of src/models/bodies/) and the heights module
-# again in the target. Returns the status of tools/regen-bodies.sh.
+# Writes the named body modules (each one a path of src/models/bodies/, a body module or the
+# module of its texture points) and the heights module again in the target. Returns the status of
+# tools/regen-bodies.sh.
 regen_modules() {
-  local animals=(--heights) path
+  local animals=(--heights) path animal seen=' '
   if [ $# -gt 0 ]; then
     animals=()
   fi
   for path in "$@"; do
-    animals+=("$(basename "$path" .ts)")
+    animal=$(basename "$path" .ts)
+    animal=${animal%-uvs}
+    case $seen in
+      *" $animal "*) ;;
+      *)
+        animals+=("$animal")
+        seen="$seen$animal "
+        ;;
+    esac
   done
   "$SCRIPT_DIR/regen-bodies.sh" "${animals[@]}"
 }

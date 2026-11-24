@@ -120,17 +120,20 @@ const DEV_LOOK_OVERRIDE: Plugin = {
 };
 
 /**
- * The plugin that gives the browser code an empty record in place of `src/models/bodies.ts`
- * (design 7.2), in the dev server and in the build. Thus no page holds a body in its first
- * download: the app loads the bodies of a piece, and the gallery loads all bodies, each module as
- * a chunk of its own (`loadBodies()` of `src/app/body-loads.ts`). The tests of Vitest keep
- * the module, as the tools in Node do.
+ * The plugin that gives the browser code empty records in place of `src/models/bodies.ts`
+ * (design 7.2), in the dev server and in the build. Thus no page holds a body or its texture
+ * points in its first download: the app loads the bodies of a piece, and the gallery loads all
+ * bodies, each module as a chunk of its own (`loadBodies()` of `src/app/body-loads.ts`). The
+ * scene loads the texture points of a body after the first frame (`loadBodyUvs()` of
+ * `src/scene/body-uvs.ts`). The tests of Vitest keep the module, as the tools in Node do.
  */
 const BROWSER_BODIES: Plugin = {
   name: 'pawchestra:browser-bodies',
   apply: (_config, { mode }) => mode !== 'test',
   load(id) {
-    return id.endsWith('/src/models/bodies.ts') ? 'export const BODIES = {};' : null;
+    return id.endsWith('/src/models/bodies.ts')
+      ? 'export const BODIES = {}; export const BODY_UVS = {};'
+      : null;
   },
 };
 

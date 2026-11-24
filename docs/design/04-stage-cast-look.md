@@ -197,7 +197,7 @@ of `src/models/bodies/`, and the tools make them from the meshes:
 ```text
 source FBX + chain (tools/blender/hand/<a>/)  ->  build.py (headless Blender)  ->  <a>.blend
   ->  pnpm rig-export <a> (headless Blender)  ->  <a>.rig.glb
-  ->  pnpm body-module <a> (no Blender)  ->  src/models/bodies/<a>.ts (the app reads only this)
+  ->  pnpm body-module <a> (no Blender)  ->  src/models/bodies/<a>.ts and <a>-uvs.ts (the app reads only these)
 ```
 
 The simple route makes the `.blend` of a new body with one script ("Simple route"), and a person
@@ -497,7 +497,7 @@ source mesh  ->  edits by hand in Blender (loop edges, smoothed vertices)  ->  m
   ->  armature, weights, bind, and shape keys by hand (body_armature.py can start them)
   ->  eye objects (place_eyes() of tools/blender/body_eyes.py), or eye faces of the mesh
   ->  pnpm rig-export <s>  ->  <s>.rig.glb + <s>.rig.json (a text summary for diffs)
-  ->  pnpm body-module <s>  ->  src/models/bodies/<s>.ts
+  ->  pnpm body-module <s>  ->  src/models/bodies/<s>.ts and <s>-uvs.ts
 ```
 
 In a rig made by hand, the mesh of the `.blend` is the source of truth, and no tool makes it
@@ -1291,8 +1291,9 @@ The bodies smooth their fur, because their many small faces showed a crumpled pa
 under the hard key light.
 
 A body can show a color map of its fur in place of its face colors (`Body.texture`,
-such as the Tripo rabbit). The module holds the image path and the texture point of each fur corner.
-A player of such a body takes a copy of the shared material with the map
+such as the Tripo rabbit). The module holds the image path and the code of the texture point of
+each fur corner, and the module `<s>-uvs.ts` holds the points, which load after the first frame
+(7.2). A player of such a body takes a copy of the shared material with the map
 (`bodyMapMaterial()` of `scene/body-texture.ts`), and its geometry holds the points as `uv1`. The
 shader takes the texel in place of the vertex color of each corner with a point, so the light,
 the finish table, the fill, and the grade stay. The gloss nose, the whiskers, the bead eyes, and

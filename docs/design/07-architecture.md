@@ -29,7 +29,7 @@ first download                                lazy, after the first frame
 | `midi/` | Parse the bytes of a Standard MIDI File into tracks of events in ticks. Write a file from events (`writeSmf()` of `midi/smf.ts`). | yes | first download (the writer: the score code of the chunks `sheet` and `agent`, and the tests) |
 | `score/` | Apply the rules of section 3, and build the `Score` with `buildScore()` (3.2). | yes | first download |
 | `pose/` | `poseAt()` (5.1). | yes | first download |
-| `models/` | The species, the bodies, the instruments, and `layoutScene()`. | yes | first download; each body with the piece that casts it (7.2) |
+| `models/` | The species, the bodies, the instruments, and `layoutScene()`. | yes | first download; each body with the piece that casts it, and its texture points after the first frame (7.2) |
 | `shots/` | The camera shots of 5.6: `prepareShots()` and `cameraAt()`. | yes | first download |
 | `scene/` | Three.js: stage, lights, camera, quality tiers, poses applied to bones. | no | first download |
 | `audio/` | The `Player`, the Worker, and the worklet processor. | no (the block scheduler is pure) | lazy |
@@ -258,8 +258,8 @@ owner. A change that moves the size by more than 5 KB states the reason in its c
 
 `pnpm size` (`tools/size.ts`) sums the gzip sizes of `index.html`, the CSS, the entry chunk with
 its static imports and their assets, the MIDI file of the default demo (`DEFAULT_DEMO`, 8.2), and
-the chunks of the bodies that the default demo casts. It does not count the audio code, the SF3 files, the development pages, and the other demos. The
-app loads the audio code after the first frame, another demo when the user selects it, the
+the chunks of the bodies that the default demo casts. It does not count the audio code, the SF3 files, the development pages, the other demos, and the texture points of the bodies. The
+app loads the audio code and the texture points after the first frame, another demo when the user selects it, the
 note lights at their first use (2.8), the chunk `sheet` at the first use of the sheet music
 (11.6), the chunks of the library at the first show of "Library" or of "Discover", or at a `/m/`
 path (10.10), and
@@ -275,10 +275,11 @@ species before the load, so `pnpm body-module` writes these two values into
 `models/body-heights.ts`, and `species.ts` reads them from there.
 
 The pure core reads each body from a registry (`bodyOf()` of `models/body.ts`). In
-Node, the registry holds all bodies of `models/bodies.ts`, so the tools and the tests load
-nothing. The plugin `BROWSER_BODIES` of `vite.config.ts` gives the browser code an empty
-record in place of that module, in the dev server and in the build. The app and the gallery thus
-fill the registry with `loadBodies()`, which loads each module with `import()`.
+Node, the registry holds all bodies and all texture points of `models/bodies.ts`, so the tools
+and the tests load nothing. The plugin `BROWSER_BODIES` of `vite.config.ts` gives the browser
+code empty records in place of that module, in the dev server and in the build. The app and the
+gallery thus fill the registry with `loadBodies()`, which loads each module with `import()`, and
+the scene adds the texture points (`addBodyUvs()`).
 
 ```typescript
 /** Loads the body modules that are not loaded. All bodies when no names are given. */
@@ -291,15 +292,27 @@ Each packed mesh has a gzip budget (`bodyBudget()` of `tools/body-budgets.ts`, 4
 bodies of the default demo count against the limit. `pnpm body-module` stops above the budget. `packBodyMesh()` writes one stream for
 each kind of number, so that gzip finds the repeats.
 
-The texture points of a body with a color map (4.5) are in its module, so they count. An atlas of
-Tripo has about two points for each vertex, so `packBodyUvs()` predicts each new point from two
-known corners of its triangle and the places of the vertices, as the parallelogram rule of a mesh
-codec does, and writes only the miss. The image itself is not in the first download: the first
-draw of the body starts its load in the next animation frame, from a lazy URL chunk of Vite
+The color map of a body (4.5) is not in the first download. The first draw of the body starts
+the load of its image in the next animation frame, from a lazy URL chunk of Vite
 (`import.meta.glob` of `scene/body-texture.ts`), and `createImageBitmap()` decodes it off the
 main thread. Its size is the smallest that shows the fur strands in a close view at a device
 pixel ratio of 2. The normal map of the fur (`<name>-normal.webp`) loads in the same way and in
 the same frame.
+
+The texture points of the map load at the same time. `packBodyUvs()` writes two parts. An atlas
+of Tripo has about two points for each vertex, so the code of the corners (`BodyTexture.corners`)
+gives the place of the point of each corner among the points of its vertex. The new points
+predict each value from two known corners of the triangle and the places of the vertices, as the
+parallelogram rule of a mesh codec does, and hold only the miss. The new points are about 80 % of
+the gzip size, and they go into a module of their own (`bodies/<name>-uvs.ts`), a lazy chunk that
+`loadBodyUvs()` of `scene/body-uvs.ts` loads. Only the code of the corners stays in the body
+module. Before the points load, `uv1` of a player geometry holds the number of the point of each
+corner (`PlayerTexture.loaded`). Two corners have the same number exactly when they have the same
+point, so `shareCorners()` makes the same vertices and the same index as with the points, and the
+geometry needs no new build. When the points come in, a task reads them, and a later task writes
+the point of each vertex into each waiting geometry (`fillUvsOnLoad()`). A map turns on only
+after its image and the points of its body are in, so no frame shows a map with the numbers in
+place of the points.
 
 `index.html` preloads the file of the default demo with a low priority when the hash names no
 demo and the path is no link `/m/<id>` (10.3), so that the score build does not wait for a fetch after the scripts. The preload starts

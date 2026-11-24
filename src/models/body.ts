@@ -15,7 +15,7 @@ import {
   unpackBodyUvCorners,
   unpackBodyUvs,
 } from './body-format.ts';
-import type { Body, BodyPalette } from './body-format.ts';
+import type { Body, BodyPalette, BodyTexture } from './body-format.ts';
 import { bodyCornerColorsSteps, bodyNormals } from './body-normals.ts';
 import {
   NO_OFFSETS,
@@ -26,7 +26,7 @@ import {
   unpackedBodyMesh,
 } from './body-rig.ts';
 import type { BodyRig } from './body-rig.ts';
-import { BODIES } from './bodies.ts';
+import { BODIES, BODY_UVS } from './bodies.ts';
 import { BODY_HEIGHTS } from './body-heights.ts';
 import { EYE_COLOR, EYE_LIGHT_COLOR } from './species.ts';
 import type { Vec3 } from './tuples.ts';
@@ -41,9 +41,27 @@ export type BodyName = keyof typeof BODY_HEIGHTS;
  * browser the bodies that the app or the gallery loaded with {@link addBody} (design 7.2).
  */
 const loaded = new Map<BodyName, Body>();
+
+/**
+ * The name of each loaded body with a color map, by its texture. A standing body keeps the
+ * texture of its seated body, so both find the module of their texture points (design 7.2).
+ */
+const textureNames = new WeakMap<BodyTexture, BodyName>();
+
+/**
+ * The packed new texture points of each color map whose module of points is loaded
+ * ({@link addBodyUvs}, design 7.2).
+ */
+const uvPoints = new WeakMap<BodyTexture, string>();
+
 for (const [name, body] of Object.entries(BODIES)) {
   if (isBodyName(name)) {
-    loaded.set(name, body);
+    addBody(name, body);
+  }
+}
+for (const [name, points] of Object.entries(BODY_UVS)) {
+  if (isBodyName(name) && points !== undefined && loaded.get(name)?.texture) {
+    addBodyUvs(name, points);
   }
 }
 
@@ -65,6 +83,46 @@ export function isBodyName(name: string): name is BodyName {
  */
 export function addBody(name: BodyName, body: Body): void {
   loaded.set(name, body);
+  if (body.texture) {
+    textureNames.set(body.texture, name);
+  }
+}
+
+/**
+ * Adds the loaded texture points of a body (design 7.2), so that its players get the points
+ * of their color map.
+ *
+ * @param name The body. It must be loaded.
+ * @param points The packed new points of the module of the points of the body
+ *   (`PackedBodyUvs.points`).
+ * @throws Error if the body is not loaded, or has no color map.
+ */
+export function addBodyUvs(name: BodyName, points: string): void {
+  const texture = bodyOf(name).texture;
+  if (!texture) {
+    throw new Error(`The body ${name} has no color map, so it has no texture points.`);
+  }
+  uvPoints.set(texture, points);
+}
+
+/**
+ * Tells if the texture points of a color map are loaded ({@link addBodyUvs}).
+ *
+ * @param texture The color map of a body.
+ * @returns True if the players of the body get their texture points.
+ */
+export function hasBodyUvs(texture: BodyTexture): boolean {
+  return uvPoints.has(texture);
+}
+
+/**
+ * Gives the name of the loaded body of a color map, for the load of its texture points.
+ *
+ * @param texture The color map of a body.
+ * @returns The name, or `null` for a color map of no loaded body.
+ */
+export function textureBodyName(texture: BodyTexture): BodyName | null {
+  return textureNames.get(texture) ?? null;
 }
 
 /**
@@ -366,36 +424,115 @@ export interface PlayerTexture {
   /**
    * u and v of each corner of the mesh of the player, with v from the top edge. A corner with no
    * texture, such as a corner of the gloss nose, a whisker, a pea eye, or the instrument, has
-   * `NO_UV` in both.
+   * `NO_UV` in both. Before the points of the body load ({@link PlayerTexture.loaded}), a corner
+   * with a texture has the number of its point in u and 0 in v (design 7.2).
    */
   readonly uvs: Float32Array;
+  /**
+   * True when {@link PlayerTexture.uvs} holds the texture points. False before the module of the
+   * points of the body loads: then two corners have the same values exactly when they have the
+   * same point, so the vertices that the scene shares (`shareCorners()`) do not change when the
+   * points come in ({@link playerUvs}).
+   */
+  readonly loaded: boolean;
 }
 
-/** The texture points of the body corners of each body with a color map, made once. */
-const bodyUvs = new WeakMap<Body, Float32Array>();
+/** The number of the texture point of each body corner of each color map, made once. */
+const cornerPoints = new WeakMap<BodyTexture, Int32Array>();
+
+/** The texture points of the body corners of each color map with loaded points, made once. */
+const cornerUvs = new WeakMap<BodyTexture, Float32Array>();
+
+/**
+ * Gives the number of the texture point of each body corner ({@link unpackBodyUvCorners}).
+ *
+ * @param body The body.
+ * @param texture The color map of the body.
+ * @returns The number of each corner, or -1 for a corner with no texture.
+ */
+function cornerPointsOf(body: Body, texture: BodyTexture): Int32Array {
+  let points = cornerPoints.get(texture);
+  if (!points) {
+    points = unpackBodyUvCorners(texture.corners, unpackedBodyMesh(body));
+    cornerPoints.set(texture, points);
+  }
+  return points;
+}
+
+/**
+ * Gives the texture points of the body corners, after the module of the points of the body
+ * loads ({@link addBodyUvs}).
+ *
+ * @param body The body.
+ * @returns u and v of each body corner, or `null` for a body with no color map or with no loaded
+ *   points.
+ */
+export function bodyUvsOf(body: Body): Float32Array | null {
+  const texture = body.texture;
+  if (!texture) {
+    return null;
+  }
+  let uvs = cornerUvs.get(texture);
+  if (!uvs) {
+    const points = uvPoints.get(texture);
+    if (points === undefined) {
+      return null;
+    }
+    uvs = unpackBodyUvs(points, cornerPointsOf(body, texture), unpackedBodyMesh(body));
+    cornerUvs.set(texture, uvs);
+  }
+  return uvs;
+}
+
+/**
+ * Gives the texture points of the corners of the mesh of a player: the points of the body
+ * corners, which come first, and {@link NO_UV} for the other corners.
+ *
+ * @param body The body.
+ * @param total The number of corners of the mesh of the player, with the instrument.
+ * @returns u and v of each corner, or `null` for a body with no color map or with no loaded
+ *   points.
+ */
+export function playerUvs(body: Body, total: number): Float32Array | null {
+  const corners = bodyUvsOf(body);
+  if (!corners) {
+    return null;
+  }
+  const uvs = new Float32Array(total * 2).fill(NO_UV);
+  uvs.set(corners.subarray(0, Math.min(corners.length, uvs.length)));
+  return uvs;
+}
 
 /**
  * Gives the color map of a body for the mesh of a player: the texture points of the body
- * corners, which come first, and {@link NO_UV} for the other corners.
+ * corners, which come first, and {@link NO_UV} for the other corners. Before the points of the
+ * body load, each corner with a texture gets the number of its point (`PlayerTexture.loaded`).
  *
  * @param body The body.
  * @param total The number of corners of the mesh of the player, with the instrument.
  * @returns The color map, or `null` for a body with none.
  */
 function bodyTextureOf(body: Body, total: number): PlayerTexture | null {
-  if (!body.texture) {
+  const texture = body.texture;
+  if (!texture) {
     return null;
   }
-  let corners = bodyUvs.get(body);
-  if (!corners) {
-    const frame = unpackedBodyMesh(body);
-    const points = unpackBodyUvCorners(body.texture.corners, frame);
-    corners = unpackBodyUvs(body.texture.points, points, frame);
-    bodyUvs.set(body, corners);
+  const uvs = playerUvs(body, total);
+  if (uvs) {
+    return { file: texture.file, uvs, loaded: true };
   }
-  const uvs = new Float32Array(total * 2).fill(NO_UV);
-  uvs.set(corners.subarray(0, Math.min(corners.length, uvs.length)));
-  return { file: body.texture.file, uvs };
+
+  const points = cornerPointsOf(body, texture);
+  const keys = new Float32Array(total * 2).fill(NO_UV);
+  const count = Math.min(points.length, total);
+  for (let c = 0; c < count; c++) {
+    const point = points[c] ?? -1;
+    if (point >= 0) {
+      keys[c * 2] = point;
+      keys[c * 2 + 1] = 0;
+    }
+  }
+  return { file: texture.file, uvs: keys, loaded: false };
 }
 
 /** The smooth normals of a body as the GPU draws them (design 4.5). */
