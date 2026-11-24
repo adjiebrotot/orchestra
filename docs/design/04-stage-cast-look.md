@@ -1265,8 +1265,9 @@ of the players (skin, morph count) gets its own copy of the material and a depth
 or of the key shadow, and hides the others (`scene/pose-cull.ts`, 9.7). The corners with the same values share one vertex, and the depth passes and
 the shadow maps draw a depth geometry with only the positions, the skin, and the morph positions
 (`scene/shared-corners.ts`). The GPU then skins each vertex one time in place of each corner, and
-the pixels do not change. The stage computes the bone matrices from the pose with the products
-of three.js in the same order, so each bit stays (`FrameSkeleton` of `scene/player.ts`). Each triangle has a finish (`FINISHES` of `models/mesh.ts`):
+the pixels do not change. The bone matrices of a player are the matrices of its pose in the axes
+of the mesh, with no product, and the mesh uses the detached bind mode of three.js with the
+identity bind matrix (`FrameSkeleton` of `scene/player.ts`). Each triangle has a finish (`FINISHES` of `models/mesh.ts`):
 
 | Finish    | Parts                                                     | Intent                                                                |
 | --------- | --------------------------------------------------------- | --------------------------------------------------------------------- |

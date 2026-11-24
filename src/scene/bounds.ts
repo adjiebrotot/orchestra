@@ -1,4 +1,3 @@
-import { Matrix4 } from 'three';
 import type { BufferGeometry, SkinnedMesh, Sphere } from 'three';
 
 /**
@@ -17,14 +16,14 @@ export interface BoneSpheres {
 
 /**
  * The largest distance of the sum of the weights of a vertex from 1. A sum of `1 + e` moves the
- * vertex by `e` times its distance from the origin of the world, so the fit adds this move to the
- * radius.
+ * vertex by `e` times its distance from the origin of the axes of the bone matrices, so the fit
+ * adds this move to the radius.
  */
 const WEIGHT_SUM_TOLERANCE = 1e-3;
 
 /**
  * The margin of a fitted sphere, in meters: it holds the float error of the transform of the
- * sphere into the axes of the mesh and back.
+ * sphere into the world axes for the frustum test.
  */
 const SPHERE_MARGIN = 0.001;
 
@@ -161,9 +160,6 @@ export function bindSphere(spheres: BoneSpheres, out: Sphere): Sphere {
   return out;
 }
 
-/** The inverse of the world matrix of a mesh, written before each read. */
-const inverse = new Matrix4();
-
 /** The moved center of each bone sphere of a mesh, written before each read. */
 let moved = new Float32Array(0);
 
@@ -173,7 +169,8 @@ let moved = new Float32Array(0);
  * camera does not see the sphere. A pass draws no pixel of a mesh outside its frustum, so the cut
  * keeps each pixel.
  *
- * @param mesh The mesh, whose skeleton computed the bone matrices of the frame, in world axes.
+ * @param mesh The mesh, whose skeleton computed the bone matrices of the frame in the axes of
+ *   the mesh: a player mesh that reads its pose (`readPoseLocals()` of `scene/player.ts`).
  * @param spheres The bone spheres of its geometry.
  * @param out The sphere to write, in the axes of the mesh.
  * @returns `out`.
@@ -234,11 +231,10 @@ export function fitPoseSphere(mesh: SkinnedMesh, spheres: BoneSpheres, out: Sphe
       radius = Math.max(radius, Math.sqrt(dx * dx + dy * dy + dz * dz) + r);
     }
   }
-  // A sum of weights of 1 + e moves a vertex by e times its distance from the world origin.
+  // A sum of weights of 1 + e moves a vertex by e times its distance from the origin of the mesh.
   radius += spheres.weightError * (Math.hypot(cx, cy, cz) + radius) + SPHERE_MARGIN;
 
-  inverse.copy(mesh.matrixWorld).invert();
-  out.center.set(cx, cy, cz).applyMatrix4(inverse);
+  out.center.set(cx, cy, cz);
   out.radius = radius;
   return out;
 }
