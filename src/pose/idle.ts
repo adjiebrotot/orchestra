@@ -1,10 +1,18 @@
 import { hashUnit, mulberry32 } from './random.ts';
+import { riseFallCycle } from './curves.ts';
 import { lookBlink, overshoot } from './looks.ts';
 
 /** The values of the idle layer (design 5.1). Its clock is the wall clock. */
 export const IDLE_MOTION = {
   /** The shortest and the longest breath, in seconds. Each player gets a seeded value. */
   breathSec: [3.2, 4.4],
+  /**
+   * The parts of a breath that the breath in and the breath out take. The pause after the breath
+   * out takes the rest. A real breath at rest breathes in for a shorter time than it breathes
+   * out, and pauses before the next breath in.
+   */
+  breathIn: 0.35,
+  breathOut: 0.5,
   /** Each blink falls at a seeded time in each window of this length. */
   blinkWindowSec: 4,
   /** The time from open eyes to closed eyes and back. */
@@ -40,7 +48,7 @@ export interface IdleParams {
 
 /** The idle motion of one animal at one wall clock time. */
 export interface IdleState {
-  /** The breath, from -1 (out) to 1 (in). */
+  /** The breath, from -1 (out) to 1 (in): a breath in, a longer breath out, and a pause. */
   breath: number;
   /** 0 is open eyes, 1 is closed eyes. */
   blink: number;
@@ -119,7 +127,11 @@ function windowEvent(
  */
 export function idleAt(params: IdleParams, wallTime: number, out: IdleState): void {
   const m = IDLE_MOTION;
-  out.breath = Math.sin(2 * Math.PI * (wallTime / params.breathSec + params.breathPhase));
+  out.breath = riseFallCycle(
+    wallTime / params.breathSec + params.breathPhase,
+    m.breathIn,
+    m.breathOut,
+  );
   out.tail = Math.sin(2 * Math.PI * (wallTime / m.tailSec + params.tailPhase));
 
   const blink = windowEvent(params.seed ^ SALT.blink, wallTime, m.blinkWindowSec, 1, m.blinkSec);
