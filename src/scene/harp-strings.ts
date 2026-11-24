@@ -363,8 +363,9 @@ export function updateStringBands(
   let from = Infinity;
   let to = -Infinity;
   let swinging = false;
-  for (const [i, line] of strings.lines.entries()) {
-    const size = (swings?.[2 * i] ?? 0) * line.swing * STRING_SWING.strength;
+  const lines = strings.lines;
+  for (let i = 0; i < lines.length; i++) {
+    const size = (swings?.[2 * i] ?? 0) * (lines[i]?.swing ?? 0) * STRING_SWING.strength;
     const round = swings?.[2 * i + 1] ?? 1;
     swinging ||= size > 0;
     if (size === shown[2 * i] && round === shown[2 * i + 1]) {

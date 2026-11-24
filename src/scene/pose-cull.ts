@@ -65,6 +65,22 @@ export function markNeeded(cull: PoseCull, views: readonly Frustum[]): void {
   const { spheres, needed } = cull;
   for (let i = 0; i < needed.length; i++) {
     const sphere = spheres[i];
-    needed[i] = !sphere || views.some((view) => view.intersectsSphere(sphere)) ? 1 : 0;
+    needed[i] = !sphere || meetsAny(views, sphere) ? 1 : 0;
   }
+}
+
+/**
+ * Tells if a sphere meets one of some views, with no closure in the frame loop.
+ *
+ * @param views The views.
+ * @param sphere The sphere, in world axes.
+ * @returns True if one view meets the sphere.
+ */
+function meetsAny(views: readonly Frustum[], sphere: Sphere): boolean {
+  for (let v = 0; v < views.length; v++) {
+    if (views[v]?.intersectsSphere(sphere)) {
+      return true;
+    }
+  }
+  return false;
 }

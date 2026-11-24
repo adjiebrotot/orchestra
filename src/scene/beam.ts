@@ -725,6 +725,10 @@ export interface DepthRenderer {
 export class BeamDepth {
   readonly #target: WebGLRenderTarget;
   readonly #texture: DepthTexture;
+
+  /** The flag `visible` of each hidden object of a render, written before each read. */
+  readonly #visible: boolean[] = [];
+
   #width = 1;
   #height = 1;
 
@@ -794,9 +798,14 @@ export class BeamDepth {
     hidden: readonly Object3D[],
     depth: DepthDraw,
   ): void {
-    const visible = hidden.map((object) => object.visible);
-    for (const object of hidden) {
-      object.visible = false;
+    const visible = this.#visible;
+    visible.length = hidden.length;
+    for (let i = 0; i < hidden.length; i++) {
+      const object = hidden[i];
+      if (object) {
+        visible[i] = object.visible;
+        object.visible = false;
+      }
     }
     const target = renderer.getRenderTarget();
     renderer.setRenderTarget(this.#target);
@@ -804,8 +813,11 @@ export class BeamDepth {
       renderer.render(scene, camera);
     });
     renderer.setRenderTarget(target);
-    for (const [i, object] of hidden.entries()) {
-      object.visible = visible[i] ?? true;
+    for (let i = 0; i < hidden.length; i++) {
+      const object = hidden[i];
+      if (object) {
+        object.visible = visible[i] ?? true;
+      }
     }
   }
 }

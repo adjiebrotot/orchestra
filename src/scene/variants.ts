@@ -294,8 +294,12 @@ export class VariantMaterials {
     try {
       draw();
     } finally {
-      for (const [i, entry] of meshes.entries()) {
+      for (let i = 0; i < meshes.length; i++) {
+        const entry = meshes[i];
         const material = own[i];
+        if (!entry) {
+          continue;
+        }
         if (material) {
           entry.mesh.material = material;
         }
