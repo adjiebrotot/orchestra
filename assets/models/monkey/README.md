@@ -79,8 +79,8 @@ those of the Tripo wolf with the changes below. `make_config.py` writes
 
 | Item | Value |
 |---|---|
-| Size | 400,827 bytes (each run writes other bytes) |
-| SHA-256 | `d9b919ff453a76f667ac7000ac3fa44eacf289652f1446e4b964f87ed98af678` |
+| Size | 399,205 bytes (each run writes other bytes) |
+| SHA-256 | `518f304c9e02f6838ca5397b06fe3b9e8c835a3f2455e86e2c4fbd46637063a0` |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the tuft, the soles at z = 0, the monkey faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `monkey`: 3,721 vertices and 3,983 faces (3,323 quads and 660 triangles, 7,306 triangles), flat faces, and the surface of `sa.add_surface()`. No face is gloss: the 20 faces of the nose take the slot `fur` and the color map, with the smooth normals of the fur ("Nose"). The 96 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/monkey/tripo-hand/monkey-color.webp`) |
 | Armature | `monkey_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
@@ -141,12 +141,15 @@ The weights, in the rest pose:
    falls to 0 at x 0.24, and the rest on the 4
    roll segments.
 3. Wrist rows: the bend share of the hand grows in 12 equal steps of 0.004 from 0.04 units before
-   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 36 equal steps of 0.0025
-   from 0.04 units before the head of `fingers_<side>`, to 0.05 units past it. The curl of the
+   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 30 equal steps of 0.0025
+   from 0.035 units before the head of `fingers_<side>`, to 0.04 units past it. The curl of the
    trumpet hold (130 degrees on the left, 85 to 92 degrees on the right) then bends the fingers
    along their length. With 12 steps of 0.0035 from 0.02 units before the head, the whole curl
    fell on about 0.04 units at the knuckles, and the faces of the knuckle crease folded (the
-   folds p95 of the arm gate were 26 on the left and 18 on the right). The four fingers follow
+   folds p95 of the arm gate were 26 on the left and 18 on the right, now 8 and 12). With 36
+   steps from 0.04 units before the head to 0.05 units past it, the finger tips did not take the
+   full curl, and the right paw held the valves in 81% of the play samples and in 32% of the lift
+   (`pnpm wind-grip trumpeter`), against 100% before. The four fingers follow
    `fingers_<side>`, and the thumb, which starts near the wrist, follows the hand. The rig has no
    digit bones, because the trumpet hold poses no single finger.
 4. Knee rows: each leg vertex within 0.07 units of the knee joint along the line from the hip to
@@ -247,7 +250,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/monkey.rig.glb` | 1,239,404 bytes | `d00b8fffb7c3458625c7ca3a529d2b95547c4dc970fc1b304672fbec9a9208dc` |
-| `tripo-hand/monkey.rig.json` | 16,671 bytes | `003b6aba6657eebc7d00f39c01abfdacc8d586e8cc0f2d7a4771cd275811cd48` |
+| `tripo-hand/monkey.rig.glb` | 1,239,404 bytes | `07b52fd319c4f9922719f2835f5747497425c181febe671e0cb4813c88d3461b` |
+| `tripo-hand/monkey.rig.json` | 16,671 bytes | `2ed9c9d30cf84f4ebc07862559577c135671ec8ca41ec2ed646f2049c29ea60f` |
 | `tripo-hand/monkey-color.webp` | 178,300 bytes, 2048 × 2048 | `5b9920243e479862e07e602f19b82b5eebdfe1f1ddd6d019c524f619cb34d117` |
 | `tripo-hand/monkey-normal.webp` | 111,326 bytes, 1024 × 1024 | `e81b285a48619d696b4ae23557ee2d203934d8a2be29739b2a7cfd2c88f83dca` |
