@@ -1379,7 +1379,10 @@ beak down as a hinge. As a real singer opens the mouth for the vowel, the beak s
 before the voice, and the opening goes on a little after the note start (`openShare`). The jaw opens
 at most at `openRate` and closes at most at the faster `closeRate`, so no frame step snaps. In a
 rest, the beak closes fully when the rest gives the time, and else as far as it can before it opens
-again. In a legato, it closes a part of the way (`dip`), so that each note shows. The head lifts a
+again. In a legato, it closes a part of the way (`dip`), so that each note shows. On a held note,
+the beak closes by `settle` of its opening, eased over the hold, and by less on a hold shorter
+than `settleSec`, so a long note does not freeze. Each step starts and ends with no speed, so the
+jaw does not jump at the note ends. No source gives the part. The head lifts a
 little over each phrase and keeps still on each note, as a real choir singer opens the mouth and
 keeps the head still. Neighbor voices sway to opposite sides, so that the choir does not move as one
 block. The chest turns to each side in `CHOIR_MOTION.swayBeats` pulses of the felt pulse (5.1),

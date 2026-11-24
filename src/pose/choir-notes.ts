@@ -56,6 +56,13 @@ export const CHOIR_MOTION = {
   /** In a legato, an open jaw closes to this part of its opening and opens again. */
   dip: 0.5,
   /**
+   * On a held note, the jaw closes by this part of its opening, eased over the hold, as a singer
+   * relaxes the jaw a little on a sustained vowel. No source gives the part.
+   */
+  settle: 0.12,
+  /** A hold of at least this time closes the jaw by the full {@link settle}, in seconds. */
+  settleSec: 1,
+  /**
    * The chest turns this far to each side in a phrase, at a gesture size of 1. Neighbor voices
    * (seats) turn to opposite sides. With 3°, the singers move very little in 6 s.
    */
@@ -77,6 +84,11 @@ export interface ChoirTrack {
   readonly bases: Float64Array;
   /** The opening of the jaw for each note, in radians. */
   readonly opens: Float64Array;
+  /**
+   * The opening of the jaw at the end of the hold of each note, when the close starts: a little
+   * less than the opening on a long note ({@link CHOIR_MOTION.settle}).
+   */
+  readonly helds: Float64Array;
   /** The start and the end of the close of the jaw after each note. */
   readonly closeStarts: Float64Array;
   readonly closeEnds: Float64Array;
@@ -149,6 +161,7 @@ export function buildChoirTrack(
   const closeStarts = new Float64Array(notesSung);
   const closeEnds = new Float64Array(notesSung);
   const lows = new Float64Array(notesSung);
+  const helds = new Float64Array(notesSung);
   for (const [i, g] of sung.entries()) {
     const open = opens[i] ?? 0;
     const base = lows[i - 1] ?? 0;
@@ -161,15 +174,18 @@ export function buildChoirTrack(
     // A legato dip closes at the open rate, so that its turn from the close to the opening is
     // not sudden.
     const rate = legato ? m.openRate : m.closeRate;
+    // On a long hold, the jaw closes a little before the close.
+    const held = open * (1 - m.settle * Math.min(1, (closeStart - openEnd) / m.settleSec));
     // The close ends before the jaw opens for the next note. A short rest gives a part of it.
     const room = next ? next.start - m.leadMinSec - closeStart : Infinity;
     const floor = legato ? m.dip * Math.min(open, opens[i + 1] ?? 0) : 0;
-    const low = room > 0 ? Math.max(floor, open - room * (rate / 1.5)) : open;
+    const low = room > 0 ? Math.min(held, Math.max(floor, held - room * (rate / 1.5))) : held;
     openStarts[i] = openStart;
     openEnds[i] = openEnd;
     bases[i] = base;
+    helds[i] = held;
     closeStarts[i] = closeStart;
-    closeEnds[i] = closeStart + stepTime(open - low, rate);
+    closeEnds[i] = closeStart + stepTime(held - low, rate);
     lows[i] = low;
   }
   const phrases = joinSpans(sung, PHRASE_GAP_SEC);
@@ -182,6 +198,7 @@ export function buildChoirTrack(
     openEnds,
     bases,
     opens,
+    helds,
     closeStarts,
     closeEnds,
     lows,
@@ -270,9 +287,16 @@ export function choirStateAt(track: ChoirTrack, time: number, out: ChoirState): 
   if (openStart === undefined) {
     out.jaw = 0;
   } else if (time < closeStart) {
-    out.jaw = easeOver(track.bases[i] ?? 0, open, openStart, track.openEnds[i] ?? 0, time);
+    const openEnd = track.openEnds[i] ?? 0;
+    // The jaw opens, and then settles a little over the hold. Each step starts and ends with no
+    // speed, so the jaw does not jump at the note ends.
+    out.jaw =
+      time < openEnd
+        ? easeOver(track.bases[i] ?? 0, open, openStart, openEnd, time)
+        : easeOver(open, track.helds[i] ?? open, openEnd, closeStart, time);
   } else {
-    out.jaw = easeOver(open, track.lows[i] ?? 0, closeStart, track.closeEnds[i] ?? 0, time);
+    const held = track.helds[i] ?? open;
+    out.jaw = easeOver(held, track.lows[i] ?? 0, closeStart, track.closeEnds[i] ?? 0, time);
   }
   const phrase = spanEnvelope(
     track.phraseStarts,
