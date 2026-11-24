@@ -299,7 +299,9 @@ The app follows these facts:
   turn back by the lean, so that the eyes stay level and the muzzle stays over the chest: on the
   leaned spine, the muzzle came down onto the left forearm at the lowest keys. The whole paw lifts
   for each note, but less for a near note (`HAND_MOTION.liftGapSec`). Thus the motion gets smaller
-  in a fast passage.
+  in a fast passage. The lift also grows with the travel of the palm (`HAND_MOTION.liftMove`), as
+  the hand and the forearm lift and drop as one unit, and it starts only at the release of the
+  note before, so that the paw holds a legato.
 - **The fingering (section 9).** Each paw plays the fingering of the lowest cost by the 12 rules
   of section 9.2 (`planFingeringSteps()` of `src/pose/piano-fingering.ts`). A dynamic program over
   pairs of notes keeps the rules of three notes exact. The spans scale with the paw

@@ -1159,7 +1159,14 @@ The rest of each family:
   (`PIANO_FINGERING_COSTS.room`), and each claw stays on its key. Reason: a palm that moved off its
   claws by the shift jumped about 12 cm between two notes.
 - The paw lifts less before a near note (`HAND_MOTION.liftGapSec`), because the motion of a
-  pianist gets smaller as the speed rises (piano 7).
+  pianist gets smaller as the speed rises (piano 7). The lift grows with the length of the move
+  of the palm, from `HAND_MOTION.liftFloor` for a move of length 0 to the full lift at
+  `HAND_MOTION.liftMove`, because the hand and the forearm lift and drop as one unit for a travel
+  and the fingers play the notes of one position (piano 7). The lift starts at the release of the
+  note before, so the paw does not leave a key that still sounds, and a lift with less of its move
+  left is lower in proportion (`HandTrack.liftStarts`). The lift starts with no speed and strikes
+  the keys with its full speed (`strikeLift()`). Reason: the palm bounced the same 3 cm before
+  each repeated note, left held keys in a legato, and jumped to its full up speed at the start.
 - A long move of a paw starts early enough for its length (`HAND_MOTION.leapSpeed`), at the
   earliest at the strike of the note before, as a pianist gets to the keys of a jump ahead of time
   (piano 9.3). The length of a move counts the change of the height over the other paw

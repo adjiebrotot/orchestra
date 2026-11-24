@@ -24,6 +24,15 @@ export const HAND_MOTION = {
    */
   liftGapSec: 0.4,
   /**
+   * A piano hand lifts its full height for a move of the palm of at least this length, in meters
+   * (about 4 white keys), and less for a shorter move. The hand that travels lifts and drops as
+   * one unit (`docs/reference/piano-technique.md` section 7), and the fingers play the notes of
+   * one position.
+   */
+  liftMove: 0.1,
+  /** The share of the lift for a move of length 0, such as a repeated note or one position. */
+  liftFloor: 0.25,
+  /**
    * A piano hand starts the move to a note with a pass of the thumb (`PianoFingering.pass`) at the
    * start of the note before, at most this long before the note, as a pianist prepares a thumb
    * pass up to 0.5 s before it (`docs/reference/piano-technique.md` section 9.3).
@@ -619,9 +628,15 @@ export interface HandTrack {
   readonly points: Float64Array;
   /**
    * The gesture size of each note (design 5.3). For a strike, it also holds the smaller lift of a
-   * near note (`HAND_MOTION.liftGapSec`).
+   * near note (`HAND_MOTION.liftGapSec`), of a short move (`HAND_MOTION.liftMove`), and of a lift
+   * that starts late in its move.
    */
   readonly gestures: Float64Array;
+  /**
+   * The start of the lift of a piano hand before each note: the start of the move, or the release
+   * of the note before when its key is still down then. `null` for a harp hand.
+   */
+  readonly liftStarts: Float64Array | null;
   /** The turns of the hand at each note, or `null` for a hand that does not turn. */
   readonly turns: HandTurns | null;
   /**
@@ -731,8 +746,32 @@ export function buildHandTrack(
         notes.map((_, i) => moveLength(points, first, i)),
       )
     : null;
-  const share = (i: number): number =>
-    harp ? (harp.pulls[i] ?? 1) : plucks ? 1 : Math.min(1, gapBefore(i) / m.liftGapSec);
+  // A piano hand lifts only after the release of the note before, so that the paw does not leave
+  // a key that still sounds.
+  const liftStarts = plucks
+    ? null
+    : Float64Array.from(notes, (_, i) => {
+        const from = moveStarts[i] ?? 0;
+        const release = Math.min(notes[i - 1]?.end ?? from, notes[i]?.start ?? from);
+        return Math.min(Math.max(from, release), moveEnds[i] ?? from);
+      });
+  const share = (i: number): number => {
+    if (harp) {
+      return harp.pulls[i] ?? 1;
+    }
+    if (plucks) {
+      return 1;
+    }
+    // The lift grows with the length of the move, and shrinks with the part of the move that it
+    // has after the release, so that it is not faster than a lift over the whole move.
+    const rise = hovers ? Math.abs((hovers[i] ?? 0) - (hovers[i - 1] ?? 0)) : 0;
+    const length = Math.hypot(moveLength(points, first, i), rise);
+    const travel = m.liftFloor + (1 - m.liftFloor) * Math.min(1, length / m.liftMove);
+    const end = moveEnds[i] ?? 0;
+    const span = end - (moveStarts[i] ?? 0);
+    const left = span > 0 ? (end - (liftStarts?.[i] ?? end)) / span : 1;
+    return Math.min(1, gapBefore(i) / m.liftGapSec) * travel * left;
+  };
   return {
     action,
     first,
@@ -742,6 +781,7 @@ export function buildHandTrack(
     pluckTimes,
     points,
     gestures: Float64Array.from(notes, (n, i) => gestureSize(n.loudness, amplitude) * share(i)),
+    liftStarts,
     turns,
     hovers,
     kicks,
@@ -1020,11 +1060,16 @@ export function handStateAt(track: HandTrack, time: number, out: HandState): voi
   out.pivot = turns ? easeTurn(turns.pivots, i, eased) : 0;
   const gesture = track.gestures[i] ?? 1;
   if (track.action === 'strike') {
-    // The lift ends with its full speed at the note start: the hand strikes the keys. A hand that
-    // lifts over the other hand eases its height from the note before, as the palm does.
+    // The lift starts after the release of the note before, with no speed, and ends with its full
+    // speed at the note start: the hand strikes the keys. A hand that lifts over the other hand
+    // eases its height from the note before, as the palm does.
     const hover = track.hovers ? easeTurn(track.hovers, i, eased) : 0;
-    out.lift =
-      hover + (time < moveEnd ? Math.sin(Math.PI * progress) * HAND_MOTION.lift * gesture : 0);
+    const liftStart = track.liftStarts?.[i] ?? moveStart;
+    const lifted =
+      time >= liftStart && time < moveEnd
+        ? strikeLift((time - liftStart) / (moveEnd - liftStart)) * HAND_MOTION.lift * gesture
+        : 0;
+    out.lift = hover + lifted;
     out.pull = 0;
     out.closed = 0;
     out.thumb = 0;
@@ -1055,6 +1100,22 @@ export function handStateAt(track: HandTrack, time: number, out: HandState): voi
   const flat = track.damps ? dampShare(track.damps, i, time) : 0;
   out.flat = flat;
   out.pull = out.pull * (1 - flat) - HAND_MOTION.dampPress * flat;
+}
+
+/** The highest value of `sin(πx) sin²(πx / 2)`, at x = 2/3. */
+const STRIKE_LIFT_TOP = (3 * Math.sqrt(3)) / 8;
+
+/**
+ * Gives the lift of a piano hand at a share of its lift time, from 0 to 1 (design 5.3):
+ * `sin(πx) sin²(πx / 2)`, scaled to a top of 1 at x = 2/3. It starts with no speed, and comes
+ * down to the keys at the end with its full speed, as the hand strikes them.
+ *
+ * @param x The share of the lift time, from 0 to 1.
+ * @returns The share of the lift, from 0 to 1.
+ */
+function strikeLift(x: number): number {
+  const half = Math.sin((Math.PI / 2) * x);
+  return (Math.sin(Math.PI * x) * half * half) / STRIKE_LIFT_TOP;
 }
 
 /** The scratch closes of {@link handStateAt}. Each call writes them before it reads them. */
