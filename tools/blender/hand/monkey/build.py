@@ -50,8 +50,8 @@ from build_lib import (  # noqa: E402
     segments,
     set_body_points,
     tail_vertices,
+    thicken_trunk,
     trim_balls,
-    weights_of,
 )
 
 P = mc.P
@@ -639,47 +639,6 @@ def leg_rows(body, rig):
             sa.set_weight_row(body, v.index, {n: w for n, w in row.items() if w > 1e-6})
             count += 1
     log(f'knee rows: {count} vertices, band {rule["band"]}')
-
-
-def thicken_trunk(body):
-    """Scales each horizontal section of the trunk about its middle in x (width) and z (depth) by the
-    factors of trunk.table of the params, by the place u from the hips joint (0) to the neck joint
-    (1), linear between the rows. The middle of each section lies on a quadratic fit in y of the
-    middles of the trunk sections. Each vertex moves by its weight on the trunk bones (hips, spine,
-    spine1, chest, neck) times the move, so the joins to the arms, the head, the tail, and the legs
-    fade with the weights (assets/models/wolf/README.md, "Body thickness")."""
-    rule = P.get('trunk')
-    if not rule:
-        return
-    me = body.data
-    S = body_points(me)
-    t = np.minimum(weights_of(body, {'hips', 'spine', 'spine1', 'chest', 'neck'}), 1.0)
-    y0 = CONFIG['joints']['hips']['head'][1]
-    y1 = CONFIG['joints']['neck']['head'][1]
-    core = (t > rule.get('core', 0.95)) & (np.abs(S[:, 0]) < 0.15)
-    bins = np.arange(y0 - 0.06, y1 + 0.02, 0.02)
-    mids = [(b + 0.01, S[core & (S[:, 1] >= b) & (S[:, 1] < b + 0.02)][:, [0, 2]]) for b in bins]
-    mids = [(y, (q.max(0) + q.min(0)) / 2) for y, q in mids if len(q) >= 6]
-    ys = np.array([m[0] for m in mids])
-    cz = np.polyfit(ys, [m[1][1] for m in mids], 2)
-    tab = np.array(rule['table'], float)
-    u = (S[:, 1] - y0) / (y1 - y0)
-    fw = np.interp(u, tab[:, 0], tab[:, 1])
-    fd = np.interp(u, tab[:, 0], tab[:, 2])
-    c_z = np.polyval(cz, S[:, 1])
-    move = np.zeros_like(S)
-    move[:, 0] = (fw - 1) * S[:, 0]
-    move[:, 2] = (fd - 1) * (S[:, 2] - c_z)
-    T = S + t[:, None] * move
-    set_body_points(me, T)
-    log(
-        'trunk: largest move',
-        round(float(np.linalg.norm(T - S, axis=1).max()), 4),
-        'units,',
-        int((t * np.linalg.norm(move, axis=1) > 1e-4).sum()),
-        'vertices; middle z fit',
-        np.round(cz, 4).tolist(),
-    )
 
 
 def belly_key(body, rig):

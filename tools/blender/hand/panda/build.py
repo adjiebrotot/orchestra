@@ -50,7 +50,7 @@ from build_lib import (  # noqa: E402
     segments,
     set_body_points,
     tail_vertices,
-    weights_of,
+    thicken_trunk,
 )
 
 P = mc.P
@@ -566,64 +566,6 @@ def tail_to_hips(body):
         sa.set_weight_row(body, v.index, row)
         count += 1
     log(f'tail to hips: {count} vertices give their tail shares to hips')
-
-
-def thicken_trunk(body):
-    """Scales each horizontal section of the trunk about its middle in x (width) and z (depth) by the
-    factors of trunk.table of the params, by the place u from the hips joint (0) to the neck joint
-    (1), linear between the rows. The middle of each section lies on a quadratic fit in y of the
-    middles of the trunk sections. Each vertex moves by its weight on the trunk bones (hips, spine,
-    spine1, chest, neck) times the move, so the joins to the arms, the head, the tail, and the legs
-    fade with the weights (assets/models/fox/README.md, "Body thickness")."""
-    rule = P.get('trunk')
-    if not rule:
-        return
-    me = body.data
-    S = body_points(me)
-    t = np.minimum(weights_of(body, {'hips', 'spine', 'spine1', 'chest', 'neck'}), 1.0)
-    y0 = CONFIG['joints']['hips']['head'][1]
-    y1 = CONFIG['joints']['neck']['head'][1]
-    core = (t > rule.get('core', 0.95)) & (np.abs(S[:, 0]) < 0.15)
-    bins = np.arange(y0 - 0.06, y1 + 0.02, 0.02)
-    mids = [(b + 0.01, S[core & (S[:, 1] >= b) & (S[:, 1] < b + 0.02)][:, [0, 2]]) for b in bins]
-    mids = [(y, (q.max(0) + q.min(0)) / 2) for y, q in mids if len(q) >= 6]
-    ys = np.array([m[0] for m in mids])
-    cz = np.polyfit(ys, [m[1][1] for m in mids], 2)
-    tab = np.array(rule['table'], float)
-    u = (S[:, 1] - y0) / (y1 - y0)
-    fw = np.interp(u, tab[:, 0], tab[:, 1])
-    fd = np.interp(u, tab[:, 0], tab[:, 2])
-    c_z = np.polyval(cz, S[:, 1])
-    if tab.shape[1] > 3:
-        # A fourth column gives the depth factor of the front half (the belly): the lap of the
-        # seated cat lies under the belly, so a deeper belly would cover the place of the rest
-        # viola and bow on the thighs (lapPoint() of src/pose/lap.ts).
-        fd = np.where(S[:, 2] > c_z, np.interp(u, tab[:, 0], tab[:, 3]), fd)
-    if 'frontWide' in rule:
-        # The width grows less toward the front of the belly: at the front edge of a section only
-        # frontWide of the growth stays, so the belly does not cover the lap of the seated cat
-        # from above (legTop() of src/pose/lap.ts).
-        front = np.zeros(len(S))
-        for b0 in bins:
-            m = (S[:, 1] >= b0) & (S[:, 1] < b0 + 0.02)
-            if not m.any():
-                continue
-            reach = max(float((S[m, 2] - c_z[m]).max()), 1e-6)
-            front[m] = np.clip((S[m, 2] - c_z[m]) / reach, 0, 1)
-        fw = 1 + (fw - 1) * (1 - (1 - rule['frontWide']) * front)
-    move = np.zeros_like(S)
-    move[:, 0] = (fw - 1) * S[:, 0]
-    move[:, 2] = (fd - 1) * (S[:, 2] - c_z)
-    T = S + t[:, None] * move
-    set_body_points(me, T)
-    log(
-        'trunk: largest move',
-        round(float(np.linalg.norm(T - S, axis=1).max()), 4),
-        'units,',
-        int((t * np.linalg.norm(move, axis=1) > 1e-4).sum()),
-        'vertices; middle z fit',
-        np.round(cz, 4).tolist(),
-    )
 
 
 def trunk_belly(body, rig, rest, X, rule):
