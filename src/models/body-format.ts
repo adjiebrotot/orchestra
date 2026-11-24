@@ -1176,8 +1176,9 @@ export interface PackedBodyUvs {
    * The code of the corners, as base64 (`BodyTexture.corners`): the triangle count, one byte for
    * each triangle (1 with a texture, 0 with none), then the code of each corner of each triangle
    * with a texture. The code is the place of the point of the corner in the points of its
-   * vertex, the most recent first, or the count of these points for a new point. Each count and
-   * each code is a number of the LEB128 kind.
+   * vertex after the corners before it, the most recent first, or the count of these points for a
+   * new point. Thus a vertex has each point one time, also when a triangle names the vertex at two
+   * corners. Each count and each code is a number of the LEB128 kind.
    */
   readonly corners: string;
   /**
@@ -1218,20 +1219,19 @@ export function packBodyUvs(uvs: readonly BodyTriangleUvs[], frame: UvFrame): Pa
       }
       return [Math.round(u * UV_STEPS), Math.round(v * UV_STEPS)];
     });
-    const places = points.map((point, k) => {
-      const list = lists.get(frame.corners[t * 3 + k] ?? 0) ?? [];
-      const place = list.findIndex(([u, v]) => u === point[0] && v === point[1]);
-      codes.push(place >= 0 ? place : list.length);
-      return place;
-    });
+    const placeIn = (list: readonly UvSteps[], point: UvSteps): number =>
+      list.findIndex(([u, v]) => u === point[0] && v === point[1]);
+    // The corners whose vertex has their point from the triangles before predict the new points.
     const known: (readonly [number, UvSteps])[] = [];
     for (const [k, point] of points.entries()) {
-      if ((places[k] ?? -1) >= 0) {
+      if (placeIn(lists.get(frame.corners[t * 3 + k] ?? 0) ?? [], point) >= 0) {
         known.push([k, point]);
       }
     }
     for (const [k, point] of points.entries()) {
-      const place = places[k] ?? -1;
+      const list = lists.get(frame.corners[t * 3 + k] ?? 0) ?? [];
+      const place = placeIn(list, point);
+      codes.push(place >= 0 ? place : list.length);
       if (place < 0) {
         const guess = predictUv(frame, t, known, k, last);
         misses[0].push(zigzag(point[0] - guess[0]));
@@ -1281,16 +1281,14 @@ export function unpackBodyUvCorners(packed: string, frame: Pick<BodyMesh, 'corne
 
   const out = new Int32Array(triangleCount * 3).fill(-1);
   const lists = new Map<number, number[]>();
-  // The places and the points of the three corners, read from the lists before the triangle.
-  const places = new Int32Array(3);
-  const named = new Int32Array(3);
   let next = 0;
   for (const [t, has] of textured.entries()) {
     if (!has) {
       continue;
     }
     for (let k = 0; k < 3; k++) {
-      const list = lists.get(frame.corners[t * 3 + k] ?? 0);
+      const vertex = frame.corners[t * 3 + k] ?? 0;
+      const list = lists.get(vertex);
       const length = list?.length ?? 0;
       const code = readVarint(reader);
       if (code > length) {
@@ -1298,17 +1296,13 @@ export function unpackBodyUvCorners(packed: string, frame: Pick<BodyMesh, 'corne
           `A corner names the texture point ${code} of its vertex, which does not exist.`,
         );
       }
-      places[k] = code < length ? code : -1;
-      named[k] = code < length ? (list?.[code] ?? -1) : -1;
-    }
-    for (let k = 0; k < 3; k++) {
-      const place = places[k] ?? -1;
-      let point = named[k] ?? -1;
-      if (place < 0) {
-        point = next;
+      let point = next;
+      if (code < length) {
+        point = list?.[code] ?? -1;
+      } else {
         next += 1;
       }
-      noteUv(lists, frame.corners[t * 3 + k] ?? 0, place, point);
+      noteUv(lists, vertex, code < length ? code : -1, point);
       out[t * 3 + k] = point;
     }
   }
@@ -1341,7 +1335,9 @@ export function unpackBodyUvs(packed: string, corners: Int32Array, frame: UvFram
     if ((corners[t * 3] ?? -1) < 0) {
       continue;
     }
-    // The points below this number come from the triangles before, so they are known.
+    // The points below this number come from the triangles before, so they are known. The new
+    // points of the triangle come in the order of the corners, so a corner names a new point
+    // exactly when its number is the next number.
     const first = next;
     const known: (readonly [number, UvSteps])[] = [];
     for (let k = 0; k < 3; k++) {
@@ -1352,7 +1348,7 @@ export function unpackBodyUvs(packed: string, corners: Int32Array, frame: UvFram
     }
     for (let k = 0; k < 3; k++) {
       const point = corners[t * 3 + k] ?? 0;
-      if (point >= first) {
+      if (point === next) {
         if (point >= count) {
           throw new Error(
             `A corner names the texture point ${point}, and the packed points hold ${count}.`,
