@@ -2,7 +2,14 @@ import { MathUtils } from 'three';
 import type { PlayerNote } from '../score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { gestureSize } from './loudness.ts';
-import { PHRASE_GAP_SEC, groupChords, joinSpans, spanEnvelope } from './note-groups.ts';
+import {
+  PHRASE_GAP_SEC,
+  createSpanMix,
+  groupChords,
+  joinSpans,
+  spanEnvelope,
+  spanMix,
+} from './note-groups.ts';
 import { smoothstep } from '../math.ts';
 
 /** The motion of a singer (design 5.3). */
@@ -101,6 +108,8 @@ export interface ChoirTrack {
   readonly phraseStarts: Float64Array;
   readonly phraseEnds: Float64Array;
   readonly phraseGestures: Float64Array;
+  /** The values of the phrases that {@link choirStateAt} mixes: the gesture sizes. */
+  readonly phraseValues: readonly Float64Array[];
 }
 
 /**
@@ -193,6 +202,7 @@ export function buildChoirTrack(
     const loudest = Math.max(...sung.slice(first, first + count).map((g) => g.loudness));
     return gestureSize(loudest, amplitude);
   };
+  const phraseGestures = Float64Array.from(phrases, (p) => gestureOf(p.first, p.count));
   return {
     openStarts,
     openEnds,
@@ -206,7 +216,8 @@ export function buildChoirTrack(
     ends: Float64Array.from(sung, (g) => g.end),
     phraseStarts: Float64Array.from(phrases, (p) => p.start),
     phraseEnds: Float64Array.from(phrases, (p) => p.end),
-    phraseGestures: Float64Array.from(phrases, (p) => gestureOf(p.first, p.count)),
+    phraseGestures,
+    phraseValues: [phraseGestures],
   };
 }
 
@@ -267,13 +278,17 @@ function exhale(time: number, end: number, start: number): number {
   return 1 - smoothstep((time - start) / Math.max(CHOIR_MOTION.exhaleSec, end - start));
 }
 
+/** The mix of the phrases of the last call of {@link choirStateAt}. Each call writes it first. */
+const swayMix = createSpanMix(1);
+
 /**
  * Calculates the jaw, the sway, the breath, and the head lift of a singer at a song time (design
  * 5.3). The jaw starts to open just before each note, and it is fully open a little after the
  * note start. It stays open while the note sounds, and closes after it: fully in a rest, and a
  * part of the way in a legato, so that each note shows ({@link buildChoirTrack}). The sway and
- * the head lift rise before each phrase and fade after it. The breath in rises in the 0.4 s
- * before each phrase.
+ * the head lift rise before each phrase and fade after it. Where two phrases meet, the size of the
+ * sway mixes the sizes of the two phrases by their envelopes ({@link spanMix}). The breath in
+ * rises in the 0.4 s before each phrase.
  *
  * @param track The note data of the singer.
  * @param time The song time of the note layer.
@@ -298,14 +313,18 @@ export function choirStateAt(track: ChoirTrack, time: number, out: ChoirState): 
     const held = track.helds[i] ?? open;
     out.jaw = easeOver(held, track.lows[i] ?? 0, closeStart, track.closeEnds[i] ?? 0, time);
   }
-  const phrase = spanEnvelope(
+  // Where one phrase fades out and the next one rises, the size of each phrase counts with its
+  // envelope as its weight, so that the size of the sway has no step.
+  spanMix(
     track.phraseStarts,
     track.phraseEnds,
     time,
     CHOIR_MOTION.swayRiseSec,
     swayFade,
+    track.phraseValues,
+    swayMix,
   );
-  out.sway = phrase.weight * (track.phraseGestures[phrase.index] ?? 0);
+  out.sway = swayMix.weight * (swayMix.values[0] ?? 0);
   out.lift = spanEnvelope(
     track.phraseStarts,
     track.phraseEnds,

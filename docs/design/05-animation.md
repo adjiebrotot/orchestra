@@ -1399,7 +1399,9 @@ keeps the head still. Neighbor voices sway to opposite sides, so that the choir 
 block. The chest turns to each side in `CHOIR_MOTION.swayBeats` pulses of the felt pulse (5.1),
 with the seeded lag of the singer (`PlayerSway.lag`). A seeded factor (`SWAY_VARIETY.size`) scales
 the size of the sway, up to the largest size of the singer with no factor. Reason: on the
-conducted beats with no lag, the singers turned in unison. The flippers hold the outer edges of the folder with the elbows down and out (`CHOIR_HOLD`). A
+conducted beats with no lag, the singers turned in unison. The size follows the loudest note of
+each phrase. Where one phrase fades out and the next one rises, the size of each phrase counts
+with its envelope as its weight (`spanMix()`), so that the size has no step at a phrase change. The flippers hold the outer edges of the folder with the elbows down and out (`CHOIR_HOLD`). A
 flipper is a flat stiff paddle, so it bends only in one gentle curve of about 50° over its outer
 half: each grip lies just outside the lower outer edge, in the plane of the cover
 (`CHOIR_FOLDER.gripIn`, `gripFront`), the paw bends toward the palm at the wrist with the palm on
