@@ -11,7 +11,7 @@ import { harpStringPosition } from '../models/instruments/harp.ts';
 import { placePoint } from '../models/instruments/hold.ts';
 import { pianoKeyFront } from '../models/instruments/piano.ts';
 import { BIND_ROTATIONS, chainFrames, setBoneRotation } from './frames.ts';
-import { HAND_MOTION, createHandState } from './hand-notes.ts';
+import { HAND_MOTION, createHandState, handStateAt } from './hand-notes.ts';
 import { HANDS_HOLDS, handsRig, poseHands } from './hands.ts';
 import type { HandsInstrument } from './hands.ts';
 import { SECTION_SPECIES } from '../models/cast.ts';
@@ -176,11 +176,16 @@ describe('poseHands (design 5.3, 4.7)', () => {
     }
     const layer = layerOf(piano);
     const offset = scene.plan.players[piano.index]?.timeOffset ?? 0;
-    // The left hand moves from C2 to G1 in the 0.15 s before 1 s.
-    const middle = posedAt(scene, piano, 1 - HAND_MOTION.moveSec / 2 + offset);
+    // The left hand moves from C2 to G1 in the 0.15 s before 1 s, and the palm takes the lift of
+    // its hand state, before the wrist kick of the note starts.
+    const time = 1 - HAND_MOTION.moveSec / 2;
+    const middle = posedAt(scene, piano, time + offset);
+    const state = createHandState();
+    handStateAt(layer.left, time, state);
+    expect(state.lift).toBeGreaterThan(0.5 * HAND_MOTION.lift * (layer.left.gestures[1] ?? 0));
     const between = expectedPalm(piano, 'L', 36).add(expectedPalm(piano, 'L', 31));
     const height = palmOf(middle, 'L').y - between.multiplyScalar(0.5).y;
-    expect(height).toBeCloseTo(HAND_MOTION.lift * (layer.left.gestures[1] ?? 0), 4);
+    expect(height).toBeCloseTo(state.lift, 4);
   });
 
   it('pulls a harp palm 0.025 m away from the strings after a pluck', () => {
