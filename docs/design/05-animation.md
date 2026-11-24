@@ -1480,7 +1480,16 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
 | 4/x | 1 from twice `ONE_BEAT_TEMPO`, 2 from `ONE_BEAT_TEMPO`, else 4 |
 | 6/8, 6/4 | 2 from `TWO_BEAT_TEMPO`, else 6 |
 | 9/8, 12/8 | 1 or 2 from `ONE_BEAT_TEMPO` in dotted beats, else 3 or 4 |
-| others, such as 5/4 | `generic`: one down-up motion for each beat unit |
+| others, such as 5/4 | `generic`: one down-up motion for each beat unit, or from `ONE_BEAT_TEMPO` one for each group of 2 units, with 3 in the last group of an odd meter (7/8 in 2 + 2 + 3) |
+
+- **Tempo change in a bar.** The tempo at the downbeat selects the pattern. When a tempo change
+  makes a beat of the bar faster, the bar takes the pattern of the tempo of its fastest beat
+  (`fittedPattern()`). Reason: in a stringendo of `beethoven-1`, a bar of 2/4 started in 2 and
+  its second beat came at 176 beats for each minute.
+- **Short pickup bar.** A pickup bar of one beat unit keeps its beat, also when the beat is faster
+  than `ONE_BEAT_TEMPO`, and the count-in takes the length of that beat. Reason: the count-in ends
+  at the first sound (6.5), so with no beat on the pickup, the preparatory beat comes down on the
+  pickup, and a second fast stroke goes to the downbeat.
 
 - At each beat, the baton tip is at the point of the beat (`BEAT_PATTERNS`). Between two beats,
   the tip rises in an arc and comes down at full speed. The size follows the loudness and the

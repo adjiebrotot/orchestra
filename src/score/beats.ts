@@ -17,6 +17,87 @@ interface PlacedBeat {
 interface BarPattern {
   readonly pattern: Beat['pattern'];
   readonly beatsInBar: number;
+  /**
+   * The beat units of each conducted beat, for a fast bar of another meter that a conductor
+   * beats in groups of 2 and 3 (such as a 7/8 in 2 + 2 + 3), or undefined for equal beats.
+   */
+  readonly groups?: readonly number[];
+}
+
+/**
+ * Gives the ticks from the downbeat of a bar to one of its conducted beats.
+ *
+ * @param groups The beat units of each beat, or undefined for equal beats.
+ * @param index The place of the beat in the bar.
+ * @param unitTicks The ticks of one beat unit.
+ * @param beatTicks The ticks of one equal beat.
+ * @returns The ticks.
+ */
+function groupOffset(
+  groups: readonly number[] | undefined,
+  index: number,
+  unitTicks: number,
+  beatTicks: number,
+): number {
+  if (!groups) {
+    return index * beatTicks;
+  }
+  let units = 0;
+  for (let k = 0; k < index; k++) {
+    units += groups[k] ?? 0;
+  }
+  return units * unitTicks;
+}
+
+/**
+ * Selects the pattern of a bar as {@link barPattern} does, and then makes sure that no conducted
+ * beat of the bar is faster than {@link ONE_BEAT_TEMPO} (design 5.4). A tempo change in the bar can
+ * make a beat shorter than the tempo of the downbeat gives. Then the bar takes the pattern of the
+ * tempo of its shortest beat, which has a larger beat unit, as a conductor beats a bar that
+ * speeds up in fewer beats.
+ *
+ * @param signature The time signature of the bar.
+ * @param quarterTempo Quarter notes for each minute at the downbeat.
+ * @param secondsOf Gives the song time of a tick.
+ * @param bar The tick of the downbeat.
+ * @param barTicks The ticks of the bar.
+ * @returns The pattern and the number of conducted beats.
+ */
+function fittedPattern(
+  signature: TimeSignature,
+  quarterTempo: number,
+  secondsOf: (tick: number) => number,
+  bar: number,
+  barTicks: number,
+): BarPattern {
+  const unitTicks = barTicks / signature.numerator;
+  // The ticks of one quarter note.
+  const quarterTicks = (unitTicks * signature.denominator) / 4;
+  let tempo = quarterTempo;
+  let found = barPattern(signature, tempo);
+  // Each pass can only make the beat unit larger, so three passes are sufficient.
+  for (let pass = 0; pass < 3; pass++) {
+    const beatTicks = found.groups
+      ? (found.groups[0] ?? 1) * unitTicks
+      : barTicks / found.beatsInBar;
+    // The quarter tempo of the fastest conducted beat of the bar.
+    let fastest = tempo;
+    for (let k = 0; k < found.beatsInBar; k++) {
+      const from = groupOffset(found.groups, k, unitTicks, beatTicks);
+      const to =
+        k + 1 < found.beatsInBar ? groupOffset(found.groups, k + 1, unitTicks, beatTicks) : barTicks;
+      const sec = secondsOf(bar + to) - secondsOf(bar + from);
+      if (sec > 0) {
+        fastest = Math.max(fastest, (60 * (to - from)) / quarterTicks / sec);
+      }
+    }
+    if (fastest <= tempo) {
+      return found;
+    }
+    tempo = fastest;
+    found = barPattern(signature, tempo);
+  }
+  return found;
 }
 
 /**
@@ -64,11 +145,17 @@ export function buildBeats(timeline: Timeline): Beat[] | undefined {
       if (tempoMap.toSeconds(bar) >= durationSec) {
         return markPulses(placed);
       }
-      const quarterTempo = 60_000_000 / tempoMap.tempoAt(bar);
-      const { pattern, beatsInBar } = barPattern(signature, quarterTempo);
-      const beatTicks = barTicks / beatsInBar;
+      const { pattern, beatsInBar, groups } = fittedPattern(
+        signature,
+        60_000_000 / tempoMap.tempoAt(bar),
+        (tick) => tempoMap.toSeconds(tick),
+        bar,
+        barTicks,
+      );
+      const unitTicks = barTicks / signature.numerator;
+      const beatTicks = groups ? (groups[0] ?? 1) * unitTicks : barTicks / beatsInBar;
       for (let indexInBar = 0; indexInBar < beatsInBar; indexInBar += 1) {
-        const offset = indexInBar * beatTicks;
+        const offset = groupOffset(groups, indexInBar, unitTicks, beatTicks);
         const timeSec = tempoMap.toSeconds(bar + offset);
         if (bar + offset >= endTick || timeSec >= durationSec) {
           break;
@@ -176,6 +263,13 @@ function barPattern(signature: TimeSignature, quarterTempo: number): BarPattern 
     return beatTempo / 3 >= ONE_BEAT_TEMPO
       ? { pattern: 2, beatsInBar: 2 }
       : { pattern: 4, beatsInBar: 4 };
+  }
+  // A conductor beats a fast bar of another meter in groups of 2 beat units, and the last group
+  // of an odd meter has 3 (such as a 7/8 in 2 + 2 + 3).
+  if (numerator >= 4 && beatTempo >= ONE_BEAT_TEMPO) {
+    const groups = Array.from({ length: Math.floor(numerator / 2) }, () => 2);
+    groups[groups.length - 1] = 2 + (numerator % 2);
+    return { pattern: 'generic', beatsInBar: groups.length, groups };
   }
   return { pattern: 'generic', beatsInBar: numerator };
 }

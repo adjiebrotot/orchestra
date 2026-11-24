@@ -142,6 +142,11 @@ The bear conductor follows these rules (design 5.4). `pose/conductor-expression.
 expression from the score before the play (`buildExpressionTrack()`), and the pose looks it up at
 each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESSION_MOTION`.
 
+- **The beat unit at a fast tempo (derived).** No source of section 9 gives the tempo at which a
+  conductor beats a larger unit. The app beats no conducted beat faster than `ONE_BEAT_TEMPO` of
+  `score/beats.ts` (design 5.4): a fast 4/4 in 2, a fast 2/4 in 1, and a fast bar of another
+  meter in groups of 2 and 3 beat units, such as a 7/8 in 2 + 2 + 3. A tempo change in a bar
+  selects the pattern by the fastest beat of the bar. A short pickup bar keeps its own beat.
 - **Dynamics (sections 1, 6).** The level of each beat is the mean level of the time around it.
   A loud passage makes the beat pattern a little larger and higher (`loudSize`, `loudLift`), and
   its staccato stroke more energetic: a longer stop at the top and a faster fall into the ictus

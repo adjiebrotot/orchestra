@@ -59,8 +59,8 @@ describe('buildBeats', () => {
     ['9/8', 9, 8, 120, 3, 3],
     ['12/8', 12, 8, 120, 4, 4],
     ['5/4', 5, 4, 120, 'generic', 5],
-    ['7/8', 7, 8, 120, 'generic', 7],
-    ['6/16', 6, 16, 60, 'generic', 6],
+    ['7/8 at an eighth tempo of 120', 7, 8, 60, 'generic', 7],
+    ['6/16 at a sixteenth tempo of 240 (in 3)', 6, 16, 60, 'generic', 3],
   ])(
     'gives a bar of %s its pattern (design 5.4)',
     (...[, numerator, denominator, bpm, pattern, beatsInBar]) => {
