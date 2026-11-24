@@ -1,5 +1,5 @@
 {
- "sha256": "79a4dfd5cfc90eda6ea6e9c2e4822063b9dbf6eef8688da1bffcfbc57e407c4c",
+ "sha256": "5ff8d6e6b1b41a912107fcaf4ef47a68a6d8f459deb9a923a9bf230ea39ebc41",
  "bindSupination": {
   "L": 0.0,
   "R": 0.0
@@ -300,7 +300,7 @@
     0.041377
    ],
    "vertices": 17,
-   "weights": "1c646206a9b6f247"
+   "weights": "4bf2f58269e8ffb2"
   },
   "upper_arm_seg3_L": {
    "head": [
@@ -309,7 +309,7 @@
     0.057065
    ],
    "vertices": 24,
-   "weights": "9500facd73067a3d"
+   "weights": "34ef1bd56de2a1d5"
   },
   "forearm_seg0_L": {
    "head": [
@@ -318,7 +318,7 @@
     0.072754
    ],
    "vertices": 26,
-   "weights": "488f4144c014b03b"
+   "weights": "5cac0a201954cc98"
   },
   "forearm_seg1_L": {
    "head": [
@@ -327,7 +327,7 @@
     0.08761
    ],
    "vertices": 29,
-   "weights": "3e62d18ee442ae45"
+   "weights": "dfcc04c7e7e17903"
   },
   "forearm_seg2_L": {
    "head": [
@@ -336,7 +336,7 @@
     0.102466
    ],
    "vertices": 14,
-   "weights": "16604422fc90ed05"
+   "weights": "1d3230188de74c25"
   },
   "forearm_seg3_L": {
    "head": [
@@ -353,8 +353,8 @@
     0.653061,
     0.072754
    ],
-   "vertices": 44,
-   "weights": "9c37ab2845e0db49"
+   "vertices": 49,
+   "weights": "1be884bba7e17098"
   },
   "wrist_L": {
    "head": [
@@ -390,7 +390,7 @@
     0.041377
    ],
    "vertices": 17,
-   "weights": "9eeb81556edd2c3e"
+   "weights": "0fa756fef686e863"
   },
   "upper_arm_seg3_R": {
    "head": [
@@ -399,7 +399,7 @@
     0.057065
    ],
    "vertices": 24,
-   "weights": "c43fc949cb5a76a5"
+   "weights": "b62511ed22d9c72b"
   },
   "forearm_seg0_R": {
    "head": [
@@ -408,7 +408,7 @@
     0.072754
    ],
    "vertices": 25,
-   "weights": "428570222eaaa800"
+   "weights": "d8b0f4142928b183"
   },
   "forearm_seg1_R": {
    "head": [
@@ -417,7 +417,7 @@
     0.08761
    ],
    "vertices": 28,
-   "weights": "710616b29ec4c78f"
+   "weights": "cd4d95063ad7c392"
   },
   "forearm_seg2_R": {
    "head": [
@@ -426,7 +426,7 @@
     0.102466
    ],
    "vertices": 14,
-   "weights": "1a3b1da6eb39ec32"
+   "weights": "f9c12dbfe21f40db"
   },
   "forearm_seg3_R": {
    "head": [
@@ -443,8 +443,8 @@
     0.653061,
     0.072754
    ],
-   "vertices": 43,
-   "weights": "74da2f883478552b"
+   "vertices": 48,
+   "weights": "e87365665d60fcfb"
   },
   "wrist_R": {
    "head": [
