@@ -960,7 +960,11 @@ The rest of each family:
   legato stroke: the mallet lifts at once after the strike before, to the top of the new strike,
   and waits there. Reason: a real player lifts the mallet at once after the attack (percussion 3,
   4), and with a rebound to the low rest height, the mallets stood still near the heads between
-  the notes of a passage. At the note start, the head touches the struck surface: each strike
+  the notes of a passage. The mallet gets over the new target before the down stroke: a lift from
+  rest moves in its last `upSec` before it, and a legato stroke in the first `upSec` of its rise.
+  Then the head comes straight down. Reason: a real player is over the bar first and then
+  strikes, and a move that ended at the note start brought the head down on a diagonal. At the
+  note start, the head touches the struck surface: each strike
   point rises by the radius of the head (`PercussionHold.ballLift`, or the offsets of the snare
   drum, the cymbal, and the bass drum). Reason: with the middle of the head on the surface, half
   of a felt ball went into the timpani head. Another strike lifts from the rest height one beat

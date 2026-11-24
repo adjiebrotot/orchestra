@@ -548,9 +548,10 @@ function writeTarget(track: StrikeTrack, i: number, t: number, out: StrikeState)
 
 /**
  * Calculates the motion of one hand at a song time (design 5.3). Between two strikes, the mallet
- * rests above its last target. Before a strike, it moves to the new target and lifts to the top,
- * from the rest height or, in a legato stroke, at once from the strike before. Then it comes down
- * with its full speed and reaches the target at the note start. After a strike with no legato
+ * rests above its last target. Before a strike, it lifts to the top, from the rest height or, in a
+ * legato stroke, at once from the strike before, and it gets over the new target before the down
+ * stroke. Then it comes straight down with its full speed and reaches the target at the note
+ * start, as a real player is over the bar first and then strikes. After a strike with no legato
  * stroke after it, it rebounds to its rest height.
  *
  * @param track The strike data of the hand.
@@ -569,12 +570,20 @@ export function strikeStateAt(track: StrikeTrack, time: number, out: StrikeState
   }
   out.slide = slideAt(track, i, time);
   if (time < start) {
-    // The mallet moves to the new target in the last part of the lift, also in a legato stroke.
-    const moveStart = Math.max(upStart, start - STRIKE_MOTION.upSec);
-    writeTarget(track, i, smoothstep((time - moveStart) / (start - moveStart)), out);
     const top = track.peaks[i] ?? 0;
     const down = track.downs[i] ?? 0;
     const downStart = start - down;
+    // The mallet gets over the new target before the down stroke, so that the head comes straight
+    // down. A lift from rest moves in its last `upSec` before the down stroke. A legato stroke
+    // moves in the first part of its rise, at most `upSec`, while the head leaves the strike.
+    const legato = track.legato[i] === 1;
+    const moveStart = legato ? upStart : Math.max(upStart, downStart - STRIKE_MOTION.upSec);
+    const moveEnd = legato ? Math.min(downStart, upStart + STRIKE_MOTION.upSec) : downStart;
+    const moved =
+      moveEnd > moveStart
+        ? smoothstep((time - moveStart) / (moveEnd - moveStart))
+        : Number(time >= moveEnd);
+    writeTarget(track, i, moved, out);
     if (time >= downStart) {
       // The down stroke ends at the target with its full speed: the mallet strikes at the note
       // start.

@@ -258,6 +258,8 @@ The app follows these facts:
   mallet at once after the attack [40], and waits at its top (`STRIKE_MOTION.legatoSec`). After a
   longer rest, the head lifts one beat before the note, at most 1 s before it
   (`STRIKE_MOTION.leadSec`), as a drumline goes to the playing position before an entrance [37].
+  The head gets over its new playing spot before the down stroke, and then comes straight down,
+  because the stroke turns the wrist and the arm moves little [4] [10].
 - **The roll and the fast run (section 4).** A note within 0.25 s of the strike before it takes
   the paw that did not strike last, so a roll and a fast run are single strokes from paw to paw
   [53] (`sideHands()`, `STRIKE_MOTION.sideAlternateSec`). The two paws strike at most 12 times
