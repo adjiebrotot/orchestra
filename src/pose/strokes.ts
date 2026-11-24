@@ -100,6 +100,14 @@ export const BOW_MOTION = {
   /** The time constant of the loudness that the sounding point follows, in seconds. */
   loudnessSec: 0.2,
   /**
+   * The lowest loudness of the sounding point before and at the start of the first note. The
+   * players take the loudness stretched to the dynamics of the score, so a soft first note has a
+   * loudness near 0. Its sounding point then moved the bow hand up the strings in the count-in and
+   * in the lift, and the right arm of the violist folded more. The sounding point starts from
+   * this value and follows the loudness of the first note with `loudnessSec`.
+   */
+  firstLoudness: 0.3,
+  /**
    * The change between the bow and pizzicato starts this long before the note, and not before the
    * first note of the technique before it.
    */
@@ -821,7 +829,8 @@ export function* buildStrokesSteps(
   );
   const hands = handTechniques(pitches);
 
-  // The loudness that the sounding point follows, at the start of each stroke.
+  // The loudness that the sounding point follows, at the start of each stroke. The first stroke
+  // starts from at least `firstLoudness`, also in the wait before it.
   const levels = pitches.map((p) => clamp01(p.loudness));
   const levelsFrom: number[] = [];
   for (const [k, p] of pitches.entries()) {
@@ -831,7 +840,7 @@ export function* buildStrokesSteps(
     levelsFrom.push(
       before && from !== undefined
         ? followLoudness(from, levels[k - 1] ?? level, p.start - before.start)
-        : level,
+        : Math.max(level, m.firstLoudness),
     );
   }
 

@@ -559,7 +559,10 @@ The app follows these facts:
 - **The sounding point (2.4).** `soundingPointAt()` moves the contact point from
   `BowedHold.soundingPoint[0]` of the string length in piano to `soundingPoint[1]` in forte, after
   the violinists of Askenfelt and the six cellists. The bow follows a change of the loudness with
-  a time constant (`followLoudness()`). No source measures the contrabass.
+  a time constant (`followLoudness()`). The first note starts from at least
+  `BOW_MOTION.firstLoudness`, also in the wait before it, because the stretched loudness of a
+  soft first note put the bow hand far up the strings in the count-in. No source measures the
+  contrabass.
 - **The bow length (2.4).** The bow length grows with the duration of the note or of the whole
   slur (`BOW_MOTION.length`), near the measured stroke lengths. The loudness changes the length
   only a little, because real players change the sounding point and the force more than the

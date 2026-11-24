@@ -562,6 +562,9 @@ The rest of each family:
   (`gestureSize()`), so its largest size stays 1.2. Reason: the raw loudness of most demos stays
   between about 0.2 and 0.7, so the dynamics changed a gesture by less than the seeded amplitude
   of a player. A score with nearly one loudness (`LOUDNESS_RANGE.minSpread`) keeps the raw values.
+  The sounding point of the first bowed note starts from at least `BOW_MOTION.firstLoudness`, also
+  in the wait before the note. Reason: a soft first note has a stretched loudness near 0, and
+  its sounding point folded the right arm of the violist more in the count-in and the lift.
   The conductor takes the raw loudness, because it measures its levels against the loud beats of
   the song (5.4).
 - **Chords.** Notes of a player that start within `CHORD_SEC` form one stroke, strike, or chord
