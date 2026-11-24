@@ -57,14 +57,6 @@ export function createPoseCull(
   return { spheres, needed: new Uint8Array(meshes.length).fill(1) };
 }
 
-/** The key shadow of a frame, for the cull (design 4.5, 9.7). */
-export interface CullShadow {
-  /** The view of the shadow camera of the key light. */
-  readonly view: Frustum;
-  /** The place of the key light, in world axes. */
-  readonly light: Vector3;
-}
-
 /**
  * Marks the players that a frame needs: each player whose sphere meets the view of the camera,
  * and each player in the view of the key shadow whose shadow can fall into the view of the camera
@@ -74,32 +66,50 @@ export interface CullShadow {
  *
  * @param cull The cull. Its flags change.
  * @param camera The view of the camera.
- * @param shadow The key shadow, or `null` when the key light casts no shadow.
+ * @param shadow The view of the shadow camera of the key light, or `null` when the key light
+ *   casts no shadow.
+ * @param light The place of the key light, in world axes. With no shadow, the cull does not read
+ *   it.
  */
-export function markNeeded(cull: PoseCull, camera: Frustum, shadow: CullShadow | null): void {
+export function markNeeded(
+  cull: PoseCull,
+  camera: Frustum,
+  shadow: Frustum | null,
+  light: Vector3,
+): void {
   const { spheres, needed } = cull;
   for (let i = 0; i < needed.length; i++) {
     const sphere = spheres[i];
     needed[i] =
       !sphere ||
       camera.intersectsSphere(sphere) ||
-      (shadow !== null &&
-        shadow.view.intersectsSphere(sphere) &&
-        shadowMeetsView(sphere, shadow.light, camera))
+      (shadow !== null && shadow.intersectsSphere(sphere) && shadowMeetsView(sphere, light, camera))
         ? 1
         : 0;
   }
 }
 
-/** The far end of the shadow of a player, which {@link shadowMeetsView} writes before each read. */
+/**
+ * The least cosine of the angle between the far edge of the shadow cone and the vertical for the
+ * shadow test ({@link shadowMeetsView}). A flatter edge reaches the floor far away, or never, so
+ * the test keeps the player.
+ */
+const MIN_EDGE_COSINE = 0.05;
+
+/** The point of the floor on the axis of a shadow, which {@link shadowMeetsView} writes first. */
 const shadowEnd = new Vector3();
 
 /**
  * Tells if the shadow of a sphere can fall into a view. Each point that the sphere shades lies
  * in the cone from the light through the sphere, from the sphere down to the floor of the hall
- * (`STAGE_THICKNESS` below the stage top). No mesh below the floor receives a shadow. The test
- * takes the capsule from the center of the sphere to the point of the floor on the line from the
- * light, with the radius of the cone at the floor, which holds the cone. The capsule is outside
+ * (`STAGE_THICKNESS` below the stage top). No mesh below the floor receives a shadow.
+ *
+ * The cone has the half angle a, with sin(a) = radius / reach, and its axis makes the angle
+ * theta with the vertical. The axis meets the floor at the distance D from the light. The cone
+ * meets the floor in an ellipse, whose far point is D sin(a) / cos(theta + a) from the point of
+ * the axis. That distance is never less than D tan(a), the radius of the cone across the axis,
+ * so the capsule from the center of the sphere to the point of the axis on the floor, with that
+ * radius, holds the sphere, the cone down to the floor, and the ellipse. The capsule is outside
  * the view when both of its ends are outside one plane of the view by more than the radius. As
  * `Frustum.intersectsSphere()`, the test can keep a player whose shadow is outside the view, and
  * it never drops a player whose shadow is inside it.
@@ -108,23 +118,32 @@ const shadowEnd = new Vector3();
  * @param light The place of the key light, in world axes.
  * @param view The view of the camera.
  * @returns True if the shadow can fall into the view. A light that is not above the center of
- *   the sphere, or that is in the sphere, gives true.
+ *   the sphere, a light in the sphere, a center below the floor, and a far edge of the cone
+ *   steeper than {@link MIN_EDGE_COSINE} give true.
  */
 function shadowMeetsView(sphere: Sphere, light: Vector3, view: Frustum): boolean {
   const center = sphere.center;
+  const floorY = -STAGE_THICKNESS;
   const drop = center.y - light.y;
   const reach = center.distanceTo(light);
-  if (drop >= 0 || reach <= sphere.radius) {
+  if (drop >= 0 || reach <= sphere.radius || center.y <= floorY) {
     return true;
   }
 
-  // The line from the light through the center reaches the floor at t times the distance from
-  // the light to the center, past the center. The cone of the shadow has the half angle a with
-  // sin(a) = radius / reach, and its radius at the floor is (1 + t) reach tan(a).
-  const t = Math.max(0, (-STAGE_THICKNESS - center.y) / drop);
-  shadowEnd.subVectors(center, light).multiplyScalar(t).add(center);
-  const radius =
-    ((1 + t) * reach * sphere.radius) / Math.sqrt(reach * reach - sphere.radius * sphere.radius);
+  const cosTheta = -drop / reach;
+  const sinTheta = Math.sqrt(Math.max(0, 1 - cosTheta * cosTheta));
+  const sinA = sphere.radius / reach;
+  const cosA = Math.sqrt(1 - sinA * sinA);
+  const cosEdge = cosTheta * cosA - sinTheta * sinA;
+  if (cosEdge < MIN_EDGE_COSINE) {
+    return true;
+  }
+  const distance = (light.y - floorY) / cosTheta;
+  shadowEnd
+    .subVectors(center, light)
+    .multiplyScalar(distance / reach)
+    .add(light);
+  const radius = (distance * sinA) / cosEdge;
   for (const plane of view.planes) {
     if (plane.distanceToPoint(center) < -radius && plane.distanceToPoint(shadowEnd) < -radius) {
       return false;

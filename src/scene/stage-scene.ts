@@ -1388,7 +1388,7 @@ export class StageScene {
       const camera = cameraView(view.camera.camera, this.#cameraView);
       const light = this.#keyLight;
       const shadow = this.#renderer.shadowMap.enabled ? keyShadowView(view.lights, light) : null;
-      markNeeded(cull, camera, shadow ? { view: shadow, light } : null);
+      markNeeded(cull, camera, shadow, light);
       const hero = heroMeshIndex(view, shot?.hero ?? null);
       if (hero !== null) {
         needed[hero] = 1;

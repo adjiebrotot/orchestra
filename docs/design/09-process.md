@@ -153,8 +153,10 @@ The development Mac is an Apple M1 Max with Chrome.
   its pose sphere past the bind sphere over all demos. After the stage sets the camera and the key
   shadow, it needs each player whose sphere meets the view of the camera. It also needs each
   player in the view of the key shadow whose shadow can fall into the view of the camera: the
-  capsule from the sphere along the line from the key light down to the hall floor, with the
-  radius of the shadow cone at the floor (`markNeeded()`). Thus a zoomed view of Free mode skips
+  capsule from the sphere along the line from the key light down to the hall floor. Its radius
+  reaches the far point of the ellipse where the shadow cone meets the floor, so the capsule holds
+  each shaded point. A cone whose far edge is almost level keeps its player (`markNeeded()`).
+  Thus a zoomed view of Free mode skips
   the players outside it, though its key shadow holds the full stage. Then the stage calls
   `poseAt()` with the flags of the needed players (`FramePoser`). Each other player gets no pose
   and no bone matrices, and hides. The pose is a function of the song time (5.1), so a player that shows
