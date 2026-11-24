@@ -303,7 +303,10 @@ The app follows these facts:
   18°, so that an arm at the far keys keeps clear of a round belly, also in the breath of the hold
   after a stop. The neck and the head turn back by the lean, so that the eyes stay level and the
   muzzle stays over the chest: on the leaned spine, the muzzle came down onto the left forearm at
-  the lowest keys. The whole paw lifts
+  the lowest keys. The beat sway goes around the lean, and the trunk changes its side only at the
+  turns of the sway, so that the trunk moves smoothly, as in section 7 (derived): a lean smaller
+  than the sway goes into the sway, and a larger lean holds while the sway rocks on it
+  (`leanedSway()`, design 5.3). The whole paw lifts
   for each note, but less for a near note (`HAND_MOTION.liftGapSec`). Thus the motion gets smaller
   in a fast passage. The lift also grows with the travel of the palm (`HAND_MOTION.liftMove`), as
   the hand and the forearm lift and drop as one unit, and it starts only at the release of the

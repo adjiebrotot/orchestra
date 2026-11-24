@@ -58,7 +58,7 @@ import { TAMBOURINE_HOLD } from './percussion-rig.ts';
 import { createSwitchState } from './percussion-switch.ts';
 import type { PercussionState } from './percussion.ts';
 import type { IdleState } from './idle.ts';
-import type { NoteLayer, PlayerPlan, PosePlan } from './plan.ts';
+import type { HandsLayer, NoteLayer, PlayerPlan, PosePlan } from './plan.ts';
 import { clamp01 } from '../math.ts';
 import { armsWeight, seatHeight, transportHeight, trunkWeight } from './rest.ts';
 import { hipsOffset, plantFeet, sideMoveAt, stanceOffset, stepFeet } from './side-move.ts';
@@ -475,20 +475,194 @@ function swayOf(
   weight: number,
   activity: Activity,
 ): number {
+  const size = swaySize(player, weight, activity);
+  if (size === 0) {
+    return 0;
+  }
+  const { sign, lag, pulsesPerSide } = player.sway;
+  return size * sign * beatSway(plan.pulses, noteTime, pulsesPerSide, lag);
+}
+
+/**
+ * Gives the size of the side sway of the spine of a player ({@link swayOf}): its angle at the top
+ * of a sway side.
+ *
+ * @param player The plan of the player.
+ * @param weight The eased weight of the playing pose.
+ * @param activity The activity of the player at the time (`activityAt()`).
+ * @returns The size, in radians, 0 or more.
+ */
+function swaySize(player: PlayerPlan, weight: number, activity: Activity): number {
   if (activity.weight === 0 || weight === 0) {
     return 0;
   }
   const gesture = gestureSize(activity.loudness, player.amplitude);
+  return BODY_MOTION.sway * bodyScale(player) * gesture * activity.weight * weight;
+}
+
+/**
+ * The largest share of the sway size that the lean of a keyboard player adds to a sway side away
+ * from the lean, and the largest share of the lean that the sway takes off a held lean (design
+ * 5.3, {@link leanedSway}). A share below 1 keeps the spine on one side in the sway side.
+ */
+const LEAN_SHARE = 0.8;
+
+/**
+ * The part of a pulse in which the lean of a keyboard player comes in from 0 at a turn, or goes
+ * out to 0 at a turn ({@link leanedSway}). Reason: with a change over the whole side, the trunk
+ * lagged a leap of the paws, and the upper arm went up to 0.8 cm deeper into the shoulder.
+ */
+const LEAN_RAMP = 0.3;
+
+/** The activity of {@link sideForm} at the middle of a sway side. Each call writes it first. */
+const sideActivity = createActivity();
+
+/**
+ * Gives the phase of the beat sway of a player at a song time: the number of pulses since the
+ * first pulse, less the lag (`beatSway()`).
+ *
+ * @param pulses The pulse times.
+ * @param time The song time.
+ * @param lag The lag of the player, in pulses.
+ * @returns The phase, or -1 out of the pulses.
+ */
+function swayPhase(pulses: Float64Array, time: number, lag: number): number {
+  const b = lastAtOrBefore(pulses, time);
+  const start = pulses[b];
+  const end = pulses[b + 1];
+  if (start === undefined || end === undefined || end <= start) {
+    return -1;
+  }
+  return b + (time - start) / (end - start) - lag;
+}
+
+/**
+ * Gives the song time of a phase of the beat sway ({@link swayPhase}).
+ *
+ * @param pulses The pulse times, at least 2.
+ * @param phase The phase.
+ * @param lag The lag of the player, in pulses.
+ * @returns The song time.
+ */
+function phaseTime(pulses: Float64Array, phase: number, lag: number): number {
+  const at = phase + lag;
+  const i = MathUtils.clamp(Math.floor(at), 0, pulses.length - 2);
+  const start = pulses[i] ?? 0;
+  const end = pulses[i + 1] ?? start;
+  return start + (at - i) * (end - start);
+}
+
+/**
+ * Gives the form of the lean of a keyboard player in one sway side, from the lean and the sway
+ * size at the middle of the side (design 5.3, {@link leanedSway}).
+ *
+ * @param plan The plan of the score.
+ * @param player The plan of the player.
+ * @param note The note layer of the player.
+ * @param side The index of the sway side.
+ * @returns {@link SIDE_AWAY} for a side away from the lean in which the spine sways across the
+ *   middle, {@link SIDE_HELD} for a side away from the lean in which the lean holds, or
+ *   {@link SIDE_TOWARD} for a side toward the lean, with the sign of the lean at the middle.
+ */
+function sideForm(plan: PosePlan, player: PlayerPlan, note: HandsLayer, side: number): number {
   const { sign, lag, pulsesPerSide } = player.sway;
-  return (
-    BODY_MOTION.sway *
-    bodyScale(player) *
-    sign *
-    gesture *
-    activity.weight *
-    weight *
-    beatSway(plan.pulses, noteTime, pulsesPerSide, lag)
-  );
+  const time = phaseTime(plan.pulses, (side + 0.5) * pulsesPerSide, lag);
+  const lean = sideLeanAt(note.rig, note.left, note.right, time);
+  const leanSign = lean < 0 ? -1 : 1;
+  if (leanSign === (side % 2 === 0 ? sign : -sign)) {
+    return SIDE_TOWARD * leanSign;
+  }
+  activityAt(player.passages, time, sideActivity);
+  return (Math.abs(lean) >= swaySize(player, 1, sideActivity) ? SIDE_HELD : SIDE_AWAY) * leanSign;
+}
+
+/** A sway side away from the lean, in which the spine sways across the middle ({@link sideForm}). */
+const SIDE_AWAY = 1;
+/** A sway side away from the lean, in which the lean holds ({@link sideForm}). */
+const SIDE_HELD = 2;
+/** A sway side toward the lean ({@link sideForm}). */
+const SIDE_TOWARD = 3;
+
+/**
+ * Adds the side lean of a keyboard player toward its keys to its beat sway (design 5.3), so that
+ * the spine changes its side only at the turns of the beat sway. The form of each sway side comes
+ * from the lean and the sway size at the middle of the side ({@link sideForm}):
+ *
+ * - In a side away from a lean less than the sway size, the spine sways across the middle, and
+ *   the lean makes the side smaller, by at most {@link LEAN_SHARE} of the sway. The spine is
+ *   upright at the turns of the side.
+ * - In a side away from a lean of the sway size or more, the lean holds, and the sway takes at
+ *   most {@link LEAN_SHARE} of the lean off it.
+ * - A side toward the lean adds the lean. At each turn, it meets the form of the next side.
+ * - In a side toward the lean and in a side in which the lean holds, the lean stays on the side of
+ *   the lean at the middle of the side, or goes to 0.
+ *
+ * Reason: with the lean added to the sway, the spine changed its side where the sway came near the
+ * lean, or where the lean crossed the middle at a leap of the paws, and a side of 0.1 s to 0.5 s
+ * came between two sides of the beat.
+ *
+ * @param plan The plan of the score.
+ * @param player The plan of the player.
+ * @param note The note layer of the player.
+ * @param noteTime The song time of the note layer.
+ * @param trunk The weight of the trunk in the playing pose (`trunkWeight()`).
+ * @param activity The activity of the player at `noteTime`.
+ * @param sway The beat sway at `noteTime` ({@link swayOf}).
+ * @returns The side angle of the spine, in radians.
+ */
+function leanedSway(
+  plan: PosePlan,
+  player: PlayerPlan,
+  note: HandsLayer,
+  noteTime: number,
+  trunk: number,
+  activity: Activity,
+  sway: number,
+): number {
+  const lean = sideLeanAt(note.rig, note.left, note.right, noteTime) * trunk;
+  const size = swaySize(player, trunk, activity);
+  const { pulsesPerSide } = player.sway;
+  const phase = swayPhase(plan.pulses, noteTime, player.sway.lag);
+  if (size === 0 || lean === 0 || phase <= 0) {
+    return sway + lean;
+  }
+  const side = Math.floor(phase / pulsesPerSide);
+  const along = phase / pulsesPerSide - side;
+  // The part of the sway side that is done: 0 at a turn and 1 at the top of the side.
+  const swayed = Math.min(Math.abs(sway) / size, 1);
+  const form = sideForm(plan, player, note, side);
+  if (Math.abs(form) === SIDE_AWAY) {
+    return sway + Math.sign(lean) * Math.min(Math.abs(lean), LEAN_SHARE * size) * swayed;
+  }
+  // The lean of the side keeps the side of the lean at the middle, so that a lean that crosses
+  // the middle does not move the spine across it in the side.
+  const toward = Math.sign(form);
+  const kept = toward * Math.max(0, toward * lean);
+  // The share of the lean at each turn: 0 next to a side in which the spine comes upright, and
+  // next to a side with the lean on the other side. A share of 0 at a turn changes to the full
+  // lean in the first or the last part of the side (LEAN_RAMP), so that the trunk follows a leap.
+  const from = turnShare(form, sideForm(plan, player, note, side - 1));
+  const to = turnShare(form, sideForm(plan, player, note, side + 1));
+  const ramp = LEAN_RAMP / pulsesPerSide;
+  const rise = from === 1 ? 1 : MathUtils.smoothstep(along, 0, ramp);
+  const fall = to === 1 ? 1 : 1 - MathUtils.smoothstep(along, 1 - ramp, 1);
+  const share = Math.max(swayed, Math.min(rise, fall));
+  if (Math.abs(form) === SIDE_HELD) {
+    // The sway takes at most a part of the lean, so the spine stays on the side of the lean.
+    return kept * share + sway * Math.min(1, (LEAN_SHARE * Math.abs(kept) * share) / size);
+  }
+  return sway + kept * share;
+}
+
+/**
+ * Gives the share of the lean at the turn between two sway sides ({@link leanedSway}).
+ *
+ * @param form The form of one side ({@link sideForm}).
+ * @param next The form of the other side.
+ * @returns 1 when both sides keep the lean on the same side, else 0.
+ */
+function turnShare(form: number, next: number): number {
+  return Math.abs(next) !== SIDE_AWAY && Math.sign(next) === Math.sign(form) ? 1 : 0;
 }
 
 /**
@@ -829,9 +1003,9 @@ function poseAnimal(
       // The head turns back by the side lean toward the far keys, so that the eyes stay level and
       // the muzzle stays over the chest. With the head on the leaned spine, the muzzle of the
       // polar bear came down onto the left forearm at the lowest keys.
-      const side = sideLeanAt(note.rig, note.left, note.right, noteTime) * trunk;
-      body.sway += side;
-      body.roll = -side;
+      const beat = body.sway;
+      body.sway = leanedSway(plan, player, note, noteTime, trunk, activity, beat);
+      body.roll = beat - body.sway;
       writeBody(pose, player, scratch);
       poseHands(note.rig, scratch.torso, hands, held, pose.rotations);
       // The damper pedal follows the `slide` bone down, under the right foot of a pianist.

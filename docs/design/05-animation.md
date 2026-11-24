@@ -1332,6 +1332,16 @@ The rest of each family:
   pose mixes the four nearest means on a Catmull-Rom curve. Reason: the mean took 122 hand states
   for each pianist in each frame, and a mix on a line between two means gave a step in the speed of
   the lean at each mean.
+- The lean and the beat sway (5.1) mix so that the spine changes its side only at the turns of the
+  sway (`leanedSway()`). The lean and the sway size at the middle of each sway side select its
+  form (`sideForm()`): in a side away from a smaller lean, the spine sways across the middle and is
+  upright at the turns. In a side away from a larger lean, the lean holds and the sway takes a
+  part of it off (`LEAN_SHARE`). A side toward the lean adds it. In a side with the lean, the lean
+  stays on the side of the lean at the middle of the side, or goes to 0. A lean that starts or
+  stops at a turn changes in a part of a pulse (`LEAN_RAMP`), so that the trunk follows a leap
+  and the arms stay clear of the body. Reason: with the lean
+  added to the sway, the spine changed its side where the sway came near the lean, or where the
+  lean crossed the middle at a leap, up to 576 sides for each minute in `bach-bwv1048`.
 - The right foot presses the damper pedal with the sustain pedal of the score (CC 64,
   `pedalLevelAt()`), and the synth reads the same events.
 
