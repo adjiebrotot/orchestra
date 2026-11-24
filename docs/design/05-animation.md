@@ -183,7 +183,9 @@ demo shows the same motion on each visit.
   body from the hips, so the head, the instrument, and both arms move as one and the mouthpiece
   stays at the mouth. The palms of a pianist keep their places on the keys, so a lean changes
   only the form of the arms. A pianist takes a smaller lean, because a larger lean put the belly
-  into the paws. A cellist and a bassist take no lean, because the instrument stays in place: a
+  into the paws. The mallet heads of a timpanist and a xylophonist keep their targets in the same
+  way. A xylophonist takes a smaller lean, because a larger lean folded the right arm. The other
+  percussion players take no lean. A cellist and a bassist take no lean, because the instrument stays in place: a
   lean folded the right arm of the bassist, and moved the cello against the body. Reason: a trunk
   that kept still in a loud attack read as a machine.
 - **Section variety.** Each player has a seeded posture (`PlayerPlan.posture`, `POSTURE_VARIETY`):

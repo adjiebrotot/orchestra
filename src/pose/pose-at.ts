@@ -690,6 +690,8 @@ const ACCENT_LEANS: Partial<Readonly<Record<InstrumentId, number>>> = {
   trombone: ACCENT_LEAN,
   tuba: ACCENT_LEAN,
   piano: ACCENT_LEAN / 3,
+  timpani: ACCENT_LEAN,
+  xylophone: ACCENT_LEAN / 2,
 };
 
 /**
@@ -1155,6 +1157,9 @@ function poseAnimal(
       if (note.small) {
         body.lean += TAMBOURINE_HOLD.tableLean * strikes.swap.table * ready;
       }
+      // The trunk of a timpanist or a mallet player leans a little into a loud stroke. The heads
+      // of the mallets stay on their targets, so only the arms change their form.
+      body.lean += accentLean(player, noteTime, trunk, activity);
       body.upright = body.lean;
       if (note.side && legs) {
         const share = sideMoveAt(note.side, noteTime) * trunk;
