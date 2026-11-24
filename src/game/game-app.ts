@@ -1127,7 +1127,7 @@ export class GameApp {
       chart: run.chart,
       performance: run,
       pressed: this.#pressCounts.map((count) => count > 0),
-      beats: piece.score.beats,
+      beats: piece.score.meterBeats,
       nowMs,
       dtSec: this.#state.transport.playing ? dt : dt * 0.3,
     });

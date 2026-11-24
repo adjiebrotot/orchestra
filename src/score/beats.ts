@@ -128,15 +128,23 @@ export const MAX_BEATS = 100_000;
 const PULSE_TEMPO = 120;
 
 /**
- * Builds the conducted beats of a file from its time signatures and its tempo map (design 5.4).
- * The first bar starts at tick 0, and each time signature starts a new bar. The tempo at the
- * downbeat of a bar selects the pattern of the bar. The beats stop before the end of the song.
- * Then {@link markPulses} marks the beats of the felt pulse.
+ * The rule of the beats of a bar (design 5.4). `conducted` gives the beats of the conductor
+ * ({@link fittedPattern}). `meter` gives the beats of the meter ({@link meterPattern}) at the tempo
+ * of the downbeat, which the game reads (design 2.9).
+ */
+export type BeatRule = 'conducted' | 'meter';
+
+/**
+ * Builds the beats of a file from its time signatures and its tempo map (design 5.4). The first
+ * bar starts at tick 0, and each time signature starts a new bar. The tempo at the downbeat of a
+ * bar selects the pattern of the bar. The beats stop before the end of the song. Then
+ * {@link markPulses} marks the beats of the felt pulse.
  *
  * @param timeline The time signatures, the tempo map, and the length of the file.
+ * @param rule The conducted beats or the beats of the meter.
  * @returns The beats, sorted by time, or undefined for more than {@link MAX_BEATS} beats.
  */
-export function buildBeats(timeline: Timeline): Beat[] | undefined {
+export function buildBeats(timeline: Timeline, rule: BeatRule = 'conducted'): Beat[] | undefined {
   const { durationSec, tempoMap } = timeline;
   const signatures = timeline.timeSignatures;
   const placed: PlacedBeat[] = [];
@@ -147,13 +155,17 @@ export function buildBeats(timeline: Timeline): Beat[] | undefined {
       if (tempoMap.toSeconds(bar) >= durationSec) {
         return markPulses(placed);
       }
-      const { pattern, beatsInBar, groups } = fittedPattern(
-        signature,
-        60_000_000 / tempoMap.tempoAt(bar),
-        (tick) => tempoMap.toSeconds(tick),
-        bar,
-        barTicks,
-      );
+      const quarterTempo = 60_000_000 / tempoMap.tempoAt(bar);
+      const { pattern, beatsInBar, groups } =
+        rule === 'meter'
+          ? meterPattern(signature, quarterTempo)
+          : fittedPattern(
+              signature,
+              quarterTempo,
+              (tick) => tempoMap.toSeconds(tick),
+              bar,
+              barTicks,
+            );
       const unitTicks = barTicks / signature.numerator;
       const beatTicks = groups ? (groups[0] ?? 1) * unitTicks : barTicks / beatsInBar;
       for (let indexInBar = 0; indexInBar < beatsInBar; indexInBar += 1) {
@@ -227,16 +239,57 @@ function isMultiple(ticks: number, unit: number): boolean {
 }
 
 /**
- * Selects the pattern of a bar from its time signature and its tempo (the table of design 5.4).
+ * Gives the beat tempo of a bar: the beat units (the denominator of the time signature) for each
+ * minute.
+ *
+ * @param signature The time signature of the bar.
+ * @param quarterTempo Quarter notes for each minute.
+ * @returns The beat tempo.
+ */
+function beatTempoOf(signature: TimeSignature, quarterTempo: number): number {
+  // A file stores whole microseconds, so 168 BPM reads as 167.99997. Round to 0.01 BPM.
+  return Math.round((quarterTempo * signature.denominator * 100) / 4) / 100;
+}
+
+/**
+ * Selects the pattern of the conductor for a bar from its time signature and its tempo (the
+ * table of design 5.4): the pattern of the meter ({@link meterPattern}), and groups of 2 and 3
+ * beat units for a fast bar of another meter.
  *
  * @param signature The time signature of the bar.
  * @param quarterTempo Quarter notes for each minute at the downbeat.
  * @returns The pattern and the number of conducted beats.
  */
 function barPattern(signature: TimeSignature, quarterTempo: number): BarPattern {
+  const meter = meterPattern(signature, quarterTempo);
+  const { numerator } = signature;
+  // A conductor beats a fast bar of another meter in groups of 2 beat units, and the last group
+  // of an odd meter has 3 (such as a 7/8 in 2 + 2 + 3).
+  if (
+    meter.pattern === 'generic' &&
+    numerator >= 4 &&
+    beatTempoOf(signature, quarterTempo) >= ONE_BEAT_TEMPO
+  ) {
+    const groups = Array.from({ length: Math.floor(numerator / 2) }, () => 2);
+    groups[groups.length - 1] = 2 + (numerator % 2);
+    return { pattern: 'generic', beatsInBar: groups.length, groups };
+  }
+  return meter;
+}
+
+/**
+ * Selects the pattern of the meter for a bar from its time signature and its tempo at the
+ * downbeat (design 5.4): the beats that a listener counts, each of one length. A fast bar of 2/x,
+ * 3/x, 4/x, 6/x, 9/8, or 12/8 has fewer beats of a larger unit. A bar of another meter has one
+ * beat for each beat unit.
+ *
+ * @param signature The time signature of the bar.
+ * @param quarterTempo Quarter notes for each minute at the downbeat.
+ * @returns The pattern and the number of beats.
+ */
+function meterPattern(signature: TimeSignature, quarterTempo: number): BarPattern {
   const { numerator, denominator } = signature;
-  // A file stores whole microseconds, so 168 BPM reads as 167.99997. Round to 0.01 BPM.
-  const beatTempo = Math.round((quarterTempo * denominator * 100) / 4) / 100;
+  const beatTempo = beatTempoOf(signature, quarterTempo);
   if (numerator === 2 || numerator === 3) {
     return beatTempo >= ONE_BEAT_TEMPO
       ? { pattern: 1, beatsInBar: 1 }
@@ -265,13 +318,6 @@ function barPattern(signature: TimeSignature, quarterTempo: number): BarPattern 
     return beatTempo / 3 >= ONE_BEAT_TEMPO
       ? { pattern: 2, beatsInBar: 2 }
       : { pattern: 4, beatsInBar: 4 };
-  }
-  // A conductor beats a fast bar of another meter in groups of 2 beat units, and the last group
-  // of an odd meter has 3 (such as a 7/8 in 2 + 2 + 3).
-  if (numerator >= 4 && beatTempo >= ONE_BEAT_TEMPO) {
-    const groups = Array.from({ length: Math.floor(numerator / 2) }, () => 2);
-    groups[groups.length - 1] = 2 + (numerator % 2);
-    return { pattern: 'generic', beatsInBar: groups.length, groups };
   }
   return { pattern: 'generic', beatsInBar: numerator };
 }

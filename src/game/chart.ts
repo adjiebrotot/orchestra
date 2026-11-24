@@ -200,7 +200,7 @@ interface Moment {
  * Gives the strength of a time in the bar: 2 on a downbeat, 1 on another beat, and 0 off the
  * beats.
  *
- * @param beats The beats of the score, sorted by time.
+ * @param beats The beats of the meter (`Score.meterBeats`), sorted by time.
  * @param timeSec The time, in song seconds.
  * @returns The strength.
  */
@@ -226,7 +226,7 @@ function beatStrength(beats: readonly Beat[], timeSec: number): number {
 /**
  * Gives the length of the beat at a time.
  *
- * @param beats The beats of the score, sorted by time.
+ * @param beats The beats of the meter (`Score.meterBeats`), sorted by time.
  * @param timeSec The time, in song seconds.
  * @returns The beat length, in song seconds, or 0.5 with no beats.
  */
@@ -365,7 +365,7 @@ function momentsOf(score: Score, seatLists: readonly (readonly Onset[])[]): Mome
     if (first) {
       moments.push({
         timeSec: first.timeSec,
-        strength: beatStrength(score.beats, first.timeSec),
+        strength: beatStrength(score.meterBeats, first.timeSec),
         onsets: group,
       });
     }
@@ -643,7 +643,7 @@ function stepsOf(
     }
     const seatNext = nextOnsetSec(seatLists.get(lead.seatIndex) ?? [], lead.timeSec);
     const length = Math.min(lead.endSec, seatNext) - t;
-    const beats = rules.holdMinBeats * beatSecAt(score.beats, t);
+    const beats = rules.holdMinBeats * beatSecAt(score.meterBeats, t);
     const holdMin = Math.min(HOLD_LONG_SEC, Math.max(HOLD_MIN_SEC, beats));
     const holdEnd = Math.min(lead.endSec, seatNext - HOLD_GAP_SEC, t + HOLD_MAX_SEC);
     if (length >= holdMin && holdEnd - t >= HOLD_MIN_SEC) {

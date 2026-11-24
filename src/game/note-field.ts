@@ -284,6 +284,7 @@ export interface FieldFrame {
   readonly performance: Performance;
   /** True for each lane that a key or a finger presses. */
   readonly pressed: readonly boolean[];
+  /** The beats of the meter (`Score.meterBeats`). */
   readonly beats: readonly Beat[];
   /** The time of the frame, in milliseconds. */
   readonly nowMs: number;

@@ -624,6 +624,8 @@ seat have no melody. The stars of a part come from its moments per second (`STAR
   beat of "Hard" (`chords`). The second gem goes to the other hand, and comes from the lowest
   seat.
 - Each fourth phrase is a gold phrase (`GOLD_EVERY`).
+- Each beat of these rules is a beat of the meter (`Score.meterBeats`, 5.4), and the beat lines
+  of the field show these beats. Thus a change of the conducted beats does not move a gem.
 
 **Judge.** `Performance` of `game/judge.ts` gets the song time of each event, and reads no clock.
 `WINDOWS_SEC` gives the windows of "Perfect", "Great", and "Good". Each `COMBO_STEP` hits in a row

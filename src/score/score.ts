@@ -36,7 +36,8 @@ export function* buildScoreSteps(bytes: Uint8Array, sectionSize: SectionSize): S
   }
   const timeline = result.timeline;
   const beats = buildBeats(timeline);
-  if (!beats) {
+  const meterBeats = buildBeats(timeline, 'meter');
+  if (!beats || !meterBeats) {
     return { ok: false, error: 'not-midi' };
   }
   yield;
@@ -55,6 +56,7 @@ export function* buildScoreSteps(bytes: Uint8Array, sectionSize: SectionSize): S
       seats: cast.seats,
       notes: cast.notes,
       beats,
+      meterBeats,
       synthEvents: buildSynthEvents(timeline, seating.noteSeats),
       presets: listPresets(timeline.notes),
     },

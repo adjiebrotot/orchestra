@@ -1503,6 +1503,10 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   makes a beat of the bar faster, the bar takes the pattern of the tempo of its fastest beat
   (`fittedPattern()`). Reason: in a stringendo of `beethoven-1`, a bar of 2/4 started in 2 and
   its second beat came at 176 beats for each minute.
+- **Beats of the meter.** `Score.meterBeats` keeps the pattern of the tempo at the downbeat, with
+  beats of one length and no groups (`meterPattern()`). The game reads these beats (2.9). Reason:
+  the beat strength and the hold length of a chart count the beats of the meter, and a change of
+  the baton must not move a gem.
 - **Short pickup bar.** A pickup bar of one beat unit keeps its beat, also when the beat is faster
   than `ONE_BEAT_TEMPO`, and the count-in takes the length of that beat. Reason: the count-in ends
   at the first sound (6.5), so with no beat on the pickup, the preparatory beat comes down on the

@@ -74,7 +74,7 @@ interface PlayerNote {
   synthChannel: number;
 }
 
-/** One conducted beat (5.4). */
+/** One conducted beat, or one beat of the meter (5.4). */
 interface Beat {
   timeSec: number;
   /** 0 is the downbeat of the bar. */
@@ -114,7 +114,10 @@ interface Score {
   seats: Seat[];
   /** Sorted by startSec. */
   notes: PlayerNote[];
+  /** The conducted beats (5.4). The conductor and the players read them. */
   beats: Beat[];
+  /** The beats of the meter at the tempo of each downbeat (5.4). The game reads them (2.9). */
+  meterBeats: Beat[];
   /** Sorted by timeSec. */
   synthEvents: SynthEvent[];
   /** The presets that load before play, in the order of first use. Drum kits use bank 128. */
@@ -156,7 +159,7 @@ function buildScore(bytes: Uint8Array, sectionSize: SectionSize): ScoreResult;
   the read into the memory.
 - A file with SMPTE time division is not valid, because music files use ticks for each quarter
   note.
-- A file with more than `MAX_BEATS` conducted beats (5.4) is not valid. Without this limit, one
+- A file with more than `MAX_BEATS` conducted beats or beats of the meter (5.4) is not valid. Without this limit, one
   far note off gives a song of thousands of hours, and its beat list fills the memory. The limit
   counts beats, so it also holds for a very fast tempo.
 - The text of a name event (`FF 03`) is UTF-8, else Latin-1 read with the `windows-1252` decoder
