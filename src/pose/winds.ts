@@ -1329,8 +1329,9 @@ const WOLF_CLARINET = {
  * paw points up along its forearm and a part of the way to the left across the valve tops: 0.35
  * of its aim is the side direction across the valves (`aimSide`), and its fingers curl 92° down
  * onto the valves at rest and 85° in the play (`playCurl`): with 92° in the play, the knuckle
- * crease of the right paw folds 21 faces (p95 of the play, `pnpm arm-check trumpeter`, limit 8),
- * and with 85°, 18. With 80°, the right paw held the valves in 81% of the play samples and in 39%
+ * crease of the right paw folded 21 faces (p95 of the play, `pnpm arm-check trumpeter`, limit 8),
+ * and with 85°, 18, on the body with the knuckle rows of 12 steps
+ * (`assets/models/monkey/README.md`). With 80°, the right paw held the valves in 81% of the play samples and in 39%
  * of the lift (`pnpm wind-grip trumpeter`). The left fingers keep 130° in the play: with 110°, the
  * left paw let the casings go in each play sample. The wrist then stays nearly straight, as the wrists of a real player
  * (`docs/reference/wind-technique.md` 2.1): the right paw bends 20° on its forearm (p95 of the

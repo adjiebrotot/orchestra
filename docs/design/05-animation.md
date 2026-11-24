@@ -702,7 +702,8 @@ The rest of each family:
   the right hand on the valves below the face (winds 2.1), and the front view is the default
   view. With the paw nearer to the mouthpiece, the paw and the forearm covered the mouth. The right fingers curl less in the play than at rest
   (`MONKEY_TRUMPET.playCurl`). Reason: the right paw carries the trumpet at rest, and the full curl
-  folds the knuckle crease of the right paw on the valves. The left fingers keep the full curl in
+  folded the knuckle crease of the right paw on the valves, with the short knuckle rows of the
+  monkey body before (`assets/models/monkey/README.md`). The left fingers keep the full curl in
   the play, because a smaller curl lets the casings go. With the head bowed 14° to 16° from the vertical,
   the head center stood 6 cm to 8 cm in front of the soles, and the body read as if it fell forward.
 - Version 1 has no extra effects, for example no music-note particles.
