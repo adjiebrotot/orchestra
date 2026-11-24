@@ -532,6 +532,8 @@ writes its rig config `tools/mesh-rigs/simple/<s>-tripo.json`, and `build.py` wr
 headless Blender. `pnpm hand-chain <s>` runs the chain, `rig-export`, and `body-module`. For such a
 body, the chain is the source of truth, and the `.blend` is an output. Reason: git keeps the
 chain, so each worktree and each later round can make the body again byte for byte.
+`pnpm hand-chain --all --check` runs each chain on a copy in `scratch/` and compares each output
+except the `.blend` with the committed file.
 
 | GLB item | Hand rig |
 | --- | --- |

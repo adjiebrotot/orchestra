@@ -17,12 +17,19 @@ tools/blender/hand/<species>/params.json + base-config.json
 ```bash
 pnpm hand-chain <species>            # the four steps above
 pnpm hand-chain <species> --build    # the four steps, then pnpm build
+pnpm hand-chain --all --check        # each chain on a copy, compared with HEAD
 ```
 
 `tools/hand-chain.sh` stops at the first fault and prints the tail of its log. The logs and the
 side files of the build (`build.log`, `band-near.json`) go into `scratch/hand/<species>/`, which
 git ignores. At the end, the script prints the head height and the seat height of the body.
 Blender comes from the variable `BLENDER`, or from the path.
+
+`--check` copies the tracked files of `tools/`, `src/`, and `assets/models/` into
+`scratch/chain-check/tree/`, and runs the four steps there. It writes no tracked file. It prints
+`same` or `DIFF` for each output against `HEAD`: the rig config, the rig file, its summary, the
+body module, and the band faces. It does not compare the `.blend`. The exit code is 1 on a
+difference or a fault.
 
 ## Files of a chain
 
