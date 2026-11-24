@@ -3145,7 +3145,7 @@ export function glbBody(bytes: Uint8Array, source: string, entry: AnimalEntry): 
         throw new Error(`The color map ${file} of a palette is no file of the repository.`);
       }
     }
-    let textured: BodyTexture = { file: texture, uvs: packBodyUvs(uvs, packed) };
+    let textured: BodyTexture = { file: texture, ...packBodyUvs(uvs, packed) };
     if (maps) {
       textured = { ...textured, palettes: maps };
     }

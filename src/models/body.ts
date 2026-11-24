@@ -12,6 +12,7 @@ import {
   BODY_BONES,
   BODY_INFLUENCES,
   unpackBodyMesh,
+  unpackBodyUvCorners,
   unpackBodyUvs,
 } from './body-format.ts';
 import type { Body, BodyPalette } from './body-format.ts';
@@ -387,7 +388,9 @@ function bodyTextureOf(body: Body, total: number): PlayerTexture | null {
   }
   let corners = bodyUvs.get(body);
   if (!corners) {
-    corners = unpackBodyUvs(body.texture.uvs, unpackedBodyMesh(body));
+    const frame = unpackedBodyMesh(body);
+    const points = unpackBodyUvCorners(body.texture.corners, frame);
+    corners = unpackBodyUvs(body.texture.points, points, frame);
     bodyUvs.set(body, corners);
   }
   const uvs = new Float32Array(total * 2).fill(NO_UV);
