@@ -216,6 +216,9 @@ Design 4.4 gives the rule and the reason of each config key.
   the trunk form with a key (`trunk_belly()` of the panda chain), faded out under the arms.
 - Limit Total 4 can drop the belly thigh shares under the arms, so the seated chest stands over
   the belly as a ledge. Fade them out by exact rows (`belly_rows()`, pig).
+- A stop or grip curl of 90° to 150° folds the knuckle crease of a short `rows.knuckle` ramp.
+  Ramp the fingers share in fine steps from the palm, past the wrist band, and end it before the
+  tips, else the grip goes. A curl of the fingers bone alone screens many ramps in seconds.
 - Add a ring at a joint (`refine.rings`) only where `pnpm fold-probe` finds folds. A straight bind
   folds a thick inner elbow: put its rings one arm radius from the joint.
 - A deep finger curl folds the knuckle crease when the fingers share grows over less than the paw
