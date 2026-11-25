@@ -80,7 +80,7 @@ those of the Tripo beagle with the values of the hippo. `make_config.py` writes
 
 | Item | Value |
 |---|---|
-| Size | 416,660 bytes. A new build gives the same export, but not the same `.blend` bytes |
+| Size | 416,999 bytes. A new build gives the same export, but not the same `.blend` bytes |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the ears, the soles at z = 0, the hippo faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `hippo`: 3,887 vertices and 4,107 faces (3,475 quads and 632 triangles, 7,582 triangles), flat faces, and the surface of `sa.add_surface()` with no gloss face. The 84 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/hippo/tripo-hand/hippo-color.webp`) |
 | Armature | `hippo_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
@@ -150,8 +150,13 @@ The weights, in the rest pose:
    control row and of a reach is the x of the source: the build maps the x of each vertex back
    through the arm stretch.
 3. Wrist rows: the bend share of the paw grows in 12 equal steps of 0.004 from 0.04 units before
-   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 24 equal steps of 0.004
-   from 0.05 units before the head of `fingers_<side>` to 0.046 units past it, before the finger
+   the head of `hand_R`, and in 13 equal steps of 0.004 from 0.04 units before the head of
+   `hand_L` (`rows.wristBySide`), to 0.012 units past it. Reason: the left paw turns 66 degrees
+   from the forearm at rest, and with 12 steps, 6 faces of the left wrist folded at rest. With 13
+   steps, 3 of them fold. The bind does not move, because the bind keeps the wrist of the source.
+   The rest pose of the left paw and wrist moves by up to 0.52 cm (42 vertices by more than 1 mm).
+   A longer ramp removed all 6 folds, but moved the rest pose by 1.7 to 4.0 cm. Knuckle rows: the
+   fingers share grows in 24 equal steps of 0.004 from 0.05 units before the head of `fingers_<side>` to 0.046 units past it, before the finger
    tips. Reason: the stop curl of the left paw (86 to 150 degrees) folded the knuckle crease of a
    short ramp. A ramp that starts 0.07 units before the knuckle put the forearm 0.4 cm deeper into
    the neck at rest, and a ramp to the tips can lose the grip.
@@ -199,8 +204,14 @@ rest, and two slivers, but in the play the arm-down shape of the left arm moves 
 needles by 10 mm and the next corner by 0.1 mm, so the needles still fold. Two faces next to the
 corner with no head share then folded in place of the slivers. The new rows also moved the rest
 pose by up to 2.9 cm and the arms-down shape of the left arm by up to 3.8 cm, so the chain has no
-such rows. The stop curl of the left paw stays at 85 to 97 degrees from the rest through each lift
-and lowering, and the paw turn from the forearm goes only from 66 degrees at rest to about 55
+such rows. The arm-down shape of the left arm has the weight 0 at rest, and the needles and the
+slivers also fold in the play samples in which it has the weight 0, so a smooth move of that shape
+cannot remove them: with the shape at the weight 0 in each sample, the lift count of the left arm
+goes from 14 to 15. The faces of the needles have corners of the automatic weights (clavicle
+about 0.5) beside corners of the arm rows (clavicle 0), 7 mm apart, at the edge of the reach of
+the rows. The two slivers 4617 and 4746 fold at rest with each shape of the left side at the
+weight 0, so their fix is a mesh edit. The stop curl of the left paw stays at 85 to 97 degrees
+from the rest through each lift and lowering, and the paw turn from the forearm goes only from 66 degrees at rest to about 55
 degrees in the play. Thus no shape of the paw has the weight 0 at rest and its full weight in the
 play.
 
@@ -264,7 +275,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/hippo.rig.glb` | 1,489,532 bytes | `2c654ddfe7d4136a64d03bc1247165f483a9b789033c80574918a1674cea2341` |
-| `tripo-hand/hippo.rig.json` | 17,035 bytes | `07b93b6e12d087a780b138639a516e7f0907c0d4dea72002709bc7e15187935e` |
+| `tripo-hand/hippo.rig.glb` | 1,489,532 bytes | `9f4b4f8cf63609aad35be23de30ed1de2a4488ba32f14423fc94b7f63c3ae7d1` |
+| `tripo-hand/hippo.rig.json` | 17,035 bytes | `e5cd799c469a7c8c5ac479f9910886587a102f76da07fb88fe3f8d56635bf79c` |
 | `tripo-hand/hippo-color.webp` | 66,764 bytes, 2048 × 2048 | `475803ad0c7ff15b5e375da9d97e4d350ac5f024cb7eb7380fa47c845d0473cb` |
 | `tripo-hand/hippo-normal.webp` | 37,300 bytes, 1024 × 1024 | `22136ba7d9c0141efc91d9e0c782ff23c17bd364221bdd73518552b033d0741f` |
