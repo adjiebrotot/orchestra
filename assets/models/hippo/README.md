@@ -80,7 +80,7 @@ those of the Tripo beagle with the values of the hippo. `make_config.py` writes
 
 | Item | Value |
 |---|---|
-| Size | 412,347 bytes. A new build gives the same export, but not the same `.blend` bytes |
+| Size | 415,180 bytes. A new build gives the same export, but not the same `.blend` bytes |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the ears, the soles at z = 0, the hippo faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `hippo`: 3,887 vertices and 4,107 faces (3,475 quads and 632 triangles, 7,582 triangles), flat faces, and the surface of `sa.add_surface()` with no gloss face. The 84 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/hippo/tripo-hand/hippo-color.webp`) |
 | Armature | `hippo_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
@@ -160,6 +160,22 @@ The weights, in the rest pose:
    {`hips` 1 - a, `tail` a (1 - c), `tail_tip` a c}, with a = smoothstep(-0.005, 0.015) along `tail`
    and c = smoothstep(-0.015, 0.015) along `tail_tip`.
 
+**Raise shapes.** Two keys of the right arm (`raise` of the params, `raise_key()` of
+`tools/blender/hand/build_lib.py`). The bow hold turns the right clavicle 56 degrees forward
+(`reach` of `HIPPO_HOLD`), and the pivot of the clavicle lies far behind the skin of the chest, so
+the skin with a clavicle share slides up to 15 cm across the chest, and the faces between shares
+turn over. The turn of the bow arm stays near one turn: half of the play samples lie within 10
+degrees of the mean turn of the upper arm. `arm_raise_R` has that mean turn (fade 30 to 50
+degrees), and `arm_raise_R2` the turn of the pizzicato of `beethoven-6-1` and `boulanger-matin`
+(each sample within 4 degrees, fade 5 to 15 degrees). The pose of each key also holds the mean
+turns of the play of the two clavicles, the hips, the neck, and the head. In that pose, the step
+moves each vertex with a weight on the right clavicle or arm along the gradient of the side of
+its turned triangles, by steps of 0.0001 units in 4000 rounds, at most 0.0078 units (1.2 cm) in
+the pose. Each key moves at most 0.0097 units (1.49 cm) in the bind, on 128 and 133 vertices. The
+rest pose lies 80 and 138 degrees from the two turns, so each key has the weight 0 at rest, and
+the bind and the arms-down shapes do not change. A Laplace relax with the same move limit left
+about twice as many folds.
+
 **Smooth surface.** No relax and no region colors. The crease angle 180 gives each corner the mean
 normal of the faces at its vertex, as the smooth shading of an FBX viewer.
 
@@ -220,7 +236,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/hippo.rig.glb` | 1,130,472 bytes | `198e67288444671cacbe7d135a5e76845060bc6c9e1b196b6165b2089f5f2eb4` |
-| `tripo-hand/hippo.rig.json` | 16,400 bytes | `cd89eeffbee48e752447cbb565add3291c411e312d3fe252c81a8f83750ead22` |
+| `tripo-hand/hippo.rig.glb` | 1,369,840 bytes | `2020742bce15edc87a65dc2f1839a721078328f2f381c0f522d8d43d4043bccc` |
+| `tripo-hand/hippo.rig.json` | 16,811 bytes | `a0d33d0146d38e52f01f132fe24e2656d76900d63ba3ba849d92d39fa80554d2` |
 | `tripo-hand/hippo-color.webp` | 66,764 bytes, 2048 × 2048 | `475803ad0c7ff15b5e375da9d97e4d350ac5f024cb7eb7380fa47c845d0473cb` |
 | `tripo-hand/hippo-normal.webp` | 37,300 bytes, 1024 × 1024 | `22136ba7d9c0141efc91d9e0c782ff23c17bd364221bdd73518552b033d0741f` |
