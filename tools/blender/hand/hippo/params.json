@@ -301,6 +301,12 @@
      0,
      0,
      0.4695
+    ],
+    "upper_arm_L": [
+     0.9539,
+     0.1707,
+     -0.2439,
+     0.0383
     ]
    },
    "fade": [
@@ -310,7 +316,10 @@
    "rounds": 4000,
    "eps": 0.2,
    "step": 0.0001,
-   "clip": 0.0078
+   "clip": 0.0104,
+   "clipShare": 0.5,
+   "clipLow": 0.0078,
+   "minMove": 0.0003
   },
   {
    "side": "R",
@@ -368,6 +377,12 @@
      0,
      0,
      0.4695
+    ],
+    "upper_arm_L": [
+     0.9539,
+     0.1707,
+     -0.2439,
+     0.0383
     ]
    },
    "fade": [
@@ -377,8 +392,104 @@
    "rounds": 4000,
    "eps": 0.2,
    "step": 0.0001,
-   "clip": 0.0078
+   "clip": 0.0104,
+   "clipShare": 0.5,
+   "clipLow": 0.0078,
+   "minMove": 0.0003
+  },
+  {
+   "side": "R",
+   "bone": "forearm",
+   "turn": [
+    0.7315,
+    -0.3914,
+    0.395,
+    0.3946
+   ],
+   "pose": {
+    "hips": [
+     0.9977,
+     -0.0677,
+     0,
+     0
+    ],
+    "spine": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "spine1": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "chest": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "neck": [
+     0.9999,
+     -0.0003,
+     0.0044,
+     0.0106
+    ],
+    "head": [
+     0.9996,
+     -0.0007,
+     0.0111,
+     0.0266
+    ],
+    "clavicle_L": [
+     0.9563,
+     0,
+     0,
+     -0.2924
+    ],
+    "clavicle_R": [
+     0.8829,
+     0,
+     0,
+     0.4695
+    ],
+    "upper_arm_L": [
+     0.9539,
+     0.1707,
+     -0.2439,
+     0.0383
+    ],
+    "upper_arm_R": [
+     0.9025,
+     0.3826,
+     0.0024,
+     0.1979
+    ],
+    "forearm_R": [
+     0.7309,
+     -0.1506,
+     0.1298,
+     0.6529
+    ]
+   },
+   "fade": [
+    8,
+    16
+   ],
+   "stack": true,
+   "region": [
+    "upper_arm",
+    "elbow",
+    "forearm"
+   ],
+   "rounds": 4000,
+   "eps": 0.2,
+   "step": 0.0001,
+   "clip": 0.005,
+   "minMove": 0.0003
   }
  ],
- "raiseNote": "The two shapes of the bow arm (raise_key() of tools/blender/hand/build_lib.py). The first has the mean turn of the right upper arm in the bowing (58 degrees from the bind, half of the play samples within 10 degrees), and the second the mean turn of the pizzicato of beethoven-6-1 and boulanger-matin (62 degrees from the first, all samples within 4 degrees). The pose holds the mean turns of the play in the axes of the chest: the right clavicle 56 degrees (reach of HIPPO_HOLD), the left clavicle 34 degrees (reachL), the hips 7.8 degrees (the trunk lean), the neck, and the head. The rest pose is 80 and 138 degrees from the two turns, so both shapes have the weight 0 at rest. The clip 0.0078 units (1.2 cm in the pose) keeps each move of the bind at most 1.5 cm."
+ "raiseNote": "The three shapes of the bow arm (raise_key() of tools/blender/hand/build_lib.py). The first has the mean turn of the right upper arm in the bowing (58 degrees from the bind, half of the play samples within 10 degrees), and the second the mean turn of the pizzicato of beethoven-6-1 and boulanger-matin (62 degrees from the first, all samples within 4 degrees). The third is a shape of the bent elbow (bone forearm): the folds of the samples 25 to 40 degrees from the first turn are elbow folds of an elbow bend of 80 to 100 degrees from the bind (5.8 % of the samples). It has their mean turn of the forearm from the upper arm (86 degrees, half of these samples within 3.3 degrees), and its pose has their mean upper arm turn (26 degrees from the first) and the forearm at that elbow turn. It starts from the first shape at its weight there (stack). Its region is the upper arm, the elbow helper, and the forearm: with the clavicle in the region it left a dimple on the upper chest under the chin. Its move limit is 0.005 units (0.86 cm in the bind): with 0.0078 units the top of the elbow showed a dark pinch at the tip of the bow. The pose of each shape holds the mean turns of the play in the axes of the chest: the right clavicle 56 degrees (reach of HIPPO_HOLD), the left clavicle 34 degrees (reachL), the left upper arm 35 degrees, the hips 7.8 degrees (the trunk lean), the neck, and the head. With the left upper arm of the bind, a wider fit moved the left chest, which then folded in the play. The move limit of the first two shapes is 0.0104 units (1.6 cm in the pose, 2.0 cm in the bind) on the vertices with a share of the right side of 0.5 and more, and falls to 0.0078 units (1.5 cm in the bind) at no share (clipShare, clipLow), so that the middle of the chest does not move more than before. minMove drops the moves up to 0.0003 units. The rest pose is 80 and 138 degrees from the first two turns, and the rest elbow is far from the third, so each shape has the weight 0 at rest."
 }
