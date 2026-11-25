@@ -178,8 +178,8 @@
   },
   "knuckle": {
    "start": -0.024,
-   "band": 0.0035,
-   "count": 12
+   "band": 0.0015,
+   "count": 33
   },
   "bindControl": [
    [
