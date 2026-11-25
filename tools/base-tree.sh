@@ -9,6 +9,13 @@
 #
 # The folder is outside the repository and is an empty git repository, so that a git command of a
 # tool stays in it. It has no index, so run a tool with a cache by tree with PROBE_NO_CACHE=1.
+#
+# The file .main-checkout of the folder holds the path of the main checkout of the caller, and
+# tools/measure-lock.sh reads it. Thus a timed run from the folder waits for the shared lock of
+# scratch/measure.lock/ in the main checkout. When the folder has tools/, the script also copies
+# the tools/measure-lock.sh of the caller into it, because the script of an old commit does not read
+# the file.
+#
 # Remove the folder at the end: rm -rf <folder>.
 #
 #   dir=$(tools/base-tree.sh 4fca86e5)
@@ -37,6 +44,12 @@ if ! git rev-parse --verify --quiet "$ref^{commit}" >/dev/null; then
   echo "base-tree: git does not know the commit $ref." >&2
   exit 2
 fi
+# The main checkout of the caller, by the rule of tools/measure-lock.sh.
+if [ -f "$top/.main-checkout" ]; then
+  main=$(cat "$top/.main-checkout")
+else
+  main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+fi
 
 dir=$(mktemp -d "${TMPDIR:-/tmp}/base-tree-XXXXXX")
 if ! git -C "$top" archive "$ref" -- "$@" | tar -x -C "$dir"; then
@@ -46,4 +59,8 @@ if ! git -C "$top" archive "$ref" -- "$@" | tar -x -C "$dir"; then
 fi
 ln -s "$top/node_modules" "$dir/node_modules"
 git -C "$dir" init --quiet
+echo "$main" >"$dir/.main-checkout"
+if [ -d "$dir/tools" ]; then
+  cp "$top/tools/measure-lock.sh" "$dir/tools/measure-lock.sh"
+fi
 echo "$dir"

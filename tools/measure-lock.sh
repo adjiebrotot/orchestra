@@ -9,7 +9,8 @@
 #
 # The lock is scratch/measure.lock/ in the main checkout, and the queue is scratch/measure.queue/
 # there. The script finds the main checkout from `git rev-parse --git-common-dir`, so each worktree
-# uses the same lock.
+# uses the same lock. A folder of tools/base-tree.sh is a git repository of its own, so the script
+# reads the main checkout from the file .main-checkout at the top of that folder.
 #
 # `run` writes a ticket with the next number into the queue, and waits until its ticket is the
 # first. With --gate, it then waits until the load average of 1 minute is below <load>. Then it
@@ -40,8 +41,18 @@ usage() {
 if [ -n "${MEASURE_LOCK_DIR:-}" ]; then
   folder=$MEASURE_LOCK_DIR
 else
-  common=$(git rev-parse --path-format=absolute --git-common-dir)
-  folder="$(dirname "$common")/scratch"
+  top=$(git rev-parse --show-toplevel 2>/dev/null || true)
+  if [ -n "$top" ] && [ -f "$top/.main-checkout" ]; then
+    main=$(cat "$top/.main-checkout")
+    if [ ! -d "$main" ]; then
+      echo "measure-lock: the main checkout $main of $top/.main-checkout does not exist." >&2
+      exit 1
+    fi
+    folder="$main/scratch"
+  else
+    common=$(git rev-parse --path-format=absolute --git-common-dir)
+    folder="$(dirname "$common")/scratch"
+  fi
 fi
 lock="$folder/measure.lock"
 queue="$folder/measure.queue"
