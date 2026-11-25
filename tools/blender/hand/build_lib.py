@@ -1455,6 +1455,159 @@ def sit_key(body, rig):
     log('sit moves:', ' '.join(f'{i}:{move[i, 2]:.4f}' for i in moved))
 
 
+def skin_weights(body, rig):
+    """The deform bones of the rig, and the weight of each vertex on each bone (vertices x bones),
+    normalized to a sum of 1, as the export reads them."""
+    bones = [b.name for b in rig.data.bones if b.use_deform]
+    col = {name: k for k, name in enumerate(bones)}
+    names = {g.index: g.name for g in body.vertex_groups}
+    w = np.zeros((len(body.data.vertices), len(bones)))
+    for v in body.data.vertices:
+        for g in v.groups:
+            if names[g.group] in col:
+                w[v.index, col[names[g.group]]] += g.weight
+    return bones, w / np.maximum(w.sum(axis=1, keepdims=True), 1e-12)
+
+
+def fold_triangles(bind, posed, linear, corners):
+    """The triangles that the skin turns over: the posed normal is more than 90 degrees from the
+    bind normal moved by the mean skin turn of the three corners, as `pnpm fold-probe` tests it."""
+    a = np.cross(bind[corners[:, 1]] - bind[corners[:, 0]], bind[corners[:, 2]] - bind[corners[:, 0]])
+    b = np.cross(
+        posed[corners[:, 1]] - posed[corners[:, 0]], posed[corners[:, 2]] - posed[corners[:, 0]]
+    )
+    moved = np.einsum('tij,tj->ti', linear[corners].mean(axis=1), a)
+    return np.nonzero((moved * b).sum(axis=1) < 0)[0]
+
+
+def untangle(bind, posed, linear, corners, free, rule):
+    """Moves the free vertices of a posed skin so that each triangle keeps its side. The side of a
+    triangle is r = (m . n) / (m . m), with m the bind normal moved by the mean skin turn of its
+    corners (`fold_triangles()`) and n the posed normal, both with the length of twice the area. A
+    triangle with r below `eps` pulls each of its free corners along the gradient of r, times
+    `eps` - r. Each round sums the pulls of each vertex, and moves the vertices by `step` units
+    times the pull of each one over the largest pull, so the vertex with the largest pull moves by
+    `step`. The total move of each vertex is clipped to `clip` units. The rounds stop when no
+    triangle is below `eps`, or after `rounds` rounds. A fixed number of plain rounds, so the move
+    is the same in each run."""
+    a = np.cross(bind[corners[:, 1]] - bind[corners[:, 0]], bind[corners[:, 2]] - bind[corners[:, 0]])
+    m = np.einsum('tij,tj->ti', linear[corners].mean(axis=1), a)
+    scale = (m * m).sum(axis=1)
+    keep = free[corners].any(axis=1) & (scale > 1e-14)
+    tris, m, scale = corners[keep], m[keep], scale[keep]
+    X = posed.copy()
+    eps, step, clip = rule['eps'], rule['step'], rule['clip']
+    for _ in range(rule['rounds']):
+        u, v = X[tris[:, 1]] - X[tris[:, 0]], X[tris[:, 2]] - X[tris[:, 0]]
+        r = (m * np.cross(u, v)).sum(axis=1) / scale
+        low = r < eps
+        if not low.any():
+            break
+        k = ((eps - r[low]) / scale[low])[:, None]
+        pull1, pull2 = np.cross(v[low], m[low]) * k, np.cross(m[low], u[low]) * k
+        pull = np.zeros_like(X)
+        np.add.at(pull, tris[low, 1], pull1)
+        np.add.at(pull, tris[low, 2], pull2)
+        np.add.at(pull, tris[low, 0], -pull1 - pull2)
+        pull[~free] = 0
+        top = np.linalg.norm(pull, axis=1).max()
+        if top <= 0:
+            break
+        X += pull * (step / top)
+        d = X - posed
+        n = np.linalg.norm(d, axis=1)
+        over = n > clip
+        X[over] = posed[over] + d[over] * (clip / n[over])[:, None]
+    return X
+
+
+#: The roots of the names of the clavicle and the arm bones of a side, for `raise_key()`.
+ARM_ROOTS = ('clavicle', 'upper_arm', 'forearm', 'elbow', 'wrist', 'hand', 'fingers', 'digit')
+
+
+def raise_key(body, rig):
+    """The corrective shapes `arm_raise_<side>` of a raised arm (design 4.4, "Rig file"), one for
+    each entry of `raise` of the params, in its order: `arm_raise_<side>`, then
+    `arm_raise_<side>2`. An entry gives the side, the turn of the upper arm in the axes of the chest
+    (`turn`, w x y z in Blender axes: the pose of the shape and its turn in the export), the turns
+    of other bones in the same axes (`pose`, such as the clavicles, the hips, and the head of the
+    play), the fade in degrees, and the values of `untangle()`: `rounds`, `eps`, `step`, and the
+    largest move of a vertex in the pose `clip` (units).
+
+    The step poses the bind: each bone of `pose` and the upper arm take their world turns from the
+    bind, each other bone keeps its turn in its parent, and the arm segments follow the rule of the
+    app (`drive_segments()`). Each bone moves the bind by its turn from the bind, as the app skins
+    the body. `untangle()` then moves the vertices with a weight on the clavicle or the arm of the
+    side, until no triangle is turned over (`fold_triangles()`). The inverse of the posed skin
+    blend of each vertex turns the move back into the bind, and the inverse of the bind skin blend
+    into the rest, so that the export bakes the move of the key in the bind (`export_rig.py`). The
+    key has the value 0, and the mesh property of its name gives the side, the turn, and the fade.
+    The step uses no random number."""
+    rules = P.get('raise')
+    if not rules:
+        return
+    import bind_edit as be
+
+    me = body.data
+    cm = P['metersPerUnit'] * 100
+    restore = be.pose_bind(body, rig)
+    bind_points = be.bind_points(body)
+    to_bind = be.skin_turns(body, rig)
+    bind, sheet = sa.pose_worlds(rig), sa.sheet_worlds(rig)
+    bones, w = skin_weights(body, rig)
+    corners, _ = be.triangles(me)
+    if me.shape_keys is None:
+        body.shape_key_add(name='Basis', from_mix=False)
+    basis = np.array([v.co[:] for v in me.shape_keys.reference_key.data])
+    seen = {'L': 0, 'R': 0}
+    for rule in rules:
+        side = rule['side']
+        seen[side] += 1
+        name = f'arm_raise_{side}' + (str(seen[side]) if seen[side] > 1 else '')
+        turns = {}
+        for bone, q in {**rule.get('pose', {}), f'upper_arm_{side}': rule['turn']}.items():
+            world = sa.quat_matrix(q) @ bind[bone][:3, :3]
+            turns[bone] = sa.TO_BODY @ world @ sheet[bone][:3, :3].T @ sa.TO_BODY.T
+        be.pose_bind(body, rig)
+        sa.set_world_turns(rig, turns, sheet)
+        sa.drive_segments(rig)
+        posed_worlds = sa.pose_worlds(rig)
+        skin = np.array([posed_worlds[b] @ np.linalg.inv(bind[b]) for b in bones])
+        linear = np.einsum('nb,bij->nij', w, skin[:, :3, :3])
+        posed = np.einsum('nij,nj->ni', linear, bind_points) + w @ skin[:, :3, 3]
+        arm = [k for k, b in enumerate(bones) if b.endswith(f'_{side}') and b.startswith(ARM_ROOTS)]
+        free = w[:, arm].sum(axis=1) > 0
+        X = untangle(bind_points, posed, linear, corners, free, rule)
+        first, after = (
+            f[free[corners[f]].any(axis=1)]
+            for f in (fold_triangles(bind_points, p, linear, corners) for p in (posed, X))
+        )
+        ids = np.nonzero(np.linalg.norm(X - posed, axis=1) > 0)[0]
+        in_bind = np.linalg.solve(linear[ids], (X - posed)[ids][:, :, None])[:, :, 0]
+        in_rest = np.linalg.solve(to_bind[ids], in_bind[:, :, None])[:, :, 0]
+        block = body.shape_key_add(name=name, from_mix=False)
+        block.value = 0.0
+        co = basis.copy()
+        co[ids] += in_rest
+        block.data.foreach_set('co', co.ravel())
+        me[name] = {
+            'side': side,
+            'turn': [float(x) for x in rule['turn']],
+            'fade': [float(x) for x in rule['fade']],
+        }
+        posed_move = np.linalg.norm((X - posed)[ids], axis=1)
+        bind_move = np.linalg.norm(in_bind, axis=1)
+        log(
+            f'{name}: {len(first)} triangles of the side turn over in the pose, {len(after)} after '
+            f'the untangle; {len(ids)} vertices move, in the pose at most {posed_move.max() * cm:.2f} '
+            f'cm (mean {posed_move.mean() * cm:.2f} cm), in the bind at most '
+            f'{bind_move.max() * cm:.2f} cm; left at '
+            f'{np.round(bind_points[corners[after]].mean(axis=1), 3).tolist()}'
+        )
+    restore()
+    me.update()
+
+
 def point_edits(body):
     me = body.data
     S = body_points(me)
