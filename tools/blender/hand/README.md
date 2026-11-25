@@ -82,6 +82,15 @@ upper arm. `region` names the roots of the bone names of the side whose weight l
 for example `["hand", "fingers"]` for a key of the paw alone. With no `region`, the step uses
 `ARM_ROOTS`: the clavicle and all bones of the arm.
 
+Four more keys of a `raise` entry are optional, and each one is off when the entry does not give
+it:
+
+| Key | Job |
+|---|---|
+| `stack` | True: the fit starts from the skin with the keys before it of the same side at their weights at its turn, because the app adds the shapes. A key of a bone compares the upper arm of its `pose` with a key of the upper arm |
+| `clipShare`, `clipLow` | The move limit of a vertex goes from `clipLow` (units, 0 when not given) at no share of the region to `clip` at the share `clipShare` and more, so that the move fades out toward the other side |
+| `minMove` | Drops each move of the pose up to that length (units), so that the key holds fewer vertices and the mesh stays in its budget |
+
 Each `build.py` imports from `build_lib.py` only the steps that it runs. When a step has more than
 one body, `build_lib.py` holds the body of the largest group of chains, and each other chain keeps
 its own body in its `build.py`, for example `lids()`, `own_eyes()`, and `point_edits()`. Some
