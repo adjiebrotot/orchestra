@@ -252,6 +252,10 @@ Design 4.4 gives the rule and the reason of each config key.
   texels in the maps (`bandFade`). A planar patch (`bandPatch`) shows one fur piece on each quad.
 - When no weight rule or ring removes a fold, fit a `raise` shape after the hold. A shape fixes
   only the poses near its rule, and design 4.4 gives its limits.
+- A clavicle pivot far behind the chest skin slides that skin across the chest in a reach. Fit
+  the shape in the chain (`raise` of the params), with the clavicle, hips, and head turns of the
+  play in `pose`. Untangle the turned triangles: a Laplace relax with the same move limit left
+  about twice as many folds (the hippo).
 - A grip far in front of a deep chest turns the shoulder past any shape. Turn the shoulder bone
   forward with the arm (`reachL`).
 - On an arm joined to the trunk, start an elbow shape with `below` 0, because `below` 0.3 also
