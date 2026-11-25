@@ -78,8 +78,8 @@ scripts follow the scripts of the Tripo fox (`../fox/README.md`). `make_config.p
 
 | Item | Value |
 |---|---|
-| Size | 394,536 bytes |
-| SHA-256 | `a5a3ea9ea1e9ab171b6a857e9cb8baa37dfdf050aa9cc407a678102126a570af` |
+| Size | 394,412 bytes (each run writes other bytes) |
+| SHA-256 | `895d0acb5b9eba8e766821ceee44051cae56f341f839d07fad2a9fb1ebf03466` |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the wolf faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `wolf`: 3,656 vertices and 4,066 faces (3,124 quads and 942 triangles, 7,190 triangles), flat faces, and the surface of `sa.add_surface()`. No face is gloss: the 82 faces of the nose take the slot `fur` and the color map, with the smooth normals of the fur ("Nose"). The 48 faces of the two painted eyes have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/wolf/tripo-hand/wolf-color.webp`) |
 | Armature | `wolf_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the seated bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
@@ -132,8 +132,13 @@ The weights, in the rest pose:
    falls to 0 at x 0.236,
    and the rest on the 4 roll segments.
 3. Wrist rows: the bend share of the paw grows in 12 equal steps of 0.004 from 0.04 units before
-   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 12 equal steps of 0.0035 from
-   0.02 units before the head of `fingers_<side>`.
+   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 42 equal steps of 0.002 from
+   0.055 units before the head of `fingers_<side>`, to 0.029 units past it. The clarinet curl (115
+   to 135 degrees on the left, 106 to 126 degrees on the right) then bends the paw along the palm
+   and the fingers. With 12 steps of 0.0035 from 0.02 units before the head, the whole curl fell on
+   about 0.04 units at the knuckles, and the faces of the knuckle crease folded (the folds p95 of
+   the arm gate were 66 on the left and 55 on the right, now 28 and 13). The ramp ends 0.016 units
+   before the finger tips, so the tips take the full curl and the wind grip of each paw stays.
 4. The eye faces and the gloss nose take {`head` 1}. The tail takes {`hips` 1 - a, `tail` a (1 - c),
    `tail_tip` a c}, with a = smoothstep(-0.01, 0.03) along `tail` and c = smoothstep(-0.04, 0.04)
    along `tail_tip`.
@@ -256,7 +261,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/wolf.rig.glb` | 1,308,864 bytes | `fca800f9d1d79e8d1174d7bf6b0a776feff8f3b8dd455bfdb8bbf6045fa992e5` |
-| `tripo-hand/wolf.rig.json` | 15,687 bytes | `1ec320e0df89ac3992bf4fce9d7ce0fa6a52d406ae87b7c8cf7d5c2b1253a679` |
+| `tripo-hand/wolf.rig.glb` | 1,308,864 bytes | `39d4f576d28b116a30385d9046ca5290afd9656d398c05828aec5f8f623d4109` |
+| `tripo-hand/wolf.rig.json` | 15,687 bytes | `37181a4a8062a2d4a57301b1e460a27e28c9ee6611c92337405ab0f7a94533fb` |
 | `tripo-hand/wolf-color.webp` | 171,898 bytes, 2048 × 2048 | `bc6334af510185d4367b057c36ca289174cfc2936b3cfde64ab2b63a10215efa` |
 | `tripo-hand/wolf-normal.webp` | 62,414 bytes, 1024 × 1024 | `dd4896a3db92b8b187b31e4e9c118e5fbccbf1f9478fb43126727f8222beed59` |
