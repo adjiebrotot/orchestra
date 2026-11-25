@@ -162,6 +162,22 @@ The weights, in the rest pose:
    shortest edge path from the root of the tail. `tail_tip` takes no share: with a share by the
    place along that bone, the curl bent in the bind.
 
+**Raise shape.** One key of the right arm (`raise` of the params, `raise_key()` of
+`tools/blender/hand/build_lib.py`). The trumpet hold turns both clavicles 70 degrees forward
+(`reach` and `reachL` of `MONKEY_TRUMPET`). The faces of the front of the right arm root and of
+the top of the chest join arm rows (clavicle 0.24 to 0.31) with bone heat rows (clavicle 0.5 to
+0.69, `spine1`, `neck`), so they turned over in 62% to 64% of the play samples, and no clavicle row
+removed the fold. The right upper arm holds one turn in the play: 98% of the samples with the hold
+clavicles lie within 5 degrees of the mean turn (49 degrees from the bind). `arm_raise_R` has that
+mean turn (fade 10 to 35 degrees). The pose of the key also holds the mean turns of the play of the
+two clavicles, the hips, the neck, and the head. In that pose, the step moves each vertex with a
+weight on the right clavicle or arm along the gradient of the side of its turned triangles, by
+steps of 0.0001 units in 4000 rounds, at most 0.0022 units (0.30 cm) in the pose. The key moves 45
+vertices of the module, at most 0.51 cm in the bind. The folds p95 of the right arm in the arm gate
+go from 12 to 5, and the left arm stays at 8. A clip of 0.0043 units (0.99 cm in the bind) gives
+the same 5, and a clip of 0.0015 units gives 6. The rest pose lies 58 degrees from the turn, so the
+key has the weight 0 at rest, and the bind and the arms-down shapes do not change.
+
 **Smooth surface.** No relax and no region colors. The crease angle 180 gives each corner the mean
 normal of the faces at its vertex, as the smooth shading of an FBX viewer.
 
@@ -250,7 +266,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/monkey.rig.glb` | 1,239,404 bytes | `07b52fd319c4f9922719f2835f5747497425c181febe671e0cb4813c88d3461b` |
-| `tripo-hand/monkey.rig.json` | 16,671 bytes | `2ed9c9d30cf84f4ebc07862559577c135671ec8ca41ec2ed646f2049c29ea60f` |
+| `tripo-hand/monkey.rig.glb` | 1,372,548 bytes | `e0ca2fc99230f0e95d1a62624e6c41325b333c443c49ccf327487f4384e27b59` |
+| `tripo-hand/monkey.rig.json` | 16,886 bytes | `8df0fa47d08da16248de5a9d206b1c21e786c642c261a23f565c4cf818a9224a` |
 | `tripo-hand/monkey-color.webp` | 178,300 bytes, 2048 × 2048 | `5b9920243e479862e07e602f19b82b5eebdfe1f1ddd6d019c524f619cb34d117` |
 | `tripo-hand/monkey-normal.webp` | 111,326 bytes, 1024 × 1024 | `e81b285a48619d696b4ae23557ee2d203934d8a2be29739b2a7cfd2c88f83dca` |
