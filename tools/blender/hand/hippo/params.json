@@ -498,5 +498,55 @@
    "minMove": 0.0003
   }
  ],
- "raiseNote": "The three shapes of the bow arm (raise_key() of tools/blender/hand/build_lib.py). The first has the mean turn of the right upper arm in the bowing (58 degrees from the bind, half of the play samples within 10 degrees), and the second the mean turn of the pizzicato of beethoven-6-1 and boulanger-matin (62 degrees from the first, all samples within 4 degrees). The third is a shape of the bent elbow (bone forearm): the folds of the samples 25 to 40 degrees from the first turn are elbow folds of an elbow bend of 80 to 100 degrees from the bind (5.8 % of the samples). It has their mean turn of the forearm from the upper arm (86 degrees, half of these samples within 3.3 degrees), and its pose has their mean upper arm turn (26 degrees from the first) and the forearm at that elbow turn. It starts from the first shape at its weight there (stack). Its region is the upper arm, the elbow helper, and the forearm: with the clavicle in the region it left a dimple on the upper chest under the chin. Its move limit is 0.005 units (0.86 cm in the bind): with 0.0078 units the top of the elbow showed a dark pinch at the tip of the bow. The pose of each shape holds the mean turns of the play in the axes of the chest: the right clavicle 56 degrees (reach of HIPPO_HOLD), the left clavicle 34 degrees (reachL), the left upper arm 35 degrees, the hips 7.8 degrees (the trunk lean), the neck, and the head. With the left upper arm of the bind, a wider fit moved the left chest, which then folded in the play. The move limit of the first two shapes is 0.0104 units (1.6 cm in the pose, 2.0 cm in the bind) on the vertices with a share of the right side of 0.5 and more, and falls to 0.0078 units (1.5 cm in the bind) at no share (clipShare, clipLow), so that the middle of the chest does not move more than before. minMove drops the moves up to 0.0003 units. The rest pose is 80 and 138 degrees from the first two turns, and the rest elbow is far from the third, so each shape has the weight 0 at rest."
+ "raiseNote": "The three shapes of the bow arm (raise_key() of tools/blender/hand/build_lib.py). The first has the mean turn of the right upper arm in the bowing (58 degrees from the bind, half of the play samples within 10 degrees), and the second the mean turn of the pizzicato of beethoven-6-1 and boulanger-matin (62 degrees from the first, all samples within 4 degrees). The third is a shape of the bent elbow (bone forearm): the folds of the samples 25 to 40 degrees from the first turn are elbow folds of an elbow bend of 80 to 100 degrees from the bind (5.8 % of the samples). It has their mean turn of the forearm from the upper arm (86 degrees, half of these samples within 3.3 degrees), and its pose has their mean upper arm turn (26 degrees from the first) and the forearm at that elbow turn. It starts from the first shape at its weight there (stack). Its region is the upper arm, the elbow helper, and the forearm: with the clavicle in the region it left a dimple on the upper chest under the chin. Its move limit is 0.005 units (0.86 cm in the bind): with 0.0078 units the top of the elbow showed a dark pinch at the tip of the bow. The pose of each shape holds the mean turns of the play in the axes of the chest: the right clavicle 56 degrees (reach of HIPPO_HOLD), the left clavicle 34 degrees (reachL), the left upper arm 35 degrees, the hips 7.8 degrees (the trunk lean), the neck, and the head. With the left upper arm of the bind, a wider fit moved the left chest, which then folded in the play. The move limit of the first two shapes is 0.0104 units (1.6 cm in the pose, 2.0 cm in the bind) on the vertices with a share of the right side of 0.5 and more, and falls to 0.0078 units (1.5 cm in the bind) at no share (clipShare, clipLow), so that the middle of the chest does not move more than before. minMove drops the moves up to 0.0003 units. The rest pose is 80 and 138 degrees from the first two turns, and the rest elbow is far from the third, so each shape has the weight 0 at rest.",
+ "meshEdits": {
+  "edits": [
+   {
+    "kind": "collapse",
+    "at": [
+     [
+      0.192194,
+      -0.078694,
+      0.559211
+     ],
+     [
+      0.169985,
+      -0.08978,
+      0.554244
+     ]
+    ]
+   },
+   {
+    "kind": "collapse",
+    "at": [
+     [
+      0.141915,
+      -0.0447,
+      0.671226
+     ],
+     [
+      0.147285,
+      -0.043401,
+      0.66335
+     ]
+    ]
+   },
+   {
+    "kind": "flip",
+    "at": [
+     [
+      0.178554,
+      -0.088666,
+      0.496825
+     ],
+     [
+      0.208001,
+      -0.046816,
+      0.513158
+     ]
+    ]
+   }
+  ]
+ },
+ "meshEditsNote": "Three edge edits of the left arm root (assets/models/hippo/README.md, \"Edge edits\"). The first collapse joins the two armpit corners that the bind puts 0.66 cm apart (3.9 cm in the source): one with the arm rows, one with the bone heat. The second collapse removes the corner with no head share of the two sliver faces on the top of the shoulder. The flip moves the diagonal of the armpit quad off its corner with the arm rows."
 }
