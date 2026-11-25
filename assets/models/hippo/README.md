@@ -80,7 +80,7 @@ those of the Tripo beagle with the values of the hippo. `make_config.py` writes
 
 | Item | Value |
 |---|---|
-| Size | 415,180 bytes. A new build gives the same export, but not the same `.blend` bytes |
+| Size | 416,660 bytes. A new build gives the same export, but not the same `.blend` bytes |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the ears, the soles at z = 0, the hippo faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `hippo`: 3,887 vertices and 4,107 faces (3,475 quads and 632 triangles, 7,582 triangles), flat faces, and the surface of `sa.add_surface()` with no gloss face. The 84 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/hippo/tripo-hand/hippo-color.webp`) |
 | Armature | `hippo_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
@@ -160,21 +160,49 @@ The weights, in the rest pose:
    {`hips` 1 - a, `tail` a (1 - c), `tail_tip` a c}, with a = smoothstep(-0.005, 0.015) along `tail`
    and c = smoothstep(-0.015, 0.015) along `tail_tip`.
 
-**Raise shapes.** Two keys of the right arm (`raise` of the params, `raise_key()` of
+**Raise shapes.** Three keys of the right arm (`raise` of the params, `raise_key()` of
 `tools/blender/hand/build_lib.py`). The bow hold turns the right clavicle 56 degrees forward
 (`reach` of `HIPPO_HOLD`), and the pivot of the clavicle lies far behind the skin of the chest, so
 the skin with a clavicle share slides up to 15 cm across the chest, and the faces between shares
 turn over. The turn of the bow arm stays near one turn: half of the play samples lie within 10
 degrees of the mean turn of the upper arm. `arm_raise_R` has that mean turn (fade 30 to 50
 degrees), and `arm_raise_R2` the turn of the pizzicato of `beethoven-6-1` and `boulanger-matin`
-(each sample within 4 degrees, fade 5 to 15 degrees). The pose of each key also holds the mean
-turns of the play of the two clavicles, the hips, the neck, and the head. In that pose, the step
-moves each vertex with a weight on the right clavicle or arm along the gradient of the side of
-its turned triangles, by steps of 0.0001 units in 4000 rounds, at most 0.0078 units (1.2 cm) in
-the pose. Each key moves at most 0.0097 units (1.49 cm) in the bind, on 128 and 133 vertices. The
-rest pose lies 80 and 138 degrees from the two turns, so each key has the weight 0 at rest, and
-the bind and the arms-down shapes do not change. A Laplace relax with the same move limit left
-about twice as many folds.
+(each sample within 4 degrees, fade 5 to 15 degrees). `arm_raise_R3` is a shape of the bent elbow
+(`bone` `forearm`): the folds of the samples 25 to 40 degrees from the mean turn are elbow folds,
+and they come with an elbow bend of 80 to 100 degrees from the bind (5.8 % of the samples). The
+key has the mean turn of the forearm from the upper arm of these samples (86 degrees, half of
+them within 3.3 degrees, fade 8 to 16 degrees), and its pose has the mean turn of their upper arm
+(26 degrees from the first key). It starts from the first key at its weight there (`stack`). Its
+`region` is the upper arm, the elbow helper, and the forearm, and its move limit is 0.005 units
+(0.77 cm in the pose). With the clavicle in the region, the key left a dimple on the upper chest
+under the chin at the tip of the bow. With a limit of 0.0078 units, it left a dark pinch on the
+top of the elbow there.
+
+The pose of each key also holds the mean turns of the play of the two clavicles, the left upper
+arm, the hips, the neck, and the head. With the left upper arm of the bind, a wider fit moved the
+left chest, and those faces folded in the play. In that pose, the step moves each vertex with a
+weight on the right clavicle or arm along the gradient of the side of its turned triangles, by
+steps of 0.0001 units in 4000 rounds. The move limit of the first two keys in the pose is 0.0104
+units (1.6 cm) on a vertex with a share of the right side of 0.5 or more, and it falls to 0.0078
+units (1.2 cm) at no share (`clipShare`, `clipLow`), so that the middle of the chest does not move
+more than before. The key keeps no move of 0.0003 units or less (`minMove`). The keys
+move at most 1.94, 1.94, and 0.86 cm in the bind, on 113, 111, and 49 vertices. The rest pose lies
+80 and 138 degrees from the first two turns, and the rest elbow lies far from the third, so each
+key has the weight 0 at rest and in the bind of the player skeleton, and the bind and the
+arms-down shapes do not change. A Laplace relax with the same move limit left about twice as
+many folds.
+
+What stays on the left arm (on the neck): the needle faces at the front of the left armpit
+(corners of 1.5 to 12 degrees) and two sliver faces on the top of the left shoulder fold in each
+sample. One row for the corners of each group (a rigid face) removed the folds of the armpit at
+rest, and two slivers, but in the play the arm-down shape of the left arm moves one corner of the
+needles by 10 mm and the next corner by 0.1 mm, so the needles still fold. Two faces next to the
+corner with no head share then folded in place of the slivers. The new rows also moved the rest
+pose by up to 2.9 cm and the arms-down shape of the left arm by up to 3.8 cm, so the chain has no
+such rows. The stop curl of the left paw stays at 85 to 97 degrees from the rest through each lift
+and lowering, and the paw turn from the forearm goes only from 66 degrees at rest to about 55
+degrees in the play. Thus no shape of the paw has the weight 0 at rest and its full weight in the
+play.
 
 **Smooth surface.** No relax and no region colors. The crease angle 180 gives each corner the mean
 normal of the faces at its vertex, as the smooth shading of an FBX viewer.
@@ -236,7 +264,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/hippo.rig.glb` | 1,369,840 bytes | `2020742bce15edc87a65dc2f1839a721078328f2f381c0f522d8d43d4043bccc` |
-| `tripo-hand/hippo.rig.json` | 16,811 bytes | `a0d33d0146d38e52f01f132fe24e2656d76900d63ba3ba849d92d39fa80554d2` |
+| `tripo-hand/hippo.rig.glb` | 1,489,532 bytes | `2c654ddfe7d4136a64d03bc1247165f483a9b789033c80574918a1674cea2341` |
+| `tripo-hand/hippo.rig.json` | 17,035 bytes | `07b93b6e12d087a780b138639a516e7f0907c0d4dea72002709bc7e15187935e` |
 | `tripo-hand/hippo-color.webp` | 66,764 bytes, 2048 × 2048 | `475803ad0c7ff15b5e375da9d97e4d350ac5f024cb7eb7380fa47c845d0473cb` |
 | `tripo-hand/hippo-normal.webp` | 37,300 bytes, 1024 × 1024 | `22136ba7d9c0141efc91d9e0c782ff23c17bd364221bdd73518552b033d0741f` |

@@ -19,7 +19,7 @@ export const BODY_BUDGET: BodyBudget = { triangles: 7_800, meshGzip: 49_000 };
 /**
  * The bodies with a budget of their own. The Tripo P2 source of the rhino has 5,703 faces, and
  * each other source has about 3,500, so the rhino has 11,746 triangles and a mesh of 68,138 bytes
- * after gzip. The two raise shapes of the bow arm of the hippo add 1,063 bytes to its mesh of
+ * after gzip. The three raise shapes of the bow arm of the hippo add 1,175 bytes to its mesh of
  * 48,135 bytes after gzip.
  */
 export const BODY_BUDGET_EXCEPTIONS: ReadonlyMap<string, BodyBudget> = new Map([
