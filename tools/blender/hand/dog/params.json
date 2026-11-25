@@ -168,9 +168,9 @@
    "count": 12
   },
   "knuckle": {
-   "start": -0.02,
-   "band": 0.0035,
-   "count": 12
+   "start": -0.045,
+   "band": 0.0025,
+   "count": 30
   }
  },
  "tailRows": {
