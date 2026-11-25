@@ -258,6 +258,9 @@ Design 4.4 gives the rule and the reason of each config key.
   about twice as many folds (the hippo).
 - A grip far in front of a deep chest turns the shoulder past any shape. Turn the shoulder bone
   forward with the arm (`reachL`).
+- A wind paw can open while its upper arm stays near the hold, and a shape of the upper arm then
+  bends the open paw. Give the knuckles their own shape with the weight from the paw turn and the
+  region of the paw (`bone` and `region` of `raise`, the wolf).
 - On an arm joined to the trunk, start an elbow shape with `below` 0, because `below` 0.3 also
   turns over the relaxed faces of the arm root.
 
