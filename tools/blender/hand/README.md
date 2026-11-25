@@ -75,6 +75,13 @@ files of this folder are shared:
 | `rings.py` | The edge loops and the quad bands around a limb |
 | `tail.py` | The tail tube of the badger, the bear, the beaver, the cat, the mouse, and the panda |
 
+A `raise` entry can have two more keys. With `bone` (`forearm` or `hand`), the key takes its
+weight from the turn of that bone (`BodyRaise.bone`): `turn` is the turn of the forearm from the
+upper arm, or of the paw from the forearm, and `pose` gives the turns of all posed bones, with the
+upper arm. `region` names the roots of the bone names of the side whose weight lets a vertex move,
+for example `["hand", "fingers"]` for a key of the paw alone. With no `region`, the step uses
+`ARM_ROOTS`: the clavicle and all bones of the arm.
+
 Each `build.py` imports from `build_lib.py` only the steps that it runs. When a step has more than
 one body, `build_lib.py` holds the body of the largest group of chains, and each other chain keeps
 its own body in its `build.py`, for example `lids()`, `own_eyes()`, and `point_edits()`. Some

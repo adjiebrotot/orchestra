@@ -1542,6 +1542,11 @@ def raise_key(body, rig):
     blend of each vertex turns the move back into the bind, and the inverse of the bind skin blend
     into the rest, so that the export bakes the move of the key in the bind (`export_rig.py`). The
     key has the value 0, and the mesh property of its name gives the side, the turn, and the fade.
+    An entry with `bone` (`forearm` or `hand`, `BodyRaise.bone`) takes its weight from the turn of
+    that bone: `turn` is then the turn of the forearm from the upper arm, or of the paw from the
+    forearm, and `pose` gives the turns of all posed bones, with the upper arm. The property then
+    also gives the bone. `region` (the roots of `ARM_ROOTS` when not given) names the bones of the
+    side whose weight lets a vertex move, such as `hand` and `fingers` for a shape of the paw alone.
     The step uses no random number."""
     rules = P.get('raise')
     if not rules:
@@ -1565,7 +1570,8 @@ def raise_key(body, rig):
         seen[side] += 1
         name = f'arm_raise_{side}' + (str(seen[side]) if seen[side] > 1 else '')
         turns = {}
-        for bone, q in {**rule.get('pose', {}), f'upper_arm_{side}': rule['turn']}.items():
+        own = {} if rule.get('bone') else {f'upper_arm_{side}': rule['turn']}
+        for bone, q in {**rule.get('pose', {}), **own}.items():
             world = sa.quat_matrix(q) @ bind[bone][:3, :3]
             turns[bone] = sa.TO_BODY @ world @ sheet[bone][:3, :3].T @ sa.TO_BODY.T
         be.pose_bind(body, rig)
@@ -1575,7 +1581,11 @@ def raise_key(body, rig):
         skin = np.array([posed_worlds[b] @ np.linalg.inv(bind[b]) for b in bones])
         linear = np.einsum('nb,bij->nij', w, skin[:, :3, :3])
         posed = np.einsum('nij,nj->ni', linear, bind_points) + w @ skin[:, :3, 3]
-        arm = [k for k, b in enumerate(bones) if b.endswith(f'_{side}') and b.startswith(ARM_ROOTS)]
+        arm = [
+            k
+            for k, b in enumerate(bones)
+            if b.endswith(f'_{side}') and b.startswith(tuple(rule.get('region', ARM_ROOTS)))
+        ]
         free = w[:, arm].sum(axis=1) > 0
         X = untangle(bind_points, posed, linear, corners, free, rule)
         first, after = (
@@ -1594,6 +1604,7 @@ def raise_key(body, rig):
             'side': side,
             'turn': [float(x) for x in rule['turn']],
             'fade': [float(x) for x in rule['fade']],
+            **({'bone': rule['bone']} if rule.get('bone') else {}),
         }
         posed_move = np.linalg.norm((X - posed)[ids], axis=1)
         bind_move = np.linalg.norm(in_bind, axis=1)
