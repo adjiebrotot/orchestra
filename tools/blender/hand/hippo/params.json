@@ -180,9 +180,9 @@
    "count": 12
   },
   "knuckle": {
-   "start": -0.02,
-   "band": 0.0035,
-   "count": 12
+   "start": -0.05,
+   "band": 0.004,
+   "count": 24
   }
  },
  "tailRows": {
