@@ -1,5 +1,6 @@
 import { Triangle, Vector3 } from 'three';
 
+import { BODIES } from '../models/bodies.ts';
 import { CONDUCTOR, castScore } from '../models/cast.ts';
 import { layoutScene } from '../models/layout-scene.ts';
 import { ModelCache } from '../models/model-cache.ts';
@@ -69,8 +70,9 @@ const SWEEP_BODY_BONES = [
 const BODY_LOOPS = 2;
 
 /**
- * The open loops of {@link SWEEP_BODY_BONES} of each Tripo hand rig, by its rig file (the `README.md` of
- * each model folder):
+ * The open loops of {@link SWEEP_BODY_BONES} of each Tripo hand rig, by its body name (the
+ * `README.md` of each model folder). The key is the name and not the GLB file, so that a body of
+ * another GLB file of the animal (`--glb`, `tools/glb-swap.ts`) also finds its loops:
  *
  * - The polar bear: 16 open loops, the cuts to the two upper arms and the open loops of the source
  *   mesh and of its lids.
@@ -115,35 +117,39 @@ const BODY_LOOPS = 2;
  * - The wolf: 5 open loops, the cuts to the two upper arms and 3 open loops of the Tripo wolf.
  */
 const TRIPO_BODY_LOOPS: ReadonlyMap<string, number> = new Map([
-  ['assets/models/badger/tripo-hand/badger.rig.glb', 7],
-  ['assets/models/polar-bear/tripo-hand/polar-bear.rig.glb', 16],
-  ['assets/models/bear/tripo-hand/bear.rig.glb', 10],
-  ['assets/models/beaver/tripo-hand/beaver.rig.glb', 23],
-  ['assets/models/cat/tripo-hand/cat.rig.glb', 20],
-  ['assets/models/deer/tripo-hand/deer.rig.glb', 6],
-  ['assets/models/dog/tripo-hand/dog.rig.glb', 7],
-  ['assets/models/elephant/tripo-hand/elephant.rig.glb', 4],
-  ['assets/models/fox/tripo-hand/fox.rig.glb', 7],
-  ['assets/models/hippo/tripo-hand/hippo.rig.glb', 10],
-  ['assets/models/monkey/tripo-hand/monkey.rig.glb', 6],
-  ['assets/models/mouse/tripo-hand/mouse.rig.glb', 22],
-  ['assets/models/penguin/tripo-hand/penguin.rig.glb', 22],
-  ['assets/models/pig/tripo-hand/pig.rig.glb', 7],
-  ['assets/models/panda/tripo-hand/panda.rig.glb', 6],
-  ['assets/models/rabbit/tripo-hand/rabbit.rig.glb', 19],
-  ['assets/models/rhino/tripo-hand/rhino.rig.glb', 6],
-  ['assets/models/wolf/tripo-hand/wolf.rig.glb', 5],
+  ['badger', 7],
+  ['polar-bear', 16],
+  ['bear', 10],
+  ['beaver', 23],
+  ['cat', 20],
+  ['deer', 6],
+  ['dog', 7],
+  ['elephant', 4],
+  ['fox', 7],
+  ['hippo', 10],
+  ['monkey', 6],
+  ['mouse', 22],
+  ['penguin', 22],
+  ['pig', 7],
+  ['panda', 6],
+  ['rabbit', 19],
+  ['rhino', 6],
+  ['wolf', 5],
 ]);
 
 /**
- * Gives the open loops of {@link SWEEP_BODY_BONES} of the body of a player.
+ * Gives the open loops of {@link SWEEP_BODY_BONES} of the body of a player. The name of the body
+ * is the key of `BODIES` with the same GLB file. A standing body is a new object with the GLB file
+ * of its seated body, so the file finds it.
  *
  * @param posed The posed skeleton.
  * @param loops The open loops of the body when it is no Tripo hand rig.
  * @returns The loops of {@link TRIPO_BODY_LOOPS} for a Tripo hand rig, else `loops`.
  */
 function bodyLoops(posed: PosedSkeleton, loops: number): number {
-  return TRIPO_BODY_LOOPS.get(posed.model.bodyRig.body.source) ?? loops;
+  const { source } = posed.model.bodyRig.body;
+  const name = Object.entries(BODIES).find(([, body]) => body?.source === source)?.[0];
+  return (name === undefined ? undefined : TRIPO_BODY_LOOPS.get(name)) ?? loops;
 }
 
 /** The parts of the two arms that move in the sweep of a role. */
