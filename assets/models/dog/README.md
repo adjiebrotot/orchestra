@@ -78,7 +78,7 @@ scripts are those of the Tripo wolf with the values of the beagle. `make_config.
 
 | Item | Value |
 |---|---|
-| Size | 393,883 bytes. A new build gives the same export, but not the same `.blend` bytes |
+| Size | 392,754 bytes. A new build gives the same export, but not the same `.blend` bytes |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the head, the soles at z = 0, the beagle faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `dog`: 3,770 vertices and 4,020 faces (3,382 quads and 638 triangles, 7,402 triangles), flat faces, and the surface of `sa.add_surface()`. No face is gloss: the 115 faces of the nose take the slot `fur` and the color map, with the smooth normals of the fur ("Nose"). The 72 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/dog/tripo-hand/dog-color.webp`) |
 | Armature | `dog_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the seated bind with no bind supination. The properties `palm`, `hinges`, `seat`, `lids`, and `headFactor` come from the steps below |
@@ -132,8 +132,14 @@ the head scale):
    and the rest on the 4 roll segments. The 8 vertices of the ear tips in that reach, which the
    automatic weights give mostly to the head, the ears, and the neck, keep their rows.
 3. Wrist rows: the bend share of the paw grows in 12 equal steps of 0.004 from 0.04 units before
-   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 12 equal steps of 0.0035 from
-   0.02 units before the head of `fingers_<side>`.
+   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 30 equal steps of 0.0025
+   from 0.045 units before the head of `fingers_<side>`, to 0.03 units past it. The stop curl of
+   the cello hold (about 72 to 92 degrees on the left) then bends the fingers along their length.
+   With 12 steps of 0.0035 from 0.02 units before the head, the whole curl fell on about 0.04
+   units at the knuckles, and the faces of the knuckle crease of the left paw folded (the folds
+   p95 of the arm gate were 17 on the left and 2 on the right, now 5 and 1). The ramp starts after
+   the wrist rows, which end 0.046 units before the head, so the rows of the wrist band do not
+   change. It ends 0.014 units before the finger tips, so the tips keep the full curl.
 4. The eyeballs and the gloss nose take {`head` 1}. The tail is the part that a flood from its
    lowest point reaches through vertices with z below -0.095 (148 vertices). It takes {`hips`
    1 - a, `tail` a (1 - c), `tail_tip` a c}, with a = smoothstep(-0.01, 0.03) along `tail` and c =
@@ -289,9 +295,10 @@ over it, as a cellist drapes the fingers over the stick (`docs/reference/string-
 - `SpeciesParams.bowGrip` of the dog puts the grip 0.7 of the way from the middle of the closed
   paw to the mean of its finger tips (the corners of `tools/wind-grip.ts`), in the axes of the
   hand. The paw is rigid in these axes, so one grip fits each sample.
-- The right fingers curl 65° (`DOG_HOLD.curlR`, 45° for the other holds). With 75° or more, the
-  skin of the knuckles folds over in each play sample. With 105°, the stick goes through the
-  middle of the closed paw, but 20 faces of the knuckles fold.
+- The right fingers curl 65° (`DOG_HOLD.curlR`, 45° for the other holds). With the knuckle
+  rows of 12 steps and 75° or more, the skin of the knuckles folds over in each play sample.
+  With 105°, the stick goes through the middle of the closed paw, but 20 faces of the knuckles
+  fold.
 - The bow paw turns on the stick with the forearm at 0° in the plane of the palm
   (`DOG_HOLD.stickTurnR`). With 26°, the grip at the tips bends the bow elbow further, and the
   folds p95 of the right arm go from 2 to 10 (limit 8).
@@ -372,7 +379,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/dog.rig.glb` | 1,084,080 bytes | `764c55c0b4528b5b85d27da7633a2dbe353a2a8c2062c50591a4013501d64c30` |
-| `tripo-hand/dog.rig.json` | 16,214 bytes | `8f1df5b81092363bff883989308bddcc9cd04577c43fe4d947d9838aaffd51e8` |
+| `tripo-hand/dog.rig.glb` | 1,084,080 bytes | `acb3201aecf7ebd170bc8aeae6acb89ecbf1dd99b09be4b59d5e6454ae590156` |
+| `tripo-hand/dog.rig.json` | 16,214 bytes | `a74eb22f9a7a74f458b5e5faa8dbd4f30eccbaaf8430ba4938148b5919d5dd3c` |
 | `tripo-hand/dog-color.webp` | 118,948 bytes, 2048 × 2048 | `a40fcf698fb40ff0d95c1a580f93b7f9999e05e4e3adcadac2eae14abeabaded` |
 | `tripo-hand/dog-normal.webp` | 28,924 bytes, 1024 × 1024 | `9e96ae9a9353cd93673333c33a3907dbef87813ef3858a2d7c5de930786fd075` |
