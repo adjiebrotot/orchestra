@@ -1487,9 +1487,9 @@ def untangle(bind, posed, linear, corners, free, rule):
     triangle with r below `eps` pulls each of its free corners along the gradient of r, times
     `eps` - r. Each round sums the pulls of each vertex, and moves the vertices by `step` units
     times the pull of each one over the largest pull, so the vertex with the largest pull moves by
-    `step`. The total move of each vertex is clipped to `clip` units. The rounds stop when no
-    triangle is below `eps`, or after `rounds` rounds. A fixed number of plain rounds, so the move
-    is the same in each run."""
+    `step`. The total move of each vertex is clipped to `clip` units (one number, or one number for
+    each vertex). The rounds stop when no triangle is below `eps`, or after `rounds` rounds. A fixed
+    number of plain rounds, so the move is the same in each run."""
     a = np.cross(bind[corners[:, 1]] - bind[corners[:, 0]], bind[corners[:, 2]] - bind[corners[:, 0]])
     m = np.einsum('tij,tj->ti', linear[corners].mean(axis=1), a)
     scale = (m * m).sum(axis=1)
@@ -1497,6 +1497,8 @@ def untangle(bind, posed, linear, corners, free, rule):
     tris, m, scale = corners[keep], m[keep], scale[keep]
     X = posed.copy()
     eps, step, clip = rule['eps'], rule['step'], rule['clip']
+    # `clip` is one number, or one number for each vertex.
+    clip = np.broadcast_to(np.asarray(clip, float), (len(X),))
     for _ in range(rule['rounds']):
         u, v = X[tris[:, 1]] - X[tris[:, 0]], X[tris[:, 2]] - X[tris[:, 0]]
         r = (m * np.cross(u, v)).sum(axis=1) / scale
@@ -1517,7 +1519,7 @@ def untangle(bind, posed, linear, corners, free, rule):
         d = X - posed
         n = np.linalg.norm(d, axis=1)
         over = n > clip
-        X[over] = posed[over] + d[over] * (clip / n[over])[:, None]
+        X[over] = posed[over] + d[over] * (clip[over] / n[over])[:, None]
     return X
 
 
@@ -1547,7 +1549,13 @@ def raise_key(body, rig):
     forearm, and `pose` gives the turns of all posed bones, with the upper arm. The property then
     also gives the bone. `region` (the roots of `ARM_ROOTS` when not given) names the bones of the
     side whose weight lets a vertex move, such as `hand` and `fingers` for a shape of the paw alone.
-    The step uses no random number."""
+    An entry with `stack` true starts from the skin with the keys before it of the same side at
+    their weights at its turn (`raise_share()`), because the app adds the shapes, so that a key
+    between two others does not move the skin twice. With no `stack`, the fit starts from the bind.
+    With `clipShare`, the move limit of a vertex goes from `clipLow` (0 when not given) at no share
+    of the side to `clip` at the share `clipShare` and more, so that the move fades out toward the
+    other side. `minMove` (0 when not given) drops the moves of the pose up to that length, so that
+    the key holds fewer vertices. The step uses no random number."""
     rules = P.get('raise')
     if not rules:
         return
@@ -1565,6 +1573,7 @@ def raise_key(body, rig):
         body.shape_key_add(name='Basis', from_mix=False)
     basis = np.array([v.co[:] for v in me.shape_keys.reference_key.data])
     seen = {'L': 0, 'R': 0}
+    fitted = []
     for rule in rules:
         side = rule['side']
         seen[side] += 1
@@ -1580,21 +1589,58 @@ def raise_key(body, rig):
         posed_worlds = sa.pose_worlds(rig)
         skin = np.array([posed_worlds[b] @ np.linalg.inv(bind[b]) for b in bones])
         linear = np.einsum('nb,bij->nij', w, skin[:, :3, :3])
-        posed = np.einsum('nij,nj->ni', linear, bind_points) + w @ skin[:, :3, 3]
+        # With `stack`, the keys before this one of the side take their weights at the turn of this
+        # entry, as the app adds them in the bind before the skin, and the fit starts from there.
+        shapes = np.zeros_like(bind_points)
+        stacked = []
+        for before in fitted if rule.get('stack') else []:
+            if before['side'] == side:
+                # A key of the upper arm reads the upper arm, and a key of a bone that bone. The pose
+                # of a key of the upper arm keeps the bind turns of the forearm and the paw, so a key
+                # of a bone before it takes no weight there.
+                share = 0.0
+                if before['bone'] is None:
+                    own = rule['pose'][f'upper_arm_{side}'] if rule.get('bone') else rule['turn']
+                    share = raise_share(own, before['turn'], before['fade'])
+                elif rule.get('bone') == before['bone']:
+                    share = raise_share(rule['turn'], before['turn'], before['fade'])
+                shapes += share * before['move']
+                stacked.append(f'{before["name"]} {share:.2f}')
+        posed = np.einsum('nij,nj->ni', linear, bind_points + shapes) + w @ skin[:, :3, 3]
         arm = [
             k
             for k, b in enumerate(bones)
             if b.endswith(f'_{side}') and b.startswith(tuple(rule.get('region', ARM_ROOTS)))
         ]
         free = w[:, arm].sum(axis=1) > 0
-        X = untangle(bind_points, posed, linear, corners, free, rule)
+        limit = rule['clip']
+        if 'clipShare' in rule:
+            # The move limit of a vertex falls with its share of the side below `clipShare`.
+            low = rule.get('clipLow', 0.0)
+            share = np.clip(w[:, arm].sum(axis=1) / rule['clipShare'], 0, 1)
+            limit = low + (rule['clip'] - low) * share
+        X = untangle(bind_points, posed, linear, corners, free, dict(rule, clip=limit))
         first, after = (
             f[free[corners[f]].any(axis=1)]
             for f in (fold_triangles(bind_points, p, linear, corners) for p in (posed, X))
         )
-        ids = np.nonzero(np.linalg.norm(X - posed, axis=1) > 0)[0]
+        # `minMove` drops each move of the pose below that length (units), so the key holds fewer
+        # vertices.
+        ids = np.nonzero(np.linalg.norm(X - posed, axis=1) > rule.get('minMove', 0))[0]
         in_bind = np.linalg.solve(linear[ids], (X - posed)[ids][:, :, None])[:, :, 0]
         in_rest = np.linalg.solve(to_bind[ids], in_bind[:, :, None])[:, :, 0]
+        move = np.zeros_like(bind_points)
+        move[ids] = in_bind
+        fitted.append(
+            {
+                'name': name,
+                'side': side,
+                'bone': rule.get('bone'),
+                'turn': rule['turn'],
+                'fade': rule['fade'],
+                'move': move,
+            }
+        )
         block = body.shape_key_add(name=name, from_mix=False)
         block.value = 0.0
         co = basis.copy()
@@ -1614,9 +1660,20 @@ def raise_key(body, rig):
             f'cm (mean {posed_move.mean() * cm:.2f} cm), in the bind at most '
             f'{bind_move.max() * cm:.2f} cm; left at '
             f'{np.round(bind_points[corners[after]].mean(axis=1), 3).tolist()}'
+            + (f'; on top of {", ".join(stacked)}' if stacked else '')
         )
     restore()
     me.update()
+
+
+def raise_share(turn, at, fade):
+    """The weight of a key `arm_raise_*` with the turn `at` and the fade `fade` (degrees) at the
+    turn `turn` of the bone of the key, both w x y z: `raiseWeight()` of src/models/body-rig.ts."""
+    dot = min(1.0, abs(float(np.dot(np.asarray(turn, float), np.asarray(at, float)))))
+    angle = 2 * np.degrees(np.arccos(dot))
+    full, none = fade
+    t = min(1.0, max(0.0, (none - angle) / (none - full)))
+    return t * t * (3 - 2 * t)
 
 
 def point_edits(body):
