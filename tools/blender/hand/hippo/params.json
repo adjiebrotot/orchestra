@@ -243,5 +243,142 @@
  "hingeTurn": {
   "L": 5.5,
   "R": -20.0
- }
+ },
+ "raise": [
+  {
+   "side": "R",
+   "turn": [
+    0.8819,
+    0.2631,
+    0.0281,
+    0.3902
+   ],
+   "pose": {
+    "hips": [
+     0.9977,
+     -0.0677,
+     0,
+     0
+    ],
+    "spine": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "spine1": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "chest": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "neck": [
+     0.9999,
+     -0.0003,
+     0.0044,
+     0.0106
+    ],
+    "head": [
+     0.9996,
+     -0.0007,
+     0.0111,
+     0.0266
+    ],
+    "clavicle_L": [
+     0.9563,
+     0,
+     0,
+     -0.2924
+    ],
+    "clavicle_R": [
+     0.8829,
+     0,
+     0,
+     0.4695
+    ]
+   },
+   "fade": [
+    30,
+    50
+   ],
+   "rounds": 4000,
+   "eps": 0.2,
+   "step": 0.0001,
+   "clip": 0.0078
+  },
+  {
+   "side": "R",
+   "turn": [
+    0.5844,
+    0.3311,
+    0.457,
+    0.5831
+   ],
+   "pose": {
+    "hips": [
+     0.9977,
+     -0.0677,
+     0,
+     0
+    ],
+    "spine": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "spine1": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "chest": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "neck": [
+     0.9999,
+     -0.0003,
+     0.0044,
+     0.0106
+    ],
+    "head": [
+     0.9996,
+     -0.0007,
+     0.0111,
+     0.0266
+    ],
+    "clavicle_L": [
+     0.9563,
+     0,
+     0,
+     -0.2924
+    ],
+    "clavicle_R": [
+     0.8829,
+     0,
+     0,
+     0.4695
+    ]
+   },
+   "fade": [
+    5,
+    15
+   ],
+   "rounds": 4000,
+   "eps": 0.2,
+   "step": 0.0001,
+   "clip": 0.0078
+  }
+ ],
+ "raiseNote": "The two shapes of the bow arm (raise_key() of tools/blender/hand/build_lib.py). The first has the mean turn of the right upper arm in the bowing (58 degrees from the bind, half of the play samples within 10 degrees), and the second the mean turn of the pizzicato of beethoven-6-1 and boulanger-matin (62 degrees from the first, all samples within 4 degrees). The pose holds the mean turns of the play in the axes of the chest: the right clavicle 56 degrees (reach of HIPPO_HOLD), the left clavicle 34 degrees (reachL), the hips 7.8 degrees (the trunk lean), the neck, and the head. The rest pose is 80 and 138 degrees from the two turns, so both shapes have the weight 0 at rest. The clip 0.0078 units (1.2 cm in the pose) keeps each move of the bind at most 1.5 cm."
 }
