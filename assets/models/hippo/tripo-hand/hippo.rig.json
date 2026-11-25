@@ -1,5 +1,5 @@
 {
- "sha256": "198e67288444671cacbe7d135a5e76845060bc6c9e1b196b6165b2089f5f2eb4",
+ "sha256": "2020742bce15edc87a65dc2f1839a721078328f2f381c0f522d8d43d4043bccc",
  "bindSupination": {
   "L": 0.0,
   "R": 0.0
@@ -469,7 +469,9 @@
   "arm_down_L": 0.007012,
   "arm_down_R": 0.007009,
   "legs_straight_L": 0.00074,
-  "legs_straight_R": 0.00074
+  "legs_straight_R": 0.00074,
+  "arm_raise_R": 0.0097,
+  "arm_raise_R2": 0.009707
  },
  "extras": {
   "seat": {
@@ -479,6 +481,36 @@
    "back": -0.25999999046325684,
    "halfWidth": 0.23999999463558197
   },
+  "raise": [
+   {
+    "side": "R",
+    "turn": [
+     0.2631,
+     0.3902,
+     -0.0281,
+     0.8819
+    ],
+    "fade": [
+     30.0,
+     50.0
+    ],
+    "target": "arm_raise_R"
+   },
+   {
+    "side": "R",
+    "turn": [
+     0.3311,
+     0.5831,
+     -0.457,
+     0.5844
+    ],
+    "fade": [
+     5.0,
+     15.0
+    ],
+    "target": "arm_raise_R2"
+   }
+  ],
   "hinges": {
    "L": [
     -0.56609,
