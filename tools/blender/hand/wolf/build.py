@@ -48,6 +48,7 @@ from build_lib import (  # noqa: E402
     nose_trim,
     own_eyes,
     point_edits,
+    raise_key,
     region_colors,
     relax,
     remove_balls,
@@ -131,6 +132,7 @@ def main():
     round_lids(body, lid_frames)
     lids(body)
     belly_key(body, rig)
+    raise_key(body, rig)
     if domes:
         bead_eyes(body, rig, domes)
     if P.get('noseFur'):
