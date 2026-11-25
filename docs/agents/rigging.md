@@ -228,6 +228,10 @@ Design 4.4 gives the rule and the reason of each config key.
   on each side: a rise of 0.018 units sharpened the fox elbow.
 - Uneven shares around one forearm ring dent a bent elbow and shear the twisted faces into dark
   spikes. Measure them with `sa.ring_spread()`.
+- A knuckle ramp (`rows.knuckle`) that starts far back in the palm curls the palm, and a paw that
+  holds a tube moves off it. Check each ramp with `pnpm wind-grip` (the fox: 0.045 units before
+  the knuckle kept the grip, 0.06 lost it). The middle of the ramp sets the main bone of each paw
+  corner, which `pawPads()` reads for a bowed hold: run `pnpm pose-depth` for the bowed roles too.
 - Blender weights on the trunk, the head, or the neck fold faces. Keep the rule weights there.
 - A thigh share in the crotch lifts the lower belly band of a seated bind into a shelf. Move the
   band onto the thigh tops with a key `bind*`, and keep each crease vertex off the line of its
