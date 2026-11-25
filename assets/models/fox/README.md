@@ -81,7 +81,7 @@ the joints of the source, mapped by the point edits.
 
 | Item | Value |
 |---|---|
-| Size | 382,254 bytes. A new build gives the same export, but not the same `.blend` bytes |
+| Size | 382,094 bytes. A new build gives the same export, but not the same `.blend` bytes |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the fox faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `fox`: 3,613 vertices and 3,805 faces (3,266 quads and 539 triangles, 7,071 triangles). Flat faces and the surface of `sa.add_surface()`. No face is gloss: the nose takes the slot `fur` and the color map. The 88 faces of the two eye domes have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/fox/tripo-hand/fox-color.webp`) |
 | Armature | `fox_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The legs and the right ear have joints of their own. The Action `bind` holds the seated bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
@@ -148,10 +148,21 @@ The weights, in the rest pose:
    to 0 at x 0.1965, and the rest on the 4 roll segments ("Arm roots"). The rows take x of the
    source, mapped back through the arm stretch (`arm_source_x()`).
 3. Wrist rows: the bend share of the paw grows in 12 equal steps of 0.003 from 0.03 units before
-   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 12 equal steps of 0.0045
-   from 0.017 units before the head of `fingers_<side>`. Reason: with steps of 0.003 on the knuckles
-   of the longer paw, the curled fingers of the flutist folded more palm faces (arm gate, folds p95
-   L 34 and R 50, against 20 and 31 now).
+   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 29 equal steps of 0.0025
+   from 0.035 units before the head of `fingers_<side>`, to 0.0375 units past it. The flute curl
+   then bends the paw along the palm and the fingers. With 12 steps of 0.0045 from 0.017 units
+   before the head, the curl fell on about 0.054 units at the knuckles, and the faces of the
+   knuckle crease of the right paw folded (folds p95 of the arm gate: flutist L 2 and R 28,
+   fox-violinist L 5, now 0 in each arm). The ramp ends at the finger tips, as the ramp before,
+   so the tips keep their curl. With 52 steps of 0.002 from 0.06 units before the head (to 0.044
+   units past it), and with 36 steps of 0.003 from 0.07 units before the head (to 0.038 units past
+   it), the curled palm moved the right paw 0.8 to 1.0 cm farther from the axis of the flute, and the paw let the
+   flute go at rest and in the lift (`pnpm wind-grip flutist`: hold 100% to 0%). The middle of
+   the ramp sets the main bone of each paw corner, and `pawPads()` of `src/pose/girth.ts` splits
+   the pads of the palm and of the finger block by that bone. With 33 steps from 0.045 units
+   before the head, the split moved about 0.012 units toward the wrist, the left pads changed from 2.72 and 2.21 cm
+   to 2.57 and 2.60 cm, and the left forearm of the red fox violinist went 0.4 cm deeper into
+   the violin (`pnpm pose-depth violinist`). The 29 steps keep it within 0.3 cm.
 4. The eye domes and the nose take {`head` 1}.
 5. Ear rows: a plane across the base of each ear, through (0.035, 0.905, 0.05), (0.13, 0.86,
    0.05), (0.085, 0.882, 0), and (0.085, 0.882, 0.10) (x mirrored on the right). Each head vertex
@@ -401,8 +412,8 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/fox.rig.glb` | 1,051,852 bytes | `35b9168f4e2424ac4c403a2ab6bfbca6ed4e96a15efbd30962e7ffb0a6aba7ec` |
-| `tripo-hand/fox.rig.json` | 16,270 bytes | `543e048a39758e83f96b6e524f3d9d11350e5d53b82232f935237b3a582f7e9a` |
+| `tripo-hand/fox.rig.glb` | 1,051,852 bytes | `b08418a04c8cbea0b9c8da5224902ae9a2304ef4274a0d50205679e4a656fbb1` |
+| `tripo-hand/fox.rig.json` | 16,270 bytes | `05301c739cf4f974042af3f2bac89371e4be41c1bf16129dff9fec73652339bd` |
 | `tripo-hand/fox-color.webp` | 172,080 bytes, 2048 × 2048 | `1e2a3fc91b1708228c25026edfcffc40a1f5fe8bba5a7390ee46836baf26dcfa` |
 | `tripo-hand/fox-tan-color.webp` | 178,228 bytes, 2048 × 2048 | `77340995571173589a2a609f0099daffb635e8a8638a5617b8458e94d45e81ae` |
 | `tripo-hand/fox-normal.webp` | 99,334 bytes, 1024 × 1024 | `377d69a822300e6f4265a5b8948d86481c9914e26b7d8a99a84e306fdf4f668f` |

@@ -185,9 +185,9 @@
    "count": 12
   },
   "knuckle": {
-   "start": -0.017,
-   "band": 0.0045,
-   "count": 12
+   "start": -0.035,
+   "band": 0.0025,
+   "count": 29
   }
  },
  "seatGap": 0.06,
