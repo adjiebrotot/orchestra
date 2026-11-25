@@ -91,6 +91,27 @@ it:
 | `clipShare`, `clipLow` | The move limit of a vertex goes from `clipLow` (units, 0 when not given) at no share of the region to `clip` at the share `clipShare` and more, so that the move fades out toward the other side |
 | `minMove` | Drops each move of the pose up to that length (units), so that the key holds fewer vertices and the mesh stays in its budget |
 
+The hippo chain has one more step, `mesh_edits()` of `hippo/build.py`: the edge edits of
+`meshEdits` of the params. It runs after the weights and before the lids and the shape keys, so
+each vertex that stays keeps its weights and its bind place, and the keys fit on the new faces.
+With the step before the weights, the bone heat of the new faces moved the bind of the hippo
+armpit by up to 1.3 cm at vertices that stay. An entry names an edge by the places
+of its two vertices in the axes of Blender (`at`, each within `tol`, 1e-4 units by default), or
+by the vertex ids at the step (`ids`). Places stay valid when an earlier step changes the ids.
+
+| Kind | Job |
+|---|---|
+| `flip` | The edge between two triangles becomes the other diagonal of their quad. The edge can also be the diagonal on which the export divides a quad (its first and third corner): the quad then becomes two triangles on its other diagonal. The triangle count stays |
+| `collapse` | The second vertex goes into the first vertex, which keeps its place and its UV. The two faces of the edge lose one corner, so the mesh has two triangles less |
+
+No vertex moves. The step stops on an edge on a seam of the UV map or on an open loop, on a new
+triangle that turns more than `maxTurn` degrees (30) from the face that it replaces, and on an
+edit whose smallest new corner is below `minCorner` degrees (15) and below the smallest corner of
+the faces that it replaces. The build log gives the smallest corner before and after each edit.
+A fold count is a property of the triangles: a crushed or thin triangle of the bind, with corners
+of different weights, turns over in a pose. Find such faces with `pnpm fold-probe --faces`, and
+measure the folds after each edit.
+
 Each `build.py` imports from `build_lib.py` only the steps that it runs. When a step has more than
 one body, `build_lib.py` holds the body of the largest group of chains, and each other chain keeps
 its own body in its `build.py`, for example `lids()`, `own_eyes()`, and `point_edits()`. Some
