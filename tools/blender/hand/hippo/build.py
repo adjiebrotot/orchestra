@@ -178,6 +178,7 @@ def exact_rows(body, rig, head_ids):
     - Wrist: the bend share b of the paw (half the wrist helper, plus the paw bones) grows in
       rows.wrist.count equal steps, one in each band of rows.wrist.band from d = rows.wrist.start
       (the cat and the bear of round 12: one short step takes the whole bend and folds the palm).
+      An entry of rows.wristBySide (L or R) gives that side its own start, band, and count.
       A row with b of 0.5 or less is {wrist 2b, the forearm row the rest}; above 0.5 it is
       {wrist 2 (1 - b), hand 2b - 1}.
     - Knuckles: from d = rows.knuckle.start past the head of fingers, the hand share of each row
@@ -228,7 +229,8 @@ def exact_rows(body, rig, head_ids):
             d = (p - hh) @ axis
             x = sign * p[0]
             base = arm_row(min(x, wrist_x - 1e-4), Rx)
-            b = blend_share(d, W['start'], W['band'], W['count'])
+            Ws = R.get('wristBySide', {}).get(side, W)
+            b = blend_share(d, Ws['start'], Ws['band'], Ws['count'])
             if b <= 0:
                 row, kind = base, 'arm'
             elif b <= 0.5:
