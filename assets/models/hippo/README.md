@@ -189,12 +189,15 @@ the axes of Blender, and the angles are the smallest corners of the faces of the
   quad grows from 40 to 90 degrees.
 
 The fold probe of the left arm (p95 of the arm faces) goes from 14 to 10 at rest, 13 to 9 in the
-play, 14 to 10 in the lift, and 13 to 10 in the lowering. With the step before the weights, the
-bone heat of the new faces removed more folds (7, 7, 8, and 8), but it moved the bind of 13
-vertices that stay by more than 1 mm (up to 1.3 cm). A flip of the quad below each armpit needle
-and a flip of a thin quad at the shoulder removed no more folds, and other collapses at the
-armpit lie on a seam of the map or turn a face by more than 30 degrees. The right arm root holds
-its p95 in quads with corners of 33 to 48 degrees in the bind, so no edge edit fits there.
+play, 14 to 10 in the lift, and 13 to 10 in the lowering. With the step before the weights, the bone
+heat of the new faces removed more folds (7, 7, 8, and 8), but it moved the bind of 13 vertices that
+stay by more than 1 mm (up to 1.3 cm). The gain came from that move of the bind: with the step
+before the weights and a key that moves each vertex back to its old bind point by the inverse skin
+(as `bind_pit` of the cat), the left arm stayed at 10, and the rest pose moved up to 2.3 cm at one
+armpit vertex. A flip of the quad below each armpit needle and a flip of a thin quad at the shoulder
+removed no more folds, and other collapses at the armpit lie on a seam of the map or turn a face by
+more than 30 degrees. The right arm root holds its p95 in quads with corners of 33 to 48 degrees in
+the bind, so no edge edit fits there.
 
 **Raise shapes.** Three keys of the right arm (`raise` of the params, `raise_key()` of
 `tools/blender/hand/build_lib.py`). The bow hold turns the right clavicle 56 degrees forward
@@ -227,6 +230,41 @@ move at most 1.94, 1.94, and 0.86 cm in the bind, on 113, 111, and 49 vertices. 
 key has the weight 0 at rest and in the bind of the player skeleton, and the bind and the
 arms-down shapes do not change. A Laplace relax with the same move limit left about twice as
 many folds.
+
+**Clavicle pivot.** The bow hold turns the right clavicle 56 degrees about the vertical axis
+through its pivot, and the shoulder joint comes 18.5 cm forward and inward. Each pivot that puts
+the shoulder joint of the hold at the same place lies on the line of equal distance from the
+rest shoulder and the shoulder of the hold, and each pivot on that line has its own turn. A
+probe kept the bind, the weights, the raise shapes, and the arm bones of the play, and moved the
+pivot of the right clavicle along that line. The p95 of the faces of the right arm:
+
+| Turn | Pivot move (in, back) | Play p95 | Lift p95 |
+|---|---|---|---|
+| 115 degrees | -8.7 cm, -7.5 cm | 44 | 43 |
+| 72 degrees | -3.5 cm, -3.0 cm | 22 | 20 |
+| 56 degrees (the chain) | 0, 0 | 14 | 14 |
+| 40 degrees | 6.1 cm, 5.2 cm | 10 | 12 |
+| 30 degrees | 13.0 cm, 11.1 cm | 10 | 11 |
+| 20 degrees | 26.6 cm, 22.8 cm | 10 | 13 |
+
+A pivot nearer to the skin needs a larger turn, and more faces fold. A pivot further in and back
+needs a smaller turn, and fewer faces fold. A chain with its own pivot of the right clavicle (the
+bone heat with the mirrored pivot, so the bind stays), new raise shapes, and the fade of
+`arm_raise_R` from 30 to 60 degrees gave these values: the larger p95 of the play and the lift,
+and the deepest point of the play of `bach-bwv1050` (`pnpm pose-depth bassist --every 4`). The
+shoulder, the elbow, the wrist, and the paw of the play kept their places.
+
+| Turn | Right arm p95 | Forearms in the body | Upper arms in the body |
+|---|---|---|---|
+| 56 degrees | 14 | 0.4 cm | 3.5 cm |
+| 53 degrees | 13 | 0.7 cm | 3.8 cm |
+| 50 degrees | 12 | 1.0 cm | 4.1 cm |
+| 46 degrees | 11 | 1.3 cm | 4.4 cm |
+| 40 degrees | 9 | - | - |
+| 35 degrees | 7 | 2.1 cm | 5.3 cm |
+
+With less slide of the skin, the bow arm goes deeper into the chest: 0.1 cm for each degree of
+less turn, also with no raise shape. So the chain keeps the mirrored pivot.
 
 What stays on the left arm (on the neck): after the edge edits, the folds of the left arm root
 are in a quad of the armpit that the bind folds over on each diagonal (157 and 171 degrees
