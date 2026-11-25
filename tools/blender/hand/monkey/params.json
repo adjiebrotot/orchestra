@@ -232,5 +232,75 @@
   "lam": 0.5,
   "clip": 0.015
  },
- "foldRelaxNote": "The source has small folds of fur tufts along the back and creases at the backs of the knees. The FBX viewer shades them with the custom normals of the file, but the app makes its normals from the form, so they showed as dark spikes on the outline of the back and dark creases at the knees. fold_relax() of build.py relaxes the vertices of each triangle with a corner normal 45 degrees or more off its face normal, between the feet (y 0.06) and the neck (y 0.66) and inside the paws (|x| 0.29), with each move clipped to 0.015 units. The head keeps its form."
+ "foldRelaxNote": "The source has small folds of fur tufts along the back and creases at the backs of the knees. The FBX viewer shades them with the custom normals of the file, but the app makes its normals from the form, so they showed as dark spikes on the outline of the back and dark creases at the knees. fold_relax() of build.py relaxes the vertices of each triangle with a corner normal 45 degrees or more off its face normal, between the feet (y 0.06) and the neck (y 0.66) and inside the paws (|x| 0.29), with each move clipped to 0.015 units. The head keeps its form.",
+ "raise": [
+  {
+   "side": "R",
+   "turn": [
+    0.9111,
+    0.0068,
+    0.2495,
+    0.3281
+   ],
+   "pose": {
+    "hips": [
+     0.9987,
+     0.0512,
+     0,
+     0
+    ],
+    "spine": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "spine1": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "chest": [
+     1,
+     0,
+     0,
+     0
+    ],
+    "neck": [
+     0.9994,
+     0.0359,
+     0,
+     0
+    ],
+    "head": [
+     0.996,
+     0.0896,
+     0,
+     0
+    ],
+    "clavicle_L": [
+     0.8207,
+     0,
+     0,
+     -0.5714
+    ],
+    "clavicle_R": [
+     0.8207,
+     0,
+     0,
+     0.5714
+    ]
+   },
+   "fade": [
+    10.0,
+    35.0
+   ],
+   "rounds": 4000,
+   "eps": 0.2,
+   "step": 0.0001,
+   "clip": 0.0022
+  }
+ ],
+ "raiseNote": "The shape of the right trumpet arm (raise_key() of tools/blender/hand/build_lib.py). It has the mean turn of the right upper arm in the play pose of the hold (49 degrees from the bind), and 98% of these samples lie within 5 degrees of it. The pose holds the mean turns of the play in the axes of the chest: both clavicles 70 degrees (reach and reachL of MONKEY_TRUMPET), the hips 5.9 degrees (the lean of the play), the neck, and the head. The rest pose is 58 degrees from the turn, so the shape has the weight 0 at rest. The clip 0.0022 units (0.30 cm in the pose) keeps each move of the bind at most 0.51 cm. A larger clip removes few more folds: 0.0043 units (0.99 cm in the bind) gives the same right folds p95 of 5."
 }
