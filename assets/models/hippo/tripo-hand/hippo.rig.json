@@ -1,5 +1,5 @@
 {
- "sha256": "fbd01d0b47e8504ec85b554d8ce2c91ecfee5a7a5117fd6667133237c4c99ac3",
+ "sha256": "198e67288444671cacbe7d135a5e76845060bc6c9e1b196b6165b2089f5f2eb4",
  "bindSupination": {
   "L": 0.0,
   "R": 0.0
@@ -128,8 +128,8 @@
     0.564733,
     0.12834
    ],
-   "vertices": 136,
-   "weights": "62870ecca64fdffa"
+   "vertices": 230,
+   "weights": "c7a73cc28e321d97"
   },
   "fingers_L": {
    "head": [
@@ -137,8 +137,8 @@
     0.558284,
     0.164421
    ],
-   "vertices": 184,
-   "weights": "7a428ca2f686d763"
+   "vertices": 207,
+   "weights": "21821adb0b095cb7"
   },
   "clavicle_R": {
    "head": [
@@ -182,8 +182,8 @@
     0.564733,
     0.12834
    ],
-   "vertices": 137,
-   "weights": "a735d86acc715c1d"
+   "vertices": 230,
+   "weights": "70c95127a30d725a"
   },
   "fingers_R": {
    "head": [
@@ -191,8 +191,8 @@
     0.559625,
     0.162114
    ],
-   "vertices": 184,
-   "weights": "3c2b5cc442a12d9e"
+   "vertices": 206,
+   "weights": "c7668c242afa6aa7"
   },
   "thigh_L": {
    "head": [
