@@ -80,9 +80,9 @@ those of the Tripo beagle with the values of the hippo. `make_config.py` writes
 
 | Item | Value |
 |---|---|
-| Size | 416,999 bytes. A new build gives the same export, but not the same `.blend` bytes |
+| Size | 417,195 bytes. A new build gives the same export, but not the same `.blend` bytes |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the ears, the soles at z = 0, the hippo faces -y, and +x is its left side. No object has a transform |
-| Mesh | One object `hippo`: 3,887 vertices and 4,107 faces (3,475 quads and 632 triangles, 7,582 triangles), flat faces, and the surface of `sa.add_surface()` with no gloss face. The 84 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/hippo/tripo-hand/hippo-color.webp`) |
+| Mesh | One object `hippo`: 3,885 vertices and 4,108 faces (3,470 quads and 638 triangles, 7,578 triangles), flat faces, and the surface of `sa.add_surface()` with no gloss face. The 84 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/hippo/tripo-hand/hippo-color.webp`) |
 | Armature | `hippo_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
 | Facts | `height` 0.920891 (the shoulder joints at 1.534818 m for each unit, so that H is 0.502359 m, the H of the old hippo), `crease` 180 |
 | Eyes | The eyeballs of the source, with the finish `varnish` and no eye light (`eyeFinish` of the entry), and a blink lid on each. No eye objects, so the app adds no bead eyes |
@@ -165,6 +165,37 @@ The weights, in the rest pose:
    {`hips` 1 - a, `tail` a (1 - c), `tail_tip` a c}, with a = smoothstep(-0.005, 0.015) along `tail`
    and c = smoothstep(-0.015, 0.015) along `tail_tip`.
 
+**Edge edits.** After the weights, three edits of the left arm root (`meshEdits` of the params,
+`mesh_edits()` of `build.py`). No vertex moves, and each vertex that stays keeps its weights, so
+its bind place does not move. A fold count is a property of the triangles: a crushed or thin
+triangle of the bind with corners of different weights turns over in a pose. The places are in
+the axes of Blender, and the angles are the smallest corners of the faces of the edit:
+
+| Edit | Edge (keep, drop) | Bind angle | Source angle |
+|---|---|---|---|
+| Collapse | (0.1922, -0.0787, 0.5592), (0.1700, -0.0898, 0.5542) | 1.4 to 6.9 degrees | 35.9 to 34.0 degrees |
+| Collapse | (0.1419, -0.0447, 0.6712), (0.1473, -0.0434, 0.6633) | 11.9 to 14.2 degrees | 14.6 to 14.2 degrees |
+| Flip | (0.1786, -0.0887, 0.4968), (0.2080, -0.0468, 0.5132) | 43.0 to 17.6 degrees | 28.5 to 33.0 degrees |
+
+- The first collapse joins two corners at the front of the left armpit. The bind puts them 0.66 cm
+  apart (3.9 cm in the source), so the two quads between them are crushed: corners of 1.4 to 6.9
+  degrees. One corner has the arm rows (upper arm 0.99), the other the bone heat (clavicle 0.5).
+- The second collapse removes the corner with no head share of the two sliver faces on the top of
+  the left shoulder. The two quads of the edge become triangles. The step refuses a smallest new
+  corner below 15 degrees only when it is also below the smallest corner of the old faces (10.4
+  degrees in the source here).
+- The flip moves the diagonal of the armpit quad below the first collapse off its corner with the
+  arm rows, so one triangle of the quad has only corners of the bone heat. The bind crease of the
+  quad grows from 40 to 90 degrees.
+
+The fold probe of the left arm (p95 of the arm faces) goes from 14 to 10 at rest, 13 to 9 in the
+play, 14 to 10 in the lift, and 13 to 10 in the lowering. With the step before the weights, the
+bone heat of the new faces removed more folds (7, 7, 8, and 8), but it moved the bind of 13
+vertices that stay by more than 1 mm (up to 1.3 cm). A flip of the quad below each armpit needle
+and a flip of a thin quad at the shoulder removed no more folds, and other collapses at the
+armpit lie on a seam of the map or turn a face by more than 30 degrees. The right arm root holds
+its p95 in quads with corners of 33 to 48 degrees in the bind, so no edge edit fits there.
+
 **Raise shapes.** Three keys of the right arm (`raise` of the params, `raise_key()` of
 `tools/blender/hand/build_lib.py`). The bow hold turns the right clavicle 56 degrees forward
 (`reach` of `HIPPO_HOLD`), and the pivot of the clavicle lies far behind the skin of the chest, so
@@ -197,23 +228,17 @@ key has the weight 0 at rest and in the bind of the player skeleton, and the bin
 arms-down shapes do not change. A Laplace relax with the same move limit left about twice as
 many folds.
 
-What stays on the left arm (on the neck): the needle faces at the front of the left armpit
-(corners of 1.5 to 12 degrees) and two sliver faces on the top of the left shoulder fold in each
-sample. One row for the corners of each group (a rigid face) removed the folds of the armpit at
-rest, and two slivers, but in the play the arm-down shape of the left arm moves one corner of the
-needles by 10 mm and the next corner by 0.1 mm, so the needles still fold. Two faces next to the
-corner with no head share then folded in place of the slivers. The new rows also moved the rest
-pose by up to 2.9 cm and the arms-down shape of the left arm by up to 3.8 cm, so the chain has no
-such rows. The arm-down shape of the left arm has the weight 0 at rest, and the needles and the
-slivers also fold in the play samples in which it has the weight 0, so a smooth move of that shape
-cannot remove them: with the shape at the weight 0 in each sample, the lift count of the left arm
-goes from 14 to 15. The faces of the needles have corners of the automatic weights (clavicle
-about 0.5) beside corners of the arm rows (clavicle 0), 7 mm apart, at the edge of the reach of
-the rows. The two slivers 4617 and 4746 fold at rest with each shape of the left side at the
-weight 0, so their fix is a mesh edit. The stop curl of the left paw stays at 85 to 97 degrees
-from the rest through each lift and lowering, and the paw turn from the forearm goes only from 66 degrees at rest to about 55
-degrees in the play. Thus no shape of the paw has the weight 0 at rest and its full weight in the
-play.
+What stays on the left arm (on the neck): after the edge edits, the folds of the left arm root
+are in a quad of the armpit that the bind folds over on each diagonal (157 and 171 degrees
+between its two triangles), in the triangle of the flip with the corner of the arm rows, and in a
+thin quad beside the shoulder collapse (corners of 10 to 14 degrees). Three faces of the left
+wrist fold at rest. A row for the corners of each group (a rigid face) moved the folds to the
+next faces, and moved the rest pose by up to 2.9 cm, so the chain has no such rows. The needles
+and the slivers also folded with each shape of the left side at the weight 0, so no shape and no
+relax of a shape removes them. The stop curl of the left paw stays at 85 to 97 degrees from the
+rest through each lift and lowering, and the paw turn from the forearm goes only from 66 degrees
+at rest to about 55 degrees in the play. Thus no shape of the paw has the weight 0 at rest and
+its full weight in the play.
 
 **Smooth surface.** No relax and no region colors. The crease angle 180 gives each corner the mean
 normal of the faces at its vertex, as the smooth shading of an FBX viewer.
@@ -275,7 +300,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/hippo.rig.glb` | 1,489,532 bytes | `9f4b4f8cf63609aad35be23de30ed1de2a4488ba32f14423fc94b7f63c3ae7d1` |
-| `tripo-hand/hippo.rig.json` | 17,035 bytes | `e5cd799c469a7c8c5ac479f9910886587a102f76da07fb88fe3f8d56635bf79c` |
+| `tripo-hand/hippo.rig.glb` | 1,489,212 bytes | `8bf0acfebc6a564626fd60edf6b56cac46bee32707b3c110898e8ce70c459cdf` |
+| `tripo-hand/hippo.rig.json` | 17,035 bytes | `4b3fb6fda0d1837ea89d3d0e81e26a0a93e2a6ab2b2e91454143c76ea999f0ab` |
 | `tripo-hand/hippo-color.webp` | 66,764 bytes, 2048 × 2048 | `475803ad0c7ff15b5e375da9d97e4d350ac5f024cb7eb7380fa47c845d0473cb` |
 | `tripo-hand/hippo-normal.webp` | 37,300 bytes, 1024 × 1024 | `22136ba7d9c0141efc91d9e0c782ff23c17bd364221bdd73518552b033d0741f` |
