@@ -257,8 +257,9 @@ Design 4.4 gives the rule and the reason of each config key.
   play in `pose`. Untangle the turned triangles: a Laplace relax with the same move limit left
   about twice as many folds (the hippo).
 - Bin the folds by the angle from the turn of a shape before you add one. The hippo tail held
-  elbow folds of an 80° to 100° bend: a shape of the bent elbow (`bone` `forearm`, `stack`) fixed
-  them. Put the other upper arm into `pose`, else the fit moves the chest of the other side.
+  elbow folds of an 80° to 100° bend: a shape of the bent elbow (`bone` `forearm`, `stack`, a
+  `region` with no clavicle) fixed them. Put the other upper arm into `pose`, else the fit moves
+  the chest of the other side.
 - A grip far in front of a deep chest turns the shoulder past any shape. Turn the shoulder bone
   forward with the arm (`reachL`).
 - A wind paw can open while its upper arm stays near the hold, and a shape of the upper arm then
