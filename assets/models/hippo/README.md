@@ -80,7 +80,7 @@ those of the Tripo beagle with the values of the hippo. `make_config.py` writes
 
 | Item | Value |
 |---|---|
-| Size | 412,179 bytes. A new build gives the same export, but not the same `.blend` bytes |
+| Size | 412,347 bytes. A new build gives the same export, but not the same `.blend` bytes |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the ears, the soles at z = 0, the hippo faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `hippo`: 3,887 vertices and 4,107 faces (3,475 quads and 632 triangles, 7,582 triangles), flat faces, and the surface of `sa.add_surface()` with no gloss face. The 84 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/hippo/tripo-hand/hippo-color.webp`) |
 | Armature | `hippo_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
@@ -150,8 +150,11 @@ The weights, in the rest pose:
    control row and of a reach is the x of the source: the build maps the x of each vertex back
    through the arm stretch.
 3. Wrist rows: the bend share of the paw grows in 12 equal steps of 0.004 from 0.04 units before
-   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 12 equal steps of 0.0035
-   from 0.02 units before the head of `fingers_<side>`.
+   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 24 equal steps of 0.004
+   from 0.05 units before the head of `fingers_<side>` to 0.046 units past it, before the finger
+   tips. Reason: the stop curl of the left paw (86 to 150 degrees) folded the knuckle crease of a
+   short ramp. A ramp that starts 0.07 units before the knuckle put the forearm 0.4 cm deeper into
+   the neck at rest, and a ramp to the tips can lose the grip.
 4. The eyeballs and the teeth take {`head` 1}. The tail is the part that a flood from its back
    point reaches through vertices with z below -0.256 and y below 0.33 (49 vertices). It takes
    {`hips` 1 - a, `tail` a (1 - c), `tail_tip` a c}, with a = smoothstep(-0.005, 0.015) along `tail`
@@ -217,7 +220,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/hippo.rig.glb` | 1,130,472 bytes | `fbd01d0b47e8504ec85b554d8ce2c91ecfee5a7a5117fd6667133237c4c99ac3` |
-| `tripo-hand/hippo.rig.json` | 16,400 bytes | `ec114d65f73fdf4793bc95233aba19a6b0ee03def4bd4a35327a911df42c759b` |
+| `tripo-hand/hippo.rig.glb` | 1,130,472 bytes | `198e67288444671cacbe7d135a5e76845060bc6c9e1b196b6165b2089f5f2eb4` |
+| `tripo-hand/hippo.rig.json` | 16,400 bytes | `cd89eeffbee48e752447cbb565add3291c411e312d3fe252c81a8f83750ead22` |
 | `tripo-hand/hippo-color.webp` | 66,764 bytes, 2048 × 2048 | `475803ad0c7ff15b5e375da9d97e4d350ac5f024cb7eb7380fa47c845d0473cb` |
 | `tripo-hand/hippo-normal.webp` | 37,300 bytes, 1024 × 1024 | `22136ba7d9c0141efc91d9e0c782ff23c17bd364221bdd73518552b033d0741f` |
