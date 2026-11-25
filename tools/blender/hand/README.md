@@ -70,7 +70,7 @@ files of this folder are shared:
 
 | File | Job |
 |---|---|
-| `build_lib.py` | The build steps with one body in two or more chains, with `P`, `CONFIG`, `LOG`, and `log()`. It imports `make_config` and `redits` of the chain that runs |
+| `build_lib.py` | The build steps with one body in two or more chains, with `P`, `CONFIG`, `LOG`, and `log()`. It imports `make_config` and `redits` of the chain that runs. `raise_key()` fits the keys `arm_raise_*` of the entries `raise` of the params: it poses the bind at the turns of an entry, untangles the triangles that the skin turns over (`untangle()`), and writes the move back through the inverse skin |
 | `redits_lib.py` | The point edits with one body in two or more chains. Each `redits.py` imports the names that it and its callers read |
 | `rings.py` | The edge loops and the quad bands around a limb |
 | `tail.py` | The tail tube of the badger, the bear, the beaver, the cat, the mouse, and the panda |
