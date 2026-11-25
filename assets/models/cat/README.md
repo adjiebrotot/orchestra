@@ -81,8 +81,8 @@ eye edit.
 
 | Item | Value |
 |---|---|
-| Size | 380,214 bytes |
-| SHA-256 | `15ff0f460298083fee42ff8b1a5105c08d1277a3f84b673576a930b5ae967d04` |
+| Size | 382,916 bytes |
+| SHA-256 | `62b04f178d54153b25bfce4f8730ff9bf5f6397d30368856a08e216dc7459b72` |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the cat faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `cat`: 3,693 vertices and 3,829 faces (3,274 quads and 555 triangles, 7,103 triangles), flat faces, and the surface of `sa.add_surface()`, with the shape keys `bind_pit` (step 2 of the weights), `bind_belly` ("Belly"), `bind_tail` ("Tail behind the chair"), and `bind_sit` ("Sit"). No face is gloss: the 45 faces of the nose take the slot `fur` and the color map, with the smooth normals of the fur ("Nose"). The 187 faces of the two eyeballs have the face attribute `eye`, the 312 faces of the two lids `lid`, and the 36 faces of the whisker strips `plain`. The UV map of the FBX, and the property `texture` (`assets/models/cat/tripo-hand/cat-color.webp`) |
 | Armature | `cat_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the seated bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
@@ -179,8 +179,14 @@ The weights, in the rest pose:
    move, and only the poses away from the bind change. Without the key, the clavicle start of 0.6
    moved the bind mesh at the front of the shoulder by up to 2.0 cm.
 3. Wrist rows: the bend share of the paw grows in 12 equal steps of 0.004 from 0.03 units before
-   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 12 equal steps of 0.0035 from
-   0.024 units before the head of `fingers_<side>`.
+   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 33 equal steps of 0.0015
+   from 0.024 units before the head of `fingers_<side>`, to 0.0255 units past it. The stop curl of
+   the viola hold (about 63 to 105 degrees on the left) then bends the fingers along their
+   length. With 12 steps of 0.0035, the whole curl fell on 0.042 units at the knuckles, and the
+   faces of the knuckle crease of the left paw folded (the folds p95 of the arm gate were 9 on
+   the left and 4 on the right, now 3 and 4). The ramp starts after the wrist rows, which end
+   0.025 units before the head, so the rows of the wrist band do not change. It ends 0.013 units
+   before the finger tips, so the tips keep the full curl.
 4. The eyeballs, the whisker strips, and the gloss nose take {`head` 1}.
 5. Ear rows: a plane across the base of each ear, through (0.045, 0.925, 0.06), (0.135, 0.86,
    0.06), (0.09, 0.893, 0), and (0.09, 0.893, 0.12) (x mirrored on the right). Each head vertex
@@ -385,8 +391,8 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/cat.rig.glb` | 1,191,160 bytes | `94ea2a70355025fc3ba158a1ebd4d930d74ebfc57927212274d34c849d95c3b9` |
-| `tripo-hand/cat.rig.json` | 18,465 bytes | `6f30cf36801c80dcf1079f1d260394b1438bd71f0319e2b6f5318b270ba87320` |
+| `tripo-hand/cat.rig.glb` | 1,191,160 bytes | `456d5300c5fd267c0fb6fbbea6ec5a82def083a00a5a31b82433d19c5a7904f8` |
+| `tripo-hand/cat.rig.json` | 18,465 bytes | `39fda8bd927b49ddacba1617ea3d36f671138b06f5a39ab8555ebb9e9dbeaea0` |
 | `tripo-hand/cat-color.webp` | 312,842 bytes, 2048 × 2048 | `cb365d40c472fdd23f5874fd8e5336b7f76fbf7ebfaf4ff0ab1ad76179a11b2a` |
 | `tripo-hand/cat-normal.webp` | 129,298 bytes, 1024 × 1024 | `039d58a13f55967f5152f30696548c0ed672d1186bf8c0d3f8f8279730ccf4f6` |
 
