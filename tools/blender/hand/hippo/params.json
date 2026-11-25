@@ -183,6 +183,13 @@
    "start": -0.05,
    "band": 0.004,
    "count": 24
+  },
+  "wristBySide": {
+   "L": {
+    "start": -0.04,
+    "band": 0.004,
+    "count": 13
+   }
   }
  },
  "tailRows": {
