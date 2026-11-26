@@ -1725,7 +1725,7 @@ const HIPPO_HOLD = {
 /**
  * The hold of the violin of the rabbit: the shoulder hold ({@link SHOULDER_HOLD}) with the left
  * elbow of the Tripo P2 hand rig (design 4.4, 5.3). In the play, the left elbow comes in under
- * the violin, down, forward, and a little out, (-0.3, -1, -0.5), as a real violinist swings the
+ * the violin, down, out, and forward, (-1, -1, -0.5), as a real violinist swings the
  * left elbow under the instrument (`docs/reference/string-technique.md`, section 1.10). At rest, the left
  * elbow points out, down, and a little back, (-1, -0.9, -0.2). The two elbows and the rest turn
  * move a part of the turn of the left paw from the forearm to the upper arm.
@@ -1733,17 +1733,23 @@ const HIPPO_HOLD = {
  * The violin lies about level, as a real player holds it (`docs/reference/string-technique.md`,
  * section 1.10): the top plate turns 25° toward up (`violinTurn(-20, 5, 25)`), so that it tilts
  * only 25° down toward the right. With the 50° of the chin hold, the violin read as upright on the
- * chest, and the bow at the frog stood up beside the face. The violin sits 0.03 H higher than in
- * the shoulder hold, so that the jaw lies on it, and the left shoulder bone turns 25° forward
- * (`reachL`). The arms of the body are 1.25 times longer than the arms of the mesh, and the violin
+ * chest, and the bow at the frog stood up beside the face. The violin sits 0.01 H higher and
+ * 0.03 H further left than in the shoulder hold, the head turns only 5° down onto it
+ * (`headDrop`), and the left shoulder bone turns 25° forward (`reachL`). Reason: the head of the
+ * fifth Tripo rabbit is wide and low over the shoulders. With the place and the 10° of the
+ * shoulder hold, the jaw went 2.1 cm into the violin, and the bow paw 2.0 cm into the cheek
+ * (`pnpm pose-depth violinist`). The arms of the body are 1.28 times longer than the arms of the
+ * mesh, and the violin
  * is 0.75 of the violin of the app (`SpeciesParams.violinScale`), so the left paw stops the
  * strings from the nut (`stopRange` 0 to 1), as a violinist in the first position. In the play,
  * the paw holds the neck next to the pegbox, the forearm rises under the neck from the elbow under
  * the violin, and the back of the paw stays near the line of the forearm
  * (`docs/reference/string-technique.md`, section 1.9). With the arms of the mesh and a violin of
  * 0.9, the paw stopped the strings only from 0.64 of the fingerboard, next to the upper bout.
- * With the elbow straight down and forward, (0, -1, -0.5), the left upper arm went 4.4 cm into the
- * belly in the play (3.1 cm with this elbow, `pnpm hold-fit violinist`).
+ * The left palm stays 0.05 H off the edge of the fingerboard (`gapL`), because the large paw of
+ * the source closes deep around the neck. With the elbow (-0.3, -1, -0.5), the left upper arm went
+ * 4.5 cm into the round belly in the play (1.8 cm with this elbow), and with no gap, the left paw
+ * went 1.6 cm into the violin in the lowering (1.5 cm with it, `pnpm pose-depth violinist`).
  *
  * At rest, the rabbit sits as a seated orchestra violinist (`docs/reference/string-technique.md`,
  * section 2.9): the violin stands upright on the lap, the left paw holds its neck, and the right
@@ -1758,8 +1764,8 @@ const HIPPO_HOLD = {
  * than the side of the body, and the violin hung beside the thigh with its lower end 4 cm from the
  * skin. At 0.5 of the way, the lower bout went 1.6 cm into the belly.
  *
- * The left paw holds the neck at 0.45 of the fingerboard, a little above the upper bout
- * (`restPlace`), from the outer side, as a seated violinist holds the neck: the back of the paw
+ * The left paw holds the neck at 0.3 of the fingerboard (`restPlace`): at 0.45, the large paw
+ * went 1.7 cm into the upper bout in the lift (1.0 cm at 0.3), from the outer side, as a seated violinist holds the neck: the back of the paw
  * faces out, the pads face the neck, and the wrist is in line with the forearm. The rest grip is the
  * playing grip turned -20° around the normal of the top plate (`restYawL`), with no roll around the
  * neck (`restRollL`) and no turn in the plane of its palm (`restPawTurnL`). It curls 75° around the
@@ -1799,8 +1805,8 @@ const HIPPO_HOLD = {
  * over the right eye in the front view in the middle of the lift, and the stick crossed the mouth
  * in the lowering. With the tip (0.7, 0.3, -1), the tip came to the right eye in the lowering.
  * With the tip (1, 0.2, -0.5), the right paw turned at 17,169°/s in a lowering (limit 3,000,
- * `pnpm arm-check violinist`). In the play of the fourth Tripo rabbit, the left forearm
- * twists 10° and the right forearm 13° (`pnpm hold-fit violinist`, assets/models/rabbit/README.md,
+ * `pnpm arm-check violinist`). In the play of the fifth Tripo rabbit, the left forearm
+ * twists 31° and the right forearm 10° (`pnpm hold-fit violinist`, assets/models/rabbit/README.md,
  * "Arm twist").
  *
  * In the middle of the lift and the lowering, the left wrist moves 0.15 H up and 0.15 H to the
@@ -1812,28 +1818,32 @@ const HIPPO_HOLD = {
  * into the head in the lift (`pnpm hold-fit violinist`, 1.7 cm with 0.15 H in the play).
  *
  * The bow slants 10° in the plane of the strings (`slant`), with the tip toward the scroll. With
- * the longer arms, the bow paw reaches the hair from 0.11 m to 0.32 m of 0.38 m, all the hair
- * past the free hair at the frog and at the tip, with 5° and with 10°. With 15°, the stick went up
+ * the longer arms, the bow paw reaches the hair from 0.15 m to 0.32 m of 0.38 m (`frogHair`).
+ * With the frog end at 0.11 m, the large fingers of the bow paw went 1.9 cm into the top plate
+ * (0.9 cm at 0.15 m, `pnpm pose-depth violinist`). With 15°, the stick went up
  * to 2.0 cm into the fur of the left cheek in the play of `mozart-k525` (1.4 cm with 5° and with
  * 10°).
  */
 const RABBIT_HOLD = {
   ...SHOULDER_HOLD,
-  playShift: [-0.054, -0.06, 0.185],
+  playShift: [-0.084, -0.08, 0.17],
   playTurn: violinTurn(-20, 5, 25),
   reachL: 25 * MathUtils.DEG2RAD,
   slant: -10 * MathUtils.DEG2RAD,
+  headDrop: 5 * MathUtils.DEG2RAD,
+  frogHair: 0.15,
+  gapL: 0.05,
   rest: {
     ...SHOULDER_HOLD.rest,
     axis: [0.1, 1, -0.1],
     lap: { along: 0.6, offset: [-0.15, -0.035, 0] },
   },
-  restPlace: 0.45,
+  restPlace: 0.3,
   restArms: {
     L: null,
     R: { forward: 10 * MathUtils.DEG2RAD, bend: 50 * MathUtils.DEG2RAD },
   },
-  poleL: [-0.3, -1, -0.5],
+  poleL: [-1, -1, -0.5],
   restPoleL: [-1.5, -1, 0.3],
   restCurlL: 75 * MathUtils.DEG2RAD,
   restPawTurnL: 0,

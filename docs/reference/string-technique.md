@@ -431,7 +431,8 @@ The app follows these facts:
   the contrabass, so it takes the lower end of the measured rates.
 - **The hand on the neck (1.9).** `stopHandAt()` puts the palm beside the neck on the side of the
   high strings, free of the edge of the fingerboard (`BowedHold.gapL`), as the open space of a
-  real hand. The finger block curls over the fingerboard, and its pads lie on the strings from
+  real hand. The large paw of the rabbit keeps a wider gap, so that it does not close into the
+  neck. The finger block curls over the fingerboard, and its pads lie on the strings from
   above (`stopCurl()`). On the cello and the contrabass, the forearm comes from behind the neck,
   and the wrist is nearly straight. The paw keeps off the pegbox (`BowedHold.stopStart`).
 - **The left elbow for each string (1.8).** `leftElbow()` turns the left elbow toward the body for
@@ -583,7 +584,7 @@ The app follows these facts:
   clear the body, and the elbows bend forward (`BowedHold.restArms`). The upright violin then stands at the left paw in
   front of the thigh, and the upright bow at the right paw. The rabbit stands its violin upright on
   the lap, with the tail end on the top of the left thigh, as [73] and [75] describe, and closes
-  the left paw around the neck from the outer side a little above the upper bout, with the back of
+  the left paw around the neck from the outer side at 0.3 of the fingerboard, with the back of
   the paw out and the wrist in line with the forearm (`RABBIT_HOLD.rest`, `restYawL`). Its right paw rests at the top of the right thigh near
   the hip and holds the bow at the frog in a closed paw, with the tip up, out, and
   forward, away from the music desk and the face (`RABBIT_HOLD`, [86]). In a move, its bow tip
@@ -625,7 +626,7 @@ The app does not follow these facts:
   this file gives the angle of the bow to the strings.
 - **The hair near the frog (2.5).** Some holds play no hair near the frog
   (`BowedHold.frogHair`): there, the forearm of the dog and the hippo crosses the rim, and the bow
-  paw of the rabbit comes to its jaw.
+  paw of the rabbit comes to its jaw, and its large fingers go into the top plate.
 - **The part of the bow (2.5).** A player uses the whole bow in a legato [50]. Each animal plays
   only the part of the hair that its bow arm reaches on all strings with a bent elbow
   (`bowRangeOf()`): the dog 0.22 m of 0.46 m, and the hippo 0.15 m of 0.39 m. A whole bow of a
