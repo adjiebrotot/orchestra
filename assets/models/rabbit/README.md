@@ -82,8 +82,8 @@ below). The arms have no cut and no split from the trunk. The legs keep the leng
 
 | Item | Value |
 |---|---|
-| Size | 417,924 bytes |
-| SHA-256 | `446f27ff21b6fbafdbfd84e96104768323b4701d19997ba11665ae5ef587b2f8` |
+| Size | 417,661 bytes |
+| SHA-256 | `518da06ea153b17ed02a7e38eaa3d791287d0bd6666ed5e62b8ff70057cd7b86` |
 | Origin | Made in Blender 5.2 from `tripo-p2/rabbit.fbx` |
 | License | CC BY-NC 4.0, as the FBX file |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the rabbit faces -y, and +x is its left side. No object has a transform |
@@ -98,8 +98,8 @@ FBX file.
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/rabbit.rig.glb` | 1,188,324 bytes | `ee888132f92f26e22b291b7186a275261abb4a77f5d90b46579995d54a291b61` |
-| `tripo-hand/rabbit.rig.json` | 13,057 bytes | `1618a3197d0ddd88484e87383ff4f3ab461da2b7caa317ca948066a1a43bfd08` |
+| `tripo-hand/rabbit.rig.glb` | 1,188,428 bytes | `6624c957f19c4b38d225c3150650b8e4b119448eb5cd8895874beb40260d9963` |
+| `tripo-hand/rabbit.rig.json` | 13,054 bytes | `dc9d988af432fc9a6b18f85421dc3dcc94e69c5290afe80c77dd399071c2f565` |
 
 The chain of the body is in `tools/blender/hand/rabbit/` (`build.py`, `make_config.py`,
 `params.json`, `base-config.json`, `redits.py`, `edge_rings.py`), and `pnpm hand-chain rabbit`
@@ -124,7 +124,7 @@ of the rig, the seat, or the look:
 - **Rings with no split.** The elbow from x 0.1335 to 0.1528 (a band of poles), the wrist from x
   0.2344 to 0.2503, the paw, the hip, and the feet.
 - **Paws turned.** Each vertex past the arm ring at x 0.2034 turns rigidly about the rest forearm
-  axis by whole ring steps of 27.7 degrees (360 / 13): -193.8 degrees on the left (-7 steps) and
+  axis by whole ring steps of 27.7 degrees (360 / 13): -221.5 degrees on the left (-8 steps) and
   27.7 degrees on the right (1 step), 261 vertices on each side. New quads join the two rings of
   the strip x 0.2034 to 0.2135 with the same step offset, and they take the planar UVs of the
   clean fur patch at UV (0.7275, 0.6396) ("Arm twist").
@@ -215,11 +215,13 @@ the arms reach 0.368 m, as the arms of the fourth rabbit (0.367 m, `pnpm hold-re
 0.067 units on the fourth rabbit.
 
 **Arm twist.** The turns of the arms in the play of the hold `RABBIT_HOLD` of
-`src/pose/bowed-rig.ts` (`pnpm hold-fit violinist`): the left upper arm 33 degrees, the left paw 42
-degrees (a forearm twist of -31 and a swing of 29), the right upper arm 26 degrees, and the right
-paw 11 degrees (a twist of 10 and a swing of 3). Each part stays within 45 degrees with the paw
-turns of -7 and 1 steps, so the chain takes them (`pnpm arm-check violinist`: left folds 8, right
-3). A turn step of the 13-edge ring is 27.7 degrees.
+`src/pose/bowed-rig.ts` (`pnpm hold-fit violinist`): the left upper arm 34 degrees, the left paw 36
+degrees (a forearm twist of -10 and a swing of 35), the right upper arm 26 degrees, and the right
+paw 11 degrees (a twist of 10 and a swing of 3). Each part stays within 45 degrees in the play with
+the paw turns of -8 and 1 steps (`pnpm arm-check violinist`: left folds 8, right 3). In the lift,
+the left forearm twists up to 58 degrees (p95). A turn step of the 13-edge ring is 27.7 degrees.
+With the left paw turned 7 steps, the left forearm twisted -38 degrees and the left paw took 51
+degrees.
 
 **Violin.** The violin is 0.75 of the violin of the app (0.380 m, `violinScale` of
 `src/models/species.ts`), as for the fourth rabbit: the left paw reaches the fingerboard from the

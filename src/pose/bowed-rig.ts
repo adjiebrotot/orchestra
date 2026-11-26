@@ -1809,7 +1809,7 @@ const HIPPO_HOLD = {
  * in the lowering. With the tip (0.7, 0.3, -1), the tip came to the right eye in the lowering.
  * With the tip (1, 0.2, -0.5), the right paw turned at 17,169°/s in a lowering (limit 3,000,
  * `pnpm arm-check violinist`). In the play of the fifth Tripo rabbit, the left forearm
- * twists 31° and the right forearm 10° (`pnpm hold-fit violinist`, assets/models/rabbit/README.md,
+ * twists 10° and the right forearm 10° (`pnpm hold-fit violinist`, assets/models/rabbit/README.md,
  * "Arm twist").
  *
  * In the middle of the lift and the lowering, the left wrist moves 0.15 H up and 0.15 H to the
