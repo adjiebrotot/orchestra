@@ -2161,7 +2161,13 @@ def turn_paws(body, limb_loops):
         Borig = S[B].copy()
         t_a = float(np.mean((S[A] - f) @ axis))
         r = np.linalg.norm((S - f) - np.outer((S - f) @ axis, axis), axis=1)
-        move = (((S - f) @ axis) > t_a + 0.002) & (r < 0.08) & (sign * S[:, 0] > 0.15)
+        # turnRadius of the params (default 0.08) holds each paw vertex: the large paws of the bear
+        # reach 0.081 units from the axis.
+        move = (
+            (((S - f) @ axis) > t_a + 0.002)
+            & (r < P.get('turnRadius', 0.08))
+            & (sign * S[:, 0] > 0.15)
+        )
         move[A] = False
         S[move] = (S[move] - f) @ R.T + f
         for i in np.nonzero(move)[0]:
