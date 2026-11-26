@@ -137,6 +137,9 @@ of the rig, the seat, or the look:
   joint to the wrist joint, so that the upper arm and the forearm grow by 1.28. The paw past the
   wrist moves as one piece by 0.049 units, with its turn. The share is 1 up to 0.05 units from
   the line and 0 at 0.07 ("Arm length" below).
+- **Paw size.** The point edit `paw` of `redits.py` (`{"kind": "paw", "length": 0.88, "wide":
+  0.86, "thick": 0.9, "ramp": 0.03, "width": [0, 0, 1]}`) makes each front paw smaller past the
+  wrist joint, in the frame of the paw ("Paw size" below).
 - **Surface.** `sa.add_surface(rabbit, 'rabbit', 'assets/models/rabbit/tripo-p2/rabbit.fbm/rabbit_basecolor.jpg',
   eye_fans=False, config=<rabbit-tripo.json>)`. The faces of the two eyeballs get the face
   attribute `eye`. The eye box holds the two balls (|x| 0 to 0.072, y 0.673 to 0.734, z 0.04 to
@@ -215,8 +218,16 @@ girths with no edit, so it takes no `armGirth`.
 **Arm length.** The arms of the source reach 0.296 m from the shoulder joint to the middle of
 the palm. The edit `armStretch` makes the upper arm and the forearm 1.28 times longer, so that
 the arms reach 0.368 m, as the arms of the fourth rabbit (0.367 m, `pnpm hold-reach rabbit
---instrument violin`). The paws keep their size: 0.088 units from the wrist joint to the tip, and
-0.067 units on the fourth rabbit.
+--instrument violin`). With the smaller paws ("Paw size"), the arms reach 0.363 m.
+
+**Paw size.** In the app, the front paws of the source read too large beside the thin wrists:
+0.088 units from the wrist joint to the tip (0.067 units on the fourth rabbit), and 1.4 times as
+wide as the wrist. The point edit `paw` scales each front paw past the wrist joint of its side
+about that joint: 0.88 along the rest forearm axis, 0.86 along the width axis (+z of the source,
+turned with the paw turn), and 0.9 along the axis square to the two. A point at the distance d
+past the wrist joint takes the share smoothstep(0, 0.03, d) of the scale, so the wrist has no
+step. The paw is then 0.077 units long. The joints of the config move with the edit: the
+knuckles from x 0.345 to 0.339.
 
 **Arm twist.** The turns of the arms in the play of the hold `RABBIT_HOLD` of
 `src/pose/bowed-rig.ts` (`pnpm hold-fit violinist`): the left upper arm 34 degrees, the left paw 36
@@ -275,7 +286,8 @@ source maps, as `tools/mouse-maps.py`:
 **Differences from the source.** The app light is warm and comes from above, so the fur reads
 warmer than in the even gray light of an FBX viewer. The fur has the chroma of the reference
 images and fur strands. The body faces straight forward, 2.1 degrees from the source. The arms
-are longer, and the paw turns move the seam of each forearm band. Each eye has a blink lid and
+are longer, the front paws are smaller, and the paw turns move the seam of each forearm band.
+Each eye has a blink lid and
 takes the eye light.
 
 ### History

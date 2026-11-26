@@ -1753,6 +1753,16 @@ const HIPPO_HOLD = {
  * left paw went 1.8 cm into the violin in the lowering of `beethoven-8-4` (1.6 cm with 0.09 H and
  * less than 1.5 cm with 0.1 H, `pnpm hold-fit violinist --sets lift,rest,lower`).
  *
+ * From the second position to the fifth position, the left paw tilts 6° further over the neck
+ * (`highTilt`), so that the wrist comes up beside the upper bout, as the hand of a real violinist
+ * (`docs/reference/string-technique.md`, section 1.5). With no tilt, the smaller paw of the body
+ * (the point edit `paw` of its chain) went 1.8 cm into the upper bout in the high positions of
+ * `boulanger-matin`, in 13% of its play samples (1.5 cm with the tilt, `pnpm pose-depth
+ * violinist --demo boulanger-matin`). A larger gap of the palm (`gapL` 0.12 H) did not change
+ * that depth. The tilt also turns the carried violin at the end of a lift to a high position: in
+ * one lift sample of `beethoven-7-4`, the violin goes 2.1 cm into the head (1.7 cm with no tilt,
+ * 2.2 cm with 10°, and 2.3 cm with 15°).
+ *
  * At rest, the rabbit sits as a seated orchestra violinist (`docs/reference/string-technique.md`,
  * section 2.9): the violin stands upright on the lap, the left paw holds its neck, and the right
  * paw holds the bow up with a fist around the frog. The tail end of the violin stands on the top
@@ -1836,6 +1846,7 @@ const RABBIT_HOLD = {
   headDrop: 3 * MathUtils.DEG2RAD,
   frogHair: 0.15,
   gapL: 0.1,
+  highTilt: 6 * MathUtils.DEG2RAD,
   rest: {
     ...SHOULDER_HOLD.rest,
     axis: [0.1, 1, -0.1],

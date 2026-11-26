@@ -730,8 +730,11 @@ source, which is within 5% of the girth of the third Tripo rabbit. Its seated ey
 height of the eyes of the third rabbit (`metersPerUnit` of its chain, 4.2). Its upper arms and
 forearms are 1.28 times longer than in the source (the point edit `armStretch`, as on the red
 fox). Reason: the source arm reaches 0.296 m from the shoulder joint to the palm (0.97 H), and
-the left paw stops the strings from the nut only with the reach of the earlier rabbit. It now
-reaches 0.368 m (1.21 H). Its violin is 0.75 of the
+the left paw stops the strings from the nut only with the reach of the earlier rabbit. Its
+front paws are smaller past the wrist (the point edit `paw`,
+`assets/models/rabbit/README.md`, "Paw size"). Reason: the source paws are 1.4 times as wide as
+the wrists, and they read too large in the app. The arm now reaches 0.363 m (1.19 H). Its violin
+is 0.75 of the
 violin of the app (4.6, `violinScale`). The Tripo bear (`assets/models/bear/tripo-hand/`) is the
 body of the conductor, by the rules of the badger. The source FBX is the target of its look: it
 keeps the eyeballs and the eye paint of the source with lids, the brows, the claws, the round belly,
