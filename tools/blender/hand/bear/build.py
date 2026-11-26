@@ -381,6 +381,32 @@ def throat_rows(body):
     log(f'throat rows: {count} vertices, the largest share moved {largest:.3f}')
 
 
+def muzzle_rows(body):
+    """Muzzle rows (muzzleRows of the params): bone heat gives the muzzle of the new source neck
+    shares up to the nose, and the thin faces of the deep mouth line fold in a turn of the head.
+    Each vertex takes the share k = smoothstep(y[0], y[1], y) * smoothstep(z[0], z[1], z) of the
+    row {head 1}, and the rest of its own row, so the muzzle moves with the head."""
+    rule = P.get('muzzleRows')
+    if not rule:
+        return
+    me = body.data
+    S = body_points(me)
+    names = {g.index: g.name for g in body.vertex_groups}
+    loose = set(loose_vertices(me))
+    k = ce.smoothstep(rule['y'][0], rule['y'][1], S[:, 1]) * ce.smoothstep(
+        rule['z'][0], rule['z'][1], S[:, 2]
+    )
+    count = 0
+    for v in me.vertices:
+        if k[v.index] <= 1e-6 or v.index in loose:
+            continue
+        row = {names[g.group]: g.weight * (1 - k[v.index]) for g in v.groups if g.weight > 0}
+        row['head'] = row.get('head', 0.0) + k[v.index]
+        sa.set_weight_row(body, v.index, {n: w for n, w in row.items() if w > 1e-6})
+        count += 1
+    log(f'muzzle rows: {count} vertices take a share of head 1')
+
+
 def lid_frames(body):
     """The frame of each eye in the Blender axes: the middle c and radius r of the sphere of the
     ball, the open eye g (the mean direction of the ball points that a ray from outside the head
@@ -739,6 +765,7 @@ def main():
         tail_rows(body, rig)
     ear_rows(body)
     throat_rows(body)
+    muzzle_rows(body)
     smile(body)
     if P.get('smooth'):
         region_colors(body)
