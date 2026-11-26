@@ -215,11 +215,17 @@ the arms reach 0.368 m, as the arms of the fourth rabbit (0.367 m, `pnpm hold-re
 0.067 units on the fourth rabbit.
 
 **Arm twist.** The turns of the arms in the play of the hold `RABBIT_HOLD` of
-`src/pose/bowed-rig.ts` (`pnpm hold-fit violinist`): the left upper arm 33 degrees, the left paw 42 degrees (a forearm twist of -31 and a swing of 29), the right upper arm 26 degrees, and the right paw 11 degrees (a twist of 10 and a swing of 3). Each part stays within 45 degrees with the paw turns of -7 and 1 steps, so the chain takes them (`pnpm arm-check violinist`: left folds 8, right 3). A turn step of the 13-edge ring is
-27.7 degrees.
+`src/pose/bowed-rig.ts` (`pnpm hold-fit violinist`): the left upper arm 33 degrees, the left paw 42
+degrees (a forearm twist of -31 and a swing of 29), the right upper arm 26 degrees, and the right
+paw 11 degrees (a twist of 10 and a swing of 3). Each part stays within 45 degrees with the paw
+turns of -7 and 1 steps, so the chain takes them (`pnpm arm-check violinist`: left folds 8, right
+3). A turn step of the 13-edge ring is 27.7 degrees.
 
 **Violin.** The violin is 0.75 of the violin of the app (0.380 m, `violinScale` of
-`src/models/species.ts`), as for the fourth rabbit: the left paw reaches the fingerboard from the nut (`stopRange` 0 to 1), and the bow paw 0.150 m to 0.320 m of the hair (`frogHair` of `RABBIT_HOLD`). The rule of a violin shop gives 0.650 (0.329 m), below the smallest real violin, so the violin keeps its size.
+`src/models/species.ts`), as for the fourth rabbit: the left paw reaches the fingerboard from the
+nut (`stopRange` 0 to 1), and the bow paw 0.150 m to 0.320 m of the hair (`frogHair` of
+`RABBIT_HOLD`). The rule of a violin shop gives 0.650 (0.329 m), below the smallest real violin, so
+the violin keeps its size.
 
 **Seat.** The thighs slope 15 degrees down and 8 degrees out in the bind, the shins lean 6
 degrees forward, and each foot turns 15 degrees with the heel up, with the toes flat on the floor
