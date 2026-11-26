@@ -668,6 +668,18 @@ export const CONDUCTOR_SWEEP: RoleSweep = {
         reason: 'The hanging arm of the rest pose touches the side of the round body (design 5.2).',
       })),
     ),
+    // The first entry of a pair wins, so the entries of the folded arm come before the paws below.
+    ...[
+      { part: 'paws', depth: 0.055 },
+      { part: 'forearms', depth: 0.025 },
+    ].map(({ part, depth }) => ({
+      part,
+      into: 'body',
+      samples: 'play',
+      depth,
+      reason:
+        'The paws of the bear keep the size of its source, 0.79 H long (design 4.4). In the largest loud beats of a fast tempo, the right arm folds, and the heel of the right paw and the end of the forearm press into the right shoulder, in 3 of 23,780 play samples of the demos.',
+    })),
     ...['paws', 'claws'].flatMap((part) =>
       ['arms', 'play'].map((samples) => ({
         part,
