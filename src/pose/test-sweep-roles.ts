@@ -110,10 +110,9 @@ const BODY_LOOPS = 2;
  *   the roots of the ears, and the edges of the 2 lids.
  * - The rhino: 6 open loops, the cuts to the two upper arms, the open rims of the 2 eyeballs of the
  *   Tripo rhino, and the edges of the 2 lids.
- * - The rabbit: 19 open loops, the cuts to the two upper arms, 15 open loops of the fourth Tripo
- *   rabbit (the 8 whisker strips, the open backs of the 2 eyeballs, 2 slits at the nose and the
- *   mouth, and 3 small holes of 4 edges at the right flank, the top of the head, and the root of
- *   the left ear), and the edges of the 2 lids.
+ * - The rabbit: 17 open loops, the cuts to the two upper arms, 13 open loops of the fifth Tripo
+ *   rabbit (the 8 whisker strips, the 2 eye sockets, the open backs of the 2 eyeballs, and a hole
+ *   of 8 edges under the chin), and the edges of the 2 lids.
  * - The wolf: 5 open loops, the cuts to the two upper arms and 3 open loops of the Tripo wolf.
  */
 const TRIPO_BODY_LOOPS: ReadonlyMap<string, number> = new Map([
@@ -132,7 +131,7 @@ const TRIPO_BODY_LOOPS: ReadonlyMap<string, number> = new Map([
   ['penguin', 22],
   ['pig', 7],
   ['panda', 6],
-  ['rabbit', 19],
+  ['rabbit', 17],
   ['rhino', 6],
   ['wolf', 5],
 ]);
