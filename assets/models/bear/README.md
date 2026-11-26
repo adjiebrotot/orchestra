@@ -46,31 +46,32 @@ entry of the bear in `tools/body-module.ts` points to `tripo-hand/bear.rig.glb`.
 ### tripo-p2/bear.fbx
 
 A round, furry brown bear in a T-pose with quad faces, made with Tripo P2 from the turnaround
-sheet of the bear. It stands upright on short legs, with a round belly, round ears, a light tan
-muzzle, a dark brown nose, dark claws on the paws and the feet, and a small tail bump.
+sheet of the bear. It stands upright on short legs, with the arms 36° forward, a round belly,
+round ears at the back of the head, a light tan muzzle, a dark brown nose, brows, dark claws on
+the paws and the feet, and a round tail ball. The older source is at commit `d3da2b5b7`.
 
 | Item | Value |
 |---|---|
-| Origin | Made with Tripo by the project author on a paid plan, and given on 2026-11-13. The author holds the rights |
+| Origin | Made with Tripo by the project author on a paid plan, and given on 2026-11-25. The author holds the rights |
 | License | CC BY-NC 4.0 (`../LICENSE`). It is no third-party file, so the third-party license file (design 7.3) has no entry for it |
 | Writer | Tripo, FBX 7.4 binary. The maps lie beside the FBX file in the zip file |
-| Contents | One mesh object, with no armature and no animation. 3,113 vertices and 3,397 faces: 2,729 quads and 668 triangles (6,126 triangles), no n-gon. One UV layer |
-| Parts | 3 parts: the body with the head, the claws, and the tail (3,031 vertices), and the two eyeballs (41 vertices each). Each eyeball is a cap of a sphere of radius 0.0413 units, open at the back. 116 open edges in 13 loops: the rims of the 2 eyeballs (17 edges), the 2 eye sockets (18 edges), a slit at the left corner of the mouth (10 edges), a slit across the tail (7 edges), and 7 holes of 4 edges (on the paws, beside the mouth, and on the left upper arm). No edge has more than two faces |
-| Box | In the body units (1 unit from the soles to the top of the ears): x ±0.477 (the claw tips of the paws), z -0.2255 (the tail) to 0.2259 (the nose). The bear faces -y in Blender, with its left side at +x, so the import needs no turn |
+| Contents | One mesh object, with no armature and no animation. 5,280 vertices and 5,646 faces: 4,841 quads and 805 triangles (10,487 triangles), no n-gon. One UV layer. No vertices merge at 1e-5 |
+| Parts | 5 parts: the body with the head, the claws, and the tail (5,005 vertices), two full eyeballs (128 and 126 vertices, a sphere of radius 0.0196 units about (±0.040, 0.886, 0.078)), each with a hole of 10 edges in the iris, and two discs of 11 and 10 vertices (about 0.003 units wide) on the eyeballs. Each eyeball goes through the closed skin of the head, so the body has no open socket. 63 open edges in 8 loops: the 4 loops of the eyes, the root of the tail ball (12 edges), a hole of 5 edges at the front of the mouth, and 2 slits of 3 edges at the mouth. No edge has more than two faces |
+| Box | In the body units (1 unit from the soles to the top of the ears): x ±0.48 (the claw tips of the paws), z ±0.2528 (the claws and the tail). The bear faces -y in Blender, with its left side at +x, so the import needs no turn. The mirror gap is at most 0.0316 units (p99 0.0174) |
 
 The folder `bear.fbm/` keeps two maps of the zip file under new names, as bytes. The roughness and
 the metallic maps are not kept.
 
 | File | Name in the zip file | Size | Pixels | SHA-256 |
 |---|---|---|---|---|
-| `bear.fbx` | `tripo_convert_a5dac401-27b1-4d25-870f-82d6f3a31524.fbx` | 211,148 bytes | | `b9cd9a0a50f38faf1f53fbd8b51437296e70f6858de74f0a3b5c70c3ae077da6` |
-| `bear.fbm/bear_basecolor.jpg` | `tripo_rgb_b023e225-56ba-4cda-ad47-4d0d3174b833.jpg` | 3,676,950 bytes | 4096 × 4096 | `59d4a219ff02ad972f7b3b0dff545a1d6b619f99400204edcb387f2e6a19391c` |
-| `bear.fbm/bear_normal.jpg` | `tripo_normal_17744727-2bb2-4bc9-963a-dfa0b4559192.jpg` | 1,706,614 bytes | 4096 × 4096 | `a57fcfa9f6bf0dde2ec1ade13e07722b69cc21ff5e6099ffabde499d5a7eb9d2` |
+| `bear.fbx` | `tripo_convert_64a5d7ab-006b-465f-8597-6e7a321520ea.fbx` | 343,932 bytes | | `e2de3c9073a98b6785074f494746dc8cd8642c737960564151c6be29a449d98d` |
+| `bear.fbm/bear_basecolor.jpg` | `tripo_rgb_3d6d4ebf-dbb6-4c6c-a3a5-1e1829c9e07e.jpg` | 2,676,078 bytes | 4096 × 4096 | `7a93c579bdb99283279fb1a1580a524342be0b60cb930f02c5735cc03b13a78c` |
+| `bear.fbm/bear_normal.jpg` | `tripo_normal_4e06e0cd-cdc2-48ce-bc1b-5a26ae2a6fa4.jpg` | 1,325,418 bytes | 4096 × 4096 | `0c00e3c70403fcee144fb5d80e118a9f481c96340d259edc96791c78066dfa25` |
 
-The color map paints orange brown fur (median sRGB 159, 86, 32 on the back), a lighter belly, a
-tan muzzle (206, 139, 82), a dark brown nose (80, 54, 36), dark claws, and on each eyeball a white
-ball with a brown iris and a black pupil. The chain reads the base color by its path in this folder
-(`sourceTexture` of the params), so the FBX needs no new paths.
+The color map paints orange brown fur (sRGB 156, 79, 25 in the middle of the map), a lighter
+belly, a tan muzzle, a dark brown nose (median sRGB 80, 51, 31), dark claws, brows, and on each
+eyeball a white ball with a brown iris and a black pupil. The chain reads the base color by its
+path in this folder (`sourceTexture` of the params), so the FBX needs no new paths.
 
 ### tripo-hand/bear.blend
 
