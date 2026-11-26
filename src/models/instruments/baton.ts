@@ -14,6 +14,15 @@ import type { InstrumentModel } from './types.ts';
 export const BATON_TIP = 0.49;
 
 /**
+ * The half length of the round handle of the baton, in meters: the butt end of the handle is this
+ * far behind the grip.
+ */
+export const BATON_BUTT = 0.0256;
+
+/** The radius of the handle of the baton across the stick, in meters. */
+const HANDLE_RADIUS = 0.016;
+
+/**
  * The radii of the stick of the baton at the grip and at the tip, in meters. The baton of
  * `bear-views.png` is a thick stick, about 2 cm at the paw. A stick of 3 mm is a thin line in the
  * sheet page and on the stage.
@@ -94,7 +103,11 @@ const BATON_GRIP: Vec3 = [-0.08, 0.09, 0.02];
 export function buildBaton(): InstrumentModel {
   const color = INSTRUMENT_COLORS.baton;
   const piece = new PieceBuilder();
-  piece.add(icosphere(0.016), color, transform([0, 0, 0], undefined, [1.6, 1, 1]));
+  piece.add(
+    icosphere(HANDLE_RADIUS),
+    color,
+    transform([0, 0, 0], undefined, [BATON_BUTT / HANDLE_RADIUS, 1, 1]),
+  );
   piece.taper([0.02, 0, 0], [BATON_TIP, 0, 0], BATON_RADII[0], BATON_RADII[1], 6, color);
   // The x axis of the baton turns along the fingers, and its y axis to the top.
   const xAxis = new Vector3(...BATON_ALONG);

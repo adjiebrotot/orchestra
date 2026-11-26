@@ -48,7 +48,8 @@
  * and the beater in its right paw. The tube of a mallet is its shaft, from its butt end to the
  * middle of its head (`docs/reference/percussion-technique.md` 1). Two bowed roles have a grip
  * too: `violinist` (rabbit) and `fox-bow` (red fox) measure the left paw on the neck and the right
- * paw on the bow stick.
+ * paw on the bow stick. `conductor` measures the right paw of the bear on the baton, from the butt
+ * end of its handle to its tip, in the sets `play`, `arms`, and `rest`.
  *
  * Usage: pnpm wind-grip <role>... [--demo <id>]... [--every <n>] [--set <changes>] [--lines]
  *
@@ -62,6 +63,8 @@ import { GRIP_GAP, volumeMiddle } from './bow-grip.ts';
 import { setHolds } from './hold-sets.ts';
 import type { DemoFile } from './patch-demos.ts';
 import { probeDemos } from './probe-demos.ts';
+import { CONDUCTOR } from '../src/models/cast.ts';
+import { BATON_BUTT, BATON_TIP } from '../src/models/instruments/baton.ts';
 import { TRIANGLE_CLIP, malletButt } from '../src/models/instruments/percussion.ts';
 import type { InstrumentId } from '../src/models/instruments/types.ts';
 import { WOODWINDS } from '../src/models/instruments/woodwinds.ts';
@@ -86,7 +89,7 @@ import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
 import { allAudible, sceneOf } from '../src/pose/test-scene.ts';
 import type { TestScene } from '../src/pose/test-scene.ts';
 import { SWEEP_ROLES } from '../src/pose/test-sweep-roles.ts';
-import type { SweepSample } from '../src/pose/test-sweep.ts';
+import type { SweepPlayer, SweepSample } from '../src/pose/test-sweep.ts';
 
 /** A side of the body. */
 type Side = 'L' | 'R';
@@ -245,6 +248,19 @@ const ROLES = {
     parts: { L: ['instrument'], R: ['bow'] },
     shafts: ['R'],
   },
+  // The right paw of the bear around the baton: the butt in the heel of the palm, and the stick
+  // out at the side of the thumb and the first finger (conductor-technique 7a).
+  conductor: {
+    sweep: 'conductor',
+    species: CONDUCTOR.species,
+    instrument: CONDUCTOR.instrument,
+    tube: batonOf,
+    paws: ['R'],
+    places: {},
+    placeAxes: 'chest',
+    parts: { L: ['baton'], R: ['baton'] },
+    shafts: ['R'],
+  },
 } as const satisfies Readonly<Record<string, RoleGrip>>;
 
 type GripRole = keyof typeof ROLES;
@@ -329,6 +345,12 @@ function percussion(
     shafts: paws,
   };
 }
+
+/**
+ * The sample sets of the tables, in their order. The conductor has `arms` for its lift, its bow,
+ * and its lowering.
+ */
+const SETS = ['play', 'lift', 'arms', 'rest', 'lower'] as const;
 
 /** The largest gap of the skin of a paw to the instrument for a hold, in meters. */
 const TOUCH = 0.003;
@@ -543,6 +565,20 @@ function shaftOf(posed: PosedSkeleton, side: Side): Tube {
     ...posedPiecePoint(posed, { bone, at: [-malletButt(posed.model.instrument.id), 0, 0] }),
   );
   const end = new Vector3(...posedPiecePoint(posed, { bone, at: head.from }));
+  const length = end.distanceTo(start);
+  return { start, axis: end.sub(start).normalize(), length };
+}
+
+/**
+ * Gives the posed baton, from the butt end of its handle ({@link BATON_BUTT} behind the grip) to
+ * its tip.
+ *
+ * @param posed The posed skeleton.
+ * @returns The baton.
+ */
+function batonOf(posed: PosedSkeleton): Tube {
+  const start = new Vector3(...posedPiecePoint(posed, { bone: 'baton', at: [-BATON_BUTT, 0, 0] }));
+  const end = new Vector3(...posedPiecePoint(posed, { bone: 'baton', at: [BATON_TIP, 0, 0] }));
   const length = end.distanceTo(start);
   return { start, axis: end.sub(start).normalize(), length };
 }
@@ -973,6 +1009,39 @@ function playerOf(grip: RoleGrip, scene: TestScene): number {
 }
 
 /**
+ * Finds the model and the pose of the player of a role in a scene: the first player of the
+ * species and the instrument of the role in the layout, or the conductor, who has no seat.
+ *
+ * @param grip The role.
+ * @param scene The scene.
+ * @returns The model and the pose of a sample, or `null` when the scene has no player of the role.
+ */
+function subjectOf(grip: RoleGrip, scene: TestScene): Pick<SweepPlayer, 'model' | 'poseAt'> | null {
+  if (grip.sweep === 'conductor') {
+    return SWEEP_ROLES.conductor.players(scene)[0] ?? null;
+  }
+  const index = playerOf(grip, scene);
+  const place = scene.layout.players[index];
+  if (!place) {
+    return null;
+  }
+  const { species, instrument, kettles, support } = place.cast;
+  const model = scene.models.get(species, instrument, kettles, support);
+  const buffer = createScenePose(scene.plan);
+  const audible = allAudible(scene.score);
+  return {
+    model,
+    poseAt: ([song, wall, transport]) => {
+      const pose = poseAt(scene.plan, song, wall, transport, audible, buffer).players[index];
+      if (!pose) {
+        throw new Error(`The pose has no player ${index}.`);
+      }
+      return pose;
+    },
+  };
+}
+
+/**
  * Measures each sample of the sweep of a role in one demo.
  *
  * @param grip The role.
@@ -981,25 +1050,18 @@ function playerOf(grip: RoleGrip, scene: TestScene): number {
  * @returns The measures, or none when the demo has no player of the role.
  */
 function measureScene(grip: RoleGrip, scene: TestScene, every: number): SampleContact[] {
-  const index = playerOf(grip, scene);
-  const place = scene.layout.players[index];
-  if (!place) {
+  const subject = subjectOf(grip, scene);
+  if (!subject) {
     return [];
   }
-  const { species, instrument, kettles, support } = place.cast;
-  const model = scene.models.get(species, instrument, kettles, support);
-  const buffer = createScenePose(scene.plan);
-  const audible = allAudible(scene.score);
+  const { model } = subject;
   const out: SampleContact[] = [];
   for (const set of SWEEP_ROLES[grip.sweep].sampleSets(scene)) {
     const samples: SweepSample[] = [...set.samples];
     const kept = set.name === 'play' ? samples.filter((_, i) => i % every === 0) : samples;
-    for (const [song, wall, transport] of kept) {
-      const pose = poseAt(scene.plan, song, wall, transport, audible, buffer).players[index];
-      if (!pose) {
-        throw new Error(`The pose has no player ${index}.`);
-      }
-      const posed = poseSkeleton(model, pose);
+    for (const sample of kept) {
+      const [song, wall] = sample;
+      const posed = poseSkeleton(model, subject.poseAt(sample));
       const instrumentPart = posedPart(posed, [...new Set([...grip.parts.L, ...grip.parts.R])]);
       const tube = grip.tube(posed, grip.paws[0] ?? 'L');
       const paws: Partial<Record<Side, PawContact>> = {};
@@ -1116,7 +1178,7 @@ function tableLines(
     '| Set | Paw | Samples | Holds | Grasps | Gap | Axis | In | Tips | Palm ° | Place ° | Butt | Held | Exit ° | Fingers ° | Top | Drift | Along | Side (right, up, fwd) | Worst axis | Paws gap min | Body gap | End gap |',
     '|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|---|---:|---:|---:|',
   ];
-  for (const set of ['play', 'lift', 'rest', 'lower']) {
+  for (const set of SETS) {
     const of = samples.filter((s) => s.set === set);
     if (of.length === 0) {
       continue;
@@ -1165,7 +1227,7 @@ function tableLines(
  * @returns The row.
  */
 function scanRow(label: string, grip: RoleGrip, samples: readonly SampleContact[]): string {
-  const cells = ['play', 'lift', 'rest', 'lower'].flatMap((set) =>
+  const cells = SETS.flatMap((set) =>
     grip.paws.map((side) => {
       const paws = samples.flatMap((s) => (s.set === set && s.paws[side] ? [s.paws[side]] : []));
       if (paws.length === 0) {
@@ -1236,8 +1298,7 @@ async function main(args: readonly string[]): Promise<void> {
   for (const name of roles.filter(isRole)) {
     const grip: RoleGrip = ROLES[name];
     if (variants.length > 1) {
-      const sets = ['play', 'lift', 'rest', 'lower'];
-      const heads = sets.flatMap((set) => grip.paws.map((side) => `${set} ${side}`));
+      const heads = SETS.flatMap((set) => grip.paws.map((side) => `${set} ${side}`));
       console.log(
         `\n${name}: each cell gives the share of the samples that hold and that grasp, then the median axis distance, tip gap, and skin gap in cm, and the median palm angle in degrees`,
       );
