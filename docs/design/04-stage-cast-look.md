@@ -115,7 +115,7 @@ in a line at the back, as the Vienna Philharmonic seats them. The diagram shows 
   a species thus keeps the eye height of the old body, as the Tripo mouse, the Tripo fox, and the
   Tripo bear do (4.4, hand rig). The form of its footprint and its mesh can still move seats. For
   example, the tail of the Tripo mouse lies straight back, and the tail of the old mouse curled to
-  the side. The whiskers of the fourth Tripo rabbit make its head box wider, and its ears hide other
+  the side. The whiskers of the Tripo rabbit make its head box wider, and its ears hide other
   sight lines. The trunk of the Tripo fox is deeper than that of the older fox, so its chair is
   deeper, and its head and trunk hide other sight lines.
 
@@ -715,22 +715,23 @@ the simple route: `tools/blender/simple_rig.py` with a config of `tools/mesh-rig
 makes no cut, no cap, no remesh, and no rebuild, so the body keeps the form of its source. It
 writes the `.blend` of a hand rig, and `pnpm rig-export` and `pnpm body-module` follow ("Hand
 rig"). The first Tripo P2 rabbit was a trial of this route that the app does not use. A hand rig
-of the fourth Tripo P2 rabbit (`assets/models/rabbit/tripo-p2/`) with no arm cut
+of the fifth Tripo P2 rabbit (`assets/models/rabbit/tripo-p2/`) with no arm cut
 (`assets/models/rabbit/tripo-hand/`) is the body of the rabbit. Its source FBX is the
 target of its look, as for the Tripo wolf. It keeps the eyeballs of the source in their sockets,
 with no bead eyes, the finish `eye`, the eye light, and a blink lid on each eye ("Hand rig").
 Reason: the map paints a full eye on each eyeball (a black pupil, a brown ring, and a light). Its
-color map (`rabbit-color.webp`, `tools/rabbit-maps.py`) gives the fur the chroma of the sheet
-(`FUR_CHROMA`) and adds fur strands (`STRANDS`). The pink skin and the eyes keep the paint of the
-source. Reason: the source paints the fur cream and smooth, and the sheet and the reference images
-show a white rabbit. Its arms are thicker than in the source, with the girth of the third Tripo
-rabbit (the point edit `armGirth` of its chain). Reason: the arms of the source are 15% thinner,
-and thin arms read weak on the earlier Tripo bodies. Its seated eyes are at the height of the eyes
-of the third rabbit (`metersPerUnit` of its chain, 4.2). Its upper arms and forearms are 1.25 times
-longer than in the source (the point edit `armStretch`, as on the red fox). Reason: the source arm
-reached 0.299 m from the shoulder joint to the palm (0.98 H), and the left paw stopped the strings
-only at the body end of the fingerboard. It now reaches 0.367 m (1.20 H). The edit comes after
-`armGirth`, because the table of `armGirth` holds the x of the source. Its violin is 0.75 of the
+color map (`rabbit-color.webp`, `tools/rabbit-maps.py`) gives the fur the chroma of the reference
+images (`FUR_CHROMA`) and adds fur strands (`STRANDS`). The pink skin, the eyes, and the brows
+keep the paint of the source. Reason: the source paints the fur cream and smooth, and the
+reference images show a white rabbit. Its chain turns the source 2.1° about the up axis
+(`sourceTurn`). Reason: the source faces a little to its right, and the left joints of the rig
+config fit both arms only when the two sides are mirror images. Its arms keep the girth of the
+source, which is within 5% of the girth of the third Tripo rabbit. Its seated eyes are at the
+height of the eyes of the third rabbit (`metersPerUnit` of its chain, 4.2). Its upper arms and
+forearms are 1.28 times longer than in the source (the point edit `armStretch`, as on the red
+fox). Reason: the source arm reaches 0.296 m from the shoulder joint to the palm (0.97 H), and
+the left paw stops the strings from the nut only with the reach of the earlier rabbit. It now
+reaches 0.368 m (1.21 H). Its violin is 0.75 of the
 violin of the app (4.6, `violinScale`). The Tripo bear (`assets/models/bear/tripo-hand/`) is the
 body of the conductor, by the rules of the badger. The source FBX is the target of its look: it
 keeps the eyeballs and the eye paint of the source with lids, the brows, the claws, the round belly,
