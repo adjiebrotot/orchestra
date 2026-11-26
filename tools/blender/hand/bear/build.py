@@ -35,11 +35,12 @@ from build_lib import (  # noqa: E402
     auto_weights,
     band_uvs,
     belly_key,
+    blend_share,
     body_points,
     build_rig,
     color_map,
+    drop_small,
     ear_rows,
-    exact_rows,
     facts,
     fold_relax,
     fused_ball,
@@ -104,9 +105,11 @@ def point_edits(body):
 
 def fill_holes(body):
     """Closes each small hole of the source: an open loop of `holes` edges or fewer (params) on the
-    body. The new faces take, at each corner, the UV of a face of the same vertex, and flat
-    shading."""
+    body, and an open loop of `ballHoles` edges or fewer on a loose part (the hole in the front of
+    each eyeball). A new face of more than 4 corners splits into triangles. The new faces take, at
+    each corner, the UV of a face of the same vertex, and flat shading."""
     me = body.data
+    loose = set(loose_vertices(me))
     bm = bmesh.new()
     bm.from_mesh(me)
     uv = bm.loops.layers.uv.active
@@ -128,9 +131,15 @@ def fill_holes(body):
         loops.append(loop)
     filled = []
     for loop in loops:
-        if len(loop) > P.get('holes', 0):
+        on_part = loop[0].verts[0].index in loose
+        if len(loop) > P.get('ballHoles' if on_part else 'holes', 0):
             continue
         res = bmesh.ops.edgeloop_fill(bm, edges=loop)
+        big = [f for f in res['faces'] if len(f.verts) > 4]
+        if big:
+            res['faces'] = [f for f in res['faces'] if len(f.verts) <= 4] + bmesh.ops.triangulate(
+                bm, faces=big
+            )['faces']
         for f in res['faces']:
             f.smooth = False
             for l in f.loops:
@@ -188,6 +197,9 @@ def fold_faces(S, tris, rule):
     dots = np.stack([(acc[tris[:, k]] * n).sum(1) for k in range(3)], 1)
     mid = Pt.mean(1)
     inside = (np.abs(mid[:, 0]) < rule['pawX']) & (mid[:, 1] > rule['footY'])
+    for lo, hi in rule.get('keep', []):
+        # A box of the rule (the deep mouth line of the source) keeps its folds.
+        inside &= ~np.all((mid >= np.array(lo)) & (mid <= np.array(hi)), axis=1)
     return np.nonzero((dots.min(1) < np.cos(np.radians(rule['angle']))) & inside)[0]
 
 
@@ -262,6 +274,79 @@ def arm_row(x, R):
         if w > 0:
             row[name] = w
     return row
+
+
+def arm_place(p, ua, fh, hh):
+    """The place of a point along the rest arm of its side, as the |x| of the point of the arm line
+    at that place: the projection on the upper arm (from the head of upper_arm to the head of
+    forearm) before the elbow plane, and on the forearm (to the head of hand) past it. The elbow
+    plane goes through the elbow joint, square to the mean direction of the two parts. The arm of
+    the bear points 36 degrees forward, so a ring square to the arm spans 0.07 units of x, and a
+    row by x gives the front and the back of one ring other shares."""
+    u, f = fh - ua, hh - fh
+    n = u / np.linalg.norm(u) + f / np.linalg.norm(f)
+    if (p - fh) @ n < 0:
+        return abs((ua + ((p - ua) @ u) / (u @ u) * u)[0])
+    return abs((fh + ((p - fh) @ f) / (f @ f) * f)[0])
+
+
+def exact_rows(body, rig, head_ids, arm_row):
+    """The exact rows of exact_rows() of build_lib.py. With rows.axial ([a, b]) of the params, the
+    place of an arm vertex in the control rows fades from its |x| to its arm place (arm_place())
+    by a smoothstep from a to b of |x|."""
+    R = P['rows']
+    me = body.data
+    S = body_points(me)
+    count = {'arm': 0, 'wrist': 0, 'paw': 0}
+    W, K = R['wrist'], R['knuckle']
+    for side, sign in (('L', 1.0), ('R', -1.0)):
+        bone = lambda n: np.array(rig.data.bones[f'{n}_{side}'].head_local) @ sa.TO_BODY.T
+        ua, fh, hh, gh = bone('upper_arm'), bone('forearm'), bone('hand'), bone('fingers')
+        axis = (hh - fh) / np.linalg.norm(hh - fh)
+        line = (hh - ua) / np.linalg.norm(hh - ua)
+        elbow_x, wrist_x = sign * fh[0], sign * hh[0]
+        knuckle_d = (gh - hh) @ axis
+        Rx = dict(
+            R,
+            shoulder=sign * ua[0],
+            elbow=elbow_x,
+            wrist=wrist_x,
+            control=[[x, c, e, 0.0] for x, c, e in R['control']],
+        )
+        for i, p in enumerate(S):
+            if i in head_ids or sign * p[0] < R['start'] or p[1] > ua[1] + 0.07:
+                continue
+            v = p - ua
+            if np.linalg.norm(v - (v @ line) * line) > R['reach']:
+                continue
+            d = (p - hh) @ axis
+            x = sign * p[0]
+            if R.get('axial'):
+                # The place fades in from |x| (the shoulder, where the clavicle shares hold the arm
+                # root in the trunk) to the arm place (the elbow).
+                k = float(ce.smoothstep(R['axial'][0], R['axial'][1], x))
+                x = (1 - k) * x + k * arm_place(p, ua, fh, hh)
+            base = arm_row(min(x, wrist_x - 1e-4), Rx)
+            b = blend_share(d, W['start'], W['band'], W['count'])
+            if b <= 0:
+                row, kind = base, 'arm'
+            elif b <= 0.5:
+                row = {n: w * (1 - 2 * b) for n, w in base.items()}
+                row['wrist'] = row.get('wrist', 0.0) + 2 * b
+                kind = 'wrist'
+            else:
+                row, kind = {'wrist': 2 * (1 - b), 'hand': 2 * b - 1}, 'paw'
+            f = blend_share(d - knuckle_d, K['start'], K['band'], K['count'])
+            if f > 0 and 'hand' in row:
+                h = row.pop('hand')
+                row['hand'] = h * (1 - f)
+                row['fingers'] = h * f
+            row = {n: w for n, w in row.items() if w > 1e-6}
+            sa.set_weight_row(body, i, {f'{n}_{side}': w for n, w in row.items()})
+            count[kind] += 1
+    for i in head_ids:
+        sa.set_weight_row(body, i, {'head': 1.0})
+    log('exact rows:', count, 'head rows', len(head_ids), 'axial' if R.get('axial') else '')
 
 
 def throat_rows(body):
@@ -626,6 +711,7 @@ def main():
     body = sa.import_source(os.path.join(ROOT, CONFIG['source']), CONFIG['weld'])
     body.data.polygons.foreach_set('use_smooth', [False] * len(body.data.polygons))
     log('import', len(body.data.vertices), 'vertices', len(body.data.polygons), 'faces')
+    drop_small(body)
     fill_holes(body)
     subdivide(body, limb_loops)
     fold_relax(body, fold_faces)
