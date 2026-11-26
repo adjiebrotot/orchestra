@@ -85,8 +85,8 @@ mapped by the point edits.
 
 | Item | Value |
 |---|---|
-| Size | 526,381 bytes (each run writes other bytes) |
-| SHA-256 | `18e20e6afd9a3651ce495ef5d7824613990c367491acc4b69db82af694f75b98` |
+| Size | 526,347 bytes (each run writes other bytes) |
+| SHA-256 | `2dc36d431fcb43d6b7e6a293a059b84ec08721b687fb5093f5fa34814b3ac867` |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the ears, the soles at z = 0, the bear faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `bear`: 5,611 vertices and 5,914 faces (5,141 quads and 773 triangles, 11,055 triangles), flat faces, and the surface of `sa.add_surface()`. No face is gloss: the nose takes the slot `fur` and the color map. The 266 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/bear/tripo-hand/bear-color.webp`) |
 | Armature | `bear_rig`: the 30 body bones and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the standing bind of the older bear: no leg turn, no trunk recline, straight arms, and no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
@@ -125,8 +125,11 @@ left side):
   fold triangles, and the relax moved the lips by up to 0.02 units.
 - **Paw turn.** Each paw past the closed ring at x 0.3375 (left) or 0.3397 (right) turns rigidly
   about the rest forearm axis by whole steps of the ring of 17 edges (21.2°): -84.7° on the left
-  (-4 steps) and 84.7° on the right (4 steps), 519 vertices on each side. `turnRings` (0.3386,
-  0.364) lies within 0.003 units of the rings of both sides. The band to the next ring goes, 17
+  (-4 steps) and 84.7° on the right (4 steps), 525 vertices on each side. `turnRings` (0.3386,
+  0.364) lies within 0.003 units of the rings of both sides. A paw vertex turns within 0.09 units
+  of the axis (`turnRadius`, default 0.08). Reason: 6 vertices of the inner side of each large paw
+  lie 0.080 to 0.081 units from the axis. They did not turn, and their faces hung from the paw as a
+  fin. The band to the next ring goes, 17
   new quads on each side join the two rings with the step offset, and the turned ring takes the
   form of the ring before the turn, with a fade over 0.03 units (`turnFit`). The palm hint turns
   with the paw. Reason: with no turn, `pnpm hold-fit conductor` gave a paw twist of -92° (left)
@@ -229,10 +232,10 @@ License of both files: CC BY-NC 4.0, as the FBX file. Two runs of the chain give
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/bear.rig.glb` | 1,636,360 bytes | `1b11b8cc474bc15d118b707570a455a504401dfb9e034d97c88f95a28cabfaad` |
-| `tripo-hand/bear.rig.json` | 19,867 bytes | `528ccb0af52437d7e14a85ef307c4245661b556c32fb8431cee724ab09ee71ca` |
+| `tripo-hand/bear.rig.glb` | 1,635,860 bytes | `c8dc129f3348d18ae51c4cb9ac47d519ceb9d789c1a2ecd00ab7c94123db72ec` |
+| `tripo-hand/bear.rig.json` | 19,867 bytes | `ec4940ea780e2a3e63074c5e1e8511dfb8c19cfebea24e9af85fa509abdc36c2` |
 
-The body has 11,055 triangles and a packed mesh of 57,715 bytes after gzip, over the default budget
+The body has 11,055 triangles and a packed mesh of 57,689 bytes after gzip, over the default budget
 of a body. Its entry of `BODY_BUDGET_EXCEPTIONS` in `tools/body-budgets.ts` allows 11,200
 triangles and 59,000 bytes.
 
@@ -249,7 +252,7 @@ conductor` and `pnpm pose-depth conductor` (all demos), the body of `d3da2b5b7` 
 | Upper arms in the body, play | 3.2 cm | 1.7 cm (the left arm root) |
 | Upper arms in the body, lift and lowering | 3.7 cm | 1.4 cm (limit 4 cm) |
 | Upper arms in the body, rest | 3.6 cm | 1.0 cm (limit 4 cm) |
-| Arm gate folds p95, L / R | 5 / 6 | 4 / 3 (limit 8) |
+| Arm gate folds p95, L / R | 5 / 6 | 0 / 3 (limit 8) |
 | Arm gate stretch p95, L / R | 0.33 / 0.29 | 0.24 / 0.30 (limit 0.35) |
 | Arm gate flat p5, L / R | 0.84 / 0.80 | 0.84 / 0.74 (limit 0.55, `REBIND` on the right) |
 | Arm gate paw twist p95, L / R | 47° / 40° | 45° / 17° (limit 170°) |
