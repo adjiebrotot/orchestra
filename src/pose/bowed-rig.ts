@@ -1312,19 +1312,22 @@ export const BOWED_HOLDS = {
  * gate passes its margin.
  *
  * The rest pose is the upright rest of the red fox and the rabbit, as a seated violinist rests
- * (`docs/reference/string-technique.md`, section 2.9), at the outer side of the left thigh: the
- * viola stands 0.42 H out from the line of the thigh at 0.6 of the way from the hip to the knee,
- * and 0.35 H below the top of the leg there (`rest.lap`). Thus its lower end stands beside the
- * thigh at the height of the hip joint, and the viola stays out of the round belly. The scroll
- * leans 6° back (`rest.axis`), and the bow rests in the right paw at the front of the lap. The left
- * paw holds the viola at 0.44 of the fingerboard from the nut, above the upper bout
- * (`restPlace`), with the left elbow at the side. The round belly covers the top of
- * the thighs: on the top of the thigh at 0.7 of the way, the viola stood in front of the belly,
- * its lower bout went 1.1 cm into the belly (`pnpm hold-fit violist`), and the paw held it in
- * front of the chest. At 0.55 of the way or less, the top of the leg is the belly, and the viola
- * stood 0.7 H higher. At the side, the short arm reaches the neck with a bend only with the lower
- * end low and the scroll leaned back: with the scroll 12° forward, the elbow bent 22°. With the
- * scroll 20° back, the scroll went into the left upper arm.
+ * (`docs/reference/string-technique.md`, section 2.9), at the outer front of the left knee, as a
+ * school orchestra rests the fiddle on the knee: the tail end stands 0.25 H out from the line of
+ * the thigh at the knee, 0.25 H below the top of the leg there, and 0.15 H to the front
+ * (`rest.lap`). Thus the lower end stands 1.2 cm off the skin of the knee, the lower bout touches
+ * the thigh 0.4 cm deep (`pnpm hold-fit violist`), and the viola stays out of the round belly. The
+ * scroll leans 6° back (`rest.axis`). The left paw holds the viola at 0.44 of the fingerboard from
+ * the nut, above the upper bout (`restPlace`). The left elbow hangs a little out and in front of
+ * the shoulder joint (`restPoleL`): the upper arm stands 42° from the vertical, the elbow opens to
+ * 140°, and the wrist comes 0.21 m to the front of the shoulder joint. At the outer side of the
+ * thigh, 0.42 H out at 0.6 of the way to the knee, the viola hung beside the chair: the elbow stood
+ * 6.2 cm behind the shoulder joint as a wing, bent to 94°, and the forearm stayed level as a tray.
+ * At 0.15 H out from the knee, the lower bout went 1.8 cm into the thigh. The round belly covers
+ * the top of the thighs: on the top of the thigh at 0.7 of the way, the lower bout went 1.1 cm
+ * into the belly, and the upright neck stood near the shoulder, so the elbow folded to 41°. At
+ * 0.55 of the way or less, the top of the leg is the belly, and the viola stood 0.7 H higher. With
+ * the scroll 20° back, the scroll went into the left upper arm.
  *
  * The left paw holds the neck from the outer side in the rest grip, as a seated violist holds the
  * neck with the left hand (`docs/reference/string-technique.md`, section 2.9): the back of the
@@ -1344,19 +1347,21 @@ export const BOWED_HOLDS = {
  * plate, toward the grip of the play, the palm faced out and up, the back of the paw faced in, and
  * the paw bent 59° on its wrist. The grip holds the neck at 0.44 of the fingerboard (`restPlace`):
  * at 0.6, the wrist end of the forearm went 2.0 cm into the upper bout at rest (0.5 cm at 0.45,
- * `pnpm body-clip violist`, limit 1.5). The left elbow hangs down at the side, a little out and
- * back, (-0.75, -1, 1) (`restPoleL`), so that the forearm comes forward and down to the paw, and
- * the paw twists about 115° on its forearm at rest (`pnpm arm-check violist`). With 1 ring step of
- * the paw turn, it twisted 125° (99° with the old grip), with the elbow out, (-1.4, -1, 0.6),
- * 139°, and with the elbow down, (0, -1, 0.3), 98°,
- * but the upper arm went 3.9 cm into the belly at rest (1.4 cm with this elbow). With the top plate 45° to the right, the viola
- * showed its rib to the front.
+ * `pnpm body-clip violist`, limit 1.5). The left elbow points down, out, and a little back,
+ * (-0.9, -1, 0.2) (`restPoleL`), so that the forearm comes forward and down to the paw, and the paw
+ * twists about 108° on its forearm at rest (`pnpm arm-check violist`, 114° at the side of the
+ * thigh). The upper arm swings forward from the side, so its root goes 2.4 cm into the deep chest
+ * at rest (`pnpm hold-fit violist`, limit 1.5): each forward elbow puts it 1.8 cm to 2.9 cm in,
+ * and only the elbow behind the back, at the side of the thigh, kept it at 0.9 cm. With the elbow
+ * forward, (-0.6, -1, -0.2), it goes 2.6 cm in, and with the elbow out, (-1.5, -1, 0), 2.2 cm,
+ * with the elbow 10 cm out from the shoulder joint. With the top plate 45° to the right, the
+ * viola showed its rib to the front.
  *
  * In each move, the left paw supinates the short way, about 154°, and carries the viola with it,
  * with no turn of the grip around the normal of the top plate (`restYawL` 0): the viola leaves its
- * short arc by 41° at most, and the paw and the viola turn in the same sense (`pnpm carry-check
+ * short arc by 44° at most, and the paw and the viola turn in the same sense (`pnpm carry-check
  * violist`). The left paw of the cat rig turns by 5 ring steps (`pawTurn` of
- * `tools/blender/hand/cat/params.json`), so the paw twists from 115° at rest to about -40° in the
+ * `tools/blender/hand/cat/params.json`), so the paw twists from 108° at rest to about -40° in the
  * play, through 0, and the twist of the forearm stays under 180° (`mixTwist()` of
  * `pose/bowed.ts`). With 1 ring step, the playing grip lay past 180° of supination from the bind:
  * the paw turned the long way, and the viola left its short arc by about 120°, or, with the grip
@@ -1383,8 +1388,8 @@ export const BOWED_HOLDS = {
  * moves 0.4 H out, 0.1 H up, and 0.3 H to the front (`liftReach`), the elbow mixes the rest
  * elbow and the play elbow (`liftPoleL` null), and the wrist stays within 0.85 of the arm length
  * from the shoulder (`moveReach`), so that the elbow keeps a bend. The scroll never swings in
- * toward the chest, and the paw twists 115° at most on its forearm (`pnpm arm-check violist`:
- * twist p95 12, forearm twist p95 74). The viola turns 125° with a detour of 41° from the short
+ * toward the chest, and the paw twists 109° at most on its forearm (`pnpm arm-check violist`:
+ * twist p95 12, forearm twist p95 74). The viola turns 125° with a detour of 44° from the short
  * arc (`pnpm carry-check violist`). With the wrist 0.1 H up only, the
  * viola rises close in front of the chest and goes 7.5 cm into the belly in the lift. With no
  * `moveReach`, the left arm goes straight to the front in the middle of the move. With the paw in
@@ -1448,9 +1453,9 @@ export const BOWED_HOLDS = {
  * takes 44° of the turn: with (-1, -1, -0.75), it takes 15°, and the forearm 90°.
  *
  * The thighs of the Tripo cat are thinner than the lower bout of the viola, so the viola stands on
- * the thigh only at its middle line, and the viola stands beside it. With the bow grip 0.4 H out
- * and 0.6 H up, the right upper arm stood 55° from the vertical at rest, as a wing, and with this
- * grip and elbow, 31°. The left paw swings 38° on the wrist at most, in the lift (p95 of `pnpm
+ * the thigh only at its middle line, and the viola stands beside the knee. With the bow grip 0.4 H
+ * out and 0.6 H up, the right upper arm stood 55° from the vertical at rest, as a wing, and with
+ * this grip and elbow, 31°. The left paw swings 33° on the wrist, in the lift (p95 of `pnpm
  * arm-check violist`, limit 70): with the grip turned around the top plate toward the grip of the
  * play, it swung 53° at rest.
  */
@@ -1473,12 +1478,12 @@ const CAT_HOLD = {
   pluckSide: 0.294654,
   reach: 36 * MathUtils.DEG2RAD,
   restPoleR: [0.6, -1, 0.1],
-  restPoleL: [-0.75, -1, 1],
+  restPoleL: [-0.9, -1, 0.2],
   restPlace: 0.44,
   rest: {
     axis: [0, 1, 0.1],
     top: [0.3, 0, -1],
-    lap: { along: 0.6, offset: [-0.42, -0.35, 0] },
+    lap: { along: 1, offset: [-0.25, -0.25, -0.15] },
   },
   liftReach: [-0.4, 0.1, -0.3],
   moveReach: 0.85,

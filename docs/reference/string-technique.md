@@ -476,9 +476,10 @@ The app follows these facts:
   `BowedHold.liftPoleL`). The cat rests and lifts its viola as the red fox does its violin: the
   paw carries the upright viola out and forward with the elbow bent, and the viola tips onto the
   shoulder at the end of the lift. Thus the scroll never swings in toward the chest, and the arm
-  does not roll. At rest, the viola stands upright at the outer side of the left thigh, out from
-  the round belly, with its lower end beside the thigh, as the red fox and the rabbit rest their
-  violins. Its top plate faces the front, and the left paw holds the neck a little above the upper
+  does not roll. At rest, the viola stands upright at the outer front of the left knee, "out in
+  front, straight up and down" [74], with its lower end against the knee, out from the round
+  belly. The left elbow hangs a little out and in front of the shoulder, and the forearm comes
+  forward and down to the neck, as on the red fox and the rabbit. The top plate faces the front, and the left paw holds the neck a little above the upper
   bout from the outer side, as the left hand holds the neck in [73]: the back of the paw faces
   out, the pads face the neck, the fingers close around the front of the neck, and the wrist is
   in line with the forearm (`CAT_HOLD.rest`, `restPlace`, `restRollL`, `restPawTurnL`). The
@@ -588,11 +589,12 @@ The app follows these facts:
   the paw out and the wrist in line with the forearm (`RABBIT_HOLD.rest`, `restYawL`). Its right paw rests at the top of the right thigh near
   the hip and holds the bow at the frog in a closed paw, with the tip up, out, and
   forward, away from the music desk and the face (`RABBIT_HOLD`, [86]). In a move, its bow tip
-  turns to the left below the chin, so that the bow does not cross the face. The cat stands the viola upright
-  beside the outer side of the left thigh, with the lower end at the height of the hip joint and
-  the scroll leaned a little back, so that its short arm reaches the neck with the elbow bent
-  (`CAT_HOLD.rest`). The round belly covers the top of the thigh, so a viola on the thigh stood in
-  front of the belly.
+  turns to the left below the chin, so that the bow does not cross the face. The cat stands the
+  viola upright at the outer front of the left knee, with the lower end against the knee, as the
+  school orchestra of [74] rests the fiddle on the knee (`CAT_HOLD.rest`). The round belly covers
+  the top of the thigh, so a viola on the thigh stood in front of the belly. At the knee, the
+  short arm reaches the neck with the elbow a little in front of the shoulder and open to about
+  140°.
   The red fox stands its violin on the top of the thigh at about half of the way to the knee, so
   that its short left arm reaches the rest grip,
   and holds the bow upright beside the right thigh with the upper arm near the side (`FOX_HOLD`).

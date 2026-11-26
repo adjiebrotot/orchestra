@@ -411,7 +411,7 @@ The rest of each family:
   the way, because the paw supinates on the arm, and the frame of the arm turns with the elbow. An
   instrument can lead on a via (`BowedHold.carryVia`): it turns near a middle turn, and the paw
   follows it by its grip. No hold has a via. The cat rests and lifts its viola as the red fox
-  rests and lifts its violin: the top plate to the front, the left elbow out and back, and the paw
+  rests and lifts its violin: the top plate to the front, the left elbow at the side, and the paw
   turned on the neck (`BowedHold.restYawL`). The paw carries the upright instrument out and
   forward, and it tips onto the shoulder at the end of the lift. Reason: with the paw in front of
   the chest and the top plate to the left, the supination swung the scroll in toward the chest and
@@ -440,14 +440,14 @@ The rest of each family:
   to the right stood in front of the left cheek near the play. With the grip only out, the stick
   crossed the violin body in the middle of the lowering. The paw grips the stick across the palm, so the stick rises from the thumb
   side of the closed paw, and a tip down twists the forearm. The hair of the rest bow faces the
-  front and in, so that the bow turns little from the rest to the move and the paw does not flip. The cat stands the viola upright at the outer side of the left thigh, out from the round belly,
-  with the lower end beside the thigh, and holds the neck a little above the upper bout with the
-  elbow bent (`CAT_HOLD.rest`, `restPlace`), as the red fox and the rabbit hold their violins.
-  Reason: the round belly covers the top of the thighs. On the top of the thigh, the viola stood
-  in front of the belly with its lower bout in the belly, and the paw held it in front of the
-  chest. The short arm reaches the side place only with the lower end at the height of the hip
-  joint and the scroll leaned a little back. Lower on the neck, the forearm goes into the upper
-  bout. With more lean, the scroll goes into the upper arm. Its top plate faces the front and a little to the right, as the violin of
+  front and in, so that the bow turns little from the rest to the move and the paw does not flip. The cat stands the viola upright at the outer front of the left knee, out from the round belly,
+  with the lower end against the knee (strings 2.9), and holds the neck a little above the upper
+  bout (`CAT_HOLD.rest`, `restPlace`). The left elbow hangs a little out and in front of the
+  shoulder, and the forearm comes forward and down to the neck (`CAT_HOLD.restPoleL`), as the red
+  fox and the rabbit hold their violins. Reason: the round belly covers the top of the thighs, and
+  on the top of the thigh the lower bout went into the belly. At the outer side of the thigh, the
+  short arm reached the neck only with the elbow behind the back and bent near 90°, and the viola
+  hung beside the chair. The top plate of the viola faces the front and a little to the right, as the violin of
   the red fox. The left paw holds the neck from the outer side, as the left hand of a seated
   player holds it: the back of the paw faces out, the pads face the neck, the fingers close around
   the front of the neck, the thumb side is up, and the wrist is in line with a forearm that comes
