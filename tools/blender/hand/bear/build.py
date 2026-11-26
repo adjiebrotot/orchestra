@@ -106,8 +106,9 @@ def point_edits(body):
 def fill_holes(body):
     """Closes each small hole of the source: an open loop of `holes` edges or fewer (params) on the
     body, and an open loop of `ballHoles` edges or fewer on a loose part (the hole in the front of
-    each eyeball). A new face of more than 4 corners splits into triangles. The new faces take, at
-    each corner, the UV of a face of the same vertex, and flat shading."""
+    each eyeball). A new face of more than 4 corners splits into triangles. The new faces of the
+    body take, at each corner, the UV of a face of the same vertex, the new faces of a ball one UV,
+    and flat shading."""
     me = body.data
     loose = set(loose_vertices(me))
     bm = bmesh.new()
@@ -140,11 +141,15 @@ def fill_holes(body):
             res['faces'] = [f for f in res['faces'] if len(f.verts) <= 4] + bmesh.ops.triangulate(
                 bm, faces=big
             )['faces']
+        # A ball hole lies across the UV seams of its ball, so the corners of its new faces take
+        # one UV: the UV of a face of the first edge of the loop. Corner UVs from two islands give
+        # a triangle across the map, and the eye texels of the maps then cover stripes of fur.
+        one = next(iter(loop[0].link_faces)).loops[0][uv].uv.copy() if on_part else None
         for f in res['faces']:
             f.smooth = False
             for l in f.loops:
                 other = next(o for o in l.vert.link_loops if o.face is not f)
-                l[uv].uv = other[uv].uv
+                l[uv].uv = one if one is not None else other[uv].uv
             f.normal_update()
             # The new face takes the normal side of its neighbors.
             nb = [o.face for l in f.loops for o in l.vert.link_loops if o.face is not f]

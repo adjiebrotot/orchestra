@@ -85,8 +85,8 @@ mapped by the point edits.
 
 | Item | Value |
 |---|---|
-| Size | 526,482 bytes (each run writes other bytes) |
-| SHA-256 | `19c66560f9eb98b2d8b6f07cc21826effa9935f5f1511cd6e5c9d33ba8ebb8d5` |
+| Size | 526,381 bytes (each run writes other bytes) |
+| SHA-256 | `18e20e6afd9a3651ce495ef5d7824613990c367491acc4b69db82af694f75b98` |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the ears, the soles at z = 0, the bear faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `bear`: 5,611 vertices and 5,914 faces (5,141 quads and 773 triangles, 11,055 triangles), flat faces, and the surface of `sa.add_surface()`. No face is gloss: the nose takes the slot `fur` and the color map. The 266 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/bear/tripo-hand/bear-color.webp`) |
 | Armature | `bear_rig`: the 30 body bones and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the standing bind of the older bear: no leg turn, no trunk recline, straight arms, and no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
@@ -109,8 +109,11 @@ left side):
   they flicker against the ball.
 - **Holes.** `fill_holes()` closes each open loop of the body of 4 edges or fewer (`holes`): the 2
   slits of 3 edges at the mouth. It also closes each open loop of a loose part of 10 edges or
-  fewer (`ballHoles`): the hole in the iris of each eyeball, with 8 triangles. Each new corner
-  takes the UV of a face of its vertex. The hole of 5 edges at the front of the mouth and the root
+  fewer (`ballHoles`): the hole in the iris of each eyeball, with 8 triangles. Each new corner of
+  the body takes the UV of a face of its vertex. The corners of a ball hole take one UV, because
+  the hole lies across the UV seams of its ball. With the UVs of two islands, a triangle spanned
+  the map, and the eye texels of `tools/bear-maps.py` kept their lightness in stripes over the
+  fur of the head, the chest, and the back. The hole of 5 edges at the front of the mouth and the root
   of the tail ball stay open.
 - **No rings.** The closed arm rings of the source have 17 vertices (x 0.3032, 0.3375, and 0.3633
   on the left, and x 0.2111, 0.3064, 0.3397, and 0.3646 on the right). Between the shoulder and x
@@ -217,7 +220,7 @@ source. The hall view of this source is not measured again.
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `bear-color.webp` | 121,436 bytes, 2048 × 2048, WebP quality 60 | `17194713d132f093672ce65c6aa8bfe9f6aaa79a7cf7de54a741e899644ef1b8` |
+| `bear-color.webp` | 120,114 bytes, 2048 × 2048, WebP quality 60 | `82b6f5cf31ae6651b3a1ca80df2ecedd3eaa8c460200f22875255ff99efdad06` |
 | `bear-normal.webp` | 113,434 bytes, 1024 × 1024 | `c11b4a7a3caa82e80dc598161fe63cc4415187510eab2cc4e2ae3aa3215e62db` |
 
 ### Export
@@ -226,10 +229,10 @@ License of both files: CC BY-NC 4.0, as the FBX file. Two runs of the chain give
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/bear.rig.glb` | 1,634,960 bytes | `0bbf9cecfb53f3061dabad91a5b14707450e64de8b6f9800d8a9ba5e314e6b7a` |
-| `tripo-hand/bear.rig.json` | 19,867 bytes | `6361cfaa90e00e43671330393297d21c5c2fe53e2f503cfa03f28822b17a6e42` |
+| `tripo-hand/bear.rig.glb` | 1,636,360 bytes | `1b11b8cc474bc15d118b707570a455a504401dfb9e034d97c88f95a28cabfaad` |
+| `tripo-hand/bear.rig.json` | 19,867 bytes | `528ccb0af52437d7e14a85ef307c4245661b556c32fb8431cee724ab09ee71ca` |
 
-The body has 11,055 triangles and a packed mesh of 57,726 bytes after gzip, over the default budget
+The body has 11,055 triangles and a packed mesh of 57,715 bytes after gzip, over the default budget
 of a body. Its entry of `BODY_BUDGET_EXCEPTIONS` in `tools/body-budgets.ts` allows 11,200
 triangles and 59,000 bytes.
 
