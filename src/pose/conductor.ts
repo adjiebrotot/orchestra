@@ -80,11 +80,12 @@ export const CONDUCTOR_HOLD = {
   /**
    * The curl of the fingers around the baton, in the play, in the rest pose, and in the bow. A
    * conductor keeps the baton in the closed hand also with the arms down. With no curl at rest,
-   * the open paw of the Tripo bear showed the baton under the tips of its claws. From a curl of
-   * about 57°, three thin faces of the knuckle crease of the Tripo bear (104, 105, 1769) fold in
-   * each sample of the play and at rest (`pnpm hold-fit conductor`).
+   * the open paw of the Tripo bear showed the baton under the tips of its claws. With a curl of
+   * 50°, the claws of the paws of the source stood open above the stick. With 65°, the claws close
+   * around the stick, and the faces that fold most are the same as with 50° (`pnpm hold-fit
+   * conductor`).
    */
-  batonCurl: 50 * MathUtils.DEG2RAD,
+  batonCurl: 65 * MathUtils.DEG2RAD,
   /**
    * In the rest pose (5.2), the hanging right paw bends this far off the line of its forearm,
    * toward the little finger, in the plane of its palm. The baton keeps the grip of the play: its

@@ -169,10 +169,11 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   largest loud beats reach about the chin. The elbows hang down and out, a little away from the
   body (`poleL`, `poleR`).
 - **The baton in the paw (section 7a).** The butt lies in the heel of the palm (`BATON_GRIP` of
-  `models/instruments/baton.ts`), and the stick leaves the paw through the palm under the curled
-  claws, turned toward the thumb (`STICK_TO_THUMB`, `STICK_TO_PALM`), so that the closed paw
-  grips it. The fingers curl around it in the play, at rest, and in the bow
-  (`CONDUCTOR_HOLD.batonCurl`). The turn toward the palm also brings the paw near the line of
+  `models/instruments/baton.ts`), and the stick leaves the paw through the palm, turned toward
+  the thumb (`STICK_TO_THUMB`, `STICK_TO_PALM`). It passes under the paw to the claw tips, and
+  the claws curl around it in the play, at rest, and in the bow (`CONDUCTOR_HOLD.batonCurl`), so
+  that the closed paw grips it. A bear paw has no thumb under the stick, so the heel of the palm
+  and the claws hold it. `pnpm wind-grip conductor` measures the stick in the paw. The turn toward the palm also brings the paw near the line of
   the forearm. In the beat, the baton is a longer line of the forearm, a little in, as sources
   16 and 17 give it: the baton points 12° in at beat 1 (`batonPivot`), the arm reaches out to
   the tip (`beatPoint`), and the elbow points out to the side (`poleR`). The baton stands about

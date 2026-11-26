@@ -1567,8 +1567,11 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   roll is right for a body whose `palm` is the true palm of its paw. The fingers curl around the
   baton in each pose, also at rest and in the bow (`batonCurl`), because a conductor keeps the
   baton in the closed hand. Reason: the open rest paw of the Tripo bear showed the baton under
-  the tips of its claws. The curl stays below the angle at which the knuckle crease of the Tripo
-  bear folds. The baton follows the hand of the player, and the body turns its paw toward the
+  the tips of its claws. The butt lies in the heel of the palm, and the stick leaves the paw
+  through the palm and passes under the paw to the claw tips, where the curled claws close around
+  it (`STICK_TO_PALM` of `models/instruments/baton.ts`). Reason: a stick nearer to the palm passed
+  through the row of the claws above their tips, and the baton lay across the claws.
+  `pnpm wind-grip conductor` measures the stick in the paw. The baton follows the hand of the player, and the body turns its paw toward the
   forearm in the plane of the palm (`PAW_TURN`, design 4.4). So each pose keeps the hand of the
   player near the line of its forearm, or gives the body the opposite bend, so that the visible
   paw keeps the grip.

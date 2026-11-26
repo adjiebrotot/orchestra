@@ -40,11 +40,15 @@ const STICK_TO_THUMB = 30 * MathUtils.DEG2RAD;
  * The turn of the stick of the baton from the line of the fingers toward the palm. The butt lies
  * in the heel of the palm, and the stick leaves the paw through the palm, under the curled
  * claws, so that the closed paw grips it. With the stick in the plane of the palm, it ran through
- * the middle of the thick paw of the Tripo bear and came out at the tips of the claws. The turn
- * also brings the paw near the line of the forearm in the beat: the paw bent 41° to 59° toward
- * the palm from the forearm with the stick in the plane of the palm, and 12° to 29° with it.
+ * the middle of the thick paw of the Tripo bear and came out at the tips of the claws. With a turn
+ * of 30°, the stick passed through the row of the claws of the paws of the source, 1 cm to 2 cm
+ * above the claw tips, and the baton lay across the claws. With 40°, the stick passes under the
+ * paw, 1 cm or more from the skin, to the claw tips, and the curled claws close around it
+ * (`pnpm wind-grip conductor`). The turn also brings the paw near the line of the forearm in the
+ * beat: the paw bent 41° to 59° toward the palm from the forearm with the stick in the plane of
+ * the palm.
  */
-const STICK_TO_PALM = 30 * MathUtils.DEG2RAD;
+const STICK_TO_PALM = 40 * MathUtils.DEG2RAD;
 
 /**
  * The direction of the stick of the baton in the bind pose, from the grip to the tip, in the
