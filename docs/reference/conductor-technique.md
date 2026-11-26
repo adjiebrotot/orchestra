@@ -132,7 +132,34 @@ sources. A fact with no mark comes from the text of the source.
 - "It is important to avoid angles between lower arm and baton", and to avoid "gripping the
   baton too tight or too loose" [17].
 - Max Rudolf holds the baton with the thumb and the first and second fingers, with the butt
-  against the palm (a search summary only) [10].
+  against the palm of the hand [10, quoted in 19]. The stick is then a longer part of the arm, and
+  its point is the focal point of the beat [19].
+- The textbooks give three grips [18].
+  - **The usual grip** (Bowles, Phillips, Labuta). The pad of the thumb and the first joint of
+    the first finger hold the stick. The heel of the baton rests lightly against the palm.
+    Source 20 gives the same grip at the point where the handle meets the shaft, with the other
+    fingers loosely around the handle.
+  - **The full hand** (McElheran, Bailey, after Pierre Monteux). The hand takes the baton as in a
+    handshake, and all fingers go around it. The thumb and the first finger do the work.
+  - **The straight grip** (Green, Demaree and Moses). The thumb stays curved. The heel of the
+    baton lies in the hollow at the base of the thumb, and the ring finger rests on the heel.
+    Source 21 gives the same grip.
+- The palm faces down [18, 20, 22]. Source 21 turns the hand 45° from the level. A palm that
+  faces to the side, as a hand with a sword, is a fault [20].
+- The handle is in the closed hand. Its end touches the palm lightly, at the middle of the palm
+  [22] or at the base of the thumb [21]. Leonard Bernstein held the handle in the palm [23]. A
+  handle is 5 cm to 6.5 cm long and about 2 cm wide [24].
+- The stick comes out of the front of the closed hand, between the thumb and the first finger.
+  The figures "Good baton grip" of source 17 show a loose fist with the knuckles up, and the
+  handle is out of view in the hand.
+- The baton points forward on the line of the forearm (Green [18], [17]), or a little to the
+  left, with the tip at the middle line of the body (Phillips [18], [21], [22]). It is about
+  level [20, 22]. A tip far to the left and a tip that points up are faults [17, 20].
+- The grip is firm and not tight. A tight grip locks the wrist [20, 22]. With only two points of
+  contact, the baton can pivot a little in the hand (Hunsberger and Ernst [18]).
+- The wrist bends a little in the beat. A wrist that does not bend and a wrist that bends too
+  freely are faults [20]. Loose fingers that move on the handle are a fault too [20], so the
+  fingers keep their places on the baton (derived).
 - No source of section 9 gives the hold of the baton with the arms down. The hand keeps the grip
   of the play, because the baton does not move in the hand (derived).
 
@@ -267,7 +294,8 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
 ## 9. Sources
 
 All sources opened on 2026-11-10, except the search summaries 10 and 11 and the abstract 12.
-Sources 13, 14, and 15 opened on 2026-11-12, and sources 16 and 17 on 2026-11-13.
+Sources 13, 14, and 15 opened on 2026-11-12, and sources 16 and 17 on 2026-11-13. Sources 18
+to 24 opened on 2026-11-26.
 
 1. ConductIT. "1.7 Workbook Exercises." Module 1, Technique.
    https://mooc.conductit.eu/module-1-technique/1-7-workbook-exercises/
@@ -307,3 +335,19 @@ Sources 13, 14, and 15 opened on 2026-11-12, and sources 16 and 17 on 2026-11-13
     https://www.musinsociety.com/index.php/en/technique/46-orchestral-conducting-masterclass-the-baton.html
 17. ConductIT. "1.3 Baton." Module 1, Technique.
     https://mooc.conductit.eu/module-1-technique/1-3-baton/
+18. S. Hanna-Weir. "Developing a Personal Pedagogy of Conducting." DMA dissertation, University
+    of Maryland, 2013, pp. 35 to 41. It compares the grips of the textbooks of Bowles, Phillips,
+    Labuta, McElheran, Bailey, Green, Demaree and Moses, and Hunsberger and Ernst.
+    https://drum.lib.umd.edu/bitstream/handle/1903/14085/HannaWeir_umd_0117E_14176.pdf
+19. R. Holden. In J. A. Bowen (ed.), The Cambridge Companion to Conducting. Cambridge University
+    Press, 2003, pp. 3 to 4. https://assets.cambridge.org/97805218/21087/sample/9780521821087ws.pdf
+20. A. Kotsonis. "The Baton." Chapter 4 of L. M. Mann (ed.), Music in Motion: A Conductor's Guide
+    to Musical Communication, 2024. https://pressbooks.pub/musicinmotion/chapter/chapter-4-the-baton/
+21. The Arts Unit, NSW Department of Education. "The craft of conducting, the basics. Video 2:
+    Ups and downs, levers and use of space." 2021.
+    https://sites.google.com/education.nsw.gov.au/tau-ct-craft-conducting-basics/video-2-ups-and-downs-levers-and-use-of-space
+22. B. Gale. "The Baton." The Concert Band, 2010-01-15.
+    https://www.theconcertband.com/index.php/educational-resources/conducting/the-baton
+23. WRTI. "10 Fun Facts About Conductors' Batons." 2018-08-15.
+    https://www.wrti.org/arts-desk/2018-08-15/10-fun-facts-about-conductors-batons
+24. C. Blount. "Handle Shapes." Custom Batons. https://chris-blount.squarespace.com/handle-shapes
