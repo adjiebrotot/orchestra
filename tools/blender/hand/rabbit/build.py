@@ -59,6 +59,23 @@ from build_lib import (  # noqa: E402
 P = mc.P
 
 
+def turn_source(body):
+    """Turns the whole source rigidly about the up axis of the body by `sourceTurn.angle` degrees
+    (+x toward +z), then moves it along x by `sourceTurn.shift` units, so that the two sides are
+    mirror images: the FBX faces 2.1 degrees to its right. No form changes."""
+    rule = P.get('sourceTurn')
+    if not rule:
+        return
+    me = body.data
+    S = body_points(me)
+    a = np.radians(rule['angle'])
+    T = S.copy()
+    T[:, 0] = np.cos(a) * S[:, 0] + np.sin(a) * S[:, 2] + rule['shift']
+    T[:, 2] = -np.sin(a) * S[:, 0] + np.cos(a) * S[:, 2]
+    set_body_points(me, T)
+    log(f'source turn {rule["angle"]} deg, shift {rule["shift"]}')
+
+
 def point_edits(body):
     me = body.data
     S = body_points(me)
@@ -578,7 +595,12 @@ def lids(body):
     bm.to_mesh(me)
     bm.free()
     me.update()
-    ids = [v.index for v in me.vertices][-len(new_verts) :]
+    # BMesh can give a new vertex the slot of a deleted ball vertex, so the lid vertices are the
+    # vertices of the lid faces, and not the last vertices.
+    flags = np.zeros(len(me.polygons), bool)
+    me.attributes['lid'].data.foreach_get('value', flags)
+    ids = sorted({v for p in me.polygons if flags[p.index] for v in p.vertices})
+    assert len(ids) == len(new_verts), (len(ids), len(new_verts))
     for i in ids:
         sa.set_weight_row(body, i, {'head': 1.0})
     rig = body.parent
@@ -597,6 +619,7 @@ def main():
     body = sa.import_source(os.path.join(ROOT, CONFIG['source']), CONFIG['weld'])
     body.data.polygons.foreach_set('use_smooth', [False] * len(body.data.polygons))
     log('import', len(body.data.vertices), 'vertices', len(body.data.polygons), 'faces')
+    turn_source(body)
     subdivide(body)
     turn_paws(body)
     point_edits(body)

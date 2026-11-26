@@ -1,6 +1,6 @@
 {
   "source": "assets/models/rabbit/tripo-p2/rabbit.fbx",
-  "sourceNote": "The fourth Tripo P2 rabbit mesh with its quads (assets/models/rabbit/README.md). The hand rig assets/models/rabbit/tripo-hand/rabbit.blend starts from it in headless Blender with the calls of tools/blender/body_armature.py (design 4.4, \"Hand rig\").",
+  "sourceNote": "The fifth Tripo P2 rabbit mesh with its quads (assets/models/rabbit/README.md). The hand rig assets/models/rabbit/tripo-hand/rabbit.blend starts from it in headless Blender with the calls of tools/blender/body_armature.py (design 4.4, \"Hand rig\").",
   "name": "Rabbit",
   "weld": 1e-05,
   "joints": {
@@ -24,7 +24,7 @@
     "hips": {
       "head": [
         0.0,
-        0.31,
+        0.3,
         0.0
       ],
       "tail": "spine"
@@ -32,7 +32,7 @@
     "spine": {
       "head": [
         0.0,
-        0.38,
+        0.36,
         0.01
       ],
       "tail": "spine1"
@@ -40,23 +40,23 @@
     "spine1": {
       "head": [
         0.0,
-        0.45,
-        0.02
+        0.42,
+        0.015
       ],
       "tail": "chest"
     },
     "chest": {
       "head": [
         0.0,
-        0.52,
-        0.015
+        0.485,
+        0.012
       ],
       "tail": "neck"
     },
     "neck": {
       "head": [
         0.0,
-        0.595,
+        0.57,
         0.0
       ],
       "tail": "head"
@@ -64,96 +64,96 @@
     "head": {
       "head": [
         0.0,
-        0.625,
+        0.598,
         0.0
       ],
       "tail": [
         0.0,
-        0.81,
+        0.785,
         0.0
       ]
     },
     "ear_L": {
       "head": [
         0.045,
-        0.805,
-        -0.015
+        0.79,
+        -0.035
       ],
       "tail": [
-        0.097,
+        0.098,
         1.0,
-        -0.025
+        -0.081
       ]
     },
     "clavicle_L": {
       "head": [
         0.015,
-        0.567,
-        0.01
+        0.529,
+        0.004
       ],
       "tail": "upper_arm_L"
     },
     "upper_arm_L": {
       "head": [
         0.07,
-        0.566,
-        0.023
+        0.528,
+        0.004
       ],
       "tail": "forearm_L",
       "roll": "palm"
     },
     "forearm_L": {
       "head": [
-        0.179502,
-        0.562371,
-        0.029558
+        0.165402,
+        0.524534,
+        0.005282
       ],
       "tail": "forearm_twist_L",
       "roll": "palm"
     },
     "forearm_twist_L": {
       "head": [
-        0.240105,
-        0.562268,
-        0.034756
+        0.229427,
+        0.524213,
+        0.011164
       ],
       "tail": "hand_L",
       "roll": "palm"
     },
     "hand_L": {
       "head": [
-        0.300317,
-        0.56102,
-        0.045409
+        0.292952,
+        0.522904,
+        0.018014
       ],
       "tail": "fingers_L",
       "roll": "palm"
     },
     "fingers_L": {
       "head": [
-        0.334648,
-        0.56135,
-        0.042797
+        0.344635,
+        0.526883,
+        0.027418
       ],
       "tail": [
-        0.368093,
-        0.565407,
-        0.052947
+        0.379963,
+        0.531007,
+        0.034272
       ],
       "roll": "palm"
     },
     "thigh_L": {
       "head": [
-        0.06,
-        0.275,
-        0.01
+        0.062,
+        0.27,
+        0.012
       ],
       "tail": "shin_L"
     },
     "shin_L": {
       "head": [
-        0.062,
-        0.157,
+        0.063,
+        0.163,
         -0.01
       ],
       "tail": "foot_L"
@@ -161,8 +161,8 @@
     "foot_L": {
       "head": [
         0.066,
-        0.058,
-        -0.008
+        0.06,
+        -0.024
       ],
       "tail": "toes_L",
       "roll": [
@@ -173,14 +173,14 @@
     },
     "toes_L": {
       "head": [
-        0.075,
+        0.082,
         0.02,
-        0.06
+        0.055
       ],
       "tail": [
-        0.08,
+        0.085,
         0.01,
-        0.125
+        0.115
       ],
       "roll": [
         0,
@@ -191,13 +191,13 @@
     "tail": {
       "head": [
         0.0,
-        0.305,
+        0.276,
         -0.095
       ],
       "tail": [
         0.0,
-        0.305,
-        -0.145
+        0.276,
+        -0.15
       ],
       "roll": [
         0,
@@ -207,22 +207,22 @@
     },
     "fingers_R": {
       "head": [
-        -0.332773,
-        0.562029,
-        0.056839
+        -0.345223,
+        0.517111,
+        0.021189
       ],
       "tail": [
-        -0.367411,
-        0.555864,
-        0.057297
+        -0.380974,
+        0.511699,
+        0.023319
       ],
       "roll": "palm"
     }
   },
   "palm": [
     0.0,
-    -0.996,
-    0.087
+    -0.991,
+    0.135
   ],
   "bind": {
     "trunk": {
@@ -260,16 +260,16 @@
     "note": "legTurns gives the world turn of each left leg bone from the seated bind to the source: the thigh slopes 15 degrees down and 8 degrees out, and the shin leans 6 degrees forward of vertical, so that most of the thigh lies on the seat, and the foot turns 15 degrees with the heel up, the toes flat on the floor, so that the seat is higher (uv run --no-project --with numpy python -I tools/rig/leg_turns.py <config> 15 8 6 15).",
     "legTurns": {
       "thigh": [
-        0.665624,
-        0.025947,
-        -0.086526,
-        0.7408
+        0.678581,
+        0.024583,
+        -0.088717,
+        0.728733
       ],
       "shin": [
-        0.042222,
-        0.002112,
-        0.020093,
-        0.998904
+        0.119582,
+        0.001519,
+        0.014451,
+        0.992718
       ],
       "foot": [
         -0.130526,
@@ -293,25 +293,25 @@
     "eyeBox": [
       [
         0.0,
-        0.685,
-        0.055
+        0.673,
+        0.04
       ],
       [
-        0.065,
-        0.745,
-        0.105
+        0.072,
+        0.734,
+        0.101
       ]
     ],
     "noseBox": [
       [
         -0.025,
-        0.655,
-        0.125
+        0.64,
+        0.128
       ],
       [
         0.025,
-        0.7,
-        0.165
+        0.675,
+        0.16
       ]
     ],
     "nose": [
@@ -370,7 +370,7 @@
   "bodyNote": "The facts of the body (BODY_FACTS of tools/body-module.ts) beside the height: the crease angle 180, so that each corner takes the mean normal of the faces at its vertex, as the smooth shading of an FBX viewer shows the source, and a seat 1 cm deeper, so that the back keeps off the chair back.",
   "eyeSize": 0.206644,
   "eyeSizeNote": "The head height H of the body in units, as body-module measures it on the export, before the head size. The hand rig keeps the eyes of the mesh, so it places no pea eye.",
-  "metersPerUnit": 1.474394,
+  "metersPerUnit": 1.470069,
   "metersPerUnitNote": "The scale of the app: H (0.206644 units of the source form) is 0.304675 m. At this scale, the eyes of the seated rabbit are at the height of the eyes of the third Tripo rabbit (0.947 m, assets/models/rabbit/tripo-hand/rabbit.rig.glb at 931b150dd), so the seat search of each demo reads the old eye height (design 4.2). At the H of the third rabbit (0.2985 m), the seated eyes were 0.8 cm lower. The hand rig keeps the form of the source, so only the scale of the whole body sets H. The fact height of the armature is the shoulder joints at this scale.",
   "chairNote": "The seat of the rig in units of this body, as the property seat of the armature of tripo-hand/rabbit.blend holds it.",
   "texture": "assets/models/rabbit/tripo-p2/rabbit.fbm/rabbit_basecolor.jpg",

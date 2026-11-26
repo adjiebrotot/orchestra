@@ -58,13 +58,13 @@ STRANDS = {
 
 #: The pink skin of the source, which takes no strands: the share of a texel is a smoothstep of
 #: the Oklab chroma (C_RAMP) times 1 minus a smoothstep of the distance of the hue from H_MID
-#: (H_RAMP, in degrees). The skin of the source has the Oklab C 0.084 to 0.097 and h 37 to 48, and
-#: the cream fur C 0.053 to 0.055 and h 69 to 71.
-SKIN = {'C_RAMP': (0.065, 0.08), 'H_MID': 42.0, 'H_RAMP': (12.0, 20.0)}
+#: (H_RAMP, in degrees). The skin of the source has the Oklab C 0.073 to 0.090 and h 28 to 41, and
+#: the cream fur C 0.044 to 0.047 and h 70.
+SKIN = {'C_RAMP': (0.065, 0.08), 'H_MID': 36.0, 'H_RAMP': (12.0, 20.0)}
 
 #: The factor of the Oklab chroma of each fur texel (`fur_tone()`). The source paints the fur
-#: cream (C 0.055), and the turnaround sheet shows it white (C 0.014 to 0.021). With this factor,
-#: the fur of the map has the chroma of the sheet (0.019).
+#: cream (C 0.046), and the reference images show it white (C 0.009 to 0.020). With this factor,
+#: the fur of the map has the chroma 0.016.
 FUR_CHROMA = 0.35
 
 

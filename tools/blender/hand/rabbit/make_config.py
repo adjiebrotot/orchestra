@@ -22,27 +22,28 @@ import redits as ce  # noqa: E402
 P = json.load(open(os.path.join(HERE, 'params.json')))
 
 #: The joints of the source (body units and axes: 1 unit from the soles to the ear tips, the
-#: soles at y 0, +z forward, +x the left side), measured on sections of the mesh and its loops.
+#: soles at y 0, +z forward, +x the left side), measured on sections of the mesh and its loops
+#: after the source turn (sourceTurn of the params).
 SOURCE = {
     'root': ([0, 0, 0], [0, 0, 0.1]),
-    'hips': ([0, 0.31, 0.0], 'spine'),
-    'spine': ([0, 0.38, 0.01], 'spine1'),
-    'spine1': ([0, 0.45, 0.02], 'chest'),
-    'chest': ([0, 0.52, 0.015], 'neck'),
-    'neck': ([0, 0.595, 0.0], 'head'),
-    'head': ([0, 0.625, 0.0], [0, 0.81, 0.0]),
-    'ear_L': ([0.045, 0.805, -0.015], [0.097, 1.0, -0.025]),
-    'clavicle_L': ([0.015, 0.567, 0.01], 'upper_arm_L'),
-    'upper_arm_L': ([0.07, 0.566, 0.023], 'forearm_L'),
-    'forearm_L': ([0.158, 0.563, 0.028], 'forearm_twist_L'),
-    'forearm_twist_L': ([0.2065, 0.563, 0.032], 'hand_L'),
-    'hand_L': ([0.255, 0.562, 0.041], 'fingers_L'),
-    'fingers_L': ([0.287, 0.559, 0.052], [0.322, 0.556, 0.05]),
-    'thigh_L': P.get('hipJoint', ([0.06, 0.275, 0.01], 'shin_L')),
-    'shin_L': ([0.062, 0.157, -0.01], 'foot_L'),
-    'foot_L': ([0.066, 0.058, -0.008], 'toes_L'),
-    'toes_L': ([0.075, 0.02, 0.06], [0.08, 0.01, 0.125]),
-    'tail': ([0, 0.305, -0.095], [0, 0.305, -0.145]),
+    'hips': ([0, 0.30, 0.0], 'spine'),
+    'spine': ([0, 0.36, 0.01], 'spine1'),
+    'spine1': ([0, 0.42, 0.015], 'chest'),
+    'chest': ([0, 0.485, 0.012], 'neck'),
+    'neck': ([0, 0.57, 0.0], 'head'),
+    'head': ([0, 0.598, 0.0], [0, 0.785, 0.0]),
+    'ear_L': ([0.045, 0.79, -0.035], [0.098, 1.0, -0.081]),
+    'clavicle_L': ([0.015, 0.529, 0.004], 'upper_arm_L'),
+    'upper_arm_L': ([0.07, 0.528, 0.004], 'forearm_L'),
+    'forearm_L': ([0.145, 0.525, 0.004], 'forearm_twist_L'),
+    'forearm_twist_L': ([0.195, 0.525, 0.009], 'hand_L'),
+    'hand_L': ([0.245, 0.524, 0.015], 'fingers_L'),
+    'fingers_L': ([0.297, 0.52, 0.016], [0.333, 0.516, 0.016]),
+    'thigh_L': P.get('hipJoint', ([0.062, 0.27, 0.012], 'shin_L')),
+    'shin_L': ([0.063, 0.163, -0.01], 'foot_L'),
+    'foot_L': ([0.066, 0.06, -0.024], 'toes_L'),
+    'toes_L': ([0.082, 0.02, 0.055], [0.085, 0.01, 0.115]),
+    'tail': ([0, 0.276, -0.095], [0, 0.276, -0.15]),
 }
 ROLLS = {
     'root': [0, 1, 0],
@@ -105,7 +106,7 @@ def main():
         joints.pop('fingers_R')
     cfg['joints'] = joints
     cfg['sourceNote'] = (
-        'The fourth Tripo P2 rabbit mesh with its quads (assets/models/rabbit/README.md). The hand rig '
+        'The fifth Tripo P2 rabbit mesh with its quads (assets/models/rabbit/README.md). The hand rig '
         'assets/models/rabbit/tripo-hand/rabbit.blend starts from it in headless Blender with the calls '
         'of tools/blender/body_armature.py (design 4.4, "Hand rig").'
     )

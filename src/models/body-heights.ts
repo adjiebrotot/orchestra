@@ -23,7 +23,7 @@ export const BODY_HEIGHTS = {
   penguin: { headHeight: 0.217538, seatHeight: 0.041045 },
   pig: { headHeight: 0.411694, seatHeight: 0.125656 },
   'polar-bear': { headHeight: 0.422794, seatHeight: 0.267538 },
-  rabbit: { headHeight: 0.304675, seatHeight: 0.228945 },
+  rabbit: { headHeight: 0.304499, seatHeight: 0.201024 },
   rhino: { headHeight: 0.492665, seatHeight: 0.295958 },
   wolf: { headHeight: 0.369244, seatHeight: 0.276308 },
 } as const satisfies Readonly<Record<string, Pick<Body, 'headHeight' | 'seatHeight'>>>;
