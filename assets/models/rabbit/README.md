@@ -38,7 +38,8 @@ arms 1.28 times longer than the arms of the source (the point edit `armStretch`)
 | `tripo-hand/rabbit.blend` | Made in headless Blender 5.2 from `tripo-p2/rabbit.fbx` (below). License as the FBX file | `pnpm hand-chain rabbit` |
 | `tripo-hand/rabbit.rig.glb` | Export of `tripo-hand/rabbit.blend`. License as the FBX file | `pnpm rig-export rabbit --blend assets/models/rabbit/tripo-hand/rabbit.blend --out assets/models/rabbit/tripo-hand/rabbit.rig.glb` |
 | `tripo-hand/rabbit.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/rabbit-color.webp`, `tripo-hand/rabbit-normal.webp` | Web copies of the color map and the normal map of the FBX ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rabbit-maps.py` |
+| `tripo-hand/rabbit-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/blender/band_faces.py`) | `pnpm hand-chain rabbit` |
+| `tripo-hand/rabbit-color.webp`, `tripo-hand/rabbit-normal.webp` | Web copies of the color map and the normal map of the FBX, with fur strands and the band fade ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rabbit-maps.py` |
 
 ### tripo-p2/rabbit.fbx
 
@@ -126,8 +127,11 @@ of the rig, the seat, or the look:
 - **Paws turned.** Each vertex past the arm ring at x 0.2034 turns rigidly about the rest forearm
   axis by whole ring steps of 27.7 degrees (360 / 13): -221.5 degrees on the left (-8 steps) and
   27.7 degrees on the right (1 step), 261 vertices on each side. New quads join the two rings of
-  the strip x 0.2034 to 0.2135 with the same step offset, and they take the planar UVs of the
-  clean fur patch at UV (0.7275, 0.6396) ("Arm twist").
+  the strip x 0.2034 to 0.2135 with the same step offset ("Arm twist"). The 26 new quads keep the
+  UVs of the old band, and the chain writes them to `tripo-hand/rabbit-bands.json` (`bandFade`).
+  Both maps paint their texels as a fade from the forearm fur to the turned paw fur
+  (`tools/band_fade.py`). Reason: with the planar UVs of one clean fur patch, each quad showed
+  the same fur piece, and the band read as a ring of tiles around the wrist.
 - **Arm stretch.** The point edit `armStretch` of `redits.py` (`{"kind": "armStretch", "k": 1.28,
   "ramp": 0.01, "reach": [0.05, 0.07]}`): each arm point moves along the line from the shoulder
   joint to the wrist joint, so that the upper arm and the forearm grow by 1.28. The paw past the
@@ -256,7 +260,8 @@ source maps, as `tools/mouse-maps.py`:
   white (C 0.009 to 0.020). Then the fur takes the strands of `tools/fox-maps.py` (`STRANDS`: the
   RMS tilt 0.03, the luma factor 0.08, and the half length 11 texels). The pink skin (Oklab C
   0.073 to 0.090, h 28 to 41, `SKIN` with the hue middle 36) and the eyeballs keep their color
-  and take no strands. WebP quality 60, method 6 (Pillow 13.0.0).
+  and take no strands. Then the 12,886 texels of the band faces take the band fade. WebP quality
+  60, method 6 (Pillow 13.0.0).
 - The normal map: each x, y tilt of the normal map of the FBX limited to 0.2 (0.53 % of the
   texels), a box scale to 1024 pixels, the slopes of the strands added, the tilts times 4
   (`NORMAL_MAP_GAIN` of `src/scene/fur.ts`) in red and green, 255 in blue, and `cwebp -q 60

@@ -197,11 +197,8 @@
   "path": "assets/models/rabbit/tripo-hand/rabbit-color.webp"
  },
  "smooth": false,
- "bandPatch": {
-  "uv": [
-   0.7275,
-   0.6396
-  ]
+ "bandFade": {
+  "path": "assets/models/rabbit/tripo-hand/rabbit-bands.json"
  },
  "hipJoint": [
   [
