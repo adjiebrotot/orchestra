@@ -82,9 +82,9 @@ const BODY_LOOPS = 2;
  * - The beaver: 23 open loops, the cuts to the two upper arms, the 19 open loops of the Tripo
  *   beaver (the 2 eye sockets, the top of the teeth, and the 16 whisker strips), and the edges of
  *   the 2 lids.
- * - The bear: 10 open loops, the cuts to the two upper arms, the 6 open loops of the Tripo bear
- *   (the 2 eye sockets, the open rims of the 2 eyeballs, a slit at the left corner of the mouth,
- *   and a slit across the tail), and the edges of the 2 lids.
+ * - The bear: 8 open loops, the cuts to the two upper arms, the 2 open loops of the Tripo bear (a
+ *   hole of 5 edges at the front of the mouth, and the root of the tail ball), the open backs of
+ *   the 2 eyeballs, and the edges of the 2 lids.
  * - The cat: 20 open loops, the cuts to the two upper arms and 18 open loops of the fourth Tripo
  *   cat and of its eyes and lids.
  * - The deer: 6 open loops, the cuts to the two upper arms, the open backs of the 2 eyeballs of
@@ -119,7 +119,7 @@ const BODY_LOOPS = 2;
 const TRIPO_BODY_LOOPS: ReadonlyMap<string, number> = new Map([
   ['badger', 7],
   ['polar-bear', 16],
-  ['bear', 10],
+  ['bear', 8],
   ['beaver', 23],
   ['cat', 20],
   ['deer', 6],

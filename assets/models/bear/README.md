@@ -21,16 +21,18 @@ src/models/bodies/bear.ts     body of the app
 gives the files, their sources, their licenses, and their checksums.
 
 The older Tripo bear, made by hand in a live Blender, is at commit `d5d8ab2c3`, with the sections
-of this file about it. The files of the route of `pnpm rig-mesh` are at commit `cbc8db5e4`.
+of this file about it. The files of the route of `pnpm rig-mesh` are at commit `cbc8db5e4`. The
+hand rig of the older Tripo P2 source of this chain is at commit `d3da2b5b7`.
 
 ## Tripo hand rig
 
 `tripo-hand/` holds the body of the app: a hand rig of the Tripo P2 mesh `tripo-p2/bear.fbx`,
 made by one build script in a headless Blender 5.2, by the route of the Tripo badger
 (`../badger/README.md`). The source FBX is the target of the look: the body keeps the form, the
-eye paint, the eyes, the claws, the round belly, and the tail bump of the source, with a crease
-angle of 180°. The edits are a scale to the eye height of the older bear, smaller front paws, a
-paw turn, a small move of the upper lids, and a lower lightness of the color map. The arms and
+eye paint, the eyes, the brows, the claws, the round belly, and the tail ball of the source, with
+a crease angle of 180°. The edits are a scale to the eye height of the older bear, smaller front
+paws, a paw turn, closed holes in the eyeballs, a small move of the upper lids, and a lower
+lightness of the color map. The arms and
 the legs keep the length of the source, with no cut and no split from the trunk. The `ANIMALS`
 entry of the bear in `tools/body-module.ts` points to `tripo-hand/bear.rig.glb`.
 
@@ -76,82 +78,83 @@ path in this folder (`sourceTexture` of the params), so the FBX needs no new pat
 ### tripo-hand/bear.blend
 
 The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blender/hand/bear/`
-(`build.py`, `make_config.py`, `params.json`, `base-config.json`, `redits.py`, `rimport.py`,
-`rings.py`, `tail.py`), and `pnpm hand-chain bear` runs it. Its scripts are those of the Tripo
-badger with the changes below. `make_config.py` writes `tools/mesh-rigs/simple/bear-tripo.json`:
-the joints of the source, mapped by the point edits.
+(`build.py`, `make_config.py`, `params.json`, `base-config.json`, `redits.py`), and
+`pnpm hand-chain bear` runs it. Its scripts are those of the Tripo badger with the changes below.
+`make_config.py` writes `tools/mesh-rigs/simple/bear-tripo.json`: the joints of the source,
+mapped by the point edits.
 
 | Item | Value |
 |---|---|
-| Size | 372,325 bytes (each run writes other bytes) |
-| SHA-256 | `a1b3ae46bbe840f3105de08ff8eb8aa1c59ba719feeede92a8d9f7b033744d9a` |
+| Size | 526,482 bytes (each run writes other bytes) |
+| SHA-256 | `19c66560f9eb98b2d8b6f07cc21826effa9935f5f1511cd6e5c9d33ba8ebb8d5` |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the top of the ears, the soles at z = 0, the bear faces -y, and +x is its left side. No object has a transform |
-| Mesh | One object `bear`: 3,477 vertices and 3,716 faces (3,048 quads and 668 triangles, 6,764 triangles), flat faces, and the surface of `sa.add_surface()`. No face is gloss: the nose takes the slot `fur` and the color map. The 92 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/bear/tripo-hand/bear-color.webp`) |
+| Mesh | One object `bear`: 5,611 vertices and 5,914 faces (5,141 quads and 773 triangles, 11,055 triangles), flat faces, and the surface of `sa.add_surface()`. No face is gloss: the nose takes the slot `fur` and the color map. The 266 faces of the two eyeballs have the face attribute `eye`, and the 312 faces of the two lids the face attribute `lid`. The UV map of the FBX, and the property `texture` (`assets/models/bear/tripo-hand/bear-color.webp`) |
 | Armature | `bear_rig`: the 30 body bones and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the standing bind of the older bear: no leg turn, no trunk recline, straight arms, and no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
-| Facts | `height` 1.121989 (the shoulder joints at y 0.669, 1.677114 m for each unit), `crease` 180, and the cue facts `cueHeadLeft` 35, `cueHeadRight` 30, and `cueLift` 12 of the older bear (design 5.4, `rigFacts` of the params) |
+| Facts | `height` 1.118547 (the shoulder joints at y 0.669, 1.671968 m for each unit), `crease` 180, and the cue facts `cueHeadLeft` 35, `cueHeadRight` 30, and `cueLift` 12 of the older bear (design 5.4, `rigFacts` of the params) |
 | Eyes | The eyeballs of the source, with the finish `eye` and the eye light, and a blink lid on each. No eye objects, so the app adds no bead eyes |
 
-**Scale.** The eyes of the standing bear (the middles of the eyeballs) stand 1.481005 m high, as
-on the older bear (1.481006 m), so that the seats and the camera framing do not move (design 4.2).
-H goes from 0.357761 m to 0.346565 m, the crown from 1.659 m to 1.677 m. The baton, the
-conductor stand, and the podium keep their sizes in meters. The feet stand on the podium (1.05 m
-wide), at most 0.35 m from its middle.
+**Scale.** The eyes of the standing bear (the middles of the eyeballs, y 0.885786) stand 1.481006 m
+high, as on the older bear, so that the seats and the camera framing do not move (design 4.2). H
+goes from 0.346565 m to 0.339713 m, the crown from 1.677 m to 1.672 m. The baton, the conductor
+stand, and the podium keep their sizes in meters. The feet stand on the podium (1.05 m wide), at
+most 0.373 m from its middle.
 
 The edits, in the order of the build (`sa` is `tools/blender/body_armature.py`, x is the x of the
 left side):
 
 - **Import.** `sa.import_source('assets/models/bear/tripo-p2/bear.fbx', 1e-5)`. No vertex merges,
   and each face is flat.
-- **Holes.** `fill_holes()` of the polar bear chain closes each open loop of 4 edges or fewer with
-  one quad (`holes` of the params): 7 holes. Each new corner takes the UV of a face of its vertex.
-- **No rings.** Only a few arm loops of the source are closed (14 vertices at x 0.201, 0.244,
-  0.336, and 0.368, and at x 0.295 on the right arm only), the elbow region has poles and two
-  triangles on the inner side, and the legs have no closed loop. No band is split. A split of the
-  clean band from x 0.241 to 0.270 (`seed_rings()`) gave more folds of the bent elbow (right p95
-  21 against 16).
-- **Folds.** `fold_relax()` with the rule of the beaver: 3 fold triangles become 0 in 2 rounds. 9
-  vertices move, at most 0.0094 units.
-- **Paw turn.** Each paw past the closed loop at x 0.336 turns rigidly about the rest forearm axis
-  by whole steps of the loop of 14 edges (25.7°): -77.1° on the left (3 steps) and 51.4° on the
-  right (2 steps), 305 vertices on each side. The band to the loop at x 0.368 goes, new quads
-  join the two loops with the step offset, and the turned loop takes the form of the loop before
-  the turn, with a fade over 0.03 units (`turnFit`). The palm hint turns with the paw. Reason:
-  with no turn, the paws of the conductor twisted -78° (left) and 55° (right) on their forearms in
-  the play (`pnpm hold-fit conductor`), and now 0° and 4°. The loop at x 0.336 does not turn. It
-  is slanted, so 6 of its 14 vertices lie past its mean along the forearm axis. When they turned
-  with the paw, the quads before the loop sheared into a pinched, kinked wrist with a fan of
-  stretched fur: 5 faces on the left and 6 on the right had UV scale ratios of 2.6 to 4.2, against
-  about 1.15 on the faces around them.
-- **Band fade.** The 28 new quads keep the UVs of the old band, and the chain writes them to
-  `tripo-hand/bear-bands.json` (`bandFade` of the params). Both maps paint their texels as a fade
-  from the forearm fur at the loop at x 0.336 to the turned paw fur at the loop at x 0.368
-  (`tools/band_fade.py`). Reason: the paw turned with its UVs, so the paw showed the fur of
-  another side of the map, and a ring line with a step of tone showed around each forearm, as
-  the cuff of a glove. A planar patch of one clean fur piece (`bandPatch`) showed the same piece
-  on each quad and a line at both loops.
+- **Discs.** `drop_small()` removes each loose part of fewer than 20 vertices (`dropSmall`): the
+  two discs on the eyeballs, 21 vertices. They lie on the ball surface and paint iris brown, so
+  they flicker against the ball.
+- **Holes.** `fill_holes()` closes each open loop of the body of 4 edges or fewer (`holes`): the 2
+  slits of 3 edges at the mouth. It also closes each open loop of a loose part of 10 edges or
+  fewer (`ballHoles`): the hole in the iris of each eyeball, with 8 triangles. Each new corner
+  takes the UV of a face of its vertex. The hole of 5 edges at the front of the mouth and the root
+  of the tail ball stay open.
+- **No rings.** The closed arm rings of the source have 17 vertices (x 0.3032, 0.3375, and 0.3633
+  on the left, and x 0.2111, 0.3064, 0.3397, and 0.3646 on the right). Between the shoulder and x
+  0.30, the left arm has triangles and poles. No band is split, because the arm gate passes with
+  no ring.
+- **Folds.** `fold_relax()` with the rule of the beaver and a box that keeps its folds
+  (`foldRelax.keep`: x ±0.08, y 0.78 to 0.84, z 0.08 to 0.2): 9 fold triangles become 0 in 3
+  rounds. 33 vertices move, at most 0.003 units. Reason: the deep mouth line of the source has 56
+  fold triangles, and the relax moved the lips by up to 0.02 units.
+- **Paw turn.** Each paw past the closed ring at x 0.3375 (left) or 0.3397 (right) turns rigidly
+  about the rest forearm axis by whole steps of the ring of 17 edges (21.2°): -84.7° on the left
+  (-4 steps) and 84.7° on the right (4 steps), 519 vertices on each side. `turnRings` (0.3386,
+  0.364) lies within 0.003 units of the rings of both sides. The band to the next ring goes, 17
+  new quads on each side join the two rings with the step offset, and the turned ring takes the
+  form of the ring before the turn, with a fade over 0.03 units (`turnFit`). The palm hint turns
+  with the paw. Reason: with no turn, `pnpm hold-fit conductor` gave a paw twist of -92° (left)
+  and 84° (right) on the forearms in the play. The near ring does not turn, because it is slanted.
+- **Band fade.** The 34 new quads keep the UVs of the old band, and the chain writes them to
+  `tripo-hand/bear-bands.json` (`bandFade`). Both maps paint their texels as a fade from the
+  forearm fur to the turned paw fur (`tools/band_fade.py`).
 - **Surface.** `sa.add_surface(bear, 'bear', <base color>, eye_fans=False,
-  config=<bear-tripo.json>)`. The 51 gloss faces of the nose box go back to the slot `fur`
-  (`nose_trim()`), so that the nose takes the color map with its painted nostrils.
-- **Eyes.** The eyeballs are the two loose parts of 41 vertices in the eye box. Their 92 faces take
-  the face attribute `eye`.
+  config=<bear-tripo.json>)`. The 207 gloss faces of the nose box go back to the slot `fur`, so
+  that the nose takes the color map with its painted nostrils.
+- **Eyes.** The eyeballs are the two loose parts of 100 to 140 vertices in the eye box (`eyeVerts`,
+  and `smallPart` 200 so that they count as loose parts). Their 266 faces take the face attribute
+  `eye`.
 - **Armature.** The joints of the source, on sections of the mesh: the arm axis at y 0.669 to
-  0.663, from z 0.01 at the shoulder to z 0.106 at the wrist (the arm points 27° forward). The
-  shoulder at x 0.165 (the arm leaves the trunk at x 0.205), the elbow at x 0.265, the wrist at x
-  0.355 where the paw widens, the knuckles at x 0.42, and the tip at x 0.475. The hip at (0.112,
-  0.23, -0.005), the knee at (0.118, 0.13, -0.014), the ankle at (0.12, 0.06, -0.03), and the toes
-  from (0.125, 0.025, 0.07) to (0.13, 0.012, 0.135): the thigh leans 6°, so that its frame in the
-  frame of the hips stays exact. The tail bone from (0, 0.29, -0.17) to (0, 0.28, -0.235). The palm
-  is the true palm of the source, the mean normal of the paw faces that face down (x from 0.37),
-  (0.129, -0.99, -0.058), turned with the paw.
+  0.662, from z -0.014 at the shoulder to z 0.121 at the wrist (the arm points 36° forward). The
+  shoulder at x 0.165 (the arm leaves the trunk at x 0.205), the elbow at x 0.27, the wrist at x
+  0.355 between the closed rings, the knuckles at x 0.42, and the tip at x 0.478. The hip at
+  (0.12, 0.23, -0.003), the knee at (0.127, 0.13, -0.016), the ankle at (0.134, 0.06, -0.036), and
+  the toes from (0.138, 0.025, 0.078) to (0.143, 0.012, 0.15). The spine bones lie at 0.35 of the
+  depth from the back, the head from (0, 0.78, -0.045) to (0, 0.97, -0.035), and the ears at
+  (0.088, 0.94, -0.078) at the back of the head. The tail bone goes from (0, 0.30, -0.18) to (0,
+  0.295, -0.262) through the tail ball. The palm is the mean normal of the paw faces with a
+  normal y below -0.5 (x from 0.37), (0.161, -0.987, -0.001), turned with the paw.
 - **Paw size.** After the automatic weights, the point edit `paw` makes each front paw past the
   wrist joint 0.75 times as long, 0.8 times as wide, and 0.9 times as thick, with a ramp of 0.025
-  units: 305 vertices on each side, at most 0.034 units. The tip goes from x 0.467 to x 0.439.
-  Reason: the paws of the source were 0.68 H long from the wrist joint, against 0.35 to 0.50 H on
-  the polar bear, the wolf, the panda, the badger, and the rabbit. They are now 0.47 H long.
+  units: 525 vertices on each side, at most 0.041 units. The tip goes from x 0.476 to x 0.445.
+  From the wrist joint along the forearm, the paws were 0.79 H long, and they are now 0.60 H long.
+  The older source had 0.65 H and 0.49 H by the same measure.
 - **Upper lids.** `lower_lids()` turns the skin of each upper lid down by 5° about the middle of the
-  ball (`lidLower`: psi 12° to 60°, reach 1.15 to 1.6 ball radii, lam 20° to 35°): 54 vertices on
-  each side, at most 0.004 units. Reason: a full ring of white around the iris read startled, and
-  the sheet shows the upper lid over the top of the iris.
+  ball (`lidLower`: psi 12° to 60°, reach 1.15 to 1.6 ball radii, lam 20° to 35°): 29 vertices on
+  the left and 23 on the right, at most 0.0019 units.
 - **Seat.** The bear stands on the podium, so the app does not read the seat. The seat is the
   crotch between the legs (half width 0.02, front 0.03, back -0.06), inside the inner sides of the
   legs.
@@ -161,57 +164,61 @@ The weights, in the rest pose:
 1. Automatic Weights, then Limit Total 4 and Normalize All, on a copy of the mesh with no loose
    part.
 2. Arm rows: each vertex of a side with |x| from 0.165, within 0.085 units of the line of the rest
-   arm, takes one exact row (`sa.set_weight_row()`): a clavicle share from 0.4 at x 0.165 to 0 at x
-   0.22, an elbow helper share that grows from 0 at x 0.22 to 1 at the elbow joint (x 0.265) and
-   falls to 0 at x 0.31, and the rest on the 4 roll segments. Reason: the arm radius at the elbow
-   is about 0.066 units, and the closed loops of the source stand at x 0.201, 0.244, and 0.295
-   only. With a helper ramp from x 0.232, the front vertex of the loop at x 0.244 had a bend share
-   of 0, so the inner elbow faces of the bent baton arm turned over. The ramp from x 0.22 gives
-   that vertex a share of the bend.
-3. Wrist rows and knuckle rows as on the badger: the bend share of the paw grows in 12 equal steps
-   of 0.004 from 0.03 units before the head of `hand_<side>`, and the fingers share in 12 equal
-   steps of 0.0035 from 0.02 units before the head of `fingers_<side>`.
+   arm, takes one exact row (`sa.set_weight_row()`): a clavicle share of 0.6 at x 0.165, 0.4 at
+   0.18, 0.2 at 0.195, 0.06 at 0.21, and 0 from 0.22, an elbow helper share that grows from 0 at x
+   0.22 to 1 at the elbow joint (x 0.27) and falls to 0 at x 0.325, and the rest on the 4 roll
+   segments. The place of a vertex in these rows fades from its |x| to its place along the rest
+   arm by a smoothstep from x 0.19 to 0.24 (`rows.axial`, `arm_place()` of the chain). Reason: a
+   ring square to the arm spans 0.07 units of x. With rows by x, the arm gate on `mozart-k525`
+   gave folds p95 of 7 (left) and 14 (right) and a stretch p95 of 0.40 and 0.41, and with the
+   place along the arm 4 and 7, and 0.25 and 0.30. With the clavicle share of 0.4 of the older bear, the left upper arm went 3.2
+   cm into the arm root in the play of `mozart-k525`, and now 1.9 cm. With the elbow at x 0.265,
+   the right forearm went 1.8 cm into the chest in `brahms-2` at 305.38 s (limit 1.5 cm), and now
+   0.7 cm.
+3. Wrist rows as on the badger: the bend share of the paw grows in 12 equal steps of 0.004 from
+   0.03 units before the head of `hand_<side>`. Knuckle rows: the fingers share grows in 14 equal
+   steps of 0.006 from 0.03 units before the head of `fingers_<side>`. Reason: with the knuckle
+   rows of the older bear (12 steps of 0.0035 from 0.02 units before), 16 thin faces of the knuckle
+   crease of the baton paw (smallest corners 3.6° to 9.5°) folded in each sample, and now none.
 4. Ear rows: a plane through the ear base, from (0.05, 0.958) at the inner side to (0.137, 0.925)
-   at the outer side, splits the head and each ear (`earPlane`): 166 ear vertices, 22 base
-   vertices.
+   at the outer side, splits the head and each ear (`earPlane`): 233 ear vertices, 62 base
+   vertices. The plane has no z part, so it also holds for the ears at the back of the head.
 5. Throat rows (`throat_rows()`): each vertex at y 0.77 to 0.86 and z above 0 with a head and neck
    share of at least 0.6 gives its clavicle and ear shares to the head and the neck, in the ratio of
-   its head and neck shares: 250 vertices, at most 0.32 moves. Reason: the skin under the muzzle
-   stayed behind in a large head turn, and its thin faces folded. The box starts at y 0.77, so that
-   the chin and H stay.
-6. The eyeballs and the lids take {`head` 1}. The tail bump keeps the automatic weights.
+   its head and neck shares: 455 vertices, at most 0.29 moves.
+6. Muzzle rows (`muzzle_rows()`): each vertex takes the share smoothstep(0.77, 0.80, y) times
+   smoothstep(0.06, 0.10, z) of the row {`head` 1} (`muzzleRows`): 1,150 vertices. Reason: bone heat
+   gave the muzzle neck shares up to the nose, and up to 19 thin faces of the mouth and the nose
+   sides folded in up to 74% of the lift samples of `mozart-k525`. Now none folds.
+7. The eyeballs and the lids take {`head` 1}. The tail ball keeps the automatic weights.
 
-**Lids.** A lid on each eye, as on the badger (`lids` of the params). Each eyeball is a cap: a ray
-from outside the head reaches its points within 16° of its axis. Each closed lid spans psi from
--36° to 34° and lam from -24° to 36° in 12 steps each, at 1.07 times the ball radius, with a lower
-strip at 1.03 times the radius. The open lid lies 110° up. 2 points of each open lid move onto the
-plane x = ±0.003 (`lidClear`), so that each lid stays on its own side of the middle plane. In 21
-steps of the blink, no point of the side edges or of the back edge leaves the head.
+**Lids.** A lid on each eye, as on the badger (`lids` of the params). Each eyeball is a full sphere
+of radius 0.0196 units through the closed skin of the head. The skin hugs the ball at 1.02 to 1.10
+ball radii in a band of 10° to 20° around the open part, so each lid edge lies where the skin is at
+least 1.16 radii from the middle of the ball. Each closed lid spans psi from -60° to 70° and lam
+from -50° to 80° (the inner side first) in 12 steps each, at 1.07 times the ball radius, with a
+lower strip at 1.03 times the radius. The open lid lies 130° up. The 44 back ball faces with each
+corner more than 135° from the open eye go. In 21 steps of the blink, no point of the side edges
+or of the back edge leaves the head. The lid faces take the fur patch at UV (0.5, 0.5) at 0.68 UV
+for each unit (median sRGB 159, 82, 28, p5 139, 67, 20, p95 165, 87, 33).
 
 ### Maps
 
 `tools/bear-maps.py` writes both maps, as `tools/badger-maps.py` does: the color map of the source
 at 2048 pixels, with the soft fur strands of `strands()` of `tools/fur_maps.py` (tilt 0.03, luma
 0.08, half length 11 texels: a luma step along the strands), and the normal map of the source with
-the limit 0.2, at 1024 pixels, with the slope of the same strands. The source normal map is smooth:
-its median tilt at 1024 pixels is 0.020, against 0.026 on the cat and 0.024 on the wolf.
+the limit 0.2, at 1024 pixels, with the slope of the same strands. 0.37% of the source tilts reach
+the limit.
 
 Each texel of the color map, except the eyeballs, takes 0.87 times its Oklab lightness
-(`LIGHTNESS`). The chroma and the hue stay. In the hall view with no fill light (`close-views play
---demo mozart-k525 --time 12`, the camera `back` behind the conductor, the box x 0.40 to 0.56 and
-y 0.42 to 0.62 of the frame), the median Oklab L, C, and h of the back fur:
-
-| Fur | L | C | h |
-|---|---|---|---|
-| The source fur in the map (sRGB 159, 86, 32) | 0.531 | 0.117 | 53 |
-| The colors of the source in the hall | 0.637 | 0.122 | 47 |
-| `bear-color.webp` (`LIGHTNESS` 0.87) in the hall | 0.561 | 0.120 | 45 |
-| The older bear in the hall | 0.470 | 0.090 | 50 |
+(`LIGHTNESS`). The chroma and the hue stay. The factor comes from the hall view of the older source
+(`d3da2b5b7`): the colors of that source read lighter in the key light of the hall than in the
+source. The hall view of this source is not measured again.
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `bear-color.webp` | 164,666 bytes, 2048 × 2048, WebP quality 60 | `48bc19712a07a4a6dcb28373c81935962eeeadc268a565644c08a6dbe233df90` |
-| `bear-normal.webp` | 148,536 bytes, 1024 × 1024 | `c1593f59f6c5c1cf7ad8ff50ed5965a17942092c9dae008ada59ae293db789ee` |
+| `bear-color.webp` | 121,436 bytes, 2048 × 2048, WebP quality 60 | `17194713d132f093672ce65c6aa8bfe9f6aaa79a7cf7de54a741e899644ef1b8` |
+| `bear-normal.webp` | 113,434 bytes, 1024 × 1024 | `c11b4a7a3caa82e80dc598161fe63cc4415187510eab2cc4e2ae3aa3215e62db` |
 
 ### Export
 
@@ -219,44 +226,29 @@ License of both files: CC BY-NC 4.0, as the FBX file. Two runs of the chain give
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/bear.rig.glb` | 1,092,328 bytes | `79a4dfd5cfc90eda6ea6e9c2e4822063b9dbf6eef8688da1bffcfbc57e407c4c` |
-| `tripo-hand/bear.rig.json` | 15,939 bytes | `a9db167a6de148d90d0ef3d31a45cc92f4c4552f7210c5fc21fb4561b0844856` |
+| `tripo-hand/bear.rig.glb` | 1,634,960 bytes | `0bbf9cecfb53f3061dabad91a5b14707450e64de8b6f9800d8a9ba5e314e6b7a` |
+| `tripo-hand/bear.rig.json` | 19,867 bytes | `6361cfaa90e00e43671330393297d21c5c2fe53e2f503cfa03f28822b17a6e42` |
+
+The body has 11,055 triangles and a packed mesh of 57,726 bytes after gzip, over the default budget
+of a body. Its entry of `BODY_BUDGET_EXCEPTIONS` in `tools/body-budgets.ts` allows 11,200
+triangles and 59,000 bytes.
 
 ### Conductor
 
-`CONDUCTOR_HOLD` of `src/pose/conductor.ts` keeps its values, except the extra swing of the rest
-arms (`restArm.extraOut`, design 5.4), the curl of the baton paw (`batonCurl`), and the values of
-the baton line and the left arm (design 5.4): `beatPoint`, `batonPivot`, `poleR`, `poleL`,
-`restBaton`, `readyCurl`, `readyReach`, the fade place of `LEFT_HAND_PLACES`, and `cueReach` of
-`CUE_MOTION`. The rig and its weights did not change for them. The baton
-grip fits this paw (`BATON_GRIP`, `STICK_TO_THUMB`, `STICK_TO_PALM` of
-`src/models/instruments/baton.ts`): the butt lies in the heel of the palm, and the stick leaves
-the paw through the palm under the curled claws. The measures of `pnpm hold-fit conductor` and
-`pnpm pose-depth conductor` (all 19 demos), the older bear against this body:
+`CONDUCTOR_HOLD` of `src/pose/conductor.ts` and the baton grip of `src/models/instruments/baton.ts`
+keep the values that fit the body of `d3da2b5b7` (design 5.4). The measures of `pnpm arm-check
+conductor` and `pnpm pose-depth conductor` (all demos), the body of `d3da2b5b7` against this body:
 
-| Measure | Older bear | This body |
+| Measure | d3da2b5b7 | This body |
 |---|---|---|
-| Paws in the body or the head, play | 0.1 cm | 0.0 cm |
-| Upper arms in the body, play | 0.0 cm | 1.4 cm (the left arm root, limit 1.5 cm) |
-| Forearms in the body, lift, lowering, and rest | 1.9 cm | 0.0 cm |
-| Upper arms in the body, lift and lowering | 3.8 cm | 3.7 cm (limit 4 cm) |
-| Upper arms in the body, rest | 3.2 cm | 3.7 cm (limit 4 cm) |
-| Samples of the play with a folded face | 56.2 % | 17.8 % |
-| Faces that fold at rest | 7 | 7 |
-| Paw twist on the forearm in the play, L / R | 20° / -3° | -10° / 21° |
-| Body in the baton (`pnpm body-clip conductor`) | PASS, no point | PASS, no point |
+| Paws in the body, play | 0.0 cm | 1.3 cm (limit 4.5 cm) |
+| Forearms in the body, play | 0.4 cm | 0.7 cm (limit 1.5 cm) |
+| Upper arms in the body, play | 3.2 cm | 1.7 cm (the left arm root) |
+| Upper arms in the body, lift and lowering | 3.7 cm | 1.4 cm (limit 4 cm) |
+| Upper arms in the body, rest | 3.6 cm | 1.0 cm (limit 4 cm) |
+| Arm gate folds p95, L / R | 5 / 6 | 4 / 3 (limit 8) |
+| Arm gate stretch p95, L / R | 0.33 / 0.29 | 0.24 / 0.30 (limit 0.35) |
+| Arm gate flat p5, L / R | 0.84 / 0.80 | 0.84 / 0.74 (limit 0.55, `REBIND` on the right) |
+| Arm gate paw twist p95, L / R | 47° / 40° | 45° / 17° (limit 170°) |
 
-Three thin faces of the knuckle crease of the right paw (104, 105, 1769) fold from a curl of
-about 57°, so the baton paw curls 50° (`batonCurl`). The paw near the line of the forearm also
-takes away the fold of the wrist face 1833. The paw stays closed around the baton at rest and in
-the bow.
-
-The arm gate of the left arm (`pnpm arm-check conductor`) gives a stretch p95 of 0.29 (limit
-0.35) and 5 folded faces (limit 8). With the continuous elbow rows, the left inner elbow (faces
-443, 5222, 5223, and 5226) no longer folds at a bend of about 45° (`pnpm fold-probe conductor
---faces`: lift 94 % to 0 %). The faces 4254, 4258, 4259, and 4262 of the left elbow fold in at
-most 6 % of the play, only at bends of 89° to 142°.
-
-The elbow helper ramp from x 0.22 to 0.31 sets the folds p95 of the arm gate to 5 (left) and 6
-(right), against 7 and 16 with the ramp from x 0.232 to 0.303. The stretch p95 of the right arm
-goes from 0.27 to 0.29 (limit 0.35).
+The baton paw curls 50° (`batonCurl`), as before.

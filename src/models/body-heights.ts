@@ -8,7 +8,7 @@ import type { Body } from './body-format.ts';
  */
 export const BODY_HEIGHTS = {
   badger: { headHeight: 0.27948, seatHeight: 0.123762 },
-  bear: { headHeight: 0.346565, seatHeight: null },
+  bear: { headHeight: 0.339713, seatHeight: null },
   beaver: { headHeight: 0.310441, seatHeight: 0.062187 },
   cat: { headHeight: 0.339381, seatHeight: 0.222242 },
   deer: { headHeight: 0.287073, seatHeight: 0.351835 },

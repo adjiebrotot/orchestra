@@ -17,14 +17,16 @@ export interface BodyBudget {
 export const BODY_BUDGET: BodyBudget = { triangles: 7_800, meshGzip: 49_000 };
 
 /**
- * The bodies with a budget of their own. The Tripo P2 source of the rhino has 5,703 faces, and
- * each other source has about 3,500, so the rhino has 11,746 triangles and a mesh of 68,138 bytes
+ * The bodies with a budget of their own. The Tripo P2 sources of the rhino and the bear have 5,703
+ * and 5,646 faces, and each other source has about 3,500. So the rhino has 11,746 triangles and a
+ * mesh of 68,138 bytes after gzip, and the bear has 11,055 triangles and a mesh of 57,726 bytes
  * after gzip. The three raise shapes of the bow arm of the hippo add 1,175 bytes to its mesh of
  * 48,135 bytes after gzip.
  */
 export const BODY_BUDGET_EXCEPTIONS: ReadonlyMap<string, BodyBudget> = new Map([
   ['rhino', { triangles: 12_000, meshGzip: 70_000 }],
   ['hippo', { triangles: 7_800, meshGzip: 50_000 }],
+  ['bear', { triangles: 11_200, meshGzip: 59_000 }],
 ]);
 
 /**

@@ -253,10 +253,10 @@ each vertex and each joint by one rule, and a run gives the same bytes again. Th
   weights.
 - **Triangle budget.** The budget of a body (`BODY_BUDGET` of `tools/body-budgets.ts`) gives the
   most triangles and the largest gzip size of the packed mesh, a little above the largest Tripo
-  body. `pnpm body-module` stops above it and writes no module. The rhino has a budget of its own
-  (`BODY_BUDGET_EXCEPTIONS`), because its Tripo source has about 1.6 times the faces of the
-  other sources. The first download of 1 MB and the frame time of 9.7 stay the limits. The whole
-  scene has no triangle limit of its own.
+  body. `pnpm body-module` stops above it and writes no module. The rhino and the bear have budgets
+  of their own (`BODY_BUDGET_EXCEPTIONS`), because their Tripo sources have about 1.6 times the
+  faces of the other sources. The first download of 1 MB and the frame time of 9.7 stay the limits.
+  The whole scene has no triangle limit of its own.
 - **Licenses.** The project author made the meshes with Meshy or Tripo on a paid plan, and holds
   their rights. The files of `assets/models/` and `src/models/bodies/` are under CC BY-NC 4.0 (the
   `README.md` of the repository), with no entry in the third-party license file (7.3).
@@ -731,18 +731,20 @@ longer than in the source (the point edit `armStretch`, as on the red fox). Reas
 reached 0.299 m from the shoulder joint to the palm (0.98 H), and the left paw stopped the strings
 only at the body end of the fingerboard. It now reaches 0.367 m (1.20 H). The edit comes after
 `armGirth`, because the table of `armGirth` holds the x of the source. Its violin is 0.75 of the
-violin of the app (4.6, `violinScale`). The Tripo bear
-(`assets/models/bear/tripo-hand/`) is the body of the conductor, by the rules of the badger. The
-source FBX is the target of its look: it keeps the eyeballs and the eye paint of the source with
-lids, the claws, the round belly, and the tail bump. It stands with the bind of the older bear,
-and its eyes stand at the height of the eyes of the older bear (`metersPerUnit` of its chain), so
-that the layout and the camera framing stay (4.2). Its front paws are smaller than in the source
-(the point edit `paw`). Reason: the paws of the source were 0.68 H long, against 0.35 to 0.5 H on
-the other bodies. Each paw turns by whole steps of a closed wrist ring, so that the forearms of
-the conductor do not twist. The skin of the upper lids turns down a little over the iris
-(`lidLower`). Reason: a full ring of white around the iris read startled. Its color map keeps the
-colors of the source at a lower lightness (`LIGHTNESS` of `tools/bear-maps.py`). Reason: the key
-light of the hall made the fur of the source colors lighter than the source. A
+violin of the app (4.6, `violinScale`). The Tripo bear (`assets/models/bear/tripo-hand/`) is the
+body of the conductor, by the rules of the badger. The source FBX is the target of its look: it
+keeps the eyeballs and the eye paint of the source with lids, the brows, the claws, the round belly,
+and the tail ball. It stands with the bind of the older bear, and its eyes stand at the height of
+the eyes of the older bear (`metersPerUnit` of its chain), so that the layout and the camera framing
+stay (4.2). Its front paws are smaller than in the source (the point edit `paw`). Reason: the paws
+of the source were 0.79 H long, against 0.35 to 0.5 H on the other bodies. Each paw turns by whole
+steps of a closed wrist ring, so that the forearms of the conductor do not twist. The weight rows of
+each arm follow the place along the rest arm (`rows.axial` of its chain). Reason: the arms of the
+source point 36° forward, so rows by x gave the front and the back of one ring other shares, and the
+elbows folded. The skin of the upper lids turns down a little over the iris (`lidLower`). Reason: a
+full ring of white around the iris read startled. Its color map keeps the colors of the source at a
+lower lightness (`LIGHTNESS` of `tools/bear-maps.py`). Reason: the key light of the hall made the
+fur of the source colors lighter than the source. A
 hand rig of the fourth Tripo P2 cat (`assets/models/cat/tripo-hand/`) is the body of the cat
 violist, by the route of the Tripo wolf. The source FBX is the target of its look: no point edit
 changes its trunk, limbs, legs, or tail, its map keeps the colors of the source
