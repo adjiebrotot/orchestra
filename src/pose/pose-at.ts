@@ -9,7 +9,7 @@ import { poseBowed } from './bowed.ts';
 import { END_BOW, TURN_STEPS, createEndMotion, stepsLegs, transportEndMotion } from './end-bow.ts';
 import type { EndMotion } from './end-bow.ts';
 import { createIdleState, idleAt } from './idle.ts';
-import { BATON_LEAD, leadWeightAt, poseConductor } from './conductor.ts';
+import { BATON_LEAD, CONDUCTOR_HOLD, leadWeightAt, poseConductor } from './conductor.ts';
 import type { ConductorState } from './conductor.ts';
 import { createLeftHandState, leftHandAt } from './conductor-left.ts';
 import {
@@ -1302,7 +1302,9 @@ function poseAnimal(
       } else if (conductor.drop > 0 || conductor.shift !== 0) {
         plantFeet(note.rig.legs, pose.rootOffset, pose.rotations);
       }
-      pose.pawBendR = poseConductor(note.rig, scratch.torso, conductor, arms, pose.rotations);
+      poseConductor(note.rig, scratch.torso, conductor, arms, pose.rotations);
+      // The grip of the baton does not change, so the right paw keeps one turn.
+      pose.pawTurnR = CONDUCTOR_HOLD.pawTurn;
       break;
     }
     default: {

@@ -37,16 +37,15 @@ const BATON_RADII = [0.008, 0.0045] as const;
 const STICK_TO_THUMB = 30 * MathUtils.DEG2RAD;
 
 /**
- * The turn of the stick of the baton from the line of the fingers toward the palm. The butt lies
- * in the heel of the palm, and the stick leaves the paw through the palm, under the curled
- * claws, so that the closed paw grips it. With the stick in the plane of the palm, it ran through
- * the middle of the thick paw of the Tripo bear and came out at the tips of the claws. With a turn
- * of 30°, the stick passed through the row of the claws of the paws of the source, 1 cm to 2 cm
- * above the claw tips, and the baton lay across the claws. With 40°, the stick passes under the
- * paw, 1 cm or more from the skin, to the claw tips, and the curled claws close around it
- * (`pnpm wind-grip conductor`). The turn also brings the paw near the line of the forearm in the
- * beat: the paw bent 41° to 59° toward the palm from the forearm with the stick in the plane of
- * the palm.
+ * The turn of the stick of the baton from the line of the fingers toward the palm. A conductor
+ * holds the stick between the thumb and the first finger, with the handle in the closed hand
+ * (`conductor-technique.md`, section 7a), so the stick leaves the hand below the knuckles. On the
+ * paw, the curled digits slope about 45° down from the palm (`batonCurl` of `pose/conductor.ts`),
+ * and with a turn of 40° the stick lies along the fold between two digits. With the stick in the
+ * plane of the palm, it ran through the middle of the thick paw of the Tripo bear and came out at
+ * the tips of the claws. The turn also brings the paw near the line of the forearm in the beat:
+ * the paw bent 41° to 59° toward the palm from the forearm with the stick in the plane of the
+ * palm.
  */
 const STICK_TO_PALM = 40 * MathUtils.DEG2RAD;
 
@@ -88,19 +87,23 @@ function topOf(along: Vec3, degrees: number): Vec3 {
 }
 
 /**
- * The grip of the baton from the middle of the palm, in head heights, in the model axes: up
- * toward the heel of the palm, in toward the palm, and a little back from the line of the index
- * finger. The butt of the stick then lies in the heel of the palm, inside the paw, and the stick
- * leaves the paw through the palm. The grip of the stick in the middle of the paw (-0.03, 0.05,
- * -0.04) put the butt in the middle of the thick paw of the Tripo bear.
+ * The grip of the baton from the palm point of the paw, in head heights, in the model axes: up
+ * toward the wrist, out toward the back of the paw, and to the front, the side of the thumb. The
+ * handle then lies in the closed paw, as the handle of a conductor lies in the closed hand with
+ * its end at the palm. The stick comes out of the skin at the fold between the palm and the
+ * digits, and it lies between the second and the third digit from the thumb side, where the two
+ * digits and their claws hold it, as the thumb and the first finger of a conductor hold it. With
+ * the grip in the heel of the palm (-0.08, 0.09, 0.02), the stick came out of the middle of the
+ * palm and passed 2 cm under the paw to the tips of the claws: the paw lay on the stick and did
+ * not hold it. `pnpm wind-grip conductor` measures the grip.
  */
-const BATON_GRIP: Vec3 = [-0.08, 0.09, 0.02];
+const BATON_GRIP: Vec3 = [0.0235, 0.09, -0.147];
 
 /**
  * Builds the baton of the conductor (design 4.6): a straight white stick that tapers to the tip,
  * with a round handle. The grip is at the origin, and the stick runs along +x to the tip. In the
- * bind pose, its butt lies in the heel of the palm of the hanging right hand, and the stick
- * leaves the paw through the palm toward the thumb ({@link BATON_ALONG}).
+ * bind pose, its handle lies in the hanging right paw, and the stick leaves the paw between two
+ * digits on the thumb side ({@link BATON_ALONG}).
  *
  * @returns The model.
  */

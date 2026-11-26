@@ -195,25 +195,28 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   (`CONDUCTOR_HOLD.beatPoint`). The median of the play is at about the shoulder joint, and the
   largest loud beats reach about the chin. The elbows hang down and out, a little away from the
   body (`poleL`, `poleR`).
-- **The baton in the paw (section 7a).** The butt lies in the heel of the palm (`BATON_GRIP` of
-  `models/instruments/baton.ts`), and the stick leaves the paw through the palm, turned toward
-  the thumb (`STICK_TO_THUMB`, `STICK_TO_PALM`). It passes under the paw to the claw tips, and
-  the claws curl around it in the play, at rest, and in the bow (`CONDUCTOR_HOLD.batonCurl`), so
-  that the closed paw grips it. A bear paw has no thumb under the stick, so the heel of the palm
-  and the claws hold it. `pnpm wind-grip conductor` measures the stick in the paw. The turn toward the palm also brings the paw near the line of
-  the forearm. In the beat, the baton is a longer line of the forearm, a little in, as sources
-  16 and 17 give it: the baton points 12° in at beat 1 (`batonPivot`), the arm reaches out to
-  the tip (`beatPoint`), and the elbow points out to the side (`poleR`). The baton stands about
-  32° off the forearm (median of the play), and nearly all of that angle is inward. A fist of a
-  bear paw holds the baton at an angle to the paw, and a baton nearer to straight forward touched
-  the desk of the stand after a final chord, so the app does not reach a straight line.
+- **The baton in the paw (section 7a).** The handle lies in the closed paw, out of view, as the
+  handle of a conductor lies in the closed hand (`BATON_GRIP` of `models/instruments/baton.ts`).
+  A bear paw has no thumb opposite to its fingers. So two digits hold the stick as the thumb and
+  the first finger of section 7a hold it: the stick comes out at the fold between the palm and
+  the digits, and it lies between the second and the third digit from the thumb side (derived).
+  The digits curl in the play, at rest, and in the bow (`CONDUCTOR_HOLD.batonCurl`), and the
+  stick has the slope of the curled digits (`STICK_TO_PALM`), so it lies along the fold between
+  the two digits. The back of the paw is up, and the palm faces down and a little in
+  (`batonRoll`). The paw keeps one turn on its wrist in each pose (`pawTurn`), so the stick stays
+  between the same two digits, and the wrist bends in the beat. `pnpm wind-grip conductor`
+  measures the stick in the paw. In the beat, the baton is a longer line of the forearm, a
+  little in, as sources 16 and 17 give it: the baton points 12° in at beat 1 (`batonPivot`), the
+  arm reaches out to the tip (`beatPoint`), and the elbow points out to the side (`poleR`). The
+  baton stands about 22° off the forearm (median of the play). A baton nearer to straight forward
+  touched the desk of the stand after a final chord, so the app does not reach a straight line.
 - **The rest pose.** Before the start and after the bow, the arms hang relaxed beside the body.
-  The right paw keeps the grip of section 7a: the butt in the palm, and the stick out between the
-  thumb and the first finger (derived). The thumb points forward, and the paw bends off its
+  The right paw keeps the grip of section 7a: the handle in the closed paw, and the stick out
+  between two digits (derived). The thumb points forward, and the paw bends off its
   forearm toward the little finger (`CONDUCTOR_HOLD.restBend`), so that the tip points down and
   forward, about 49° from the vertical, in front of the leg. No source of section 9 gives the
-  rest place. The pose gives the body the opposite bend of the paw (`pawBendR`), because the body
-  turns a bent paw back to its forearm, and the baton then left the fist at the little finger.
+  rest place. The paw of the body keeps the turn of the play (`pawTurn`), so the grip is the same
+  at rest.
   In the lift, the bend fades out, and the paw turns early toward the paw of the beat
   (`LIFT_HAND_EASE`), so that the tip points forward and then forward and up, as the baton
   continues the line of the forearm of section 7a (derived).

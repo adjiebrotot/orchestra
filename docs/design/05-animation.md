@@ -1563,18 +1563,20 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   that a seek sets (`Transport.seekStart`) gets `NO_COUNT_IN`: no ready gesture, no leader
   nod, and no lift of the baton.
 - **Baton.** The bear holds one baton, in the right paw, with the palm down and tilted a little
-  in, as a conductor holds it between the thumb and the fingers (`CONDUCTOR_HOLD.batonRoll`). The
-  roll is right for a body whose `palm` is the true palm of its paw. The fingers curl around the
-  baton in each pose, also at rest and in the bow (`batonCurl`), because a conductor keeps the
-  baton in the closed hand. Reason: the open rest paw of the Tripo bear showed the baton under
-  the tips of its claws. The butt lies in the heel of the palm, and the stick leaves the paw
-  through the palm and passes under the paw to the claw tips, where the curled claws close around
-  it (`STICK_TO_PALM` of `models/instruments/baton.ts`). Reason: a stick nearer to the palm passed
-  through the row of the claws above their tips, and the baton lay across the claws.
-  `pnpm wind-grip conductor` measures the stick in the paw. The baton follows the hand of the player, and the body turns its paw toward the
-  forearm in the plane of the palm (`PAW_TURN`, design 4.4). So each pose keeps the hand of the
-  player near the line of its forearm, or gives the body the opposite bend, so that the visible
-  paw keeps the grip.
+  in, as a conductor holds it ([conductor technique](../reference/conductor-technique.md) 7a,
+  `CONDUCTOR_HOLD.batonRoll`). The roll is right for a body whose `palm` is the true palm of its
+  paw. The handle lies in the closed paw, out of view. The stick comes out at the fold between
+  the palm and the digits, and it lies between the second and the third digit from the thumb
+  side (`BATON_GRIP`, `STICK_TO_PALM` of `models/instruments/baton.ts`). Reason: a conductor
+  holds the stick between the thumb and the first finger, with the handle in the closed hand. A
+  bear paw has no thumb opposite to its fingers, so two digits and their claws hold the stick.
+  With the stick out of the middle of the palm, the paw lay on the stick and did not hold it.
+  The digits curl around the baton in each pose, also at rest and in the bow (`batonCurl`). The
+  right paw of the body keeps one turn in the plane of its palm in each pose
+  (`CONDUCTOR_HOLD.pawTurn`, `pawTurnR`, design 4.4), so the stick stays between the same two
+  digits, and the wrist bends in the beat. Reason: with the turn of the body toward the forearm
+  (`PAW_TURN`), the stick moved 20° in the paw in the play. `pnpm wind-grip conductor` measures
+  the stick in the paw.
 - **Baton line.** In the beat, the baton is a longer line of the forearm, a little in
   ([conductor technique](../reference/conductor-technique.md) 7a). The baton points a little in at
   beat 1 (`batonPivot`), the tip is far enough forward that the arm reaches out (`beatPoint`),
@@ -1596,14 +1598,14 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   pose the arms hang relaxed beside the round belly, a little forward, with a small bend of the
   elbows and the elbows down and back (`restArm`, `restPoleL`, `restPoleR`). The hanging right
   paw keeps the grip of the play, with the thumb forward, and bends off its forearm toward the
-  little finger (`restBend`). The baton leaves the fist between the thumb and the first finger,
-  and its tip points down and forward in front of the leg. The pose gives the body the opposite
-  bend of the paw (`pawBendR`), because the body turns a paw back to its forearm in the plane of
-  the palm (`PAW_TURN`, design 4.4). The bend fades out with the turn of the paw in the lift.
-  Reason: the forearm of the round bear points forward at rest, so with no bend the baton pointed
-  forward. With the body turn alone, the visible paw lost the bend, and the baton left the fist at
-  the little finger, with its butt out of the palm. A turn of the paw on its forearm with the palm
-  down twisted the skin of the forearm past the stretch limit of the arm gate. In the ready
+  little finger (`restBend`). The baton leaves the paw between the same two digits as in the
+  play, and its tip points down and forward in front of the leg. The paw of the body keeps the
+  turn of the play (`pawTurn`), so the visible paw keeps a part of the bend. The bend fades out
+  with the turn of the paw in the lift. Reason: the forearm of the round bear points forward at
+  rest, so with no bend the baton pointed forward. With the turn of the body toward the forearm
+  (`PAW_TURN`, design 4.4), the visible paw lost the bend, and the baton left the fist at the
+  little finger. A turn of the paw on its forearm with the palm down twisted the skin of the
+  forearm past the stretch limit of the arm gate. In the ready
   gesture the left paw points level (`readyLift`), so that it waits at the height of the right
   paw. The ready gesture keeps a loose left fist below the curl at which the knuckle crease folds
   (`readyCurl`), and a nearly straight arm (`readyReach`). The elbow of a nearly straight hanging

@@ -44,21 +44,25 @@ export const CONDUCTOR_HOLD = {
    * was also 0.12 H further out, and the arm was straight at beat 1. The tip is about 0.13 m above
    * the top edge of the desk of the conductor stand: with the tip 0.1 H lower, the baton came
    * within 2 cm of the box of the desk in 0.25% of the samples of the play, the lift, and
-   * the bow, in a cue to the left (`beethoven-8-4` 139 s). The tip is in front of the shoulder, so that the baton points in.
+   * the bow, in a cue to the left (`beethoven-8-4` 139 s). The tip is in front of the shoulder, so
+   * that the baton points in. The grip between the digits (`BATON_GRIP` of
+   * `models/instruments/baton.ts`) moved the stick 0.2 H in the paw, toward its back and its
+   * thumb side. The point and the pivot moved with the stick, 0.185 H up and 0.066 H back, so the
+   * wrist and the arm keep the places above, and the tip is about 0.19 m above the desk.
    */
-  beatPoint: [0.23, 0.075, -2.02],
+  beatPoint: [0.216, 0.26, -1.954],
   /**
    * The baton points from this place to its tip, from the right shoulder joint: forward, up 18°,
    * and 12° inward at beat 1, as a conductor points it at the players. The forearm points a
    * little out of the baton, so that the baton is a longer line of the forearm, a little in
-   * (`conductor-technique.md` 7a): 32° off the forearm (p50 of the play). With 20° inward, the
+   * (`conductor-technique.md` 7a): 22° off the forearm (p50 of the play). With 20° inward, the
    * baton stood 53° off the forearm. With 3.5° inward (19° off the forearm), the baton touched
    * the desk of the stand when the arms came down after the final chord of `beethoven-8-4`. With
    * 25° up, the baton rises past the face in the views from the front. The pivot is about 1 m
    * from the tip, about twice as far as the wrist, so that the wrist follows about half of the
    * motion of the tip in the beat plane, and the arm beats with the baton.
    */
-  batonPivot: [0.83, -0.83, 0.76],
+  batonPivot: [0.816, -0.645, 0.826],
   /**
    * The left elbow points down and out to the side, so that it hangs a little away from the body
    * below the shoulder, as the elbow of a real conductor. With the elbow more out than down
@@ -81,25 +85,36 @@ export const CONDUCTOR_HOLD = {
    * The curl of the fingers around the baton, in the play, in the rest pose, and in the bow. A
    * conductor keeps the baton in the closed hand also with the arms down. With no curl at rest,
    * the open paw of the Tripo bear showed the baton under the tips of its claws. With a curl of
-   * 50°, the claws of the paws of the source stood open above the stick. With 65°, the claws close
-   * around the stick, and the faces that fold most are the same as with 50° (`pnpm hold-fit
-   * conductor`).
+   * 50°, the claws of the paws of the source stood open above the stick. With 65°, the digits
+   * slope 45° down from the palm, as the stick does (`STICK_TO_PALM` of
+   * `models/instruments/baton.ts`), so the stick lies along the fold between two digits, and the
+   * faces that fold most are the same as with 50° (`pnpm hold-fit conductor`).
    */
   batonCurl: 65 * MathUtils.DEG2RAD,
   /**
+   * The turn of the right paw of the body in the plane of its palm, in each pose (`pawTurnR` of
+   * `AnimalPose`). A conductor holds the baton in a grip that does not change
+   * (`conductor-technique.md`, section 7a), and the wrist moves the hand with the baton. So the
+   * paw keeps one turn, and the stick stays between the same two digits. With the turn of the
+   * body toward the forearm (`PAW_TURN` of `models/body-rig.ts`), the stick moved 20° in the paw
+   * in the play, across the claws. The value is the median of that turn in the play of all demos,
+   * so the paw is on the line of the forearm in the middle of the beat, and the wrist bends 22° to
+   * the side of the little finger and 15° to the side of the thumb (p5 and p95 of the play).
+   */
+  pawTurn: 18 * MathUtils.DEG2RAD,
+  /**
    * In the rest pose (5.2), the hanging right paw bends this far off the line of its forearm,
    * toward the little finger, in the plane of its palm. The baton keeps the grip of the play: its
-   * butt in the heel of the palm, and its stick out between the thumb and the first finger
+   * handle in the closed paw, and its stick out between two digits on the thumb side
    * ({@link BATON_ALONG}). The forearm of the round bear points forward and out at rest
    * (`restArm`), with the thumb up, so with no bend the baton points forward, about 78° from the
    * vertical. With the bend, the tip points down and forward, about 49° from the vertical, in
-   * front of the leg. The body turns a paw back to its forearm in the plane of its palm (`PAW_TURN`
-   * of `models/body-rig.ts`), so the pose gives the body the opposite bend (`pawBendR`), and the
-   * visible paw keeps the bend and the grip. The earlier rest bent the paw 70° and let the body
-   * turn it back, so the baton left the fist at the side of the little finger, with its butt out
-   * of the palm. A turn of 45° on the forearm, with the palm down, also pointed the tip down, but
-   * it twisted the skin of the forearm, and the arm gate counted a stretch of 0.36 from the rest
-   * (limit 0.35).
+   * front of the leg. The paw of the body keeps the turn of the play (`pawTurn`), so the visible
+   * paw bends 22° off its forearm at rest, and the grip stays. The earlier rest bent the paw 70°
+   * and let the body turn it back to the forearm, so the baton left the fist at the side of the
+   * little finger, with its butt out of the palm. A turn of 45° on the forearm, with the palm
+   * down, also pointed the tip down, but it twisted the skin of the forearm, and the arm gate
+   * counted a stretch of 0.36 from the rest (limit 0.35).
    */
   restBend: 35 * MathUtils.DEG2RAD,
   /**
@@ -661,9 +676,6 @@ function directionOf(yaw: number, lift: number, out: Vector3): Vector3 {
  * @param state The motion at the song time.
  * @param weight The eased weight of the playing pose: 0 is the rest pose (5.2).
  * @param rotations The rotations of the pose to write.
- * @returns The bend of the right paw of the body off its forearm, in radians (`pawBendR` of
- *   `AnimalPose`): the bend of the rest paw ({@link CONDUCTOR_HOLD.restBend}), faded out with the
- *   turn of the paw in the lift.
  */
 export function poseConductor(
   rig: ConductorRig,
@@ -671,7 +683,7 @@ export function poseConductor(
   state: ConductorState,
   weight: number,
   rotations: Float32Array,
-): number {
+): void {
   const hold = CONDUCTOR_HOLD;
   const chest = frames.chest;
   const { cue } = state;
@@ -715,8 +727,6 @@ export function poseConductor(
   writeCurl(rig.right, hold.batonCurl, rotations);
 
   poseLeftHand(rig, frames, state, weight, rotations);
-  // The body turns the paw back to its forearm, so the bend of the body keeps the bend of the rest.
-  return -hold.restBend * (1 - mix);
 }
 
 /**
