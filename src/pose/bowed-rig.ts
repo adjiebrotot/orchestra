@@ -1369,15 +1369,19 @@ export const BOWED_HOLDS = {
  * the viola. The supination then passed 180°, where the twist bone turns over. A carry via
  * (`carryVia`) and a rest elbow or a lift elbow did not remove the long way.
  *
- * The grip of the bow rests at the front of the lap, 0.3 H out, 0.3 H up, and 0.2 H to the front
- * at 0.6 of the way to the knee, with the tip a little forward, (0.15, 1, -0.45): 0.4 H up, the
- * shorter right forearm goes 1.2 cm into the belly at rest. The right elbow hangs down, out, and a
- * little back, (0.6, -1, 0.1): the elbow bends near the side of the round belly with a straight
- * wrist, and the paw rests low near the hip. With (0.8, -1, 0.3), the right upper arm goes 1.4 cm
- * into the belly at rest (0.8 cm with this elbow), and with (0.7, -1, 0.3), 1.7 cm. With the paw
- * high at the chest, the elbow bends to 76° as a wing. The round belly keeps the upper arm 35°
- * from the vertical: with the elbow further down and in, (0.3, -1, 0.1), the right upper arm goes
- * 4.1 cm and the forearm 3.1 cm into the belly. A place of the lap between 0.5 and 0.6 of the way
+ * The grip of the bow rests at the front of the lap, 0.25 H out, 0.45 H up, and 0.35 H to the
+ * front at 0.6 of the way to the knee, with the tip a little forward, (0.15, 1, -0.45). The right
+ * elbow hangs down, out, and a little forward, (0.5, -1, -0.2), near the side of the round belly
+ * and at the line of the shoulder joint: the upper arm stands 28° from the vertical, the elbow
+ * opens to 119°, and the wrist comes 16 cm to the front of the shoulder joint, in front of the
+ * belly. With the grip 0.3 H out, 0.3 H up, and 0.2 H to the front and the elbow (0.6, -1, 0.1),
+ * the paw rested low beside the hip, with the wrist 11 cm to the front of the shoulder joint, and the arm hung
+ * back along the side. With the grip 0.4 H up and 0.2 H to the front, the shorter right forearm
+ * goes 1.2 cm into the belly at rest. With (0.8, -1, 0.3), the right upper arm goes 1.4 cm into
+ * the belly at rest, and with (0.7, -1, 0.3), 1.7 cm. With the paw high at the chest, the elbow
+ * bends to 76° as a wing. The round belly keeps the upper arm near 30° from the vertical: with the
+ * elbow further down and in, (0.3, -1, 0.1), the right upper arm goes 4.1 cm and the forearm
+ * 3.1 cm into the belly. A place of the lap between 0.5 and 0.6 of the way
  * lies on the top of the belly. The arm of the cat, with the reach of the red fox, reaches the top
  * of the thigh only nearly straight: a grip at 0.7 of the way puts the elbow at 180°. A level bow
  * runs forward past the knees, and a real violist rests as a violinist.
@@ -1455,7 +1459,7 @@ export const BOWED_HOLDS = {
  * The thighs of the Tripo cat are thinner than the lower bout of the viola, so the viola stands on
  * the thigh only at its middle line, and the viola stands beside the knee. With the bow grip 0.4 H
  * out and 0.6 H up, the right upper arm stood 55° from the vertical at rest, as a wing, and with
- * this grip and elbow, 31°. The left paw swings 33° on the wrist, in the lift (p95 of `pnpm
+ * this grip and elbow, 28°. The left paw swings 33° on the wrist, in the lift (p95 of `pnpm
  * arm-check violist`, limit 70): with the grip turned around the top plate toward the grip of the
  * play, it swung 53° at rest.
  */
@@ -1477,7 +1481,7 @@ const CAT_HOLD = {
   polePizzicato: [1.2, -0.5, -1],
   pluckSide: 0.294654,
   reach: 36 * MathUtils.DEG2RAD,
-  restPoleR: [0.6, -1, 0.1],
+  restPoleR: [0.5, -1, -0.2],
   restPoleL: [-0.9, -1, 0.2],
   restPlace: 0.44,
   rest: {
@@ -1494,7 +1498,7 @@ const CAT_HOLD = {
   restGapL: -0.06,
   liftPoleL: null,
   restBow: {
-    lap: { along: 0.6, offset: [0.3, 0.3, -0.2] },
+    lap: { along: 0.6, offset: [0.25, 0.45, -0.35] },
     tip: [0.15, 1, -0.45],
     hair: [0, 0, -1],
     via: { tip: [-0.8, -0.2, -0.6], hair: [0, -0.5, 1], reach: [0.5, 0.5, -0.15] },

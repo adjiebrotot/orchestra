@@ -594,7 +594,8 @@ The app follows these facts:
   school orchestra of [74] rests the fiddle on the knee (`CAT_HOLD.rest`). The round belly covers
   the top of the thigh, so a viola on the thigh stood in front of the belly. At the knee, the
   short arm reaches the neck with the elbow a little in front of the shoulder and open to about
-  140°.
+  140°. Its right paw rests at the front of the lap with the elbow near the side
+  (`CAT_HOLD.restBow`, `restPoleR`).
   The red fox stands its violin on the top of the thigh at about half of the way to the knee, so
   that its short left arm reaches the rest grip,
   and holds the bow upright beside the right thigh with the upper arm near the side (`FOX_HOLD`).
