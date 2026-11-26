@@ -1377,13 +1377,13 @@ export const BOWED_HOLDS = {
  * and at the line of the shoulder joint: the upper arm stands 28° from the vertical, the elbow
  * opens to 119°, and the wrist comes 16 cm to the front of the shoulder joint, in front of the
  * belly. With the grip 0.3 H out, 0.3 H up, and 0.2 H to the front and the elbow (0.6, -1, 0.1),
- * the paw rested low beside the hip, with the wrist 11 cm to the front of the shoulder joint, and the arm hung
- * back along the side. With the grip 0.4 H up and 0.2 H to the front, the shorter right forearm
- * goes 1.2 cm into the belly at rest. With (0.8, -1, 0.3), the right upper arm goes 1.4 cm into
- * the belly at rest, and with (0.7, -1, 0.3), 1.7 cm. With the paw high at the chest, the elbow
- * bends to 76° as a wing. The round belly keeps the upper arm near 30° from the vertical: with the
- * elbow further down and in, (0.3, -1, 0.1), the right upper arm goes 4.1 cm and the forearm
- * 3.1 cm into the belly. A place of the lap between 0.5 and 0.6 of the way
+ * the paw rested low beside the hip, with the wrist 11 cm to the front of the shoulder joint, and
+ * the arm hung back along the side. With the grip 0.4 H up and 0.2 H to the front, the shorter
+ * right forearm goes 1.2 cm into the belly at rest. With (0.8, -1, 0.3), the right upper arm goes
+ * 1.4 cm into the belly at rest, and with (0.7, -1, 0.3), 1.7 cm. With the paw high at the chest,
+ * the elbow bends to 76° as a wing. The round belly keeps the upper arm near 30° from the
+ * vertical: with the elbow further down and in, (0.3, -1, 0.1), the right upper arm goes 4.1 cm
+ * and the forearm 3.1 cm into the belly. A place of the lap between 0.5 and 0.6 of the way
  * lies on the top of the belly. The arm of the cat, with the reach of the red fox, reaches the top
  * of the thigh only nearly straight: a grip at 0.7 of the way puts the elbow at 180°. A level bow
  * runs forward past the knees, and a real violist rests as a violinist.
