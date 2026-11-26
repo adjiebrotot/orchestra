@@ -1747,11 +1747,11 @@ const HIPPO_HOLD = {
  * the violin, and the back of the paw stays near the line of the forearm
  * (`docs/reference/string-technique.md`, section 1.9). With the arms of the mesh and a violin of
  * 0.9, the paw stopped the strings only from 0.64 of the fingerboard, next to the upper bout.
- * The left palm stays 0.09 H off the edge of the fingerboard (`gapL`), because the large paw of
+ * The left palm stays 0.1 H off the edge of the fingerboard (`gapL`), because the large paw of
  * the source closes deep around the neck. With the elbow (-0.3, -1, -0.5), the left upper arm went
  * 4.5 cm into the round belly in the play (1.8 cm with this elbow), and with a gap of 0.05 H, the
- * left paw went 1.8 cm into the violin in the lowering of `beethoven-8-4` (1.5 cm with 0.09 H,
- * `pnpm hold-fit violinist --sets lift,rest,lower`).
+ * left paw went 1.8 cm into the violin in the lowering of `beethoven-8-4` (1.6 cm with 0.09 H and
+ * less than 1.5 cm with 0.1 H, `pnpm hold-fit violinist --sets lift,rest,lower`).
  *
  * At rest, the rabbit sits as a seated orchestra violinist (`docs/reference/string-technique.md`,
  * section 2.9): the violin stands upright on the lap, the left paw holds its neck, and the right
@@ -1835,7 +1835,7 @@ const RABBIT_HOLD = {
   slant: -10 * MathUtils.DEG2RAD,
   headDrop: 3 * MathUtils.DEG2RAD,
   frogHair: 0.15,
-  gapL: 0.09,
+  gapL: 0.1,
   rest: {
     ...SHOULDER_HOLD.rest,
     axis: [0.1, 1, -0.1],
