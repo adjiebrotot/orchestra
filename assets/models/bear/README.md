@@ -153,11 +153,11 @@ left side):
   (0.088, 0.94, -0.078) at the back of the head. The tail bone goes from (0, 0.30, -0.18) to (0,
   0.295, -0.262) through the tail ball. The palm is the mean normal of the paw faces with a
   normal y below -0.5 (x from 0.37), (0.161, -0.987, -0.001), turned with the paw.
-- **Paw size.** After the automatic weights, the point edit `paw` makes each front paw past the
-  wrist joint 0.75 times as long, 0.8 times as wide, and 0.9 times as thick, with a ramp of 0.025
-  units: 525 vertices on each side, at most 0.041 units. The tip goes from x 0.476 to x 0.445.
-  From the wrist joint along the forearm, the paws were 0.79 H long, and they are now 0.60 H long.
-  The older source had 0.65 H and 0.49 H by the same measure.
+- **Paw size.** The front paws keep the size of the source: no point edit `paw` (`edits` of the
+  params is empty). From the wrist joint along the forearm, each paw is 0.79 H long. A point edit
+  that made each paw 0.75 times as long, 0.8 times as wide, and 0.9 times as thick gave a paw
+  thinner than its wrist (a mean radius of 0.040 units past the wrist joint, against 0.050 units
+  before it), and the user saw paws smaller than the source.
 - **Upper lids.** `lower_lids()` turns the skin of each upper lid down by 5° about the middle of the
   ball (`lidLower`: psi 12° to 60°, reach 1.15 to 1.6 ball radii, lam 20° to 35°): 29 vertices on
   the left and 23 on the right, at most 0.0019 units.

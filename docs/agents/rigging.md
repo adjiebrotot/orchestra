@@ -12,7 +12,7 @@ folder gives the files of each step.
 
 | Species | Body | Role |
 | --- | --- | --- |
-| bear | Hand rig, smaller paws, paws turned by whole ring steps. Stands on the podium. | `conductor` |
+| bear | Hand rig, the paws of the source, turned by whole ring steps. Stands on the podium. | `conductor` |
 | polar-bear | Hand rig, a digit bone for each claw. Sits on a bench that fits the legs, with the thighs sloped down (`benchFitOf()`). | `pianist` |
 | rabbit | Hand rig of the fifth Tripo rabbit, turned 2.1°, arms 1.28 times longer (`armStretch`), a smaller violin. | `violinist` |
 | fox-red | Hand rig, arms 1.25 times longer, a smaller fore paw, own joints for the legs and the right ear of a source that is no mirror. | `fox-violinist` |

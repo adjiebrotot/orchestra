@@ -364,7 +364,7 @@ const SPECIES_ENTRIES = {
   /**
    * Bear, the conductor (reference image). It has the body of the hand rig of the Tripo P2
    * bear (`assets/models/bear/tripo-hand/bear.blend`, design 4.4), at the eye height of the older
-   * Tripo bear, with smaller paws and the colors of its source. Its head height is the head of the
+   * Tripo bear, with the paws and the colors of its source. Its head height is the head of the
    * body. It binds standing, so its seat has a fixed height.
    */
   bear: {

@@ -1,19 +1,5 @@
 {
- "edits": [
-  {
-   "kind": "paw",
-   "after": true,
-   "length": 0.75,
-   "wide": 0.8,
-   "thick": 0.9,
-   "ramp": 0.025,
-   "width": [
-    0,
-    0,
-    1
-   ]
-  }
- ],
+ "edits": [],
  "sourceTexture": "assets/models/bear/tripo-p2/bear.fbm/bear_basecolor.jpg",
  "palm": [
   0.161,

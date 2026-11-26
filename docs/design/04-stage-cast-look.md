@@ -737,8 +737,9 @@ body of the conductor, by the rules of the badger. The source FBX is the target 
 keeps the eyeballs and the eye paint of the source with lids, the brows, the claws, the round belly,
 and the tail ball. It stands with the bind of the older bear, and its eyes stand at the height of
 the eyes of the older bear (`metersPerUnit` of its chain), so that the layout and the camera framing
-stay (4.2). Its front paws are smaller than in the source (the point edit `paw`). Reason: the paws
-of the source were 0.79 H long, against 0.35 to 0.5 H on the other bodies. Each paw turns by whole
+stay (4.2). Its front paws keep the size of the source, 0.79 H long. Reason: a paw 0.75 times as
+long and 0.8 times as wide was thinner than its wrist, and the conductor did not look as the source
+does. Each paw turns by whole
 steps of a closed wrist ring, so that the forearms of the conductor do not twist. The weight rows of
 each arm follow the place along the rest arm (`rows.axial` of its chain). Reason: the arms of the
 source point 36° forward, so rows by x gave the front and the back of one ring other shares, and the
