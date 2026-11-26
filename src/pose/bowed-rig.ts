@@ -1725,7 +1725,7 @@ const HIPPO_HOLD = {
 /**
  * The hold of the violin of the rabbit: the shoulder hold ({@link SHOULDER_HOLD}) with the left
  * elbow of the Tripo P2 hand rig (design 4.4, 5.3). In the play, the left elbow comes in under
- * the violin, down, out, and forward, (-1, -1, -0.5), as a real violinist swings the
+ * the violin, down, out, and forward, (-1.3, -1, -0.5), as a real violinist swings the
  * left elbow under the instrument (`docs/reference/string-technique.md`, section 1.10). At rest, the left
  * elbow points out, down, and a little back, (-1, -0.9, -0.2). The two elbows and the rest turn
  * move a part of the turn of the left paw from the forearm to the upper arm.
@@ -1734,11 +1734,12 @@ const HIPPO_HOLD = {
  * section 1.10): the top plate turns 25° toward up (`violinTurn(-20, 5, 25)`), so that it tilts
  * only 25° down toward the right. With the 50° of the chin hold, the violin read as upright on the
  * chest, and the bow at the frog stood up beside the face. The violin sits 0.01 H higher and
- * 0.03 H further left than in the shoulder hold, the head turns only 5° down onto it
+ * 0.03 H further left than in the shoulder hold, the head turns only 3° down onto it
  * (`headDrop`), and the left shoulder bone turns 25° forward (`reachL`). Reason: the head of the
  * fifth Tripo rabbit is wide and low over the shoulders. With the place and the 10° of the
  * shoulder hold, the jaw went 2.1 cm into the violin, and the bow paw 2.0 cm into the cheek
- * (`pnpm pose-depth violinist`). The arms of the body are 1.28 times longer than the arms of the
+ * (`pnpm pose-depth violinist`). With 5°, the jaw went 2.1 cm into the violin at the end of the
+ * lift of `beethoven-6-1` (1.9 cm with 3°). The arms of the body are 1.28 times longer than the arms of the
  * mesh, and the violin
  * is 0.75 of the violin of the app (`SpeciesParams.violinScale`), so the left paw stops the
  * strings from the nut (`stopRange` 0 to 1), as a violinist in the first position. In the play,
@@ -1746,10 +1747,11 @@ const HIPPO_HOLD = {
  * the violin, and the back of the paw stays near the line of the forearm
  * (`docs/reference/string-technique.md`, section 1.9). With the arms of the mesh and a violin of
  * 0.9, the paw stopped the strings only from 0.64 of the fingerboard, next to the upper bout.
- * The left palm stays 0.05 H off the edge of the fingerboard (`gapL`), because the large paw of
+ * The left palm stays 0.09 H off the edge of the fingerboard (`gapL`), because the large paw of
  * the source closes deep around the neck. With the elbow (-0.3, -1, -0.5), the left upper arm went
- * 4.5 cm into the round belly in the play (1.8 cm with this elbow), and with no gap, the left paw
- * went 1.6 cm into the violin in the lowering (1.5 cm with it, `pnpm pose-depth violinist`).
+ * 4.5 cm into the round belly in the play (1.8 cm with this elbow), and with a gap of 0.05 H, the
+ * left paw went 1.8 cm into the violin in the lowering of `beethoven-8-4` (1.5 cm with 0.09 H,
+ * `pnpm hold-fit violinist --sets lift,rest,lower`).
  *
  * At rest, the rabbit sits as a seated orchestra violinist (`docs/reference/string-technique.md`,
  * section 2.9): the violin stands upright on the lap, the left paw holds its neck, and the right
@@ -1765,11 +1767,12 @@ const HIPPO_HOLD = {
  * skin. At 0.5 of the way, the lower bout went 1.6 cm into the belly.
  *
  * The left paw holds the neck at 0.3 of the fingerboard (`restPlace`): at 0.45, the large paw
- * went 1.7 cm into the upper bout in the lift (1.0 cm at 0.3), from the outer side, as a seated violinist holds the neck: the back of the paw
- * faces out, the pads face the neck, and the wrist is in line with the forearm. The rest grip is the
- * playing grip turned -20° around the normal of the top plate (`restYawL`), with no roll around the
+ * went 1.7 cm into the upper bout in the lift (1.0 cm at 0.3). It holds the neck from the outer
+ * side, as a seated violinist holds the neck: the back of the paw faces out, the pads face the
+ * neck, and the wrist is in line with the forearm. The rest grip is the playing grip turned -20° around the normal of the top plate (`restYawL`), with no roll around the
  * neck (`restRollL`) and no turn in the plane of its palm (`restPawTurnL`). It curls 75° around the
- * neck (`restCurlL`) and presses the palm 0.08 H into the edge of the fingerboard (`restGapL`).
+ * neck (`restCurlL`) with the palm on the edge of the fingerboard (`restGapL`): with the palm
+ * 0.08 H into the edge, the paw went 1.6 cm into the violin in the lift (1.2 cm on the edge).
  * Thus the paw bends 14° on its wrist (`scratch/paw-grip-probe.ts`), and the neck turns 33° in the
  * paw in a move (`pnpm carry-check violinist`). With the grip turned 45° toward the scroll in the
  * plane of its palm and no roll, the level forearm met a paw that bent 76° on its wrist over the
@@ -1830,9 +1833,9 @@ const RABBIT_HOLD = {
   playTurn: violinTurn(-20, 5, 25),
   reachL: 25 * MathUtils.DEG2RAD,
   slant: -10 * MathUtils.DEG2RAD,
-  headDrop: 5 * MathUtils.DEG2RAD,
+  headDrop: 3 * MathUtils.DEG2RAD,
   frogHair: 0.15,
-  gapL: 0.05,
+  gapL: 0.09,
   rest: {
     ...SHOULDER_HOLD.rest,
     axis: [0.1, 1, -0.1],
@@ -1843,12 +1846,12 @@ const RABBIT_HOLD = {
     L: null,
     R: { forward: 10 * MathUtils.DEG2RAD, bend: 50 * MathUtils.DEG2RAD },
   },
-  poleL: [-1, -1, -0.5],
+  poleL: [-1.3, -1, -0.5],
   restPoleL: [-1.5, -1, 0.3],
   restCurlL: 75 * MathUtils.DEG2RAD,
   restPawTurnL: 0,
   restYawL: -20 * MathUtils.DEG2RAD,
-  restGapL: -0.08,
+  restGapL: 0,
   liftReach: [0, 0.15, -0.15],
   liftPoleL: [-1, -1.2, 0],
   restBow: {
