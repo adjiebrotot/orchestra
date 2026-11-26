@@ -1351,8 +1351,10 @@ export const BOWED_HOLDS = {
  * (-0.9, -1, 0.2) (`restPoleL`), so that the forearm comes forward and down to the paw, and the paw
  * twists about 108° on its forearm at rest (`pnpm arm-check violist`, 114° at the side of the
  * thigh). The upper arm swings forward from the side, so its root goes 2.4 cm into the deep chest
- * at rest (`pnpm hold-fit violist`, limit 1.5): each forward elbow puts it 1.8 cm to 2.9 cm in,
- * and only the elbow behind the back, at the side of the thigh, kept it at 0.9 cm. With the elbow
+ * at rest (`pnpm hold-fit violist`, limit 1.5), and 2.6 cm in the first part of the lift (1.0 cm
+ * and 1.3 cm at the side of the thigh, `pnpm pose-depth violist`). The skin of the arm root hides
+ * the depth in the close views. Each forward elbow puts it 1.8 cm to 2.9 cm in, and only the
+ * elbow behind the back, at the side of the thigh, kept it near 1 cm. With the elbow
  * forward, (-0.6, -1, -0.2), it goes 2.6 cm in, and with the elbow out, (-1.5, -1, 0), 2.2 cm,
  * with the elbow 10 cm out from the shoulder joint. With the top plate 45° to the right, the
  * viola showed its rib to the front.
