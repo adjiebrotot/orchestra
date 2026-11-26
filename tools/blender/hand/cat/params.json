@@ -309,6 +309,9 @@
   "rounds": 3
  },
  "turnFit": 0.02,
+ "bandFade": {
+  "path": "assets/models/cat/tripo-hand/cat-bands.json"
+ },
  "tailLay": {
   "band": 0.02,
   "junction": 0.4,
