@@ -126,6 +126,7 @@ const NULL_FIELDS: ReadonlyMap<string, HoldValue> = new Map<string, HoldValue>([
   ['liftPoleL', [0, 0, 0] satisfies NonNullable<BowedHold['liftPoleL']>],
   ['carryVia', { axis: [0, 0, 0], top: [0, 0, 0] } satisfies NonNullable<BowedHold['carryVia']>],
   ['restPawTurnL', 0 satisfies NonNullable<BowedHold['restPawTurnL']>],
+  ['stickTurnR', { forearm: 0, most: 0 } satisfies NonNullable<BowedHold['stickTurnR']>],
   ['farMouth', 0 satisfies NonNullable<WindHold['farMouth']>],
   ['restBow.via', { tip: [0, 0, 0], hair: [0, 0, 0], reach: [0, 0, 0] } satisfies BowVia],
   [
