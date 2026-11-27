@@ -1251,7 +1251,9 @@ export const BOWED_HOLDS = {
  * The head lifts 15° (the end of the range of the fit), and the viola moves until the jaw presses
  * 0.04 H into the chin rest and the strings at the bow. Thus the viola lies against the neck and
  * the chest, 0.6 cm from their skin in the median play sample of `mozart-k525`
- * (`scratch/cat-viola-contact.ts`), and presses at most 1.3 cm into the left shoulder. With the
+ * (`scratch/cat-viola-contact.ts`), and presses at most 1.3 cm into the left shoulder. The fit
+ * reads the head of the bind pose, so in the play the jaw stays about 2.4 cm above the viola
+ * (`scratch/cat-jaw-gap.ts`, 0.9 cm with the fixed place). With the
  * fixed place of the viola hold, the viola hung 3.2 cm to 3.5 cm in front of the chest and the
  * neck, and both elbows rose to the height of the shoulders. With a press of 0.02 H, the viola
  * went 1.8 cm into the left shoulder in each play sample. With the tail end 0.25 H back, the head

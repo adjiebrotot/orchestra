@@ -896,8 +896,10 @@ The rest of each family:
   scroll (`slant`). Reason: with the viola under the middle of the jaw, the bridge lay under the
   left cheek, and the stick went through the cheek in the play. A real player holds the
   instrument on the left collarbone (strings 1.10). The viola lies against the neck and the
-  chest, and the head lifts onto the chin rest (`fitViolinPlace()`). Reason: with a fixed place,
-  the viola hung in front of the chest and the jaw, and both elbows rose to shoulder height.
+  chest, and the head lifts toward the chin rest (`fitViolinPlace()`). Reason: with a fixed place,
+  the viola hung in front of the chest and the jaw, and both elbows rose to shoulder height. The
+  fit reads the head of the bind pose, so the jaw of the cat stays about 2 cm above the viola in
+  the play.
 - **Cello and contrabass rest grip on the neck.** At rest, the left paw of the shared cello hold
   holds the neck near the nut (`restPlace`). The dog holds it nearer to the nut than the middle,
   and the hippo holds the neck of the contrabass above the upper bout. Reason: at 0.6, the paw

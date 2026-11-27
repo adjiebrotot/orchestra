@@ -459,7 +459,8 @@ The app follows these facts:
   points over the neck, above the bow paw at the frog. No source gives the angle. The cat places
   its viola by the same rule, with the tail end further left of the middle line
   (`CAT_HOLD.chinFit`), so that the bow passes its wide left cheek. The viola lies against the neck
-  and the chest, and the head lifts a little onto the chin rest.
+  and the chest, and the head lifts, so that the eyes show from the stage camera. The jaw stays
+  about 2 cm above the viola in the play, because the fit reads the head of the bind pose.
 - **The thick wrist at rest (1.9).** A real player keeps the forearm free of the body of the
   instrument. At rest, the left paw of a thick wrist holds the neck of the violin nearer to the
   nut (`BowedHold.wristFit`, design 5.3), so that the wrist end of the forearm stays out of the
