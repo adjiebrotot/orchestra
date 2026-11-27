@@ -37,7 +37,8 @@ of the fox points to `tripo-hand/fox.rig.glb`. The red fox and the tan fox share
 | `tripo-hand/fox.blend` | Made in headless Blender 5.2 from `tripo-p2/fox.fbx` (below). License as the FBX file | `pnpm hand-chain fox` |
 | `tripo-hand/fox.rig.glb` | Export of `tripo-hand/fox.blend`. License as the FBX file | `pnpm rig-export fox --blend assets/models/fox/tripo-hand/fox.blend --out assets/models/fox/tripo-hand/fox.rig.glb` |
 | `tripo-hand/fox.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/fox-color.webp` | Color map of the red fox, from the color map of the Tripo FBX ("Color map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/fox-maps.py` |
+| `tripo-hand/fox-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/blender/band_faces.py`) | `pnpm hand-chain fox` |
+| `tripo-hand/fox-color.webp` | Color map of the red fox, from the color map of the Tripo FBX, with fur strands and the band fade ("Color map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/fox-maps.py` |
 | `tripo-hand/fox-tan-color.webp` | Color map of the tan fox ("Tan color map" below). License as the FBX file | The same run |
 | `tripo-hand/fox-normal.webp` | Normal map of the fur of the red fox and the tan fox ("Normal map" below). License as the FBX file | The same run (cwebp 1.5.0) |
 
@@ -105,9 +106,12 @@ instruments:
 - **Paws turned.** Each vertex past the arm ring at x 0.2105 turns rigidly about the rest forearm
   axis by whole ring steps of 360/14 degrees: 180 degrees on the left (7 steps) and 102.9 degrees
   on the right (4 steps). The turned part is each vertex that the edges join to the next ring with
-  no step through the ring at x 0.2105. New quads join the two rings with the step offset, the far ring takes the
-  form of the ring before the turn (a fade to 0 at 0.035 units, `turnFit`), and the 28 new quads take the
-  planar UVs of the dark sock patch at UV (0.8786, 0.7657) ("Arm twist").
+  no step through the ring at x 0.2105. New quads join the two rings with the step offset, and the
+  far ring takes the form of the ring before the turn (a fade to 0 at 0.035 units, `turnFit`)
+  ("Arm twist"). The 28 new quads keep the UVs of the old band, and the chain writes them to
+  `tripo-hand/fox-bands.json` (`bandFade`). The maps paint their texels as a fade from the
+  forearm fur to the turned paw fur (`tools/band_fade.py`, "Color map"). Reason: the planar UVs of
+  one dark sock patch put a hard line of dark brown against the orange forearm at ring A.
 - **Even arms.** The edit `armEven` moves each point of the left arm past x 0.199 in by s(x): 0 at
   x 0.199, 0.001 at 0.235, 0.023 at 0.262, 0.027 at 0.30, and 0.03 at 0.37, linear between ("Even
   arms").
@@ -344,8 +348,12 @@ paws of the violinist go into the violin as on the fox before. Both are open.
 uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/fox-maps.py
 ```
 
-The red map is the source scaled to 2048 pixels (Lanczos) with fur strands ("Fur strands"), WebP
-quality 60, method 6 (Pillow 13.0.0). The hue of each texel stays, and the eye domes keep their
+The red map is the source scaled to 2048 pixels (Lanczos) with fur strands ("Fur strands") and
+the band fade, WebP quality 60, method 6 (Pillow 13.0.0). The band fade paints the 15,141 texels
+of the 28 band faces. On the source forearm, the orange fur turns to the dark sock over about 0.05
+units before the wrist, so ring A lies in the middle of that change on some sides. The fade
+continues it across the band (about 0.016 to 0.018 units long) to the paw. The tan map and the
+normal map take the same band fade. The hue of each texel stays, and the eye domes keep their
 colors. The gaze shift of `tools/gaze_shift.py` is off (`GAZE_SHIFT`).
 
 **Tan color map.** The tan map is the red map with one Oklab step of the orange fur only
@@ -412,11 +420,11 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/fox.rig.glb` | 1,051,852 bytes | `b08418a04c8cbea0b9c8da5224902ae9a2304ef4274a0d50205679e4a656fbb1` |
-| `tripo-hand/fox.rig.json` | 16,270 bytes | `05301c739cf4f974042af3f2bac89371e4be41c1bf16129dff9fec73652339bd` |
-| `tripo-hand/fox-color.webp` | 172,080 bytes, 2048 × 2048 | `1e2a3fc91b1708228c25026edfcffc40a1f5fe8bba5a7390ee46836baf26dcfa` |
-| `tripo-hand/fox-tan-color.webp` | 178,228 bytes, 2048 × 2048 | `77340995571173589a2a609f0099daffb635e8a8638a5617b8458e94d45e81ae` |
-| `tripo-hand/fox-normal.webp` | 99,334 bytes, 1024 × 1024 | `377d69a822300e6f4265a5b8948d86481c9914e26b7d8a99a84e306fdf4f668f` |
+| `tripo-hand/fox.rig.glb` | 1,049,652 bytes | `0e2d1be2a06aeffbbab78565162b5154d848f6e6dec296d90745933b0bec6bfa` |
+| `tripo-hand/fox.rig.json` | 16,270 bytes | `5917ed509ea3727d560db411b97960838ca5240bcb38dc56ca0ca9bacc5d053a` |
+| `tripo-hand/fox-color.webp` | 172,002 bytes, 2048 × 2048 | `84307f1c669e3b42b0bc595f4b6f1b5a1b5d3cd493cc222d691607d478c0ea04` |
+| `tripo-hand/fox-tan-color.webp` | 178,232 bytes, 2048 × 2048 | `73a15af07ecb29a9c03248c74a9801b01cdefefdc3edf275ddc4a8c3784ec611` |
+| `tripo-hand/fox-normal.webp` | 99,354 bytes, 1024 × 1024 | `c06c728c239275c30c9d6a404bbf75402e65b48e99293a9e2bc24c62c236dcd7` |
 
 ### History
 

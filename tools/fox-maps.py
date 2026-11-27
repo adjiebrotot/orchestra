@@ -7,8 +7,10 @@
 # adds the slope of the same strands to the tilts of the source. The tan map is the red map with
 # one step of the lightness and the hue of the orange fur only (TAN_STEP). The cream, the socks,
 # the dark lines, and the eyeballs keep the colors of the red map, and each fur texel keeps its
-# step from the other fur texels, so the strands stay. The output depends only on the input files
-# and on cwebp 1.5.0.
+# step from the other fur texels, so the strands stay. Both color maps and the normal map paint
+# the band faces of the turned paws as a fade from the forearm fur to the paw fur
+# (tools/band_fade.py). The output depends only on the input files, the band faces of the chain
+# (BANDS), and on cwebp 1.5.0.
 #
 # Usage: uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/fox-maps.py
 import os
@@ -18,6 +20,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import band_fade  # noqa: E402
 import gaze_shift  # noqa: E402
 from fur_maps import (  # noqa: E402
     SIZE, linear, linear_of_oklab, normal_map, oklab, smoothstep, srgb8, strand_tilts, strands,
@@ -29,6 +32,8 @@ RIG = 'assets/models/fox/tripo-hand/fox.rig.glb'
 COLOR_OUT = 'assets/models/fox/tripo-hand/fox-color.webp'
 TAN_OUT = 'assets/models/fox/tripo-hand/fox-tan-color.webp'
 NORMAL_OUT = 'assets/models/fox/tripo-hand/fox-normal.webp'
+#: The band faces of the paw turns, from the build of the chain (`bandFade` of its params).
+BANDS = 'assets/models/fox/tripo-hand/fox-bands.json'
 QUALITY = 60
 #: The step of the orange fur in the tan map: the Oklab lightness step, the hue step in degrees,
 #: and the chroma factor. The orange fur of the red map has the median Oklab L 0.612, C 0.166, and
@@ -137,13 +142,17 @@ def main():
         image = gaze_shift.shift_gaze(rig, image, VIEW_DOWN, GAZE_OUT, GAZE_UP)
     height = strands(image, NORMAL_SOURCE, STRANDS)
     image = strand_color(image, height, rig)
+    bands = band_fade.read_bands(BANDS)
+    faded, count = band_fade.fade_bands(np.asarray(image).astype(np.float64), bands)
+    image = Image.fromarray(np.round(faded).astype(np.uint8))
+    print(f'band fade: {len(bands)} band faces, {count} texels at {SIZE}')
     if 'color' in which:
         image.save(COLOR_OUT, 'WEBP', quality=QUALITY, method=6)
         print(f'{COLOR_OUT}: {SIZE} x {SIZE}, {os.path.getsize(COLOR_OUT)} bytes')
     if 'tan' in which:
         tan_map(image, rig)
     if 'normal' in which:
-        normal_map(NORMAL_SOURCE, NORMAL_OUT, strand_tilts(height, STRANDS['tilt']))
+        normal_map(NORMAL_SOURCE, NORMAL_OUT, strand_tilts(height, STRANDS['tilt']), bands=bands)
 
 
 if __name__ == '__main__':

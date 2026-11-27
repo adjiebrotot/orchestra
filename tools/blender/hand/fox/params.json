@@ -292,11 +292,8 @@
   0.2242
  ],
  "turnFit": 0.035,
- "bandPatch": {
-  "uv": [
-   0.8786,
-   0.7657
-  ]
+ "bandFade": {
+  "path": "assets/models/fox/tripo-hand/fox-bands.json"
  },
  "hingeTurn": {
   "L": 15.0,
