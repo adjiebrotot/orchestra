@@ -883,19 +883,21 @@ The rest of each family:
 - **Left forearm clear of the upper bout.** The left wrist of a violin or a viola stays on the
   side of the back of the instrument, so that the forearm passes under the upper bout, as the
   wrist of a real player stays under the neck (strings 1.9). The cat tilts its paw less over the
-  neck than the chin hold (`CAT_HOLD.tiltL`), and plays the largest viola with which its paw
-  reaches the fingerboard far enough from the upper bout (`violaScale`). Reason: the short left
-  arm of the cat runs nearly straight from the shoulder to the neck, and it reached the
-  fingerboard only near the upper bout. With the wrist over the plane of the top plate, its
-  forearm went through the upper bout in each sample of the play and of the rest. The forearm of
-  the rabbit still touches the back of the violin.
+  neck than the chin hold (`CAT_HOLD.tiltL`), and plays a viola with which its left paw reaches
+  the nut (`violaScale`, `BowedRig.stopRange`). Reason: the short left arm of the cat runs from the
+  shoulder to the neck. With a larger viola, the paw reached the fingerboard only from its middle,
+  so the first position lay over the upper bout. With the wrist over the plane of the top plate,
+  its forearm went through the upper bout in each sample of the play and of the rest. The forearm
+  of the rabbit still touches the back of the violin.
 - **Bow clear of a wide head.** The stick of the bow keeps off the head over the whole stroke. The
   head of the cat is wider than its shoulders, so the cat holds the tail end of the viola on the
-  left collarbone, left of the middle line (`CAT_HOLD.playShift`), and its bow slants in the plane
-  of the strings with the tip toward the scroll (`slant`). Reason: with the viola under the middle
-  of the jaw, the bridge lay under the left cheek, and the stick went through the cheek in the
-  play. A real player holds the instrument on the left collarbone (strings 1.10). The left paw
-  then stops the strings on the half of the fingerboard near the body (`BowedRig.stopRange`).
+  left collarbone, further left of the middle line than the shared violin hold
+  (`CAT_HOLD.chinFit`), and its bow slants in the plane of the strings with the tip toward the
+  scroll (`slant`). Reason: with the viola under the middle of the jaw, the bridge lay under the
+  left cheek, and the stick went through the cheek in the play. A real player holds the
+  instrument on the left collarbone (strings 1.10). The viola lies against the neck and the
+  chest, and the head lifts onto the chin rest (`fitViolinPlace()`). Reason: with a fixed place,
+  the viola hung in front of the chest and the jaw, and both elbows rose to shoulder height.
 - **Cello and contrabass rest grip on the neck.** At rest, the left paw of the shared cello hold
   holds the neck near the nut (`restPlace`). The dog holds it nearer to the nut than the middle,
   and the hippo holds the neck of the contrabass above the upper bout. Reason: at 0.6, the paw

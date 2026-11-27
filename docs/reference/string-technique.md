@@ -456,9 +456,10 @@ The app follows these facts:
   rest, and the violin moves up or down for the rest of the gap, so that the head stays near
   straight. The red fox turns the head to the left over the chin rest
   (`BowedHold.headTurn`), so that the left side of its long jaw lies on the chin rest and the snout
-  points over the neck, above the bow paw at the frog. No source gives the angle. The cat holds
-  the tail end of the viola on the left collarbone, left of the middle line (`CAT_HOLD.playShift`),
-  so that the bow passes its wide left cheek.
+  points over the neck, above the bow paw at the frog. No source gives the angle. The cat places
+  its viola by the same rule, with the tail end further left of the middle line
+  (`CAT_HOLD.chinFit`), so that the bow passes its wide left cheek. The viola lies against the neck
+  and the chest, and the head lifts a little onto the chin rest.
 - **The thick wrist at rest (1.9).** A real player keeps the forearm free of the body of the
   instrument. At rest, the left paw of a thick wrist holds the neck of the violin nearer to the
   nut (`BowedHold.wristFit`, design 5.3), so that the wrist end of the forearm stays out of the
@@ -467,8 +468,9 @@ The app follows these facts:
   (`SHOULDER_REST`). Its high end is on the side of the E string, over the left shoulder and the
   upper arm of the animal.
 - **The size of the viola (1.10).** The cat plays a smaller viola (`SpeciesParams.violaScale`),
-  near 12 inches of the chart of [81], and the rabbit a small violin of 0.38 m
-  (`SpeciesParams.violinScale`). The chin rest lies under the long jaw, further from the shoulder
+  near the 10 inches that the chart of [81] gives for its arm of 36 cm, so that its left paw
+  reaches the nut and stops the first position at the neck. The rabbit plays a small violin of
+  0.38 m (`SpeciesParams.violinScale`). The chin rest lies under the long jaw, further from the shoulder
   along the viola than on a person.
 - **The seated rest and the lift (2.9).** The instrument stands upright on the left thigh, and the
   left paw holds the neck. In the lift, the instrument turns with the paw the short way: the
@@ -495,11 +497,6 @@ The app follows these facts:
 
 The app does not follow these facts:
 
-- **The size for the arm (1.10).** The chart of [81] pairs a 10 inch viola with an arm of 36 cm,
-  the arm of the cat. The cat plays a larger viola than its arm fits, so that the instrument reads
-  at its size beside the body. Thus the left paw does not reach the nut: it stops the strings only on the part of the fingerboard that it reaches
-  (`BowedRig.stopRange`), as a player in a high position, and the bow plays a shorter part of the
-  hair (`BowedRig.bowRange`).
 - **The guide finger (1.5).** No finger slides on the string, because the four fingers are one
   block. The press lifts to a light contact.
 - **The fingers down and the next finger (1.6).** The fingers do not stay down for the lower
@@ -516,8 +513,9 @@ The app does not follow these facts:
 - **The thick wrist (1.9).** The thick wrist end of the left forearm of some bodies touches the
   upper bout of the violin in the play. The forearm of a real player keeps free of the
   body of the instrument, and the back of the hand is in a straight line with the elbow in the
-  low positions [68]. The short arm of the cat reached the fingerboard only near the upper bout,
-  so the cat plays the largest viola with which its forearm keeps out of the upper bout. The
+  low positions [68]. The short arm of the cat reached the fingerboard only near the upper bout of
+  a larger viola, so the cat plays a viola of the size for its arm, and its paw stops the first
+  position at the neck. The
   rabbit has longer arms (`armStretch`) and a violin a little larger than the rule of a violin
   shop, so its left paw stops the strings from the nut, and its forearm rises under the neck, free
   of the upper bout.
@@ -525,9 +523,9 @@ The app does not follow these facts:
   a violin student (`BowedHold.poleL`). With the elbow further in, the left paw twists too far on
   its forearm.
 - **The head (1.10).** The head of the cat and of the red fox lifts a little, because the long
-  jaw already lies on the chin rest. The cat lifts its head further, in the play and at rest
-  (`BowedHold.restHeadLift`), so that its brow does not hide its eyes from the height of the stage
-  camera. The rabbit lowers its head a little
+  jaw already lies on the chin rest. The cat lifts its head further, in the play onto the chin rest
+  (`fitViolinPlace()`) and at rest (`BowedHold.restHeadLift`), so that its brow does not hide its
+  eyes from the height of the stage camera. The rabbit lowers its head a little
   (`BowedHold.headDrop`), so that its violin sits higher out of the chest.
 
 ### 3.2 The bow arm
@@ -638,9 +636,12 @@ The app does not follow these facts:
   tools warn about an arm that reaches less than 0.1 m (`tools/bow-warning.ts`).
 - **The bow elbow (2.3).** No source gives the direction of the right elbow at the frog. Each hold
   keeps the elbow near the level of the bow (`BowedHold.poleR`, and `poleTipR` at the tip). A
-  lower elbow turns the broad side of the flat upper arm of the rabbit to the front, and puts the
-  upper arm of the cat into the trunk. The right shoulder turns forward (`BowedHold.reach`), so
-  that the bow arm keeps off the belly.
+  lower elbow turns the broad side of the flat upper arm of the rabbit to the front. The cat
+  holds its viola low on the collarbone, so its right elbow hangs low and a little forward, in
+  front of the round belly, and its hand turns on the stick (`BowedHold.stickTurnR`), so that
+  the wrist does not bend sharply. With the elbow out at the height of the bow, the arms of the
+  cat folded as a Z. The right shoulder turns forward (`BowedHold.reach`), so that the bow arm
+  keeps off the belly.
 - **The unmeasured tremolo (2.5).** The rate is left to the performer [55], so each player takes
   its own seeded rate near `BOW_MOTION.tremoloHz` (`tremoloRate()`), and its own start phase. No
   source gives the rate of a section.

@@ -378,14 +378,15 @@ const SPECIES_ENTRIES = {
    * rig of the Tripo P2 cat (`assets/models/cat/tripo-hand/cat.blend`, design 4.4). It sits with
    * its tail curled on the seat around the left side of the haunch, and stands as a soloist. Its
    * head height is the head of the body, and its chair fits its legs: the seat height is the
-   * seat of the body, in H. It plays a viola of about 12 inches, with a body of 298 mm,
-   * 0.85 of the viola of the app (`violaScale`), so that the viola reads at its size beside the
-   * body. The arms do not grow, so the hold uses the reach of the arms: the left paw stops the
-   * strings from 0.20 of the fingerboard from the nut, and the bow paw reaches 0.29 m of the hair
-   * (`pnpm hold-reach cat --instrument viola`). With 0.925, the paw reached the strings only from
-   * 0.51 of the fingerboard, at the upper bout, and the left forearm went through the upper bout
-   * in each sample of the play (`CAT_HOLD` of `pose/bowed-rig.ts`). With 0.74, the size that a
-   * violin shop gives for the arm, the viola read as a toy under the paws.
+   * seat of the body, in H. It plays a viola of about 10 inches, with a body of 245 mm, 0.70 of
+   * the viola of the app (`violaScale`), near the size that a size chart gives for its arm. The
+   * arms do not grow, so the size follows the reach of the left arm from the viola on the
+   * collarbone: the left paw stops the strings from 0.02 of the fingerboard from the nut, so the
+   * first position lies at the neck, and the bow paw reaches 0.205 m of the hair (`pnpm hold-reach
+   * cat --instrument viola`). With 0.85, the paw reached the strings only from 0.51 of the
+   * fingerboard, and the first position lay over the upper bout (`CAT_HOLD` of
+   * `pose/bowed-rig.ts`). A violin shop gives 0.56 for the arm, and a viola of 0.74 already read
+   * as a toy under the paws.
    *
    * The stick of the bow passes through the middle of the closed right paw. The paw of the body
    * turns in the plane of its palm toward the forearm by 0° to 70° (`PAW_TURN` of `body-rig.ts`),
@@ -397,7 +398,7 @@ const SPECIES_ENTRIES = {
   cat: {
     body: 'cat',
     seatedTail: 'curl',
-    violaScale: 0.85,
+    violaScale: 0.7,
     bowGrip: { at: [-0.002, 0.007, -0.079], turn: 50 * (Math.PI / 180) },
   },
   /**

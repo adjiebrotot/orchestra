@@ -1237,93 +1237,87 @@ export const BOWED_HOLDS = {
 
 /**
  * The hold of the viola under the chin, for the cat mesh (design 4.6, 5.3). The arms of the cat
- * are 1.10 H long, and its jaw lies in front of its chest under the long muzzle, so the tail end
- * of the viola lies about 0.14 m in front of the left shoulder joint. The cat plays a viola of
- * about 12 inches, 0.85 of the viola of the app (`SpeciesParams.violaScale`), larger than a violin
- * shop gives for the arm, and holds it nearer to the body than the viola hold
- * of {@link BOWED_HOLDS}: 0.17 H further left, 0.14 H higher, and 0.18 H further back
- * (`playShift`). The tail end lies on the left collarbone, 0.17 H left of the middle line, as a
- * real player holds it (`docs/reference/string-technique.md`, section 1.10). The head of the cat
- * is 0.48 m wide, so a viola under the middle of the jaw has its bridge under the left cheek: with
- * the tail end 0.05 H right of the middle line and 0.19 H back, the stick of the bow was nearer
- * than 1 cm to the left cheek in 75% of the play samples of `mozart-k525`, and up to 1.8 cm in it
- * in 18%. With this place, it is in the cheek in 0.2% of the samples. With this place 0.05 H
- * right of the middle line, it is nearer than 1 cm in 50%, and 0.19 H back, in 21%. The viola
- * points about 40° to the left of the front, near the angle of a real
- * player (section 1.10), with the scroll a little up and
- * the top plate 25° down toward the right (`violinTurn(-25, 5, 25)`), so that it lies about
- * level. With the old turn, the viola fell 10° to the scroll and its top plate turned 60° to the
- * front: it read as upright on the chest, and the bow at the frog stood up across the eye. The
- * head lifts 12° in the play (`headDrop` below 0), and the viola sits 0.04 H higher under the
- * jaw: from the height of the stage camera, 40° above the floor, the brow hid the top of each eye
- * with a lift of 5°, and the face read as angry. With the lift of 12°, the stick also keeps 2 cm
- * or more off the left cheek in each play sample of `mozart-k525` and `bach-bwv1048`. With a lift
- * of 15°, the cat looked up over the viola. At rest, the head keeps the lift of 12°
- * (`restHeadLift`), so that the eyes show from the stage camera, and the head does not nod
- * between the rest and the play. The left
- * shoulder bone turns 25° forward in the play (`reachL`), so that the left paw reaches the
- * fingerboard from 0.52 of its length (0.20 with the viola under the middle of the jaw): with 35°
- * and the viola tilted 5°, the back of the left arm
- * root sinks into pits of 14.5 cm³ in the play. The nearly straight left arm runs from the
- * shoulder up to the neck. With the viola of 0.925, the paw reached the fingerboard only from 0.51
- * of its length, at the upper bout, so that the forearm crossed the upper bout: 2.2 cm deep in
- * each sample of the play with the tilt of `tiltL`, and with 0.875, 2.2 cm in 99% of the play.
- * With 0.85, the paw stops the strings nearer to the nut, and the left forearm goes at most 1.6 cm
- * into the viola in 3% of the lift (limit 1.5, `pnpm body-clip violist`).
- * The bow slants 12° in the plane of the strings (`slant`), with the tip toward the scroll, so
- * that the stick keeps off the left cheek and the short bow arm reaches 0.37 m of the hair of
- * 0.43 m: square across the strings, the stick is nearer than 1 cm to the cheek in 49% of the
- * play samples of `mozart-k525` (0.8% with this slant), and the arm reaches 0.305 m. With the
- * slant of -20° of the viola hold, the right paw swung 76° on the wrist in the lift (limit 70).
+ * are 1.10 H long, and its jaw lies in front of its chest under the long muzzle. The cat plays a
+ * viola of about 10 inches, 0.70 of the viola of the app (`SpeciesParams.violaScale`), so that the
+ * left paw reaches the fingerboard from 0.02 of its length (`stopRange`, `pnpm hold-reach cat
+ * --instrument viola`). Thus the first position of `mozart-k525` stops at 0.32 of the fingerboard,
+ * at the neck. With 0.85, the paw reached the fingerboard only from 0.51 of its length, so the
+ * first position stopped at 0.73, over the upper bout, and with 0.75, from 0.16.
  *
- * The deep chest of the cat takes the room of the left elbow: with the left elbow pole of the
- * chin hold, the left upper arm goes 5.5 cm into the body in the play. The left elbow points down
- * and forward, and a little less out, so that it comes toward the middle under the viola: the
- * upper arm turns 38° from the vertical to the side. With the elbow (-0.5, -1, -0.75), the left
- * upper arm goes 2.4 cm into the body in the play (1.2 cm with this elbow). The stick of the bow
- * passes through the middle of the paw (`SpeciesParams.bowGrip`), and the hand sits about 4 cm
- * further out on the bow, so the right elbow of the play points a little further out than the
- * elbow of the chin hold. The right elbow of the play points out to the side, a little down, and
- * forward, (2, -0.45, -0.7), so that it comes near the height of the hand, as the elbow of a real
- * violist at the frog, and the arm does not bend in an unnatural way. With the elbow level,
- * (2, 0, -0.5), the paw twist of the bow arm passes the margin of the arm gate. With
- * (1.2, -0.5, -1), the upper arm hangs down the side of the body, and the forearm folds up to the
- * chin. With (1.1, -1, -1), the back of the upper arm goes 3.8 cm into the body. At the tip, the
- * right elbow points out, forward, and a little down, (1.5, -0.6, -1), further out than the elbow
- * of the rabbit, because the shorter arm reaches the tip nearly straight across the round belly:
- * with (1, -1, -1), the right upper arm goes 2.7 cm into the belly at the tip. With the viola on
- * the left collarbone, the bow arm reaches further across the chest: with the elbows
- * (2, -0.3, -0.7) and (1.5, -1, -1), 9 faces of the right arm fold near the play of `mozart-k525`
- * (p95 of `pnpm arm-check violist`, limit 8), and the bow paw twists 76° on its forearm. With these
- * elbows, 8 faces fold, and the paw twists 72°.
- * With the elbow up of the chin hold, (0.5, 1, -1), a dark wedge fold opens under the right armpit
- * at the tip, the right paw turns 116° on its forearm (90° with this elbow), and the narrowest ring
- * of the right arm keeps 0.14 of its axis (0.49 with this elbow). The right shoulder bone turns 36°
- * forward (`reach`, 30° in the viola hold), so that the nearly straight bow arm passes in front of
- * the even oval belly: with 30°, the right upper arm goes 2.9 cm into the belly in the play, and
- * with 40°, new faces at the back of the right shoulder fold in each play sample. The front of the
- * upper belly is a little flatter, most at the middle line, where the upper arm lies. In
- * pizzicato, the right elbow points out, a little down, and forward, (1.2, -0.5, -1), a little
- * further out than the chin hold, and the right palm plucks 0.1 m from the strings toward the frog
- * side (`pluckSide`), as the hand of a real player comes up from the side: with the palm over the
- * strings, the middle of the upper arm goes 2.1 cm into the top of the chest under the chin in a
- * pizzicato and in the lowering after it (1.3 cm in the lowering with this side). With 0.05 m, it
- * goes 1.9 cm in, and with the elbow (1.3, -0.35, -1) or (1.5, -0.5, -1), the move twist of the arm
- * gate passes its margin.
+ * The place of the viola comes from the body (`chinFit`, `fitViolinPlace()`), as in the shared
+ * violin hold. The tail end lies on the left collarbone, 0.6 of the way from the middle line to
+ * the left shoulder joint, 0.15 H above the base of the neck, and 0.28 H behind the front of the
+ * upper chest, as a real player holds it (`docs/reference/string-technique.md`, section 1.10).
+ * The head lifts 15° (the end of the range of the fit), and the viola moves until the jaw presses
+ * 0.04 H into the chin rest and the strings at the bow. Thus the viola lies against the neck and
+ * the chest, 0.6 cm from their skin in the median play sample of `mozart-k525`
+ * (`scratch/cat-viola-contact.ts`), and presses at most 1.3 cm into the left shoulder. With the
+ * fixed place of the viola hold, the viola hung 3.2 cm to 3.5 cm in front of the chest and the
+ * neck, and both elbows rose to the height of the shoulders. With a press of 0.02 H, the viola
+ * went 1.8 cm into the left shoulder in each play sample. With the tail end 0.25 H back, the head
+ * turned 10° down, and from the height of the stage camera the brow hid the eyes. The head of the
+ * cat is 0.48 m wide, so a viola under the middle of the jaw has its bridge under the left cheek,
+ * and the stick of the bow goes into the cheek. At rest, the head keeps a lift of 12°
+ * (`restHeadLift`), so that the eyes show from the stage camera.
+ *
+ * The viola points about 40° to the left of the front, near the angle of a real player (section
+ * 1.10), with the scroll a little up and the top plate 25° down toward the right
+ * (`violinTurn(-25, 5, 25)`), so that it lies about level. With a turn of the top plate of 60°,
+ * the viola read as upright on the chest, and the bow at the frog stood up across the eye. The
+ * left shoulder bone turns 25° forward in the play (`reachL`): with 35° and the viola tilted 5°,
+ * the back of the left arm root sank into pits of 14.5 cm³ in the play. The bow slants 12° in the
+ * plane of the strings (`slant`), with the tip toward the scroll, so that the stick keeps off the
+ * left cheek and the short bow arm reaches more of the hair. With the slant of -20° of the viola
+ * hold, the right paw swung 76° on the wrist in the lift (limit 70).
+ *
+ * Both elbows hang low, near the body, as the elbows of a real violist. The left elbow points
+ * down, out, and a little forward, (-1.3, -1, -0.4) (`poleL`): the left upper arm stands about
+ * 75° from the vertical, and the elbow opens to 113° (`scratch/cat-arm-scan.ts`, `mozart-k525`).
+ * With (-0.5, -1, -0.5), the upper arm stood 68° from the vertical, but its root went 2.8 cm into
+ * the deep chest in each play sample of `boulanger-matin` (1.7 cm with this elbow). The right
+ * elbow points out, down, and forward, (1.5, -0.8, -0.7), and at the tip (1.5, -0.8, -0.8)
+ * (`poleR`, `poleTipR`): the right upper arm stands about 73° from the vertical, below the
+ * shoulder, and the elbow bends to 75°. With the elbow out at the height of the hand,
+ * (2, -0.45, -0.7), the arms folded as a Z, with both elbows at the height of the shoulders. With
+ * the elbow back, (1, -1, 0.3), the elbow end of the right upper arm went 8.1 cm into the chest in
+ * each play sample of `bach-bwv1050`. With the elbow further down, (1, -1, -0.5), the upper arm
+ * stood 60° from the vertical, but the bow paw twisted 68° on its forearm in the lift (p95 of
+ * `pnpm arm-check violist`, 42° in the hold with the elbow at the height of the hand, 55° with this
+ * elbow), and the grip turn passed its limit of 45°. The right hand turns on the stick by at most
+ * 75° (`stickTurnR`), so that the forearm keeps 0.6 rad in the plane of the palm, and the paw
+ * bends about 34° on the wrist in the play (106° with no turn, `scratch/cat-arm-scan.ts`).
+ * The bow plays no hair within 0.12 m of the frog (`frogHair`): with the hair from the frog, the
+ * claws of the bow paw went 2.0 cm into the smaller viola at the frog in 8% of the play samples
+ * of `bach-bwv1050`, and 1.7 cm in 45% of the lift of `mozart-k525` (`scratch/cat-depth-scan.ts`).
+ * The bow arm reaches 0.205 m of the hair (`bowRange`).
+ *
+ * The right shoulder bone turns 36° forward (`reach`, 30° in the viola hold), so that the bow arm
+ * passes in front of the round belly. The front of the upper belly is a little flatter, most at
+ * the middle line, where the upper arm lies. In pizzicato, the right elbow points out, a little
+ * down, and forward, (1.2, -0.5, -1), a little further out than the chin hold, and the right palm
+ * plucks 0.1 m from the strings toward the frog side (`pluckSide`), as the hand of a real player
+ * comes up from the side: with the palm over the strings, the middle of the upper arm went 2.1 cm
+ * into the top of the chest under the chin in a pizzicato and in the lowering after it (1.3 cm in
+ * the lowering with this side). With 0.05 m, it went 1.9 cm in, and with the elbow
+ * (1.3, -0.35, -1) or (1.5, -0.5, -1), the move twist of the arm gate passed its margin.
  *
  * The rest pose is the upright rest of the red fox and the rabbit, as a seated violinist rests
  * (`docs/reference/string-technique.md`, section 2.9), at the outer front of the left knee, as a
  * school orchestra rests the fiddle on the knee: the tail end stands 0.25 H out from the line of
- * the thigh at the knee, 0.25 H below the top of the leg there, and 0.15 H to the front
- * (`rest.lap`). Thus the lower end stands 1.2 cm off the skin of the knee, the lower bout touches
- * the thigh 0.4 cm deep (`pnpm hold-fit violist`), and the viola stays out of the round belly. The
- * scroll leans 6° back (`rest.axis`). The left paw holds the viola at 0.44 of the fingerboard from
- * the nut, above the upper bout (`restPlace`). The left elbow hangs a little out and in front of
- * the shoulder joint (`restPoleL`): the upper arm stands 42° from the vertical, the elbow opens to
- * 140°, and the wrist comes 0.21 m to the front of the shoulder joint. At the outer side of the
+ * the thigh at the knee, 0.18 H below the top of the leg there, and 0.05 H to the front
+ * (`rest.lap`). Thus the lower end stands 1.2 cm off the skin of the knee, the viola goes at most
+ * 0.2 cm into the body (`pnpm hold-fit violist`), and it stays out of the round belly. The scroll
+ * leans 6° back (`rest.axis`). The left paw holds the viola at 0.44 of the fingerboard from the
+ * nut, above the upper bout (`restPlace`). The left elbow hangs a little out and in front of the
+ * shoulder joint (`restPoleL`): the upper arm stands 37° from the vertical, the elbow opens to
+ * 138°, and the wrist comes 0.16 m to the front of the shoulder joint
+ * (`scratch/cat-rest-probe.ts`). With the place of the viola of 0.85 (0.25 H below the top of the
+ * leg and 0.15 H to the front), the shorter viola straightened the left arm to 180°. With the tail
+ * end 0.18 H out, the lower end went 3.0 cm into the thigh, and 0.1 H below the top of the leg, it
+ * stood 8.3 cm off the knee. At the outer side of the
  * thigh, 0.42 H out at 0.6 of the way to the knee, the viola hung beside the chair: the elbow stood
  * 6.2 cm behind the shoulder joint as a wing, bent to 94°, and the forearm stayed level as a tray.
- * At 0.15 H out from the knee, the lower bout went 1.8 cm into the thigh. The round belly covers
+ * The round belly covers
  * the top of the thighs: on the top of the thigh at 0.7 of the way, the lower bout went 1.1 cm
  * into the belly, and the upright neck stood near the shoulder, so the elbow folded to 41°. At
  * 0.55 of the way or less, the top of the leg is the belly, and the viola stood 0.7 H higher. With
@@ -1336,22 +1330,16 @@ export const BOWED_HOLDS = {
  * place, curled 90° (`restCurlL`), rolled 40° around the neck to the high strings (`restRollL`),
  * turned -30° in the plane of its palm, down onto the line of the forearm (`restPawTurnL`), and
  * pressed 0.06 H into the edge of the fingerboard (`restGapL`). The neck stays in the closed paw (`pnpm wind-grip
- * violist`: holds and grasps at rest, 3.5 cm from the middle of the paw). With a curl of 115°, the
+ * violist`: holds and grasps at rest, 3.0 cm from the middle of the paw). With a curl of 115°, the
  * palm crease of the short paw folded 37 faces at rest and in the lift (`pnpm arm-check violist`,
  * limit 8), and with 90°, 11. With 80°, it folded 7, but the paw went 1.6 cm into the viola in the
- * lowering (limit 1.5, `pnpm pose-depth violist`). With 90° at 0.45 of the fingerboard, the paw
- * went 1.5 cm into the viola in the lift and the lowering of `mozart-k525`, and at 0.44, 1.4 cm
- * (1.3 cm on `bach-bwv1047`). At 0.42, the palm left the neck for the upper bout in a lowering
- * (`pnpm hold-fit violist`). The paw bends 10° on its wrist
- * (`scratch/paw-grip-probe.ts`). With the grip turned -130° around the normal of the top
- * plate, toward the grip of the play, the palm faced out and up, the back of the paw faced in, and
- * the paw bent 59° on its wrist. The grip holds the neck at 0.44 of the fingerboard (`restPlace`):
- * at 0.6, the wrist end of the forearm went 2.0 cm into the upper bout at rest (0.5 cm at 0.45,
- * `pnpm body-clip violist`, limit 1.5). The left elbow points down, out, and a little back,
+ * lowering (limit 1.5, `pnpm pose-depth violist`). With the grip turned -130° around the normal
+ * of the top plate, toward the grip of the play, the palm faced out and up, the back of the paw
+ * faced in, and the paw bent 59° on its wrist. The left elbow points down, out, and a little back,
  * (-0.9, -1, 0.2) (`restPoleL`), so that the forearm comes forward and down to the paw, and the paw
- * twists about 108° on its forearm at rest (`pnpm arm-check violist`, 114° at the side of the
- * thigh). The upper arm swings forward from the side, so its root goes 2.4 cm into the deep chest
- * at rest (`pnpm hold-fit violist`, limit 1.5), and 2.6 cm in the first part of the lift (1.0 cm
+ * twists about 105° on its forearm at rest (`pnpm arm-check violist`, 114° at the side of the
+ * thigh). The upper arm swings forward from the side, so its root goes 2.2 cm into the deep chest
+ * at rest (`pnpm hold-fit violist`, limit 1.5), and 2.4 cm in the first part of the lift (1.0 cm
  * and 1.3 cm at the side of the thigh, `pnpm pose-depth violist`). The skin of the arm root hides
  * the depth in the close views. Each forward elbow puts it 1.8 cm to 2.9 cm in, and only the
  * elbow behind the back, at the side of the thigh, kept it near 1 cm. With the elbow
@@ -1455,8 +1443,8 @@ export const BOWED_HOLDS = {
  * The arms of the hand rig of the Tripo P2 cat (design 4.4, "Hand rig") take each turn of the paw
  * on two parts: the roll of the upper arm and the twist of the forearm. Each part takes at most
  * about 45° in each moment of the violist, so that the skin does not twist into a thin neck. The
- * left elbow points further out in the play, (-2, -0.8, -0.71), so that the upper arm
- * takes 44° of the turn: with (-1, -1, -0.75), it takes 15°, and the forearm 90°.
+ * left forearm twists most at rest, 61° (p95 of `pnpm arm-check violist`, limit 80), and the left
+ * paw turns on the neck by 12° in the median play sample (the grip turn, limit 45).
  *
  * The thighs of the Tripo cat are thinner than the lower bout of the viola, so the viola stands on
  * the thigh only at its middle line, and the viola stands beside the knee. With the bow grip 0.4 H
@@ -1468,18 +1456,19 @@ export const BOWED_HOLDS = {
 const CAT_HOLD = {
   ...BOWED_HOLDS.viola,
   stringTurn: 7 * MathUtils.DEG2RAD,
-  playShift: [-0.17, 0.09, 0.14],
+  chinFit: { side: 0.6, up: 0.15, back: 0.28, press: 0.04 },
   playTurn: violinTurn(-25, 5, 25),
   reachL: 25 * MathUtils.DEG2RAD,
-  headDrop: -12 * MathUtils.DEG2RAD,
   restHeadLift: 12 * MathUtils.DEG2RAD,
   slant: -12 * MathUtils.DEG2RAD,
   tiltL: 10 * MathUtils.DEG2RAD,
-  poleL: [-2, -0.8, -0.71],
+  poleL: [-1.3, -1, -0.4],
   elbowPerString: 2 * MathUtils.DEG2RAD,
   highTilt: 20 * MathUtils.DEG2RAD,
-  poleR: [2, -0.45, -0.7],
-  poleTipR: [1.5, -0.6, -1],
+  poleR: [1.5, -0.8, -0.7],
+  poleTipR: [1.5, -0.8, -0.8],
+  frogHair: 0.12,
+  stickTurnR: { forearm: 0.6, most: 75 * MathUtils.DEG2RAD },
   polePizzicato: [1.2, -0.5, -1],
   pluckSide: 0.294654,
   reach: 36 * MathUtils.DEG2RAD,
@@ -1489,7 +1478,7 @@ const CAT_HOLD = {
   rest: {
     axis: [0, 1, 0.1],
     top: [0.3, 0, -1],
-    lap: { along: 1, offset: [-0.25, -0.25, -0.15] },
+    lap: { along: 1, offset: [-0.25, -0.18, -0.05] },
   },
   liftReach: [-0.4, 0.1, -0.3],
   moveReach: 0.85,
