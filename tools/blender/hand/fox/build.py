@@ -726,10 +726,13 @@ def sit_key(body, rig):
     plane. p moves along z by -min(gap, most) * ss(hip y - ramp, hip y, p.y) * (1 - ss(0, band,
     p.z - bottom)) * (1 - free share), and, for gap > 0, also by (1 - ss(back - 2 end, back - end,
     p.y)), with back the largest y of those low points. Thus a low point rises to the plane and a
-    hollow goes down to it, and the round back of the haunch keeps its form."""
+    hollow goes down to it, and the round back of the haunch keeps its form.
+
+    Returns the move of the same rule with the radius `tailRoot.sitRadius` minus the move of the
+    key, for tail_root_key(), or None."""
     rule = P.get('sit')
     if not rule:
-        return
+        return None
     import bind_edit as be
 
     band, most, ramp, end, radius = (rule[k] for k in ('band', 'most', 'ramp', 'end', 'radius'))
@@ -764,17 +767,24 @@ def sit_key(body, rig):
     cand = np.nonzero(over & (Pb[:, 1] >= hip_y - ramp) & (Pb[:, 2] <= plane + 2.5 * band))[0]
     low = Pb[over & (Pb[:, 2] <= plane + 3 * band)]
     back = float(low[:, 1].max())
-    move = np.zeros_like(Pb)
-    for i in cand:
-        p = Pb[i]
-        near = low[np.hypot(low[:, 0] - p[0], low[:, 1] - p[1]) <= radius]
-        bottom = float(near[:, 2].min()) if len(near) else p[2]
-        gap = bottom - plane
-        drop = min(gap, most) * ce.smoothstep(hip_y - ramp, hip_y, p[1])
-        if gap > 0:
-            drop *= 1.0 - ce.smoothstep(back - 2 * end, back - end, p[1])
-        drop *= 1.0 - ce.smoothstep(0.0, band, p[2] - bottom)
-        move[i, 2] = -drop * (1.0 - free[i])
+
+    def sit_move(radius):
+        move = np.zeros_like(Pb)
+        for i in cand:
+            p = Pb[i]
+            near = low[np.hypot(low[:, 0] - p[0], low[:, 1] - p[1]) <= radius]
+            bottom = float(near[:, 2].min()) if len(near) else p[2]
+            gap = bottom - plane
+            drop = min(gap, most) * ce.smoothstep(hip_y - ramp, hip_y, p[1])
+            if gap > 0:
+                drop *= 1.0 - ce.smoothstep(back - 2 * end, back - end, p[1])
+            drop *= 1.0 - ce.smoothstep(0.0, band, p[2] - bottom)
+            move[i, 2] = -drop * (1.0 - free[i])
+        return move
+
+    move = sit_move(radius)
+    alt = P.get('tailRoot', {}).get('sitRadius')
+    extra = None if alt is None else sit_move(alt) - move
     count = be.add_bind_move(body, rig, move, 'bind_sit')
     restore()
     Q = Pb + move
@@ -786,6 +796,90 @@ def sit_key(body, rig):
         f'down at most {max(0.0, -move[:, 2].min()):.4f}, up at most {max(0.0, move[:, 2].max()):.4f}'
     )
     log('sit key vertices', ids.tolist())
+    return extra
+
+
+def footprint_clamp(body, bind, new):
+    """Gives the points `new` of the bind (n x 3, Blender axes) with each point kept inside the
+    footprint boxes of the bind points `bind` (footprintOf() of src/models/footprint.ts: one box
+    for the triangles of each main bone in each band of 0.2 m of the height of the app). A point
+    stays inside the box of each group of its triangles, and a coordinate that sets a face of a box
+    stays. Thus the footprint, and so the layout of each demo, keeps its boxes. The height of the
+    app is z times metersPerUnit, with the lowest bind point on the floor."""
+    me = body.data
+    s = float(P['metersPerUnit'])
+    names = {g.index: g.name for g in body.vertex_groups}
+    main = np.array(
+        [max(((g.weight, names[g.group]) for g in v.groups), default=(0, ''))[1] for v in me.vertices]
+    )
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    tris = np.array([[v.index for v in f.verts] for f in bm.faces])
+    bm.free()
+    floor = float(bind[:, 2].min())
+    height = (bind[tris, 2].mean(axis=1) - floor) * s
+    keys = np.char.add(main[tris[:, 0]], np.floor(height / 0.2).astype(int).astype(str))
+    lo = np.full_like(bind, -np.inf)
+    hi = np.full_like(bind, np.inf)
+    fixed = np.zeros(bind.shape, bool)
+    for k in np.unique(keys):
+        vs = np.unique(tris[keys == k])
+        blo, bhi = bind[vs].min(axis=0), bind[vs].max(axis=0)
+        lo[vs] = np.maximum(lo[vs], blo)
+        hi[vs] = np.minimum(hi[vs], bhi)
+        for a in range(3):
+            fixed[vs[bind[vs, a] <= blo[a]], a] = True
+            fixed[vs[bind[vs, a] >= bhi[a]], a] = True
+    out = np.clip(new, lo, hi)
+    out[fixed] = bind[fixed]
+    return out
+
+
+def tail_root_key(body, rig, extra):
+    """The key `bind_tailroot`: gives the root of the tail the bind of a tail bone that turns about
+    the point `tailRoot.point` (units and axes of the source) near the top of the slanted root loop.
+    The tail bone turns about the middle of the loop, so the lift of the bind pushed the top row of
+    the root into the hips row of the back and folded the skin there. Each vertex moves by a w c:
+    a its tail share, w = 1 - smoothstep(`radius`) of its rest distance from the point, and c = H p
+    - D p, with p the point and H and D the bind deforms of `hips` and `tail`. The key also adds
+    `extra`, the move of the key bind_sit with the radius `sitRadius` (sit_key()), which puts the
+    bottom of the root loop onto the seat plane. Each point stays inside the footprint boxes of the
+    bind (footprint_clamp()), so the layout of the demos does not change."""
+    rule = P.get('tailRoot')
+    if not rule:
+        return
+    import bind_edit as be
+
+    restore = be.pose_bind(body, rig)
+    Pb = be.bind_points(body)
+    x, y, z = rule['point']
+    point = Vector((x, -z, y))
+
+    def deform(name):
+        pb = rig.pose.bones[name]
+        return rig.matrix_world @ pb.matrix @ pb.bone.matrix_local.inverted()
+
+    c = np.array(deform('hips') @ point) - np.array(deform('tail') @ point)
+    names = {g.index: g.name for g in body.vertex_groups}
+    share = np.array(
+        [sum(g.weight for g in v.groups if names[g.group].startswith('tail')) for v in body.data.vertices]
+    )
+    rest = np.array([v.co[:] for v in body.data.vertices])
+    w = 1.0 - ce.smoothstep(*rule['radius'], np.linalg.norm(rest - np.array(point), axis=1))
+    new = Pb + (share * w)[:, None] * c[None, :]
+    if extra is not None:
+        new = new + extra
+    new = footprint_clamp(body, Pb, new)
+    move = new - Pb
+    move[np.linalg.norm(move, axis=1) < 1e-7] = 0.0
+    count = be.add_bind_move(body, rig, move, 'bind_tailroot')
+    restore()
+    log(
+        f'tail root key: c {np.round(c, 4).tolist()}, {count} vertices move, largest '
+        f'{np.linalg.norm(move, axis=1).max():.4f}; clamped by the footprint: '
+        f'{int((np.abs(new - Pb - (share * w)[:, None] * c - (0 if extra is None else extra)) > 1e-7).any(axis=1).sum())} vertices'
+    )
 
 
 def main():
@@ -829,7 +923,7 @@ def main():
     belly_key(body, rig)
     if 'path' in P.get('tailLay', {}):
         tail_key(body, rig, tail_line)
-    sit_key(body, rig)
+    tail_root_key(body, rig, sit_key(body, rig))
     if P.get('noseFur'):
         # The nose takes the color map of the source, with its painted nostrils, and the smooth
         # normals of the fur. The flat gloss faces in one dark color showed flat facets and no

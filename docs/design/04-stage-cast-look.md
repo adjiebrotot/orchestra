@@ -1076,7 +1076,10 @@ source (FBX with quads, or GLB) + base color  ->  weld, face colors (add_surface
   point over the seat, so the seat top went under it, and the thighs and the haunch floated over
   the seat as in a squat. The root of its tail turns up a little (`bind.tailBind`), so that the
   tail clears the back edge of the higher seat and the feet, in place of the tail tip, stand on
-  the floor. The fox thus sits a little lower, and its tail reaches a little farther back, so the
+  the floor. A key `bind_tailroot` gives the root the bind of a turn about the top of its slanted
+  root loop, inside the footprint boxes of the bind. Reason: the turn about the middle of the loop
+  pushed the top of the root into the back and folded the skin, and a moved tail bone changed the
+  footprint, so the layout moved other players. The fox thus sits a little lower, and its tail reaches a little farther back, so the
   layout (4.5) moves players in most demos.
 - The Tripo fawn keeps the long legs of its mesh, with flat hooves, on the stool of the old deer
   (`seatWidth`). Its shins lean 35° forward, so that the seat is lower. Its short tail hangs behind

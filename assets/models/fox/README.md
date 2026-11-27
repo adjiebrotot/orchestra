@@ -220,6 +220,32 @@ hollow under the haunch). Their ids: 371, 398, 400 to 402, 404 to 412, 416, 418 
 0 % before (`scratch/fox-seat/seat-probe.ts` of the round). The shape `legs_straight` gives the
 standing body its source form back.
 
+**Tail root key.** The key `bind_tailroot` (`tail_root_key()` of `build.py`, the block `tailRoot`
+of `params.json`) comes after the key `bind_sit`. It gives the root of the tail the bind of a tail
+bone that turns about the point (0, 0.36, -0.035), near the top of the slanted root loop (its top at
+y 0.385, its middle at y 0.329). The rule, in the Blender axes of the bind:
+
+- Each vertex moves by a w c: a is its tail share, w = 1 - ss(0.04, 0.10) of its rest distance
+  from the point, and c = H p - D p, with p the point and H and D the bind deforms of `hips` and
+  `tail`. c is (0, 0.0150, 0.0103) units.
+- The key also adds the move of the rule of `bind_sit` with the `radius` 0.010 (`sitRadius`)
+  minus the move of `bind_sit`. This puts the bottom of the root loop (vertex 3022) onto the seat
+  plane between two points on it.
+- Each point stays inside the footprint boxes of the bind (`footprint_clamp()`, the boxes of
+  `playerFootprint()` of `src/models/footprint.ts`: one box for each main bone in each band of
+  0.2 m of height). A coordinate that sets a face of a box stays.
+
+31 vertices move, by at most 0.0194 units, and the clamp holds 6 of them. Reason: the tail bone
+turns about the middle of the loop, and the lift of the bind (`bind.tailBind`) pushed the top row
+of the root 0.024 units into the hips row of the back. The skin folded there and at the sides of
+the root, and the bottom of the loop made a wedge over the seat. The measures, before in
+parentheses: the concave edges of the tail root in the bind over 60 degrees 14 (21), the most
+concave edge 99 degrees (135), and the faces of the root that fold in `pnpm fold-probe
+fox-violinist` (6133, 6114, 3312, and 3340, in 21 % to 33 % of the play samples) none. Two other
+tail faces fold in at most 1.8 % of the play samples. A head of the tail bone at that point also
+removed the fold, but the bind tail then reached 1.6 cm farther back. The footprint of the fox
+grew, and the layout of most demos moved other players by up to 1.68 m.
+
 **Even arms.** The source is no mirror. The left arm matches the mirror of the right arm within
 1 to 2 mm (median nearest distance) up to x 0.26, and past it the left paw stands 0.023 to 0.031
 units farther out: the band from the loop at x 0.1965 to the paw is longer on the left. The edit
@@ -434,8 +460,8 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/fox.rig.glb` | 1,049,652 bytes | `050af6159767200d3dbb55871ed232b809f8249d25f5f0f7f1b5040e6c2537bf` |
-| `tripo-hand/fox.rig.json` | 16,270 bytes | `e22caa6ad1d83853946a6ef5bafe508d457b074831792c0d2ef91a3a33a7bdfc` |
+| `tripo-hand/fox.rig.glb` | 1,049,652 bytes | `536dda398576b7a639d092ec8ba79d6e83019e6a4e40c96c744cb763faa0533e` |
+| `tripo-hand/fox.rig.json` | 16,270 bytes | `8105b7ffadd55156969c6b468d462f986da5e34b7f730c797312cb0f630a6d73` |
 | `tripo-hand/fox-color.webp` | 172,002 bytes, 2048 × 2048 | `84307f1c669e3b42b0bc595f4b6f1b5a1b5d3cd493cc222d691607d478c0ea04` |
 | `tripo-hand/fox-tan-color.webp` | 178,232 bytes, 2048 × 2048 | `73a15af07ecb29a9c03248c74a9801b01cdefefdc3edf275ddc4a8c3784ec611` |
 | `tripo-hand/fox-normal.webp` | 99,354 bytes, 1024 × 1024 | `c06c728c239275c30c9d6a404bbf75402e65b48e99293a9e2bc24c62c236dcd7` |

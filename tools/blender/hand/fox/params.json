@@ -306,5 +306,18 @@
   "end": 0.02,
   "radius": 0.012
  },
- "sitNote": "The key bind_sit of build.py (sit_key()), in units of the source: puts the underside of the haunch behind the hip joints onto the plane of the thigh underside, so that the seat top goes under the thighs and the haunch. band: the falloff above the underside. most: the largest move down. ramp: the fade in front of the hip joints. end: the fade at the back of the haunch, over the last 2 end. radius: the reach in x and y of the underside of a point."
+ "sitNote": "The key bind_sit of build.py (sit_key()), in units of the source: puts the underside of the haunch behind the hip joints onto the plane of the thigh underside, so that the seat top goes under the thighs and the haunch. band: the falloff above the underside. most: the largest move down. ramp: the fade in front of the hip joints. end: the fade at the back of the haunch, over the last 2 end. radius: the reach in x and y of the underside of a point.",
+ "tailRoot": {
+  "point": [
+   0,
+   0.36,
+   -0.035
+  ],
+  "radius": [
+   0.04,
+   0.1
+  ],
+  "sitRadius": 0.01
+ },
+ "tailRootNote": "The key bind_tailroot of build.py (tail_root_key()), in units of the source: the root of the tail takes the bind of a tail bone that turns about point, near the top of the slanted root loop, with a weight that falls from 1 to 0 over radius from the point. The bottom of the root loop takes the move of the key bind_sit with the radius sitRadius. Each point stays inside the footprint boxes of the bind, so the layout of the demos does not change."
 }
