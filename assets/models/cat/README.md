@@ -106,7 +106,10 @@ left side, y the height, in the source):
   right (3 steps), 398 and 399 vertices. The left turn is the bind supination of `pnpm
   bind-supination cat` (the change that remains is 4.5 degrees). With 1 step, the playing grip of
   the viola lay past 180 degrees from the bind, and the lift turned the paw the long way. New quads join the two loops with the step offset, and
-  the far loop takes the form of the loop before the turn (a fade to 0 at 0.02 units). The new
+  the far loop takes the form of the loop before the turn (a fade to 0 at 0.035 units, `turnFit`).
+  Reason: with a fade over 0.02 units, the oval forearm met the turned oval paw over 1 cm, and
+  the outline of the arm showed a step at each wrist. With 0.05 units, the left paw went 1.8 cm
+  into the viola in 10 play samples of `boulanger-matin` (limit 1.5 cm, 1.4 cm with 0.035). The new
   quads keep the UVs of the old band, and the chain writes them to `tripo-hand/cat-bands.json`
   (`bandFade`). Both maps paint their texels as a fade from the forearm fur to the turned paw fur
   (`tools/band_fade.py`). Reason: the paw turned with its UVs, so a ring line with a step of tone
@@ -336,7 +339,9 @@ goes from 1.2 to 1.7 cm (lift) and from 2.4 to 2.6 cm (lower).
 point edit `paw` (above) scales each front paw past the wrist joint of its side (x 0.31) about
 that joint, in the frame of the paw: the rest forearm axis, the width axis +z of the source turned
 with the paw turn, and the height axis square to the two. A point at the distance d past the wrist
-joint takes the share smoothstep(0, 0.02, d) of the scale, so the wrist has no step. Past the
+joint takes the share smoothstep(0, 0.02, d) of the scale, so the wrist has no step. A ramp of
+0.045 units made the outline at the wrist a little smoother, but the larger paw near the wrist
+went up to 0.5 cm deeper into the viola. Past the
 knuckle joint (x 0.36 of the source), the digits take the factor 0.9 more in length, with a fade
 of 0.01 units on each side of the knuckle, so the length scale goes from 0.84 to 0.756 with no
 step. Reason: the digits of the source are half of the paw length (0.38 on the paw of the cat of
