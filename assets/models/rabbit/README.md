@@ -127,7 +127,11 @@ of the rig, the seat, or the look:
 - **Paws turned.** Each vertex past the arm ring at x 0.2034 turns rigidly about the rest forearm
   axis by whole ring steps of 27.7 degrees (360 / 13): -221.5 degrees on the left (-8 steps) and
   27.7 degrees on the right (1 step), 261 vertices on each side. New quads join the two rings of
-  the strip x 0.2034 to 0.2135 with the same step offset ("Arm twist"). The 26 new quads keep the
+  the strip x 0.2034 to 0.2135 with the same step offset ("Arm twist"). The turned ring takes the
+  form of the ring before the turn, with a fade to 0 at 0.05 units (`turnFit`). Reason: the
+  forearm is oval at the band (1.6 times as wide as thick) and the left paw turns 221.5 degrees,
+  so with a fade over 0.02 units the oval met the turned oval over 1 cm, and a dent showed along
+  the wrist. The 26 new quads keep the
   UVs of the old band, and the chain writes them to `tripo-hand/rabbit-bands.json` (`bandFade`).
   Both maps paint their texels as a fade from the forearm fur to the turned paw fur
   (`tools/band_fade.py`). Reason: with the planar UVs of one clean fur patch, each quad showed
