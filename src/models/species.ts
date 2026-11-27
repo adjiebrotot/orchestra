@@ -283,21 +283,23 @@ const SPECIES_ENTRIES = {
    * (0.299 m) and a violin of 0.9, the left paw stopped the strings only from 0.64 of the
    * fingerboard, next to the upper bout.
    *
-   * The stick of the bow passes through the middle of the closed right paw, between the fingers
-   * and the thumb side, as for the red fox: the middle of the paw lies at most 0.4 cm from the
-   * stick in the play, the lift, the rest, and the lowering (`pnpm wind-grip violinist`). The stick
-   * lies 40° from square toward the wrist, near the line of the middles of the turned paw, so that
-   * the paw keeps the stick in each turn. The frog lies under the little-finger side of the paw,
-   * and the paw covers it at rest. With a grip 3.2 cm further to the side of the little finger,
-   * the paw held the stick 2.8 cm nearer to the tip, the stick lay 1.4 cm to 2.1 cm from the middle
-   * of the paw, and the frog hung out under the heel of the paw. With the grip of
-   * `BOW_GRIP`, the stick lies 3.7 cm to 5.3 cm out from the middle of the paw on the palm side,
-   * under the paw.
+   * The stick of the bow lies across the palm in the hollow under the curled digits, from the
+   * frog under the little-finger side to the base of the first digit, 40° from square toward the
+   * wrist, near the line of the digit tips, so that the curled digits close over it: the digit
+   * tips lie 0.0 cm to 0.4 cm from the stick, and 5.0 cm to 5.8 cm of the stick lie in the paw
+   * (`pnpm wind-grip violinist`). The bow paw turns on the stick (`stickTurnR` of the hold), so
+   * the stick keeps this place in the paw in each pose. With the stick through the middle of the
+   * paw, it went through the flesh of the paw, the digit tips stood 2.7 cm to 4.3 cm off it, and
+   * the paw read as a mitten on a skewer. With the grip 1.6 cm further toward the bow tip, the
+   * frog end went into the heel of the paw, and with the grip 3 cm toward the frog, the frog and
+   * 4 cm of the stick stood out under the little finger. With each grip in the hollow, two faces
+   * at the knuckles of the right paw fold (`pnpm fold-probe violinist`, faces 1720 and 1749). The
+   * close views show no crease there, and the arm gate keeps folds p95 at 4.
    */
   rabbit: {
     body: 'rabbit',
     violinScale: 0.75,
-    bowGrip: { at: [-0.0237, -0.0229, -0.0504], turn: 40 * (Math.PI / 180) },
+    bowGrip: { at: [-0.0854, -0.0788, -0.1383], turn: 40 * (Math.PI / 180) },
   },
   /**
    * Red-orange fox with a white face, the second violins (reference image). It has the body

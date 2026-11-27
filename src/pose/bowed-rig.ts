@@ -1841,6 +1841,13 @@ const HIPPO_HOLD = {
  * but it left the short arc by up to 57°. From the lap, a wrist 0.3 H up took the violin 2.1 cm
  * into the head in the lift (`pnpm hold-fit violinist`, 1.7 cm with 0.15 H in the play).
  *
+ * The bow paw turns on the stick (`stickTurnR`), so that the forearm keeps 50° in the plane of the
+ * palm, and the visible paw keeps one turn on the bow: the stick stays in the hollow under the
+ * curled digits (`SpeciesParams.bowGrip` of the rabbit). With the turn of the body toward the
+ * forearm alone (`PAW_TURN`), the paw turned 38° at rest and 38° to 70° in the play (p5 to
+ * p95), and the curled digits moved off the stick by up to 3 cm. A fixed turn of the body paw
+ * failed the arm gate (folds p95 7 in the lift, and a paw swing of 36° against 20°).
+ *
  * The bow slants 10° in the plane of the strings (`slant`), with the tip toward the scroll. With
  * the longer arms, the bow paw reaches the hair from 0.15 m to 0.32 m of 0.38 m (`frogHair`).
  * With the frog end at 0.11 m, the large fingers of the bow paw went 1.9 cm into the top plate
@@ -1857,6 +1864,7 @@ const RABBIT_HOLD = {
   headDrop: 3 * MathUtils.DEG2RAD,
   frogHair: 0.15,
   gapL: 0.1,
+  stickTurnR: { forearm: 50 * MathUtils.DEG2RAD, most: 40 * MathUtils.DEG2RAD },
   highTilt: 6 * MathUtils.DEG2RAD,
   rest: {
     ...SHOULDER_HOLD.rest,
