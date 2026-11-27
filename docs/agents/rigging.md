@@ -229,6 +229,8 @@ Design 4.4 gives the rule and the reason of each config key.
 - A helper share below 1 at the elbow joint makes the bend share jump there. Let it rise from 0
   to 1 at the joint (the source x for an arm stretch) and fall to 0, over about one arm radius
   on each side: a rise of 0.018 units sharpened the fox elbow.
+- A wrist ramp (`rows.wrist`) with its middle before the joint pinches a bent wrist into a groove
+  there. Put the middle of the ramp at the joint (the fox).
 - Uneven shares around one forearm ring dent a bent elbow and shear the twisted faces into dark
   spikes. Measure them with `sa.ring_spread()`.
 - A knuckle ramp (`rows.knuckle`) that starts far back in the palm curls the palm, and a paw that

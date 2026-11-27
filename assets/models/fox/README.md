@@ -151,8 +151,9 @@ The weights, in the rest pose:
    0 from x 0.15, an elbow helper share that grows from 0 at x 0.13 to 1 at the elbow joint (x 0.168) and falls
    to 0 at x 0.1965, and the rest on the 4 roll segments ("Arm roots"). The rows take x of the
    source, mapped back through the arm stretch (`arm_source_x()`).
-3. Wrist rows: the bend share of the paw grows in 12 equal steps of 0.003 from 0.03 units before
-   the head of `hand_<side>`. Knuckle rows: the fingers share grows in 29 equal steps of 0.0025
+3. Wrist rows: the bend share of the paw grows in 12 equal steps of 0.003 from 0.02 units before
+   the head of `hand_<side>` to 0.016 units past it, so the middle of the ramp lies at the wrist
+   joint ("Wrist groove"). Knuckle rows: the fingers share grows in 29 equal steps of 0.0025
    from 0.035 units before the head of `fingers_<side>`, to 0.0375 units past it. The flute curl
    then bends the paw along the palm and the fingers. With 12 steps of 0.0045 from 0.017 units
    before the head, the curl fell on about 0.054 units at the knuckles, and the faces of the
@@ -324,6 +325,19 @@ The left paw of the flutist twists most in the rest, the lift, and the lowering,
 paw rests on the haunch with its palm to the body. A left turn of 6 steps gave 164 degrees there
 and 72 on the violin, and 8 steps gave 113 and 60, so the left turn stays at 7 steps.
 
+**Wrist groove.** With the wrist rows from 0.03 units before the head of `hand`, the middle of
+the ramp lay on ring B of the wrist band, 0.015 units before the joint. A bent wrist then pinched
+the skin into a groove around the band. The measures of the left wrist in the app pose of the fox
+violinist (`pnpm pose-preview fox-violinist --skin`, the distance of each vertex from the posed
+forearm axis against the rest distance), with the start 0.02 units before the head in
+parentheses: ring B moves in by up to 5.8 mm at rest (2.9 mm) and 4.0 mm at the frog (1.4 mm),
+and the ring at the joint by up to 4.4 mm at the frog (2.5 mm). The start 0.015 units before the
+head moves ring B less, but its ramp ends in the knuckle ramp. The rest mesh has no groove: the
+girth falls evenly from ring A (52 mm in radius) to the joint (45 mm). The other causes do not
+make it. With no paw edit `paw`, the waist at the joint is deeper: 45.4 mm at the joint and
+53.1 mm 0.02 units past it (46.6 mm with the edit). With no `turnFit`, the edges of rings A and B
+fold by up to 46 degrees in the rest mesh.
+
 **Holds.** The holds of the fox before (`FOX_HOLD` of `src/pose/bowed-rig.ts` and `FOX_FLUTE` of
 `src/pose/winds.ts`) fit the new body with no change: they are in H. The measures of the hold tools
 (in parentheses the fox of `62bf447f4`):
@@ -420,8 +434,8 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/fox.rig.glb` | 1,049,652 bytes | `0e2d1be2a06aeffbbab78565162b5154d848f6e6dec296d90745933b0bec6bfa` |
-| `tripo-hand/fox.rig.json` | 16,270 bytes | `5917ed509ea3727d560db411b97960838ca5240bcb38dc56ca0ca9bacc5d053a` |
+| `tripo-hand/fox.rig.glb` | 1,049,652 bytes | `050af6159767200d3dbb55871ed232b809f8249d25f5f0f7f1b5040e6c2537bf` |
+| `tripo-hand/fox.rig.json` | 16,270 bytes | `e22caa6ad1d83853946a6ef5bafe508d457b074831792c0d2ef91a3a33a7bdfc` |
 | `tripo-hand/fox-color.webp` | 172,002 bytes, 2048 × 2048 | `84307f1c669e3b42b0bc595f4b6f1b5a1b5d3cd493cc222d691607d478c0ea04` |
 | `tripo-hand/fox-tan-color.webp` | 178,232 bytes, 2048 × 2048 | `73a15af07ecb29a9c03248c74a9801b01cdefefdc3edf275ddc4a8c3784ec611` |
 | `tripo-hand/fox-normal.webp` | 99,354 bytes, 1024 × 1024 | `c06c728c239275c30c9d6a404bbf75402e65b48e99293a9e2bc24c62c236dcd7` |
