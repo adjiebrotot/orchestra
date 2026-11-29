@@ -29,9 +29,10 @@ older Tripo mesh. Commit `cbc8db5e4` has these files and the sections of this fi
 Tripo P2 mesh `tripo-p2/cat.fbx`, made by one build script in headless Blender 5.2, by the route of
 the Tripo wolf (`../wolf/README.md`, "Tripo hand rig"). The body keeps the form and the colors of
 the source: no point edit changes the trunk, the legs, or the tail, on the head only the eyes and
-the mouth corners change, and the front paws are smaller ("Paw size"). The arms keep the length of
+the mouth corners change, and the front paws are 0.8 of the source in each axis ("Paw size"). The arms keep the length of
 the source: no cut, no split from the trunk, and no stretch. The edits are only those that the rig,
-the seat, the viola, the eyes, a slight smile, and smaller front paws need.
+the seat, the viola, the eyes, a slight smile, and smaller front paws need. The arms and the paws
+take only rings and scales: no paw turns, and no band of quads changes.
 
 | File | Origin | Rebuild |
 |---|---|---|
@@ -77,13 +78,13 @@ The hand rig (design 4.4, "Hand rig"). The chain of the body is in `tools/blende
 (`build.py`, `make_config.py`, `params.json`, `base-config.json`, `redits.py`, `rimport.py`,
 `rings.py`, `tail.py`), and `pnpm hand-chain cat` runs it (`tools/blender/hand/README.md`). Its
 scripts follow the scripts of the third Tripo cat and of the Tripo wolf. `make_config.py` writes
-`tools/mesh-rigs/simple/cat-tripo.json`: the joints of the source, mapped by the paw turns and the
-eye edit.
+`tools/mesh-rigs/simple/cat-tripo.json`: the joints of the source, mapped by the eye edit and the
+paw size.
 
 | Item | Value |
 |---|---|
-| Size | 382,916 bytes |
-| SHA-256 | `62b04f178d54153b25bfce4f8730ff9bf5f6397d30368856a08e216dc7459b72` |
+| Size | 378,148 bytes |
+| SHA-256 | `defb393b9802c5ca7558a4c4b3c888107a1c0ecbc645d6f55ae01425f74e9f82` |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the cat faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `cat`: 3,693 vertices and 3,829 faces (3,274 quads and 555 triangles, 7,103 triangles), flat faces, and the surface of `sa.add_surface()`, with the shape keys `bind_pit` (step 2 of the weights), `bind_belly` ("Belly"), `bind_tail` ("Tail behind the chair"), and `bind_sit` ("Sit"). No face is gloss: the 45 faces of the nose take the slot `fur` and the color map, with the smooth normals of the fur ("Nose"). The 187 faces of the two eyeballs have the face attribute `eye`, the 312 faces of the two lids `lid`, and the 36 faces of the whisker strips `plain`. The UV map of the FBX, and the property `texture` (`assets/models/cat/tripo-hand/cat-color.webp`) |
 | Armature | `cat_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the seated bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
@@ -101,23 +102,10 @@ left side, y the height, in the source):
   carry the bend of the elbow.
 - **Knee rings.** The same call with 1 cut on the leg band of 12 edges from y 0.157 to 0.189. The
   knee joint is at y 0.165.
-- **Paws turned.** Each vertex past the arm loop at x 0.284 turns rigidly about the rest forearm
-  axis by whole ring steps of 30 degrees: 150 degrees on the left (5 steps) and 90 degrees on the
-  right (3 steps), 398 and 399 vertices. The left turn is the bind supination of `pnpm
-  bind-supination cat` (the change that remains is 4.5 degrees). With 1 step, the playing grip of
-  the viola lay past 180 degrees from the bind, and the lift turned the paw the long way. New quads join the two loops with the step offset, and
-  the far loop takes the form of the loop before the turn (a fade to 0 at 0.035 units, `turnFit`).
-  Reason: with a fade over 0.02 units, the oval forearm met the turned oval paw over 1 cm, and
-  the outline of the arm showed a step at each wrist. With 0.05 units, the left paw went 1.8 cm
-  into the viola in 10 play samples of `boulanger-matin` (limit 1.5 cm, 1.4 cm with 0.035). The new
-  quads keep the UVs of the old band, and the chain writes them to `tripo-hand/cat-bands.json`
-  (`bandFade`). Both maps paint their texels as a fade from the forearm fur to the turned paw fur
-  (`tools/band_fade.py`). Reason: the paw turned with its UVs, so a ring line with a step of tone
-  showed around each wrist. The paws keep their form ("Arm twist"). The loop at x 0.284
-  does not turn. It is slanted (0.080 to 0.094 units along the forearm axis), so 5 of its 12
-  vertices lie past its mean. When they turned with the paw, the quads before the loop sheared by
-  up to 3 ring steps. The right wrist then showed a stretched texture and a light shard at rest:
-  11 faces had UV scale ratios of 4.4 to 10.3, against about 1.1 on the faces around them.
+- **Paws.** The paws keep the turn of the source: no paw turns about its forearm, and no band of
+  quads changes. Reason: the source mesh takes only rings and scales. The rest grip of the viola
+  keeps the twist of the left paw on one side of 180 degrees (`CAT_HOLD.restYawL` of
+  `src/pose/bowed-rig.ts`).
 - **Eye size.** The edit `eyes` scales each eyeball and its socket by 0.90 about the middle of
   the ball, (±0.04606, 0.82771, 0.14292). Each ball scales as one piece. Each other point within
   0.037 of the middle scales fully, the share falls by a smoothstep to 0 at 0.059, and also to 0
@@ -144,9 +132,9 @@ left side, y the height, in the source):
   0.0063 up, and the cheek and pad points over the corners (2337, 2339, and 2369) 0.0035 to
   0.0048 up. The middle of the W, the nose, the eyes, and the underside of the jaw stay, so the
   viola place under the jaw (`fitViolinPlace()` of `src/pose/violin-place.ts`) does not move.
-- **Paw size.** The edit `paw` of `redits_lib.py` (in `params.json`: `{"kind": "paw", "length": 0.84,
-  "fingers": 0.9, "fingerRamp": 0.01, "wide": 0.71, "thick": 0.9, "ramp": 0.02, "width": [0, 0,
-  1]}`) makes each front paw smaller past the wrist joint ("Paw size" below). The step runs after
+- **Paw size.** The edit `paw` of `redits_lib.py` (in `params.json`: `{"kind": "paw", "length": 0.8,
+  "wide": 0.8, "thick": 0.8, "ramp": 0.02, "width": [0, 0, 1]}`) scales each front paw past the
+  wrist joint by 0.8 in each axis ("Paw size" below). The step runs after
   the automatic weights (step 1 below) and before the exact rows (steps 2 and 3).
 - **Other point edits.** None. The muzzle (except the mouth corners), the trunk, the legs, the
   feet, and the tail keep the form of the source.
@@ -159,9 +147,9 @@ left side, y the height, in the source):
   2.4 ball radii, and less than 65 degrees to the side (smoothstep ends 12, 28, 60, 85 degrees,
   1.5 and 2.4 radii, 35 and 65 degrees), 37 vertices on each side, at most 0.0081 units ("Eyes").
 - **Armature.** The joints of the config: the shoulder at x 0.095, the elbow at x 0.20, the wrist
-  at x 0.31, the knuckles at x 0.353 (x 0.36 in the source, moved by the paw edit), the hip at (0.075, 0.29, 0.045), and the knee at (0.0715,
+  at x 0.31, the knuckles at x 0.35 (x 0.36 in the source, moved by the paw edit), the hip at (0.075, 0.29, 0.045), and the knee at (0.0715,
   0.165, 0.045). The palm is the true palm of the source, the mean normal of the paw faces that
-  face down, (0.047, -0.998, -0.039), turned by the paw turn. The bind upper arm points down and
+  face down, (0.047, -0.998, -0.039). The bind upper arm points down and
   forward, (0.5014, -0.6017, 0.6217) in the body axes (`bind.bindArms.upper_arm`), and the
   property `hinges` holds the elbow axis of each side, turned about its bind upper arm by 11
   degrees on the left and -48 degrees on the right ("Arm twist").
@@ -296,33 +284,25 @@ move. The map paints a soft light in each pupil, so the eyes take the finish `va
 eye light, which gives one light in each eye. With the finish `eye` and the eye light, each pupil
 showed two lights.
 
-**Arm twist.** The roll of each upper arm (from the clavicle) and the twist of each forearm (the
-paw from the upper arm), in degrees, in the moments of `pnpm pose-preview violist` with the hold
-`CAT_HOLD` of `src/pose/bowed-rig.ts`:
-
-| Moment | Left upper arm | Left forearm | Right upper arm | Right forearm |
-|---|---|---|---|---|
-| frog | 42.5 | 33.2 | -13.6 | -11.3 |
-| tip | 42.5 | 32.9 | -34.9 | -42.9 |
-| crossing | 42.5 | 33.2 | -14.0 | -23.5 |
-| rest | -42.0 | -6.1 | -4.2 | -24.3 |
-| lift50 | 16.5 | 24.3 | 30.6 | -42.5 |
-| lower50 | 33.3 | 34.1 | 29.5 | -31.8 |
-| stand | 41.8 | 32.6 | -13.1 | -10.7 |
+**Arm twist.** The paws keep the turn of the source, so the left paw twists 112 to 126 degrees in
+the play (`pnpm bind-supination cat`). The rest grip of the viola is the playing grip turned -120
+degrees around the top plate (`restYawL` of `CAT_HOLD` in `src/pose/bowed-rig.ts`), so the paw
+twists 137 degrees at rest, and the lift and the lowering turn the paw the short way. The arm gate
+(`pnpm arm-check violist --base 6abfcef41`): left folds 4 at rest (1 with the paw turns of
+6abfcef41), paw twist p95 137 (105), paw swing p95 80 at rest (limit 70, 38), stretch p95 0.11
+(0.12), and the right arm passes, with a forearm twist p95 of 25 (53).
 
 With no paw turn, no hinge turn, and the bind upper arm of the third cat, the right forearm twisted
 68 to 118 degrees, and the left upper arm rolled from -38 degrees at rest to 57 degrees in the
 stroke. A bind upper arm that points more down and forward cut that range from 95 to 84 degrees.
 
 **Color map** (`tools/tripo-maps.py cat`). The tool scales the source to 2048 pixels (Lanczos) and
-writes WebP quality 60, method 6 (Pillow 13.0.0). Only the 17,083 texels of the 24 band faces
-of the paw turns change their color, by the band fade. The tabby fur, the brows, and the eye
-paint stay.
+writes WebP quality 60, method 6 (Pillow 13.0.0). The tabby fur, the brows, and the eye paint
+stay.
 
 **Normal map.** The same run writes `cat-normal.webp` from the normal map of the FBX: each x, y
 tilt limited to 0.2 (2.84 % of the texels), a box scale to 1024 pixels, the tilts times 4 in red
-and green, 255 in blue, and `cwebp -q 60 -sharp_yuv -m 6` (libwebp 1.5.0). The band faces take
-the same fade.
+and green, 255 in blue, and `cwebp -q 60 -sharp_yuv -m 6` (libwebp 1.5.0).
 
 **Smile.** In the stage light, the slit under the muzzle pads shades as a dark line. In the
 source, that line falls from the middle of the W to its lowest point at |x| 0.03 to 0.037, near
@@ -335,32 +315,27 @@ and the viola place do not change, so the rows of the viola, the bow, and the pa
 forearm lies in the body under the jaw, and its nearest skin is the lifted mouth corner: its depth
 goes from 1.2 to 1.7 cm (lift) and from 2.4 to 2.6 cm (lower).
 
-**Paw size.** In the app, the front paws and the digits of the source read too large. The
-point edit `paw` (above) scales each front paw past the wrist joint of its side (x 0.31) about
-that joint, in the frame of the paw: the rest forearm axis, the width axis +z of the source turned
-with the paw turn, and the height axis square to the two. A point at the distance d past the wrist
-joint takes the share smoothstep(0, 0.02, d) of the scale, so the wrist has no step. A ramp of
-0.045 units made the outline at the wrist a little smoother, but the larger paw near the wrist
-went up to 0.5 cm deeper into the viola. Past the
-knuckle joint (x 0.36 of the source), the digits take the factor 0.9 more in length, with a fade
-of 0.01 units on each side of the knuckle, so the length scale goes from 0.84 to 0.756 with no
-step. Reason: the digits of the source are half of the paw length (0.38 on the paw of the cat of
-main), so they read long on their own. The width scale is 0.71, and the height scale 0.9. The arm,
-the bones of the arm, and the feet do not change. `make_config.py` moves the knuckle joint and the
-tip of `fingers_<side>` with the same edit. The left paw in the rest of each export, in meters and
-in H (the paw is each vertex with its largest weight on `hand_L` or `fingers_L`, the width and
-the height are its extents square to the rest forearm axis):
+**Paw size.** In the app, the front paws of the source read too large. The point edit `paw`
+(above) scales each front paw past the wrist joint of its side (x 0.31) about that joint by 0.8 in
+each axis, so the paw keeps the form of the source. A point at the distance d past the wrist joint
+takes the share smoothstep(0, 0.02, d) of the scale, so the wrist rings scale step by step and the
+wrist has no step. The arm, the bones of the arm, and the feet do not change. `make_config.py`
+moves the knuckle joint and the tip of `fingers_<side>` with the same edit. Until 6abfcef41, the
+edit gave the digits 0.9 more in length, the width 0.71, and the height 0.9, and the user found
+the arm and the paw too far from the source. The left paw in the rest, in meters and in H (the
+paw is each vertex with its largest weight on `hand_L` or `fingers_L`, the width and the height
+are its extents square to the rest forearm axis). The column "Cat now" is the source times 0.8:
 
-| Measure | Source cat | Cat now | Cat at 469bedd40 | Old cat (`cat.rig.glb` at cbc8db5e4) |
+| Measure | Source cat | Cat now | Cat at 6abfcef41 | Old cat (`cat.rig.glb` at cbc8db5e4) |
 |---|---|---|---|---|
-| Length, wrist joint to tip | 0.153 (0.450) | 0.122 (0.359) | 0.122 (0.359) | 0.066 (0.194) |
-| Knuckle joint from the wrist joint | 0.077 (0.226) | 0.064 (0.189) | 0.064 (0.189) | 0.041 (0.121) |
-| Width | 0.166 (0.488) | 0.117 (0.346) | 0.144 (0.424) | 0.079 (0.233) |
-| Height | 0.082 (0.243) | 0.076 (0.223) | 0.082 (0.243) | 0.049 (0.144) |
-| Length / shoulder distance | 0.541 | 0.432 | 0.432 | 0.509 |
-| Width / shoulder distance | 0.587 | 0.416 | 0.510 | 0.610 |
-| Length / arm (shoulder to wrist joint) | 0.472 | 0.377 | 0.377 | 0.372 |
-| Width / arm | 0.512 | 0.363 | 0.445 | 0.446 |
+| Length, wrist joint to tip | 0.153 (0.450) | 0.122 (0.360) | 0.122 (0.359) | 0.066 (0.194) |
+| Knuckle joint from the wrist joint | 0.077 (0.226) | 0.062 (0.181) | 0.064 (0.189) | 0.041 (0.121) |
+| Width | 0.166 (0.488) | 0.133 (0.390) | 0.117 (0.346) | 0.079 (0.233) |
+| Height | 0.082 (0.243) | 0.066 (0.194) | 0.076 (0.223) | 0.049 (0.144) |
+| Length / shoulder distance | 0.541 | 0.433 | 0.432 | 0.509 |
+| Width / shoulder distance | 0.587 | 0.470 | 0.416 | 0.610 |
+| Length / arm (shoulder to wrist joint) | 0.472 | 0.378 | 0.377 | 0.372 |
+| Width / arm | 0.512 | 0.410 | 0.363 | 0.446 |
 
 The cat sheet (`docs/reference/cat-views.png`) sets the scales. In its front view, the head is
 171 px wide at the cheeks, and the left paw is about 48 px long from the narrow wrist to the tip,
@@ -368,42 +343,31 @@ and 27 to 29 px wide. The forearm is about 34 px wide. In the side view, the cur
 deep. Against the head width at the cheeks (0.325 units on the cat) and the forearm girth in the
 middle of the forearm (0.075 units):
 
-| Measure | Sheet | Cat now | Cat at 469bedd40 |
+| Measure | Sheet | Cat now | Cat at 6abfcef41 |
 |---|---|---|---|
 | Length / head width | about 0.28 | 0.253 | 0.253 |
-| Width / head width | 0.16 to 0.19 | 0.244 | 0.298 |
-| Width / forearm girth | 0.8 to 1.0 | 1.05 | 1.29 |
+| Width / head width | 0.16 to 0.19 | 0.277 | 0.244 |
+| Width / forearm girth | 0.8 to 1.0 | 1.19 | 1.05 |
 
-The paw of the sheet is as long as the paw of the cat, and narrower. Thus the edit keeps the length
-and takes 18% of the width and 8% of the height. A paw at the width of the sheet (about 0.65 of
-the width of 469bedd40) was out of the brief of a slight change, and it would put the grips in
-doubt.
+The paw of the sheet is as long as the paw of the cat, and narrower. The scale is the same in each
+axis, so the paw keeps the form of the source and stays wider than the paw of the sheet. Reason:
+the source mesh takes only rings and scales.
 
 With the paw edit before the weights, the automatic weights of the arm changed a little, so the
-step runs after them. With the knuckle rows of the source (12 steps of 0.003), the shorter paw put
-more faces in the crease of the curled digits at rest: 50 faces of the left paw folded (41 before
-the edit, `pnpm fold-probe violist`). With steps of 0.0035, 43 fold.
-
-With the narrower paws, the paws still close on the viola neck and on the bow. Against the
-body of 469bedd40, the left paw holds the neck in more samples (`pnpm wind-grip violist`: play
-0% to 90%, lift 23% to 90%, lower 57% to 93%, rest 100%), and the axis distance falls by 0.4 to
-0.5 cm. `pnpm body-clip violist` has 4 CLIP rows in place of 6: the left paw goes less into the
-viola in the lift and the lower, and the rows of the left forearm and the right paw stay. `pnpm
-carry-check violist` keeps 0 bow moves. The arm gate (`pnpm arm-check --all --base`) has no FAIL,
-and the rest folds of the left arm of the violist go from 48 to 37.
+step runs after them.
 
 **Differences from the source.** The stage light is warm and the close views add a fill light, so
 the gray fur reads light tan in the close views, and gray in the play view and the hall view. The
 eyes are 0.90 of their size, a little deeper, and the upper lids a little lower ("Eyes"). The mouth
-corners are 0.007 units higher ("Smile"). The front paws are smaller ("Paw size"). The thighs of the seated bind spread 20 degrees
+corners are 0.007 units higher ("Smile"). The front paws are 0.8 of the source ("Paw size"). The thighs of the seated bind spread 20 degrees
 ("Rest").
 
 The export of the file and the maps. License of each file: CC BY-NC 4.0, as the FBX file.
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/cat.rig.glb` | 1,191,160 bytes | `456d5300c5fd267c0fb6fbbea6ec5a82def083a00a5a31b82433d19c5a7904f8` |
-| `tripo-hand/cat.rig.json` | 18,465 bytes | `39fda8bd927b49ddacba1617ea3d36f671138b06f5a39ab8555ebb9e9dbeaea0` |
+| `tripo-hand/cat.rig.glb` | 1,191,704 bytes | `e2b7dad01c5f48503f4cb311f3c641ad23f67147edd75c7671dac2823061cd43` |
+| `tripo-hand/cat.rig.json` | 18,465 bytes | `3968e21d86b378e94ffbd44aafdbdb51d27db4706b4736bcdc04c635f0e030db` |
 | `tripo-hand/cat-color.webp` | 312,842 bytes, 2048 × 2048 | `cb365d40c472fdd23f5874fd8e5336b7f76fbf7ebfaf4ff0ab1ad76179a11b2a` |
 | `tripo-hand/cat-normal.webp` | 129,298 bytes, 1024 × 1024 | `039d58a13f55967f5152f30696548c0ed672d1186bf8c0d3f8f8279730ccf4f6` |
 

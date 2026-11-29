@@ -31,11 +31,10 @@ DETAIL_RADIUS = 2.0
 #:   the fox and the rabbit. By default, the maps keep all the detail.
 #: - `bands`: both maps paint the band faces of the turned paws as a fade from the forearm to the
 #:   paw (tools/band_fade.py). The build of the chain writes the band faces
-#:   (`<species>-bands.json`, `bandFade` of its params). The elephant has them at its stumps,
-#:   and the cat at its wrists.
+#:   (`<species>-bands.json`, `bandFade` of its params). The elephant has them at its stumps.
 SPECIES = {
     'beaver': {'tilt': 0.5, 'detail': 0.7},
-    'cat': {'bands': True},
+    'cat': {},
     'deer': {},
     'dog': {},
     'elephant': {'bands': True},

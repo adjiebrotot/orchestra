@@ -1,5 +1,5 @@
 {
- "sha256": "b7e049983540c3214686b30bbb8c27fc910bcf43f26da6d194bf1f40ea7ba83f",
+ "sha256": "e2b7dad01c5f48503f4cb311f3c641ad23f67147edd75c7671dac2823061cd43",
  "bindSupination": {
   "L": 0.0,
   "R": 0.0
@@ -128,17 +128,17 @@
     0.516183,
     0.215376
    ],
-   "vertices": 298,
-   "weights": "4efa9f011602b8e3"
+   "vertices": 282,
+   "weights": "b01fc9eafab38725"
   },
   "fingers_L": {
    "head": [
-    0.202099,
-    0.497048,
-    0.250126
+    0.194555,
+    0.490189,
+    0.246197
    ],
    "vertices": 365,
-   "weights": "20b9102e03cd45a7"
+   "weights": "e41cc7c69d838050"
   },
   "clavicle_R": {
    "head": [
@@ -182,17 +182,17 @@
     0.516183,
     0.215376
    ],
-   "vertices": 299,
-   "weights": "3b1ad50894305cb9"
+   "vertices": 283,
+   "weights": "a0955eed954b463c"
   },
   "fingers_R": {
    "head": [
-    -0.192395,
-    0.495071,
-    0.252668
+    -0.194555,
+    0.490189,
+    0.246197
    ],
    "vertices": 366,
-   "weights": "cf19c7c3edd7b287"
+   "weights": "36d3ff738c972b2b"
   },
   "thigh_L": {
    "head": [
@@ -345,7 +345,7 @@
     0.169832
    ],
    "vertices": 41,
-   "weights": "e85232969d91a472"
+   "weights": "aa47bfdfc3287ba3"
   },
   "forearm_seg3_L": {
    "head": [
@@ -354,7 +354,7 @@
     0.192604
    ],
    "vertices": 31,
-   "weights": "6b847682a4d214cb"
+   "weights": "752bead759bea74b"
   },
   "elbow_L": {
    "head": [
@@ -372,7 +372,7 @@
     0.215376
    ],
    "vertices": 41,
-   "weights": "0e8beff4cae27bf8"
+   "weights": "e16bd57458384b89"
   },
   "upper_arm_seg0_R": {
    "head": [
@@ -435,7 +435,7 @@
     0.169832
    ],
    "vertices": 41,
-   "weights": "9ea2d9ba5a43079c"
+   "weights": "bcffb2bc935dc303"
   },
   "forearm_seg3_R": {
    "head": [
@@ -444,7 +444,7 @@
     0.192604
    ],
    "vertices": 31,
-   "weights": "2a543574058669f6"
+   "weights": "0751f1b30d0d5b1a"
   },
   "elbow_R": {
    "head": [
@@ -462,7 +462,7 @@
     0.215376
    ],
    "vertices": 41,
-   "weights": "6a24420d2654c2bd"
+   "weights": "c7a51035c70c5f3c"
   }
  },
  "shapes": {
