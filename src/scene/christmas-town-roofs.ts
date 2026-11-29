@@ -3,7 +3,7 @@ import type { Vec3 } from '../models/tuples.ts';
 import { FACADE_COLORS, grid, onFacade } from './christmas-town-facade.ts';
 import type { Facade, FacadePoint } from './christmas-town-facade.ts';
 import { SURFACES, mix, normalOf, towardHint } from './christmas-town-mesh.ts';
-import type { Bake, Bulb, Triangles } from './christmas-town-mesh.ts';
+import type { Bake, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
 
 /**
  * The roofs of the cottages of the Christmas town (design 4.5, venues): steep roofs that sweep out
@@ -322,32 +322,43 @@ export function addRoof(
   const sign = (e: number): number => (ends[e]! > ends[1 - e]! ? 1 : -1);
   const reach = 0.2 * k;
 
-  // The two sides: strips along the ridge, so that a sag bends them.
+  // The two sides: strips along the ridge, so that a sag bends them. A small roof, such as the
+  // hood of a door or a dormer, is too small for the patches of tiles, so a coat of plain snow
+  // lies on it, and its underside stays dark.
   const strips = sag > 0 ? 6 : 1;
-  list.withSurface(SURFACES.roof, () => {
-    for (let i = 0; i + 1 < profile.length; i++) {
-      const x0 = profile[i]![0];
-      const x1 = profile[i + 1]![0];
-      for (let j = 0; j < strips; j++) {
-        const sa = ends[0] + ((ends[1] - ends[0]) * j) / strips;
-        const sb = ends[0] + ((ends[1] - ends[0]) * (j + 1)) / strips;
-        roofQuad(
-          list,
-          bake,
-          form,
-          [
-            [x0, roofTop(form, x0, sa), sa],
-            [x1, roofTop(form, x1, sa), sa],
-            [x1, roofTop(form, x1, sb), sb],
-            [x0, roofTop(form, x0, sb), sb],
-          ],
-          [0, 1, 0],
-          [1, 1, 1],
-          ROOFS.cell,
-        );
+  const coats: readonly (readonly [Surface, number])[] =
+    k < 1
+      ? [
+          [SURFACES.roof, 0],
+          [SURFACES.plain, 0.012],
+        ]
+      : [[SURFACES.roof, 0]];
+  for (const [surface, lift] of coats) {
+    list.withSurface(surface, () => {
+      for (let i = 0; i + 1 < profile.length; i++) {
+        const x0 = profile[i]![0];
+        const x1 = profile[i + 1]![0];
+        for (let j = 0; j < strips; j++) {
+          const sa = ends[0] + ((ends[1] - ends[0]) * j) / strips;
+          const sb = ends[0] + ((ends[1] - ends[0]) * (j + 1)) / strips;
+          roofQuad(
+            list,
+            bake,
+            form,
+            [
+              [x0, roofTop(form, x0, sa) + lift, sa],
+              [x1, roofTop(form, x1, sa) + lift, sa],
+              [x1, roofTop(form, x1, sb) + lift, sb],
+              [x0, roofTop(form, x0, sb) + lift, sb],
+            ],
+            [0, 1, 0],
+            surface === SURFACES.roof ? [1, 1, 1] : snow,
+            ROOFS.cell,
+          );
+        }
       }
-    }
-  });
+    });
+  }
   list.surface = SURFACES.plain;
 
   // The crest of snow over the ridge: a round bolster that fills the angle of the two sides.
