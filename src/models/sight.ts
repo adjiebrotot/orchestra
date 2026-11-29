@@ -1,5 +1,4 @@
 import type { Bounds } from './bounds.ts';
-import { cornerBounds } from './footprint.ts';
 import type { Obstacle, PlacedBox } from './footprint.ts';
 import type { PlayerPlace } from './layout.ts';
 import type { PlayerModel } from './player.ts';
@@ -239,6 +238,36 @@ export function attachSightMesh(
 }
 
 /**
+ * Calculates the box around some triangles of a corner list, with no copy of the corners.
+ *
+ * @param p The corner list, 9 numbers for each triangle.
+ * @param ids The indices of the triangles. There is at least one.
+ * @returns The box.
+ */
+function trianglesBounds(p: Float32Array, ids: readonly number[]): Bounds {
+  let minX = Infinity;
+  let minY = Infinity;
+  let minZ = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  let maxZ = -Infinity;
+  for (const t of ids) {
+    for (let i = t * 9; i < t * 9 + 9; i += 3) {
+      const x = p[i] ?? 0;
+      const y = p[i + 1] ?? 0;
+      const z = p[i + 2] ?? 0;
+      minX = Math.min(minX, x);
+      maxX = Math.max(maxX, x);
+      minY = Math.min(minY, y);
+      maxY = Math.max(maxY, y);
+      minZ = Math.min(minZ, z);
+      maxZ = Math.max(maxZ, z);
+    }
+  }
+  return { min: [minX, minY, minZ], max: [maxX, maxY, maxZ] };
+}
+
+/**
  * Gives the sight mesh of a model: its triangles in a box tree. Each node splits its triangles
  * at the middle of its longest side, down to {@link SIGHT_LEAF} triangles.
  *
@@ -254,12 +283,12 @@ function sightMeshOf(model: PlayerModel): SightMesh {
   const middle = (t: number, a: number): number =>
     (p[t * 9 + a] ?? 0) + (p[t * 9 + 3 + a] ?? 0) + (p[t * 9 + 6 + a] ?? 0);
   const build = (ids: readonly number[]): SightNode => {
-    const corners = new Float32Array(ids.length * 9);
-    ids.forEach((t, k) => {
-      corners.set(p.subarray(t * 9, t * 9 + 9), k * 9);
-    });
-    const box = cornerBounds(corners);
+    const box = trianglesBounds(p, ids);
     if (ids.length <= SIGHT_LEAF) {
+      const corners = new Float32Array(ids.length * 9);
+      ids.forEach((t, k) => {
+        corners.set(p.subarray(t * 9, t * 9 + 9), k * 9);
+      });
       return { ...box, kids: null, corners };
     }
     const size = [0, 1, 2].map((a) => (box.max[a] ?? 0) - (box.min[a] ?? 0));
