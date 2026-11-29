@@ -1348,26 +1348,12 @@ function addGable(
         const outer = c + sign * (w / 2 - 0.35);
         bar(list, bake, f, [outer, e + 0.2], [x, Math.min(top, e + 1.2)], 0.12, 0.03, beams);
       }
-      for (const g of gableRows) {
-        const { u, v, width, height } = g.plan;
-        if (Math.abs(u - (c + sign * 0.6)) < 0.8) {
-          block(
-            list,
-            bake,
-            f,
-            [u - width / 2 - 0.15, v - 0.08, u - width / 2, v + height + 0.1],
-            [0, 0.04],
-            beams,
-          );
-          block(
-            list,
-            bake,
-            f,
-            [u + width / 2, v - 0.08, u + width / 2 + 0.15, v + height + 0.1],
-            [0, 0.04],
-            beams,
-          );
-        }
+    }
+    // A post at each side of each window of the gable.
+    for (const g of gableRows) {
+      const { u, v, width, height } = g.plan;
+      for (const x of [u - width / 2 - 0.15, u + width / 2]) {
+        block(list, bake, f, [x, v - 0.08, x + 0.15, v + height + 0.1], [0, 0.04], beams);
       }
     }
     // The bulbs of a half-timbered gable hang under the edges of the roof over the gable.
@@ -1403,7 +1389,7 @@ function addGable(
       [0, 0.05],
       house.brick ? HOUSE_COLORS.whitewash : house.trim,
     );
-    list.withSurface(SURFACES.planks, () => panel(list, bake, f, hatch, 0.06, [0.11, 0.055, 0.03]));
+    list.withSurface(SURFACES.planks, () => panel(list, bake, f, hatch, 0.06, [0.2, 0.1, 0.05]));
     panel(list, bake, f, [c - 0.012, hatch[1], c + 0.012, hatch[3]], 0.07, [0.005, 0.005, 0.005]);
     snowLedge(list, bake, f, hatch[0] - 0.08, hatch[2] + 0.08, hatch[1] - 0.08, [0, 0.12], 0.05);
   }
