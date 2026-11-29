@@ -69,8 +69,55 @@ export interface Bake {
 }
 
 /**
+ * The reach of a bake light in parts of its own reach. With the squared falloff of
+ * {@link lightAt}, a farther light adds less than 1/4000 of its color, so the bake skips it.
+ */
+const BAKE_CUTOFF = 8;
+
+/** The side of a cell of the cache of the near lights of a bake, in meters. */
+const BAKE_CELL = 3;
+
+/** The lights of each bake that reach each cell of a grid ({@link lightsNear}). */
+const nearCells = new WeakMap<Bake, Map<number, readonly BakeLight[]>>();
+
+/**
+ * Gives the lights of a bake that reach the cell of a point. The first call for a cell filters the
+ * lights, and the next calls read the cache, so that the bake of a town with hundreds of lights
+ * reads only the few lights near each point.
+ *
+ * @param bake The lights of the bake.
+ * @param p The point.
+ * @returns The lights that reach the cell of the point.
+ */
+function lightsNear(bake: Bake, p: Vec3): readonly BakeLight[] {
+  let cells = nearCells.get(bake);
+  if (!cells) {
+    cells = new Map();
+    nearCells.set(bake, cells);
+  }
+  const i = Math.floor(p[0] / BAKE_CELL);
+  const j = Math.floor(p[1] / BAKE_CELL);
+  const k = Math.floor(p[2] / BAKE_CELL);
+  const key = ((i + 512) * 1024 + (j + 512)) * 1024 + (k + 512);
+  let lights = cells.get(key);
+  if (!lights) {
+    const x = (i + 0.5) * BAKE_CELL;
+    const y = (j + 0.5) * BAKE_CELL;
+    const z = (k + 0.5) * BAKE_CELL;
+    const radius = (BAKE_CELL * Math.sqrt(3)) / 2;
+    lights = bake.lights.filter(
+      (light) =>
+        Math.hypot(light.at[0] - x, light.at[1] - y, light.at[2] - z) - radius <
+        light.reach * BAKE_CUTOFF,
+    );
+    cells.set(key, lights);
+  }
+  return lights;
+}
+
+/**
  * Gives the baked light at a point of a surface: the cool sky on the faces that point up, a dim
- * light everywhere, and each warm light of the bake in its own pool.
+ * light everywhere, and each warm light of the bake near the point in its own pool.
  *
  * @param bake The lights of the bake.
  * @param p The point.
@@ -84,7 +131,7 @@ export function lightAt(bake: Bake, p: Vec3, n: Vec3): Rgb {
   let r = 0.006 + sky[0] * up;
   let g = 0.008 + sky[1] * up;
   let b = 0.018 + sky[2] * up;
-  for (const light of bake.lights) {
+  for (const light of lightsNear(bake, p)) {
     const dx = light.at[0] - p[0];
     const dy = light.at[1] - p[1];
     const dz = light.at[2] - p[2];
