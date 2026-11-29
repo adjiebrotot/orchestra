@@ -1,5 +1,6 @@
 import {
   AdditiveBlending,
+  BackSide,
   BufferAttribute,
   BufferGeometry,
   DoubleSide,
@@ -1686,7 +1687,10 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     .map((bulb): BakeLight => ({ at: bulb.at, color: [0.28, 0.17, 0.07], reach: 0.9 }));
   const treeBake: Bake = { lights: [...world.lights, ...selfLights] };
 
-  const sky = new Mesh(skyGeometry(), bakedMaterial(FAR_VERTEX, SKY_FRAGMENT, true, false));
+  const skyMaterial = bakedMaterial(FAR_VERTEX, SKY_FRAGMENT, true, false);
+  // The faces of the dome point out, and the camera is inside it.
+  skyMaterial.side = BackSide;
+  const sky = new Mesh(skyGeometry(), skyMaterial);
   sky.renderOrder = -30;
   sky.frustumCulled = false;
   sky.name = 'sky';
