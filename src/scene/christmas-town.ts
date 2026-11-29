@@ -998,8 +998,8 @@ void main() {
       color = mix(color, mix(color * tone, mortar, joint), fade);
     } else if (kind == 5) {
       // The roof: clay tiles in rows along the slope, under snow with a few large patches of
-      // tiles. The rows show through the snow as soft steps. The color holds the light alone. The
-      // underside of an eave is dark wood.
+      // thin snow. The rows show through the snow as soft steps. The color holds the light
+      // alone. The underside of an eave is dark wood.
       float rise = sqrt(max(1.0 - normal.y * normal.y, 0.05));
       vec2 q = vec2(p.x, vWorld.y / rise);
       vec2 size = vec2(0.24, 0.3);
@@ -1015,7 +1015,10 @@ void main() {
       float tone = (0.66 + 0.3 * curve + 0.35 * lip - 0.45 * under) * (0.84 + 0.32 * hash2(vec2(floor(x), row) + 3.1));
       vec3 tiles = clay * mix(1.0, tone, fade);
       float n = noise(vec2(q.x * 0.4, q.y * 0.28) + vAnchor) * 0.75 + noise(vec2(q.x * 1.3, q.y * 0.8) + 4.0) * 0.25;
-      float cover = smoothstep(0.3, 0.36, n);
+      // In a patch, a thin coat of snow lets the tiles show: the snow stays in the troughs between
+      // the tiles and on their lower lips, so that a patch reads as tiles under snow.
+      float thin = 0.4 + 0.3 * (1.0 - curve) * fade + 0.15 * lip * fade;
+      float cover = mix(thin, 1.0, smoothstep(0.26, 0.36, n));
       vec3 snow = vec3(0.62, 0.7, 0.86) * (1.0 - 0.16 * under * fade + 0.05 * lip * fade);
       color = vColor * mix(tiles, snow, cover);
       if (!gl_FrontFacing) {
