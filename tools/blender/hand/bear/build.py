@@ -9,6 +9,7 @@ call and value.
 
 import os
 import sys
+from functools import partial
 
 import bmesh
 import bpy
@@ -27,6 +28,7 @@ import rings  # noqa: E402
 import body_armature as sa  # noqa: E402
 
 import make_config as mc  # noqa: E402
+import build_lib  # noqa: E402
 from build_lib import (  # noqa: E402
     CONFIG,
     LOG,
@@ -61,12 +63,15 @@ from build_lib import (  # noqa: E402
     subdivide,
     tail_key,
     tail_line,
-    tail_vertices,
     thicken_trunk,
     turn_paws,
 )
 
 P = mc.P
+
+#: The box of the limb rings of the bear (limb_loops() of build_lib.py): the arm rings between
+#: the heights armLoopY of the params (y 0.50 to 0.70 by default), the leg rings in front of z 0.
+limb_loops = partial(build_lib.limb_loops, arm_y=tuple(P.get('armLoopY', [0.50, 0.70])), leg_z=0.0)
 
 
 def point_edits(body):
@@ -160,25 +165,6 @@ def fill_holes(body):
     bm.free()
     me.update()
     log('holes filled:', filled)
-
-
-def limb_loops(bm, kind, sign):
-    P_ = np.array([rings.body(v.co) for v in bm.verts])
-    if kind == 'arm':
-        # The arm rings lie between the heights armLoopY of the params (y 0.5 to 0.7 by default).
-        lo, hi = P.get('armLoopY', [0.50, 0.70])
-        inside = (sign * P_[:, 0] > 0.07) & (P_[:, 1] > lo) & (P_[:, 1] < hi)
-        axis = (sign, 0, 0)
-    else:
-        me = bpy.data.meshes.new('tmp')
-        bm.to_mesh(me)
-        tail = np.zeros(len(P_), bool)
-        tail[tail_vertices(me)] = True
-        bpy.data.meshes.remove(me)
-        inside = (sign * P_[:, 0] > 0.0) & (P_[:, 1] < 0.45) & (P_[:, 2] > 0.0) & ~tail
-        axis = (0, 1, 0)
-    out, _ = rings.loops_around(bm, inside, axis)
-    return [(abs(a), v) for a, v, closed, _ in out if closed]
 
 
 def fold_faces(S, tris, rule):

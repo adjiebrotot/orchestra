@@ -1711,10 +1711,21 @@ def point_edits(body):
     )
 
 
-def limb_loops(bm, kind, sign):
+def limb_loops(
+    bm, kind, sign, arm_x=0.07, arm_y=(0.55, 0.72), arm_z=(None, None), leg_y=0.45, leg_z=-0.06
+):
+    """The closed edge loops around the arm or the leg (`kind`) of the side `sign`, with the
+    absolute place of each loop along the limb axis. The vertices of the box of the limb (body
+    axes) give the loops: for the arm, x past arm_x, y between arm_y, and z between arm_z (None
+    for no limit). For the leg, x on the side, y below leg_y, z past leg_z (None for no limit), and
+    no tail vertex. A chain gives its own box with functools.partial()."""
     P_ = np.array([rings.body(v.co) for v in bm.verts])
     if kind == 'arm':
-        inside = (sign * P_[:, 0] > 0.07) & (P_[:, 1] > 0.55) & (P_[:, 1] < 0.72)
+        inside = (sign * P_[:, 0] > arm_x) & (P_[:, 1] > arm_y[0]) & (P_[:, 1] < arm_y[1])
+        if arm_z[0] is not None:
+            inside = inside & (P_[:, 2] > arm_z[0])
+        if arm_z[1] is not None:
+            inside = inside & (P_[:, 2] < arm_z[1])
         axis = (sign, 0, 0)
     else:
         me = bpy.data.meshes.new('tmp')
@@ -1722,7 +1733,10 @@ def limb_loops(bm, kind, sign):
         tail = np.zeros(len(P_), bool)
         tail[tail_vertices(me)] = True
         bpy.data.meshes.remove(me)
-        inside = (sign * P_[:, 0] > 0.0) & (P_[:, 1] < 0.45) & (P_[:, 2] > -0.06) & ~tail
+        inside = (sign * P_[:, 0] > 0.0) & (P_[:, 1] < leg_y)
+        if leg_z is not None:
+            inside = inside & (P_[:, 2] > leg_z)
+        inside = inside & ~tail
         axis = (0, 1, 0)
     out, _ = rings.loops_around(bm, inside, axis)
     return [(abs(a), v) for a, v, closed, _ in out if closed]
@@ -2673,9 +2687,11 @@ def turn_paws(body, limb_loops):
     me.update()
 
 
-def subdivide(body, limb_loops):
+def subdivide(body, limb_loops, poles=False):
     """Edge ring Subdivide of the clean quad bands of params rings: arms by x, legs by y. A band
-    is the band between two closed loops, at the given places (each within 0.004)."""
+    is the band between two closed loops, at the given places (each within 0.004). With poles, a
+    band can also have one end with no closed loop: the band next to the closed loop at the other
+    end."""
     me = body.data
     for kind in ('arm', 'leg'):
         for sign in (1.0, -1.0):
@@ -2685,11 +2701,29 @@ def subdivide(body, limb_loops):
                 loops = limb_loops(bm, kind, sign)
                 la = min(loops, key=lambda r: abs(r[0] - a))
                 lb = min(loops, key=lambda r: abs(r[0] - b))
-                if abs(la[0] - a) > 0.004 or abs(lb[0] - b) > 0.004:
+                if abs(la[0] - a) <= 0.004 and abs(lb[0] - b) <= 0.004:
+                    ring = rings.band_ring(bm, la[1], lb[1])
+                elif poles:
+                    # One end of the band is no closed loop (it holds poles): the band next to the
+                    # closed loop at the other end.
+                    a_ok = abs(la[0] - a) <= 0.004
+                    start, end = (la, b) if a_ok else (lb, a)
+                    if not a_ok and abs(lb[0] - b) > 0.004:
+                        raise SystemExit(
+                            f'No loops at {a}, {b} of the {kind} ({sign}): {la[0]}, {lb[0]}'
+                        )
+                    axis = (sign, 0, 0) if kind == 'arm' else (0, 1, 0)
+                    d = np.sign(end - start[0])
+                    got = rings.band_next(bm, start[1], axis, d)
+                    if got is None or abs(got[1] - end) > 0.004:
+                        raise SystemExit(
+                            f'The band {a} to {b} of the {kind} is no clean quad ring: {got and got[1]}'
+                        )
+                    ring = got[0]
+                else:
                     raise SystemExit(
                         f'No loops at {a}, {b} of the {kind} ({sign}): {la[0]}, {lb[0]}'
                     )
-                ring = rings.band_ring(bm, la[1], lb[1])
                 if ring is None:
                     raise SystemExit(f'The band {a} to {b} of the {kind} is no clean quad ring.')
                 bmesh.ops.subdivide_edges(bm, edges=ring, cuts=cuts, use_grid_fill=True)
@@ -2738,10 +2772,12 @@ def exact_rows(body, rig, head_ids, arm_row):
             control=[[x, c, e, 0.0] for x, c, e in R['control']],
         )
         for i, p in enumerate(S):
-            if i in head_ids or sign * p[0] < R['start'] or p[1] > ua[1] + 0.07:
+            if i in head_ids or sign * p[0] < R['start'] or p[1] > ua[1] + R.get('above', 0.07):
                 continue
             v = p - ua
-            if np.linalg.norm(v - (v @ line) * line) > R['reach']:
+            # The paw past the wrist can take its own reach (handReach).
+            reach = R['reach'] if sign * p[0] < wrist_x else R.get('handReach', R['reach'])
+            if np.linalg.norm(v - (v @ line) * line) > reach:
                 continue
             d = (p - hh) @ axis
             x = sign * p[0]

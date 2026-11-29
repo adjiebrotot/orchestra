@@ -9,6 +9,7 @@ call and value.
 
 import os
 import sys
+from functools import partial
 
 import bmesh
 import bpy
@@ -27,6 +28,7 @@ import rings  # noqa: E402
 import body_armature as sa  # noqa: E402
 
 import make_config as mc  # noqa: E402
+import build_lib  # noqa: E402
 from build_lib import (  # noqa: E402
     CONFIG,
     LOG,
@@ -57,11 +59,14 @@ from build_lib import (  # noqa: E402
     subdivide,
     tail_key,
     tail_line,
-    tail_vertices,
     thicken_trunk,
 )
 
 P = mc.P
+
+#: The box of the limb rings of the panda (limb_loops() of build_lib.py): the arm rings from y
+#: 0.50 to 0.70, the leg rings below y 0.22 with no limit in z.
+limb_loops = partial(build_lib.limb_loops, arm_y=(0.50, 0.70), leg_y=0.22, leg_z=None)
 
 
 def point_edits(body):
@@ -118,23 +123,6 @@ def paw_size(body):
             f'paw size {side}: {int(moved.sum())} vertices move, largest {move[moved].max():.4f}, '
             f'lowest moved |x| {np.abs(S[moved, 0]).min():.4f}, tip |x| {np.abs(S[:, 0]).max():.4f} -> {np.abs(T[:, 0]).max():.4f}'
         )
-
-
-def limb_loops(bm, kind, sign):
-    P_ = np.array([rings.body(v.co) for v in bm.verts])
-    if kind == 'arm':
-        inside = (sign * P_[:, 0] > 0.07) & (P_[:, 1] > 0.50) & (P_[:, 1] < 0.70)
-        axis = (sign, 0, 0)
-    else:
-        me = bpy.data.meshes.new('tmp')
-        bm.to_mesh(me)
-        tail = np.zeros(len(P_), bool)
-        tail[tail_vertices(me)] = True
-        bpy.data.meshes.remove(me)
-        inside = (sign * P_[:, 0] > 0.0) & (P_[:, 1] < 0.22) & ~tail
-        axis = (0, 1, 0)
-    out, _ = rings.loops_around(bm, inside, axis)
-    return [(abs(a), v) for a, v, closed, _ in out if closed]
 
 
 def turn_paws(body):

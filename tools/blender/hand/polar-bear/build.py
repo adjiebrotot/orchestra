@@ -9,6 +9,7 @@ call and value.
 
 import os
 import sys
+from functools import partial
 
 import bmesh
 import bpy
@@ -27,6 +28,7 @@ import rings  # noqa: E402
 import body_armature as sa  # noqa: E402
 
 import make_config as mc  # noqa: E402
+import build_lib  # noqa: E402
 from build_lib import (  # noqa: E402
     CONFIG,
     LOG,
@@ -36,11 +38,11 @@ from build_lib import (  # noqa: E402
     band_uvs,
     bead_eyes,
     belly_key,
-    blend_share,
     body_points,
     bone_tail_rows,
     color_map,
     ear_rows,
+    exact_rows,
     facts,
     lid_frames,
     lids,
@@ -61,6 +63,15 @@ from build_lib import (  # noqa: E402
 )
 
 P = mc.P
+
+#: The box of the limb rings of the polar bear (limb_loops() of build_lib.py): the arm rings
+#: between the heights loops.arm of the params, the leg rings below and in front of loops.leg.
+limb_loops = partial(
+    build_lib.limb_loops,
+    arm_y=tuple(P['loops']['arm']),
+    leg_y=P['loops']['leg'][0],
+    leg_z=P['loops']['leg'][1],
+)
 
 
 def point_edits(body):
@@ -207,25 +218,6 @@ def digits(body, rig):
         'foot claw vertices',
         toes,
     )
-
-
-def limb_loops(bm, kind, sign):
-    P_ = np.array([rings.body(v.co) for v in bm.verts])
-    if kind == 'arm':
-        lo, hi = P['loops']['arm']
-        inside = (sign * P_[:, 0] > 0.07) & (P_[:, 1] > lo) & (P_[:, 1] < hi)
-        axis = (sign, 0, 0)
-    else:
-        me = bpy.data.meshes.new('tmp')
-        bm.to_mesh(me)
-        tail = np.zeros(len(P_), bool)
-        tail[tail_vertices(me)] = True
-        bpy.data.meshes.remove(me)
-        top, back = P['loops']['leg']
-        inside = (sign * P_[:, 0] > 0.0) & (P_[:, 1] < top) & (P_[:, 2] > back) & ~tail
-        axis = (0, 1, 0)
-    out, _ = rings.loops_around(bm, inside, axis)
-    return [(abs(a), v) for a, v, closed, _ in out if closed]
 
 
 def turn_paws(body):
@@ -432,73 +424,6 @@ def build_rig(rm):
     return rig
 
 
-def exact_rows(body, rig, head_ids):
-    """The exact rows of the arms and the paws, and {head 1} for the loose parts and the gloss
-    nose. An arm vertex is a vertex of a side with |x| from rows.start, y below the shoulder joint plus 0.07, and a
-    distance below rows.reach from the line of the rest arm (from the head of upper_arm to the
-    head of hand). Its place is its x on the upper arm and the forearm, and the wrist place plus
-    its distance d along the rest forearm axis past the head of hand on the paw.
-
-    - Arm: {clavicle c, elbow e, the roll segments of the part the rest}, with c and e linear
-      between the control rows (rows.control: x, clavicle, elbow helper).
-    - Wrist: the bend share b of the paw (half the wrist helper, plus the paw bones) grows in
-      rows.wrist.count equal steps, one in each band of rows.wrist.band from d = rows.wrist.start
-      (the cat and the bear of round 12: one short step takes the whole bend and folds the palm).
-      A row with b of 0.5 or less is {wrist 2b, the forearm row the rest}; above 0.5 it is
-      {wrist 2 (1 - b), hand 2b - 1}.
-    - Knuckles: from d = rows.knuckle.start past the head of fingers, the hand share of each row
-      splits into hand and fingers by the fingers share f, which grows in rows.knuckle.count steps
-      of rows.knuckle.band."""
-    R = P['rows']
-    me = body.data
-    S = body_points(me)
-    count = {'arm': 0, 'wrist': 0, 'paw': 0}
-    W, K = R['wrist'], R['knuckle']
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        bone = lambda n: np.array(rig.data.bones[f'{n}_{side}'].head_local) @ sa.TO_BODY.T
-        ua, fh, hh, gh = bone('upper_arm'), bone('forearm'), bone('hand'), bone('fingers')
-        axis = (hh - fh) / np.linalg.norm(hh - fh)
-        line = (hh - ua) / np.linalg.norm(hh - ua)
-        elbow_x, wrist_x = sign * fh[0], sign * hh[0]
-        knuckle_d = (gh - hh) @ axis
-        Rx = dict(
-            R,
-            shoulder=sign * ua[0],
-            elbow=elbow_x,
-            wrist=wrist_x,
-            control=[[x, c, e, 0.0] for x, c, e in R['control']],
-        )
-        for i, p in enumerate(S):
-            if i in head_ids or sign * p[0] < R['start'] or p[1] > ua[1] + R.get('above', 0.07):
-                continue
-            v = p - ua
-            if np.linalg.norm(v - (v @ line) * line) > R['reach']:
-                continue
-            d = (p - hh) @ axis
-            x = sign * p[0]
-            base = arm_row(min(x, wrist_x - 1e-4), Rx)
-            b = blend_share(d, W['start'], W['band'], W['count'])
-            if b <= 0:
-                row, kind = base, 'arm'
-            elif b <= 0.5:
-                row = {n: w * (1 - 2 * b) for n, w in base.items()}
-                row['wrist'] = row.get('wrist', 0.0) + 2 * b
-                kind = 'wrist'
-            else:
-                row, kind = {'wrist': 2 * (1 - b), 'hand': 2 * b - 1}, 'paw'
-            f = blend_share(d - knuckle_d, K['start'], K['band'], K['count'])
-            if f > 0 and 'hand' in row:
-                h = row.pop('hand')
-                row['hand'] = h * (1 - f)
-                row['fingers'] = h * f
-            row = {n: w for n, w in row.items() if w > 1e-6}
-            sa.set_weight_row(body, i, {f'{n}_{side}': w for n, w in row.items()})
-            count[kind] += 1
-    for i in head_ids:
-        sa.set_weight_row(body, i, {'head': 1.0})
-    log('exact rows:', count, 'head rows', len(head_ids))
-
-
 def main():
     rest = sys.argv[sys.argv.index('--') + 1 :]
     out = os.path.abspath(rest[rest.index('--out') + 1])
@@ -523,7 +448,7 @@ def main():
     gloss = {v for p in body.data.polygons if p.material_index == 1 for v in p.vertices}
     head_ids = sorted(gloss | set(eyes))
     auto_weights(body, rig, set(head_ids))
-    exact_rows(body, rig, set(head_ids))
+    exact_rows(body, rig, set(head_ids), arm_row)
     digits(body, rig)
     if P.get('tailRows'):
         bone_tail_rows(body, rig)
