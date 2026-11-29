@@ -61,6 +61,8 @@ export const HOUSES = {
     timber: { width: [4.6, 6.2], floors: [2, 3], pitch: (52 * Math.PI) / 180 },
     eave: { width: [6.0, 7.6], floors: [2, 3], pitch: (48 * Math.PI) / 180 },
   } satisfies Record<HouseKind, KindPlan>,
+  /** The largest mean width of the houses of a row: a row takes as many houses as it needs. */
+  meanWidth: 6.2,
   /** The depth of a house from its facade. */
   depth: 8,
   /** The height of the ground floor and of an upper floor of a merchant house. */
@@ -219,6 +221,8 @@ export interface RowPlan {
   paint: number;
   /** The kinds that are left in the bag. */
   kinds: HouseKind[];
+  /** The number of houses with a stepped gable so far: every second one is of brick. */
+  stepped: number;
 }
 
 /**
@@ -385,6 +389,7 @@ function gableWindows(
  * @param kind The kind of the house.
  * @param width The width of the facade.
  * @param paint The paint of its walls.
+ * @param brick True for a facade of brick.
  * @param random The random source.
  * @returns The house.
  */
@@ -393,6 +398,7 @@ function planHouse(
   kind: HouseKind,
   width: number,
   paint: Rgb,
+  brick: boolean,
   random: () => number,
 ): House {
   const plan = HOUSES.kinds[kind];
@@ -411,7 +417,6 @@ function planHouse(
   const setback = (random() * 2 - 1) * HOUSES.setback;
   const shifted = facadeOf(onFacade(facade, 0, 0, setback), facade.out);
 
-  const brick = kind === 'stepped' && random() < 0.55;
   const wall = brick
     ? pick(HOUSE_COLORS.brick, random)
     : timber
@@ -583,7 +588,9 @@ function planHouse(
 }
 
 /**
- * Plans a row of houses along a line of the square, with a kind and a width for each house.
+ * Plans a row of houses along a line of the square: as many houses as {@link HOUSES}.meanWidth
+ * needs, each with a kind from the bag and a width from the range of its kind, scaled so that the
+ * houses fill the row.
  *
  * @param start The foot of the left end of the row, seen from the square.
  * @param out The unit direction out of the row toward the square.
@@ -601,22 +608,28 @@ export function planRow(
   plan: RowPlan,
 ): House[] {
   const along: Vec3 = [out[2], 0, -out[0]];
-  const houses: House[] = [];
-  const smallest = Math.min(...Object.values(HOUSES.kinds).map((kind) => kind.width[0]));
-  let previous: HouseKind | null = null;
-  let u = 0;
-  while (length - u >= smallest) {
-    const kind = pickKind(plan, previous, random);
+  const count = Math.max(1, Math.ceil(length / HOUSES.meanWidth));
+  const kinds: HouseKind[] = [];
+  for (let k = 0; k < count; k++) {
+    kinds.push(pickKind(plan, kinds[k - 1] ?? null, random));
+  }
+  const widths = kinds.map((kind) => {
     const [low, high] = HOUSES.kinds[kind].width;
-    let width = Math.min(length - u, low + (high - low) * random());
-    if (length - u - width < smallest) {
-      width = length - u;
-    }
+    return low + (high - low) * random();
+  });
+  const scale = length / widths.reduce((sum, width) => sum + width, 0);
+  const houses: House[] = [];
+  let u = 0;
+  for (const [k, kind] of kinds.entries()) {
+    const width = widths[k]! * scale;
     const origin: Vec3 = [start[0] + along[0] * u, start[1], start[2] + along[2] * u];
     const paint = HOUSE_COLORS.plaster[plan.paint % HOUSE_COLORS.plaster.length]!;
     plan.paint += 1 + Math.floor(random() * 2);
-    houses.push(planHouse(facadeOf(origin, out), kind, width, paint, random));
-    previous = kind;
+    const brick = kind === 'stepped' && plan.stepped % 2 === 1;
+    if (kind === 'stepped') {
+      plan.stepped += 1;
+    }
+    houses.push(planHouse(facadeOf(origin, out), kind, width, paint, brick, random));
     u += width;
   }
   return houses;
