@@ -161,7 +161,8 @@ import {
   withTempFolder,
 } from './ref-tree.ts';
 import { sideSegmentBones } from './arm-segments.ts';
-import { narrowAxis } from './arm-shape.ts';
+import { faceEdges, narrowAxis, ringBind } from './arm-shape.ts';
+import type { ArmRing, RingBind } from './arm-shape.ts';
 import { matrixOf, turnOf, wrap } from './bone-turns.ts';
 import { weightOn } from './skin-weight.ts';
 import type { InstrumentId } from '../src/models/instruments/types.ts';
@@ -604,16 +605,6 @@ export function palmTurns(role: RoleSource): Readonly<Record<Side, Vector3 | nul
  */
 const ARM_FACE_SHARE = 0.5;
 
-/** A ring of the arm skin: the bone of its axis and its place along the bone. */
-export interface ArmRing {
-  /** The name of the ring. */
-  readonly name: 'shoulder' | 'upper' | 'elbow' | 'forearm' | 'wrist';
-  /** The bone of the axis: the upper arm or the forearm. */
-  readonly bone: 'upper' | 'fore';
-  /** The place along the bone, from 0 at its head to 1 at the head of the next bone. */
-  readonly at: number;
-}
-
 /**
  * The rings of each arm, from the shoulder out: the four rings of `ARM_RINGS` of
  * `tools/arm-shape.ts`, and a ring near the wrist, because a forearm can go flat with a round
@@ -627,28 +618,8 @@ export const ARM_RINGS: readonly ArmRing[] = [
   { name: 'wrist', bone: 'fore', at: 0.85 },
 ];
 
-/** The smallest weight of a crossing of a ring on the bones of its arm (`RING_WEIGHT`). */
-const RING_WEIGHT = 0.25;
-
-/** The largest distance of a crossing from the axis, as a factor of the median (`RING_REACH`). */
-const RING_REACH = 2;
-
 /** The earliest song time of a view, in seconds, after the seek lead of `pnpm close-views play`. */
 const VIEW_FROM_SEC = 5;
-
-/** The bind facts of one ring of one arm. */
-interface RingBind {
-  /** The ring. */
-  readonly ring: ArmRing;
-  /** The two vertices of each edge that crosses the plane of the ring. */
-  readonly edges: Uint32Array;
-  /** The place of each crossing along its edge, from 0 at its first vertex to 1. */
-  readonly along: Float32Array;
-  /** The bind vector of each crossing from the axis, normal to the axis. */
-  readonly radial: Float32Array;
-  /** The narrowest axis of the bind ring. */
-  readonly narrow: number;
-}
 
 /** The bind facts of one arm. */
 interface ArmBind {
@@ -764,101 +735,6 @@ function armFaces(
     }
   }
   return faces;
-}
-
-/**
- * Finds the bind facts of one ring: the crossings of the mesh edges with the plane of the ring,
- * normal to the bone, as `ringBind()` of `tools/arm-shape.ts` finds them.
- *
- * @param mesh The skin.
- * @param edges The two vertices of each edge of the mesh.
- * @param ring The ring.
- * @param head The bind head of the bone.
- * @param tail The bind head of the next bone.
- * @param joints The joints of the arm, from the upper arm out.
- * @returns The facts.
- */
-function ringBind(
-  mesh: Pick<BodyMesh, 'positions' | 'joints' | 'weights'>,
-  edges: Uint32Array,
-  ring: ArmRing,
-  head: Vector3,
-  tail: Vector3,
-  joints: readonly number[],
-): RingBind {
-  const axis = tail.clone().sub(head);
-  const length = axis.length();
-  axis.normalize();
-  const center = head.clone().addScaledVector(axis, ring.at * length);
-  const a = new Vector3();
-  const b = new Vector3();
-  const found: { i: number; j: number; t: number; r: Vector3; arm: number }[] = [];
-  for (let e = 0; e < edges.length; e += 2) {
-    const i = edges[e] ?? 0;
-    const j = edges[e + 1] ?? 0;
-    const si = a
-      .fromArray(mesh.positions, i * 3)
-      .sub(center)
-      .dot(axis);
-    const sj = b
-      .fromArray(mesh.positions, j * 3)
-      .sub(center)
-      .dot(axis);
-    if (si * sj >= 0) {
-      continue;
-    }
-    const t = si / (si - sj);
-    const q = a.fromArray(mesh.positions, i * 3).lerp(b.fromArray(mesh.positions, j * 3), t);
-    q.sub(center);
-    const arm = (1 - t) * weightOn(mesh, i, joints) + t * weightOn(mesh, j, joints);
-    if (arm >= RING_WEIGHT) {
-      found.push({ i, j, t, r: q.clone().addScaledVector(axis, -q.dot(axis)), arm });
-    }
-  }
-  const core = found.filter((f) => f.arm >= 0.5);
-  const sorted = (core.length > 0 ? core : found)
-    .map((f) => f.r.length())
-    .toSorted((x, y) => x - y);
-  const median = sorted[Math.floor(sorted.length / 2)] ?? 0;
-  const kept = found.filter((f) => f.r.length() <= RING_REACH * median);
-  const radial = new Float32Array(kept.length * 3);
-  for (const [k, f] of kept.entries()) {
-    f.r.toArray(radial, k * 3);
-  }
-  return {
-    ring,
-    edges: Uint32Array.from(kept.flatMap((f) => [f.i, f.j])),
-    along: Float32Array.from(kept.map((f) => f.t)),
-    radial,
-    narrow: narrowAxis(radial, axis),
-  };
-}
-
-/**
- * Gives each edge of some faces one time.
- *
- * @param corners The three vertices of each triangle.
- * @param faces The faces, or `null` for all.
- * @returns The two vertices of each edge, the smaller index first.
- */
-function faceEdges(corners: Uint32Array, faces: ReadonlySet<number> | null): Uint32Array {
-  const seen = new Set<number>();
-  const out: number[] = [];
-  for (let f = 0; f < corners.length / 3; f++) {
-    if (faces && !faces.has(f)) {
-      continue;
-    }
-    for (let k = 0; k < 3; k++) {
-      const a = corners[f * 3 + k] ?? 0;
-      const b = corners[f * 3 + ((k + 1) % 3)] ?? 0;
-      const key = Math.min(a, b) * 0x10000 + Math.max(a, b);
-      if (!seen.has(key)) {
-        seen.add(key);
-        out.push(Math.min(a, b), Math.max(a, b));
-      }
-    }
-  }
-  return Uint32Array.from(out);
 }
 
 /**

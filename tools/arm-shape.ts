@@ -45,8 +45,8 @@ import { weightOn } from './skin-weight.ts';
 
 /** A ring of the arm skin: the bone of its axis and its place along the bone. */
 export interface ArmRing {
-  /** The name of the ring. */
-  readonly name: 'shoulder' | 'upper' | 'elbow' | 'forearm';
+  /** The name of the ring. Only `pnpm arm-check` measures the wrist ring. */
+  readonly name: 'shoulder' | 'upper' | 'elbow' | 'forearm' | 'wrist';
   /** The bone of the axis: the upper arm or the forearm. */
   readonly bone: 'upper' | 'fore';
   /** The place along the bone, from 0 at its head to 1 at the head of the next bone. */
@@ -89,7 +89,7 @@ const SPIKE_REACH = 0.6;
 const SPIKE_WEIGHT = 0.05;
 
 /** The bind facts of one ring of one arm. */
-interface RingBind {
+export interface RingBind {
   readonly ring: ArmRing;
   /** The two vertices of each edge that crosses the plane of the ring. */
   readonly edges: Uint32Array;
@@ -213,7 +213,7 @@ function armBind(rig: BodyRig, side: Side): ArmBind {
     boneAt(`fingers_${side}`),
     ...sideSegmentBones(side).map((bone) => boneAt(bone)),
   ];
-  const edgeList = meshEdges(mesh.corners);
+  const edgeList = faceEdges(mesh.corners, null);
   const rings = ARM_RINGS.map((ring) =>
     ringBind(
       mesh,
@@ -254,15 +254,19 @@ function armBind(rig: BodyRig, side: Side): ArmBind {
 }
 
 /**
- * Gives each edge of a mesh one time.
+ * Gives each edge of some faces one time.
  *
  * @param corners The three vertices of each triangle.
+ * @param faces The faces, or `null` for all.
  * @returns The two vertices of each edge, the smaller index first.
  */
-function meshEdges(corners: Uint32Array): Uint32Array {
+export function faceEdges(corners: Uint32Array, faces: ReadonlySet<number> | null): Uint32Array {
   const seen = new Set<number>();
   const out: number[] = [];
   for (let f = 0; f < corners.length / 3; f++) {
+    if (faces && !faces.has(f)) {
+      continue;
+    }
     for (let k = 0; k < 3; k++) {
       const a = corners[f * 3 + k] ?? 0;
       const b = corners[f * 3 + ((k + 1) % 3)] ?? 0;
@@ -285,14 +289,14 @@ function meshEdges(corners: Uint32Array): Uint32Array {
  * is part of the trunk ({@link RING_WEIGHT}, {@link RING_REACH}).
  *
  * @param mesh The skin.
- * @param edges The edges of the mesh ({@link meshEdges}).
+ * @param edges The edges of the mesh ({@link faceEdges}).
  * @param ring The ring.
  * @param head The bind head of the bone.
  * @param tail The bind head of the next bone.
  * @param armBones The indices of the bones of the arm, from the upper arm out.
  * @returns The facts.
  */
-function ringBind(
+export function ringBind(
   mesh: Pick<BodyMesh, 'positions' | 'joints' | 'weights'>,
   edges: Uint32Array,
   ring: ArmRing,
