@@ -4,13 +4,12 @@ import { buildBipedSteps } from './biped.ts';
 import type { BodyBones } from './biped.ts';
 import { seated } from './body-frame.ts';
 import type { Stance } from './body-frame.ts';
-import { backmostIn } from './bounds.ts';
 import type { Vec3 } from './tuples.ts';
 import { MeshBuilder } from './mesh.ts';
 import type { MeshData } from './mesh.ts';
-import { chairBack, seatHeights } from './props.ts';
+import { seatHeights } from './props.ts';
 import type { SeatHeights, Support } from './props.ts';
-import { boneIndex, makeSkeleton } from './rig.ts';
+import { makeSkeleton } from './rig.ts';
 import type { BoneName, Skeleton } from './rig.ts';
 import { SPECIES, instrumentScale } from './species.ts';
 import { celloPinOf } from './instruments/cello-fit.ts';
@@ -88,73 +87,16 @@ export function supportOf(instrument: InstrumentId, soloist: boolean): Support {
 export const CHAIR_BACK_CLEARANCE = 0.01;
 
 /**
- * Calculates how far a body moves forward on a chair, so that it keeps
- * {@link CHAIR_BACK_CLEARANCE} in front of the posts and the top rail of the back. The torso
- * reaches through the back of a chair otherwise. The tail does not count, because it goes back
- * through the open back under the top rail (design 4.5).
- *
- * @param species The species.
- * @returns The distance, in meters. It is 0 when the body is clear of the back.
- * @throws Error if the chair has no seat heights, which cannot happen.
- */
-export function chairForward(species: SpeciesParams): number {
-  return runAll(chairForwardSteps(species));
-}
-
-/**
- * Calculates how far a body moves forward on a chair as {@link chairForward} does, in steps
- * (design 7.2).
- *
- * @param species The species.
- * @returns The steps, which return the distance in meters.
- * @throws Error if the chair has no seat heights, which cannot happen.
- */
-function* chairForwardSteps(species: SpeciesParams): Steps<number> {
-  const seat = seatHeights('chair', species);
-  if (!seat) {
-    throw new Error('The chair has no seat heights.');
-  }
-
-  const builder = new MeshBuilder();
-  yield* buildBipedSteps(builder, species, seated(seat.seatHeight));
-  const mesh = builder.build();
-  const tail = new Set([boneIndex('tail1'), boneIndex('tail2')]);
-  let forward = 0;
-  for (const part of chairBack(seat.seatHeight)) {
-    yield;
-    const back = backmostIn(mesh, part, (bone) => !tail.has(bone));
-    forward = Math.max(forward, back + CHAIR_BACK_CLEARANCE - part.min[2]);
-  }
-  return forward;
-}
-
-/**
  * Gives the stance of a body on a support. A body on a seat sits at the heights of its seat
- * (`seatHeights()`), and rests its feet on the floor. On a chair, the body moves forward until the torso is clear of the back ({@link chairForward}).
+ * (`seatHeights()`), and rests its feet on the floor.
  *
  * @param support The support.
  * @param species The species of the body.
  * @returns The stance.
  */
 export function stanceOn(support: Support, species: SpeciesParams): Stance {
-  return runAll(stanceOnSteps(support, species));
-}
-
-/**
- * Gives the stance of a body on a support as {@link stanceOn} does, in steps (design 7.2).
- *
- * @param support The support.
- * @param species The species of the body.
- * @returns The steps, which return the stance.
- */
-function* stanceOnSteps(support: Support, species: SpeciesParams): Steps<Stance> {
   const seat = seatHeights(support, species);
-  if (!seat) {
-    return { kind: 'standing' };
-  }
-
-  const forward = support === 'chair' ? yield* chairForwardSteps(species) : 0;
-  return seated(seat.seatHeight, forward);
+  return seat ? seated(seat.seatHeight) : { kind: 'standing' };
 }
 
 /** One player: an animal and its instrument as one skinned mesh (design 4.4). */
@@ -262,8 +204,6 @@ export function* buildPlayerSteps(
 ): Steps<PlayerModel> {
   const builder = new MeshBuilder();
   const params: SpeciesParams = SPECIES[species];
-  // The body reads only the kind of the stance (`buildBiped()`), so the model skips the forward
-  // move of a chair ({@link chairForward}), which builds the body one more time.
   const seat = seatHeights(support, params);
   const stance: Stance = seat ? seated(seat.seatHeight) : { kind: 'standing' };
   yield;

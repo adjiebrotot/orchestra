@@ -9,7 +9,6 @@ import {
   CHAIR_BACK_CLEARANCE,
   INSTRUMENT_SUPPORTS,
   buildPlayer,
-  chairForward,
   stanceOn,
   supportOf,
 } from './player.ts';
@@ -178,7 +177,7 @@ describe('buildPlayer with each instrument', () => {
   it('gives each support of 5.1 a stance at the heights of its seat', () => {
     const cat = SPECIES.cat;
     const legs = cat.seatHeight * cat.headHeight;
-    expect(stanceOn('chair', cat)).toEqual(seated(legs, chairForward(cat)));
+    expect(stanceOn('chair', cat)).toEqual(seated(legs));
     expect(stanceOn('stool', cat)).toEqual(seated(legs));
     expect(stanceOn('bench', cat)).toEqual(seated(0.45));
     expect(stanceOn('stand', cat)).toEqual({ kind: 'standing' });
@@ -219,7 +218,7 @@ describe('buildPlayer with each instrument', () => {
   });
 });
 
-describe('chairForward', () => {
+describe('the chair back', () => {
   /**
    * Finds how far the body reaches behind the front of the chair back, at sample points.
    *
@@ -271,15 +270,5 @@ describe('chairForward', () => {
         -CHAIR_BACK_CLEARANCE + 1e-6,
       );
     }
-  });
-
-  it('moves a floor instrument with the body', () => {
-    const forward = chairForward(SPECIES.elephant);
-    const cello = buildPlayer('elephant', 'cello');
-    expect(cello.body.floor).toEqual([0, 0, -forward]);
-    // The end pin stands 0.42 H + 0.44 m in front of the seat point of the body (design 4.6).
-    const pin = cello.pieces[0]?.at.position[2] ?? NaN;
-    const { headHeight } = SPECIES.elephant;
-    expect(pin).toBeCloseTo(-forward - 0.42 * headHeight - 0.44, 9);
   });
 });

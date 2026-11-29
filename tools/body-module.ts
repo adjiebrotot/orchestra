@@ -2572,9 +2572,8 @@ function benchFitOf(mesh: SourceMesh, seat: SeatExtras, scale: number): BenchFit
 /**
  * Finds the depth of the chair of the app under a body on a chair (design 4.4, 4.5): the depth of
  * the chair of the rig, so that the body sits on the whole seat, as in the rig. The chair
- * grows back until its back posts keep {@link CHAIR_BACK_CLEARANCE} behind the trunk, as the
- * chair of the parametric biped does (`chairForward()` of `models/player.ts`), and then by the
- * room behind the back and the move of the body back on it. The body lies the move behind the
+ * grows back until its back posts keep {@link CHAIR_BACK_CLEARANCE} behind the trunk, and then by
+ * the room behind the back and the move of the body back on it. The body lies the move behind the
  * front edge of the chair of the rig, so it moves back up to that clearance, and the chair
  * grows forward under it by the rest of the move. The tail goes back through the open back under
  * the top rail, so it does not count.
