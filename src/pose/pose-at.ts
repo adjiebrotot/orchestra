@@ -964,6 +964,60 @@ const FRAME = createFrameScratch();
 const COUNT_IN_SCRATCH = createCountIn();
 
 /**
+ * Calculates the pose of a bowed player, after the shared part of {@link poseAnimal}: the body
+ * angles of the hold, the body layer, then the arms and the bow.
+ *
+ * @param player The plan of the player.
+ * @param note The note layer of the player.
+ * @param noteTime The song time of the note layer.
+ * @param trunk The weight of the trunk in the playing pose (`trunkWeight()`).
+ * @param held The weight of the arms and the instrument in the playing pose (`armsWeight()`).
+ * @param floor True for an instrument of {@link FLOOR_INSTRUMENTS}.
+ * @param activity The activity of the player at `noteTime`.
+ * @param scratch The states of the frame.
+ * @param pose The pose to write.
+ */
+function poseBowedAnimal(
+  player: PlayerPlan,
+  note: Extract<NoteLayer, { family: 'bowed' }>,
+  noteTime: number,
+  trunk: number,
+  held: number,
+  floor: boolean,
+  activity: Activity,
+  scratch: FrameScratch,
+  pose: WritablePose,
+): void {
+  const { body, bow } = scratch;
+  const { hold } = note.rig;
+  body.lean = hold.lean * trunk;
+  // A violinist rests the jaw on the chin rest while it plays (`BowedHold.headDrop`). A hold can
+  // lift the head at rest (`BowedHold.restHeadLift`). The head of a carried instrument moves with
+  // the instrument, and a free head leads with the trunk.
+  const head = floor ? trunk : held;
+  body.lift = -hold.headDrop * head + (hold.restHeadLift ?? 0) * (1 - head);
+  body.headTurn = hold.headTurn * head;
+  // The violin and the viola lie under the chin while they play, so the head follows the chest. A
+  // floor instrument leaves the head free.
+  body.level = floor ? 1 : 1 - head;
+  // The trunk leans a little into a loud chord.
+  body.lean += accentLean(player, noteTime, trunk, activity);
+  // A bassist nods the head into a loud chord, and the trunk keeps still (`ACCENT_NODS`).
+  body.nodHead -= accentLean(player, noteTime, trunk, activity, ACCENT_NODS);
+  writeBody(pose, player, scratch);
+  bowStateAt(note.strokes, note.starts, noteTime, bow);
+  pose.pawBendR = hold.pawBendR;
+  pose.pawTurnL = poseBowed(
+    note.rig,
+    scratch.torso,
+    bow,
+    held,
+    pose.rotations,
+    pose.instrumentOffset,
+  );
+}
+
+/**
  * Calculates the pose of one animal.
  *
  * @param plan The plan of the score.
@@ -1036,33 +1090,7 @@ function poseAnimal(
     headLeadAt(player.headLead, noteTime) * trunk * (1 - clamp01(scratch.planned.weight));
   switch (note.family) {
     case 'bowed': {
-      const { bow } = scratch;
-      const { hold } = note.rig;
-      body.lean = hold.lean * trunk;
-      // A violinist rests the jaw on the chin rest while it plays (`BowedHold.headDrop`). A hold
-      // can lift the head at rest (`BowedHold.restHeadLift`). The head of a carried instrument
-      // moves with the instrument, and a free head leads with the trunk.
-      const head = floor ? trunk : held;
-      body.lift = -hold.headDrop * head + (hold.restHeadLift ?? 0) * (1 - head);
-      body.headTurn = hold.headTurn * head;
-      // The violin and the viola lie under the chin while they play, so the head follows the
-      // chest. A floor instrument leaves the head free.
-      body.level = floor ? 1 : 1 - head;
-      // The trunk leans a little into a loud chord.
-      body.lean += accentLean(player, noteTime, trunk, activity);
-      // A bassist nods the head into a loud chord, and the trunk keeps still (`ACCENT_NODS`).
-      body.nodHead -= accentLean(player, noteTime, trunk, activity, ACCENT_NODS);
-      writeBody(pose, player, scratch);
-      bowStateAt(note.strokes, note.starts, noteTime, bow);
-      pose.pawBendR = hold.pawBendR;
-      pose.pawTurnL = poseBowed(
-        note.rig,
-        scratch.torso,
-        bow,
-        held,
-        pose.rotations,
-        pose.instrumentOffset,
-      );
+      poseBowedAnimal(player, note, noteTime, trunk, held, floor, activity, scratch, pose);
       break;
     }
     case 'woodwind':
