@@ -5,8 +5,8 @@ import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town
 
 /**
  * The facades of the Christmas town (design 4.5, venues): the frame of a facade, and the parts of
- * an old facade, such as windows with small panes, stone portals, plank doors, iron wall
- * lanterns, wall anchors, and corner stones. The values are in meters.
+ * an old facade, such as windows with small panes, round windows, round-topped plank doors, iron
+ * wall lanterns, flower boxes, wreaths, and corner stones. The values are in meters.
  */
 export const FACADE = {
   /** The size of a cell of a wall, so that the bake shows the pool of light of each window. */
@@ -16,8 +16,6 @@ export const FACADE = {
   starShare: 0.16,
   /** The width of a stone or painted surround of a window, and how far it stands out. */
   surround: { width: 0.13, depth: 0.1 },
-  /** A portal: the width of its opening, the height of the spring of its arch, and its stones. */
-  portal: { width: 1.3, spring: 2.1, stone: 0.3 },
   /** A wall lantern: the height of its middle, and its distance from the wall. */
   lantern: { height: 2.35, out: 0.44 },
 } as const;
@@ -805,304 +803,6 @@ function addPaperStar(
   });
 }
 
-/** The door of a house: its kind, its middle along the facade, and its paint. */
-export interface DoorPlan {
-  /**
-   * An arched stone portal with a lit fanlight, a plank door under a lintel beam, or a door in a
-   * stone frame with a lit transom and a cornice.
-   */
-  readonly kind: 'portal' | 'plank' | 'framed';
-  /** The middle of the door along the facade. */
-  readonly u: number;
-  /** The paint of the leaves. */
-  readonly paint: Rgb;
-}
-
-/**
- * Gives the width of a door with its frame, for the plan of the windows beside it.
- *
- * @param kind The kind of door.
- * @returns The width, in meters.
- */
-export function doorWidth(kind: DoorPlan['kind']): number {
-  if (kind === 'portal') {
-    return FACADE.portal.width + 2 * FACADE.portal.stone + 0.1;
-  }
-  return kind === 'plank' ? 1.5 : 1.7;
-}
-
-/**
- * Gives the lights that a door adds to the bake: the glow of its fanlight or its transom.
- *
- * @param f The frame of the facade.
- * @param door The door.
- * @returns The lights.
- */
-export function doorLights(f: Facade, door: DoorPlan): BakeLight[] {
-  if (door.kind === 'plank') {
-    return [];
-  }
-  return [{ at: onFacade(f, door.u, 2.5, 0.5), color: [0.22, 0.12, 0.04], reach: 1.1 }];
-}
-
-/**
- * Adds the leaves of a door: planks with raised panels, a dark split between two leaves, and a
- * wreath of fir with a red bow.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade.
- * @param box The opening of the door.
- * @param paint The paint of the leaves.
- * @param leaves The number of leaves.
- */
-function addLeaves(
-  list: Triangles,
-  bake: Bake,
-  f: Facade,
-  box: Box,
-  paint: Rgb,
-  leaves: number,
-): void {
-  const [l, b, r, t] = box;
-  list.withSurface(SURFACES.planks, () => panel(list, bake, f, box, 0.02, paint));
-  const raised = mix(paint, [1, 1, 1], 0.06);
-  const width = (r - l) / leaves;
-  for (let k = 0; k < leaves; k++) {
-    const a = l + width * k + 0.1;
-    const e = l + width * (k + 1) - 0.1;
-    const h = t - b;
-    block(list, bake, f, [a, b + h * 0.12, e, b + h * 0.45], [0.02, 0.045], raised);
-    block(list, bake, f, [a, b + h * 0.53, e, t - h * 0.08], [0.02, 0.045], raised);
-  }
-  if (leaves === 2) {
-    panel(
-      list,
-      bake,
-      f,
-      [(l + r) / 2 - 0.012, b, (l + r) / 2 + 0.012, t],
-      0.05,
-      mix(paint, [0, 0, 0], 0.7),
-    );
-  }
-  // The wreath: a ring of fir with a red bow at its foot.
-  const u = (l + r) / 2;
-  const v = b + (t - b) * 0.68;
-  for (let k = 0; k < 10; k++) {
-    const a = (k / 10) * Math.PI * 2;
-    addBall(
-      list,
-      bake,
-      onFacade(f, u + Math.cos(a) * 0.19, v + Math.sin(a) * 0.19, 0.12),
-      0.065,
-      FACADE_COLORS.wreath,
-      0.2,
-    );
-  }
-  addBall(list, bake, onFacade(f, u, v - 0.2, 0.15), 0.055, FACADE_COLORS.berry, 0.4);
-}
-
-/**
- * Adds the door of a house with its frame: an arched stone portal with a lit fanlight and a stone
- * step, a plank door under a lintel beam, or a door in a stone frame with a lit transom.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade.
- * @param door The door.
- * @param stone The color of the stones of the frame, or of the lintel beam of a plank door.
- * @param random The random source.
- */
-export function addDoor(
-  list: Triangles,
-  bake: Bake,
-  f: Facade,
-  door: DoorPlan,
-  stone: Rgb,
-  random: () => number,
-): void {
-  list.surface = SURFACES.plain;
-  const u = door.u;
-  if (door.kind === 'plank') {
-    const half = 0.52;
-    addLeaves(list, bake, f, [u - half, 0, u + half, 2.0], door.paint, 1);
-    // A small lit pane in the door, and the lintel beam above it.
-    const glow: Rgb = [1.5, 0.8, 0.28];
-    list.add(
-      onFacade(f, u - 0.14, 1.62, 0.05),
-      onFacade(f, u + 0.14, 1.62, 0.05),
-      onFacade(f, u + 0.14, 1.84, 0.05),
-      glow,
-    );
-    list.add(
-      onFacade(f, u - 0.14, 1.62, 0.05),
-      onFacade(f, u + 0.14, 1.84, 0.05),
-      onFacade(f, u - 0.14, 1.84, 0.05),
-      glow,
-    );
-    block(list, bake, f, [u - half - 0.22, 2.0, u + half + 0.22, 2.24], [0, 0.08], stone);
-    block(
-      list,
-      bake,
-      f,
-      [u - half - 0.4, -0.12, u + half + 0.4, 0.12],
-      [0, 0.4],
-      mix(stone, [0.3, 0.3, 0.3], 0.7),
-    );
-    return;
-  }
-  const shade = (k: number): Rgb => mix(stone, [0.02, 0.02, 0.02], 0.12 * k);
-  if (door.kind === 'framed') {
-    const half = 0.62;
-    const top = 2.25;
-    addLeaves(list, bake, f, [u - half, 0, u + half, top], door.paint, 2);
-    // The lit transom: three panes over the door.
-    const transom = top + 0.08;
-    const lit: Rgb = [1.9, 1.05, 0.4];
-    list.addColors(
-      onFacade(f, u - half, transom, 0.02),
-      onFacade(f, u + half, transom, 0.02),
-      onFacade(f, u + half, transom + 0.42, 0.02),
-      lit,
-      lit,
-      [1.3, 0.65, 0.22],
-    );
-    list.addColors(
-      onFacade(f, u - half, transom, 0.02),
-      onFacade(f, u + half, transom + 0.42, 0.02),
-      onFacade(f, u - half, transom + 0.42, 0.02),
-      lit,
-      [1.3, 0.65, 0.22],
-      [1.3, 0.65, 0.22],
-    );
-    block(list, bake, f, [u - half, top, u + half, transom], [0, 0.05], door.paint);
-    for (const x of [u - half / 3, u + half / 3]) {
-      block(list, bake, f, [x - 0.025, transom, x + 0.025, transom + 0.42], [0, 0.04], door.paint);
-    }
-    const head = transom + 0.42;
-    block(list, bake, f, [u - half - 0.2, 0, u - half, head], [0, 0.12], stone);
-    block(list, bake, f, [u + half, 0, u + half + 0.2, head], [0, 0.12], stone);
-    block(list, bake, f, [u - half - 0.2, head, u + half + 0.2, head + 0.18], [0, 0.12], shade(1));
-    block(
-      list,
-      bake,
-      f,
-      [u - half - 0.3, head + 0.18, u + half + 0.3, head + 0.3],
-      [0, 0.24],
-      stone,
-    );
-    snowLedge(list, bake, f, u - half - 0.3, u + half + 0.3, head + 0.3, [0, 0.24], 0.07);
-    block(list, bake, f, [u - half - 0.35, -0.12, u + half + 0.35, 0.14], [0, 0.42], shade(2));
-    return;
-  }
-
-  // The portal: the leaves under a fanlight in a round arch of stones, with a key stone.
-  const { width, spring, stone: course } = FACADE.portal;
-  const half = width / 2;
-  addLeaves(list, bake, f, [u - half, 0, u + half, spring], door.paint, 2);
-  block(list, bake, f, [u - half, spring - 0.04, u + half, spring + 0.05], [0, 0.06], door.paint);
-  const segments = 10;
-  const center = onFacade(f, u, spring + 0.05, 0.02);
-  const glowLow: Rgb = [2.2, 1.25, 0.45];
-  const glowHigh: Rgb = [1.4, 0.72, 0.25];
-  for (let k = 0; k < segments; k++) {
-    const a0 = (k / segments) * Math.PI;
-    const a1 = ((k + 1) / segments) * Math.PI;
-    const r = half - 0.02;
-    list.addColors(
-      center,
-      onFacade(f, u + Math.cos(a0) * r, spring + 0.05 + Math.sin(a0) * r, 0.02),
-      onFacade(f, u + Math.cos(a1) * r, spring + 0.05 + Math.sin(a1) * r, 0.02),
-      glowLow,
-      glowHigh,
-      glowHigh,
-    );
-  }
-  // The bars of the fanlight, as the rays of a fan.
-  for (let k = 1; k < 5; k++) {
-    const a = (k / 5) * Math.PI;
-    bar(
-      list,
-      bake,
-      f,
-      [u, spring + 0.05],
-      [u + Math.cos(a) * half, spring + 0.05 + Math.sin(a) * half],
-      0.035,
-      0.035,
-      door.paint,
-    );
-  }
-  // The jambs: blocks of stone, long and short in turn.
-  const courses = 6;
-  const step = (spring + 0.05) / courses;
-  for (let k = 0; k < courses; k++) {
-    const wide = k % 2 === 0 ? course + 0.1 : course;
-    const tone = shade(random() * 1.5);
-    block(
-      list,
-      bake,
-      f,
-      [u - half - wide, k * step + 0.012, u - half, (k + 1) * step - 0.012],
-      [0, 0.12],
-      tone,
-    );
-    block(
-      list,
-      bake,
-      f,
-      [u + half, k * step + 0.012, u + half + wide, (k + 1) * step - 0.012],
-      [0, 0.12],
-      tone,
-    );
-  }
-  // The arch: wedge stones between two half circles, with a larger key stone that stands out.
-  const stones = 9;
-  const inner = half;
-  const outer = half + course;
-  for (let k = 0; k < stones; k++) {
-    const gap = 0.018;
-    const a0 = (k / stones) * Math.PI + gap;
-    const a1 = ((k + 1) / stones) * Math.PI - gap;
-    const key = k === (stones - 1) / 2;
-    const reach = key ? outer + 0.12 : outer;
-    const front = key ? 0.17 : 0.12;
-    const p = (a: number, r: number, d: number): Vec3 =>
-      onFacade(f, u + Math.cos(a) * r, spring + 0.05 + Math.sin(a) * r, d);
-    const tone = key ? mix(stone, [1, 1, 1], 0.06) : shade(random() * 1.5);
-    // The front, the soffit under the arch, and the outer face. The angle runs from the right
-    // to the left, so the front goes counterclockwise from a1 to a0.
-    list.smooth(bake, p(a1, inner, front), p(a0, inner, front), p(a0, reach, front), tone);
-    list.smooth(bake, p(a1, inner, front), p(a0, reach, front), p(a1, reach, front), tone);
-    quad(
-      list,
-      bake,
-      p(a1, inner, 0),
-      p(a0, inner, 0),
-      p(a0, inner, front),
-      p(a1, inner, front),
-      mix(tone, [0, 0, 0], 0.3),
-    );
-    quad(
-      list,
-      bake,
-      p(a0, reach, 0),
-      p(a1, reach, 0),
-      p(a1, reach, front),
-      p(a0, reach, front),
-      tone,
-    );
-  }
-  // The stone step in front of the portal.
-  block(
-    list,
-    bake,
-    f,
-    [u - half - course - 0.15, -0.12, u + half + course + 0.15, 0.15],
-    [0, 0.45],
-    shade(2),
-  );
-}
-
 /**
  * Gives the place of a wall lantern: its middle, in front of the wall.
  *
@@ -1232,30 +932,6 @@ export function addWallLantern(
     size: 0.5,
     phase: random() * 6,
   });
-}
-
-/**
- * Adds an iron wall anchor in the shape of an S, which ties a floor beam to the facade.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade.
- * @param u The place along the facade.
- * @param v The height of the floor beam.
- */
-export function addAnchor(list: Triangles, bake: Bake, f: Facade, u: number, v: number): void {
-  const iron = FACADE_COLORS.iron;
-  list.surface = SURFACES.plain;
-  // A thin bar along an S curve, with curled ends, and a boss in its middle.
-  const steps = 8;
-  const point = (t: number): [number, number] => [
-    u + 0.075 * Math.sin(Math.PI * 2 * t) * Math.min(1, 1.6 - Math.abs(t - 0.5) * 1.4),
-    v + (t - 0.5) * 0.5,
-  ];
-  for (let k = 0; k < steps; k++) {
-    bar(list, bake, f, point(k / steps), point((k + 1) / steps), 0.028, 0.02, iron);
-  }
-  block(list, bake, f, [u - 0.035, v - 0.035, u + 0.035, v + 0.035], [0, 0.04], iron);
 }
 
 /**
@@ -1411,11 +1087,10 @@ export interface ArchedDoor {
  * Gives the outline of the opening of a round-topped door.
  *
  * @param door The door.
- * @param grow How far the outline goes out past the opening.
  * @returns The corners, counterclockwise from the lower left.
  */
-function archOutline(door: ArchedDoor, grow: number): FacadePoint[] {
-  const half = door.width / 2 + grow;
+function archOutline(door: ArchedDoor): FacadePoint[] {
+  const half = door.width / 2;
   const points: FacadePoint[] = [
     [door.u - half, 0],
     [door.u + half, 0],
@@ -1463,7 +1138,7 @@ export function addArchedDoor(
   const { u, width, spring, paint } = door;
   const half = width / 2;
   list.withSurface(SURFACES.planks, () =>
-    polygonPanel(list, bake, f, archOutline(door, 0), 0.02, paint),
+    polygonPanel(list, bake, f, archOutline(door), 0.02, paint),
   );
   list.surface = SURFACES.plain;
 
