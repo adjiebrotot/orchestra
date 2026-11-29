@@ -58,7 +58,6 @@ import {
   setChristmasPlazaTier,
 } from './christmas-plaza.ts';
 import { createHall, setHallCamera } from './hall.ts';
-import { createIsland, setIslandFrame, setIslandTier } from './island.ts';
 import { DEFAULT_SCENE, venueLookOf } from './venue.ts';
 import type { SceneId, VenueLook } from './venue.ts';
 import { BeamDepth, setBeamFrame } from './beam.ts';
@@ -667,9 +666,7 @@ export class StageScene {
     const hall =
       venue === 'christmas-plaza'
         ? createChristmasPlaza(layout.stageSide, this.#tier)
-        : venue === 'island'
-          ? createIsland(layout.stageSide, this.#tier)
-          : createHall(layout.stageSide);
+        : createHall(layout.stageSide);
     scene.add(hall);
     yield;
     const podium = layout.conductor ? layout.podium : null;
@@ -718,8 +715,8 @@ export class StageScene {
     yield;
     const stage = stageGroup.children.find((child) => child instanceof Mesh);
     const beam = lights.children.find((child) => child instanceof Group);
-    const transients = hall.children.filter(
-      (child) => child.name === 'snowfall' || child.name === 'island-seabirds',
+    const snow = hall.children.find(
+      (child) => child instanceof Points && child.name === 'snowfall',
     );
     // The bake and the capture render the scene, so its programs compile first.
     yield* this.#compileSteps(scene, camera.camera, players);
@@ -727,9 +724,12 @@ export class StageScene {
     if (this.#post && stage) {
       bake = yield* this.#bakeSteps(scene, layout.stageSide, stage, props, bakeUniforms, pending);
     }
-    const captureHidden: Object3D[] = [playerGroup, props, ...transients];
+    const captureHidden: Object3D[] = [playerGroup, props];
     if (beam) {
       captureHidden.push(beam);
+    }
+    if (snow) {
+      captureHidden.push(snow);
     }
     const capture = this.#post
       ? yield* this.#captureSteps(
@@ -786,8 +786,6 @@ export class StageScene {
     setLightsTier(view.lights, this.#tier);
     if (view.venue === 'christmas-plaza') {
       setChristmasPlazaTier(view.hall, this.#tier);
-    } else if (view.venue === 'island') {
-      setIslandTier(view.hall, view.stageSide, this.#tier);
     }
     this.#renderer.setClearColor(view.look.clearColor, 1);
     this.#pending = null;
@@ -990,7 +988,6 @@ export class StageScene {
       hall,
       stageSide,
       new Vector3(...options.position),
-      90,
       CAPTURE.size,
       0,
       [0, 0],
@@ -1006,10 +1003,9 @@ export class StageScene {
    * Updates the active venue group for a camera position and frame time.
    *
    * @param venue The venue identifier.
-   * @param hall The hall, plaza, or island group.
+   * @param hall The hall or plaza group.
    * @param stageSide The stage side `S`, in meters.
    * @param camera The camera position.
-   * @param farPlane The active camera far clip distance, in meters.
    * @param pixels The drawing buffer height, in pixels.
    * @param timeSec The effect time, in seconds.
    * @param foot The current aim center of the stage spotlight pool `(x, z)`, in meters.
@@ -1019,15 +1015,12 @@ export class StageScene {
     hall: Group,
     stageSide: number,
     camera: Vector3,
-    farPlane: number,
     pixels: number,
     timeSec: number,
     foot: readonly [number, number],
   ): void {
     if (venue === 'christmas-plaza') {
       setChristmasPlazaFrame(hall, stageSide, camera, pixels, timeSec, foot);
-    } else if (venue === 'island') {
-      setIslandFrame(hall, stageSide, camera, farPlane, pixels, timeSec);
     } else {
       setHallCamera(hall, stageSide, camera, pixels);
     }
@@ -1162,8 +1155,6 @@ export class StageScene {
       setLightsTier(this.#view.lights, tier);
       if (this.#view.venue === 'christmas-plaza') {
         setChristmasPlazaTier(this.#view.hall, tier);
-      } else if (this.#view.venue === 'island') {
-        setIslandTier(this.#view.hall, this.#view.stageSide, tier);
       }
     }
     this.#post?.setTier(tier, this.#compileTarget);
@@ -1407,7 +1398,6 @@ export class StageScene {
       view.hall,
       view.stageSide,
       camera.position,
-      camera.far,
       this.#beamDepth.size[1],
       timeSec,
       foot,

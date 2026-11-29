@@ -8,7 +8,7 @@ import type { StageLightPalette } from './lights.ts';
 import { CLEAR_COLOR, ROOM_HAZE } from './post.ts';
 
 /** The identifiers of the venues around the stage (design 4.5). */
-export const SCENE_IDS = ['hall', 'christmas-plaza', 'island'] as const;
+export const SCENE_IDS = ['hall', 'christmas-plaza'] as const;
 
 /** The identifier of one venue around the stage (design 4.5). */
 export type SceneId = (typeof SCENE_IDS)[number];
@@ -111,62 +111,8 @@ export const CHRISTMAS_LOOK = {
 } as const;
 
 /**
- * The look values of the sunlit small island at sea (design 4.5): warm golden-hour sunlight on the
- * orchestra and timber stage, luminous cerulean coastal sky fill, warm sunlit rim light, a faint
- * sunlit air beam, and clear coastal mist that opens cleanly to the horizon and sky.
- */
-export const ISLAND_LOOK = {
-  /** The deep coastal sea-blue clear color behind the island and ocean, in sRGB. */
-  clearColor: '#12365d',
-  /** The key spotlight: warm golden late-afternoon sunlight on the animals and stage. */
-  keyColor: '#ffd496',
-  /** The illuminance of the key light at its aim point, in lux. */
-  keyIlluminance: 5.8,
-  /** The warm sunlit sand and sky bounce from the two sides of the island. */
-  sideColor: '#ffe8c9',
-  /** The illuminance of each side light, in lux. */
-  sideIlluminance: 0.72,
-  /** The illuminance of each back-row light, in lux. */
-  backRowIlluminance: 1.5,
-  /**
-   * The rim light behind the orchestra: warm golden-hour sunlight outlining the furry silhouettes
-   * against the sparkling turquoise sea.
-   */
-  rimColor: '#ffe0a8',
-  /** The illuminance of each rim light, in lux. */
-  rimIlluminance: 5.6,
-  /** The coastal fill: clear sunlit cerulean sky above and warm golden sand bounce below. */
-  fillSky: '#3b79bc',
-  /** The warm sunlit sand and oak terrace bounce from below. */
-  fillGround: '#54422a',
-  /** The intensity of the fill hemisphere light. */
-  fillIntensity: 4.0,
-  /** The warm golden color of the faint overhead sunlit air glow. */
-  beamColor: '#ffe2ad',
-  /**
-   * The strength of the visible overhead beam relative to the concert hall: zero keeps the open
-   * sea air and coastal sky completely free of indoor theater dust motes and shafts.
-   */
-  beamScale: 0,
-  /** The deep coastal twilight marine mist color, in linear values. */
-  hazeColor: [0.006, 0.018, 0.044] as const,
-  /** The coastal mist density, for each stage side of distance. */
-  hazeDensity: 0.013,
-  /** The forward scatter of the coastal mist toward the golden sun. */
-  hazeForward: 0.52,
-  /** The share of mist that fades upward so the azure sky and clouds stay luminous. */
-  hazeSkyFade: 0.96,
-  /** The fallback environment color before the live island and ocean capture, in sRGB. */
-  envRoom: '#1d4c7f',
-  /** The warm golden horizon sun bounce around the fallback environment, in linear values. */
-  envLamp: [8.8, 5.8, 2.5] as const,
-  /** The bright coastal sky above in the fallback environment, in linear values. */
-  envTop: [1.6, 2.8, 4.9] as const,
-} as const;
-
-/**
  * Gives the look values of a venue at call time, so that the look override of the dev server
- * reaches each constant of the concert hall, the Christmas plaza, and the sea island (design 4.5).
+ * reaches each constant of the concert hall and of the Christmas plaza (design 4.5).
  *
  * @param scene The venue.
  * @returns The look values of the venue.
@@ -201,7 +147,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
     };
   }
 
-  const c = scene === 'island' ? ISLAND_LOOK : CHRISTMAS_LOOK;
+  const c = CHRISTMAS_LOOK;
   return {
     clearColor: c.clearColor,
     lights: {
