@@ -1,4 +1,8 @@
+import { MathUtils } from 'three';
+
 import type { Rgb } from '../models/mesh.ts';
+import { PLAIN_VIEW } from '../shots/view.ts';
+import type { VenueView } from '../shots/view.ts';
 import { BEAM_LOOK } from './beam.ts';
 import type { BeamPalette } from './beam.ts';
 import { ENVIRONMENT } from './environment.ts';
@@ -54,7 +58,16 @@ export interface VenueLook {
   readonly haze: VenueHaze;
   /** The fallback environment before the venue capture. */
   readonly environment: EnvironmentPalette;
+  /** The change of the default view of Free mode (design 4.5, camera). */
+  readonly view: VenueView;
 }
+
+/**
+ * The default view of the Christmas town (design 4.5, camera): 14° lower and 1.15 times farther
+ * than the plain view, with a target 1.8 m higher. The houses around the square and the church
+ * thus come into the frame above the stage, and less of the empty ground shows in front of it.
+ */
+export const TOWN_VIEW: VenueView = { lower: 14 * MathUtils.DEG2RAD, zoom: 1.15, lift: 1.8 };
 
 /**
  * The look values of the Nordic Christmas plaza at night (design 4.5): warm golden stage and
@@ -193,6 +206,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
         skyFade: 0,
       },
       environment: ENVIRONMENT,
+      view: PLAIN_VIEW,
     };
   }
 
@@ -228,5 +242,6 @@ export function venueLookOf(scene: SceneId): VenueLook {
       top: c.envTop,
       intensity: ENVIRONMENT.intensity,
     },
+    view: scene === 'christmas-town' ? TOWN_VIEW : PLAIN_VIEW,
   };
 }

@@ -140,7 +140,7 @@ export const MAX_DISTANCE_FACTOR = 2;
 
 /** The default view of the camera for one stage and one viewport. */
 interface DefaultView {
-  /** The point that the camera looks at: {@link DEFAULT_TARGET}. */
+  /** The point that the camera looks at: {@link DEFAULT_TARGET}, with the lift of the venue. */
   readonly target: Vec3;
   readonly position: Vec3;
   readonly distance: number;
@@ -230,23 +230,56 @@ export function wideView(
 }
 
 /**
+ * The change of the default view of Free mode for one venue (design 4.5, camera): a lower and
+ * farther camera shows more of a venue around the stage, such as the houses of the Christmas town.
+ * The change fades out with the portrait rule.
+ */
+export interface VenueView {
+  /** The angle that the camera goes down from {@link DEFAULT_ELEVATION}, in radians. */
+  readonly lower: number;
+  /** A factor of the default distance. */
+  readonly zoom: number;
+  /** The height that the target goes up from {@link DEFAULT_TARGET}, in meters. */
+  readonly lift: number;
+}
+
+/** The default view with no change, for the concert hall and the Christmas plaza. */
+export const PLAIN_VIEW: VenueView = { lower: 0, zoom: 1, lift: 0 };
+
+/**
  * Calculates the default view (design 4.5, camera): the camera of view 01 of `scene.png`, after
  * the landscape rule and the portrait rule.
  *
  * @param stageSide The stage side `S`, in meters.
  * @param width The width of the viewport.
  * @param height The height of the viewport.
+ * @param venue The change of the view for the venue. The default is no change.
  * @returns The camera on the audience axis at 0.58 of the default distance on a desktop, and
  *   farther on a narrower viewport. A portrait viewport gets a lower and nearer camera.
  */
-export function defaultView(stageSide: number, width: number, height: number): DefaultView {
+export function defaultView(
+  stageSide: number,
+  width: number,
+  height: number,
+  venue: VenueView = PLAIN_VIEW,
+): DefaultView {
   const aspect = width / height;
-  const angles = wideView(DEFAULT_AZIMUTH, DEFAULT_ELEVATION, 1, 1, aspect);
+  // A portrait viewport already shows the venue above the stage, so the change of the venue
+  // fades out with the portrait rule.
+  const share = 1 - portraitShare(aspect);
+  const angles = wideView(
+    DEFAULT_AZIMUTH,
+    DEFAULT_ELEVATION - venue.lower * share,
+    1 + (venue.zoom - 1) * share,
+    1,
+    aspect,
+  );
   const distance = defaultDistance(stageSide, aspect) * angles.zoom;
   const flat = Math.cos(angles.elevation) * distance;
-  const [x, y, z] = DEFAULT_TARGET;
+  const [x, low, z] = DEFAULT_TARGET;
+  const y = low + venue.lift * share;
   return {
-    target: DEFAULT_TARGET,
+    target: [x, y, z],
     position: [
       x + Math.sin(angles.azimuth) * flat,
       y + Math.sin(angles.elevation) * distance,

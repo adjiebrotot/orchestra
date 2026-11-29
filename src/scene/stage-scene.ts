@@ -720,6 +720,7 @@ export class StageScene {
       layout.stageSide,
       this.#reducedMotion,
       playersTop(layout, models),
+      look.view,
     );
     pending.camera = camera;
     camera.resize(this.#width, this.#height);

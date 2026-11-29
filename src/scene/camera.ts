@@ -21,10 +21,12 @@ import {
   MAX_DISTANCE_FACTOR,
   MIN_DISTANCE,
   NEAR,
+  PLAIN_VIEW,
   defaultView,
   farPlane,
   orbitMinDistance,
 } from '../shots/view.ts';
+import type { VenueView } from '../shots/view.ts';
 
 import { letterbox, mixBox } from './letterbox.ts';
 import type { FrameBox } from './letterbox.ts';
@@ -181,6 +183,8 @@ export class StageCamera {
   readonly camera: PerspectiveCamera;
   readonly #controls: OrbitControls;
   readonly #stageSide: number;
+  /** The change of the default view for the venue (design 4.5, camera). */
+  readonly #venueView: VenueView;
   #width = 1;
   #height = 1;
   /** True after the user or a shot moves the view. Then a resize keeps the view. */
@@ -230,9 +234,18 @@ export class StageCamera {
    *   inertia (design 2.5).
    * @param stageTop The highest point of the players above the stage top, in meters: the top of
    *   the stage in the first screen (design 2.8). 0 for no players.
+   * @param venueView The change of the default view for the venue (design 4.5, camera). The
+   *   default is no change.
    */
-  constructor(canvas: HTMLElement | null, stageSide: number, reducedMotion: boolean, stageTop = 0) {
+  constructor(
+    canvas: HTMLElement | null,
+    stageSide: number,
+    reducedMotion: boolean,
+    stageTop = 0,
+    venueView: VenueView = PLAIN_VIEW,
+  ) {
     this.#stageSide = stageSide;
+    this.#venueView = venueView;
     this.#stageTop = stageTop;
     this.#reducedMotion = reducedMotion;
     this.camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, NEAR, farPlane(1, stageSide));
@@ -263,7 +276,7 @@ export class StageCamera {
     this.#height = height;
     this.camera.aspect = width / height;
     this.#applyFrame();
-    const { distance } = defaultView(this.#stageSide, width, height);
+    const { distance } = defaultView(this.#stageSide, width, height, this.#venueView);
     this.#controls.maxDistance = MAX_DISTANCE_FACTOR * distance;
     if (this.#moved) {
       this.camera.updateProjectionMatrix();
@@ -386,7 +399,7 @@ export class StageCamera {
 
   /** Returns to the default view with the field of view of 4.5 ("Reset view", design 2.5). */
   reset(): void {
-    const view = defaultView(this.#stageSide, this.#width, this.#height);
+    const view = defaultView(this.#stageSide, this.#width, this.#height, this.#venueView);
     this.camera.position.set(...view.position);
     this.camera.fov = FIELD_OF_VIEW;
     this.#controls.target.set(...view.target);
@@ -527,7 +540,7 @@ export class StageCamera {
    * @returns The camera.
    */
   #defaultOrbit(): OrbitView {
-    const view = defaultView(this.#stageSide, this.#width, this.#height);
+    const view = defaultView(this.#stageSide, this.#width, this.#height, this.#venueView);
     return { position: view.position, target: view.target, fov: FIELD_OF_VIEW };
   }
 
@@ -560,11 +573,16 @@ export class StageCamera {
     const target = this.#controls.target;
     if (this.#following) {
       this.#following = false;
-      const center = new Vector3(...defaultView(this.#stageSide, 1, 1).target);
+      const center = new Vector3(...defaultView(this.#stageSide, 1, 1, this.#venueView).target);
       const position = this.camera.position;
       const inside = position.distanceTo(center) < this.#nearLimit(center, position);
       if (inside || target.distanceTo(center) >= FREE_TARGET_GLIDE.minDistance) {
-        const { distance } = defaultView(this.#stageSide, this.#width, this.#height);
+        const { distance } = defaultView(
+          this.#stageSide,
+          this.#width,
+          this.#height,
+          this.#venueView,
+        );
         this.#glide = {
           from: target.clone(),
           startMs: nowMs,
@@ -578,7 +596,7 @@ export class StageCamera {
       }
     }
     if (this.#glide) {
-      const center = defaultView(this.#stageSide, 1, 1).target;
+      const center = defaultView(this.#stageSide, 1, 1, this.#venueView).target;
       const t = this.#reducedMotion
         ? 1
         : clamp01((nowMs - this.#glide.startMs) / FREE_TARGET_GLIDE.durationMs);
