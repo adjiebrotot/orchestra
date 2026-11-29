@@ -573,7 +573,7 @@ function bassoonTubes(scale: number): Record<'tubeL' | 'tubeR', GripTube> {
 }
 
 /**
- * The rotation of each woodwind in the bind pose (design 4.6). The flute points to the right,
+ * Gives the rotation of each woodwind in the bind pose (design 4.6). The flute points to the right,
  * 10° to the front and 8° down. The oboe and the clarinet hang from the mouth to the front: the
  * angle of design 4.6 is the angle from the vertical, as on the clarinets of the reference image.
  * The bassoon leans 35° to the left across the body, with the boot at the right hip.

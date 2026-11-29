@@ -82,15 +82,15 @@ export const PLAYER_OFFSETS = {
 } as const;
 
 /**
- * The seeded sway of each player (design 5.1, the beat layer), so that the players of a section
- * do not sway as one.
- */
-/**
  * The seeded size of the lean of a player into its loud chords (design 5.1, `PlayerPlan.effort`):
  * from `1 - size` to `1 + size`, so that a section does not lean as one.
  */
 export const EFFORT_VARIETY = { size: 0.35 } as const;
 
+/**
+ * The seeded sway of each player (design 5.1, the beat layer), so that the players of a section
+ * do not sway as one.
+ */
 export const SWAY_VARIETY = {
   /** The largest lag of the sway behind the pulse, as a part of a pulse. */
   lagPulses: 0.35,

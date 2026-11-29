@@ -73,6 +73,7 @@ const CALLOUT_TEXT: Readonly<Record<CalloutKind, string>> = {
   miss: 'Miss',
 };
 
+/** The values that the heads-up display of the game shows in a frame (`GameUi.update()`). */
 export interface HudView {
   /** The hits in a row. */
   readonly combo: number;
@@ -82,11 +83,18 @@ export interface HudView {
   readonly multiplierShare: number;
   /** The place of the pads, or `null` before the first frame of the play. */
   readonly anchor: HudAnchor | null;
+  /** The points of the play. */
   readonly score: number;
+  /** The accuracy of the judged notes, from 0 to 1. */
   readonly accuracy: number;
   /** The spotlight meter, from 0 to 1. */
   readonly spotlight: number;
+  /**
+   * True when the spotlight meter is at `SPOTLIGHT_MIN` of `game-app.ts` or more, so that the
+   * player can turn it on.
+   */
   readonly spotlightReady: boolean;
+  /** True while the spotlight is on. */
   readonly spotlightOn: boolean;
   /** The text of the count-in, or `null` after it. */
   readonly countIn: string | null;

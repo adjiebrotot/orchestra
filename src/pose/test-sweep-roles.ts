@@ -221,8 +221,8 @@ function* playSamples(scene: TestScene): Generator<SweepSample> {
 }
 
 /**
- * The closed surface of the body of an animal: {@link SWEEP_BODY_BONES} with a cap on each cut, or on
- * each open loop of a Tripo hand rig ({@link TRIPO_BODY_LOOPS}).
+ * Gives the closed surface of the body of an animal: {@link SWEEP_BODY_BONES} with a cap on each
+ * cut, or on each open loop of a Tripo hand rig ({@link TRIPO_BODY_LOOPS}).
  *
  * @param posed The posed skeleton.
  * @returns The surface.

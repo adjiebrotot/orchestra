@@ -59,8 +59,8 @@ function bars(
 const CONCERTINO_BARS = 25;
 
 /**
- * The melody of the solo violin: phrases of four bars in eighth notes, from 76 to 88, with a
- * rest of one beat at the end of each phrase.
+ * Gives the melody of the solo violin: phrases of four bars in eighth notes, from 76 to 88, with
+ * a rest of one beat at the end of each phrase.
  */
 function soloMelody(): [number, number, readonly number[]][] {
   const steps: [number, number, readonly number[]][] = [];

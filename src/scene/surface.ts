@@ -45,7 +45,7 @@ export const FLOOR_GLOSS = {
 } as const;
 
 /**
- * The uniforms of the surface pass that change with each frame.
+ * Makes the uniforms of the surface pass that change with each frame.
  *
  * @returns New uniforms.
  */

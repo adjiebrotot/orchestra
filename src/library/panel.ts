@@ -583,8 +583,8 @@ export class LibraryPanel {
   }
 
   /**
-   * Each show of "Discover" or of "Library" in the tab "Music" (design 10.2). "Discover" loads its
-   * list at the first show, and the current row of the shown list takes the level meter.
+   * Shows "Discover" or "Library" in the tab "Music" (design 10.2). "Discover" loads its list at
+   * the first show, and the current row of the shown list takes the level meter.
    *
    * @param view The list that the tab shows.
    */

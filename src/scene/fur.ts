@@ -91,8 +91,8 @@ export function furNormalScale(): Vector2 {
 const MATTE_FINISH = FINISH_ORDER.indexOf('matte');
 
 /**
- * The GLSL of the fur mask of a pixel, at the start of the main function: 1 on a fur face (a
- * texture point with u >= 0 and the finish `matte`), else 0.
+ * Gives the GLSL of the fur mask of a pixel, at the start of the main function: 1 on a fur face
+ * (a texture point with u >= 0 and the finish `matte`), else 0.
  *
  * @returns The GLSL.
  */
