@@ -2772,7 +2772,10 @@ def exact_rows(body, rig, head_ids, arm_row, skip_parts=None, source_start=False
       {wrist 2 (1 - b), hand 2b - 1}. rows.wristBySide gives the wrist bands of each side.
     - Knuckles: from d = rows.knuckle.start past the head of fingers, the hand share of each row
       splits into hand and fingers by the fingers share f, which grows in rows.knuckle.count steps
-      of rows.knuckle.band.
+      of rows.knuckle.band. With rows.thumb, f falls by a smoothstep from 1 at the distance
+      thumb.fade[0] to 0 at thumb.fade[1] along thumb.dir (the thumb side of the left paw after
+      its turn, turned to each side) from the forearm axis, so the thumb follows the hand bone
+      and does not curl with the digits.
 
     The paw past the wrist can take its own reach (rows.handReach), and rows.reachByX gives the
     reach by the x of the source (arm_source_x()). A vertex that the automatic weights give more
@@ -2806,6 +2809,16 @@ def exact_rows(body, rig, head_ids, arm_row, skip_parts=None, source_start=False
             'control': [[x, c, e, 0.0] for x, c, e in R['control']],
         }
         Ws = R.get('wristBySide', {}).get(side, W)
+        thumb = R.get('thumb')
+        if thumb is not None:
+            # The thumb direction of the left paw after its turn, back to the source, then to the
+            # paw of this side.
+            m = np.array([sign, 1, 1])
+            _f, axis_l = ce.paw_axis(P['sourceJoints'], 'L')
+            source_dir = rot(axis_l, -ce.paw_turn_angle(P, 'L')) @ np.array(thumb['dir'], float)
+            _f, axis_s = ce.paw_axis(P['sourceJoints'], side)
+            thumb_dir = rot(axis_s, ce.paw_turn_angle(P, side)) @ (source_dir * m)
+            thumb_dir /= np.linalg.norm(thumb_dir)
         for i, p in enumerate(S):
             start_x = arm_source_x(sign * p[0], P) if source_start else sign * p[0]
             if i in head_ids or start_x < R['start'] or p[1] > ua[1] + R.get('above', 0.07):
@@ -2838,6 +2851,9 @@ def exact_rows(body, rig, head_ids, arm_row, skip_parts=None, source_start=False
             else:
                 row, kind = {'wrist': 2 * (1 - b), 'hand': 2 * b - 1}, 'paw'
             f = blend_share(d - knuckle_d, K['start'], K['band'], K['count'])
+            if thumb is not None and f > 0:
+                off = (p - hh) - d * axis
+                f *= 1 - float(smoothstep(thumb['fade'][0], thumb['fade'][1], off @ thumb_dir))
             if f > 0 and 'hand' in row:
                 h = row.pop('hand')
                 row['hand'] = h * (1 - f)
