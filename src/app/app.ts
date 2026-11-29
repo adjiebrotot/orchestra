@@ -1,25 +1,22 @@
 import { Vector3 } from 'three';
 import { pieceGainDb } from '../audio/demo-loudness.ts';
 import type { MixName } from '../audio/output-chain.ts';
-import type { LoadProgress, Player } from '../audio/player.ts';
-import { fetchPlainBytes } from '../audio/plain-bytes.ts';
+import type { Player } from '../audio/player.ts';
 import type { PosePlan } from '../pose/plan.ts';
 import { createScenePose, poseAt } from '../pose/pose-at.ts';
 import type { ScenePoseBuffer } from '../pose/pose-at.ts';
-import type { SeatAudibility } from '../pose/types.ts';
 import type { FramePoser, PreparedLayout, StageScene } from '../scene/stage-scene.ts';
 import type { Steps } from '../score/steps.ts';
 import { buildScore } from '../score/score.ts';
 import { assignSeatsSteps } from '../score/seats.ts';
 import { buildTimelineSteps } from '../score/timeline.ts';
 import { stageMix } from '../score/stage-mix.ts';
-import type { ChannelMix } from '../score/stage-mix.ts';
 import { cameraAt, createCameraPose } from '../shots/camera-at.ts';
-import type { CameraPose, ShotPlan } from '../shots/types.ts';
+import type { CameraPose } from '../shots/types.ts';
 import { CINEMA_ASPECT } from '../shots/view.ts';
 import type { Score, SectionSize } from '../score/types.ts';
 import { focusKindOf, keepKeysAfterClick } from '../ui/dom.ts';
-import type { DiscoverPiece, RevisionKind } from '../library/api.ts';
+import type { DiscoverPiece } from '../library/api.ts';
 import type { LibraryHost, LibraryPiece } from '../library/host.ts';
 import type { LibraryPanel } from '../library/panel.ts';
 import type { NoteLights } from '../ui/note-lights.ts';
@@ -35,18 +32,25 @@ import { DEFAULT_SPEED, DEFAULT_VOLUME, uiShown, volumeGain } from './bar-rules.
 import { motionEvent, nextMode } from './camera-mode.ts';
 import type { CameraEvent, CameraMode } from './camera-mode.ts';
 import type { Speed } from './bar-rules.ts';
-import { DEFAULT_DEMO, DEMOS, PERF_60, demoUrl, isDemoId } from './demos.ts';
+import { DEFAULT_DEMO, DEMOS, PERF_60, isDemoId } from './demos.ts';
 import { endCardView, nextDemo } from './end-card.ts';
 import type { StageFile } from './demos.ts';
 import { FILE_ERROR_TEXTS, MIDI_FILE_TYPES, fileTitle, readScoreFile } from './file-rules.ts';
 import { keyAction, keySeekPoint, keyVolume } from './keys.ts';
 import { METER_BARS, meterLevels, meterTrack, seatLevels, seatSpans } from './meter.ts';
-import type { MeterTrack, SeatSpans } from './meter.ts';
 import { failureMessage, followMessage, textMessage } from './messages.ts';
 import type { Failure, Message } from './messages.ts';
 import type { TitleLines } from './file-rules.ts';
 import { mixOfQuery } from './mix-query.ts';
 import { pageTitle } from './page-title.ts';
+import {
+  fetchStageFile,
+  pieceSeatRows,
+  preparePiece,
+  sectionSizeOf,
+  stageFileTitle,
+} from './piece.ts';
+import type { BuiltScore, BytesSource, LibraryHead, Piece } from './piece.ts';
 import { LIBRARY_HASH, SIGN_IN_ERROR_HASH, pieceLink, sharedLine } from './piece-link.ts';
 import {
   atSongEnd,
@@ -55,19 +59,17 @@ import {
   playAction,
   playLabel,
 } from './play-control.ts';
-import type { PieceStatus, SampleState } from './play-control.ts';
+import type { PieceStatus } from './play-control.ts';
 import { isClick, pickPlayer } from './pick.ts';
 import type { PointerPoint } from './pick.ts';
 import { prepareClearance } from '../shots/clearance.ts';
-import type { StageClearance } from '../shots/clearance.ts';
 import { changedSeats, followAudibility, seatsAudible, toggleSeatFlag } from './seat-flags.ts';
 import type { SeatFlag, SeatFlags } from './seat-flags.ts';
-import { playerCounts, seatRows } from './seat-text.ts';
 import { followSeek, shownSongTime } from './seek.ts';
 import { noteLightsHeight, stageCover } from './stage-cover.ts';
 import { PHONE_LAYOUT_QUERY } from './phone-layout.ts';
 import { planFileSteps, planScoreSteps } from './scene-plan.ts';
-import type { PlannedScore, ScoreScene } from './scene-plan.ts';
+import type { PlannedScore } from './scene-plan.ts';
 import { runSliced } from './slices.ts';
 import {
   FPS_WINDOW_MS,
@@ -95,76 +97,6 @@ import type { PlayState } from './transport.ts';
 /** The time between two updates of the frame rate counter of the settings, in seconds. */
 const FPS_COUNTER_SEC = 0.5;
 
-/** The current piece: its score, its pose plan, the pose buffer of its frames, and its load. */
-interface Piece {
-  /** The demo or `perf-60.mid`, or `null` for a file of the user or a piece of a library. */
-  readonly file: StageFile | null;
-  /**
-   * The id of the piece of a library (design 10.3), or `null` for each other piece. "Save to the
-   * library" sets it for a file of the user that plays.
-   */
-  libraryId: string | null;
-  /** The owner flag and the head of a piece of a library, or `null` (design 11.6). */
-  library: LibraryHead | null;
-  /**
-   * The score text that an agent gave with the bytes of a file (`play_abc`, design 12.4), or
-   * `null`. The sheet music shows it in place of the text of `transcribe()`.
-   */
-  givenText: string | null;
-  title: TitleLines;
-  /** The title of the page for the piece (design 2.8, 10.3). */
-  pageTitle: string;
-  /** The bytes of the file. A change of the section size builds the score again from them. */
-  readonly bytes: Uint8Array;
-  /** The song time at which the piece starts when its samples are ready, in seconds. */
-  startSec: number;
-  /** The score. A change of the section size replaces it, its plan, and its poses (design 3.8). */
-  score: Score;
-  /**
-   * The pan and the reverb send of each synth channel, from the layout of the score (design
-   * 6.1). A change of the section size replaces it with the score.
-   */
-  mix: readonly ChannelMix[];
-  plan: PosePlan;
-  poses: ScenePoseBuffer;
-  /** The camera shots of the score (design 5.6). */
-  shots: ShotPlan;
-  /** The levels of the meter in the demo list (design 2.8). */
-  meter: MeterTrack;
-  /** The spans of sound of each seat, for the rings of the seat list (design 2.8). */
-  glow: SeatSpans;
-  /** The load of the samples of the score into the `Player`. */
-  samples: SampleState;
-  /** The progress of the load, or `null` before the list of the preset files is known. */
-  progress: LoadProgress | null;
-  /** The wall time at which the load of the samples started, in seconds (design 2.8). */
-  loadStartSec: number;
-  /** True if the piece starts when its samples are ready (design 2.2, 2.4). */
-  playWhenReady: boolean;
-  /** True after the first play of the piece. */
-  played: boolean;
-  /** The mute and solo buttons of each seat. A new file resets them (design 6.6). */
-  flags: readonly SeatFlags[];
-  /** The layout and the player models of the score, for a click on a player (design 2.3). */
-  scene: ScoreScene;
-  /** The obstacles of the layout for a click, or `null` until the first click needs them. */
-  clearance: StageClearance | null;
-  /** True for each seat that sounds, from {@link seatsAudible}. */
-  audible: readonly boolean[];
-  /** The audibility of each seat for `poseAt()` (design 5.5). */
-  audibility: readonly (SeatAudibility | undefined)[];
-}
-
-/** The owner flag and the head of a piece of a library, for the sheet music (design 11.6). */
-interface LibraryHead {
-  /** True if the user owns the piece: the strip shows "Edit the score". */
-  readonly owner: boolean;
-  /** The kind of the head. */
-  readonly kind: RevisionKind;
-  /** The score text of the bytes when the page has it, or `null`. */
-  readonly text: string | null;
-}
-
 /** The audio of the page: the `Player` and its helpers, from the module that loads late. */
 interface Audio {
   readonly player: Player;
@@ -184,67 +116,6 @@ interface Audio {
   readonly contextState: () => AudioContextState;
 }
 
-/** A score with its scene, and the 3D scene of its layout, ready to show. */
-interface BuiltScore extends PlannedScore {
-  readonly prepared: PreparedLayout;
-}
-
-/**
- * Gives the section size of a file. `perf-60.mid` always uses "One per part" (design 9.5).
- *
- * @param file The demo or `perf-60.mid`, or `null` for a file of the user.
- * @param setting The value of the setting "Section size".
- * @returns The section size for `buildScore()`.
- */
-function sectionSizeOf(file: StageFile | null, setting: SectionSize): SectionSize {
-  return file === PERF_60 ? 'one-per-part' : setting;
-}
-
-/**
- * Gives the title and the composer of a demo or of `perf-60.mid` (design 2.8, 8.2).
- *
- * @param file The demo, or `perf-60.mid`.
- * @returns The title and the composer.
- */
-function stageFileTitle(file: StageFile): TitleLines {
-  return isDemoId(file) ? DEMOS[file] : { title: `${PERF_60}.mid`, composer: '' };
-}
-
-/** The bytes of a new piece of the user or of a library, with its texts (`#showBytes()`). */
-interface BytesSource {
-  /** The id of a piece of a library, or `null` for a file of the user. */
-  readonly libraryId: string | null;
-  readonly title: TitleLines;
-  /** The title of the page, from `pageTitle()`. */
-  readonly pageTitle: string;
-  /** The name of the file for an error of the build. */
-  readonly name: string;
-  readonly bytes: Uint8Array;
-  /** The score of the bytes when the page built it already, or `null`. */
-  readonly score: Score | null;
-  /** The section size of that score. */
-  readonly scoreSize: SectionSize;
-  /** The owner flag and the head of a piece of a library, or `null`. */
-  readonly library: LibraryHead | null;
-  /** The score text that an agent gave with the bytes of a file, or `null`. */
-  readonly givenText: string | null;
-  /** The song time at which the piece starts when its samples are ready, in seconds. */
-  readonly startSec: number;
-}
-
-/** The file of a new piece: its score and bytes, its title, and its demo. */
-interface PieceFile {
-  /** The demo or `perf-60.mid`, or `null` for a file of the user. */
-  readonly file: StageFile | null;
-  /** The id of a piece of a library, or `null`. */
-  readonly libraryId: string | null;
-  readonly title: TitleLines;
-  /** The title of the page, from `pageTitle()`. */
-  readonly pageTitle: string;
-  readonly bytes: Uint8Array;
-  readonly score: Score;
-}
-
 /**
  * Gives the chunk `sheet` the functions of the first download that it uses (design 11.6).
  *
@@ -257,54 +128,6 @@ function sheetTools(): SheetTools {
     seatSteps: assignSeatsSteps,
     closeIcon: () => createIcon('close'),
   };
-}
-
-/**
- * Fetches a demo or `perf-60.mid` from the site. The build gzips each demo file (design 8.3).
- *
- * @param file The demo, or `perf-60.mid`.
- * @returns The plain bytes of the file.
- * @throws Error if the file does not load.
- */
-async function fetchStageFile(file: StageFile): Promise<Uint8Array> {
-  const base = import.meta.env.BASE_URL;
-  return fetchPlainBytes(file === PERF_60 ? `${base}perf/perf-60.mid` : demoUrl(file, base));
-}
-
-/**
- * Makes the piece of a file with its scene, with no load and no seat flags.
- *
- * @param source The file and its score.
- * @param scene The scene of the score, from `planSceneSteps()`.
- * @param playWhenReady True if the piece starts when its samples are ready.
- * @returns The piece.
- */
-function preparePiece(source: PieceFile, scene: ScoreScene, playWhenReady: boolean): Piece {
-  const { score } = source;
-  const { layout, plan, shots } = scene;
-  const piece: Piece = {
-    ...source,
-    mix: stageMix(score, layout),
-    plan,
-    shots,
-    meter: meterTrack(score.notes, score.durationSec),
-    glow: seatSpans(score.notes, score.seats.length),
-    poses: createScenePose(plan),
-    library: null,
-    givenText: null,
-    startSec: 0,
-    samples: 'loading',
-    progress: null,
-    loadStartSec: performance.now() / 1000,
-    playWhenReady,
-    played: false,
-    flags: [],
-    scene,
-    clearance: null,
-    audible: score.seats.map(() => true),
-    audibility: [],
-  };
-  return piece;
 }
 
 /**
@@ -1204,9 +1027,7 @@ export class App {
       return;
     }
     this.#toggleSeat(seatIndex, 'soloed');
-    const { seats, soloist } = piece.score;
-    const counts = playerCounts(piece.plan.players, seats.length);
-    const row = seatRows(seats, counts, soloist)[seatIndex];
+    const row = pieceSeatRows(piece)[seatIndex];
     if (row) {
       this.#ui.showPickLabel(`${row.name}, ${row.animals}`, point);
     }
@@ -1811,9 +1632,7 @@ export class App {
    * @param piece The piece.
    */
   #showSeats(piece: Piece): void {
-    const { seats, soloist } = piece.score;
-    const counts = playerCounts(piece.plan.players, seats.length);
-    const rows = seatRows(seats, counts, soloist);
+    const rows = pieceSeatRows(piece);
     this.#seatNames = rows.map((row) => row.name);
     this.#ui.seatList.show(rows);
   }
@@ -2211,10 +2030,8 @@ export class App {
         if (!piece) {
           return null;
         }
-        const { seats, soloist } = piece.score;
-        const counts = playerCounts(piece.plan.players, seats.length);
         return {
-          rows: seatRows(seats, counts, soloist),
+          rows: pieceSeatRows(piece),
           flags: piece.flags,
           audible: piece.audible,
         };
