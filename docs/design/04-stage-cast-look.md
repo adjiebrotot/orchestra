@@ -509,7 +509,7 @@ In a rig made by hand, the mesh of the `.blend` is the source of truth, and no t
 again from the source file.
 `add_surface()` runs one time on that mesh: each face takes the color of the base color texture
 of the source (the GLB file, or the image file of an FBX source) through the UVs of the mesh, by
-the color rules of "Rig file" (`face_colors()`, `palette()`). The faces of the old eyes take the
+the color rules of "Rig file" (`polygon_colors()`, `palette()`). The faces of the old eyes take the
 fur color, and with `eye_fans=False` the mesh gets no gloss fan on them, because the eye objects
 or the eye faces give the eyes. Then a person edits the colors in Blender, and the export reads
 them only from the face attribute `color`. A hand rig can also show the color map of its source
@@ -570,7 +570,7 @@ except the `.blend` with the committed file.
 The layout of the `.blend`:
 
 - **Units and axes.** One Blender unit is one unit of the body: the T-pose source is 1 unit from
-  the soles to the top (`load_mesh()`), with the soles at z = 0. The animal faces -Y, with its left
+  the soles to the top (`import_source()`), with the soles at z = 0. The animal faces -Y, with its left
   side at +X. A form change in the mesh, such as longer legs, keeps the units, so that the facts
   in units, such as `headFloor`, keep their meaning. The mesh and the armature have no transform.
 - **Objects.** One mesh, one armature, and the eye objects `eye_L` and `eye_R`, or no eye objects
