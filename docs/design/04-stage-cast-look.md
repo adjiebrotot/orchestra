@@ -12,8 +12,9 @@
 - A dark concert hall with two balcony tiers and rows of small warm lamps around the stage, as
   in `scene.png`. The lamps of the balcony rails go all around the hall. The low row of wall
   lamps has a gap at the back, so that no lamp floats above the orchestra. The lamps bloom, and
-  in a close shot they become soft discs. Settings also offers a snowy Nordic town plaza at night
-  in the same low-poly style (4.5, Hall and venues).
+  in a close shot they become soft discs. Settings also offers a snowy Nordic town plaza and a
+  Nordic Christmas town at night, and a tropical island on a sunny day, in the same low-poly
+  style (4.5, Hall and venues).
 - A square stage of glossy walnut planks with cut corners, a raised lip, and no steps, as in
   `orchestra-latest.png`. Yellow chairs and black music stands.
 - Post effects make the image of a film: a bloom, a depth of field in the close shots, a warm
@@ -1501,10 +1502,14 @@ wall lamps skip the back (`HALL.wallLamps.backGap`), because lamps there floated
 orchestra and near the title of the first screen (2.8). Each lamp has a soft glow disc. The shell
 and the floor hold a baked light, because lights cost GPU time on large surfaces.
 
-`SCENE_IDS` of `scene/venue.ts` names the three venues: `hall`, `christmas-plaza`, and
-`christmas-town`. `venueLookOf()` gives each venue its lights, beam scale, atmospheric haze,
-clear color, and fallback environment (`CHRISTMAS_LOOK`, `TOWN_LOOK`). `StageScene` rebuilds only the venue scene on a venue
-switch, so playback and seat state stay intact.
+`SCENE_IDS` of `scene/venue.ts` names the four venues: `hall`, `christmas-plaza`,
+`christmas-town`, and `sunny-island`. `venueLookOf()` gives each venue its lights, beam scale,
+atmospheric haze, clear color, and fallback environment (`CHRISTMAS_LOOK`, `TOWN_LOOK`,
+`ISLAND_LOOK`). It also gives the values that daylight changes: the threshold of the bloom, the
+smallest far plane of the camera, and the factor of the vignette (`ISLAND_DAYLIGHT`). The night
+venues keep the values of the hall (`nightValues()`). A venue with a beam scale of 0 draws no
+beam. `StageScene` rebuilds only the venue scene on a venue switch, so playback and seat state
+stay intact.
 
 - **Christmas plaza** (`PLAZA`, `PLAZA_COLORS` of `scene/christmas-plaza.ts`, `SNOW_COUNTS` of
   `scene/christmas-effects.ts`). A snowy Nordic town square at night surrounds the stage: gabled
@@ -1579,8 +1584,46 @@ switch, so playback and seat state stay intact.
     thousands of bright points made the reflections too light.
   - **Load.** The module loads when a layout first needs it, so the first download does not hold
     it.
+- **Sunny island** (`ISLAND` of `scene/island.ts`, `ISLAND_LAND` of `scene/island-land.ts`,
+  `ISLAND_BUILDINGS` of `scene/island-buildings.ts`, `PLANT_COLORS` of `scene/island-plants.ts`,
+  `ISLAND_SKY` of `scene/island-sky.ts`, `SUN` of `scene/island-mesh.ts`). The stage stands on
+  the white beach of a tropical island on a clear day. Turquoise shallows go to a deep blue sea
+  behind the stage. Coconut palms lean over the beach at the two sides of the stage. A pier leads
+  to huts on stilts in the lagoon at the back right, and a lighthouse stands on a rocky point at
+  the end of a spit of sand at the back left. A boardwalk leads from the front of the stage
+  toward a grove of palms, bushes with flowers, and banana plants. Sailboats rock on the sea,
+  gulls glide over the lagoon, and a green volcano and a low islet stand on the horizon.
+  - **Land.** The shore is an ellipse with a soft wave in its outline, joined with the spit and
+    the point (`shoreDistance()`). The beach rises from the water to the floor of the stage and
+    stays flat around the stage. The ground takes rings at the same distances on each ray from
+    the middle of the island, because rings at a share of the shore of each ray sheared the
+    faces beside the spit.
+  - **Sea.** The sea starts under the sand at the shore and reaches the horizon. Small low-poly
+    waves roll in and fade far out, so that the far sea does not shimmer. The color goes from
+    turquoise over the sand to deep blue with the distance from the shore, with light patterns in
+    the shallows, the reflection of the sky, glints of the sun, and foam that runs up the beach.
+  - **Light.** The light of the island is a bake. The sun (`SUN`) stands near the key light, so
+    the baked shadows of the palms, the huts, and the lighthouse fall in the direction of the
+    shadows of the players. The ground and the near parts take the light of each face, so the
+    low-poly facets show. Thatch and woven bamboo draw their patterns in world space
+    (`ISLAND_SURFACES` of `scene/island-mesh.ts`).
+  - **Daylight.** The key light is the warm sun from the front left, and the fill is the blue
+    sky and the bounce of the sand (`ISLAND_LOOK`). The island has no beam. The bloom starts
+    higher than in the hall, because the bright sky and sand made a milky veil. The vignette is
+    lighter, because it made the sky gray (`ISLAND_DAYLIGHT`). The capture of the environment
+    does not see the sky dome, the clouds, or the far islands, so the reflections take the pale
+    clear color: the deep blue reflection turned the warm floor of the stage lilac.
+  - **Far plane.** The camera keeps a far plane past the boats and the far shore (`far` of
+    `ISLAND_DAYLIGHT`). With the far plane of the hall, the faces of the sea that cross the far
+    plane got a smaller depth than a boat or a hut behind them, and the boat or the hut did not
+    show. The sky, the clouds, and the far islands draw at the far plane.
+  - **Cutaway.** A palm, a hut, a surfboard, or the lighthouse between the camera and the stage
+    leaves the view (`ISLAND.cutaway`), as the buildings of the town do.
+  - **Load.** The module loads when a layout first needs it, so the first download does not hold
+    it.
 - **Reduced motion.** With reduced motion on, snowfall, aurora, and fairy-light twinkle freeze at
-  time zero.
+  time zero, and so do the waves, the sway of the plants, the boats, the gulls, and the clouds of
+  the island.
 
 **Post effects**
 
@@ -1613,7 +1656,9 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   (`softShareAt()`). Thus the outline of a sharp subject keeps the anti-alias of the MSAA. With
   the depth at half size, the outline showed steps of 2 pixels and a dotted dark line. The depth
   of the beam pass has no hall, so a pixel of the hall reads the depth at half size.
-- The bloom keeps a small part of all light, as a diffusion filter, with a warm halation.
+- The bloom keeps a small part of all light, as a diffusion filter, with a warm halation. Each
+  venue sets the threshold of the bloom (`bloomThreshold` of `VenueLook`): a venue in daylight
+  starts it higher, so that its sky and sand do not glow.
 - **Lens fringe** (`LENS_FRINGE`). The final pass moves the red of the scene a little outward and
   the blue a little inward, with the square of the distance from the middle of the frame, as the
   lateral color of a real film lens. The middle of the frame stays sharp, so the faces do not
@@ -1664,7 +1709,8 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   letterbox has an oval vignette with the shape of the frame (`FRAME_VIGNETTE`), so that the top
   and the bottom edges darken as much as the sides, and the vignette shows on the lit stage. A
   close shot gets the stronger vignette of `SHOT_LOOK`, and the letterbox takes the same ratio as
-  a boost (`vignetteOf()` of `scene/stage-scene.ts`).
+  a boost (`vignetteOf()` of `scene/stage-scene.ts`). Each venue scales the vignette
+  (`vignette` of `VenueLook`), and a venue in daylight takes less.
 
 **Camera**
 
@@ -1681,6 +1727,12 @@ limits. `shots/frame.ts` holds the frame.
   the cottages and their snowy roofs fill the frame above and beside the stage. The change fades
   out with the portrait rule, because a portrait view already shows the cottages. The shots of
   Cinematic mode do not change.
+- The sunny island uses `ISLAND_VIEW`: a lower and farther camera with a higher target. The
+  horizon is then in the top sixth of the frame, so the sea and the far volcano show above the
+  stage, and the lighthouse, the pier with its huts, and the palms frame it. A portrait view
+  shows the boardwalk and the lagoon behind the stage.
+- The far plane follows the distance to the target (`farPlane()`). A venue can keep a smallest
+  far plane (`far` of `VenueLook`), such as the island with its boats on the sea.
 - The default distance (`DEFAULT_DISTANCE_IN_SIDES × S`) is the unit of the wide shots, the
   planner, and the beam fade. A portrait viewport gets a lower and more frontal view
   (`PORTRAIT_RULE`). Each player stays whole in each wide shot (`wideView()`), and the frame

@@ -31,7 +31,7 @@ first download                                lazy, after the first frame
 | `pose/` | `poseAt()` (5.1). | yes | first download |
 | `models/` | The species, the bodies, the instruments, and `layoutScene()`. | yes | first download. Each body loads with the piece that casts it, and its texture points load after the first frame (7.2). |
 | `shots/` | The camera shots of 5.6: `prepareShots()` and `cameraAt()`. | yes | first download |
-| `scene/` | Three.js: stage, venues (`hall`, `christmas-plaza`, `christmas-town`), lights, camera, quality tiers, poses applied to bones. | no | first download. The modules of the Christmas town load when a layout first needs it (`StageScene`). |
+| `scene/` | Three.js: stage, venues (`hall`, `christmas-plaza`, `christmas-town`, `sunny-island`), lights, camera, quality tiers, poses applied to bones. | no | first download. The modules of the Christmas town and of the sunny island load when a layout first needs them (`StageScene`). |
 | `audio/` | The `Player`, the Worker, and the worklet processor. | no (the block scheduler is pure) | lazy |
 | `notation/` | The score text of section 11: the profile, the lines, the checks, both conversions, the cursor table (11.9), and the score guide (12.4). | yes | chunk `sheet`, the score code of the agent tools, and the server |
 | `sheet/` | The sheet music: the pages that abcjs draws, the play line, and the staves (11.6). | no | chunk `sheet` |
