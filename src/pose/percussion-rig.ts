@@ -453,6 +453,38 @@ const MALLET_HOME: Vec3 = [0, -0.2, -0.75];
  */
 export const GRIP_CURL = 90 * MathUtils.DEG2RAD;
 
+/**
+ * The fields of a percussion hold with no offset of the target, no lift of the ball, no turn
+ * across the forearm, no set position, no lean, no damp, and no side move. Each hold spreads it
+ * and sets the fields that differ.
+ */
+const PERCUSSION_BASE = {
+  offsetL: [0, 0, 0],
+  offsetR: [0, 0, 0],
+  ballLift: 0,
+  rim: 0,
+  home: MALLET_HOME,
+  gripRise: null,
+  top: 'up',
+  across: null,
+  pitchR: 1,
+  ready: false,
+  restPitch: 1,
+  set: null,
+  pair: false,
+  gap: 0,
+  pass: 0,
+  reach: Infinity,
+  lean: 0,
+  headUp: 0,
+  side: null,
+  fit: null,
+  damp: null,
+  curl: [GRIP_CURL, GRIP_CURL],
+  strikeRoll: true,
+  keepPaw: false,
+} as const satisfies Partial<PercussionHold>;
+
 /** The holds of the percussion instruments. */
 export const PERCUSSION_HOLDS = {
   // The elephant mesh has short arms behind a deep belly, and its trunk hangs between the two
@@ -478,6 +510,7 @@ export const PERCUSSION_HOLDS = {
   // because the paws stand over the heads. The mallets stay over the kettles in the rest pose,
   // because the hanging paws reach into the large kettles (ready).
   timpani: {
+    ...PERCUSSION_BASE,
     hands: 'sides',
     sizes: { lift: 0.3, rest: 0.09 },
     // The left mallet strikes 8 cm toward the middle, so that it points in as far as the right
@@ -491,25 +524,15 @@ export const PERCUSSION_HOLDS = {
     poleR: [0.8, -1, 0.2],
     rim: 0.25,
     home: [0.66, -0.25, -0.2],
-    gripRise: null,
     top: 'shoulder',
     across: { rest: -1.2, lift: 0.65, pitch: 0.3, peak: 4 },
-    pitchR: 1,
     ready: true,
     // At rest, the felt balls lie on the heads (restPitch), because the paws cannot hang beside
     // the large kettles. No source gives the rest of a timpanist. With 0.5
     // of the pitch, each ball touches its head (0.1 cm, hold-fit rest limit 1.5 cm). With 0, the
     // balls went 2.4 cm into the heads.
     restPitch: 0.5,
-    set: null,
     pair: true,
-    gap: 0,
-    pass: 0,
-    reach: Infinity,
-    lean: 0,
-    headUp: 0,
-    side: null,
-    fit: null,
     // After a note before a rest, the paw that struck it muffles its head (damp). The left front
     // kettle stands nearer than the right one, so each side has its own reach. The spine leans 3°,
     // and the upper body does not turn: a turn of 17° twisted the chest 13° in 0.06 s at a muffle.
@@ -549,7 +572,6 @@ export const PERCUSSION_HOLDS = {
     // 59° to 76° on its forearm in the play, and the nails went 2.8 cm into the heads. With no
     // roll, the paws twist 8° to 9° (pnpm hold-fit timpanist).
     strikeRoll: false,
-    keepPaw: false,
   },
   // The badger stands behind the drum, and the right paw holds the beater at the near rim of the
   // right head, with the beater along the head, 10° down from the level, as a real player holds it
@@ -579,35 +601,21 @@ export const PERCUSSION_HOLDS = {
   // beater off its spot. The paw turns 37° from flat toward the forearm, so that it bends 2° on the
   // forearm at p95 (47° flat), and stands 7 cm out so that the claws stay at the head.
   'bass-drum': {
+    ...PERCUSSION_BASE,
     hands: 'right',
     sizes: { lift: 0.13, rest: 0.05 },
-    offsetL: [0, 0, 0],
     // The middle of the head of the beater one radius of its head off the drum head, so that it
     // touches the head at the note start.
     offsetR: [0.0215, 0, 0.08],
-    ballLift: 0,
     poleL: POLE_L,
     poleR: [0, -0.5, 0.4],
-    rim: 0,
     home: [0.425, -0.455, -0.128],
-    gripRise: null,
-    top: 'up',
-    across: null,
-    pitchR: 1,
     ready: true,
-    restPitch: 1,
-    set: null,
-    pair: false,
-    gap: 0,
-    pass: 0,
-    reach: Infinity,
     lean: 0.22,
     // The neck and the head turn back up by the whole lean, so that the badger looks ahead to the
     // conductor over the drum: the head skin then stays at least 6.7 cm from the drum in the play,
     // and with the head on the leaned spine, the snout came within 1.0 cm of the top hoop.
     headUp: 1,
-    side: null,
-    fit: null,
     damp: {
       kind: 'palm',
       restSec: 0.5,
@@ -617,8 +625,6 @@ export const PERCUSSION_HOLDS = {
       yaw: 0.65,
       turn: 0.45,
     },
-    curl: [GRIP_CURL, GRIP_CURL],
-    strikeRoll: true,
     // The right paw keeps the turn of the hand, so that the curled claws close on the beater
     // (`BASS_DRUM.malletTilt`).
     keepPaw: true,
@@ -640,13 +646,13 @@ export const PERCUSSION_HOLDS = {
   // missed their targets by 4.7 cm to 5.8 cm more, and with the full raise for each body, the
   // sticks of the recast wolf and deer went into the raised drum.
   'snare-drum': {
+    ...PERCUSSION_BASE,
     hands: 'alternate',
     sizes: { lift: 0.11, rest: 0.03 },
     // The middle of each ball one radius above the head, so that the ball touches the head at the
     // note start. With no lift, the ball went 8 mm into the head.
     offsetL: [-0.04, SNARE_DRUM.tip, 0],
     offsetR: [0.04, SNARE_DRUM.tip, 0],
-    ballLift: 0,
     // The elbows point down and a little out and forward, so that the upper arms hang near the
     // body, as a real player keeps the elbows about a fist from the body (percussion 6): the
     // median upper arm stands 19° and 20° out from the side of the body in the play, as the
@@ -654,26 +660,11 @@ export const PERCUSSION_HOLDS = {
     // upper arms go 1.7 cm into the arm roots (limit 2.5 cm).
     poleL: [-0.3, -1, 0.5],
     poleR: [0.3, -1, 0.5],
-    rim: 0,
     home: [0.4, -0.3, -0.5],
-    gripRise: null,
-    top: 'up',
     across: { rest: -0.6, lift: 0.3, pitch: 0.15, peak: 5 },
-    pitchR: 1,
-    ready: false,
-    restPitch: 1,
     set: { raise: 0.04104, rise: [0.1, 0.22] },
-    pair: false,
-    gap: 0,
-    pass: 0,
-    reach: Infinity,
     lean: 0.05,
-    headUp: 0,
-    side: null,
     fit: { drop: 0.07, gap: 0.15 },
-    damp: null,
-    curl: [GRIP_CURL, GRIP_CURL],
-    strikeRoll: true,
     // The paws keep the turn of the hands, so that the curled claws close on the sticks in each
     // sample (`pnpm wind-grip snare-drummer`). With the turn of the retarget of 24° to 35° in the
     // play, the claw tips stood 3.3 cm off the sticks, and the paws grasped in 5% of the samples.
@@ -683,34 +674,12 @@ export const PERCUSSION_HOLDS = {
   // down and a little out, so that fewer faces of the left shoulder of the badger mesh fold in the
   // lift.
   cymbals: {
+    ...PERCUSSION_BASE,
     hands: 'pair',
     sizes: { lift: 0.15, rest: 0.06 },
-    offsetL: [0, 0, 0],
-    offsetR: [0, 0, 0],
-    ballLift: 0,
     poleL: [-0.5, -1, 0.3],
     poleR: [0.5, -1, 0.3],
-    rim: 0,
-    home: MALLET_HOME,
-    gripRise: null,
-    top: 'up',
-    across: null,
-    pitchR: 1,
-    ready: false,
-    restPitch: 1,
-    set: null,
-    pair: false,
-    gap: 0,
-    pass: 0,
-    reach: Infinity,
-    lean: 0,
-    headUp: 0,
-    side: null,
-    fit: null,
     damp: { kind: 'chest', restSec: 0.5, hold: 0.8, drop: 0.3, room: 0.04104 },
-    curl: [GRIP_CURL, GRIP_CURL],
-    strikeRoll: true,
-    keepPaw: false,
   },
   // The left hand holds the triangle up in front of the chest, and its elbow points down and a
   // little out, as the upper arm of a real player hangs near the body. The beater leaves
@@ -724,33 +693,16 @@ export const PERCUSSION_HOLDS = {
   // paw from the hanging arm swings the paw far in the lift, and the pad of the trap table stands
   // about 3 cm below the lower side of the triangle.
   'small-percussion': {
+    ...PERCUSSION_BASE,
     hands: 'right',
     sizes: { lift: 0.0225, rest: 0.02, roll: 0.01 },
-    offsetL: [0, 0, 0],
-    offsetR: [0, 0, 0],
-    ballLift: 0,
     poleL: [-0.5, -1, 0.2],
     poleR: POLE_R,
-    rim: 0,
-    home: MALLET_HOME,
-    gripRise: null,
-    top: 'up',
     across: { rest: -0.6, lift: 0.3, pitch: null, peak: 1.35 },
-    pitchR: 1,
     ready: true,
-    restPitch: 1,
-    set: null,
-    pair: false,
-    gap: 0,
-    pass: 0,
-    reach: Infinity,
     // The spine leans 6°, so that the beater reaches the lower triangle: with no lean, it missed
     // the strike spots by up to 2.1 cm.
     lean: 0.1,
-    headUp: 0,
-    side: null,
-    fit: null,
-    damp: null,
     // The left paw closes on the clip of the triangle as on the shaft of a mallet, with the clip
     // in the palm under the curled fingers (`TRIANGLE_PINCH`), so that each digit stays whole.
     // With a curl of 118° on a clip in the hook of the claws, the knuckle rows folded into one
@@ -759,7 +711,6 @@ export const PERCUSSION_HOLDS = {
     // A beater near the line of the forearm turns the paw fast with a roll that removes the
     // side bend, so the forearm lies in the plane of the palm.
     strikeRoll: false,
-    keepPaw: false,
   },
   // The mallets leave the front of the fists (XYLOPHONE.malletTilt), as the sticks of the snare
   // drum, because a real player holds them in the matched grip of the snare drum. Between strikes,
@@ -773,6 +724,7 @@ export const PERCUSSION_HOLDS = {
   // strokes would cross the hands (pass). The paws keep to their sides of the bars (gap), and a bar
   // out of the reach of one paw goes to the other paw (reach).
   xylophone: {
+    ...PERCUSSION_BASE,
     hands: 'alternate',
     sizes: { lift: 0.09, rest: 0.03 },
     // The left mallet strikes 2 cm nearer to the player than the middle of the bar, and the right
@@ -791,7 +743,6 @@ export const PERCUSSION_HOLDS = {
     // [1, -1, 0.3], limit 70°). With [0.7, -1, 0.5], the right mallet missed a bar by 5.4 mm.
     poleL: [-0.5, -1, 0.6],
     poleR: [0.75, -1, 0.5],
-    rim: 0,
     // Each mallet points from a place 0.35 H out from its shoulder, so that the forearms stay out
     // of the leaning belly: 1.2 cm and 1.3 cm in the play and the lift (limit 1.5 cm). With the
     // homes 0.15 H out and the mallets of the old tilt, the left claws went 3.5 cm into the left
@@ -809,12 +760,9 @@ export const PERCUSSION_HOLDS = {
     // A home moved out to the end bars by 0.45 H kept the folds at 19 and 12, but it spread the
     // arms out to the sides as wings, 10 cm past the ends of the bars.
     gripRise: 0.25,
-    top: 'up',
     across: { rest: -0.6, lift: 0.3, pitch: 0.15, peak: 6 },
     // Both heads keep one height between strikes, because the paws do not pass each other.
     pitchR: 1,
-    ready: false,
-    restPitch: 1,
     // At rest and in a long rest of the music, the mallets lie across the body in front of the
     // waist, side by side and facing opposite directions, as the sticks of the set position of a
     // drumline (percussion 6). No source gives the rest of a xylophonist. The left mallet turns
@@ -824,7 +772,6 @@ export const PERCUSSION_HOLDS = {
     // the shafts crossed in an X in the front view. With no set position, the hanging paws held
     // the mallets up at about 60°.
     set: { raise: 0.04104, rise: [0.36, 0.06] },
-    pair: false,
     // A later strike on one bar or a near bar stays in one hand, so that a mallet does not strike
     // under the head of the other mallet, which rests over its bar. With 1 cm, the mallets touch
     // where a run goes over from one paw to the other.
@@ -840,15 +787,11 @@ export const PERCUSSION_HOLDS = {
     // from the shoulders: with 14°, the mallets missed them by up to 10 mm, and with 11° and the
     // old homes, by up to 2.6 cm.
     lean: 0.3,
-    headUp: 0,
     // The short legs tilt far with a small move of the hips, and the foot skin then sinks into
     // the floor, so the hips keep their place, and the spine takes the whole move. A lean of 12°
     // moves the shoulders 5.5 cm toward the notes, so that both paws reach more bars of a run. At
     // 14°, the left paw bends 70° on the forearm, the limit of the arm gate.
     side: { span: 0.25, hips: 0, spine: 12 * MathUtils.DEG2RAD, moveSec: 0.6 },
-    fit: null,
-    damp: null,
-    curl: [GRIP_CURL, GRIP_CURL],
     // A roll that removes the side bend at each strike turns the paws fast between the bars, so
     // the forearm lies in the plane of the palm.
     strikeRoll: false,
@@ -896,30 +839,17 @@ export const PERCUSSION_HOLDS = {
  * note, it moved there in 0.06 s, and the head of its mallet moved 7 cm in one frame.
  */
 export const SUSPENDED_CYMBAL_HOLD: PercussionHold = {
+  ...PERCUSSION_BASE,
   hands: 'alternate',
   sizes: { lift: 0.1, rest: 0.03 },
   offsetL: [-0.187, 0, 0],
   offsetR: [0.187, 0, 0],
-  ballLift: 0,
   poleL: [-0.4, -1, 0.45],
   poleR: [0.4, -1, 0.45],
-  rim: 0,
   home: [0.15, -0.3, -0.5],
-  gripRise: null,
-  top: 'up',
   across: { rest: -0.6, lift: 0.3, pitch: 0.15, peak: 5 },
-  pitchR: 1,
-  ready: false,
-  restPitch: 1,
   set: { raise: 0.246243, rise: [0.35, 0] },
-  pair: false,
-  gap: 0,
-  pass: 0,
-  reach: Infinity,
   lean: 0.05,
-  headUp: 0,
-  side: null,
-  fit: null,
   damp: {
     kind: 'edge',
     restSec: 0.5,
@@ -931,8 +861,6 @@ export const SUSPENDED_CYMBAL_HOLD: PercussionHold = {
     lean: 0.16,
     speed: 1.2,
   },
-  curl: [GRIP_CURL, GRIP_CURL],
-  strikeRoll: true,
   // The paws keep the turn of the hands, so that the curled claws close on the mallets: with the
   // turn of the retarget, the paws grasped in 58% to 63% of the play samples.
   keepPaw: true,
