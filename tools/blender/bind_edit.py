@@ -231,7 +231,7 @@ def sharp_edges(points, corners, keep, limit=50.0):
         angle = math.degrees(math.acos(float(np.clip(n[tris[0]] @ n[tris[1]], -1.0, 1.0))))
         if angle <= limit:
             continue
-        other = [v for v in corners[tris[1]] if v not in edge][0]
+        other = next(v for v in corners[tris[1]] if v not in edge)
         concave = bool((points[other] - points[edge[0]]) @ n[tris[0]] > 0)
         rows.append((angle, edge, concave, (points[edge[0]] + points[edge[1]]) / 2))
     return sorted(rows, key=lambda r: -r[0])

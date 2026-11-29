@@ -38,6 +38,7 @@ In the live Blender of MCP, `build(preset, work)` makes the scene of one preset 
 
 import datetime
 import hashlib
+import itertools
 import math
 import os
 import struct
@@ -269,7 +270,7 @@ def skin_graph(p):
 
     h = p['height']
     trunk = [add((0, y * h, z * h), (wx * h, dz * h)) for y, wx, dz, z in p['trunk']]
-    for a, b in zip(trunk, trunk[1:]):
+    for a, b in itertools.pairwise(trunk):
         edges.append((a, b))
     last = trunk[-1]
     for y, wx, dz, z in p['neck'] + p['head']:
@@ -690,7 +691,7 @@ def ramp(frame, keys):
     """Gives the value at a frame of a line through the keys (frame, value), held at the ends."""
     if frame <= keys[0][0]:
         return keys[0][1]
-    for (f0, v0), (f1, v1) in zip(keys, keys[1:]):
+    for (f0, v0), (f1, v1) in itertools.pairwise(keys):
         if frame <= f1:
             s = (frame - f0) / (f1 - f0)
             s = s * s * (3 - 2 * s)
@@ -1211,7 +1212,7 @@ def main():
         f'{2 * len(me.polygons)} triangles'
     )
     print('colors: ' + ', '.join(f'{k} {v}' for k, v in sorted(scene['counts'].items())))
-    for key, path in paths.items():
+    for path in paths.values():
         with open(path, 'rb') as f:
             digest = hashlib.sha256(f.read()).hexdigest()
         print(f'{os.path.basename(path)}: {os.path.getsize(path)} bytes, sha256 {digest}')

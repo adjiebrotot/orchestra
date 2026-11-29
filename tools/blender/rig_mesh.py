@@ -808,10 +808,10 @@ def corner_patches(tris, faces):
     share none. Gives the faces of each patch, in the order in which its last face comes."""
     patches = []
     for f in faces:
-        corners = set(int(c) for c in tris[f])
+        corners = {int(c) for c in tris[f]}
         joined = [p for p in patches if corners & p[1]]
         members = [int(f)] + [g for p in joined for g in p[0]]
-        corners |= set(c for p in joined for c in p[1])
+        corners |= {c for p in joined for c in p[1]}
         patches = [p for p in patches if p not in joined] + [(members, corners)]
     return [np.array(sorted(members)) for members, _ in patches]
 
@@ -823,8 +823,8 @@ def recolor_old_eyes(colors, tris, points, old):
     with the faces. A single color keeps the lid shading of the ring, such as the brown faces above
     the right eye of the fox, out of the old eye. Gives the new colors and the share of the area of
     the ring that has the color."""
-    inside = set(int(f) for f in old)
-    corners = set(int(c) for f in old for c in tris[f])
+    inside = {int(f) for f in old}
+    corners = {int(c) for f in old for c in tris[f]}
     ring = [f for f, t in enumerate(tris) if f not in inside and any(int(c) in corners for c in t)]
     a, b, c = points[tris[ring, 0]], points[tris[ring, 1]], points[tris[ring, 2]]
     areas = 0.5 * np.linalg.norm(np.cross(b - a, c - a), axis=1)
@@ -902,10 +902,10 @@ def add_eye_shells(verts, bind, tris, colors, dark, eyes, rule):
         around -= set(eye_faces.tolist())
         fur = colors[sorted(around)].mean(axis=0) if around else colors[faces].mean(axis=0)
         new_colors[0][faces] = fur
-    taken = set(int(f) for faces in old.values() for f in faces)
+    taken = {int(f) for faces in old.values() for f in faces}
     for side, (loop, normal) in edges.items():
         near[side] = dark_faces_near(bind, tris, dark, taken, loop, normal, rule)
-        taken |= set(int(f) for patch in near[side] for f in patch)
+        taken |= {int(f) for patch in near[side] for f in patch}
     tris_out = np.concatenate(new_tris)
     material = np.concatenate(
         [material, np.array(['gloss'] * (len(tris_out) - len(tris)), dtype=object)]

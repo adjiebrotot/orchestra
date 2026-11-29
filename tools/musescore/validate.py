@@ -114,7 +114,7 @@ def intended(unique_mid, mscz):
 
 
 def candidate(path):
-    _, div, tracks = parse(path)
+    _, _div, tracks = parse(path)
     evs = []
     ports = 0
     for ti, ev in enumerate(tracks):

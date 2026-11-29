@@ -63,7 +63,7 @@ def rig_mesh_lib(bones=None):
     with open(RIG_MESH) as f:
         source = f.read()
     names = {'__name__': 'rig_mesh_lib', '__file__': RIG_MESH}
-    exec(compile(source, RIG_MESH, 'exec'), names)
+    exec(compile(source, RIG_MESH, 'exec'), names)  # noqa: S102
     if bones is not None:
         names['BONES'] = tuple(bones)
     return names
@@ -325,7 +325,7 @@ def ring_spread(ob, limb, along=0.5):
     edges = np.empty(len(me.edges) * 2, int)
     me.edges.foreach_get('vertices', edges)
     edges = edges.reshape(-1, 2)
-    arm = {n for n in rig.data.bones.keys() if n.endswith(f'_{side}')}
+    arm = {n for n in rig.data.bones if n.endswith(f'_{side}')}
 
     rows = []
     for part in parts:

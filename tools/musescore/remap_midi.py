@@ -55,7 +55,7 @@ from smfdump import parse
 
 def score_parts(mscz):
     z = zipfile.ZipFile(mscz)
-    name = [n for n in z.namelist() if n.endswith('.mscx') and '/' not in n][0]
+    name = next(n for n in z.namelist() if n.endswith('.mscx') and '/' not in n)
     score = ET.fromstring(z.read(name)).find('Score')
     parts = []
     for p in score.findall('Part'):
@@ -88,7 +88,6 @@ def track_bytes(events):
     for tick, raw in events:
         out += vlq(tick - last) + raw
         last = tick
-    end = events[-1][0] if events else 0
     out += vlq(0) + b'\xff\x2f\x00'
     return b'MTrk' + struct.pack('>I', len(out)) + bytes(out)
 
@@ -99,7 +98,7 @@ def meta(typ, data):
 
 def main(src, mscz, dst, mode='group', keep_cc2=False):
     parts = score_parts(mscz)
-    fmt, div, tracks = parse(src)
+    _fmt, div, tracks = parse(src)
     track_part = [pi for pi, p in enumerate(parts) for _ in range(p['staves'])]
     assert len(track_part) == len(tracks), (len(track_part), len(tracks))
     group_of = {pi: g for g in GROUPS for pi in g[3]}
@@ -188,7 +187,7 @@ def main(src, mscz, dst, mode='group', keep_cc2=False):
     order = {'off': 0, 'cc': 1, 'other': 1, 'on': 2}
     channel_report = []
     for tc in sorted(per_chan):
-        gname = [g[0] for g in GROUPS if g[1] == tc][0]
+        gname = next(g[0] for g in GROUPS if g[1] == tc)
         evs = sorted(
             per_chan[tc], key=lambda x: (x[0], order[x[1]], x[3][2] if x[1] == 'on' else 0, x[2])
         )

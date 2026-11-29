@@ -39,6 +39,8 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import itertools
+
 import body_armature as sa
 import body_eyes as se
 
@@ -179,7 +181,7 @@ def subdivide_rings(body, config):
         rings = [float(np.mean(g)) for g in groups if len(g) >= rule['ringVerts']]
         faces_ok = {f for f in bm.faces if all(arm[v.index] for v in f.verts)}
         rings_to_split = []
-        for a, b in zip(rings, rings[1:]):
+        for a, b in itertools.pairwise(rings):
             if b - a < rule['minGap']:
                 continue
             # The edges along the arm that cross the middle plane between the two rings.

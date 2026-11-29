@@ -79,7 +79,7 @@ def main():
             load_step(step)(body, rig, list(args))
     except SystemExit:
         raise
-    except Exception:
+    except Exception:  # noqa: BLE001 (the report names each fault of a step)
         for line in out.getvalue().splitlines():
             print(f'step: {line}', flush=True)
         fail(f'The step {step} failed:\n{traceback.format_exc()}')

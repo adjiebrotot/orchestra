@@ -7,6 +7,7 @@
 import json
 import struct
 import sys
+from pathlib import Path
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
@@ -46,7 +47,7 @@ RAY_STEP = 0.0005
 def read_rig(path):
     """Gives the triangles, the places in the seated bind, the texture points, and the eyes
     (`ownEyes`) of the fur primitive of the rig file."""
-    data = open(path, 'rb').read()
+    data = Path(path).read_bytes()
     length = struct.unpack('<I', data[12:16])[0]
     gltf = json.loads(data[20 : 20 + length])
     binary = data[20 + length + 8 :]
@@ -451,9 +452,10 @@ def shift_gaze(rig, image, view_down, gaze_out=0.0, gaze_up=0.0, lash_line=True)
 
         rings = angle_to(d, p)
 
+        # The two functions run only in this pass of the loop, so their loop names are current.
         def white_share(k):
-            band = (rings >= k) & (rings < k + 1) & in_opening
-            return white[band].mean() if band.any() else 0.0
+            band = (rings >= k) & (rings < k + 1) & in_opening  # noqa: B023
+            return white[band].mean() if band.any() else 0.0  # noqa: B023
 
         shares = np.array([white_share(k) for k in range(IRIS_SEARCH)])
         a = float(np.argmax(shares >= IRIS_WHITE)) + IRIS_EDGE
@@ -462,7 +464,7 @@ def shift_gaze(rig, image, view_down, gaze_out=0.0, gaze_up=0.0, lash_line=True)
 
         def is_iris(q, cells=core):
             q_row, q_col = front_cells(q)
-            return (angle_to(q, p) < a) & (q[:, 2] > 0) & cells[q_row, q_col]
+            return (angle_to(q, p) < a) & (q[:, 2] > 0) & cells[q_row, q_col]  # noqa: B023
 
         new = colors.copy()
         target = np.flatnonzero(angle_to(d, t) < a)

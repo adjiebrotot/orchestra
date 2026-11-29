@@ -71,7 +71,7 @@ def edit(mscx):
 
 def main(src, dst):
     zin = zipfile.ZipFile(src)
-    main_name = [n for n in zin.namelist() if n.endswith('.mscx') and '/' not in n][0]
+    main_name = next(n for n in zin.namelist() if n.endswith('.mscx') and '/' not in n)
     with zipfile.ZipFile(dst, 'w', zipfile.ZIP_DEFLATED) as zout:
         for info in zin.infolist():
             data = zin.read(info.filename)

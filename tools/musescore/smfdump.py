@@ -6,6 +6,7 @@ Usage: python3 -I smfdump.py file.mid [--events TRACK] [--meta]
 import collections
 import struct
 import sys
+from pathlib import Path
 
 META = {
     0x00: 'seqnum',
@@ -43,7 +44,7 @@ def parse(path):
     Event tuples: (tick, 'meta', type, bytes) | (tick, 'sysex', bytes)
                   (tick, 'ch', status_hi, channel, data_bytes)
     """
-    d = open(path, 'rb').read()
+    d = Path(path).read_bytes()
     assert d[:4] == b'MThd'
     hl, fmt, ntrk, div = struct.unpack('>IHHH', d[4:14])
     i = 8 + hl
@@ -139,7 +140,7 @@ def summarize(path):
 
 
 def events(path, track):
-    fmt, div, tracks = parse(path)
+    _fmt, _div, tracks = parse(path)
     for e in tracks[track]:
         if e[1] == 'ch':
             print(e[0], hex(e[2]), 'ch', e[3] + 1, list(e[4]))

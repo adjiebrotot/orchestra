@@ -7,6 +7,7 @@
 #
 # Usage: uv run --no-project --with soundfile==0.14.0 --with numpy==2.5.4 python -I
 #        tools/konzerthaus-ir.py <C1S1R2_RevC5.wav>
+import itertools
 import sys
 
 import numpy as np
@@ -60,7 +61,7 @@ def figure_eight(difference, omni, rate, start):
     tail_f = np.fft.rfftfreq(b - a, 1 / rate)
     edges = third_octave_edges(rate)
     centers, gains = [], []
-    for lo, hi in zip(edges[:-1], edges[1:]):
+    for lo, hi in itertools.pairwise(edges):
         band = (tail_f >= lo) & (tail_f < hi)
         if not band.any():
             continue

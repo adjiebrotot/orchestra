@@ -16,6 +16,7 @@ includes the slope of the thigh. The seat `hip-open` is `leg_turns.py <config> 1
 import json
 import math
 import sys
+from pathlib import Path
 
 import numpy as np
 
@@ -37,7 +38,7 @@ def swing_quat(a, b):
     return [float(k[0]), float(k[1]), float(k[2]), math.cos(half)]
 
 
-config = json.load(open(sys.argv[1]))
+config = json.loads(Path(sys.argv[1]).read_text())
 down, out, slant = (math.radians(float(a)) for a in sys.argv[2:5])
 heel = math.radians(float(sys.argv[5])) if len(sys.argv) > 5 else 0.0
 joints = config['joints']
