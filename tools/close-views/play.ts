@@ -532,10 +532,10 @@ async function writeStrip(
 /**
  * Gives the folder of the cache of the frames of a strip of one camera on a commit:
  * `probe-cache/strip-<key>/` in the common folder of git. The key holds the tree of the commit,
- * this tool and `tools/screenshots.ts`, the lockfile of `node_modules`, the piece (the bytes of
- * the file of `--midi`, or the demo), the camera with the camera of `--at`, the size of the frames,
- * Cinematic mode, and the times of the strip. A frozen song time makes the frames of one key the
- * same, so a second run reads them.
+ * the entry and each module of this tool, `tools/screenshots.ts`, the lockfile of `node_modules`,
+ * the piece (the bytes of the file of `--midi`, or the demo), the camera with the camera of `--at`,
+ * the size of the frames, Cinematic mode, and the times of the strip. A frozen song time makes the
+ * frames of one key the same, so a second run reads them.
  *
  * @param args The command line, with a strip and a base.
  * @param camera The camera.
@@ -564,6 +564,9 @@ function stripCacheDir(
     'close-views strip 1',
     tree.stdout.trim(),
     file(join(ROOT, 'tools', 'close-views.ts')),
+    ...readdirSync(join(ROOT, 'tools', 'close-views'))
+      .toSorted()
+      .map((name) => file(join(ROOT, 'tools', 'close-views', name))),
     file(join(ROOT, 'tools', 'screenshots.ts')),
     file(join(ROOT, 'node_modules', '.pnpm', 'lock.yaml')),
     args.midi === null ? `demo ${args.demo}` : `midi ${file(args.midi)}`,
