@@ -240,5 +240,13 @@
    0.8057
   ],
   "density": 0.93
+ },
+ "pawTurn": {
+  "L": 5
+ },
+ "pawTurnRamp": {
+  "start": 0.01,
+  "end": 0.1,
+  "reach": 0.09
  }
 }

@@ -32,7 +32,7 @@ the source: no point edit changes the trunk, the legs, or the tail, on the head 
 the mouth corners change, and the front paws are 0.8 of the source in each axis ("Paw size"). The arms keep the length of
 the source: no cut, no split from the trunk, and no stretch. The edits are only those that the rig,
 the seat, the viola, the eyes, a slight smile, and smaller front paws need. The arms and the paws
-take only rings and scales: no paw turns, and no band of quads changes.
+take only rings, ring turns, and scales: no band of quads changes.
 
 | File | Origin | Rebuild |
 |---|---|---|
@@ -83,8 +83,8 @@ paw size.
 
 | Item | Value |
 |---|---|
-| Size | 378,148 bytes |
-| SHA-256 | `defb393b9802c5ca7558a4c4b3c888107a1c0ecbc645d6f55ae01425f74e9f82` |
+| Size | 382,449 bytes |
+| SHA-256 | `801bfada1961300bd498eed6d173e2c32dd5dbebfdaa481683d4ff261ac14e05` |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the cat faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `cat`: 3,693 vertices and 3,829 faces (3,274 quads and 555 triangles, 7,103 triangles), flat faces, and the surface of `sa.add_surface()`, with the shape keys `bind_pit` (step 2 of the weights), `bind_belly` ("Belly"), `bind_tail` ("Tail behind the chair"), and `bind_sit` ("Sit"). No face is gloss: the 45 faces of the nose take the slot `fur` and the color map, with the smooth normals of the fur ("Nose"). The 187 faces of the two eyeballs have the face attribute `eye`, the 312 faces of the two lids `lid`, and the 36 faces of the whisker strips `plain`. The UV map of the FBX, and the property `texture` (`assets/models/cat/tripo-hand/cat-color.webp`) |
 | Armature | `cat_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the seated bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
@@ -102,10 +102,14 @@ left side, y the height, in the source):
   carry the bend of the elbow.
 - **Knee rings.** The same call with 1 cut on the leg band of 12 edges from y 0.157 to 0.189. The
   knee joint is at y 0.165.
-- **Paws.** The paws keep the turn of the source: no paw turns about its forearm, and no band of
-  quads changes. Reason: the source mesh takes only rings and scales. The rest grip of the viola
-  keeps the twist of the left paw on one side of 180 degrees (`CAT_HOLD.restYawL` of
-  `src/pose/bowed-rig.ts`).
+- **Paw ring turn.** The left forearm rings turn about the rest forearm axis, with no cut
+  (`ramp_paw_turns()` of `tools/blender/hand/build_lib.py`, `pawTurn` {"L": 5} and
+  `pawTurnRamp` of `params.json`). A point at the distance d from the forearm joint along the axis
+  turns by 150 degrees times a share that grows linearly from 0 at d 0.01 to 1 at d 0.115
+  units (the wrist). The paw past the wrist turns as one piece with the last ring. No face is removed or
+  added, and each point keeps its UV. Reason: the source mesh takes only rings, ring turns, and
+  scales, and with the turn of the source, the lift turned the paw the long way ("Arm twist"). The
+  right paw keeps the turn of the source.
 - **Eye size.** The edit `eyes` scales each eyeball and its socket by 0.90 about the middle of
   the ball, (±0.04606, 0.82771, 0.14292). Each ball scales as one piece. Each other point within
   0.037 of the middle scales fully, the share falls by a smoothstep to 0 at 0.059, and also to 0
@@ -149,7 +153,7 @@ left side, y the height, in the source):
 - **Armature.** The joints of the config: the shoulder at x 0.095, the elbow at x 0.20, the wrist
   at x 0.31, the knuckles at x 0.35 (x 0.36 in the source, moved by the paw edit), the hip at (0.075, 0.29, 0.045), and the knee at (0.0715,
   0.165, 0.045). The palm is the true palm of the source, the mean normal of the paw faces that
-  face down, (0.047, -0.998, -0.039). The bind upper arm points down and
+  face down, (0.047, -0.998, -0.039), turned on the left by the paw ring turn. The bind upper arm points down and
   forward, (0.5014, -0.6017, 0.6217) in the body axes (`bind.bindArms.upper_arm`), and the
   property `hinges` holds the elbow axis of each side, turned about its bind upper arm by 11
   degrees on the left and -48 degrees on the right ("Arm twist").
@@ -284,11 +288,10 @@ move. The map paints a soft light in each pupil, so the eyes take the finish `va
 eye light, which gives one light in each eye. With the finish `eye` and the eye light, each pupil
 showed two lights.
 
-**Arm twist.** The paws keep the turn of the source, so the left paw twists -105 degrees at rest
-and 112 to 126 degrees in the play (`pnpm bind-supination cat`). The short way passes 180 degrees,
-where the twist bone turns over, so the lift and the lowering turn the paw and the viola the long
-way, through 0 (`CAT_HOLD` in `src/pose/bowed-rig.ts`). A rest grip turned -120 degrees around the
-top plate gave the short way, but the rest grip was not correct.
+**Arm twist.** With the ring turn, the left paw twists 105 degrees at rest and -38 to -24
+degrees in the play (`pnpm bind-supination cat`), so the lift and the lowering turn the paw the
+short way, through 0. With the turn of the source, the paw twisted past 180 degrees on the short
+way, where the twist bone turns over, so the lift turned the paw and the instrument the long way.
 
 With no paw turn, no hinge turn, and the bind upper arm of the third cat, the right forearm twisted
 68 to 118 degrees, and the left upper arm rolled from -38 degrees at rest to 57 degrees in the
@@ -364,8 +367,8 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/cat.rig.glb` | 1,191,704 bytes | `e2b7dad01c5f48503f4cb311f3c641ad23f67147edd75c7671dac2823061cd43` |
-| `tripo-hand/cat.rig.json` | 18,465 bytes | `3968e21d86b378e94ffbd44aafdbdb51d27db4706b4736bcdc04c635f0e030db` |
+| `tripo-hand/cat.rig.glb` | 1,191,724 bytes | `8d3abed8ce7cb1d0af19f536ab8976050614eaa26d8d19b684c4e8c011fe0c28` |
+| `tripo-hand/cat.rig.json` | 18,465 bytes | `b31e2279c187bbb3876eb3cafd31d3888a072a264d8f57a6ba55bc58da1dfc48` |
 | `tripo-hand/cat-color.webp` | 312,842 bytes, 2048 × 2048 | `cb365d40c472fdd23f5874fd8e5336b7f76fbf7ebfaf4ff0ab1ad76179a11b2a` |
 | `tripo-hand/cat-normal.webp` | 129,298 bytes, 1024 × 1024 | `039d58a13f55967f5152f30696548c0ed672d1186bf8c0d3f8f8279730ccf4f6` |
 

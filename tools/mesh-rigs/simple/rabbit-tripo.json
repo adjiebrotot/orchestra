@@ -131,14 +131,14 @@
     },
     "fingers_L": {
       "head": [
-        0.339173,
-        0.519373,
-        0.018923
+        0.338686,
+        0.527473,
+        0.024086
       ],
       "tail": [
-        0.370853,
-        0.515853,
-        0.018923
+        0.370015,
+        0.531857,
+        0.028001
       ],
       "roll": "palm"
     },
@@ -349,7 +349,7 @@
     "helper": 0.03,
     "note": "Each upper arm and each forearm has 4 deform segments, and each elbow and wrist a helper bone of this length in units, as on the other bodies. Bone heat gives them their weights."
   },
-  "jointsNote": "The places are the places of the source, mapped by the paw turns of the hand rig (assets/models/rabbit/README.md). The source places are in the body units and axes of the source pose: 1 unit from the soles to the ear tips, the soles at y = 0, +z forward, +x the left side. The right side mirrors the left side. The FBX has no armature, so each joint comes from sections of the mesh and its edge loops. Arm (closed rings of 13 vertices on the upper arm and 11 on the forearm, the axis at y 0.563, a pole band from x 0.12 to 0.194 at the elbow): the shoulder joint at x 0.07, the elbow at x 0.158, the wrist at x 0.255, where the forearm rings end and the paw starts, the knuckles at x 0.287, and the tip at x 0.322. Leg (closed rings of 15 vertices on the thigh and 14 on the shin): the hip joint at (0.06, 0.275, 0.01) in the haunch, the knee at y 0.157, where the rings of 15 meet the rings of 14, the ankle at y 0.058, and the toe tips at z 0.125. Trunk: the hips at y 0.31, the neck at y 0.595, and the head from y 0.625 to 0.81. Ears: the root at y 0.805, the tips at (0.097, 1.0, -0.025). Tail: a short bone from (0, 0.305, -0.095) back.",
+  "jointsNote": "The places are the places of the source, mapped by the point edits of the hand rig (assets/models/rabbit/README.md). The source places are in the body units and axes of the source pose: 1 unit from the soles to the ear tips, the soles at y = 0, +z forward, +x the left side. The right side mirrors the left side. The FBX has no armature, so each joint comes from sections of the mesh and its edge loops. Arm (closed rings of 13 vertices on the upper arm and 11 on the forearm, the axis at y 0.563, a pole band from x 0.12 to 0.194 at the elbow): the shoulder joint at x 0.07, the elbow at x 0.158, the wrist at x 0.255, where the forearm rings end and the paw starts, the knuckles at x 0.287, and the tip at x 0.322. Leg (closed rings of 15 vertices on the thigh and 14 on the shin): the hip joint at (0.06, 0.275, 0.01) in the haunch, the knee at y 0.157, where the rings of 15 meet the rings of 14, the ankle at y 0.058, and the toe tips at z 0.125. Trunk: the hips at y 0.31, the neck at y 0.595, and the head from y 0.625 to 0.81. Ears: the root at y 0.805, the tips at (0.097, 1.0, -0.025). Tail: a short bone from (0, 0.305, -0.095) back.",
   "body": {
     "crease": 180,
     "backRoom": 0.01

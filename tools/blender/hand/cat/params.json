@@ -436,5 +436,13 @@
   "end": 0.01,
   "radius": 0.012,
   "across": true
+ },
+ "pawTurn": {
+  "L": 5
+ },
+ "pawTurnRamp": {
+  "start": 0.01,
+  "end": 0.115,
+  "reach": 0.09
  }
 }

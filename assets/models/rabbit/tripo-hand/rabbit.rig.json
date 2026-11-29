@@ -1,5 +1,5 @@
 {
- "sha256": "05bad65721cc373a6594083e0742951a6253955ccdfce982b34786a2985f50a0",
+ "sha256": "1a38253d80807eb5cf63149fabdea4c9abe4574040e76ee068c29811b79236e3",
  "bindSupination": {
   "L": 0.0,
   "R": 0.0
@@ -30,7 +30,7 @@
     0.004756
    ],
    "vertices": 322,
-   "weights": "b609cf8a0a33390b"
+   "weights": "9babbc8e0b0a1dfd"
   },
   "spine1": {
    "head": [
@@ -39,7 +39,7 @@
     0.00453
    ],
    "vertices": 278,
-   "weights": "db4a3105e2848daa"
+   "weights": "514eeaa91f6e810b"
   },
   "chest": {
    "head": [
@@ -48,7 +48,7 @@
     -0.002696
    ],
    "vertices": 379,
-   "weights": "2bbfe4f96746483b"
+   "weights": "429aa7a8a756173e"
   },
   "neck": {
    "head": [
@@ -57,7 +57,7 @@
     -0.018376
    ],
    "vertices": 382,
-   "weights": "f3f02bb9e99b992c"
+   "weights": "647fb6c38192471c"
   },
   "head": {
    "head": [
@@ -66,7 +66,7 @@
     -0.018984
    ],
    "vertices": 1303,
-   "weights": "0df67367ab9a41cd"
+   "weights": "616fd2e7087e7e65"
   },
   "ear_L": {
    "head": [
@@ -93,7 +93,7 @@
     -0.012599
    ],
    "vertices": 216,
-   "weights": "7e94cc17a7d8b699"
+   "weights": "9fa2c1f2f78acc09"
   },
   "upper_arm_L": {
    "head": [
@@ -129,16 +129,16 @@
     0.122224
    ],
    "vertices": 159,
-   "weights": "0ac8f475289bd4d0"
+   "weights": "8326989f0a149c7a"
   },
   "fingers_L": {
    "head": [
-    0.283254,
-    0.491814,
-    0.14855
+    0.281203,
+    0.500374,
+    0.152426
    ],
    "vertices": 191,
-   "weights": "1a1991cc67369e40"
+   "weights": "5abb09906ef3f7bf"
   },
   "clavicle_R": {
    "head": [
@@ -182,17 +182,17 @@
     0.500235,
     0.122224
    ],
-   "vertices": 159,
-   "weights": "7740842c2d23c6c7"
+   "vertices": 158,
+   "weights": "a4468f3578d7c2b7"
   },
   "fingers_R": {
    "head": [
-    -0.283254,
-    0.491813,
-    0.14855
+    -0.281203,
+    0.500374,
+    0.152426
    ],
    "vertices": 193,
-   "weights": "43b29a25525b42de"
+   "weights": "5621d86c5fa2ea10"
   },
   "thigh_L": {
    "head": [
@@ -282,16 +282,16 @@
     -0.012556
    ],
    "vertices": 67,
-   "weights": "b3859db405507928"
+   "weights": "5b348c003a948675"
   },
   "upper_arm_seg1_L": {
    "head": [
     0.089426,
-    0.524713,
+    0.524714,
     0.000886
    ],
    "vertices": 59,
-   "weights": "310e78a17f3820fa"
+   "weights": "a3ca8eeeb41880c4"
   },
   "upper_arm_seg2_L": {
    "head": [
@@ -318,7 +318,7 @@
     0.041211
    ],
    "vertices": 26,
-   "weights": "2775ed00f39824a0"
+   "weights": "f0e274aae5be78d8"
   },
   "forearm_seg1_L": {
    "head": [
@@ -327,7 +327,7 @@
     0.061464
    ],
    "vertices": 39,
-   "weights": "7de36d3e6bd34d82"
+   "weights": "af6e8545b918f839"
   },
   "forearm_seg2_L": {
    "head": [
@@ -335,8 +335,8 @@
     0.507353,
     0.081718
    ],
-   "vertices": 52,
-   "weights": "2ca525d63fd12864"
+   "vertices": 55,
+   "weights": "db2a1186011e6312"
   },
   "forearm_seg3_L": {
    "head": [
@@ -344,8 +344,8 @@
     0.503794,
     0.101971
    ],
-   "vertices": 38,
-   "weights": "6654b63842349594"
+   "vertices": 32,
+   "weights": "7e54c3ea00c67e9a"
   },
   "elbow_L": {
    "head": [
@@ -354,7 +354,7 @@
     0.041211
    ],
    "vertices": 62,
-   "weights": "164a4712ef2237c4"
+   "weights": "bfd1c2e8e0a9695d"
   },
   "wrist_L": {
    "head": [
@@ -362,8 +362,8 @@
     0.500235,
     0.122224
    ],
-   "vertices": 45,
-   "weights": "25c8a7b3cc4f3096"
+   "vertices": 39,
+   "weights": "7469105d773737f5"
   },
   "upper_arm_seg0_R": {
    "head": [
@@ -435,7 +435,7 @@
     0.101971
    ],
    "vertices": 36,
-   "weights": "dda2188a0c3c1075"
+   "weights": "1d3320da001ddc99"
   },
   "elbow_R": {
    "head": [
@@ -453,7 +453,7 @@
     0.122224
    ],
    "vertices": 44,
-   "weights": "2cef6e700c93119a"
+   "weights": "7d479a0baa891e5e"
   }
  },
  "shapes": {

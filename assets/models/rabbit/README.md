@@ -82,8 +82,8 @@ below). The arms have no cut and no split from the trunk. The legs keep the leng
 
 | Item | Value |
 |---|---|
-| Size | 416,380 bytes |
-| SHA-256 | `76da02bc4698c4880545e9659e83a3d4d77a8cd3ac6954435eae67d50a9d2bc5` |
+| Size | 417,211 bytes |
+| SHA-256 | `a9575ca04c199804e34515b3922f8657de88a5c8b0c34cc025855ef07af8253f` |
 | Origin | Made in Blender 5.2 from `tripo-p2/rabbit.fbx` |
 | License | CC BY-NC 4.0, as the FBX file |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the rabbit faces -y, and +x is its left side. No object has a transform |
@@ -98,8 +98,8 @@ FBX file.
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/rabbit.rig.glb` | 1,178,592 bytes | `05bad65721cc373a6594083e0742951a6253955ccdfce982b34786a2985f50a0` |
-| `tripo-hand/rabbit.rig.json` | 13,055 bytes | `01d60b9c79876fd935b69a20cd2defdddeee55f09b32d756b6eb2c6d4bb76ec9` |
+| `tripo-hand/rabbit.rig.glb` | 1,178,632 bytes | `1a38253d80807eb5cf63149fabdea4c9abe4574040e76ee068c29811b79236e3` |
+| `tripo-hand/rabbit.rig.json` | 13,057 bytes | `15b49921da8293e923db72ed2dd1e6447c51f30fb9da38734909d18bad8bba11` |
 
 The chain of the body is in `tools/blender/hand/rabbit/` (`build.py`, `make_config.py`,
 `params.json`, `base-config.json`, `redits.py`, `edge_rings.py`), and `pnpm hand-chain rabbit`
@@ -123,9 +123,14 @@ of the rig, the seat, or the look:
   0.1844 of each leg.
 - **Rings with no split.** The elbow from x 0.1335 to 0.1528 (a band of poles), the wrist from x
   0.2344 to 0.2503, the paw, the hip, and the feet.
-- **Paws.** The paws keep the turn of the source: no paw turns about its forearm, and no band of
-  quads changes. Reason: the source mesh takes only rings and scales. The rest grip of the violin
-  keeps the twist of the left paw on one side of 180 degrees ("Arm twist").
+- **Paw ring turn.** The left forearm rings turn about the rest forearm axis, with no cut
+  (`ramp_paw_turns()` of `tools/blender/hand/build_lib.py`, `pawTurn` {"L": 5} and
+  `pawTurnRamp` of `params.json`). A point at the distance d from the forearm joint along the axis
+  turns by 138.5 degrees times a share that grows linearly from 0 at d 0.01 to 1 at d 0.1
+  units (the wrist). The paw past the wrist turns as one piece with the last ring. No face is removed or
+  added, and each point keeps its UV. Reason: the source mesh takes only rings, ring turns, and
+  scales, and with the turn of the source, the lift turned the paw the long way ("Arm twist"). The
+  right paw keeps the turn of the source.
 - **Arm stretch.** The point edit `armStretch` of `redits.py` (`{"kind": "armStretch", "k": 1.28,
   "ramp": 0.01, "reach": [0.08, 0.1]}`): each arm point moves along the line from the shoulder
   joint to the wrist joint, so that the upper arm and the forearm grow by 1.28. The paw past the
@@ -146,7 +151,7 @@ of the rig, the seat, or the look:
   they show the color map.
 - **Armature.** The armature of the config with a palm for each side: the true palm of the
   source, (0, -0.991, 0.135) in the body axes, from the mean normal of the pink paw pads of the
-  two sides. The property `hinges` holds the elbow axis of the config of
+  two sides, turned on the left by the paw ring turn. The property `hinges` holds the elbow axis of the config of
   each side, turned about its bind upper arm by 6 degrees on the left and -37 degrees on the
   right. The hip joint lies at (0.062, 0.27, 0.012), 11.6 degrees in front of the knee joint
   (0.063, 0.163, -0.01), so that the export finds the frame of the thigh.
@@ -226,11 +231,10 @@ distance d past the wrist joint takes the share smoothstep(0, 0.03, d) of the sc
 rings scale step by step and the wrist has no step. The paw is then 0.077 units long. The joints of the config move with the edit: the
 knuckles from x 0.345 to 0.339.
 
-**Arm twist.** The paws keep the turn of the source, so the left paw twists -123 degrees at rest
-and 116 to 136 degrees in the play (`pnpm bind-supination rabbit`). The short way passes 180
-degrees, where the twist bone turns over, so the lift and the lowering turn the paw and the violin
-the long way, through 0 (`RABBIT_HOLD` in `src/pose/bowed-rig.ts`). A rest grip turned -170 degrees
-around the top plate gave the short way, but the rest grip was not correct.
+**Arm twist.** With the ring turn, the left paw twists 99 degrees at rest and -23 to -3
+degrees in the play (`pnpm bind-supination rabbit`), so the lift and the lowering turn the paw the
+short way, through 0. With the turn of the source, the paw twisted past 180 degrees on the short
+way, where the twist bone turns over, so the lift turned the paw and the instrument the long way.
 
 **Violin.** The violin is 0.75 of the violin of the app (0.380 m, `violinScale` of
 `src/models/species.ts`), as for the fourth rabbit: the left paw reaches the fingerboard from the
