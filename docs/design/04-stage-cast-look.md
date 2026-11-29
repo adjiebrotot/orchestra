@@ -777,8 +777,7 @@ corners, and the mouth read sad. The map paints a soft light in each pupil, so t
 finish `varnish` and no eye light, with one light in each eye. Its arms and paws keep the form
 and the turn of the source, with rings and one scale of each paw (0.8 in each axis past the
 wrist). Reason: the user allows only rings and scales on the source mesh. Its elbow axes turn,
-and its bind upper arm points down and forward. The rest grip of the viola keeps the twist of the
-left paw on one side of 180° in the moves (5.2, `CAT_HOLD.restYawL`). Its thighs spread 20° in the seated bind. Reason: with less spread, its round belly
+and its bind upper arm points down and forward. The lift turns the left paw the long way (5.2). Its thighs spread 20° in the seated bind. Reason: with less spread, its round belly
 covered the lap point, and the rest lifted the viola and the bow to the chest. Its tail goes back
 over the back edge of the seat and hangs down behind the chair between the back posts (the key
 `bind_tail`), and it does not sway. Reason: a tail on the seat beside the haunch went through the

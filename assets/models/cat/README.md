@@ -284,13 +284,11 @@ move. The map paints a soft light in each pupil, so the eyes take the finish `va
 eye light, which gives one light in each eye. With the finish `eye` and the eye light, each pupil
 showed two lights.
 
-**Arm twist.** The paws keep the turn of the source, so the left paw twists 112 to 126 degrees in
-the play (`pnpm bind-supination cat`). The rest grip of the viola is the playing grip turned -120
-degrees around the top plate (`restYawL` of `CAT_HOLD` in `src/pose/bowed-rig.ts`), so the paw
-twists 137 degrees at rest, and the lift and the lowering turn the paw the short way. The arm gate
-(`pnpm arm-check violist --base 6abfcef41`): left folds 4 at rest (1 with the paw turns of
-6abfcef41), paw twist p95 137 (105), paw swing p95 80 at rest (limit 70, 38), stretch p95 0.11
-(0.12), and the right arm passes, with a forearm twist p95 of 25 (53).
+**Arm twist.** The paws keep the turn of the source, so the left paw twists -105 degrees at rest
+and 112 to 126 degrees in the play (`pnpm bind-supination cat`). The short way passes 180 degrees,
+where the twist bone turns over, so the lift and the lowering turn the paw and the viola the long
+way, through 0 (`CAT_HOLD` in `src/pose/bowed-rig.ts`). A rest grip turned -120 degrees around the
+top plate gave the short way, but the rest grip was not correct.
 
 With no paw turn, no hinge turn, and the bind upper arm of the third cat, the right forearm twisted
 68 to 118 degrees, and the left upper arm rolled from -38 degrees at rest to 57 degrees in the

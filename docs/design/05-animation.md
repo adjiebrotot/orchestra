@@ -428,11 +428,10 @@ The rest of each family:
   left arm holds the violin at that place (`BowedHold.restArms` with no left angles, `restPoleL`),
   while the right paw holds the bow at its hanging wrist. Reason: a seated player rests the violin
   on the lap (strings 2.9), and at the hanging left wrist, the violin hung beside the thigh. The
-  paw holds the neck with the wrist in line with the forearm, in the playing grip turned -170°
-  around the top plate (`RABBIT_HOLD.restYawL`, `restCurlL`). Reason: with the paw turned toward
-  the scroll, the level forearm met a paw that hung down over the neck as a hook. The bind paw
-  keeps the turn of its source (4.4), and with the grip turned -20°, the paw twisted -123° at rest
-  and 116° to 136° in the play, so the lift turned the paw and the violin the long way. Its right paw rests at the top of the right thigh near the hip, with the elbow bent near
+  paw holds the neck from the outer side, with the back of the paw out and the wrist in line with
+  the forearm (`RABBIT_HOLD.restYawL`, `restCurlL`). Reason: with the paw turned toward the scroll,
+  the level forearm met a paw that hung down over the neck as a hook. The bind paw keeps the turn
+  of its source (4.4), so the lift turns the paw and the violin the long way, as on the cat. Its right paw rests at the top of the right thigh near the hip, with the elbow bent near
   the side, and holds the bow at the frog with the tip up, out, and forward
   (`RABBIT_HOLD.restArms`, `restBow`). In a move, its bow tip turns to the left through the
   front, below the chin, and the grip moves out, up, and to the front (`restBow.via`), so that the
@@ -465,12 +464,10 @@ The rest of each family:
   stays in the paw with the smaller curl (`pnpm wind-grip violist`). The paw holds the neck a
   little further from the upper bout (`CAT_HOLD.restPlace`), so that the more open paw stays out
   of the viola body in the lift and the lowering. In each move, the left paw of the cat supinates the short way and carries the
-  viola with it, as a violist turns the hand when the viola comes up from the lap. The rest grip
-  is the playing grip turned -120° around the top plate (`CAT_HOLD.restYawL`). Reason: the bind
-  paw of the cat keeps the turn of its source (4.4), and with no turn of the grip, the paw twisted
-  -105° at rest and 112° to 126° in the play, so the lift turned the paw and the viola the long
-  way. With the turn, the paw twists from 137° to the play, and the twist of the forearm stays under
-  180° (`mixTwist()`). With the
+  viola with it, with no turn of the grip around the top plate (`CAT_HOLD.restYawL`). The bind paw
+  of the cat keeps the turn of its source (4.4), so the short way from the rest grip to the
+  playing grip passes 180° of twist, where the twist bone turns over. Thus the paw and the viola
+  turn the long way (`mixTwist()`). A rest grip turned for the short way was not a correct grip. With the
   top plate 45° to the right, the viola showed its rib to the front. With the top plate to the
   left, the viola turns the long way in a move. The rest grip of a carried instrument lies in the reach of the left arm, because
   the instrument hangs from the solved paw from the first frame of a move: a grip out of reach

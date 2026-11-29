@@ -226,13 +226,11 @@ distance d past the wrist joint takes the share smoothstep(0, 0.03, d) of the sc
 rings scale step by step and the wrist has no step. The paw is then 0.077 units long. The joints of the config move with the edit: the
 knuckles from x 0.345 to 0.339.
 
-**Arm twist.** The paws keep the turn of the source, so the left paw twists 116 to 136 degrees in
-the play (`pnpm bind-supination rabbit`). The rest grip of the violin is the playing grip turned
--170 degrees around the top plate (`restYawL` of `RABBIT_HOLD` in `src/pose/bowed-rig.ts`), so the
-paw twists 96 degrees at rest, and the lift and the lowering turn the paw the short way. The arm
-gate (`pnpm arm-check violinist --base 6abfcef41`): left folds 9 at rest (limit 8, 4 with the paw
-turn of 6abfcef41), paw twist p95 135 (99), paw swing p95 58 (45), stretch p95 0.12 (0.10), and
-the right arm passes.
+**Arm twist.** The paws keep the turn of the source, so the left paw twists -123 degrees at rest
+and 116 to 136 degrees in the play (`pnpm bind-supination rabbit`). The short way passes 180
+degrees, where the twist bone turns over, so the lift and the lowering turn the paw and the violin
+the long way, through 0 (`RABBIT_HOLD` in `src/pose/bowed-rig.ts`). A rest grip turned -170 degrees
+around the top plate gave the short way, but the rest grip was not correct.
 
 **Violin.** The violin is 0.75 of the violin of the app (0.380 m, `violinScale` of
 `src/models/species.ts`), as for the fourth rabbit: the left paw reaches the fingerboard from the
