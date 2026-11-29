@@ -66,18 +66,26 @@ import { songTimeValue, wholeSeconds } from './time-text.ts';
 import { titleCardLevel } from './title-card.ts';
 
 /**
- * The load flow and the transport of the page (design 2.2, 2.4, 6.5): it shows a piece on the
- * stage, loads its samples into the `Player`, plays it with the poses in sync, and connects the
- * UI to the transport.
+ * The load flow of the page and its frame (design 2.2, 2.4, 6.5): it shows a piece on the stage,
+ * plays it with the poses in sync, and connects the UI to the parts of the page. `Playback` holds
+ * the audio and the transport, `Strips` the note lights and the sheet music, `LibraryBridge` the
+ * library panel, `SceneBuilds` the builds of the 3D scene, and `FramePace` the frame rate.
  */
 export class App {
+  /** The canvas of the stage. */
   readonly #canvas: HTMLCanvasElement;
+  /** The 3D scene on the canvas. */
   readonly #scene: StageScene;
+  /** The UI over the canvas. */
   readonly #ui: Ui;
+  /** The piece on the stage, or `null` before the first piece. */
   #piece: Piece | null = null;
   /** The audio and the transport of the page. */
   readonly #playback: Playback;
-  /** The song time of `Player.now()` in the last frame. */
+  /**
+   * The song time of `Player.now()` in the last frame. `frame()` reads it here, because the
+   * freeze plugin of `tools/close-views/site.ts` changes that line of this file.
+   */
   #songTime = 0;
   /** The levels of the meter of the demo list in the last frame (design 2.8). */
   readonly #meterLevels = new Float32Array(METER_BARS);

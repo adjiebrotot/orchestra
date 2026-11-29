@@ -61,6 +61,7 @@ export interface PlaybackHost {
  * samples of each piece, and pauses the transport after a failure.
  */
 export class Playback {
+  /** The parts of the app that the playback uses. */
   readonly #host: PlaybackHost;
   /** The mix preset of the session, from the query `mix` (design 6.8). */
   readonly #mix: MixName;

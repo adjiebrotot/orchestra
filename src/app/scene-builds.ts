@@ -10,10 +10,11 @@ import { STOPPED } from './transport.ts';
 type BuildScene = Pick<StageScene, 'prepareSteps' | 'cancelBuild' | 'restoreSteps'>;
 
 /**
- * Runs the builds of the 3D scene one after the other, in slices of the main thread (design
- * 7.2). A build waits for the build before it, so that two builds do not share the renderer.
+ * The queue of the builds of the 3D scene. Each build runs in slices of the main thread (design
+ * 7.2), after the build before it, so that two builds do not share the renderer.
  */
 export class SceneBuilds {
+  /** The 3D scene that the builds prepare. */
   readonly #scene: BuildScene;
   /**
    * The end of the last build of a scene. A later selection stops the build before it with its

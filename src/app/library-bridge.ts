@@ -111,12 +111,14 @@ export interface LibraryStage {
 }
 
 /**
- * Connects the app to the chunk `library` (design 10.2, 10.10). It loads the library panel at its
- * first use, and gives the panel the parts of the app that it uses. A build with no server has no
- * library (`ACCOUNTS`), so the minifier drops its code.
+ * The connection of the app to the chunk `library` (design 10.2, 10.10). It loads the library
+ * panel at its first use, and gives the panel the parts of the app that it uses. A build with no
+ * server has no library (`ACCOUNTS`), so the minifier drops its code.
  */
 export class LibraryBridge {
+  /** The UI, which holds the panel. */
   readonly #ui: Ui;
+  /** The parts of the app that the panel uses. */
   readonly #stage: LibraryStage;
   /** The library panel, or `null` until the chunk `library` loads at the first use (10.10). */
   #panel: LibraryPanel | null = null;

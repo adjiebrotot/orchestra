@@ -51,7 +51,9 @@ export interface StripFrame {
  * sheet music takes the place of the note lights, so a change to one turns the other off.
  */
 export class Strips {
+  /** The UI, which places each strip at its first use. */
   readonly #ui: Pick<Ui, 'placeNoteLights' | 'placeSheet'>;
+  /** The parts of the app that the strips use. */
   readonly #host: StripHost;
   /** The value of the setting "Note lights" (design 2.8). */
   #noteLightsSetting: NoteLightsSetting = 'off';
