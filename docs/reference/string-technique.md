@@ -491,8 +491,9 @@ The app follows these facts:
   paw stays out of the viola body. The neck stays in the closed paw in the lift and the lowering. The paw supinates the short way and
   carries the viola with it, with no turn on the neck (`CAT_HOLD.restYawL` 0), so that the scroll
   rises in one smooth direction. The trunk sits up a moment before the instrument moves, and the
-  instrument and the paws settle last. The lowering takes the reverse order (`MOVE_OVERLAP`,
-  design 5.2). No source gives the times of the overlap (derived). A play or a pause in a move
+  instrument and the paws settle last. The instrument comes to the jaw before the bow comes onto
+  the strings (`CARRY_STAGGER`). The lowering takes the reverse order (`MOVE_OVERLAP`, design
+  5.2). No source gives the times of the overlap or the order of the two arms (derived). A play or a pause in a move
   keeps the speed of the move at the change (`carrySec()`, design 5.2), so the instrument does
   not stop in the air (derived).
 

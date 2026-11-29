@@ -311,6 +311,14 @@ count-in (5.4, 6.5), and lower them when the hold of `transport.holdSec` after a
   violin or a viola moves with the instrument, so that the chin rest meets the jaw at the end of
   the move. The conductor gives the count-in and moves as one. Reason: with one weight for all
   bones, a move read as a slide between two poses.
+- **Instrument before bow.** In the move of a violin or a viola, the two arms do not move as one.
+  The instrument arm and a head that holds the instrument take the early part of the held weight
+  (`instrumentWeight()`), and the bow arm takes the late part (`CARRY_STAGGER` of
+  `src/pose/bowed.ts`). So in a lift the instrument comes to the jaw first and the bow then comes
+  onto the strings, and in a lowering the bow goes to the thigh first and the instrument then goes
+  to the lap. While the bow still moves, the left paw takes the strings of the held instrument.
+  Reason: with one weight for both arms, the two arms moved at the same time, and the move did not
+  read as one action.
 - **Winds move as one.** A woodwind or a brass player keeps one weight for all parts. Reason: in
   the middle of a move, the arms of a wind player go into the chest and the belly. With the late
   arms, they stayed in that part of the move nearer to the entry, and the clearance sweep (9.3)
