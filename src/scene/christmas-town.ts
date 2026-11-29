@@ -20,24 +20,24 @@ import { STAGE_THICKNESS } from '../models/stage.ts';
 import {
   BUILDINGS,
   addChurch,
-  addHouse,
   addStall,
   churchLights,
-  facadeOf,
-  facadePoint,
-  houseLights,
-  planRow,
   stallLights,
 } from './christmas-town-buildings.ts';
-import type { Church, Facade, Stall } from './christmas-town-buildings.ts';
+import type { Church, Stall } from './christmas-town-buildings.ts';
+import { facadeOf, onFacade } from './christmas-town-facade.ts';
+import type { Facade } from './christmas-town-facade.ts';
+import { HOUSES, addHouse, houseLights, planRow } from './christmas-town-houses.ts';
+import type { RowPlan } from './christmas-town-houses.ts';
 import { Triangles, addBall, addBox, lightAt, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
 import type { QualityTier } from './quality.ts';
 
 /**
- * The Christmas town (design 4.5, venues): the square of a Nordic town on a winter evening, with a
- * Christmas market. Tall gabled houses in warm paints with lit windows line the square, a church
- * with a copper spire rises behind it, and a great lit Christmas tree stands behind the
+ * The Christmas town (design 4.5, venues): the square of an old Nordic town on a winter evening,
+ * with a Christmas market. Old merchant houses with stepped and curved gables, half-timbered
+ * houses, and houses with dormers in steep tiled roofs line the square with their lit windows. A
+ * church with a copper spire rises behind it, and a great lit Christmas tree stands behind the
  * orchestra. Wooden stalls with warm light stand at the sides, lamp posts with strings of colored
  * bulbs and paper lanterns frame the stage, and snow falls. The values are in meters, unless a
  * comment gives parts of the town unit `u`, the stage side with a minimum ({@link townUnit}).
@@ -945,7 +945,10 @@ void main() {
   int kind = int(vSurface + 0.5);
   vec3 color = vColor;
   if (kind > 0) {
-    vec3 normal = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+    // A zero cross at a grazing angle gives no normal: a NaN would spread through the blur.
+    vec3 slopes = cross(dFdx(vWorld), dFdy(vWorld));
+    float area = length(slopes);
+    vec3 normal = area > 1e-12 ? slopes / area : vec3(0.0, 1.0, 0.0);
     vec2 side = vec2(-normal.z, normal.x);
     float across = length(side);
     side = across > 1e-3 ? side / across : vec2(1.0, 0.0);
@@ -986,8 +989,9 @@ void main() {
       vec3 mortar = kind == 3 ? color * 0.42 : vec3(dot(color, vec3(0.3, 0.59, 0.11))) * 1.5;
       color = mix(color, mix(color * tone, mortar, joint), fade);
     } else if (kind == 5) {
-      // The roof: clay tiles in rows along the slope, under snow with patches of tiles. The color
-      // holds the light alone. The underside of an eave is dark wood.
+      // The roof: clay tiles in rows along the slope, under snow with a few large patches of
+      // tiles. The rows show through the snow as soft steps. The color holds the light alone. The
+      // underside of an eave is dark wood.
       float rise = sqrt(max(1.0 - normal.y * normal.y, 0.05));
       vec2 q = vec2(p.x, vWorld.y / rise);
       vec2 size = vec2(0.24, 0.3);
@@ -1002,11 +1006,10 @@ void main() {
       vec3 clay = h < 0.55 ? vec3(0.3, 0.075, 0.035) : (h < 0.82 ? vec3(0.19, 0.055, 0.032) : vec3(0.07, 0.075, 0.09));
       float tone = (0.66 + 0.3 * curve + 0.35 * lip - 0.45 * under) * (0.84 + 0.32 * hash2(vec2(floor(x), row) + 3.1));
       vec3 tiles = clay * mix(1.0, tone, fade);
-      float n = noise(vec2(q.x * 0.7, q.y * 0.35) + vAnchor) * 0.55 + noise(vec2(q.x * 2.3, q.y * 1.1) + 4.0) * 0.3 + noise(q * 6.0 + 9.0) * 0.15;
-      float cover = smoothstep(0.38, 0.47, n);
-      // At the edge of a patch, the snow stays in the troughs between the tiles.
-      cover = max(cover, smoothstep(0.31, 0.38, n) * (1.0 - curve) * fade);
-      color = vColor * mix(tiles, vec3(0.62, 0.7, 0.86), cover);
+      float n = noise(vec2(q.x * 0.4, q.y * 0.28) + vAnchor) * 0.75 + noise(vec2(q.x * 1.3, q.y * 0.8) + 4.0) * 0.25;
+      float cover = smoothstep(0.3, 0.36, n);
+      vec3 snow = vec3(0.62, 0.7, 0.86) * (1.0 - 0.16 * under * fade + 0.05 * lip * fade);
+      color = vColor * mix(tiles, snow, cover);
       if (!gl_FrontFacing) {
         color = vColor * vec3(0.05, 0.03, 0.02);
       }
@@ -1574,15 +1577,15 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const zb = tree.z - treeReach - back;
   const zf = half + front;
   const random = randomOf(1712);
-  const paints = { next: 0 };
+  const rows: RowPlan = { paint: 0, kinds: [] };
   const houses = [
-    ...planRow([-xs, FLOOR_Y, zf], [1, 0, 0], zf - (zb + lane), random, paints),
-    ...planRow([-(xs - lane), FLOOR_Y, zb], [0, 0, 1], 2 * (xs - lane), random, paints),
-    ...planRow([xs, FLOOR_Y, zb + lane], [-1, 0, 0], zf - (zb + lane), random, paints),
+    ...planRow([-xs, FLOOR_Y, zf], [1, 0, 0], zf - (zb + lane), random, rows),
+    ...planRow([-(xs - lane), FLOOR_Y, zb], [0, 0, 1], 2 * (xs - lane), random, rows),
+    ...planRow([xs, FLOOR_Y, zb + lane], [-1, 0, 0], zf - (zb + lane), random, rows),
   ];
   const { tower, height, spire, gap } = TOWN.church;
   const church: Church = {
-    facade: facadeOf([-tower / 2, FLOOR_Y, zb - BUILDINGS.houseDepth - gap], [0, 0, 1]),
+    facade: facadeOf([-tower / 2, FLOOR_Y, zb - HOUSES.depth - gap], [0, 0, 1]),
     tower,
     height,
     spire,
@@ -1666,7 +1669,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const anchor = (facade: Facade, width: number, depth: number, add: () => void): void => {
     const before = buildingList.positions.length / 3;
     add();
-    const middle = facadePoint(facade, width / 2, -depth / 2);
+    const middle = onFacade(facade, width / 2, 0, -depth / 2);
     const radius = Math.hypot(width, depth) / 2;
     for (let k = before; k < buildingList.positions.length / 3; k++) {
       anchors.push(middle[0], middle[2], radius);
