@@ -880,6 +880,8 @@ export function setBeamFrame(beam: Group, frame: BeamFrame): void {
  * @param lightX The x of the rim light of this beam, in meters.
  */
 function setHazeFrame(haze: Object3D, frame: BeamFrame, foot: StagePair, lightX: number): void {
+  // A venue in daylight has no beam: its cone and its motes do not draw, so they cost no GPU time.
+  haze.visible = (frame.strengthScale ?? 1) > 0;
   const { stageSide, factor, camera, timeSec, depth } = frame;
   const [width, height] = depth.size;
   const inside = insideHaze(stageSide, camera.position.toArray(), foot, lightX);
