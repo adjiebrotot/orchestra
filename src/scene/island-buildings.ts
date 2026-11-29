@@ -448,8 +448,9 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
   addCap(list, roofBase, [at[0], deckY + 1.85, at[2]], BUILDING_COLORS.red);
   addCap(list, roofBase, [at[0], deckY + 0.95, at[2]], BUILDING_COLORS.iron, true);
   addBall(list, [at[0], deckY + 1.95, at[2]], [0.12, 0.12, 0.12], BUILDING_COLORS.iron);
-  // The house of the keeper.
-  const house: Vec3 = [at[0] + 1.9, at[1] - 0.15, at[2] + 1.0];
+  // The house of the keeper, on a base of stone that goes down into the rocks of the point.
+  const house: Vec3 = [at[0] + 1.6, at[1] - 0.15, at[2] + 0.5];
+  addBox(list, [house[0], house[1] - 1.4, house[2]], [2.8, 1.45, 2.2], 0.5, BUILDING_COLORS.rock);
   addBox(list, house, [2.6, 1.9, 2.0], 0.5, BUILDING_COLORS.white);
   const turn = 0.5;
   const cos = Math.cos(turn);
@@ -743,16 +744,17 @@ export function addBoardwalk(
   for (let i = 0; i < count; i++) {
     const a = i * plank;
     const b = a + plank - 0.035;
-    const lift = 0.07 + (random() - 0.5) * 0.015;
+    const lift = 0.05 + (random() - 0.5) * 0.012;
     const color = mix(BUILDING_COLORS.driftwood, BUILDING_COLORS.plankLight, 0.4 * random());
     // A plank is a little shorter or longer at each end, as on a walk built by hand.
     const left = -1 - 0.06 * random();
     const right = 1 + 0.06 * random();
-    const side = BUILDING_COLORS.driftwoodDark;
+    const side = mix(BUILDING_COLORS.driftwood, BUILDING_COLORS.driftwoodDark, 0.5);
     list.quad(at(a, right, lift), at(a, left, lift), at(b, left, lift), at(b, right, lift), color);
     list.quad(at(a, left, lift), at(a, left, 0), at(b, left, 0), at(b, left, lift), side);
     list.quad(at(b, right, lift), at(b, right, 0), at(a, right, 0), at(a, right, lift), side);
     list.quad(at(a, right, lift), at(a, right, 0), at(a, left, 0), at(a, left, lift), side);
+    list.quad(at(b, left, lift), at(b, left, 0), at(b, right, 0), at(b, right, lift), side);
   }
 }
 
