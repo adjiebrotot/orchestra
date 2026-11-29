@@ -61,6 +61,46 @@ export interface KeyLine {
   readonly link: HTMLButtonElement;
 }
 
+/** The progress box of a run of the AI: its bar, the fill of the bar, and its text. */
+export interface RunProgress {
+  /** The box, with the role `status`. It starts hidden. */
+  readonly element: HTMLElement;
+  /** The bar. Its class `known` shows a known share. */
+  readonly bar: HTMLElement;
+  /** The fill of the bar. Its width gives the known share. */
+  readonly fill: HTMLElement;
+  /** The text beside the button "Stop". */
+  readonly text: HTMLElement;
+}
+
+/**
+ * Creates the progress box of a run of the AI (design 11.8): a bar, then a row with the text and
+ * the button "Stop", then the hint, if one is given.
+ *
+ * @param onStop Stops the run.
+ * @param hint The hint under the row, or `null` for none.
+ * @returns The box and its parts.
+ */
+export function createRunProgress(onStop: () => void, hint: string | null): RunProgress {
+  const element = createElement('div', 'progress');
+  element.setAttribute('role', 'status');
+  element.hidden = true;
+  const bar = createElement('div', 'progress-bar');
+  bar.setAttribute('aria-hidden', 'true');
+  const fill = createElement('span', '');
+  bar.append(fill);
+  const row = createElement('div', 'progress-row');
+  const text = createElement('span', 'spacer');
+  const stop = textButton('button-line', EDITOR_TEXTS.stop);
+  stop.addEventListener('click', onStop);
+  row.append(text, stop);
+  element.append(bar, row);
+  if (hint !== null) {
+    element.append(createElement('p', 'hint', hint));
+  }
+  return { element, bar, fill, text };
+}
+
 /**
  * Creates the key line with the link to the dialog "AI keys" (design 11.8).
  *
@@ -226,25 +266,13 @@ export class GenerateDialog {
     });
     this.#actions.append(make);
 
-    this.#progress = createElement('div', 'progress');
-    this.#progress.setAttribute('role', 'status');
-    this.#progress.hidden = true;
-    this.#progressBar = createElement('div', 'progress-bar');
-    this.#progressBar.setAttribute('aria-hidden', 'true');
-    this.#progressFill = createElement('span', '');
-    this.#progressBar.append(this.#progressFill);
-    const progressRow = createElement('div', 'progress-row');
-    this.#progressText = createElement('span', 'spacer');
-    const stop = textButton('button-line', EDITOR_TEXTS.stop);
-    stop.addEventListener('click', () => {
+    const progress = createRunProgress(() => {
       this.#run?.abort();
-    });
-    progressRow.append(this.#progressText, stop);
-    this.#progress.append(
-      this.#progressBar,
-      progressRow,
-      createElement('p', 'hint', EDITOR_TEXTS.takesTime),
-    );
+    }, EDITOR_TEXTS.takesTime);
+    this.#progress = progress.element;
+    this.#progressBar = progress.bar;
+    this.#progressFill = progress.fill;
+    this.#progressText = progress.text;
 
     this.#error = createElement('p', 'form-error');
     this.#error.setAttribute('role', 'alert');
@@ -510,24 +538,11 @@ export class ChangeDialog {
     });
     this.#actions.append(change);
 
-    this.#progress = createElement('div', 'progress');
-    this.#progress.setAttribute('role', 'status');
-    this.#progress.hidden = true;
-    const progressBar = createElement('div', 'progress-bar');
-    progressBar.setAttribute('aria-hidden', 'true');
-    progressBar.append(createElement('span', ''));
-    const progressRow = createElement('div', 'progress-row');
-    this.#progressText = createElement('span', 'spacer');
-    const stop = textButton('button-line', EDITOR_TEXTS.stop);
-    stop.addEventListener('click', () => {
+    const progress = createRunProgress(() => {
       this.#run?.abort();
-    });
-    progressRow.append(this.#progressText, stop);
-    this.#progress.append(
-      progressBar,
-      progressRow,
-      createElement('p', 'hint', EDITOR_TEXTS.takesTime),
-    );
+    }, EDITOR_TEXTS.takesTime);
+    this.#progress = progress.element;
+    this.#progressText = progress.text;
 
     this.#error = createElement('p', 'form-error');
     this.#error.setAttribute('role', 'alert');

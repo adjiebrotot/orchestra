@@ -21,7 +21,13 @@ import {
 import { ConfirmDialog, textButton } from '../dialogs.ts';
 import { libraryIcon } from '../icons.ts';
 import { LIBRARY_TEXTS } from '../texts.ts';
-import { createKeyLine, refusalText, showKeyLine, userProvider } from './ai-dialogs.ts';
+import {
+  createKeyLine,
+  createRunProgress,
+  refusalText,
+  showKeyLine,
+  userProvider,
+} from './ai-dialogs.ts';
 import type { KeyLine } from './ai-dialogs.ts';
 import type { EditorContext } from './context.ts';
 import './editor.css';
@@ -459,20 +465,11 @@ export class ScoreEditor {
     this.#changeButton.addEventListener('click', () => {
       this.#changeScore().catch(reportError);
     });
-    this.#progress = createElement('div', 'progress');
-    this.#progress.setAttribute('role', 'status');
-    this.#progress.hidden = true;
-    const progressBar = createElement('div', 'progress-bar');
-    progressBar.setAttribute('aria-hidden', 'true');
-    progressBar.append(createElement('span', ''));
-    const progressRow = createElement('div', 'progress-row');
-    this.#progressText = createElement('span', 'spacer');
-    const stop = textButton('button-line', EDITOR_TEXTS.stop);
-    stop.addEventListener('click', () => {
+    const progress = createRunProgress(() => {
       this.#run?.abort();
-    });
-    progressRow.append(this.#progressText, stop);
-    this.#progress.append(progressBar, progressRow);
+    }, null);
+    this.#progress = progress.element;
+    this.#progressText = progress.text;
     this.#result = createElement('p', 'result');
     this.#result.setAttribute('role', 'status');
     this.#result.hidden = true;
