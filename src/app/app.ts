@@ -5,8 +5,6 @@ import type { ScenePoseBuffer } from '../pose/pose-at.ts';
 import type { FramePoser, PreparedLayout, StageScene } from '../scene/stage-scene.ts';
 import type { Steps } from '../score/steps.ts';
 import { buildScore } from '../score/score.ts';
-import { assignSeatsSteps } from '../score/seats.ts';
-import { buildTimelineSteps } from '../score/timeline.ts';
 import { stageMix } from '../score/stage-mix.ts';
 import { cameraAt, createCameraPose } from '../shots/camera-at.ts';
 import type { CameraPose } from '../shots/types.ts';
@@ -16,8 +14,6 @@ import { focusKindOf, keepKeysAfterClick } from '../ui/dom.ts';
 import type { DiscoverPiece } from '../library/api.ts';
 import type { LibraryHost, LibraryPiece } from '../library/host.ts';
 import type { LibraryPanel } from '../library/panel.ts';
-import type { NoteLights } from '../ui/note-lights.ts';
-import type { SheetMusic, SheetTools } from '../sheet/sheet.ts';
 import { PAW_MARKUP, WORDMARK_PATH, WORDMARK_VIEW_BOX, createIcon } from '../ui/icons.ts';
 import { CLOSE_DIALOG_LABEL, ModalDialog } from '../ui/modal-dialog.ts';
 import { Ui } from '../ui/ui.ts';
@@ -45,8 +41,9 @@ import {
   sectionSizeOf,
   stageFileTitle,
 } from './piece.ts';
-import type { BuiltScore, BytesSource, LibraryHead, Piece } from './piece.ts';
+import type { BuiltScore, BytesSource, Piece } from './piece.ts';
 import { Playback } from './playback.ts';
+import { Strips, sheetTools } from './strips.ts';
 import { LIBRARY_HASH, SIGN_IN_ERROR_HASH, pieceLink, sharedLine } from './piece-link.ts';
 import {
   atSongEnd,
@@ -75,13 +72,7 @@ import {
   renderTier,
   watchTier,
 } from './settings.ts';
-import type {
-  FrameRateSetting,
-  NoteLightsSetting,
-  QualitySetting,
-  SheetSetting,
-  TierWatch,
-} from './settings.ts';
+import type { FrameRateSetting, QualitySetting, TierWatch } from './settings.ts';
 import { SystemMedia } from './system-media.ts';
 import { clockText, songTimeValue, spokenTime, wholeSeconds } from './time-text.ts';
 import { shareLink, shareStatusText } from './share-link.ts';
@@ -90,20 +81,6 @@ import { STOPPED } from './transport.ts';
 
 /** The time between two updates of the frame rate counter of the settings, in seconds. */
 const FPS_COUNTER_SEC = 0.5;
-
-/**
- * Gives the chunk `sheet` the functions of the first download that it uses (design 11.6).
- *
- * @returns The tools.
- */
-function sheetTools(): SheetTools {
-  return {
-    run: runSliced,
-    timelineSteps: buildTimelineSteps,
-    seatSteps: assignSeatsSteps,
-    closeIcon: () => createIcon('close'),
-  };
-}
 
 /**
  * The load flow and the transport of the page (design 2.2, 2.4, 6.5): it shows a piece on the
@@ -152,26 +129,10 @@ export class App {
   #quality: QualitySetting = 'auto';
   /** The value of the setting "Frame rate" (design 2.6). */
   #frameRate: FrameRateSetting = 'auto';
-  /** The value of the setting "Note lights" (design 2.8). */
-  #noteLightsSetting: NoteLightsSetting = 'off';
   /** The name of each seat of the current piece, for the lanes of the note lights (2.8). */
   #seatNames: readonly string[] = [];
-  /** The note lights, or `null` until their module loads at the first use (design 2.8). */
-  #noteLights: NoteLights | null = null;
-  /** True after the start of the load of the module of the note lights. */
-  #noteLightsAsked = false;
-  /** The value of the setting "Sheet music" (design 11.6). */
-  #sheetSetting: SheetSetting = 'off';
-  /** The sheet music, or `null` until the chunk `sheet` loads at the first use (design 11.6). */
-  #sheet: SheetMusic | null = null;
-  /** True after the start of the load of the chunk `sheet`. */
-  #sheetAsked = false;
-  /** True after the chunk `sheet` did not load: "Try again" loads it again. */
-  #sheetFailed = false;
-  /** The bytes of the piece that the sheet music shows, or `null` for none. */
-  #sheetBytes: Uint8Array | null = null;
-  /** The head of the piece of a library that the sheet music shows, or `null` for none. */
-  #sheetHead: LibraryHead | null = null;
+  /** The note lights and the sheet music (design 2.8, 11.6). */
+  readonly #strips: Strips;
   /** The library panel, or `null` until the chunk `library` loads at the first use (10.10). */
   #library: LibraryPanel | null = null;
   /** The load of the chunk `library`, or `null` before the first use and after a failure. */
@@ -325,16 +286,16 @@ export class App {
           this.#toggleSeat(seatIndex, flag);
         },
         onNoteLights: () => {
-          this.#toggleNoteLights();
+          this.#strips.toggleNoteLights();
         },
         onNoteLightsSetting: (noteLights) => {
-          this.#setNoteLights(noteLights);
+          this.#strips.setNoteLights(noteLights);
         },
         onSheet: () => {
-          this.#setSheet(this.#sheetSetting === 'on' ? 'off' : 'on');
+          this.#strips.toggleSheet();
         },
         onSheetSetting: (sheet) => {
-          this.#setSheet(sheet);
+          this.#strips.setSheet(sheet);
         },
         onSectionSize: (size) => {
           this.#setSectionSize(size);
@@ -349,8 +310,8 @@ export class App {
         },
         onRetry: () => {
           this.#message = null;
-          if (this.#sheetFailed) {
-            this.#setSheet('on');
+          if (this.#strips.sheetFailed) {
+            this.#strips.setSheet('on');
           } else if (this.#libraryFailed) {
             this.#loadLibrary().catch(() => undefined);
           } else if (this.#failedFile !== null) {
@@ -367,6 +328,17 @@ export class App {
       document.fullscreenEnabled,
       window,
     );
+    this.#strips = new Strips(this.#ui, {
+      onChange: () => {
+        this.#applySettings();
+      },
+      onSheetFail: () => {
+        this.#message = failureMessage('sheet', performance.now() / 1000);
+      },
+      editScore: () => {
+        this.#editScore();
+      },
+    });
     const active = (): void => {
       this.#activeAt = performance.now() / 1000;
     };
@@ -458,9 +430,9 @@ export class App {
     } else if (action === 'camera') {
       this.#changeCamera('toggle');
     } else if (action === 'note-lights') {
-      this.#toggleNoteLights();
+      this.#strips.toggleNoteLights();
     } else if (action === 'sheet') {
-      this.#setSheet(this.#sheetSetting === 'on' ? 'off' : 'on');
+      this.#strips.toggleSheet();
     } else if (action === 'mute') {
       this.#playback.toggleMute();
     } else if (action === 'volume-up' || action === 'volume-down') {
@@ -479,102 +451,14 @@ export class App {
   #applySettings(): void {
     const auto = autoLabels(this.#piece?.score.orchestral ?? null, this.#tierWatch.tier);
     this.#ui.settings.show(
-      this.#noteLightsSetting,
-      this.#sheetSetting,
+      this.#strips.noteLights,
+      this.#strips.sheet,
       this.#sectionSize,
       this.#quality,
       this.#frameRate,
       auto,
     );
     this.#scene.setTier(renderTier(this.#quality, this.#tierWatch));
-  }
-
-  /** Toggles the note lights: the toggle of the bar, or the key N (design 2.4, 2.8). */
-  #toggleNoteLights(): void {
-    this.#setNoteLights(this.#noteLightsSetting === 'on' ? 'off' : 'on');
-  }
-
-  /**
-   * Shows or hides the note lights (design 2.8). The first use loads their module, so that the
-   * first download does not hold it (7.2).
-   *
-   * @param setting The value of the setting "Note lights".
-   */
-  #setNoteLights(setting: NoteLightsSetting): void {
-    this.#noteLightsSetting = setting;
-    // The sheet music takes the place of the note lights (design 11.6).
-    if (setting === 'on' && this.#sheetSetting === 'on') {
-      this.#setSheet('off');
-    }
-    this.#applySettings();
-    this.#noteLights?.setShown(setting === 'on');
-    if (setting === 'off' || this.#noteLightsAsked) {
-      return;
-    }
-
-    this.#noteLightsAsked = true;
-    import('../ui/note-lights.ts')
-      .then(({ NoteLights: Lights }) => {
-        const lights = new Lights(window);
-        this.#ui.placeNoteLights(lights.element);
-        lights.setShown(this.#noteLightsSetting === 'on');
-        this.#noteLights = lights;
-      })
-      .catch((error: Error) => {
-        // A later click on "On" loads the module again.
-        this.#noteLightsAsked = false;
-        this.#noteLightsSetting = 'off';
-        this.#applySettings();
-        reportError(error);
-      });
-  }
-
-  /**
-   * Shows or hides the sheet music (design 11.6): the toggle of the bar, the key S, the setting,
-   * and the button "Close the score". The strip takes the place of the note lights, so a change
-   * to one turns the other off. The first use loads the chunk `sheet`, so that the first
-   * download does not hold it, and a failed load shows the message with "Try again".
-   *
-   * @param setting The value of the setting "Sheet music".
-   */
-  #setSheet(setting: SheetSetting): void {
-    this.#sheetSetting = setting;
-    this.#sheetFailed = false;
-    if (setting === 'on' && this.#noteLightsSetting === 'on') {
-      this.#setNoteLights('off');
-    }
-    this.#applySettings();
-    this.#sheet?.setShown(setting === 'on');
-    if (setting === 'off' || this.#sheetAsked) {
-      return;
-    }
-
-    this.#sheetAsked = true;
-    import('../sheet/sheet.ts')
-      .then(({ SheetMusic: Sheet }) => {
-        const sheet = new Sheet(
-          window,
-          () => {
-            this.#setSheet('off');
-          },
-          () => {
-            this.#editScore();
-          },
-          sheetTools(),
-        );
-        this.#ui.placeSheet(sheet.element);
-        sheet.setShown(this.#sheetSetting === 'on');
-        this.#sheet = sheet;
-      })
-      .catch((error: Error) => {
-        // "Try again" loads the chunk again.
-        this.#sheetAsked = false;
-        this.#sheetSetting = 'off';
-        this.#sheetFailed = true;
-        this.#applySettings();
-        this.#message = failureMessage('sheet', performance.now() / 1000);
-        reportError(error);
-      });
   }
 
   /**
@@ -826,39 +710,6 @@ export class App {
         .catch(() => undefined);
     }
     return true;
-  }
-
-  /**
-   * Gives the sheet music the frame of a song time (design 11.6). A shown strip prepares the score
-   * of a new piece first, from the bytes that play.
-   *
-   * @param piece The current piece.
-   * @param songSec The song time that the bar shows, in seconds.
-   */
-  #drawSheet(piece: Piece, songSec: number): void {
-    const sheet = this.#sheet;
-    if (!sheet || this.#sheetSetting !== 'on') {
-      return;
-    }
-    const head = piece.library;
-    if (this.#sheetBytes !== piece.bytes || this.#sheetHead !== head) {
-      this.#sheetBytes = piece.bytes;
-      this.#sheetHead = head;
-      const id = piece.libraryId;
-      let text: Promise<string | null> | null = null;
-      if (head?.text) {
-        text = Promise.resolve(head.text);
-      } else if (piece.givenText !== null) {
-        text = Promise.resolve(piece.givenText);
-      } else if (ACCOUNTS && id !== null && head?.kind === 'score') {
-        text = import('../library/piece-client.ts').then(async (client) =>
-          client.loadScoreText(id),
-        );
-      }
-      const source = { text, editable: id !== null && head?.owner === true };
-      sheet.setPiece(piece.bytes, this.#seatNames, source).catch(reportError);
-    }
-    sheet.draw({ songSec, flags: piece.flags });
   }
 
   /**
@@ -1716,11 +1567,11 @@ export class App {
     const drawer = this.#ui.drawer;
     // The roll of the note lights has one lane for each seat (design 2.8).
     const rollHeight =
-      piece && this.#noteLightsSetting === 'on'
+      piece && this.#strips.noteLights === 'on'
         ? noteLightsHeight(piece.score.seats.length, this.#scene.height)
         : 0;
     this.#ui.showNoteLightsHeight(rollHeight);
-    const sheetHeight = this.#sheetSetting === 'on' ? (this.#sheet?.height ?? 0) : 0;
+    const sheetHeight = this.#strips.sheetHeight;
     this.#ui.showSheetHeight(sheetHeight);
     const cover = stageCover({
       phone: this.#phone.matches,
@@ -1849,8 +1700,8 @@ export class App {
       muted: this.#playback.muted || this.#playback.volume === 0,
       volume: this.#playback.volume,
       cinematicCamera: this.#cameraMode === 'cinematic',
-      noteLights: this.#noteLightsSetting === 'on',
-      sheet: this.#sheetSetting === 'on',
+      noteLights: this.#strips.noteLights === 'on',
+      sheet: this.#strips.sheet === 'on',
       fullScreen: document.fullscreenElement !== null,
       drawerOpen: ui.drawer.open,
       shown: shown.bar,
@@ -1868,14 +1719,7 @@ export class App {
       );
       const started = status.playing || songSec > 0;
       ui.demoList.showLevels(meterLevels(piece.meter, songSec, this.#meterLevels), started);
-      this.#noteLights?.draw({
-        score: piece.score,
-        names: this.#seatNames,
-        songSec,
-        audible: piece.audible,
-        lit: started,
-      });
-      this.#drawSheet(piece, songSec);
+      this.#strips.draw({ piece, names: this.#seatNames, songSec, lit: started });
       if (this.#seatLevels.length !== piece.score.seats.length) {
         this.#seatLevels = new Float32Array(piece.score.seats.length);
       }
@@ -2035,8 +1879,8 @@ export class App {
           this.#changeCamera('toggle');
         }
         if (strip !== undefined) {
-          this.#setNoteLights(strip === 'note-lights' ? 'on' : 'off');
-          this.#setSheet(strip === 'sheet' ? 'on' : 'off');
+          this.#strips.setNoteLights(strip === 'note-lights' ? 'on' : 'off');
+          this.#strips.setSheet(strip === 'sheet' ? 'on' : 'off');
         }
       },
       setSeatFlags: (flags) => {
@@ -2069,8 +1913,8 @@ export class App {
       volume: this.#playback.volume,
       muted: this.#playback.muted,
       camera: this.#cameraMode,
-      noteLights: this.#noteLightsSetting === 'on',
-      sheet: this.#sheetSetting === 'on',
+      noteLights: this.#strips.noteLights === 'on',
+      sheet: this.#strips.sheet === 'on',
     };
   }
 
