@@ -334,16 +334,6 @@ function fieldProblems(lines: readonly VoiceLine[]): Problem[] {
   return problems;
 }
 
-/**
- * Gives the number of systems of a score text: the pages of the sheet music (design 11.6).
- *
- * @param text The score text.
- * @returns The number of pages.
- */
-export function pageCount(text: string): number {
-  return scoreLines(text).systems.length;
-}
-
 /** The meter, the tempo, and the key in effect at the start of a system. */
 interface InEffect {
   readonly meter: Meter;

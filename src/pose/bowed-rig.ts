@@ -75,7 +75,7 @@ export interface BowedHold {
    * The dip of the left finger block in the high positions, in radians, or `null` to keep
    * {@link BowedHold.dipL} in each position. The dip changes smoothly from `dipL` at the second
    * position to this dip at the fifth position, as the tilt of {@link BowedHold.highTilt}
-   * (`stopDip()` of `pose/bowed.ts`). A flat finger block puts the forearm lower, so a smaller dip
+   * (`stopCurl()` of `pose/bowed.ts`). A flat finger block puts the forearm lower, so a smaller dip
    * in the high positions keeps the forearm out of the upper bout.
    */
   readonly highDipL: number | null;

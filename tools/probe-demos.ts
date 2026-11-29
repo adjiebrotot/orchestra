@@ -173,7 +173,7 @@ function userDemos(paths: readonly string[], known: readonly string[] = []): Dem
 
 /**
  * Gives the scores of the probe tools of the poses and the bodies (`pnpm pose-depth`, `pnpm
- * hold-fit`, `pnpm fold-probe`, `pnpm arm-check`, `pnpm hold-reach`, and `pnpm mesh-options`):
+ * hold-fit`, `pnpm fold-probe`, `pnpm arm-check`, and `pnpm hold-reach`):
  * each demo of {@link patchedDemos}, then each score of {@link TOOL_SCORES}, then each MIDI file of
  * the user of `--midi` ({@link userDemos}). A role with no player in a tool score keeps the demos
  * of the app.

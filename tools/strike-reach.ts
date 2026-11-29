@@ -2,8 +2,7 @@
  * Measures the reach of the strikes of a percussion player (design 5.3): for each demo in which
  * the species plays the instrument, the distance of the piece of each hand from the point of each
  * of its strikes at the note start. The piece is the head of a mallet, or the inner face of a
- * cymbal. `pnpm hold-reach --instrument` and `pnpm mesh-options --instrument` give the share of the
- * strikes within `TARGET_REACH` of `tools/pose-depth.ts` and the worst error.
+ * cymbal. `pnpm hold-reach --instrument` gives the share of the strikes within `TARGET_REACH` of `tools/pose-depth.ts` and the worst error.
  */
 import { Vector3 } from 'three';
 

@@ -140,7 +140,8 @@ interface HandsHold {
   readonly curlClosed: number;
   /**
    * The bend of the thumb of a fist after its pluck, in radians: digit 1 of `AnimalPose.digits`
-   * (`poseThumb()` of `models/body-rig.ts`). 0 for a hold whose thumb does not close alone.
+   * (`pose/pose-at.ts`), which `poseDigits()` of `models/body-rig.ts` poses. 0 for a hold whose
+   * thumb does not close alone.
    */
   readonly thumbClosed: number;
   /**
