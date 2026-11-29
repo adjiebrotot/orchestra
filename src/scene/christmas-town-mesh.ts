@@ -284,6 +284,23 @@ export function normalOf(a: Vec3, b: Vec3, c: Vec3): Vec3 {
 }
 
 /**
+ * Gives the corners of a quad in the order that faces a direction, so that the bake lights its
+ * outer side.
+ *
+ * @param corners The four corners, in order around the quad.
+ * @param hint A direction out of the outer side.
+ * @returns The corners, reversed when their normal points away from the hint.
+ */
+export function towardHint(
+  corners: readonly [Vec3, Vec3, Vec3, Vec3],
+  hint: Vec3,
+): [Vec3, Vec3, Vec3, Vec3] {
+  const [p, q, r, s] = corners;
+  const n = normalOf(p, q, r);
+  return n[0] * hint[0] + n[1] * hint[1] + n[2] * hint[2] < 0 ? [s, r, q, p] : [p, q, r, s];
+}
+
+/**
  * Mixes two colors.
  *
  * @param a The first color.
