@@ -2,6 +2,7 @@ import {
   FRAME_RATE_OPTIONS,
   NOTE_LIGHTS_OPTIONS,
   QUALITY_OPTIONS,
+  SCENE_OPTIONS,
   SECTION_SIZE_OPTIONS,
   SETTING_HELP,
   SHEET_OPTIONS,
@@ -14,6 +15,7 @@ import type {
   SettingOption,
   SheetSetting,
 } from '../app/settings.ts';
+import type { SceneId } from '../scene/venue.ts';
 import type { SectionSize } from '../score/types.ts';
 import { createButton, createElement, setAttribute, setText } from './dom.ts';
 
@@ -114,16 +116,18 @@ function createGroup(
 }
 
 /**
- * The settings of the drawer (design 2.3, 2.8, 11.6): "Note lights", "Sheet music", "Section
- * size", "Quality", and "Frame rate", each with a dim line that explains its values. "Frame
- * rate" shows the rate of the drawn frames at the right of its label. On a phone, the "Playback"
- * group at the top holds the speed menu, the volume slider, "Reset view", and full screen of the
- * bar, each with a visible label.
+ * The settings of the drawer (design 2.3, 2.8, 4.5, 11.6): "Scene", "Note lights", "Sheet music",
+ * "Section size", "Quality", and "Frame rate", each with a dim line that explains its values.
+ * "Frame rate" shows the rate of the drawn frames at the right of its label. On a phone, the
+ * "Playback" group at the top holds the speed menu, the volume slider, "Reset view", and full
+ * screen of the bar, each with a visible label.
  */
 export class Settings {
   readonly element: HTMLElement;
   /** The places of the "Playback" group, for `Bar.placePlayback()`. */
   readonly playback: PlaybackSlots;
+  /** The segmented control of the setting "Scene". */
+  readonly #scene: Segmented<SceneId>;
   readonly #noteLights: Segmented<NoteLightsSetting>;
   readonly #sheet: Segmented<SheetSetting>;
   readonly #sectionSize: Segmented<SectionSize>;
@@ -133,8 +137,9 @@ export class Settings {
   readonly #fps = createElement('span', 'setting-value');
 
   /**
-   * Creates the five segmented controls.
+   * Creates the six segmented controls.
    *
+   * @param onScene The action of a new venue setting.
    * @param onNoteLights The action of a new setting of the note lights.
    * @param onSheet The action of a new setting of the sheet music.
    * @param onSectionSize The action of a new section size.
@@ -142,6 +147,7 @@ export class Settings {
    * @param onFrameRate The action of a new frame rate setting.
    */
   constructor(
+    onScene: (scene: SceneId) => void,
     onNoteLights: (noteLights: NoteLightsSetting) => void,
     onSheet: (sheet: SheetSetting) => void,
     onSectionSize: (size: SectionSize) => void,
@@ -160,6 +166,7 @@ export class Settings {
     playback.setAttribute('role', 'group');
     playback.setAttribute('aria-label', 'Playback');
     playback.append(createElement('span', 'setting-label', 'Playback'), row);
+    this.#scene = new Segmented('Scene', SCENE_OPTIONS, onScene);
     this.#noteLights = new Segmented('Note lights', NOTE_LIGHTS_OPTIONS, onNoteLights);
     this.#sheet = new Segmented('Sheet music', SHEET_OPTIONS, onSheet);
     this.#sectionSize = new Segmented('Section size', SECTION_SIZE_OPTIONS, onSectionSize);
@@ -167,6 +174,7 @@ export class Settings {
     this.#frameRate = new Segmented('Frame rate', FRAME_RATE_OPTIONS, onFrameRate);
     this.element.append(
       playback,
+      createGroup('Scene', this.#scene.element, SETTING_HELP.scene),
       createGroup('Note lights', this.#noteLights.element, SETTING_HELP.noteLights),
       createGroup('Sheet music', this.#sheet.element, SETTING_HELP.sheet),
       createGroup('Section size', this.#sectionSize.element, SETTING_HELP.sectionSize),
@@ -178,6 +186,7 @@ export class Settings {
   /**
    * Marks the current values, and shows the value that each button "Auto" selects now.
    *
+   * @param scene The setting "Scene".
    * @param noteLights The setting "Note lights".
    * @param sheet The setting "Sheet music".
    * @param sectionSize The setting "Section size".
@@ -186,6 +195,7 @@ export class Settings {
    * @param auto The labels of the buttons "Auto", from `autoLabels()`.
    */
   show(
+    scene: SceneId,
     noteLights: NoteLightsSetting,
     sheet: SheetSetting,
     sectionSize: SectionSize,
@@ -193,6 +203,7 @@ export class Settings {
     frameRate: FrameRateSetting,
     auto: AutoLabels,
   ): void {
+    this.#scene.show(scene, '');
     this.#noteLights.show(noteLights, '');
     this.#sheet.show(sheet, '');
     this.#sectionSize.show(sectionSize, auto.sectionSize);

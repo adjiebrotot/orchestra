@@ -1,3 +1,5 @@
+import { DEFAULT_SCENE, isSceneId } from '../scene/venue.ts';
+import type { SceneId } from '../scene/venue.ts';
 import { spokenTime } from './time-text.ts';
 
 /**
@@ -247,10 +249,18 @@ export function fileFromHash(hash: string, devServer: boolean): StageFile {
  *
  * @param id The demo.
  * @param film True to start the piece in Cinematic mode at the first play.
- * @returns The hash, for example `#demo=beethoven-9` or `#demo=beethoven-9&film=1`.
+ * @param scene The venue around the stage. The default venue adds no parameter.
+ * @returns The hash, for example `#demo=beethoven-9` or `#demo=beethoven-9&scene=christmas-plaza`.
  */
-export function demoHash(id: DemoId, film = false): string {
-  return film ? `#demo=${id}&film=1` : `#demo=${id}`;
+export function demoHash(id: DemoId, film = false, scene: SceneId = DEFAULT_SCENE): string {
+  const parts = [`demo=${id}`];
+  if (film) {
+    parts.push('film=1');
+  }
+  if (scene !== DEFAULT_SCENE) {
+    parts.push(`scene=${scene}`);
+  }
+  return `#${parts.join('&')}`;
 }
 
 /**
@@ -261,4 +271,15 @@ export function demoHash(id: DemoId, film = false): string {
  */
 export function filmFromHash(hash: string): boolean {
   return new URLSearchParams(hash.replace(/^#/u, '')).get('film') === '1';
+}
+
+/**
+ * Selects the venue of the URL hash `#scene=<id>` (design 2.2, 4.5).
+ *
+ * @param hash The hash of the URL, for example `#demo=beethoven-9&scene=christmas-plaza`, or ''.
+ * @returns The venue of the hash, or {@link DEFAULT_SCENE} for a missing or unknown id.
+ */
+export function sceneFromHash(hash: string): SceneId {
+  const value = new URLSearchParams(hash.replace(/^#/u, '')).get('scene') ?? '';
+  return isSceneId(value) ? value : DEFAULT_SCENE;
 }

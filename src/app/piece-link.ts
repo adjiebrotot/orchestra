@@ -1,3 +1,5 @@
+import { DEFAULT_SCENE } from '../scene/venue.ts';
+import type { SceneId } from '../scene/venue.ts';
 import { demoHash, fileFromHash, isDemoId } from './demos.ts';
 import type { StageFile } from './demos.ts';
 
@@ -52,6 +54,7 @@ export function linkTarget(
  * @param path The path of the URL now, `location.pathname`.
  * @param search The query of the URL, or '' for none.
  * @param base The base path of the site, with a final `/`.
+ * @param scene The venue around the stage. The default venue adds no hash parameter.
  * @returns The path, the query, and the hash.
  */
 export function pieceLink(
@@ -60,13 +63,27 @@ export function pieceLink(
   path: string,
   search: string,
   base: string,
+  scene: SceneId = DEFAULT_SCENE,
 ): string {
+  const extra: string[] = [];
+  if (film) {
+    extra.push('film=1');
+  }
+  if (scene !== DEFAULT_SCENE) {
+    extra.push(`scene=${scene}`);
+  }
   if ('piece' in shown) {
-    return `${PIECE_PATH}${shown.piece}${search}${film ? '#film=1' : ''}`;
+    const hash = extra.length > 0 ? `#${extra.join('&')}` : '';
+    return `${PIECE_PATH}${shown.piece}${search}${hash}`;
   }
   const { file } = shown;
   const start = path.startsWith(PIECE_PATH) ? base : path;
-  const hash = file !== null && isDemoId(file) ? demoHash(file, film) : '';
+  const hash =
+    file !== null && isDemoId(file)
+      ? demoHash(file, film, scene)
+      : scene !== DEFAULT_SCENE
+        ? `#scene=${scene}`
+        : '';
   return `${start}${search}${hash}`;
 }
 

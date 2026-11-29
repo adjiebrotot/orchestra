@@ -1,4 +1,5 @@
 import type { QualityTier } from '../scene/quality.ts';
+import type { SceneId } from '../scene/venue.ts';
 import type { SectionSize } from '../score/types.ts';
 
 /**
@@ -23,6 +24,13 @@ export interface SettingOption<T extends string> {
   readonly value: T;
   readonly label: string;
 }
+
+/** The buttons of the setting "Scene", in order (design 2.8, 4.5). */
+export const SCENE_OPTIONS = [
+  { value: 'hall', label: 'Concert hall' },
+  { value: 'christmas-plaza', label: 'Christmas' },
+  { value: 'island', label: 'Island' },
+] as const satisfies readonly SettingOption<SceneId>[];
 
 /** The buttons of the setting "Section size", in order (design 2.8, 3.8). */
 export const SECTION_SIZE_OPTIONS = [
@@ -72,6 +80,8 @@ export const SHEET_OPTIONS = [
 
 /** The dim line below each setting, which explains its values (design 2.8). */
 export const SETTING_HELP = {
+  scene:
+    'The place around the stage: the concert hall, a snowy Nordic town square at night, or a sunlit island at sea.',
   noteLights:
     'Shows the notes of each seat as lights at the bottom of the page. Each family of instruments has its color.',
   sheet: 'Shows the score of the music above the bar.',

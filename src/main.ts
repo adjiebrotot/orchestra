@@ -4,7 +4,7 @@ import { soloFromQuery } from './app/look-override.ts';
 import { inject } from '@vercel/analytics';
 import { App } from './app/app.ts';
 import { ACCOUNTS } from './app/accounts.ts';
-import { filmFromHash } from './app/demos.ts';
+import { filmFromHash, sceneFromHash } from './app/demos.ts';
 import type { DevHook } from './app/dev-hook.ts';
 import { NO_WEBGL2_TEXT } from './app/messages.ts';
 import { linkTarget } from './app/piece-link.ts';
@@ -164,6 +164,7 @@ function start(canvas: HTMLCanvasElement, scene: StageScene): void {
  */
 async function openAddress(app: App): Promise<void> {
   app.setFilmAtPlay(filmFromHash(location.hash));
+  app.setScene(sceneFromHash(location.hash));
   const target = linkTarget(location.pathname, location.hash, import.meta.env.DEV, ACCOUNTS);
   if ('piece' in target) {
     await app.openLink(target.piece);

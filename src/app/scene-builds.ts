@@ -1,5 +1,9 @@
+import type { SceneLayout } from '../models/layout.ts';
+import type { ModelCache } from '../models/model-cache.ts';
 import { createScenePose, poseAt } from '../pose/pose-at.ts';
-import type { StageScene } from '../scene/stage-scene.ts';
+import type { PreparedLayout, StageScene } from '../scene/stage-scene.ts';
+import { DEFAULT_SCENE } from '../scene/venue.ts';
+import type { SceneId } from '../scene/venue.ts';
 import type { Steps } from '../score/steps.ts';
 import type { BuiltScore } from './piece.ts';
 import type { PlannedScore } from './scene-plan.ts';
@@ -47,9 +51,14 @@ export class SceneBuilds {
    *
    * @param planned The steps of the score and its plans.
    * @param live Tells if the result is still needed.
+   * @param venue The venue around the stage (design 4.5).
    * @returns The score, its scene, and its 3D scene, or `null` if a later selection replaced it.
    */
-  async build(planned: Steps<PlannedScore>, live: () => boolean): Promise<BuiltScore | null> {
+  async build(
+    planned: Steps<PlannedScore>,
+    live: () => boolean,
+    venue: SceneId = DEFAULT_SCENE,
+  ): Promise<BuiltScore | null> {
     const before = this.#last;
     const scene = this.#scene;
     const steps = (function* (): Steps<BuiltScore> {
@@ -57,7 +66,7 @@ export class SceneBuilds {
       // The first call of the pose code is slower, so it runs in a step before the first frame.
       poseAt(plans.plan, 0, 0, STOPPED.transport, [], createScenePose(plans.plan));
       yield;
-      const prepared = yield* scene.prepareSteps(plans.layout, plans.models);
+      const prepared = yield* scene.prepareSteps(plans.layout, plans.models, venue);
       return { score, scene: plans, prepared };
     })();
     const run = before.then(async () => {
@@ -67,6 +76,36 @@ export class SceneBuilds {
         scene.cancelBuild();
       }
       return built;
+    });
+    this.#last = run.catch(() => null);
+    return run;
+  }
+
+  /**
+   * Builds only the 3D scene of an existing layout for a new venue, in slices of the main thread
+   * after the build before it (design 4.5, 7.2). The score, the poses, and the audio stay intact.
+   *
+   * @param layout The layout of the current piece.
+   * @param models The player models of the current piece.
+   * @param venue The new venue around the stage.
+   * @param live Tells if the result is still needed.
+   * @returns The prepared 3D scene, or `null` if a later build replaced it.
+   */
+  async buildVenue(
+    layout: SceneLayout,
+    models: ModelCache,
+    venue: SceneId,
+    live: () => boolean,
+  ): Promise<PreparedLayout | null> {
+    const before = this.#last;
+    const scene = this.#scene;
+    const steps = scene.prepareSteps(layout, models, venue);
+    const run = before.then(async () => {
+      const prepared = await this.#run(steps, live);
+      if (!prepared) {
+        scene.cancelBuild();
+      }
+      return prepared;
     });
     this.#last = run.catch(() => null);
     return run;

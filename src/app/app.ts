@@ -2,6 +2,8 @@ import type { PosePlan } from '../pose/plan.ts';
 import { createScenePose, poseAt } from '../pose/pose-at.ts';
 import type { ScenePoseBuffer } from '../pose/pose-at.ts';
 import type { FramePoser, PreparedLayout, StageScene } from '../scene/stage-scene.ts';
+import { DEFAULT_SCENE } from '../scene/venue.ts';
+import type { SceneId } from '../scene/venue.ts';
 import { stageMix } from '../score/stage-mix.ts';
 import { cameraAt, createCameraPose } from '../shots/camera-at.ts';
 import type { CameraPose } from '../shots/types.ts';
@@ -106,6 +108,8 @@ export class App {
   #playWhenShown = false;
   /** True after the first play of the session (design 2.8, the first screen). */
   #sessionPlayed = false;
+  /** The value of the setting "Scene" (design 2.8, 4.5). */
+  #venue: SceneId = DEFAULT_SCENE;
   /** The value of the setting "Section size" (design 2.8, 3.8). */
   #sectionSize: SectionSize = 'auto';
   /** The value of the setting "Quality" (design 2.6). */
@@ -251,6 +255,9 @@ export class App {
         },
         onSeatFlag: (seatIndex, flag) => {
           this.#toggleSeat(seatIndex, flag);
+        },
+        onScene: (venue) => {
+          this.setScene(venue);
         },
         onNoteLights: () => {
           this.#strips.toggleNoteLights();
@@ -445,6 +452,7 @@ export class App {
   #applySettings(): void {
     const auto = autoLabels(this.#piece?.score.orchestral ?? null, this.#pace.autoTier);
     this.#ui.settings.show(
+      this.#venue,
       this.#strips.noteLights,
       this.#strips.sheet,
       this.#sectionSize,
@@ -505,6 +513,44 @@ export class App {
   }
 
   /**
+   * Selects the venue around the stage (design 2.8, 4.5). Before the first piece shows, it stores
+   * the venue for the initial build. With a shown piece, it rebuilds only the 3D scene while the
+   * music, the song time, and the mute and solo flags stay intact.
+   *
+   * @param venue The new venue.
+   */
+  setScene(venue: SceneId): void {
+    if (venue === this.#venue) {
+      return;
+    }
+    this.#venue = venue;
+    this.#applySettings();
+    const piece = this.#piece;
+    if (!piece) {
+      return;
+    }
+    this.#writeLink();
+    const ticket = ++this.#rebuilds;
+    this.#ui
+      .coverStage()
+      .then(async () => {
+        const prepared = await this.#builds.buildVenue(
+          piece.scene.layout,
+          piece.scene.models,
+          venue,
+          () => ticket === this.#rebuilds && piece === this.#piece,
+        );
+        if (prepared) {
+          this.#scene.show(prepared);
+          this.#canvas.dataset['scene'] = venue;
+          this.#pace.restartTier();
+        }
+        this.#ui.uncoverStage();
+      })
+      .catch(reportError);
+  }
+
+  /**
    * Builds the score of the current piece again with a new section size (design 3.8). The
    * players, the layout, and the poses change. The sound, the seats, the song time, the play
    * state, and the mute and solo flags stay, because the section size changes only the player
@@ -543,11 +589,13 @@ export class App {
    * @param live Tells if the build is still needed: a later selection or change replaces it.
    */
   async #rebuildScene(piece: Piece, size: SectionSize, live: () => boolean): Promise<void> {
+    const venue = this.#venue;
     const built = await this.#builds.build(
       planFileSteps(piece.bytes, size, piece.title.title),
       () => {
         return live() && piece === this.#piece;
       },
+      venue,
     );
     if (!built) {
       return;
@@ -564,6 +612,7 @@ export class App {
     piece.glow = seatSpans(score.notes, score.seats.length);
     piece.poses = createScenePose(plan);
     this.#scene.show(prepared);
+    this.#canvas.dataset['scene'] = venue;
     // The player counts of the seat rows change with the section size (design 2.8).
     this.#showSeats(piece);
     this.#ui.seatList.update(piece.flags, piece.audible);
@@ -652,7 +701,7 @@ export class App {
     const { pathname, search, hash } = window.location;
     const shown = piece.libraryId === null ? { file: piece.file } : { piece: piece.libraryId };
     const film = this.#cameraMode === 'cinematic';
-    const link = pieceLink(shown, film, pathname, search, import.meta.env.BASE_URL);
+    const link = pieceLink(shown, film, pathname, search, import.meta.env.BASE_URL, this.#venue);
     if (`${pathname}${search}${hash}` !== link) {
       history.replaceState(history.state, '', link);
     }
@@ -729,11 +778,16 @@ export class App {
       }
     }
     const sectionSize = sectionSizeOf(file, this.#sectionSize);
+    const venue = this.#venue;
     // The new piece replaces a build of the section size of the current piece.
     this.#rebuilds++;
-    const built = await this.#builds.build(planFileSteps(bytes, sectionSize, file), () => {
-      return ticket === this.#request;
-    });
+    const built = await this.#builds.build(
+      planFileSteps(bytes, sectionSize, file),
+      () => {
+        return ticket === this.#request;
+      },
+      venue,
+    );
     if (!built) {
       // A later selection replaced the build. The stage shows the current piece again.
       if (current) {
@@ -748,11 +802,12 @@ export class App {
       scene,
       playWhenReady || this.#playWhenShown,
     );
-    this.#showPiece(piece, prepared);
+    this.#showPiece(piece, prepared, venue);
     if (current) {
       this.#ui.uncoverStage();
     }
     this.#followSectionSize(piece, sectionSize);
+    this.#followScene(venue);
     return true;
   }
 
@@ -997,8 +1052,9 @@ export class App {
       }
     }
     const { bytes, score: given } = source;
-    // The section size can change while the page reads the file.
+    // The section size and venue can change while the page reads the file.
     const size = this.#sectionSize;
+    const venue = this.#venue;
     // The new piece replaces a build of the section size of the current piece.
     this.#rebuilds++;
     const built = await this.#builds.build(
@@ -1006,6 +1062,7 @@ export class App {
         ? planScoreSteps(given)
         : planFileSteps(bytes, size, source.name),
       () => ticket === this.#request,
+      venue,
     );
     if (!built) {
       // A later selection replaced the build. The stage shows the current piece again.
@@ -1025,12 +1082,28 @@ export class App {
     piece.givenText = source.givenText;
     piece.startSec = source.startSec;
     beforeShow?.(score);
-    this.#showPiece(piece, prepared);
+    this.#showPiece(piece, prepared, venue);
     if (covered) {
       this.#ui.uncoverStage();
     }
     this.#followSectionSize(piece, size);
+    this.#followScene(venue);
     return piece;
+  }
+
+  /**
+   * Rebuilds the venue of a new piece when the setting "Scene" changed during its build (design
+   * 4.5).
+   *
+   * @param built The venue of the completed build.
+   */
+  #followScene(built: SceneId): void {
+    if (built === this.#venue) {
+      return;
+    }
+    const target = this.#venue;
+    this.#venue = built;
+    this.setScene(target);
   }
 
   /**
@@ -1055,8 +1128,9 @@ export class App {
    *
    * @param piece The new piece.
    * @param prepared The 3D scene of its layout.
+   * @param venue The venue built into `prepared`.
    */
-  #showPiece(piece: Piece, prepared: PreparedLayout): void {
+  #showPiece(piece: Piece, prepared: PreparedLayout, venue: SceneId): void {
     this.#playback.stop();
     // A message of the old piece does not hold for the new one.
     this.#message = null;
@@ -1079,6 +1153,7 @@ export class App {
     // The screenshot script (tools/screenshots.ts) waits for this attribute. A file of the user
     // has the value `file`.
     this.#canvas.dataset['demo'] = piece.file ?? 'file';
+    this.#canvas.dataset['scene'] = venue;
   }
 
   /**

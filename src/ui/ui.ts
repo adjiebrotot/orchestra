@@ -6,6 +6,7 @@ import type {
   QualitySetting,
   SheetSetting,
 } from '../app/settings.ts';
+import type { SceneId } from '../scene/venue.ts';
 import type { SectionSize } from '../score/types.ts';
 import { ACCOUNTS } from '../app/accounts.ts';
 import { CLOSE_CREDITS_LABEL, CREDITS_TEXT, licensesUrl } from '../app/credits.ts';
@@ -67,6 +68,8 @@ interface UiActions extends BarActions {
   readonly onFile: (file: File) => void;
   /** A click on the mute or the solo button of a seat. */
   readonly onSeatFlag: (seatIndex: number, flag: SeatFlag) => void;
+  /** A click on a button of the setting "Scene". */
+  readonly onScene: (scene: SceneId) => void;
   /** A click on a button of the setting "Note lights". */
   readonly onNoteLightsSetting: (noteLights: NoteLightsSetting) => void;
   /** A click on a button of the setting "Sheet music". */
@@ -222,6 +225,7 @@ export class Ui {
     });
     this.drawer.addTab('seats', 'Seats', this.seatList.element);
     this.settings = new Settings(
+      actions.onScene,
       actions.onNoteLightsSetting,
       actions.onSheetSetting,
       actions.onSectionSize,

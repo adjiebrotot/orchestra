@@ -52,7 +52,15 @@ import type { CaptureOptions } from './environment.ts';
 import { FREE_LENS, focusOf, freeFocusDistance, freeFocusOf, heroFocusDepth } from './focus.ts';
 import type { Focus, FocusSpot, FocusView } from './focus.ts';
 import { createMaterials } from './geometry.ts';
+import {
+  createChristmasPlaza,
+  setChristmasPlazaFrame,
+  setChristmasPlazaTier,
+} from './christmas-plaza.ts';
 import { createHall, setHallCamera } from './hall.ts';
+import { createIsland, setIslandFrame, setIslandTier } from './island.ts';
+import { DEFAULT_SCENE, venueLookOf } from './venue.ts';
+import type { SceneId, VenueLook } from './venue.ts';
 import { BeamDepth, setBeamFrame } from './beam.ts';
 import { setBodyMapScale } from './body-texture.ts';
 import { letterbox, mixBox, uvRectOf } from './letterbox.ts';
@@ -336,6 +344,10 @@ const AIM_SETTLED = 1e-3;
 interface LayoutView {
   /** The layout of the scene. The solo light reads its players (design 2.4). */
   readonly layout: SceneLayout;
+  /** The venue around the stage (design 4.5). */
+  readonly venue: SceneId;
+  /** The lighting, haze, clear color, and environment of the venue. */
+  readonly look: VenueLook;
   /** The stage side `S`, in meters. */
   readonly stageSide: number;
   /** The heads of the players and the conductor, for the focus of Free mode (design 4.5). */
@@ -387,7 +399,11 @@ interface PendingBuild {
 interface LayoutCapture {
   /** The target that holds the environment texture. */
   target: WebGLRenderTarget;
-  /** The hall of the layout. */
+  /** The venue around the stage. */
+  readonly venue: SceneId;
+  /** The look values of the venue. */
+  readonly look: VenueLook;
+  /** The hall or plaza group of the layout. */
   readonly hall: Group;
   /** The stage side `S`, in meters. */
   readonly stageSide: number;
@@ -498,10 +514,10 @@ export class StageScene {
   readonly #canvas: HTMLCanvasElement;
   readonly #renderer: WebGLRenderer;
   /**
-   * The environment of the reflections (design 4.5), or `null` before the first build. A restored
-   * WebGL context makes it again.
+   * The fallback reflection environment of each venue (design 4.5). A restored WebGL context makes
+   * the active environment again.
    */
-  #environment: WebGLRenderTarget | null = null;
+  readonly #environments = new Map<SceneId, WebGLRenderTarget>();
   /**
    * The PMREM generator of the environment and of the captures. It keeps its materials, so each
    * capture compiles no program again (design 7.2).
@@ -621,24 +637,39 @@ export class StageScene {
    *
    * @param layout The positions of the stage, the players, and the stands.
    * @param models The player models of the score, which the layout and the pose plan share.
+   * @param venue The venue around the stage (design 4.5). The default is {@link DEFAULT_SCENE}.
    * @returns The steps, which return the scene of the layout.
    */
-  *prepareSteps(layout: SceneLayout, models: ModelCache): Steps<PreparedLayout> {
+  *prepareSteps(
+    layout: SceneLayout,
+    models: ModelCache,
+    venue: SceneId = DEFAULT_SCENE,
+  ): Steps<PreparedLayout> {
     this.#discardPending();
     yield* this.#postSteps();
-    this.#environment ??= yield* createEnvironmentSteps(
-      this.#renderer,
-      this.#pmrem,
-      this.#compileTarget,
-    );
-    const environment = this.#environment;
+    const look = venueLookOf(venue);
+    let environment = this.#environments.get(venue);
+    if (!environment) {
+      environment = yield* createEnvironmentSteps(
+        this.#renderer,
+        this.#pmrem,
+        this.#compileTarget,
+        look.environment,
+      );
+      this.#environments.set(venue, environment);
+    }
     const scene = new Scene();
     const pending: PendingBuild = { scene, camera: null, targets: [] };
     this.#pending = pending;
     scene.environment = environment.texture;
     scene.environmentIntensity = ENVIRONMENT.intensity;
     const materials = this.#materials;
-    const hall = createHall(layout.stageSide);
+    const hall =
+      venue === 'christmas-plaza'
+        ? createChristmasPlaza(layout.stageSide, this.#tier)
+        : venue === 'island'
+          ? createIsland(layout.stageSide, this.#tier)
+          : createHall(layout.stageSide);
     scene.add(hall);
     yield;
     const podium = layout.conductor ? layout.podium : null;
@@ -650,7 +681,10 @@ export class StageScene {
     const stageGroup = createStage(layout.stageSide, podium, this.#pool, bakeUniforms, this.#rim);
     scene.add(stageGroup);
     yield;
-    const lights = createLights(layout.stageSide, this.#tier, layout.conductor);
+    const lights = createLights(layout.stageSide, this.#tier, layout.conductor, {
+      palette: look.lights,
+      beamPalette: look.beam,
+    });
     scene.add(lights);
     setRimLights(this.#rim, lights);
     yield;
@@ -684,20 +718,29 @@ export class StageScene {
     yield;
     const stage = stageGroup.children.find((child) => child instanceof Mesh);
     const beam = lights.children.find((child) => child instanceof Group);
+    const transients = hall.children.filter(
+      (child) => child.name === 'snowfall' || child.name === 'island-seabirds',
+    );
     // The bake and the capture render the scene, so its programs compile first.
     yield* this.#compileSteps(scene, camera.camera, players);
     let bake: LayoutBake | null = null;
     if (this.#post && stage) {
       bake = yield* this.#bakeSteps(scene, layout.stageSide, stage, props, bakeUniforms, pending);
     }
+    const captureHidden: Object3D[] = [playerGroup, props, ...transients];
+    if (beam) {
+      captureHidden.push(beam);
+    }
     const capture = this.#post
       ? yield* this.#captureSteps(
           scene,
+          venue,
+          look,
           hall,
           layout.stageSide,
           {
             position: [aim.center[0], CAPTURE.height, aim.center[1]],
-            hidden: beam ? [playerGroup, props, beam] : [playerGroup, props],
+            hidden: captureHidden,
           },
           pending,
         )
@@ -709,6 +752,8 @@ export class StageScene {
       aim,
       view: {
         layout,
+        venue,
+        look,
         stageSide: layout.stageSide,
         spots: focusSpots(layout, models),
         scene,
@@ -739,6 +784,12 @@ export class StageScene {
     view.camera.resize(this.#width, this.#height);
     // A change of the tier during the build changed only the lights of the shown layout.
     setLightsTier(view.lights, this.#tier);
+    if (view.venue === 'christmas-plaza') {
+      setChristmasPlazaTier(view.hall, this.#tier);
+    } else if (view.venue === 'island') {
+      setIslandTier(view.hall, view.stageSide, this.#tier);
+    }
+    this.#renderer.setClearColor(view.look.clearColor, 1);
     this.#pending = null;
     setPoolAim(this.#pool, aim);
     setRimLights(this.#rim, view.lights);
@@ -909,12 +960,14 @@ export class StageScene {
 
   /**
    * Captures the environment of a layout (`captureEnvironmentSteps()`, design 4.5) in steps: the
-   * hall and the lit stage, with no players, no props, and no beam, from above the middle of the
-   * pool of light. During the capture, the reflections use the environment of the renderer, and
-   * the hall shows in full from the point of the capture.
+   * venue and the lit stage, with no players, no props, and no beam, from above the middle of the
+   * pool of light. During the capture, the reflections use the fallback environment of the venue,
+   * and the venue shows in full from the point of the capture.
    *
    * @param scene The scene of the layout.
-   * @param hall The hall of the layout.
+   * @param venue The venue around the stage.
+   * @param look The look values of the venue.
+   * @param hall The hall or plaza group of the layout.
    * @param stageSide The stage side `S`, in meters.
    * @param options The point of the capture and the hidden objects.
    * @param pending The build that frees the target if it does not show, or `null`.
@@ -923,19 +976,61 @@ export class StageScene {
    */
   *#captureSteps(
     scene: Scene,
+    venue: SceneId,
+    look: VenueLook,
     hall: Group,
     stageSide: number,
     options: CaptureOptions,
     pending: PendingBuild | null,
   ): Steps<LayoutCapture> {
-    scene.environment = this.#environment?.texture ?? null;
+    scene.environment = this.#environments.get(venue)?.texture ?? null;
     scene.environmentIntensity = ENVIRONMENT.intensity;
-    setHallCamera(hall, stageSide, new Vector3(...options.position), CAPTURE.size);
+    this.#updateVenue(
+      venue,
+      hall,
+      stageSide,
+      new Vector3(...options.position),
+      90,
+      CAPTURE.size,
+      0,
+      [0, 0],
+    );
     const target = yield* captureEnvironmentSteps(this.#renderer, this.#pmrem, scene, options);
     pending?.targets.push(target);
     scene.environment = target.texture;
     scene.environmentIntensity = CAPTURE.intensity;
-    return { target, hall, stageSide, options };
+    return { target, venue, look, hall, stageSide, options };
+  }
+
+  /**
+   * Updates the active venue group for a camera position and frame time.
+   *
+   * @param venue The venue identifier.
+   * @param hall The hall, plaza, or island group.
+   * @param stageSide The stage side `S`, in meters.
+   * @param camera The camera position.
+   * @param farPlane The active camera far clip distance, in meters.
+   * @param pixels The drawing buffer height, in pixels.
+   * @param timeSec The effect time, in seconds.
+   * @param foot The current aim center of the stage spotlight pool `(x, z)`, in meters.
+   */
+  #updateVenue(
+    venue: SceneId,
+    hall: Group,
+    stageSide: number,
+    camera: Vector3,
+    farPlane: number,
+    pixels: number,
+    timeSec: number,
+    foot: readonly [number, number],
+  ): void {
+    if (venue === 'christmas-plaza') {
+      setChristmasPlazaFrame(hall, stageSide, camera, pixels, timeSec, foot);
+    } else if (venue === 'island') {
+      setIslandFrame(hall, stageSide, camera, farPlane, pixels, timeSec);
+    } else {
+      setHallCamera(hall, stageSide, camera, pixels);
+    }
   }
 
   /**
@@ -1065,6 +1160,11 @@ export class StageScene {
     setBodyMapScale(TIER_SETTINGS[tier].bodyMapScale);
     if (this.#view) {
       setLightsTier(this.#view.lights, tier);
+      if (this.#view.venue === 'christmas-plaza') {
+        setChristmasPlazaTier(this.#view.hall, tier);
+      } else if (this.#view.venue === 'island') {
+        setIslandTier(this.#view.hall, this.#view.stageSide, tier);
+      }
     }
     this.#post?.setTier(tier, this.#compileTarget);
     this.resize(this.#width, this.#height, this.#devicePixelRatio);
@@ -1299,9 +1399,19 @@ export class StageScene {
         timeSec,
         depth: this.#beamDepth,
         foot,
+        strengthScale: view.look.beam.strengthScale,
       });
     }
-    setHallCamera(view.hall, view.stageSide, camera.position, this.#beamDepth.size[1]);
+    this.#updateVenue(
+      view.venue,
+      view.hall,
+      view.stageSide,
+      camera.position,
+      camera.far,
+      this.#beamDepth.size[1],
+      timeSec,
+      foot,
+    );
     if (!depthPass) {
       this.#holdPose(view, poser, shot);
     }
@@ -1444,12 +1554,17 @@ export class StageScene {
    */
   #hazeOf(view: LayoutView): HazeFrame {
     const camera = view.camera.camera;
+    const haze = view.look.haze;
     return {
       depth: this.#beamDepth.texture,
       start: camera.position.distanceTo(aimPoint.fromArray(view.camera.target)),
       stageSide: view.stageSide,
       light: rimLightPlace(view.stageSide),
       floorY: -STAGE_THICKNESS,
+      color: haze.color,
+      density: haze.density,
+      forward: haze.forward,
+      skyFade: haze.skyFade,
     };
   }
 
@@ -1552,8 +1667,10 @@ export class StageScene {
     // The generator of the lost context holds no valid target, so a new one makes the maps.
     this.#pmrem.dispose();
     this.#pmrem = new PMREMGenerator(this.#renderer);
-    this.#environment?.dispose();
-    this.#environment = null;
+    for (const target of this.#environments.values()) {
+      target.dispose();
+    }
+    this.#environments.clear();
     const view = this.#view;
     if (!view) {
       return undefined;
@@ -1563,8 +1680,9 @@ export class StageScene {
       this.#renderer,
       this.#pmrem,
       this.#compileTarget,
+      view.look.environment,
     );
-    this.#environment = environment;
+    this.#environments.set(view.venue, environment);
     view.scene.environment = environment.texture;
     const bake = view.bake;
     if (bake) {
@@ -1584,6 +1702,8 @@ export class StageScene {
       capture.target.dispose();
       const { target } = yield* this.#captureSteps(
         view.scene,
+        capture.venue,
+        capture.look,
         capture.hall,
         capture.stageSide,
         capture.options,
