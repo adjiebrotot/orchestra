@@ -50,6 +50,7 @@ from build_lib import (
     lower_lids,
     nose_trim,
     part_roots,
+    raise_key,
     region_colors,
     relax,
     set_body_points,
@@ -178,6 +179,7 @@ def main():
     lower_lids(body, corner_lid_frames)
     sphere_lids(body)
     belly_key(body, rig)
+    raise_key(body, rig)
 
     facts(rig)
     body.name, rig.name = 'rabbit', 'rabbit_rig'

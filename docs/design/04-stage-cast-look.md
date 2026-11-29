@@ -740,7 +740,10 @@ smaller past the wrist in each axis (the point edit `paw`, `assets/models/rabbit
 in the app. The left paw turns about the forearm by whole ring steps, and the right paw keeps
 the turn of the source. Reason: with the turn of the source, the lift turned the left paw the long
 way (5.2), and a turn of the forearm rings in place of the paw turn twisted the forearm far in one
-pose. The arm now reaches 0.363 m (1.19 H). Its violin
+pose. A corrective shape of the bent left elbow (`raise` of its chain, with `keep`) holds the
+skin of the inner elbow out at the rest grip. Reason: at that bend of 106°, the skin collapsed
+toward the arm line with no triangle turned over, and it showed as a dent. The shape has no
+weight at the play. The arm now reaches 0.363 m (1.19 H). Its violin
 is 0.75 of the
 violin of the app (4.6, `violinScale`). The Tripo bear (`assets/models/bear/tripo-hand/`) is the
 body of the conductor, by the rules of the badger. The source FBX is the target of its look: it

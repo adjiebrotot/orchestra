@@ -83,8 +83,8 @@ below). The arms have no cut and no split from the trunk. The legs keep the leng
 
 | Item | Value |
 |---|---|
-| Size | 418,629 bytes |
-| SHA-256 | `8410d72a13bc7187d96f718a488d847a1e61d23ce88a0ec4f17867db60a1c318` |
+| Size | 420,707 bytes |
+| SHA-256 | `c466276f4c1302c10d04664572dce0232544d3f82837b92d07fcb81c867e5fa7` |
 | Origin | Made in Blender 5.2 from `tripo-p2/rabbit.fbx` |
 | License | CC BY-NC 4.0, as the FBX file |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the rabbit faces -y, and +x is its left side. No object has a transform |
@@ -99,8 +99,8 @@ FBX file.
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/rabbit.rig.glb` | 1,180,232 bytes | `722420a9ee71711223b0b4778ea66226f8f91eaf4fe8eaec5e9a0510dc9de452` |
-| `tripo-hand/rabbit.rig.json` | 13,057 bytes | `2145630d91600f23036c312a7044a12636cecd56beae73e9f9a324d6e3cef55e` |
+| `tripo-hand/rabbit.rig.glb` | 1,305,860 bytes | `4e4c62aeca8ded52e9fc347e99986c6e34bacf981bff6efd2d8352237947f3d2` |
+| `tripo-hand/rabbit.rig.json` | 13,295 bytes | `d46521674d04cb4fa9b6242da511505e9418afce6fb6c43f2c0ad9107d36e45e` |
 
 The chain of the body is in `tools/blender/hand/rabbit/` (`build.py`, `make_config.py`,
 `params.json`, `base-config.json`, `redits.py`, `edge_rings.py`), and `pnpm hand-chain rabbit`
@@ -206,6 +206,18 @@ The weights, in the order of the work, in the rest pose:
    share to `head` (620 ear, 8 base, and 351 head rows).
 
 The trunk, the neck, the head, the hips, the legs, and the tail keep the automatic weights.
+
+**Elbow.** At the rest grip, the left elbow bends 106°, and the skin of the inner elbow lost up to
+56 % of its bind distance from the arm line, with no triangle turned over. It showed as a dent
+between the upper arm and the forearm. A wider elbow helper band (x 0.1043 to 0.19) made a thin
+waist at the elbow, so the weights stay. A corrective shape `arm_raise_L` of the bent elbow (the
+entry `raise` of `params.json`, `bone` `forearm`) moves each vertex of the upper arm, the elbow,
+and the forearm out from the arm line until it keeps 1.05 of its bind distance (`keep` of the
+entry, `keep_volume()` of `build_lib.py`). The moves spread over the neighbors in 6 grow passes
+and 1 plain pass, and each move stops at 0.025 units: 193 vertices move, at most 1.5 cm in the
+pose. The pose of the entry is the rest pose of the violinist, from `pnpm pose-preview
+violinist`. The shape has its full weight within 12° of the rest bend and none from 40°, so it
+has 0.7 of its weight at the middle of the lift and none at the play (44° from the rest bend).
 
 **Scale.** The scale of the whole body is 1.470069 m for each unit (`metersPerUnit` of
 `params.json`): the eyes of the seated rabbit are then at the height of the eyes of the third
