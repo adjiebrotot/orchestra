@@ -30,6 +30,7 @@ export const SCENE_OPTIONS = [
   { value: 'hall', label: 'Concert hall' },
   { value: 'christmas-plaza', label: 'Plaza' },
   { value: 'christmas-town', label: 'Town' },
+  { value: 'sunny-island', label: 'Island' },
 ] as const satisfies readonly SettingOption<SceneId>[];
 
 /** The buttons of the setting "Section size", in order (design 2.8, 3.8). */
@@ -81,7 +82,7 @@ export const SHEET_OPTIONS = [
 /** The dim line below each setting, which explains its values (design 2.8). */
 export const SETTING_HELP = {
   scene:
-    'The place around the stage. Plaza puts the orchestra in a snowy Nordic town square at night. Town puts it in the Christmas market of an old Nordic town, under a great lit tree.',
+    'The place around the stage. Plaza puts the orchestra in a snowy Nordic town square at night. Town puts it in the Christmas market of an old Nordic town, under a great lit tree. Island puts it on the beach of a tropical island on a sunny day.',
   noteLights:
     'Shows the notes of each seat as lights at the bottom of the page. Each family of instruments has its color.',
   sheet: 'Shows the score of the music above the bar.',
