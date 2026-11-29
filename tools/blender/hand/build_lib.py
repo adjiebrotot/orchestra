@@ -1519,6 +1519,66 @@ def untangle(bind, posed, linear, corners, free, rule):
     return X
 
 
+def keep_volume(bind_points, posed, bind, posed_worlds, rig, side, share, corners, keep):
+    """Moves the posed vertices of a bent elbow back out, so that each one keeps at least the share
+    keep['share'] of its bind distance from the arm line (the upper arm and the forearm of the
+    side, the nearest point of the two bone lines). A vertex that is nearer moves out from its
+    nearest point. The moves take keep['passes'] = [grow, plain] passes of a mean with the neighbors
+    of the triangles, so that the crease does not show a step: a grow pass lifts only a vertex whose
+    mean move is longer, so the peak stays, and a plain pass sets each mean. Then the share of the
+    vertex in the region
+    (`share`, 0 to 1), and each move is clipped to keep['clip'] units. The skin of the inner elbow of
+    the Tripo rabbit lost up to 40 % of its bind distance at the rest bend of 106°, with no
+    triangle turned over (assets/models/rabbit/README.md, "Elbow")."""
+
+    def lines(worlds):
+        out = []
+        for part in ('upper_arm', 'forearm'):
+            name = f'{part}_{side}'
+            m = worlds[name]
+            head = m[:3, 3]
+            out.append((head, head + m[:3, 1] / np.linalg.norm(m[:3, 1]) * rig.data.bones[name].length))
+        return out
+
+    def nearest(X, segments):
+        best = np.full(len(X), np.inf)
+        foot = np.zeros_like(X)
+        for a, b in segments:
+            u = b - a
+            t = np.clip(((X - a) @ u) / (u @ u), 0, 1)
+            p = a + t[:, None] * u
+            d = np.linalg.norm(X - p, axis=1)
+            closer = d < best
+            best[closer], foot[closer] = d[closer], p[closer]
+        return best, foot
+
+    bind_d, _ = nearest(bind_points, lines(bind))
+    posed_d, foot = nearest(posed, lines(posed_worlds))
+    need = np.clip(keep['share'] * bind_d - posed_d, 0, None) * (share > 0)
+    out = (posed - foot) / np.maximum(posed_d, 1e-9)[:, None]
+    move = need[:, None] * out
+    edges = np.concatenate([corners[:, [0, 1]], corners[:, [1, 2]], corners[:, [2, 0]]])
+    edges = np.unique(np.sort(edges, axis=1), axis=0)
+    count = np.bincount(edges.ravel(), minlength=len(posed)).astype(float)
+    grow, plain = keep['passes']
+    for k in range(grow + plain):
+        total = np.zeros_like(move)
+        np.add.at(total, edges[:, 0], move[edges[:, 1]])
+        np.add.at(total, edges[:, 1], move[edges[:, 0]])
+        mean = 0.5 * move + 0.5 * total / np.maximum(count, 1)[:, None]
+        if k < grow:
+            # A grow pass lifts only the vertices whose mean is longer, so the peak stays.
+            longer = np.linalg.norm(mean, axis=1) > np.linalg.norm(move, axis=1)
+            move[longer] = mean[longer]
+        else:
+            move = mean
+    move *= share[:, None]
+    n = np.linalg.norm(move, axis=1)
+    over = n > keep['clip']
+    move[over] *= (keep['clip'] / n[over])[:, None]
+    return posed + move
+
+
 #: The roots of the names of the clavicle and the arm bones of a side, for `raise_key()`.
 ARM_ROOTS = ('clavicle', 'upper_arm', 'forearm', 'elbow', 'wrist', 'hand', 'fingers', 'digit')
 
@@ -1615,7 +1675,14 @@ def raise_key(body, rig):
             low = rule.get('clipLow', 0.0)
             share = np.clip(w[:, arm].sum(axis=1) / rule['clipShare'], 0, 1)
             limit = low + (rule['clip'] - low) * share
-        X = untangle(bind_points, posed, linear, corners, free, dict(rule, clip=limit))
+        start = posed
+        if 'keep' in rule:
+            region_share = np.clip(w[:, arm].sum(axis=1), 0, 1)
+            start = keep_volume(
+                bind_points, posed, bind, posed_worlds, rig, side, region_share, corners, rule['keep']
+            )
+            limit = np.maximum(limit, rule['keep']['clip'])
+        X = untangle(bind_points, start, linear, corners, free, dict(rule, clip=limit))
         first, after = (
             f[free[corners[f]].any(axis=1)]
             for f in (fold_triangles(bind_points, p, linear, corners) for p in (posed, X))
@@ -1648,8 +1715,8 @@ def raise_key(body, rig):
             'fade': [float(x) for x in rule['fade']],
             **({'bone': rule['bone']} if rule.get('bone') else {}),
         }
-        posed_move = np.linalg.norm((X - posed)[ids], axis=1)
-        bind_move = np.linalg.norm(in_bind, axis=1)
+        posed_move = np.linalg.norm((X - posed)[ids], axis=1) if len(ids) else np.zeros(1)
+        bind_move = np.linalg.norm(in_bind, axis=1) if len(ids) else np.zeros(1)
         log(
             f'{name}: {len(first)} triangles of the side turn over in the pose, {len(after)} after '
             f'the untangle; {len(ids)} vertices move, in the pose at most {posed_move.max() * cm:.2f} '

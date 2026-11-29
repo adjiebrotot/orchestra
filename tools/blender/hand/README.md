@@ -82,7 +82,7 @@ upper arm. `region` names the roots of the bone names of the side whose weight l
 for example `["hand", "fingers"]` for a key of the paw alone. With no `region`, the step uses
 `ARM_ROOTS`: the clavicle and all bones of the arm.
 
-Four more keys of a `raise` entry are optional, and each one is off when the entry does not give
+Five more keys of a `raise` entry are optional, and each one is off when the entry does not give
 it:
 
 | Key | Job |
@@ -90,6 +90,7 @@ it:
 | `stack` | True: the fit starts from the skin with the keys before it of the same side at their weights at its turn, because the app adds the shapes. A key of a bone compares the upper arm of its `pose` with a key of the upper arm |
 | `clipShare`, `clipLow` | The move limit of a vertex goes from `clipLow` (units, 0 when not given) at no share of the region to `clip` at the share `clipShare` and more, so that the move fades out toward the other side |
 | `minMove` | Drops each move of the pose up to that length (units), so that the key holds fewer vertices and the mesh stays in its budget |
+| `keep` | `{share, passes: [grow, plain], clip}`: before the untangle, each vertex of the region moves out from the arm line of the side (the upper arm and the forearm) until it keeps `share` of its bind distance (`keep_volume()`). For a skin that collapses with no triangle turned over, such as the inner elbow of the rabbit at its rest grip |
 
 The hippo chain has one more step, `mesh_edits()` of `hippo/build.py`: the edge edits of
 `meshEdits` of the params. It runs after the weights and before the lids and the shape keys, so

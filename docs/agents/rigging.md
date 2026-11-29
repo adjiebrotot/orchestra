@@ -263,6 +263,8 @@ Design 4.4 gives the rule and the reason of each config key.
   elbow folds of an 80° to 100° bend: a shape of the bent elbow (`bone` `forearm`, `stack`, a
   `region` with no clavicle) fixed them. Put the other upper arm into `pose`, else the fit moves
   the chest of the other side.
+- Put the turn of the bone of a shape into `pose` too. For a collapse with no turned triangle,
+  such as the rest elbow of the rabbit, give the shape `keep`.
 - A grip far in front of a deep chest turns the shoulder past any shape. Turn the shoulder bone
   forward with the arm (`reachL`).
 - A wind paw can open while its upper arm stays near the hold, and a shape of the upper arm then
