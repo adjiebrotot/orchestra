@@ -37,7 +37,8 @@ This module of `AGENTS.md` gives the rules of the TypeScript code and its style.
 - **Format.** oxfmt formats TypeScript with `.oxfmtrc.json`: a print width of 100, 2 spaces,
   semicolons, and single quotes. CI checks the format. It checks `tools/` with its subfolders,
   except the plugin code of `tools/oxlint/`. Format a Python script of `tools/` with
-  `uvx ruff format --line-length 100 --config "format.quote-style='single'" <file>`. Do not run
+  `uvx ruff format <file>`, and lint it with `uvx ruff check <file>`. `ruff.toml` holds the
+  options. Do not run
   oxfmt on a Markdown file: it reflows the tables and the lines of the whole file.
 - **Blank lines.** Put one empty line between top-level declarations. Use blank lines or
   separate files for structure, with no banner comments and no divider comments.

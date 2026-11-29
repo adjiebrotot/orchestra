@@ -1,0 +1,7 @@
+# The format and the lint of the Python scripts of tools/ (docs/agents/code.md).
+line-length = 100
+# The Python of Blender 5 and of the system.
+target-version = "py313"
+
+[format]
+quote-style = "single"
