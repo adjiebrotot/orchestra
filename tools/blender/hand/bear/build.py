@@ -37,13 +37,13 @@ from build_lib import (
     ball_eyes,
     band_uvs,
     belly_key,
-    blend_share,
     body_points,
     build_rig,
     color_map,
     corner_lid_frames,
     drop_small,
     ear_rows,
+    exact_rows,
     facts,
     fold_relax,
     line_tail_rows,
@@ -207,67 +207,6 @@ def arm_place(p, ua, fh, hh):
     return abs((fh + ((p - fh) @ f) / (f @ f) * f)[0])
 
 
-def exact_rows(body, rig, head_ids, arm_row):
-    """The exact rows of exact_rows() of build_lib.py. With rows.axial ([a, b]) of the params, the
-    place of an arm vertex in the control rows fades from its |x| to its arm place (arm_place())
-    by a smoothstep from a to b of |x|."""
-    R = P['rows']
-    me = body.data
-    S = body_points(me)
-    count = {'arm': 0, 'wrist': 0, 'paw': 0}
-    W, K = R['wrist'], R['knuckle']
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        bone = lambda n, side=side: (
-            np.array(rig.data.bones[f'{n}_{side}'].head_local) @ sa.TO_BODY.T
-        )
-        ua, fh, hh, gh = bone('upper_arm'), bone('forearm'), bone('hand'), bone('fingers')
-        axis = (hh - fh) / np.linalg.norm(hh - fh)
-        line = (hh - ua) / np.linalg.norm(hh - ua)
-        elbow_x, wrist_x = sign * fh[0], sign * hh[0]
-        knuckle_d = (gh - hh) @ axis
-        Rx = dict(
-            R,
-            shoulder=sign * ua[0],
-            elbow=elbow_x,
-            wrist=wrist_x,
-            control=[[x, c, e, 0.0] for x, c, e in R['control']],
-        )
-        for i, p in enumerate(S):
-            if i in head_ids or sign * p[0] < R['start'] or p[1] > ua[1] + 0.07:
-                continue
-            v = p - ua
-            if np.linalg.norm(v - (v @ line) * line) > R['reach']:
-                continue
-            d = (p - hh) @ axis
-            x = sign * p[0]
-            if R.get('axial'):
-                # The place fades in from |x| (the shoulder, where the clavicle shares hold the arm
-                # root in the trunk) to the arm place (the elbow).
-                k = float(ce.smoothstep(R['axial'][0], R['axial'][1], x))
-                x = (1 - k) * x + k * arm_place(p, ua, fh, hh)
-            base = arm_row(min(x, wrist_x - 1e-4), Rx)
-            b = blend_share(d, W['start'], W['band'], W['count'])
-            if b <= 0:
-                row, kind = base, 'arm'
-            elif b <= 0.5:
-                row = {n: w * (1 - 2 * b) for n, w in base.items()}
-                row['wrist'] = row.get('wrist', 0.0) + 2 * b
-                kind = 'wrist'
-            else:
-                row, kind = {'wrist': 2 * (1 - b), 'hand': 2 * b - 1}, 'paw'
-            f = blend_share(d - knuckle_d, K['start'], K['band'], K['count'])
-            if f > 0 and 'hand' in row:
-                h = row.pop('hand')
-                row['hand'] = h * (1 - f)
-                row['fingers'] = h * f
-            row = {n: w for n, w in row.items() if w > 1e-6}
-            sa.set_weight_row(body, i, {f'{n}_{side}': w for n, w in row.items()})
-            count[kind] += 1
-    for i in head_ids:
-        sa.set_weight_row(body, i, {'head': 1.0})
-    log('exact rows:', count, 'head rows', len(head_ids), 'axial' if R.get('axial') else '')
-
-
 def throat_rows(body):
     """Throat rows (throatRows of the params): bone heat gives the skin under the muzzle small shares
     of the clavicles and the ears, so that skin stays behind in a large turn of the head, and its
@@ -399,7 +338,7 @@ def main():
     head_ids = sorted(gloss | set(loose_vertices(body.data)) | set(eyes))
     auto_weights(body, rig, set(head_ids))
     paw_size(body)
-    exact_rows(body, rig, set(head_ids), arm_row)
+    exact_rows(body, rig, set(head_ids), arm_row, place=arm_place)
     if P.get('tailRows'):
         line_tail_rows(body, rig, tail_line)
     if 'tailRule' in P:

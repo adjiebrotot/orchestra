@@ -26,7 +26,7 @@ import redits as ce
 import rings
 import tail as tl
 from body_armature import part_roots
-from redits_lib import arm_source_x
+from redits_lib import arm_source_x, smoothstep
 from redits_lib import rotation as rot
 
 P = mc.P
@@ -2755,12 +2755,13 @@ def subdivide(body, limb_loops, poles=False):
     me.update()
 
 
-def exact_rows(body, rig, head_ids, arm_row):
+def exact_rows(body, rig, head_ids, arm_row, skip_parts=None, source_start=False, place=None):
     """The exact rows of the arms and the paws, and {head 1} for the loose parts and the gloss
-    nose. An arm vertex is a vertex of a side with |x| from rows.start, y below the shoulder joint plus 0.07, and a
-    distance below rows.reach from the line of the rest arm (from the head of upper_arm to the
-    head of hand). Its place is its x on the upper arm and the forearm, and the wrist place plus
-    its distance d along the rest forearm axis past the head of hand on the paw.
+    nose. An arm vertex is a vertex of a side with |x| from rows.start, y below the shoulder joint
+    plus rows.above (0.07), and a distance below rows.reach from the line of the rest arm (from the
+    head of upper_arm to the head of hand). Its place is its x on the upper arm and the forearm,
+    and the wrist place plus its distance d along the rest forearm axis past the head of hand on
+    the paw.
 
     - Arm: {clavicle c, elbow e, the roll segments of the part the rest}, with c and e linear
       between the control rows (rows.control: x, clavicle, elbow helper).
@@ -2768,15 +2769,26 @@ def exact_rows(body, rig, head_ids, arm_row):
       rows.wrist.count equal steps, one in each band of rows.wrist.band from d = rows.wrist.start
       (the cat and the bear of round 12: one short step takes the whole bend and folds the palm).
       A row with b of 0.5 or less is {wrist 2b, the forearm row the rest}; above 0.5 it is
-      {wrist 2 (1 - b), hand 2b - 1}.
+      {wrist 2 (1 - b), hand 2b - 1}. rows.wristBySide gives the wrist bands of each side.
     - Knuckles: from d = rows.knuckle.start past the head of fingers, the hand share of each row
       splits into hand and fingers by the fingers share f, which grows in rows.knuckle.count steps
-      of rows.knuckle.band."""
+      of rows.knuckle.band.
+
+    The paw past the wrist can take its own reach (rows.handReach), and rows.reachByX gives the
+    reach by the x of the source (arm_source_x()). A vertex that the automatic weights give more
+    than 0.5 to the bones of `skip_parts` takes no arm row, such as the ears or the jowls that hang
+    near a shoulder. With `source_start`, the test of rows.start reads the x of the source. With
+    rows.axial ([a, b]), the place of a vertex fades from its |x| to `place(p, ua, fh, hh)` by a
+    smoothstep from a to b of |x|."""
     R = P['rows']
     me = body.data
     S = body_points(me)
     count = {'arm': 0, 'wrist': 0, 'paw': 0}
     W, K = R['wrist'], R['knuckle']
+    skipped = None
+    if skip_parts:
+        skipped = weights_of(body, skip_parts) > 0.5
+        count['ear'] = 0
     for side, sign in (('L', 1.0), ('R', -1.0)):
         bone = lambda n, side=side: (
             np.array(rig.data.bones[f'{n}_{side}'].head_local) @ sa.TO_BODY.T
@@ -2786,25 +2798,37 @@ def exact_rows(body, rig, head_ids, arm_row):
         line = (hh - ua) / np.linalg.norm(hh - ua)
         elbow_x, wrist_x = sign * fh[0], sign * hh[0]
         knuckle_d = (gh - hh) @ axis
-        Rx = dict(
-            R,
-            shoulder=sign * ua[0],
-            elbow=elbow_x,
-            wrist=wrist_x,
-            control=[[x, c, e, 0.0] for x, c, e in R['control']],
-        )
+        Rx = {
+            **R,
+            'shoulder': sign * ua[0],
+            'elbow': elbow_x,
+            'wrist': wrist_x,
+            'control': [[x, c, e, 0.0] for x, c, e in R['control']],
+        }
+        Ws = R.get('wristBySide', {}).get(side, W)
         for i, p in enumerate(S):
-            if i in head_ids or sign * p[0] < R['start'] or p[1] > ua[1] + R.get('above', 0.07):
+            start_x = arm_source_x(sign * p[0], P) if source_start else sign * p[0]
+            if i in head_ids or start_x < R['start'] or p[1] > ua[1] + R.get('above', 0.07):
+                continue
+            if skipped is not None and skipped[i]:
+                count['ear'] += 1
                 continue
             v = p - ua
-            # The paw past the wrist can take its own reach (handReach).
             reach = R['reach'] if sign * p[0] < wrist_x else R.get('handReach', R['reach'])
+            if 'reachByX' in R:
+                tab = np.array(R['reachByX'])
+                reach = float(np.interp(float(arm_source_x(sign * p[0], P)), tab[:, 0], tab[:, 1]))
             if np.linalg.norm(v - (v @ line) * line) > reach:
                 continue
             d = (p - hh) @ axis
             x = sign * p[0]
+            if R.get('axial'):
+                # The place fades in from |x| (the shoulder, where the clavicle shares hold the arm
+                # root in the trunk) to the arm place (the elbow).
+                k = float(smoothstep(R['axial'][0], R['axial'][1], x))
+                x = (1 - k) * x + k * place(p, ua, fh, hh)
             base = arm_row(min(x, wrist_x - 1e-4), Rx)
-            b = blend_share(d, W['start'], W['band'], W['count'])
+            b = blend_share(d, Ws['start'], Ws['band'], Ws['count'])
             if b <= 0:
                 row, kind = base, 'arm'
             elif b <= 0.5:
@@ -2823,4 +2847,4 @@ def exact_rows(body, rig, head_ids, arm_row):
             count[kind] += 1
     for i in head_ids:
         sa.set_weight_row(body, i, {'head': 1.0})
-    log('exact rows:', count, 'head rows', len(head_ids))
+    log('exact rows:', count, 'head rows', len(head_ids), *(['axial'] if R.get('axial') else []))
