@@ -141,7 +141,7 @@ def unit(v):
     return v / np.linalg.norm(v)
 
 
-def smoothstep(x, low, high):
+def smoothstep_x(x, low, high):
     """Gives 0 below `low`, 1 above `high`, and a smooth ramp between them, for arrays."""
     t = np.clip((np.asarray(x, float) - low) / (high - low), 0.0, 1.0)
     return t * t * (3 - 2 * t)
@@ -318,7 +318,7 @@ def tone(colors, main_bone, rule):
     keep = [BONES.index(b) for b in BONES if b.rsplit('_', 1)[0] in rule['keep']]
     chroma = np.hypot(lab[:, 1], lab[:, 2])
     share = ((chroma <= rule['chroma']) & ~np.isin(main_bone, keep)) * (
-        1.0 - smoothstep(lab[:, 0], *rule['light'])
+        1.0 - smoothstep_x(lab[:, 0], *rule['light'])
     )
     for k in range(3):
         lab[:, k] += share * np.interp(lab[:, 0], points[:, 0], points[:, k + 1])
@@ -959,7 +959,7 @@ def split_shapes(moves, weights, bind):
     for side in 'LR':
         for name in arm_bones(side):
             arm |= weights[:, BONES.index(name)] > 0
-    side = smoothstep(bind[:, 0], -0.02, 0.02)
+    side = smoothstep_x(bind[:, 0], -0.02, 0.02)
     out = {}
     for kind, mask in (('arm_down', arm), ('legs_straight', ~arm)):
         part = moves * mask[:, None]

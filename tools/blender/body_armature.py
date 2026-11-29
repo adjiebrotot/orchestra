@@ -226,6 +226,26 @@ def fix_rolls(rig):
     bpy.ops.object.mode_set(mode='OBJECT')
 
 
+def part_roots(me):
+    """The root of the connected part of each vertex."""
+    n = len(me.vertices)
+    edges = np.empty(len(me.edges) * 2, int)
+    me.edges.foreach_get('vertices', edges)
+    par = np.arange(n)
+
+    def find(i):
+        while par[i] != i:
+            par[i] = par[par[i]]
+            i = par[i]
+        return i
+
+    for a, b in edges.reshape(-1, 2):
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            par[max(ra, rb)] = min(ra, rb)
+    return np.array([find(i) for i in range(n)])
+
+
 def set_weight_row(ob, index, row):
     """Replaces all weights of the vertex `index` of the mesh `ob` with `row` ({bone: weight}):
     the `INFLUENCES` largest weights, normalized to a sum of 1. The groups of other bones lose the

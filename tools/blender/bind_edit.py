@@ -237,7 +237,7 @@ def sharp_edges(points, corners, keep, limit=50.0):
     return sorted(rows, key=lambda r: -r[0])
 
 
-def _smoothstep(x, a, b):
+def smoothstep_x(x, a, b):
     """Gives 0 below a, 1 above b, and the smooth step 3t^2 - 2t^3 between them."""
     t = np.clip((np.asarray(x, float) - a) / (b - a), 0.0, 1.0)
     return t * t * (3.0 - 2.0 * t)
@@ -325,10 +325,10 @@ def sit_move(body, rig, rule):
             near = low_points[np.hypot(low_points[:, 0] - p[0], low_points[:, 1] - p[1]) <= radius]
         bottom = float(near[:, 2].min()) if len(near) else float(p[2])
         gap = bottom - plane
-        drop = min(gap, most) * _smoothstep(p[1], hip_y - ramp, hip_y)
+        drop = min(gap, most) * smoothstep_x(p[1], hip_y - ramp, hip_y)
         if gap > 0:
-            drop *= 1.0 - _smoothstep(p[1], back - 2 * end, back - end)
-        drop *= (1.0 - _smoothstep(p[2] - bottom, 0.0, band)) * (1.0 - free[i])
+            drop *= 1.0 - smoothstep_x(p[1], back - 2 * end, back - end)
+        drop *= (1.0 - smoothstep_x(p[2] - bottom, 0.0, band)) * (1.0 - free[i])
         move[i, 2] = -drop
     after = points + move
     facts = {

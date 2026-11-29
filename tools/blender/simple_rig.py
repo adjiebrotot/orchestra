@@ -52,7 +52,7 @@ SMOOTH_PASSES, SMOOTH_SHARE = 3, 0.5
 SMALLEST = 1e-3
 
 
-def smoothstep(x, low, high):
+def smoothstep_x(x, low, high):
     """Gives 0 below `low`, 1 above `high`, and a smooth step between them."""
     t = np.clip((np.asarray(x, float) - low) / (high - low), 0.0, 1.0)
     return t * t * (3 - 2 * t)
@@ -86,7 +86,7 @@ def limb_moves(points, config):
         shoulder, along, length = arm_axis(config, sign)
         t = (points - shoulder) @ along
         r = np.linalg.norm(points - shoulder - np.outer(t, along), axis=1)
-        share = smoothstep(t, 0.0, rule['armRoot']) * (1 - smoothstep(r, *rule['armRadius']))
+        share = smoothstep_x(t, 0.0, rule['armRoot']) * (1 - smoothstep_x(r, *rule['armRadius']))
         out += np.outer((rule['arm'] - 1) * np.clip(t, 0.0, length) * share, along)
 
     ankle = config['joints']['foot_L']['head'][1]
@@ -95,9 +95,9 @@ def limb_moves(points, config):
     knee = config['joints']['shin_L']['head'][1]
     shin, thigh = rule['leg'] if isinstance(rule['leg'], list) else (rule['leg'], rule['leg'])
     grid = np.linspace(-0.1, 1.5, 3201)
-    factor = shin + (thigh - shin) * smoothstep(grid, knee - ramp, knee + ramp)
-    rate = (factor - 1) * smoothstep(grid, ankle - ramp, ankle + ramp)
-    rate *= 1 - smoothstep(grid, hip - ramp, hip + ramp)
+    factor = shin + (thigh - shin) * smoothstep_x(grid, knee - ramp, knee + ramp)
+    rate = (factor - 1) * smoothstep_x(grid, ankle - ramp, ankle + ramp)
+    rate *= 1 - smoothstep_x(grid, hip - ramp, hip + ramp)
     rise = np.concatenate([[0.0], np.cumsum((rate[1:] + rate[:-1]) / 2 * np.diff(grid))])
     out[:, 1] += np.interp(points[:, 1], grid, rise)
     return out
@@ -311,22 +311,7 @@ def join_source_quads(body):
 
 def loose_parts(body):
     """Gives the vertices of each loose part of the mesh other than the largest part."""
-    me = body.data
-    edges = np.empty(len(me.edges) * 2, int)
-    me.edges.foreach_get('vertices', edges)
-    part = np.arange(len(me.vertices))
-
-    def find(i):
-        while part[i] != i:
-            part[i] = part[part[i]]
-            i = part[i]
-        return i
-
-    for a, b in edges.reshape(-1, 2):
-        ra, rb = find(a), find(b)
-        if ra != rb:
-            part[max(ra, rb)] = min(ra, rb)
-    roots = np.array([find(i) for i in range(len(part))])
+    roots = sa.part_roots(body.data)
     largest = np.bincount(roots).argmax()
     return np.nonzero(roots != largest)[0].tolist()
 

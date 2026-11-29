@@ -25,7 +25,9 @@ import make_config as mc
 import redits as ce
 import rings
 import tail as tl
+from body_armature import part_roots
 from redits_lib import arm_source_x
+from redits_lib import rotation as rot
 
 P = mc.P
 ROOT = mc.ROOT
@@ -54,26 +56,6 @@ def body_points(me):
 def set_body_points(me, S):
     me.vertices.foreach_set('co', (S @ sa.TO_BODY).ravel())
     me.update()
-
-
-def part_roots(me):
-    """The root of the connected part of each vertex."""
-    n = len(me.vertices)
-    edges = np.empty(len(me.edges) * 2, int)
-    me.edges.foreach_get('vertices', edges)
-    par = np.arange(n)
-
-    def find(i):
-        while par[i] != i:
-            par[i] = par[par[i]]
-            i = par[i]
-        return i
-
-    for a, b in edges.reshape(-1, 2):
-        ra, rb = find(a), find(b)
-        if ra != rb:
-            par[max(ra, rb)] = min(ra, rb)
-    return np.array([find(i) for i in range(n)])
 
 
 def segments(x, part, R):
@@ -118,12 +100,6 @@ def set_face_srgb(me, faces, srgb):
         data = me.attributes[name].data
         for f in faces:
             data[f].color = (*lin, 1.0)
-
-
-def rot(axis, angle):
-    a = np.asarray(axis, float) / np.linalg.norm(axis)
-    K = np.array([[0, -a[2], a[1]], [a[2], 0, -a[0]], [-a[1], a[0], 0]])
-    return np.eye(3) + np.sin(angle) * K + (1 - np.cos(angle)) * K @ K
 
 
 def nose_trim(body):
