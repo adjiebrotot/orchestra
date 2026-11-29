@@ -5,7 +5,7 @@ import { boneIndex } from '../models/rig.ts';
 import { DIGITS } from '../models/body-format.ts';
 import { X_AXIS, Y_AXIS, Z_AXIS } from './axes.ts';
 import { lastAtOrBefore } from './blend.ts';
-import { poseBowed } from './bowed.ts';
+import { instrumentWeight, poseBowed } from './bowed.ts';
 import { END_BOW, TURN_STEPS, createEndMotion, stepsLegs, transportEndMotion } from './end-bow.ts';
 import type { EndMotion } from './end-bow.ts';
 import { createIdleState, idleAt } from './idle.ts';
@@ -993,8 +993,8 @@ function poseBowedAnimal(
   body.lean = hold.lean * trunk;
   // A violinist rests the jaw on the chin rest while it plays (`BowedHold.headDrop`). A hold can
   // lift the head at rest (`BowedHold.restHeadLift`). The head of a carried instrument moves with
-  // the instrument, and a free head leads with the trunk.
-  const head = floor ? trunk : held;
+  // the instrument, which leads the bow, and a free head leads with the trunk.
+  const head = floor ? trunk : instrumentWeight(hold, held);
   body.lift = -hold.headDrop * head + (hold.restHeadLift ?? 0) * (1 - head);
   body.headTurn = hold.headTurn * head;
   // The violin and the viola lie under the chin while they play, so the head follows the chest. A

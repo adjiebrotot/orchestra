@@ -961,6 +961,44 @@ const MOVE_LIFT = 0.1;
  */
 const MOVE_LIFT_SPAN = 0.1;
 
+/**
+ * The order of the arms in the move of a carried violin or viola (design 5.2). The instrument arm
+ * takes the weight of the playing pose up to `leadUntil`, and the bow arm takes it from `bowFrom`,
+ * each with a smoothstep. Thus in a lift the instrument comes up first and the bow follows, as a
+ * real violinist brings the bow only to an instrument under the jaw. A lowering takes the reverse
+ * order: the bow goes to the thigh first, then the instrument goes to the lap.
+ */
+const CARRY_STAGGER = {
+  /** The weight of the playing pose at which the instrument arm arrives. */
+  leadUntil: 0.7,
+  /** The weight of the playing pose at which the bow arm starts. */
+  bowFrom: 0.3,
+} as const;
+
+/**
+ * Tells if the left paw carries the instrument from the lap in the lift and the lowering: the
+ * violin and the viola ({@link carryLift}).
+ *
+ * @param hold The hold of the player.
+ * @returns True for a carried instrument.
+ */
+function carriedFromLap(hold: BowedHold): boolean {
+  return hold.restPawTurnL !== null && hold.rest !== null;
+}
+
+/**
+ * Gives the weight of the instrument arm in a move (design 5.2). A carried violin or viola leads
+ * the bow ({@link CARRY_STAGGER}), and a head that holds it takes the same weight. Another
+ * instrument keeps the weight of the playing pose.
+ *
+ * @param hold The hold of the player.
+ * @param weight The eased weight of the arms in the playing pose, in [0, 1].
+ * @returns The weight of the instrument arm, in [0, 1], with the same ends.
+ */
+export function instrumentWeight(hold: BowedHold, weight: number): number {
+  return carriedFromLap(hold) ? smoothstep(weight / CARRY_STAGGER.leadUntil) : weight;
+}
+
 const pole = new Vector3();
 const holdPole = new Vector3();
 const tipPole = new Vector3();
@@ -1213,6 +1251,8 @@ function gripOf(place: InstrumentPlace, wrist: Vector3, seen: Quaternion, out: P
 const liftRest = createPlace();
 const liftPlay = createPlace();
 const carryStrings = createBowPlaces().strings;
+/** The strings of the held instrument while the bow moves after it ({@link poseBowed}). */
+const heldStrings = createBowPlaces().strings;
 const restHand: StopHand = { wrist: new Vector3(), rotation: new Quaternion() };
 const playHand: StopHand = { wrist: new Vector3(), rotation: new Quaternion() };
 const carryShoulder = createFrame();
@@ -2055,25 +2095,32 @@ export function poseBowed(
   const h = BOWED_HANDS;
   const chest = frames.chest;
   const { place, strings, bow, hand: heldHand } = places;
-  instrumentAt(rig, frames, weight, place);
+  // In the move of a carried violin or viola, the instrument arm leads and the bow arm follows. A
+  // lowering takes the reverse order (design 5.2).
+  const carries = carriedFromLap(rig.hold);
+  const weightL = instrumentWeight(rig.hold, weight);
+  const weightR = carries
+    ? smoothstep((weight - CARRY_STAGGER.bowFrom) / (1 - CARRY_STAGGER.bowFrom))
+    : weight;
+  instrumentAt(rig, frames, weightL, place);
   // The place of the left hand on the fingerboard: the place of its hand frame at the play, in the
   // part of the fingerboard that the arm reaches, with the vibrato, and the place of the rest.
   const [low, high] = rig.stopRange;
   const note = low + (state.fingerboard + state.vibrato) * (high - low);
-  const stop = stopAt(rig.hold, note, weight);
+  const stop = stopAt(rig.hold, note, weightL);
   leftElbow(rig.hold, state, poleL);
-  leftPole(rig, weight, poleL);
-  const pawTurnL = carryLift(rig, frames, state, weight, note, poleL, place, handL);
+  leftPole(rig, weightL, poleL);
+  const pawTurnL = carryLift(rig, frames, state, weightL, note, poleL, place, handL);
   const carried = pawTurnL !== null;
   // In a move, the bow goes to the strings of the instrument on its short path from the rest to
   // the play: on the strings of the carried instrument, the bow arm goes 6.3 cm into the body of
   // the cat in a lowering. The two paths meet at the play.
-  const bowPlace = carried ? instrumentAt(rig, frames, weight, bowInstrument) : place;
+  const bowPlace = carries ? instrumentAt(rig, frames, weightR, bowInstrument) : place;
   turnToPlay(rig, frames, bowPlace);
   soundingPointAt(rig, state.loudness, stringsAt(rig, bowPlace, strings));
   // The hand holds the bow with no tilt, and the fingers turn the stick by the tilt. In the move
   // of a carried instrument, the bow is off the strings.
-  const lift = state.lift + (carried ? MOVE_LIFT * smoothstep((1 - weight) / MOVE_LIFT_SPAN) : 0);
+  const lift = state.lift + (carries ? MOVE_LIFT * smoothstep((1 - weightR) / MOVE_LIFT_SPAN) : 0);
   const tilt = heldBowAt(rig, strings, state.string, state.bow, lift, tilted, bow);
 
   // Pizzicato: the right palm above the strings, with the bow tip up.
@@ -2091,7 +2138,7 @@ export function poseBowed(
 
   // The right shoulder turns forward while the player plays.
   const pizzicato = smoothstep(state.pizzicato);
-  shoulderTurn(rig, weight, turn);
+  shoulderTurn(rig, weightR, turn);
   const shoulder = poseShoulder(rig.armR, chest, rig.chestBind, turn, shoulderR);
 
   // In the rest pose, the hand holds the bow on the right thigh.
@@ -2099,7 +2146,7 @@ export function poseBowed(
   posePoint(frames.root, ORIGIN, rig.restBow.grip, restBow.grip);
   restBowAt.rotation.copy(restBow.rotation);
   restBowAt.grip.copy(restBow.grip);
-  liftVia(rig, frames, weight, restBow);
+  liftVia(rig, frames, weightR, restBow);
 
   // The right elbow points out to the side in the rest pose. While the player plays, it turns
   // from the direction of the frog to the direction of the tip with the place of the bow.
@@ -2111,18 +2158,18 @@ export function poseBowed(
     mixDirection(restPole, tipPole.fromArray(rig.hold.poleTipR), tipShare, restPole);
   }
   restPole.applyQuaternion(chest.rotation);
-  if (weight < 1) {
+  if (weightR < 1) {
     // Below the full play, the elbow turns from the rest pole to the playing pole (design 5.2).
     basePole.fromArray(rig.restPoleR).applyQuaternion(frames.root.rotation);
-    mixDirection(basePole, restPole, weight, basePole);
+    mixDirection(basePole, restPole, weightR, basePole);
   } else {
     basePole.copy(restPole);
   }
-  const restRoll = weight < 1 ? restRollOf(rig, frames, restBowAt) : 0;
+  const restRoll = weightR < 1 ? restRollOf(rig, frames, restBowAt) : 0;
   let angle: number;
   let onStick: number;
   if (pizzicato <= 0 || pizzicato >= 1) {
-    holdArm(rig, chest, shoulder, strings, state, weight, restRoll, pizzicato, bowArm);
+    holdArm(rig, chest, shoulder, strings, state, weightR, restRoll, pizzicato, bowArm);
     heldHand.wrist.copy(bowArm.wrist);
     heldHand.rotation.copy(bowArm.rotation);
     pole.copy(bowArm.pole);
@@ -2134,8 +2181,8 @@ export function poseBowed(
     // cello by 68° in 1/240 s near the start of a change. The hand turns at an even speed on the
     // side on which it stays nearer the mean of the two forearms, as the two hands of the
     // contrabass are near 180° apart.
-    holdArm(rig, chest, shoulder, strings, state, weight, restRoll, 0, bowArm);
-    holdArm(rig, chest, shoulder, strings, state, weight, restRoll, 1, pluckArm);
+    holdArm(rig, chest, shoulder, strings, state, weightR, restRoll, 0, bowArm);
+    holdArm(rig, chest, shoulder, strings, state, weightR, restRoll, 1, pluckArm);
     mixRotation(bowArm.forearm, pluckArm.forearm, 0.5, meanForearm);
     turnNear(bowArm.rotation, pluckArm.rotation, pizzicato, meanForearm, heldHand.rotation);
     mixWrist(rig.armR, shoulder.position, pizzicato, heldHand.wrist);
@@ -2147,7 +2194,7 @@ export function poseBowed(
     pole.lerpVectors(bowArm.elbow, pluckArm.elbow, pizzicato).sub(shoulder.position);
   }
 
-  softReach(rig.armR, shoulder.position, weight, heldHand.wrist);
+  softReach(rig.armR, shoulder.position, weightR, heldHand.wrist);
   poleR.copy(pole).applyQuaternion(chestInverse.copy(chest.rotation).invert()).toArray(poleTuple);
   armTask.arm = rig.armR;
   armTask.shoulder = shoulder;
@@ -2161,7 +2208,7 @@ export function poseBowed(
   // stick, so that it keeps its place.
   bowLocal.setFromAxisAngle(
     stickBind.fromArray(rig.stick),
-    tilt * weight * (1 - pizzicato) - angle,
+    tilt * weightR * (1 - pizzicato) - angle,
   );
   if (onStick !== 0) {
     bowLocal.premultiply(bowBack.setFromAxisAngle(X_AXIS, -onStick));
@@ -2173,21 +2220,24 @@ export function poseBowed(
   // the note and rolls to its string, and in a high position it tilts further over the neck. In
   // the rest pose, it keeps the place of the rest. The press of a note curls the fingers more, but
   // it does not move the hand.
-  finger.reach = state.reach * weight;
-  finger.stopString = MIDDLE_FINGER.stopString + (state.stopString - 1.5) * weight;
-  const handTilt = leftTilt(rig.hold, state.fingerboard) * weight;
+  finger.reach = state.reach * weightL;
+  finger.stopString = MIDDLE_FINGER.stopString + (state.stopString - 1.5) * weightL;
+  const handTilt = leftTilt(rig.hold, state.fingerboard) * weightL;
   const restCurl = restCurlOf(rig.hold);
   const curlL =
     restCurl +
-    (stopCurl(rig.hold, handTilt, highShare(state.fingerboard) * weight) - restCurl) * weight;
+    (stopCurl(rig.hold, handTilt, highShare(state.fingerboard) * weightL) - restCurl) * weightL;
   if (!carried) {
     playGrip.curl = curlL;
     playGrip.tilt = handTilt;
     playGrip.turn = rig.hold.turnL;
     playGrip.gap = rig.gapL;
-    stopHandAt(rig, place, strings, stop, playGrip, finger, handL);
+    // While the bow still moves after the instrument, the bow strings lie on the short path, so
+    // the paw takes the strings of the held instrument.
+    const stopStrings = weightR < 1 ? stringsAt(rig, place, heldStrings) : strings;
+    stopHandAt(rig, place, stopStrings, stop, playGrip, finger, handL);
   }
-  shoulderTurnL(rig, weight, turnL);
+  shoulderTurnL(rig, weightL, turnL);
   armTask.arm = rig.armL;
   armTask.shoulder = poseShoulder(rig.armL, chest, rig.chestBind, turnL, shoulderL);
   armTask.wrist = handL.wrist;
@@ -2202,7 +2252,7 @@ export function poseBowed(
   // The press of a note curls the finger block further onto the strings. A soft note presses
   // less, and the press stops growing at the gesture size `pressGestureMax`.
   const pressSize = Math.min(state.gesture, h.pressGestureMax);
-  writeCurl(rig.armL, curlL + h.pressL * state.press * pressSize * weight, rotations);
+  writeCurl(rig.armL, curlL + h.pressL * state.press * pressSize * weightL, rotations);
   writeCurl(rig.armR, rig.hold.curlR, rotations);
   return carried ? pawTurnL : rig.hold.turnL;
 }
