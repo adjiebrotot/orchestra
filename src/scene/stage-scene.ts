@@ -59,6 +59,7 @@ import {
 } from './christmas-plaza.ts';
 import { createHall, setHallCamera } from './hall.ts';
 import type * as TownModule from './christmas-town.ts';
+import type * as IslandModule from './island.ts';
 import { DEFAULT_SCENE, venueLookOf } from './venue.ts';
 import type { SceneId, VenueLook } from './venue.ts';
 import { BeamDepth, setBeamFrame } from './beam.ts';
@@ -524,6 +525,11 @@ export class StageScene {
    */
   #town: typeof TownModule | null = null;
   /**
+   * The module of the sunny island, which loads when a layout first needs it, so that the first
+   * download does not hold it (design 7.2).
+   */
+  #island: typeof IslandModule | null = null;
+  /**
    * The PMREM generator of the environment and of the captures. It keeps its materials, so each
    * capture compiles no program again (design 7.2).
    */
@@ -675,6 +681,9 @@ export class StageScene {
       hall = town.createChristmasTown(layout.stageSide, this.#tier);
     } else if (venue === 'christmas-plaza') {
       hall = createChristmasPlaza(layout.stageSide, this.#tier);
+    } else if (venue === 'sunny-island') {
+      const island = yield* this.#islandSteps();
+      hall = island.createSunnyIsland(layout.stageSide);
     } else {
       hall = createHall(layout.stageSide);
     }
@@ -1035,6 +1044,24 @@ export class StageScene {
   }
 
   /**
+   * Loads the module of the sunny island once, as a step that waits for the load.
+   *
+   * @returns The steps, which return the module.
+   * @throws Error when the load gives no module.
+   */
+  *#islandSteps(): Steps<typeof IslandModule> {
+    if (!this.#island) {
+      yield import('./island.ts').then((module) => {
+        this.#island = module;
+      });
+    }
+    if (!this.#island) {
+      throw new Error('The module of the sunny island did not load.');
+    }
+    return this.#island;
+  }
+
+  /**
    * Updates the active venue group for a camera position and frame time.
    *
    * @param venue The venue identifier.
@@ -1058,6 +1085,8 @@ export class StageScene {
       setChristmasPlazaFrame(hall, stageSide, camera, pixels, timeSec, foot);
     } else if (venue === 'christmas-town') {
       this.#town?.setChristmasTownFrame(hall, camera, pixels, timeSec);
+    } else if (venue === 'sunny-island') {
+      this.#island?.setSunnyIslandFrame(hall, camera, timeSec);
     } else {
       setHallCamera(hall, stageSide, camera, pixels);
     }

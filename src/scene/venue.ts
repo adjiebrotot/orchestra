@@ -12,7 +12,7 @@ import type { StageLightPalette } from './lights.ts';
 import { CLEAR_COLOR, POST_LOOK, ROOM_HAZE } from './post.ts';
 
 /** The identifiers of the venues around the stage (design 4.5). */
-export const SCENE_IDS = ['hall', 'christmas-plaza', 'christmas-town'] as const;
+export const SCENE_IDS = ['hall', 'christmas-plaza', 'christmas-town', 'sunny-island'] as const;
 
 /** The identifier of one venue around the stage (design 4.5). */
 export type SceneId = (typeof SCENE_IDS)[number];
@@ -85,6 +85,14 @@ export interface VenueLook {
  * frame above and beside the stage, and little empty sky or ground shows.
  */
 export const TOWN_VIEW: VenueView = { lower: 14 * MathUtils.DEG2RAD, zoom: 1.12, lift: 1.9 };
+
+/**
+ * The default view of the sunny island (design 4.5, camera): 19° lower and 1.12 times farther than
+ * the plain view, with a target 2.6 m higher. The horizon is then in the top sixth of the frame,
+ * so the sea and the far volcano show above the stage, and the lighthouse, the pier with its huts,
+ * and the palms frame it.
+ */
+export const ISLAND_VIEW: VenueView = { lower: 19 * MathUtils.DEG2RAD, zoom: 1.12, lift: 2.6 };
 
 /**
  * The look values of the Nordic Christmas plaza at night (design 4.5): warm golden stage and
@@ -188,8 +196,73 @@ export const TOWN_LOOK = {
   envTop: [0.7, 0.9, 2.0] as const,
 } as const;
 
+/**
+ * The look values of the sunny island on a clear day (design 4.5): a warm white sun from the front
+ * left as the key light, the blue sky as the fill and the cross lights, and a bright warm bounce
+ * from the sand below. The beam of the hall does not show in daylight, and a thin blue haze keeps
+ * the sky clear.
+ */
+export const ISLAND_LOOK = {
+  /**
+   * The pale sky behind the sky dome, in sRGB. Only the capture of the environment sees it, so it
+   * gives the reflections of the stage a soft, nearly white sky light.
+   */
+  clearColor: '#d3e0ea',
+  /** The key spotlight: the warm white sun. */
+  keyColor: '#fff0dc',
+  /** The illuminance of the key light at its aim point, in lux. */
+  keyIlluminance: 6.6,
+  /** The cross lights: the cool light of the blue sky from the two sides. */
+  sideColor: '#dce9ff',
+  /** The illuminance of each side light, in lux. */
+  sideIlluminance: 0.9,
+  /** The illuminance of each back-row light, in lux. */
+  backRowIlluminance: 1.7,
+  /** The rim light behind the orchestra: the bright light of the sky over the sea. */
+  rimColor: '#f4f8ff',
+  /** The illuminance of each rim light, in lux. */
+  rimIlluminance: 3.5,
+  /** The fill: the blue sky above. */
+  fillSky: '#8db6ef',
+  /** The warm bounce from the white sand below. */
+  fillGround: '#cdb58e',
+  /** The intensity of the fill hemisphere light. */
+  fillIntensity: 1.6,
+  /** The color of the beam, which does not show. */
+  beamColor: '#ffffff',
+  /** The strength of the visible overhead beam relative to the concert hall: none in daylight. */
+  beamScale: 0,
+  /** The color of the thin blue haze of the air, in linear values. */
+  hazeColor: [0.55, 0.8, 1.3] as const,
+  /** The haze density, for each stage side of distance. */
+  hazeDensity: 0.004,
+  /** The forward scatter of the haze. */
+  hazeForward: 0.2,
+  /** The share of the haze that fades upward, so that the sky stays clear. */
+  hazeSkyFade: 1,
+  /** The fallback environment sky color before the capture of the island, in sRGB. */
+  envRoom: '#7fb3e8',
+  /** The bright sand and sea around the fallback horizon, in linear values. */
+  envLamp: [3, 2.7, 2.2] as const,
+  /** The sun above in the fallback environment, in linear values. */
+  envTop: [8, 7.2, 6] as const,
+} as const;
+
 /** The values of a venue that daylight changes (design 4.5): the bloom, the far plane, and the vignette. */
 type DaylightValues = Pick<VenueLook, 'bloomThreshold' | 'far' | 'vignette'>;
+
+/** The bloom, the far plane, and the vignette of the sunny island in daylight (design 4.5). */
+export const ISLAND_DAYLIGHT = {
+  /**
+   * The linear brightness at which the bloom starts: only the clouds, the foam, and the glints of
+   * the sun glow. With the threshold of the hall, the sky and the sand made a milky veil.
+   */
+  bloomThreshold: 4.5,
+  /** The smallest far plane of the camera, in meters: past the boats and the far shore. */
+  far: 320,
+  /** The factor of the vignette: a light vignette, so that the sky stays clear blue. */
+  vignette: 0.4,
+} as const satisfies DaylightValues;
 
 /**
  * Gives the values of a venue at night, at call time: the bloom of the concert hall, a far plane
@@ -205,12 +278,13 @@ function nightValues(): DaylightValues {
 const VENUES = {
   'christmas-plaza': { look: CHRISTMAS_LOOK, view: PLAIN_VIEW, daylight: null },
   'christmas-town': { look: TOWN_LOOK, view: TOWN_VIEW, daylight: null },
+  'sunny-island': { look: ISLAND_LOOK, view: ISLAND_VIEW, daylight: ISLAND_DAYLIGHT },
 } as const;
 
 /**
  * Gives the look values of a venue at call time, so that the look override of the dev server
- * reaches each constant of the concert hall, the Christmas plaza, and the Christmas town (design
- * 4.5).
+ * reaches each constant of the concert hall, the Christmas plaza, the Christmas town, and the
+ * sunny island (design 4.5).
  *
  * @param scene The venue.
  * @returns The look values of the venue.
