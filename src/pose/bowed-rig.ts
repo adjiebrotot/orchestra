@@ -1352,7 +1352,10 @@ export const BOWED_HOLDS = {
  * In the lift and the lowering, the viola hangs from the left paw, and the paw turns with it, as
  * on the red fox (`carryLift()` of `pose/bowed.ts`). The paw carries the upright viola out and
  * forward, and the viola tips onto the shoulder at the end of the lift. In the middle, the wrist
- * moves 0.4 H out, 0.1 H up, and 0.3 H to the front (`liftReach`), the elbow mixes the rest
+ * moves 0.05 H in, 0.2 H up, and 0.3 H to the front (`liftReach`), so the viola stays near the
+ * body: with 0.4 H out, the source paws swung the viola far out to the side in the middle of the
+ * lift (a detour of 51° from the short arc, 27° now), and with the lift elbow (-0.5, -1, -0.8)
+ * the bow went into the viola in 37 of 102 moves. The elbow mixes the rest
  * elbow and the play elbow (`liftPoleL` null), and the wrist stays within 0.85 of the arm length
  * from the shoulder (`moveReach`), so that the elbow keeps a bend. The scroll never swings in
  * toward the chest, and the paw twists 109° at most on its forearm (`pnpm arm-check violist`:
@@ -1453,7 +1456,7 @@ const CAT_HOLD = {
     top: [0.3, 0, -1],
     lap: { along: 1, offset: [-0.25, -0.18, -0.05] },
   },
-  liftReach: [-0.4, 0.1, -0.3],
+  liftReach: [0.05, 0.2, -0.3],
   moveReach: 0.85,
   restCurlL: 90 * MathUtils.DEG2RAD,
   restPawTurnL: -30 * MathUtils.DEG2RAD,
@@ -1779,9 +1782,11 @@ const HIPPO_HOLD = {
  * (1, 0, 1), the forearm twisted 8° at rest, but the bow turned about 150° in a move,
  * and the paw flipped early in each lift (`pnpm arm-check violinist`). In the lift and the
  * lowering, the bow tip turns to the left through the front, (-0.8, 0, -0.6), with the hair back
- * and down, (0, -0.5, 1), and the grip moves 0.4 H out, 0.2 H up, and 0.4 H to the front
+ * and down, (0, -0.5, 1), and the grip moves 0.2 H out, 0.2 H up, and 0.2 H to the front
  * (`restBow.via`), so that the stick comes to the strings from the left, below the chin, as on the
- * cat, and passes in front of the violin. The bow paw twists 44° on its forearm at most in a move
+ * cat, and passes in front of the violin. With 0.4 H out and 0.4 H to the front, the bow arm
+ * reached straight out in front in the middle of the lift, and with 0.1 H to the front, the stick
+ * went into the violin in 6 of 108 moves (3 now). The bow paw twists 44° on its forearm at most in a move
  * (`pnpm arm-check violinist`). With the grip 0.4 H out and 0.15 H to the front only, the stick
  * crossed the violin body in the middle of the lowering, 1.9 cm deep (`pnpm carry-check
  * violinist`). With the grip 0.3 H out and 0.1 H to the front, the right upper arm went 2.3 cm
@@ -1852,7 +1857,7 @@ const RABBIT_HOLD = {
     ...SHOULDER_HOLD.restBow,
     tip: [0.45, 1, -0.45],
     hair: [-1, 0, -1],
-    via: { tip: [-0.8, 0, -0.6], hair: [0, -0.5, 1], reach: [0.4, 0.2, -0.4] },
+    via: { tip: [-0.8, 0, -0.6], hair: [0, -0.5, 1], reach: [0.2, 0.2, -0.2] },
   },
 } as const satisfies BowedHold;
 
