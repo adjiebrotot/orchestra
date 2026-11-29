@@ -8,16 +8,13 @@ holds the joints of the edited mesh.
 
 import json
 import os
-import subprocess
 import sys
-
-import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-import redits as ce  # noqa: E402
+import make_config_lib as mcl  # noqa: E402
 
 P = json.load(open(os.path.join(HERE, 'params.json')))
 
@@ -59,49 +56,12 @@ ROLLS = {
 TAIL_JOINTS = set()
 
 
-def source_joints():
-    out = {}
-    for name, (head, tail) in SOURCE.items():
-        out[name] = {'head': list(head), 'tail': tail}
-    return out
-
-
-P['sourceJoints'] = source_joints()
-
-
-def turned(head, side):
-    """A point of the left fingers bone turned with the paw of a side (the paw turn of build.py)."""
-    m = np.array([1.0 if side == 'L' else -1.0, 1, 1])
-    f, axis = ce.paw_axis(P['sourceJoints'], side)
-    return ce.rotation(axis, ce.paw_turn_angle(P, side)) @ (np.array(head, float) * m - f) + f
-
-
-def mapped_joints():
-    out = {}
-    for name in list(SOURCE) + ['fingers_R']:
-        if name in ('fingers_L', 'fingers_R'):
-            side = name[-1]
-            head, tail = SOURCE['fingers_L']
-            head, tail = turned(head, side), turned(tail, side)
-        else:
-            head, tail = SOURCE[name]
-        pts = [np.array(head, float)] + (
-            [np.array(tail, float)] if not isinstance(tail, str) else []
-        )
-        pts = np.array(pts)
-        tail_mask = np.full(len(pts), name in TAIL_JOINTS)
-        pts = ce.map_points(pts, P, tail_mask)
-        joint = {'head': [round(float(x), 6) for x in pts[0]]}
-        joint['tail'] = [round(float(x), 6) for x in pts[1]] if len(pts) > 1 else tail
-        if name in ROLLS or name == 'fingers_R':
-            joint['roll'] = ROLLS.get(name, 'palm')
-        out[name] = joint
-    return out
+P['sourceJoints'] = mcl.source_joints(SOURCE)
 
 
 def main():
     cfg = json.load(open(os.path.join(HERE, 'base-config.json')))
-    joints = mapped_joints()
+    joints = mcl.mapped_joints(P, SOURCE, ROLLS, TAIL_JOINTS)
     if not P.get('pawTurn', {}).get('R'):
         joints.pop('fingers_R')
     cfg['joints'] = joints
@@ -121,11 +81,8 @@ def main():
         'armature of tripo-hand/rabbit.blend holds it.'
     )
     c = cfg['colors']
-    box = lambda lo, hi: [
-        [round(float(x), 6) for x in p] for p in ce.map_points(np.array([lo, hi], float), P)
-    ]
-    c['eyeBox'] = box(*P['eyeBox'])
-    c['noseBox'] = box(*P['noseBox'])
+    c['eyeBox'] = mcl.mapped_box(P, *P['eyeBox'])
+    c['noseBox'] = mcl.mapped_box(P, *P['noseBox'])
     c['eyeBoxNote'] = P['eyeBoxNote']
     cfg['body'] = P['body']
     cfg['bodyNote'] = P['bodyNote']
@@ -138,45 +95,10 @@ def main():
     )
     cfg['jointsNote'] = P['jointsNote']
     path = os.path.join(ROOT, 'tools/mesh-rigs/simple/rabbit-tripo.json')
-    with open(path, 'w') as f:
-        json.dump(cfg, f, indent=2)
-        f.write('\n')
-    turns = (
-        subprocess.run(
-            [
-                sys.executable,
-                '-I',
-                os.path.join(ROOT, 'tools/rig/leg_turns.py'),
-                path,
-                *map(str, P['legTurns']),
-            ],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        .stdout.strip()
-        .splitlines()
-    )
-    print(turns[0])
-    st['legTurns'] = json.loads(turns[-1])
-    lt = P['legTurns']
-    heel = (
-        ', and the foot turns {} degrees with the heel up, the toes flat on the floor, so that '
-        'the seat is higher'.format(lt[3])
-        if len(lt) > 3
-        else ''
-    )
-    st['note'] = (
-        'legTurns gives the world turn of each left leg bone from the seated bind to the source: '
-        'the thigh slopes {} degrees down and {} degrees out, and the shin leans {} degrees forward '
-        'of vertical, so that most of the thigh lies on the seat{} (uv run --no-project --with numpy '
-        'python -I tools/rig/leg_turns.py <config> {}).'.format(
-            *lt[:3], heel, ' '.join(map(str, lt))
-        )
-    )
-    with open(path, 'w') as f:
-        json.dump(cfg, f, indent=2)
-        f.write('\n')
+    mcl.write_config(cfg, path)
+    st['legTurns'] = mcl.leg_turns(ROOT, path, P['legTurns'])
+    st['note'] = mcl.seat_leg_note(P['legTurns'])
+    mcl.write_config(cfg, path)
     print('wrote', path)
 
 

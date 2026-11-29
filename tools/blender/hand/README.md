@@ -72,6 +72,7 @@ files of this folder are shared:
 |---|---|
 | `build_lib.py` | The build steps with one body in two or more chains, with `P`, `CONFIG`, `LOG`, and `log()`. It imports `make_config` and `redits` of the chain that runs. `raise_key()` fits the keys `arm_raise_*` of the entries `raise` of the params: it poses the bind at the turns of an entry, untangles the triangles that the skin turns over (`untangle()`), and writes the move back through the inverse skin |
 | `redits_lib.py` | The point edits with one body in two or more chains, for example `paw()`, `eyes_by_part()`, `eyes_by_side()`, and `smile()`, and `point_map()`, which makes the `map_points()` of a chain. Each `redits.py` imports the names that it and its callers read |
+| `make_config_lib.py` | The steps of `make_config.py` with one body in two or more chains: the source joints, the mapped joints, the mapped boxes, the tail bind, the call of `tools/rig/leg_turns.py`, and the write of the config. Each `make_config.py` keeps `SOURCE`, `ROLLS`, and the keys of its own config |
 | `rings.py` | The edge loops and the quad bands around a limb |
 | `tail.py` | The tail tube of the badger, the bear, the beaver, the cat, the mouse, and the panda |
 
