@@ -63,11 +63,12 @@ export interface VenueLook {
 }
 
 /**
- * The default view of the Christmas town (design 4.5, camera): 14° lower and 1.15 times farther
- * than the plain view, with a target 1.8 m higher. The houses around the square and the church
- * thus come into the frame above the stage, and less of the empty ground shows in front of it.
+ * The default view of the Christmas town (design 4.5, camera): 14° lower and 1.12 times farther
+ * than the plain view, with a target 1.9 m higher. The top of the frame is then the horizon at
+ * about the height of the ridges of the cottages, so the cottages and their snowy roofs fill the
+ * frame above and beside the stage, and little empty sky or ground shows.
  */
-export const TOWN_VIEW: VenueView = { lower: 14 * MathUtils.DEG2RAD, zoom: 1.15, lift: 1.8 };
+export const TOWN_VIEW: VenueView = { lower: 14 * MathUtils.DEG2RAD, zoom: 1.12, lift: 1.9 };
 
 /**
  * The look values of the Nordic Christmas plaza at night (design 4.5): warm golden stage and

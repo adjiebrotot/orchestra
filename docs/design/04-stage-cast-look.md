@@ -1675,10 +1675,11 @@ limits. `shots/frame.ts` holds the frame.
   than the image. This product choice wins over the image. The wide shots of 5.6 look at the same
   target, and Free mode turns around it (2.5).
 - A venue can change the default view of Free mode (`VenueView` of `VenueLook`). The Christmas
-  town uses `TOWN_VIEW`: a camera 14° lower and 1.15 times farther, and a target 1.8 m higher.
-  The houses and the church thus show above the stage. The change fades out with the portrait
-  rule, because a portrait view already shows the houses. The shots of Cinematic mode do not
-  change.
+  town uses `TOWN_VIEW`: a camera 14° lower and 1.12 times farther, and a target 1.9 m higher.
+  The top of the frame is then the horizon at about the height of the ridges of the cottages, so
+  the cottages and their snowy roofs fill the frame above and beside the stage. The change fades
+  out with the portrait rule, because a portrait view already shows the cottages. The shots of
+  Cinematic mode do not change.
 - The default distance (`DEFAULT_DISTANCE_IN_SIDES × S`) is the unit of the wide shots, the
   planner, and the beam fade. A portrait viewport gets a lower and more frontal view
   (`PORTRAIT_RULE`). Each player stays whole in each wide shot (`wideView()`), and the frame
