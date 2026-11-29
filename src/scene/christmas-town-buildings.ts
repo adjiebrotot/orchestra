@@ -1,6 +1,6 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { addBall, addBox, mix, randomOf } from './christmas-town-mesh.ts';
+import { SURFACES, addBall, addBox, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
 
 /**
@@ -347,8 +347,11 @@ export function addHouse(list: Triangles, bake: Bake, house: House, bulbs: Bulb[
   const snow = BUILDING_COLORS.snow;
 
   // The facade, the plinth, and the cornice.
+  list.surface = SURFACES.plaster;
   panel(list, bake, f, [0, 0, w, eave], 0, house.paint);
+  list.surface = SURFACES.stone;
   panel(list, bake, f, [0, -0.3, w, 0.45], 0.04, mix(house.paint, [0.03, 0.03, 0.03], 0.6));
+  list.surface = SURFACES.plaster;
   if (house.gable) {
     // The gable: strips that narrow to the ridge.
     const rows = Math.max(2, Math.round((ridge - eave) / BUILDINGS.cell));
@@ -368,7 +371,9 @@ export function addHouse(list: Triangles, bake: Bake, house: House, bulbs: Bulb[
       );
     }
   } else {
-    panel(list, bake, f, [-0.05, eave - 0.25, w + 0.05, eave + 0.05], 0.08, trim);
+    list.withSurface(SURFACES.plain, () =>
+      panel(list, bake, f, [-0.05, eave - 0.25, w + 0.05, eave + 0.05], 0.08, trim),
+    );
   }
 
   // The side walls: the left one runs from the back to the front, the right one from the front
@@ -392,6 +397,8 @@ export function addHouse(list: Triangles, bake: Bake, house: House, bulbs: Bulb[
 
   // The roof under snow.
   const over = 0.35;
+  const light: Rgb = [1, 1, 1];
+  list.surface = SURFACES.plain;
   if (house.gable) {
     const ridgeFront = at(f, w / 2, ridge + 0.12, over);
     const ridgeBack = at(f, w / 2, ridge + 0.12, -depth - over);
@@ -399,8 +406,10 @@ export function addHouse(list: Triangles, bake: Bake, house: House, bulbs: Bulb[
     const leftBack = at(f, -over, eave - over * 1.25, -depth - over);
     const rightFront = at(f, w + over, eave - over * 1.25, over);
     const rightBack = at(f, w + over, eave - over * 1.25, -depth - over);
-    quad(list, bake, leftFront, ridgeFront, ridgeBack, leftBack, snow);
-    quad(list, bake, ridgeFront, rightFront, rightBack, ridgeBack, snow);
+    list.withSurface(SURFACES.roof, () => {
+      quad(list, bake, leftFront, ridgeFront, ridgeBack, leftBack, light);
+      quad(list, bake, ridgeFront, rightFront, rightBack, ridgeBack, light);
+    });
     // The white bargeboards on the two edges of the gable, and the dark edge of the roof.
     for (const [low, top] of [
       [leftFront, ridgeFront],
@@ -441,8 +450,10 @@ export function addHouse(list: Triangles, bake: Bake, house: House, bulbs: Bulb[
     const ridgeRight = at(f, w + over, ridge + 0.1, -depth / 2);
     const backLow = at(f, -over, eave, -depth - over);
     const backLowRight = at(f, w + over, eave, -depth - over);
-    quad(list, bake, frontLow, frontLowRight, ridgeRight, ridgeLeft, snow);
-    quad(list, bake, ridgeLeft, ridgeRight, backLowRight, backLow, snow);
+    list.withSurface(SURFACES.roof, () => {
+      quad(list, bake, frontLow, frontLowRight, ridgeRight, ridgeLeft, light);
+      quad(list, bake, ridgeLeft, ridgeRight, backLowRight, backLow, light);
+    });
     // The edge of the snow at the eave, and a row of icicles under it.
     quad(
       list,
@@ -699,7 +710,7 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
     const along: Vec3 = [dx / length, 0, dz / length];
     // The corners go around the tower, so the out direction of each wall points away from it.
     const face: Facade = { origin: a, along, out: [-along[2], 0, along[0]] };
-    panel(list, bake, face, [0, 0, length, h], 0, wall);
+    list.withSurface(SURFACES.plaster, () => panel(list, bake, face, [0, 0, length, h], 0, wall));
     panel(list, bake, face, [-0.15, h - 0.5, length + 0.15, h], 0.12, trim);
     // The belfry: an opening with an arch on each side, with a faint warm light inside.
     const top = h - 3.6;
@@ -799,12 +810,16 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
     0,
     -f.out[2],
   ]);
-  panel(list, bake, naveFar, [0, 0, naveWidth, naveHeight], 0, wall);
+  list.withSurface(SURFACES.plaster, () =>
+    panel(list, bake, naveFar, [0, 0, naveWidth, naveHeight], 0, wall),
+  );
   for (const sign of [-1, 1]) {
     const foot = at(f, t / 2 + (sign * naveWidth) / 2, 0, sign < 0 ? -t - naveLength : -t);
     const out: Vec3 = [f.along[0] * sign, 0, f.along[2] * sign];
     const g = facadeOf(foot, out);
-    panel(list, bake, g, [0, 0, naveLength, naveHeight], 0, wall);
+    list.withSurface(SURFACES.plaster, () =>
+      panel(list, bake, g, [0, 0, naveLength, naveHeight], 0, wall),
+    );
     for (let k = 0; k < 4; k++) {
       const u = (naveLength * (k + 0.5)) / 4;
       list.addColors(
@@ -888,7 +903,8 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
   const { width: w, depth, wall, ridge } = BUILDINGS.stall;
   const wood = BUILDING_COLORS.stallWood;
   const inside = BUILDING_COLORS.stallInside;
-  // The back wall, the two side walls inside and out, and the floor.
+  // The back wall, the two side walls inside and out, and the floor, of boards.
+  list.surface = SURFACES.boards;
   const back = facadeOf(at(f, 0, 0, -depth), f.out);
   panel(list, bake, back, [0, 0, w, wall], 0, inside);
   panel(list, bake, back, [0, 0, w, wall], -0.06, wood, true);
@@ -906,6 +922,7 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
   }
   // The counter, its front in the paint of the stall, and its goods.
   panel(list, bake, f, [0, 0, w, 1.0], -0.15, stall.paint);
+  list.surface = SURFACES.plain;
   quad(
     list,
     bake,
@@ -962,6 +979,7 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
     corners(edge(-over), edge(w + over), m(w + over), m(-over), shingles);
     corners(m(-over), m(w + over), top(w + over), top(-over), BUILDING_COLORS.snow);
   }
+  list.surface = SURFACES.boards;
   for (const u of [0, w]) {
     list.lit(
       bake,
@@ -979,6 +997,7 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
     );
   }
   // The painted board under the front eave, and the garland on it.
+  list.surface = SURFACES.plain;
   panel(list, bake, f, [-over, wall - 0.42, w + over, wall - 0.05], over + 0.01, stall.paint);
   for (let u = -over + 0.1; u < w + over; u += 0.11) {
     const sag = 0.08 * Math.sin(((u + over) / (w + 2 * over)) * Math.PI * 3) ** 2;

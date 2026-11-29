@@ -13,6 +13,33 @@ import type { Vec3 } from '../models/tuples.ts';
 export const SKY_LIGHT: Rgb = [0.032, 0.046, 0.115];
 
 /**
+ * The kinds of surface of the buildings. Each vertex holds its kind in the attribute `surface`,
+ * and the shader of the buildings draws the pattern of the kind in world space.
+ */
+export const SURFACES = {
+  /** A light, a trim, a beam, or snow: the shader keeps the baked color. */
+  plain: 0,
+  /** Old lime plaster: a soft mottle, rain streaks, and grime on the lowest meter of a wall. */
+  plaster: 1,
+  /** Wooden boards that overlap, in horizontal lines. */
+  boards: 2,
+  /** Dressed stone: courses of blocks with staggered joints and a tone for each block. */
+  stone: 3,
+  /** Brick in a running bond, with light mortar joints. */
+  brick: 4,
+  /**
+   * Clay tiles in rows under snow. The color of the vertex holds the light alone, and the shader
+   * gives the tiles, the snow, and a dark underside.
+   */
+  roof: 5,
+  /** Upright planks, such as the leaves of a door or of a shutter. */
+  planks: 6,
+} as const;
+
+/** A kind of surface of {@link SURFACES}. */
+export type Surface = (typeof SURFACES)[keyof typeof SURFACES];
+
+/**
  * A seeded random source (mulberry32), so that each build gives the same town.
  *
  * @param seed The seed.
@@ -73,10 +100,29 @@ export function lightAt(bake: Bake, p: Vec3, n: Vec3): Rgb {
   return [r, g, b];
 }
 
-/** A list of flat triangles with one color for each vertex. */
+/** A list of flat triangles with one color and one kind of surface for each vertex. */
 export class Triangles {
+  /** The corners, x, y, z. */
   readonly positions: number[] = [];
+  /** The linear color of each corner. */
   readonly colors: number[] = [];
+  /** The kind of surface of each corner ({@link SURFACES}). */
+  readonly surfaces: number[] = [];
+  /** The kind of surface of the next triangles. */
+  surface: Surface = SURFACES.plain;
+
+  /**
+   * Adds triangles with one kind of surface, and then sets the kind back.
+   *
+   * @param surface The kind of surface.
+   * @param add The function that adds the triangles.
+   */
+  withSurface(surface: Surface, add: () => void): void {
+    const before = this.surface;
+    this.surface = surface;
+    add();
+    this.surface = before;
+  }
 
   /**
    * Adds one triangle with one flat color.
@@ -91,6 +137,7 @@ export class Triangles {
     for (let k = 0; k < 3; k++) {
       this.colors.push(...color);
     }
+    this.surfaces.push(this.surface, this.surface, this.surface);
   }
 
   /**
@@ -127,6 +174,7 @@ export class Triangles {
   addColors(a: Vec3, b: Vec3, c: Vec3, ca: Rgb, cb: Rgb, cc: Rgb): void {
     this.positions.push(...a, ...b, ...c);
     this.colors.push(...ca, ...cb, ...cc);
+    this.surfaces.push(this.surface, this.surface, this.surface);
   }
 
   /**
@@ -146,10 +194,12 @@ export class Triangles {
       const light = lightAt(bake, p, n);
       this.colors.push(base[0] * light[0], base[1] * light[1], base[2] * light[2]);
     }
+    this.surfaces.push(this.surface, this.surface, this.surface);
   }
 
   /**
-   * Makes the geometry of the list.
+   * Makes the geometry of the list, with the attribute `surface` when a triangle has a kind of
+   * surface other than plain.
    *
    * @returns The geometry, with no index.
    */
@@ -157,6 +207,9 @@ export class Triangles {
     const geometry = new BufferGeometry();
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(this.positions), 3));
     geometry.setAttribute('color', new BufferAttribute(new Float32Array(this.colors), 3));
+    if (this.surfaces.some((surface) => surface !== SURFACES.plain)) {
+      geometry.setAttribute('surface', new BufferAttribute(new Float32Array(this.surfaces), 1));
+    }
     return geometry;
   }
 }

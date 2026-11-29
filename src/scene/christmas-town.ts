@@ -866,12 +866,17 @@ void main() {
 // leave the clip space, so the GPU drops its triangles, as in the hall.
 const BUILDING_VERTEX = /* glsl */ `
 attribute vec3 anchor;
+attribute float surface;
 uniform vec2 uCamera;
 uniform float uCutaway;
 varying vec3 vColor;
 varying vec3 vWorld;
+varying float vSurface;
+varying vec2 vAnchor;
 void main() {
   vColor = color;
+  vSurface = surface;
+  vAnchor = anchor.xy;
   // anchor: the middle of the building on the floor (x, z) and the radius of its footprint.
   float reach = length(anchor.xy);
   float distance = length(uCamera);
@@ -902,24 +907,112 @@ void main() {
 }
 `;
 
-// The buildings: faint lines of the boards of a wooden wall on each upright face that is not a
-// light, such as a lit window. The face normal comes from the slopes of the world place. Far from
-// the camera, the lines fade, so they do not shimmer.
+// The buildings: the pattern of the kind of surface of each vertex (SURFACES of
+// christmas-town-mesh.ts) in world space. The face normal comes from the slopes of the world
+// place, and a face has the coordinates `p`: along the face on the floor, and up. Far from the
+// camera, each pattern fades to its mean, so it does not shimmer.
 const BUILDING_FRAGMENT = /* glsl */ `
+uniform float uFloor;
 varying vec3 vColor;
 varying vec3 vWorld;
+varying float vSurface;
+varying vec2 vAnchor;
+
+float hash2(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// A bond of blocks: rows of the height size.y, each row moved by half a block. The result holds
+// the distance to the nearest joint in meters, the cell of the block, and the height in the row.
+vec4 bond(vec2 p, vec2 size) {
+  float row = floor(p.y / size.y);
+  float x = p.x / size.x + 0.5 * mod(row, 2.0);
+  vec2 f = vec2(fract(x), fract(p.y / size.y));
+  vec2 e = min(f, 1.0 - f) * size;
+  return vec4(min(e.x, e.y), floor(x), row, f.y);
+}
+
 void main() {
-  vec3 normal = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
-  float upright = 1.0 - smoothstep(0.2, 0.4, abs(normal.y));
-  float dark = 1.0 - smoothstep(0.5, 0.9, dot(vColor, vec3(0.3, 0.6, 0.1)));
-  float y = vWorld.y / 0.19;
-  float w = fwidth(y);
-  float line = 1.0 - smoothstep(0.0, 0.06 + w, abs(fract(y) - 0.5) * 2.0 - 0.88);
-  float fade = 1.0 - smoothstep(0.25, 0.6, w);
-  float board = 1.0 - 0.22 * line * upright * dark * fade;
-  // A board is a little lighter at its top edge, as each board overlaps the one below it.
-  board += 0.05 * smoothstep(0.6, 1.0, fract(y)) * upright * dark * fade;
-  gl_FragColor = vec4(vColor * board, 1.0);
+  int kind = int(vSurface + 0.5);
+  vec3 color = vColor;
+  if (kind > 0) {
+    vec3 normal = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+    vec2 side = vec2(-normal.z, normal.x);
+    float across = length(side);
+    side = across > 1e-3 ? side / across : vec2(1.0, 0.0);
+    vec2 p = vec2(dot(vWorld.xz, side), vWorld.y);
+    float upright = 1.0 - smoothstep(0.5, 0.8, abs(normal.y));
+    // The size of a pixel on the face, in meters.
+    float px = max(fwidth(p.x), fwidth(p.y)) + 1e-5;
+    if (kind == 1) {
+      // Old lime plaster: a soft mottle, faint rain streaks, and damp grime low on the wall.
+      float fine = 1.0 - smoothstep(0.01, 0.03, px);
+      float m = noise(p * vec2(0.8, 1.1)) * 0.55 + noise(p * 3.1 + 7.0) * 0.3 + mix(0.5, noise(p * 9.0 + 3.0), fine) * 0.15;
+      float tone = 0.86 + 0.28 * m;
+      tone *= 1.0 - 0.1 * smoothstep(0.55, 0.85, noise(vec2(p.x * 4.0, p.y * 0.2)));
+      float grime = 1.0 - smoothstep(0.1, 1.0 + 0.6 * noise(vec2(p.x * 0.9, 1.7)), vWorld.y - uFloor);
+      color *= mix(1.0, tone * mix(1.0, 0.66, grime), upright);
+    } else if (kind == 2 || kind == 6) {
+      // Boards in horizontal lines, or upright planks. A board is a little lighter at its top
+      // edge, as each board overlaps the one below it.
+      float y = kind == 2 ? p.y / 0.19 : p.x / 0.15;
+      float w = fwidth(y);
+      float line = 1.0 - smoothstep(0.0, 0.06 + w, abs(fract(y) - 0.5) * 2.0 - 0.88);
+      float fade = (1.0 - smoothstep(0.25, 0.6, w)) * upright;
+      float board = 1.0 - 0.24 * line * fade;
+      board += 0.05 * smoothstep(0.6, 1.0, fract(y)) * fade;
+      board *= 1.0 + (hash2(vec2(floor(y), 5.0)) - 0.5) * 0.16 * fade;
+      color *= board;
+    } else if (kind == 3 || kind == 4) {
+      // Stone or brick: a tone for each block, a light top edge, and dark or light joints.
+      vec2 size = kind == 3 ? vec2(0.62, 0.31) : vec2(0.25, 0.085);
+      vec4 b = bond(p, size);
+      float joint = 1.0 - smoothstep(0.0, px * 1.2 + 0.006, b.x - (kind == 3 ? 0.012 : 0.009));
+      float fade = (1.0 - smoothstep(0.12, 0.3, px / size.y)) * upright;
+      float tone = 0.8 + 0.4 * hash2(b.yz + vAnchor);
+      tone *= 0.94 + 0.12 * b.w;
+      if (kind == 3) {
+        tone *= 0.9 + 0.2 * noise(p * 7.0);
+      }
+      vec3 mortar = kind == 3 ? color * 0.42 : vec3(dot(color, vec3(0.3, 0.59, 0.11))) * 1.5;
+      color = mix(color, mix(color * tone, mortar, joint), fade);
+    } else if (kind == 5) {
+      // The roof: clay tiles in rows along the slope, under snow with patches of tiles. The color
+      // holds the light alone. The underside of an eave is dark wood.
+      float rise = sqrt(max(1.0 - normal.y * normal.y, 0.05));
+      vec2 q = vec2(p.x, vWorld.y / rise);
+      vec2 size = vec2(0.24, 0.3);
+      float row = floor(q.y / size.y);
+      float x = q.x / size.x + 0.5 * mod(row, 2.0);
+      vec2 f = vec2(fract(x), fract(q.y / size.y));
+      float fade = 1.0 - smoothstep(0.1, 0.3, px / rise / size.y);
+      float curve = 1.0 - pow(abs(f.x - 0.5) * 2.0, 2.0);
+      float lip = 1.0 - smoothstep(0.0, 0.2, f.y);
+      float under = smoothstep(0.8, 1.0, f.y);
+      float h = hash2(vAnchor * 0.37 + 1.3);
+      vec3 clay = h < 0.55 ? vec3(0.3, 0.075, 0.035) : (h < 0.82 ? vec3(0.19, 0.055, 0.032) : vec3(0.07, 0.075, 0.09));
+      float tone = (0.66 + 0.3 * curve + 0.35 * lip - 0.45 * under) * (0.84 + 0.32 * hash2(vec2(floor(x), row) + 3.1));
+      vec3 tiles = clay * mix(1.0, tone, fade);
+      float n = noise(vec2(q.x * 0.7, q.y * 0.35) + vAnchor) * 0.55 + noise(vec2(q.x * 2.3, q.y * 1.1) + 4.0) * 0.3 + noise(q * 6.0 + 9.0) * 0.15;
+      float cover = smoothstep(0.38, 0.47, n);
+      // At the edge of a patch, the snow stays in the troughs between the tiles.
+      cover = max(cover, smoothstep(0.31, 0.38, n) * (1.0 - curve) * fade);
+      color = vColor * mix(tiles, vec3(0.62, 0.7, 0.86), cover);
+      if (!gl_FrontFacing) {
+        color = vColor * vec3(0.05, 0.03, 0.02);
+      }
+    }
+  }
+  gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
 }
 `;
@@ -1601,6 +1694,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   buildingMaterial.side = DoubleSide;
   buildingMaterial.uniforms['uCamera'] = { value: new Vector2(0, 100) };
   buildingMaterial.uniforms['uCutaway'] = { value: Math.cos(TOWN.cutaway) };
+  buildingMaterial.uniforms['uFloor'] = { value: FLOOR_Y };
   const buildingGeometry = buildingList.geometry();
   buildingGeometry.setAttribute('anchor', new BufferAttribute(new Float32Array(anchors), 3));
   const buildings = new Mesh(buildingGeometry, buildingMaterial);
