@@ -861,14 +861,27 @@ void main() {
 }
 `;
 
-// The buildings: as the near parts, and with the cutaway of the square. A building between the
-// camera and the stage, or with the camera in or near its footprint, leaves the view: its corners
-// leave the clip space, so the GPU drops its triangles, as in the hall.
+// The cutaway of the square: a building between the camera and the stage, or with the camera in
+// or near its footprint, leaves the view. Its anchor holds the middle of the building on the
+// floor (x, z) and the radius of its footprint.
+const CUTAWAY = /* glsl */ `
+uniform vec2 uCamera;
+uniform float uCutaway;
+bool cutAway(vec3 anchor) {
+  float reach = length(anchor.xy);
+  float distance = length(uCamera);
+  bool behind = reach + 1.0 < distance && dot(anchor.xy / max(reach, 1e-3), uCamera / max(distance, 1e-3)) > uCutaway;
+  bool inside = length(uCamera - anchor.xy) < anchor.z + 0.8;
+  return behind || inside;
+}
+`;
+
+// The buildings: as the near parts, and with the cutaway. The corners of a cut building leave the
+// clip space, so the GPU drops its triangles, as in the hall.
 const BUILDING_VERTEX = /* glsl */ `
 attribute vec3 anchor;
 attribute float surface;
-uniform vec2 uCamera;
-uniform float uCutaway;
+${CUTAWAY}
 varying vec3 vColor;
 varying vec3 vWorld;
 varying float vSurface;
@@ -877,12 +890,7 @@ void main() {
   vColor = color;
   vSurface = surface;
   vAnchor = anchor.xy;
-  // anchor: the middle of the building on the floor (x, z) and the radius of its footprint.
-  float reach = length(anchor.xy);
-  float distance = length(uCamera);
-  bool behind = reach + 1.0 < distance && dot(anchor.xy / max(reach, 1e-3), uCamera / max(distance, 1e-3)) > uCutaway;
-  bool inside = length(uCamera - anchor.xy) < anchor.z + 0.8;
-  if (behind || inside) {
+  if (cutAway(anchor)) {
     gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
     return;
   }
@@ -1133,17 +1141,31 @@ void main() {
 `;
 
 // A light point: a bright core and a soft halo that face the camera, with a slow twinkle. The
-// size is in meters, so a near bulb is a large soft disc.
+// size is in meters, so a near bulb is a large soft disc. A bulb of a building, such as a candle
+// in a window, leaves the view with its building (CUTAWAY).
 const BULB_VERTEX = /* glsl */ `
 attribute vec3 tint;
 attribute float size;
 attribute float phase;
+#ifdef CUTAWAY
+attribute vec3 anchor;
+${CUTAWAY}
+#endif
 uniform float uPixels;
 uniform float uTime;
 uniform float uTwinkle;
 varying vec3 vTint;
 varying float vCore;
 void main() {
+  #ifdef CUTAWAY
+  if (cutAway(anchor)) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    gl_PointSize = 0.0;
+    vTint = vec3(0.0);
+    vCore = 0.0;
+    return;
+  }
+  #endif
   vec4 view = viewMatrix * modelMatrix * vec4(position, 1.0);
   float pixels = 2.0 * size * projectionMatrix[1][1] * uPixels * 0.5 / -view.z;
   gl_PointSize = clamp(pixels, 2.0, 220.0);
@@ -1229,9 +1251,16 @@ void main() {
  * @param bulbs The bulbs.
  * @param fragment The fragment shader.
  * @param twinkle The share of the light that twinkles.
+ * @param anchors The anchor of the building of each bulb, x, z, and radius, for the cutaway of
+ *   the bulbs of the buildings, or null for bulbs that stay in the view.
  * @returns The points, with additive light and no depth write.
  */
-function bulbPoints(bulbs: readonly Bulb[], fragment: string, twinkle: number): Points {
+function bulbPoints(
+  bulbs: readonly Bulb[],
+  fragment: string,
+  twinkle: number,
+  anchors: readonly number[] | null = null,
+): Points {
   const positions = new Float32Array(bulbs.length * 3);
   const tints = new Float32Array(bulbs.length * 3);
   const sizes = new Float32Array(bulbs.length);
@@ -1259,6 +1288,12 @@ function bulbPoints(bulbs: readonly Bulb[], fragment: string, twinkle: number): 
     blending: AdditiveBlending,
     depthWrite: false,
   });
+  if (anchors) {
+    geometry.setAttribute('anchor', new BufferAttribute(new Float32Array(anchors), 3));
+    material.defines = { CUTAWAY: '' };
+    material.uniforms['uCamera'] = { value: new Vector2(0, 100) };
+    material.uniforms['uCutaway'] = { value: Math.cos(TOWN.cutaway) };
+  }
   return new Points(geometry, material);
 }
 
@@ -1666,13 +1701,19 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const bulbs: Bulb[] = [];
   const buildingList = new Triangles();
   const anchors: number[] = [];
+  // Each bulb of a building, such as a candle in a window, holds the same anchor.
+  const bulbAnchors: number[] = [];
   const anchor = (facade: Facade, width: number, depth: number, add: () => void): void => {
     const before = buildingList.positions.length / 3;
+    const bulbsBefore = bulbs.length;
     add();
     const middle = onFacade(facade, width / 2, 0, -depth / 2);
     const radius = Math.hypot(width, depth) / 2;
     for (let k = before; k < buildingList.positions.length / 3; k++) {
       anchors.push(middle[0], middle[2], radius);
+    }
+    for (let k = bulbsBefore; k < bulbs.length; k++) {
+      bulbAnchors.push(middle[0], middle[2], radius);
     }
   };
   const chimneys: Vec3[] = [];
@@ -1730,7 +1771,6 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
       ...rightStrings.bulbs,
       ...lanternGlows(posts),
       ...pineLights,
-      ...bulbs,
       ...luminarias.map((at, i): Bulb => ({
         at: [at[0], at[1] + 0.16, at[2]],
         color: [1.2, 0.5, 0.11],
@@ -1743,6 +1783,9 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   );
   lights.name = 'town-lights';
   lights.userData['captureHidden'] = true;
+  const buildingLights = bulbPoints(bulbs, BULB_FRAGMENT, 0.35, bulbAnchors);
+  buildingLights.name = 'building-lights';
+  buildingLights.userData['captureHidden'] = true;
   const top: Vec3 = [tree.x, tree.base + tree.height + 0.5, tree.z + 0.2];
   const flare = bulbPoints(
     [{ at: top, color: [3.2, 2.2, 0.9], size: 2.4, phase: 0 }],
@@ -1765,6 +1808,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     hero,
     cable,
     lights,
+    buildingLights,
     flare,
     smokePoints(chimneys),
     snowPoints(unit),
