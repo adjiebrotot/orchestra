@@ -427,7 +427,7 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     buttons "Mute" and "Solo" ("Mute {name}", "Solo {name}"). Only a screen reader reads the source
     line. The dot is small and faint while its seat is silent, and full with a soft glow while it
     plays (`seatLevels()`). A dark fur gets a lighter glow that keeps 3:1 (`ringColor()`).
-  - **Settings**: "Scene" (Concert hall, Plaza, Forest, 4.5), "Note lights" (Off, On),
+  - **Settings**: "Scene" (Concert hall, Plaza, Town, 4.5), "Note lights" (Off, On),
     "Sheet music" (Off, On, 11.6), "Section size" (Auto, One per part, Full), "Quality"
     (Auto, High, Medium, Low), and "Frame rate" (Auto, 60 fps, 30 fps). "Auto" names its current
     value, such as "Auto (Full)". `SETTING_HELP` gives the help lines. A counter beside "Frame

@@ -8,7 +8,7 @@ import type { StageLightPalette } from './lights.ts';
 import { CLEAR_COLOR, ROOM_HAZE } from './post.ts';
 
 /** The identifiers of the venues around the stage (design 4.5). */
-export const SCENE_IDS = ['hall', 'christmas-plaza', 'christmas-forest'] as const;
+export const SCENE_IDS = ['hall', 'christmas-plaza', 'christmas-town'] as const;
 
 /** The identifier of one venue around the stage (design 4.5). */
 export type SceneId = (typeof SCENE_IDS)[number];
@@ -111,12 +111,12 @@ export const CHRISTMAS_LOOK = {
 } as const;
 
 /**
- * The look values of the Christmas forest at blue hour (design 4.5): warm stage light and a warm
- * gold rim from the great tree behind the orchestra, a cool blue light from the sides and the sky,
- * and a thin blue mist that keeps the far mountains and the stars.
+ * The look values of the Christmas town on a winter evening (design 4.5): warm stage light and a
+ * warm gold rim from the great tree behind the orchestra, a cool blue light from the sides and the
+ * sky, and a thin blue mist that keeps the far mountains and the stars.
  */
-export const FOREST_LOOK = {
-  /** The deep blue behind the forest, in sRGB. */
+export const TOWN_LOOK = {
+  /** The deep blue behind the town, in sRGB. */
   clearColor: '#060a1c',
   /** The key spotlight: warm light on the animals and the stage. */
   keyColor: '#ffd3a3',
@@ -150,7 +150,7 @@ export const FOREST_LOOK = {
   hazeForward: 0.4,
   /** The share of the mist that fades upward, so that the stars stay clear. */
   hazeSkyFade: 0.85,
-  /** The fallback environment room color before the capture of the forest, in sRGB. */
+  /** The fallback environment room color before the capture of the town, in sRGB. */
   envRoom: '#0b1430',
   /** The warm lights around the fallback horizon, in linear values. */
   envLamp: [7, 4, 1.6] as const,
@@ -160,7 +160,7 @@ export const FOREST_LOOK = {
 
 /**
  * Gives the look values of a venue at call time, so that the look override of the dev server
- * reaches each constant of the concert hall, the Christmas plaza, and the Christmas forest (design
+ * reaches each constant of the concert hall, the Christmas plaza, and the Christmas town (design
  * 4.5).
  *
  * @param scene The venue.
@@ -196,7 +196,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
     };
   }
 
-  const c = scene === 'christmas-forest' ? FOREST_LOOK : CHRISTMAS_LOOK;
+  const c = scene === 'christmas-town' ? TOWN_LOOK : CHRISTMAS_LOOK;
   return {
     clearColor: c.clearColor,
     lights: {

@@ -2,6 +2,7 @@ import {
   AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
+  DoubleSide,
   Group,
   LineBasicMaterial,
   LineSegments,
@@ -9,59 +10,82 @@ import {
   NormalBlending,
   Points,
   ShaderMaterial,
+  Vector2,
 } from 'three';
+import type { Vector3 } from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { STAGE_THICKNESS } from '../models/stage.ts';
+import {
+  BUILDINGS,
+  addChurch,
+  addHouse,
+  addStall,
+  churchLights,
+  facadeOf,
+  facadePoint,
+  houseLights,
+  planRow,
+  stallLights,
+} from './christmas-town-buildings.ts';
+import type { Church, Facade, Stall } from './christmas-town-buildings.ts';
+import { Triangles, addBall, addBox, lightAt, mix, randomOf } from './christmas-town-mesh.ts';
+import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
 import type { QualityTier } from './quality.ts';
 
 /**
- * The Christmas forest (design 4.5, venues): a snowy clearing in a pine forest at blue hour. A
- * great lit Christmas tree stands behind the orchestra, lantern posts with strings of colored
- * bulbs ring the clearing, snow falls, and the last glow of the sunset lies behind the far
- * mountains. The values are parts of the forest unit `u`, the stage side with a minimum
- * ({@link forestUnit}), unless a comment gives meters.
+ * The Christmas town (design 4.5, venues): the square of a Nordic town on a winter evening, with a
+ * Christmas market. Tall gabled houses in warm paints with lit windows line the square, a church
+ * with a copper spire rises behind it, and a great lit Christmas tree stands behind the
+ * orchestra. Wooden stalls with warm light stand at the sides, lamp posts with strings of colored
+ * bulbs and paper lanterns frame the stage, and snow falls. The values are in meters, unless a
+ * comment gives parts of the town unit `u`, the stage side with a minimum ({@link townUnit}).
  */
-export const FOREST = {
-  /** The smallest forest unit, in meters, so that a small stage still stands in a wide clearing. */
+export const TOWN = {
+  /** The smallest town unit, in meters, so that a small stage still stands in a wide square. */
   minUnit: 9,
-  /** The great tree: its height, its distance behind the back edge of the stage, and its width. */
-  tree: { height: 1.15, gap: 0.08, radius: 0.36, tiers: 9, sides: 16 },
-  /** The radius of the snow ground. */
+  /**
+   * The great tree: its height and its distance behind the back edge of the stage, as parts of
+   * `u`, its width as a part of its height, its number of tiers, and the sides of each tier.
+   */
+  tree: { height: 1.05, gap: 0.12, radius: 0.33, tiers: 9, sides: 16 },
+  /** The radius of the ground, as a part of `u`. */
   groundRadius: 4.4,
-  /** The near forest: the inner and outer radius of its ring, and its number of pines. */
-  forest: { inner: 1.05, outer: 3.6, count: 320 },
-  /** No near pine stands within this angle of the audience axis (+z), so no pine hides the stage. */
-  frontGap: (62 * Math.PI) / 180,
-  /** The lantern posts: their ring radius as a part of `u` past the stage corner, their height in meters. */
-  lanterns: { ring: 0.22, height: 2.7, count: 10 },
-  /** The number of bulbs of each string between two lantern posts, and its sag in meters. */
+  /**
+   * The square: the distance from the stage edge to the facades of the two sides, the distance
+   * from the back of the great tree to the facades of the back, the length of the side rows past
+   * the front edge of the stage, and the width of the lane at each back corner.
+   */
+  square: { side: 5.2, back: 1.6, front: 9, lane: 3.2 },
+  /**
+   * The church: its distance behind the back facades, the side of its tower, the height of the
+   * walls of its tower, and the top of its spire.
+   */
+  church: { gap: 5, tower: 4.6, height: 17, spire: 31 },
+  /** The market stalls: their number at each side, and the distance of their front from the stage edge. */
+  stalls: { count: 3, gap: 2.0, space: 0.7 },
+  /** The lamp posts: their height, and their distance from the stage edge. */
+  lanterns: { height: 2.7, gap: 1.25 },
+  /** The number of bulbs of each string between two lamp posts, and its sag. */
   string: { bulbs: 18, sag: 0.55 },
+  /** The paper lanterns on the snow: their distance from the stage edge, and their spacing. */
+  luminarias: { gap: 0.7, spacing: 1.15 },
   /**
-   * The hill around the clearing: it starts at this radius, rises to this height with the reach of
-   * its curve, and keeps this share of its height in front of the stage.
-   */
-  hill: { start: 0.72, height: 0.75, reach: 1.1, front: 0.12 },
-  /**
-   * The paper lanterns on the snow: their distance from the stage edge and their spacing, in
-   * meters. The wide shots see only a band of a few meters of snow around the stage.
-   */
-  luminarias: { gap: 0.9, spacing: 1.15 },
-  /**
-   * The path of trodden snow from the front of the stage toward the audience, with a row of paper
-   * lanterns at each side: its width in meters, its length as a part of `u`, the spacing of its
-   * lanterns in meters, and the sway of its middle in meters.
+   * The path in front of the stage toward the audience, with a row of paper lanterns at each
+   * side: its width, its length as a part of `u`, the spacing of its lanterns, and the sway of
+   * its middle.
    */
   path: { width: 2.3, length: 1.15, spacing: 1.3, sway: 0.5 },
+  /** The height of the young lit pines at the corners of the square: the lowest and the highest. */
+  young: { height: [2.6, 3.6] },
   /**
-   * The young lit pines near the stage: their number, their distance from the stage edge, and
-   * their height, in meters, and the share that wears colored bulbs.
+   * The cutaway of the square: a camera farther from the stage than a building sees no building
+   * within this angle of its own direction from the stage middle, so that no house stands in
+   * front of the orchestra. A camera in or near the footprint of a building does not see it.
    */
-  young: { count: 16, gap: [2.0, 3.4], height: [2.4, 4.2], colored: 0.3 },
-  /** The share of the pines near the clearing that wear lights. */
-  litShare: 0.4,
-  /** The falling snow: the radius and the height of its column. */
+  cutaway: (38 * Math.PI) / 180,
+  /** The falling snow: the radius and the height of its column, as parts of `u`. */
   snow: { radius: 1.25, height: 1.0 },
 } as const;
 
@@ -74,8 +98,8 @@ const SNOW_COUNTS: Readonly<Record<QualityTier, number>> = {
   low: 1200,
 };
 
-/** The colors of the forest, in linear values. A light value above 1 goes into the bloom. */
-export const FOREST_COLORS = {
+/** The colors of the town, in linear values. A light value above 1 goes into the bloom. */
+export const TOWN_COLORS = {
   snow: [0.62, 0.7, 0.86],
   pine: [0.018, 0.05, 0.032],
   pineDark: [0.01, 0.03, 0.022],
@@ -85,10 +109,6 @@ export const FOREST_COLORS = {
   lamp: [7, 3.8, 1.3],
   fairy: [5.5, 3.6, 1.6],
   star: [14, 9, 3.2],
-  /** The cool light of the blue sky on each surface that faces up. */
-  sky: [0.032, 0.046, 0.115],
-  /** The warm light of the great tree and of the lanterns. */
-  warm: [1.0, 0.55, 0.22],
 } as const;
 
 /** The colors of the glass bulbs of a string, in linear values. */
@@ -134,160 +154,13 @@ const GIFT_COLORS: readonly (readonly [Rgb, Rgb])[] = [
 ];
 
 /**
- * Gives the forest unit: the stage side, with {@link FOREST}.minUnit as its minimum.
+ * Gives the town unit: the stage side, with {@link TOWN}.minUnit as its minimum.
  *
  * @param stageSide The stage side `S`, in meters.
  * @returns The unit, in meters.
  */
-export function forestUnit(stageSide: number): number {
-  return Math.max(stageSide, FOREST.minUnit);
-}
-
-/**
- * A seeded random source (mulberry32), so that each build gives the same forest.
- *
- * @param seed The seed.
- * @returns A function that gives a number from 0 to 1.
- */
-function randomOf(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** A light near the forest that the bake adds: its place, its color, and its reach in meters. */
-interface BakeLight {
-  readonly at: Vec3;
-  readonly color: Rgb;
-  readonly reach: number;
-}
-
-/** The lights of the bake of one forest. */
-interface Bake {
-  readonly lights: readonly BakeLight[];
-}
-
-/**
- * Gives the baked light at a point of a surface: the cool sky on the faces that point up, a dim
- * light everywhere, and each warm light of the bake in its own pool.
- *
- * @param bake The lights of the bake.
- * @param p The point.
- * @param n The unit normal.
- * @returns The light, as a factor of each channel of the base color.
- */
-function lightAt(bake: Bake, p: Vec3, n: Vec3): Rgb {
-  const sky = FOREST_COLORS.sky;
-  const up = 0.35 + 0.65 * Math.max(0, n[1]);
-  let r = 0.006 + sky[0] * up;
-  let g = 0.008 + sky[1] * up;
-  let b = 0.018 + sky[2] * up;
-  for (const light of bake.lights) {
-    const dx = light.at[0] - p[0];
-    const dy = light.at[1] - p[1];
-    const dz = light.at[2] - p[2];
-    const d = Math.hypot(dx, dy, dz);
-    const facing = d > 0 ? (dx * n[0] + dy * n[1] + dz * n[2]) / d : 1;
-    // A squared falloff keeps each light in its own pool: with 1 / (1 + x²), the long tails of
-    // the lanterns, the tree, and the stage added up to a gray light over all of the snow.
-    const k = (0.35 + 0.65 * Math.max(0, facing)) / (1 + (d / light.reach) ** 2) ** 2;
-    r += light.color[0] * k;
-    g += light.color[1] * k;
-    b += light.color[2] * k;
-  }
-  return [r, g, b];
-}
-
-/** A list of flat triangles with one color for each vertex. */
-class Triangles {
-  readonly positions: number[] = [];
-  readonly colors: number[] = [];
-
-  /**
-   * Adds one triangle with one flat color.
-   *
-   * @param a The first corner.
-   * @param b The second corner, counterclockwise from the outside.
-   * @param c The third corner.
-   * @param color The linear color.
-   */
-  add(a: Vec3, b: Vec3, c: Vec3, color: Rgb): void {
-    this.positions.push(...a, ...b, ...c);
-    for (let k = 0; k < 3; k++) {
-      this.colors.push(...color);
-    }
-  }
-
-  /**
-   * Adds one triangle with the baked light of its middle and its normal.
-   *
-   * @param bake The lights of the bake.
-   * @param a The first corner.
-   * @param b The second corner, counterclockwise from the outside.
-   * @param c The third corner.
-   * @param base The linear base color.
-   */
-  lit(bake: Bake, a: Vec3, b: Vec3, c: Vec3, base: Rgb): void {
-    const n = normalOf(a, b, c);
-    const mid: Vec3 = [
-      (a[0] + b[0] + c[0]) / 3,
-      (a[1] + b[1] + c[1]) / 3,
-      (a[2] + b[2] + c[2]) / 3,
-    ];
-    const light = lightAt(bake, mid, n);
-    this.add(a, b, c, [base[0] * light[0], base[1] * light[1], base[2] * light[2]]);
-  }
-
-  /**
-   * Makes the geometry of the list.
-   *
-   * @returns The geometry, with no index.
-   */
-  geometry(): BufferGeometry {
-    const geometry = new BufferGeometry();
-    geometry.setAttribute('position', new BufferAttribute(new Float32Array(this.positions), 3));
-    geometry.setAttribute('color', new BufferAttribute(new Float32Array(this.colors), 3));
-    return geometry;
-  }
-}
-
-/**
- * Gives the unit normal of a triangle.
- *
- * @param a The first corner.
- * @param b The second corner.
- * @param c The third corner.
- * @returns The normal, counterclockwise from the outside.
- */
-function normalOf(a: Vec3, b: Vec3, c: Vec3): Vec3 {
-  const ux = b[0] - a[0];
-  const uy = b[1] - a[1];
-  const uz = b[2] - a[2];
-  const vx = c[0] - a[0];
-  const vy = c[1] - a[1];
-  const vz = c[2] - a[2];
-  const x = uy * vz - uz * vy;
-  const y = uz * vx - ux * vz;
-  const z = ux * vy - uy * vx;
-  const l = Math.hypot(x, y, z) || 1;
-  return [x / l, y / l, z / l];
-}
-
-/**
- * Mixes two colors.
- *
- * @param a The first color.
- * @param b The second color.
- * @param t The share of the second color.
- * @returns The mix.
- */
-function mix(a: Rgb, b: Rgb, t: number): Rgb {
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+export function townUnit(stageSide: number): number {
+  return Math.max(stageSide, TOWN.minUnit);
 }
 
 /**
@@ -297,55 +170,13 @@ function mix(a: Rgb, b: Rgb, t: number): Rgb {
  * @returns The x, in meters.
  */
 function pathX(z: number): number {
-  return FOREST.path.sway * Math.sin(z * 0.35);
+  return TOWN.path.sway * Math.sin(z * 0.35);
 }
 
-/**
- * Gives the share of the trodden path at a point of the snow: 1 on the path in front of the
- * stage, 0 off it, with soft edges.
- *
- * @param x The x, in meters.
- * @param z The z, in meters.
- * @param stageSide The stage side `S`, in meters.
- * @param unit The forest unit.
- * @returns The share.
- */
-function pathShare(x: number, z: number, stageSide: number, unit: number): number {
-  const half = FOREST.path.width / 2;
-  const off = Math.abs(x - pathX(z));
-  const across = Math.min(1, Math.max(0, (half + 0.3 - off) / 0.7));
-  const start = Math.min(1, Math.max(0, z - stageSide / 2));
-  const end = Math.min(1, Math.max(0, stageSide / 2 + FOREST.path.length * unit + 1 - z));
-  return across * start * end;
-}
+/** The height of the ground of the square: the foot of the stage. */
+const FLOOR_Y = -STAGE_THICKNESS;
 
-/**
- * Gives the height of the snow ground at a point: flat at the stage, with soft drifts that grow
- * with the distance, and a rise toward the forest edge so that the ground meets the trees.
- *
- * @param x The x of the point, in meters.
- * @param z The z of the point, in meters.
- * @param unit The forest unit.
- * @returns The y of the ground, in meters.
- */
-export function groundHeight(x: number, z: number, unit: number): number {
-  const r = Math.hypot(x, z) / unit;
-  const drift =
-    Math.sin(x * 0.31 + Math.sin(z * 0.17) * 2.1) * 0.5 +
-    Math.sin(z * 0.27 - x * 0.12 + 1.3) * 0.35 +
-    Math.sin((x + z) * 0.53) * 0.15;
-  const grow = Math.min(1, Math.max(0, (r - 0.62) / 0.6));
-  // The hill: the wide shots look down, so the ground behind the stage fills their backdrop. The
-  // ground rises most behind the stage, less at the sides, and little in front.
-  // A rounding error can put the share a hair below 0, and a power of it then gives NaN.
-  const back = r > 0 ? Math.min(1, Math.max(0, 0.5 - (0.5 * z) / (r * unit))) : 0;
-  const share = FOREST.hill.front + (1 - FOREST.hill.front) * back ** 1.5;
-  const out = Math.max(0, r - FOREST.hill.start);
-  const hill = share * FOREST.hill.height * unit * (1 - Math.exp(-out / FOREST.hill.reach));
-  return -STAGE_THICKNESS + drift * 0.32 * grow + hill;
-}
-
-/** One pine of the near forest. */
+/** One young pine of the square. */
 interface Pine {
   readonly x: number;
   readonly z: number;
@@ -383,8 +214,8 @@ function addPine(
     const p1: Vec3 = [pine.x + Math.cos(a1) * trunkR, base - 0.2, pine.z + Math.sin(a1) * trunkR];
     const q0: Vec3 = [p0[0], trunkTop, p0[2]];
     const q1: Vec3 = [p1[0], trunkTop, p1[2]];
-    list.lit(bake, p0, q1, p1, FOREST_COLORS.bark);
-    list.lit(bake, p0, q0, q1, FOREST_COLORS.bark);
+    list.lit(bake, p0, q1, p1, TOWN_COLORS.bark);
+    list.lit(bake, p0, q0, q1, TOWN_COLORS.bark);
   }
 
   const tiers = 4 + Math.floor(random() * 2);
@@ -409,7 +240,7 @@ function addPine(
         top[2] + (skirt[k]![2] - top[2]) * m,
       ]);
     }
-    const tone = mix(green, FOREST_COLORS.pineDark, random() * 0.5);
+    const tone = mix(green, TOWN_COLORS.pineDark, random() * 0.5);
     for (let k = 0; k < sides; k++) {
       const j = (k + 1) % sides;
       const s0 = skirt[k]!;
@@ -417,50 +248,15 @@ function addPine(
       const m0 = middle[k]!;
       const m1 = middle[j]!;
       // The snow lies on the upper part of each tier, with a few streaks lower down.
-      const cap = mix(FOREST_COLORS.snow, tone, random() * 0.25);
+      const cap = mix(TOWN_COLORS.snow, tone, random() * 0.25);
       list.lit(bake, top, m1, m0, cap);
-      const streak = random() < 0.3 ? mix(tone, FOREST_COLORS.snow, 0.55) : tone;
+      const streak = random() < 0.3 ? mix(tone, TOWN_COLORS.snow, 0.55) : tone;
       list.lit(bake, m0, m1, s1, streak);
       list.lit(bake, m0, s1, s0, tone);
       const under: Vec3 = [pine.x, y0 + 0.04 * h, pine.z];
-      list.lit(bake, s0, s1, under, FOREST_COLORS.pineDark);
+      list.lit(bake, s0, s1, under, TOWN_COLORS.pineDark);
     }
   }
-}
-
-/**
- * Places the pines of the near forest: a ring around the clearing, with no pine in the front
- * sector, and fewer pines near the inner edge. The list goes from the far pines to the near ones,
- * so that the far pines, which the far plane squeezes to one depth, draw first.
- *
- * @param unit The forest unit.
- * @returns The pines.
- */
-function placePines(unit: number): Pine[] {
-  const random = randomOf(1225);
-  const pines: Pine[] = [];
-  const { inner, outer, count } = FOREST.forest;
-  let tries = 0;
-  while (pines.length < count && tries < count * 20) {
-    tries++;
-    const t = random();
-    const r = unit * (inner + (outer - inner) * Math.sqrt(t));
-    const a = random() * Math.PI * 2;
-    const x = Math.sin(a) * r;
-    const z = Math.cos(a) * r;
-    // The angle from the audience axis: the front sector stays open, wider near the stage.
-    const fromFront = Math.abs(Math.atan2(x, z));
-    const gap = FOREST.frontGap * (1.15 - 0.35 * Math.min(1, (r / unit - inner) / 1.2));
-    if (fromFront < gap) {
-      continue;
-    }
-    if (pines.some((p) => Math.hypot(p.x - x, p.z - z) < 1.6 + 0.04 * r)) {
-      continue;
-    }
-    const height = (4 + random() * 5) * (0.85 + 0.25 * (r / unit - inner));
-    pines.push({ x, z, height, seed: Math.floor(random() * 1e9) });
-  }
-  return pines.toSorted((p, q) => Math.hypot(q.x, q.z) - Math.hypot(p.x, p.z));
 }
 
 /** The parts of the great tree that other parts need: its place, its tiers, and its lights. */
@@ -495,31 +291,23 @@ function treeRadiusAt(tree: GreatTree, y: number): number {
  * Plans the great tree: its place behind the stage and its tiers.
  *
  * @param stageSide The stage side `S`, in meters.
- * @param unit The forest unit.
+ * @param unit The town unit.
  * @returns The plan.
  */
 function planTree(stageSide: number, unit: number): GreatTree {
-  const height = FOREST.tree.height * unit;
-  const z = -(stageSide / 2 + FOREST.tree.gap * unit + FOREST.tree.radius * height * 0.6);
-  const base = groundHeight(0, z, unit);
+  const height = TOWN.tree.height * unit;
+  const z = -(stageSide / 2 + TOWN.tree.gap * unit + TOWN.tree.radius * height * 0.6);
+  const base = FLOOR_Y;
   const tiers: [number, number, number][] = [];
-  const n = FOREST.tree.tiers;
+  const n = TOWN.tree.tiers;
   for (let i = 0; i < n; i++) {
     const share = i / n;
     const y0 = base + height * (0.08 + 0.74 * share);
     const apex = i === n - 1 ? base + height : y0 + height * (0.24 - 0.08 * share);
-    const r = FOREST.tree.radius * height * (1 - share * 0.86);
+    const r = TOWN.tree.radius * height * (1 - share * 0.86);
     tiers.push([y0, apex, r]);
   }
   return { unit, x: 0, z, base, height, tiers };
-}
-
-/** A light point of the forest: its place, its color, its size in meters, and its phase. */
-interface Bulb {
-  readonly at: Vec3;
-  readonly color: Rgb;
-  readonly size: number;
-  readonly phase: number;
 }
 
 /**
@@ -548,7 +336,7 @@ function treeBulbs(tree: GreatTree): Bulb[] {
       }
       bulbs.push({
         at: [tree.x + Math.sin(a) * r, y, tree.z + Math.cos(a) * r],
-        color: FOREST_COLORS.fairy,
+        color: TOWN_COLORS.fairy,
         size: 0.22,
         phase: random() * Math.PI * 2,
       });
@@ -558,7 +346,7 @@ function treeBulbs(tree: GreatTree): Bulb[] {
     const y = bottom + (top - bottom) * Math.sqrt(random()) * 0.98;
     const a = random() * Math.PI * 2;
     const r = treeRadiusAt(tree, y) * (0.85 + 0.12 * random()) + 0.05;
-    const color = random() < 0.65 ? FOREST_COLORS.fairy : BULB_COLORS[Math.floor(random() * 4)]!;
+    const color = random() < 0.65 ? TOWN_COLORS.fairy : BULB_COLORS[Math.floor(random() * 4)]!;
     bulbs.push({
       at: [tree.x + Math.sin(a) * r, y, tree.z + Math.cos(a) * r],
       color,
@@ -592,7 +380,7 @@ function pineBulbs(pine: Pine, base: number, random: () => number): Bulb[] {
     const a = phase + s * turns * Math.PI * 2;
     bulbs.push({
       at: [pine.x + Math.sin(a) * r, base + t * h, pine.z + Math.cos(a) * r],
-      color: colored ? BULB_COLORS[k % BULB_COLORS.length]! : FOREST_COLORS.fairy,
+      color: colored ? BULB_COLORS[k % BULB_COLORS.length]! : TOWN_COLORS.fairy,
       size: 0.2,
       phase: random() * Math.PI * 2,
     });
@@ -610,7 +398,7 @@ function pineBulbs(pine: Pine, base: number, random: () => number): Bulb[] {
  */
 function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
   const random = randomOf(1912);
-  const sides = FOREST.tree.sides;
+  const sides = TOWN.tree.sides;
   const trunkR = 0.035 * tree.height;
   for (let k = 0; k < 8; k++) {
     const a0 = (k / 8) * Math.PI * 2;
@@ -626,8 +414,8 @@ function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
       tree.z + Math.sin(a1) * trunkR,
     ];
     const y = tree.base + tree.height * 0.12;
-    list.lit(bake, p0, [p1[0], y, p1[2]], p1, FOREST_COLORS.bark);
-    list.lit(bake, p0, [p0[0], y, p0[2]], [p1[0], y, p1[2]], FOREST_COLORS.bark);
+    list.lit(bake, p0, [p1[0], y, p1[2]], p1, TOWN_COLORS.bark);
+    list.lit(bake, p0, [p0[0], y, p0[2]], [p1[0], y, p1[2]], TOWN_COLORS.bark);
   }
 
   for (const [y0, apex, radius] of tree.tiers) {
@@ -661,15 +449,15 @@ function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
         top,
         previous[j]!,
         previous[k]!,
-        mix(FOREST_COLORS.heroPine, FOREST_COLORS.snow, snow),
+        mix(TOWN_COLORS.heroPine, TOWN_COLORS.snow, snow),
       );
     }
     for (let step = 2; step <= rings; step++) {
       const next = ring(step);
       for (let k = 0; k < sides; k++) {
         const j = (k + 1) % sides;
-        const green = mix(FOREST_COLORS.heroPine, FOREST_COLORS.pineDark, random() * 0.4);
-        const dusted = random() < 0.2 ? mix(green, FOREST_COLORS.snow, 0.25) : green;
+        const green = mix(TOWN_COLORS.heroPine, TOWN_COLORS.pineDark, random() * 0.4);
+        const dusted = random() < 0.2 ? mix(green, TOWN_COLORS.snow, 0.25) : green;
         list.lit(bake, previous[k]!, previous[j]!, next[j]!, dusted);
         list.lit(bake, previous[k]!, next[j]!, next[k]!, green);
       }
@@ -677,7 +465,7 @@ function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
     }
     const under: Vec3 = [tree.x, y0 + (apex - y0) * 0.15, tree.z];
     for (let k = 0; k < sides; k++) {
-      list.lit(bake, previous[k]!, previous[(k + 1) % sides]!, under, FOREST_COLORS.pineDark);
+      list.lit(bake, previous[k]!, previous[(k + 1) % sides]!, under, TOWN_COLORS.pineDark);
     }
   }
 
@@ -700,157 +488,6 @@ function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
 }
 
 /**
- * Adds a small low-poly ball (an octahedron with its faces split), with a bright glint on the
- * faces that point up and to the front.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param c The middle.
- * @param s The radius.
- * @param color The linear color.
- * @param gloss The share of the light glint on the faces that point up and to the front.
- * @param levels The number of times that each face of the octahedron splits in four.
- */
-function addBall(
-  list: Triangles,
-  bake: Bake,
-  c: Vec3,
-  s: number,
-  color: Rgb,
-  gloss = 0.55,
-  levels = 1,
-): void {
-  const axes: Vec3[] = [
-    [1, 0, 0],
-    [0, 1, 0],
-    [0, 0, 1],
-    [-1, 0, 0],
-    [0, -1, 0],
-    [0, 0, -1],
-  ];
-  const faces: [number, number, number][] = [
-    [0, 1, 2],
-    [2, 1, 3],
-    [3, 1, 5],
-    [5, 1, 0],
-    [2, 4, 0],
-    [3, 4, 2],
-    [5, 4, 3],
-    [0, 4, 5],
-  ];
-  const at = (v: Vec3): Vec3 => {
-    const l = Math.hypot(v[0], v[1], v[2]);
-    return [c[0] + (v[0] / l) * s, c[1] + (v[1] / l) * s, c[2] + (v[2] / l) * s];
-  };
-  const half = (a: Vec3, b: Vec3): Vec3 => {
-    const m: Vec3 = [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-    const l = Math.hypot(m[0], m[1], m[2]);
-    return [m[0] / l, m[1] / l, m[2] / l];
-  };
-  const split = (a: Vec3, b: Vec3, d: Vec3, level: number): void => {
-    if (level === 0) {
-      const n = normalOf(at(a), at(b), at(d));
-      const glint = Math.max(0, n[1] * 0.6 + n[2] * 0.8) ** 6;
-      list.lit(bake, at(a), at(b), at(d), mix(color, [2.4, 2.2, 2], glint * gloss));
-      return;
-    }
-    const ab = half(a, b);
-    const bd = half(b, d);
-    const da = half(d, a);
-    split(a, ab, da, level - 1);
-    split(ab, b, bd, level - 1);
-    split(da, bd, d, level - 1);
-    split(ab, bd, da, level - 1);
-  };
-  for (const [i, j, k] of faces) {
-    split(axes[i]!, axes[j]!, axes[k]!, levels);
-  }
-}
-
-/**
- * Adds a box with its sides, its top, and a ribbon across the top and down two sides.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param c The middle of the bottom.
- * @param size The width, the height, and the depth.
- * @param turn The turn about the up axis.
- * @param colors The color of the box and of the ribbon.
- */
-function addBox(
-  list: Triangles,
-  bake: Bake,
-  c: Vec3,
-  size: Vec3,
-  turn: number,
-  colors: readonly [Rgb, Rgb],
-): void {
-  const [w, h, d] = size;
-  const cos = Math.cos(turn);
-  const sin = Math.sin(turn);
-  const at = (x: number, y: number, z: number): Vec3 => [
-    c[0] + x * cos - z * sin,
-    c[1] + y,
-    c[2] + x * sin + z * cos,
-  ];
-  const quad = (p: Vec3, q: Vec3, r: Vec3, s: Vec3, color: Rgb): void => {
-    list.lit(bake, p, q, r, color);
-    list.lit(bake, p, r, s, color);
-  };
-  const [box, ribbon] = colors;
-  const hw = w / 2;
-  const hd = d / 2;
-  const band = Math.min(w, d) * 0.14;
-  // The sides, each in three strips: the box, the ribbon, and the box.
-  for (const [ax, az, bx, bz] of [
-    [-hw, hd, hw, hd],
-    [hw, hd, hw, -hd],
-    [hw, -hd, -hw, -hd],
-    [-hw, -hd, -hw, hd],
-  ] as const) {
-    const length = Math.hypot(bx - ax, bz - az);
-    const t0 = 0.5 - band / 2 / length;
-    const t1 = 0.5 + band / 2 / length;
-    const along = (t: number, y: number): Vec3 => at(ax + (bx - ax) * t, y, az + (bz - az) * t);
-    quad(along(0, 0), along(t0, 0), along(t0, h), along(0, h), box);
-    quad(along(t0, 0), along(t1, 0), along(t1, h), along(t0, h), ribbon);
-    quad(along(t1, 0), along(1, 0), along(1, h), along(t1, h), box);
-  }
-  quad(at(-hw, h, hd), at(hw, h, hd), at(hw, h, -hd), at(-hw, h, -hd), box);
-  const lift = 0.004;
-  quad(
-    at(-band / 2, h + lift, hd),
-    at(band / 2, h + lift, hd),
-    at(band / 2, h + lift, -hd),
-    at(-band / 2, h + lift, -hd),
-    ribbon,
-  );
-  quad(
-    at(-hw, h + lift, band / 2),
-    at(hw, h + lift, band / 2),
-    at(hw, h + lift, -band / 2),
-    at(-hw, h + lift, -band / 2),
-    ribbon,
-  );
-  // The bow: two small upright triangles.
-  const bow = band * 1.6;
-  list.lit(
-    bake,
-    at(0, h + lift, 0),
-    at(bow, h + bow, bow * 0.3),
-    at(bow, h + bow * 0.2, -bow * 0.3),
-    ribbon,
-  );
-  list.lit(
-    bake,
-    at(0, h + lift, 0),
-    at(-bow, h + bow * 0.2, bow * 0.3),
-    at(-bow, h + bow, -bow * 0.3),
-    ribbon,
-  );
-}
-
-/**
  * Adds the gifts at the foot of the great tree, on the side of the stage.
  *
  * @param list The triangles.
@@ -859,7 +496,7 @@ function addBox(
  * @param random The random source.
  */
 function addGifts(list: Triangles, bake: Bake, tree: GreatTree, random: () => number): void {
-  const reach = FOREST.tree.radius * tree.height;
+  const reach = TOWN.tree.radius * tree.height;
   for (let k = 0; k < 16; k++) {
     const a = (random() - 0.5) * Math.PI * 1.3;
     const r = reach * (0.55 + 0.45 * random());
@@ -871,7 +508,7 @@ function addGifts(list: Triangles, bake: Bake, tree: GreatTree, random: () => nu
     addBox(
       list,
       bake,
-      [x, groundHeight(x, z, tree.unit) - 0.03, z],
+      [x, FLOOR_Y - 0.03, z],
       [w, h, w * (0.7 + 0.5 * random())],
       random() * Math.PI,
       colors,
@@ -897,7 +534,7 @@ function addStar(list: Triangles, c: Vec3, size: number): void {
   const depth = size * 0.18;
   const front: Vec3 = [c[0], c[1], c[2] + depth];
   const back: Vec3 = [c[0], c[1], c[2] - depth];
-  const star = FOREST_COLORS.star;
+  const star = TOWN_COLORS.star;
   for (let k = 0; k < 10; k++) {
     const p = points[k]!;
     const q = points[(k + 1) % 10]!;
@@ -916,29 +553,25 @@ interface Lantern {
 }
 
 /**
- * Places the lantern posts around the clearing: at the sides and at the back, with no post in
- * front of the stage and none in front of the great tree.
+ * Places the lamp posts around the stage: at the four corners and at the middle of each side,
+ * with no post behind the middle of the stage, in front of the great tree. The two lists run
+ * from the front to the back, one for each side, so that a string hangs between two neighbors.
  *
  * @param stageSide The stage side `S`, in meters.
- * @param unit The forest unit.
- * @returns The posts, from the front left around the back to the front right.
+ * @returns The posts of the left side and of the right side.
  */
-function placeLanterns(stageSide: number, unit: number): Lantern[] {
-  const radius = (stageSide / 2) * Math.SQRT2 + FOREST.lanterns.ring * unit;
-  const posts: Lantern[] = [];
-  const n = FOREST.lanterns.count;
-  const from = (58 * Math.PI) / 180;
-  for (let k = 0; k < n; k++) {
-    const a = from + ((Math.PI * 2 - 2 * from) * k) / (n - 1);
-    if (Math.abs(a - Math.PI) < 0.15) {
-      continue;
-    }
-    const x = Math.sin(a) * radius;
-    const z = Math.cos(a) * radius;
-    const base = groundHeight(x, z, unit);
-    posts.push({ x, z, base, top: base + FOREST.lanterns.height });
-  }
-  return posts;
+function placeLanterns(stageSide: number): [Lantern[], Lantern[]] {
+  const c = stageSide / 2 + TOWN.lanterns.gap;
+  const post = (x: number, z: number): Lantern => ({
+    x,
+    z,
+    base: FLOOR_Y,
+    top: FLOOR_Y + TOWN.lanterns.height,
+  });
+  return [
+    [post(-c, c * 0.9), post(-c, 0), post(-c, -c)],
+    [post(c, c * 0.9), post(c, 0), post(c, -c)],
+  ];
 }
 
 /**
@@ -958,15 +591,15 @@ function addLanterns(list: Triangles, bake: Bake, posts: readonly Lantern[]): vo
       const p0: Vec3 = [post.x + Math.cos(a0) * r, post.base - 0.2, post.z + Math.sin(a0) * r];
       const p1: Vec3 = [post.x + Math.cos(a1) * r, post.base - 0.2, post.z + Math.sin(a1) * r];
       const low = post.top - glass * 2.4;
-      list.lit(bake, p0, [p1[0], low, p1[2]], p1, FOREST_COLORS.iron);
-      list.lit(bake, p0, [p0[0], low, p0[2]], [p1[0], low, p1[2]], FOREST_COLORS.iron);
+      list.lit(bake, p0, [p1[0], low, p1[2]], p1, TOWN_COLORS.iron);
+      list.lit(bake, p0, [p0[0], low, p0[2]], [p1[0], low, p1[2]], TOWN_COLORS.iron);
       // The glass of the lantern, and its roof.
       const g0: Vec3 = [post.x + Math.cos(a0) * glass, low, post.z + Math.sin(a0) * glass];
       const g1: Vec3 = [post.x + Math.cos(a1) * glass, low, post.z + Math.sin(a1) * glass];
       const t0: Vec3 = [g0[0], post.top, g0[2]];
       const t1: Vec3 = [g1[0], post.top, g1[2]];
-      list.add(g0, t1, g1, FOREST_COLORS.lamp);
-      list.add(g0, t0, t1, FOREST_COLORS.lamp);
+      list.add(g0, t1, g1, TOWN_COLORS.lamp);
+      list.add(g0, t0, t1, TOWN_COLORS.lamp);
       const roof: Vec3 = [post.x, post.top + glass * 1.1, post.z];
       const e0: Vec3 = [
         post.x + Math.cos(a0) * glass * 1.35,
@@ -978,8 +611,8 @@ function addLanterns(list: Triangles, bake: Bake, posts: readonly Lantern[]): vo
         post.top,
         post.z + Math.sin(a1) * glass * 1.35,
       ];
-      list.lit(bake, e0, roof, e1, FOREST_COLORS.iron);
-      list.lit(bake, e0, [post.x, post.top, post.z], e1, FOREST_COLORS.iron);
+      list.lit(bake, e0, roof, e1, TOWN_COLORS.iron);
+      list.lit(bake, e0, [post.x, post.top, post.z], e1, TOWN_COLORS.iron);
     }
   }
 }
@@ -1002,7 +635,7 @@ function stringLights(posts: readonly Lantern[]): Strings {
   const random = randomOf(77);
   const bulbs: Bulb[] = [];
   const lines: number[] = [];
-  const { bulbs: count, sag } = FOREST.string;
+  const { bulbs: count, sag } = TOWN.string;
   for (let k = 0; k + 1 < posts.length; k++) {
     const a = posts[k]!;
     const b = posts[k + 1]!;
@@ -1031,19 +664,18 @@ function stringLights(posts: readonly Lantern[]): Strings {
 }
 
 /**
- * Builds the snow ground: rings from the stage out to the forest edge, with the drifts of
- * {@link groundHeight}, and a baked light of the sky, the stage, the great tree, and the
- * lanterns.
+ * Builds the ground of the square: rings from the stage out, flat, with the baked light of the
+ * sky, the stage, the great tree, the lamps, the stalls, and the windows. The colors hold the
+ * light alone, and the shader gives the stones and the snow.
  *
- * @param stageSide The stage side `S`, in meters.
- * @param unit The forest unit.
+ * @param unit The town unit.
  * @param bake The lights of the bake.
  * @returns The geometry, with an index and smooth colors.
  */
-function groundGeometry(stageSide: number, unit: number, bake: Bake): BufferGeometry {
-  const rings = 56;
-  const segments = 128;
-  const radius = FOREST.groundRadius * unit;
+function groundGeometry(unit: number, bake: Bake): BufferGeometry {
+  const rings = 64;
+  const segments = 144;
+  const radius = TOWN.groundRadius * unit;
   const positions: number[] = [];
   const colors: number[] = [];
   const index: number[] = [];
@@ -1056,23 +688,9 @@ function groundGeometry(stageSide: number, unit: number, bake: Bake): BufferGeom
       const jitter = i > 0 && i < rings ? (random() - 0.5) * (radius / rings) * 0.6 : 0;
       const x = Math.sin(a) * (r + jitter);
       const z = Math.cos(a) * (r + jitter);
-      const y = groundHeight(x, z, unit);
-      const e = 0.3;
-      const nx = groundHeight(x - e, z, unit) - groundHeight(x + e, z, unit);
-      const nz = groundHeight(x, z - e, unit) - groundHeight(x, z + e, unit);
-      const l = Math.hypot(nx, 2 * e, nz);
-      const light = lightAt(bake, [x, y, z], [nx / l, (2 * e) / l, nz / l]);
-      const snow = FOREST_COLORS.snow;
-      // A little blue in the hollows, as the sky light in deep snow.
-      const hollow = Math.max(0, -nx * 0.3 - nz * 0.2);
-      // The trodden snow of the path is a little darker and bluer.
-      const trodden = 1 - 0.3 * pathShare(x, z, stageSide, unit);
-      positions.push(x, y, z);
-      colors.push(
-        snow[0] * light[0] * (1 - hollow * 0.3) * trodden * trodden,
-        snow[1] * light[1] * trodden,
-        snow[2] * light[2] * (1 + hollow * 0.2),
-      );
+      const light = lightAt(bake, [x, FLOOR_Y, z], [0, 1, 0]);
+      positions.push(x, FLOOR_Y, z);
+      colors.push(...light);
     }
   }
   for (let i = 0; i < rings; i++) {
@@ -1243,6 +861,33 @@ void main() {
 }
 `;
 
+// The buildings: as the near parts, and with the cutaway of the square. A building between the
+// camera and the stage, or with the camera in or near its footprint, leaves the view: its corners
+// leave the clip space, so the GPU drops its triangles, as in the hall.
+const BUILDING_VERTEX = /* glsl */ `
+attribute vec3 anchor;
+uniform vec2 uCamera;
+uniform float uCutaway;
+varying vec3 vColor;
+varying vec3 vWorld;
+void main() {
+  vColor = color;
+  // anchor: the middle of the building on the floor (x, z) and the radius of its footprint.
+  float reach = length(anchor.xy);
+  float distance = length(uCamera);
+  bool behind = reach + 1.0 < distance && dot(anchor.xy / max(reach, 1e-3), uCamera / max(distance, 1e-3)) > uCutaway;
+  bool inside = length(uCamera - anchor.xy) < anchor.z + 0.8;
+  if (behind || inside) {
+    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+    return;
+  }
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  vWorld = world.xyz;
+  gl_Position = projectionMatrix * viewMatrix * world;
+  gl_Position.z = min(gl_Position.z, gl_Position.w * 0.999999);
+}
+`;
+
 // The near parts keep their depth, but a point past the far plane stays at the far plane, so a
 // far pine or the edge of the ground is not cut. The far pines draw first.
 const NEAR_VERTEX = /* glsl */ `
@@ -1257,6 +902,57 @@ void main() {
 }
 `;
 
+// The buildings: faint lines of the boards of a wooden wall on each upright face that is not a
+// light, such as a lit window. The face normal comes from the slopes of the world place. Far from
+// the camera, the lines fade, so they do not shimmer.
+const BUILDING_FRAGMENT = /* glsl */ `
+varying vec3 vColor;
+varying vec3 vWorld;
+void main() {
+  vec3 normal = normalize(cross(dFdx(vWorld), dFdy(vWorld)));
+  float upright = 1.0 - smoothstep(0.2, 0.4, abs(normal.y));
+  float dark = 1.0 - smoothstep(0.5, 0.9, dot(vColor, vec3(0.3, 0.6, 0.1)));
+  float y = vWorld.y / 0.19;
+  float w = fwidth(y);
+  float line = 1.0 - smoothstep(0.0, 0.06 + w, abs(fract(y) - 0.5) * 2.0 - 0.88);
+  float fade = 1.0 - smoothstep(0.25, 0.6, w);
+  float board = 1.0 - 0.22 * line * upright * dark * fade;
+  // A board is a little lighter at its top edge, as each board overlaps the one below it.
+  board += 0.05 * smoothstep(0.6, 1.0, fract(y)) * upright * dark * fade;
+  gl_FragColor = vec4(vColor * board, 1.0);
+  #include <colorspace_fragment>
+}
+`;
+
+// The smoke of the chimneys: each puff rises in a loop of its height, grows, drifts with the wind,
+// and fades, as a soft gray disc in the faint light of the town.
+const SMOKE_VERTEX = /* glsl */ `
+attribute vec4 seed;
+uniform float uTime;
+uniform float uPixels;
+varying float vAlpha;
+void main() {
+  float life = fract(uTime * (0.05 + 0.03 * seed.x) + seed.y);
+  vec3 p = position + vec3(life * 2.2 + sin(uTime * 0.4 + seed.z * 6.0) * 0.25 * life, life * 5.0, life * 0.8);
+  vec4 view = viewMatrix * modelMatrix * vec4(p, 1.0);
+  float size = 0.35 + life * 1.6;
+  gl_PointSize = clamp(2.0 * size * projectionMatrix[1][1] * uPixels * 0.5 / -view.z, 1.0, 180.0);
+  vAlpha = smoothstep(0.0, 0.12, life) * (1.0 - smoothstep(0.45, 1.0, life)) * (0.5 + 0.5 * seed.w);
+  gl_Position = projectionMatrix * view;
+  gl_Position.z = min(gl_Position.z, gl_Position.w * 0.999999);
+}
+`;
+
+const SMOKE_FRAGMENT = /* glsl */ `
+varying float vAlpha;
+void main() {
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  float a = (1.0 - smoothstep(0.2, 1.0, d)) * vAlpha * 0.16;
+  gl_FragColor = vec4(vec3(0.11, 0.12, 0.17), a);
+  #include <colorspace_fragment>
+}
+`;
+
 const NEAR_FRAGMENT = /* glsl */ `
 varying vec3 vColor;
 varying vec3 vWorld;
@@ -1266,10 +962,13 @@ void main() {
 }
 `;
 
-// The snow ground glitters: a few cells of a fine grid hold a crystal, which flashes when the
-// view meets its facet. A move of the camera moves the flashes, as on real snow.
+// The ground of the square: cobblestones in rows with a half offset and snow in their gaps, and
+// patches of snow, more toward the edges of the square and less on its trodden middle. Far from
+// the camera, the stones fade to their mean, so they do not shimmer. The snow glitters: a few
+// cells of a fine grid hold a crystal, which flashes when the view meets its facet.
 const GROUND_FRAGMENT = /* glsl */ `
 uniform float uTime;
+uniform float uHalf;
 varying vec3 vColor;
 varying vec3 vWorld;
 
@@ -1279,13 +978,50 @@ float hash(vec3 p) {
   return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
 }
 
+float hash2(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+float noise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
 void main() {
-  vec3 color = vColor;
+  vec2 p = vWorld.xz;
+  vec2 size = vec2(0.24, 0.17);
+  float row = floor(p.y / size.y);
+  vec2 q = vec2(p.x / size.x + 0.5 * mod(row, 2.0), p.y / size.y);
+  vec2 id = floor(q);
+  vec2 f = fract(q) - 0.5;
+  vec2 e = abs(f) - vec2(0.33, 0.29);
+  float dist = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 0.1;
+  float aa = fwidth(dist) * 1.5 + 1e-4;
+  float stone = 1.0 - smoothstep(-aa, aa, dist);
+  float fine = clamp(1.6 - fwidth(q.x) * 3.0, 0.0, 1.0);
+  float tone = hash2(id + vec2(row * 7.0, 3.0));
+  vec3 rock = mix(vec3(0.16, 0.15, 0.145), vec3(0.3, 0.26, 0.22), tone) * (0.85 + 0.3 * hash2(id * 1.7 + 11.0));
+  // A stone is lighter in its middle, as its round top catches the light.
+  rock *= 0.8 + 0.35 * (1.0 - smoothstep(0.0, 0.45, length(f)));
+  vec3 gap = vec3(0.05, 0.05, 0.06);
+  vec3 stones = mix(vec3(0.17, 0.155, 0.14), mix(gap, rock, stone), fine);
+  vec3 snow = vec3(0.62, 0.7, 0.86);
+  float rim = max(abs(p.x), abs(p.y)) - uHalf;
+  float bias = clamp(rim * 0.035, -0.16, 0.3);
+  float n = noise(p * 0.35) * 0.55 + noise(p * 1.3) * 0.3 + noise(p * 5.0) * 0.15;
+  float cover = smoothstep(0.44, 0.62, n + bias);
+  // A dust of snow stays in the joints, and on the stones near a patch.
+  stones = mix(stones, snow * 0.8, (1.0 - stone) * 0.35 * fine + cover * 0.25);
+  vec3 color = vColor * mix(stones, snow, cover * cover * (3.0 - 2.0 * cover));
   vec3 grid = vWorld * vec3(14.0, 4.0, 14.0);
   vec3 cell = floor(grid);
   float seed = hash(cell);
   float near = 1.0 - smoothstep(10.0, 34.0, length(cameraPosition - vWorld));
-  if (seed > 0.93 && near > 0.0) {
+  if (seed > 0.93 && near > 0.0 && cover > 0.5) {
     vec3 spot = cell + 0.5 + (vec3(hash(cell + 2.3), 0.0, hash(cell + 4.1)) - 0.5) * 0.7;
     vec2 off = (grid - spot).xz;
     float dot1 = smoothstep(0.12, 0.0, length(off));
@@ -1431,9 +1167,45 @@ function bulbPoints(bulbs: readonly Bulb[], fragment: string, twinkle: number): 
 }
 
 /**
+ * Makes the smoke of the chimneys: a few puffs at each chimney, each at its own place in the loop
+ * of its rise.
+ *
+ * @param chimneys The tops of the chimneys.
+ * @returns The points, with no depth write.
+ */
+function smokePoints(chimneys: readonly Vec3[]): Points {
+  const puffs = 18;
+  const random = randomOf(555);
+  const positions = new Float32Array(chimneys.length * puffs * 3);
+  const seeds = new Float32Array(chimneys.length * puffs * 4);
+  for (const [i, top] of chimneys.entries()) {
+    for (let k = 0; k < puffs; k++) {
+      const n = i * puffs + k;
+      positions.set(top, n * 3);
+      seeds.set([random(), k / puffs, random(), random()], n * 4);
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  geometry.setAttribute('seed', new BufferAttribute(seeds, 4));
+  const material = new ShaderMaterial({
+    vertexShader: SMOKE_VERTEX,
+    fragmentShader: SMOKE_FRAGMENT,
+    uniforms: { uTime: { value: 0 }, uPixels: { value: 900 } },
+    transparent: true,
+    depthWrite: false,
+  });
+  const points = new Points(geometry, material);
+  points.name = 'chimney-smoke';
+  points.frustumCulled = false;
+  points.userData['captureHidden'] = true;
+  return points;
+}
+
+/**
  * Makes the falling snow: flakes at random places in a column around the stage.
  *
- * @param unit The forest unit.
+ * @param unit The town unit.
  * @returns The points, named `snowfall`, so that the capture of the environment hides them.
  */
 function snowPoints(unit: number): Points {
@@ -1441,8 +1213,8 @@ function snowPoints(unit: number): Points {
   const random = randomOf(1224);
   const positions = new Float32Array(count * 3);
   const seeds = new Float32Array(count * 4);
-  const radius = FOREST.snow.radius * unit;
-  const height = FOREST.snow.height * unit;
+  const radius = TOWN.snow.radius * unit;
+  const height = TOWN.snow.height * unit;
   for (let i = 0; i < count; i++) {
     const r = radius * Math.sqrt(random());
     const a = random() * Math.PI * 2;
@@ -1496,18 +1268,9 @@ function bakedMaterial(
     material.depthTest = false;
     material.depthWrite = false;
   }
+  // A depth pass keeps this material, so that it also drops the cut buildings, as in the hall.
+  material.allowOverride = false;
   return material;
-}
-
-/**
- * Gives the distance from the stage middle to the stage edge in a direction on the floor.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param angle The direction, from +z toward +x.
- * @returns The distance, in meters.
- */
-function stageEdge(stageSide: number, angle: number): number {
-  return stageSide / 2 / Math.max(Math.abs(Math.sin(angle)), Math.abs(Math.cos(angle)));
 }
 
 /**
@@ -1515,11 +1278,11 @@ function stageEdge(stageSide: number, angle: number): number {
  * with round corners, and the two rows of the path in front of the stage.
  *
  * @param stageSide The stage side `S`, in meters.
- * @param unit The forest unit.
+ * @param unit The town unit.
  * @returns The place of each lantern on the snow.
  */
 function placeLuminarias(stageSide: number, unit: number): Vec3[] {
-  const { gap, spacing } = FOREST.luminarias;
+  const { gap, spacing } = TOWN.luminarias;
   const half = stageSide / 2;
   const out: Vec3[] = [];
   // The path: the four sides at the gap, joined by quarter circles of the gap at the corners.
@@ -1552,14 +1315,14 @@ function placeLuminarias(stageSide: number, unit: number): Vec3[] {
       }
       t -= side + arc;
     }
-    out.push([x, groundHeight(x, z, unit), z]);
+    out.push([x, FLOOR_Y, z]);
   }
   // The two rows of the path in front of the stage.
-  const { width, length: reach, spacing: step } = FOREST.path;
+  const { width, length: reach, spacing: step } = TOWN.path;
   for (let z = half + gap + step; z < half + reach * unit; z += step) {
     for (const row of [-1, 1]) {
       const x = pathX(z) + (row * width) / 2;
-      out.push([x, groundHeight(x, z, unit), z]);
+      out.push([x, FLOOR_Y, z]);
     }
   }
   return out;
@@ -1598,39 +1361,30 @@ function addLuminarias(list: Triangles, places: readonly Vec3[]): void {
 }
 
 /**
- * Places the young lit pines near the stage, at the sides and at the back, clear of the lantern
- * posts, the great tree, and each other.
+ * Places the young lit pines: two at the back corners of the stage beside the great tree, and
+ * two at the front corners beyond the stalls.
  *
  * @param stageSide The stage side `S`, in meters.
- * @param posts The lantern posts.
  * @param tree The great tree.
  * @returns The pines.
  */
-function placeYoungPines(stageSide: number, posts: readonly Lantern[], tree: GreatTree): Pine[] {
+function placeYoungPines(stageSide: number, tree: GreatTree): Pine[] {
   const random = randomOf(2025);
-  const { count, gap, height } = FOREST.young;
-  const pines: Pine[] = [];
-  const treeReach = FOREST.tree.radius * tree.height * 0.9;
-  let tries = 0;
-  while (pines.length < count && tries < count * 40) {
-    tries++;
-    const a = (50 + random() * 260) * (Math.PI / 180);
-    const r = stageEdge(stageSide, a) + gap[0] + (gap[1] - gap[0]) * random();
-    const x = Math.sin(a) * r;
-    const z = Math.cos(a) * r;
-    if (Math.hypot(x - tree.x, z - tree.z) < treeReach + 1) {
-      continue;
-    }
-    if (posts.some((post) => Math.hypot(post.x - x, post.z - z) < 1.3)) {
-      continue;
-    }
-    if (pines.some((pine) => Math.hypot(pine.x - x, pine.z - z) < 2.2)) {
-      continue;
-    }
-    const h = height[0] + (height[1] - height[0]) * random();
-    pines.push({ x, z, height: h, seed: Math.floor(random() * 1e9) });
-  }
-  return pines;
+  const half = stageSide / 2;
+  const reach = TOWN.tree.radius * tree.height;
+  const [low, high] = TOWN.young.height;
+  const places: [number, number][] = [
+    [-(reach + 2.4), tree.z + 1.2],
+    [reach + 2.4, tree.z + 1.2],
+    [-(half + 2.6), half + 2.6],
+    [half + 2.6, half + 2.6],
+  ];
+  return places.map(([x, z]) => ({
+    x,
+    z,
+    height: low + (high - low) * random(),
+    seed: Math.floor(random() * 1e9),
+  }));
 }
 
 /**
@@ -1643,7 +1397,7 @@ function placeYoungPines(stageSide: number, posts: readonly Lantern[], tree: Gre
  * @param size The height, in meters.
  */
 function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
-  const snow = FOREST_COLORS.snow;
+  const snow = TOWN_COLORS.snow;
   const coal: Rgb = [0.01, 0.01, 0.012];
   const k = size / 1.6;
   const [x, y, z] = at;
@@ -1701,54 +1455,96 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
 }
 
 /**
- * Creates the Christmas forest around the stage (design 4.5, venues).
+ * Creates the Christmas town around the stage (design 4.5, venues).
  *
  * @param stageSide The stage side `S`, in meters.
  * @param tier The quality tier, which sets the number of snowflakes.
- * @returns The group of the forest.
+ * @returns The group of the town.
  */
-export function createChristmasForest(stageSide: number, tier: QualityTier): Group {
-  const unit = forestUnit(stageSide);
+export function createChristmasTown(stageSide: number, tier: QualityTier): Group {
+  const unit = townUnit(stageSide);
+  const half = stageSide / 2;
   const tree = planTree(stageSide, unit);
-  const posts = placeLanterns(stageSide, unit);
+  const treeReach = TOWN.tree.radius * tree.height;
+  const [leftPosts, rightPosts] = placeLanterns(stageSide);
+  const posts = [...leftPosts, ...rightPosts];
   const fairy = treeBulbs(tree);
-  const strings = stringLights(posts);
+  const leftStrings = stringLights(leftPosts);
+  const rightStrings = stringLights(rightPosts);
   const luminarias = placeLuminarias(stageSide, unit);
-  const young = placeYoungPines(stageSide, posts, tree);
-  const youngRandom = randomOf(1207);
-  const youngLit = young.map(() => youngRandom() < 0.8);
+  const young = placeYoungPines(stageSide, tree);
 
-  // The warm lights of the bake: the middle of the great tree, a few of its bulbs, each lantern,
-  // and the pool of the stage light.
+  // The square: a row of houses at each side and one at the back, with a lane at each back
+  // corner, the church behind it, and the stalls of the market at the sides of the stage.
+  const { side, back, front, lane } = TOWN.square;
+  const xs = half + side;
+  const zb = tree.z - treeReach - back;
+  const zf = half + front;
+  const random = randomOf(1712);
+  const paints = { next: 0 };
+  const houses = [
+    ...planRow([-xs, FLOOR_Y, zf], [1, 0, 0], zf - (zb + lane), random, paints),
+    ...planRow([-(xs - lane), FLOOR_Y, zb], [0, 0, 1], 2 * (xs - lane), random, paints),
+    ...planRow([xs, FLOOR_Y, zb + lane], [-1, 0, 0], zf - (zb + lane), random, paints),
+  ];
+  const { tower, height, spire, gap } = TOWN.church;
+  const church: Church = {
+    facade: facadeOf([-tower / 2, FLOOR_Y, zb - BUILDINGS.houseDepth - gap], [0, 0, 1]),
+    tower,
+    height,
+    spire,
+  };
+  const stalls: Stall[] = [];
+  const { width: stallWidth } = BUILDINGS.stall;
+  for (const sign of [-1, 1]) {
+    for (let k = 0; k < TOWN.stalls.count; k++) {
+      const middle = -half + 1.6 + k * (stallWidth + TOWN.stalls.space);
+      const x = sign * (half + TOWN.stalls.gap);
+      // The left stalls face +x, and their left end, seen from the square, is at the front.
+      const z = middle - (sign * stallWidth) / 2;
+      stalls.push({
+        facade: facadeOf([x, FLOOR_Y, z], [-sign, 0, 0]),
+        paint: STALL_PAINTS[(k + (sign > 0 ? 1 : 0)) % STALL_PAINTS.length]!,
+        colored: (k + (sign > 0 ? 1 : 0)) % 2 === 0,
+        seed: 900 + k * 7 + (sign > 0 ? 3 : 0),
+      });
+    }
+  }
+
+  // The warm lights of the bake: the great tree, the stage, each lamp, each paper lantern, each
+  // young pine, each stall, each lit window and door lamp, and the church.
   const treeGlow: BakeLight = {
     at: [tree.x, tree.base + tree.height * 0.35, tree.z + 1.5],
     color: [0.9, 0.48, 0.17],
     reach: tree.height * 0.6,
   };
+  const stagePool: BakeLight = { at: [0, 3, 0], color: [0.3, 0.2, 0.12], reach: stageSide * 0.5 };
   const lanternLights = posts.map((post): BakeLight => ({
     at: [post.x, post.top, post.z],
     color: [0.6, 0.32, 0.1],
     reach: 3.2,
   }));
-  const stagePool: BakeLight = { at: [0, 3, 0], color: [0.3, 0.2, 0.12], reach: stageSide * 0.5 };
   const paperLights = luminarias.map((at): BakeLight => ({
     at: [at[0], at[1] + 0.15, at[2]],
     color: [0.22, 0.12, 0.04],
     reach: 0.9,
   }));
-  const youngLights = young.flatMap((pine, i): BakeLight[] =>
-    youngLit[i]
-      ? [
-          {
-            at: [pine.x, groundHeight(pine.x, pine.z, unit) + pine.height * 0.4, pine.z],
-            color: [0.85, 0.5, 0.16],
-            reach: pine.height * 0.45,
-          },
-        ]
-      : [],
-  );
+  const youngLights = young.map((pine): BakeLight => ({
+    at: [pine.x, FLOOR_Y + pine.height * 0.4, pine.z],
+    color: [0.85, 0.5, 0.16],
+    reach: pine.height * 0.4,
+  }));
   const world: Bake = {
-    lights: [treeGlow, stagePool, ...lanternLights, ...paperLights, ...youngLights],
+    lights: [
+      treeGlow,
+      stagePool,
+      ...lanternLights,
+      ...paperLights,
+      ...youngLights,
+      ...stalls.flatMap(stallLights),
+      ...houseLights(houses),
+      ...churchLights(church),
+    ],
   };
   const selfLights = fairy
     .filter((_, i) => i % 6 === 0)
@@ -1763,68 +1559,81 @@ export function createChristmasForest(stageSide: number, tier: QualityTier): Gro
   far.renderOrder = -20;
   far.frustumCulled = false;
 
-  const pines = new Triangles();
-  const lit = randomOf(808);
-  const pineLights: Bulb[] = [];
-  for (const pine of placePines(unit)) {
-    const ground = groundHeight(pine.x, pine.z, unit);
-    const tone = mix(FOREST_COLORS.pine, FOREST_COLORS.pineDark, (pine.seed % 1000) / 1000);
-    const near = Math.hypot(pine.x, pine.z) < 2.7 * unit;
-    if (near && lit() < FOREST.litShare) {
-      // A lit pine: a spiral of warm bulbs, and their glow on its own needles.
-      pineLights.push(...pineBulbs(pine, ground, lit));
-      const glow: BakeLight = {
-        at: [pine.x, ground + pine.height * 0.4, pine.z],
-        color: [0.5, 0.3, 0.1],
-        reach: pine.height * 0.35,
-      };
-      addPine(pines, { lights: [...world.lights, glow] }, pine, ground, tone, 7);
-    } else {
-      addPine(pines, world, pine, ground, tone, 7);
-    }
-  }
-  for (const [i, pine] of young.entries()) {
-    const ground = groundHeight(pine.x, pine.z, unit);
-    if (youngLit[i]) {
-      pineLights.push(...pineBulbs(pine, ground, youngRandom));
-    }
-    addPine(pines, world, pine, ground, FOREST_COLORS.pine, 7);
-  }
-  const forest = new Mesh(pines.geometry(), bakedMaterial(NEAR_VERTEX, NEAR_FRAGMENT, false));
-  forest.renderOrder = -10;
-
-  const ground = new Mesh(
-    groundGeometry(stageSide, unit, world),
-    bakedMaterial(NEAR_VERTEX, GROUND_FRAGMENT, false),
-  );
+  const groundMaterial = bakedMaterial(NEAR_VERTEX, GROUND_FRAGMENT, false);
+  groundMaterial.uniforms['uHalf'] = { value: half };
+  const ground = new Mesh(groundGeometry(unit, world), groundMaterial);
   ground.name = 'ground';
-  // The ground draws before the pines: past the far plane both have one depth, and a pine then
-  // draws over the ground behind it.
+  // The ground draws first of the near parts: past the far plane, all have one depth.
   ground.renderOrder = -15;
+
+  // Each vertex of a building holds the middle of its building on the floor, for the cutaway.
+  const bulbs: Bulb[] = [];
+  const buildingList = new Triangles();
+  const anchors: number[] = [];
+  const anchor = (facade: Facade, width: number, depth: number, add: () => void): void => {
+    const before = buildingList.positions.length / 3;
+    add();
+    const middle = facadePoint(facade, width / 2, -depth / 2);
+    const radius = Math.hypot(width, depth) / 2;
+    for (let k = before; k < buildingList.positions.length / 3; k++) {
+      anchors.push(middle[0], middle[2], radius);
+    }
+  };
+  const chimneys: Vec3[] = [];
+  for (const house of houses) {
+    anchor(house.facade, house.width, house.depth, () => {
+      const top = addHouse(buildingList, world, house, bulbs);
+      // Smoke rises from some of the chimneys: a fire burns in those houses.
+      if (house.seed % 5 < 2) {
+        chimneys.push(top);
+      }
+    });
+  }
+  anchor(church.facade, church.tower, church.tower, () =>
+    addChurch(buildingList, world, church, bulbs),
+  );
+  for (const stall of stalls) {
+    anchor(stall.facade, BUILDINGS.stall.width, BUILDINGS.stall.depth, () =>
+      addStall(buildingList, world, stall, bulbs),
+    );
+  }
+  const buildingMaterial = bakedMaterial(BUILDING_VERTEX, BUILDING_FRAGMENT, false);
+  buildingMaterial.side = DoubleSide;
+  buildingMaterial.uniforms['uCamera'] = { value: new Vector2(0, 100) };
+  buildingMaterial.uniforms['uCutaway'] = { value: Math.cos(TOWN.cutaway) };
+  const buildingGeometry = buildingList.geometry();
+  buildingGeometry.setAttribute('anchor', new BufferAttribute(new Float32Array(anchors), 3));
+  const buildings = new Mesh(buildingGeometry, buildingMaterial);
+  buildings.name = 'buildings';
+  buildings.renderOrder = -10;
 
   const heroList = new Triangles();
   addGreatTree(heroList, treeBake, tree);
   addLanterns(heroList, world, posts);
   addLuminarias(heroList, luminarias);
-  // Two snowmen at the front corners of the stage, a large one at the left and a small one at the
-  // right.
-  const half = stageSide / 2;
-  for (const [side, size] of [
+  const pineLights: Bulb[] = [];
+  const pineRandom = randomOf(1207);
+  for (const pine of young) {
+    pineLights.push(...pineBulbs(pine, FLOOR_Y, pineRandom));
+    addPine(heroList, world, pine, FLOOR_Y, TOWN_COLORS.pine, 7);
+  }
+  // Two snowmen in front of the stage, a large one at the left and a small one at the right.
+  for (const [sign, size] of [
     [-1, 1.55],
     [1, 1.05],
   ] as const) {
-    const x = side * (half + 1.5);
-    const z = half * 0.5;
-    addSnowman(heroList, world, [x, groundHeight(x, z, unit) - 0.05, z], size);
+    addSnowman(heroList, world, [sign * (half - 0.4), FLOOR_Y - 0.05, half + 1.7], size);
   }
   const hero = new Mesh(heroList.geometry(), bakedMaterial(NEAR_VERTEX, NEAR_FRAGMENT, false));
 
   const lights = bulbPoints(
     [
       ...fairy,
-      ...strings.bulbs,
+      ...leftStrings.bulbs,
+      ...rightStrings.bulbs,
       ...lanternGlows(posts),
       ...pineLights,
+      ...bulbs,
       ...luminarias.map((at, i): Bulb => ({
         at: [at[0], at[1] + 0.16, at[2]],
         color: [1.2, 0.5, 0.11],
@@ -1835,7 +1644,7 @@ export function createChristmasForest(stageSide: number, tier: QualityTier): Gro
     BULB_FRAGMENT,
     0.35,
   );
-  lights.name = 'forest-lights';
+  lights.name = 'town-lights';
   lights.userData['captureHidden'] = true;
   const top: Vec3 = [tree.x, tree.base + tree.height + 0.5, tree.z + 0.2];
   const flare = bulbPoints(
@@ -1847,7 +1656,7 @@ export function createChristmasForest(stageSide: number, tier: QualityTier): Gro
   flare.userData['captureHidden'] = true;
 
   const cable = new LineSegments(
-    lineGeometry(strings.lines),
+    lineGeometry([...leftStrings.lines, ...rightStrings.lines]),
     new LineBasicMaterial({ color: 0x050506 }),
   );
 
@@ -1855,16 +1664,24 @@ export function createChristmasForest(stageSide: number, tier: QualityTier): Gro
     sky,
     far,
     ground,
-    forest,
+    buildings,
     hero,
     cable,
     lights,
     flare,
+    smokePoints(chimneys),
     snowPoints(unit),
   );
-  setChristmasForestTier(group, tier);
+  setChristmasTownTier(group, tier);
   return group;
 }
+
+/** The paints of the market stalls, in linear values: red, green, and blue. */
+const STALL_PAINTS: readonly Rgb[] = [
+  [0.32, 0.03, 0.02],
+  [0.04, 0.16, 0.06],
+  [0.05, 0.08, 0.25],
+];
 
 /**
  * Gives the glows of the lanterns: one large soft light at each lantern head.
@@ -1929,15 +1746,21 @@ function skyGeometry(): BufferGeometry {
 }
 
 /**
- * Sets the time and the camera of a frame of the forest: the falling snow, the twinkle of the
- * bulbs and of the stars, and the glitter of the snow.
+ * Sets the time and the camera of a frame of the town: the falling snow, the twinkle of the bulbs
+ * and of the stars, the glitter of the snow, and the cutaway of the buildings.
  *
- * @param forest The group of {@link createChristmasForest}.
+ * @param town The group of {@link createChristmasTown}.
+ * @param camera The camera position.
  * @param pixels The height of the drawing buffer, in pixels.
  * @param timeSec The effect time, in seconds.
  */
-export function setChristmasForestFrame(forest: Group, pixels: number, timeSec: number): void {
-  for (const child of forest.children) {
+export function setChristmasTownFrame(
+  town: Group,
+  camera: Vector3,
+  pixels: number,
+  timeSec: number,
+): void {
+  for (const child of town.children) {
     if (!(child instanceof Mesh || child instanceof Points)) {
       continue;
     }
@@ -1952,17 +1775,21 @@ export function setChristmasForestFrame(forest: Group, pixels: number, timeSec: 
     if (uniforms['uPixels']) {
       uniforms['uPixels'].value = pixels;
     }
+    const place = uniforms['uCamera']?.value;
+    if (place instanceof Vector2) {
+      place.set(camera.x, camera.z);
+    }
   }
 }
 
 /**
  * Sets the number of snowflakes of a quality tier.
  *
- * @param forest The group of {@link createChristmasForest}.
+ * @param town The group of {@link createChristmasTown}.
  * @param tier The quality tier.
  */
-export function setChristmasForestTier(forest: Group, tier: QualityTier): void {
-  for (const child of forest.children) {
+export function setChristmasTownTier(town: Group, tier: QualityTier): void {
+  for (const child of town.children) {
     if (child instanceof Points && child.name === 'snowfall') {
       child.geometry.setDrawRange(0, SNOW_COUNTS[tier]);
     }

@@ -1,0 +1,355 @@
+import { BufferAttribute, BufferGeometry } from 'three';
+
+import type { Rgb } from '../models/mesh.ts';
+import type { Vec3 } from '../models/tuples.ts';
+
+/**
+ * The mesh helpers of the Christmas town (design 4.5, venues): flat triangles with a baked light
+ * in their vertex colors, the bake of the light, and small parts that the town and its buildings
+ * share, such as balls and boxes.
+ */
+
+/** The cool light of the blue sky on each surface that faces up, in linear values. */
+export const SKY_LIGHT: Rgb = [0.032, 0.046, 0.115];
+
+/**
+ * A seeded random source (mulberry32), so that each build gives the same town.
+ *
+ * @param seed The seed.
+ * @returns A function that gives a number from 0 to 1.
+ */
+export function randomOf(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** A light of the town that the bake adds: its place, its color, and its reach in meters. */
+export interface BakeLight {
+  readonly at: Vec3;
+  readonly color: Rgb;
+  readonly reach: number;
+}
+
+/** The lights of the bake of one town. */
+export interface Bake {
+  readonly lights: readonly BakeLight[];
+}
+
+/**
+ * Gives the baked light at a point of a surface: the cool sky on the faces that point up, a dim
+ * light everywhere, and each warm light of the bake in its own pool.
+ *
+ * @param bake The lights of the bake.
+ * @param p The point.
+ * @param n The unit normal.
+ * @returns The light, as a factor of each channel of the base color.
+ */
+export function lightAt(bake: Bake, p: Vec3, n: Vec3): Rgb {
+  const sky = SKY_LIGHT;
+  // A wall gets half of the light of the sky, as the open sky lights it from one side.
+  const up = 0.5 + 0.5 * Math.max(0, n[1]);
+  let r = 0.006 + sky[0] * up;
+  let g = 0.008 + sky[1] * up;
+  let b = 0.018 + sky[2] * up;
+  for (const light of bake.lights) {
+    const dx = light.at[0] - p[0];
+    const dy = light.at[1] - p[1];
+    const dz = light.at[2] - p[2];
+    const d = Math.hypot(dx, dy, dz);
+    const facing = d > 0 ? (dx * n[0] + dy * n[1] + dz * n[2]) / d : 1;
+    // A squared falloff keeps each light in its own pool: with 1 / (1 + x²), the long tails of
+    // the lanterns, the tree, and the stage added up to a gray light over all of the snow.
+    const k = (0.35 + 0.65 * Math.max(0, facing)) / (1 + (d / light.reach) ** 2) ** 2;
+    r += light.color[0] * k;
+    g += light.color[1] * k;
+    b += light.color[2] * k;
+  }
+  return [r, g, b];
+}
+
+/** A list of flat triangles with one color for each vertex. */
+export class Triangles {
+  readonly positions: number[] = [];
+  readonly colors: number[] = [];
+
+  /**
+   * Adds one triangle with one flat color.
+   *
+   * @param a The first corner.
+   * @param b The second corner, counterclockwise from the outside.
+   * @param c The third corner.
+   * @param color The linear color.
+   */
+  add(a: Vec3, b: Vec3, c: Vec3, color: Rgb): void {
+    this.positions.push(...a, ...b, ...c);
+    for (let k = 0; k < 3; k++) {
+      this.colors.push(...color);
+    }
+  }
+
+  /**
+   * Adds one triangle with the baked light of its middle and its normal.
+   *
+   * @param bake The lights of the bake.
+   * @param a The first corner.
+   * @param b The second corner, counterclockwise from the outside.
+   * @param c The third corner.
+   * @param base The linear base color.
+   */
+  lit(bake: Bake, a: Vec3, b: Vec3, c: Vec3, base: Rgb): void {
+    const n = normalOf(a, b, c);
+    const mid: Vec3 = [
+      (a[0] + b[0] + c[0]) / 3,
+      (a[1] + b[1] + c[1]) / 3,
+      (a[2] + b[2] + c[2]) / 3,
+    ];
+    const light = lightAt(bake, mid, n);
+    this.add(a, b, c, [base[0] * light[0], base[1] * light[1], base[2] * light[2]]);
+  }
+
+  /**
+   * Adds one triangle with its own color at each corner, such as the light of a window that is
+   * warmer low.
+   *
+   * @param a The first corner.
+   * @param b The second corner, counterclockwise from the outside.
+   * @param c The third corner.
+   * @param ca The linear color of the first corner.
+   * @param cb The linear color of the second corner.
+   * @param cc The linear color of the third corner.
+   */
+  addColors(a: Vec3, b: Vec3, c: Vec3, ca: Rgb, cb: Rgb, cc: Rgb): void {
+    this.positions.push(...a, ...b, ...c);
+    this.colors.push(...ca, ...cb, ...cc);
+  }
+
+  /**
+   * Adds one triangle with the baked light of each corner, so that a large wall shows the soft
+   * pool of each light near it.
+   *
+   * @param bake The lights of the bake.
+   * @param a The first corner.
+   * @param b The second corner, counterclockwise from the outside.
+   * @param c The third corner.
+   * @param base The linear base color.
+   */
+  smooth(bake: Bake, a: Vec3, b: Vec3, c: Vec3, base: Rgb): void {
+    const n = normalOf(a, b, c);
+    this.positions.push(...a, ...b, ...c);
+    for (const p of [a, b, c]) {
+      const light = lightAt(bake, p, n);
+      this.colors.push(base[0] * light[0], base[1] * light[1], base[2] * light[2]);
+    }
+  }
+
+  /**
+   * Makes the geometry of the list.
+   *
+   * @returns The geometry, with no index.
+   */
+  geometry(): BufferGeometry {
+    const geometry = new BufferGeometry();
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(this.positions), 3));
+    geometry.setAttribute('color', new BufferAttribute(new Float32Array(this.colors), 3));
+    return geometry;
+  }
+}
+
+/**
+ * Gives the unit normal of a triangle.
+ *
+ * @param a The first corner.
+ * @param b The second corner.
+ * @param c The third corner.
+ * @returns The normal, counterclockwise from the outside.
+ */
+export function normalOf(a: Vec3, b: Vec3, c: Vec3): Vec3 {
+  const ux = b[0] - a[0];
+  const uy = b[1] - a[1];
+  const uz = b[2] - a[2];
+  const vx = c[0] - a[0];
+  const vy = c[1] - a[1];
+  const vz = c[2] - a[2];
+  const x = uy * vz - uz * vy;
+  const y = uz * vx - ux * vz;
+  const z = ux * vy - uy * vx;
+  const l = Math.hypot(x, y, z) || 1;
+  return [x / l, y / l, z / l];
+}
+
+/**
+ * Mixes two colors.
+ *
+ * @param a The first color.
+ * @param b The second color.
+ * @param t The share of the second color.
+ * @returns The mix.
+ */
+export function mix(a: Rgb, b: Rgb, t: number): Rgb {
+  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+
+/** A light point of the town: its place, its color, its size in meters, and its phase. */
+export interface Bulb {
+  readonly at: Vec3;
+  readonly color: Rgb;
+  readonly size: number;
+  readonly phase: number;
+}
+
+/**
+ * Adds a small low-poly ball (an octahedron with its faces split), with a bright glint on the
+ * faces that point up and to the front.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param c The middle.
+ * @param s The radius.
+ * @param color The linear color.
+ * @param gloss The share of the light glint on the faces that point up and to the front.
+ * @param levels The number of times that each face of the octahedron splits in four.
+ */
+export function addBall(
+  list: Triangles,
+  bake: Bake,
+  c: Vec3,
+  s: number,
+  color: Rgb,
+  gloss = 0.55,
+  levels = 1,
+): void {
+  const axes: Vec3[] = [
+    [1, 0, 0],
+    [0, 1, 0],
+    [0, 0, 1],
+    [-1, 0, 0],
+    [0, -1, 0],
+    [0, 0, -1],
+  ];
+  const faces: [number, number, number][] = [
+    [0, 1, 2],
+    [2, 1, 3],
+    [3, 1, 5],
+    [5, 1, 0],
+    [2, 4, 0],
+    [3, 4, 2],
+    [5, 4, 3],
+    [0, 4, 5],
+  ];
+  const at = (v: Vec3): Vec3 => {
+    const l = Math.hypot(v[0], v[1], v[2]);
+    return [c[0] + (v[0] / l) * s, c[1] + (v[1] / l) * s, c[2] + (v[2] / l) * s];
+  };
+  const half = (a: Vec3, b: Vec3): Vec3 => {
+    const m: Vec3 = [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+    const l = Math.hypot(m[0], m[1], m[2]);
+    return [m[0] / l, m[1] / l, m[2] / l];
+  };
+  const split = (a: Vec3, b: Vec3, d: Vec3, level: number): void => {
+    if (level === 0) {
+      const n = normalOf(at(a), at(b), at(d));
+      const glint = Math.max(0, n[1] * 0.6 + n[2] * 0.8) ** 6;
+      list.lit(bake, at(a), at(b), at(d), mix(color, [2.4, 2.2, 2], glint * gloss));
+      return;
+    }
+    const ab = half(a, b);
+    const bd = half(b, d);
+    const da = half(d, a);
+    split(a, ab, da, level - 1);
+    split(ab, b, bd, level - 1);
+    split(da, bd, d, level - 1);
+    split(ab, bd, da, level - 1);
+  };
+  for (const [i, j, k] of faces) {
+    split(axes[i]!, axes[j]!, axes[k]!, levels);
+  }
+}
+
+/**
+ * Adds a box with its sides, its top, and a ribbon across the top and down two sides.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param c The middle of the bottom.
+ * @param size The width, the height, and the depth.
+ * @param turn The turn about the up axis.
+ * @param colors The color of the box and of the ribbon.
+ */
+export function addBox(
+  list: Triangles,
+  bake: Bake,
+  c: Vec3,
+  size: Vec3,
+  turn: number,
+  colors: readonly [Rgb, Rgb],
+): void {
+  const [w, h, d] = size;
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  const at = (x: number, y: number, z: number): Vec3 => [
+    c[0] + x * cos - z * sin,
+    c[1] + y,
+    c[2] + x * sin + z * cos,
+  ];
+  const quad = (p: Vec3, q: Vec3, r: Vec3, s: Vec3, color: Rgb): void => {
+    list.lit(bake, p, q, r, color);
+    list.lit(bake, p, r, s, color);
+  };
+  const [box, ribbon] = colors;
+  const hw = w / 2;
+  const hd = d / 2;
+  const band = Math.min(w, d) * 0.14;
+  // The sides, each in three strips: the box, the ribbon, and the box.
+  for (const [ax, az, bx, bz] of [
+    [-hw, hd, hw, hd],
+    [hw, hd, hw, -hd],
+    [hw, -hd, -hw, -hd],
+    [-hw, -hd, -hw, hd],
+  ] as const) {
+    const length = Math.hypot(bx - ax, bz - az);
+    const t0 = 0.5 - band / 2 / length;
+    const t1 = 0.5 + band / 2 / length;
+    const along = (t: number, y: number): Vec3 => at(ax + (bx - ax) * t, y, az + (bz - az) * t);
+    quad(along(0, 0), along(t0, 0), along(t0, h), along(0, h), box);
+    quad(along(t0, 0), along(t1, 0), along(t1, h), along(t0, h), ribbon);
+    quad(along(t1, 0), along(1, 0), along(1, h), along(t1, h), box);
+  }
+  quad(at(-hw, h, hd), at(hw, h, hd), at(hw, h, -hd), at(-hw, h, -hd), box);
+  const lift = 0.004;
+  quad(
+    at(-band / 2, h + lift, hd),
+    at(band / 2, h + lift, hd),
+    at(band / 2, h + lift, -hd),
+    at(-band / 2, h + lift, -hd),
+    ribbon,
+  );
+  quad(
+    at(-hw, h + lift, band / 2),
+    at(hw, h + lift, band / 2),
+    at(hw, h + lift, -band / 2),
+    at(-hw, h + lift, -band / 2),
+    ribbon,
+  );
+  // The bow: two small upright triangles.
+  const bow = band * 1.6;
+  list.lit(
+    bake,
+    at(0, h + lift, 0),
+    at(bow, h + bow, bow * 0.3),
+    at(bow, h + bow * 0.2, -bow * 0.3),
+    ribbon,
+  );
+  list.lit(
+    bake,
+    at(0, h + lift, 0),
+    at(-bow, h + bow * 0.2, bow * 0.3),
+    at(-bow, h + bow, -bow * 0.3),
+    ribbon,
+  );
+}
