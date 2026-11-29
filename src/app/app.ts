@@ -1,7 +1,4 @@
 import { Vector3 } from 'three';
-import { pieceGainDb } from '../audio/demo-loudness.ts';
-import type { MixName } from '../audio/output-chain.ts';
-import type { Player } from '../audio/player.ts';
 import type { PosePlan } from '../pose/plan.ts';
 import { createScenePose, poseAt } from '../pose/pose-at.ts';
 import type { ScenePoseBuffer } from '../pose/pose-at.ts';
@@ -27,11 +24,9 @@ import { Ui } from '../ui/ui.ts';
 import { ACCOUNTS } from './accounts.ts';
 import { agentTools } from './agent-controls.ts';
 import type { AgentControls, OpenFailure, StageState } from './agent-controls.ts';
-import { startPlayer, warmAudioOutput } from './audio-session.ts';
-import { DEFAULT_SPEED, DEFAULT_VOLUME, uiShown, volumeGain } from './bar-rules.ts';
+import { DEFAULT_VOLUME, uiShown } from './bar-rules.ts';
 import { motionEvent, nextMode } from './camera-mode.ts';
 import type { CameraEvent, CameraMode } from './camera-mode.ts';
-import type { Speed } from './bar-rules.ts';
 import { DEFAULT_DEMO, DEMOS, PERF_60, isDemoId } from './demos.ts';
 import { endCardView, nextDemo } from './end-card.ts';
 import type { StageFile } from './demos.ts';
@@ -39,7 +34,7 @@ import { FILE_ERROR_TEXTS, MIDI_FILE_TYPES, fileTitle, readScoreFile } from './f
 import { keyAction, keySeekPoint, keyVolume } from './keys.ts';
 import { METER_BARS, meterLevels, meterTrack, seatLevels, seatSpans } from './meter.ts';
 import { failureMessage, followMessage, textMessage } from './messages.ts';
-import type { Failure, Message } from './messages.ts';
+import type { Message } from './messages.ts';
 import type { TitleLines } from './file-rules.ts';
 import { mixOfQuery } from './mix-query.ts';
 import { pageTitle } from './page-title.ts';
@@ -51,6 +46,7 @@ import {
   stageFileTitle,
 } from './piece.ts';
 import type { BuiltScore, BytesSource, LibraryHead, Piece } from './piece.ts';
+import { Playback } from './playback.ts';
 import { LIBRARY_HASH, SIGN_IN_ERROR_HASH, pieceLink, sharedLine } from './piece-link.ts';
 import {
   atSongEnd,
@@ -65,7 +61,6 @@ import type { PointerPoint } from './pick.ts';
 import { prepareClearance } from '../shots/clearance.ts';
 import { changedSeats, followAudibility, seatsAudible, toggleSeatFlag } from './seat-flags.ts';
 import type { SeatFlag, SeatFlags } from './seat-flags.ts';
-import { followSeek, shownSongTime } from './seek.ts';
 import { noteLightsHeight, stageCover } from './stage-cover.ts';
 import { PHONE_LAYOUT_QUERY } from './phone-layout.ts';
 import { planFileSteps, planScoreSteps } from './scene-plan.ts';
@@ -91,30 +86,10 @@ import { SystemMedia } from './system-media.ts';
 import { clockText, songTimeValue, spokenTime, wholeSeconds } from './time-text.ts';
 import { shareLink, shareStatusText } from './share-link.ts';
 import { titleCardLevel } from './title-card.ts';
-import { STOPPED, followSongTime, seekPlayState, setPlaying, startPlay } from './transport.ts';
-import type { PlayState } from './transport.ts';
+import { STOPPED } from './transport.ts';
 
 /** The time between two updates of the frame rate counter of the settings, in seconds. */
 const FPS_COUNTER_SEC = 0.5;
-
-/** The audio of the page: the `Player` and its helpers, from the module that loads late. */
-interface Audio {
-  readonly player: Player;
-  /**
-   * Tells if a load failed because a later load replaced it (design 6.8).
-   *
-   * @param error The error of the load.
-   * @returns True for a `LoadReplacedError`, which the app ignores.
-   */
-  readonly replaced: (error: Error) => boolean;
-  /**
-   * Resumes the suspended audio context in a user gesture. A click that waits for the samples
-   * calls it, because Safari can reject a resume outside a user gesture (design 2.4, 6.8).
-   */
-  readonly resume: () => void;
-  /** Gives the state of the audio context: the agent tools test the autoplay rule (12.5). */
-  readonly contextState: () => AudioContextState;
-}
 
 /**
  * Gives the chunk `sheet` the functions of the first download that it uses (design 11.6).
@@ -140,20 +115,14 @@ export class App {
   readonly #scene: StageScene;
   readonly #ui: Ui;
   #piece: Piece | null = null;
-  #audio: Audio | null = null;
-  /** True after the first start of the audio module. */
-  #audioStarted = false;
-  /** The start of the audio output service, which the `AudioContext` waits for (design 6.3). */
-  readonly #audioOutput: Promise<void>;
-  #state: PlayState = STOPPED;
+  /** The audio and the transport of the page. */
+  readonly #playback: Playback;
   /** The song time of `Player.now()` in the last frame. */
   #songTime = 0;
   /** The levels of the meter of the demo list in the last frame (design 2.8). */
   readonly #meterLevels = new Float32Array(METER_BARS);
   /** The levels of the rings of the seat list in the last frame, one for each seat (design 2.8). */
   #seatLevels = new Float32Array(0);
-  /** The seek point that the listener does not hear yet, or `null` (`app/seek.ts`). */
-  #seekSec: number | null = null;
   /** The number of the last selection. A later selection replaces an earlier one. */
   #request = 0;
   /** The number of the last change of the section size. A later change replaces its build. */
@@ -177,11 +146,6 @@ export class App {
   #playWhenShown = false;
   /** True after the first play of the session (design 2.8, the first screen). */
   #sessionPlayed = false;
-  #speed: Speed = DEFAULT_SPEED;
-  #volume = DEFAULT_VOLUME;
-  #muted = false;
-  /** The mix preset of the session, from the query `mix` (design 6.8). */
-  readonly #mix: MixName = mixOfQuery(window.location.search);
   /** The value of the setting "Section size" (design 2.8, 3.8). */
   #sectionSize: SectionSize = 'auto';
   /** The value of the setting "Quality" (design 2.6). */
@@ -267,7 +231,25 @@ export class App {
   constructor(canvas: HTMLCanvasElement, scene: StageScene) {
     this.#canvas = canvas;
     this.#scene = scene;
-    this.#audioOutput = warmAudioOutput(navigator);
+    this.#playback = new Playback(
+      {
+        current: () => this.#piece,
+        songTime: () => this.#songTime,
+        onPlay: () => {
+          if (this.#filmAtPlay && this.#cameraMode === 'free') {
+            this.#changeCamera('toggle');
+          }
+          this.#filmAtPlay = false;
+          this.#sessionPlayed = true;
+        },
+        onFail: (failure, wallTime) => {
+          this.#message = failureMessage(failure, wallTime);
+          // "Try again" of this message retries only the audio. An earlier failed demo file stays.
+          this.#failedFile = null;
+        },
+      },
+      mixOfQuery(window.location.search),
+    );
     this.#tierWatch = watchTier(scene.tier);
     this.#ui = new Ui(
       document.body,
@@ -283,17 +265,16 @@ export class App {
           this.#watchFilm();
         },
         onSeek: (songSec) => {
-          this.#seek(songSec);
+          this.#playback.seek(songSec);
         },
         onSpeed: (speed) => {
-          this.#speed = speed;
-          this.#audio?.player.setRate(speed);
+          this.#playback.setSpeed(speed);
         },
         onVolume: (volume) => {
-          this.#setVolume(volume);
+          this.#playback.setVolume(volume);
         },
         onMute: () => {
-          this.#toggleMute();
+          this.#playback.toggleMute();
         },
         onCamera: () => {
           this.#changeCamera('toggle');
@@ -337,7 +318,7 @@ export class App {
           this.#saveOwnFile(button);
         },
         onFile: (file) => {
-          this.#audio?.resume();
+          this.#playback.resume();
           this.#openFile(file).catch(reportError);
         },
         onSeatFlag: (seatIndex, flag) => {
@@ -411,17 +392,17 @@ export class App {
     const artwork = new URL(`${import.meta.env.BASE_URL}share.jpg`, window.location.href).href;
     this.#media = new SystemMedia(navigator, document, artwork, {
       onPlay: () => {
-        if (!this.#state.transport.playing) {
+        if (!this.#playback.playing) {
           this.#clickPlay();
         }
       },
       onPause: () => {
-        if (this.#state.transport.playing) {
-          this.#pause();
+        if (this.#playback.playing) {
+          this.#playback.pause();
         }
       },
       onSeek: (songSec) => {
-        this.#seek(songSec);
+        this.#playback.seek(songSec);
       },
     });
     // The renderer made its listener first, so it makes its own state again before the steps.
@@ -481,16 +462,16 @@ export class App {
     } else if (action === 'sheet') {
       this.#setSheet(this.#sheetSetting === 'on' ? 'off' : 'on');
     } else if (action === 'mute') {
-      this.#toggleMute();
+      this.#playback.toggleMute();
     } else if (action === 'volume-up' || action === 'volume-down') {
-      this.#setVolume(keyVolume(action, this.#volume));
+      this.#playback.setVolume(keyVolume(action, this.#playback.volume));
     } else if (action === 'full-screen') {
       // The bar has no full screen button when the browser has no full screen for the page.
       if (document.fullscreenEnabled) {
         toggleFullScreen();
       }
     } else {
-      this.#seek(keySeekPoint(action, shownSongTime(this.#seekSec, this.#songTime)));
+      this.#playback.seek(keySeekPoint(action, this.#playback.shownSec));
     }
   }
 
@@ -666,13 +647,13 @@ export class App {
           : { text: FILE_ERROR_TEXTS[result.error] };
       },
       openPiece: (piece, play) => {
-        this.#audio?.resume();
+        this.#playback.resume();
         return this.openPiece(piece, play);
       },
       playCurrent: () => {
-        this.#audio?.resume();
+        this.#playback.resume();
         const piece = this.#piece;
-        if (piece && !this.#state.transport.playing && !piece.playWhenReady) {
+        if (piece && !this.#playback.playing && !piece.playWhenReady) {
           this.#clickPlay();
         }
       },
@@ -724,7 +705,7 @@ export class App {
         return transcribeBytes(bytes, this.#seatNames, sheetTools());
       },
       replaceBytes: (bytes, text, startSec, play) => {
-        this.#audio?.resume();
+        this.#playback.resume();
         return this.#replaceBytes(bytes, text, startSec, play);
       },
       setHead: (id, kind, text) => {
@@ -734,7 +715,7 @@ export class App {
         }
       },
       togglePlay: () => {
-        this.#audio?.resume();
+        this.#playback.resume();
         this.#clickPlay();
       },
       checkBytes: (bytes) => {
@@ -1121,7 +1102,7 @@ export class App {
         this.#failedFile = null;
         this.#message = null;
       }
-      if (playWhenReady && !this.#state.transport.playing && !current.playWhenReady) {
+      if (playWhenReady && !this.#playback.playing && !current.playWhenReady) {
         this.#clickPlay();
       }
       return true;
@@ -1234,7 +1215,7 @@ export class App {
    */
   #selectDemo(file: StageFile): void {
     // A selection is a clear wish to listen (design 2.2).
-    this.#audio?.resume();
+    this.#playback.resume();
     this.select(file, true)
       .then((shown) => {
         // The hash opens the demo again after a reload.
@@ -1273,7 +1254,7 @@ export class App {
    * @param wallTime The wall time of the frame, in seconds.
    */
   #followEnd(piece: Piece, ended: boolean, wallTime: number): void {
-    const endedAt = this.#state.transport.changedAtWall ?? wallTime;
+    const endedAt = this.#playback.state.transport.changedAtWall ?? wallTime;
     const view = endCardView({
       ended,
       sinceEndSec: wallTime - endedAt,
@@ -1301,11 +1282,11 @@ export class App {
     if (!file) {
       return;
     }
-    this.#audio?.resume();
+    this.#playback.resume();
     const piece = this.#piece;
     // A piece of a library also has no file, but it is no file of the user.
     if (piece?.file === null && piece.libraryId === null) {
-      if (!this.#state.transport.playing && !piece.playWhenReady) {
+      if (!this.#playback.playing && !piece.playWhenReady) {
         this.#clickPlay();
       }
       return;
@@ -1568,11 +1549,7 @@ export class App {
    * @param prepared The 3D scene of its layout.
    */
   #showPiece(piece: Piece, prepared: PreparedLayout): void {
-    if (this.#state.transport.playing) {
-      this.#audio?.player.pause();
-    }
-    this.#state = STOPPED;
-    this.#seekSec = null;
+    this.#playback.stop();
     // A message of the old piece does not hold for the new one.
     this.#message = null;
     this.#failedFile = null;
@@ -1590,7 +1567,7 @@ export class App {
     this.#showSeats(piece);
     // The button "Auto" of the section size names the size of the new piece (design 2.8).
     this.#applySettings();
-    this.#loadAudio(piece);
+    this.#playback.load(piece);
     // The screenshot script (tools/screenshots.ts) waits for this attribute. A file of the user
     // has the value `file`.
     this.#canvas.dataset['demo'] = piece.file ?? 'file';
@@ -1640,7 +1617,7 @@ export class App {
   /**
    * Toggles the mute or the solo button of a seat (design 6.6). The seats that change get the new
    * value in the `Player` and in the poses. While the samples load, the `Player` gets the silent
-   * seats when they are ready (`#sendSilentSeats()`).
+   * seats when they are ready (`Playback.load()`).
    *
    * @param seatIndex The seat.
    * @param flag The button.
@@ -1670,28 +1647,7 @@ export class App {
     piece.audibility = followAudibility(piece.audibility, audible, performance.now() / 1000);
     piece.audible = audible;
     this.#ui.seatList.update(piece.flags, audible);
-    const player = this.#audio?.player;
-    if (player && piece.samples === 'ready') {
-      for (const i of changed) {
-        player.setSeatAudible(i, audible[i] ?? true);
-      }
-    }
-  }
-
-  /**
-   * Sends the silent seats of a piece to the `Player` after its samples load. A load resets the
-   * seat flags of the `Player`, and a flag before the load has no effect on the new score
-   * (design 6.6, 6.8).
-   *
-   * @param piece The piece with its samples ready.
-   */
-  #sendSilentSeats(piece: Piece): void {
-    const player = this.#audio?.player;
-    for (const [i, audible] of piece.audible.entries()) {
-      if (!audible) {
-        player?.setSeatAudible(i, false);
-      }
-    }
+    this.#playback.sendSeats(piece, changed);
   }
 
   /**
@@ -1738,12 +1694,11 @@ export class App {
     let poser: FramePoser | null = null;
     if (piece) {
       // After a failure, the clock of the `Player` stays at the song time of the failure (6.8).
-      const audio = this.#audio;
+      const audio = this.#playback.audio;
       this.#songTime = audio && piece.samples !== 'loading' ? audio.player.now() : 0;
-      this.#seekSec = followSeek(this.#seekSec, this.#songTime);
       // The processor pauses at the song end (design 6.5).
-      this.#state = followSongTime(this.#state, this.#songTime, piece.score.durationSec, wallTime);
-      const transport = this.#state.transport;
+      this.#playback.follow(piece.score.durationSec, wallTime);
+      const transport = this.#playback.state.transport;
       const { plan, audibility, poses } = piece;
       const songTime = this.#songTime;
       poser = (needed) => poseAt(plan, songTime, wallTime, transport, audibility, poses, needed);
@@ -1779,11 +1734,8 @@ export class App {
     const scene = this.#scene;
     this.#ui.showLetterbox(scene.letterboxBar, scene.letterboxBottom, scene.letterboxSide);
     this.#showFrame();
-    if (piece && !this.#audioStarted) {
-      this.#audioStarted = true;
-      this.#startAudio().catch((error: Error) => {
-        this.#fail(piece, error, 'load');
-      });
+    if (piece) {
+      this.#playback.startOnce(piece);
     }
   }
 
@@ -1812,7 +1764,7 @@ export class App {
   #followTier(wallTime: number): void {
     const measuring =
       this.#quality === 'auto' &&
-      this.#state.transport.playing &&
+      this.#playback.playing &&
       document.visibilityState === 'visible' &&
       this.#building === 0;
     const before = this.#tierWatch.tier;
@@ -1834,7 +1786,7 @@ export class App {
     const status: PieceStatus = piece
       ? {
           samples: piece.samples,
-          playing: this.#state.transport.playing,
+          playing: this.#playback.playing,
           playWhenReady: piece.playWhenReady,
           played: piece.played,
         }
@@ -1849,7 +1801,7 @@ export class App {
         loadSec,
       ),
     );
-    const songSec = shownSongTime(this.#seekSec, this.#songTime);
+    const songSec = this.#playback.shownSec;
     const ended = piece !== null && atSongEnd(status, songSec, piece.score.durationSec);
     // In Cinematic mode during play, all controls and panels hide together (design 2.3). Only
     // that rule reads the panels, so Free mode skips their query of the focus in each frame.
@@ -1880,7 +1832,7 @@ export class App {
     ui.titleCard.show(
       titleCardLevel({
         cinematic,
-        played: this.#state.transport.changedAtWall !== null,
+        played: this.#playback.state.transport.changedAtWall !== null,
         songSec: this.#songTime,
         still: this.#scene.reducedMotion,
       }),
@@ -1894,8 +1846,8 @@ export class App {
       songSec,
       lengthSec: piece ? wholeSeconds(piece.score.durationSec) : 0,
       seekable: status.samples === 'ready',
-      muted: this.#muted || this.#volume === 0,
-      volume: this.#volume,
+      muted: this.#playback.muted || this.#playback.volume === 0,
+      volume: this.#playback.volume,
       cinematicCamera: this.#cameraMode === 'cinematic',
       noteLights: this.#noteLightsSetting === 'on',
       sheet: this.#sheetSetting === 'on',
@@ -1911,7 +1863,7 @@ export class App {
     if (piece) {
       const durationSec = piece.score.durationSec;
       this.#media.follow(
-        { playing: status.playing, songSec, durationSec, rate: this.#speed },
+        { playing: status.playing, songSec, durationSec, rate: this.#playback.speed },
         wallTime,
       );
       const started = status.playing || songSec > 0;
@@ -1963,17 +1915,17 @@ export class App {
       }
       return;
     }
-    const action = playAction({ ...piece, playing: this.#state.transport.playing });
+    const action = playAction({ ...piece, playing: this.#playback.playing });
     switch (action) {
       case 'play':
-        this.#play(piece);
+        this.#playback.play(piece);
         break;
       case 'pause':
-        this.#pause();
+        this.#playback.pause();
         break;
       case 'wait':
         piece.playWhenReady = true;
-        this.#audio?.resume();
+        this.#playback.resume();
         break;
       case 'cancel':
         piece.playWhenReady = false;
@@ -1998,7 +1950,7 @@ export class App {
       }
       return;
     }
-    const action = playAction({ ...piece, playing: this.#state.transport.playing });
+    const action = playAction({ ...piece, playing: this.#playback.playing });
     if (action === 'play' || action === 'wait' || action === 'retry') {
       this.#clickPlay();
     }
@@ -2038,8 +1990,8 @@ export class App {
       },
       editing: () => this.#library?.editing ?? false,
       resumeAudio: () => {
-        this.#audio?.resume();
-        return this.#audio?.contextState() ?? null;
+        this.#playback.resume();
+        return this.#playback.contextState;
       },
       selectDemo: async (id, play) => {
         const shown = await this.select(id, play);
@@ -2060,20 +2012,19 @@ export class App {
           return 'not-ready';
         }
         if (change.speed !== undefined) {
-          this.#speed = change.speed;
-          this.#audio?.player.setRate(change.speed);
+          this.#playback.setSpeed(change.speed);
           this.#ui.bar.showSpeed(change.speed);
         }
         if (change.volume !== undefined) {
-          this.#setVolume(change.volume);
+          this.#playback.setVolume(change.volume);
         }
-        if (change.muted !== undefined && change.muted !== this.#muted) {
-          this.#toggleMute();
+        if (change.muted !== undefined && change.muted !== this.#playback.muted) {
+          this.#playback.toggleMute();
         }
         if (change.positionSec !== undefined) {
-          this.#seek(change.positionSec);
+          this.#playback.seek(change.positionSec);
         }
-        const going = this.#state.transport.playing || piece.playWhenReady;
+        const going = this.#playback.playing || piece.playWhenReady;
         if (change.playing !== undefined && change.playing !== going) {
           this.#clickPlay();
         }
@@ -2112,11 +2063,11 @@ export class App {
         played: piece.played,
         playWhenReady: piece.playWhenReady,
       },
-      playing: this.#state.transport.playing,
-      songSec: shownSongTime(this.#seekSec, this.#songTime),
-      speed: this.#speed,
-      volume: this.#volume,
-      muted: this.#muted,
+      playing: this.#playback.playing,
+      songSec: this.#playback.shownSec,
+      speed: this.#playback.speed,
+      volume: this.#playback.volume,
+      muted: this.#playback.muted,
       camera: this.#cameraMode,
       noteLights: this.#noteLightsSetting === 'on',
       sheet: this.#sheetSetting === 'on',
@@ -2124,199 +2075,14 @@ export class App {
   }
 
   /**
-   * Plays the piece, and records the change in the transport of the pose. A play starts the
-   * count-in from the start point (design 5.4, 6.5): the seek point that the listener does not
-   * hear yet, else the song time of the `Player`.
-   *
-   * @param piece The current piece, with its samples ready.
-   */
-  #play(piece: Piece): void {
-    const audio = this.#audio;
-    if (!audio || piece.samples !== 'ready') {
-      return;
-    }
-    const from = shownSongTime(this.#seekSec, audio.player.now());
-    const wallTime = performance.now() / 1000;
-    const { durationSec } = piece.score;
-    const start = startPlay(
-      this.#state,
-      from,
-      durationSec,
-      piece.plan.beats,
-      wallTime,
-      this.#speed,
-    );
-    audio.player.play(start.countInSec);
-    this.#state = start.state;
-    if (this.#filmAtPlay && this.#cameraMode === 'free') {
-      this.#changeCamera('toggle');
-    }
-    this.#filmAtPlay = false;
-    piece.played = true;
-    piece.playWhenReady = false;
-    this.#sessionPlayed = true;
-  }
-
-  /** Pauses the piece. A pause in the count-in goes back to the start point and the rest pose. */
-  #pause(): void {
-    const audio = this.#audio;
-    if (!audio) {
-      return;
-    }
-    const now = audio.player.now();
-    audio.player.pause();
-    this.#state = setPlaying(this.#state, false, performance.now() / 1000, now);
-  }
-
-  /**
-   * Seeks the piece (design 6.5). A seek during play ends the count-in.
-   *
-   * @param songSec The seek point, in song seconds.
-   */
-  #seek(songSec: number): void {
-    const piece = this.#piece;
-    const audio = this.#audio;
-    if (!piece || !audio || piece.samples !== 'ready') {
-      return;
-    }
-    const point = Math.min(Math.max(0, songSec), piece.score.durationSec);
-    audio.player.seek(point);
-    this.#seekSec = point;
-    this.#state = seekPlayState(this.#state, point);
-  }
-
-  /**
-   * Moves the volume slider (design 2.8): the slider and the up and the down arrow keys. A move of
-   * the volume turns the mute button off.
-   *
-   * @param volume The new position of the volume slider, from 0 to 100.
-   */
-  #setVolume(volume: number): void {
-    this.#volume = volume;
-    this.#muted = false;
-    this.#applyVolume();
-  }
-
-  /** Turns the mute button on or off (design 2.8): the mute button and the key M. */
-  #toggleMute(): void {
-    this.#muted = !this.#muted;
-    this.#applyVolume();
-  }
-
-  /** Sends the gain of the volume slider and the mute button to the `Player`. */
-  #applyVolume(): void {
-    this.#audio?.player.setVolume(volumeGain(this.#volume, this.#muted));
-  }
-
-  /**
-   * Pauses the transport after a failure, and offers a retry on the play buttons and in the message
-   * of the failure (design 2.8). The console gets the error.
-   *
-   * @param failed The piece whose audio failed.
-   * @param error The error.
-   * @param failure `load` for the audio module or the samples, `play` for a later failure.
-   */
-  #fail(failed: Piece, error: Error, failure: Failure): void {
-    console.error(error);
-    failed.samples = 'failed';
-    failed.playWhenReady = false;
-    if (failed === this.#piece) {
-      const wallTime = performance.now() / 1000;
-      this.#state = setPlaying(this.#state, false, wallTime, this.#songTime);
-      this.#seekSec = null;
-      this.#message = failureMessage(failure, wallTime);
-      // "Try again" of this message retries only the audio. An earlier failed demo file stays.
-      this.#failedFile = null;
-    }
-  }
-
-  /**
-   * Loads the samples of a piece into the `Player`. The piece starts when its samples are ready
-   * and its `playWhenReady` is true (design 2.2).
-   *
-   * @param loading The piece.
-   */
-  #loadAudio(loading: Piece): void {
-    const audio = this.#audio;
-    if (!audio) {
-      return;
-    }
-    const gainDb = pieceGainDb(loading.file, this.#mix);
-    const score = { ...loading.score, mix: loading.mix, gainDb };
-    loading.loadStartSec = performance.now() / 1000;
-    audio.player
-      .load(score, (progress) => {
-        loading.progress = progress;
-      })
-      .then(() => {
-        loading.samples = 'ready';
-        this.#sendSilentSeats(loading);
-        if (loading === this.#piece && loading.playWhenReady) {
-          // A draft of the score editor starts at the first bar of its page (design 11.7).
-          if (loading.startSec > 0) {
-            this.#seek(loading.startSec);
-          }
-          this.#play(loading);
-        }
-      })
-      .catch((error: Error) => {
-        // The app ignores a load that a later selection replaced (design 6.8).
-        if (!audio.replaced(error)) {
-          this.#fail(loading, error, 'load');
-        }
-      });
-  }
-
-  /**
-   * Starts the audio module again, or loads the samples again, after a failure. A click on play
-   * asks for it, so the piece starts when its samples are ready.
+   * Starts the audio again after a failure: the play buttons and "Try again" of the message
+   * (design 2.8). The message of the failure closes.
    *
    * @param failed The piece whose audio failed.
    */
   #retry(failed: Piece): void {
-    // The play button and the message both offer the retry. The message of the failure closes.
     this.#message = null;
-    failed.samples = 'loading';
-    failed.progress = null;
-    failed.playWhenReady = true;
-    if (this.#audio) {
-      this.#audio.resume();
-      this.#loadAudio(failed);
-    } else {
-      this.#startAudio().catch((error: Error) => {
-        this.#fail(failed, error, 'load');
-      });
-    }
-  }
-
-  /**
-   * Loads the audio module after the first frame of the scene (design 6.3, 7.2), creates the
-   * `Player` with the speed and the volume of the bar, and loads the samples of the current
-   * piece before the first click.
-   */
-  async #startAudio(): Promise<void> {
-    // A failure during play pauses the transport, so that the animals do not play with no sound.
-    // The next load starts a new engine (design 6.8).
-    const { player, replaced } = await startPlayer(this.#audioOutput, this.#mix, (error) => {
-      if (this.#piece) {
-        this.#fail(this.#piece, error, 'play');
-      }
-    });
-    player.setRate(this.#speed);
-    player.setVolume(volumeGain(this.#volume, this.#muted));
-    this.#audio = {
-      player,
-      replaced,
-      resume: () => {
-        // A rejected resume needs no report here: the play after the load resumes again, and
-        // `play()` gives a rejection to the error function (design 6.8).
-        player.context.resume().catch(() => undefined);
-      },
-      contextState: () => player.context.state,
-    };
-    if (this.#piece) {
-      this.#loadAudio(this.#piece);
-    }
+    this.#playback.retry(failed);
   }
 }
 
