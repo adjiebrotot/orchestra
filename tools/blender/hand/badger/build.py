@@ -24,7 +24,6 @@ sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import redits as ce  # noqa: E402
 import rings  # noqa: E402
-import tail as tl  # noqa: E402
 import body_armature as sa  # noqa: E402
 
 import make_config as mc  # noqa: E402
@@ -44,10 +43,10 @@ from build_lib import (  # noqa: E402
     facts,
     fold_relax,
     fused_ball,
+    line_tail_rows,
     log,
     loose_vertices,
     lower_lids,
-    mesh_edges,
     mouth_rim,
     nose_trim,
     part_roots,
@@ -61,6 +60,7 @@ from build_lib import (  # noqa: E402
     sphere_lids,
     subdivide,
     tail_key,
+    tail_line,
     tail_vertices,
     thicken_trunk,
 )
@@ -392,54 +392,6 @@ def tail_rows_body(body, rig):
     )
 
 
-def tail_line(body):
-    """The middle line of the rest tail (tail.py), the tube vertices, and their places."""
-    rule = P['tailLay']
-    S = body_points(body.data)
-    line, dist = tl.middle_line(S, mesh_edges(body.data), rule)
-    tube, place = tl.tube_mask(S, line, dist, rule)
-    return line, np.nonzero(tube)[0], place
-
-
-def tail_rows(body, rig):
-    """Exact rows of the tail tube along its middle line: {hips 1 - a, tail a (1 - b), tail_tip a b},
-    with a = smoothstep(root ramp, place) and b = smoothstep(bend - w, bend + w, place), the bend
-    the place of the head of tail_tip on the line. Each other vertex gives its tail weights to the
-    hips, so that the haunch follows the pelvis."""
-    rule = P['tailLay']
-    line, ids, place = tail_line(body)
-    head = np.array(rig.data.bones['tail_tip'].head_local) @ sa.TO_BODY.T
-    bend = float(tl.line_place(head[None], line)[0][0])
-    a = tl.smoothstep(*rule['rowRoot'], place[ids])
-    b = tl.smoothstep(bend - rule['rowBend'], bend + rule['rowBend'], place[ids])
-    for i, ai, bi in zip(ids, a, b):
-        sa.set_weight_row(
-            body,
-            int(i),
-            {
-                n: w
-                for n, w in (('hips', 1 - ai), ('tail', ai * (1 - bi)), ('tail_tip', ai * bi))
-                if w > 1e-6
-            },
-        )
-    tube = set(ids.tolist())
-    moved = 0
-    for v in body.data.vertices:
-        if v.index in tube:
-            continue
-        row = {body.vertex_groups[g.group].name: g.weight for g in v.groups if g.weight > 0}
-        tw = row.pop('tail', 0.0) + row.pop('tail_tip', 0.0)
-        if tw > 0:
-            row['hips'] = row.get('hips', 0.0) + tw
-            sa.set_weight_row(body, v.index, row)
-            moved += 1
-    log(
-        f'tail rows: {len(ids)} tube vertices, line {len(line)} points from {np.round(line[0], 3).tolist()} '
-        f'to {np.round(line[-1], 3).tolist()}, bend at place {bend:.3f}; {moved} other vertices give '
-        f'their tail weights to the hips'
-    )
-
-
 def main():
     rest = sys.argv[sys.argv.index('--') + 1 :]
     out = os.path.abspath(rest[rest.index('--out') + 1])
@@ -467,12 +419,12 @@ def main():
     exact_rows(body, rig, set(head_ids), arm_row)
     back_rows(body)
     if P.get('tailRows'):
-        tail_rows(body, rig)
+        line_tail_rows(body, rig, tail_line)
     if 'tailRule' in P:
         tail_rows_body(body, rig)
     thicken_trunk(body)
     if 'tailLay' in P:
-        tail_rows(body, rig)
+        line_tail_rows(body, rig, tail_line)
     ear_rows(body)
     smile(body)
     if P.get('smooth'):

@@ -11,7 +11,6 @@ import os
 import sys
 
 import bpy
-import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
@@ -20,7 +19,6 @@ os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'blender'))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-import redits as ce  # noqa: E402
 import body_armature as sa  # noqa: E402
 
 import make_config as mc  # noqa: E402
@@ -32,7 +30,7 @@ from build_lib import (  # noqa: E402
     band_uvs,
     bead_eyes,
     belly_key,
-    body_points,
+    bone_tail_rows,
     build_rig,
     color_map,
     drop_small,
@@ -54,39 +52,12 @@ from build_lib import (  # noqa: E402
     remove_balls,
     round_lids,
     subdivide,
-    tail_vertices,
     thicken_trunk,
     trim_balls,
     turn_paws,
 )
 
 P = mc.P
-
-
-def tail_rows(body, rig):
-    """Exact rows of the tail (a loose part of the source) along the line of its bones: with u the
-    place of the vertex along the bone tail (0 at its head, 1 at its tail) and on to tail_tip,
-    {hips 1 - a, tail a (1 - c), tail_tip a c}, with a = smoothstep(rowRoot) of the distance along
-    the tail bone and c = smoothstep(-bend, bend) of the distance along tail_tip from its head."""
-    rule = P['tailRows']
-    me = body.data
-    S = body_points(me)
-    ids = tail_vertices(me)
-    bone = lambda n: (
-        np.array(rig.data.bones[n].head_local) @ sa.TO_BODY.T,
-        np.array(rig.data.bones[n].tail_local) @ sa.TO_BODY.T,
-    )
-    th, tt = bone('tail')
-    kh, kt = bone('tail_tip')
-    a1 = (tt - th) / np.linalg.norm(tt - th)
-    a2 = (kt - kh) / np.linalg.norm(kt - kh)
-    for i in ids:
-        p = S[i]
-        a = float(ce.smoothstep(rule['rowRoot'][0], rule['rowRoot'][1], (p - th) @ a1))
-        c = float(ce.smoothstep(-rule['bend'], rule['bend'], (p - kh) @ a2))
-        row = {'hips': 1 - a, 'tail': a * (1 - c), 'tail_tip': a * c}
-        sa.set_weight_row(body, i, {n: w for n, w in row.items() if w > 1e-6})
-    log(f'tail rows: {len(ids)} vertices')
 
 
 def main():
@@ -119,7 +90,7 @@ def main():
     auto_weights(body, rig, set(head_ids))
     exact_rows(body, rig, set(head_ids), arm_row)
     if P.get('tailRows'):
-        tail_rows(body, rig)
+        bone_tail_rows(body, rig)
     thicken_trunk(body)
     ear_rows(body)
     if P.get('smooth'):

@@ -52,6 +52,7 @@ from build_lib import (  # noqa: E402
     lower_lids,
     nose_trim,
     own_eyes,
+    path_tail_rows,
     point_edits,
     region_colors,
     relax,
@@ -59,7 +60,6 @@ from build_lib import (  # noqa: E402
     round_lids,
     sit_key,
     subdivide,
-    tail_vertices,
     thicken_trunk,
     trim_balls,
     turn_hooves,
@@ -250,62 +250,6 @@ def exact_rows(body, rig, head_ids):
     log('exact rows:', count, 'head rows', len(head_ids))
 
 
-def tail_rows(body, rig):
-    """Exact rows of the tail along its own length: with g the length of the shortest edge path
-    over the tail from the tail root (the tail vertices next to a body vertex), and g_tip the g of
-    the tail vertex nearest to the head of tail_tip, each tail vertex takes
-    {hips 1 - a, tail a (1 - c), tail_tip a c}, with a = smoothstep(rowRoot) of g and
-    c = smoothstep(-bend, bend) of g - g_tip. A share by the place along the straight bone gave the
-    top of the curl, which lies behind the head of the bone, the row hips 1, so the curl bent."""
-    import heapq
-
-    rule = P['tailRows']
-    me = body.data
-    S = body_points(me)
-    ids = tail_vertices(me)
-    inside = set(ids)
-    nbr = {i: [] for i in ids}
-    root = set()
-    for e in me.edges:
-        a, b = e.vertices
-        if a in inside and b in inside:
-            w = float(np.linalg.norm(S[a] - S[b]))
-            nbr[a].append((b, w))
-            nbr[b].append((a, w))
-        elif a in inside:
-            root.add(a)
-        elif b in inside:
-            root.add(b)
-    g = {i: np.inf for i in ids}
-    heap = [(0.0, i) for i in root]
-    for i in root:
-        g[i] = 0.0
-    while heap:
-        d, i = heapq.heappop(heap)
-        if d > g[i]:
-            continue
-        for j, w in nbr[i]:
-            if d + w < g[j]:
-                g[j] = d + w
-                heapq.heappush(heap, (d + w, j))
-    kh = np.array(rig.data.bones['tail_tip'].head_local) @ sa.TO_BODY.T
-    near = min(ids, key=lambda i: np.linalg.norm(S[i] - kh))
-    g_tip = g[near]
-    for i in ids:
-        a = float(ce.smoothstep(rule['rowRoot'][0], rule['rowRoot'][1], g[i]))
-        c = (
-            float(ce.smoothstep(-rule['bend'], rule['bend'], g[i] - g_tip))
-            if rule.get('tip', True)
-            else 0.0
-        )
-        row = {'hips': 1 - a, 'tail': a * (1 - c), 'tail_tip': a * c}
-        sa.set_weight_row(body, i, {n: w for n, w in row.items() if w > 1e-6})
-    log(
-        f'tail rows: {len(ids)} vertices, {len(root)} root vertices, tip at g {g_tip:.4f}, '
-        f'longest g {max(g.values()):.4f}'
-    )
-
-
 def belly_rows(body):
     """Belly rows (bellyRows of the params): the thigh shares that bone heat gives the trunk. Each
     trunk vertex (a thigh share below 0.5) with rest z (Blender) above bellyRows.z[0] keeps its
@@ -382,7 +326,7 @@ def main():
     leg_rows(body, rig)
     belly_rows(body)
     if P.get('tailRows'):
-        tail_rows(body, rig)
+        path_tail_rows(body, rig)
     thicken_trunk(body)
     ear_rows(body)
     face_rows(body)

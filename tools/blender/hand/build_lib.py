@@ -2138,6 +2138,137 @@ def own_eyes(body):
     return eyes
 
 
+def tail_line(body):
+    """The middle line of the rest tail (tail.py), the tube vertices, and their places."""
+    rule = P['tailLay']
+    S = body_points(body.data)
+    line, dist = tl.middle_line(S, mesh_edges(body.data), rule)
+    tube, place = tl.tube_mask(S, line, dist, rule)
+    return line, np.nonzero(tube)[0], place
+
+
+def line_tail_rows(body, rig, tail_line):
+    """Exact rows of the tail tube along its middle line: {hips 1 - a, tail a (1 - b), tail_tip a b},
+    with a = smoothstep(root ramp, place) and b = smoothstep(bend - w, bend + w, place), the bend
+    the place of the head of tail_tip on the line. Each other vertex gives its tail weights to the
+    hips, so that the haunch follows the pelvis. tail_line(body) gives the middle line of the tail,
+    the tube vertices, and their places (tail_line() of this module, or of the chain)."""
+    rule = P['tailLay']
+    line, ids, place = tail_line(body)
+    head = np.array(rig.data.bones['tail_tip'].head_local) @ sa.TO_BODY.T
+    bend = float(tl.line_place(head[None], line)[0][0])
+    a = tl.smoothstep(*rule['rowRoot'], place[ids])
+    b = tl.smoothstep(bend - rule['rowBend'], bend + rule['rowBend'], place[ids])
+    for i, ai, bi in zip(ids, a, b):
+        sa.set_weight_row(
+            body,
+            int(i),
+            {
+                n: w
+                for n, w in (('hips', 1 - ai), ('tail', ai * (1 - bi)), ('tail_tip', ai * bi))
+                if w > 1e-6
+            },
+        )
+    tube = set(ids.tolist())
+    moved = 0
+    for v in body.data.vertices:
+        if v.index in tube:
+            continue
+        row = {body.vertex_groups[g.group].name: g.weight for g in v.groups if g.weight > 0}
+        tw = row.pop('tail', 0.0) + row.pop('tail_tip', 0.0)
+        if tw > 0:
+            row['hips'] = row.get('hips', 0.0) + tw
+            sa.set_weight_row(body, v.index, row)
+            moved += 1
+    log(
+        f'tail rows: {len(ids)} tube vertices, line {len(line)} points from {np.round(line[0], 3).tolist()} '
+        f'to {np.round(line[-1], 3).tolist()}, bend at place {bend:.3f}; {moved} other vertices give '
+        f'their tail weights to the hips'
+    )
+
+
+def path_tail_rows(body, rig):
+    """Exact rows of the tail along its own length: with g the length of the shortest edge path
+    over the tail from the tail root (the tail vertices next to a body vertex), and g_tip the g of
+    the tail vertex nearest to the head of tail_tip, each tail vertex takes
+    {hips 1 - a, tail a (1 - c), tail_tip a c}, with a = smoothstep(rowRoot) of g and
+    c = smoothstep(-bend, bend) of g - g_tip. A share by the place along the straight bone gave the
+    top of the curl, which lies behind the head of the bone, the row hips 1, so the curl bent."""
+    import heapq
+
+    rule = P['tailRows']
+    me = body.data
+    S = body_points(me)
+    ids = tail_vertices(me)
+    inside = set(ids)
+    nbr = {i: [] for i in ids}
+    root = set()
+    for e in me.edges:
+        a, b = e.vertices
+        if a in inside and b in inside:
+            w = float(np.linalg.norm(S[a] - S[b]))
+            nbr[a].append((b, w))
+            nbr[b].append((a, w))
+        elif a in inside:
+            root.add(a)
+        elif b in inside:
+            root.add(b)
+    g = {i: np.inf for i in ids}
+    heap = [(0.0, i) for i in root]
+    for i in root:
+        g[i] = 0.0
+    while heap:
+        d, i = heapq.heappop(heap)
+        if d > g[i]:
+            continue
+        for j, w in nbr[i]:
+            if d + w < g[j]:
+                g[j] = d + w
+                heapq.heappush(heap, (d + w, j))
+    kh = np.array(rig.data.bones['tail_tip'].head_local) @ sa.TO_BODY.T
+    near = min(ids, key=lambda i: np.linalg.norm(S[i] - kh))
+    g_tip = g[near]
+    for i in ids:
+        a = float(ce.smoothstep(rule['rowRoot'][0], rule['rowRoot'][1], g[i]))
+        c = (
+            float(ce.smoothstep(-rule['bend'], rule['bend'], g[i] - g_tip))
+            if rule.get('tip', True)
+            else 0.0
+        )
+        row = {'hips': 1 - a, 'tail': a * (1 - c), 'tail_tip': a * c}
+        sa.set_weight_row(body, i, {n: w for n, w in row.items() if w > 1e-6})
+    log(
+        f'tail rows: {len(ids)} vertices, {len(root)} root vertices, tip at g {g_tip:.4f}, '
+        f'longest g {max(g.values()):.4f}'
+    )
+
+
+def bone_tail_rows(body, rig):
+    """Exact rows of the tail (a loose part of the source) along the line of its bones: with u the
+    place of the vertex along the bone tail (0 at its head, 1 at its tail) and on to tail_tip,
+    {hips 1 - a, tail a (1 - c), tail_tip a c}, with a = smoothstep(rowRoot) of the distance along
+    the tail bone and c = smoothstep(-bend, bend) of the distance along tail_tip from its head."""
+    rule = P['tailRows']
+    me = body.data
+    S = body_points(me)
+    ids = tail_vertices(me)
+    bone = lambda n: (
+        np.array(rig.data.bones[n].head_local) @ sa.TO_BODY.T,
+        np.array(rig.data.bones[n].tail_local) @ sa.TO_BODY.T,
+    )
+    th, tt = bone('tail')
+    kh, kt = bone('tail_tip')
+    a1 = (tt - th) / np.linalg.norm(tt - th)
+    a2 = (kt - kh) / np.linalg.norm(kt - kh)
+    for i in ids:
+        p = S[i]
+        a = float(ce.smoothstep(rule['rowRoot'][0], rule['rowRoot'][1], (p - th) @ a1))
+        c = float(ce.smoothstep(-rule['bend'], rule['bend'], (p - kh) @ a2))
+        row = {'hips': 1 - a, 'tail': a * (1 - c), 'tail_tip': a * c}
+        sa.set_weight_row(body, i, {n: w for n, w in row.items() if w > 1e-6})
+    log(f'tail rows: {len(ids)} vertices')
+
+
 def tail_key(body, rig, tail_line):
     """The key `bind_tail`: lays the tail tube of the bind along the path of tailLay (relative to
     the bind of the root of the middle line, which follows the hips), with the offsets of each
