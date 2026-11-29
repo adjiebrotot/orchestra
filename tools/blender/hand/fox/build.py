@@ -752,7 +752,11 @@ def sit_key(body, rig):
             root = nm.split('_')[0]
             if root == 'thigh':
                 thigh[v.index] += g.weight
-            elif nm.startswith('tail') or root in ('shin', 'foot', 'toes') or any(k in nm for k in arm):
+            elif (
+                nm.startswith('tail')
+                or root in ('shin', 'foot', 'toes')
+                or any(k in nm for k in arm)
+            ):
                 free[v.index] += g.weight
     total = np.maximum(total, 1e-9)
     thigh /= total
@@ -810,7 +814,10 @@ def footprint_clamp(body, bind, new):
     s = float(P['metersPerUnit'])
     names = {g.index: g.name for g in body.vertex_groups}
     main = np.array(
-        [max(((g.weight, names[g.group]) for g in v.groups), default=(0, ''))[1] for v in me.vertices]
+        [
+            max(((g.weight, names[g.group]) for g in v.groups), default=(0, ''))[1]
+            for v in me.vertices
+        ]
     )
     bm = bmesh.new()
     bm.from_mesh(me)
@@ -863,7 +870,10 @@ def tail_root_key(body, rig, extra):
     c = np.array(deform('hips') @ point) - np.array(deform('tail') @ point)
     names = {g.index: g.name for g in body.vertex_groups}
     share = np.array(
-        [sum(g.weight for g in v.groups if names[g.group].startswith('tail')) for v in body.data.vertices]
+        [
+            sum(g.weight for g in v.groups if names[g.group].startswith('tail'))
+            for v in body.data.vertices
+        ]
     )
     rest = np.array([v.co[:] for v in body.data.vertices])
     w = 1.0 - ce.smoothstep(*rule['radius'], np.linalg.norm(rest - np.array(point), axis=1))

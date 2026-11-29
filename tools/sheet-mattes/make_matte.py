@@ -125,7 +125,9 @@ def main():
     if len(sys.argv) > 2:
         check = (np.asarray(sheet).astype(np.float32) * 0.45).astype(np.uint8)
         check[matte == 255] = (check[matte == 255] * 0.5 + np.array([0, 120, 60])).astype(np.uint8)
-        check[matte == 128] = (check[matte == 128] * 0.5 + np.array([120, 40, 120])).astype(np.uint8)
+        check[matte == 128] = (check[matte == 128] * 0.5 + np.array([120, 40, 120])).astype(
+            np.uint8
+        )
         Image.fromarray(check).save(sys.argv[2])
 
 

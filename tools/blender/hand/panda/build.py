@@ -361,11 +361,7 @@ def trunk_belly(body, rig, rest, X, rule):
     legs = {n for n in M if n.startswith(('thigh', 'shin', 'foot', 'toe'))}
     z0, z1 = rule['z']
     y0, y1 = rule['y']
-    s = (
-        rule['share']
-        * ce.smoothstep(z0, z1, rest[:, 2])
-        * (1 - ce.smoothstep(y0, y1, rest[:, 1]))
-    )
+    s = rule['share'] * ce.smoothstep(z0, z1, rest[:, 2]) * (1 - ce.smoothstep(y0, y1, rest[:, 1]))
     if 'top' in rule:
         s = s * (1 - ce.smoothstep(rule['top'][0], rule['top'][1], rest[:, 2]))
     X = X.copy()

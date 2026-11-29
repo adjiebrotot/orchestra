@@ -39,8 +39,10 @@ velocity still holds the dynamic level.
 Usage: python3 -I remap_midi.py in.mid score.mscz out.mid [--programs group|part] [--keep-cc2]
        [--groups FILE]
 """
+
 import collections, os, struct, sys, zipfile
 import xml.etree.ElementTree as ET
+
 # Python -I does not put the folder of this script on sys.path. The imports below need it.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from smfdump import parse
@@ -54,36 +56,41 @@ def score_parts(mscz):
     parts = []
     for p in score.findall('Part'):
         inst = p.find('Instrument')
-        parts.append({
-            'staves': len(p.findall('Staff')),
-            'drum': inst.findtext('useDrumset') == '1',
-            'programs': [int(c.find('program').get('value')) for c in inst.findall('Channel')],
-            'names': [c.get('name') or 'normal' for c in inst.findall('Channel')],
-            'short': inst.findtext('shortName'),
-        })
+        parts.append(
+            {
+                'staves': len(p.findall('Staff')),
+                'drum': inst.findtext('useDrumset') == '1',
+                'programs': [int(c.find('program').get('value')) for c in inst.findall('Channel')],
+                'names': [c.get('name') or 'normal' for c in inst.findall('Channel')],
+                'short': inst.findtext('shortName'),
+            }
+        )
     return parts
 
 
 def vlq(n):
-    out = [n & 0x7f]
+    out = [n & 0x7F]
     n >>= 7
     while n:
-        out.append(0x80 | (n & 0x7f)); n >>= 7
+        out.append(0x80 | (n & 0x7F))
+        n >>= 7
     return bytes(reversed(out))
 
 
 def track_bytes(events):
     """events: list of (tick, raw bytes) in final order."""
-    out = bytearray(); last = 0
+    out = bytearray()
+    last = 0
     for tick, raw in events:
-        out += vlq(tick - last) + raw; last = tick
+        out += vlq(tick - last) + raw
+        last = tick
     end = events[-1][0] if events else 0
     out += vlq(0) + b'\xff\x2f\x00'
     return b'MTrk' + struct.pack('>I', len(out)) + bytes(out)
 
 
 def meta(typ, data):
-    return bytes([0xff, typ]) + vlq(len(data)) + data
+    return bytes([0xFF, typ]) + vlq(len(data)) + data
 
 
 def main(src, mscz, dst, mode='group', keep_cc2=False):
@@ -93,13 +100,14 @@ def main(src, mscz, dst, mode='group', keep_cc2=False):
     assert len(track_part) == len(tracks), (len(track_part), len(tracks))
     group_of = {pi: g for g in GROUPS for pi in g[3]}
 
-    conductor = []          # (tick, order, raw)
-    per_chan = collections.defaultdict(list)   # tc -> list of (tick, kind, order, data)
-    init = {}               # tc -> {cc: value} from the first part of the group
+    conductor = []  # (tick, order, raw)
+    per_chan = collections.defaultdict(list)  # tc -> list of (tick, kind, order, data)
+    init = {}  # tc -> {cc: value} from the first part of the group
     stats = collections.Counter()
     src_open = collections.defaultdict(collections.deque)  # (track, ch, key) -> open notes
     for ti, ev in enumerate(tracks):
-        pi = track_part[ti]; part = parts[pi]
+        pi = track_part[ti]
+        part = parts[pi]
         gname, tc, gprog, gparts = group_of[pi]
         for n, e in enumerate(ev):
             if e[1] == 'meta':
@@ -116,7 +124,7 @@ def main(src, mscz, dst, mode='group', keep_cc2=False):
             hi, c, a = e[2], e[3], e[4]
             k = 0 if part['drum'] else c
             assert (c == 9) == part['drum'] and k < len(part['programs']), (ti, c)
-            if hi == 0xc0:
+            if hi == 0xC0:
                 stats['dropped source PC'] += 1
                 continue
             if hi == 0x90:
@@ -145,14 +153,14 @@ def main(src, mscz, dst, mode='group', keep_cc2=False):
                     # on a shared channel it would stop notes of other parts.
                     stats['dropped unmatched note-off'] += 1
                 continue
-            if hi == 0xb0:
+            if hi == 0xB0:
                 cc, v = a[0], a[1]
                 if e[0] == 0 and cc in (7, 10, 91, 93):
                     if k == 0 and pi == gparts[0]:
                         init.setdefault(tc, {})[cc] = v
                     continue
                 if cc in (121, 100, 101, 6):
-                    continue        # reset and pitch bend range: no pitch bends in this file
+                    continue  # reset and pitch bend range: no pitch bends in this file
                 if cc == 2 and not keep_cc2:
                     stats['dropped CC 2'] += 1
                     continue
@@ -177,12 +185,17 @@ def main(src, mscz, dst, mode='group', keep_cc2=False):
     channel_report = []
     for tc in sorted(per_chan):
         gname = [g[0] for g in GROUPS if g[1] == tc][0]
-        evs = sorted(per_chan[tc], key=lambda x: (x[0], order[x[1]], x[3][2] if x[1] == 'on' else 0, x[2]))
+        evs = sorted(
+            per_chan[tc], key=lambda x: (x[0], order[x[1]], x[3][2] if x[1] == 'on' else 0, x[2])
+        )
         out = [(0, meta(0x03, gname.encode()))]
         for cc, v in sorted(init.get(tc, {7: 100, 10: 64}).items()):
-            out.append((0, bytes([0xb0 | tc, cc, v])))
-        cur_prog = None; count = collections.Counter(); started_at = {}
-        pcs = 0; notes_in = notes_out = unison = retriggers = 0
+            out.append((0, bytes([0xB0 | tc, cc, v])))
+        cur_prog = None
+        count = collections.Counter()
+        started_at = {}
+        pcs = 0
+        notes_in = notes_out = unison = retriggers = 0
         for tick, kind, _, d in evs:
             if kind == 'on':
                 key, vel, prog = d
@@ -199,8 +212,11 @@ def main(src, mscz, dst, mode='group', keep_cc2=False):
                     out.append((tick, bytes([0x90 | tc, key, 0])))
                     retriggers += 1
                 if tc != 9 and prog != cur_prog or (tc == 9 and cur_prog is None):
-                    out.append((tick, bytes([0xc0 | tc, prog]))); cur_prog = prog; pcs += 1
-                out.append((tick, bytes([0x90 | tc, key, vel]))); notes_out += 1
+                    out.append((tick, bytes([0xC0 | tc, prog])))
+                    cur_prog = prog
+                    pcs += 1
+                out.append((tick, bytes([0x90 | tc, key, vel])))
+                notes_out += 1
                 started_at[key] = tick
             elif kind == 'off':
                 key = d[0]
@@ -210,7 +226,7 @@ def main(src, mscz, dst, mode='group', keep_cc2=False):
                 if count[key] == 0:
                     out.append((tick, bytes([0x90 | tc, key, 0])))
             elif kind == 'cc':
-                out.append((tick, bytes([0xb0 | tc, d[0], d[1]])))
+                out.append((tick, bytes([0xB0 | tc, d[0], d[1]])))
             else:
                 hi, data = d
                 out.append((tick, bytes([hi | tc]) + data))
@@ -224,8 +240,10 @@ def main(src, mscz, dst, mode='group', keep_cc2=False):
     for k, v in stats.items():
         print(f'  {k}: {v}')
     for r in channel_report:
-        print(f'  ch {r[0]:2} {r[1]:11} notes in {r[2]:5} out {r[3]:5} unison dropped {r[4]:4} '
-              f'program changes {r[5]:4} retriggers {r[6]:4}')
+        print(
+            f'  ch {r[0]:2} {r[1]:11} notes in {r[2]:5} out {r[3]:5} unison dropped {r[4]:4} '
+            f'program changes {r[5]:4} retriggers {r[6]:4}'
+        )
 
 
 if __name__ == '__main__':

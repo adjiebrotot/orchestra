@@ -20,7 +20,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import band_fade  # noqa: E402
 import gaze_shift  # noqa: E402
 from fur_maps import (  # noqa: E402
-    SIZE, linear, linear_of_oklab, normal_map, oklab, smoothstep, srgb8, strand_tilts, strands,
+    SIZE,
+    linear,
+    linear_of_oklab,
+    normal_map,
+    oklab,
+    smoothstep,
+    srgb8,
+    strand_tilts,
+    strands,
 )
 
 SOURCE = 'assets/models/rabbit/tripo-p2/rabbit.fbm/rabbit_basecolor.jpg'

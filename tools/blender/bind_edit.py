@@ -260,7 +260,11 @@ def _free_shares(body, rig):
             root = name.split('_')[0]
             if root == 'thigh':
                 thigh[v.index] += g.weight
-            elif name.startswith('tail') or root in ('shin', 'foot', 'toes') or any(k in name for k in arm):
+            elif (
+                name.startswith('tail')
+                or root in ('shin', 'foot', 'toes')
+                or any(k in name for k in arm)
+            ):
                 free[v.index] += g.weight
     total = np.maximum(total, 1e-9)
     return thigh / total, np.clip(free / total, 0.0, 1.0)
@@ -310,7 +314,9 @@ def sit_move(body, rig, rule):
     low_points = points[over & (points[:, 2] <= plane + 3 * band)]
     back = float(low_points[:, 1].max())
     move = np.zeros_like(points)
-    chosen = np.nonzero(over & (points[:, 1] >= hip_y - ramp) & (points[:, 2] <= plane + 2.5 * band))
+    chosen = np.nonzero(
+        over & (points[:, 1] >= hip_y - ramp) & (points[:, 2] <= plane + 2.5 * band)
+    )
     for i in chosen[0]:
         p = points[i]
         if across:

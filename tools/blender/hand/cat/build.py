@@ -472,7 +472,9 @@ def bind_rows(body, rig, head_ids):
     restore = be.pose_bind(body, rig)
     count = be.add_bind_move(body, rig, move, 'bind_pit')
     restore()
-    log(f'bind rows: {count} vertices keep the bind, largest move {np.linalg.norm(move, axis=1).max():.4f}')
+    log(
+        f'bind rows: {count} vertices keep the bind, largest move {np.linalg.norm(move, axis=1).max():.4f}'
+    )
 
 
 def main():

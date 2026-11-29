@@ -16,7 +16,14 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gaze_shift  # noqa: E402
 from fur_maps import (  # noqa: E402
-    SIZE, linear, normal_map, oklab, smoothstep, srgb8, strand_tilts, strands,
+    SIZE,
+    linear,
+    normal_map,
+    oklab,
+    smoothstep,
+    srgb8,
+    strand_tilts,
+    strands,
 )
 
 SOURCE = 'assets/models/mouse/tripo-p2/mouse.fbm/mouse_basecolor.jpg'

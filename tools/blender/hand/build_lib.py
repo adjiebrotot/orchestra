@@ -1472,7 +1472,9 @@ def skin_weights(body, rig):
 def fold_triangles(bind, posed, linear, corners):
     """The triangles that the skin turns over: the posed normal is more than 90 degrees from the
     bind normal moved by the mean skin turn of the three corners, as `pnpm fold-probe` tests it."""
-    a = np.cross(bind[corners[:, 1]] - bind[corners[:, 0]], bind[corners[:, 2]] - bind[corners[:, 0]])
+    a = np.cross(
+        bind[corners[:, 1]] - bind[corners[:, 0]], bind[corners[:, 2]] - bind[corners[:, 0]]
+    )
     b = np.cross(
         posed[corners[:, 1]] - posed[corners[:, 0]], posed[corners[:, 2]] - posed[corners[:, 0]]
     )
@@ -1490,7 +1492,9 @@ def untangle(bind, posed, linear, corners, free, rule):
     `step`. The total move of each vertex is clipped to `clip` units (one number, or one number for
     each vertex). The rounds stop when no triangle is below `eps`, or after `rounds` rounds. A fixed
     number of plain rounds, so the move is the same in each run."""
-    a = np.cross(bind[corners[:, 1]] - bind[corners[:, 0]], bind[corners[:, 2]] - bind[corners[:, 0]])
+    a = np.cross(
+        bind[corners[:, 1]] - bind[corners[:, 0]], bind[corners[:, 2]] - bind[corners[:, 0]]
+    )
     m = np.einsum('tij,tj->ti', linear[corners].mean(axis=1), a)
     scale = (m * m).sum(axis=1)
     keep = free[corners].any(axis=1) & (scale > 1e-14)

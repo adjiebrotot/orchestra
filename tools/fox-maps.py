@@ -23,7 +23,15 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import band_fade  # noqa: E402
 import gaze_shift  # noqa: E402
 from fur_maps import (  # noqa: E402
-    SIZE, linear, linear_of_oklab, normal_map, oklab, smoothstep, srgb8, strand_tilts, strands,
+    SIZE,
+    linear,
+    linear_of_oklab,
+    normal_map,
+    oklab,
+    smoothstep,
+    srgb8,
+    strand_tilts,
+    strands,
 )
 
 SOURCE = 'assets/models/fox/tripo-p2/fox.fbm/fox_basecolor.jpg'
@@ -100,7 +108,7 @@ def tan_map(image, rig):
     C = np.hypot(a, b)
     h = np.degrees(np.arctan2(b, a))
     dh = np.abs((h - H_MID + 180) % 360 - 180)
-    share = (smoothstep(*C_RAMP, C) * (1 - smoothstep(*L_RAMP, L)) * (1 - smoothstep(*H_RAMP, dh)))
+    share = smoothstep(*C_RAMP, C) * (1 - smoothstep(*L_RAMP, L)) * (1 - smoothstep(*H_RAMP, dh))
     share[gaze_shift.eye_mask(rig, SIZE, EYE_MARGIN)] = 0
     dl, dhue, kc = TAN_STEP
     L2 = L + share * dl
@@ -119,10 +127,12 @@ def tan_map(image, rig):
     lab2 = oklab(lin)
     c2 = np.hypot(lab2[..., 1], lab2[..., 2])
     h3 = np.degrees(np.arctan2(lab2[..., 2], lab2[..., 1]))
-    print(f'{TAN_OUT}: {SIZE} x {SIZE}, {os.path.getsize(TAN_OUT)} bytes, {fur.mean() * 100:.1f} % '
-          f'of the texels are orange fur (share above 0.5); their median Oklab L, C, h go from '
-          f'{np.median(L[fur]):.3f}, {np.median(C[fur]):.3f}, {np.median(h[fur]):.1f} to '
-          f'{np.median(lab2[..., 0][fur]):.3f}, {np.median(c2[fur]):.3f}, {np.median(h3[fur]):.1f}')
+    print(
+        f'{TAN_OUT}: {SIZE} x {SIZE}, {os.path.getsize(TAN_OUT)} bytes, {fur.mean() * 100:.1f} % '
+        f'of the texels are orange fur (share above 0.5); their median Oklab L, C, h go from '
+        f'{np.median(L[fur]):.3f}, {np.median(C[fur]):.3f}, {np.median(h[fur]):.1f} to '
+        f'{np.median(lab2[..., 0][fur]):.3f}, {np.median(c2[fur]):.3f}, {np.median(h3[fur]):.1f}'
+    )
 
 
 def strand_color(image, height, rig):

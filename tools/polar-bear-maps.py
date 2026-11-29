@@ -22,7 +22,13 @@ from PIL import Image, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gaze_shift  # noqa: E402
 from fur_maps import (  # noqa: E402
-    SIZE, linear, linear_of_oklab, normal_map, oklab, smoothstep, srgb8,
+    SIZE,
+    linear,
+    linear_of_oklab,
+    normal_map,
+    oklab,
+    smoothstep,
+    srgb8,
 )
 
 SOURCE = 'assets/models/polar-bear/tripo-p2/polar-bear.fbm/polar-bear_basecolor.jpg'
@@ -224,20 +230,33 @@ def soften_brows(rig, image):
         c, r, _ = gaze_shift.ball_frame(rig, np.array(eyes[side]['faces']))
         reach = np.linalg.norm(corners - c, axis=2) / r
         above = (corners.mean(axis=1)[:, 1] - c[1]) / r
-        brows = np.flatnonzero(body & (reach.max(axis=1) < BROW_REACH)
-                               & (reach.max(axis=1) >= SOCKET_REACH) & (above > BROW_ABOVE))
-        ring = np.flatnonzero(body & (reach.min(axis=1) >= BROW_REACH)
-                              & (reach.max(axis=1) < FUR_REACH))
+        brows = np.flatnonzero(
+            body
+            & (reach.max(axis=1) < BROW_REACH)
+            & (reach.max(axis=1) >= SOCKET_REACH)
+            & (above > BROW_ABOVE)
+        )
+        ring = np.flatnonzero(
+            body & (reach.min(axis=1) >= BROW_REACH) & (reach.max(axis=1) < FUR_REACH)
+        )
         ring_texels = np.asarray(gaze_shift.draw_triangles(triangles, points, ring, SIZE)) > 0
         fur = np.median(lab[ring_texels & ~balls], axis=0)
-        mask = np.asarray(gaze_shift.draw_triangles(triangles, points, brows, SIZE)
-                          .filter(ImageFilter.MaxFilter(2 * SOFT_MARGIN + 1))) > 0
+        mask = (
+            np.asarray(
+                gaze_shift.draw_triangles(triangles, points, brows, SIZE).filter(
+                    ImageFilter.MaxFilter(2 * SOFT_MARGIN + 1)
+                )
+            )
+            > 0
+        )
         mask &= ~balls
         step = np.abs(lab[mask][:, 0] - fur[0])
         out[mask] = srgb8(linear_of_oklab(fur + BROW_CONTRAST * (lab[mask] - fur)))
-        print(f'brow {side}: {len(brows)} faces, {int(mask.sum())} texels; fur Oklab L {fur[0]:.3f}; '
-              f'the mean lightness step to the fur goes from {step.mean():.3f} to '
-              f'{BROW_CONTRAST * step.mean():.3f}')
+        print(
+            f'brow {side}: {len(brows)} faces, {int(mask.sum())} texels; fur Oklab L {fur[0]:.3f}; '
+            f'the mean lightness step to the fur goes from {step.mean():.3f} to '
+            f'{BROW_CONTRAST * step.mean():.3f}'
+        )
     return Image.fromarray(out)
 
 
@@ -267,9 +286,11 @@ def color_map(rig):
     moved[eyes] = lab[eyes]
     out = srgb8(linear_of_oklab(moved))
     Image.fromarray(out).save(COLOR_OUT, 'WEBP', quality=QUALITY, method=6)
-    print(f'{COLOR_OUT}: {SIZE} x {SIZE}, {count} eye triangles kept ({int(eyes.sum())} texels), '
-          f'{claw_count} claws ({int(claws.sum())} texels), {nose_count} nose triangles '
-          f'({int(nose.sum())} texels), {os.path.getsize(COLOR_OUT)} bytes')
+    print(
+        f'{COLOR_OUT}: {SIZE} x {SIZE}, {count} eye triangles kept ({int(eyes.sum())} texels), '
+        f'{claw_count} claws ({int(claws.sum())} texels), {nose_count} nose triangles '
+        f'({int(nose.sum())} texels), {os.path.getsize(COLOR_OUT)} bytes'
+    )
 
 
 def main():

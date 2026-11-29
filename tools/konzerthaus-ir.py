@@ -90,11 +90,13 @@ def main():
 
     lr = np.max(np.abs(stereo), axis=1)
     direct = int(np.argmax(lr > 0.1 * lr.max()))
-    stereo = stereo[direct:direct + int(LENGTH * rate)].copy()
+    stereo = stereo[direct : direct + int(LENGTH * rate)].copy()
     cut, fade_in = int(CUT * rate), int(FADE_IN * rate)
-    removed = np.sum(stereo[:cut] ** 2) / np.sum(stereo ** 2)
+    removed = np.sum(stereo[:cut] ** 2) / np.sum(stereo**2)
     stereo[:cut] = 0
-    stereo[cut:cut + fade_in] *= (0.5 - 0.5 * np.cos(np.pi * np.arange(fade_in) / fade_in))[:, None]
+    stereo[cut : cut + fade_in] *= (0.5 - 0.5 * np.cos(np.pi * np.arange(fade_in) / fade_in))[
+        :, None
+    ]
     fade_out = int(FADE_OUT * rate)
     stereo[-fade_out:] *= (0.5 + 0.5 * np.cos(np.pi * np.arange(fade_out) / fade_out))[:, None]
     stereo *= 10 ** (PEAK_DB / 20) / np.max(np.abs(stereo))
@@ -105,7 +107,9 @@ def main():
     correlation = np.sum(l * r) / np.sqrt(np.sum(l * l) * np.sum(r * r))
     print(f'{OUT}: {len(samples)} frames, direct sound at {direct / rate * 1000:.2f} ms')
     print(f'cut share of the energy {removed:.2f}, L/R correlation {correlation:.2f}')
-    print('figure-8 gain:', ' '.join(f'{c:.0f}:{g:.2f}' for c, g in zip(centers, gains) if c < 4000))
+    print(
+        'figure-8 gain:', ' '.join(f'{c:.0f}:{g:.2f}' for c, g in zip(centers, gains) if c < 4000)
+    )
 
 
 main()

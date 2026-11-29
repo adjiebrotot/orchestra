@@ -17,8 +17,12 @@ for name in NAMES:
     sf.write(flac, samples, rate, format='FLAC', subtype='PCM_16', compression_level=1.0)
     back, back_rate = sf.read(flac, dtype='int16', always_2d=True)
     if back_rate != rate or back.shape != samples.shape:
-        sys.exit(f'{flac} has {back.shape} at {back_rate} Hz, and the WAV file {samples.shape} at {rate} Hz.')
+        sys.exit(
+            f'{flac} has {back.shape} at {back_rate} Hz, and the WAV file {samples.shape} at {rate} Hz.'
+        )
     largest = int(np.max(np.abs(back.astype(np.int32) - samples.astype(np.int32))))
     if largest != 0:
         sys.exit(f'{flac} differs from the WAV file by up to {largest} steps.')
-    print(f'{flac}: {samples.shape[0]} frames, {samples.shape[1]} channels, {rate} Hz, largest difference 0')
+    print(
+        f'{flac}: {samples.shape[0]} frames, {samples.shape[1]} channels, {rate} Hz, largest difference 0'
+    )

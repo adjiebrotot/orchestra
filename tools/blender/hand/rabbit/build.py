@@ -366,11 +366,7 @@ def exact_rows(body, rig, head_ids):
             control=[[x, c, e, 0.0] for x, c, e in R['control']],
         )
         for i, p in enumerate(S):
-            if (
-                i in head_ids
-                or ce.arm_source_x(sign * p[0], P) < R['start']
-                or p[1] > ua[1] + 0.07
-            ):
+            if i in head_ids or ce.arm_source_x(sign * p[0], P) < R['start'] or p[1] > ua[1] + 0.07:
                 continue
             v = p - ua
             if np.linalg.norm(v - (v @ line) * line) > R['reach']:

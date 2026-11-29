@@ -12,6 +12,7 @@ includes the slope of the thigh. The seat `hip-open` is `leg_turns.py <config> 1
 
     uv run --no-project --with numpy python -I tools/rig/leg_turns.py <config.json> <down degrees> <out degrees> <slant degrees> [<heel degrees>]
 """
+
 import json
 import math
 import sys
@@ -52,8 +53,10 @@ turns = {
     'toes': [0.0, 0.0, 0.0, 1.0],
 }
 src_shin = unit(ankle - knee)
-print(f'source shin {np.round(src_shin, 4)} '
-      f'({math.degrees(math.atan2(src_shin[2], -src_shin[1])):.1f} deg forward of vertical), '
-      f'bind shin {np.round(bind_shin, 4)}, knee angle from the side '
-      f'{90 + math.degrees(slant) + math.degrees(down):.1f} deg')
+print(
+    f'source shin {np.round(src_shin, 4)} '
+    f'({math.degrees(math.atan2(src_shin[2], -src_shin[1])):.1f} deg forward of vertical), '
+    f'bind shin {np.round(bind_shin, 4)}, knee angle from the side '
+    f'{90 + math.degrees(slant) + math.degrees(down):.1f} deg'
+)
 print(json.dumps({k: [round(x, 6) for x in v] for k, v in turns.items()}))

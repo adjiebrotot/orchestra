@@ -11,6 +11,7 @@ With no voice attribute, the switch applies to all four voices.
 
 Usage: python3 -I add_switches.py in.mscz out.mscz
 """
+
 import re, sys, zipfile
 
 STAFF_START = re.compile(rb'<Staff id="(\d+)">')
@@ -36,7 +37,9 @@ def edit(mscx):
 
         def fix_pta(pm):
             body = pm.group(2)
-            text = re.sub(rb'<[^>]+>', b'', re.search(rb'<text>(.*?)</text>', body, re.S).group(1)).strip()
+            text = re.sub(
+                rb'<[^>]+>', b'', re.search(rb'<text>(.*?)</text>', body, re.S).group(1)
+            ).strip()
             if b'channelSwitch' in body or not has_pizz:
                 counts['skipped'] += 1
                 return pm.group(0)
@@ -54,7 +57,9 @@ def edit(mscx):
         return PTA_RE.sub(fix_pta, block)
 
     # Each staff block runs from its <Staff id="N"> to the next one.
-    starts = [(m.start(), int(m.group(1))) for m in STAFF_START.finditer(mscx) if m.start() >= first_staff]
+    starts = [
+        (m.start(), int(m.group(1))) for m in STAFF_START.finditer(mscx) if m.start() >= first_staff
+    ]
     pieces = [mscx[:first_staff]]
     for i, (pos, sid) in enumerate(starts):
         end = starts[i + 1][0] if i + 1 < len(starts) else len(mscx)

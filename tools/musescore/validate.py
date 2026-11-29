@@ -22,7 +22,9 @@ of the part itself (as in remap_midi.py --programs part).
 Usage: python3 -I validate.py unique.mid score.mscz candidate.mid [...] [--programs part]
        [--groups FILE]
 """
+
 import collections, os, sys
+
 # Python -I does not put the folder of this script on sys.path. The imports below need it.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from smfdump import parse
@@ -33,15 +35,25 @@ PART_MODE = '--programs' in sys.argv and sys.argv[sys.argv.index('--programs') +
 
 
 def tempo_secs(tracks, div):
-    tempos = sorted((e[0], int.from_bytes(e[3], 'big')) for t in tracks for e in t
-                    if e[1] == 'meta' and e[2] == 0x51)
+    tempos = sorted(
+        (e[0], int.from_bytes(e[3], 'big'))
+        for t in tracks
+        for e in t
+        if e[1] == 'meta' and e[2] == 0x51
+    )
+
     def f(tick):
-        s = 0.0; last = 0; us = 500000
+        s = 0.0
+        last = 0
+        us = 500000
         for tt, u in tempos:
             if tt >= tick:
                 break
-            s += (tt - last) * us / 1e6 / div; last = tt; us = u
+            s += (tt - last) * us / 1e6 / div
+            last = tt
+            us = u
         return s + (tick - last) * us / 1e6 / div
+
     return f
 
 
@@ -57,7 +69,8 @@ def union(intervals):
 
 def minus(A, B):
     """Parts of interval list A that are not in interval list B (both unions)."""
-    out = []; j = 0
+    out = []
+    j = 0
     for a, b in A:
         cur = a
         while j < len(B) and B[j][1] <= cur:
@@ -78,9 +91,11 @@ def intended(unique_mid, mscz):
     _, div, tracks = parse(unique_mid)
     track_part = [pi for pi, p in enumerate(parts) for _ in range(p['staves'])]
     group_of = {pi: g for g in GROUPS for pi in g[3]}
-    notes = collections.defaultdict(list)   # tc -> [(on, off, key, prog)]
+    notes = collections.defaultdict(list)  # tc -> [(on, off, key, prog)]
     for ti, ev in enumerate(tracks):
-        pi = track_part[ti]; part = parts[pi]; _, tc, gprog, _ = group_of[pi]
+        pi = track_part[ti]
+        part = parts[pi]
+        _, tc, gprog, _ = group_of[pi]
         open_ = collections.defaultdict(collections.deque)
         for e in ev:
             if e[1] != 'ch' or e[2] != 0x90:
@@ -98,7 +113,8 @@ def intended(unique_mid, mscz):
 
 def candidate(path):
     _, div, tracks = parse(path)
-    evs = []; ports = 0
+    evs = []
+    ports = 0
     for ti, ev in enumerate(tracks):
         for n, e in enumerate(ev):
             if e[1] == 'meta' and e[2] == 0x21:
@@ -106,13 +122,14 @@ def candidate(path):
             if e[1] == 'ch':
                 evs.append((e[0], ti, n, e))
     evs.sort(key=lambda x: (x[0], x[1], x[2]))
-    prog = {}; sounding = {}
-    attacks = collections.defaultdict(list)       # (tc, tick, key) -> [programs]
-    intervals = collections.defaultdict(list)     # (tc, key) -> [(a, b)]
+    prog = {}
+    sounding = {}
+    attacks = collections.defaultdict(list)  # (tc, tick, key) -> [programs]
+    intervals = collections.defaultdict(list)  # (tc, key) -> [(a, b)]
     end = max((x[0] for x in evs), default=0)
     for tick, ti, n, e in evs:
         hi, ch, a = e[2], e[3], e[4]
-        if hi == 0xc0:
+        if hi == 0xC0:
             prog[ch] = a[0]
         elif hi == 0x90 and a[1] > 0:
             attacks[(ch, tick, a[0])].append(prog.get(ch))
@@ -130,8 +147,12 @@ def check(unique_mid, mscz, cand):
     want, src_tracks, div = intended(unique_mid, mscz)
     secs = tempo_secs(src_tracks, div)
     attacks, have_iv, ports = candidate(cand)
-    print(f'## {cand}: FF 21 events {ports}, channels with notes {sorted({k[0] + 1 for k in attacks})}')
-    drum_bad = sum(len(v) for (ch, t, key), v in attacks.items() if ch == 9 and key not in (54, 57, 81))
+    print(
+        f'## {cand}: FF 21 events {ports}, channels with notes {sorted({k[0] + 1 for k in attacks})}'
+    )
+    drum_bad = sum(
+        len(v) for (ch, t, key), v in attacks.items() if ch == 9 and key not in (54, 57, 81)
+    )
     tot = collections.Counter()
     for tc in sorted(set(want) | {k[0] for k in attacks}):
         src = want.get(tc, [])
@@ -152,13 +173,23 @@ def check(unique_mid, mscz, cand):
             h = union(have_iv.get((tc, key), []))
             lost += sum(secs(b) - secs(a) for a, b in minus(w, h))
             extra_s += sum(secs(b) - secs(a) for a, b in minus(h, w))
-        print(f'  ch {tc + 1:2}: attacks {len(src_att):5}/{len(cand_att):5} miss {miss:4} extra {extra:5} '
-              f'badprog {badprog:5} lost_s {lost:7.1f} extra_s {extra_s:7.1f}')
-        for name, v in (('attacks', len(src_att)), ('miss', miss), ('extra', extra), ('badprog', badprog),
-                        ('lost', lost), ('extra_s', extra_s)):
+        print(
+            f'  ch {tc + 1:2}: attacks {len(src_att):5}/{len(cand_att):5} miss {miss:4} extra {extra:5} '
+            f'badprog {badprog:5} lost_s {lost:7.1f} extra_s {extra_s:7.1f}'
+        )
+        for name, v in (
+            ('attacks', len(src_att)),
+            ('miss', miss),
+            ('extra', extra),
+            ('badprog', badprog),
+            ('lost', lost),
+            ('extra_s', extra_s),
+        ):
             tot[name] += v
-    print(f'  TOTAL attacks {tot["attacks"]}, miss {tot["miss"]}, extra {tot["extra"]}, badprog {tot["badprog"]}, '
-          f'lost_s {tot["lost"]:.1f}, extra_s {tot["extra_s"]:.1f}, non-drum keys on ch 10: {drum_bad}')
+    print(
+        f'  TOTAL attacks {tot["attacks"]}, miss {tot["miss"]}, extra {tot["extra"]}, badprog {tot["badprog"]}, '
+        f'lost_s {tot["lost"]:.1f}, extra_s {tot["extra_s"]:.1f}, non-drum keys on ch 10: {drum_bad}'
+    )
 
 
 if __name__ == '__main__':

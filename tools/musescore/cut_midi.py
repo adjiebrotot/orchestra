@@ -16,7 +16,9 @@ a note in one of the ranges.
 
 Usage: python3 -I cut_midi.py in.mid out.mid START_TICK END_TICK [START_TICK END_TICK ...]
 """
+
 import os, struct, sys
+
 # Python -I does not put the folder of this script on sys.path. The imports below need it.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from smfdump import parse
@@ -30,8 +32,8 @@ def cut_track(events, start, end, conductor):
     names = []
     rest = []
     state_meta = {}
-    state_ch = {}            # (kind, channel[, controller]) -> raw bytes, in the order of first use
-    open_notes = {}          # (channel, key) -> note-on ticks in the range, None before it
+    state_ch = {}  # (kind, channel[, controller]) -> raw bytes, in the order of first use
+    open_notes = {}  # (channel, key) -> note-on ticks in the range, None before it
     dropped = clipped = 0
     for e in events:
         tick = e[0]
@@ -67,13 +69,13 @@ def cut_track(events, start, end, conductor):
             rest.append((tick - start, bytes([0x90 | c, data[0], 0])))
             continue
         if tick <= start:
-            state_ch[('cc', c, data[0]) if hi == 0xb0 else (hi, c)] = raw
+            state_ch[('cc', c, data[0]) if hi == 0xB0 else (hi, c)] = raw
         elif tick < end:
             rest.append((tick - start, raw))
     head = [(0, raw) for raw in state_meta.values()] + [(0, raw) for raw in state_ch.values()]
     # A stable sort keeps the file order of the events at one tick.
     rest.sort(key=lambda ev: ev[0])
-    has_notes = any(raw[0] & 0xf0 == 0x90 and raw[2] > 0 for _, raw in rest if raw[0] < 0xf0)
+    has_notes = any(raw[0] & 0xF0 == 0x90 and raw[2] > 0 for _, raw in rest if raw[0] < 0xF0)
     return names, head + rest, has_notes, dropped, clipped
 
 

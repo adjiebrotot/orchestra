@@ -48,8 +48,8 @@ def read_rig(path):
     (`ownEyes`) of the fur primitive of the rig file."""
     data = open(path, 'rb').read()
     length = struct.unpack('<I', data[12:16])[0]
-    gltf = json.loads(data[20:20 + length])
-    binary = data[20 + length + 8:]
+    gltf = json.loads(data[20 : 20 + length])
+    binary = data[20 + length + 8 :]
     fur = gltf['meshes'][0]['primitives'][0]
     if gltf['materials'][fur['material']]['name'] != 'fur' or 'TEXCOORD_0' not in fur['attributes']:
         sys.exit(f'{path} has no fur primitive with texture points.')
@@ -75,7 +75,9 @@ def draw_triangles(triangles, points, faces, size):
     mask = Image.new('L', (size, size), 0)
     draw = ImageDraw.Draw(mask)
     for t in faces:
-        draw.polygon([(float(u) * size, float(v) * size) for u, v in points[triangles[t]]], fill=255)
+        draw.polygon(
+            [(float(u) * size, float(v) * size) for u, v in points[triangles[t]]], fill=255
+        )
     return mask
 
 
@@ -83,7 +85,9 @@ def eye_mask(rig, size, margin):
     """Gives the texels of the eyeball triangles of the rig file, grown by `margin` texels."""
     triangles, _, points, eyes = rig
     faces = [t for side in ('L', 'R') for t in eyes[side]['faces']]
-    mask = draw_triangles(triangles, points, faces, size).filter(ImageFilter.MaxFilter(2 * margin + 1))
+    mask = draw_triangles(triangles, points, faces, size).filter(
+        ImageFilter.MaxFilter(2 * margin + 1)
+    )
     return np.asarray(mask) > 0
 
 
@@ -100,8 +104,12 @@ def parts(mask):
         while stack:
             cy, cx = stack.pop()
             for ny, nx in ((cy + 1, cx), (cy - 1, cx), (cy, cx + 1), (cy, cx - 1)):
-                if 0 <= ny < mask.shape[0] and 0 <= nx < mask.shape[1] and mask[ny, nx] \
-                        and not labels[ny, nx]:
+                if (
+                    0 <= ny < mask.shape[0]
+                    and 0 <= nx < mask.shape[1]
+                    and mask[ny, nx]
+                    and not labels[ny, nx]
+                ):
                     labels[ny, nx] = count
                     stack.append((ny, nx))
     return labels, count
@@ -115,8 +123,8 @@ def ray_hits(origins, directions, corners, edge=EDGE):
     index = np.full(len(origins), -1)
     bary = np.zeros((len(origins), 2))
     for start in range(0, len(origins), 512):
-        o = origins[start:start + 512, None, :]
-        d = directions[start:start + 512, None, :]
+        o = origins[start : start + 512, None, :]
+        d = directions[start : start + 512, None, :]
         p = np.cross(d, e2[None])
         det = (e1[None] * p).sum(-1)
         ok = np.abs(det) > 1e-12
@@ -130,9 +138,9 @@ def ray_hits(origins, directions, corners, edge=EDGE):
         t = np.where(hit, t, np.inf)
         k = t.argmin(axis=1)
         rows = np.arange(len(k))
-        best[start:start + 512] = t[rows, k]
-        index[start:start + 512] = np.where(np.isfinite(t[rows, k]), k, -1)
-        bary[start:start + 512] = np.c_[u[rows, k], v[rows, k]]
+        best[start : start + 512] = t[rows, k]
+        index[start : start + 512] = np.where(np.isfinite(t[rows, k]), k, -1)
+        bary[start : start + 512] = np.c_[u[rows, k], v[rows, k]]
     return best, index, bary
 
 
@@ -148,7 +156,7 @@ def eye_texels(rig, faces, size):
         x1, y1 = np.minimum(np.ceil(uv.max(axis=0)).astype(int), size - 1)
         if x1 < x0 or y1 < y0:
             continue
-        gy, gx = np.mgrid[y0:y1 + 1, x0:x1 + 1]
+        gy, gx = np.mgrid[y0 : y1 + 1, x0 : x1 + 1]
         (ax, ay), (bx, by), (cx, cy) = uv
         area = (bx - ax) * (cy - ay) - (cx - ax) * (by - ay)
         if abs(area) < 1e-12:
@@ -208,8 +216,12 @@ def ball_image(rig, out, taken):
     for tri in triangles:
         draw.polygon([(float(x) * size, float(y) * size) for x, y in points[tri]], fill=255)
     ball_faces = [f for side in ('L', 'R') for f in eyes[side]['faces']]
-    island = np.asarray(draw_triangles(triangles, points, ball_faces, size)
-                        .filter(ImageFilter.MaxFilter(3))) > 0
+    island = (
+        np.asarray(
+            draw_triangles(triangles, points, ball_faces, size).filter(ImageFilter.MaxFilter(3))
+        )
+        > 0
+    )
     padding = (~(np.asarray(mask) > 0) | island) & ~taken
     filled = fill_around(out, taken)
     out[padding] = filled[padding]
@@ -223,12 +235,14 @@ def ball_frame(rig, faces):
     corners = positions[triangles]
     middles = corners.mean(axis=1)
     ball = positions[triangles[faces].ravel()]
-    fit = np.linalg.lstsq(np.c_[2 * ball, np.ones(len(ball))], (ball ** 2).sum(1), rcond=None)[0]
+    fit = np.linalg.lstsq(np.c_[2 * ball, np.ones(len(ball))], (ball**2).sum(1), rcond=None)[0]
     c = fit[:3]
     r = float(np.sqrt(fit[3] + c @ c))
     near = np.flatnonzero(np.linalg.norm(middles - c, axis=1) < 3 * r)
-    gx, gy = np.meshgrid(np.arange(c[0] - 1.6 * r, c[0] + 1.6 * r, RAY_STEP),
-                         np.arange(c[1] - 1.6 * r, c[1] + 1.6 * r, RAY_STEP))
+    gx, gy = np.meshgrid(
+        np.arange(c[0] - 1.6 * r, c[0] + 1.6 * r, RAY_STEP),
+        np.arange(c[1] - 1.6 * r, c[1] + 1.6 * r, RAY_STEP),
+    )
     origins = np.c_[gx.ravel(), gy.ravel(), np.full(gx.size, c[2] + 1.0)]
     down = np.tile([0.0, 0.0, -1.0], (len(origins), 1))
     t_hit, hit, _ = ray_hits(origins, down, corners[near])
@@ -245,8 +259,12 @@ def sample(image, points):
     y = np.clip(points[:, 1] * size - 0.5, 0, size - 1.001)
     x0, y0 = np.floor(x).astype(int), np.floor(y).astype(int)
     fx, fy = (x - x0)[:, None], (y - y0)[:, None]
-    return ((1 - fx) * (1 - fy) * image[y0, x0] + fx * (1 - fy) * image[y0, x0 + 1]
-            + (1 - fx) * fy * image[y0 + 1, x0] + fx * fy * image[y0 + 1, x0 + 1])
+    return (
+        (1 - fx) * (1 - fy) * image[y0, x0]
+        + fx * (1 - fy) * image[y0, x0 + 1]
+        + (1 - fx) * fy * image[y0 + 1, x0]
+        + fx * fy * image[y0 + 1, x0 + 1]
+    )
 
 
 def turn_matrix(a, b):
@@ -287,8 +305,11 @@ def ball_colors(rig, faces, c, directions, src):
     found = k >= 0
     tri = triangles[faces[k[found]]]
     u, v = bary[found, 0], bary[found, 1]
-    uv = ((1 - u - v)[:, None] * points[tri[:, 0]] + u[:, None] * points[tri[:, 1]]
-          + v[:, None] * points[tri[:, 2]])
+    uv = (
+        (1 - u - v)[:, None] * points[tri[:, 0]]
+        + u[:, None] * points[tri[:, 1]]
+        + v[:, None] * points[tri[:, 2]]
+    )
     colors = np.zeros((len(directions), 3))
     colors[found] = sample(src, uv)
     return colors, found
@@ -338,12 +359,15 @@ def gaze_targets(rig, view_down, gaze_out, gaze_up):
     for side, sign in (('L', 1.0), ('R', -1.0)):
         psi = np.arcsin(y) + np.radians(gaze_up)
         lam = np.arcsin(x / np.cos(np.arcsin(y))) + np.radians(gaze_out)
-        targets[side] = np.array([sign * np.cos(psi) * np.sin(lam), np.sin(psi),
-                                  np.cos(psi) * np.cos(lam)])
-        print(f'gaze {side}: the view looks down {view_down:.1f} degrees; the middle of its opening '
-              f'at x {found[side][0]:+.3f}, y {found[side][1]:+.3f} of the ball radius; the target at '
-              f'x {targets[side][0]:+.3f}, y {targets[side][1]:+.3f} ({gaze_out:.1f} degrees out, '
-              f'{gaze_up:.1f} up)')
+        targets[side] = np.array(
+            [sign * np.cos(psi) * np.sin(lam), np.sin(psi), np.cos(psi) * np.cos(lam)]
+        )
+        print(
+            f'gaze {side}: the view looks down {view_down:.1f} degrees; the middle of its opening '
+            f'at x {found[side][0]:+.3f}, y {found[side][1]:+.3f} of the ball radius; the target at '
+            f'x {targets[side][0]:+.3f}, y {targets[side][1]:+.3f} ({gaze_out:.1f} degrees out, '
+            f'{gaze_up:.1f} up)'
+        )
     return targets
 
 
@@ -385,9 +409,17 @@ def shift_gaze(rig, image, view_down, gaze_out=0.0, gaze_up=0.0, lash_line=True)
 
         grid = np.zeros((FRONT_GRID, FRONT_GRID), bool)
         grid[front_cells(shown)] = True
-        grid = np.asarray(Image.fromarray(grid).filter(ImageFilter.MaxFilter(3))
-                          .filter(ImageFilter.MinFilter(3))) > 0
-        core = np.asarray(Image.fromarray(grid).filter(ImageFilter.MinFilter(2 * EDGE_CELLS + 1))) > 0
+        grid = (
+            np.asarray(
+                Image.fromarray(grid)
+                .filter(ImageFilter.MaxFilter(3))
+                .filter(ImageFilter.MinFilter(3))
+            )
+            > 0
+        )
+        core = (
+            np.asarray(Image.fromarray(grid).filter(ImageFilter.MinFilter(2 * EDGE_CELLS + 1))) > 0
+        )
         row, col = front_cells(d)
         front = d[:, 2] > 0
         in_opening = front & grid[row, col]
@@ -454,9 +486,11 @@ def shift_gaze(rig, image, view_down, gaze_out=0.0, gaze_up=0.0, lash_line=True)
         out[ys, xs] = new
         unit = np.sqrt(len(shown) / np.pi) * RAY_STEP / r
         shift = (t[:2] - p[:2]) / unit
-        print(f'iris {side}: pupil at x {p[0]:.3f}, y {p[1]:.3f} of the ball radius, target at x '
-              f'{t[0]:.3f}, y {t[1]:.3f}; the iris of {a:.1f} degrees moves '
-              f'{angle_to(p[None], t)[0]:.1f} degrees ({shift[0]:+.2f}, {shift[1]:+.2f} opening '
-              f'radii in x, y of the front view); {int(flip.sum())} iris texels mirror, {len(left)} '
-              f'texels take the white across')
+        print(
+            f'iris {side}: pupil at x {p[0]:.3f}, y {p[1]:.3f} of the ball radius, target at x '
+            f'{t[0]:.3f}, y {t[1]:.3f}; the iris of {a:.1f} degrees moves '
+            f'{angle_to(p[None], t)[0]:.1f} degrees ({shift[0]:+.2f}, {shift[1]:+.2f} opening '
+            f'radii in x, y of the front view); {int(flip.sum())} iris texels mirror, {len(left)} '
+            f'texels take the white across'
+        )
     return ball_image(rig, out, taken)

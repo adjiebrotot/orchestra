@@ -16,7 +16,13 @@ from PIL import Image, ImageDraw, ImageFilter
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gaze_shift  # noqa: E402
 from fur_maps import (  # noqa: E402
-    NORMAL_SIZE, SIZE, linear, normal_map, srgb8, strand_tilts, strands,
+    NORMAL_SIZE,
+    SIZE,
+    linear,
+    normal_map,
+    srgb8,
+    strand_tilts,
+    strands,
 )
 
 SOURCE = 'assets/models/badger/tripo-p2/badger.fbm/badger_basecolor.jpg'

@@ -6,6 +6,7 @@ safe. The script also checks that each result is well-formed XML.
 
 Usage: python3 -I strip_lyrics.py in.mscz out.mscz
 """
+
 import re, sys, zipfile
 import xml.etree.ElementTree as ET
 
