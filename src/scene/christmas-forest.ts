@@ -1557,8 +1557,8 @@ function placeLuminarias(stageSide: number, unit: number): Vec3[] {
   // The two rows of the path in front of the stage.
   const { width, length: reach, spacing: step } = FOREST.path;
   for (let z = half + gap + step; z < half + reach * unit; z += step) {
-    for (const side of [-1, 1]) {
-      const x = pathX(z) + (side * width) / 2;
+    for (const row of [-1, 1]) {
+      const x = pathX(z) + (row * width) / 2;
       out.push([x, groundHeight(x, z, unit), z]);
     }
   }
