@@ -41,7 +41,6 @@ from build_lib import (  # noqa: E402
     ear_rows,
     exact_rows,
     facts,
-    lid_inside,
     log,
     loose_vertices,
     lower_lids,
@@ -51,10 +50,10 @@ from build_lib import (  # noqa: E402
     part_roots,
     region_colors,
     relax,
-    rot,
     round_balls,
     set_body_points,
     smile,
+    sphere_lids,
     subdivide,
     tail_key,
     tail_vertices,
@@ -489,182 +488,6 @@ def belly_key(body, rig):
     )
 
 
-def lids(body):
-    """Opens the back of each eyeball and adds a blink lid to each eye (assets/models/fox/README.md,
-    "Lids" and "Eye light"). The 8 or so ball faces whose corners all lie more than `back` degrees
-    from g go, so that the vector area of the ball gives the eye axis. Each closed lid spans psi
-    (from g toward u) and lam (toward h) over the ranges of the rule, at `radius` times the ball
-    radius, with an extra row at the lowest psi and `strip` times the radius that turns in toward
-    the ball. The file holds the open lid, each point turned up by `angle` degrees about h through
-    c. The lid faces take the slot fur, the face attribute lid, the fur face colors, the UVs of the
-    planar projection of the closed lid on the plane of h and u at `density` UV for each unit about
-    the clean patch `uv`, and the row head 1. The armature takes the property lids."""
-    rule = P.get('lids')
-    if not rule:
-        return
-    me = body.data
-    frames, bvh = corner_lid_frames(body)
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bm.verts.ensure_lookup_table()
-    bm.faces.ensure_lookup_table()
-    gone = []
-    for side, f in frames.items():
-        for fi in f['faces']:
-            face = bm.faces[fi]
-            d = np.array([v.co[:] for v in face.verts]) - f['c']
-            d /= np.linalg.norm(d, axis=1)[:, None]
-            sign = 1.0 if side == 'L' else -1.0
-            # The balls of the cat reach over the middle plane into the head: a ball face with a
-            # corner on the other side goes too, so that each ball lies on its own side.
-            cross = any(sign * v.co.x < rule.get('midClear', -1.0) for v in face.verts)
-            if cross or np.all(np.degrees(np.arccos(np.clip(d @ f['g'], -1, 1))) > rule['back']):
-                gone.append(face)
-    bmesh.ops.delete(bm, geom=gone, context='FACES_ONLY')
-    loose_v = [v for v in bm.verts if not v.link_faces]
-    bmesh.ops.delete(bm, geom=loose_v, context='VERTS')
-    if rule.get('refit'):
-        # The middle and the radius of each ball come again from the ball vertices that stay, as
-        # the export finds the middle of each eye (ball_middle() of tools/blender/export_rig.py).
-        eye_layer = bm.faces.layers.bool.get('eye')
-        for side, sign in (('L', 1.0), ('R', -1.0)):
-            q = np.array(
-                sorted(
-                    {
-                        tuple(v.co)
-                        for f in bm.faces
-                        if f[eye_layer]
-                        for v in f.verts
-                        if sign * v.co.x > 0
-                    }
-                )
-            )
-            fit = np.linalg.lstsq(np.c_[2 * q, np.ones(len(q))], (q**2).sum(1), rcond=None)[0]
-            frames[side]['c'] = fit[:3]
-            frames[side]['r'] = float(np.sqrt(fit[3] + fit[:3] @ fit[:3]))
-    uv = bm.loops.layers.uv.active
-    lid_layer = bm.faces.layers.bool.get('lid') or bm.faces.layers.bool.new('lid')
-    col = bm.faces.layers.float_color.get('color')
-    base = bm.faces.layers.float_color.get('color_base')
-    fur = np.array(rule['srgb'], float) / 255
-    fur = np.where(fur <= 0.04045, fur / 12.92, ((fur + 0.055) / 1.055) ** 2.4)
-    ang = np.radians(rule['angle'])
-    new_verts = []
-    report = {}
-    for side, f in frames.items():
-        c, r, g, u, h = f['c'], f['r'], f['g'], f['u'], f['h']
-        psis = np.radians(np.linspace(*rule['psi'], rule['steps'][0] + 1))
-        # lam grows toward +x on both sides (h = u x g), so the inner end of the left lid is its
-        # low end and the inner end of the right lid its high end: the right side mirrors the range.
-        lam_range = rule['lam'] if side == 'L' else [-rule['lam'][1], -rule['lam'][0]]
-        lams = np.radians(np.linspace(*lam_range, rule['steps'][1] + 1))
-        rows = [(psis[0], rule['strip'])] + [(p, rule['radius']) for p in psis]
-        closed = np.array(
-            [
-                [
-                    c + k * r * (np.cos(l) * (np.cos(p) * g + np.sin(p) * u) + np.sin(l) * h)
-                    for l in lams
-                ]
-                for p, k in rows
-            ]
-        )
-        R_open = rot(h, -ang)
-        opened = (closed - c) @ R_open.T + c
-        if 'lidClear' in rule:
-            # The eyes of the cat lie close to the middle plane, so the inner side of an open lid
-            # can reach over it. Each such point of the open lid moves onto the plane x = lidClear
-            # on its own side, at the same distance from the middle c (its y and z offsets from c
-            # scale), so that the lid stays as far from c as before. The closed lid follows by the
-            # same turn.
-            sign = 1.0 if side == 'L' else -1.0
-            flat = opened.reshape(-1, 3)
-            over = sign * flat[:, 0] < rule['lidClear']
-            v = flat[over] - c
-            dist = np.linalg.norm(v, axis=1)
-            dx = sign * rule['lidClear'] - c[0]
-            k = np.sqrt(np.maximum(dist**2 - dx**2, 0)) / np.linalg.norm(v[:, 1:], axis=1)
-            flat[over] = np.c_[np.full(len(v), c[0] + dx), c[1] + k * v[:, 1], c[2] + k * v[:, 2]]
-            opened = flat.reshape(opened.shape)
-            closed = (opened - c) @ R_open + c
-            log(
-                f'lid {side}: {int(over.sum())} open lid points move onto the plane x = {sign * rule["lidClear"]}'
-            )
-        grid = [
-            [bm.verts.new(opened[i, j].tolist()) for j in range(len(lams))]
-            for i in range(len(rows))
-        ]
-        for i in range(len(rows) - 1):
-            for j in range(len(lams) - 1):
-                quad = [grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]]
-                face = bm.faces.new(quad)
-                mid = closed[i : i + 2, j : j + 2].reshape(-1, 3).mean(0)
-                face.normal_update()
-                fn = np.array(face.normal[:])
-                if fn @ (rot(h, -ang) @ (mid - c)) < 0:
-                    face.normal_flip()
-                face.material_index = 0
-                face.smooth = False
-                face[lid_layer] = True
-                for layer in (col, base):
-                    if layer is not None:
-                        face[layer] = (*fur, 1.0)
-                for loop in face.loops:
-                    ii, jj = next(
-                        (a, b)
-                        for a in range(len(rows))
-                        for b in range(len(lams))
-                        if grid[a][b] is loop.vert
-                    )
-                    d = closed[ii, jj] - c
-                    loop[uv].uv = (
-                        np.array(rule['uv']) + rule['density'] * np.array([d @ h, d @ u])
-                    ).tolist()
-        new_verts += [v for row in grid for v in row]
-        # Ray casts in each step of the blink: the open lid, the side edges, and the back edge
-        # must stay under the head; the lower strip of the closed lid too.
-        counts = []
-        for t in np.linspace(0, 1, 21):
-            P_t = (closed - c) @ rot(h, -ang * (1 - t)).T + c
-            if t == 0:
-                pts = P_t.reshape(-1, 3)
-            else:
-                pts = np.vstack([P_t[:, 0], P_t[:, -1], P_t[-1]])
-            counts.append(int((~lid_inside(bvh, c, pts)).sum()))
-        strip = int((~lid_inside(bvh, c, closed[0])).sum())
-        depth = []
-        for p in opened.reshape(-1, 3):
-            d = (p - c) / np.linalg.norm(p - c)
-            hit = bvh.ray_cast(Vector(p.tolist()), Vector(d.tolist()), 0.3)
-            depth.append(hit[3] if hit[0] is not None else -1)
-        report[side] = dict(
-            r=round(r, 5),
-            seen=f['seen'],
-            psi=np.round(f['psi'], 1).tolist(),
-            lam=np.round(f['lam'], 1).tolist(),
-            out=counts,
-            strip_out=strip,
-            open_depth=round(float(min(depth)), 4),
-            h=np.round(h, 6).tolist(),
-        )
-    bm.to_mesh(me)
-    bm.free()
-    me.update()
-    # The new lid vertices can take the slots of the deleted ball vertices, so they come from the
-    # lid faces, not from the end of the list.
-    flags = np.zeros(len(me.polygons), bool)
-    me.attributes['lid'].data.foreach_get('value', flags)
-    ids = sorted({v for p in me.polygons if flags[p.index] for v in p.vertices})
-    for i in ids:
-        sa.set_weight_row(body, i, {'head': 1.0})
-    rig = body.parent
-    rig['lids'] = {
-        'angle': round(float(ang), 6),
-        'L': [round(float(x), 6) for x in frames['L']['h']],
-        'R': [round(float(x), 6) for x in frames['R']['h']],
-    }
-    log(f'lids: {len(gone)} back ball faces go, {len(new_verts)} lid vertices; {report}')
-
-
 def tail_line(body):
     """The middle line of the rest tail (tail.py), the tube vertices, and their places."""
     rule = P['tailLay']
@@ -750,7 +573,7 @@ def main():
     nose_trim(body)
     band_uvs(body)
     lower_lids(body, corner_lid_frames)
-    lids(body)
+    sphere_lids(body)
     mouth_rim(body)
     belly_key(body, rig)
     if 'tailLay' in P:

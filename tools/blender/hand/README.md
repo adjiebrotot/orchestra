@@ -114,8 +114,10 @@ of different weights, turns over in a pose. Find such faces with `pnpm fold-prob
 measure the folds after each edit.
 
 Each `build.py` imports from `build_lib.py` only the steps that it runs. When a step has more than
-one body, `build_lib.py` holds the body of the largest group of chains, and each other chain keeps
-its own body in its `build.py`, for example `lids()`, `own_eyes()`, and `point_edits()`. Some
+one body, `build_lib.py` holds the body of the largest group of chains. A named variant or a
+keyword argument with a default gives the body of another group, for example `sphere_lids()`,
+`corner_lid_frames()`, and `lids(body, far_rows=False)`. Each other chain keeps its own body in
+its `build.py`, for example `own_eyes()` and `point_edits()`. Some
 steps stay in each `build.py`, for example `turn_paws()` and `exact_rows()`, because their group
 bodies call a step that differs in the group. A shared function of `build_lib.py` calls only
 functions of `build_lib.py` that each chain of its group imports. When a shared step calls a step
