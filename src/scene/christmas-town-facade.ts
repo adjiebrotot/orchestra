@@ -1018,7 +1018,7 @@ export function addDoor(
  * @param u The place of the lantern along the facade.
  * @returns The middle of its glass.
  */
-export function lanternPoint(f: Facade, u: number): Vec3 {
+function lanternPoint(f: Facade, u: number): Vec3 {
   return onFacade(f, u, FACADE.lantern.height, FACADE.lantern.out);
 }
 
