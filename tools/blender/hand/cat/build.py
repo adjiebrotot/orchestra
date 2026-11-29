@@ -10,7 +10,6 @@ call and value.
 import os
 import sys
 
-import bmesh
 import bpy
 import numpy as np
 
@@ -31,6 +30,7 @@ from build_lib import (  # noqa: E402
     LOG,
     arm_row,
     auto_weights,
+    ball_eyes,
     band_uvs,
     belly_key,
     body_points,
@@ -117,56 +117,6 @@ def limb_loops(bm, kind, sign):
     return [(abs(a), v) for a, v, closed, _ in out if closed]
 
 
-def own_eyes(body):
-    """Gives the faces of the two eyeballs (the loose parts in the eye box) the face attribute
-    `eye` and the eye color of the app."""
-    me = body.data
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bm.verts.ensure_lookup_table()
-    part = {}
-    for v in bm.verts:
-        if v.index in part:
-            continue
-        stack, comp = [v], []
-        part[v.index] = len(comp)
-        while stack:
-            u = stack.pop()
-            comp.append(u.index)
-            for e in u.link_edges:
-                w = e.other_vert(u)
-                if w.index not in part:
-                    part[w.index] = 0
-                    stack.append(w)
-        for i in comp:
-            part[i] = comp[0]
-    bm.free()
-    S = body_points(me)
-    lo, hi = np.array(CONFIG['colors']['eyeBox'][0]), np.array(CONFIG['colors']['eyeBox'][1])
-    roots = {}
-    for i, r in part.items():
-        roots.setdefault(r, []).append(i)
-    eyes = set()
-    for r, ids in roots.items():
-        q = S[ids]
-        q = q * [np.sign(q[:, 0].mean()) or 1, 1, 1]
-        if 80 < len(ids) < 100 and np.all(q.min(0) > lo - 0.005) and np.all(q.max(0) < hi + 0.005):
-            eyes |= set(ids)
-    faces = [p.index for p in me.polygons if all(v in eyes for v in p.vertices)]
-    attr = me.attributes.get('eye') or me.attributes.new('eye', 'BOOLEAN', 'FACE')
-    flags = np.zeros(len(me.polygons), bool)
-    flags[faces] = True
-    attr.data.foreach_set('value', flags)
-    rgb = np.array([0x15, 0x11, 0x0E]) / 255
-    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
-    for name in ('color', 'color_base'):
-        data = me.attributes[name].data
-        for f in faces:
-            data[f].color = (*lin, 1.0)
-    log('own eyes:', len(faces), 'faces,', len(eyes), 'vertices')
-    return sorted(eyes)
-
-
 def bind_rows(body, rig, head_ids):
     """The key `bind_pit`: keeps the bind of the arm rows of `rows.bindControl` while the poses
     take the rows of `rows.control`. A change of the clavicle share of an arm row also moves the
@@ -213,7 +163,7 @@ def main():
     point_edits(body)
     counts = sa.add_surface(body, 'cat', CONFIG['texture'], eye_fans=False, config=CONFIG)
     log('surface', counts)
-    eyes = own_eyes(body)
+    eyes = ball_eyes(body, verts=(80, 100))
     round_balls(body, eyes)
     color_map(body, eyes)
     rm = sa.rig_mesh_lib()

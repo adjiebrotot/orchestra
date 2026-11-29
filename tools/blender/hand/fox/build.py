@@ -33,6 +33,7 @@ from build_lib import (  # noqa: E402
     LOG,
     arm_row,
     auto_weights,
+    ball_eyes,
     band_uvs,
     belly_key,
     body_points,
@@ -334,61 +335,6 @@ def turn_paws(body):
     me.update()
 
 
-def own_eyes(body):
-    """Gives the faces of the two eyeballs (the loose parts in the eye box) the face attribute
-    `eye` and the eye color of the app."""
-    me = body.data
-    bm = bmesh.new()
-    bm.from_mesh(me)
-    bm.verts.ensure_lookup_table()
-    part = {}
-    for v in bm.verts:
-        if v.index in part:
-            continue
-        stack, comp = [v], []
-        part[v.index] = len(comp)
-        while stack:
-            u = stack.pop()
-            comp.append(u.index)
-            for e in u.link_edges:
-                w = e.other_vert(u)
-                if w.index not in part:
-                    part[w.index] = 0
-                    stack.append(w)
-        for i in comp:
-            part[i] = comp[0]
-    bm.free()
-    S = body_points(me)
-    lo, hi = np.array(CONFIG['colors']['eyeBox'][0]), np.array(CONFIG['colors']['eyeBox'][1])
-    roots = {}
-    for i, r in part.items():
-        roots.setdefault(r, []).append(i)
-    eyes = set()
-    low, high = P.get('ballVerts', (50, 100))
-    for r, ids in roots.items():
-        q = S[ids]
-        q = q * [np.sign(q[:, 0].mean()) or 1, 1, 1]
-        if (
-            low < len(ids) < high
-            and np.all(q.min(0) > lo - 0.005)
-            and np.all(q.max(0) < hi + 0.005)
-        ):
-            eyes |= set(ids)
-    faces = [p.index for p in me.polygons if all(v in eyes for v in p.vertices)]
-    attr = me.attributes.get('eye') or me.attributes.new('eye', 'BOOLEAN', 'FACE')
-    flags = np.zeros(len(me.polygons), bool)
-    flags[faces] = True
-    attr.data.foreach_set('value', flags)
-    rgb = np.array([0x15, 0x11, 0x0E]) / 255
-    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
-    for name in ('color', 'color_base'):
-        data = me.attributes[name].data
-        for f in faces:
-            data[f].color = (*lin, 1.0)
-    log('own eyes:', len(faces), 'faces,', len(eyes), 'vertices')
-    return sorted(eyes)
-
-
 def tail_line(body):
     """The middle line of the rest tail (tail.py), the tube vertices, and their places. The tube is
     each vertex past the root ring of the tail (the closed loop of tailLay.ringVerts vertices on the
@@ -624,7 +570,7 @@ def main():
     point_edits(body)
     counts = sa.add_surface(body, 'fox', CONFIG['texture'], eye_fans=False, config=CONFIG)
     log('surface', counts)
-    eyes = own_eyes(body)
+    eyes = ball_eyes(body, verts=P.get('ballVerts', (50, 100)))
     round_balls(body, eyes)
     color_map(body, eyes)
     rm = sa.rig_mesh_lib()

@@ -49,8 +49,8 @@ from build_lib import (  # noqa: E402
     log,
     loose_vertices,
     lower_lids,
+    map_ball_eyes,
     nose_trim,
-    part_roots,
     path_tail_rows,
     point_edits,
     region_colors,
@@ -407,32 +407,6 @@ def turn_paws(body):
     me.update()
 
 
-def own_eyes(body):
-    """Gives the faces of the two eyeballs (the loose parts of 30 to 99 vertices in the eye box)
-    the face attribute `eye`. The color map paints a full eye on each eyeball, so the faces keep
-    their colors."""
-    me = body.data
-    S = body_points(me)
-    roots = part_roots(me)
-    lo, hi = np.array(CONFIG['colors']['eyeBox'][0]), np.array(CONFIG['colors']['eyeBox'][1])
-    eyes = set()
-    for r in np.unique(roots):
-        ids = np.nonzero(roots == r)[0]
-        q = S[ids] * [np.sign(S[ids, 0].mean()) or 1, 1, 1]
-        if 30 < len(ids) < 100 and np.all(q.min(0) > lo - 0.005) and np.all(q.max(0) < hi + 0.005):
-            eyes |= set(ids.tolist())
-    faces = [p.index for p in me.polygons if all(v in eyes for v in p.vertices)]
-    attr = me.attributes.get('eye') or me.attributes.new('eye', 'BOOLEAN', 'FACE')
-    flags = np.zeros(len(me.polygons), bool)
-    flags[faces] = True
-    attr.data.foreach_set('value', flags)
-    for p in me.polygons:
-        if flags[p.index]:
-            p.material_index = 0
-    log('own eyes:', len(faces), 'faces,', len(eyes), 'vertices')
-    return sorted(eyes)
-
-
 def exact_rows(body, rig, head_ids):
     """The exact rows of the arms and the paws, and {head 1} for the loose parts and the gloss
     nose. An arm vertex is a vertex of a side with |x| from rows.start, y below the shoulder joint plus 0.07, and a
@@ -527,7 +501,7 @@ def main():
             'nose faces keep the slot fur and the color map; the slot gloss goes',
         )
     domes = remove_balls(body) if P.get('beadEyes') else None
-    eyes = own_eyes(body)
+    eyes = map_ball_eyes(body)
     color_map(body, eyes)
     rm = sa.rig_mesh_lib()
     rm['BONES'] = sa.config_bones(rm, CONFIG)

@@ -2138,6 +2138,97 @@ def own_eyes(body):
     return eyes
 
 
+def ball_eyes(body, verts=(30, 100), fuse=False):
+    """Gives the faces of the two eyeballs (the loose parts in the eye box) the face attribute
+    `eye` and the eye color of the app. An eyeball has more than verts[0] and fewer than verts[1]
+    vertices. With fuse, the step also adds the eyeball that fused_ball() finds in the head."""
+    me = body.data
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    bm.verts.ensure_lookup_table()
+    part = {}
+    for v in bm.verts:
+        if v.index in part:
+            continue
+        stack, comp = [v], []
+        part[v.index] = len(comp)
+        while stack:
+            u = stack.pop()
+            comp.append(u.index)
+            for e in u.link_edges:
+                w = e.other_vert(u)
+                if w.index not in part:
+                    part[w.index] = 0
+                    stack.append(w)
+        for i in comp:
+            part[i] = comp[0]
+    bm.free()
+    S = body_points(me)
+    lo, hi = np.array(CONFIG['colors']['eyeBox'][0]), np.array(CONFIG['colors']['eyeBox'][1])
+    roots = {}
+    for i, r in part.items():
+        roots.setdefault(r, []).append(i)
+    eyes = set()
+    for r, ids in roots.items():
+        q = S[ids]
+        q = q * [np.sign(q[:, 0].mean()) or 1, 1, 1]
+        n_lo, n_hi = verts
+        if (
+            n_lo < len(ids) < n_hi
+            and np.all(q.min(0) > lo - 0.005)
+            and np.all(q.max(0) < hi + 0.005)
+        ):
+            eyes |= set(ids)
+    faces = [p.index for p in me.polygons if all(v in eyes for v in p.vertices)]
+    if fuse:
+        fused, fused_faces = fused_ball(body, sorted(eyes))
+        eyes |= fused
+        faces = sorted(set(faces) | fused_faces)
+    attr = me.attributes.get('eye') or me.attributes.new('eye', 'BOOLEAN', 'FACE')
+    flags = np.zeros(len(me.polygons), bool)
+    flags[faces] = True
+    attr.data.foreach_set('value', flags)
+    rgb = np.array([0x15, 0x11, 0x0E]) / 255
+    lin = np.where(rgb <= 0.04045, rgb / 12.92, ((rgb + 0.055) / 1.055) ** 2.4)
+    for name in ('color', 'color_base'):
+        data = me.attributes[name].data
+        for f in faces:
+            data[f].color = (*lin, 1.0)
+    log('own eyes:', len(faces), 'faces,', len(eyes), 'vertices')
+    return sorted(eyes)
+
+
+def map_ball_eyes(body, verts=(30, 100)):
+    """Gives the faces of the two eyeballs (the loose parts in the eye box with more than verts[0]
+    and fewer than verts[1] vertices) the face attribute `eye`. The color map paints a full eye on each eyeball, so the faces keep
+    their colors."""
+    me = body.data
+    S = body_points(me)
+    roots = part_roots(me)
+    lo, hi = np.array(CONFIG['colors']['eyeBox'][0]), np.array(CONFIG['colors']['eyeBox'][1])
+    eyes = set()
+    for r in np.unique(roots):
+        ids = np.nonzero(roots == r)[0]
+        q = S[ids] * [np.sign(S[ids, 0].mean()) or 1, 1, 1]
+        n_lo, n_hi = verts
+        if (
+            n_lo < len(ids) < n_hi
+            and np.all(q.min(0) > lo - 0.005)
+            and np.all(q.max(0) < hi + 0.005)
+        ):
+            eyes |= set(ids.tolist())
+    faces = [p.index for p in me.polygons if all(v in eyes for v in p.vertices)]
+    attr = me.attributes.get('eye') or me.attributes.new('eye', 'BOOLEAN', 'FACE')
+    flags = np.zeros(len(me.polygons), bool)
+    flags[faces] = True
+    attr.data.foreach_set('value', flags)
+    for p in me.polygons:
+        if flags[p.index]:
+            p.material_index = 0
+    log('own eyes:', len(faces), 'faces,', len(eyes), 'vertices')
+    return sorted(eyes)
+
+
 def tail_line(body):
     """The middle line of the rest tail (tail.py), the tube vertices, and their places."""
     rule = P['tailLay']
