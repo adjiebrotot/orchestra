@@ -9,7 +9,7 @@ import { ENVIRONMENT } from './environment.ts';
 import type { EnvironmentPalette } from './environment.ts';
 import { BACK_ROW_LIGHT, FILL, KEY_LIGHT, RIM_LIGHT, SIDE_LIGHT } from './lights.ts';
 import type { StageLightPalette } from './lights.ts';
-import { CLEAR_COLOR, ROOM_HAZE } from './post.ts';
+import { CLEAR_COLOR, POST_LOOK, ROOM_HAZE } from './post.ts';
 
 /** The identifiers of the venues around the stage (design 4.5). */
 export const SCENE_IDS = ['hall', 'christmas-plaza', 'christmas-town'] as const;
@@ -60,6 +60,11 @@ export interface VenueLook {
   readonly environment: EnvironmentPalette;
   /** The change of the default view of Free mode (design 4.5, camera). */
   readonly view: VenueView;
+  /**
+   * The linear brightness at which the bloom starts (design 4.5, post effects). A venue in
+   * daylight starts it higher than the night venues, so that its sky and sand do not glow.
+   */
+  readonly bloomThreshold: number;
 }
 
 /**
@@ -172,6 +177,24 @@ export const TOWN_LOOK = {
   envTop: [0.7, 0.9, 2.0] as const,
 } as const;
 
+/** The values of a venue that daylight changes (design 4.5): the bloom. */
+type DaylightValues = Pick<VenueLook, 'bloomThreshold'>;
+
+/**
+ * Gives the values of a venue at night, at call time: the bloom of the concert hall.
+ *
+ * @returns The values.
+ */
+function nightValues(): DaylightValues {
+  return { bloomThreshold: POST_LOOK.bloomThreshold };
+}
+
+/** The look values, the default view, and the daylight values of each venue other than the hall. */
+const VENUES = {
+  'christmas-plaza': { look: CHRISTMAS_LOOK, view: PLAIN_VIEW, daylight: null },
+  'christmas-town': { look: TOWN_LOOK, view: TOWN_VIEW, daylight: null },
+} as const;
+
 /**
  * Gives the look values of a venue at call time, so that the look override of the dev server
  * reaches each constant of the concert hall, the Christmas plaza, and the Christmas town (design
@@ -208,10 +231,11 @@ export function venueLookOf(scene: SceneId): VenueLook {
       },
       environment: ENVIRONMENT,
       view: PLAIN_VIEW,
+      ...nightValues(),
     };
   }
 
-  const c = scene === 'christmas-town' ? TOWN_LOOK : CHRISTMAS_LOOK;
+  const { look: c, view, daylight } = VENUES[scene];
   return {
     clearColor: c.clearColor,
     lights: {
@@ -243,6 +267,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       top: c.envTop,
       intensity: ENVIRONMENT.intensity,
     },
-    view: scene === 'christmas-town' ? TOWN_VIEW : PLAIN_VIEW,
+    view,
+    ...(daylight ?? nightValues()),
   };
 }

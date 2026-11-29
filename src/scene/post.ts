@@ -198,6 +198,11 @@ interface PostFrame {
   /** The part of the light that the vignette takes from the corners. */
   readonly vignette: number;
   readonly view: PostView;
+  /**
+   * The linear brightness at which the bloom starts, or {@link POST_LOOK}.bloomThreshold by
+   * default. A venue in daylight starts it higher, so that its bright sky and sand do not glow.
+   */
+  readonly bloomThreshold?: number;
 }
 
 /**
@@ -662,6 +667,11 @@ export class PostPipeline {
 
     const depth = frame.depth;
     const surface = depth ? this.#renderSurface(targets, camera, depth.texture) : null;
+    setUniform(
+      this.#bloomPrefilter.uniforms,
+      'uThreshold',
+      frame.bloomThreshold ?? POST_LOOK.bloomThreshold,
+    );
     const bloom = this.#renderBloom(targets);
     const blur = focus.active
       ? this.#renderBlur(targets, scene, camera, focus, { effects, depth }, view.imageHeight)

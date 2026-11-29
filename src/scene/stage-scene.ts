@@ -1456,6 +1456,7 @@ export class StageScene {
           depth: depthPass ? { texture: this.#beamDepth.texture, parts: view.depthParts } : null,
           vignette,
           view: postView,
+          bloomThreshold: view.look.bloomThreshold,
         });
       } else {
         this.#scissorCanvas(postView.rect);
