@@ -1012,9 +1012,9 @@ export const PERCUSSION_PLACES = {
    * hangs in the plane x-y, turned 40° around the vertical. Thus the side of the triangle that the
    * beater strikes faces the right hand. The paw at the trap table takes this turn. The paw in the
    * play takes its own turn in line with its forearm ({@link trianglePaw}), and the triangle turns
-   * back to this turn around the pinch (`PercussionSide.piece`).
+   * back to this turn around the pinch (`PercussionSide.piece`). The value is `holdTurn(-90, 40)`
+   * of `pose/winds.ts`.
    */
-  // holdTurn(-90, 40) of pose/winds.ts.
   triangleTurn: [-0.664463, 0.241845, 0.241845, 0.664463],
 } as const;
 

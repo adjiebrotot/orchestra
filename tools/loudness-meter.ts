@@ -1,9 +1,7 @@
-/**
- * The loudness meter of `pnpm loudness` (design 6.8). It measures a stereo signal at 48 kHz with
- * the K-weighting and the gates of ITU-R BS.1770-4 and the loudness range of EBU Tech 3342. It
- * also gives the true peak with 4 times oversampling, and the gain reduction of a limiter from
- * its input and its output. All functions are pure.
- */
+// The loudness meter of `pnpm loudness` (design 6.8). It measures a stereo signal at 48 kHz with
+// the K-weighting and the gates of ITU-R BS.1770-4 and the loudness range of EBU Tech 3342. It
+// also gives the true peak with 4 times oversampling, and the gain reduction of a limiter from
+// its input and its output. All functions are pure.
 
 /** The sample rate of the meter in Hz. The K-weighting coefficients are for this rate. */
 export const METER_RATE = 48_000;

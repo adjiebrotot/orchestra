@@ -1,8 +1,6 @@
-/**
- * The types of the parts of `document.modelContext` that the page uses (WebMCP, design 12.2). The
- * draft of 13 November 2026 gives them. They replace a types package, so the page gets no new
- * dependency (design 7.3).
- */
+// The types of the parts of `document.modelContext` that the page uses (WebMCP, design 12.2). The
+// draft of 13 November 2026 gives them. They replace a types package, so the page gets no new
+// dependency (design 7.3).
 
 /** A value of JSON, as the browser gives an input and reads a result. */
 export type JsonValue =

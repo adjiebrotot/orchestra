@@ -25,10 +25,8 @@ import { failure, pageOf } from './result.ts';
 import type { ToolFailure } from './result.ts';
 import type { ToolName } from './specs.ts';
 
-/**
- * The library tools (design 12.4): the music of the signed-in user. They use the client of the
- * chunk `library` (10.10), and the server gets no new route (12.1).
- */
+// The library tools (design 12.4): the music of the signed-in user. They use the client of the
+// chunk `library` (10.10), and the server gets no new route (12.1).
 
 /** One piece of a library tool: the `PieceSummary` of design 10.6 with its link. */
 interface AgentPiece {

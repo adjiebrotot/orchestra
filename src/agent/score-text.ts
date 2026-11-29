@@ -8,11 +8,9 @@ import { scoreMidi } from '../notation/to-midi.ts';
 import type { ScoreSystem } from '../notation/types.ts';
 import type { Steps } from '../score/steps.ts';
 
-/**
- * The score code of the agent tools: the checks of a score text and the text of MIDI bytes
- * (design 12.4). It loads at the first use of `play_abc` or `get_score_text`, and it shares the
- * modules of `notation/` and abcjs with the chunk `sheet` (design 10.10).
- */
+// The score code of the agent tools: the checks of a score text and the text of MIDI bytes
+// (design 12.4). It loads at the first use of `play_abc` or `get_score_text`, and it shares the
+// modules of `notation/` and abcjs with the chunk `sheet` (design 10.10).
 
 /** The result of {@link checkText}: the text that plays with its bytes, or the problems. */
 export type TextCheck =

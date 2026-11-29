@@ -1,25 +1,23 @@
-/**
- * Shows a retargeted clip on the animals, and measures its depths (design 4.4). Usage:
- * `pnpm clip-views <dir> --clip <file>[:<animation>] [--species wolf,rabbit] [--times a,b,c]
- * [--elevation <deg>] [--aim pawL|pawR] [--clips <folder>] [--no-images]`.
- *
- * The clip file is `<folder>/<file>.glb`, a file of `pnpm mixamo-import` (`scratch/clips/` by
- * default). The tool starts a dev server of the working tree, whose plugin serves the folder at
- * `clips/` (`vite.config.ts`), and opens the gallery with the query `clip` (design 7.1) for each
- * species. It writes `<dir>/<clip>-<species>.png`: one row for each time (the quarter, the half,
- * and three quarters of the clip by default), and one column for each view (the front, the back,
- * the left, and the right). `--aim pawL` aims each view at the posed left paw from a distance of
- * `AIM_DISTANCE` head heights, so that a wrong roll of the forearm shows at once.
- *
- * The measures come from the same retarget in Node, at each frame of the clip, on the standing
- * body that the gallery shows:
- *
- * - `floor`: the deepest sole under the floor with a move of the hips in `H` alone, before the
- *   floor rule of the retarget, in head heights. The floor rule takes this depth away.
- * - `paw`, `forearm`, `upper`: the deepest corner of each arm part of each side in the closed body
- *   of the role sweeps (the trunk, the head, the tail, and the legs with a cap on each arm cut,
- *   design 9.3), in head heights (`closedDepth()` of `pose/test-clearance.ts`).
- */
+// Shows a retargeted clip on the animals, and measures its depths (design 4.4). Usage:
+// `pnpm clip-views <dir> --clip <file>[:<animation>] [--species wolf,rabbit] [--times a,b,c]
+// [--elevation <deg>] [--aim pawL|pawR] [--clips <folder>] [--no-images]`.
+//
+// The clip file is `<folder>/<file>.glb`, a file of `pnpm mixamo-import` (`scratch/clips/` by
+// default). The tool starts a dev server of the working tree, whose plugin serves the folder at
+// `clips/` (`vite.config.ts`), and opens the gallery with the query `clip` (design 7.1) for each
+// species. It writes `<dir>/<clip>-<species>.png`: one row for each time (the quarter, the half,
+// and three quarters of the clip by default), and one column for each view (the front, the back,
+// the left, and the right). `--aim pawL` aims each view at the posed left paw from a distance of
+// `AIM_DISTANCE` head heights, so that a wrong roll of the forearm shows at once.
+//
+// The measures come from the same retarget in Node, at each frame of the clip, on the standing
+// body that the gallery shows:
+//
+// - `floor`: the deepest sole under the floor with a move of the hips in `H` alone, before the
+//   floor rule of the retarget, in head heights. The floor rule takes this depth away.
+// - `paw`, `forearm`, `upper`: the deepest corner of each arm part of each side in the closed body
+//   of the role sweeps (the trunk, the head, the tail, and the legs with a cap on each arm cut,
+//   design 9.3), in head heights (`closedDepth()` of `pose/test-clearance.ts`).
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';

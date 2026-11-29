@@ -1,22 +1,20 @@
-/**
- * Converts a Mixamo file into a GLB file in meters, and prints its bones, its rest pose, and its
- * clips (design 4.4, 8.1). Usage: `pnpm mixamo-import <file.fbx|file.glb> --out <dir>`.
- *
- * Headless Blender (`tools/blender/mixamo_import.py`) removes the prefix `mixamorig:` from each
- * bone, bakes the turn and the scale of the armature object, and writes `<dir>/<name>.glb` with
- * one animation for each take. The tool then reads the file with the reader of the app
- * (`readSourceFile()`), so that the printed facts are the facts that the gallery reads:
- *
- * - each bone with its parent, its rest place in meters, and its bone of the player
- *   (`MIXAMO_BONES`);
- * - the rest pose: the height, the facing, and the angle of each upper arm below the horizontal
- *   (0° for a T-pose);
- * - each clip with its duration and its tracks;
- * - the bones of the map that the file does not have, and the bones that the map does not know.
- *
- * A Mixamo file stays out of git (design 8.1), so the tool refuses an output folder inside the
- * repository that git does not ignore. `BLENDER` names another Blender binary.
- */
+// Converts a Mixamo file into a GLB file in meters, and prints its bones, its rest pose, and its
+// clips (design 4.4, 8.1). Usage: `pnpm mixamo-import <file.fbx|file.glb> --out <dir>`.
+//
+// Headless Blender (`tools/blender/mixamo_import.py`) removes the prefix `mixamorig:` from each
+// bone, bakes the turn and the scale of the armature object, and writes `<dir>/<name>.glb` with
+// one animation for each take. The tool then reads the file with the reader of the app
+// (`readSourceFile()`), so that the printed facts are the facts that the gallery reads:
+//
+// - each bone with its parent, its rest place in meters, and its bone of the player
+//   (`MIXAMO_BONES`);
+// - the rest pose: the height, the facing, and the angle of each upper arm below the horizontal
+//   (0° for a T-pose);
+// - each clip with its duration and its tracks;
+// - the bones of the map that the file does not have, and the bones that the map does not know.
+//
+// A Mixamo file stays out of git (design 8.1), so the tool refuses an output folder inside the
+// repository that git does not ignore. `BLENDER` names another Blender binary.
 
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
