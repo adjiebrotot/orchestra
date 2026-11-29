@@ -129,7 +129,7 @@ function badTitle(value: string): boolean {
 }
 
 /** The result of {@link readHeader}: the header, or `null` with the problems of the header. */
-export interface HeaderRead {
+interface HeaderRead {
   readonly header: ScoreHeader | null;
   readonly problems: Problem[];
 }

@@ -12,7 +12,7 @@ import type { SmfEvent } from '../midi/smf.ts';
 import type { ScoreMidi, ScoreTune, VoiceInfo } from './types.ts';
 
 /** The ticks of one quarter note in the MIDI bytes of a score text (design 11.4). */
-export const SCORE_PPQ = 480;
+const SCORE_PPQ = 480;
 
 /** The ticks of one whole note. */
 const WHOLE_TICKS = SCORE_PPQ * 4;

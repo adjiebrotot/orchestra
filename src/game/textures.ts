@@ -22,7 +22,7 @@ export const GEM_TEXTURE = { width: 192, height: 96, pad: 22 } as const;
  * @param alpha The alpha, from 0 to 1.
  * @returns The CSS color.
  */
-export function withAlpha(color: string, alpha: number): string {
+function withAlpha(color: string, alpha: number): string {
   const value = Number.parseInt(color.slice(1), 16);
   const a = Math.max(0, Math.min(1, alpha));
   return `rgba(${(value >> 16) & 0xff}, ${(value >> 8) & 0xff}, ${value & 0xff}, ${a.toFixed(3)})`;
@@ -96,7 +96,7 @@ function drawStar(
 }
 
 /** The kinds of gem: the color of a lane, a gold note, or a missed note. */
-export type GemKind = { readonly lane: number } | 'gold' | 'missed';
+type GemKind = { readonly lane: number } | 'gold' | 'missed';
 
 /**
  * Draws the stripes of the head of a roll on a gem: three bright slants (design 2.9).

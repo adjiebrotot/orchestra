@@ -1560,7 +1560,7 @@ interface SetCount {
 }
 
 /** The counts of the folds of each sample set, as `--json` writes them. */
-export type FoldCounts = Readonly<Record<SampleSet, SetCount>>;
+type FoldCounts = Readonly<Record<SampleSet, SetCount>>;
 
 /** One folded face of a report, as `--json` writes it. */
 export interface FaceRecord {
@@ -1700,7 +1700,7 @@ export function readFaceJson(text: string): FaceJson {
 }
 
 /** The largest distance of the middles of one face in two bodies with other corners, in meters. */
-export const SAME_FACE_DISTANCE = 0.01;
+const SAME_FACE_DISTANCE = 0.01;
 
 /**
  * Pairs the folded faces of two bodies one to one: each face goes into one pair at most. Two
@@ -1859,7 +1859,7 @@ interface BaseFacePair {
  * @param records The folded faces of the other mesh.
  * @returns The folded face of each paired face.
  */
-export function nearestFaces(
+function nearestFaces(
   faces: readonly number[],
   middleOf: (face: number, at: number) => Vec3,
   records: readonly FaceRecord[],

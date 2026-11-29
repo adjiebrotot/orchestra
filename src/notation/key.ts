@@ -125,7 +125,7 @@ export function signature(fifths: number): number[] {
 }
 
 /** A spelled pitch: a letter of {@link LETTERS}, an alteration, and the octave of ABC. */
-export interface Spelling {
+interface Spelling {
   /** The index of the letter in C, D, E, F, G, A, B. */
   readonly letter: number;
   /** -2 to 2 semitones. */

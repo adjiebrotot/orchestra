@@ -11,7 +11,7 @@ export interface InputValues {
 }
 
 /** The result of {@link checkInput}: the values, or the message of the first fault. */
-export type InputCheck =
+type InputCheck =
   | { readonly ok: true; readonly values: InputValues }
   | { readonly ok: false; readonly message: string };
 

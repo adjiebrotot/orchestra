@@ -34,7 +34,7 @@ export interface PartRow {
 }
 
 /** The state of the menu (design 2.9). */
-export interface MenuView {
+interface MenuView {
   readonly pieces: readonly PieceRow[];
   readonly piece: DemoId;
   /** The parts of the piece, or `null` while the piece builds. */
@@ -54,7 +54,7 @@ export interface StartView {
 
 /** The values of the display during the play (design 2.9). */
 /** The place of the line of the pads on the screen, for the texts over it (design 2.9). */
-export interface HudAnchor {
+interface HudAnchor {
   /** The middle of the line of the pads, in CSS pixels. */
   readonly x: number;
   readonly y: number;
@@ -63,7 +63,7 @@ export interface HudAnchor {
 }
 
 /** The kinds of callout over the pads. */
-export type CalloutKind = 'perfect' | 'great' | 'good' | 'miss';
+type CalloutKind = 'perfect' | 'great' | 'good' | 'miss';
 
 /** The text of each callout. */
 const CALLOUT_TEXT: Readonly<Record<CalloutKind, string>> = {
@@ -74,7 +74,7 @@ const CALLOUT_TEXT: Readonly<Record<CalloutKind, string>> = {
 };
 
 /** The values that the heads-up display of the game shows in a frame (`GameUi.update()`). */
-export interface HudView {
+interface HudView {
   /** The hits in a row. */
   readonly combo: number;
   /** The multiplier of the points, with the spotlight. */
@@ -103,7 +103,7 @@ export interface HudView {
 }
 
 /** The results of a play (design 2.9). */
-export interface ResultsView {
+interface ResultsView {
   readonly grade: Grade;
   readonly score: number;
   readonly accuracy: number;
@@ -117,7 +117,7 @@ export interface ResultsView {
 }
 
 /** The actions of the UI of the game. */
-export interface GameUiActions {
+interface GameUiActions {
   readonly onPiece: (id: DemoId) => void;
   readonly onPart: (part: number) => void;
   readonly onLevel: (level: Level) => void;

@@ -321,7 +321,7 @@ export class ConfirmDialog {
 }
 
 /** The field of the public name, with its text input. */
-export interface NameField {
+interface NameField {
   /** The field: the label, the text input, the help line, and the status line. */
   readonly element: HTMLElement;
   /** The text input. */
@@ -366,7 +366,7 @@ export function nameField(
 }
 
 /** The actions of the dialog "Share". */
-export interface ShareActions {
+interface ShareActions {
   /**
    * Changes the visibility of the piece, or its place in "Discover".
    *

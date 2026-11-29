@@ -4,7 +4,7 @@ import type { z } from 'zod';
 import { errorAnswer } from './errors.ts';
 
 /** The result of {@link readBody}: the checked body, or the answer of the error. */
-export type BodyResult<T> =
+type BodyResult<T> =
   | { readonly ok: true; readonly value: T }
   | { readonly ok: false; readonly answer: Response };
 

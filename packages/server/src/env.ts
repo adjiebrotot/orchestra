@@ -1,10 +1,10 @@
 import { join } from 'node:path';
 
 /** The entry that runs the server: the local server, or the function in production (10.11). */
-export type ServerMode = 'dev' | 'production';
+type ServerMode = 'dev' | 'production';
 
 /** The variables of the environment, by name. `process.env` has this type. */
-export type EnvSource = Readonly<Record<string, string | undefined>>;
+type EnvSource = Readonly<Record<string, string | undefined>>;
 
 /** The client of one OAuth provider (design 10.7). */
 export interface OAuthClient {
@@ -67,10 +67,10 @@ export const DEFAULT_SITE_URL = 'http://localhost:5173';
  * function instance serves few requests at a time, and a small pool keeps the sum of the
  * connections of many instances below the limit of the database.
  */
-export const DB_POOL_SIZE = 5;
+const DB_POOL_SIZE = 5;
 
 /** The folder of PGlite with no `PAWCHESTRA_DB_DIR`. Git ignores `packages/server/.data/`. */
-export const DEFAULT_DB_DIR = join(import.meta.dirname, '..', '.data', 'pglite');
+const DEFAULT_DB_DIR = join(import.meta.dirname, '..', '.data', 'pglite');
 
 /** The value of `PAWCHESTRA_DB_DIR` for a database in memory. */
 export const MEMORY_DB = 'memory';

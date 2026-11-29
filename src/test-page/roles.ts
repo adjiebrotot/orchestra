@@ -12,7 +12,7 @@ import type { PlayedInstrument } from './phrases.ts';
  * The kind of a role of the test page: the conductor, a player of a section, the standing soloist
  * of a section, or a recast role.
  */
-export type RoleGroup = 'conductor' | 'section' | 'soloist' | 'recast';
+type RoleGroup = 'conductor' | 'section' | 'soloist' | 'recast';
 
 /** The facts of each role of the test page (design 7.1). */
 interface RoleFacts {
@@ -52,7 +52,7 @@ export interface ConductorRole extends RoleFacts {
 export type TestRole = PlayerRole | ConductorRole;
 
 /** The roles of one species in the list (design 7.1). */
-export interface SpeciesRoles {
+interface SpeciesRoles {
   readonly species: SpeciesId;
   /** The name of the species: "Red fox". */
   readonly title: string;

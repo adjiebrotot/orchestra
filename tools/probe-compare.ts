@@ -50,7 +50,7 @@ async function readProbe<P>(file: string): Promise<ProbeFile<P>> {
 }
 
 /** The options of {@link probeCommit}. */
-export interface CommitProbe {
+interface CommitProbe {
   /** The script of `tools/`, such as `body-probe.ts`. */
   readonly script: string;
   /** The arguments of the script after `--out <file>`. */
@@ -109,7 +109,7 @@ function printComparison(title: string | null, comparison: ProbeComparison): nev
 }
 
 /** The parts of a probe tool that the compare modes run ({@link runCompareModes}). */
-export interface CompareTool<P> {
+interface CompareTool<P> {
   /** The name of the command, such as `body-probe`, for the usage messages. */
   readonly name: string;
   /**

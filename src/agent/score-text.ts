@@ -91,7 +91,7 @@ export function* transcribeBytes(
 }
 
 /** A range of bars of a score text that fits one result (design 12.4). */
-export interface BarPage {
+interface BarPage {
   /** The header and the systems of the range: a valid score text. */
   readonly text: string;
   /** The first bar of the range, from 1. */

@@ -2,7 +2,7 @@ import type { FileError } from '../score/types.ts';
 import { AGENT_LIMITS } from './limits.ts';
 
 /** The code of a failed tool call (design 12.3). */
-export type ToolErrorCode =
+type ToolErrorCode =
   | 'invalid'
   | 'score'
   | 'file'
@@ -27,7 +27,7 @@ export interface ResultProblem {
 }
 
 /** The error of a failed tool call (design 12.3). */
-export interface ToolError {
+interface ToolError {
   readonly code: ToolErrorCode;
   /** One full sentence for the agent, with the next step. */
   readonly message: string;
@@ -57,7 +57,7 @@ export function failure(code: ToolErrorCode, message: string): ToolFailure {
 }
 
 /** One page of a list in a result (design 12.3). */
-export interface ListPage<T> {
+interface ListPage<T> {
   readonly rows: readonly T[];
   /** The index of the first row of the next page, or `null` after the last page. */
   readonly nextOffset: number | null;

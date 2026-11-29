@@ -5,7 +5,7 @@ import type { AgentIndicator } from './indicator.ts';
 import { AGENT_LIMITS } from './limits.ts';
 
 /** The library status of `AgentState` (design 12.3): `off` in a build with no accounts. */
-export type LibraryStatus = 'off' | 'signed-out' | 'signed-in';
+type LibraryStatus = 'off' | 'signed-out' | 'signed-in';
 
 /** The piece on the stage for an agent (design 12.3), with the bytes that play. */
 export interface AgentPiece {
@@ -51,7 +51,7 @@ export interface AgentDemo {
 }
 
 /** One seat of the tool `list_seats` (design 12.4). */
-export interface AgentSeat {
+interface AgentSeat {
   readonly index: number;
   /** The name of the seat row, such as "Violins 1" (design 2.8). */
   readonly name: string;

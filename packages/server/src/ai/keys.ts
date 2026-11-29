@@ -15,7 +15,7 @@ const TAG_BYTES = 16;
 const SHOWN_CHARS = 4;
 
 /** A key that {@link sealKey} encrypted: the columns `nonce` and `secret` of `ai_key`. */
-export interface SealedKey {
+interface SealedKey {
   /** The random nonce. */
   readonly nonce: Uint8Array;
   /** The encrypted key, and the authentication tag at its end. */

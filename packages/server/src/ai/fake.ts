@@ -236,7 +236,7 @@ function shortBar(bar: string): string {
  * @param broken True to write one short bar.
  * @returns The score text.
  */
-export function fakeScore(prompt: string, bars: number, broken: boolean): string {
+function fakeScore(prompt: string, bars: number, broken: boolean): string {
   const random = seededRandom(hashText(prompt));
   const waltz = /\bwaltz/iu.test(prompt);
   const key = KEYS[Math.floor(random() * KEYS.length)] ?? 'C';
@@ -334,7 +334,7 @@ function octaveUp(music: string): string {
  * @param text The score text, or the excerpt of a bar range.
  * @returns The changed text.
  */
-export function fakeEdit(text: string): string {
+function fakeEdit(text: string): string {
   const id = /^V:(\w+)/mu.exec(text)?.[1];
   if (!id) {
     return text;

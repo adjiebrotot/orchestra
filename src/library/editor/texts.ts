@@ -80,7 +80,7 @@ export const EDITOR_TEXTS = {
 } as const;
 
 /** One idea of an AI dialog: the text of its button, and the text that it writes. */
-export interface AiIdea {
+interface AiIdea {
   /** The text of the button. */
   readonly label: string;
   /** The description that the button writes into the text field. */

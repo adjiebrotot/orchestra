@@ -33,7 +33,7 @@ export type ToolName =
  * What a tool does, for the default text of the agent chip (design 12.5): it reads the page, or
  * it controls the player. A tool with a title in its text sets its own text after its act.
  */
-export type ToolAct = 'read' | 'control';
+type ToolAct = 'read' | 'control';
 
 /** One tool: the data that the agent reads and the rules of the page (design 12.4). */
 export interface ToolSpec {
@@ -50,7 +50,7 @@ export interface ToolSpec {
 }
 
 /** The values of the first download that the schemas name. The app or a tool gives them. */
-export interface SpecValues {
+interface SpecValues {
   /** The ids of the demos (design 8.2). */
   readonly demoIds: readonly string[];
   /** The speeds of the speed menu (design 2.4). */

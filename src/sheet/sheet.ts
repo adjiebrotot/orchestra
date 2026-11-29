@@ -36,7 +36,7 @@ declare module 'abcjs' {
 export const SHEET = { aheadSec: 1.5, minWidth: 820, scale: 0.85 } as const;
 
 /** The text of a file above `SCORE_LIMITS` (design 11.6). */
-export const SHEET_TOO_LONG_TEXT = 'This music is too long for the score.';
+const SHEET_TOO_LONG_TEXT = 'This music is too long for the score.';
 
 /** The text of the chip of a score that the app made from a MIDI file (design 11.6). */
 const CHIP_TEXT = 'From the MIDI file';
@@ -49,7 +49,7 @@ const CHIP_TITLE =
 const EDIT_TEXT = 'Edit the score';
 
 /** Where the score text of a piece comes from (design 11.6). */
-export interface SheetSource {
+interface SheetSource {
   /**
    * The score text of the bytes, from the server or from the editor, or `null` to make it with
    * `transcribe()`. A failed load also makes it with `transcribe()`.
@@ -115,7 +115,7 @@ interface DrawnPage {
 }
 
 /** The state of the page that one frame of the strip shows. */
-export interface SheetFrame {
+interface SheetFrame {
   /** The song time of `Player.now()`, in seconds. */
   readonly songSec: number;
   /** The solo flag of each seat (design 6.6). A missing entry has no solo. */

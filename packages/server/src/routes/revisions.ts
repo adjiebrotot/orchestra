@@ -44,7 +44,7 @@ const SAVE_REQUEST = z.union([
 const NUMBER_PATTERN = /^[1-9]\d{0,8}$/u;
 
 /** The content of a new revision. */
-export interface RevisionContent {
+interface RevisionContent {
   /** What the revision holds. */
   readonly kind: RevisionKind;
   /** How the revision came. */
@@ -62,7 +62,7 @@ export interface RevisionContent {
 }
 
 /** A score text that passed the checks, with its bytes. */
-export interface CheckedText {
+interface CheckedText {
   /** The text in the layout of the profile. */
   readonly text: string;
   /** The MIDI bytes that the server made from the text. */
@@ -87,7 +87,7 @@ function pathNumber(text: string): number | null {
  * @param midi The MIDI bytes.
  * @returns The length, or `null` when the file rules refuse the bytes.
  */
-export function midiSeconds(midi: Uint8Array): number | null {
+function midiSeconds(midi: Uint8Array): number | null {
   const built = buildScore(midi, 'auto');
   return built.ok ? Math.round(built.score.durationSec) : null;
 }
@@ -125,7 +125,7 @@ export function checkedText(
  * @returns The new row of the piece, `conflict` when the head changed after the read, or
  *   `userBytes` when the library is full.
  */
-export async function addRevision(
+async function addRevision(
   db: Db,
   owned: PieceRow,
   content: RevisionContent,

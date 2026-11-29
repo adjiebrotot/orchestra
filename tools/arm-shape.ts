@@ -65,13 +65,13 @@ export const ARM_RINGS: readonly ArmRing[] = [
  * The smallest weight of a vertex of a ring on the bones of its arm, from the upper arm out. A
  * vertex of the trunk near the shoulder has less.
  */
-export const RING_WEIGHT = 0.25;
+const RING_WEIGHT = 0.25;
 
 /**
  * The largest distance of a vertex of a ring from the bind axis, as a factor of the median
  * distance of the vertices of the ring with a weight on the arm of 0.9 or more.
  */
-export const RING_REACH = 2;
+const RING_REACH = 2;
 
 /** The growth of the longest edge of a face above which the face is a spike. */
 const SPIKE_GROWTH = 1.8;

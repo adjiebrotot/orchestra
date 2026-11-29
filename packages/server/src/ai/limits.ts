@@ -15,7 +15,7 @@ const FREE_SOURCES: readonly AiKeySource[] = ['server', 'fake'];
 const MINUTE_MS = 60_000;
 
 /** The counts of the AI requests of one user, for the limits of design 11.8. */
-export interface UsageCounts {
+interface UsageCounts {
   /** The requests of the account in the last minute, with each key. */
   readonly minute: number;
   /** The requests of the user since the start of the day, with each key. */
@@ -69,7 +69,7 @@ export function hasFreeRequests(env: ServerEnv): boolean {
  * @param env The settings of the server.
  * @returns The free requests of one user and of all users for each day.
  */
-export function freeLimits(env: ServerEnv): FreeLimits {
+function freeLimits(env: ServerEnv): FreeLimits {
   return {
     perDay: env.aiFreePerDay ?? AI_LIMITS.freePerDay,
     totalPerDay: env.aiFreeTotalPerDay ?? AI_LIMITS.freeTotalPerDay,
@@ -77,7 +77,7 @@ export function freeLimits(env: ServerEnv): FreeLimits {
 }
 
 /** The free requests of the settings for each day. */
-export interface FreeLimits {
+interface FreeLimits {
   /** The free requests of one user. */
   readonly perDay: number;
   /** The free requests of all users. */

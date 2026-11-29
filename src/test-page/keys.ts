@@ -20,7 +20,7 @@ export type TestKeyAction =
   | { readonly kind: 'role'; readonly step: number };
 
 /** A key press of the test page. */
-export interface TestKeyPress extends KeyPress {
+interface TestKeyPress extends KeyPress {
   /** True with Shift: the arrow keys then step 1 s. */
   readonly shift: boolean;
 }

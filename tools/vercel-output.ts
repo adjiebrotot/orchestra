@@ -64,7 +64,7 @@ interface OutputRoute {
 }
 
 /** The two routes that send the requests of the server to the function. */
-export const FUNCTION_ROUTES: readonly OutputRoute[] = [
+const FUNCTION_ROUTES: readonly OutputRoute[] = [
   { src: '^/api/(.*)$', dest: FUNCTION_PATH },
   { src: '^/m/(.*)$', dest: FUNCTION_PATH },
 ];
@@ -76,7 +76,7 @@ export const FUNCTION_ROUTES: readonly OutputRoute[] = [
  * @param routes The routes of `vercel.json`.
  * @returns The routes of `config.json`.
  */
-export function outputRoutes(routes: readonly OutputRoute[]): OutputRoute[] {
+function outputRoutes(routes: readonly OutputRoute[]): OutputRoute[] {
   const phase = routes.findIndex((route) => route.handle === 'filesystem');
   const at = phase < 0 ? routes.length : phase;
   return [...routes.slice(0, at), ...FUNCTION_ROUTES, ...routes.slice(at)];

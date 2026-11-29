@@ -5,7 +5,7 @@ import type { Db } from './client.ts';
 import { user } from './schema.ts';
 
 /** The owner of the piece of {@link seedPiece}: a user with no account at a provider. */
-export const SEED_USER = {
+const SEED_USER = {
   id: 'pawchestra-seed',
   name: 'Seed',
   email: 'seed@pawchestra.test',

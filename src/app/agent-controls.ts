@@ -67,7 +67,7 @@ export function agentTools(): AgentTools {
 export type Strip = 'none' | 'note-lights' | 'sheet';
 
 /** The piece on the stage, as the app gives it to the agent tools. */
-export interface StagePiece {
+interface StagePiece {
   /** The demo or `perf-60.mid`, or `null` for a piece of the device or of a library. */
   readonly file: StageFile | null;
   /** The id of a piece of a library (design 10.3), or `null`. */
@@ -102,7 +102,7 @@ export interface StageState {
 }
 
 /** The seats of the piece for the tool `list_seats` (design 12.4). */
-export interface StageSeats {
+interface StageSeats {
   /** The texts of each seat row (design 2.8). */
   readonly rows: readonly SeatRowText[];
   /** The mute and the solo flags of each seat. A missing entry has no flag. */

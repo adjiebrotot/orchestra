@@ -14,7 +14,7 @@ const SEAT_EYE_HEIGHT = 0.7;
  * looking at the orchestra. The values are in meters from the podium center. The z axis points
  * from the orchestra to the audience.
  */
-export const PLAY_CAMERA = {
+const PLAY_CAMERA = {
   /** The camera on a wide screen. */
   wide: { height: 3.7, back: 5.1, lookHeight: -0.35, lookAhead: 2.4, fov: 44 },
   /** The camera on a phone in portrait: higher and wider, so that the lanes fit. */
@@ -22,7 +22,7 @@ export const PLAY_CAMERA = {
 } as const;
 
 /** The view of the game camera in one frame (design 2.9). */
-export interface GameCameraView {
+interface GameCameraView {
   /** `menu` shows the stage from the audience, `play` from behind the conductor. */
   readonly mode: 'menu' | 'play';
   readonly stageSide: number;

@@ -62,7 +62,7 @@ export interface KeyLine {
 }
 
 /** The progress box of a run of the AI: its bar, the fill of the bar, and its text. */
-export interface RunProgress {
+interface RunProgress {
   /** The box, with the role `status`. It starts hidden. */
   readonly element: HTMLElement;
   /** The bar. Its class `known` shows a known share. */

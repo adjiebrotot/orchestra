@@ -27,7 +27,7 @@ const DECORATION_CHARS: ReadonlySet<string> = new Set([
 export const DYNAMIC_MARKS = ['pp', 'p', 'mp', 'mf', 'f', 'ff'] as const;
 
 /** One dynamics mark of the profile. */
-export type DynamicMark = (typeof DYNAMIC_MARKS)[number];
+type DynamicMark = (typeof DYNAMIC_MARKS)[number];
 
 /** The pitch of the middle line of each clef, for a rest that becomes a note (design 11.7). */
 const CLEF_MIDDLE: Readonly<Record<Clef, number>> = {
@@ -83,7 +83,7 @@ export type EditRefusal =
   | 'unknown';
 
 /** The result of {@link editElement}: the new text with the place of the element, or a refusal. */
-export type EditResult =
+type EditResult =
   | {
       readonly ok: true;
       readonly text: string;
@@ -93,7 +93,7 @@ export type EditResult =
   | { readonly ok: false; readonly reason: EditRefusal };
 
 /** The state of the tools for one element (design 11.7). */
-export interface ElementMarks {
+interface ElementMarks {
   /** The alteration of the written accidental of the first pitch, or `null` with none. */
   readonly alter: number | null;
   /** True if the element has a tie to the next note. */

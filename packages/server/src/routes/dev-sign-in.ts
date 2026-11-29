@@ -21,7 +21,7 @@ interface DevAccount {
  * The two fixed users of the dev sign-in (design 10.7). Two users let a check prove that Bear
  * cannot read a private piece of Fox.
  */
-export const DEV_USERS = {
+const DEV_USERS = {
   fox: { name: 'Dev Fox', email: 'fox@dev.pawchestra.test', password: 'dev-sign-in-fox' },
   bear: { name: 'Dev Bear', email: 'bear@dev.pawchestra.test', password: 'dev-sign-in-bear' },
 } as const satisfies Readonly<Record<DevUser, DevAccount>>;

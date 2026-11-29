@@ -1,7 +1,7 @@
 import { gzipSync } from 'node:zlib';
 
 /** The size limits of one body (design 4.4, 7.2). */
-export interface BodyBudget {
+interface BodyBudget {
   /** The most triangles of the mesh of the body module. */
   readonly triangles: number;
   /** The largest gzip size of the packed mesh (`mesh` of the body module), in bytes. */
@@ -23,7 +23,7 @@ export const BODY_BUDGET: BodyBudget = { triangles: 7_800, meshGzip: 49_000 };
  * after gzip. The three raise shapes of the bow arm of the hippo add 1,175 bytes to its mesh of
  * 48,135 bytes after gzip.
  */
-export const BODY_BUDGET_EXCEPTIONS: ReadonlyMap<string, BodyBudget> = new Map([
+const BODY_BUDGET_EXCEPTIONS: ReadonlyMap<string, BodyBudget> = new Map([
   ['rhino', { triangles: 12_000, meshGzip: 70_000 }],
   ['hippo', { triangles: 7_800, meshGzip: 50_000 }],
   ['bear', { triangles: 11_200, meshGzip: 59_000 }],

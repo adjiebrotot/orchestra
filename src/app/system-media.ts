@@ -1,7 +1,7 @@
 import type { TitleLines } from './file-rules.ts';
 
 /** The actions that the system media controls ask for (design 2.4). */
-export interface SystemMediaActions {
+interface SystemMediaActions {
   /** A play key of a headset, the lock screen, or a media key. */
   readonly onPlay: () => void;
   /** A pause key. */
@@ -15,7 +15,7 @@ export interface SystemMediaActions {
 }
 
 /** The transport of one frame, for the system controls and the screen lock. */
-export interface SystemMediaFrame {
+interface SystemMediaFrame {
   /** True while the transport plays. */
   readonly playing: boolean;
   /** The song time that the bar shows, in seconds. */

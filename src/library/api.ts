@@ -264,7 +264,7 @@ export interface ScoreSave {
 }
 
 /** A restore of a revision as a new head (design 11.7). */
-export interface RevisionRestore {
+interface RevisionRestore {
   /** The number of the head that the editor loaded. A different head gives 409 `conflict`. */
   parent: number;
   /** The number of the revision whose content becomes the new head. */
@@ -324,7 +324,7 @@ export interface EditRequest {
 }
 
 /** The step of an AI request: the model writes, the server checks, or the model repairs. */
-export type AiPhase = 'write' | 'check' | 'repair';
+type AiPhase = 'write' | 'check' | 'repair';
 
 /** The code of an `error` event of an AI request (design 11.8). */
 export type AiErrorCode = 'no-key' | 'bad-key' | 'limit' | 'rate' | 'invalid' | 'service' | 'full';

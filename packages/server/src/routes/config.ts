@@ -14,7 +14,7 @@ import type { ServerEnv } from '../env.ts';
  * @param env The settings of the server.
  * @returns The answer of `GET /api/config`.
  */
-export function serverConfig(env: ServerEnv): ServerConfig {
+function serverConfig(env: ServerEnv): ServerConfig {
   const providers: AuthProvider[] = [];
   if (env.google) {
     providers.push('google');

@@ -113,7 +113,7 @@ export function sharedLine(piece: SharedPiece): string {
  * @param piece The piece.
  * @returns The description.
  */
-export function pieceDescription(piece: SharedPiece): string {
+function pieceDescription(piece: SharedPiece): string {
   const sentences: string[] = [];
   if (piece.composer) {
     sentences.push(sentence(piece.composer));

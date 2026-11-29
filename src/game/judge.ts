@@ -1,13 +1,13 @@
 import type { Chart } from './chart.ts';
 
 /** The result of one note (design 2.9). */
-export type Judgment = 'perfect' | 'great' | 'good' | 'miss';
+type Judgment = 'perfect' | 'great' | 'good' | 'miss';
 
 /**
  * The half width of the time window of each hit result, in wall seconds (design 2.9). A tap
  * outside the window of `good` does not hit the note.
  */
-export const WINDOWS_SEC = { perfect: 0.045, great: 0.09, good: 0.14 } as const;
+const WINDOWS_SEC = { perfect: 0.045, great: 0.09, good: 0.14 } as const;
 
 /** The points of each result before the multiplier. */
 const POINTS: Readonly<Record<Judgment, number>> = { perfect: 100, great: 70, good: 40, miss: 0 };
@@ -24,10 +24,10 @@ const ACCURACY: Readonly<Record<Judgment, number>> = {
 const HOLD_POINTS_PER_SEC = 60;
 
 /** Each run of this many hits adds 1 to the multiplier. */
-export const COMBO_STEP = 10;
+const COMBO_STEP = 10;
 
 /** The largest multiplier of the combo. The spotlight doubles it. */
-export const MAX_MULTIPLIER = 4;
+const MAX_MULTIPLIER = 4;
 
 /** The spotlight that one gold phrase with no miss gives. A full meter is 1. */
 const SPOTLIGHT_GAIN = 0.25;

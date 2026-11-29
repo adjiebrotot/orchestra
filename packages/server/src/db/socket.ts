@@ -9,7 +9,7 @@ import { MIGRATIONS_DIR } from './client.ts';
 import * as schema from './schema.ts';
 
 /** A PGlite database in memory behind the PostgreSQL socket of `@electric-sql/pglite-socket`. */
-export interface SocketDatabase {
+interface SocketDatabase {
   /** The Drizzle database of this process. Use it only before {@link SocketDatabase.serve}. */
   readonly db: Db;
   /** Starts the socket, and gives the value of `DATABASE_URL` for a `pg` client. */

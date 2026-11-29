@@ -8,7 +8,7 @@ const BEST_KEY = 'pawchestra-play-best-v1';
 const OFFSET_KEY = 'pawchestra-play-offset-v1';
 
 /** The best play of one seat at one level. */
-export interface BestPlay {
+interface BestPlay {
   readonly score: number;
   readonly grade: Grade;
 }

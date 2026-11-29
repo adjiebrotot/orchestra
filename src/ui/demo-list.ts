@@ -30,7 +30,7 @@ const OWN_FILE_NOTE = 'This file stays on your device.';
 const OWN_FILE_PARTS = '.own-file-note, .save-file, .own-file-error';
 
 /** The current row of the list: a demo, the file of the user, or none. */
-export type DemoListRow = DemoId | 'file' | null;
+type DemoListRow = DemoId | 'file' | null;
 
 /**
  * The demo list of the drawer (design 2.8, 8.2): one row for each demo, with the title of the

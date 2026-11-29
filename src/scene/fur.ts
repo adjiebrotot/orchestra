@@ -47,10 +47,10 @@ export const FUR_LOOK = {
  * to 0.2: the larger tilts (0.2 % of the texels) are the baked eye rims and nose of the source
  * mesh, which the edited mesh does not have. The README of the model folder gives the steps.
  */
-export const NORMAL_MAP_GAIN = 4;
+const NORMAL_MAP_GAIN = 4;
 
 /** The uniforms of the fur shading of one material. */
-export interface FurUniforms {
+interface FurUniforms {
   /** The uniform `bodyNormalOn`: 1 when the image of the normal map is on the GPU, 0 before. */
   readonly bodyNormalOn: { value: number };
   /** The linear color of the sheen, times its strength. */

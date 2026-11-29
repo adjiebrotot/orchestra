@@ -9,7 +9,7 @@ import { piece, rateBucket, revision } from './db/schema.ts';
  * makes a few writes in a minute. The limits stop a script that fills the database, together with
  * `LIMITS.pieces` and `LIMITS.userBytes`.
  */
-export const WRITE_LIMITS = {
+const WRITE_LIMITS = {
   /** The largest number of writes in one minute: each write route of a piece. */
   perMinute: 30,
   /** The largest number of uploads in one hour. */

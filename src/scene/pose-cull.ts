@@ -11,7 +11,7 @@ import type { BoneSpheres } from './bounds.ts';
  * and casts no shadow on a pixel, so the frame skips its pose and its bone matrices
  * ({@link markNeeded}).
  */
-export const POSE_CULL = {
+const POSE_CULL = {
   /**
    * The margin of the sphere of a player over its bind sphere, in meters. Over each demo and
    * `perf-60.mid`, in play, rest, lift, lowering, the end bow, and a play during the bow, the

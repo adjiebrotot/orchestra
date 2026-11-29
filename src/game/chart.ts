@@ -30,7 +30,7 @@ interface LevelRules {
 }
 
 /** The rules of each level (design 2.9). */
-export const LEVEL_RULES: Readonly<Record<Level, LevelRules>> = {
+const LEVEL_RULES: Readonly<Record<Level, LevelRules>> = {
   easy: {
     minGapSec: 0.8,
     holdMinBeats: 1.75,
@@ -133,7 +133,7 @@ const GOLD_FIRST = 1;
  * The kinds of note (design 2.9): a tap, a hold that the user keeps pressed to its end, and a roll
  * that the user taps fast to its end.
  */
-export type NoteKind = 'tap' | 'hold' | 'roll';
+type NoteKind = 'tap' | 'hold' | 'roll';
 
 /** One note of the chart: a gem in one lane (design 2.9). */
 export interface ChartNote {
@@ -155,7 +155,7 @@ export interface ChartNote {
 }
 
 /** One phrase of gold notes: the moments from `first` to `last`. */
-export interface GoldPhrase {
+interface GoldPhrase {
   readonly first: number;
   readonly last: number;
 }

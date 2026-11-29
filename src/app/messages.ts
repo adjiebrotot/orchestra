@@ -14,13 +14,13 @@ export const LOAD_FAILURE_TEXT = 'The instruments did not load. Check the connec
 export const PLAY_FAILURE_TEXT = 'An error stopped the music. Try again.';
 
 /** The message of the chunk of the sheet music that did not load (design 11.6). */
-export const SHEET_FAILURE_TEXT = 'The score did not load. Check the connection.';
+const SHEET_FAILURE_TEXT = 'The score did not load. Check the connection.';
 
 /**
  * The message of the chunk of the library that did not load (design 10.2). The panel shows the
  * same text after a failed load of the list.
  */
-export const LIBRARY_FAILURE_TEXT = 'The library did not load. Check the connection.';
+const LIBRARY_FAILURE_TEXT = 'The library did not load. Check the connection.';
 
 /**
  * The line about the app above the full-page message of a browser with no WebGL2, below the name

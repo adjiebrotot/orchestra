@@ -8,31 +8,31 @@ import { PAGE_BARS, SCORE_LIMITS, TEMPO_RANGE } from './profile.ts';
 import type { Clef, Meter, Transcript } from './types.ts';
 
 /** The pitch that splits a piano or a harp seat into two voices: middle C goes up (11.3). */
-export const SPLIT_PITCH = 60;
+const SPLIT_PITCH = 60;
 
 /** A voice whose median pitch is below this key gets the bass clef (design 11.3). */
-export const BASS_CLEF_PITCH = 60;
+const BASS_CLEF_PITCH = 60;
 
 /**
  * The triplet grid of a quarter note wins only when the summed distance of its onsets is smaller
  * than that of the sixteenth grid by this share of a quarter note (design 11.3).
  */
-export const TRIPLET_MARGIN = 0.05;
+const TRIPLET_MARGIN = 0.05;
 
 /** A note that sounds for less than this share of the time to the next onset is staccato. */
-export const STACCATO_SHARE = 0.5;
+const STACCATO_SHARE = 0.5;
 
 /**
  * A bar whose mean tempo differs from the tempo in effect by more than this share starts with a
  * `[Q:]` field (design 11.3).
  */
-export const TEMPO_STEP = 0.04;
+const TEMPO_STEP = 0.04;
 
 /**
  * The velocity that abcjs plays for each dynamic mark on a beat that is not the first beat
  * (`setDynamics()` of abcjs 6.7.2). The mean velocity of a bar gives the nearest mark.
  */
-export const VELOCITY_MARKS = [
+const VELOCITY_MARKS = [
   ['pp', 35],
   ['p', 50],
   ['mp', 65],

@@ -51,7 +51,7 @@ export interface ToolAnnotations {
 export type ToolOutput = { readonly ok: boolean };
 
 /** One tool of the page for `registerTool()`. */
-export interface ModelContextTool {
+interface ModelContextTool {
   /** The name: 1 to 128 characters of ASCII letters, digits, `_`, `-`, and `.`. */
   readonly name: string;
   readonly title: string;
@@ -68,7 +68,7 @@ export interface ModelContextTool {
 }
 
 /** The options of `registerTool()`. */
-export interface RegisterToolOptions {
+interface RegisterToolOptions {
   /** An abort of the signal removes the tool. */
   readonly signal: AbortSignal;
 }

@@ -40,7 +40,7 @@ export type ChinInstrument = 'violin' | 'viola';
  * An instrument that `pnpm hold-reach` measures: an instrument under the chin, a wind, or a
  * percussion instrument.
  */
-export type ReachInstrument = ChinInstrument | WindInstrument | PercussionInstrument;
+type ReachInstrument = ChinInstrument | WindInstrument | PercussionInstrument;
 
 /** The instruments under the chin. */
 const CHIN_INSTRUMENTS = ['violin', 'viola'] as const satisfies readonly ChinInstrument[];
@@ -51,7 +51,7 @@ const WIND_INSTRUMENTS: readonly WindInstrument[] = Object.keys(WIND_HOLDS).filt
 );
 
 /** The instruments of `--instrument`, in the order of the usage. */
-export const REACH_INSTRUMENTS: readonly ReachInstrument[] = [
+const REACH_INSTRUMENTS: readonly ReachInstrument[] = [
   ...CHIN_INSTRUMENTS,
   ...WIND_INSTRUMENTS,
   ...PERCUSSION_INSTRUMENTS,
@@ -63,7 +63,7 @@ export const REACH_INSTRUMENTS: readonly ReachInstrument[] = [
  * @param instrument The instrument.
  * @returns True for a key of `WIND_HOLDS`.
  */
-export function isWind(instrument: ReachInstrument): instrument is WindInstrument {
+function isWind(instrument: ReachInstrument): instrument is WindInstrument {
   return Object.hasOwn(WIND_HOLDS, instrument);
 }
 
@@ -140,7 +140,7 @@ export function ruleFactor(tail: Vec3, scroll: Vec3, shoulder: Vec3, arm: number
  * @param side The side of the arm.
  * @returns The length, in meters.
  */
-export function armLength(model: PlayerModel, side: 'L' | 'R'): number {
+function armLength(model: PlayerModel, side: 'L' | 'R'): number {
   const joint = (bone: 'upperArm' | 'forearm' | 'hand'): Vector3 =>
     new Vector3(...(model.skeleton.positions[boneIndex(`${bone}${side}`)] ?? [0, 0, 0]));
   const palm = new Vector3(...(side === 'L' ? model.body.palmL : model.body.palmR));

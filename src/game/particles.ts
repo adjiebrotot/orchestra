@@ -2,7 +2,7 @@ import { AdditiveBlending, BufferAttribute, BufferGeometry, Points, PointsMateri
 import type { Color, Texture } from 'three';
 
 /** The options of a {@link Particles} pool. */
-export interface ParticleOptions {
+interface ParticleOptions {
   /** The largest number of live particles. */
   readonly max: number;
   /** The size of a particle, in meters. */

@@ -44,13 +44,13 @@ declare module 'abcjs' {
 }
 
 /** The result of {@link readScore}: the tune, or `null` with the problems. */
-export interface ScoreRead {
+interface ScoreRead {
   readonly tune: ScoreTune | null;
   readonly problems: Problem[];
 }
 
 /** The result of {@link readLayout}: the layout, or `null` with the problems. */
-export interface LayoutRead {
+interface LayoutRead {
   readonly layout: ScoreLayout | null;
   readonly problems: Problem[];
 }

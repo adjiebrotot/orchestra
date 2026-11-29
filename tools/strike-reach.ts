@@ -128,7 +128,7 @@ export function strikeReach(
  * @param reach The strikes.
  * @returns The text, such as `strikes 98.2% within 5 mm, worst 7.1 mm`, or `no strike` with none.
  */
-export function strikeCell(reach: StrikeReach): string {
+function strikeCell(reach: StrikeReach): string {
   if (reach.strikes === 0) {
     return 'no strike';
   }

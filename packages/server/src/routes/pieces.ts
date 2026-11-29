@@ -59,7 +59,7 @@ interface PieceChange {
  * @param row The row of the piece.
  * @returns The summary.
  */
-export function pieceSummary(row: PieceRow): PieceSummary {
+function pieceSummary(row: PieceRow): PieceSummary {
   return {
     id: row.id,
     title: row.title,
@@ -151,13 +151,13 @@ export async function rateAnswer(
 }
 
 /** The fields of the first revision of a new piece. Its number is 1, and it has no parent. */
-export type FirstRevision = Pick<
+type FirstRevision = Pick<
   typeof revision.$inferInsert,
   'kind' | 'origin' | 'note' | 'midi' | 'scoreText'
 >;
 
 /** The result of {@link insertPiece}: the row of the new piece, or the library limit it would pass. */
-export type InsertResult =
+type InsertResult =
   | { readonly ok: true; readonly row: PieceRow }
   | { readonly ok: false; readonly limit: LibraryLimit };
 

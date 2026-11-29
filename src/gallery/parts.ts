@@ -149,7 +149,7 @@ function boxCorners(box: Bounds): Vec3[] {
 }
 
 /** The ball that a part view shows: the frame of the camera holds it from each direction. */
-export interface PartFrame {
+interface PartFrame {
   /** The middle of the part: the point that the camera looks at. */
   readonly center: Vec3;
   /** The radius of the ball, in meters. */
@@ -179,7 +179,7 @@ export function partFrame(points: readonly Vec3[], margin: number): PartFrame {
 }
 
 /** The camera of a part view. */
-export interface PartCamera {
+interface PartCamera {
   /** The place of the camera, in the axes of the gallery. */
   readonly position: Vec3;
   /** The point that the camera looks at. */

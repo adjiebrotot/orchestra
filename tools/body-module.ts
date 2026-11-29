@@ -56,7 +56,7 @@ const BODY_DIR = join(ROOT, 'src', 'models', 'bodies');
  * body ({@link BODY_FACTS}) in its `.blend`, so its entry in `ANIMALS` leaves them out
  * ({@link AnimalEntry}, {@link settingsOf}).
  */
-export interface AnimalSettings {
+interface AnimalSettings {
   /**
    * The height of the landmark of the scale above the floor in the app, in meters (design 4.4): the
    * shoulder joints of the standing body ({@link standingShoulder}). It sets the scale.
@@ -1097,7 +1097,7 @@ export function eyesOf(glb: Glb): Record<Side, FileEye> | null {
  * @returns The middle of each eye, or `null` for a file with no eyes of the mesh.
  * @throws Error if the file also holds bead eyes, or if a middle is not three finite numbers.
  */
-export function ownEyesOf(glb: Glb): Record<Side, Vector3> | null {
+function ownEyesOf(glb: Glb): Record<Side, Vector3> | null {
   const extras = glb.json.asset?.extras;
   const eyes = extras?.ownEyes;
   if (eyes === undefined) {
@@ -1152,7 +1152,7 @@ function ownEyeFacesOf(glb: Glb): ReadonlySet<number> {
  * @throws Error if the file has no eyes of the mesh, if the angle is not from 0 to 2π, if an axis
  *   is not a unit vector, or if a side has no triangles or a triangle is on two sides.
  */
-export function lidsOf(glb: Glb): FileLids | null {
+function lidsOf(glb: Glb): FileLids | null {
   const extras = glb.json.asset?.extras;
   const lids = extras?.lids;
   if (lids === undefined) {
@@ -1189,7 +1189,7 @@ export function lidsOf(glb: Glb): FileLids | null {
  * @param entry The entry.
  * @returns True when the entry gives the height and the crease angle.
  */
-export function hasBodyFacts(entry: AnimalEntry): entry is AnimalSettings {
+function hasBodyFacts(entry: AnimalEntry): entry is AnimalSettings {
   return 'height' in entry && 'crease' in entry;
 }
 
@@ -1534,7 +1534,7 @@ function component(view: DataView, at: number, type: number): number {
  * @returns The values, `count × components` numbers.
  * @throws Error if the accessor does not exist.
  */
-export function readAccessor(glb: Glb, index: number): Float64Array {
+function readAccessor(glb: Glb, index: number): Float64Array {
   const accessor = glb.json.accessors[index];
   if (!accessor) {
     throw new Error(`The accessor ${index} does not exist.`);
@@ -1613,7 +1613,7 @@ interface NodePose {
  * @param poses The animated values of the nodes of a pose.
  * @returns The world matrix of each node.
  */
-export function worldMatrices(gltf: Gltf, poses: ReadonlyMap<number, NodePose>): Matrix4[] {
+function worldMatrices(gltf: Gltf, poses: ReadonlyMap<number, NodePose>): Matrix4[] {
   const parents = new Map<number, number>();
   for (const [i, node] of gltf.nodes.entries()) {
     for (const child of node.children ?? []) {
@@ -1652,7 +1652,7 @@ interface FirstKeys {
  * @returns The values of each animated node, and the weights of the morph targets.
  * @throws Error if the file has no animation of the name.
  */
-export function firstKeys(glb: Glb, name: string): FirstKeys {
+function firstKeys(glb: Glb, name: string): FirstKeys {
   const animation = glb.json.animations?.find((a) => a.name === name);
   if (!animation) {
     throw new Error(`The file has no animation "${name}".`);
@@ -3371,7 +3371,7 @@ function meshBox(glb: Glb, worlds: readonly Matrix4[], nodes: readonly number[])
  * @returns The facts, in the axes and the units of the body.
  * @throws Error if the file has no skin.
  */
-export function inspectBodyGlb(bytes: Uint8Array, entry: AnimalEntry | null): BodyInspection {
+function inspectBodyGlb(bytes: Uint8Array, entry: AnimalEntry | null): BodyInspection {
   const glb = readGlb(bytes);
   const settings = entry ? settingsOf(glb, entry) : null;
   const gltf = glb.json;
@@ -3699,7 +3699,7 @@ export function bodyUvsPath(out: string): string {
  * @param uvPoints The packed new texture points, or `null` for a body with no color map.
  * @throws Error if the formatter fails.
  */
-export async function writeBodyModule(
+async function writeBodyModule(
   out: string,
   animal: string,
   constant: string,
@@ -3733,7 +3733,7 @@ const HEIGHTS_MODULE = join(ROOT, 'src', 'models', 'body-heights.ts');
  * @param bodies The body of each animal, by the id of the animal.
  * @returns The source text.
  */
-export function bodyHeightsModule(bodies: ReadonlyMap<string, Body>): string {
+function bodyHeightsModule(bodies: ReadonlyMap<string, Body>): string {
   const entries = [...bodies]
     .toSorted(([a], [b]) => (a < b ? -1 : 1))
     .map(

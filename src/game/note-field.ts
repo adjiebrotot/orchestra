@@ -35,7 +35,7 @@ import {
  * The places of the lanes around the podium, in meters (design 2.9). The z axis points from the
  * orchestra to the audience, so the pads stand between the conductor and the camera.
  */
-export const FIELD = {
+const FIELD = {
   /** The distance between the middles of two lanes, with four lanes and with two. */
   laneSpacing: 0.44,
   twoLaneSpacing: 0.6,
@@ -276,7 +276,7 @@ interface Effect {
 }
 
 /** The state of one frame of the field. */
-export interface FieldFrame {
+interface FieldFrame {
   readonly songSec: number;
   /** The song seconds from the seat to the pad. */
   readonly lookAheadSec: number;
@@ -293,7 +293,7 @@ export interface FieldFrame {
 }
 
 /** The places of the pads on the screen, for the touch areas and the texts (design 2.9). */
-export interface PadScreen {
+interface PadScreen {
   /** The x of the middle of each pad, in CSS pixels. */
   readonly xs: readonly number[];
   /** The y of the line of the pads, in CSS pixels. */

@@ -1,7 +1,7 @@
 import { createButton, createElement, setAttribute } from './dom.ts';
 
 /** A list of the tab "Music": the demos, the list "Discover", or the library (design 10.2). */
-export type MusicView = 'demos' | 'discover' | 'library';
+type MusicView = 'demos' | 'discover' | 'library';
 
 /** The lists, in the order of the switch. */
 const MUSIC_VIEWS: readonly MusicView[] = ['demos', 'discover', 'library'];

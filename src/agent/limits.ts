@@ -49,7 +49,7 @@ const PER_WINDOW: Readonly<Record<CallKind, number>> = {
 export const NO_CALLS: CallWindow = { startMs: 0, counts: { call: 0, load: 0, write: 0 } };
 
 /** The result of {@link allowCall}. */
-export interface CallCount {
+interface CallCount {
   /** The window with the call, or the old window when the call goes over a limit. */
   readonly window: CallWindow;
   /** The wait until the next window in whole seconds, or `null` when the call can run. */

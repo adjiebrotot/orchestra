@@ -29,7 +29,7 @@ export function midiUrlProblem(
 }
 
 /** The functions and the limits of a load of a MIDI file. */
-export interface MidiFetch {
+interface MidiFetch {
   /** Removes a gzip layer: `plainBytes()` of `audio/plain-bytes.ts` (design 7.2). */
   readonly plainBytes: (buffer: ArrayBuffer) => Promise<ArrayBuffer>;
   /** The largest file, in bytes (design 3.3). */

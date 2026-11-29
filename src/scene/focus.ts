@@ -135,7 +135,7 @@ export function focusOf(
  * close shot sharp, and with a shallow depth of field the eye nearer to the camera
  * (`camera-technique.md`).
  */
-export const EYE_FOCUS = {
+const EYE_FOCUS = {
   /**
    * An eye shows when the front of the head turns at most about 100° away from the camera: the
    * cosine between the front of the head and the line from the eye to the camera is at least this
@@ -151,7 +151,7 @@ export const EYE_FOCUS = {
 } as const;
 
 /** The middles of the eyes and of the head of a posed hero, in world axes. */
-export interface HeroHead {
+interface HeroHead {
   /** The middle of the left eye. */
   readonly eyeL: Vec3;
   /** The middle of the right eye. */

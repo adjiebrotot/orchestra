@@ -9,7 +9,7 @@ import type { Steps } from '../score/steps.ts';
 import type { Score } from '../score/types.ts';
 
 /** The species and the support that a role of the test page gives to the player of a score. */
-export interface SoloCast {
+interface SoloCast {
   readonly species: SpeciesId;
   readonly support: Support;
 }

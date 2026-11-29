@@ -97,7 +97,7 @@ const GLOW_SPREAD = 7;
 const FLARE_DECAY_SEC = 0.14;
 
 /** The state of the page that one frame of the note lights shows. */
-export interface NoteLightsFrame {
+interface NoteLightsFrame {
   /** The score of the piece. */
   readonly score: Score;
   /** The name of each seat, as in the seat list, for example "Violins 1". */

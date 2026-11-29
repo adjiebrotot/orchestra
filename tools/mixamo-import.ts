@@ -41,7 +41,7 @@ const USAGE = 'Usage: pnpm mixamo-import <file.fbx|file.glb> --out <dir>';
  * @param path The absolute path.
  * @returns True when git ignores the path.
  */
-export function outsideGit(path: string): boolean {
+function outsideGit(path: string): boolean {
   const inside = relative(ROOT, path);
   if (inside.startsWith('..') || resolve(ROOT, inside) !== path) {
     return true;
@@ -59,7 +59,7 @@ export function outsideGit(path: string): boolean {
  * @param onLine The reader of each log line, which prints the line by default.
  * @returns A promise that ends when Blender ends.
  */
-export function runBlenderScript(
+function runBlenderScript(
   script: string,
   args: readonly string[],
   onLine: (line: string) => void = (line) => {
@@ -205,7 +205,7 @@ async function main(): Promise<void> {
  * @param dir The output folder, which git must ignore.
  * @returns The path of `<dir>/<name>.glb`.
  */
-export async function importMixamo(source: string, dir: string): Promise<string> {
+async function importMixamo(source: string, dir: string): Promise<string> {
   mkdirSync(dir, { recursive: true });
   const out = join(dir, `${basename(source, extname(source))}.glb`);
   await runBlenderScript(SCRIPT, [source, out]);

@@ -11,7 +11,7 @@ export type TextCheck =
   | { readonly ok: false; readonly problems: readonly Problem[] };
 
 /** The code of a failure of the AI service. */
-export type ServiceFailure = 'bad-key' | 'rate' | 'service';
+type ServiceFailure = 'bad-key' | 'rate' | 'service';
 
 /** The end of an AI task. */
 export type TaskOutcome =
@@ -51,7 +51,7 @@ export interface TaskUsage {
 }
 
 /** The inputs of an AI task. */
-export interface ScoreTask {
+interface ScoreTask {
   /** The model. */
   readonly model: LanguageModel;
   /** The first user message: a new score or a change. */
@@ -74,7 +74,7 @@ const CALL_RETRIES = 1;
  * @param text The text so far.
  * @returns The number of bars.
  */
-export function writtenBars(text: string): number {
+function writtenBars(text: string): number {
   const id = /^V:(\w+)/mu.exec(text)?.[1];
   if (!id) {
     return 0;
@@ -96,7 +96,7 @@ export function writtenBars(text: string): number {
  * @param error The error of the call.
  * @returns The code.
  */
-export function failureCode(error: Error): ServiceFailure {
+function failureCode(error: Error): ServiceFailure {
   let current: unknown = error;
   for (let depth = 0; depth < 4 && current instanceof Error; depth++) {
     const status = 'statusCode' in current ? Number(current.statusCode) : Number.NaN;

@@ -16,7 +16,7 @@ const SEARCH_DELAY_MS = 250;
 type DiscoverState = 'idle' | 'loading' | 'ready' | 'failed';
 
 /** The actions of the list "Discover", which the library panel gives. */
-export interface DiscoverActions {
+interface DiscoverActions {
   /**
    * Plays a piece on the stage.
    *

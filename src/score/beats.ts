@@ -132,7 +132,7 @@ const PULSE_TEMPO = 120;
  * ({@link fittedPattern}). `meter` gives the beats of the meter ({@link meterPattern}) at the tempo
  * of the downbeat, which the game reads (design 2.9).
  */
-export type BeatRule = 'conducted' | 'meter';
+type BeatRule = 'conducted' | 'meter';
 
 /**
  * Builds the beats of a file from its time signatures and its tempo map (design 5.4). The first

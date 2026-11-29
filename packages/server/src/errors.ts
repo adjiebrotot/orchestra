@@ -4,7 +4,7 @@ import type { ContentfulStatusCode } from 'hono/utils/http-status';
 import type { ApiError, ErrorCode } from '../../../src/library/api.ts';
 
 /** The fields of an error that give a detail of the request: the reason of a file, or problems. */
-export type ErrorDetail = Pick<ApiError['error'], 'fileError' | 'problems'>;
+type ErrorDetail = Pick<ApiError['error'], 'fileError' | 'problems'>;
 
 /**
  * Makes the answer of an error (design 10.6). The page shows its own text for each code, so the

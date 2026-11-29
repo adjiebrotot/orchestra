@@ -4,7 +4,7 @@ import { ApiFailure, getPiece, getScore, pieceMidi } from './client.ts';
 import { LIBRARY_TEXTS } from './texts.ts';
 
 /** A piece of a link with its MIDI bytes. */
-export interface LinkedPiece {
+interface LinkedPiece {
   /** The facts of the piece for its reader. */
   readonly detail: PieceDetail;
   /** The MIDI bytes of the head. */
@@ -12,7 +12,7 @@ export interface LinkedPiece {
 }
 
 /** A link that opens no piece: its message (design 10.2). */
-export interface LinkFailure {
+interface LinkFailure {
   /** True when no piece is at the link for this user (404). False when the server gave no answer. */
   readonly missing: boolean;
   /** The text of the message. */

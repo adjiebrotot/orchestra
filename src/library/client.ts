@@ -28,7 +28,7 @@ import type {
 const API_ROOT = '/api';
 
 /** The code of a failed request: the code of the error answer, or `network` with no answer. */
-export type FailureCode = ErrorCode | 'network';
+type FailureCode = ErrorCode | 'network';
 
 /** A request that did not succeed (design 10.6). The page shows its own text for each code. */
 export class ApiFailure extends Error {

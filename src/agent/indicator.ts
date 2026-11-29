@@ -67,7 +67,7 @@ export function saveQuestion(title: string): string {
 }
 
 /** The content of a dialog that asks the user (design 12.5). */
-export interface Question {
+interface Question {
   /** The class of the dialog, which also starts the id of its heading. */
   readonly className: string;
   readonly heading: string;

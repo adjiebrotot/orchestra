@@ -2,7 +2,7 @@ import { demoHash, fileFromHash, isDemoId } from './demos.ts';
 import type { StageFile } from './demos.ts';
 
 /** The path of the link of a piece of a library: `/m/<id>` (design 10.3). */
-export const PIECE_PATH = '/m/';
+const PIECE_PATH = '/m/';
 
 /** The hash that opens the drawer at "Library" (design 10.2). */
 export const LIBRARY_HASH = '#library';
@@ -11,13 +11,13 @@ export const LIBRARY_HASH = '#library';
 export const SIGN_IN_ERROR_HASH = '#sign-in-error';
 
 /** What the address of the page opens: a piece of a library, or a demo (design 10.3). */
-export type LinkTarget = { readonly piece: string } | { readonly file: StageFile };
+type LinkTarget = { readonly piece: string } | { readonly file: StageFile };
 
 /**
  * What the stage shows, for the address of the page: a piece of a library, a demo or
  * `perf-60.mid`, or a file of the device (`null`).
  */
-export type ShownLink = { readonly piece: string } | { readonly file: StageFile | null };
+type ShownLink = { readonly piece: string } | { readonly file: StageFile | null };
 
 /**
  * Reads the address of the page at the start and at `popstate` (design 10.3). A path `/m/<id>`

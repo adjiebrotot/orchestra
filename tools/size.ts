@@ -133,7 +133,7 @@ export function defaultDemoFile(
  * @returns The file paths, relative to the output directory.
  * @throws Error if the demo is not a valid file.
  */
-export function castBodyFiles(manifest: Manifest, demo: Uint8Array): string[] {
+function castBodyFiles(manifest: Manifest, demo: Uint8Array): string[] {
   const result = buildScore(isGzip(demo) ? gunzipSync(demo) : demo, 'auto');
   if (!result.ok) {
     throw new Error(`The default demo ${DEFAULT_DEMO} is not valid: ${result.error}.`);

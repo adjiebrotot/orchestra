@@ -13,7 +13,7 @@ const RING_RADIUS = 8;
 const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
 
 /** The actions of the buttons of the end card. */
-export interface EndCardActions {
+interface EndCardActions {
   /** A click on "Play again". */
   readonly onPlayAgain: () => void;
   /** A click on "Next: {title}". */

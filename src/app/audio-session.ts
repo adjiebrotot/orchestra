@@ -52,7 +52,7 @@ export async function warmAudioOutput(host: MediaDevicesHost): Promise<void> {
 }
 
 /** A started player, with the test of a replaced load. */
-export interface StartedPlayer {
+interface StartedPlayer {
   /** The player of the page. */
   readonly player: WorkletPlayer;
   /**

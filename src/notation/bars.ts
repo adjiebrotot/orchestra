@@ -204,7 +204,7 @@ function headerVoiceIds(lines: readonly TextLine[]): string[] {
 }
 
 /** The result of {@link scoreLines}: the systems and the problems of the layout. */
-export interface LinesRead {
+interface LinesRead {
   readonly systems: ScoreSystem[];
   readonly problems: Problem[];
 }

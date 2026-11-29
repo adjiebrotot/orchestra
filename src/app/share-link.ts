@@ -8,7 +8,7 @@ const LINK_COPIED_TEXT = 'The link is copied.';
 const LINK_FAILED_TEXT = 'The link did not copy. Copy it from the address bar.';
 
 /** The result of a click on "Copy link". */
-export type ShareResult = 'shared' | 'copied' | 'cancelled' | 'failed';
+type ShareResult = 'shared' | 'copied' | 'cancelled' | 'failed';
 
 /**
  * Gives the link of the page to the user (design 2.2): the share sheet of the system on a touch
