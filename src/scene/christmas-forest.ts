@@ -49,6 +49,12 @@ export const FOREST = {
    */
   luminarias: { gap: 0.9, spacing: 1.15 },
   /**
+   * The path of trodden snow from the front of the stage toward the audience, with a row of paper
+   * lanterns at each side: its width in meters, its length as a part of `u`, the spacing of its
+   * lanterns in meters, and the sway of its middle in meters.
+   */
+  path: { width: 2.3, length: 1.15, spacing: 1.3, sway: 0.5 },
+  /**
    * The young lit pines near the stage: their number, their distance from the stage edge, and
    * their height, in meters, and the share that wears colored bulbs.
    */
@@ -282,6 +288,35 @@ function normalOf(a: Vec3, b: Vec3, c: Vec3): Vec3 {
  */
 function mix(a: Rgb, b: Rgb, t: number): Rgb {
   return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
+}
+
+/**
+ * Gives the x of the middle of the path in front of the stage at a depth: a soft sway.
+ *
+ * @param z The z, in meters.
+ * @returns The x, in meters.
+ */
+function pathX(z: number): number {
+  return FOREST.path.sway * Math.sin(z * 0.35);
+}
+
+/**
+ * Gives the share of the trodden path at a point of the snow: 1 on the path in front of the
+ * stage, 0 off it, with soft edges.
+ *
+ * @param x The x, in meters.
+ * @param z The z, in meters.
+ * @param stageSide The stage side `S`, in meters.
+ * @param unit The forest unit.
+ * @returns The share.
+ */
+function pathShare(x: number, z: number, stageSide: number, unit: number): number {
+  const half = FOREST.path.width / 2;
+  const off = Math.abs(x - pathX(z));
+  const across = Math.min(1, Math.max(0, (half + 0.3 - off) / 0.7));
+  const start = Math.min(1, Math.max(0, z - stageSide / 2));
+  const end = Math.min(1, Math.max(0, stageSide / 2 + FOREST.path.length * unit + 1 - z));
+  return across * start * end;
 }
 
 /**
@@ -1000,11 +1035,12 @@ function stringLights(posts: readonly Lantern[]): Strings {
  * {@link groundHeight}, and a baked light of the sky, the stage, the great tree, and the
  * lanterns.
  *
+ * @param stageSide The stage side `S`, in meters.
  * @param unit The forest unit.
  * @param bake The lights of the bake.
  * @returns The geometry, with an index and smooth colors.
  */
-function groundGeometry(unit: number, bake: Bake): BufferGeometry {
+function groundGeometry(stageSide: number, unit: number, bake: Bake): BufferGeometry {
   const rings = 56;
   const segments = 128;
   const radius = FOREST.groundRadius * unit;
@@ -1029,10 +1065,12 @@ function groundGeometry(unit: number, bake: Bake): BufferGeometry {
       const snow = FOREST_COLORS.snow;
       // A little blue in the hollows, as the sky light in deep snow.
       const hollow = Math.max(0, -nx * 0.3 - nz * 0.2);
+      // The trodden snow of the path is a little darker and bluer.
+      const trodden = 1 - 0.3 * pathShare(x, z, stageSide, unit);
       positions.push(x, y, z);
       colors.push(
-        snow[0] * light[0] * (1 - hollow * 0.3),
-        snow[1] * light[1],
+        snow[0] * light[0] * (1 - hollow * 0.3) * trodden * trodden,
+        snow[1] * light[1] * trodden,
         snow[2] * light[2] * (1 + hollow * 0.2),
       );
     }
@@ -1474,7 +1512,7 @@ function stageEdge(stageSide: number, angle: number): number {
 
 /**
  * Places the paper lanterns on the snow: a ring around the stage at a fixed gap from its edge,
- * with round corners.
+ * with round corners, and the two rows of the path in front of the stage.
  *
  * @param stageSide The stage side `S`, in meters.
  * @param unit The forest unit.
@@ -1515,6 +1553,14 @@ function placeLuminarias(stageSide: number, unit: number): Vec3[] {
       t -= side + arc;
     }
     out.push([x, groundHeight(x, z, unit), z]);
+  }
+  // The two rows of the path in front of the stage.
+  const { width, length: reach, spacing: step } = FOREST.path;
+  for (let z = half + gap + step; z < half + reach * unit; z += step) {
+    for (const side of [-1, 1]) {
+      const x = pathX(z) + (side * width) / 2;
+      out.push([x, groundHeight(x, z, unit), z]);
+    }
   }
   return out;
 }
@@ -1748,7 +1794,7 @@ export function createChristmasForest(stageSide: number, tier: QualityTier): Gro
   forest.renderOrder = -10;
 
   const ground = new Mesh(
-    groundGeometry(unit, world),
+    groundGeometry(stageSide, unit, world),
     bakedMaterial(NEAR_VERTEX, GROUND_FRAGMENT, false),
   );
   ground.name = 'ground';

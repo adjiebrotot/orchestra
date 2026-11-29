@@ -1517,8 +1517,8 @@ switch, so playback and seat state stay intact.
   clearing in a pine forest at blue hour surrounds the stage. A great lit Christmas tree stands
   close behind the stage, with garlands of warm fairy lights, glass ornaments, gifts at its foot,
   and a star with rays. Lantern posts with strings of colored bulbs ring the clearing, paper
-  lanterns ring the stage on the snow, young lit pines and two snowmen stand near the stage, and
-  a hill of pines rises behind it. Reason: the wide shots look down at the stage, so the top of
+  lanterns ring the stage on the snow and line a path of trodden snow in front of it, young lit
+  pines and two snowmen stand near the stage, and a hill of pines rises behind it. Reason: the wide shots look down at the stage, so the top of
   their frame is below the horizon, and they see only a band of a few meters of snow around the
   stage and the slope behind it. The sky, the far mountains, and a far band of pines draw at the
   far plane, and the near parts keep the far plane as their largest depth, so the far plane cuts
