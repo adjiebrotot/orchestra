@@ -1,4 +1,4 @@
-import { playWithSilentSwitch, warmAudioOutput } from '../app/audio-session.ts';
+import { startPlayer, warmAudioOutput } from '../app/audio-session.ts';
 import { DEFAULT_VOLUME, volumeGain } from '../app/bar-rules.ts';
 import { DEFAULT_DEMO, DEMO_IDS, DEMOS, demoUrl, isDemoId } from '../app/demos.ts';
 import type { DemoId } from '../app/demos.ts';
@@ -204,6 +204,8 @@ export class GameApp {
     : 0;
   readonly #audioOutput: Promise<void>;
   #player: WorkletPlayer | null = null;
+  /** Tells if a load failed because a later load replaced it (design 6.8). */
+  #replaced: (error: Error) => boolean = () => false;
   #audioStarted = false;
   #piece: GamePiece | null = null;
   #pieceId: DemoId;
@@ -819,7 +821,7 @@ export class GameApp {
         }
       })
       .catch((error: Error) => {
-        if (error.name !== 'LoadReplacedError') {
+        if (!this.#replaced(error)) {
           console.error(error);
           piece.samples = 'failed';
         }
@@ -831,20 +833,13 @@ export class GameApp {
    * samples of the current piece.
    */
   async #startAudio(): Promise<void> {
-    const { WorkletPlayer } = await import('../audio/player.ts');
-    await this.#audioOutput;
-    const baseUrl = new URL(import.meta.env.BASE_URL, window.location.href);
-    playWithSilentSwitch(navigator);
-    const player = new WorkletPlayer(
-      baseUrl,
-      (error) => {
-        console.error(error);
-        if (this.#phase === 'play') {
-          this.#pause();
-        }
-      },
-      this.#mix,
-    );
+    const { player, replaced } = await startPlayer(this.#audioOutput, this.#mix, (error) => {
+      console.error(error);
+      if (this.#phase === 'play') {
+        this.#pause();
+      }
+    });
+    this.#replaced = replaced;
     player.setRate(RATE);
     player.setVolume(volumeGain(DEFAULT_VOLUME, false));
     this.#player = player;

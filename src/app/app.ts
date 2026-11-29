@@ -30,7 +30,7 @@ import { Ui } from '../ui/ui.ts';
 import { ACCOUNTS } from './accounts.ts';
 import { agentTools } from './agent-controls.ts';
 import type { AgentControls, OpenFailure, StageState } from './agent-controls.ts';
-import { playWithSilentSwitch, warmAudioOutput } from './audio-session.ts';
+import { startPlayer, warmAudioOutput } from './audio-session.ts';
 import { DEFAULT_SPEED, DEFAULT_VOLUME, uiShown, volumeGain } from './bar-rules.ts';
 import { motionEvent, nextMode } from './camera-mode.ts';
 import type { CameraEvent, CameraMode } from './camera-mode.ts';
@@ -2478,28 +2478,18 @@ export class App {
    * piece before the first click.
    */
   async #startAudio(): Promise<void> {
-    const { LoadReplacedError, WorkletPlayer } = await import('../audio/player.ts');
-    // With the audio service started, the `AudioContext` does not block the main thread.
-    await this.#audioOutput;
-    const baseUrl = new URL(import.meta.env.BASE_URL, window.location.href);
-    // On iOS, the music plays with the silent switch on (design 2.4).
-    playWithSilentSwitch(navigator);
     // A failure during play pauses the transport, so that the animals do not play with no sound.
     // The next load starts a new engine (design 6.8).
-    const player = new WorkletPlayer(
-      baseUrl,
-      (error) => {
-        if (this.#piece) {
-          this.#fail(this.#piece, error, 'play');
-        }
-      },
-      this.#mix,
-    );
+    const { player, replaced } = await startPlayer(this.#audioOutput, this.#mix, (error) => {
+      if (this.#piece) {
+        this.#fail(this.#piece, error, 'play');
+      }
+    });
     player.setRate(this.#speed);
     player.setVolume(volumeGain(this.#volume, this.#muted));
     this.#audio = {
       player,
-      replaced: (error) => error instanceof LoadReplacedError,
+      replaced,
       resume: () => {
         // A rejected resume needs no report here: the play after the load resumes again, and
         // `play()` gives a rejection to the error function (design 6.8).

@@ -1,3 +1,6 @@
+import type { MixName } from '../audio/output-chain.ts';
+import type { WorkletPlayer } from '../audio/player.ts';
+
 /** The audio session of Safari (the Audio Session API): its type sets how the page plays sound. */
 interface AudioSessionLike {
   type: string;
@@ -46,6 +49,41 @@ export async function warmAudioOutput(host: MediaDevicesHost): Promise<void> {
     return;
   }
   await host.mediaDevices.enumerateDevices().catch(() => undefined);
+}
+
+/** A started player, with the test of a replaced load. */
+export interface StartedPlayer {
+  /** The player of the page. */
+  readonly player: WorkletPlayer;
+  /**
+   * Tells if a load failed because a later load replaced it (design 6.8). The page ignores such
+   * a failure.
+   */
+  readonly replaced: (error: Error) => boolean;
+}
+
+/**
+ * Loads the audio module after the first frame of the scene (design 6.3, 7.2), waits for the
+ * audio output service, sets the session for the silent switch of iOS (design 2.4), and creates
+ * the player. The app and the game share it.
+ *
+ * @param output The warm-up of the audio output ({@link warmAudioOutput}).
+ * @param mix The mix of the page.
+ * @param onError Gets a failure during play.
+ * @returns The player and the test of a replaced load.
+ */
+export async function startPlayer(
+  output: Promise<void>,
+  mix: MixName,
+  onError: (error: Error) => void,
+): Promise<StartedPlayer> {
+  const { LoadReplacedError, WorkletPlayer } = await import('../audio/player.ts');
+  // With the audio service started, the `AudioContext` does not block the main thread.
+  await output;
+  const baseUrl = new URL(import.meta.env.BASE_URL, window.location.href);
+  playWithSilentSwitch(navigator);
+  const player = new WorkletPlayer(baseUrl, onError, mix);
+  return { player, replaced: (error) => error instanceof LoadReplacedError };
 }
 
 declare global {
