@@ -343,7 +343,7 @@ export interface PlayArgs {
    * on one tier (design 2.6).
    */
   readonly quality: PlayQuality | null;
-  /** The venue around the stage of `--scene`, such as `christmas-forest` (design 4.5). */
+  /** The venue around the stage of `--scene`, such as `christmas-town` (design 4.5). */
   readonly scene: SceneId;
 }
 
@@ -707,7 +707,7 @@ export function playParts(args: PlayArgs): PlayArgs[] {
 
 /**
  * Reads the command line of the mode `play`:
- * `play <dir> [--demo <id> | --midi <path>] [--time <s>... | --strip <from>:<step>:<count>] [--camera <name>|<dx>,<dy>,<wheel>|<JSON>]... [--camera-file <json>] [--cinematic] [--shot <seat|species>] [--at <seat|species> [--azimuth <deg>]... [--zoom <z>] [--elevation <deg>]] [--url <url>] [--base <ref>] [--set <changes>]... [--size <w>x<h>] [--pause] [--quality <tier>] [--scene <id>]`. `--scene` opens the page with a venue, such as `christmas-forest`.
+ * `play <dir> [--demo <id> | --midi <path>] [--time <s>... | --strip <from>:<step>:<count>] [--camera <name>|<dx>,<dy>,<wheel>|<JSON>]... [--camera-file <json>] [--cinematic] [--shot <seat|species>] [--at <seat|species> [--azimuth <deg>]... [--zoom <z>] [--elevation <deg>]] [--url <url>] [--base <ref>] [--set <changes>]... [--size <w>x<h>] [--pause] [--quality <tier>] [--scene <id>]`. `--scene` opens the page with a venue, such as `christmas-town`.
  * `--pause` pauses the play at the time of the frame, so that the frame shows the rest pose
  * ({@link pauseFrame}). `--quality` pins the setting "Quality" at `high`, `medium`, or `low`
  * ({@link pinQuality}), because the automatic tier can drop during a slow capture.
