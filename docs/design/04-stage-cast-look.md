@@ -1525,7 +1525,9 @@ switch, so playback and seat state stay intact.
   edges of the square.
   - **Houses.** The houses follow the old towns of Stockholm, Tallinn, Lübeck, Ribe, and Ystad.
     Each row takes four kinds in turn from a shuffled bag, so that no two neighbors have one kind.
-    A Hanseatic house has a stepped gable, and some are of brick with white blind niches. A
+    A row takes as many houses as `HOUSES.meanWidth` needs and scales their widths to fill it.
+    A Hanseatic house has a stepped gable, and every second one is of brick with white blind
+    niches. A
     baroque house has a curved gable with scrolls and a pediment. A half-timbered house has
     jettied floors and crossed gable ends. A house with its eave to the square has a steep roof
     with dormers. The floors and the gables differ, so the skyline is uneven.
@@ -1548,9 +1550,9 @@ switch, so playback and seat state stay intact.
   - **Surfaces.** Each vertex of a building holds a kind of surface (`SURFACES` of
     `scene/christmas-town-mesh.ts`), and the shader of the buildings draws the pattern of the kind
     in world space: a mottle and low grime on plaster, joints on stone and brick, lines on boards,
-    and rows of clay tiles under snow with a few bare patches on the roofs. Each pattern fades to
-    its mean far from the camera, so it does not shimmer. A roof holds the light alone in its
-    colors, as the ground does, and the shader gives the tiles and the snow.
+    and rows of clay tiles under snow with a few patches of thin snow on the roofs. Each pattern
+    fades to its mean far from the camera, so it does not shimmer. A roof holds the light alone in
+    its colors, as the ground does, and the shader gives the tiles and the snow.
   - **Far plane.** The sky, the far mountains, and a far band of pines draw at the far plane,
     and the near parts keep the far plane as their largest depth, so the far plane cuts no part.
   - **Light.** The light of the venue is a bake in the vertex colors: the twilight sky, and a
