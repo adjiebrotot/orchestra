@@ -1,6 +1,6 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { SURFACES, addBall, mix } from './christmas-town-mesh.ts';
+import { SURFACES, addBall, lightAt, mix, normalOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
 
 /**
@@ -130,14 +130,27 @@ export function grid(
     const high = s[k] + (r[k] - s[k]) * a;
     return low + (high - low) * b;
   };
-  const point = (i: number, j: number): Vec3 => [
-    lerp(0, i / nu, j / nv),
-    lerp(1, i / nu, j / nv),
-    lerp(2, i / nu, j / nv),
-  ];
+  // The quad is flat, so the bake reads the light of each corner of the cells one time.
+  const n = normalOf(p, q, r);
+  const points: Vec3[] = [];
+  const colors: Rgb[] = [];
+  for (let i = 0; i <= nu; i++) {
+    for (let j = 0; j <= nv; j++) {
+      const at: Vec3 = [lerp(0, i / nu, j / nv), lerp(1, i / nu, j / nv), lerp(2, i / nu, j / nv)];
+      const light = lightAt(bake, at, n);
+      points.push(at);
+      colors.push([color[0] * light[0], color[1] * light[1], color[2] * light[2]]);
+    }
+  }
+  const index = (i: number, j: number): number => i * (nv + 1) + j;
   for (let i = 0; i < nu; i++) {
     for (let j = 0; j < nv; j++) {
-      quad(list, bake, point(i, j), point(i + 1, j), point(i + 1, j + 1), point(i, j + 1), color);
+      const a = index(i, j);
+      const b = index(i + 1, j);
+      const c = index(i + 1, j + 1);
+      const e = index(i, j + 1);
+      list.addColors(points[a]!, points[b]!, points[c]!, colors[a]!, colors[b]!, colors[c]!);
+      list.addColors(points[a]!, points[c]!, points[e]!, colors[a]!, colors[c]!, colors[e]!);
     }
   }
 }
