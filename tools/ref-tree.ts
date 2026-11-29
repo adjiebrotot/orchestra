@@ -1180,8 +1180,20 @@ export function overlayTree(dir: string, paths: readonly string[]): void {
 }
 
 /**
+ * The paths of a commit that no build of the site reads, as exclusions of `git archive`: the
+ * reference sheets, the source meshes of the Tripo bodies, and the Blender files. They hold about
+ * 50 MB of the about 225 MB of the tree, so a base build writes less.
+ */
+const BUILD_EXCLUDES: readonly string[] = [
+  ':(exclude)docs/reference',
+  ':(exclude)assets/models/*/tripo-p2',
+  ':(exclude)*.blend',
+];
+
+/**
  * Builds the site of a commit in a temporary folder, and gives the folder to a function. The
- * folder gets the whole tree of the commit and a link to the `node_modules` of the repository.
+ * folder gets the tree of the commit with no {@link BUILD_EXCLUDES}, and a link to the
+ * `node_modules` of the repository.
  * The paths of `overlay` come from the working tree in place of the commit, such as the gallery
  * page of a tool that needs the camera code of the working tree. They go in before the link
  * ({@link overlayTree}). Then `pnpm build` writes `dist/` there. The folder goes away at the end, also after a failure or a stop.
@@ -1201,8 +1213,8 @@ export function withRefBuild<T>(
   overlay: readonly string[] = [],
 ): Promise<T> {
   const options: RefTreeOptions = parent
-    ? { parent, prefix: 'ref-build-' }
-    : { prefix: 'ref-build-' };
+    ? { parent, prefix: 'ref-build-', paths: BUILD_EXCLUDES }
+    : { prefix: 'ref-build-', paths: BUILD_EXCLUDES };
   return withRefTree(
     ref,
     async (dir) => {
