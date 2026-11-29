@@ -144,6 +144,14 @@ export interface HazeFrame {
   readonly light: Vec3;
   /** The height of the hall floor, in meters. */
   readonly floorY: number;
+  /** The linear color of the haze of the venue, or {@link ROOM_HAZE}.color by default. */
+  readonly color?: readonly [number, number, number];
+  /** The density of the haze for each stage side, or {@link ROOM_HAZE}.density by default. */
+  readonly density?: number;
+  /** The forward scatter factor, or {@link ROOM_HAZE}.forward by default. */
+  readonly forward?: number;
+  /** The share of the haze that clears on upward sky rays, from 0 to 1. The default is 0. */
+  readonly skyFade?: number;
 }
 
 /**
@@ -1008,10 +1016,21 @@ export class PostPipeline {
         .sub(camera.position)
         .normalize();
     }
+    const color = uniforms['uHazeColor']?.value;
+    if (color instanceof Vector3) {
+      const [r, g, b] = haze.color ?? ROOM_HAZE.color;
+      color.set(r, g, b);
+    }
     const values = uniforms['uHaze']?.value;
     if (values instanceof Vector4) {
-      values.set(haze.start, ROOM_HAZE.density / haze.stageSide, ROOM_HAZE.forward, haze.floorY);
+      values.set(
+        haze.start,
+        (haze.density ?? ROOM_HAZE.density) / haze.stageSide,
+        haze.forward ?? ROOM_HAZE.forward,
+        haze.floorY,
+      );
     }
+    setUniform(uniforms, 'uHazeSkyFade', haze.skyFade ?? 0);
   }
 
   #setFocus(
@@ -1177,6 +1196,7 @@ function createFinal(tier: QualityTier): ShaderMaterial {
       uHazeLight: { value: new Vector3(0, 1, 0) },
       uHazeColor: { value: new Vector3(...ROOM_HAZE.color) },
       uHaze: { value: new Vector4() },
+      uHazeSkyFade: { value: 0 },
       ...gradeUniforms(),
       uVignette: { value: look.vignette },
       uAspect: { value: 1 },

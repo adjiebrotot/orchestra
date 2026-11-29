@@ -37,6 +37,7 @@ import { SHOT_LOOK } from './shot-light.ts';
 import { SOLO_LIGHT } from './solo-light.ts';
 import { STAGE_BAKE } from './stage-bake.ts';
 import { SIDE_GLOW, STAGE_FINISH, STAGE_SHADOW } from './stage.ts';
+import { CHRISTMAS_LOOK, ISLAND_LOOK } from './venue.ts';
 
 /**
  * The roots of the look paths: each exported light, pool, color, grade, tone, finish, haze, lens,
@@ -50,6 +51,7 @@ const LOOK_ROOTS = {
   BEAM_LOOK,
   CAMERA_DRIFT,
   CAPTURE,
+  CHRISTMAS_LOOK,
   CONDUCTOR_LIGHT,
   CONTACT_SHADE,
   ENVIRONMENT,
@@ -70,6 +72,7 @@ const LOOK_ROOTS = {
   HALL_FLOOR,
   HALL_LIGHT,
   INSTRUMENT_COLORS,
+  ISLAND_LOOK,
   KEY_LIGHT,
   KEY_PLACE,
   LENS,

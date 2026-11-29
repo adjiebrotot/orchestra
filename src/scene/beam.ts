@@ -504,11 +504,19 @@ export function insideHaze(
   return Math.hypot(x, z) < hazeRadius(stageSide, y);
 }
 
+/** The color and relative strength of the visible overhead beam of a venue (design 4.5). */
+export interface BeamPalette {
+  /** The sRGB color of the scattered haze and dust motes. */
+  readonly color: string;
+  /** The factor on {@link BEAM_LOOK}.strength, from 0 to 1 or above. */
+  readonly strengthScale: number;
+}
+
 /** The uniforms of the cone, the fades, and the depth that the beam and the motes share. */
-function coneUniforms(stageSide: number) {
+function coneUniforms(stageSide: number, color: string = BEAM_LOOK.color) {
   const { low, high, top, topFade, margin } = BEAM_LOOK.items;
   return {
-    uColor: { value: new Color(BEAM_LOOK.color) },
+    uColor: { value: new Color(color) },
     uHeight: { value: BEAM_LOOK.tip * stageSide },
     uTopRadius: { value: BEAM_LOOK.tipRadius * stageSide },
     uCore: { value: BEAM_LOOK.core },
@@ -558,9 +566,10 @@ function noiseTexture(): Data3DTexture {
  *
  * @param stageSide The stage side `S`, in meters.
  * @param count The number of motes.
+ * @param color The sRGB color of the motes.
  * @returns The points.
  */
-function createMotes(stageSide: number, count: number): Points {
+function createMotes(stageSide: number, count: number, color: string): Points {
   const seeds = new Float32Array(count * 4);
   for (let i = 0; i < seeds.length; i++) {
     seeds[i] = plankHash(i, 9173);
@@ -573,7 +582,7 @@ function createMotes(stageSide: number, count: number): Points {
     vertexShader: MOTE_VERTEX,
     fragmentShader: MOTE_FRAGMENT,
     uniforms: {
-      ...coneUniforms(stageSide),
+      ...coneUniforms(stageSide, color),
       uTime: { value: 0 },
       uSize: { value: BEAM_LOOK.moteSize },
       uPixels: { value: 900 },
@@ -596,13 +605,15 @@ function createMotes(stageSide: number, count: number): Points {
  * @param stageSide The stage side `S`, in meters.
  * @param tier The quality tier. It sets the noise samples and the number of motes
  *   ({@link setBeamTier}).
+ * @param palette The color and strength scale of the venue.
  * @returns A group with a group of the cone and the motes for each rim light. With no rim light,
  *   the group is empty, and the depth pass of the frame still gives the room haze its depth.
  */
-export function createBeam(stageSide: number, tier: QualityTier): Group {
+export function createBeam(stageSide: number, tier: QualityTier, palette?: BeamPalette): Group {
+  const color = palette?.color ?? BEAM_LOOK.color;
   const group = new Group();
   for (const _ of rimLightXs(stageSide)) {
-    group.add(createHaze(stageSide, tier));
+    group.add(createHaze(stageSide, tier, color));
   }
   return group;
 }
@@ -613,15 +624,16 @@ export function createBeam(stageSide: number, tier: QualityTier): Group {
  *
  * @param stageSide The stage side `S`, in meters.
  * @param tier The quality tier.
+ * @param color The sRGB color of the haze and motes.
  * @returns A group with the cone and the motes.
  */
-function createHaze(stageSide: number, tier: QualityTier): Group {
+function createHaze(stageSide: number, tier: QualityTier, color: string): Group {
   const geometry = new LatheGeometry(
     hazeProfile(stageSide).map(([radius, y]) => new Vector2(radius, y)),
     48,
   );
   const uniforms = {
-    ...coneUniforms(stageSide),
+    ...coneUniforms(stageSide, color),
     uStrength: { value: BEAM_LOOK.strength / stageSide },
     uInside: { value: 0 },
     uBottom: { value: BEAM_LOOK.bottom },
@@ -657,7 +669,7 @@ function createHaze(stageSide: number, tier: QualityTier): Group {
   cone.renderOrder = 1;
   // The motes of the highest tier. A lower tier draws only a part of them.
   const most = Math.max(...Object.values(TIER_SETTINGS).map((settings) => settings.motes));
-  const group = new Group().add(cone, createMotes(stageSide, most));
+  const group = new Group().add(cone, createMotes(stageSide, most, color));
   setHazeTier(group, tier);
   return group;
 }
@@ -839,6 +851,8 @@ interface BeamFrame {
    * a rim light on the stage axis. Each beam adds the x of its rim light.
    */
   readonly foot: StagePair;
+  /** The factor of the venue on {@link BEAM_LOOK}.strength. The default is 1. */
+  readonly strengthScale?: number;
 }
 
 /**
@@ -896,9 +910,10 @@ function setHazeFrame(haze: Object3D, frame: BeamFrame, foot: StagePair, lightX:
       const [tipX, , tipZ] = hazeTip(stageSide, foot, lightX);
       apex.set(tipX, tipZ);
     }
+    const scale = frame.strengthScale ?? 1;
     if (child instanceof Mesh) {
       leanCone(child, stageSide, foot, lightX);
-      setUniform(u, 'uStrength', (BEAM_LOOK.strength / stageSide) * factor);
+      setUniform(u, 'uStrength', (BEAM_LOOK.strength / stageSide) * factor * scale);
       setUniform(u, 'uInside', inside ? 1 : 0);
       // A camera in the haze cone sees the back faces. The depth of the scene ends each view ray,
       // so a player in front of a back face does not hide the haze before the player.
@@ -911,7 +926,7 @@ function setHazeFrame(haze: Object3D, frame: BeamFrame, foot: StagePair, lightX:
         drift.set(d * 0.3, d, d * 0.2);
       }
     } else {
-      setUniform(u, 'uStrength', BEAM_LOOK.moteStrength * factor);
+      setUniform(u, 'uStrength', BEAM_LOOK.moteStrength * factor * scale);
       setUniform(u, 'uTime', timeSec);
       setUniform(u, 'uPixels', height);
     }

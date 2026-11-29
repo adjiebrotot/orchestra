@@ -284,6 +284,8 @@ uniform vec3 uHazeCamera;
 uniform vec3 uHazeLight;
 uniform vec3 uHazeColor;
 uniform vec4 uHaze;
+// The share of the haze that clears on upward sky rays (0 in the concert hall).
+uniform float uHazeSkyFade;
 uniform float uPixelsPerBlur;
 ${GRADE_FUNCTION}
 uniform float uVignette;
@@ -318,10 +320,11 @@ vec3 hazed(vec3 color) {
     distance = min(distance, (uHaze.w - uHazeCamera.y) / direction.y);
   }
   float amount = 1.0 - exp(-uHaze.y * max(distance - uHaze.x, 0.0));
+  float skyFade = 1.0 - uHazeSkyFade * smoothstep(0.02, 0.28, direction.y) * step(0.99999, depth);
   float g = uHaze.z;
   float c = dot(direction, uHazeLight);
   float phase = (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * c, 1.5);
-  return mix(color, uHazeColor * phase, amount * uHazeOn);
+  return mix(color, uHazeColor * phase, amount * skyFade * uHazeOn);
 }
 
 #ifdef DEPTH_OF_FIELD

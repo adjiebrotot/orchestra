@@ -4,6 +4,7 @@ import type { Frustum, Light } from 'three';
 import type { ConductorPlace } from '../models/layout.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { keyLightPlace, rimLightPlace, rimLightXs } from '../models/beam.ts';
+import type { BeamPalette } from './beam.ts';
 import { createBeam, setBeamTier } from './beam.ts';
 import { TIER_SETTINGS } from './quality.ts';
 import type { QualityTier } from './quality.ts';
@@ -281,9 +282,13 @@ export const CONDUCTOR_LIGHT = {
  * the light stands in front of it and above it, and aims at its face.
  *
  * @param conductor The place of the conductor.
+ * @param color The sRGB color of the key light.
  * @returns The light. Its target is a child of the light group with it.
  */
-function createConductorLight(conductor: ConductorPlace): SpotLight {
+function createConductorLight(
+  conductor: ConductorPlace,
+  color: string = KEY_LIGHT.color,
+): SpotLight {
   const c = CONDUCTOR_LIGHT;
   const [x, y, z] = conductor.position;
   const aimY = y + c.aimHeight;
@@ -292,7 +297,7 @@ function createConductorLight(conductor: ConductorPlace): SpotLight {
   const frontZ = -Math.cos(conductor.facing);
   const distanceSquared = c.forward * c.forward + c.up * c.up;
 
-  const light = new SpotLight(KEY_LIGHT.color, c.illuminance * distanceSquared);
+  const light = new SpotLight(color, c.illuminance * distanceSquared);
   light.position.set(x + frontX * c.forward, aimY + c.up, z + frontZ * c.forward);
   light.target.position.set(x, aimY, z);
   light.angle = c.angle;
@@ -620,24 +625,56 @@ interface CrossPair {
   readonly penumbra: number;
 }
 
+/** The colors and intensities of the lights of one venue (design 4.5). */
+export interface StageLightPalette {
+  /** The sRGB color of the key light and conductor light. */
+  readonly keyColor: string;
+  /** The illuminance of the key light at its aim point, in lux. */
+  readonly keyIlluminance: number;
+  /** The sRGB color of the side lights and back-row lights. */
+  readonly sideColor: string;
+  /** The illuminance of each side light at its aim point, in lux. */
+  readonly sideIlluminance: number;
+  /** The illuminance of each back-row light at its aim point, in lux. */
+  readonly backRowIlluminance: number;
+  /** The sRGB color of the rim lights. */
+  readonly rimColor: string;
+  /** The illuminance of each rim light at its aim point, in lux. */
+  readonly rimIlluminance: number;
+  /** The sky color of the fill hemisphere light, in sRGB. */
+  readonly fillSky: string;
+  /** The ground color of the fill hemisphere light, in sRGB. */
+  readonly fillGround: string;
+  /** The intensity of the fill hemisphere light. */
+  readonly fillIntensity: number;
+}
+
 /**
- * Creates a pair of cross lights in the color of the side lights: the light at the right, and its
- * mirror at the left.
+ * Creates a pair of cross lights in a given sRGB color: the light at the right, and its mirror at
+ * the left.
  *
  * @param stageSide The stage side `S`, in meters.
  * @param pair The place, the aim, the light, and the cone of the light at the right.
  * @param name The name of each light.
+ * @param color The sRGB color of the lights.
+ * @param illuminance The illuminance at the aim point, in lux.
  * @returns The light at the right and the light at the left, with no shadow.
  */
-function crossPair(stageSide: number, pair: CrossPair, name: string): SpotLight[] {
+function crossPair(
+  stageSide: number,
+  pair: CrossPair,
+  name: string,
+  color: string = SIDE_LIGHT.color,
+  illuminance: number = pair.illuminance,
+): SpotLight[] {
   const [px, py, pz] = pair.position;
   const [tx, ty, tz] = pair.target;
   return [1, -1].map((sign) => {
     const light = spotlight(
-      SIDE_LIGHT.color,
+      color,
       [sign * px * stageSide, py * stageSide, pz * stageSide],
       [sign * tx * stageSide, ty * stageSide, tz * stageSide],
-      pair.illuminance,
+      illuminance,
     );
     light.name = name;
     light.angle = pair.angle;
@@ -663,12 +700,16 @@ export function keyLightPosition(stageSide: number): Vec3 {
  * @param tier The quality tier.
  * @param conductor The place of the conductor, or `null` with no conductor. With no conductor,
  *   the light aims at the stage center.
+ * @param color The sRGB color of the key light.
+ * @param illuminance The illuminance at the aim point, in lux.
  * @returns The light. Its target is at the aim point.
  */
 function createKeyLight(
   stageSide: number,
   tier: QualityTier,
   conductor: ConductorPlace | null,
+  color: string = KEY_LIGHT.color,
+  illuminance: number = KEY_LIGHT.illuminance,
 ): SpotLight {
   const key = KEY_LIGHT;
   const position = keyLightPosition(stageSide);
@@ -676,7 +717,7 @@ function createKeyLight(
     ? [conductor.position[0] * key.aimToPodium, 0, conductor.position[2] * key.aimToPodium]
     : [0, 0, 0];
 
-  const spot = spotlight(key.color, position, target, key.illuminance);
+  const spot = spotlight(color, position, target, illuminance);
   spot.name = KEY_NAME;
   spot.angle = key.angle;
   spot.penumbra = key.penumbra;
@@ -700,6 +741,10 @@ interface LightOptions {
    * so they have no back-row lights.
    */
   readonly backRows?: boolean;
+  /** The light colors and intensities of the venue. */
+  readonly palette?: StageLightPalette;
+  /** The color and strength scale of the visible overhead beam of the venue. */
+  readonly beamPalette?: BeamPalette;
 }
 
 /**
@@ -721,24 +766,53 @@ export function createLights(
   conductor: ConductorPlace | null,
   options: LightOptions = {},
 ): Group {
+  const palette = options.palette;
+  const keyColor = palette?.keyColor ?? KEY_LIGHT.color;
+  const sideColor = palette?.sideColor ?? SIDE_LIGHT.color;
+  const rimColor = palette?.rimColor ?? RIM_LIGHT.color;
+  const rimIlluminance = palette?.rimIlluminance ?? RIM_LIGHT.illuminance;
   const group = new Group();
 
-  const key = createKeyLight(stageSide, tier, conductor);
+  const key = createKeyLight(
+    stageSide,
+    tier,
+    conductor,
+    keyColor,
+    palette?.keyIlluminance ?? KEY_LIGHT.illuminance,
+  );
   group.add(key, key.target);
 
-  group.add(new HemisphereLight(FILL.sky, FILL.ground, FILL.intensity));
+  group.add(
+    new HemisphereLight(
+      palette?.fillSky ?? FILL.sky,
+      palette?.fillGround ?? FILL.ground,
+      palette?.fillIntensity ?? FILL.intensity,
+    ),
+  );
 
-  for (const light of crossPair(stageSide, SIDE_LIGHT, SIDE_NAME)) {
+  for (const light of crossPair(
+    stageSide,
+    SIDE_LIGHT,
+    SIDE_NAME,
+    sideColor,
+    palette?.sideIlluminance ?? SIDE_LIGHT.illuminance,
+  )) {
     group.add(light, light.target);
   }
   if (options.backRows ?? true) {
-    for (const light of crossPair(stageSide, BACK_ROW_LIGHT, BACK_ROW_NAME)) {
+    for (const light of crossPair(
+      stageSide,
+      BACK_ROW_LIGHT,
+      BACK_ROW_NAME,
+      sideColor,
+      palette?.backRowIlluminance ?? BACK_ROW_LIGHT.illuminance,
+    )) {
       group.add(light, light.target);
     }
   }
   for (const x of rimLightXs(stageSide)) {
     const rim = RIM_LIGHT;
-    const light = spotlight(rim.color, rimLightPlace(stageSide, x), [x, 0, 0], rim.illuminance);
+    const light = spotlight(rimColor, rimLightPlace(stageSide, x), [x, 0, 0], rimIlluminance);
     light.name = RIM_NAME;
     light.angle = rim.angle;
     light.penumbra = rim.penumbra;
@@ -749,10 +823,10 @@ export function createLights(
   }
 
   if (options.beam ?? true) {
-    group.add(createBeam(stageSide, tier));
+    group.add(createBeam(stageSide, tier, options.beamPalette));
   }
   if (conductor) {
-    const light = createConductorLight(conductor);
+    const light = createConductorLight(conductor, keyColor);
     group.add(light, light.target);
   }
   return group;
