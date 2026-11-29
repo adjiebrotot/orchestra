@@ -13,15 +13,15 @@
    "k": 1.28,
    "ramp": 0.01,
    "reach": [
-    0.05,
-    0.07
+    0.08,
+    0.1
    ]
   },
   {
    "kind": "paw",
    "length": 0.88,
-   "wide": 0.86,
-   "thick": 0.9,
+   "wide": 0.88,
+   "thick": 0.88,
    "ramp": 0.03,
    "width": [
     0,
@@ -82,7 +82,7 @@
  "metersPerUnit": 1.470069,
  "metersPerUnitNote": "The scale of the app: H (0.206644 units of the source form) is 0.304675 m. At this scale, the eyes of the seated rabbit are at the height of the eyes of the third Tripo rabbit (0.947 m, assets/models/rabbit/tripo-hand/rabbit.rig.glb at 931b150dd), so the seat search of each demo reads the old eye height (design 4.2). At the H of the third rabbit (0.2985 m), the seated eyes were 0.8 cm lower. The hand rig keeps the form of the source, so only the scale of the whole body sets H. The fact height of the armature is the shoulder joints at this scale.",
  "eyeSize": 0.206644,
- "jointsNote": "The places are the places of the source, mapped by the paw turns of the hand rig (assets/models/rabbit/README.md). The source places are in the body units and axes of the source pose: 1 unit from the soles to the ear tips, the soles at y = 0, +z forward, +x the left side. The right side mirrors the left side. The FBX has no armature, so each joint comes from sections of the mesh and its edge loops. Arm (closed rings of 13 vertices on the upper arm and 11 on the forearm, the axis at y 0.563, a pole band from x 0.12 to 0.194 at the elbow): the shoulder joint at x 0.07, the elbow at x 0.158, the wrist at x 0.255, where the forearm rings end and the paw starts, the knuckles at x 0.287, and the tip at x 0.322. Leg (closed rings of 15 vertices on the thigh and 14 on the shin): the hip joint at (0.06, 0.275, 0.01) in the haunch, the knee at y 0.157, where the rings of 15 meet the rings of 14, the ankle at y 0.058, and the toe tips at z 0.125. Trunk: the hips at y 0.31, the neck at y 0.595, and the head from y 0.625 to 0.81. Ears: the root at y 0.805, the tips at (0.097, 1.0, -0.025). Tail: a short bone from (0, 0.305, -0.095) back.",
+ "jointsNote": "The places are the places of the source, mapped by the point edits of the hand rig (assets/models/rabbit/README.md). The source places are in the body units and axes of the source pose: 1 unit from the soles to the ear tips, the soles at y = 0, +z forward, +x the left side. The right side mirrors the left side. The FBX has no armature, so each joint comes from sections of the mesh and its edge loops. Arm (closed rings of 13 vertices on the upper arm and 11 on the forearm, the axis at y 0.563, a pole band from x 0.12 to 0.194 at the elbow): the shoulder joint at x 0.07, the elbow at x 0.158, the wrist at x 0.255, where the forearm rings end and the paw starts, the knuckles at x 0.287, and the tip at x 0.322. Leg (closed rings of 15 vertices on the thigh and 14 on the shin): the hip joint at (0.06, 0.275, 0.01) in the haunch, the knee at y 0.157, where the rings of 15 meet the rings of 14, the ankle at y 0.058, and the toe tips at z 0.125. Trunk: the hips at y 0.31, the neck at y 0.595, and the head from y 0.625 to 0.81. Ears: the root at y 0.805, the tips at (0.097, 1.0, -0.025). Tail: a short bone from (0, 0.305, -0.095) back.",
  "rings": {
   "arm": [
    [
@@ -170,14 +170,6 @@
    "count": 12
   }
  },
- "pawTurn": {
-  "L": -8,
-  "R": 1
- },
- "turnRings": [
-  0.2034,
-  0.2135
- ],
  "seatGap": 0.05,
  "earPlane": {
   "points": [
@@ -209,9 +201,6 @@
   "path": "assets/models/rabbit/tripo-hand/rabbit-color.webp"
  },
  "smooth": false,
- "bandFade": {
-  "path": "assets/models/rabbit/tripo-hand/rabbit-bands.json"
- },
  "hipJoint": [
   [
    0.062,
@@ -251,6 +240,5 @@
    0.8057
   ],
   "density": 0.93
- },
- "turnFit": 0.05
+ }
 }

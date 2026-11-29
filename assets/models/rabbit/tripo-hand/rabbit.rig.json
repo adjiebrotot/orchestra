@@ -1,5 +1,5 @@
 {
- "sha256": "838ebde09c206b8422cc7daff13a6ac6accdb0264ad7dad05dd59805c438c528",
+ "sha256": "05bad65721cc373a6594083e0742951a6253955ccdfce982b34786a2985f50a0",
  "bindSupination": {
   "L": 0.0,
   "R": 0.0
@@ -21,7 +21,7 @@
     0.0
    ],
    "vertices": 330,
-   "weights": "f87cab8179dec67d"
+   "weights": "44fd33b6a71d9bf7"
   },
   "spine": {
    "head": [
@@ -29,8 +29,8 @@
     0.360641,
     0.004756
    ],
-   "vertices": 321,
-   "weights": "48a115fc712499a7"
+   "vertices": 322,
+   "weights": "b609cf8a0a33390b"
   },
   "spine1": {
    "head": [
@@ -39,7 +39,7 @@
     0.00453
    ],
    "vertices": 278,
-   "weights": "2a7b10efd3e37e83"
+   "weights": "db4a3105e2848daa"
   },
   "chest": {
    "head": [
@@ -48,7 +48,7 @@
     -0.002696
    ],
    "vertices": 379,
-   "weights": "775518628c600cec"
+   "weights": "2bbfe4f96746483b"
   },
   "neck": {
    "head": [
@@ -57,7 +57,7 @@
     -0.018376
    ],
    "vertices": 382,
-   "weights": "c2c2d7dea056a208"
+   "weights": "f3f02bb9e99b992c"
   },
   "head": {
    "head": [
@@ -66,7 +66,7 @@
     -0.018984
    ],
    "vertices": 1303,
-   "weights": "64eb21e360797b7d"
+   "weights": "0df67367ab9a41cd"
   },
   "ear_L": {
    "head": [
@@ -75,7 +75,7 @@
     -0.053984
    ],
    "vertices": 349,
-   "weights": "569a1c1a79b51762"
+   "weights": "e470916a8ead8276"
   },
   "ear_R": {
    "head": [
@@ -84,7 +84,7 @@
     -0.053984
    ],
    "vertices": 356,
-   "weights": "a0b7100f1c04ca4a"
+   "weights": "2168a64fab3d706e"
   },
   "clavicle_L": {
    "head": [
@@ -92,8 +92,8 @@
     0.529127,
     -0.012599
    ],
-   "vertices": 215,
-   "weights": "5c45cd8b3b8cb2d1"
+   "vertices": 216,
+   "weights": "7e94cc17a7d8b699"
   },
   "upper_arm_L": {
    "head": [
@@ -128,17 +128,17 @@
     0.500235,
     0.122224
    ],
-   "vertices": 164,
-   "weights": "546585af9cc0f3a3"
+   "vertices": 159,
+   "weights": "0ac8f475289bd4d0"
   },
   "fingers_L": {
    "head": [
-    0.281275,
-    0.500341,
-    0.152333
+    0.283254,
+    0.491814,
+    0.14855
    ],
    "vertices": 191,
-   "weights": "3d08c40a882a4ebb"
+   "weights": "1a1991cc67369e40"
   },
   "clavicle_R": {
    "head": [
@@ -146,8 +146,8 @@
     0.529127,
     -0.012599
    ],
-   "vertices": 227,
-   "weights": "af4c8959bcb63300"
+   "vertices": 226,
+   "weights": "573742315629e16f"
   },
   "upper_arm_R": {
    "head": [
@@ -182,17 +182,17 @@
     0.500235,
     0.122224
    ],
-   "vertices": 157,
-   "weights": "8bba21ace164fc3b"
+   "vertices": 159,
+   "weights": "7740842c2d23c6c7"
   },
   "fingers_R": {
    "head": [
-    -0.28175,
-    0.490454,
-    0.150114
+    -0.283254,
+    0.491813,
+    0.14855
    ],
    "vertices": 193,
-   "weights": "69113e3b86b0c750"
+   "weights": "43b29a25525b42de"
   },
   "thigh_L": {
    "head": [
@@ -201,7 +201,7 @@
     0.014558
    ],
    "vertices": 289,
-   "weights": "6122b52acf6b6c60"
+   "weights": "d7c20837d1bcd5a6"
   },
   "shin_L": {
    "head": [
@@ -210,7 +210,7 @@
     0.119052
    ],
    "vertices": 195,
-   "weights": "12766f267be96a6a"
+   "weights": "6fabf1ad500f7b17"
   },
   "foot_L": {
    "head": [
@@ -219,7 +219,7 @@
     0.129922
    ],
    "vertices": 277,
-   "weights": "3fa61f90de057a39"
+   "weights": "ae2601ae006c1c77"
   },
   "toes_L": {
    "head": [
@@ -237,7 +237,7 @@
     0.014558
    ],
    "vertices": 285,
-   "weights": "34dba83611d5a773"
+   "weights": "280a800a3ccd5b3e"
   },
   "shin_R": {
    "head": [
@@ -246,7 +246,7 @@
     0.119052
    ],
    "vertices": 199,
-   "weights": "8ec220e9b25ad88a"
+   "weights": "009d798a46c7430e"
   },
   "foot_R": {
    "head": [
@@ -255,7 +255,7 @@
     0.129922
    ],
    "vertices": 273,
-   "weights": "ad3788c334c3ef88"
+   "weights": "c5c5d55fe17664fe"
   },
   "toes_R": {
    "head": [
@@ -273,7 +273,7 @@
     -0.092559
    ],
    "vertices": 204,
-   "weights": "75479f10b53a19ec"
+   "weights": "92b8ef54f112c818"
   },
   "upper_arm_seg0_L": {
    "head": [
@@ -281,17 +281,17 @@
     0.528128,
     -0.012556
    ],
-   "vertices": 68,
-   "weights": "4c5b830b97777264"
+   "vertices": 67,
+   "weights": "b3859db405507928"
   },
   "upper_arm_seg1_L": {
    "head": [
     0.089426,
-    0.524714,
+    0.524713,
     0.000886
    ],
    "vertices": 59,
-   "weights": "afcdce803729d6ff"
+   "weights": "310e78a17f3820fa"
   },
   "upper_arm_seg2_L": {
    "head": [
@@ -327,7 +327,7 @@
     0.061464
    ],
    "vertices": 39,
-   "weights": "3f132a9766e8c72c"
+   "weights": "7de36d3e6bd34d82"
   },
   "forearm_seg2_L": {
    "head": [
@@ -336,7 +336,7 @@
     0.081718
    ],
    "vertices": 52,
-   "weights": "8630dc57b13aaa7b"
+   "weights": "2ca525d63fd12864"
   },
   "forearm_seg3_L": {
    "head": [
@@ -344,8 +344,8 @@
     0.503794,
     0.101971
    ],
-   "vertices": 26,
-   "weights": "460a9058ebeea12b"
+   "vertices": 38,
+   "weights": "6654b63842349594"
   },
   "elbow_L": {
    "head": [
@@ -362,8 +362,8 @@
     0.500235,
     0.122224
    ],
-   "vertices": 38,
-   "weights": "0885dabf430f051c"
+   "vertices": 45,
+   "weights": "25c8a7b3cc4f3096"
   },
   "upper_arm_seg0_R": {
    "head": [
@@ -372,7 +372,7 @@
     -0.012556
    ],
    "vertices": 74,
-   "weights": "24e2a033f055f430"
+   "weights": "41de0cd2c2f4f248"
   },
   "upper_arm_seg1_R": {
    "head": [
@@ -381,7 +381,7 @@
     0.000886
    ],
    "vertices": 52,
-   "weights": "2425eec6d727fa62"
+   "weights": "f8a0549513a992e9"
   },
   "upper_arm_seg2_R": {
    "head": [
@@ -426,7 +426,7 @@
     0.081718
    ],
    "vertices": 52,
-   "weights": "dd585272c13434b9"
+   "weights": "fc5b2e742aa3a53d"
   },
   "forearm_seg3_R": {
    "head": [
@@ -435,7 +435,7 @@
     0.101971
    ],
    "vertices": 36,
-   "weights": "68fa6cb5e58222bc"
+   "weights": "dda2188a0c3c1075"
   },
   "elbow_R": {
    "head": [
@@ -452,8 +452,8 @@
     0.500235,
     0.122224
    ],
-   "vertices": 43,
-   "weights": "abd09b5173c1cc89"
+   "vertices": 44,
+   "weights": "2cef6e700c93119a"
   }
  },
  "shapes": {
@@ -465,7 +465,7 @@
  "extras": {
   "seat": {
    "prop": "chair",
-   "top": 0.19606614112854004,
+   "top": 0.19606615602970123,
    "front": 0.06909999996423721,
    "back": -0.10000000149011612,
    "halfWidth": 0.12999999523162842
