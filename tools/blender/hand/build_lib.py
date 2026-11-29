@@ -1325,8 +1325,9 @@ def lid_frames(body, edge_samples=True):
         c = fit[:3]
         r = float(np.sqrt(fit[3] + c @ c))
         seen = []
-        # The ball of the fox has few vertices in its small opening, so the samples are the
-        # corners, the face middles, and the edge middles of the ball faces.
+        # A ball can have few vertices in its small opening, so the samples are the corners, the
+        # face middles, and the edge middles of the ball faces. corner_lid_frames() uses only the
+        # corners.
         samples = [q]
         for f_ in faces if edge_samples else []:
             pts = co[list(me.polygons[f_].vertices)]
