@@ -312,10 +312,58 @@ export function boxesTouch(a: PlacedBox, b: PlacedBox, gap: number): boolean {
 export interface Obstacle {
   /** What the item is, for the messages of the tests. */
   readonly label: string;
+  /** The placed boxes of the item. */
   readonly boxes: readonly PlacedBox[];
+  /** The center of the circle around the boxes in the plane of the stage top, as x and z. */
   readonly x: number;
   readonly z: number;
+  /** The radius of the circle around the boxes. */
   readonly radius: number;
+  /**
+   * The box around all boxes in the stage axes, grown by {@link BOUND_MARGIN}, for an item with
+   * more than {@link BOUND_BOXES} boxes, or `null`. A sight line that misses it misses each box.
+   */
+  readonly bound: Bounds | null;
+}
+
+/**
+ * The largest number of boxes of an obstacle with no {@link Obstacle.bound}. A sight line tests
+ * so few boxes in about the time of one bound test.
+ */
+const BOUND_BOXES = 4;
+
+/**
+ * The margin of {@link Obstacle.bound}, in meters. It is much larger than the rounding errors of
+ * the box tests, so a sight line that misses the bound misses each box.
+ */
+const BOUND_MARGIN = 1e-6;
+
+/**
+ * Calculates the box around placed boxes in the stage axes, grown by {@link BOUND_MARGIN}.
+ *
+ * @param boxes The boxes. There is at least one.
+ * @returns The box.
+ */
+function placedBound(boxes: readonly PlacedBox[]): Bounds {
+  const min: [number, number, number] = [Infinity, Infinity, Infinity];
+  const max: [number, number, number] = [-Infinity, -Infinity, -Infinity];
+  for (const b of boxes) {
+    // A box axis turns to the stage axes by the turn of `placeFootprint()`.
+    const cos = Math.abs(b.cos);
+    const sin = Math.abs(b.sin);
+    const rx = b.halfX * cos + b.halfZ * sin;
+    const rz = b.halfX * sin + b.halfZ * cos;
+    min[0] = Math.min(min[0], b.x - rx);
+    max[0] = Math.max(max[0], b.x + rx);
+    min[1] = Math.min(min[1], b.minY);
+    max[1] = Math.max(max[1], b.maxY);
+    min[2] = Math.min(min[2], b.z - rz);
+    max[2] = Math.max(max[2], b.z + rz);
+  }
+  return {
+    min: [min[0] - BOUND_MARGIN, min[1] - BOUND_MARGIN, min[2] - BOUND_MARGIN],
+    max: [max[0] + BOUND_MARGIN, max[1] + BOUND_MARGIN, max[2] + BOUND_MARGIN],
+  };
 }
 
 /**
@@ -339,7 +387,8 @@ export function obstacleOf(label: string, boxes: readonly PlacedBox[]): Obstacle
   const x = (minX + maxX) / 2;
   const z = (minZ + maxZ) / 2;
   const radius = Math.hypot(maxX - x, maxZ - z);
-  return { label, boxes, x, z, radius };
+  const bound = boxes.length > BOUND_BOXES ? placedBound(boxes) : null;
+  return { label, boxes, x, z, radius, bound };
 }
 
 /**

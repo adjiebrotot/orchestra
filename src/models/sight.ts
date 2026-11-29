@@ -185,7 +185,14 @@ interface SightMesh {
 
 /** The model of a placed player, for the sight lines on its mesh. */
 interface MeshPlace {
+  /** The model. */
   readonly model: PlayerModel;
+  /**
+   * The sight mesh of the model, or `null` until the first sight line that passes near the model
+   * ({@link placedMesh}).
+   */
+  mesh: SightMesh | null;
+  /** The place of the model origin. */
   readonly position: Vec3;
   /** The cosine and the sine of the facing of the model. */
   readonly cos: number;
@@ -222,7 +229,13 @@ export function attachSightMesh(
   position: Vec3,
   facing: number,
 ): void {
-  meshPlaces.set(obstacle, { model, position, cos: Math.cos(facing), sin: Math.sin(facing) });
+  meshPlaces.set(obstacle, {
+    model,
+    mesh: null,
+    position,
+    cos: Math.cos(facing),
+    sin: Math.sin(facing),
+  });
 }
 
 /**
@@ -268,6 +281,18 @@ function sightMeshOf(model: PlayerModel): SightMesh {
   const mesh: SightMesh = { reach, root };
   sightMeshes.set(model, mesh);
   return mesh;
+}
+
+/**
+ * Gives the sight mesh of a placed model, and keeps it in the place, so that the sight lines on
+ * the model look up the mesh of the model one time.
+ *
+ * @param placed The model at its place.
+ * @returns The mesh.
+ */
+function placedMesh(placed: MeshPlace): SightMesh {
+  placed.mesh ??= sightMeshOf(placed.model);
+  return placed.mesh;
 }
 
 /**
@@ -358,7 +383,7 @@ function segmentHitsMesh(from: Vec3, to: Vec3, placed: MeshPlace): boolean {
   const o = local(from);
   const e = local(to);
   const d: Vec3 = [e[0] - o[0], e[1] - o[1], e[2] - o[2]];
-  const stack: SightNode[] = [sightMeshOf(placed.model).root];
+  const stack: SightNode[] = [placedMesh(placed).root];
   for (let node = stack.pop(); node; node = stack.pop()) {
     if (!rayHitsBox(o, d, node.min, node.max)) {
       continue;
@@ -387,10 +412,30 @@ function segmentHitsMesh(from: Vec3, to: Vec3, placed: MeshPlace): boolean {
  * @returns True if the obstacle is near.
  */
 function nearSegment(from: Vec3, to: Vec3, o: Obstacle, margin: number): boolean {
-  const placed = meshPlaces.get(o);
+  return nearPlaced(from, to, o, margin, meshPlaces.get(o));
+}
+
+/**
+ * Finds if an obstacle comes within a distance of a segment in the plane of the stage, as
+ * {@link nearSegment} does, with the model of the obstacle that the caller already has.
+ *
+ * @param from The start of the segment.
+ * @param to The end of the segment.
+ * @param o The obstacle.
+ * @param margin The distance, in meters.
+ * @param placed The model of the obstacle ({@link attachSightMesh}), or `undefined`.
+ * @returns True if the obstacle is near.
+ */
+function nearPlaced(
+  from: Vec3,
+  to: Vec3,
+  o: Obstacle,
+  margin: number,
+  placed: MeshPlace | undefined,
+): boolean {
   const cx = placed ? placed.position[0] : o.x;
   const cz = placed ? placed.position[2] : o.z;
-  const reach = Math.max(placed ? sightMeshOf(placed.model).reach : 0, o.radius) + margin;
+  const reach = Math.max(placed ? placedMesh(placed).reach : 0, o.radius) + margin;
   const dx = to[0] - from[0];
   const dz = to[2] - from[2];
   const length = dx * dx + dz * dz;
@@ -402,7 +447,8 @@ function nearSegment(from: Vec3, to: Vec3, o: Obstacle, margin: number): boolean
 
 /**
  * Finds if a segment crosses an obstacle: the triangles of a player, or the boxes of another item.
- * The circle of the obstacle in the plane of the stage skips most obstacles.
+ * The circle of the obstacle in the plane of the stage skips most obstacles. The bound of an item
+ * with many boxes, such as a piano, skips most of the others.
  *
  * @param from The start of the segment.
  * @param to The end of the segment.
@@ -410,13 +456,35 @@ function nearSegment(from: Vec3, to: Vec3, o: Obstacle, margin: number): boolean
  * @returns True if a part of the segment is inside the obstacle.
  */
 function segmentHitsObstacle(from: Vec3, to: Vec3, o: Obstacle): boolean {
-  if (!nearSegment(from, to, o, 0)) {
+  const placed = meshPlaces.get(o);
+  if (!nearPlaced(from, to, o, 0, placed)) {
     return false;
   }
-  const placed = meshPlaces.get(o);
-  return placed
-    ? segmentHitsMesh(from, to, placed)
-    : o.boxes.some((b) => segmentHitsBox(from, to, b));
+  if (placed) {
+    return segmentHitsMesh(from, to, placed);
+  }
+  if (o.bound && !segmentHitsBounds(from, to, o.bound)) {
+    return false;
+  }
+  return o.boxes.some((b) => segmentHitsBox(from, to, b));
+}
+
+/**
+ * Finds if a segment crosses a box that is parallel to the axes, as {@link rayHitsBox} does,
+ * with no vector of the move.
+ *
+ * @param from The start of the segment.
+ * @param to The end of the segment.
+ * @param b The box.
+ * @returns True if a part of the segment is inside the box.
+ */
+function segmentHitsBounds(from: Vec3, to: Vec3, b: Bounds): boolean {
+  const span: Span = { t0: 0, t1: 1 };
+  return (
+    slabHit(from[0], to[0] - from[0], b.min[0], b.max[0], span) &&
+    slabHit(from[1], to[1] - from[1], b.min[1], b.max[1], span) &&
+    slabHit(from[2], to[2] - from[2], b.min[2], b.max[2], span)
+  );
 }
 
 /** The items that can hide the conductor from the players of a row. */
