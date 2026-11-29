@@ -6335,7 +6335,7 @@ async function main(): Promise<void> {
           ...(variant ? [variantPlugin(variant)] : []),
           ...playPlugins(ROOT, plugins),
         ])
-      : await startSite(ROOT, SERVER_PORT);
+      : await startSite(buildSite(), SERVER_PORT);
   const recast = mode.kind === 'batch' && !url ? await batchVariant(mode.args.parts) : null;
   let recastSite: Site | null = null;
   try {
@@ -6354,6 +6354,21 @@ async function main(): Promise<void> {
     await site.close();
     await recastSite?.close();
   }
+}
+
+/**
+ * Builds the site of the working tree into `dist/` with `pnpm build`. Only a run that serves the
+ * plain build calls it: a run with `--url`, a variant, or a play plugin builds its own site.
+ *
+ * @returns The root of the tree.
+ * @throws Error if the build fails.
+ */
+function buildSite(): string {
+  const build = spawnSync('pnpm', ['build'], { cwd: ROOT, stdio: 'inherit' });
+  if (build.status !== 0) {
+    throw new Error(`pnpm build failed with the exit code ${String(build.status)}.`);
+  }
+  return ROOT;
 }
 
 if (import.meta.main) {

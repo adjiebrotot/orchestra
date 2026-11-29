@@ -59,7 +59,7 @@
     "body-module": "node tools/body-module.ts",
     "regen-bodies": "tools/regen-bodies.sh",
     "view-point": "node tools/view-point.ts",
-    "close-views": "sh -c 'node tools/close-views.ts --check \"$@\" && pnpm build && node tools/close-views.ts \"$@\"' close-views",
+    "close-views": "node tools/close-views.ts",
     "fold-probe": "node tools/fold-probe.ts",
     "arm-shape": "node tools/arm-shape.ts",
     "arm-check": "node tools/arm-check.ts",
