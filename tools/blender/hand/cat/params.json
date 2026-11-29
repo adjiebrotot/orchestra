@@ -438,7 +438,8 @@
   "across": true
  },
  "pawTurn": {
-  "L": 5
+  "L": 5,
+  "R": 3
  },
  "turnRings": [
   0.284,

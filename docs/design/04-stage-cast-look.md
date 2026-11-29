@@ -777,9 +777,8 @@ pads over them, so the mouth reads as a slight smile (`assets/models/cat/README.
 Reason: in the stage light, the slit under the muzzle pads shades as a dark line that fell to the
 corners, and the mouth read sad. The map paints a soft light in each pupil, so the eyes take the
 finish `varnish` and no eye light, with one light in each eye. Its arms and paws keep the form
-of the source, with rings and one scale of each paw (0.8 in each axis past the wrist). Its left
-paw turns about the forearm by whole ring steps, and its right paw keeps the turn of the source.
-The turn of the left paw is the bind supination of that side by the rule below. Reason: with the
+of the source, with rings and one scale of each paw (0.8 in each axis past the wrist). Its paws
+turn about the forearms by whole ring steps. The turn of the left paw is the bind supination of that side by the rule below. Reason: with the
 turn of the source, the playing grip lay past 180° of supination from the bind, so the lift
 turned the paw the long way, and a turn of the forearm rings twisted the rest forearm far. Its elbow axes
 turn, and its bind upper arm points down and forward. Its thighs spread 20° in the seated bind. Reason: with less spread, its round belly

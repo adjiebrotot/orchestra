@@ -32,7 +32,7 @@ the source: no point edit changes the trunk, the legs, or the tail, on the head 
 the mouth corners change, and the front paws are 0.8 of the source in each axis ("Paw size"). The arms keep the length of
 the source: no cut, no split from the trunk, and no stretch. The edits are only those that the rig,
 the seat, the viola, the eyes, a slight smile, and smaller front paws need. The arms and the paws
-take only rings and scales, and the left paw turns as on the old rig ("Paw turned").
+take only rings and scales, and the paws turn as on the old rig ("Paws turned").
 
 | File | Origin | Rebuild |
 |---|---|---|
@@ -41,7 +41,7 @@ take only rings and scales, and the left paw turns as on the old rig ("Paw turne
 | `tripo-hand/cat.rig.glb` | Export of `tripo-hand/cat.blend`. License as the FBX file | `pnpm rig-export cat --blend assets/models/cat/tripo-hand/cat.blend --out assets/models/cat/tripo-hand/cat.rig.glb` |
 | `tripo-hand/cat.rig.json` | Text summary of the export, for diffs | The same run |
 | `tripo-hand/cat-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/blender/band_faces.py`) | `pnpm hand-chain cat` |
-| `tripo-hand/cat-bands.json` | The band faces of the paw turn, for the band fade of the maps (`tools/blender/band_faces.py`) | `pnpm hand-chain cat` |
+| `tripo-hand/cat-bands.json` | The band faces of the paw turns, for the band fade of the maps (`tools/blender/band_faces.py`) | `pnpm hand-chain cat` |
 | `tripo-hand/cat-color.webp`, `tripo-hand/cat-normal.webp` | Web copies of the color map and the normal map of the FBX, with the band fade ("Color map" and "Normal map" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/tripo-maps.py cat` |
 
 ### tripo-p2/cat.fbx
@@ -84,8 +84,8 @@ paw size.
 
 | Item | Value |
 |---|---|
-| Size | 381,997 bytes |
-| SHA-256 | `f4eb6acafa7adcfb86f40b3b66bfbbcbecd8ca289b1dec5f80b0e03e98163d13` |
+| Size | 385,086 bytes |
+| SHA-256 | `97c1c69296d34a541ac9a2e963eb23012d62a1b9a96eb8c58621ab0c212a7338` |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the cat faces -y, and +x is its left side. No object has a transform |
 | Mesh | One object `cat`: 3,693 vertices and 3,829 faces (3,274 quads and 555 triangles, 7,103 triangles), flat faces, and the surface of `sa.add_surface()`, with the shape keys `bind_pit` (step 2 of the weights), `bind_belly` ("Belly"), `bind_tail` ("Tail behind the chair"), and `bind_sit` ("Sit"). No face is gloss: the 45 faces of the nose take the slot `fur` and the color map, with the smooth normals of the fur ("Nose"). The 187 faces of the two eyeballs have the face attribute `eye`, the 312 faces of the two lids `lid`, and the 36 faces of the whisker strips `plain`. The UV map of the FBX, and the property `texture` (`assets/models/cat/tripo-hand/cat-color.webp`) |
 | Armature | `cat_rig`: the 30 body bones, `tail_tip`, and the 20 arm segments and helpers, at the joints of the config. The Action `bind` holds the seated bind with no bind supination. The properties `palm`, `hinges`, `seat`, and `lids` come from the steps below |
@@ -103,9 +103,10 @@ left side, y the height, in the source):
   carry the bend of the elbow.
 - **Knee rings.** The same call with 1 cut on the leg band of 12 edges from y 0.157 to 0.189. The
   knee joint is at y 0.165.
-- **Paw turned.** Each vertex past the arm loop at x 0.284 of the left arm turns rigidly about the
-  rest forearm axis by whole ring steps of 30 degrees: 150 degrees (5 steps), 398 vertices. The
-  right paw keeps the turn of the source. New quads join the two loops with the step offset, and
+- **Paws turned.** Each vertex past the arm loop at x 0.284 turns rigidly about the rest forearm
+  axis by whole ring steps of 30 degrees: 150 degrees on the left (5 steps) and 90 degrees on the
+  right (3 steps), 398 and 399 vertices. Reason: with the turn of the source, the bow paw bent
+  76 degrees on its wrist in the lift (limit 70). New quads join the two loops with the step offset, and
   the far loop takes the form of the loop before the turn (a fade to 0 at 0.035 units, `turnFit`).
   Reason: with a fade over 0.02 units, the oval forearm met the turned oval paw over 1 cm, and
   the outline of the arm showed a step at each wrist. With 0.05 units, the left paw went 1.8 cm
@@ -161,7 +162,7 @@ left side, y the height, in the source):
 - **Armature.** The joints of the config: the shoulder at x 0.095, the elbow at x 0.20, the wrist
   at x 0.31, the knuckles at x 0.35 (x 0.36 in the source, moved by the paw edit), the hip at (0.075, 0.29, 0.045), and the knee at (0.0715,
   0.165, 0.045). The palm is the true palm of the source, the mean normal of the paw faces that
-  face down, (0.047, -0.998, -0.039), turned on the left by the paw turn. The bind upper arm points down and
+  face down, (0.047, -0.998, -0.039), turned by the paw turn. The bind upper arm points down and
   forward, (0.5014, -0.6017, 0.6217) in the body axes (`bind.bindArms.upper_arm`), and the
   property `hinges` holds the elbow axis of each side, turned about its bind upper arm by 11
   degrees on the left and -48 degrees on the right ("Arm twist").
@@ -307,8 +308,8 @@ With no paw turn, no hinge turn, and the bind upper arm of the third cat, the ri
 stroke. A bind upper arm that points more down and forward cut that range from 95 to 84 degrees.
 
 **Color map** (`tools/tripo-maps.py cat`). The tool scales the source to 2048 pixels (Lanczos) and
-writes WebP quality 60, method 6 (Pillow 13.0.0). Only the 8,495 texels of the 12 band faces of
-the paw turn change their color, by the band fade. The tabby fur, the brows, and the eye paint
+writes WebP quality 60, method 6 (Pillow 13.0.0). Only the 17,083 texels of the 24 band faces of
+the paw turns change their color, by the band fade. The tabby fur, the brows, and the eye paint
 stay.
 
 **Normal map.** The same run writes `cat-normal.webp` from the normal map of the FBX: each x, y
@@ -378,8 +379,8 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/cat.rig.glb` | 1,191,924 bytes | `44838853f08370f7ecbd45c11ed4aae3c38a45f3d511f42e38631364daae9450` |
-| `tripo-hand/cat.rig.json` | 18,465 bytes | `d5876949014d02e51129198ba28b513a048dfb148e38cfe96e08da5561cffe40` |
+| `tripo-hand/cat.rig.glb` | 1,191,168 bytes | `bd0205ab5e91db7cc2ba2786e5a8675a889630fc907faf91b68e2d6c10bb7e10` |
+| `tripo-hand/cat.rig.json` | 18,465 bytes | `586b4282a8563de4fe993075d7933fac4122a1142604de1f3d475b428ff35486` |
 | `tripo-hand/cat-color.webp` | 312,842 bytes, 2048 × 2048 | `cb365d40c472fdd23f5874fd8e5336b7f76fbf7ebfaf4ff0ab1ad76179a11b2a` |
 | `tripo-hand/cat-normal.webp` | 129,298 bytes, 1024 × 1024 | `039d58a13f55967f5152f30696548c0ed672d1186bf8c0d3f8f8279730ccf4f6` |
 
