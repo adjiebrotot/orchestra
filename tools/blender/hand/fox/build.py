@@ -347,7 +347,7 @@ def tail_line(body):
         nbr[a].append(b)
         nbr[b].append(a)
     stop = set(ring)
-    tip = tl.tip_vertex(S)
+    tip = tl.low_tip_vertex(S)
     seen, stack = {tip}, [tip]
     while stack:
         i = stack.pop()
@@ -357,7 +357,7 @@ def tail_line(body):
                 stack.append(j)
     tube = np.zeros(len(S), bool)
     tube[list(seen | stop)] = True
-    line, _ = tl.middle_line(S, edges, rule, tube)
+    line, _ = tl.middle_line(S, edges, rule, tube, tip)
     root = S[ring].mean(axis=0)
     line = np.vstack([root, line[1:] if np.linalg.norm(line[0] - root) < 0.03 else line])
     place, _, _ = tl.line_place(S, line)

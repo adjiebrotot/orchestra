@@ -43,7 +43,6 @@ difference or a fault.
 | `make_config.py` | Maps the joints of the source through the point edits, and writes the rig config |
 | `build.py` | Builds the `.blend` from the source FBX file: the point edits, the rings, the armature, the weights, the bind, the eyes, and the facts |
 | `redits.py` | The point edits that `make_config.py` and `build.py` share: the table `EDITS` of the edit kinds, the edits of the chain alone, and `map_points = point_map(EDITS)`. It imports the shared edits of `redits_lib.py` |
-| `tail.py` | The tail rows of the fox only. The other chains with tail rows use the shared `tail.py` |
 | `edge_rings.py` | The quad rings of the limbs of the rabbit only |
 | `eye-centers.json` | The eye faces of the source, for a body whose params name it in `eyeFaces` |
 | `assets/models/<species>/tripo-hand/<species>-bands.json` | Output: the band faces of the paw turns, for a body whose params name it in `bandFade`. The maps tool of the species (`tools/tripo-maps.py <species>` or `tools/<species>-maps.py`) reads it, so run that tool after the chain |
@@ -74,7 +73,7 @@ files of this folder are shared:
 | `redits_lib.py` | The point edits with one body in two or more chains, for example `paw()`, `eyes_by_part()`, `eyes_by_side()`, and `smile()`, and `point_map()`, which makes the `map_points()` of a chain. Each `redits.py` imports the names that it and its callers read |
 | `make_config_lib.py` | The steps of `make_config.py` with one body in two or more chains: the source joints, the mapped joints, the mapped boxes, the tail bind, the call of `tools/rig/leg_turns.py`, and the write of the config. Each `make_config.py` keeps `SOURCE`, `ROLLS`, and the keys of its own config |
 | `rings.py` | The edge loops and the quad bands around a limb |
-| `tail.py` | The tail tube of the badger, the bear, the beaver, the cat, the mouse, and the panda |
+| `tail.py` | The tail tube of the badger, the bear, the beaver, the cat, the fox, the mouse, and the panda. The fox gives its own tip vertex and tube mask to `middle_line()` |
 
 A `raise` entry can have two more keys. With `bone` (`forearm` or `hand`), the key takes its
 weight from the turn of that bone (`BodyRaise.bone`): `turn` is the turn of the forearm from the

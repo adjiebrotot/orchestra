@@ -1,13 +1,13 @@
 """The tail of the Tripo cat as a tube along a middle line, in the body axes (pure numpy).
 
-The chains of the badger, the bear, the beaver, the cat, the mouse, and the panda use this file.
-The fox has its own tail.py, with another middle_line() and tip_vertex().
+The chains of the badger, the bear, the beaver, the cat, the fox, the mouse, and the panda use this
+file. The fox gives its own tip (low_tip_vertex()) and tube mask to middle_line().
 
 The source tail of the third cat leaves the back at y 0.36 (before the longer shins), hangs down behind the legs,
 and its end hooks back. The middle line comes from the edge distance from the tip vertex: the
 vertices in each band of the distance form a ring of the tube, and the middle of each ring is a
-point of the line. build.py gives the tube exact rows along the line (tail_rows()) and lays it on
-the seat with the key `bind_tail` (tail_key()).
+point of the line. build.py gives the tube exact rows along the line (line_tail_rows()) and lays
+it on the seat with the key `bind_tail` (tail_key()).
 """
 
 import heapq
@@ -47,16 +47,25 @@ def tip_vertex(S):
     return int(low[np.argmin(S[low, 2])])
 
 
-def middle_line(S, edges, rule):
+def low_tip_vertex(S):
+    """The tip of the tail of the fox: the lowest vertex behind the legs (z below -0.1)."""
+    back = np.nonzero(S[:, 2] < -0.1)[0]
+    return int(back[np.argmin(S[back, 1])])
+
+
+def middle_line(S, edges, rule, mask=None, tip=None):
     """Gives the middle line of the tail from the root ring to the tip (n x 3), and the edge
     distance of each vertex from the tip. The line points are the middles of the bands of the
     distance from 0 to `rule['junction']`, `rule['band']` wide, smoothed twice by (1/4, 1/2, 1/4)
-    with the two ends kept."""
-    dist = edge_distance(S, edges, tip_vertex(S))
-    band, end = rule['band'], rule['junction']
+    with the two ends kept. With `mask`, the bands hold only the vertices of the mask, and the
+    line goes to the largest distance of the mask. `tip` is the tip vertex (tip_vertex() by
+    default)."""
+    dist = edge_distance(S, edges, tip_vertex(S) if tip is None else tip)
+    band = rule['band']
+    end = rule['junction'] if mask is None else float(dist[mask].max())
     points = []
     for a in np.arange(0.0, end, band):
-        ring = (dist >= a) & (dist < a + band)
+        ring = (dist >= a) & (dist < a + band) & (True if mask is None else mask)
         if ring.sum() >= 3:
             points.append(S[ring].mean(axis=0))
     line = np.array(points[::-1])
