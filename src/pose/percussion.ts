@@ -431,7 +431,7 @@ function chordStrikes(
   const { hold, instrument } = rig;
   const kettles = instrument === 'timpani' ? rig.targets.size : 4;
   // With a pair of front kettles, a note below the middle key of the part plays on the left one.
-  const pair = instrument === 'timpani' && hold.pair;
+  const pair = hold.pair;
   const [frontL, frontR] = frontKettles(kettles);
   let lowest = Infinity;
   let highest = -Infinity;
@@ -520,9 +520,7 @@ function handTracks(
     const [frontL, frontR] = frontKettles(rig.targets.size);
     const [strikesL, strikesR] = sideHands(
       groups,
-      rig.instrument === 'timpani' && hold.pair
-        ? [rig.targets.get(frontL), rig.targets.get(frontR)]
-        : [undefined, undefined],
+      hold.pair ? [rig.targets.get(frontL), rig.targets.get(frontR)] : [undefined, undefined],
     );
     return [track(strikesL, hold.offsetL, rig.restL), track(strikesR, hold.offsetR, rig.restR)];
   }

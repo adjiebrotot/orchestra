@@ -340,7 +340,8 @@ interface PercussionHold {
    * ({@link frontKettles}), and the other kettles stand beyond the reach of short arms. A note
    * below the middle of the lowest and the highest key of the part plays on the left kettle, and
    * the other notes on the right kettle. False: a note plays on the kettle of its key range
-   * ({@link kettleOf}).
+   * ({@link kettleOf}). Only a timpani hold sets it, because the pose reads it with no test of
+   * the instrument.
    */
   readonly pair: boolean;
   /**
@@ -1759,7 +1760,7 @@ export function percussionRig(model: PlayerModel, instrument: PercussionInstrume
   const fallback: StrikeTarget = { point: [0, 0, 0], normal: [0, 1, 0] };
   // With a pair of front kettles, each hand rests over its front kettle.
   const [frontL, frontR] = frontKettles(targets.size);
-  const pair = instrument === 'timpani' && hold.pair;
+  const pair = hold.pair;
   const restL = (pair ? targets.get(frontL) : undefined) ?? ordered[0] ?? fallback;
   const restR = (pair ? targets.get(frontR) : undefined) ?? ordered.at(-1) ?? fallback;
   // The paw that struck a kettle muffles it near the playing spot of the hand.
