@@ -732,8 +732,10 @@ export function addBoardwalk(
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const ux = (to[0] - from[0]) / length;
   const uz = (to[1] - from[1]) / length;
-  const sx = -uz;
-  const sz = ux;
+  // The side +1 lies to the left of the walk, seen along it from above, so that each face of a
+  // plank faces out.
+  const sx = uz;
+  const sz = -ux;
   const plank = 0.26;
   const count = Math.floor(length / plank);
   const at = (t: number, side: number, lift: number): Vec3 => {
