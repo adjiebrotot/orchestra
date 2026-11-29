@@ -7,6 +7,8 @@ import { PAW_MARKUP, WORDMARK_PATH, WORDMARK_VIEW_BOX, createIcon } from '../ui/
 import { CLOSE_DIALOG_LABEL, ModalDialog } from '../ui/modal-dialog.ts';
 import type { Ui } from '../ui/ui.ts';
 import { ACCOUNTS } from './accounts.ts';
+import { DEFAULT_DEMO } from './demos.ts';
+import type { StageFile } from './demos.ts';
 import { FILE_ERROR_TEXTS, MIDI_FILE_TYPES, readScoreFile } from './file-rules.ts';
 import type { TitleLines } from './file-rules.ts';
 import { failureMessage, textMessage } from './messages.ts';
@@ -16,7 +18,7 @@ import { LIBRARY_HASH, SIGN_IN_ERROR_HASH } from './piece-link.ts';
 import type { Piece } from './piece.ts';
 import { sheetTools } from './strips.ts';
 import { shareLink, shareStatusText } from './share-link.ts';
-import { clockText, spokenTime } from './time-text.ts';
+import { clockText, spokenTime, wholeSeconds } from './time-text.ts';
 
 /** The parts of the app that {@link LibraryBridge} uses. */
 export interface LibraryStage {
@@ -26,6 +28,12 @@ export interface LibraryStage {
    * @returns The piece, or `null` before the first piece.
    */
   current(): Piece | null;
+  /**
+   * Gives the number of the last selection. A later selection replaces an earlier one.
+   *
+   * @returns The number.
+   */
+  selection(): number;
   /**
    * Gives the value of the setting "Section size" (design 2.8, 3.8).
    *
@@ -48,6 +56,14 @@ export interface LibraryStage {
   resume(): void;
   /** Does the action of a click on play (design 2.4). */
   clickPlay(): void;
+  /**
+   * Shows a demo (`App.select()`).
+   *
+   * @param file The demo, or `perf-60.mid`.
+   * @param play True if the piece starts when its samples are ready.
+   * @returns True if the file shows.
+   */
+  select(file: StageFile, play: boolean): Promise<boolean>;
   /**
    * Shows a piece of a library (`App.openPiece()`).
    *
@@ -136,16 +152,6 @@ export class LibraryBridge {
   }
 
   /**
-   * Keeps the public piece of another user that the address of the page opened (design 10.3).
-   * The list "Discover" then shows it as a row.
-   *
-   * @param piece The piece.
-   */
-  setLinked(piece: DiscoverPiece): void {
-    this.#linked = piece;
-  }
-
-  /**
    * Gives the panel an action after its load. A load that fails shows its message, so the action
    * then has no other report.
    *
@@ -202,6 +208,58 @@ export class LibraryBridge {
     this.withPanel((panel) => {
       panel.saveFile(file, checked, button);
     });
+  }
+
+  /**
+   * Opens the link `/m/<id>` of a piece of a library (design 10.3): `library/piece-client.ts`
+   * loads the piece and its bytes before the first frame. A link with no piece for this user shows
+   * the default demo with the message of 10.2, and the address goes back to the start page. A
+   * selection during the load replaces the link.
+   *
+   * @param id The id of the path.
+   */
+  async openLink(id: string): Promise<void> {
+    if (!ACCOUNTS) {
+      return;
+    }
+    const stage = this.#stage;
+    const ticket = stage.selection();
+    const { loadLinkedPiece } = await import('../library/piece-client.ts');
+    const linked = await loadLinkedPiece(id);
+    if (ticket !== stage.selection()) {
+      return;
+    }
+    if ('detail' in linked) {
+      const { detail, bytes } = linked;
+      const { title, composer, sharedBy, owner, kind } = detail;
+      const piece = { id, title, composer, sharedBy, bytes, score: null, owner, kind, text: null };
+      const shown = await stage.openPiece(piece, false);
+      const score = stage.current()?.score;
+      if (!shown || !score) {
+        return;
+      }
+      // The tab "Music" shows the list that holds the piece of the link: the library of its owner,
+      // or "Discover" with the piece as a row (design 10.2). The list loads after the next frame,
+      // so that the chunk `library` does not slow the first frame of the piece.
+      if (!owner) {
+        const durationSec = wholeSeconds(score.durationSec);
+        this.#linked = { id, title, composer, sharedBy, durationSec, listedAt: '' };
+      }
+      requestAnimationFrame(() => {
+        this.#ui.showMusicView(owner ? 'library' : 'discover');
+      });
+      return;
+    }
+
+    const shown = await stage.select(DEFAULT_DEMO, false);
+    if (!shown) {
+      return;
+    }
+    // A new piece clears the message, so it shows after the default demo.
+    stage.showMessage(textMessage(linked.text, performance.now() / 1000));
+    if (linked.missing) {
+      stage.writeLink();
+    }
   }
 
   /**

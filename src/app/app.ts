@@ -17,7 +17,7 @@ import type { AgentControls, OpenFailure, StageState } from './agent-controls.ts
 import { DEFAULT_VOLUME, uiShown } from './bar-rules.ts';
 import { nextMode } from './camera-mode.ts';
 import type { CameraEvent, CameraMode } from './camera-mode.ts';
-import { DEFAULT_DEMO, DEMOS, PERF_60, isDemoId } from './demos.ts';
+import { DEMOS, PERF_60, isDemoId } from './demos.ts';
 import { endCardView, nextDemo } from './end-card.ts';
 import type { StageFile } from './demos.ts';
 import { FILE_ERROR_TEXTS, fileTitle, readScoreFile } from './file-rules.ts';
@@ -300,6 +300,7 @@ export class App {
     });
     this.#library = new LibraryBridge(this.#ui, {
       current: () => this.#piece,
+      selection: () => this.#request,
       sectionSize: () => this.#sectionSize,
       seatNames: () => this.#seatNames,
       playing: () => this.#playback.playing,
@@ -309,6 +310,7 @@ export class App {
       clickPlay: () => {
         this.#clickPlay();
       },
+      select: (file, play) => this.select(file, play),
       openPiece: (piece, play) => this.openPiece(piece, play),
       replaceBytes: (bytes, text, startSec, play) =>
         this.#replaceBytes(bytes, text, startSec, play),
@@ -951,54 +953,12 @@ export class App {
   }
 
   /**
-   * Opens the link `/m/<id>` of a piece of a library (design 10.3): `library/piece-client.ts`
-   * loads the piece and its bytes before the first frame. A link with no piece for this user shows
-   * the default demo with the message of 10.2, and the address goes back to the start page. A
-   * selection during the load replaces the link.
+   * Opens the link `/m/<id>` of a piece of a library (design 10.3): `LibraryBridge.openLink()`.
    *
    * @param id The id of the path.
    */
   async openLink(id: string): Promise<void> {
-    if (!ACCOUNTS) {
-      return;
-    }
-    const ticket = this.#request;
-    const { loadLinkedPiece } = await import('../library/piece-client.ts');
-    const linked = await loadLinkedPiece(id);
-    if (ticket !== this.#request) {
-      return;
-    }
-    if ('detail' in linked) {
-      const { detail, bytes } = linked;
-      const { title, composer, sharedBy, owner, kind } = detail;
-      const piece = { id, title, composer, sharedBy, bytes, score: null, owner, kind, text: null };
-      const shown = await this.openPiece(piece, false);
-      const score = this.#piece?.score;
-      if (!shown || !score) {
-        return;
-      }
-      // The tab "Music" shows the list that holds the piece of the link: the library of its owner,
-      // or "Discover" with the piece as a row (design 10.2). The list loads after the next frame,
-      // so that the chunk `library` does not slow the first frame of the piece.
-      if (!owner) {
-        const durationSec = wholeSeconds(score.durationSec);
-        this.#library.setLinked({ id, title, composer, sharedBy, durationSec, listedAt: '' });
-      }
-      requestAnimationFrame(() => {
-        this.#ui.showMusicView(owner ? 'library' : 'discover');
-      });
-      return;
-    }
-
-    const shown = await this.select(DEFAULT_DEMO, false);
-    if (!shown) {
-      return;
-    }
-    // A new piece clears the message, so it shows after the default demo.
-    this.#showMessage(linked.text);
-    if (linked.missing) {
-      this.#writeLink();
-    }
+    await this.#library.openLink(id);
   }
 
   /**
