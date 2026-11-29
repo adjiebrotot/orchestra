@@ -25,6 +25,7 @@ import make_config as mc
 import redits as ce
 import rings
 import tail as tl
+from redits_lib import arm_source_x
 
 P = mc.P
 ROOT = mc.ROOT
@@ -1318,11 +1319,12 @@ def build_rig(rm):
     return rig
 
 
-def lid_frames(body):
+def lid_frames(body, edge_samples=True):
     """The frame of each eye in the Blender axes: the middle c and radius r of the sphere of the
     ball, the open eye g (the mean direction of the ball points that a ray from outside the head
     reaches), u (+Z made square to g), and the hinge h = u x g. Also the BVH of the head surface
-    (no eye, no loose part) and the ball faces of each side."""
+    (no eye, no loose part) and the ball faces of each side. With edge_samples False, the ball
+    points are only the corners of the ball faces (corner_lid_frames())."""
     from mathutils.bvhtree import BVHTree
 
     me = body.data
@@ -1344,7 +1346,7 @@ def lid_frames(body):
         # The ball of the fox has few vertices in its small opening, so the samples are the
         # corners, the face middles, and the edge middles of the ball faces.
         samples = [q]
-        for f_ in faces:
+        for f_ in faces if edge_samples else []:
             pts = co[list(me.polygons[f_].vertices)]
             samples.append(pts.mean(0)[None])
             samples.append((pts + np.roll(pts, 1, axis=0)) / 2)
@@ -1376,9 +1378,16 @@ def lid_frames(body):
     return out, bvh
 
 
+def corner_lid_frames(body):
+    """The frames of lid_frames() with the corners of the ball faces as the only ball points."""
+    return lid_frames(body, edge_samples=False)
+
+
 def arm_row(x, R):
     ctl = np.array(R['control'])
-    clav, elbow, wrist = (float(np.interp(x, ctl[:, 0], ctl[:, k])) for k in (1, 2, 3))
+    # The control rows hold x of the source: an arm of the edit armStretch maps back.
+    xs = float(arm_source_x(x, P))
+    clav, elbow, wrist = (float(np.interp(xs, ctl[:, 0], ctl[:, k])) for k in (1, 2, 3))
     rest = 1 - clav - elbow - wrist
     row = {
         n: w * rest for n, w in segments(x, 'upper_arm' if x < R['elbow'] else 'forearm', R).items()

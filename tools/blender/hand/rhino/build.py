@@ -30,6 +30,7 @@ import make_config as mc  # noqa: E402
 from build_lib import (  # noqa: E402
     CONFIG,
     LOG,
+    arm_row,
     auto_weights,
     band_uvs,
     bead_eyes,
@@ -54,7 +55,6 @@ from build_lib import (  # noqa: E402
     remove_balls,
     rot,
     round_lids,
-    segments,
     tail_vertices,
     thicken_trunk,
     trim_balls,
@@ -266,21 +266,6 @@ def own_eyes(body):
             p.material_index = 0
     log('own eyes:', len(faces), 'faces,', len(eyes), 'vertices')
     return sorted(eyes)
-
-
-def arm_row(x, R):
-    ctl = np.array(R['control'])
-    # The control rows hold x of the source: an arm of the edit armStretch maps back.
-    xs = float(ce.arm_source_x(x, P))
-    clav, elbow, wrist = (float(np.interp(xs, ctl[:, 0], ctl[:, k])) for k in (1, 2, 3))
-    rest = 1 - clav - elbow - wrist
-    row = {
-        n: w * rest for n, w in segments(x, 'upper_arm' if x < R['elbow'] else 'forearm', R).items()
-    }
-    for name, w in (('clavicle', clav), ('elbow', elbow), ('wrist', wrist)):
-        if w > 0:
-            row[name] = w
-    return row
 
 
 def exact_rows(body, rig, head_ids):

@@ -32,6 +32,7 @@ from build_lib import (  # noqa: E402
     CONFIG,
     LOG,
     RAY_REACH,
+    arm_row,
     auto_weights,
     band_uvs,
     belly_key,
@@ -39,6 +40,7 @@ from build_lib import (  # noqa: E402
     body_points,
     build_rig,
     color_map,
+    corner_lid_frames,
     drop_small,
     ear_rows,
     facts,
@@ -57,7 +59,6 @@ from build_lib import (  # noqa: E402
     relax,
     rot,
     round_balls,
-    segments,
     set_body_points,
     smile,
     subdivide,
@@ -266,21 +267,6 @@ def own_eyes(body):
     return sorted(eyes)
 
 
-def arm_row(x, R):
-    ctl = np.array(R['control'])
-    # The control rows hold x of the source: an arm of the edit armStretch maps back.
-    xs = float(ce.arm_source_x(x, P))
-    clav, elbow, wrist = (float(np.interp(xs, ctl[:, 0], ctl[:, k])) for k in (1, 2, 3))
-    rest = 1 - clav - elbow - wrist
-    row = {
-        n: w * rest for n, w in segments(x, 'upper_arm' if x < R['elbow'] else 'forearm', R).items()
-    }
-    for name, w in (('clavicle', clav), ('elbow', elbow), ('wrist', wrist)):
-        if w > 0:
-            row[name] = w
-    return row
-
-
 def arm_place(p, ua, fh, hh):
     """The place of a point along the rest arm of its side, as the |x| of the point of the arm line
     at that place: the projection on the upper arm (from the head of upper_arm to the head of
@@ -412,57 +398,6 @@ def muzzle_rows(body):
     log(f'muzzle rows: {count} vertices take a share of head 1')
 
 
-def lid_frames(body):
-    """The frame of each eye in the Blender axes: the middle c and radius r of the sphere of the
-    ball, the open eye g (the mean direction of the ball points that a ray from outside the head
-    reaches), u (+Z made square to g), and the hinge h = u x g. Also the BVH of the head surface
-    (no eye, no loose part) and the ball faces of each side."""
-    from mathutils.bvhtree import BVHTree
-
-    me = body.data
-    eye = np.zeros(len(me.polygons), bool)
-    me.attributes['eye'].data.foreach_get('value', eye)
-    loose = set(loose_vertices(me))
-    co = np.array([v.co[:] for v in me.vertices])
-    head = [p.vertices[:] for p in me.polygons if not eye[p.index] and p.vertices[0] not in loose]
-    bvh = BVHTree.FromPolygons([tuple(v) for v in co], head)
-    out = {}
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        faces = [p.index for p in me.polygons if eye[p.index] and sign * co[p.vertices[0], 0] > 0]
-        ids = sorted({v for f in faces for v in me.polygons[f].vertices})
-        q = co[ids]
-        fit = np.linalg.lstsq(np.c_[2 * q, np.ones(len(q))], (q**2).sum(1), rcond=None)[0]
-        c = fit[:3]
-        r = float(np.sqrt(fit[3] + c @ c))
-        seen = []
-        for v in q:
-            d = (v - c) / np.linalg.norm(v - c)
-            hit = bvh.ray_cast(Vector((v + 1e-4 * d).tolist()), Vector(d.tolist()), 1.0)
-            if hit[0] is None:
-                seen.append(d)
-        g = np.mean(seen, axis=0)
-        g /= np.linalg.norm(g)
-        u = np.array([0.0, 0.0, 1.0]) - g[2] * g
-        u /= np.linalg.norm(u)
-        h = np.cross(u, g)
-        seen = np.array(seen)
-        psi = np.degrees(np.arctan2(seen @ u, seen @ g))
-        lam = np.degrees(np.arcsin(np.clip(seen @ h, -1, 1)))
-        out[side] = dict(
-            c=c,
-            r=r,
-            g=g,
-            u=u,
-            h=h,
-            faces=faces,
-            psi=(psi.min(), psi.max()),
-            lam=(lam.min(), lam.max()),
-            seen=len(seen),
-            balls=len(q),
-        )
-    return out, bvh
-
-
 def lids(body):
     """Opens the back of each eyeball and adds a blink lid to each eye (assets/models/fox/README.md,
     "Lids" and "Eye light"). The 8 or so ball faces whose corners all lie more than `back` degrees
@@ -477,7 +412,7 @@ def lids(body):
     if not rule:
         return
     me = body.data
-    frames, bvh = lid_frames(body)
+    frames, bvh = corner_lid_frames(body)
     bm = bmesh.new()
     bm.from_mesh(me)
     bm.verts.ensure_lookup_table()
@@ -777,7 +712,7 @@ def main():
         relax(body)
     nose_trim(body)
     band_uvs(body)
-    lower_lids(body, lid_frames)
+    lower_lids(body, corner_lid_frames)
     lids(body)
     mouth_rim(body)
     belly_key(body, rig)
