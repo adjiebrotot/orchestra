@@ -730,10 +730,14 @@ source, which is within 5% of the girth of the third Tripo rabbit. Its seated ey
 height of the eyes of the third rabbit (`metersPerUnit` of its chain, 4.2). Its upper arms and
 forearms are 1.28 times longer than in the source (the point edit `armStretch`, as on the red
 fox). Reason: the source arm reaches 0.296 m from the shoulder joint to the palm (0.97 H), and
-the left paw stops the strings from the nut only with the reach of the earlier rabbit. Its
-front paws are smaller past the wrist (the point edit `paw`,
-`assets/models/rabbit/README.md`, "Paw size"). Reason: the source paws are 1.4 times as wide as
-the wrists, and they read too large in the app. The arm now reaches 0.363 m (1.19 H). Its violin
+the left paw stops the strings from the nut only with the reach of the earlier rabbit. The edit
+moves each point of the arm and the paw fully along the arm, so each ring keeps its form. Reason:
+with a share that faded from 0.05 to 0.07 units from the arm line, the outer half of each paw
+moved up to 2.5 cm less than the rest, and the arm showed a dent. Its front paws are 0.88 times
+smaller past the wrist in each axis (the point edit `paw`, `assets/models/rabbit/README.md`,
+"Paw size"). Reason: the source paws are 1.4 times as wide as the wrists, and they read too large
+in the app. The paws keep the turn of the source, with no paw turn. Reason: the user allows only
+rings and scales on the source mesh. The arm now reaches 0.363 m (1.19 H). Its violin
 is 0.75 of the
 violin of the app (4.6, `violinScale`). The Tripo bear (`assets/models/bear/tripo-hand/`) is the
 body of the conductor, by the rules of the badger. The source FBX is the target of its look: it
@@ -770,12 +774,11 @@ third cat read uncanny. The corners of its mouth lift a little up and back, with
 pads over them, so the mouth reads as a slight smile (`assets/models/cat/README.md`, "Smile").
 Reason: in the stage light, the slit under the muzzle pads shades as a dark line that fell to the
 corners, and the mouth read sad. The map paints a soft light in each pupil, so the eyes take the
-finish `varnish` and no eye light, with one light in each eye. Its paws turn about the forearms by
-whole ring steps, its elbow axes turn, and its bind upper arm points down and forward, so that each
-part of each arm takes at most about 45° of roll or twist in the moments of the violist, the rest
-included. The turn of the left paw is the bind supination of that side by the rule below
-(`pawTurn` of its chain). Reason: with a smaller turn, the playing grip of the viola lay past 180°
-of supination from the bind, so the lift and the lowering turned the paw the long way. Its thighs spread 20° in the seated bind. Reason: with less spread, its round belly
+finish `varnish` and no eye light, with one light in each eye. Its arms and paws keep the form
+and the turn of the source, with rings and one scale of each paw (0.8 in each axis past the
+wrist). Reason: the user allows only rings and scales on the source mesh. Its elbow axes turn,
+and its bind upper arm points down and forward. The rest grip of the viola keeps the twist of the
+left paw on one side of 180° in the moves (5.2, `CAT_HOLD.restYawL`). Its thighs spread 20° in the seated bind. Reason: with less spread, its round belly
 covered the lap point, and the rest lifted the viola and the bow to the chest. Its tail goes back
 over the back edge of the seat and hangs down behind the chair between the back posts (the key
 `bind_tail`), and it does not sway. Reason: a tail on the seat beside the haunch went through the
