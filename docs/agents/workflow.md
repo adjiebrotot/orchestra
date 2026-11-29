@@ -35,7 +35,8 @@ that stay on. Each other check of this module runs on request.
 - Commit each verified change. Leave no verified work in the working tree.
 - Write the subject as a Conventional Commit: `type(scope): subject`, in the imperative mood, in
   lower case, and with no full stop. Wrap the body at 75 characters.
-- The types are `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `build`, and `ci`.
+- The types are `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `build`, `ci`, and
+  `revert`. A revert names the reverted commit in its body.
 - The scope names the area: a module (`midi`, `score`, `pose`, `models`, `scene`, `audio`, `ui`,
   `app`), or `demos`, `tools`, `ci`, `design`, or `agents`. Reuse the spelling of the log.
 - Split a refactor of several steps into separate commits. For example, add the new path first,
