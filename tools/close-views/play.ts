@@ -2,6 +2,7 @@
  * The renders of the mode `play` of the close views: the page of the app, the frames, the
  * strips and their cache, and the pairs of a base commit.
  */
+import { DEFAULT_SCENE } from '../../src/scene/venue.ts';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
@@ -209,7 +210,11 @@ async function openPlay(
   ];
   const query = params.length > 0 ? `?${params.join('&')}` : '';
   // The page of a file of --midi opens the default demo, and then the file replaces it.
-  const path = args.midi === null ? `/${query}#demo=${args.demo}` : `/${query}`;
+  const venue = args.scene === DEFAULT_SCENE ? '' : `scene=${args.scene}`;
+  const path =
+    args.midi === null
+      ? `/${query}#demo=${args.demo}${venue ? `&${venue}` : ''}`
+      : `/${query}${venue ? `#${venue}` : ''}`;
   const page = await openShot(browser, new URL(path.slice(1), site).href, {
     file: '',
     path,
