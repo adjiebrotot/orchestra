@@ -1,7 +1,7 @@
 import type { PlayerPlace } from '../models/layout.ts';
 import type { PlayerModel } from '../models/player.ts';
 import { BODY_BONES } from '../models/body-format.ts';
-import { createBodyPose, poseBodyBones, bodyOffsets } from '../models/body-rig.ts';
+import { bodyOffsets, createBodyPose, poseBodyBones, skinBodyMesh } from '../models/body-rig.ts';
 import type { BodyPose } from '../models/body-rig.ts';
 import type { BodyMesh } from '../models/body-format.ts';
 import type { Vec3 } from '../models/tuples.ts';
@@ -145,57 +145,6 @@ export function posePlayer(
   };
 }
 
-/**
- * Moves the vertices of a body mesh to a pose, as `skinBodyMesh()` of `models/body-rig.ts`
- * does, with index loops: an iterator for each vertex made most of the time of the cover test.
- *
- * @param mesh The body mesh.
- * @param pose The pose of the bones.
- * @returns The posed places, three numbers for each vertex, in the model axes.
- */
-function skinBody(mesh: BodyMesh, pose: BodyPose): Float32Array {
-  const out = new Float32Array(mesh.positions.length);
-  const m = pose.matrices;
-  // The corrective moves with a weight, so that each vertex skips the others.
-  const active = mesh.correctives.flatMap((moves, c) => {
-    const w = pose.correctives[c] ?? 0;
-    return w === 0 ? [] : [{ moves, w }];
-  });
-  const count = mesh.positions.length / 3;
-  for (let v = 0; v < count; v++) {
-    let x = mesh.positions[v * 3] ?? 0;
-    let y = mesh.positions[v * 3 + 1] ?? 0;
-    let z = mesh.positions[v * 3 + 2] ?? 0;
-    for (let c = 0; c < active.length; c++) {
-      const item = active[c];
-      if (item) {
-        x += item.w * (item.moves[v * 3] ?? 0);
-        y += item.w * (item.moves[v * 3 + 1] ?? 0);
-        z += item.w * (item.moves[v * 3 + 2] ?? 0);
-      }
-    }
-    let px = 0;
-    let py = 0;
-    let pz = 0;
-    for (let k = 0; k < 4; k++) {
-      const w = mesh.weights[v * 4 + k] ?? 0;
-      if (w === 0) {
-        continue;
-      }
-      const b = (mesh.joints[v * 4 + k] ?? 0) * 16;
-      px += w * ((m[b] ?? 0) * x + (m[b + 4] ?? 0) * y + (m[b + 8] ?? 0) * z + (m[b + 12] ?? 0));
-      py +=
-        w * ((m[b + 1] ?? 0) * x + (m[b + 5] ?? 0) * y + (m[b + 9] ?? 0) * z + (m[b + 13] ?? 0));
-      pz +=
-        w * ((m[b + 2] ?? 0) * x + (m[b + 6] ?? 0) * y + (m[b + 10] ?? 0) * z + (m[b + 14] ?? 0));
-    }
-    out[v * 3] = px;
-    out[v * 3 + 1] = py;
-    out[v * 3 + 2] = pz;
-  }
-  return out;
-}
-
 /** The mesh of a posed player in the stage axes. */
 interface PosedMesh {
   /** x, y, z of each vertex of the body. */
@@ -225,7 +174,7 @@ function posedMesh(posed: PosedPlayer): PosedMesh {
 
   const { mesh, bodyRig } = posed.model;
   const m = posed.pose.matrices;
-  const body = skinBody(bodyRig.mesh, posed.pose);
+  const body = skinBodyMesh(bodyRig.mesh, posed.pose);
   const cos = Math.cos(posed.place.facing);
   const sin = Math.sin(posed.place.facing);
   const [px, py, pz] = posed.place.position;

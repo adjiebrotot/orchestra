@@ -1555,7 +1555,9 @@ function poseSegments(
 
 /**
  * Moves the vertices of a body mesh to a pose, as the GPU does (design 4.4): the corrective
- * shapes by their weights in the bind pose, then the blend of up to four bones.
+ * shapes by their weights in the bind pose, then the blend of up to four bones. The loops use
+ * indexes and skip each corrective shape with no weight, because an iterator for each vertex
+ * made most of the time of the cover test of the inserts (`shots/insert-frame.ts`).
  *
  * @param mesh The body mesh.
  * @param pose The pose of the bones.
@@ -1564,16 +1566,22 @@ function poseSegments(
 export function skinBodyMesh(mesh: BodyMesh, pose: BodyPose): Float32Array {
   const out = new Float32Array(mesh.positions.length);
   const m = pose.matrices;
+  const active = mesh.correctives.flatMap((moves, c) => {
+    const w = pose.correctives[c] ?? 0;
+    return w === 0 ? [] : [{ moves, w }];
+  });
   const count = mesh.positions.length / 3;
   for (let v = 0; v < count; v++) {
     let x = mesh.positions[v * 3] ?? 0;
     let y = mesh.positions[v * 3 + 1] ?? 0;
     let z = mesh.positions[v * 3 + 2] ?? 0;
-    for (const [c, corrective] of mesh.correctives.entries()) {
-      const w = pose.correctives[c] ?? 0;
-      x += w * (corrective[v * 3] ?? 0);
-      y += w * (corrective[v * 3 + 1] ?? 0);
-      z += w * (corrective[v * 3 + 2] ?? 0);
+    for (let c = 0; c < active.length; c++) {
+      const item = active[c];
+      if (item) {
+        x += item.w * (item.moves[v * 3] ?? 0);
+        y += item.w * (item.moves[v * 3 + 1] ?? 0);
+        z += item.w * (item.moves[v * 3 + 2] ?? 0);
+      }
     }
     let px = 0;
     let py = 0;
