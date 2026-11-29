@@ -124,8 +124,8 @@ export function readLayout(text: string): LayoutRead {
     return { layout: null, problems };
   }
 
-  elements.sort((a, b) => a.voice - b.voice || a.startChar - b.startChar);
-  return { layout: { header, bars, elements }, problems };
+  const sorted = elements.toSorted((a, b) => a.voice - b.voice || a.startChar - b.startChar);
+  return { layout: { header, bars, elements: sorted }, problems };
 }
 
 /**

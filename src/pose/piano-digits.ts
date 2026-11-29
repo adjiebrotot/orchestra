@@ -158,8 +158,8 @@ export function buildDigitTrack(notes: readonly HandNote[], fingering: PianoFing
     }
   }
   return {
-    digits: rows.map((presses) => {
-      presses.sort((a, b) => a[0] - b[0]);
+    digits: rows.map((row) => {
+      const presses = row.toSorted((a, b) => a[0] - b[0]);
       // After a short gap, the claw lifts less, and after no gap, it stays down.
       const froms = Float64Array.from(presses, (p, k) => {
         const gap = p[0] - (presses[k - 1]?.[2] ?? Number.NEGATIVE_INFINITY);

@@ -8,6 +8,7 @@
   "jsPlugins": [{ "name": "anti-slop", "specifier": "./tools/oxlint/anti-slop/index.ts" }],
   "rules": {
     "eslint/no-unused-vars": "error",
+    "unicorn/no-array-sort": ["error", { "allowExpressionStatement": false }],
     "unicorn/consistent-function-scoping": "off",
     "typescript/no-floating-promises": "error",
     "typescript/no-misused-promises": "error",

@@ -740,8 +740,15 @@ export function buildChart(
       });
     }
   }
-  notes.sort((a, b) => a.timeSec - b.timeSec || a.lane - b.lane);
-  return { seats, level, lanes: laneCount, notes, onsetCount: steps.length, goldPhrases };
+  const sorted = notes.toSorted((a, b) => a.timeSec - b.timeSec || a.lane - b.lane);
+  return {
+    seats,
+    level,
+    lanes: laneCount,
+    notes: sorted,
+    onsetCount: steps.length,
+    goldPhrases,
+  };
 }
 
 /** The sections that the game does not offer: the drums have no melody. */
