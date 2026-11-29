@@ -1018,6 +1018,47 @@ function poseBowedAnimal(
 }
 
 /**
+ * Calculates the pose of a woodwind or brass player, after the shared part of
+ * {@link poseAnimal}: the breath and the body angles of the hold, the body layer, then the arms
+ * and the instrument. A wind player moves as one, so the trunk and the arms take `weight`.
+ *
+ * @param player The plan of the player.
+ * @param note The note layer of the player.
+ * @param noteTime The song time of the note layer.
+ * @param weight The eased weight of the playing pose.
+ * @param activity The activity of the player at `noteTime`.
+ * @param scratch The states of the frame.
+ * @param pose The pose to write.
+ */
+function poseWindAnimal(
+  player: PlayerPlan,
+  note: Extract<NoteLayer, { family: 'woodwind' | 'brass' }>,
+  noteTime: number,
+  weight: number,
+  activity: Activity,
+  scratch: FrameScratch,
+  pose: WritablePose,
+): void {
+  const { body, wind } = scratch;
+  windStateAt(note.track, noteTime, wind);
+  body.breath = 1 - weight * activity.weight;
+  // The head lifts off the mouthpiece in the rest pose, and keeps still while it plays. A hold can
+  // turn the head to the left while the player plays, as a real flutist does, bow it toward a far
+  // mouthpiece, and turn the spine back (design 5.3).
+  body.lean = (note.rig.hold.lean - wind.breath * WIND_BODY.breath * player.amplitude) * weight;
+  // The upper body leans a little into a loud chord. The head and the instrument follow the
+  // chest, so the mouthpiece stays at the mouth.
+  body.lean += accentLean(player, noteTime, weight, activity);
+  body.look = 1 - weight;
+  body.level = 1 - weight;
+  body.peek = weight;
+  body.lift = WIND_BODY.headLift * (1 - weight) - note.rig.headBow * weight;
+  body.headTurn = note.rig.hold.headTurn * weight;
+  writeBody(pose, player, scratch);
+  poseWind(note.rig, scratch.torso, wind, weight, pose);
+}
+
+/**
  * Calculates the pose of one animal.
  *
  * @param plan The plan of the score.
@@ -1095,23 +1136,7 @@ function poseAnimal(
     }
     case 'woodwind':
     case 'brass': {
-      const { wind } = scratch;
-      windStateAt(note.track, noteTime, wind);
-      body.breath = 1 - weight * activity.weight;
-      // The head lifts off the mouthpiece in the rest pose, and keeps still while it plays. A
-      // hold can turn the head to the left while the player plays, as a real flutist does, bow
-      // it toward a far mouthpiece, and turn the spine back (design 5.3).
-      body.lean = (note.rig.hold.lean - wind.breath * WIND_BODY.breath * player.amplitude) * weight;
-      // The upper body leans a little into a loud chord. The head and the instrument follow the
-      // chest, so the mouthpiece stays at the mouth.
-      body.lean += accentLean(player, noteTime, weight, activity);
-      body.look = 1 - weight;
-      body.level = 1 - weight;
-      body.peek = weight;
-      body.lift = WIND_BODY.headLift * (1 - weight) - note.rig.headBow * weight;
-      body.headTurn = note.rig.hold.headTurn * weight;
-      writeBody(pose, player, scratch);
-      poseWind(note.rig, scratch.torso, wind, weight, pose);
+      poseWindAnimal(player, note, noteTime, weight, activity, scratch, pose);
       break;
     }
     case 'keyboard':
