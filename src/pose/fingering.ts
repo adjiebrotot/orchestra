@@ -200,7 +200,7 @@ export interface HandStep {
 }
 
 /** The bow string and the hand of one stroke, the output of {@link planHandSteps}. */
-interface FingeredStroke {
+export interface FingeredStroke {
   /** The string of the bow, from 0 (the lowest) to 3. A double stop lies between two strings. */
   readonly string: number;
   /** The plan of the left hand. */

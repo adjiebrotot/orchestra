@@ -11,7 +11,7 @@ import {
   fingerboardPlace,
   planHandSteps,
 } from './fingering.ts';
-import type { HandStep, StrokePitch } from './fingering.ts';
+import type { FingeredStroke, HandStep, StrokePitch } from './fingering.ts';
 import { CHORD_SEC, PHRASE_GAP_SEC, groupChords } from './note-groups.ts';
 import { clamp01, smoothstep } from '../math.ts';
 
@@ -774,6 +774,43 @@ function bowInSlur(slur: BowSlur, time: number): number {
   return slur.from + ((slur.to - slur.from) * done) / total;
 }
 
+/**
+ * The plans of the left hand of the bowed players of one score ({@link planHandSteps}), by the
+ * instrument and the start, the end, the low key, and the high key of each stroke. A plan depends
+ * only on these values, so the players of a section with the same notes share one plan.
+ */
+export type HandPlans = Map<string, readonly FingeredStroke[]>;
+
+/**
+ * Plans the left hand of one bowed player, or takes the plan of another player with the same
+ * strokes on the same instrument.
+ *
+ * @param handPlans The plans of the score so far. The function adds the new plan.
+ * @param strokes The strokes of the player, sorted by start.
+ * @param instrument The bowed string of the player.
+ * @returns The steps, which return the bow string and the hand of each stroke.
+ */
+function* handPlanSteps(
+  handPlans: HandPlans,
+  strokes: readonly StrokePitch[],
+  instrument: Bowed,
+): Steps<readonly FingeredStroke[]> {
+  // The text of a number gives back the same number, so an equal key means equal strokes.
+  const key = `${instrument} ${strokes.map((s) => `${s.start},${s.end},${s.low},${s.high}`).join(' ')}`;
+  const known = handPlans.get(key);
+  if (known) {
+    return known;
+  }
+  const plan = yield* planHandSteps(
+    strokes,
+    TUNINGS[instrument],
+    HAND_FRAMES[instrument],
+    FINGERING_COSTS,
+  );
+  handPlans.set(key, plan);
+  return plan;
+}
+
 /** The number of strokes in one step of the bow plan of {@link buildStrokesSteps}. */
 const BOW_STROKES_PER_STEP = 500;
 
@@ -798,6 +835,8 @@ const BOW_STROKES_PER_STEP = 500;
  * @param instrument The bowed string of the player.
  * @param vibratoHz The rate of the vibrato of the player, from {@link vibratoRate}.
  * @param beats The times of the conducted beats, sorted. The slur rule reads them.
+ * @param handPlans The plans of the left hand of the other players of the score. A player of a
+ *   section with the same strokes on the same instrument takes the plan of the first one.
  * @returns The steps, which return the strokes, sorted by start, with no overlap.
  */
 export function* buildStrokesSteps(
@@ -808,16 +847,12 @@ export function* buildStrokesSteps(
   instrument: Bowed,
   vibratoHz: number,
   beats: Float64Array,
+  handPlans: HandPlans,
 ): Steps<Stroke[]> {
   const m = BOW_MOTION;
   const pitches = strokePitches(notes, loudness);
   yield;
-  const plan = yield* planHandSteps(
-    pitches,
-    TUNINGS[instrument],
-    HAND_FRAMES[instrument],
-    FINGERING_COSTS,
-  );
+  const plan = yield* handPlanSteps(handPlans, pitches, instrument);
   const sizes = slurSizes(pitches, beats);
   const measured = measuredTremolo(pitches);
   const arms = crossStrings(

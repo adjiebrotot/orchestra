@@ -67,7 +67,7 @@ import type { RestMotion } from './rest.ts';
 import type { SideTrack } from './side-move.ts';
 import type { StrikeTrack } from './strikes.ts';
 import { buildStrokesSteps, vibratoRate } from './strokes.ts';
-import type { Stroke } from './strokes.ts';
+import type { HandPlans, Stroke } from './strokes.ts';
 import { buildWindTrack } from './wind-notes.ts';
 import type { WindTrack } from './wind-notes.ts';
 import { windHoldOf, windRig } from './winds.ts';
@@ -362,13 +362,23 @@ export interface PosePlan {
   readonly pulses: Float64Array;
 }
 
-/** The rigs of the player models of one score. Players of one kind share them. */
+/**
+ * The rigs of the player models of one score, and the plans of the left hand of its bowed
+ * players. Players of one kind share them.
+ */
 interface RigCache {
+  /** The rig of each bowed model. */
   readonly bowedRigs: Map<PlayerModel, BowedRig>;
+  /** The rig of each wind model. */
   readonly windRigs: Map<PlayerModel, WindRig>;
+  /** The rig of each keyboard or harp model. */
   readonly handsRigs: Map<PlayerModel, HandsRig>;
+  /** The rig of each singer model. */
   readonly choirRigs: Map<PlayerModel, ChoirRig>;
+  /** The rig of each percussion model. */
   readonly percussionRigs: Map<PlayerModel, PercussionRig>;
+  /** The plans of the left hand of the bowed players, which a section with the same notes shares. */
+  readonly handPlans: HandPlans;
 }
 
 /**
@@ -383,6 +393,7 @@ export function createRigCache(): RigCache {
     handsRigs: new Map(),
     choirRigs: new Map(),
     percussionRigs: new Map(),
+    handPlans: new Map(),
   };
 }
 
@@ -553,6 +564,7 @@ function* noteLayerSteps(
       instrument,
       vibratoHz,
       beats,
+      rigs.handPlans,
     );
     return { family: 'bowed', rig, strokes, starts: Float64Array.from(strokes, (s) => s.start) };
   }

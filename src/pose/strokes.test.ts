@@ -38,6 +38,7 @@ function strokesOf(
       instrument,
       5.5,
       Float64Array.from(score.beats, (b) => b.timeSec),
+      new Map(),
     ),
   );
 }

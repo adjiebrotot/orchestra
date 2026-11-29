@@ -713,7 +713,8 @@ The rest of each family:
 
 - A search (Viterbi) gives each stroke its string, position, and finger before the play
   (`planHandSteps()`, `FINGERING_COSTS`), in the orchestral style: low positions and open strings. The
-  hand shifts only when the notes leave its position. Vibrato keeps the width of a real player.
+  hand shifts only when the notes leave its position. The players of a section with the same
+  strokes share one plan of the score (`HandPlans`). Vibrato keeps the width of a real player.
   A large shift takes a least time for its length (`LEFT_HAND.shiftSecPerPlace`), and in fast
   notes it starts in an earlier note of the old position. Reason: in the second half of one fast
   note, a large shift turned the left forearm by up to 89° in one frame.
