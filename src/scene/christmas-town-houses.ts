@@ -26,7 +26,7 @@ import {
 } from './christmas-town-facade.ts';
 import type { Band, DoorPlan, Facade, WindowPlan, WindowStyle } from './christmas-town-facade.ts';
 import { SURFACES, mix, normalOf, randomOf } from './christmas-town-mesh.ts';
-import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
+import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
 
 /**
  * The houses of the old town around the square (design 4.5, venues): Hanseatic merchant houses
@@ -1082,6 +1082,73 @@ function addTimberFloors(list: Triangles, bake: Bake, house: House): void {
 }
 
 /**
+ * Adds a stepped gable: the wall of each step, the two sides of each step back to the roof, and a
+ * coping stone with snow on each tread and on the pinnacle.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param f The frame of the facade of the gable.
+ * @param sizes The middle of the gable along the facade, its width, the height of its foot, and
+ *   the rise of the roof behind it.
+ * @param wall The color of the wall.
+ * @param stone The color of the coping stones.
+ * @param surface The kind of surface of the wall.
+ * @returns The bands of the steps, from the bottom to the top.
+ */
+export function addSteppedGable(
+  list: Triangles,
+  bake: Bake,
+  f: Facade,
+  sizes: readonly [number, number, number, number],
+  wall: Rgb,
+  stone: Rgb,
+  surface: Surface,
+): Band[] {
+  const [c, w, e, r] = sizes;
+  const bands = steppedBands(w, e, r);
+  list.withSurface(surface, () => outlinePanel(list, bake, f, c, bands, 0, wall));
+  const coping = mix(stone, [0, 0, 0], 0.1);
+  for (const [i, [v0, v1, half]] of bands.entries()) {
+    const next = bands[i + 1];
+    const inner = next ? next[2] : 0;
+    // The two sides of the step, back to the roof.
+    list.withSurface(surface, () => {
+      for (const sign of [-1, 1]) {
+        const u = c + sign * half;
+        const side: [Vec3, Vec3, Vec3, Vec3] =
+          sign < 0
+            ? [
+                onFacade(f, u, v0, -0.32),
+                onFacade(f, u, v0, 0),
+                onFacade(f, u, v1, 0),
+                onFacade(f, u, v1, -0.32),
+              ]
+            : [
+                onFacade(f, u, v0, 0),
+                onFacade(f, u, v0, -0.32),
+                onFacade(f, u, v1, -0.32),
+                onFacade(f, u, v1, 0),
+              ];
+        grid(list, bake, side, mix(wall, [0, 0, 0], 0.15));
+      }
+    });
+    // The coping stones and the snow on each tread, or on the top of the pinnacle.
+    list.surface = SURFACES.plain;
+    const treads: (readonly [number, number])[] = next
+      ? [
+          [c - half - 0.05, c - inner],
+          [c + inner, c + half + 0.05],
+        ]
+      : [[c - half - 0.05, c + half + 0.05]];
+    for (const [a, b] of treads) {
+      block(list, bake, f, [a, v1, b, v1 + 0.1], [-0.36, 0.06], coping);
+      snowLedge(list, bake, f, a, b, v1 + 0.1, [-0.34, 0.05], 0.08);
+    }
+  }
+  return bands;
+}
+
+/**
  * Adds the gable of a house: a stepped gable with copings under snow and blind niches on brick, a
  * curved baroque gable with a cornice, scrolls, and a pediment, or a half-timbered gable. A gable
  * can have a hoist beam with a loading hatch, and a string of bulbs along its outline.
@@ -1105,44 +1172,18 @@ function addGable(
   const wallSurface = house.brick ? SURFACES.brick : SURFACES.plaster;
   const lights: [number, number][] = [];
   if (house.kind === 'stepped') {
-    const bands = steppedBands(w, e, r);
-    list.withSurface(wallSurface, () => outlinePanel(list, bake, f, c, bands, 0, house.wall));
-    const coping = mix(house.stone, [0, 0, 0], 0.1);
-    for (const [i, [v0, v1, half]] of bands.entries()) {
+    const bands = addSteppedGable(
+      list,
+      bake,
+      f,
+      [c, w, e, r],
+      house.wall,
+      house.stone,
+      wallSurface,
+    );
+    for (const [i, [, v1, half]] of bands.entries()) {
       const next = bands[i + 1];
       const inner = next ? next[2] : 0;
-      // The two sides of the step, back to the roof.
-      list.withSurface(wallSurface, () => {
-        for (const sign of [-1, 1]) {
-          const u = c + sign * half;
-          const side: [Vec3, Vec3, Vec3, Vec3] =
-            sign < 0
-              ? [
-                  onFacade(f, u, v0, -0.32),
-                  onFacade(f, u, v0, 0),
-                  onFacade(f, u, v1, 0),
-                  onFacade(f, u, v1, -0.32),
-                ]
-              : [
-                  onFacade(f, u, v0, 0),
-                  onFacade(f, u, v0, -0.32),
-                  onFacade(f, u, v1, -0.32),
-                  onFacade(f, u, v1, 0),
-                ];
-          grid(list, bake, side, mix(house.wall, [0, 0, 0], 0.15));
-        }
-      });
-      // The coping stones and the snow on each tread, or on the top of the pinnacle.
-      list.surface = SURFACES.plain;
-      for (const [a, b] of next
-        ? [
-            [c - half - 0.05, c - inner],
-            [c + inner, c + half + 0.05],
-          ]
-        : [[c - half - 0.05, c + half + 0.05]]) {
-        block(list, bake, f, [a!, v1, b!, v1 + 0.1], [-0.36, 0.06], coping);
-        snowLedge(list, bake, f, a!, b!, v1 + 0.1, [-0.34, 0.05], 0.08);
-      }
       lights.push([c - half, v1 + 0.02]);
       if (next) {
         lights.push([c - inner, v1 + 0.02]);

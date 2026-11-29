@@ -1,7 +1,24 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { FACADE_COLORS, facadeOf, onFacade, panel, quad } from './christmas-town-facade.ts';
+import {
+  FACADE_COLORS,
+  addIcicles,
+  addQuoins,
+  addStringCourse,
+  addWallLantern,
+  bar,
+  block,
+  facadeOf,
+  grid,
+  lanternLight,
+  onFacade,
+  outlinePanel,
+  panel,
+  quad,
+  snowLedge,
+} from './christmas-town-facade.ts';
 import type { Facade } from './christmas-town-facade.ts';
+import { addSteppedGable } from './christmas-town-houses.ts';
 import { SURFACES, addBall, addBox, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
 
@@ -12,12 +29,35 @@ import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts'
 export const BUILDINGS = {
   /** A market stall: its width, its depth, the height of its walls, and the height of its ridge. */
   stall: { width: 2.7, depth: 1.8, wall: 2.3, ridge: 3.05 },
+  /**
+   * The church: the string courses of its tower, the middle of its clocks, the foot of the
+   * openings of its belfry, and the spring of their arches, as parts of the height of the tower;
+   * the radius of a dial, the width of an opening of the belfry, the portal, the height of the
+   * round window, the place of the lanterns beside the portal, and the nave as parts of the side
+   * and of the height of the tower.
+   */
+  church: {
+    courses: [0.38, 0.68],
+    clock: 0.75,
+    belfry: 0.83,
+    spring: 0.925,
+    dial: 0.68,
+    belfryWidth: 0.5,
+    door: { width: 1.5, spring: 2.3 },
+    rose: 5.3,
+    lantern: 1.45,
+    nave: { width: 2.1, length: 4.2, height: 0.55 },
+  },
 } as const;
+
+/** The sizes of the church ({@link BUILDINGS}). */
+const CHURCH = BUILDINGS.church;
 
 /** The colors of the church and of the stalls, in linear values. */
 export const BUILDING_COLORS = {
   trim: [0.66, 0.64, 0.58],
   church: [0.55, 0.52, 0.45],
+  stone: [0.36, 0.34, 0.3],
   copper: [0.07, 0.22, 0.16],
   gold: [6, 4.2, 1.4],
   stallWood: [0.16, 0.07, 0.03],
@@ -34,8 +74,37 @@ export interface Church {
   readonly spire: number;
 }
 
+/** The heights of the parts of the tower of the church. */
+interface TowerStages {
+  /** The tops of the two string courses. */
+  readonly courses: readonly [number, number];
+  /** The middle of the clocks. */
+  readonly clock: number;
+  /** The foot of the openings of the belfry. */
+  readonly belfry: number;
+  /** The spring of the arches of the openings of the belfry. */
+  readonly spring: number;
+}
+
 /**
- * Gives the lights that the church adds to the bake: its lit door and its lit round window.
+ * Gives the height of each part of the tower of the church from the parts of
+ * {@link BUILDINGS}.church.
+ *
+ * @param h The height of the walls of the tower.
+ * @returns The heights.
+ */
+function towerStages(h: number): TowerStages {
+  return {
+    courses: [h * CHURCH.courses[0], h * CHURCH.courses[1]],
+    clock: h * CHURCH.clock,
+    belfry: h * CHURCH.belfry,
+    spring: h * CHURCH.spring,
+  };
+}
+
+/**
+ * Gives the lights that the church adds to the bake: its lit door, its lanterns, its round
+ * window, and its clock.
  *
  * @param church The church.
  * @returns The lights.
@@ -43,16 +112,183 @@ export interface Church {
 export function churchLights(church: Church): BakeLight[] {
   const f = church.facade;
   const t = church.tower;
+  const { clock } = towerStages(church.height);
   return [
     { at: onFacade(f, t / 2, 1.6, 1.2), color: [0.9, 0.5, 0.18], reach: 3.5 },
-    { at: onFacade(f, t / 2, 8.5, 1.0), color: [0.35, 0.2, 0.08], reach: 3 },
+    { at: onFacade(f, t / 2, CHURCH.rose, 0.9), color: [0.3, 0.17, 0.07], reach: 2.2 },
+    { at: onFacade(f, t / 2, clock, 0.8), color: [0.22, 0.2, 0.14], reach: 1.8 },
+    lanternLight(f, t / 2 - CHURCH.lantern),
+    lanternLight(f, t / 2 + CHURCH.lantern),
   ];
 }
 
 /**
- * Adds the church: a whitewashed tower with a lit door, a lit round window, and a belfry, an
- * eight-sided spire of green copper with a gold ball and a star, and the nave behind it under
- * snow with tall lit windows.
+ * Gives the outline of a pointed opening: up the left side, over the two arcs of a pointed arch,
+ * and down the right side. Each arc has the width of the opening as its radius.
+ *
+ * @param u The middle of the opening along the facade.
+ * @param bottom The height of its foot.
+ * @param spring The height of the spring of its arch.
+ * @param width The width of the opening.
+ * @returns The points of the outline: along the facade, and up.
+ */
+function lancetOutline(
+  u: number,
+  bottom: number,
+  spring: number,
+  width: number,
+): [number, number][] {
+  const l = u - width / 2;
+  const r = u + width / 2;
+  const points: [number, number][] = [
+    [l, bottom],
+    [l, spring],
+  ];
+  const steps = 5;
+  for (let k = 1; k <= steps; k++) {
+    const a = Math.PI - ((Math.PI / 3) * k) / steps;
+    points.push([r + Math.cos(a) * width, spring + Math.sin(a) * width]);
+  }
+  for (let k = 1; k <= steps; k++) {
+    const a = Math.PI / 3 - ((Math.PI / 3) * k) / steps;
+    points.push([l + Math.cos(a) * width, spring + Math.sin(a) * width]);
+  }
+  points.push([r, bottom]);
+  return points;
+}
+
+/**
+ * Adds a pointed opening as a fan from its middle: lit glass or a dark opening with the colors of
+ * its foot and its apex, or a stone frame with the baked light.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param f The frame of the facade.
+ * @param outline The outline of the opening ({@link lancetOutline}).
+ * @param d The distance out of the facade.
+ * @param colors The color at the foot and at the apex, or one color with the baked light.
+ */
+function addLancet(
+  list: Triangles,
+  bake: Bake,
+  f: Facade,
+  outline: readonly (readonly [number, number])[],
+  d: number,
+  colors: readonly [Rgb, Rgb] | Rgb,
+): void {
+  const low = Math.min(...outline.map((p) => p[1]));
+  const high = Math.max(...outline.map((p) => p[1]));
+  const middle: [number, number] = [
+    outline.reduce((sum, p) => sum + p[0], 0) / outline.length,
+    (low + high) / 2,
+  ];
+  const lit = colors.length === 2;
+  const colorAt = (v: number): Rgb =>
+    lit ? mix(colors[0], colors[1], (v - low) / (high - low)) : colors;
+  const center = onFacade(f, middle[0], middle[1], d);
+  for (let k = 0; k < outline.length; k++) {
+    const p = outline[k]!;
+    const q = outline[(k + 1) % outline.length]!;
+    // The outline turns clockwise from the outside, so each triangle takes it backward.
+    const a = onFacade(f, q[0], q[1], d);
+    const b = onFacade(f, p[0], p[1], d);
+    if (lit) {
+      list.addColors(center, a, b, colorAt(middle[1]), colorAt(q[1]), colorAt(p[1]));
+    } else {
+      list.smooth(bake, center, a, b, colors);
+    }
+  }
+}
+
+/**
+ * Adds a clock face: a lit dial in a ring of stone, a dark rim, the marks of the hours, and two
+ * hands.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param f The frame of the face of the tower.
+ * @param u The middle of the dial along the face.
+ * @param v The height of the middle of the dial.
+ * @param stone The color of the ring of stone.
+ */
+function addClock(list: Triangles, bake: Bake, f: Facade, u: number, v: number, stone: Rgb): void {
+  const r = CHURCH.dial;
+  const sides = 24;
+  const rim = 0.08;
+  const ring = 0.2;
+  const at = (a: number, radius: number, d: number): Vec3 =>
+    onFacade(f, u + Math.cos(a) * radius, v + Math.sin(a) * radius, d);
+  const dial: Rgb = [2.0, 1.75, 1.2];
+  const edge: Rgb = [1.3, 1.05, 0.7];
+  for (let k = 0; k < sides; k++) {
+    const a0 = (k / sides) * Math.PI * 2;
+    const a1 = ((k + 1) / sides) * Math.PI * 2;
+    list.addColors(onFacade(f, u, v, 0.08), at(a0, r, 0.08), at(a1, r, 0.08), dial, edge, edge);
+    quad(
+      list,
+      bake,
+      at(a0, r, 0.09),
+      at(a0, r + rim, 0.09),
+      at(a1, r + rim, 0.09),
+      at(a1, r, 0.09),
+      FACADE_COLORS.iron,
+    );
+    quad(
+      list,
+      bake,
+      at(a0, r + rim, 0.05),
+      at(a0, r + rim + ring, 0.05),
+      at(a1, r + rim + ring, 0.05),
+      at(a1, r + rim, 0.05),
+      stone,
+    );
+  }
+  const dark: Rgb = [0.02, 0.018, 0.016];
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    const long = k % 3 === 0 ? 0.2 : 0.11;
+    bar(
+      list,
+      bake,
+      f,
+      [u + Math.cos(a) * (r - 0.05 - long), v + Math.sin(a) * (r - 0.05 - long)],
+      [u + Math.cos(a) * (r - 0.05), v + Math.sin(a) * (r - 0.05)],
+      0.05,
+      0.095,
+      dark,
+    );
+  }
+  // The hands, at ten past ten.
+  const hour = Math.PI / 2 + (Math.PI * 2 * 2) / 12;
+  const minute = Math.PI / 2 - (Math.PI * 2 * 2) / 12;
+  bar(
+    list,
+    bake,
+    f,
+    [u, v],
+    [u + Math.cos(hour) * r * 0.5, v + Math.sin(hour) * r * 0.5],
+    0.08,
+    0.1,
+    dark,
+  );
+  bar(
+    list,
+    bake,
+    f,
+    [u, v],
+    [u + Math.cos(minute) * r * 0.78, v + Math.sin(minute) * r * 0.78],
+    0.05,
+    0.105,
+    dark,
+  );
+}
+
+/**
+ * Adds the church: a tower of whitewashed plaster with corner stones, string courses, a pointed
+ * portal with a lit doorway and iron lanterns, a round window, a lit clock on each side, paired
+ * pointed openings of the belfry, an eight-sided spire of green copper with a gold ball, and the
+ * nave behind it with buttresses, pointed lit windows, a stepped gable, and a tiled roof under
+ * snow.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
@@ -60,12 +296,19 @@ export function churchLights(church: Church): BakeLight[] {
  * @param bulbs The bulbs of the scene.
  */
 export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bulb[]): void {
+  const random = randomOf(4711);
   const f = church.facade;
   const t = church.tower;
   const h = church.height;
   const wall = BUILDING_COLORS.church;
-  const trim = BUILDING_COLORS.trim;
-  // The four walls of the tower.
+  const stone = BUILDING_COLORS.stone;
+  const stages = towerStages(h);
+  const darkLow: Rgb = [0.1, 0.05, 0.02];
+  const darkHigh: Rgb = [0.02, 0.015, 0.01];
+
+  // The four walls of the tower, with their plinth, corner stones, string courses, cornice, clock,
+  // and belfry. The corners go around the tower, so the out direction of each wall points away
+  // from it.
   const corners: Vec3[] = [
     onFacade(f, 0, 0, 0),
     onFacade(f, t, 0, 0),
@@ -79,72 +322,173 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
     const dz = b[2] - a[2];
     const length = Math.hypot(dx, dz);
     const along: Vec3 = [dx / length, 0, dz / length];
-    // The corners go around the tower, so the out direction of each wall points away from it.
     const face: Facade = { origin: a, along, out: [-along[2], 0, along[0]] };
     list.withSurface(SURFACES.plaster, () => panel(list, bake, face, [0, 0, length, h], 0, wall));
-    panel(list, bake, face, [-0.15, h - 0.5, length + 0.15, h], 0.12, trim);
-    // The belfry: an opening with an arch on each side, with a faint warm light inside.
-    const top = h - 3.6;
-    list.addColors(
-      onFacade(face, length * 0.3, top, 0.05),
-      onFacade(face, length * 0.7, top, 0.05),
-      onFacade(face, length * 0.7, top + 2.0, 0.05),
-      [0.12, 0.06, 0.02],
-      [0.12, 0.06, 0.02],
-      [0.03, 0.02, 0.01],
+    list.withSurface(SURFACES.stone, () =>
+      block(
+        list,
+        bake,
+        face,
+        [-0.1, -0.3, length + 0.1, 0.7],
+        [0, 0.12],
+        mix(stone, [0, 0, 0], 0.2),
+      ),
     );
-    list.addColors(
-      onFacade(face, length * 0.3, top, 0.05),
-      onFacade(face, length * 0.7, top + 2.0, 0.05),
-      onFacade(face, length * 0.3, top + 2.0, 0.05),
-      [0.12, 0.06, 0.02],
-      [0.03, 0.02, 0.01],
-      [0.03, 0.02, 0.01],
+    addQuoins(list, bake, face, length, 0.7, h - 0.5, stone, random);
+    for (const v of stages.courses) {
+      addStringCourse(list, bake, face, length, v, stone);
+    }
+    list.surface = SURFACES.plain;
+    block(list, bake, face, [-0.12, h - 0.5, length + 0.12, h - 0.3], [0, 0.14], stone);
+    block(list, bake, face, [-0.18, h - 0.3, length + 0.18, h], [0, 0.24], stone);
+    snowLedge(list, bake, face, -0.18, length + 0.18, h, [0, 0.24], 0.1);
+    addClock(list, bake, face, length / 2, stages.clock, stone);
+    // The belfry: two pointed openings side by side in one frame of stone, with a faint warm
+    // light and dark louvers inside.
+    const width = CHURCH.belfryWidth;
+    for (const sign of [-1, 1]) {
+      const u = length / 2 + sign * (width / 2 + 0.1);
+      addLancet(
+        list,
+        bake,
+        face,
+        lancetOutline(u, stages.belfry - 0.1, stages.spring, width + 0.22),
+        0.03,
+        stone,
+      );
+      addLancet(list, bake, face, lancetOutline(u, stages.belfry, stages.spring, width), 0.06, [
+        darkLow,
+        darkHigh,
+      ]);
+      for (let s = 1; s < 6; s++) {
+        const v = stages.belfry + ((stages.spring - stages.belfry) * s) / 6;
+        panel(
+          list,
+          bake,
+          face,
+          [u - width / 2, v - 0.035, u + width / 2, v + 0.035],
+          0.07,
+          [0.03, 0.022, 0.016],
+        );
+      }
+    }
+    block(
+      list,
+      bake,
+      face,
+      [length / 2 - 0.3, stages.belfry - 0.22, length / 2 + 0.3, stages.belfry - 0.08],
+      [0, 0.18],
+      stone,
     );
-    list.add(
-      onFacade(face, length * 0.3, top + 2.0, 0.05),
-      onFacade(face, length * 0.7, top + 2.0, 0.05),
-      onFacade(face, length * 0.5, top + 2.6, 0.05),
-      [0.03, 0.02, 0.01],
+    snowLedge(
+      list,
+      bake,
+      face,
+      length / 2 - width - 0.3,
+      length / 2 + width + 0.3,
+      stages.belfry - 0.1,
+      [0, 0.12],
+      0.06,
+    );
+    // A narrow dark window in the middle stage of each side but the front.
+    if (k > 0) {
+      const v = (stages.courses[0] + stages.courses[1]) / 2;
+      addLancet(list, bake, face, lancetOutline(length / 2, v - 1.0, v + 0.6, 0.62), 0.03, stone);
+      addLancet(list, bake, face, lancetOutline(length / 2, v - 0.9, v + 0.6, 0.4), 0.05, [
+        darkLow,
+        darkHigh,
+      ]);
+    }
+  }
+
+  // The front: a pointed portal with steps of stone around the lit doorway, two iron lanterns,
+  // a round window over it, and a tall lit window in the middle stage.
+  const u = t / 2;
+  const door = CHURCH.door;
+  addLancet(
+    list,
+    bake,
+    f,
+    lancetOutline(u, 0, door.spring, door.width + 0.8),
+    0.05,
+    mix(stone, [0, 0, 0], 0.15),
+  );
+  addLancet(list, bake, f, lancetOutline(u, 0, door.spring, door.width + 0.4), 0.1, stone);
+  addLancet(list, bake, f, lancetOutline(u, 0, door.spring, door.width), 0.13, [
+    [2.2, 1.2, 0.45],
+    [1.4, 0.7, 0.24],
+  ]);
+  for (const [k, reach] of [0.3, 0.55].entries()) {
+    block(
+      list,
+      bake,
+      f,
+      [
+        u - door.width / 2 - 0.6 + k * 0.2,
+        -0.3 + k * 0.15,
+        u + door.width / 2 + 0.6 - k * 0.2,
+        -0.15 + k * 0.15,
+      ],
+      [0, reach + 0.3 - k * 0.3],
+      mix(stone, [0, 0, 0], 0.1),
     );
   }
-  // The door and the round window of the front.
-  panel(list, bake, f, [t / 2 - 0.95, 0, t / 2 + 0.95, 3.1], 0.06, trim);
-  list.addColors(
-    onFacade(f, t / 2 - 0.75, 0, 0.09),
-    onFacade(f, t / 2 + 0.75, 0, 0.09),
-    onFacade(f, t / 2 + 0.75, 2.6, 0.09),
-    [2.2, 1.2, 0.45],
-    [2.2, 1.2, 0.45],
-    [1.5, 0.75, 0.25],
-  );
-  list.addColors(
-    onFacade(f, t / 2 - 0.75, 0, 0.09),
-    onFacade(f, t / 2 + 0.75, 2.6, 0.09),
-    onFacade(f, t / 2 - 0.75, 2.6, 0.09),
-    [2.2, 1.2, 0.45],
-    [1.5, 0.75, 0.25],
-    [1.5, 0.75, 0.25],
-  );
-  const rose = onFacade(f, t / 2, 8.5, 0.06);
+  for (const sign of [-1, 1]) {
+    addWallLantern(list, bake, f, u + sign * CHURCH.lantern, bulbs, random);
+  }
+  const rose = CHURCH.rose;
   for (let k = 0; k < 16; k++) {
     const a0 = (k / 16) * Math.PI * 2;
     const a1 = ((k + 1) / 16) * Math.PI * 2;
     const color: Rgb = k % 2 === 0 ? [1.8, 0.9, 0.35] : [1.2, 0.5, 0.5];
     list.add(
-      rose,
-      onFacade(f, t / 2 + Math.cos(a0) * 0.9, 8.5 + Math.sin(a0) * 0.9, 0.06),
-      onFacade(f, t / 2 + Math.cos(a1) * 0.9, 8.5 + Math.sin(a1) * 0.9, 0.06),
+      onFacade(f, u, rose, 0.08),
+      onFacade(f, u + Math.cos(a0) * 0.72, rose + Math.sin(a0) * 0.72, 0.08),
+      onFacade(f, u + Math.cos(a1) * 0.72, rose + Math.sin(a1) * 0.72, 0.08),
       color,
     );
+    quad(
+      list,
+      bake,
+      onFacade(f, u + Math.cos(a0) * 0.72, rose + Math.sin(a0) * 0.72, 0.07),
+      onFacade(f, u + Math.cos(a0) * 0.95, rose + Math.sin(a0) * 0.95, 0.07),
+      onFacade(f, u + Math.cos(a1) * 0.95, rose + Math.sin(a1) * 0.95, 0.07),
+      onFacade(f, u + Math.cos(a1) * 0.72, rose + Math.sin(a1) * 0.72, 0.07),
+      stone,
+    );
   }
-  // The spire: eight sides of copper with snow on the lower part of each side.
-  const middle = onFacade(f, t / 2, 0, -t / 2);
-  const apex: Vec3 = [middle[0], church.spire, middle[2]];
+  for (let k = 0; k < 4; k++) {
+    const a = (k / 4) * Math.PI;
+    bar(
+      list,
+      bake,
+      f,
+      [u - Math.cos(a) * 0.72, rose - Math.sin(a) * 0.72],
+      [u + Math.cos(a) * 0.72, rose + Math.sin(a) * 0.72],
+      0.05,
+      0.09,
+      [0.03, 0.02, 0.015],
+    );
+  }
+  const middle = (stages.courses[0] + stages.courses[1]) / 2;
+  addLancet(list, bake, f, lancetOutline(u, middle - 1.3, middle + 0.7, 0.98), 0.03, stone);
+  addLancet(list, bake, f, lancetOutline(u, middle - 1.2, middle + 0.7, 0.7), 0.05, [
+    [1.5, 0.8, 0.28],
+    [0.9, 0.42, 0.16],
+  ]);
+  bar(list, bake, f, [u, middle - 1.2], [u, middle + 1.1], 0.05, 0.06, [0.03, 0.02, 0.015]);
+
+  // The spire: eight sides of copper with snow on the lower part of each side, and a gold ball.
+  const center = onFacade(f, u, 0, -t / 2);
+  const apex: Vec3 = [center[0], church.spire, center[2]];
   const ring: Vec3[] = [];
   for (let k = 0; k < 8; k++) {
     const a = (k / 8) * Math.PI * 2 + Math.PI / 8;
-    ring.push([middle[0] + Math.cos(a) * t * 0.62, h, middle[2] + Math.sin(a) * t * 0.62]);
+    ring.push([
+      center[0] + Math.cos(a) * t * 0.62,
+      h + f.origin[1],
+      center[2] + Math.sin(a) * t * 0.62,
+    ]);
   }
   for (let k = 0; k < 8; k++) {
     const a = ring[k]!;
@@ -172,66 +516,128 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
     phase: 0,
   });
 
-  // The nave behind the tower, with a steep roof under snow and tall lit windows on each side.
-  const naveWidth = t * 2.1;
-  const naveLength = t * 4.2;
-  const naveHeight = h * 0.55;
-  const naveFar = facadeOf(onFacade(f, t / 2 + naveWidth / 2, 0, -t - naveLength), [
+  // The nave behind the tower: plaster walls with buttresses and pointed lit windows, a stepped
+  // gable on its front beside the tower, and a steep tiled roof under snow.
+  const naveWidth = t * CHURCH.nave.width;
+  const naveLength = t * CHURCH.nave.length;
+  const naveHeight = h * CHURCH.nave.height;
+  const rise = naveWidth * 0.75;
+  const ridge = naveHeight + rise;
+  const back = facadeOf(onFacade(f, u + naveWidth / 2, 0, -t - naveLength), [
     -f.out[0],
     0,
     -f.out[2],
   ]);
+  list.withSurface(SURFACES.plaster, () => {
+    panel(list, bake, back, [0, 0, naveWidth, naveHeight], 0, wall);
+    outlinePanel(list, bake, back, naveWidth / 2, [[naveHeight, ridge, naveWidth / 2, 0]], 0, wall);
+  });
+  const front = facadeOf(onFacade(f, u - naveWidth / 2, 0, -t), f.out);
   list.withSurface(SURFACES.plaster, () =>
-    panel(list, bake, naveFar, [0, 0, naveWidth, naveHeight], 0, wall),
+    panel(list, bake, front, [0, 0, naveWidth, naveHeight], 0, wall),
+  );
+  addSteppedGable(
+    list,
+    bake,
+    front,
+    [naveWidth / 2, naveWidth, naveHeight, rise],
+    wall,
+    stone,
+    SURFACES.plaster,
   );
   for (const sign of [-1, 1]) {
-    const foot = onFacade(f, t / 2 + (sign * naveWidth) / 2, 0, sign < 0 ? -t - naveLength : -t);
-    const out: Vec3 = [f.along[0] * sign, 0, f.along[2] * sign];
-    const g = facadeOf(foot, out);
+    const foot = onFacade(f, u + (sign * naveWidth) / 2, 0, sign < 0 ? -t - naveLength : -t);
+    const g = facadeOf(foot, [f.along[0] * sign, 0, f.along[2] * sign]);
     list.withSurface(SURFACES.plaster, () =>
       panel(list, bake, g, [0, 0, naveLength, naveHeight], 0, wall),
     );
-    for (let k = 0; k < 4; k++) {
-      const u = (naveLength * (k + 0.5)) / 4;
-      list.addColors(
-        onFacade(g, u - 0.45, 2.2, 0.05),
-        onFacade(g, u + 0.45, 2.2, 0.05),
-        onFacade(g, u + 0.45, 5.2, 0.05),
-        [1.6, 0.85, 0.3],
-        [1.6, 0.85, 0.3],
-        [1.0, 0.5, 0.18],
+    list.withSurface(SURFACES.stone, () =>
+      block(list, bake, g, [0, -0.3, naveLength, 0.6], [0, 0.1], mix(stone, [0, 0, 0], 0.2)),
+    );
+    for (let k = 0; k <= 4; k++) {
+      const x = (naveLength * k) / 4;
+      const left = Math.max(0, x - 0.32);
+      const right = Math.min(naveLength, x + 0.32);
+      list.withSurface(SURFACES.stone, () =>
+        block(list, bake, g, [left, 0, right, naveHeight - 1.6], [0, 0.7], mix(stone, wall, 0.4)),
       );
-      list.addColors(
-        onFacade(g, u - 0.45, 2.2, 0.05),
-        onFacade(g, u + 0.45, 5.2, 0.05),
-        onFacade(g, u - 0.45, 5.2, 0.05),
-        [1.6, 0.85, 0.3],
-        [1.0, 0.5, 0.18],
-        [1.0, 0.5, 0.18],
-      );
-      list.add(
-        onFacade(g, u - 0.45, 5.2, 0.05),
-        onFacade(g, u + 0.45, 5.2, 0.05),
-        onFacade(g, u, 5.7, 0.05),
-        [1.0, 0.5, 0.18],
+      // The sloped top of the buttress, under snow.
+      quad(
+        list,
+        bake,
+        onFacade(g, left, naveHeight - 1.6, 0.7),
+        onFacade(g, right, naveHeight - 1.6, 0.7),
+        onFacade(g, right, naveHeight - 0.9, 0),
+        onFacade(g, left, naveHeight - 0.9, 0),
+        mix(FACADE_COLORS.snow, stone, 0.2),
       );
     }
+    for (let k = 0; k < 4; k++) {
+      const x = (naveLength * (k + 0.5)) / 4;
+      addLancet(list, bake, g, lancetOutline(x, 2.1, 5.0, 1.12), 0.03, stone);
+      addLancet(list, bake, g, lancetOutline(x, 2.2, 5.0, 0.86), 0.05, [
+        [1.6, 0.85, 0.3],
+        [1.0, 0.5, 0.18],
+      ]);
+      bar(list, bake, g, [x, 2.2], [x, 5.5], 0.05, 0.06, [0.03, 0.02, 0.015]);
+    }
   }
-  const ridgeHeight = naveHeight + naveWidth * 0.75;
-  const left = (d: number): Vec3 => onFacade(f, t / 2 - naveWidth / 2 - 0.3, naveHeight - 0.2, d);
-  const right = (d: number): Vec3 => onFacade(f, t / 2 + naveWidth / 2 + 0.3, naveHeight - 0.2, d);
-  const top = (d: number): Vec3 => onFacade(f, t / 2, ridgeHeight, d);
-  const front = -t + 0.01;
-  const back = -t - naveLength - 0.3;
-  quad(list, bake, left(front), top(front), top(back), left(back), FACADE_COLORS.snow);
-  quad(list, bake, top(front), right(front), right(back), top(back), FACADE_COLORS.snow);
-  list.smooth(
-    bake,
-    onFacade(f, t / 2 - naveWidth / 2, naveHeight, back + 0.3),
-    onFacade(f, t / 2, ridgeHeight, back + 0.3),
-    onFacade(f, t / 2 + naveWidth / 2, naveHeight, back + 0.3),
-    wall,
-  );
+  const slope = rise / (naveWidth / 2);
+  const over = 0.35;
+  const low = naveHeight - over * slope;
+  const p = (x: number, v: number, d: number): Vec3 => onFacade(f, u + x, v, d);
+  const roofFront = -t - 0.32;
+  const roofBack = -t - naveLength - 0.3;
+  list.withSurface(SURFACES.roof, () => {
+    grid(
+      list,
+      bake,
+      [
+        p(-naveWidth / 2 - over, low, roofFront),
+        p(0, ridge, roofFront),
+        p(0, ridge, roofBack),
+        p(-naveWidth / 2 - over, low, roofBack),
+      ],
+      [1, 1, 1],
+      1.2,
+    );
+    grid(
+      list,
+      bake,
+      [
+        p(0, ridge, roofFront),
+        p(naveWidth / 2 + over, low, roofFront),
+        p(naveWidth / 2 + over, low, roofBack),
+        p(0, ridge, roofBack),
+      ],
+      [1, 1, 1],
+      1.2,
+    );
+  });
+  for (const sign of [-1, 1]) {
+    const x = sign * (naveWidth / 2 + over);
+    const lip: [Vec3, Vec3, Vec3, Vec3] =
+      sign < 0
+        ? [
+            p(x, low - 0.14, roofBack),
+            p(x, low - 0.14, roofFront),
+            p(x, low + 0.04, roofFront),
+            p(x, low + 0.04, roofBack),
+          ]
+        : [
+            p(x, low - 0.14, roofFront),
+            p(x, low - 0.14, roofBack),
+            p(x, low + 0.04, roofBack),
+            p(x, low + 0.04, roofFront),
+          ];
+    grid(list, bake, lip, FACADE_COLORS.snow, 1.2);
+    const side = facadeOf(onFacade(f, u + x, 0, sign < 0 ? roofBack : roofFront), [
+      f.along[0] * sign,
+      0,
+      f.along[2] * sign,
+    ]);
+    addIcicles(list, side, 0, naveLength + 0.62, low - 0.13, 0.01, random);
+  }
 }
 
 /** One stall of the market. */
