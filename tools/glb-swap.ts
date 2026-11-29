@@ -125,32 +125,6 @@ export function handRigOf(animal: string, glb: string): string | null {
 }
 
 /**
- * Finds the hand rig of an animal of `ANIMALS` ({@link handRigOf} with its GLB file).
- *
- * @param animal The animal.
- * @returns The path of the `.blend` file from the repository root, or `null` for an animal with
- *   no hand rig or with no settings in `ANIMALS`.
- */
-export function animalHandRig(animal: string): string | null {
-  const glb = ANIMALS.get(animal)?.glb;
-  return glb === undefined ? null : handRigOf(animal, glb);
-}
-
-/**
- * Gives the export summary of the hand rig of an animal of `ANIMALS`: `<file>.json` beside its GLB
- * file `<file>.glb` (`summary()` of `tools/blender/export_rig.py`).
- *
- * @param animal The animal.
- * @returns The absolute path of the summary, or `null` for an animal with no hand rig.
- */
-export function handRigSummaryPath(animal: string): string | null {
-  const glb = ANIMALS.get(animal)?.glb;
-  return glb === undefined || handRigOf(animal, glb) === null
-    ? null
-    : join(ROOT, glb.replace(/\.glb$/, '.json'));
-}
-
-/**
  * Gives the species with the body of an animal.
  *
  * @param animal The animal.
