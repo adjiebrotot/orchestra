@@ -8,6 +8,9 @@ This module of `AGENTS.md` gives the rules of the TypeScript code and its style.
   `verbatimModuleSyntax`, `isolatedModules`, `noImplicitOverride`, `noImplicitReturns`,
   `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`,
   and `noPropertyAccessFromIndexSignature` are on.
+- **Compiler API.** The `typescript` package of the repo is TypeScript 7, the native port. It has
+  no JavaScript compiler API, such as `ts.createSourceFile()`. A probe that parses TypeScript needs
+  a TypeScript 5 install outside the repo.
 - **Erasable syntax.** Declare a field and assign it in the constructor. Use a union of string
   literals in place of an `enum`. Write no constructor parameter properties.
 - **Index signatures.** Read a key of an index signature with brackets: `counts['violin']`.

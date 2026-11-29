@@ -160,6 +160,9 @@ These rules hold for each test:
 - `pnpm frozen` does not repeat exactly. One tree against itself (`--base HEAD`) changes up to
   about 15 pixels of `conductor` and 8 of `perf-wide`, by small steps. Compare a difference with
   such a run before you look for its cause.
+- `pnpm close-views` does not repeat exactly either. Two runs of one tree differ in about 240,000
+  pixels of the role views (steps up to about 220), 20,000 of a lineup (up to 78), and 1.2 million
+  of a play frame (up to 15). Run the same mode two times on one tree before you compare two trees.
 
 These traps make a load measure wrong:
 
