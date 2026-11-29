@@ -130,10 +130,8 @@ def split_beak(body):
     # corners around the tip of the beak (the part of the cut vertex nearest to the corner of the
     # rule).
     corner = np.array(P['beak']['corner'], float)
-    json.dump(
-        [[rings.body(v.co).tolist() for v in e.verts] for e in path],
-        open(os.path.join(OUT, 'beak-cut.json'), 'w'),
-    )
+    with open(os.path.join(OUT, 'beak-cut.json'), 'w') as handle:
+        json.dump([[rings.body(v.co).tolist() for v in e.verts] for e in path], handle)
     comp, stack = (
         set(),
         [

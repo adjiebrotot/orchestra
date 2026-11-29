@@ -70,7 +70,7 @@ def band_ring(bm, loop_a, loop_b):
         if len(to_b) != 1:
             return None
         edges.append(to_b[0])
-    if len(set(e.other_vert(bm.verts[i]).index for e, i in zip(edges, loop_a))) != len(loop_b):
+    if len({e.other_vert(bm.verts[i]).index for e, i in zip(edges, loop_a)}) != len(loop_b):
         return None
     faces = set()
     for e in edges:

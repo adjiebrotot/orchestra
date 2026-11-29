@@ -6,7 +6,6 @@ holds the joints of the edited mesh.
     uv run --no-project --with numpy python -I tools/blender/hand/dog/make_config.py
 """
 
-import json
 import os
 import sys
 
@@ -18,7 +17,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import make_config_lib as mcl
 
-P = json.load(open(os.path.join(HERE, 'params.json')))
+P = mcl.read_json(HERE, 'params.json')
 
 #: The joints of the source (body units and axes: 1 unit from the soles to the ear tips, the
 #: soles at y 0, +z forward, +x the left side), measured on sections of the mesh and its loops.
@@ -92,7 +91,7 @@ def scaled_head(joints):
 
 
 def main():
-    cfg = json.load(open(os.path.join(HERE, 'base-config.json')))
+    cfg = mcl.read_json(HERE, 'base-config.json')
     joints = mapped_joints()
     if not P.get('pawTurn', {}).get('R'):
         joints.pop('fingers_R')

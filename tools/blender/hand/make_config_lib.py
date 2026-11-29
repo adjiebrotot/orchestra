@@ -12,6 +12,12 @@ import numpy as np
 import redits as ce
 
 
+def read_json(*parts):
+    """Gives the JSON value of the file at the joined path `parts`."""
+    with open(os.path.join(*parts)) as f:
+        return json.load(f)
+
+
 def source_joints(source):
     """The joints of the source for params['sourceJoints']: a head and a tail for each joint."""
     out = {}

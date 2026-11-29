@@ -217,7 +217,9 @@ def exact_rows(body, rig, head_ids, arm_row):
     count = {'arm': 0, 'wrist': 0, 'paw': 0}
     W, K = R['wrist'], R['knuckle']
     for side, sign in (('L', 1.0), ('R', -1.0)):
-        bone = lambda n: np.array(rig.data.bones[f'{n}_{side}'].head_local) @ sa.TO_BODY.T
+        bone = lambda n, side=side: (
+            np.array(rig.data.bones[f'{n}_{side}'].head_local) @ sa.TO_BODY.T
+        )
         ua, fh, hh, gh = bone('upper_arm'), bone('forearm'), bone('hand'), bone('fingers')
         axis = (hh - fh) / np.linalg.norm(hh - fh)
         line = (hh - ua) / np.linalg.norm(hh - ua)

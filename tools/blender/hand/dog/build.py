@@ -79,7 +79,7 @@ def build_rig(rm):
         m = np.array([1.0 if side == 'L' else -1.0, 1, 1])
         palm = np.array(config['palm'], float) * m
         palm /= np.linalg.norm(palm)
-        f, axis = ce.paw_axis(config['joints'], side)
+        _f, axis = ce.paw_axis(config['joints'], side)
         palms[side] = ce.rotation(axis, ce.paw_turn_angle(P, side)) @ palm
     for name in rolls:
         stem = name[:-2].split('_seg')[0] if name[-2:] in ('_L', '_R') else name
@@ -233,7 +233,9 @@ def exact_rows(body, rig, head_ids):
     headish = weights_of(body, {'head', 'ear_L', 'ear_R', 'neck'}) > 0.5
     count['ear'] = 0
     for side, sign in (('L', 1.0), ('R', -1.0)):
-        bone = lambda n: np.array(rig.data.bones[f'{n}_{side}'].head_local) @ sa.TO_BODY.T
+        bone = lambda n, side=side: (
+            np.array(rig.data.bones[f'{n}_{side}'].head_local) @ sa.TO_BODY.T
+        )
         ua, fh, hh, gh = bone('upper_arm'), bone('forearm'), bone('hand'), bone('fingers')
         axis = (hh - fh) / np.linalg.norm(hh - fh)
         line = (hh - ua) / np.linalg.norm(hh - ua)

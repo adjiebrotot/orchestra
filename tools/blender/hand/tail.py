@@ -13,6 +13,7 @@ it on the seat with the key `bind_tail` (tail_key()).
 import heapq
 
 import numpy as np
+import itertools
 
 
 def smoothstep(a, b, x):
@@ -83,7 +84,7 @@ def line_place(points, line):
     place = np.zeros(len(points))
     span = np.zeros(len(points), int)
     start = 0.0
-    for k, (a, b) in enumerate(zip(line[:-1], line[1:])):
+    for k, (a, b) in enumerate(itertools.pairwise(line)):
         d = b - a
         length = float(np.linalg.norm(d))
         t = np.clip((points - a) @ d / (length * length), -np.inf if k == 0 else 0.0, 1.0)

@@ -33,7 +33,8 @@ P = mc.P
 ROOT = mc.ROOT
 SPECIES = os.path.basename(mc.HERE)
 OUT = os.path.join(ROOT, 'scratch', 'hand', SPECIES)
-CONFIG = json.load(open(os.path.join(ROOT, 'tools/mesh-rigs/simple', SPECIES + '-tripo.json')))
+with open(os.path.join(ROOT, 'tools/mesh-rigs/simple', SPECIES + '-tripo.json')) as handle:
+    CONFIG = json.load(handle)
 LOG = []
 #: The length of the ray casts of the lid checks, in units (lids.rayReach of the params, else
 #: 0.3). On a long head, a ray from the back of an eye can go more than 0.3 units to the back of
@@ -434,9 +435,10 @@ def lower_lids(body, lid_frames):
             # A turn about h by +angle takes the lid down (lids(): +angle closes a lid).
             out[i] = c + rot(h, ang * w[i]) @ (co[i] - c)
             moved += 1
-        report[side] = dict(
-            moved=moved, largest=round(float(np.linalg.norm(out - co, axis=1).max()), 4)
-        )
+        report[side] = {
+            'moved': moved,
+            'largest': round(float(np.linalg.norm(out - co, axis=1).max()), 4),
+        }
     for v, p_ in zip(me.vertices, out):
         v.co = p_.tolist()
     me.update()
@@ -577,7 +579,7 @@ def region_colors(body):
         target = lo + 0.6 * (hi - lo)
         pick = np.nonzero(m)[0][np.argmin(np.abs(luma[m] - target))]
         out[m] = srgb[pick]
-        counts[name] = (int(m.sum()), [int(round(x * 255)) for x in srgb[pick]])
+        counts[name] = (int(m.sum()), [round(x * 255) for x in srgb[pick]])
     new_lin = np.where(out <= 0.04045, out / 12.92, ((out + 0.055) / 1.055) ** 2.4)
     rgba = np.c_[new_lin, np.ones(len(new_lin))].astype(np.float32).ravel()
     for name in ('color', 'color_base'):
@@ -621,7 +623,8 @@ def band_uvs(body):
                 dens.append(np.sqrt(u2 / a3))
             near_uv.append(u.mean(axis=0).tolist())
         density = float(np.median(dens))
-        json.dump(near_uv, open(os.path.join(OUT, 'band-near.json'), 'w'))
+        with open(os.path.join(OUT, 'band-near.json'), 'w') as handle:
+            json.dump(near_uv, handle)
         center = np.array(rule['uv'], float)
         for f in band:
             p = me.polygons[f]
@@ -868,7 +871,9 @@ def leg_rows(body, rig):
     names = {g.index: g.name for g in body.vertex_groups}
     count = 0
     for side, sign in (('L', 1.0), ('R', -1.0)):
-        bone = lambda n: np.array(rig.data.bones[f'{n}_{side}'].head_local) @ sa.TO_BODY.T
+        bone = lambda n, side=side: (
+            np.array(rig.data.bones[f'{n}_{side}'].head_local) @ sa.TO_BODY.T
+        )
         hip, knee, ankle = bone('thigh'), bone('shin'), bone('foot')
         down = (ankle - hip) / np.linalg.norm(ankle - hip)
         for v in me.vertices:
@@ -1099,9 +1104,10 @@ def round_lids(body, lid_frames):
             # A turn about h by +angle takes a point down (lower_lids()).
             out[i] = c + rot(h, -np.sign(psi[i]) * ang * w[i]) @ (co[i] - c)
             moved += 1
-        report[side] = dict(
-            moved=moved, largest=round(float(np.linalg.norm(out - co, axis=1).max()), 4)
-        )
+        report[side] = {
+            'moved': moved,
+            'largest': round(float(np.linalg.norm(out - co, axis=1).max()), 4),
+        }
     for v, p_ in zip(me.vertices, out):
         v.co = p_.tolist()
     me.update()
@@ -1239,7 +1245,7 @@ def build_rig(rm):
         m = np.array([1.0 if side == 'L' else -1.0, 1, 1])
         palm = np.array(config['palm'], float) * m
         palm /= np.linalg.norm(palm)
-        f, axis = ce.paw_axis(config['joints'], side)
+        _f, axis = ce.paw_axis(config['joints'], side)
         palms[side] = ce.rotation(axis, ce.paw_turn_angle(P, side)) @ palm
     for name in rolls:
         stem = name[:-2].split('_seg')[0] if name[-2:] in ('_L', '_R') else name
@@ -1339,18 +1345,18 @@ def lid_frames(body, edge_samples=True):
         seen = np.array(seen)
         psi = np.degrees(np.arctan2(seen @ u, seen @ g))
         lam = np.degrees(np.arcsin(np.clip(seen @ h, -1, 1)))
-        out[side] = dict(
-            c=c,
-            r=r,
-            g=g,
-            u=u,
-            h=h,
-            faces=faces,
-            psi=(psi.min(), psi.max()),
-            lam=(lam.min(), lam.max()),
-            seen=len(seen),
-            balls=len(q),
-        )
+        out[side] = {
+            'c': c,
+            'r': r,
+            'g': g,
+            'u': u,
+            'h': h,
+            'faces': faces,
+            'psi': (psi.min(), psi.max()),
+            'lam': (lam.min(), lam.max()),
+            'seen': len(seen),
+            'balls': len(q),
+        }
     return out, bvh
 
 
@@ -2071,16 +2077,16 @@ def sphere_lids(body):
             d = (p - c) / np.linalg.norm(p - c)
             hit = bvh.ray_cast(Vector(p.tolist()), Vector(d.tolist()), RAY_REACH)
             depth.append(hit[3] if hit[0] is not None else -1)
-        report[side] = dict(
-            r=round(r, 5),
-            seen=f['seen'],
-            psi=np.round(f['psi'], 1).tolist(),
-            lam=np.round(f['lam'], 1).tolist(),
-            out=counts,
-            strip_out=strip,
-            open_depth=round(float(min(depth)), 4),
-            h=np.round(h, 6).tolist(),
-        )
+        report[side] = {
+            'r': round(r, 5),
+            'seen': f['seen'],
+            'psi': np.round(f['psi'], 1).tolist(),
+            'lam': np.round(f['lam'], 1).tolist(),
+            'out': counts,
+            'strip_out': strip,
+            'open_depth': round(float(min(depth)), 4),
+            'h': np.round(h, 6).tolist(),
+        }
     bm.to_mesh(me)
     bm.free()
     me.update()
@@ -2108,7 +2114,8 @@ def own_eyes(body):
     middles (the head takes no point edit)."""
     me = body.data
     S = body_points(me)
-    want = np.array(json.load(open(os.path.join(ROOT, P['eyeFaces']))), float)
+    with open(os.path.join(ROOT, P['eyeFaces'])) as handle:
+        want = np.array(json.load(handle), float)
     mids = np.array([S[list(p.vertices)].mean(0) for p in me.polygons])
     faces = []
     for w in want:
@@ -2650,7 +2657,7 @@ def turn_paws(body, limb_loops, keep_ring_a=True, reach='turnRadius', flood=Fals
             ring = np.array([S[B[(i + shift) % n]] for i in range(n)])
             t_b = float(np.mean((ring - f) @ axis))
 
-            def angle_of(p):
+            def angle_of(p, f=f, axis=axis):
                 v = (p - f) - np.outer((p - f) @ axis, axis)
                 e1 = np.cross(axis, [0.0, 1.0, 0.0])
                 e1 /= np.linalg.norm(e1)
@@ -2770,7 +2777,9 @@ def exact_rows(body, rig, head_ids, arm_row):
     count = {'arm': 0, 'wrist': 0, 'paw': 0}
     W, K = R['wrist'], R['knuckle']
     for side, sign in (('L', 1.0), ('R', -1.0)):
-        bone = lambda n: np.array(rig.data.bones[f'{n}_{side}'].head_local) @ sa.TO_BODY.T
+        bone = lambda n, side=side: (
+            np.array(rig.data.bones[f'{n}_{side}'].head_local) @ sa.TO_BODY.T
+        )
         ua, fh, hh, gh = bone('upper_arm'), bone('forearm'), bone('hand'), bone('fingers')
         axis = (hh - fh) / np.linalg.norm(hh - fh)
         line = (hh - ua) / np.linalg.norm(hh - ua)

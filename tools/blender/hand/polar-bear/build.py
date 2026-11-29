@@ -236,7 +236,7 @@ def build_rig(rm):
         m = np.array([1.0 if side == 'L' else -1.0, 1, 1])
         palm = np.array(config['palm'], float) * m
         palm /= np.linalg.norm(palm)
-        f, axis = ce.paw_axis(config['joints'], side)
+        _f, axis = ce.paw_axis(config['joints'], side)
         palms[side] = ce.rotation(axis, ce.paw_turn_angle(P, side)) @ palm
     for name in rolls:
         stem = name[:-2].split('_seg')[0] if name[-2:] in ('_L', '_R') else name
