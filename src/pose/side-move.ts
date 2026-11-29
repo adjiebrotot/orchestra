@@ -7,7 +7,7 @@ import type { Vec3 } from '../models/tuples.ts';
 import { NO_TURN, Y_AXIS } from './axes.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { setBoneRotation } from './frames.ts';
-import { createArmPose, solveArm } from './ik.ts';
+import { armBindOf, createArmPose, solveArm } from './ik.ts';
 import type { ArmBind } from './ik.ts';
 import { smoothstep } from '../math.ts';
 
@@ -132,7 +132,7 @@ export function plantedLegs(model: PlayerModel): PlantedLegs {
     const ankle = new Vector3(...(p[foot] ?? [0, 0, 0]));
     const pole = knee.clone().sub(hip.clone().add(ankle).multiplyScalar(0.5));
     return {
-      bind: { shoulder: toVec3(hip), elbow: toVec3(knee), wrist: toVec3(ankle) },
+      bind: armBindOf(toVec3(hip), toVec3(knee), toVec3(ankle)),
       pole: toVec3(pole),
       thigh,
       shin,

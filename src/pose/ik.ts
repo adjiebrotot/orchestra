@@ -99,6 +99,32 @@ export interface ArmBind {
   readonly elbow: Vec3;
   /** The `hand` bone. */
   readonly wrist: Vec3;
+  /** The bind length of the upper arm, from the shoulder joint to the elbow ({@link armBindOf}). */
+  readonly upperLength: number;
+  /** The bind length of the forearm, from the elbow to the wrist ({@link armBindOf}). */
+  readonly lowerLength: number;
+}
+
+const lengthBind = new Vector3();
+const lengthFrom = new Vector3();
+
+/**
+ * Makes the bind of an arm or a leg from its three joints, with the bind lengths of its two bones.
+ * Each solve reads the lengths, so that a frame does not calculate them again.
+ *
+ * @param shoulder The shoulder joint, or the hip.
+ * @param elbow The elbow, or the knee.
+ * @param wrist The wrist, or the ankle.
+ * @returns The bind.
+ */
+export function armBindOf(shoulder: Vec3, elbow: Vec3, wrist: Vec3): ArmBind {
+  return {
+    shoulder,
+    elbow,
+    wrist,
+    upperLength: lengthBind.fromArray(elbow).sub(lengthFrom.fromArray(shoulder)).length(),
+    lowerLength: lengthBind.fromArray(wrist).sub(lengthFrom.fromArray(elbow)).length(),
+  };
 }
 
 /** The world rotations of the two bones of an arm, and the joints that they reach. */
@@ -146,7 +172,7 @@ export function solveArm(
 ): ArmPose {
   upperBind.fromArray(bind.elbow).sub(from.fromArray(bind.shoulder));
   lowerBind.fromArray(bind.wrist).sub(from.fromArray(bind.elbow));
-  solveTwoBone(shoulder, target, upperBind.length(), lowerBind.length(), pole, out);
+  solveTwoBone(shoulder, target, bind.upperLength, bind.lowerLength, pole, out);
   from.copy(upperBind).applyQuaternion(parent).normalize();
   to.subVectors(out.elbow, shoulder).normalize();
   out.upper.setFromUnitVectors(from, to).multiply(parent);
@@ -202,7 +228,7 @@ export function armRig(model: PlayerModel, side: 'L' | 'R'): ArmRig {
   return {
     side,
     clavicle: toVec3(at(bones.shoulder)),
-    bind: { shoulder: toVec3(shoulder), elbow: toVec3(elbow), wrist: toVec3(wrist) },
+    bind: armBindOf(toVec3(shoulder), toVec3(elbow), toVec3(wrist)),
     palm: toVec3(palm.sub(wrist)),
     reach: ARM_REACH * (elbow.distanceTo(shoulder) + wrist.distanceTo(elbow)),
     bones,
@@ -273,7 +299,7 @@ export interface ArmTask {
 const NO_ARM: ArmRig = {
   side: 'L',
   clavicle: [0, 0, 0],
-  bind: { shoulder: [0, 0, 0], elbow: [0, 0, 0], wrist: [0, 0, 0] },
+  bind: armBindOf([0, 0, 0], [0, 0, 0], [0, 0, 0]),
   palm: [0, 0, 0],
   reach: 0,
   bones: { shoulder: -1, upperArm: -1, forearm: -1, hand: -1, fingers: -1 },

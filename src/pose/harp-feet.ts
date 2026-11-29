@@ -10,7 +10,7 @@ import { NO_TURN } from './axes.ts';
 import { setBoneRotation } from './frames.ts';
 import { createFootState, footStateAt } from './harp-pedals.ts';
 import type { PedalPlan } from './harp-pedals.ts';
-import { createArmPose, solveArm } from './ik.ts';
+import { armBindOf, createArmPose, solveArm } from './ik.ts';
 import type { ArmBind } from './ik.ts';
 
 /**
@@ -130,7 +130,7 @@ export function harpFeet(model: PlayerModel, scale: number): HarpFeet | null {
     const pole = knee.clone().sub(hip.clone().add(ankle).multiplyScalar(0.5));
     const rest = LEG_RESTS[side === 'L' ? 0 : 1];
     return {
-      bind: { shoulder: toVec3(hip), elbow: toVec3(knee), wrist: toVec3(ankle) },
+      bind: armBindOf(toVec3(hip), toVec3(knee), toVec3(ankle)),
       pole: rest.knee ?? toVec3(pole),
       toe: [x, low, front],
       heel: [x, low, back],

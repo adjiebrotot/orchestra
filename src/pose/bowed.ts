@@ -1742,10 +1742,8 @@ const wristTo = new Vector3();
  * @returns `out`.
  */
 function mixWrist(arm: ArmRig, shoulder: Vector3, share: number, out: Vector3): Vector3 {
-  const upper = wristFrom
-    .fromArray(arm.bind.elbow)
-    .distanceTo(wristTo.fromArray(arm.bind.shoulder));
-  const lower = wristFrom.fromArray(arm.bind.wrist).distanceTo(wristTo.fromArray(arm.bind.elbow));
+  const upper = arm.bind.upperLength;
+  const lower = arm.bind.lowerLength;
   const bendOf = (distance: number): number =>
     Math.acos(
       MathUtils.clamp((upper ** 2 + lower ** 2 - distance ** 2) / (2 * upper * lower), -1, 1),

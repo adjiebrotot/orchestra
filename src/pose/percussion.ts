@@ -914,8 +914,6 @@ const forearm = new Vector3();
 const upperArm = new Vector3();
 const acrossUp = new Vector3();
 const acrossOut = new Vector3();
-const elbowBind = new Vector3();
-const shoulderBind = new Vector3();
 const turnedPole = new Vector3();
 const joints = { elbow: new Vector3(), wrist: new Vector3() };
 
@@ -1147,10 +1145,8 @@ function acrossHand(
   strikeAlong.copy(point).sub(offset.fromArray(side.home).add(shift)).normalize();
   limitRise(strikeAlong, side);
   grip.copy(point).addScaledVector(strikeAlong, -side.length);
-  shoulderBind.fromArray(arm.bind.shoulder);
-  elbowBind.fromArray(arm.bind.elbow);
-  const upper = elbowBind.distanceTo(shoulderBind);
-  const lower = wristBind.fromArray(arm.bind.wrist).distanceTo(elbowBind);
+  const upper = arm.bind.upperLength;
+  const lower = arm.bind.lowerLength;
   wrist.copy(grip);
   for (let pass = 0; pass < 2; pass++) {
     solveTwoBone(joint, wrist, upper, lower, pole, joints);
@@ -1245,10 +1241,8 @@ function setHand(
 ): void {
   const { arm } = side;
   wristOut.y += set.raise * h;
-  shoulderBind.fromArray(arm.bind.shoulder);
-  elbowBind.fromArray(arm.bind.elbow);
-  const upper = elbowBind.distanceTo(shoulderBind);
-  const lower = wristBind.fromArray(arm.bind.wrist).distanceTo(elbowBind);
+  const upper = arm.bind.upperLength;
+  const lower = arm.bind.lowerLength;
   turnedPole.fromArray(pole).applyQuaternion(chest.rotation);
   solveTwoBone(joint, wristOut, upper, lower, turnedPole, joints);
   forearm.subVectors(joints.wrist, joints.elbow).normalize();
@@ -1331,10 +1325,8 @@ function malletHand(
     steadyPole.fromArray(pole).applyQuaternion(steadyChest.rotation);
     strikeDirection.copy(point).sub(offset.fromArray(side.home)).normalize();
     topTurn(side, strikeDirection, point, joint, strikeTurn);
-    shoulderBind.fromArray(arm.bind.shoulder);
-    elbowBind.fromArray(arm.bind.elbow);
-    const upper = elbowBind.distanceTo(shoulderBind);
-    const lower = wristBind.distanceTo(elbowBind);
+    const upper = arm.bind.upperLength;
+    const lower = arm.bind.lowerLength;
     for (let pass = 0; pass < 2; pass++) {
       strikeHand.copy(strikeTurn).multiply(rollTurn);
       offset.fromArray(side.head).sub(wristBind).applyQuaternion(strikeHand);
@@ -1704,10 +1696,8 @@ function tablePaw(
  * @param pole The direction to which the elbow points, in the model axes.
  */
 function armJoints(arm: ArmRig, joint: Vector3, at: Vector3, pole: Vector3): void {
-  shoulderBind.fromArray(arm.bind.shoulder);
-  elbowBind.fromArray(arm.bind.elbow);
-  const upper = elbowBind.distanceTo(shoulderBind);
-  const lower = wristBind.fromArray(arm.bind.wrist).distanceTo(elbowBind);
+  const upper = arm.bind.upperLength;
+  const lower = arm.bind.lowerLength;
   solveTwoBone(joint, corner.copy(at), upper, lower, pole, joints);
 }
 

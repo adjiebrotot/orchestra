@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Quaternion, Vector3 } from 'three';
 
 import { buildPlayer } from '../models/player.ts';
-import { ARM_REACH, armRig, limitReach, solveArm, solveTwoBone } from './ik.ts';
+import { ARM_REACH, armBindOf, armRig, limitReach, solveArm, solveTwoBone } from './ik.ts';
 import type { ArmBind } from './ik.ts';
 
 const SHOULDER = new Vector3(0.1, 1.0, -0.05);
@@ -47,11 +47,7 @@ describe('solveTwoBone', () => {
 
 describe('solveArm', () => {
   // The bind elbow bends a little to +z.
-  const bind: ArmBind = {
-    shoulder: [0.1, 1.0, -0.05],
-    elbow: [0.1, 0.75, -0.02],
-    wrist: [0.1, 0.53, -0.05],
-  };
+  const bind: ArmBind = armBindOf([0.1, 1.0, -0.05], [0.1, 0.75, -0.02], [0.1, 0.53, -0.05]);
   const bindOf = (point: readonly [number, number, number]): Vector3 => new Vector3(...point);
 
   it('turns the bones so that the posed joints follow the bind arm', () => {
