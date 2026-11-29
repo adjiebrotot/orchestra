@@ -27,7 +27,8 @@ This module of `AGENTS.md` gives the rules of the TypeScript code and its style.
   import cycle that stops the tool, as `pnpm pose-depth` stopped through `tools/hold-reach.ts`.
   Run such a tool in a child process.
 - **Naming.** Follow the [Google TypeScript Style Guide](https://ts.dev/style/). Use no
-  underscore prefixes.
+  underscore prefixes, except for a parameter that a callback signature forces and the body does
+  not read (`noUnusedParameters`), such as `_config` of a Vite hook.
 - **Initialisms.** Write a standalone initialism in upper case (`MIDI`, `GM`, `SF3`). Use
   camelCase inside a compound identifier (`MidiFile`, `parseMidi`).
 

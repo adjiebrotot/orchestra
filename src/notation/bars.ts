@@ -474,10 +474,9 @@ function headerAt(text: string, systems: readonly ScoreSystem[], index: number):
 
 /** Gives the systems that hold a bar of a range, as indexes of the first and after the last. */
 function systemRange(systems: readonly ScoreSystem[], from: number, to: number): [number, number] {
-  const first = systems.findIndex((_system, i) => {
-    const next = systems[i + 1]?.firstBar ?? Number.POSITIVE_INFINITY;
-    return next >= from;
-  });
+  // The first system whose next system starts at the bar `from` or later, else the last system.
+  const next = systems.findIndex((system, i) => i > 0 && system.firstBar >= from);
+  const first = next < 0 ? systems.length - 1 : next - 1;
   let end = first < 0 ? systems.length : first;
   while (end < systems.length && (systems[end]?.firstBar ?? 0) < to) {
     end++;
