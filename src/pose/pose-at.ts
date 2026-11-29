@@ -1192,6 +1192,109 @@ function poseChoirAnimal(
 }
 
 /**
+ * Calculates the pose of a percussion player, after the shared part of {@link poseAnimal}: the
+ * strikes, the damps, and the small instruments, the lean, the turn, and the side move of the
+ * body, the body layer, then the arms, the feet, and the swing of a cymbal.
+ *
+ * @param player The plan of the player.
+ * @param note The note layer of the player.
+ * @param noteTime The song time of the note layer.
+ * @param trunk The weight of the trunk in the playing pose (`trunkWeight()`).
+ * @param held The weight of the arms and the instrument in the playing pose (`armsWeight()`).
+ * @param activity The activity of the player at `noteTime`.
+ * @param scratch The states of the frame.
+ * @param pose The pose to write.
+ */
+function posePercussionAnimal(
+  player: PlayerPlan,
+  note: Extract<NoteLayer, { family: 'percussion' }>,
+  noteTime: number,
+  trunk: number,
+  held: number,
+  activity: Activity,
+  scratch: FrameScratch,
+  pose: WritablePose,
+): void {
+  const { body, strikes } = scratch;
+  if (note.left) {
+    strikeStateAt(note.left, noteTime, strikes.left);
+  }
+  if (note.right) {
+    strikeStateAt(note.right, noteTime, strikes.right);
+  }
+  dampStateAt(note.damp, noteTime, strikes.damp);
+  dampStateAt(note.ring, noteTime, strikes.ring);
+  // The switch between the triangle and the held tambourine (`SmallTracks`).
+  smallStateAt(note.small, note.right, noteTime, strikes.swap, strikes.small);
+  if (note.small && pose.held) {
+    pose.held.set(strikes.swap.held);
+  }
+  // The spine leans over the instrument (`PercussionHold.lean`), also in the rest pose of a player
+  // that stays ready at its instrument (`PercussionHold.ready`). The body moves to the side behind
+  // the notes, and the instrument and the feet stay in place (`PercussionHold.side`). A positive
+  // sway leans to the left, and a positive share moves to the right. The neck and the head turn
+  // back by the side lean, so that the eyes stay level over the bars.
+  const { legs } = note.rig;
+  const ready = note.rig.hold.ready ? 1 : trunk;
+  body.lean = note.rig.hold.lean * ready;
+  // The neck and the head turn back up by a share of the lean (`PercussionHold.headUp`).
+  body.lift = note.rig.hold.headUp * body.lean;
+  // At a damp of the bass drum, the upper body turns the left shoulder toward the far head, and
+  // the head turns back (`PalmDamp.turn`).
+  const damp = note.rig.hold.damp;
+  if (damp?.kind === 'palm') {
+    body.turn = -damp.turn * strikes.damp.weight * ready;
+    body.headTurn = -body.turn;
+  }
+  // At a damp of the suspended cymbal, the spine leans further over the cymbal (`EdgeDamp`), and
+  // at a muffle of the timpani over the kettle (`FingersDamp`), also at rest.
+  if (damp?.kind === 'edge') {
+    body.lean += damp.lean * strikes.damp.weight * trunk;
+  }
+  if (damp?.kind === 'fingers') {
+    body.lean += damp.lean * strikes.damp.weight * ready;
+    // The shoulder of the paw of the damp comes forward: the right shoulder at key 1.
+    body.turn = (strikes.damp.key === 1 ? 1 : -1) * damp.turn * strikes.damp.weight * ready;
+    body.headTurn = -body.turn;
+  }
+  // At the trap table, the spine leans over the table (`TAMBOURINE_HOLD.tableLean`).
+  if (note.small) {
+    body.lean += TAMBOURINE_HOLD.tableLean * strikes.swap.table * ready;
+  }
+  // The trunk of a timpanist or a mallet player leans a little into a loud stroke. The heads of
+  // the mallets stay on their targets, so only the arms change their form.
+  body.lean += accentLean(player, noteTime, trunk, activity);
+  body.upright = body.lean;
+  if (note.side && legs) {
+    const share = sideMoveAt(note.side, noteTime) * trunk;
+    body.sway -= share * note.side.move.spine;
+    body.roll = share * note.side.move.spine;
+    hipsOffset(legs, share * note.side.move.hips, pose.rootOffset);
+    const [x, y, z] = pose.rootOffset;
+    pose.instrumentOffset[0] = -x;
+    pose.instrumentOffset[1] = -y;
+    pose.instrumentOffset[2] = -z;
+  }
+  // A drum that takes its place from the body moves there (`PercussionRig.place`).
+  const [px, py, pz] = note.rig.place;
+  pose.instrumentOffset[0] += px;
+  pose.instrumentOffset[1] += py;
+  pose.instrumentOffset[2] += pz;
+  writeBody(pose, player, scratch);
+  // In a long rest of the music, the sticks go to their set position (`setRests()`).
+  const set = note.rests ? setWeightAt(note.rests, noteTime) : 1;
+  posePercussion(note.rig, scratch.torso, strikes, held * set, pose.rotations, pose);
+  if (note.side && legs) {
+    plantFeet(legs, pose.rootOffset, pose.rotations);
+  }
+  // The plate of a suspended cymbal swings after each strike, and the paw of a damp stops it.
+  if (note.swing) {
+    const tilt = cymbalSwingAt(note.swing, noteTime) * (1 - strikes.damp.weight);
+    setBoneRotation(pose.rotations, BONES.slide, turn.setFromAxisAngle(X_AXIS, tilt));
+  }
+}
+
+/**
  * Calculates the pose of one animal.
  *
  * @param plan The plan of the score.
@@ -1282,84 +1385,7 @@ function poseAnimal(
       break;
     }
     case 'percussion': {
-      const { strikes } = scratch;
-      if (note.left) {
-        strikeStateAt(note.left, noteTime, strikes.left);
-      }
-      if (note.right) {
-        strikeStateAt(note.right, noteTime, strikes.right);
-      }
-      dampStateAt(note.damp, noteTime, strikes.damp);
-      dampStateAt(note.ring, noteTime, strikes.ring);
-      // The switch between the triangle and the held tambourine (`SmallTracks`).
-      smallStateAt(note.small, note.right, noteTime, strikes.swap, strikes.small);
-      if (note.small && pose.held) {
-        pose.held.set(strikes.swap.held);
-      }
-      // The spine leans over the instrument (`PercussionHold.lean`), also in the rest pose of a
-      // player that stays ready at its instrument (`PercussionHold.ready`). The body moves to the
-      // side behind the notes, and the instrument and the feet stay in place
-      // (`PercussionHold.side`). A positive sway leans to the left, and a positive share moves to
-      // the right. The neck and the head turn back by the side lean, so that the eyes stay level
-      // over the bars.
-      const { legs } = note.rig;
-      const ready = note.rig.hold.ready ? 1 : trunk;
-      body.lean = note.rig.hold.lean * ready;
-      // The neck and the head turn back up by a share of the lean (`PercussionHold.headUp`).
-      body.lift = note.rig.hold.headUp * body.lean;
-      // At a damp of the bass drum, the upper body turns the left shoulder toward the far head, and
-      // the head turns back (`PalmDamp.turn`).
-      const damp = note.rig.hold.damp;
-      if (damp?.kind === 'palm') {
-        body.turn = -damp.turn * strikes.damp.weight * ready;
-        body.headTurn = -body.turn;
-      }
-      // At a damp of the suspended cymbal, the spine leans further over the cymbal (`EdgeDamp`),
-      // and at a muffle of the timpani over the kettle (`FingersDamp`), also at rest.
-      if (damp?.kind === 'edge') {
-        body.lean += damp.lean * strikes.damp.weight * trunk;
-      }
-      if (damp?.kind === 'fingers') {
-        body.lean += damp.lean * strikes.damp.weight * ready;
-        // The shoulder of the paw of the damp comes forward: the right shoulder at key 1.
-        body.turn = (strikes.damp.key === 1 ? 1 : -1) * damp.turn * strikes.damp.weight * ready;
-        body.headTurn = -body.turn;
-      }
-      // At the trap table, the spine leans over the table (`TAMBOURINE_HOLD.tableLean`).
-      if (note.small) {
-        body.lean += TAMBOURINE_HOLD.tableLean * strikes.swap.table * ready;
-      }
-      // The trunk of a timpanist or a mallet player leans a little into a loud stroke. The heads
-      // of the mallets stay on their targets, so only the arms change their form.
-      body.lean += accentLean(player, noteTime, trunk, activity);
-      body.upright = body.lean;
-      if (note.side && legs) {
-        const share = sideMoveAt(note.side, noteTime) * trunk;
-        body.sway -= share * note.side.move.spine;
-        body.roll = share * note.side.move.spine;
-        hipsOffset(legs, share * note.side.move.hips, pose.rootOffset);
-        const [x, y, z] = pose.rootOffset;
-        pose.instrumentOffset[0] = -x;
-        pose.instrumentOffset[1] = -y;
-        pose.instrumentOffset[2] = -z;
-      }
-      // A drum that takes its place from the body moves there (`PercussionRig.place`).
-      const [px, py, pz] = note.rig.place;
-      pose.instrumentOffset[0] += px;
-      pose.instrumentOffset[1] += py;
-      pose.instrumentOffset[2] += pz;
-      writeBody(pose, player, scratch);
-      // In a long rest of the music, the sticks go to their set position (`setRests()`).
-      const set = note.rests ? setWeightAt(note.rests, noteTime) : 1;
-      posePercussion(note.rig, scratch.torso, strikes, held * set, pose.rotations, pose);
-      if (note.side && legs) {
-        plantFeet(legs, pose.rootOffset, pose.rotations);
-      }
-      // The plate of a suspended cymbal swings after each strike, and the paw of a damp stops it.
-      if (note.swing) {
-        const tilt = cymbalSwingAt(note.swing, noteTime) * (1 - strikes.damp.weight);
-        setBoneRotation(pose.rotations, BONES.slide, turn.setFromAxisAngle(X_AXIS, tilt));
-      }
+      posePercussionAnimal(player, note, noteTime, trunk, held, activity, scratch, pose);
       break;
     }
     case 'conductor': {
