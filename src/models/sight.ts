@@ -129,7 +129,8 @@ function segmentHitsBox(from: Vec3, to: Vec3, b: PlacedBox): boolean {
   const ex = tx * b.cos - tz * b.sin;
   const ez = tx * b.sin + tz * b.cos;
   // The slabs of the three axes: the start, the move, and the two faces. The sight sweep calls
-  // this function millions of times, so it makes no arrays.
+  // this function millions of times, so it makes no arrays of the axes. It makes only one small
+  // span object.
   const span: Span = { t0: 0, t1: 1 };
   return (
     slabHit(ax, ex - ax, -b.halfX, b.halfX, span) &&
