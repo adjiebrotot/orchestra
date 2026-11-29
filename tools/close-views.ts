@@ -33,8 +33,6 @@ import {
 import type { GalleryMove, GalleryProbe } from '../src/gallery/items.ts';
 import type { Bounds } from '../src/models/bounds.ts';
 import type { PlayerPlace, SceneLayout } from '../src/models/layout.ts';
-import { layoutScene } from '../src/models/layout-scene.ts';
-import { ModelCache } from '../src/models/model-cache.ts';
 import type { BoneName } from '../src/models/rig.ts';
 import { SPECIES, SPECIES_IDS, isSpeciesId } from '../src/models/species.ts';
 import type { SpeciesId } from '../src/models/species.ts';
@@ -42,13 +40,14 @@ import type { Vec3 } from '../src/models/tuples.ts';
 import { buildScore } from '../src/score/score.ts';
 import { INSTRUMENT_IDS } from '../src/models/instruments/catalog.ts';
 import type { InstrumentId } from '../src/models/instruments/types.ts';
-import type { Score } from '../src/score/types.ts';
 import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
 import type { CameraPose, Shot } from '../src/shots/types.ts';
 import { FIELD_OF_VIEW } from '../src/shots/view.ts';
 import { LOWER_MAX_SEC, REST_TIMES } from '../src/pose/rest.ts';
 import type { Recast } from '../src/pose/test-scene.ts';
 import { chromiumArgs } from './chromium-args.ts';
+import { demoLayout } from './demo-layout.ts';
+import type { DemoLayout } from './demo-layout.ts';
 import { startCinematic } from './cinematic-mode.ts';
 import { findRole } from './fold-probe.ts';
 import { bodyUvsPath } from './body-module.ts';
@@ -3917,16 +3916,6 @@ function speciesOfSeat(players: readonly PlayerPlace[], seat: number): SpeciesId
   return player.cast.species;
 }
 
-/** The score of a demo as the app plays it, with its layout and its player models. */
-interface DemoLayout {
-  /** The score. */
-  readonly score: Score;
-  /** The layout of the score. */
-  readonly layout: SceneLayout;
-  /** The player models of the layout. */
-  readonly models: ModelCache;
-}
-
 /**
  * Gives the score and the layout of a demo as the app plans them: the demo after
  * `demos/patches.json`, or the file of `--midi` with no patch, the section size "Auto", and the
@@ -3938,24 +3927,19 @@ interface DemoLayout {
  * @returns The score, its layout, and its player models.
  * @throws Error when the demo is not valid.
  */
-async function demoLayout(
+async function playLayout(
   demo: DemoId,
   midi: string | null,
   recast: Recast | null = null,
 ): Promise<DemoLayout> {
   const bytes =
     midi === null ? (await patchedDemo(`${demo}.mid`)).bytes : new Uint8Array(await readFile(midi));
-  const result = buildScore(bytes, 'auto');
-  if (!result.ok) {
-    throw new Error(`The ${pieceText(demo, midi)} is not valid: ${result.error}.`);
-  }
-  const models = new ModelCache();
-  const layout = recastLayout(layoutScene(result.score, models), recast);
-  return { score: result.score, layout, models };
+  const { score, layout, models } = demoLayout(bytes, `The ${pieceText(demo, midi)} is not valid`);
+  return { score, layout: recastLayout(layout, recast), models };
 }
 
 /**
- * Chooses the shot of `--shot` as the app plans it: the layout of the demo ({@link demoLayout}),
+ * Chooses the shot of `--shot` as the app plans it: the layout of the demo ({@link playLayout}),
  * the shots of `planSceneSteps()` of `src/app/scene-plan.ts`, and the seed of the app. It is the first solo or
  * section shot of the subject with a frame time ({@link shotFrameSec}), because a detail insert
  * can fill the whole middle of a short shot.
@@ -3975,7 +3959,7 @@ async function chooseShot(
   midi: string | null = null,
   recast: Recast | null = null,
 ): Promise<ChosenShot> {
-  const { score, layout, models } = await demoLayout(demo, midi, recast);
+  const { score, layout, models } = await playLayout(demo, midi, recast);
   const { shots, inserts } = prepareShots(score, layout, SHOT_SEED, models);
 
   const candidates = shotsOf(shots, layout.players, subject);
@@ -4027,7 +4011,7 @@ function chosenShotText(demo: string, chosen: ChosenShot): string {
  *   36.00 s to 44.00 s.`
  */
 async function shotAtText(args: PlayArgs, time: number): Promise<string> {
-  const { score, layout, models } = await demoLayout(args.demo, args.midi, args.recast?.recast);
+  const { score, layout, models } = await playLayout(args.demo, args.midi, args.recast?.recast);
   const { shots, inserts } = prepareShots(score, layout, SHOT_SEED, models);
   const shot = shots.findLast((s) => s.startSec <= time) ?? shots[0];
   if (!shot) {
@@ -4061,7 +4045,7 @@ interface AimTarget {
 }
 
 /**
- * Finds the player of `--at` in the layout of a demo ({@link demoLayout}): the player of the seat,
+ * Finds the player of `--at` in the layout of a demo ({@link playLayout}): the player of the seat,
  * or the first player of the species in the order of the layout.
  *
  * @param demo The demo.
@@ -4077,7 +4061,7 @@ export async function aimTarget(
   midi: string | null = null,
   recast: Recast | null = null,
 ): Promise<AimTarget> {
-  const { layout, models } = await demoLayout(demo, midi, recast);
+  const { layout, models } = await playLayout(demo, midi, recast);
   const place = layout.players.find((player) => isSubjectPlayer(subject, player.cast));
   if (!place) {
     const name = subject.kind === 'seat' ? `the seat ${subject.seat}` : subjectName(subject);
