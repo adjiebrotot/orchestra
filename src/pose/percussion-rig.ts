@@ -1197,12 +1197,6 @@ export interface SteadyChest {
   readonly rotation: Quat;
 }
 
-/** A wrist and the world rotation of its hand from the bind pose. */
-export interface PawPlace {
-  readonly wrist: Vec3;
-  readonly hand: Quat;
-}
-
 /**
  * The places of the paws of the small percussion player with the held tambourine and at the trap
  * table (design 5.3).
