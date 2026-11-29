@@ -2,7 +2,6 @@ import type { PosePlan } from '../pose/plan.ts';
 import { createScenePose, poseAt } from '../pose/pose-at.ts';
 import type { ScenePoseBuffer } from '../pose/pose-at.ts';
 import type { FramePoser, PreparedLayout, StageScene } from '../scene/stage-scene.ts';
-import type { Steps } from '../score/steps.ts';
 import { stageMix } from '../score/stage-mix.ts';
 import { cameraAt, createCameraPose } from '../shots/camera-at.ts';
 import type { CameraPose } from '../shots/types.ts';
@@ -36,11 +35,12 @@ import {
   sectionSizeOf,
   stageFileTitle,
 } from './piece.ts';
-import type { BuiltScore, BytesSource, Piece } from './piece.ts';
+import type { BytesSource, Piece } from './piece.ts';
 import { Playback } from './playback.ts';
 import { Strips } from './strips.ts';
 import { LibraryBridge } from './library-bridge.ts';
 import { listenToStage, stageRay } from './stage-pointer.ts';
+import { SceneBuilds } from './scene-builds.ts';
 import { pieceLink, sharedLine } from './piece-link.ts';
 import {
   atSongEnd,
@@ -58,8 +58,6 @@ import type { SeatFlag, SeatFlags } from './seat-flags.ts';
 import { noteLightsHeight, stageCover } from './stage-cover.ts';
 import { PHONE_LAYOUT_QUERY } from './phone-layout.ts';
 import { planFileSteps, planScoreSteps } from './scene-plan.ts';
-import type { PlannedScore } from './scene-plan.ts';
-import { runSliced } from './slices.ts';
 import {
   FPS_WINDOW_MS,
   autoLabels,
@@ -73,7 +71,6 @@ import type { FrameRateSetting, QualitySetting, TierWatch } from './settings.ts'
 import { SystemMedia } from './system-media.ts';
 import { songTimeValue, wholeSeconds } from './time-text.ts';
 import { titleCardLevel } from './title-card.ts';
-import { STOPPED } from './transport.ts';
 
 /** The time between two updates of the frame rate counter of the settings, in seconds. */
 const FPS_COUNTER_SEC = 0.5;
@@ -100,16 +97,8 @@ export class App {
   #request = 0;
   /** The number of the last change of the section size. A later change replaces its build. */
   #rebuilds = 0;
-  /**
-   * The end of the last build of a scene (design 7.2). A build waits for the build before it, so
-   * that two builds do not share the renderer. A later selection stops the build before it.
-   */
-  #lastBuild: Promise<unknown> = Promise.resolve();
-  /**
-   * The number of builds and restores of a scene that run in slices. Their slices make the frames
-   * slow, so the automatic tier does not measure them (design 2.6).
-   */
-  #building = 0;
+  /** The builds of the 3D scene, one after the other (design 7.2). */
+  readonly #builds: SceneBuilds;
   /** The demo whose file did not load, for "Try again", or `null` (design 2.2, 2.8). */
   #failedFile: StageFile | null = null;
   /**
@@ -179,6 +168,7 @@ export class App {
   constructor(canvas: HTMLCanvasElement, scene: StageScene) {
     this.#canvas = canvas;
     this.#scene = scene;
+    this.#builds = new SceneBuilds(scene);
     this.#playback = new Playback(
       {
         current: () => this.#piece,
@@ -402,22 +392,9 @@ export class App {
     });
     // The renderer made its listener first, so it makes its own state again before the steps.
     canvas.addEventListener('webglcontextrestored', () => {
-      this.#restoreScene();
+      this.#builds.restore();
     });
     this.#applySettings();
-  }
-
-  /**
-   * Makes the maps of the 3D scene again after a restored WebGL context
-   * (`StageScene.restoreSteps()`), in slices of the main thread after the build before it (design
-   * 7.2). The steps wait for the GPU, and WebGL gives the end of a wait only in a later task, so
-   * one task cannot run them.
-   */
-  #restoreScene(): void {
-    const steps = this.#scene.restoreSteps();
-    const run = this.#lastBuild.then(async () => this.#runSliced(steps, () => true));
-    this.#lastBuild = run.catch(() => null);
-    run.catch(reportError);
   }
 
   /**
@@ -572,9 +549,12 @@ export class App {
    * @param live Tells if the build is still needed: a later selection or change replaces it.
    */
   async #rebuildScene(piece: Piece, size: SectionSize, live: () => boolean): Promise<void> {
-    const built = await this.#build(planFileSteps(piece.bytes, size, piece.title.title), () => {
-      return live() && piece === this.#piece;
-    });
+    const built = await this.#builds.build(
+      planFileSteps(piece.bytes, size, piece.title.title),
+      () => {
+        return live() && piece === this.#piece;
+      },
+    );
     if (!built) {
       return;
     }
@@ -757,7 +737,7 @@ export class App {
     const sectionSize = sectionSizeOf(file, this.#sectionSize);
     // The new piece replaces a build of the section size of the current piece.
     this.#rebuilds++;
-    const built = await this.#build(planFileSteps(bytes, sectionSize, file), () => {
+    const built = await this.#builds.build(planFileSteps(bytes, sectionSize, file), () => {
       return ticket === this.#request;
     });
     if (!built) {
@@ -780,54 +760,6 @@ export class App {
     }
     this.#followSectionSize(piece, sectionSize);
     return true;
-  }
-
-  /**
-   * Builds the score, the plans, and the 3D scene of a file in slices of the main thread (design
-   * 7.2), after the build before it.
-   *
-   * @param planned The steps of the score and its plans.
-   * @param live Tells if the result is still needed.
-   * @returns The score, its scene, and its 3D scene, or `null` if a later selection replaced it.
-   */
-  async #build(planned: Steps<PlannedScore>, live: () => boolean): Promise<BuiltScore | null> {
-    const before = this.#lastBuild;
-    const scene = this.#scene;
-    const steps = (function* (): Steps<BuiltScore> {
-      const { score, scene: plans } = yield* planned;
-      // The first call of the pose code is slower, so it runs in a step before the first frame.
-      poseAt(plans.plan, 0, 0, STOPPED.transport, [], createScenePose(plans.plan));
-      yield;
-      const prepared = yield* scene.prepareSteps(plans.layout, plans.models);
-      return { score, scene: plans, prepared };
-    })();
-    const run = before.then(async () => {
-      const built = await this.#runSliced(steps, live);
-      // A stopped build frees its scene before the next build starts.
-      if (!built) {
-        scene.cancelBuild();
-      }
-      return built;
-    });
-    this.#lastBuild = run.catch(() => null);
-    return run;
-  }
-
-  /**
-   * Runs the steps of a build in slices of the main thread (`runSliced()`), and counts the build
-   * while it runs.
-   *
-   * @param steps The steps.
-   * @param live Tells if the result is still needed.
-   * @returns The result, or `null` if the run stopped.
-   */
-  async #runSliced<T>(steps: Steps<T>, live: () => boolean): Promise<T | null> {
-    this.#building++;
-    try {
-      return await runSliced(steps, live);
-    } finally {
-      this.#building--;
-    }
   }
 
   /**
@@ -1117,7 +1049,7 @@ export class App {
     const size = this.#sectionSize;
     // The new piece replaces a build of the section size of the current piece.
     this.#rebuilds++;
-    const built = await this.#build(
+    const built = await this.#builds.build(
       given && source.scoreSize === size
         ? planScoreSteps(given)
         : planFileSteps(bytes, size, source.name),
@@ -1390,7 +1322,7 @@ export class App {
       this.#quality === 'auto' &&
       this.#playback.playing &&
       document.visibilityState === 'visible' &&
-      this.#building === 0;
+      !this.#builds.running;
     const before = this.#tierWatch.tier;
     this.#tierWatch = followFrame(this.#tierWatch, wallTime, measuring);
     if (this.#tierWatch.tier !== before) {
