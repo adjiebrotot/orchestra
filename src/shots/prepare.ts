@@ -1880,6 +1880,69 @@ function framingSubject(candidate: Pick<Candidate, 'kind' | 'id' | 'group'>): st
     : candidate.id;
 }
 
+/** The limits of a close framing that differ between the side, section, and solo shots. */
+interface CloseLimits {
+  /** The factor of the azimuth offset: the spread of the subject, or 1. */
+  readonly spread: number;
+  /** The wanted elevation, in radians. */
+  readonly elevation: number;
+  /** The largest angle of the camera from the front of the subject, in radians. */
+  readonly maxFromFront: number;
+  /** The highest elevation of the search, in radians, or `Infinity` for the band of the cut. */
+  readonly ceiling: number;
+  /** The size of the subject in the frame. */
+  readonly size: ShotSize;
+}
+
+/**
+ * Searches the camera of a side, section, or solo shot (design 5.6): an azimuth offset from the
+ * front of the subject to a seeded side, an arc to a seeded side, and the keys of the kind. The
+ * seeded draws come in a fixed order (the offset sign, the offset, the arc sign), so that each
+ * plan of a seed stays the same.
+ *
+ * @param planner The planner.
+ * @param random The seeded random function of the candidate.
+ * @param candidate The candidate.
+ * @param subject The subject.
+ * @param k The shot keys of the kind ({@link SHOT_KEYS}).
+ * @param limits The limits of the kind.
+ * @returns The framing, or `null` with no clear camera.
+ */
+function closeFraming(
+  planner: Planner,
+  random: () => number,
+  candidate: Candidate,
+  subject: Subject,
+  k: {
+    readonly offset: readonly [number, number];
+    readonly arc: number;
+    readonly pushIn: number;
+    readonly fov: number;
+  },
+  limits: CloseLimits,
+): Framing | null {
+  return searchClose(
+    planner,
+    subject,
+    {
+      wantedAzimuth:
+        subject.front +
+        offsetSign(planner, subject, signOf(random)) *
+          onGrid(between(random, k.offset) * limits.spread),
+      elevation: limits.elevation,
+      arc: arcSign(planner, signOf(random)) * k.arc * DEG,
+      pushIn: k.pushIn,
+      fov: k.fov,
+      avoid: planner.lastAzimuth.get(framingSubject(candidate)) ?? null,
+      maxFromFront: limits.maxFromFront,
+      ceiling: limits.ceiling,
+      size: limits.size,
+      lateral: lateralOf(planner),
+    },
+    candidate.id,
+  );
+}
+
 /**
  * Makes the framing of a candidate, with a clear camera.
  *
@@ -1903,30 +1966,17 @@ function framingOf(planner: Planner, candidate: Candidate, window: WindowMusic):
     case 'conductor':
       return conductorFraming(planner, window);
     case 'side': {
-      const k = SHOT_KEYS.side;
       const subject = sideSubject(subjects, candidate.seats, candidate.side ?? -1);
       if (!subject) {
         return null;
       }
-      return searchClose(
-        planner,
-        subject,
-        {
-          wantedAzimuth:
-            subject.front +
-            offsetSign(planner, subject, signOf(random)) * onGrid(between(random, k.offset)),
-          elevation: k.elevation * DEG,
-          arc: arcSign(planner, signOf(random)) * k.arc * DEG,
-          pushIn: k.pushIn,
-          fov: k.fov,
-          avoid: planner.lastAzimuth.get(framingSubject(candidate)) ?? null,
-          maxFromFront: KEY_SEARCH.sideFromFront,
-          ceiling: KEY_SEARCH.sideCeiling,
-          size: SHOT_SIZES.side,
-          lateral: lateralOf(planner),
-        },
-        candidate.id,
-      );
+      return closeFraming(planner, random, candidate, subject, SHOT_KEYS.side, {
+        spread: 1,
+        elevation: SHOT_KEYS.side.elevation * DEG,
+        maxFromFront: KEY_SEARCH.sideFromFront,
+        ceiling: KEY_SEARCH.sideCeiling,
+        size: SHOT_SIZES.side,
+      });
     }
     case 'section': {
       const k = SHOT_KEYS.section;
@@ -1939,26 +1989,13 @@ function framingOf(planner: Planner, candidate: Candidate, window: WindowMusic):
       if (!subject) {
         return null;
       }
-      return searchClose(
-        planner,
-        subject,
-        {
-          wantedAzimuth:
-            subject.front +
-            offsetSign(planner, subject, signOf(random)) *
-              onGrid(between(random, k.offset) * subject.spread),
-          elevation: (k.elevation + k.backRise * subject.back) * DEG + subject.lift,
-          arc: arcSign(planner, signOf(random)) * k.arc * DEG,
-          pushIn: k.pushIn,
-          fov: k.fov,
-          avoid: planner.lastAzimuth.get(framingSubject(candidate)) ?? null,
-          maxFromFront: KEY_SEARCH.maxFromFront,
-          size: SHOT_SIZES.section,
-          ceiling: Infinity,
-          lateral: lateralOf(planner),
-        },
-        candidate.id,
-      );
+      return closeFraming(planner, random, candidate, subject, k, {
+        spread: subject.spread,
+        elevation: (k.elevation + k.backRise * subject.back) * DEG + subject.lift,
+        maxFromFront: KEY_SEARCH.maxFromFront,
+        ceiling: Infinity,
+        size: SHOT_SIZES.section,
+      });
     }
     case 'solo': {
       const k = SHOT_KEYS.solo;
@@ -1966,26 +2003,13 @@ function framingOf(planner: Planner, candidate: Candidate, window: WindowMusic):
       if (!subject) {
         return null;
       }
-      return searchClose(
-        planner,
-        subject,
-        {
-          wantedAzimuth:
-            subject.front +
-            offsetSign(planner, subject, signOf(random)) *
-              onGrid(between(random, k.offset) * subject.spread),
-          elevation: (k.elevation + k.backRise * subject.back) * DEG + subject.lift,
-          arc: arcSign(planner, signOf(random)) * k.arc * DEG,
-          pushIn: k.pushIn,
-          fov: k.fov,
-          avoid: planner.lastAzimuth.get(framingSubject(candidate)) ?? null,
-          maxFromFront: KEY_SEARCH.maxFromFront,
-          size: SHOT_SIZES.solo,
-          ceiling: Infinity,
-          lateral: lateralOf(planner),
-        },
-        candidate.id,
-      );
+      return closeFraming(planner, random, candidate, subject, k, {
+        spread: subject.spread,
+        elevation: (k.elevation + k.backRise * subject.back) * DEG + subject.lift,
+        maxFromFront: KEY_SEARCH.maxFromFront,
+        ceiling: Infinity,
+        size: SHOT_SIZES.solo,
+      });
     }
     case 'insert':
       // The inserts come after the main shots (`planInserts()`), so no candidate is an insert.
