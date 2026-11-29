@@ -2408,7 +2408,7 @@ export class App {
       this.#state = setPlaying(this.#state, false, wallTime, this.#songTime);
       this.#seekSec = null;
       this.#message = failureMessage(failure, wallTime);
-      // "Try again" of this message retries the audio, not an earlier failed demo file.
+      // "Try again" of this message retries only the audio. An earlier failed demo file stays.
       this.#failedFile = null;
     }
   }

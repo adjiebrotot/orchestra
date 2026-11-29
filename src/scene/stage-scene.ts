@@ -1099,9 +1099,9 @@ export class StageScene {
   /**
    * The height of the top bar of the letterbox, in CSS pixels (design 2.5): 0 in Free mode and on
    * a canvas wider than 21:9 with no strip. It comes from the current canvas size, the strip, and
-   * the move of the bars, not from the visible box of the last frame. A frame with no layout, such
-   * as a frame during the load, does not update that box, so the box of a 1 × 1 canvas lifted the
-   * bar of the controls to the middle of the window.
+   * the move of the bars. The visible box of the last frame does not change it. A frame with no
+   * layout, such as a frame during the load, does not update that box, so the box of a 1 × 1
+   * canvas lifted the bar of the controls to the middle of the window.
    */
   get letterboxBar(): number {
     const box = this.#cinemaBox();

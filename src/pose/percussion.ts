@@ -1819,8 +1819,8 @@ function fingerHand(rig: PercussionRig, hand: StrikeState, small: SmallState): v
     head.fromArray(s.toRight).multiplyScalar(t.rimSpot).add(top.fromArray(s.head.point));
     height = rig.hold.sizes.rest;
   } else {
-    // The first strike on the head comes from its own spot, not from the target of the beater
-    // before it.
+    // The first strike on the head comes from its own spot. The target of the beater before it
+    // does not change it.
     head.fromArray(small.fromHead ? hand.point : small.point);
   }
   head.addScaledVector(level, height);
