@@ -1616,7 +1616,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const zb = tree.z - treeReach - back;
   const zf = half + front;
   const random = randomOf(1712);
-  const rows: RowPlan = { paint: 0, kinds: [] };
+  const rows: RowPlan = { paint: 0, kinds: [], stones: 0 };
   const houses = [
     ...planRow([-xs, FLOOR_Y, zf], [1, 0, 0], zf - (zb + lane), random, rows),
     ...planRow([-(xs - lane), FLOOR_Y, zb], [0, 0, 1], 2 * (xs - lane), random, rows),

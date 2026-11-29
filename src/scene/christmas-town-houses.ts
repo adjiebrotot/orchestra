@@ -87,10 +87,10 @@ export const HOUSES = {
   /** The share of the roofs with a sag in the middle of the ridge, and the depth of the sag. */
   sag: { share: 0.6, depth: [0.1, 0.24] },
   /**
-   * The share of the stone cottages with one wall lower than the other, so that one side of the
-   * roof sweeps down nearer to the ground, and how much lower that wall is.
+   * How much lower one wall of every second stone cottage is, from the first, so that one side of
+   * its roof sweeps down nearer to the ground: the least and the most.
    */
-  catslide: { share: 0.55, drop: [0.75, 1.05] },
+  catslide: [0.75, 1.05],
   /** How far a cottage reaches past its walls at each side, with its eaves and their snow. */
   reach: 0.74,
   /** The free space between the snow of two neighbors: the smallest and the largest. */
@@ -290,6 +290,8 @@ export interface RowPlan {
   paint: number;
   /** The kinds that are left in the bag. */
   kinds: HouseKind[];
+  /** The number of stone cottages so far: every second one, from the first, has a lower wall. */
+  stones: number;
 }
 
 /**
@@ -400,6 +402,7 @@ function fillWall(
  * @param kind The kind of the cottage.
  * @param width The width of the facade.
  * @param paint The index of the paint of its walls.
+ * @param catslide True for a stone cottage with one lower wall.
  * @param random The random source.
  * @returns The cottage.
  */
@@ -408,6 +411,7 @@ function planHouse(
   kind: HouseKind,
   width: number,
   paint: number,
+  catslide: boolean,
   random: () => number,
 ): House {
   const plan = HOUSES.kinds[kind];
@@ -451,10 +455,14 @@ function planHouse(
     shutters: null,
   };
 
-  // The roof: one stone cottage in two has one lower wall, so that its roof sweeps lower there.
+  // The roof: a stone cottage with one lower wall has a roof that sweeps lower on that side. One
+  // draw gives the side and the drop.
   const walls: [number, number] = [wallTop, wallTop];
-  if (kind === 'stone' && random() < HOUSES.catslide.share) {
-    walls[random() < 0.5 ? 0 : 1] -= within(HOUSES.catslide.drop, random);
+  if (kind === 'stone') {
+    const t = random();
+    if (catslide) {
+      walls[t < 0.5 ? 0 : 1] -= within(HOUSES.catslide, () => (t * 2) % 1);
+    }
   }
   const eaves = within(HOUSES.eaves, random);
   const verge = within(HOUSES.verges, random);
@@ -500,7 +508,7 @@ function planHouse(
     frame: kind === 'stone' || (kind === 'eave' && !boarded) ? 'stone' : 'wood',
     pane: random() < 0.5,
   };
-  const hooded = kind === 'log' || (kind === 'timber' && random() < 0.5);
+  const hooded = kind === 'log' || (kind === 'timber' && random() < 0.4);
   const doorTop = door.spring + door.width / 2;
   const hoodHalf = door.width / 2 + 0.32;
   const hood = hooded
@@ -801,7 +809,13 @@ export function planRow(
     const clear = clears[k]! * scale;
     u += clear / 2 + HOUSES.reach;
     const origin: Vec3 = [start[0] + along[0] * u, start[1], start[2] + along[2] * u];
-    houses.push(planHouse(facadeOf(origin, out), kind, width, plan.paint, random));
+    const catslide = kind === 'stone' && plan.stones % 2 === 0;
+    if (kind === 'stone') {
+      plan.stones += 1;
+    }
+    // Each cottage draws from its own stream, so that a change of one cottage keeps the others.
+    const own = randomOf(Math.floor(random() * 1e9));
+    houses.push(planHouse(facadeOf(origin, out), kind, width, plan.paint, catslide, own));
     plan.paint += 1 + Math.floor(random() * 2);
     u += width + HOUSES.reach + clear / 2;
   }

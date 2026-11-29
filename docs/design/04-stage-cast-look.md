@@ -1528,9 +1528,10 @@ switch, so playback and seat state stay intact.
     of its height. Each row takes four kinds in turn from a shuffled bag, so that no two neighbors
     have one kind. Three kinds have their gable to the square: a half-timbered cottage, a cottage
     of whitewashed stone, and a cottage of painted boards with upright planks in its gable. The
-    fourth kind is a long cottage with its eave to the square and dormers in its roof. One stone
-    cottage in two has one lower wall, so that its roof sweeps down nearer to the ground on that
-    side (`HOUSES.catslide`). The cottages stand apart, with free space between their eaves
+    fourth kind is a long cottage with its eave to the square and dormers in its roof. Every
+    second stone cottage, from the first, has one lower wall, so that its roof sweeps down nearer
+    to the ground on that side (`HOUSES.catslide`). Each cottage draws its details from its own
+    seeded stream, so that a change of one cottage keeps the others. The cottages stand apart, with free space between their eaves
     (`HOUSES.clear`). A row takes the number of cottages that scales their widths least. Each
     cottage steps back from or out of its row and turns a little (`HOUSES.setback`,
     `HOUSES.turn`). Its size and its pitch differ in the ranges of its kind, so the rows look made
