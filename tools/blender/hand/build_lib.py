@@ -2550,6 +2550,36 @@ def fold_relax(body, fold_faces):
     )
 
 
+def ramp_paw_turns(body):
+    """Turns each paw by the angle of `pawTurn` about the rest forearm axis, with no cut: the
+    forearm rings turn step by step, and the paw turns as one piece with the last ring. A point at
+    the distance d along the axis from the forearm joint turns by the share of d that grows
+    linearly from 0 at `pawTurnRamp.start` to 1 at `pawTurnRamp.end` (units). Only the points of
+    the side nearer to the axis than `pawTurnRamp.reach` turn. No face is removed or added, and each point keeps its UV, so the mesh keeps its
+    quads, and a ring only turns about the axis."""
+    rule = P['pawTurnRamp']
+    me = body.data
+    S = body_points(me)
+    T = S.copy()
+    for side, sign in (('L', 1.0), ('R', -1.0)):
+        angle = ce.paw_turn_angle(P, side)
+        if not angle:
+            continue
+        f, axis = ce.paw_axis(P['sourceJoints'], side)
+        v = S - f
+        d = v @ axis
+        r = np.linalg.norm(v - np.outer(d, axis), axis=1)
+        on = (sign * S[:, 0] > 0) & (r < rule['reach'])
+        share = np.clip((d - rule['start']) / (rule['end'] - rule['start']), 0.0, 1.0)
+        for i in np.nonzero(on & (share > 0))[0]:
+            T[i] = rot(axis, angle * share[i]) @ v[i] + f
+        log(
+            f'paw ring turn {side}: {np.degrees(angle):.1f} degrees, {int((on & (share > 0)).sum())} '
+            f'points, {int((on & (share >= 1)).sum())} turn fully'
+        )
+    set_body_points(me, T)
+
+
 def turn_paws(body, limb_loops, keep_ring_a=True, reach='turnRadius', flood=False):
     """Turns each paw rigidly about the rest forearm axis by whole ring steps (pawTurn of the
     params, 45 degrees for the rings of 8 edges): each vertex past the wrist ring at x `turnRing`
@@ -2561,8 +2591,13 @@ def turn_paws(body, limb_loops, keep_ring_a=True, reach='turnRadius', flood=Fals
     `reach` of the params (default 0.08), on the side of the paw. keep_ring_a keeps ring A out of
     the turn. With flood, the turned paw is each vertex that the edges join to ring B with no step
     through ring A. turnBandCuts of the params gives the cuts of an edge ring Subdivide of the new
-    band."""
+    band.
+
+    With `pawTurnRamp` of the params, ramp_paw_turns() turns the rings in place of this step."""
     if P.get('hoofTurn'):
+        return
+    if P.get('pawTurnRamp'):
+        ramp_paw_turns(body)
         return
     me = body.data
     for side, sign in (('L', 1.0), ('R', -1.0)):
