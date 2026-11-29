@@ -116,12 +116,13 @@ Each `build.py` imports from `build_lib.py` only the steps that it runs. When a 
 one body, `build_lib.py` holds the body of the largest group of chains. A named variant or a
 keyword argument with a default gives the body of another group, for example `sphere_lids()`,
 `corner_lid_frames()`, `lids(body, far_rows=False)`, and `ball_eyes(body, verts=(80, 100))`.
-Each other chain keeps its own body in its `build.py`, for example `point_edits()`. Some
-steps stay in each `build.py`, for example `turn_paws()` and `exact_rows()`, because their group
-bodies call a step that differs in the group. A shared function of `build_lib.py` calls only
-functions of `build_lib.py` that each chain of its group imports. When a shared step calls a step
-that differs between the chains of its group, it takes that step as an argument: `lower_lids()`
-and `round_lids()` take `lid_frames()`. A small value that differs between chains comes from
+Each other chain keeps its own body in its `build.py`, for example `point_edits()` and the
+`exact_rows()` of five chains. A shared function of `build_lib.py` calls only functions of
+`build_lib.py` that each chain of its group imports. When a shared step calls a step that differs
+between the chains of its group, it takes that step as an argument: `lower_lids()` and
+`round_lids()` take `lid_frames()`, `line_tail_rows()` takes `tail_line()`, and `subdivide()`
+and `turn_paws()` take `limb_loops()`. A chain binds its own box of the limb rings to
+`limb_loops()` with `functools.partial()`. A small value that differs between chains comes from
 `params.json`, for example `smallPart` (the vertex count below which a loose part is small) and
 `ballVerts`. Fix a shared step once, and run `pnpm hand-chain --all --check`: the check shows
 each chain that the fix changes.

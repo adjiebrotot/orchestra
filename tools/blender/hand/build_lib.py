@@ -2542,11 +2542,20 @@ def fold_relax(body, fold_faces):
     )
 
 
-def turn_paws(body, limb_loops):
+def turn_paws(body, limb_loops, keep_ring_a=True, reach='turnRadius', flood=False):
     """Turns each paw rigidly about the rest forearm axis by whole ring steps (pawTurn of the
     params, 45 degrees for the rings of 8 edges): each vertex past the wrist ring at x `turnRing`
     turns, the 8 quads of the band from the ring before it go, and new quads join the two rings
-    with the same step offset, with the UVs of the old quads."""
+    with the same step offset, with the UVs of the old quads. A body with hoofTurn turns its hooves
+    with turn_hooves(), and this step does nothing.
+
+    The turned paw is each arm vertex past ring A along the axis, nearer to the axis than the key
+    `reach` of the params (default 0.08), on the side of the paw. keep_ring_a keeps ring A out of
+    the turn. With flood, the turned paw is each vertex that the edges join to ring B with no step
+    through ring A. turnBandCuts of the params gives the cuts of an edge ring Subdivide of the new
+    band."""
+    if P.get('hoofTurn'):
+        return
     me = body.data
     for side, sign in (('L', 1.0), ('R', -1.0)):
         k = P.get('pawTurn', {}).get(side, 0)
@@ -2587,21 +2596,41 @@ def turn_paws(body, limb_loops):
             uvs = {l.vert.index: tuple(l[uv].uv) for l in face.loops}
             old.append((forward, [uvs[q.index] for q in quad]))
             bm.faces.remove(face)
-        # The paw: each arm vertex past ring A along the axis, on the side of the paw. Ring A
-        # stays: it is slanted, so 6 of its 14 vertices lay past the mean, turned with the paw, and
-        # sheared the quads before the ring into a pinched wrist with a stretched texture.
         S = np.array([rings.body(v.co) for v in bm.verts])
         Borig = S[B].copy()
-        t_a = float(np.mean((S[A] - f) @ axis))
-        r = np.linalg.norm((S - f) - np.outer((S - f) @ axis, axis), axis=1)
-        # turnRadius of the params (default 0.08) holds each paw vertex: the large paws of the bear
-        # reach 0.081 units from the axis.
-        move = (
-            (((S - f) @ axis) > t_a + 0.002)
-            & (r < P.get('turnRadius', 0.08))
-            & (sign * S[:, 0] > 0.15)
-        )
-        move[A] = False
+        if flood:
+            # The paw: each vertex that the edges join to ring B with no step through ring A. The
+            # band quads are gone, so this is the part past the band. A cut by the place along the
+            # axis also turned 4 of the 14 vertices of the slanted ring A of the fox (up to 0.006
+            # units past its mean place), and these vertices made fins and slits at the wrist.
+            move = np.zeros(len(S), bool)
+            stop = set(A)
+            todo = list(B)
+            move[B] = True
+            while todo:
+                v = bm.verts[todo.pop()]
+                for e in v.link_edges:
+                    o = e.other_vert(v).index
+                    if not move[o] and o not in stop:
+                        move[o] = True
+                        todo.append(o)
+            assert not move[A].any() and move.sum() < 1000, int(move.sum())
+        else:
+            # The paw: each arm vertex past ring A along the axis, on the side of the paw. The key
+            # `reach` (turnRadius, default 0.08) holds each paw vertex: the large paws of the bear
+            # reach 0.081 units from the axis.
+            t_a = float(np.mean((S[A] - f) @ axis))
+            r = np.linalg.norm((S - f) - np.outer((S - f) @ axis, axis), axis=1)
+            move = (
+                (((S - f) @ axis) > t_a + 0.002)
+                & (r < P.get(reach, 0.08))
+                & (sign * S[:, 0] > 0.15)
+            )
+            if keep_ring_a:
+                # Ring A stays: it is slanted, so 6 of the 14 vertices of the ring of the bear lay
+                # past the mean, turned with the paw, and sheared the quads before the ring into a
+                # pinched wrist with a stretched texture.
+                move[A] = False
         S[move] = (S[move] - f) @ R.T + f
         for i in np.nonzero(move)[0]:
             bm.verts[i].co = Vector((S[i] @ sa.TO_BODY).tolist())
@@ -2653,12 +2682,19 @@ def turn_paws(body, limb_loops):
             for l, u in zip(face.loops, uv_list):
                 l[uv].uv = u
         gap = max(np.linalg.norm(S[B[(i + shift) % n]] - Bold[i]) for i in range(n))
+        cuts = P.get('turnBandCuts', 0)
+        if cuts:
+            # An edge ring Subdivide of the new band puts a ring halfway between the two rings, so
+            # that the wrist bends over two bands. The new faces keep the face attribute band.
+            ring = [bm.edges.get((bm.verts[A[i]], bm.verts[B[(i + shift) % n]])) for i in range(n)]
+            bmesh.ops.subdivide_edges(bm, edges=ring, cuts=cuts, use_grid_fill=True)
         bm.normal_update()
         bm.to_mesh(me)
         bm.free()
         log(
             f'paw {side}: turn {np.degrees(angle):.1f} deg ({k} steps), {int(move.sum())} vertices, '
             f'ring offset {shift}, largest gap of a turned ring vertex from its old place {gap:.4f}'
+            + (f', {cuts} band cuts' if 'turnBandCuts' in P else '')
         )
     me.update()
 
