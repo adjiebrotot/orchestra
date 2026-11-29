@@ -83,8 +83,8 @@ below). The arms have no cut and no split from the trunk. The legs keep the leng
 
 | Item | Value |
 |---|---|
-| Size | 417,271 bytes |
-| SHA-256 | `d5a3167b784d508ff265c07f9ed2be97e4e9aa6dd6224a7c720ba858d3cd5bc0` |
+| Size | 418,629 bytes |
+| SHA-256 | `8410d72a13bc7187d96f718a488d847a1e61d23ce88a0ec4f17867db60a1c318` |
 | Origin | Made in Blender 5.2 from `tripo-p2/rabbit.fbx` |
 | License | CC BY-NC 4.0, as the FBX file |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the rabbit faces -y, and +x is its left side. No object has a transform |
@@ -99,8 +99,8 @@ FBX file.
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/rabbit.rig.glb` | 1,180,232 bytes | `4f17f1bef9565fee2a40d75116a560065efda8a2edaaca711fcaf6b8cd2219c2` |
-| `tripo-hand/rabbit.rig.json` | 13,057 bytes | `d3bb5a9a7c39b3c4c847e429abe08f86415419c3748f1d36563c744c4c6c3b6e` |
+| `tripo-hand/rabbit.rig.glb` | 1,180,232 bytes | `722420a9ee71711223b0b4778ea66226f8f91eaf4fe8eaec5e9a0510dc9de452` |
+| `tripo-hand/rabbit.rig.json` | 13,057 bytes | `2145630d91600f23036c312a7044a12636cecd56beae73e9f9a324d6e3cef55e` |
 
 The chain of the body is in `tools/blender/hand/rabbit/` (`build.py`, `make_config.py`,
 `params.json`, `base-config.json`, `redits.py`, `edge_rings.py`), and `pnpm hand-chain rabbit`
@@ -190,7 +190,13 @@ The weights, in the order of the work, in the rest pose:
 
 3. Wrist rows and knuckle rows: the bend share of the paw grows in 12 equal steps of 0.0035 from
    0.035 before the wrist joint, and the fingers share in 12 equal steps of 0.003 from 0.02 before
-   the knuckle joint.
+   the knuckle joint. The paw rows reach 0.07 units from the arm line (`rows.handReach`), so each
+   vertex of the thumb takes a row. The thumb takes no fingers share (`rows.thumb`): the share
+   falls by a smoothstep from 1 at 0.005 units to 0 at 0.04 units from the forearm axis toward
+   the thumb, (0, -0.37, -0.93) on the turned left paw. Reason: the thumb curled 75 degrees with
+   the digits around the violin neck at rest and folded in its middle, so it read as cut, and
+   one thumb vertex past the arm reach kept 0.4 of its automatic weight on the wrist. With a fade
+   from 0.02 to 0.03 units, the skin between the thumb and the curled digits stretched into a fin.
 4. The vertices of the loose parts (the eyeballs and the whisker strips) and of the gloss nose
    take {`head` 1}: 250 vertices.
 5. Ear rows: a plane across the base of each ear, through (0.045, 0.795, 0), (0.045, 0.79, -0.07),
