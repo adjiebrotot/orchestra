@@ -222,7 +222,11 @@ demo shows the same motion on each visit.
   at least `restSec`, at each cue of the conductor to the seat of the player (`findCues()`, 5.4),
   and on the final chord (`findFinal()`). In a chamber group the target is the leader. The plan
   keeps two song times for each look (`PlayerPlan.looks`), so the look is a function of the song
-  time. The idle look of the wall clock fills the time between the planned looks. A busy player
+  time. A planned look and its blink take the weight of the trunk in the lift and the lowering
+  (5.2), so a player at rest makes no planned look. Reason: at a play, the song time jumps from the
+  start point to the start of the count-in, and a look on the downbeat cue that held at rest
+  snapped every head back in one frame. The idle look of the wall clock fills the time between
+  the planned looks. A busy player
   makes no idle look: the idle look takes `1 - busy`, where `busy` is the passage weight times a
   ramp of the note rate (`PASSAGE_MOTION.busyRate`, `Activity.busy`). The note rate counts the
   chords in `rateWindowSec` around each chord, and goes in a straight line from chord to chord,

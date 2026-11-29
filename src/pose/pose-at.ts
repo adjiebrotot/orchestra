@@ -1459,6 +1459,13 @@ function poseAnimal(
   body.peek = 0;
   plannedLookAt(player.looks, noteTime, scratch.planned);
   plannedLookAt(player.looks, lagged, scratch.plannedBefore);
+  // A planned look follows the weight of the trunk, so that it comes with the lift and goes with
+  // the lowering. The song time jumps at a play (to the count-in) and at a seek, and a look that
+  // held at rest snapped the head in one frame (design 5.1).
+  for (const look of [scratch.planned, scratch.plannedBefore]) {
+    look.weight *= trunk;
+    look.blink *= trunk;
+  }
   idleAt(player.idle, scratch.wallTime - OVERLAP.lagSec, scratch.idleBefore);
   body.lift = 0;
   body.twist = 0;
