@@ -28,7 +28,7 @@ interface TabParts {
 export class Drawer {
   readonly element: HTMLElement;
   /** The close button at the top of the drawer (design 2.8). */
-  readonly closeButton: HTMLButtonElement;
+  readonly #closeButton: HTMLButtonElement;
   /** The tab list at the top of the drawer. */
   readonly #tabList: HTMLElement;
   readonly #tabs = new Map<DrawerTab, TabParts>();
@@ -51,9 +51,9 @@ export class Drawer {
     this.element = createElement('aside', 'drawer');
     this.element.setAttribute('aria-label', 'Drawer');
     this.element.hidden = true;
-    this.closeButton = createButton('close-drawer', 'Close the drawer');
-    this.closeButton.append(createIcon('close'));
-    this.closeButton.addEventListener('click', onClose);
+    this.#closeButton = createButton('close-drawer', 'Close the drawer');
+    this.#closeButton.append(createIcon('close'));
+    this.#closeButton.addEventListener('click', onClose);
     this.#tabList = createElement('div', 'tab-list');
     this.#tabList.setAttribute('role', 'tablist');
     this.#tabList.setAttribute('aria-label', 'Drawer');
@@ -61,7 +61,7 @@ export class Drawer {
       this.#onTabKey(event);
     });
     const top = createElement('div', 'drawer-top');
-    top.append(this.#tabList, this.closeButton);
+    top.append(this.#tabList, this.#closeButton);
     this.element.append(this.#createHandle(), top);
     this.element.addEventListener('pointerenter', () => {
       this.#hovered = true;

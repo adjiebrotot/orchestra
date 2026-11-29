@@ -105,14 +105,14 @@ export class Ui {
    * The switch "Demos", "Discover", and "Library", or `null` in a build with no server (design
    * 10.2).
    */
-  readonly musicSwitch: MusicSwitch | null = null;
+  readonly #musicSwitch: MusicSwitch | null = null;
   readonly seatList: SeatList;
   readonly settings: Settings;
   readonly credits = new Credits(licensesUrl(import.meta.env.BASE_URL));
   /** The modal dialog that holds the credits (design 2.8). */
-  readonly creditsDialog: ModalDialog;
-  readonly dropOverlay: DropOverlay;
-  readonly tooltips: Tooltips;
+  readonly #creditsDialog: ModalDialog;
+  readonly #dropOverlay: DropOverlay;
+  readonly #tooltips: Tooltips;
   /** The hint "Drag to look around" above the bar in Free mode (design 2.8). */
   readonly #dragHint = createElement('div', 'drag-hint', DRAG_HINT_TEXT);
   /** The label of the seat of a clicked player (design 2.3). */
@@ -167,19 +167,19 @@ export class Ui {
     this.#parent = parent;
     // The static title of index.html stays in its place (design 2.8, 7.2).
     this.title = new Title(parent.querySelector<HTMLElement>(':scope > header.title'));
-    this.tooltips = new Tooltips(target);
-    this.tooltips.attach(this.title.repositoryLink, () => REPOSITORY_LABEL);
+    this.#tooltips = new Tooltips(target);
+    this.#tooltips.attach(this.title.repositoryLink, () => REPOSITORY_LABEL);
     // The close button gives the focus to the drawer button, as the Escape key does (design 2.4).
     this.drawer = new Drawer(() => {
       this.drawer.setOpen(false);
       this.bar.focusDrawerButton();
     });
-    this.bar = new Bar(actions, volume, canFullScreen, this.tooltips);
+    this.bar = new Bar(actions, volume, canFullScreen, this.#tooltips);
     this.endCard = new EndCard({ onPlayAgain: actions.onPlay, onNext: actions.onNextDemo });
     this.firstScreen = new FirstScreen(
       actions.onFirstPlay,
       () => {
-        this.openDemoList();
+        this.#openDemoList();
       },
       actions.onWatchFilm,
       () => {
@@ -205,7 +205,7 @@ export class Ui {
     if (ACCOUNTS) {
       // With the server, the switch "Demos", "Discover", and "Library" stands at the top (10.2).
       const musicSwitch = new MusicSwitch(demos, actions.onServerView);
-      this.musicSwitch = musicSwitch;
+      this.#musicSwitch = musicSwitch;
       this.drawer.addTab(
         'demos',
         'Music',
@@ -217,7 +217,7 @@ export class Ui {
     } else {
       this.drawer.addTab('demos', 'Music', ...demos);
     }
-    this.seatList = new SeatList(actions.onSeatFlag, this.tooltips, () => {
+    this.seatList = new SeatList(actions.onSeatFlag, this.#tooltips, () => {
       this.drawer.focusTab('seats');
     });
     this.drawer.addTab('seats', 'Seats', this.seatList.element);
@@ -229,7 +229,7 @@ export class Ui {
       actions.onFrameRate,
     );
     // The link "Credits" is a button, because it opens a dialog and goes to no page (design 2.8).
-    this.creditsDialog = new ModalDialog(
+    this.#creditsDialog = new ModalDialog(
       'credits-dialog',
       CREDITS_TEXT,
       CLOSE_CREDITS_LABEL,
@@ -239,7 +239,7 @@ export class Ui {
     creditsLink.textContent = CREDITS_TEXT;
     creditsLink.setAttribute('aria-haspopup', 'dialog');
     creditsLink.addEventListener('click', () => {
-      this.creditsDialog.show(creditsLink);
+      this.#creditsDialog.show(creditsLink);
     });
     const creditsLine = createElement('div', 'credits-line');
     creditsLine.append(this.#createCopyLink(target), creditsLink);
@@ -248,7 +248,7 @@ export class Ui {
     if (isWideLayout(target.innerWidth, target.innerHeight)) {
       this.drawer.setOpen(true);
     }
-    this.dropOverlay = new DropOverlay(target, actions.onFile);
+    this.#dropOverlay = new DropOverlay(target, actions.onFile);
     // On a phone, the "Playback" group of the settings holds four controls of the bar (2.8).
     const phone = target.matchMedia(PHONE_LAYOUT_QUERY);
     this.#phone = phone;
@@ -280,9 +280,9 @@ export class Ui {
       this.bar.element,
       this.message.element,
       this.drawer.element,
-      this.creditsDialog.element,
-      this.dropOverlay.element,
-      this.tooltips.element,
+      this.#creditsDialog.element,
+      this.#dropOverlay.element,
+      this.#tooltips.element,
     );
   }
 
@@ -355,8 +355,8 @@ export class Ui {
    * Opens the drawer at the demo list, and gives the focus to the row of the current demo (design
    * 2.8). The button "Select music" of the first screen uses it.
    */
-  openDemoList(): void {
-    this.musicSwitch?.show('demos');
+  #openDemoList(): void {
+    this.#musicSwitch?.show('demos');
     this.drawer.showTab('demos');
     this.drawer.setOpen(true);
     this.demoList.element.scrollTop = 0;
@@ -369,7 +369,7 @@ export class Ui {
    */
   openLibrary(): void {
     this.drawer.showTab('demos');
-    this.musicSwitch?.show('library');
+    this.#musicSwitch?.show('library');
     this.drawer.setOpen(true);
   }
 
@@ -381,7 +381,7 @@ export class Ui {
    * @param view The list.
    */
   showMusicView(view: 'discover' | 'library'): void {
-    this.musicSwitch?.show(view);
+    this.#musicSwitch?.show(view);
   }
 
   /**
@@ -391,7 +391,7 @@ export class Ui {
    */
   showLibrary(): void {
     this.drawer.showTab('demos');
-    this.musicSwitch?.show('library');
+    this.#musicSwitch?.show('library');
     if (!this.#phone.matches) {
       this.drawer.setOpen(true);
     }
@@ -405,8 +405,8 @@ export class Ui {
    * @param discover The list "Discover", `DiscoverPanel.element`.
    */
   placeLibrary(library: HTMLElement, discover: HTMLElement): void {
-    this.musicSwitch?.library.append(library);
-    this.musicSwitch?.discover.append(discover);
+    this.#musicSwitch?.library.append(library);
+    this.#musicSwitch?.discover.append(discover);
   }
 
   /**
@@ -500,7 +500,7 @@ export class Ui {
     }
     this.#parent.classList.toggle('is-ui-hidden', !shown);
     if (!shown) {
-      this.tooltips.hide();
+      this.#tooltips.hide();
     }
   }
 

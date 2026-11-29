@@ -234,14 +234,14 @@ export class Performance {
   }
 
   /** The number of judged notes. */
-  get judged(): number {
+  get #judged(): number {
     const c = this.#counts;
     return c.perfect + c.great + c.good + c.miss;
   }
 
   /** The accuracy of the judged notes, from 0 to 1, or 1 before the first. */
   get accuracy(): number {
-    const judged = this.judged;
+    const judged = this.#judged;
     if (judged === 0) {
       return 1;
     }
@@ -255,7 +255,7 @@ export class Performance {
 
   /** True when each note has a result. */
   get done(): boolean {
-    return this.judged >= this.chart.notes.length;
+    return this.#judged >= this.chart.notes.length;
   }
 
   /**

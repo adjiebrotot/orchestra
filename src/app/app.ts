@@ -515,7 +515,7 @@ export class App {
         },
         onFile: (file) => {
           this.#audio?.resume();
-          this.openFile(file).catch(reportError);
+          this.#openFile(file).catch(reportError);
         },
         onSeatFlag: (seatIndex, flag) => {
           this.#toggleSeat(seatIndex, flag);
@@ -1489,7 +1489,7 @@ export class App {
       }
       return;
     }
-    this.openFile(file).catch(reportError);
+    this.#openFile(file).catch(reportError);
   }
 
   /**
@@ -1518,7 +1518,7 @@ export class App {
    * @param givenText The score text of the bytes from an agent, for the sheet music, or `null`.
    * @returns `null` when the file shows, else the reason of the file rules, or `replaced`.
    */
-  async openFile(
+  async #openFile(
     file: File,
     playWhenReady = true,
     givenText: string | null = null,
@@ -2232,7 +2232,7 @@ export class App {
         return shown ? null : this.#failedFile === id ? 'load' : 'replaced';
       },
       openBytes: (bytes, fileName, play, text) =>
-        this.openFile(new File([bytes.slice()], fileName), play, text),
+        this.#openFile(new File([bytes.slice()], fileName), play, text),
       openPiece: (piece, play) => this.openPiece(piece, play),
       setPlayback: (change) => {
         const piece = this.#piece;
