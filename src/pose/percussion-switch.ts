@@ -15,7 +15,7 @@ export const TAMBOURINE_KEY = 54;
  * common mistake of an orchestrator is too little time for it (Hugill). Thus a switch takes the
  * time of its moves, and a rest of at least {@link switchRestSec}.
  */
-export const SWITCH_MOTION = {
+const SWITCH_MOTION = {
   /** The paws leave the play place this time after the end of the last note, in seconds. */
   afterSec: 0.2,
   /** The move of the paws from the play place to the table, and back, in seconds. */
@@ -30,7 +30,7 @@ export const SWITCH_MOTION = {
  *
  * @returns The rest, in seconds.
  */
-export function switchRestSec(): number {
+function switchRestSec(): number {
   const m = SWITCH_MOTION;
   return m.afterSec + 2 * m.reachSec + m.stillSec + STRIKE_MOTION.leadSec;
 }

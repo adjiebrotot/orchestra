@@ -85,13 +85,13 @@ export const PLAYER_OFFSETS = {
  * The seeded size of the lean of a player into its loud chords (design 5.1, `PlayerPlan.effort`):
  * from `1 - size` to `1 + size`, so that a section does not lean as one.
  */
-export const EFFORT_VARIETY = { size: 0.35 } as const;
+const EFFORT_VARIETY = { size: 0.35 } as const;
 
 /**
  * The seeded sway of each player (design 5.1, the beat layer), so that the players of a section
  * do not sway as one.
  */
-export const SWAY_VARIETY = {
+const SWAY_VARIETY = {
   /** The largest lag of the sway behind the pulse, as a part of a pulse. */
   lagPulses: 0.35,
   /** The part of the players that sway to each side in two pulses, in place of one. */
@@ -104,7 +104,7 @@ export const SWAY_VARIETY = {
 } as const;
 
 /** The seeded sway of one player (design 5.1). */
-export interface PlayerSway {
+interface PlayerSway {
   /** 1 or -1: the side to which the sway goes on the first pulse. */
   readonly sign: number;
   /** The lag of the sway behind the pulse, as a part of a pulse, from 0 to `lagPulses`. */
@@ -119,7 +119,7 @@ export interface PlayerSway {
  * The largest seeded differences of the posture of a player from its section (design 5.1), in
  * radians, so that the players of a section do not look like copies.
  */
-export const POSTURE_VARIETY = {
+const POSTURE_VARIETY = {
   /** The side tilt of the head. */
   tilt: 3 * MathUtils.DEG2RAD,
   /** The turn of the head around y. */
@@ -131,7 +131,7 @@ export const POSTURE_VARIETY = {
 } as const;
 
 /** The seeded posture of one player (design 5.1), in radians: each value is within the range of {@link POSTURE_VARIETY}. */
-export interface PlayerPosture {
+interface PlayerPosture {
   /** The side tilt of the head: a positive tilt turns the head to the left. */
   readonly tilt: number;
   /** The turn of the head around y. */

@@ -270,7 +270,7 @@ export interface InsertDetailPart {
 }
 
 /** The cover of the frame of an insert by the objects in front of its detail. */
-export interface InsertCover {
+interface InsertCover {
   /** The part of the cells of the frame that the objects cover, from 0 to 1. */
   readonly share: number;
   /** True if an object covers a cell around the middle of the frame, where the detail is. */

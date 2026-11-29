@@ -522,7 +522,7 @@ interface StopFinger {
 export const MIDDLE_FINGER: StopFinger = { reach: 0, stopString: 1.5 };
 
 /** The grip of the left paw on the neck ({@link stopHandAt}). */
-export interface StopGrip {
+interface StopGrip {
   /** The curl of the finger block, in radians. */
   curl: number;
   /** The further tilt of the hand over the neck, in radians ({@link leftTilt}). */

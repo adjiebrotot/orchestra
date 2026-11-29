@@ -170,7 +170,7 @@ export const RISER = {
 } as const;
 
 /** One step of a stair at a side end of the choir risers (design 4.5). */
-export interface StairStep {
+interface StairStep {
   /** The angle of the end near the risers, in radians from 0°, on the right side. */
   readonly from: number;
   /** The angle of the far end, in radians from 0°, on the right side. It is above `from`. */
@@ -183,7 +183,7 @@ export interface StairStep {
  * The curved stair at each side end of the lowest level of the risers (design 4.5). The right
  * stair has the angles of its steps, and the left stair has the same angles below 0°.
  */
-export interface RiserStair {
+interface RiserStair {
   /** The distance of the front face from the podium center, in meters. */
   readonly inner: number;
   /** The distance of the back face from the podium center, in meters. */
@@ -360,7 +360,7 @@ export function chairBack(seatHeight: number, seatWidth: number = CHAIR.seatWidt
  * @param seatWidth The width of the seat, in meters.
  * @returns The box.
  */
-export function chairSeat(seatHeight: number, seatDepth: number, seatWidth: number): Bounds {
+function chairSeat(seatHeight: number, seatDepth: number, seatWidth: number): Bounds {
   const center = (CHAIR.seatDepth - seatDepth) / 2;
   return centeredBox([0, seatHeight - 0.02, center], [seatWidth, 0.04, seatDepth]);
 }

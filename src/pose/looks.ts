@@ -28,7 +28,7 @@ export const LOOK_PLAN = {
  * The curve of a turn of the head (design 5.1): it passes its end by about `size`, and settles.
  * A real head passes the end of a fast turn a little.
  */
-export const LOOK_OVERSHOOT = {
+const LOOK_OVERSHOOT = {
   /** The part of the turn by which the head passes its end. */
   size: 0.1,
   /** The main turn ends at this part of the time. */

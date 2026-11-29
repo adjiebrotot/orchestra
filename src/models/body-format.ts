@@ -407,7 +407,7 @@ export interface BodyEyes {
  * eyeball, so that the lid closes down over the eye (`poseBodyBones()` of
  * `models/body-rig.ts`).
  */
-export interface BodyLids {
+interface BodyLids {
   /** The turn of each lid from open to closed, in radians. */
   readonly angle: number;
   /**
@@ -632,7 +632,7 @@ const UV_STEPS = 8192;
 export const NO_UV = -1;
 
 /** The texture point of a corner: u from the left edge, v from the top edge, each from 0 to 1. */
-export type BodyUv = readonly [u: number, v: number];
+type BodyUv = readonly [u: number, v: number];
 
 /** The texture points of the three corners of a triangle, or `null` for no texture. */
 export type BodyTriangleUvs = readonly [BodyUv, BodyUv, BodyUv] | null;

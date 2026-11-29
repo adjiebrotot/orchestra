@@ -1190,7 +1190,7 @@ export interface PercussionRig {
 }
 
 /** The chest of a body with only the lean of its hold (`PercussionRig.steadyChest`). */
-export interface SteadyChest {
+interface SteadyChest {
   /** The place of the `chest` bone, in the model axes. */
   readonly position: Vec3;
   /** The world rotation of the `chest` bone from the bind pose. */
@@ -1201,7 +1201,7 @@ export interface SteadyChest {
  * The places of the paws of the small percussion player with the held tambourine and at the trap
  * table (design 5.3).
  */
-export interface SwitchRig {
+interface SwitchRig {
   /** The left paw that holds the tambourine by its frame. */
   readonly tambourine: PawPlace;
   /** The left paw at the places of the tambourine and of the triangle on the table. */

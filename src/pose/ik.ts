@@ -269,7 +269,7 @@ export function poseShoulder(
  * path keeps one task in a module scratch ({@link createArmTask}) and writes its fields before each
  * call of {@link writeArm}, so that a frame makes no new objects.
  */
-export interface ArmTask {
+interface ArmTask {
   /** The arm. */
   arm: ArmRig;
   /** The posed `shoulder` bone, from {@link poseShoulder}. */

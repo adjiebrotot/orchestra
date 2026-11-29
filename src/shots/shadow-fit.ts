@@ -6,7 +6,7 @@ import type { Shot, ShotKind } from './types.ts';
  * shot. A shot of players fits the map to a sphere around its target instead. The sphere comes
  * from the shot, so it is constant in the shot and the shadows do not swim.
  */
-export const SHADOW_FIT = {
+const SHADOW_FIT = {
   /**
    * The radius of the sphere, in half heights of the frame of the shot at its target
    * (`Shot.halfHeight`, times the larger zoom of its keys). A frame of 21:9 has a half diagonal of

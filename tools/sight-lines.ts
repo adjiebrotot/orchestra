@@ -287,7 +287,7 @@ function headPoints(model: PlayerModel, position: Vec3, facing: number): Vec3[] 
 }
 
 /** The sight of one player to the conductor. */
-export interface PlayerSight {
+interface PlayerSight {
   readonly player: string;
   /** The share of the head points that hide, over the times. */
   readonly head: number;
@@ -300,7 +300,7 @@ export interface PlayerSight {
 }
 
 /** The view of the audience on one player. */
-export interface PlayerView {
+interface PlayerView {
   readonly player: string;
   /** The share of the head that hides in the default view. */
   readonly view: number;
@@ -311,7 +311,7 @@ export interface PlayerView {
 }
 
 /** The probe of one demo. */
-export interface DemoSight {
+interface DemoSight {
   readonly demo: string;
   readonly players: number;
   readonly conductor: boolean;
@@ -328,7 +328,7 @@ export interface DemoSight {
  * @param layout The layout of the score.
  * @returns The probe.
  */
-export function probeSight(
+function probeSight(
   demo: string,
   score: Score,
   models = new ModelCache(),
@@ -463,7 +463,7 @@ export function probeSight(
  * @param sight The sight of the player.
  * @returns True if the player is blocked.
  */
-export function isBlocked(sight: PlayerSight): boolean {
+function isBlocked(sight: PlayerSight): boolean {
   return sight.head >= BLOCKED.head || sight.baton >= BLOCKED.baton;
 }
 

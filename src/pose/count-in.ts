@@ -99,7 +99,7 @@ export function countInAt(
 }
 
 /** A count-in that {@link countInAt} writes in place. */
-export type WritableCountIn = { -readonly [K in keyof CountIn]: CountIn[K] };
+type WritableCountIn = { -readonly [K in keyof CountIn]: CountIn[K] };
 
 /**
  * Makes a count-in for {@link countInAt} to write.

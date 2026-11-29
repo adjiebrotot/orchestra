@@ -307,7 +307,7 @@ function insetOutline(
  * other lie at least 2 cm apart, or the hidden one is not there: the depth buffer of the far hall
  * camera has steps of some millimeters, so nearer faces flash (design 4.6).
  */
-export const PIANO_INSIDE = {
+const PIANO_INSIDE = {
   /** The thickness of the rim wall. */
   rim: 0.05,
   /** The depth of the top of the soundboard. */
@@ -966,7 +966,7 @@ const PIANO_KEY_TURN: KeyTurn = {
  * them, and a cheek block closes each end of the keys. The music desk stands on a rail across the
  * front of the case, just behind the fallboard, and leans back, as the desk of a real grand.
  */
-export const PIANO_FRONT = {
+const PIANO_FRONT = {
   /** The fallboard: its gap over the top of the keys, its height, and its thickness. */
   fallboard: { gap: 0.014, height: 0.105, thickness: 0.03 },
   /** The z of the front face of the fallboard. It reaches 1 cm over the back of the keys. */
@@ -997,7 +997,7 @@ export const PIANO_FRONT = {
  * before {@link PIANO_SCALE}. The lid hinges on the straight bass side and opens toward the bent
  * side, and the prop stick stands on the rim of the bent side near the front, as on a real grand.
  */
-export const PIANO_LID = {
+const PIANO_LID = {
   /** The thickness of the lid. */
   thickness: 0.025,
   /**

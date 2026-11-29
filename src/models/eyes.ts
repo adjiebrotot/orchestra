@@ -178,7 +178,7 @@ function bentBall(corners: readonly number[], bend: (u: number, v: number) => nu
 }
 
 /** The axes of an eye, in the axes of the head. */
-export interface EyeAxes {
+interface EyeAxes {
   /** The axis across the oval: its short axis. */
   readonly across: Vector3;
   /** The axis up the oval: its long axis. */
@@ -308,7 +308,7 @@ function ovalTransform(point: Vec3, frame: OvalFrame, h: number): Transform {
 export type OvalFaces = readonly [segments: number, rings: number];
 
 /** A corner of the oval of an eye, in the axes of the head. */
-export interface OvalCorner {
+interface OvalCorner {
   /** The corner, with the bend of the oval. */
   readonly point: Vec3;
   /** The depth of the corner in front of the middle of the eye before the bend, in meters. */

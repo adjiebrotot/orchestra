@@ -177,7 +177,7 @@ export function spanEnvelope(
 }
 
 /** The envelope of sorted spans at one time, and the values of the spans mixed by it. */
-export interface SpanMix {
+interface SpanMix {
   /** The envelope, from 0 to 1: the largest envelope of the spans. */
   weight: number;
   /**

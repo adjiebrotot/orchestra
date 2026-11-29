@@ -11,7 +11,7 @@ import { smoothstep } from '../math.ts';
  * `docs/reference/conductor-technique.md`). The values come from the score, so the pose keeps no
  * state.
  */
-export const EXPRESSION_RULES = {
+const EXPRESSION_RULES = {
   /** The level at a beat is the mean of the beat levels within this time before and after it. */
   levelSec: 1,
   /** The soft weight is 0 at this level and 1 at `softTo`. */
@@ -204,7 +204,7 @@ export const EXPRESSION_MOTION = {
 } as const;
 
 /** The final chord of a score, held to the end (design 5.4). */
-export interface FinalChord {
+interface FinalChord {
   /** The start of the final chord, in song seconds. */
   readonly startSec: number;
   /** The end of the sound, in song seconds: the cut-off. */

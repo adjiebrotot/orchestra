@@ -13,7 +13,7 @@ import { STRIKE_MOTION } from './strikes.ts';
  * note after a rest, and the head comes back while the phrase runs. A real player looks at the
  * place of the first note before the hands go there.
  */
-export const HEAD_LEAD = {
+const HEAD_LEAD = {
   /** A rest of at least this number of beats before a phrase gives a lead. */
   restBeats: 2,
   /** The seeded size of the nod, in radians. */

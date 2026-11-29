@@ -234,7 +234,7 @@ export function easeMove(x: number, skew: number): number {
  * player sits up before the instrument comes up. Each remap keeps 0 and 1, so the rest pose and
  * the playing pose do not change. The conductor and the winds keep one weight for all parts.
  */
-export const MOVE_OVERLAP = {
+const MOVE_OVERLAP = {
   /** The exponent of the trunk: `1 - (1 - w) ** trunk`. A larger value leads more. */
   trunk: 2,
   /** The exponent of the arms: `w ** arms`. A larger value follows later. */

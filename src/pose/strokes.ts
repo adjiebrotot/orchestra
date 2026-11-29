@@ -369,7 +369,7 @@ function playerSeed(instrument: Bowed, vibratoHz: number): number {
  * @param seed The seeded integer of the player ({@link playerSeed}).
  * @returns The rate, in hertz.
  */
-export function tremoloRate(seed: number): number {
+function tremoloRate(seed: number): number {
   return BOW_MOTION.tremoloHz + (2 * hashUnit(seed, 1) - 1) * BOW_MOTION.tremoloHzSpread;
 }
 

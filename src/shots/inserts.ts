@@ -47,7 +47,7 @@ import { clamp01, DEG } from '../math.ts';
  * The rules of the detail inserts (design 5.6, `camera-technique.md`). A concert film cuts away
  * from its main shot to a short insert of a detail of the playing, and back to the main shot.
  */
-export const INSERT_RULES = {
+const INSERT_RULES = {
   /** The range of the seeded wanted length of an insert, in seconds. */
   wantedSec: [2.5, 3.5],
   /** The shortest and the longest insert, in seconds. Its end falls on a beat. */
@@ -96,7 +96,7 @@ export const INSERT_FLOOR = 0.9;
  * (`camera-technique.md`). The long lens keeps the camera far from the animals and gives a
  * shallow depth of field.
  */
-export const INSERT_LENS = {
+const INSERT_LENS = {
   /** The vertical field of view, in degrees. */
   fov: 20,
   /** The zoom of the end of the move: a slow push-in. */
@@ -148,7 +148,7 @@ export const INSERT_LENS = {
 } as const;
 
 /** Half the height of the frame of each detail at its point, in meters (design 5.6). */
-export const INSERT_SIZES = {
+const INSERT_SIZES = {
   keys: 0.3,
   bow: 0.24,
   fingers: 0.22,
@@ -214,7 +214,7 @@ interface InsertCamera {
 }
 
 /** The inputs of {@link planInserts}. */
-export interface InsertInputs {
+interface InsertInputs {
   readonly music: ScoreMusic;
   readonly layout: SceneLayout;
   readonly models: ModelCache;

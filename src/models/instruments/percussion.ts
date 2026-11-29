@@ -329,7 +329,7 @@ export const TAMBOURINE = {
  * 8). The table stands in front of the belly of the badger, below the triangle, and in the reach of
  * the short arms.
  */
-export const TRAP_TABLE = {
+const TRAP_TABLE = {
   /** The height of the top of the pad. */
   top: 0.42,
   /** The least x and z of the top. */

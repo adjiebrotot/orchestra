@@ -173,7 +173,7 @@ function setRests(
  * The swing of the plate of a suspended cymbal after a strike (design 5.3). The plate rocks on the
  * felt of its stand: a damped sine of the time since each strike.
  */
-export const CYMBAL_SWING = {
+const CYMBAL_SWING = {
   /** The largest tilt of one strike of the loudness 1, in radians. */
   angle: 3 * MathUtils.DEG2RAD,
   /** The rate of the swing, in swings for each second. */
@@ -790,7 +790,7 @@ export interface PercussionState {
 }
 
 /** The roll and the strike of the small percussion player at one time (design 5.3). */
-export interface SmallState {
+interface SmallState {
   /** The roll of the held tambourine: -1 for no roll, 0 for a thumb roll, 1 for a shake roll. */
   roll: number;
   /** The share of the time of the roll, from 0 to 1. */
@@ -1839,7 +1839,7 @@ export function posePercussion(
 }
 
 /** The turns of the paws in the planes of their palms that a percussion pose writes. */
-export interface PawTurns {
+interface PawTurns {
   /** The turn of the left paw, or `null` for the turn of the body. */
   pawTurnL: number | null;
   /** The turn of the right paw, or `null` for the turn of the body. */

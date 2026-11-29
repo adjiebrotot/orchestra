@@ -185,7 +185,7 @@ export interface StageSubjects {
 }
 
 /** The head of a subject player and the direction that it faces, for the face rule. */
-export interface SubjectFace {
+interface SubjectFace {
   /** The middle of the head in the bind pose. */
   readonly head: Vec3;
   /** The azimuth of the front of the player. */

@@ -116,7 +116,7 @@ export function noteLoudness(score: Score): Float32Array {
  * raw loudness of most files stays between about 0.2 and 0.7, so the size of a gesture changed by
  * less than the seeded amplitude of a player.
  */
-export const LOUDNESS_RANGE = {
+const LOUDNESS_RANGE = {
   /** The share of the notes below the soft end of the range: the 5th percentile. */
   low: 0.05,
   /** The share of the notes below the loud end of the range: the 95th percentile. */

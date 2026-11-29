@@ -27,7 +27,7 @@ export const PASSAGE_MOTION = {
  * The accent of a loud chord (design 5.1, 5.3): the trunk of a player leans a little into it, as a
  * real player puts the weight of the body into a loud attack.
  */
-export const ACCENT_MOTION = {
+const ACCENT_MOTION = {
   /**
    * A chord with this loudness or less gives no accent, and the accent grows to its full size at
    * the loudness 1. The players take the loudness stretched to the score (`stretchLoudness()`),
