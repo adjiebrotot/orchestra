@@ -262,7 +262,10 @@ export function* buildPlayerSteps(
 ): Steps<PlayerModel> {
   const builder = new MeshBuilder();
   const params: SpeciesParams = SPECIES[species];
-  const stance = yield* stanceOnSteps(support, params);
+  // The body reads only the kind of the stance (`buildBiped()`), so the model skips the forward
+  // move of a chair ({@link chairForward}), which builds the body one more time.
+  const seat = seatHeights(support, params);
+  const stance: Stance = seat ? seated(seat.seatHeight) : { kind: 'standing' };
   yield;
   const body = yield* buildBipedSteps(builder, params, stance);
   yield;
@@ -285,7 +288,7 @@ export function* buildPlayerSteps(
   } satisfies Readonly<Record<BoneName, Vec3>>;
   return {
     support,
-    seat: seatHeights(support, SPECIES[species]),
+    seat,
     mesh: builder.build(),
     skeleton: makeSkeleton(positions, model.parent),
     body,
