@@ -42,7 +42,7 @@ difference or a fault.
 | `base-config.json` | The start of the rig config: the body settings, the colors, and the notes |
 | `make_config.py` | Maps the joints of the source through the point edits, and writes the rig config |
 | `build.py` | Builds the `.blend` from the source FBX file: the point edits, the rings, the armature, the weights, the bind, the eyes, and the facts |
-| `redits.py` | The point edits that `make_config.py` and `build.py` share. It imports the shared edits of `redits_lib.py` |
+| `redits.py` | The point edits that `make_config.py` and `build.py` share: the table `EDITS` of the edit kinds, the edits of the chain alone, and `map_points = point_map(EDITS)`. It imports the shared edits of `redits_lib.py` |
 | `tail.py` | The tail rows of the fox only. The other chains with tail rows use the shared `tail.py` |
 | `edge_rings.py` | The quad rings of the limbs of the rabbit only |
 | `eye-centers.json` | The eye faces of the source, for a body whose params name it in `eyeFaces` |
@@ -71,7 +71,7 @@ files of this folder are shared:
 | File | Job |
 |---|---|
 | `build_lib.py` | The build steps with one body in two or more chains, with `P`, `CONFIG`, `LOG`, and `log()`. It imports `make_config` and `redits` of the chain that runs. `raise_key()` fits the keys `arm_raise_*` of the entries `raise` of the params: it poses the bind at the turns of an entry, untangles the triangles that the skin turns over (`untangle()`), and writes the move back through the inverse skin |
-| `redits_lib.py` | The point edits with one body in two or more chains. Each `redits.py` imports the names that it and its callers read |
+| `redits_lib.py` | The point edits with one body in two or more chains, for example `paw()`, `eyes_by_part()`, `eyes_by_side()`, and `smile()`, and `point_map()`, which makes the `map_points()` of a chain. Each `redits.py` imports the names that it and its callers read |
 | `rings.py` | The edge loops and the quad bands around a limb |
 | `tail.py` | The tail tube of the badger, the bear, the beaver, the cat, the mouse, and the panda |
 

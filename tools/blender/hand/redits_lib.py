@@ -1,6 +1,6 @@
 """The point edits that the redits.py of each hand chain shares (tools/blender/hand/README.md).
-Each redits.py imports these functions, so that its map_points() and the callers of the chain
-find them in the module of the chain."""
+Each redits.py imports these functions and makes its map_points() with point_map(), so that the
+callers of the chain find them in the module of the chain."""
 
 import numpy as np
 
@@ -306,3 +306,207 @@ def mouth_fill(X, e, params):
     D = np.zeros_like(X)
     D[ids, 2] = np.maximum(front - keep - Q[:, 2], 0)
     return X + D
+
+
+def past_knuckle(d, params, side, c, a, ramp):
+    """The length past the knuckle joint of each distance d along the paw axis a from the wrist
+    joint c: the integral of smoothstep(k - ramp, k + ramp, x) from the wrist up to d, with k the
+    knuckle joint along a. It is d - k past k + ramp, so the digits take the factor `fingers` in
+    full there, and the scale has no step at the knuckle."""
+    m = np.array([1.0 if side == 'L' else -1.0, 1, 1])
+    k = (np.array(params['sourceJoints']['fingers_L']['head'], float) * m - c) @ a
+    u = np.clip((d - (k - ramp)) / (2 * ramp), 0, 1)
+    return np.where(d > k + ramp, d - k, 2 * ramp * (u**3 - u**4 / 2))
+
+
+def paw(X, e, params, stretch=None):
+    """Scales each paw past the wrist in the frame of the paw (assets/models/fox/README.md, "Paw
+    size"): origin the wrist joint c, a the rest forearm axis, w the width axis (the left width
+    axis of the source, turned with the paw of the side), n = a x w. With d the distance along a
+    and s = smoothstep(0, ramp, d), the point c + (1 - (1 - L) s) d a + (1 - (1 - W) s) (v . w) w +
+    (1 - (1 - T) s) (v . n) n takes its place. The points up to the wrist joint stay. With
+    `fingers` F, the length term is (1 - (1 - L) s) (d - (1 - F) past_knuckle(d)) a, so the
+    digits past the knuckle joint take the factor F more (assets/models/cat/README.md, "Paw
+    size").
+
+    `stretch` names the edits armStretch that move the frame of the paw: 'edits' (the first one of
+    params['edits']), 'pre' (each one of params['_pre'], the edits before this edit), or None (the
+    frame stays)."""
+    Y = X.copy()
+    for side, sign in (('L', 1.0), ('R', -1.0)):
+        m = np.array([sign, 1, 1])
+        f, a = paw_axis(params['sourceJoints'], side)
+        c = np.array(params['sourceJoints']['hand_L']['head'], float) * m
+        # An edit armStretch moves the wrist joint and the forearm joint along the arm line, so
+        # the frame of the paw takes their places after that edit.
+        for ed in arm_stretches(params, stretch):
+            f, c = arm_stretch(np.array([f, c]), ed, params)
+            a = (c - f) / np.linalg.norm(c - f)
+        w = rotation(a, paw_turn_angle(params, side)) @ (np.array(e['width'], float) * m)
+        w -= (w @ a) * a
+        w /= np.linalg.norm(w)
+        n = np.cross(a, w)
+        v = X - c
+        d = v @ a
+        on = (sign * X[:, 0] > 0.15) & (d > 0)
+        s = smoothstep(0, e['ramp'], d)
+        L = 1 - (1 - e['length']) * s
+        W = 1 - (1 - e['wide']) * s
+        T = 1 - (1 - e.get('thick', 1.0)) * s
+        along = L * d
+        if 'fingers' in e:
+            along = L * (
+                d - (1 - e['fingers']) * past_knuckle(d, params, side, c, a, e['fingerRamp'])
+            )
+        new = c + along[:, None] * a + (W * (v @ w))[:, None] * w + (T * (v @ n))[:, None] * n
+        Y[on] = new[on]
+    return Y
+
+
+def arm_stretches(params, stretch):
+    """The edits armStretch that move the frame of the paw for the mode `stretch` of paw()."""
+    if stretch == 'edits':
+        first = next((e for e in params.get('edits', []) if e['kind'] == 'armStretch'), None)
+        return [] if first is None else [first]
+    if stretch == 'pre':
+        return [e for e in params.get('_pre', []) if e['kind'] == 'armStretch']
+    return []
+
+
+def eyes_by_part(X, e, params):
+    """Scales each eyeball and its socket about the middle of the sphere of the eyeball of its side
+    (`centers`, L and R) by s: each point of the side within r_in of the middle moves toward it by
+    s, and the share falls by a smoothstep to 0 at r_out, so the socket and its lining shrink with
+    the ball (assets/models/fox/README.md, "Eye size"). Past the ball (r_ball to r_in), the share
+    also falls by a smoothstep toward the middle plane (x from `mid` to 0), so that the skin between
+    the eyes does not part, and the ball keeps its form. The whiskers and the nose (points in front
+    of z_keep) stay. The eyeballs are the loose parts that eye_balls() finds, and each one scales as
+    one piece."""
+    Y = X.copy()
+    for side, sign in (('L', 1.0), ('R', -1.0)):
+        c = np.array(e['centers'][side], float)
+        dist = np.linalg.norm(X - c, axis=1)
+        near_mid = (1 - smoothstep(0.0, e['mid'], sign * X[:, 0])) * smoothstep(
+            e['rBall'], e['rIn'], dist
+        )
+        w = (1 - smoothstep(e['rIn'], e['rOut'], dist)) * (1 - near_mid)
+        w[(sign * X[:, 0] <= 0) | (X[:, 2] > e['zKeep'])] = 0
+        # The eyeballs of the cat reach over the middle plane into the head, so each ball scales
+        # as one piece about its middle: 1 on its own ball, 0 on the other ball.
+        ball = eye_balls(X, params)
+        if ball is not None:
+            w[ball == sign] = 1
+            w[ball == -sign] = 0
+        D = w[:, None] * (e['scale'] - 1) * (X - c)
+        if ball is not None and e.get('sink'):
+            # The ball of the side also moves back into its socket by `sink` units along the eye
+            # axis `axis` (the left side, x mirrored on the right), so that the skin edge meets
+            # the ball and the ball does not bulge out of the face.
+            g = np.array(e['axis'], float) * [sign, 1, 1]
+            g /= np.linalg.norm(g)
+            D[ball == sign] -= e['sink'] * g
+        if 'yKeep' in e:
+            # The points below the eyes fade out of the edit (a smoothstep from 0 at yKeep[0] to
+            # 1 at yKeep[1]), so that the muzzle and the mouth stay.
+            D *= (
+                smoothstep(e['yKeep'][0], e['yKeep'][1], X[:, 1])[:, None]
+                if ball is None
+                else np.where(
+                    ball[:, None] != 0,
+                    1.0,
+                    smoothstep(e['yKeep'][0], e['yKeep'][1], X[:, 1])[:, None],
+                )
+            )
+        if ball is not None:
+            keep = ball == 0
+            D[keep] = rigid_parts(
+                X[keep], D[keep], dict(params, _part=np.asarray(params['_part'])[keep])
+            )
+        Y += D
+    return Y
+
+
+def eyes_by_side(X, e, params):
+    """Scales each eyeball and its socket as eyes_by_part() (assets/models/wolf/README.md, "Eye
+    size"), with no rigid eyeballs. The side of each point is the sign of its x, or for an eyeball
+    point the side of its ball (params['_eyeSide'])."""
+    Y = X.copy()
+    # The balls of the fox cross the middle plane a little, so the side of an eyeball point
+    # comes from its ball.
+    side_of = np.sign(X[:, 0])
+    given = (params or {}).get('_eyeSide')
+    if given is not None:
+        side_of = np.where(np.asarray(given) != 0, given, side_of)
+    for side, sign in (('L', 1.0), ('R', -1.0)):
+        c = np.array(e['centers'][side], float)
+        dist = np.linalg.norm(X - c, axis=1)
+        near_mid = (1 - smoothstep(0.0, e['mid'], sign * X[:, 0])) * smoothstep(
+            e['rBall'], e['rIn'], dist
+        )
+        w = (1 - smoothstep(e['rIn'], e['rOut'], dist)) * (1 - near_mid)
+        w[(side_of != sign) | (X[:, 2] > e['zKeep'])] = 0
+        Y += w[:, None] * (e['scale'] - 1) * (X - c)
+    return Y
+
+
+def smile(X, e, params):
+    """Lifts the corners of the mouth into a slight smile: each point of the front of the muzzle
+    moves by lift * a(|x|) * b(y - m(|x|)) * f(z) * c along (0, 1, -back) (a little back as it
+    goes up). m is the mouth line of the source, the table `line` ([|x|, y] rows, linear between
+    them). a is a smoothstep from 0 at x[0] to 1 at x[1], 1 to x[2], and a smoothstep to 0 at
+    x[3], so that the middle of the W stays, the lower curve of each side lifts a little, the
+    corner lifts fully, and the cheek fades. b is 1 from -band[1] to band[2] around the line,
+    and a smoothstep to 0 at -band[0] below (the chin) and at band[3] above (the pads). f is a
+    smoothstep from 0 at z[0] to 1 at z[1], so the back of the head stays. c is a smoothstep from
+    0 at noseClear[0] to 1 at noseClear[1] of the distance from the nose box (`noseBox` of the
+    edit, else of the params), so the nose stays. The eyeballs stay. Each whisker strip moves as
+    one piece with the move of its root (its point nearest the middle plane), so it stays on the
+    muzzle."""
+    x0, x1, x2, x3 = e['x']
+    lo1, lo0, hi0, hi1 = e['band']
+    line = np.array(e['line'], float)
+    u = np.abs(X[:, 0])
+    dy = X[:, 1] - np.interp(u, line[:, 0], line[:, 1])
+    a = smoothstep(x0, x1, u) * (1 - smoothstep(x2, x3, u))
+    b = np.where(dy < 0, 1 - smoothstep(lo0, lo1, -dy), 1 - smoothstep(hi0, hi1, dy))
+    f = smoothstep(e['z'][0], e['z'][1], X[:, 2])
+    c = smoothstep(
+        e['noseClear'][0],
+        e['noseClear'][1],
+        box_distance(X, e.get('noseBox', params.get('noseBox'))),
+    )
+    w = e['lift'] * a * b * f * c
+    D = w[:, None] * np.array([0.0, 1.0, -e['back']])
+    part = (params or {}).get('_part')
+    if part is not None:
+        part = np.asarray(part)
+        ball = eye_balls(X, params)
+        D[ball != 0] = 0
+        for p in np.unique(part[(part >= 0) & (ball == 0)]):
+            ids = np.flatnonzero(part == p)
+            D[ids] = 0 if e.get('whiskers') == 'stay' else D[ids[np.argmin(u[ids])]]
+    return X + D
+
+
+def point_map(edits, pre=False, last=None):
+    """Makes the map_points() of a chain from its table `edits` (the edit of each kind of
+    params.json). With `pre`, each edit gets the edits before it in params['_pre'], also the edits
+    of an earlier call. `last(X, params, X0)` runs after the edits, with X0 the points before
+    them."""
+
+    def map_points(X, params, tail=None, eye_side=None, part=None):
+        """Moves the points X (n x 3, body axes) by each point edit of the params, in order.
+        params['sourceJoints'] holds the joints of the source (make_config.SOURCE). tail marks the
+        points of the tail. eye_side gives +1 or -1 for each point of the left or the right
+        eyeball, and 0 for each other point. part gives the loose part of each point, and -1 for
+        the body."""
+        X = np.asarray(X, float)
+        X0 = X.copy()
+        done = list(params.get('_pre', []))
+        params = dict(params, _tail=tail, _eyeSide=eye_side, _part=part)
+        for e in params.get('edits', []):
+            X = edits[e['kind']](X, e, dict(params, _pre=list(done)) if pre else params)
+            done.append(e)
+        return X if last is None else last(X, params, X0)
+
+    return map_points

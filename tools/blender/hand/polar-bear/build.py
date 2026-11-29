@@ -74,7 +74,7 @@ def point_edits(body):
         ids = roots == r
         eye_side[ids] = np.sign(S[ids, 0].mean())
     part = np.where(count[roots] < 100, roots, -1)
-    T = ce.map_points(S, P, tail, eye_side, part)
+    T = ce.map_points(S, P, tail, eye_side=eye_side, part=part)
     set_body_points(me, T)
     log(
         'point edits',

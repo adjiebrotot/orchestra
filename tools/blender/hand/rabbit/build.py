@@ -84,7 +84,7 @@ def point_edits(body):
     roots = part_roots(me)
     count = np.bincount(roots)
     part = np.where(count[roots] < 100, roots, -1)
-    T = ce.map_points(S, P, tail, part)
+    T = ce.map_points(S, P, tail, part=part)
     set_body_points(me, T)
     log(
         'point edits',

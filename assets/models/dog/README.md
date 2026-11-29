@@ -192,7 +192,7 @@ head stands 1.455 m high standing and 1.354 m seated: 1.05 and 1.07 times the ca
 app, the front paws of the source read too large: the arms are short and the head is large. In
 shares of H, the source paw is about as long as the paw of the dog of main. But against the
 distance of the shoulder joints (the width of the trunk), it is 1.23 times as long and 1.55 times
-as wide. The point edit `paw` of `redits.py` (in `params.json`: `{"kind": "paw", "length": 0.82,
+as wide. The point edit `paw` of `redits_lib.py` (in `params.json`: `{"kind": "paw", "length": 0.82,
 "wide": 0.8, "thick": 1.0, "ramp": 0.02, "width": [0, 0, 1]}`) scales each front paw past the wrist
 joint of its side (x 0.31) about that joint, in the frame of the paw: the rest forearm axis, the
 width axis +z of the source turned with the paw turn, and the height axis square to the two. A

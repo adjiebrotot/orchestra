@@ -1,139 +1,27 @@
-"""Point edits of the rest mesh of the new Tripo rabbit, as pure maps of points in the body axes (y up,
-+z forward, +x the left side). The build (build.py) moves the mesh with them, and
-make_config.py moves the joints with the same maps, so that the bones fit the edited mesh."""
-
-import numpy as np
+"""The point edits of the rest mesh of the Tripo beaver: the table EDITS of the edit kinds of
+params.json, and map_points(). Each edit is a pure map of points in the body axes (y up, +z
+forward, +x the left side). The shared edits come from redits_lib.py. The build (build.py) moves
+the mesh with map_points(), and make_config.py moves the joints with the same maps, so that the
+bones fit the edited mesh."""
 
 from redits_lib import (
     arm_girth,
-    box_distance,
     cheeks,
-    eye_balls,
+    eyes_by_part,
     head,
     head_wide,
     legs,
     mouth_fill,
     muzzle,
-    paw_axis,
-    paw_turn_angle,
-    rigid_parts,
-    rotation,
+    paw,
+    paw_axis,  # noqa: F401 (a caller reads ce.paw_axis)
+    paw_turn_angle,  # noqa: F401 (a caller reads ce.paw_turn_angle)
+    point_map,
+    rotation,  # noqa: F401 (a caller reads ce.rotation)
     shin,
-    smoothstep,
+    smile,
+    smoothstep,  # noqa: F401 (a caller reads ce.smoothstep)
 )
-
-
-def paw(X, e, params):
-    """Scales each paw past the wrist in the frame of the paw (assets/models/fox/README.md, "Paw
-    size"): origin the wrist joint c, a the rest forearm axis, w the width axis (the left width
-    axis of the source, turned with the paw of the side), n = a x w. With d the distance along a
-    and s = smoothstep(0, ramp, d), the point c + (1 - (1 - L) s) d a + (1 - (1 - W) s) (v . w) w +
-    (1 - (1 - T) s) (v . n) n takes its place. The points up to the wrist joint stay."""
-    Y = X.copy()
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        m = np.array([sign, 1, 1])
-        f, a = paw_axis(params['sourceJoints'], side)
-        c = np.array(params['sourceJoints']['hand_L']['head'], float) * m
-        w = rotation(a, paw_turn_angle(params, side)) @ (np.array(e['width'], float) * m)
-        w -= (w @ a) * a
-        w /= np.linalg.norm(w)
-        n = np.cross(a, w)
-        v = X - c
-        d = v @ a
-        on = (sign * X[:, 0] > 0.15) & (d > 0)
-        s = smoothstep(0, e['ramp'], d)
-        L = 1 - (1 - e['length']) * s
-        W = 1 - (1 - e['wide']) * s
-        T = 1 - (1 - e.get('thick', 1.0)) * s
-        new = c + (L * d)[:, None] * a + (W * (v @ w))[:, None] * w + (T * (v @ n))[:, None] * n
-        Y[on] = new[on]
-    return Y
-
-
-def eyes(X, e, params):
-    """Scales each eyeball and its socket about the middle of the sphere of the eyeball of its side
-    (`centers`, L and R) by s: each point of the side within r_in of the middle moves toward it by
-    s, and the share falls by a smoothstep to 0 at r_out, so the socket and its lining shrink with
-    the ball (assets/models/fox/README.md, "Eye size"). Past the ball (r_ball to r_in), the share
-    also falls by a smoothstep toward the middle plane (x from `mid` to 0), so that the skin between
-    the eyes does not part, and the ball keeps its form. The
-    whiskers and the nose (points in front of z_keep) stay."""
-    Y = X.copy()
-    for side, sign in (('L', 1.0), ('R', -1.0)):
-        c = np.array(e['centers'][side], float)
-        dist = np.linalg.norm(X - c, axis=1)
-        near_mid = (1 - smoothstep(0.0, e['mid'], sign * X[:, 0])) * smoothstep(
-            e['rBall'], e['rIn'], dist
-        )
-        w = (1 - smoothstep(e['rIn'], e['rOut'], dist)) * (1 - near_mid)
-        w[(sign * X[:, 0] <= 0) | (X[:, 2] > e['zKeep'])] = 0
-        # The eyeballs of the cat reach over the middle plane into the head, so each ball scales
-        # as one piece about its middle: 1 on its own ball, 0 on the other ball.
-        ball = eye_balls(X, params)
-        if ball is not None:
-            w[ball == sign] = 1
-            w[ball == -sign] = 0
-        D = w[:, None] * (e['scale'] - 1) * (X - c)
-        if ball is not None and e.get('sink'):
-            # The ball of the side also moves back into its socket by `sink` units along the eye
-            # axis `axis` (the left side, x mirrored on the right), so that the skin edge meets
-            # the ball and the ball does not bulge out of the face.
-            g = np.array(e['axis'], float) * [sign, 1, 1]
-            g /= np.linalg.norm(g)
-            D[ball == sign] -= e['sink'] * g
-        if 'yKeep' in e:
-            # The points below the eyes fade out of the edit (a smoothstep from 0 at yKeep[0] to
-            # 1 at yKeep[1]), so that the muzzle and the mouth stay.
-            D *= (
-                smoothstep(e['yKeep'][0], e['yKeep'][1], X[:, 1])[:, None]
-                if ball is None
-                else np.where(
-                    ball[:, None] != 0,
-                    1.0,
-                    smoothstep(e['yKeep'][0], e['yKeep'][1], X[:, 1])[:, None],
-                )
-            )
-        if ball is not None:
-            keep = ball == 0
-            D[keep] = rigid_parts(
-                X[keep], D[keep], dict(params, _part=np.asarray(params['_part'])[keep])
-            )
-        Y += D
-    return Y
-
-
-def smile(X, e, params):
-    """Lifts the corners of the mouth into a slight smile: each point of the front of the muzzle
-    moves by lift * a(|x|) * b(y - m(|x|)) * f(z) * c along (0, 1, -back) (a little back as it
-    goes up). m is the mouth line of the source, the table `line` ([|x|, y] rows, linear between
-    them). a is a smoothstep from 0 at x[0] to 1 at x[1], 1 to x[2], and a smoothstep to 0 at
-    x[3], so that the middle of the W stays, the lower curve of each side lifts a little, the
-    corner lifts fully, and the cheek fades. b is 1 from -band[1] to band[2] around the line,
-    and a smoothstep to 0 at -band[0] below (the chin) and at band[3] above (the pads). f is a
-    smoothstep from 0 at z[0] to 1 at z[1], so the back of the head stays. c is a smoothstep from
-    0 at noseClear[0] to 1 at noseClear[1] of the distance from the nose box (`noseBox` of the
-    params), so the nose stays. The eyeballs stay. Each whisker strip moves as one piece with the
-    move of its root (its point nearest the middle plane), so it stays on the muzzle."""
-    x0, x1, x2, x3 = e['x']
-    lo1, lo0, hi0, hi1 = e['band']
-    line = np.array(e['line'], float)
-    u = np.abs(X[:, 0])
-    dy = X[:, 1] - np.interp(u, line[:, 0], line[:, 1])
-    a = smoothstep(x0, x1, u) * (1 - smoothstep(x2, x3, u))
-    b = np.where(dy < 0, 1 - smoothstep(lo0, lo1, -dy), 1 - smoothstep(hi0, hi1, dy))
-    f = smoothstep(e['z'][0], e['z'][1], X[:, 2])
-    c = smoothstep(e['noseClear'][0], e['noseClear'][1], box_distance(X, params['noseBox']))
-    w = e['lift'] * a * b * f * c
-    D = w[:, None] * np.array([0.0, 1.0, -e['back']])
-    part = (params or {}).get('_part')
-    if part is not None:
-        part = np.asarray(part)
-        ball = eye_balls(X, params)
-        D[ball != 0] = 0
-        for p in np.unique(part[(part >= 0) & (ball == 0)]):
-            ids = np.flatnonzero(part == p)
-            D[ids] = 0 if e.get('whiskers') == 'stay' else D[ids[np.argmin(u[ids])]]
-    return X + D
 
 
 EDITS = {
@@ -143,7 +31,7 @@ EDITS = {
     'shin': shin,
     'head': head,
     'paw': paw,
-    'eyes': eyes,
+    'eyes': eyes_by_part,
     'armGirth': arm_girth,
     'cheeks': cheeks,
     'muzzle': muzzle,
@@ -151,11 +39,4 @@ EDITS = {
 }
 
 
-def map_points(X, params, tail=None, part=None):
-    """Moves the points X (n x 3, body axes) by each point edit of the params, in order.
-    params['sourceJoints'] holds the joints of the source (make_config.SOURCE)."""
-    X = np.asarray(X, float)
-    params = dict(params, _tail=tail, _part=part)
-    for e in params.get('edits', []):
-        X = EDITS[e['kind']](X, e, params)
-    return X
+map_points = point_map(EDITS)

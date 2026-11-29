@@ -80,7 +80,7 @@ def point_edits(body):
     part = np.where(count[roots] < 100, roots, -1)
     # The edits marked `after` run later in the build (paw_size()), after the automatic weights.
     T = ce.map_points(
-        S, dict(P, edits=[e for e in P.get('edits', []) if 'after' not in e]), tail, part
+        S, dict(P, edits=[e for e in P.get('edits', []) if 'after' not in e]), tail, part=part
     )
     set_body_points(me, T)
     log(

@@ -141,7 +141,7 @@ of the rig, the seat, or the look:
   joint to the wrist joint, so that the upper arm and the forearm grow by 1.28. The paw past the
   wrist moves as one piece by 0.049 units, with its turn. The share is 1 up to 0.05 units from
   the line and 0 at 0.07 ("Arm length" below).
-- **Paw size.** The point edit `paw` of `redits.py` (`{"kind": "paw", "length": 0.88, "wide":
+- **Paw size.** The point edit `paw` of `redits_lib.py` (`{"kind": "paw", "length": 0.88, "wide":
   0.86, "thick": 0.9, "ramp": 0.03, "width": [0, 0, 1]}`) makes each front paw smaller past the
   wrist joint, in the frame of the paw ("Paw size" below).
 - **Surface.** `sa.add_surface(rabbit, 'rabbit', 'assets/models/rabbit/tripo-p2/rabbit.fbm/rabbit_basecolor.jpg',

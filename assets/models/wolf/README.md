@@ -204,7 +204,7 @@ back edge leaves the head (ray casts), and the open lid lies at least 0.0236 uni
 **Paw size.** This is an exception to the route of the wolf, which keeps the form of the source. In
 the app, the front paws of the source read too large: against the distance of the shoulder joints,
 the source paw is 1.45 times as long and 1.74 times as wide as the paw of the wolf of main, and 1.15
-and 1.19 times the paw of the Tripo beagle. The point edit `paw` of `redits.py` (in `params.json`:
+and 1.19 times the paw of the Tripo beagle. The point edit `paw` of `redits_lib.py` (in `params.json`:
 `{"kind": "paw", "length": 0.8, "wide": 0.8, "thick": 1.0, "ramp": 0.02, "width": [0, 0, 1]}`)
 scales each front paw past the wrist joint of its side (x 0.30) about that joint, in the frame of
 the paw: the rest forearm axis, the width axis +z of the source turned with the paw turn, and the

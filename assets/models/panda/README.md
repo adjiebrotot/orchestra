@@ -193,7 +193,7 @@ layout do not change: each seat of a demo moves 0.04 cm or less.
 
 **Paw size.** In the app, the front paws of the source read too large against the short arms: the
 paw is 0.66 of the arm long and 0.70 of the arm wide (the source wolf 0.56 and 0.58, the panda of
-main 0.29 and 0.39). The point edit `paw` of `redits.py` (in `params.json`: `{"kind": "paw",
+main 0.29 and 0.39). The point edit `paw` of `redits_lib.py` (in `params.json`: `{"kind": "paw",
 "length": 0.8, "wide": 0.8, "thick": 1.0, "ramp": 0.02, "width": [0, 0, 1]}`), the edit of the
 wolf, scales each front paw past the wrist joint about that joint, in the frame of the paw, with a
 smoothstep share over the first 0.02 units. The paw height, the arm, and the feet do not change.

@@ -125,7 +125,7 @@ left side, y the height, in the source):
   below y 0.79 fade out to y 0.75, so that the nose and the muzzle stay. Each ball then moves
   0.004 units back along its eye axis (0.30, 0, 0.954), x mirrored on the right. The largest skin
   move is 0.0038 units ("Eyes").
-- **Smile.** The map `smile` of `tools/blender/hand/cat/redits.py` (the values in `smile` of
+- **Smile.** The map `smile` of `tools/blender/hand/redits_lib.py` (the values in `smile` of
   `params.json`) lifts the corners of the mouth into a slight smile ("Smile"). The step runs after
   the weights (after the ear rows, step 5 below), so the automatic weights stay those of the mesh
   with no smile, and no arm skin changes. As a point edit before the weights, it changed the
@@ -144,7 +144,7 @@ left side, y the height, in the source):
   0.0063 up, and the cheek and pad points over the corners (2337, 2339, and 2369) 0.0035 to
   0.0048 up. The middle of the W, the nose, the eyes, and the underside of the jaw stay, so the
   viola place under the jaw (`fitViolinPlace()` of `src/pose/violin-place.ts`) does not move.
-- **Paw size.** The edit `paw` of `redits.py` (in `params.json`: `{"kind": "paw", "length": 0.84,
+- **Paw size.** The edit `paw` of `redits_lib.py` (in `params.json`: `{"kind": "paw", "length": 0.84,
   "fingers": 0.9, "fingerRamp": 0.01, "wide": 0.71, "thick": 0.9, "ramp": 0.02, "width": [0, 0,
   1]}`) makes each front paw smaller past the wrist joint ("Paw size" below). The step runs after
   the automatic weights (step 1 below) and before the exact rows (steps 2 and 3).
