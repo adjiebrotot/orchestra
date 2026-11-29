@@ -1,6 +1,6 @@
 import './style.css';
 
-import { playWithSilentSwitch } from '../app/audio-session.ts';
+import { startPlayer } from '../app/audio-session.ts';
 import { DEFAULT_VOLUME, volumeGain } from '../app/bar-rules.ts';
 import { loadBodies } from '../app/body-loads.ts';
 import { runSliced } from '../app/slices.ts';
@@ -818,29 +818,18 @@ class TestPage {
    * the samples of the shown piece.
    */
   async #startAudio(): Promise<void> {
-    const { LoadReplacedError, WorkletPlayer } = await import('../audio/player.ts');
-    // On iOS, the music plays with the silent switch on (design 2.4).
-    playWithSilentSwitch(navigator);
-    const baseUrl = new URL(import.meta.env.BASE_URL, window.location.href);
-    const player = new WorkletPlayer(
-      baseUrl,
-      (error) => {
-        console.error(error);
-        this.#showStatus('The sound stopped. The animal plays with no sound.');
-        if (this.#audio) {
-          this.#audio.ready = null;
-        }
-      },
-      'hall',
-    );
+    // The test page does not warm the audio output, so the output promise is resolved.
+    const { player, replaced } = await startPlayer(Promise.resolve(), 'hall', (error) => {
+      console.error(error);
+      this.#showStatus('The sound stopped. The animal plays with no sound.');
+      if (this.#audio) {
+        this.#audio.ready = null;
+      }
+    });
     player.setRate(this.#speed);
     player.setVolume(volumeGain(DEFAULT_VOLUME, this.#muted || this.#rest));
     player.context.resume().catch(() => undefined);
-    this.#audio = {
-      player,
-      ready: null,
-      replaced: (error) => error instanceof LoadReplacedError,
-    };
+    this.#audio = { player, ready: null, replaced };
     this.#showSoundButton();
     if (this.#piece) {
       this.#loadAudio(this.#piece);
