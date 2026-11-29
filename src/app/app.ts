@@ -4,18 +4,14 @@ import { createScenePose, poseAt } from '../pose/pose-at.ts';
 import type { ScenePoseBuffer } from '../pose/pose-at.ts';
 import type { FramePoser, PreparedLayout, StageScene } from '../scene/stage-scene.ts';
 import type { Steps } from '../score/steps.ts';
-import { buildScore } from '../score/score.ts';
 import { stageMix } from '../score/stage-mix.ts';
 import { cameraAt, createCameraPose } from '../shots/camera-at.ts';
 import type { CameraPose } from '../shots/types.ts';
 import { CINEMA_ASPECT } from '../shots/view.ts';
 import type { Score, SectionSize } from '../score/types.ts';
 import { focusKindOf, keepKeysAfterClick } from '../ui/dom.ts';
-import type { DiscoverPiece } from '../library/api.ts';
-import type { LibraryHost, LibraryPiece } from '../library/host.ts';
-import type { LibraryPanel } from '../library/panel.ts';
-import { PAW_MARKUP, WORDMARK_PATH, WORDMARK_VIEW_BOX, createIcon } from '../ui/icons.ts';
-import { CLOSE_DIALOG_LABEL, ModalDialog } from '../ui/modal-dialog.ts';
+import type { LibraryPiece } from '../library/host.ts';
+import { ModalDialog } from '../ui/modal-dialog.ts';
 import { Ui } from '../ui/ui.ts';
 import { ACCOUNTS } from './accounts.ts';
 import { agentTools } from './agent-controls.ts';
@@ -26,7 +22,7 @@ import type { CameraEvent, CameraMode } from './camera-mode.ts';
 import { DEFAULT_DEMO, DEMOS, PERF_60, isDemoId } from './demos.ts';
 import { endCardView, nextDemo } from './end-card.ts';
 import type { StageFile } from './demos.ts';
-import { FILE_ERROR_TEXTS, MIDI_FILE_TYPES, fileTitle, readScoreFile } from './file-rules.ts';
+import { FILE_ERROR_TEXTS, fileTitle, readScoreFile } from './file-rules.ts';
 import { keyAction, keySeekPoint, keyVolume } from './keys.ts';
 import { METER_BARS, meterLevels, meterTrack, seatLevels, seatSpans } from './meter.ts';
 import { failureMessage, followMessage, textMessage } from './messages.ts';
@@ -43,8 +39,9 @@ import {
 } from './piece.ts';
 import type { BuiltScore, BytesSource, Piece } from './piece.ts';
 import { Playback } from './playback.ts';
-import { Strips, sheetTools } from './strips.ts';
-import { LIBRARY_HASH, SIGN_IN_ERROR_HASH, pieceLink, sharedLine } from './piece-link.ts';
+import { Strips } from './strips.ts';
+import { LibraryBridge } from './library-bridge.ts';
+import { pieceLink, sharedLine } from './piece-link.ts';
 import {
   atSongEnd,
   firstScreenView,
@@ -74,8 +71,7 @@ import {
 } from './settings.ts';
 import type { FrameRateSetting, QualitySetting, TierWatch } from './settings.ts';
 import { SystemMedia } from './system-media.ts';
-import { clockText, songTimeValue, spokenTime, wholeSeconds } from './time-text.ts';
-import { shareLink, shareStatusText } from './share-link.ts';
+import { songTimeValue, wholeSeconds } from './time-text.ts';
 import { titleCardLevel } from './title-card.ts';
 import { STOPPED } from './transport.ts';
 
@@ -133,12 +129,8 @@ export class App {
   #seatNames: readonly string[] = [];
   /** The note lights and the sheet music (design 2.8, 11.6). */
   readonly #strips: Strips;
-  /** The library panel, or `null` until the chunk `library` loads at the first use (10.10). */
-  #library: LibraryPanel | null = null;
-  /** The load of the chunk `library`, or `null` before the first use and after a failure. */
-  #libraryLoad: Promise<LibraryPanel> | null = null;
-  /** True after the chunk `library` did not load: "Try again" loads it again. */
-  #libraryFailed = false;
+  /** The connection to the chunk `library` (design 10.10). */
+  readonly #library: LibraryBridge;
   /** The time of the last drawn frame, in milliseconds, or `null` before the first. */
   #lastDrawMs: number | null = null;
   /** The times of the drawn frames of the last {@link FPS_WINDOW_MS}, in milliseconds. */
@@ -163,11 +155,6 @@ export class App {
    * `null`. It stays in memory only, so the page stores no file (2.7).
    */
   #ownFile: File | null = null;
-  /**
-   * The public piece of another user that the address of the page opened (design 10.3), or
-   * `null`. The list "Discover" shows it as a row (`LibraryHost.linkedPiece`).
-   */
-  #linked: DiscoverPiece | null = null;
   /**
    * The state of the countdown of the end card (design 2.8): `idle` before the song end,
    * `running` at the end, `stopped` after a tap or a key, and `done` after it started the next
@@ -262,21 +249,19 @@ export class App {
           this.#selectOwnFile();
         },
         onServerView: (view) => {
-          this.#loadLibrary()
-            .then((panel) => {
-              panel.showView(view);
-            })
-            .catch(() => undefined);
+          this.#library.withPanel((panel) => {
+            panel.showView(view);
+          });
         },
         onMakeMusic: (button) => {
-          this.#loadLibrary()
-            .then((panel) => {
-              panel.makeMusic(button);
-            })
-            .catch(() => undefined);
+          this.#library.withPanel((panel) => {
+            panel.makeMusic(button);
+          });
         },
         onSaveFile: (button) => {
-          this.#saveOwnFile(button);
+          if (this.#ownFile) {
+            this.#library.saveFile(this.#ownFile, button);
+          }
         },
         onFile: (file) => {
           this.#playback.resume();
@@ -312,8 +297,8 @@ export class App {
           this.#message = null;
           if (this.#strips.sheetFailed) {
             this.#strips.setSheet('on');
-          } else if (this.#libraryFailed) {
-            this.#loadLibrary().catch(() => undefined);
+          } else if (this.#library.failed) {
+            this.#library.retry();
           } else if (this.#failedFile !== null) {
             this.#selectDemo(this.#failedFile);
           } else if (this.#piece?.samples === 'failed') {
@@ -336,7 +321,35 @@ export class App {
         this.#message = failureMessage('sheet', performance.now() / 1000);
       },
       editScore: () => {
-        this.#editScore();
+        this.#library.editScore();
+      },
+    });
+    this.#library = new LibraryBridge(this.#ui, {
+      current: () => this.#piece,
+      sectionSize: () => this.#sectionSize,
+      seatNames: () => this.#seatNames,
+      playing: () => this.#playback.playing,
+      resume: () => {
+        this.#playback.resume();
+      },
+      clickPlay: () => {
+        this.#clickPlay();
+      },
+      openPiece: (piece, play) => this.openPiece(piece, play),
+      replaceBytes: (bytes, text, startSec, play) =>
+        this.#replaceBytes(bytes, text, startSec, play),
+      showTitle: (lines, page) => {
+        this.#showTitle(lines, page);
+      },
+      writeLink: () => {
+        this.#writeLink();
+      },
+      showMessage: (message) => {
+        this.#message = message;
+      },
+      captureStage: () => {
+        this.frame();
+        return { canvas: this.#canvas, frame: this.#scene.frame };
       },
     });
     const active = (): void => {
@@ -462,171 +475,6 @@ export class App {
   }
 
   /**
-   * Loads the chunk `library` at its first use (design 10.10): the first show of "Library" or of
-   * "Discover", the hash `#library`, "Make music with AI", or "Save to the library". The panel
-   * then reads the session. A failed load shows the message with "Try again".
-   *
-   * @returns The panel.
-   */
-  #loadLibrary(): Promise<LibraryPanel> {
-    // A build with no server has no library, so the minifier drops the code below (design 10.1).
-    if (!ACCOUNTS) {
-      return Promise.reject(new Error('This build has no library.'));
-    }
-    if (this.#libraryLoad) {
-      return this.#libraryLoad;
-    }
-
-    this.#libraryFailed = false;
-    const load = import('../library/panel.ts').then(({ LibraryPanel: Panel }) => {
-      const panel = new Panel(this.#libraryHost());
-      this.#ui.placeLibrary(panel.element, panel.discover.element);
-      this.#library = panel;
-      return panel;
-    });
-    load.catch((error: Error) => {
-      this.#libraryLoad = null;
-      this.#libraryFailed = true;
-      this.#message = failureMessage('library', performance.now() / 1000);
-      reportError(error);
-    });
-    this.#libraryLoad = load;
-    return load;
-  }
-
-  /**
-   * Gives the library panel the parts of the app that it uses (design 10.2). The functions of the
-   * first download come with it, so that the chunk imports none of their modules (10.10).
-   *
-   * @returns The host of the panel.
-   */
-  #libraryHost(): LibraryHost {
-    const currentId = (): string | null => this.#piece?.libraryId ?? null;
-    const linkedPiece = (): DiscoverPiece | null => this.#linked;
-    return {
-      tools: {
-        icon: (name, className) => createIcon(name, className),
-        dialog: (className, heading, ...content) =>
-          new ModalDialog(className, heading, CLOSE_DIALOG_LABEL, ...content),
-        clockText,
-        spokenTime,
-        shareLink,
-        shareStatusText,
-        fileTypes: MIDI_FILE_TYPES,
-        fileErrorText: (error) => FILE_ERROR_TEXTS[error],
-        marks: { paw: PAW_MARKUP, wordmark: WORDMARK_PATH, wordmarkViewBox: WORDMARK_VIEW_BOX },
-      },
-      meter: this.#ui.demoList.meter,
-      get currentId() {
-        return currentId();
-      },
-      get linkedPiece() {
-        return linkedPiece();
-      },
-      checkFile: async (file) => {
-        const size = this.#sectionSize;
-        const result = await readScoreFile(file, size);
-        return result.ok
-          ? { file: { bytes: result.bytes, score: result.score, size } }
-          : { text: FILE_ERROR_TEXTS[result.error] };
-      },
-      openPiece: (piece, play) => {
-        this.#playback.resume();
-        return this.openPiece(piece, play);
-      },
-      playCurrent: () => {
-        this.#playback.resume();
-        const piece = this.#piece;
-        if (piece && !this.#playback.playing && !piece.playWhenReady) {
-          this.#clickPlay();
-        }
-      },
-      renamePiece: (id, title, composer) => {
-        const piece = this.#piece;
-        if (piece?.libraryId !== id) {
-          return;
-        }
-        // Only the owner renames a piece, and the title of the owner shows no "Shared by" part.
-        const lines = { title, composer };
-        piece.title = lines;
-        piece.pageTitle = pageTitle(lines, true);
-        this.#showTitle(lines, piece.pageTitle);
-        this.#ui.endCard.setPiece(title, lines.composer, null);
-      },
-      unlinkPiece: (id) => {
-        const piece = this.#piece;
-        if (piece?.libraryId === id) {
-          piece.libraryId = null;
-          this.#library?.showCurrent(null);
-          this.#writeLink();
-        }
-      },
-      showMessage: (text) => {
-        this.#showMessage(text);
-      },
-      captureStage: () => {
-        this.frame();
-        return { canvas: this.#canvas, frame: this.#scene.frame };
-      },
-      closeSheet: () => {
-        this.#ui.closeSheetAfterSelection();
-      },
-      showLibrary: () => {
-        this.#ui.showLibrary();
-      },
-      showSavedFile: () => {
-        this.#ui.demoList.hideSaveFile();
-        this.#ui.showLibrary();
-      },
-      showSaveError: (text) => {
-        this.#ui.demoList.showSaveError(text);
-      },
-      closeDrawer: () => {
-        this.#ui.closeDrawer();
-      },
-      transcribe: async (bytes) => {
-        const { transcribeBytes } = await import('../sheet/sheet.ts');
-        return transcribeBytes(bytes, this.#seatNames, sheetTools());
-      },
-      replaceBytes: (bytes, text, startSec, play) => {
-        this.#playback.resume();
-        return this.#replaceBytes(bytes, text, startSec, play);
-      },
-      setHead: (id, kind, text) => {
-        const piece = this.#piece;
-        if (piece?.libraryId === id) {
-          piece.library = { owner: true, kind, text };
-        }
-      },
-      togglePlay: () => {
-        this.#playback.resume();
-        this.#clickPlay();
-      },
-      checkBytes: (bytes) => {
-        const built = buildScore(bytes, 'auto');
-        return built.ok ? null : built.error;
-      },
-      loadEditor: () => import('../library/editor/editor.ts'),
-    };
-  }
-
-  /**
-   * Opens the score editor for the piece of a library on the stage: the button "Edit the score"
-   * of the sheet music (design 11.6, 11.7). The chunk `library` loads first.
-   */
-  #editScore(): void {
-    const id = this.#piece?.libraryId ?? null;
-    if (!ACCOUNTS || id === null) {
-      return;
-    }
-    this.#loadLibrary()
-      .then((panel) => {
-        panel.editPiece(id);
-      })
-      .catch(() => undefined);
-  }
-
-  /**
    * Replaces the bytes of the piece of a library on the stage, and keeps its link, its title, and
    * its owner (design 11.7).
    *
@@ -665,51 +513,14 @@ export class App {
   }
 
   /**
-   * Uploads the last file of the user: "Save to the library" of its row (design 10.2). While the
-   * file plays, the panel takes its bytes and its score, so that the stage does not build it again.
-   *
-   * @param button The button, which gets the focus after a dialog.
-   */
-  #saveOwnFile(button: HTMLButtonElement): void {
-    const file = this.#ownFile;
-    if (!file) {
-      return;
-    }
-    const piece = this.#piece;
-    const playing = piece?.file === null && piece.libraryId === null ? piece : null;
-    const checked = playing
-      ? { bytes: playing.bytes, score: playing.score, size: this.#sectionSize }
-      : null;
-    this.#loadLibrary()
-      .then((panel) => {
-        panel.saveFile(file, checked, button);
-      })
-      .catch(() => undefined);
-  }
-
-  /**
    * Opens the drawer at "Library" for the hash `#library`, and also shows the message of a failed
-   * sign-in for `#sign-in-error` (design 10.2, 10.7). The hash then goes from the address. Each
-   * other hash does nothing.
+   * sign-in for `#sign-in-error` (design 10.2, 10.7): `LibraryBridge.showHashPanel()`.
    *
    * @param hash The hash of the address.
    * @returns True for one of the two hashes.
    */
   showHashPanel(hash: string): boolean {
-    if (hash !== LIBRARY_HASH && hash !== SIGN_IN_ERROR_HASH) {
-      return false;
-    }
-    const { pathname, search } = window.location;
-    history.replaceState(history.state, '', `${pathname}${search}`);
-    this.#ui.openLibrary();
-    if (hash === SIGN_IN_ERROR_HASH) {
-      this.#loadLibrary()
-        .then((panel) => {
-          panel.showSignInError();
-        })
-        .catch(() => undefined);
-    }
-    return true;
+    return this.#library.showHashPanel(hash);
   }
 
   /**
@@ -1293,7 +1104,7 @@ export class App {
       // so that the chunk `library` does not slow the first frame of the piece.
       if (!owner) {
         const durationSec = wholeSeconds(score.durationSec);
-        this.#linked = { id, title, composer, sharedBy, durationSec, listedAt: '' };
+        this.#library.setLinked({ id, title, composer, sharedBy, durationSec, listedAt: '' });
       }
       requestAnimationFrame(() => {
         this.#ui.showMusicView(owner ? 'library' : 'discover');
@@ -1438,7 +1249,7 @@ export class App {
       this.#ui.demoList.show(piece.libraryId === null ? 'file' : null);
     }
     // The row of a piece of the library takes the meter after the demo list gave it up.
-    this.#library?.showCurrent(piece.libraryId);
+    this.#library.showCurrent(piece.libraryId);
   }
 
   /**
@@ -1832,7 +1643,7 @@ export class App {
           audible: piece.audible,
         };
       },
-      editing: () => this.#library?.editing ?? false,
+      editing: () => this.#library.editing,
       resumeAudio: () => {
         this.#playback.resume();
         return this.#playback.contextState;

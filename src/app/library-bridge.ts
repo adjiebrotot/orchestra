@@ -1,0 +1,377 @@
+import type { DiscoverPiece } from '../library/api.ts';
+import type { LibraryHost, LibraryPiece, StageCapture } from '../library/host.ts';
+import type { LibraryPanel } from '../library/panel.ts';
+import { buildScore } from '../score/score.ts';
+import type { SectionSize } from '../score/types.ts';
+import { PAW_MARKUP, WORDMARK_PATH, WORDMARK_VIEW_BOX, createIcon } from '../ui/icons.ts';
+import { CLOSE_DIALOG_LABEL, ModalDialog } from '../ui/modal-dialog.ts';
+import type { Ui } from '../ui/ui.ts';
+import { ACCOUNTS } from './accounts.ts';
+import { FILE_ERROR_TEXTS, MIDI_FILE_TYPES, readScoreFile } from './file-rules.ts';
+import type { TitleLines } from './file-rules.ts';
+import { failureMessage, textMessage } from './messages.ts';
+import type { Message } from './messages.ts';
+import { pageTitle } from './page-title.ts';
+import { LIBRARY_HASH, SIGN_IN_ERROR_HASH } from './piece-link.ts';
+import type { Piece } from './piece.ts';
+import { sheetTools } from './strips.ts';
+import { shareLink, shareStatusText } from './share-link.ts';
+import { clockText, spokenTime } from './time-text.ts';
+
+/** The parts of the app that {@link LibraryBridge} uses. */
+export interface LibraryStage {
+  /**
+   * Gives the current piece.
+   *
+   * @returns The piece, or `null` before the first piece.
+   */
+  current(): Piece | null;
+  /**
+   * Gives the value of the setting "Section size" (design 2.8, 3.8).
+   *
+   * @returns The section size.
+   */
+  sectionSize(): SectionSize;
+  /**
+   * Gives the name of each seat of the current piece (design 2.8).
+   *
+   * @returns The names.
+   */
+  seatNames(): readonly string[];
+  /**
+   * Tells if the transport plays.
+   *
+   * @returns True while the transport plays, also in the count-in.
+   */
+  playing(): boolean;
+  /** Resumes the suspended audio context in a user gesture (design 2.4, 6.8). */
+  resume(): void;
+  /** Does the action of a click on play (design 2.4). */
+  clickPlay(): void;
+  /**
+   * Shows a piece of a library (`App.openPiece()`).
+   *
+   * @param piece The piece and its bytes.
+   * @param play True if the piece starts when its samples are ready.
+   * @returns True if the piece shows.
+   */
+  openPiece(piece: LibraryPiece, play: boolean): Promise<boolean>;
+  /**
+   * Replaces the bytes of the piece of a library on the stage (design 11.7).
+   *
+   * @param bytes The MIDI bytes.
+   * @param text The score text of the bytes, or `null`.
+   * @param startSec The song time of the start, in seconds.
+   * @param play True if the piece plays from the start when its samples are ready.
+   * @returns True if the bytes show.
+   */
+  replaceBytes(
+    bytes: Uint8Array,
+    text: string | null,
+    startSec: number,
+    play: boolean,
+  ): Promise<boolean>;
+  /**
+   * Shows the title of a piece at the top left and in the title of the page (design 2.8).
+   *
+   * @param lines The title lines.
+   * @param page The title of the page, from `pageTitle()`.
+   */
+  showTitle(lines: TitleLines, page: string): void;
+  /** Writes the address of the current piece (design 2.2, 10.3). */
+  writeLink(): void;
+  /**
+   * Shows a message at the bottom center (design 2.8). It replaces the message that shows.
+   *
+   * @param message The message.
+   */
+  showMessage(message: Message): void;
+  /**
+   * Draws a frame of the stage, for the share image (design 10.4).
+   *
+   * @returns The canvas and the frame of its camera.
+   */
+  captureStage(): StageCapture;
+}
+
+/**
+ * Connects the app to the chunk `library` (design 10.2, 10.10). It loads the library panel at its
+ * first use, and gives the panel the parts of the app that it uses. A build with no server has no
+ * library (`ACCOUNTS`), so the minifier drops its code.
+ */
+export class LibraryBridge {
+  readonly #ui: Ui;
+  readonly #stage: LibraryStage;
+  /** The library panel, or `null` until the chunk `library` loads at the first use (10.10). */
+  #panel: LibraryPanel | null = null;
+  /** The load of the chunk `library`, or `null` before the first use and after a failure. */
+  #load: Promise<LibraryPanel> | null = null;
+  /** True after the chunk `library` did not load: "Try again" loads it again. */
+  #failed = false;
+  /**
+   * The public piece of another user that the address of the page opened (design 10.3), or
+   * `null`. The list "Discover" shows it as a row (`LibraryHost.linkedPiece`).
+   */
+  #linked: DiscoverPiece | null = null;
+
+  /**
+   * Makes the bridge with no panel. The panel loads at its first use.
+   *
+   * @param ui The UI, which holds the panel.
+   * @param stage The parts of the app that the panel uses.
+   */
+  constructor(ui: Ui, stage: LibraryStage) {
+    this.#ui = ui;
+    this.#stage = stage;
+  }
+
+  /** True after the chunk `library` did not load: "Try again" loads it again. */
+  get failed(): boolean {
+    return this.#failed;
+  }
+
+  /** True if the score editor holds a changed draft (design 11.7). */
+  get editing(): boolean {
+    return this.#panel?.editing ?? false;
+  }
+
+  /**
+   * Keeps the public piece of another user that the address of the page opened (design 10.3).
+   * The list "Discover" then shows it as a row.
+   *
+   * @param piece The piece.
+   */
+  setLinked(piece: DiscoverPiece): void {
+    this.#linked = piece;
+  }
+
+  /**
+   * Gives the panel an action after its load. A load that fails shows its message, so the action
+   * then has no other report.
+   *
+   * @param act The action.
+   */
+  withPanel(act: (panel: LibraryPanel) => void): void {
+    this.#loadPanel()
+      .then(act)
+      .catch(() => undefined);
+  }
+
+  /** Loads the chunk `library` again after a failure: "Try again" of its message. */
+  retry(): void {
+    this.withPanel(() => undefined);
+  }
+
+  /**
+   * Marks the row of the current piece in the library panel (design 10.2). The row of a piece of
+   * the library takes the meter after the demo list gave it up.
+   *
+   * @param id The id of the piece of a library, or `null` for each other piece.
+   */
+  showCurrent(id: string | null): void {
+    this.#panel?.showCurrent(id);
+  }
+
+  /**
+   * Opens the score editor for the piece of a library on the stage: the button "Edit the score"
+   * of the sheet music (design 11.6, 11.7). The chunk `library` loads first.
+   */
+  editScore(): void {
+    const id = this.#stage.current()?.libraryId ?? null;
+    if (!ACCOUNTS || id === null) {
+      return;
+    }
+    this.withPanel((panel) => {
+      panel.editPiece(id);
+    });
+  }
+
+  /**
+   * Uploads the last file of the user: "Save to the library" of its row (design 10.2). While the
+   * file plays, the panel takes its bytes and its score, so that the stage does not build it again.
+   *
+   * @param file The last file of the user.
+   * @param button The button, which gets the focus after a dialog.
+   */
+  saveFile(file: File, button: HTMLButtonElement): void {
+    const piece = this.#stage.current();
+    const playing = piece?.file === null && piece.libraryId === null ? piece : null;
+    const checked = playing
+      ? { bytes: playing.bytes, score: playing.score, size: this.#stage.sectionSize() }
+      : null;
+    this.withPanel((panel) => {
+      panel.saveFile(file, checked, button);
+    });
+  }
+
+  /**
+   * Opens the drawer at "Library" for the hash `#library`, and also shows the message of a failed
+   * sign-in for `#sign-in-error` (design 10.2, 10.7). The hash then goes from the address. Each
+   * other hash does nothing.
+   *
+   * @param hash The hash of the address.
+   * @returns True for one of the two hashes.
+   */
+  showHashPanel(hash: string): boolean {
+    if (hash !== LIBRARY_HASH && hash !== SIGN_IN_ERROR_HASH) {
+      return false;
+    }
+    const { pathname, search } = window.location;
+    history.replaceState(history.state, '', `${pathname}${search}`);
+    this.#ui.openLibrary();
+    if (hash === SIGN_IN_ERROR_HASH) {
+      this.withPanel((panel) => {
+        panel.showSignInError();
+      });
+    }
+    return true;
+  }
+
+  /**
+   * Loads the chunk `library` at its first use (design 10.10): the first show of "Library" or of
+   * "Discover", the hash `#library`, "Make music with AI", or "Save to the library". The panel
+   * then reads the session. A failed load shows the message with "Try again".
+   *
+   * @returns The panel.
+   */
+  #loadPanel(): Promise<LibraryPanel> {
+    // A build with no server has no library, so the minifier drops the code below (design 10.1).
+    if (!ACCOUNTS) {
+      return Promise.reject(new Error('This build has no library.'));
+    }
+    if (this.#load) {
+      return this.#load;
+    }
+
+    this.#failed = false;
+    const load = import('../library/panel.ts').then(({ LibraryPanel: Panel }) => {
+      const panel = new Panel(this.#host());
+      this.#ui.placeLibrary(panel.element, panel.discover.element);
+      this.#panel = panel;
+      return panel;
+    });
+    load.catch((error: Error) => {
+      this.#load = null;
+      this.#failed = true;
+      this.#stage.showMessage(failureMessage('library', performance.now() / 1000));
+      reportError(error);
+    });
+    this.#load = load;
+    return load;
+  }
+
+  /**
+   * Gives the library panel the parts of the app that it uses (design 10.2). The functions of the
+   * first download come with it, so that the chunk imports none of their modules (10.10).
+   *
+   * @returns The host of the panel.
+   */
+  #host(): LibraryHost {
+    const ui = this.#ui;
+    const stage = this.#stage;
+    const currentId = (): string | null => stage.current()?.libraryId ?? null;
+    const linkedPiece = (): DiscoverPiece | null => this.#linked;
+    return {
+      tools: {
+        icon: (name, className) => createIcon(name, className),
+        dialog: (className, heading, ...content) =>
+          new ModalDialog(className, heading, CLOSE_DIALOG_LABEL, ...content),
+        clockText,
+        spokenTime,
+        shareLink,
+        shareStatusText,
+        fileTypes: MIDI_FILE_TYPES,
+        fileErrorText: (error) => FILE_ERROR_TEXTS[error],
+        marks: { paw: PAW_MARKUP, wordmark: WORDMARK_PATH, wordmarkViewBox: WORDMARK_VIEW_BOX },
+      },
+      meter: ui.demoList.meter,
+      get currentId() {
+        return currentId();
+      },
+      get linkedPiece() {
+        return linkedPiece();
+      },
+      checkFile: async (file) => {
+        const size = stage.sectionSize();
+        const result = await readScoreFile(file, size);
+        return result.ok
+          ? { file: { bytes: result.bytes, score: result.score, size } }
+          : { text: FILE_ERROR_TEXTS[result.error] };
+      },
+      openPiece: (piece, play) => {
+        stage.resume();
+        return stage.openPiece(piece, play);
+      },
+      playCurrent: () => {
+        stage.resume();
+        const piece = stage.current();
+        if (piece && !stage.playing() && !piece.playWhenReady) {
+          stage.clickPlay();
+        }
+      },
+      renamePiece: (id, title, composer) => {
+        const piece = stage.current();
+        if (piece?.libraryId !== id) {
+          return;
+        }
+        // Only the owner renames a piece, and the title of the owner shows no "Shared by" part.
+        const lines = { title, composer };
+        piece.title = lines;
+        piece.pageTitle = pageTitle(lines, true);
+        stage.showTitle(lines, piece.pageTitle);
+        ui.endCard.setPiece(title, lines.composer, null);
+      },
+      unlinkPiece: (id) => {
+        const piece = stage.current();
+        if (piece?.libraryId === id) {
+          piece.libraryId = null;
+          this.#panel?.showCurrent(null);
+          stage.writeLink();
+        }
+      },
+      showMessage: (text) => {
+        stage.showMessage(textMessage(text, performance.now() / 1000));
+      },
+      captureStage: () => stage.captureStage(),
+      closeSheet: () => {
+        ui.closeSheetAfterSelection();
+      },
+      showLibrary: () => {
+        ui.showLibrary();
+      },
+      showSavedFile: () => {
+        ui.demoList.hideSaveFile();
+        ui.showLibrary();
+      },
+      showSaveError: (text) => {
+        ui.demoList.showSaveError(text);
+      },
+      closeDrawer: () => {
+        ui.closeDrawer();
+      },
+      transcribe: async (bytes) => {
+        const { transcribeBytes } = await import('../sheet/sheet.ts');
+        return transcribeBytes(bytes, stage.seatNames(), sheetTools());
+      },
+      replaceBytes: (bytes, text, startSec, play) => {
+        stage.resume();
+        return stage.replaceBytes(bytes, text, startSec, play);
+      },
+      setHead: (id, kind, text) => {
+        const piece = stage.current();
+        if (piece?.libraryId === id) {
+          piece.library = { owner: true, kind, text };
+        }
+      },
+      togglePlay: () => {
+        stage.resume();
+        stage.clickPlay();
+      },
+      checkBytes: (bytes) => {
+        const built = buildScore(bytes, 'auto');
+        return built.ok ? null : built.error;
+      },
+      loadEditor: () => import('../library/editor/editor.ts'),
+    };
+  }
+}
