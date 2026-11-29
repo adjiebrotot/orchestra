@@ -8,7 +8,7 @@ import type { StageLightPalette } from './lights.ts';
 import { CLEAR_COLOR, ROOM_HAZE } from './post.ts';
 
 /** The identifiers of the venues around the stage (design 4.5). */
-export const SCENE_IDS = ['hall', 'christmas-plaza'] as const;
+export const SCENE_IDS = ['hall', 'christmas-plaza', 'christmas-forest'] as const;
 
 /** The identifier of one venue around the stage (design 4.5). */
 export type SceneId = (typeof SCENE_IDS)[number];
@@ -111,8 +111,57 @@ export const CHRISTMAS_LOOK = {
 } as const;
 
 /**
+ * The look values of the Christmas forest at blue hour (design 4.5): warm stage light and a warm
+ * gold rim from the great tree behind the orchestra, a cool blue light from the sides and the sky,
+ * and a thin blue mist that keeps the far mountains and the stars.
+ */
+export const FOREST_LOOK = {
+  /** The deep blue behind the forest, in sRGB. */
+  clearColor: '#060a1c',
+  /** The key spotlight: warm light on the animals and the stage. */
+  keyColor: '#ffd3a3',
+  /** The illuminance of the key light at its aim point, in lux. */
+  keyIlluminance: 5.6,
+  /** The cross lights: the cool light of the twilight sky from the two sides. */
+  sideColor: '#a9bdff',
+  /** The illuminance of each side light, in lux. */
+  sideIlluminance: 0.75,
+  /** The illuminance of each back-row light, in lux. */
+  backRowIlluminance: 1.5,
+  /** The rim light behind the orchestra: the warm gold of the lights of the great tree. */
+  rimColor: '#ffc684',
+  /** The illuminance of each rim light, in lux. */
+  rimIlluminance: 6.2,
+  /** The fill: the blue twilight sky above. */
+  fillSky: '#26357a',
+  /** The warm bounce from the lit stage and the snow below. */
+  fillGround: '#3b2c26',
+  /** The intensity of the fill hemisphere light. */
+  fillIntensity: 3.5,
+  /** The warm color of the soft overhead glow cone. */
+  beamColor: '#ffe0b0',
+  /** The strength of the visible overhead beam relative to the concert hall. */
+  beamScale: 0.12,
+  /** The color of the blue mist, in linear values. */
+  hazeColor: [0.012, 0.016, 0.04] as const,
+  /** The mist density, for each meter of distance. */
+  hazeDensity: 0.008,
+  /** The forward scatter of the mist. */
+  hazeForward: 0.4,
+  /** The share of the mist that fades upward, so that the stars stay clear. */
+  hazeSkyFade: 0.85,
+  /** The fallback environment room color before the capture of the forest, in sRGB. */
+  envRoom: '#0b1430',
+  /** The warm lights around the fallback horizon, in linear values. */
+  envLamp: [7, 4, 1.6] as const,
+  /** The cool twilight sky above in the fallback environment, in linear values. */
+  envTop: [0.7, 0.9, 2.0] as const,
+} as const;
+
+/**
  * Gives the look values of a venue at call time, so that the look override of the dev server
- * reaches each constant of the concert hall and of the Christmas plaza (design 4.5).
+ * reaches each constant of the concert hall, the Christmas plaza, and the Christmas forest (design
+ * 4.5).
  *
  * @param scene The venue.
  * @returns The look values of the venue.
@@ -147,7 +196,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
     };
   }
 
-  const c = CHRISTMAS_LOOK;
+  const c = scene === 'christmas-forest' ? FOREST_LOOK : CHRISTMAS_LOOK;
   return {
     clearColor: c.clearColor,
     lights: {

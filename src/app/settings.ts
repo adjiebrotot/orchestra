@@ -28,7 +28,8 @@ export interface SettingOption<T extends string> {
 /** The buttons of the setting "Scene", in order (design 2.8, 4.5). */
 export const SCENE_OPTIONS = [
   { value: 'hall', label: 'Concert hall' },
-  { value: 'christmas-plaza', label: 'Christmas plaza' },
+  { value: 'christmas-plaza', label: 'Plaza' },
+  { value: 'christmas-forest', label: 'Forest' },
 ] as const satisfies readonly SettingOption<SceneId>[];
 
 /** The buttons of the setting "Section size", in order (design 2.8, 3.8). */
@@ -80,7 +81,7 @@ export const SHEET_OPTIONS = [
 /** The dim line below each setting, which explains its values (design 2.8). */
 export const SETTING_HELP = {
   scene:
-    'The place around the stage. Christmas plaza puts the orchestra in a snowy Nordic town square at night.',
+    'The place around the stage. Plaza puts the orchestra in a snowy Nordic town square at night. Forest puts it in a snowy pine clearing under a great lit Christmas tree.',
   noteLights:
     'Shows the notes of each seat as lights at the bottom of the page. Each family of instruments has its color.',
   sheet: 'Shows the score of the music above the bar.',

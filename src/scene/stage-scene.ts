@@ -58,6 +58,7 @@ import {
   setChristmasPlazaTier,
 } from './christmas-plaza.ts';
 import { createHall, setHallCamera } from './hall.ts';
+import type * as ForestModule from './christmas-forest.ts';
 import { DEFAULT_SCENE, venueLookOf } from './venue.ts';
 import type { SceneId, VenueLook } from './venue.ts';
 import { BeamDepth, setBeamFrame } from './beam.ts';
@@ -518,6 +519,11 @@ export class StageScene {
    */
   readonly #environments = new Map<SceneId, WebGLRenderTarget>();
   /**
+   * The module of the Christmas forest, which loads when a layout first needs it, so that the
+   * first download does not hold it (design 7.2).
+   */
+  #forest: typeof ForestModule | null = null;
+  /**
    * The PMREM generator of the environment and of the captures. It keeps its materials, so each
    * capture compiles no program again (design 7.2).
    */
@@ -663,10 +669,15 @@ export class StageScene {
     scene.environment = environment.texture;
     scene.environmentIntensity = ENVIRONMENT.intensity;
     const materials = this.#materials;
-    const hall =
-      venue === 'christmas-plaza'
-        ? createChristmasPlaza(layout.stageSide, this.#tier)
-        : createHall(layout.stageSide);
+    let hall: Group;
+    if (venue === 'christmas-forest') {
+      const forest = yield* this.#forestSteps();
+      hall = forest.createChristmasForest(layout.stageSide, this.#tier);
+    } else if (venue === 'christmas-plaza') {
+      hall = createChristmasPlaza(layout.stageSide, this.#tier);
+    } else {
+      hall = createHall(layout.stageSide);
+    }
     scene.add(hall);
     yield;
     const podium = layout.conductor ? layout.podium : null;
@@ -715,8 +726,12 @@ export class StageScene {
     yield;
     const stage = stageGroup.children.find((child) => child instanceof Mesh);
     const beam = lights.children.find((child) => child instanceof Group);
-    const snow = hall.children.find(
-      (child) => child instanceof Points && child.name === 'snowfall',
+    // The capture of the environment hides the falling snow and each part of the venue that asks
+    // for it, such as the many bulbs of the Christmas forest, which made the reflections too light.
+    const venueHidden = hall.children.filter(
+      (child) =>
+        (child instanceof Points && child.name === 'snowfall') ||
+        child.userData['captureHidden'] === true,
     );
     // The bake and the capture render the scene, so its programs compile first.
     yield* this.#compileSteps(scene, camera.camera, players);
@@ -728,9 +743,7 @@ export class StageScene {
     if (beam) {
       captureHidden.push(beam);
     }
-    if (snow) {
-      captureHidden.push(snow);
-    }
+    captureHidden.push(...venueHidden);
     const capture = this.#post
       ? yield* this.#captureSteps(
           scene,
@@ -786,6 +799,8 @@ export class StageScene {
     setLightsTier(view.lights, this.#tier);
     if (view.venue === 'christmas-plaza') {
       setChristmasPlazaTier(view.hall, this.#tier);
+    } else if (view.venue === 'christmas-forest') {
+      this.#forest?.setChristmasForestTier(view.hall, this.#tier);
     }
     this.#renderer.setClearColor(view.look.clearColor, 1);
     this.#pending = null;
@@ -1000,6 +1015,24 @@ export class StageScene {
   }
 
   /**
+   * Loads the module of the Christmas forest once, as a step that waits for the load.
+   *
+   * @returns The steps, which return the module.
+   * @throws Error when the load gives no module.
+   */
+  *#forestSteps(): Steps<typeof ForestModule> {
+    if (!this.#forest) {
+      yield import('./christmas-forest.ts').then((module) => {
+        this.#forest = module;
+      });
+    }
+    if (!this.#forest) {
+      throw new Error('The module of the Christmas forest did not load.');
+    }
+    return this.#forest;
+  }
+
+  /**
    * Updates the active venue group for a camera position and frame time.
    *
    * @param venue The venue identifier.
@@ -1021,6 +1054,8 @@ export class StageScene {
   ): void {
     if (venue === 'christmas-plaza') {
       setChristmasPlazaFrame(hall, stageSide, camera, pixels, timeSec, foot);
+    } else if (venue === 'christmas-forest') {
+      this.#forest?.setChristmasForestFrame(hall, pixels, timeSec);
     } else {
       setHallCamera(hall, stageSide, camera, pixels);
     }
@@ -1155,6 +1190,8 @@ export class StageScene {
       setLightsTier(this.#view.lights, tier);
       if (this.#view.venue === 'christmas-plaza') {
         setChristmasPlazaTier(this.#view.hall, tier);
+      } else if (this.#view.venue === 'christmas-forest') {
+        this.#forest?.setChristmasForestTier(this.#view.hall, tier);
       }
     }
     this.#post?.setTier(tier, this.#compileTarget);

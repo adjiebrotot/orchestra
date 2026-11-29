@@ -1501,9 +1501,9 @@ wall lamps skip the back (`HALL.wallLamps.backGap`), because lamps there floated
 orchestra and near the title of the first screen (2.8). Each lamp has a soft glow disc. The shell
 and the floor hold a baked light, because lights cost GPU time on large surfaces.
 
-`SCENE_IDS` of `scene/venue.ts` names the two venues: `hall` and `christmas-plaza`.
-`venueLookOf()` gives each venue its lights, beam scale, atmospheric haze, clear color, and
-fallback environment (`CHRISTMAS_LOOK`). `StageScene` rebuilds only the venue scene on a venue
+`SCENE_IDS` of `scene/venue.ts` names the three venues: `hall`, `christmas-plaza`, and
+`christmas-forest`. `venueLookOf()` gives each venue its lights, beam scale, atmospheric haze,
+clear color, and fallback environment (`CHRISTMAS_LOOK`, `FOREST_LOOK`). `StageScene` rebuilds only the venue scene on a venue
 switch, so playback and seat state stay intact.
 
 - **Christmas plaza** (`PLAZA`, `PLAZA_COLORS` of `scene/christmas-plaza.ts`, `SNOW_COUNTS` of
@@ -1513,6 +1513,22 @@ switch, so playback and seat state stay intact.
   sculpted snowbanks. The far-plane sky dome draws stars, the winter moon, fjord ridges, and
   aurora curtains, and `uHazeSkyFade` clears haze on upward sky rays. A GPU particle field draws
   falling snow whose count follows the quality tier (`SNOW_COUNTS`).
+- **Christmas forest** (`FOREST`, `FOREST_COLORS` of `scene/christmas-forest.ts`). A snowy
+  clearing in a pine forest at blue hour surrounds the stage. A great lit Christmas tree stands
+  close behind the stage, with garlands of warm fairy lights, glass ornaments, gifts at its foot,
+  and a star with rays. Lantern posts with strings of colored bulbs ring the clearing, paper
+  lanterns ring the stage on the snow, young lit pines and two snowmen stand near the stage, and
+  a hill of pines rises behind it. Reason: the wide shots look down at the stage, so the top of
+  their frame is below the horizon, and they see only a band of a few meters of snow around the
+  stage and the slope behind it. The sky, the far mountains, and a far band of pines draw at the
+  far plane, and the near parts keep the far plane as their largest depth, so the far plane cuts
+  no part. The light of the venue is a bake in the vertex colors: the twilight sky, and a pool of
+  warm light at each lantern, at the tree, and at the stage, with a squared falloff, so that the
+  tails of the lights do not add up to a gray light over the snow. The snow glitters where the
+  view meets the facet of a crystal. The module loads when a layout first needs it, so the first
+  download does not hold it. The capture of the environment hides each part with
+  `userData.captureHidden`, such as the bulbs: thousands of bright points made the reflections too
+  light.
 - **Reduced motion.** With reduced motion on, snowfall, aurora, and fairy-light twinkle freeze at
   time zero.
 
