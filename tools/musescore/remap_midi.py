@@ -40,13 +40,17 @@ Usage: python3 -I remap_midi.py in.mid score.mscz out.mid [--programs group|part
        [--groups FILE]
 """
 
-import collections, os, struct, sys, zipfile
+import collections
+import os
+import struct
+import sys
 import xml.etree.ElementTree as ET
+import zipfile
 
 # Python -I does not put the folder of this script on sys.path. The imports below need it.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from smfdump import parse
 from remap_score import GROUPS, positional
+from smfdump import parse
 
 
 def score_parts(mscz):
@@ -234,8 +238,7 @@ def main(src, mscz, dst, mode='group', keep_cc2=False):
         channel_report.append((tc + 1, gname, notes_in, notes_out, unison, pcs, retriggers))
     with open(dst, 'wb') as f:
         f.write(b'MThd' + struct.pack('>IHHH', 6, 1, len(out_tracks), div))
-        for t in out_tracks:
-            f.write(t)
+        f.writelines(out_tracks)
     print(f'wrote {dst}: {len(out_tracks)} tracks, mode {mode}')
     for k, v in stats.items():
         print(f'  {k}: {v}')

@@ -28,7 +28,7 @@ import traceback
 import bpy
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bind_edit as be  # noqa: E402
+import bind_edit as be
 
 
 def say(text):

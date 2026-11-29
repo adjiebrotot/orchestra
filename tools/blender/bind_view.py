@@ -39,7 +39,7 @@ import numpy as np
 from mathutils.kdtree import KDTree
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import bind_edit as be  # noqa: E402
+import bind_edit as be
 
 #: The camera side of each axis name of `--view`.
 AXES = {

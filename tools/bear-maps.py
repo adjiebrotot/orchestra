@@ -15,9 +15,9 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import band_fade  # noqa: E402
-import gaze_shift  # noqa: E402
-from fur_maps import (  # noqa: E402
+import band_fade
+import gaze_shift
+from fur_maps import (
     SIZE,
     linear,
     linear_of_oklab,

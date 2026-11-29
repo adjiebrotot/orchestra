@@ -12,11 +12,13 @@ With no voice attribute, the switch applies to all four voices.
 Usage: python3 -I add_switches.py in.mscz out.mscz
 """
 
-import re, sys, zipfile
+import re
+import sys
+import zipfile
 
 STAFF_START = re.compile(rb'<Staff id="(\d+)">')
-PTA_RE = re.compile(rb'(<PlayTechAnnotation>)(.*?)(</PlayTechAnnotation>)', re.S)
-PART_RE = re.compile(rb'<Part id="[^"]*">(.*?)</Part>', re.S)
+PTA_RE = re.compile(rb'(<PlayTechAnnotation>)(.*?)(</PlayTechAnnotation>)', re.DOTALL)
+PART_RE = re.compile(rb'<Part id="[^"]*">(.*?)</Part>', re.DOTALL)
 
 
 def edit(mscx):
@@ -38,7 +40,7 @@ def edit(mscx):
         def fix_pta(pm):
             body = pm.group(2)
             text = re.sub(
-                rb'<[^>]+>', b'', re.search(rb'<text>(.*?)</text>', body, re.S).group(1)
+                rb'<[^>]+>', b'', re.search(rb'<text>(.*?)</text>', body, re.DOTALL).group(1)
             ).strip()
             if b'channelSwitch' in body or not has_pizz:
                 counts['skipped'] += 1

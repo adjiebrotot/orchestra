@@ -15,8 +15,8 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import band_fade  # noqa: E402
-from fur_maps import SIZE, normal_map  # noqa: E402
+import band_fade
+from fur_maps import SIZE, normal_map
 
 QUALITY = 60
 #: The radius in texels at SIZE of the fine color detail that `detail` of a species softens.

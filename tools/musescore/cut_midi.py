@@ -17,12 +17,14 @@ a note in one of the ranges.
 Usage: python3 -I cut_midi.py in.mid out.mid START_TICK END_TICK [START_TICK END_TICK ...]
 """
 
-import os, struct, sys
+import os
+import struct
+import sys
 
 # Python -I does not put the folder of this script on sys.path. The imports below need it.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from smfdump import parse
 from remap_midi import meta, track_bytes
+from smfdump import parse
 
 KEEP_META = (0x51, 0x58, 0x59)
 
@@ -107,8 +109,7 @@ def main(src, dst, *ticks):
         out_tracks.append(track_bytes(evs))
     with open(dst, 'wb') as f:
         f.write(b'MThd' + struct.pack('>IHHH', 6, 1, len(out_tracks), div))
-        for t in out_tracks:
-            f.write(t)
+        f.writelines(out_tracks)
     spans = ', '.join(f'{start} to {end}' for start, end in ranges)
     print(f'wrote {dst}: {len(out_tracks)} tracks, ticks {spans}')
 

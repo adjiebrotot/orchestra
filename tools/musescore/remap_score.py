@@ -27,7 +27,10 @@ GROUPS). With no option, the scripts use the map of the Boulanger score below.
 Usage: python3 -I remap_score.py MODE in.mscz out.mscz [--groups FILE]
 """
 
-import json, re, sys, zipfile
+import json
+import re
+import sys
+import zipfile
 
 # Part index (score order) -> group. Names are checked against the score.
 GROUPS = [
@@ -120,8 +123,8 @@ def positional(argv):
 
 GROUPS, EXPECTED_SHORT = load_groups(sys.argv)
 
-PART_RE = re.compile(rb'(<Part id="[^"]*">)(.*?)(</Part>)', re.S)
-CHAN_RE = re.compile(rb'(<Channel(?: name="[^"]*")?>)(.*?)(</Channel>)', re.S)
+PART_RE = re.compile(rb'(<Part id="[^"]*">)(.*?)(</Part>)', re.DOTALL)
+CHAN_RE = re.compile(rb'(<Channel(?: name="[^"]*")?>)(.*?)(</Channel>)', re.DOTALL)
 
 
 def group_of(pi):

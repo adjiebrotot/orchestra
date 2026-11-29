@@ -27,7 +27,7 @@ import numpy as np
 from mathutils import Matrix
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import body_armature as sa  # noqa: E402
+import body_armature as sa
 
 #: The objects of the eyes, by side.
 EYE_OBJECTS = {'L': 'eye_L', 'R': 'eye_R'}

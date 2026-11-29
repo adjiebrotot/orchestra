@@ -7,10 +7,12 @@ safe. The script also checks that each result is well-formed XML.
 Usage: python3 -I strip_lyrics.py in.mscz out.mscz
 """
 
-import re, sys, zipfile
+import re
+import sys
 import xml.etree.ElementTree as ET
+import zipfile
 
-LYRICS = re.compile(rb'\n[ \t]*<Lyrics>.*?</Lyrics>', re.S)
+LYRICS = re.compile(rb'\n[ \t]*<Lyrics>.*?</Lyrics>', re.DOTALL)
 
 
 def main(src, dst):

@@ -31,8 +31,8 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import body_armature as sa  # noqa: E402
-import body_eyes as se  # noqa: E402
+import body_armature as sa
+import body_eyes as se
 
 #: The largest gap of the bake from the mesh that Blender evaluates, in units.
 LIMIT = 1e-5

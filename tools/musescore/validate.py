@@ -23,13 +23,15 @@ Usage: python3 -I validate.py unique.mid score.mscz candidate.mid [...] [--progr
        [--groups FILE]
 """
 
-import collections, os, sys
+import collections
+import os
+import sys
 
 # Python -I does not put the folder of this script on sys.path. The imports below need it.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from smfdump import parse
 from remap_midi import score_parts
 from remap_score import GROUPS
+from smfdump import parse
 
 PART_MODE = '--programs' in sys.argv and sys.argv[sys.argv.index('--programs') + 1] == 'part'
 

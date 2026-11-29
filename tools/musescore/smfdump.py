@@ -3,7 +3,9 @@
 Usage: python3 -I smfdump.py file.mid [--events TRACK] [--meta]
 """
 
-import struct, sys, collections
+import collections
+import struct
+import sys
 
 META = {
     0x00: 'seqnum',
