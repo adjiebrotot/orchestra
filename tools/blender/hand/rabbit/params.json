@@ -242,11 +242,14 @@
   "density": 0.93
  },
  "pawTurn": {
-  "L": 5
+  "L": -8
  },
- "pawTurnRamp": {
-  "start": 0.01,
-  "end": 0.1,
-  "reach": 0.09
+ "turnRings": [
+  0.2034,
+  0.2135
+ ],
+ "turnFit": 0.05,
+ "bandFade": {
+  "path": "assets/models/rabbit/tripo-hand/rabbit-bands.json"
  }
 }

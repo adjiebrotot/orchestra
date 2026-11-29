@@ -440,9 +440,12 @@
  "pawTurn": {
   "L": 5
  },
- "pawTurnRamp": {
-  "start": 0.01,
-  "end": 0.115,
-  "reach": 0.09
+ "turnRings": [
+  0.284,
+  0.299
+ ],
+ "turnFit": 0.035,
+ "bandFade": {
+  "path": "assets/models/cat/tripo-hand/cat-bands.json"
  }
 }

@@ -463,7 +463,7 @@ The rest of each family:
   stays in the paw with the smaller curl (`pnpm wind-grip violist`). The paw holds the neck a
   little further from the upper bout (`CAT_HOLD.restPlace`), so that the more open paw stays out
   of the viola body in the lift and the lowering. In each move, the left paw of the cat supinates the short way and carries the
-  viola with it, with no turn of the grip around the top plate (`CAT_HOLD.restYawL`). Reason: the forearm rings of the cat turn the bind paw
+  viola with it, with no turn of the grip around the top plate (`CAT_HOLD.restYawL`). Reason: the bind paw of the cat turns by whole ring steps
   (4.4), so the twist of the forearm stays under 180° on this way (`mixTwist()`). With no turn,
   the short way passed 180°, where the twist bone turns over, and the paw and the viola turned the
   long way. A rest grip turned for the short way was not a correct grip. With the

@@ -4,8 +4,10 @@
 # strands (STRANDS): each color takes a small luma step along the strands, and the hue stays. The
 # pink skin (the inner ears, the nose, and the paw pads) and the eyeballs keep their color and take
 # no strands (SKIN, EYE_MARGIN). The normal map adds the slope of the same strands to the tilts of
-# the source, with the same skin weight. The output depends only on the input files, the rig file
-# of the eyeballs, and on cwebp 1.5.0.
+# the source, with the same skin weight. Both maps paint the band faces of the turned paws as a
+# fade from the forearm fur to the paw fur (tools/band_fade.py). The output depends only on the
+# input files, the rig file of the eyeballs, the band faces of the chain (BANDS), and on cwebp
+# 1.5.0.
 #
 # Usage: uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rabbit-maps.py
 import os
@@ -15,6 +17,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import band_fade
 import gaze_shift
 from fur_maps import (
     SIZE,
@@ -33,6 +36,8 @@ NORMAL_SOURCE = 'assets/models/rabbit/tripo-p2/rabbit.fbm/rabbit_normal.jpg'
 RIG = 'assets/models/rabbit/tripo-hand/rabbit.rig.glb'
 COLOR_OUT = 'assets/models/rabbit/tripo-hand/rabbit-color.webp'
 NORMAL_OUT = 'assets/models/rabbit/tripo-hand/rabbit-normal.webp'
+#: The band faces of the paw turns, from the build of the chain (`bandFade` of its params).
+BANDS = 'assets/models/rabbit/tripo-hand/rabbit-bands.json'
 QUALITY = 60
 #: The texels of the eyeballs and this many texels around them take no strands.
 EYE_MARGIN = 4
@@ -112,11 +117,15 @@ def main():
     image = fur_tone(image, fur)
     print(f'skin share above 0.5: {(fur < 0.5).mean() * 100:.1f} % of the texels')
     image = strand_color(image, height)
+    bands = band_fade.read_bands(BANDS)
+    faded, count = band_fade.fade_bands(np.asarray(image).astype(np.float64), bands)
+    image = Image.fromarray(np.round(faded).astype(np.uint8))
+    print(f'band fade: {len(bands)} band faces, {count} texels at {SIZE}')
     if 'color' in which:
         image.save(COLOR_OUT, 'WEBP', quality=QUALITY, method=6)
         print(f'{COLOR_OUT}: {SIZE} x {SIZE}, {os.path.getsize(COLOR_OUT)} bytes')
     if 'normal' in which:
-        normal_map(NORMAL_SOURCE, NORMAL_OUT, strand_tilts(height, STRANDS['tilt']))
+        normal_map(NORMAL_SOURCE, NORMAL_OUT, strand_tilts(height, STRANDS['tilt']), bands=bands)
 
 
 if __name__ == '__main__':

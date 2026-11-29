@@ -1324,12 +1324,13 @@ export const BOWED_HOLDS = {
  * viola showed its rib to the front.
  *
  * In each move, the left paw carries the viola with it, with no turn of the grip around the normal
- * of the top plate (`restYawL` 0). The forearm rings of the cat rig turn the left paw by 150°
- * (`pawTurn` and `pawTurnRamp` of `tools/blender/hand/cat/params.json`), so the paw twists 105° at
- * rest and -38° to -24° in the play, through 0, and the twist of the forearm stays under 180°
- * (`mixTwist()` of `pose/bowed.ts`, `pnpm bind-supination cat`). With no turn, the short way
- * passed 180°, where the twist bone turns over, and the paw and the viola turned the long way. A
- * carry via (`carryVia`) and a rest elbow or a lift elbow did not remove the long way.
+ * of the top plate (`restYawL` 0). The left paw of the cat rig turns by 5 ring steps (`pawTurn` of
+ * `tools/blender/hand/cat/params.json`), so the paw twists 105° at rest and -38° to -24° in the
+ * play, through 0, and the twist of the forearm stays under 180° (`mixTwist()` of
+ * `pose/bowed.ts`, `pnpm bind-supination cat`). With no turn, the short way passed 180°, where the
+ * twist bone turns over, and the paw and the viola turned the long way. A turn of the forearm
+ * rings in place of the paw turn twisted the rest forearm about 255°. A carry via (`carryVia`) and
+ * a rest elbow or a lift elbow did not remove the long way.
  *
  * The grip of the bow rests at the front of the lap, 0.25 H out, 0.45 H up, and 0.35 H to the
  * front at 0.6 of the way to the knee, with the tip a little forward, (0.15, 1, -0.45). The right
@@ -1752,10 +1753,9 @@ const HIPPO_HOLD = {
  * went 1.7 cm into the upper bout in the lift (1.0 cm at 0.3). It holds the neck from the outer
  * side, as a seated violinist holds the neck: the back of the paw faces out, the pads face the
  * neck, and the wrist is in line with the forearm. The rest grip is the playing grip turned -20° around the normal of the top plate (`restYawL`), with no roll around the
- * neck (`restRollL`) and no turn in the plane of its palm (`restPawTurnL`). The forearm rings of
- * the rabbit rig turn the left paw by 138.5° (`pawTurn` and `pawTurnRamp`), so the paw twists 99°
- * at rest and -23° to -3° in the play, and the lift turns the paw the short way, through 0 (`pnpm
- * bind-supination rabbit`). It curls 75° around the
+ * neck (`restRollL`) and no turn in the plane of its palm (`restPawTurnL`). The left paw of the
+ * rabbit rig turns by -8 ring steps (`pawTurn`), so the paw twists 99° at rest and -23° to -3° in
+ * the play, and the lift turns the paw the short way, through 0 (`pnpm bind-supination rabbit`). It curls 75° around the
  * neck (`restCurlL`) with the palm on the edge of the fingerboard (`restGapL`): with the palm
  * 0.08 H into the edge, the paw went 1.6 cm into the violin in the lift (1.2 cm on the edge).
  * Thus the paw bends 14° on its wrist (`scratch/paw-grip-probe.ts`), and the neck turns 33° in the

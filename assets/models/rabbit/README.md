@@ -38,7 +38,8 @@ arms 1.28 times longer than the arms of the source (the point edit `armStretch`)
 | `tripo-hand/rabbit.blend` | Made in headless Blender 5.2 from `tripo-p2/rabbit.fbx` (below). License as the FBX file | `pnpm hand-chain rabbit` |
 | `tripo-hand/rabbit.rig.glb` | Export of `tripo-hand/rabbit.blend`. License as the FBX file | `pnpm rig-export rabbit --blend assets/models/rabbit/tripo-hand/rabbit.blend --out assets/models/rabbit/tripo-hand/rabbit.rig.glb` |
 | `tripo-hand/rabbit.rig.json` | Text summary of the export, for diffs | The same run |
-| `tripo-hand/rabbit-color.webp`, `tripo-hand/rabbit-normal.webp` | Web copies of the color map and the normal map of the FBX, with fur strands ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rabbit-maps.py` |
+| `tripo-hand/rabbit-bands.json` | The band faces of the paw turn, for the band fade of the maps (`tools/blender/band_faces.py`) | `pnpm hand-chain rabbit` |
+| `tripo-hand/rabbit-color.webp`, `tripo-hand/rabbit-normal.webp` | Web copies of the color map and the normal map of the FBX, with fur strands and the band fade ("Maps" below). License as the FBX file | `uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I tools/rabbit-maps.py` |
 
 ### tripo-p2/rabbit.fbx
 
@@ -82,8 +83,8 @@ below). The arms have no cut and no split from the trunk. The legs keep the leng
 
 | Item | Value |
 |---|---|
-| Size | 417,211 bytes |
-| SHA-256 | `a9575ca04c199804e34515b3922f8657de88a5c8b0c34cc025855ef07af8253f` |
+| Size | 417,271 bytes |
+| SHA-256 | `d5a3167b784d508ff265c07f9ed2be97e4e9aa6dd6224a7c720ba858d3cd5bc0` |
 | Origin | Made in Blender 5.2 from `tripo-p2/rabbit.fbx` |
 | License | CC BY-NC 4.0, as the FBX file |
 | Axes | The body units in the axes of Blender: 1 unit from the soles to the ear tips, the soles at z = 0, the rabbit faces -y, and +x is its left side. No object has a transform |
@@ -98,8 +99,8 @@ FBX file.
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/rabbit.rig.glb` | 1,178,632 bytes | `1a38253d80807eb5cf63149fabdea4c9abe4574040e76ee068c29811b79236e3` |
-| `tripo-hand/rabbit.rig.json` | 13,057 bytes | `15b49921da8293e923db72ed2dd1e6447c51f30fb9da38734909d18bad8bba11` |
+| `tripo-hand/rabbit.rig.glb` | 1,180,232 bytes | `4f17f1bef9565fee2a40d75116a560065efda8a2edaaca711fcaf6b8cd2219c2` |
+| `tripo-hand/rabbit.rig.json` | 13,057 bytes | `d3bb5a9a7c39b3c4c847e429abe08f86415419c3748f1d36563c744c4c6c3b6e` |
 
 The chain of the body is in `tools/blender/hand/rabbit/` (`build.py`, `make_config.py`,
 `params.json`, `base-config.json`, `redits.py`, `edge_rings.py`), and `pnpm hand-chain rabbit`
@@ -123,14 +124,18 @@ of the rig, the seat, or the look:
   0.1844 of each leg.
 - **Rings with no split.** The elbow from x 0.1335 to 0.1528 (a band of poles), the wrist from x
   0.2344 to 0.2503, the paw, the hip, and the feet.
-- **Paw ring turn.** The left forearm rings turn about the rest forearm axis, with no cut
-  (`ramp_paw_turns()` of `tools/blender/hand/build_lib.py`, `pawTurn` {"L": 5} and
-  `pawTurnRamp` of `params.json`). A point at the distance d from the forearm joint along the axis
-  turns by 138.5 degrees times a share that grows linearly from 0 at d 0.01 to 1 at d 0.1
-  units (the wrist). The paw past the wrist turns as one piece with the last ring. No face is removed or
-  added, and each point keeps its UV. Reason: the source mesh takes only rings, ring turns, and
-  scales, and with the turn of the source, the lift turned the paw the long way ("Arm twist"). The
-  right paw keeps the turn of the source.
+- **Paw turned.** Each vertex past the arm ring at x 0.2034 of the left arm turns rigidly about
+  the rest forearm axis by whole ring steps of 27.7 degrees (360 / 13): -221.5 degrees (-8 steps),
+  261 vertices. The right paw keeps the turn of the source. New quads join the two rings of
+  the strip x 0.2034 to 0.2135 with the same step offset ("Arm twist"). The turned ring takes the
+  form of the ring before the turn, with a fade to 0 at 0.05 units (`turnFit`). Reason: the
+  forearm is oval at the band (1.6 times as wide as thick) and the left paw turns 221.5 degrees,
+  so with a fade over 0.02 units the oval met the turned oval over 1 cm, and a dent showed along
+  the wrist. The 13 new quads keep the
+  UVs of the old band, and the chain writes them to `tripo-hand/rabbit-bands.json` (`bandFade`).
+  Both maps paint their texels as a fade from the forearm fur to the turned paw fur
+  (`tools/band_fade.py`). Reason: with the planar UVs of one clean fur patch, each quad showed
+  the same fur piece, and the band read as a ring of tiles around the wrist.
 - **Arm stretch.** The point edit `armStretch` of `redits.py` (`{"kind": "armStretch", "k": 1.28,
   "ramp": 0.01, "reach": [0.08, 0.1]}`): each arm point moves along the line from the shoulder
   joint to the wrist joint, so that the upper arm and the forearm grow by 1.28. The paw past the
@@ -151,7 +156,7 @@ of the rig, the seat, or the look:
   they show the color map.
 - **Armature.** The armature of the config with a palm for each side: the true palm of the
   source, (0, -0.991, 0.135) in the body axes, from the mean normal of the pink paw pads of the
-  two sides, turned on the left by the paw ring turn. The property `hinges` holds the elbow axis of the config of
+  two sides, turned on the left by the paw turn. The property `hinges` holds the elbow axis of the config of
   each side, turned about its bind upper arm by 6 degrees on the left and -37 degrees on the
   right. The hip joint lies at (0.062, 0.27, 0.012), 11.6 degrees in front of the knee joint
   (0.063, 0.163, -0.01), so that the export finds the frame of the thigh.
@@ -231,10 +236,11 @@ distance d past the wrist joint takes the share smoothstep(0, 0.03, d) of the sc
 rings scale step by step and the wrist has no step. The paw is then 0.077 units long. The joints of the config move with the edit: the
 knuckles from x 0.345 to 0.339.
 
-**Arm twist.** With the ring turn, the left paw twists 99 degrees at rest and -23 to -3
+**Arm twist.** With the paw turn, the left paw twists 99 degrees at rest and -23 to -3
 degrees in the play (`pnpm bind-supination rabbit`), so the lift and the lowering turn the paw the
 short way, through 0. With the turn of the source, the paw twisted past 180 degrees on the short
 way, where the twist bone turns over, so the lift turned the paw and the instrument the long way.
+A turn of the forearm rings in place of the paw turn twisted the rest forearm about 240 degrees.
 
 **Violin.** The violin is 0.75 of the violin of the app (0.380 m, `violinScale` of
 `src/models/species.ts`), as for the fourth rabbit: the left paw reaches the fingerboard from the
@@ -269,7 +275,7 @@ source maps, as `tools/mouse-maps.py`:
   white (C 0.009 to 0.020). Then the fur takes the strands of `tools/fox-maps.py` (`STRANDS`: the
   RMS tilt 0.03, the luma factor 0.08, and the half length 11 texels). The pink skin (Oklab C
   0.073 to 0.090, h 28 to 41, `SKIN` with the hue middle 36) and the eyeballs keep their color
-  and take no strands. WebP quality
+  and take no strands. Then the 6,439 texels of the band faces take the band fade. WebP quality
   60, method 6 (Pillow 13.0.0).
 - The normal map: each x, y tilt of the normal map of the FBX limited to 0.2 (0.53 % of the
   texels), a box scale to 1024 pixels, the slopes of the strands added, the tilts times 4
@@ -278,13 +284,13 @@ source maps, as `tools/mouse-maps.py`:
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/rabbit-color.webp` | 175,884 bytes | `c5ddaaefc6a32cb61a59bdc72dbe48199f6993dbfafe94e33fa40793f0f4fc12` |
-| `tripo-hand/rabbit-normal.webp` | 122,682 bytes | `bd4dd2c52da5f5f1bc5925315d8b773cae7e1b40c5bba732a1c9e9c6ed95fb2a` |
+| `tripo-hand/rabbit-color.webp` | 175,912 bytes | `99dc3a5f28cfadea3c0a49e6b597e7ddca546e75d51ce157aa23c544064ac9eb` |
+| `tripo-hand/rabbit-normal.webp` | 122,630 bytes | `fd26de982bc17d37acd4efe3ae002358162744f36e53b7748bcfcb7de0bf1db2` |
 
 **Differences from the source.** The app light is warm and comes from above, so the fur reads
 warmer than in the even gray light of an FBX viewer. The fur has the chroma of the reference
 images and fur strands. The body faces straight forward, 2.1 degrees from the source. The arms
-are longer, and the front paws are smaller.
+are longer, the front paws are smaller, and the paw turn moves the seam of the left forearm band.
 Each eye has a blink lid and
 takes the eye light.
 
