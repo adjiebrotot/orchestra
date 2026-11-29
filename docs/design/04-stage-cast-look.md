@@ -1513,30 +1513,54 @@ switch, so playback and seat state stay intact.
   sculpted snowbanks. The far-plane sky dome draws stars, the winter moon, fjord ridges, and
   aurora curtains, and `uHazeSkyFade` clears haze on upward sky rays. A GPU particle field draws
   falling snow whose count follows the quality tier (`SNOW_COUNTS`).
-- **Christmas town** (`TOWN`, `TOWN_COLORS` of `scene/christmas-town.ts`, `BUILDINGS` of
-  `scene/christmas-town-buildings.ts`). The square of a Nordic town on a winter evening, with a
-  Christmas market, surrounds the stage. Tall gabled wooden houses in ochre, oxblood, mustard,
-  teal, and other paints line the two sides and the back, with white trims, lit windows with
-  curtains and advent candle arches, wreaths on the doors, snow on the roofs and the sills,
-  icicles, and smoke from some chimneys. A whitewashed church with a copper spire rises behind
-  the square, and a great lit Christmas tree with ornaments, gifts, and a star stands close
-  behind the stage. Wooden market stalls with warm light inside stand at the sides of the stage,
-  lamp posts with strings of colored bulbs frame it, paper lanterns ring it and line a path in
-  front of it, and young lit pines and two snowmen stand near it. The ground is cobblestones with
-  snow in their joints and patches of snow, more toward the edges of the square.
+- **Christmas town** (`TOWN`, `TOWN_COLORS` of `scene/christmas-town.ts`, `HOUSES` and
+  `HOUSE_COLORS` of `scene/christmas-town-houses.ts`, `FACADE` of `scene/christmas-town-facade.ts`,
+  `BUILDINGS` of `scene/christmas-town-buildings.ts`). The square of an old Nordic town on a
+  winter evening, with a Christmas market, surrounds the stage. Old houses line the two sides and
+  the back, a medieval church rises behind the square, and a great lit Christmas tree with
+  ornaments, gifts, and a star stands close behind the stage. Wooden market stalls with warm light
+  inside stand at the sides of the stage, lamp posts with strings of colored bulbs frame it, paper
+  lanterns ring it and line a path in front of it, and young lit pines and two snowmen stand near
+  it. The ground is cobblestones with snow in their joints and patches of snow, more toward the
+  edges of the square.
+  - **Houses.** The houses follow the old towns of Stockholm, Tallinn, Lübeck, Ribe, and Ystad.
+    Each row takes four kinds in turn from a shuffled bag, so that no two neighbors have one kind.
+    A Hanseatic house has a stepped gable, and some are of brick with white blind niches. A
+    baroque house has a curved gable with scrolls and a pediment. A half-timbered house has
+    jettied floors and crossed gable ends. A house with its eave to the square has a steep roof
+    with dormers. The floors and the gables differ, so the skyline is uneven.
+  - **Facades.** The facades have old lime paints and arched stone portals with lit fanlights.
+    Their windows have small panes, deep surrounds, and some painted shutters. They also have iron
+    wall lanterns, wall anchors, corner stones, string courses, and hoist beams. Each facade steps a
+    little out of or back from the line of its row (`HOUSES.setback`). The lit windows have
+    curtains, advent candle arches, and paper stars, and the doors have wreaths. Snow lies on the
+    tiled roofs, the ledges, and the sills, with icicles and smoke from some chimneys.
+  - **Church.** The tower of the church has plaster with corner stones, a lit clock on each side,
+    paired pointed openings in its belfry, and a copper spire. A pointed portal with two iron
+    lanterns opens to the square. The nave has buttresses, pointed lit windows, and a stepped
+    gable beside the tower.
   - **Layout.** The wide shots look down at the stage, so the top of their frame is below the
     horizon, and they see only a band of a few meters around the stage. The side rows of houses
     and the stalls thus stand near the stage. The cutaway of the square
     (`TOWN.cutaway`) drops each building between the camera and the stage, and each building
-    with the camera in or near its footprint, as the cutaway of the hall does.
+    with the camera in or near its footprint, as the cutaway of the hall does. The bulbs of a
+    building, such as its candles and its gable string, leave the view with it.
+  - **Surfaces.** Each vertex of a building holds a kind of surface (`SURFACES` of
+    `scene/christmas-town-mesh.ts`), and the shader of the buildings draws the pattern of the kind
+    in world space: a mottle and low grime on plaster, joints on stone and brick, lines on boards,
+    and rows of clay tiles under snow with a few bare patches on the roofs. Each pattern fades to
+    its mean far from the camera, so it does not shimmer. A roof holds the light alone in its
+    colors, as the ground does, and the shader gives the tiles and the snow.
   - **Far plane.** The sky, the far mountains, and a far band of pines draw at the far plane,
     and the near parts keep the far plane as their largest depth, so the far plane cuts no part.
   - **Light.** The light of the venue is a bake in the vertex colors: the twilight sky, and a
     pool of warm light at each lamp, window, stall, paper lantern, and at the tree and the stage,
     with a squared falloff, so that the tails of the lights do not add up to a gray light. The
     walls take the light at each corner of a fine grid, so each lit window shows its pool on the
-    wall. The capture of the environment hides each part with `userData.captureHidden`, such as
-    the bulbs: thousands of bright points made the reflections too light.
+    wall. The bake of a point reads only the lights that reach its cell of a coarse grid
+    (`BAKE_CUTOFF` of `scene/christmas-town-mesh.ts`), so the town builds in a short task. The
+    capture of the environment hides each part with `userData.captureHidden`, such as the bulbs:
+    thousands of bright points made the reflections too light.
   - **Load.** The module loads when a layout first needs it, so the first download does not hold
     it.
 - **Reduced motion.** With reduced motion on, snowfall, aurora, and fairy-light twinkle freeze at
