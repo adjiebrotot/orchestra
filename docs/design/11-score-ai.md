@@ -323,7 +323,7 @@ voices of these seats. Thus a click on an animal (2.3) also shows its part. `Tra
 **Text.** A `score` revision of a library gives its text from the server (10.6):
 `loadScoreText()` of `library/piece-client.ts` reads it when a shown strip prepares the piece. A
 draft of the editor gives its own text. A piece of `play_abc` (12.4) gives the text of the agent
-(`Piece.givenText` of `app/app.ts`), so it shows no chip. For each other piece, and after a failed
+(`Piece.givenText` of `app/piece.ts`), so it shows no chip. For each other piece, and after a failed
 load, the page makes the text with `transcribe()` from the bytes that play (11.5), in slices of
 the main thread (7.2). `readLayout()` then reads it in one task. A given text gives each voice the seat of the
 first note on its port and channel (`voiceChannels()`, `voiceSeats()` of `sheet/pages.ts`). A

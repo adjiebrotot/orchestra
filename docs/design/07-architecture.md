@@ -36,7 +36,7 @@ first download                                lazy, after the first frame
 | `notation/` | The score text of section 11: the profile, the lines, the checks, both conversions, the cursor table (11.9), and the score guide (12.4). | yes | chunk `sheet`, the score code of the agent tools, and the server |
 | `sheet/` | The sheet music: the pages that abcjs draws, the play line, and the staves (11.6). | no | chunk `sheet` |
 | `library/` | The API types and the client, the library panel with its menus and dialogs, the list "Discover", the share image, and the client of a link (10.2 to 10.4). | no | lazy: the chunks `panel` and `piece-client` (10.10). The server imports `api.ts`. |
-| `app/`, `ui/` | Load flow, transport, seat list, URL hash, settings, and the facade of the agent tools (`app/agent-controls.ts`). | no | first download |
+| `app/`, `ui/` | Load flow and frame (`App` of `app/app.ts`), audio and transport (`app/playback.ts`), seat list, URL hash, settings, frame rate and tier (`app/frame-pace.ts`), note lights and sheet music (`app/strips.ts`), host of the library panel (`app/library-bridge.ts`), and the facade of the agent tools (`app/agent-controls.ts`). | no | first download |
 | `agent/` | The WebMCP tools of section 12, the agent chip, and their dialogs (12.6). | no (`input.ts`, `limits.ts`, `midi-url.ts`, and `specs.ts` read no clock and no DOM) | lazy: only in a browser with `document.modelContext`, after the first piece |
 | `gallery/` | The development pages `gallery.html` and `views.html`. | no | own entry |
 | `test-page/` | The development page `test.html`, at `/test`. | no | own build pass |
