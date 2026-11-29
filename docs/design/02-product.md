@@ -20,9 +20,10 @@
 - The URL hash `#demo=<id>` opens a demo (`fileFromHash()` in `app/demos.ts`). A selection in the
   demo list writes the hash with `history.replaceState()`. `film=1` in the hash starts the first
   play in Cinematic mode (`filmFromHash()`), and each change of the mode writes or removes it, so
-  that a copied link opens the same piece in the same mode. A dropped file removes the hash,
-  because a link cannot open a file on the device. A piece of a library writes its link
-  `/m/<id>` (`pieceLink()` of `app/piece-link.ts`, 10.3).
+  that a copied link opens the same piece in the same mode. `scene=<id>` selects an alternate venue
+  (`sceneFromHash()`, 4.5), and a venue change writes or removes it in the hash. A dropped file
+  removes the demo from the hash, because a link cannot open a file on the device. A piece of a
+  library writes its link `/m/<id>` (`pieceLink()` of `app/piece-link.ts`, 10.3).
 - "Copy link" in the settings of the drawer gives the URL of the page: the share sheet of the
   system on a touch device, else the clipboard with a short status line (`shareLink()` of
   `app/share-link.ts`).
@@ -426,7 +427,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     buttons "Mute" and "Solo" ("Mute {name}", "Solo {name}"). Only a screen reader reads the source
     line. The dot is small and faint while its seat is silent, and full with a soft glow while it
     plays (`seatLevels()`). A dark fur gets a lighter glow that keeps 3:1 (`ringColor()`).
-  - **Settings**: "Note lights" (Off, On), "Sheet music" (Off, On, 11.6), "Section size" (Auto, One per part, Full), "Quality"
+  - **Settings**: "Scene" (Concert hall, Christmas, Island, 4.5), "Note lights" (Off, On),
+    "Sheet music" (Off, On, 11.6), "Section size" (Auto, One per part, Full), "Quality"
     (Auto, High, Medium, Low), and "Frame rate" (Auto, 60 fps, 30 fps). "Auto" names its current
     value, such as "Auto (Full)". `SETTING_HELP` gives the help lines. A counter beside "Frame
     rate" shows the drawn rate (`measuredFrameRate()`).

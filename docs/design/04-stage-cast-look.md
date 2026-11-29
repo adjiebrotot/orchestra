@@ -12,7 +12,9 @@
 - A dark concert hall with two balcony tiers and rows of small warm lamps around the stage, as
   in `scene.png`. The lamps of the balcony rails go all around the hall. The low row of wall
   lamps has a gap at the back, so that no lamp floats above the orchestra. The lamps bloom, and
-  in a close shot they become soft discs.
+  in a close shot they become soft discs. Settings also offers two outdoor venues in the same
+  low-poly style: a snowy Nordic town plaza at night and a sunlit small island at sea (4.5,
+  Venues).
 - A square stage of glossy walnut planks with cut corners, a raised lip, and no steps, as in
   `orchestra-latest.png`. Yellow chairs and black music stands.
 - Post effects make the image of a film: a bloom, a depth of field in the close shots, a warm
@@ -1489,13 +1491,37 @@ edges of the triangles, so such a line breaks into dashes that move with the cam
   keeps the lit floor and the white fur below the shoulder of the curve, so the stage does not
   look over-exposed. With reduced motion, the noise, the motes, and the grain stand still (2.5).
 
-**Hall**
+**Hall and venues**
 
-The concert hall (`HALL` of `scene/hall.ts`) scales with the stage side. The balcony rails carry
-lamps all around. The low wall lamps skip the back (`HALL.wallLamps.backGap`), because lamps
-there floated above the orchestra and near the title of the first screen (2.8). Each lamp has a
-soft glow disc. The shell and the floor hold a baked light, because lights cost GPU time on large
-surfaces.
+The concert hall (`HALL` of `scene/hall.ts`) is the default venue (`DEFAULT_SCENE` of
+`scene/venue.ts`) and scales with the stage side. The balcony rails carry lamps all around. The low
+wall lamps skip the back (`HALL.wallLamps.backGap`), because lamps there floated above the
+orchestra and near the title of the first screen (2.8). Each lamp has a soft glow disc. The shell
+and the floor hold a baked light, because lights cost GPU time on large surfaces.
+
+`SCENE_IDS` of `scene/venue.ts` names the three venues: `hall`, `christmas-plaza`, and `island`.
+`venueLookOf()` gives each venue its lights, beam scale, atmospheric haze, clear color, and
+fallback environment (`CHRISTMAS_LOOK`, `ISLAND_LOOK`). `StageScene` rebuilds only the venue
+scene on a venue switch, so playback and seat state stay intact.
+
+- **Christmas plaza** (`PLAZA`, `PLAZA_COLORS` of `scene/christmas-plaza.ts`, `SNOW_COUNTS` of
+  `scene/christmas-effects.ts`). A snowy Nordic town square at night surrounds the stage: gabled
+  houses with Nordic trim and glowing windows, a clock tower, market stalls, a decorated spruce
+  tree with presents, lampposts, festoon strands, snow lanterns, and stage-edge pine garlands over
+  sculpted snowbanks. The far-plane sky dome draws stars, the winter moon, fjord ridges, and
+  aurora curtains, and `uHazeSkyFade` clears haze on upward sky rays. A GPU particle field draws
+  falling snow whose count follows the quality tier (`SNOW_COUNTS`).
+- **Island** (`ISLAND`, `ISLAND_COLORS` of `scene/island.ts`, `ISLAND_WATER_Y` and
+  `createIslandOcean()` of `scene/island-water.ts`). A sunlit small island sits at sea around the
+  stage, scaled by `islandUnit()`. The low-poly landmass holds coastal grass, beach sand, granite
+  boulders, coastal pines, cypresses, a lighthouse with a keeper cottage, a timber jetty with a
+  bobbing rowboat, distant islets, sailboats, and soaring seabirds. The ocean shader pairs
+  directional Gerstner swells with analytical liquid micro-waves, refracted golden sand, animated
+  sun caustics, Beer-Lambert depth absorption, subsurface wave glow, Fresnel reflections of the
+  coastal sky dome, GGX sun glitter, and lacy shoreline foam. The 3D ocean fades into the sky dome
+  before the camera far plane.
+- **Reduced motion.** With reduced motion on, snowfall, aurora, fairy-light twinkle, ocean waves,
+  caustics, bobbing boats, and seabirds freeze at time zero.
 
 **Post effects**
 
