@@ -71,6 +71,11 @@ export interface VenueLook {
    * of the camera. Its far depth then hid the boats and the huts on it.
    */
   readonly far: number;
+  /**
+   * The factor of the vignette of the post effects (design 4.5, post effects): 1 for the night
+   * venues. A venue in daylight takes less, because the vignette made its bright sky gray.
+   */
+  readonly vignette: number;
 }
 
 /**
@@ -183,17 +188,17 @@ export const TOWN_LOOK = {
   envTop: [0.7, 0.9, 2.0] as const,
 } as const;
 
-/** The values of a venue that daylight changes (design 4.5): the bloom and the far plane. */
-type DaylightValues = Pick<VenueLook, 'bloomThreshold' | 'far'>;
+/** The values of a venue that daylight changes (design 4.5): the bloom, the far plane, and the vignette. */
+type DaylightValues = Pick<VenueLook, 'bloomThreshold' | 'far' | 'vignette'>;
 
 /**
- * Gives the values of a venue at night, at call time: the bloom of the concert hall, and a far
- * plane that follows the distance to the target alone.
+ * Gives the values of a venue at night, at call time: the bloom of the concert hall, a far plane
+ * that follows the distance to the target alone, and the full vignette.
  *
  * @returns The values.
  */
 function nightValues(): DaylightValues {
-  return { bloomThreshold: POST_LOOK.bloomThreshold, far: 0 };
+  return { bloomThreshold: POST_LOOK.bloomThreshold, far: 0, vignette: 1 };
 }
 
 /** The look values, the default view, and the daylight values of each venue other than the hall. */

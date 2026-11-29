@@ -1451,7 +1451,7 @@ export class StageScene {
     renderScenePass(this.#renderer.shadowMap, depthPass, () => {
       if (this.#post) {
         const haze = depthPass ? this.#hazeOf(view) : null;
-        const vignette = vignetteOf(light, postView.cinema);
+        const vignette = vignetteOf(light, postView.cinema) * view.look.vignette;
         this.#post.render(view.scene, camera, focus, view.effects, timeSec, {
           haze,
           depth: depthPass ? { texture: this.#beamDepth.texture, parts: view.depthParts } : null,
