@@ -17,10 +17,9 @@ import {
   quad,
   snowLedge,
 } from './christmas-town-facade.ts';
-import type { Facade } from './christmas-town-facade.ts';
-import { addSteppedGable } from './christmas-town-houses.ts';
+import type { Band, Facade } from './christmas-town-facade.ts';
 import { SURFACES, addBall, addBox, mix, randomOf } from './christmas-town-mesh.ts';
-import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
+import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
 
 /**
  * The church and the market stalls of the Christmas town (design 4.5, venues). The values are in
@@ -281,6 +280,102 @@ function addClock(list: Triangles, bake: Bake, f: Facade, u: number, v: number, 
     0.105,
     dark,
   );
+}
+
+/**
+ * Gives the number of steps on each side of a stepped gable.
+ *
+ * @param width The width of the facade.
+ * @returns The number of steps.
+ */
+export function stepCount(width: number): number {
+  return Math.min(5, Math.max(3, Math.round(width / 1.25)));
+}
+
+/**
+ * Gives the bands of a stepped gable: one band for each step, and a taller pinnacle at the top.
+ *
+ * @param w The width of the facade.
+ * @param e The height of the eave.
+ * @param r The rise of the roof.
+ * @returns The bands.
+ */
+function steppedBands(w: number, e: number, r: number): Band[] {
+  const steps = stepCount(w);
+  const h = r / steps;
+  const bands: Band[] = [];
+  for (let i = 0; i < steps; i++) {
+    const half = (w / 2) * (1 - i / steps);
+    bands.push([e + i * h, e + (i + 1) * h + (i === steps - 1 ? 0.55 : 0), half, half]);
+  }
+  return bands;
+}
+
+/**
+ * Adds a stepped gable: the wall of each step, the two sides of each step back to the roof, and a
+ * coping stone with snow on each tread and on the pinnacle.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param f The frame of the facade of the gable.
+ * @param sizes The middle of the gable along the facade, its width, the height of its foot, and
+ *   the rise of the roof behind it.
+ * @param wall The color of the wall.
+ * @param stone The color of the coping stones.
+ * @param surface The kind of surface of the wall.
+ * @returns The bands of the steps, from the bottom to the top.
+ */
+export function addSteppedGable(
+  list: Triangles,
+  bake: Bake,
+  f: Facade,
+  sizes: readonly [number, number, number, number],
+  wall: Rgb,
+  stone: Rgb,
+  surface: Surface,
+): Band[] {
+  const [c, w, e, r] = sizes;
+  const bands = steppedBands(w, e, r);
+  list.withSurface(surface, () => outlinePanel(list, bake, f, c, bands, 0, wall));
+  const coping = mix(stone, [0, 0, 0], 0.1);
+  for (const [i, [v0, v1, half]] of bands.entries()) {
+    const next = bands[i + 1];
+    const inner = next ? next[2] : 0;
+    // The two sides of the step, back to the roof.
+    list.withSurface(surface, () => {
+      for (const sign of [-1, 1]) {
+        const u = c + sign * half;
+        const side: [Vec3, Vec3, Vec3, Vec3] =
+          sign < 0
+            ? [
+                onFacade(f, u, v0, -0.32),
+                onFacade(f, u, v0, 0),
+                onFacade(f, u, v1, 0),
+                onFacade(f, u, v1, -0.32),
+              ]
+            : [
+                onFacade(f, u, v0, 0),
+                onFacade(f, u, v0, -0.32),
+                onFacade(f, u, v1, -0.32),
+                onFacade(f, u, v1, 0),
+              ];
+        grid(list, bake, side, mix(wall, [0, 0, 0], 0.15));
+      }
+    });
+    // The coping stones and the snow on each tread, or on the top of the pinnacle.
+    list.surface = SURFACES.plain;
+    const treads: (readonly [number, number])[] = next
+      ? [
+          [c - half - 0.05, c - inner],
+          [c + inner, c + half + 0.05],
+        ]
+      : [[c - half - 0.05, c + half + 0.05]];
+    for (const [a, b] of treads) {
+      block(list, bake, f, [a, v1, b, v1 + 0.1], [-0.36, 0.06], coping);
+      snowLedge(list, bake, f, a, b, v1 + 0.1, [-0.34, 0.05], 0.08);
+    }
+  }
+  return bands;
 }
 
 /**
