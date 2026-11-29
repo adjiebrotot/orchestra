@@ -78,14 +78,36 @@ export function beatLengthAt(beats: Float64Array, time: number): number {
  *
  * @param beats The times of the conducted beats, sorted (`PosePlan.beats`).
  * @param startSec The song time of the first sound: 0, or the pause point.
- * @returns The count-in.
+ * @param out The count-in to write. A new count-in by default. A caller in the frame path keeps
+ *   one in a module scratch ({@link createCountIn}), so that a frame makes no new object.
+ * @returns `out`, with the count-in.
  */
-export function countInAt(beats: Float64Array, startSec: number): CountIn {
+export function countInAt(
+  beats: Float64Array,
+  startSec: number,
+  out: WritableCountIn = createCountIn(),
+): CountIn {
   const readySec = startSec <= 0 ? COUNT_IN.readySec : 0;
   const beatSec = Math.min(COUNT_IN.maxBeatSec, beatLengthAt(beats, startSec));
   const first = beats[0] ?? startSec;
-  const ictusSec = startSec <= 0 && first < startSec ? first : startSec;
-  return { startSec, readySec, beatSec, ictusSec, lengthSec: readySec + beatSec };
+  out.startSec = startSec;
+  out.readySec = readySec;
+  out.beatSec = beatSec;
+  out.ictusSec = startSec <= 0 && first < startSec ? first : startSec;
+  out.lengthSec = readySec + beatSec;
+  return out;
+}
+
+/** A count-in that {@link countInAt} writes in place. */
+export type WritableCountIn = { -readonly [K in keyof CountIn]: CountIn[K] };
+
+/**
+ * Makes a count-in for {@link countInAt} to write.
+ *
+ * @returns A count-in with all times at 0.
+ */
+export function createCountIn(): WritableCountIn {
+  return { startSec: 0, readySec: 0, beatSec: 0, ictusSec: 0, lengthSec: 0 };
 }
 
 /**

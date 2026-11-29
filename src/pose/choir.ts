@@ -6,8 +6,8 @@ import { placePoint } from '../models/instruments/hold.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { NO_TURN, Z_AXIS } from './axes.ts';
 import { createFrame, posePoint } from './frames.ts';
-import type { TorsoFrames } from './frames.ts';
-import { armRig, handToward, poseShoulder, writeArm, writeCurl } from './ik.ts';
+import type { Frame, TorsoFrames } from './frames.ts';
+import { armRig, createArmTask, handToward, poseShoulder, writeArm, writeCurl } from './ik.ts';
 import type { ArmRig } from './ik.ts';
 
 /** The hold of the choir folder (design 5.3). */
@@ -107,16 +107,33 @@ const flex = new Quaternion();
  * @param rotations The rotations of the pose to write.
  */
 export function poseChoir(rig: ChoirRig, frames: TorsoFrames, rotations: Float32Array): void {
-  const chest = frames.chest;
-  for (const side of [rig.left, rig.right]) {
-    const { arm } = side;
-    poseShoulder(arm, chest, rig.chestBind, NO_TURN, shoulder);
-    posePoint(chest, rig.chestBind, side.grip, grip);
-    handToward(shoulder, grip, hand);
-    const bend = arm.side === 'L' ? CHOIR_HOLD.flex : -CHOIR_HOLD.flex;
-    hand.multiply(flex.setFromAxisAngle(Z_AXIS, bend));
-    const wrist = grip.sub(palm.fromArray(arm.palm).applyQuaternion(hand));
-    writeArm({ arm, shoulder, wrist, hand, pole: side.pole }, chest.rotation, rotations);
-    writeCurl(arm, CHOIR_HOLD.curl, rotations);
-  }
+  poseChoirArm(rig, rig.left, frames.chest, rotations);
+  poseChoirArm(rig, rig.right, frames.chest, rotations);
+}
+
+/** The task of each arm of {@link poseChoirArm}, which the function writes before each solve. */
+const armTask = createArmTask();
+
+/**
+ * Writes one arm and its fingers of a singer, as {@link poseChoir} describes.
+ *
+ * @param rig The points of the singer.
+ * @param side The arm, its grip, and its pole.
+ * @param chest The posed frame of the chest.
+ * @param rotations The rotations of the pose to write.
+ */
+function poseChoirArm(rig: ChoirRig, side: ChoirSide, chest: Frame, rotations: Float32Array): void {
+  const { arm } = side;
+  poseShoulder(arm, chest, rig.chestBind, NO_TURN, shoulder);
+  posePoint(chest, rig.chestBind, side.grip, grip);
+  handToward(shoulder, grip, hand);
+  const bend = arm.side === 'L' ? CHOIR_HOLD.flex : -CHOIR_HOLD.flex;
+  hand.multiply(flex.setFromAxisAngle(Z_AXIS, bend));
+  armTask.arm = arm;
+  armTask.shoulder = shoulder;
+  armTask.wrist = grip.sub(palm.fromArray(arm.palm).applyQuaternion(hand));
+  armTask.hand = hand;
+  armTask.pole = side.pole;
+  writeArm(armTask, chest.rotation, rotations);
+  writeCurl(arm, CHOIR_HOLD.curl, rotations);
 }

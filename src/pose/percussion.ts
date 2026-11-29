@@ -1589,11 +1589,8 @@ function poseHand(
     nowPole.fromArray(mixPole(hang.pole, pole, 1 - swap.table)).applyQuaternion(chest.rotation);
     // The left paw goes from the piece that it puts down to the piece that it takes. The right
     // wrist goes on an arc in front of the belly (`TAMBOURINE_HOLD.beaterArc`).
-    const [from, to] = !left
-      ? [s.tableBeater, s.tableBeater]
-      : swap.toTambourine
-        ? [s.tableTriangle, s.tableTambourine]
-        : [s.tableTambourine, s.tableTriangle];
+    const from = !left ? s.tableBeater : swap.toTambourine ? s.tableTriangle : s.tableTambourine;
+    const to = !left ? s.tableBeater : swap.toTambourine ? s.tableTambourine : s.tableTriangle;
     const palm = tablePaw(
       s.pawBinds[which],
       arm,

@@ -23,7 +23,14 @@ import { batonAt, resumeLift } from './conductor-notes.ts';
 import type { BatonState } from './conductor-notes.ts';
 import { CUE_MOTION, createCueState, cueStateAt } from './cues.ts';
 import type { CueState } from './cues.ts';
-import { NO_COUNT_IN, countInAt, leaderNodAt, noteLayerTime, readyAt } from './count-in.ts';
+import {
+  NO_COUNT_IN,
+  countInAt,
+  createCountIn,
+  leaderNodAt,
+  noteLayerTime,
+  readyAt,
+} from './count-in.ts';
 import type { CountIn } from './count-in.ts';
 import { poseChoir } from './choir.ts';
 import { CHOIR_MOTION, choirStateAt, createChoirState } from './choir-notes.ts';
@@ -363,6 +370,33 @@ const FREE_HEADS: ReadonlySet<NoteLayer['family']> = new Set<NoteLayer['family']
 const FLOOR_INSTRUMENTS: ReadonlySet<InstrumentId> = new Set<InstrumentId>(['cello', 'contrabass']);
 
 /**
+ * Gives the drag of an ear or of the tail behind a change of the head or of the sway.
+ *
+ * @param change The change since one `lagSec` before, in radians.
+ * @param factor The share of the change that the part turns back.
+ * @param max The largest drag, in radians.
+ * @returns The drag, in radians.
+ */
+function drag(change: number, factor: number, max: number): number {
+  return MathUtils.clamp(-factor * change, -max, max);
+}
+
+/**
+ * Writes the turn of one ear: first the roll, then the yaw, then the pitch.
+ *
+ * @param r The rotations of the pose to write.
+ * @param bone The bone of the ear.
+ * @param roll The roll, with the twitch and the drag, in radians.
+ * @param yaw The yaw of the drag, in radians.
+ * @param pitch The pitch of the drag, in radians.
+ */
+function writeEar(r: Float32Array, bone: number, roll: number, yaw: number, pitch: number): void {
+  turn.setFromAxisAngle(Z_AXIS, roll);
+  turn.multiply(second.setFromAxisAngle(Y_AXIS, yaw));
+  setBoneRotation(r, bone, turn.multiply(second.setFromAxisAngle(X_AXIS, pitch)));
+}
+
+/**
  * Writes the body layer of one animal: the breath and the sway of the spine, the look at the
  * conductor, the ears, the tail, and the blink (design 5.1). The legs keep the bind pose (4.7),
  * except the right leg of a pianist on the damper pedal and the legs of a side move (5.3).
@@ -423,8 +457,6 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
     MathUtils.clamp(player.lookYaw, -m.peek, m.peek) * plannedBefore.weight * body.peek;
   const o = OVERLAP;
   const earMax = player.earTwitch === 0 ? o.earMax * o.hanging : o.earMax;
-  const drag = (change: number, factor: number, max: number): number =>
-    MathUtils.clamp(-factor * change, -max, max);
   const dragYaw = drag(
     player.lookYaw * (look - lookBefore) * body.look + peek - peekBefore,
     o.ear,
@@ -436,14 +468,8 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
   const spread = posture.ear * (player.earTwitch === 0 ? o.hanging : 1);
   const twitchL = idle.earL * player.earTwitch * m.ear + spread;
   const twitchR = -(idle.earR * player.earTwitch * m.ear + spread);
-  for (const [bone, twitch] of [
-    [BONES.earL, twitchL],
-    [BONES.earR, twitchR],
-  ] as const) {
-    turn.setFromAxisAngle(Z_AXIS, twitch + dragRoll);
-    turn.multiply(second.setFromAxisAngle(Y_AXIS, dragYaw));
-    setBoneRotation(r, bone, turn.multiply(second.setFromAxisAngle(X_AXIS, dragPitch)));
-  }
+  writeEar(r, BONES.earL, twitchL + dragRoll, dragYaw, dragPitch);
+  writeEar(r, BONES.earR, twitchR + dragRoll, dragYaw, dragPitch);
   // The second tail bone takes the idle sway and the drag one `lagSec` later than the first, so
   // that the motion travels down the tail.
   const tail1 = (idle.tail * m.tail1 + drag(body.swayStep, o.tail, o.tailMax)) * player.tailSway;
@@ -909,6 +935,9 @@ function createFrameScratch(): FrameScratch {
 
 /** The states of the frame that each call of `poseAt()` writes before it reads them. */
 const FRAME = createFrameScratch();
+
+/** The count-in of the frame, which each call of `poseAt()` writes ({@link countInAt}). */
+const COUNT_IN_SCRATCH = createCountIn();
 
 /**
  * Calculates the pose of one animal.
@@ -1377,7 +1406,9 @@ export function poseAt(
   const scratch = FRAME;
   scratch.audibility = audibility;
   scratch.wallTime = wallTime;
-  scratch.countIn = transport.seekStart ? NO_COUNT_IN : countInAt(plan.beats, transport.startSec);
+  scratch.countIn = transport.seekStart
+    ? NO_COUNT_IN
+    : countInAt(plan.beats, transport.startSec, COUNT_IN_SCRATCH);
   scratch.songTime = songTime;
   scratch.transport = transport;
   scratch.leaderNod = 0;

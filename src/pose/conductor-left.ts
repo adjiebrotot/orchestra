@@ -292,7 +292,6 @@ export function valueAt(beats: Float64Array, values: Float32Array, time: number)
  * @param out The state to write.
  */
 export function leftHandAt(track: LeftHandTrack, time: number, out: LeftHandState): void {
-  const r = LEFT_HAND_RULES;
   out.mirror = valueAt(track.beats, track.mirror, time);
   out.swell = valueAt(track.beats, track.swell, time);
   out.fade = valueAt(track.beats, track.fade, time);
@@ -300,15 +299,27 @@ export function leftHandAt(track: LeftHandTrack, time: number, out: LeftHandStat
   out.close = 0;
   // A hold can start while the hold before it still goes back, so both count.
   const k = lastAtOrBefore(track.holdStarts, time);
-  for (const hold of [track.holds[k - 1], track.holds[k]]) {
-    if (!hold) {
-      continue;
-    }
-    const rise = smoothstep((time - hold.startSec) / r.holdRiseSec);
-    const fall = 1 - smoothstep((time - hold.endSec) / r.holdFallSec);
-    out.hold = Math.max(out.hold, Math.min(rise, fall));
-    if (hold.cutOff) {
-      out.close = Math.max(out.close, smoothstep(1 - (hold.endSec - time) / r.closeSec) * fall);
-    }
+  addHold(track.holds[k - 1], time, out);
+  addHold(track.holds[k], time, out);
+}
+
+/**
+ * Adds the weight of the held palm and of the cut-off of one held chord to the weights of the left
+ * hand ({@link leftHandAt}). Each weight takes the larger of the two values.
+ *
+ * @param hold The held chord, or `undefined` for no chord.
+ * @param time The song time.
+ * @param out The state to write.
+ */
+function addHold(hold: Hold | undefined, time: number, out: LeftHandState): void {
+  if (!hold) {
+    return;
+  }
+  const r = LEFT_HAND_RULES;
+  const rise = smoothstep((time - hold.startSec) / r.holdRiseSec);
+  const fall = 1 - smoothstep((time - hold.endSec) / r.holdFallSec);
+  out.hold = Math.max(out.hold, Math.min(rise, fall));
+  if (hold.cutOff) {
+    out.close = Math.max(out.close, smoothstep(1 - (hold.endSec - time) / r.closeSec) * fall);
   }
 }

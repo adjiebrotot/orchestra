@@ -258,15 +258,15 @@ export interface ArmTask {
    * The largest twist of the hand on its forearm, around the bind axis of the forearm, in
    * radians. A larger twist turns the hand back to it around that axis. No limit by default.
    */
-  readonly maxTwist?: number;
+  maxTwist?: number;
   /**
    * A twist of the hand on its forearm, around the bind axis of the forearm, in radians, toward
    * which the hand turns by {@link ArmTask.twistWeight}. The turn changes the twist of `hand` with
    * no wrap at ±180°, so a twist that moves smoothly gives a hand that moves smoothly.
    */
-  readonly twist?: number;
+  twist?: number;
   /** The weight of {@link ArmTask.twist}, from 0 to 1. 0 by default. */
-  readonly twistWeight?: number;
+  twistWeight?: number;
 }
 
 /** An arm with no bones at the origin: the arm of a new task, until its caller writes it. */

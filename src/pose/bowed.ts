@@ -9,7 +9,15 @@ import type { BowedHold, BowedRig, RigPoints } from './bowed-rig.ts';
 import { createFrame, posePoint, setBoneRotation, setFromBasis } from './frames.ts';
 import type { TorsoFrames } from './frames.ts';
 import { HAND_FRAMES, handPlaceOf } from './fingering.ts';
-import { ARM_REACH, createArmPose, poseShoulder, solveArm, writeArm, writeCurl } from './ik.ts';
+import {
+  ARM_REACH,
+  createArmPose,
+  createArmTask,
+  poseShoulder,
+  solveArm,
+  writeArm,
+  writeCurl,
+} from './ik.ts';
 import type { ArmRig } from './ik.ts';
 import { keepMoveBend, liftShoulder } from './round-arms.ts';
 import { smoothstep } from '../math.ts';
@@ -1793,19 +1801,6 @@ export function steadyHand(
   return out;
 }
 
-/** The parts of the pose that {@link holdArm} reads. */
-interface HoldArmInput {
-  readonly rig: BowedRig;
-  readonly chest: { readonly rotation: Quaternion };
-  readonly shoulder: { readonly position: Vector3; readonly rotation: Quaternion };
-  readonly strings: StringsPlace;
-  readonly state: BowState;
-  /** The eased weight of the playing pose. */
-  readonly weight: number;
-  /** The roll of the hand around the rest bow in the rest pose, in radians ({@link restRollOf}). */
-  readonly restRoll: number;
-}
-
 const restShoulder = createFrame();
 const restTurn = new Quaternion();
 const restArmPole = new Vector3();
@@ -1864,20 +1859,39 @@ function restRollOf(rig: BowedRig, frames: TorsoFrames, bow: BowPlace): number {
  * follows the palm. Last, the hand turns on the stick, so that the paw keeps its place on the
  * stick.
  *
- * @param input The parts of the pose.
+ * The function takes the parts of the pose as separate arguments, so that a frame and the call
+ * for the steady hold make no object of them.
+ *
+ * @param rig The rig of the player.
+ * @param chest The posed frame of the chest.
+ * @param shoulder The posed `shoulder` bone of the bow arm.
+ * @param strings The strings at their place.
+ * @param state The state of the bow.
+ * @param weight The eased weight of the playing pose.
+ * @param restRoll The roll of the hand around the rest bow in the rest pose, in radians
+ *   ({@link restRollOf}).
  * @param pizzicato 0 for the bow on the strings, 1 for pizzicato.
  * @param out The arm to write.
  * @returns `out`.
  */
-function holdArm(input: HoldArmInput, pizzicato: number, out: HoldArm): HoldArm {
-  const { rig, chest, shoulder, strings, state, weight } = input;
+function holdArm(
+  rig: BowedRig,
+  chest: { readonly rotation: Quaternion },
+  shoulder: { readonly position: Vector3; readonly rotation: Quaternion },
+  strings: StringsPlace,
+  state: BowState,
+  weight: number,
+  restRoll: number,
+  pizzicato: number,
+  out: HoldArm,
+): HoldArm {
   const bow = places.bow;
   const heldHand = places.hand;
   if (weight < 1) {
     // In the lift and the lowering, the hand mixes the rest bow with the bow of the steady hold
     // of the play, with its own roll. The roll toward the elbow of the moving arm passed the far
     // side of the stick and turned the bow paw of the hippo by 50° in 12 ms.
-    holdArm({ ...input, weight: 1 }, pizzicato, playArm);
+    holdArm(rig, chest, shoulder, strings, state, 1, restRoll, pizzicato, playArm);
     steadyBow.rotation
       .copy(playArm.rotation)
       .multiply(bowBack.setFromAxisAngle(X_AXIS, -playArm.onStick))
@@ -1956,10 +1970,10 @@ function holdArm(input: HoldArmInput, pizzicato: number, out: HoldArm): HoldArm 
           .multiply(bowLocal.setFromAxisAngle(stickBind.fromArray(rig.stick), -playRoll));
         held.grip.fromArray(rig.grip).applyQuaternion(heldHand.rotation).add(heldHand.wrist);
       }
-      const restRoll = weight < 1 ? input.restRoll : 0;
+      const fromRoll = weight < 1 ? restRoll : 0;
       liftMix(restBow.rotation, held.rotation, weight, held.rotation);
       held.grip.lerpVectors(restBow.grip, held.grip, weight);
-      const mixed = restRoll + (playRoll - restRoll) * weight;
+      const mixed = fromRoll + (playRoll - fromRoll) * weight;
       const own = rollToward(rig, held, aim);
       // In the lift and the lowering, the limit is soft, and the roll toward the elbow fades out
       // near the play, so that the roll meets the roll of the play at the weight 1. A hard limit
@@ -1997,6 +2011,9 @@ function holdArm(input: HoldArmInput, pizzicato: number, out: HoldArm): HoldArm 
   out.angle = angle;
   return out;
 }
+
+/** The task of each arm of {@link poseBowed}, which the function writes before each solve. */
+const armTask = createArmTask();
 
 /**
  * Writes the arms and the instrument of a bowed string player (design 5.3, 4.7). The bow plays
@@ -2104,11 +2121,10 @@ export function poseBowed(
     basePole.copy(restPole);
   }
   const restRoll = weight < 1 ? restRollOf(rig, frames, restBowAt) : 0;
-  const arm = { rig, chest, shoulder, strings, state, weight, restRoll };
   let angle: number;
   let onStick: number;
   if (pizzicato <= 0 || pizzicato >= 1) {
-    holdArm(arm, pizzicato, bowArm);
+    holdArm(rig, chest, shoulder, strings, state, weight, restRoll, pizzicato, bowArm);
     heldHand.wrist.copy(bowArm.wrist);
     heldHand.rotation.copy(bowArm.rotation);
     pole.copy(bowArm.pole);
@@ -2120,8 +2136,8 @@ export function poseBowed(
     // cello by 68° in 1/240 s near the start of a change. The hand turns at an even speed on the
     // side on which it stays nearer the mean of the two forearms, as the two hands of the
     // contrabass are near 180° apart.
-    holdArm(arm, 0, bowArm);
-    holdArm(arm, 1, pluckArm);
+    holdArm(rig, chest, shoulder, strings, state, weight, restRoll, 0, bowArm);
+    holdArm(rig, chest, shoulder, strings, state, weight, restRoll, 1, pluckArm);
     mixRotation(bowArm.forearm, pluckArm.forearm, 0.5, meanForearm);
     turnNear(bowArm.rotation, pluckArm.rotation, pizzicato, meanForearm, heldHand.rotation);
     mixWrist(rig.armR, shoulder.position, pizzicato, heldHand.wrist);
@@ -2135,17 +2151,12 @@ export function poseBowed(
 
   softReach(rig.armR, shoulder.position, weight, heldHand.wrist);
   poleR.copy(pole).applyQuaternion(chestInverse.copy(chest.rotation).invert()).toArray(poleTuple);
-  writeArm(
-    {
-      arm: rig.armR,
-      shoulder,
-      wrist: heldHand.wrist,
-      hand: heldHand.rotation,
-      pole: poleTuple,
-    },
-    chest.rotation,
-    rotations,
-  );
+  armTask.arm = rig.armR;
+  armTask.shoulder = shoulder;
+  armTask.wrist = heldHand.wrist;
+  armTask.hand = heldHand.rotation;
+  armTask.pole = poleTuple;
+  writeArm(armTask, chest.rotation, rotations);
 
   // The bow turns back in the hand by the roll, so that its hair keeps its side, and the fingers
   // turn it by the tilt while the bow plays. It also turns back by the turn of the hand on the
@@ -2179,18 +2190,12 @@ export function poseBowed(
     stopHandAt(rig, place, strings, stop, playGrip, finger, handL);
   }
   shoulderTurnL(rig, weight, turnL);
-  const shoulderFrameL = poseShoulder(rig.armL, chest, rig.chestBind, turnL, shoulderL);
-  writeArm(
-    {
-      arm: rig.armL,
-      shoulder: shoulderFrameL,
-      wrist: handL.wrist,
-      hand: handL.rotation,
-      pole: poleL.toArray(poleTuple),
-    },
-    chest.rotation,
-    rotations,
-  );
+  armTask.arm = rig.armL;
+  armTask.shoulder = poseShoulder(rig.armL, chest, rig.chestBind, turnL, shoulderL);
+  armTask.wrist = handL.wrist;
+  armTask.hand = handL.rotation;
+  armTask.pole = poleL.toArray(poleTuple);
+  writeArm(armTask, chest.rotation, rotations);
 
   setBoneRotation(rotations, rig.armR.bones.shoulder, turn);
   setBoneRotation(rotations, rig.armL.bones.shoulder, turnL);

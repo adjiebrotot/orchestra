@@ -254,7 +254,6 @@ function onArc(
 export function batonAt(track: BatonTrack, time: number, out: BatonState, ready = 0): void {
   const { beats, points, arcs, rest } = track;
   const k = lastAtOrBefore(beats, time);
-  const pointOf = (i: number): PatternPoint => [points[2 * i] ?? 0, points[2 * i + 1] ?? 0];
   const first = beats[0];
   const second = beats[1];
   const lastBeat = beats[beats.length - 1];
@@ -267,11 +266,9 @@ export function batonAt(track: BatonTrack, time: number, out: BatonState, ready 
     // The preparatory beat: the baton comes to the first beat in the time of the first beat.
     const length = second === undefined ? COUNT_IN.defaultBeatSec : second - first;
     const progress = Math.max(0, 1 - (first - time) / length);
-    const from: PatternPoint = [
-      rest[0] + (track.ready[0] - rest[0]) * ready,
-      rest[1] + (track.ready[1] - rest[1]) * ready,
-    ];
-    onArc(out, from, pointOf(0), arcs[0] ?? 0, progress);
+    fromPoint[0] = rest[0] + (track.ready[0] - rest[0]) * ready;
+    fromPoint[1] = rest[1] + (track.ready[1] - rest[1]) * ready;
+    onArc(out, fromPoint, pointOf(points, 0, toPoint), arcs[0] ?? 0, progress);
     return;
   }
   const start = beats[k] ?? first;
@@ -280,12 +277,40 @@ export function batonAt(track: BatonTrack, time: number, out: BatonState, ready 
     // After the last beat, the baton goes back to the rest point in the time of the beat before.
     const length = k > 0 ? lastBeat - (beats[k - 1] ?? 0) : COUNT_IN.defaultBeatSec;
     const progress = Math.min(1, (time - start) / length);
-    onArc(out, pointOf(k), rest, arcs[k] ?? 0, progress);
+    onArc(out, pointOf(points, k, fromPoint), rest, arcs[k] ?? 0, progress);
     return;
   }
   const progress = (time - start) / (end - start);
   const snap = track.snaps[k] ?? 0;
-  onArc(out, pointOf(k), pointOf(k + 1), arcs[k + 1] ?? 0, progress, snap, track.energies[k] ?? 0);
+  onArc(
+    out,
+    pointOf(points, k, fromPoint),
+    pointOf(points, k + 1, toPoint),
+    arcs[k + 1] ?? 0,
+    progress,
+    snap,
+    track.energies[k] ?? 0,
+  );
+}
+
+/** The start point of the path of the baton in {@link batonAt}, which it writes before each use. */
+const fromPoint: [x: number, y: number] = [0, 0];
+
+/** The end point of the path of the baton in {@link batonAt}, which it writes before each use. */
+const toPoint: [x: number, y: number] = [0, 0];
+
+/**
+ * Reads the point of one beat of a baton track.
+ *
+ * @param points The points of the beats, two numbers for each beat (`BatonTrack.points`).
+ * @param i The index of the beat.
+ * @param out The point to write.
+ * @returns `out`.
+ */
+function pointOf(points: Float64Array, i: number, out: [x: number, y: number]): PatternPoint {
+  out[0] = points[2 * i] ?? 0;
+  out[1] = points[2 * i + 1] ?? 0;
+  return out;
 }
 
 /**

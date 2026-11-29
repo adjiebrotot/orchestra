@@ -17,7 +17,15 @@ import { createFrame, setBoneRotation, setFromBasis } from './frames.ts';
 import type { Frame, TorsoFrames } from './frames.ts';
 import { hangingArm, hangingHand, hangingWrist } from './hang.ts';
 import type { HangingArm } from './hang.ts';
-import { armRig, handToward, limitReach, poseShoulder, writeArm, writeCurl } from './ik.ts';
+import {
+  armRig,
+  createArmTask,
+  handToward,
+  limitReach,
+  poseShoulder,
+  writeArm,
+  writeCurl,
+} from './ik.ts';
 import type { ArmRig } from './ik.ts';
 import { plantedLegs } from './side-move.ts';
 import type { PlantedLegs } from './side-move.ts';
@@ -663,6 +671,9 @@ function directionOf(yaw: number, lift: number, out: Vector3): Vector3 {
   return out.set(-Math.sin(yaw) * level, Math.sin(lift), -Math.cos(yaw) * level);
 }
 
+/** The task of the right arm of {@link poseConductor}, which it writes before each solve. */
+const rightTask = createArmTask();
+
 /**
  * Writes the arms and the fingers of the conductor (design 5.4, 4.7). The right hand moves the tip
  * of the baton to its point in the beat plane, and the two-bone IK places the arm. The beat plane
@@ -712,17 +723,12 @@ export function poseConductor(
   hangingHand(rig.hangR, hangFrame, restHand).multiply(restBend);
   const mix = 1 - (1 - weight) ** LIFT_HAND_EASE;
   mixRotation(restHand, hand, mix, hand);
-  writeArm(
-    {
-      arm: rig.right,
-      shoulder: right,
-      wrist: wrist.lerpVectors(hanging, wrist, weight),
-      hand,
-      pole: mixPole(hold.restPoleR, hold.poleR, weight),
-    },
-    chest.rotation,
-    rotations,
-  );
+  rightTask.arm = rig.right;
+  rightTask.shoulder = right;
+  rightTask.wrist = wrist.lerpVectors(hanging, wrist, weight);
+  rightTask.hand = hand;
+  rightTask.pole = mixPole(hold.restPoleR, hold.poleR, weight);
+  writeArm(rightTask, chest.rotation, rotations);
   // The fingers stay closed around the baton in each pose, also with the arms down.
   writeCurl(rig.right, hold.batonCurl, rotations);
 
@@ -791,6 +797,12 @@ function placeOf(
   turnWithTorso(rig, followBody(rig, place, state), torsoYaw);
   fingers.fromArray(of.fingers).normalize().applyAxisAngle(Y_AXIS, torsoYaw);
 }
+
+/**
+ * The task of the left arm of {@link poseLeftHand}, which it writes before each solve, with the
+ * twist of the palm.
+ */
+const leftTask = createArmTask();
 
 /**
  * Writes the left arm and its fingers (design 5.4). Between its cues, the hand rests at the quiet
@@ -881,19 +893,14 @@ function poseLeftHand(
   }
   levelOf(left, frames.root);
   hangingWrist(rig.hangL, hangFrame, hanging);
-  writeArm(
-    {
-      arm: rig.left,
-      shoulder: left,
-      wrist: mixWrist(left.position, hanging, wrist, weight),
-      hand: mixRotation(hangingHand(rig.hangL, hangFrame, restHand), hand, weight, hand),
-      pole: mixPole(CONDUCTOR_HOLD.restPoleL, CONDUCTOR_HOLD.poleL, weight),
-      maxTwist: MAX_TWIST_L,
-      twist: palmTwist,
-      twistWeight: palmWeight * weight,
-    },
-    chest.rotation,
-    rotations,
-  );
+  leftTask.arm = rig.left;
+  leftTask.shoulder = left;
+  leftTask.wrist = mixWrist(left.position, hanging, wrist, weight);
+  leftTask.hand = mixRotation(hangingHand(rig.hangL, hangFrame, restHand), hand, weight, hand);
+  leftTask.pole = mixPole(CONDUCTOR_HOLD.restPoleL, CONDUCTOR_HOLD.poleL, weight);
+  leftTask.maxTwist = MAX_TWIST_L;
+  leftTask.twist = palmTwist;
+  leftTask.twistWeight = palmWeight * weight;
+  writeArm(leftTask, chest.rotation, rotations);
   writeCurl(rig.left, curl * weight, rotations);
 }
