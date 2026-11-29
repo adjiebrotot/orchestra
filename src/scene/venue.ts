@@ -65,6 +65,12 @@ export interface VenueLook {
    * daylight starts it higher than the night venues, so that its sky and sand do not glow.
    */
   readonly bloomThreshold: number;
+  /**
+   * The smallest far plane of the camera, in meters (design 4.5, camera), or 0 for a far plane
+   * that follows the distance to the target alone. The sea of a venue reaches past the far plane
+   * of the camera. Its far depth then hid the boats and the huts on it.
+   */
+  readonly far: number;
 }
 
 /**
@@ -177,16 +183,17 @@ export const TOWN_LOOK = {
   envTop: [0.7, 0.9, 2.0] as const,
 } as const;
 
-/** The values of a venue that daylight changes (design 4.5): the bloom. */
-type DaylightValues = Pick<VenueLook, 'bloomThreshold'>;
+/** The values of a venue that daylight changes (design 4.5): the bloom and the far plane. */
+type DaylightValues = Pick<VenueLook, 'bloomThreshold' | 'far'>;
 
 /**
- * Gives the values of a venue at night, at call time: the bloom of the concert hall.
+ * Gives the values of a venue at night, at call time: the bloom of the concert hall, and a far
+ * plane that follows the distance to the target alone.
  *
  * @returns The values.
  */
 function nightValues(): DaylightValues {
-  return { bloomThreshold: POST_LOOK.bloomThreshold };
+  return { bloomThreshold: POST_LOOK.bloomThreshold, far: 0 };
 }
 
 /** The look values, the default view, and the daylight values of each venue other than the hall. */

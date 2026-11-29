@@ -185,6 +185,11 @@ export class StageCamera {
   readonly #stageSide: number;
   /** The change of the default view for the venue (design 4.5, camera). */
   readonly #venueView: VenueView;
+  /**
+   * The smallest far plane of the venue, in meters (design 4.5, camera): a venue with parts far
+   * out on the sea keeps them in front of the far plane, so that they keep their depth.
+   */
+  readonly #leastFar: number;
   #width = 1;
   #height = 1;
   /** True after the user or a shot moves the view. Then a resize keeps the view. */
@@ -236,6 +241,8 @@ export class StageCamera {
    *   the stage in the first screen (design 2.8). 0 for no players.
    * @param venueView The change of the default view for the venue (design 4.5, camera). The
    *   default is no change.
+   * @param leastFar The smallest far plane of the venue, in meters (design 4.5, camera). The
+   *   default is 0: the far plane follows the distance to the target alone.
    */
   constructor(
     canvas: HTMLElement | null,
@@ -243,9 +250,11 @@ export class StageCamera {
     reducedMotion: boolean,
     stageTop = 0,
     venueView: VenueView = PLAIN_VIEW,
+    leastFar = 0,
   ) {
     this.#stageSide = stageSide;
     this.#venueView = venueView;
+    this.#leastFar = leastFar;
     this.#stageTop = stageTop;
     this.#reducedMotion = reducedMotion;
     this.camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, NEAR, farPlane(1, stageSide));
@@ -741,7 +750,7 @@ export class StageCamera {
 
   #updateFar(): void {
     const distance = this.camera.position.distanceTo(this.#controls.target);
-    this.camera.far = farPlane(distance, this.#stageSide);
+    this.camera.far = Math.max(farPlane(distance, this.#stageSide), this.#leastFar);
     this.camera.updateProjectionMatrix();
   }
 }
