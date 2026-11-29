@@ -397,6 +397,34 @@ function writeEar(r: Float32Array, bone: number, roll: number, yaw: number, pitc
 }
 
 /**
+ * Gives the share of the turn of the head toward the conductor (design 5.1). A planned look comes
+ * before an idle look, and the idle look fills the rest of the turn. A busy player makes no idle
+ * look: the gate follows the note rate with no jump (`Activity.busy`).
+ *
+ * @param planned The planned look at the time.
+ * @param idle The idle motion at the time.
+ * @param activity The activity of the player at the time.
+ * @returns The share.
+ */
+function lookShare(planned: PlannedLook, idle: IdleState, activity: Activity): number {
+  return planned.weight + idle.look * (1 - activity.busy) * (1 - clamp01(planned.weight));
+}
+
+/**
+ * Gives the peek of the head toward the conductor in a planned look: the yaw of the look, at most
+ * `BODY_MOTION.peek`, by the weight of the look and the peek share of the body.
+ *
+ * @param player The plan of the animal.
+ * @param planned The planned look at the time.
+ * @param body The body angles of the animal.
+ * @returns The peek, in radians.
+ */
+function peekOf(player: PlayerPlan, planned: PlannedLook, body: BodyAngles): number {
+  const m = BODY_MOTION;
+  return MathUtils.clamp(player.lookYaw, -m.peek, m.peek) * planned.weight * body.peek;
+}
+
+/**
  * Writes the body layer of one animal: the breath and the sway of the spine, the look at the
  * conductor, the ears, the tail, and the blink (design 5.1). The legs keep the bind pose (4.7),
  * except the right leg of a pianist on the damper pedal and the legs of a side move (5.3).
@@ -429,11 +457,10 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
   );
   yawAxis.set(0, Math.cos(body.upright), Math.sin(body.upright));
   rollAxis.set(0, -Math.sin(body.upright), Math.cos(body.upright));
-  // A planned look comes before an idle look, and the idle look fills the rest of the turn. A busy
-  // player makes no idle look: the gate follows the note rate with no jump (`Activity.busy`).
+  // The share of the look comes from the planned look and the idle look (`lookShare()`).
   const { planned, activity, activityBefore } = scratch;
-  const look = planned.weight + idle.look * (1 - activity.busy) * (1 - clamp01(planned.weight));
-  const peek = MathUtils.clamp(player.lookYaw, -m.peek, m.peek) * planned.weight * body.peek;
+  const look = lookShare(planned, idle, activity);
+  const peek = peekOf(player, planned, body);
   // The seeded turn and tilt of the head follow the share of the look, so that a wind player keeps
   // the mouthpiece on the lips.
   const { posture } = player;
@@ -450,11 +477,8 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
   }
   // The ears lag behind the turn of the head and the sway, and the tail behind the sway.
   const { idleBefore, plannedBefore } = scratch;
-  const lookBefore =
-    plannedBefore.weight +
-    idleBefore.look * (1 - activityBefore.busy) * (1 - clamp01(plannedBefore.weight));
-  const peekBefore =
-    MathUtils.clamp(player.lookYaw, -m.peek, m.peek) * plannedBefore.weight * body.peek;
+  const lookBefore = lookShare(plannedBefore, idleBefore, activityBefore);
+  const peekBefore = peekOf(player, plannedBefore, body);
   const o = OVERLAP;
   const earMax = player.earTwitch === 0 ? o.earMax * o.hanging : o.earMax;
   const dragYaw = drag(
@@ -988,7 +1012,6 @@ function poseAnimal(
   body.breath = 1;
   body.level = 1;
   body.lean = 0;
-  body.slouch = 0;
   body.look = 1;
   body.peek = 0;
   plannedLookAt(player.looks, noteTime, scratch.planned);
@@ -1001,14 +1024,12 @@ function poseAnimal(
   const floor = FLOOR_INSTRUMENTS.has(player.instrument);
   body.slouch = BASE_BODY_INSTRUMENTS.has(player.instrument) ? 0 : player.posture.slouch;
   body.nod = floor ? 0 : scratch.leaderNod;
-  body.nodHead = 0;
   body.roll = 0;
   body.upright = 0;
-  if (floor) {
-    body.nodHead = Math.max(0, -scratch.leaderNod);
-  } else if (FREE_HEADS.has(note.family)) {
-    body.nodHead = -scratch.leaderNod;
-  }
+  // A leader of a floor instrument lifts the head with the breath and drops it to level, and a
+  // free head nods with the upper body (`FREE_HEADS`).
+  const freeNod = FREE_HEADS.has(note.family) ? -scratch.leaderNod : 0;
+  body.nodHead = floor ? Math.max(0, -scratch.leaderNod) : freeNod;
   // The head of a keyboard, harp, or percussion player nods toward the instrument before the hands
   // start the approach to a phrase (`headLeadAt()`). A planned look at the conductor comes first.
   body.nodHead -=
@@ -1021,13 +1042,12 @@ function poseAnimal(
       // A violinist rests the jaw on the chin rest while it plays (`BowedHold.headDrop`). A hold
       // can lift the head at rest (`BowedHold.restHeadLift`). The head of a carried instrument
       // moves with the instrument, and a free head leads with the trunk.
-      const floorHead = FLOOR_INSTRUMENTS.has(player.instrument);
-      const head = floorHead ? trunk : held;
+      const head = floor ? trunk : held;
       body.lift = -hold.headDrop * head + (hold.restHeadLift ?? 0) * (1 - head);
       body.headTurn = hold.headTurn * head;
       // The violin and the viola lie under the chin while they play, so the head follows the
       // chest. A floor instrument leaves the head free.
-      body.level = floorHead ? 1 : 1 - head;
+      body.level = floor ? 1 : 1 - head;
       // The trunk leans a little into a loud chord.
       body.lean += accentLean(player, noteTime, trunk, activity);
       // A bassist nods the head into a loud chord, and the trunk keeps still (`ACCENT_NODS`).
