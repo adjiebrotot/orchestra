@@ -267,8 +267,8 @@ export interface ConductorLayer {
 
 /**
  * The note data of one animal, by motion family. A switch on `family` selects the data. Each
- * family has its own member, its branch in `noteLayerSteps()`, and its case in `poseAnimal()` of
- * `pose-at.ts`.
+ * family has its own member, its branch in `noteLayerSteps()`, and its pose function in
+ * `pose-at.ts`, such as `poseBowedAnimal()`, which `poseAnimal()` calls.
  */
 export type NoteLayer =
   | BowedLayer

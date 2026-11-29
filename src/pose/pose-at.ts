@@ -1295,7 +1295,119 @@ function posePercussionAnimal(
 }
 
 /**
- * Calculates the pose of one animal.
+ * Calculates the pose of the conductor, after the shared part of {@link poseAnimal}: the motion
+ * at the song end, the baton, the expression, the cues, and the left hand, the turn, the lean,
+ * and the stance of the body, the body layer, then the feet and the arms. It writes the module
+ * {@link stance} in a turn with steps.
+ *
+ * @param plan The plan of the score.
+ * @param player The plan of the conductor.
+ * @param note The note layer of the conductor.
+ * @param noteTime The song time of the note layer.
+ * @param weight The eased weight of the playing pose. The conductor moves as one.
+ * @param scratch The states of the frame.
+ * @param pose The pose to write.
+ */
+function poseConductorAnimal(
+  plan: PosePlan,
+  player: PlayerPlan,
+  note: Extract<NoteLayer, { family: 'conductor' }>,
+  noteTime: number,
+  weight: number,
+  scratch: FrameScratch,
+  pose: WritablePose,
+): void {
+  const { body, conductor, expression, chordPoint, end } = scratch;
+  // At the song end, the arms come down, and the bear turns to the audience and bows. A play
+  // during the bow turns the bear back from where it is.
+  transportEndMotion(scratch.transport, scratch.wallTime, note.audienceTurn, end);
+  const arms = weight * end.arms;
+  conductor.ready = readyAt(scratch.countIn, noteTime);
+  batonAt(note.baton, noteTime, conductor.baton, conductor.ready);
+  // The wrist leads the tip of the baton by the move of the beat curve in the time
+  // `BATON_LEAD.wristSec` (`poseConductor()`), only while the song time runs.
+  const lead = leadWeightAt(plan.beats, scratch.transport, noteTime, scratch.wallTime);
+  const { batonLead } = conductor;
+  batonAt(note.baton, noteTime + BATON_LEAD.wristSec, batonLead, conductor.ready);
+  batonLead.x = (batonLead.x - conductor.baton.x) * lead;
+  batonLead.y = (batonLead.y - conductor.baton.y) * lead;
+  // The expression changes the beat at a climax and on the final chord (design 5.4).
+  expressionAt(note.expression, noteTime, expression);
+  const { final } = note.expression;
+  if (final) {
+    batonAt(note.baton, final.startSec, chordPoint);
+  }
+  expressBaton(note.expression, expression, noteTime, final ? chordPoint : null, conductor.baton);
+  conductor.baton.y += resumeLift(note.baton, scratch.countIn, scratch.songTime);
+  // The head and the upper body turn to a cued section, only in the playing pose.
+  const { cue } = conductor;
+  cueStateAt(note.cues, noteTime, scratch.audibility, scratch.wallTime, cue);
+  // The head leads the upper body by `CUE_MOTION.headLeadSec`: it takes the aim of the head and
+  // the upper body together at that later time, on the upper body of the song time. The weight of
+  // the leads scales this time.
+  const { leadCue } = scratch;
+  const ahead = noteTime + CUE_MOTION.headLeadSec * lead;
+  cueStateAt(note.cues, ahead, scratch.audibility, scratch.wallTime, leadCue);
+  cue.headYaw = leadCue.headYaw + leadCue.torsoYaw - cue.torsoYaw;
+  cue.headPitch = leadCue.headPitch;
+  leftHandAt(note.left, noteTime, conductor.left);
+  // The left palm keeps a soft passage down, holds the final chord up, and closes at the cut-off.
+  conductor.left.fade = Math.max(conductor.left.fade, EXPRESSION_MOTION.softPalm * expression.soft);
+  conductor.left.hold = Math.max(conductor.left.hold, expression.hold);
+  conductor.left.close = Math.max(conductor.left.close, expression.close * expression.final);
+  cue.torsoYaw *= arms;
+  cue.headYaw *= arms;
+  cue.headPitch *= arms;
+  body.turn = cue.torsoYaw;
+  // In a turn with steps at the song end, the head turns ahead of the hips.
+  body.headTurn = cue.headYaw + end.headLead;
+  // The body comes up from a forward lean for a cue of the left hand.
+  const upright = 1 - EXPRESSION_MOTION.cueUpright * cue.hand;
+  conductor.lean = expression.lean * arms * (expression.lean > 0 ? upright : 1);
+  conductor.climax = expression.climax * arms;
+  conductor.shrug = expression.shrug * arms;
+  // The upper body twists further toward a cued section, and the head keeps its aim.
+  body.twist = EXPRESSION_MOTION.cueTwist * cue.torsoYaw;
+  body.headTurn -= body.twist;
+  cue.handYaw += body.twist;
+  // The hips drop with the knees. The feet stay, except in the steps of a turn at the song end.
+  const stepping = stepsLegs(end);
+  if (stepping) {
+    const height = note.rig.headHeight;
+    stance.turn = end.turn;
+    stance.footL = end.footL;
+    stance.footR = end.footR;
+    stance.liftL = end.stepL * TURN_STEPS.lift * height;
+    stance.liftR = end.stepR * TURN_STEPS.lift * height;
+    stance.weight = end.weight * TURN_STEPS.weight;
+    stance.drop = end.knees * TURN_STEPS.knees * height + expression.drop * arms;
+    stanceOffset(note.rig.legs, stance, pose.rootOffset);
+  } else {
+    pose.rootOffset[0] = 0;
+    pose.rootOffset[1] = -expression.drop * arms;
+    pose.rootOffset[2] = 0;
+  }
+  conductor.shift = pose.rootOffset[0];
+  conductor.drop = -pose.rootOffset[1];
+  // The bow at the song end bends the spine and the head forward, and the body turns around the
+  // root over the feet (design 5.4).
+  body.lean = end.bend + conductor.lean;
+  body.lift = cue.headPitch - end.bend * END_BOW.head + expression.head * arms;
+  setBoneRotation(pose.rotations, BONES.root, turn.setFromAxisAngle(Y_AXIS, end.turn));
+  writeBody(pose, player, scratch);
+  if (stepping) {
+    stepFeet(note.rig.legs, stance, pose.rootOffset, pose.rotations);
+  } else if (conductor.drop > 0 || conductor.shift !== 0) {
+    plantFeet(note.rig.legs, pose.rootOffset, pose.rotations);
+  }
+  poseConductor(note.rig, scratch.torso, conductor, arms, pose.rotations);
+  // The grip of the baton does not change, so the right paw keeps one turn.
+  pose.pawTurnR = CONDUCTOR_HOLD.pawTurn;
+}
+
+/**
+ * Calculates the pose of one animal. It writes the shared body angles, then it calls the function
+ * of the motion family, such as {@link poseBowedAnimal}, which writes the rest of the pose.
  *
  * @param plan The plan of the score.
  * @param player The plan of the animal.
@@ -1389,103 +1501,7 @@ function poseAnimal(
       break;
     }
     case 'conductor': {
-      const { conductor, expression, chordPoint, end } = scratch;
-      // At the song end, the arms come down, and the bear turns to the audience and bows. A play
-      // during the bow turns the bear back from where it is.
-      transportEndMotion(scratch.transport, scratch.wallTime, note.audienceTurn, end);
-      const arms = weight * end.arms;
-      conductor.ready = readyAt(scratch.countIn, noteTime);
-      batonAt(note.baton, noteTime, conductor.baton, conductor.ready);
-      // The wrist leads the tip of the baton by the move of the beat curve in the time
-      // `BATON_LEAD.wristSec` (`poseConductor()`), only while the song time runs.
-      const lead = leadWeightAt(plan.beats, scratch.transport, noteTime, scratch.wallTime);
-      const { batonLead } = conductor;
-      batonAt(note.baton, noteTime + BATON_LEAD.wristSec, batonLead, conductor.ready);
-      batonLead.x = (batonLead.x - conductor.baton.x) * lead;
-      batonLead.y = (batonLead.y - conductor.baton.y) * lead;
-      // The expression changes the beat at a climax and on the final chord (design 5.4).
-      expressionAt(note.expression, noteTime, expression);
-      const { final } = note.expression;
-      if (final) {
-        batonAt(note.baton, final.startSec, chordPoint);
-      }
-      expressBaton(
-        note.expression,
-        expression,
-        noteTime,
-        final ? chordPoint : null,
-        conductor.baton,
-      );
-      conductor.baton.y += resumeLift(note.baton, scratch.countIn, scratch.songTime);
-      // The head and the upper body turn to a cued section, only in the playing pose.
-      const { cue } = conductor;
-      cueStateAt(note.cues, noteTime, scratch.audibility, scratch.wallTime, cue);
-      // The head leads the upper body by `CUE_MOTION.headLeadSec`: it takes the aim of the head
-      // and the upper body together at that later time, on the upper body of the song time. The
-      // weight of the leads scales this time.
-      const { leadCue } = scratch;
-      const ahead = noteTime + CUE_MOTION.headLeadSec * lead;
-      cueStateAt(note.cues, ahead, scratch.audibility, scratch.wallTime, leadCue);
-      cue.headYaw = leadCue.headYaw + leadCue.torsoYaw - cue.torsoYaw;
-      cue.headPitch = leadCue.headPitch;
-      leftHandAt(note.left, noteTime, conductor.left);
-      // The left palm keeps a soft passage down, holds the final chord up, and closes at the
-      // cut-off.
-      conductor.left.fade = Math.max(
-        conductor.left.fade,
-        EXPRESSION_MOTION.softPalm * expression.soft,
-      );
-      conductor.left.hold = Math.max(conductor.left.hold, expression.hold);
-      conductor.left.close = Math.max(conductor.left.close, expression.close * expression.final);
-      cue.torsoYaw *= arms;
-      cue.headYaw *= arms;
-      cue.headPitch *= arms;
-      body.turn = cue.torsoYaw;
-      // In a turn with steps at the song end, the head turns ahead of the hips.
-      body.headTurn = cue.headYaw + end.headLead;
-      // The body comes up from a forward lean for a cue of the left hand.
-      const upright = 1 - EXPRESSION_MOTION.cueUpright * cue.hand;
-      conductor.lean = expression.lean * arms * (expression.lean > 0 ? upright : 1);
-      conductor.climax = expression.climax * arms;
-      conductor.shrug = expression.shrug * arms;
-      // The upper body twists further toward a cued section, and the head keeps its aim.
-      body.twist = EXPRESSION_MOTION.cueTwist * cue.torsoYaw;
-      body.headTurn -= body.twist;
-      cue.handYaw += body.twist;
-      // The hips drop with the knees. The feet stay, except in the steps of a turn at the song
-      // end.
-      const stepping = stepsLegs(end);
-      if (stepping) {
-        const height = note.rig.headHeight;
-        stance.turn = end.turn;
-        stance.footL = end.footL;
-        stance.footR = end.footR;
-        stance.liftL = end.stepL * TURN_STEPS.lift * height;
-        stance.liftR = end.stepR * TURN_STEPS.lift * height;
-        stance.weight = end.weight * TURN_STEPS.weight;
-        stance.drop = end.knees * TURN_STEPS.knees * height + expression.drop * arms;
-        stanceOffset(note.rig.legs, stance, pose.rootOffset);
-      } else {
-        pose.rootOffset[0] = 0;
-        pose.rootOffset[1] = -expression.drop * arms;
-        pose.rootOffset[2] = 0;
-      }
-      conductor.shift = pose.rootOffset[0];
-      conductor.drop = -pose.rootOffset[1];
-      // The bow at the song end bends the spine and the head forward, and the body turns around
-      // the root over the feet (design 5.4).
-      body.lean = end.bend + conductor.lean;
-      body.lift = cue.headPitch - end.bend * END_BOW.head + expression.head * arms;
-      setBoneRotation(pose.rotations, BONES.root, turn.setFromAxisAngle(Y_AXIS, end.turn));
-      writeBody(pose, player, scratch);
-      if (stepping) {
-        stepFeet(note.rig.legs, stance, pose.rootOffset, pose.rotations);
-      } else if (conductor.drop > 0 || conductor.shift !== 0) {
-        plantFeet(note.rig.legs, pose.rootOffset, pose.rotations);
-      }
-      poseConductor(note.rig, scratch.torso, conductor, arms, pose.rotations);
-      // The grip of the baton does not change, so the right paw keeps one turn.
-      pose.pawTurnR = CONDUCTOR_HOLD.pawTurn;
+      poseConductorAnimal(plan, player, note, noteTime, weight, scratch, pose);
       break;
     }
     default: {
