@@ -1059,6 +1059,90 @@ function poseWindAnimal(
 }
 
 /**
+ * Calculates the pose of a keyboard or harp player, after the shared part of {@link poseAnimal}:
+ * the body angles of the hold and the side lean, the body layer, then the arms, the pedal foot,
+ * the keys or the strings, the claws, and the harp pedals.
+ *
+ * @param plan The plan of the score.
+ * @param player The plan of the player.
+ * @param note The note layer of the player.
+ * @param noteTime The song time of the note layer.
+ * @param trunk The weight of the trunk in the playing pose (`trunkWeight()`).
+ * @param held The weight of the arms and the instrument in the playing pose (`armsWeight()`).
+ * @param activity The activity of the player at `noteTime`.
+ * @param scratch The states of the frame.
+ * @param pose The pose to write.
+ */
+function poseHandsAnimal(
+  plan: PosePlan,
+  player: PlayerPlan,
+  note: HandsLayer,
+  noteTime: number,
+  trunk: number,
+  held: number,
+  activity: Activity,
+  scratch: FrameScratch,
+  pose: WritablePose,
+): void {
+  const { body, hands } = scratch;
+  handStateAt(note.left, noteTime, hands.left);
+  handStateAt(note.right, noteTime, hands.right);
+  const { lean, restLean, restHeadLift } = note.rig.hold;
+  body.lean = restLean + (lean - restLean) * trunk;
+  // The trunk leans a little into a loud chord. The palms stay on their keys or strings, so only
+  // the arms change their form.
+  body.lean += accentLean(player, noteTime, trunk, activity);
+  body.lift = restHeadLift * (1 - trunk);
+  // The head turns back by the side lean toward the far keys, so that the eyes stay level and the
+  // muzzle stays over the chest. With the head on the leaned spine, the muzzle of the polar bear
+  // came down onto the left forearm at the lowest keys.
+  const beat = body.sway;
+  body.sway = leanedSway(plan, player, note, noteTime, trunk, activity, beat);
+  body.roll = beat - body.sway;
+  writeBody(pose, player, scratch);
+  poseHands(note.rig, scratch.torso, hands, held, pose.rotations);
+  // The damper pedal follows the `slide` bone down, under the right foot of a pianist.
+  pose.slideOffset.fill(0);
+  if (note.rig.foot) {
+    const level = pedalLevelAt(note.pedal, noteTime);
+    pose.slideOffset[1] = -posePedalFoot(note.rig.foot, level, held, pose.rotations);
+  }
+  // The keys go down at the note times of the paws, and all keys are up in the rest pose.
+  if (note.keys && pose.keys) {
+    keyLevelsAt(note.keys, noteTime, pose.keys);
+    for (let k = 0; k < pose.keys.length; k++) {
+      pose.keys[k] = (pose.keys[k] ?? 0) * held;
+    }
+  }
+  // A plucked string swings and decays. The strings of a resting harpist are damped, and a muted
+  // harpist plays no string.
+  if (note.strings && pose.strings) {
+    stringSwingsAt(note.strings, noteTime, pose.strings);
+    for (let k = 0; k < pose.strings.length; k += 2) {
+      pose.strings[k] = (pose.strings[k] ?? 0) * held;
+    }
+  }
+  // The claw of each key presses it, and the claw of the next key lifts before its strike.
+  if (note.digits && pose.digits) {
+    digitBendsAt(note.digits.left, noteTime, held, pose.digits, 0);
+    digitBendsAt(note.digits.right, noteTime, held, pose.digits, DIGITS);
+  }
+  // The thumb of a harp hand closes on its own after its pluck (digit 1 of each paw).
+  if (note.family === 'harp' && pose.digits) {
+    const { thumbClosed } = note.rig.hold;
+    pose.digits[0] = hands.left.thumb * thumbClosed * held;
+    pose.digits[DIGITS] = hands.right.thumb * thumbClosed * held;
+  }
+  // The pedals of a harp go into the notches of the score, and the feet move them.
+  if (note.family === 'harp' && note.pedals && pose.pedals) {
+    pedalNotchesAt(note.pedals, noteTime, pose.pedals);
+    if (note.rig.feet) {
+      poseHarpFeet(note.rig.feet, note.pedals, pose.pedals, noteTime, held, pose.rotations);
+    }
+  }
+}
+
+/**
  * Calculates the pose of one animal.
  *
  * @param plan The plan of the score.
@@ -1141,62 +1225,7 @@ function poseAnimal(
     }
     case 'keyboard':
     case 'harp': {
-      const { hands } = scratch;
-      handStateAt(note.left, noteTime, hands.left);
-      handStateAt(note.right, noteTime, hands.right);
-      const { lean, restLean, restHeadLift } = note.rig.hold;
-      body.lean = restLean + (lean - restLean) * trunk;
-      // The trunk leans a little into a loud chord. The palms stay on their keys or strings, so
-      // only the arms change their form.
-      body.lean += accentLean(player, noteTime, trunk, activity);
-      body.lift = restHeadLift * (1 - trunk);
-      // The head turns back by the side lean toward the far keys, so that the eyes stay level and
-      // the muzzle stays over the chest. With the head on the leaned spine, the muzzle of the
-      // polar bear came down onto the left forearm at the lowest keys.
-      const beat = body.sway;
-      body.sway = leanedSway(plan, player, note, noteTime, trunk, activity, beat);
-      body.roll = beat - body.sway;
-      writeBody(pose, player, scratch);
-      poseHands(note.rig, scratch.torso, hands, held, pose.rotations);
-      // The damper pedal follows the `slide` bone down, under the right foot of a pianist.
-      pose.slideOffset.fill(0);
-      if (note.rig.foot) {
-        const level = pedalLevelAt(note.pedal, noteTime);
-        pose.slideOffset[1] = -posePedalFoot(note.rig.foot, level, held, pose.rotations);
-      }
-      // The keys go down at the note times of the paws, and all keys are up in the rest pose.
-      if (note.keys && pose.keys) {
-        keyLevelsAt(note.keys, noteTime, pose.keys);
-        for (let k = 0; k < pose.keys.length; k++) {
-          pose.keys[k] = (pose.keys[k] ?? 0) * held;
-        }
-      }
-      // A plucked string swings and decays. The strings of a resting harpist are damped, and a
-      // muted harpist plays no string.
-      if (note.strings && pose.strings) {
-        stringSwingsAt(note.strings, noteTime, pose.strings);
-        for (let k = 0; k < pose.strings.length; k += 2) {
-          pose.strings[k] = (pose.strings[k] ?? 0) * held;
-        }
-      }
-      // The claw of each key presses it, and the claw of the next key lifts before its strike.
-      if (note.digits && pose.digits) {
-        digitBendsAt(note.digits.left, noteTime, held, pose.digits, 0);
-        digitBendsAt(note.digits.right, noteTime, held, pose.digits, DIGITS);
-      }
-      // The thumb of a harp hand closes on its own after its pluck (digit 1 of each paw).
-      if (note.family === 'harp' && pose.digits) {
-        const { thumbClosed } = note.rig.hold;
-        pose.digits[0] = hands.left.thumb * thumbClosed * held;
-        pose.digits[DIGITS] = hands.right.thumb * thumbClosed * held;
-      }
-      // The pedals of a harp go into the notches of the score, and the feet move them.
-      if (note.family === 'harp' && note.pedals && pose.pedals) {
-        pedalNotchesAt(note.pedals, noteTime, pose.pedals);
-        if (note.rig.feet) {
-          poseHarpFeet(note.rig.feet, note.pedals, pose.pedals, noteTime, held, pose.rotations);
-        }
-      }
+      poseHandsAnimal(plan, player, note, noteTime, trunk, held, activity, scratch, pose);
       break;
     }
     case 'choir': {
