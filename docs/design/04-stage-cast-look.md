@@ -1514,35 +1514,47 @@ switch, so playback and seat state stay intact.
   aurora curtains, and `uHazeSkyFade` clears haze on upward sky rays. A GPU particle field draws
   falling snow whose count follows the quality tier (`SNOW_COUNTS`).
 - **Christmas town** (`TOWN`, `TOWN_COLORS` of `scene/christmas-town.ts`, `HOUSES` and
-  `HOUSE_COLORS` of `scene/christmas-town-houses.ts`, `FACADE` of `scene/christmas-town-facade.ts`,
-  `BUILDINGS` of `scene/christmas-town-buildings.ts`). The square of an old Nordic town on a
-  winter evening, with a Christmas market, surrounds the stage. Old houses line the two sides and
-  the back, a medieval church rises behind the square, and a great lit Christmas tree with
+  `HOUSE_COLORS` of `scene/christmas-town-houses.ts`, `ROOFS` of `scene/christmas-town-roofs.ts`,
+  `FACADE` of `scene/christmas-town-facade.ts`, `BUILDINGS` of
+  `scene/christmas-town-buildings.ts`). The square of an old Nordic town on a winter evening, with
+  a Christmas market, surrounds the stage. Cottages of one floor line the two sides and the back,
+  as in a winter village of a fairy tale, a medieval church rises behind the square, and a great lit Christmas tree with
   ornaments, gifts, and a star stands close behind the stage. Wooden market stalls with warm light
   inside stand at the sides of the stage, lamp posts with strings of colored bulbs frame it, paper
   lanterns ring it and line a path in front of it, and young lit pines and two snowmen stand near
   it. The ground is cobblestones with snow in their joints and patches of snow, more toward the
   edges of the square.
-  - **Houses.** The houses follow the old towns of Stockholm, Tallinn, Lübeck, Ribe, and Ystad.
-    Each row takes four kinds in turn from a shuffled bag, so that no two neighbors have one kind.
-    A row takes as many houses as `HOUSES.meanWidth` needs and scales their widths to fill it.
-    A Hanseatic house has a stepped gable, and every second one is of brick with white blind
-    niches. A
-    baroque house has a curved gable with scrolls and a pediment. A half-timbered house has
-    jettied floors and crossed gable ends. A house with its eave to the square has a steep roof
-    with dormers. The floors and the gables differ, so the skyline is uneven.
-  - **Facades.** The facades have old lime paints and arched stone portals with lit fanlights.
-    Their windows have small panes, deep surrounds, and some painted shutters. They also have iron
-    wall lanterns, wall anchors, corner stones, string courses, and hoist beams. Each facade steps a
-    little out of or back from the line of its row (`HOUSES.setback`). The lit windows have
-    curtains, advent candle arches, and paper stars, and the doors have wreaths. Snow lies on the
-    tiled roofs, the ledges, and the sills, with icicles and smoke from some chimneys.
+  - **Cottages.** Each cottage has low walls of one floor under a big, steep roof that makes most
+    of its height. Each row takes four kinds in turn from a shuffled bag, so that no two neighbors
+    have one kind. Three kinds have their gable to the square: a half-timbered cottage, a cottage
+    of whitewashed stone, and a cottage of painted boards with upright planks in its gable. The
+    fourth kind is a long cottage with its eave to the square and dormers in its roof. One stone
+    cottage in two has one lower wall, so that its roof sweeps down nearer to the ground on that
+    side (`HOUSES.catslide`). The cottages stand apart, with free space between their eaves
+    (`HOUSES.clear`). A row takes the number of cottages that scales their widths least. Each
+    cottage steps back from or out of its row and turns a little (`HOUSES.setback`,
+    `HOUSES.turn`). Its size and its pitch differ in the ranges of its kind, so the rows look made
+    by hand.
+  - **Roofs.** The overhang of each eave is flatter than the roof (`HOUSES.kick`), so the eaves
+    sweep out, and some ridges sag in their middle (`HOUSES.sag`). Thick snow with round edges
+    lies over the eaves, the verges, and the ridge, and hangs a little past them (`ROOFS.rim`).
+    Bargeboards hang under the verges, some with carved scallops, and some gables have crossed
+    boards over the ridge, as on old Nordic gables. Crooked chimneys of stone or brick rise near
+    the ridges, some of them tall. A long cottage can have a stack of stone at the outside of a
+    gable. Icicles hang under some eaves, and smoke rises from some chimneys.
+  - **Facades.** Each cottage has a round-topped plank door with iron straps, a small lit pane or
+    a wreath, a frame of wood or an arch of stones, and a stone step. A small hood under snow
+    shelters the door of a cottage of boards and of some half-timbered cottages, and an iron
+    lantern hangs beside most doors. The small windows have glazing bars, and some have shutters,
+    flower boxes under snow, or wreaths. The lit windows have curtains, advent candle arches, and
+    paper stars. Each gable has a window or a round window, and some gables of boards have a small
+    lit heart near the top. Soft drifts of snow lie along the foot of the walls.
   - **Church.** The tower of the church has plaster with corner stones, a lit clock on each side,
     paired pointed openings in its belfry, and a copper spire. A pointed portal with two iron
     lanterns opens to the square. The nave has buttresses, pointed lit windows, and a stepped
     gable beside the tower.
   - **Layout.** The wide shots look down at the stage, so the top of their frame is below the
-    horizon, and they see only a band of a few meters around the stage. The side rows of houses
+    horizon, and they see only a band of a few meters around the stage. The side rows of cottages
     and the stalls thus stand near the stage. The cutaway of the square
     (`TOWN.cutaway`) drops each building between the camera and the stage, and each building
     with the camera in or near its footprint, as the cutaway of the hall does. The bulbs of a
@@ -1552,7 +1564,8 @@ switch, so playback and seat state stay intact.
     in world space: a mottle and low grime on plaster, joints on stone and brick, lines on boards,
     and rows of clay tiles under snow with a few patches of thin snow on the roofs. Each pattern
     fades to its mean far from the camera, so it does not shimmer. A roof holds the light alone in
-    its colors, as the ground does, and the shader gives the tiles and the snow.
+    its colors, as the ground does, and the shader gives the tiles and the snow. The round edges
+    of the snow and the drifts keep their baked color.
   - **Far plane.** The sky, the far mountains, and a far band of pines draw at the far plane,
     and the near parts keep the far plane as their largest depth, so the far plane cuts no part.
   - **Light.** The light of the venue is a bake in the vertex colors: the twilight sky, and a

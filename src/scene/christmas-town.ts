@@ -27,7 +27,7 @@ import {
 import type { Church, Stall } from './christmas-town-buildings.ts';
 import { facadeOf, onFacade } from './christmas-town-facade.ts';
 import type { Facade } from './christmas-town-facade.ts';
-import { HOUSES, addHouse, houseLights, planRow } from './christmas-town-houses.ts';
+import { addHouse, houseLights, planRow } from './christmas-town-houses.ts';
 import type { RowPlan } from './christmas-town-houses.ts';
 import { Triangles, addBall, addBox, lightAt, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
@@ -35,9 +35,9 @@ import type { QualityTier } from './quality.ts';
 
 /**
  * The Christmas town (design 4.5, venues): the square of an old Nordic town on a winter evening,
- * with a Christmas market. Old merchant houses with stepped and curved gables, half-timbered
- * houses, and houses with dormers in steep tiled roofs line the square with their lit windows. A
- * church with a copper spire rises behind it, and a great lit Christmas tree stands behind the
+ * with a Christmas market. Cottages of one floor under big roofs with thick snow line the square
+ * with their lit windows, as in a winter village of a fairy tale. A church with a copper spire
+ * rises behind it, and a great lit Christmas tree stands behind the
  * orchestra. Wooden stalls with warm light stand at the sides, lamp posts with strings of colored
  * bulbs and paper lanterns frame the stage, and snow falls. The values are in meters, unless a
  * comment gives parts of the town unit `u`, the stage side with a minimum ({@link townUnit}).
@@ -62,7 +62,7 @@ export const TOWN = {
    * The church: its distance behind the back facades, the side of its tower, the height of the
    * walls of its tower, and the top of its spire.
    */
-  church: { gap: 5, tower: 4.6, height: 17, spire: 31 },
+  church: { gap: 13, tower: 4.6, height: 17, spire: 31 },
   /** The market stalls: their number at each side, and the distance of their front from the stage edge. */
   stalls: { count: 3, gap: 2.0, space: 0.7 },
   /** The lamp posts: their height, and their distance from the stage edge. */
@@ -1616,7 +1616,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const zb = tree.z - treeReach - back;
   const zf = half + front;
   const random = randomOf(1712);
-  const rows: RowPlan = { paint: 0, kinds: [], stepped: 0 };
+  const rows: RowPlan = { paint: 0, kinds: [] };
   const houses = [
     ...planRow([-xs, FLOOR_Y, zf], [1, 0, 0], zf - (zb + lane), random, rows),
     ...planRow([-(xs - lane), FLOOR_Y, zb], [0, 0, 1], 2 * (xs - lane), random, rows),
@@ -1624,7 +1624,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   ];
   const { tower, height, spire, gap } = TOWN.church;
   const church: Church = {
-    facade: facadeOf([-tower / 2, FLOOR_Y, zb - HOUSES.depth - gap], [0, 0, 1]),
+    facade: facadeOf([-tower / 2, FLOOR_Y, zb - gap], [0, 0, 1]),
     tower,
     height,
     spire,

@@ -3,128 +3,171 @@ import type { Vec3 } from '../models/tuples.ts';
 import {
   FACADE,
   FACADE_COLORS,
-  addAnchor,
-  addDoor,
-  addIcicles,
-  addQuoins,
-  addStringCourse,
+  addArchedDoor,
+  addFlowerBox,
+  addRoundWindow,
   addWallLantern,
   addWindow,
+  addWreath,
+  archedDoorLights,
   bar,
   block,
-  doorLights,
-  doorWidth,
   facadeOf,
   grid,
   lanternLight,
   onFacade,
-  outlinePanel,
   panel,
-  quad,
-  snowLedge,
+  polygonPanel,
   windowLights,
 } from './christmas-town-facade.ts';
-import type { Band, DoorPlan, Facade, WindowPlan, WindowStyle } from './christmas-town-facade.ts';
-import { addSteppedGable, stepCount } from './christmas-town-buildings.ts';
-import { SURFACES, mix, normalOf, randomOf } from './christmas-town-mesh.ts';
-import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
+import type {
+  ArchedDoor,
+  Facade,
+  FacadePoint,
+  WindowPlan,
+  WindowStyle,
+} from './christmas-town-facade.ts';
+import { SURFACES, mix, randomOf, towardHint } from './christmas-town-mesh.ts';
+import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
+import {
+  ROOFS,
+  addChimney,
+  addRoof,
+  gableOutline,
+  roofForm,
+  roofTop,
+} from './christmas-town-roofs.ts';
+import type { ChimneyPlan, RoofForm, RoofLook } from './christmas-town-roofs.ts';
 
 /**
- * The houses of the old town around the square (design 4.5, venues): Hanseatic merchant houses
- * with stepped gables, baroque houses with curved gables, half-timbered houses with jettied
- * floors, and houses with their eaves to the square and dormers in steep roofs. The values are in
+ * The cottages of the town around the square (design 4.5, venues): low houses of one floor under
+ * big, steep roofs with thick snow, as in a winter village of a fairy tale. The values are in
  * meters.
  */
 
-/** The kind of a house: the form of its gable or its roof. */
-export type HouseKind = 'stepped' | 'baroque' | 'timber' | 'eave';
+/** One degree, in radians. */
+const DEG = Math.PI / 180;
 
-/** The plan of one kind of house: its widths, its floors, and the pitch of its roof. */
+/**
+ * The kind of a cottage: a half-timbered cottage, a cottage of whitewashed stone, or a timber
+ * cottage of painted boards, each with its gable to the square, or a long cottage with its eave
+ * to the square.
+ */
+export type HouseKind = 'timber' | 'stone' | 'log' | 'eave';
+
+/** The ranges of the sizes of one kind of cottage. */
 interface KindPlan {
   /** The smallest and the largest width of the facade. */
   readonly width: readonly [number, number];
-  /** The smallest and the largest number of floors. */
-  readonly floors: readonly [number, number];
-  /** The pitch of the roof, in radians. */
-  readonly pitch: number;
+  /** The smallest and the largest depth from the facade. */
+  readonly depth: readonly [number, number];
+  /** The lowest and the highest top of the walls under the eaves. */
+  readonly wall: readonly [number, number];
+  /** The lowest and the highest pitch of the roof, in radians. */
+  readonly pitch: readonly [number, number];
 }
 
-/** The sizes of the houses. */
+/** The sizes of the cottages. */
 export const HOUSES = {
   /**
-   * The kinds: a stepped gable (Lübeck, Tallinn), a curved baroque gable (Stockholm), a
-   * half-timbered gable house (Ribe, Ystad), and a house with its eave to the square. Each row
-   * takes the kinds from a shuffled bag of the four kinds, so that each kind comes in turn.
+   * The kinds. Each row takes the kinds from a shuffled bag of the four kinds, so that each kind
+   * comes in turn and no two neighbors have one kind.
    */
   kinds: {
-    stepped: { width: [4.4, 5.8], floors: [3, 4], pitch: (58 * Math.PI) / 180 },
-    baroque: { width: [4.8, 6.2], floors: [3, 4], pitch: (55 * Math.PI) / 180 },
-    timber: { width: [4.6, 6.2], floors: [2, 3], pitch: (52 * Math.PI) / 180 },
-    eave: { width: [6.0, 7.6], floors: [2, 3], pitch: (48 * Math.PI) / 180 },
+    timber: { width: [4, 4.7], depth: [6, 6.8], wall: [2.15, 2.4], pitch: [57 * DEG, 62 * DEG] },
+    stone: { width: [4.3, 5], depth: [5.8, 6.6], wall: [2.05, 2.3], pitch: [53 * DEG, 58 * DEG] },
+    log: { width: [3.9, 4.6], depth: [5.8, 6.6], wall: [2.2, 2.45], pitch: [55 * DEG, 60 * DEG] },
+    eave: { width: [5.8, 6.8], depth: [5.4, 6], wall: [2.45, 2.6], pitch: [50 * DEG, 55 * DEG] },
   } satisfies Record<HouseKind, KindPlan>,
-  /** The largest mean width of the houses of a row: a row takes as many houses as it needs. */
-  meanWidth: 6.2,
-  /** The depth of a house from its facade. */
-  depth: 8,
-  /** The height of the ground floor and of an upper floor of a merchant house. */
-  floor: { ground: 3.45, height: 2.7 },
-  /** The height of the ground floor and of an upper floor of a half-timbered house. */
-  timberFloor: { ground: 2.75, height: 2.45 },
-  /** How far each upper floor of a half-timbered house stands out over the floor below it. */
-  jetty: 0.14,
-  /** The largest step of a facade out of or back from the line of its row. */
-  setback: 0.12,
-  /** The share of the windows of the floors with light, and of the windows of the gables. */
-  litShare: 0.6,
-  gableLitShare: 0.45,
+  /** How far the eaves reach out past the walls, and the verges past the gables. */
+  eaves: [0.42, 0.55],
+  verges: [0.34, 0.5],
+  /** How much flatter the overhang of an eave is than the roof, so that the eaves sweep out. */
+  kick: 16 * DEG,
+  /** The share of the roofs with a sag in the middle of the ridge, and the depth of the sag. */
+  sag: { share: 0.6, depth: [0.1, 0.24] },
+  /**
+   * The share of the stone cottages with one wall lower than the other, so that one side of the
+   * roof sweeps down nearer to the ground, and how much lower that wall is.
+   */
+  catslide: { share: 0.55, drop: [0.75, 1.05] },
+  /** How far a cottage reaches past its walls at each side, with its eaves and their snow. */
+  reach: 0.74,
+  /** The free space between the snow of two neighbors: the smallest and the largest. */
+  clear: [0.15, 0.6],
+  /** The step of a facade back from the line of its row (below 0) or out of it. */
+  setback: [-0.6, 0.12],
+  /** The largest turn of a cottage out of the line of its row. */
+  turn: 2.5 * DEG,
+  /** The share of the lit windows of the walls, and of the windows of the gables and the dormers. */
+  litShare: 0.65,
+  gableLitShare: 0.5,
+  /** The height of the middle of a wall lantern beside a door. */
+  lantern: 1.85,
+  /** The round-topped doors: the width of the opening, and the height of the spring of its top. */
+  door: { width: [0.92, 1.04], spring: [1.38, 1.48] },
+  /** The windows of the walls: the width and the height of the opening, and the height of the sill. */
+  window: { width: [0.62, 0.74], height: [0.82, 0.96], sill: [0.86, 0.96] },
+  /** The share of the windows with a flower box under snow, and with a wreath. */
+  flowerShare: 0.45,
+  wreathShare: 0.22,
 } as const;
 
-/** The paints and the materials of the houses, in linear values. */
+/** The paints and the materials of the cottages, in linear values. */
 export const HOUSE_COLORS = {
-  /** Old lime paints: ochre, burnt orange, rust red, salmon, pale yellow, terracotta, more. */
+  /** Lime washes: cream, butter, pale ochre, salmon, rose, sage, and a gray blue. */
   plaster: [
-    [0.5, 0.3, 0.07],
-    [0.5, 0.19, 0.055],
-    [0.34, 0.075, 0.04],
-    [0.56, 0.26, 0.17],
-    [0.6, 0.48, 0.2],
-    [0.44, 0.15, 0.075],
-    [0.22, 0.04, 0.03],
-    [0.2, 0.25, 0.14],
-    [0.62, 0.55, 0.4],
+    [0.62, 0.54, 0.38],
+    [0.62, 0.5, 0.22],
+    [0.55, 0.36, 0.14],
+    [0.56, 0.3, 0.2],
+    [0.52, 0.34, 0.3],
+    [0.32, 0.38, 0.25],
+    [0.34, 0.4, 0.46],
   ],
-  brick: [
-    [0.3, 0.075, 0.04],
-    [0.24, 0.065, 0.04],
-  ],
-  /** The plaster between the beams of a half-timbered house. */
+  /** The plaster between the beams of a half-timbered cottage. */
   infill: [
     [0.64, 0.58, 0.45],
-    [0.58, 0.42, 0.15],
-    [0.58, 0.32, 0.25],
+    [0.62, 0.5, 0.3],
+    [0.6, 0.42, 0.32],
     [0.66, 0.63, 0.56],
-    [0.62, 0.5, 0.22],
+  ],
+  /** Whitewashed stone. */
+  stone: [
+    [0.58, 0.56, 0.5],
+    [0.52, 0.5, 0.45],
+    [0.6, 0.55, 0.44],
+  ],
+  /** Painted boards: Falu red, dark brown, ochre, forest green, and deep blue. */
+  boards: [
+    [0.25, 0.035, 0.02],
+    [0.11, 0.055, 0.03],
+    [0.45, 0.28, 0.06],
+    [0.04, 0.12, 0.06],
+    [0.045, 0.07, 0.16],
   ],
   beams: [
     [0.035, 0.02, 0.013],
-    [0.12, 0.025, 0.018],
-    [0.016, 0.016, 0.018],
+    [0.12, 0.03, 0.018],
+    [0.02, 0.018, 0.02],
   ],
-  stone: [
-    [0.44, 0.38, 0.29],
-    [0.42, 0.41, 0.37],
-    [0.3, 0.29, 0.28],
+  /** Rough stone of the plinths and of the chimneys. */
+  rough: [
+    [0.3, 0.27, 0.23],
+    [0.26, 0.25, 0.24],
+    [0.33, 0.29, 0.24],
   ],
   frames: [
-    [0.68, 0.66, 0.6],
+    [0.66, 0.64, 0.58],
     [0.025, 0.08, 0.04],
     [0.16, 0.03, 0.02],
   ],
   doors: [
-    [0.05, 0.025, 0.012],
+    [0.12, 0.05, 0.02],
     [0.015, 0.06, 0.03],
-    [0.14, 0.025, 0.015],
-    [0.02, 0.04, 0.09],
+    [0.16, 0.025, 0.015],
+    [0.02, 0.04, 0.1],
+    [0.2, 0.1, 0.04],
   ],
   shutters: [
     [0.02, 0.1, 0.05],
@@ -132,76 +175,90 @@ export const HOUSE_COLORS = {
     [0.06, 0.1, 0.15],
     [0.4, 0.25, 0.05],
   ],
-  trim: [0.66, 0.62, 0.53],
-  whitewash: [0.6, 0.58, 0.53],
-  chimney: [0.26, 0.07, 0.04],
+  trim: [0.64, 0.62, 0.56],
+  brick: [0.26, 0.07, 0.04],
 } as const satisfies Record<string, Rgb | readonly Rgb[]>;
 
-/** One window of a house: its plan, the level of its floor, and the top of its surround. */
-interface HouseWindow {
-  /** The place, the size, the light, and the decoration of the window. */
+/** A wall of a cottage: its front, one of its two sides, or the front of a dormer. */
+type WallSide = 'front' | 'left' | 'right' | 'dormer';
+
+/** One window of a cottage. */
+interface CottageWindow {
+  /** The wall of the window. */
+  readonly wall: WallSide;
+  /** The index of the dormer of a window of a dormer, or 0. */
+  readonly dormer: number;
+  /** The place, the size, the light, and the decoration. A round window fills its box. */
   readonly plan: WindowPlan;
-  /** The floor of the window, from 0 for the ground floor, or the number of floors for a gable. */
-  readonly level: number;
-  /** The top of the surround of the window. */
-  readonly hood: WindowStyle['hood'];
+  /** True for a round window. */
+  readonly round: boolean;
+  /** True for a window with shutters. */
+  readonly shutters: boolean;
+  /** True for a window with a flower box under snow. */
+  readonly flowers: boolean;
+  /** True for a window with a wreath. */
+  readonly wreath: boolean;
 }
 
-/** The plan of one house of the square. */
+/** A dormer in the roof of a long cottage. */
+interface Dormer {
+  /** The middle along the facade. */
+  readonly u: number;
+  /** The half width of its front wall. */
+  readonly half: number;
+  /** The distance of its front wall behind the facade. */
+  readonly back: number;
+  /** The foot of its front wall, under the roof. */
+  readonly bottom: number;
+  /** The top of its walls. */
+  readonly top: number;
+  /** Its small roof. */
+  readonly roof: RoofForm;
+}
+
+/** The plan of one cottage of the square. */
 export interface House {
-  /** The kind of the house: the form of its gable or its roof. */
+  /** The kind of the cottage. */
   readonly kind: HouseKind;
-  /** The frame of the facade, with the step of the facade out of or back from its row. */
+  /** The frame of the facade, with the step and the turn of the cottage out of its row. */
   readonly facade: Facade;
   /** The width of the facade. */
   readonly width: number;
-  /** The depth of the house from its facade. */
+  /** The depth of the cottage from its facade. */
   readonly depth: number;
-  /** The number of floors under the eave. */
-  readonly floors: number;
-  /** The height of the ground floor. */
-  readonly ground: number;
-  /** The height of each upper floor. */
-  readonly floor: number;
-  /** The height of the top of the walls of the facade. */
-  readonly eave: number;
-  /** The rise of the roof from the eave to the ridge. */
-  readonly rise: number;
-  /** The pitch of the roof, in radians. */
-  readonly pitch: number;
-  /** The paint of the walls, or the brick of a brick facade. */
+  /** The roof. */
+  readonly roof: RoofForm;
+  /** The look of the parts of the roof. */
+  readonly look: RoofLook;
+  /** The paint of the walls, the infill, the stone, or the boards. */
   readonly wall: Rgb;
-  /** True for a facade of brick. */
-  readonly brick: boolean;
-  /** The stone of the plinth, the portal, and the corner stones. */
-  readonly stone: Rgb;
-  /** The paint of the surrounds and the cornices. */
+  /** The kind of surface of the walls. */
+  readonly wallSurface: Surface;
+  /** The rough stone of the plinth. */
+  readonly base: Rgb;
+  /** The paint of the trim: the corner boards, the bargeboards, and the frames of some doors. */
   readonly trim: Rgb;
-  /** The color of the beams of a half-timbered house and of a hoist beam. */
+  /** The color of the beams of a half-timbered cottage. */
   readonly beams: Rgb;
-  /** The look of the windows. */
+  /** The look of the windows, with no shutters. */
   readonly style: WindowStyle;
-  /** The windows of the floors, of the gable, and of the dormers. */
-  readonly windows: readonly HouseWindow[];
+  /** The paint of the shutters and of the flower boxes. */
+  readonly shutters: Rgb;
+  /** The windows. */
+  readonly windows: readonly CottageWindow[];
   /** The door. */
-  readonly door: DoorPlan;
+  readonly door: ArchedDoor;
+  /** The small roof of the hood over the door, or null. */
+  readonly hood: RoofForm | null;
   /** The place of the wall lantern along the facade, or null. */
   readonly lantern: number | null;
-  /** The middles of the dormers of a house with its eave to the square. */
-  readonly dormers: readonly number[];
-  /** True for a facade with corner stones. */
-  readonly quoins: boolean;
-  /** True for a merchant house with a ground floor of stone. */
-  readonly stoneGround: boolean;
-  /** True for a facade with iron wall anchors at its floors. */
-  readonly anchors: boolean;
-  /** True for a gable with a hoist beam and a loading hatch. */
-  readonly hoist: boolean;
-  /** True for a house with a string of bulbs along its gable. */
-  readonly gableLights: boolean;
-  /** True for a half-timbered house with crosses of beams under its windows. */
-  readonly crosses: boolean;
-  /** The seed of the random details of the house. */
+  /** The dormers of a long cottage. */
+  readonly dormers: readonly Dormer[];
+  /** The chimney. */
+  readonly chimney: ChimneyPlan;
+  /** True for a small lit heart cut in the top of the gable. */
+  readonly heart: boolean;
+  /** The seed of the random details of the cottage. */
   readonly seed: number;
 }
 
@@ -216,28 +273,37 @@ function pick<T>(items: readonly T[], random: () => number): T {
   return items[Math.floor(random() * items.length) % items.length]!;
 }
 
+/**
+ * Picks a value in a range.
+ *
+ * @param range The smallest and the largest value.
+ * @param random The random source.
+ * @returns The value.
+ */
+function within(range: readonly [number, number], random: () => number): number {
+  return range[0] + (range[1] - range[0]) * random();
+}
+
 /** The plan of the rows of a town: the next paint, and the kinds that are left in the bag. */
 export interface RowPlan {
   /** The index of the next paint of {@link HOUSE_COLORS}. */
   paint: number;
   /** The kinds that are left in the bag. */
   kinds: HouseKind[];
-  /** The number of houses with a stepped gable so far: every second one is of brick. */
-  stepped: number;
 }
 
 /**
- * Picks the kind of the next house of a row from the bag of the kinds, with no two houses of a
- * kind side by side. An empty bag takes the four kinds again, in a random order.
+ * Picks the kind of the next cottage of a row from the bag of the kinds, with no two cottages of
+ * a kind side by side. An empty bag takes the four kinds again, in a random order.
  *
  * @param plan The plan of the rows, with its bag.
- * @param previous The kind of the house before it, or null.
+ * @param previous The kind of the cottage before it, or null.
  * @param random The random source.
  * @returns The kind.
  */
 function pickKind(plan: RowPlan, previous: HouseKind | null, random: () => number): HouseKind {
   if (plan.kinds.length === 0) {
-    const kinds: HouseKind[] = ['stepped', 'baroque', 'timber', 'eave'];
+    const kinds: HouseKind[] = ['timber', 'stone', 'log', 'eave'];
     for (let k = kinds.length - 1; k > 0; k--) {
       const j = Math.floor(random() * (k + 1));
       [kinds[k], kinds[j]] = [kinds[j]!, kinds[k]!];
@@ -249,105 +315,78 @@ function pickKind(plan: RowPlan, previous: HouseKind | null, random: () => numbe
       ? plan.kinds.length - 2
       : plan.kinds.length - 1;
   const [kind] = plan.kinds.splice(index, 1);
-  return kind ?? 'stepped';
+  return kind ?? 'timber';
 }
 
 /**
- * Gives the half width of the gable of a house at a height, for the plan of its windows.
+ * Gives the height of the top of a wall under a roof at a place across the ridge: the outline of
+ * a gable.
  *
- * @param house The sizes of the house.
- * @param v The height above the foot.
- * @returns The half width, or 0 above the gable.
+ * @param form The roof.
+ * @param x The place across the ridge.
+ * @returns The height.
  */
-function gableHalfWidth(house: Pick<House, 'kind' | 'width' | 'eave' | 'rise'>, v: number): number {
-  const { kind, width: w, eave: e, rise: r } = house;
-  const t = v - e;
-  if (t < 0) {
-    return w / 2;
+function gableHeight(form: RoofForm, x: number): number {
+  const { span, walls, pitch } = form.plan;
+  const t = Math.tan(pitch);
+  const top = form.ridge - form.lift;
+  if (x <= form.ridgeX) {
+    return Math.max(walls[0], Math.min(top, walls[0] + Math.max(0, x) * t));
   }
-  if (kind === 'stepped') {
-    const steps = stepCount(w);
-    const k = Math.floor(t / (r / steps));
-    return k >= steps ? 0 : (w / 2) * (1 - k / steps);
-  }
-  if (kind === 'baroque') {
-    for (const [v0, v1, w0, w1] of baroqueBands(w, e, r)) {
-      if (v >= v0 && v <= v1) {
-        return w0 + ((w1 - w0) * (v - v0)) / (v1 - v0);
-      }
-    }
-    return 0;
-  }
-  return Math.max(0, (w / 2) * (1 - t / r));
+  return Math.max(walls[1], Math.min(top, walls[1] + Math.max(0, span - x) * t));
+}
+
+/** The room of a wall for its windows. */
+interface WallRoom {
+  /** The free spans along the wall. */
+  readonly spans: readonly (readonly [number, number])[];
+  /** Gives the height of the top of the wall at a place along it. */
+  readonly height: (u: number) => number;
 }
 
 /**
- * Gives the bands of a curved baroque gable: a short base on the cornice, shoulders in an S curve,
- * the upright attic, and its pediment.
+ * Plans the windows of the free spans of a wall: as many windows as fit, each with shutters when
+ * the span has room for them, and each under the top of the wall.
  *
- * @param w The width of the facade.
- * @param e The height of the eave.
- * @param r The rise of the roof.
- * @returns The bands.
+ * @param room The free spans and the height of the wall.
+ * @param wall The wall.
+ * @param size The width and the height of the windows, and the height of their sills.
+ * @param limit The largest number of windows in a span.
+ * @param random The random source.
+ * @returns The windows, with no light yet.
  */
-function baroqueBands(w: number, e: number, r: number): Band[] {
-  const base = w / 2 - 0.15;
-  const attic = 0.22 * w;
-  const shoulder = 0.75 * r;
-  const top = e + r + 0.4;
-  const bands: Band[] = [[e, e + 0.3, base, base]];
-  const steps = 8;
-  const at = (t: number): number => attic + (base - attic) * (1 + Math.cos(Math.PI * t)) * 0.5;
-  for (let k = 0; k < steps; k++) {
-    const t0 = k / steps;
-    const t1 = (k + 1) / steps;
-    bands.push([e + 0.3 + shoulder * t0, e + 0.3 + shoulder * t1, at(t0), at(t1)]);
-  }
-  bands.push([e + 0.3 + shoulder, top, attic, attic]);
-  return bands;
-}
-
-/**
- * Plans the windows of the gable of a house: rows that get smaller toward the top, with as many
- * windows as the gable is wide.
- *
- * @param house The sizes of the house.
- * @param limit The highest top of a window.
- * @param lit The light of a window of the gable.
- * @param jitter The small random offsets of a window.
- * @returns The windows.
- */
-function gableWindows(
-  house: Pick<House, 'kind' | 'width' | 'eave' | 'rise' | 'floors'>,
+function fillWall(
+  room: WallRoom,
+  wall: WallSide,
+  size: readonly [number, number, number],
   limit: number,
-  lit: () => number,
-  jitter: (u: number, v: number, w: number, h: number) => WindowPlan,
-): HouseWindow[] {
-  const sizes: readonly (readonly [number, number])[] = [
-    [0.66, 1.0],
-    [0.56, 0.85],
-    [0.48, 0.72],
-  ];
-  const margin = house.kind === 'timber' ? 0.4 : 0.3;
-  const windows: HouseWindow[] = [];
-  for (const [j, [width, height]] of sizes.entries()) {
-    const v = house.eave + 0.5 + j * 1.9;
-    if (v + height > limit) {
-      break;
-    }
-    const half = gableHalfWidth(house, v + height + 0.25) - margin;
-    const count = Math.min(3, Math.floor((2 * half) / 1.15));
+  random: () => number,
+): CottageWindow[] {
+  const [width, height, sill] = size;
+  const windows: CottageWindow[] = [];
+  for (const [a, b] of room.spans) {
+    const length = b - a;
+    const count = Math.min(limit, Math.floor((length + 0.3) / (width + 0.75)));
     if (count < 1) {
-      break;
+      continue;
     }
-    const spacing = Math.min(1.25, (2 * half) / count);
+    const share = length / count;
     for (let i = 0; i < count; i++) {
-      const u = house.width / 2 + (i - (count - 1) / 2) * spacing;
-      const plan = jitter(u, v, width, height);
+      const u = a + share * (i + 0.5) + (random() - 0.5) * 0.08;
+      const shutters = share >= 2 * width + 0.25;
+      const reach = shutters ? width + 0.05 : width / 2 + 0.12;
+      const need = sill + height + 0.22;
+      if (room.height(u - reach) < need || room.height(u + reach) < need) {
+        continue;
+      }
       windows.push({
-        plan: { ...plan, light: lit(), decor: 'none' },
-        level: house.floors,
-        hood: 'lintel',
+        wall,
+        dormer: 0,
+        plan: { u, v: sill + (random() - 0.5) * 0.04, width, height, light: 0, decor: 'none' },
+        round: false,
+        shutters,
+        flowers: false,
+        wreath: false,
       });
     }
   }
@@ -355,222 +394,369 @@ function gableWindows(
 }
 
 /**
- * Plans one house: its kind, its size, its paints, its windows, its door, and its details.
+ * Plans one cottage: its size, its roof, its paints, its door, its windows, and its details.
  *
- * @param facade The frame of its facade, on the line of its row.
- * @param kind The kind of the house.
+ * @param row The frame of its facade, on the line of its row.
+ * @param kind The kind of the cottage.
  * @param width The width of the facade.
- * @param paint The paint of its walls.
- * @param brick True for a facade of brick.
+ * @param paint The index of the paint of its walls.
  * @param random The random source.
- * @returns The house.
+ * @returns The cottage.
  */
 function planHouse(
-  facade: Facade,
+  row: Facade,
   kind: HouseKind,
   width: number,
-  paint: Rgb,
-  brick: boolean,
+  paint: number,
   random: () => number,
 ): House {
   const plan = HOUSES.kinds[kind];
-  const timber = kind === 'timber';
-  const merchant = kind !== 'timber';
-  const sizes = timber ? HOUSES.timberFloor : HOUSES.floor;
-  const [low, high] = plan.floors;
-  const floors = low + Math.floor(random() * (high - low + 1));
-  const top = timber ? 0.2 : kind === 'eave' ? 0.55 : 0.45;
-  const eave = sizes.ground + (floors - 1) * sizes.height + top;
-  const depth = HOUSES.depth;
-  const rise =
-    kind === 'eave'
-      ? (depth / 2 + 0.45) * Math.tan(plan.pitch)
-      : (width / 2) * Math.tan(plan.pitch);
-  const setback = (random() * 2 - 1) * HOUSES.setback;
-  const shifted = facadeOf(onFacade(facade, 0, 0, setback), facade.out);
+  const gableFront = kind !== 'eave';
+  const depth = within(plan.depth, random);
+  const wallTop = within(plan.wall, random);
+  const pitch = within(plan.pitch, random);
 
-  const wall = brick
-    ? pick(HOUSE_COLORS.brick, random)
-    : timber
+  // The frame: a step back from or out of the row, and a small turn about the middle.
+  const setback = within(HOUSES.setback, random);
+  const turn = (random() * 2 - 1) * HOUSES.turn;
+  const middle = onFacade(row, width / 2, 0, setback);
+  const c = Math.cos(turn);
+  const s = Math.sin(turn);
+  const out: Vec3 = [row.out[0] * c - row.out[2] * s, 0, row.out[0] * s + row.out[2] * c];
+  const f = facadeOf(onFacade(facadeOf(middle, out), -width / 2, 0, 0), out);
+
+  // The paints and the surfaces.
+  const boarded = kind === 'log' || (kind === 'eave' && random() < 0.4);
+  const wall: Rgb =
+    kind === 'timber'
       ? pick(HOUSE_COLORS.infill, random)
-      : paint;
-  const stone = pick(HOUSE_COLORS.stone, random);
-  const trim = brick ? HOUSE_COLORS.whitewash : mix(HOUSE_COLORS.trim, wall, 0.12);
+      : kind === 'stone'
+        ? pick(HOUSE_COLORS.stone, random)
+        : boarded
+          ? HOUSE_COLORS.boards[paint % HOUSE_COLORS.boards.length]!
+          : HOUSE_COLORS.plaster[paint % HOUSE_COLORS.plaster.length]!;
+  const wallSurface: Surface =
+    kind === 'stone' ? SURFACES.stone : boarded ? SURFACES.boards : SURFACES.plaster;
+  const base = pick(HOUSE_COLORS.rough, random);
+  const trim = HOUSE_COLORS.trim;
   const beams = pick(HOUSE_COLORS.beams, random);
-  const frame =
-    merchant || random() < 0.55 ? HOUSE_COLORS.frames[0] : pick(HOUSE_COLORS.frames, random);
-  const shutters =
-    (timber && random() < 0.55) || (kind === 'eave' && random() < 0.4)
-      ? pick(HOUSE_COLORS.shutters, random)
-      : null;
+  const frame: Rgb =
+    boarded || random() < 0.6 ? HOUSE_COLORS.frames[0] : pick(HOUSE_COLORS.frames, random);
+  const shutters = pick(HOUSE_COLORS.shutters, random);
   const style: WindowStyle = {
     frame,
-    surround: timber ? null : kind === 'baroque' && random() < 0.5 ? stone : trim,
-    surroundSurface: kind === 'baroque' ? SURFACES.stone : SURFACES.plaster,
-    hood: 'lintel',
-    shutters,
+    surround: kind === 'timber' ? null : kind === 'stone' ? mix(base, [1, 1, 1], 0.15) : trim,
+    surroundSurface: kind === 'stone' ? SURFACES.stone : SURFACES.plain,
+    hood: kind === 'log' ? (random() < 0.5 ? 'pediment' : 'cornice') : 'lintel',
+    shutters: null,
   };
 
-  // The door: a portal for a merchant house, a framed door for some houses with their eaves to
-  // the square, and a plank door for a half-timbered house.
-  const doorKind: DoorPlan['kind'] = timber
-    ? 'plank'
-    : kind === 'eave' && random() < 0.6
-      ? 'framed'
-      : 'portal';
-  const span = doorWidth(doorKind);
-  const door: DoorPlan = {
-    kind: doorKind,
-    u: Math.min(width - span / 2 - 0.45, Math.max(span / 2 + 0.45, width * (0.3 + 0.4 * random()))),
+  // The roof: one stone cottage in two has one lower wall, so that its roof sweeps lower there.
+  const walls: [number, number] = [wallTop, wallTop];
+  if (kind === 'stone' && random() < HOUSES.catslide.share) {
+    walls[random() < 0.5 ? 0 : 1] -= within(HOUSES.catslide.drop, random);
+  }
+  const eaves = within(HOUSES.eaves, random);
+  const verge = within(HOUSES.verges, random);
+  const endChimney = kind === 'eave' && random() < 0.65;
+  const chimneySide = random() < 0.5 ? 0 : 1;
+  const dormerCount = kind === 'eave' && random() < 0.75 ? (width > 6.7 ? 2 : 1) : 0;
+  const sag =
+    dormerCount === 0 && random() < HOUSES.sag.share ? within(HOUSES.sag.depth, random) : 0;
+  const roof = roofForm({
+    frame: f,
+    gableFront,
+    span: gableFront ? width : depth,
+    walls,
+    pitch,
+    kick: pitch - HOUSES.kick,
+    over: gableFront ? [eaves, eaves] : [eaves, eaves * 0.8],
+    ends: gableFront
+      ? [verge, -depth - verge * 0.8]
+      : [
+          -(endChimney && chimneySide === 0 ? 0.2 : verge),
+          width + (endChimney && chimneySide === 1 ? 0.2 : verge),
+        ],
+    sag,
+    scale: 1,
+  });
+  const look: RoofLook = {
+    barge: kind === 'stone' ? mix(beams, [0, 0, 0], 0.2) : kind === 'timber' ? beams : trim,
+    carved: kind === 'log' || random() < 0.4,
+    crossed: kind === 'log' || (kind === 'timber' && random() < 0.5),
+    ends: [true, true],
+    icicles: random() < 0.6,
+    bulbs: gableFront && random() < 0.3,
+  };
+
+  // The door: at the middle of the gable or beside it, or along the long facade.
+  const door: ArchedDoor = {
+    u: gableFront
+      ? roof.ridgeX + (random() < 0.45 ? 0 : (random() < 0.5 ? -1 : 1) * width * 0.15)
+      : width * (0.32 + 0.36 * random()),
+    width: within(HOUSES.door.width, random),
+    spring: within(HOUSES.door.spring, random),
     paint: pick(HOUSE_COLORS.doors, random),
+    frame: kind === 'stone' || (kind === 'eave' && !boarded) ? 'stone' : 'wood',
+    pane: random() < 0.5,
   };
-  const lanternSide = door.u < width / 2 ? 1 : -1;
-  const lantern = random() < 0.8 ? door.u + lanternSide * (span / 2 + 0.32) : null;
+  const hooded = kind === 'log' || (kind === 'timber' && random() < 0.5);
+  const doorTop = door.spring + door.width / 2;
+  const hoodHalf = door.width / 2 + 0.32;
+  const hood = hooded
+    ? roofForm({
+        frame: facadeOf(onFacade(f, door.u - hoodHalf, doorTop + 0.16, 0), out),
+        gableFront: true,
+        span: 2 * hoodHalf,
+        walls: [0, 0],
+        pitch: 40 * DEG,
+        kick: 40 * DEG,
+        over: [0.05, 0.05],
+        ends: [0.7, 0],
+        sag: 0,
+        scale: 0.42,
+      })
+    : null;
 
-  // The windows of the floors: in upright axes, with small random offsets, smaller toward the
-  // top. The ground floor of a merchant house has no window near its door.
-  const quoins = !timber && !brick && random() < 0.45;
-  const margin = quoins ? 1.0 : 0.85;
-  const axes = Math.min(
-    kind === 'eave' ? 5 : 4,
-    Math.max(2, Math.floor((width - 2 * margin) / 1.25) + 1),
-  );
-  const spacing = (width - 2 * margin) / (axes - 1);
-  const lit = (share: number): number => (random() < share ? 0.7 + 0.5 * random() : 0);
-  const jitter = (u: number, v: number, w: number, h: number): WindowPlan => {
-    const size = 0.96 + 0.08 * random();
-    return {
-      u: u + (random() - 0.5) * 0.1,
-      v: v + (random() - 0.5) * 0.08,
-      width: w * size,
-      height: h * size,
-      light: 0,
-      decor: 'none',
-    };
-  };
-  const decor = (light: number): WindowPlan['decor'] => {
-    if (light <= 0) {
-      return 'none';
-    }
-    const t = random();
-    return t < FACADE.candleShare
-      ? 'candles'
-      : t < FACADE.candleShare + FACADE.starShare
-        ? 'star'
-        : 'none';
-  };
-  const windows: HouseWindow[] = [];
-  for (let level = 0; level < floors; level++) {
-    const base = level === 0 ? 0 : sizes.ground + (level - 1) * sizes.height;
-    const width0 = timber ? 0.78 : level === 1 ? 0.92 : 0.86;
-    const height0 = timber
-      ? level === 0
-        ? 1.2
-        : 1.15
-      : level === 0
-        ? 1.45
-        : ([1.55, 1.42, 1.3][level - 1] ?? 1.3);
-    const sill = level === 0 ? (timber ? 0.85 : 1.0) : base + (timber ? 0.72 : 0.72);
-    const hood: WindowStyle['hood'] =
-      kind === 'baroque'
-        ? level === 1
-          ? 'pediment'
-          : level === 0
-            ? 'key'
-            : 'cornice'
-        : kind === 'eave'
-          ? level === 1
-            ? 'cornice'
-            : 'key'
-          : level === 0 && !brick
-            ? 'key'
-            : 'lintel';
-    for (let k = 0; k < axes; k++) {
-      const u = margin + k * spacing;
-      if (level === 0) {
-        const room = span / 2 + width0 / 2 + 0.2 + (timber ? 0.1 : 0.2);
-        if (
-          Math.abs(u - door.u) < room ||
-          (lantern !== null && Math.abs(u - lantern) < width0 / 2 + 0.35)
-        ) {
-          continue;
-        }
+  // The lantern beside the door, on the side with more room, and the windows of the front.
+  const frameHalf = door.width / 2 + 0.14;
+  const left: [number, number] = [0.32, door.u - frameHalf];
+  const right: [number, number] = [door.u + frameHalf, width - 0.32];
+  let lantern: number | null = null;
+  if (random() < 0.85) {
+    const gap = hood ? 0.45 : 0.24;
+    const leftSide = left[1] - left[0] >= right[1] - right[0];
+    const span = leftSide ? left : right;
+    if (span[1] - span[0] > gap + 0.2) {
+      lantern = leftSide ? door.u - frameHalf - gap : door.u + frameHalf + gap;
+      if (leftSide) {
+        left[1] = lantern - 0.25;
+      } else {
+        right[0] = lantern + 0.25;
       }
-      const placed = jitter(u, sill, width0, height0);
-      const light = lit(HOUSES.litShare);
-      windows.push({ plan: { ...placed, light, decor: decor(light) }, level, hood });
     }
   }
-  const hoist = (kind === 'stepped' && random() < 0.6) || (kind === 'baroque' && random() < 0.3);
-  const sized = { kind, width, eave, rise, floors };
-  if (kind !== 'eave') {
-    const limit =
-      kind === 'stepped'
-        ? eave + rise - (hoist ? 1.6 : 0.2)
-        : kind === 'baroque'
-          ? eave + rise + 0.2 - (hoist ? 1.2 : 0)
-          : eave + rise - 0.9;
-    windows.push(...gableWindows(sized, limit, () => lit(HOUSES.gableLitShare), jitter));
-  }
-  const dormers: number[] = [];
-  if (kind === 'eave') {
-    const count = width > 6.8 ? 2 : 1;
-    for (let k = 0; k < count; k++) {
-      dormers.push(width * (count === 1 ? 0.5 : 0.28 + 0.44 * k) + (random() - 0.5) * 0.3);
+  const size: [number, number, number] = [
+    within(HOUSES.window.width, random),
+    within(HOUSES.window.height, random),
+    within(HOUSES.window.sill, random),
+  ];
+  const frontHeight = (u: number): number => (gableFront ? gableHeight(roof, u) : walls[0]);
+  const windows: CottageWindow[] = fillWall(
+    { spans: [left, right], height: frontHeight },
+    'front',
+    size,
+    2,
+    random,
+  );
+
+  // The window of a gable, round on stone, over the hood of the door, and a small lit heart at
+  // the top of some gables.
+  const hoodTop = hood ? doorTop + 0.16 + hood.ridge + 0.1 : 0;
+  const gableWindow = (
+    onWall: WallSide,
+    x: number,
+    height: (u: number) => number,
+  ): WindowPlan | null => {
+    const roundWindow = kind === 'stone' || random() < 0.35;
+    const w = roundWindow ? 0.62 : 0.56;
+    const h = roundWindow ? 0.62 : 0.72;
+    const overHood = onWall === 'front' && Math.abs(x - door.u) < hoodHalf + w / 2 + 0.4;
+    const sill = Math.max(Math.max(walls[0], walls[1]) + 0.32, overHood ? hoodTop + 0.22 : 0);
+    if (height(x - w / 2 - 0.25) < sill + h + 0.15 || height(x + w / 2 + 0.25) < sill + h + 0.15) {
+      return null;
     }
-    for (const u of dormers) {
-      const light = lit(HOUSES.gableLitShare + 0.1);
-      windows.push({
-        plan: { u, v: 0, width: 0.6, height: 0.78, light, decor: 'none' },
-        level: floors,
-        hood: 'lintel',
-      });
+    const box: WindowPlan = { u: x, v: sill, width: w, height: h, light: 0, decor: 'none' };
+    windows.push({
+      wall: onWall,
+      dormer: 0,
+      plan: box,
+      round: roundWindow,
+      shutters: !roundWindow && kind !== 'log' && random() < 0.5,
+      flowers: false,
+      wreath: false,
+    });
+    return box;
+  };
+  let heart = false;
+  if (gableFront) {
+    const below = gableWindow('front', roof.ridgeX, frontHeight);
+    const low = below ? below.v + below.height + 0.12 : Math.max(walls[0], hoodTop);
+    heart = kind === 'log' && random() < 0.7 && roof.ridge - roof.lift - 0.82 > low;
+  }
+
+  // The windows of the two sides: one in each long wall that is high enough, or one in each gable
+  // of a long cottage and one beside it. The left wall runs from the back to the front, and the
+  // right wall from the front to the back.
+  for (const side of ['left', 'right'] as const) {
+    const index = side === 'left' ? 0 : 1;
+    const mirror = (u: number): number => (side === 'left' ? depth - u : u);
+    if (gableFront) {
+      if (walls[index] < 2.05) {
+        continue;
+      }
+      const u = mirror(depth * (0.35 + 0.2 * random()));
+      windows.push(
+        ...fillWall(
+          { spans: [[u - 0.6, u + 0.6]], height: () => walls[index] },
+          side,
+          size,
+          1,
+          random,
+        ),
+      );
+    } else {
+      if (!(endChimney && chimneySide === index)) {
+        gableWindow(side, mirror(roof.ridgeX), (u) => gableHeight(roof, mirror(u)));
+      }
+      const u = mirror(depth * 0.2);
+      windows.push(
+        ...fillWall(
+          { spans: [[u - 0.55, u + 0.55]], height: () => walls[0] },
+          side,
+          size,
+          1,
+          random,
+        ),
+      );
     }
   }
+
+  // The dormers of a long cottage: a front wall with a window, a small gable roof, and cheeks.
+  const dormers: Dormer[] = [];
+  const dormerPitch = 48 * DEG;
+  for (let k = 0; k < dormerCount; k++) {
+    const u = width * (dormerCount === 1 ? 0.5 : 0.28 + 0.44 * k) + (random() - 0.5) * 0.3;
+    const half = 0.62;
+    const back = 0.95;
+    const bottom = roofTop(roof, back, u) - 0.12;
+    const top = bottom + 1.08;
+    const peak =
+      top + (ROOFS.thickness * 0.55) / Math.cos(dormerPitch) + half * Math.tan(dormerPitch);
+    const deep = (peak - roof.profile[1]![1]) / Math.tan(pitch) + 0.3;
+    dormers.push({
+      u,
+      half,
+      back,
+      bottom,
+      top,
+      roof: roofForm({
+        frame: facadeOf(onFacade(f, u - half, 0, -back), out),
+        gableFront: true,
+        span: 2 * half,
+        walls: [top, top],
+        pitch: dormerPitch,
+        kick: dormerPitch,
+        over: [0.12, 0.12],
+        ends: [0.26, -(deep - back)],
+        sag: 0,
+        scale: 0.55,
+      }),
+    });
+    windows.push({
+      wall: 'dormer',
+      dormer: k,
+      plan: { u: half, v: bottom + 0.22, width: 0.58, height: 0.66, light: 0, decor: 'none' },
+      round: random() < 0.3,
+      shutters: false,
+      flowers: false,
+      wreath: false,
+    });
+  }
+
+  // The light and the decoration of each window.
+  const low = Math.min(walls[0], walls[1]);
+  const lit: CottageWindow[] = [];
+  for (const w of windows) {
+    const high = w.wall === 'dormer' || w.plan.v > low;
+    const share = high ? HOUSES.gableLitShare : HOUSES.litShare;
+    const light = random() < share ? 0.7 + 0.5 * random() : 0;
+    const t = random();
+    const wreath = !high && !w.round && light > 0 && t < HOUSES.wreathShare;
+    const candles = HOUSES.wreathShare + FACADE.candleShare;
+    const decor: WindowPlan['decor'] =
+      light <= 0 || wreath || w.round
+        ? 'none'
+        : t < candles
+          ? 'candles'
+          : t < candles + FACADE.starShare
+            ? 'star'
+            : 'none';
+    lit.push({
+      wall: w.wall,
+      dormer: w.dormer,
+      plan: { ...w.plan, light, decor },
+      round: w.round,
+      shutters: w.shutters,
+      flowers: !high && !w.round && random() < (w.wall === 'front' ? HOUSES.flowerShare : 0.25),
+      wreath,
+    });
+  }
+
+  // The chimney: a crooked stack near the ridge, on the back side of a long cottage, or a stack
+  // of stone beside a gable.
+  const side = gableFront ? (random() < 0.5 ? -1 : 1) : 1;
+  const lean: [number, number] = [(random() - 0.5) * 0.2, (random() - 0.5) * 0.2];
+  const brick = kind !== 'stone' && random() < 0.35;
+  const chimney: ChimneyPlan = endChimney
+    ? {
+        kind: 'end',
+        x: roof.ridgeX,
+        s: chimneySide === 0 ? -0.36 : width + 0.36,
+        height: 0.55 + 0.6 * random(),
+        lean,
+        color: pick(HOUSE_COLORS.rough, random),
+        brick: false,
+        pot: random() < 0.5,
+      }
+    : {
+        kind: 'ridge',
+        x: roof.ridgeX + side * (0.35 + 0.35 * random()),
+        s: gableFront ? -depth * (0.25 + 0.45 * random()) : width * (0.15 + 0.7 * random()),
+        height: random() < 0.35 ? 1.35 + 0.5 * random() : 0.6 + 0.5 * random(),
+        lean,
+        color: brick ? HOUSE_COLORS.brick : pick(HOUSE_COLORS.rough, random),
+        brick,
+        pot: random() < 0.5,
+      };
 
   return {
     kind,
-    facade: shifted,
+    facade: f,
     width,
     depth,
-    floors,
-    ground: sizes.ground,
-    floor: sizes.height,
-    eave,
-    rise,
-    pitch: plan.pitch,
+    roof,
+    look,
     wall,
-    brick,
-    stone,
+    wallSurface,
+    base,
     trim,
     beams,
     style,
-    windows,
+    shutters,
+    windows: lit,
     door,
+    hood,
     lantern,
     dormers,
-    quoins,
-    stoneGround: merchant && !brick && random() < 0.35,
-    anchors: merchant && random() < 0.65,
-    hoist,
-    gableLights: kind !== 'eave' && random() < 0.35,
-    crosses: timber && random() < 0.5,
+    chimney,
+    heart,
     seed: Math.floor(random() * 1e9),
   };
 }
 
 /**
- * Plans a row of houses along a line of the square: as many houses as {@link HOUSES}.meanWidth
- * needs, each with a kind from the bag and a width from the range of its kind, scaled so that the
- * houses fill the row.
+ * Plans a row of cottages along a line of the square: cottages of the kinds from the bag, with
+ * free space between their snowy eaves, as many as fill the row. Their widths and the free spaces
+ * scale so that the cottages fill the row.
  *
  * @param start The foot of the left end of the row, seen from the square.
  * @param out The unit direction out of the row toward the square.
  * @param length The length of the row.
  * @param random The random source.
- * @param plan The plan of the rows: the paints, which the houses take in turn, and the bag of
+ * @param plan The plan of the rows: the paints, which the cottages take in turn, and the bag of
  *   the kinds.
- * @returns The houses.
+ * @returns The cottages.
  */
 export function planRow(
   start: Vec3,
@@ -580,972 +766,666 @@ export function planRow(
   plan: RowPlan,
 ): House[] {
   const along: Vec3 = [out[2], 0, -out[0]];
-  const count = Math.max(1, Math.ceil(length / HOUSES.meanWidth));
   const kinds: HouseKind[] = [];
-  for (let k = 0; k < count; k++) {
-    kinds.push(pickKind(plan, kinds[k - 1] ?? null, random));
+  const widths: number[] = [];
+  const clears: number[] = [];
+  let total = 0;
+  // Draw cottages until they fill the row, then keep the count that scales them least.
+  const scaleOf = (count: number): number => {
+    let sum = 0;
+    for (let k = 0; k < count; k++) {
+      sum += widths[k]! + clears[k]!;
+    }
+    return (length - 2 * HOUSES.reach * count) / sum;
+  };
+  while (total < length) {
+    const kind = pickKind(plan, kinds[kinds.length - 1] ?? null, random);
+    const width = within(HOUSES.kinds[kind].width, random);
+    const clear = within(HOUSES.clear, random);
+    kinds.push(kind);
+    widths.push(width);
+    clears.push(clear);
+    total += width + 2 * HOUSES.reach + clear;
   }
-  const widths = kinds.map((kind) => {
-    const [low, high] = HOUSES.kinds[kind].width;
-    return low + (high - low) * random();
-  });
-  const scale = length / widths.reduce((sum, width) => sum + width, 0);
+  if (
+    kinds.length > 1 &&
+    Math.abs(Math.log(scaleOf(kinds.length - 1))) < Math.abs(Math.log(scaleOf(kinds.length)))
+  ) {
+    kinds.pop();
+  }
+  const scale = scaleOf(kinds.length);
   const houses: House[] = [];
   let u = 0;
   for (const [k, kind] of kinds.entries()) {
     const width = widths[k]! * scale;
+    const clear = clears[k]! * scale;
+    u += clear / 2 + HOUSES.reach;
     const origin: Vec3 = [start[0] + along[0] * u, start[1], start[2] + along[2] * u];
-    const paint = HOUSE_COLORS.plaster[plan.paint % HOUSE_COLORS.plaster.length]!;
+    houses.push(planHouse(facadeOf(origin, out), kind, width, plan.paint, random));
     plan.paint += 1 + Math.floor(random() * 2);
-    const brick = kind === 'stepped' && plan.stepped % 2 === 1;
-    if (kind === 'stepped') {
-      plan.stepped += 1;
-    }
-    houses.push(planHouse(facadeOf(origin, out), kind, width, paint, brick, random));
-    u += width;
+    u += width + HOUSES.reach + clear / 2;
   }
   return houses;
 }
 
-/**
- * Gives the distance of a floor of a house out of the line of its facade: a jettied floor of a
- * half-timbered house stands out over the floor below it.
- *
- * @param house The house.
- * @param level The floor, or the number of floors for the gable.
- * @returns The distance.
- */
-function jettyOf(house: House, level: number): number {
-  return house.kind === 'timber' ? Math.min(level, house.floors) * HOUSES.jetty : 0;
+/** The frames of the four walls of a cottage. */
+interface WallFrames {
+  /** The front, toward the square. */
+  readonly front: Facade;
+  /** The left side, seen from the square, from the back to the front. */
+  readonly left: Facade;
+  /** The right side, from the front to the back. */
+  readonly right: Facade;
+  /** The back, from the right to the left. */
+  readonly back: Facade;
 }
 
 /**
- * Gives the frame of the facade of a floor of a house.
+ * Gives the frames of the walls of a cottage, each seen from outside.
  *
- * @param house The house.
- * @param level The floor, or the number of floors for the gable.
+ * @param house The cottage.
+ * @returns The frames.
+ */
+function wallFrames(house: House): WallFrames {
+  const f = house.facade;
+  return {
+    front: f,
+    left: facadeOf(onFacade(f, 0, 0, -house.depth), [-f.along[0], 0, -f.along[2]]),
+    right: facadeOf(onFacade(f, house.width, 0, 0), f.along),
+    back: facadeOf(onFacade(f, house.width, 0, -house.depth), [-f.out[0], 0, -f.out[2]]),
+  };
+}
+
+/**
+ * Gives the frame of the wall of a window.
+ *
+ * @param house The cottage.
+ * @param window The window.
  * @returns The frame.
  */
-function floorFacade(house: House, level: number): Facade {
-  const d = jettyOf(house, level);
-  return d === 0 ? house.facade : facadeOf(onFacade(house.facade, 0, 0, d), house.facade.out);
+function windowFrame(house: House, window: CottageWindow): Facade {
+  if (window.wall === 'dormer') {
+    const dormer = house.dormers[window.dormer]!;
+    return facadeOf(
+      onFacade(house.facade, dormer.u - dormer.half, 0, -dormer.back),
+      house.facade.out,
+    );
+  }
+  return wallFrames(house)[window.wall];
 }
 
 /**
- * Gives the window of a dormer of a house with its eave to the square, with its sill on the
- * front wall of the dormer.
+ * Gives the lights that the cottages add to the bake: the glow of each lit window, of each pane
+ * of a door, and of each wall lantern on the walls and on the snow in front of them.
  *
- * @param house The house.
- * @param w The window of the plan.
- * @returns The frame of the front of the dormer, and the window on it.
- */
-function dormerWindow(house: House, w: HouseWindow): [Facade, WindowPlan] {
-  const dormer = dormerOf(house);
-  const f = facadeOf(onFacade(house.facade, 0, 0, dormer.front), house.facade.out);
-  return [f, { ...w.plan, v: dormer.bottom + 0.32 }];
-}
-
-/** The sizes of a dormer: its front, the foot of its front wall, and the top of its walls. */
-interface Dormer {
-  /** The distance of the front wall out of the facade: below 0, behind it. */
-  readonly front: number;
-  /** The height of the foot of the front wall. */
-  readonly bottom: number;
-  /** The height of the top of the walls. */
-  readonly top: number;
-}
-
-/**
- * Gives the sizes of the dormers of a house with its eave to the square.
- *
- * @param house The house.
- * @returns The sizes.
- */
-function dormerOf(house: House): Dormer {
-  const front = -0.6;
-  const bottom = roofHeight(house, front) - 0.12;
-  return { front, bottom, top: bottom + 1.3 };
-}
-
-/**
- * Gives the height of the front roof of a house with its eave to the square at a distance out of
- * its facade.
- *
- * @param house The house.
- * @param d The distance out of the facade.
- * @returns The height of the roof.
- */
-function roofHeight(house: House, d: number): number {
-  return house.eave + 0.02 + (0.45 - d) * Math.tan(house.pitch);
-}
-
-/**
- * Gives the lights that the houses add to the bake: the glow of each lit window, of each
- * fanlight, and of each wall lantern on the walls and on the snow in front of them.
- *
- * @param houses The houses.
+ * @param houses The cottages.
  * @returns The lights.
  */
 export function houseLights(houses: readonly House[]): BakeLight[] {
   const lights: BakeLight[] = [];
   for (const house of houses) {
     for (const w of house.windows) {
-      if (house.kind === 'eave' && w.level === house.floors) {
-        const [f, plan] = dormerWindow(house, w);
-        lights.push(...windowLights(f, plan));
-      } else {
-        lights.push(...windowLights(floorFacade(house, w.level), w.plan));
-      }
+      lights.push(...windowLights(windowFrame(house, w), w.plan));
     }
-    lights.push(...doorLights(house.facade, house.door));
+    lights.push(...archedDoorLights(house.facade, house.door));
     if (house.lantern !== null) {
-      lights.push(lanternLight(house.facade, house.lantern));
+      lights.push(lanternLight(house.facade, house.lantern, HOUSES.lantern));
     }
   }
   return lights;
 }
 
+/** An opening in a timber frame: its left, its right, its foot, and its top. */
+type Opening = readonly [number, number, number, number];
+
 /**
- * Adds a roof plane cut into cells, under the shader of the tiles and the snow: the color of each
- * corner holds the light alone.
+ * Adds the timber frame of a wall of one floor: the sill beam, the plate, the posts at the corners
+ * and beside the openings, more posts in the wide bays, the rails at the sills and the lintels of
+ * the windows, and a brace in each closed bay.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
- * @param corners The corners, counterclockwise from above.
+ * @param f The frame of the wall.
+ * @param width The width of the wall.
+ * @param band The foot and the top of the frame.
+ * @param openings The windows.
+ * @param door The left and the right of the door, or null.
+ * @param beams The color of the beams.
  */
-function roofPlane(list: Triangles, bake: Bake, corners: readonly [Vec3, Vec3, Vec3, Vec3]): void {
-  list.withSurface(SURFACES.roof, () => grid(list, bake, facingUp(corners), [1, 1, 1], 0.9));
-}
-
-/**
- * Gives the corners of a quad in the order that faces up, so that the bake lights its top and the
- * shader of the roof sees its front from above.
- *
- * @param corners The four corners.
- * @returns The corners, reversed when they face down.
- */
-function facingUp(corners: readonly [Vec3, Vec3, Vec3, Vec3]): [Vec3, Vec3, Vec3, Vec3] {
-  const [p, q, r, s] = corners;
-  return normalOf(p, q, r)[1] < 0 ? [s, r, q, p] : [p, q, r, s];
-}
-
-/**
- * Adds the snow on a ridge: a low crest over the line from one end to the other.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param a The first end of the ridge.
- * @param b The second end of the ridge.
- * @param side The unit direction across the ridge, on the floor.
- */
-function ridgeSnow(list: Triangles, bake: Bake, a: Vec3, b: Vec3, side: Vec3): void {
-  const snow = FACADE_COLORS.snow;
-  const offset = (p: Vec3, s: number, h: number): Vec3 => [
-    p[0] + side[0] * s,
-    p[1] + h,
-    p[2] + side[2] * s,
-  ];
-  grid(
-    list,
-    bake,
-    facingUp([
-      offset(a, -0.2, -0.1),
-      offset(b, -0.2, -0.1),
-      offset(b, 0, 0.07),
-      offset(a, 0, 0.07),
-    ]),
-    snow,
-    1.2,
-  );
-  grid(
-    list,
-    bake,
-    facingUp([offset(a, 0, 0.07), offset(b, 0, 0.07), offset(b, 0.2, -0.1), offset(a, 0.2, -0.1)]),
-    snow,
-    1.2,
-  );
-}
-
-/**
- * Adds a chimney of brick with a cap of stone under snow.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param f The frame of the facade of the house.
- * @param u The middle of the chimney along the facade.
- * @param d The middle of the chimney in the depth of the house.
- * @param foot The height of the roof at the chimney.
- * @param top The height of the top of the chimney.
- * @param stone The color of the cap.
- */
-function addChimney(
+function addFraming(
   list: Triangles,
   bake: Bake,
   f: Facade,
-  u: number,
-  d: number,
-  foot: number,
-  top: number,
-  stone: Rgb,
+  width: number,
+  band: readonly [number, number],
+  openings: readonly Opening[],
+  door: readonly [number, number] | null,
+  beams: Rgb,
 ): void {
-  const s = 0.3;
-  list.withSurface(SURFACES.brick, () => {
-    block(list, bake, f, [u - s, foot - 0.6, u + s, top], [d - s, d + s], HOUSE_COLORS.chimney);
-    panel(list, bake, f, [u - s, foot - 0.6, u + s, top], d - s, HOUSE_COLORS.chimney, true);
-  });
-  block(
-    list,
-    bake,
-    f,
-    [u - s - 0.07, top, u + s + 0.07, top + 0.1],
-    [d - s - 0.07, d + s + 0.07],
-    stone,
-  );
-  panel(list, bake, f, [u - s - 0.07, top, u + s + 0.07, top + 0.1], d - s - 0.07, stone, true);
-  snowLedge(
-    list,
-    bake,
-    f,
-    u - s - 0.07,
-    u + s + 0.07,
-    top + 0.1,
-    [d - s - 0.07, d + s + 0.07],
-    0.09,
-  );
-}
-
-/**
- * Adds one house: its facade by its kind, its side walls, its roof of tiles under snow with a
- * chimney, its windows, its door with a wreath, its wall lantern, and its details.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param house The house.
- * @param bulbs The bulbs of the scene, which take the candle arches, the lanterns, and the
- *   strings of the gables.
- * @returns The top of the chimney, for its smoke.
- */
-export function addHouse(list: Triangles, bake: Bake, house: House, bulbs: Bulb[]): Vec3 {
-  const random = randomOf(house.seed);
-  const f = house.facade;
-  const { width: w, depth, eave, rise } = house;
-  const wallSurface = house.brick ? SURFACES.brick : SURFACES.plaster;
-
-  // The facade walls of the floors, the plinth, and the side walls.
-  if (house.kind === 'timber') {
-    addTimberFloors(list, bake, house);
-  } else {
-    list.surface = wallSurface;
-    if (house.stoneGround) {
-      list.withSurface(SURFACES.stone, () =>
-        panel(list, bake, f, [0, 0, w, house.ground], 0, mix(house.stone, [0, 0, 0], 0.1)),
-      );
-      panel(list, bake, f, [0, house.ground, w, eave], 0, house.wall);
-    } else {
-      panel(list, bake, f, [0, 0, w, eave], 0, house.wall);
-    }
-    list.withSurface(SURFACES.stone, () =>
-      block(list, bake, f, [0, -0.3, w, 0.42], [0, 0.07], mix(house.stone, [0, 0, 0], 0.25)),
-    );
-  }
-  const sideTop = house.kind === 'timber' ? eave : eave;
-  const shade = mix(
-    house.brick ? house.wall : mix(house.wall, HOUSE_COLORS.trim, 0.15),
-    [0, 0, 0],
-    0.2,
-  );
-  list.surface = house.brick ? SURFACES.brick : SURFACES.plaster;
-  for (const g of [
-    facadeOf(onFacade(f, 0, 0, -depth), [-f.along[0], 0, -f.along[2]]),
-    facadeOf(onFacade(f, w, 0, 0), f.along),
-  ]) {
-    panel(list, bake, g, [0, 0, depth, sideTop], 0, shade);
-    if (house.kind === 'eave') {
-      outlinePanel(list, bake, g, depth / 2, [[eave, eave + rise, depth / 2 + 0.45, 0]], 0, shade);
-    }
-  }
-
-  // The gable or the eave of the facade, and the roof.
-  let chimney: Vec3;
-  if (house.kind === 'eave') {
-    chimney = addEaveRoof(list, bake, house, random);
-  } else {
-    addGable(list, bake, house, bulbs, random);
-    chimney = addGableRoof(list, bake, house);
-  }
-
-  // The details of a merchant facade: string courses, corner stones, and wall anchors.
-  if (house.kind !== 'timber') {
-    if (house.kind !== 'stepped' || house.stoneGround) {
-      addStringCourse(list, bake, f, w, house.ground, house.trim);
-    }
-    if (house.quoins) {
-      addQuoins(
-        list,
-        bake,
-        f,
-        w,
-        0.42,
-        eave - (house.kind === 'baroque' ? 0.25 : 0.05),
-        house.kind === 'baroque' ? house.stone : house.trim,
-        random,
-      );
-    }
-    if (house.anchors) {
-      // An anchor at each end and one between the middle windows, at the beam of each upper floor.
-      const end = house.quoins ? 0.78 : 0.35;
-      for (let level = 1; level < house.floors; level++) {
-        const v = house.ground + (level - 1) * house.floor + 0.32;
-        const places = [end, w - end];
-        const axes = house.windows
-          .filter((x) => x.level === level)
-          .map((x) => x.plan.u)
-          .toSorted((a, b) => a - b);
-        const middle = Math.floor((axes.length - 2) / 2);
-        if (axes.length >= 3) {
-          places.push((axes[middle]! + axes[middle + 1]!) / 2);
-        }
-        for (const u of places) {
-          addAnchor(list, bake, f, u, v);
-        }
-      }
-    }
-  }
-
-  // The windows, the door, and the wall lantern.
-  for (const window of house.windows) {
-    const style: WindowStyle = {
-      ...house.style,
-      hood: window.hood,
-      shutters: window.level < house.floors ? house.style.shutters : null,
-    };
-    if (house.kind === 'eave' && window.level === house.floors) {
-      const [g, plan] = dormerWindow(house, window);
-      addWindow(list, bake, g, plan, { ...style, surround: null }, bulbs, random);
-    } else {
-      addWindow(list, bake, floorFacade(house, window.level), window.plan, style, bulbs, random);
-    }
-  }
-  addDoor(list, bake, f, house.door, house.kind === 'timber' ? house.beams : house.stone, random);
-  if (house.lantern !== null) {
-    addWallLantern(list, bake, f, house.lantern, bulbs, random);
-  }
-  return chimney;
-}
-
-/**
- * Adds the floors of a half-timbered house: the plaster between the beams, the sill beams, the
- * plates, the posts beside the windows, the rails at the sills and the lintels of the windows,
- * the braces in the closed bays, the jetties with the ends of their joists, and the stone plinth.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param house The house.
- */
-function addTimberFloors(list: Triangles, bake: Bake, house: House): void {
-  const { width: w, beams } = house;
+  const [v0, v1] = band;
   const beam = 0.15;
-  list.withSurface(SURFACES.stone, () =>
-    block(
-      list,
-      bake,
-      house.facade,
-      [0, -0.3, w, 0.38],
-      [0, 0.06],
-      mix(house.stone, [0, 0, 0], 0.3),
-    ),
-  );
-  for (let level = 0; level < house.floors; level++) {
-    const f = floorFacade(house, level);
-    const v0 = level === 0 ? 0.38 : house.ground + (level - 1) * house.floor;
-    const v1 = level === house.floors - 1 ? house.eave : house.ground + level * house.floor;
-    list.withSurface(SURFACES.plaster, () => panel(list, bake, f, [0, v0, w, v1], 0, house.wall));
-    list.surface = SURFACES.plain;
-    const d: readonly [number, number] = [0, 0.045];
-    block(list, bake, f, [0, v0, w, v0 + beam + 0.03], d, beams);
-    block(list, bake, f, [0, v1 - beam, w, v1], d, beams);
-
-    // The openings of the floor: its windows, and the door on the ground floor.
-    const openings: [number, number][] = [];
-    const windows = house.windows.filter((x) => x.level === level).map((x) => x.plan);
-    for (const x of windows) {
-      openings.push([x.u - x.width / 2, x.u + x.width / 2]);
-    }
-    if (level === 0) {
-      openings.push([house.door.u - 0.52, house.door.u + 0.52]);
-    }
-    const posts = [0, w - beam, ...openings.flatMap(([l, r]) => [l - beam, r])].toSorted(
-      (a, b) => a - b,
-    );
-    // A post in each wide bay, so that no bay is wider than about 1.2 m.
-    const filled: number[] = [];
-    for (const [k, p] of posts.entries()) {
-      filled.push(p);
-      const next = posts[k + 1];
-      if (next !== undefined) {
-        const gap = next - (p + beam);
-        const extra = Math.floor(gap / 1.2);
-        for (let i = 1; i <= extra; i++) {
-          filled.push(p + beam + (gap * i) / (extra + 1) - beam / 2);
-        }
+  const d: readonly [number, number] = [0, 0.045];
+  list.surface = SURFACES.plain;
+  block(list, bake, f, [0, v0, width, v0 + beam], d, beams);
+  block(list, bake, f, [0, v1 - beam, width, v1], d, beams);
+  const all: Opening[] = [...openings];
+  if (door) {
+    all.push([door[0], door[1], v0, v1]);
+  }
+  const posts = [0, width - beam];
+  for (const [l, r] of all) {
+    for (const p of [l - beam, r]) {
+      if (p >= 0 && p <= width - beam) {
+        posts.push(p);
       }
     }
-    for (const p of filled) {
-      block(list, bake, f, [p, v0 + beam, p + beam, v1 - beam], d, beams);
+  }
+  const sorted = posts.toSorted((a, b) => a - b);
+  // A post in each wide bay, so that no bay is wider than about 1.2 m.
+  const filled: number[] = [];
+  for (const [k, p] of sorted.entries()) {
+    filled.push(p);
+    const next = sorted[k + 1];
+    if (next !== undefined) {
+      const gap = next - (p + beam);
+      const extra = Math.floor(gap / 1.2);
+      for (let i = 1; i <= extra; i++) {
+        filled.push(p + beam + (gap * i) / (extra + 1) - beam / 2);
+      }
     }
+  }
+  for (const p of filled) {
+    block(list, bake, f, [p, v0 + beam, p + beam, v1 - beam], d, beams);
+  }
 
-    // The rails under the sills and over the lintels of the windows, across the floor.
-    const sample = windows[0];
-    const sill = sample ? sample.v - 0.14 : v0 + 0.75;
-    const lintel = sample ? sample.v + sample.height + 0.09 : v1 - 0.45;
-    const spans: (readonly [number, number])[] =
-      level === 0
-        ? [
-            [0, house.door.u - 0.52],
-            [house.door.u + 0.52, w],
-          ]
-        : [[0, w]];
-    for (const y of [sill, lintel]) {
+  // The rails under the sills and over the lintels of the windows, across the wall.
+  const sample = openings[0];
+  if (sample) {
+    const spans: (readonly [number, number])[] = door
+      ? [
+          [0, door[0]],
+          [door[1], width],
+        ]
+      : [[0, width]];
+    for (const y of [sample[2] - 0.14, sample[3] + 0.09]) {
       for (const [a, b] of spans) {
         if (b - a > 0.05) {
           block(list, bake, f, [a, y - 0.07, b, y + 0.07], [0, 0.04], beams);
         }
       }
     }
+  }
 
-    // A brace in each closed bay, and crosses under the windows on some houses.
-    const ordered = filled.toSorted((a, b) => a - b);
-    for (let k = 0; k + 1 < ordered.length; k++) {
-      const a = ordered[k]! + beam;
-      const b = ordered[k + 1]!;
-      if (b - a < 0.45) {
-        continue;
-      }
-      const open = openings.some(([l, r]) => l < b - 0.05 && r > a + 0.05);
-      if (open) {
-        if (house.crosses && windows.some((x) => x.u > a && x.u < b)) {
-          const top = sill - 0.07;
-          const bottom = v0 + beam + 0.03;
-          if (top - bottom > 0.3) {
-            bar(list, bake, f, [a, bottom], [b, top], 0.11, 0.03, beams);
-            bar(list, bake, f, [b, bottom], [a, top], 0.11, 0.03, beams);
-          }
-        }
-        continue;
-      }
-      const toLeft = (a + b) / 2 > w / 2;
-      const bottom = v0 + beam + 0.03;
-      const top = v1 - beam;
-      if (toLeft) {
-        bar(list, bake, f, [a, top], [b, bottom], 0.15, 0.03, beams);
-      } else {
-        bar(list, bake, f, [a, bottom], [b, top], 0.15, 0.03, beams);
-      }
+  // A brace in each closed bay.
+  const ordered = filled.toSorted((a, b) => a - b);
+  for (let k = 0; k + 1 < ordered.length; k++) {
+    const a = ordered[k]! + beam;
+    const b = ordered[k + 1]!;
+    if (b - a < 0.45 || all.some(([l, r]) => l < b - 0.05 && r > a + 0.05)) {
+      continue;
     }
-
-    // The jetty under an upper floor: the soffit, and the ends of the joists.
-    if (level > 0) {
-      const below = jettyOf(house, level - 1);
-      const here = jettyOf(house, level);
-      const base = house.facade;
-      grid(
-        list,
-        bake,
-        [
-          onFacade(base, 0, v0, here),
-          onFacade(base, 0, v0, below),
-          onFacade(base, w, v0, below),
-          onFacade(base, w, v0, here),
-        ],
-        mix(beams, [0, 0, 0], 0.3),
-      );
-      for (let u = 0.25; u < w - 0.1; u += 0.55) {
-        block(list, bake, base, [u - 0.07, v0 - 0.15, u + 0.07, v0], [below, here + 0.03], beams);
-      }
+    const bottom = v0 + beam;
+    const top = v1 - beam;
+    if ((a + b) / 2 > width / 2) {
+      bar(list, bake, f, [a, top], [b, bottom], 0.15, 0.03, beams);
+    } else {
+      bar(list, bake, f, [a, bottom], [b, top], 0.15, 0.03, beams);
     }
   }
 }
 
 /**
- * Adds the gable of a house: a stepped gable with copings under snow and blind niches on brick, a
- * curved baroque gable with a cornice, scrolls, and a pediment, or a half-timbered gable. A gable
- * can have a hoist beam with a loading hatch, and a string of bulbs along its outline.
+ * Adds the timber frame of the gable of a half-timbered cottage: the rafters under its two edges,
+ * a collar beam, a king post or two posts beside the window of the gable, and two braces.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
- * @param house The house.
+ * @param house The cottage.
+ */
+function addGableFraming(list: Triangles, bake: Bake, house: House): void {
+  const f = house.facade;
+  const { roof, beams, width: w } = house;
+  const e = roof.plan.walls[0];
+  const xr = roof.ridgeX;
+  const top = roof.ridge - roof.lift;
+  const t = Math.tan(roof.plan.pitch);
+  list.surface = SURFACES.plain;
+  bar(list, bake, f, [0.1, e + 0.04], [xr, top - 0.14], 0.2, 0.035, beams);
+  bar(list, bake, f, [xr, top - 0.14], [w - 0.1, e + 0.04], 0.2, 0.035, beams);
+  const gable = house.windows.filter((x) => x.wall === 'front' && x.plan.v > e);
+  const collar = e + 1.55;
+  const collarHalf = (top - collar) / t - 0.12;
+  const clear = (v: number): boolean =>
+    !gable.some((g) => v > g.plan.v - 0.2 && v < g.plan.v + g.plan.height + 0.2);
+  if (collarHalf > 0.4 && clear(collar)) {
+    block(
+      list,
+      bake,
+      f,
+      [xr - collarHalf, collar - 0.08, xr + collarHalf, collar + 0.08],
+      [0, 0.04],
+      beams,
+    );
+  }
+  if (gable.length === 0) {
+    block(list, bake, f, [xr - 0.08, e, xr + 0.08, top - 0.3], [0, 0.04], beams);
+  }
+  for (const g of gable) {
+    const { u, v, width, height } = g.plan;
+    for (const x of [u - width / 2 - 0.17, u + width / 2 + 0.02]) {
+      const high = Math.min(v + height + 0.12, gableHeight(roof, x + 0.075) - 0.2);
+      if (high > e + 0.3) {
+        block(list, bake, f, [x, e, x + 0.15, high], [0, 0.04], beams);
+      }
+    }
+  }
+  for (const sign of [-1, 1]) {
+    const x = xr + sign * w * 0.3;
+    const high = Math.min(e + 1.0, gableHeight(roof, x) - 0.2);
+    if (high > e + 0.5 && !gable.some((g) => Math.abs(g.plan.u - x) < g.plan.width / 2 + 0.3)) {
+      bar(list, bake, f, [xr + sign * (w / 2 - 0.25), e + 0.12], [x, high], 0.12, 0.03, beams);
+    }
+  }
+}
+
+/**
+ * Adds the walls of a cottage: the front, the two sides, and the back, with the gables under the
+ * roof, the stone plinth, the corner boards of a boarded cottage, and the timber frame of a
+ * half-timbered one.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param house The cottage.
+ */
+function addWalls(list: Triangles, bake: Bake, house: House): void {
+  const frames = wallFrames(house);
+  const { roof, width: w, depth, wall } = house;
+  const walls = roof.plan.walls;
+  const outline = gableOutline(roof);
+  const span = roof.plan.span;
+  const mirrored = outline.map(([x, v]): FacadePoint => [span - x, v]);
+  const side = mix(wall, [0, 0, 0], 0.15);
+  const back = mix(wall, [0, 0, 0], 0.3);
+  const gableFront = roof.plan.gableFront;
+
+  list.withSurface(house.wallSurface, () => {
+    if (gableFront) {
+      if (house.kind === 'log') {
+        // Boards across the wall, and upright planks in the gable over a trim board.
+        const e = walls[0];
+        panel(list, bake, frames.front, [0, 0, w, e], 0, wall);
+        list.withSurface(SURFACES.planks, () =>
+          polygonPanel(
+            list,
+            bake,
+            frames.front,
+            [
+              [0, e],
+              [w, e],
+              [roof.ridgeX, roof.ridge - roof.lift],
+            ],
+            0,
+            mix(wall, [0, 0, 0], 0.08),
+          ),
+        );
+      } else {
+        polygonPanel(list, bake, frames.front, outline, 0, wall);
+      }
+      polygonPanel(list, bake, frames.back, mirrored, 0, back);
+      panel(list, bake, frames.left, [0, 0, depth, walls[0]], 0, side);
+      panel(list, bake, frames.right, [0, 0, depth, walls[1]], 0, side);
+    } else {
+      panel(list, bake, frames.front, [0, 0, w, walls[0]], 0, wall);
+      panel(list, bake, frames.back, [0, 0, w, walls[1]], 0, back);
+      polygonPanel(list, bake, frames.right, outline, 0, side);
+      polygonPanel(list, bake, frames.left, mirrored, 0, side);
+    }
+  });
+
+  // The plinth of rough stone along the foot of the walls.
+  const plinth = house.kind === 'log' ? 0.3 : 0.38;
+  list.withSurface(SURFACES.stone, () => {
+    for (const [g, length] of [
+      [frames.front, w],
+      [frames.back, w],
+      [frames.left, depth],
+      [frames.right, depth],
+    ] as const) {
+      block(list, bake, g, [-0.06, -0.3, length + 0.06, plinth], [0, 0.06], house.base);
+    }
+  });
+
+  // The corner boards of a boarded cottage, and the trim board under the gable of a log cottage.
+  list.surface = SURFACES.plain;
+  if (house.wallSurface === SURFACES.boards) {
+    const corner = (g: Facade, length: number, left: number, right: number): void => {
+      block(list, bake, g, [0, plinth, 0.14, left], [0, 0.05], house.trim);
+      block(list, bake, g, [length - 0.14, plinth, length, right], [0, 0.05], house.trim);
+    };
+    if (gableFront) {
+      corner(frames.front, w, walls[0], walls[1]);
+      corner(frames.left, depth, walls[0], walls[0]);
+      corner(frames.right, depth, walls[1], walls[1]);
+      if (house.kind === 'log') {
+        block(
+          list,
+          bake,
+          frames.front,
+          [0, walls[0] - 0.08, w, walls[0] + 0.06],
+          [0, 0.06],
+          house.trim,
+        );
+      }
+    } else {
+      corner(frames.front, w, walls[0], walls[0]);
+      corner(frames.left, depth, walls[1], walls[0]);
+      corner(frames.right, depth, walls[0], walls[1]);
+    }
+  }
+
+  // The timber frame of a half-timbered cottage.
+  if (house.kind === 'timber') {
+    const openings = (wallSide: WallSide): Opening[] =>
+      house.windows
+        .filter((x) => x.wall === wallSide && x.plan.v < walls[0])
+        .map((x): Opening => [
+          x.plan.u - x.plan.width / 2,
+          x.plan.u + x.plan.width / 2,
+          x.plan.v,
+          x.plan.v + x.plan.height,
+        ]);
+    const half = house.door.width / 2 + 0.1;
+    const band: [number, number] = [plinth, walls[0]];
+    const door: [number, number] = [house.door.u - half, house.door.u + half];
+    addFraming(list, bake, frames.front, w, band, openings('front'), door, house.beams);
+    addFraming(list, bake, frames.left, depth, band, openings('left'), null, house.beams);
+    addFraming(list, bake, frames.right, depth, band, openings('right'), null, house.beams);
+    addGableFraming(list, bake, house);
+  }
+}
+
+/**
+ * Adds the dormers of a long cottage: the front wall with its small gable, the two cheeks down to
+ * the roof, and the small roof under snow.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param house The cottage.
  * @param bulbs The bulbs of the scene.
  * @param random The random source.
  */
-function addGable(
+function addDormers(
   list: Triangles,
   bake: Bake,
   house: House,
   bulbs: Bulb[],
   random: () => number,
 ): void {
-  const { width: w, eave: e, rise: r } = house;
-  const c = w / 2;
-  const f = floorFacade(house, house.floors);
-  const wallSurface = house.brick ? SURFACES.brick : SURFACES.plaster;
-  const lights: [number, number][] = [];
-  if (house.kind === 'stepped') {
-    const bands = addSteppedGable(
-      list,
-      bake,
-      f,
-      [c, w, e, r],
-      house.wall,
-      house.stone,
-      wallSurface,
-    );
-    for (const [i, [, v1, half]] of bands.entries()) {
-      const next = bands[i + 1];
-      const inner = next ? next[2] : 0;
-      lights.push([c - half, v1 + 0.02]);
-      if (next) {
-        lights.push([c - inner, v1 + 0.02]);
-      }
-      // A blind niche in each column of a brick gable, white with a pointed top.
-      if (house.brick) {
-        const columns: number[] = next ? [c - (half + inner) / 2, c + (half + inner) / 2] : [c];
-        const nw = next ? (half - inner) * 0.36 : half * 0.5;
-        for (const x of columns) {
-          const top = v1 - 0.3;
-          const bottom = e + 0.35;
-          const busy = house.windows.some(
-            (win) =>
-              win.level === house.floors &&
-              Math.abs(win.plan.u - x) < win.plan.width / 2 + nw + 0.05 &&
-              win.plan.v < top &&
-              win.plan.v + win.plan.height > bottom,
-          );
-          if (top - bottom < 0.6 || busy) {
-            continue;
-          }
-          list.withSurface(SURFACES.plaster, () => {
-            panel(list, bake, f, [x - nw, bottom, x + nw, top - nw], 0.012, HOUSE_COLORS.whitewash);
-            list.smooth(
-              bake,
-              onFacade(f, x - nw, top - nw, 0.012),
-              onFacade(f, x + nw, top - nw, 0.012),
-              onFacade(f, x, top, 0.012),
-              HOUSE_COLORS.whitewash,
-            );
-          });
-        }
-      }
-    }
-  } else if (house.kind === 'baroque') {
-    // The cornice under the gable.
-    list.surface = SURFACES.plain;
-    block(list, bake, f, [-0.06, e - 0.34, w + 0.06, e - 0.18], [0, 0.14], house.trim);
-    block(list, bake, f, [-0.1, e - 0.18, w + 0.1, e], [0, 0.26], house.trim);
-    snowLedge(list, bake, f, -0.1, w + 0.1, e, [0, 0.26], 0.08);
-    const bands = baroqueBands(w, e, r);
-    list.withSurface(wallSurface, () => outlinePanel(list, bake, f, c, bands, 0, house.wall));
-    // A band of trim along the outline, with snow on its gentle parts, and the edge back to the roof.
-    for (const [v0, v1, w0, w1] of bands.slice(1)) {
-      for (const sign of [-1, 1]) {
-        const a: [number, number] = [c + sign * w0, v0];
-        const b: [number, number] = [c + sign * w1, v1];
-        bar(
-          list,
-          bake,
-          f,
-          [a[0] - sign * 0.07, a[1]],
-          [b[0] - sign * 0.07, b[1]],
-          0.15,
-          0.03,
-          house.trim,
-        );
-        const slope = Math.abs(v1 - v0) / Math.max(1e-3, Math.abs(w1 - w0));
-        const top =
-          slope < 1.6 ? mix(FACADE_COLORS.snow, house.trim, 0.2) : mix(house.trim, [0, 0, 0], 0.2);
-        const p = (x: [number, number], d: number): Vec3 =>
-          onFacade(f, x[0], x[1] + (slope < 1.6 ? 0.04 : 0), d);
-        if (sign < 0) {
-          quad(list, bake, p(a, -0.32), p(a, 0.05), p(b, 0.05), p(b, -0.32), top);
-        } else {
-          quad(list, bake, p(a, 0.05), p(a, -0.32), p(b, -0.32), p(b, 0.05), top);
-        }
-        lights.push([c + sign * w0, v0 + 0.03]);
-      }
-    }
-    // The scrolls at the foot of the shoulders: discs of trim.
-    for (const sign of [-1, 1]) {
-      const x = c + sign * (w / 2 - 0.32);
-      const middle = onFacade(f, x, e + 0.32, 0.06);
-      for (let k = 0; k < 10; k++) {
-        const a0 = (k / 10) * Math.PI * 2;
-        const a1 = ((k + 1) / 10) * Math.PI * 2;
-        list.smooth(
-          bake,
-          middle,
-          onFacade(f, x + Math.cos(a0) * 0.2, e + 0.32 + Math.sin(a0) * 0.2, 0.04),
-          onFacade(f, x + Math.cos(a1) * 0.2, e + 0.32 + Math.sin(a1) * 0.2, 0.04),
-          house.trim,
-        );
-      }
-    }
-    // The pediment on the attic: a cornice, a low triangle with snow on its slopes, and a ball.
-    const attic = 0.22 * w;
-    const top = e + r + 0.4;
-    block(
-      list,
-      bake,
-      f,
-      [c - attic - 0.1, top, c + attic + 0.1, top + 0.14],
-      [-0.34, 0.12],
-      house.trim,
-    );
-    const peak = top + 0.14 + 0.62;
-    const left = onFacade(f, c - attic - 0.04, top + 0.14, 0.04);
-    const right = onFacade(f, c + attic + 0.04, top + 0.14, 0.04);
-    const apex = onFacade(f, c, peak, 0.04);
-    list.withSurface(wallSurface, () => list.smooth(bake, left, right, apex, house.wall));
-    const backLeft = onFacade(f, c - attic - 0.04, top + 0.14, -0.34);
-    const backRight = onFacade(f, c + attic + 0.04, top + 0.14, -0.34);
-    const backApex = onFacade(f, c, peak, -0.34);
-    const snow = FACADE_COLORS.snow;
-    quad(list, bake, left, apex, backApex, backLeft, snow);
-    quad(list, bake, apex, right, backRight, backApex, snow);
-    bar(list, bake, f, [c - attic, top + 0.2], [c, peak - 0.05], 0.1, 0.05, house.trim);
-    bar(list, bake, f, [c, peak - 0.05], [c + attic, top + 0.2], 0.1, 0.05, house.trim);
-    block(list, bake, f, [c - 0.07, peak - 0.02, c + 0.07, peak + 0.14], [-0.07, 0.07], house.trim);
-    const ball = onFacade(f, c, peak + 0.26, 0);
-    list.withSurface(SURFACES.plain, () => {
-      for (let k = 0; k < 8; k++) {
-        const a0 = (k / 8) * Math.PI * 2;
-        const a1 = ((k + 1) / 8) * Math.PI * 2;
-        list.smooth(
-          bake,
-          ball,
-          onFacade(f, c + Math.cos(a0) * 0.13, peak + 0.26 + Math.sin(a0) * 0.13, 0.02),
-          onFacade(f, c + Math.cos(a1) * 0.13, peak + 0.26 + Math.sin(a1) * 0.13, 0.02),
-          house.trim,
-        );
-      }
-    });
-    lights.push([c - attic - 0.1, top + 0.16], [c, peak + 0.05]);
-  } else {
-    // The half-timbered gable: the plaster, the beams along its foot and its two edges, a collar
-    // beam, a king post, and braces.
-    const beams = house.beams;
-    list.withSurface(SURFACES.plaster, () =>
-      outlinePanel(list, bake, f, c, [[e, e + r, w / 2, 0]], 0, house.wall),
-    );
-    list.surface = SURFACES.plain;
-    block(list, bake, f, [0, e, w, e + 0.18], [0, 0.045], beams);
-    const slope = r / (w / 2);
-    bar(list, bake, f, [0.12, e + 0.1], [c, e + r - 0.12], 0.2, 0.035, beams);
-    bar(list, bake, f, [c, e + r - 0.12], [w - 0.12, e + 0.1], 0.2, 0.035, beams);
-    const collar = e + 1.85;
-    const collarHalf = (w / 2) * (1 - (collar - e) / r) - 0.05;
-    const gableRows = house.windows.filter((x) => x.level === house.floors);
-    if (collarHalf > 0.4) {
-      block(
+  const f = house.facade;
+  const { roof } = house;
+  const t = Math.tan(roof.plan.pitch);
+  const wallTop = roof.profile[1]![1];
+  const p = (u: number, v: number, x: number): Vec3 => onFacade(f, u, v, -x);
+  for (const dormer of house.dormers) {
+    const { u, half, back, bottom, top } = dormer;
+    const g = facadeOf(onFacade(f, u - half, 0, -back), f.out);
+    const behind = (top - wallTop) / t;
+    const cheek = mix(house.wall, [0, 0, 0], 0.2);
+    list.withSurface(house.wallSurface, () => {
+      polygonPanel(
         list,
         bake,
-        f,
-        [c - collarHalf, collar - 0.08, c + collarHalf, collar + 0.08],
-        [0, 0.04],
-        beams,
+        g,
+        [
+          [0, bottom],
+          [2 * half, bottom],
+          [2 * half, top],
+          [dormer.roof.ridgeX, dormer.roof.ridge - dormer.roof.lift],
+          [0, top],
+        ],
+        0,
+        house.wall,
       );
-    }
-    const kingFree = !gableRows.some((x) => Math.abs(x.plan.u - c) < x.plan.width / 2 + 0.12);
-    if (kingFree) {
-      block(list, bake, f, [c - 0.08, e + 0.18, c + 0.08, e + r - 0.3], [0, 0.04], beams);
-    }
-    for (const sign of [-1, 1]) {
-      const x = c + sign * w * 0.27;
-      const top = e + (w / 2 - Math.abs(x - c)) * slope - 0.15;
-      const free = !gableRows.some((g) => Math.abs(g.plan.u - x) < g.plan.width / 2 + 0.12);
-      if (free && top - e > 0.6) {
-        block(list, bake, f, [x - 0.08, e + 0.18, x + 0.08, top], [0, 0.04], beams);
-        const outer = c + sign * (w / 2 - 0.35);
-        bar(list, bake, f, [outer, e + 0.2], [x, Math.min(top, e + 1.2)], 0.12, 0.03, beams);
-      }
-    }
-    // A post at each side of each window of the gable.
-    for (const g of gableRows) {
-      const { u, v, width, height } = g.plan;
-      for (const x of [u - width / 2 - 0.15, u + width / 2]) {
-        block(list, bake, f, [x, v - 0.08, x + 0.15, v + height + 0.1], [0, 0.04], beams);
-      }
-    }
-    // The bulbs of a half-timbered gable hang under the edges of the roof over the gable.
-    lights.push([-0.2, e + 0.1 - 0.2 * Math.tan(house.pitch)], [c, e + r + 0.1]);
-  }
-
-  // The hoist beam high in the gable, with its hook, and the loading hatch under it.
-  if (house.hoist) {
-    list.surface = SURFACES.plain;
-    const beamTop = house.kind === 'stepped' ? e + r + 0.1 : e + r + 0.15;
-    block(list, bake, f, [c - 0.1, beamTop - 0.2, c + 0.1, beamTop], [0, 0.85], house.beams);
-    snowLedge(list, bake, f, c - 0.1, c + 0.1, beamTop, [0, 0.85], 0.06);
-    block(
+      const l = u - half;
+      const r = u + half;
+      list.smooth(bake, p(l, bottom, back), p(l, top, behind), p(l, top, back), cheek);
+      list.smooth(bake, p(r, bottom, back), p(r, top, back), p(r, top, behind), cheek);
+    });
+    addRoof(
       list,
       bake,
-      f,
-      [c - 0.015, beamTop - 0.48, c + 0.015, beamTop - 0.2],
-      [0.74, 0.77],
-      FACADE_COLORS.iron,
+      dormer.roof,
+      {
+        barge: house.trim,
+        carved: false,
+        crossed: false,
+        ends: [true, false],
+        icicles: false,
+        bulbs: false,
+      },
+      bulbs,
+      random,
     );
-    const hatchTop = beamTop - 0.45;
-    const hatch: readonly [number, number, number, number] = [
-      c - 0.4,
-      hatchTop - 1.05,
-      c + 0.4,
-      hatchTop,
-    ];
-    block(
-      list,
-      bake,
-      f,
-      [hatch[0] - 0.08, hatch[1] - 0.08, hatch[2] + 0.08, hatch[3] + 0.08],
-      [0, 0.05],
-      house.brick ? HOUSE_COLORS.whitewash : house.trim,
-    );
-    list.withSurface(SURFACES.planks, () => panel(list, bake, f, hatch, 0.06, [0.2, 0.1, 0.05]));
-    panel(list, bake, f, [c - 0.012, hatch[1], c + 0.012, hatch[3]], 0.07, [0.005, 0.005, 0.005]);
-    snowLedge(list, bake, f, hatch[0] - 0.08, hatch[2] + 0.08, hatch[1] - 0.08, [0, 0.12], 0.05);
-  }
-
-  // A string of warm bulbs along the outline of the gable.
-  if (house.gableLights) {
-    const out = house.kind === 'timber' ? 0.5 : 0.1;
-    const drop = house.kind === 'timber' ? 0.3 : 0.08;
-    const points = lights.toSorted((a, b) => a[1] - b[1]);
-    const left = points.filter((p) => p[0] <= c + 1e-3);
-    const path: [number, number][] = [
-      ...left,
-      ...left.toReversed().map(([u, v]): [number, number] => [2 * c - u, v]),
-    ];
-    for (let k = 0; k + 1 < path.length; k++) {
-      const [u0, v0] = path[k]!;
-      const [u1, v1] = path[k + 1]!;
-      const steps = Math.max(1, Math.round(Math.hypot(u1 - u0, v1 - v0) / 0.3));
-      for (let s = 0; s < steps; s++) {
-        const t = s / steps;
-        bulbs.push({
-          at: onFacade(f, u0 + (u1 - u0) * t, v0 + (v1 - v0) * t - drop, out),
-          color: [5.5, 3.6, 1.6],
-          size: 0.17,
-          phase: random() * Math.PI * 2,
-        });
-      }
-    }
   }
 }
 
 /**
- * Adds the roof of a gable house: two planes of tiles under snow from behind the gable, or from
- * over the gable of a half-timbered house with its bargeboards, to the back, a snow crest on the
- * ridge, the back gable, and a chimney.
+ * Adds the hood over the door: a small gable roof under snow on two brackets, with a board in its
+ * gable.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
- * @param house The house.
- * @returns The top of the chimney.
- */
-function addGableRoof(list: Triangles, bake: Bake, house: House): Vec3 {
-  const f = house.facade;
-  const { width: w, depth, eave: e, rise: r } = house;
-  const c = w / 2;
-  const timber = house.kind === 'timber';
-  const over = 0.28;
-  const slope = Math.tan(house.pitch);
-  const front = timber ? jettyOf(house, house.floors) + 0.45 : -0.32;
-  const back = -depth - 0.3;
-  const ridge = e + r + (timber ? 0.1 : -0.05);
-  const low = e - over * slope + (timber ? 0.1 : -0.05);
-  const p = (u: number, v: number, d: number): Vec3 => onFacade(f, u, v, d);
-  roofPlane(list, bake, [
-    p(-over, low, front),
-    p(c, ridge, front),
-    p(c, ridge, back),
-    p(-over, low, back),
-  ]);
-  roofPlane(list, bake, [
-    p(c, ridge, front),
-    p(w + over, low, front),
-    p(w + over, low, back),
-    p(c, ridge, back),
-  ]);
-  list.surface = SURFACES.plain;
-  ridgeSnow(list, bake, p(c, ridge, front + 0.05), p(c, ridge, back), f.along);
-  // The snow on the side eaves.
-  for (const u of [-over, w + over]) {
-    const lip = mix(FACADE_COLORS.snow, [0, 0, 0], 0.05);
-    grid(
-      list,
-      bake,
-      u < 0
-        ? [
-            p(u, low - 0.12, back),
-            p(u, low - 0.12, front),
-            p(u, low + 0.04, front),
-            p(u, low + 0.04, back),
-          ]
-        : [
-            p(u, low - 0.12, front),
-            p(u, low - 0.12, back),
-            p(u, low + 0.04, back),
-            p(u, low + 0.04, front),
-          ],
-      lip,
-      1.2,
-    );
-  }
-  // The back gable, plain.
-  const backWall = facadeOf(onFacade(f, w, 0, -depth), [-f.out[0], 0, -f.out[2]]);
-  list.withSurface(SURFACES.plaster, () =>
-    outlinePanel(
-      list,
-      bake,
-      backWall,
-      c,
-      [[e, e + r, w / 2, 0]],
-      0,
-      mix(house.wall, [0, 0, 0], 0.3),
-    ),
-  );
-  if (timber) {
-    // The bargeboards under the two edges of the roof over the gable, and crossed ends above the
-    // ridge, as on old Nordic gables.
-    const beams = house.beams;
-    const g = facadeOf(onFacade(f, 0, 0, front + 0.01), f.out);
-    bar(list, bake, g, [-over, low - 0.14], [c, ridge - 0.14], 0.26, 0, beams);
-    bar(list, bake, g, [c, ridge - 0.14], [w + over, low - 0.14], 0.26, 0, beams);
-    bar(list, bake, g, [c - 0.45, ridge + 0.38], [c + 0.12, ridge - 0.12], 0.12, 0.01, beams);
-    bar(list, bake, g, [c - 0.12, ridge - 0.12], [c + 0.45, ridge + 0.38], 0.12, 0.01, beams);
-    addIcicles(list, g, -over, -over + 0.5, low - 0.25, 0, randomOf(house.seed + 1));
-  }
-  const cu = c + (house.seed % 2 === 0 ? -1 : 1) * w * 0.12;
-  const cd = -depth * (0.35 + ((house.seed >> 3) % 10) * 0.03);
-  const foot = ridge - Math.abs(cu - c) * slope;
-  const top = ridge + 0.9;
-  addChimney(list, bake, f, cu, cd, foot, top, house.stone);
-  return onFacade(f, cu, top + 0.25, cd);
-}
-
-/**
- * Adds the front of a house with its eave to the square: a cornice under snow with icicles, a
- * steep roof of tiles under snow from the cornice to the ridge and down to the back, dormers with
- * lit windows, a snow crest on the ridge, and a chimney.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param house The house.
+ * @param house The cottage.
+ * @param hood The roof of the hood.
+ * @param bulbs The bulbs of the scene.
  * @param random The random source.
- * @returns The top of the chimney.
  */
-function addEaveRoof(list: Triangles, bake: Bake, house: House, random: () => number): Vec3 {
+function addHood(
+  list: Triangles,
+  bake: Bake,
+  house: House,
+  hood: RoofForm,
+  bulbs: Bulb[],
+  random: () => number,
+): void {
   const f = house.facade;
-  const { width: w, depth, eave: e, rise: r } = house;
-  const over = 0.2;
-  const slope = Math.tan(house.pitch);
-  const p = (u: number, v: number, d: number): Vec3 => onFacade(f, u, v, d);
+  const wood = house.kind === 'timber' ? house.beams : house.trim;
+  const base = hood.plan.frame.origin[1] - f.origin[1];
+  const u0 = house.door.u - hood.plan.span / 2;
   list.surface = SURFACES.plain;
-  block(list, bake, f, [-0.06, e - 0.42, w + 0.06, e - 0.26], [0, 0.14], house.trim);
-  block(list, bake, f, [-0.12, e - 0.26, w + 0.12, e + 0.02], [0, 0.4], house.trim);
-  const ridge = e + 0.02 + r;
-  const frontLow = 0.45;
-  roofPlane(list, bake, [
-    p(-over, e + 0.02, frontLow),
-    p(w + over, e + 0.02, frontLow),
-    p(w + over, ridge, -depth / 2),
-    p(-over, ridge, -depth / 2),
-  ]);
-  roofPlane(list, bake, [
-    p(-over, ridge, -depth / 2),
-    p(w + over, ridge, -depth / 2),
-    p(w + over, e + 0.02, -depth - 0.3),
-    p(-over, e + 0.02, -depth - 0.3),
-  ]);
-  ridgeSnow(list, bake, p(-over, ridge, -depth / 2), p(w + over, ridge, -depth / 2), f.out);
-  // The thick edge of the snow over the cornice, and the icicles under it.
-  grid(
+  polygonPanel(
     list,
     bake,
+    facadeOf(onFacade(f, u0, 0, hood.plan.ends[0] - 0.025), f.out),
     [
-      p(-over, e - 0.1, frontLow + 0.01),
-      p(w + over, e - 0.1, frontLow + 0.01),
-      p(w + over, e + 0.08, frontLow + 0.01),
-      p(-over, e + 0.08, frontLow + 0.01),
+      [0.04, base],
+      [hood.plan.span - 0.04, base],
+      [hood.ridgeX, hood.ridge + base - hood.lift - 0.02],
     ],
-    FACADE_COLORS.snow,
-    1.2,
+    0,
+    mix(wood, [0, 0, 0], 0.1),
   );
-  addIcicles(list, f, -over, w + over, e - 0.09, frontLow + 0.01, random);
+  for (const x of [u0 + 0.06, u0 + hood.plan.span - 0.06]) {
+    const g = facadeOf(onFacade(f, x, 0, 0), f.along);
+    bar(list, bake, g, [0, base - 0.04], [-0.66, base - 0.04], 0.09, 0, wood);
+    bar(list, bake, g, [0, base - 0.55], [-0.5, base - 0.06], 0.08, 0, wood);
+  }
+  addRoof(
+    list,
+    bake,
+    hood,
+    {
+      barge: wood,
+      carved: true,
+      crossed: false,
+      ends: [true, false],
+      icicles: false,
+      bulbs: false,
+    },
+    bulbs,
+    random,
+  );
+}
 
-  // The dormers: a front wall with the window, a small gable, two cheeks, and a small roof.
-  const dormer = dormerOf(house);
-  const half = 0.68;
-  const peak = dormer.top + 0.62;
-  const back = (v: number): number => 0.45 - (v - e - 0.02) / slope;
-  for (const u of house.dormers) {
-    const g = facadeOf(onFacade(f, 0, 0, dormer.front), f.out);
-    list.withSurface(SURFACES.plaster, () => {
-      panel(list, bake, g, [u - half, dormer.bottom, u + half, dormer.top], 0, house.wall);
-      outlinePanel(list, bake, g, u, [[dormer.top, peak, half, 0]], 0, house.wall);
-      for (const sign of [-1, 1]) {
-        const x = u + sign * half;
-        const corners: Vec3[] = [
-          p(x, dormer.bottom, dormer.front),
-          p(x, dormer.top, dormer.front),
-          p(x, dormer.top, back(dormer.top)),
-        ];
-        if (sign > 0) {
-          list.smooth(bake, corners[0]!, corners[2]!, corners[1]!, mix(house.wall, [0, 0, 0], 0.2));
-        } else {
-          list.smooth(bake, corners[0]!, corners[1]!, corners[2]!, mix(house.wall, [0, 0, 0], 0.2));
-        }
-      }
-    });
-    const eaveBack = back(dormer.top - 0.06);
-    const ridgeBack = back(peak + 0.06);
-    const out = dormer.front + 0.22;
-    roofPlane(list, bake, [
-      p(u - half - 0.14, dormer.top - 0.06, out),
-      p(u, peak + 0.06, out),
-      p(u, peak + 0.06, ridgeBack),
-      p(u - half - 0.14, dormer.top - 0.06, eaveBack),
-    ]);
-    roofPlane(list, bake, [
-      p(u, peak + 0.06, out),
-      p(u + half + 0.14, dormer.top - 0.06, out),
-      p(u + half + 0.14, dormer.top - 0.06, eaveBack),
-      p(u, peak + 0.06, ridgeBack),
-    ]);
-    list.surface = SURFACES.plain;
-    ridgeSnow(list, bake, p(u, peak + 0.06, out), p(u, peak + 0.06, ridgeBack), f.along);
-    bar(
-      list,
-      bake,
-      facadeOf(onFacade(f, 0, 0, out + 0.005), f.out),
-      [u - half - 0.14, dormer.top - 0.1],
-      [u, peak + 0.02],
-      0.12,
-      0,
-      house.trim,
-    );
-    bar(
-      list,
-      bake,
-      facadeOf(onFacade(f, 0, 0, out + 0.005), f.out),
-      [u, peak + 0.02],
-      [u + half + 0.14, dormer.top - 0.1],
-      0.12,
-      0,
-      house.trim,
-    );
+/**
+ * Adds a small heart cut in the top of a gable, lit from the loft.
+ *
+ * @param list The triangles.
+ * @param f The frame of the gable.
+ * @param u The middle along the facade.
+ * @param v The height of the middle.
+ */
+function addHeart(list: Triangles, f: Facade, u: number, v: number): void {
+  const size = 0.011;
+  const middle = onFacade(f, u, v, 0.012);
+  const glow: Rgb = [1.3, 0.6, 0.2];
+  const steps = 16;
+  const at = (k: number): Vec3 => {
+    const a = (k / steps) * Math.PI * 2;
+    const x = 16 * Math.sin(a) ** 3;
+    const y = 13 * Math.cos(a) - 5 * Math.cos(2 * a) - 2 * Math.cos(3 * a) - Math.cos(4 * a);
+    return onFacade(f, u + x * size, v + y * size, 0.012);
+  };
+  for (let k = 0; k < steps; k++) {
+    list.add(middle, at(k + 1), at(k), glow);
+  }
+}
+
+/**
+ * The cross-section of a drift of snow at the foot of a wall: pairs of the distance out of the
+ * wall and the share of the height of the drift, from the wall to under the ground.
+ */
+const DRIFT: readonly FacadePoint[] = [
+  [0, 1],
+  [0.5, 0.92],
+  [1.05, 0.6],
+  [1.6, 0.14],
+  [1.95, -0.25],
+];
+
+/**
+ * Adds a soft drift of snow along the foot of a wall: a low round bank that rises and falls along
+ * the wall and thins out at its two ends.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param f The frame of the wall.
+ * @param from The start along the wall.
+ * @param to The end along the wall.
+ * @param random The random source.
+ */
+function addDrift(
+  list: Triangles,
+  bake: Bake,
+  f: Facade,
+  from: number,
+  to: number,
+  random: () => number,
+): void {
+  const pieces = Math.max(1, Math.round((to - from) / 0.9));
+  const heights: number[] = [];
+  for (let i = 0; i <= pieces; i++) {
+    heights.push(i === 0 || i === pieces ? 0.07 : 0.17 + 0.17 * random());
+  }
+  const at = (i: number, k: number): Vec3 => {
+    const [out, share] = DRIFT[k]!;
+    const h = heights[i]!;
+    return onFacade(f, from + ((to - from) * i) / pieces, h * share, out * h);
+  };
+  for (let i = 0; i < pieces; i++) {
+    for (let k = 0; k + 1 < DRIFT.length; k++) {
+      const [o0, s0] = DRIFT[k]!;
+      const [o1, s1] = DRIFT[k + 1]!;
+      const hint: Vec3 = [f.out[0] * (s0 - s1), o1 - o0, f.out[2] * (s0 - s1)];
+      grid(
+        list,
+        bake,
+        towardHint([at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)], hint),
+        FACADE_COLORS.snow,
+        1.2,
+      );
+    }
+  }
+}
+
+/**
+ * Adds the drifts of snow along the foot of the front and the two sides of a cottage, with a gap
+ * at the step of the door.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param house The cottage.
+ * @param random The random source.
+ */
+function addDrifts(list: Triangles, bake: Bake, house: House, random: () => number): void {
+  const frames = wallFrames(house);
+  const gap = house.door.width / 2 + 0.45;
+  list.surface = SURFACES.plain;
+  addDrift(list, bake, frames.front, 0.02, house.door.u - gap, random);
+  addDrift(list, bake, frames.front, house.door.u + gap, house.width - 0.02, random);
+  addDrift(list, bake, frames.left, 0.02, house.depth - 0.02, random);
+  addDrift(list, bake, frames.right, 0.02, house.depth - 0.02, random);
+}
+
+/**
+ * Adds one cottage: its walls, its roof under thick snow with its chimney, its windows, its door
+ * with a hood on some, its wall lantern, and its dormers.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param house The cottage.
+ * @param bulbs The bulbs of the scene, which take the candle arches, the stars, the lanterns, and
+ *   the strings of the gables.
+ * @returns The top of the chimney, for its smoke.
+ */
+export function addHouse(list: Triangles, bake: Bake, house: House, bulbs: Bulb[]): Vec3 {
+  const random = randomOf(house.seed);
+  const f = house.facade;
+  addWalls(list, bake, house);
+  addDrifts(list, bake, house, random);
+  addRoof(list, bake, house.roof, house.look, bulbs, random);
+  addDormers(list, bake, house, bulbs, random);
+
+  // The windows, with their shutters, flower boxes, and wreaths.
+  for (const window of house.windows) {
+    const g = windowFrame(house, window);
+    const { u, v, width, height, light } = window.plan;
+    if (window.round) {
+      const surround = house.style.surround ?? house.beams;
+      const middle: FacadePoint = [u, v + height / 2];
+      addRoundWindow(list, bake, g, middle, width / 2 - 0.08, light, house.style.frame, surround);
+    } else {
+      const style: WindowStyle = {
+        ...house.style,
+        surround: window.wall === 'dormer' ? house.trim : house.style.surround,
+        shutters: window.shutters ? house.shutters : null,
+      };
+      addWindow(list, bake, g, window.plan, style, bulbs, random);
+    }
+    if (window.flowers) {
+      addFlowerBox(list, bake, g, u, v, width, house.shutters, random);
+    }
+    if (window.wreath) {
+      addWreath(list, bake, g, [u, v + height * 0.56], 0.13, 0.08);
+    }
+  }
+  if (house.heart) {
+    addHeart(list, f, house.roof.ridgeX, house.roof.ridge - house.roof.lift - 0.62);
   }
 
-  const cu = w * (0.2 + 0.6 * random());
-  const cd = -depth / 2;
-  const top = ridge + 0.9;
-  addChimney(list, bake, f, cu, cd, ridge, top, house.stone);
-  return onFacade(f, cu, top + 0.25, cd);
+  // The door, its hood, and the wall lantern.
+  const doorFrame =
+    house.door.frame === 'stone'
+      ? mix(house.base, [1, 1, 1], 0.18)
+      : house.kind === 'timber'
+        ? house.beams
+        : house.trim;
+  addArchedDoor(list, bake, f, house.door, doorFrame, random);
+  if (house.hood) {
+    addHood(list, bake, house, house.hood, bulbs, random);
+  }
+  if (house.lantern !== null) {
+    addWallLantern(list, bake, f, house.lantern, bulbs, random, HOUSES.lantern);
+  }
+  return addChimney(list, bake, house.roof, house.chimney);
 }
