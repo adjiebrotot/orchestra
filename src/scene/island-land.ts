@@ -1,0 +1,442 @@
+import { BufferAttribute, BufferGeometry } from 'three';
+
+import { STAGE_CORNER_CUT, STAGE_THICKNESS } from '../models/stage.ts';
+import { smoothstep } from '../math.ts';
+import { randomOf } from './christmas-town-mesh.ts';
+import { SUN_DIRECTION, sunShare } from './island-mesh.ts';
+import type { IslandBake } from './island-mesh.ts';
+
+/**
+ * The land and the sea of the sunny island (design 4.5, venues): the plan of the shore, the height
+ * of the ground, and the meshes of the ground and of the sea. The values are in meters, unless a
+ * comment gives parts of the island unit `u`, the stage side with a minimum ({@link islandUnit}).
+ */
+export const ISLAND_LAND = {
+  /** The smallest island unit, in meters, so that a small stage still stands on a wide beach. */
+  minUnit: 9,
+  /** The height of the water below the floor of the stage, in meters. */
+  waterDrop: 0.42,
+  /** The distance from the back edge of the stage to the shore, as a part of `u`. */
+  back: 0.62,
+  /** The distance from the side edges of the stage to the shore at the stage middle, as a part of `u`. */
+  side: 1.0,
+  /** The distance from the stage middle to the middle of the island, toward the front, as a part of `u`. */
+  middle: 1.55,
+  /**
+   * The rocky point of the lighthouse at the back left: its distance past the left edge and past
+   * the back edge of the stage, and its radius, as parts of `u`.
+   */
+  point: { x: 1.0, z: 1.85, radius: 0.42 },
+  /**
+   * The spit of sand that joins the point to the beach: the distance of its root past the left
+   * edge and past the back edge of the stage, and its half width, as parts of `u`.
+   */
+  spit: { x: 0.35, z: 0.1, width: 0.2 },
+  /** The number of rays from the middle of the island, for the ground and the sea. */
+  rays: 180,
+  /** The radius of the sea from the shore, in meters: it reaches the horizon. */
+  seaReach: 2400,
+} as const;
+
+/** The plan of the land of one island. */
+export interface IslandPlan {
+  /** The island unit `u`. */
+  readonly unit: number;
+  /** The half of the stage side. */
+  readonly half: number;
+  /** The height of the floor around the stage: the foot of the stage. */
+  readonly floor: number;
+  /** The height of the still water. */
+  readonly water: number;
+  /** The middle of the island, x and z. */
+  readonly center: readonly [number, number];
+  /** The radii of the ellipse of the island, in x and in z. */
+  readonly radii: readonly [number, number];
+  /** The rocky point: x, z, and radius. */
+  readonly point: readonly [number, number, number];
+  /** The root of the spit on the beach (x, z), and its half width. */
+  readonly spit: readonly [number, number, number];
+  /** The distance from the middle of the island to the shore on each ray. */
+  readonly shore: readonly number[];
+}
+
+/**
+ * Gives the island unit: the stage side, with {@link ISLAND_LAND}.minUnit as its minimum.
+ *
+ * @param stageSide The stage side `S`, in meters.
+ * @returns The unit, in meters.
+ */
+export function islandUnit(stageSide: number): number {
+  return Math.max(stageSide, ISLAND_LAND.minUnit);
+}
+
+/**
+ * Gives the smooth minimum of two distances, so that two shapes of land join with a soft curve.
+ *
+ * @param a The first distance.
+ * @param b The second distance.
+ * @param k The width of the join, in meters.
+ * @returns The joined distance.
+ */
+function smoothMin(a: number, b: number, k: number): number {
+  const h = Math.max(k - Math.abs(a - b), 0) / k;
+  return Math.min(a, b) - (h * h * k) / 4;
+}
+
+/**
+ * Gives the signed distance from a point to the shore: negative on the land, positive in the sea.
+ * The land is an ellipse with a soft wave in its outline, joined with a spit of sand and the rocky
+ * point at its end.
+ *
+ * @param plan The plan, with no need of its shore.
+ * @param x The x of the point.
+ * @param z The z of the point.
+ * @returns The distance, in meters. It is exact near the shore of the ellipse.
+ */
+export function shoreDistance(plan: Omit<IslandPlan, 'shore'>, x: number, z: number): number {
+  const [cx, cz] = plan.center;
+  const [a, b] = plan.radii;
+  const dx = x - cx;
+  const dz = z - cz;
+  const r = Math.hypot(dx, dz);
+  const phi = Math.atan2(dx, dz);
+  const s = Math.sin(phi);
+  const c = Math.cos(phi);
+  const edge = 1 / Math.sqrt((s / a) ** 2 + (c / b) ** 2);
+  const k = plan.unit / 9;
+  const wave =
+    k *
+    (0.45 * Math.sin(3 * phi + 0.7) + 0.3 * Math.sin(5 * phi + 2.1) + 0.18 * Math.sin(11 * phi));
+  // The wave is small behind the stage, so that the beach there keeps its width.
+  const back = Math.max(0, -c);
+  const ellipse = r - edge - wave * (1 - 0.8 * back ** 4);
+  const [px, pz, pr] = plan.point;
+  const point =
+    Math.hypot(x - px, z - pz) - pr - 0.4 * k * Math.sin(Math.atan2(x - px, z - pz) * 4);
+  // The spit: a band of sand from the beach out to the point, a little narrower in its middle.
+  const [sx, sz, sw] = plan.spit;
+  const ax = px - sx;
+  const az = pz - sz;
+  const t = Math.min(1, Math.max(0, ((x - sx) * ax + (z - sz) * az) / (ax * ax + az * az)));
+  const spit =
+    Math.hypot(x - sx - ax * t, z - sz - az * t) - sw * (1 - 0.35 * Math.sin(Math.PI * t));
+  return smoothMin(smoothMin(ellipse, spit, 4 * k), point, 3 * k);
+}
+
+/**
+ * Plans the land of the island around a stage.
+ *
+ * @param stageSide The stage side `S`, in meters.
+ * @returns The plan.
+ */
+export function planIsland(stageSide: number): IslandPlan {
+  const unit = islandUnit(stageSide);
+  const half = stageSide / 2;
+  const land = ISLAND_LAND;
+  const cz = land.middle * unit;
+  const b = cz + half + land.back * unit;
+  // The ellipse passes the side gap at the stage middle (z = 0).
+  const a = (half + land.side * unit) / Math.sqrt(1 - (cz / b) ** 2);
+  const floor = -STAGE_THICKNESS;
+  const base = {
+    unit,
+    half,
+    floor,
+    water: floor - land.waterDrop,
+    center: [0, cz] as const,
+    radii: [a, b] as const,
+    point: [
+      -(half + land.point.x * unit),
+      -(half + land.point.z * unit),
+      land.point.radius * unit,
+    ] as const,
+    spit: [
+      -(half + land.spit.x * unit),
+      -(half + land.spit.z * unit),
+      land.spit.width * unit,
+    ] as const,
+  };
+  const shore: number[] = [];
+  for (let k = 0; k < land.rays; k++) {
+    const phi = (k / land.rays) * Math.PI * 2;
+    const s = Math.sin(phi);
+    const c = Math.cos(phi);
+    // The land holds the middle. A ray that passes beside the spit can cross the shore more than
+    // once, and the search finds one of the crossings.
+    let low = 0;
+    let high = Math.max(a, b) * 1.6;
+    for (let i = 0; i < 40; i++) {
+      const mid = (low + high) / 2;
+      if (shoreDistance(base, s * mid, cz + c * mid) < 0) {
+        low = mid;
+      } else {
+        high = mid;
+      }
+    }
+    shore.push((low + high) / 2);
+  }
+  return { ...base, shore };
+}
+
+/**
+ * Gives the distance from a point to the outline of the stage, an octagon with cut corners.
+ *
+ * @param half The half of the stage side.
+ * @param x The x of the point.
+ * @param z The z of the point.
+ * @returns The distance outside the outline, in meters, or a negative value inside it.
+ */
+export function stageDistance(half: number, x: number, z: number): number {
+  const ax = Math.abs(x);
+  const az = Math.abs(z);
+  const cut = STAGE_CORNER_CUT * 2 * half;
+  const square = Math.max(ax, az) - half;
+  // The cut of a corner is a line at 45° through the two points at the cut from the corner.
+  const corner = (ax + az - (2 * half - cut)) / Math.SQRT2;
+  return Math.max(square, corner);
+}
+
+/**
+ * Gives the noise of the dunes: a soft value from -1 to 1 that changes over a few meters.
+ *
+ * @param x The x of the point.
+ * @param z The z of the point.
+ * @returns The value.
+ */
+function duneNoise(x: number, z: number): number {
+  return (
+    0.55 * Math.sin(x * 0.23 + Math.sin(z * 0.17) * 1.3) * Math.cos(z * 0.19 - 0.6) +
+    0.3 * Math.sin(x * 0.61 - z * 0.47 + 1.4) +
+    0.15 * Math.sin(x * 1.37 + z * 1.11)
+  );
+}
+
+/** The run of a shadow on the ground for each meter of height of its caster, in x and z. */
+const SHADOW_RUN = [
+  -SUN_DIRECTION[0] / SUN_DIRECTION[1],
+  -SUN_DIRECTION[2] / SUN_DIRECTION[1],
+] as const;
+
+/** The kind of the ground at a point: its height, its distance inland, and its cover. */
+export interface GroundAt {
+  /** The height, in meters. */
+  readonly y: number;
+  /** The distance from the shore, in meters: positive on the land. */
+  readonly inland: number;
+  /** The share of grass, from 0 (sand) to 1. */
+  readonly grass: number;
+  /** The share of dark rock, from 0 to 1. */
+  readonly rock: number;
+}
+
+/**
+ * Gives the ground of the island at a point: a beach that rises from the water to the floor of the
+ * stage, flat around the stage, low dunes with grass inland, and the dark rock of the point.
+ *
+ * @param plan The plan.
+ * @param x The x of the point.
+ * @param z The z of the point.
+ * @returns The ground.
+ */
+export function groundAt(plan: Omit<IslandPlan, 'shore'>, x: number, z: number): GroundAt {
+  const inland = -shoreDistance(plan, x, z);
+  const rise = plan.floor + 0.08 - plan.water;
+  let y =
+    inland >= 0
+      ? plan.water + rise * (1 - Math.exp(-inland / 2.1))
+      : plan.water - Math.min(3.5, 0.32 * -inland);
+  const noise = duneNoise(x, z);
+  const dunes = smoothstepBetween(6, 18, inland);
+  y += dunes * (0.55 + 0.45 * noise) * 1.1;
+  // The ground around the stage is flat at the floor, and it joins the beach over a few meters.
+  const near = smoothstepBetween(0.35, 3.2, stageDistance(plan.half, x, z));
+  y = plan.floor + (y - plan.floor) * near;
+  const clear = stageDistance(plan.half, x, z) - plan.unit * 0.75;
+  const grass = smoothstepBetween(5, 9, Math.min(inland, clear * 2) + noise * 3);
+  const [px, pz, pr] = plan.point;
+  const rock = 1 - smoothstepBetween(pr * 0.45, pr * 1.05, Math.hypot(x - px, z - pz));
+  // The rocky point rises a little above the beach.
+  y += rock * 0.6 * plan.unit * 0.09 * Math.max(0, inland + 1) ** 0.5;
+  return { y, inland, grass, rock };
+}
+
+/**
+ * Calculates the smooth step of GLSL between two edges.
+ *
+ * @param edge0 The value that gives 0.
+ * @param edge1 The value that gives 1.
+ * @param x The value.
+ * @returns A value from 0 to 1.
+ */
+function smoothstepBetween(edge0: number, edge1: number, x: number): number {
+  return smoothstep((x - edge0) / (edge1 - edge0));
+}
+
+/**
+ * Gives the point of a ray of the plan at a distance from the middle of the island.
+ *
+ * @param plan The plan.
+ * @param ray The index of the ray.
+ * @param r The distance from the middle.
+ * @returns The x and the z.
+ */
+function rayPoint(plan: IslandPlan, ray: number, r: number): [number, number] {
+  const phi = (ray / plan.shore.length) * Math.PI * 2;
+  return [plan.center[0] + Math.sin(phi) * r, plan.center[1] + Math.cos(phi) * r];
+}
+
+/**
+ * Builds the ground of the island: rings at the same distances on each ray from its middle, so
+ * that no face shears between two rays with shores at other distances. A ray ends a few meters
+ * past its shore, under the water. Each vertex holds the share of the sun that reaches it
+ * (`color.r`), the soft shade at the foot of the stage (`color.g`), a tone (`color.b`), and the
+ * attribute `land`: its distance inland, its grass, and its rock. The shader gives the sand, the
+ * grass, the rock, and the light of each face.
+ *
+ * @param plan The plan.
+ * @param bake The shadow casters of the bake.
+ * @returns The geometry, with an index.
+ */
+export function groundGeometry(plan: IslandPlan, bake: IslandBake): BufferGeometry {
+  const rays = plan.shore.length;
+  const reach = Math.max(...plan.shore) + 7;
+  // The rings: 0.8 m apart up to the far shore of the beach behind the stage, then wider.
+  const rings: number[] = [];
+  for (let r = 0.6; r < reach; r += r < plan.center[1] + plan.half + plan.unit * 1.2 ? 0.8 : 1.6) {
+    rings.push(r);
+  }
+  rings.push(reach);
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const lands: number[] = [];
+  const index: number[] = [];
+  const random = randomOf(77);
+  const push = (x: number, z: number): void => {
+    const ground = groundAt(plan, x, z);
+    positions.push(x, ground.y, z);
+    const share = sunShare(bake, [x, ground.y, z]);
+    // A soft shade at the foot of the stage, and its shadow away from the sun.
+    const foot = stageDistance(plan.half, x, z);
+    const shadow = stageDistance(plan.half, x - SHADOW_RUN[0] * 0.4, z - SHADOW_RUN[1] * 0.4);
+    const contact = 0.55 + 0.45 * smoothstepBetween(0, 0.9, foot);
+    const cast = shadow < 0 && foot > 0 ? 0.35 : 1;
+    colors.push(share * cast, contact, 0.9 + 0.2 * random());
+    lands.push(ground.inland, ground.grass, ground.rock);
+  };
+  for (let k = 0; k < rays; k++) {
+    const end = plan.shore[k]! + 7;
+    for (const r of rings) {
+      const [x, z] = rayPoint(plan, k, Math.min(r, end));
+      push(x, z);
+    }
+  }
+  const count = rings.length;
+  for (let k = 0; k < rays; k++) {
+    const j = (k + 1) % rays;
+    for (let i = 0; i < count - 1; i++) {
+      // The rings past the end of both rays lie on their ends: they give no face.
+      const r = rings[i]!;
+      if (r >= plan.shore[k]! + 7 && r >= plan.shore[j]! + 7) {
+        continue;
+      }
+      const a = k * count + i;
+      const b = j * count + i;
+      const c = k * count + i + 1;
+      const d = j * count + i + 1;
+      index.push(a, c, b, b, c, d);
+    }
+  }
+  // A fan closes the middle.
+  const middle = positions.length / 3;
+  push(plan.center[0], plan.center[1]);
+  for (let k = 0; k < rays; k++) {
+    const j = (k + 1) % rays;
+    index.push(middle, k * count, j * count);
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+  geometry.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
+  geometry.setAttribute('land', new BufferAttribute(new Float32Array(lands), 3));
+  geometry.setIndex(index);
+  return geometry;
+}
+
+/**
+ * Builds the sea: rings along the rays from the middle of the island, from under the sand at the
+ * shore out to the horizon. Each vertex holds its distance from the shore in the attribute
+ * `shore`, for the color of the depth, the foam, and the size of the waves. The sea stays out from
+ * under the land, so that it does not cover the far beach where both lie past the far plane.
+ *
+ * @param plan The plan.
+ * @returns The geometry, with an index.
+ */
+export function seaGeometry(plan: IslandPlan): BufferGeometry {
+  const rays = plan.shore.length;
+  const steps = [
+    -1.6,
+    -0.8,
+    0,
+    0.6,
+    1.3,
+    2.1,
+    3,
+    4,
+    5.2,
+    6.5,
+    8,
+    9.6,
+    11.4,
+    13.4,
+    15.6,
+    18,
+    20.8,
+    24,
+    28,
+    33,
+    39,
+    47,
+    58,
+    75,
+    100,
+    140,
+    210,
+    330,
+    550,
+    950,
+    1600,
+    ISLAND_LAND.seaReach,
+  ];
+  const positions: number[] = [];
+  const shores: number[] = [];
+  const index: number[] = [];
+  for (let k = 0; k < rays; k++) {
+    for (const g of steps) {
+      const [x, z] = rayPoint(plan, k, plan.shore[k]! + g);
+      positions.push(x, plan.water, z);
+      // Near the island, the true distance to the shore: a ray can pass close to the spit or the
+      // point beside it.
+      shores.push(g < 60 ? Math.min(g, shoreDistance(plan, x, z)) : g);
+    }
+  }
+  const count = steps.length;
+  for (let k = 0; k < rays; k++) {
+    const j = (k + 1) % rays;
+    for (let i = 0; i < count - 1; i++) {
+      const a = k * count + i;
+      const b = j * count + i;
+      const c = k * count + i + 1;
+      const d = j * count + i + 1;
+      // The diagonal of each quad turns from ray to ray, so the waves show no long straight lines.
+      if ((i + k) % 2 === 0) {
+        index.push(a, c, b, b, c, d);
+      } else {
+        index.push(a, c, d, a, d, b);
+      }
+    }
+  }
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
+  geometry.setAttribute('shore', new BufferAttribute(new Float32Array(shores), 1));
+  geometry.setIndex(index);
+  return geometry;
+}
