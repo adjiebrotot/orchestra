@@ -1029,7 +1029,8 @@ void main() {
 `;
 
 // The smoke of the chimneys: each puff rises in a loop of its height, grows, drifts with the wind,
-// and fades, as a soft gray disc in the faint light of the town.
+// and fades, as a soft gray disc in the faint light of the town. The gray is near the tone of the
+// lit snow, so that a puff in front of a white roof shows no dark stain.
 const SMOKE_VERTEX = /* glsl */ `
 attribute vec4 seed;
 uniform float uTime;
@@ -1051,8 +1052,8 @@ const SMOKE_FRAGMENT = /* glsl */ `
 varying float vAlpha;
 void main() {
   float d = length(gl_PointCoord - 0.5) * 2.0;
-  float a = (1.0 - smoothstep(0.2, 1.0, d)) * vAlpha * 0.16;
-  gl_FragColor = vec4(vec3(0.11, 0.12, 0.17), a);
+  float a = (1.0 - smoothstep(0.2, 1.0, d)) * vAlpha * 0.12;
+  gl_FragColor = vec4(vec3(0.17, 0.17, 0.21), a);
   #include <colorspace_fragment>
 }
 `;
