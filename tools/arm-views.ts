@@ -45,7 +45,7 @@ import {
   playTimeDir,
   shotSubject,
   subjectName,
-} from './close-views.ts';
+} from './close-views/play-args.ts';
 import { findRole, roleBodies, roleScene, roleSpecies } from './fold-probe.ts';
 import type { RoleSource } from './fold-probe.ts';
 import { patchedDemo } from './patch-demos.ts';

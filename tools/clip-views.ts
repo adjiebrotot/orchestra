@@ -46,7 +46,7 @@ import { SWEEP_ROLES } from '../src/pose/test-sweep-roles.ts';
 import { BODY_OBSTACLE } from '../src/pose/test-sweep.ts';
 import type { SweepObstacle } from '../src/pose/test-sweep.ts';
 import { chromiumArgs } from './chromium-args.ts';
-import { grid } from './close-views.ts';
+import { grid } from './close-views/images.ts';
 import { devServerConfig } from './dev-server.ts';
 import { ROOT, optionValue } from './ref-tree.ts';
 

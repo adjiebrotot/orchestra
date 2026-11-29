@@ -160,7 +160,7 @@ const LOOK_CAMERAS = ['orchestra', 'default', 'violins'] as const;
 /** The demo of the frames: the default demo, as `pnpm close-views play` renders it. */
 const LOOK_DEMO: DemoId = DEFAULT_DEMO;
 
-/** The size of the frames, in pixels: `PLAY_FRAME` of `tools/close-views.ts`. */
+/** The size of the frames, in pixels: `PLAY_FRAME` of `tools/close-views/play-args.ts`. */
 const LOOK_FRAME = { width: 1440, height: 900 } as const;
 
 /** The song time of the frames, in seconds: the time of the play frame of `pnpm snapshot`. */

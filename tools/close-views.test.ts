@@ -8,20 +8,18 @@ import {
   galleryTransport,
 } from '../src/gallery/items.ts';
 import { parseTestNotes } from '../src/gallery/notes.ts';
+import { baseGridLabels } from './close-views/images.ts';
 import {
   LINEUP,
   LINEUP_ELEVATION,
-  ROLE_VIEWS,
-  SERVER_PORT,
-  baseGridLabels,
-  closeViewPath,
-  closeViewsArgs,
   lineupArgs,
   lineupCamera,
   lineupPath,
-  roleOf,
-} from './close-views.ts';
-import type { RowBox } from './close-views.ts';
+} from './close-views/lineup.ts';
+import type { RowBox } from './close-views/lineup.ts';
+import { closeViewsArgs } from './close-views/role-args.ts';
+import { ROLE_VIEWS, closeViewPath, roleOf } from './close-views/roles.ts';
+import { SERVER_PORT } from './close-views/site.ts';
 
 describe('closeViewPath', () => {
   it('shows the animal of each role alone and close, at the camera of each view', () => {

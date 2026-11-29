@@ -27,7 +27,7 @@ import { DEFAULT_DEMO } from '../src/app/demos.ts';
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { SHARE_IMAGE } from '../src/app/page-title.ts';
 import type { CameraPose } from '../src/shots/types.ts';
-import { aimPlugin, startVariantSite } from './close-views.ts';
+import { aimPlugin, startVariantSite } from './close-views/site.ts';
 import { ROOT, optionValue } from './ref-tree.ts';
 import { openShot } from './screenshots.ts';
 import type { Site } from './screenshots.ts';

@@ -3,7 +3,7 @@
  * preview in Blender (`tools/blender/body_preview.py`, design 4.4, "Hand rig"). Each moment
  * gives the turn and the head of each bone of the skin, the arm segments and the helpers too
  * (`poseBodyBones()`), and the weight of each morph target, in the axes and the units of the
- * `.blend`. A moment of `ROLE_VIEWS` of `tools/close-views.ts` (`--moments`) poses the gallery
+ * `.blend`. A moment of `ROLE_VIEWS` of `tools/close-views/roles.ts` (`--moments`) poses the gallery
  * page of that moment, with the test notes of the role. A demo time (`--times`) poses the seat of
  * the first player of the role in the demo of `--demo`, or in the first demo with the role. With
  * no `--times`, the file holds each moment of the role. With `--times` and no `--moments`, it
@@ -28,8 +28,9 @@ import { dirname, join, relative, resolve } from 'node:path';
 
 import { Matrix3, Matrix4, Quaternion, Vector3 } from 'three';
 
-import { castRoleOf, closeViewPath, viewsOf } from './close-views.ts';
-import type { RoleViews } from './close-views.ts';
+import { viewsOf } from './close-views/role-args.ts';
+import { castRoleOf, closeViewPath } from './close-views/roles.ts';
+import type { RoleViews } from './close-views/roles.ts';
 import { findRole, roleBodies, roleScene } from './fold-probe.ts';
 import { runTool, speciesAnimal, takeGlb, withGlbBody } from './glb-swap.ts';
 import { setHolds } from './hold-sets.ts';

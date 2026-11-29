@@ -12,7 +12,7 @@ triangles with the middle in the box and a corner in the list of ids, in the uni
 Blender axes of the file: the animal faces -Y, and its left side is at +X. The view is the side
 of the camera: `-Y` (the front, the default), `+Y`, `-X`, `+X`, `-Z`, `+Z`, a vector such as
 `1,-1,0.5`, or the azimuth and the elevation of a close view, such as `az-45@20`
-(`tools/close-views.ts`, where az 90 looks at the right side of the animal). The camera is
+(`tools/close-views/roles.ts`, where az 90 looks at the right side of the animal). The camera is
 orthographic. The image draws only the part and the faces around it, so that no other face hides
 the part.
 
