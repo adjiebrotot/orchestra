@@ -7,3 +7,12 @@ src = ["tools", "tools/blender", "tools/blender/hand", "tools/musescore", "tools
 
 [format]
 quote-style = "single"
+
+[lint]
+# Find the unused imports. A script that imports a name only for its callers marks the import with
+# noqa: F401.
+extend-select = ["F401"]
+
+[lint.per-file-ignores]
+# The import order of a hand chain sets the order of the module loads after sys.path.insert().
+"tools/blender/hand/**" = ["I001"]

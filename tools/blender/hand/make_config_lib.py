@@ -104,8 +104,8 @@ def seat_leg_note(lt, more=''):
     heel turn of the foot. `more` follows the note."""
     heel = (
         (
-            ', and the foot turns {} degrees with the heel up, the toes flat on the floor, so that '
-            'the seat is higher'.format(lt[3])
+            f', and the foot turns {lt[3]} degrees with the heel up, the toes flat on the floor, so that '
+            'the seat is higher'
         )
         if len(lt) > 3
         else ''

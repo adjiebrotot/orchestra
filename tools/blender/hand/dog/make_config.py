@@ -16,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..', '..', '..'))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-import make_config_lib as mcl  # noqa: E402
+import make_config_lib as mcl
 
 P = json.load(open(os.path.join(HERE, 'params.json')))
 

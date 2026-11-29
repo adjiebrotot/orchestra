@@ -21,11 +21,11 @@ os.makedirs(OUT, exist_ok=True)
 sys.path.insert(0, os.path.join(ROOT, 'tools', 'blender'))
 sys.path.insert(0, os.path.dirname(HERE))
 sys.path.insert(0, HERE)
-import redits as ce  # noqa: E402
-import body_armature as sa  # noqa: E402
+import redits as ce
+import body_armature as sa
 
-import make_config as mc  # noqa: E402
-from build_lib import (  # noqa: E402
+import make_config as mc
+from build_lib import (
     CONFIG,
     LOG,
     arm_row,
