@@ -1,4 +1,3 @@
-import { Vector3 } from 'three';
 import type { PosePlan } from '../pose/plan.ts';
 import { createScenePose, poseAt } from '../pose/pose-at.ts';
 import type { ScenePoseBuffer } from '../pose/pose-at.ts';
@@ -17,7 +16,7 @@ import { ACCOUNTS } from './accounts.ts';
 import { agentTools } from './agent-controls.ts';
 import type { AgentControls, OpenFailure, StageState } from './agent-controls.ts';
 import { DEFAULT_VOLUME, uiShown } from './bar-rules.ts';
-import { motionEvent, nextMode } from './camera-mode.ts';
+import { nextMode } from './camera-mode.ts';
 import type { CameraEvent, CameraMode } from './camera-mode.ts';
 import { DEFAULT_DEMO, DEMOS, PERF_60, isDemoId } from './demos.ts';
 import { endCardView, nextDemo } from './end-card.ts';
@@ -41,6 +40,7 @@ import type { BuiltScore, BytesSource, Piece } from './piece.ts';
 import { Playback } from './playback.ts';
 import { Strips } from './strips.ts';
 import { LibraryBridge } from './library-bridge.ts';
+import { listenToStage, stageRay } from './stage-pointer.ts';
 import { pieceLink, sharedLine } from './piece-link.ts';
 import {
   atSongEnd,
@@ -50,7 +50,7 @@ import {
   playLabel,
 } from './play-control.ts';
 import type { PieceStatus } from './play-control.ts';
-import { isClick, pickPlayer } from './pick.ts';
+import { pickPlayer } from './pick.ts';
 import type { PointerPoint } from './pick.ts';
 import { prepareClearance } from '../shots/clearance.ts';
 import { changedSeats, followAudibility, seatsAudible, toggleSeatFlag } from './seat-flags.ts';
@@ -373,7 +373,17 @@ export class App {
     for (const name of ['gesturestart', 'gesturechange']) {
       document.addEventListener(name, keepPageScale, { passive: false });
     }
-    this.#listenForMotion(canvas);
+    listenToStage(canvas, {
+      onMotion: (event) => {
+        if (event !== 'wheel') {
+          this.#dragged = true;
+        }
+        this.#changeCamera(event);
+      },
+      onClick: (point) => {
+        this.#clickStage(point);
+      },
+    });
     const artwork = new URL(`${import.meta.env.BASE_URL}share.jpg`, window.location.href).href;
     this.#media = new SystemMedia(navigator, document, artwork, {
       onPlay: () => {
@@ -589,49 +599,6 @@ export class App {
   }
 
   /**
-   * Follows the pointers on the stage: a drag of more than 4 px, a pinch, or a wheel changes the
-   * camera to Free mode (design 2.5). A click on the stage does nothing.
-   *
-   * @param canvas The canvas of the stage.
-   */
-  #listenForMotion(canvas: HTMLCanvasElement): void {
-    /** The press of each pointer that is down on the stage. */
-    const presses = new Map<number, PointerPoint>();
-    canvas.addEventListener('pointerdown', (event) => {
-      presses.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
-    });
-    canvas.addEventListener('pointermove', (event) => {
-      const press = presses.get(event.pointerId);
-      if (!press) {
-        return;
-      }
-      const motion = motionEvent(press, { x: event.offsetX, y: event.offsetY }, presses.size);
-      if (motion) {
-        this.#dragged = true;
-        this.#changeCamera(motion);
-      }
-    });
-    canvas.addEventListener('pointerup', (event) => {
-      const press = presses.get(event.pointerId);
-      const up = { x: event.offsetX, y: event.offsetY };
-      if (press && presses.size === 1 && isClick(press, up)) {
-        this.#clickStage(up);
-      }
-      presses.delete(event.pointerId);
-    });
-    canvas.addEventListener('pointercancel', (event) => {
-      presses.delete(event.pointerId);
-    });
-    canvas.addEventListener(
-      'wheel',
-      () => {
-        this.#changeCamera('wheel');
-      },
-      { passive: true },
-    );
-  }
-
-  /**
    * Does the action of a click on the stage in Free mode (design 2.3). A click on a player toggles
    * the solo of its seat and shows the seat for 2 s. A click on the floor or the empty space clears
    * each solo. A click on the conductor does nothing. In Cinematic mode a tap only shows the hidden
@@ -648,13 +615,8 @@ export class App {
     if (!camera) {
       return;
     }
-    const width = Math.max(1, this.#canvas.clientWidth);
-    const height = Math.max(1, this.#canvas.clientHeight);
-    const origin = camera.getWorldPosition(new Vector3());
-    const far = new Vector3((point.x / width) * 2 - 1, 1 - (point.y / height) * 2, 0.5);
-    const direction = far.unproject(camera).sub(origin).normalize();
+    const ray = stageRay(camera, this.#canvas, point);
     piece.clearance ??= prepareClearance(piece.scene.layout, piece.scene.models);
-    const ray = { origin: origin.toArray(), direction: direction.toArray() };
     const player = pickPlayer(piece.clearance, ray);
     if (player === undefined) {
       return;
