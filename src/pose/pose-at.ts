@@ -1143,6 +1143,55 @@ function poseHandsAnimal(
 }
 
 /**
+ * Calculates the pose of a singer, after the shared part of {@link poseAnimal}: the breath, the
+ * twist, and the lift of the phrase, the body layer, then the jaw and the arms.
+ *
+ * @param plan The plan of the score.
+ * @param player The plan of the singer.
+ * @param note The note layer of the singer.
+ * @param noteTime The song time of the note layer.
+ * @param weight The eased weight of the playing pose, for the jaw.
+ * @param trunk The weight of the trunk in the playing pose (`trunkWeight()`).
+ * @param activity The activity of the singer at `noteTime`.
+ * @param scratch The states of the frame.
+ * @param pose The pose to write.
+ */
+function poseChoirAnimal(
+  plan: PosePlan,
+  player: PlayerPlan,
+  note: Extract<NoteLayer, { family: 'choir' }>,
+  noteTime: number,
+  weight: number,
+  trunk: number,
+  activity: Activity,
+  scratch: FrameScratch,
+  pose: WritablePose,
+): void {
+  const { body, choir } = scratch;
+  choirStateAt(note.track, noteTime, choir);
+  body.breath = 1 - trunk * activity.weight;
+  // The chest turns from side to side with the phrase and the felt pulse, with the seeded lag and
+  // size of the singer, and neighbor voices turn to opposite sides. The size stays within the
+  // largest base size of the singer. The neck and the head lift a little in each phrase and keep
+  // still on each note. The spine leans back with the breath in before a phrase.
+  const { lag, size } = player.sway;
+  const reach = Math.min(
+    CHOIR_MOTION.sway * choir.sway * size,
+    CHOIR_MOTION.sway * gestureSize(1, player.amplitude),
+  );
+  body.twist =
+    reach *
+    trunk *
+    (player.seatIndex % 2 === 0 ? 1 : -1) *
+    beatSway(plan.pulses, noteTime, CHOIR_MOTION.swayPulses, lag);
+  body.lift = CHOIR_MOTION.headLift * choir.lift * trunk;
+  body.lean = -choir.breath * CHOIR_MOTION.breath * player.amplitude * trunk;
+  writeBody(pose, player, scratch);
+  setBoneRotation(pose.rotations, BONES.jaw, turn.setFromAxisAngle(X_AXIS, -choir.jaw * weight));
+  poseChoir(note.rig, scratch.torso, pose.rotations);
+}
+
+/**
  * Calculates the pose of one animal.
  *
  * @param plan The plan of the score.
@@ -1229,32 +1278,7 @@ function poseAnimal(
       break;
     }
     case 'choir': {
-      const { choir } = scratch;
-      choirStateAt(note.track, noteTime, choir);
-      body.breath = 1 - trunk * activity.weight;
-      // The chest turns from side to side with the phrase and the felt pulse, with the seeded lag
-      // and size of the singer, and neighbor voices turn to opposite sides. The size stays within
-      // the largest base size of the singer. The neck and the head lift a little in each phrase
-      // and keep still on each note. The spine leans back with the breath in before a phrase.
-      const { lag, size } = player.sway;
-      const reach = Math.min(
-        CHOIR_MOTION.sway * choir.sway * size,
-        CHOIR_MOTION.sway * gestureSize(1, player.amplitude),
-      );
-      body.twist =
-        reach *
-        trunk *
-        (player.seatIndex % 2 === 0 ? 1 : -1) *
-        beatSway(plan.pulses, noteTime, CHOIR_MOTION.swayPulses, lag);
-      body.lift = CHOIR_MOTION.headLift * choir.lift * trunk;
-      body.lean = -choir.breath * CHOIR_MOTION.breath * player.amplitude * trunk;
-      writeBody(pose, player, scratch);
-      setBoneRotation(
-        pose.rotations,
-        BONES.jaw,
-        turn.setFromAxisAngle(X_AXIS, -choir.jaw * weight),
-      );
-      poseChoir(note.rig, scratch.torso, pose.rotations);
+      poseChoirAnimal(plan, player, note, noteTime, weight, trunk, activity, scratch, pose);
       break;
     }
     case 'percussion': {
