@@ -41,6 +41,7 @@ import { Strips } from './strips.ts';
 import { LibraryBridge } from './library-bridge.ts';
 import { listenToStage, stageRay } from './stage-pointer.ts';
 import { SceneBuilds } from './scene-builds.ts';
+import { FramePace } from './frame-pace.ts';
 import { pieceLink, sharedLine } from './piece-link.ts';
 import {
   atSongEnd,
@@ -58,22 +59,11 @@ import type { SeatFlag, SeatFlags } from './seat-flags.ts';
 import { noteLightsHeight, stageCover } from './stage-cover.ts';
 import { PHONE_LAYOUT_QUERY } from './phone-layout.ts';
 import { planFileSteps, planScoreSteps } from './scene-plan.ts';
-import {
-  FPS_WINDOW_MS,
-  autoLabels,
-  followFrame,
-  frameDue,
-  measuredFrameRate,
-  renderTier,
-  watchTier,
-} from './settings.ts';
-import type { FrameRateSetting, QualitySetting, TierWatch } from './settings.ts';
+import { autoLabels } from './settings.ts';
+import type { FrameRateSetting, QualitySetting } from './settings.ts';
 import { SystemMedia } from './system-media.ts';
 import { songTimeValue, wholeSeconds } from './time-text.ts';
 import { titleCardLevel } from './title-card.ts';
-
-/** The time between two updates of the frame rate counter of the settings, in seconds. */
-const FPS_COUNTER_SEC = 0.5;
 
 /**
  * The load flow and the transport of the page (design 2.2, 2.4, 6.5): it shows a piece on the
@@ -120,14 +110,8 @@ export class App {
   readonly #strips: Strips;
   /** The connection to the chunk `library` (design 10.10). */
   readonly #library: LibraryBridge;
-  /** The time of the last drawn frame, in milliseconds, or `null` before the first. */
-  #lastDrawMs: number | null = null;
-  /** The times of the drawn frames of the last {@link FPS_WINDOW_MS}, in milliseconds. */
-  #drawTimes: number[] = [];
-  /** The wall time of the last update of the frame rate counter, in seconds. */
-  #fpsShownAt = 0;
-  /** The automatic tier, from the tier of the device at start (design 2.6). */
-  #tierWatch: TierWatch;
+  /** The cap of the frame rate, its counter, and the automatic tier (design 2.6). */
+  readonly #pace: FramePace;
   /** The wall time of the last pointer motion or tap, in seconds. */
   #activeAt = 0;
   /** The message at the bottom center, or `null` (design 2.8). */
@@ -188,7 +172,7 @@ export class App {
       },
       mixOfQuery(window.location.search),
     );
-    this.#tierWatch = watchTier(scene.tier);
+    this.#pace = new FramePace(scene.tier);
     this.#ui = new Ui(
       document.body,
       {
@@ -449,7 +433,7 @@ export class App {
 
   /** Shows the settings, and gives the renderer the tier of the quality setting (design 2.6). */
   #applySettings(): void {
-    const auto = autoLabels(this.#piece?.score.orchestral ?? null, this.#tierWatch.tier);
+    const auto = autoLabels(this.#piece?.score.orchestral ?? null, this.#pace.autoTier);
     this.#ui.settings.show(
       this.#strips.noteLights,
       this.#strips.sheet,
@@ -458,7 +442,7 @@ export class App {
       this.#frameRate,
       auto,
     );
-    this.#scene.setTier(renderTier(this.#quality, this.#tierWatch));
+    this.#scene.setTier(this.#pace.renderTier(this.#quality));
   }
 
   /**
@@ -574,7 +558,7 @@ export class App {
     this.#showSeats(piece);
     this.#ui.seatList.update(piece.flags, piece.audible);
     // The build stops the frames, so the automatic tier starts a new window (design 2.6).
-    this.#tierWatch = watchTier(this.#tierWatch.tier);
+    this.#pace.restartTier();
     this.#changeCamera('new-piece');
   }
 
@@ -1224,17 +1208,7 @@ export class App {
    * @returns True if the frame draws.
    */
   frameDue(nowMs: number): boolean {
-    const due = frameDue(nowMs, this.#lastDrawMs, this.#frameRate);
-    if (due === null) {
-      return false;
-    }
-    this.#lastDrawMs = due;
-    const times = this.#drawTimes;
-    times.push(nowMs);
-    while ((times[0] ?? nowMs) <= nowMs - FPS_WINDOW_MS) {
-      times.shift();
-    }
-    return true;
+    return this.#pace.due(nowMs, this.#frameRate);
   }
 
   /**
@@ -1323,9 +1297,7 @@ export class App {
       this.#playback.playing &&
       document.visibilityState === 'visible' &&
       !this.#builds.running;
-    const before = this.#tierWatch.tier;
-    this.#tierWatch = followFrame(this.#tierWatch, wallTime, measuring);
-    if (this.#tierWatch.tier !== before) {
+    if (this.#pace.followTier(wallTime, measuring)) {
       this.#applySettings();
     }
   }
@@ -1412,9 +1384,8 @@ export class App {
       shown: shown.bar,
     });
     // The counter of the settings changes two times each second, so that it stays readable.
-    if (ui.drawer.open && wallTime - this.#fpsShownAt >= FPS_COUNTER_SEC) {
-      this.#fpsShownAt = wallTime;
-      ui.settings.showFrameRate(measuredFrameRate(this.#drawTimes));
+    if (ui.drawer.open && this.#pace.counterDue(wallTime)) {
+      ui.settings.showFrameRate(this.#pace.frameRate);
     }
     if (piece) {
       const durationSec = piece.score.durationSec;
