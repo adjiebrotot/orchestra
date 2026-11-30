@@ -3,15 +3,18 @@ import { quad } from '../models/primitives.ts';
 import { STAGE_THICKNESS, addBand, addCap, stageOutline } from '../models/stage.ts';
 import type { FloorPoint, StageParts } from '../models/stage.ts';
 import type { Vec3 } from '../models/tuples.ts';
+import { mix } from './christmas-town-mesh.ts';
 import { BUILDING_COLORS } from './island-buildings.ts';
 import { SUN, SUN_DIRECTION } from './island-mesh.ts';
+import { NOISE_GLSL } from './island-shaders.ts';
+import { ISLAND_WOOD_GLSL } from './island-wood.ts';
 import { BOARD_GLSL, WOOD_GRAIN_GLSL, glslVector } from './stage.ts';
 import type { StageStyle, StageSurface } from './stage.ts';
 
 /**
- * The stage of the sunny island (design 4.5, venues): a deck of sun-bleached hardwood on posts in
- * the sand, as the pier and the huts of the lagoon. The top is wide boards with no finish. The
- * edge is the ends of the boards over a fascia beam, with posts that go into the sand and open
+ * The stage of the sunny island (design 4.5, venues): a deck on posts in the sand, of the
+ * weathered wood of the pier and the huts of the lagoon. The top is wide boards with no finish.
+ * The edge is the ends of the boards over a fascia beam, with posts that go into the sand and open
  * shade under the deck. The podium takes the color of the boards. The values are in meters.
  */
 export const DECK = {
@@ -47,35 +50,37 @@ export const DECK = {
    * gaps.
    */
   sand: [0.42, 1.3],
-  /** The roughness of the dry boards and of the sand on them. */
-  roughness: { wood: 0.93, sand: 0.98 },
-  /** The factor of the direct gloss of the lights on the boards: bleached wood has no sheen. */
-  gloss: 0.16,
   /**
-   * The light of the sun on the boards: the pool factor that each place of the boards takes in
-   * place of the pool of the stage lights, and the gain far from the middle of the pool, where
-   * the cone of the key light ends. The sun lights all of the deck. With the pool, the back of
-   * the deck was dark beside the bright sand.
+   * The finish of the conductor stand and the score: their roughness, and the factor of the direct
+   * gloss of the lights on them. The wood of the deck has no gloss, as the wood of the pier.
    */
-  sun: { level: 0.82, far: 1.6 },
+  stand: { roughness: 0.93, gloss: 0.16 },
 } as const;
 
-/** The colors of the deck, in linear values. */
+/**
+ * The colors of the deck, in linear values. The wood takes the colors of the pier
+ * (`BUILDING_COLORS` of `scene/island-buildings.ts`), so that the deck and the pier are one wood.
+ */
 export const DECK_COLORS = {
-  /** A board that the sun turned silver gray. */
-  silver: [0.2, 0.19, 0.168],
-  /** A board that keeps a part of the brown of the hardwood. */
-  warm: [0.165, 0.13, 0.095],
-  /** The palest parts of a board, where the sun took all of its color. */
-  pale: [0.255, 0.247, 0.225],
+  /**
+   * The mean color of a board: the middle of the two colors of a plank of the pier. The surface
+   * gives each board its own tone between the two.
+   */
+  board: mix(BUILDING_COLORS.plank, BUILDING_COLORS.plankLight, 0.5),
   /** The head of a nail. */
   nail: [0.02, 0.014, 0.01],
   /** The sand that the wind leaves on the boards and at the feet of the posts. */
   sand: [0.5, 0.4, 0.235],
-  /** The ends of the boards at the edge. The surface knows them by this color. */
-  nosing: [0.2, 0.185, 0.16],
-  /** The fascia beam. The surface knows it by this color. */
-  fascia: [0.17, 0.13, 0.092],
+  /**
+   * The ends of the boards at the edge. The surface knows them by this color, and it gives each
+   * end the tone of its board.
+   */
+  nosing: mix(BUILDING_COLORS.plank, BUILDING_COLORS.plankLight, 0.25),
+  /**
+   * The fascia beam: between the wood of a post and of a dark plank of the pier. The surface knows
+   * it by this color.
+   */
+  fascia: mix(BUILDING_COLORS.post, BUILDING_COLORS.plank, 0.5),
   /** A post: the wood of the posts of the pier. The surface knows it by this color. */
   post: BUILDING_COLORS.post,
   /** The shade under the deck. The surface knows it by this color. */
@@ -191,7 +196,7 @@ function addPost(builder: MeshBuilder, spot: PostSpot): void {
  * @param side The stage side `S`, in meters.
  */
 function addBoards(builder: MeshBuilder, side: number): void {
-  addCap(builder, stageOutline(side, -DECK.nosing[1]), 0, true, DECK_COLORS.silver);
+  addCap(builder, stageOutline(side, -DECK.nosing[1]), 0, true, DECK_COLORS.board);
 }
 
 /**
@@ -232,8 +237,11 @@ function addFrame(builder: MeshBuilder, side: number): void {
 /** The parts of the mesh of the deck: the boards and the frame. */
 const DECK_PARTS: StageParts = { addTop: addBoards, addEdge: addFrame };
 
-// The functions of the surface of the deck.
+// The functions of the surface of the deck. The wood of the island gives the grain of a board and
+// the fibers of a post, as on the pier.
 const DECK_GLSL = /* glsl */ `
+${NOISE_GLSL}
+${ISLAND_WOOD_GLSL}
 ${WOOD_GRAIN_GLSL}
 ${BOARD_GLSL}
 // 1 on a face with the vertex color of a part, else 0.
@@ -246,6 +254,8 @@ float deckIs(vec3 color, vec3 part) {
 const BOARD = DECK.board.toFixed(3);
 const JOIST = DECK.joist.toFixed(3);
 const FLOOR = (-STAGE_THICKNESS).toFixed(3);
+const PLANK = glslVector(BUILDING_COLORS.plank);
+const PLANK_LIGHT = glslVector(BUILDING_COLORS.plankLight);
 
 // The color of the deck after the vertex colors. The top is the face that points up at y = 0.
 // The frame is each face with the color of a part of the frame, and the rest is the podium with
@@ -277,21 +287,10 @@ float deckSide = min(deckAcross, 1.0 - deckAcross) * ${BOARD};
 float deckGap = max(boardLine(deckSide, ${DECK.gap.toFixed(4)}), boardLine(deckEnd, ${(DECK.gap * 0.6).toFixed(4)}));
 // The fine patterns fade where a pixel is wider than a few millimeters.
 float deckFine = 1.0 - smoothstep(0.004, 0.015, fwidth(deckPlace.y) + fwidth(deckPlace.x));
-// Each board has its own tone between silver gray and a warm gray brown, a grain, and pale parts
-// where the sun took all of its color.
+// Each board is a plank of the pier (addPier() of scene/island-buildings.ts): its own tone
+// between the two colors of a plank, and the grain of a plank from a start of its own.
 float deckTone = boardHash(deckBoard);
-float deckAge = boardHash(deckBoard + 17.0);
-vec3 deckWood = mix(${glslVector(DECK_COLORS.warm)}, ${glslVector(DECK_COLORS.silver)}, smoothstep(0.08, 0.55, deckAge));
-vec2 deckGrainAt = vec2(deckPlace.x + deckTone * 37.0, deckPlace.y + deckAge * 0.41);
-float deckGrain = woodOctave(deckGrainAt * vec2(0.5, 58.0)) * 0.55 + woodOctave(deckGrainAt * vec2(1.3, 150.0)) * 0.45;
-deckGrain = deckGrain * 2.0 - 1.0;
-float deckBleach = woodNoise(vec2(deckPlace.x * 0.8 + deckTone * 9.0, deckPlace.y * 4.0)) * 0.6 + woodNoise(deckPlace * 2.1 + 4.0) * 0.4;
-deckWood = mix(deckWood, ${glslVector(DECK_COLORS.pale)}, 0.55 * smoothstep(0.45, 0.8, deckBleach));
-deckWood *= (0.84 + 0.32 * deckTone) * (1.0 + 0.3 * deckGrain);
-// Thin dark checks along the grain, where the dry wood split.
-float deckCheck = smoothstep(0.7, 0.88, woodOctave(vec2(deckPlace.x * 1.7 + deckTone * 23.0, deckPlace.y * 110.0)));
-deckCheck *= smoothstep(0.3, 0.6, woodNoise(vec2(deckPlace.x * 0.9 + deckAge * 7.0, deckRow * 1.7)));
-deckWood *= 1.0 - 0.4 * deckCheck;
+vec3 deckWood = mix(${PLANK}, ${PLANK_LIGHT}, deckTone) * plankTone(deckPlace + 9.0 * boardHash(deckBoard + 17.0));
 // The edges of a board are a little round, so they are darker at the gap.
 deckWood *= 1.0 - 0.22 * deckFine * (1.0 - smoothstep(0.0, 0.02, deckSide));
 // Two nail heads at each joist, with a faint dark stain around each. At the end of a board, the
@@ -320,16 +319,16 @@ float deckOuter = 1.0 - smoothstep(0.2, ${DECK.sand[1].toFixed(2)}, deckEdge);
 deckSand = max(deckSand, boardLine(deckSide, 0.006) * deckOuter * smoothstep(0.35, 0.6, deckDrift)) * deckTop;
 vec3 deckBoards = mix(deckWood, ${glslVector(DECK_COLORS.sand)} * (0.86 + 0.28 * deckGrains), deckSand);
 
-// The frame. The fascia beam has a grain along its length, and the boards shade its top. A post
-// has fibers along its height, and sand on its foot. The shade under the deck is a little lighter
-// near the sand.
+// The frame. The fascia beam has the grain of a plank along its length, and the boards shade its
+// top. A post has the fibers of a post of the pier along its height, and sand on its foot. The
+// shade under the deck is a little lighter near the sand.
 vec2 deckOut = vec2(-deckNormal.z, deckNormal.x);
-float deckRun = dot(vStagePosition.xz, deckOut / max(length(deckOut), 1e-3));
+vec2 deckFace = vec2(dot(vStagePosition.xz, deckOut / max(length(deckOut), 1e-3)), vStagePosition.y);
+float deckRun = deckFace.x;
 float deckDown = ${(-DECK.nosing[0]).toFixed(3)} - vStagePosition.y;
-vec3 deckBeamColor = diffuseColor.rgb * (1.0 + 0.3 * woodGrain(vec3(deckRun, vStagePosition.y, 0.0))) * (0.82 + 0.36 * woodNoise(vec2(deckRun * 0.7, 3.0)));
+vec3 deckBeamColor = diffuseColor.rgb * plankTone(deckFace);
 deckBeamColor *= mix(0.45, 1.0, smoothstep(0.0, 0.04, deckDown));
-float deckFiber = woodOctave(vec2(deckRun * 45.0, vStagePosition.y * 3.0)) * 0.6 + woodOctave(vec2(deckRun * 110.0, vStagePosition.y * 7.0)) * 0.4;
-vec3 deckPostColor = diffuseColor.rgb * (0.78 + 0.44 * deckFiber);
+vec3 deckPostColor = diffuseColor.rgb * postTone(deckFace);
 float deckFoot = 1.0 - smoothstep(${FLOOR} + 0.05, ${FLOOR} + 0.19, vStagePosition.y + 0.06 * (woodNoise(vec2(deckRun * 26.0, vStagePosition.y * 9.0)) - 0.5));
 deckPostColor = mix(deckPostColor, ${glslVector(DECK_COLORS.sand)}, 0.75 * deckFoot);
 vec3 deckShade = diffuseColor.rgb * (1.0 + 3.0 * (1.0 - smoothstep(${FLOOR}, ${FLOOR} + 0.22, vStagePosition.y)));
@@ -340,54 +339,47 @@ vec3 deckFrameColor = deckNose * deckWood * 0.8 + deckBeam * deckBeamColor + dec
 float deckPeak = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
 float deckLow = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
 float deckIsWood = step(0.65, (deckPeak - deckLow) / max(deckPeak, 1e-4));
-vec3 deckStand = mix(${glslVector(DECK_COLORS.warm)}, ${glslVector(DECK_COLORS.silver)}, 0.25) * (deckPeak / 0.16) * (1.0 + 0.34 * woodGrain(vStagePosition));
+vec3 deckStand = ${glslVector(DECK_COLORS.board)} * (deckPeak / 0.16) * plankTone(vec2(vStagePosition.x, vStagePosition.z + vStagePosition.y));
 deckStand = mix(diffuseColor.rgb, deckStand, deckIsWood);
 
 diffuseColor.rgb = deckTop * deckBoards + deckFrame * deckFrameColor + deckPodium * deckStand;
 `;
 
-const DECK_ROUGHNESS_GLSL = /* glsl */ `
-roughnessFactor = mix(${DECK.roughness.wood.toFixed(3)}, ${DECK.roughness.sand.toFixed(3)}, deckSand);
-`;
-
-// The frame takes the baked light of the island (`islandLightAt()` of `scene/island-mesh.ts`): the
-// sun, the sky, and the bounce of the sand. Thus a post of the deck has the light of a post of the
-// pier. The pool of the stage lights ends at the outline, so the stage lights gave the frame a dark
-// and uneven light. The shade under the deck has its color with no light.
-const DECK_EMISSIVE_GLSL = /* glsl */ `
-vec3 deckLight = ${glslVector(SUN.light)} * max(0.0, dot(deckNormal, ${glslVector(SUN_DIRECTION)}))
-  + ${glslVector(SUN.sky)} * (0.55 + 0.45 * deckNormal.y)
+// All of the deck takes the light of the island (`islandLightAt()` of `scene/island-mesh.ts`) in
+// place of the stage lights and the rim lights: the sun, the sky, and the bounce of the sand. Thus
+// a board has the light of a plank of the pier, and a post the light of a post of the pier. The
+// pool of the stage lights ends at the outline, so the stage lights gave the deck a dark and uneven
+// light. On the boards and the podium, the share of the key light is the share of the sun: the
+// shadows of the players and the props. The bake of the props gives their part of the open sky.
+// The shade under the deck has its color with no light. The wood has no gloss, as the wood of the
+// pier. Only the conductor stand and the score keep a gloss of the stage lights.
+const DECK_LIGHT_GLSL = /* glsl */ `
+float deckOpen = 1.0 - deckFrame;
+float deckSun = ${SUN.shade.toFixed(3)} + ${(1 - SUN.shade).toFixed(3)} * mix(1.0, stageKeyShare, deckOpen);
+vec3 deckLight = ${glslVector(SUN.light)} * max(0.0, dot(deckNormal, ${glslVector(SUN_DIRECTION)})) * deckSun
+  + ${glslVector(SUN.sky)} * (0.55 + 0.45 * deckNormal.y) * mix(1.0, stageBake.g, deckOpen)
   + ${glslVector(SUN.bounce)} * (0.5 - 0.5 * deckNormal.y);
-totalEmissiveRadiance += diffuseColor.rgb * mix(deckLight, vec3(1.0), deckUnder) * deckFrame;
-`;
-
-// The frame has its baked light, so it takes no light of the stage lights. The boards and the
-// podium take an even light in place of the pool and the hot spot of the stage lights
-// (`scene/light-pool.ts`), as in the sun.
-const DECK_GLOSS_GLSL = /* glsl */ `
-float deckLit = 1.0 - deckFrame;
-float deckPool = lightPool * mix(1.0, lightPoolHot, 0.8);
-float deckFar = 1.0 - exp(-dot(lightPoolD, lightPoolD));
-reflectedLight.directDiffuse *= deckLit * ${DECK.sun.level.toFixed(3)} * (1.0 + ${DECK.sun.far.toFixed(3)} * deckFar) / deckPool;
-reflectedLight.indirectDiffuse *= deckLit;
-reflectedLight.indirectSpecular *= deckLit;
-reflectedLight.directSpecular *= deckLit * ${DECK.gloss.toFixed(3)} * (1.0 - deckSand);
+reflectedLight.directDiffuse = diffuseColor.rgb * mix(deckLight, vec3(1.0), deckUnder);
+reflectedLight.indirectDiffuse = vec3(0.0);
+float deckGloss = deckPodium * (1.0 - deckIsWood);
+reflectedLight.indirectSpecular *= deckGloss;
+reflectedLight.directSpecular *= deckGloss * ${DECK.stand.gloss.toFixed(3)};
 `;
 
 /** The surface of the deck: the boards, the frame, and the podium. */
 const DECK_SURFACE: StageSurface = {
   name: 'deck',
-  roughness: DECK.roughness.wood,
+  roughness: DECK.stand.roughness,
   clearcoat: 0,
   clearcoatRoughness: 0,
   uniforms: () => ({}),
   declarations: DECK_GLSL,
   color: DECK_COLOR_GLSL,
-  roughnessGlsl: DECK_ROUGHNESS_GLSL,
-  emissive: DECK_EMISSIVE_GLSL,
+  roughnessGlsl: '',
+  emissive: '',
   material: '',
-  gloss: DECK_GLOSS_GLSL,
+  gloss: DECK_LIGHT_GLSL,
 };
 
-/** The style of the stage of the sunny island: the deck of bleached hardwood on posts. */
+/** The style of the stage of the sunny island: the deck on posts, of the wood of the pier. */
 export const ISLAND_STAGE: StageStyle = { parts: DECK_PARTS, surface: DECK_SURFACE };

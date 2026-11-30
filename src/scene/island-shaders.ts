@@ -75,7 +75,10 @@ const vec2 SUN_RUN = ${vecOf([SUN_DIRECTION[0] / SUN_DIRECTION[1], SUN_DIRECTION
 const vec2 WIND = vec2(0.35, 0.94);
 `;
 
-/** The GLSL of a hash and of a value noise, which the ground, the sea, and the near parts share. */
+/**
+ * The GLSL of a hash and of a value noise, which the ground, the sea, the near parts, and the deck
+ * of the stage share.
+ */
 export const NOISE_GLSL = /* glsl */ `
 float hash2(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));

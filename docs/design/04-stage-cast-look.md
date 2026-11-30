@@ -1412,8 +1412,8 @@ the stage mesh (`StageParts` of `models/stage.ts`) and its surface (`StageSurfac
   light that reaches the point (`stageKeyShare`), and it can change all of the light.
 - **Use.** A venue exports its style from its module, and `StageScene.prepareSteps()` gives it to
   `createStage()`. A venue with no style has the walnut stage (`WALNUT_STAGE`): the hall and the
-  plaza. The town has a timber stage of weathered boards, and the island has a deck of bleached
-  hardwood on posts (venues).
+  plaza. The town has a timber stage of weathered boards, and the island has a deck on posts,
+  of the wood of its pier (venues).
 
 The walnut stage has a wood surface (`WALNUT_SURFACE`). A test of a stage shader must not make a
 line thinner than one pixel inside a face. Reason: MSAA smooths only the edges of the triangles,
@@ -1693,7 +1693,7 @@ stay intact.
   `ISLAND_BUILDINGS` of `scene/island-buildings.ts`, `PLANT_COLORS` of `scene/island-plants.ts`,
   `ISLAND_SKY` of `scene/island-sky.ts`, `SUN` of `scene/island-mesh.ts`, `ISLAND_WATER` of
   `scene/island-shaders.ts`, `ISLAND_SHADOW` of `scene/island-shadow.ts`). The stage is a deck
-  of bleached hardwood on the white beach of a tropical island on a clear day. Turquoise shallows go to a
+  of weathered wood on the white beach of a tropical island on a clear day. Turquoise shallows go to a
   deep blue sea behind the stage. Coconut palms lean over the beach at the two sides of the
   stage. A pier with rope rails leads to huts on stilts in the lagoon at the back right. A
   lighthouse stands on a
@@ -1710,29 +1710,35 @@ stay intact.
     grass along the boardwalk. In front of the stage, the ground rises over a longer distance
     under the boardwalk. Reason: a face of the ground is flat between two rings, and with the
     short rise, the faces stood above the planks.
-  - **Stage.** The orchestra plays on a raised deck of sun-bleached hardwood on posts in the
-    sand, as the pier and the huts of the lagoon. The deck is the stage style of the island
+  - **Stage.** The orchestra plays on a raised deck on posts in the sand, of the weathered
+    wood of the pier and the huts of the lagoon. The deck is the stage style of the island
     (`ISLAND_STAGE`, `DECK`, and `DECK_COLORS` of `scene/island-stage.ts`; materials). The
     outline of the stage is a square with cut corners. A built deck suits this outline, and
     natural rock has no such outline. The surface draws wide boards that run from the left to
     the right, as the planks of the boardwalk. A board has the width of a plank of the pier.
-    Each board has its own tone between silver gray and a warm gray brown. It has a fine
-    straight grain, pale parts, thin checks, and a dark gap around it. Each board ends on a
+    Each board is a plank of the pier: it has its own tone between the two colors of a plank
+    (`plank` and `plankLight` of `BUILDING_COLORS`), the grain of a plank, and a dark gap around
+    it. The pier and the deck draw the grain of a plank and the fibers of a post with one GLSL
+    (`plankTone()` and `postTone()` of `scene/island-wood.ts`), and they take their colors from
+    the same constants. Thus the two are one wood. Each board ends on a
     joist, and each joist has a row of nail heads. A thin layer of blown sand lies on the boards
     near the edge, in the corners, and at the top of the steps. Sand also lies in the gaps of
     the outer boards. The middle stays clean. Each fine pattern fades where it is smaller than a
     pixel. The deck has no mat, because the boards alone fill the top. The edge is the ends of
     the boards, which stand out over a fascia beam. Square posts with pointed caps stand at the
-    corners and along the sides (`deckPosts()`). The posts have the color of the posts of the
-    pier, and they go into the sand. The space between the beam and the sand is open, with a
-    dark wall far behind it, so the deck stands above the beach. The frame takes the baked light
-    of the island (`islandLightAt()`) in place of the stage lights. Reason: the pool of the
-    stage lights ends at the outline, and it gave the frame a dark and uneven light. Thus a post
-    of the deck has the light of a post of the pier. The boards and the podium take an even
-    light in place of the pool and the hot spot of the stage lights (`sun` of `DECK`). Reason:
-    the sun lights all of a deck, and with the pool, the back of the pale deck was dark beside
-    the bright sand. The players keep the pool. Each part of the frame has a color of its own,
-    by which the surface knows it. The wood of the podium takes the color of the boards. Outside
+    corners and along the sides (`deckPosts()`). The posts have the color and the fibers of the
+    posts of the pier, and they go into the sand. The beam has a color between the wood of a post
+    and of a dark plank. The space between the beam and the sand is open, with a
+    dark wall far behind it, so the deck stands above the beach. All of the deck takes the
+    light of the island (`islandLightAt()`) in place of the stage lights and the rim lights: the
+    sun, the sky, and the bounce of the sand. Thus a board in the sun has the brightness of a
+    plank of the pier, and a post of the deck has the light of a post of the pier. Reason: the
+    pool of the stage lights ends at the outline, and it gave the deck a dark and uneven light.
+    On the boards and the podium, the share of the key light that reaches a point is the share
+    of the sun. Thus the shadows of the players have the shade of the shadows of the palms. The
+    wood has no gloss, as the wood of the pier. Only the conductor stand and the score keep a
+    gloss (`stand` of `DECK`). The players keep the pool. Each part of the frame has a color of its own,
+    by which the surface knows it. The wood of the podium takes the mean color of the boards. Outside
     the outline, sand lies in a low drift against the posts (`drift` of `ISLAND_LAND`), and it
     stays level in front of the steps. Two steps of planks lead from the boardwalk to the middle
     of the front edge, between two posts (`addDeckSteps()`). Tufts of beach grass stand at some
