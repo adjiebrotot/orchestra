@@ -38,10 +38,11 @@ export const ISLAND_LAND = {
    */
   beach: { top: 0.08, run: 2.1, flat: [0.4, 1.6] },
   /**
-   * The sand that the wind piles against the rock shelf of the stage: its largest height at the
-   * rock, and the distance from the rock at which it ends, in meters.
+   * The sand that the wind piles against the posts of the deck of the stage: its largest height at
+   * the posts, and the distance from the posts at which it ends, in meters. The drift is low, so
+   * that the space under the deck stays open.
    */
-  drift: { height: 0.27, reach: 1.5 },
+  drift: { height: 0.08, reach: 1.1 },
   /** The slope of the sand under the water, and its largest depth, in meters. */
   seabed: { slope: 0.32, depth: 3.5 },
   /** The radius of the sea from the shore, in meters: it reaches the horizon. */
@@ -271,7 +272,7 @@ export function groundAt(plan: Omit<IslandPlan, 'shore'>, x: number, z: number):
   const foot = stageDistance(plan.half, x, z);
   const near = smoothstepBetween(0.35, 3.2, foot);
   y = plan.floor + (y - plan.floor) * near;
-  // The sand lies in a drift against the rock shelf of the stage, higher at some places.
+  // The sand lies in a low drift against the posts of the deck of the stage, higher at some places.
   const { drift } = ISLAND_LAND;
   const pile = 0.35 + 0.65 * (0.5 + 0.5 * duneNoise(x * 2.3 + 7, z * 2.3));
   y += drift.height * pile * (1 - smoothstepBetween(0, drift.reach, foot));
