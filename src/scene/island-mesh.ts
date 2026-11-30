@@ -125,10 +125,169 @@ export const ISLAND_SURFACES = {
   thatch: 1,
   /** Woven bamboo: upright stalks with nodes, in light and dark tones. */
   bamboo: 2,
+  /**
+   * The frond of a palm: a strip along its spine, which the shader cuts into pointed leaflets
+   * ({@link frondCover}). Its `uv` holds the place across the strip, from -1 to 1, and along it,
+   * from 0 to 1.
+   */
+  frond: 3,
+  /** A long pointed leaf with a light midrib ({@link bladeCover}), with the `uv` of a frond. */
+  blade: 4,
+  /** The wide leaf of a banana plant, with side veins and tears ({@link bananaCover}). */
+  banana: 5,
+  /**
+   * The trunk of a palm: the scars of old fronds in rings, and fibers. Its `uv` holds the place
+   * around the trunk, in turns, and the height above the foot, in meters.
+   */
+  trunk: 6,
+  /**
+   * The top of a plank of weathered wood, which takes the shadows of the shadow map. Its `uv`
+   * holds the place along the plank and across it, in meters.
+   */
+  planks: 7,
+  /** Rock: speckles, cracks, and a dark wet band near the water. */
+  rock: 8,
+  /** Old paint on a wall: faint streaks of rain and grime near the ground. */
+  paint: 9,
+  /** Weathered wood of a post, a rail, or a hull: fibers along the height. */
+  wood: 10,
+  /** The top of a plank on the sand: as `planks`, and it takes the shadows of the low parts too. */
+  walk: 11,
 } as const;
 
 /** A kind of surface of {@link ISLAND_SURFACES}. */
 export type IslandSurface = (typeof ISLAND_SURFACES)[keyof typeof ISLAND_SURFACES];
+
+/**
+ * The ways in which a triangle casts a shadow in the shadow map of the island
+ * (`scene/island-shadow.ts`).
+ */
+export const ISLAND_CASTS = {
+  /** No shadow, such as a flower or the top of a plank on the sand. */
+  none: 0,
+  /** A still part that can reach below the deck of the pier, such as a rock, a post, or a trunk. */
+  low: 1,
+  /** A part that sways in the wind, such as a frond. Its shadow sways too. */
+  sway: 2,
+  /** A still part above the deck of the pier, such as the walls and the roof of a hut. */
+  tall: 3,
+} as const;
+
+/** A way of {@link ISLAND_CASTS}. */
+export type IslandCast = (typeof ISLAND_CASTS)[keyof typeof ISLAND_CASTS];
+
+/** The place of a corner on a patterned surface: across and along, as its kind defines them. */
+export type SurfaceUv = readonly [u: number, v: number];
+
+/** The places of the three corners of a triangle with no pattern. */
+const NO_UVS: readonly [SurfaceUv, SurfaceUv, SurfaceUv] = [
+  [0, 0],
+  [0, 0],
+  [0, 0],
+];
+
+/**
+ * Gives a triangle wave of a number: 0 at each whole number and 1 in the middle between two. The
+ * leaf patterns use it in place of a hash, so that the shader and the shadow map give the same
+ * value.
+ *
+ * @param x The number.
+ * @returns A value from 0 to 1.
+ */
+function wave(x: number): number {
+  return 1 - Math.abs((x - Math.floor(x)) * 2 - 1);
+}
+
+/** The number of leaflets on each side of the frond of a palm. */
+export const FROND_LEAFLETS = 22;
+
+/**
+ * Tells how much of a point of the frond of a palm is leaf: pointed leaflets that slant toward
+ * the tip, each with its own length, on a thin spine. `FROND_GLSL` of `scene/island-shaders.ts`
+ * is the same rule for the shader.
+ *
+ * @param u The place across the strip, from -1 to 1.
+ * @param v The place along the strip, from 0 at the crown to 1 at the tip.
+ * @returns A positive value inside a leaflet, and a negative value in a gap.
+ */
+export function frondCover(u: number, v: number): number {
+  const a = Math.abs(u);
+  const s = v * FROND_LEAFLETS - a * 2.6;
+  const id = Math.floor(s);
+  const w = Math.abs(s - id - 0.5) * 2;
+  const length = 0.7 + 0.3 * wave(id * 0.37);
+  const taper = 1 - a / length;
+  return Math.max(0.06 - a, 0.92 * Math.sqrt(Math.max(taper, 0)) - w - (taper < 0 ? 1 : 0));
+}
+
+/**
+ * Tells how much of a point of a long leaf is leaf: an outline that is narrow at the foot, widest
+ * before the middle, and pointed at the tip.
+ *
+ * @param u The place across the strip, from -1 to 1.
+ * @param v The place along the strip, from 0 at the foot to 1 at the tip.
+ * @returns A positive value inside the leaf, and a negative value outside it.
+ */
+export function bladeCover(u: number, v: number): number {
+  const outline = Math.sin(Math.PI * Math.min(1, Math.max(0, v)) ** 0.7) ** 0.75;
+  return outline - Math.abs(u);
+}
+
+/**
+ * Tells how much of a point of a banana leaf is leaf: a wide paddle with a round tip, and tears
+ * from its edge toward the midrib along a few of its side veins.
+ *
+ * @param u The place across the strip, from -1 to 1.
+ * @param v The place along the strip, from 0 at the foot to 1 at the tip.
+ * @returns A positive value inside the leaf, and a negative value outside it or in a tear.
+ */
+export function bananaCover(u: number, v: number): number {
+  const a = Math.abs(u);
+  const t = Math.min(1, Math.max(0, v));
+  const outline = Math.sin(Math.PI * (0.05 + 0.93 * t) ** 0.85) ** 0.4;
+  const s = t * 13 + a * 1.4 + (u > 0 ? 0.37 : 0);
+  const id = Math.floor(s);
+  const w = Math.abs(s - id - 0.5) * 2;
+  const depth = 0.25 + 0.75 * wave(id * 0.41 + (u > 0 ? 0.3 : 0));
+  const tear = Math.min(a - depth * outline, w - 0.86);
+  return Math.min(outline - a, -tear);
+}
+
+/**
+ * Tells if the shader cuts a kind of surface into leaves, so that a part of each triangle is
+ * open.
+ *
+ * @param surface The kind of surface.
+ * @returns True for a frond, a long leaf, and a banana leaf.
+ */
+export function isLeafSurface(surface: number): boolean {
+  return (
+    surface === ISLAND_SURFACES.frond ||
+    surface === ISLAND_SURFACES.blade ||
+    surface === ISLAND_SURFACES.banana
+  );
+}
+
+/**
+ * Tells how much of a point of a patterned surface is solid, for the shadow map.
+ *
+ * @param surface The kind of surface.
+ * @param u The place across the surface.
+ * @param v The place along the surface.
+ * @returns A positive value where the surface is solid.
+ */
+export function surfaceCover(surface: number, u: number, v: number): number {
+  if (surface === ISLAND_SURFACES.frond) {
+    return frondCover(u, v);
+  }
+  if (surface === ISLAND_SURFACES.blade) {
+    return bladeCover(u, v);
+  }
+  if (surface === ISLAND_SURFACES.banana) {
+    return bananaCover(u, v);
+  }
+  return 1;
+}
 
 /**
  * A list of flat triangles of the island, with a color, a sway, and an anchor for each corner.
@@ -144,6 +303,12 @@ export class IslandFaces {
   readonly anchors: number[] = [];
   /** The kind of surface of each corner ({@link ISLAND_SURFACES}). */
   readonly surfaces: number[] = [];
+  /** The place of each corner on its patterned surface. */
+  readonly uvs: number[] = [];
+  /** The way in which each triangle casts a shadow ({@link ISLAND_CASTS}). */
+  readonly casts: number[] = [];
+  /** The way in which the next triangles cast a shadow. */
+  cast: IslandCast = ISLAND_CASTS.low;
   /** The kind of surface of the next triangles. */
   surface: IslandSurface = ISLAND_SURFACES.plain;
   /** The anchor of the next triangles. */
@@ -161,6 +326,7 @@ export class IslandFaces {
    * @param c The third corner.
    * @param colors The linear color of each corner.
    * @param sway The weight of the sway of each corner. The default is no sway.
+   * @param uvs The place of each corner on a patterned surface.
    */
   addColors(
     a: Vec3,
@@ -168,13 +334,16 @@ export class IslandFaces {
     c: Vec3,
     colors: readonly [Rgb, Rgb, Rgb],
     sway: readonly [number, number, number] = [0, 0, 0],
+    uvs: readonly [SurfaceUv, SurfaceUv, SurfaceUv] = NO_UVS,
   ): void {
     this.positions.push(...a, ...b, ...c);
+    this.casts.push(this.cast);
     for (const [k, color] of colors.entries()) {
       this.colors.push(...color);
       this.sways.push(sway[k] ?? 0, this.phase);
       this.anchors.push(...this.anchor);
       this.surfaces.push(this.surface);
+      this.uvs.push(...(uvs[k] ?? NO_UVS[0]));
     }
   }
 
@@ -199,9 +368,17 @@ export class IslandFaces {
    * @param c The third corner.
    * @param color The linear color.
    * @param sway The weight of the sway of each corner.
+   * @param uvs The place of each corner on a patterned surface.
    */
-  add(a: Vec3, b: Vec3, c: Vec3, color: Rgb, sway?: readonly [number, number, number]): void {
-    this.addColors(a, b, c, [color, color, color], sway);
+  add(
+    a: Vec3,
+    b: Vec3,
+    c: Vec3,
+    color: Rgb,
+    sway?: readonly [number, number, number],
+    uvs?: readonly [SurfaceUv, SurfaceUv, SurfaceUv],
+  ): void {
+    this.addColors(a, b, c, [color, color, color], sway, uvs);
   }
 
   /**
@@ -212,8 +389,16 @@ export class IslandFaces {
    * @param c The third corner.
    * @param base The linear base color.
    * @param sway The weight of the sway of each corner.
+   * @param uvs The place of each corner on a patterned surface.
    */
-  lit(a: Vec3, b: Vec3, c: Vec3, base: Rgb, sway?: readonly [number, number, number]): void {
+  lit(
+    a: Vec3,
+    b: Vec3,
+    c: Vec3,
+    base: Rgb,
+    sway?: readonly [number, number, number],
+    uvs?: readonly [SurfaceUv, SurfaceUv, SurfaceUv],
+  ): void {
     const n = normalOf(a, b, c);
     const mid: Vec3 = [
       (a[0] + b[0] + c[0]) / 3,
@@ -221,7 +406,41 @@ export class IslandFaces {
       (a[2] + b[2] + c[2]) / 3,
     ];
     const light = islandLightAt(this.bake, mid, n);
-    this.add(a, b, c, [base[0] * light[0], base[1] * light[1], base[2] * light[2]], sway);
+    this.add(a, b, c, [base[0] * light[0], base[1] * light[1], base[2] * light[2]], sway, uvs);
+  }
+
+  /**
+   * Adds one triangle with the baked light of its middle and its normal, and a base color for
+   * each corner, such as a leaf that is darker at its foot.
+   *
+   * @param a The first corner.
+   * @param b The second corner, counterclockwise from the outside.
+   * @param c The third corner.
+   * @param bases The linear base color of each corner.
+   * @param sway The weight of the sway of each corner.
+   * @param uvs The place of each corner on a patterned surface.
+   */
+  litEach(
+    a: Vec3,
+    b: Vec3,
+    c: Vec3,
+    bases: readonly [Rgb, Rgb, Rgb],
+    sway?: readonly [number, number, number],
+    uvs?: readonly [SurfaceUv, SurfaceUv, SurfaceUv],
+  ): void {
+    const n = normalOf(a, b, c);
+    const mid: Vec3 = [
+      (a[0] + b[0] + c[0]) / 3,
+      (a[1] + b[1] + c[1]) / 3,
+      (a[2] + b[2] + c[2]) / 3,
+    ];
+    const light = islandLightAt(this.bake, mid, n);
+    const colors = bases.map((base): Rgb => [
+      base[0] * light[0],
+      base[1] * light[1],
+      base[2] * light[2],
+    ]);
+    this.addColors(a, b, c, [colors[0]!, colors[1]!, colors[2]!], sway, uvs);
   }
 
   /**
@@ -251,17 +470,30 @@ export class IslandFaces {
    * @param r The third corner.
    * @param s The fourth corner.
    * @param base The linear base color.
+   * @param uvs The place of each corner on a patterned surface.
    */
-  quad(p: Vec3, q: Vec3, r: Vec3, s: Vec3, base: Rgb): void {
-    this.lit(p, q, r, base);
-    this.lit(p, r, s, base);
+  quad(
+    p: Vec3,
+    q: Vec3,
+    r: Vec3,
+    s: Vec3,
+    base: Rgb,
+    uvs?: readonly [SurfaceUv, SurfaceUv, SurfaceUv, SurfaceUv],
+  ): void {
+    if (uvs) {
+      this.lit(p, q, r, base, undefined, [uvs[0], uvs[1], uvs[2]]);
+      this.lit(p, r, s, base, undefined, [uvs[0], uvs[2], uvs[3]]);
+    } else {
+      this.lit(p, q, r, base);
+      this.lit(p, r, s, base);
+    }
   }
 
   /**
    * Makes the geometry of the list.
    *
-   * @returns The geometry, with no index, and the attributes `color`, `sway`, `anchor`, and
-   *   `surface`.
+   * @returns The geometry, with no index, and the attributes `color`, `sway`, `anchor`,
+   *   `surface`, and `uv`.
    */
   geometry(): BufferGeometry {
     const geometry = new BufferGeometry();
@@ -270,6 +502,7 @@ export class IslandFaces {
     geometry.setAttribute('sway', new BufferAttribute(new Float32Array(this.sways), 2));
     geometry.setAttribute('anchor', new BufferAttribute(new Float32Array(this.anchors), 3));
     geometry.setAttribute('surface', new BufferAttribute(new Float32Array(this.surfaces), 1));
+    geometry.setAttribute('uv', new BufferAttribute(new Float32Array(this.uvs), 2));
     return geometry;
   }
 }
