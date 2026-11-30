@@ -13,6 +13,16 @@ import type { Vec3 } from '../models/tuples.ts';
 export const SKY_LIGHT: Rgb = [0.032, 0.046, 0.115];
 
 /**
+ * The moon of the town: the unit direction toward it, at the back right and 30° above the horizon,
+ * and its light on a surface that faces it, in linear values. The light of the moon gives each
+ * roof, wall, and hill a light side and a blue side in shade.
+ */
+export const MOON = {
+  direction: [0.6218, 0.5015, -0.6018],
+  light: [0.03, 0.04, 0.07],
+} as const satisfies { direction: Vec3; light: Rgb };
+
+/**
  * The kinds of surface of the buildings. Each vertex holds its kind in the attribute `surface`,
  * and the shader of the buildings draws the pattern of the kind in world space.
  */
@@ -116,8 +126,9 @@ function lightsNear(bake: Bake, p: Vec3): readonly BakeLight[] {
 }
 
 /**
- * Gives the baked light at a point of a surface: the cool sky on the faces that point up, a dim
- * light everywhere, and each warm light of the bake near the point in its own pool.
+ * Gives the baked light at a point of a surface: the cool sky on the faces that point up, the
+ * moon on the faces that point to it, a dim light everywhere, and each warm light of the bake near
+ * the point in its own pool.
  *
  * @param bake The lights of the bake.
  * @param p The point.
@@ -128,9 +139,11 @@ export function lightAt(bake: Bake, p: Vec3, n: Vec3): Rgb {
   const sky = SKY_LIGHT;
   // A wall gets half of the light of the sky, as the open sky lights it from one side.
   const up = 0.5 + 0.5 * Math.max(0, n[1]);
-  let r = 0.006 + sky[0] * up;
-  let g = 0.008 + sky[1] * up;
-  let b = 0.018 + sky[2] * up;
+  const [mx, my, mz] = MOON.direction;
+  const moon = Math.max(0, n[0] * mx + n[1] * my + n[2] * mz);
+  let r = 0.006 + sky[0] * up + MOON.light[0] * moon;
+  let g = 0.008 + sky[1] * up + MOON.light[1] * moon;
+  let b = 0.018 + sky[2] * up + MOON.light[2] * moon;
   for (const light of lightsNear(bake, p)) {
     const dx = light.at[0] - p[0];
     const dy = light.at[1] - p[1];
