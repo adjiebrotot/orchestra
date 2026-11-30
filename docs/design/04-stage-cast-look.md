@@ -1521,14 +1521,16 @@ stay intact.
 - **Christmas town** (`TOWN`, `TOWN_COLORS` of `scene/christmas-town.ts`, `HOUSES` and
   `HOUSE_COLORS` of `scene/christmas-town-houses.ts`, `ROOFS` of `scene/christmas-town-roofs.ts`,
   `FACADE` of `scene/christmas-town-facade.ts`, `BUILDINGS` of
-  `scene/christmas-town-buildings.ts`). The square of an old Nordic town on a winter evening, with
+  `scene/christmas-town-buildings.ts`, `LAND`, `FOREST`, and `FAR_COTTAGES` of
+  `scene/christmas-town-land.ts`). The square of an old Nordic town on a winter evening, with
   a Christmas market, surrounds the stage. Cottages of one floor line the two sides and the back,
   as in a winter village of a fairy tale, a medieval church rises behind the square, and a great lit Christmas tree with
   ornaments, gifts, and a star stands close behind the stage. Wooden market stalls with warm light
   inside stand at the sides of the stage, lamp posts with strings of colored bulbs frame it, paper
   lanterns ring it and line a path in front of it, and young lit pines and two snowmen stand near
   it. The ground is cobblestones with snow in their joints and patches of snow, more toward the
-  edges of the square.
+  edges of the square. Hills with a forest and far cottages lie around the town, under a night sky
+  with the moon, stars, and a faint aurora.
   - **Cottages.** Each cottage has low walls of one floor under a big, steep roof that makes most
     of its height. Each row takes four kinds in turn from a shuffled bag, so that no two neighbors
     have one kind. Three kinds have their gable to the square: a half-timbered cottage, a cottage
@@ -1572,16 +1574,50 @@ stay intact.
     fades to its mean far from the camera, so it does not shimmer. A roof holds the light alone in
     its colors, as the ground does, and the shader gives the tiles and the snow. The round edges
     of the snow and the drifts keep their baked color.
-  - **Far plane.** The sky, the far mountains, and a far band of pines draw at the far plane,
-    and the near parts keep the far plane as their largest depth, so the far plane cuts no part.
-  - **Light.** The light of the venue is a bake in the vertex colors: the twilight sky, and a
-    pool of warm light at each lamp, window, stall, paper lantern, and at the tree and the stage,
-    with a squared falloff, so that the tails of the lights do not add up to a gray light. The
-    walls take the light at each corner of a fine grid, so each lit window shows its pool on the
-    wall. The bake of a point reads only the lights that reach its cell of a coarse grid
-    (`BAKE_CUTOFF` of `scene/christmas-town-mesh.ts`), so the town builds in a short task. The
-    capture of the environment hides each part with `userData.captureHidden`, such as the bulbs:
-    thousands of bright points made the reflections too light.
+  - **Land.** The ground is flat under the square, its path, and the church (`Land.flats`), and
+    soft hills rise around it (`landHeight()`, `LAND.hills`). A hill stays below a fixed slope from
+    the stage middle, so it stays below the lowest camera of Free mode. A forest of pines with
+    snow stands on the hills in groves (`FOREST`). Far cottages with lit windows and smoke stand
+    between the pines, each on a level place (`FAR_COTTAGES`, `Land.pads`). The pines and the far
+    cottages are in the mesh of the buildings, so the cutaway drops each one between a far camera
+    and the stage. The ground has fine rings near the stage (`LAND.rings`), because the pools of
+    the lamps lie there.
+  - **Snow.** The shader of the ground (`GROUND_FRAGMENT`) draws the cobblestones and the snow.
+    The snow is whole past the square and on the hills. A patch of snow has a thickness: its edge
+    toward the moon is light, and its other edge puts the stones in shade. The snow lies in soft
+    drifts, and it glitters near the camera.
+  - **Sky.** The sky dome (`SKY_FRAGMENT` of `scene/christmas-town-sky.ts`) draws a clear winter
+    night: the last glow of the sunset, stars in two sizes with a denser band of small stars, the
+    moon with a halo, thin clouds low over the far land, and a faint aurora over the back of the
+    town. The dome has few faces, because the shader reads the direction of each pixel.
+  - **Far plane.** The sky, the far mountains, a far line of pines, and the far snow fields below
+    the horizon draw at the far plane. All far pines have one tone, because a tone for each pine
+    gave upright stripes in a view from above. The camera keeps a far plane past the hills
+    (`TOWN_FAR` of `scene/venue.ts`). With the far plane of the hall, the parts past it had one
+    depth, and a far cottage showed its back walls through its front.
+  - **Light.** The light of the venue is a bake in the vertex colors: the twilight sky, the moon,
+    and a pool of warm light at each lamp, window, stall, paper lantern, and at the tree and the
+    stage, with a squared falloff, so that the tails of the lights do not add up to a gray light.
+    The moon lights each face that points to it (`MOON` of `scene/christmas-town-mesh.ts`), so
+    each roof, wall, and hill has a light side and a blue side in shade. The moon of the sky
+    stands in the same direction. `POOLS` holds the colors of the pools of the lamp posts, the
+    paper lanterns, and the bounce of the lit stage. Each lit window near the ground also puts a
+    pool on the snow in front of it (`FACADE.pool`). The walls take the light at each corner of a
+    fine grid, so each lit window shows its pool on the wall. The bake of a point reads only the
+    lights that reach its cell of a coarse grid (`BAKE_CUTOFF`), so the town builds in a short
+    task. The capture of the environment hides each part with `userData.captureHidden`, such as
+    the bulbs: thousands of bright points made the reflections too light.
+  - **Contact shade.** Each part that stands on the ground has a soft dark shade under it
+    (`Shade`, `shadeGeometry()` of `scene/christmas-town-shade.ts`): a flat quad a little above
+    the ground, which is full at the part and fades to nothing at its reach. The ground has no
+    shadow map, so with no shade the parts seemed to float. The shade of a building leaves the
+    view with its building. The footprints and the tracks of the sled are small shades of the
+    same mesh.
+  - **Props.** A garland of fir with red bows and warm lights hangs on the front and the sides of
+    the stage (`GARLAND` of `scene/christmas-town-props.ts`). Heaps of snow, a sled with gifts,
+    barrels, a pile of logs, and two benches stand in the square, and each lamp post has a cap of
+    snow. Each corner of a heap takes the light of a round dome, because a heap with flat faces
+    looked like a gray rock.
   - **Load.** The module loads when a layout first needs it, so the first download does not hold
     it.
 - **Sunny island** (`ISLAND` of `scene/island.ts`, `ISLAND_LAND` of `scene/island-land.ts`,
