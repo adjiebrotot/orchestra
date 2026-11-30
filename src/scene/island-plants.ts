@@ -1,7 +1,7 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { mix, normalOf, randomOf } from './christmas-town-mesh.ts';
-import { ISLAND_CASTS, ISLAND_SURFACES, addBall, addBand, ring } from './island-mesh.ts';
+import { ISLAND_CASTS, ISLAND_SURFACES, addBand, addCap, ring } from './island-mesh.ts';
 import type { Caster, IslandFaces, IslandSurface, SurfaceUv } from './island-mesh.ts';
 
 /**
@@ -192,6 +192,22 @@ function addStrip(list: IslandFaces, strip: Strip): void {
 }
 
 /**
+ * Adds a coconut: a ball of two rings of five corners between two points, a little taller than
+ * wide.
+ *
+ * @param list The triangles.
+ * @param c The middle.
+ * @param color The linear base color.
+ */
+export function addCoconut(list: IslandFaces, c: Vec3, color: Rgb): void {
+  const low = ring([c[0], c[1] - 0.075, c[2]], 0.125, 5);
+  const high = ring([c[0], c[1] + 0.075, c[2]], 0.125, 5, 0.6);
+  addBand(list, low, high, color);
+  addCap(list, high, [c[0], c[1] + 0.17, c[2]], color);
+  addCap(list, low, [c[0], c[1] - 0.17, c[2]], mix(color, [0, 0, 0], 0.25), true);
+}
+
+/**
  * Adds a coconut palm: a ringed trunk that leans and curves up, a crown of arching fronds in
  * three rows, from young upright fronds to old fronds that hang, and a cluster of coconuts.
  *
@@ -266,14 +282,10 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
   for (let k = 0; k < nuts; k++) {
     const a = turn + k * 1.7 + random() * 0.5;
     const r = 0.2 + 0.05 * random();
-    addBall(
+    addCoconut(
       list,
       [top[0] + Math.sin(a) * r, top[1] - 0.12 - 0.14 * random(), top[2] + Math.cos(a) * r],
-      [0.14, 0.16, 0.14],
       random() < 0.4 ? PLANT_COLORS.coconutRipe : PLANT_COLORS.coconut,
-      null,
-      0,
-      false,
     );
   }
 
