@@ -553,10 +553,13 @@ function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[
     const x = Math.sin(a) * r * 1.4;
     const z = Math.cos(a) * r;
     const ground = groundAt(plan, x, z);
-    if (stageDistance(half, x, z) < 0.9 || ground.inland < 2.5) {
+    const size = 0.35 + 0.3 * random();
+    // No tuft grows near the stage, at the water, or on the boardwalk.
+    const onWalk = z > half && Math.abs(x) < ISLAND.boardwalk.width / 2 + 0.3;
+    if (stageDistance(half, x, z) < 0.9 || ground.inland < 2.5 || onWalk) {
       continue;
     }
-    addGrass(list, [x, ground.y - 0.02, z], 0.35 + 0.3 * random(), k);
+    addGrass(list, [x, ground.y - 0.02, z], size, k);
   }
   // The undergrowth of the grove: ferns, bushes, and banana plants on the grass.
   for (let k = 0; k < 40; k++) {
