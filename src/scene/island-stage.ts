@@ -28,7 +28,7 @@ export const DECK = {
   /** The length of the shortest board, in joists, and the number of joists that a board can add. */
   length: [4, 3],
   /** The half width of the gap between two boards. */
-  gap: 0.005,
+  gap: 0.009,
   /** The thickness of the boards at the edge, and how far they stand out of the fascia beam. */
   nosing: [0.035, 0.03],
   /** The height of the fascia beam below the boards. */
@@ -44,12 +44,12 @@ export const DECK = {
    * The steps from the boardwalk to the middle of the front edge: their width, the depth of a
    * tread, and their number. A post stands at each side of the steps.
    */
-  steps: { width: 1.5, depth: 0.3, count: 2 },
+  steps: { width: 1.9, depth: 0.3, count: 2 },
   /**
    * The distance from the edge at which the layer of blown sand ends, and that of the sand in the
    * gaps.
    */
-  sand: [0.42, 1.3],
+  sand: [0.2, 0.7],
   /**
    * The finish of the conductor stand and the score: their roughness, and the factor of the direct
    * gloss of the lights on them. The wood of the deck has no gloss, as the wood of the pier.
@@ -314,7 +314,7 @@ float deckLayer = smoothstep(0.56, 0.8, deckDrift * 0.45 + 0.55 * deckRim * (1.3
 // The layer ends in clumps and single grains: near its end, the fine noise sets where the sand
 // lies.
 float deckClumps = woodOctave(deckPlace * 34.0) * 0.6 + deckGrains * 0.4;
-float deckSand = 0.82 * smoothstep(0.3, 0.7, deckLayer + (deckClumps - 0.5) * 1.2 * (1.0 - deckLayer));
+float deckSand = 0.6 * smoothstep(0.3, 0.7, deckLayer + (deckClumps - 0.5) * 1.2 * (1.0 - deckLayer));
 float deckOuter = 1.0 - smoothstep(0.2, ${DECK.sand[1].toFixed(2)}, deckEdge);
 deckSand = max(deckSand, boardLine(deckSide, 0.006) * deckOuter * smoothstep(0.35, 0.6, deckDrift)) * deckTop;
 vec3 deckBoards = mix(deckWood, ${glslVector(DECK_COLORS.sand)} * (0.86 + 0.28 * deckGrains), deckSand);
