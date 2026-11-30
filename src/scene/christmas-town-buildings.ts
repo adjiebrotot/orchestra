@@ -28,9 +28,30 @@ import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town
 export const BUILDINGS = {
   /**
    * A market stall: its width, its depth, the height of its walls, the height of its ridge, and
-   * the number of spaces between the bulbs along the front edge of its roof.
+   * the number of spaces between the bulbs along the front edge of its roof. `snow` is the thick
+   * round snow on each plane of its roof: the share of the slope at which it starts above the
+   * shingles, the steps of its outline, the height of its crest over the ridge, and how far it
+   * reaches past the two ends of the roof. A step holds its share of the slope, its height over
+   * the roof, and its slide along the slope.
    */
-  stall: { width: 2.7, depth: 1.8, wall: 2.3, ridge: 3.05, bulbs: 6 },
+  stall: {
+    width: 2.7,
+    depth: 1.8,
+    wall: 2.3,
+    ridge: 3.05,
+    bulbs: 6,
+    snow: {
+      start: 0.3,
+      steps: [
+        [0.3, 0, 0],
+        [0.3, 0.1, -0.08],
+        [0.3, 0.2, 0.03],
+        [0.7, 0.24, 0],
+      ],
+      crest: 0.22,
+      past: 0.05,
+    },
+  },
   /**
    * The church: the string courses of its tower, the middle of its clocks, the foot of the
    * openings of its belfry, and the spring of their arches, as parts of the height of the tower;
@@ -765,7 +786,7 @@ export function stallLights(stall: Stall): BakeLight[] {
 
 /**
  * Adds one market stall: wooden walls, a lit inside with a counter of goods, a gable roof under
- * snow with a painted board, a garland of fir with red berries, and a string of bulbs.
+ * thick round snow with a painted board, a garland of fir with red berries, and a string of bulbs.
  *
  * @param list The triangles.
  * @param bake The lights of the bake, with the lamp of the stall.
@@ -839,11 +860,13 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
     p[2] + (q[2] - p[2]) * t,
   ];
   const shingles: Rgb = [0.11, 0.025, 0.015];
+  const { start, steps, crest, past } = BUILDINGS.stall.snow;
+  const eave = wall - 0.05;
   for (const [edge, flip] of [
     [front, false],
     [rear, true],
   ] as const) {
-    const m = (u: number): Vec3 => lerp(edge(u), top(u), 0.3);
+    const m = (u: number): Vec3 => lerp(edge(u), top(u), start);
     const corners = (p: Vec3, q: Vec3, r: Vec3, t: Vec3, color: Rgb): void => {
       if (flip) {
         quad(list, bake, q, p, t, r, color);
@@ -852,7 +875,39 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
       }
     };
     corners(edge(-over), edge(w + over), m(w + over), m(-over), shingles);
-    corners(m(-over), m(w + over), top(w + over), top(-over), FACADE_COLORS.snow);
+    // The thick snow above the shingles: a round lip at its low edge, and a round crest. The
+    // slope goes from the eave to the ridge, and the normal points up and out of the roof.
+    const side = flip ? -1 : 1;
+    const dEave = flip ? -depth - over : over;
+    const slopeY = ridge - eave;
+    const slopeD = -depth / 2 - dEave;
+    const length = Math.hypot(slopeY, slopeD);
+    const [sy, sd] = [slopeY / length, slopeD / length];
+    const [ny, nd] = [-side * sd, side * sy];
+    const profile = (u: number): Vec3[] => [
+      ...steps.map(([share, lift, slide]) =>
+        onFacade(
+          f,
+          u,
+          eave + slopeY * share + ny * lift + sy * slide,
+          dEave + slopeD * share + nd * lift + sd * slide,
+        ),
+      ),
+      onFacade(f, u, ridge + crest, -depth / 2),
+    ];
+    const [u0, u1] = [-over - past, w + over + past];
+    const [low, high] = [profile(u0), profile(u1)];
+    for (let k = 0; k + 1 < low.length; k++) {
+      corners(low[k]!, high[k]!, high[k + 1]!, low[k + 1]!, FACADE_COLORS.snow);
+      // The two ends of the snow, as fans from the ridge of the roof.
+      for (const [ring, u, turn] of [
+        [low, u0, flip],
+        [high, u1, !flip],
+      ] as const) {
+        const [a, b] = turn ? [ring[k + 1]!, ring[k]!] : [ring[k]!, ring[k + 1]!];
+        list.lit(bake, top(u), b, a, FACADE_COLORS.snow);
+      }
+    }
   }
   list.surface = SURFACES.boards;
   for (const u of [0, w]) {

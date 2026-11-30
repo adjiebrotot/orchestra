@@ -1715,6 +1715,9 @@ stay intact.
     benches. The stalls are red, green, and ochre, and the gifts have warm colors. Each lamp post
     has a cap of snow. A heap is a round dome (`MOUND`), and each of its corners takes the light
     of the dome, because a heap with flat faces looked like a gray rock.
+  - **Stalls.** Thick snow with a round lip and a round crest lies on each plane of the roof of
+    a stall, above a band of red shingles (`BUILDINGS.stall.snow`). The stalls stand next to the
+    stage, and a flat sheet of snow on their roofs looked thin and sharp there.
   - **Load.** The module loads when a layout first needs it, so the first download does not hold
     it.
 - **Sunny island** (`ISLAND` of `scene/island.ts`, `ISLAND_LAND` of `scene/island-land.ts`,
