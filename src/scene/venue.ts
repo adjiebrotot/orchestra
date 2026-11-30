@@ -79,11 +79,12 @@ export interface VenueLook {
 }
 
 /**
- * The default view of the Christmas town (design 4.5, camera): 8° lower than the plain view, at
- * the same distance, with a target 0.5 m higher. The players are in the middle of the frame, and
- * the great tree, the cottages, and the market stalls frame them.
+ * The default view of the Christmas town (design 4.5, camera), as in `town-target.webp`: 11° lower
+ * than the plain view, at 1.03 times its distance, with a target 1.1 m higher. The players are in
+ * the middle of the frame, the star of the great tree is near its top, and the front edge of the
+ * stage is in its lower third. The tree, the cottages, and the market stalls frame the players.
  */
-export const TOWN_VIEW: VenueView = { lower: 8 * MathUtils.DEG2RAD, zoom: 1, lift: 0.5 };
+export const TOWN_VIEW: VenueView = { lower: 11 * MathUtils.DEG2RAD, zoom: 1.03, lift: 1.1 };
 
 /**
  * The default view of the sunny island (design 4.5, camera): 22° lower than the plain view, at the
