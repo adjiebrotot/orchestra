@@ -65,7 +65,7 @@ const LIP_PROFILE: readonly (readonly [number, number])[] = [
 ];
 
 /** A point on the stage top: x and z. */
-type FloorPoint = readonly [number, number];
+export type FloorPoint = readonly [number, number];
 
 /**
  * Gives the eight corners of a square with cut corners around the origin, in the order of the
@@ -363,7 +363,7 @@ function addSkirt(builder: MeshBuilder, from: FloorPoint, to: FloorPoint): void 
 }
 
 /** One closed outline at one height, for a band of {@link addBand}. */
-interface Ring {
+export interface Ring {
   /** The corners, in the order of {@link octagon}. */
   readonly points: readonly FloorPoint[];
   /** The height of the outline. */
@@ -379,7 +379,7 @@ interface Ring {
  * @param to The second outline.
  * @param color The color.
  */
-function addBand(builder: MeshBuilder, from: Ring, to: Ring, color: Rgb): void {
+export function addBand(builder: MeshBuilder, from: Ring, to: Ring, color: Rgb): void {
   const count = from.points.length;
   const corners: number[] = [];
   for (let i = 0; i < count; i++) {
@@ -404,7 +404,7 @@ function addBand(builder: MeshBuilder, from: Ring, to: Ring, color: Rgb): void {
  * @param up True for faces that point up, false for faces that point down.
  * @param color The color.
  */
-function addCap(
+export function addCap(
   builder: MeshBuilder,
   points: readonly FloorPoint[],
   y: number,
@@ -656,22 +656,62 @@ export function buildSheets(layout: SceneLayout, models: ModelCache): Float32Arr
 }
 
 /**
- * Builds the static mesh of the stage: the skirt, the raised lip, the planks, the podium, and
- * the conductor stand (design 4.4, 4.5). The outline has eight sides: the corners are cut, as in
- * `orchestra-latest.png`. The stage has no steps, as in `mockup.png` and
- * `scene.png`. The world origin is the stage center on the top of the
- * stage, and +z points to the audience.
+ * The parts of the stage mesh that a venue can give (design 4.5, props): the top and the edge.
+ * The outline of the stage ({@link stageOutline}), its top at y = 0, the podium, and the conductor
+ * stand are the same in each venue, because the layout, the seats, the poses, and the camera
+ * depend on them.
+ */
+export interface StageParts {
+  /**
+   * Adds the top of the stage: faces that point up at y = 0, from the edge in.
+   *
+   * @param builder The builder.
+   * @param side The stage side `S`, in meters.
+   */
+  readonly addTop: (builder: MeshBuilder, side: number) => void;
+  /**
+   * Adds the edge of the stage: its sides, from the floor at -{@link STAGE_THICKNESS} up, and its
+   * rim around the top. The edge stays in the outline and within {@link STAGE_EDGE_ROOM} of it,
+   * so that it touches no player and no prop.
+   *
+   * @param builder The builder.
+   * @param side The stage side `S`, in meters.
+   */
+  readonly addEdge: (builder: MeshBuilder, side: number) => void;
+}
+
+/**
+ * The width of the band of the stage top along the outline that the edge of a venue can use, in
+ * meters. The layout keeps each chair, stand, and instrument farther from the outline
+ * (`EDGE_MARGIN` of `models/layout-scene.ts`).
+ */
+export const STAGE_EDGE_ROOM = 0.3;
+
+/** The parts of the walnut stage of the concert hall: the planks, and the skirt with the lip. */
+export const WALNUT_PARTS: StageParts = { addTop: addPlanks, addEdge: addSlab };
+
+/**
+ * Builds the static mesh of the stage: the edge and the top of the venue, the podium, and the
+ * conductor stand (design 4.4, 4.5). The walnut stage has a skirt, a raised lip, and planks. The
+ * outline has eight sides: the corners are cut, as in `orchestra-latest.png`. The stage has no
+ * steps, as in `mockup.png` and `scene.png`. The world origin is the stage center on the top of
+ * the stage, and +z points to the audience.
  *
  * @param stageSide The stage side `S`, in meters.
  * @param podium The podium center of the layout, or `null` for a chamber group, which has no
  *   podium (design 4.2). The podium is 1.0 m behind the front edge, or further with a soloist
  *   (design 4.5, stage origin).
+ * @param parts The top and the edge of the venue.
  * @returns The mesh data. All vertices follow bone 0.
  */
-export function buildStage(stageSide: number, podium: Vec3 | null): MeshData {
+export function buildStage(
+  stageSide: number,
+  podium: Vec3 | null,
+  parts: StageParts = WALNUT_PARTS,
+): MeshData {
   const builder = new MeshBuilder();
-  addSlab(builder, stageSide);
-  addPlanks(builder, stageSide);
+  parts.addEdge(builder, stageSide);
+  parts.addTop(builder, stageSide);
   if (podium) {
     addPodium(builder, podium);
   }
