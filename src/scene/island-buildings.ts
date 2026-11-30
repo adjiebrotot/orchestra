@@ -50,6 +50,7 @@ export const BUILDING_COLORS = {
   clothCoral: [0.9, 0.2, 0.1],
   clothYellow: [0.95, 0.62, 0.05],
   pennant: [1.5, 0.16, 0.08],
+  crab: [0.7, 0.07, 0.03],
 } as const satisfies Readonly<Record<string, Rgb>>;
 
 /** The colors of the surfboards: turquoise, coral, yellow, and white with a blue stripe. */
@@ -906,10 +907,18 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
  * @param at The middle of its foot.
  * @param size The radius, in meters.
  * @param seed The seed.
+ * @param tones The lightest and the darkest linear base color of the rock. The default is the
+ *   gray rock of the point.
  */
-export function addRock(list: IslandFaces, at: Vec3, size: number, seed: number): void {
+export function addRock(
+  list: IslandFaces,
+  at: Vec3,
+  size: number,
+  seed: number,
+  tones: readonly [Rgb, Rgb] = [BUILDING_COLORS.rock, BUILDING_COLORS.rockDark],
+): void {
   const random = randomOf(seed);
-  const tone = mix(BUILDING_COLORS.rock, BUILDING_COLORS.rockDark, random() * 0.8);
+  const tone = mix(tones[0], tones[1], random() * 0.8);
   const squash = 0.55 + 0.3 * random();
   list.withSurface(ISLAND_SURFACES.rock, () =>
     addBall(
@@ -1275,6 +1284,36 @@ export function addStarfish(list: IslandFaces, at: Vec3, size: number, turn: num
     list.lit(middle, tip, notch, mix(BUILDING_COLORS.starfish, [1, 0.6, 0.3], 0.2));
   }
   list.cast = cast;
+}
+
+/**
+ * Adds a crab on the sand: a flat red shell, two claws in front of it, and three legs at each
+ * side.
+ *
+ * @param list The triangles.
+ * @param at The middle of the crab on the sand.
+ * @param turn The direction of its front on the ground, in radians.
+ */
+export function addCrab(list: IslandFaces, at: Vec3, turn: number): void {
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  const local = (along: number, y: number, across: number): Vec3 => [
+    at[0] + along * sin + across * cos,
+    at[1] + y,
+    at[2] + along * cos - across * sin,
+  ];
+  const shell = BUILDING_COLORS.crab;
+  const dark = mix(shell, [0, 0, 0], 0.35);
+  addBall(list, local(0, 0.04, 0), [0.055, 0.026, 0.042], shell, null, 0, false);
+  for (const side of [-1, 1]) {
+    addBall(list, local(0.06, 0.036, side * 0.045), [0.022, 0.014, 0.019], shell, null, 0, false);
+    addBar(list, local(0.02, 0.04, side * 0.04), local(0.06, 0.036, side * 0.045), 0.008, dark);
+    for (const along of [-0.026, 0, 0.026]) {
+      const knee = local(along * 1.3, 0.055, side * 0.085);
+      addBar(list, local(along, 0.04, side * 0.04), knee, 0.007, dark);
+      addBar(list, knee, local(along * 1.8, 0, side * 0.11), 0.006, dark);
+    }
+  }
 }
 
 /**
