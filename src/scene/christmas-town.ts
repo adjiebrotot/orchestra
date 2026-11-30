@@ -83,19 +83,20 @@ export const TOWN = {
    * `u`, its width as a part of its height, its number of tiers, and the sides of each tier.
    * `lights` holds the number of garlands of lights, the turns and the bulbs of each garland, and
    * the size of a bulb. `tips` holds the share of the branch tips of a tier with snow, and the
-   * share of the snow in the color of such a tip. `star` holds the outer radius of the star and
-   * the height of its middle above the top. The tree is of medium size, as in `town-target.webp`:
-   * its star stays below the top of the frame of the default view. It has no ornaments, so its
-   * strings of lights show as clear spirals.
+   * share of the snow in the color of such a tip. The top tier has no snow, because its tips are
+   * near the star. `star` holds the outer radius of the star and the height of its middle above
+   * the top. The tree is of medium size and wide, as in `town-target.webp`: its star stays below
+   * the top of the frame of the default view. It has no ornaments, so its strings of lights show
+   * as clear spirals.
    */
   tree: {
-    height: 0.5,
-    gap: 0.1,
-    radius: 0.38,
-    tiers: 7,
+    height: 0.47,
+    gap: 0.12,
+    radius: 0.48,
+    tiers: 6,
     sides: 14,
-    lights: { garlands: 2, turns: 3, count: 44, size: 0.2 },
-    tips: { share: 0.62, snow: 0.8 },
+    lights: { garlands: 3, turns: 2.5, count: 46, size: 0.26 },
+    tips: { share: 0.7, snow: 0.9 },
     star: { size: 0.42, lift: 0.3 },
   },
   /**
@@ -116,8 +117,8 @@ export const TOWN = {
   cottages: {
     back: 1.3,
     plans: [
-      { kind: 'stone', x: -2.25, width: 4.9, paint: 0, turn: 0.2, scale: 0.72, seed: 4102 },
-      { kind: 'log', x: 2.05, width: 4.5, paint: 3, turn: 0.1, scale: 0.86, seed: 4217 },
+      { kind: 'stone', x: -2.25, width: 4.9, paint: 0, turn: 0.2, scale: 0.7, seed: 4102 },
+      { kind: 'log', x: 2.05, width: 4.5, paint: 3, turn: 0.1, scale: 0.78, seed: 4217 },
     ],
   },
   /**
@@ -199,7 +200,7 @@ export const TOWN_COLORS = {
   pine: [0.018, 0.05, 0.032],
   pineDark: [0.01, 0.03, 0.022],
   bark: [0.05, 0.03, 0.02],
-  heroPine: [0.02, 0.075, 0.04],
+  heroPine: [0.03, 0.12, 0.05],
   iron: [0.018, 0.018, 0.022],
   lamp: [3.4, 1.7, 0.42],
   fairy: [4.4, 2.7, 1.05],
@@ -474,7 +475,9 @@ function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
         const dusted = random() < 0.25 ? mix(green, TOWN_COLORS.snow, 0.3) : green;
         // The snow lies on the tips of the branches: the outer ring of the tier.
         const tip =
-          step === rings && random() < tipShare ? mix(green, TOWN_COLORS.snow, tipSnow) : null;
+          step === rings && apex < tree.base + tree.height * 0.9 && random() < tipShare
+            ? mix(green, TOWN_COLORS.snow, tipSnow)
+            : null;
         list.lit(bake, previous[k]!, previous[j]!, next[j]!, tip ?? dusted);
         list.lit(bake, previous[k]!, next[j]!, next[k]!, tip ?? green);
       }
@@ -1486,7 +1489,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   buildingLights.userData['captureHidden'] = true;
   const top: Vec3 = [tree.x, tree.base + tree.height + TOWN.tree.star.lift, tree.z + 0.2];
   const flare = bulbPoints(
-    [{ at: top, color: [3.2, 2.2, 0.9], size: 4 * TOWN.tree.star.size, phase: 0 }],
+    [{ at: top, color: [3.2, 2.2, 0.9], size: 3 * TOWN.tree.star.size, phase: 0 }],
     FLARE_FRAGMENT,
     0.08,
   );
