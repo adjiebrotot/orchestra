@@ -17,8 +17,8 @@ import type { StageStyle, StageSurface } from './stage.ts';
 /**
  * The stage of the sunny island (design 4.5, venues): a deck on posts in the sand, of the
  * weathered wood of the pier and the huts of the lagoon. The top is wide boards with no finish.
- * The edge is the ends of the boards over a fascia beam, with posts that go into the sand and open
- * shade under the deck. The podium takes the color of the boards. The values are in meters.
+ * The edge is the ends of the boards over a skirt of two boards that goes down to the sand, with
+ * posts that go into the sand. The podium takes the color of the boards. The values are in meters.
  */
 export const DECK = {
   /**
@@ -34,8 +34,11 @@ export const DECK = {
   gap: 0.009,
   /** The thickness of the boards at the edge, and how far they stand out of the fascia beam. */
   nosing: [0.035, 0.03],
-  /** The height of the fascia beam below the boards. */
-  fascia: 0.13,
+  /**
+   * The height of the fascia below the boards: a skirt of two boards that goes down to the sand,
+   * as in `island-target.webp`.
+   */
+  fascia: 0.33,
   /**
    * A post: its side, the height of its head above the top, the height of the point of its cap
    * above the head, its depth below the floor, and the largest distance from one post to the next.
@@ -252,8 +255,8 @@ function addBoards(builder: MeshBuilder, side: number): void {
 
 /**
  * Adds the edge of the deck: the ends of the boards, which stand out of the fascia beam, the
- * beam, the posts, and the dark wall and the dark underside behind the beam. The space between
- * the beam and the sand stays open.
+ * beam, the posts, and the dark wall and the dark underside behind the beam. The beam is a skirt
+ * that ends a little above the floor, and the drift of the sand hides the space below it.
  *
  * @param builder The builder.
  * @param side The stage side `S`, in meters.
@@ -373,8 +376,8 @@ float deckOuter = 1.0 - smoothstep(0.2, ${DECK.sand[1].toFixed(2)}, deckEdge);
 deckSand = max(deckSand, boardLine(deckSide, 0.006) * deckOuter * smoothstep(0.35, 0.6, deckDrift)) * deckTop;
 vec3 deckBoards = mix(deckWood, ${glslVector(DECK_COLORS.sand)} * (0.86 + 0.28 * deckGrains), deckSand);
 
-// The frame. The fascia beam has the grain of a plank along its length, and the boards shade its
-// top. A post has the fibers of a post of the pier along its height, and sand on its foot. The
+// The frame. The fascia has the grain of a plank along its length, a dark joint between its two
+// boards, and the shade of the boards at its top. A post has the fibers of a post of the pier along its height, and sand on its foot. The
 // shade under the deck is a little lighter near the sand.
 vec2 deckOut = vec2(-deckNormal.z, deckNormal.x);
 vec2 deckFace = vec2(dot(vStagePosition.xz, deckOut / max(length(deckOut), 1e-3)), vStagePosition.y);
@@ -382,6 +385,7 @@ float deckRun = deckFace.x;
 float deckDown = ${(-DECK.nosing[0]).toFixed(3)} - vStagePosition.y;
 vec3 deckBeamColor = diffuseColor.rgb * plankTone(deckFace);
 deckBeamColor *= mix(0.45, 1.0, smoothstep(0.0, 0.04, deckDown));
+deckBeamColor *= 1.0 - 0.7 * boardLine(deckDown - ${(DECK.fascia / 2).toFixed(3)}, 0.006);
 vec3 deckPostColor = diffuseColor.rgb * postTone(deckFace);
 float deckFoot = 1.0 - smoothstep(${FLOOR} + 0.05, ${FLOOR} + 0.19, vStagePosition.y + 0.06 * (woodNoise(vec2(deckRun * 26.0, vStagePosition.y * 9.0)) - 0.5));
 deckPostColor = mix(deckPostColor, ${glslVector(DECK_COLORS.sand)}, 0.75 * deckFoot);
