@@ -74,8 +74,9 @@ import type { QualityTier } from './quality.ts';
  * with their lit windows, as in a winter village of a fairy tale. A church with a copper spire
  * rises behind it, and a great lit Christmas tree stands behind the
  * orchestra. Wooden stalls with warm light stand at the sides, lamp posts with strings of colored
- * bulbs and paper lanterns frame the stage, and snow falls. The values are in meters, unless a
- * comment gives parts of the town unit `u`, the stage side with a minimum ({@link townUnit}).
+ * bulbs and paper lanterns frame the stage, and snow falls. Hills with a forest and far cottages
+ * lie around the town, under the moon. The values are in meters, unless a comment gives parts of
+ * the town unit `u`, the stage side with a minimum ({@link townUnit}).
  */
 export const TOWN = {
   /** The smallest town unit, in meters, so that a small stage still stands in a wide square. */
