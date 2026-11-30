@@ -37,6 +37,11 @@ export const ISLAND_LAND = {
    * flat foot, the water runs far up the sand and back.
    */
   beach: { top: 0.08, run: 2.1, flat: [0.4, 1.6] },
+  /**
+   * The sand that the wind piles against the rock shelf of the stage: its largest height at the
+   * rock, and the distance from the rock at which it ends, in meters.
+   */
+  drift: { height: 0.27, reach: 1.5 },
   /** The slope of the sand under the water, and its largest depth, in meters. */
   seabed: { slope: 0.32, depth: 3.5 },
   /** The radius of the sea from the shore, in meters: it reaches the horizon. */
@@ -263,9 +268,14 @@ export function groundAt(plan: Omit<IslandPlan, 'shore'>, x: number, z: number):
   const dunes = smoothstepBetween(6, 18, inland);
   y += dunes * (0.55 + 0.45 * noise) * 1.1;
   // The ground around the stage is flat at the floor, and it joins the beach over a few meters.
-  const near = smoothstepBetween(0.35, 3.2, stageDistance(plan.half, x, z));
+  const foot = stageDistance(plan.half, x, z);
+  const near = smoothstepBetween(0.35, 3.2, foot);
   y = plan.floor + (y - plan.floor) * near;
-  const clear = stageDistance(plan.half, x, z) - plan.unit * 0.75;
+  // The sand lies in a drift against the rock shelf of the stage, higher at some places.
+  const { drift } = ISLAND_LAND;
+  const pile = 0.35 + 0.65 * (0.5 + 0.5 * duneNoise(x * 2.3 + 7, z * 2.3));
+  y += drift.height * pile * (1 - smoothstepBetween(0, drift.reach, foot));
+  const clear = foot - plan.unit * 0.75;
   // A wide path of sand stays open in front of the stage, along the boardwalk.
   const path = Math.abs(x) - 2.2 - 0.1 * Math.max(0, z - plan.half);
   const grass = smoothstepBetween(5, 9, Math.min(inland, clear * 2, path * 2 + 5) + noise * 3);
