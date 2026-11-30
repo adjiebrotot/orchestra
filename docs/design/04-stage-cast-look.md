@@ -1722,10 +1722,10 @@ limits. `shots/frame.ts` holds the frame.
   than the image. This product choice wins over the image. The wide shots of 5.6 look at the same
   target, and Free mode turns around it (2.5).
 - A venue can change the default view of Free mode (`VenueView` of `VenueLook`). The Christmas
-  town uses `TOWN_VIEW`: a camera 14° lower and 1.12 times farther, and a target 1.9 m higher.
-  The top of the frame is then the horizon at about the height of the ridges of the cottages, so
-  the cottages and their snowy roofs fill the frame above and beside the stage. The change fades
-  out with the portrait rule, because a portrait view already shows the cottages. The shots of
+  town uses `TOWN_VIEW`: a lower and farther camera with a higher target. The top of the frame is
+  then the horizon. The frame holds the great tree nearly to its top, the cottages around the
+  square, and the hills with the forest and the far cottages behind them. The change fades out
+  with the portrait rule, because a portrait view already shows the cottages. The shots of
   Cinematic mode do not change.
 - The sunny island uses `ISLAND_VIEW`: a lower and farther camera with a higher target. The
   horizon is then in the top sixth of the frame, so the sea and the far volcano show above the
