@@ -951,7 +951,7 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
   );
 
   // The house of the keeper, on a base of stone that goes down into the rocks of the point.
-  const house: Vec3 = [at[0] + 1.6, at[1] - 0.15, at[2] + 0.5];
+  const house: Vec3 = [at[0] + 2.2, at[1] - 0.15, at[2] + 0.8];
   const turn = 0.5;
   list.withSurface(ISLAND_SURFACES.rock, () =>
     addBox(

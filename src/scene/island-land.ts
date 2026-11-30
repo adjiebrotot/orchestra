@@ -23,7 +23,7 @@ export const ISLAND_LAND = {
    * The rocky point of the lighthouse at the back left: its distance past the left edge and past
    * the back edge of the stage, and its radius, as parts of `u`.
    */
-  point: { x: 1.0, z: 1.85, radius: 0.42 },
+  point: { x: 0.85, z: 1.85, radius: 0.42 },
   /**
    * The spit of sand that joins the point to the beach: the distance of its root past the left
    * edge and past the back edge of the stage, and its half width, as parts of `u`.
