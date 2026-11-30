@@ -1968,10 +1968,13 @@ limits. `shots/frame.ts` holds the frame.
   target 0.5 m higher. The players are in the middle of the frame, and the tree, the cottages,
   and the market stalls frame them. The change fades out with the portrait rule, because a
   portrait view already shows the cottages. The shots of Cinematic mode do not change.
-- The sunny island uses `ISLAND_VIEW`: a camera 15° lower than the plain view, at the same
-  distance, with a target 0.2 m higher. The players are in the middle of the frame, and the
-  horizon is at its top, so the lagoon, the boats, the lighthouse, and the pier show behind
-  the stage. A portrait view shows the boardwalk and the lagoon behind the stage.
+- The sunny island uses `ISLAND_VIEW`: a low camera above the boardwalk, at the same distance,
+  with a higher target. The view follows `island-target.webp`. The horizon is at a quarter of
+  the frame, so the sky, the far island, the boats, the house, and the pier show behind the
+  players. The plants beside the boardwalk frame the stage. A portrait view shows the boardwalk
+  and the lagoon behind the stage.
+- The orbit of Free mode goes down to the default view of a venue when that view is lower than
+  the lower limit of the elevation (`lowestElevation()`).
 - Reason: the earlier views stood up to 1.2 times farther with a target 2.6 m higher. The user
   found the players too small and too low in the frame.
 - The far plane follows the distance to the target (`farPlane()`). A venue can keep a smallest

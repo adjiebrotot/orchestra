@@ -86,11 +86,12 @@ export interface VenueLook {
 export const TOWN_VIEW: VenueView = { lower: 8 * MathUtils.DEG2RAD, zoom: 1, lift: 0.5 };
 
 /**
- * The default view of the sunny island (design 4.5, camera): 15° lower than the plain view, at the
- * same distance, with a target 0.2 m higher. The players are in the middle of the frame, and the
- * horizon is at its top, so the lagoon, the boats, the lighthouse, and the pier show behind them.
+ * The default view of the sunny island (design 4.5, camera): 22° lower than the plain view, at the
+ * same distance, with a target 1.15 m higher. This low view follows `island-target.webp`: the
+ * horizon is at a quarter of the frame, so the sky, the far island, the boats, the house, and the
+ * pier show behind the players, and the plants beside the boardwalk frame the stage.
  */
-export const ISLAND_VIEW: VenueView = { lower: 15 * MathUtils.DEG2RAD, zoom: 1, lift: 0.2 };
+export const ISLAND_VIEW: VenueView = { lower: 22.5 * MathUtils.DEG2RAD, zoom: 1, lift: 0.75 };
 
 /**
  * The look values of the Nordic Christmas plaza at night (design 4.5): warm golden stage and

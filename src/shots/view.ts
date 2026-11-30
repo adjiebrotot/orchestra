@@ -247,6 +247,18 @@ export interface VenueView {
 export const PLAIN_VIEW: VenueView = { lower: 0, zoom: 1, lift: 0 };
 
 /**
+ * Gives the lowest elevation of the orbit of Free mode in a venue (design 4.5, camera): the lower
+ * limit of {@link ELEVATION_LIMITS}, or the elevation of the default view of the venue when that
+ * view is lower. Thus the controls keep a default view that is lower than the limit.
+ *
+ * @param venue The change of the view for the venue.
+ * @returns The elevation, in radians.
+ */
+export function lowestElevation(venue: VenueView): number {
+  return Math.min(ELEVATION_LIMITS[0], DEFAULT_ELEVATION - venue.lower);
+}
+
+/**
  * Calculates the default view (design 4.5, camera): the camera of view 01 of `scene.png`, after
  * the landscape rule and the portrait rule.
  *

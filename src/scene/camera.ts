@@ -24,6 +24,7 @@ import {
   PLAIN_VIEW,
   defaultView,
   farPlane,
+  lowestElevation,
   orbitMinDistance,
 } from '../shots/view.ts';
 import type { VenueView } from '../shots/view.ts';
@@ -264,7 +265,7 @@ export class StageCamera {
     controls.enableDamping = !reducedMotion;
     // The polar angle of three.js counts from the vertical, so it is 90° less the elevation.
     controls.minPolarAngle = Math.PI / 2 - ELEVATION_LIMITS[1];
-    controls.maxPolarAngle = Math.PI / 2 - ELEVATION_LIMITS[0];
+    controls.maxPolarAngle = Math.PI / 2 - lowestElevation(venueView);
     controls.minDistance = MIN_DISTANCE;
     controls.addEventListener('start', () => {
       this.#moved = true;
