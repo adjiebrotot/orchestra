@@ -406,9 +406,9 @@ export function addBush(
       surface: ISLAND_SURFACES.blade,
       foot: at,
       around: (k / count) * Math.PI * 2 + random() * 0.5,
-      rise: 0.45 + random() * 0.95,
+      rise: 0.6 + random() * 0.8,
       length,
-      droop: 0.55 + 0.25 * random(),
+      droop: 0.38 + 0.25 * random(),
       steps: 3,
       halfWidth: () => length * 0.13,
       hang: 0.35,
@@ -419,9 +419,11 @@ export function addBush(
   const flowerRandom = randomOf(seed + 5);
   const tint = FLOWER_COLORS[Math.floor(flowerRandom() * FLOWER_COLORS.length)]!;
   for (let k = 0; k < flowers; k++) {
+    // A flower stands among the upper leaves: at a point of a leaf that stands up.
     const a = flowerRandom() * Math.PI * 2;
-    const r = size * (0.25 + 0.45 * flowerRandom());
-    const y = at[1] + size * (0.55 + 0.35 * flowerRandom()) * (1 - (r / size) * 0.5);
+    const s = 0.55 + 0.25 * flowerRandom();
+    const r = size * s * 0.42;
+    const y = at[1] + size * (s * 0.9 - 0.4 * s * s) + 0.03;
     addFlower(list, [at[0] + Math.sin(a) * r, y, at[2] + Math.cos(a) * r], size * 0.11, tint);
   }
 }
