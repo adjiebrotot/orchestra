@@ -406,7 +406,7 @@ const CPU_WINDOW_SEC = 5;
 const CPU_WAIT_SEC = 300;
 
 /** The flags of `pnpm frame` that take a value, such as `--demo=<id>`. */
-const VALUE_FLAGS = new Set(['demo', 'scale', 'max-cpu', 'wait', 'keep']);
+const VALUE_FLAGS = new Set(['demo', 'scene', 'scale', 'max-cpu', 'wait', 'keep']);
 
 /** The flags of `pnpm frame` that take no value, such as `--headed`. */
 const SWITCH_FLAGS = new Set(['headed', 'free', 'no-metal', 'gpu-only']);
@@ -415,6 +415,8 @@ const SWITCH_FLAGS = new Set(['headed', 'free', 'no-metal', 'gpu-only']);
 interface FrameOptions {
   /** The demo id, or `perf-60`, the file of the frame target. */
   readonly demo: string;
+  /** The venue id, such as `sunny-island`, or `undefined` for the venue of the app. */
+  readonly scene: string | undefined;
   /** The device pixels for each CSS pixel. */
   readonly scale: number;
   /** True to show the browser windows. */
@@ -483,6 +485,7 @@ export function frameOptions(flags: readonly string[], xctraceFound: boolean): F
   };
   return {
     demo: values.get('demo') ?? 'perf-60',
+    scene: values.get('scene'),
     scale: positive('scale', 2),
     headed: switches.has('headed'),
     free: switches.has('free'),
@@ -686,7 +689,8 @@ async function playDemo(browser: Browser, base: string, options: FrameOptions): 
     }
   });
   page.on('pageerror', (error) => count(`page error: ${error.message}`));
-  await page.goto(`${base}#demo=${options.demo}`);
+  const venue = options.scene ? `&scene=${options.scene}` : '';
+  await page.goto(`${base}#demo=${options.demo}${venue}`);
   await page.waitForSelector(`canvas[data-demo="${options.demo}"]`, { timeout: 60_000 });
   await page.waitForSelector(SAMPLES_READY, { timeout: 120_000 });
   if (!options.free) {
@@ -1252,6 +1256,8 @@ interface RunRecord {
   readonly dirty: boolean;
   /** The demo of the run. */
   readonly demo: string;
+  /** The venue of the run, or `null` for the venue of the app. */
+  readonly scene: string | null;
   /** The device pixels for each CSS pixel. */
   readonly scale: number;
   /** The width and the height of the drawing buffer of the stage, in pixels. */
@@ -1416,7 +1422,10 @@ async function main(): Promise<void> {
     const { info } = capped ?? uncapped;
     const view = options.free ? 'Free' : info.camera;
     const size = `1440 × 900 at the device scale ${options.scale}`;
-    console.log(`Frame measure of ${options.demo} (${info.players} players), ${view}, ${size}`);
+    const venue = options.scene ? ` in ${options.scene}` : '';
+    console.log(
+      `Frame measure of ${options.demo}${venue} (${info.players} players), ${view}, ${size}`,
+    );
     console.log(`${info.browser}, ${uncapped.probe.renderer}`);
     console.log(`Drawing buffer of the stage: ${uncapped.canvas.join(' × ')} pixels.`);
     if (cpu === null) {
@@ -1479,6 +1488,7 @@ async function main(): Promise<void> {
       const record: RunRecord = {
         ...treeState(root),
         demo: options.demo,
+        scene: options.scene ?? null,
         scale: options.scale,
         canvas: uncapped.canvas,
         songs: {
