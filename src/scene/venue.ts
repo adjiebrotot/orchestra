@@ -265,13 +265,21 @@ export const ISLAND_DAYLIGHT = {
 } as const satisfies DaylightValues;
 
 /**
+ * The smallest far plane of the camera of the Christmas town, in meters (design 4.5, camera): past
+ * the hills, the forest, and the far cottages around the town. With the far plane of the hall, the
+ * parts past it had one depth, and a far cottage showed its back walls through its front.
+ */
+export const TOWN_FAR = 220;
+
+/**
  * Gives the values of a venue at night, at call time: the bloom of the concert hall, a far plane
  * that follows the distance to the target alone, and the full vignette.
  *
+ * @param far The smallest far plane of the venue, in meters, or 0 for none.
  * @returns The values.
  */
-function nightValues(): DaylightValues {
-  return { bloomThreshold: POST_LOOK.bloomThreshold, far: 0, vignette: 1 };
+function nightValues(far = 0): DaylightValues {
+  return { bloomThreshold: POST_LOOK.bloomThreshold, far, vignette: 1 };
 }
 
 /** The look values, the default view, and the daylight values of each venue other than the hall. */
@@ -354,6 +362,6 @@ export function venueLookOf(scene: SceneId): VenueLook {
       intensity: ENVIRONMENT.intensity,
     },
     view,
-    ...(daylight ?? nightValues()),
+    ...(daylight ?? nightValues(scene === 'christmas-town' ? TOWN_FAR : 0)),
   };
 }
