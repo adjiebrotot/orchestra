@@ -84,6 +84,9 @@ uniform float uHalfSide;
 uniform float uCornerCut;
 uniform sampler2D uStageBake;
 uniform float uStageBlur;
+// The share of the key light that reaches the point, after the lights: its shadow map and the
+// bake of the static props. It is 1 on a material with no shadow map.
+float stageKeyShare = 1.0;
 
 // The bake of the static props at a point of the stage (scene/stage-bake.ts): a bilinear mean of
 // the four nearest texels that hold the surface of the point. A texel holds the highest surface
@@ -296,13 +299,14 @@ diffuseColor.rgb *= 1.0 + uGrain * grain;
 
 /** The shadow of the key light in the light chunk of three.js r186. */
 const KEY_SHADOW =
-  /(directLight\.color \*= \( directLight\.visible && receiveShadow \) \? )(getShadow\( spotShadowMap\[ i \][^;]*\)) : 1\.0;/;
+  /directLight\.color \*= (\( directLight\.visible && receiveShadow \) \? )(getShadow\( spotShadowMap\[ i \][^;]*\)) : 1\.0;/;
 
 /**
  * Adds the bake of the static props (`scene/stage-bake.ts`) to the lights of the stage shader,
  * after {@link addLightPool}: the key light takes the smaller of its shadow map (the players) and
- * R (the props), and the other spotlights take G, the open sky of the props. The side lights cast
- * no shadow, so the floor keeps the shadows of the key light alone. three.js
+ * R (the props), and the other spotlights take G, the open sky of the props. The share of the key
+ * light goes into `stageKeyShare`, which the GLSL of a surface can read after the lights. The
+ * side lights cast no shadow, so the floor keeps the shadows of the key light alone. three.js
  * puts the spotlights with a shadow first, in the order of the scene, so the key light, the first
  * light of `createLights()`, is spotlight 0.
  *
@@ -316,12 +320,12 @@ function addBakeToLights(fragmentShader: string): string {
     throw new Error('The light chunk of three.js changed. Update addBakeToLights().');
   }
   return fragmentShader
-    .replace(KEY_SHADOW, (_, head: string, shadow: string) => {
+    .replace(KEY_SHADOW, (_, lit: string, shadow: string) => {
       const wide = shadow.replace(
         'spotLightShadow.shadowRadius',
         'spotLightShadow.shadowRadius * uStageBlur',
       );
-      return `#if ( UNROLLED_LOOP_INDEX == 0 )\n\t\t${head}min( ${wide}, stageBake.r ) : stageBake.r;\n\t\t#endif`;
+      return `#if ( UNROLLED_LOOP_INDEX == 0 )\n\t\tstageKeyShare = ${lit}min( ${wide}, stageBake.r ) : stageBake.r;\n\t\tdirectLight.color *= stageKeyShare;\n\t\t#endif`;
     })
     .replace(
       'directLight.color *= lightPool;',
@@ -397,7 +401,8 @@ type SurfaceUniforms = Record<string, { value: number | Vector3 }>;
  * The surface of a stage (design 4.5, materials): the finish of its material and the GLSL that it
  * adds to the standard shader. Each part of the GLSL can read `vStagePosition` and `vStageNormal`
  * (the place and the normal in the world), `uHalfSide` and `uCornerCut` (the outline), and
- * `stageBake` (the bake of the props). The stage material adds the pool of the stage lights, the
+ * `stageBake` (the bake of the props). After the lights, it can read `stageKeyShare` (the share
+ * of the key light that reaches the point). The stage material adds the pool of the stage lights, the
  * rim lights, the bake, and the shadows to each surface. One surface draws all of the stage
  * mesh, so it tells its parts apart by their place, as the walnut surface tells a plank from the
  * skirt.
@@ -428,7 +433,10 @@ export interface StageSurface {
   readonly emissive: string;
   /** The GLSL after the values of the material: it changes `material`, such as its clear layer. */
   readonly material: string;
-  /** The GLSL after the lights: it changes `reflectedLight`, such as the gloss of the lights. */
+  /**
+   * The GLSL after the lights and the rim lights: it changes `reflectedLight`, such as the gloss
+   * of the lights.
+   */
   readonly gloss: string;
 }
 
@@ -506,9 +514,6 @@ export function createStageMaterial(
   });
   material.onBeforeCompile = (shader) => {
     addLightPool(shader, pool, 'stage');
-    if (rim) {
-      addRimLight(shader, rim, 'stage');
-    }
     Object.assign(shader.uniforms, surface.uniforms(stageSide));
     shader.uniforms['uHalfSide'] = { value: stageSide / 2 };
     shader.uniforms['uCornerCut'] = { value: STAGE_CORNER_CUT * stageSide };
@@ -547,6 +552,11 @@ export function createStageMaterial(
         '#include <lights_fragment_end>',
         `#include <lights_fragment_end>\n${BAKE_SKY_GLSL}\n${surface.gloss}`,
       );
+    // The rim lights go in after the GLSL of the surface, so that they stand before it in the
+    // shader, and the surface can change their light.
+    if (rim) {
+      addRimLight(shader, rim, 'stage');
+    }
     shader.fragmentShader = addBakeToLights(shader.fragmentShader).replace(
       '#include <shadowmap_pars_fragment>',
       shadowChunkWithSamples(STAGE_SHADOW.samples),

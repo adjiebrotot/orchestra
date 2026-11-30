@@ -1407,7 +1407,9 @@ the stage mesh (`StageParts` of `models/stage.ts`) and its surface (`StageSurfac
   standard shader: the color, the roughness, the baked light, the values of the material, and
   the gloss. `createStageMaterial()` adds the pool of the stage lights, the rim lights, the bake
   of the props, and the shadows to each surface. One surface draws the whole stage mesh, so it
-  tells its parts apart by their place, their normal, or a color of their own.
+  tells its parts apart by their place, their normal, or a color of their own. The GLSL of the
+  gloss runs after the stage lights and the rim lights. There it can read the share of the key
+  light that reaches the point (`stageKeyShare`), and it can change all of the light.
 - **Use.** A venue exports its style from its module, and `StageScene.prepareSteps()` gives it to
   `createStage()`. A venue with no style has the walnut stage (`WALNUT_STAGE`): the hall and the
   plaza. The town has a timber stage of weathered boards, and the island has a deck of bleached
