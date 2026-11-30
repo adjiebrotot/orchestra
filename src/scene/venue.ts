@@ -79,20 +79,18 @@ export interface VenueLook {
 }
 
 /**
- * The default view of the Christmas town (design 4.5, camera): 15° lower and 1.2 times farther
- * than the plain view, with a target 2.6 m higher. The top of the frame is then the horizon. The
- * frame holds the great tree nearly to its top, the cottages around the square, and the hills with
- * the forest and the far cottages behind them, and little empty sky shows.
+ * The default view of the Christmas town (design 4.5, camera): 8° lower than the plain view, at
+ * the same distance, with a target 0.5 m higher. The players are in the middle of the frame, and
+ * the great tree, the cottages, and the market stalls frame them.
  */
-export const TOWN_VIEW: VenueView = { lower: 15 * MathUtils.DEG2RAD, zoom: 1.2, lift: 2.6 };
+export const TOWN_VIEW: VenueView = { lower: 8 * MathUtils.DEG2RAD, zoom: 1, lift: 0.5 };
 
 /**
- * The default view of the sunny island (design 4.5, camera): 19° lower and 1.12 times farther than
- * the plain view, with a target 2.6 m higher. The horizon is then in the top sixth of the frame,
- * so the sea and the far volcano show above the stage, and the lighthouse, the pier with its huts,
- * and the palms frame it.
+ * The default view of the sunny island (design 4.5, camera): 15° lower than the plain view, at the
+ * same distance, with a target 0.2 m higher. The players are in the middle of the frame, and the
+ * horizon is at its top, so the lagoon, the boats, the lighthouse, and the pier show behind them.
  */
-export const ISLAND_VIEW: VenueView = { lower: 19 * MathUtils.DEG2RAD, zoom: 1.12, lift: 2.6 };
+export const ISLAND_VIEW: VenueView = { lower: 15 * MathUtils.DEG2RAD, zoom: 1, lift: 0.2 };
 
 /**
  * The look values of the Nordic Christmas plaza at night (design 4.5): warm golden stage and
