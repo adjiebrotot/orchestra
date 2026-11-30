@@ -1663,7 +1663,8 @@ stay intact.
     foam. The water runs up the flat foot of the beach and back (`swash`), with a lace of foam
     at its thin edge. Foam rings each post and rock in the water, from the contact shade of the
     shadow map. The reflection of the sky is weak over the shallows, so that the bed shows.
-    Shadows of clouds and bright lanes of wind drift over the open sea.
+    Shadows of clouds and bright lanes of wind drift over the open sea, and small sparkles of
+    sun light flash on the lagoon.
   - **Leaves.** A frond of a palm, a leaf of a bush, and a banana leaf are strips of a few
     triangles with a `uv`. The shader cuts the leaflets, the outline, and the tears of a leaf
     from its strip (`frondCover()`, `bladeCover()`, `bananaCover()`). The shadow map uses the
