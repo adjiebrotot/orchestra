@@ -1625,9 +1625,12 @@ stay intact.
     cottages are in the mesh of the buildings, so the cutaway drops each one between a far camera
     and the stage.
   - **Snow.** The shader of the ground (`GROUND_FRAGMENT`) draws the cobblestones and the snow.
+    The stones are pale and warm, with tones near each other and joints that are not dark, and
+    the patches of snow have soft edges. Thus the ground is a calm surface at the distance of the
+    default view. Dark stones with dark joints were a busy grid in front of the stage.
     The snow is whole past the square and on the hills. A patch of snow has a thickness: its edge
     toward the moon is light, and its other edge puts the stones in shade. The snow lies in soft
-    drifts, and it glitters near the camera.
+    drifts, and a few crystals glitter near the camera.
   - **Snowfall.** A field of GPU points draws the falling snow (`SNOW_VERTEX`, `SNOW_COUNTS`,
     `TOWN.snow` of `scene/christmas-town.ts`). The flakes are few, large, soft, and slow, because
     a dense fall of small flakes put bright points over all of the frame. A far flake of less

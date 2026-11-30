@@ -464,8 +464,9 @@ export function addFarCottage(
   return at(cu, top, 0);
 }
 
-// The ground of the town: cobblestones in rows with a half offset and snow in their gaps, and
-// patches of snow, more toward the edges of the square and less on its trodden middle. Past the
+// The ground of the town: pale cobblestones in rows with a half offset and snow in their gaps, and
+// patches of snow with soft edges, more toward the edges of the square and less on its trodden
+// middle. Past the
 // square, and on the hills, the snow is whole. A patch of snow has a thickness: its edge toward the
 // moon is light, and its other edge puts the stones in shade. The snow lies in soft drifts, which
 // are lighter on the side of the moon. Far from the camera, the stones fade to their mean, so they
@@ -500,8 +501,8 @@ float noise(vec2 p) {
 
 // The share of the snow at a place, from 0 on bare stones to 1 in a patch.
 float snowCover(vec2 p, float bias) {
-  float n = noise(p * 0.35) * 0.55 + noise(p * 1.3) * 0.3 + noise(p * 5.0) * 0.15;
-  return smoothstep(0.44, 0.62, n + bias);
+  float n = noise(p * 0.35) * 0.6 + noise(p * 1.3) * 0.34 + noise(p * 5.0) * 0.06;
+  return smoothstep(0.4, 0.64, n + bias);
 }
 
 void main() {
@@ -517,13 +518,15 @@ void main() {
   float stone = 1.0 - smoothstep(-aa, aa, dist);
   float fine = clamp(1.6 - fwidth(q.x) * 3.0, 0.0, 1.0);
   float tone = hash2(id + vec2(row * 7.0, 3.0));
-  vec3 rock = mix(vec3(0.16, 0.15, 0.145), vec3(0.3, 0.26, 0.22), tone) * (0.85 + 0.3 * hash2(id * 1.7 + 11.0));
+  // The stones are pale and warm, with tones near each other and joints that are not dark, so that
+  // the ground is a calm surface at the distance of the default view.
+  vec3 rock = mix(vec3(0.27, 0.235, 0.21), vec3(0.35, 0.3, 0.26), tone) * (0.94 + 0.12 * hash2(id * 1.7 + 11.0));
   // A stone is lighter in its middle, as its round top catches the light.
-  rock *= 0.8 + 0.35 * (1.0 - smoothstep(0.0, 0.45, length(f)));
-  vec3 gap = vec3(0.05, 0.05, 0.06);
-  vec3 stones = mix(vec3(0.17, 0.155, 0.14), mix(gap, rock, stone), fine);
+  rock *= 0.92 + 0.14 * (1.0 - smoothstep(0.0, 0.45, length(f)));
+  vec3 gap = vec3(0.17, 0.15, 0.145);
+  vec3 stones = mix(vec3(0.28, 0.245, 0.22), mix(gap, rock, stone), fine);
   float rim = max(abs(p.x), abs(p.y)) - uHalf;
-  float bias = clamp(rim * 0.035, -0.16, 0.3);
+  float bias = clamp(rim * 0.04 + 0.1, -0.04, 0.34);
   // Past the square, and on the hills, the snow is whole.
   bias += 0.7 * smoothstep(5.0, 9.0, rim) + 2.0 * smoothstep(0.0, 0.25, vWorld.y - uFloor);
   float cover = snowCover(p, bias);
@@ -534,16 +537,16 @@ void main() {
   // The drifts: the height of the snow rises and falls, and a slope toward the moon is lighter.
   vec2 d = p * 0.3 + 3.0;
   float slope = noise(d + toMoon * 0.15) - noise(d) + 0.2 * (noise(d * 4.1 + toMoon * 0.3) - noise(d * 4.1));
-  float drift = clamp(1.0 + 1.5 * slope, 0.8, 1.2);
+  float drift = clamp(1.0 + 1.5 * slope, 0.9, 1.12);
   vec3 snow = vec3(0.7, 0.72, 0.82) * mix(1.0, drift, cover) * (1.0 + 0.3 * clamp(edge * -1.0, 0.0, 1.0));
   // A dust of snow stays in the joints, and on the stones near a patch.
-  stones = mix(stones, snow * 0.8, (1.0 - stone) * 0.35 * fine + cover * 0.25);
-  stones *= 1.0 - 0.55 * clamp(edge, 0.0, 1.0);
+  stones = mix(stones, snow * 0.8, (1.0 - stone) * 0.5 * fine + cover * 0.25);
+  stones *= 1.0 - 0.25 * clamp(edge, 0.0, 1.0);
   vec3 color = vColor * mix(stones, snow, cover * cover * (3.0 - 2.0 * cover));
   vec3 grid = vWorld * vec3(14.0, 4.0, 14.0);
   vec3 cell = floor(grid);
   float seed = hash(cell);
-  if (seed > 0.93 && near > 0.0 && cover > 0.5) {
+  if (seed > 0.965 && near > 0.0 && cover > 0.5) {
     vec3 spot = cell + 0.5 + (vec3(hash(cell + 2.3), 0.0, hash(cell + 4.1)) - 0.5) * 0.7;
     vec2 off = (grid - spot).xz;
     float dot1 = smoothstep(0.12, 0.0, length(off));
@@ -551,7 +554,7 @@ void main() {
     vec3 facet = normalize(vec3(hash(cell + 7.0) - 0.5, 0.9, hash(cell + 9.0) - 0.5));
     float flash = pow(max(0.0, sin(dot(view, facet) * 60.0 + seed * 400.0 + uTime * 0.6)), 24.0);
     float lit = clamp(dot(vColor, vec3(0.3, 0.6, 0.1)) * 3.0, 0.0, 1.0);
-    color += vec3(2.6, 2.7, 3.0) * dot1 * flash * near * (0.25 + 0.75 * lit);
+    color += vec3(1.7, 1.6, 1.5) * dot1 * flash * near * (0.25 + 0.75 * lit);
   }
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
