@@ -5,8 +5,6 @@ import {
   BufferGeometry,
   DoubleSide,
   Group,
-  LineBasicMaterial,
-  LineSegments,
   Mesh,
   NormalBlending,
   Points,
@@ -82,7 +80,7 @@ export { TOWN_STAGE } from './christmas-town-stage.ts';
  * with a Christmas market. Cottages of one floor under big roofs with thick snow line the square
  * with their lit windows, as in a winter village of a fairy tale. A church with a copper spire
  * rises behind it, and a great lit Christmas tree stands behind the orchestra. Wooden stalls with
- * warm light stand at the sides, lamp posts with strings of warm bulbs frame the stage, a few
+ * warm light stand at the sides, a black lamp post stands at each side of the stage, a few
  * paper lanterns line the path in front of it, and snow falls. Hills with a forest and far
  * cottages lie around the town, under the moon. The values are in meters, unless a comment gives
  * parts of the town unit `u`, the stage side with a minimum ({@link townUnit}).
@@ -141,17 +139,13 @@ export const TOWN = {
   /** The market stalls: their number at each side, and the distance of their front from the stage edge. */
   stalls: { count: 3, gap: 2.0, space: 0.7 },
   /**
-   * The lamp posts: their height, their distance from the stage edge, the half side of a post,
-   * and the half side of the glass of a lantern head. The head is large for its post, with a
-   * thick cap of snow, so that a lamp is a chunky form.
+   * The lamp posts, one at each side of the stage, as in `town-target.webp`: the height of the top
+   * of the glass, the distance of a post from the stage edge, its z as a part of the stage side,
+   * the half side of the top of the glass, and the number of sides of the turned post. A post is
+   * a black Victorian lamp post: a turned foot, a slim shaft, and a lantern head whose glass is
+   * narrow at its foot, under a roof with a finial.
    */
-  lanterns: { height: 2.7, gap: 1.25, post: 0.07, glass: 0.2 },
-  /**
-   * The strings between two lamp posts: the number of bulbs of each string, its sag, and the size
-   * of a bulb. All bulbs of the town have one warm color ({@link TOWN_COLORS}.fairy), because
-   * bulbs in four colors made many small points that drew the eye from the players.
-   */
-  string: { bulbs: 9, sag: 0.55, size: 0.26 },
+  lanterns: { height: 3.05, gap: 0.7, z: -0.04, glass: 0.21, sides: 8 },
   /**
    * The path in front of the stage toward the audience, with a row of a few paper lanterns at
    * each side: its width, its length as a part of `u`, the distance of its first lanterns from the
@@ -624,123 +618,88 @@ interface Lantern {
 }
 
 /**
- * Places the lamp posts around the stage: at the four corners and at the middle of each side,
- * with no post behind the middle of the stage, in front of the great tree. The two lists run
- * from the front to the back, one for each side, so that a string hangs between two neighbors.
+ * Places the two lamp posts: one at each side of the stage, at the middle of its depth.
  *
  * @param stageSide The stage side `S`, in meters.
- * @returns The posts of the left side and of the right side.
+ * @returns The posts.
  */
-function placeLanterns(stageSide: number): [Lantern[], Lantern[]] {
-  const c = stageSide / 2 + TOWN.lanterns.gap;
-  const post = (x: number, z: number): Lantern => ({
-    x,
-    z,
+function placeLanterns(stageSide: number): Lantern[] {
+  const { gap, z, height } = TOWN.lanterns;
+  return [-1, 1].map((sign) => ({
+    x: sign * (stageSide / 2 + gap),
+    z: z * stageSide,
     base: FLOOR_Y,
-    top: FLOOR_Y + TOWN.lanterns.height,
-  });
-  return [
-    [post(-c, c * 0.9), post(-c, 0), post(-c, -c)],
-    [post(c, c * 0.9), post(c, 0), post(c, -c)],
-  ];
+    top: FLOOR_Y + height,
+  }));
 }
 
 /**
- * Adds the lantern posts: a dark iron post and a lantern head with lit glass.
+ * Adds the lamp posts: a black post with a turned foot and a collar, and a lantern head with lit
+ * glass that is narrow at its foot, under a roof with a finial.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
  * @param posts The posts.
  */
 function addLanterns(list: Triangles, bake: Bake, posts: readonly Lantern[]): void {
+  const { glass, sides } = TOWN.lanterns;
+  const iron = TOWN_COLORS.iron;
   for (const post of posts) {
-    const { post: r, glass } = TOWN.lanterns;
+    const low = post.top - glass * 2.1;
+    const h = low - post.base;
+    // The post: rings from the foot up to the plate under the glass, each a radius and a height.
+    const profile: readonly (readonly [number, number])[] = [
+      [0.17, -0.2],
+      [0.17, 0.12],
+      [0.125, 0.18],
+      [0.125, 0.4],
+      [0.085, 0.5],
+      [0.085, 0.58],
+      [0.05, 0.66],
+      [0.042, h - 0.34],
+      [0.085, h - 0.28],
+      [0.085, h - 0.22],
+      [0.045, h - 0.14],
+      [glass * 0.62, h - 0.02],
+      [glass * 0.62, h],
+    ];
+    const ring = ([r, y]: readonly [number, number], k: number): Vec3 => {
+      const a = (k / sides) * Math.PI * 2;
+      return [post.x + Math.cos(a) * r, post.base + y, post.z + Math.sin(a) * r];
+    };
+    for (let i = 0; i + 1 < profile.length; i++) {
+      for (let k = 0; k < sides; k++) {
+        const p0 = ring(profile[i]!, k);
+        const p1 = ring(profile[i]!, k + 1);
+        const q0 = ring(profile[i + 1]!, k);
+        const q1 = ring(profile[i + 1]!, k + 1);
+        list.lit(bake, p0, q1, p1, iron);
+        list.lit(bake, p0, q0, q1, iron);
+      }
+    }
+    // The head: four panes of glass, narrow at the foot, and a roof with a finial.
+    const apex: Vec3 = [post.x, post.top + glass * 0.95, post.z];
     for (let k = 0; k < 4; k++) {
       const a0 = (k / 4) * Math.PI * 2 + Math.PI / 4;
       const a1 = ((k + 1) / 4) * Math.PI * 2 + Math.PI / 4;
-      const p0: Vec3 = [post.x + Math.cos(a0) * r, post.base - 0.2, post.z + Math.sin(a0) * r];
-      const p1: Vec3 = [post.x + Math.cos(a1) * r, post.base - 0.2, post.z + Math.sin(a1) * r];
-      const low = post.top - glass * 2.4;
-      list.lit(bake, p0, [p1[0], low, p1[2]], p1, TOWN_COLORS.iron);
-      list.lit(bake, p0, [p0[0], low, p0[2]], [p1[0], low, p1[2]], TOWN_COLORS.iron);
-      // The glass of the lantern, and its roof.
-      const g0: Vec3 = [post.x + Math.cos(a0) * glass, low, post.z + Math.sin(a0) * glass];
-      const g1: Vec3 = [post.x + Math.cos(a1) * glass, low, post.z + Math.sin(a1) * glass];
-      const t0: Vec3 = [g0[0], post.top, g0[2]];
-      const t1: Vec3 = [g1[0], post.top, g1[2]];
+      const corner = (a: number, r: number, y: number): Vec3 => [
+        post.x + Math.cos(a) * r * Math.SQRT2,
+        y,
+        post.z + Math.sin(a) * r * Math.SQRT2,
+      ];
+      const g0 = corner(a0, glass * 0.58, low);
+      const g1 = corner(a1, glass * 0.58, low);
+      const t0 = corner(a0, glass, post.top);
+      const t1 = corner(a1, glass, post.top);
       list.add(g0, t1, g1, TOWN_COLORS.lamp);
       list.add(g0, t0, t1, TOWN_COLORS.lamp);
-      const roof: Vec3 = [post.x, post.top + glass * 1.1, post.z];
-      const e0: Vec3 = [
-        post.x + Math.cos(a0) * glass * 1.35,
-        post.top,
-        post.z + Math.sin(a0) * glass * 1.35,
-      ];
-      const e1: Vec3 = [
-        post.x + Math.cos(a1) * glass * 1.35,
-        post.top,
-        post.z + Math.sin(a1) * glass * 1.35,
-      ];
-      list.lit(bake, e0, roof, e1, TOWN_COLORS.iron);
-      list.lit(bake, e0, [post.x, post.top, post.z], e1, TOWN_COLORS.iron);
-      // A thick cap of snow lies on the roof of the lantern, and hangs a little past its edge.
-      const cap = (a: number, y: number): Vec3 => [
-        post.x + Math.cos(a) * glass * 1.5,
-        post.top + glass * y,
-        post.z + Math.sin(a) * glass * 1.5,
-      ];
-      const crown: Vec3 = [roof[0], roof[1] + glass * 0.7, roof[2]];
-      list.lit(bake, cap(a0, 0.45), crown, cap(a1, 0.45), TOWN_COLORS.snow);
-      list.lit(bake, cap(a0, 0.05), cap(a0, 0.45), cap(a1, 0.45), TOWN_COLORS.snow);
-      list.lit(bake, cap(a0, 0.05), cap(a1, 0.45), cap(a1, 0.05), TOWN_COLORS.snow);
+      const e0 = corner(a0, glass * 1.28, post.top);
+      const e1 = corner(a1, glass * 1.28, post.top);
+      list.lit(bake, e0, apex, e1, iron);
+      list.lit(bake, e0, [post.x, post.top, post.z], e1, iron);
     }
+    addBall(list, bake, [apex[0], apex[1] + 0.04, apex[2]], 0.055, iron, 0);
   }
-}
-
-/** The strings of bulbs between the lantern posts. */
-interface Strings {
-  /** The bulbs. */
-  readonly bulbs: Bulb[];
-  /** The two ends of each segment of the cables, x, y, z. */
-  readonly lines: number[];
-}
-
-/**
- * Places the strings of bulbs between two neighbor lantern posts, with a sag in the middle.
- *
- * @param posts The posts.
- * @returns The bulbs, and the line of each string.
- */
-function stringLights(posts: readonly Lantern[]): Strings {
-  const random = randomOf(77);
-  const bulbs: Bulb[] = [];
-  const lines: number[] = [];
-  const { bulbs: count, sag, size } = TOWN.string;
-  for (let k = 0; k + 1 < posts.length; k++) {
-    const a = posts[k]!;
-    const b = posts[k + 1]!;
-    const ya = a.top - 0.42;
-    const yb = b.top - 0.42;
-    const pointAt = (t: number): Vec3 => [
-      a.x + (b.x - a.x) * t,
-      ya + (yb - ya) * t - sag * 4 * t * (1 - t),
-      a.z + (b.z - a.z) * t,
-    ];
-    const steps = 16;
-    for (let s = 0; s < steps; s++) {
-      lines.push(...pointAt(s / steps), ...pointAt((s + 1) / steps));
-    }
-    for (let i = 1; i < count; i++) {
-      const at = pointAt(i / count);
-      bulbs.push({
-        at: [at[0], at[1] - 0.05, at[2]],
-        color: TOWN_COLORS.fairy,
-        size,
-        phase: random() * Math.PI * 2,
-      });
-    }
-  }
-  return { bulbs, lines };
 }
 
 // The cutaway of the square: a building between the camera and the stage, or with the camera in
@@ -1385,11 +1344,8 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const half = stageSide / 2;
   const tree = planTree(stageSide, unit);
   const treeReach = TOWN.tree.radius * tree.height;
-  const [leftPosts, rightPosts] = placeLanterns(stageSide);
-  const posts = [...leftPosts, ...rightPosts];
+  const posts = placeLanterns(stageSide);
   const fairy = treeBulbs(tree);
-  const leftStrings = stringLights(leftPosts);
-  const rightStrings = stringLights(rightPosts);
   const luminarias = placeLuminarias(stageSide, unit);
   const young = placeYoungPines(stageSide, tree);
 
@@ -1678,8 +1634,6 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const lights = bulbPoints(
     [
       ...fairy,
-      ...leftStrings.bulbs,
-      ...rightStrings.bulbs,
       ...lanternGlows(posts),
       ...pineLights,
       ...garlandLights,
@@ -1707,11 +1661,6 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   flare.name = 'star-flare';
   flare.userData['captureHidden'] = true;
 
-  const cable = new LineSegments(
-    lineGeometry([...leftStrings.lines, ...rightStrings.lines]),
-    new LineBasicMaterial({ color: 0x050506 }),
-  );
-
   const shadeMaterial = new ShaderMaterial({
     vertexShader: shadeVertex(CUTAWAY),
     fragmentShader: SHADE_FRAGMENT,
@@ -1738,7 +1687,6 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     shade,
     buildings,
     hero,
-    cable,
     lights,
     buildingLights,
     flare,
@@ -1973,23 +1921,11 @@ const STALL_PAINTS: readonly Rgb[] = [
  */
 function lanternGlows(posts: readonly Lantern[]): Bulb[] {
   return posts.map((post) => ({
-    at: [post.x, post.top - 0.18, post.z],
+    at: [post.x, post.top - TOWN.lanterns.glass, post.z],
     color: [5, 2.8, 1],
-    size: 0.9,
+    size: 1.1,
     phase: 0,
   }));
-}
-
-/**
- * Makes the geometry of a list of line segments.
- *
- * @param lines The two ends of each segment, x, y, z.
- * @returns The geometry.
- */
-function lineGeometry(lines: readonly number[]): BufferGeometry {
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(new Float32Array(lines), 3));
-  return geometry;
 }
 
 /**
