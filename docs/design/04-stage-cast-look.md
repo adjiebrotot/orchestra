@@ -1416,7 +1416,7 @@ the stage mesh (`StageParts` of `models/stage.ts`) and its surface (`StageSurfac
 The walnut stage has a wood surface (`WALNUT_SURFACE`). A test of a stage shader must not make a
 line thinner than one pixel inside a face. Reason: MSAA smooths only the edges of the triangles,
 so such a line breaks into dashes that move with the camera. The gaps of the boards of the town
-get wider and fainter with the distance (`timberLine()`). For the walnut stage:
+get wider and fainter with the distance (`boardLine()`). For the walnut stage:
 
 - The baked light of the skirt and the lip (`SIDE_GLOW`) finds a plank by its face: a face that
   points up at y = 0. A test of y alone left a band of 2 mm on the outer face of the lip with no

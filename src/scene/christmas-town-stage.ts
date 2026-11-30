@@ -3,7 +3,7 @@ import { quad } from '../models/primitives.ts';
 import { STAGE_THICKNESS, addBand, addCap, stageOutline } from '../models/stage.ts';
 import type { StageParts } from '../models/stage.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { WOOD_GRAIN_GLSL } from './stage.ts';
+import { BOARD_GLSL, WOOD_GRAIN_GLSL, glslVector } from './stage.ts';
 import type { StageStyle, StageSurface } from './stage.ts';
 
 /**
@@ -133,44 +133,10 @@ function addFrame(builder: MeshBuilder, side: number): void {
 /** The parts of the mesh of the timber stage: the boards and the frame. */
 const TIMBER_PARTS: StageParts = { addTop: addBoards, addEdge: addFrame };
 
-/**
- * Writes a color as a GLSL vector.
- *
- * @param color The linear color.
- * @returns The text of the vector.
- */
-function glslColor(color: Rgb): string {
-  return `vec3(${color.map((value) => value.toFixed(4)).join(', ')})`;
-}
-
-// The functions of the timber surface. A gap between two boards is never thinner than about one
-// pixel: it gets wider and fainter with the distance, because a thinner line breaks into dashes
-// that move with the camera.
+// The functions of the timber surface.
 const TIMBER_GLSL = /* glsl */ `
 ${WOOD_GRAIN_GLSL}
-// The distance of a point in from the outline of the stage.
-float timberInset(vec3 p) {
-  vec2 a = abs(p.xz);
-  return min(uHalfSide - max(a.x, a.y), (2.0 * uHalfSide - uCornerCut - a.x - a.y) * 0.70710678);
-}
-
-float timberHash(vec2 p) {
-  return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
-}
-
-// A line of the half width w around the distance 0, as wide as a pixel or wider, with the same
-// dark in sum.
-float timberLine(float distance, float w) {
-  float pixel = fwidth(distance) * 0.75;
-  float wide = max(w, pixel);
-  return (1.0 - smoothstep(wide * 0.5, wide, abs(distance))) * (w / wide);
-}
-
-// A dot of a radius around the distance 0. A dot smaller than a pixel fades out.
-float timberDot(float distance, float radius) {
-  float pixel = fwidth(distance);
-  return (1.0 - smoothstep(radius - pixel, radius + pixel, distance)) * clamp(radius / (pixel * 1.5), 0.0, 1.0);
-}
+${BOARD_GLSL}
 `;
 
 // The color of the timber stage after the vertex colors. The top is the face that points up at
@@ -180,7 +146,7 @@ float timberDot(float distance, float radius) {
 const TIMBER_COLOR_GLSL = /* glsl */ `
 vec3 timberNormal = normalize(vStageNormal);
 float timberTop = step(0.99, timberNormal.y) * step(abs(vStagePosition.y), 0.001);
-float timberEdge = timberInset(vStagePosition);
+float timberEdge = stageInset(vStagePosition);
 float timberFrame = (1.0 - timberTop) * step(timberEdge, 0.12);
 float timberPodium = (1.0 - timberTop) * (1.0 - timberFrame);
 vec2 timberPlace = vStagePosition.xz;
@@ -189,28 +155,28 @@ vec2 timberPlace = vStagePosition.xz;
 // own, so that the end joints do not line up.
 float timberRow = floor(timberPlace.y / ${TIMBER.board.toFixed(3)});
 float timberAcross = fract(timberPlace.y / ${TIMBER.board.toFixed(3)});
-float timberLength = ${TIMBER.length[0].toFixed(2)} + ${TIMBER.length[1].toFixed(2)} * timberHash(vec2(timberRow, 3.0));
-float timberAlong = (timberPlace.x + 40.0 + timberLength * timberHash(vec2(timberRow, 9.0))) / timberLength;
+float timberLength = ${TIMBER.length[0].toFixed(2)} + ${TIMBER.length[1].toFixed(2)} * boardHash(vec2(timberRow, 3.0));
+float timberAlong = (timberPlace.x + 40.0 + timberLength * boardHash(vec2(timberRow, 9.0))) / timberLength;
 vec2 timberBoard = vec2(floor(timberAlong), timberRow);
 float timberEnd = min(fract(timberAlong), 1.0 - fract(timberAlong)) * timberLength;
 float timberSide = min(timberAcross, 1.0 - timberAcross) * ${TIMBER.board.toFixed(3)};
-float timberGap = max(timberLine(timberSide, ${TIMBER.gap.toFixed(4)}), timberLine(timberEnd, ${TIMBER.gap.toFixed(4)}));
+float timberGap = max(boardLine(timberSide, ${TIMBER.gap.toFixed(4)}), boardLine(timberEnd, ${TIMBER.gap.toFixed(4)}));
 // Each board has its own tone between honey and gray brown, and silver streaks where the weather
 // took its color.
-float timberTone = timberHash(timberBoard);
-float timberAge = timberHash(timberBoard + 17.0);
-vec3 timberWood = mix(${glslColor(TIMBER_COLORS.weathered)}, ${glslColor(TIMBER_COLORS.honey)}, smoothstep(0.25, 0.9, timberAge));
+float timberTone = boardHash(timberBoard);
+float timberAge = boardHash(timberBoard + 17.0);
+vec3 timberWood = mix(${glslVector(TIMBER_COLORS.weathered)}, ${glslVector(TIMBER_COLORS.honey)}, smoothstep(0.25, 0.9, timberAge));
 vec3 timberGrainAt = vec3(timberPlace.x + timberTone * 37.0, 0.0, timberPlace.y + timberAge * 0.41);
 float timberGrain = woodGrain(timberGrainAt);
 float timberWeather = woodNoise(vec2(timberPlace.x * 0.9 + timberTone * 9.0, timberPlace.y * 5.0)) * 0.6 + woodNoise(timberPlace * 2.3 + 4.0) * 0.4;
-timberWood = mix(timberWood, ${glslColor(TIMBER_COLORS.silver)}, 0.42 * smoothstep(0.5, 0.82, timberWeather));
+timberWood = mix(timberWood, ${glslVector(TIMBER_COLORS.silver)}, 0.42 * smoothstep(0.5, 0.82, timberWeather));
 timberWood *= (0.74 + 0.52 * timberTone) * (1.0 + 0.34 * timberGrain);
 // A knot in some boards: a dark oval, with the grain dark around it.
-vec2 timberKnotAt = vec2((fract(timberAlong) - 0.2 - 0.6 * timberHash(timberBoard + 5.0)) * timberLength, (timberAcross - 0.3 - 0.4 * timberHash(timberBoard + 7.0)) * ${TIMBER.board.toFixed(3)} * 1.6);
-float timberKnot = timberDot(length(timberKnotAt), 0.021) * step(0.5, timberHash(timberBoard + 11.0));
-timberWood *= 1.0 - 0.62 * timberKnot - 0.22 * (1.0 - smoothstep(0.021, 0.07, length(timberKnotAt))) * step(0.5, timberHash(timberBoard + 11.0));
+vec2 timberKnotAt = vec2((fract(timberAlong) - 0.2 - 0.6 * boardHash(timberBoard + 5.0)) * timberLength, (timberAcross - 0.3 - 0.4 * boardHash(timberBoard + 7.0)) * ${TIMBER.board.toFixed(3)} * 1.6);
+float timberKnot = boardDot(length(timberKnotAt), 0.021) * step(0.5, boardHash(timberBoard + 11.0));
+timberWood *= 1.0 - 0.62 * timberKnot - 0.22 * (1.0 - smoothstep(0.021, 0.07, length(timberKnotAt))) * step(0.5, boardHash(timberBoard + 11.0));
 // Two nail heads at each end of a board.
-float timberNail = timberDot(length(vec2(timberEnd - 0.035, (abs(timberAcross - 0.5) - 0.27) * ${TIMBER.board.toFixed(3)})), 0.006);
+float timberNail = boardDot(length(vec2(timberEnd - 0.035, (abs(timberAcross - 0.5) - 0.27) * ${TIMBER.board.toFixed(3)})), 0.006);
 timberWood *= 1.0 - 0.8 * timberNail;
 // A damp patch, where the snow melted: darker, with a little sheen.
 float timberDamp = smoothstep(0.56, 0.72, woodNoise(timberPlace * 0.42 + 13.0) * 0.7 + woodNoise(timberPlace * 1.7 + 2.0) * 0.3);
@@ -224,9 +190,9 @@ float timberRim = 1.0 - smoothstep(0.0, 0.34, timberEdge);
 float timberLong = woodNoise(timberPlace * 0.55 + 31.0);
 float timberSnow = smoothstep(0.55, 0.72, timberDrift * 0.45 + 0.62 * timberRim * (0.35 + 1.1 * timberLong) + 0.6 * timberCorner * timberCorner);
 float timberOuter = smoothstep(0.55, 0.95, max(abs(timberPlace.x), abs(timberPlace.y)) / uHalfSide);
-timberSnow = max(timberSnow, timberLine(timberSide, 0.006) * timberOuter * smoothstep(0.35, 0.6, timberDrift));
+timberSnow = max(timberSnow, boardLine(timberSide, 0.006) * timberOuter * smoothstep(0.35, 0.6, timberDrift));
 timberSnow = max(timberSnow, 0.5 * timberOuter * smoothstep(0.66, 0.8, timberDrift)) * timberTop;
-vec3 timberBoards = mix(timberWood, ${glslColor(TIMBER_COLORS.snow)}, timberSnow);
+vec3 timberBoards = mix(timberWood, ${glslVector(TIMBER_COLORS.snow)}, timberSnow);
 
 // The frame: upright boards on each upright face below the fascia, each with its own tone and an
 // upright grain, and dark gaps between them. The fascia and the posts have a grain alone.
@@ -237,14 +203,14 @@ float timberPlank = floor(timberRun / ${TIMBER.skirtBoard.toFixed(3)});
 float timberJoint = min(fract(timberRun / ${TIMBER.skirtBoard.toFixed(3)}), 1.0 - fract(timberRun / ${TIMBER.skirtBoard.toFixed(3)})) * ${TIMBER.skirtBoard.toFixed(3)};
 float timberSkirtGrain = woodGrain(vec3(vStagePosition.y + timberPlank * 3.7, 0.0, timberRun));
 vec3 timberSkirt = diffuseColor.rgb * (1.0 + 0.3 * timberSkirtGrain);
-timberSkirt *= mix(1.0, (0.72 + 0.56 * timberHash(vec2(timberPlank, 21.0))) * (1.0 - 0.8 * timberLine(timberJoint, 0.005)), timberUpright);
+timberSkirt *= mix(1.0, (0.72 + 0.56 * boardHash(vec2(timberPlank, 21.0))) * (1.0 - 0.8 * boardLine(timberJoint, 0.005)), timberUpright);
 
 // The podium: its wood takes the color of the boards, and its panels keep their own tones. The
 // conductor stand and the score keep their colors.
 float timberPeak = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
 float timberLow = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
 float timberIsWood = step(0.65, (timberPeak - timberLow) / max(timberPeak, 1e-4));
-vec3 timberStand = mix(${glslColor(TIMBER_COLORS.honey)}, ${glslColor(TIMBER_COLORS.weathered)}, 0.45) * (timberPeak / 0.15) * (1.0 + 0.3 * woodGrain(vStagePosition));
+vec3 timberStand = mix(${glslVector(TIMBER_COLORS.honey)}, ${glslVector(TIMBER_COLORS.weathered)}, 0.45) * (timberPeak / 0.15) * (1.0 + 0.3 * woodGrain(vStagePosition));
 timberStand = mix(diffuseColor.rgb, timberStand, timberIsWood);
 
 diffuseColor.rgb = timberTop * timberBoards + timberFrame * timberSkirt + timberPodium * timberStand;

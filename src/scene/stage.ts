@@ -163,6 +163,48 @@ float woodGrain(vec3 p) {
 }
 `;
 
+/**
+ * The GLSL of the helpers of a surface that draws boards: the distance of a point in from the
+ * outline, a hash, a line, and a dot. A line is never thinner than about one pixel. It gets wider
+ * and fainter with the distance, because a thinner line breaks into dashes that move with the
+ * camera.
+ */
+export const BOARD_GLSL = /* glsl */ `
+// The distance of a point in from the outline of the stage.
+float stageInset(vec3 p) {
+  vec2 a = abs(p.xz);
+  return min(uHalfSide - max(a.x, a.y), (2.0 * uHalfSide - uCornerCut - a.x - a.y) * 0.70710678);
+}
+
+float boardHash(vec2 p) {
+  return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453);
+}
+
+// A line of the half width w around the distance 0, as wide as a pixel or wider, with the same
+// dark in sum.
+float boardLine(float distance, float w) {
+  float pixel = fwidth(distance) * 0.75;
+  float wide = max(w, pixel);
+  return (1.0 - smoothstep(wide * 0.5, wide, abs(distance))) * (w / wide);
+}
+
+// A dot of a radius around the distance 0. A dot smaller than a pixel fades out.
+float boardDot(float distance, float radius) {
+  float pixel = fwidth(distance);
+  return (1.0 - smoothstep(radius - pixel, radius + pixel, distance)) * clamp(radius / (pixel * 1.5), 0.0, 1.0);
+}
+`;
+
+/**
+ * Writes numbers as a GLSL vector, such as a linear color.
+ *
+ * @param values The numbers.
+ * @returns The text of the vector.
+ */
+export function glslVector(values: readonly number[]): string {
+  return `vec${values.length}(${values.map((value) => value.toFixed(4)).join(', ')})`;
+}
+
 /** The GLSL of the walnut surface: its uniforms, the grain, and the planks. */
 const WALNUT_GLSL = /* glsl */ `
 uniform float uGrain;
