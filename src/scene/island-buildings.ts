@@ -284,7 +284,7 @@ function addPlankTop(
 
 /**
  * Adds the pier: a deck of planks on posts, from the beach out over the lagoon, with a rail of
- * posts and ropes at each side, and a lantern on each second post.
+ * posts and ropes at each side, and a lantern on each third post.
  *
  * @param list The triangles.
  * @param plan The plan of the pier.
@@ -370,7 +370,7 @@ export function addPier(
             ),
           );
         }
-        if (i % 2 === 0 && (i < posts || s === plan.path.length - 2)) {
+        if (i % 3 === 0 && (i < posts || s === plan.path.length - 2)) {
           addLantern(list, [x, tall, z], 0.19);
         }
         const knot: Vec3 = [x, tall - 0.1, z];
