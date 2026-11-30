@@ -270,12 +270,17 @@ export function groundAt(plan: Omit<IslandPlan, 'shore'>, x: number, z: number):
   y += dunes * (0.55 + 0.45 * noise) * 1.1;
   // The ground around the stage is flat at the floor, and it joins the beach over a few meters.
   const foot = stageDistance(plan.half, x, z);
-  const near = smoothstepBetween(0.35, 3.2, foot);
+  // In front of the stage, under the steps and the start of the boardwalk, the ground rises over a
+  // longer distance. With the short rise, the faces of the ground stood above the planks of the
+  // boardwalk, because a face is flat between two rings.
+  const open = z > 0 ? smoothstepBetween(0.9, 3.6, Math.abs(x)) : 1;
+  const near = smoothstepBetween(0.35 + 0.3 * (1 - open), 3.2 + 1.6 * (1 - open), foot);
   y = plan.floor + (y - plan.floor) * near;
   // The sand lies in a low drift against the posts of the deck of the stage, higher at some places.
   const { drift } = ISLAND_LAND;
   const pile = 0.35 + 0.65 * (0.5 + 0.5 * duneNoise(x * 2.3 + 7, z * 2.3));
-  y += drift.height * pile * (1 - smoothstepBetween(0, drift.reach, foot));
+  // The drift stays out of the way of the steps and the boardwalk.
+  y += drift.height * pile * open * (1 - smoothstepBetween(0, drift.reach, foot));
   const clear = foot - plan.unit * 0.75;
   // A wide path of sand stays open in front of the stage, along the boardwalk.
   const path = Math.abs(x) - 2.2 - 0.1 * Math.max(0, z - plan.half);
