@@ -609,7 +609,6 @@ function addBeachProps(list: IslandFaces, plan: IslandPlan, palms: readonly Palm
     [-half * 0.9, -half - unit * 0.62 - 2.6, 0.55],
     [-unit * 0.2, -half - unit * 1.55, 0.8],
     [-unit * 0.32, -half - unit * 1.62, 0.45],
-    [unit * 0.5, -half - unit * 2.2, 0.6],
     [half + unit * 0.75, 1.5, 0.6],
   ] as const) {
     // A rock in deep water stands with its foot a little below the surface.
