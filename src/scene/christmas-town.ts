@@ -90,9 +90,9 @@ export const TOWN = {
    * as clear spirals.
    */
   tree: {
-    height: 0.47,
+    height: 0.45,
     gap: 0.12,
-    radius: 0.48,
+    radius: 0.5,
     tiers: 6,
     sides: 14,
     lights: { garlands: 3, turns: 2.5, count: 46, size: 0.26 },

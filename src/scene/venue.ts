@@ -86,11 +86,11 @@ export interface VenueLook {
 
 /**
  * The default view of the Christmas town (design 4.5, camera), as in `town-target.webp`: 11° lower
- * than the plain view, at 1.03 times its distance, with a target 1.1 m higher. The players are in
+ * than the plain view, at 1.03 times its distance, with a target 0.9 m higher. The players are in
  * the middle of the frame, the star of the great tree is near its top, and the front edge of the
  * stage is in its lower third. The tree, the cottages, and the market stalls frame the players.
  */
-export const TOWN_VIEW: VenueView = { lower: 11 * MathUtils.DEG2RAD, zoom: 1.03, lift: 1.1 };
+export const TOWN_VIEW: VenueView = { lower: 11 * MathUtils.DEG2RAD, zoom: 1.03, lift: 0.9 };
 
 /**
  * The soft backdrop of the Christmas town in Free mode (design 4.5, post effects), as in
