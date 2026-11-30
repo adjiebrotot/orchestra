@@ -1412,7 +1412,7 @@ the stage mesh (`StageParts` of `models/stage.ts`) and its surface (`StageSurfac
   light that reaches the point (`stageKeyShare`), and it can change all of the light.
 - **Use.** A venue exports its style from its module, and `StageScene.prepareSteps()` gives it to
   `createStage()`. A venue with no style has the walnut stage (`WALNUT_STAGE`): the hall and the
-  plaza. The town has a timber stage of weathered boards, and the island has a deck on posts,
+  plaza. The town has a timber stage of warm brown boards, and the island has a deck on posts,
   of the wood of its pier (venues).
 
 The walnut stage has a wood surface (`WALNUT_SURFACE`). A test of a stage shader must not make a
@@ -1547,27 +1547,24 @@ stay intact.
   `scene/christmas-town-buildings.ts`, `LAND` and `FAR_COTTAGES` of
   `scene/christmas-town-land.ts`, `FOREST` of `scene/christmas-town-forest.ts`, `FAR_LAND` of
   `scene/christmas-town-far.ts`). The square of an old Nordic town on a winter evening, with
-  a Christmas market, surrounds the stage, which is the timber stage of the market. Cottages of
-  one floor line the two sides and the back,
-  as in a winter village of a fairy tale, a medieval church rises behind the square, and a great lit Christmas tree with
-  ornaments, gifts, and a star stands close behind the stage. Wooden market stalls with warm light
-  inside stand at the sides of the stage, lamp posts with strings of warm bulbs frame it, a few
-  paper lanterns line a path in front of it, and young lit pines and a snowman stand near
-  it. The ground is cobblestones with snow in their joints and patches of snow, more toward the
-  edges of the square. Hills with a forest and far cottages lie around the town, under a night sky
-  with the moon, stars, and a faint aurora.
+  a Christmas market, surrounds the stage, which is the timber stage of the market.
+  `town-target.webp` is the target of this venue (design 1). A lit Christmas tree of medium size
+  with a star stands close behind the stage, and two small cottages stand right behind the tree.
+  Wooden market stalls with warm light inside stand beside the back half of the stage
+  (`TOWN.stalls`), one black lamp post stands at each side of it, and two snowmen stand at its
+  front corners. The ground is warm brown cobblestones around the stage, with snow behind it and
+  at the sides. Hills with a forest and far cottages lie around the town, under a night sky with
+  the moon, stars, and a faint aurora.
   - **Cottages.** Each cottage has low walls of one floor under a big, steep roof that makes most
-    of its height. Each row takes four kinds in turn from a shuffled bag, so that no two neighbors
-    have one kind. Three kinds have their gable to the square: a half-timbered cottage, a cottage
-    of whitewashed stone, and a cottage of painted boards with upright planks in its gable. The
-    fourth kind is a long cottage with its eave to the square and dormers in its roof. Every
-    second stone cottage, from the first, has one lower wall, so that its roof sweeps down nearer
-    to the ground on that side (`HOUSES.catslide`). Each cottage draws its details from its own
-    seeded stream, so that a change of one cottage keeps the others. The cottages stand apart, with free space between their eaves
-    (`HOUSES.clear`). A row takes the number of cottages that scales their widths least. Each
-    cottage steps back from or out of its row and turns a little (`HOUSES.setback`,
-    `HOUSES.turn`). Its size and its pitch differ in the ranges of its kind, so the rows look made
-    by hand.
+    of its height. The town plans its two cottages by name (`TOWN.cottages`): a cottage of
+    whitewashed stone at the left and a green cottage of painted boards at the right, each with
+    its gable to the square and a turn toward the stage axis. Each cottage is smaller than a real
+    cottage, as the cottages of a toy village, so that its roof stays in the frame of the default
+    view. The town builds a cottage at its full size, and then moves its points toward its foot.
+    Each window is lit (`HOUSES.litShare`). Each cottage draws its details from its own seed, so
+    that a change of one cottage keeps the other. Rows of cottages at the two sides hid the far
+    land, and the target shows none. `planHouse()` also has a half-timbered kind and a long kind
+    with dormers, which the town does not use.
   - **Roofs.** The overhang of each eave is flatter than the roof (`HOUSES.kick`), so the eaves
     sweep out, and some ridges sag in their middle (`HOUSES.sag`). Thick snow with round edges
     lies over the eaves, the verges, and the ridge, and hangs a little past them (`ROOFS.rim`).
@@ -1584,10 +1581,12 @@ stay intact.
     lit heart near the top. Soft drifts of snow lie along the foot of the walls.
   - **Church.** The tower of the church has plaster with corner stones, a lit clock on each side,
     paired pointed openings in its belfry, and a copper spire. A pointed portal with two iron
-    lanterns opens to the square. The nave has buttresses, pointed lit windows, and a stepped
-    gable beside the tower.
+    lanterns opens to the town. The nave has buttresses, pointed lit windows, and a stepped
+    gable beside the tower. The church stands on a level place of a hill far behind the town
+    (`TOWN.church`), so that the default view shows the night and the forest behind the tree.
+    Close behind the cottages, its tower filled the top of the default view.
   - **Layout.** The wide shots look down at the stage, so the top of their frame is below the
-    horizon, and they see only a band of a few meters around the stage. The side rows of cottages
+    horizon, and they see only a band of a few meters around the stage. The cottages
     and the stalls thus stand near the stage. The cutaway of the square
     (`TOWN.cutaway`) drops each building between the camera and the stage, and each building
     with the camera in or near its footprint, as the cutaway of the hall does. The bulbs of a
@@ -1600,13 +1599,15 @@ stay intact.
     fades to its mean far from the camera, so it does not shimmer. A roof holds the light alone in
     its colors, as the ground does, and the shader gives the tiles and the snow. The round edges
     of the snow and the drifts keep their baked color.
-  - **Land.** The ground is flat under the square, its path, and the church (`Land.flats`), and
-    soft hills rise around it (`landHeight()`, `LAND.hills`). A hill stays below a fixed slope from
-    the stage middle, so it stays below the lowest camera of Free mode. A part of the height of a
+  - **Land.** The ground is flat under the square and its cottages (`Land.flats`, `TOWN.square`),
+    and soft hills rise around it (`landHeight()`, `LAND.hills`). A hill stays below a fixed
+    slope from the stage middle, so it stays below the lowest camera of Free mode. A part of the height of a
     hill comes from crests, which give it a ridge line. The bake of the light reads steeper slopes
     than the hill has (`LAND.hills.relief`), so each hill has a clear light side toward the moon.
     Far cottages with lit windows and smoke stand on the hills, each on a level place
-    (`FAR_COTTAGES`, `Land.pads`). The ground has fine rings near the stage (`LAND.rings`),
+    (`FAR_COTTAGES`, `Land.pads`). Two of them stand near the back corners of the square, so
+    that the default view shows their lit windows. The ground has fine rings near the stage
+    (`LAND.rings`),
     because the pools of the lamps lie there.
   - **Forest.** Pines stand on the hills in clumps, with open snow between the clumps and a few
     pines alone (`plantForest()`, `FOREST.clump`). A clump has tall pines in its middle and young
@@ -1621,14 +1622,18 @@ stay intact.
     light changes softly around a tier, and its flat faces show only a little. The branch tips of
     a tier differ in their reach, their drop, and their turn (`FOREST.rim`), because a tier with
     an even rim looked like a perfect cone. The young pines of the square take the same soft
-    light and an uneven rim (`TOWN.young`). A pine takes more light of the moon than the bake
+    light and an uneven rim (`TOWN.young`), and they have no lights. A pine takes more light of
+    the moon than the bake
     gives (`FOREST.moon`), so it has a light side and a blue side in shade. The pines and the far
     cottages are in the mesh of the buildings, so the cutaway drops each one between a far camera
     and the stage.
   - **Snow.** The shader of the ground (`GROUND_FRAGMENT`) draws the cobblestones and the snow.
-    The stones are pale and warm, with tones near each other and joints that are not dark, and
+    The stones are a warm brown, with tones near each other and joints that are not dark, and
     the patches of snow have soft edges. Thus the ground is a calm surface at the distance of the
-    default view. Dark stones with dark joints were a busy grid in front of the stage.
+    default view. Dark stones with dark joints were a busy grid in front of the stage. The
+    cobbles are bare near the stage, and they go on as a street in front of it, so that a
+    portrait view shows cobbles below the stage. Patches of snow lie behind the stage, at the
+    stalls, and at the two sides of the street.
     The snow is whole past the square and on the hills. A patch of snow has a thickness: its edge
     toward the moon is light, and its other edge puts the stones in shade. The snow lies in soft
     drifts, and a few crystals glitter near the camera.
@@ -1656,65 +1661,71 @@ stay intact.
     above.
   - **Far plane.** The camera keeps a far plane past the hills (`TOWN_FAR` of `scene/venue.ts`).
     With the far plane of the hall, the parts past it had one depth, and a far cottage showed its
-    back walls through its front. The mist of the town is thin and has a color near the sky at the
-    horizon (`TOWN_LOOK`), because the haze of the post effects reads the far plane for each part
-    of the venue above the floor. A dense mist hid the mountains and put a dark band on the
-    horizon.
-  - **Light.** The venue is warm near the stage and cold only far from it. The stage lights, the
-    fill, and the mist of `TOWN_LOOK` are warm or violet, and the light of the sky of the bake is
-    a blue violet (`SKY_LIGHT`). Thus the snow is amber near the stage, violet at the cottages,
-    and blue only on the hills, which gives the warm square a cold contrast. A cold blue light on
-    all of the snow made the square look cold.
+    back walls through its front. The mist of the town is a light blue violet (`TOWN_LOOK`), so
+    that the far forest and the far hills are soft behind the warm square. The haze of the post
+    effects reads the far plane for each part of the venue above the floor, so a much denser
+    mist hid the mountains and put a dark band on the horizon.
+  - **Light.** The venue is amber near the stage and cold only far from it, as in
+    `town-target.webp`. The key light of `TOWN_LOOK` is amber, its fill and its mist are violet,
+    and the light of the sky of the bake is a blue violet (`SKY_LIGHT`). Thus the snow is amber
+    near the stage, violet at the cottages, and blue only on the hills, which gives the warm
+    square a cold contrast. A cold blue light on all of the snow made the square look cold, and a
+    strong fill of the sky made the amber light gray.
     The light of the venue is a bake in the vertex colors: the dusk sky, the moon,
-    and a pool of warm light at each lamp, window, stall, paper lantern, and at the tree and the
+    and a pool of warm light at each lamp, window, stall, and at the tree and the
     stage, with a squared falloff, so that the tails of the lights do not add up to a gray light.
     One wide pool around the stage (`POOLS.square`) is the glow of all the lights of the square
     on its snow.
     The moon lights each face that points to it (`MOON` of `scene/christmas-town-mesh.ts`), so
     each roof, wall, and hill has a light side and a blue side in shade. The moon of the sky
     stands in the same direction. `POOLS` holds the colors of the pools of the lamp posts, the
-    paper lanterns, the bounce of the lit stage, and the glow of the square. Each lit window near the ground also puts a
+    bounce of the lit stage, and the glow of the square. Each lit window near the ground also puts a
     pool on the snow in front of it (`FACADE.pool`). The walls take the light at each corner of a
     fine grid, so each lit window shows its pool on the wall. The bake of a point reads only the
     lights that reach its cell of a coarse grid (`BAKE_CUTOFF`), so the town builds in a short
     task. The capture of the environment hides each part with `userData.captureHidden`, such as
     the bulbs: thousands of bright points made the reflections too light.
+  - **Tree.** The great tree is of medium size and wide (`TOWN.tree`), so that its star stays
+    below the top of the frame of the default view. Snow lies on the branch tips of each tier
+    but the top tier (`TOWN.tree.tips`), and three garlands of warm lights wind up the tree in
+    clear spirals (`TOWN.tree.lights`). The tree has no ornaments and no gifts, as in the target.
   - **Small lights.** All bulbs of the square have one warm color (`TOWN_COLORS.fairy`): the
-    strings of the lamp posts (`TOWN.string`), the bulbs of the stalls, of the young pines, and of
-    the great tree (`TOWN.tree.lights`), and the lights of the garland. The strings have few
-    bulbs, the great tree has few large glass balls in dark red, gold, and cream
-    (`TOWN.tree.ornaments`), which hang outside the tiers, with more of them low on the tree, and no paper lantern stands around the stage (`TOWN.path`). Bulbs in
+    bulbs of the stalls and of the great tree, and the lights of the garland. No string of bulbs
+    hangs between lamp posts, and no paper lantern stands on the ground. Bulbs in
     four colors, a ring of lanterns, and many small balls made small bright points over all of
     the frame, which drew the eye from the players.
   - **Contact shade.** Each part that stands on the ground has a soft dark shade under it
     (`Shade`, `shadeGeometry()` of `scene/christmas-town-shade.ts`): a flat quad a little above
     the ground, which is full at the part and fades to nothing at its reach. The ground has no
     shadow map, so with no shade the parts seemed to float. The shade of a building leaves the
-    view with its building. The footprints of two walks and the tracks of the sled are small shades of the
-    same mesh.
+    view with its building.
   - **Stage.** The orchestra plays on the timber stage of an outdoor market (`TOWN_STAGE`,
     `TIMBER`, and `TIMBER_COLORS` of `scene/christmas-town-stage.ts`), which is the stage style of
     the town (materials). A real market puts its band on a stage of boards, and a frozen pond did
     not look natural as the floor of an orchestra. The stage must not look like the lacquered
-    walnut stage of the hall, so its wood is pale, weathered, and matte, with no clear layer. The
-    top is one face, and the surface draws its boards: each board has its own tone between honey
-    and gray brown, with silver streaks, a grain, knots, nail heads at its ends, and dark gaps.
+    walnut stage of the hall, so its wood is matte, with no clear layer. The
+    top is one face, and the surface draws its boards: each board has its own tone between a
+    warm orange brown and a darker brown (`TIMBER_COLORS`), with a grain, knots, nail heads at
+    its ends, and dark gaps. Pale boards of honey and gray brown were pale pink in the amber
+    light.
     Damp patches are darker, with a little sheen. This detail is faint (`TIMBER.calm`), so the top
     is a calm warm surface under the players. Boards with strong tones and dark gaps were a busy
-    pattern that drew the eye from the players. Powder snow lies at the rim and in the corners
-    in soft drifts, and the middle, where the players sit, is clear. The edge is a skirt
+    pattern that drew the eye from the players. A thick round rim of snow lies on the edge of
+    the top (`RIM` of `scene/christmas-town-props.ts`), as in the target, and the middle, where
+    the players sit, is clear. The side of the steps has no rim. The edge is a skirt
     of upright boards under a fascia board, with a post at each corner of the outline and a dark
     gap under the skirt. The podium takes the color of the boards, and the conductor stand keeps
-    its colors. Snow lies against the foot of the skirt (`BANKS` of
-    `scene/christmas-town-props.ts`), and two wooden steps stand at the cut of the front right
-    corner (`STEPS`), outside the outline.
+    its colors. Snow lies against the foot of the skirt at the back only (`BANKS`), because the
+    cobbles meet the skirt at the front and at the sides. Two wooden steps stand at the cut of
+    the front right corner (`STEPS`), outside the outline.
   - **Props.** A garland of fir with red bows and warm lights hangs on the fascia board of the
     stage, on its front and its sides (`GARLAND` of `scene/christmas-town-props.ts`). The square
-    has few props, each large and round, because many small props made the frame busy: one
-    chunky snowman (`TOWN.snowman`) and a sled with two gifts in front of the stage, a few large
-    gifts at the great tree (`TOWN.gifts`), a few round heaps of snow, a pile of logs, and two
-    benches. The stalls are red, green, and ochre, and the gifts have warm colors. Each lamp post
-    has a large head under a thick cap of snow (`TOWN.lanterns`). A heap is a round dome (`MOUND`), and each of its corners takes the light
+    has few props, as the target: two snowmen with black top hats and red scarves in front of
+    the front corners of the stage (`TOWN.snowmen`), a few round heaps of snow, and small bushes
+    under snow at the stalls and behind the back corners of the stage (`addBush()`). The stalls
+    are red, green, and ochre. Each lamp post is a black Victorian post with a turned foot, a
+    slim shaft, and a head whose amber glass is narrow at its foot, under a roof with a finial
+    (`TOWN.lanterns`). A heap is a round dome (`MOUND`), and each of its corners takes the light
     of the dome, because a heap with flat faces looked like a gray rock.
   - **Stalls.** Thick snow with a round lip and a round crest lies on each plane of the roof of
     a stall, above a band of red shingles (`BUILDINGS.stall.snow`). The stalls stand next to the
@@ -1905,6 +1916,12 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   the view depth of the eye, or on the detail of an insert. The aperture follows the distance to
   the point that the camera looks at, and it closes for a far point, so the wide views stay sharp
   and skip the blur. Free mode has none.
+- **Soft backdrop.** A venue can have a soft backdrop in Free mode (`BackdropLens`,
+  `backdropFocusOf()` of `scene/focus.ts`): the blur starts behind the stage, grows with the
+  distance, and gives no blur in front of its start (`Focus.nearBlur`). The Christmas town uses
+  it (`TOWN_BACKDROP` of `scene/venue.ts`), because `town-target.webp` shows a sharp stage in
+  front of a soft far town. A thin lens that blurs the far town also blurs the near players.
+  The low tier has no blur passes, so its backdrop is sharp.
 - **Depth of the blur.** The blur reads a depth at half size with the hall, and the depth pass of
   the beam has no hall. A pass copies the depth of the beam pass to half size
   (`DEPTH_COPY_FRAGMENT`), and a draw of only the hall adds the hall. Thus each player and each
@@ -1983,9 +2000,10 @@ limits. `shots/frame.ts` holds the frame.
   than the image. This product choice wins over the image. The wide shots of 5.6 look at the same
   target, and Free mode turns around it (2.5).
 - A venue can change the default view of Free mode (`VenueView` of `VenueLook`). The Christmas
-  town uses `TOWN_VIEW`: a camera 8° lower than the plain view, at the same distance, with a
-  target 0.5 m higher. The players are in the middle of the frame, and the tree, the cottages,
-  and the market stalls frame them. The change fades out with the portrait rule, because a
+  town uses `TOWN_VIEW`, the view of `town-target.webp`: a lower camera, a little farther, with
+  a higher target. The players are in the middle of the frame, the star of the tree is near
+  its top, and the front edge of the stage is in its lower third. The change fades out with the
+  portrait rule, because a
   portrait view already shows the cottages. The shots of Cinematic mode do not change.
 - The sunny island uses `ISLAND_VIEW`: a low camera above the boardwalk, at the same distance,
   with a higher target. The view follows `island-target.webp`. The horizon is at a quarter of
