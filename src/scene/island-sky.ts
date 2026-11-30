@@ -11,15 +11,14 @@ import { IslandFaces, SUN_DIRECTION } from './island-mesh.ts';
  */
 export const ISLAND_SKY = {
   /**
-   * The rows of the clouds, from a bank of far clouds low over the horizon up to a few large
-   * clouds high in the sky. Each row gives the number of its clouds, the lowest and the highest
-   * elevation of a cloud, in radians, and the smallest and the largest radius of a puff, as an
-   * angle in radians.
+   * The rows of the clouds: a bank of far clouds low over the horizon, and larger clouds above
+   * it. Each row gives the number of its clouds, the lowest and the highest elevation of a
+   * cloud, in radians, and the smallest and the largest radius of a puff, as an angle in
+   * radians. No cloud stands high in the sky, because a view from below shows its flat bottom.
    */
   clouds: [
-    { count: 15, elevation: [0.03, 0.085], size: [0.022, 0.04] },
-    { count: 8, elevation: [0.15, 0.38], size: [0.05, 0.085] },
-    { count: 3, elevation: [0.5, 0.8], size: [0.1, 0.13] },
+    { count: 13, elevation: [0.03, 0.085], size: [0.02, 0.036] },
+    { count: 8, elevation: [0.14, 0.4], size: [0.045, 0.08] },
   ],
   /**
    * The far volcanic island: its direction from the stage, as a turn from the back of the stage
@@ -34,10 +33,10 @@ export const ISLAND_SKY = {
 
 /** The colors of the far parts, in linear values. */
 const SKY_COLORS = {
-  cloudTop: [3.0, 3.05, 3.15],
-  cloudSun: [3.7, 3.45, 3.0],
-  cloudSide: [1.85, 2.1, 2.65],
-  cloudUnder: [0.95, 1.3, 1.95],
+  cloudTop: [2.7, 2.72, 2.8],
+  cloudSun: [3.3, 3.05, 2.7],
+  cloudSide: [1.7, 1.95, 2.5],
+  cloudUnder: [0.85, 1.2, 1.9],
   haze: [0.3, 0.7, 1.5],
   jungle: [0.008, 0.13, 0.03],
   jungleLight: [0.05, 0.24, 0.035],
@@ -58,13 +57,14 @@ export function skyGeometry(): BufferGeometry {
 }
 
 /**
- * Gives the color of a point of a cloud from its normal: white on top, warm toward the sun, and a
- * soft blue gray below.
+ * Gives the color of a point of a cloud from its normal and its height in the cloud: white on
+ * top, warm toward the sun, and a soft blue gray at the sides near the flat bottom and below.
  *
  * @param n The unit normal of the point.
+ * @param height The height of the point in its cloud, from 0 at the bottom to 1 at the top.
  * @returns The linear color.
  */
-function cloudColor(n: Vec3): Rgb {
+function cloudColor(n: Vec3, height: number): Rgb {
   const up = n[1];
   const sun = Math.max(
     0,
@@ -74,7 +74,8 @@ function cloudColor(n: Vec3): Rgb {
     up > 0
       ? mix(SKY_COLORS.cloudSide, SKY_COLORS.cloudTop, up)
       : mix(SKY_COLORS.cloudSide, SKY_COLORS.cloudUnder, Math.min(1, -up * 1.8));
-  return mix(base, SKY_COLORS.cloudSun, sun ** 2 * 0.7);
+  const lit = mix(base, SKY_COLORS.cloudSun, sun ** 2 * 0.7);
+  return mix(SKY_COLORS.cloudUnder, lit, Math.min(1, 0.25 + height * 1.6));
 }
 
 /**
@@ -118,7 +119,7 @@ function addPuff(
     const l = Math.hypot(v[0], v[1], v[2]);
     const n: Vec3 = [v[0] / l, v[1] / l, v[2] / l];
     const y = c[1] + n[1] * size[1];
-    const color = cloudColor(y < bottom ? [0, -1, 0] : n);
+    const color = cloudColor(y < bottom ? [0, -1, 0] : n, (y - bottom) / (size[1] * 2.2));
     return [
       [c[0] + n[0] * size[0], Math.max(bottom, y), c[2] + n[2] * size[2]],
       mix(color, tint, share),
@@ -166,7 +167,7 @@ export function cloudGeometry(): BufferGeometry {
       const scale = small + (large - small) * random();
       // A cloud of a low row is far, so it is wide and flat.
       const width = scale * (2.2 + random() * 2.6);
-      const puffs = 4 + Math.floor(random() * 3);
+      const puffs = 5 + Math.floor(random() * 3);
       const middle: Vec3 = [
         Math.cos(elevation) * Math.sin(azimuth),
         Math.sin(elevation),
@@ -177,14 +178,14 @@ export function cloudGeometry(): BufferGeometry {
       const parts: { readonly c: Vec3; readonly size: Vec3; readonly depth: number }[] = [];
       for (let i = 0; i < puffs; i++) {
         const t = (i / (puffs - 1) - 0.5) * 2;
-        const r = scale * (0.5 + 0.55 * (1 - Math.abs(t)) + 0.2 * random());
+        const r = scale * (0.4 + 0.6 * (1 - Math.abs(t)) * (0.6 + 0.8 * random()) + 0.2 * random());
         const depth = (random() - 0.5) * scale * 0.6;
         const c: Vec3 = [
           middle[0] + across[0] * t * width * 0.5 + middle[0] * depth,
           bottom + r * (0.3 + 0.3 * random()),
           middle[2] + across[2] * t * width * 0.5 + middle[2] * depth,
         ];
-        parts.push({ c, size: [r * 1.25, r * 0.8, r * 1.25], depth });
+        parts.push({ c, size: [r * 1.2, r * 0.85, r * 1.2], depth });
       }
       for (const part of parts.toSorted((a, b) => b.depth - a.depth)) {
         addPuff(list, part.c, part.size, bottom);
