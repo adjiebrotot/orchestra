@@ -242,8 +242,13 @@ export function groundGeometry(
 
 /** The far cottages on the hills around the town. The values are in meters. */
 export const FAR_COTTAGES = {
-  /** The place of each far cottage, x and z, as parts of the town unit. */
+  /**
+   * The place of each far cottage, x and z, as parts of the town unit. The first two stand near
+   * the square, behind its back corners, so that the default view shows their lit windows.
+   */
   places: [
+    [-1.3, -2.55],
+    [1.1, -2.8],
     [-2.25, -3.5],
     [1.9, -4.1],
     [-3.5, -2.1],

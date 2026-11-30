@@ -100,9 +100,10 @@ export const TOWN = {
   },
   /**
    * The flat ground of the square: its reach past the stage edge at the two sides, and past the
-   * front edge.
+   * front edge. The hills start near the stalls, so that the far cottages and the forest stand
+   * near the square.
    */
-  square: { side: 9, front: 12 },
+  square: { side: 6, front: 12 },
   /**
    * The cottages behind the great tree, as in `town-target.webp`: a cottage of stone at the left
    * and a green cottage of boards at the right. `back` is the distance of their facades behind
