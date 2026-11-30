@@ -1714,7 +1714,7 @@ stay intact.
     chunky snowman (`TOWN.snowman`) and a sled with two gifts in front of the stage, a few large
     gifts at the great tree (`TOWN.gifts`), a few round heaps of snow, a pile of logs, and two
     benches. The stalls are red, green, and ochre, and the gifts have warm colors. Each lamp post
-    has a cap of snow. A heap is a round dome (`MOUND`), and each of its corners takes the light
+    has a large head under a thick cap of snow (`TOWN.lanterns`). A heap is a round dome (`MOUND`), and each of its corners takes the light
     of the dome, because a heap with flat faces looked like a gray rock.
   - **Stalls.** Thick snow with a round lip and a round crest lies on each plane of the roof of
     a stall, above a band of red shingles (`BUILDINGS.stall.snow`). The stalls stand next to the

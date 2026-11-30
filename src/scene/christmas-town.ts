@@ -119,8 +119,12 @@ export const TOWN = {
   church: { gap: 13, tower: 4.6, height: 17, spire: 31 },
   /** The market stalls: their number at each side, and the distance of their front from the stage edge. */
   stalls: { count: 3, gap: 2.0, space: 0.7 },
-  /** The lamp posts: their height, and their distance from the stage edge. */
-  lanterns: { height: 2.7, gap: 1.25 },
+  /**
+   * The lamp posts: their height, their distance from the stage edge, the half side of a post,
+   * and the half side of the glass of a lantern head. The head is large for its post, with a
+   * thick cap of snow, so that a lamp is a chunky form.
+   */
+  lanterns: { height: 2.7, gap: 1.25, post: 0.07, glass: 0.2 },
   /**
    * The strings between two lamp posts: the number of bulbs of each string, its sag, and the size
    * of a bulb. All bulbs of the town have one warm color ({@link TOWN_COLORS}.fairy), because
@@ -660,8 +664,7 @@ function placeLanterns(stageSide: number): [Lantern[], Lantern[]] {
  */
 function addLanterns(list: Triangles, bake: Bake, posts: readonly Lantern[]): void {
   for (const post of posts) {
-    const r = 0.06;
-    const glass = 0.16;
+    const { post: r, glass } = TOWN.lanterns;
     for (let k = 0; k < 4; k++) {
       const a0 = (k / 4) * Math.PI * 2 + Math.PI / 4;
       const a1 = ((k + 1) / 4) * Math.PI * 2 + Math.PI / 4;
@@ -690,13 +693,16 @@ function addLanterns(list: Triangles, bake: Bake, posts: readonly Lantern[]): vo
       ];
       list.lit(bake, e0, roof, e1, TOWN_COLORS.iron);
       list.lit(bake, e0, [post.x, post.top, post.z], e1, TOWN_COLORS.iron);
-      // A cap of snow lies on the roof of the lantern.
-      const cap = (a: number): Vec3 => [
-        post.x + Math.cos(a) * glass * 1.2,
-        post.top + glass * 0.32,
-        post.z + Math.sin(a) * glass * 1.2,
+      // A thick cap of snow lies on the roof of the lantern, and hangs a little past its edge.
+      const cap = (a: number, y: number): Vec3 => [
+        post.x + Math.cos(a) * glass * 1.5,
+        post.top + glass * y,
+        post.z + Math.sin(a) * glass * 1.5,
       ];
-      list.lit(bake, cap(a0), [roof[0], roof[1] + 0.05, roof[2]], cap(a1), TOWN_COLORS.snow);
+      const crown: Vec3 = [roof[0], roof[1] + glass * 0.7, roof[2]];
+      list.lit(bake, cap(a0, 0.45), crown, cap(a1, 0.45), TOWN_COLORS.snow);
+      list.lit(bake, cap(a0, 0.05), cap(a0, 0.45), cap(a1, 0.45), TOWN_COLORS.snow);
+      list.lit(bake, cap(a0, 0.05), cap(a1, 0.45), cap(a1, 0.05), TOWN_COLORS.snow);
     }
   }
 }
