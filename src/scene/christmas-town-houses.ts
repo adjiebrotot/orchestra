@@ -40,7 +40,7 @@ import {
 import type { ChimneyPlan, RoofForm, RoofLook } from './christmas-town-roofs.ts';
 
 /**
- * The cottages of the town around the square (design 4.5, venues): low houses of one floor under
+ * The cottages of the town behind the great tree (design 4.5, venues): low houses of one floor under
  * big, steep roofs with thick snow, as in a winter village of a fairy tale. The values are in
  * meters.
  */
@@ -216,7 +216,7 @@ interface Dormer {
 export interface House {
   /** The kind of the cottage. */
   readonly kind: HouseKind;
-  /** The frame of the facade, with the step and the turn of the cottage out of its row. */
+  /** The frame of the facade, with the step and the turn of the cottage out of its line. */
   readonly facade: Facade;
   /** The width of the facade. */
   readonly width: number;
@@ -358,7 +358,7 @@ function fillWall(
 /**
  * Plans one cottage: its size, its roof, its paints, its door, its windows, and its details.
  *
- * @param row The frame of its facade, on the line of its row.
+ * @param row The frame of its facade, before the step and the turn of the cottage.
  * @param kind The kind of the cottage.
  * @param width The width of the facade.
  * @param paint The index of the paint of its walls.
