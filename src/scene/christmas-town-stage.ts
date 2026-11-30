@@ -42,6 +42,13 @@ export const POND = {
    * lamps and of the lit snow around the pond. The key light does not reach the sides.
    */
   sideGlow: 0.3,
+  /**
+   * The light that the ice scatters from the lamps and the snow around the pond, as a part of
+   * each channel of its color. Outside the pool of the key light, only the blue sky lit the ice,
+   * and the ice looked like a floor in dark blue paint. This light is warmer than the sky, so the
+   * ice there is a pale gray blue.
+   */
+  iceGlow: [0.5, 0.36, 0.22],
 } as const;
 
 /** The colors of the pond, in linear values. */
@@ -241,10 +248,16 @@ float pondSkate = min(pondSkates(pondPlace * 0.55) + pondSkates(pondPlace * 0.9 
 vec2 pondWind = vec2(dot(pondPlace, vec2(0.94, 0.34)), dot(pondPlace, vec2(-0.34, 0.94)));
 float pondDrift = woodNoise(vec2(pondWind.x * 0.3, pondWind.y * 1.9)) * 0.65 + woodOctave(vec2(pondWind.x * 1.1, pondWind.y * 6.0)) * 0.35;
 float pondRim = 1.0 - smoothstep(0.25, 1.1, pondInset(vStagePosition));
-float pondPowder = 0.85 * smoothstep(0.62, 0.8, pondDrift + 0.3 * pondRim);
+float pondPowder = 0.85 * smoothstep(0.59, 0.78, pondDrift + 0.3 * pondRim);
 vec3 pondColor = mix(${glslColor(POND_COLORS.frost)}, ${glslColor(POND_COLORS.clear)}, pondClear);
-pondColor *= 1.0 + 0.5 * (pondCloud - 0.5) * (1.0 - pondClear);
-pondColor = mix(pondColor, ${glslColor(POND_COLORS.powder)}, 0.22 * smoothstep(0.55, 0.8, pondFrost));
+// The frost is uneven: lighter where it is thick, with a fine mottle, and with patches of the
+// fine scratches of many skates in two directions. Scratches at a right angle over all of the ice
+// looked like a grid.
+pondColor *= (0.74 + 0.52 * smoothstep(0.3, 0.8, pondFrost)) * (1.0 + 0.7 * (pondCloud - 0.5) * (1.0 - pondClear));
+vec2 pondSlant = vec2(dot(pondPlace, vec2(0.5, 0.87)), dot(pondPlace, vec2(-0.87, 0.5)));
+float pondScuff = smoothstep(0.66, 0.84, woodOctave(vec2(pondWind.x * 0.9, pondWind.y * 31.0))) + smoothstep(0.68, 0.84, woodOctave(vec2(pondSlant.x * 0.8 + 5.0, pondSlant.y * 27.0)));
+pondScuff *= smoothstep(0.3, 0.65, woodNoise(pondPlace * 0.7 + 23.0));
+pondColor = mix(pondColor, ${glslColor(POND_COLORS.powder)}, 0.22 * smoothstep(0.55, 0.8, pondFrost) + 0.14 * min(pondScuff, 1.0) * (1.0 - 0.5 * pondClear));
 pondColor = mix(pondColor, ${glslColor(POND_COLORS.crack)}, pondCrack * 0.8);
 pondColor += ${glslColor(POND_COLORS.crack)} * pondSkate * 0.3;
 pondColor = mix(pondColor, ${glslColor(POND_COLORS.powder)}, pondPowder);
@@ -269,9 +282,11 @@ float pondWoodRough = clamp(${STAGE_FINISH.roughness.toFixed(3)} - ${STAGE_FINIS
 roughnessFactor = pondIce * pondIceRough + pondCurb * ${POND.roughness.stone.toFixed(3)} + pondWood * pondWoodRough;
 `;
 
-// The baked light of the sides of the curb, which the key light does not reach.
+// The baked light of the sides of the curb, which the key light does not reach, and the pale light
+// that the ice scatters.
 const POND_EMISSIVE_GLSL = /* glsl */ `
 totalEmissiveRadiance += diffuseColor.rgb * ${POND.sideGlow.toFixed(3)} * pondCurb * (1.0 - smoothstep(0.2, 0.7, pondUp));
+totalEmissiveRadiance += diffuseColor.rgb * ${glslColor(POND.iceGlow)} * pondIce;
 `;
 
 // The clear layer: strong on clear ice, weak on frost, and none under snow or on a stone. The wood
