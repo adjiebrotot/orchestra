@@ -19,7 +19,7 @@ export const SKY_LIGHT: Rgb = [0.032, 0.046, 0.115];
  */
 export const MOON = {
   direction: [0.6218, 0.5015, -0.6018],
-  light: [0.03, 0.04, 0.07],
+  light: [0.042, 0.056, 0.098],
 } as const satisfies { direction: Vec3; light: Rgb };
 
 /**
