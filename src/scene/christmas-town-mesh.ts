@@ -259,6 +259,34 @@ export class Triangles {
   }
 
   /**
+   * Adds one triangle of a round part, such as a tier of a pine. Each corner takes the baked light
+   * of a normal between the normal of the triangle and the normal of the round part at the corner
+   * ({@link softNormal}).
+   *
+   * @param bake The lights of the bake.
+   * @param corners The three corners, counterclockwise from the outside.
+   * @param normals The unit normal of the round part at each corner.
+   * @param base The linear base color.
+   * @param soft The share of the normal of the round part, from 0 for a flat face to 1.
+   */
+  round(
+    bake: Bake,
+    corners: readonly [Vec3, Vec3, Vec3],
+    normals: readonly [Vec3, Vec3, Vec3],
+    base: Rgb,
+    soft: number,
+  ): void {
+    const [a, b, c] = corners;
+    const flat = normalOf(a, b, c);
+    this.positions.push(...a, ...b, ...c);
+    for (const [k, p] of corners.entries()) {
+      const light = lightAt(bake, p, softNormal(flat, normals[k]!, soft));
+      this.colors.push(base[0] * light[0], base[1] * light[1], base[2] * light[2]);
+    }
+    this.surfaces.push(this.surface, this.surface, this.surface);
+  }
+
+  /**
    * Makes the geometry of the list, with the attribute `surface` when a triangle has a kind of
    * surface other than plain.
    *
@@ -293,6 +321,37 @@ export function normalOf(a: Vec3, b: Vec3, c: Vec3): Vec3 {
   const x = uy * vz - uz * vy;
   const y = uz * vx - ux * vz;
   const z = ux * vy - uy * vx;
+  const l = Math.hypot(x, y, z) || 1;
+  return [x / l, y / l, z / l];
+}
+
+/**
+ * Gives the unit normal of a round part, such as a tier of a pine, at a turn around its upright
+ * axis.
+ *
+ * @param turn The turn around the axis, in radians.
+ * @param rise How much the normal points up, for a normal of the length 1 on the floor.
+ * @returns The normal.
+ */
+export function roundNormal(turn: number, rise: number): Vec3 {
+  const length = Math.hypot(1, rise);
+  return [Math.cos(turn) / length, rise / length, Math.sin(turn) / length];
+}
+
+/**
+ * Gives a unit normal between the normal of a flat face and the normal of a round part at a
+ * corner of the face. With this normal at each corner, the light changes softly over the round
+ * part, and its flat faces show only a little.
+ *
+ * @param flat The unit normal of the face.
+ * @param round The unit normal of the round part at the corner.
+ * @param soft The share of the normal of the round part, from 0 for a flat face to 1.
+ * @returns The normal.
+ */
+export function softNormal(flat: Vec3, round: Vec3, soft: number): Vec3 {
+  const x = flat[0] + (round[0] - flat[0]) * soft;
+  const y = flat[1] + (round[1] - flat[1]) * soft;
+  const z = flat[2] + (round[2] - flat[2]) * soft;
   const l = Math.hypot(x, y, z) || 1;
   return [x / l, y / l, z / l];
 }

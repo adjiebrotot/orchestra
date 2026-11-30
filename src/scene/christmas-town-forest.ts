@@ -2,7 +2,15 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { flatDistance, landHeight } from './christmas-town-land.ts';
 import type { FarCottage, Land } from './christmas-town-land.ts';
-import { MOON, lightAt, mix, normalOf, randomOf } from './christmas-town-mesh.ts';
+import {
+  MOON,
+  lightAt,
+  mix,
+  normalOf,
+  randomOf,
+  roundNormal,
+  softNormal,
+} from './christmas-town-mesh.ts';
 import type { Bake, Triangles } from './christmas-town-mesh.ts';
 
 /** The forest of the Christmas town (design 4.5, venues): the pines on the hills around the town. */
@@ -14,8 +22,11 @@ export type PineKind = 'spruce' | 'fir' | 'young';
 interface PineForm {
   /** The number of tiers of branches. */
   readonly tiers: number;
-  /** The number of sides of each tier. */
-  readonly sides: number;
+  /**
+   * The number of sides of each tier: of a far pine, and of a pine near the town
+   * ({@link FOREST}.nearReach).
+   */
+  readonly sides: readonly [number, number];
   /** The radius of the lowest tier, as a part of the height of the pine. */
   readonly radius: number;
   /** The height of the bare trunk below the lowest tier, as a part of the height of the pine. */
@@ -28,10 +39,27 @@ export const FOREST = {
   count: 190,
   /** The forms of the kinds of pine. */
   kinds: {
-    spruce: { tiers: 4, sides: 5, radius: 0.2, trunk: 0.11 },
-    fir: { tiers: 3, sides: 5, radius: 0.3, trunk: 0.08 },
-    young: { tiers: 2, sides: 5, radius: 0.32, trunk: 0 },
+    spruce: { tiers: 4, sides: [5, 8], radius: 0.2, trunk: 0.11 },
+    fir: { tiers: 3, sides: [5, 8], radius: 0.3, trunk: 0.08 },
+    young: { tiers: 2, sides: [4, 6], radius: 0.32, trunk: 0 },
   } satisfies Record<PineKind, PineForm>,
+  /**
+   * The distance from the stage middle to which a pine has the larger number of sides. A near
+   * camera of Free mode or of a shot sees only these pines large, so the triangles go there.
+   */
+  nearReach: 52,
+  /**
+   * The rim of a tier: how much the radius of a branch tip, its drop below the tier as a part of
+   * the height of the tier, and its turn around the tier as a part of the step between two tips
+   * change from tip to tip. With an even rim, a tier looked like a perfect cone.
+   */
+  rim: { radius: 0.2, drop: 0.14, turn: 0.3 },
+  /**
+   * The share of the normal of the round tier in the normal of each corner of a face
+   * (`softNormal()`). At 1, a tier looked like a smooth cone of plastic. At 0, each flat face
+   * showed.
+   */
+  soft: 0.65,
   /** The share of the tall pines that are spruces. The others are firs. */
   spruceShare: 0.55,
   /** The height of a tall pine: at the edge of a clump, and in its middle. */
@@ -165,18 +193,15 @@ export function plantForest(
 }
 
 /**
- * Gives the light of a face of a pine: the baked light, with more light of the moon
+ * Gives the light of a point of a pine: the baked light, with more light of the moon
  * ({@link FOREST}.moon).
  *
  * @param bake The lights of the bake.
- * @param p The middle of the face.
- * @param face The unit normal of the face.
- * @param tilt How much the normal turns up for the light, for a face under snow.
+ * @param p The point.
+ * @param n The unit normal at the point.
  * @returns The light, as a factor of each channel of the base color.
  */
-function pineLight(bake: Bake, p: Vec3, face: Vec3, tilt: number): Rgb {
-  const length = Math.hypot(face[0], face[1] + tilt, face[2]);
-  const n: Vec3 = [face[0] / length, (face[1] + tilt) / length, face[2] / length];
+function pineLight(bake: Bake, p: Vec3, n: Vec3): Rgb {
   const light = lightAt(bake, p, n);
   const [mx, my, mz] = MOON.direction;
   const moon = FOREST.moon * Math.max(0, n[0] * mx + n[1] * my + n[2] * mz);
@@ -188,30 +213,33 @@ function pineLight(bake: Bake, p: Vec3, face: Vec3, tilt: number): Rgb {
 }
 
 /**
- * Adds one face of a pine with a color at each corner, in the light of the face.
+ * Adds one face of a pine with a color at each corner. Each corner takes the light of a normal
+ * between the normal of the face and the normal of the round tier ({@link FOREST}.soft), so the
+ * light changes softly around the tier, and its flat faces show only a little.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
  * @param corners The three corners, counterclockwise from the outside.
  * @param colors The linear base color of each corner.
- * @param tilt How much the normal turns up for the light, for a face under snow.
+ * @param normals The unit normal of the round part at each corner, or null for a flat face, which
+ *   takes the light of its own normal at each corner.
  */
 function pineFace(
   list: Triangles,
   bake: Bake,
   corners: readonly [Vec3, Vec3, Vec3],
   colors: readonly [Rgb, Rgb, Rgb],
-  tilt = 0,
+  normals: readonly [Vec3, Vec3, Vec3] | null = null,
 ): void {
   const [a, b, c] = corners;
-  const middle: Vec3 = [
-    (a[0] + b[0] + c[0]) / 3,
-    (a[1] + b[1] + c[1]) / 3,
-    (a[2] + b[2] + c[2]) / 3,
-  ];
-  const light = pineLight(bake, middle, normalOf(a, b, c), tilt);
-  const lit = (color: Rgb): Rgb => [color[0] * light[0], color[1] * light[1], color[2] * light[2]];
-  list.addColors(a, b, c, lit(colors[0]), lit(colors[1]), lit(colors[2]));
+  const flat = normalOf(a, b, c);
+  const lit = (k: 0 | 1 | 2): Rgb => {
+    const n = normals ? softNormal(flat, normals[k], FOREST.soft) : flat;
+    const light = pineLight(bake, corners[k], n);
+    const color = colors[k];
+    return [color[0] * light[0], color[1] * light[1], color[2] * light[2]];
+  };
+  list.addColors(a, b, c, lit(0), lit(1), lit(2));
 }
 
 /**
@@ -228,7 +256,9 @@ export function addForestPine(list: Triangles, bake: Bake, pine: ForestPine, sno
   const random = randomOf(pine.seed);
   const [x, base, z] = pine.at;
   const h = pine.height;
-  const { tiers, sides, radius, trunk } = FOREST.kinds[pine.kind];
+  const { tiers, radius, trunk } = FOREST.kinds[pine.kind];
+  const near = Math.hypot(x, z) < FOREST.nearReach;
+  const sides = FOREST.kinds[pine.kind].sides[near ? 1 : 0];
   const green = mix(
     FOREST.greens[Math.floor(random() * FOREST.greens.length) % FOREST.greens.length]!,
     [0, 0, 0],
@@ -268,33 +298,62 @@ export function addForestPine(list: Triangles, bake: Bake, pine: ForestPine, sno
     const reach = radius * h * (1 - 0.7 * part) * (0.9 + 0.2 * random());
     const turn = random() * Math.PI * 2;
     const apex = at(0, 0, top);
+    // The slope of the cone of the tier, and the normal of its snow, which lies on the top of the
+    // branches and so faces the sky more than the cone does.
+    const slope = reach / ((top - low) * h);
+    const { radius: rimRadius, drop, turn: rimTurn } = FOREST.rim;
+    const step = (Math.PI * 2) / sides;
     const middles: Vec3[] = [];
     const tips: Vec3[] = [];
+    const turns: number[] = [];
+    const tipTurns: number[] = [];
     const snows: number[] = [];
     for (let k = 0; k < sides; k++) {
-      const a = turn + (k / sides) * Math.PI * 2;
-      middles.push(at(a, reach * (0.68 + 0.1 * random()), low + (top - low) * 0.3));
-      const droop = 0.02 * random();
-      tips.push(at(a + Math.PI / sides, reach * (0.95 + 0.18 * random()), low - droop));
+      const a = turn + k * step;
+      const tipTurn = a + step * (0.5 + rimTurn * (random() - 0.5));
+      const middle = low + (top - low) * (0.17 + 0.09 * random());
+      middles.push(at(a, reach * (0.64 + 0.16 * random()), middle));
+      tips.push(
+        at(
+          tipTurn,
+          reach * (1.03 - rimRadius + 2 * rimRadius * random()),
+          low - (top - low) * drop * random(),
+        ),
+      );
+      turns.push(a);
+      tipTurns.push(tipTurn);
       snows.push(random());
     }
     const dark = mix(green, [0, 0, 0], 0.2);
+    const up: Vec3 = [0, 1, 0];
     for (let k = 0; k < sides; k++) {
       const j = (k + 1) % sides;
       // The snow lies thick on the cone of the tier, to its edge. Below the edge, the branch tips
       // are green, with a little snow that hangs over the edge.
       const white0 = mix(snow, green, 0.25 * snows[k]!);
       const white1 = mix(snow, green, 0.25 * snows[j]!);
-      const green0 = mix(green, snow, 0.3 * snows[k]!);
-      const green1 = mix(green, snow, 0.3 * snows[j]!);
+      const green0 = mix(green, snow, 0.12 + 0.3 * snows[k]!);
+      const green1 = mix(green, snow, 0.12 + 0.3 * snows[j]!);
+      const snow0 = roundNormal(turns[k]!, slope + FOREST.snowTilt);
+      const snow1 = roundNormal(turns[j]!, slope + FOREST.snowTilt);
       pineFace(
         list,
         bake,
         [apex, middles[j]!, middles[k]!],
         [snow, white1, white0],
-        FOREST.snowTilt,
+        [up, snow1, snow0],
       );
-      pineFace(list, bake, [middles[k]!, middles[j]!, tips[k]!], [green0, green1, dark]);
+      pineFace(
+        list,
+        bake,
+        [middles[k]!, middles[j]!, tips[k]!],
+        [green0, green1, dark],
+        [
+          roundNormal(turns[k]!, slope),
+          roundNormal(turns[j]!, slope),
+          roundNormal(tipTurns[k]!, 0.1),
+        ],
+      );
     }
   }
 }
