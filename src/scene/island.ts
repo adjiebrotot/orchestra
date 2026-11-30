@@ -246,6 +246,11 @@ function placePalms(plan: IslandPlan): Palm[] {
       1.0 + 0.35 * random(),
     );
   }
+  // Two palms beside the boardwalk, near the default camera. The cutaway takes them out of the
+  // default view, and the shadows of their fronds stay on the sand and on the planks in front of
+  // the stage.
+  add(-5.2, half + unit * 1.0, [-0.5, 0.6], 0.2, 1.1);
+  add(-1.9, half + unit * 0.95, [0.9, 0.3], 0.16, 1.1);
   return palms;
 }
 
