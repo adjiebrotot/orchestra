@@ -585,7 +585,7 @@ void main() {
   if (vLand.y > 0.02) {
     // The grass: thin at its edge, where the sand shows between the tufts, greens in patches, a
     // few dry blades, and small flowers.
-    float cover = smoothstep(0.4, 0.75, vLand.y * (0.75 + 0.5 * noise(p * 0.35 + 2.0)) + (noise(p * 0.9) - 0.5) * 0.45 + (noise(p * 5.5) - 0.5) * 0.5 * fine);
+    float cover = smoothstep(0.4, 0.75, vLand.y * (0.75 + 0.5 * noise(p * 0.35 + 2.0)) + (noise(p * 0.9) - 0.5) * 0.45 + (noise(vec2(p.x + p.y, p.x - p.y) * 3.9) - 0.5) * 0.5 * fine);
     float g = noise(p * 0.5) * 0.6 + noise(p * 2.3) * 0.4;
     float blades = mix(0.5, noise(p * vec2(34.0, 9.0)) * 0.5 + noise(p * vec2(11.0, 41.0)) * 0.5, fine);
     vec3 grass = mix(vec3(0.016, 0.05, 0.012), vec3(0.05, 0.1, 0.02), g) * (0.6 + 0.8 * blades);
