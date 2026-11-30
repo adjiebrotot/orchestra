@@ -216,7 +216,9 @@ function placePalms(plan: IslandPlan): Palm[] {
       0.36,
     );
     add(x0 + sign * 2.4, -half + 3.2, [sign * 0.9, -0.2], 0.42);
-    add(x0 + sign * 0.6, 0.6 + 0.4 * sign, [sign * 0.7, 0.25], 0.26, 1.08);
+    // This palm leans in over the side of the stage, so its crown hangs into the top corner of the
+    // default view, and the shadows of its fronds fall on the deck.
+    add(x0 + sign * 0.6, 0.6 + 0.4 * sign, [-sign * 0.9, 0.3], 0.3, 0.95);
     add(x0 + sign * 3.6, half - 0.6, [sign * 0.85, 0.5], 0.42, 0.95);
     add(x0 + sign * 1.4, half + 2.6, [sign * 0.6, 0.8], 0.3, 1.1);
   }
