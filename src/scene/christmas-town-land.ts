@@ -240,20 +240,25 @@ export const FOREST = {
   count: 240,
   /** The lowest and the highest pine. */
   height: [3.4, 7.6],
-  /** The tiers of a pine, and the sides of each tier. */
+  /** The number of tiers of a pine. */
   tiers: 3,
+  /** The number of sides of each tier. */
   sides: 5,
-  /** The least distance of a pine from the flat ground, and from a far cottage. */
+  /** The least distance of a pine from the flat ground. */
   start: 1.2,
+  /** The least distance of a pine from the middle of a far cottage. */
   clear: 8,
   /** The radius of the footprint of a pine for the cutaway of the square. */
   reach: 3,
 } as const;
 
-/** One pine of the forest: its foot, its height, and the seed of its details. */
+/** One pine of the forest. */
 export interface ForestPine {
+  /** The foot of the pine on the land. */
   readonly at: Vec3;
+  /** The height of the pine, in meters. */
   readonly height: number;
+  /** The seed of the details of the pine. */
   readonly seed: number;
 }
 
@@ -395,10 +400,13 @@ export const FAR_COTTAGES = {
   boards: [0.05, 0.028, 0.016],
 } as const;
 
-/** One far cottage: its foot, the unit direction of its front on the floor, and its number. */
+/** One far cottage. */
 export interface FarCottage {
+  /** The middle of the foot of the cottage on the land. */
   readonly at: Vec3;
+  /** The unit direction out of its front on the floor, toward the stage: x and z. */
   readonly out: readonly [number, number];
+  /** The number of its place of {@link FAR_COTTAGES}.places, which sets its paint. */
   readonly index: number;
 }
 

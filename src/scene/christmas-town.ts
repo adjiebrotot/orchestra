@@ -186,13 +186,13 @@ const GIFT_COLORS: readonly (readonly [Rgb, Rgb])[] = [
   ],
 ];
 
-/**
- * The colors of the pools of warm light that the bake puts on the snow, in linear values: the
- * bounce of the lit stage, a lamp post, and a paper lantern.
- */
+/** The colors of the pools of warm light that the bake puts on the snow, in linear values. */
 const POOLS = {
+  /** The bounce of the lit stage. */
   stage: [0.8, 0.5, 0.27],
+  /** The light of a lamp post. */
   lamp: [1.05, 0.55, 0.17],
+  /** The light of a paper lantern. */
   paper: [0.42, 0.22, 0.07],
 } as const satisfies Record<string, Rgb>;
 

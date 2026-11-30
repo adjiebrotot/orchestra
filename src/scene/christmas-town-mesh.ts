@@ -13,12 +13,13 @@ import type { Vec3 } from '../models/tuples.ts';
 export const SKY_LIGHT: Rgb = [0.032, 0.046, 0.115];
 
 /**
- * The moon of the town: the unit direction toward it, at the back right and 30° above the horizon,
- * and its light on a surface that faces it, in linear values. The light of the moon gives each
- * roof, wall, and hill a light side and a blue side in shade.
+ * The moon of the town. Its light gives each roof, wall, and hill a light side and a blue side in
+ * shade.
  */
 export const MOON = {
+  /** The unit direction toward the moon: at the back right, 30° above the horizon. */
   direction: [0.6218, 0.5015, -0.6018],
+  /** The light of the moon on a surface that faces it, in linear values. */
   light: [0.042, 0.056, 0.098],
 } as const satisfies { direction: Vec3; light: Rgb };
 

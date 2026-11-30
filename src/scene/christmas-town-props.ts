@@ -351,15 +351,19 @@ export function addBench(list: Triangles, bake: Bake, frame: PropFrame, snow: Rg
 
 /** The garland on the front of the stage: a rope of fir that hangs in swags, with bows and lights. */
 export const GARLAND = {
-  /** The largest length of one swag, its sag, and the radius of the rope of fir. */
+  /** The largest length of one swag. */
   swag: 1.5,
+  /** The sag of the middle of a swag below its pegs. */
   sag: 0.17,
+  /** The radius of the rope of fir. */
   radius: 0.055,
-  /** The number of parts of the rope of one swag, and the number of its lights. */
+  /** The number of parts of the rope of one swag. */
   parts: 5,
+  /** The number of lights of one swag. */
   lights: 5,
-  /** The linear color and the size of a light. */
+  /** The linear color of a light. */
   light: [4.6, 3, 1.3],
+  /** The size of a light. */
   lightSize: 0.14,
 } as const;
 
