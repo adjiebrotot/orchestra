@@ -16,8 +16,11 @@ export const ISLAND_SHADOW = {
    * shade, in meters: only a part that stands on the ground or in the water gives one.
    */
   contactHeight: 0.2,
-  /** The radius of one blur of the contact shade, in texels. Two blurs give a soft edge. */
-  contactBlur: 4,
+  /**
+   * The radius of one blur of the contact shade, in texels of its channel. The channel has half
+   * the side of the map, because the shade is soft. Two blurs give a soft edge.
+   */
+  contactBlur: 2,
 } as const;
 
 /** The square of the ground that a shadow map covers, and the height of its plane. */
@@ -138,6 +141,38 @@ function blur(plane: Uint8Array, size: number, radius: number): void {
 }
 
 /**
+ * Softens a channel in place with a box of 3 by 3 texels, so that the edge of a shadow has no
+ * steps.
+ *
+ * @param plane The channel, a square of `size` texels.
+ * @param size The side of the channel, in texels.
+ */
+function soften(plane: Uint8Array, size: number): void {
+  for (let y = 0; y < size; y++) {
+    const row = y * size;
+    let before = plane[row] ?? 0;
+    let here = before;
+    for (let x = 0; x < size; x++) {
+      const after = plane[row + Math.min(x + 1, size - 1)] ?? 0;
+      plane[row + x] = (before + here + after) / 3;
+      before = here;
+      here = after;
+    }
+  }
+  let above = plane.slice(0, size);
+  let current = new Uint8Array(size);
+  for (let y = 0; y < size; y++) {
+    const row = y * size;
+    current.set(plane.subarray(row, row + size));
+    const below = Math.min(y + 1, size - 1) * size;
+    for (let x = 0; x < size; x++) {
+      plane[row + x] = ((above[x] ?? 0) + (current[x] ?? 0) + (plane[below + x] ?? 0)) / 3;
+    }
+    [above, current] = [current, above];
+  }
+}
+
+/**
  * Draws the shadow map of the island. Each triangle of the lists falls along the rays of the sun
  * onto the plane of the frame. The red channel holds the shadows of the still low parts, the
  * green channel the shadows of the parts that sway, and the blue channel the shadows of the still
@@ -155,7 +190,8 @@ export function bakeShadowMap(frame: ShadowFrame, lists: readonly IslandFaces[])
   const low = new Uint8Array(count);
   const sway = new Uint8Array(count);
   const tall = new Uint8Array(count);
-  const contact = new Uint8Array(count);
+  const half = size / 2;
+  const contact = new Uint8Array(half * half);
   const planes = [null, low, sway, tall] as const;
   const runX = SUN_DIRECTION[0] / SUN_DIRECTION[1];
   const runZ = SUN_DIRECTION[2] / SUN_DIRECTION[1];
@@ -179,8 +215,8 @@ export function bakeShadowMap(frame: ShadowFrame, lists: readonly IslandFaces[])
         const rise = y - frame.y;
         shadow[k * 2] = (x - rise * runX - frame.x) * texels;
         shadow[k * 2 + 1] = (z - rise * runZ - frame.z) * texels;
-        foot[k * 2] = (x - frame.x) * texels;
-        foot[k * 2 + 1] = (z - frame.z) * texels;
+        foot[k * 2] = (x - frame.x) * texels * 0.5;
+        foot[k * 2 + 1] = (z - frame.z) * texels * 0.5;
         lowest = Math.min(lowest, rise);
       }
       const surface = surfaces[t * 3] ?? 0;
@@ -200,23 +236,23 @@ export function bakeShadowMap(frame: ShadowFrame, lists: readonly IslandFaces[])
           : null,
       );
       if (casts[t] !== ISLAND_CASTS.sway && lowest < contactHeight) {
-        fill(contact, size, foot, null);
-        trace(contact, size, foot);
+        fill(contact, half, foot, null);
+        trace(contact, half, foot);
       }
     }
   }
-  blur(low, size, 1);
-  blur(sway, size, 1);
-  blur(tall, size, 1);
-  blur(contact, size, contactBlur);
-  blur(contact, size, contactBlur);
+  soften(low, size);
+  soften(sway, size);
+  soften(tall, size);
+  blur(contact, half, contactBlur);
+  blur(contact, half, contactBlur);
 
   const data = new Uint8Array(count * 4);
   for (let i = 0; i < count; i++) {
     data[i * 4] = low[i] ?? 0;
     data[i * 4 + 1] = sway[i] ?? 0;
     data[i * 4 + 2] = tall[i] ?? 0;
-    data[i * 4 + 3] = contact[i] ?? 0;
+    data[i * 4 + 3] = contact[((i / size) >> 1) * half + ((i % size) >> 1)] ?? 0;
   }
   const texture = new DataTexture(data, size, size, RGBAFormat);
   texture.magFilter = LinearFilter;
