@@ -1084,8 +1084,16 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
  * @param at The middle of its foot.
  * @param size The radius, in meters.
  * @param seed The seed.
+ * @param bumps The share of the radius that the noise moves a corner. A smaller share gives a
+ *   round boulder.
  */
-export function addRock(list: IslandFaces, at: Vec3, size: number, seed: number): void {
+export function addRock(
+  list: IslandFaces,
+  at: Vec3,
+  size: number,
+  seed: number,
+  bumps = 0.22,
+): void {
   const random = randomOf(seed);
   const tone = mix(BUILDING_COLORS.rock, BUILDING_COLORS.rockDark, random() * 0.8);
   const squash = 0.55 + 0.3 * random();
@@ -1096,7 +1104,7 @@ export function addRock(list: IslandFaces, at: Vec3, size: number, seed: number)
       [size * (0.9 + 0.3 * random()), size * squash, size * (0.9 + 0.3 * random())],
       tone,
       random,
-      0.22,
+      bumps,
     ),
   );
 }

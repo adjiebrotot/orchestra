@@ -55,7 +55,9 @@ import {
   addCoconut,
   addFern,
   addGrass,
+  addHibiscus,
   addPalm,
+  FLOWER_COLORS,
   PLANT_COLORS,
   palmCasters,
   trunkAt,
@@ -355,6 +357,7 @@ export function createSunnyIsland(stageSide: number): Group {
   near.anchor = NO_CUT;
   near.bake = bake;
   addPlantings(near, plan, palms);
+  addFramePlants(near, plan);
   addBeachProps(near, plan, palms);
   addDeckFoot(near, plan);
   addDeckLanterns(near, plan);
@@ -613,6 +616,48 @@ function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[
     } else {
       addBush(list, [x, ground.y - 0.04, z], 0.6 + 0.4 * size, 600 + k, Math.floor(random() * 5));
     }
+  }
+}
+
+/**
+ * Adds the plants and the boulders that frame the default view (`ISLAND_VIEW` of
+ * `scene/venue.ts`), as in `island-target.webp`: at each side of the boardwalk, in the bottom
+ * corners of the view, a hibiscus, a plant with wide leaves, a fern, and round boulders. A
+ * hibiscus with a plant of wide leaves also grows at each side of the deck. The plants beside the
+ * boardwalk are low and stay in each view. A camera in front of them looks over them at the
+ * stage.
+ *
+ * @param list The triangles, with the bake of the shadows.
+ * @param plan The plan of the land.
+ */
+function addFramePlants(list: IslandFaces, plan: IslandPlan): void {
+  const { half, unit } = plan;
+  const [red, pink] = [FLOWER_COLORS[0]!, FLOWER_COLORS[1]!];
+  const at = (x: number, z: number): Vec3 => [x, groundAt(plan, x, z).y - 0.04, z];
+  // The distance of the group from the front edge of the stage: a little nearer to the stage than
+  // the foot of the default view on the ground.
+  const front = half + unit * 0.42;
+  const side = ISLAND.boardwalk.width / 2;
+  for (const sign of [-1, 1]) {
+    // The right group stands a little nearer to the camera than the left group.
+    const x = (out: number): number => sign * (side + out);
+    const z = (back: number): number => front + back + (sign > 0 ? 0.25 : 0);
+    const tint = sign < 0 ? red : pink;
+    addBush(list, at(x(1.1), z(-0.7)), 0.6, 881 + sign * 2, 3);
+    addBanana(list, at(x(2.5), z(0.2)), 1.2, 851 + sign);
+    addFern(list, at(x(0.6), z(0.5)), 0.5, 861 + sign);
+    addHibiscus(list, at(x(1.7), z(0.9)), 0.9, 841 + sign, tint);
+    addRock(list, at(x(1.0), z(1.5)), 0.42, 811 + sign, 0.09);
+    addRock(list, at(x(2.0), z(1.9)), 0.3, 831 + sign, 0.09);
+    addRock(list, at(x(0.55), z(2.2)), 0.3, 821 + sign, 0.09);
+    // The plants at the side of the deck. A banana plant takes the cutaway, because it is tall.
+    const beside = sign * (half + 1.0);
+    addHibiscus(list, at(beside, 2.4), 1.0, 891 + sign, sign < 0 ? pink : red);
+    addFern(list, at(beside - sign * 0.1, 3.5), 0.6, 901 + sign);
+    addRock(list, at(beside + sign * 0.5, 3.9), 0.4, 911 + sign, 0.09);
+    list.anchor = [beside + sign * 0.7, 0.9, 0.8];
+    addBanana(list, at(beside + sign * 0.7, 0.9), 1.7, 921 + sign);
+    list.anchor = NO_CUT;
   }
 }
 
