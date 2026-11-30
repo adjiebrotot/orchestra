@@ -5,8 +5,8 @@ import type { Bake, Bulb, Triangles } from './christmas-town-mesh.ts';
 import type { Shade } from './christmas-town-shade.ts';
 
 /**
- * The small props of the square of the Christmas town (design 4.5, venues): heaps of snow, the
- * garland on the stage, the snow at the foot of the stage, and the steps to the stage. The values
+ * The small props of the square of the Christmas town (design 4.5, venues): heaps of snow,
+ * bushes under snow, the garland on the stage, the snow at the foot of the stage, and the steps to the stage. The values
  * are in meters.
  */
 
@@ -15,6 +15,7 @@ export const PROP_COLORS = {
   wood: [0.2, 0.1, 0.045],
   darkWood: [0.085, 0.04, 0.02],
   fir: [0.02, 0.07, 0.035],
+  bush: [0.035, 0.11, 0.045],
   bow: [0.5, 0.02, 0.02],
 } as const satisfies Record<string, Rgb>;
 
@@ -147,6 +148,29 @@ export function addMound(
     }
     inner = outer;
   }
+}
+
+/**
+ * Adds a small bush under snow: a round dome of leaves, with a cap of snow on its top.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param at The middle of its foot.
+ * @param radius The radius of the bush.
+ * @param seed The seed of its outline.
+ * @param snow The linear color of the snow.
+ */
+export function addBush(
+  list: Triangles,
+  bake: Bake,
+  at: Vec3,
+  radius: number,
+  seed: number,
+  snow: Rgb,
+): void {
+  addMound(list, bake, at, radius, radius * 0.95, seed, PROP_COLORS.bush);
+  const cap: Vec3 = [at[0], at[1] + radius * 0.5, at[2]];
+  addMound(list, bake, cap, radius * 0.74, radius * 0.56, seed + 1, snow);
 }
 
 /** The garland on the front of the stage: a rope of fir that hangs in swags, with bows and lights. */

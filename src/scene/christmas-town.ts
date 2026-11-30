@@ -44,7 +44,7 @@ import {
 import type { Flat, Land } from './christmas-town-land.ts';
 import { MOON, Triangles, addBall, mix, randomOf, roundNormal } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
-import { addGarland, addMound, addSnowBanks, addSteps } from './christmas-town-props.ts';
+import { addBush, addGarland, addMound, addSnowBanks, addSteps } from './christmas-town-props.ts';
 import {
   SHADE,
   SHADE_FRAGMENT,
@@ -1463,7 +1463,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     shades.push(roundShade([snowman[0], FLOOR_Y, snowman[2]], TOWN.snowmen.height * 0.55, 0.5));
   }
   const garlandLights: Bulb[] = [];
-  shades.push(...addProps(heroList, world, stageSide, tree, garlandLights));
+  shades.push(...addProps(heroList, world, stageSide, garlandLights));
   const hero = new Mesh(heroList.geometry(), bakedMaterial(NEAR_VERTEX, NEAR_FRAGMENT, false));
 
   const lights = bulbPoints(
@@ -1523,22 +1523,15 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
 
 /**
  * Adds the few props of the square: the snow at the foot of the stage, its steps, the garland on
- * its front and its sides, and round heaps of snow.
+ * its front and its sides, round heaps of snow, and small bushes under snow.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
  * @param stageSide The stage side `S`, in meters.
- * @param tree The great tree.
  * @param bulbs The list that takes the lights of the garland.
  * @returns The contact shade of each prop, and each footprint.
  */
-function addProps(
-  list: Triangles,
-  bake: Bake,
-  stageSide: number,
-  tree: GreatTree,
-  bulbs: Bulb[],
-): Shade[] {
+function addProps(list: Triangles, bake: Bake, stageSide: number, bulbs: Bulb[]): Shade[] {
   const half = stageSide / 2;
   const snow = TOWN_COLORS.snow;
   const shades: Shade[] = [];
@@ -1566,20 +1559,37 @@ function addProps(
     addGarland(list, bake, [sign * half, y, inner], [sign * half, y, -inner], [sign, 0, 0], bulbs);
   }
 
-  // A few large round heaps of snow: at the ends of the rows of stalls, and beside the tree.
+  // A few large round heaps of snow: at the two ends of each row of stalls, and behind the back
+  // corners of the stage.
   const stallEnd = half + TOWN.stalls.gap;
-  const back = tree.z - TOWN.tree.radius * tree.height;
   const heaps: readonly (readonly [number, number, number, number])[] = [
-    [-stallEnd - 0.2, half * 0.42, 1.0, 0.5],
-    [stallEnd + 0.1, half * 0.44, 0.95, 0.48],
-    [-stallEnd + 0.3, -half - 0.5, 1.0, 0.5],
-    [stallEnd - 0.2, -half - 0.7, 1.1, 0.55],
-    [-half - 2.2, back + 1.5, 1.05, 0.5],
-    [half + 2.6, back + 1.2, 1.15, 0.55],
+    [-stallEnd - 0.5, half * 0.36, 1.25, 0.5],
+    [stallEnd + 0.4, half * 0.38, 1.2, 0.48],
+    [-stallEnd + 0.3, -half - 0.9, 1.0, 0.5],
+    [stallEnd - 0.2, -half - 1.1, 1.1, 0.55],
+    [half * 0.55, -half - 1.7, 1.45, 0.42],
+    [-half * 0.62, -half - 1.6, 1.2, 0.36],
   ];
   for (const [k, [x, z, radius, height]] of heaps.entries()) {
     addMound(list, bake, [x, FLOOR_Y, z], radius, height, 300 + k * 13, snow);
     shades.push(roundShade([x, FLOOR_Y, z], radius * 1.25, 0.3));
+  }
+
+  // Small bushes under snow, as in `town-target.webp`: at the front end of each row of stalls,
+  // and on the heaps behind the back corners of the stage. Each holds its x, its z, its height
+  // above the ground, and its radius.
+  const bushes: readonly (readonly [number, number, number, number])[] = [
+    [-stallEnd - 0.75, half * 0.36 + 0.3, 0.3, 0.5],
+    [-stallEnd + 0.1, half * 0.36 + 0.75, 0.12, 0.4],
+    [-stallEnd - 1.4, half * 0.36 + 0.9, 0.1, 0.44],
+    [stallEnd + 0.6, half * 0.38 + 0.35, 0.3, 0.48],
+    [stallEnd - 0.2, half * 0.38 + 0.85, 0.1, 0.4],
+    [half * 0.55 - 0.45, -half - 1.6, 0.26, 0.52],
+    [half * 0.55 + 0.6, -half - 1.45, 0.16, 0.42],
+    [-half * 0.62 + 0.2, -half - 1.5, 0.2, 0.42],
+  ];
+  for (const [k, [x, z, lift, radius]] of bushes.entries()) {
+    addBush(list, bake, [x, FLOOR_Y + lift, z], radius, 500 + k * 7, snow);
   }
 
   return shades;
