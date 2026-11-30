@@ -907,18 +907,10 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
  * @param at The middle of its foot.
  * @param size The radius, in meters.
  * @param seed The seed.
- * @param tones The lightest and the darkest linear base color of the rock. The default is the
- *   gray rock of the point.
  */
-export function addRock(
-  list: IslandFaces,
-  at: Vec3,
-  size: number,
-  seed: number,
-  tones: readonly [Rgb, Rgb] = [BUILDING_COLORS.rock, BUILDING_COLORS.rockDark],
-): void {
+export function addRock(list: IslandFaces, at: Vec3, size: number, seed: number): void {
   const random = randomOf(seed);
-  const tone = mix(tones[0], tones[1], random() * 0.8);
+  const tone = mix(BUILDING_COLORS.rock, BUILDING_COLORS.rockDark, random() * 0.8);
   const squash = 0.55 + 0.3 * random();
   list.withSurface(ISLAND_SURFACES.rock, () =>
     addBall(
