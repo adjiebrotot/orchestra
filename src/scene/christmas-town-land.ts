@@ -523,7 +523,7 @@ void main() {
   vec3 rock = mix(vec3(0.27, 0.235, 0.21), vec3(0.35, 0.3, 0.26), tone) * (0.94 + 0.12 * hash2(id * 1.7 + 11.0));
   // A stone is lighter in its middle, as its round top catches the light.
   rock *= 0.92 + 0.14 * (1.0 - smoothstep(0.0, 0.45, length(f)));
-  vec3 gap = vec3(0.17, 0.15, 0.145);
+  vec3 gap = vec3(0.2, 0.175, 0.16);
   vec3 stones = mix(vec3(0.28, 0.245, 0.22), mix(gap, rock, stone), fine);
   float rim = max(abs(p.x), abs(p.y)) - uHalf;
   float bias = clamp(rim * 0.04 + 0.1, -0.04, 0.34);
