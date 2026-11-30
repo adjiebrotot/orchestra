@@ -44,7 +44,14 @@ import {
 import type { Flat, Land } from './christmas-town-land.ts';
 import { MOON, Triangles, addBall, mix, randomOf, roundNormal } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
-import { addBush, addGarland, addMound, addSnowBanks, addSteps } from './christmas-town-props.ts';
+import {
+  addBush,
+  addGarland,
+  addMound,
+  addSnowBanks,
+  addSnowRim,
+  addSteps,
+} from './christmas-town-props.ts';
 import {
   SHADE,
   SHADE_FRAGMENT,
@@ -1522,8 +1529,8 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
 }
 
 /**
- * Adds the few props of the square: the snow at the foot of the stage, its steps, the garland on
- * its front and its sides, round heaps of snow, and small bushes under snow.
+ * Adds the few props of the square: the snow on the rim and at the foot of the stage, its steps,
+ * the garland on its front and its sides, round heaps of snow, and small bushes under snow.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
@@ -1536,14 +1543,34 @@ function addProps(list: Triangles, bake: Bake, stageSide: number, bulbs: Bulb[])
   const snow = TOWN_COLORS.snow;
   const shades: Shade[] = [];
 
-  // Snow lies against the foot of the skirt of the stage. The steps stand at the cut of the front
-  // right corner, which has no snow and no garland.
+  // A thick rim of snow lies on the edge of the top of the stage, and snow lies against the foot
+  // of the skirt at the back. The steps stand at the cut of the front right corner, which has no
+  // snow and no garland.
   const outline = stageOutline(stageSide);
   const inner = half - STAGE_CORNER_CUT * stageSide;
   const stepsSide = outline.findIndex(
     ([x, z]) => Math.abs(x - inner) < 1e-6 && Math.abs(z - half) < 1e-6,
   );
-  addSnowBanks(list, bake, outline, FLOOR_Y, snow, stepsSide);
+  const sides = outline.map((_, side) => side);
+  addSnowRim(
+    list,
+    bake,
+    outline,
+    snow,
+    sides.filter((side) => side !== stepsSide),
+  );
+  addSnowBanks(
+    list,
+    bake,
+    outline,
+    FLOOR_Y,
+    snow,
+    sides.filter((side) => {
+      const a = outline[side]!;
+      const b = outline[(side + 1) % outline.length]!;
+      return a[1] + b[1] < -half;
+    }),
+  );
   const cut = (half + inner) / 2;
   shades.push(
     addSteps(list, bake, { at: [cut, FLOOR_Y, cut], turn: -Math.PI / 4 }, -FLOOR_Y, snow),

@@ -6,8 +6,8 @@ import type { Shade } from './christmas-town-shade.ts';
 
 /**
  * The small props of the square of the Christmas town (design 4.5, venues): heaps of snow,
- * bushes under snow, the garland on the stage, the snow at the foot of the stage, and the steps to the stage. The values
- * are in meters.
+ * bushes under snow, the garland on the stage, the snow on the rim and at the foot of the stage,
+ * and the steps to the stage. The values are in meters.
  */
 
 /** The colors of the props, in linear values. */
@@ -285,15 +285,16 @@ export const BANKS = {
 /**
  * Adds the snow at the foot of the stage: a soft slope of snow from the skirt down to the ground
  * of the square, with an uneven top and an uneven foot, as the wind piles it. Each corner takes
- * the light of a round slope, so the bank is soft, as the heaps of snow are. A gap in the bank
- * leaves room for a part that stands at the stage, such as the steps.
+ * the light of a round slope, so the bank is soft, as the heaps of snow are. Only the sides of
+ * the back have a bank: the cobbles meet the skirt at the front and at the two sides, as in
+ * `town-target.webp`.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
  * @param outline The corners of the outline of the stage, x and z, counterclockwise from above.
  * @param floor The y of the ground of the square.
  * @param snow The linear color of the snow.
- * @param gap The side of the outline with no bank, by the index of its first corner, or -1.
+ * @param sides The sides of the outline with a bank, each by the index of its first corner.
  */
 export function addSnowBanks(
   list: Triangles,
@@ -301,7 +302,7 @@ export function addSnowBanks(
   outline: readonly (readonly [number, number])[],
   floor: number,
   snow: Rgb,
-  gap = -1,
+  sides: readonly number[],
 ): void {
   const random = randomOf(2512);
   const count = outline.length;
@@ -365,7 +366,7 @@ export function addSnowBanks(
     return [snow[0] * light[0], snow[1] * light[1], snow[2] * light[2]];
   };
   for (let i = 0; i < rings.length; i++) {
-    if (cuts[i]!.side === gap) {
+    if (!sides.includes(cuts[i]!.side)) {
       continue;
     }
     const a = rings[i]!;
@@ -377,6 +378,122 @@ export function addSnowBanks(
       const b1 = b.points[k + 1]!;
       list.addColors(a0, a1, b1, colorAt(a, k), colorAt(a, k + 1), colorAt(b, k + 1));
       list.addColors(a0, b1, b0, colorAt(a, k), colorAt(b, k + 1), colorAt(b, k));
+    }
+  }
+}
+
+/**
+ * The rim of snow on the edge of the top of the stage, as in `town-target.webp`: a thick round
+ * bank along the outline.
+ */
+export const RIM = {
+  /** The largest distance between two cuts of the rim along the outline. */
+  step: 0.7,
+  /**
+   * The profile of the rim, from its outer foot over its round top to its inner foot: the
+   * distance in from the outline, and the height above the top of the stage.
+   */
+  profile: [
+    [-0.05, -0.04],
+    [-0.075, 0.035],
+    [-0.03, 0.095],
+    [0.07, 0.125],
+    [0.17, 0.105],
+    [0.25, 0.05],
+    [0.31, 0],
+  ],
+  /** The least and the largest factor of the height and of the width of the rim at a cut. */
+  size: [0.82, 1.12],
+} as const;
+
+/**
+ * Adds the rim of snow on the edge of the top of the stage: a round bank that follows the
+ * outline, with a size of its own at each cut, as the wind piles it. Each corner takes the light
+ * of the round bank, so the rim is soft.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param outline The corners of the outline of the stage, x and z, counterclockwise from above.
+ * @param snow The linear color of the snow.
+ * @param sides The sides of the outline with a rim, each by the index of its first corner.
+ */
+export function addSnowRim(
+  list: Triangles,
+  bake: Bake,
+  outline: readonly (readonly [number, number])[],
+  snow: Rgb,
+  sides: readonly number[],
+): void {
+  const random = randomOf(1224);
+  const count = outline.length;
+  const outOf = (i: number): [number, number] => {
+    const a = outline[(i + count) % count]!;
+    const b = outline[(i + 1) % count]!;
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    return [-(b[1] - a[1]) / length, (b[0] - a[0]) / length];
+  };
+  const { profile, step, size } = RIM;
+  // A cut of the rim: the points of its profile, and the normal of the round bank at each point.
+  const cutAt = (at: readonly [number, number], out: readonly [number, number]) => {
+    const factor = size[0] + (size[1] - size[0]) * random();
+    const length = Math.hypot(out[0], out[1]);
+    const points = profile.map(([d, y]): Vec3 => {
+      const reach = d < 0 ? d : d * factor;
+      return [at[0] - out[0] * reach, y > 0 ? y * factor : y, at[1] - out[1] * reach];
+    });
+    const colors = profile.map((_, k): Rgb => {
+      const [d0, y0] = profile[Math.max(0, k - 1)]!;
+      const [d1, y1] = profile[Math.min(profile.length - 1, k + 1)]!;
+      // The profile goes up and in, so its normal is its direction turned out and up.
+      const [nOut, nUp] = [y1 - y0, d1 - d0];
+      const l = Math.hypot(nOut, nUp) * length;
+      const light = lightAt(bake, points[k]!, [
+        (out[0] * nOut) / l,
+        Math.max(0.2, (nUp * length) / l),
+        (out[1] * nOut) / l,
+      ]);
+      return [snow[0] * light[0], snow[1] * light[1], snow[2] * light[2]];
+    });
+    return { points, colors };
+  };
+  for (const side of sides) {
+    const a = outline[side]!;
+    const b = outline[(side + 1) % count]!;
+    const out = outOf(side);
+    // The cut at each end of the side takes the direction between its two sides, so that the rims
+    // of two sides meet.
+    const miter = (other: readonly [number, number]): [number, number] => {
+      const scale = 1 / (1 + other[0] * out[0] + other[1] * out[1]);
+      return [(other[0] + out[0]) * scale, (other[1] + out[1]) * scale];
+    };
+    const steps = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / step);
+    const cuts = [cutAt(a, miter(outOf(side - 1)))];
+    for (let k = 1; k < steps; k++) {
+      const t = k / steps;
+      cuts.push(cutAt([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], out));
+    }
+    cuts.push(cutAt(b, miter(outOf(side + 1))));
+    for (let i = 0; i + 1 < cuts.length; i++) {
+      const p = cuts[i]!;
+      const q = cuts[i + 1]!;
+      for (let k = 0; k + 1 < profile.length; k++) {
+        list.addColors(
+          p.points[k]!,
+          q.points[k]!,
+          q.points[k + 1]!,
+          p.colors[k]!,
+          q.colors[k]!,
+          q.colors[k + 1]!,
+        );
+        list.addColors(
+          p.points[k]!,
+          q.points[k + 1]!,
+          p.points[k + 1]!,
+          p.colors[k]!,
+          q.colors[k + 1]!,
+          p.colors[k + 1]!,
+        );
+      }
     }
   }
 }
