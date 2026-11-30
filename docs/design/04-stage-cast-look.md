@@ -1771,6 +1771,10 @@ stay intact.
     the shader draws its pattern. The kinds are thatch, woven bamboo, the rings of a trunk, the
     grain of a plank, rock, old paint, and weathered wood. Rock and wood are dark and wet near
     the water. Each pattern fades to its mean far from the camera.
+  - **Openings.** A door or a window of the lighthouse and of its house has a frame that stands
+    out of the wall, and a pane between the wall and the front of the frame (`addOpening()`,
+    `opening` of `ISLAND_BUILDINGS`). Reason: at the distance of the lighthouse, one step of the
+    depth buffer is some millimeters. A pane in the plane of its frame flickered in stripes.
   - **Sky.** The sky is deep blue at the zenith and bright at the horizon, with a warm glow
     around the sun and thin high clouds that drift. Low-poly clouds stand in a far bank over the
     horizon and in a row above it. Each corner of a puff takes the color of its normal and its

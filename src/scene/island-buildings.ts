@@ -19,6 +19,13 @@ export const ISLAND_BUILDINGS = {
    * number of red bands.
    */
   lighthouse: { height: 6.4, foot: 0.9, top: 0.58, bands: 3 },
+  /**
+   * A door or a window of a painted wall: how far the front of its frame and its pane stand out of
+   * the wall. The pane lies between the wall and the front of the frame. Reason: a pane in the
+   * plane of its frame, or a few millimeters from the wall, has almost the depth of the face
+   * behind it, and the two faces flickered in stripes.
+   */
+  opening: { frame: 0.05, pane: 0.025 },
 } as const;
 
 /** The colors of the buildings and the props, as base colors in linear values. */
@@ -644,6 +651,103 @@ export function addHut(
   list.cast = ISLAND_CASTS.low;
 }
 
+/** The sizes of an opening of a wall, in meters. */
+interface Opening {
+  /** The width with the frame. */
+  readonly width: number;
+  /** The height of the lower edge. */
+  readonly low: number;
+  /** The height of the upper edge. */
+  readonly high: number;
+  /** The width of the frame at each side, at the top, and at the bottom. Zero gives no frame there. */
+  readonly border: readonly [side: number, top: number, bottom: number];
+}
+
+/**
+ * Adds a door or a window on a flat wall: a pane with a frame around it. The frame stands out of
+ * the wall, with faces at its outer sides and at its inner sides, and the pane lies between the
+ * wall and the front of the frame (`opening` of {@link ISLAND_BUILDINGS}). Thus no two faces share
+ * a plane.
+ *
+ * @param list The triangles.
+ * @param place Gives a point at the wall: across the opening from its middle, up, and out of the
+ *   wall, in meters. The direction across, then up, then out is a right-handed frame.
+ * @param opening The sizes of the opening.
+ * @param frame The linear base color of the frame.
+ * @param pane The linear base color of the pane.
+ */
+function addOpening(
+  list: IslandFaces,
+  place: (across: number, y: number, out: number) => Vec3,
+  opening: Opening,
+  frame: Rgb,
+  pane: Rgb,
+): void {
+  const { frame: front, pane: back } = ISLAND_BUILDINGS.opening;
+  const { width, low, high } = opening;
+  const [side, top, bottom] = opening.border;
+  const half = width / 2;
+  const inner = half - side;
+  const paneLow = low + bottom;
+  const paneHigh = high - top;
+  // A face across the opening, at one distance out of the wall.
+  const flat = (a0: number, a1: number, y0: number, y1: number, out: number, color: Rgb): void => {
+    list.quad(
+      place(a0, y0, out),
+      place(a1, y0, out),
+      place(a1, y1, out),
+      place(a0, y1, out),
+      color,
+    );
+  };
+  // An upright face along the direction out of the wall, which looks toward the side `sign`.
+  const upright = (
+    across: number,
+    y0: number,
+    y1: number,
+    out: readonly [number, number],
+    sign: number,
+  ): void => {
+    const [a, b] = sign > 0 ? [out[1], out[0]] : out;
+    list.quad(
+      place(across, y0, a),
+      place(across, y0, b),
+      place(across, y1, b),
+      place(across, y1, a),
+      frame,
+    );
+  };
+  // A level face along the direction out of the wall, which looks up or down.
+  const level = (
+    a0: number,
+    a1: number,
+    y: number,
+    out: readonly [number, number],
+    up: boolean,
+  ): void => {
+    const [a, b] = up ? [out[1], out[0]] : out;
+    list.quad(place(a0, y, a), place(a1, y, a), place(a1, y, b), place(a0, y, b), frame);
+  };
+  // The pane, and the front of the frame: a strip at each side, at the top, and at the bottom.
+  flat(-inner, inner, paneLow, paneHigh, back, pane);
+  flat(-half, -inner, low, high, front, frame);
+  flat(inner, half, low, high, front, frame);
+  flat(-inner, inner, paneHigh, high, front, frame);
+  // The outer sides of the frame, from the wall to its front.
+  upright(-half, low, high, [0, front], -1);
+  upright(half, low, high, [0, front], 1);
+  level(-half, half, high, [0, front], true);
+  // The inner sides of the frame, from its front back to the pane.
+  upright(-inner, paneLow, paneHigh, [back, front], 1);
+  upright(inner, paneLow, paneHigh, [back, front], -1);
+  level(-inner, inner, paneHigh, [back, front], false);
+  if (bottom > 0) {
+    flat(-inner, inner, low, paneLow, front, frame);
+    level(-half, half, low, [0, front], false);
+    level(-inner, inner, paneLow, [back, front], true);
+  }
+}
+
 /**
  * Gives the shadow casters of the lighthouse for the bake of the near parts.
  *
@@ -708,28 +812,37 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
   );
   list.surface = ISLAND_SURFACES.plain;
   // The door and the windows lie on the flat sides of the tower: a side has its middle at a turn
-  // of a multiple of 45°.
-  const pane = (turn: number, y0: number, y1: number, w: number, color: Rgb): void => {
-    const corner = (y: number, sign: number): Vec3 => {
-      const r = radiusAt(y) * Math.cos(Math.PI / sides) + 0.015;
+  // of a multiple of 45°. A point of a side is across the side, up, and out of the wall.
+  const onSide =
+    (turn: number) =>
+    (across: number, y: number, out: number): Vec3 => {
+      const r = radiusAt(y) * Math.cos(Math.PI / sides) + out;
       return [
-        at[0] + Math.sin(turn) * r + Math.cos(turn) * (w / 2) * sign,
+        at[0] + Math.sin(turn) * r + Math.cos(turn) * across,
         at[1] + y,
-        at[2] + Math.cos(turn) * r - Math.sin(turn) * (w / 2) * sign,
+        at[2] + Math.cos(turn) * r - Math.sin(turn) * across,
       ];
     };
-    list.quad(corner(y0, -1), corner(y0, 1), corner(y1, 1), corner(y1, -1), color);
-  };
-  pane(Math.PI / 2, 0.36, 1.75, 0.6, BUILDING_COLORS.iron);
-  pane(Math.PI / 2, 0.36, 1.68, 0.48, BUILDING_COLORS.hullBlue);
+  addOpening(
+    list,
+    onSide(Math.PI / 2),
+    { width: 0.6, low: 0.36, high: 1.75, border: [0.06, 0.07, 0] },
+    BUILDING_COLORS.iron,
+    BUILDING_COLORS.hullBlue,
+  );
   for (const [turn, y] of [
     [Math.PI / 4, 2.6],
     [0, 4.3],
     [Math.PI / 2, 4.9],
     [-Math.PI / 4, 3.4],
   ] as const) {
-    pane(turn, y - 0.06, y + 0.56, 0.38, BUILDING_COLORS.white);
-    pane(turn, y, y + 0.5, 0.26, BUILDING_COLORS.window);
+    addOpening(
+      list,
+      onSide(turn),
+      { width: 0.38, low: y - 0.06, high: y + 0.56, border: [0.06, 0.06, 0.06] },
+      BUILDING_COLORS.white,
+      BUILDING_COLORS.window,
+    );
   }
   const deckY = at[1] + height;
   // The gallery: a floor that stands out, its rail posts, and its top rail.
@@ -865,18 +978,26 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
     );
   };
   // The door with its frame and its step, and the window with its sill and its blue shutters.
-  panel(-0.5, 0.74, house[1], house[1] + 1.5, 1.006, BUILDING_COLORS.iron);
-  panel(-0.5, 0.6, house[1], house[1] + 1.42, 1.012, BUILDING_COLORS.hullBlue);
+  // The pane of the window, its bar, and the shutters each stand at a distance of their own from
+  // the wall.
+  const { frame, pane } = ISLAND_BUILDINGS.opening;
+  addOpening(
+    list,
+    (across, y, out) => local(-0.5 + across, house[1] + y, 1 + out),
+    { width: 0.74, low: 0, high: 1.5, border: [0.07, 0.08, 0] },
+    BUILDING_COLORS.iron,
+    BUILDING_COLORS.hullBlue,
+  );
   addBox(list, local(-0.5, house[1] - 0.12, 1.2), [0.9, 0.12, 0.4], turn, BUILDING_COLORS.rock);
-  panel(0.55, 0.55, house[1] + 0.8, house[1] + 1.38, 1.006, BUILDING_COLORS.window);
-  panel(0.55, 0.04, house[1] + 0.8, house[1] + 1.38, 1.012, BUILDING_COLORS.white);
+  panel(0.55, 0.55, house[1] + 0.8, house[1] + 1.38, 1 + pane, BUILDING_COLORS.window);
+  panel(0.55, 0.04, house[1] + 0.8, house[1] + 1.38, 1 + frame, BUILDING_COLORS.white);
   for (const sign of [-1, 1]) {
     panel(
       0.55 + sign * 0.42,
       0.26,
       house[1] + 0.76,
       house[1] + 1.42,
-      1.03,
+      1 + frame,
       BUILDING_COLORS.hullBlue,
     );
   }
