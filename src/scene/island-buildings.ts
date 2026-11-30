@@ -196,6 +196,17 @@ export interface PierPlan {
 }
 
 /**
+ * Gives the color of one plank of the wood of the island: its own tone between the two colors of
+ * a plank. The pier, the boardwalk, and the steps of the deck use it, so they are one wood.
+ *
+ * @param random The seeded random source.
+ * @returns The linear base color.
+ */
+function plankColor(random: () => number): Rgb {
+  return mix(BUILDING_COLORS.plank, BUILDING_COLORS.plankLight, random());
+}
+
+/**
  * Adds the top of a plank: a quad of weathered wood that takes the shadows of the shadow map. The
  * bake gives it the full light of the sun.
  *
@@ -270,7 +281,7 @@ export function addPier(
         y,
         z0 + uz * t + sz * side * (width / 2),
       ];
-      const color = mix(BUILDING_COLORS.plank, BUILDING_COLORS.plankLight, random());
+      const color = plankColor(random);
       addPlankTop(
         list,
         [
@@ -1425,7 +1436,7 @@ export function addDeckSteps(
       const b = near + (i + 1) * plank + (i === 0 ? -0.006 : 0.015);
       const left = -half - 0.02 * random();
       const right = half + 0.02 * random();
-      const color = mix(BUILDING_COLORS.plank, BUILDING_COLORS.plankLight, random());
+      const color = plankColor(random);
       addPlankTop(
         list,
         [
