@@ -104,7 +104,7 @@ export const TOWN = {
     tiers: 9,
     sides: 16,
     lights: { garlands: 2, turns: 3.5, count: 46, single: 24, size: 0.3 },
-    ornaments: { count: 44, radius: [0.2, 0.3] },
+    ornaments: { count: 30, radius: [0.2, 0.28] },
   },
   /**
    * The square: the distance from the stage edge to the facades of the two sides, the distance
@@ -184,10 +184,10 @@ export const TOWN_COLORS = {
 
 /** The colors of the ornaments of the great tree, in linear values: red, gold, and cream. */
 const ORNAMENT_COLORS: readonly Rgb[] = [
-  [0.5, 0.03, 0.025],
-  [0.6, 0.36, 0.08],
-  [0.5, 0.03, 0.025],
-  [0.62, 0.52, 0.4],
+  [0.3, 0.012, 0.012],
+  [0.42, 0.23, 0.04],
+  [0.3, 0.012, 0.012],
+  [0.4, 0.33, 0.24],
 ];
 
 /** The colors of the gifts and of their ribbons, in linear values. */
@@ -544,18 +544,20 @@ function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
   }
 
   // The ornaments: a few large glass balls on the outside of the tiers, each with a light top.
+  // More balls hang low, where the tree is wide, so that the balls stand apart at each height.
   const { count, radius: sizes } = TOWN.tree.ornaments;
   for (let k = 0; k < count; k++) {
-    const y = tree.base + tree.height * (0.12 + 0.8 * Math.sqrt(random()));
+    const y = tree.base + tree.height * (0.13 + 0.7 * (1 - Math.sqrt(random())));
     const a = random() * Math.PI * 2;
     const size = sizes[0] + (sizes[1] - sizes[0]) * random();
-    const r = treeRadiusAt(tree, y) * 0.9 + size * 0.4;
+    // A ball hangs outside the tiers, so that no tier cuts it.
+    const r = treeRadiusAt(tree, y) + size * 0.8;
     if (r < 0.3) {
       continue;
     }
     const center: Vec3 = [tree.x + Math.sin(a) * r, y - size, tree.z + Math.cos(a) * r];
     const color = ORNAMENT_COLORS[Math.floor(random() * ORNAMENT_COLORS.length)]!;
-    addBall(list, bake, center, size, color, 0.4, 2);
+    addBall(list, bake, center, size, color, 0.2, 2);
   }
 
   addGifts(list, bake, tree, random);
@@ -1502,7 +1504,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   };
   const selfLights = fairy
     .filter((_, i) => i % 2 === 0)
-    .map((bulb): BakeLight => ({ at: bulb.at, color: [0.3, 0.18, 0.07], reach: 1.2 }));
+    .map((bulb): BakeLight => ({ at: bulb.at, color: [0.2, 0.12, 0.045], reach: 1.2 }));
   const treeBake: Bake = { lights: [...world.lights, ...selfLights] };
 
   const skyMaterial = bakedMaterial(FAR_VERTEX, SKY_FRAGMENT, true, false);

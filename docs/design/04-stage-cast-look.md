@@ -1681,8 +1681,8 @@ stay intact.
   - **Small lights.** All bulbs of the square have one warm color (`TOWN_COLORS.fairy`): the
     strings of the lamp posts (`TOWN.string`), the bulbs of the stalls, of the young pines, and of
     the great tree (`TOWN.tree.lights`), and the lights of the garland. The strings have few
-    bulbs, the great tree has few large glass balls in red, gold, and cream
-    (`TOWN.tree.ornaments`), and no paper lantern stands around the stage (`TOWN.path`). Bulbs in
+    bulbs, the great tree has few large glass balls in dark red, gold, and cream
+    (`TOWN.tree.ornaments`), which hang outside the tiers, with more of them low on the tree, and no paper lantern stands around the stage (`TOWN.path`). Bulbs in
     four colors, a ring of lanterns, and many small balls made small bright points over all of
     the frame, which drew the eye from the players.
   - **Contact shade.** Each part that stands on the ground has a soft dark shade under it
