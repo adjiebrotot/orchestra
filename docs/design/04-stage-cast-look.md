@@ -1410,13 +1410,13 @@ the stage mesh (`StageParts` of `models/stage.ts`) and its surface (`StageSurfac
   tells its parts apart by their place, their normal, or a color of their own.
 - **Use.** A venue exports its style from its module, and `StageScene.prepareSteps()` gives it to
   `createStage()`. A venue with no style has the walnut stage (`WALNUT_STAGE`): the hall and the
-  plaza. The town has a frozen pond, and the island has a shelf of rock with a woven mat
-  (venues).
+  plaza. The town has a timber stage of weathered boards, and the island has a shelf of rock
+  with a woven mat (venues).
 
 The walnut stage has a wood surface (`WALNUT_SURFACE`). A test of a stage shader must not make a
 line thinner than one pixel inside a face. Reason: MSAA smooths only the edges of the triangles,
-so such a line breaks into dashes that move with the camera. The lines of the ice of the town get
-wider and fainter with the distance (`pondLine()`). For the walnut stage:
+so such a line breaks into dashes that move with the camera. The gaps of the boards of the town
+get wider and fainter with the distance (`timberLine()`). For the walnut stage:
 
 - The baked light of the skirt and the lip (`SIDE_GLOW`) finds a plank by its face: a face that
   points up at y = 0. A test of y alone left a band of 2 mm on the outer face of the lip with no
@@ -1545,8 +1545,8 @@ stay intact.
   `scene/christmas-town-buildings.ts`, `LAND` and `FAR_COTTAGES` of
   `scene/christmas-town-land.ts`, `FOREST` of `scene/christmas-town-forest.ts`, `FAR_LAND` of
   `scene/christmas-town-far.ts`). The square of an old Nordic town on a winter evening, with
-  a Christmas market, surrounds the stage, which is a frozen pond. Cottages of one floor line the
-  two sides and the back,
+  a Christmas market, surrounds the stage, which is the timber stage of the market. Cottages of
+  one floor line the two sides and the back,
   as in a winter village of a fairy tale, a medieval church rises behind the square, and a great lit Christmas tree with
   ornaments, gifts, and a star stands close behind the stage. Wooden market stalls with warm light
   inside stand at the sides of the stage, lamp posts with strings of colored bulbs frame it, paper
@@ -1666,23 +1666,22 @@ stay intact.
     shadow map, so with no shade the parts seemed to float. The shade of a building leaves the
     view with its building. The footprints and the tracks of the sled are small shades of the
     same mesh.
-  - **Stage.** The orchestra plays on a frozen village pond (`TOWN_STAGE`, `POND`, and
-    `POND_COLORS` of `scene/christmas-town-stage.ts`), which is the stage style of the town
-    (materials). The top is one face of thick ice. Most of it is frosted and matte, in a pale gray
-    blue, with clear dark patches where the frost is thin, a few cracks, the marks of skates, and
-    streaks of powder snow along the wind. A clear layer gives the clear patches a soft gloss, and
-    the frost and the snow stay matte, so the ice does not look like glass or a mirror. A noise
-    hides most of each net of cracks, because a whole net looked like the joints of tiles.
-    Outside the pool of the key light, only the blue sky lit the ice, and in a close shot it
-    looked like a smooth floor in dark blue paint. Thus the ice scatters a pale warm light
-    (`POND.iceGlow`), and patches of fine scratches of skates cross it. The edge
-    is a wall with a row of rough stones on the rim of the ice (`POND.curb`). Each stone has its
-    own size and tone, and snow lies on the tops of the stones. The podium and the conductor stand
-    stay wood, as a small platform on the ice. Banks of snow lie against the outside of the curb
-    (`BANKS` of `scene/christmas-town-props.ts`), so the pond looks set into the snow of the
-    square, and clumps of dry reeds stand in the banks at three corners.
-  - **Props.** A garland of fir with red bows and warm lights hangs on the stones of the curb, on
-    the front and the sides of the pond (`GARLAND` of `scene/christmas-town-props.ts`). Heaps of
+  - **Stage.** The orchestra plays on the timber stage of an outdoor market (`TOWN_STAGE`,
+    `TIMBER`, and `TIMBER_COLORS` of `scene/christmas-town-stage.ts`), which is the stage style of
+    the town (materials). A real market puts its band on a stage of boards, and a frozen pond did
+    not look natural as the floor of an orchestra. The stage must not look like the lacquered
+    walnut stage of the hall, so its wood is pale, weathered, and matte, with no clear layer. The
+    top is one face, and the surface draws its boards: each board has its own tone between honey
+    and gray brown, with silver streaks, a grain, knots, nail heads at its ends, and dark gaps.
+    Damp patches are darker, with a little sheen. Powder snow lies at the rim, in the corners, and
+    in the gaps near the rim, and the middle, where the players sit, is clear. The edge is a skirt
+    of upright boards under a fascia board, with a post at each corner of the outline and a dark
+    gap under the skirt. The podium takes the color of the boards, and the conductor stand keeps
+    its colors. Snow lies against the foot of the skirt (`BANKS` of
+    `scene/christmas-town-props.ts`), and two wooden steps stand at the cut of the front right
+    corner (`STEPS`), outside the outline.
+  - **Props.** A garland of fir with red bows and warm lights hangs on the fascia board of the
+    stage, on its front and its sides (`GARLAND` of `scene/christmas-town-props.ts`). Heaps of
     snow, a sled with gifts, barrels, a pile of logs, and two benches stand in the square, and
     each lamp post has a cap of snow. Each corner of a heap takes the light of a round dome,
     because a heap with flat faces looked like a gray rock.
