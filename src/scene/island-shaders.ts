@@ -1,5 +1,6 @@
 import { ISLAND_LAND, beachRise } from './island-land.ts';
 import { FROND_LEAFLETS, SUN, SUN_DIRECTION } from './island-mesh.ts';
+import { ISLAND_WOOD_GLSL } from './island-wood.ts';
 
 /**
  * The shaders of the sunny island (design 4.5, venues). The colors are linear light before the
@@ -75,7 +76,7 @@ const vec2 WIND = vec2(0.35, 0.94);
 `;
 
 /** The GLSL of a hash and of a value noise, which the ground, the sea, and the near parts share. */
-const NOISE_GLSL = /* glsl */ `
+export const NOISE_GLSL = /* glsl */ `
 float hash2(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
   p += dot(p, p + 45.32);
@@ -365,6 +366,7 @@ void main() {
 export const NEAR_FRAGMENT = /* glsl */ `
 ${SUN_GLSL}
 ${NOISE_GLSL}
+${ISLAND_WOOD_GLSL}
 ${SHADOW_GLSL}
 ${LEAF_GLSL}
 uniform float uTime;
@@ -425,11 +427,8 @@ void main() {
       float fiber = noise(vec2(vUv.x * 70.0, vUv.y * 2.5));
       color *= mix(1.0, band * (1.0 - 0.4 * scar) * (0.88 + 0.24 * fiber), fade);
     } else if (kind == 7 || kind == 11) {
-      // A plank: the grain along it, a few knots, and the shadows of the shadow map.
-      float px = max(fwidth(vUv.x), fwidth(vUv.y)) + 1e-5;
-      float fade = 1.0 - smoothstep(0.01, 0.05, px);
-      float grain = noise(vec2(vUv.x * 3.0, vUv.y * 90.0)) * 0.6 + noise(vec2(vUv.x * 9.0, vUv.y * 220.0)) * 0.4;
-      color *= mix(1.0, 0.8 + 0.36 * grain, fade);
+      // A plank: the grain along it, and the shadows of the shadow map.
+      color *= plankTone(vUv);
       vec4 shadows = shadowsAt(vWorld, uTime);
       float share = (1.0 - shadows.z) * (1.0 - 0.9 * shadows.y);
       if (kind == 11) {
@@ -478,9 +477,7 @@ void main() {
         color *= mix(1.0, 0.86 + 0.2 * streak, fade);
       } else if (kind == 10) {
         // Weathered wood: fibers along the height, and a dark wet foot with algae near the water.
-        float fade = 1.0 - smoothstep(0.01, 0.06, px);
-        float fiber = noise(vec2(p.x * 45.0, p.y * 3.0)) * 0.6 + noise(vec2(p.x * 110.0, p.y * 7.0)) * 0.4;
-        color *= mix(1.0, 0.8 + 0.4 * fiber, fade);
+        color *= postTone(p);
         float wet = 1.0 - smoothstep(uWater + 0.06, uWater + 0.3, vWorld.y);
         color = mix(color, color * vec3(0.38, 0.5, 0.36), wet);
       }
