@@ -1,19 +1,19 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { mix, randomOf } from './christmas-town-mesh.ts';
-import { ISLAND_SURFACES, addBall, addBand, addCap, ring } from './island-mesh.ts';
-import type { Caster, IslandFaces } from './island-mesh.ts';
+import { ISLAND_CASTS, ISLAND_SURFACES, addBall, addBand, addCap, ring } from './island-mesh.ts';
+import type { Caster, IslandFaces, IslandSurface } from './island-mesh.ts';
 
 /**
  * The buildings and the props of the sunny island (design 4.5, venues): a wooden pier with huts
- * on stilts over the lagoon, a lighthouse on the rocky point, boats, surfboards, rocks, and
- * starfish. The values are in meters.
+ * on stilts over the lagoon, a lighthouse on the rocky point, boats, surfboards, a parasol with a
+ * lounger, rocks, driftwood, and starfish. The values are in meters.
  */
 export const ISLAND_BUILDINGS = {
   /** The pier: its width, the height of its deck above the water, and the spacing of its posts. */
   pier: { width: 1.7, deck: 0.95, spacing: 2.2 },
   /** A hut on stilts: the side of its floor, the height of its walls, and of its roof. */
-  hut: { side: 3.3, wall: 2.0, roof: 2.3, eave: 0.7 },
+  hut: { side: 3.3, wall: 2.0, roof: 2.5, eave: 0.75 },
   /**
    * The lighthouse: the height of its tower, the radius of its foot and of its top, and the
    * number of red bands.
@@ -23,27 +23,32 @@ export const ISLAND_BUILDINGS = {
 
 /** The colors of the buildings and the props, as base colors in linear values. */
 export const BUILDING_COLORS = {
-  plank: [0.32, 0.2, 0.11],
-  plankLight: [0.42, 0.29, 0.17],
-  post: [0.16, 0.1, 0.06],
+  plank: [0.24, 0.16, 0.095],
+  plankLight: [0.36, 0.265, 0.17],
+  post: [0.17, 0.11, 0.07],
+  rope: [0.5, 0.4, 0.24],
   bamboo: [0.42, 0.29, 0.12],
-  bambooDark: [0.22, 0.13, 0.05],
-  thatch: [0.55, 0.38, 0.13],
-  thatchDark: [0.3, 0.19, 0.06],
-  window: [0.03, 0.025, 0.02],
+  bambooDark: [0.2, 0.12, 0.05],
+  thatch: [0.31, 0.215, 0.09],
+  thatchDark: [0.15, 0.095, 0.04],
+  window: [0.02, 0.016, 0.012],
   white: [0.85, 0.84, 0.8],
   red: [0.62, 0.03, 0.025],
   glass: [1.4, 1.25, 0.8],
   iron: [0.03, 0.03, 0.035],
-  rock: [0.16, 0.14, 0.12],
+  rock: [0.17, 0.15, 0.13],
   rockDark: [0.06, 0.055, 0.05],
   hull: [0.82, 0.8, 0.74],
   hullBlue: [0.02, 0.12, 0.42],
   sail: [0.95, 0.93, 0.86],
   canoe: [0.35, 0.16, 0.06],
   starfish: [0.9, 0.22, 0.05],
-  driftwood: [0.56, 0.44, 0.31],
-  driftwoodDark: [0.34, 0.25, 0.16],
+  driftwood: [0.5, 0.41, 0.31],
+  driftwoodDark: [0.3, 0.23, 0.16],
+  cloth: [0.0, 0.42, 0.42],
+  clothCoral: [0.9, 0.2, 0.1],
+  clothYellow: [0.95, 0.62, 0.05],
+  pennant: [1.5, 0.16, 0.08],
 } as const satisfies Readonly<Record<string, Rgb>>;
 
 /** The colors of the surfboards: turquoise, coral, yellow, and white with a blue stripe. */
@@ -99,6 +104,77 @@ export function addBox(
   }
 }
 
+/**
+ * Adds a thin bar between two points, such as a rope, a brace, or a pole: a prism with no caps.
+ *
+ * @param list The triangles.
+ * @param a The first end.
+ * @param b The second end.
+ * @param radius The radius, in meters.
+ * @param color The linear base color.
+ * @param sides The number of sides. The default is 3.
+ */
+export function addBar(
+  list: IslandFaces,
+  a: Vec3,
+  b: Vec3,
+  radius: number,
+  color: Rgb,
+  sides = 3,
+): void {
+  const d: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const l = Math.hypot(d[0], d[1], d[2]) || 1;
+  const axis: Vec3 = [d[0] / l, d[1] / l, d[2] / l];
+  // A direction across the bar: from the vertical, or from x for a bar that stands up.
+  const hint: Vec3 = Math.abs(axis[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+  const ux = axis[1] * hint[2] - axis[2] * hint[1];
+  const uy = axis[2] * hint[0] - axis[0] * hint[2];
+  const uz = axis[0] * hint[1] - axis[1] * hint[0];
+  const ul = Math.hypot(ux, uy, uz) || 1;
+  const u: Vec3 = [ux / ul, uy / ul, uz / ul];
+  const v: Vec3 = [
+    axis[1] * u[2] - axis[2] * u[1],
+    axis[2] * u[0] - axis[0] * u[2],
+    axis[0] * u[1] - axis[1] * u[0],
+  ];
+  const around = (p: Vec3): Vec3[] =>
+    Array.from({ length: sides }, (_, k): Vec3 => {
+      const angle = (k / sides) * Math.PI * 2;
+      const cos = Math.cos(angle) * radius;
+      const sin = Math.sin(angle) * radius;
+      return [
+        p[0] + u[0] * cos + v[0] * sin,
+        p[1] + u[1] * cos + v[1] * sin,
+        p[2] + u[2] * cos + v[2] * sin,
+      ];
+    });
+  addBand(list, around(a), around(b), color);
+}
+
+/**
+ * Adds a rope that hangs between two points, in three parts.
+ *
+ * @param list The triangles.
+ * @param a The first end.
+ * @param b The second end.
+ * @param sag The depth of the middle of the rope below its ends, in meters.
+ */
+function addRope(list: IslandFaces, a: Vec3, b: Vec3, sag: number): void {
+  const points: Vec3[] = [];
+  const parts = 3;
+  for (let i = 0; i <= parts; i++) {
+    const t = i / parts;
+    points.push([
+      a[0] + (b[0] - a[0]) * t,
+      a[1] + (b[1] - a[1]) * t - sag * 4 * t * (1 - t),
+      a[2] + (b[2] - a[2]) * t,
+    ]);
+  }
+  for (let i = 0; i < parts; i++) {
+    addBar(list, points[i]!, points[i + 1]!, 0.028, BUILDING_COLORS.rope);
+  }
+}
+
 /** The plan of the pier: its path on the water and its huts. */
 export interface PierPlan {
   /** The points of the middle line of the deck, from the beach out. */
@@ -108,8 +184,44 @@ export interface PierPlan {
 }
 
 /**
- * Adds the pier: a deck of planks on posts, from the beach out over the lagoon, with a low rail
- * of posts and ropes at each side.
+ * Adds the top of a plank: a quad of weathered wood that takes the shadows of the shadow map. The
+ * bake gives it the full light of the sun.
+ *
+ * @param list The triangles.
+ * @param corners The four corners, counterclockwise from above. The first edge runs along the plank.
+ * @param color The linear base color.
+ * @param surface The kind of surface: `planks` over the water, or `walk` on the sand.
+ * @param offset A shift of the grain along the plank, in meters.
+ */
+function addPlankTop(
+  list: IslandFaces,
+  corners: readonly [Vec3, Vec3, Vec3, Vec3],
+  color: Rgb,
+  surface: IslandSurface,
+  offset: number,
+): void {
+  const [p, q, r, s] = corners;
+  const length = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+  const width = Math.hypot(s[0] - p[0], s[1] - p[1], s[2] - p[2]);
+  const bake = list.bake;
+  const cast = list.cast;
+  list.bake = null;
+  list.cast = ISLAND_CASTS.none;
+  list.withSurface(surface, () =>
+    list.quad(p, q, r, s, color, [
+      [offset, offset],
+      [offset + length, offset],
+      [offset + length, offset + width],
+      [offset, offset + width],
+    ]),
+  );
+  list.bake = bake;
+  list.cast = cast;
+}
+
+/**
+ * Adds the pier: a deck of planks on posts, from the beach out over the lagoon, with a rail of
+ * posts and ropes at each side.
  *
  * @param list The triangles.
  * @param plan The plan of the pier.
@@ -133,81 +245,92 @@ export function addPier(
     const uz = (z1 - z0) / length;
     const sx = -uz;
     const sz = ux;
-    // The planks: across the deck, each with its own tone.
+    // The planks: across the deck, each with its own tone, its own length, and a small tilt.
     const plank = 0.24;
     const count = Math.floor(length / plank);
     for (let i = 0; i < count; i++) {
       const a = i * plank;
       const b = a + plank - 0.025;
-      const lift = (random() - 0.5) * 0.015;
+      const lift = (random() - 0.5) * 0.02;
+      const left = -1 - 0.05 * random();
+      const right = 1 + 0.05 * random();
       const at = (t: number, side: number, y: number): Vec3 => [
         x0 + ux * t + sx * side * (width / 2),
         y,
         z0 + uz * t + sz * side * (width / 2),
       ];
       const color = mix(BUILDING_COLORS.plank, BUILDING_COLORS.plankLight, random());
-      list.quad(
-        at(a, -1, top + lift),
-        at(a, 1, top + lift),
-        at(b, 1, top + lift),
-        at(b, -1, top + lift),
+      addPlankTop(
+        list,
+        [
+          at(a, left, top + lift),
+          at(a, right, top + lift),
+          at(b, right, top + lift),
+          at(b, left, top + lift),
+        ],
         color,
+        ISLAND_SURFACES.planks,
+        random() * 9,
       );
       list.quad(
-        at(a, -1, top - 0.08),
-        at(a, -1, top + lift),
-        at(b, -1, top + lift),
-        at(b, -1, top - 0.08),
+        at(a, left, top - 0.08),
+        at(a, left, top + lift),
+        at(b, left, top + lift),
+        at(b, left, top - 0.08),
         BUILDING_COLORS.post,
       );
       list.quad(
-        at(b, 1, top - 0.08),
-        at(b, 1, top + lift),
-        at(a, 1, top + lift),
-        at(a, 1, top - 0.08),
+        at(b, right, top - 0.08),
+        at(b, right, top + lift),
+        at(a, right, top + lift),
+        at(a, right, top - 0.08),
         BUILDING_COLORS.post,
       );
     }
-    // The posts: into the water, and up past the deck for the rail.
+    // The posts: into the water, and up past the deck for the rail, with a rope from post to post.
     const posts = Math.max(1, Math.round(length / spacing));
-    for (let i = 0; i <= posts; i++) {
-      if (i === posts && s < plan.path.length - 2) {
-        continue;
-      }
-      const t = (i / posts) * length;
-      for (const side of [-1, 1]) {
+    for (const side of [-1, 1]) {
+      let before: Vec3 | null = null;
+      for (let i = 0; i <= posts; i++) {
+        const t = (i / posts) * length;
         const x = x0 + ux * t + sx * side * (width / 2 + 0.05);
         const z = z0 + uz * t + sz * side * (width / 2 + 0.05);
-        const foot = Math.min(water - 0.6, floorAt(x, z) - 0.2);
-        addBox(
-          list,
-          [x, foot, z],
-          [0.16, top + 0.62 - foot, 0.16],
-          Math.atan2(ux, uz),
-          BUILDING_COLORS.post,
-        );
+        const tall = top + 0.66 + 0.06 * random();
+        if (i < posts || s === plan.path.length - 2) {
+          const foot = Math.min(water - 0.6, floorAt(x, z) - 0.2);
+          list.withSurface(ISLAND_SURFACES.wood, () =>
+            addBox(
+              list,
+              [x, foot, z],
+              [0.16, tall - foot, 0.16],
+              Math.atan2(ux, uz),
+              BUILDING_COLORS.post,
+            ),
+          );
+        }
+        const knot: Vec3 = [x, tall - 0.1, z];
+        if (before) {
+          list.cast = ISLAND_CASTS.tall;
+          addRope(list, before, knot, 0.14);
+          list.cast = ISLAND_CASTS.low;
+        }
+        before = knot;
       }
     }
-    // The rail: a thin beam at each side, on the tops of the posts.
+    // A beam under each edge of the deck.
     for (const side of [-1, 1]) {
-      const p: Vec3 = [
-        x0 + sx * side * (width / 2 + 0.05),
-        top + 0.56,
-        z0 + sz * side * (width / 2 + 0.05),
+      const c: Vec3 = [
+        (x0 + x1) / 2 + sx * side * (width / 2 - 0.12),
+        top - 0.2,
+        (z0 + z1) / 2 + sz * side * (width / 2 - 0.12),
       ];
-      const q: Vec3 = [
-        x1 + sx * side * (width / 2 + 0.05),
-        top + 0.56,
-        z1 + sz * side * (width / 2 + 0.05),
-      ];
-      const c: Vec3 = [(p[0] + q[0]) / 2, top + 0.53, (p[2] + q[2]) / 2];
-      addBox(list, c, [0.07, 0.07, length], Math.atan2(ux, uz), BUILDING_COLORS.plankLight);
+      addBox(list, c, [0.1, 0.12, length], Math.atan2(ux, uz), BUILDING_COLORS.post);
     }
   }
 }
 
 /**
- * Gives the shadow casters of a hut on stilts.
+ * Gives the shadow casters of a hut on stilts for the bake of the near parts.
  *
  * @param at The middle of its floor (x, z).
  * @param water The height of the still water.
@@ -223,8 +346,9 @@ export function hutCasters(at: readonly [number, number], water: number): Caster
 }
 
 /**
- * Adds a hut on stilts: a floor on posts over the water, walls of woven bamboo with a door and
- * two windows, and a tall roof of thatch with a ragged eave and a second, smaller roof on top.
+ * Adds a hut on stilts: a floor on braced posts over the water, with a terrace, a rail, and a
+ * ladder. Its walls are woven bamboo with a door, a cloth in the door, and two windows under
+ * flaps of thatch. Its roof of thatch has two layers, a ragged eave, and a small cap.
  *
  * @param list The triangles.
  * @param at The middle of its floor (x, z), and the turn of its door.
@@ -249,28 +373,57 @@ export function addHut(
     y,
     z - lx * sin + lz * cos,
   ];
-  // The stilts and the floor with its terrace in front of the door.
-  for (const sx of [-1, 0, 1]) {
-    for (const sz of [-1, 0, 1, 1.6]) {
-      const p = local(sx * (half - 0.15), water - 0.7, sz * (half - 0.15));
-      addBox(
-        list,
-        p,
-        [0.18, 0.7 + ISLAND_BUILDINGS.pier.deck - 0.05, 0.18],
-        turn,
-        BUILDING_COLORS.post,
-      );
+  // The stilts, with a brace between each two at the sides, and the floor with its terrace in
+  // front of the door.
+  list.withSurface(ISLAND_SURFACES.wood, () => {
+    for (const sx of [-1, 0, 1]) {
+      for (const sz of [-1, 0, 1, 1.6]) {
+        const p = local(sx * (half - 0.15), water - 0.7, sz * (half - 0.15));
+        addBox(
+          list,
+          p,
+          [0.18, 0.7 + ISLAND_BUILDINGS.pier.deck - 0.05, 0.18],
+          turn,
+          BUILDING_COLORS.post,
+        );
+      }
     }
-  }
+    for (const sx of [-1, 1]) {
+      for (const sz of [-1, 0]) {
+        addBar(
+          list,
+          local(sx * (half - 0.15), water + 0.12, sz * (half - 0.15)),
+          local(sx * (half - 0.15), floor - 0.2, (sz + 1) * (half - 0.15)),
+          0.05,
+          BUILDING_COLORS.post,
+        );
+      }
+    }
+  });
+  const deckHalf = half + 0.15;
+  const front = half + 0.85;
   addBox(
     list,
     local(0, floor - 0.15, 0.35),
-    [side + 0.3, 0.15, side + 1.0],
+    [deckHalf * 2, 0.13, side + 1.0],
     turn,
     BUILDING_COLORS.plank,
     true,
   );
-  // The walls: woven bamboo between darker corner posts.
+  addPlankTop(
+    list,
+    [
+      local(-deckHalf, floor, front),
+      local(deckHalf, floor, front),
+      local(deckHalf, floor, -deckHalf),
+      local(-deckHalf, floor, -deckHalf),
+    ],
+    mix(BUILDING_COLORS.plank, BUILDING_COLORS.plankLight, 0.6),
+    ISLAND_SURFACES.planks,
+    seed,
+  );
+  list.cast = ISLAND_CASTS.tall;
+  // The walls: woven bamboo between darker corner posts, darker under the eave.
   const wallInset = 0.1;
   const corners = [
     local(-half + wallInset, floor, half - wallInset),
@@ -278,18 +431,32 @@ export function addHut(
     local(half - wallInset, floor, -half + wallInset),
     local(-half + wallInset, floor, -half + wallInset),
   ];
-  const high = corners.map((c): Vec3 => [c[0], floor + wall, c[2]]);
-  list.withSurface(ISLAND_SURFACES.bamboo, () =>
-    addBand(list, corners, high, [
-      BUILDING_COLORS.bamboo,
-      mix(BUILDING_COLORS.bamboo, BUILDING_COLORS.bambooDark, 0.25),
-    ]),
-  );
-  for (const c of corners) {
-    addBox(list, [c[0], floor, c[2]], [0.2, wall, 0.2], turn, BUILDING_COLORS.bambooDark);
-  }
-  // The door in the front wall and a window in each side wall: dark openings with a frame.
-  const front = half - wallInset + 0.02;
+  list.withSurface(ISLAND_SURFACES.bamboo, () => {
+    for (let k = 0; k < 4; k++) {
+      const a = corners[k]!;
+      const b = corners[(k + 1) % 4]!;
+      const base =
+        k % 2 === 0
+          ? BUILDING_COLORS.bamboo
+          : mix(BUILDING_COLORS.bamboo, BUILDING_COLORS.bambooDark, 0.25);
+      const shade = mix(base, [0, 0, 0], 0.55);
+      const a1: Vec3 = [a[0], floor + wall, a[2]];
+      const b1: Vec3 = [b[0], floor + wall, b[2]];
+      list.litEach(a, b, b1, [base, base, shade]);
+      list.litEach(a, b1, a1, [base, shade, shade]);
+    }
+  });
+  list.withSurface(ISLAND_SURFACES.wood, () => {
+    for (const c of corners) {
+      addBox(list, [c[0], floor, c[2]], [0.2, wall, 0.2], turn, BUILDING_COLORS.bambooDark);
+    }
+  });
+  // The door in the front wall and a window in each side wall: dark openings with a frame. A
+  // cloth hangs in the door, and a flap of thatch on two sticks keeps the sun from each window.
+  const face = half - wallInset + 0.02;
+  const cloth = [BUILDING_COLORS.cloth, BUILDING_COLORS.clothCoral, BUILDING_COLORS.clothYellow][
+    seed % 3
+  ]!;
   const opening = (
     cx: number,
     cz: number,
@@ -297,78 +464,186 @@ export function addHut(
     y0: number,
     y1: number,
     facing: number,
+    door: boolean,
   ): void => {
     const fc = Math.cos(facing);
     const fs = Math.sin(facing);
-    const p = (u: number, y: number): Vec3 => local(cx + u * fc, y, cz - u * fs);
+    const p = (u: number, y: number, out = 0): Vec3 =>
+      local(cx + u * fc + out * fs, y, cz - u * fs + out * fc);
     list.quad(p(-w / 2, y0), p(w / 2, y0), p(w / 2, y1), p(-w / 2, y1), BUILDING_COLORS.window);
     const frame = BUILDING_COLORS.bambooDark;
-    list.quad(
-      p(-w / 2 - 0.08, y1),
-      p(w / 2 + 0.08, y1),
-      p(w / 2 + 0.08, y1 + 0.08),
-      p(-w / 2 - 0.08, y1 + 0.08),
-      frame,
-    );
+    for (const sign of [-1, 1]) {
+      addBar(
+        list,
+        p(sign * (w / 2 + 0.04), y0, 0.03),
+        p(sign * (w / 2 + 0.04), y1 + 0.06, 0.03),
+        0.045,
+        frame,
+      );
+    }
+    addBar(list, p(-w / 2 - 0.1, y1 + 0.05, 0.03), p(w / 2 + 0.1, y1 + 0.05, 0.03), 0.05, frame);
+    if (door) {
+      // The cloth: tied to one side, so a part of the door stays open.
+      list.addColors(
+        p(-w / 2, y1, 0.02),
+        p(w / 2, y1, 0.02),
+        p(-w / 2 + 0.12, y0 + 0.25, 0.05),
+        [cloth, mix(cloth, [0, 0, 0], 0.3), mix(cloth, [0, 0, 0], 0.15)],
+        [0, 0, 0.05],
+      );
+      list.addColors(
+        p(w / 2, y1, 0.02),
+        p(-w / 2 + 0.3, y0 + 0.85, 0.05),
+        p(-w / 2 + 0.12, y0 + 0.25, 0.05),
+        [mix(cloth, [0, 0, 0], 0.3), mix(cloth, [0, 0, 0], 0.4), mix(cloth, [0, 0, 0], 0.15)],
+        [0, 0.04, 0.05],
+      );
+    } else {
+      addBar(list, p(-w / 2 - 0.1, y0 - 0.03, 0.03), p(w / 2 + 0.1, y0 - 0.03, 0.03), 0.05, frame);
+      const flap = [
+        p(-w / 2 - 0.08, y1 + 0.08, 0.04),
+        p(w / 2 + 0.08, y1 + 0.08, 0.04),
+        p(w / 2 + 0.08, y1 - 0.2, 0.62),
+        p(-w / 2 - 0.08, y1 - 0.2, 0.62),
+      ];
+      list.withSurface(ISLAND_SURFACES.thatch, () => {
+        list.quad(flap[0]!, flap[3]!, flap[2]!, flap[1]!, BUILDING_COLORS.thatch);
+        list.quad(flap[0]!, flap[1]!, flap[2]!, flap[3]!, BUILDING_COLORS.thatchDark);
+      });
+      for (const sign of [-1, 1]) {
+        addBar(list, p(sign * w * 0.4, y0, 0.04), p(sign * w * 0.4, y1 - 0.2, 0.6), 0.02, frame);
+      }
+    }
   };
-  opening(0, front, 0.85, floor, floor + 1.7, 0);
-  opening(front, 0, 0.8, floor + 0.85, floor + 1.5, Math.PI / 2);
-  opening(-front, 0, 0.8, floor + 0.85, floor + 1.5, -Math.PI / 2);
-  // The roof: a pyramid of thatch with an eave that hangs past the walls, a ragged fringe, and a
-  // small second roof over the top.
+  opening(0, face, 0.85, floor, floor + 1.7, 0, true);
+  opening(face, 0, 0.8, floor + 0.85, floor + 1.5, Math.PI / 2, false);
+  opening(-face, 0, 0.8, floor + 0.85, floor + 1.5, -Math.PI / 2, false);
+
+  // The roof: a wide lower layer of thatch with an eave that hangs past the walls and a ragged
+  // fringe, a steep upper layer that lies over it, and a small cap over the top.
   const eaveY = floor + wall - 0.05;
   const r = half + eave;
   const peak: Vec3 = [x, eaveY + roof, z];
-  const base = [
-    local(-r, eaveY - 0.25, r),
-    local(r, eaveY - 0.25, r),
-    local(r, eaveY - 0.25, -r),
-    local(-r, eaveY - 0.25, -r),
+  const square = (radius: number, y: number): Vec3[] => [
+    local(-radius, y, radius),
+    local(radius, y, radius),
+    local(radius, y, -radius),
+    local(-radius, y, -radius),
   ];
+  const base = square(r, eaveY - 0.25);
+  const waist = square(half * 0.62, eaveY + roof * 0.3);
+  const skirt = square(half * 0.62 + 0.2, eaveY + roof * 0.3 - 0.06);
   list.surface = ISLAND_SURFACES.thatch;
   for (let k = 0; k < 4; k++) {
-    const a = base[k]!;
-    const b = base[(k + 1) % 4]!;
+    const j = (k + 1) % 4;
     const tone = mix(BUILDING_COLORS.thatch, BUILDING_COLORS.thatchDark, random() * 0.3);
-    // Each face of the roof in three bands, a little bent, so that the thatch looks full.
-    const bands = 3;
-    for (let i = 0; i < bands; i++) {
-      const t0 = i / bands;
-      const t1 = (i + 1) / bands;
-      const sag = (t: number): number => 0.18 * Math.sin(Math.PI * t);
-      const on = (p: Vec3, t: number): Vec3 => [
-        p[0] + (peak[0] - p[0]) * t,
-        p[1] + (peak[1] - p[1]) * t - sag(t),
-        p[2] + (peak[2] - p[2]) * t,
-      ];
-      list.quad(
-        on(a, t0),
-        on(b, t0),
-        on(b, t1),
-        on(a, t1),
-        mix(tone, BUILDING_COLORS.thatch, i * 0.15),
-      );
-    }
+    list.quad(base[k]!, base[j]!, waist[j]!, waist[k]!, tone);
+    // The upper layer, a little bent, so that the thatch looks full.
+    const bend = (p: Vec3): Vec3 => [
+      p[0] + (peak[0] - p[0]) * 0.5,
+      p[1] + (peak[1] - p[1]) * 0.5 - 0.14,
+      p[2] + (peak[2] - p[2]) * 0.5,
+    ];
+    const light = mix(tone, BUILDING_COLORS.thatch, 0.3);
+    list.quad(skirt[k]!, skirt[j]!, bend(skirt[j]!), bend(skirt[k]!), light);
+    list.lit(bend(skirt[k]!), bend(skirt[j]!), peak, light);
+    // The dark edge under the upper layer.
+    list.quad(waist[k]!, waist[j]!, skirt[j]!, skirt[k]!, BUILDING_COLORS.thatchDark);
     // The ragged fringe under the eave: small teeth of thatch.
+    const a = base[k]!;
+    const b = base[j]!;
     const teeth = 9;
     for (let i = 0; i < teeth; i++) {
       const t0 = i / teeth;
       const t1 = (i + 1) / teeth;
       const p0: Vec3 = [a[0] + (b[0] - a[0]) * t0, a[1], a[2] + (b[2] - a[2]) * t0];
       const p1: Vec3 = [a[0] + (b[0] - a[0]) * t1, a[1], a[2] + (b[2] - a[2]) * t1];
-      const tip: Vec3 = [(p0[0] + p1[0]) / 2, a[1] - 0.18 - 0.1 * random(), (p0[2] + p1[2]) / 2];
+      const tip: Vec3 = [(p0[0] + p1[0]) / 2, a[1] - 0.18 - 0.12 * random(), (p0[2] + p1[2]) / 2];
       list.lit(p0, tip, p1, BUILDING_COLORS.thatchDark);
     }
   }
   // The underside of the eave.
   addCap(list, base, [x, eaveY - 0.1, z], BUILDING_COLORS.thatchDark, true);
   const capBase = ring([x, peak[1] - 0.55, z], 0.55, 4, turn + Math.PI / 4);
-  addCap(list, capBase, [x, peak[1] + 0.45, z], BUILDING_COLORS.thatchDark);
+  addCap(list, capBase, [x, peak[1] + 0.5, z], BUILDING_COLORS.thatchDark);
   list.surface = ISLAND_SURFACES.plain;
+  // The poles of the hips, which hold the thatch at the four corners of the roof.
+  for (let k = 0; k < 4; k++) {
+    const b = base[k]!;
+    const m = skirt[k]!;
+    const middle: Vec3 = [m[0], m[1] + 0.07, m[2]];
+    addBar(list, [b[0], b[1] + 0.06, b[2]], middle, 0.04, BUILDING_COLORS.bambooDark);
+    addBar(list, middle, [peak[0], peak[1] - 0.5, peak[2]], 0.04, BUILDING_COLORS.bambooDark);
+  }
+
+  // The rail of the terrace at the two sides of the door, with a cloth over it, and a ladder
+  // from the terrace down into the water.
+  const railY = floor + 0.7;
+  list.withSurface(ISLAND_SURFACES.wood, () => {
+    for (const sign of [-1, 1]) {
+      const outer = local(sign * deckHalf * 0.94, floor, front - 0.08);
+      const inner = local(sign * 0.75, floor, front - 0.08);
+      addBox(list, outer, [0.1, 0.72, 0.1], turn, BUILDING_COLORS.post);
+      addBox(list, inner, [0.1, 0.72, 0.1], turn, BUILDING_COLORS.post);
+      addBar(
+        list,
+        [outer[0], railY, outer[2]],
+        [inner[0], railY, inner[2]],
+        0.04,
+        BUILDING_COLORS.plankLight,
+      );
+      addBar(
+        list,
+        [outer[0], railY, outer[2]],
+        local(sign * deckHalf * 0.94, railY, half),
+        0.04,
+        BUILDING_COLORS.plankLight,
+      );
+    }
+    for (const sign of [-1, 1]) {
+      addBar(
+        list,
+        local(deckHalf + 0.06, floor + 0.5, half + 0.3 + sign * 0.22),
+        local(deckHalf + 0.3, water - 0.5, half + 0.3 + sign * 0.22),
+        0.035,
+        BUILDING_COLORS.post,
+      );
+    }
+    for (let i = 0; i < 4; i++) {
+      const t = 0.3 + i * 0.17;
+      const y = floor + 0.5 + (water - 0.5 - floor - 0.5) * t;
+      addBar(
+        list,
+        local(deckHalf + 0.06 + 0.24 * t, y, half + 0.08),
+        local(deckHalf + 0.06 + 0.24 * t, y, half + 0.52),
+        0.03,
+        BUILDING_COLORS.plankLight,
+      );
+    }
+  });
+  const towel = [BUILDING_COLORS.clothYellow, BUILDING_COLORS.cloth, BUILDING_COLORS.clothCoral][
+    seed % 3
+  ]!;
+  const tx = -deckHalf * 0.94 + 0.35;
+  list.quad(
+    local(tx, railY + 0.05, front - 0.03),
+    local(tx + 0.55, railY + 0.05, front - 0.03),
+    local(tx + 0.55, railY - 0.42, front + 0.03),
+    local(tx, railY - 0.42, front + 0.03),
+    towel,
+  );
+  list.quad(
+    local(tx + 0.55, railY + 0.05, front - 0.03),
+    local(tx, railY + 0.05, front - 0.03),
+    local(tx, railY - 0.3, front - 0.15),
+    local(tx + 0.55, railY - 0.3, front - 0.15),
+    mix(towel, [0, 0, 0], 0.2),
+  );
+  list.cast = ISLAND_CASTS.low;
 }
 
 /**
- * Gives the shadow casters of the lighthouse.
+ * Gives the shadow casters of the lighthouse for the bake of the near parts.
  *
  * @param at The foot of the tower.
  * @returns The casters.
@@ -387,9 +662,10 @@ export function lighthouseCasters(at: Vec3): Caster[] {
 }
 
 /**
- * Adds the lighthouse: a tower of eight sides that narrows to its top, white with red bands, a
- * gallery with a rail, a lamp room of glass, and a red roof. A small white house with a red roof
- * stands at its foot.
+ * Adds the lighthouse: a tower of eight sides that narrows to its top, white with red bands, on a
+ * base of stone, with a door and small windows. On top are a gallery with a rail, a lamp room of
+ * glass, and a red roof with a rod. A small white house with a red roof, a chimney, and blue
+ * shutters stands at its foot, and a pennant flies from a pole beside it.
  *
  * @param list The triangles.
  * @param at The foot of the tower.
@@ -398,18 +674,14 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
   const { height, foot, top, bands } = ISLAND_BUILDINGS.lighthouse;
   const sides = 8;
   const steps = bands * 2 + 1;
+  const first = Math.PI / 8;
+  const radiusAt = (y: number): number => foot + (top - foot) * ((y + 0.4) / (height + 0.4));
   const rings: Vec3[][] = [];
   for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    rings.push(
-      ring(
-        [at[0], at[1] - 0.4 + (height + 0.4) * t, at[2]],
-        foot + (top - foot) * t,
-        sides,
-        Math.PI / 8,
-      ),
-    );
+    const y = -0.4 + (height + 0.4) * (i / steps);
+    rings.push(ring([at[0], at[1] + y, at[2]], radiusAt(y), sides, first));
   }
+  list.surface = ISLAND_SURFACES.paint;
   for (let i = 0; i < steps; i++) {
     addBand(
       list,
@@ -418,41 +690,110 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
       i % 2 === 1 ? BUILDING_COLORS.red : BUILDING_COLORS.white,
     );
   }
-  const deckY = at[1] + height;
-  // The gallery: a floor that stands out, its rail posts, and its top rail.
-  const gallery = ring([at[0], deckY, at[2]], top + 0.42, sides, Math.PI / 8);
-  const galleryLow = ring([at[0], deckY - 0.14, at[2]], top + 0.42, sides, Math.PI / 8);
-  addBand(list, galleryLow, gallery, BUILDING_COLORS.iron);
-  addCap(list, gallery, [at[0], deckY, at[2]], BUILDING_COLORS.iron);
-  addCap(list, galleryLow, [at[0], deckY - 0.3, at[2]], BUILDING_COLORS.iron, true);
-  const railY = deckY + 0.55;
-  for (const corner of gallery) {
-    addBox(list, corner, [0.05, 0.55, 0.05], 0, BUILDING_COLORS.iron);
-  }
+  list.surface = ISLAND_SURFACES.rock;
+  // The base of stone, wider than the tower.
   addBand(
     list,
-    ring([at[0], railY - 0.05, at[2]], top + 0.42, sides, Math.PI / 8),
-    ring([at[0], railY, at[2]], top + 0.42, sides, Math.PI / 8),
-    BUILDING_COLORS.iron,
+    ring([at[0], at[1] - 0.6, at[2]], foot + 0.32, sides, first),
+    ring([at[0], at[1] + 0.35, at[2]], foot + 0.2, sides, first),
+    BUILDING_COLORS.rock,
   );
-  // The lamp room: glass panes between thin bars, and the red roof with a ball on top.
-  const roomLow = ring([at[0], deckY, at[2]], top * 0.82, sides, Math.PI / 8);
-  const roomHigh = ring([at[0], deckY + 1.0, at[2]], top * 0.82, sides, Math.PI / 8);
+  addBand(
+    list,
+    ring([at[0], at[1] + 0.35, at[2]], foot + 0.2, sides, first),
+    ring([at[0], at[1] + 0.35, at[2]], foot - 0.06, sides, first),
+    mix(BUILDING_COLORS.rock, [1, 1, 1], 0.12),
+  );
+  list.surface = ISLAND_SURFACES.plain;
+  // The door and the windows lie on the flat sides of the tower: a side has its middle at a turn
+  // of a multiple of 45°.
+  const pane = (turn: number, y0: number, y1: number, w: number, color: Rgb): void => {
+    const corner = (y: number, sign: number): Vec3 => {
+      const r = radiusAt(y) * Math.cos(Math.PI / sides) + 0.015;
+      return [
+        at[0] + Math.sin(turn) * r + Math.cos(turn) * (w / 2) * sign,
+        at[1] + y,
+        at[2] + Math.cos(turn) * r - Math.sin(turn) * (w / 2) * sign,
+      ];
+    };
+    list.quad(corner(y0, -1), corner(y0, 1), corner(y1, 1), corner(y1, -1), color);
+  };
+  pane(Math.PI / 2, 0.36, 1.75, 0.6, BUILDING_COLORS.iron);
+  pane(Math.PI / 2, 0.36, 1.68, 0.48, BUILDING_COLORS.hullBlue);
+  for (const [turn, y] of [
+    [Math.PI / 4, 2.6],
+    [0, 4.3],
+    [Math.PI / 2, 4.9],
+    [-Math.PI / 4, 3.4],
+  ] as const) {
+    pane(turn, y - 0.06, y + 0.56, 0.38, BUILDING_COLORS.white);
+    pane(turn, y, y + 0.5, 0.26, BUILDING_COLORS.window);
+  }
+  const deckY = at[1] + height;
+  // The gallery: a floor that stands out, its rail posts, and its top rail.
+  const gallery = ring([at[0], deckY, at[2]], top + 0.42, sides, first);
+  const galleryLow = ring([at[0], deckY - 0.14, at[2]], top + 0.42, sides, first);
+  addBand(list, galleryLow, gallery, BUILDING_COLORS.iron);
+  addCap(list, gallery, [at[0], deckY, at[2]], BUILDING_COLORS.iron);
+  addCap(list, galleryLow, [at[0], deckY - 0.45, at[2]], BUILDING_COLORS.iron, true);
+  const railY = deckY + 0.55;
+  for (const corner of gallery) {
+    addBar(list, corner, [corner[0], railY, corner[2]], 0.025, BUILDING_COLORS.iron);
+  }
+  for (const y of [railY - 0.28, railY]) {
+    addBand(
+      list,
+      ring([at[0], y - 0.04, at[2]], top + 0.42, sides, first),
+      ring([at[0], y, at[2]], top + 0.42, sides, first),
+      BUILDING_COLORS.iron,
+    );
+  }
+  // The lamp room: glass panes between thin bars, and the red roof with a rod on top.
+  const roomLow = ring([at[0], deckY, at[2]], top * 0.82, sides, first);
+  const roomHigh = ring([at[0], deckY + 1.0, at[2]], top * 0.82, sides, first);
   for (let k = 0; k < sides; k++) {
     const j = (k + 1) % sides;
-    list.add(roomLow[k]!, roomLow[j]!, roomHigh[j]!, BUILDING_COLORS.glass);
-    list.add(roomLow[k]!, roomHigh[j]!, roomHigh[k]!, BUILDING_COLORS.glass);
-    addBox(list, roomLow[k]!, [0.06, 1.0, 0.06], 0, BUILDING_COLORS.iron);
+    const glass =
+      k % 2 === 0 ? BUILDING_COLORS.glass : mix(BUILDING_COLORS.glass, [0.3, 0.6, 0.9], 0.5);
+    list.add(roomLow[k]!, roomLow[j]!, roomHigh[j]!, glass);
+    list.add(roomLow[k]!, roomHigh[j]!, roomHigh[k]!, glass);
+    addBar(list, roomLow[k]!, roomHigh[k]!, 0.03, BUILDING_COLORS.iron);
   }
-  const roofBase = ring([at[0], deckY + 1.0, at[2]], top * 1.05, sides, Math.PI / 8);
+  const roofBase = ring([at[0], deckY + 1.0, at[2]], top * 1.08, sides, first);
   addCap(list, roofBase, [at[0], deckY + 1.85, at[2]], BUILDING_COLORS.red);
   addCap(list, roofBase, [at[0], deckY + 0.95, at[2]], BUILDING_COLORS.iron, true);
-  addBall(list, [at[0], deckY + 1.95, at[2]], [0.12, 0.12, 0.12], BUILDING_COLORS.iron);
+  addBall(
+    list,
+    [at[0], deckY + 1.92, at[2]],
+    [0.11, 0.11, 0.11],
+    BUILDING_COLORS.iron,
+    null,
+    0,
+    false,
+  );
+  addBar(
+    list,
+    [at[0], deckY + 1.9, at[2]],
+    [at[0], deckY + 2.5, at[2]],
+    0.015,
+    BUILDING_COLORS.iron,
+  );
+
   // The house of the keeper, on a base of stone that goes down into the rocks of the point.
   const house: Vec3 = [at[0] + 1.6, at[1] - 0.15, at[2] + 0.5];
-  addBox(list, [house[0], house[1] - 1.4, house[2]], [2.8, 1.45, 2.2], 0.5, BUILDING_COLORS.rock);
-  addBox(list, house, [2.6, 1.9, 2.0], 0.5, BUILDING_COLORS.white);
   const turn = 0.5;
+  list.withSurface(ISLAND_SURFACES.rock, () =>
+    addBox(
+      list,
+      [house[0], house[1] - 1.4, house[2]],
+      [2.8, 1.45, 2.2],
+      turn,
+      BUILDING_COLORS.rock,
+    ),
+  );
+  list.withSurface(ISLAND_SURFACES.paint, () =>
+    addBox(list, house, [2.6, 1.9, 2.0], turn, BUILDING_COLORS.white),
+  );
   const cos = Math.cos(turn);
   const sin = Math.sin(turn);
   const local = (lx: number, y: number, lz: number): Vec3 => [
@@ -462,43 +803,96 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
   ];
   const eave = house[1] + 1.9;
   const ridge = eave + 1.0;
-  const front = [
-    local(-1.5, eave, 1.2),
-    local(1.5, eave, 1.2),
-    local(1.5, ridge, 0),
-    local(-1.5, ridge, 0),
-  ];
-  const back = [
-    local(1.5, eave, -1.2),
-    local(-1.5, eave, -1.2),
-    local(-1.5, ridge, 0),
-    local(1.5, ridge, 0),
-  ];
-  list.quad(front[0]!, front[1]!, front[2]!, front[3]!, BUILDING_COLORS.red);
-  list.quad(back[0]!, back[1]!, back[2]!, back[3]!, BUILDING_COLORS.red);
-  list.lit(
-    local(1.3, eave, 1.0),
-    local(1.3, eave, -1.0),
-    local(1.3, ridge, 0),
-    BUILDING_COLORS.white,
+  const dark = mix(BUILDING_COLORS.red, [0, 0, 0], 0.25);
+  list.quad(
+    local(-1.55, eave - 0.12, 1.3),
+    local(1.55, eave - 0.12, 1.3),
+    local(1.55, ridge, 0),
+    local(-1.55, ridge, 0),
+    BUILDING_COLORS.red,
   );
-  list.lit(
-    local(-1.3, eave, -1.0),
-    local(-1.3, eave, 1.0),
-    local(-1.3, ridge, 0),
-    BUILDING_COLORS.white,
+  list.quad(
+    local(1.55, eave - 0.12, -1.3),
+    local(-1.55, eave - 0.12, -1.3),
+    local(-1.55, ridge, 0),
+    local(1.55, ridge, 0),
+    BUILDING_COLORS.red,
   );
-  const door = (lx: number, w: number, y0: number, y1: number): void => {
+  // The underside of the roof at the eaves, and the gables.
+  list.quad(
+    local(1.55, eave - 0.12, 1.3),
+    local(-1.55, eave - 0.12, 1.3),
+    local(-1.55, eave - 0.02, 1.0),
+    local(1.55, eave - 0.02, 1.0),
+    dark,
+  );
+  list.quad(
+    local(-1.55, eave - 0.12, -1.3),
+    local(1.55, eave - 0.12, -1.3),
+    local(1.55, eave - 0.02, -1.0),
+    local(-1.55, eave - 0.02, -1.0),
+    dark,
+  );
+  list.withSurface(ISLAND_SURFACES.paint, () => {
+    list.lit(
+      local(1.3, eave, 1.0),
+      local(1.3, eave, -1.0),
+      local(1.3, ridge - 0.17, 0),
+      BUILDING_COLORS.white,
+    );
+    list.lit(
+      local(-1.3, eave, -1.0),
+      local(-1.3, eave, 1.0),
+      local(-1.3, ridge - 0.17, 0),
+      BUILDING_COLORS.white,
+    );
+    // The chimney.
+    addBox(list, local(0.7, eave + 0.3, -0.5), [0.36, 1.0, 0.36], turn, BUILDING_COLORS.white);
+  });
+  addBox(list, local(0.7, eave + 1.3, -0.5), [0.44, 0.08, 0.44], turn, BUILDING_COLORS.red);
+  const panel = (lx: number, w: number, y0: number, y1: number, out: number, color: Rgb): void => {
     list.quad(
-      local(lx - w / 2, y0, 1.01),
-      local(lx + w / 2, y0, 1.01),
-      local(lx + w / 2, y1, 1.01),
-      local(lx - w / 2, y1, 1.01),
-      BUILDING_COLORS.hullBlue,
+      local(lx - w / 2, y0, out),
+      local(lx + w / 2, y0, out),
+      local(lx + w / 2, y1, out),
+      local(lx - w / 2, y1, out),
+      color,
     );
   };
-  door(-0.5, 0.6, house[1], house[1] + 1.4);
-  door(0.55, 0.55, house[1] + 0.8, house[1] + 1.35);
+  // The door with its frame and its step, and the window with its sill and its blue shutters.
+  panel(-0.5, 0.74, house[1], house[1] + 1.5, 1.006, BUILDING_COLORS.iron);
+  panel(-0.5, 0.6, house[1], house[1] + 1.42, 1.012, BUILDING_COLORS.hullBlue);
+  addBox(list, local(-0.5, house[1] - 0.12, 1.2), [0.9, 0.12, 0.4], turn, BUILDING_COLORS.rock);
+  panel(0.55, 0.55, house[1] + 0.8, house[1] + 1.38, 1.006, BUILDING_COLORS.window);
+  panel(0.55, 0.04, house[1] + 0.8, house[1] + 1.38, 1.012, BUILDING_COLORS.white);
+  for (const sign of [-1, 1]) {
+    panel(
+      0.55 + sign * 0.42,
+      0.26,
+      house[1] + 0.76,
+      house[1] + 1.42,
+      1.03,
+      BUILDING_COLORS.hullBlue,
+    );
+  }
+  addBox(list, local(0.55, house[1] + 0.7, 1.05), [0.75, 0.06, 0.12], turn, BUILDING_COLORS.white);
+
+  // The pole and its pennant, which flies in the wind.
+  const pole = local(2.1, house[1] - 0.3, 1.6);
+  const poleTop: Vec3 = [pole[0], pole[1] + 4.2, pole[2]];
+  addBar(list, pole, poleTop, 0.035, BUILDING_COLORS.white, 4);
+  list.phase = 0.37;
+  const fly: Vec3 = [poleTop[0] + 0.39, poleTop[1] - 0.3, poleTop[2] + 1.04];
+  const hoistLow: Vec3 = [poleTop[0], poleTop[1] - 0.55, poleTop[2]];
+  list.cast = ISLAND_CASTS.sway;
+  list.add(
+    [poleTop[0], poleTop[1] - 0.05, poleTop[2]],
+    hoistLow,
+    fly,
+    BUILDING_COLORS.pennant,
+    [0, 0, 0.8],
+  );
+  list.cast = ISLAND_CASTS.low;
 }
 
 /**
@@ -511,21 +905,23 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
  */
 export function addRock(list: IslandFaces, at: Vec3, size: number, seed: number): void {
   const random = randomOf(seed);
-  const tone = mix(BUILDING_COLORS.rock, BUILDING_COLORS.rockDark, random());
+  const tone = mix(BUILDING_COLORS.rock, BUILDING_COLORS.rockDark, random() * 0.8);
   const squash = 0.55 + 0.3 * random();
-  addBall(
-    list,
-    [at[0], at[1] + size * squash * 0.35, at[2]],
-    [size * (0.9 + 0.3 * random()), size * squash, size * (0.9 + 0.3 * random())],
-    tone,
-    random,
-    0.22,
+  list.withSurface(ISLAND_SURFACES.rock, () =>
+    addBall(
+      list,
+      [at[0], at[1] + size * squash * 0.35, at[2]],
+      [size * (0.9 + 0.3 * random()), size * squash, size * (0.9 + 0.3 * random())],
+      tone,
+      random,
+      0.22,
+    ),
   );
 }
 
 /**
- * Adds a sailboat: a white hull with a blue stripe, a mast, a mainsail, and a jib. The boat rocks
- * on the water about its pivot (`FLOAT_VERTEX` of `scene/island-shaders.ts`).
+ * Adds a sailboat: a white hull with a blue stripe and a low cabin, a mast, a mainsail, and a
+ * jib. The boat rocks on the water about its pivot (`FLOAT_VERTEX` of `scene/island-shaders.ts`).
  *
  * @param list The triangles.
  * @param at The middle of the hull on the water.
@@ -568,27 +964,90 @@ export function addSailboat(list: IslandFaces, at: Vec3, turn: number, size: num
     list.quad(stripe[j]!, stripe[k]!, keel[k]!, keel[j]!, BUILDING_COLORS.hullBlue);
   }
   addCap(list, deck, local(0, 0.4 * w, 0), BUILDING_COLORS.plankLight);
-  // The mast and the sails.
+  addBox(
+    list,
+    local(-l * 0.3, 0.38 * w, 0),
+    [w * 1.1, 0.3 * w, l * 0.55],
+    turn,
+    BUILDING_COLORS.hull,
+  );
+  // The mast and the sails. Each sail has a belly: its middle stands out from its plane.
   const mastFoot = local(l * 0.15, 0.4 * w, 0);
   const mastTop = local(l * 0.15, size * 1.15, 0);
-  addBox(list, mastFoot, [0.06, mastTop[1] - mastFoot[1], 0.06], turn, BUILDING_COLORS.iron);
-  const boom = local(-l * 0.75, size * 0.14, 0.05);
-  list.litSunward(
-    local(l * 0.13, size * 0.14, 0.05),
-    boom,
-    local(l * 0.13, size * 1.1, 0.05),
+  addBar(list, mastFoot, mastTop, 0.04, BUILDING_COLORS.iron, 4);
+  addBar(
+    list,
+    local(l * 0.13, size * 0.14, 0),
+    local(-l * 0.78, size * 0.14, 0),
+    0.03,
+    BUILDING_COLORS.iron,
+  );
+  const sail = (tack: Vec3, clew: Vec3, head: Vec3, belly: Vec3, color: Rgb): void => {
+    list.litSunward(tack, clew, belly, color);
+    list.litSunward(clew, head, belly, mix(color, [0, 0, 0], 0.06));
+    list.litSunward(head, tack, belly, mix(color, [1, 1, 1], 0.04));
+  };
+  sail(
+    local(l * 0.13, size * 0.16, 0.03),
+    local(-l * 0.75, size * 0.16, 0.03),
+    local(l * 0.13, size * 1.1, 0.03),
+    local(-l * 0.12, size * 0.5, size * 0.07),
     BUILDING_COLORS.sail,
   );
-  list.litSunward(
-    local(l * 0.17, size * 1.05, -0.05),
-    local(l * 0.95, 0.5 * w, -0.05),
-    local(l * 0.17, size * 0.18, -0.05),
+  sail(
+    local(l * 0.17, size * 0.18, -0.03),
+    local(l * 0.95, 0.5 * w, -0.03),
+    local(l * 0.17, size * 1.05, -0.03),
+    local(l * 0.42, size * 0.42, size * 0.06),
     mix(BUILDING_COLORS.sail, [0.9, 0.5, 0.2], 0.15),
   );
 }
 
 /**
- * Adds an outrigger canoe on the sand: a narrow dark hull with a float on two booms at one side.
+ * Adds a narrow open boat: a hull with pointed ends, an inner side, and a floor.
+ *
+ * @param list The triangles.
+ * @param local A function that gives a point of the boat: along it, up, and across it.
+ * @param l The half length, in meters.
+ * @param w The half width, in meters.
+ * @param color The linear base color of the hull.
+ */
+function addOpenHull(
+  list: IslandFaces,
+  local: (along: number, y: number, across: number) => Vec3,
+  l: number,
+  w: number,
+  color: Rgb,
+): void {
+  const middle = local(0, 0, 0);
+  const rim = [
+    local(l, 0.42, 0),
+    local(l * 0.5, 0.36, w),
+    local(-l * 0.5, 0.36, w),
+    local(-l, 0.42, 0),
+    local(-l * 0.5, 0.36, -w),
+    local(l * 0.5, 0.36, -w),
+  ];
+  const toward = (p: Vec3, share: number, y: number): Vec3 => [
+    p[0] + (middle[0] - p[0]) * share,
+    middle[1] + y,
+    p[2] + (middle[2] - p[2]) * share,
+  ];
+  const low = rim.map((p) => toward(p, 0.35, 0.02));
+  const inner = rim.map((p) => toward(p, 0.2, 0.2));
+  list.withSurface(ISLAND_SURFACES.wood, () => {
+    for (let k = 0; k < rim.length; k++) {
+      const j = (k + 1) % rim.length;
+      list.quad(rim[j]!, rim[k]!, low[k]!, low[j]!, color);
+      list.quad(rim[k]!, rim[j]!, inner[j]!, inner[k]!, mix(color, [0, 0, 0], 0.4));
+    }
+  });
+  addCap(list, inner, local(0, 0.18, 0), mix(color, [0, 0, 0], 0.5));
+}
+
+/**
+ * Adds an outrigger canoe on the sand: a narrow dark hull with a float on two booms at one side,
+ * and a paddle that leans in it.
  *
  * @param list The triangles.
  * @param at The middle of the hull on the sand.
@@ -602,48 +1061,62 @@ export function addCanoe(list: IslandFaces, at: Vec3, turn: number): void {
     at[1] + y,
     at[2] + along * cos - across * sin,
   ];
-  const l = 2.4;
-  const w = 0.32;
-  const rim = [
-    local(l, 0.42, 0),
-    local(l * 0.5, 0.36, w),
-    local(-l * 0.5, 0.36, w),
-    local(-l, 0.42, 0),
-    local(-l * 0.5, 0.36, -w),
-    local(l * 0.5, 0.36, -w),
+  addOpenHull(list, local, 2.4, 0.32, BUILDING_COLORS.canoe);
+  list.withSurface(ISLAND_SURFACES.wood, () => {
+    for (const along of [-0.8, 0.8]) {
+      addBar(
+        list,
+        local(along, 0.4, -0.2),
+        local(along, 0.24, 1.1),
+        0.035,
+        BUILDING_COLORS.plankLight,
+        4,
+      );
+    }
+    addBar(list, local(-1.35, 0.1, 1.1), local(1.35, 0.1, 1.1), 0.09, BUILDING_COLORS.plank, 5);
+  });
+  addCap(list, ring(local(1.35, 0.1, 1.1), 0.09, 5), local(1.6, 0.14, 1.1), BUILDING_COLORS.plank);
+  // The paddle: its shaft on the rim, and its blade on the sand.
+  addBar(list, local(0.5, 0.42, 0.1), local(-0.5, 0.1, -0.75), 0.022, BUILDING_COLORS.plankLight);
+  list.quad(
+    local(-0.44, 0.1, -0.86),
+    local(-0.58, 0.1, -0.68),
+    local(-0.86, 0.03, -0.95),
+    local(-0.74, 0.03, -1.1),
+    BUILDING_COLORS.clothCoral,
+  );
+}
+
+/**
+ * Adds a small rowing boat on the water, as the boat of a hut.
+ *
+ * @param list The triangles.
+ * @param at The middle of the hull on the water.
+ * @param turn The direction of the bow on the ground, in radians.
+ */
+export function addDinghy(list: IslandFaces, at: Vec3, turn: number): void {
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  const local = (along: number, y: number, across: number): Vec3 => [
+    at[0] + along * sin + across * cos,
+    at[1] + y - 0.12,
+    at[2] + along * cos - across * sin,
   ];
-  const low = rim.map((p): Vec3 => [
-    p[0] + (at[0] - p[0]) * 0.35,
-    at[1] + 0.02,
-    p[2] + (at[2] - p[2]) * 0.35,
-  ]);
+  addOpenHull(list, local, 1.5, 0.55, BUILDING_COLORS.hull);
+  for (const along of [-0.45, 0.4]) {
+    addBox(list, local(along, 0.24, 0), [1.0, 0.04, 0.22], turn, BUILDING_COLORS.plankLight);
+  }
+  const rim = [
+    local(1.5, 0.43, 0),
+    local(0.75, 0.37, 0.56),
+    local(-0.75, 0.37, 0.56),
+    local(-1.5, 0.43, 0),
+    local(-0.75, 0.37, -0.56),
+    local(0.75, 0.37, -0.56),
+  ];
   for (let k = 0; k < rim.length; k++) {
-    const j = (k + 1) % rim.length;
-    list.quad(rim[j]!, rim[k]!, low[k]!, low[j]!, BUILDING_COLORS.canoe);
+    addBar(list, rim[k]!, rim[(k + 1) % rim.length]!, 0.03, BUILDING_COLORS.clothCoral);
   }
-  const inner = rim.map((p): Vec3 => [
-    p[0] + (at[0] - p[0]) * 0.2,
-    at[1] + 0.2,
-    p[2] + (at[2] - p[2]) * 0.2,
-  ]);
-  for (let k = 0; k < rim.length; k++) {
-    const j = (k + 1) % rim.length;
-    list.quad(rim[k]!, rim[j]!, inner[j]!, inner[k]!, mix(BUILDING_COLORS.canoe, [0, 0, 0], 0.4));
-  }
-  addCap(list, inner, local(0, 0.18, 0), mix(BUILDING_COLORS.canoe, [0, 0, 0], 0.5));
-  for (const along of [-0.8, 0.8]) {
-    const p = local(along, 0.38, 0);
-    const q = local(along, 0.3, 1.1);
-    addBox(
-      list,
-      [(p[0] + q[0]) / 2, 0.3 + at[1], (p[2] + q[2]) / 2],
-      [1.15, 0.06, 0.07],
-      turn,
-      BUILDING_COLORS.plankLight,
-    );
-  }
-  const float = local(0, 0.05, 1.1);
-  addBox(list, [float[0], at[1] + 0.02, float[2]], [0.16, 0.16, 2.6], turn, BUILDING_COLORS.plank);
 }
 
 /**
@@ -713,7 +1186,7 @@ export function addSurfboard(
 
 /**
  * Adds a boardwalk on the sand: planks across a path, each on the sand at its own height, with
- * small gaps and its own tone, and two rails of wood under the planks at the sides.
+ * small gaps and its own tone.
  *
  * @param list The triangles.
  * @param from The start of the path on the ground (x, z).
@@ -743,6 +1216,8 @@ export function addBoardwalk(
     const z = from[1] + uz * t + sz * side * (width / 2);
     return [x, floorAt(x, z) + lift, z];
   };
+  const cast = list.cast;
+  list.cast = ISLAND_CASTS.none;
   for (let i = 0; i < count; i++) {
     const a = i * plank;
     const b = a + plank - 0.035;
@@ -752,12 +1227,18 @@ export function addBoardwalk(
     const left = -1 - 0.06 * random();
     const right = 1 + 0.06 * random();
     const side = mix(BUILDING_COLORS.driftwood, BUILDING_COLORS.driftwoodDark, 0.5);
-    list.quad(at(a, right, lift), at(a, left, lift), at(b, left, lift), at(b, right, lift), color);
+    addPlankTop(
+      list,
+      [at(a, right, lift), at(a, left, lift), at(b, left, lift), at(b, right, lift)],
+      color,
+      ISLAND_SURFACES.walk,
+      random() * 9,
+    );
     list.quad(at(a, left, lift), at(a, left, 0), at(b, left, 0), at(b, left, lift), side);
     list.quad(at(b, right, lift), at(b, right, 0), at(a, right, 0), at(a, right, lift), side);
-    list.quad(at(a, right, lift), at(a, right, 0), at(a, left, 0), at(a, left, lift), side);
     list.quad(at(b, left, lift), at(b, left, 0), at(b, right, 0), at(b, right, lift), side);
   }
+  list.cast = cast;
 }
 
 /**
@@ -770,6 +1251,8 @@ export function addBoardwalk(
  */
 export function addStarfish(list: IslandFaces, at: Vec3, size: number, turn: number): void {
   const middle: Vec3 = [at[0], at[1] + size * 0.25, at[2]];
+  const cast = list.cast;
+  list.cast = ISLAND_CASTS.none;
   for (let k = 0; k < 5; k++) {
     const a = turn + (k / 5) * Math.PI * 2;
     const b = a + Math.PI / 5;
@@ -787,4 +1270,156 @@ export function addStarfish(list: IslandFaces, at: Vec3, size: number, turn: num
     list.lit(middle, prev, tip, BUILDING_COLORS.starfish);
     list.lit(middle, tip, notch, mix(BUILDING_COLORS.starfish, [1, 0.6, 0.3], 0.2));
   }
+  list.cast = cast;
+}
+
+/**
+ * Adds a parasol in the sand: a pole that leans a little, and a low cone of cloth in two colors.
+ *
+ * @param list The triangles.
+ * @param at The foot of the pole on the sand.
+ * @param turn The direction of the lean on the ground, in radians.
+ * @param colors The two linear colors of the cloth.
+ */
+export function addParasol(
+  list: IslandFaces,
+  at: Vec3,
+  turn: number,
+  colors: readonly [Rgb, Rgb],
+): void {
+  const lean = 0.16;
+  const top: Vec3 = [
+    at[0] + Math.sin(turn) * lean * 2.3,
+    at[1] + 2.3,
+    at[2] + Math.cos(turn) * lean * 2.3,
+  ];
+  addBar(list, [at[0], at[1] - 0.3, at[2]], top, 0.028, BUILDING_COLORS.white, 4);
+  const gores = 8;
+  const radius = 1.25;
+  // The rim tilts with the pole.
+  const rim = Array.from({ length: gores }, (_, k): Vec3 => {
+    const a = (k / gores) * Math.PI * 2;
+    const out = Math.sin(a) * Math.sin(turn) + Math.cos(a) * Math.cos(turn);
+    return [
+      top[0] + Math.sin(a) * radius,
+      top[1] - 0.42 - out * radius * lean,
+      top[2] + Math.cos(a) * radius,
+    ];
+  });
+  const peak: Vec3 = [top[0], top[1] + 0.06, top[2]];
+  for (let k = 0; k < gores; k++) {
+    const a = rim[k]!;
+    const b = rim[(k + 1) % gores]!;
+    const color = colors[k % 2]!;
+    list.lit(a, b, peak, color);
+    // The underside of the cloth is in the shade.
+    list.add(b, a, peak, mix(color, [0, 0, 0], 0.45));
+  }
+}
+
+/**
+ * Adds a wooden lounger on the sand: a low frame of slats with a raised back, and a towel.
+ *
+ * @param list The triangles.
+ * @param at The middle of the lounger on the sand.
+ * @param turn The direction of its head on the ground, in radians.
+ * @param towel The linear color of the towel.
+ */
+export function addLounger(list: IslandFaces, at: Vec3, turn: number, towel: Rgb): void {
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  const local = (along: number, y: number, across: number): Vec3 => [
+    at[0] + along * sin + across * cos,
+    at[1] + y,
+    at[2] + along * cos - across * sin,
+  ];
+  const w = 0.32;
+  const seat = 0.3;
+  list.withSurface(ISLAND_SURFACES.wood, () => {
+    for (const side of [-1, 1]) {
+      addBar(
+        list,
+        local(-0.95, seat, side * w),
+        local(0.35, seat, side * w),
+        0.03,
+        BUILDING_COLORS.plankLight,
+        4,
+      );
+      addBar(
+        list,
+        local(0.35, seat, side * w),
+        local(0.95, seat + 0.42, side * w),
+        0.03,
+        BUILDING_COLORS.plankLight,
+        4,
+      );
+      for (const along of [-0.85, 0.3]) {
+        addBar(
+          list,
+          local(along, 0, side * w),
+          local(along, seat, side * w),
+          0.03,
+          BUILDING_COLORS.plank,
+          4,
+        );
+      }
+    }
+  });
+  // The slats under the towel, and the towel on the seat and on the back.
+  list.quad(
+    local(-0.95, seat + 0.03, -w),
+    local(-0.95, seat + 0.03, w),
+    local(0.35, seat + 0.03, w),
+    local(0.35, seat + 0.03, -w),
+    towel,
+  );
+  list.quad(
+    local(0.35, seat + 0.03, -w),
+    local(0.35, seat + 0.03, w),
+    local(0.95, seat + 0.45, w),
+    local(0.95, seat + 0.45, -w),
+    mix(towel, [1, 1, 1], 0.12),
+  );
+  list.quad(
+    local(-0.95, seat + 0.03, w),
+    local(-0.95, seat + 0.03, -w),
+    local(0.35, seat + 0.03, -w),
+    local(0.35, seat + 0.03, w),
+    BUILDING_COLORS.plank,
+  );
+}
+
+/**
+ * Adds a log of driftwood on the sand: a pale trunk with a stub of a branch.
+ *
+ * @param list The triangles.
+ * @param at The middle of the log on the sand.
+ * @param turn The direction of the log on the ground, in radians.
+ * @param length The length, in meters.
+ */
+export function addDriftwood(list: IslandFaces, at: Vec3, turn: number, length: number): void {
+  const along: Vec3 = [Math.sin(turn) * length * 0.5, 0, Math.cos(turn) * length * 0.5];
+  const a: Vec3 = [at[0] - along[0], at[1] + 0.07, at[2] - along[2]];
+  const b: Vec3 = [at[0] + along[0], at[1] + 0.11, at[2] + along[2]];
+  list.withSurface(ISLAND_SURFACES.wood, () => {
+    addBar(list, a, b, 0.1, BUILDING_COLORS.driftwood, 5);
+    addBar(
+      list,
+      [at[0] + along[0] * 0.3, at[1] + 0.1, at[2] + along[2] * 0.3],
+      [
+        at[0] + along[0] * 0.5 + along[2] * 0.3,
+        at[1] + 0.36,
+        at[2] + along[2] * 0.5 - along[0] * 0.3,
+      ],
+      0.045,
+      BUILDING_COLORS.driftwoodDark,
+      4,
+    );
+  });
+  addCap(
+    list,
+    ring(b, 0.1, 5),
+    [b[0] + along[0] * 0.06, b[1], b[2] + along[2] * 0.06],
+    BUILDING_COLORS.driftwoodDark,
+  );
 }
