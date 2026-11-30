@@ -1393,9 +1393,29 @@ The fur of the Tripo rabbit is near the shoulder of the tone curve, so the sheen
 light at the outline. Its source paints the fur smooth, so its maps tool adds strands, as for the
 fox.
 
-The stage has its own wood material (`createStageMaterial()` of `scene/stage.ts`). A test of its
-shader must not make a line thinner than one pixel inside a face. Reason: MSAA smooths only the
-edges of the triangles, so such a line breaks into dashes that move with the camera. Thus:
+Each venue can have its own stage (`StageStyle` of `scene/stage.ts`). A style holds the parts of
+the stage mesh (`StageParts` of `models/stage.ts`) and its surface (`StageSurface`):
+
+- **Fixed parts.** The outline with its cut corners (`stageOutline()`), the top at y = 0, the
+  podium, and the conductor stand are the same in each venue, because the layout, the seats, the
+  poses, and the camera depend on them.
+- **Mesh parts.** `addTop()` adds the faces of the top at y = 0, and `addEdge()` adds the sides and
+  the rim. The rim stays in the outline and within `STAGE_EDGE_ROOM` of it, so it touches no
+  player and no prop. A venue puts each part outside the outline, such as a bank, into its own
+  scene.
+- **Surface.** A surface gives the finish of the material and GLSL for five places of the
+  standard shader: the color, the roughness, the baked light, the values of the material, and
+  the gloss. `createStageMaterial()` adds the pool of the stage lights, the rim lights, the bake
+  of the props, and the shadows to each surface. One surface draws the whole stage mesh, so it
+  tells its parts apart by their place and their normal.
+- **Use.** A venue exports its style from its module, and `StageScene.prepareSteps()` gives it to
+  `createStage()`. A venue with no style has the walnut stage (`WALNUT_STAGE`): the hall and the
+  plaza. The town has a frozen pond (venues).
+
+The walnut stage has a wood surface (`WALNUT_SURFACE`). A test of a stage shader must not make a
+line thinner than one pixel inside a face. Reason: MSAA smooths only the edges of the triangles,
+so such a line breaks into dashes that move with the camera. The lines of the ice of the town get
+wider and fainter with the distance (`pondLine()`). For the walnut stage:
 
 - The baked light of the skirt and the lip (`SIDE_GLOW`) finds a plank by its face: a face that
   points up at y = 0. A test of y alone left a band of 2 mm on the outer face of the lip with no
@@ -1524,7 +1544,8 @@ stay intact.
   `scene/christmas-town-buildings.ts`, `LAND` and `FAR_COTTAGES` of
   `scene/christmas-town-land.ts`, `FOREST` of `scene/christmas-town-forest.ts`, `FAR_LAND` of
   `scene/christmas-town-far.ts`). The square of an old Nordic town on a winter evening, with
-  a Christmas market, surrounds the stage. Cottages of one floor line the two sides and the back,
+  a Christmas market, surrounds the stage, which is a frozen pond. Cottages of one floor line the
+  two sides and the back,
   as in a winter village of a fairy tale, a medieval church rises behind the square, and a great lit Christmas tree with
   ornaments, gifts, and a star stands close behind the stage. Wooden market stalls with warm light
   inside stand at the sides of the stage, lamp posts with strings of colored bulbs frame it, paper
@@ -1644,11 +1665,26 @@ stay intact.
     shadow map, so with no shade the parts seemed to float. The shade of a building leaves the
     view with its building. The footprints and the tracks of the sled are small shades of the
     same mesh.
-  - **Props.** A garland of fir with red bows and warm lights hangs on the front and the sides of
-    the stage (`GARLAND` of `scene/christmas-town-props.ts`). Heaps of snow, a sled with gifts,
-    barrels, a pile of logs, and two benches stand in the square, and each lamp post has a cap of
-    snow. Each corner of a heap takes the light of a round dome, because a heap with flat faces
-    looked like a gray rock.
+  - **Stage.** The orchestra plays on a frozen village pond (`TOWN_STAGE`, `POND`, and
+    `POND_COLORS` of `scene/christmas-town-stage.ts`), which is the stage style of the town
+    (materials). The top is one face of thick ice. Most of it is frosted and matte, in a pale gray
+    blue, with clear dark patches where the frost is thin, a few cracks, the marks of skates, and
+    streaks of powder snow along the wind. A clear layer gives the clear patches a soft gloss, and
+    the frost and the snow stay matte, so the ice does not look like glass or a mirror. A noise
+    hides most of each net of cracks, because a whole net looked like the joints of tiles.
+    Outside the pool of the key light, only the blue sky lit the ice, and in a close shot it
+    looked like a smooth floor in dark blue paint. Thus the ice scatters a pale warm light
+    (`POND.iceGlow`), and patches of fine scratches of skates cross it. The edge
+    is a wall with a row of rough stones on the rim of the ice (`POND.curb`). Each stone has its
+    own size and tone, and snow lies on the tops of the stones. The podium and the conductor stand
+    stay wood, as a small platform on the ice. Banks of snow lie against the outside of the curb
+    (`BANKS` of `scene/christmas-town-props.ts`), so the pond looks set into the snow of the
+    square, and clumps of dry reeds stand in the banks at three corners.
+  - **Props.** A garland of fir with red bows and warm lights hangs on the stones of the curb, on
+    the front and the sides of the pond (`GARLAND` of `scene/christmas-town-props.ts`). Heaps of
+    snow, a sled with gifts, barrels, a pile of logs, and two benches stand in the square, and
+    each lamp post has a cap of snow. Each corner of a heap takes the light of a round dome,
+    because a heap with flat faces looked like a gray rock.
   - **Load.** The module loads when a layout first needs it, so the first download does not hold
     it.
 - **Sunny island** (`ISLAND` of `scene/island.ts`, `ISLAND_LAND` of `scene/island-land.ts`,
@@ -1867,7 +1903,7 @@ flute, the oboe, the clarinet, the horn, the trumpet, or the trombone, as in a c
 | Sheet music     | Staff lines, bar lines, and notes on each stand sheet, the sheet on each piano desk, and each page of the conductor score (`SHEET_PRINT` of `scene/sheets.ts`). |
 | Podium          | A box with cut corners and framed panels (`PODIUM_SIZE`, `PODIUM_TRIM`), as in `bear-views.png`.          |
 | Conductor stand | A desk on a post in front of the podium (`CONDUCTOR_STAND`), with its top edge at the bear shoulders.     |
-| Stage           | A slab of side `S` with cut corners (`STAGE_CORNER_CUT`), a raised lip (`STAGE_LIP`), and lacquered planks. |
+| Stage           | A slab of side `S` with cut corners (`STAGE_CORNER_CUT`). The walnut stage has a raised lip (`STAGE_LIP`) and lacquered planks. A venue can give its own top, edge, and surface (materials). |
 | Choir risers    | Up to three arc levels behind the orchestra, and a curved stair at each side end (`RISER`).              |
 
 The props give the sheets as plain corners (`buildSheets()` of `models/stage.ts`). The piano does
