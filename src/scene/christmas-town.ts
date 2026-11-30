@@ -92,19 +92,22 @@ export const TOWN = {
   /**
    * The great tree: its height and its distance behind the back edge of the stage, as parts of
    * `u`, its width as a part of its height, its number of tiers, and the sides of each tier.
-   * `lights` holds the number of garlands of lights, the turns and the bulbs of each garland, the
-   * number of single lights, and the size of a bulb. `ornaments` holds the number of glass balls,
-   * and the least and the largest radius of a ball. The tree has few lights and few large balls,
-   * so that it is a calm warm form behind the players.
+   * `lights` holds the number of garlands of lights, the turns and the bulbs of each garland, and
+   * the size of a bulb. `tips` holds the share of the branch tips of a tier with snow, and the
+   * share of the snow in the color of such a tip. `star` holds the outer radius of the star and
+   * the height of its middle above the top. The tree is of medium size, as in `town-target.webp`:
+   * its star stays below the top of the frame of the default view. It has no ornaments, so its
+   * strings of lights show as clear spirals.
    */
   tree: {
-    height: 1.05,
-    gap: 0.12,
-    radius: 0.33,
-    tiers: 9,
-    sides: 16,
-    lights: { garlands: 2, turns: 3.5, count: 46, single: 24, size: 0.3 },
-    ornaments: { count: 30, radius: [0.2, 0.28] },
+    height: 0.5,
+    gap: 0.1,
+    radius: 0.38,
+    tiers: 7,
+    sides: 14,
+    lights: { garlands: 2, turns: 3, count: 44, size: 0.2 },
+    tips: { share: 0.62, snow: 0.8 },
+    star: { size: 0.42, lift: 0.3 },
   },
   /**
    * The square: the distance from the stage edge to the facades of the two sides, the distance
@@ -185,14 +188,6 @@ export const TOWN_COLORS = {
   fairy: [4.4, 2.7, 1.05],
   star: [14, 9, 3.2],
 } as const;
-
-/** The colors of the ornaments of the great tree, in linear values: red, gold, and cream. */
-const ORNAMENT_COLORS: readonly Rgb[] = [
-  [0.3, 0.012, 0.012],
-  [0.42, 0.23, 0.04],
-  [0.3, 0.012, 0.012],
-  [0.4, 0.33, 0.24],
-];
 
 /** The colors of the gifts and of their ribbons, in linear values. */
 const GIFT_COLORS: readonly (readonly [Rgb, Rgb])[] = [
@@ -393,8 +388,8 @@ function planTree(stageSide: number, unit: number): GreatTree {
 }
 
 /**
- * Places the lights of the great tree: two garlands of warm fairy lights that wind up the tree,
- * and a few single lights between them.
+ * Places the lights of the great tree: garlands of warm fairy lights that wind up the tree in
+ * clear spirals.
  *
  * @param tree The great tree.
  * @returns The bulbs.
@@ -404,7 +399,7 @@ function treeBulbs(tree: GreatTree): Bulb[] {
   const bulbs: Bulb[] = [];
   const top = tree.base + tree.height * 0.97;
   const bottom = tree.base + tree.height * 0.1;
-  const { garlands, turns, count, single, size } = TOWN.tree.lights;
+  const { garlands, turns, count, size } = TOWN.tree.lights;
   for (let g = 0; g < garlands; g++) {
     for (let k = 0; k < count; k++) {
       const s = k / (count - 1);
@@ -421,17 +416,6 @@ function treeBulbs(tree: GreatTree): Bulb[] {
         phase: random() * Math.PI * 2,
       });
     }
-  }
-  for (let k = 0; k < single; k++) {
-    const y = bottom + (top - bottom) * Math.sqrt(random()) * 0.98;
-    const a = random() * Math.PI * 2;
-    const r = treeRadiusAt(tree, y) * (0.85 + 0.12 * random()) + 0.05;
-    bulbs.push({
-      at: [tree.x + Math.sin(a) * r, y, tree.z + Math.cos(a) * r],
-      color: TOWN_COLORS.fairy,
-      size,
-      phase: random() * Math.PI * 2,
-    });
   }
   return bulbs;
 }
@@ -468,7 +452,7 @@ function pineBulbs(pine: Pine, base: number, random: () => number): Bulb[] {
 
 /**
  * Adds the great tree: tiers of jagged cones in a deep green, warmed by its own lights, with snow
- * on the tops of the branches, ornaments, a trunk, gifts at its foot, and a star on its top.
+ * on the tips of the branches, a trunk, gifts at its foot, and a star on its top.
  *
  * @param list The triangles.
  * @param bake The lights of the bake, with the bulbs of the tree.
@@ -530,14 +514,18 @@ function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
         mix(TOWN_COLORS.heroPine, TOWN_COLORS.snow, snow),
       );
     }
+    const { share: tipShare, snow: tipSnow } = TOWN.tree.tips;
     for (let step = 2; step <= rings; step++) {
       const next = ring(step);
       for (let k = 0; k < sides; k++) {
         const j = (k + 1) % sides;
         const green = mix(TOWN_COLORS.heroPine, TOWN_COLORS.pineDark, random() * 0.4);
-        const dusted = random() < 0.2 ? mix(green, TOWN_COLORS.snow, 0.25) : green;
-        list.lit(bake, previous[k]!, previous[j]!, next[j]!, dusted);
-        list.lit(bake, previous[k]!, next[j]!, next[k]!, green);
+        const dusted = random() < 0.25 ? mix(green, TOWN_COLORS.snow, 0.3) : green;
+        // The snow lies on the tips of the branches: the outer ring of the tier.
+        const tip =
+          step === rings && random() < tipShare ? mix(green, TOWN_COLORS.snow, tipSnow) : null;
+        list.lit(bake, previous[k]!, previous[j]!, next[j]!, tip ?? dusted);
+        list.lit(bake, previous[k]!, next[j]!, next[k]!, tip ?? green);
       }
       previous = next;
     }
@@ -547,25 +535,9 @@ function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
     }
   }
 
-  // The ornaments: a few large glass balls on the outside of the tiers, each with a light top.
-  // More balls hang low, where the tree is wide, so that the balls stand apart at each height.
-  const { count, radius: sizes } = TOWN.tree.ornaments;
-  for (let k = 0; k < count; k++) {
-    const y = tree.base + tree.height * (0.13 + 0.7 * (1 - Math.sqrt(random())));
-    const a = random() * Math.PI * 2;
-    const size = sizes[0] + (sizes[1] - sizes[0]) * random();
-    // A ball hangs outside the tiers, so that no tier cuts it.
-    const r = treeRadiusAt(tree, y) + size * 0.8;
-    if (r < 0.3) {
-      continue;
-    }
-    const center: Vec3 = [tree.x + Math.sin(a) * r, y - size, tree.z + Math.cos(a) * r];
-    const color = ORNAMENT_COLORS[Math.floor(random() * ORNAMENT_COLORS.length)]!;
-    addBall(list, bake, center, size, color, 0.2, 2);
-  }
-
   addGifts(list, bake, tree, random);
-  addStar(list, [tree.x, tree.base + tree.height + 0.5, tree.z], 0.75);
+  const { size, lift } = TOWN.tree.star;
+  addStar(list, [tree.x, tree.base + tree.height + lift, tree.z], size);
 }
 
 /**
@@ -1690,9 +1662,9 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const buildingLights = bulbPoints(bulbs, BULB_FRAGMENT, 0.35, bulbAnchors);
   buildingLights.name = 'building-lights';
   buildingLights.userData['captureHidden'] = true;
-  const top: Vec3 = [tree.x, tree.base + tree.height + 0.5, tree.z + 0.2];
+  const top: Vec3 = [tree.x, tree.base + tree.height + TOWN.tree.star.lift, tree.z + 0.2];
   const flare = bulbPoints(
-    [{ at: top, color: [3.2, 2.2, 0.9], size: 2.4, phase: 0 }],
+    [{ at: top, color: [3.2, 2.2, 0.9], size: 4 * TOWN.tree.star.size, phase: 0 }],
     FLARE_FRAGMENT,
     0.08,
   );
