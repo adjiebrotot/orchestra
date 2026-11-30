@@ -39,7 +39,7 @@ describe('createStageMaterial (design 4.5, materials)', () => {
       shader as Parameters<typeof material.onBeforeCompile>[0],
       undefined as never,
     );
-    expect(shader.vertexShader).toContain('vWoodPosition = (modelMatrix');
+    expect(shader.vertexShader).toContain('vStagePosition = (modelMatrix');
     expect(shader.fragmentShader).toContain('diffuseColor.rgb *= 1.0 + uGrain * grain;');
     expect(shader.fragmentShader).toContain('roughnessFactor = clamp(');
     expect(shader.fragmentShader).toContain('totalEmissiveRadiance += diffuseColor.rgb * sideGlow');

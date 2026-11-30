@@ -3,7 +3,8 @@ import type { Texture } from 'three';
 
 import { STAGE_COLORS } from '../models/props.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { STAGE_CORNER_CUT, STAGE_LIP, buildStage } from '../models/stage.ts';
+import { STAGE_CORNER_CUT, STAGE_LIP, WALNUT_PARTS, buildStage } from '../models/stage.ts';
+import type { StageParts } from '../models/stage.ts';
 import { createGeometry } from './geometry.ts';
 import { shadowChunkWithSamples } from './shadow-chunk.ts';
 import { addLightPool } from './light-pool.ts';
@@ -73,56 +74,16 @@ export const SIDE_GLOW = {
 } as const;
 
 /**
- * The GLSL of the grain: a value noise, stretched along x, the direction of the planks. It needs
- * the varying `vWoodPosition`.
+ * The GLSL that each stage surface shares: the place and the normal of the point in the world,
+ * the sizes of the outline, and the bake of the static props.
  */
-const GRAIN_GLSL = /* glsl */ `
-varying vec3 vWoodPosition;
-varying vec3 vWoodNormal;
-uniform float uGrain;
-uniform float uGrainRoughness;
+const STAGE_GLSL = /* glsl */ `
+varying vec3 vStagePosition;
+varying vec3 vStageNormal;
 uniform float uHalfSide;
 uniform float uCornerCut;
-uniform vec3 uSideGlow;
-uniform float uSpecular;
-uniform vec3 uSeamColor;
-uniform vec3 uPlank;
 uniform sampler2D uStageBake;
 uniform float uStageBlur;
-
-float woodHash(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
-}
-
-float woodNoise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  float a = woodHash(i);
-  float b = woodHash(i + vec2(1.0, 0.0));
-  float c = woodHash(i + vec2(0.0, 1.0));
-  float d = woodHash(i + vec2(1.0, 1.0));
-  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-}
-
-// The value of one octave of the grain, faded to its mean 0.5 when one cell of the noise covers
-// less than about 4 pixels. The finer cells shimmered as streaks in a moving camera.
-float woodOctave(vec2 q) {
-  vec2 w = fwidth(q);
-  return mix(woodNoise(q), 0.5, smoothstep(0.12, 0.3, max(w.x, w.y)));
-}
-
-// A number from 0 to 1 for each plank. Each plank has its own tone in the vertex colors, and the
-// tone is the same at each point of the plank.
-float plankNumber(vec3 color) {
-  return fract(sin(dot(color, vec3(1271.1, 3117.7, 7451.3))) * 43758.5453);
-}
-
-// 1 on the dark line between two planks, which has the color STAGE_COLORS.seam, else 0.
-float seamOf(vec3 color) {
-  vec3 d = abs(color - uSeamColor);
-  return 1.0 - step(1e-4, max(d.r, max(d.g, d.b)));
-}
 
 // The bake of the static props at a point of the stage (scene/stage-bake.ts): a bilinear mean of
 // the four nearest texels that hold the surface of the point. A texel holds the highest surface
@@ -164,12 +125,63 @@ vec2 stageBakeAt(vec3 p, vec3 n) {
   // podium top.
   return texture2D(uStageBake, (p.xz + normalize(n.xz) * 0.04) / (2.0 * uHalfSide) + 0.5).rg;
 }
+`;
+
+/**
+ * The GLSL of the grain of wood from -1 to 1 at a point: a value noise in long streaks along x,
+ * the direction of the planks, with a finer noise on them. The surface of a venue can use it for
+ * its parts of wood, such as the podium.
+ */
+export const WOOD_GRAIN_GLSL = /* glsl */ `
+float woodHash(vec2 p) {
+  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+float woodNoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = woodHash(i);
+  float b = woodHash(i + vec2(1.0, 0.0));
+  float c = woodHash(i + vec2(0.0, 1.0));
+  float d = woodHash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+// The value of one octave of the grain, faded to its mean 0.5 when one cell of the noise covers
+// less than about 4 pixels. The finer cells shimmered as streaks in a moving camera.
+float woodOctave(vec2 q) {
+  vec2 w = fwidth(q);
+  return mix(woodNoise(q), 0.5, smoothstep(0.12, 0.3, max(w.x, w.y)));
+}
 
 // The grain from -1 to 1: long streaks along x, with a finer noise on them.
 float woodGrain(vec3 p) {
   float streaks = woodOctave(vec2(p.x * 0.7, p.z * 26.0 + p.y * 26.0));
   float fine = woodOctave(vec2(p.x * 3.0, p.z * 90.0 + p.y * 90.0));
   return (streaks * 0.7 + fine * 0.3) * 2.0 - 1.0;
+}
+`;
+
+/** The GLSL of the walnut surface: its uniforms, the grain, and the planks. */
+const WALNUT_GLSL = /* glsl */ `
+uniform float uGrain;
+uniform float uGrainRoughness;
+uniform vec3 uSideGlow;
+uniform float uSpecular;
+uniform vec3 uSeamColor;
+uniform vec3 uPlank;
+${WOOD_GRAIN_GLSL}
+// A number from 0 to 1 for each plank. Each plank has its own tone in the vertex colors, and the
+// tone is the same at each point of the plank.
+float plankNumber(vec3 color) {
+  return fract(sin(dot(color, vec3(1271.1, 3117.7, 7451.3))) * 43758.5453);
+}
+
+// 1 on the dark line between two planks, which has the color STAGE_COLORS.seam, else 0.
+float seamOf(vec3 color) {
+  vec3 d = abs(color - uSeamColor);
+  return 1.0 - step(1e-4, max(d.r, max(d.g, d.b)));
 }
 `;
 
@@ -185,27 +197,33 @@ float woodGrain(vec3 p) {
  * that moved with the camera.
  */
 const SIDE_GLOW_GLSL = /* glsl */ `
-vec2 sideAbs = abs(vWoodPosition.xz);
+vec2 sideAbs = abs(vStagePosition.xz);
 float sideEdge = min(
   uHalfSide - max(sideAbs.x, sideAbs.y),
   (2.0 * uHalfSide - uCornerCut - sideAbs.x - sideAbs.y) * 0.70710678
 );
-float onPlank = step(0.99, normalize(vWoodNormal).y) * step(vWoodPosition.y, 0.001);
+float onPlank = step(0.99, normalize(vStageNormal).y) * step(vStagePosition.y, 0.001);
 float onLip = (1.0 - onPlank) * step(sideEdge, ${(STAGE_LIP.width + 0.001).toFixed(4)});
-float onSide = max(step(vWoodPosition.y, -0.001), onLip);
-float sideFade = 1.0 - uSideGlow.z * smoothstep(0.2 * uHalfSide, uHalfSide, abs(vWoodPosition.x));
-float sideGlow = vWoodPosition.y < -${STAGE_LIP.drop.toFixed(4)} ? uSideGlow.x : uSideGlow.y;
+float onSide = max(step(vStagePosition.y, -0.001), onLip);
+float sideFade = 1.0 - uSideGlow.z * smoothstep(0.2 * uHalfSide, uHalfSide, abs(vStagePosition.x));
+float sideGlow = vStagePosition.y < -${STAGE_LIP.drop.toFixed(4)} ? uSideGlow.x : uSideGlow.y;
 totalEmissiveRadiance += diffuseColor.rgb * sideGlow * sideFade * onSide;
 `;
 
 /**
- * The GLSL after the lights: the sky of the bake on the fill light and the reflections
- * (`scene/stage-bake.ts`), and the gloss of the wood ({@link STAGE_FINISH}): the factor of the
+ * The GLSL after the lights, for each surface: the sky of the bake on the fill light and the
+ * reflections (`scene/stage-bake.ts`).
+ */
+const BAKE_SKY_GLSL = /* glsl */ `
+reflectedLight.indirectDiffuse *= stageBake.g;
+reflectedLight.indirectSpecular *= stageBake.g;
+`;
+
+/**
+ * The GLSL of the gloss of the wood ({@link STAGE_FINISH}), after the lights: the factor of the
  * direct gloss, the gloss of each plank, and the small gloss of the seams.
  */
 const GLOSS_GLSL = /* glsl */ `
-reflectedLight.indirectDiffuse *= stageBake.g;
-reflectedLight.indirectSpecular *= stageBake.g;
 float seamGloss = mix(1.0, uPlank.z, stageSeam);
 reflectedLight.directSpecular *= uSpecular * (1.0 + uPlank.y * (stagePlank - 0.5)) * seamGloss;
 reflectedLight.indirectSpecular *= seamGloss;
@@ -216,14 +234,21 @@ clearcoatSpecularIndirect *= seamGloss;
 `;
 
 /**
- * The GLSL of the bake, the grain, and the number of each plank, after the vertex colors. The
- * grain of each plank starts at its own place, so the grain does not run on across a joint.
+ * The GLSL of the bake at the point, after the vertex colors, for each surface. The GLSL of a
+ * surface can read `stageBake`: the key light in `r` and the open sky in `g`.
+ */
+const BAKE_AT_GLSL = /* glsl */ `
+vec2 stageBake = stageBakeAt(vStagePosition, normalize(vStageNormal));
+`;
+
+/**
+ * The GLSL of the grain and the number of each plank, after the vertex colors. The grain of each
+ * plank starts at its own place, so the grain does not run on across a joint.
  */
 const PLANK_GLSL = /* glsl */ `
-vec2 stageBake = stageBakeAt(vWoodPosition, normalize(vWoodNormal));
 float stagePlank = plankNumber(vColor.rgb);
 float stageSeam = seamOf(vColor.rgb);
-float grain = woodGrain(vWoodPosition + vec3(stagePlank * 41.0, 0.0, stagePlank * 0.37));
+float grain = woodGrain(vStagePosition + vec3(stagePlank * 41.0, 0.0, stagePlank * 0.37));
 diffuseColor.rgb *= 1.0 + uGrain * grain;
 `;
 
@@ -323,16 +348,103 @@ function liftedShadowVertex(): string {
   return chunk.replace(SPOT_NORMAL_BIAS, SPOT_NORMAL_BIAS.replace(';', ' * uShadowLift;'));
 }
 
+/** The uniforms of a stage surface, by their names in its GLSL. */
+type SurfaceUniforms = Record<string, { value: number | Vector3 }>;
+
 /**
- * Creates the material of the stage: the vertex colors of the planks with flat shading, a
- * wood finish under a thin lacquer, a grain that the fragment shader adds, the baked light of the skirt and the
- * edge, and the pool of the stage lights (design 4.5, materials).
+ * The surface of a stage (design 4.5, materials): the finish of its material and the GLSL that it
+ * adds to the standard shader. Each part of the GLSL can read `vStagePosition` and `vStageNormal`
+ * (the place and the normal in the world), `uHalfSide` and `uCornerCut` (the outline), and
+ * `stageBake` (the bake of the props). The stage material adds the pool of the stage lights, the
+ * rim lights, the bake, and the shadows to each surface. One surface draws all of the stage
+ * mesh, so it tells its parts apart by their place, as the walnut surface tells a plank from the
+ * skirt.
+ */
+export interface StageSurface {
+  /** The name of the surface, for the key of its shader program. */
+  readonly name: string;
+  /** The roughness of the material, before the GLSL of the surface. */
+  readonly roughness: number;
+  /** The strength of the clear layer above the surface, from 0 to 1. */
+  readonly clearcoat: number;
+  /** The roughness of the clear layer. */
+  readonly clearcoatRoughness: number;
+  /**
+   * Makes the uniforms of the surface.
+   *
+   * @param stageSide The stage side `S`, in meters.
+   * @returns New uniforms.
+   */
+  readonly uniforms: (stageSide: number) => SurfaceUniforms;
+  /** The GLSL before `main()`: the uniforms and the functions of the surface. */
+  readonly declarations: string;
+  /** The GLSL after the vertex colors: it changes `diffuseColor`. Its variables stay in scope. */
+  readonly color: string;
+  /** The GLSL after the roughness of the material: it changes `roughnessFactor`. */
+  readonly roughnessGlsl: string;
+  /** The GLSL after the emissive light: it adds a baked light to `totalEmissiveRadiance`. */
+  readonly emissive: string;
+  /** The GLSL after the values of the material: it changes `material`, such as its clear layer. */
+  readonly material: string;
+  /** The GLSL after the lights: it changes `reflectedLight`, such as the gloss of the lights. */
+  readonly gloss: string;
+}
+
+/** The walnut surface of the stage of the concert hall ({@link STAGE_FINISH}, {@link SIDE_GLOW}). */
+export const WALNUT_SURFACE: StageSurface = {
+  name: 'wood',
+  roughness: STAGE_FINISH.roughness,
+  clearcoat: STAGE_FINISH.clearcoat,
+  clearcoatRoughness: STAGE_FINISH.clearcoatRoughness,
+  uniforms: () => ({
+    uGrain: { value: STAGE_FINISH.grain },
+    uGrainRoughness: { value: STAGE_FINISH.grainRoughness },
+    uSpecular: { value: STAGE_FINISH.specular },
+    uSeamColor: { value: new Vector3(...STAGE_COLORS.seam) },
+    uPlank: {
+      value: new Vector3(
+        STAGE_FINISH.plankRoughness,
+        STAGE_FINISH.plankGloss,
+        STAGE_FINISH.seamGloss,
+      ),
+    },
+    uSideGlow: { value: new Vector3(SIDE_GLOW.skirt, SIDE_GLOW.edge, SIDE_GLOW.fade) },
+  }),
+  declarations: WALNUT_GLSL,
+  color: PLANK_GLSL,
+  roughnessGlsl:
+    'roughnessFactor = clamp(roughnessFactor - uGrainRoughness * grain + uPlank.x * (stagePlank - 0.5), 0.05, 1.0);',
+  emissive: SIDE_GLOW_GLSL,
+  material: '',
+  gloss: GLOSS_GLSL,
+};
+
+/**
+ * The style of the stage of a venue (design 4.5): the top and the edge of its mesh, and its
+ * surface. A venue with no style of its own takes {@link WALNUT_STAGE}.
+ */
+export interface StageStyle {
+  /** The top and the edge of the stage mesh. */
+  readonly parts: StageParts;
+  /** The surface of the stage mesh. */
+  readonly surface: StageSurface;
+}
+
+/** The style of the walnut stage of the concert hall. */
+export const WALNUT_STAGE: StageStyle = { parts: WALNUT_PARTS, surface: WALNUT_SURFACE };
+
+/**
+ * Creates the material of the stage: the vertex colors of the mesh with flat shading, the finish
+ * and the GLSL of the surface, the pool of the stage lights, the rim lights, and the bake of the
+ * props (design 4.5, materials). The walnut surface is a wood finish under a thin lacquer, with a
+ * grain and the baked light of the skirt and the edge.
  *
- * @param stageSide The stage side `S`, in meters, for the fade of the baked light.
+ * @param stageSide The stage side `S`, in meters, for the outline and the bake.
  * @param pool The uniforms of the pool of the stage lights (design 4.5).
  * @param bake The uniforms of the bake of the static props. With no bake, all light reaches each
  *   point.
  * @param rim The uniforms of the rim lights (design 4.5), or `null` for no rim lights.
+ * @param surface The surface of the stage.
  * @returns The material.
  */
 export function createStageMaterial(
@@ -340,67 +452,65 @@ export function createStageMaterial(
   pool: PoolUniforms,
   bake: StageBakeUniforms = noBakeUniforms(),
   rim: RimUniforms | null = null,
+  surface: StageSurface = WALNUT_SURFACE,
 ): MeshPhysicalMaterial {
   const material = new MeshPhysicalMaterial({
     vertexColors: true,
     flatShading: true,
-    roughness: STAGE_FINISH.roughness,
+    roughness: surface.roughness,
     metalness: 0,
-    clearcoat: STAGE_FINISH.clearcoat,
-    clearcoatRoughness: STAGE_FINISH.clearcoatRoughness,
+    clearcoat: surface.clearcoat,
+    clearcoatRoughness: surface.clearcoatRoughness,
   });
   material.onBeforeCompile = (shader) => {
     addLightPool(shader, pool, 'stage');
     if (rim) {
       addRimLight(shader, rim, 'stage');
     }
-    shader.uniforms['uGrain'] = { value: STAGE_FINISH.grain };
-    shader.uniforms['uGrainRoughness'] = { value: STAGE_FINISH.grainRoughness };
+    Object.assign(shader.uniforms, surface.uniforms(stageSide));
     shader.uniforms['uHalfSide'] = { value: stageSide / 2 };
     shader.uniforms['uCornerCut'] = { value: STAGE_CORNER_CUT * stageSide };
-    shader.uniforms['uSpecular'] = { value: STAGE_FINISH.specular };
-    shader.uniforms['uSeamColor'] = { value: new Vector3(...STAGE_COLORS.seam) };
-    shader.uniforms['uPlank'] = {
-      value: new Vector3(
-        STAGE_FINISH.plankRoughness,
-        STAGE_FINISH.plankGloss,
-        STAGE_FINISH.seamGloss,
-      ),
-    };
     shader.uniforms['uStageBake'] = bake.uStageBake;
     shader.uniforms['uShadowLift'] = bake.uShadowLift;
     shader.uniforms['uStageBlur'] = bake.uStageBlur;
-    shader.uniforms['uSideGlow'] = {
-      value: new Vector3(SIDE_GLOW.skirt, SIDE_GLOW.edge, SIDE_GLOW.fade),
-    };
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',
-        '#include <common>\nvarying vec3 vWoodPosition;\nvarying vec3 vWoodNormal;\nuniform float uShadowLift;',
+        '#include <common>\nvarying vec3 vStagePosition;\nvarying vec3 vStageNormal;\nuniform float uShadowLift;',
       )
       .replace('#include <shadowmap_vertex>', liftedShadowVertex())
       .replace(
         '#include <project_vertex>',
-        '#include <project_vertex>\nvWoodPosition = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvWoodNormal = mat3(modelMatrix) * objectNormal;',
+        '#include <project_vertex>\nvStagePosition = (modelMatrix * vec4(transformed, 1.0)).xyz;\nvStageNormal = mat3(modelMatrix) * objectNormal;',
       );
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${GRAIN_GLSL}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n${PLANK_GLSL}`)
+      .replace('#include <common>', `#include <common>\n${STAGE_GLSL}\n${surface.declarations}`)
+      .replace(
+        '#include <color_fragment>',
+        `#include <color_fragment>\n${BAKE_AT_GLSL}\n${surface.color}`,
+      )
       .replace(
         '#include <roughnessmap_fragment>',
-        '#include <roughnessmap_fragment>\nroughnessFactor = clamp(roughnessFactor - uGrainRoughness * grain + uPlank.x * (stagePlank - 0.5), 0.05, 1.0);',
+        `#include <roughnessmap_fragment>\n${surface.roughnessGlsl}`,
       )
       .replace(
         '#include <emissivemap_fragment>',
-        `#include <emissivemap_fragment>\n${SIDE_GLOW_GLSL}`,
+        `#include <emissivemap_fragment>\n${surface.emissive}`,
       )
-      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${GLOSS_GLSL}`);
+      .replace(
+        '#include <lights_physical_fragment>',
+        `#include <lights_physical_fragment>\n${surface.material}`,
+      )
+      .replace(
+        '#include <lights_fragment_end>',
+        `#include <lights_fragment_end>\n${BAKE_SKY_GLSL}\n${surface.gloss}`,
+      );
     shader.fragmentShader = addBakeToLights(shader.fragmentShader).replace(
       '#include <shadowmap_pars_fragment>',
       shadowChunkWithSamples(STAGE_SHADOW.samples),
     );
   };
-  material.customProgramCacheKey = () => 'stage-wood';
+  material.customProgramCacheKey = () => `stage-${surface.name}`;
   return material;
 }
 
@@ -413,6 +523,7 @@ export function createStageMaterial(
  * @param pool The uniforms of the pool of the stage lights (design 4.5).
  * @param bake The uniforms of the bake of the static props.
  * @param rim The uniforms of the rim lights (design 4.5), or `null` for no rim lights.
+ * @param style The style of the stage of the venue.
  * @returns A group with the stage mesh. The mesh has its own material.
  */
 export function createStage(
@@ -421,10 +532,11 @@ export function createStage(
   pool: PoolUniforms,
   bake: StageBakeUniforms = noBakeUniforms(),
   rim: RimUniforms | null = null,
+  style: StageStyle = WALNUT_STAGE,
 ): Group {
   const stage = new Mesh(
-    createGeometry(buildStage(stageSide, podium)),
-    createStageMaterial(stageSide, pool, bake, rim),
+    createGeometry(buildStage(stageSide, podium, style.parts)),
+    createStageMaterial(stageSide, pool, bake, rim, style.surface),
   );
   stage.castShadow = true;
   stage.receiveShadow = true;
