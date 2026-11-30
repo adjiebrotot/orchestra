@@ -306,13 +306,16 @@ void main() {
 
 // The ground of the town: cobblestones in rows with a half offset and snow in their gaps, and
 // patches of snow, more toward the edges of the square and less on its trodden middle. Past the
-// square, and on the hills, the snow is whole. Far from
-// the camera, the stones fade to their mean, so they do not shimmer. The snow glitters: a few
-// cells of a fine grid hold a crystal, which flashes when the view meets its facet.
+// square, and on the hills, the snow is whole. A patch of snow has a thickness: its edge toward the
+// moon is light, and its other edge puts the stones in shade. The snow lies in soft drifts, which
+// are lighter on the side of the moon. Far from the camera, the stones fade to their mean, so they
+// do not shimmer. The snow glitters: a few cells of a fine grid hold a crystal, which flashes when
+// the view meets its facet.
 export const GROUND_FRAGMENT = /* glsl */ `
 uniform float uTime;
 uniform float uHalf;
 uniform float uFloor;
+uniform vec3 uMoon;
 varying vec3 vColor;
 varying vec3 vWorld;
 
@@ -335,6 +338,12 @@ float noise(vec2 p) {
   return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
 }
 
+// The share of the snow at a place, from 0 on bare stones to 1 in a patch.
+float snowCover(vec2 p, float bias) {
+  float n = noise(p * 0.35) * 0.55 + noise(p * 1.3) * 0.3 + noise(p * 5.0) * 0.15;
+  return smoothstep(0.44, 0.62, n + bias);
+}
+
 void main() {
   vec2 p = vWorld.xz;
   vec2 size = vec2(0.24, 0.17);
@@ -353,20 +362,27 @@ void main() {
   rock *= 0.8 + 0.35 * (1.0 - smoothstep(0.0, 0.45, length(f)));
   vec3 gap = vec3(0.05, 0.05, 0.06);
   vec3 stones = mix(vec3(0.17, 0.155, 0.14), mix(gap, rock, stone), fine);
-  vec3 snow = vec3(0.62, 0.7, 0.86);
   float rim = max(abs(p.x), abs(p.y)) - uHalf;
   float bias = clamp(rim * 0.035, -0.16, 0.3);
   // Past the square, and on the hills, the snow is whole.
   bias += 0.7 * smoothstep(5.0, 9.0, rim) + 2.0 * smoothstep(0.0, 0.25, vWorld.y - uFloor);
-  float n = noise(p * 0.35) * 0.55 + noise(p * 1.3) * 0.3 + noise(p * 5.0) * 0.15;
-  float cover = smoothstep(0.44, 0.62, n + bias);
+  float cover = snowCover(p, bias);
+  vec2 toMoon = normalize(uMoon.xz);
+  float near = 1.0 - smoothstep(10.0, 34.0, length(cameraPosition - vWorld));
+  // The edge of a patch: above 0 where the snow lies between this place and the moon.
+  float edge = (snowCover(p + toMoon * 0.09, bias) - cover) * (0.3 + 0.7 * near);
+  // The drifts: the height of the snow rises and falls, and a slope toward the moon is lighter.
+  vec2 d = p * 0.3 + 3.0;
+  float slope = noise(d + toMoon * 0.15) - noise(d) + 0.2 * (noise(d * 4.1 + toMoon * 0.3) - noise(d * 4.1));
+  float drift = clamp(1.0 + 1.5 * slope, 0.8, 1.2);
+  vec3 snow = vec3(0.62, 0.7, 0.86) * mix(1.0, drift, cover) * (1.0 + 0.3 * clamp(edge * -1.0, 0.0, 1.0));
   // A dust of snow stays in the joints, and on the stones near a patch.
   stones = mix(stones, snow * 0.8, (1.0 - stone) * 0.35 * fine + cover * 0.25);
+  stones *= 1.0 - 0.55 * clamp(edge, 0.0, 1.0);
   vec3 color = vColor * mix(stones, snow, cover * cover * (3.0 - 2.0 * cover));
   vec3 grid = vWorld * vec3(14.0, 4.0, 14.0);
   vec3 cell = floor(grid);
   float seed = hash(cell);
-  float near = 1.0 - smoothstep(10.0, 34.0, length(cameraPosition - vWorld));
   if (seed > 0.93 && near > 0.0 && cover > 0.5) {
     vec3 spot = cell + 0.5 + (vec3(hash(cell + 2.3), 0.0, hash(cell + 4.1)) - 0.5) * 0.7;
     vec2 off = (grid - spot).xz;

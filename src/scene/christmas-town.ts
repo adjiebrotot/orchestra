@@ -12,8 +12,8 @@ import {
   Points,
   ShaderMaterial,
   Vector2,
+  Vector3,
 } from 'three';
-import type { Vector3 } from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
@@ -38,7 +38,7 @@ import {
   groundGeometry,
 } from './christmas-town-land.ts';
 import type { Flat, Land } from './christmas-town-land.ts';
-import { Triangles, addBall, addBox, mix, randomOf } from './christmas-town-mesh.ts';
+import { MOON, Triangles, addBall, addBox, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
 import { FAR_VERTEX, SKY_FRAGMENT, skyGeometry } from './christmas-town-sky.ts';
 import type { QualityTier } from './quality.ts';
@@ -1462,6 +1462,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const groundMaterial = bakedMaterial(NEAR_VERTEX, GROUND_FRAGMENT, false);
   groundMaterial.uniforms['uHalf'] = { value: half };
   groundMaterial.uniforms['uFloor'] = { value: FLOOR_Y };
+  groundMaterial.uniforms['uMoon'] = { value: new Vector3(...MOON.direction) };
   const ground = new Mesh(groundGeometry(LAND.radius * unit, half, land, world), groundMaterial);
   ground.name = 'ground';
   // The ground draws first of the near parts: past the far plane, all have one depth.
