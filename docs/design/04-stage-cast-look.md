@@ -1407,10 +1407,11 @@ the stage mesh (`StageParts` of `models/stage.ts`) and its surface (`StageSurfac
   standard shader: the color, the roughness, the baked light, the values of the material, and
   the gloss. `createStageMaterial()` adds the pool of the stage lights, the rim lights, the bake
   of the props, and the shadows to each surface. One surface draws the whole stage mesh, so it
-  tells its parts apart by their place and their normal.
+  tells its parts apart by their place, their normal, or a color of their own.
 - **Use.** A venue exports its style from its module, and `StageScene.prepareSteps()` gives it to
   `createStage()`. A venue with no style has the walnut stage (`WALNUT_STAGE`): the hall and the
-  plaza. The town has a frozen pond (venues).
+  plaza. The town has a frozen pond, and the island has a shelf of rock with a woven mat
+  (venues).
 
 The walnut stage has a wood surface (`WALNUT_SURFACE`). A test of a stage shader must not make a
 line thinner than one pixel inside a face. Reason: MSAA smooths only the edges of the triangles,
@@ -1690,10 +1691,11 @@ stay intact.
 - **Sunny island** (`ISLAND` of `scene/island.ts`, `ISLAND_LAND` of `scene/island-land.ts`,
   `ISLAND_BUILDINGS` of `scene/island-buildings.ts`, `PLANT_COLORS` of `scene/island-plants.ts`,
   `ISLAND_SKY` of `scene/island-sky.ts`, `SUN` of `scene/island-mesh.ts`, `ISLAND_WATER` of
-  `scene/island-shaders.ts`, `ISLAND_SHADOW` of `scene/island-shadow.ts`). The stage stands on
-  the white beach of a tropical island on a clear day. Turquoise shallows go to a deep blue sea
-  behind the stage. Coconut palms lean over the beach at the two sides of the stage. A pier with
-  rope rails leads to huts on stilts in the lagoon at the back right. A lighthouse stands on a
+  `scene/island-shaders.ts`, `ISLAND_SHADOW` of `scene/island-shadow.ts`). The stage is a shelf
+  of dark rock on the white beach of a tropical island on a clear day. Turquoise shallows go to a
+  deep blue sea behind the stage. Coconut palms lean over the beach at the two sides of the
+  stage. A pier with rope rails leads to huts on stilts in the lagoon at the back right. A
+  lighthouse stands on a
   rocky point at the end of a spit of sand at the back left. A boardwalk leads from the front of
   the stage through a grove of palms, ferns, bushes with flowers, and banana plants. A parasol
   with a lounger, a canoe, surfboards, driftwood, and coconuts lie on the sand. Sailboats and a
@@ -1705,6 +1707,24 @@ stay intact.
     at the same distances on each ray from the middle of the island, because rings at a share of
     the shore of each ray sheared the faces beside the spit. A path of sand stays open in the
     grass along the boardwalk.
+  - **Stage.** The orchestra plays on a natural shelf of dark volcanic rock with a large woven
+    mat on its flat top. The shelf is the stage style of the island (`ISLAND_STAGE`, `SHELF`, and
+    `SHELF_COLORS` of `scene/island-stage.ts`; materials). The dark rock frames the mat, and the
+    pale sand and the animals stand out against it. The rim is a row of blocks around the
+    outline. Each block has its own tone and its own profile, from its foot in the sand over a
+    worn shoulder to its crown. Thus the rim steps from block to block. Some crowns are low humps
+    above the top, and some blocks are broken below it. The surface gives the rock a mottle,
+    pits, cracks, pale salt, and sand in its hollows. The mat is a weave of strips of pandanus
+    leaf in a warm honey brown. It has bands of dyed diamonds, a border of two dyed lines, a dark
+    hem, and a fringe. It lies on most of the top, and a ring of rock shows around it. Each
+    pattern of the weave fades to its mean where a strip is smaller than a pixel. The rim takes
+    the baked light of the island (`islandLightAt()`) in place of the stage lights. Reason: the
+    pool of the stage lights ends at the outline, and it gave the rim a dark and uneven light.
+    Thus a block of the rim has the light of the rocks beside it. The top face has a color of
+    its own, by which the surface knows it. The podium and the conductor stand stay wood. Outside
+    the outline, sand lies in a drift against the foot of the shelf (`drift` of `ISLAND_LAND`).
+    Loose blocks of the same rock lie in the sand with tufts of grass and a crab
+    (`addShelfBlocks()`). The blocks in front of the stage are small, so they hide no player.
   - **Shadow map.** The build draws the shadows of the sun on a level plane into one texture
     (`bakeShadowMap()`). The triangles of the near parts, the boats, and the stage cast them.
     The ground, the sea, and the tops of the planks read the map, so each frond, post, and roof
