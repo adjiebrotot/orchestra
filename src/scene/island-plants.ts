@@ -1,27 +1,32 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { mix, normalOf, randomOf } from './christmas-town-mesh.ts';
-import { addBall, addBand, ring } from './island-mesh.ts';
-import type { Caster, IslandFaces } from './island-mesh.ts';
+import { ISLAND_CASTS, ISLAND_SURFACES, addBall, addBand, ring } from './island-mesh.ts';
+import type { Caster, IslandFaces, IslandSurface, SurfaceUv } from './island-mesh.ts';
 
 /**
  * The plants of the sunny island (design 4.5, venues): leaning coconut palms with fronds that sway
- * in the wind, bushes with flowers, banana plants, and tufts of beach grass.
+ * in the wind, bushes with flowers, ferns, banana plants, and tufts of beach grass. A frond and a
+ * leaf are strips of a few triangles, and the shader cuts their leaflets and outlines
+ * (`ISLAND_SURFACES` of `scene/island-mesh.ts`).
  */
 
 /** The colors of the plants, as base colors in linear values. */
 export const PLANT_COLORS = {
-  bark: [0.2, 0.13, 0.075],
-  barkLight: [0.3, 0.21, 0.13],
+  bark: [0.2, 0.14, 0.085],
+  barkLight: [0.36, 0.29, 0.2],
   sheath: [0.13, 0.075, 0.03],
-  frond: [0.02, 0.16, 0.018],
-  frondLight: [0.07, 0.25, 0.02],
-  frondDry: [0.26, 0.2, 0.05],
-  coconut: [0.12, 0.1, 0.02],
-  leaf: [0.012, 0.13, 0.03],
-  leafLight: [0.05, 0.24, 0.03],
-  ti: [0.2, 0.012, 0.05],
-  banana: [0.06, 0.25, 0.025],
+  frond: [0.014, 0.12, 0.016],
+  frondLight: [0.075, 0.26, 0.022],
+  frondYoung: [0.16, 0.36, 0.03],
+  frondDry: [0.3, 0.2, 0.055],
+  coconut: [0.1, 0.12, 0.02],
+  coconutRipe: [0.2, 0.12, 0.035],
+  leaf: [0.01, 0.11, 0.028],
+  leafLight: [0.06, 0.26, 0.03],
+  ti: [0.22, 0.012, 0.05],
+  banana: [0.03, 0.17, 0.02],
+  fern: [0.03, 0.17, 0.02],
   grass: [0.1, 0.2, 0.03],
   stem: [0.04, 0.12, 0.02],
 } as const satisfies Readonly<Record<string, Rgb>>;
@@ -67,7 +72,8 @@ export function trunkAt(palm: Palm, t: number): Vec3 {
 }
 
 /**
- * Gives the shadow casters of a palm: its crown, and two thin balls on its trunk.
+ * Gives the shadow casters of a palm for the bake of the near parts: its crown, and two thin
+ * balls on its trunk.
  *
  * @param palm The palm.
  * @returns The casters.
@@ -76,41 +82,118 @@ export function palmCasters(palm: Palm): Caster[] {
   const top = trunkAt(palm, 1);
   const reach = palm.height * 0.33;
   return [
-    { at: [top[0], top[1] - 0.3, top[2]], radius: reach, density: 0.85 },
+    { at: [top[0], top[1] - 0.3, top[2]], radius: reach, density: 0.7 },
     { at: trunkAt(palm, 0.35), radius: 0.32, density: 0.6 },
     { at: trunkAt(palm, 0.7), radius: 0.3, density: 0.6 },
   ];
 }
 
+/** One corner of a leaf: its place, its base color, the weight of its sway, and its `uv`. */
+interface LeafCorner {
+  /** The place. */
+  readonly at: Vec3;
+  /** The linear base color. */
+  readonly color: Rgb;
+  /** The weight of the sway. */
+  readonly sway: number;
+  /** The place on the pattern of the leaf. */
+  readonly uv: SurfaceUv;
+}
+
 /**
  * Adds one triangle of a leaf with its normal toward the sky, so that the bake lights its upper
- * side, and the shader darkens its back.
+ * side, and the shader lets the light through its back.
  *
  * @param list The triangles.
  * @param a The first corner.
  * @param b The second corner.
  * @param c The third corner.
- * @param color The linear base color.
- * @param sway The weight of the sway of each corner.
  */
-function addLeaf(
-  list: IslandFaces,
-  a: Vec3,
-  b: Vec3,
-  c: Vec3,
-  color: Rgb,
-  sway: readonly [number, number, number],
-): void {
-  if (normalOf(a, b, c)[1] < 0) {
-    list.lit(a, c, b, color, [sway[0], sway[2], sway[1]]);
-  } else {
-    list.lit(a, b, c, color, sway);
-  }
+function addLeaf(list: IslandFaces, a: LeafCorner, b: LeafCorner, c: LeafCorner): void {
+  const [p, q, r] = normalOf(a.at, b.at, c.at)[1] < 0 ? [a, c, b] : [a, b, c];
+  list.litEach(
+    p.at,
+    q.at,
+    r.at,
+    [p.color, q.color, r.color],
+    [p.sway, q.sway, r.sway],
+    [p.uv, q.uv, r.uv],
+  );
+}
+
+/** The form of a strip that a leaf pattern cuts: a frond, a long leaf, or a banana leaf. */
+interface Strip {
+  /** The kind of surface that cuts the strip. */
+  readonly surface: IslandSurface;
+  /** The foot of the strip. */
+  readonly foot: Vec3;
+  /** The direction of the strip on the ground, in radians. */
+  readonly around: number;
+  /** The angle of the strip at its foot above the horizontal, in radians. */
+  readonly rise: number;
+  /** The length, in meters. */
+  readonly length: number;
+  /** The share of the length that the tip hangs down from a straight strip. */
+  readonly droop: number;
+  /** The number of parts along the strip. */
+  readonly steps: number;
+  /** The half width at a share of the length, in meters. */
+  readonly halfWidth: (s: number) => number;
+  /** The share of the half width that each edge lies below the middle line. */
+  readonly hang: number;
+  /** The linear base color at the foot and at the tip. */
+  readonly colors: readonly [Rgb, Rgb];
+  /** The weight of the sway at the foot and at the tip. */
+  readonly sway: readonly [number, number];
 }
 
 /**
- * Adds a coconut palm: a ringed trunk that leans and curves up, a crown of arching fronds with
- * leaflets that hang at the sides, and a cluster of coconuts.
+ * Adds a strip of a leaf: a middle line that rises and arches down, with a row of quads at each
+ * side that hang below it. The shader cuts the outline of the leaf from the strip.
+ *
+ * @param list The triangles.
+ * @param strip The form of the strip.
+ */
+function addStrip(list: IslandFaces, strip: Strip): void {
+  const { foot, around, rise, length, droop, steps, halfWidth, hang, colors, sway } = strip;
+  const out: Vec3 = [Math.sin(around), 0, Math.cos(around)];
+  const side: Vec3 = [Math.cos(around), 0, -Math.sin(around)];
+  const rows: [LeafCorner, LeafCorner, LeafCorner][] = [];
+  for (let i = 0; i <= steps; i++) {
+    const s = i / steps;
+    const flat = length * s * Math.cos(rise) * (1 - 0.25 * droop * s * s);
+    const up = length * s * Math.sin(rise) - length * droop * s * s;
+    const w = halfWidth(s);
+    const color = mix(colors[0], colors[1], s);
+    const weight = sway[0] + (sway[1] - sway[0]) * s;
+    const middle: Vec3 = [foot[0] + out[0] * flat, foot[1] + up, foot[2] + out[2] * flat];
+    const edge = (sign: number): LeafCorner => ({
+      at: [middle[0] + side[0] * sign * w, middle[1] - w * hang, middle[2] + side[2] * sign * w],
+      color: mix(color, [0, 0, 0], sign < 0 ? 0.12 : 0),
+      sway: weight * 1.08,
+      uv: [sign, s],
+    });
+    rows.push([edge(-1), { at: middle, color, sway: weight, uv: [0, s] }, edge(1)]);
+  }
+  const before = list.surface;
+  const cast = list.cast;
+  list.surface = strip.surface;
+  list.cast = ISLAND_CASTS.sway;
+  for (let i = 0; i < steps; i++) {
+    const [l0, m0, r0] = rows[i]!;
+    const [l1, m1, r1] = rows[i + 1]!;
+    addLeaf(list, m0, m1, l1);
+    addLeaf(list, m0, l1, l0);
+    addLeaf(list, m0, r1, m1);
+    addLeaf(list, m0, r0, r1);
+  }
+  list.surface = before;
+  list.cast = cast;
+}
+
+/**
+ * Adds a coconut palm: a ringed trunk that leans and curves up, a crown of arching fronds in
+ * three rows, from young upright fronds to old fronds that hang, and a cluster of coconuts.
  *
  * @param list The triangles.
  * @param palm The palm.
@@ -125,107 +208,112 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
   for (let i = 0; i <= segments; i++) {
     const t = i / segments;
     const c = trunkAt(palm, t);
-    // The foot flares, and each ring of the bark stands out a little.
-    const flare = 1 + 0.5 * Math.max(0, 1 - t * 6) ** 2;
-    const r = (0.2 - 0.075 * t) * (h / 9) ** 0.5 * flare * (i % 2 === 0 ? 1.06 : 0.97);
+    // The foot flares, and the trunk gets a little thicker again under the crown.
+    const flare = 1 + 0.5 * Math.max(0, 1 - t * 6) ** 2 + 0.12 * Math.max(0, t - 0.85) * 6;
+    const r = (0.2 - 0.075 * t) * (h / 9) ** 0.5 * flare;
     rings.push(ring(i === 0 ? [c[0], c[1] - 0.3, c[2]] : c, r, sides, turn));
   }
   list.phase = random();
-  for (let i = 0; i < segments; i++) {
-    const tone = i % 2 === 0 ? PLANT_COLORS.bark : PLANT_COLORS.barkLight;
-    const low = rings[i]!;
-    const high = rings[i + 1]!;
-    for (let k = 0; k < sides; k++) {
-      const j = (k + 1) % sides;
-      const w0 = (i / segments) ** 3 * 0.25;
-      const w1 = ((i + 1) / segments) ** 3 * 0.25;
-      list.lit(low[k]!, low[j]!, high[j]!, tone, [w0, w0, w1]);
-      list.lit(low[k]!, high[j]!, high[k]!, tone, [w0, w1, w1]);
+  list.withSurface(ISLAND_SURFACES.trunk, () => {
+    for (let i = 0; i < segments; i++) {
+      const t0 = i / segments;
+      const t1 = (i + 1) / segments;
+      // The bark is gray and light in the sun, and darker in the shade under the crown.
+      const tone = (t: number): Rgb =>
+        mix(mix(PLANT_COLORS.bark, PLANT_COLORS.barkLight, t), [0, 0, 0], 0.5 * t ** 6);
+      const low = rings[i]!;
+      const high = rings[i + 1]!;
+      const w0 = t0 ** 3 * 0.25;
+      const w1 = t1 ** 3 * 0.25;
+      for (let k = 0; k < sides; k++) {
+        const j = (k + 1) % sides;
+        const u0 = k / sides;
+        const u1 = (k + 1) / sides;
+        list.litEach(
+          low[k]!,
+          low[j]!,
+          high[j]!,
+          [tone(t0), tone(t0), tone(t1)],
+          [w0, w0, w1],
+          [
+            [u0, t0 * h],
+            [u1, t0 * h],
+            [u1, t1 * h],
+          ],
+        );
+        list.litEach(
+          low[k]!,
+          high[j]!,
+          high[k]!,
+          [tone(t0), tone(t1), tone(t1)],
+          [w0, w1, w1],
+          [
+            [u0, t0 * h],
+            [u1, t1 * h],
+            [u0, t1 * h],
+          ],
+        );
+      }
     }
-  }
+  });
 
   // The crown: a dark sheath where the fronds meet the trunk, and the coconuts below it.
   const top = trunkAt(palm, 1);
   const sheathTop: Vec3 = [top[0], top[1] + 0.25, top[2]];
   const sheath = ring(top, 0.2 * (h / 9) ** 0.5, 5, turn);
   addBand(list, sheath, ring(sheathTop, 0.08, 5, turn), PLANT_COLORS.sheath);
-  for (let k = 0; k < 4; k++) {
+  const nuts = 3 + Math.floor(random() * 3);
+  for (let k = 0; k < nuts; k++) {
     const a = turn + k * 1.7 + random() * 0.5;
     const r = 0.2 + 0.05 * random();
     addBall(
       list,
-      [top[0] + Math.sin(a) * r, top[1] - 0.12 - 0.12 * random(), top[2] + Math.cos(a) * r],
-      [0.14, 0.15, 0.14],
-      PLANT_COLORS.coconut,
+      [top[0] + Math.sin(a) * r, top[1] - 0.12 - 0.14 * random(), top[2] + Math.cos(a) * r],
+      [0.14, 0.16, 0.14],
+      random() < 0.4 ? PLANT_COLORS.coconutRipe : PLANT_COLORS.coconut,
       null,
       0,
       false,
     );
   }
 
-  const fronds = 9 + Math.floor(random() * 3);
-  const length = h * (0.36 + 0.06 * random());
-  for (let f = 0; f < fronds; f++) {
-    list.phase = random();
-    const around = turn + (f / fronds) * Math.PI * 2 + (random() - 0.5) * 0.4;
-    // The upper fronds rise, the lower ones hang down.
-    const rise = 0.75 - (f % 3) * 0.45 + (random() - 0.5) * 0.3;
-    const dry = random() < 0.12;
-    addFrond(list, sheathTop, around, rise, length * (0.85 + 0.3 * random()), dry, random);
-  }
-}
-
-/**
- * Adds one frond of a palm: a spine that arches out and down, with a row of leaflets on each side
- * that hang down and point toward the tip.
- *
- * @param list The triangles.
- * @param start The base of the frond on the crown.
- * @param around The direction of the frond on the ground, in radians.
- * @param rise The angle of the frond at its base above the horizontal, in radians.
- * @param length The length of the frond, in meters.
- * @param dry True for an old frond of brown and yellow.
- * @param random The random source.
- */
-function addFrond(
-  list: IslandFaces,
-  start: Vec3,
-  around: number,
-  rise: number,
-  length: number,
-  dry: boolean,
-  random: () => number,
-): void {
-  const steps = 7;
-  const out: Vec3 = [Math.sin(around), 0, Math.cos(around)];
-  const side: Vec3 = [Math.cos(around), 0, -Math.sin(around)];
-  const spine: Vec3[] = [];
-  for (let i = 0; i <= steps; i++) {
-    const s = i / steps;
-    const flat = length * s * Math.cos(rise);
-    const up = length * s * Math.sin(rise) - length * 0.55 * s * s;
-    spine.push([start[0] + out[0] * flat, start[1] + up, start[2] + out[2] * flat]);
-  }
-  const base = dry ? PLANT_COLORS.frondDry : PLANT_COLORS.frond;
-  const light = dry ? PLANT_COLORS.frondDry : PLANT_COLORS.frondLight;
-  for (let i = 0; i < steps; i++) {
-    const s = (i + 0.5) / steps;
-    const width = length * 0.2 * Math.sin(Math.PI * Math.min(1, s * 1.15)) ** 0.7 + 0.04;
-    const p = spine[i]!;
-    const q = spine[i + 1]!;
-    const w0 = (i / steps) * 0.9 + 0.1;
-    const w1 = ((i + 1) / steps) * 0.9 + 0.1;
-    for (const sign of [-1, 1]) {
-      // A leaflet: from the spine out to the side, lower than the spine, and toward the tip.
-      const hang = width * (0.55 + 0.2 * random());
-      const tip: Vec3 = [
-        q[0] + side[0] * sign * width + out[0] * width * 0.35,
-        q[1] - hang,
-        q[2] + side[2] * sign * width + out[2] * width * 0.35,
-      ];
-      const tone = mix(base, light, sign > 0 ? 0.65 : 0.2 + 0.2 * random());
-      const wt = w1 + 0.08;
-      addLeaf(list, p, q, tip, tone, [w0, w1, wt]);
+  // The fronds, in three rows: the young fronds stand up, the middle ones arch out, and the old
+  // ones hang. A frond in the shade of the fronds above it is darker.
+  const length = h * (0.4 + 0.06 * random());
+  const rows: readonly (readonly [count: number, rise: number, droop: number, shade: number])[] = [
+    [4, 1.0, 0.5, 1],
+    [5, 0.5, 0.62, 0.9],
+    [4 + Math.floor(random() * 2), 0.05, 0.6, 0.72],
+  ];
+  for (const [r, [count, rise, droop, shade]] of rows.entries()) {
+    const start = random() * Math.PI * 2;
+    for (let f = 0; f < count; f++) {
+      list.phase = random();
+      const around = start + (f / count) * Math.PI * 2 + (random() - 0.5) * 0.5;
+      const dry = r === 2 && random() < 0.3;
+      const green = mix(PLANT_COLORS.frond, PLANT_COLORS.frondLight, 0.25 + 0.6 * random());
+      const tone = dry
+        ? PLANT_COLORS.frondDry
+        : r === 0
+          ? mix(green, PLANT_COLORS.frondYoung, 0.5)
+          : green;
+      const reach = length * (0.82 + 0.3 * random()) * (r === 0 ? 0.85 : 1);
+      addStrip(list, {
+        surface: ISLAND_SURFACES.frond,
+        foot: sheathTop,
+        around,
+        rise: rise + (random() - 0.5) * 0.3,
+        length: reach,
+        droop: droop + (random() - 0.5) * 0.12,
+        steps: 6,
+        halfWidth: (s) => reach * 0.21 * Math.min(1, 0.3 + 2.4 * s) * (1 - 0.55 * s * s),
+        hang: 0.55,
+        colors: [
+          mix(tone, [0, 0, 0], 1 - 0.55 * shade),
+          mix(mix(tone, dry ? tone : PLANT_COLORS.frondLight, 0.3), [0, 0, 0], 1 - shade),
+        ],
+        sway: [0.1, 1],
+      });
     }
   }
 }
@@ -249,16 +337,26 @@ export function addBush(
 ): void {
   const random = randomOf(seed);
   const ti = random() < 0.25;
-  const count = 12 + Math.floor(random() * 6);
+  const count = 13 + Math.floor(random() * 6);
   list.phase = random();
   for (let k = 0; k < count; k++) {
-    const a = (k / count) * Math.PI * 2 + random() * 0.5;
-    const rise = 0.5 + random() * 0.9;
-    const length = size * (0.7 + 0.4 * random());
+    const length = size * (0.75 + 0.45 * random());
     const color = ti
       ? mix(PLANT_COLORS.ti, PLANT_COLORS.leaf, random() * 0.4)
       : mix(PLANT_COLORS.leaf, PLANT_COLORS.leafLight, random());
-    addBlade(list, at, a, rise, length, length * 0.18, color, 0.35);
+    addStrip(list, {
+      surface: ISLAND_SURFACES.blade,
+      foot: at,
+      around: (k / count) * Math.PI * 2 + random() * 0.5,
+      rise: 0.45 + random() * 0.95,
+      length,
+      droop: 0.55 + 0.25 * random(),
+      steps: 3,
+      halfWidth: () => length * 0.13,
+      hang: 0.35,
+      colors: [mix(color, [0, 0, 0], 0.6), color],
+      sway: [0, 0.35],
+    });
   }
   const flowerRandom = randomOf(seed + 5);
   const tint = FLOWER_COLORS[Math.floor(flowerRandom() * FLOWER_COLORS.length)]!;
@@ -271,54 +369,33 @@ export function addBush(
 }
 
 /**
- * Adds a long pointed leaf from a foot: a curve that rises and arches down, folded along its
- * middle, with its widest part near its middle.
+ * Adds a fern: a low rosette of small fronds that arch out over the ground.
  *
  * @param list The triangles.
- * @param foot The foot of the leaf.
- * @param around The direction of the leaf on the ground, in radians.
- * @param rise The angle of the leaf at its foot above the horizontal, in radians.
- * @param length The length, in meters.
- * @param width The largest width, in meters.
- * @param color The linear base color.
- * @param sway The weight of the sway at the tip.
+ * @param at The middle of its foot on the ground.
+ * @param size The length of a frond, in meters.
+ * @param seed The seed.
  */
-export function addBlade(
-  list: IslandFaces,
-  foot: Vec3,
-  around: number,
-  rise: number,
-  length: number,
-  width: number,
-  color: Rgb,
-  sway: number,
-): void {
-  const out: Vec3 = [Math.sin(around), 0, Math.cos(around)];
-  const side: Vec3 = [Math.cos(around), 0, -Math.sin(around)];
-  const steps = 4;
-  const points: Vec3[] = [];
-  for (let i = 0; i <= steps; i++) {
-    const s = i / steps;
-    const flat = length * s * Math.cos(rise);
-    const up = length * s * Math.sin(rise) - length * 0.7 * s * s;
-    points.push([foot[0] + out[0] * flat, foot[1] + up, foot[2] + out[2] * flat]);
-  }
-  for (let i = 0; i < steps; i++) {
-    const s0 = i / steps;
-    const s1 = (i + 1) / steps;
-    const w0 = width * Math.sin(Math.PI * s0) ** 0.8;
-    const w1 = width * Math.sin(Math.PI * s1) ** 0.8;
-    const p = points[i]!;
-    const q = points[i + 1]!;
-    for (const sign of [-1, 1]) {
-      const e0: Vec3 = [p[0] + side[0] * sign * w0, p[1] - w0 * 0.3, p[2] + side[2] * sign * w0];
-      const e1: Vec3 = [q[0] + side[0] * sign * w1, q[1] - w1 * 0.3, q[2] + side[2] * sign * w1];
-      const tone = sign > 0 ? color : mix(color, [0, 0, 0], 0.15);
-      addLeaf(list, p, q, e1, tone, [s0 * sway, s1 * sway, s1 * sway]);
-      if (w0 > 1e-4) {
-        addLeaf(list, p, e1, e0, tone, [s0 * sway, s1 * sway, s0 * sway]);
-      }
-    }
+export function addFern(list: IslandFaces, at: Vec3, size: number, seed: number): void {
+  const random = randomOf(seed);
+  const count = 7 + Math.floor(random() * 3);
+  list.phase = random();
+  for (let k = 0; k < count; k++) {
+    const length = size * (0.8 + 0.4 * random());
+    const color = mix(PLANT_COLORS.fern, PLANT_COLORS.frondLight, random() * 0.7);
+    addStrip(list, {
+      surface: ISLAND_SURFACES.frond,
+      foot: at,
+      around: (k / count) * Math.PI * 2 + random() * 0.4,
+      rise: 0.55 + random() * 0.5,
+      length,
+      droop: 0.7 + 0.2 * random(),
+      steps: 3,
+      halfWidth: (s) => length * 0.2 * (1 - 0.6 * s * s),
+      hang: 0.25,
+      colors: [mix(color, [0, 0, 0], 0.55), color],
+      sway: [0, 0.3],
+    });
   }
 }
 
@@ -332,7 +409,16 @@ export function addBlade(
  */
 export function addFlower(list: IslandFaces, at: Vec3, size: number, color: Rgb): void {
   const petals = 5;
+  const cast = list.cast;
+  list.cast = ISLAND_CASTS.none;
+  const corner = (p: Vec3, tone: Rgb, sway: number): LeafCorner => ({
+    at: p,
+    color: tone,
+    sway,
+    uv: [0, 0],
+  });
   const middle: Vec3 = [at[0], at[1] - size * 0.15, at[2]];
+  const light = mix(color, [1, 1, 1], 0.1);
   for (let k = 0; k < petals; k++) {
     const a0 = (k / petals) * Math.PI * 2;
     const a1 = a0 + (0.5 / petals) * Math.PI * 2;
@@ -352,8 +438,8 @@ export function addFlower(list: IslandFaces, at: Vec3, size: number, color: Rgb)
       at[1],
       at[2] + Math.cos(a2) * size * 0.35,
     ];
-    addLeaf(list, middle, p0, tip, color, [0.1, 0.1, 0.15]);
-    addLeaf(list, middle, tip, p2, mix(color, [1, 1, 1], 0.1), [0.1, 0.15, 0.1]);
+    addLeaf(list, corner(middle, color, 0.1), corner(p0, color, 0.1), corner(tip, color, 0.15));
+    addLeaf(list, corner(middle, light, 0.1), corner(tip, light, 0.15), corner(p2, light, 0.1));
   }
   const eye: Rgb = [0.95, 0.75, 0.1];
   for (let k = 0; k < 3; k++) {
@@ -361,17 +447,33 @@ export function addFlower(list: IslandFaces, at: Vec3, size: number, color: Rgb)
     const a1 = ((k + 1) / 3) * Math.PI * 2;
     addLeaf(
       list,
-      [at[0], at[1] + size * 0.35, at[2]],
-      [at[0] + Math.sin(a0) * size * 0.12, at[1] + size * 0.05, at[2] + Math.cos(a0) * size * 0.12],
-      [at[0] + Math.sin(a1) * size * 0.12, at[1] + size * 0.05, at[2] + Math.cos(a1) * size * 0.12],
-      eye,
-      [0.1, 0.1, 0.1],
+      corner([at[0], at[1] + size * 0.35, at[2]], eye, 0.1),
+      corner(
+        [
+          at[0] + Math.sin(a0) * size * 0.12,
+          at[1] + size * 0.05,
+          at[2] + Math.cos(a0) * size * 0.12,
+        ],
+        eye,
+        0.1,
+      ),
+      corner(
+        [
+          at[0] + Math.sin(a1) * size * 0.12,
+          at[1] + size * 0.05,
+          at[2] + Math.cos(a1) * size * 0.12,
+        ],
+        eye,
+        0.1,
+      ),
     );
   }
+  list.cast = cast;
 }
 
 /**
- * Adds a banana plant: a short green stem with a few long wide leaves that arch out and down.
+ * Adds a banana plant: a short stem with a few long wide leaves. The inner leaves stand up, and
+ * the outer leaves arch out and down, with tears along their side veins.
  *
  * @param list The triangles.
  * @param at The foot on the ground.
@@ -380,16 +482,27 @@ export function addFlower(list: IslandFaces, at: Vec3, size: number, color: Rgb)
  */
 export function addBanana(list: IslandFaces, at: Vec3, size: number, seed: number): void {
   const random = randomOf(seed);
-  const stemTop: Vec3 = [at[0], at[1] + size * 0.28, at[2]];
+  const stemTop: Vec3 = [at[0], at[1] + size * 0.3, at[2]];
   list.phase = random();
-  addBand(list, ring(at, 0.08 * size, 5), ring(stemTop, 0.05 * size, 5), PLANT_COLORS.stem);
-  const leaves = 8 + Math.floor(random() * 3);
+  addBand(list, ring(at, 0.075 * size, 5), ring(stemTop, 0.045 * size, 5), PLANT_COLORS.stem);
+  const leaves = 6 + Math.floor(random() * 3);
   for (let k = 0; k < leaves; k++) {
-    const a = (k / leaves) * Math.PI * 2 + random() * 0.6;
-    // The inner leaves stand up, and the outer leaves arch out and down.
-    const rise = k % 2 === 0 ? 1.15 + random() * 0.25 : 0.75 + random() * 0.35;
+    const inner = k % 2 === 0;
+    const length = size * (inner ? 0.62 : 0.8) * (0.85 + 0.3 * random());
     const color = mix(PLANT_COLORS.banana, PLANT_COLORS.leafLight, random() * 0.5);
-    addBlade(list, stemTop, a, rise, size * (0.7 + 0.35 * random()), size * 0.15, color, 0.6);
+    addStrip(list, {
+      surface: ISLAND_SURFACES.banana,
+      foot: stemTop,
+      around: (k / leaves) * Math.PI * 2 + random() * 0.6,
+      rise: inner ? 1.2 + random() * 0.2 : 0.7 + random() * 0.35,
+      length,
+      droop: inner ? 0.28 : 0.6 + 0.2 * random(),
+      steps: 4,
+      halfWidth: () => length * 0.17,
+      hang: 0.3,
+      colors: [mix(color, [0, 0, 0], 0.5), mix(color, PLANT_COLORS.frondYoung, inner ? 0.4 : 0.1)],
+      sway: [0.05, 0.6],
+    });
   }
 }
 
@@ -404,6 +517,8 @@ export function addBanana(list: IslandFaces, at: Vec3, size: number, seed: numbe
 export function addGrass(list: IslandFaces, at: Vec3, size: number, seed: number): void {
   const random = randomOf(seed);
   const blades = 7;
+  const cast = list.cast;
+  list.cast = ISLAND_CASTS.none;
   list.phase = random();
   for (let k = 0; k < blades; k++) {
     const a = random() * Math.PI * 2;
@@ -412,12 +527,13 @@ export function addGrass(list: IslandFaces, at: Vec3, size: number, seed: number
     const w = 0.03;
     const tip: Vec3 = [at[0] + Math.sin(a) * h * lean, at[1] + h, at[2] + Math.cos(a) * h * lean];
     const color = mix(PLANT_COLORS.grass, PLANT_COLORS.frondDry, random() * 0.6);
-    list.lit(
+    list.litEach(
       [at[0] + Math.cos(a) * w, at[1], at[2] - Math.sin(a) * w],
       [at[0] - Math.cos(a) * w, at[1], at[2] + Math.sin(a) * w],
       tip,
-      color,
+      [mix(color, [0, 0, 0], 0.5), mix(color, [0, 0, 0], 0.5), color],
       [0, 0, 0.25],
     );
   }
+  list.cast = cast;
 }
