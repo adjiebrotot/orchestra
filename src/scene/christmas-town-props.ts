@@ -7,8 +7,8 @@ import type { Shade } from './christmas-town-shade.ts';
 
 /**
  * The small props of the square of the Christmas town (design 4.5, venues): heaps of snow, a sled
- * with gifts, barrels, a pile of logs, a bench, a garland on the front of the stage, and the
- * footprints in the snow. The values are in meters.
+ * with gifts, barrels, a pile of logs, a bench, a garland on the curb of the pond, the snow banks
+ * and the reeds around the pond, and the footprints in the snow. The values are in meters.
  */
 
 /** The colors of the props, in linear values. */
@@ -354,7 +354,7 @@ export const GARLAND = {
   /** The largest length of one swag. */
   swag: 1.5,
   /** The sag of the middle of a swag below its pegs. */
-  sag: 0.17,
+  sag: 0.11,
   /** The radius of the rope of fir. */
   radius: 0.055,
   /** The number of parts of the rope of one swag. */
@@ -481,4 +481,156 @@ export function footprints(from: Vec3, to: Vec3, seed: number): Shade[] {
     });
   }
   return shades;
+}
+
+/** The snow banks against the outside of the curb of the pond. */
+export const BANKS = {
+  /** The largest distance between two cuts of the bank along the outline. */
+  step: 0.6,
+  /** The least and the largest width of the bank, from the outline out. */
+  width: [0.55, 0.9],
+  /** The lowest and the highest top of the bank at the curb, below the ice at y = 0. */
+  top: [-0.17, -0.05],
+} as const;
+
+/**
+ * Adds the snow banks around the pond: a slope of snow from the curb down to the ground of the
+ * square, with an uneven top and an uneven foot. Each corner takes the light of a round slope, so
+ * the bank is soft, as the heaps of snow are.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param outline The corners of the outline of the stage, x and z, counterclockwise from above.
+ * @param floor The y of the ground of the square.
+ * @param snow The linear color of the snow.
+ */
+export function addSnowBanks(
+  list: Triangles,
+  bake: Bake,
+  outline: readonly (readonly [number, number])[],
+  floor: number,
+  snow: Rgb,
+): void {
+  const random = randomOf(2512);
+  const count = outline.length;
+  // The unit direction out of each side of the outline.
+  const outs: [number, number][] = [];
+  for (let i = 0; i < count; i++) {
+    const a = outline[i]!;
+    const b = outline[(i + 1) % count]!;
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    outs.push([-(b[1] - a[1]) / length, (b[0] - a[0]) / length]);
+  }
+  // The cuts of the bank along the outline: at each corner, with the direction between its two
+  // sides, and at even steps along each side.
+  const cuts: { at: readonly [number, number]; out: readonly [number, number] }[] = [];
+  for (let i = 0; i < count; i++) {
+    const a = outline[i]!;
+    const b = outline[(i + 1) % count]!;
+    const before = outs[(i + count - 1) % count]!;
+    const out = outs[i]!;
+    const mx = before[0] + out[0];
+    const mz = before[1] + out[1];
+    const scale = 2 / (mx * mx + mz * mz);
+    cuts.push({ at: a, out: [mx * scale, mz * scale] });
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const steps = Math.ceil(length / BANKS.step);
+    for (let k = 1; k < steps; k++) {
+      const t = k / steps;
+      cuts.push({ at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], out });
+    }
+  }
+  // Each cut has a point at the curb, a point on the shoulder, a point on the slope, and a point at
+  // the foot.
+  const rings = cuts.map(({ at, out }) => {
+    const width = BANKS.width[0] + (BANKS.width[1] - BANKS.width[0]) * random();
+    const top = BANKS.top[0] + (BANKS.top[1] - BANKS.top[0]) * random();
+    const shoulder = 0.2 + 0.12 * random();
+    const middle = 0.55 + 0.15 * random();
+    const point = (d: number, y: number): Vec3 => [at[0] + out[0] * d, y, at[1] + out[1] * d];
+    const length = Math.hypot(out[0], out[1]);
+    return {
+      points: [
+        point(-0.02, top),
+        point(width * shoulder, top - 0.02 - 0.04 * random()),
+        point(width * middle, floor + (top - floor) * (0.35 + 0.2 * random())),
+        point(width, floor - 0.03),
+      ] as const,
+      out: [out[0] / length, out[1] / length] as const,
+    };
+  });
+  // The normal of the round slope at each point: up at the curb, and more out toward the foot.
+  const leans = [0.1, 0.45, 0.9, 0.4];
+  const colorAt = (ring: (typeof rings)[number], k: number): Rgb => {
+    const lean = leans[k]!;
+    const length = Math.hypot(lean, 1);
+    const light = lightAt(bake, ring.points[k]!, [
+      (ring.out[0] * lean) / length,
+      1 / length,
+      (ring.out[1] * lean) / length,
+    ]);
+    return [snow[0] * light[0], snow[1] * light[1], snow[2] * light[2]];
+  };
+  for (let i = 0; i < rings.length; i++) {
+    const a = rings[i]!;
+    const b = rings[(i + 1) % rings.length]!;
+    for (let k = 0; k < 3; k++) {
+      const a0 = a.points[k]!;
+      const a1 = a.points[k + 1]!;
+      const b0 = b.points[k]!;
+      const b1 = b.points[k + 1]!;
+      list.addColors(a0, a1, b1, colorAt(a, k), colorAt(a, k + 1), colorAt(b, k + 1));
+      list.addColors(a0, b1, b0, colorAt(a, k), colorAt(b, k + 1), colorAt(b, k));
+    }
+  }
+}
+
+/**
+ * Adds a clump of dry reeds, as at the shore of a pond: thin leaning stalks, some with a dark
+ * seed head. Each stalk is two crossed blades, so that it shows from each side.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param at The middle of the clump on the ground.
+ * @param count The number of stalks.
+ * @param seed The seed of the clump.
+ */
+export function addReeds(list: Triangles, bake: Bake, at: Vec3, count: number, seed: number): void {
+  const random = randomOf(seed);
+  const straw: Rgb = [0.34, 0.25, 0.11];
+  const head: Rgb = [0.09, 0.05, 0.025];
+  for (let k = 0; k < count; k++) {
+    const turn = random() * Math.PI * 2;
+    const spread = 0.22 * Math.sqrt(random());
+    const x = at[0] + Math.cos(turn) * spread;
+    const z = at[2] + Math.sin(turn) * spread;
+    const height = 0.55 + 0.6 * random();
+    const lean = 0.22 * random();
+    const leanTurn = random() * Math.PI * 2;
+    const top: Vec3 = [
+      x + Math.cos(leanTurn) * lean * height,
+      at[1] + height,
+      z + Math.sin(leanTurn) * lean * height,
+    ];
+    const hasHead = random() < 0.6;
+    const width = 0.012;
+    for (const side of [0, Math.PI / 2]) {
+      const dx = Math.cos(leanTurn + side) * width;
+      const dz = Math.sin(leanTurn + side) * width;
+      const low0: Vec3 = [x - dx, at[1], z - dz];
+      const low1: Vec3 = [x + dx, at[1], z + dz];
+      list.lit(bake, low0, low1, top, straw);
+      list.lit(bake, low1, low0, top, straw);
+      if (hasHead) {
+        // The seed head: a thicker dark part below the tip.
+        const part = (t: number, w: number): Vec3 => [
+          x + (top[0] - x) * t + (dx / width) * w,
+          at[1] + height * t,
+          z + (top[2] - z) * t + (dz / width) * w,
+        ];
+        list.lit(bake, part(0.72, -0.028), part(0.72, 0.028), part(0.95, 0), head);
+        list.lit(bake, part(0.72, 0.028), part(0.72, -0.028), part(0.95, 0), head);
+      }
+    }
+  }
 }

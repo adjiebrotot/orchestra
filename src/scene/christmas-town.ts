@@ -17,7 +17,7 @@ import {
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { STAGE_CORNER_CUT, STAGE_LIP, STAGE_THICKNESS } from '../models/stage.ts';
+import { STAGE_CORNER_CUT, STAGE_THICKNESS, stageOutline } from '../models/stage.ts';
 import {
   BUILDINGS,
   addChurch,
@@ -54,12 +54,15 @@ import {
 } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
 import {
+  BANKS,
   addBarrel,
   addBench,
   addGarland,
   addLogPile,
   addMound,
+  addReeds,
   addSled,
+  addSnowBanks,
   footprints,
 } from './christmas-town-props.ts';
 import {
@@ -111,7 +114,7 @@ export const TOWN = {
   /** The number of bulbs of each string between two lamp posts, and its sag. */
   string: { bulbs: 18, sag: 0.55 },
   /** The paper lanterns on the snow: their distance from the stage edge, and their spacing. */
-  luminarias: { gap: 0.7, spacing: 1.15 },
+  luminarias: { gap: 1.05, spacing: 1.15 },
   /**
    * The path in front of the stage toward the audience, with a row of paper lanterns at each
    * side: its width, its length as a part of `u`, the spacing of its lanterns, and the sway of
@@ -1770,9 +1773,22 @@ function addProps(
   const snow = TOWN_COLORS.snow;
   const shades: Shade[] = [];
 
-  // The garland hangs below the lip of the stage, on its front, its front corners, and its sides.
+  // The snow banks lie against the curb of the pond, and reeds stand in them at three corners.
+  const outline = stageOutline(stageSide);
+  addSnowBanks(list, bake, outline, FLOOR_Y, snow);
+  for (const [k, [sx, sz]] of [
+    [-1, 1],
+    [1, -1],
+    [-1, -1],
+  ].entries()) {
+    const reach = half - (STAGE_CORNER_CUT * stageSide) / 2 + 0.16;
+    addReeds(list, bake, [sx! * reach, BANKS.top[0] - 0.05, sz! * reach], 9, 610 + k);
+  }
+
+  // The garland hangs on the outside of the curb of the pond, on its front, its front corners,
+  // and its sides.
   const inner = half - STAGE_CORNER_CUT * stageSide;
-  const y = -STAGE_LIP.drop - 0.07;
+  const y = 0.06;
   const diagonal = Math.SQRT1_2;
   addGarland(list, bake, [-inner, y, half], [inner, y, half], [0, 0, 1], bulbs);
   for (const sign of [-1, 1]) {
