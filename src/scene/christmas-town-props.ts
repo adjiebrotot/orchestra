@@ -7,8 +7,8 @@ import type { Shade } from './christmas-town-shade.ts';
 
 /**
  * The small props of the square of the Christmas town (design 4.5, venues): heaps of snow, a sled
- * with gifts, barrels, a pile of logs, a bench, a garland on the curb of the pond, the snow banks
- * and the reeds around the pond, and the footprints in the snow. The values are in meters.
+ * with gifts, barrels, a pile of logs, a bench, the garland on the stage, the snow at the foot of
+ * the stage, the steps to the stage, and the footprints in the snow. The values are in meters.
  */
 
 /** The colors of the props, in linear values. */
@@ -354,7 +354,7 @@ export const GARLAND = {
   /** The largest length of one swag. */
   swag: 1.5,
   /** The sag of the middle of a swag below its pegs. */
-  sag: 0.11,
+  sag: 0.13,
   /** The radius of the rope of fir. */
   radius: 0.055,
   /** The number of parts of the rope of one swag. */
@@ -483,26 +483,28 @@ export function footprints(from: Vec3, to: Vec3, seed: number): Shade[] {
   return shades;
 }
 
-/** The snow banks against the outside of the curb of the pond. */
+/** The snow that lies against the foot of the skirt of the stage. */
 export const BANKS = {
   /** The largest distance between two cuts of the bank along the outline. */
   step: 0.6,
   /** The least and the largest width of the bank, from the outline out. */
-  width: [0.55, 0.9],
-  /** The lowest and the highest top of the bank at the curb, below the ice at y = 0. */
-  top: [-0.17, -0.05],
+  width: [0.3, 0.58],
+  /** The lowest and the highest top of the bank at the skirt, below the stage top at y = 0. */
+  top: [-0.36, -0.2],
 } as const;
 
 /**
- * Adds the snow banks around the pond: a slope of snow from the curb down to the ground of the
- * square, with an uneven top and an uneven foot. Each corner takes the light of a round slope, so
- * the bank is soft, as the heaps of snow are.
+ * Adds the snow at the foot of the stage: a soft slope of snow from the skirt down to the ground
+ * of the square, with an uneven top and an uneven foot, as the wind piles it. Each corner takes
+ * the light of a round slope, so the bank is soft, as the heaps of snow are. A gap in the bank
+ * leaves room for a part that stands at the stage, such as the steps.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
  * @param outline The corners of the outline of the stage, x and z, counterclockwise from above.
  * @param floor The y of the ground of the square.
  * @param snow The linear color of the snow.
+ * @param gap The side of the outline with no bank, by the index of its first corner, or -1.
  */
 export function addSnowBanks(
   list: Triangles,
@@ -510,6 +512,7 @@ export function addSnowBanks(
   outline: readonly (readonly [number, number])[],
   floor: number,
   snow: Rgb,
+  gap = -1,
 ): void {
   const random = randomOf(2512);
   const count = outline.length;
@@ -523,7 +526,8 @@ export function addSnowBanks(
   }
   // The cuts of the bank along the outline: at each corner, with the direction between its two
   // sides, and at even steps along each side.
-  const cuts: { at: readonly [number, number]; out: readonly [number, number] }[] = [];
+  const cuts: { at: readonly [number, number]; out: readonly [number, number]; side: number }[] =
+    [];
   for (let i = 0; i < count; i++) {
     const a = outline[i]!;
     const b = outline[(i + 1) % count]!;
@@ -532,15 +536,15 @@ export function addSnowBanks(
     const mx = before[0] + out[0];
     const mz = before[1] + out[1];
     const scale = 2 / (mx * mx + mz * mz);
-    cuts.push({ at: a, out: [mx * scale, mz * scale] });
+    cuts.push({ at: a, out: [mx * scale, mz * scale], side: i });
     const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
     const steps = Math.ceil(length / BANKS.step);
     for (let k = 1; k < steps; k++) {
       const t = k / steps;
-      cuts.push({ at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], out });
+      cuts.push({ at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], out, side: i });
     }
   }
-  // Each cut has a point at the curb, a point on the shoulder, a point on the slope, and a point at
+  // Each cut has a point at the skirt, a point on the shoulder, a point on the slope, and a point at
   // the foot.
   const rings = cuts.map(({ at, out }) => {
     const width = BANKS.width[0] + (BANKS.width[1] - BANKS.width[0]) * random();
@@ -559,7 +563,7 @@ export function addSnowBanks(
       out: [out[0] / length, out[1] / length] as const,
     };
   });
-  // The normal of the round slope at each point: up at the curb, and more out toward the foot.
+  // The normal of the round slope at each point: up at the skirt, and more out toward the foot.
   const leans = [0.1, 0.45, 0.9, 0.4];
   const colorAt = (ring: (typeof rings)[number], k: number): Rgb => {
     const lean = leans[k]!;
@@ -572,6 +576,9 @@ export function addSnowBanks(
     return [snow[0] * light[0], snow[1] * light[1], snow[2] * light[2]];
   };
   for (let i = 0; i < rings.length; i++) {
+    if (cuts[i]!.side === gap) {
+      continue;
+    }
     const a = rings[i]!;
     const b = rings[(i + 1) % rings.length]!;
     for (let k = 0; k < 3; k++) {
@@ -585,52 +592,56 @@ export function addSnowBanks(
   }
 }
 
+/** The steps to the stage of the market: the number of steps, and the width and the depth of a step. */
+export const STEPS = { count: 2, width: 1.05, depth: 0.3 } as const;
+
 /**
- * Adds a clump of dry reeds, as at the shore of a pond: thin leaning stalks, some with a dark
- * seed head. Each stalk is two crossed blades, so that it shows from each side.
+ * Adds the wooden steps to the stage: blocks of boards that rise from the ground toward the top
+ * of the stage, with snow on the ends of each tread.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
- * @param at The middle of the clump on the ground.
- * @param count The number of stalks.
- * @param seed The seed of the clump.
+ * @param frame The frame of the steps: its middle is on the ground at the edge of the stage, and
+ *   the steps go down along the frame.
+ * @param rise The height of the top of the stage above the ground.
+ * @param snow The linear color of the snow.
+ * @returns The shade of the steps on the ground.
  */
-export function addReeds(list: Triangles, bake: Bake, at: Vec3, count: number, seed: number): void {
-  const random = randomOf(seed);
-  const straw: Rgb = [0.34, 0.25, 0.11];
-  const head: Rgb = [0.09, 0.05, 0.025];
+export function addSteps(
+  list: Triangles,
+  bake: Bake,
+  frame: PropFrame,
+  rise: number,
+  snow: Rgb,
+): Shade {
+  const { count, width, depth } = STEPS;
+  const half = width / 2;
   for (let k = 0; k < count; k++) {
-    const turn = random() * Math.PI * 2;
-    const spread = 0.22 * Math.sqrt(random());
-    const x = at[0] + Math.cos(turn) * spread;
-    const z = at[2] + Math.sin(turn) * spread;
-    const height = 0.55 + 0.6 * random();
-    const lean = 0.22 * random();
-    const leanTurn = random() * Math.PI * 2;
-    const top: Vec3 = [
-      x + Math.cos(leanTurn) * lean * height,
-      at[1] + height,
-      z + Math.sin(leanTurn) * lean * height,
-    ];
-    const hasHead = random() < 0.6;
-    const width = 0.012;
-    for (const side of [0, Math.PI / 2]) {
-      const dx = Math.cos(leanTurn + side) * width;
-      const dz = Math.sin(leanTurn + side) * width;
-      const low0: Vec3 = [x - dx, at[1], z - dz];
-      const low1: Vec3 = [x + dx, at[1], z + dz];
-      list.lit(bake, low0, low1, top, straw);
-      list.lit(bake, low1, low0, top, straw);
-      if (hasHead) {
-        // The seed head: a thicker dark part below the tip.
-        const part = (t: number, w: number): Vec3 => [
-          x + (top[0] - x) * t + (dx / width) * w,
-          at[1] + height * t,
-          z + (top[2] - z) * t + (dz / width) * w,
-        ];
-        list.lit(bake, part(0.72, -0.028), part(0.72, 0.028), part(0.95, 0), head);
-        list.lit(bake, part(0.72, 0.028), part(0.72, -0.028), part(0.95, 0), head);
-      }
+    const top = (rise * (count - k)) / (count + 1);
+    const along: [number, number] = [k * depth, (k + 1) * depth];
+    addBlock(list, bake, frame, [-half, half], [0, top - 0.035], along, PROP_COLORS.darkWood);
+    addBlock(
+      list,
+      bake,
+      frame,
+      [-half - 0.02, half + 0.02],
+      [top - 0.035, top],
+      along,
+      PROP_COLORS.wood,
+    );
+    // The snow stays on the two ends of the tread, where no foot steps.
+    for (const sign of [-1, 1]) {
+      const end: [number, number] =
+        sign < 0 ? [-half - 0.02, -half + 0.2] : [half - 0.24, half + 0.02];
+      addBlock(list, bake, frame, end, [top, top + 0.03], [along[0] + 0.02, along[1] - 0.01], snow);
     }
   }
+  return {
+    at: onProp(frame, 0, 0, (count * depth) / 2),
+    half: [half, (count * depth) / 2],
+    turn: frame.turn,
+    reach: 0.3,
+    strength: 0.5,
+    anchor: null,
+  };
 }
