@@ -162,11 +162,11 @@ export const TOWN = {
  * is calm and the lights of the town stay clear.
  */
 const SNOW_COUNTS: Readonly<Record<QualityTier, number>> = {
-  high: 1000,
-  medium: 800,
-  'medium-125': 700,
-  'medium-100': 600,
-  low: 400,
+  high: 800,
+  medium: 650,
+  'medium-125': 600,
+  'medium-100': 500,
+  low: 350,
 };
 
 /** The colors of the town, in linear values. A light value above 1 goes into the bloom. */
