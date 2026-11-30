@@ -88,7 +88,7 @@ export const FAR_LAND = {
   /** The light of the night sky on each slope, in linear values: the blue of a side in shade. */
   sky: [0.03, 0.042, 0.09],
   /** The linear color of the blue mist of the night at the feet of the mountains. */
-  mist: [0.03, 0.038, 0.092],
+  mist: [0.04, 0.037, 0.092],
   /** The elevation, as a tangent, below which a slope goes into the mist. */
   mistTop: 0.05,
   /** The linear color of the far snow fields at the lowest edge of the far land. */

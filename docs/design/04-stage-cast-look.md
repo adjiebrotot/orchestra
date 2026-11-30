@@ -1634,9 +1634,9 @@ stay intact.
     when the line of sight through it goes near the players (`TOWN.snow.clear`), so no flake
     covers a player from a camera at any place.
   - **Sky.** The sky dome (`SKY_FRAGMENT` of `scene/christmas-town-sky.ts`) draws a clear winter
-    night: the last glow of the sunset, stars in two sizes with a denser band of small stars, the
-    moon with a halo, thin clouds low over the far land, and a faint aurora over the back of the
-    town. The dome has few faces, because the shader reads the direction of each pixel.
+    dusk in a deep blue violet: the last glow of the sunset, a warm haze low over the horizon,
+    stars in two sizes with a denser band of small stars, the moon with a halo, thin clouds low
+    over the far land, and a faint aurora over the back of the town. The dome has few faces, because the shader reads the direction of each pixel.
   - **Far land.** Three ranges of mountains draw at the far plane, from the farthest
     (`FAR_LAND.ranges`): far peaks with snow caps over rock, a middle range of lower peaks, and a
     near ridge with forest and small pines on its outline. A spur runs from each peak toward the
@@ -1655,13 +1655,20 @@ stay intact.
     horizon (`TOWN_LOOK`), because the haze of the post effects reads the far plane for each part
     of the venue above the floor. A dense mist hid the mountains and put a dark band on the
     horizon.
-  - **Light.** The light of the venue is a bake in the vertex colors: the twilight sky, the moon,
+  - **Light.** The venue is warm near the stage and cold only far from it. The stage lights, the
+    fill, and the mist of `TOWN_LOOK` are warm or violet, and the light of the sky of the bake is
+    a blue violet (`SKY_LIGHT`). Thus the snow is amber near the stage, violet at the cottages,
+    and blue only on the hills, which gives the warm square a cold contrast. A cold blue light on
+    all of the snow made the square look cold.
+    The light of the venue is a bake in the vertex colors: the dusk sky, the moon,
     and a pool of warm light at each lamp, window, stall, paper lantern, and at the tree and the
     stage, with a squared falloff, so that the tails of the lights do not add up to a gray light.
+    One wide pool around the stage (`POOLS.square`) is the glow of all the lights of the square
+    on its snow.
     The moon lights each face that points to it (`MOON` of `scene/christmas-town-mesh.ts`), so
     each roof, wall, and hill has a light side and a blue side in shade. The moon of the sky
     stands in the same direction. `POOLS` holds the colors of the pools of the lamp posts, the
-    paper lanterns, and the bounce of the lit stage. Each lit window near the ground also puts a
+    paper lanterns, the bounce of the lit stage, and the glow of the square. Each lit window near the ground also puts a
     pool on the snow in front of it (`FACADE.pool`). The walls take the light at each corner of a
     fine grid, so each lit window shows its pool on the wall. The bake of a point reads only the
     lights that reach its cell of a coarse grid (`BAKE_CUTOFF`), so the town builds in a short

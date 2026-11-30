@@ -22,8 +22,8 @@ void main() {
 }
 `;
 
-// The sky of a clear winter night: a deep blue that is lighter at the horizon, the last glow of the
-// sunset, stars in two sizes with a denser band of small stars across the sky, the moon with its
+// The sky of a clear winter dusk: a deep blue violet that is lighter at the horizon, the last glow
+// of the sunset, a warm haze low over the horizon, stars in two sizes with a denser band of small stars across the sky, the moon with its
 // seas and a halo, thin clouds low over the far land, and a faint aurora over the back of the town.
 export const SKY_FRAGMENT = /* glsl */ `
 uniform float uTime;
@@ -70,9 +70,9 @@ vec3 stars(vec3 d, float cells, float share, float size) {
 void main() {
   vec3 d = normalize(vDirection);
   float h = d.y;
-  vec3 zenith = vec3(0.003, 0.005, 0.019);
-  vec3 upper = vec3(0.008, 0.013, 0.05);
-  vec3 horizon = vec3(0.036, 0.044, 0.12);
+  vec3 zenith = vec3(0.004, 0.004, 0.018);
+  vec3 upper = vec3(0.012, 0.012, 0.05);
+  vec3 horizon = vec3(0.05, 0.042, 0.115);
   vec3 color = mix(horizon, upper, smoothstep(0.0, 0.3, h));
   color = mix(color, zenith, smoothstep(0.3, 0.95, h));
   // The last glow of the sunset, low behind the great tree and to its left.
@@ -81,6 +81,8 @@ void main() {
   float low = exp(-max(h, 0.0) * 7.0);
   color += vec3(0.16, 0.055, 0.04) * pow(toward, 4.0) * low;
   color += vec3(0.05, 0.03, 0.06) * pow(toward, 1.5) * exp(-max(h, 0.0) * 3.0);
+  // The warm haze of the lights of the town, low over the horizon on all sides.
+  color += vec3(0.06, 0.028, 0.03) * exp(-max(h, 0.0) * 6.0);
   if (h < 0.0) {
     color = mix(horizon, vec3(0.01, 0.012, 0.03), smoothstep(0.0, -0.25, h));
   }

@@ -9,8 +9,8 @@ import type { Vec3 } from '../models/tuples.ts';
  * share, such as balls and boxes.
  */
 
-/** The cool light of the blue sky on each surface that faces up, in linear values. */
-export const SKY_LIGHT: Rgb = [0.032, 0.046, 0.115];
+/** The light of the blue violet dusk sky on each surface that faces up, in linear values. */
+export const SKY_LIGHT: Rgb = [0.034, 0.04, 0.09];
 
 /**
  * The moon of the town. Its light gives each roof, wall, and hill a light side and a blue side in
@@ -20,7 +20,7 @@ export const MOON = {
   /** The unit direction toward the moon: at the back right, 30° above the horizon. */
   direction: [0.6218, 0.5015, -0.6018],
   /** The light of the moon on a surface that faces it, in linear values. */
-  light: [0.042, 0.056, 0.098],
+  light: [0.044, 0.05, 0.085],
 } as const satisfies { direction: Vec3; light: Rgb };
 
 /**
@@ -142,9 +142,9 @@ export function lightAt(bake: Bake, p: Vec3, n: Vec3): Rgb {
   const up = 0.5 + 0.5 * Math.max(0, n[1]);
   const [mx, my, mz] = MOON.direction;
   const moon = Math.max(0, n[0] * mx + n[1] * my + n[2] * mz);
-  let r = 0.006 + sky[0] * up + MOON.light[0] * moon;
+  let r = 0.009 + sky[0] * up + MOON.light[0] * moon;
   let g = 0.008 + sky[1] * up + MOON.light[1] * moon;
-  let b = 0.018 + sky[2] * up + MOON.light[2] * moon;
+  let b = 0.016 + sky[2] * up + MOON.light[2] * moon;
   for (const light of lightsNear(bake, p)) {
     const dx = light.at[0] - p[0];
     const dy = light.at[1] - p[1];

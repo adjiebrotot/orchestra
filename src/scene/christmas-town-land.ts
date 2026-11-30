@@ -535,7 +535,7 @@ void main() {
   vec2 d = p * 0.3 + 3.0;
   float slope = noise(d + toMoon * 0.15) - noise(d) + 0.2 * (noise(d * 4.1 + toMoon * 0.3) - noise(d * 4.1));
   float drift = clamp(1.0 + 1.5 * slope, 0.8, 1.2);
-  vec3 snow = vec3(0.62, 0.7, 0.86) * mix(1.0, drift, cover) * (1.0 + 0.3 * clamp(edge * -1.0, 0.0, 1.0));
+  vec3 snow = vec3(0.7, 0.72, 0.82) * mix(1.0, drift, cover) * (1.0 + 0.3 * clamp(edge * -1.0, 0.0, 1.0));
   // A dust of snow stays in the joints, and on the stones near a patch.
   stones = mix(stones, snow * 0.8, (1.0 - stone) * 0.35 * fine + cover * 0.25);
   stones *= 1.0 - 0.55 * clamp(edge, 0.0, 1.0);

@@ -12,8 +12,8 @@ import type { Vec3 } from '../models/tuples.ts';
 export const SHADE = {
   /** The height of a shade above the ground, in meters, so that the two do not fight for depth. */
   lift: 0.012,
-  /** The linear color of the shade: the dark blue of the snow in shade. */
-  color: [0.004, 0.007, 0.022],
+  /** The linear color of the shade: the dark violet of the snow in shade. */
+  color: [0.01, 0.008, 0.022],
 } as const;
 
 /** The shade of one part on the ground: around a box, or around a point for a round part. */

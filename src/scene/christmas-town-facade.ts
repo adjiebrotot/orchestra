@@ -28,7 +28,7 @@ export const FACADE = {
 
 /** The colors of the parts of a facade, in linear values. A light value above 1 goes into the bloom. */
 export const FACADE_COLORS = {
-  snow: [0.62, 0.7, 0.86],
+  snow: [0.7, 0.72, 0.82],
   icicle: [0.55, 0.65, 0.85],
   iron: [0.014, 0.014, 0.016],
   lanternGlass: [5.2, 2.9, 1.0],

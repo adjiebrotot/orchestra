@@ -168,7 +168,7 @@ const SNOW_COUNTS: Readonly<Record<QualityTier, number>> = {
 
 /** The colors of the town, in linear values. A light value above 1 goes into the bloom. */
 export const TOWN_COLORS = {
-  snow: [0.62, 0.7, 0.86],
+  snow: [0.7, 0.72, 0.82],
   pine: [0.018, 0.05, 0.032],
   pineDark: [0.01, 0.03, 0.022],
   bark: [0.05, 0.03, 0.02],
@@ -214,9 +214,11 @@ const GIFT_COLORS: readonly (readonly [Rgb, Rgb])[] = [
 /** The colors of the pools of warm light that the bake puts on the snow, in linear values. */
 const POOLS = {
   /** The bounce of the lit stage. */
-  stage: [0.8, 0.5, 0.27],
+  stage: [0.95, 0.55, 0.25],
+  /** The glow of all the lights of the square: one wide pool around the stage. */
+  square: [0.42, 0.23, 0.09],
   /** The light of a lamp post. */
-  lamp: [1.05, 0.55, 0.17],
+  lamp: [0.9, 0.48, 0.16],
   /** The light of a paper lantern. */
   paper: [0.42, 0.22, 0.07],
 } as const satisfies Record<string, Rgb>;
@@ -898,7 +900,7 @@ void main() {
       // the tiles and on their lower lips, so that a patch reads as tiles under snow.
       float thin = 0.4 + 0.3 * (1.0 - curve) * fade + 0.15 * lip * fade;
       float cover = mix(thin, 1.0, smoothstep(0.26, 0.36, n));
-      vec3 snow = vec3(0.62, 0.7, 0.86) * (1.0 - 0.16 * under * fade + 0.05 * lip * fade);
+      vec3 snow = vec3(0.7, 0.72, 0.82) * (1.0 - 0.16 * under * fade + 0.05 * lip * fade);
       color = vColor * mix(tiles, snow, cover);
       if (!gl_FrontFacing) {
         color = vColor * vec3(0.05, 0.03, 0.02);
@@ -1462,11 +1464,12 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     color: [0.9, 0.48, 0.17],
     reach: tree.height * 0.6,
   };
-  const stagePool: BakeLight = { at: [0, 3, 0], color: POOLS.stage, reach: stageSide * 0.6 };
+  const stagePool: BakeLight = { at: [0, 3, 0], color: POOLS.stage, reach: stageSide * 0.75 };
+  const squarePool: BakeLight = { at: [0, 5, 1], color: POOLS.square, reach: unit * 1.5 };
   const lanternLights = posts.map((post): BakeLight => ({
     at: [post.x, post.top, post.z],
     color: POOLS.lamp,
-    reach: 3.4,
+    reach: 4.6,
   }));
   const paperLights = luminarias.map((at): BakeLight => ({
     at: [at[0], at[1] + 0.2, at[2]],
@@ -1482,6 +1485,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     lights: [
       treeGlow,
       stagePool,
+      squarePool,
       ...lanternLights,
       ...paperLights,
       ...youngLights,
