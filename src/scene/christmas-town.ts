@@ -119,8 +119,12 @@ export const TOWN = {
    * view shows the night and the forest behind the tree, as in `town-target.webp`.
    */
   church: { at: [0.75, -3.5], pad: 30, tower: 4.6, height: 17, spire: 31 },
-  /** The market stalls: their number at each side, and the distance of their front from the stage edge. */
-  stalls: { count: 3, gap: 2.0, space: 0.7 },
+  /**
+   * The market stalls: their number at each side, the distance of their front from the stage
+   * edge, and the space between two stalls. The stalls stand beside the back half of the stage,
+   * as in `town-target.webp`, so the front corners of the square stay open.
+   */
+  stalls: { count: 2, gap: 2.3, space: 0.7 },
   /**
    * The lamp posts, one at each side of the stage, as in `town-target.webp`: the height of the top
    * of the glass, the distance of a post from the stage edge, its z as a part of the stage side,
