@@ -2,12 +2,13 @@ import { BufferAttribute, BufferGeometry } from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { Triangles, lightAt, mix, randomOf } from './christmas-town-mesh.ts';
-import type { Bake } from './christmas-town-mesh.ts';
+import { SURFACES, Triangles, lightAt, mix, normalOf, randomOf } from './christmas-town-mesh.ts';
+import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
 
 /**
  * The land of the Christmas town (design 4.5, venues): the ground of the square with the hills
- * around it, and the far land at the far plane, with their shaders.
+ * around it, the forest and the far cottages on the hills, and the far land at the far plane, with
+ * their shaders.
  */
 
 /** The sizes of the land around the square. The values are in meters, unless a comment says more. */
@@ -36,12 +37,20 @@ export const LAND = {
 /** A flat part of the land: its least and largest x, and its least and largest z. */
 export type Flat = readonly [number, number, number, number];
 
+/**
+ * A level place on a hill under a far cottage: its x, its z, its height above the flat ground, and
+ * its radius. The land is level in the inner half of the radius.
+ */
+export type Pad = readonly [number, number, number, number];
+
 /** The land of one town: the height of its flat ground, and its flat parts under the buildings. */
 export interface Land {
   /** The y of the flat ground. */
   readonly floor: number;
   /** The flat parts. The hills rise outside them. */
   readonly flats: readonly Flat[];
+  /** The level places on the hills. */
+  readonly pads: readonly Pad[];
 }
 
 /**
@@ -112,8 +121,15 @@ export function landHeight(land: Land, x: number, z: number): number {
   const t = Math.min(1, distance / rise);
   const share = t * t * (3 - 2 * t);
   const n = landNoise(x * 0.035, z * 0.035) * 0.65 + landNoise(x * 0.11 + 31, z * 0.11 + 17) * 0.35;
-  const hill = share * (height[0] + (height[1] - height[0]) * n);
-  return Math.min(hill, slope * Math.hypot(x, z) * share);
+  let y = Math.min(
+    share * (height[0] + (height[1] - height[0]) * n),
+    slope * Math.hypot(x, z) * share,
+  );
+  for (const [px, pz, level, radius] of land.pads) {
+    const near = Math.min(1, Math.max(0, 2 - (2 * Math.hypot(x - px, z - pz)) / radius));
+    y += (level - y) * near * near * (3 - 2 * near);
+  }
+  return y;
 }
 
 /**
@@ -216,6 +232,354 @@ export function groundGeometry(
   geometry.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
   geometry.setIndex(index);
   return geometry;
+}
+
+/** The forest of pines on the hills around the town. The values are in meters. */
+export const FOREST = {
+  /** The number of pines. */
+  count: 240,
+  /** The lowest and the highest pine. */
+  height: [3.4, 7.6],
+  /** The tiers of a pine, and the sides of each tier. */
+  tiers: 3,
+  sides: 5,
+  /** The least distance of a pine from the flat ground, and from a far cottage. */
+  start: 1.2,
+  clear: 8,
+  /** The radius of the footprint of a pine for the cutaway of the square. */
+  reach: 3,
+} as const;
+
+/** One pine of the forest: its foot, its height, and the seed of its details. */
+export interface ForestPine {
+  readonly at: Vec3;
+  readonly height: number;
+  readonly seed: number;
+}
+
+/**
+ * Places the pines of the forest on the hills, in groves, more of them near the town. No pine
+ * stands on the flat ground or at a far cottage.
+ *
+ * @param land The land.
+ * @param radius The radius of the ground, in meters.
+ * @param cottages The far cottages.
+ * @returns The pines.
+ */
+export function plantForest(
+  land: Land,
+  radius: number,
+  cottages: readonly FarCottage[],
+): ForestPine[] {
+  const random = randomOf(909);
+  const pines: ForestPine[] = [];
+  const [low, high] = FOREST.height;
+  for (let tries = 0; tries < 20000 && pines.length < FOREST.count; tries++) {
+    const r = radius * (0.2 + 0.76 * random());
+    const a = random() * Math.PI * 2;
+    const x = Math.sin(a) * r;
+    const z = Math.cos(a) * r;
+    const height = low + (high - low) * random() ** 1.5;
+    const seed = Math.floor(random() * 1e9);
+    if (flatDistance(land, x, z) < FOREST.start) {
+      continue;
+    }
+    if (landNoise(x * 0.06 + 11, z * 0.06 + 5) < 0.4) {
+      continue;
+    }
+    if (cottages.some((c) => Math.hypot(x - c.at[0], z - c.at[2]) < FOREST.clear)) {
+      continue;
+    }
+    pines.push({ at: [x, land.floor + landHeight(land, x, z), z], height, seed });
+  }
+  return pines;
+}
+
+/**
+ * Adds one pine of the forest: tiers of cones with no trunk, as the lowest branches reach the
+ * snow. Each face is one triangle, white with snow at its top and green at its skirt.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param pine The pine.
+ * @param snow The linear color of the snow.
+ * @param green The linear color of the needles.
+ */
+export function addForestPine(
+  list: Triangles,
+  bake: Bake,
+  pine: ForestPine,
+  snow: Rgb,
+  green: Rgb,
+): void {
+  const random = randomOf(pine.seed);
+  const [x, base, z] = pine.at;
+  const h = pine.height;
+  const { tiers, sides } = FOREST;
+  for (let i = 0; i < tiers; i++) {
+    const share = i / tiers;
+    const y0 = base + h * (0.04 + 0.6 * share);
+    const radius = 0.3 * h * (1 - share * 0.7) * (0.9 + 0.2 * random());
+    const top: Vec3 = [x, i === tiers - 1 ? base + h : y0 + h * (0.46 - 0.08 * share), z];
+    const turn = random() * Math.PI * 2;
+    const skirt: Vec3[] = [];
+    for (let k = 0; k < sides; k++) {
+      const a = turn + (k / sides) * Math.PI * 2;
+      const r = radius * (0.85 + 0.3 * random());
+      skirt.push([x + Math.cos(a) * r, y0 - 0.04 * h * random(), z + Math.sin(a) * r]);
+    }
+    for (let k = 0; k < sides; k++) {
+      const s0 = skirt[k]!;
+      const s1 = skirt[(k + 1) % sides]!;
+      const middle: Vec3 = [
+        (top[0] + s0[0] + s1[0]) / 3,
+        (top[1] + s0[1] + s1[1]) / 3,
+        (top[2] + s0[2] + s1[2]) / 3,
+      ];
+      const n = normalOf(top, s1, s0);
+      const light = lightAt(bake, middle, n);
+      // The snow lies on the top of the branches, so it takes the light of a face that points
+      // more to the sky.
+      const tilt = Math.hypot(n[0], n[1] + 1.2, n[2]);
+      const skyward = lightAt(bake, middle, [n[0] / tilt, (n[1] + 1.2) / tilt, n[2] / tilt]);
+      const tone = mix(green, [0, 0, 0], random() * 0.35);
+      const lit = (color: Rgb, snowy: number): Rgb => {
+        const mixed = mix(color, snow, snowy);
+        const l = mix(light, skyward, snowy);
+        return [mixed[0] * l[0], mixed[1] * l[1], mixed[2] * l[2]];
+      };
+      // The snow lies thick on the top of each tier, and in streaks down to its skirt.
+      list.addColors(
+        top,
+        s1,
+        s0,
+        lit(tone, 0.8 + 0.2 * random()),
+        lit(tone, random() * 0.35),
+        lit(tone, 0.3 + 0.65 * random()),
+      );
+    }
+  }
+}
+
+/** The far cottages on the hills around the town. The values are in meters. */
+export const FAR_COTTAGES = {
+  /** The place of each far cottage, x and z, as parts of the town unit. */
+  places: [
+    [-2.25, -3.5],
+    [1.9, -4.1],
+    [-3.5, -2.1],
+    [3.35, -2.6],
+    [-4.1, -0.5],
+    [3.95, 0.1],
+    [-2.7, -5.3],
+    [3.0, -5.6],
+    [-4.6, -3.6],
+  ],
+  /** The least distance of a far cottage from the flat ground. */
+  start: 5,
+  /** The width, the depth, and the height of the walls of a far cottage, and the rise of its roof. */
+  size: [5.2, 4.2, 2.3, 2.6],
+  /** The paints of the walls, in linear values: Falu red, ochre, and dark brown. */
+  paints: [
+    [0.25, 0.035, 0.02],
+    [0.45, 0.28, 0.06],
+    [0.11, 0.055, 0.03],
+  ],
+  /** The light of a lit window, in linear values. */
+  window: [1.7, 0.9, 0.32],
+  /** The radius of the footprint of a far cottage for the cutaway of the square. */
+  reach: 4,
+  /** The radius of the level place under a far cottage. */
+  pad: 8,
+  /** The dark wood of the boards along the eaves and the verges, in linear values. */
+  boards: [0.05, 0.028, 0.016],
+} as const;
+
+/** One far cottage: its foot, the unit direction of its front on the floor, and its number. */
+export interface FarCottage {
+  readonly at: Vec3;
+  readonly out: readonly [number, number];
+  readonly index: number;
+}
+
+/**
+ * Gives the level place under each far cottage, so that the hill does not cut its walls.
+ *
+ * @param land The land of the cottages.
+ * @param cottages The far cottages.
+ * @returns The level places.
+ */
+export function cottagePads(land: Land, cottages: readonly FarCottage[]): Pad[] {
+  return cottages.map((c) => [c.at[0], c.at[2], c.at[1] - land.floor, FAR_COTTAGES.pad]);
+}
+
+/**
+ * Places the far cottages on the hills, each with its front toward the stage.
+ *
+ * @param land The land, with no level places.
+ * @param unit The town unit.
+ * @returns The cottages that stand clear of the flat ground.
+ */
+export function placeFarCottages(land: Land, unit: number): FarCottage[] {
+  const cottages: FarCottage[] = [];
+  for (const [index, [px, pz]] of FAR_COTTAGES.places.entries()) {
+    const x = px * unit;
+    const z = pz * unit;
+    if (flatDistance(land, x, z) < FAR_COTTAGES.start) {
+      continue;
+    }
+    const reach = Math.hypot(x, z);
+    cottages.push({
+      at: [x, land.floor + landHeight(land, x, z), z],
+      out: [-x / reach, -z / reach],
+      index,
+    });
+  }
+  return cottages;
+}
+
+/**
+ * Gives a point of a far cottage.
+ *
+ * @param cottage The cottage.
+ * @param u The distance along the front from its middle.
+ * @param y The height above its foot.
+ * @param d The distance out of its middle toward the stage.
+ * @returns The point.
+ */
+function onCottage(cottage: FarCottage, u: number, y: number, d: number): Vec3 {
+  const [ox, oz] = cottage.out;
+  return [cottage.at[0] + oz * u + ox * d, cottage.at[1] + y, cottage.at[2] - ox * u + oz * d];
+}
+
+/**
+ * Gives the lights that the far cottages add to the bake: the glow of the windows of each cottage
+ * on the snow in front of it.
+ *
+ * @param cottages The cottages.
+ * @returns The lights.
+ */
+export function farCottageLights(cottages: readonly FarCottage[]): BakeLight[] {
+  const depth = FAR_COTTAGES.size[1];
+  return cottages.map((cottage) => ({
+    at: onCottage(cottage, 0, 1.1, depth / 2 + 1.3),
+    color: [0.55, 0.3, 0.1],
+    reach: 2.6,
+  }));
+}
+
+/**
+ * Adds one far cottage: four walls of painted boards, a roof of tiles under snow with its eave
+ * toward the stage and dark boards along its edges, a chimney, and lit windows in its front and
+ * in its gables.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param cottage The cottage.
+ * @param snow The linear color of the snow.
+ * @param bulbs The list that takes the glow of each window.
+ * @returns The top of the chimney, where its smoke starts.
+ */
+export function addFarCottage(
+  list: Triangles,
+  bake: Bake,
+  cottage: FarCottage,
+  snow: Rgb,
+  bulbs: Bulb[],
+): Vec3 {
+  const [width, depth, wall, rise] = FAR_COTTAGES.size;
+  const paint = FAR_COTTAGES.paints[cottage.index % FAR_COTTAGES.paints.length]!;
+  const hw = width / 2;
+  const hd = depth / 2;
+  const at = (u: number, y: number, d: number): Vec3 => onCottage(cottage, u, y, d);
+  const face = (a: Vec3, b: Vec3, c: Vec3, d: Vec3, color: Rgb): void => {
+    list.lit(bake, a, b, c, color);
+    list.lit(bake, a, c, d, color);
+  };
+  // The walls reach below the foot, because the cottage stands on a slope.
+  const foot = -1.2;
+  face(at(-hw, foot, hd), at(hw, foot, hd), at(hw, wall, hd), at(-hw, wall, hd), paint);
+  face(at(hw, foot, -hd), at(-hw, foot, -hd), at(-hw, wall, -hd), at(hw, wall, -hd), paint);
+  for (const sign of [-1, 1]) {
+    const u = sign * hw;
+    const front = at(u, foot, sign * hd);
+    const back = at(u, foot, -sign * hd);
+    face(front, back, at(u, wall, -sign * hd), at(u, wall, sign * hd), paint);
+    list.lit(bake, at(u, wall, sign * hd), at(u, wall, -sign * hd), at(u, wall + rise, 0), paint);
+  }
+  // The roof: two slopes of tiles under snow, which reach past the walls. A dark board runs along
+  // each eave and each verge, so that the white roof shows against the white hill.
+  const over = 0.45;
+  const low = wall - (over * rise) / hd;
+  const ridge = wall + rise;
+  const boards = FAR_COTTAGES.boards;
+  for (const sign of [-1, 1]) {
+    const eave = sign * (hd + over);
+    const left = -sign * (hw + over);
+    list.withSurface(SURFACES.roof, () =>
+      face(
+        at(left, low, eave),
+        at(-left, low, eave),
+        at(-left, ridge, 0),
+        at(left, ridge, 0),
+        [1, 1, 1],
+      ),
+    );
+    face(
+      at(left, low - 0.2, eave),
+      at(-left, low - 0.2, eave),
+      at(-left, low, eave),
+      at(left, low, eave),
+      boards,
+    );
+    for (const end of [left, -left]) {
+      const out = end === left ? 1 : -1;
+      const [a, b] =
+        out > 0 ? [at(end, ridge, 0), at(end, low, eave)] : [at(end, low, eave), at(end, ridge, 0)];
+      face([a[0], a[1] - 0.2, a[2]], [b[0], b[1] - 0.2, b[2]], b, a, boards);
+    }
+  }
+  // The chimney: a stack of stone with snow on its top.
+  const stone: Rgb = [0.3, 0.27, 0.23];
+  const cu = hw * 0.45;
+  const cr = 0.28;
+  const top = wall + rise + 0.75;
+  for (let k = 0; k < 4; k++) {
+    const a0 = (k / 4) * Math.PI * 2 + Math.PI / 4;
+    const a1 = ((k + 1) / 4) * Math.PI * 2 + Math.PI / 4;
+    const corner = (a: number, y: number): Vec3 => at(cu + Math.cos(a) * cr, y, Math.sin(a) * cr);
+    face(
+      corner(a1, wall + rise * 0.6),
+      corner(a0, wall + rise * 0.6),
+      corner(a0, top),
+      corner(a1, top),
+      stone,
+    );
+    list.lit(bake, corner(a1, top), corner(a0, top), at(cu, top + 0.12, 0), snow);
+  }
+  // The lit windows, each with a soft glow: two in the front, and one in each gable.
+  const [r, g, b] = FAR_COTTAGES.window;
+  const pane = (p: Vec3, q: Vec3, height: number, glow: Vec3): void => {
+    const p1: Vec3 = [p[0], p[1] + height, p[2]];
+    const q1: Vec3 = [q[0], q[1] + height, q[2]];
+    list.add(p, q, q1, [r, g, b]);
+    list.add(p, q1, p1, [r * 0.8, g * 0.8, b * 0.8]);
+    bulbs.push({ at: glow, color: [0.9, 0.5, 0.17], size: 1.5, phase: cottage.index });
+  };
+  for (const u of [-hw * 0.5, hw * 0.45]) {
+    const d = hd + 0.03;
+    pane(at(u - 0.38, 0.85, d), at(u + 0.38, 0.85, d), 0.9, at(u, 1.3, d + 0.1));
+  }
+  for (const sign of [-1, 1]) {
+    const u = sign * (hw + 0.03);
+    pane(
+      at(u, wall + 0.25, sign * 0.3),
+      at(u, wall + 0.25, -sign * 0.3),
+      0.8,
+      at(u + sign * 0.1, wall + 0.65, 0),
+    );
+  }
+  return at(cu, top, 0);
 }
 
 /** One range of far mountains: its lowest and highest ridge, its seed, and its colors. */

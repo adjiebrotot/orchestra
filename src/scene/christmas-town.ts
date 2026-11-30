@@ -31,11 +31,19 @@ import type { Facade } from './christmas-town-facade.ts';
 import { addHouse, houseLights, planRow } from './christmas-town-houses.ts';
 import type { RowPlan } from './christmas-town-houses.ts';
 import {
+  FAR_COTTAGES,
+  FOREST,
   GROUND_FRAGMENT,
   LAND,
   LAND_FRAGMENT,
+  addFarCottage,
+  addForestPine,
+  cottagePads,
+  farCottageLights,
   farGeometry,
   groundGeometry,
+  placeFarCottages,
+  plantForest,
 } from './christmas-town-land.ts';
 import type { Flat, Land } from './christmas-town-land.ts';
 import { MOON, Triangles, addBall, addBox, mix, randomOf } from './christmas-town-mesh.ts';
@@ -1383,8 +1391,9 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   }
 
   // The land is flat under the square with its cottages and its path, and under the church.
-  const land: Land = {
+  const flatLand: Land = {
     floor: FLOOR_Y,
+    pads: [],
     flats: [
       flatAround(
         [
@@ -1408,8 +1417,12 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     ],
   };
 
+  const farCottages = placeFarCottages(flatLand, unit);
+  const land: Land = { ...flatLand, pads: cottagePads(flatLand, farCottages) };
+  const forest = plantForest(land, LAND.radius * unit, farCottages);
+
   // The warm lights of the bake: the great tree, the stage, each lamp, each paper lantern, each
-  // young pine, each stall, each lit window and door lamp, and the church.
+  // young pine, each stall, each lit window and door lamp, the church, and each far cottage.
   const treeGlow: BakeLight = {
     at: [tree.x, tree.base + tree.height * 0.35, tree.z + 1.5],
     color: [0.9, 0.48, 0.17],
@@ -1441,6 +1454,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
       ...stalls.flatMap(stallLights),
       ...houseLights(houses),
       ...churchLights(church),
+      ...farCottageLights(farCottages),
     ],
   };
   const selfLights = fairy
@@ -1475,18 +1489,20 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const anchors: number[] = [];
   // Each bulb of a building, such as a candle in a window, holds the same anchor.
   const bulbAnchors: number[] = [];
-  const anchor = (facade: Facade, width: number, depth: number, add: () => void): void => {
+  const anchorAt = (x: number, z: number, radius: number, add: () => void): void => {
     const before = buildingList.positions.length / 3;
     const bulbsBefore = bulbs.length;
     add();
-    const middle = onFacade(facade, width / 2, 0, -depth / 2);
-    const radius = Math.hypot(width, depth) / 2;
     for (let k = before; k < buildingList.positions.length / 3; k++) {
-      anchors.push(middle[0], middle[2], radius);
+      anchors.push(x, z, radius);
     }
     for (let k = bulbsBefore; k < bulbs.length; k++) {
-      bulbAnchors.push(middle[0], middle[2], radius);
+      bulbAnchors.push(x, z, radius);
     }
+  };
+  const anchor = (facade: Facade, width: number, depth: number, add: () => void): void => {
+    const middle = onFacade(facade, width / 2, 0, -depth / 2);
+    anchorAt(middle[0], middle[2], Math.hypot(width, depth) / 2, add);
   };
   const chimneys: Vec3[] = [];
   for (const house of houses) {
@@ -1504,6 +1520,21 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   for (const stall of stalls) {
     anchor(stall.facade, BUILDINGS.stall.width, BUILDINGS.stall.depth, () =>
       addStall(buildingList, world, stall, bulbs),
+    );
+  }
+  // The far cottages and the forest leave the view as the buildings do, so that no pine stands
+  // between a far camera and the stage. Smoke rises from each second far cottage.
+  for (const cottage of farCottages) {
+    anchorAt(cottage.at[0], cottage.at[2], FAR_COTTAGES.reach, () => {
+      const top = addFarCottage(buildingList, world, cottage, TOWN_COLORS.snow, bulbs);
+      if (cottage.index % 2 === 0) {
+        chimneys.push(top);
+      }
+    });
+  }
+  for (const pine of forest) {
+    anchorAt(pine.at[0], pine.at[2], FOREST.reach, () =>
+      addForestPine(buildingList, world, pine, TOWN_COLORS.snow, TOWN_COLORS.pine),
     );
   }
   const buildingMaterial = bakedMaterial(BUILDING_VERTEX, BUILDING_FRAGMENT, false);
