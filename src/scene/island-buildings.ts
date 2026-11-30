@@ -1324,9 +1324,10 @@ export function addSurfboard(
 }
 
 /**
- * Adds a boardwalk on the sand: planks across a path, each on the sand at its own height, with
- * small gaps. The planks have the tones of the planks of the pier, and their sides have the color
- * of its posts.
+ * Adds a boardwalk on the sand: planks across a path, with small gaps. Each plank is level across
+ * the walk, at the height of the highest point of the sand below its edge, so the walk shows
+ * straight lines from a low camera. The planks have the tones of the planks of the pier, and their
+ * sides have the color of its posts.
  *
  * @param list The triangles.
  * @param from The start of the path on the ground (x, z).
@@ -1351,32 +1352,39 @@ export function addBoardwalk(
   const sz = -ux;
   const plank = 0.26;
   const count = Math.floor(length / plank);
-  const at = (t: number, side: number, lift: number): Vec3 => {
-    const x = from[0] + ux * t + sx * side * (width / 2);
-    const z = from[1] + uz * t + sz * side * (width / 2);
-    return [x, floorAt(x, z) + lift, z];
-  };
+  const place = (t: number, side: number): readonly [number, number] => [
+    from[0] + ux * t + sx * side * (width / 2),
+    from[1] + uz * t + sz * side * (width / 2),
+  ];
   const cast = list.cast;
   list.cast = ISLAND_CASTS.none;
   for (let i = 0; i < count; i++) {
     const a = i * plank;
     const b = a + plank - 0.035;
-    const lift = 0.05 + (random() - 0.5) * 0.012;
-    const color = plankColor(random);
     // A plank is a little shorter or longer at each end, as on a walk built by hand.
-    const left = -1 - 0.06 * random();
-    const right = 1 + 0.06 * random();
+    const left = -1 - 0.03 * random();
+    const right = 1 + 0.03 * random();
+    const lift = 0.05 + (random() - 0.5) * 0.008;
+    const color = plankColor(random);
     const side = BUILDING_COLORS.post;
+    const high = (t: number, across: number): Vec3 => {
+      const [x, z] = place(t, across);
+      return [x, Math.max(...[left, 0, right].map((k) => floorAt(...place(t, k)))) + lift, z];
+    };
+    const low = (t: number, across: number): Vec3 => {
+      const [x, z] = place(t, across);
+      return [x, floorAt(x, z) - 0.02, z];
+    };
     addPlankTop(
       list,
-      [at(a, right, lift), at(a, left, lift), at(b, left, lift), at(b, right, lift)],
+      [high(a, right), high(a, left), high(b, left), high(b, right)],
       color,
       ISLAND_SURFACES.walk,
       random() * 9,
     );
-    list.quad(at(a, left, lift), at(a, left, 0), at(b, left, 0), at(b, left, lift), side);
-    list.quad(at(b, right, lift), at(b, right, 0), at(a, right, 0), at(a, right, lift), side);
-    list.quad(at(b, left, lift), at(b, left, 0), at(b, right, 0), at(b, right, lift), side);
+    list.quad(high(a, left), low(a, left), low(b, left), high(b, left), side);
+    list.quad(high(b, right), low(b, right), low(a, right), high(a, right), side);
+    list.quad(high(b, left), low(b, left), low(b, right), high(b, right), side);
   }
   list.cast = cast;
 }
