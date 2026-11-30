@@ -73,6 +73,8 @@ import type { Shade } from './christmas-town-shade.ts';
 import { FAR_VERTEX, SKY_FRAGMENT, skyGeometry } from './christmas-town-sky.ts';
 import type { QualityTier } from './quality.ts';
 
+export { TOWN_STAGE } from './christmas-town-stage.ts';
+
 /**
  * The Christmas town (design 4.5, venues): the square of an old Nordic town on a winter evening,
  * with a Christmas market. Cottages of one floor under big roofs with thick snow line the square

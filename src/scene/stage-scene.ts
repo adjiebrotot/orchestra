@@ -105,7 +105,7 @@ import { freeShotLight, shotRig } from '../shots/shot-light.ts';
 import { gradeLutSteps } from './grade.ts';
 import { createRenderer } from './renderer.ts';
 import { aimGap, easeAim, easeShare, soloAim } from './solo-light.ts';
-import { STAGE_SHADOW, createStage, noBakeUniforms } from './stage.ts';
+import { STAGE_SHADOW, WALNUT_STAGE, createStage, noBakeUniforms } from './stage.ts';
 import { VariantMaterials } from './variants.ts';
 import type { StageBakeUniforms } from './stage.ts';
 import { bakeStageSteps } from './stage-bake.ts';
@@ -676,9 +676,13 @@ export class StageScene {
     scene.environmentIntensity = ENVIRONMENT.intensity;
     const materials = this.#materials;
     let hall: Group;
+    // The style of the stage of the venue (design 4.5). A venue with no style of its own has the
+    // walnut stage.
+    let stageStyle = WALNUT_STAGE;
     if (venue === 'christmas-town') {
       const town = yield* this.#townSteps();
       hall = town.createChristmasTown(layout.stageSide, this.#tier);
+      stageStyle = town.TOWN_STAGE;
     } else if (venue === 'christmas-plaza') {
       hall = createChristmasPlaza(layout.stageSide, this.#tier);
     } else if (venue === 'sunny-island') {
@@ -695,7 +699,14 @@ export class StageScene {
     // new layout. A shown layout is under the cover of the stage while a new one builds (PF1).
     setPoolAim(this.#pool, aim);
     const bakeUniforms = noBakeUniforms();
-    const stageGroup = createStage(layout.stageSide, podium, this.#pool, bakeUniforms, this.#rim);
+    const stageGroup = createStage(
+      layout.stageSide,
+      podium,
+      this.#pool,
+      bakeUniforms,
+      this.#rim,
+      stageStyle,
+    );
     scene.add(stageGroup);
     yield;
     const lights = createLights(layout.stageSide, this.#tier, layout.conductor, {
