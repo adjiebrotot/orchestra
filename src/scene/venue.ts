@@ -241,7 +241,7 @@ export const ISLAND_LOOK = {
   /** The color of the thin blue haze of the air, in linear values. */
   hazeColor: [0.55, 0.8, 1.3] as const,
   /** The haze density, for each stage side of distance. */
-  hazeDensity: 0.004,
+  hazeDensity: 0.0015,
   /** The forward scatter of the haze. */
   hazeForward: 0.2,
   /** The share of the haze that fades upward, so that the sky stays clear. */
