@@ -81,11 +81,11 @@ export { TOWN_STAGE } from './christmas-town-stage.ts';
  * The Christmas town (design 4.5, venues): the square of an old Nordic town on a winter evening,
  * with a Christmas market. Cottages of one floor under big roofs with thick snow line the square
  * with their lit windows, as in a winter village of a fairy tale. A church with a copper spire
- * rises behind it, and a great lit Christmas tree stands behind the
- * orchestra. Wooden stalls with warm light stand at the sides, lamp posts with strings of colored
- * bulbs and paper lanterns frame the stage, and snow falls. Hills with a forest and far cottages
- * lie around the town, under the moon. The values are in meters, unless a comment gives parts of
- * the town unit `u`, the stage side with a minimum ({@link townUnit}).
+ * rises behind it, and a great lit Christmas tree stands behind the orchestra. Wooden stalls with
+ * warm light stand at the sides, lamp posts with strings of warm bulbs frame the stage, a few
+ * paper lanterns line the path in front of it, and snow falls. Hills with a forest and far
+ * cottages lie around the town, under the moon. The values are in meters, unless a comment gives
+ * parts of the town unit `u`, the stage side with a minimum ({@link townUnit}).
  */
 export const TOWN = {
   /** The smallest town unit, in meters, so that a small stage still stands in a wide square. */
@@ -93,8 +93,20 @@ export const TOWN = {
   /**
    * The great tree: its height and its distance behind the back edge of the stage, as parts of
    * `u`, its width as a part of its height, its number of tiers, and the sides of each tier.
+   * `lights` holds the number of garlands of lights, the turns and the bulbs of each garland, the
+   * number of single lights, and the size of a bulb. `ornaments` holds the number of glass balls,
+   * and the least and the largest radius of a ball. The tree has few lights and few large balls,
+   * so that it is a calm warm form behind the players.
    */
-  tree: { height: 1.05, gap: 0.12, radius: 0.33, tiers: 9, sides: 16 },
+  tree: {
+    height: 1.05,
+    gap: 0.12,
+    radius: 0.33,
+    tiers: 9,
+    sides: 16,
+    lights: { garlands: 2, turns: 3.5, count: 46, single: 24, size: 0.3 },
+    ornaments: { count: 44, radius: [0.2, 0.3] },
+  },
   /**
    * The square: the distance from the stage edge to the facades of the two sides, the distance
    * from the back of the great tree to the facades of the back, the length of the side rows past
@@ -110,16 +122,19 @@ export const TOWN = {
   stalls: { count: 3, gap: 2.0, space: 0.7 },
   /** The lamp posts: their height, and their distance from the stage edge. */
   lanterns: { height: 2.7, gap: 1.25 },
-  /** The number of bulbs of each string between two lamp posts, and its sag. */
-  string: { bulbs: 18, sag: 0.55 },
-  /** The paper lanterns on the snow: their distance from the stage edge, and their spacing. */
-  luminarias: { gap: 0.7, spacing: 1.15 },
   /**
-   * The path in front of the stage toward the audience, with a row of paper lanterns at each
-   * side: its width, its length as a part of `u`, the spacing of its lanterns, and the sway of
-   * its middle.
+   * The strings between two lamp posts: the number of bulbs of each string, its sag, and the size
+   * of a bulb. All bulbs of the town have one warm color ({@link TOWN_COLORS}.fairy), because
+   * bulbs in four colors made many small points that drew the eye from the players.
    */
-  path: { width: 2.3, length: 1.15, spacing: 1.3, sway: 0.5 },
+  string: { bulbs: 9, sag: 0.55, size: 0.26 },
+  /**
+   * The path in front of the stage toward the audience, with a row of a few paper lanterns at
+   * each side: its width, its length as a part of `u`, the distance of its first lanterns from the
+   * stage edge, the spacing of its lanterns, and the sway of its middle. No lantern stands around
+   * the stage, because a ring of small lights drew the eye from the players.
+   */
+  path: { width: 2.6, length: 1.15, start: 3.4, spacing: 2.6, sway: 0.5 },
   /**
    * The young lit pines at the corners of the square: the lowest and the highest pine, the number
    * of sides of each tier, and the share of the normal of the round tier in the light of each
@@ -160,26 +175,16 @@ export const TOWN_COLORS = {
   heroPine: [0.02, 0.075, 0.04],
   iron: [0.018, 0.018, 0.022],
   lamp: [7, 3.8, 1.3],
-  fairy: [5.5, 3.6, 1.6],
+  fairy: [4.4, 2.7, 1.05],
   star: [14, 9, 3.2],
 } as const;
 
-/** The colors of the glass bulbs of a string, in linear values. */
-const BULB_COLORS: readonly Rgb[] = [
-  [6, 0.7, 0.35],
-  [6.5, 3.4, 0.7],
-  [0.7, 4.5, 1.2],
-  [0.8, 1.4, 6.5],
-  [6, 4.4, 2.4],
-];
-
-/** The colors of the ornaments of the great tree, in linear values. */
+/** The colors of the ornaments of the great tree, in linear values: red, gold, and cream. */
 const ORNAMENT_COLORS: readonly Rgb[] = [
-  [0.45, 0.02, 0.025],
-  [0.55, 0.36, 0.08],
-  [0.05, 0.09, 0.4],
-  [0.5, 0.5, 0.55],
-  [0.35, 0.02, 0.18],
+  [0.5, 0.03, 0.025],
+  [0.6, 0.36, 0.08],
+  [0.5, 0.03, 0.025],
+  [0.62, 0.52, 0.4],
 ];
 
 /** The colors of the gifts and of their ribbons, in linear values. */
@@ -379,8 +384,8 @@ function planTree(stageSide: number, unit: number): GreatTree {
 }
 
 /**
- * Places the lights of the great tree: three garlands of warm fairy lights that wind up the tree,
- * and a scatter of single lights.
+ * Places the lights of the great tree: two garlands of warm fairy lights that wind up the tree,
+ * and a few single lights between them.
  *
  * @param tree The great tree.
  * @returns The bulbs.
@@ -390,9 +395,7 @@ function treeBulbs(tree: GreatTree): Bulb[] {
   const bulbs: Bulb[] = [];
   const top = tree.base + tree.height * 0.97;
   const bottom = tree.base + tree.height * 0.1;
-  const garlands = 3;
-  const turns = 5.5;
-  const count = 95;
+  const { garlands, turns, count, single, size } = TOWN.tree.lights;
   for (let g = 0; g < garlands; g++) {
     for (let k = 0; k < count; k++) {
       const s = k / (count - 1);
@@ -405,20 +408,19 @@ function treeBulbs(tree: GreatTree): Bulb[] {
       bulbs.push({
         at: [tree.x + Math.sin(a) * r, y, tree.z + Math.cos(a) * r],
         color: TOWN_COLORS.fairy,
-        size: 0.22,
+        size,
         phase: random() * Math.PI * 2,
       });
     }
   }
-  for (let k = 0; k < 140; k++) {
+  for (let k = 0; k < single; k++) {
     const y = bottom + (top - bottom) * Math.sqrt(random()) * 0.98;
     const a = random() * Math.PI * 2;
     const r = treeRadiusAt(tree, y) * (0.85 + 0.12 * random()) + 0.05;
-    const color = random() < 0.65 ? TOWN_COLORS.fairy : BULB_COLORS[Math.floor(random() * 4)]!;
     bulbs.push({
       at: [tree.x + Math.sin(a) * r, y, tree.z + Math.cos(a) * r],
-      color,
-      size: 0.26,
+      color: TOWN_COLORS.fairy,
+      size,
       phase: random() * Math.PI * 2,
     });
   }
@@ -426,8 +428,8 @@ function treeBulbs(tree: GreatTree): Bulb[] {
 }
 
 /**
- * Places the bulbs of a lit pine: one spiral from its lowest tier to its top, on the outside of
- * the tiers, in warm white with a few colored bulbs.
+ * Places the bulbs of a lit pine: one spiral of a few warm bulbs from its lowest tier to its top,
+ * on the outside of the tiers.
  *
  * @param pine The pine.
  * @param base The y of the ground at the pine.
@@ -437,10 +439,9 @@ function treeBulbs(tree: GreatTree): Bulb[] {
 function pineBulbs(pine: Pine, base: number, random: () => number): Bulb[] {
   const bulbs: Bulb[] = [];
   const h = pine.height;
-  const count = Math.round(16 + h * 5);
-  const turns = 3 + random() * 1.5;
+  const count = Math.round(6 + h * 2.5);
+  const turns = 2 + random();
   const phase = random() * Math.PI * 2;
-  const colored = random() < 0.3;
   for (let k = 0; k < count; k++) {
     const s = k / (count - 1);
     const t = 0.16 + 0.78 * s;
@@ -448,8 +449,8 @@ function pineBulbs(pine: Pine, base: number, random: () => number): Bulb[] {
     const a = phase + s * turns * Math.PI * 2;
     bulbs.push({
       at: [pine.x + Math.sin(a) * r, base + t * h, pine.z + Math.cos(a) * r],
-      color: colored ? BULB_COLORS[k % BULB_COLORS.length]! : TOWN_COLORS.fairy,
-      size: 0.2,
+      color: TOWN_COLORS.fairy,
+      size: 0.24,
       phase: random() * Math.PI * 2,
     });
   }
@@ -537,18 +538,19 @@ function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
     }
   }
 
-  // The ornaments: small glass balls on the outside of the tiers, each with a light top.
-  for (let k = 0; k < 150; k++) {
+  // The ornaments: a few large glass balls on the outside of the tiers, each with a light top.
+  const { count, radius: sizes } = TOWN.tree.ornaments;
+  for (let k = 0; k < count; k++) {
     const y = tree.base + tree.height * (0.12 + 0.8 * Math.sqrt(random()));
     const a = random() * Math.PI * 2;
-    const size = 0.12 + 0.1 * random();
+    const size = sizes[0] + (sizes[1] - sizes[0]) * random();
     const r = treeRadiusAt(tree, y) * 0.9 + size * 0.4;
     if (r < 0.3) {
       continue;
     }
     const center: Vec3 = [tree.x + Math.sin(a) * r, y - size, tree.z + Math.cos(a) * r];
     const color = ORNAMENT_COLORS[Math.floor(random() * ORNAMENT_COLORS.length)]!;
-    addBall(list, bake, center, size, color);
+    addBall(list, bake, center, size, color, 0.4, 2);
   }
 
   addGifts(list, bake, tree, random);
@@ -710,7 +712,7 @@ function stringLights(posts: readonly Lantern[]): Strings {
   const random = randomOf(77);
   const bulbs: Bulb[] = [];
   const lines: number[] = [];
-  const { bulbs: count, sag } = TOWN.string;
+  const { bulbs: count, sag, size } = TOWN.string;
   for (let k = 0; k + 1 < posts.length; k++) {
     const a = posts[k]!;
     const b = posts[k + 1]!;
@@ -729,8 +731,8 @@ function stringLights(posts: readonly Lantern[]): Strings {
       const at = pointAt(i / count);
       bulbs.push({
         at: [at[0], at[1] - 0.05, at[2]],
-        color: BULB_COLORS[(i + k) % BULB_COLORS.length]!,
-        size: 0.32,
+        color: TOWN_COLORS.fairy,
+        size,
         phase: random() * Math.PI * 2,
       });
     }
@@ -1222,55 +1224,19 @@ function bakedMaterial(
 }
 
 /**
- * Places the paper lanterns on the snow: a ring around the stage at a fixed gap from its edge,
- * with round corners, and the two rows of the path in front of the stage.
+ * Places the paper lanterns on the snow: the two rows of the path in front of the stage.
  *
  * @param stageSide The stage side `S`, in meters.
  * @param unit The town unit.
  * @returns The place of each lantern on the snow.
  */
 function placeLuminarias(stageSide: number, unit: number): Vec3[] {
-  const { gap, spacing } = TOWN.luminarias;
   const half = stageSide / 2;
   const out: Vec3[] = [];
-  // The path: the four sides at the gap, joined by quarter circles of the gap at the corners.
-  const side = 2 * half;
-  const arc = (Math.PI / 2) * gap;
-  const length = 4 * (side + arc);
-  const count = Math.round(length / spacing);
-  for (let k = 0; k < count; k++) {
-    let t = (k / count) * length;
-    let x = 0;
-    let z = 0;
-    for (let q = 0; q < 4; q++) {
-      const turn = (q * Math.PI) / 2;
-      const cos = Math.cos(turn);
-      const sin = Math.sin(turn);
-      if (t <= side + arc) {
-        let lx: number;
-        let lz: number;
-        if (t <= side) {
-          lx = -half + t;
-          lz = half + gap;
-        } else {
-          const a = (t - side) / gap;
-          lx = half + Math.sin(a) * gap;
-          lz = half + Math.cos(a) * gap;
-        }
-        x = lx * cos + lz * sin;
-        z = -lx * sin + lz * cos;
-        break;
-      }
-      t -= side + arc;
-    }
-    out.push([x, FLOOR_Y, z]);
-  }
-  // The two rows of the path in front of the stage.
-  const { width, length: reach, spacing: step } = TOWN.path;
-  for (let z = half + gap + step; z < half + reach * unit; z += step) {
+  const { width, length, start, spacing } = TOWN.path;
+  for (let z = half + start; z < half + length * unit; z += spacing) {
     for (const row of [-1, 1]) {
-      const x = pathX(z) + (row * width) / 2;
-      out.push([x, FLOOR_Y, z]);
+      out.push([pathX(z) + (row * width) / 2, FLOOR_Y, z]);
     }
   }
   return out;
@@ -1283,8 +1249,8 @@ function placeLuminarias(stageSide: number, unit: number): Vec3[] {
  * @param places The places on the snow.
  */
 function addLuminarias(list: Triangles, places: readonly Vec3[]): void {
-  const w = 0.065;
-  const h = 0.19;
+  const w = 0.085;
+  const h = 0.24;
   for (const [i, [x, y, z]] of places.entries()) {
     const turn = i * 0.7;
     const corners: Vec3[] = [];
@@ -1453,7 +1419,6 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
       stalls.push({
         facade: facadeOf([x, FLOOR_Y, z], [-sign, 0, 0]),
         paint: STALL_PAINTS[(k + (sign > 0 ? 1 : 0)) % STALL_PAINTS.length]!,
-        colored: (k + (sign > 0 ? 1 : 0)) % 2 === 0,
         seed: 900 + k * 7 + (sign > 0 ? 3 : 0),
       });
     }
@@ -1504,9 +1469,9 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     reach: 3.4,
   }));
   const paperLights = luminarias.map((at): BakeLight => ({
-    at: [at[0], at[1] + 0.15, at[2]],
+    at: [at[0], at[1] + 0.2, at[2]],
     color: POOLS.paper,
-    reach: 1,
+    reach: 1.3,
   }));
   const youngLights = young.map((pine): BakeLight => ({
     at: [pine.x, FLOOR_Y + pine.height * 0.4, pine.z],
@@ -1527,8 +1492,8 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     ],
   };
   const selfLights = fairy
-    .filter((_, i) => i % 6 === 0)
-    .map((bulb): BakeLight => ({ at: bulb.at, color: [0.28, 0.17, 0.07], reach: 0.9 }));
+    .filter((_, i) => i % 2 === 0)
+    .map((bulb): BakeLight => ({ at: bulb.at, color: [0.3, 0.18, 0.07], reach: 1.2 }));
   const treeBake: Bake = { lights: [...world.lights, ...selfLights] };
 
   const skyMaterial = bakedMaterial(FAR_VERTEX, SKY_FRAGMENT, true, false);
@@ -1698,9 +1663,9 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
       ...pineLights,
       ...garlandLights,
       ...luminarias.map((at, i): Bulb => ({
-        at: [at[0], at[1] + 0.16, at[2]],
+        at: [at[0], at[1] + 0.2, at[2]],
         color: [1.2, 0.5, 0.11],
-        size: 0.22,
+        size: 0.3,
         phase: i * 2.4,
       })),
     ],

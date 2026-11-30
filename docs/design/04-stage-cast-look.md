@@ -1551,8 +1551,8 @@ stay intact.
   one floor line the two sides and the back,
   as in a winter village of a fairy tale, a medieval church rises behind the square, and a great lit Christmas tree with
   ornaments, gifts, and a star stands close behind the stage. Wooden market stalls with warm light
-  inside stand at the sides of the stage, lamp posts with strings of colored bulbs frame it, paper
-  lanterns ring it and line a path in front of it, and young lit pines and two snowmen stand near
+  inside stand at the sides of the stage, lamp posts with strings of warm bulbs frame it, a few
+  paper lanterns line a path in front of it, and young lit pines and two snowmen stand near
   it. The ground is cobblestones with snow in their joints and patches of snow, more toward the
   edges of the square. Hills with a forest and far cottages lie around the town, under a night sky
   with the moon, stars, and a faint aurora.
@@ -1667,6 +1667,13 @@ stay intact.
     lights that reach its cell of a coarse grid (`BAKE_CUTOFF`), so the town builds in a short
     task. The capture of the environment hides each part with `userData.captureHidden`, such as
     the bulbs: thousands of bright points made the reflections too light.
+  - **Small lights.** All bulbs of the square have one warm color (`TOWN_COLORS.fairy`): the
+    strings of the lamp posts (`TOWN.string`), the bulbs of the stalls, of the young pines, and of
+    the great tree (`TOWN.tree.lights`), and the lights of the garland. The strings have few
+    bulbs, the great tree has few large glass balls in red, gold, and cream
+    (`TOWN.tree.ornaments`), and no paper lantern stands around the stage (`TOWN.path`). Bulbs in
+    four colors, a ring of lanterns, and many small balls made small bright points over all of
+    the frame, which drew the eye from the players.
   - **Contact shade.** Each part that stands on the ground has a soft dark shade under it
     (`Shade`, `shadeGeometry()` of `scene/christmas-town-shade.ts`): a flat quad a little above
     the ground, which is full at the part and fades to nothing at its reach. The ground has no

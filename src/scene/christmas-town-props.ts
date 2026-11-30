@@ -360,11 +360,11 @@ export const GARLAND = {
   /** The number of parts of the rope of one swag. */
   parts: 5,
   /** The number of lights of one swag. */
-  lights: 5,
-  /** The linear color of a light. */
-  light: [4.6, 3, 1.3],
+  lights: 3,
+  /** The linear color of a light: the one warm color of the bulbs of the square. */
+  light: [4.4, 2.7, 1.05],
   /** The size of a light. */
-  lightSize: 0.14,
+  lightSize: 0.16,
 } as const;
 
 /**

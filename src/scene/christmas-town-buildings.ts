@@ -26,8 +26,11 @@ import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town
  * meters.
  */
 export const BUILDINGS = {
-  /** A market stall: its width, its depth, the height of its walls, and the height of its ridge. */
-  stall: { width: 2.7, depth: 1.8, wall: 2.3, ridge: 3.05 },
+  /**
+   * A market stall: its width, its depth, the height of its walls, the height of its ridge, and
+   * the number of spaces between the bulbs along the front edge of its roof.
+   */
+  stall: { width: 2.7, depth: 1.8, wall: 2.3, ridge: 3.05, bulbs: 6 },
   /**
    * The church: the string courses of its tower, the middle of its clocks, the foot of the
    * openings of its belfry, and the spring of their arches, as parts of the height of the tower;
@@ -61,6 +64,8 @@ export const BUILDING_COLORS = {
   gold: [6, 4.2, 1.4],
   stallWood: [0.16, 0.07, 0.03],
   stallInside: [0.3, 0.16, 0.07],
+  /** The one warm light of each bulb of a stall, as the bulbs of the square. */
+  bulb: [4.4, 2.7, 1.05],
 } as const;
 
 /** The church behind the square: the place of the foot of its tower front and its size. */
@@ -739,8 +744,6 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
 export interface Stall {
   readonly facade: Facade;
   readonly paint: Rgb;
-  /** True for a stall with colored bulbs, false for warm white bulbs. */
-  readonly colored: boolean;
   readonly seed: number;
 }
 
@@ -879,19 +882,14 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
       addBall(list, bake, [p[0], p[1] - 0.06, p[2]], 0.035, FACADE_COLORS.berry, 0.6);
     }
   }
-  // The bulbs along the front edge of the roof.
-  const colors: readonly Rgb[] = [
-    [6, 0.7, 0.35],
-    [6.5, 3.4, 0.7],
-    [0.7, 4.5, 1.2],
-    [0.8, 1.4, 6.5],
-  ];
-  for (let k = 0; k <= 12; k++) {
-    const u = -over + ((w + 2 * over) * k) / 12;
+  // A few warm bulbs along the front edge of the roof.
+  const count = BUILDINGS.stall.bulbs;
+  for (let k = 0; k <= count; k++) {
+    const u = -over + ((w + 2 * over) * k) / count;
     bulbs.push({
       at: onFacade(f, u, wall - 0.03, over + 0.05),
-      color: stall.colored ? colors[k % colors.length]! : [5.5, 3.6, 1.6],
-      size: 0.16,
+      color: BUILDING_COLORS.bulb,
+      size: 0.2,
       phase: random() * 6,
     });
   }
