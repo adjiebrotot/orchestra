@@ -904,8 +904,8 @@ void main() {
       // In a patch, a thin coat of snow lets the tiles show: the snow stays in the troughs between
       // the tiles and on their lower lips, so that a patch reads as tiles under snow.
       float thin = 0.4 + 0.3 * (1.0 - curve) * fade + 0.15 * lip * fade;
-      float cover = mix(thin, 1.0, smoothstep(0.26, 0.36, n));
-      vec3 snow = vec3(0.7, 0.72, 0.82) * (1.0 - 0.16 * under * fade + 0.05 * lip * fade);
+      float cover = mix(thin, 1.0, smoothstep(0.17, 0.27, n));
+      vec3 snow = vec3(0.7, 0.72, 0.82) * (1.0 - 0.07 * under * fade + 0.03 * lip * fade);
       color = vColor * mix(tiles, snow, cover);
       if (!gl_FrontFacing) {
         color = vColor * vec3(0.05, 0.03, 0.02);

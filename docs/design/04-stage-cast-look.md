@@ -1595,7 +1595,8 @@ stay intact.
   - **Surfaces.** Each vertex of a building holds a kind of surface (`SURFACES` of
     `scene/christmas-town-mesh.ts`), and the shader of the buildings draws the pattern of the kind
     in world space: a mottle and low grime on plaster, joints on stone and brick, lines on boards,
-    and rows of clay tiles under snow with a few patches of thin snow on the roofs. Each pattern
+    and rows of clay tiles under snow with a few small patches of thin snow on the roofs. The rows
+    show only a little through the snow, so a roof is a calm white form. Each pattern
     fades to its mean far from the camera, so it does not shimmer. A roof holds the light alone in
     its colors, as the ground does, and the shader gives the tiles and the snow. The round edges
     of the snow and the drifts keep their baked color.
