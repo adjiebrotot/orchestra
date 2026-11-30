@@ -1757,12 +1757,13 @@ stay intact.
     foot of each part that stands on the ground or in the water. The walls, the plants, and the
     props keep the bake of soft ball casters in their vertex colors, because the map holds one
     plane only.
-  - **Sand.** The shader gives the sand ripples of the wind that take the light of the sun. Near
-    the water, it gives a dark wet band where the water runs up, a damp band above it, and a line
-    of dry weed with shells. The grass is thin at its edge. The wet sand shows a part of the sky
-    at a grazing view.
-    The sand is darker than white coral sand, so the shadows on it stay clear after the tone
-    mapping.
+  - **Sand.** The sand is pale coral sand with soft patches, a mottle, and fine grains near the
+    camera (`sandColor()`). The wind gives it ripples in patches, low heaps, and long soft waves,
+    which take the light of the sun (`sandTilt()`). Dry sand has no gloss. Near the water, the
+    sand is wet and dark where the water runs up, and a damp band joins the wet sand and the dry
+    sand. A line of dry weed with shells lies above it. The grass is thin at its edge. The wet
+    sand shows a part of the sky at a grazing view. The sand is darker than white coral sand, so
+    the shadows on it stay clear after the tone mapping.
   - **Sea.** The sea starts under the sand at the shore and reaches the horizon. The water is
     clear: the shader draws the sand of the bed, dark reef patches, and a net of light on the
     bed. The water takes the red light first with the depth (`absorb` of `ISLAND_WATER`), so the

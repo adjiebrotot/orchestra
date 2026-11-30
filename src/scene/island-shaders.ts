@@ -77,7 +77,8 @@ const vec2 WIND = vec2(0.35, 0.94);
 
 /**
  * The GLSL of a hash and of a value noise, which the ground, the sea, the near parts, and the deck
- * of the stage share.
+ * of the stage share. `noiseSlope()` also gives the slope of a noise with a smooth second
+ * derivative, for the ripples of the water and the heaps of the sand.
  */
 export const NOISE_GLSL = /* glsl */ `
 float hash2(vec2 p) {
@@ -91,6 +92,19 @@ float noise(vec2 p) {
   vec2 f = fract(p);
   f = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// Gives the slope of a noise (x, y) and its value (z).
+vec3 noiseSlope(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  vec2 du = 30.0 * f * f * (f * (f - 2.0) + 1.0);
+  float a = hash2(i);
+  float b = hash2(i + vec2(1.0, 0.0)) - a;
+  float c = hash2(i + vec2(0.0, 1.0)) - a;
+  float d = hash2(i + vec2(1.0, 1.0)) - a - b - c;
+  return vec3(du * vec2(b + d * u.y, c + d * u.x), a + b * u.x + c * u.y + d * u.x * u.y);
 }
 `;
 
@@ -150,28 +164,47 @@ float sunShare(vec4 shadows) {
 }
 `;
 
-/** The GLSL of the sand, which the ground and the bed of the sea share. */
+/**
+ * The GLSL of the sand, which the ground and the bed of the sea share. `sandNoise()` gives two
+ * soft noises at a point, and the color and the tilt of the sand use them again.
+ */
 const SAND_GLSL = /* glsl */ `
-const vec3 SAND_DARK = vec3(0.4, 0.3, 0.165);
-const vec3 SAND_LIGHT = vec3(0.54, 0.43, 0.26);
-const vec3 WET_SAND = vec3(0.56, 0.52, 0.46);
+const vec3 SAND_DARK = vec3(0.43, 0.345, 0.225);
+const vec3 SAND_LIGHT = vec3(0.58, 0.485, 0.335);
+const vec3 DAMP_SAND = vec3(0.73, 0.71, 0.67);
+const vec3 WET_SAND = vec3(0.45, 0.405, 0.34);
 
-// Gives the color of dry sand: a warm white with soft patches and fine grains.
-vec3 sandColor(vec2 p, float px) {
-  float fine = 1.0 - smoothstep(0.02, 0.08, px);
-  float spots = noise(p * 0.18) * 0.6 + noise(p * 0.7 + 3.0) * 0.4;
-  float grain = mix(0.5, hash2(floor(p * 40.0)), fine);
-  return mix(SAND_DARK, SAND_LIGHT, spots) * (0.92 + 0.16 * grain);
+// Gives the two soft noises of the sand: patches of some meters (x), and of about one meter (y).
+vec2 sandNoise(vec2 p) {
+  return vec2(noise(p * 0.18), noise(p * 0.7 + 3.0));
 }
 
-// Gives the tilt of the sand from the ripples of the wind: fine ripples a quarter of a meter
-// apart, and long soft waves two meters apart. Far from the camera, the ripples fade.
-vec2 sandTilt(vec2 p, float px) {
-  float warp = noise(p * 0.3) * 4.0 + noise(p * 1.1) * 1.5;
+// Gives the color of dry sand: pale coral sand with soft patches, a mottle of some centimeters,
+// and fine grains near the camera. The grains repeat each 2 m, so that the hash stays exact.
+vec3 sandColor(vec2 p, float px, vec2 soft) {
+  float spots = soft.x * 0.6 + soft.y * 0.4;
+  float mottle = mix(0.5, noise(p * 31.0), 1.0 - smoothstep(0.012, 0.06, px));
+  float grain = 0.5;
+  if (px < 0.012) {
+    vec2 q = fract(p * 0.5) * 2.0;
+    grain = mix(0.5, hash2(floor(q * 260.0)) * 0.6 + hash2(floor(q * 97.0) + 0.5) * 0.4, 1.0 - smoothstep(0.003, 0.012, px));
+  }
+  return mix(SAND_DARK, SAND_LIGHT, spots) * (0.82 + 0.12 * mottle + 0.24 * grain);
+}
+
+// Gives the tilt of the sand: ripples of the wind a quarter of a meter apart, in patches, low
+// heaps of loose sand, and long soft waves two meters apart. Far from the camera, each pattern
+// fades.
+vec2 sandTilt(vec2 p, float px, vec2 soft) {
+  float warp = soft.x * 9.0 + soft.y * 2.5;
+  float patches = smoothstep(0.3, 0.62, soft.x * 0.5 + noise(p * 0.33 + 9.0) * 0.5);
   vec2 across = vec2(0.27, 0.96);
-  vec2 tilt = across * cos(dot(p, across) * 26.0 + warp * 2.5) * 0.2 * (1.0 - smoothstep(0.03, 0.11, px));
+  vec2 tilt = across * cos(dot(p, across) * 24.0 + warp) * 0.16 * (0.2 + 0.8 * patches) * (1.0 - smoothstep(0.02, 0.08, px));
   vec2 along = vec2(-0.5, 0.86);
-  tilt += along * cos(dot(p, along) * 3.1 + warp) * 0.09 * (1.0 - smoothstep(0.15, 0.6, px));
+  tilt += along * cos(dot(p, along) * 3.1 + warp * 0.4) * 0.07 * (1.0 - smoothstep(0.15, 0.6, px));
+  if (px < 0.3) {
+    tilt += (noiseSlope(p * 2.1).xy * 0.11 + noiseSlope(p * 6.3 + 11.0).xy * 0.06) * (1.0 - smoothstep(0.08, 0.3, px));
+  }
   return tilt;
 }
 `;
@@ -561,25 +594,26 @@ void main() {
   float inland = vLand.x;
   vec3 view = normalize(cameraPosition - vWorld);
   // The sand: wet and dark where the water runs up, damp above it, and dry with ripples inland.
-  vec3 sand = sandColor(p, px);
+  vec2 soft = sandNoise(p);
+  vec3 dry = sandColor(p, px, soft);
+  vec3 sand = dry;
   float wet = 0.0;
   float damp = 0.0;
   vec2 cell = floor(p * 16.0);
   float speck = hash2(cell);
-  float spot = smoothstep(0.3, 0.12, length(fract(p * 16.0) - 0.5 - 0.3 * (vec2(hash2(cell + 3.0), hash2(cell + 7.0)) - 0.5))) * fine;
+  float spot = smoothstep(0.16, 0.07, length((fract(p * 16.0) - 0.5 - 0.3 * (vec2(hash2(cell + 3.0), hash2(cell + 7.0)) - 0.5)) * vec2(1.0, 1.0 + hash2(cell + 11.0)))) * fine;
   if (inland < 7.0) {
     float reach = SWASH_REACH + (noise(p * 0.5) - 0.5) * 0.3;
     wet = 1.0 - smoothstep(reach - 0.1, reach + 0.25, inland);
     damp = 1.0 - smoothstep(reach, reach + 1.8, inland);
-    sand *= mix(vec3(1.0), vec3(0.8, 0.78, 0.74), damp);
-    sand = mix(sand, sand * WET_SAND, wet);
+    sand = mix(dry * mix(vec3(1.0), DAMP_SAND, damp), dry * WET_SAND, wet);
     // The line of the last high water: dry weed in a thin broken band, and a few shells.
     float tide = inland - reach - 1.1 - (noise(p * 0.22) - 0.5) * 1.4;
     float weed = smoothstep(0.3, 0.0, abs(tide)) * smoothstep(0.45, 0.7, noise(p * 3.3)) * fine;
-    sand = mix(sand, vec3(0.1, 0.08, 0.035), weed * 0.75);
-    sand = mix(sand, vec3(0.85, 0.8, 0.72), step(0.992, speck) * spot * smoothstep(1.6, 0.2, abs(tide)));
+    sand = mix(sand, vec3(0.1, 0.08, 0.035), weed * 0.7);
+    sand = mix(sand, vec3(0.66, 0.6, 0.5), step(0.995, speck) * spot * smoothstep(1.6, 0.2, abs(tide)));
   }
-  sand = mix(sand, vec3(0.12, 0.1, 0.085), step(speck, 0.003) * spot);
+  sand = mix(sand, vec3(0.14, 0.12, 0.1), step(speck, 0.002) * spot);
   vec3 albedo = sand;
   float sandy = 1.0;
   if (vLand.y > 0.02) {
@@ -600,8 +634,9 @@ void main() {
     albedo = mix(albedo, rock, vLand.z);
     sandy *= 1.0 - vLand.z;
   }
-  // The light: the sun on the ripples of the sand, with the shadows, and the sky.
-  vec2 tilt = sandTilt(p, px) * sandy * (1.0 - damp);
+  // The light: the sun on the ripples of the sand, with the shadows, and the sky. Dry sand has no
+  // gloss.
+  vec2 tilt = sandTilt(p, px, soft) * sandy * (1.0 - damp);
   vec3 ripples = normalize(n + vec3(-tilt.x, 0.0, -tilt.y));
   vec4 shadows = shadowsAt(vWorld, uTime);
   float sunny = SUN_SHADE + (1.0 - SUN_SHADE) * sunShare(shadows);
@@ -722,7 +757,7 @@ void main() {
   if (s < 45.0) {
     // The bed: wet sand with ripples, and dark patches of reef and sea grass away from the shore.
     vec2 bed = p + ripples.xz * depth * 0.8;
-    vec3 sand = sandColor(bed, px) * mix(WET_SAND, vec3(1.3), smoothstep(0.0, 0.7, depth));
+    vec3 sand = sandColor(bed, px, sandNoise(bed)) * mix(WET_SAND, vec3(1.25), smoothstep(0.0, 0.7, depth));
     float reef = smoothstep(0.46, 0.6, noise(bed * 0.1 + 7.0) * 0.65 + noise(bed * 0.41) * 0.35) * smoothstep(3.0, 7.0, s);
     sand = mix(sand, vec3(0.035, 0.07, 0.04), reef * 0.88);
     vec2 bedTilt = vec2(0.3, 0.95) * cos(dot(bed, vec2(0.3, 0.95)) * 9.0 + noise(bed * 0.4) * 5.0) * 0.12 * (1.0 - smoothstep(0.05, 0.3, px));
