@@ -132,17 +132,23 @@ export const TOWN = {
    * front of the orchestra. A camera in or near the footprint of a building does not see it.
    */
   cutaway: (38 * Math.PI) / 180,
-  /** The falling snow: the radius and the height of its column, as parts of `u`. */
-  snow: { radius: 1.25, height: 1.0 },
+  /**
+   * The falling snow: the radius and the height of its column, as parts of `u`, and the radius of
+   * the space around the players that no flake covers, as a part of the half stage side.
+   */
+  snow: { radius: 1.25, height: 1.0, clear: 1.25 },
 } as const;
 
-/** The number of snowflakes of each quality tier. */
+/**
+ * The number of snowflakes of each quality tier. The flakes are few and large, so that the snow
+ * is calm and the lights of the town stay clear.
+ */
 const SNOW_COUNTS: Readonly<Record<QualityTier, number>> = {
-  high: 4000,
-  medium: 3000,
-  'medium-125': 2600,
-  'medium-100': 2200,
-  low: 1200,
+  high: 1000,
+  medium: 800,
+  'medium-125': 700,
+  'medium-100': 600,
+  low: 400,
 };
 
 /** The colors of the town, in linear values. A light value above 1 goes into the bloom. */
@@ -1009,29 +1015,37 @@ void main() {
 }
 `;
 
-// The falling snow: each flake falls at its own speed in a loop of the column height, and sways.
-// A near flake is a large soft disc, as a flake out of focus.
+// The falling snow: each flake falls slowly at its own speed in a loop of the column height, and
+// sways. A flake is a large soft disc, and a flake near the camera is out of focus: larger and
+// faint. A flake leaves the view when the line of sight through it goes near the players, so that
+// no flake covers a player from a camera at any place.
 const SNOW_VERTEX = /* glsl */ `
 attribute vec4 seed;
 uniform float uTime;
 uniform float uHeight;
 uniform float uFloor;
 uniform float uPixels;
+uniform float uClear;
 varying float vAlpha;
 void main() {
   vec3 p = position;
-  float fall = uTime * (0.45 + 0.55 * seed.x);
+  float fall = uTime * (0.2 + 0.25 * seed.x);
   p.y = uFloor + mod(position.y - fall, uHeight);
-  p.x += sin(uTime * (0.3 + 0.5 * seed.w) + seed.y * 6.2832) * 0.4;
-  p.z += cos(uTime * (0.25 + 0.4 * seed.w) + seed.y * 4.0) * 0.4;
+  p.x += sin(uTime * (0.15 + 0.25 * seed.w) + seed.y * 6.2832) * 0.5;
+  p.z += cos(uTime * (0.12 + 0.2 * seed.w) + seed.y * 4.0) * 0.5;
   vec4 view = viewMatrix * modelMatrix * vec4(p, 1.0);
-  float size = 0.018 + 0.022 * seed.z;
+  float size = 0.03 + 0.03 * seed.z;
   float pixels = 2.0 * size * projectionMatrix[1][1] * uPixels * 0.5 / -view.z;
-  // A flake near the camera is out of focus: larger and fainter.
-  float blur = smoothstep(6.0, 1.5, -view.z);
-  gl_PointSize = clamp(pixels * (1.0 + blur * 1.2), 1.5, 28.0);
+  float blur = smoothstep(7.0, 2.0, -view.z);
+  gl_PointSize = clamp(pixels * (1.0 + blur), 2.0, 24.0);
   float edge = smoothstep(0.0, 0.08, (p.y - uFloor) / uHeight) * smoothstep(1.0, 0.85, (p.y - uFloor) / uHeight);
-  vAlpha = edge * clamp(pixels / 1.5, 0.25, 1.0) * (1.0 - blur * 0.75);
+  // The space of the players: a low ball around the middle of the stage, twice as wide as high.
+  vec3 low = vec3(1.0, 2.0, 1.0);
+  vec3 from = (cameraPosition - vec3(0.0, 1.0, 0.0)) * low;
+  vec3 ray = (p - vec3(0.0, 1.0, 0.0)) * low - from;
+  float reach = length(from + ray * max(-dot(from, ray) / dot(ray, ray), 0.0));
+  float clear = smoothstep(uClear, uClear * 1.35, reach);
+  vAlpha = edge * clear * clamp(pixels / 2.0, 0.3, 1.0) * (1.0 - blur * 0.85);
   gl_Position = projectionMatrix * view;
 }
 `;
@@ -1040,8 +1054,8 @@ const SNOW_FRAGMENT = /* glsl */ `
 varying float vAlpha;
 void main() {
   float d = length(gl_PointCoord - 0.5) * 2.0;
-  float a = (1.0 - smoothstep(0.35, 1.0, d)) * vAlpha;
-  gl_FragColor = vec4(vec3(0.8, 0.86, 1.0) * 0.75, a * 0.6);
+  float a = exp(-d * d * 3.0) * (1.0 - smoothstep(0.8, 1.0, d)) * vAlpha;
+  gl_FragColor = vec4(vec3(0.74, 0.72, 0.7), a * 0.6);
   #include <colorspace_fragment>
 }
 `;
@@ -1138,9 +1152,10 @@ function smokePoints(chimneys: readonly Vec3[]): Points {
  * Makes the falling snow: flakes at random places in a column around the stage.
  *
  * @param unit The town unit.
+ * @param half The half of the stage side, in meters, which sets the space with no flakes.
  * @returns The points, named `snowfall`, so that the capture of the environment hides them.
  */
-function snowPoints(unit: number): Points {
+function snowPoints(unit: number, half: number): Points {
   const count = SNOW_COUNTS.high;
   const random = randomOf(1224);
   const positions = new Float32Array(count * 3);
@@ -1164,6 +1179,7 @@ function snowPoints(unit: number): Points {
       uHeight: { value: height },
       uFloor: { value: -STAGE_THICKNESS },
       uPixels: { value: 900 },
+      uClear: { value: half * TOWN.snow.clear },
     },
     transparent: true,
     blending: NormalBlending,
@@ -1741,7 +1757,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     buildingLights,
     flare,
     smokePoints(chimneys),
-    snowPoints(unit),
+    snowPoints(unit, half),
   );
   setChristmasTownTier(group, tier);
   return group;

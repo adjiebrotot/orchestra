@@ -1628,6 +1628,11 @@ stay intact.
     The snow is whole past the square and on the hills. A patch of snow has a thickness: its edge
     toward the moon is light, and its other edge puts the stones in shade. The snow lies in soft
     drifts, and it glitters near the camera.
+  - **Snowfall.** A field of GPU points draws the falling snow (`SNOW_VERTEX`, `SNOW_COUNTS`,
+    `TOWN.snow` of `scene/christmas-town.ts`). The flakes are few, large, soft, and slow, because
+    a dense fall of small flakes put bright points over all of the frame. A flake leaves the view
+    when the line of sight through it goes near the players (`TOWN.snow.clear`), so no flake
+    covers a player from a camera at any place.
   - **Sky.** The sky dome (`SKY_FRAGMENT` of `scene/christmas-town-sky.ts`) draws a clear winter
     night: the last glow of the sunset, stars in two sizes with a denser band of small stars, the
     moon with a halo, thin clouds low over the far land, and a faint aurora over the back of the
