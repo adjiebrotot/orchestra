@@ -180,10 +180,16 @@ export const TOWN_LOOK = {
   beamColor: '#ffe0b0',
   /** The strength of the visible overhead beam relative to the concert hall. */
   beamScale: 0.12,
-  /** The color of the blue mist, in linear values. */
-  hazeColor: [0.012, 0.016, 0.04] as const,
-  /** The mist density, for each meter of distance. */
-  hazeDensity: 0.008,
+  /**
+   * The color of the blue mist, in linear values: near the color of the sky at the horizon, so
+   * that the far hills and the feet of the mountains fade into the sky.
+   */
+  hazeColor: [0.02, 0.027, 0.066] as const,
+  /**
+   * The mist density, for each meter of distance. The far plane of the town is far
+   * ({@link TOWN_FAR}), so a larger density hid the far land in the mist.
+   */
+  hazeDensity: 0.0035,
   /** The forward scatter of the mist. */
   hazeForward: 0.4,
   /** The share of the mist that fades upward, so that the stars stay clear. */
