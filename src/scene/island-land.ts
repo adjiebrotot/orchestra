@@ -97,7 +97,8 @@ function smoothMin(a: number, b: number, k: number): number {
 /**
  * Gives the signed distance from a point to the shore: negative on the land, positive in the sea.
  * The land is an ellipse with a soft wave in its outline, joined with a spit of sand and the rocky
- * point at its end.
+ * point at its end. `shoreAt()` of `SHORE_GLSL` (`scene/island-shaders.ts`) holds the same rule
+ * for the swash.
  *
  * @param plan The plan, with no need of its shore.
  * @param x The x of the point.
@@ -209,8 +210,8 @@ export function stageDistance(half: number, x: number, z: number): number {
 
 /**
  * Gives the height of the beach above the still water at a distance from the shore: a nearly flat
- * foot at the water, then a rise that levels out at the top of the beach. `SHORE_GLSL` of
- * `scene/island-shaders.ts` holds the same rule for the foam of the sea.
+ * foot at the water, then a rise that levels out at the top of the beach. `beachHeight()` of
+ * `SHORE_GLSL` (`scene/island-shaders.ts`) holds the same rule for the swash.
  *
  * @param inland The distance from the shore, in meters.
  * @returns The height as a part of the height of the top of the beach, from 0 to 1.

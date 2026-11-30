@@ -1760,20 +1760,40 @@ stay intact.
   - **Sand.** The sand is pale coral sand with soft patches, a mottle, and fine grains near the
     camera (`sandColor()`). The wind gives it ripples in patches, low heaps, and long soft waves,
     which take the light of the sun (`sandTilt()`). Dry sand has no gloss. Near the water, the
-    sand is wet and dark where the water runs up, and a damp band joins the wet sand and the dry
-    sand. A line of dry weed with shells lies above it. The grass is thin at its edge. The wet
-    sand shows a part of the sky at a grazing view. The sand is darker than white coral sand, so
-    the shadows on it stay clear after the tone mapping.
+    sand is wet and dark as far as the swash runs up, and a damp band joins the wet sand and the
+    dry sand. The line of the wet sand bends in arcs. A line of dry weed with shells lies above
+    it. The sand that the swash leaves keeps a gloss for a moment, and the wet sand shows a part
+    of the sky at a grazing view (`SHEEN`). The grass is thin at its edge. The sand is darker
+    than white coral sand, so the shadows on it stay clear after the tone mapping.
   - **Sea.** The sea starts under the sand at the shore and reaches the horizon. The water is
-    clear: the shader draws the sand of the bed, dark reef patches, and a net of light on the
-    bed. The water takes the red light first with the depth (`absorb` of `ISLAND_WATER`), so the
-    color goes from pale aqua over turquoise to deep blue. Small low-poly waves roll in
-    and fade far out, so that the far sea does not shimmer. Rollers come in with broken lines of
-    foam. The water runs up the flat foot of the beach and back (`swash`), with a lace of foam
-    at its thin edge. Foam rings each post and rock in the water, from the contact shade of the
-    shadow map. The reflection of the sky is weak over the shallows, so that the bed shows.
-    Shadows of clouds and bright lanes of wind drift over the open sea, and small sparkles of
-    sun light flash on the lagoon.
+    clear: the shader draws the sand of the bed, dark patches of coral and sea grass, and a net
+    of light on the bed (`bedNet()`). The shadows of the pier and of the huts fall on the bed.
+    The water takes the red light first with the depth (`absorb` of `ISLAND_WATER`), so the color
+    goes from pale aqua over turquoise to deep blue. The lagoon is shallow and turquoise as far
+    as the reef (`lagoon` and `reef` of `ISLAND_WATER`). The bed rises to the crest of the reef
+    and falls steeply past it, so the deep blue starts at the reef. The reef lies past the huts,
+    at a distance that grows with the island, and it has passes. A swell lifts the faces of the
+    sea and fades far out, so that the far sea does not shimmer. The shader takes the light from
+    the slope of the swell, of the rollers, and of fine ripples of the wind (`WAVES_GLSL`).
+    Reason: a face with one normal looked like a pane of glass. The reflection of the sky
+    follows the angle of the view, and it is weak over the shallows, so that the bed shows. The
+    glints of the sun lie on the ripples that face it, and near the camera they break into
+    points that flash. Shadows of clouds and bright lanes of wind drift over the open sea, and
+    small sparkles of sun light flash on the lagoon.
+  - **Swash and foam.** The water runs up the flat foot of the beach and back (`swash()`, `swash`
+    and `swashRate` of `ISLAND_WATER`). It runs up fast and goes back slowly. Its phase changes
+    along the shore, so the water comes in lobes, and each run has its own size. The ground and
+    the sea calculate the film of the swash at each pixel from the exact distance to the shore
+    (`shoreAt()`, the rule of `shoreDistance()`). Reason: the faces of the sea and of the ground
+    are too large for the thin film, and the line where they met had straight parts. The sea
+    ends where the film ends, and the ground draws the film where its faces stand above the sea.
+    The foam is a lace of thin lines around open cells (`foamLine()`). The front of the water
+    has a bright line while it runs up. Behind the front, the lace gets thin, stays on the sand,
+    and fades. Low rollers come in along the shore (`rollerAt()`). The phase of the swash moves
+    them, so one roller breaks before the sand at the start of each run. On the reef, each wave
+    of the open sea breaks at the crest and runs over the flat as a line of foam, and each part
+    of the reef has its own time. Foam also rings each post and rock in the water, from the
+    contact shade of the shadow map.
   - **Leaves.** A frond of a palm, a leaf of a bush, and a banana leaf are strips of a few
     triangles with a `uv`. The shader cuts the leaflets, the outline, and the tears of a leaf
     from its strip (`frondCover()`, `bladeCover()`, `bananaCover()`). The shadow map uses the

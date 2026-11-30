@@ -6,9 +6,10 @@ import {
   Mesh,
   ShaderMaterial,
   Vector2,
+  Vector3,
   Vector4,
 } from 'three';
-import type { BufferGeometry, DataTexture, Vector3 } from 'three';
+import type { BufferGeometry, DataTexture } from 'three';
 
 import { STAGE_CORNER_CUT } from '../models/stage.ts';
 import type { Vec3 } from '../models/tuples.ts';
@@ -67,6 +68,7 @@ import {
   GROUND_FRAGMENT,
   GROUND_VERTEX,
   GULL_VERTEX,
+  ISLAND_WATER,
   NEAR_FRAGMENT,
   NEAR_VERTEX,
   SEA_FRAGMENT,
@@ -388,11 +390,19 @@ export function createSunnyIsland(stageSide: number): Group {
     uShadowFrame: { value: new Vector4(frame.x, frame.z, 1 / frame.span, frame.y) },
     uWater: { value: water },
   };
+  // The ground and the sea calculate the distance to the shore at each pixel, for the swash.
+  const shore: ShoreUniforms = {
+    uIsle: { value: new Vector4(plan.center[0], plan.center[1], plan.radii[0], plan.radii[1]) },
+    uPoint: { value: new Vector4(plan.point[0], plan.point[1], plan.point[2], unit / 9) },
+    uSpit: { value: new Vector3(plan.spit[0], plan.spit[1], plan.spit[2]) },
+  };
   const groundMaterial = islandMaterial(GROUND_VERTEX, GROUND_FRAGMENT, false, false);
-  Object.assign(groundMaterial.uniforms, shadows);
+  Object.assign(groundMaterial.uniforms, shadows, shore);
   const ground = part(groundGeometry(plan), groundMaterial, 'ground', -17);
   const seaMaterial = islandMaterial(SEA_VERTEX, SEA_FRAGMENT, false, false);
-  Object.assign(seaMaterial.uniforms, shadows);
+  // The reef lies at a distance from the shore that grows with the island, past the huts.
+  const reef = { uReef: { value: ISLAND_WATER.reef.distance * unit } };
+  Object.assign(seaMaterial.uniforms, shadows, shore, reef);
   const sea = part(seaGeometry(plan), seaMaterial, 'sea', -16);
   const nearMesh = part(near.geometry(), nearMaterial(shadows), 'island-parts', -10);
 
@@ -413,6 +423,16 @@ interface ShadowUniforms {
   readonly uShadowFrame: { value: Vector4 };
   /** The height of the still water. */
   readonly uWater: { value: number };
+}
+
+/** The uniforms of the plan of the shore (`shoreAt()` of `scene/island-shaders.ts`). */
+interface ShoreUniforms {
+  /** The middle of the island (x, z), and its radii in x and in z. */
+  readonly uIsle: { value: Vector4 };
+  /** The rocky point (x, z, radius), and the island unit divided by 9. */
+  readonly uPoint: { value: Vector4 };
+  /** The root of the spit on the beach (x, z), and its half width. */
+  readonly uSpit: { value: Vector3 };
 }
 
 /**
