@@ -17,6 +17,7 @@ import {
   addBoardwalk,
   addCanoe,
   addCrab,
+  addDeckSteps,
   addDinghy,
   addDriftwood,
   addHut,
@@ -73,6 +74,7 @@ import {
   SKY_FRAGMENT,
 } from './island-shaders.ts';
 import { bakeShadowMap } from './island-shadow.ts';
+import { DECK } from './island-stage.ts';
 export { ISLAND_STAGE } from './island-stage.ts';
 import type { ShadowFrame } from './island-shadow.ts';
 import { cloudGeometry, farIslandGeometry, gullGeometry, skyGeometry } from './island-sky.ts';
@@ -100,7 +102,7 @@ export const ISLAND = {
    * The boardwalk from the front edge of the stage toward the grove: its width, and its length
    * as a part of `u`.
    */
-  boardwalk: { width: 1.5, length: 1.9 },
+  boardwalk: { width: DECK.steps.width, length: 1.9 },
   /** The pier: its length into the lagoon before it turns, and its length after the turn, as parts of `u`. */
   pier: { out: 1.55, along: 1.4 },
 } as const;
@@ -586,9 +588,9 @@ function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[
 }
 
 /**
- * Adds the props of the beach: rocks on the point and at the shore, the boardwalk, an outrigger
- * canoe on the sand, surfboards and a parasol with a lounger beside the stage, driftwood,
- * coconuts under the palms, and starfish on the wet sand.
+ * Adds the props of the beach: rocks on the point and at the shore, the steps of the stage, the
+ * boardwalk, an outrigger canoe on the sand, surfboards and a parasol with a lounger beside the
+ * stage, driftwood, coconuts under the palms, and starfish on the wet sand.
  *
  * @param list The triangles, with the bake of the shadows.
  * @param plan The plan of the land.
@@ -621,10 +623,13 @@ function addBeachProps(list: IslandFaces, plan: IslandPlan, palms: readonly Palm
     const foot = Math.max(Math.min(floor(x, z), plan.water + 0.05), plan.water - size * 0.3);
     addRock(list, [x, foot, z], size, Math.floor(x * 100 + z));
   }
-  // The boardwalk from the front of the stage into the grove, with low plants at its sides.
+  // The steps at the front edge of the deck of the stage, and the boardwalk from their foot into
+  // the grove, with low plants at its sides.
   const { width, length } = ISLAND.boardwalk;
   const end = half + unit * length;
-  addBoardwalk(list, [0, half + 0.05], [0, end], width, floor);
+  const top = half + DECK.nosing[1];
+  addDeckSteps(list, [0, top], DECK.steps, floor);
+  addBoardwalk(list, [0, top + DECK.steps.count * DECK.steps.depth + 0.03], [0, end], width, floor);
   for (let z = half + 1.4, k = 0; z < end - 0.6; z += 1.7 + random(), k++) {
     const sign = k % 2 === 0 ? -1 : 1;
     const x = sign * (width / 2 + 0.45 + 0.25 * random());

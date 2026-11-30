@@ -1246,6 +1246,100 @@ export function addBoardwalk(
   list.cast = cast;
 }
 
+/** The steps from the sand to the deck of the stage (`DECK` of `scene/island-stage.ts`). */
+export interface DeckSteps {
+  /** The width of the steps, in meters. */
+  readonly width: number;
+  /** The depth of a tread, in meters. */
+  readonly depth: number;
+  /** The number of steps. */
+  readonly count: number;
+}
+
+/**
+ * Adds the steps from the sand to the deck of the stage: each step is a tread of two planks on a
+ * block of dark boards, which stands back from the front of the tread.
+ *
+ * @param list The triangles.
+ * @param from The middle of the top step at the edge of the deck (x, z). The steps go down
+ *   toward +z.
+ * @param steps The sizes of the steps.
+ * @param floorAt The height of the ground at a point.
+ */
+export function addDeckSteps(
+  list: IslandFaces,
+  from: readonly [number, number],
+  steps: DeckSteps,
+  floorAt: (x: number, z: number) => number,
+): void {
+  const random = randomOf(1357);
+  const { width, depth, count } = steps;
+  const [x, z] = from;
+  const half = width / 2;
+  const ground = floorAt(x, z + count * depth) - 0.12;
+  const rise = -floorAt(x, z + (count + 0.5) * depth) / (count + 1);
+  const edge = mix(BUILDING_COLORS.driftwood, BUILDING_COLORS.driftwoodDark, 0.6);
+  for (let k = 0; k < count; k++) {
+    const top = -rise * (k + 1);
+    const near = z + k * depth;
+    // The block under the tread: it stands 0.04 m back from the front and from the ends of the
+    // tread.
+    list.withSurface(ISLAND_SURFACES.wood, () =>
+      addBox(
+        list,
+        [x, ground, near + (depth - 0.04) / 2],
+        [width - 0.08, top - 0.04 - ground, depth - 0.04],
+        0,
+        BUILDING_COLORS.post,
+      ),
+    );
+    // The tread: two planks along the step, each with its own tone, with a thin gap between them.
+    // The front plank stands 0.015 m out over the step below.
+    const plank = depth / 2;
+    for (let i = 0; i < 2; i++) {
+      const a = near + i * plank + (i === 0 ? 0 : 0.006);
+      const b = near + (i + 1) * plank + (i === 0 ? -0.006 : 0.015);
+      const left = -half - 0.02 * random();
+      const right = half + 0.02 * random();
+      const color = mix(BUILDING_COLORS.driftwood, BUILDING_COLORS.plankLight, 0.5 * random());
+      addPlankTop(
+        list,
+        [
+          [x + right, top, a],
+          [x + left, top, a],
+          [x + left, top, b],
+          [x + right, top, b],
+        ],
+        color,
+        ISLAND_SURFACES.planks,
+        random() * 9,
+      );
+      const low = top - 0.04;
+      list.quad(
+        [x + left, low, b],
+        [x + right, low, b],
+        [x + right, top, b],
+        [x + left, top, b],
+        edge,
+      );
+      list.quad(
+        [x + left, low, a],
+        [x + left, low, b],
+        [x + left, top, b],
+        [x + left, top, a],
+        edge,
+      );
+      list.quad(
+        [x + right, low, b],
+        [x + right, low, a],
+        [x + right, top, a],
+        [x + right, top, b],
+        edge,
+      );
+    }
+  }
+}
+
 /**
  * Adds a starfish on the sand: a flat star of five arms with a low middle.
  *
