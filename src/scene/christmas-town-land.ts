@@ -464,10 +464,10 @@ export function addFarCottage(
   return at(cu, top, 0);
 }
 
-// The ground of the town: pale cobblestones in rows with a half offset and snow in their gaps, and
-// patches of snow with soft edges, more toward the edges of the square and less on its trodden
-// middle. Past the
-// square, and on the hills, the snow is whole. A patch of snow has a thickness: its edge toward the
+// The ground of the town, as in `town-target.webp`: warm brown cobblestones in rows with a half
+// offset around the stage and along the street in front of it, with no patch of snow near the
+// stage. Patches of snow with soft edges lie behind the stage, at the stalls, and at the two
+// sides of the street. Past the square, and on the hills, the snow is whole. A patch of snow has a thickness: its edge toward the
 // moon is light, and its other edge puts the stones in shade. The snow lies in soft drifts, which
 // are lighter on the side of the moon. Far from the camera, the stones fade to their mean, so they
 // do not shimmer. The snow glitters: a few cells of a fine grid hold a crystal, which flashes when
@@ -518,15 +518,22 @@ void main() {
   float stone = 1.0 - smoothstep(-aa, aa, dist);
   float fine = clamp(1.6 - fwidth(q.x) * 3.0, 0.0, 1.0);
   float tone = hash2(id + vec2(row * 7.0, 3.0));
-  // The stones are pale and warm, with tones near each other and joints that are not dark, so that
+  // The stones are a warm brown, with tones near each other and joints that are not dark, so that
   // the ground is a calm surface at the distance of the default view.
-  vec3 rock = mix(vec3(0.27, 0.235, 0.21), vec3(0.35, 0.3, 0.26), tone) * (0.94 + 0.12 * hash2(id * 1.7 + 11.0));
+  vec3 rock = mix(vec3(0.25, 0.155, 0.1), vec3(0.36, 0.23, 0.145), tone) * (0.94 + 0.12 * hash2(id * 1.7 + 11.0));
   // A stone is lighter in its middle, as its round top catches the light.
   rock *= 0.92 + 0.14 * (1.0 - smoothstep(0.0, 0.45, length(f)));
-  vec3 gap = vec3(0.2, 0.175, 0.16);
-  vec3 stones = mix(vec3(0.28, 0.245, 0.22), mix(gap, rock, stone), fine);
-  float rim = max(abs(p.x), abs(p.y)) - uHalf;
-  float bias = clamp(rim * 0.04 + 0.1, -0.04, 0.34);
+  vec3 gap = vec3(0.17, 0.115, 0.085);
+  vec3 stones = mix(vec3(0.28, 0.18, 0.115), mix(gap, rock, stone), fine);
+  // The cobbles of the street in front of the stage reach farther than the cobbles of the square.
+  float street = p.y > uHalf ? uHalf + 0.3 * (p.y - uHalf) : abs(p.y);
+  float rim = max(abs(p.x), street) - uHalf;
+  // The cobbles are bare near the stage, and the snow grows with the distance from it.
+  float bias = clamp(rim * 0.05 - 0.36, -0.36, 0.3);
+  // More snow lies behind the stage, and at the two sides of the front of the square.
+  bias += 0.5 * smoothstep(uHalf - 0.5, uHalf + 2.5, -p.y);
+  float corner = abs(p.x) + 0.45 * clamp(p.y - 0.4 * uHalf, 0.0, 0.6 * uHalf + 3.0);
+  bias += 0.55 * smoothstep(uHalf + 0.6, uHalf + 3.6, corner);
   // Past the square, and on the hills, the snow is whole.
   bias += 0.7 * smoothstep(5.0, 9.0, rim) + 2.0 * smoothstep(0.0, 0.25, vWorld.y - uFloor);
   float cover = snowCover(p, bias);
@@ -540,7 +547,7 @@ void main() {
   float drift = clamp(1.0 + 1.5 * slope, 0.9, 1.12);
   vec3 snow = vec3(0.7, 0.72, 0.82) * mix(1.0, drift, cover) * (1.0 + 0.3 * clamp(edge * -1.0, 0.0, 1.0));
   // A dust of snow stays in the joints, and on the stones near a patch.
-  stones = mix(stones, snow * 0.8, (1.0 - stone) * 0.5 * fine + cover * 0.25);
+  stones = mix(stones, snow * 0.8, (1.0 - stone) * 0.18 * fine + cover * 0.25);
   stones *= 1.0 - 0.25 * clamp(edge, 0.0, 1.0);
   vec3 color = vColor * mix(stones, snow, cover * cover * (3.0 - 2.0 * cover));
   vec3 grid = vWorld * vec3(14.0, 4.0, 14.0);
