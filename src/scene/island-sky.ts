@@ -11,14 +11,15 @@ import { IslandFaces, SUN_DIRECTION } from './island-mesh.ts';
  */
 export const ISLAND_SKY = {
   /**
-   * The rows of the clouds: a bank of far clouds low over the horizon, and larger clouds above
-   * it. Each row gives the number of its clouds, the lowest and the highest elevation of a
-   * cloud, in radians, and the smallest and the largest radius of a puff, as an angle in
-   * radians. No cloud stands high in the sky, because a view from below shows its flat bottom.
+   * The rows of the clouds: a bank of heaped clouds over the horizon, and larger clouds above it.
+   * Each row gives the number of its clouds, the lowest and the highest elevation of a cloud, in
+   * radians, the smallest and the largest radius of a puff, as an angle in radians, and the number
+   * of puffs that stand on the first row of a cloud. No cloud stands high in the sky, because a
+   * view from below shows its flat bottom.
    */
   clouds: [
-    { count: 13, elevation: [0.03, 0.085], size: [0.02, 0.036] },
-    { count: 8, elevation: [0.14, 0.4], size: [0.045, 0.08] },
+    { count: 18, elevation: [0.03, 0.085], size: [0.022, 0.044], towers: 5 },
+    { count: 8, elevation: [0.16, 0.4], size: [0.045, 0.08], towers: 0 },
   ],
   /**
    * The far volcanic island: its direction from the stage, as a turn from the back of the stage
@@ -79,8 +80,8 @@ function cloudColor(n: Vec3, height: number): Rgb {
 }
 
 /**
- * Adds one puff of a cloud in the space of directions: a ball of 32 faces with a flat bottom.
- * Each corner takes the color of its own normal, so the puff is round and soft.
+ * Adds one puff of a cloud in the space of directions: a ball with a flat bottom. Each corner takes
+ * the color of its own normal, so the puff is round and soft.
  *
  * @param list The triangles.
  * @param c The middle.
@@ -88,6 +89,8 @@ function cloudColor(n: Vec3, height: number): Rgb {
  * @param bottom The height of the flat bottom.
  * @param tint A color that the puff mixes with, such as the haze of a far cloud.
  * @param share The share of the tint.
+ * @param fine True for a ball of 128 faces, for a large puff with a round outline. Else the ball
+ *   has 32 faces.
  */
 function addPuff(
   list: IslandFaces,
@@ -96,6 +99,7 @@ function addPuff(
   bottom: number,
   tint: Rgb = SKY_COLORS.haze,
   share = 0,
+  fine = false,
 ): void {
   const axes: Vec3[] = [
     [1, 0, 0],
@@ -115,9 +119,11 @@ function addPuff(
     [5, 4, 3],
     [0, 4, 5],
   ];
-  const corner = (v: Vec3): readonly [Vec3, Rgb] => {
+  const unit = (v: Vec3): Vec3 => {
     const l = Math.hypot(v[0], v[1], v[2]);
-    const n: Vec3 = [v[0] / l, v[1] / l, v[2] / l];
+    return [v[0] / l, v[1] / l, v[2] / l];
+  };
+  const corner = (n: Vec3): readonly [Vec3, Rgb] => {
     const y = c[1] + n[1] * size[1];
     const color = cloudColor(y < bottom ? [0, -1, 0] : n, (y - bottom) / (size[1] * 2.2));
     return [
@@ -125,25 +131,26 @@ function addPuff(
       mix(color, tint, share),
     ];
   };
-  const half = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-  for (const [i, j, k] of faces) {
-    const a = axes[i]!;
-    const b = axes[j]!;
-    const d = axes[k]!;
+  const half = (a: Vec3, b: Vec3): Vec3 => unit([a[0] + b[0], a[1] + b[1], a[2] + b[2]]);
+  // Splits a face of the ball in four, down to the last level.
+  const split = (a: Vec3, b: Vec3, d: Vec3, levels: number): void => {
+    if (levels === 0) {
+      const [pa, ca] = corner(a);
+      const [pb, cb] = corner(b);
+      const [pc, cc] = corner(d);
+      list.addColors(pa, pb, pc, [ca, cb, cc]);
+      return;
+    }
     const ab = half(a, b);
     const bd = half(b, d);
     const da = half(d, a);
-    for (const [p, q, r] of [
-      [a, ab, da],
-      [ab, b, bd],
-      [da, bd, d],
-      [ab, bd, da],
-    ] as const) {
-      const [pa, ca] = corner(p);
-      const [pb, cb] = corner(q);
-      const [pc, cc] = corner(r);
-      list.addColors(pa, pb, pc, [ca, cb, cc]);
-    }
+    split(a, ab, da, levels - 1);
+    split(ab, b, bd, levels - 1);
+    split(da, bd, d, levels - 1);
+    split(ab, bd, da, levels - 1);
+  };
+  for (const [i, j, k] of faces) {
+    split(axes[i]!, axes[j]!, axes[k]!, fine ? 2 : 1);
   }
 }
 
@@ -187,8 +194,20 @@ export function cloudGeometry(): BufferGeometry {
         ];
         parts.push({ c, size: [r * 1.2, r * 0.85, r * 1.2], depth });
       }
+      // A heap: smaller puffs stand on the middle of the first row, as the towers of a cumulus.
+      for (let i = 0; i < row.towers; i++) {
+        const t = (random() - 0.5) * 0.9;
+        const r = scale * (0.42 + 0.3 * random()) * (1 - 0.4 * Math.abs(t));
+        const depth = (random() - 0.5) * scale * 0.4;
+        const c: Vec3 = [
+          middle[0] + across[0] * t * width * 0.5 + middle[0] * depth,
+          bottom + scale * (0.75 + 0.55 * random()) * (1 - 0.5 * Math.abs(t)),
+          middle[2] + across[2] * t * width * 0.5 + middle[2] * depth,
+        ];
+        parts.push({ c, size: [r * 1.15, r * 0.9, r * 1.15], depth });
+      }
       for (const part of parts.toSorted((a, b) => b.depth - a.depth)) {
-        addPuff(list, part.c, part.size, bottom);
+        addPuff(list, part.c, part.size, bottom, SKY_COLORS.haze, 0, part.size[0] > 0.03);
       }
     }
   }
