@@ -43,11 +43,12 @@ import {
   stageDistance,
 } from './island-land.ts';
 import type { IslandPlan } from './island-land.ts';
-import { IslandFaces, NO_CUT, addBall, addBand, addCap } from './island-mesh.ts';
+import { IslandFaces, NO_CUT, addBand, addCap } from './island-mesh.ts';
 import type { Anchor, Caster, IslandBake } from './island-mesh.ts';
 import {
   addBanana,
   addBush,
+  addCoconut,
   addFern,
   addGrass,
   addPalm,
@@ -355,6 +356,7 @@ export function createSunnyIsland(stageSide: number): Group {
   };
   sail(-unit * 0.45, -unit * 6, 1.3, 5.2, 0.1);
   sail(unit * 3.4, -unit * 11, -1.9, 6, 0.6);
+  sail(-unit * 7, -unit * 24, 0.7, 7, 0.8);
   // A rowing boat on the lagoon beside the first part of the pier.
   const [start, bend] = [pier.path[0]!, pier.path[1]!];
   const dinghy: Vec3 = [
@@ -599,16 +601,20 @@ function addBeachProps(list: IslandFaces, plan: IslandPlan, palms: readonly Palm
     const z = pz + Math.cos(a) * r;
     addRock(list, [x, Math.min(floor(x, z), plan.water + 0.1), z], 0.5 + random() * 0.8, 300 + k);
   }
-  // A few rocks along the shore, and two in the shallow water behind the stage.
+  // A few rocks along the shore, and a few in the water of the lagoon behind the stage.
   for (const [x, z, size] of [
     [half + 3.2, -half - 1.2, 0.5],
     [-half - 2.4, -half - 2.6, 0.7],
-    [half * 0.4, -half - unit * 0.62 - 1.6, 0.55],
-    [-half * 0.9, -half - unit * 0.62 - 2.6, 0.75],
-    [-half * 0.55, -half - unit * 0.62 - 3.1, 0.4],
+    [half * 0.4, -half - unit * 0.62 - 1.6, 0.4],
+    [-half * 0.9, -half - unit * 0.62 - 2.6, 0.55],
+    [-unit * 0.2, -half - unit * 1.55, 0.8],
+    [-unit * 0.32, -half - unit * 1.62, 0.45],
+    [unit * 0.5, -half - unit * 2.2, 0.6],
     [half + unit * 0.75, 1.5, 0.6],
   ] as const) {
-    addRock(list, [x, Math.min(floor(x, z), plan.water + 0.05), z], size, Math.floor(x * 100 + z));
+    // A rock in deep water stands with its foot a little below the surface.
+    const foot = Math.max(Math.min(floor(x, z), plan.water + 0.05), plan.water - size * 0.3);
+    addRock(list, [x, foot, z], size, Math.floor(x * 100 + z));
   }
   // The boardwalk from the front of the stage into the grove, with low plants at its sides.
   const { width, length } = ISLAND.boardwalk;
@@ -658,7 +664,7 @@ function addBeachProps(list: IslandFaces, plan: IslandPlan, palms: readonly Palm
       const x = palm.base[0] + Math.sin(a) * (0.7 + random());
       const z = palm.base[2] + Math.cos(a) * (0.7 + random());
       if (stageDistance(half, x, z) > 0.5) {
-        addBall(list, [x, floor(x, z) + 0.1, z], [0.13, 0.12, 0.15], PLANT_COLORS.coconutRipe);
+        addCoconut(list, [x, floor(x, z) + 0.1, z], PLANT_COLORS.coconutRipe);
       }
     }
   }
