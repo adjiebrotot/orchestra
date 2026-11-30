@@ -28,9 +28,11 @@ export const LAND = {
    * The hills around the town: the distance from the flat ground at which a hill has its full
    * height, the lowest and the highest hill, and the largest height for each meter from the stage
    * middle. The lowest camera of Free mode stands 10° above the stage, so a hill below this slope
-   * stays below the camera.
+   * stays below the camera and below its view of the stage. `crest` is the share of the height
+   * that comes from crests, which give a hill a ridge line. `relief` makes the slopes steeper for
+   * the bake of the light alone, so that each hill has a clear light side toward the moon.
    */
-  hills: { rise: 32, height: [1.2, 8.5], slope: 0.1 },
+  hills: { rise: 32, height: [1.5, 11.5], slope: 0.13, crest: 0.45, relief: 2.4 },
 } as const;
 
 /** A flat part of the land: its least and largest x, and its least and largest z. */
@@ -119,7 +121,11 @@ export function landHeight(land: Land, x: number, z: number): number {
   const { rise, height, slope } = LAND.hills;
   const t = Math.min(1, distance / rise);
   const share = t * t * (3 - 2 * t);
-  const n = landNoise(x * 0.035, z * 0.035) * 0.65 + landNoise(x * 0.11 + 31, z * 0.11 + 17) * 0.35;
+  const soft =
+    landNoise(x * 0.035, z * 0.035) * 0.65 + landNoise(x * 0.11 + 31, z * 0.11 + 17) * 0.35;
+  // A crest: the noise folds at its middle, which gives a ridge line along the fold.
+  const crest = (1 - Math.abs(2 * landNoise(x * 0.045 + 7, z * 0.045 + 3) - 1)) ** 1.5;
+  const n = soft + (crest - soft) * LAND.hills.crest;
   let y = Math.min(
     share * (height[0] + (height[1] - height[0]) * n),
     slope * Math.hypot(x, z) * share,
@@ -137,15 +143,16 @@ export function landHeight(land: Land, x: number, z: number): number {
  * @param land The land.
  * @param x The x of the place.
  * @param z The z of the place.
+ * @param relief The factor of the slopes: above 1 for a normal that leans more.
  * @returns The normal.
  */
-export function landNormal(land: Land, x: number, z: number): Vec3 {
+export function landNormal(land: Land, x: number, z: number, relief = 1): Vec3 {
   if (flatDistance(land, x, z) <= 0) {
     return [0, 1, 0];
   }
   const e = 0.5;
-  const dx = (landHeight(land, x + e, z) - landHeight(land, x - e, z)) / (2 * e);
-  const dz = (landHeight(land, x, z + e) - landHeight(land, x, z - e)) / (2 * e);
+  const dx = ((landHeight(land, x + e, z) - landHeight(land, x - e, z)) / (2 * e)) * relief;
+  const dz = ((landHeight(land, x, z + e) - landHeight(land, x, z - e)) / (2 * e)) * relief;
   const l = Math.hypot(dx, 1, dz);
   return [-dx / l, 1 / l, -dz / l];
 }
@@ -208,7 +215,7 @@ export function groundGeometry(
       const x = Math.sin(a) * (r + jitter);
       const z = Math.cos(a) * (r + jitter);
       const y = land.floor + landHeight(land, x, z);
-      const light = lightAt(bake, [x, y, z], landNormal(land, x, z));
+      const light = lightAt(bake, [x, y, z], landNormal(land, x, z, LAND.hills.relief));
       positions.push(x, y, z);
       colors.push(...light);
     }
