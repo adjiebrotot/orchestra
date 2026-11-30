@@ -18,7 +18,7 @@ export const ISLAND_WATER = {
   /** The color that deep water scatters back, in linear values. */
   scatter: [0.0, 0.2, 0.72],
   /** The color of the open sea far from the shore, in linear values. */
-  deep: [0.004, 0.075, 0.42],
+  deep: [0.003, 0.085, 0.5],
 } as const;
 
 /**
@@ -612,7 +612,7 @@ void main() {
   vec3 r = reflect(-view, normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.8)));
   r.y = max(r.y, 0.04);
   float fresnel = 0.03 + 0.97 * pow(1.0 - max(0.0, view.y), 5.0);
-  color = mix(color, skyColor(normalize(r)) * vec3(1.0, 0.95, 0.85), wet * fresnel * 0.5 * (1.0 - vLand.z));
+  color = mix(color, skyColor(normalize(r)) * vec3(1.0, 0.95, 0.85), wet * fresnel * 0.36 * (1.0 - vLand.z));
   color += SUN_LIGHT * pow(max(0.0, dot(normalize(r), SUN_DIR)), 180.0) * wet * sunny * 1.5;
   // Under the water, the sand fades to the color of the shallows, so the edge of the water is soft.
   float under = smoothstep(0.0, -0.35, vWorld.y - uWater);
@@ -741,10 +741,10 @@ void main() {
   // the horizon, so that the far sea keeps its blue. The shallows keep it weak, so that the bed
   // shows through them.
   vec3 r = reflect(-view, ripples);
-  r.y = max(abs(r.y), 0.07);
+  r.y = max(abs(r.y), 0.14);
   r = normalize(r);
   float fresnel = 0.02 + 0.98 * pow(1.0 - max(0.0, dot(ripples, view)), 5.0);
-  float mirror = fresnel * mix(0.3, 0.72, smoothstep(3.0, 50.0, s)) * smoothstep(0.0, 0.2, depth);
+  float mirror = fresnel * mix(0.28, 0.55, smoothstep(3.0, 50.0, s)) * smoothstep(0.0, 0.2, depth);
   vec3 color = mix(water, skyColor(r) * cloud, mirror);
   // The glints of the sun on the ripples that face it.
   float glint = pow(max(0.0, dot(r, SUN_DIR)), 260.0);

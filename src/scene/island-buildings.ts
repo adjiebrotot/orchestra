@@ -27,13 +27,14 @@ export const BUILDING_COLORS = {
   plankLight: [0.36, 0.265, 0.17],
   post: [0.17, 0.11, 0.07],
   rope: [0.5, 0.4, 0.24],
-  bamboo: [0.42, 0.29, 0.12],
-  bambooDark: [0.2, 0.12, 0.05],
-  thatch: [0.31, 0.215, 0.09],
-  thatchDark: [0.15, 0.095, 0.04],
+  bamboo: [0.33, 0.22, 0.09],
+  bambooDark: [0.17, 0.1, 0.042],
+  thatch: [0.26, 0.17, 0.068],
+  thatchDark: [0.13, 0.08, 0.034],
   window: [0.02, 0.016, 0.012],
   white: [0.85, 0.84, 0.8],
-  red: [0.62, 0.03, 0.025],
+  red: [0.46, 0.022, 0.018],
+  roofRed: [0.36, 0.035, 0.022],
   glass: [1.4, 1.25, 0.8],
   iron: [0.03, 0.03, 0.035],
   rock: [0.17, 0.15, 0.13],
@@ -804,20 +805,23 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
   const eave = house[1] + 1.9;
   const ridge = eave + 1.0;
   const dark = mix(BUILDING_COLORS.red, [0, 0, 0], 0.25);
-  list.quad(
-    local(-1.55, eave - 0.12, 1.3),
-    local(1.55, eave - 0.12, 1.3),
-    local(1.55, ridge, 0),
-    local(-1.55, ridge, 0),
-    BUILDING_COLORS.red,
-  );
-  list.quad(
-    local(1.55, eave - 0.12, -1.3),
-    local(-1.55, eave - 0.12, -1.3),
-    local(-1.55, ridge, 0),
-    local(1.55, ridge, 0),
-    BUILDING_COLORS.red,
-  );
+  // The roof takes the rows of the thatch pattern as rows of shingles.
+  list.withSurface(ISLAND_SURFACES.thatch, () => {
+    list.quad(
+      local(-1.55, eave - 0.12, 1.3),
+      local(1.55, eave - 0.12, 1.3),
+      local(1.55, ridge, 0),
+      local(-1.55, ridge, 0),
+      BUILDING_COLORS.roofRed,
+    );
+    list.quad(
+      local(1.55, eave - 0.12, -1.3),
+      local(-1.55, eave - 0.12, -1.3),
+      local(-1.55, ridge, 0),
+      local(1.55, ridge, 0),
+      BUILDING_COLORS.roofRed,
+    );
+  });
   // The underside of the roof at the eaves, and the gables.
   list.quad(
     local(1.55, eave - 0.12, 1.3),
