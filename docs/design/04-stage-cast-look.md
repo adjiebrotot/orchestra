@@ -1896,15 +1896,16 @@ limits. `shots/frame.ts` holds the frame.
   than the image. This product choice wins over the image. The wide shots of 5.6 look at the same
   target, and Free mode turns around it (2.5).
 - A venue can change the default view of Free mode (`VenueView` of `VenueLook`). The Christmas
-  town uses `TOWN_VIEW`: a lower and farther camera with a higher target. The top of the frame is
-  then the horizon. The frame holds the great tree nearly to its top, the cottages around the
-  square, and the hills with the forest and the far cottages behind them. The change fades out
-  with the portrait rule, because a portrait view already shows the cottages. The shots of
-  Cinematic mode do not change.
-- The sunny island uses `ISLAND_VIEW`: a lower and farther camera with a higher target. The
-  horizon is then in the top sixth of the frame, so the sea and the far volcano show above the
-  stage, and the lighthouse, the pier with its huts, and the palms frame it. A portrait view
-  shows the boardwalk and the lagoon behind the stage.
+  town uses `TOWN_VIEW`: a camera 8° lower than the plain view, at the same distance, with a
+  target 0.5 m higher. The players are in the middle of the frame, and the tree, the cottages,
+  and the market stalls frame them. The change fades out with the portrait rule, because a
+  portrait view already shows the cottages. The shots of Cinematic mode do not change.
+- The sunny island uses `ISLAND_VIEW`: a camera 15° lower than the plain view, at the same
+  distance, with a target 0.2 m higher. The players are in the middle of the frame, and the
+  horizon is at its top, so the lagoon, the boats, the lighthouse, and the pier show behind
+  the stage. A portrait view shows the boardwalk and the lagoon behind the stage.
+- Reason: the earlier views stood up to 1.2 times farther with a target 2.6 m higher. The user
+  found the players too small and too low in the frame.
 - The far plane follows the distance to the target (`farPlane()`). A venue can keep a smallest
   far plane (`far` of `VenueLook`), such as the island with its boats on the sea.
 - The default distance (`DEFAULT_DISTANCE_IN_SIDES × S`) is the unit of the wide shots, the
