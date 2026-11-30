@@ -21,7 +21,7 @@ export const LAND = {
    */
   rings: { fine: 34, coarse: 38, reach: 11 },
   /** The number of vertices of each ring. */
-  segments: 128,
+  segments: 112,
   /** The flat ground around the buildings, past their walls. */
   margin: 3.5,
   /**
