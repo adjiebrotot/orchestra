@@ -69,10 +69,7 @@ interface KindPlan {
 
 /** The sizes of the cottages. */
 export const HOUSES = {
-  /**
-   * The kinds. Each row takes the kinds from a shuffled bag of the four kinds, so that each kind
-   * comes in turn and no two neighbors have one kind.
-   */
+  /** The kinds. */
   kinds: {
     timber: { width: [4, 4.7], depth: [6, 6.8], wall: [2.15, 2.4], pitch: [57 * DEG, 62 * DEG] },
     stone: { width: [4.3, 5], depth: [5.8, 6.6], wall: [2.05, 2.3], pitch: [53 * DEG, 58 * DEG] },
@@ -91,13 +88,9 @@ export const HOUSES = {
    * its roof sweeps down nearer to the ground: the least and the most.
    */
   catslide: [0.75, 1.05],
-  /** How far a cottage reaches past its walls at each side, with its eaves and their snow. */
-  reach: 0.74,
-  /** The free space between the snow of two neighbors: the smallest and the largest. */
-  clear: [0.15, 0.6],
-  /** The step of a facade back from the line of its row (below 0) or out of it. */
-  setback: [-0.6, 0.12],
-  /** The largest turn of a cottage out of the line of its row. */
+  /** The step of a facade back from its line (below 0) or out of it. */
+  setback: [-0.3, 0.12],
+  /** The largest turn of a cottage out of its line. */
   turn: 2.5 * DEG,
   /** The share of the lit windows of the walls, and of the windows of the gables and the dormers. */
   litShare: 0.65,
@@ -282,42 +275,6 @@ function pick<T>(items: readonly T[], random: () => number): T {
  */
 function within(range: readonly [number, number], random: () => number): number {
   return range[0] + (range[1] - range[0]) * random();
-}
-
-/** The plan of the rows of a town: the next paint, and the kinds that are left in the bag. */
-export interface RowPlan {
-  /** The index of the next paint of {@link HOUSE_COLORS}. */
-  paint: number;
-  /** The kinds that are left in the bag. */
-  kinds: HouseKind[];
-  /** The number of stone cottages so far: every second one, from the first, has a lower wall. */
-  stones: number;
-}
-
-/**
- * Picks the kind of the next cottage of a row from the bag of the kinds, with no two cottages of
- * a kind side by side. An empty bag takes the four kinds again, in a random order.
- *
- * @param plan The plan of the rows, with its bag.
- * @param previous The kind of the cottage before it, or null.
- * @param random The random source.
- * @returns The kind.
- */
-function pickKind(plan: RowPlan, previous: HouseKind | null, random: () => number): HouseKind {
-  if (plan.kinds.length === 0) {
-    const kinds: HouseKind[] = ['timber', 'stone', 'log', 'eave'];
-    for (let k = kinds.length - 1; k > 0; k--) {
-      const j = Math.floor(random() * (k + 1));
-      [kinds[k], kinds[j]] = [kinds[j]!, kinds[k]!];
-    }
-    plan.kinds.push(...kinds);
-  }
-  const index =
-    plan.kinds[plan.kinds.length - 1] === previous && plan.kinds.length > 1
-      ? plan.kinds.length - 2
-      : plan.kinds.length - 1;
-  const [kind] = plan.kinds.splice(index, 1);
-  return kind ?? 'timber';
 }
 
 /**
@@ -754,72 +711,24 @@ function planHouse(
 }
 
 /**
- * Plans a row of cottages along a line of the square: cottages of the kinds from the bag, with
- * free space between their snowy eaves, as many as fill the row. Their widths and the free spaces
- * scale so that the cottages fill the row.
+ * Plans one cottage of a kind at a place, with the details of its own seed, so that a change of
+ * one cottage keeps the others.
  *
- * @param start The foot of the left end of the row, seen from the square.
- * @param out The unit direction out of the row toward the square.
- * @param length The length of the row.
- * @param random The random source.
- * @param plan The plan of the rows: the paints, which the cottages take in turn, and the bag of
- *   the kinds.
- * @returns The cottages.
+ * @param facade The frame of its facade.
+ * @param kind The kind of the cottage.
+ * @param width The width of the facade.
+ * @param paint The index of the paint of its walls.
+ * @param seed The seed of its details.
+ * @returns The cottage.
  */
-export function planRow(
-  start: Vec3,
-  out: Vec3,
-  length: number,
-  random: () => number,
-  plan: RowPlan,
-): House[] {
-  const along: Vec3 = [out[2], 0, -out[0]];
-  const kinds: HouseKind[] = [];
-  const widths: number[] = [];
-  const clears: number[] = [];
-  let total = 0;
-  // Draw cottages until they fill the row, then keep the count that scales them least.
-  const scaleOf = (count: number): number => {
-    let sum = 0;
-    for (let k = 0; k < count; k++) {
-      sum += widths[k]! + clears[k]!;
-    }
-    return (length - 2 * HOUSES.reach * count) / sum;
-  };
-  while (total < length) {
-    const kind = pickKind(plan, kinds[kinds.length - 1] ?? null, random);
-    const width = within(HOUSES.kinds[kind].width, random);
-    const clear = within(HOUSES.clear, random);
-    kinds.push(kind);
-    widths.push(width);
-    clears.push(clear);
-    total += width + 2 * HOUSES.reach + clear;
-  }
-  if (
-    kinds.length > 1 &&
-    Math.abs(Math.log(scaleOf(kinds.length - 1))) < Math.abs(Math.log(scaleOf(kinds.length)))
-  ) {
-    kinds.pop();
-  }
-  const scale = scaleOf(kinds.length);
-  const houses: House[] = [];
-  let u = 0;
-  for (const [k, kind] of kinds.entries()) {
-    const width = widths[k]! * scale;
-    const clear = clears[k]! * scale;
-    u += clear / 2 + HOUSES.reach;
-    const origin: Vec3 = [start[0] + along[0] * u, start[1], start[2] + along[2] * u];
-    const catslide = kind === 'stone' && plan.stones % 2 === 0;
-    if (kind === 'stone') {
-      plan.stones += 1;
-    }
-    // Each cottage draws from its own stream, so that a change of one cottage keeps the others.
-    const own = randomOf(Math.floor(random() * 1e9));
-    houses.push(planHouse(facadeOf(origin, out), kind, width, plan.paint, catslide, own));
-    plan.paint += 1 + Math.floor(random() * 2);
-    u += width + HOUSES.reach + clear / 2;
-  }
-  return houses;
+export function planCottage(
+  facade: Facade,
+  kind: HouseKind,
+  width: number,
+  paint: number,
+  seed: number,
+): House {
+  return planHouse(facade, kind, width, paint, false, randomOf(seed));
 }
 
 /** The frames of the four walls of a cottage. */

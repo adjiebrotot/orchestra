@@ -28,8 +28,8 @@ import {
 import type { Church, Stall } from './christmas-town-buildings.ts';
 import { facadeOf, onFacade } from './christmas-town-facade.ts';
 import type { Box, Facade } from './christmas-town-facade.ts';
-import { addHouse, houseLights, planRow } from './christmas-town-houses.ts';
-import type { RowPlan } from './christmas-town-houses.ts';
+import { addHouse, houseLights, planCottage } from './christmas-town-houses.ts';
+import type { House, HouseKind } from './christmas-town-houses.ts';
 import { LAND_FRAGMENT, farGeometry } from './christmas-town-far.ts';
 import { FOREST, addForestPine, plantForest } from './christmas-town-forest.ts';
 import {
@@ -110,11 +110,26 @@ export const TOWN = {
     star: { size: 0.42, lift: 0.3 },
   },
   /**
-   * The square: the distance from the stage edge to the facades of the two sides, the distance
-   * from the back of the great tree to the facades of the back, the length of the side rows past
-   * the front edge of the stage, and the width of the lane at each back corner.
+   * The flat ground of the square: its reach past the stage edge at the two sides, and past the
+   * front edge.
    */
-  square: { side: 5.2, back: 1.6, front: 9, lane: 3.2 },
+  square: { side: 9, front: 12 },
+  /**
+   * The cottages behind the great tree, as in `town-target.webp`: a cottage of stone at the left
+   * and a green cottage of boards at the right. `back` is the distance of their facades behind
+   * the middle of the tree. Each cottage holds its kind, the x of its middle as a part of the
+   * reach of the tree, the width of its facade, the index of its paint, its turn toward the stage
+   * axis in radians, its scale, and its seed. The cottages are smaller than a real cottage, as
+   * the cottages of a toy village, so that their roofs stay below the top of the frame of the
+   * default view.
+   */
+  cottages: {
+    back: 1.3,
+    plans: [
+      { kind: 'stone', x: -2.25, width: 4.9, paint: 0, turn: 0.2, scale: 0.72, seed: 4102 },
+      { kind: 'log', x: 2.05, width: 4.5, paint: 3, turn: 0.1, scale: 0.86, seed: 4217 },
+    ],
+  },
   /**
    * The church: its distance behind the back facades, the side of its tower, the height of the
    * walls of its tower, and the top of its spire.
@@ -1375,19 +1390,14 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const luminarias = placeLuminarias(stageSide, unit);
   const young = placeYoungPines(stageSide, tree);
 
-  // The square: a row of houses at each side and one at the back, with a lane at each back
-  // corner, the church behind it, and the stalls of the market at the sides of the stage.
-  const { side, back, front, lane } = TOWN.square;
+  // The square: the two cottages behind the great tree, the church behind them, and the stalls
+  // of the market at the sides of the stage.
+  const { side, front } = TOWN.square;
   const xs = half + side;
-  const zb = tree.z - treeReach - back;
+  const zb = tree.z - TOWN.cottages.back;
   const zf = half + front;
-  const random = randomOf(1712);
-  const rows: RowPlan = { paint: 0, kinds: [], stones: 0 };
-  const houses = [
-    ...planRow([-xs, FLOOR_Y, zf], [1, 0, 0], zf - (zb + lane), random, rows),
-    ...planRow([-(xs - lane), FLOOR_Y, zb], [0, 0, 1], 2 * (xs - lane), random, rows),
-    ...planRow([xs, FLOOR_Y, zb + lane], [-1, 0, 0], zf - (zb + lane), random, rows),
-  ];
+  const cottages = TOWN.cottages.plans.map((plan) => planBackCottage(plan, treeReach, zb));
+  const houses = cottages.map((cottage) => cottage.house);
   const { tower, height, spire, gap } = TOWN.church;
   const church: Church = {
     facade: facadeOf([-tower / 2, FLOOR_Y, zb - gap], [0, 0, 1]),
@@ -1419,7 +1429,8 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
       flatAround(
         [
           ...houses.flatMap((house) => footprint(house.facade, house.width, house.depth)),
-          [0, FLOOR_Y, half + TOWN.path.length * unit],
+          [-xs, FLOOR_Y, zf],
+          [xs, FLOOR_Y, zf],
         ],
         LAND.margin,
       ),
@@ -1475,7 +1486,13 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
       ...paperLights,
       ...youngLights,
       ...stalls.flatMap(stallLights),
-      ...houseLights(houses),
+      ...cottages.flatMap(({ house, middle, scale }) =>
+        houseLights([house]).map(({ at, color, reach }): BakeLight => ({
+          at: scaledAbout(at, middle, scale),
+          color,
+          reach,
+        })),
+      ),
       ...churchLights(church),
       ...farCottageLights(farCottages),
     ],
@@ -1548,21 +1565,35 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     });
   };
   const chimneys: Vec3[] = [];
-  for (const house of houses) {
-    const middle = onFacade(house.facade, house.width / 2, 0, -house.depth / 2);
+  for (const { house, middle: about, scale } of cottages) {
+    const middle = scaledAbout(
+      onFacade(house.facade, house.width / 2, 0, -house.depth / 2),
+      about,
+      scale,
+    );
+    const radius = (Math.hypot(house.width, house.depth) / 2) * scale;
     shades.push({
       at: middle,
-      half: [house.width / 2, house.depth / 2],
+      half: [(house.width / 2) * scale, (house.depth / 2) * scale],
       turn: Math.atan2(house.facade.along[2], house.facade.along[0]),
       reach: 1.1,
       strength: 0.5,
-      anchor: [middle[0], middle[2], Math.hypot(house.width, house.depth) / 2],
+      anchor: [middle[0], middle[2], radius],
     });
-    anchor(house.facade, house.width, house.depth, () => {
-      const top = addHouse(buildingList, world, house, bulbs);
-      // Smoke rises from some of the chimneys: a fire burns in those houses.
-      if (house.seed % 5 < 2) {
-        chimneys.push(top);
+    anchorAt(middle[0], middle[2], radius, () => {
+      const first = buildingList.positions.length;
+      const firstBulb = bulbs.length;
+      // Smoke rises from the chimney of each cottage: a fire burns in it.
+      chimneys.push(scaledAbout(addHouse(buildingList, world, house, bulbs), about, scale));
+      // The cottage is built at its full size, and then its points move toward its foot.
+      const points = buildingList.positions;
+      for (let k = first; k < points.length; k += 3) {
+        const p = scaledAbout([points[k]!, points[k + 1]!, points[k + 2]!], about, scale);
+        [points[k], points[k + 1], points[k + 2]] = p;
+      }
+      for (let k = firstBulb; k < bulbs.length; k++) {
+        const { at, color, size, phase } = bulbs[k]!;
+        bulbs[k] = { at: scaledAbout(at, about, scale), color, size: size * scale, phase };
       }
     });
   }
@@ -1822,6 +1853,65 @@ function addProps(
     ...footprints([-half - 2.6, FLOOR_Y, half + 4.4], [-half - 0.2, FLOOR_Y, half + 2.6], 72),
   );
   return shades;
+}
+
+/** One cottage behind the great tree: its plan at full size, and its scale about its foot. */
+interface BackCottage {
+  /** The plan of the cottage at its full size. */
+  readonly house: House;
+  /** The middle of the foot of its facade, which keeps its place. */
+  readonly middle: Vec3;
+  /** The scale of the cottage about {@link BackCottage.middle}. */
+  readonly scale: number;
+}
+
+/**
+ * Plans one cottage behind the great tree ({@link TOWN}.cottages).
+ *
+ * @param plan The plan of the cottage.
+ * @param reach The radius of the lowest tier of the tree.
+ * @param z The z of the line of the facades.
+ * @returns The cottage.
+ */
+function planBackCottage(
+  plan: {
+    readonly kind: HouseKind;
+    readonly x: number;
+    readonly width: number;
+    readonly paint: number;
+    readonly turn: number;
+    readonly scale: number;
+    readonly seed: number;
+  },
+  reach: number,
+  z: number,
+): BackCottage {
+  // The facade turns toward the stage axis.
+  const turn = -Math.sign(plan.x) * plan.turn;
+  const out: Vec3 = [Math.sin(turn), 0, Math.cos(turn)];
+  const middle: Vec3 = [plan.x * reach, FLOOR_Y, z];
+  const origin = onFacade(facadeOf(middle, out), -plan.width / 2, 0, 0);
+  return {
+    house: planCottage(facadeOf(origin, out), plan.kind, plan.width, plan.paint, plan.seed),
+    middle,
+    scale: plan.scale,
+  };
+}
+
+/**
+ * Gives a point after a scale about a point.
+ *
+ * @param p The point.
+ * @param about The point that keeps its place.
+ * @param scale The scale.
+ * @returns The point.
+ */
+function scaledAbout(p: Vec3, about: Vec3, scale: number): Vec3 {
+  return [
+    about[0] + (p[0] - about[0]) * scale,
+    about[1] + (p[1] - about[1]) * scale,
+    about[2] + (p[2] - about[2]) * scale,
+  ];
 }
 
 /**
