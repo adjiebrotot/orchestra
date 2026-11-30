@@ -1616,7 +1616,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   }
   for (const pine of forest) {
     anchorAt(pine.at[0], pine.at[2], FOREST.reach, () =>
-      addForestPine(buildingList, world, pine, TOWN_COLORS.snow, TOWN_COLORS.pine),
+      addForestPine(buildingList, world, pine, FOREST.snow),
     );
   }
   const buildingMaterial = bakedMaterial(BUILDING_VERTEX, BUILDING_FRAGMENT, false);
