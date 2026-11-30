@@ -150,8 +150,18 @@ export const TOWN = {
    * front of the orchestra. A camera in or near the footprint of a building does not see it.
    */
   cutaway: (38 * Math.PI) / 180,
-  /** The height of the snowman in front of the stage. */
-  snowman: 1.5,
+  /**
+   * The two snowmen in front of the stage, as in `town-target.webp`: the height of a snowman to
+   * the top of its head, and the place of each one: its x past the stage edge, with the sign of
+   * its side, and its z in front of the front edge.
+   */
+  snowmen: {
+    height: 1.25,
+    places: [
+      [-0.9, 0.5],
+      [1.3, 0.9],
+    ],
+  },
   /**
    * The falling snow: the radius and the height of its column, as parts of `u`, and the radius of
    * the space around the players that no flake covers, as a part of the half stage side.
@@ -1092,18 +1102,18 @@ function placeYoungPines(stageSide: number): Pine[] {
 }
 
 /**
- * Adds a snowman: three balls of snow, coal eyes and buttons, a carrot nose, a red scarf, and a
- * black hat, turned toward the stage.
+ * Adds a snowman: three balls of snow, coal eyes and buttons, a carrot nose, a red scarf with a
+ * tail, and a black top hat, turned toward the stage.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
  * @param at The place on the snow.
- * @param size The height, in meters.
+ * @param size The height to the top of the head, in meters.
  */
 function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
   const snow = TOWN_COLORS.snow;
   const coal: Rgb = [0.01, 0.01, 0.012];
-  const k = size / 1.6;
+  const k = size / 1.73;
   const [x, y, z] = at;
   // The snowman faces the stage middle.
   const facing = Math.atan2(-x, -z);
@@ -1155,8 +1165,17 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
     }
   };
   band(y + 1.16 * k, y + 1.29 * k, 0.31 * k, red, false);
-  band(y + 1.66 * k, y + 1.69 * k, 0.33 * k, coal, true);
-  band(y + 1.68 * k, y + 1.92 * k, 0.21 * k, coal, true);
+  // The tail of the scarf hangs at one side of the front.
+  const tail = (u: number, v: number): Vec3 => [
+    x + fx * 0.36 * k + fz * (0.14 + u) * k,
+    y + v * k,
+    z + fz * 0.36 * k - fx * (0.14 + u) * k,
+  ];
+  list.lit(bake, tail(0, 1.24), tail(0.02, 0.88), tail(0.13, 0.9), red);
+  list.lit(bake, tail(0, 1.24), tail(0.13, 0.9), tail(0.11, 1.24), red);
+  // The top hat: a wide brim and a tall crown.
+  band(y + 1.65 * k, y + 1.69 * k, 0.37 * k, coal, true);
+  band(y + 1.68 * k, y + 2.04 * k, 0.24 * k, coal, true);
 }
 
 /**
@@ -1433,10 +1452,12 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   for (const pine of young) {
     addPine(heroList, world, pine, FLOOR_Y, TOWN_COLORS.pine);
   }
-  // One snowman stands in front of the left corner of the stage, beside the sled.
-  const snowman: Vec3 = [-(half - 0.4), FLOOR_Y - 0.05, half + 1.7];
-  addSnowman(heroList, world, snowman, TOWN.snowman);
-  shades.push(roundShade([snowman[0], FLOOR_Y, snowman[2]], TOWN.snowman * 0.55, 0.5));
+  // A snowman stands in front of each front corner of the stage.
+  for (const [x, z] of TOWN.snowmen.places) {
+    const snowman: Vec3 = [x + Math.sign(x) * half, FLOOR_Y - 0.05, z + half];
+    addSnowman(heroList, world, snowman, TOWN.snowmen.height);
+    shades.push(roundShade([snowman[0], FLOOR_Y, snowman[2]], TOWN.snowmen.height * 0.55, 0.5));
+  }
   const garlandLights: Bulb[] = [];
   shades.push(...addProps(heroList, world, stageSide, tree, garlandLights));
   const hero = new Mesh(heroList.geometry(), bakedMaterial(NEAR_VERTEX, NEAR_FRAGMENT, false));
