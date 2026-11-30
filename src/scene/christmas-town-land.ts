@@ -19,7 +19,7 @@ export const LAND = {
    * stage edge, where the pools of the lamps lie, and the number of rings that grow from there to
    * the rim.
    */
-  rings: { fine: 34, coarse: 38, reach: 11 },
+  rings: { fine: 32, coarse: 34, reach: 11 },
   /** The number of vertices of each ring. */
   segments: 112,
   /** The flat ground around the buildings, past their walls. */
