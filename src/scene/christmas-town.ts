@@ -1451,6 +1451,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const skyMaterial = bakedMaterial(FAR_VERTEX, SKY_FRAGMENT, true, false);
   // The faces of the dome point out, and the camera is inside it.
   skyMaterial.side = BackSide;
+  skyMaterial.uniforms['uMoon'] = { value: new Vector3(...MOON.direction) };
   const sky = new Mesh(skyGeometry(), skyMaterial);
   sky.renderOrder = -30;
   sky.frustumCulled = false;
