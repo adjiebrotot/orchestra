@@ -30,20 +30,17 @@ import { facadeOf, onFacade } from './christmas-town-facade.ts';
 import type { Box, Facade } from './christmas-town-facade.ts';
 import { addHouse, houseLights, planRow } from './christmas-town-houses.ts';
 import type { House, RowPlan } from './christmas-town-houses.ts';
+import { LAND_FRAGMENT, farGeometry } from './christmas-town-far.ts';
+import { FOREST, addForestPine, plantForest } from './christmas-town-forest.ts';
 import {
   FAR_COTTAGES,
-  FOREST,
   GROUND_FRAGMENT,
   LAND,
-  LAND_FRAGMENT,
   addFarCottage,
-  addForestPine,
   cottagePads,
   farCottageLights,
-  farGeometry,
   groundGeometry,
   placeFarCottages,
-  plantForest,
 } from './christmas-town-land.ts';
 import type { Flat, Land } from './christmas-town-land.ts';
 import { MOON, Triangles, addBall, addBox, mix, randomOf } from './christmas-town-mesh.ts';
