@@ -1,6 +1,6 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { addBox, mix, randomOf } from './christmas-town-mesh.ts';
+import { addBox, lightAt, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, Bulb, Triangles } from './christmas-town-mesh.ts';
 import { roundShade } from './christmas-town-shade.ts';
 import type { Shade } from './christmas-town-shade.ts';
@@ -85,7 +85,8 @@ export function addBlock(
 }
 
 /**
- * Adds a heap of snow: a low dome with an uneven outline, as a heap that a shovel made.
+ * Adds a heap of snow: a low dome with an uneven outline, as a heap that a shovel made. Each corner
+ * takes the light of the round dome, so the heap is soft, with no hard faces.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
@@ -121,13 +122,24 @@ export function addMound(
     }
     return points;
   };
-  const inner = ring(0.55, height * 0.7);
+  // The color of a corner: the snow in the light of a dome that is flat at its top.
+  const colorAt = (p: Vec3): Rgb => {
+    const dx = (p[0] - at[0]) / radius;
+    const dz = (p[2] - at[2]) / radius;
+    const l = Math.hypot(dx, 1.3, dz);
+    const light = lightAt(bake, p, [dx / l, 1.3 / l, dz / l]);
+    return [snow[0] * light[0], snow[1] * light[1], snow[2] * light[2]];
+  };
+  const face = (a: Vec3, b: Vec3, c: Vec3): void => {
+    list.addColors(a, b, c, colorAt(a), colorAt(b), colorAt(c));
+  };
+  const inner = ring(0.55, height * 0.72);
   const outer = ring(1, -0.04);
   for (let k = 0; k < sides; k++) {
     const j = (k + 1) % sides;
-    list.lit(bake, top, inner[j]!, inner[k]!, snow);
-    list.lit(bake, inner[k]!, inner[j]!, outer[j]!, snow);
-    list.lit(bake, inner[k]!, outer[j]!, outer[k]!, snow);
+    face(top, inner[j]!, inner[k]!);
+    face(inner[k]!, inner[j]!, outer[j]!);
+    face(inner[k]!, outer[j]!, outer[k]!);
   }
 }
 

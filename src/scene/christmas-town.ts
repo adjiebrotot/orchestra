@@ -1769,20 +1769,20 @@ function addProps(
   const stallEnd = half + TOWN.stalls.gap;
   const back = tree.z - TOWN.tree.radius * tree.height;
   const heaps: readonly (readonly [number, number, number, number])[] = [
-    [-half - 0.9, half + 2.7, 0.95, 0.5],
-    [half + 0.75, half + 2.5, 0.8, 0.42],
-    [-stallEnd - 0.2, half - 0.15, 0.8, 0.45],
-    [stallEnd + 0.1, half - 0.05, 0.7, 0.4],
-    [-stallEnd + 0.3, -half - 0.4, 0.75, 0.42],
-    [stallEnd - 0.2, -half - 0.6, 0.85, 0.48],
-    [-half * 0.55, back - 0.35, 0.9, 0.42],
-    [half * 0.7, back - 0.2, 1.0, 0.5],
-    [-half - 2.2, back + 1.5, 0.8, 0.4],
-    [half + 2.6, back + 1.2, 0.9, 0.46],
-    [-2.4, half + 4.2, 0.9, 0.4],
-    [2.5, half + 4.6, 1.0, 0.46],
-    [-2.7, half + 7.4, 1.1, 0.5],
-    [2.9, half + 8.2, 0.95, 0.42],
+    [-half - 0.9, half + 2.7, 0.95, 0.36],
+    [half + 0.75, half + 2.5, 0.8, 0.3],
+    [-stallEnd - 0.2, half - 0.15, 0.8, 0.34],
+    [stallEnd + 0.1, half - 0.05, 0.7, 0.3],
+    [-stallEnd + 0.3, -half - 0.4, 0.75, 0.32],
+    [stallEnd - 0.2, -half - 0.6, 0.85, 0.36],
+    [-half * 0.55, back - 0.35, 0.9, 0.32],
+    [half * 0.7, back - 0.2, 1.0, 0.36],
+    [-half - 2.2, back + 1.5, 0.8, 0.3],
+    [half + 2.6, back + 1.2, 0.9, 0.34],
+    [-2.5, half + 4.2, 0.8, 0.26],
+    [2.6, half + 4.6, 0.9, 0.3],
+    [-2.9, half + 7.4, 1.0, 0.32],
+    [3.0, half + 8.2, 0.85, 0.27],
   ];
   for (const [k, [x, z, radius, height]] of heaps.entries()) {
     addMound(list, bake, [x, FLOOR_Y, z], radius, height, 300 + k * 13, snow);
@@ -1791,7 +1791,7 @@ function addProps(
 
   // The sled with two gifts stands in front of the left corner of the stage, and its two tracks
   // lead to it through the snow.
-  const sled = { at: [-half * 0.5, FLOOR_Y, half + 1.75] as const, turn: -0.75 };
+  const sled = { at: [-half * 0.62, FLOOR_Y, half + 1.4] as const, turn: -1.05 };
   shades.push(addSled(list, bake, sled, [GIFT_COLORS[0]!, GIFT_COLORS[3]!]));
   for (const side of [-0.26, 0.26]) {
     const middle: Vec3 = [
