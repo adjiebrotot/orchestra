@@ -152,16 +152,43 @@ function deckPosts(side: number): PostSpot[] {
 }
 
 /**
+ * Gives how deep a post stands in the fascia beam. A post of a corner stands deeper, because the
+ * two beams of the corner go back from its inner face.
+ *
+ * @param spot The place of the post.
+ * @returns The depth, in meters.
+ */
+function postSink(spot: PostSpot): number {
+  return spot.corner ? 0.035 : 0.012;
+}
+
+/**
+ * Gives the places of the lanterns of the deck (`addLantern()` of `scene/island-buildings.ts`):
+ * the middle of the head of each corner post.
+ *
+ * @param side The stage side `S`, in meters.
+ * @returns The places.
+ */
+export function deckLanternSpots(side: number): Vec3[] {
+  const { side: width, head } = DECK.post;
+  return deckPosts(side)
+    .filter((spot) => spot.corner)
+    .map((spot): Vec3 => {
+      const reach = width / 2 - postSink(spot);
+      return [spot.at[0] + spot.out[0] * reach, head, spot.at[1] + spot.out[1] * reach];
+    });
+}
+
+/**
  * Adds one post of the deck: a square post from below the sand to its head above the top, with a
- * cap of four faces. The inner face of the post is in the fascia beam. A post of a corner stands
- * deeper in the beam, because the two beams of the corner go back from its inner face.
+ * cap of four faces. The inner face of the post is in the fascia beam ({@link postSink}).
  *
  * @param builder The builder.
  * @param spot The place of the post.
  */
 function addPost(builder: MeshBuilder, spot: PostSpot): void {
   const { side, head, cap, foot } = DECK.post;
-  const sink = spot.corner ? 0.035 : 0.012;
+  const sink = postSink(spot);
   const [x, z] = spot.at;
   const [ox, oz] = spot.out;
   const at = (across: number, outward: number, y: number): Vec3 => [

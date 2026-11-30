@@ -22,6 +22,7 @@ import {
   addDinghy,
   addDriftwood,
   addHut,
+  addLantern,
   addLighthouse,
   addLounger,
   addParasol,
@@ -76,7 +77,7 @@ import {
   SKY_FRAGMENT,
 } from './island-shaders.ts';
 import { bakeShadowMap } from './island-shadow.ts';
-import { DECK } from './island-stage.ts';
+import { DECK, deckLanternSpots } from './island-stage.ts';
 export { ISLAND_STAGE } from './island-stage.ts';
 import type { ShadowFrame } from './island-shadow.ts';
 import { cloudGeometry, farIslandGeometry, gullGeometry, skyGeometry } from './island-sky.ts';
@@ -105,6 +106,8 @@ export const ISLAND = {
    * as a part of `u`.
    */
   boardwalk: { width: DECK.steps.width, length: 1.9 },
+  /** The width of the glass of a lantern on a corner post of the deck of the stage, in meters. */
+  lantern: 0.25,
   /** The pier: its length into the lagoon before it turns, and its length after the turn, as parts of `u`. */
   pier: { out: 1.55, along: 1.4 },
 } as const;
@@ -352,6 +355,7 @@ export function createSunnyIsland(stageSide: number): Group {
   addPlantings(near, plan, palms);
   addBeachProps(near, plan, palms);
   addDeckFoot(near, plan);
+  addDeckLanterns(near, plan);
   const boats = new IslandFaces();
   const pivots: number[] = [];
   const sail = (x: number, z: number, turn: number, size: number, phase: number): void => {
@@ -743,6 +747,19 @@ function addDeckFoot(list: IslandFaces, plan: IslandPlan): void {
   }
   const crab = beside(1, half * 0.15, 0.8);
   addCrab(list, crab, 2.2);
+}
+
+/**
+ * Adds the lanterns of the deck of the stage: one on each corner post. A lantern is low, so it
+ * hides no player, and it stays in each view.
+ *
+ * @param list The triangles, with the bake of the shadows.
+ * @param plan The plan of the land.
+ */
+function addDeckLanterns(list: IslandFaces, plan: IslandPlan): void {
+  for (const spot of deckLanternSpots(plan.half * 2)) {
+    addLantern(list, spot, ISLAND.lantern);
+  }
 }
 
 /**

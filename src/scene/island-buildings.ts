@@ -61,6 +61,8 @@ export const BUILDING_COLORS = {
   clothYellow: [0.95, 0.62, 0.05],
   pennant: [1.5, 0.16, 0.08],
   crab: [0.7, 0.07, 0.03],
+  lantern: [0.075, 0.036, 0.018],
+  lanternGlass: [3.4, 2.0, 0.72],
 } as const satisfies Readonly<Record<string, Rgb>>;
 
 /** The colors of the surfboards: turquoise, coral, yellow, and white with a blue stripe. */
@@ -187,6 +189,44 @@ function addRope(list: IslandFaces, a: Vec3, b: Vec3, sag: number): void {
   }
 }
 
+/**
+ * Adds a lantern that stands on a post: a base, four panes of glass that glow warm between corner
+ * bars of dark wood, a roof of four faces that stands out over the glass, and a knob on top. The
+ * glass has its color with no light of the sun, so it glows in each light.
+ *
+ * @param list The triangles.
+ * @param at The middle of the foot of the lantern.
+ * @param size The width of the glass, in meters. The lantern is about 1.9 times as high.
+ */
+export function addLantern(list: IslandFaces, at: Vec3, size: number): void {
+  const frame = BUILDING_COLORS.lantern;
+  const turn = Math.PI / 4;
+  const reach = (size / 2) * Math.SQRT2;
+  const foot = size * 0.16;
+  const low = at[1] + foot;
+  const high = low + size;
+  addBox(list, at, [size * 1.2, foot, size * 1.2], 0, frame, true);
+  const lowRing = ring([at[0], low, at[2]], reach, 4, turn);
+  const highRing = ring([at[0], high, at[2]], reach, 4, turn);
+  for (let k = 0; k < 4; k++) {
+    const j = (k + 1) % 4;
+    list.add(lowRing[k]!, lowRing[j]!, highRing[j]!, BUILDING_COLORS.lanternGlass);
+    list.add(lowRing[k]!, highRing[j]!, highRing[k]!, BUILDING_COLORS.lanternGlass);
+    addBar(list, lowRing[k]!, highRing[k]!, size * 0.085, frame, 4);
+  }
+  const eave = ring([at[0], high, at[2]], reach * 1.45, 4, turn);
+  const peak: Vec3 = [at[0], high + size * 0.5, at[2]];
+  addCap(list, eave, peak, frame);
+  addCap(list, eave, [at[0], high - size * 0.04, at[2]], frame, true);
+  addBox(
+    list,
+    [peak[0], peak[1] - size * 0.14, peak[2]],
+    [size * 0.2, size * 0.3, size * 0.2],
+    0,
+    frame,
+  );
+}
+
 /** The plan of the pier: its path on the water and its huts. */
 export interface PierPlan {
   /** The points of the middle line of the deck, from the beach out. */
@@ -244,7 +284,7 @@ function addPlankTop(
 
 /**
  * Adds the pier: a deck of planks on posts, from the beach out over the lagoon, with a rail of
- * posts and ropes at each side.
+ * posts and ropes at each side, and a lantern on each second post.
  *
  * @param list The triangles.
  * @param plan The plan of the pier.
@@ -329,6 +369,9 @@ export function addPier(
               BUILDING_COLORS.post,
             ),
           );
+        }
+        if (i % 2 === 0 && (i < posts || s === plan.path.length - 2)) {
+          addLantern(list, [x, tall, z], 0.19);
         }
         const knot: Vec3 = [x, tall - 0.1, z];
         if (before) {
@@ -1423,9 +1466,26 @@ export function addDeckSteps(
   const ground = floorAt(x, z + count * depth) - 0.12;
   const rise = -floorAt(x, z + (count + 0.5) * depth) / (count + 1);
   const edge = BUILDING_COLORS.post;
+  // A small light at each side of a riser: a pane of glass that glows, as the glass of a lantern.
+  const light = (y: number, front: number): void => {
+    const [w, h] = [0.03, 0.014];
+    for (const sign of [-1, 1]) {
+      const cx = x + sign * half * 0.72;
+      const corners: Vec3[] = [
+        [cx - w, y - h, front],
+        [cx + w, y - h, front],
+        [cx + w, y + h, front],
+        [cx - w, y + h, front],
+      ];
+      list.add(corners[0]!, corners[1]!, corners[2]!, BUILDING_COLORS.lanternGlass);
+      list.add(corners[0]!, corners[2]!, corners[3]!, BUILDING_COLORS.lanternGlass);
+    }
+  };
+  light(-rise / 2 - 0.03, z + 0.004);
   for (let k = 0; k < count; k++) {
     const top = -rise * (k + 1);
     const near = z + k * depth;
+    light(top - 0.04 - (rise - 0.04) / 2, near + depth - 0.04 + 0.004);
     // The block under the tread: it stands 0.04 m back from the front and from the ends of the
     // tread.
     list.withSurface(ISLAND_SURFACES.wood, () =>
