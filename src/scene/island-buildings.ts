@@ -1379,7 +1379,8 @@ export interface DeckSteps {
 
 /**
  * Adds the steps from the sand to the deck of the stage: each step is a tread of two planks on a
- * block of dark boards, which stands back from the front of the tread.
+ * block of dark boards, which stands back from the front of the tread. The planks have the tones
+ * of the planks of the pier, and their sides and the block have the color of its posts.
  *
  * @param list The triangles.
  * @param from The middle of the top step at the edge of the deck (x, z). The steps go down
@@ -1399,7 +1400,7 @@ export function addDeckSteps(
   const half = width / 2;
   const ground = floorAt(x, z + count * depth) - 0.12;
   const rise = -floorAt(x, z + (count + 0.5) * depth) / (count + 1);
-  const edge = mix(BUILDING_COLORS.driftwood, BUILDING_COLORS.driftwoodDark, 0.6);
+  const edge = BUILDING_COLORS.post;
   for (let k = 0; k < count; k++) {
     const top = -rise * (k + 1);
     const near = z + k * depth;
@@ -1422,7 +1423,7 @@ export function addDeckSteps(
       const b = near + (i + 1) * plank + (i === 0 ? -0.006 : 0.015);
       const left = -half - 0.02 * random();
       const right = half + 0.02 * random();
-      const color = mix(BUILDING_COLORS.driftwood, BUILDING_COLORS.plankLight, 0.5 * random());
+      const color = mix(BUILDING_COLORS.plank, BUILDING_COLORS.plankLight, random());
       addPlankTop(
         list,
         [
