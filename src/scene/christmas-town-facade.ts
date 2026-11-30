@@ -18,6 +18,12 @@ export const FACADE = {
   surround: { width: 0.13, depth: 0.1 },
   /** A wall lantern: the height of its middle, and its distance from the wall. */
   lantern: { height: 2.35, out: 0.44 },
+  /**
+   * The pool of a lit window on the snow in front of it: the highest sill of a window with a
+   * pool, the height of the light of the pool and its distance from the wall, its reach, and its
+   * linear strength for a window with the light 1.
+   */
+  pool: { sill: 1.6, height: 0.5, out: 1.5, reach: 1.5, light: 0.42 },
 } as const;
 
 /** The colors of the parts of a facade, in linear values. A light value above 1 goes into the bloom. */
@@ -526,13 +532,23 @@ export function windowLights(f: Facade, w: WindowPlan): BakeLight[] {
     return [];
   }
   const k = 0.2 * w.light;
-  return [
+  const lights: BakeLight[] = [
     {
       at: onFacade(f, w.u, w.v + w.height * 0.4, 0.55),
       color: [k, k * 0.55, k * 0.2],
       reach: 1.3,
     },
   ];
+  // A window near the ground also puts a pool of its light on the snow in front of it.
+  if (w.v < FACADE.pool.sill) {
+    const p = FACADE.pool.light * w.light;
+    lights.push({
+      at: onFacade(f, w.u, FACADE.pool.height, FACADE.pool.out),
+      color: [p, p * 0.52, p * 0.17],
+      reach: FACADE.pool.reach,
+    });
+  }
+  return lights;
 }
 
 /**

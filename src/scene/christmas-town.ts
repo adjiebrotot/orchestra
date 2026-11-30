@@ -170,6 +170,16 @@ const GIFT_COLORS: readonly (readonly [Rgb, Rgb])[] = [
 ];
 
 /**
+ * The colors of the pools of warm light that the bake puts on the snow, in linear values: the
+ * bounce of the lit stage, a lamp post, and a paper lantern.
+ */
+const POOLS = {
+  stage: [0.8, 0.5, 0.27],
+  lamp: [1.05, 0.55, 0.17],
+  paper: [0.42, 0.22, 0.07],
+} as const satisfies Record<string, Rgb>;
+
+/**
  * Gives the town unit: the stage side, with {@link TOWN}.minUnit as its minimum.
  *
  * @param stageSide The stage side `S`, in meters.
@@ -1428,16 +1438,16 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     color: [0.9, 0.48, 0.17],
     reach: tree.height * 0.6,
   };
-  const stagePool: BakeLight = { at: [0, 3, 0], color: [0.3, 0.2, 0.12], reach: stageSide * 0.5 };
+  const stagePool: BakeLight = { at: [0, 3, 0], color: POOLS.stage, reach: stageSide * 0.6 };
   const lanternLights = posts.map((post): BakeLight => ({
     at: [post.x, post.top, post.z],
-    color: [0.6, 0.32, 0.1],
-    reach: 3.2,
+    color: POOLS.lamp,
+    reach: 3.4,
   }));
   const paperLights = luminarias.map((at): BakeLight => ({
     at: [at[0], at[1] + 0.15, at[2]],
-    color: [0.22, 0.12, 0.04],
-    reach: 0.9,
+    color: POOLS.paper,
+    reach: 1,
   }));
   const youngLights = young.map((pine): BakeLight => ({
     at: [pine.x, FLOOR_Y + pine.height * 0.4, pine.z],
