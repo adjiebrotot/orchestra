@@ -1521,8 +1521,9 @@ stay intact.
 - **Christmas town** (`TOWN`, `TOWN_COLORS` of `scene/christmas-town.ts`, `HOUSES` and
   `HOUSE_COLORS` of `scene/christmas-town-houses.ts`, `ROOFS` of `scene/christmas-town-roofs.ts`,
   `FACADE` of `scene/christmas-town-facade.ts`, `BUILDINGS` of
-  `scene/christmas-town-buildings.ts`, `LAND`, `FOREST`, and `FAR_COTTAGES` of
-  `scene/christmas-town-land.ts`). The square of an old Nordic town on a winter evening, with
+  `scene/christmas-town-buildings.ts`, `LAND` and `FAR_COTTAGES` of
+  `scene/christmas-town-land.ts`, `FOREST` of `scene/christmas-town-forest.ts`, `FAR_LAND` of
+  `scene/christmas-town-far.ts`). The square of an old Nordic town on a winter evening, with
   a Christmas market, surrounds the stage. Cottages of one floor line the two sides and the back,
   as in a winter village of a fairy tale, a medieval church rises behind the square, and a great lit Christmas tree with
   ornaments, gifts, and a star stands close behind the stage. Wooden market stalls with warm light
@@ -1576,12 +1577,22 @@ stay intact.
     of the snow and the drifts keep their baked color.
   - **Land.** The ground is flat under the square, its path, and the church (`Land.flats`), and
     soft hills rise around it (`landHeight()`, `LAND.hills`). A hill stays below a fixed slope from
-    the stage middle, so it stays below the lowest camera of Free mode. A forest of pines with
-    snow stands on the hills in groves (`FOREST`). Far cottages with lit windows and smoke stand
-    between the pines, each on a level place (`FAR_COTTAGES`, `Land.pads`). The pines and the far
+    the stage middle, so it stays below the lowest camera of Free mode. A part of the height of a
+    hill comes from crests, which give it a ridge line. The bake of the light reads steeper slopes
+    than the hill has (`LAND.hills.relief`), so each hill has a clear light side toward the moon.
+    Far cottages with lit windows and smoke stand on the hills, each on a level place
+    (`FAR_COTTAGES`, `Land.pads`). The ground has fine rings near the stage (`LAND.rings`),
+    because the pools of the lamps lie there.
+  - **Forest.** Pines stand on the hills in clumps, with open snow between the clumps and a few
+    pines alone (`plantForest()`, `FOREST.clump`). A clump has tall pines in its middle and young
+    pines at its edge, because an even spread of pines of one size looked like dots on a grid.
+    There are three kinds of pine: a slim spruce, a wide fir, and a young pine (`FOREST.kinds`).
+    A pine has a dark trunk and tiers of branches. Each tier is a cone under white snow with a
+    skirt of green branch tips, so the snow lies on each tier and the outline is jagged. Each pine
+    has its own height, width, lean, and green. A pine takes more light of the moon than the bake
+    gives (`FOREST.moon`), so it has a light side and a blue side in shade. The pines and the far
     cottages are in the mesh of the buildings, so the cutaway drops each one between a far camera
-    and the stage. The ground has fine rings near the stage (`LAND.rings`), because the pools of
-    the lamps lie there.
+    and the stage.
   - **Snow.** The shader of the ground (`GROUND_FRAGMENT`) draws the cobblestones and the snow.
     The snow is whole past the square and on the hills. A patch of snow has a thickness: its edge
     toward the moon is light, and its other edge puts the stones in shade. The snow lies in soft
@@ -1590,11 +1601,24 @@ stay intact.
     night: the last glow of the sunset, stars in two sizes with a denser band of small stars, the
     moon with a halo, thin clouds low over the far land, and a faint aurora over the back of the
     town. The dome has few faces, because the shader reads the direction of each pixel.
-  - **Far plane.** The sky, the far mountains, a far line of pines, and the far snow fields below
-    the horizon draw at the far plane. All far pines have one tone, because a tone for each pine
-    gave upright stripes in a view from above. The camera keeps a far plane past the hills
-    (`TOWN_FAR` of `scene/venue.ts`). With the far plane of the hall, the parts past it had one
-    depth, and a far cottage showed its back walls through its front.
+  - **Far land.** Three ranges of mountains draw at the far plane, from the farthest
+    (`FAR_LAND.ranges`): far peaks with snow caps over rock, a middle range of lower peaks, and a
+    near ridge with forest and small pines on its outline. A spur runs from each peak toward the
+    town, and each ridge from a peak to a saddle has a shoulder. Thus the outline is jagged, and
+    each peak has a slope to each side of its spur. A light from the side of the moon
+    (`FAR_LAND.light`) gives one side light and leaves the other in blue shade. With the direction
+    of the moon of the sky, both sides were in shade. A snow line at one height cuts each slope
+    into snow and rock, and the feet of each range go into the blue mist (`FAR_LAND.mist`). A
+    nearer range hides the feet of a farther range, because the triangles draw in their order
+    with no depth test. A far line of pines stands on the horizon, with far snow fields below it.
+    All far pines have one tone, because a tone for each pine gave upright stripes in a view from
+    above.
+  - **Far plane.** The camera keeps a far plane past the hills (`TOWN_FAR` of `scene/venue.ts`).
+    With the far plane of the hall, the parts past it had one depth, and a far cottage showed its
+    back walls through its front. The mist of the town is thin and has a color near the sky at the
+    horizon (`TOWN_LOOK`), because the haze of the post effects reads the far plane for each part
+    of the venue above the floor. A dense mist hid the mountains and put a dark band on the
+    horizon.
   - **Light.** The light of the venue is a bake in the vertex colors: the twilight sky, the moon,
     and a pool of warm light at each lamp, window, stall, paper lantern, and at the tree and the
     stage, with a squared falloff, so that the tails of the lights do not add up to a gray light.
