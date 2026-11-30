@@ -6,7 +6,8 @@ import { normalOf } from './christmas-town-mesh.ts';
 
 /**
  * The mesh helpers of the sunny island (design 4.5, venues): flat triangles with the baked light of
- * the sun and the sky in their vertex colors, the sway of the wind, and the anchor of the cutaway.
+ * the sun and the sky in their vertex colors, the sway of the wind, the anchor of the cutaway, the
+ * kinds of surface with the outlines of the leaves, and the shadow kinds of the shadow map.
  */
 
 /**
