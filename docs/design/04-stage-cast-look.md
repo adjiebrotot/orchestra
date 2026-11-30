@@ -1698,8 +1698,10 @@ stay intact.
     walnut stage of the hall, so its wood is pale, weathered, and matte, with no clear layer. The
     top is one face, and the surface draws its boards: each board has its own tone between honey
     and gray brown, with silver streaks, a grain, knots, nail heads at its ends, and dark gaps.
-    Damp patches are darker, with a little sheen. Powder snow lies at the rim, in the corners, and
-    in the gaps near the rim, and the middle, where the players sit, is clear. The edge is a skirt
+    Damp patches are darker, with a little sheen. This detail is faint (`TIMBER.calm`), so the top
+    is a calm warm surface under the players. Boards with strong tones and dark gaps were a busy
+    pattern that drew the eye from the players. Powder snow lies at the rim and in the corners
+    in soft drifts, and the middle, where the players sit, is clear. The edge is a skirt
     of upright boards under a fascia board, with a post at each corner of the outline and a dark
     gap under the skirt. The podium takes the color of the boards, and the conductor stand keeps
     its colors. Snow lies against the foot of the skirt (`BANKS` of

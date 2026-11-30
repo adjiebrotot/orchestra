@@ -27,6 +27,23 @@ export const TIMBER = {
   post: [0.11, 0.035],
   /** The height of the dark gap between the ground and the foot of the skirt. */
   under: 0.06,
+  /**
+   * The strength of the fine detail of the boards, so that the top is a calm warm surface under
+   * the players at the distance of the default view. `honey` is the least share of the honey tone
+   * of a board and the share that its age adds. `tone` is the range of the tones of the boards,
+   * `silver` the share of the silver streaks, `grain` the depth of the grain, `marks` the factor
+   * of the knots and the nail heads, `damp` the shade of a damp patch, and `gap` the shade of a
+   * gap between two boards.
+   */
+  calm: {
+    honey: [0.5, 0.4],
+    tone: 0.2,
+    silver: 0.14,
+    grain: 0.16,
+    marks: 0.45,
+    damp: 0.16,
+    gap: 0.6,
+  },
   /** The roughness of the dry boards, of a damp patch, and of the snow. */
   roughness: { dry: 0.9, damp: 0.62, snow: 0.96 },
   /** The factor of the direct gloss of the lights on the boards: weathered wood has no sheen. */
@@ -51,7 +68,7 @@ export const TIMBER_COLORS = {
   /** The dark gap under the skirt. */
   under: [0.006, 0.005, 0.005],
   /** The powder snow on the boards. */
-  snow: [0.5, 0.57, 0.72],
+  snow: [0.64, 0.62, 0.64],
 } as const satisfies Record<string, Rgb>;
 
 /**
@@ -165,33 +182,32 @@ float timberGap = max(boardLine(timberSide, ${TIMBER.gap.toFixed(4)}), boardLine
 // took its color.
 float timberTone = boardHash(timberBoard);
 float timberAge = boardHash(timberBoard + 17.0);
-vec3 timberWood = mix(${glslVector(TIMBER_COLORS.weathered)}, ${glslVector(TIMBER_COLORS.honey)}, smoothstep(0.25, 0.9, timberAge));
+vec3 timberWood = mix(${glslVector(TIMBER_COLORS.weathered)}, ${glslVector(TIMBER_COLORS.honey)}, ${TIMBER.calm.honey[0].toFixed(2)} + ${TIMBER.calm.honey[1].toFixed(2)} * timberAge);
 vec3 timberGrainAt = vec3(timberPlace.x + timberTone * 37.0, 0.0, timberPlace.y + timberAge * 0.41);
 float timberGrain = woodGrain(timberGrainAt);
 float timberWeather = woodNoise(vec2(timberPlace.x * 0.9 + timberTone * 9.0, timberPlace.y * 5.0)) * 0.6 + woodNoise(timberPlace * 2.3 + 4.0) * 0.4;
-timberWood = mix(timberWood, ${glslVector(TIMBER_COLORS.silver)}, 0.42 * smoothstep(0.5, 0.82, timberWeather));
-timberWood *= (0.74 + 0.52 * timberTone) * (1.0 + 0.34 * timberGrain);
+timberWood = mix(timberWood, ${glslVector(TIMBER_COLORS.silver)}, ${TIMBER.calm.silver.toFixed(2)} * smoothstep(0.5, 0.82, timberWeather));
+timberWood *= (1.0 + ${TIMBER.calm.tone.toFixed(2)} * (timberTone - 0.5)) * (1.0 + ${TIMBER.calm.grain.toFixed(2)} * timberGrain);
 // A knot in some boards: a dark oval, with the grain dark around it.
 vec2 timberKnotAt = vec2((fract(timberAlong) - 0.2 - 0.6 * boardHash(timberBoard + 5.0)) * timberLength, (timberAcross - 0.3 - 0.4 * boardHash(timberBoard + 7.0)) * ${TIMBER.board.toFixed(3)} * 1.6);
 float timberKnot = boardDot(length(timberKnotAt), 0.021) * step(0.5, boardHash(timberBoard + 11.0));
-timberWood *= 1.0 - 0.62 * timberKnot - 0.22 * (1.0 - smoothstep(0.021, 0.07, length(timberKnotAt))) * step(0.5, boardHash(timberBoard + 11.0));
+timberWood *= 1.0 - ${TIMBER.calm.marks.toFixed(2)} * (0.62 * timberKnot + 0.22 * (1.0 - smoothstep(0.021, 0.07, length(timberKnotAt))) * step(0.5, boardHash(timberBoard + 11.0)));
 // Two nail heads at each end of a board.
 float timberNail = boardDot(length(vec2(timberEnd - 0.035, (abs(timberAcross - 0.5) - 0.27) * ${TIMBER.board.toFixed(3)})), 0.006);
-timberWood *= 1.0 - 0.8 * timberNail;
+timberWood *= 1.0 - ${TIMBER.calm.marks.toFixed(2)} * 0.8 * timberNail;
 // A damp patch, where the snow melted: darker, with a little sheen.
 float timberDamp = smoothstep(0.56, 0.72, woodNoise(timberPlace * 0.42 + 13.0) * 0.7 + woodNoise(timberPlace * 1.7 + 2.0) * 0.3);
-timberWood *= 1.0 - 0.45 * timberDamp;
-timberWood *= 1.0 - 0.85 * timberGap;
-// The powder snow: swept to the rim and into the corners, in thin lines in the gaps near the
-// rim, and none in the middle, where the players sit.
-float timberDrift = woodNoise(timberPlace * 1.6 + 8.0) * 0.6 + woodOctave(timberPlace * 6.0) * 0.4;
+timberWood *= 1.0 - ${TIMBER.calm.damp.toFixed(2)} * timberDamp;
+timberWood *= 1.0 - ${TIMBER.calm.gap.toFixed(2)} * timberGap;
+// The powder snow: swept to the rim and into the corners in soft drifts, in thin faint lines in
+// the gaps near the rim, and none in the middle, where the players sit.
+float timberDrift = woodNoise(timberPlace * 1.6 + 8.0) * 0.88 + woodOctave(timberPlace * 6.0) * 0.12;
 float timberCorner = 1.0 - smoothstep(0.0, 1.3, (2.0 * uHalfSide - uCornerCut - abs(timberPlace.x) - abs(timberPlace.y)) * 0.70710678);
 float timberRim = 1.0 - smoothstep(0.0, 0.34, timberEdge);
 float timberLong = woodNoise(timberPlace * 0.55 + 31.0);
-float timberSnow = smoothstep(0.55, 0.72, timberDrift * 0.45 + 0.62 * timberRim * (0.35 + 1.1 * timberLong) + 0.6 * timberCorner * timberCorner);
+float timberSnow = smoothstep(0.5, 0.8, timberDrift * 0.3 + 0.7 * timberRim * (0.45 + 0.9 * timberLong) + 0.6 * timberCorner * timberCorner);
 float timberOuter = smoothstep(0.55, 0.95, max(abs(timberPlace.x), abs(timberPlace.y)) / uHalfSide);
-timberSnow = max(timberSnow, boardLine(timberSide, 0.006) * timberOuter * smoothstep(0.35, 0.6, timberDrift));
-timberSnow = max(timberSnow, 0.5 * timberOuter * smoothstep(0.66, 0.8, timberDrift)) * timberTop;
+timberSnow = max(timberSnow, 0.4 * boardLine(timberSide, 0.006) * timberOuter * smoothstep(0.35, 0.6, timberDrift)) * timberTop;
 vec3 timberBoards = mix(timberWood, ${glslVector(TIMBER_COLORS.snow)}, timberSnow);
 
 // The frame: upright boards on each upright face below the fascia, each with its own tone and an
