@@ -27,7 +27,7 @@ import {
 } from './christmas-town-buildings.ts';
 import type { Church, Stall } from './christmas-town-buildings.ts';
 import { facadeOf, onFacade } from './christmas-town-facade.ts';
-import type { Facade } from './christmas-town-facade.ts';
+import type { Box, Facade } from './christmas-town-facade.ts';
 import { addHouse, houseLights, planRow } from './christmas-town-houses.ts';
 import type { RowPlan } from './christmas-town-houses.ts';
 import {
@@ -48,6 +48,14 @@ import {
 import type { Flat, Land } from './christmas-town-land.ts';
 import { MOON, Triangles, addBall, addBox, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
+import {
+  SHADE,
+  SHADE_FRAGMENT,
+  roundShade,
+  shadeGeometry,
+  shadeVertex,
+} from './christmas-town-shade.ts';
+import type { Shade } from './christmas-town-shade.ts';
 import { FAR_VERTEX, SKY_FRAGMENT, skyGeometry } from './christmas-town-sky.ts';
 import type { QualityTier } from './quality.ts';
 
@@ -1514,8 +1522,37 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     const middle = onFacade(facade, width / 2, 0, -depth / 2);
     anchorAt(middle[0], middle[2], Math.hypot(width, depth) / 2, add);
   };
+  // The contact shade of each part on the ground. The shade of a building leaves the view with it.
+  const shades: Shade[] = [
+    { at: [0, FLOOR_Y, 0], half: [half, half], turn: 0, reach: 0.75, strength: 0.5, anchor: null },
+    roundShade([tree.x, FLOOR_Y, tree.z], treeReach * 1.05, 0.6),
+    ...posts.map((post) => roundShade([post.x, FLOOR_Y, post.z], 0.45, 0.45)),
+    ...young.map((pine) => roundShade([pine.x, FLOOR_Y, pine.z], pine.height * 0.42, 0.5)),
+  ];
+  const boxShade = (facade: Facade, box: Box, radius: number, reach: number): void => {
+    const [left, rear, right, near] = box;
+    const middle = onFacade(facade, (left + right) / 2, 0, (rear + near) / 2);
+    const main = onFacade(facade, radius, 0, -radius);
+    shades.push({
+      at: middle,
+      half: [(right - left) / 2, (near - rear) / 2],
+      turn: Math.atan2(facade.along[2], facade.along[0]),
+      reach,
+      strength: 0.5,
+      anchor: [main[0], main[2], radius * Math.SQRT2],
+    });
+  };
   const chimneys: Vec3[] = [];
   for (const house of houses) {
+    const middle = onFacade(house.facade, house.width / 2, 0, -house.depth / 2);
+    shades.push({
+      at: middle,
+      half: [house.width / 2, house.depth / 2],
+      turn: Math.atan2(house.facade.along[2], house.facade.along[0]),
+      reach: 1.1,
+      strength: 0.5,
+      anchor: [middle[0], middle[2], Math.hypot(house.width, house.depth) / 2],
+    });
     anchor(house.facade, house.width, house.depth, () => {
       const top = addHouse(buildingList, world, house, bulbs);
       // Smoke rises from some of the chimneys: a fire burns in those houses.
@@ -1527,10 +1564,31 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   anchor(church.facade, church.tower, church.tower, () =>
     addChurch(buildingList, world, church, bulbs),
   );
+  const nave = BUILDINGS.church.nave;
+  boxShade(church.facade, [0, -tower, tower, 0], tower / 2, 1.3);
+  boxShade(
+    church.facade,
+    [
+      (tower * (1 - nave.width)) / 2,
+      -tower * (1 + nave.length),
+      (tower * (1 + nave.width)) / 2,
+      -tower,
+    ],
+    tower / 2,
+    1.3,
+  );
   for (const stall of stalls) {
-    anchor(stall.facade, BUILDINGS.stall.width, BUILDINGS.stall.depth, () =>
-      addStall(buildingList, world, stall, bulbs),
-    );
+    const { width: w, depth: d } = BUILDINGS.stall;
+    const middle = onFacade(stall.facade, w / 2, 0, -d / 2);
+    shades.push({
+      at: middle,
+      half: [w / 2, d / 2],
+      turn: Math.atan2(stall.facade.along[2], stall.facade.along[0]),
+      reach: 0.7,
+      strength: 0.5,
+      anchor: [middle[0], middle[2], Math.hypot(w, d) / 2],
+    });
+    anchor(stall.facade, w, d, () => addStall(buildingList, world, stall, bulbs));
   }
   // The far cottages and the forest leave the view as the buildings do, so that no pine stands
   // between a far camera and the stage. Smoke rises from each second far cottage.
@@ -1574,6 +1632,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     [1, 1.05],
   ] as const) {
     addSnowman(heroList, world, [sign * (half - 0.4), FLOOR_Y - 0.05, half + 1.7], size);
+    shades.push(roundShade([sign * (half - 0.4), FLOOR_Y, half + 1.7], size * 0.55, 0.5));
   }
   const hero = new Mesh(heroList.geometry(), bakedMaterial(NEAR_VERTEX, NEAR_FRAGMENT, false));
 
@@ -1613,10 +1672,30 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     new LineBasicMaterial({ color: 0x050506 }),
   );
 
+  const shadeMaterial = new ShaderMaterial({
+    vertexShader: shadeVertex(CUTAWAY),
+    fragmentShader: SHADE_FRAGMENT,
+    uniforms: {
+      uShade: { value: new Vector3(...SHADE.color) },
+      uCamera: { value: new Vector2(0, 100) },
+      uCutaway: { value: Math.cos(TOWN.cutaway) },
+    },
+    transparent: true,
+    depthWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: -1,
+    polygonOffsetUnits: -2,
+  });
+  shadeMaterial.allowOverride = false;
+  const shade = new Mesh(shadeGeometry(shades), shadeMaterial);
+  shade.name = 'ground-shade';
+  shade.renderOrder = -14;
+
   const group = new Group().add(
     sky,
     far,
     ground,
+    shade,
     buildings,
     hero,
     cable,
