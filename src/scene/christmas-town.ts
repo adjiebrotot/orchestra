@@ -200,17 +200,17 @@ export const TOWN_COLORS = {
   bark: [0.05, 0.03, 0.02],
   heroPine: [0.02, 0.075, 0.04],
   iron: [0.018, 0.018, 0.022],
-  lamp: [7, 3.8, 1.3],
+  lamp: [3.4, 1.7, 0.42],
   fairy: [4.4, 2.7, 1.05],
   star: [14, 9, 3.2],
 } as const;
 
 /** The colors of the pools of warm light that the bake puts on the snow, in linear values. */
 const POOLS = {
-  /** The bounce of the lit stage. */
-  stage: [0.95, 0.55, 0.25],
+  /** The bounce of the lit stage: amber, as the snow near the stage of `town-target.webp`. */
+  stage: [1.25, 0.62, 0.22],
   /** The glow of all the lights of the square: one wide pool around the stage. */
-  square: [0.42, 0.23, 0.09],
+  square: [0.55, 0.27, 0.095],
   /** The light of a lamp post. */
   lamp: [0.9, 0.48, 0.16],
 } as const satisfies Record<string, Rgb>;
@@ -1273,11 +1273,11 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   // The warm lights of the bake: the great tree, the stage, each lamp, each stall, each lit
   // window and door lamp, the church, and each far cottage.
   const treeGlow: BakeLight = {
-    at: [tree.x, tree.base + tree.height * 0.35, tree.z + 1.5],
-    color: [0.9, 0.48, 0.17],
-    reach: tree.height * 0.6,
+    at: [tree.x, tree.base + tree.height * 0.4, tree.z],
+    color: [1.0, 0.55, 0.2],
+    reach: tree.height * 0.95,
   };
-  const stagePool: BakeLight = { at: [0, 3, 0], color: POOLS.stage, reach: stageSide * 0.75 };
+  const stagePool: BakeLight = { at: [0, 3, 0], color: POOLS.stage, reach: stageSide * 0.9 };
   const squarePool: BakeLight = { at: [0, 5, 1], color: POOLS.square, reach: unit * 1.5 };
   const lanternLights = posts.map((post): BakeLight => ({
     at: [post.x, post.top, post.z],
@@ -1737,7 +1737,7 @@ function lanternGlows(posts: readonly Lantern[]): Bulb[] {
   return posts.map((post) => ({
     at: [post.x, post.top - TOWN.lanterns.glass, post.z],
     color: [5, 2.8, 1],
-    size: 1.1,
+    size: 1.7,
     phase: 0,
   }));
 }

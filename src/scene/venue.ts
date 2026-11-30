@@ -163,18 +163,19 @@ export const CHRISTMAS_LOOK = {
 } as const;
 
 /**
- * The look values of the Christmas town at a warm winter dusk (design 4.5): warm stage light and a
- * warm gold rim from the great tree behind the orchestra, a soft violet light from the sides and
- * the sky, and a thin violet mist that keeps the far mountains and the stars. The cold blue stays
- * in the far land alone, as a contrast to the warm square.
+ * The look values of the Christmas town at a warm winter dusk (design 4.5), as in
+ * `town-target.webp`: amber stage light and a warm gold rim from the great tree behind the
+ * orchestra, a soft violet light from the sides and the sky, and a violet mist that makes the far
+ * land a soft blue violet. The cold blue stays in the far land alone, as a contrast to the warm
+ * square.
  */
 export const TOWN_LOOK = {
   /** The deep blue violet behind the town, in sRGB. */
   clearColor: '#0b0a1e',
-  /** The key spotlight: warm light on the animals and the stage. */
-  keyColor: '#ffcf9a',
+  /** The key spotlight: amber light on the animals and the stage. */
+  keyColor: '#ffb86e',
   /** The illuminance of the key light at its aim point, in lux. */
-  keyIlluminance: 5.6,
+  keyIlluminance: 6,
   /** The cross lights: the soft violet light of the dusk sky from the two sides. */
   sideColor: '#c9c2f0',
   /** The illuminance of each side light, in lux. */
@@ -185,26 +186,29 @@ export const TOWN_LOOK = {
   rimColor: '#ffc684',
   /** The illuminance of each rim light, in lux. */
   rimIlluminance: 6.2,
-  /** The fill: the blue violet dusk sky above. */
-  fillSky: '#34326e',
+  /** The fill: the violet dusk sky above. */
+  fillSky: '#3a3060',
   /** The warm bounce from the lit stage and the snow below. */
-  fillGround: '#4a3324',
-  /** The intensity of the fill hemisphere light. */
-  fillIntensity: 3.5,
+  fillGround: '#5a3a22',
+  /**
+   * The intensity of the fill hemisphere light. A stronger fill of the sky made the amber light of
+   * the stage gray.
+   */
+  fillIntensity: 2.6,
   /** The warm color of the soft overhead glow cone. */
   beamColor: '#ffe0b0',
   /** The strength of the visible overhead beam relative to the concert hall. */
   beamScale: 0.12,
   /**
-   * The color of the violet mist, in linear values: near the color of the sky at the horizon, so
-   * that the far hills and the feet of the mountains fade into the sky.
+   * The color of the violet mist, in linear values: lighter than the sky at the horizon, so that
+   * the far forest and the far hills are a soft blue violet behind the warm square.
    */
-  hazeColor: [0.03, 0.027, 0.062] as const,
+  hazeColor: [0.085, 0.075, 0.17] as const,
   /**
    * The mist density, for each meter of distance. The far plane of the town is far
-   * ({@link TOWN_FAR}), so a larger density hid the far land in the mist.
+   * ({@link TOWN_FAR}), so a much larger density hid the far land in the mist.
    */
-  hazeDensity: 0.0035,
+  hazeDensity: 0.008,
   /** The forward scatter of the mist. */
   hazeForward: 0.4,
   /** The share of the mist that fades upward, so that the stars stay clear. */

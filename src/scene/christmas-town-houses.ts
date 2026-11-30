@@ -92,9 +92,12 @@ export const HOUSES = {
   setback: [-0.3, 0.12],
   /** The largest turn of a cottage out of its line. */
   turn: 2.5 * DEG,
-  /** The share of the lit windows of the walls, and of the windows of the gables and the dormers. */
-  litShare: 0.65,
-  gableLitShare: 0.5,
+  /**
+   * The share of the lit windows of the walls, and of the windows of the gables and the dormers.
+   * Each window of the two cottages behind the tree is lit, as in `town-target.webp`.
+   */
+  litShare: 1,
+  gableLitShare: 1,
   /** The height of the middle of a wall lantern beside a door. */
   lantern: 1.85,
   /** The round-topped doors: the width of the opening, and the height of the spring of its top. */
