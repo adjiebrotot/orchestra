@@ -2,9 +2,6 @@ import { BufferAttribute, BufferGeometry } from 'three';
 
 import { STAGE_CORNER_CUT, STAGE_THICKNESS } from '../models/stage.ts';
 import { smoothstep } from '../math.ts';
-import { randomOf } from './christmas-town-mesh.ts';
-import { SUN_DIRECTION, sunShare } from './island-mesh.ts';
-import type { IslandBake } from './island-mesh.ts';
 
 /**
  * The land and the sea of the sunny island (design 4.5, venues): the plan of the shore, the height
@@ -33,7 +30,15 @@ export const ISLAND_LAND = {
    */
   spit: { x: 0.35, z: 0.1, width: 0.2 },
   /** The number of rays from the middle of the island, for the ground and the sea. */
-  rays: 180,
+  rays: 150,
+  /**
+   * The beach: the height of its top above the floor of the stage, the length over which it
+   * rises, and the two lengths that make its foot at the water nearly flat, in meters. On the
+   * flat foot, the water runs far up the sand and back.
+   */
+  beach: { top: 0.08, run: 2.1, flat: [0.4, 1.6] },
+  /** The slope of the sand under the water, and its largest depth, in meters. */
+  seabed: { slope: 0.32, depth: 3.5 },
   /** The radius of the sea from the shore, in meters: it reaches the horizon. */
   seaReach: 2400,
 } as const;
@@ -197,6 +202,20 @@ export function stageDistance(half: number, x: number, z: number): number {
 }
 
 /**
+ * Gives the height of the beach above the still water at a distance from the shore: a nearly flat
+ * foot at the water, then a rise that levels out at the top of the beach. `SHORE_GLSL` of
+ * `scene/island-shaders.ts` holds the same rule for the foam of the sea.
+ *
+ * @param inland The distance from the shore, in meters.
+ * @returns The height as a part of the height of the top of the beach, from 0 to 1.
+ */
+export function beachRise(inland: number): number {
+  const { run, flat } = ISLAND_LAND.beach;
+  const reach = (inland * (inland + flat[0])) / (inland + flat[1]);
+  return 1 - Math.exp(-reach / run);
+}
+
+/**
  * Gives the noise of the dunes: a soft value from -1 to 1 that changes over a few meters.
  *
  * @param x The x of the point.
@@ -210,12 +229,6 @@ function duneNoise(x: number, z: number): number {
     0.15 * Math.sin(x * 1.37 + z * 1.11)
   );
 }
-
-/** The run of a shadow on the ground for each meter of height of its caster, in x and z. */
-const SHADOW_RUN = [
-  -SUN_DIRECTION[0] / SUN_DIRECTION[1],
-  -SUN_DIRECTION[2] / SUN_DIRECTION[1],
-] as const;
 
 /** The kind of the ground at a point: its height, its distance inland, and its cover. */
 export interface GroundAt {
@@ -240,11 +253,12 @@ export interface GroundAt {
  */
 export function groundAt(plan: Omit<IslandPlan, 'shore'>, x: number, z: number): GroundAt {
   const inland = -shoreDistance(plan, x, z);
-  const rise = plan.floor + 0.08 - plan.water;
+  const { beach, seabed } = ISLAND_LAND;
+  const rise = plan.floor + beach.top - plan.water;
   let y =
     inland >= 0
-      ? plan.water + rise * (1 - Math.exp(-inland / 2.1))
-      : plan.water - Math.min(3.5, 0.32 * -inland);
+      ? plan.water + rise * beachRise(inland)
+      : plan.water - Math.min(seabed.depth, seabed.slope * -inland);
   const noise = duneNoise(x, z);
   const dunes = smoothstepBetween(6, 18, inland);
   y += dunes * (0.55 + 0.45 * noise) * 1.1;
@@ -252,7 +266,9 @@ export function groundAt(plan: Omit<IslandPlan, 'shore'>, x: number, z: number):
   const near = smoothstepBetween(0.35, 3.2, stageDistance(plan.half, x, z));
   y = plan.floor + (y - plan.floor) * near;
   const clear = stageDistance(plan.half, x, z) - plan.unit * 0.75;
-  const grass = smoothstepBetween(5, 9, Math.min(inland, clear * 2) + noise * 3);
+  // A wide path of sand stays open in front of the stage, along the boardwalk.
+  const path = Math.abs(x) - 2.2 - 0.1 * Math.max(0, z - plan.half);
+  const grass = smoothstepBetween(5, 9, Math.min(inland, clear * 2, path * 2 + 5) + noise * 3);
   const [px, pz, pr] = plan.point;
   const rock = 1 - smoothstepBetween(pr * 0.45, pr * 1.05, Math.hypot(x - px, z - pz));
   // The rocky point rises a little above the beach.
@@ -288,39 +304,31 @@ function rayPoint(plan: IslandPlan, ray: number, r: number): [number, number] {
 /**
  * Builds the ground of the island: rings at the same distances on each ray from its middle, so
  * that no face shears between two rays with shores at other distances. A ray ends a few meters
- * past its shore, under the water. Each vertex holds the share of the sun that reaches it
- * (`color.r`), the soft shade at the foot of the stage (`color.g`), a tone (`color.b`), and the
- * attribute `land`: its distance inland, its grass, and its rock. The shader gives the sand, the
- * grass, the rock, and the light of each face.
+ * past its shore, under the water. Each vertex holds the attribute `land`: its distance inland,
+ * its grass, and its rock. The shader gives the sand, the grass, the rock, the light of each
+ * face, and the shadows of the shadow map.
  *
  * @param plan The plan.
- * @param bake The shadow casters of the bake.
  * @returns The geometry, with an index.
  */
-export function groundGeometry(plan: IslandPlan, bake: IslandBake): BufferGeometry {
+export function groundGeometry(plan: IslandPlan): BufferGeometry {
   const rays = plan.shore.length;
   const reach = Math.max(...plan.shore) + 7;
-  // The rings: 0.8 m apart up to the far shore of the beach behind the stage, then wider.
+  // The rings: wide apart near the middle, where the dunes are soft, 0.9 m apart from the stage to
+  // the far shore of the beach behind it, then wider.
+  const near = plan.center[1] - plan.half - plan.unit * 0.4;
+  const far = plan.center[1] + plan.half + plan.unit * 1.2;
   const rings: number[] = [];
-  for (let r = 0.6; r < reach; r += r < plan.center[1] + plan.half + plan.unit * 1.2 ? 0.8 : 1.6) {
+  for (let r = 2; r < reach; r += r < near ? 2 : r < far ? 0.9 : 1.8) {
     rings.push(r);
   }
   rings.push(reach);
   const positions: number[] = [];
-  const colors: number[] = [];
   const lands: number[] = [];
   const index: number[] = [];
-  const random = randomOf(77);
   const push = (x: number, z: number): void => {
     const ground = groundAt(plan, x, z);
     positions.push(x, ground.y, z);
-    const share = sunShare(bake, [x, ground.y, z]);
-    // A soft shade at the foot of the stage, and its shadow away from the sun.
-    const foot = stageDistance(plan.half, x, z);
-    const shadow = stageDistance(plan.half, x - SHADOW_RUN[0] * 0.4, z - SHADOW_RUN[1] * 0.4);
-    const contact = 0.55 + 0.45 * smoothstepBetween(0, 0.9, foot);
-    const cast = shadow < 0 && foot > 0 ? 0.35 : 1;
-    colors.push(share * cast, contact, 0.9 + 0.2 * random());
     lands.push(ground.inland, ground.grass, ground.rock);
   };
   for (let k = 0; k < rays; k++) {
@@ -355,7 +363,6 @@ export function groundGeometry(plan: IslandPlan, bake: IslandBake): BufferGeomet
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
-  geometry.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
   geometry.setAttribute('land', new BufferAttribute(new Float32Array(lands), 3));
   geometry.setIndex(index);
   return geometry;

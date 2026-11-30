@@ -1,18 +1,33 @@
-import { BackSide, BufferAttribute, DoubleSide, Group, Mesh, ShaderMaterial, Vector2 } from 'three';
-import type { BufferGeometry, Vector3 } from 'three';
+import {
+  BackSide,
+  BufferAttribute,
+  DoubleSide,
+  Group,
+  Mesh,
+  ShaderMaterial,
+  Vector2,
+  Vector4,
+} from 'three';
+import type { BufferGeometry, DataTexture, Vector3 } from 'three';
 
+import { STAGE_CORNER_CUT } from '../models/stage.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { randomOf } from './christmas-town-mesh.ts';
 import {
   addBoardwalk,
   addCanoe,
+  addDinghy,
+  addDriftwood,
   addHut,
   addLighthouse,
+  addLounger,
+  addParasol,
   addPier,
   addRock,
   addSailboat,
   addStarfish,
   addSurfboard,
+  BUILDING_COLORS,
   hutCasters,
   ISLAND_BUILDINGS,
   lighthouseCasters,
@@ -21,15 +36,25 @@ import type { PierPlan } from './island-buildings.ts';
 import {
   groundAt,
   groundGeometry,
+  ISLAND_LAND,
   planIsland,
   seaGeometry,
   shoreDistance,
   stageDistance,
 } from './island-land.ts';
 import type { IslandPlan } from './island-land.ts';
-import { IslandFaces, NO_CUT } from './island-mesh.ts';
+import { IslandFaces, NO_CUT, addBall, addBand, addCap } from './island-mesh.ts';
 import type { Anchor, Caster, IslandBake } from './island-mesh.ts';
-import { addBanana, addBush, addGrass, addPalm, palmCasters, trunkAt } from './island-plants.ts';
+import {
+  addBanana,
+  addBush,
+  addFern,
+  addGrass,
+  addPalm,
+  PLANT_COLORS,
+  palmCasters,
+  trunkAt,
+} from './island-plants.ts';
 import type { Palm } from './island-plants.ts';
 import {
   FAR_FRAGMENT,
@@ -45,6 +70,8 @@ import {
   SEA_VERTEX,
   SKY_FRAGMENT,
 } from './island-shaders.ts';
+import { bakeShadowMap } from './island-shadow.ts';
+import type { ShadowFrame } from './island-shadow.ts';
 import { cloudGeometry, farIslandGeometry, gullGeometry, skyGeometry } from './island-sky.ts';
 
 /**
@@ -70,7 +97,7 @@ export const ISLAND = {
    * The boardwalk from the front edge of the stage toward the grove: its width, and its length
    * as a part of `u`.
    */
-  boardwalk: { width: 1.5, length: 0.95 },
+  boardwalk: { width: 1.5, length: 1.9 },
   /** The pier: its length into the lagoon before it turns, and its length after the turn, as parts of `u`. */
   pier: { out: 1.55, along: 1.4 },
 } as const;
@@ -286,25 +313,17 @@ export function createSunnyIsland(stageSide: number): Group {
   const cloudMaterial = islandMaterial(FAR_VERTEX, FAR_FRAGMENT, true);
   cloudMaterial.uniforms['uDrift'] = { value: ISLAND.cloudDrift };
   cloudMaterial.uniforms['uHaze'] = { value: 0.5 };
+  cloudMaterial.uniforms['uMist'] = { value: 0.012 };
   const clouds = part(cloudGeometry(), cloudMaterial, 'clouds', -25);
   clouds.frustumCulled = false;
   clouds.userData['captureHidden'] = true;
   const farMaterial = islandMaterial(FAR_VERTEX, FAR_FRAGMENT, true);
   farMaterial.uniforms['uDrift'] = { value: 0 };
   farMaterial.uniforms['uHaze'] = { value: 0.3 };
+  farMaterial.uniforms['uMist'] = { value: 0.009 };
   const farIslands = part(farIslandGeometry(), farMaterial, 'far-islands', -22);
   farIslands.frustumCulled = false;
   farIslands.userData['captureHidden'] = true;
-
-  const groundMaterial = islandMaterial(GROUND_VERTEX, GROUND_FRAGMENT);
-  groundMaterial.uniforms['uWater'] = { value: water };
-  const ground = part(groundGeometry(plan, bake), groundMaterial, 'ground', -17);
-  const sea = part(
-    seaGeometry(plan),
-    islandMaterial(SEA_VERTEX, SEA_FRAGMENT, false, false),
-    'sea',
-    -16,
-  );
 
   const near = new IslandFaces();
   for (const palm of palms) {
@@ -324,9 +343,7 @@ export function createSunnyIsland(stageSide: number): Group {
   near.anchor = NO_CUT;
   near.bake = bake;
   addPlantings(near, plan, palms);
-  addBeachProps(near, plan);
-  const nearMesh = part(near.geometry(), nearMaterial(), 'island-parts', -10);
-
+  addBeachProps(near, plan, palms);
   const boats = new IslandFaces();
   const pivots: number[] = [];
   const sail = (x: number, z: number, turn: number, size: number, phase: number): void => {
@@ -338,11 +355,39 @@ export function createSunnyIsland(stageSide: number): Group {
   };
   sail(-unit * 0.45, -unit * 6, 1.3, 5.2, 0.1);
   sail(unit * 3.4, -unit * 11, -1.9, 6, 0.6);
+  // A rowing boat on the lagoon beside the first part of the pier.
+  const [start, bend] = [pier.path[0]!, pier.path[1]!];
+  const dinghy: Vec3 = [
+    start[0] + (bend[0] - start[0]) * 0.62 - 2.1,
+    water,
+    start[1] + (bend[1] - start[1]) * 0.62 - 0.4,
+  ];
+  const first = boats.positions.length / 3;
+  addDinghy(boats, dinghy, 0.5);
+  for (let k = first; k < boats.positions.length / 3; k++) {
+    pivots.push(...dinghy, 0.35);
+  }
   const boatGeometry = boats.geometry();
   boatGeometry.setAttribute('pivot', new BufferAttribute(new Float32Array(pivots), 4));
   const boatMaterial = islandMaterial(FLOAT_VERTEX, FLAT_FRAGMENT);
   boatMaterial.side = DoubleSide;
   const boatMesh = part(boatGeometry, boatMaterial, 'boats', -13);
+
+  // The shadow map takes the shadows of the near parts, of the boats, and of the stage. The ground, the sea, and
+  // the planks read it.
+  const frame = shadowFrame(plan, pier);
+  const shadows: ShadowUniforms = {
+    uShadow: { value: bakeShadowMap(frame, [near, boats, stageFaces(plan)]) },
+    uShadowFrame: { value: new Vector4(frame.x, frame.z, 1 / frame.span, frame.y) },
+    uWater: { value: water },
+  };
+  const groundMaterial = islandMaterial(GROUND_VERTEX, GROUND_FRAGMENT, false, false);
+  Object.assign(groundMaterial.uniforms, shadows);
+  const ground = part(groundGeometry(plan), groundMaterial, 'ground', -17);
+  const seaMaterial = islandMaterial(SEA_VERTEX, SEA_FRAGMENT, false, false);
+  Object.assign(seaMaterial.uniforms, shadows);
+  const sea = part(seaGeometry(plan), seaMaterial, 'sea', -16);
+  const nearMesh = part(near.geometry(), nearMaterial(shadows), 'island-parts', -10);
 
   const gullMaterial = islandMaterial(GULL_VERTEX, FLAT_FRAGMENT);
   gullMaterial.side = DoubleSide;
@@ -353,23 +398,105 @@ export function createSunnyIsland(stageSide: number): Group {
   return new Group().add(sky, clouds, ground, sea, farIslands, boatMesh, nearMesh, gulls);
 }
 
+/** The uniforms of the shadow map and of the height of the water, which three materials share. */
+interface ShadowUniforms {
+  /** The shadow map. */
+  readonly uShadow: { value: DataTexture };
+  /** The least x and z of the map, one divided by its side, and the height of its plane. */
+  readonly uShadowFrame: { value: Vector4 };
+  /** The height of the still water. */
+  readonly uWater: { value: number };
+}
+
 /**
- * Makes the material of the near parts: the sway of the wind, the cutaway, and a darker back of
- * each leaf and sail.
+ * Gives the square of the shadow map: it holds the island, the point, and the pier with its huts,
+ * with a margin for the length of the shadows.
  *
+ * @param plan The plan of the land.
+ * @param pier The plan of the pier.
+ * @returns The square, with its plane at the foot of the stage.
+ */
+function shadowFrame(plan: IslandPlan, pier: PierPlan): ShadowFrame {
+  const [cx, cz] = plan.center;
+  const [a, b] = plan.radii;
+  const [px, pz, pr] = plan.point;
+  const reach = ISLAND_BUILDINGS.hut.side + 6;
+  const xs = [cx - a - 3, cx + a + 3, px - pr - 4, ...pier.huts.map((hut) => hut[0] + reach)];
+  const zs = [cz + b + 2, pz - pr - 6, ...pier.huts.map((hut) => hut[1] - reach)];
+  const x0 = Math.min(...xs);
+  const z0 = Math.min(...zs);
+  const span = Math.max(Math.max(...xs) - x0, Math.max(...zs) - z0);
+  return { x: x0, z: z0, span, y: plan.floor };
+}
+
+/**
+ * Makes the faces of the stage for the shadow map: the outline of its top with the cut corners,
+ * and its sides down to the ground.
+ *
+ * @param plan The plan of the land.
+ * @returns The faces. They cast a shadow, and no mesh shows them.
+ */
+function stageFaces(plan: IslandPlan): IslandFaces {
+  const { half, floor } = plan;
+  const cut = STAGE_CORNER_CUT * 2 * half;
+  const outline: readonly (readonly [number, number])[] = [
+    [half - cut, half],
+    [half, half - cut],
+    [half, cut - half],
+    [half - cut, -half],
+    [cut - half, -half],
+    [-half, cut - half],
+    [-half, half - cut],
+    [cut - half, half],
+  ];
+  const list = new IslandFaces();
+  const top = outline.map(([x, z]): Vec3 => [x, 0, z]);
+  addBand(
+    list,
+    outline.map(([x, z]): Vec3 => [x, floor, z]),
+    top,
+    [1, 1, 1],
+  );
+  addCap(list, top, [0, 0, 0], [1, 1, 1]);
+  return list;
+}
+
+/**
+ * Makes the material of the near parts: the sway of the wind, the cutaway, the patterns of the
+ * surfaces, and the leaves that the shader cuts from their strips.
+ *
+ * @param shadows The uniforms of the shadow map.
  * @returns The material.
  */
-function nearMaterial(): ShaderMaterial {
+function nearMaterial(shadows: ShadowUniforms): ShaderMaterial {
   const material = islandMaterial(NEAR_VERTEX, NEAR_FRAGMENT);
   material.side = DoubleSide;
+  // The multisample target turns the alpha of a leaf into its cover, so the cut edge is smooth.
+  material.alphaToCoverage = true;
+  Object.assign(material.uniforms, shadows);
   material.uniforms['uCamera'] = { value: new Vector2(0, 100) };
   material.uniforms['uCutaway'] = { value: Math.cos(ISLAND.cutaway) };
   return material;
 }
 
 /**
- * Adds the plants: bushes with flowers at the corners and the sides of the stage, banana plants
- * and bushes at the feet of the palms and along the edge of the grove, and tufts of beach grass.
+ * Tells if a point lies in front of the stage in the view of the default camera, where a tall
+ * plant near the camera hides the stage.
+ *
+ * @param half The half of the stage side.
+ * @param x The x of the point.
+ * @param z The z of the point.
+ * @returns True for a point in the wedge in front of the stage.
+ */
+function inFront(half: number, x: number, z: number): boolean {
+  return z > half - 1 && Math.abs(x) < half * 0.5 + 2 + (z - half) * 0.6;
+}
+
+/**
+ * Adds the plants: bushes with flowers and ferns at the corners and the sides of the stage,
+ * banana plants behind them, plants at the feet of the palms, the undergrowth of the grove, and
+ * tufts of beach grass. In front of the stage, only low plants grow ({@link inFront}). A tall
+ * plant takes the cutaway.
  *
  * @param list The triangles, with the bake of the shadows.
  * @param plan The plan of the land.
@@ -379,30 +506,38 @@ function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[
   const random = randomOf(4321);
   const { half, unit } = plan;
   const at = (x: number, z: number): Vec3 => [x, groundAt(plan, x, z).y - 0.04, z];
+  const banana = (x: number, z: number, size: number, seed: number): void => {
+    list.anchor = [x, z, size * 0.5];
+    addBanana(list, at(x, z), size, seed);
+    list.anchor = NO_CUT;
+  };
   for (const sign of [-1, 1]) {
-    // A clump at each front corner of the stage, and one at each side.
-    addBush(list, at(sign * (half + 1.0), half + 0.9), 1.05, 10 + sign, 5);
-    addBush(list, at(sign * (half + 2.1), half + 0.3), 0.8, 20 + sign, 3);
-    addBanana(list, at(sign * (half + 2.6), half + 1.9), 1.9, 30 + sign);
+    // Low plants at each front corner of the stage, a clump at each side, and one at each back
+    // corner, with a banana plant behind the clump of the side.
+    addBush(list, at(sign * (half + 0.9), half + 0.7), 0.6, 10 + sign, 4);
+    addFern(list, at(sign * (half + 1.7), half + 0.1), 0.6, 20 + sign);
     addBush(list, at(sign * (half + 1.2), -0.4), 0.85, 40 + sign, 4);
+    addFern(list, at(sign * (half + 1.5), 1.2), 0.7, 45 + sign);
     addBush(list, at(sign * (half + 0.9), -half + 0.8), 0.7, 50 + sign, 2);
-    // A large clump at each lower corner of the default view.
-    addBush(list, at(sign * (half + 0.2), half + 3.2), 1.25, 60 + sign, 6);
-    addBanana(list, at(sign * (half - 1.3), half + 4.4), 2.1, 70 + sign);
+    banana(sign * (half + 2.9), -1.6 - sign * 0.5, 1.9, 30 + sign);
   }
   for (const palm of palms) {
-    if (random() < 0.55) {
+    if (random() < 0.6) {
       const a = random() * Math.PI * 2;
       const x = palm.base[0] + Math.sin(a) * 0.8;
       const z = palm.base[2] + Math.cos(a) * 0.8;
+      const kind = random();
+      const size = random();
       if (stageDistance(half, x, z) > 0.8 && groundAt(plan, x, z).inland > 1.2) {
-        if (random() < 0.4) {
-          addBanana(list, at(x, z), 1.5 + random(), Math.floor(random() * 1e6));
+        if (kind < 0.3 && !inFront(half, x, z)) {
+          banana(x, z, 1.5 + size, Math.floor(random() * 1e6));
+        } else if (kind < 0.65) {
+          addFern(list, at(x, z), 0.55 + 0.35 * size, Math.floor(random() * 1e6));
         } else {
           addBush(
             list,
             at(x, z),
-            0.6 + 0.5 * random(),
+            0.5 + 0.35 * size,
             Math.floor(random() * 1e6),
             Math.floor(random() * 4),
           );
@@ -421,36 +556,37 @@ function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[
     }
     addGrass(list, [x, ground.y - 0.02, z], 0.35 + 0.3 * random(), k);
   }
-  // The undergrowth of the grove: bushes, banana plants, and flowers on the grass.
-  for (let k = 0; k < 34; k++) {
-    const x = (random() - 0.5) * unit * 3.2;
+  // The undergrowth of the grove: ferns, bushes, and banana plants on the grass.
+  for (let k = 0; k < 40; k++) {
+    const x = (random() - 0.5) * unit * 3.4;
     const z = half + unit * (0.8 + random() * 2.4);
     const ground = groundAt(plan, x, z);
-    if (stageDistance(half, x, z) < unit * 0.75 || ground.inland < 2) {
+    const kind = random();
+    const size = random();
+    if (stageDistance(half, x, z) < unit * 0.75 || ground.inland < 2 || Math.abs(x) < 1.6) {
       continue;
     }
-    if (random() < 0.35) {
-      addBanana(list, [x, ground.y - 0.04, z], 1.6 + random() * 0.9, 500 + k);
+    const front = inFront(half, x, z);
+    if (kind < 0.3 && !front) {
+      banana(x, z, 1.6 + size * 0.9, 500 + k);
+    } else if (kind < 0.6 || front) {
+      addFern(list, [x, ground.y - 0.04, z], 0.55 + 0.4 * size, 550 + k);
     } else {
-      addBush(
-        list,
-        [x, ground.y - 0.04, z],
-        0.7 + 0.6 * random(),
-        600 + k,
-        Math.floor(random() * 5),
-      );
+      addBush(list, [x, ground.y - 0.04, z], 0.6 + 0.4 * size, 600 + k, Math.floor(random() * 5));
     }
   }
 }
 
 /**
- * Adds the props of the beach: rocks on the point and at the shore, an outrigger canoe on the
- * sand, surfboards beside the stage, and starfish.
+ * Adds the props of the beach: rocks on the point and at the shore, the boardwalk, an outrigger
+ * canoe on the sand, surfboards and a parasol with a lounger beside the stage, driftwood,
+ * coconuts under the palms, and starfish on the wet sand.
  *
  * @param list The triangles, with the bake of the shadows.
  * @param plan The plan of the land.
+ * @param palms The palms.
  */
-function addBeachProps(list: IslandFaces, plan: IslandPlan): void {
+function addBeachProps(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[]): void {
   const random = randomOf(999);
   const { half, unit } = plan;
   const floor = (x: number, z: number): number => groundAt(plan, x, z).y;
@@ -469,18 +605,22 @@ function addBeachProps(list: IslandFaces, plan: IslandPlan): void {
     [-half - 2.4, -half - 2.6, 0.7],
     [half * 0.4, -half - unit * 0.62 - 1.6, 0.55],
     [-half * 0.9, -half - unit * 0.62 - 2.6, 0.75],
+    [-half * 0.55, -half - unit * 0.62 - 3.1, 0.4],
     [half + unit * 0.75, 1.5, 0.6],
   ] as const) {
     addRock(list, [x, Math.min(floor(x, z), plan.water + 0.05), z], size, Math.floor(x * 100 + z));
   }
-  // The boardwalk from the front of the stage, with small flowering bushes at its sides.
+  // The boardwalk from the front of the stage into the grove, with low plants at its sides.
   const { width, length } = ISLAND.boardwalk;
   const end = half + unit * length;
   addBoardwalk(list, [0, half + 0.05], [0, end], width, floor);
-  for (let z = half + 1.4, k = 0; z < end - 0.6; z += 1.9, k++) {
-    for (const sign of [-1, 1]) {
-      const x = sign * (width / 2 + 0.45 + 0.2 * random());
-      addBush(list, [x, floor(x, z) - 0.03, z], 0.42 + 0.12 * random(), 700 + k * 2 + sign, 2);
+  for (let z = half + 1.4, k = 0; z < end - 0.6; z += 1.7 + random(), k++) {
+    const sign = k % 2 === 0 ? -1 : 1;
+    const x = sign * (width / 2 + 0.45 + 0.25 * random());
+    if (random() < 0.5) {
+      addBush(list, [x, floor(x, z) - 0.03, z], 0.4 + 0.12 * random(), 700 + k, 2);
+    } else {
+      addFern(list, [x, floor(x, z) - 0.03, z], 0.42 + 0.12 * random(), 700 + k);
     }
   }
   // The canoe on the sand at the back left, its bow toward the water.
@@ -494,10 +634,39 @@ function addBeachProps(list: IslandFaces, plan: IslandPlan): void {
     list.anchor = [x, z, 0.8];
     addSurfboard(list, [x, floor(x, z), z], 0.35 + k * 0.12, 0.12 - k * 0.07, k);
   }
+  // A parasol and a lounger on the beach behind the stage, at the left.
+  const ux = -(half + unit * 0.16);
+  const uz = -(half + unit * 0.3);
+  list.anchor = [ux, uz, 1.3];
+  addParasol(list, [ux, floor(ux, uz), uz], 2.4, [
+    BUILDING_COLORS.clothCoral,
+    BUILDING_COLORS.white,
+  ]);
+  addLounger(list, [ux + 1.0, floor(ux + 1.0, uz - 0.3), uz - 0.3], 0.5, BUILDING_COLORS.cloth);
   list.anchor = NO_CUT;
-  for (let k = 0; k < 7; k++) {
+  // Driftwood at the back beach and at the front right.
+  for (const [x, z, turn, size] of [
+    [-half * 0.2, -half - unit * 0.34, 1.2, 1.9],
+    [half + unit * 0.55, half + unit * 0.12, 0.5, 1.5],
+  ] as const) {
+    addDriftwood(list, [x, floor(x, z), z], turn, size);
+  }
+  // A few coconuts on the sand under the palms.
+  for (const palm of palms) {
+    if (random() < 0.3) {
+      const a = random() * Math.PI * 2;
+      const x = palm.base[0] + Math.sin(a) * (0.7 + random());
+      const z = palm.base[2] + Math.cos(a) * (0.7 + random());
+      if (stageDistance(half, x, z) > 0.5) {
+        addBall(list, [x, floor(x, z) + 0.1, z], [0.13, 0.12, 0.15], PLANT_COLORS.coconutRipe);
+      }
+    }
+  }
+  // Starfish on the wet sand of the beach behind the stage.
+  for (let k = 0; k < 6; k++) {
     const x = (random() - 0.5) * (half * 2 + unit);
-    const z = half + 0.8 + random() * 2.5;
+    const back = -half - unit * ISLAND_LAND.back;
+    const z = back + 0.5 + random() * 1.6;
     addStarfish(list, [x, floor(x, z) + 0.005, z], 0.09 + 0.05 * random(), random() * 6);
   }
 }
