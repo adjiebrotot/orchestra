@@ -10,8 +10,11 @@ import type { Caster, IslandFaces, IslandSurface } from './island-mesh.ts';
  * lounger, rocks, driftwood, and starfish. The values are in meters.
  */
 export const ISLAND_BUILDINGS = {
-  /** The pier: its width, the height of its deck above the water, and the spacing of its posts. */
-  pier: { width: 1.7, deck: 0.95, spacing: 2.2 },
+  /**
+   * The pier: its width, the height of its deck above the water, the spacing of its posts, and
+   * the width of a plank with its gap.
+   */
+  pier: { width: 1.7, deck: 0.95, spacing: 2.2, plank: 0.24 },
   /** A hut on stilts: the side of its floor, the height of its walls, and of its roof. */
   hut: { side: 3.3, wall: 2.0, roof: 2.5, eave: 0.75 },
   /**
@@ -243,7 +246,7 @@ export function addPier(
   water: number,
   floorAt: (x: number, z: number) => number,
 ): void {
-  const { width, deck, spacing } = ISLAND_BUILDINGS.pier;
+  const { width, deck, spacing, plank } = ISLAND_BUILDINGS.pier;
   const top = water + deck;
   const random = randomOf(321);
   for (let s = 0; s < plan.path.length - 1; s++) {
@@ -255,7 +258,6 @@ export function addPier(
     const sx = -uz;
     const sz = ux;
     // The planks: across the deck, each with its own tone, its own length, and a small tilt.
-    const plank = 0.24;
     const count = Math.floor(length / plank);
     for (let i = 0; i < count; i++) {
       const a = i * plank;

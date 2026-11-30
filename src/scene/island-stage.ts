@@ -4,7 +4,7 @@ import { STAGE_THICKNESS, addBand, addCap, stageOutline } from '../models/stage.
 import type { FloorPoint, StageParts } from '../models/stage.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { mix } from './christmas-town-mesh.ts';
-import { BUILDING_COLORS } from './island-buildings.ts';
+import { BUILDING_COLORS, ISLAND_BUILDINGS } from './island-buildings.ts';
 import { SUN, SUN_DIRECTION } from './island-mesh.ts';
 import { NOISE_GLSL } from './island-shaders.ts';
 import { ISLAND_WOOD_GLSL } from './island-wood.ts';
@@ -22,7 +22,7 @@ export const DECK = {
    * The width of a board of the top, as a plank of the pier. The boards run from the left to the
    * right.
    */
-  board: 0.24,
+  board: ISLAND_BUILDINGS.pier.plank,
   /** The distance from one joist under the boards to the next. Each joist has a row of nails. */
   joist: 0.6,
   /** The length of the shortest board, in joists, and the number of joists that a board can add. */

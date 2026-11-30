@@ -1715,7 +1715,8 @@ stay intact.
     (`ISLAND_STAGE`, `DECK`, and `DECK_COLORS` of `scene/island-stage.ts`; materials). The
     outline of the stage is a square with cut corners. A built deck suits this outline, and
     natural rock has no such outline. The surface draws wide boards that run from the left to
-    the right, as the planks of the boardwalk. A board has the width of a plank of the pier.
+    the right, as the planks of the boardwalk. A board has the width of a plank of the pier
+    (`plank` of `ISLAND_BUILDINGS.pier`).
     Each board is a plank of the pier: it has its own tone between the two colors of a plank
     (`plank` and `plankLight` of `BUILDING_COLORS`), the grain of a plank, and a dark gap around
     it. The pier and the deck draw the grain of a plank and the fibers of a post with one GLSL
