@@ -77,7 +77,7 @@ import {
   SKY_FRAGMENT,
 } from './island-shaders.ts';
 import { bakeShadowMap } from './island-shadow.ts';
-import { DECK, deckLanternSpots } from './island-stage.ts';
+import { DECK, DECK_SHADOW, deckLanternSpots } from './island-stage.ts';
 export { ISLAND_STAGE } from './island-stage.ts';
 import type { ShadowFrame } from './island-shadow.ts';
 import { cloudGeometry, farIslandGeometry, gullGeometry, skyGeometry } from './island-sky.ts';
@@ -394,6 +394,9 @@ export function createSunnyIsland(stageSide: number): Group {
     uShadowFrame: { value: new Vector4(frame.x, frame.z, 1 / frame.span, frame.y) },
     uWater: { value: water },
   };
+  // The deck of the stage reads the same map (`DECK_SHADOW`).
+  DECK_SHADOW.uShadow.value = shadows.uShadow.value;
+  DECK_SHADOW.uShadowFrame.value.copy(shadows.uShadowFrame.value);
   // The ground and the sea calculate the distance to the shore at each pixel, for the swash.
   const shore: ShoreUniforms = {
     uIsle: { value: new Vector4(plan.center[0], plan.center[1], plan.radii[0], plan.radii[1]) },
@@ -764,13 +767,15 @@ function addDeckLanterns(list: IslandFaces, plan: IslandPlan): void {
 
 /**
  * Sets the time and the camera of a frame of the island: the waves, the sway of the palms, the
- * drift of the clouds, the boats, the gulls, and the cutaway of the tall parts.
+ * drift of the clouds, the boats, the gulls, the cutaway of the tall parts, and the shadows of the
+ * leaves on the deck of the stage.
  *
  * @param island The group of {@link createSunnyIsland}.
  * @param camera The camera position.
  * @param timeSec The effect time, in seconds.
  */
 export function setSunnyIslandFrame(island: Group, camera: Vector3, timeSec: number): void {
+  DECK_SHADOW.uIslandTime.value = timeSec;
   for (const child of island.children) {
     if (!(child instanceof Mesh)) {
       continue;

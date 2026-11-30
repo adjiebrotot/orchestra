@@ -1,3 +1,6 @@
+import { Vector4 } from 'three';
+import type { Texture } from 'three';
+
 import type { MeshBuilder, Rgb } from '../models/mesh.ts';
 import { quad } from '../models/primitives.ts';
 import { STAGE_THICKNESS, addBand, addCap, stageOutline } from '../models/stage.ts';
@@ -6,7 +9,7 @@ import type { Vec3 } from '../models/tuples.ts';
 import { mix } from './christmas-town-mesh.ts';
 import { BUILDING_COLORS, ISLAND_BUILDINGS } from './island-buildings.ts';
 import { SUN, SUN_DIRECTION } from './island-mesh.ts';
-import { NOISE_GLSL } from './island-shaders.ts';
+import { NOISE_GLSL, SHADOW_GLSL, SUN_GLSL } from './island-shaders.ts';
 import { ISLAND_WOOD_GLSL } from './island-wood.ts';
 import { BOARD_GLSL, WOOD_GRAIN_GLSL, glslVector } from './stage.ts';
 import type { StageStyle, StageSurface } from './stage.ts';
@@ -86,6 +89,27 @@ export const DECK_COLORS = {
   /** The shade under the deck. The surface knows it by this color. */
   under: [0.011, 0.01, 0.01],
 } as const satisfies Record<string, Rgb>;
+
+/** The uniforms of the shadow map of the island in the surface of the deck. */
+interface DeckShadowUniforms {
+  /** The shadow map of the island (`bakeShadowMap()` of `scene/island-shadow.ts`). */
+  readonly uShadow: { value: Texture | null };
+  /** The least x and z of the map, one divided by its side, and the height of its plane. */
+  readonly uShadowFrame: { value: Vector4 };
+  /** The effect time of the island, in seconds, for the sway of the shadows of the leaves. */
+  readonly uIslandTime: { value: number };
+}
+
+/**
+ * The uniforms of the shadow map of the island in the surface of the deck. The build of the island
+ * sets the map (`createSunnyIsland()` of `scene/island.ts`), and each frame sets the time. Thus
+ * the shadows of the fronds of the palms fall on the deck as on the sand.
+ */
+export const DECK_SHADOW: DeckShadowUniforms = {
+  uShadow: { value: null },
+  uShadowFrame: { value: new Vector4() },
+  uIslandTime: { value: 0 },
+};
 
 /** The place of one post: its point on the outline, and the unit direction out of the stage. */
 interface PostSpot {
@@ -267,7 +291,10 @@ const DECK_PARTS: StageParts = { addTop: addBoards, addEdge: addFrame };
 // The functions of the surface of the deck. The wood of the island gives the grain of a board and
 // the fibers of a post, as on the pier.
 const DECK_GLSL = /* glsl */ `
+uniform float uIslandTime;
+${SUN_GLSL}
 ${NOISE_GLSL}
+${SHADOW_GLSL}
 ${ISLAND_WOOD_GLSL}
 ${WOOD_GRAIN_GLSL}
 ${BOARD_GLSL}
@@ -377,12 +404,16 @@ diffuseColor.rgb = deckTop * deckBoards + deckFrame * deckFrameColor + deckPodiu
 // a board has the light of a plank of the pier, and a post the light of a post of the pier. The
 // pool of the stage lights ends at the outline, so the stage lights gave the deck a dark and uneven
 // light. On the boards and the podium, the share of the key light is the share of the sun: the
-// shadows of the players and the props. The bake of the props gives their part of the open sky.
+// shadows of the players and the props. The shadow map of the island adds the shadows of the
+// leaves and of the tall parts. It leaves out the shadows of the low parts, because the deck is one
+// of them. The bake of the props gives their part of the open sky.
 // The shade under the deck has its color with no light. The wood has no gloss, as the wood of the
 // pier. Only the conductor stand and the score keep a gloss of the stage lights.
 const DECK_LIGHT_GLSL = /* glsl */ `
 float deckOpen = 1.0 - deckFrame;
-float deckSun = ${SUN.shade.toFixed(3)} + ${(1 - SUN.shade).toFixed(3)} * mix(1.0, stageKeyShare, deckOpen);
+vec4 deckShadows = shadowsAt(vStagePosition, uIslandTime);
+float deckLeaves = (1.0 - 0.9 * deckShadows.y) * (1.0 - deckShadows.z);
+float deckSun = ${SUN.shade.toFixed(3)} + ${(1 - SUN.shade).toFixed(3)} * mix(1.0, stageKeyShare, deckOpen) * deckLeaves;
 vec3 deckLight = ${glslVector(SUN.light)} * max(0.0, dot(deckNormal, ${glslVector(SUN_DIRECTION)})) * deckSun
   + ${glslVector(SUN.sky)} * (0.55 + 0.45 * deckNormal.y) * mix(1.0, stageBake.g, deckOpen)
   + ${glslVector(SUN.bounce)} * (0.5 - 0.5 * deckNormal.y);
@@ -399,7 +430,7 @@ const DECK_SURFACE: StageSurface = {
   roughness: DECK.stand.roughness,
   clearcoat: 0,
   clearcoatRoughness: 0,
-  uniforms: () => ({}),
+  uniforms: () => ({ ...DECK_SHADOW }),
   declarations: DECK_GLSL,
   color: DECK_COLOR_GLSL,
   roughnessGlsl: '',

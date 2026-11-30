@@ -1,5 +1,5 @@
 import { Group, Mesh, MeshPhysicalMaterial, ShaderChunk, Vector3 } from 'three';
-import type { Texture } from 'three';
+import type { Texture, Vector4 } from 'three';
 
 import { STAGE_COLORS } from '../models/props.ts';
 import type { Vec3 } from '../models/tuples.ts';
@@ -395,7 +395,7 @@ function liftedShadowVertex(): string {
 }
 
 /** The uniforms of a stage surface, by their names in its GLSL. */
-type SurfaceUniforms = Record<string, { value: number | Vector3 }>;
+type SurfaceUniforms = Record<string, { value: number | Vector3 | Vector4 | Texture | null }>;
 
 /**
  * The surface of a stage (design 4.5, materials): the finish of its material and the GLSL that it

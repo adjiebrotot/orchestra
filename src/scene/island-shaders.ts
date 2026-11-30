@@ -75,7 +75,8 @@ function swashReach(): number {
 }
 
 /** The GLSL constants of the sun, the sky light, and the wind, which all parts share. */
-const SUN_GLSL = /* glsl */ `
+/** The GLSL of the sun of the island: its direction, its light, and the wind. */
+export const SUN_GLSL = /* glsl */ `
 const vec3 SUN_DIR = ${vecOf(SUN_DIRECTION)};
 const vec3 SUN_LIGHT = ${vecOf(SUN.light)};
 const vec3 SKY_LIGHT = ${vecOf(SUN.sky)};
@@ -150,7 +151,7 @@ vec3 skyColor(vec3 d) {
  * the plane reads the map where the ray of the sun through the point meets the plane. The shadow
  * of the leaves moves with the wind, as the leaves do.
  */
-const SHADOW_GLSL = /* glsl */ `
+export const SHADOW_GLSL = /* glsl */ `
 uniform sampler2D uShadow;
 uniform vec4 uShadowFrame;
 
