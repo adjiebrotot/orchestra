@@ -688,6 +688,7 @@ export class StageScene {
     } else if (venue === 'sunny-island') {
       const island = yield* this.#islandSteps();
       hall = island.createSunnyIsland(layout.stageSide);
+      stageStyle = island.ISLAND_STAGE;
     } else {
       hall = createHall(layout.stageSide);
     }
