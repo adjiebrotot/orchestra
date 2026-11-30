@@ -1049,7 +1049,8 @@ void main() {
   vec3 ray = (p - vec3(0.0, 1.0, 0.0)) * low - from;
   float reach = length(from + ray * max(-dot(from, ray) / dot(ray, ray), 0.0));
   float clear = smoothstep(uClear, uClear * 1.35, reach);
-  vAlpha = edge * clear * clamp(pixels / 2.0, 0.3, 1.0) * (1.0 - blur * 0.85);
+  // A far flake of less than a pixel fades out, so that the far snow is no field of fine points.
+  vAlpha = edge * clear * clamp(pixels - 0.5, 0.0, 1.0) * (1.0 - blur * 0.85);
   gl_Position = projectionMatrix * view;
 }
 `;

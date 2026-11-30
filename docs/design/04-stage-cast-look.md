@@ -1630,7 +1630,8 @@ stay intact.
     drifts, and it glitters near the camera.
   - **Snowfall.** A field of GPU points draws the falling snow (`SNOW_VERTEX`, `SNOW_COUNTS`,
     `TOWN.snow` of `scene/christmas-town.ts`). The flakes are few, large, soft, and slow, because
-    a dense fall of small flakes put bright points over all of the frame. A flake leaves the view
+    a dense fall of small flakes put bright points over all of the frame. A far flake of less
+    than a pixel fades out. A flake leaves the view
     when the line of sight through it goes near the players (`TOWN.snow.clear`), so no flake
     covers a player from a camera at any place.
   - **Sky.** The sky dome (`SKY_FRAGMENT` of `scene/christmas-town-sky.ts`) draws a clear winter
