@@ -6,37 +6,195 @@ import { Triangles, lightAt, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake } from './christmas-town-mesh.ts';
 
 /**
- * The land of the Christmas town (design 4.5, venues): the ground of the square and the far
- * land at the far plane, with their shaders.
+ * The land of the Christmas town (design 4.5, venues): the ground of the square with the hills
+ * around it, and the far land at the far plane, with their shaders.
  */
 
+/** The sizes of the land around the square. The values are in meters, unless a comment says more. */
+export const LAND = {
+  /** The radius of the ground, as a part of the town unit. */
+  radius: 8,
+  /**
+   * The rings of the ground: the number of fine rings from the stage to `reach` meters past the
+   * stage edge, where the pools of the lamps lie, and the number of rings that grow from there to
+   * the rim.
+   */
+  rings: { fine: 34, coarse: 38, reach: 11 },
+  /** The number of vertices of each ring. */
+  segments: 160,
+  /** The flat ground around the buildings, past their walls. */
+  margin: 3.5,
+  /**
+   * The hills around the town: the distance from the flat ground at which a hill has its full
+   * height, the lowest and the highest hill, and the largest height for each meter from the stage
+   * middle. The lowest camera of Free mode stands 10° above the stage, so a hill below this slope
+   * stays below the camera.
+   */
+  hills: { rise: 32, height: [1.2, 8.5], slope: 0.1 },
+} as const;
+
+/** A flat part of the land: its least and largest x, and its least and largest z. */
+export type Flat = readonly [number, number, number, number];
+
+/** The land of one town: the height of its flat ground, and its flat parts under the buildings. */
+export interface Land {
+  /** The y of the flat ground. */
+  readonly floor: number;
+  /** The flat parts. The hills rise outside them. */
+  readonly flats: readonly Flat[];
+}
+
 /**
- * Builds the ground of the square: rings from the stage out, flat, with the baked light of the
- * sky, the stage, the great tree, the lamps, the stalls, and the windows. The colors hold the
- * light alone, and the shader gives the stones and the snow.
+ * Gives a fixed number from 0 to 1 for a cell of a grid.
+ *
+ * @param i The first index of the cell.
+ * @param j The second index of the cell.
+ * @returns The number.
+ */
+function cellNoise(i: number, j: number): number {
+  let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+/**
+ * Gives a smooth noise from 0 to 1 at a place: the numbers of the four cells around it, mixed.
+ *
+ * @param x The first coordinate, in cells.
+ * @param z The second coordinate, in cells.
+ * @returns The noise.
+ */
+export function landNoise(x: number, z: number): number {
+  const i = Math.floor(x);
+  const j = Math.floor(z);
+  const fx = x - i;
+  const fz = z - j;
+  const u = fx * fx * (3 - 2 * fx);
+  const v = fz * fz * (3 - 2 * fz);
+  const a = cellNoise(i, j) + (cellNoise(i + 1, j) - cellNoise(i, j)) * u;
+  const b = cellNoise(i, j + 1) + (cellNoise(i + 1, j + 1) - cellNoise(i, j + 1)) * u;
+  return a + (b - a) * v;
+}
+
+/**
+ * Gives the distance of a place from the flat parts of the land.
+ *
+ * @param land The land.
+ * @param x The x of the place.
+ * @param z The z of the place.
+ * @returns The distance, in meters, or 0 in a flat part.
+ */
+export function flatDistance(land: Land, x: number, z: number): number {
+  let distance = Infinity;
+  for (const [x0, x1, z0, z1] of land.flats) {
+    const dx = Math.max(x0 - x, 0, x - x1);
+    const dz = Math.max(z0 - z, 0, z - z1);
+    distance = Math.min(distance, Math.hypot(dx, dz));
+  }
+  return distance;
+}
+
+/**
+ * Gives the height of the land above its flat ground: 0 in the flat parts, and soft hills around
+ * them, which stay below the lowest camera of Free mode ({@link LAND}.hills).
+ *
+ * @param land The land.
+ * @param x The x of the place.
+ * @param z The z of the place.
+ * @returns The height, in meters.
+ */
+export function landHeight(land: Land, x: number, z: number): number {
+  const distance = flatDistance(land, x, z);
+  if (distance <= 0) {
+    return 0;
+  }
+  const { rise, height, slope } = LAND.hills;
+  const t = Math.min(1, distance / rise);
+  const share = t * t * (3 - 2 * t);
+  const n = landNoise(x * 0.035, z * 0.035) * 0.65 + landNoise(x * 0.11 + 31, z * 0.11 + 17) * 0.35;
+  const hill = share * (height[0] + (height[1] - height[0]) * n);
+  return Math.min(hill, slope * Math.hypot(x, z) * share);
+}
+
+/**
+ * Gives the unit normal of the land at a place, from the slopes of its height.
+ *
+ * @param land The land.
+ * @param x The x of the place.
+ * @param z The z of the place.
+ * @returns The normal.
+ */
+export function landNormal(land: Land, x: number, z: number): Vec3 {
+  if (flatDistance(land, x, z) <= 0) {
+    return [0, 1, 0];
+  }
+  const e = 0.5;
+  const dx = (landHeight(land, x + e, z) - landHeight(land, x - e, z)) / (2 * e);
+  const dz = (landHeight(land, x, z + e) - landHeight(land, x, z - e)) / (2 * e);
+  const l = Math.hypot(dx, 1, dz);
+  return [-dx / l, 1 / l, -dz / l];
+}
+
+/**
+ * Gives the radius of each ring of the ground: the middle, a ring under the stage, fine rings to
+ * {@link LAND}.rings.reach past the stage edge, and rings that grow by a constant factor to the
+ * rim.
  *
  * @param radius The radius of the ground, in meters.
- * @param floor The y of the ground.
+ * @param half The half of the stage side, in meters.
+ * @returns The radii, from the middle out.
+ */
+function ringRadii(radius: number, half: number): number[] {
+  const { fine, coarse, reach } = LAND.rings;
+  const first = 0.8 * half;
+  const last = half + reach;
+  const radii = [0];
+  for (let i = 0; i <= fine; i++) {
+    radii.push(first + ((last - first) * i) / fine);
+  }
+  const factor = (radius / last) ** (1 / coarse);
+  for (let i = 1; i <= coarse; i++) {
+    radii.push(last * factor ** i);
+  }
+  return radii;
+}
+
+/**
+ * Builds the ground of the town: rings from the stage out, flat in the square and with soft hills
+ * around it, with the baked light of the sky, the moon, the stage, the great tree, the lamps, the
+ * stalls, and the windows. The colors hold the light alone, and the shader gives the stones and
+ * the snow.
+ *
+ * @param radius The radius of the ground, in meters.
+ * @param half The half of the stage side, in meters.
+ * @param land The land.
  * @param bake The lights of the bake.
  * @returns The geometry, with an index and smooth colors.
  */
-export function groundGeometry(radius: number, floor: number, bake: Bake): BufferGeometry {
-  const rings = 64;
-  const segments = 144;
+export function groundGeometry(
+  radius: number,
+  half: number,
+  land: Land,
+  bake: Bake,
+): BufferGeometry {
+  const radii = ringRadii(radius, half);
+  const rings = radii.length - 1;
+  const segments = LAND.segments;
   const positions: number[] = [];
   const colors: number[] = [];
   const index: number[] = [];
   const random = randomOf(31);
   for (let i = 0; i <= rings; i++) {
-    const t = i / rings;
-    const r = radius * t * t * 0.92 + radius * 0.08 * t;
+    const r = radii[i]!;
+    const step = i > 0 && i < rings ? (radii[i + 1]! - radii[i - 1]!) / 2 : 0;
     for (let k = 0; k < segments; k++) {
       const a = ((k + (i % 2) * 0.5) / segments) * Math.PI * 2;
-      const jitter = i > 0 && i < rings ? (random() - 0.5) * (radius / rings) * 0.6 : 0;
+      const jitter = (random() - 0.5) * step * 0.5;
       const x = Math.sin(a) * (r + jitter);
       const z = Math.cos(a) * (r + jitter);
-      const light = lightAt(bake, [x, floor, z], [0, 1, 0]);
-      positions.push(x, floor, z);
+      const y = land.floor + landHeight(land, x, z);
+      const light = lightAt(bake, [x, y, z], landNormal(land, x, z));
+      positions.push(x, y, z);
       colors.push(...light);
     }
   }
@@ -146,13 +304,15 @@ void main() {
 }
 `;
 
-// The ground of the square: cobblestones in rows with a half offset and snow in their gaps, and
-// patches of snow, more toward the edges of the square and less on its trodden middle. Far from
+// The ground of the town: cobblestones in rows with a half offset and snow in their gaps, and
+// patches of snow, more toward the edges of the square and less on its trodden middle. Past the
+// square, and on the hills, the snow is whole. Far from
 // the camera, the stones fade to their mean, so they do not shimmer. The snow glitters: a few
 // cells of a fine grid hold a crystal, which flashes when the view meets its facet.
 export const GROUND_FRAGMENT = /* glsl */ `
 uniform float uTime;
 uniform float uHalf;
+uniform float uFloor;
 varying vec3 vColor;
 varying vec3 vWorld;
 
@@ -196,6 +356,8 @@ void main() {
   vec3 snow = vec3(0.62, 0.7, 0.86);
   float rim = max(abs(p.x), abs(p.y)) - uHalf;
   float bias = clamp(rim * 0.035, -0.16, 0.3);
+  // Past the square, and on the hills, the snow is whole.
+  bias += 0.7 * smoothstep(5.0, 9.0, rim) + 2.0 * smoothstep(0.0, 0.25, vWorld.y - uFloor);
   float n = noise(p * 0.35) * 0.55 + noise(p * 1.3) * 0.3 + noise(p * 5.0) * 0.15;
   float cover = smoothstep(0.44, 0.62, n + bias);
   // A dust of snow stays in the joints, and on the stones near a patch.

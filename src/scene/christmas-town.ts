@@ -32,10 +32,12 @@ import { addHouse, houseLights, planRow } from './christmas-town-houses.ts';
 import type { RowPlan } from './christmas-town-houses.ts';
 import {
   GROUND_FRAGMENT,
+  LAND,
   LAND_FRAGMENT,
   farGeometry,
   groundGeometry,
 } from './christmas-town-land.ts';
+import type { Flat, Land } from './christmas-town-land.ts';
 import { Triangles, addBall, addBox, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
 import { FAR_VERTEX, SKY_FRAGMENT, skyGeometry } from './christmas-town-sky.ts';
@@ -58,8 +60,6 @@ export const TOWN = {
    * `u`, its width as a part of its height, its number of tiers, and the sides of each tier.
    */
   tree: { height: 1.05, gap: 0.12, radius: 0.33, tiers: 9, sides: 16 },
-  /** The radius of the ground, as a part of `u`. */
-  groundRadius: 4.4,
   /**
    * The square: the distance from the stage edge to the facades of the two sides, the distance
    * from the back of the great tree to the facades of the back, the length of the side rows past
@@ -1382,6 +1382,32 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     }
   }
 
+  // The land is flat under the square with its cottages and its path, and under the church.
+  const land: Land = {
+    floor: FLOOR_Y,
+    flats: [
+      flatAround(
+        [
+          ...houses.flatMap((house) => footprint(house.facade, house.width, house.depth)),
+          [0, FLOOR_Y, half + TOWN.path.length * unit],
+        ],
+        LAND.margin,
+      ),
+      flatAround(
+        [
+          ...footprint(
+            church.facade,
+            tower,
+            tower * (1 + BUILDINGS.church.nave.length),
+            (tower * (BUILDINGS.church.nave.width - 1)) / 2,
+          ),
+          [0, FLOOR_Y, zb],
+        ],
+        LAND.margin,
+      ),
+    ],
+  };
+
   // The warm lights of the bake: the great tree, the stage, each lamp, each paper lantern, each
   // young pine, each stall, each lit window and door lamp, and the church.
   const treeGlow: BakeLight = {
@@ -1435,7 +1461,8 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
 
   const groundMaterial = bakedMaterial(NEAR_VERTEX, GROUND_FRAGMENT, false);
   groundMaterial.uniforms['uHalf'] = { value: half };
-  const ground = new Mesh(groundGeometry(TOWN.groundRadius * unit, FLOOR_Y, world), groundMaterial);
+  groundMaterial.uniforms['uFloor'] = { value: FLOOR_Y };
+  const ground = new Mesh(groundGeometry(LAND.radius * unit, half, land, world), groundMaterial);
   ground.name = 'ground';
   // The ground draws first of the near parts: past the far plane, all have one depth.
   ground.renderOrder = -15;
@@ -1558,6 +1585,42 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   );
   setChristmasTownTier(group, tier);
   return group;
+}
+
+/**
+ * Gives the corners of the footprint of a building on the floor.
+ *
+ * @param facade The frame of the front of the building.
+ * @param width The width of the front.
+ * @param depth The depth of the building behind its front.
+ * @param side How far the building reaches past each end of its front.
+ * @returns The four corners.
+ */
+function footprint(facade: Facade, width: number, depth: number, side = 0): Vec3[] {
+  return [
+    onFacade(facade, -side, 0, 0),
+    onFacade(facade, width + side, 0, 0),
+    onFacade(facade, -side, 0, -depth),
+    onFacade(facade, width + side, 0, -depth),
+  ];
+}
+
+/**
+ * Gives the flat part of the land around a list of points.
+ *
+ * @param points The points.
+ * @param margin The flat ground past the points, in meters.
+ * @returns The flat part.
+ */
+function flatAround(points: readonly Vec3[], margin: number): Flat {
+  const xs = points.map((p) => p[0]);
+  const zs = points.map((p) => p[2]);
+  return [
+    Math.min(...xs) - margin,
+    Math.max(...xs) + margin,
+    Math.min(...zs) - margin,
+    Math.max(...zs) + margin,
+  ];
 }
 
 /** The paints of the market stalls, in linear values: red, green, and blue. */
