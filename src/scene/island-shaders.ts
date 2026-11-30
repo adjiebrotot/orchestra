@@ -749,6 +749,15 @@ void main() {
   // The glints of the sun on the ripples that face it.
   float glint = pow(max(0.0, dot(r, SUN_DIR)), 260.0);
   color += SUN_LIGHT * glint * 7.0 * sunny * cloud;
+  // Sparkles: small points of sun light on the wavelets of the lagoon, each for a moment.
+  if (distance < 90.0 && offshore > 1.0) {
+    vec2 grid = p * 2.6;
+    vec2 id = floor(grid);
+    float chance = hash2(id);
+    float flash = smoothstep(0.93, 1.0, sin(uTime * (1.5 + chance * 2.0) + chance * 40.0));
+    float point = smoothstep(0.22, 0.0, length(fract(grid) - 0.5 - 0.25 * (vec2(hash2(id + 5.0), hash2(id + 9.0)) - 0.5)));
+    color += SUN_LIGHT * point * flash * step(0.68, chance) * 2.2 * sunny * cloud * smoothstep(1.0, 5.0, offshore) * (1.0 - smoothstep(40.0, 90.0, distance));
+  }
   // Lanes of wind on the open sea: short bright streaks that come and go.
   if (offshore > 18.0 && distance < 700.0) {
     float lanes = smoothstep(0.78, 0.9, noise(p * vec2(0.3, 1.0) + vec2(uTime * 0.16, uTime * 0.05))) * smoothstep(0.45, 0.75, noise(p * 0.06 - uTime * 0.012));
