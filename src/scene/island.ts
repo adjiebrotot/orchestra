@@ -10,12 +10,13 @@ import {
 } from 'three';
 import type { BufferGeometry, DataTexture, Vector3 } from 'three';
 
-import { STAGE_CORNER_CUT } from '../models/stage.ts';
+import { STAGE_CORNER_CUT, stageOutline } from '../models/stage.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { randomOf } from './christmas-town-mesh.ts';
 import {
   addBoardwalk,
   addCanoe,
+  addCrab,
   addDinghy,
   addDriftwood,
   addHut,
@@ -72,6 +73,8 @@ import {
   SKY_FRAGMENT,
 } from './island-shaders.ts';
 import { bakeShadowMap } from './island-shadow.ts';
+import { SHELF_COLORS } from './island-stage.ts';
+export { ISLAND_STAGE } from './island-stage.ts';
 import type { ShadowFrame } from './island-shadow.ts';
 import { cloudGeometry, farIslandGeometry, gullGeometry, skyGeometry } from './island-sky.ts';
 
@@ -345,6 +348,7 @@ export function createSunnyIsland(stageSide: number): Group {
   near.bake = bake;
   addPlantings(near, plan, palms);
   addBeachProps(near, plan, palms);
+  addShelfBlocks(near, plan);
   const boats = new IslandFaces();
   const pivots: number[] = [];
   const sail = (x: number, z: number, turn: number, size: number, phase: number): void => {
@@ -677,6 +681,65 @@ function addBeachProps(list: IslandFaces, plan: IslandPlan, palms: readonly Palm
     const z = back + 0.5 + random() * 1.6;
     addStarfish(list, [x, floor(x, z) + 0.005, z], 0.09 + 0.05 * random(), random() * 6);
   }
+}
+
+/**
+ * Adds the loose blocks of the rock shelf of the stage (`scene/island-stage.ts`): blocks of the
+ * same dark rock in the sand at its foot, most of them at the corner cuts and behind the stage,
+ * with a few tufts of grass between them and a crab. With the blocks, the shelf looks as a rock
+ * that breaks up, and its outline is no clean box.
+ *
+ * @param list The triangles, with the bake of the shadows.
+ * @param plan The plan of the land.
+ */
+function addShelfBlocks(list: IslandFaces, plan: IslandPlan): void {
+  const random = randomOf(1883);
+  const outline = stageOutline(plan.half * 2);
+  // The point at a share of a side of the outline, at a distance out of it.
+  const beside = (side: number, share: number, out: number): Vec3 => {
+    const from = outline[side] ?? [0, 0];
+    const to = outline[(side + 1) % outline.length] ?? [0, 0];
+    const span = Math.hypot(to[0] - from[0], to[1] - from[1]);
+    const x = from[0] + (to[0] - from[0]) * share - ((to[1] - from[1]) / span) * out;
+    const z = from[1] + (to[1] - from[1]) * share + ((to[0] - from[0]) / span) * out;
+    return [x, groundAt(plan, x, z).y, z];
+  };
+  // The blocks of each side: their number, and their least and largest radius. The sides go
+  // around from the front: each side, then the corner cut after it. The blocks in front of the
+  // stage are few and small, so that they hide no player.
+  const sides: readonly (readonly [count: number, small: number, large: number])[] = [
+    [4, 0.16, 0.26],
+    [2, 0.24, 0.4],
+    [2, 0.28, 0.46],
+    [3, 0.3, 0.55],
+    [3, 0.28, 0.5],
+    [3, 0.3, 0.55],
+    [2, 0.28, 0.46],
+    [2, 0.24, 0.4],
+  ];
+  for (const [side, [count, small, large]] of sides.entries()) {
+    for (let k = 0; k < count; k++) {
+      // On the front side, the blocks stay clear of the boardwalk in its middle.
+      const share = side === 0 ? [0.06, 0.21, 0.8, 0.93][k]! : (k + 0.2 + 0.6 * random()) / count;
+      const size = small + (large - small) * random();
+      const at = beside(side, share, size * (0.5 + 0.9 * random()));
+      addRock(list, [at[0], at[1] - size * 0.12, at[2]], size, 900 + side * 10 + k, [
+        SHELF_COLORS.basalt,
+        SHELF_COLORS.basaltDark,
+      ]);
+      if (random() < 0.6) {
+        const tuft = beside(side, share + 0.06, 0.12 + 0.25 * random());
+        addGrass(
+          list,
+          [tuft[0], tuft[1] - 0.02, tuft[2]],
+          0.28 + 0.2 * random(),
+          950 + side * 10 + k,
+        );
+      }
+    }
+  }
+  const crab = beside(1, 0.3, 0.75);
+  addCrab(list, [crab[0], crab[1], crab[2]], 2.2);
 }
 
 /**
