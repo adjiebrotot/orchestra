@@ -39,7 +39,7 @@ export const PLANT_COLORS = {
 } as const satisfies Readonly<Record<string, Rgb>>;
 
 /** The colors of the flowers: red, pink, yellow, coral, and white. */
-const FLOWER_COLORS: readonly Rgb[] = [
+export const FLOWER_COLORS: readonly Rgb[] = [
   [0.75, 0.012, 0.02],
   [0.85, 0.08, 0.32],
   [0.95, 0.6, 0.02],
@@ -460,44 +460,57 @@ export function addFern(list: IslandFaces, at: Vec3, size: number, seed: number)
 }
 
 /**
- * Adds a flower of five petals that faces up and a little out, with a light middle.
+ * Adds a flower of five petals with a light middle. It faces up, or in a given direction. A petal
+ * is a narrow point, or wide at its foot, as the petal of a hibiscus.
  *
  * @param list The triangles.
  * @param at The middle of the flower.
  * @param size The radius, in meters.
  * @param color The linear color of the petals.
+ * @param face The unit direction that the flower faces. The default is up.
+ * @param foot The radius of the foot of a petal, as a part of the radius of the flower. The
+ *   default gives narrow petals.
  */
-export function addFlower(list: IslandFaces, at: Vec3, size: number, color: Rgb): void {
+export function addFlower(
+  list: IslandFaces,
+  at: Vec3,
+  size: number,
+  color: Rgb,
+  face: Vec3 = [0, 1, 0],
+  foot = 0.35,
+): void {
   const petals = 5;
   const cast = list.cast;
   list.cast = ISLAND_CASTS.none;
+  // The frame of the flower: two directions across it, and its direction. A point of the flower
+  // is across (x and z) and along the direction (y).
+  const flat = Math.hypot(face[0], face[1]);
+  const u: Vec3 = flat > 1e-3 ? [face[1] / flat, -face[0] / flat, 0] : [1, 0, 0];
+  const v: Vec3 = [
+    u[1] * face[2] - u[2] * face[1],
+    u[2] * face[0] - u[0] * face[2],
+    u[0] * face[1] - u[1] * face[0],
+  ];
+  const point = (x: number, y: number, z: number): Vec3 => [
+    at[0] + u[0] * x + face[0] * y + v[0] * z,
+    at[1] + u[1] * x + face[1] * y + v[1] * z,
+    at[2] + u[2] * x + face[2] * y + v[2] * z,
+  ];
   const corner = (p: Vec3, tone: Rgb, sway: number): LeafCorner => ({
     at: p,
     color: tone,
     sway,
     uv: [0, 0],
   });
-  const middle: Vec3 = [at[0], at[1] - size * 0.15, at[2]];
+  const middle = point(0, -size * 0.15, 0);
   const light = mix(color, [1, 1, 1], 0.1);
   for (let k = 0; k < petals; k++) {
     const a0 = (k / petals) * Math.PI * 2;
     const a1 = a0 + (0.5 / petals) * Math.PI * 2;
     const a2 = a0 + (1 / petals) * Math.PI * 2;
-    const p0: Vec3 = [
-      at[0] + Math.sin(a0) * size * 0.35,
-      at[1],
-      at[2] + Math.cos(a0) * size * 0.35,
-    ];
-    const tip: Vec3 = [
-      at[0] + Math.sin(a1) * size,
-      at[1] + size * 0.25,
-      at[2] + Math.cos(a1) * size,
-    ];
-    const p2: Vec3 = [
-      at[0] + Math.sin(a2) * size * 0.35,
-      at[1],
-      at[2] + Math.cos(a2) * size * 0.35,
-    ];
+    const p0 = point(Math.sin(a0) * size * foot, 0, Math.cos(a0) * size * foot);
+    const tip = point(Math.sin(a1) * size, size * 0.25, Math.cos(a1) * size);
+    const p2 = point(Math.sin(a2) * size * foot, 0, Math.cos(a2) * size * foot);
     addLeaf(list, corner(middle, color, 0.1), corner(p0, color, 0.1), corner(tip, color, 0.15));
     addLeaf(list, corner(middle, light, 0.1), corner(tip, light, 0.15), corner(p2, light, 0.1));
   }
@@ -507,28 +520,66 @@ export function addFlower(list: IslandFaces, at: Vec3, size: number, color: Rgb)
     const a1 = ((k + 1) / 3) * Math.PI * 2;
     addLeaf(
       list,
-      corner([at[0], at[1] + size * 0.35, at[2]], eye, 0.1),
-      corner(
-        [
-          at[0] + Math.sin(a0) * size * 0.12,
-          at[1] + size * 0.05,
-          at[2] + Math.cos(a0) * size * 0.12,
-        ],
-        eye,
-        0.1,
-      ),
-      corner(
-        [
-          at[0] + Math.sin(a1) * size * 0.12,
-          at[1] + size * 0.05,
-          at[2] + Math.cos(a1) * size * 0.12,
-        ],
-        eye,
-        0.1,
-      ),
+      corner(point(0, size * 0.35, 0), eye, 0.1),
+      corner(point(Math.sin(a0) * size * 0.12, size * 0.05, Math.cos(a0) * size * 0.12), eye, 0.1),
+      corner(point(Math.sin(a1) * size * 0.12, size * 0.05, Math.cos(a1) * size * 0.12), eye, 0.1),
     );
   }
   list.cast = cast;
+}
+
+/**
+ * Adds a hibiscus: a round shrub of wide pointed leaves, with large flowers that face out of it.
+ *
+ * @param list The triangles.
+ * @param at The middle of its foot on the ground.
+ * @param size The height, in meters.
+ * @param seed The seed.
+ * @param tint The linear color of the petals.
+ */
+export function addHibiscus(
+  list: IslandFaces,
+  at: Vec3,
+  size: number,
+  seed: number,
+  tint: Rgb,
+): void {
+  const random = randomOf(seed);
+  const count = 16 + Math.floor(random() * 5);
+  list.phase = random();
+  for (let k = 0; k < count; k++) {
+    const length = size * (0.55 + 0.35 * random());
+    const color = mix(PLANT_COLORS.leafLight, PLANT_COLORS.frondYoung, random() * 0.7);
+    addStrip(list, {
+      surface: ISLAND_SURFACES.blade,
+      foot: at,
+      around: (k / count) * Math.PI * 2 + random() * 0.5,
+      rise: 0.4 + random() * 0.95,
+      length,
+      droop: 0.3 + 0.2 * random(),
+      steps: 3,
+      halfWidth: () => length * 0.27,
+      hang: 0.3,
+      colors: [mix(color, [0, 0, 0], 0.55), color],
+      sway: [0, 0.3],
+    });
+  }
+  const flowers = 4 + Math.floor(random() * 3);
+  for (let k = 0; k < flowers; k++) {
+    // A flower stands on the dome of the leaves and faces out of the shrub.
+    const a = (k / flowers) * Math.PI * 2 + random() * 0.8;
+    const lift = 0.45 + 0.4 * random();
+    const out: Vec3 = [Math.sin(a) * Math.cos(lift), Math.sin(lift), Math.cos(a) * Math.cos(lift)];
+    const r = size * 0.52;
+    addFlower(
+      list,
+      [at[0] + out[0] * r, at[1] + size * 0.1 + out[1] * r, at[2] + out[2] * r],
+      size * 0.15,
+      tint,
+      out,
+      0.7,
+    );
+  }
 }
 
 /**
