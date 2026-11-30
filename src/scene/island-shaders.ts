@@ -562,32 +562,44 @@ void main() {
   vec3 view = normalize(cameraPosition - vWorld);
   // The sand: wet and dark where the water runs up, damp above it, and dry with ripples inland.
   vec3 sand = sandColor(p, px);
-  float reach = SWASH_REACH + (noise(p * 0.5) - 0.5) * 0.3;
-  float wet = 1.0 - smoothstep(reach - 0.1, reach + 0.25, inland);
-  float damp = 1.0 - smoothstep(reach, reach + 1.8, inland);
-  sand *= mix(vec3(1.0), vec3(0.8, 0.78, 0.74), damp);
-  sand = mix(sand, sand * WET_SAND, wet);
-  // The line of the last high water: dry weed in a thin broken band, and a few shells.
-  float tide = inland - reach - 1.1 - (noise(p * 0.22) - 0.5) * 1.4;
-  float weed = smoothstep(0.3, 0.0, abs(tide)) * smoothstep(0.45, 0.7, noise(p * 3.3)) * fine;
-  sand = mix(sand, vec3(0.1, 0.08, 0.035), weed * 0.75);
+  float wet = 0.0;
+  float damp = 0.0;
   vec2 cell = floor(p * 16.0);
   float speck = hash2(cell);
-  float dot2 = smoothstep(0.3, 0.12, length(fract(p * 16.0) - 0.5 - 0.3 * (vec2(hash2(cell + 3.0), hash2(cell + 7.0)) - 0.5)));
-  float shells = step(0.985, speck) * dot2 * fine * smoothstep(1.6, 0.2, abs(tide));
-  sand = mix(sand, vec3(0.85, 0.8, 0.72), shells);
-  sand = mix(sand, vec3(0.12, 0.1, 0.085), step(speck, 0.003) * dot2 * fine);
-  // The grass: tufts at its edge, greens in patches, a few dry blades, and small flowers.
-  float cover = smoothstep(0.4, 0.62, vLand.y * (0.75 + 0.5 * noise(p * 0.35 + 2.0)) + (noise(p * 0.9) - 0.5) * 0.45 + (noise(p * 5.5) - 0.5) * 0.4 * fine);
-  float g = noise(p * 0.5) * 0.6 + noise(p * 2.3) * 0.4;
-  float blades = mix(0.5, noise(p * vec2(34.0, 9.0)) * 0.5 + noise(p * vec2(11.0, 41.0)) * 0.5, fine);
-  vec3 grass = mix(vec3(0.012, 0.06, 0.01), vec3(0.045, 0.12, 0.016), g) * (0.65 + 0.7 * blades);
-  grass = mix(grass, vec3(0.16, 0.13, 0.04), smoothstep(0.55, 0.85, noise(p * 1.1 + 9.0)) * 0.6);
-  grass = mix(grass, vec3(0.8, 0.75, 0.5), step(0.994, speck) * dot2 * fine);
-  vec3 rock = mix(vec3(0.07, 0.065, 0.06), vec3(0.15, 0.13, 0.11), noise(p * 1.7)) * (0.8 + 0.4 * noise(p * 11.0));
-  float sandy = (1.0 - cover) * (1.0 - vLand.z);
-  vec3 albedo = mix(sand, grass, cover);
-  albedo = mix(albedo, rock, vLand.z);
+  float spot = smoothstep(0.3, 0.12, length(fract(p * 16.0) - 0.5 - 0.3 * (vec2(hash2(cell + 3.0), hash2(cell + 7.0)) - 0.5))) * fine;
+  if (inland < 7.0) {
+    float reach = SWASH_REACH + (noise(p * 0.5) - 0.5) * 0.3;
+    wet = 1.0 - smoothstep(reach - 0.1, reach + 0.25, inland);
+    damp = 1.0 - smoothstep(reach, reach + 1.8, inland);
+    sand *= mix(vec3(1.0), vec3(0.8, 0.78, 0.74), damp);
+    sand = mix(sand, sand * WET_SAND, wet);
+    // The line of the last high water: dry weed in a thin broken band, and a few shells.
+    float tide = inland - reach - 1.1 - (noise(p * 0.22) - 0.5) * 1.4;
+    float weed = smoothstep(0.3, 0.0, abs(tide)) * smoothstep(0.45, 0.7, noise(p * 3.3)) * fine;
+    sand = mix(sand, vec3(0.1, 0.08, 0.035), weed * 0.75);
+    sand = mix(sand, vec3(0.85, 0.8, 0.72), step(0.985, speck) * spot * smoothstep(1.6, 0.2, abs(tide)));
+  }
+  sand = mix(sand, vec3(0.12, 0.1, 0.085), step(speck, 0.003) * spot);
+  vec3 albedo = sand;
+  float sandy = 1.0;
+  if (vLand.y > 0.02) {
+    // The grass: thin at its edge, where the sand shows between the tufts, greens in patches, a
+    // few dry blades, and small flowers.
+    float cover = smoothstep(0.4, 0.75, vLand.y * (0.75 + 0.5 * noise(p * 0.35 + 2.0)) + (noise(p * 0.9) - 0.5) * 0.45 + (noise(p * 5.5) - 0.5) * 0.5 * fine);
+    float g = noise(p * 0.5) * 0.6 + noise(p * 2.3) * 0.4;
+    float blades = mix(0.5, noise(p * vec2(34.0, 9.0)) * 0.5 + noise(p * vec2(11.0, 41.0)) * 0.5, fine);
+    vec3 grass = mix(vec3(0.016, 0.05, 0.012), vec3(0.05, 0.1, 0.02), g) * (0.6 + 0.8 * blades);
+    grass = mix(grass, vec3(0.15, 0.12, 0.045), smoothstep(0.5, 0.85, noise(p * 1.1 + 9.0)) * 0.65);
+    grass = mix(grass, vec3(0.8, 0.75, 0.5), step(0.994, speck) * spot);
+    cover *= 0.9;
+    albedo = mix(sand, grass, cover);
+    sandy = 1.0 - cover;
+  }
+  if (vLand.z > 0.002) {
+    vec3 rock = mix(vec3(0.07, 0.065, 0.06), vec3(0.15, 0.13, 0.11), noise(p * 1.7)) * (0.8 + 0.4 * noise(p * 11.0));
+    albedo = mix(albedo, rock, vLand.z);
+    sandy *= 1.0 - vLand.z;
+  }
   // The light: the sun on the ripples of the sand, with the shadows, and the sky.
   vec2 tilt = sandTilt(p, px) * sandy * (1.0 - damp);
   vec3 ripples = normalize(n + vec3(-tilt.x, 0.0, -tilt.y));
@@ -600,7 +612,7 @@ void main() {
   vec3 r = reflect(-view, normalize(mix(n, vec3(0.0, 1.0, 0.0), 0.8)));
   r.y = max(r.y, 0.04);
   float fresnel = 0.03 + 0.97 * pow(1.0 - max(0.0, view.y), 5.0);
-  color = mix(color, skyColor(normalize(r)), wet * fresnel * 0.7 * (1.0 - vLand.z));
+  color = mix(color, skyColor(normalize(r)) * vec3(1.0, 0.95, 0.85), wet * fresnel * 0.5 * (1.0 - vLand.z));
   color += SUN_LIGHT * pow(max(0.0, dot(normalize(r), SUN_DIR)), 180.0) * wet * sunny * 1.5;
   // Under the water, the sand fades to the color of the shallows, so the edge of the water is soft.
   float under = smoothstep(0.0, -0.35, vWorld.y - uWater);
@@ -691,30 +703,35 @@ void main() {
   // bends the lines of the depth, so the colors do not follow the shore as plain rings.
   float lift = vWorld.y - uWater;
   float film = lift - beachHeight(max(-vShore, 0.0));
-  float out2 = max(vShore, 0.0);
-  float s = out2 + (noise(p * 0.15) - 0.5) * 3.2 * smoothstep(0.5, 6.0, out2);
+  float offshore = max(vShore, 0.0);
+  float s = offshore + (noise(p * 0.15) - 0.5) * 3.2 * smoothstep(0.5, 6.0, offshore);
   float depth = vShore < 0.0 ? max(film, 0.0) : max(lift, 0.0) + 0.3 * max(s, 0.0) * (1.0 + max(s, 0.0) / 40.0);
 
-  // The water scatters the light, so a shadow on it is lighter than a shadow on the sand.
-  vec4 shadows = shadowsAt(vWorld, uTime);
+  // The water scatters the light, so a shadow on it is lighter than a shadow on the sand. The
+  // shadow map ends near the island.
+  vec4 shadows = vec4(0.0);
+  if (offshore < 70.0) {
+    shadows = shadowsAt(vWorld, uTime);
+  }
   float sunny = 0.42 + 0.58 * sunShare(shadows);
   // The shadows of the clouds drift over the open sea.
-  float cloud = 1.0 - 0.3 * smoothstep(0.52, 0.74, noise(p * 0.011 + uTime * 0.004)) * smoothstep(14.0, 50.0, out2);
+  float cloud = 1.0 - 0.3 * smoothstep(0.52, 0.74, noise(p * 0.011 + uTime * 0.004)) * smoothstep(14.0, 50.0, offshore);
 
-  // The bed: wet sand with ripples, and dark patches of reef and sea grass away from the shore.
-  vec2 bed = p + ripples.xz * depth * 0.8;
-  vec3 sand = sandColor(bed, px) * mix(WET_SAND, vec3(1.3), smoothstep(0.0, 0.7, depth));
-  float reef = smoothstep(0.46, 0.6, noise(bed * 0.1 + 7.0) * 0.65 + noise(bed * 0.41) * 0.35) * smoothstep(3.0, 7.0, s);
-  sand = mix(sand, vec3(0.035, 0.07, 0.04), reef * 0.88);
-  vec2 bedTilt = vec2(0.3, 0.95) * cos(dot(bed, vec2(0.3, 0.95)) * 9.0 + noise(bed * 0.4) * 5.0) * 0.12 * (1.0 - smoothstep(0.05, 0.3, px));
-  float near = 1.0 - smoothstep(12.0, 45.0, distance);
-  float net = lightNet(bed * 1.5 + vec2(uTime * 0.13, uTime * 0.1), uTime * 0.7) * 0.65 + lightNet(bed * 2.6 + 5.0, uTime * 0.9) * 0.35;
-  float pattern = net * exp(-depth * 0.28) * smoothstep(0.03, 0.5, depth) * near;
-  vec3 bedLight = SUN_LIGHT * (SUN_DIR.y + dot(bedTilt, SUN_DIR.xz)) * sunny * (0.9 + 1.2 * pattern) + SKY_LIGHT;
   // The water takes the red light first, and the deep water scatters blue light back.
-  vec3 through = exp(-depth * ABSORB);
-  vec3 body = SCATTER * (1.0 - exp(-depth * 0.085)) * (0.4 + 0.6 * sunny);
-  vec3 water = sand * bedLight * through + body;
+  vec3 water = SCATTER * (1.0 - exp(-depth * 0.085)) * (0.4 + 0.6 * sunny);
+  if (s < 45.0) {
+    // The bed: wet sand with ripples, and dark patches of reef and sea grass away from the shore.
+    vec2 bed = p + ripples.xz * depth * 0.8;
+    vec3 sand = sandColor(bed, px) * mix(WET_SAND, vec3(1.3), smoothstep(0.0, 0.7, depth));
+    float reef = smoothstep(0.46, 0.6, noise(bed * 0.1 + 7.0) * 0.65 + noise(bed * 0.41) * 0.35) * smoothstep(3.0, 7.0, s);
+    sand = mix(sand, vec3(0.035, 0.07, 0.04), reef * 0.88);
+    vec2 bedTilt = vec2(0.3, 0.95) * cos(dot(bed, vec2(0.3, 0.95)) * 9.0 + noise(bed * 0.4) * 5.0) * 0.12 * (1.0 - smoothstep(0.05, 0.3, px));
+    float near = 1.0 - smoothstep(12.0, 45.0, distance);
+    float net = lightNet(bed * 1.5 + vec2(uTime * 0.13, uTime * 0.1), uTime * 0.7) * 0.65 + lightNet(bed * 2.6 + 5.0, uTime * 0.9) * 0.35;
+    float pattern = net * exp(-depth * 0.28) * smoothstep(0.03, 0.5, depth) * near;
+    vec3 bedLight = SUN_LIGHT * (SUN_DIR.y + dot(bedTilt, SUN_DIR.xz)) * sunny * (0.9 + 1.2 * pattern) + SKY_LIGHT;
+    water += sand * bedLight * exp(-depth * ABSORB);
+  }
   water = mix(water, DEEP * (0.5 + 0.5 * sunny), smoothstep(45.0, 170.0, s));
   // The light of the face: the sun and the sky.
   float facing = max(0.0, dot(n, SUN_DIR));
@@ -733,21 +750,25 @@ void main() {
   float glint = pow(max(0.0, dot(r, SUN_DIR)), 260.0);
   color += SUN_LIGHT * glint * 7.0 * sunny * cloud;
   // Lanes of wind on the open sea: short bright streaks that come and go.
-  float lanes = smoothstep(0.78, 0.9, noise(p * vec2(0.3, 1.0) + vec2(uTime * 0.16, uTime * 0.05))) * smoothstep(0.45, 0.75, noise(p * 0.06 - uTime * 0.012));
-  color += vec3(0.3, 0.4, 0.46) * lanes * smoothstep(18.0, 60.0, out2) * (1.0 - smoothstep(250.0, 700.0, distance)) * cloud;
+  if (offshore > 18.0 && distance < 700.0) {
+    float lanes = smoothstep(0.78, 0.9, noise(p * vec2(0.3, 1.0) + vec2(uTime * 0.16, uTime * 0.05))) * smoothstep(0.45, 0.75, noise(p * 0.06 - uTime * 0.012));
+    color += vec3(0.3, 0.4, 0.46) * lanes * smoothstep(18.0, 60.0, offshore) * (1.0 - smoothstep(250.0, 700.0, distance)) * cloud;
+  }
 
   // The foam: a lace at the thin edge of the water, lines on the rollers that break near the
   // shore, and a ring around each post and rock in the water.
-  float lace = smoothstep(0.3, 0.7, noise(p * 3.6 - uTime * 0.25) * 0.6 + noise(p * 9.0 + uTime * 0.4) * 0.4);
-  float thin = (1.0 - smoothstep(0.0, 0.014, film)) * step(vShore, 0.6) * (0.45 + 0.55 * lace);
-  float trail = (1.0 - smoothstep(0.01, 0.06, film)) * step(vShore, 0.6) * lace * lace * 0.65;
-  float phase = vShore / ${floatOf(ISLAND_WATER.rollerLength)} + uTime * ${floatOf(ISLAND_WATER.rollerRate)};
-  float crest = smoothstep(0.085, 0.0, abs(fract(phase) - 0.2));
-  float broken = smoothstep(0.38, 0.58, noise(p * 0.45 + uTime * 0.03));
-  float roller = crest * broken * (0.35 + 0.65 * lace) * smoothstep(0.2, 1.0, vShore) * (1.0 - smoothstep(4.5, 10.0, vShore));
-  float ring = smoothstep(0.16, 0.5, shadows.w) * (0.35 + 0.65 * lace) * step(-0.2, vShore);
-  float foam = clamp(max(max(thin, trail), max(roller, ring)), 0.0, 1.0);
-  color = mix(color, FOAM * (0.4 + 0.6 * sunny), foam * (1.0 - smoothstep(40.0, 110.0, distance)));
+  if (vShore < 14.0 && distance < 110.0) {
+    float lace = smoothstep(0.3, 0.7, noise(p * 3.6 - uTime * 0.25) * 0.6 + noise(p * 9.0 + uTime * 0.4) * 0.4);
+    float thin = (1.0 - smoothstep(0.0, 0.014, film)) * step(vShore, 0.6) * (0.45 + 0.55 * lace);
+    float trail = (1.0 - smoothstep(0.01, 0.06, film)) * step(vShore, 0.6) * lace * lace * 0.65;
+    float phase = vShore / ${floatOf(ISLAND_WATER.rollerLength)} + uTime * ${floatOf(ISLAND_WATER.rollerRate)};
+    float crest = smoothstep(0.085, 0.0, abs(fract(phase) - 0.2));
+    float broken = smoothstep(0.38, 0.58, noise(p * 0.45 + uTime * 0.03));
+    float roller = crest * broken * (0.35 + 0.65 * lace) * smoothstep(0.2, 1.0, vShore) * (1.0 - smoothstep(4.5, 10.0, vShore));
+    float ring = smoothstep(0.16, 0.5, shadows.w) * (0.35 + 0.65 * lace) * step(-0.2, vShore);
+    float foam = clamp(max(max(thin, trail), max(roller, ring)), 0.0, 1.0);
+    color = mix(color, FOAM * (0.4 + 0.6 * sunny), foam * (1.0 - smoothstep(40.0, 110.0, distance)));
+  }
 
   // The far sea fades to an even blue, and into the bright haze at the horizon.
   color = mix(color, FAR_SEA, smoothstep(80.0, 900.0, distance) * 0.7);
