@@ -579,8 +579,8 @@ function addGifts(list: Triangles, bake: Bake, tree: GreatTree, random: () => nu
     const r = reach * (0.7 + 0.25 * random());
     const x = tree.x + Math.sin(a) * r;
     const z = tree.z + Math.cos(a) * r;
-    const w = 0.7 + 0.45 * random();
-    const h = 0.5 + 0.45 * random();
+    const w = 0.6 + 0.3 * random();
+    const h = 0.45 + 0.3 * random();
     const colors = GIFT_COLORS[Math.floor(random() * GIFT_COLORS.length)]!;
     addBox(
       list,
