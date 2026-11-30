@@ -656,6 +656,13 @@ function addLanterns(list: Triangles, bake: Bake, posts: readonly Lantern[]): vo
       ];
       list.lit(bake, e0, roof, e1, TOWN_COLORS.iron);
       list.lit(bake, e0, [post.x, post.top, post.z], e1, TOWN_COLORS.iron);
+      // A cap of snow lies on the roof of the lantern.
+      const cap = (a: number): Vec3 => [
+        post.x + Math.cos(a) * glass * 1.2,
+        post.top + glass * 0.32,
+        post.z + Math.sin(a) * glass * 1.2,
+      ];
+      list.lit(bake, cap(a0), [roof[0], roof[1] + 0.05, roof[2]], cap(a1), TOWN_COLORS.snow);
     }
   }
 }
