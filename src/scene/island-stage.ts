@@ -16,7 +16,7 @@ import type { StageStyle, StageSurface } from './stage.ts';
 
 /**
  * The stage of the sunny island (design 4.5, venues): a deck on posts in the sand, of the
- * weathered wood of the pier and the huts of the lagoon. The top is wide boards with no finish.
+ * warm brown wood of the pier. The top is wide boards with no finish.
  * The edge is the ends of the boards over a skirt of two boards that goes down to the sand, with
  * posts that go into the sand. The podium takes the color of the boards. The values are in meters.
  */

@@ -1,5 +1,5 @@
 /**
- * The GLSL of the weathered wood of the sunny island (design 4.5, venues): the tone of a plank
+ * The GLSL of the wood of the sunny island (design 4.5, venues): the tone of a plank
  * from its grain, and the tone of a post from its fibers. The near parts (`NEAR_FRAGMENT` of
  * `scene/island-shaders.ts`) and the deck of the stage (`scene/island-stage.ts`) share it, so the
  * pier and the deck have one wood. It needs `noise()` of `NOISE_GLSL`. Far from the camera, each

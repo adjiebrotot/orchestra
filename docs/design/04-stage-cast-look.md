@@ -1724,11 +1724,12 @@ stay intact.
 - **Sunny island** (`ISLAND` of `scene/island.ts`, `ISLAND_LAND` of `scene/island-land.ts`,
   `ISLAND_BUILDINGS` of `scene/island-buildings.ts`, `PLANT_COLORS` of `scene/island-plants.ts`,
   `ISLAND_SKY` of `scene/island-sky.ts`, `SUN` of `scene/island-mesh.ts`, `ISLAND_WATER` of
-  `scene/island-shaders.ts`, `ISLAND_SHADOW` of `scene/island-shadow.ts`). The stage is a deck
-  of weathered wood on the white beach of a tropical island on a clear day. Turquoise shallows go to a
+  `scene/island-shaders.ts`, `ISLAND_SHADOW` of `scene/island-shadow.ts`). The image
+  `island-target.webp` is the target of the scene (design 1). The stage is a deck
+  of warm brown wood on the white beach of a tropical island on a clear day. Turquoise shallows go to a
   deep blue sea behind the stage. Coconut palms lean over the beach at the two sides of the
-  stage. A pier with rope rails leads to huts on stilts in the lagoon at the back right. A
-  lighthouse stands on a
+  stage. A pier with rope rails and lanterns leads to huts on stilts in the lagoon at the back
+  right. A white house with a red roof and a lighthouse stand on a
   rocky point at the end of a spit of sand at the back left. Two steps and a boardwalk lead from
   the front of the stage through a grove of palms, ferns, bushes with flowers, and banana plants. A parasol
   with a lounger, a canoe, surfboards, driftwood, and coconuts lie on the sand. Sailboats and a
@@ -1742,8 +1743,8 @@ stay intact.
     grass along the boardwalk. In front of the stage, the ground rises over a longer distance
     under the boardwalk. Reason: a face of the ground is flat between two rings, and with the
     short rise, the faces stood above the planks.
-  - **Stage.** The orchestra plays on a raised deck on posts in the sand, of the weathered
-    wood of the pier and the huts of the lagoon. The deck is the stage style of the island
+  - **Stage.** The orchestra plays on a raised deck on posts in the sand, of the warm brown
+    wood of the pier, as teak. The deck is the stage style of the island
     (`ISLAND_STAGE`, `DECK`, and `DECK_COLORS` of `scene/island-stage.ts`; materials). The
     outline of the stage is a square with cut corners. A built deck suits this outline, and
     natural rock has no such outline. The surface draws wide boards that run from the left to
@@ -1754,21 +1755,27 @@ stay intact.
     it. The pier and the deck draw the grain of a plank and the fibers of a post with one GLSL
     (`plankTone()` and `postTone()` of `scene/island-wood.ts`), and they take their colors from
     the same constants. Thus the two are one wood. Each board ends on a
-    joist, and each joist has a row of nail heads. A thin layer of blown sand lies on the boards
+    joist, and each joist has a row of nail heads. A little blown sand lies on the boards
     near the edge, in the corners, and at the top of the steps. Sand also lies in the gaps of
     the outer boards. The middle stays clean. Each fine pattern fades where it is smaller than a
     pixel. The deck has no mat, because the boards alone fill the top. The edge is the ends of
-    the boards, which stand out over a fascia beam. Square posts with pointed caps stand at the
+    the boards, which stand out over a fascia. Square posts with pointed caps stand at the
     corners and along the sides (`deckPosts()`). The posts have the color and the fibers of the
-    posts of the pier, and they go into the sand. The beam has a color between the wood of a post
-    and of a dark plank. The space between the beam and the sand is open, with a
-    dark wall far behind it, so the deck stands above the beach. All of the deck takes the
+    posts of the pier, and they go into the sand. The fascia has a color between the wood of a
+    post and of a dark plank. It is a skirt of two boards that goes down to the sand (`fascia`
+    of `DECK`). Reason: an open space under the deck showed a dark band in the low default view.
+    A lantern with warm glass stands on each corner post (`addLantern()`,
+    `deckLanternSpots()`), and each riser of the steps has two small lights. The glass has its
+    color with no light of the sun, and its value stays low, because a bright value went to
+    white in the tone mapping. All of the deck takes the
     light of the island (`islandLightAt()`) in place of the stage lights and the rim lights: the
     sun, the sky, and the bounce of the sand. Thus a board in the sun has the brightness of a
     plank of the pier, and a post of the deck has the light of a post of the pier. Reason: the
     pool of the stage lights ends at the outline, and it gave the deck a dark and uneven light.
     On the boards and the podium, the share of the key light that reaches a point is the share
     of the sun. Thus the shadows of the players have the shade of the shadows of the palms. The
+    surface also reads the shadow map of the island (`DECK_SHADOW`), so the shadows of the
+    fronds and of the tall parts fall on the deck. The
     wood has no gloss, as the wood of the pier. Only the conductor stand and the score keep a
     gloss (`stand` of `DECK`). The players keep the pool. Each part of the frame has a color of its own,
     by which the surface knows it. The wood of the podium takes the mean color of the boards. Outside
@@ -1776,12 +1783,13 @@ stay intact.
     stays level in front of the steps. Two steps of planks lead from the boardwalk to the middle
     of the front edge, between two posts (`addDeckSteps()`). The planks of the steps and of the
     boardwalk have the tones and the grain of the planks of the pier (`plankColor()`), and
-    their sides have the color of its posts. Tufts of beach grass stand at some
+    their sides have the color of its posts. Each plank of the boardwalk is level across the
+    walk, so the walk shows straight lines from the low default view. Tufts of beach grass stand at some
     posts of the sides and of the back, and a crab sits on the sand (`addDeckFoot()`).
   - **Shadow map.** The build draws the shadows of the sun on a level plane into one texture
     (`bakeShadowMap()`). The triangles of the near parts, the boats, and the stage cast them.
-    The ground, the sea, and the tops of the planks read the map, so each frond, post, and roof
-    has a clear shadow. A point above or below the plane reads the map where the ray of the sun
+    The ground, the sea, the tops of the planks, and the deck of the stage read the map, so each
+    frond, post, and roof has a clear shadow. A point above or below the plane reads the map where the ray of the sun
     through the point meets the plane. Three channels keep the still low parts, the parts that
     sway, and the still parts above the deck of the pier (`ISLAND_CASTS`). A plank of the pier
     reads only the last two, because the shadow of the deck lies below the deck. The shadow of
@@ -1840,23 +1848,34 @@ stay intact.
     `opening` of `ISLAND_BUILDINGS`). Reason: at the distance of the lighthouse, one step of the
     depth buffer is some millimeters. A pane in the plane of its frame flickered in stripes.
   - **Sky.** The sky is deep blue at the zenith and bright at the horizon, with a warm glow
-    around the sun and thin high clouds that drift. Low-poly clouds stand in a far bank over the
-    horizon and in a row above it. Each corner of a puff takes the color of its normal and its
-    height. Thus a cloud is soft, white on top, and blue gray at its flat bottom. No cloud stands
-    high in the sky, because a view from below shows its flat bottom. The mist of the far sea
-    covers the foot of the far islands and of the far clouds.
+    around the sun and thin high clouds that drift. Low-poly clouds stand in a bank over the
+    horizon and in a row above it (`clouds` of `ISLAND_SKY`). A cloud of the bank is a heap, as a
+    cumulus: smaller puffs stand on its first row. Each corner of a puff takes the color of its
+    normal and its height. Thus a cloud is soft, white on top, and blue gray at its flat bottom.
+    No cloud stands high in the sky, because a view from below shows its flat bottom. The far
+    island is wide, low, and green. The mist of the far sea covers the foot of the far islands
+    and of the far clouds.
   - **Daylight.** The key light is the warm sun from the front left, and the fill is the blue
     sky and the bounce of the sand (`ISLAND_LOOK`). The sun of the island (`SUN`) stands near
     the key light, so the shadows of the island and of the players fall in one direction. The
     island has no beam. The bloom starts higher than in the hall, because the bright sky and
     sand made a milky veil. The vignette is lighter, because it made the sky gray
-    (`ISLAND_DAYLIGHT`). The capture of the environment does not see the sky dome, the clouds,
+    (`ISLAND_DAYLIGHT`). The haze of the air is thin (`hazeDensity` of `ISLAND_LOOK`), because
+    a thicker haze put a pale veil over the far island and the far sea. The capture of the environment does not see the sky dome, the clouds,
     or the far islands, so the reflections take the pale clear color: the deep blue reflection
     turned the warm floor of the stage lilac.
   - **Far plane.** The camera keeps a far plane past the boats and the far shore (`far` of
     `ISLAND_DAYLIGHT`). With the far plane of the hall, the faces of the sea that cross the far
     plane got a smaller depth than a boat or a hut behind them, and the boat or the hut did not
     show. The sky, the clouds, and the far islands draw at the far plane.
+  - **Frame.** Plants and boulders frame the default view, as in the target image
+    (`addFramePlants()`). At each side of the boardwalk, a hibiscus, a plant with wide leaves,
+    ferns, and round boulders stand in the bottom corners of the view. They are low and stay in
+    each view, and a camera in front of them looks over them. A hibiscus and a banana plant grow
+    at each side of the deck. A palm at each side of the stage leans in, so its crown hangs into
+    a top corner of the view. Two palms beside the boardwalk stand near the default camera. The
+    cutaway takes them out of the default view, and the shadows of their fronds stay on the sand
+    and on the planks.
   - **Cutaway.** A palm, a banana plant, a hut, a surfboard, the parasol, or the lighthouse
     between the camera and the stage leaves the view (`ISLAND.cutaway`), as the buildings of the
     town do. Its shadow stays, as the shadow of a tree outside the frame. Only low plants grow in
