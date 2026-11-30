@@ -62,7 +62,7 @@ export const BUILDING_COLORS = {
   pennant: [1.5, 0.16, 0.08],
   crab: [0.7, 0.07, 0.03],
   lantern: [0.075, 0.036, 0.018],
-  lanternGlass: [3.4, 2.0, 0.72],
+  lanternGlass: [1.7, 0.85, 0.2],
 } as const satisfies Readonly<Record<string, Rgb>>;
 
 /** The colors of the surfboards: turquoise, coral, yellow, and white with a blue stripe. */
