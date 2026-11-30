@@ -1742,8 +1742,9 @@ stay intact.
     by which the surface knows it. The wood of the podium takes the mean color of the boards. Outside
     the outline, sand lies in a low drift against the posts (`drift` of `ISLAND_LAND`), and it
     stays level in front of the steps. Two steps of planks lead from the boardwalk to the middle
-    of the front edge, between two posts (`addDeckSteps()`). Their planks have the tones of the
-    planks of the pier. Tufts of beach grass stand at some
+    of the front edge, between two posts (`addDeckSteps()`). The planks of the steps and of the
+    boardwalk have the tones and the grain of the planks of the pier (`plankColor()`), and
+    their sides have the color of its posts. Tufts of beach grass stand at some
     posts of the sides and of the back, and a crab sits on the sand (`addDeckFoot()`).
   - **Shadow map.** The build draws the shadows of the sun on a level plane into one texture
     (`bakeShadowMap()`). The triangles of the near parts, the boats, and the stage cast them.

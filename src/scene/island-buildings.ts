@@ -1325,7 +1325,8 @@ export function addSurfboard(
 
 /**
  * Adds a boardwalk on the sand: planks across a path, each on the sand at its own height, with
- * small gaps and its own tone.
+ * small gaps. The planks have the tones of the planks of the pier, and their sides have the color
+ * of its posts.
  *
  * @param list The triangles.
  * @param from The start of the path on the ground (x, z).
@@ -1361,11 +1362,11 @@ export function addBoardwalk(
     const a = i * plank;
     const b = a + plank - 0.035;
     const lift = 0.05 + (random() - 0.5) * 0.012;
-    const color = mix(BUILDING_COLORS.driftwood, BUILDING_COLORS.plankLight, 0.4 * random());
+    const color = plankColor(random);
     // A plank is a little shorter or longer at each end, as on a walk built by hand.
     const left = -1 - 0.06 * random();
     const right = 1 + 0.06 * random();
-    const side = mix(BUILDING_COLORS.driftwood, BUILDING_COLORS.driftwoodDark, 0.5);
+    const side = BUILDING_COLORS.post;
     addPlankTop(
       list,
       [at(a, right, lift), at(a, left, lift), at(b, left, lift), at(b, right, lift)],
