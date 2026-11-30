@@ -87,8 +87,8 @@ export function mix(from: number, to: number, w: number): number {
 }
 
 /**
- * Blends two focuses of the lens (design 2.5, 4.5): the focus distance and the blur scale change
- * linearly. The blur passes run while one of the two focuses needs them.
+ * Blends two focuses of the lens (design 2.5, 4.5): the focus distance, the blur scale, and the
+ * limit of the near blur change linearly. The blur passes run while one of the two focuses needs them.
  *
  * @param from The focus at the weight 0.
  * @param to The focus at the weight 1.
@@ -102,6 +102,7 @@ export function blendFocus(from: Focus, to: Focus, w: number): Focus {
   return {
     distance: mix(from.distance, to.distance, w),
     scale: mix(from.scale, to.scale, w),
+    nearBlur: mix(from.nearBlur, to.nearBlur, w),
     active: from.active || to.active,
   };
 }

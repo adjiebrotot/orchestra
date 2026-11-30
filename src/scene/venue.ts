@@ -7,6 +7,7 @@ import { BEAM_LOOK } from './beam.ts';
 import type { BeamPalette } from './beam.ts';
 import { ENVIRONMENT } from './environment.ts';
 import type { EnvironmentPalette } from './environment.ts';
+import type { BackdropLens } from './focus.ts';
 import { BACK_ROW_LIGHT, FILL, KEY_LIGHT, RIM_LIGHT, SIDE_LIGHT } from './lights.ts';
 import type { StageLightPalette } from './lights.ts';
 import { CLEAR_COLOR, POST_LOOK, ROOM_HAZE } from './post.ts';
@@ -76,6 +77,11 @@ export interface VenueLook {
    * venues. A venue in daylight takes less, because the vignette made its bright sky gray.
    */
   readonly vignette: number;
+  /**
+   * The soft backdrop of Free mode (design 4.5, post effects), or `null` for a venue that is
+   * sharp at each distance.
+   */
+  readonly backdrop: BackdropLens | null;
 }
 
 /**
@@ -85,6 +91,14 @@ export interface VenueLook {
  * stage is in its lower third. The tree, the cottages, and the market stalls frame the players.
  */
 export const TOWN_VIEW: VenueView = { lower: 11 * MathUtils.DEG2RAD, zoom: 1.03, lift: 1.1 };
+
+/**
+ * The soft backdrop of the Christmas town in Free mode (design 4.5, post effects), as in
+ * `town-target.webp`: the stage, the tree, and the two cottages behind it are sharp, and the far
+ * cottages, the forest, and the hills are soft discs of light. The blur starts a little behind
+ * the far corners of the stage.
+ */
+export const TOWN_BACKDROP: BackdropLens = { start: 0.85, scale: 0.03 };
 
 /**
  * The default view of the sunny island (design 4.5, camera): 22° lower than the plain view, at the
@@ -291,9 +305,14 @@ function nightValues(far = 0): DaylightValues {
 
 /** The look values, the default view, and the daylight values of each venue other than the hall. */
 const VENUES = {
-  'christmas-plaza': { look: CHRISTMAS_LOOK, view: PLAIN_VIEW, daylight: null },
-  'christmas-town': { look: TOWN_LOOK, view: TOWN_VIEW, daylight: null },
-  'sunny-island': { look: ISLAND_LOOK, view: ISLAND_VIEW, daylight: ISLAND_DAYLIGHT },
+  'christmas-plaza': { look: CHRISTMAS_LOOK, view: PLAIN_VIEW, daylight: null, backdrop: null },
+  'christmas-town': { look: TOWN_LOOK, view: TOWN_VIEW, daylight: null, backdrop: TOWN_BACKDROP },
+  'sunny-island': {
+    look: ISLAND_LOOK,
+    view: ISLAND_VIEW,
+    daylight: ISLAND_DAYLIGHT,
+    backdrop: null,
+  },
 } as const;
 
 /**
@@ -333,10 +352,11 @@ export function venueLookOf(scene: SceneId): VenueLook {
       environment: ENVIRONMENT,
       view: PLAIN_VIEW,
       ...nightValues(),
+      backdrop: null,
     };
   }
 
-  const { look: c, view, daylight } = VENUES[scene];
+  const { look: c, view, daylight, backdrop } = VENUES[scene];
   return {
     clearColor: c.clearColor,
     lights: {
@@ -370,5 +390,6 @@ export function venueLookOf(scene: SceneId): VenueLook {
     },
     view,
     ...(daylight ?? nightValues(scene === 'christmas-town' ? TOWN_FAR : 0)),
+    backdrop,
   };
 }

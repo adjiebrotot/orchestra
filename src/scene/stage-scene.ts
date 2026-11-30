@@ -49,7 +49,14 @@ import {
   createEnvironmentSteps,
 } from './environment.ts';
 import type { CaptureOptions } from './environment.ts';
-import { FREE_LENS, focusOf, freeFocusDistance, freeFocusOf, heroFocusDepth } from './focus.ts';
+import {
+  FREE_LENS,
+  backdropFocusOf,
+  focusOf,
+  freeFocusDistance,
+  freeFocusOf,
+  heroFocusDepth,
+} from './focus.ts';
 import type { Focus, FocusSpot, FocusView } from './focus.ts';
 import { createMaterials } from './geometry.ts';
 import {
@@ -1708,6 +1715,9 @@ export class StageScene {
         shot.focusPull ?? 1,
         depth,
       );
+    } else if (view.look.backdrop) {
+      const orbit = camera.position.distanceTo(aimPoint.fromArray(target));
+      focus = backdropFocusOf(orbit, camera.far, view.stageSide, view.look.backdrop);
     } else {
       let distance = freeFocusDistance(position, target, view.stageSide, view.spots);
       const last = this.#focusDistance;

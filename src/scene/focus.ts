@@ -77,6 +77,11 @@ export interface Focus {
   /** The blur scale of {@link blurScale}, as a part of the image height. */
   readonly scale: number;
   /**
+   * The largest diameter of the blur disc in front of the focus, as a part of the image height:
+   * {@link LENS}.maxNearBlur for a lens, and 0 for a soft backdrop ({@link backdropFocusOf}).
+   */
+  readonly nearBlur: number;
+  /**
    * True if a point at the far plane gets a blur disc larger than {@link LENS}.sharpBlur. Else
    * the frame skips the blur passes. The near side does not count, because a far camera has
    * nothing near it.
@@ -127,7 +132,12 @@ export function focusOf(
   );
   const distance = Math.max(0.1, depth ?? toPoint) * pull;
   const scale = blurScale(distance, fovDegrees, apertureAt(toPoint, stageSide));
-  return { distance, scale, active: blurAt(far, distance, scale) > LENS.sharpBlur };
+  return {
+    distance,
+    scale,
+    nearBlur: LENS.maxNearBlur,
+    active: blurAt(far, distance, scale) > LENS.sharpBlur,
+  };
 }
 
 /**
@@ -401,5 +411,55 @@ export function freeFocusOf(
   const distance = Math.max(0.1, focusDistance);
   const aperture = apertureAt(orbitDistance, stageSide) * FREE_LENS.apertureShare;
   const scale = blurScale(distance, fovDegrees, aperture);
-  return { distance, scale, active: blurAt(far, distance, scale) > LENS.sharpBlur };
+  return {
+    distance,
+    scale,
+    nearBlur: LENS.maxNearBlur,
+    active: blurAt(far, distance, scale) > LENS.sharpBlur,
+  };
+}
+
+/**
+ * The soft backdrop of a venue in Free mode (design 4.5, post effects): the parts of the venue
+ * behind the stage get a blur that grows with their distance, and the stage and the players stay
+ * sharp. A thin lens cannot give this image: an aperture that blurs the far town also blurs the
+ * near players.
+ */
+export interface BackdropLens {
+  /**
+   * The distance behind the orbit target at which the blur starts, in stage sides. The far
+   * corners of the stage are 0.65 stage sides behind the target of the default view.
+   */
+  readonly start: number;
+  /**
+   * The diameter of the blur disc of a point at an infinite distance, as a part of the image
+   * height. A point at two times the distance of the start gets half of it.
+   */
+  readonly scale: number;
+}
+
+/**
+ * Calculates the focus of a frame of Free mode in a venue with a soft backdrop (design 4.5). The
+ * blur starts behind the stage and grows with the distance, and no point in front of the start
+ * gets a blur.
+ *
+ * @param orbitDistance The distance from the camera to the orbit target, in meters.
+ * @param far The far plane, in meters.
+ * @param stageSide The stage side `S`, in meters.
+ * @param lens The soft backdrop of the venue.
+ * @returns The focus.
+ */
+export function backdropFocusOf(
+  orbitDistance: number,
+  far: number,
+  stageSide: number,
+  lens: BackdropLens,
+): Focus {
+  const distance = orbitDistance + lens.start * stageSide;
+  return {
+    distance,
+    scale: lens.scale,
+    nearBlur: 0,
+    active: blurAt(far, distance, lens.scale) > LENS.sharpBlur,
+  };
 }

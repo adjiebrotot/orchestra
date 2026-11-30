@@ -1054,6 +1054,7 @@ export class PostPipeline {
     setUniform(material.uniforms, 'uFar', camera.far);
     setUniform(material.uniforms, 'uFocus', focus.distance);
     setUniform(material.uniforms, 'uBlurScale', focus.scale);
+    setUniform(material.uniforms, 'uMaxNearBlur', focus.nearBlur);
     setUniform(material.uniforms, 'uPixelsPerBlur', pixelsPerBlur);
   }
 
