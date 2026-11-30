@@ -29,7 +29,7 @@ import type { Church, Stall } from './christmas-town-buildings.ts';
 import { facadeOf, onFacade } from './christmas-town-facade.ts';
 import type { Box, Facade } from './christmas-town-facade.ts';
 import { addHouse, houseLights, planRow } from './christmas-town-houses.ts';
-import type { House, RowPlan } from './christmas-town-houses.ts';
+import type { RowPlan } from './christmas-town-houses.ts';
 import { LAND_FRAGMENT, farGeometry } from './christmas-town-far.ts';
 import { FOREST, addForestPine, plantForest } from './christmas-town-forest.ts';
 import {
@@ -54,7 +54,6 @@ import {
 } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
 import {
-  addBarrel,
   addBench,
   addGarland,
   addLogPile,
@@ -147,6 +146,10 @@ export const TOWN = {
    * front of the orchestra. A camera in or near the footprint of a building does not see it.
    */
   cutaway: (38 * Math.PI) / 180,
+  /** The height of the snowman in front of the stage. */
+  snowman: 1.5,
+  /** The number of gifts at the foot of the great tree. */
+  gifts: 6,
   /**
    * The falling snow: the radius and the height of its column, as parts of `u`, and the radius of
    * the space around the players that no flake covers, as a part of the half stage side.
@@ -202,8 +205,8 @@ const GIFT_COLORS: readonly (readonly [Rgb, Rgb])[] = [
     [0.45, 0.02, 0.03],
   ],
   [
-    [0.04, 0.07, 0.32],
-    [0.62, 0.62, 0.66],
+    [0.6, 0.5, 0.36],
+    [0.5, 0.03, 0.03],
   ],
   [
     [0.55, 0.38, 0.1],
@@ -560,7 +563,7 @@ function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
 }
 
 /**
- * Adds the gifts at the foot of the great tree, on the side of the stage.
+ * Adds a few large gifts at the foot of the great tree, on the side of the stage.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
@@ -569,13 +572,13 @@ function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
  */
 function addGifts(list: Triangles, bake: Bake, tree: GreatTree, random: () => number): void {
   const reach = TOWN.tree.radius * tree.height;
-  for (let k = 0; k < 16; k++) {
-    const a = (random() - 0.5) * Math.PI * 1.3;
-    const r = reach * (0.55 + 0.45 * random());
+  for (let k = 0; k < TOWN.gifts; k++) {
+    const a = ((k + 0.5) / TOWN.gifts - 0.5 + (random() - 0.5) * 0.08) * Math.PI * 1.2;
+    const r = reach * (0.7 + 0.25 * random());
     const x = tree.x + Math.sin(a) * r;
     const z = tree.z + Math.cos(a) * r;
-    const w = 0.45 + 0.55 * random();
-    const h = 0.35 + 0.5 * random();
+    const w = 0.7 + 0.45 * random();
+    const h = 0.5 + 0.45 * random();
     const colors = GIFT_COLORS[Math.floor(random() * GIFT_COLORS.length)]!;
     addBox(
       list,
@@ -1322,30 +1325,31 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
   const facing = Math.atan2(-x, -z);
   const fx = Math.sin(facing);
   const fz = Math.cos(facing);
-  addBall(list, bake, [x, y + 0.45 * k, z], 0.5 * k, snow, 0, 2);
-  addBall(list, bake, [x, y + 1.02 * k, z], 0.36 * k, snow, 0, 2);
+  // The balls are wide and the head is large, so that the snowman is chunky.
+  addBall(list, bake, [x, y + 0.45 * k, z], 0.55 * k, snow, 0, 3);
+  addBall(list, bake, [x, y + 1.0 * k, z], 0.4 * k, snow, 0, 3);
   const head: Vec3 = [x, y + 1.42 * k, z];
-  addBall(list, bake, head, 0.25 * k, snow, 0, 2);
+  addBall(list, bake, head, 0.31 * k, snow, 0, 3);
   for (const side of [-1, 1]) {
-    const ex = head[0] + fx * 0.21 * k + fz * side * 0.09 * k;
-    const ez = head[2] + fz * 0.21 * k - fx * side * 0.09 * k;
-    addBall(list, bake, [ex, head[1] + 0.06 * k, ez], 0.03 * k, coal, 0.3);
+    const ex = head[0] + fx * 0.27 * k + fz * side * 0.11 * k;
+    const ez = head[2] + fz * 0.27 * k - fx * side * 0.11 * k;
+    addBall(list, bake, [ex, head[1] + 0.07 * k, ez], 0.04 * k, coal, 0.3);
   }
-  for (const [i, h] of [0.92, 1.05, 1.18].entries()) {
-    const r = 0.36 * k - i * 0.015;
-    addBall(list, bake, [x + fx * r * 0.97, y + h * k, z + fz * r * 0.97], 0.035 * k, coal, 0.3);
+  for (const [i, h] of [0.9, 1.03, 1.16].entries()) {
+    const r = 0.4 * k - i * 0.02;
+    addBall(list, bake, [x + fx * r * 0.97, y + h * k, z + fz * r * 0.97], 0.04 * k, coal, 0.3);
   }
-  // The carrot: a cone from the face out.
-  const tip: Vec3 = [head[0] + fx * 0.48 * k, head[1] - 0.02 * k, head[2] + fz * 0.48 * k];
-  const root: Vec3 = [head[0] + fx * 0.22 * k, head[1] - 0.02 * k, head[2] + fz * 0.22 * k];
+  // The carrot: a short cone from the face out.
+  const tip: Vec3 = [head[0] + fx * 0.5 * k, head[1] - 0.03 * k, head[2] + fz * 0.5 * k];
+  const root: Vec3 = [head[0] + fx * 0.28 * k, head[1] - 0.03 * k, head[2] + fz * 0.28 * k];
   const carrot: Rgb = [0.55, 0.13, 0.01];
   for (let s = 0; s < 5; s++) {
     const a0 = (s / 5) * Math.PI * 2;
     const a1 = ((s + 1) / 5) * Math.PI * 2;
     const ring = (a: number): Vec3 => [
-      root[0] + fz * Math.cos(a) * 0.04 * k,
-      root[1] + Math.sin(a) * 0.04 * k,
-      root[2] - fx * Math.cos(a) * 0.04 * k,
+      root[0] + fz * Math.cos(a) * 0.055 * k,
+      root[1] + Math.sin(a) * 0.055 * k,
+      root[2] - fx * Math.cos(a) * 0.055 * k,
     ];
     list.lit(bake, tip, ring(a1), ring(a0), carrot);
   }
@@ -1366,9 +1370,9 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
       }
     }
   };
-  band(y + 1.2 * k, y + 1.3 * k, 0.27 * k, red, false);
-  band(y + 1.6 * k, y + 1.63 * k, 0.3 * k, coal, true);
-  band(y + 1.62 * k, y + 1.92 * k, 0.18 * k, coal, true);
+  band(y + 1.16 * k, y + 1.29 * k, 0.31 * k, red, false);
+  band(y + 1.66 * k, y + 1.69 * k, 0.33 * k, coal, true);
+  band(y + 1.68 * k, y + 1.92 * k, 0.21 * k, coal, true);
 }
 
 /**
@@ -1647,16 +1651,12 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     pineLights.push(...pineBulbs(pine, FLOOR_Y, pineRandom));
     addPine(heroList, world, pine, FLOOR_Y, TOWN_COLORS.pine);
   }
-  // Two snowmen in front of the stage, a large one at the left and a small one at the right.
-  for (const [sign, size] of [
-    [-1, 1.55],
-    [1, 1.05],
-  ] as const) {
-    addSnowman(heroList, world, [sign * (half - 0.4), FLOOR_Y - 0.05, half + 1.7], size);
-    shades.push(roundShade([sign * (half - 0.4), FLOOR_Y, half + 1.7], size * 0.55, 0.5));
-  }
+  // One snowman stands in front of the left corner of the stage, beside the sled.
+  const snowman: Vec3 = [-(half - 0.4), FLOOR_Y - 0.05, half + 1.7];
+  addSnowman(heroList, world, snowman, TOWN.snowman);
+  shades.push(roundShade([snowman[0], FLOOR_Y, snowman[2]], TOWN.snowman * 0.55, 0.5));
   const garlandLights: Bulb[] = [];
-  shades.push(...addProps(heroList, world, stageSide, tree, houses, garlandLights));
+  shades.push(...addProps(heroList, world, stageSide, tree, garlandLights));
   const hero = new Mesh(heroList.geometry(), bakedMaterial(NEAR_VERTEX, NEAR_FRAGMENT, false));
 
   const lights = bulbPoints(
@@ -1734,15 +1734,14 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
 }
 
 /**
- * Adds the small props of the square: the garland on the front and the sides of the stage, heaps
- * of snow, a sled with gifts, barrels and a pile of logs at the stalls, two benches in front of
- * the back row, and the footprints of the walks through the snow.
+ * Adds the few props of the square: the garland on the front and the sides of the stage, round
+ * heaps of snow, a sled with gifts, a pile of logs at the stalls, two benches in front of the back
+ * row, and the footprints of two walks through the snow.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
  * @param stageSide The stage side `S`, in meters.
  * @param tree The great tree.
- * @param houses The cottages of the square.
  * @param bulbs The list that takes the lights of the garland.
  * @returns The contact shade of each prop, and each footprint.
  */
@@ -1751,7 +1750,6 @@ function addProps(
   bake: Bake,
   stageSide: number,
   tree: GreatTree,
-  houses: readonly House[],
   bulbs: Bulb[],
 ): Shade[] {
   const half = stageSide / 2;
@@ -1781,25 +1779,20 @@ function addProps(
     addGarland(list, bake, [sign * half, y, inner], [sign * half, y, -inner], [sign, 0, 0], bulbs);
   }
 
-  // The heaps of snow: beside the snowmen, at the ends of the rows of stalls, at the young pines,
-  // in front of the back row, and along the path in front of the stage.
+  // A few large round heaps of snow: at the front right corner of the stage, at the ends of the
+  // rows of stalls, at the back young pines, and along the path in front of the stage.
   const stallEnd = half + TOWN.stalls.gap;
   const back = tree.z - TOWN.tree.radius * tree.height;
   const heaps: readonly (readonly [number, number, number, number])[] = [
-    [-half - 0.9, half + 2.7, 0.95, 0.36],
-    [half + 0.75, half + 2.5, 0.8, 0.3],
-    [-stallEnd - 0.2, half - 0.15, 0.8, 0.34],
-    [stallEnd + 0.1, half - 0.05, 0.7, 0.3],
-    [-stallEnd + 0.3, -half - 0.4, 0.75, 0.32],
-    [stallEnd - 0.2, -half - 0.6, 0.85, 0.36],
-    [-half * 0.55, back - 0.35, 0.9, 0.32],
-    [half * 0.7, back - 0.2, 1.0, 0.36],
-    [-half - 2.2, back + 1.5, 0.8, 0.3],
-    [half + 2.6, back + 1.2, 0.9, 0.34],
-    [-2.5, half + 4.2, 0.8, 0.26],
-    [2.6, half + 4.6, 0.9, 0.3],
-    [-2.9, half + 7.4, 1.0, 0.32],
-    [3.0, half + 8.2, 0.85, 0.27],
+    [half + 0.9, half + 2.4, 1.15, 0.55],
+    [-stallEnd - 0.2, half - 0.05, 1.0, 0.5],
+    [stallEnd + 0.1, half + 0.05, 0.95, 0.48],
+    [-stallEnd + 0.3, -half - 0.5, 1.0, 0.5],
+    [stallEnd - 0.2, -half - 0.7, 1.1, 0.55],
+    [-half - 2.2, back + 1.5, 1.05, 0.5],
+    [half + 2.6, back + 1.2, 1.15, 0.55],
+    [-3.1, half + 6.4, 1.2, 0.5],
+    [3.2, half + 7.6, 1.1, 0.48],
   ];
   for (const [k, [x, z, radius, height]] of heaps.entries()) {
     addMound(list, bake, [x, FLOOR_Y, z], radius, height, 300 + k * 13, snow);
@@ -1809,7 +1802,7 @@ function addProps(
   // The sled with two gifts stands in front of the left corner of the stage, and its two tracks
   // lead to it through the snow.
   const sled = { at: [-half * 0.62, FLOOR_Y, half + 1.4] as const, turn: -1.05 };
-  shades.push(addSled(list, bake, sled, [GIFT_COLORS[0]!, GIFT_COLORS[3]!]));
+  shades.push(addSled(list, bake, sled, [GIFT_COLORS[0]!, GIFT_COLORS[4]!]));
   for (const side of [-0.26, 0.26]) {
     const middle: Vec3 = [
       sled.at[0] + side * Math.cos(sled.turn) + 1.9 * Math.sin(sled.turn),
@@ -1826,11 +1819,8 @@ function addProps(
     });
   }
 
-  // Barrels and a pile of logs stand at the back ends of the two rows of stalls.
+  // A pile of logs stands at the back end of the right row of stalls.
   shades.push(
-    addBarrel(list, bake, [-stallEnd - 0.5, FLOOR_Y, -half - 1.25], 0.3, 0.8, snow),
-    addBarrel(list, bake, [-stallEnd + 0.15, FLOOR_Y, -half - 1.55], 0.26, 0.68, snow),
-    addBarrel(list, bake, [stallEnd + 0.75, FLOOR_Y, -half - 1.4], 0.3, 0.8, snow),
     addLogPile(list, bake, { at: [stallEnd - 0.35, FLOOR_Y, -half - 1.75], turn: 0.5 }, snow),
   );
 
@@ -1842,8 +1832,7 @@ function addProps(
     shades.push(addBench(list, bake, { at: [x, FLOOR_Y, back - 1.5], turn }, snow));
   }
 
-  // The footprints: a walk up the path to the stage, a walk from the door of each second cottage
-  // into the square, and a walk around the large snowman.
+  // The footprints: a walk up the path to the stage, and a walk to the snowman.
   shades.push(
     ...footprints(
       [pathX(half + 9.5) + 0.3, FLOOR_Y, half + 9.5],
@@ -1852,13 +1841,6 @@ function addProps(
     ),
     ...footprints([-half - 2.6, FLOOR_Y, half + 4.4], [-half - 0.2, FLOOR_Y, half + 2.6], 72),
   );
-  for (const [k, house] of houses.entries()) {
-    if (k % 2 === 0) {
-      const from = onFacade(house.facade, house.door.u, 0, 0.5);
-      const to = onFacade(house.facade, house.door.u + (k % 4 === 0 ? 0.7 : -0.6), 0, 3.6);
-      shades.push(...footprints(from, to, 80 + k));
-    }
-  }
   return shades;
 }
 
@@ -1898,11 +1880,14 @@ function flatAround(points: readonly Vec3[], margin: number): Flat {
   ];
 }
 
-/** The paints of the market stalls, in linear values: red, green, and blue. */
+/**
+ * The paints of the market stalls, in linear values: red, green, and ochre. A blue stall was a
+ * cold spot beside the warm stage.
+ */
 const STALL_PAINTS: readonly Rgb[] = [
   [0.32, 0.03, 0.02],
   [0.04, 0.16, 0.06],
-  [0.05, 0.08, 0.25],
+  [0.36, 0.2, 0.05],
 ];
 
 /**

@@ -1552,7 +1552,7 @@ stay intact.
   as in a winter village of a fairy tale, a medieval church rises behind the square, and a great lit Christmas tree with
   ornaments, gifts, and a star stands close behind the stage. Wooden market stalls with warm light
   inside stand at the sides of the stage, lamp posts with strings of warm bulbs frame it, a few
-  paper lanterns line a path in front of it, and young lit pines and two snowmen stand near
+  paper lanterns line a path in front of it, and young lit pines and a snowman stand near
   it. The ground is cobblestones with snow in their joints and patches of snow, more toward the
   edges of the square. Hills with a forest and far cottages lie around the town, under a night sky
   with the moon, stars, and a faint aurora.
@@ -1689,7 +1689,7 @@ stay intact.
     (`Shade`, `shadeGeometry()` of `scene/christmas-town-shade.ts`): a flat quad a little above
     the ground, which is full at the part and fades to nothing at its reach. The ground has no
     shadow map, so with no shade the parts seemed to float. The shade of a building leaves the
-    view with its building. The footprints and the tracks of the sled are small shades of the
+    view with its building. The footprints of two walks and the tracks of the sled are small shades of the
     same mesh.
   - **Stage.** The orchestra plays on the timber stage of an outdoor market (`TOWN_STAGE`,
     `TIMBER`, and `TIMBER_COLORS` of `scene/christmas-town-stage.ts`), which is the stage style of
@@ -1708,10 +1708,13 @@ stay intact.
     `scene/christmas-town-props.ts`), and two wooden steps stand at the cut of the front right
     corner (`STEPS`), outside the outline.
   - **Props.** A garland of fir with red bows and warm lights hangs on the fascia board of the
-    stage, on its front and its sides (`GARLAND` of `scene/christmas-town-props.ts`). Heaps of
-    snow, a sled with gifts, barrels, a pile of logs, and two benches stand in the square, and
-    each lamp post has a cap of snow. Each corner of a heap takes the light of a round dome,
-    because a heap with flat faces looked like a gray rock.
+    stage, on its front and its sides (`GARLAND` of `scene/christmas-town-props.ts`). The square
+    has few props, each large and round, because many small props made the frame busy: one
+    chunky snowman (`TOWN.snowman`) and a sled with two gifts in front of the stage, a few large
+    gifts at the great tree (`TOWN.gifts`), a few round heaps of snow, a pile of logs, and two
+    benches. The stalls are red, green, and ochre, and the gifts have warm colors. Each lamp post
+    has a cap of snow. A heap is a round dome (`MOUND`), and each of its corners takes the light
+    of the dome, because a heap with flat faces looked like a gray rock.
   - **Load.** The module loads when a layout first needs it, so the first download does not hold
     it.
 - **Sunny island** (`ISLAND` of `scene/island.ts`, `ISLAND_LAND` of `scene/island-land.ts`,

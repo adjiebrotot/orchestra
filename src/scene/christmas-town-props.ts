@@ -2,12 +2,11 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { addBox, lightAt, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, Bulb, Triangles } from './christmas-town-mesh.ts';
-import { roundShade } from './christmas-town-shade.ts';
 import type { Shade } from './christmas-town-shade.ts';
 
 /**
  * The small props of the square of the Christmas town (design 4.5, venues): heaps of snow, a sled
- * with gifts, barrels, a pile of logs, a bench, the garland on the stage, the snow at the foot of
+ * with gifts, a pile of logs, a bench, the garland on the stage, the snow at the foot of
  * the stage, the steps to the stage, and the footprints in the snow. The values are in meters.
  */
 
@@ -45,6 +44,9 @@ export function onProp(frame: PropFrame, u: number, y: number, d: number): Vec3 
   const sin = Math.sin(frame.turn);
   return [frame.at[0] + u * cos - d * sin, frame.at[1] + y, frame.at[2] + u * sin + d * cos];
 }
+
+/** A heap of snow: the number of sides of its dome, and its rings from the top to the ground. */
+const MOUND = { sides: 12, rings: 4 } as const;
 
 /**
  * Adds a block with six faces in the frame of a prop.
@@ -85,8 +87,8 @@ export function addBlock(
 }
 
 /**
- * Adds a heap of snow: a low dome with an uneven outline, as a heap that a shovel made. Each corner
- * takes the light of the round dome, so the heap is soft, with no hard faces.
+ * Adds a heap of snow: a round dome with a soft outline. Each corner takes the light of the round
+ * dome, so the heap is soft, with no hard faces.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
@@ -106,90 +108,49 @@ export function addMound(
   snow: Rgb,
 ): void {
   const random = randomOf(seed);
-  const sides = 8;
+  const { sides, rings } = MOUND;
   const turn = random() * Math.PI * 2;
-  const top: Vec3 = [
-    at[0] + (random() - 0.5) * radius * 0.3,
-    at[1] + height,
-    at[2] + (random() - 0.5) * radius * 0.3,
-  ];
-  const ring = (share: number, y: number): Vec3[] => {
-    const points: Vec3[] = [];
-    for (let k = 0; k < sides; k++) {
-      const a = turn + (k / sides) * Math.PI * 2;
-      const r = radius * share * (0.82 + 0.36 * random());
-      points.push([at[0] + Math.cos(a) * r, at[1] + y, at[2] + Math.sin(a) * r]);
-    }
-    return points;
+  const reach = Array.from({ length: sides }, () => 0.92 + 0.16 * random());
+  const top: Vec3 = [at[0], at[1] + height, at[2]];
+  // The corners of each ring, from the top down: a quarter circle from the top to the ground.
+  const ring = (step: number): Vec3[] => {
+    const lean = (step / rings) * (Math.PI / 2);
+    return reach.map((share, k): Vec3 => {
+      const a = turn + ((k + (step % 2) * 0.5) / sides) * Math.PI * 2;
+      const r = radius * share * Math.sin(lean);
+      const y = step === rings ? -0.04 : height * Math.cos(lean);
+      return [at[0] + Math.cos(a) * r, at[1] + y, at[2] + Math.sin(a) * r];
+    });
   };
-  // The color of a corner: the snow in the light of a dome that is flat at its top.
+  // The color of a corner: the snow in the light of the round dome at the corner.
   const colorAt = (p: Vec3): Rgb => {
     const dx = (p[0] - at[0]) / radius;
     const dz = (p[2] - at[2]) / radius;
-    const l = Math.hypot(dx, 1.3, dz);
-    const light = lightAt(bake, p, [dx / l, 1.3 / l, dz / l]);
+    const up = Math.max(0.35, (p[1] - at[1]) / height);
+    const l = Math.hypot(dx, up, dz);
+    const light = lightAt(bake, p, [dx / l, up / l, dz / l]);
     return [snow[0] * light[0], snow[1] * light[1], snow[2] * light[2]];
   };
   const face = (a: Vec3, b: Vec3, c: Vec3): void => {
     list.addColors(a, b, c, colorAt(a), colorAt(b), colorAt(c));
   };
-  const inner = ring(0.55, height * 0.72);
-  const outer = ring(1, -0.04);
+  let inner = ring(1);
   for (let k = 0; k < sides; k++) {
-    const j = (k + 1) % sides;
-    face(top, inner[j]!, inner[k]!);
-    face(inner[k]!, inner[j]!, outer[j]!);
-    face(inner[k]!, outer[j]!, outer[k]!);
+    face(top, inner[(k + 1) % sides]!, inner[k]!);
   }
-}
-
-/**
- * Adds a barrel of dark staves with a cap of snow.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param at The middle of its foot.
- * @param radius The radius of its ends.
- * @param height The height of the barrel.
- * @param snow The linear color of the snow.
- * @returns The shade of the barrel on the ground.
- */
-export function addBarrel(
-  list: Triangles,
-  bake: Bake,
-  at: Vec3,
-  radius: number,
-  height: number,
-  snow: Rgb,
-): Shade {
-  const sides = 8;
-  const rings: readonly (readonly [number, number])[] = [
-    [0, 1],
-    [0.5, 1.14],
-    [1, 1],
-  ];
-  const point = (ring: readonly [number, number], k: number): Vec3 => {
-    const a = (k / sides) * Math.PI * 2;
-    return [
-      at[0] + Math.cos(a) * radius * ring[1],
-      at[1] + height * ring[0],
-      at[2] + Math.sin(a) * radius * ring[1],
-    ];
-  };
-  for (let k = 0; k < sides; k++) {
-    const stave = mix(PROP_COLORS.wood, PROP_COLORS.darkWood, k % 2 === 0 ? 0.15 : 0.55);
-    for (let i = 0; i + 1 < rings.length; i++) {
-      const p0 = point(rings[i]!, k);
-      const p1 = point(rings[i]!, k + 1);
-      const q0 = point(rings[i + 1]!, k);
-      const q1 = point(rings[i + 1]!, k + 1);
-      list.lit(bake, p0, q1, p1, stave);
-      list.lit(bake, p0, q0, q1, stave);
+  for (let step = 2; step <= rings; step++) {
+    const outer = ring(step);
+    // The corners of an odd ring stand half a side after the corners of an even ring.
+    const shift = step % 2 === 0 ? 1 : 0;
+    for (let k = 0; k < sides; k++) {
+      const j = (k + 1) % sides;
+      const o = (k + shift) % sides;
+      const o1 = (o + sides - 1) % sides;
+      face(inner[k]!, inner[j]!, outer[o]!);
+      face(inner[k]!, outer[o]!, outer[o1]!);
     }
-    const cap: Vec3 = [at[0], at[1] + height + radius * 0.3, at[2]];
-    list.lit(bake, point(rings[2]!, k), cap, point(rings[2]!, k + 1), snow);
+    inner = outer;
   }
-  return roundShade(at, radius * 1.9, 0.5);
 }
 
 /**
