@@ -1163,7 +1163,7 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
     list.lit(bake, tip, ring(a1), ring(a0), carrot);
   }
   // The scarf: a band between the head and the middle ball, and the hat: a brim and a crown.
-  const red: Rgb = [0.45, 0.02, 0.02];
+  const red: Rgb = [0.6, 0.03, 0.025];
   const band = (yLow: number, yHigh: number, r: number, color: Rgb, top: boolean): void => {
     for (let s = 0; s < 10; s++) {
       const a0 = (s / 10) * Math.PI * 2;
@@ -1179,7 +1179,7 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
       }
     }
   };
-  band(y + 1.16 * k, y + 1.29 * k, 0.31 * k, red, false);
+  band(y + 1.13 * k, y + 1.3 * k, 0.345 * k, red, true);
   // The tail of the scarf hangs at one side of the front.
   const tail = (u: number, v: number): Vec3 => [
     x + fx * 0.36 * k + fz * (0.14 + u) * k,
