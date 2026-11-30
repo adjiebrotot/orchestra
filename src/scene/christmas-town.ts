@@ -43,7 +43,15 @@ import {
   placeFarCottages,
 } from './christmas-town-land.ts';
 import type { Flat, Land } from './christmas-town-land.ts';
-import { MOON, Triangles, addBall, addBox, mix, randomOf } from './christmas-town-mesh.ts';
+import {
+  MOON,
+  Triangles,
+  addBall,
+  addBox,
+  mix,
+  randomOf,
+  roundNormal,
+} from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
 import {
   addBarrel,
@@ -108,8 +116,12 @@ export const TOWN = {
    * its middle.
    */
   path: { width: 2.3, length: 1.15, spacing: 1.3, sway: 0.5 },
-  /** The height of the young lit pines at the corners of the square: the lowest and the highest. */
-  young: { height: [2.6, 3.6] },
+  /**
+   * The young lit pines at the corners of the square: the lowest and the highest pine, the number
+   * of sides of each tier, and the share of the normal of the round tier in the light of each
+   * corner of a face (`softNormal()`), as for the pines of the forest.
+   */
+  young: { height: [2.6, 3.6], sides: 10, soft: 0.65 },
   /**
    * The cutaway of the square: a camera farther from the stage than a building sees no building
    * within this angle of its own direction from the stage middle, so that no house stands in
@@ -227,23 +239,18 @@ interface Pine {
 
 /**
  * Adds one low-poly pine: a trunk and tiers of cones with jagged skirts, with snow on the upper
- * part of each tier.
+ * part of each tier. Each corner of a tier takes the light of a normal near the normal of the
+ * round tier, so the flat faces show only a little. The branch tips of a tier differ in their
+ * reach and their height, so the rim of a tier is uneven.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
  * @param pine The pine.
  * @param base The y of the ground at the pine.
  * @param green The linear color of the needles.
- * @param sides The number of sides of each tier.
  */
-function addPine(
-  list: Triangles,
-  bake: Bake,
-  pine: Pine,
-  base: number,
-  green: Rgb,
-  sides: number,
-): void {
+function addPine(list: Triangles, bake: Bake, pine: Pine, base: number, green: Rgb): void {
+  const { sides, soft } = TOWN.young;
   const random = randomOf(pine.seed);
   const h = pine.height;
   const trunkR = 0.045 * h;
@@ -269,10 +276,11 @@ function addPine(
     const turn = random() * Math.PI * 2;
     const skirt: Vec3[] = [];
     const middle: Vec3[] = [];
+    const turns: number[] = [];
     for (let k = 0; k < sides; k++) {
-      const a = turn + (k / sides) * Math.PI * 2;
-      const r = radius * (k % 2 === 0 ? 1 : 0.8) * (0.9 + 0.2 * random());
-      const droop = (k % 2 === 0 ? -0.06 : 0.02) * h * 0.3;
+      const a = turn + ((k + 0.3 * (random() - 0.5)) / sides) * Math.PI * 2;
+      const r = radius * (0.76 + 0.3 * random());
+      const droop = (0.02 - 0.09 * random()) * h * 0.3;
       skirt.push([pine.x + Math.cos(a) * r, y0 + droop, pine.z + Math.sin(a) * r]);
       const m = 0.45 + 0.1 * random();
       middle.push([
@@ -280,20 +288,29 @@ function addPine(
         top[1] + (skirt[k]![1] - top[1]) * m,
         top[2] + (skirt[k]![2] - top[2]) * m,
       ]);
+      turns.push(a);
     }
     const tone = mix(green, TOWN_COLORS.pineDark, random() * 0.5);
+    // The slope of the cone of the tier. The snow lies on the top of the branches, so its normal
+    // points up more.
+    const rise = radius / (top[1] - y0);
+    const up: Vec3 = [0, 1, 0];
     for (let k = 0; k < sides; k++) {
       const j = (k + 1) % sides;
       const s0 = skirt[k]!;
       const s1 = skirt[j]!;
       const m0 = middle[k]!;
       const m1 = middle[j]!;
+      const n0 = roundNormal(turns[k]!, rise);
+      const n1 = roundNormal(turns[j]!, rise);
       // The snow lies on the upper part of each tier, with a few streaks lower down.
       const cap = mix(TOWN_COLORS.snow, tone, random() * 0.25);
-      list.lit(bake, top, m1, m0, cap);
+      const snow0 = roundNormal(turns[k]!, rise + 0.7);
+      const snow1 = roundNormal(turns[j]!, rise + 0.7);
+      list.round(bake, [top, m1, m0], [up, snow1, snow0], cap, soft);
       const streak = random() < 0.3 ? mix(tone, TOWN_COLORS.snow, 0.55) : tone;
-      list.lit(bake, m0, m1, s1, streak);
-      list.lit(bake, m0, s1, s0, tone);
+      list.round(bake, [m0, m1, s1], [n0, n1, n1], streak, soft);
+      list.round(bake, [m0, s1, s0], [n0, n1, n0], tone, soft);
       const under: Vec3 = [pine.x, y0 + 0.04 * h, pine.z];
       list.lit(bake, s0, s1, under, TOWN_COLORS.pineDark);
     }
@@ -1638,7 +1655,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const pineRandom = randomOf(1207);
   for (const pine of young) {
     pineLights.push(...pineBulbs(pine, FLOOR_Y, pineRandom));
-    addPine(heroList, world, pine, FLOOR_Y, TOWN_COLORS.pine, 7);
+    addPine(heroList, world, pine, FLOOR_Y, TOWN_COLORS.pine);
   }
   // Two snowmen in front of the stage, a large one at the left and a small one at the right.
   for (const [sign, size] of [
