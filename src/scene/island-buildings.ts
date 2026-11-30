@@ -33,9 +33,9 @@ export const ISLAND_BUILDINGS = {
 
 /** The colors of the buildings and the props, as base colors in linear values. */
 export const BUILDING_COLORS = {
-  plank: [0.24, 0.16, 0.095],
-  plankLight: [0.36, 0.265, 0.17],
-  post: [0.17, 0.11, 0.07],
+  plank: [0.2, 0.075, 0.028],
+  plankLight: [0.32, 0.135, 0.05],
+  post: [0.14, 0.06, 0.028],
   rope: [0.5, 0.4, 0.24],
   bamboo: [0.33, 0.22, 0.09],
   bambooDark: [0.17, 0.1, 0.042],
