@@ -40,6 +40,7 @@ import {
   cottagePads,
   farCottageLights,
   groundGeometry,
+  landHeight,
   placeFarCottages,
 } from './christmas-town-land.ts';
 import type { Flat, Land } from './christmas-town-land.ts';
@@ -131,10 +132,12 @@ export const TOWN = {
     ],
   },
   /**
-   * The church: its distance behind the back facades, the side of its tower, the height of the
-   * walls of its tower, and the top of its spire.
+   * The church: the x and the z of the middle of the front of its tower, as parts of `u`, the
+   * radius of the level place under it, the side of its tower, the height of the walls of its
+   * tower, and the top of its spire. It stands on a hill far behind the town, so that the default
+   * view shows the night and the forest behind the tree, as in `town-target.webp`.
    */
-  church: { gap: 13, tower: 4.6, height: 17, spire: 31 },
+  church: { at: [0.75, -3.5], pad: 30, tower: 4.6, height: 17, spire: 31 },
   /** The market stalls: their number at each side, and the distance of their front from the stage edge. */
   stalls: { count: 3, gap: 2.0, space: 0.7 },
   /**
@@ -1390,21 +1393,14 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const luminarias = placeLuminarias(stageSide, unit);
   const young = placeYoungPines(stageSide, tree);
 
-  // The square: the two cottages behind the great tree, the church behind them, and the stalls
-  // of the market at the sides of the stage.
+  // The square: the two cottages behind the great tree, and the stalls of the market at the
+  // sides of the stage.
   const { side, front } = TOWN.square;
   const xs = half + side;
   const zb = tree.z - TOWN.cottages.back;
   const zf = half + front;
   const cottages = TOWN.cottages.plans.map((plan) => planBackCottage(plan, treeReach, zb));
   const houses = cottages.map((cottage) => cottage.house);
-  const { tower, height, spire, gap } = TOWN.church;
-  const church: Church = {
-    facade: facadeOf([-tower / 2, FLOOR_Y, zb - gap], [0, 0, 1]),
-    tower,
-    height,
-    spire,
-  };
   const stalls: Stall[] = [];
   const { width: stallWidth } = BUILDINGS.stall;
   for (const sign of [-1, 1]) {
@@ -1421,7 +1417,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     }
   }
 
-  // The land is flat under the square with its cottages and its path, and under the church.
+  // The land is flat under the square with its cottages.
   const flatLand: Land = {
     floor: FLOOR_Y,
     pads: [],
@@ -1434,24 +1430,33 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
         ],
         LAND.margin,
       ),
-      flatAround(
-        [
-          ...footprint(
-            church.facade,
-            tower,
-            tower * (1 + BUILDINGS.church.nave.length),
-            (tower * (BUILDINGS.church.nave.width - 1)) / 2,
-          ),
-          [0, FLOOR_Y, zb],
-        ],
-        LAND.margin,
-      ),
     ],
   };
 
+  // The church stands on a level place of a hill behind the town, with no pine at its walls.
+  const { tower, height, spire } = TOWN.church;
+  const churchLength = tower * (1 + BUILDINGS.church.nave.length);
+  const churchAt: Vec3 = [TOWN.church.at[0] * unit, 0, TOWN.church.at[1] * unit];
+  const churchMiddle: Vec3 = [churchAt[0], 0, churchAt[2] - churchLength / 2];
+  const churchFloor = FLOOR_Y + landHeight(flatLand, churchMiddle[0], churchMiddle[2]);
+  const church: Church = {
+    facade: facadeOf([churchAt[0] - tower / 2, churchFloor, churchAt[2]], [0, 0, 1]),
+    tower,
+    height,
+    spire,
+  };
   const farCottages = placeFarCottages(flatLand, unit);
-  const land: Land = { ...flatLand, pads: cottagePads(flatLand, farCottages) };
-  const forest = plantForest(land, LAND.radius * unit, farCottages);
+  const land: Land = {
+    ...flatLand,
+    pads: [
+      ...cottagePads(flatLand, farCottages),
+      [churchMiddle[0], churchMiddle[2], churchFloor - FLOOR_Y, TOWN.church.pad],
+    ],
+  };
+  const forest = plantForest(land, LAND.radius * unit, [
+    ...farCottages.map((cottage) => cottage.at),
+    ...[0, 0.5, 1].map((share): Vec3 => [churchAt[0], 0, churchAt[2] - churchLength * share]),
+  ]);
 
   // The warm lights of the bake: the great tree, the stage, each lamp, each paper lantern, each
   // young pine, each stall, each lit window and door lamp, the church, and each far cottage.

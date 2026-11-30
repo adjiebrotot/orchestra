@@ -1,7 +1,7 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { flatDistance, landHeight } from './christmas-town-land.ts';
-import type { FarCottage, Land } from './christmas-town-land.ts';
+import type { Land } from './christmas-town-land.ts';
 import {
   MOON,
   lightAt,
@@ -79,7 +79,7 @@ export const FOREST = {
   lean: 0.05,
   /** The least distance of a pine from the flat ground. */
   start: 1.2,
-  /** The least distance of a pine from the middle of a far cottage. */
+  /** The least distance of a pine from the middle of a far cottage or from a point of the church. */
   clear: 8,
   /** The radius of the footprint of a pine for the cutaway of the square. */
   reach: 3,
@@ -128,25 +128,21 @@ export interface ForestPine {
 /**
  * Places the pines of the forest on the hills: clumps with tall pines in their middle and young
  * pines at their edge, with open snow between the clumps, and a few pines that stand alone. No
- * pine stands on the flat ground or at a far cottage.
+ * pine stands on the flat ground or at a building.
  *
  * @param land The land.
  * @param radius The radius of the ground, in meters.
- * @param cottages The far cottages.
+ * @param buildings The middle of each far cottage, and points along the church.
  * @returns The pines.
  */
-export function plantForest(
-  land: Land,
-  radius: number,
-  cottages: readonly FarCottage[],
-): ForestPine[] {
+export function plantForest(land: Land, radius: number, buildings: readonly Vec3[]): ForestPine[] {
   const random = randomOf(909);
   const pines: ForestPine[] = [];
   const [edgeHeight, middleHeight] = FOREST.height;
   const [youngLow, youngHigh] = FOREST.young;
   const isFree = (x: number, z: number, height: number): boolean =>
     flatDistance(land, x, z) >= FOREST.start &&
-    !cottages.some((c) => Math.hypot(x - c.at[0], z - c.at[2]) < FOREST.clear) &&
+    !buildings.some((at) => Math.hypot(x - at[0], z - at[2]) < FOREST.clear) &&
     // Two pines stand apart by a part of their heights, so that their branches do not cross much.
     !pines.some((p) => Math.hypot(x - p.at[0], z - p.at[2]) < 0.8 + 0.11 * (height + p.height));
   const plant = (x: number, z: number, height: number, kind: PineKind): void => {
