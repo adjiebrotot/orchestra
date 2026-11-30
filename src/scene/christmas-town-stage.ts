@@ -8,9 +8,9 @@ import type { StageStyle, StageSurface } from './stage.ts';
 
 /**
  * The stage of the Christmas town (design 4.5, venues): the timber stage of an outdoor Christmas
- * market. The top is weathered boards of pine with no lacquer, and the edge is a frame of posts
- * and a fascia board over a skirt of upright boards, with a dark gap under it. The podium takes
- * the color of the boards. The values are in meters.
+ * market. The top is warm brown boards of pine with no lacquer, as in `town-target.webp`, and the
+ * edge is a frame of posts and a fascia board over a skirt of upright boards, with a dark gap
+ * under it. The podium takes the color of the boards. The values are in meters.
  */
 export const TIMBER = {
   /** The width of a board of the top. The boards run from the left to the right. */
@@ -37,8 +37,8 @@ export const TIMBER = {
    */
   calm: {
     honey: [0.5, 0.4],
-    tone: 0.2,
-    silver: 0.14,
+    tone: 0.3,
+    silver: 0.05,
     grain: 0.16,
     marks: 0.45,
     damp: 0.16,
@@ -52,19 +52,19 @@ export const TIMBER = {
    * The baked light of the skirt, as a part of its base color: the light of the lamps and of the
    * lit snow around the stage. The key light does not reach the skirt.
    */
-  sideGlow: 0.7,
+  sideGlow: 1,
 } as const;
 
 /** The colors of the timber stage, in linear values. */
 export const TIMBER_COLORS = {
-  /** A board with the honey tone of pine that is not old. */
-  honey: [0.32, 0.175, 0.062],
-  /** A board that the weather turned gray brown. */
-  weathered: [0.175, 0.118, 0.075],
+  /** A board with the warm orange brown of pine in amber light. */
+  honey: [0.36, 0.14, 0.035],
+  /** An older board: a darker brown. A gray brown board made the top pale in the amber light. */
+  weathered: [0.22, 0.095, 0.03],
   /** The silver gray of the most weathered parts of a board. */
   silver: [0.2, 0.19, 0.18],
-  /** The upright boards of the skirt, the fascia, and the posts: darker, as wood with a stain. */
-  skirt: [0.105, 0.065, 0.036],
+  /** The upright boards of the skirt, the fascia, and the posts: a warm middle brown. */
+  skirt: [0.17, 0.088, 0.04],
   /** The dark gap under the skirt. */
   under: [0.006, 0.005, 0.005],
   /** The powder snow on the boards. */
