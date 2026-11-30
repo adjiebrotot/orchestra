@@ -25,7 +25,7 @@ export const ISLAND_SKY = {
    * The far volcanic island: its direction from the stage, as a turn from the back of the stage
    * axis toward the left, its distance, its radius, and its height, in meters.
    */
-  volcano: { turn: 0.05, distance: 640, radius: 150, height: 40 },
+  volcano: { turn: 0.02, distance: 640, radius: 185, height: 37 },
   /** The small far islet: its turn toward the left (negative: the right), its distance, its radius, and its height. */
   islet: { turn: -0.36, distance: 720, radius: 80, height: 12 },
   /** The gulls: their number, and the lowest and the highest height of their flight. */
@@ -39,8 +39,8 @@ const SKY_COLORS = {
   cloudSide: [1.7, 1.95, 2.5],
   cloudUnder: [0.85, 1.2, 1.9],
   haze: [0.3, 0.7, 1.5],
-  jungle: [0.008, 0.13, 0.03],
-  jungleLight: [0.05, 0.24, 0.035],
+  jungle: [0.003, 0.12, 0.045],
+  jungleLight: [0.02, 0.27, 0.06],
   rock: [0.2, 0.16, 0.13],
   beach: [0.9, 0.82, 0.6],
   gull: [1.7, 1.75, 1.85],
@@ -289,12 +289,9 @@ function addFarIsland(list: IslandFaces, island: FarIsland, haze: number): void 
       n[0] * SUN_DIRECTION[0] + n[1] * SUN_DIRECTION[1] + n[2] * SUN_DIRECTION[2],
     );
     const green = mix(SKY_COLORS.jungle, SKY_COLORS.jungleLight, sun);
-    const base = mix(green, SKY_COLORS.rock, Math.min(1, Math.max(0, (h - 0.6) * 3)));
-    const lit: Rgb = [
-      base[0] * (0.55 + 2.6 * sun),
-      base[1] * (0.55 + 2.6 * sun),
-      base[2] * (0.55 + 2.6 * sun),
-    ];
+    const base = mix(green, SKY_COLORS.rock, Math.min(1, Math.max(0, (h - 0.78) * 4)));
+    const light = 0.3 + 0.95 * sun;
+    const lit: Rgb = [base[0] * light, base[1] * light, base[2] * light];
     return mix(lit, SKY_COLORS.haze, haze);
   };
   for (let i = 0; i < rings.length - 1; i++) {
@@ -340,7 +337,7 @@ export function farIslandGeometry(): BufferGeometry {
   addFarIsland(
     list,
     { at, radius: volcano.radius, height: volcano.height, seed: 11, crater: 0.05, ridges: 7 },
-    0.2,
+    0.06,
   );
   // The cap of cloud: a few flat puffs that hang at the lee side of the top.
   const random = randomOf(29);

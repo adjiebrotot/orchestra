@@ -329,7 +329,7 @@ export function createSunnyIsland(stageSide: number): Group {
   clouds.userData['captureHidden'] = true;
   const farMaterial = islandMaterial(FAR_VERTEX, FAR_FRAGMENT, true);
   farMaterial.uniforms['uDrift'] = { value: 0 };
-  farMaterial.uniforms['uHaze'] = { value: 0.3 };
+  farMaterial.uniforms['uHaze'] = { value: 0.12 };
   farMaterial.uniforms['uMist'] = { value: 0.009 };
   const farIslands = part(farIslandGeometry(), farMaterial, 'far-islands', -22);
   farIslands.frustumCulled = false;
