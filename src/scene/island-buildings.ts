@@ -61,7 +61,7 @@ export const BUILDING_COLORS = {
   clothYellow: [0.95, 0.62, 0.05],
   pennant: [1.5, 0.16, 0.08],
   crab: [0.7, 0.07, 0.03],
-  lantern: [0.075, 0.036, 0.018],
+  lantern: [0.12, 0.055, 0.025],
   lanternGlass: [1.7, 0.85, 0.2],
 } as const satisfies Readonly<Record<string, Rgb>>;
 
