@@ -577,7 +577,7 @@ void main() {
     float tide = inland - reach - 1.1 - (noise(p * 0.22) - 0.5) * 1.4;
     float weed = smoothstep(0.3, 0.0, abs(tide)) * smoothstep(0.45, 0.7, noise(p * 3.3)) * fine;
     sand = mix(sand, vec3(0.1, 0.08, 0.035), weed * 0.75);
-    sand = mix(sand, vec3(0.85, 0.8, 0.72), step(0.985, speck) * spot * smoothstep(1.6, 0.2, abs(tide)));
+    sand = mix(sand, vec3(0.85, 0.8, 0.72), step(0.992, speck) * spot * smoothstep(1.6, 0.2, abs(tide)));
   }
   sand = mix(sand, vec3(0.12, 0.1, 0.085), step(speck, 0.003) * spot);
   vec3 albedo = sand;
