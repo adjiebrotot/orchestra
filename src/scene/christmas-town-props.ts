@@ -1,25 +1,21 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { addBox, lightAt, mix, randomOf } from './christmas-town-mesh.ts';
+import { lightAt, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, Bulb, Triangles } from './christmas-town-mesh.ts';
 import type { Shade } from './christmas-town-shade.ts';
 
 /**
- * The small props of the square of the Christmas town (design 4.5, venues): heaps of snow, a sled
- * with gifts, a pile of logs, a bench, the garland on the stage, the snow at the foot of
- * the stage, the steps to the stage, and the footprints in the snow. The values are in meters.
+ * The small props of the square of the Christmas town (design 4.5, venues): heaps of snow, the
+ * garland on the stage, the snow at the foot of the stage, and the steps to the stage. The values
+ * are in meters.
  */
 
 /** The colors of the props, in linear values. */
 export const PROP_COLORS = {
   wood: [0.2, 0.1, 0.045],
   darkWood: [0.085, 0.04, 0.02],
-  bark: [0.07, 0.045, 0.03],
-  cut: [0.42, 0.28, 0.14],
-  iron: [0.02, 0.02, 0.025],
   fir: [0.02, 0.07, 0.035],
   bow: [0.5, 0.02, 0.02],
-  sledRed: [0.36, 0.03, 0.02],
 } as const satisfies Record<string, Rgb>;
 
 /** The frame of a prop on the ground: its middle, and its turn about the up axis. */
@@ -153,163 +149,6 @@ export function addMound(
   }
 }
 
-/**
- * Adds a wooden sled with two gifts on it: two runners with struts, a deck of painted boards, and
- * a curl at the front of each runner.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param frame The frame of the sled. Its front points along the frame.
- * @param gifts The color of each gift and of its ribbon.
- * @returns The shade of the sled on the ground.
- */
-export function addSled(
-  list: Triangles,
-  bake: Bake,
-  frame: PropFrame,
-  gifts: readonly (readonly [Rgb, Rgb])[],
-): Shade {
-  const half = 0.26;
-  const deck = 0.24;
-  for (const sign of [-1, 1]) {
-    const u = sign * half;
-    addBlock(
-      list,
-      bake,
-      frame,
-      [u - 0.02, u + 0.02],
-      [0, 0.04],
-      [-0.62, 0.55],
-      PROP_COLORS.darkWood,
-    );
-    // The curl of the runner: it rises at the front to the deck.
-    const at = (y: number, d: number, w: number): Vec3 => onProp(frame, u + w, y, d);
-    for (const w of [-0.02, 0.02]) {
-      list.lit(bake, at(0, 0.55, w), at(0.04, 0.55, w), at(deck, 0.82, w), PROP_COLORS.darkWood);
-      list.lit(bake, at(0.04, 0.55, w), at(0, 0.55, w), at(deck, 0.82, w), PROP_COLORS.darkWood);
-    }
-    for (const d of [-0.42, 0.3]) {
-      addBlock(
-        list,
-        bake,
-        frame,
-        [u - 0.02, u + 0.02],
-        [0.04, deck],
-        [d - 0.02, d + 0.02],
-        PROP_COLORS.darkWood,
-      );
-    }
-  }
-  addBlock(
-    list,
-    bake,
-    frame,
-    [-half - 0.04, half + 0.04],
-    [deck, deck + 0.035],
-    [-0.6, 0.5],
-    PROP_COLORS.sledRed,
-  );
-  for (const [k, colors] of gifts.entries()) {
-    const size = 0.34 - k * 0.08;
-    const middle = onProp(frame, k === 0 ? -0.04 : 0.05, deck + 0.035, k === 0 ? -0.3 : 0.16);
-    addBox(list, bake, middle, [size, size * 0.8, size], frame.turn + 0.3 + k * 0.8, colors);
-  }
-  return {
-    at: frame.at,
-    half: [half, 0.6],
-    turn: frame.turn,
-    reach: 0.3,
-    strength: 0.5,
-    anchor: null,
-  };
-}
-
-/**
- * Adds a pile of logs for the fires of the town, with snow on its top row.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param frame The frame of the pile. The logs lie along the frame.
- * @param snow The linear color of the snow.
- * @returns The shade of the pile on the ground.
- */
-export function addLogPile(list: Triangles, bake: Bake, frame: PropFrame, snow: Rgb): Shade {
-  const radius = 0.11;
-  const length = 0.95;
-  const sides = 5;
-  const random = randomOf(4711);
-  const rows = [4, 3, 2];
-  for (const [row, count] of rows.entries()) {
-    for (let k = 0; k < count; k++) {
-      const u = (k - (count - 1) / 2) * radius * 2.05;
-      const y = radius + row * radius * 1.78;
-      const slip = (random() - 0.5) * 0.12;
-      const turn = random() * Math.PI;
-      const point = (i: number, d: number): Vec3 => {
-        const a = turn + (i / sides) * Math.PI * 2;
-        return onProp(frame, u + Math.cos(a) * radius, y + Math.sin(a) * radius, d + slip);
-      };
-      const top = row === rows.length - 1;
-      for (let i = 0; i < sides; i++) {
-        const up = Math.sin(turn + ((i + 0.5) / sides) * Math.PI * 2) > 0.4;
-        const bark = top && up ? snow : mix(PROP_COLORS.bark, PROP_COLORS.darkWood, random() * 0.6);
-        list.lit(
-          bake,
-          point(i, -length / 2),
-          point(i + 1, -length / 2),
-          point(i + 1, length / 2),
-          bark,
-        );
-        list.lit(bake, point(i, -length / 2), point(i + 1, length / 2), point(i, length / 2), bark);
-        for (const end of [-1, 1]) {
-          const d = (end * length) / 2;
-          const middle = onProp(frame, u, y, d + slip);
-          const [p, q] = end > 0 ? [point(i, d), point(i + 1, d)] : [point(i + 1, d), point(i, d)];
-          list.lit(bake, middle, p, q, PROP_COLORS.cut);
-        }
-      }
-    }
-  }
-  return {
-    at: frame.at,
-    half: [radius * 4.2, length / 2],
-    turn: frame.turn,
-    reach: 0.35,
-    strength: 0.5,
-    anchor: null,
-  };
-}
-
-/**
- * Adds a wooden bench with a back, with snow on its seat.
- *
- * @param list The triangles.
- * @param bake The lights of the bake.
- * @param frame The frame of the bench. A person on the bench looks along the frame.
- * @param snow The linear color of the snow.
- * @returns The shade of the bench on the ground.
- */
-export function addBench(list: Triangles, bake: Bake, frame: PropFrame, snow: Rgb): Shade {
-  const half = 0.8;
-  for (const sign of [-1, 1]) {
-    const u = sign * (half - 0.12);
-    addBlock(list, bake, frame, [u - 0.03, u + 0.03], [0, 0.42], [0.1, 0.16], PROP_COLORS.iron);
-    addBlock(list, bake, frame, [u - 0.03, u + 0.03], [0, 0.95], [-0.2, -0.14], PROP_COLORS.iron);
-  }
-  addBlock(list, bake, frame, [-half, half], [0.42, 0.47], [-0.2, 0.2], PROP_COLORS.wood);
-  addBlock(list, bake, frame, [-half + 0.06, half - 0.1], [0.47, 0.55], [-0.13, 0.18], snow);
-  addBlock(list, bake, frame, [-half, half], [0.62, 0.74], [-0.2, -0.16], PROP_COLORS.wood);
-  addBlock(list, bake, frame, [-half, half], [0.8, 0.92], [-0.2, -0.16], PROP_COLORS.wood, snow);
-  return {
-    at: frame.at,
-    half: [half, 0.2],
-    turn: frame.turn,
-    reach: 0.3,
-    strength: 0.45,
-    anchor: null,
-  };
-}
-
 /** The garland on the front of the stage: a rope of fir that hangs in swags, with bows and lights. */
 export const GARLAND = {
   /** The largest length of one swag. */
@@ -407,41 +246,6 @@ export function addGarland(
       phase: random() * Math.PI * 2,
     });
   }
-}
-
-/**
- * Gives the footprints of a walk through the snow: a small dark hollow for each step, left and
- * right of the line of the walk in turn.
- *
- * @param from The start of the walk on the ground.
- * @param to The end of the walk.
- * @param seed The seed of the small errors of the steps.
- * @returns The shade of each footprint.
- */
-export function footprints(from: Vec3, to: Vec3, seed: number): Shade[] {
-  const random = randomOf(seed);
-  const length = Math.hypot(to[0] - from[0], to[2] - from[2]);
-  const steps = Math.floor(length / 0.62);
-  const turn = Math.atan2(-(to[0] - from[0]), to[2] - from[2]);
-  const shades: Shade[] = [];
-  for (let k = 0; k < steps; k++) {
-    const t = (k + 0.5) / steps;
-    const side = (k % 2 === 0 ? 1 : -1) * 0.13;
-    const at: Vec3 = [
-      from[0] + (to[0] - from[0]) * t + Math.cos(turn) * side + (random() - 0.5) * 0.08,
-      from[1],
-      from[2] + (to[2] - from[2]) * t + Math.sin(turn) * side + (random() - 0.5) * 0.08,
-    ];
-    shades.push({
-      at,
-      half: [0.035, 0.09],
-      turn: turn + (random() - 0.5) * 0.3,
-      reach: 0.06,
-      strength: 0.55,
-      anchor: null,
-    });
-  }
-  return shades;
 }
 
 /** The snow that lies against the foot of the skirt of the stage. */
