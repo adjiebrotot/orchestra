@@ -1,7 +1,14 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { mix, normalOf, randomOf } from './christmas-town-mesh.ts';
-import { ISLAND_CASTS, ISLAND_SURFACES, addBand, addCap, ring } from './island-mesh.ts';
+import {
+  ISLAND_CASTS,
+  ISLAND_SURFACES,
+  addBand,
+  addCap,
+  islandLightAt,
+  ring,
+} from './island-mesh.ts';
 import type { Caster, IslandFaces, IslandSurface, SurfaceUv } from './island-mesh.ts';
 
 /**
@@ -98,11 +105,17 @@ interface LeafCorner {
   readonly sway: number;
   /** The place on the pattern of the leaf. */
   readonly uv: SurfaceUv;
+  /**
+   * The unit normal of the leaf at the corner, toward the sky. With a normal at each corner, the
+   * light changes smoothly along the leaf.
+   */
+  readonly normal?: Vec3;
 }
 
 /**
  * Adds one triangle of a leaf with its normal toward the sky, so that the bake lights its upper
- * side, and the shader lets the light through its back.
+ * side, and the shader lets the light through its back. A corner with a normal takes its own
+ * light.
  *
  * @param list The triangles.
  * @param a The first corner.
@@ -111,6 +124,21 @@ interface LeafCorner {
  */
 function addLeaf(list: IslandFaces, a: LeafCorner, b: LeafCorner, c: LeafCorner): void {
   const [p, q, r] = normalOf(a.at, b.at, c.at)[1] < 0 ? [a, c, b] : [a, b, c];
+  if (p.normal && q.normal && r.normal) {
+    const lit = (corner: LeafCorner, normal: Vec3): Rgb => {
+      const light = islandLightAt(list.bake, corner.at, normal);
+      return [corner.color[0] * light[0], corner.color[1] * light[1], corner.color[2] * light[2]];
+    };
+    list.addColors(
+      p.at,
+      q.at,
+      r.at,
+      [lit(p, p.normal), lit(q, q.normal), lit(r, r.normal)],
+      [p.sway, q.sway, r.sway],
+      [p.uv, q.uv, r.uv],
+    );
+    return;
+  }
   list.litEach(
     p.at,
     q.at,
@@ -167,13 +195,31 @@ function addStrip(list: IslandFaces, strip: Strip): void {
     const color = mix(colors[0], colors[1], s);
     const weight = sway[0] + (sway[1] - sway[0]) * s;
     const middle: Vec3 = [foot[0] + out[0] * flat, foot[1] + up, foot[2] + out[2] * flat];
+    // The normal of the strip at this row: across its middle line, and toward the sky. At an
+    // edge, the normal leans out, because the edge hangs below the middle line.
+    const run = Math.cos(rise) * (1 - 0.75 * droop * s * s);
+    const climb = Math.sin(rise) - 2 * droop * s;
+    const normalOut = (lean: number): Vec3 => {
+      const n: Vec3 = [
+        -out[0] * climb + side[0] * lean,
+        Math.max(run, 0.05),
+        -out[2] * climb + side[2] * lean,
+      ];
+      const l = Math.hypot(n[0], n[1], n[2]);
+      return [n[0] / l, n[1] / l, n[2] / l];
+    };
     const edge = (sign: number): LeafCorner => ({
       at: [middle[0] + side[0] * sign * w, middle[1] - w * hang, middle[2] + side[2] * sign * w],
       color: mix(color, [0, 0, 0], sign < 0 ? 0.12 : 0),
       sway: weight * 1.08,
       uv: [sign, s],
+      normal: normalOut(sign * hang),
     });
-    rows.push([edge(-1), { at: middle, color, sway: weight, uv: [0, s] }, edge(1)]);
+    rows.push([
+      edge(-1),
+      { at: middle, color, sway: weight, uv: [0, s], normal: normalOut(0) },
+      edge(1),
+    ]);
   }
   const before = list.surface;
   const cast = list.cast;
