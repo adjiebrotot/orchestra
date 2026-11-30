@@ -1589,7 +1589,14 @@ stay intact.
     There are three kinds of pine: a slim spruce, a wide fir, and a young pine (`FOREST.kinds`).
     A pine has a dark trunk and tiers of branches. Each tier is a cone under white snow with a
     skirt of green branch tips, so the snow lies on each tier and the outline is jagged. Each pine
-    has its own height, width, lean, and green. A pine takes more light of the moon than the bake
+    has its own height, width, lean, and green. A tier of a pine near the town has more sides than
+    a tier of a far pine (`FOREST.nearReach`, `sides` of `FOREST.kinds`), so the triangles go
+    where a camera can be near. Each corner of a face takes the light of a normal between the
+    normal of the face and the normal of the round tier (`softNormal()`, `FOREST.soft`). Thus the
+    light changes softly around a tier, and its flat faces show only a little. The branch tips of
+    a tier differ in their reach, their drop, and their turn (`FOREST.rim`), because a tier with
+    an even rim looked like a perfect cone. The young pines of the square take the same soft
+    light and an uneven rim (`TOWN.young`). A pine takes more light of the moon than the bake
     gives (`FOREST.moon`), so it has a light side and a blue side in shade. The pines and the far
     cottages are in the mesh of the buildings, so the cutaway drops each one between a far camera
     and the stage.
