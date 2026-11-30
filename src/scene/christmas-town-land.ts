@@ -229,8 +229,8 @@ interface FarRange {
 
 /**
  * Builds the far land in directions from the camera: two ranges of mountains with snow on their
- * upper faces, and a dark band of far pines on the horizon. The shader puts each point at the far
- * plane, so the land has no parallax and the far plane does not cut it.
+ * upper faces, a dark line of far pines on the horizon, and far snow fields below it. The shader
+ * puts each point at the far plane, so the land has no parallax and the far plane does not cut it.
  *
  * @returns The geometry, with no index.
  */
@@ -273,25 +273,29 @@ export function farGeometry(): BufferGeometry {
       list.add(low0, low1, mid1, range.color);
     }
   }
-  // The far pines: a dense band of thin dark triangles on the horizon.
-  for (let k = 0; k < 900; k++) {
+  // The far snow fields below the horizon, darker toward the far forest, and the forest: a dense
+  // line of thin dark pines on the horizon. One tone for all pines gives no stripes.
+  const field: Rgb = [0.024, 0.032, 0.075];
+  const forest: Rgb = [0.008, 0.011, 0.024];
+  for (let k = 0; k < n; k++) {
+    const a0 = (k / n) * Math.PI * 2;
+    const a1 = ((k + 1) / n) * Math.PI * 2;
+    const top0: Vec3 = [Math.sin(a0), 0.006, -Math.cos(a0)];
+    const top1: Vec3 = [Math.sin(a1), 0.006, -Math.cos(a1)];
+    const low0: Vec3 = [top0[0], -0.3, top0[2]];
+    const low1: Vec3 = [top1[0], -0.3, top1[2]];
+    list.addColors(low0, top1, top0, field, forest, forest);
+    list.addColors(low0, low1, top1, field, field, forest);
+  }
+  for (let k = 0; k < 520; k++) {
     const a = random() * Math.PI * 2;
     const w = 0.004 + 0.004 * random();
-    const h = 0.012 + 0.03 * random() ** 2;
+    const h = 0.01 + 0.028 * random() ** 2;
     const x = Math.sin(a);
     const z = -Math.cos(a);
     const tx = Math.cos(a) * w;
     const tz = Math.sin(a) * w;
-    const base = -0.01 + 0.006 * random();
-    const tone = mix([0.006, 0.009, 0.018], [0.02, 0.026, 0.05], random() * 0.5);
-    list.add([x - tx, base, z - tz], [x + tx, base, z + tz], [x, base + h, z], tone);
-    list.add(
-      [x - tx, base - 0.2, z - tz],
-      [x + tx, base - 0.2, z + tz],
-      [x + tx, base, z + tz],
-      tone,
-    );
-    list.add([x - tx, base - 0.2, z - tz], [x + tx, base, z + tz], [x - tx, base, z - tz], tone);
+    list.add([x - tx, 0.004, z - tz], [x + tx, 0.004, z + tz], [x, 0.004 + h, z], forest);
   }
   return list.geometry();
 }
