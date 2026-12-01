@@ -1546,7 +1546,8 @@ stay intact.
   `FACADE` of `scene/christmas-town-facade.ts`, `BUILDINGS` of
   `scene/christmas-town-buildings.ts`, `LAND` and `FAR_COTTAGES` of
   `scene/christmas-town-land.ts`, `FOREST` of `scene/christmas-town-forest.ts`, `FAR_LAND` of
-  `scene/christmas-town-far.ts`, `Paving` of `scene/christmas-town-streets.ts`). The square of an
+  `scene/christmas-town-far.ts`, `Paving` of `scene/christmas-town-streets.ts`, `SNOW` of
+  `scene/christmas-town-snow.ts`). The square of an
   old Nordic town on a winter evening, with
   a Christmas market, surrounds the stage, which is the timber stage of the market.
   `town-target.webp` is the target of this venue (design 1). A lit Christmas tree of medium size
@@ -1651,18 +1652,37 @@ stay intact.
     gives (`FOREST.moon`), so it has a light side and a blue side in shade. The pines and the far
     cottages are in the mesh of the buildings, so the cutaway drops each one between a far camera
     and the stage.
-  - **Snow.** The shader of the ground (`GROUND_FRAGMENT`) draws the cobblestones and the snow.
-    The stones are a warm brown, with tones near each other and joints that are not dark, and
-    the patches of snow have soft edges. Thus the ground is a calm surface at the distance of the
-    default view. Dark stones with dark joints were a busy grid in front of the stage. The
-    cobbles are bare on the paving (`paved()` of `PAVING_GLSL`), where people walk. The snow
-    starts in patches at the edge of the paving, and the edge wanders, because a street with
-    straight edges looked like a carpet on the snow. Trodden snow lies on a street on a hill,
-    because bare stones there were a dark streak on the snow.
-    The snow is whole past the paving, behind the stage, at the front corners of the square, and
-    on the hills. A patch of snow has a thickness: its edge
-    toward the moon is light, and its other edge puts the stones in shade. The snow lies in soft
-    drifts, and a few crystals glitter near the camera.
+  - **Snow.** The shader of the ground (`GROUND_FRAGMENT`, `GROUND` of
+    `scene/christmas-town-land.ts`) draws the cobblestones and the snow from one height: the
+    round top of each stone, and the depth of the snow over the stones. The snow covers a place
+    where it is deeper than the stone is high. Thus thin snow fills the joints first, the tops
+    of the stones show through it, and the edge of the snow has no hard line. A hard edge
+    looked like a form cut out of paper. The stones are a warm brown with tones near each
+    other, and their joints are a little darker, so the cobbles show at the distance of the
+    default view and stay calm. Dark stones with dark joints, and white snow in each joint,
+    were a busy grid in front of the stage. The middle of a street, where people walk, is bare,
+    dark, and damp. A dust of snow grows toward the edge of the paving and behind the stage, and
+    thin snow is gray slush.
+    The edge of the snow is the edge of the paving (`paved()` of `PAVING_GLSL`) with a wander
+    (`SNOW.wander` of `scene/christmas-town-snow.ts`), because a street with straight edges
+    looked like a carpet on the snow. A bank of cleared snow lies along the edge (`SNOW.bank`),
+    high in some places and almost flat in others, as the heaps that people make with shovels.
+    On the flat ground, the banks are cells of a fine grid in the mesh of the ground
+    (`addBanks()`, `SNOW.mesh`), so a low camera sees a round bank in front of the cobbles
+    behind it. Past the bank, the snow lies in soft drifts. The slope of the height sets the
+    light of each place (`GROUND.form`): a slope toward the stage or the moon is light, and the
+    other slope is in blue shade. The shader reads the slope from the change of the height
+    between pixels. The mesh and the shader read the same edge and the same bank, because each
+    such function of `christmas-town-snow.ts` has a twin in GLSL (`SNOW_GLSL`), and their noise
+    is exact in 32-bit floats.
+    A trodden path goes from the door of each cottage of the square to the paving, and a round
+    trodden place lies around each snowman (`planPaths()`, `walkToPaving()`, `SNOW.path`). The
+    snow of a path is packed, with soft footprints near the camera, and a path cuts the bank.
+    The shader reads the distance from the nearest path from a small texture of half floats
+    (`troddenMap()`), and it mixes the four texels itself. The filter of a GPU, and a distance
+    in 8 bits, gave rings in the light of the snow. Trodden snow also lies on a street on a
+    hill, because bare stones there were a dark streak on the snow. A few crystals glitter near
+    the camera.
   - **Snowfall.** A field of GPU points draws the falling snow (`SNOW_VERTEX`, `SNOW_COUNTS`,
     `TOWN.snow` of `scene/christmas-town.ts`). The flakes are few, large, soft, and slow, because
     a dense fall of small flakes put bright points over all of the frame. A far flake of less
@@ -1724,7 +1744,7 @@ stay intact.
     (`Shade`, `shadeGeometry()` of `scene/christmas-town-shade.ts`): a flat quad a little above
     the ground, which is full at the part and fades to nothing at its reach. The ground has no
     shadow map, so with no shade the parts seemed to float. The shade of a building leaves the
-    view with its building.
+    view with its building. A bank of cleared snow hides the shade of a part that stands in it.
   - **Stage.** The orchestra plays on the timber stage of an outdoor market (`TOWN_STAGE`,
     `TIMBER`, and `TIMBER_COLORS` of `scene/christmas-town-stage.ts`), which is the stage style of
     the town (materials). A real market puts its band on a stage of boards, and a frozen pond did
@@ -1751,7 +1771,10 @@ stay intact.
     under snow at the stalls and behind the back corners of the stage (`addBush()`). The stalls
     are red, green, and ochre. Each lamp post is a black Victorian post with a turned foot, a
     slim shaft, and a head whose amber glass is narrow at its foot, under a roof with a finial
-    (`TOWN.lanterns`). A heap is a round dome (`MOUND`), and each of its corners takes the light
+    (`TOWN.lanterns`). A low heap of snow lies around the foot of each lamp post of the square
+    (`TOWN.lanterns.heap`), and the posts of the streets stand in the banks of cleared snow. The
+    stalls have no drift at their walls, because a drift on the bare cobbles looked like a gray
+    wedge. A heap is a round dome (`MOUND`), and each of its corners takes the light
     of the dome, because a heap with flat faces looked like a gray rock.
   - **Stalls.** Thick snow with a round lip and a round crest lies on each plane of the roof of
     a stall, above a band of red shingles (`BUILDINGS.stall.snow`). The stalls stand next to the
