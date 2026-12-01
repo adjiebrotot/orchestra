@@ -1,4 +1,4 @@
-import { BoxGeometry, BufferAttribute, BufferGeometry } from 'three';
+import { BoxGeometry, BufferAttribute, BufferGeometry, Vector4 } from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
@@ -26,6 +26,8 @@ export const ISLAND_SKY = {
    * axis toward the left, its distance, its radius, and its height, in meters.
    */
   volcano: { turn: 0.02, distance: 640, radius: 185, height: 37 },
+  /** The low shoulder of hills that rises behind the volcano at its left: the same values. */
+  hills: { turn: 0.17, distance: 700, radius: 120, height: 24 },
   /** The small far islet: its turn toward the left (negative: the right), its distance, its radius, and its height. */
   islet: { turn: -0.36, distance: 720, radius: 80, height: 12 },
   /** The gulls: their number, and the lowest and the highest height of their flight. */
@@ -39,8 +41,8 @@ const SKY_COLORS = {
   cloudSide: [1.7, 1.95, 2.5],
   cloudUnder: [0.85, 1.2, 1.9],
   haze: [0.3, 0.7, 1.5],
-  jungle: [0.003, 0.12, 0.045],
-  jungleLight: [0.02, 0.27, 0.06],
+  jungle: [0.002, 0.1, 0.04],
+  jungleLight: [0.045, 0.3, 0.05],
   rock: [0.2, 0.16, 0.13],
   beach: [0.9, 0.82, 0.6],
   gull: [1.7, 1.75, 1.85],
@@ -245,7 +247,7 @@ interface FarIsland {
  */
 function addFarIsland(list: IslandFaces, island: FarIsland, haze: number): void {
   const random = randomOf(island.seed);
-  const sides = 26;
+  const sides = 40;
   // The profile of a volcano: the share of the height and of the radius of each ring, from a thin
   // beach at the water up long low slopes that get steep toward the rim of the crater. The foot
   // stands below the horizon, so the first ring holds the drop of the foot.
@@ -319,6 +321,25 @@ function addFarIsland(list: IslandFaces, island: FarIsland, haze: number): void 
 }
 
 /**
+ * Gives the tops of the volcano and of the hills as directions, for the ridges of the jungle in
+ * `FAR_FRAGMENT`.
+ *
+ * @returns The turn and the elevation of the volcano, then those of the hills, in radians. The
+ *   turn is that of the shader: toward the right of the back axis.
+ */
+export function farPeaks(): Vector4 {
+  const { volcano, hills } = ISLAND_SKY;
+  const top = (far: {
+    readonly turn: number;
+    readonly distance: number;
+    readonly height: number;
+  }) => [-far.turn, (far.height * 0.94 - 0.004 * far.distance) / far.distance] as const;
+  const [vt, ve] = top(volcano);
+  const [ht, he] = top(hills);
+  return new Vector4(vt, ve, ht, he);
+}
+
+/**
  * Builds the far islands on the horizon in directions from the camera: a green volcano behind the
  * stage, a little to the left, with a cap of cloud at its side, and a low islet at the right.
  * They draw at the far plane after the clouds, and the mist of the far sea covers their foot.
@@ -327,32 +348,31 @@ function addFarIsland(list: IslandFaces, island: FarIsland, haze: number): void 
  */
 export function farIslandGeometry(): BufferGeometry {
   const list = new IslandFaces();
-  const { volcano, islet } = ISLAND_SKY;
+  const { volcano, hills, islet } = ISLAND_SKY;
   const place = (turn: number, distance: number): Vec3 => [
     -Math.sin(turn) * distance,
     -0.004 * distance,
     -Math.cos(turn) * distance,
   ];
+  // The hills draw first, because they stand behind the volcano.
+  addFarIsland(
+    list,
+    {
+      at: place(hills.turn, hills.distance),
+      radius: hills.radius,
+      height: hills.height,
+      seed: 31,
+      crater: 0.02,
+      ridges: 5,
+    },
+    0.2,
+  );
   const at = place(volcano.turn, volcano.distance);
   addFarIsland(
     list,
     { at, radius: volcano.radius, height: volcano.height, seed: 11, crater: 0.05, ridges: 7 },
     0.06,
   );
-  // The cap of cloud: a few flat puffs that hang at the lee side of the top.
-  const random = randomOf(29);
-  const capY = at[1] + volcano.height * 0.74;
-  for (let k = 0; k < 3; k++) {
-    const r = volcano.height * (0.1 + 0.05 * random());
-    addPuff(
-      list,
-      [at[0] + volcano.radius * (0.06 + 0.1 * k), capY + r * 0.2 - k * 1.2, at[2] + 40],
-      [r * 2.2, r * 0.7, r],
-      capY - r * 0.2 - k * 1.2,
-      SKY_COLORS.haze,
-      0.2,
-    );
-  }
   addFarIsland(
     list,
     {

@@ -1952,8 +1952,11 @@ stay intact.
     cumulus: smaller puffs stand on its first row. Each corner of a puff takes the color of its
     normal and its height. Thus a cloud is soft, white on top, and blue gray at its flat bottom.
     No cloud stands high in the sky, because a view from below shows its flat bottom. The far
-    island is wide, low, and green. The mist of the far sea covers the foot of the far islands
-    and of the far clouds.
+    island is wide, low, and green. Hills rise behind it at its left (`hills` of `ISLAND_SKY`).
+    The shader gives the jungle ridges that run down from each top as spokes, and the mottle of
+    the crowns (`uPeaks` and `uDetail` of `FAR_FRAGMENT`). The detail fades when a cell is smaller
+    than a pixel. The mist of the far sea covers the foot of the far islands and of the far
+    clouds.
   - **Daylight.** The key light is the warm sun from the front left, and the fill is the blue
     sky and the bounce of the sand (`ISLAND_LOOK`). The sun of the island (`SUN`) stands near
     the key light, so the shadows of the island and of the players fall in one direction. The

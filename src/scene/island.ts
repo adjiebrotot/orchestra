@@ -82,7 +82,13 @@ import { bakeShadowMap } from './island-shadow.ts';
 import { DECK, DECK_SHADOW, deckLanternSpots } from './island-stage.ts';
 export { ISLAND_STAGE } from './island-stage.ts';
 import type { ShadowFrame } from './island-shadow.ts';
-import { cloudGeometry, farIslandGeometry, gullGeometry, skyGeometry } from './island-sky.ts';
+import {
+  cloudGeometry,
+  farIslandGeometry,
+  farPeaks,
+  gullGeometry,
+  skyGeometry,
+} from './island-sky.ts';
 
 /**
  * The sunny island (design 4.5, venues): the stage stands on a white beach of a tropical island
@@ -332,13 +338,16 @@ export function createSunnyIsland(stageSide: number): Group {
   const cloudMaterial = islandMaterial(FAR_VERTEX, FAR_FRAGMENT, true);
   cloudMaterial.uniforms['uDrift'] = { value: ISLAND.cloudDrift };
   cloudMaterial.uniforms['uHaze'] = { value: 0.5 };
+  cloudMaterial.uniforms['uDetail'] = { value: 0 };
   cloudMaterial.uniforms['uMist'] = { value: 0.012 };
   const clouds = part(cloudGeometry(), cloudMaterial, 'clouds', -25);
   clouds.frustumCulled = false;
   clouds.userData['captureHidden'] = true;
   const farMaterial = islandMaterial(FAR_VERTEX, FAR_FRAGMENT, true);
   farMaterial.uniforms['uDrift'] = { value: 0 };
-  farMaterial.uniforms['uHaze'] = { value: 0.12 };
+  farMaterial.uniforms['uHaze'] = { value: 0.05 };
+  farMaterial.uniforms['uDetail'] = { value: 1 };
+  farMaterial.uniforms['uPeaks'] = { value: farPeaks() };
   farMaterial.uniforms['uMist'] = { value: 0.009 };
   const farIslands = part(farIslandGeometry(), farMaterial, 'far-islands', -22);
   farIslands.frustumCulled = false;

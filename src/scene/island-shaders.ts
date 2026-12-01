@@ -459,15 +459,34 @@ void main() {
 // the height uMist.
 export const FAR_FRAGMENT = /* glsl */ `
 ${SUN_GLSL}
+${NOISE_GLSL}
 ${SKY_GLSL}
 uniform float uHaze;
 uniform float uMist;
+uniform float uDetail;
+uniform vec4 uPeaks;
 varying vec3 vDirection;
 varying vec3 vColor;
 void main() {
   vec3 d = normalize(vDirection);
+  vec3 base = vColor;
+  if (uDetail > 0.0) {
+    // The jungle of a far island: streaks of ridges and gullies down its slopes, and the mottle
+    // of the crowns of the trees. The detail fades when a cell is smaller than a pixel.
+    float turn = atan(d.x, -d.z);
+    float cell = max(fwidth(turn), fwidth(d.y));
+    // The ridges run down from the top as spokes. Each pixel reads the nearer of the two tops.
+    vec2 top = abs(turn - uPeaks.x) < abs(turn - uPeaks.z) ? uPeaks.xy : uPeaks.zw;
+    vec2 off = vec2(turn - top.x, max(top.y - d.y, 0.0) * 5.0);
+    float spoke = atan(off.x, off.y + 1e-4);
+    float run = length(off);
+    float ridge = noise(vec2(spoke * 26.0, run * 40.0)) * 0.55 + noise(vec2(spoke * 70.0, run * 120.0) + 5.0) * 0.45;
+    float crown = noise(vec2(turn * 1300.0, d.y * 1300.0) + 7.0);
+    float light = 1.0 + ((ridge - 0.5) * 0.7 * (1.0 - smoothstep(0.3, 0.7, cell * 400.0)) + (crown - 0.5) * 0.5 * (1.0 - smoothstep(0.3, 0.7, cell * 1300.0))) * uDetail;
+    base = vColor * light + vec3(0.03, 0.05, 0.0) * smoothstep(0.55, 0.85, ridge) * uDetail;
+  }
   float haze = 1.0 - smoothstep(0.0, 0.2, d.y);
-  vec3 color = mix(vColor, skyColor(d), haze * uHaze);
+  vec3 color = mix(base, skyColor(d), haze * uHaze);
   // The mist over the far sea covers the foot of a far part.
   color = mix(color, HORIZON, (1.0 - smoothstep(0.0, uMist, d.y)) * 0.85);
   gl_FragColor = vec4(color, 1.0);
