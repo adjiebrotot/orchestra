@@ -59,7 +59,7 @@ import {
 } from './focus.ts';
 import type { Focus, FocusSpot, FocusView } from './focus.ts';
 import { createMaterials } from './geometry.ts';
-import { createHall, setHallCamera } from './hall.ts';
+import { createHall, hallShell, setHallCamera } from './hall.ts';
 import type * as TownModule from './christmas-town.ts';
 import type * as IslandModule from './island.ts';
 import { DEFAULT_SCENE, venueLookOf } from './venue.ts';
@@ -1613,7 +1613,7 @@ export class StageScene {
   #hazeOf(view: LayoutView): HazeFrame {
     const camera = view.camera.camera;
     const haze = view.look.haze;
-    return {
+    const frame: HazeFrame = {
       depth: this.#beamDepth.texture,
       start: camera.position.distanceTo(aimPoint.fromArray(view.camera.target)),
       stageSide: view.stageSide,
@@ -1624,6 +1624,7 @@ export class StageScene {
       forward: haze.forward,
       skyFade: haze.skyFade,
     };
+    return view.venue === 'hall' ? { ...frame, shell: hallShell(view.stageSide) } : frame;
   }
 
   /**

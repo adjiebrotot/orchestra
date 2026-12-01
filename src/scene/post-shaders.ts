@@ -287,6 +287,8 @@ uniform vec3 uHazeColor;
 uniform vec4 uHaze;
 // The share of the haze that clears on upward sky rays (0 in the concert hall).
 uniform float uHazeSkyFade;
+// The round wall of the venue (x, z, radius, top height), or a radius of 0 for none.
+uniform vec4 uHazeShell;
 uniform float uPixelsPerBlur;
 ${GRADE_FUNCTION}
 uniform float uVignette;
@@ -319,6 +321,21 @@ vec3 hazed(vec3 color) {
   vec3 direction = ray / max(distance, 1e-4);
   if (depth >= 0.99999 && direction.y < -1e-4) {
     distance = min(distance, (uHaze.w - uHazeCamera.y) / direction.y);
+  }
+  if (depth >= 0.99999 && uHazeShell.z > 0.0) {
+    // The far point of the ray on the round wall, or on its top.
+    vec2 origin = uHazeCamera.xz - uHazeShell.xy;
+    float a = dot(direction.xz, direction.xz);
+    float b = dot(origin, direction.xz);
+    float k = dot(origin, origin) - uHazeShell.z * uHazeShell.z;
+    float root = b * b - a * k;
+    if (a > 1e-6 && root > 0.0) {
+      float wall = (-b + sqrt(root)) / a;
+      if (direction.y > 1e-4) {
+        wall = min(wall, (uHazeShell.w - uHazeCamera.y) / direction.y);
+      }
+      distance = min(distance, wall);
+    }
   }
   float amount = 1.0 - exp(-uHaze.y * max(distance - uHaze.x, 0.0));
   float skyFade = 1.0 - uHazeSkyFade * smoothstep(0.02, 0.28, direction.y) * step(0.99999, depth);

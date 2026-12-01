@@ -1531,6 +1531,10 @@ It also calculates the light of each pixel: the glow of the stage, a cool ambien
 (`HALL_LIGHT`), and a pool of light around each lamp of the three rows. The floor holds a baked
 light, because lights cost GPU time on large surfaces.
 
+The depth pass has no hall, so the room haze would give each pixel of the hall the far plane and
+the full haze. The hall passes its round wall (`hallShell()`, `HazeFrame.shell`), and the final pass
+uses the distance to that wall. The far wall then has more haze than the near seats.
+
 `SCENE_IDS` of `scene/venue.ts` names the three venues: `hall`, `christmas-town`, and
 `sunny-island`. `venueLookOf()` gives each venue its lights, beam scale, atmospheric haze, clear
 color, and fallback environment (`TOWN_LOOK`, `ISLAND_LOOK`). It also gives the values that daylight changes: the threshold of the bloom, the

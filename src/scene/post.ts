@@ -152,6 +152,13 @@ export interface HazeFrame {
   readonly forward?: number;
   /** The share of the haze that clears on upward sky rays, from 0 to 1. The default is 0. */
   readonly skyFade?: number;
+  /**
+   * The round wall of the venue: the x and z of its center, its radius, and the height of its top,
+   * in meters. A pixel with no depth then gets the distance to the wall in place of the far plane,
+   * so the far wall of the hall has more haze than the near wall. Without it, the far plane
+   * gives all such pixels the full haze.
+   */
+  readonly shell?: readonly [number, number, number, number];
 }
 
 /**
@@ -1076,6 +1083,10 @@ export class PostPipeline {
       );
     }
     setUniform(uniforms, 'uHazeSkyFade', haze.skyFade ?? 0);
+    const shell = uniforms['uHazeShell']?.value;
+    if (shell instanceof Vector4) {
+      shell.set(...(haze.shell ?? [0, 0, 0, 0]));
+    }
   }
 
   #setFocus(
@@ -1244,6 +1255,7 @@ function createFinal(tier: QualityTier): ShaderMaterial {
       uHazeColor: { value: new Vector3(...ROOM_HAZE.color) },
       uHaze: { value: new Vector4() },
       uHazeSkyFade: { value: 0 },
+      uHazeShell: { value: new Vector4() },
       ...gradeUniforms(),
       uVignette: { value: look.vignette },
       uAspect: { value: 1 },

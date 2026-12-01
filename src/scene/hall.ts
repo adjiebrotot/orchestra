@@ -772,6 +772,18 @@ function hallGeometry(mesh: HallMesh): BufferGeometry {
 }
 
 /**
+ * Gives the round wall of the hall for the room haze: the x and z of the ring center, the radius
+ * of the wall, and the height of its top, in meters.
+ *
+ * @param stageSide The stage side `S`, in meters.
+ * @returns The wall.
+ */
+export function hallShell(stageSide: number): [number, number, number, number] {
+  const unit = hallUnit(stageSide);
+  return [0, HALL.centerZ * unit, HALL.wallRadius * unit, HALL.wallHeight * unit - STAGE_THICKNESS];
+}
+
+/**
  * Creates the hall around a stage (design 4.5, hall): the floor, the shell with its baked light,
  * the lamps, and their glows. They take no light and cast no shadow, so they cost one draw call each and no
  * light math.
