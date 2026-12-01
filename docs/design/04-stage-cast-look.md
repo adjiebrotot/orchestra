@@ -1676,12 +1676,15 @@ stay intact.
     default view and stay calm. Dark stones with dark joints, and white snow in each joint,
     were a busy grid in front of the stage. The stones look laid by hand: each row has its own stone
     width and shift, and each stone has its own size and place in its cell, so that no regular
-    lattice shows. The middle of a street, where people walk, is bare,
-    dark, and damp. A dust of snow grows toward the edge of the paving and behind the stage, and
-    thin snow is gray slush. A thin, patchy layer of snow also lies on the paving of the square
-    (`GROUND.patch`). It is fuller at the edge and in the corners, and thin near the stage, in
-    the main street, and in the lane around the stage, where people walk, so the cobbles show
-    through it.
+    lattice shows. A layer of old, packed snow lies over most of the paving (`GROUND.street`).
+    Deep snow fills the joints and hides the round tops, so that the stones leave no lattice in it.
+    The stones show only where people wore the layer away: a trodden strip in the middle of the
+    main street, a ring around the stage, and the lane around it. The layer is thinner on the
+    square than on the street. Around each worn place the thin snow is gray slush and the stones are
+    wet and dark. A rut of a sled or a cart runs on each side of the strip, darker and lower than
+    the snow around it. A few heaps and footprints, each with a dent and a soft rim, lie in the
+    snow. The layer is whole at the edge of the paving, so that it joins the snow past it with no
+    line. A dust of snow also grows toward the edge and behind the stage.
     The edge of the snow is the edge of the paving (`paved()` of `PAVING_GLSL`) with a wander
     (`SNOW.wander` of `scene/christmas-town-snow.ts`), because a street with straight edges
     looked like a carpet on the snow. A bank of cleared snow lies along the edge (`SNOW.bank`),
