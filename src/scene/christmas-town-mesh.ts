@@ -149,7 +149,9 @@ export function lightAt(bake: Bake, p: Vec3, n: Vec3): Rgb {
     const dx = light.at[0] - p[0];
     const dy = light.at[1] - p[1];
     const dz = light.at[2] - p[2];
-    const d = Math.hypot(dx, dy, dz);
+    // A square root is several times faster here than `Math.hypot()`, and the bake calls this
+    // line for each light near each vertex of the town.
+    const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
     const facing = d > 0 ? (dx * n[0] + dy * n[1] + dz * n[2]) / d : 1;
     // A squared falloff keeps each light in its own pool: with 1 / (1 + x²), the long tails of
     // the lanterns, the tree, and the stage added up to a gray light over all of the snow.
