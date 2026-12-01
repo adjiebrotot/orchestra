@@ -348,16 +348,6 @@ export class SeeThrough {
   }
 
   /**
-   * The opacity of an object now.
-   *
-   * @param id The id of the object.
-   * @returns The opacity, from the least of {@link SEE}.opacity to 1.
-   */
-  opacityOf(id: number): number {
-    return this.#opacity[id] ?? 1;
-  }
-
-  /**
    * Updates the opacity of each object for the camera of a frame.
    *
    * @param camera The camera position.
