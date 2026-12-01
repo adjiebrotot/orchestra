@@ -41,7 +41,7 @@ import {
   landHeight,
   placeFarCottages,
 } from './christmas-town-land.ts';
-import type { Flat, Land } from './christmas-town-land.ts';
+import type { FarCottage, Flat, Land } from './christmas-town-land.ts';
 import { MOON, Triangles, addBall, mix, randomOf, roundNormal } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
 import {
@@ -61,8 +61,13 @@ import {
 } from './christmas-town-shade.ts';
 import type { Shade } from './christmas-town-shade.ts';
 import { FAR_VERTEX, SKY_FRAGMENT, skyGeometry } from './christmas-town-sky.ts';
-import { pavingDistance, pavingUniforms, streetPoints } from './christmas-town-streets.ts';
-import type { Paving } from './christmas-town-streets.ts';
+import {
+  besideStreet,
+  pavingDistance,
+  pavingUniforms,
+  streetPoints,
+} from './christmas-town-streets.ts';
+import type { Paving, Street } from './christmas-town-streets.ts';
 import type { QualityTier } from './quality.ts';
 
 export { TOWN_STAGE } from './christmas-town-stage.ts';
@@ -117,11 +122,71 @@ export const TOWN = {
   /**
    * The streets that lead into the square. `main` comes from the side of the camera to the front
    * of the stage: the half of its width, its length past the front edge of the stage as a part
-   * of `u`, and the length of the flat ground under it.
+   * of `u`, and the length of the flat ground under it. `back` leaves the square behind the right
+   * stalls, runs between the green cottage and the right corner cottage, and winds up the hill to
+   * the door of the church: the half of its width, its gap from the wall of the green cottage,
+   * and its bends, each with its x from the first part of the street and its z behind the line of
+   * the facades of the cottages behind the tree. `cottages` and `lamps` hold the places of the
+   * plain cottages and of the lamp posts beside a street: the distance along the street, from the
+   * front edge of the stage for the main street, and the side, -1 for the left and 1 for the
+   * right, seen along the street. A lamp post stands only at each second or third cottage, so
+   * that the streets add few bright points.
    */
   streets: {
-    main: { half: 3.4, length: 5, flat: 2.6 },
+    main: {
+      half: 3.4,
+      length: 5,
+      flat: 2.6,
+      cottages: [
+        [10.5, -1],
+        [10.9, 1],
+        [16.9, -1],
+        [17.4, 1],
+        [23.4, -1],
+        [24, 1],
+      ],
+      lamps: [
+        [7.4, 1],
+        [14, -1],
+        [21, 1],
+      ],
+    },
+    back: {
+      half: 1.4,
+      gap: 0.35,
+      bends: [
+        [0, 5.5],
+        [2.6, 13],
+        [1, 19.5],
+      ],
+      cottages: [
+        [15.5, 1],
+        [16.5, -1],
+        [23, 1],
+        [24, -1],
+      ],
+      lamps: [
+        [9.5, 1],
+        [22, -1],
+      ],
+    },
+    /** The distance of the front of a plain cottage from the edge of the cobbles of its street. */
+    front: 1.3,
+    /** The distance of a lamp post from the edge of the cobbles of its street. */
+    lamp: 0.25,
   },
+  /**
+   * The plain cottages on the rising ground behind the square, which the default view shows over
+   * the roofs of the stalls: the x of each one as a part of the distance of the facades of the
+   * rows from the stage axis, and its z behind the line of the facades of the cottages behind the
+   * tree. Each one faces the stage, so that its lit windows show.
+   */
+  hillside: [
+    [-1.3, 10.5],
+    [-0.62, 12.5],
+    [-1.75, 5],
+    [1.85, 4.5],
+  ],
   /**
    * The cottages behind the great tree, as in `town-target.webp`: a cottage of stone at the left
    * and a green cottage of boards at the right. `back` is the distance of their facades behind
@@ -174,7 +239,8 @@ export const TOWN = {
    * roof over the roofs of the stalls. A corner holds its kind, the distance of the middle of its
    * facade from the outer wall of the cottage behind the tree, with the sign of its side, the
    * distance of that middle behind the line of the facades, the width of its facade, the index
-   * of its paint, its turn toward the stage axis in radians, its scale, and its seed.
+   * of its paint, its turn toward the stage axis in radians, its scale, and its seed. The back
+   * street runs between the right corner and the green cottage.
    */
   corners: [
     { kind: 'log', x: -2.9, back: 1.1, width: 4.4, paint: 0, turn: 0.6, scale: 0.78, seed: 5301 },
@@ -1274,9 +1340,11 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const xs = half + side;
   const zb = tree.z - TOWN.cottages.back;
   const zf = half + front;
-  const paving = planPaving(stageSide, unit);
   const heroes = TOWN.cottages.plans.map((plan) => planBackCottage(plan, treeReach, zb));
   const corners = TOWN.corners.map((plan) => planCornerCottage(plan, heroes, zb));
+  const churchAt: Vec3 = [TOWN.church.at[0] * unit, 0, TOWN.church.at[1] * unit];
+  const streets = planStreets(stageSide, unit, outerWall(heroes, 1), zb, churchAt);
+  const paving = planPaving(stageSide, streets);
   const rows = [-1, 1].flatMap((sign) => planRow(sign, stageSide, zb + TOWN.rows.back));
   const cottages = [...heroes, ...corners, ...rows];
   const houses = cottages.map((cottage) => cottage.house);
@@ -1317,7 +1385,6 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   // The church stands on a level place of a hill behind the town, with no pine at its walls.
   const { tower, height, spire } = TOWN.church;
   const churchLength = tower * (1 + BUILDINGS.church.nave.length);
-  const churchAt: Vec3 = [TOWN.church.at[0] * unit, 0, TOWN.church.at[1] * unit];
   const churchMiddle: Vec3 = [churchAt[0], 0, churchAt[2] - churchLength / 2];
   const churchFloor = FLOOR_Y + landHeight(flatLand, churchMiddle[0], churchMiddle[2]);
   const church: Church = {
@@ -1326,10 +1393,19 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     height,
     spire,
   };
-  // No far cottage stands on a street.
-  const farCottages = placeFarCottages(flatLand, unit).filter(
-    (cottage) => pavingDistance(paving, cottage.at[0], cottage.at[2]) > FAR_COTTAGES.reach + 1,
-  );
+  // The plain cottages of the streets and of the rising ground behind the square. No far cottage
+  // stands on a street or at a plain cottage.
+  const plain = placePlainCottages(flatLand, streets, half + TOWN.rows.gap, zb, half);
+  const farCottages = [
+    ...plain,
+    ...placeFarCottages(flatLand, unit)
+      .filter(
+        ({ at }) =>
+          pavingDistance(paving, at[0], at[2]) > FAR_COTTAGES.reach + 1 &&
+          !plain.some((c) => Math.hypot(c.at[0] - at[0], c.at[2] - at[2]) < FAR_COTTAGES.pad),
+      )
+      .map(({ at, out, index }) => ({ at, out, index: index + plain.length })),
+  ];
   const land: Land = {
     ...flatLand,
     pads: [
@@ -1352,7 +1428,8 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   };
   const stagePool: BakeLight = { at: [0, 3, 0], color: POOLS.stage, reach: stageSide * 0.9 };
   const squarePool: BakeLight = { at: [0, 5, 1], color: POOLS.square, reach: unit * 1.5 };
-  const lanternLights = posts.map((post): BakeLight => ({
+  const streetPosts = placeStreetLamps(land, streets, half);
+  const lanternLights = [...posts, ...streetPosts].map((post): BakeLight => ({
     at: [post.x, post.top, post.z],
     color: POOLS.lamp,
     reach: 4.6,
@@ -1519,6 +1596,18 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
       if (cottage.index % 2 === 0) {
         chimneys.push(top);
       }
+    });
+  }
+  // A lamp post of a street leaves the view as a building does, because it can stand between the
+  // camera and the stage.
+  for (const post of streetPosts) {
+    shades.push({
+      ...roundShade([post.x, post.base, post.z], 0.45, 0.45),
+      anchor: [post.x, post.z, 0.5],
+    });
+    anchorAt(post.x, post.z, 0.5, () => {
+      addLanterns(buildingList, world, [post]);
+      bulbs.push(...lanternGlows([post]));
     });
   }
   for (const pine of forest) {
@@ -1702,31 +1791,157 @@ function addProps(list: Triangles, bake: Bake, stageSide: number, bulbs: Bulb[])
   return shades;
 }
 
+/** The streets of the town ({@link TOWN}.streets). */
+interface TownStreets {
+  /** The main street, from the stage middle toward the side of the camera. */
+  readonly main: Street;
+  /** The back street, from the square up the hill to the door of the church. */
+  readonly back: Street;
+}
+
 /**
- * Plans the paving of the town: the bare cobbles of the square around the stage, and the streets
- * that lead into it ({@link TOWN}.paving, {@link TOWN}.streets).
+ * Gives the x of the outer wall of the cottages behind the tree at one side.
+ *
+ * @param heroes The cottages behind the tree.
+ * @param sign The side: -1 for the left and 1 for the right.
+ * @returns The x of the wall.
+ */
+function outerWall(heroes: readonly BackCottage[], sign: number): number {
+  const walls = heroes.map(
+    ({ house, middle, scale }) => middle[0] + (sign * house.width * scale) / 2,
+  );
+  return sign < 0 ? Math.min(...walls) : Math.max(...walls);
+}
+
+/**
+ * Plans the streets of the town ({@link TOWN}.streets).
  *
  * @param stageSide The stage side `S`, in meters.
  * @param unit The town unit.
+ * @param wall The x of the outer wall of the green cottage behind the tree.
+ * @param z The z of the line of the facades of the cottages behind the tree.
+ * @param church The middle of the foot of the front of the church tower.
+ * @returns The streets.
+ */
+function planStreets(
+  stageSide: number,
+  unit: number,
+  wall: number,
+  z: number,
+  church: Vec3,
+): TownStreets {
+  const half = stageSide / 2;
+  const { main, back } = TOWN.streets;
+  const lane = wall + back.gap + back.half;
+  return {
+    main: {
+      points: [
+        [0, 0],
+        [0, half + main.length * unit],
+      ],
+      half: main.half,
+    },
+    back: {
+      points: [
+        [lane, -half],
+        ...back.bends.map(([x, behind]): [number, number] => [lane + x, z - behind]),
+        [church[0], church[2] + 1],
+      ],
+      half: back.half,
+    },
+  };
+}
+
+/**
+ * Plans the paving of the town: the bare cobbles of the square around the stage, and the streets
+ * that lead into it ({@link TOWN}.paving).
+ *
+ * @param stageSide The stage side `S`, in meters.
+ * @param streets The streets.
  * @returns The paving.
  */
-function planPaving(stageSide: number, unit: number): Paving {
+function planPaving(stageSide: number, streets: TownStreets): Paving {
   const half = stageSide / 2;
   const { side, back, front, round } = TOWN.paving;
-  const { main } = TOWN.streets;
   return {
     square: [-(half + side), half + side, -(half + back), half + front],
     round,
-    streets: [
-      {
-        points: [
-          [0, 0],
-          [0, half + main.length * unit],
-        ],
-        half: main.half,
-      },
-    ],
+    streets: [streets.main, streets.back],
   };
+}
+
+/**
+ * Places the plain cottages of the town: beside the streets, each with its front to its street,
+ * and on the rising ground behind the square, each with its front to the stage
+ * ({@link TOWN}.streets, {@link TOWN}.hillside).
+ *
+ * @param land The land, with no level places.
+ * @param streets The streets.
+ * @param rows The distance of the facades of the rows from the stage axis.
+ * @param z The z of the line of the facades of the cottages behind the tree.
+ * @param half The half of the stage side, in meters.
+ * @returns The cottages.
+ */
+function placePlainCottages(
+  land: Land,
+  streets: TownStreets,
+  rows: number,
+  z: number,
+  half: number,
+): FarCottage[] {
+  const places: {
+    readonly at: readonly [number, number];
+    readonly out: readonly [number, number];
+  }[] = [];
+  const off = TOWN.streets.front + FAR_COTTAGES.size[1] / 2;
+  for (const [along, side] of TOWN.streets.main.cottages) {
+    const { at, toStreet } = besideStreet(
+      streets.main,
+      half + along,
+      side,
+      streets.main.half + off,
+    );
+    places.push({ at, out: toStreet });
+  }
+  for (const [along, side] of TOWN.streets.back.cottages) {
+    const { at, toStreet } = besideStreet(streets.back, along, side, streets.back.half + off);
+    places.push({ at, out: toStreet });
+  }
+  for (const [x, behind] of TOWN.hillside) {
+    const at = [x * rows, z - behind] as const;
+    const reach = Math.hypot(at[0], at[1]);
+    places.push({ at, out: [-at[0] / reach, -at[1] / reach] });
+  }
+  return places.map(({ at, out }, index) => ({
+    at: [at[0], land.floor + landHeight(land, at[0], at[1]), at[1]],
+    out,
+    index,
+  }));
+}
+
+/**
+ * Places the lamp posts of the streets ({@link TOWN}.streets), each on the land beside the
+ * cobbles of its street.
+ *
+ * @param land The land.
+ * @param streets The streets.
+ * @param half The half of the stage side, in meters.
+ * @returns The posts.
+ */
+function placeStreetLamps(land: Land, streets: TownStreets, half: number): Lantern[] {
+  const posts: Lantern[] = [];
+  const add = (street: Street, along: number, side: number): void => {
+    const { at } = besideStreet(street, along, side, street.half + TOWN.streets.lamp);
+    const base = land.floor + landHeight(land, at[0], at[1]);
+    posts.push({ x: at[0], z: at[1], base, top: base + TOWN.lanterns.height });
+  };
+  for (const [along, side] of TOWN.streets.main.lamps) {
+    add(streets.main, half + along, side);
+  }
+  for (const [along, side] of TOWN.streets.back.lamps) {
+    add(streets.back, along, side);
+  }
+  return posts;
 }
 
 /** The plan of one cottage of the square: its kind, its size, its paint, and its seed. */
@@ -1786,13 +2001,8 @@ function planCornerCottage(
   z: number,
 ): BackCottage {
   const sign = Math.sign(plan.x);
-  // The outer wall of the cottages behind the tree at this side.
-  const walls = heroes.map(
-    ({ house, middle, scale }) => middle[0] + (sign * house.width * scale) / 2,
-  );
-  const wall = sign < 0 ? Math.min(...walls) : Math.max(...walls);
   const turn = -sign * plan.turn;
-  const middle: Vec3 = [wall + plan.x, FLOOR_Y, z - plan.back];
+  const middle: Vec3 = [outerWall(heroes, sign) + plan.x, FLOOR_Y, z - plan.back];
   const { house } = planScaledCottage(plan, middle, [Math.sin(turn), 0, Math.cos(turn)]);
   return { house: { ...house, look: { ...house.look, bulbs: false } }, middle, scale: plan.scale };
 }
