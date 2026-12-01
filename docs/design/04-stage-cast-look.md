@@ -1707,7 +1707,7 @@ stay intact.
   - **Sky.** The sky dome (`SKY_FRAGMENT` of `scene/christmas-town-sky.ts`) draws a clear winter
     dusk in a deep blue violet: the last glow of the sunset, a warm haze low over the horizon,
     stars in two sizes with a denser band of small stars, the moon with a halo, thin clouds low
-    over the far land, and a faint aurora over the back of the town. The dome has few faces, because the shader reads the direction of each pixel.
+    over the far land, and a gentle aurora of two curtains over the back of the town, a green low one and a fainter high one with its own drift. The dome has few faces, because the shader reads the direction of each pixel.
   - **Far land.** Three ranges of mountains draw at the far plane, from the farthest
     (`FAR_LAND.ranges`): far peaks with snow caps over rock, a middle range of lower peaks, and a
     near ridge with forest and small pines on its outline. A spur runs from each peak toward the

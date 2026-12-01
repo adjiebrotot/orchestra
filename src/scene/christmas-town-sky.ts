@@ -106,7 +106,15 @@ void main() {
   vec3 night = stars(d, 210.0, 0.05 + 0.09 * band, 0.26) * 1.3 + stars(d, 75.0, 0.022, 0.11) * 5.0;
   color += vec3(0.012, 0.014, 0.03) * band * smoothstep(0.0, 0.3, h);
   color += night * smoothstep(0.03, 0.3, h) * (1.0 - 0.8 * cloud) * smoothstep(0.03, 0.14, angle);
-  color += aurora * curtain * rays * back * 0.3;
+  color += aurora * curtain * rays * back * 0.36;
+  // A second, higher and fainter curtain with its own drift, in a greener tone, so that the
+  // aurora has depth and does not read as one flat band.
+  float edge2 = 0.5 + 0.09 * sin(turn * 1.3 - uTime * 0.025 + 2.0) + 0.04 * sin(turn * 4.1 + uTime * 0.04);
+  float above2 = h - edge2;
+  float curtain2 = smoothstep(-0.08, 0.0, above2) * exp(-max(above2, 0.0) * 5.0);
+  float rays2 = 0.4 + 0.6 * noise(vec2(turn * 18.0 - uTime * 0.05, 7.0));
+  float back2 = smoothstep(2.1, 0.7, abs(turn - 0.55));
+  color += mix(vec3(0.03, 0.26, 0.17), vec3(0.1, 0.1, 0.3), smoothstep(0.0, 0.25, above2)) * curtain2 * rays2 * back2 * 0.2;
   color = mix(color, vec3(0.05, 0.06, 0.12) + vec3(0.1, 0.11, 0.15) * exp(-angle * 3.0), cloud * 0.55);
   // The moon: a disc with a darker limb and gray seas, and a halo in the cold air.
   float radius = 0.034;
@@ -115,7 +123,7 @@ void main() {
   float disc = smoothstep(1.0, 0.94, length(m)) * step(0.0, dot(d, uMoon));
   float seas = smoothstep(0.42, 0.62, noise(m * 1.7 + 5.0) * 0.65 + noise(m * 4.3 + 1.0) * 0.35);
   vec3 moon = vec3(2.3, 2.2, 1.95) * (0.62 + 0.38 * sqrt(max(0.0, 1.0 - dot(m, m)))) * (1.0 - 0.3 * seas);
-  color += vec3(0.2, 0.26, 0.4) * (exp(-angle * 16.0) * 0.55 + exp(-angle * 4.5) * 0.1);
+  color += vec3(0.2, 0.26, 0.4) * (exp(-angle * 16.0) * 0.6 + exp(-angle * 4.5) * 0.12 + exp(-angle * 1.6) * 0.025);
   color = mix(color, moon, disc);
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
