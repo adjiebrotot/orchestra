@@ -69,6 +69,11 @@ export interface IslandPlan {
   readonly spit: readonly [number, number, number];
   /** The distance from the middle of the island to the shore on each ray. */
   readonly shore: readonly number[];
+  /**
+   * The distance from the middle of the island to the end of the ground on each ray. It is more
+   * than the shore on a ray beside the spit, so that the ground covers the land between two rays.
+   */
+  readonly landEnd: readonly number[];
 }
 
 /**
@@ -105,7 +110,11 @@ function smoothMin(a: number, b: number, k: number): number {
  * @param z The z of the point.
  * @returns The distance, in meters. It is exact near the shore of the ellipse.
  */
-export function shoreDistance(plan: Omit<IslandPlan, 'shore'>, x: number, z: number): number {
+export function shoreDistance(
+  plan: Omit<IslandPlan, 'shore' | 'landEnd'>,
+  x: number,
+  z: number,
+): number {
   const [cx, cz] = plan.center;
   const [a, b] = plan.radii;
   const dx = x - cx;
@@ -169,14 +178,28 @@ export function planIsland(stageSide: number): IslandPlan {
     ] as const,
   };
   const shore: number[] = [];
+  const landEnd: number[] = [];
+  const limit = Math.max(a, b) * 1.6;
   for (let k = 0; k < land.rays; k++) {
     const phi = (k / land.rays) * Math.PI * 2;
     const s = Math.sin(phi);
     const c = Math.cos(phi);
     // The land holds the middle. A ray that passes beside the spit can cross the shore more than
-    // once, and the search finds one of the crossings.
+    // once. The shore of the ray is its first crossing, so that the sea covers the water between
+    // the beach and the spit. The ground reaches the last land of the ray.
     let low = 0;
-    let high = Math.max(a, b) * 1.6;
+    let high = limit;
+    let last = 0;
+    let found = false;
+    for (let r = 0.25; r < limit; r += 0.25) {
+      if (shoreDistance(base, s * r, cz + c * r) < 0) {
+        last = r;
+      } else if (!found) {
+        found = true;
+        low = r - 0.25;
+        high = r;
+      }
+    }
     for (let i = 0; i < 40; i++) {
       const mid = (low + high) / 2;
       if (shoreDistance(base, s * mid, cz + c * mid) < 0) {
@@ -186,8 +209,18 @@ export function planIsland(stageSide: number): IslandPlan {
       }
     }
     shore.push((low + high) / 2);
+    landEnd.push(Math.max(last, (low + high) / 2));
   }
-  return { ...base, shore };
+  // The land between two rays has no ground past the end of the shorter ray, so each ray takes the
+  // longest end of the rays near it.
+  const reachEnd = landEnd.map((_, k) => {
+    let longest = 0;
+    for (let d = -3; d <= 3; d++) {
+      longest = Math.max(longest, landEnd[(k + d + land.rays) % land.rays]!);
+    }
+    return longest;
+  });
+  return { ...base, shore, landEnd: reachEnd };
 }
 
 /**
@@ -258,7 +291,11 @@ export interface GroundAt {
  * @param z The z of the point.
  * @returns The ground.
  */
-export function groundAt(plan: Omit<IslandPlan, 'shore'>, x: number, z: number): GroundAt {
+export function groundAt(
+  plan: Omit<IslandPlan, 'shore' | 'landEnd'>,
+  x: number,
+  z: number,
+): GroundAt {
   const inland = -shoreDistance(plan, x, z);
   const { beach, seabed } = ISLAND_LAND;
   const rise = plan.floor + beach.top - plan.water;
@@ -330,7 +367,7 @@ function rayPoint(plan: IslandPlan, ray: number, r: number): [number, number] {
  */
 export function groundGeometry(plan: IslandPlan): BufferGeometry {
   const rays = plan.shore.length;
-  const reach = Math.max(...plan.shore) + 7;
+  const reach = Math.max(...plan.landEnd) + 7;
   // The rings: wide apart near the middle, where the dunes are soft, 0.9 m apart from the stage to
   // the far shore of the beach behind it, then wider.
   const near = plan.center[1] - plan.half - plan.unit * 0.4;
@@ -349,7 +386,7 @@ export function groundGeometry(plan: IslandPlan): BufferGeometry {
     lands.push(ground.inland, ground.grass, ground.rock);
   };
   for (let k = 0; k < rays; k++) {
-    const end = plan.shore[k]! + 7;
+    const end = plan.landEnd[k]! + 7;
     for (const r of rings) {
       const [x, z] = rayPoint(plan, k, Math.min(r, end));
       push(x, z);
@@ -361,7 +398,7 @@ export function groundGeometry(plan: IslandPlan): BufferGeometry {
     for (let i = 0; i < count - 1; i++) {
       // The rings past the end of both rays lie on their ends: they give no face.
       const r = rings[i]!;
-      if (r >= plan.shore[k]! + 7 && r >= plan.shore[j]! + 7) {
+      if (r >= plan.landEnd[k]! + 7 && r >= plan.landEnd[j]! + 7) {
         continue;
       }
       const a = k * count + i;
@@ -437,12 +474,23 @@ export function seaGeometry(plan: IslandPlan): BufferGeometry {
   const shores: number[] = [];
   const index: number[] = [];
   for (let k = 0; k < rays; k++) {
+    // A ray can run through the root of the spit while the rays beside it meet the shore much
+    // nearer. The inland rings of this ray then reach back to the nearest shore of its neighbors,
+    // so that the sea covers the water in the notch beside the spit.
+    let nearest = plan.shore[k]!;
+    for (let d = -4; d <= 4; d++) {
+      nearest = Math.min(nearest, plan.shore[(k + d + rays) % rays]!);
+    }
+    const reach = plan.shore[k]! - nearest;
     for (const g of steps) {
-      const [x, z] = rayPoint(plan, k, plan.shore[k]! + g);
+      const r = plan.shore[k]! + g + (g < 0 ? -(reach * g) / steps[0]! : 0);
+      const [x, z] = rayPoint(plan, k, r);
       positions.push(x, plan.water, z);
       // Near the island, the true distance to the shore: a ray can pass close to the spit or the
       // point beside it.
-      shores.push(g < 60 ? Math.min(g, shoreDistance(plan, x, z)) : g);
+      shores.push(
+        g < 60 ? (g < 0 ? shoreDistance(plan, x, z) : Math.min(g, shoreDistance(plan, x, z))) : g,
+      );
     }
   }
   const count = steps.length;

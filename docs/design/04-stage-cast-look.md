@@ -1963,7 +1963,10 @@ stay intact.
     are too large for the thin film, and the line where they met had straight parts. The sea
     ends where the film ends, and the ground draws the film where its faces stand above the sea.
     The mesh of the sea starts 3 m under the sand. Reason: the swash runs up the sand, and a ray
-    can meet the shore at a slant, so a shorter start left a straight gap beside the spit.
+    can meet the shore at a slant, so a shorter start left a straight gap beside the spit. A ray that runs through the root of the
+    spit takes its shore at its first crossing, and its inland rings reach back to the shore of
+    its near rays. The ground reaches the last land of the near rays (`landEnd` of `IslandPlan`).
+    Reason: without them, a gap of the sea and of the ground showed the sky beside the spit.
     The runs come in sets: some big runs, then a lull with small runs (`swashOf()`). The size of
     a roller follows the size of its run.
     The foam is a lace of thin lines around open cells (`foamLine()`). The front of the water
