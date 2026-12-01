@@ -59,11 +59,6 @@ import {
 } from './focus.ts';
 import type { Focus, FocusSpot, FocusView } from './focus.ts';
 import { createMaterials } from './geometry.ts';
-import {
-  createChristmasPlaza,
-  setChristmasPlazaFrame,
-  setChristmasPlazaTier,
-} from './christmas-plaza.ts';
 import { createHall, setHallCamera } from './hall.ts';
 import type * as TownModule from './christmas-town.ts';
 import type * as IslandModule from './island.ts';
@@ -411,7 +406,7 @@ interface LayoutCapture {
   readonly venue: SceneId;
   /** The look values of the venue. */
   readonly look: VenueLook;
-  /** The hall or plaza group of the layout. */
+  /** The hall or venue group of the layout. */
   readonly hall: Group;
   /** The stage side `S`, in meters. */
   readonly stageSide: number;
@@ -690,8 +685,6 @@ export class StageScene {
       const town = yield* this.#townSteps();
       hall = town.createChristmasTown(layout.stageSide, this.#tier);
       stageStyle = town.TOWN_STAGE;
-    } else if (venue === 'christmas-plaza') {
-      hall = createChristmasPlaza(layout.stageSide, this.#tier);
     } else if (venue === 'sunny-island') {
       const island = yield* this.#islandSteps();
       hall = island.createSunnyIsland(layout.stageSide);
@@ -827,9 +820,7 @@ export class StageScene {
     view.camera.resize(this.#width, this.#height);
     // A change of the tier during the build changed only the lights of the shown layout.
     setLightsTier(view.lights, this.#tier);
-    if (view.venue === 'christmas-plaza') {
-      setChristmasPlazaTier(view.hall, this.#tier);
-    } else if (view.venue === 'christmas-town') {
+    if (view.venue === 'christmas-town') {
       this.#town?.setChristmasTownTier(view.hall, this.#tier);
     }
     this.#renderer.setClearColor(view.look.clearColor, 1);
@@ -1010,7 +1001,7 @@ export class StageScene {
    * @param scene The scene of the layout.
    * @param venue The venue around the stage.
    * @param look The look values of the venue.
-   * @param hall The hall or plaza group of the layout.
+   * @param hall The hall or venue group of the layout.
    * @param stageSide The stage side `S`, in meters.
    * @param options The point of the capture and the hidden objects.
    * @param pending The build that frees the target if it does not show, or `null`.
@@ -1028,15 +1019,7 @@ export class StageScene {
   ): Steps<LayoutCapture> {
     scene.environment = this.#environments.get(venue)?.texture ?? null;
     scene.environmentIntensity = ENVIRONMENT.intensity;
-    this.#updateVenue(
-      venue,
-      hall,
-      stageSide,
-      new Vector3(...options.position),
-      CAPTURE.size,
-      0,
-      [0, 0],
-    );
+    this.#updateVenue(venue, hall, stageSide, new Vector3(...options.position), CAPTURE.size, 0);
     const target = yield* captureEnvironmentSteps(this.#renderer, this.#pmrem, scene, options);
     pending?.targets.push(target);
     scene.environment = target.texture;
@@ -1084,12 +1067,11 @@ export class StageScene {
    * Updates the active venue group for a camera position and frame time.
    *
    * @param venue The venue identifier.
-   * @param hall The hall or plaza group.
+   * @param hall The hall or venue group.
    * @param stageSide The stage side `S`, in meters.
    * @param camera The camera position.
    * @param pixels The drawing buffer height, in pixels.
    * @param timeSec The effect time, in seconds.
-   * @param foot The current aim center of the stage spotlight pool `(x, z)`, in meters.
    */
   #updateVenue(
     venue: SceneId,
@@ -1098,11 +1080,8 @@ export class StageScene {
     camera: Vector3,
     pixels: number,
     timeSec: number,
-    foot: readonly [number, number],
   ): void {
-    if (venue === 'christmas-plaza') {
-      setChristmasPlazaFrame(hall, stageSide, camera, pixels, timeSec, foot);
-    } else if (venue === 'christmas-town') {
+    if (venue === 'christmas-town') {
       this.#town?.setChristmasTownFrame(hall, camera, pixels, timeSec);
     } else if (venue === 'sunny-island') {
       this.#island?.setSunnyIslandFrame(hall, camera, timeSec);
@@ -1238,9 +1217,7 @@ export class StageScene {
     setBodyMapScale(TIER_SETTINGS[tier].bodyMapScale);
     if (this.#view) {
       setLightsTier(this.#view.lights, tier);
-      if (this.#view.venue === 'christmas-plaza') {
-        setChristmasPlazaTier(this.#view.hall, tier);
-      } else if (this.#view.venue === 'christmas-town') {
+      if (this.#view.venue === 'christmas-town') {
         this.#town?.setChristmasTownTier(this.#view.hall, tier);
       }
     }
@@ -1487,7 +1464,6 @@ export class StageScene {
       camera.position,
       this.#beamDepth.size[1],
       timeSec,
-      foot,
     );
     if (!depthPass) {
       this.#holdPose(view, poser, shot);

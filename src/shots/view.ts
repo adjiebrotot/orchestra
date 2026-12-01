@@ -243,7 +243,7 @@ export interface VenueView {
   readonly lift: number;
 }
 
-/** The default view with no change, for the concert hall and the Christmas plaza. */
+/** The default view with no change, for the concert hall. */
 export const PLAIN_VIEW: VenueView = { lower: 0, zoom: 1, lift: 0 };
 
 /**

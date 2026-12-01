@@ -13,7 +13,7 @@ import type { StageLightPalette } from './lights.ts';
 import { CLEAR_COLOR, POST_LOOK, ROOM_HAZE } from './post.ts';
 
 /** The identifiers of the venues around the stage (design 4.5). */
-export const SCENE_IDS = ['hall', 'christmas-plaza', 'christmas-town', 'sunny-island'] as const;
+export const SCENE_IDS = ['hall', 'christmas-town', 'sunny-island'] as const;
 
 /** The identifier of one venue around the stage (design 4.5). */
 export type SceneId = (typeof SCENE_IDS)[number];
@@ -161,60 +161,6 @@ export const TOWN_BACKDROP: BackdropLens = { start: 0.85, scale: 0.03 };
  * pier show behind the players, and the plants beside the boardwalk frame the stage.
  */
 export const ISLAND_VIEW: VenueView = { lower: 22.5 * MathUtils.DEG2RAD, zoom: 1, lift: 0.75 };
-
-/**
- * The look values of the Nordic Christmas plaza at night (design 4.5): warm golden stage and
- * building light against a deep midnight blue winter fill, cool silver-moon rim light, subtle
- * golden winter air glow, and crisp night mist that clears toward the starry sky.
- */
-export const CHRISTMAS_LOOK = {
-  /** The deep midnight blue behind the winter town and sky dome, in sRGB. */
-  clearColor: '#040814',
-  /** The key spotlight: warm festive golden lantern light on the animals and stage. */
-  keyColor: '#ffcb8e',
-  /** The illuminance of the key light at its aim point, in lux. */
-  keyIlluminance: 5.5,
-  /** The warm cross lights from the glowing buildings at the two sides of the plaza. */
-  sideColor: '#ffe5cb',
-  /** The illuminance of each side light, in lux. */
-  sideIlluminance: 0.62,
-  /** The illuminance of each back-row light, in lux. */
-  backRowIlluminance: 1.55,
-  /**
-   * The rim light behind the orchestra: soft moonlit silver-blue that lifts the dark animal
-   * silhouettes off the indigo winter night sky.
-   */
-  rimColor: '#c2dcff',
-  /** The illuminance of each rim light, in lux. */
-  rimIlluminance: 5.4,
-  /** The night fill: deep Nordic midnight blue sky above and warm timber/lantern bounce below. */
-  fillSky: '#1c3466',
-  /** The warm bounce from the lit stage and snowy cobblestones below. */
-  fillGround: '#362316',
-  /** The intensity of the fill hemisphere light. */
-  fillIntensity: 3.7,
-  /** The warm golden color of the soft overhead festive glow cone. */
-  beamColor: '#ffd99e',
-  /**
-   * The strength of the visible overhead beam relative to the concert hall: a whisper of warm air
-   * glow above the orchestra so the starry sky, aurora, and clock tower keep deep night contrast.
-   */
-  beamScale: 0.11,
-  /** The cool midnight winter mist color, in linear values. */
-  hazeColor: [0.004, 0.0095, 0.025] as const,
-  /** The winter mist density, for each stage side of distance. */
-  hazeDensity: 0.052,
-  /** The forward scatter of the winter mist. */
-  hazeForward: 0.45,
-  /** The share of winter mist that fades upward so stars and northern lights stay luminous. */
-  hazeSkyFade: 0.9,
-  /** The fallback environment room color before the live plaza capture, in sRGB. */
-  envRoom: '#071124',
-  /** The warm golden building windows around the fallback horizon, in linear values. */
-  envLamp: [7.5, 4.2, 1.5] as const,
-  /** The cool moonlit sky light above in the fallback environment, in linear values. */
-  envTop: [0.9, 1.4, 2.5] as const,
-} as const;
 
 /**
  * The look values of the Christmas town at a warm winter dusk (design 4.5), as in
@@ -378,13 +324,6 @@ function nightValues(far = 0): DaylightValues {
  * the hall.
  */
 const VENUES = {
-  'christmas-plaza': {
-    look: CHRISTMAS_LOOK,
-    view: PLAIN_VIEW,
-    daylight: null,
-    backdrop: null,
-    glow: null,
-  },
   'christmas-town': {
     look: TOWN_LOOK,
     view: TOWN_VIEW,
@@ -403,8 +342,7 @@ const VENUES = {
 
 /**
  * Gives the look values of a venue at call time, so that the look override of the dev server
- * reaches each constant of the concert hall, the Christmas plaza, the Christmas town, and the
- * sunny island (design 4.5).
+ * reaches each constant of the concert hall, the Christmas town, and the sunny island (design 4.5).
  *
  * @param scene The venue.
  * @returns The look values of the venue.

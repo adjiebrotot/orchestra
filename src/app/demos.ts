@@ -250,7 +250,7 @@ export function fileFromHash(hash: string, devServer: boolean): StageFile {
  * @param id The demo.
  * @param film True to start the piece in Cinematic mode at the first play.
  * @param scene The venue around the stage. The default venue adds no parameter.
- * @returns The hash, for example `#demo=beethoven-9` or `#demo=beethoven-9&scene=christmas-plaza`.
+ * @returns The hash, for example `#demo=beethoven-9` or `#demo=beethoven-9&scene=christmas-town`.
  */
 export function demoHash(id: DemoId, film = false, scene: SceneId = DEFAULT_SCENE): string {
   const parts = [`demo=${id}`];
@@ -276,7 +276,7 @@ export function filmFromHash(hash: string): boolean {
 /**
  * Selects the venue of the URL hash `#scene=<id>` (design 2.2, 4.5).
  *
- * @param hash The hash of the URL, for example `#demo=beethoven-9&scene=christmas-plaza`, or ''.
+ * @param hash The hash of the URL, for example `#demo=beethoven-9&scene=christmas-town`, or ''.
  * @returns The venue of the hash, or {@link DEFAULT_SCENE} for a missing or unknown id.
  */
 export function sceneFromHash(hash: string): SceneId {

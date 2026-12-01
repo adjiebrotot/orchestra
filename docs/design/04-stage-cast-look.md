@@ -12,9 +12,8 @@
 - A dark concert hall with two balcony tiers and rows of small warm lamps around the stage, as
   in `scene.png`. The lamps of the balcony rails go all around the hall. The low row of wall
   lamps has a gap at the back, so that no lamp floats above the orchestra. The lamps bloom, and
-  in a close shot they become soft discs. Settings also offers a snowy Nordic town plaza and a
-  Nordic Christmas town at night, and a tropical island on a sunny day, in the same low-poly
-  style (4.5, Hall and venues).
+  in a close shot they become soft discs. Settings also offers a Nordic Christmas town at night
+  and a tropical island on a sunny day, in the same low-poly style (4.5, Hall and venues).
 - A square stage of glossy walnut planks with cut corners, a raised lip, and no steps, as in
   `orchestra-latest.png`. Yellow chairs and black music stands.
 - Post effects make the image of a film: a bloom, a depth of field in the close shots, a warm
@@ -1411,8 +1410,7 @@ the stage mesh (`StageParts` of `models/stage.ts`) and its surface (`StageSurfac
   gloss runs after the stage lights and the rim lights. There it can read the share of the key
   light that reaches the point (`stageKeyShare`), and it can change all of the light.
 - **Use.** A venue exports its style from its module, and `StageScene.prepareSteps()` gives it to
-  `createStage()`. A venue with no style has the walnut stage (`WALNUT_STAGE`): the hall and the
-  plaza. The town has a timber stage of warm brown boards, and the island has a deck on posts,
+  `createStage()`. A venue with no style has the walnut stage (`WALNUT_STAGE`): the hall. The town has a timber stage of warm brown boards, and the island has a deck on posts,
   of the wood of its pier (venues).
 
 The walnut stage has a wood surface (`WALNUT_SURFACE`). A test of a stage shader must not make a
@@ -1525,22 +1523,14 @@ wall lamps skip the back (`HALL.wallLamps.backGap`), because lamps there floated
 orchestra and near the title of the first screen (2.8). Each lamp has a soft glow disc. The shell
 and the floor hold a baked light, because lights cost GPU time on large surfaces.
 
-`SCENE_IDS` of `scene/venue.ts` names the four venues: `hall`, `christmas-plaza`,
-`christmas-town`, and `sunny-island`. `venueLookOf()` gives each venue its lights, beam scale,
-atmospheric haze, clear color, and fallback environment (`CHRISTMAS_LOOK`, `TOWN_LOOK`,
-`ISLAND_LOOK`). It also gives the values that daylight changes: the threshold of the bloom, the
+`SCENE_IDS` of `scene/venue.ts` names the three venues: `hall`, `christmas-town`, and
+`sunny-island`. `venueLookOf()` gives each venue its lights, beam scale, atmospheric haze, clear
+color, and fallback environment (`TOWN_LOOK`, `ISLAND_LOOK`). It also gives the values that daylight changes: the threshold of the bloom, the
 smallest far plane of the camera, the factor of the vignette, and the factor of the floor gloss
 (`ISLAND_DAYLIGHT`). The night venues keep the values of the hall (`nightValues()`). A venue with a beam scale of 0 draws no
 beam. `StageScene` rebuilds only the venue scene on a venue switch, so playback and seat state
 stay intact.
 
-- **Christmas plaza** (`PLAZA`, `PLAZA_COLORS` of `scene/christmas-plaza.ts`, `SNOW_COUNTS` of
-  `scene/christmas-effects.ts`). A snowy Nordic town square at night surrounds the stage: gabled
-  houses with Nordic trim and glowing windows, a clock tower, market stalls, a decorated spruce
-  tree with presents, lampposts, festoon strands, snow lanterns, and stage-edge pine garlands over
-  sculpted snowbanks. The far-plane sky dome draws stars, the winter moon, fjord ridges, and
-  aurora curtains, and `uHazeSkyFade` clears haze on upward sky rays. A GPU particle field draws
-  falling snow whose count follows the quality tier (`SNOW_COUNTS`).
 - **Christmas town** (`TOWN`, `TOWN_COLORS` of `scene/christmas-town.ts`, `HOUSES` and
   `HOUSE_COLORS` of `scene/christmas-town-houses.ts`, `ROOFS` of `scene/christmas-town-roofs.ts`,
   `FACADE` of `scene/christmas-town-facade.ts`, `BUILDINGS` of
