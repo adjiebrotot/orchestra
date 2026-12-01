@@ -1837,7 +1837,9 @@ stay intact.
     caps of snow (`addCap()` of `scene/christmas-town-caps.ts`): the roof of each lantern, the
     crown and the brim of the hat of each snowman, the counters and the goods of the stalls, and
     the crates and barrels. A cap is a soft dome with an uneven outline and the kind
-    `SURFACES.snow`, so it has the snow grain and the glints.
+    `SURFACES.snow`, so it has the snow grain and the glints. The snow on the upper part of each
+    tier of the young pines has the same kind, and a few clumps of snow sit on their lower
+    branch tips.
   - **Stalls.** Thick snow with a round lip and a round crest lies on each plane of the roof of
     a stall, above a band of red shingles (`BUILDINGS.stall.snow`). The stalls stand next to the
     stage, and a flat sheet of snow on their roofs looked thin and sharp there. The snow is

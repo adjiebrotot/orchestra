@@ -404,6 +404,7 @@ function addPine(list: Triangles, bake: Bake, pine: Pine, base: number, green: R
   const { sides, soft } = TOWN.young;
   const random = randomOf(pine.seed);
   const h = pine.height;
+  const lumps = randomOf(pine.seed + 5);
   const trunkR = 0.045 * h;
   const trunkTop = base + 0.22 * h;
   for (let k = 0; k < 6; k++) {
@@ -458,7 +459,18 @@ function addPine(list: Triangles, bake: Bake, pine: Pine, base: number, green: R
       const cap = mix(TOWN_COLORS.snow, tone, random() * 0.25);
       const snow0 = roundNormal(turns[k]!, rise + 0.7);
       const snow1 = roundNormal(turns[j]!, rise + 0.7);
-      list.round(bake, [top, m1, m0], [up, snow1, snow0], cap, soft);
+      list.withSurface(SURFACES.snow, () =>
+        list.round(bake, [top, m1, m0], [up, snow1, snow0], cap, soft),
+      );
+      // A few clumps of snow sit on the branch tips of the lower tiers.
+      if (i < tiers - 1 && lumps() < 0.45) {
+        const at: Vec3 = [
+          s0[0] + (m0[0] - s0[0]) * 0.3,
+          s0[1] + (m0[1] - s0[1]) * 0.3,
+          s0[2] + (m0[2] - s0[2]) * 0.3,
+        ];
+        addCap(list, bake, at, [0.05 * h, 0.04 * h], 0.025 * h, -turns[k]!, pine.seed + i * 31 + k, TOWN_COLORS.snow, 2.6);
+      }
       const streak = random() < 0.3 ? mix(tone, TOWN_COLORS.snow, 0.55) : tone;
       list.round(bake, [m0, m1, s1], [n0, n1, n1], streak, soft);
       list.round(bake, [m0, s1, s0], [n0, n1, n0], tone, soft);
