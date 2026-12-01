@@ -10,6 +10,7 @@ import {
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
+import { LAMP_GLSL } from './christmas-town-lamps.ts';
 import { SURFACES, lightAt, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
 import { SNOW, SNOW_GLSL, bankHeight, glslFloat, smoothStep } from './christmas-town-snow.ts';
@@ -737,6 +738,7 @@ varying vec3 vWorld;
 varying float vLand;
 ${PAVING_GLSL}
 ${SNOW_GLSL}
+${LAMP_GLSL}
 // The distance from the side of the nearest trodden path: the four texels around the place, mixed.
 float pathDistance(vec2 p) {
   ivec2 last = textureSize(uPaths, 0) - 1;
@@ -836,6 +838,10 @@ void main() {
   // The warm light comes from the stage, and the cool light from the moon.
   float warmth = clamp(2.2 * (vColor.r - vColor.b) / max(vColor.r + vColor.b, 1e-4), 0.0, 1.0);
   vec2 toLight = normalize(mix(normalize(uMoon.xz), -p / max(length(p), 1e-3), warmth) + 1e-4);
+  // In a pool of lamp light, the relief takes its light from the lamps: the direction turns
+  // toward them, and it shortens near a lamp, where the light comes from above.
+  vec3 lamps = lampRake(vWorld);
+  toLight = mix(toLight, lamps.xy, lamps.z);
   float form = clamp(1.0 - ${glslFloat(GROUND.form)} * dot(slope, toLight), 0.62, 1.45);
   vec3 light = vColor * form;
   light *= mix(vec3(1.0), vec3(0.8, 0.9, 1.3), clamp(1.6 * (1.0 - form), 0.0, 1.0));

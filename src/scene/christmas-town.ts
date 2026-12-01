@@ -25,6 +25,7 @@ import {
 } from './christmas-town-buildings.ts';
 import type { Church, Stall } from './christmas-town-buildings.ts';
 import { facadeOf, onFacade } from './christmas-town-facade.ts';
+import { lampUniforms } from './christmas-town-lamps.ts';
 import type { Box, Facade } from './christmas-town-facade.ts';
 import { HOUSES, addHouse, houseLights, planCottage } from './christmas-town-houses.ts';
 import type { House, HouseKind } from './christmas-town-houses.ts';
@@ -1451,6 +1452,8 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     color: POOLS.lamp,
     reach: 4.6,
   }));
+  // The lamp layer reads the strongest lights of the square: the stage, the tree, and each lamp.
+  const lamps = lampUniforms([stagePool, treeGlow, ...lanternLights]);
   const world: Bake = {
     lights: [
       treeGlow,
@@ -1492,7 +1495,8 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   groundMaterial.uniforms['uMoon'] = { value: new Vector3(...MOON.direction) };
   const pavingValues = pavingUniforms(paving);
   Object.assign(groundMaterial.uniforms, pavingValues);
-  groundMaterial.defines = { STREET_PARTS: pavingValues.uStreets.value.length };
+  groundMaterial.defines = { STREET_PARTS: pavingValues.uStreets.value.length, LAMPS: lamps.count };
+  Object.assign(groundMaterial.uniforms, lamps.uniforms);
   const snowmen = TOWN.snowmen.places.map(([x, z]): Vec3 => [
     x + Math.sign(x) * half,
     FLOOR_Y - 0.05,
@@ -2274,7 +2278,8 @@ export function setChristmasTownFrame(
 }
 
 /**
- * Sets the number of snowflakes of a quality tier.
+ * Sets the number of snowflakes of a quality tier, and turns the lamp layer of the shaders off on
+ * the low tier.
  *
  * @param town The group of {@link createChristmasTown}.
  * @param tier The quality tier.
@@ -2283,6 +2288,12 @@ export function setChristmasTownTier(town: Group, tier: QualityTier): void {
   for (const child of town.children) {
     if (child instanceof Points && child.name === 'snowfall') {
       child.geometry.setDrawRange(0, SNOW_COUNTS[tier]);
+    }
+    if (child instanceof Mesh && child.material instanceof ShaderMaterial) {
+      const lampOn = child.material.uniforms['uLampOn'];
+      if (lampOn) {
+        lampOn.value = tier === 'low' ? 0 : 1;
+      }
     }
   }
 }

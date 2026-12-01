@@ -1731,6 +1731,13 @@ stay intact.
     lights that reach its cell of a coarse grid (`BAKE_CUTOFF`), so the town builds in a short
     task. The capture of the environment hides each part with `userData.captureHidden`, such as
     the bulbs: thousands of bright points made the reflections too light.
+  - **Lamp layer** (`LAMP_LOOK` of `scene/christmas-town-lamps.ts`). A baked pool has no
+    direction. A short list of the strongest lights gives it one: the stage, the great tree, and
+    each lamp post (`lampUniforms()`). In a pool, the relief of the snow and of the trodden paths
+    takes its light from the lamps. The direction of the light turns toward them, and it
+    shortens under a lamp, where the light comes from above. Far from the lamps, the relief keeps
+    the light of the moon and of the stage. The low tier turns the layer off
+    (`setChristmasTownTier()`).
   - **Tree.** The great tree is of medium size and wide (`TOWN.tree`), so that its star stays
     below the top of the frame of the default view. Snow lies on the branch tips of each tier
     but the top tier (`TOWN.tree.tips`), and three garlands of warm lights wind up the tree in
