@@ -1,5 +1,6 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
+import { smoothstepBetween } from '../math.ts';
 import { mulberry32 } from '../pose/random.ts';
 import { addMound } from './christmas-town-props.ts';
 import { lightAt } from './christmas-town-mesh.ts';
@@ -65,19 +66,6 @@ function loopNoise(random: () => number, length: number, cell: number): (s: numb
     const b = values[(((i + 1) % count) + count) % count]!;
     return a + (b - a) * u;
   };
-}
-
-/**
- * Gives the smooth step of GLSL.
- *
- * @param a The value that gives 0.
- * @param b The value that gives 1.
- * @param x The value.
- * @returns The step, from 0 to 1.
- */
-function step(a: number, b: number, x: number): number {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
 }
 
 /**
@@ -148,12 +136,12 @@ export function addSnowRim(
   // The size of the rim at a distance along the outline: its height and its width, how far its lip
   // reaches past the outline, how deep the lip droops, and its share of full snow.
   const sizeAt = (s: number) => {
-    const grow = step(gap[0], gap[1], noiseGap(s));
+    const grow = smoothstepBetween(gap[0], gap[1], noiseGap(s));
     const heap = Math.exp(-((cornerAt(s) / corner.reach) ** 2));
     const lump = (0.55 + 0.9 * noiseLump(s) ** 1.2) * (0.82 + 0.36 * noiseFine(s));
     const long = 0.35 + 0.9 * noiseHeight(s);
     const jitter = 0.94 + 0.12 * noiseJitter(s);
-    const fade = step(0, taper, bareAt(s));
+    const fade = smoothstepBetween(0, taper, bareAt(s));
     const full = grow * fade;
     let h = (height[0] + (height[1] - height[0]) * Math.min(1, long * lump * 0.8)) * jitter;
     h *= 1 + corner.height * heap;
@@ -167,9 +155,16 @@ export function addSnowRim(
     h *= fade;
     w = Math.max(0.02, w * (0.4 + 0.6 * fade));
     const o =
-      curl.reach * step(curl.grow[0], curl.grow[1], noiseCurl(s)) * full * (0.6 + 0.4 * lump);
+      curl.reach *
+      smoothstepBetween(curl.grow[0], curl.grow[1], noiseCurl(s)) *
+      full *
+      (0.6 + 0.4 * lump);
     // The lip droops over the top of the skirt in places, with a scalloped edge.
-    const drip = RIM.drip * step(0.35, 0.8, noiseDrip(s)) * full * step(0.3, 0.6, noiseCurl(s + 5));
+    const drip =
+      RIM.drip *
+      smoothstepBetween(0.35, 0.8, noiseDrip(s)) *
+      full *
+      smoothstepBetween(0.3, 0.6, noiseCurl(s + 5));
     return { h, w, o, drip, full };
   };
 

@@ -1,3 +1,4 @@
+import { smoothstepBetween } from '../math.ts';
 import { pavingDistance } from './christmas-town-streets.ts';
 import type { FloorPoint, Paving } from './christmas-town-streets.ts';
 
@@ -102,19 +103,6 @@ function snowNoise(x: number, z: number): number {
 }
 
 /**
- * Gives the smooth step of GLSL.
- *
- * @param a The value that gives 0.
- * @param b The value that gives 1.
- * @param x The value.
- * @returns The step, from 0 to 1.
- */
-export function smoothStep(a: number, b: number, x: number): number {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-}
-
-/**
  * Gives the distance of a place from the edge of the snow: the edge of the paving with its
  * wander ({@link SNOW}.wander).
  *
@@ -173,10 +161,11 @@ export function bankHeight(snow: GroundSnow, x: number, z: number): number {
   if (d <= rise[0] || d >= fall[1]) {
     return 0;
   }
-  const heap = smoothStep(grow[0], grow[1], snowNoise(x * lumps + 20, z * lumps + 20));
+  const heap = smoothstepBetween(grow[0], grow[1], snowNoise(x * lumps + 20, z * lumps + 20));
   const top = height[0] + (height[1] - height[0]) * heap;
-  const bank = top * smoothStep(rise[0], rise[1], d) * (1 - smoothStep(fall[0], fall[1], d));
-  return bank * smoothStep(0, SNOW.path.soft, troddenDistance(snow.paths, x, z));
+  const bank =
+    top * smoothstepBetween(rise[0], rise[1], d) * (1 - smoothstepBetween(fall[0], fall[1], d));
+  return bank * smoothstepBetween(0, SNOW.path.soft, troddenDistance(snow.paths, x, z));
 }
 
 /**

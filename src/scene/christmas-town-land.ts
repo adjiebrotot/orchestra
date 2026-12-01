@@ -10,12 +10,13 @@ import {
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
+import { smoothstepBetween } from '../math.ts';
 import { mulberry32 } from '../pose/random.ts';
 import { GLINT_GLSL, GRAIN, GRAIN_GLSL } from './christmas-town-grain.ts';
 import { LAMP_GLSL, LAMP_LOOK } from './christmas-town-lamps.ts';
 import { SURFACES, lightAt } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
-import { SNOW, SNOW_GLSL, bankHeight, glslFloat, smoothStep } from './christmas-town-snow.ts';
+import { SNOW, SNOW_GLSL, bankHeight, glslFloat } from './christmas-town-snow.ts';
 import type { GroundSnow, Trodden } from './christmas-town-snow.ts';
 import { PAVING_GLSL } from './christmas-town-streets.ts';
 
@@ -250,7 +251,7 @@ function addBanks(arrays: GroundArrays, land: Land, snow: GroundSnow, bake: Bake
       const z = z0 + j * step;
       const inside = flatDepth(land, x, z);
       if (inside > 0) {
-        heights[j * columns + i] = bankHeight(snow, x, z) * smoothStep(0, fade, inside);
+        heights[j * columns + i] = bankHeight(snow, x, z) * smoothstepBetween(0, fade, inside);
       }
     }
   }
