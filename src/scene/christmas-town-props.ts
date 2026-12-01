@@ -2,6 +2,7 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { SURFACES, lightAt, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, Bulb, Triangles } from './christmas-town-mesh.ts';
+import { addCap } from './christmas-town-caps.ts';
 import type { Shade } from './christmas-town-shade.ts';
 
 /**
@@ -421,12 +422,52 @@ export function addSteps(
       along,
       PROP_COLORS.wood,
     );
-    // The snow stays on the two ends of the tread, where no foot steps.
-    for (const sign of [-1, 1]) {
-      const end: [number, number] =
-        sign < 0 ? [-half - 0.02, -half + 0.2] : [half - 0.24, half + 0.02];
-      addBlock(list, bake, frame, end, [top, top + 0.03], [along[0] + 0.02, along[1] - 0.01], snow);
-    }
+    // A thin layer of snow covers the tread, with a pile at each end. The middle is trodden: a
+    // boot print shows the wood in it, and the prints change sides from one tread to the next.
+    const middle = (along[0] + along[1]) / 2;
+    list.withSurface(SURFACES.snow, () => {
+      addBlock(
+        list,
+        bake,
+        frame,
+        [-half - 0.01, half + 0.01],
+        [top, top + 0.014],
+        [along[0] + 0.015, along[1] - 0.01],
+        snow,
+      );
+      for (const sign of [-1, 1]) {
+        addCap(
+          list,
+          bake,
+          onProp(frame, sign * (half - 0.15), top + 0.012, middle),
+          [0.16, depth * 0.42],
+          0.05 + 0.02 * ((k + (sign > 0 ? 1 : 0)) % 2),
+          frame.turn,
+          2400 + k * 7 + (sign > 0 ? 3 : 0),
+          snow,
+          3.2,
+        );
+      }
+    });
+    list.withSurface(SURFACES.plain, () => {
+      const side = k % 2 === 0 ? -1 : 1;
+      const heel: [number, number, number, number] = [side * 0.07, middle + 0.07, 0.05, 0.05];
+      const sole: [number, number, number, number] = [side * 0.07, middle - 0.04, 0.065, 0.085];
+      for (const [u0, d0, ru, rd] of [heel, sole]) {
+        const around = (a: number): Vec3 =>
+          onProp(frame, u0 + Math.cos(a) * ru, top + 0.022, d0 + Math.sin(a) * rd);
+        const centre = onProp(frame, u0, top + 0.022, d0);
+        for (let n = 0; n < 10; n++) {
+          list.lit(
+            bake,
+            centre,
+            around(((n + 1) / 10) * Math.PI * 2),
+            around((n / 10) * Math.PI * 2),
+            PROP_COLORS.darkWood,
+          );
+        }
+      }
+    });
   }
   return {
     at: onProp(frame, 0, 0, (count * depth) / 2),

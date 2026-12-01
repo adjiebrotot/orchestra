@@ -1819,7 +1819,9 @@ stay intact.
     gap under the skirt. The podium takes the color of the boards, and the conductor stand keeps
     its colors. Snow lies against the foot of the skirt at the back only (`BANKS`), because the
     cobbles meet the skirt at the front and at the sides. Two wooden steps stand at the cut of
-    the front right corner (`STEPS`), outside the outline.
+    the front right corner (`STEPS`), outside the outline. A thin layer of snow covers each
+    tread, with a pile at each end, and the trodden middle shows a boot print. The prints change
+    sides from one tread to the next.
   - **Props.** A garland of fir with red bows and warm lights hangs on the fascia board of the
     stage, on its front and its sides (`GARLAND` of `scene/christmas-town-props.ts`). The square
     has few props, as the target: two snowmen with black top hats and red scarves in front of
@@ -1828,7 +1830,8 @@ stay intact.
     are red, green, and ochre. Each lamp post is a black Victorian post with a turned foot, a
     slim shaft, and a head whose amber glass is narrow at its foot, under a roof with a finial
     (`TOWN.lanterns`). A low heap of snow lies around the foot of each lamp post of the square
-    (`TOWN.lanterns.heap`), and the posts of the streets stand in the banks of cleared snow. A heap
+    (`TOWN.lanterns.heap`), and the posts of the streets have the same heap, with their cutaway
+    group. A heap
     is a round dome (`MOUND`), and each of its corners takes the light
     of the dome, because a heap with flat faces looked like a gray rock. Small flat tops carry
     caps of snow (`addCap()` of `scene/christmas-town-caps.ts`): the roof of each lantern, the
