@@ -191,7 +191,8 @@ describe('hallCutaway (design 4.5, hall)', () => {
         ? [child.material]
         : [],
     );
-    expect(cutaway).toHaveLength(2);
+    // The shell, the lamps, and the window shafts.
+    expect(cutaway).toHaveLength(3);
     // The override material of the depth pass has no cutaway, so it does not replace these.
     for (const material of cutaway) {
       expect(material.allowOverride).toBe(false);

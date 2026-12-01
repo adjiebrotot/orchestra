@@ -21,6 +21,7 @@ import { RIM_LIGHT } from './lights.ts';
 import { smoothstep } from '../math.ts';
 import { TriangleList, addQuad } from './hall-mesh.ts';
 import { ORGAN, addOrgan } from './hall-organ.ts';
+import { createShafts, planShafts } from './hall-shafts.ts';
 import type { HallMesh } from './hall-mesh.ts';
 import { HALL_KIND, SHELL_FRAGMENT, SHELL_VERTEX } from './hall-shader.ts';
 
@@ -57,6 +58,8 @@ export const HALL = {
     { height: 0.42, depth: 0.12 },
     { height: 0.64, depth: 0.1 },
   ],
+  /** The height of the bottom and of the top of the tall windows above the balconies. */
+  window: { bottom: 0.76, top: 1.3 },
   /** The height of the rail at the front of a balcony. */
   railHeight: 0.05,
   /** The size of a lamp, in meters. */
@@ -114,6 +117,8 @@ export const HALL_LIGHT = {
   cool: [0.34, 0.44, 0.62],
   /** The color and the strength of the pool of light around a lamp. */
   pool: [1.5, 0.85, 0.4],
+  /** The cool light that comes through the tall windows. */
+  moon: [0.1, 0.17, 0.3],
 } as const;
 
 /** One lamp of the hall: its center and the radius of its glow, in meters. */
@@ -663,6 +668,10 @@ function shellMaterial(unit: number, rows: readonly [number, number, number]): S
       uOrgan: {
         value: new Vector2(-STAGE_THICKNESS + ORGAN.base * unit, (ORGAN.halfSpan * Math.PI) / 180),
       },
+      uWindow: {
+        value: new Vector2(HALL.window.bottom * unit, HALL.window.top * unit),
+      },
+      uMoon: { value: new Vector3(...HALL_LIGHT.moon) },
       uSpans: {
         value: [
           new Vector2(terraceTop - floorY, rail(0) - floorY),
@@ -787,5 +796,20 @@ export function createHall(stageSide: number): Group {
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(0, -STAGE_THICKNESS, HALL.centerZ * unit);
-  return new Group().add(floor, shell, lamps, createGlows(data.lampList, unit));
+  const centerZ = HALL.centerZ * unit;
+  const shafts = planShafts(
+    unit,
+    (radius, angle, y) => [radius * Math.sin(angle), y, centerZ + radius * Math.cos(angle)],
+    HALL.wallRadius * unit,
+    -STAGE_THICKNESS + ((HALL.window.bottom + HALL.window.top) / 2) * unit,
+    HALL.segments,
+    (ORGAN.halfSpan * Math.PI) / 180 + 0.2,
+  );
+  return new Group().add(
+    floor,
+    shell,
+    lamps,
+    createGlows(data.lampList, unit),
+    createShafts(shafts, unit, cutawayUniforms(unit)),
+  );
 }

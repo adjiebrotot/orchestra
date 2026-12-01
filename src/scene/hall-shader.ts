@@ -59,6 +59,8 @@ uniform vec3 uGlow;
 uniform float uTop;
 uniform vec3 uRows;
 uniform vec2 uOrgan;
+uniform vec2 uWindow;
+uniform vec3 uMoon;
 uniform vec2 uSpans[3];
 uniform vec3 uWarm;
 uniform vec3 uCool;
@@ -151,6 +153,20 @@ void main() {
             relief = 0.7 + 0.4 * (1.0 - t);
           }
         }
+      }
+      // A tall arched window in every second bay, with the cool light of the night outside. The
+      // organ takes the bays behind the stage.
+      float wx = abs(cell) * arc;
+      float halfW = 0.15 * arc;
+      float arch = uWindow.y - halfW;
+      bool inside = wx < halfW && a > uWindow.x && (a < arch || wx * wx + (a - arch) * (a - arch) < halfW * halfW);
+      float away = step(uOrgan.y + 0.2, abs(abs(theta) - 3.14159265));
+      if (inside && away > 0.5 && mod(floor(bay), 2.0) < 0.5) {
+        float t = (a - uWindow.x) / (uWindow.y - uWindow.x);
+        float bar = max(step(abs(wx), 0.03 * uUnit * 0.4), step(abs(fract((a - uWindow.x) / (0.12 * uUnit)) - 0.5), 0.03));
+        albedo = uGold * 0.25;
+        glowAdd = uMoon * (0.5 + 0.7 * t) * (1.0 - 0.85 * bar);
+        relief = 1.0;
       }
     }
   } else if (kind == 1) {
