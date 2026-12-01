@@ -397,10 +397,11 @@ normal map take the same band fade. The eye domes keep their colors. The gaze sh
 `tools/gaze_shift.py` is off (`GAZE_SHIFT`).
 
 **Red step.** The owner asked for a redder fox, so the red map takes one Oklab step of the orange
-fur only (`RED_STEP`): the lightness -0.08, the hue -8 degrees, and the chroma times 1.12, with the
+fur only (`RED_STEP`): the lightness -0.04, the hue -4 degrees, and the chroma times 1.06, with the
 share and the gamut rule of the tan map (below). The texels of the fur go from the median Oklab L
-0.613, C 0.167, h 46.0 to L 0.533, C 0.172, h 38.0. A hue step alone (-10 degrees, lightness
--0.02) made the fur pink in the warm light of the hall, so the step also makes the fur darker. The
+0.613, C 0.167, h 46.0 to L 0.573, C 0.169, h 42.0. A hue step alone (-10 degrees, lightness
+-0.02) made the fur pink in the warm light of the hall, so the step also makes the fur darker. A
+step twice this size (-0.08, -8 degrees, 1.12) was too red for the owner. The
 tan map takes its step from the map before the red step, so the tan fox does not change.
 
 **Tan color map.** The tan map is the red map with one Oklab step of the orange fur only
@@ -469,7 +470,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 |---|---|---|
 | `tripo-hand/fox.rig.glb` | 1,049,652 bytes | `536dda398576b7a639d092ec8ba79d6e83019e6a4e40c96c744cb763faa0533e` |
 | `tripo-hand/fox.rig.json` | 16,270 bytes | `8105b7ffadd55156969c6b468d462f986da5e34b7f730c797312cb0f630a6d73` |
-| `tripo-hand/fox-color.webp` | 166,326 bytes, 2048 × 2048 | `bf14ca16e2759909ac0c6981df934cebf54cc2b75fcacbc3244f22ad1c0c007b` |
+| `tripo-hand/fox-color.webp` | 171,964 bytes, 2048 × 2048 | `80d9e70701047cbe90ffdece6ec4cf82a6818e79bd958cfb63b02171161af77d` |
 | `tripo-hand/fox-tan-color.webp` | 178,232 bytes, 2048 × 2048 | `73a15af07ecb29a9c03248c74a9801b01cdefefdc3edf275ddc4a8c3784ec611` |
 | `tripo-hand/fox-normal.webp` | 99,354 bytes, 1024 × 1024 | `c06c728c239275c30c9d6a404bbf75402e65b48e99293a9e2bc24c62c236dcd7` |
 
