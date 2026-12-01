@@ -623,6 +623,31 @@ export function addCap(
   }
 }
 
+/** The six corners of an octahedron: the unit vectors along the axes, in both directions. */
+export const OCTAHEDRON_AXES: readonly Vec3[] = [
+  [1, 0, 0],
+  [0, 1, 0],
+  [0, 0, 1],
+  [-1, 0, 0],
+  [0, -1, 0],
+  [0, 0, -1],
+];
+
+/**
+ * The eight faces of an octahedron, as indices of {@link OCTAHEDRON_AXES}, counterclockwise from
+ * the outside.
+ */
+export const OCTAHEDRON_FACES: readonly (readonly [number, number, number])[] = [
+  [0, 1, 2],
+  [2, 1, 3],
+  [3, 1, 5],
+  [5, 1, 0],
+  [2, 4, 0],
+  [3, 4, 2],
+  [5, 4, 3],
+  [0, 4, 5],
+];
+
 /**
  * Adds a low-poly ball: an octahedron with its faces split and its corners moved by a seeded
  * noise, as a rock or a coconut.
@@ -657,29 +682,11 @@ export function addBall(
     }
     return p;
   };
-  const axes: Vec3[] = [
-    [1, 0, 0],
-    [0, 1, 0],
-    [0, 0, 1],
-    [-1, 0, 0],
-    [0, -1, 0],
-    [0, 0, -1],
-  ];
-  const faces: [number, number, number][] = [
-    [0, 1, 2],
-    [2, 1, 3],
-    [3, 1, 5],
-    [5, 1, 0],
-    [2, 4, 0],
-    [3, 4, 2],
-    [5, 4, 3],
-    [0, 4, 5],
-  ];
   const half = (a: Vec3, b: Vec3): Vec3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
-  for (const [i, j, k] of faces) {
-    const a = axes[i]!;
-    const b = axes[j]!;
-    const d = axes[k]!;
+  for (const [i, j, k] of OCTAHEDRON_FACES) {
+    const a = OCTAHEDRON_AXES[i]!;
+    const b = OCTAHEDRON_AXES[j]!;
+    const d = OCTAHEDRON_AXES[k]!;
     const ab = half(a, b);
     const bd = half(b, d);
     const da = half(d, a);

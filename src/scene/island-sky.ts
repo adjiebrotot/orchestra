@@ -4,7 +4,7 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { mulberry32 } from '../pose/random.ts';
 import { mix, normalOf } from './christmas-town-mesh.ts';
-import { IslandFaces, SUN_DIRECTION } from './island-mesh.ts';
+import { IslandFaces, OCTAHEDRON_AXES, OCTAHEDRON_FACES, SUN_DIRECTION } from './island-mesh.ts';
 
 /**
  * The sky and the far parts of the sunny island (design 4.5, venues): the dome of the sky, the
@@ -105,24 +105,6 @@ function addPuff(
   share = 0,
   fine = false,
 ): void {
-  const axes: Vec3[] = [
-    [1, 0, 0],
-    [0, 1, 0],
-    [0, 0, 1],
-    [-1, 0, 0],
-    [0, -1, 0],
-    [0, 0, -1],
-  ];
-  const faces: [number, number, number][] = [
-    [0, 1, 2],
-    [2, 1, 3],
-    [3, 1, 5],
-    [5, 1, 0],
-    [2, 4, 0],
-    [3, 4, 2],
-    [5, 4, 3],
-    [0, 4, 5],
-  ];
   const unit = (v: Vec3): Vec3 => {
     const l = Math.hypot(v[0], v[1], v[2]);
     return [v[0] / l, v[1] / l, v[2] / l];
@@ -153,8 +135,8 @@ function addPuff(
     split(da, bd, d, levels - 1);
     split(ab, bd, da, levels - 1);
   };
-  for (const [i, j, k] of faces) {
-    split(axes[i]!, axes[j]!, axes[k]!, fine ? 2 : 1);
+  for (const [i, j, k] of OCTAHEDRON_FACES) {
+    split(OCTAHEDRON_AXES[i]!, OCTAHEDRON_AXES[j]!, OCTAHEDRON_AXES[k]!, fine ? 2 : 1);
   }
 }
 
