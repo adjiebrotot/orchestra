@@ -1,6 +1,6 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { addCap } from './christmas-town-caps.ts';
+import { addCap, addSnowRun } from './christmas-town-caps.ts';
 import { randomOf } from './christmas-town-mesh.ts';
 import type { Bake, Triangles } from './christmas-town-mesh.ts';
 
@@ -133,4 +133,81 @@ export function addCrate(
   }
   quad(on(-hw, h, hd), on(hw, h, hd), on(hw, h, -hd), on(-hw, h, -hd), CLUTTER_COLORS.crate);
   addCap(list, bake, on(0, h, 0), [hw * 0.9, hd * 0.9], h * 0.26, turn, seed, snow, 3.4);
+}
+
+/**
+ * Adds a plain box of one color, from its foot.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param at The middle of the foot of the box.
+ * @param size The width, the height, and the depth.
+ * @param turn The turn about the up axis, in radians.
+ * @param color The linear color.
+ */
+function addSlab(
+  list: Triangles,
+  bake: Bake,
+  at: Vec3,
+  size: Vec3,
+  turn: number,
+  color: Rgb,
+): void {
+  const [w, h, d] = size;
+  const cos = Math.cos(turn);
+  const sin = Math.sin(turn);
+  const on = (x: number, y: number, z: number): Vec3 => [
+    at[0] + x * cos - z * sin,
+    at[1] + y,
+    at[2] + x * sin + z * cos,
+  ];
+  const quad = (p: Vec3, q: Vec3, r: Vec3, s: Vec3): void => {
+    list.lit(bake, p, q, r, color);
+    list.lit(bake, p, r, s, color);
+  };
+  const hw = w / 2;
+  const hd = d / 2;
+  quad(on(-hw, 0, hd), on(hw, 0, hd), on(hw, h, hd), on(-hw, h, hd));
+  quad(on(hw, 0, hd), on(hw, 0, -hd), on(hw, h, -hd), on(hw, h, hd));
+  quad(on(hw, 0, -hd), on(-hw, 0, -hd), on(-hw, h, -hd), on(hw, h, -hd));
+  quad(on(-hw, 0, -hd), on(-hw, 0, hd), on(-hw, h, hd), on(-hw, h, -hd));
+  quad(on(-hw, h, hd), on(hw, h, hd), on(hw, h, -hd), on(-hw, h, -hd));
+}
+
+/**
+ * Adds a low fence of posts and two rails, with a run of snow on its top rail and a cap of snow on
+ * each post.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param from The foot of the first post.
+ * @param to The foot of the last post.
+ * @param seed The seed of the snow.
+ * @param snow The linear color of the snow.
+ */
+export function addFence(
+  list: Triangles,
+  bake: Bake,
+  from: Vec3,
+  to: Vec3,
+  seed: number,
+  snow: Rgb,
+): void {
+  const random = randomOf(seed);
+  const dx = to[0] - from[0];
+  const dz = to[2] - from[2];
+  const length = Math.hypot(dx, dz);
+  const turn = Math.atan2(dz, dx);
+  const count = Math.max(2, Math.ceil(length / 0.7));
+  const post = 0.075;
+  const at = (t: number, y: number): Vec3 => [from[0] + dx * t, from[1] + y, from[2] + dz * t];
+  for (let i = 0; i <= count; i++) {
+    const height = 0.74 + 0.05 * random();
+    addSlab(list, bake, at(i / count, 0), [post, height, post], turn + 0.05 * (random() - 0.5), CLUTTER_COLORS.stave);
+    addCap(list, bake, at(i / count, height), [post * 0.8, post * 0.8], 0.04 + 0.02 * random(), 0, seed + i, snow, 2.6);
+  }
+  for (const y of [0.26, 0.55]) {
+    addSlab(list, bake, at(0.5, y), [length, 0.055, 0.035], turn, CLUTTER_COLORS.crate);
+  }
+  addSnowRun(list, bake, at(0.02, 0.61), at(0.98, 0.61), 0.05, 0.045, seed + 99, snow, 0.2);
 }

@@ -1825,7 +1825,9 @@ stay intact.
   - **Props.** A garland of fir with red bows and warm lights hangs on the fascia board of the
     stage, on its front and its sides (`GARLAND` of `scene/christmas-town-props.ts`). The square
     has few props, as the target: two snowmen with black top hats and red scarves in front of
-    the front corners of the stage (`TOWN.snowmen`), a few round heaps of snow, and small bushes
+    the front corners of the stage (`TOWN.snowmen`), a low fence behind each snowman with snow on
+    its top rail and its posts (`addFence()` of `scene/christmas-town-clutter.ts`), a few round
+    heaps of snow, and small bushes
     under snow at the stalls and behind the back corners of the stage (`addBush()`). The stalls
     are red, green, and ochre. Each lamp post is a black Victorian post with a turned foot, a
     slim shaft, and a head whose amber glass is narrow at its foot, under a roof with a finial

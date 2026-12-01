@@ -64,6 +64,7 @@ import {
   addSteps,
 } from './christmas-town-props.ts';
 import { addCap } from './christmas-town-caps.ts';
+import { addFence } from './christmas-town-clutter.ts';
 import { addSnowRim } from './christmas-town-rim.ts';
 import {
   SHADE,
@@ -403,8 +404,8 @@ interface Pine {
 function addPine(list: Triangles, bake: Bake, pine: Pine, base: number, green: Rgb): void {
   const { sides, soft } = TOWN.young;
   const random = randomOf(pine.seed);
-  const h = pine.height;
   const lumps = randomOf(pine.seed + 5);
+  const h = pine.height;
   const trunkR = 0.045 * h;
   const trunkTop = base + 0.22 * h;
   for (let k = 0; k < 6; k++) {
@@ -1434,7 +1435,7 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
     if (lumpRandom() < 0.35) {
       continue;
     }
-    const a = ((n + 0.3 * lumpRandom()) / 9) * Math.PI * 2;
+    const a = ((n + 0.3 * lumpRandom()) / 7) * Math.PI * 2;
     const r = (0.285 + 0.02 * lumpRandom()) * k;
     addCap(
       list,
@@ -1927,6 +1928,12 @@ function addProps(list: Triangles, bake: Bake, stageSide: number, bulbs: Bulb[])
   addGarland(list, bake, [-inner, y, half], [-half, y, inner], [-diagonal, 0, diagonal], bulbs);
   for (const sign of [-1, 1]) {
     addGarland(list, bake, [sign * half, y, inner], [sign * half, y, -inner], [sign, 0, 0], bulbs);
+  }
+
+  // A low fence stands behind each snowman, with snow on its top and its posts.
+  for (const [k, sign] of [-1, 1].entries()) {
+    const fenceX = sign * (half + 3.0);
+    addFence(list, bake, [fenceX, FLOOR_Y, half + 0.9], [fenceX, FLOOR_Y, half + 3.5], 3100 + k * 17, snow);
   }
 
   // A few large round heaps of snow: at the two ends of each row of stalls, and behind the back
