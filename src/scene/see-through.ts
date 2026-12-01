@@ -36,6 +36,11 @@ export const SEE = {
   heights: [0.05, 0.4, 0.75, 1],
   /** The height of the points at the sides of the body, as a part of the height of the column. */
   sideHeight: 0.6,
+  /**
+   * An object that hid a player keeps its fade for this time after the last frame that it hid
+   * one, so that a segment that grazes its edge makes no flicker, in seconds.
+   */
+  hold: 0.12,
   /** A camera that moves more than this in one frame is a cut: the fade snaps, in meters. */
   jump: 3,
   /** A frame after a pause of more than this snaps the fade, in seconds. */
@@ -299,6 +304,8 @@ export class SeeThrough {
   readonly uniform: { value: DataTexture };
   readonly #parts: SeeParts;
   readonly #opacity: Float32Array;
+  /** The time of the last frame in which each object hid a player. */
+  readonly #lastHit: Float64Array;
   /** The bounding sphere of each object: x, y, z, and the radius. */
   readonly #spheres: Float32Array;
   /** The ends of the test segments: x, y, z of each. */
@@ -313,6 +320,7 @@ export class SeeThrough {
     this.#parts = parts;
     const width = Math.max(1, parts.count);
     this.#opacity = new Float32Array(width).fill(1);
+    this.#lastHit = new Float64Array(width).fill(-Infinity);
     this.texture = new DataTexture(this.#opacity, width, 1, RedFormat, FloatType);
     this.texture.minFilter = NearestFilter;
     this.texture.magFilter = NearestFilter;
@@ -378,7 +386,11 @@ export class SeeThrough {
     const spheres = this.#spheres;
     let changed = false;
     for (let id = 0; id < parts.count; id++) {
-      const hidden = this.#hides(id, camera, segments, group, spheres);
+      const hit = this.#hides(id, camera, segments, group, spheres);
+      if (hit) {
+        this.#lastHit[id] = nowSec;
+      }
+      const hidden = snap ? hit : nowSec - (this.#lastHit[id] ?? -Infinity) <= SEE.hold;
       const target = hidden ? this.#ghost(id, camera) : 1;
       const opacity = this.#opacity[id] ?? 1;
       let next = opacity + (target - opacity) * share;
