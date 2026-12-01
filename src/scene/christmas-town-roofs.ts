@@ -2,7 +2,7 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { FACADE_COLORS, grid, onFacade } from './christmas-town-facade.ts';
 import type { Facade, FacadePoint } from './christmas-town-facade.ts';
-import { SURFACES, mix, normalOf, towardHint } from './christmas-town-mesh.ts';
+import { SURFACES, lightAt, mix, normalOf, towardHint } from './christmas-town-mesh.ts';
 import type { Bake, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
 
 /**
@@ -265,6 +265,105 @@ function roofQuad(
 }
 
 /**
+ * Rounds a profile once: each inner corner gives way to two points at a quarter and at three
+ * quarters of its sides (Chaikin), and the two ends stay.
+ *
+ * @param profile The points.
+ * @returns The rounded profile.
+ */
+function rounded(profile: readonly (readonly [number, number])[]): [number, number][] {
+  const out: [number, number][] = [[...profile[0]!]];
+  for (let i = 0; i + 1 < profile.length; i++) {
+    const [ax, ay] = profile[i]!;
+    const [bx, by] = profile[i + 1]!;
+    if (i > 0) {
+      out.push([0.75 * ax + 0.25 * bx, 0.75 * ay + 0.25 * by]);
+    }
+    if (i + 2 < profile.length) {
+      out.push([0.25 * ax + 0.75 * bx, 0.25 * ay + 0.75 * by]);
+    }
+  }
+  out.push([...profile[profile.length - 1]!]);
+  return out;
+}
+
+/** The round edge of the snow over an eave or a verge, rounded once more ({@link ROOFS}.rim). */
+const RIM = rounded(ROOFS.rim);
+
+/**
+ * Gives the normal of each point of the edge of the snow, in the plane of the distance out and the
+ * height: it turns from the up side on the roof over the lip to the down side under it.
+ */
+const RIM_NORMALS: readonly (readonly [number, number])[] = RIM.map((_point, r) => {
+  const [a0, b0] = RIM[Math.max(0, r - 1)]!;
+  const [a1, b1] = RIM[Math.min(RIM.length - 1, r + 1)]!;
+  const l = Math.hypot(a1 - a0, b1 - b0) || 1;
+  return [-(b1 - b0) / l, (a1 - a0) / l] as const;
+});
+
+/**
+ * Adds a quad of the snow of a roof with a round normal at each corner, so that the snow edge
+ * shows no flat faces. The quad is cut into cells, and the bake reads the light of each corner.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param form The roof.
+ * @param corners The corners in a ring, in the coordinates of the roof.
+ * @param hints The direction out of the snow at each corner, in the coordinates of the roof.
+ * @param color The linear color.
+ * @param size The size of a cell, for the bake.
+ */
+function roofSoft(
+  list: Triangles,
+  bake: Bake,
+  form: RoofForm,
+  corners: readonly [Vec3, Vec3, Vec3, Vec3],
+  hints: readonly [Vec3, Vec3, Vec3, Vec3],
+  color: Rgb,
+  size: number,
+): void {
+  const origin = roofPoint(form, 0, 0, 0);
+  const points = corners.map(([x, v, s]) => roofPoint(form, x, v, s));
+  const normals = hints.map(([x, v, s]): Vec3 => {
+    const tip = roofPoint(form, x, v, s);
+    const d: Vec3 = [tip[0] - origin[0], tip[1] - origin[1], tip[2] - origin[2]];
+    const l = Math.hypot(...d) || 1;
+    return [d[0] / l, d[1] / l, d[2] / l];
+  });
+  const p = points[0]!;
+  const q = points[1]!;
+  const e = points[3]!;
+  const nu = Math.max(1, Math.round(Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) / size));
+  const nv = Math.max(1, Math.round(Math.hypot(e[0] - p[0], e[1] - p[1], e[2] - p[2]) / size));
+  const mixAt = (list3: readonly Vec3[], a: number, b: number): Vec3 => {
+    const low = mix(list3[0]!, list3[1]!, a);
+    const high = mix(list3[3]!, list3[2]!, a);
+    return mix(low, high, b);
+  };
+  const lattice: { at: Vec3; color: Rgb }[] = [];
+  for (let i = 0; i <= nu; i++) {
+    for (let j = 0; j <= nv; j++) {
+      const at = mixAt(points, i / nu, j / nv);
+      const n = mixAt(normals, i / nu, j / nv);
+      const l = Math.hypot(...n) || 1;
+      const light = lightAt(bake, at, [n[0] / l, n[1] / l, n[2] / l]);
+      lattice.push({ at, color: [color[0] * light[0], color[1] * light[1], color[2] * light[2]] });
+    }
+  }
+  const index = (i: number, j: number): number => i * (nv + 1) + j;
+  for (let i = 0; i < nu; i++) {
+    for (let j = 0; j < nv; j++) {
+      const a = lattice[index(i, j)]!;
+      const b = lattice[index(i + 1, j)]!;
+      const c = lattice[index(i + 1, j + 1)]!;
+      const d = lattice[index(i, j + 1)]!;
+      list.addColors(a.at, b.at, c.at, a.color, b.color, c.color);
+      list.addColors(a.at, c.at, d.at, a.color, c.color, d.color);
+    }
+  }
+}
+
+/**
  * Adds a fan of triangles that closes the end of a snow edge, turned to face a direction.
  *
  * @param list The triangles.
@@ -405,7 +504,7 @@ export function addRoof(
 
   // The thick round edges of snow over the two verges, from eave to eave over the ridge.
   const normals = cornerNormals(profile);
-  const rim = ROOFS.rim;
+  const rim = RIM;
   for (const e of [0, 1]) {
     if (!look.ends[e]) {
       continue;
@@ -421,16 +520,19 @@ export function addRoof(
       for (let r = 0; r + 1 < rim.length; r++) {
         const [a0, b0] = rim[r]!;
         const [a1, b1] = rim[r + 1]!;
-        const nx = (normals[i]![0] + normals[i + 1]![0]) / 2;
-        const nv = (normals[i]![1] + normals[i + 1]![1]) / 2;
-        const da = (a0 + a1) / 2 + 0.04;
-        const db = (b0 + b1) / 2 + 0.17;
-        roofQuad(
+        const [na0, nb0] = RIM_NORMALS[r]!;
+        const [na1, nb1] = RIM_NORMALS[r + 1]!;
+        const hint = (j: number, na: number, nb: number): Vec3 => [
+          nb * normals[j]![0],
+          nb * normals[j]![1],
+          out * na,
+        ];
+        roofSoft(
           list,
           bake,
           form,
           [at(i, a0, b0), at(i + 1, a0, b0), at(i + 1, a1, b1), at(i, a1, b1)],
-          [db * nx, db * nv, out * da],
+          [hint(i, na0, nb0), hint(i + 1, na0, nb0), hint(i + 1, na1, nb1), hint(i, na1, nb1)],
           snow,
           1.2,
         );
@@ -474,14 +576,16 @@ export function addRoof(
     for (let r = 0; r + 1 < rim.length; r++) {
       const [a0, b0] = rim[r]!;
       const [a1, b1] = rim[r + 1]!;
-      const da = (a0 + a1) / 2 + 0.04;
-      const db = (b0 + b1) / 2 + 0.17;
-      roofQuad(
+      const [na0, nb0] = RIM_NORMALS[r]!;
+      const [na1, nb1] = RIM_NORMALS[r + 1]!;
+      const h0: Vec3 = [na0 * t[0] + nb0 * n[0], na0 * t[1] + nb0 * n[1], 0];
+      const h1: Vec3 = [na1 * t[0] + nb1 * n[0], na1 * t[1] + nb1 * n[1], 0];
+      roofSoft(
         list,
         bake,
         form,
         [at(a0, b0, from), at(a0, b0, to), at(a1, b1, to), at(a1, b1, from)],
-        [da * t[0] + db * n[0], da * t[1] + db * n[1], 0],
+        [h0, h0, h1, h1],
         snow,
         1.2,
       );
