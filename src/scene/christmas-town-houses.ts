@@ -13,7 +13,6 @@ import {
   bar,
   block,
   facadeOf,
-  grid,
   lanternLight,
   onFacade,
   panel,
@@ -27,7 +26,7 @@ import type {
   WindowPlan,
   WindowStyle,
 } from './christmas-town-facade.ts';
-import { SURFACES, mix, randomOf, towardHint } from './christmas-town-mesh.ts';
+import { SURFACES, lightAt, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
 import {
   ROOFS,
@@ -1218,19 +1217,27 @@ function addHeart(list: Triangles, f: Facade, u: number, v: number): void {
 
 /**
  * The cross-section of a drift of snow at the foot of a wall: pairs of the distance out of the
- * wall and the share of the height of the drift, from the wall to under the ground.
+ * wall and the share of the height of the drift, from the wall to under the ground. The curve is
+ * round, with a gentle slope at the foot, so that the snow lies on the ground with no step.
  */
 const DRIFT: readonly FacadePoint[] = [
   [0, 1],
-  [0.5, 0.92],
-  [1.05, 0.6],
-  [1.6, 0.14],
-  [1.95, -0.25],
+  [0.3, 0.98],
+  [0.62, 0.9],
+  [0.95, 0.72],
+  [1.3, 0.46],
+  [1.65, 0.2],
+  [1.95, 0.02],
+  [2.25, -0.2],
 ];
+
+/** The distance along a wall between two samples of a drift, in meters. */
+const DRIFT_STEP = 0.4;
 
 /**
  * Adds a soft drift of snow along the foot of a wall: a low round bank that rises and falls along
- * the wall and thins out at its two ends.
+ * the wall and thins out at its two ends. Each corner has a round normal from the curve of the
+ * drift, so the bank shows no flat faces, and the shader gives it the grain of the snow.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
@@ -1247,28 +1254,52 @@ function addDrift(
   to: number,
   random: () => number,
 ): void {
-  const pieces = Math.max(1, Math.round((to - from) / 0.9));
+  const pieces = Math.max(2, Math.round((to - from) / DRIFT_STEP));
+  const knots = Math.max(1, Math.round((to - from) / 0.9));
+  const knotHeights: number[] = [];
+  for (let i = 0; i <= knots; i++) {
+    knotHeights.push(0.17 + 0.17 * random());
+  }
   const heights: number[] = [];
   for (let i = 0; i <= pieces; i++) {
-    heights.push(i === 0 || i === pieces ? 0.07 : 0.17 + 0.17 * random());
+    const t = (i / pieces) * knots;
+    const j = Math.min(knots - 1, Math.floor(t));
+    const w = t - j;
+    const smooth = w * w * (3 - 2 * w);
+    const height = knotHeights[j]! * (1 - smooth) + knotHeights[Math.min(knots, j + 1)]! * smooth;
+    // The two ends thin out to a low bank.
+    const edge = Math.min(i, pieces - i);
+    heights.push(edge === 0 ? 0.07 : height * Math.min(1, 0.45 + 0.28 * edge));
   }
   const at = (i: number, k: number): Vec3 => {
     const [out, share] = DRIFT[k]!;
     const h = heights[i]!;
     return onFacade(f, from + ((to - from) * i) / pieces, h * share, out * h);
   };
+  const colorAt = (i: number, k: number): Rgb => {
+    const k0 = Math.max(0, k - 1);
+    const k1 = Math.min(DRIFT.length - 1, k + 1);
+    const h = heights[i]!;
+    const dOut = (DRIFT[k1]![0] - DRIFT[k0]![0]) * h;
+    const dUp = (DRIFT[k1]![1] - DRIFT[k0]![1]) * h;
+    const l = Math.hypot(dOut, dUp) || 1;
+    const n: Vec3 = [(f.out[0] * -dUp) / l, dOut / l, (f.out[2] * -dUp) / l];
+    const light = lightAt(bake, at(i, k), n);
+    const snow = FACADE_COLORS.snow;
+    return [snow[0] * light[0], snow[1] * light[1], snow[2] * light[2]];
+  };
   for (let i = 0; i < pieces; i++) {
     for (let k = 0; k + 1 < DRIFT.length; k++) {
-      const [o0, s0] = DRIFT[k]!;
-      const [o1, s1] = DRIFT[k + 1]!;
-      const hint: Vec3 = [f.out[0] * (s0 - s1), o1 - o0, f.out[2] * (s0 - s1)];
-      grid(
-        list,
-        bake,
-        towardHint([at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)], hint),
-        FACADE_COLORS.snow,
-        1.2,
-      );
+      const a = at(i, k);
+      const b = at(i + 1, k);
+      const c = at(i + 1, k + 1);
+      const d = at(i, k + 1);
+      const ca = colorAt(i, k);
+      const cb = colorAt(i + 1, k);
+      const cc = colorAt(i + 1, k + 1);
+      const cd = colorAt(i, k + 1);
+      list.addColors(a, b, c, ca, cb, cc);
+      list.addColors(a, c, d, ca, cc, cd);
     }
   }
 }
@@ -1285,11 +1316,12 @@ function addDrift(
 function addDrifts(list: Triangles, bake: Bake, house: House, random: () => number): void {
   const frames = wallFrames(house);
   const gap = house.door.width / 2 + 0.45;
-  list.surface = SURFACES.plain;
+  list.surface = SURFACES.snow;
   addDrift(list, bake, frames.front, 0.02, house.door.u - gap, random);
   addDrift(list, bake, frames.front, house.door.u + gap, house.width - 0.02, random);
   addDrift(list, bake, frames.left, 0.02, house.depth - 0.02, random);
   addDrift(list, bake, frames.right, 0.02, house.depth - 0.02, random);
+  list.surface = SURFACES.plain;
 }
 
 /**
