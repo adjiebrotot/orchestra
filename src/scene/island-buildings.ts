@@ -33,9 +33,9 @@ export const ISLAND_BUILDINGS = {
 
 /** The colors of the buildings and the props, as base colors in linear values. */
 export const BUILDING_COLORS = {
-  plank: [0.185, 0.064, 0.022],
-  plankLight: [0.3, 0.115, 0.04],
-  post: [0.14, 0.06, 0.028],
+  plank: [0.19, 0.082, 0.036],
+  plankLight: [0.335, 0.158, 0.074],
+  post: [0.135, 0.063, 0.032],
   rope: [0.5, 0.4, 0.24],
   bamboo: [0.33, 0.22, 0.09],
   bambooDark: [0.17, 0.1, 0.042],
@@ -61,7 +61,7 @@ export const BUILDING_COLORS = {
   clothYellow: [0.95, 0.62, 0.05],
   pennant: [1.5, 0.16, 0.08],
   crab: [0.7, 0.07, 0.03],
-  lantern: [0.12, 0.055, 0.025],
+  lantern: [0.105, 0.052, 0.028],
   lanternGlass: [1.7, 0.85, 0.2],
 } as const satisfies Readonly<Record<string, Rgb>>;
 

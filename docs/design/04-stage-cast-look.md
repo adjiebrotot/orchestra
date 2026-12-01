@@ -1759,7 +1759,8 @@ stay intact.
     its frame and its podium, the steps, the boardwalk, the pier, and the posts. One GLSL draws
     it on the near parts and on the deck (`weatheredWood()`, `woodNail()`), and the parts take
     their colors from the same constants (`plank`, `plankLight`, and `post` of
-    `BUILDING_COLORS`, `plankColor()`). Thus the parts are one wood. The sun bleached it to a pale warm gray in patches and on the
+    `BUILDING_COLORS`, `plankColor()`). Thus the parts are one wood. The brown is less orange
+    than wood with a finish. The sun bleached it to a pale warm gray in patches and on the
     ridges of the growth rings (`bleach`). The grain is open, with dark furrows between the
     fibers. A board has its own tone, worn dark edges, thin checks along the grain, and two
     nails with a stain of rust at each joist. The wood has no gloss and shows no reflection.
