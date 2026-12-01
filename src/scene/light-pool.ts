@@ -196,6 +196,18 @@ const SPOT_POOL_GLSL = /* glsl */ `
 		#endif
 `;
 
+/**
+ * The test that skips the rest of the work of one spotlight on a pixel that it cannot light: a
+ * pixel outside the cone, or one that faces away from the light. The light of the cone is zero
+ * there, and `RE_Direct()` scales each term by `dot(normal, direction)`, so the image is the same
+ * with the test.
+ */
+const SPOT_GUARD_OPEN =
+  '\n\t\tif ( directLight.visible && dot( geometryNormal, directLight.direction ) > 0.0 ) {';
+
+/** The first call of `RE_Direct()` after the spotlight info in the light chunk of three.js r186. */
+const SPOT_DIRECT = /(getSpotLightInfo\([\s\S]*?\n\t\tRE_Direct\([^;]*;)/;
+
 /** The GLSL of the long reach of the pool toward the back, on the players and the props. */
 const REACH_BACK_GLSL =
   'lightPoolD.y = lightPoolStep.y < 0.0 ? lightPoolStep.y * uLightPoolBack : lightPoolD.y;';
@@ -274,6 +286,13 @@ export function addLightPool(
     'PLAYER_SPOT',
     players ? `lightPoolS /= ${LIGHT_POOL.playerSpot.toFixed(4)};` : '',
   );
+  // The key light of the stage reads its share after the lights, so only the players and the props
+  // skip a light that cannot reach the pixel.
+  const spots = players
+    ? chunk
+        .replace(SPOT_INFO, SPOT_INFO + SPOT_GUARD_OPEN + SPOT_POOL_GLSL)
+        .replace(SPOT_DIRECT, '$1\n\t\t}')
+    : chunk.replace(SPOT_INFO, SPOT_INFO + SPOT_POOL_GLSL);
   shader.fragmentShader = shader.fragmentShader
     .replace(
       '#include <common>',
@@ -281,6 +300,6 @@ export function addLightPool(
     )
     .replace(
       '#include <lights_fragment_begin>',
-      pool + chunk.replace(SPOT_INFO, SPOT_INFO + SPOT_POOL_GLSL),
+      pool + spots,
     );
 }
