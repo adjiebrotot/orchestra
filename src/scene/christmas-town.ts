@@ -1750,6 +1750,11 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     anchorAt(post.x, post.z, 0.5, () => {
       addLanterns(buildingList, world, [post]);
       bulbs.push(...lanternGlows([post]));
+      // A low heap of snow lies around the foot of the post, as at the lamps of the square.
+      const [radius, top] = TOWN.lanterns.heap;
+      buildingList.withSurface(SURFACES.snow, () =>
+        addMound(buildingList, world, [post.x, post.base, post.z], radius, top, 760 + Math.round(post.x * 7 + post.z * 3), TOWN_COLORS.snow),
+      );
     });
   }
   for (const pine of forest) {
