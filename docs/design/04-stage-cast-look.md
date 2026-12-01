@@ -1941,7 +1941,8 @@ stay intact.
   - **Surfaces.** Each vertex of a near part holds a kind of surface (`ISLAND_SURFACES`), and
     the shader draws its pattern. The kinds are thatch, woven bamboo, the rings of a trunk, the
     top of planks, rock, old paint, and timber that stands or lies (wood). Rock and timber that
-    stands are dark and wet near the water. Each pattern fades to its mean far from the camera.
+    stands are dark and wet near the water. Rock above the water has patches of moss on its upward
+    faces. Each pattern fades to its mean far from the camera.
   - **Openings.** A door or a window of the lighthouse and of its house has a frame that stands
     out of the wall, and a pane between the wall and the front of the frame (`addOpening()`,
     `opening` of `ISLAND_BUILDINGS`). Reason: at the distance of the lighthouse, one step of the
