@@ -101,8 +101,8 @@ export const TOWN_VIEW: VenueView = { lower: 11 * MathUtils.DEG2RAD, zoom: 1.03,
 export const TOWN_BACKDROP: BackdropLens = { start: 0.85, scale: 0.03 };
 
 /**
- * The default view of the sunny island (design 4.5, camera): 22° lower than the plain view, at the
- * same distance, with a target 1.15 m higher. This low view follows `island-target.webp`: the
+ * The default view of the sunny island (design 4.5, camera): 22.5° lower than the plain view, at
+ * the same distance, with a target 0.75 m higher. This low view follows `island-target.webp`: the
  * horizon is at a quarter of the frame, so the sky, the far island, the boats, the house, and the
  * pier show behind the players, and the plants beside the boardwalk frame the stage.
  */
