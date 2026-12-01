@@ -549,7 +549,9 @@ void main() {
   vec3 stones = mix(vec3(0.28, 0.18, 0.115), mix(gap, rock, stone), fine);
   // The cobbles are bare on the paving. The snow starts in patches a little inside its edge, and
   // it is whole a little past the edge.
-  float pave = paved(p);
+  // The edge wanders by about half a meter, as the edge of a street that people cleared with
+  // shovels. A straight edge made a street look like a carpet on the snow.
+  float pave = paved(p) + (noise(p * 0.23 + 9.0) - 0.5) * 1.2 + (noise(p * 0.7 + 4.0) - 0.5) * 0.4;
   float bias = -0.36 + 1.15 * smoothstep(-0.7, 1.3, pave);
   // The snow is whole behind the stage, where the great tree stands, and on the hills beside a
   // street.
