@@ -279,15 +279,36 @@ float beachHeight(float inland) {
   return BEACH_HEIGHT * (1.0 - exp(-reach / ${floatOf(ISLAND_LAND.beach.run)}));
 }
 
-// Gives the swash at a point of the shore: the lift of the water (x), the share of its rise (y: 1
-// while the water runs up), the largest lift of this run (z), and its phase (w). The water runs up
-// fast and goes back slowly. The phase changes along the shore, so the water comes in lobes, and
-// each run has its own size.
-vec4 swash(vec2 p, float time) {
-  float phase = time * SWASH_RATE + p.x * 0.09 - p.y * 0.06 + 2.2 * noise(p * 0.21);
-  float peak = SWASH * (0.74 + 0.26 * sin(phase * 0.381 + 1.0));
+// Gives the swash of a phase: the lift of the water (x), the share of its rise (y: 1 while the water
+// runs up), the largest lift of this run (z), and the phase (w). The water runs up fast and goes back
+// slowly. The runs come in sets: some big runs, then some small ones.
+vec4 swashOf(float phase) {
+  float set = 0.5 + 0.5 * sin(phase * 0.2 + 1.0 + 0.8 * sin(phase * 0.071));
+  float peak = SWASH * (0.34 + 0.66 * set * set * (3.0 - 2.0 * set)) * (0.92 + 0.08 * sin(phase * 1.9));
   float turn = phase + 0.6 * sin(phase);
   return vec4(peak * (0.5 + 0.5 * sin(turn)), smoothstep(-0.35, 0.35, cos(turn)), peak, phase);
+}
+
+// Gives the phase of the swash at a point: it changes along the shore, so the water comes in lobes.
+float swashBase(vec2 p) {
+  return p.x * 0.09 - p.y * 0.06 + 2.2 * noise(p * 0.21);
+}
+
+// Gives the swash at a point of the shore.
+vec4 swash(vec2 p, float time) {
+  return swashOf(time * SWASH_RATE + swashBase(p));
+}
+
+// Gives the highest lift of the water at a point in the last runs. The sand stays wet to this
+// height, and it dries slowly.
+float swashMemory(vec2 p, float time) {
+  float base = swashBase(p) + time * SWASH_RATE;
+  float high = 0.0;
+  for (int i = 0; i < 5; i++) {
+    float lag = float(i);
+    high = max(high, swashOf(base - lag * 1.55).x * (1.0 - 0.13 * lag));
+  }
+  return high;
 }
 
 // Gives the net of bright lines that the ripples throw on the bed of the sea: two nets of thin
@@ -359,10 +380,10 @@ vec3 swellAt(vec2 p, float s, float time) {
 // and its crest (z: 1 at the top). The rollers are low waves with a narrow crest, which come in
 // along the shore and grow before the sand. The phase of the swash moves them, so one roller
 // reaches the shore at the start of each run.
-vec3 rollerAt(float s, float phase) {
+vec3 rollerAt(float s, float phase, float peak) {
   float angle = 6.2832 * s / ROLLER_LENGTH + phase + 2.64;
   float crest = 0.5 + 0.5 * sin(angle);
-  float size = 0.05 * smoothstep(0.2, 2.0, s) * (1.0 - smoothstep(6.0, 15.0, s));
+  float size = (0.016 + 0.05 * peak / SWASH) * smoothstep(0.2, 2.0, s) * (1.0 - smoothstep(6.0, 15.0, s));
   return vec3(crest * crest * size, crest * cos(angle) * size * 6.2832 / ROLLER_LENGTH, crest);
 }
 `;
@@ -786,7 +807,11 @@ void main() {
     // The line of the last high water bends in arcs. Below it, the sand stays wet and dark, and
     // the wet sand goes over to the dry sand through a damp band.
     float reach = SWASH_REACH + (soft.y - 0.5) * 0.5 + (noise(p * 2.3 + 4.0) - 0.5) * 0.14;
-    wet = 1.0 - smoothstep(reach - 0.3, reach + 0.3, inland);
+    // The foot of the beach stays wet. Above it, the sand is wet to the height that the last runs
+    // reached, and it dries slowly.
+    float ground = inland > 0.0 ? beachHeight(inland) : inland * BED_SLOPE;
+    float soak = swashMemory(p, uTime);
+    wet = max(1.0 - smoothstep(reach * 0.45 - 0.25, reach * 0.45 + 0.25, inland), 1.0 - smoothstep(soak - 0.012, soak + 0.006, ground));
     damp = 1.0 - smoothstep(reach - 0.2, reach + 2.4, inland);
     sand = mix(dry * mix(vec3(1.0), DAMP_SAND, damp), dry * WET_SAND, wet);
     // Dry weed in a thin broken band above the wet sand, and a few shells.
@@ -883,7 +908,7 @@ void main() {
   vShore = shore;
   vec4 world = modelMatrix * vec4(position, 1.0);
   vec4 run = swash(world.xz, uTime);
-  world.y += swellAt(world.xz, shore, uTime).z + rollerAt(max(shore, 0.0), run.w).x + run.x * (1.0 - smoothstep(0.5, 5.0, shore));
+  world.y += swellAt(world.xz, shore, uTime).z + rollerAt(max(shore, 0.0), run.w, run.z).x + run.x * (1.0 - smoothstep(0.5, 5.0, shore));
   vWorld = world.xyz;
   gl_Position = projectionMatrix * viewMatrix * world;
   gl_Position.z = min(gl_Position.z, gl_Position.w * 0.999999);
@@ -959,7 +984,7 @@ void main() {
   vec2 slope = swellAt(p, shore, uTime).xy;
   float crest = 0.0;
   if (shore < 16.0) {
-    vec3 roller = rollerAt(offshore, run.w);
+    vec3 roller = rollerAt(offshore, run.w, run.z);
     slope += away * roller.y;
     crest = roller.z;
   }

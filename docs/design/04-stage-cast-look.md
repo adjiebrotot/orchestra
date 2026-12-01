@@ -1928,7 +1928,8 @@ stay intact.
   - **Sand.** The sand is pale coral sand with soft patches, a mottle, and fine grains near the
     camera (`sandColor()`). The wind gives it ripples in patches, low heaps, and long soft waves,
     which take the light of the sun (`sandTilt()`). Dry sand has no gloss. Near the water, the
-    sand is wet and dark as far as the swash runs up, and a damp band joins the wet sand and the
+    sand is wet and dark as far as the last runs of the swash reached (`swashMemory()`), so the
+    wet band grows with a big set and dries in a lull. A damp band joins the wet sand and the
     dry sand. The line of the wet sand bends in arcs. A line of dry weed with shells lies above
     it. The sand that the swash leaves keeps a gloss for a moment, and the wet sand shows a part
     of the sky at a grazing view (`SHEEN`). The grass is thin at its edge. The sand is darker
@@ -1955,6 +1956,10 @@ stay intact.
     (`shoreAt()`, the rule of `shoreDistance()`). Reason: the faces of the sea and of the ground
     are too large for the thin film, and the line where they met had straight parts. The sea
     ends where the film ends, and the ground draws the film where its faces stand above the sea.
+    The mesh of the sea starts 3 m under the sand. Reason: the swash runs up the sand, and a ray
+    can meet the shore at a slant, so a shorter start left a straight gap beside the spit.
+    The runs come in sets: some big runs, then a lull with small runs (`swashOf()`). The size of
+    a roller follows the size of its run.
     The foam is a lace of thin lines around open cells (`foamLine()`). The front of the water
     has a bright line while it runs up. Behind the front, the lace gets thin, stays on the sand,
     and fades. Low rollers come in along the shore (`rollerAt()`). The phase of the swash moves
