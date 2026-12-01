@@ -625,7 +625,7 @@ function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[
 }
 
 /**
- * Adds the plants and the boulders that frame the default view (`ISLAND_VIEW` of
+ * Adds the plants and the boulders that frame the default view (`VENUE_VIEW` of
  * `scene/venue.ts`), as in `island-target.webp`: at each side of the boardwalk, in the bottom
  * corners of the view, a hibiscus, a plant with wide leaves, a fern, and round boulders. A
  * hibiscus with a plant of wide leaves also grows at each side of the deck. The plants beside the

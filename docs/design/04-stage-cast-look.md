@@ -2095,17 +2095,16 @@ limits. `shots/frame.ts` holds the frame.
   and looks down at `DEFAULT_ELEVATION` at `DEFAULT_TARGET`. It looks a little less steeply down
   than the image. This product choice wins over the image. The wide shots of 5.6 look at the same
   target, and Free mode turns around it (2.5).
-- A venue can change the default view of Free mode (`VenueView` of `VenueLook`). The Christmas
-  town uses `TOWN_VIEW`, the view of `town-target.webp`: a lower camera, a little farther, with
-  a higher target. The players are in the middle of the frame, the star of the tree is near
-  its top, and the front edge of the stage is in its lower third. The change fades out with the
-  portrait rule, because a
-  portrait view already shows the cottages. The shots of Cinematic mode do not change.
-- The sunny island uses `ISLAND_VIEW`: a low camera above the boardwalk, at the same distance,
-  with a higher target. The view follows `island-target.webp`. The horizon is at a quarter of
-  the frame, so the sky, the far island, the boats, the house, and the pier show behind the
-  players. The plants beside the boardwalk frame the stage. A portrait view shows the boardwalk
-  and the lagoon behind the stage.
+- Each venue changes the default view of Free mode by one shared value (`VENUE_VIEW`, the
+  `VenueView` of `VenueLook`), so that a change of the venue keeps the camera. The view comes
+  from `town-target.webp`: a lower camera, a little farther, with a higher target. The
+  players are in the middle of the frame, and the front edge of the stage is in its lower third.
+  The hall shows its balcony lamps behind the stage, the town shows the tree and the cottages,
+  and the island shows the lagoon and the pier. The change fades out with the portrait rule,
+  because a portrait view already shows the venue above the stage. The shots of Cinematic mode
+  do not change.
+- Reason: the user asked for the same camera angle in all venues. A lower view hid the back rows
+  behind the front players, and the plain view showed less of the venue.
 - The orbit of Free mode goes down to the default view of a venue when that view is lower than
   the lower limit of the elevation (`lowestElevation()`).
 - Reason: the earlier views stood up to 1.2 times farther with a target 2.6 m higher. The user

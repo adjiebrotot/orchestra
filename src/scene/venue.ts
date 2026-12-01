@@ -1,7 +1,6 @@
 import { MathUtils } from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
-import { PLAIN_VIEW } from '../shots/view.ts';
 import type { VenueView } from '../shots/view.ts';
 import { BEAM_LOOK } from './beam.ts';
 import type { BeamPalette } from './beam.ts';
@@ -139,12 +138,13 @@ export const TOWN_GLOW = {
 const NO_TINT: Rgb = [0, 0, 0];
 
 /**
- * The default view of the Christmas town (design 4.5, camera), as in `town-target.webp`: 11° lower
- * than the plain view, at 1.03 times its distance, with a target 0.9 m higher. The players are in
- * the middle of the frame, the star of the great tree is near its top, and the front edge of the
- * stage is in its lower third. The tree, the cottages, and the market stalls frame the players.
+ * The default view of each venue (design 4.5, camera): 11° lower than the plain view, at 1.03
+ * times its distance, with a target 0.9 m higher. All venues use this one view, so that a change
+ * of the venue keeps the camera. The view comes from `town-target.webp`: the players are in the
+ * middle of the frame, the front edge of the stage is in its lower third, and the venue shows
+ * around and behind the stage.
  */
-export const TOWN_VIEW: VenueView = { lower: 11 * MathUtils.DEG2RAD, zoom: 1.03, lift: 0.9 };
+export const VENUE_VIEW: VenueView = { lower: 11 * MathUtils.DEG2RAD, zoom: 1.03, lift: 0.9 };
 
 /**
  * The soft backdrop of the Christmas town in Free mode (design 4.5, post effects), as in
@@ -153,14 +153,6 @@ export const TOWN_VIEW: VenueView = { lower: 11 * MathUtils.DEG2RAD, zoom: 1.03,
  * the far corners of the stage.
  */
 export const TOWN_BACKDROP: BackdropLens = { start: 0.85, scale: 0.03 };
-
-/**
- * The default view of the sunny island (design 4.5, camera): 22.5° lower than the plain view, at
- * the same distance, with a target 0.75 m higher. This low view follows `island-target.webp`: the
- * horizon is at a quarter of the frame, so the sky, the far island, the boats, the house, and the
- * pier show behind the players, and the plants beside the boardwalk frame the stage.
- */
-export const ISLAND_VIEW: VenueView = { lower: 22.5 * MathUtils.DEG2RAD, zoom: 1, lift: 0.75 };
 
 /**
  * The look values of the Christmas town at a warm winter dusk (design 4.5), as in
@@ -326,14 +318,14 @@ function nightValues(far = 0): DaylightValues {
 const VENUES = {
   'christmas-town': {
     look: TOWN_LOOK,
-    view: TOWN_VIEW,
+    view: VENUE_VIEW,
     daylight: null,
     backdrop: TOWN_BACKDROP,
     glow: TOWN_GLOW,
   },
   'sunny-island': {
     look: ISLAND_LOOK,
-    view: ISLAND_VIEW,
+    view: VENUE_VIEW,
     daylight: ISLAND_DAYLIGHT,
     backdrop: null,
     glow: null,
@@ -374,7 +366,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
         skyFade: 0,
       },
       environment: ENVIRONMENT,
-      view: PLAIN_VIEW,
+      view: VENUE_VIEW,
       ...nightValues(),
       backdrop: null,
       bloomStrength: POST_LOOK.bloomStrength,
