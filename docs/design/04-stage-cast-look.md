@@ -1804,9 +1804,14 @@ stay intact.
     light.
     Damp patches are darker, with a little sheen. This detail is faint (`TIMBER.calm`), so the top
     is a calm warm surface under the players. Boards with strong tones and dark gaps were a busy
-    pattern that drew the eye from the players. A thick round rim of snow lies on the edge of
-    the top (`RIM` of `scene/christmas-town-props.ts`), as in the target, and the middle, where
-    the players sit, is clear. The side of the steps has no rim. The edge is a skirt
+    pattern that drew the eye from the players. Snow lies on the edge of the top as it settles
+    on a timber edge (`RIM` of `scene/christmas-town-rim.ts`), and the middle, where the players
+    sit, is clear. Its width and its height change along the edge, and it has soft lumps and a
+    few small gaps where the wood shows. It is a thick heap at each corner, where the posts
+    stand, and a soft lip curls over the outer edge in places. Its inner side has the warm tint
+    of the stage light, and its outer side the cool tint of the night. A uniform band of snow
+    looked as hard as a plastic bumper. The side of the steps has no rim, and the rim falls to
+    nothing there. The edge is a skirt
     of upright boards under a fascia board, with a post at each corner of the outline and a dark
     gap under the skirt. The podium takes the color of the boards, and the conductor stand keeps
     its colors. Snow lies against the foot of the skirt at the back only (`BANKS`), because the

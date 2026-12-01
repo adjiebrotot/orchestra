@@ -61,9 +61,9 @@ import {
   addGarland,
   addMound,
   addSnowBanks,
-  addSnowRim,
   addSteps,
 } from './christmas-town-props.ts';
+import { addSnowRim } from './christmas-town-rim.ts';
 import {
   SHADE,
   SHADE_FRAGMENT,
