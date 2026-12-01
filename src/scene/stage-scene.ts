@@ -1506,6 +1506,7 @@ export class StageScene {
           vignette,
           view: postView,
           bloomThreshold: view.look.bloomThreshold,
+          floorGloss: view.look.floorGloss,
         });
       } else {
         this.#scissorCanvas(postView.rect);

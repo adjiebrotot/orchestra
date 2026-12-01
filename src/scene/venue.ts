@@ -78,6 +78,12 @@ export interface VenueLook {
    */
   readonly vignette: number;
   /**
+   * The factor of the floor gloss of the post effects (design 4.5, post effects): 1 for a stage
+   * with a finish, which shows a soft reflection of the players. A stage of wood with no finish
+   * takes 0, because dry wood shows no reflection.
+   */
+  readonly floorGloss: number;
+  /**
    * The soft backdrop of Free mode (design 4.5, post effects), or `null` for a venue that is
    * sharp at each distance.
    */
@@ -273,10 +279,16 @@ export const ISLAND_LOOK = {
   envTop: [8, 7.2, 6] as const,
 } as const;
 
-/** The values of a venue that daylight changes (design 4.5): the bloom, the far plane, and the vignette. */
-type DaylightValues = Pick<VenueLook, 'bloomThreshold' | 'far' | 'vignette'>;
+/**
+ * The values of a venue that an open place in daylight changes (design 4.5): the bloom, the far
+ * plane, the vignette, and the floor gloss.
+ */
+type DaylightValues = Pick<VenueLook, 'bloomThreshold' | 'far' | 'vignette' | 'floorGloss'>;
 
-/** The bloom, the far plane, and the vignette of the sunny island in daylight (design 4.5). */
+/**
+ * The bloom, the far plane, the vignette, and the floor gloss of the sunny island in daylight
+ * (design 4.5).
+ */
 export const ISLAND_DAYLIGHT = {
   /**
    * The linear brightness at which the bloom starts: only the clouds, the foam, and the glints of
@@ -287,6 +299,12 @@ export const ISLAND_DAYLIGHT = {
   far: 320,
   /** The factor of the vignette: a light vignette, so that the sky stays clear blue. */
   vignette: 0.4,
+  /**
+   * The factor of the floor gloss: none. The boards of the deck are dry wood with no finish, as the
+   * planks of a pier. With the gloss of the hall, each player in the sun had a pale reflection on
+   * the boards, and the deck looked wet.
+   */
+  floorGloss: 0,
 } as const satisfies DaylightValues;
 
 /**
@@ -298,13 +316,13 @@ export const TOWN_FAR = 220;
 
 /**
  * Gives the values of a venue at night, at call time: the bloom of the concert hall, a far plane
- * that follows the distance to the target alone, and the full vignette.
+ * that follows the distance to the target alone, the full vignette, and the full floor gloss.
  *
  * @param far The smallest far plane of the venue, in meters, or 0 for none.
  * @returns The values.
  */
 function nightValues(far = 0): DaylightValues {
-  return { bloomThreshold: POST_LOOK.bloomThreshold, far, vignette: 1 };
+  return { bloomThreshold: POST_LOOK.bloomThreshold, far, vignette: 1, floorGloss: 1 };
 }
 
 /** The look values, the default view, and the daylight values of each venue other than the hall. */

@@ -203,6 +203,11 @@ interface PostFrame {
    * default. A venue in daylight starts it higher, so that its bright sky and sand do not glow.
    */
   readonly bloomThreshold?: number;
+  /**
+   * The factor of the floor gloss (`FLOOR_GLOSS` of `scene/surface.ts`), or 1 by default. A venue
+   * with a stage of wood with no finish takes 0, so that its floor shows no reflection.
+   */
+  readonly floorGloss?: number;
 }
 
 /**
@@ -666,7 +671,9 @@ export class PostPipeline {
     renderer.render(scene, camera);
 
     const depth = frame.depth;
-    const surface = depth ? this.#renderSurface(targets, camera, depth.texture) : null;
+    const surface = depth
+      ? this.#renderSurface(targets, camera, depth.texture, frame.floorGloss ?? 1)
+      : null;
     setUniform(
       this.#bloomPrefilter.uniforms,
       'uThreshold',
@@ -838,12 +845,14 @@ export class PostPipeline {
    * @param targets The targets.
    * @param camera The camera of the frame.
    * @param depth The depth of the scene at full size.
+   * @param floorGloss The factor of the floor gloss of the venue.
    * @returns The target of the blurred surface pass, or `null` when the tier has none.
    */
   #renderSurface(
     targets: Targets,
     camera: PerspectiveCamera,
     depth: Texture,
+    floorGloss: number,
   ): WebGLRenderTarget | null {
     const { surface, surfaceRows, surfaceBlur } = targets;
     if (!surface || !surfaceBlur) {
@@ -857,7 +866,7 @@ export class PostPipeline {
       texel.set(1 / this.#width, 1 / this.#height);
     }
     setClamp(pass, 'uClamp', targets.scene);
-    setSurfaceCamera(pass, camera);
+    setSurfaceCamera(pass, camera, floorGloss);
     this.#pass(pass, surface);
     if (surfaceRows) {
       const rows = this.#surfaceRows;

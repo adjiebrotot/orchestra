@@ -68,8 +68,13 @@ export function surfaceUniforms() {
  *
  * @param material The surface pass.
  * @param camera The camera of the frame. Its world matrix is current.
+ * @param floorGloss The factor of the floor gloss of the venue (`floorGloss` of `VenueLook`).
  */
-export function setSurfaceCamera(material: ShaderMaterial, camera: PerspectiveCamera): void {
+export function setSurfaceCamera(
+  material: ShaderMaterial,
+  camera: PerspectiveCamera,
+  floorGloss: number,
+): void {
   const uniforms = material.uniforms;
   const projection = uniforms['uProjection']?.value;
   if (projection instanceof Matrix4) {
@@ -92,7 +97,12 @@ export function setSurfaceCamera(material: ShaderMaterial, camera: PerspectiveCa
   }
   const gloss = uniforms['uGloss']?.value;
   if (gloss instanceof Vector4) {
-    gloss.set(FLOOR_GLOSS.strength, FLOOR_GLOSS.f0, FLOOR_GLOSS.reach, FLOOR_GLOSS.spread);
+    gloss.set(
+      FLOOR_GLOSS.strength * floorGloss,
+      FLOOR_GLOSS.f0,
+      FLOOR_GLOSS.reach,
+      FLOOR_GLOSS.spread,
+    );
   }
 }
 

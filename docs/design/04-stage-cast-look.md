@@ -1529,8 +1529,8 @@ and the floor hold a baked light, because lights cost GPU time on large surfaces
 `christmas-town`, and `sunny-island`. `venueLookOf()` gives each venue its lights, beam scale,
 atmospheric haze, clear color, and fallback environment (`CHRISTMAS_LOOK`, `TOWN_LOOK`,
 `ISLAND_LOOK`). It also gives the values that daylight changes: the threshold of the bloom, the
-smallest far plane of the camera, and the factor of the vignette (`ISLAND_DAYLIGHT`). The night
-venues keep the values of the hall (`nightValues()`). A venue with a beam scale of 0 draws no
+smallest far plane of the camera, the factor of the vignette, and the factor of the floor gloss
+(`ISLAND_DAYLIGHT`). The night venues keep the values of the hall (`nightValues()`). A venue with a beam scale of 0 draws no
 beam. `StageScene` rebuilds only the venue scene on a venue switch, so playback and seat state
 stay intact.
 
@@ -1788,7 +1788,9 @@ stay intact.
     surface also reads the shadow map of the island (`DECK_SHADOW`), so the shadows of the
     fronds and of the tall parts fall on the deck. The
     wood has no gloss, as the wood of the pier. Only the conductor stand and the score keep a
-    gloss (`stand` of `DECK`). The players keep the pool. Each part of the frame has a color of its own,
+    gloss (`stand` of `DECK`). The floor gloss of the post effects is off on the island
+    (`floorGloss` of `ISLAND_DAYLIGHT`). Reason: dry boards show no reflection, and the pale
+    reflection of each player in the sun made the deck look wet. The players keep the pool. Each part of the frame has a color of its own,
     by which the surface knows it. The wood of the podium takes the mean color of the boards. Outside
     the outline, sand lies in a low drift against the posts (`drift` of `ISLAND_LAND`), and it
     stays level in front of the steps. Two steps of planks lead from the boardwalk to the middle
