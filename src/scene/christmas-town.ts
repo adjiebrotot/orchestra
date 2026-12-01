@@ -56,13 +56,7 @@ import {
   roundNormal,
 } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
-import {
-  addBush,
-  addGarland,
-  addMound,
-  addSnowBanks,
-  addSteps,
-} from './christmas-town-props.ts';
+import { addBush, addGarland, addMound, addSnowBanks, addSteps } from './christmas-town-props.ts';
 import { addCap } from './christmas-town-caps.ts';
 import { addFence } from './christmas-town-clutter.ts';
 import { addSnowRim } from './christmas-town-rim.ts';
@@ -470,7 +464,17 @@ function addPine(list: Triangles, bake: Bake, pine: Pine, base: number, green: R
           s0[1] + (m0[1] - s0[1]) * 0.3,
           s0[2] + (m0[2] - s0[2]) * 0.3,
         ];
-        addCap(list, bake, at, [0.05 * h, 0.04 * h], 0.025 * h, -turns[k]!, pine.seed + i * 31 + k, TOWN_COLORS.snow, 2.6);
+        addCap(
+          list,
+          bake,
+          at,
+          [0.05 * h, 0.04 * h],
+          0.025 * h,
+          -turns[k]!,
+          pine.seed + i * 31 + k,
+          TOWN_COLORS.snow,
+          2.6,
+        );
       }
       const streak = random() < 0.3 ? mix(tone, TOWN_COLORS.snow, 0.55) : tone;
       list.round(bake, [m0, m1, s1], [n0, n1, n1], streak, soft);
@@ -783,7 +787,17 @@ function addLanterns(list: Triangles, bake: Bake, posts: readonly Lantern[]): vo
     }
     addBall(list, bake, [apex[0], apex[1] + 0.04, apex[2]], 0.055, iron, 0);
     // A cap of snow lies on the roof of the lantern, and the finial stands out of it.
-    addCap(list, bake, [post.x, post.top + 0.012, post.z], [glass * 1.32, glass * 1.32], glass * 0.7, 0, Math.round(post.x * 31 + post.z * 17), TOWN_COLORS.snow, 3);
+    addCap(
+      list,
+      bake,
+      [post.x, post.top + 0.012, post.z],
+      [glass * 1.32, glass * 1.32],
+      glass * 0.7,
+      0,
+      Math.round(post.x * 31 + post.z * 17),
+      TOWN_COLORS.snow,
+      3,
+    );
   }
 }
 
@@ -1766,7 +1780,15 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
       // A low heap of snow lies around the foot of the post, as at the lamps of the square.
       const [radius, top] = TOWN.lanterns.heap;
       buildingList.withSurface(SURFACES.snow, () =>
-        addMound(buildingList, world, [post.x, post.base, post.z], radius, top, 760 + Math.round(post.x * 7 + post.z * 3), TOWN_COLORS.snow),
+        addMound(
+          buildingList,
+          world,
+          [post.x, post.base, post.z],
+          radius,
+          top,
+          760 + Math.round(post.x * 7 + post.z * 3),
+          TOWN_COLORS.snow,
+        ),
       );
     });
   }
@@ -1933,7 +1955,14 @@ function addProps(list: Triangles, bake: Bake, stageSide: number, bulbs: Bulb[])
   // A low fence stands behind each snowman, with snow on its top and its posts.
   for (const [k, sign] of [-1, 1].entries()) {
     const fenceX = sign * (half + 3.0);
-    addFence(list, bake, [fenceX, FLOOR_Y, half + 0.9], [fenceX, FLOOR_Y, half + 3.5], 3100 + k * 17, snow);
+    addFence(
+      list,
+      bake,
+      [fenceX, FLOOR_Y, half + 0.9],
+      [fenceX, FLOOR_Y, half + 3.5],
+      3100 + k * 17,
+      snow,
+    );
   }
 
   // A few large round heaps of snow: at the two ends of each row of stalls, and behind the back

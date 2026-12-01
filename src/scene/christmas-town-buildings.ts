@@ -855,12 +855,31 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
       addBox(list, bake, p, [0.18, boxHeight, 0.14], boxTurn, [color, [0.6, 0.55, 0.45]]);
       // A few boxes at the front of the counter have snow that the wind blew under the roof.
       if (d > -0.5 && random() < 0.7) {
-        addCap(list, bake, [p[0], p[1] + boxHeight, p[2]], [0.075, 0.055], 0.035, boxTurn, stall.seed + k, FACADE_COLORS.snow);
+        addCap(
+          list,
+          bake,
+          [p[0], p[1] + boxHeight, p[2]],
+          [0.075, 0.055],
+          0.035,
+          boxTurn,
+          stall.seed + k,
+          FACADE_COLORS.snow,
+        );
       }
     }
   }
   // A thin run of snow along the front edge of the counter, with small gaps.
-  addSnowRun(list, bake, onFacade(f, 0.05, 1.005, -0.2), onFacade(f, w - 0.05, 1.005, -0.2), 0.075, 0.04, stall.seed + 5, FACADE_COLORS.snow, 0.3);
+  addSnowRun(
+    list,
+    bake,
+    onFacade(f, 0.05, 1.005, -0.2),
+    onFacade(f, w - 0.05, 1.005, -0.2),
+    0.075,
+    0.04,
+    stall.seed + 5,
+    FACADE_COLORS.snow,
+    0.3,
+  );
   // The roof under snow, with the gable triangles of the side walls.
   const over = 0.4;
   const front = (u: number): Vec3 => onFacade(f, u, wall - 0.05, over);
@@ -981,13 +1000,37 @@ function addStallSnow(list: Triangles, bake: Bake, stall: Stall): void {
   // the customers.
   for (const [k, u] of [0.35, w - 0.35].entries()) {
     list.withSurface(SURFACES.snow, () =>
-      addMound(list, bake, onFacade(f, u, 0, 0.42), 0.5 + 0.1 * random(), 0.24 + 0.08 * random(), stall.seed + 60 + k, FACADE_COLORS.snow),
+      addMound(
+        list,
+        bake,
+        onFacade(f, u, 0, 0.42),
+        0.5 + 0.1 * random(),
+        0.24 + 0.08 * random(),
+        stall.seed + 60 + k,
+        FACADE_COLORS.snow,
+      ),
     );
   }
   list.surface = SURFACES.snow;
-  addDrift(list, bake, facadeOf(onFacade(f, 0, 0, -depth), [-f.along[0], 0, -f.along[2]]), 0.02, depth - 0.02, random, 0.02);
+  addDrift(
+    list,
+    bake,
+    facadeOf(onFacade(f, 0, 0, -depth), [-f.along[0], 0, -f.along[2]]),
+    0.02,
+    depth - 0.02,
+    random,
+    0.02,
+  );
   addDrift(list, bake, facadeOf(onFacade(f, w, 0, 0), f.along), 0.02, depth - 0.02, random, 0.02);
-  addDrift(list, bake, facadeOf(onFacade(f, w, 0, -depth), [-f.out[0], 0, -f.out[2]]), 0.02, w - 0.02, random, 0.02);
+  addDrift(
+    list,
+    bake,
+    facadeOf(onFacade(f, w, 0, -depth), [-f.out[0], 0, -f.out[2]]),
+    0.02,
+    w - 0.02,
+    random,
+    0.02,
+  );
   list.surface = SURFACES.plain;
   if (stall.barrel !== 0) {
     const u = stall.barrel < 0 ? -0.36 : w + 0.36;
@@ -996,8 +1039,32 @@ function addStallSnow(list: Triangles, bake: Bake, stall: Stall): void {
   if (stall.crates !== 0) {
     const u = stall.crates < 0 ? 0.4 : w - 0.4;
     const turn = Math.atan2(f.along[2], f.along[0]);
-    addCrate(list, bake, onFacade(f, u, 0, 0.62), [0.5, 0.46, 0.5], turn + 0.12, stall.seed + 21, FACADE_COLORS.snow);
-    addCrate(list, bake, onFacade(f, u + (stall.crates < 0 ? 0.02 : -0.02), 0.46, 0.6), [0.36, 0.34, 0.38], turn - 0.3, stall.seed + 31, FACADE_COLORS.snow);
-    addCrate(list, bake, onFacade(f, u + (stall.crates < 0 ? 0.5 : -0.5), 0, 0.68), [0.38, 0.3, 0.38], turn + 0.5, stall.seed + 41, FACADE_COLORS.snow);
+    addCrate(
+      list,
+      bake,
+      onFacade(f, u, 0, 0.62),
+      [0.5, 0.46, 0.5],
+      turn + 0.12,
+      stall.seed + 21,
+      FACADE_COLORS.snow,
+    );
+    addCrate(
+      list,
+      bake,
+      onFacade(f, u + (stall.crates < 0 ? 0.02 : -0.02), 0.46, 0.6),
+      [0.36, 0.34, 0.38],
+      turn - 0.3,
+      stall.seed + 31,
+      FACADE_COLORS.snow,
+    );
+    addCrate(
+      list,
+      bake,
+      onFacade(f, u + (stall.crates < 0 ? 0.5 : -0.5), 0, 0.68),
+      [0.38, 0.3, 0.38],
+      turn + 0.5,
+      stall.seed + 41,
+      FACADE_COLORS.snow,
+    );
   }
 }

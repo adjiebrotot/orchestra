@@ -136,7 +136,10 @@ export function addSnowRim(
     for (const i of bare) {
       const a = starts[i]!;
       const b = a + lengths[i]!;
-      near = Math.min(near, s < a ? Math.min(a - s, s + total - b) : s > b ? Math.min(s - b, a + total - s) : 0);
+      near = Math.min(
+        near,
+        s < a ? Math.min(a - s, s + total - b) : s > b ? Math.min(s - b, a + total - s) : 0,
+      );
     }
     return near;
   };
@@ -154,12 +157,16 @@ export function addSnowRim(
     let h = (height[0] + (height[1] - height[0]) * Math.min(1, long * lump * 0.8)) * jitter;
     h *= 1 + corner.height * heap;
     let w = width[0] + (width[1] - width[0]) * (0.65 * noiseWidth(s) + 0.35 * noiseLump(s + 1.7));
-    w = Math.min(width[1] + 0.03, w * (1 + corner.width * heap) * (0.9 + 0.2 * noiseJitter(s + 3.1)));
+    w = Math.min(
+      width[1] + 0.03,
+      w * (1 + corner.width * heap) * (0.9 + 0.2 * noiseJitter(s + 3.1)),
+    );
     h = dust[0] + (h - dust[0]) * full;
     w = dust[1] + (w - dust[1]) * full;
     h *= fade;
     w = Math.max(0.02, w * (0.4 + 0.6 * fade));
-    const o = curl.reach * step(curl.grow[0], curl.grow[1], noiseCurl(s)) * full * (0.6 + 0.4 * lump);
+    const o =
+      curl.reach * step(curl.grow[0], curl.grow[1], noiseCurl(s)) * full * (0.6 + 0.4 * lump);
     // The lip droops over the top of the skirt in places, with a scalloped edge.
     const drip = RIM.drip * step(0.35, 0.8, noiseDrip(s)) * full * step(0.3, 0.6, noiseCurl(s + 5));
     return { h, w, o, drip, full };
@@ -201,7 +208,16 @@ export function addSnowRim(
       const outer = Math.min(1, Math.max(0, flat[0] * 1.6));
       const tint = (c: 0 | 1 | 2): number => 1 + inner * (warm[c] - 1) + outer * (cool[c] - 1);
       // Contact shade at the foot of the rim, and a dark underside of the lip.
-      const occlusion = k === 0 ? 0.55 : k === 1 ? 0.78 : k === profile.length - 1 ? 0.8 : k === profile.length - 2 ? 0.92 : 1;
+      const occlusion =
+        k === 0
+          ? 0.55
+          : k === 1
+            ? 0.78
+            : k === profile.length - 1
+              ? 0.8
+              : k === profile.length - 2
+                ? 0.92
+                : 1;
       return [
         snow[0] * light[0] * tint(0) * occlusion,
         snow[1] * light[1] * tint(1) * occlusion,
@@ -234,7 +250,15 @@ export function addSnowRim(
         size.h * 0.55,
         a[1] + (b[1] - a[1]) * t - out0[1] * across,
       ];
-      addMound(list, bake, place, radius, size.h * (0.3 + 0.25 * random()), 1300 + side * 101 + k, snow);
+      addMound(
+        list,
+        bake,
+        place,
+        radius,
+        size.h * (0.3 + 0.25 * random()),
+        1300 + side * 101 + k,
+        snow,
+      );
     }
   }
   for (const side of sides) {

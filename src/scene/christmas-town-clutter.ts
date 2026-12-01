@@ -80,7 +80,13 @@ export function addBarrel(
   }
   const top: Vec3 = [at[0], at[1] + height, at[2]];
   for (let i = 0; i < BARREL_SIDES; i++) {
-    list.lit(bake, ring(rings.length - 1, i + 1), ring(rings.length - 1, i), top, CLUTTER_COLORS.stave);
+    list.lit(
+      bake,
+      ring(rings.length - 1, i + 1),
+      ring(rings.length - 1, i),
+      top,
+      CLUTTER_COLORS.stave,
+    );
   }
   addCap(list, bake, top, [radius * 0.78, radius * 0.78], height * 0.2, 0, seed + 1, snow, 2.4);
 }
@@ -128,7 +134,13 @@ export function addCrate(
     quad(on(ax, 0, az), on(bx, 0, bz), on(bx, h, bz), on(ax, h, az), CLUTTER_COLORS.crate);
     // A slat across the middle of each side, and a rim at its top.
     const mid = (t: number, y: number): Vec3 => on(ax + (bx - ax) * t, y, az + (bz - az) * t);
-    quad(mid(0.04, h * 0.42), mid(0.96, h * 0.42), mid(0.96, h * 0.52), mid(0.04, h * 0.52), CLUTTER_COLORS.slat);
+    quad(
+      mid(0.04, h * 0.42),
+      mid(0.96, h * 0.42),
+      mid(0.96, h * 0.52),
+      mid(0.04, h * 0.52),
+      CLUTTER_COLORS.slat,
+    );
     quad(mid(0, h - 0.04), mid(1, h - 0.04), mid(1, h), mid(0, h), CLUTTER_COLORS.slat);
   }
   quad(on(-hw, h, hd), on(hw, h, hd), on(hw, h, -hd), on(-hw, h, -hd), CLUTTER_COLORS.crate);
@@ -203,8 +215,25 @@ export function addFence(
   const at = (t: number, y: number): Vec3 => [from[0] + dx * t, from[1] + y, from[2] + dz * t];
   for (let i = 0; i <= count; i++) {
     const height = 0.74 + 0.05 * random();
-    addSlab(list, bake, at(i / count, 0), [post, height, post], turn + 0.05 * (random() - 0.5), CLUTTER_COLORS.stave);
-    addCap(list, bake, at(i / count, height), [post * 0.8, post * 0.8], 0.04 + 0.02 * random(), 0, seed + i, snow, 2.6);
+    addSlab(
+      list,
+      bake,
+      at(i / count, 0),
+      [post, height, post],
+      turn + 0.05 * (random() - 0.5),
+      CLUTTER_COLORS.stave,
+    );
+    addCap(
+      list,
+      bake,
+      at(i / count, height),
+      [post * 0.8, post * 0.8],
+      0.04 + 0.02 * random(),
+      0,
+      seed + i,
+      snow,
+      2.6,
+    );
   }
   for (const y of [0.26, 0.55]) {
     addSlab(list, bake, at(0.5, y), [length, 0.055, 0.035], turn, CLUTTER_COLORS.crate);

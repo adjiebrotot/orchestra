@@ -151,7 +151,11 @@ export function addSnowRun(
     const dust = sample(wide, t) < gaps ? 0.18 : 1;
     const size = (0.55 + 0.7 * sample(lumps, t)) * (0.7 + 0.5 * sample(wide, t)) * dust;
     const h = height * Math.min(1.25, size) * (0.2 + 0.8 * taper);
-    const w = half * (0.7 + 0.45 * sample(lumps, t * 0.9 + 0.05)) * (0.4 + 0.6 * taper) * (0.5 + 0.5 * dust);
+    const w =
+      half *
+      (0.7 + 0.45 * sample(lumps, t * 0.9 + 0.05)) *
+      (0.4 + 0.6 * taper) *
+      (0.5 + 0.5 * dust);
     const middle: Vec3 = [from[0] + dx * length * t, from[1], from[2] + dz * length * t];
     const points = RUN.map(([across, up]): Vec3 => [
       middle[0] - dz * across * w,
