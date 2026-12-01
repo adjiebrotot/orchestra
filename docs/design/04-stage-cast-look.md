@@ -721,7 +721,7 @@ of the fifth Tripo P2 rabbit (`assets/models/rabbit/tripo-p2/`) with no arm cut
 target of its look, as for the Tripo wolf. It keeps the eyeballs of the source in their sockets,
 with no bead eyes, the finish `eye`, the eye light, and a blink lid on each eye ("Hand rig").
 Reason: the map paints a full eye on each eyeball (a black pupil, a brown ring, and a light). The
-skin of the upper lids turns up 16° (`lidLower`, with a negative angle). Reason: the head of the
+skin of the upper lids turns up 11° (`lidLower`, with a negative angle). Reason: the head of the
 violinist turns to the violin, and the default view then looks at each eye from 60° to 100° off its
 axis and 30° above it. The socket rim of the source hid most of the ball there, and the eyes read
 sleepy. The balls and the lids keep their size. Its

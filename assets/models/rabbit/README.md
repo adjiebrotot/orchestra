@@ -99,8 +99,8 @@ FBX file.
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/rabbit.rig.glb` | 1,307,252 bytes | `41b98c262bc8961dd7a59910ac880140892055005184f1b37d0ce20514ee990f` |
-| `tripo-hand/rabbit.rig.json` | 13,402 bytes | `31891be3aaa5f2feb9ad25e081ceb6beb6437229800719433e9ee30bb4c35e84` |
+| `tripo-hand/rabbit.rig.glb` | 1,306,844 bytes | `fdd89b3674e8a8c6f18164fc96a320f0b923ba7f287efb9a2995bbabaf2dbf76` |
+| `tripo-hand/rabbit.rig.json` | 13,354 bytes | `a37913261fd2d92083d351cd7d779ed58f289ff8765ec478247417245beccbdb` |
 
 The chain of the body is in `tools/blender/hand/rabbit/` (`build.py`, `make_config.py`,
 `params.json`, `base-config.json`, `redits.py`, `edge_rings.py`), and `pnpm hand-chain rabbit`
@@ -286,7 +286,7 @@ rabbit (psi -34 to 29 degrees and lam -41 to 41 degrees of the ball show), and w
 the fourth rabbit (psi -48 to 50, lam -55 to 60), up to 6 edge points left the head.
 
 **Upper lid skin.** The rule `lidLower` of the chain (`lower_lids()` of `tools/blender/hand/build_lib.py`)
-turns the skin above each ball up by 16 degrees (angle -16, psi 0 to 90 with the full turn from 20 to
+turns the skin above each ball up by 11 degrees (angle -11, psi 0 to 90 with the full turn from 20 to
 65, reach 1.5 to 2.4 ball radii, lam 50 to 80). It moves 78 vertices on the left and 77 on the right,
 at most 0.0088 units, and no vertex goes into a ball. The balls and the lids keep their size. Reason:
 in the default view of the app, the camera sees the ball 60 to 100 degrees off its axis and 30 degrees
