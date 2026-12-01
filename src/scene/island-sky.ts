@@ -20,6 +20,7 @@ export const ISLAND_SKY = {
   clouds: [
     { count: 18, elevation: [0.03, 0.085], size: [0.022, 0.044], towers: 5 },
     { count: 8, elevation: [0.16, 0.4], size: [0.045, 0.08], towers: 0 },
+    { count: 16, elevation: [0.1, 0.32], size: [0.018, 0.034], towers: 2 },
   ],
   /**
    * The far volcanic island: its direction from the stage, as a turn from the back of the stage
