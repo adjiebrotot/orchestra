@@ -762,11 +762,17 @@ void main() {
   // The cobbles: the round top of a stone is 1 on its flat middle and 0 in the joint.
   vec2 size = vec2(${glslFloat(GROUND.cobble[0])}, ${glslFloat(GROUND.cobble[1])});
   float row = floor(p.y / size.y);
-  vec2 q = vec2(p.x / size.x + 0.5 * mod(row, 2.0), p.y / size.y);
+  // Each row has its own stone width and its own shift, and each stone has its own size and place
+  // in its cell, so that the paving is laid by hand and no lattice shows.
+  float rowWide = size.x * (0.82 + 0.4 * snowHash(vec2(row, 3.0)));
+  vec2 q = vec2(p.x / rowWide + 0.5 * mod(row, 2.0) + snowHash(vec2(row, 8.0)), p.y / size.y);
   vec2 id = floor(q);
-  vec2 f = fract(q) - 0.5;
-  vec2 e = abs(f) - vec2(0.3, 0.27);
-  float dist = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 0.13;
+  float h1 = snowHash(id);
+  float h2 = snowHash(id + 23.0);
+  float h3 = snowHash(id + 41.0);
+  vec2 f = fract(q) - 0.5 - (vec2(h2, h3) - 0.5) * 0.08;
+  vec2 e = abs(f) - (vec2(0.3, 0.27) + (vec2(h3, h1) - 0.5) * vec2(0.08, 0.06) - 0.03);
+  float dist = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - (0.1 + 0.08 * h2);
   float fine = clamp(1.6 - (fwidth(p.x) / size.x + fwidth(p.y) / size.y) * 1.5, 0.0, 1.0);
   float top = mix(0.55, 1.0 - smoothstep(-0.2, 0.07, dist), fine);
 
@@ -807,9 +813,11 @@ void main() {
   depth = max(depth, ${glslFloat(GROUND.packed)} * packed);
 
   // The stones: a warm brown with a tone for each stone, a few gray stones, and dark joints.
-  float tone = snowHash(id);
+  float tone = h1;
   vec3 rock = mix(vec3(0.225, 0.14, 0.09), vec3(0.35, 0.225, 0.14), tone);
   rock = mix(rock, vec3(0.27, 0.22, 0.19), 0.6 * step(0.82, snowHash(id + 57.0)));
+  rock *= mix(vec3(1.0), vec3(0.88, 0.95, 1.12), step(0.9, h3) * 0.8);
+  rock *= 0.9 + 0.2 * h2;
   rock *= (0.9 + 0.2 * snowNoise(p * 0.35 + 70.0)) * (0.86 + 0.2 * top);
   float aa = fwidth(dist) * 1.5 + 1e-4;
   float stone = 1.0 - smoothstep(-aa, aa, dist);

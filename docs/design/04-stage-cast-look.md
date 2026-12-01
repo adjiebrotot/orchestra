@@ -1670,7 +1670,9 @@ stay intact.
     looked like a form cut out of paper. The stones are a warm brown with tones near each
     other, and their joints are a little darker, so the cobbles show at the distance of the
     default view and stay calm. Dark stones with dark joints, and white snow in each joint,
-    were a busy grid in front of the stage. The middle of a street, where people walk, is bare,
+    were a busy grid in front of the stage. The stones look laid by hand: each row has its own stone
+    width and shift, and each stone has its own size and place in its cell, so that no regular
+    lattice shows. The middle of a street, where people walk, is bare,
     dark, and damp. A dust of snow grows toward the edge of the paving and behind the stage, and
     thin snow is gray slush.
     The edge of the snow is the edge of the paving (`paved()` of `PAVING_GLSL`) with a wander
