@@ -42,6 +42,8 @@ export const BUILDING_COLORS = {
   thatch: [0.26, 0.17, 0.068],
   thatchDark: [0.13, 0.08, 0.034],
   window: [0.02, 0.016, 0.012],
+  glassSky: [0.16, 0.36, 0.62],
+  glassDeep: [0.012, 0.03, 0.05],
   white: [0.85, 0.84, 0.8],
   red: [0.46, 0.022, 0.018],
   roofRed: [0.36, 0.035, 0.022],
@@ -1059,7 +1061,25 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
     BUILDING_COLORS.hullBlue,
   );
   addBox(list, local(-0.5, house[1] - 0.12, 1.2), [0.9, 0.12, 0.4], turn, BUILDING_COLORS.rock);
-  panel(0.55, 0.55, house[1] + 0.8, house[1] + 1.38, 1 + pane, BUILDING_COLORS.window);
+  // The pane is glass: it holds the blue of the sky at its top and the dark room at its bottom,
+  // with a bright streak across it.
+  const glass = (lx: number, y: number, tone: Rgb): [Vec3, Rgb] => [local(lx, y, 1 + pane), tone];
+  const [g0, g1, g2, g3] = [
+    glass(0.55 - 0.275, house[1] + 0.8, BUILDING_COLORS.glassDeep),
+    glass(
+      0.55 + 0.275,
+      house[1] + 0.8,
+      mix(BUILDING_COLORS.glassDeep, BUILDING_COLORS.glassSky, 0.35),
+    ),
+    glass(0.55 + 0.275, house[1] + 1.38, BUILDING_COLORS.glassSky),
+    glass(
+      0.55 - 0.275,
+      house[1] + 1.38,
+      mix(BUILDING_COLORS.glassSky, BUILDING_COLORS.glassDeep, 0.3),
+    ),
+  ];
+  list.addColors(g0[0], g1[0], g2[0], [g0[1], g1[1], g2[1]]);
+  list.addColors(g0[0], g2[0], g3[0], [g0[1], g2[1], g3[1]]);
   panel(0.55, 0.04, house[1] + 0.8, house[1] + 1.38, 1 + frame, BUILDING_COLORS.white);
   for (const sign of [-1, 1]) {
     panel(

@@ -1945,7 +1945,9 @@ stay intact.
   - **Openings.** A door or a window of the lighthouse and of its house has a frame that stands
     out of the wall, and a pane between the wall and the front of the frame (`addOpening()`,
     `opening` of `ISLAND_BUILDINGS`). Reason: at the distance of the lighthouse, one step of the
-    depth buffer is some millimeters. A pane in the plane of its frame flickered in stripes.
+    depth buffer is some millimeters. A pane in the plane of its frame flickered in stripes. The
+    window of the house is glass: its corners hold the blue of the sky at the top and a dark room
+    at the bottom (`glassSky` and `glassDeep` of `BUILDING_COLORS`).
   - **Sky.** The sky is deep blue at the zenith and bright at the horizon, with a warm glow
     around the sun and thin high clouds that drift. Low-poly clouds stand in a bank over the
     horizon and in a row above it (`clouds` of `ISLAND_SKY`). A cloud of the bank is a heap, as a
