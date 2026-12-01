@@ -140,36 +140,46 @@ export const TOWN = {
   },
   /**
    * The rows of cottages that close the square at its two sides, behind the market stalls: the
-   * distance of their facades from the stage edge, how far a row starts behind the line of the
-   * facades of the cottages behind the tree, how far it reaches past the front edge of the stage,
-   * the scale of each cottage, and the least space between two cottages. `left` and `right` hold
-   * the kind and the index of the paint of the cottages of a row, from the back to the front. A
-   * row takes as many of them as fit in its length, so a large stage has longer rows. The
-   * cottages have one floor, and a long cottage has a dormer in its roof. No cottage has a string
-   * of bulbs, so that the rows stay calm behind the stalls.
+   * distance of their facades from the stage edge, how far a row starts in front of the line of
+   * the facades of the cottages behind the tree, how far it reaches past the front edge of the
+   * stage, the scale of each cottage, and the least space between two cottages. `left` and
+   * `right` hold the kind and the index of the paint of the cottages of a row, from the back to
+   * the front. A row takes as many of them as fit in its length, so a large stage has longer
+   * rows. The cottages have one floor, and a long cottage has a dormer in its roof. No cottage
+   * has a string of bulbs, so that the rows stay calm behind the stalls.
    */
   rows: {
     gap: 6,
-    back: 5,
+    back: 1,
     front: 5.7,
     scale: 0.8,
     space: 0.9,
     left: [
       { kind: 'eave', paint: 1 },
-      { kind: 'log', paint: 0 },
       { kind: 'stone', paint: 1 },
       { kind: 'eave', paint: 3 },
       { kind: 'log', paint: 2 },
     ],
     right: [
       { kind: 'eave', paint: 0 },
-      { kind: 'stone', paint: 2 },
       { kind: 'log', paint: 1 },
+      { kind: 'stone', paint: 2 },
       { kind: 'eave', paint: 4 },
-      { kind: 'stone', paint: 0 },
     ],
     seed: 5200,
   },
+  /**
+   * The cottages at the two back corners of the square, between the rows and the cottages behind
+   * the tree. Each has its gable to the square, so that the default view shows its gable and its
+   * roof over the roofs of the stalls. A corner holds its kind, the distance of the middle of its
+   * facade from the outer wall of the cottage behind the tree, with the sign of its side, the
+   * distance of that middle behind the line of the facades, the width of its facade, the index
+   * of its paint, its turn toward the stage axis in radians, its scale, and its seed.
+   */
+  corners: [
+    { kind: 'log', x: -2.9, back: 1.1, width: 4.4, paint: 0, turn: 0.6, scale: 0.78, seed: 5301 },
+    { kind: 'log', x: 4.7, back: 1.6, width: 4.4, paint: 2, turn: 0.6, scale: 0.78, seed: 5340 },
+  ],
   /**
    * The church: the x and the z of the middle of the front of its tower, as parts of `u`, the
    * radius of the level place under it, the side of its tower, the height of the walls of its
@@ -1266,8 +1276,9 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const zf = half + front;
   const paving = planPaving(stageSide, unit);
   const heroes = TOWN.cottages.plans.map((plan) => planBackCottage(plan, treeReach, zb));
-  const rows = [-1, 1].flatMap((sign) => planRow(sign, stageSide, zb - TOWN.rows.back));
-  const cottages = [...heroes, ...rows];
+  const corners = TOWN.corners.map((plan) => planCornerCottage(plan, heroes, zb));
+  const rows = [-1, 1].flatMap((sign) => planRow(sign, stageSide, zb + TOWN.rows.back));
+  const cottages = [...heroes, ...corners, ...rows];
   const houses = cottages.map((cottage) => cottage.house);
   const stalls: Stall[] = [];
   const { width: stallWidth } = BUILDINGS.stall;
@@ -1758,6 +1769,32 @@ function planBackCottage(
   // The facade turns toward the stage axis.
   const turn = -Math.sign(plan.x) * plan.turn;
   return planScaledCottage(plan, [plan.x * reach, FLOOR_Y, z], [Math.sin(turn), 0, Math.cos(turn)]);
+}
+
+/**
+ * Plans one cottage at a back corner of the square ({@link TOWN}.corners), beside the outer wall
+ * of the cottage behind the tree at its side. It has no string of bulbs.
+ *
+ * @param plan The plan of the cottage.
+ * @param heroes The cottages behind the tree.
+ * @param z The z of the line of the facades of the cottages behind the tree.
+ * @returns The cottage.
+ */
+function planCornerCottage(
+  plan: CottagePlan & { readonly x: number; readonly back: number; readonly turn: number },
+  heroes: readonly BackCottage[],
+  z: number,
+): BackCottage {
+  const sign = Math.sign(plan.x);
+  // The outer wall of the cottages behind the tree at this side.
+  const walls = heroes.map(
+    ({ house, middle, scale }) => middle[0] + (sign * house.width * scale) / 2,
+  );
+  const wall = sign < 0 ? Math.min(...walls) : Math.max(...walls);
+  const turn = -sign * plan.turn;
+  const middle: Vec3 = [wall + plan.x, FLOOR_Y, z - plan.back];
+  const { house } = planScaledCottage(plan, middle, [Math.sin(turn), 0, Math.cos(turn)]);
+  return { house: { ...house, look: { ...house.look, bulbs: false } }, middle, scale: plan.scale };
 }
 
 /**
