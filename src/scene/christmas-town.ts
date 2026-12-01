@@ -275,9 +275,10 @@ export const TOWN = {
    * of the glass, the distance of a post from the stage edge, its z as a part of the stage side,
    * the half side of the top of the glass, and the number of sides of the turned post. A post is
    * a black Victorian lamp post: a turned foot, a slim shaft, and a lantern head whose glass is
-   * narrow at its foot, under a roof with a finial.
+   * narrow at its foot, under a roof with a finial. `heap` holds the radius and the height of the
+   * low heap of snow around the foot of a post.
    */
-  lanterns: { height: 3.05, gap: 0.7, z: -0.04, glass: 0.21, sides: 8 },
+  lanterns: { height: 3.05, gap: 0.7, z: -0.04, glass: 0.21, sides: 8, heap: [0.34, 0.14] },
   /**
    * The young pines beside the cottages, with no lights: the lowest and the highest pine, the
    * number of sides of each tier, the share of the normal of the round tier in the light of each
@@ -1657,6 +1658,11 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const heroList = new Triangles();
   addGreatTree(heroList, treeBake, tree);
   addLanterns(heroList, world, posts);
+  // A low heap of snow lies around the foot of each lamp post of the square.
+  for (const [k, post] of posts.entries()) {
+    const [radius, top] = TOWN.lanterns.heap;
+    addMound(heroList, world, [post.x, FLOOR_Y, post.z], radius, top, 700 + k, TOWN_COLORS.snow);
+  }
   for (const pine of young) {
     addPine(heroList, world, pine, FLOOR_Y, TOWN_COLORS.pine);
   }
