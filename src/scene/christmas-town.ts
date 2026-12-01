@@ -1418,8 +1418,8 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
   // Snow lies on the top of the crown and in lumps on the brim.
   addCap(list, bake, [x, y + 2.04 * k, z], [0.23 * k, 0.23 * k], 0.11 * k, 0, 61, snow, 2.4);
   const lumpRandom = randomOf(Math.round(x * 13 + z * 7 + 3));
-  for (let n = 0; n < 9; n++) {
-    if (lumpRandom() < 0.3) {
+  for (let n = 0; n < 7; n++) {
+    if (lumpRandom() < 0.35) {
       continue;
     }
     const a = ((n + 0.3 * lumpRandom()) / 9) * Math.PI * 2;
