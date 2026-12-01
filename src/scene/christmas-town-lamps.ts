@@ -32,10 +32,10 @@ export const LAMP_LOOK = {
   /** The tilt of the normal of the stones and of the snow, as a factor of the slope of the height. */
   tilt: 1,
   /**
-   * The sheen of the sky on snow at a flat view angle, as a linear color. It is the pale violet
+   * The sheen of the sky on snow at a flat view angle, as a linear color. It is the cold blue
    * of the sky near the horizon, and its factor is the share of the snow.
    */
-  sheen: [0.1, 0.095, 0.2],
+  sheen: [0.055, 0.088, 0.15],
 } as const satisfies { share: number; gloss: number; power: number; tilt: number; sheen: Rgb };
 
 /** The uniforms of the lamp layer. The shaders of the town share them. */

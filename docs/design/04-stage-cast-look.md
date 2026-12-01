@@ -1608,7 +1608,8 @@ stay intact.
     lantern hangs beside most doors. The small windows have glazing bars, and some have shutters,
     flower boxes under snow, or wreaths. The lit windows have curtains, advent candle arches, and
     paper stars. Each gable has a window or a round window, and some gables of boards have a small
-    lit heart near the top. Soft drifts of snow lie along the foot of the walls.
+    lit heart near the top. Soft drifts of snow lie along the foot of the walls. They are round, with
+    round normals and the snow grain, so they show no flat faces.
   - **Church.** The tower of the church has plaster with corner stones, a lit clock on each side,
     paired pointed openings in its belfry, and a copper spire. A pointed portal with two iron
     lanterns opens to the town. The nave has buttresses, pointed lit windows, and a stepped
@@ -1690,8 +1691,9 @@ stay intact.
     The shader reads the distance from the nearest path from a small texture of half floats
     (`troddenMap()`), and it mixes the four texels itself. The filter of a GPU, and a distance
     in 8 bits, gave rings in the light of the snow. Trodden snow also lies on a street on a
-    hill, because bare stones there were a dark streak on the snow. A few crystals glitter near
-    the camera.
+    hill, because bare stones there were a dark streak on the snow. Ice crystals glitter near the
+    camera, and they twinkle with no move of the camera (`snowGlints()` of
+    `scene/christmas-town-grain.ts`). Near a lamp or a window, they are warmer, more, and faster.
   - **Snowfall.** A field of GPU points draws the falling snow (`SNOW_VERTEX`, `SNOW_COUNTS`,
     `TOWN.snow` of `scene/christmas-town.ts`). The flakes are few, large, soft, and slow, because
     a dense fall of small flakes put bright points over all of the frame. A far flake of less
@@ -1749,9 +1751,11 @@ stay intact.
     dust of snow on the paving, show each lamp as a soft warm streak. The lobe of a streak has a
     low power, and it fades with the size of the stones on the screen, so that the cobbles do not
     sparkle. A strong streak made the paving look like metal mesh. Snow on the ground and on the
-    roofs takes a pale violet sheen of the sky at a flat view angle (`LAMP_LOOK.sheen`), as a
-    real snow face reflects the sky. The sheen fades with the distance. The low tier turns the
+    roofs takes a cold blue sheen of the sky at a flat view angle (`LAMP_LOOK.sheen`), as a
+    real snow face reflects the sky. A violet sheen made the low banks pale and violet. The sheen fades with the distance. The low tier turns the
     lamp part off (`setChristmasTownTier()`), and keeps the sheen.
+    The ground snow also scatters light inside: thin snow and snow in shade glow a soft cyan
+    blue, and snow in a lamp pool glows warm where the lamp lights it.
   - **Snow grain** (`GRAIN` of `scene/christmas-town-grain.ts`). A small texture of the slope and
     the height of soft lumps tiles over the snow at two sizes, and the second size is turned, so
     that no repeat shows. The code makes the texture at the build of the town

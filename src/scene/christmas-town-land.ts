@@ -10,7 +10,7 @@ import {
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { GRAIN, GRAIN_GLSL } from './christmas-town-grain.ts';
+import { GLINT_GLSL, GRAIN, GRAIN_GLSL } from './christmas-town-grain.ts';
 import { LAMP_GLSL, LAMP_LOOK } from './christmas-town-lamps.ts';
 import { SURFACES, lightAt, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
@@ -713,7 +713,7 @@ export const GROUND = {
   /** The depth of the trodden snow on a street on a hill. */
   packed: 0.05,
   /** How much a slope of the height changes the light, as a factor of the slope. */
-  form: 2,
+  form: 2.6,
 } as const;
 
 // The ground of the town, as in `town-target.webp`: warm brown cobblestones in rows with a half
@@ -728,7 +728,6 @@ export const GROUND = {
 // not shimmer. The snow glitters: a few cells of a fine grid hold a crystal, which flashes when
 // the view meets its facet.
 export const GROUND_FRAGMENT = /* glsl */ `
-uniform float uTime;
 uniform float uHalf;
 uniform float uFloor;
 uniform vec3 uMoon;
@@ -741,6 +740,7 @@ ${PAVING_GLSL}
 ${SNOW_GLSL}
 ${LAMP_GLSL}
 ${GRAIN_GLSL}
+${GLINT_GLSL}
 // The distance from the side of the nearest trodden path: the four texels around the place, mixed.
 float pathDistance(vec2 p) {
   ivec2 last = textureSize(uPaths, 0) - 1;
@@ -824,7 +824,7 @@ void main() {
   float over = depth - crown;
   float cover = smoothstep(-0.002 - 0.02 * (1.0 - fine), 0.008 + 0.02 * (1.0 - fine), over);
   float thick = smoothstep(0.0, 0.05, over);
-  vec3 snow = mix(vec3(0.5, 0.48, 0.52), vec3(0.7, 0.72, 0.82), thick);
+  vec3 snow = mix(vec3(0.5, 0.49, 0.54), vec3(0.67, 0.72, 0.85), thick);
   snow *= 1.0 - 0.1 * max(packed, trod * sheet) - 0.1 * print;
   vec3 base = mix(stones, snow, cover * (0.5 + 0.5 * thick));
 
@@ -855,6 +855,12 @@ void main() {
   light *= mix(vec3(1.0), vec3(0.8, 0.9, 1.3), clamp(1.6 * (1.0 - form), 0.0, 1.0));
   light *= mix(vec3(1.0), vec3(1.08, 1.0, 0.9), clamp(2.0 * (form - 1.0), 0.0, 1.0));
   vec3 color = light * base;
+  // The snow scatters light inside: thin and shaded snow glows a soft cyan blue, and snow in the
+  // light of a lamp glows warm at its lit side.
+  float shaded = clamp((1.0 - form) * 2.5, 0.0, 1.0);
+  float scatter = snowShare * (0.3 + 0.7 * shaded + 0.5 * (1.0 - thick)) * (1.0 - lamps.w);
+  color += scatter * vec3(0.005, 0.024, 0.04) * grainFade;
+  color += snowShare * lamps.w * (1.0 - shaded) * vec3(0.03, 0.014, 0.004);
 
   // The normal of the stones and of the snow, from the slope of the height.
   vec3 view = normalize(cameraPosition - vWorld);
@@ -865,17 +871,8 @@ void main() {
   // The snow takes a pale sheen of the sky at a flat view angle.
   color += uSheen * skySheen(tilt, view) * cover * (0.5 + 0.5 * thick) * (1.0 - smoothstep(60.0, 160.0, reach));
 
-  vec2 grid = p * 16.0;
-  vec2 cell = floor(grid);
-  float seed = snowHash(cell);
-  if (seed > 0.955 && near > 0.0 && cover * thick > 0.5) {
-    vec2 spot = cell + 0.5 + (vec2(snowHash(cell + 2.0), snowHash(cell + 5.0)) - 0.5) * 0.6;
-    float dot1 = smoothstep(0.14, 0.0, length(grid - spot));
-    vec3 facet = normalize(vec3(snowHash(cell + 7.0) - 0.5, 0.9, snowHash(cell + 9.0) - 0.5));
-    float flash = pow(max(0.0, sin(dot(view, facet) * 60.0 + seed * 400.0 + uTime * 0.6)), 24.0);
-    float lit = clamp(dot(vColor, vec3(0.3, 0.6, 0.1)) * 3.0, 0.0, 1.0);
-    color += vec3(1.7, 1.6, 1.5) * dot1 * flash * near * (0.25 + 0.75 * lit);
-  }
+  float lit = clamp(dot(vColor, vec3(0.3, 0.6, 0.1)) * 3.0, 0.0, 1.0);
+  color += snowGlints(p, view, lit, lamps.w, near) * step(0.5, cover * thick);
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
 }

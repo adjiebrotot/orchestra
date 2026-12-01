@@ -191,3 +191,47 @@ vec3 grainShade(vec3 world, vec3 normal, vec3 toLight) {
   return shade * (1.0 + ${glslFloat(GRAIN.tone)} * tone * fade);
 }
 `;
+
+/**
+ * The GLSL of the glints of the snow: tiny ice crystals that flash when the view meets their
+ * facets. Two grids of directions hold the crystals, a coarse one and a fine one. Near a lamp or a
+ * window the crystals are warm, they flash faster, and more of them show, so that the snow
+ * twinkles where the light falls on it, with no move of the camera. The glints fade with the
+ * distance, so that they do not shimmer far away. `snowGlints()` gives the color to add.
+ */
+export const GLINT_GLSL = /* glsl */ `
+uniform float uTime;
+
+float glintHash(vec2 i) {
+  i = mod(i, 289.0);
+  float a = mod((i.x * 34.0 + 1.0) * i.x, 289.0) + i.y;
+  return mod((a * 34.0 + 1.0) * a, 289.0) / 289.0;
+}
+
+// One grid of crystals on a plane: a share of its cells holds a crystal, with a facet of its own.
+vec3 glintLayer(vec2 p, vec3 view, float cells, float share, float size, float lamp, float lit) {
+  vec2 grid = p * cells;
+  vec2 cell = floor(grid);
+  float seed = glintHash(cell * 1.37 + cells);
+  if (seed < 1.0 - share * (1.0 + 2.0 * lamp)) {
+    return vec3(0.0);
+  }
+  vec2 spot = cell + 0.5 + (vec2(glintHash(cell + 2.0), glintHash(cell + 5.0)) - 0.5) * 0.6;
+  float dot1 = smoothstep(size, 0.0, length(grid - spot));
+  vec3 facet = normalize(vec3(glintHash(cell + 7.0) - 0.5, 0.9, glintHash(cell + 9.0) - 0.5));
+  float flash = pow(max(0.0, sin(dot(view, facet) * 60.0 + seed * 400.0 + uTime * (0.6 + 2.0 * lamp * (0.5 + seed)))), 24.0);
+  vec3 tint = mix(vec3(1.5, 1.55, 1.75), vec3(2.8, 1.9, 1.1), clamp(lamp * 1.5, 0.0, 1.0));
+  return tint * dot1 * flash * (0.25 + 0.75 * lit + 1.2 * lamp);
+}
+
+// The glints at a place of a flat plane, to add to the color. The light of the place is lit, from
+// 0 to 1, the share of the lamps in it is lamp, and near fades the glints with the distance.
+vec3 snowGlints(vec2 p, vec3 view, float lit, float lamp, float near) {
+  if (near <= 0.0) {
+    return vec3(0.0);
+  }
+  vec3 sum = glintLayer(p, view, 16.0, 0.045, 0.14, lamp, lit);
+  sum += glintLayer(p + 3.7, view, 41.0, 0.035, 0.2, lamp, lit) * 0.6 * smoothstep(0.0, 1.0, near * near);
+  return sum * near;
+}
+`;

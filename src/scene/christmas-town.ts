@@ -25,7 +25,7 @@ import {
 } from './christmas-town-buildings.ts';
 import type { Church, Stall } from './christmas-town-buildings.ts';
 import { facadeOf, onFacade } from './christmas-town-facade.ts';
-import { GRAIN_GLSL, snowGrainTexture } from './christmas-town-grain.ts';
+import { GLINT_GLSL, GRAIN_GLSL, snowGrainTexture } from './christmas-town-grain.ts';
 import { LAMP_GLSL, lampUniforms } from './christmas-town-lamps.ts';
 import type { Box, Facade } from './christmas-town-facade.ts';
 import { HOUSES, addHouse, houseLights, planCottage } from './christmas-town-houses.ts';
@@ -827,6 +827,7 @@ void main() {
 const BUILDING_FRAGMENT = /* glsl */ `
 ${LAMP_GLSL}
 ${GRAIN_GLSL}
+${GLINT_GLSL}
 uniform float uFloor;
 varying vec3 vColor;
 varying vec3 vWorld;
@@ -854,6 +855,17 @@ vec4 bond(vec2 p, vec2 size) {
   vec2 f = vec2(fract(x), fract(p.y / size.y));
   vec2 e = min(f, 1.0 - f) * size;
   return vec4(min(e.x, e.y), floor(x), row, f.y);
+}
+
+// The glints of the snow of a roof, a ledge, or a heap: only a face that points up shows them.
+vec3 roofGlints(vec3 normal, vec3 view, float cover) {
+  float up = smoothstep(0.55, 0.85, normal.y);
+  float near = 1.0 - smoothstep(8.0, 24.0, length(cameraPosition - vWorld));
+  if (up * cover * near <= 0.0) {
+    return vec3(0.0);
+  }
+  float lit = clamp(dot(vColor, vec3(0.3, 0.6, 0.1)) * 3.0, 0.0, 1.0);
+  return snowGlints(vWorld.xz, view, lit, lampLight(vWorld).w, near) * up * cover;
 }
 
 void main() {
@@ -933,6 +945,7 @@ void main() {
       vec3 facing = dot(normal, view) < 0.0 ? -normal : normal;
       color *= mix(vec3(1.0), grainShade(vWorld, facing, reliefLight(vWorld)), cover);
       color += uSheen * skySheen(facing, view) * cover;
+      color += roofGlints(facing, view, cover);
       if (!gl_FrontFacing) {
         color = vColor * vec3(0.05, 0.03, 0.02);
       }
@@ -940,6 +953,7 @@ void main() {
       vec3 view = normalize(cameraPosition - vWorld);
       color *= grainShade(vWorld, normal, reliefLight(vWorld));
       color += uSheen * skySheen(normalize(mix(normal, vec3(0.0, 1.0, 0.0), 0.6)), view);
+      color += roofGlints(normal, view, 1.0);
     }
   }
   gl_FragColor = vec4(color, 1.0);
@@ -983,6 +997,7 @@ void main() {
 const NEAR_FRAGMENT = /* glsl */ `
 ${LAMP_GLSL}
 ${GRAIN_GLSL}
+${GLINT_GLSL}
 varying vec3 vColor;
 varying vec3 vWorld;
 varying float vSurface;
@@ -995,6 +1010,10 @@ void main() {
     vec3 view = normalize(cameraPosition - vWorld);
     color *= grainShade(vWorld, normal, reliefLight(vWorld));
     color += uSheen * skySheen(normalize(mix(normal, vec3(0.0, 1.0, 0.0), 0.6)), view);
+    float up = smoothstep(0.55, 0.85, normal.y);
+    float near = 1.0 - smoothstep(8.0, 24.0, length(cameraPosition - vWorld));
+    float lit = clamp(dot(vColor, vec3(0.3, 0.6, 0.1)) * 3.0, 0.0, 1.0);
+    color += snowGlints(vWorld.xz, view, lit, lampLight(vWorld).w, near) * up;
   }
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
