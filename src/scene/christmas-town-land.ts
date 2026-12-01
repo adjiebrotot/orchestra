@@ -4,6 +4,7 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { SURFACES, lightAt, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
+import { SNOW_GLSL, glslFloat } from './christmas-town-snow.ts';
 import { PAVING_GLSL } from './christmas-town-streets.ts';
 
 /**
@@ -489,15 +490,40 @@ export function addFarCottage(
   return at(cu, top, 0);
 }
 
+/**
+ * The sizes of the surface of the ground, which {@link GROUND_FRAGMENT} draws. The values are in
+ * meters, unless a comment says more.
+ */
+export const GROUND = {
+  /** The width and the depth of a cobblestone with its joint. */
+  cobble: [0.27, 0.18],
+  /** The height of the round top of a cobblestone above its joint. */
+  crown: 0.014,
+  /** The depth of the sheet of snow past the paving. */
+  sheet: 0.1,
+  /** The height of the wide drifts and of the small drifts of the sheet. */
+  drift: [0.08, 0.03],
+  /** The largest depth of the dust of snow on the paving near its edge. */
+  dust: 0.045,
+  /** The largest depth of the snow in the joints of the bare paving. */
+  joints: 0.007,
+  /** The depth of the trodden snow on a street on a hill. */
+  packed: 0.05,
+  /** How much a slope of the height changes the light, as a factor of the slope. */
+  form: 2.5,
+} as const;
+
 // The ground of the town, as in `town-target.webp`: warm brown cobblestones in rows with a half
-// offset on the paving (`paved()` of christmas-town-streets.ts): the square around the stage and
-// the streets that lead into it. The cobbles are bare where people walk. Patches of snow with
-// soft edges lie at the edge of the paving, and the snow is whole past it, behind the stage, and
-// on the hills. A patch of snow has a thickness: its edge toward the moon is light, and its other
-// edge puts the stones in shade. The snow lies in soft drifts, which are lighter on the side of
-// the moon. Far from the camera, the stones fade to their mean, so they do not shimmer. The snow
-// glitters: a few cells of a fine grid hold a crystal, which flashes when the view meets its
-// facet.
+// offset on the paving (`paved()` of christmas-town-streets.ts), and snow past its edge. One
+// height gives both: the round top of each stone, and the depth of the snow over the stones. The
+// snow covers a place where it is deeper than the stone is high, so thin snow fills the joints
+// first and the tops of the stones show through it. The snow is thin and gray on the paving near
+// its edge, it rises to a bank of cleared snow along the edge, and it lies in soft drifts past
+// the bank. The middle of a street, where people walk, is bare, dark, and damp. The slope of the
+// height sets the light of each place: a slope toward the stage or the moon is light, and the
+// other slope is in blue shade. Far from the camera, the stones fade to their mean, so they do
+// not shimmer. The snow glitters: a few cells of a fine grid hold a crystal, which flashes when
+// the view meets its facet.
 export const GROUND_FRAGMENT = /* glsl */ `
 uniform float uTime;
 uniform float uHalf;
@@ -506,86 +532,93 @@ uniform vec3 uMoon;
 varying vec3 vColor;
 varying vec3 vWorld;
 ${PAVING_GLSL}
-float hash(vec3 p) {
-  p = fract(p * 0.3183099 + 0.1);
-  p *= 17.0;
-  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-}
-
-float hash2(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-
-// The share of the snow at a place, from 0 on bare stones to 1 in a patch.
-float snowCover(vec2 p, float bias) {
-  float n = noise(p * 0.35) * 0.6 + noise(p * 1.3) * 0.34 + noise(p * 5.0) * 0.06;
-  return smoothstep(0.4, 0.64, n + bias);
-}
-
+${SNOW_GLSL}
 void main() {
   vec2 p = vWorld.xz;
-  vec2 size = vec2(0.24, 0.17);
+  float hill = vWorld.y - uFloor;
+  float reach = length(cameraPosition - vWorld);
+  float near = 1.0 - smoothstep(10.0, 34.0, reach);
+
+  // The cobbles: the round top of a stone is 1 on its flat middle and 0 in the joint.
+  vec2 size = vec2(${glslFloat(GROUND.cobble[0])}, ${glslFloat(GROUND.cobble[1])});
   float row = floor(p.y / size.y);
   vec2 q = vec2(p.x / size.x + 0.5 * mod(row, 2.0), p.y / size.y);
   vec2 id = floor(q);
   vec2 f = fract(q) - 0.5;
-  vec2 e = abs(f) - vec2(0.33, 0.29);
-  float dist = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 0.1;
+  vec2 e = abs(f) - vec2(0.3, 0.27);
+  float dist = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - 0.13;
+  float fine = clamp(1.6 - (fwidth(p.x) / size.x + fwidth(p.y) / size.y) * 1.5, 0.0, 1.0);
+  float top = mix(0.55, 1.0 - smoothstep(-0.2, 0.07, dist), fine);
+
+  // The distance from the edge of the snow, and the middle of a street, where people walk.
+  float d = paved(p) + snowWander(p);
+  float crown = ${glslFloat(GROUND.crown)} * top * (1.0 - smoothstep(0.3, 0.9, d));
+  float walked = 1.0 - smoothstep(-2.6, -0.8, d + (snowNoise(p * 0.5 + 31.0) - 0.5) * 1.6);
+
+  // The depth of the snow. Past the edge: a sheet with drifts, and the bank of cleared snow.
+  float sheet = smoothstep(-0.2, 0.45, d);
+  float drift = ${glslFloat(GROUND.drift[0])} * (snowNoise(p * 0.22 + 3.0) - 0.5) + ${glslFloat(GROUND.drift[1])} * (snowNoise(p * 0.9 + 7.0) - 0.5);
+  float depth = sheet * (${glslFloat(GROUND.sheet)} + drift * smoothstep(0.4, 2.6, d)) + snowBank(p, d);
+  // On the paving: a dust of snow, which grows toward the edge and behind the stage, where few
+  // people walk, and a little snow in the joints.
+  float dust = smoothstep(-1.5, -0.15, d + (snowNoise(p * 0.8 + 40.0) - 0.5) * 1.0);
+  dust = max(dust, 0.75 * smoothstep(uHalf - 0.5, uHalf + 2.5, -p.y));
+  float thin = ${glslFloat(GROUND.dust)} * dust * (0.25 + 0.95 * snowNoise(p * 1.9 + 11.0));
+  thin += ${glslFloat(GROUND.joints)} * smoothstep(0.45, 0.85, snowNoise(p * 0.9 + 60.0)) * (1.0 - 0.85 * walked);
+  depth += thin * (1.0 - sheet);
+  // Trodden snow lies on a street on a hill, where few people walk: bare stones there were a
+  // dark streak on the hill.
+  float packed = smoothstep(0.15, 1.2, hill) * (1.0 - sheet);
+  depth = max(depth, ${glslFloat(GROUND.packed)} * packed);
+
+  // The stones: a warm brown with a tone for each stone, a few gray stones, and dark joints.
+  float tone = snowHash(id);
+  vec3 rock = mix(vec3(0.225, 0.14, 0.09), vec3(0.35, 0.225, 0.14), tone);
+  rock = mix(rock, vec3(0.27, 0.22, 0.19), 0.6 * step(0.82, snowHash(id + 57.0)));
+  rock *= (0.9 + 0.2 * snowNoise(p * 0.35 + 70.0)) * (0.86 + 0.2 * top);
   float aa = fwidth(dist) * 1.5 + 1e-4;
   float stone = 1.0 - smoothstep(-aa, aa, dist);
-  float fine = clamp(1.6 - fwidth(q.x) * 3.0, 0.0, 1.0);
-  float tone = hash2(id + vec2(row * 7.0, 3.0));
-  // The stones are a warm brown, with tones near each other and joints that are not dark, so that
-  // the ground is a calm surface at the distance of the default view.
-  vec3 rock = mix(vec3(0.25, 0.155, 0.1), vec3(0.36, 0.23, 0.145), tone) * (0.94 + 0.12 * hash2(id * 1.7 + 11.0));
-  // A stone is lighter in its middle, as its round top catches the light.
-  rock *= 0.92 + 0.14 * (1.0 - smoothstep(0.0, 0.45, length(f)));
-  vec3 gap = vec3(0.17, 0.115, 0.085);
-  vec3 stones = mix(vec3(0.28, 0.18, 0.115), mix(gap, rock, stone), fine);
-  // The cobbles are bare on the paving. The snow starts in patches a little inside its edge, and
-  // it is whole a little past the edge.
-  // The edge wanders by about half a meter, as the edge of a street that people cleared with
-  // shovels. A straight edge made a street look like a carpet on the snow.
-  float pave = paved(p) + (noise(p * 0.23 + 9.0) - 0.5) * 1.2 + (noise(p * 0.7 + 4.0) - 0.5) * 0.4;
-  float bias = -0.36 + 1.15 * smoothstep(-0.7, 1.3, pave);
-  // The snow is whole behind the stage, where the great tree stands, and on the hills beside a
-  // street.
-  bias += 0.5 * smoothstep(uHalf - 0.5, uHalf + 2.5, -p.y) * smoothstep(-1.5, 0.0, pave);
-  bias += 2.0 * smoothstep(0.0, 0.25, vWorld.y - uFloor) * smoothstep(-0.3, 1.0, pave);
-  float cover = snowCover(p, bias);
-  vec2 toMoon = normalize(uMoon.xz);
-  float near = 1.0 - smoothstep(10.0, 34.0, length(cameraPosition - vWorld));
-  // The edge of a patch: above 0 where the snow lies between this place and the moon.
-  float edge = (snowCover(p + toMoon * 0.09, bias) - cover) * (0.3 + 0.7 * near);
-  // The drifts: the height of the snow rises and falls, and a slope toward the moon is lighter.
-  vec2 d = p * 0.3 + 3.0;
-  float slope = noise(d + toMoon * 0.15) - noise(d) + 0.2 * (noise(d * 4.1 + toMoon * 0.3) - noise(d * 4.1));
-  float drift = clamp(1.0 + 1.5 * slope, 0.9, 1.12);
-  vec3 snow = vec3(0.7, 0.72, 0.82) * mix(1.0, drift, cover) * (1.0 + 0.3 * clamp(edge * -1.0, 0.0, 1.0));
-  // A dust of snow stays in the joints, and on the stones near a patch. Trodden snow lies on a
-  // street on a hill, where few people walk: bare stones there were a dark streak on the hill.
-  float trodden = 0.45 * smoothstep(0.2, 1.5, vWorld.y - uFloor);
-  stones = mix(stones, snow * 0.8, (1.0 - stone) * 0.18 * fine + cover * 0.25 + trodden);
-  stones *= 1.0 - 0.25 * clamp(edge, 0.0, 1.0);
-  vec3 color = vColor * mix(stones, snow, cover * cover * (3.0 - 2.0 * cover));
-  vec3 grid = vWorld * vec3(14.0, 4.0, 14.0);
-  vec3 cell = floor(grid);
-  float seed = hash(cell);
-  if (seed > 0.965 && near > 0.0 && cover > 0.5) {
-    vec3 spot = cell + 0.5 + (vec3(hash(cell + 2.3), 0.0, hash(cell + 4.1)) - 0.5) * 0.7;
-    vec2 off = (grid - spot).xz;
-    float dot1 = smoothstep(0.12, 0.0, length(off));
+  vec3 stones = mix(vec3(0.26, 0.165, 0.105), mix(vec3(0.15, 0.1, 0.072), rock, stone), fine);
+  // Damp stones are darker, with a little sheen on their tops.
+  float damp = max(walked, dust * 0.6);
+  stones *= 1.0 - 0.2 * damp;
+  stones += 0.035 * damp * top * fine;
+
+  // The snow covers a place where it is deeper than the stone is high. Thin snow is gray slush,
+  // and the stones show through it.
+  float over = depth - crown;
+  float cover = smoothstep(-0.002 - 0.02 * (1.0 - fine), 0.008 + 0.02 * (1.0 - fine), over);
+  float thick = smoothstep(0.0, 0.05, over);
+  vec3 snow = mix(vec3(0.5, 0.48, 0.52), vec3(0.7, 0.72, 0.82), thick);
+  snow *= 1.0 - 0.1 * packed;
+  vec3 base = mix(stones, snow, cover * (0.5 + 0.5 * thick));
+
+  // The slope of the height, from its change over the pixels around this place.
+  float height = max(depth, crown * fine);
+  vec2 px = dFdx(p);
+  vec2 py = dFdy(p);
+  float hx = dFdx(height);
+  float hy = dFdy(height);
+  float det = px.x * py.y - px.y * py.x;
+  vec2 slope = vec2(hx * py.y - hy * px.y, hy * px.x - hx * py.x) / (abs(det) > 1e-9 ? det : 1e-9);
+  slope *= min(1.0, 1.2 / max(length(slope), 1e-4)) * (1.0 - smoothstep(45.0, 90.0, reach));
+  // The warm light comes from the stage, and the cool light from the moon.
+  float warmth = clamp(2.2 * (vColor.r - vColor.b) / max(vColor.r + vColor.b, 1e-4), 0.0, 1.0);
+  vec2 toLight = normalize(mix(normalize(uMoon.xz), -p / max(length(p), 1e-3), warmth) + 1e-4);
+  float form = clamp(1.0 - ${glslFloat(GROUND.form)} * dot(slope, toLight), 0.55, 1.5);
+  vec3 light = vColor * form;
+  light *= mix(vec3(1.0), vec3(0.8, 0.9, 1.3), clamp(1.6 * (1.0 - form), 0.0, 1.0));
+  light *= mix(vec3(1.0), vec3(1.08, 1.0, 0.9), clamp(2.0 * (form - 1.0), 0.0, 1.0));
+  vec3 color = light * base;
+
+  vec2 grid = p * 16.0;
+  vec2 cell = floor(grid);
+  float seed = snowHash(cell);
+  if (seed > 0.955 && near > 0.0 && cover * thick > 0.5) {
+    vec2 spot = cell + 0.5 + (vec2(snowHash(cell + 2.0), snowHash(cell + 5.0)) - 0.5) * 0.6;
+    float dot1 = smoothstep(0.14, 0.0, length(grid - spot));
     vec3 view = normalize(cameraPosition - vWorld);
-    vec3 facet = normalize(vec3(hash(cell + 7.0) - 0.5, 0.9, hash(cell + 9.0) - 0.5));
+    vec3 facet = normalize(vec3(snowHash(cell + 7.0) - 0.5, 0.9, snowHash(cell + 9.0) - 0.5));
     float flash = pow(max(0.0, sin(dot(view, facet) * 60.0 + seed * 400.0 + uTime * 0.6)), 24.0);
     float lit = clamp(dot(vColor, vec3(0.3, 0.6, 0.1)) * 3.0, 0.0, 1.0);
     color += vec3(1.7, 1.6, 1.5) * dot1 * flash * near * (0.25 + 0.75 * lit);
