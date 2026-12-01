@@ -1657,7 +1657,8 @@ stay intact.
     default view. Dark stones with dark joints were a busy grid in front of the stage. The
     cobbles are bare on the paving (`paved()` of `PAVING_GLSL`), where people walk. The snow
     starts in patches at the edge of the paving, and the edge wanders, because a street with
-    straight edges looked like a carpet on the snow.
+    straight edges looked like a carpet on the snow. Trodden snow lies on a street on a hill,
+    because bare stones there were a dark streak on the snow.
     The snow is whole past the paving, behind the stage, at the front corners of the square, and
     on the hills. A patch of snow has a thickness: its edge
     toward the moon is light, and its other edge puts the stones in shade. The snow lies in soft
