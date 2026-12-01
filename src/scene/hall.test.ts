@@ -1,14 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
 import type { Vec3 } from '../models/tuples.ts';
-import { AdditiveBlending, Mesh, Points, ShaderMaterial, Vector3 } from 'three';
+import { AdditiveBlending, Mesh, Points, ShaderMaterial } from 'three';
 
 import {
   HALL,
   HALL_FLOOR,
   buildHall,
   createHall,
-  hallCutaway,
+  hallBay,
   hallUnit,
   setHallCamera,
 } from './hall.ts';
@@ -119,19 +119,17 @@ describe('buildHall (design 4.5, hall)', () => {
     expect(floor.material.fragmentShader).toContain('pow(max(h.y, 0.0), uShine)');
   });
 
-  it('gives the glows the cutaway of the camera and the size of the drawing buffer', () => {
+  it('gives the glows the size of the drawing buffer', () => {
     const group = createHall(side);
-    const radius = HALL.wallRadius * unit;
-    setHallCamera(group, side, new Vector3(0, 2, centerZ + 1.01 * radius), 1800);
+    setHallCamera(group, 1800);
     const glows = group.children.find((child) => child instanceof Points);
     if (!(glows instanceof Points) || !(glows.material instanceof ShaderMaterial)) {
       throw new Error('The hall has no lamp glows.');
     }
-    expect(glows.material.uniforms['uCutaway']?.value).toBeCloseTo(Math.cos(HALL.cutawayAngle), 12);
     expect(glows.material.uniforms['uPixels']?.value).toBe(1800);
   });
 
-  it('gives the two triangles of each quad one anchor, so the cutaway keeps or drops both', () => {
+  it('gives the two triangles of each quad one anchor, so the see-through bay holds both', () => {
     const anchors = hall.shell.anchors;
     expect(anchors).toHaveLength((hall.shell.positions.length / 3) * 2);
     // The shell is a list of quads: six vertices each. The pipes are in the last part of the list.
@@ -157,45 +155,21 @@ describe('buildHall (design 4.5, hall)', () => {
   });
 });
 
-describe('hallCutaway (design 4.5, hall)', () => {
-  const side = 11.19;
-  const unit = hallUnit(side);
-  const radius = HALL.wallRadius * unit;
+describe('hallBay (design 4.5, hall)', () => {
+  const unit = hallUnit(11.19);
   const centerZ = HALL.centerZ * unit;
 
-  it('cuts nothing for a camera inside the ring, as in a close shot', () => {
-    expect(hallCutaway(side, [0, 2, centerZ + 0.5 * radius]).limit).toBe(2);
+  it('counts the bays from +z toward +x', () => {
+    expect(hallBay(unit, 0, centerZ + 5)).toBe(0);
+    expect(hallBay(unit, 5, centerZ)).toBe(HALL.segments / 4);
+    expect(hallBay(unit, 0, centerZ - 5)).toBe(HALL.segments / 2);
+    expect(hallBay(unit, -5, centerZ)).toBe((HALL.segments * 3) / 4);
   });
 
-  it('cuts the side of the camera for a camera outside the ring', () => {
-    const cut = hallCutaway(side, [0, 18, centerZ + 2 * radius]);
-    expect(cut.limit).toBeCloseTo(Math.cos(HALL.cutawayAngle), 12);
-    expect(cut.direction[0]).toBeCloseTo(0, 12);
-    expect(cut.direction[1]).toBeCloseTo(1, 12);
-  });
-
-  it('opens the cut step by step near the wall, so a move of the camera has no jump', () => {
-    const limits = [0.8, 0.88, 0.92, 0.96, 1.01].map(
-      (share) => hallCutaway(side, [share * radius, 2, centerZ]).limit,
+  it('gives each bay the id of its lamp and its quads', () => {
+    const lamps = buildHall(11.19).lampList.slice(0, HALL.segments);
+    expect(lamps.map((lamp) => hallBay(unit, lamp.center[0], lamp.center[2]))).toEqual(
+      Array.from({ length: HALL.segments }, (_, bay) => bay),
     );
-    expect(limits).toEqual(limits.toSorted((a, b) => b - a));
-    expect(limits[0]).toBe(2);
-    expect(limits.at(-1)).toBeCloseTo(Math.cos(HALL.cutawayAngle), 12);
-  });
-
-  it('keeps the cutaway in the depth pass of the post effects (review of step 8, U2)', () => {
-    const cutaway = createHall(side).children.flatMap((child) =>
-      child instanceof Mesh &&
-      child.material instanceof ShaderMaterial &&
-      child.material.uniforms['uCutaway']
-        ? [child.material]
-        : [],
-    );
-    // The shell, the lamps, and the window shafts.
-    expect(cutaway).toHaveLength(3);
-    // The override material of the depth pass has no cutaway, so it does not replace these.
-    for (const material of cutaway) {
-      expect(material.allowOverride).toBe(false);
-    }
   });
 });

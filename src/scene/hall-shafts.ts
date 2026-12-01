@@ -8,8 +8,10 @@ import {
   Vector2,
   Vector3,
 } from 'three';
+import type { DataTexture } from 'three';
 
 import type { Vec3 } from '../models/tuples.ts';
+import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-through.ts';
 
 /**
  * The cool shafts of light that fall through the tall windows of the hall (design 4.5, hall). Each
@@ -29,7 +31,7 @@ export const SHAFTS = {
   color: [0.07, 0.12, 0.2],
 } as const;
 
-/** The data of the shafts: the two ends of each ribbon, and its anchor for the cutaway. */
+/** The data of the shafts: the two ends of each ribbon. */
 interface ShaftData {
   /** The start and the end of each shaft. */
   readonly ends: readonly (readonly [Vec3, Vec3])[];
@@ -72,21 +74,17 @@ export function planShafts(
   return { ends };
 }
 
+// The light of a shaft fades with the opacity of its bay, so a shaft in front of a see-through bay
+// does not hide a player.
 const SHAFT_VERTEX = /* glsl */ `
+${SEE_VERTEX_HEAD}
 attribute vec3 other;
-attribute vec2 anchor;
 attribute vec2 ribbon;
-uniform vec2 uCenter;
-uniform vec2 uCameraDirection;
-uniform float uCutaway;
 uniform vec2 uWidth;
 varying vec2 vRibbon;
 void main() {
   vRibbon = ribbon;
-  if (dot(normalize(anchor - uCenter), uCameraDirection) > uCutaway) {
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-    return;
-  }
+  ${SEE_VERTEX_BODY}
   vec3 start = position;
   vec3 axis = other - start;
   vec3 point = start + axis * ribbon.y;
@@ -98,13 +96,14 @@ void main() {
 `;
 
 const SHAFT_FRAGMENT = /* glsl */ `
+${SEE_FRAGMENT_HEAD}
 uniform vec3 uColor;
 varying vec2 vRibbon;
 void main() {
   float edge = 1.0 - abs(vRibbon.x);
   float along = (1.0 - vRibbon.y) * smoothstep(0.0, 0.08, vRibbon.y);
   float light = edge * edge * along;
-  gl_FragColor = vec4(uColor * light, 1.0);
+  gl_FragColor = vec4(uColor * light * vSee, 1.0);
   #include <colorspace_fragment>
 }
 `;
@@ -114,22 +113,20 @@ void main() {
  *
  * @param data The shafts.
  * @param unit The hall unit.
- * @param uniforms The uniforms of the cutaway of the hall.
+ * @param uSee The uniform of the opacities of the bays.
+ * @param bayOf Gives the bay of a point on the floor: its x and its z.
  * @returns The mesh.
  */
 export function createShafts(
   data: ShaftData,
   unit: number,
-  uniforms: {
-    uCenter: { value: Vector2 };
-    uCameraDirection: { value: Vector2 };
-    uCutaway: { value: number };
-  },
+  uSee: { value: DataTexture },
+  bayOf: (x: number, z: number) => number,
 ): Mesh {
   const count = data.ends.length;
   const positions = new Float32Array(count * 4 * 3);
   const others = new Float32Array(count * 4 * 3);
-  const anchors = new Float32Array(count * 4 * 2);
+  const bays = new Float32Array(count * 4);
   const ribbons = new Float32Array(count * 4 * 2);
   const index: number[] = [];
   for (const [n, [start, end]] of data.ends.entries()) {
@@ -137,7 +134,7 @@ export function createShafts(
       const v = n * 4 + k;
       positions.set(start, v * 3);
       others.set(end, v * 3);
-      anchors.set([start[0], start[2]], v * 2);
+      bays[v] = bayOf(start[0], start[2]);
       // Corners: (-1, 0), (1, 0), (1, 1), (-1, 1).
       ribbons.set([k === 0 || k === 3 ? -1 : 1, k < 2 ? 0 : 1], v * 2);
     }
@@ -147,14 +144,14 @@ export function createShafts(
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(positions, 3));
   geometry.setAttribute('other', new BufferAttribute(others, 3));
-  geometry.setAttribute('anchor', new BufferAttribute(anchors, 2));
+  geometry.setAttribute('see', new BufferAttribute(bays, 1));
   geometry.setAttribute('ribbon', new BufferAttribute(ribbons, 2));
   geometry.setIndex(index);
   const material = new ShaderMaterial({
     vertexShader: SHAFT_VERTEX,
     fragmentShader: SHAFT_FRAGMENT,
     uniforms: {
-      ...uniforms,
+      uSee,
       uWidth: { value: new Vector2(SHAFTS.width[0] * unit, SHAFTS.width[1] * unit) },
       uColor: { value: new Vector3(...SHAFTS.color) },
     },

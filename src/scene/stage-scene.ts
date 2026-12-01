@@ -60,6 +60,7 @@ import {
 import type { Focus, FocusSpot, FocusView } from './focus.ts';
 import { createMaterials } from './geometry.ts';
 import { createHall, hallShell, setHallCamera } from './hall.ts';
+import { updateSeeThrough } from './see-through.ts';
 import type * as TownModule from './christmas-town.ts';
 import type * as IslandModule from './island.ts';
 import { DEFAULT_SCENE, venueLookOf } from './venue.ts';
@@ -300,6 +301,9 @@ const heroHead: HeadPoints = { eyeL: [0, 0, 0], eyeR: [0, 0, 0], head: [0, 0, 0]
 
 /** The place of the camera of a frame in Free mode, written before each read. */
 const freePlace: [number, number, number] = [0, 0, 0];
+
+/** The place of the camera for the see-through objects of the venue, written before each read. */
+const seeCamera: [number, number, number] = [0, 0, 0];
 
 /** The point that the camera of a frame looks at, written before each read. */
 const aimPoint = new Vector3();
@@ -1019,7 +1023,7 @@ export class StageScene {
   ): Steps<LayoutCapture> {
     scene.environment = this.#environments.get(venue)?.texture ?? null;
     scene.environmentIntensity = ENVIRONMENT.intensity;
-    this.#updateVenue(venue, hall, stageSide, new Vector3(...options.position), CAPTURE.size, 0);
+    this.#updateVenue(venue, hall, new Vector3(...options.position), CAPTURE.size, 0);
     const target = yield* captureEnvironmentSteps(this.#renderer, this.#pmrem, scene, options);
     pending?.targets.push(target);
     scene.environment = target.texture;
@@ -1068,25 +1072,28 @@ export class StageScene {
    *
    * @param venue The venue identifier.
    * @param hall The hall or venue group.
-   * @param stageSide The stage side `S`, in meters.
    * @param camera The camera position.
    * @param pixels The drawing buffer height, in pixels.
    * @param timeSec The effect time, in seconds.
+   * @param spots The players for the see-through objects, or `null` to leave them as they are.
    */
   #updateVenue(
     venue: SceneId,
     hall: Group,
-    stageSide: number,
     camera: Vector3,
     pixels: number,
     timeSec: number,
+    spots: readonly FocusSpot[] | null = null,
   ): void {
+    if (spots) {
+      updateSeeThrough(hall, camera.toArray(seeCamera), spots, performance.now() / 1000);
+    }
     if (venue === 'christmas-town') {
       this.#town?.setChristmasTownFrame(hall, camera, pixels, timeSec);
     } else if (venue === 'sunny-island') {
       this.#island?.setSunnyIslandFrame(hall, camera, timeSec);
     } else {
-      setHallCamera(hall, stageSide, camera, pixels);
+      setHallCamera(hall, pixels);
     }
   }
 
@@ -1460,10 +1467,10 @@ export class StageScene {
     this.#updateVenue(
       view.venue,
       view.hall,
-      view.stageSide,
       camera.position,
       this.#beamDepth.size[1],
       timeSec,
+      view.spots,
     );
     if (!depthPass) {
       this.#holdPose(view, poser, shot);

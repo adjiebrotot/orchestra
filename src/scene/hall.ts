@@ -11,6 +11,7 @@ import {
   Vector2,
   Vector3,
 } from 'three';
+import type { DataTexture } from 'three';
 
 import type { Vec3 } from '../models/tuples.ts';
 import { srgb } from '../models/mesh.ts';
@@ -18,12 +19,19 @@ import type { Rgb } from '../models/mesh.ts';
 import { rimLightPlace } from '../models/beam.ts';
 import { STAGE_THICKNESS } from '../models/stage.ts';
 import { RIM_LIGHT } from './lights.ts';
-import { smoothstep } from '../math.ts';
 import { TriangleList, addQuad } from './hall-mesh.ts';
 import { ORGAN, addOrgan } from './hall-organ.ts';
 import { createShafts, planShafts } from './hall-shafts.ts';
 import type { HallMesh } from './hall-mesh.ts';
 import { HALL_KIND, SHELL_FRAGMENT, SHELL_VERTEX } from './hall-shader.ts';
+import {
+  SEE_FRAGMENT_HEAD,
+  SEE_KEY,
+  SEE_VERTEX_BODY,
+  SEE_VERTEX_HEAD,
+  SeeThrough,
+  seeParts,
+} from './see-through.ts';
 
 /**
  * The concert hall around the stage (design 4.5, hall). The values are parts of the hall unit
@@ -82,11 +90,11 @@ export const HALL = {
    */
   glow: { rail: 0.45, wall: 0.7 },
   /**
-   * The cutaway: a camera outside the ring sees no part of the hall within this angle of its own
-   * direction from the ring center, so that the near balconies do not stand in front of the
-   * stage. The side lamps stay, as at the edges of `mockup.png`.
+   * The size of a cell of the solid parts of a bay for the see-through test, in meters. A bay
+   * becomes see-through only where a seat row, a tread, a balcony, or an organ pipe of the bay
+   * hides a player ({@link SeeThrough}).
    */
-  cutawayAngle: (75 * Math.PI) / 180,
+  seeCell: 0.5,
 } as const;
 
 /** The colors of the hall, as sRGB (design 4.5, scene colors). */
@@ -462,48 +470,52 @@ void main() {
 }
 `;
 
-// The cutaway drops each cut part in the vertex shader: its three corners leave the view, so the
-// GPU drops the triangle. A discard in the fragment shader cost the hidden surface removal of the
-// tile GPUs of Apple.
-const LAMP_VERTEX = /* glsl */ `
+// A lamp hangs on the inner face of its rail, so a camera outside the ring on the side of the lamp
+// does not see it, as the culled face of the rail. The view fades in over two meters. A see-through
+// lamp also takes the opacity of its bay. The multisample target turns the alpha into a cover of
+// the samples, so a lamp needs no discard, which cost the hidden surface removal of the tile GPUs
+// of Apple.
+const LAMP_VIEW = /* glsl */ `
 attribute vec2 anchor;
 uniform vec2 uCenter;
-uniform vec2 uCameraDirection;
-uniform float uCutaway;
+float lampView() {
+  vec2 radial = anchor - uCenter;
+  float radius = length(radial);
+  return 1.0 - smoothstep(-1.0, 1.0, dot(cameraPosition.xz - uCenter, radial / radius) - radius);
+}
+`;
+
+const LAMP_VERTEX = /* glsl */ `
+${SEE_VERTEX_HEAD}
+${LAMP_VIEW}
 varying vec3 vColor;
 void main() {
   vColor = color;
-  if (dot(normalize(anchor - uCenter), uCameraDirection) > uCutaway) {
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-    return;
-  }
+  ${SEE_VERTEX_BODY}
+  vSee *= lampView();
   gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
 }
 `;
 
 const LAMP_FRAGMENT = /* glsl */ `
+${SEE_FRAGMENT_HEAD}
 varying vec3 vColor;
 void main() {
-  gl_FragColor = vec4(vColor, 1.0);
+  gl_FragColor = vec4(vColor * vSee * vSee, vSee);
   #include <colorspace_fragment>
 }
 `;
 
-// The glow of a lamp: a disc that faces the camera, with the cutaway of the hall. Its size is in
-// meters, so a near lamp is a large soft disc.
+// The glow of a lamp: a disc that faces the camera, with the opacity of its bay as its light. Its
+// size is in meters, so a near lamp is a large soft disc.
 const GLOW_VERTEX = /* glsl */ `
-attribute vec2 anchor;
+${SEE_VERTEX_HEAD}
+${LAMP_VIEW}
 attribute float glow;
-uniform vec2 uCenter;
-uniform vec2 uCameraDirection;
-uniform float uCutaway;
 uniform float uPixels;
 void main() {
-  if (dot(normalize(anchor - uCenter), uCameraDirection) > uCutaway) {
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-    gl_PointSize = 0.0;
-    return;
-  }
+  ${SEE_VERTEX_BODY}
+  vSee *= lampView();
   vec4 view = viewMatrix * modelMatrix * vec4(position, 1.0);
   gl_PointSize = clamp(2.0 * glow * projectionMatrix[1][1] * uPixels * 0.5 / -view.z, 1.0, 256.0);
   // The disc moves toward the camera by its radius along the view ray, so the wall behind the lamp
@@ -515,11 +527,12 @@ void main() {
 `;
 
 const GLOW_FRAGMENT = /* glsl */ `
+${SEE_FRAGMENT_HEAD}
 uniform vec3 uColor;
 void main() {
   float d = length(gl_PointCoord - 0.5) * 2.0;
   float light = exp(-6.0 * d * d) * (1.0 - smoothstep(0.8, 1.0, d));
-  gl_FragColor = vec4(uColor * light, 1.0);
+  gl_FragColor = vec4(uColor * light * vSee, 1.0);
   #include <colorspace_fragment>
 }
 `;
@@ -528,35 +541,43 @@ void main() {
 export const GLOW_LIGHT: Rgb = [0.45, 0.2, 0.075];
 
 /**
- * Creates the glows of the lamps: points that face the camera, with additive light and the
- * cutaway of the hall. They write no depth, so the depth passes of the beam and of the depth of
- * field hide them as light effects.
+ * Creates the glows of the lamps: points that face the camera, with additive light. They write
+ * no depth, so the depth passes of the beam and of the depth of field hide them as light effects.
  *
  * @param lamps The lamps.
  * @param unit The hall unit.
+ * @param uSee The uniform of the opacities of the bays.
+ * @param bayOf Gives the bay of a point on the floor: its x and its z.
  * @returns The points.
  */
-function createGlows(lamps: readonly HallLamp[], unit: number): Points {
+function createGlows(
+  lamps: readonly HallLamp[],
+  unit: number,
+  uSee: { value: DataTexture },
+  bayOf: (x: number, z: number) => number,
+): Points {
   const positions = new Float32Array(lamps.length * 3);
+  const bays = new Float32Array(lamps.length);
   const anchors = new Float32Array(lamps.length * 2);
   const glows = new Float32Array(lamps.length);
   for (const [i, lamp] of lamps.entries()) {
     positions.set(lamp.center, i * 3);
     anchors.set([lamp.center[0], lamp.center[2]], i * 2);
+    bays[i] = bayOf(lamp.center[0], lamp.center[2]);
     glows[i] = lamp.glow;
   }
 
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  geometry.setAttribute('see', new BufferAttribute(bays, 1));
   geometry.setAttribute('anchor', new BufferAttribute(anchors, 2));
   geometry.setAttribute('glow', new BufferAttribute(glows, 1));
   const material = new ShaderMaterial({
     vertexShader: GLOW_VERTEX,
     fragmentShader: GLOW_FRAGMENT,
     uniforms: {
+      uSee,
       uCenter: { value: new Vector2(0, HALL.centerZ * unit) },
-      uCameraDirection: { value: new Vector2(0, 1) },
-      uCutaway: { value: 2 },
       uPixels: { value: 900 },
       uColor: { value: new Vector3(...GLOW_LIGHT) },
     },
@@ -569,82 +590,58 @@ function createGlows(lamps: readonly HallLamp[], unit: number): Points {
   return points;
 }
 
-/** The cutaway of the hall for one camera. */
-interface HallCutaway {
-  /** The direction from the ring center to the camera on the floor: x and z, of length 1. */
-  readonly direction: readonly [number, number];
-  /**
-   * The cosine limit of the cut: a point whose direction from the ring center has a larger dot
-   * product with `direction` is cut. 2 cuts nothing.
-   */
-  readonly limit: number;
-}
-
 /**
- * Calculates the cutaway of the hall for a camera (design 4.5, hall). A camera outside the ring
- * sees no part of the hall within {@link HALL}.cutawayAngle of its own direction. Inside the
- * ring, as in a close shot, the camera sees the full hall. Between 0.85 and 1.0 of the radius,
- * the cut opens from the back of the camera, so that a move of the camera has no jump.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param camera The camera position.
- * @returns The cutaway.
- */
-export function hallCutaway(stageSide: number, camera: Vec3): HallCutaway {
-  const unit = hallUnit(stageSide);
-  const dx = camera[0];
-  const dz = camera[2] - HALL.centerZ * unit;
-  const distance = Math.hypot(dx, dz);
-  const radius = HALL.wallRadius * unit;
-  const open = smoothstep((distance / radius - 0.85) / 0.15);
-  // From 2 (no cut) down to the cosine of the cutaway angle.
-  const limit = 2 + (Math.cos(HALL.cutawayAngle) - 2) * open;
-  return { direction: distance > 0 ? [dx / distance, dz / distance] : [0, 1], limit };
-}
-
-/**
- * Creates the uniforms of the cutaway of the hall.
+ * Gives the bay of the hall that holds a point on the floor.
  *
  * @param unit The hall unit.
- * @returns The uniforms, new for each call.
+ * @param x The x of the point.
+ * @param z The z of the point.
+ * @returns The index of the bay, from 0 to {@link HALL}.segments - 1. The bays count from +z toward
+ *   +x, as `ring()` of {@link buildHall}.
  */
-function cutawayUniforms(unit: number) {
-  return {
-    uCenter: { value: new Vector2(0, HALL.centerZ * unit) },
-    uCameraDirection: { value: new Vector2(0, 1) },
-    uCutaway: { value: 2 },
-  };
+export function hallBay(unit: number, x: number, z: number): number {
+  const turn = Math.atan2(x, z - HALL.centerZ * unit) / (Math.PI * 2);
+  const bay = Math.floor((turn < 0 ? turn + 1 : turn) * HALL.segments);
+  return Math.min(HALL.segments - 1, Math.max(0, bay));
 }
 
 /**
- * Creates the material of the lamps: the baked colors, with the cutaway.
+ * Creates the material of the lamps: the baked colors, with the opacity of the bay.
  *
  * @param unit The hall unit.
+ * @param uSee The uniform of the opacities of the bays.
  * @returns The material. It takes no light.
  */
-function lampMaterial(unit: number): ShaderMaterial {
+function lampMaterial(unit: number, uSee: { value: DataTexture }): ShaderMaterial {
   const material = new ShaderMaterial({
     vertexShader: LAMP_VERTEX,
     fragmentShader: LAMP_FRAGMENT,
     vertexColors: true,
-    uniforms: cutawayUniforms(unit),
+    uniforms: { uSee, uCenter: { value: new Vector2(0, HALL.centerZ * unit) } },
   });
-  // The depth pass of the post effects keeps this material, so that it also drops the cut parts.
-  // The override material of the pass has no cutaway, and writes the depth of a cut balcony. The
-  // color that it writes into the depth target is not read.
+  // The depth pass of the post effects keeps this material, so that it also shows the opacity of
+  // the bay. The override material of the pass has no such opacity. The color that this material
+  // writes into the depth target is not read.
   material.allowOverride = false;
+  // The multisample target turns the opacity into the cover of the samples.
+  material.alphaToCoverage = true;
   return material;
 }
 
 /**
  * Creates the material of the shell: the panels, the seats, and the light of each pixel
- * ({@link SHELL_FRAGMENT}), with the cutaway.
+ * ({@link SHELL_FRAGMENT}), with the opacity of the bay.
  *
  * @param unit The hall unit.
  * @param rows The heights of the three rows of lamps.
+ * @param uSee The uniform of the opacities of the bays.
  * @returns The material. It takes no light of the scene.
  */
-function shellMaterial(unit: number, rows: readonly [number, number, number]): ShaderMaterial {
+function shellMaterial(
+  unit: number,
+  rows: readonly [number, number, number],
+  uSee: { value: DataTexture },
+): ShaderMaterial {
   const light = HALL_LIGHT;
   const floorY = -STAGE_THICKNESS;
   const rail = (tier: number): number => floorY + (HALL.tiers[tier]?.height ?? 0) * unit;
@@ -656,7 +653,7 @@ function shellMaterial(unit: number, rows: readonly [number, number, number]): S
     fragmentShader: SHELL_FRAGMENT,
     vertexColors: true,
     uniforms: {
-      ...cutawayUniforms(unit),
+      uSee,
       uRing: { value: new Vector2(0, HALL.centerZ * unit) },
       uUnit: { value: unit },
       uFloorY: { value: floorY },
@@ -688,38 +685,24 @@ function shellMaterial(unit: number, rows: readonly [number, number, number]): S
     },
   });
   material.allowOverride = false;
+  material.alphaToCoverage = true;
   return material;
 }
 
 /**
- * Sets the cutaway of the hall for the camera of a frame (design 4.5, hall).
+ * Sets the size of the lamp glows for the drawing buffer of a frame (design 4.5, hall). The
+ * opacity of each bay follows the camera in {@link SeeThrough}.
  *
  * @param hall The group of {@link createHall}.
- * @param stageSide The stage side `S`, in meters.
- * @param camera The camera position.
  * @param pixels The height of the drawing buffer, in pixels, for the size of the lamp glows.
  */
-export function setHallCamera(
-  hall: Group,
-  stageSide: number,
-  camera: Vector3,
-  pixels: number,
-): void {
-  const { direction, limit } = hallCutaway(stageSide, [camera.x, camera.y, camera.z]);
+export function setHallCamera(hall: Group, pixels: number): void {
   for (const child of hall.children) {
     if (
       (child instanceof Mesh || child instanceof Points) &&
       child.material instanceof ShaderMaterial
     ) {
       const uniforms = child.material.uniforms;
-      const value = uniforms['uCameraDirection']?.value;
-      if (value instanceof Vector2) {
-        value.set(...direction);
-      }
-      const cutaway = uniforms['uCutaway'];
-      if (cutaway) {
-        cutaway.value = limit;
-      }
       const height = uniforms['uPixels'];
       if (height) {
         height.value = pixels;
@@ -732,15 +715,17 @@ export function setHallCamera(
  * Makes a geometry of a hall mesh.
  *
  * @param mesh The positions and the colors.
+ * @param bays The bay of each corner.
  * @returns The geometry.
  */
-function hallGeometry(mesh: HallMesh): BufferGeometry {
+function hallGeometry(mesh: HallMesh, bays: Float32Array): BufferGeometry {
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(mesh.positions, 3));
   geometry.setAttribute('color', new BufferAttribute(mesh.colors, 3));
   geometry.setAttribute('normal', new BufferAttribute(mesh.normals, 3));
   geometry.setAttribute('kind', new BufferAttribute(mesh.kinds, 1));
   geometry.setAttribute('local', new BufferAttribute(mesh.locals, 1));
+  geometry.setAttribute('see', new BufferAttribute(bays, 1));
   geometry.setAttribute('anchor', new BufferAttribute(mesh.anchors, 2));
   return geometry;
 }
@@ -768,8 +753,31 @@ export function hallShell(stageSide: number): [number, number, number, number] {
 export function createHall(stageSide: number): Group {
   const data = buildHall(stageSide);
   const unit = hallUnit(stageSide);
-  const shell = new Mesh(hallGeometry(data.shell), shellMaterial(unit, data.rows));
-  const lamps = new Mesh(hallGeometry(data.lamps), lampMaterial(unit));
+  const bayOf = (x: number, z: number): number => hallBay(unit, x, z);
+  const baysOf = (mesh: HallMesh): Float32Array =>
+    Float32Array.from({ length: mesh.anchors.length / 2 }, (_, k) =>
+      bayOf(mesh.anchors[k * 2] ?? 0, mesh.anchors[k * 2 + 1] ?? 0),
+    );
+  // A bay hides a player where its terraces, balconies, or organ stand. The wall faces into the
+  // hall, so a camera outside never sees it, and it takes no part.
+  const shellBays = baysOf(data.shell);
+  const see = new SeeThrough(
+    seeParts(
+      data.shell.positions,
+      shellBays,
+      HALL.segments,
+      HALL.seeCell,
+      (corner) => data.shell.kinds[corner] !== HALL_KIND.wall,
+    ),
+  );
+  const shell = new Mesh(
+    hallGeometry(data.shell, shellBays),
+    shellMaterial(unit, data.rows, see.uniform),
+  );
+  const lamps = new Mesh(
+    hallGeometry(data.lamps, baysOf(data.lamps)),
+    lampMaterial(unit, see.uniform),
+  );
   const floor = new Mesh(
     new CircleGeometry(HALL.wallRadius * unit, HALL.segments),
     new ShaderMaterial({
@@ -805,11 +813,13 @@ export function createHall(stageSide: number): Group {
     HALL.segments,
     (ORGAN.halfSpan * Math.PI) / 180 + 0.2,
   );
-  return new Group().add(
+  const hall = new Group().add(
     floor,
     shell,
     lamps,
-    createGlows(data.lampList, unit),
-    createShafts(shafts, unit, cutawayUniforms(unit)),
+    createGlows(data.lampList, unit, see.uniform, bayOf),
+    createShafts(shafts, unit, see.uniform, bayOf),
   );
+  hall.userData[SEE_KEY] = see;
+  return hall;
 }

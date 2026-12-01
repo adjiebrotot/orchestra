@@ -6,6 +6,8 @@
  * ambient from above, and a pool of light around each lamp of a row.
  */
 
+import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-through.ts';
+
 /** The kinds of the faces of the shell. The geometry writes them, and the fragment shader reads them. */
 export const HALL_KIND = {
   wall: 0,
@@ -20,14 +22,11 @@ export const HALL_KIND = {
   organCase: 9,
 } as const;
 
-/** The vertex shader of the shell, with the cutaway of the hall. */
+/** The vertex shader of the shell, with the opacity of its bay ({@link SEE_VERTEX_HEAD}). */
 export const SHELL_VERTEX = /* glsl */ `
-attribute vec2 anchor;
+${SEE_VERTEX_HEAD}
 attribute float kind;
 attribute float local;
-uniform vec2 uCenter;
-uniform vec2 uCameraDirection;
-uniform float uCutaway;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -38,10 +37,7 @@ void main() {
   vKind = kind;
   vLocal = local;
   vNormal = normal;
-  if (dot(normalize(anchor - uCenter), uCameraDirection) > uCutaway) {
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-    return;
-  }
+  ${SEE_VERTEX_BODY}
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
   gl_Position = projectionMatrix * viewMatrix * world;
@@ -50,6 +46,7 @@ void main() {
 
 /** The fragment shader of the shell. */
 export const SHELL_FRAGMENT = /* glsl */ `
+${SEE_FRAGMENT_HEAD}
 uniform vec2 uRing;
 uniform float uUnit;
 uniform float uFloorY;
@@ -237,7 +234,7 @@ void main() {
     light += uPoolColor * 1.6 * organ * exp(-max(p.y - uOrgan.x, 0.0) / (0.14 * uUnit));
   }
   vec3 color = albedo * light * relief + glowAdd;
-  gl_FragColor = vec4(color, 1.0);
+  gl_FragColor = vec4(color, vSee);
   #include <colorspace_fragment>
 }
 `;

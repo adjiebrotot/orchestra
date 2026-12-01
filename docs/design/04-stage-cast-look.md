@@ -1530,7 +1530,11 @@ wall behind the stage, above the balconies, with an uplight at the foot of each 
 stand in every second bay above the balconies, and a faint cool shaft (`SHAFTS` of
 `scene/hall-shafts.ts`) falls from every fourth window. They give the warm hall a cold counterpart. The lamps above the terraces skip the back (`HALL.wallLamps.backGap`), because lamps there
 floated above the orchestra and near the title of the first screen (2.8). Each lamp has a soft glow
-disc.
+disc. A camera outside the ring sees the inside of the hall: the faces of the wall, the rails, and
+the risers point into the hall, so the near side is culled. A lamp hangs on its rail, so it
+fades out when the camera is outside the ring on its side. Each bay (`hallBay()`) is one see-through
+object, made of the seats, the treads, the balconies, and the organ of the bay. The wall takes no
+part. A near bay becomes see-through only where its terraces or balconies hide a player.
 
 The shell has plain flat faces with a kind. Its shader (`scene/hall-shader.ts`) draws the pilasters,
 the panels, the gilded frames, the seats, and the step lights of the aisles from the world position.
@@ -1543,6 +1547,21 @@ wall that the reflected view ray hits, with no extra pass.
 The depth pass has no hall, so the room haze would give each pixel of the hall the far plane and
 the full haze. The hall passes its round wall (`hallShell()`, `HazeFrame.shell`), and the final pass
 uses the distance to that wall. The far wall then has more haze than the near seats.
+
+**See-through objects.** An object of a venue stays solid until it hides a player from the camera
+(`SeeThrough` of `scene/see-through.ts`). The objects are the bays of the hall, and each palm, plant,
+hut, surfboard, parasol, and lighthouse of the island, and each building, lamp post, and pine of
+the town. Each frame, the CPU tests a few segments from the camera to each player (the feet, the
+body, the head, and the two sides of the body) against the solid parts of each object: boxes of
+`HALL.seeCell`, `ISLAND.seeCell`, or `TOWN.seeCell`, from the triangles of the object. An object that
+meets a segment is an object that hides a player. It fades to the opacity `SEE.opacity`, which is
+lower for an object near the camera, because a near object fills more of the image. It fades back
+in about 0.25 s when it hides no player. A cut of the camera, a long pause, or the first frame
+snaps the fade. The vertex shader reads the opacity of the object from a one-row texture, and the
+fragment shader writes it into the alpha. The materials use alpha to coverage, so the multisample
+target turns the alpha into a cover of its samples. Thus the fade needs no sort and no discard, and
+the depth stays right. The shadows of the venue do not change. A camera in or near an object also
+makes it see-through, because the segments start inside it.
 
 `SCENE_IDS` of `scene/venue.ts` names the three venues: `hall`, `christmas-town`, and
 `sunny-island`. `venueLookOf()` gives each venue its lights, beam scale, atmospheric haze, clear
@@ -1623,10 +1642,10 @@ stay intact.
     Close behind the cottages, its tower filled the top of the default view.
   - **Layout.** The wide shots look down at the stage, so the top of their frame is below the
     horizon, and they see only a band of a few meters around the stage. The cottages
-    and the stalls thus stand near the stage. The cutaway of the square
-    (`TOWN.cutaway`) drops each building between the camera and the stage, and each building
-    with the camera in or near its footprint, as the cutaway of the hall does. The bulbs of a
-    building, such as its candles and its gable string, leave the view with it.
+    and the stalls thus stand near the stage. A building, a street lamp, or a far cottage becomes
+    see-through where it hides a player (`TOWN.seeCell`). The bulbs of a building, such as its
+    candles and its gable string, take the opacity of the building as their light. The contact
+    shade on the ground stays.
   - **Surfaces.** Each vertex of a building holds a kind of surface (`SURFACES` of
     `scene/christmas-town-mesh.ts`), and the shader of the buildings draws the pattern of the kind
     in world space: a mottle and low grime on plaster, joints on stone and brick, lines on boards,
@@ -1664,8 +1683,8 @@ stay intact.
     light and an uneven rim (`TOWN.young`), and they have no lights. A pine takes more light of
     the moon than the bake
     gives (`FOREST.moon`), so it has a light side and a blue side in shade. The pines and the far
-    cottages are in the mesh of the buildings, so the cutaway drops each one between a far camera
-    and the stage.
+    cottages are in the mesh of the buildings, so each one that hides a player from a far camera
+    becomes see-through.
   - **Snow.** The shader of the ground (`GROUND_FRAGMENT`, `GROUND` of
     `scene/christmas-town-land.ts`) draws the cobblestones and the snow from one height: the
     round top of each stone, and the depth of the snow over the stones. The snow covers a place
@@ -2052,13 +2071,13 @@ stay intact.
     ferns, and round boulders stand in the bottom corners of the view. They are low and stay in
     each view, and a camera in front of them looks over them. A hibiscus and a banana plant grow
     at each side of the deck. A palm at each side of the stage leans in, so its crown hangs into
-    a top corner of the view. Two palms beside the boardwalk stand near the default camera. The
-    cutaway takes them out of the default view, and the shadows of their fronds stay on the sand
-    and on the planks.
-  - **Cutaway.** A palm, a banana plant, a hut, a surfboard, the parasol, or the lighthouse
-    between the camera and the stage leaves the view (`ISLAND.cutaway`), as the buildings of the
-    town do. Its shadow stays, as the shadow of a tree outside the frame. Only low plants grow in
-    front of the stage (`inFront()`), so no large plant stands near the default camera.
+    a top corner of the view. Two palms beside the boardwalk stand near the default camera. They are
+    see-through when they hide a player, and the shadows of their fronds stay on the sand and on
+    the planks.
+  - **See-through objects.** A palm, a banana plant, a hut, a surfboard, the parasol, or the
+    lighthouse that hides a player becomes see-through (`ISLAND.seeCell`), as the buildings of the
+    town do. Each anchor of `scene/island-mesh.ts` is one object. Its shadow stays. Only low plants
+    grow in front of the stage (`inFront()`), so no large plant stands near the default camera.
   - **Load.** The module loads when a layout first needs it, so the first download does not hold
     it.
 - **Reduced motion.** With reduced motion on, snowfall, aurora, and fairy-light twinkle freeze at
