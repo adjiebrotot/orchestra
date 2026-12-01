@@ -579,6 +579,13 @@ void main() {
   int kind = int(vSurface + 0.5);
   vec3 color = vColor;
   float alpha = 1.0;
+  // The weathered wood of the kinds 7, 11, 12, and 10: its inputs, set in the branches below.
+  int woodKind = 0;
+  vec3 woodBase = vec3(0.0);
+  vec2 woodAt = vec2(0.0);
+  vec2 woodNailAt = vec2(0.0);
+  float woodEdge = 0.0;
+  float woodId = 0.0;
   if (kind >= 3 && kind <= 5) {
     // A leaf: its outline, its veins, and the light through its back.
     float a = abs(vUv.x);
@@ -631,14 +638,12 @@ void main() {
       float board = floor(vUv.y);
       float part = vUv.y - board;
       float across = (vUv.y - 32.0 * floor(vUv.y / 32.0)) * PLANK_WIDTH;
-      color = weatheredWood(color / LIGHT_UP, vec2(vUv.x, across), min(part, 1.0 - part) * PLANK_WIDTH, hash2(vec2(board, 3.0))) * LIGHT_UP;
-      color = woodNail(color, vec2((fract(vUv.x / PLANK_JOIST) - 0.5) * PLANK_JOIST, (abs(part - 0.5) - 0.3) * PLANK_WIDTH));
-      vec4 shadows = shadowsAt(vWorld, uTime);
-      float share = (1.0 - shadows.z) * (1.0 - 0.9 * shadows.y);
-      if (kind == 11) {
-        share *= 1.0 - shadows.x;
-      }
-      color *= mix(SHADE_UP, vec3(1.0), share);
+      woodKind = 1;
+      woodBase = color / LIGHT_UP;
+      woodAt = vec2(vUv.x, across);
+      woodEdge = min(part, 1.0 - part) * PLANK_WIDTH;
+      woodId = hash2(vec2(board, 3.0));
+      woodNailAt = vec2((fract(vUv.x / PLANK_JOIST) - 0.5) * PLANK_JOIST, (abs(part - 0.5) - 0.3) * PLANK_WIDTH);
     } else if (kind > 0) {
       vec3 slopes = cross(dFdx(vWorld), dFdy(vWorld));
       float area = length(slopes);
@@ -685,14 +690,37 @@ void main() {
         color *= mix(1.0, 0.86 + 0.2 * streak, fade);
       } else if (kind == 12) {
         // Timber that lies: the grain along the face.
-        color = weatheredWood(color, p, 1.0, 0.61);
+        woodKind = 2;
+        woodBase = color;
+        woodAt = p;
+        woodEdge = 1.0;
+        woodId = 0.61;
       } else if (kind == 10) {
         // Timber that stands: the grain along the height, and a dark wet foot with algae near the
         // water.
-        color = weatheredWood(color, p.yx, 1.0, 0.37);
-        float wet = 1.0 - smoothstep(uWater + 0.06, uWater + 0.3, vWorld.y);
-        color = mix(color, color * vec3(0.38, 0.5, 0.36), wet);
+        woodKind = 3;
+        woodBase = color;
+        woodAt = p.yx;
+        woodEdge = 1.0;
+        woodId = 0.37;
       }
+    }
+  }
+  if (woodKind > 0) {
+    // One call of the wood for all kinds, so that the compiler makes one copy of it.
+    color = weatheredWood(woodBase, woodAt, woodEdge, woodId);
+    if (woodKind == 1) {
+      color *= LIGHT_UP;
+      color = woodNail(color, woodNailAt);
+      vec4 shadows = shadowsAt(vWorld, uTime);
+      float share = (1.0 - shadows.z) * (1.0 - 0.9 * shadows.y);
+      if (vSurface > 10.5) {
+        share *= 1.0 - shadows.x;
+      }
+      color *= mix(SHADE_UP, vec3(1.0), share);
+    } else if (woodKind == 3) {
+      float wet = 1.0 - smoothstep(uWater + 0.06, uWater + 0.3, vWorld.y);
+      color = mix(color, color * vec3(0.38, 0.5, 0.36), wet);
     }
   }
   gl_FragColor = vec4(color, alpha * vSee);
