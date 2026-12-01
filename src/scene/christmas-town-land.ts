@@ -4,8 +4,9 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { SURFACES, lightAt, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
-import { SNOW_GLSL, glslFloat } from './christmas-town-snow.ts';
+import { SNOW, SNOW_GLSL, bankHeight, glslFloat, smoothStep } from './christmas-town-snow.ts';
 import { PAVING_GLSL } from './christmas-town-streets.ts';
+import type { Paving } from './christmas-town-streets.ts';
 
 /**
  * The land of the Christmas town (design 4.5, venues): the ground of the square with the hills
@@ -184,21 +185,124 @@ function ringRadii(radius: number, half: number): number[] {
 }
 
 /**
+ * Gives how far a place lies inside the flat parts of the land.
+ *
+ * @param land The land.
+ * @param x The x of the place.
+ * @param z The z of the place.
+ * @returns The distance from the nearest edge, in meters: below 0 outside the flat parts.
+ */
+function flatDepth(land: Land, x: number, z: number): number {
+  let depth = -Infinity;
+  for (const [x0, x1, z0, z1] of land.flats) {
+    depth = Math.max(depth, Math.min(x - x0, x1 - x, z - z0, z1 - z));
+  }
+  return depth;
+}
+
+/** The arrays of the ground that {@link addBanks} adds to. */
+interface GroundArrays {
+  /** The corners, x, y, z. */
+  readonly positions: number[];
+  /** The baked light of each corner. */
+  readonly colors: number[];
+  /** The height of each corner above the land. */
+  readonly lifts: number[];
+  /** The corners of each triangle. */
+  readonly index: number[];
+}
+
+/**
+ * Adds the banks of cleared snow along the edge of the paving ({@link bankHeight}): the cells of
+ * a fine grid over the flat ground that hold a bank, each corner at the height of the bank. A
+ * corner with no height lies a little below the ground, so that the foot of a bank meets the
+ * ground in a clean line. The banks have a height only on the flat ground, because the coarse
+ * faces of a hill do not follow its height in each cell.
+ *
+ * @param arrays The arrays of the ground.
+ * @param land The land.
+ * @param paving The paving.
+ * @param bake The lights of the bake.
+ */
+function addBanks(arrays: GroundArrays, land: Land, paving: Paving, bake: Bake): void {
+  const { step, least, sink, fade } = SNOW.mesh;
+  const x0 = Math.min(...land.flats.map((flat) => flat[0]));
+  const x1 = Math.max(...land.flats.map((flat) => flat[1]));
+  const z0 = Math.min(...land.flats.map((flat) => flat[2]));
+  const z1 = Math.max(...land.flats.map((flat) => flat[3]));
+  const columns = Math.ceil((x1 - x0) / step) + 1;
+  const rows = Math.ceil((z1 - z0) / step) + 1;
+  const heights = new Float32Array(columns * rows);
+  for (let j = 0; j < rows; j++) {
+    for (let i = 0; i < columns; i++) {
+      const x = x0 + i * step;
+      const z = z0 + j * step;
+      const inside = flatDepth(land, x, z);
+      if (inside > 0) {
+        heights[j * columns + i] = bankHeight(paving, x, z) * smoothStep(0, fade, inside);
+      }
+    }
+  }
+
+  // The corner of the grid at an index, which gets its vertex at its first use.
+  const vertices = new Int32Array(columns * rows).fill(-1);
+  const vertexAt = (at: number): number => {
+    if (vertices[at]! < 0) {
+      const x = x0 + (at % columns) * step;
+      const z = z0 + Math.floor(at / columns) * step;
+      const height = heights[at]!;
+      const lift = height > least / 3 ? height : -sink;
+      vertices[at] = arrays.positions.length / 3;
+      arrays.positions.push(x, land.floor + lift, z);
+      arrays.colors.push(...lightAt(bake, [x, land.floor, z], [0, 1, 0]));
+      arrays.lifts.push(lift);
+    }
+    return vertices[at]!;
+  };
+  for (let j = 0; j + 1 < rows; j++) {
+    for (let i = 0; i + 1 < columns; i++) {
+      const at = j * columns + i;
+      const top = Math.max(
+        heights[at]!,
+        heights[at + 1]!,
+        heights[at + columns]!,
+        heights[at + columns + 1]!,
+      );
+      if (top < least) {
+        continue;
+      }
+      const a = vertexAt(at);
+      const b = vertexAt(at + 1);
+      const c = vertexAt(at + columns);
+      const d = vertexAt(at + columns + 1);
+      if ((i + j) % 2 === 0) {
+        arrays.index.push(a, c, b, b, c, d);
+      } else {
+        arrays.index.push(a, c, d, a, d, b);
+      }
+    }
+  }
+}
+
+/**
  * Builds the ground of the town: rings from the stage out, flat in the square and with soft hills
- * around it, with the baked light of the sky, the moon, the stage, the great tree, the lamps, the
- * stalls, and the windows. The colors hold the light alone, and the shader gives the stones and
- * the snow.
+ * around it, and the banks of cleared snow along the edge of the paving. The colors hold the
+ * baked light alone, of the sky, the moon, the stage, the great tree, the lamps, the stalls, and
+ * the windows, and the shader gives the stones and the snow.
  *
  * @param radius The radius of the ground, in meters.
  * @param half The half of the stage side, in meters.
  * @param land The land.
+ * @param paving The paving.
  * @param bake The lights of the bake.
- * @returns The geometry, with an index and smooth colors.
+ * @returns The geometry, with an index, smooth colors, and the height of each corner above the
+ *   land in the attribute `lift`.
  */
 export function groundGeometry(
   radius: number,
   half: number,
   land: Land,
+  paving: Paving,
   bake: Bake,
 ): BufferGeometry {
   const radii = ringRadii(radius, half);
@@ -235,9 +339,12 @@ export function groundGeometry(
       }
     }
   }
+  const lifts = Array.from({ length: positions.length / 3 }, () => 0);
+  addBanks({ positions, colors, lifts, index }, land, paving, bake);
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
   geometry.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
+  geometry.setAttribute('lift', new BufferAttribute(new Float32Array(lifts), 1));
   geometry.setIndex(index);
   return geometry;
 }
@@ -490,6 +597,23 @@ export function addFarCottage(
   return at(cu, top, 0);
 }
 
+// The ground: as the near parts of the town, which keep their depth to the far plane. A corner
+// of a bank of snow also gives the height of the land under it.
+export const GROUND_VERTEX = /* glsl */ `
+attribute float lift;
+varying vec3 vColor;
+varying vec3 vWorld;
+varying float vLand;
+void main() {
+  vColor = color;
+  vec4 world = modelMatrix * vec4(position, 1.0);
+  vWorld = world.xyz;
+  vLand = world.y - lift;
+  gl_Position = projectionMatrix * viewMatrix * world;
+  gl_Position.z = min(gl_Position.z, gl_Position.w * 0.999999);
+}
+`;
+
 /**
  * The sizes of the surface of the ground, which {@link GROUND_FRAGMENT} draws. The values are in
  * meters, unless a comment says more.
@@ -531,11 +655,12 @@ uniform float uFloor;
 uniform vec3 uMoon;
 varying vec3 vColor;
 varying vec3 vWorld;
+varying float vLand;
 ${PAVING_GLSL}
 ${SNOW_GLSL}
 void main() {
   vec2 p = vWorld.xz;
-  float hill = vWorld.y - uFloor;
+  float hill = vLand - uFloor;
   float reach = length(cameraPosition - vWorld);
   float near = 1.0 - smoothstep(10.0, 34.0, reach);
 

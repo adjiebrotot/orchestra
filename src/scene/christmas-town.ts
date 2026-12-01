@@ -33,6 +33,7 @@ import { FOREST, addForestPine, plantForest } from './christmas-town-forest.ts';
 import {
   FAR_COTTAGES,
   GROUND_FRAGMENT,
+  GROUND_VERTEX,
   LAND,
   addFarCottage,
   cottagePads,
@@ -1479,14 +1480,17 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   far.renderOrder = -20;
   far.frustumCulled = false;
 
-  const groundMaterial = bakedMaterial(NEAR_VERTEX, GROUND_FRAGMENT, false);
+  const groundMaterial = bakedMaterial(GROUND_VERTEX, GROUND_FRAGMENT, false);
   groundMaterial.uniforms['uHalf'] = { value: half };
   groundMaterial.uniforms['uFloor'] = { value: FLOOR_Y };
   groundMaterial.uniforms['uMoon'] = { value: new Vector3(...MOON.direction) };
   const pavingValues = pavingUniforms(paving);
   Object.assign(groundMaterial.uniforms, pavingValues);
   groundMaterial.defines = { STREET_PARTS: pavingValues.uStreets.value.length };
-  const ground = new Mesh(groundGeometry(LAND.radius * unit, half, land, world), groundMaterial);
+  const ground = new Mesh(
+    groundGeometry(LAND.radius * unit, half, land, paving, world),
+    groundMaterial,
+  );
   ground.name = 'ground';
   // The ground draws first of the near parts: past the far plane, all have one depth.
   ground.renderOrder = -15;
