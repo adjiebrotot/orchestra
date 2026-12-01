@@ -1,7 +1,7 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
+import { mulberry32 } from '../pose/random.ts';
 import { addCap, addSnowRun } from './christmas-town-caps.ts';
-import { randomOf } from './christmas-town-mesh.ts';
 import type { Bake, Triangles } from './christmas-town-mesh.ts';
 
 /**
@@ -42,7 +42,7 @@ export function addBarrel(
   seed: number,
   snow: Rgb,
 ): void {
-  const random = randomOf(seed);
+  const random = mulberry32(seed);
   const turn = random() * Math.PI;
   // The rings of the body, each a share of the height and a share of the radius.
   const rings: readonly (readonly [number, number])[] = [
@@ -205,7 +205,7 @@ export function addFence(
   seed: number,
   snow: Rgb,
 ): void {
-  const random = randomOf(seed);
+  const random = mulberry32(seed);
   const dx = to[0] - from[0];
   const dz = to[2] - from[2];
   const length = Math.hypot(dx, dz);

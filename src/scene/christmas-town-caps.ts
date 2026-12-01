@@ -1,6 +1,7 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { SURFACES, lightAt, randomOf } from './christmas-town-mesh.ts';
+import { mulberry32 } from '../pose/random.ts';
+import { SURFACES, lightAt } from './christmas-town-mesh.ts';
 import type { Bake, Triangles } from './christmas-town-mesh.ts';
 
 /**
@@ -38,7 +39,7 @@ export function addCap(
   snow: Rgb,
   square = 3,
 ): void {
-  const random = randomOf(seed);
+  const random = mulberry32(seed);
   const { sides, rings } = CAP;
   const reach = Array.from({ length: sides }, () => 0.88 + 0.24 * random());
   const lift = Array.from({ length: sides }, () => 0.85 + 0.3 * random());
@@ -128,7 +129,7 @@ export function addSnowRun(
   snow: Rgb,
   gaps = 0.12,
 ): void {
-  const random = randomOf(seed);
+  const random = mulberry32(seed);
   const length = Math.hypot(to[0] - from[0], to[2] - from[2]);
   const cuts = Math.max(3, Math.round(length / RUN_STEP) + 1);
   const dx = (to[0] - from[0]) / length;

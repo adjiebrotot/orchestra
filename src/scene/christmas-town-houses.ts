@@ -1,5 +1,6 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
+import { mulberry32 } from '../pose/random.ts';
 import {
   FACADE,
   FACADE_COLORS,
@@ -26,7 +27,7 @@ import type {
   WindowPlan,
   WindowStyle,
 } from './christmas-town-facade.ts';
-import { SURFACES, lightAt, mix, randomOf } from './christmas-town-mesh.ts';
+import { SURFACES, lightAt, mix } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
 import {
   ROOFS,
@@ -729,7 +730,7 @@ export function planCottage(
   paint: number,
   seed: number,
 ): House {
-  return planHouse(facade, kind, width, paint, false, randomOf(seed));
+  return planHouse(facade, kind, width, paint, false, mulberry32(seed));
 }
 
 /** The frames of the four walls of a cottage. */
@@ -1338,7 +1339,7 @@ function addDrifts(list: Triangles, bake: Bake, house: House, random: () => numb
  * @returns The top of the chimney, for its smoke.
  */
 export function addHouse(list: Triangles, bake: Bake, house: House, bulbs: Bulb[]): Vec3 {
-  const random = randomOf(house.seed);
+  const random = mulberry32(house.seed);
   const f = house.facade;
   addWalls(list, bake, house);
   addDrifts(list, bake, house, random);

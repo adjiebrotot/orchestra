@@ -1,6 +1,7 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { mix, randomOf } from './christmas-town-mesh.ts';
+import { mulberry32 } from '../pose/random.ts';
+import { mix } from './christmas-town-mesh.ts';
 import { ISLAND_CASTS, ISLAND_SURFACES, addBall, addBand, addCap, ring } from './island-mesh.ts';
 import type { Caster, IslandFaces, IslandSurface } from './island-mesh.ts';
 
@@ -309,7 +310,7 @@ export function addPier(
 ): void {
   const { width, deck, spacing, plank } = ISLAND_BUILDINGS.pier;
   const top = water + deck;
-  const random = randomOf(321);
+  const random = mulberry32(321);
   for (let s = 0; s < plan.path.length - 1; s++) {
     const [x0, z0] = plan.path[s]!;
     const [x1, z1] = plan.path[s + 1]!;
@@ -440,7 +441,7 @@ export function addHut(
   water: number,
   seed: number,
 ): void {
-  const random = randomOf(seed);
+  const random = mulberry32(seed);
   const { side, wall, roof, eave } = ISLAND_BUILDINGS.hut;
   const [x, z, turn] = at;
   const floor = water + ISLAND_BUILDINGS.pier.deck;
@@ -1128,7 +1129,7 @@ export function addRock(
   seed: number,
   bumps = 0.22,
 ): void {
-  const random = randomOf(seed);
+  const random = mulberry32(seed);
   const tone = mix(BUILDING_COLORS.rock, BUILDING_COLORS.rockDark, random() * 0.8);
   const squash = 0.55 + 0.3 * random();
   list.withSurface(ISLAND_SURFACES.rock, () =>
@@ -1427,7 +1428,7 @@ export function addBoardwalk(
   width: number,
   floorAt: (x: number, z: number) => number,
 ): void {
-  const random = randomOf(2468);
+  const random = mulberry32(2468);
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const ux = (to[0] - from[0]) / length;
   const uz = (to[1] - from[1]) / length;
@@ -1503,7 +1504,7 @@ export function addDeckSteps(
   steps: DeckSteps,
   floorAt: (x: number, z: number) => number,
 ): void {
-  const random = randomOf(1357);
+  const random = mulberry32(1357);
   const { width, depth, count } = steps;
   const [x, z] = from;
   const half = width / 2;

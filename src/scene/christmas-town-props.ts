@@ -1,6 +1,7 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { SURFACES, lightAt, mix, randomOf } from './christmas-town-mesh.ts';
+import { mulberry32 } from '../pose/random.ts';
+import { SURFACES, lightAt, mix } from './christmas-town-mesh.ts';
 import type { Bake, Bulb, Triangles } from './christmas-town-mesh.ts';
 import { addCap } from './christmas-town-caps.ts';
 import type { Shade } from './christmas-town-shade.ts';
@@ -105,7 +106,7 @@ export function addMound(
   seed: number,
   snow: Rgb,
 ): void {
-  const random = randomOf(seed);
+  const random = mulberry32(seed);
   const { sides, rings } = MOUND;
   const turn = random() * Math.PI * 2;
   const reach = Array.from({ length: sides }, () => 0.92 + 0.16 * random());
@@ -218,7 +219,7 @@ export function addGarland(
     addGarland(list, bake, to, from, out, bulbs);
     return;
   }
-  const random = randomOf(Math.floor(from[0] * 31 + to[2] * 17 + 977));
+  const random = mulberry32(Math.floor(from[0] * 31 + to[2] * 17 + 977));
   const length = Math.hypot(to[0] - from[0], to[2] - from[2]);
   const swags = Math.max(1, Math.round(length / GARLAND.swag));
   const { parts, radius, sag } = GARLAND;
@@ -307,7 +308,7 @@ export function addSnowBanks(
   snow: Rgb,
   sides: readonly number[],
 ): void {
-  const random = randomOf(2512);
+  const random = mulberry32(2512);
   const count = outline.length;
   // The unit direction out of each side of the outline.
   const outs: [number, number][] = [];

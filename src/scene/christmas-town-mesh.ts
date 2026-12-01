@@ -55,23 +55,6 @@ export const SURFACES = {
 /** A kind of surface of {@link SURFACES}. */
 export type Surface = (typeof SURFACES)[keyof typeof SURFACES];
 
-/**
- * A seeded random source (mulberry32), so that each build gives the same town.
- *
- * @param seed The seed.
- * @returns A function that gives a number from 0 to 1.
- */
-export function randomOf(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /** A light of the town that the bake adds: its place, its color, and its reach in meters. */
 export interface BakeLight {
   readonly at: Vec3;

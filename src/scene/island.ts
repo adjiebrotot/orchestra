@@ -12,7 +12,7 @@ import type { BufferGeometry, DataTexture } from 'three';
 
 import { STAGE_CORNER_CUT } from '../models/stage.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { randomOf } from './christmas-town-mesh.ts';
+import { mulberry32 } from '../pose/random.ts';
 import {
   addBoardwalk,
   addCanoe,
@@ -191,7 +191,7 @@ function palmAnchor(palm: Palm): Anchor {
  * @returns The palms.
  */
 function placePalms(plan: IslandPlan): Palm[] {
-  const random = randomOf(1977);
+  const random = mulberry32(1977);
   const { half, unit } = plan;
   const [low, high] = ISLAND.palmHeight;
   const palms: Palm[] = [];
@@ -560,7 +560,7 @@ function inFront(half: number, x: number, z: number): boolean {
  * @param palms The palms.
  */
 function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[]): void {
-  const random = randomOf(4321);
+  const random = mulberry32(4321);
   const { half, unit } = plan;
   const at = (x: number, z: number): Vec3 => [x, groundAt(plan, x, z).y - 0.04, z];
   const banana = (x: number, z: number, size: number, seed: number): void => {
@@ -689,7 +689,7 @@ function addFramePlants(list: IslandFaces, plan: IslandPlan): void {
  * @param palms The palms.
  */
 function addBeachProps(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[]): void {
-  const random = randomOf(999);
+  const random = mulberry32(999);
   const { half, unit } = plan;
   const floor = (x: number, z: number): number => groundAt(plan, x, z).y;
   const [px, pz, pr] = plan.point;
@@ -788,7 +788,7 @@ function addBeachProps(list: IslandFaces, plan: IslandPlan, palms: readonly Palm
  * @param plan The plan of the land.
  */
 function addDeckFoot(list: IslandFaces, plan: IslandPlan): void {
-  const random = randomOf(1883);
+  const random = mulberry32(1883);
   const { half } = plan;
   // A point at a distance out of the stage: on a side (sign of x), or behind the stage.
   const beside = (sign: number, along: number, out: number): Vec3 => {

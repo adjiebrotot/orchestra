@@ -1,6 +1,6 @@
 import { DataTexture, LinearFilter, LinearMipmapLinearFilter, RepeatWrapping } from 'three';
 
-import { randomOf } from './christmas-town-mesh.ts';
+import { mulberry32 } from '../pose/random.ts';
 import { glslFloat } from './christmas-town-snow.ts';
 
 /**
@@ -102,7 +102,7 @@ export function snowGrainTexture(): DataTexture {
     return grainTexture;
   }
   const { size, layers } = GRAIN;
-  const random = randomOf(4417);
+  const random = mulberry32(4417);
   const height = new Float32Array(size * size);
   for (const [cells, weight] of layers) {
     const layer = noiseLayer(size, cells, random);

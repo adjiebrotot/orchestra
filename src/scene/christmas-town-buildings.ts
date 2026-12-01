@@ -1,5 +1,6 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
+import { mulberry32 } from '../pose/random.ts';
 import {
   FACADE_COLORS,
   addIcicles,
@@ -22,7 +23,7 @@ import { addCap, addSnowRun } from './christmas-town-caps.ts';
 import { addMound } from './christmas-town-props.ts';
 import { addBarrel, addCrate } from './christmas-town-clutter.ts';
 import { addDrift } from './christmas-town-houses.ts';
-import { SURFACES, addBall, addBox, mix, randomOf } from './christmas-town-mesh.ts';
+import { SURFACES, addBall, addBox, mix } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
 
 /**
@@ -421,7 +422,7 @@ export function addSteppedGable(
  * @param bulbs The bulbs of the scene.
  */
 export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bulb[]): void {
-  const random = randomOf(4711);
+  const random = mulberry32(4711);
   const f = church.facade;
   const t = church.tower;
   const h = church.height;
@@ -802,7 +803,7 @@ export function stallLights(stall: Stall): BakeLight[] {
  * @param bulbs The bulbs of the scene.
  */
 export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[]): void {
-  const random = randomOf(stall.seed);
+  const random = mulberry32(stall.seed);
   const f = stall.facade;
   const { width: w, depth, wall, ridge } = BUILDINGS.stall;
   const wood = BUILDING_COLORS.stallWood;
@@ -993,7 +994,7 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
  * @param stall The stall.
  */
 function addStallSnow(list: Triangles, bake: Bake, stall: Stall): void {
-  const random = randomOf(stall.seed + 77);
+  const random = mulberry32(stall.seed + 77);
   const f = stall.facade;
   const { width: w, depth } = BUILDINGS.stall;
   // The snow of the front lies in a round heap at each end, with a clear place in the middle for

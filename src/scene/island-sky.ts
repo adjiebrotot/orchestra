@@ -2,7 +2,8 @@ import { BoxGeometry, BufferAttribute, BufferGeometry, Vector4 } from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { mix, normalOf, randomOf } from './christmas-town-mesh.ts';
+import { mulberry32 } from '../pose/random.ts';
+import { mix, normalOf } from './christmas-town-mesh.ts';
 import { IslandFaces, SUN_DIRECTION } from './island-mesh.ts';
 
 /**
@@ -166,7 +167,7 @@ function addPuff(
  */
 export function cloudGeometry(): BufferGeometry {
   const list = new IslandFaces();
-  const random = randomOf(808);
+  const random = mulberry32(808);
   for (const row of ISLAND_SKY.clouds) {
     const [low, high] = row.elevation;
     const [small, large] = row.size;
@@ -247,7 +248,7 @@ interface FarIsland {
  * @param haze The share of the haze, from 0 to 1.
  */
 function addFarIsland(list: IslandFaces, island: FarIsland, haze: number): void {
-  const random = randomOf(island.seed);
+  const random = mulberry32(island.seed);
   const sides = 40;
   // The profile of a volcano: the share of the height and of the radius of each ring, from a thin
   // beach at the water up long low slopes that get steep toward the rim of the crater. The foot
@@ -407,7 +408,7 @@ export function gullGeometry(
   unit: number,
   water: number,
 ): BufferGeometry {
-  const random = randomOf(4040);
+  const random = mulberry32(4040);
   const positions: number[] = [];
   const colors: number[] = [];
   const gulls: number[] = [];

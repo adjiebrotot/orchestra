@@ -10,9 +10,10 @@ import {
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
+import { mulberry32 } from '../pose/random.ts';
 import { GLINT_GLSL, GRAIN, GRAIN_GLSL } from './christmas-town-grain.ts';
 import { LAMP_GLSL, LAMP_LOOK } from './christmas-town-lamps.ts';
-import { SURFACES, lightAt, randomOf } from './christmas-town-mesh.ts';
+import { SURFACES, lightAt } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
 import { SNOW, SNOW_GLSL, bankHeight, glslFloat, smoothStep } from './christmas-town-snow.ts';
 import type { GroundSnow, Trodden } from './christmas-town-snow.ts';
@@ -321,7 +322,7 @@ export function groundGeometry(
   const positions: number[] = [];
   const colors: number[] = [];
   const index: number[] = [];
-  const random = randomOf(31);
+  const random = mulberry32(31);
   for (let i = 0; i <= rings; i++) {
     const r = radii[i]!;
     const step = i > 0 && i < rings ? (radii[i + 1]! - radii[i - 1]!) / 2 : 0;

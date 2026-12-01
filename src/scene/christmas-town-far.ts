@@ -2,7 +2,8 @@ import type { BufferGeometry } from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { Triangles, mix, normalOf, randomOf } from './christmas-town-mesh.ts';
+import { mulberry32 } from '../pose/random.ts';
+import { Triangles, mix, normalOf } from './christmas-town-mesh.ts';
 
 /**
  * The far land of the Christmas town (design 4.5, venues): three ranges of mountains at the far
@@ -210,7 +211,7 @@ function addSlope(
  * @param range The range.
  */
 function addRange(list: Triangles, range: FarRange): void {
-  const random = randomOf(range.seed);
+  const random = mulberry32(range.seed);
   const { distance: d, peaks: count } = range;
   const [low, high] = range.height;
   const step = (Math.PI * 2) / count;
@@ -301,7 +302,7 @@ export function farGeometry(): BufferGeometry {
   }
   // The far snow fields below the horizon, darker toward the far forest, and the forest: a dense
   // line of thin dark pines on the horizon. One tone for all pines gives no stripes.
-  const random = randomOf(4242);
+  const random = mulberry32(4242);
   const { field, forest } = FAR_LAND;
   const n = 96;
   for (let k = 0; k < n; k++) {

@@ -1,6 +1,7 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { mix, normalOf, randomOf } from './christmas-town-mesh.ts';
+import { mulberry32 } from '../pose/random.ts';
+import { mix, normalOf } from './christmas-town-mesh.ts';
 import {
   ISLAND_CASTS,
   ISLAND_SURFACES,
@@ -261,7 +262,7 @@ export function addCoconut(list: IslandFaces, c: Vec3, color: Rgb): void {
  * @param palm The palm.
  */
 export function addPalm(list: IslandFaces, palm: Palm): void {
-  const random = randomOf(palm.seed);
+  const random = mulberry32(palm.seed);
   const h = palm.height;
   const segments = 9;
   const sides = 6;
@@ -393,7 +394,7 @@ export function addBush(
   seed: number,
   flowers: number,
 ): void {
-  const random = randomOf(seed);
+  const random = mulberry32(seed);
   const ti = random() < 0.25;
   const count = 13 + Math.floor(random() * 6);
   list.phase = random();
@@ -416,7 +417,7 @@ export function addBush(
       sway: [0, 0.35],
     });
   }
-  const flowerRandom = randomOf(seed + 5);
+  const flowerRandom = mulberry32(seed + 5);
   const tint = FLOWER_COLORS[Math.floor(flowerRandom() * FLOWER_COLORS.length)]!;
   for (let k = 0; k < flowers; k++) {
     // A flower stands among the upper leaves: at a point of a leaf that stands up.
@@ -437,7 +438,7 @@ export function addBush(
  * @param seed The seed.
  */
 export function addFern(list: IslandFaces, at: Vec3, size: number, seed: number): void {
-  const random = randomOf(seed);
+  const random = mulberry32(seed);
   const count = 7 + Math.floor(random() * 3);
   list.phase = random();
   for (let k = 0; k < count; k++) {
@@ -544,7 +545,7 @@ export function addHibiscus(
   seed: number,
   tint: Rgb,
 ): void {
-  const random = randomOf(seed);
+  const random = mulberry32(seed);
   const count = 16 + Math.floor(random() * 5);
   list.phase = random();
   for (let k = 0; k < count; k++) {
@@ -592,7 +593,7 @@ export function addHibiscus(
  * @param seed The seed.
  */
 export function addBanana(list: IslandFaces, at: Vec3, size: number, seed: number): void {
-  const random = randomOf(seed);
+  const random = mulberry32(seed);
   const stemTop: Vec3 = [at[0], at[1] + size * 0.3, at[2]];
   list.phase = random();
   addBand(list, ring(at, 0.075 * size, 5), ring(stemTop, 0.045 * size, 5), PLANT_COLORS.stem);
@@ -626,7 +627,7 @@ export function addBanana(list: IslandFaces, at: Vec3, size: number, seed: numbe
  * @param seed The seed.
  */
 export function addGrass(list: IslandFaces, at: Vec3, size: number, seed: number): void {
-  const random = randomOf(seed);
+  const random = mulberry32(seed);
   const blades = 7;
   const cast = list.cast;
   list.cast = ISLAND_CASTS.none;

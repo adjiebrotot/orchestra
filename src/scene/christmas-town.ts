@@ -17,6 +17,7 @@ import type { DataTexture } from 'three';
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { STAGE_CORNER_CUT, STAGE_THICKNESS, stageOutline } from '../models/stage.ts';
+import { mulberry32 } from '../pose/random.ts';
 import {
   BUILDINGS,
   addChurch,
@@ -47,15 +48,7 @@ import {
   placeFarCottages,
 } from './christmas-town-land.ts';
 import type { FarCottage, Flat, Land } from './christmas-town-land.ts';
-import {
-  MOON,
-  SURFACES,
-  Triangles,
-  addBall,
-  mix,
-  randomOf,
-  roundNormal,
-} from './christmas-town-mesh.ts';
+import { MOON, SURFACES, Triangles, addBall, mix, roundNormal } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
 import { addBush, addGarland, addMound, addSnowBanks, addSteps } from './christmas-town-props.ts';
 import { addCap } from './christmas-town-caps.ts';
@@ -407,8 +400,8 @@ interface Pine {
  */
 function addPine(list: Triangles, bake: Bake, pine: Pine, base: number, green: Rgb): void {
   const { sides, soft } = TOWN.young;
-  const random = randomOf(pine.seed);
-  const lumps = randomOf(pine.seed + 5);
+  const random = mulberry32(pine.seed);
+  const lumps = mulberry32(pine.seed + 5);
   const h = pine.height;
   const trunkR = 0.045 * h;
   const trunkTop = base + 0.22 * h;
@@ -554,7 +547,7 @@ function planTree(stageSide: number, unit: number): GreatTree {
  * @returns The bulbs.
  */
 function treeBulbs(tree: GreatTree): Bulb[] {
-  const random = randomOf(2412);
+  const random = mulberry32(2412);
   const bulbs: Bulb[] = [];
   const top = tree.base + tree.height * 0.97;
   const bottom = tree.base + tree.height * 0.1;
@@ -588,7 +581,7 @@ function treeBulbs(tree: GreatTree): Bulb[] {
  * @param tree The great tree.
  */
 function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
-  const random = randomOf(1912);
+  const random = mulberry32(1912);
   const sides = TOWN.tree.sides;
   const trunkR = 0.035 * tree.height;
   for (let k = 0; k < 8; k++) {
@@ -1225,7 +1218,7 @@ function bulbPoints(
  */
 function smokePoints(chimneys: readonly Vec3[]): Points {
   const puffs = 18;
-  const random = randomOf(555);
+  const random = mulberry32(555);
   const positions = new Float32Array(chimneys.length * puffs * 3);
   const seeds = new Float32Array(chimneys.length * puffs * 4);
   for (const [i, top] of chimneys.entries()) {
@@ -1261,7 +1254,7 @@ function smokePoints(chimneys: readonly Vec3[]): Points {
  */
 function snowPoints(unit: number, half: number): Points {
   const count = SNOW_COUNTS.high;
-  const random = randomOf(1224);
+  const random = mulberry32(1224);
   const positions = new Float32Array(count * 3);
   const seeds = new Float32Array(count * 4);
   const radius = TOWN.snow.radius * unit;
@@ -1332,7 +1325,7 @@ function bakedMaterial(
  * @returns The pines.
  */
 function placeYoungPines(stageSide: number): Pine[] {
-  const random = randomOf(2025);
+  const random = mulberry32(2025);
   const half = stageSide / 2;
   const [low, high] = TOWN.young.height;
   return TOWN.young.places.map(([x, z]) => ({
@@ -1422,7 +1415,7 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
   band(y + 1.68 * k, y + 2.04 * k, 0.24 * k, coal, true);
   // Snow lies on the top of the crown and in lumps on the brim.
   addCap(list, bake, [x, y + 2.04 * k, z], [0.23 * k, 0.23 * k], 0.11 * k, 0, 61, snow, 2.4);
-  const lumpRandom = randomOf(Math.round(x * 13 + z * 7 + 3));
+  const lumpRandom = mulberry32(Math.round(x * 13 + z * 7 + 3));
   for (let n = 0; n < 7; n++) {
     if (lumpRandom() < 0.35) {
       continue;
@@ -2283,7 +2276,7 @@ function planRow(sign: number, stageSide: number, back: number): TownCottage[] {
   const plans = sign < 0 ? TOWN.rows.left : TOWN.rows.right;
   const half = stageSide / 2;
   const length = half + front - back;
-  const random = randomOf(seed + (sign > 0 ? 1 : 0));
+  const random = mulberry32(seed + (sign > 0 ? 1 : 0));
   const widths: number[] = [];
   let used = 0;
   for (let k = 0; k < 12; k++) {

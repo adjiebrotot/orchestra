@@ -1,7 +1,8 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
+import { mulberry32 } from '../pose/random.ts';
 import { addMound } from './christmas-town-props.ts';
-import { lightAt, randomOf } from './christmas-town-mesh.ts';
+import { lightAt } from './christmas-town-mesh.ts';
 import type { Bake, Triangles } from './christmas-town-mesh.ts';
 
 /**
@@ -97,7 +98,7 @@ export function addSnowRim(
   snow: Rgb,
   sides: readonly number[],
 ): void {
-  const random = randomOf(1224);
+  const random = mulberry32(1224);
   const count = outline.length;
   const lengths = outline.map((a, i) => {
     const b = outline[(i + 1) % count]!;
