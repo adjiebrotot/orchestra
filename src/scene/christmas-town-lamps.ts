@@ -1,14 +1,15 @@
 import { Vector3, Vector4 } from 'three';
 
+import type { Rgb } from '../models/mesh.ts';
 import type { BakeLight } from './christmas-town-mesh.ts';
 import { glslFloat } from './christmas-town-snow.ts';
 
 /**
  * The lamp layer of the Christmas town (design 4.5, venues). The bake puts the pools of the lamps
- * into the vertex colors, and a pool has no direction. The shaders of the ground read a short
- * list of the strongest lights, so that the relief of the snow takes its light from the lamps and
- * the damp stones show the lamps as soft streaks. The values are in meters, unless a comment
- * says more.
+ * into the vertex colors, and a pool has no direction. The shaders of the ground and of the snow
+ * read a short list of the strongest lights, so that the relief of the snow takes its light from
+ * the lamps, the wet stones show the lamps as soft streaks, and the snow shows a pale sheen of
+ * the sky at a flat view angle. The values are in meters, unless a comment says more.
  */
 export const LAMP_LOOK = {
   /**
@@ -29,7 +30,12 @@ export const LAMP_LOOK = {
   power: 10,
   /** The tilt of the normal of the stones and of the snow, as a factor of the slope of the height. */
   tilt: 1,
-} as const satisfies { share: number; gloss: number; power: number; tilt: number };
+  /**
+   * The sheen of the sky on snow at a flat view angle, as a linear color. It is the pale violet
+   * of the sky near the horizon, and its factor is the share of the snow.
+   */
+  sheen: [0.1, 0.095, 0.2],
+} as const satisfies { share: number; gloss: number; power: number; tilt: number; sheen: Rgb };
 
 /** The uniforms of the lamp layer. The shaders of the town share them. */
 export interface LampUniforms {
@@ -39,6 +45,8 @@ export interface LampUniforms {
   readonly uLampColor: { value: Vector3[] };
   /** 1 when the shaders use the lamps, and 0 on the low tier. */
   readonly uLampOn: { value: number };
+  /** The linear color of the sheen of the sky on snow. */
+  readonly uSheen: { value: Vector3 };
 }
 
 /** The lamp layer of one town: its uniforms, and the number of its lights. */
@@ -61,17 +69,34 @@ export function lampUniforms(lights: readonly BakeLight[]): LampLayer {
       uLamps: { value: lights.map(({ at, reach }) => new Vector4(...at, reach)) },
       uLampColor: { value: lights.map(({ color }) => new Vector3(...color)) },
       uLampOn: { value: 1 },
+      uSheen: { value: new Vector3(...LAMP_LOOK.sheen) },
     },
     count: lights.length,
   };
 }
 
 /**
- * The GLSL of the lamp layer. The define `LAMPS` gives the number of lights. The falloff of a
- * light is the falloff of the bake (`lightAt()` of `christmas-town-mesh.ts`), so that the layer
- * and the baked pools agree on the reach of each lamp.
+ * The GLSL of the sheen of the sky on snow. A shader of snow that has no lamp layer, such as the
+ * buildings, includes this part alone.
+ */
+export const SHEEN_GLSL = /* glsl */ `
+uniform vec3 uSheen;
+
+// The pale sheen of the sky on snow: it grows toward a flat view angle (Schlick, power 4).
+float skySheen(vec3 normal, vec3 view) {
+  float grazing = 1.0 - clamp(dot(normal, view), 0.0, 1.0);
+  float square = grazing * grazing;
+  return 0.04 + 0.96 * square * square;
+}
+`;
+
+/**
+ * The GLSL of the lamp layer, with the sheen. The define `LAMPS` gives the number of lights. The
+ * falloff of a light is the falloff of the bake (`lightAt()` of `christmas-town-mesh.ts`), so
+ * that the layer and the baked pools agree on the reach of each lamp.
  */
 export const LAMP_GLSL = /* glsl */ `
+${SHEEN_GLSL}
 uniform vec4 uLamps[LAMPS];
 uniform vec3 uLampColor[LAMPS];
 uniform float uLampOn;

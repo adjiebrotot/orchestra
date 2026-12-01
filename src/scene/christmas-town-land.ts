@@ -854,6 +854,8 @@ void main() {
   // Damp stones show the lamps as soft warm streaks. The streaks fade with the size of the stones
   // on the screen, so that they do not sparkle.
   color += lampGloss(vWorld, tilt, view) * clamp(walked + 0.3 * dust, 0.0, 1.0) * top * (1.0 - cover) * fine * fine;
+  // The snow takes a pale sheen of the sky at a flat view angle.
+  color += uSheen * skySheen(tilt, view) * cover * (0.5 + 0.5 * thick) * (1.0 - smoothstep(60.0, 160.0, reach));
 
   vec2 grid = p * 16.0;
   vec2 cell = floor(grid);

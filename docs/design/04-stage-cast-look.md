@@ -1739,8 +1739,10 @@ stay intact.
     the light of the moon and of the stage. The damp stones in the middle of a street, and the
     dust of snow on the paving, show each lamp as a soft warm streak. The lobe of a streak has a
     low power, and it fades with the size of the stones on the screen, so that the cobbles do not
-    sparkle. A strong streak made the paving look like metal mesh. The low tier turns the layer
-    off (`setChristmasTownTier()`).
+    sparkle. A strong streak made the paving look like metal mesh. Snow on the ground and on the
+    roofs takes a pale violet sheen of the sky at a flat view angle (`LAMP_LOOK.sheen`), as a
+    real snow face reflects the sky. The sheen fades with the distance. The low tier turns the
+    lamp part off (`setChristmasTownTier()`), and keeps the sheen.
   - **Tree.** The great tree is of medium size and wide (`TOWN.tree`), so that its star stays
     below the top of the frame of the default view. Snow lies on the branch tips of each tier
     but the top tier (`TOWN.tree.tips`), and three garlands of warm lights wind up the tree in

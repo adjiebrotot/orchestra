@@ -25,7 +25,7 @@ import {
 } from './christmas-town-buildings.ts';
 import type { Church, Stall } from './christmas-town-buildings.ts';
 import { facadeOf, onFacade } from './christmas-town-facade.ts';
-import { lampUniforms } from './christmas-town-lamps.ts';
+import { SHEEN_GLSL, lampUniforms } from './christmas-town-lamps.ts';
 import type { Box, Facade } from './christmas-town-facade.ts';
 import { HOUSES, addHouse, houseLights, planCottage } from './christmas-town-houses.ts';
 import type { House, HouseKind } from './christmas-town-houses.ts';
@@ -813,6 +813,7 @@ void main() {
 // place, and a face has the coordinates `p`: along the face on the floor, and up. Far from the
 // camera, each pattern fades to its mean, so it does not shimmer.
 const BUILDING_FRAGMENT = /* glsl */ `
+${SHEEN_GLSL}
 uniform float uFloor;
 varying vec3 vColor;
 varying vec3 vWorld;
@@ -914,6 +915,9 @@ void main() {
       float cover = mix(thin, 1.0, smoothstep(0.17, 0.27, n));
       vec3 snow = vec3(0.7, 0.72, 0.82) * (1.0 - 0.07 * under * fade + 0.03 * lip * fade);
       color = vColor * mix(tiles, snow, cover);
+      // The snow takes a pale sheen of the sky at a flat view angle.
+      vec3 view = normalize(cameraPosition - vWorld);
+      color += uSheen * skySheen(dot(normal, view) < 0.0 ? -normal : normal, view) * cover;
       if (!gl_FrontFacing) {
         color = vColor * vec3(0.05, 0.03, 0.02);
       }
@@ -1653,6 +1657,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   buildingMaterial.uniforms['uCamera'] = { value: new Vector2(0, 100) };
   buildingMaterial.uniforms['uCutaway'] = { value: Math.cos(TOWN.cutaway) };
   buildingMaterial.uniforms['uFloor'] = { value: FLOOR_Y };
+  buildingMaterial.uniforms['uSheen'] = lamps.uniforms.uSheen;
   const buildingGeometry = buildingList.geometry();
   buildingGeometry.setAttribute('anchor', new BufferAttribute(new Float32Array(anchors), 3));
   const buildings = new Mesh(buildingGeometry, buildingMaterial);
