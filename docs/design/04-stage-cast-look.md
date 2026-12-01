@@ -720,7 +720,11 @@ of the fifth Tripo P2 rabbit (`assets/models/rabbit/tripo-p2/`) with no arm cut
 (`assets/models/rabbit/tripo-hand/`) is the body of the rabbit. Its source FBX is the
 target of its look, as for the Tripo wolf. It keeps the eyeballs of the source in their sockets,
 with no bead eyes, the finish `eye`, the eye light, and a blink lid on each eye ("Hand rig").
-Reason: the map paints a full eye on each eyeball (a black pupil, a brown ring, and a light). Its
+Reason: the map paints a full eye on each eyeball (a black pupil, a brown ring, and a light). The
+skin of the upper lids turns up 16° (`lidLower`, with a negative angle). Reason: the head of the
+violinist turns to the violin, and the default view then looks at each eye from 60° to 100° off its
+axis and 30° above it. The socket rim of the source hid most of the ball there, and the eyes read
+sleepy. The balls and the lids keep their size. Its
 color map (`rabbit-color.webp`, `tools/rabbit-maps.py`) gives the fur the chroma of the reference
 images (`FUR_CHROMA`) and adds fur strands (`STRANDS`). The pink skin, the eyes, and the brows
 keep the paint of the source. Reason: the source paints the fur cream and smooth, and the

@@ -401,7 +401,7 @@ def lower_lids(body, lid_frames):
     from the eye axis), lam = atan2(d . h, d . g), and |d| in ball radii r, the turn is
     angle * ss(psi0, psi1, psi) * (1 - ss(psi2, psi3, psi)) * (1 - ss(r0, r1, |d| / r)) *
     (1 - ss(l0, l1, |lam|)). A turn about c keeps the distance from c, so no vertex goes into the
-    ball."""
+    ball. A negative angle turns the skin up: it opens the eye (the rabbit)."""
     rule = P.get('lidLower')
     if not rule or not rule.get('angle'):
         return

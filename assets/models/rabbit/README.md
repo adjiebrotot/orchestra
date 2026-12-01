@@ -99,8 +99,8 @@ FBX file.
 
 | File | Size | SHA-256 |
 |---|---|---|
-| `tripo-hand/rabbit.rig.glb` | 1,305,860 bytes | `4e4c62aeca8ded52e9fc347e99986c6e34bacf981bff6efd2d8352237947f3d2` |
-| `tripo-hand/rabbit.rig.json` | 13,295 bytes | `d46521674d04cb4fa9b6242da511505e9418afce6fb6c43f2c0ad9107d36e45e` |
+| `tripo-hand/rabbit.rig.glb` | 1,307,252 bytes | `41b98c262bc8961dd7a59910ac880140892055005184f1b37d0ce20514ee990f` |
+| `tripo-hand/rabbit.rig.json` | 13,402 bytes | `31891be3aaa5f2feb9ad25e081ceb6beb6437229800719433e9ee30bb4c35e84` |
 
 The chain of the body is in `tools/blender/hand/rabbit/` (`build.py`, `make_config.py`,
 `params.json`, `base-config.json`, `redits.py`, `edge_rings.py`), and `pnpm hand-chain rabbit`
@@ -284,6 +284,14 @@ lid point, side edge, or back edge leaves the head (ray casts), and each open li
 0.002 units or more under the skin. The eye of the source opens less than the eye of the fourth
 rabbit (psi -34 to 29 degrees and lam -41 to 41 degrees of the ball show), and with the ranges of
 the fourth rabbit (psi -48 to 50, lam -55 to 60), up to 6 edge points left the head.
+
+**Upper lid skin.** The rule `lidLower` of the chain (`lower_lids()` of `tools/blender/hand/build_lib.py`)
+turns the skin above each ball up by 16 degrees (angle -16, psi 0 to 90 with the full turn from 20 to
+65, reach 1.5 to 2.4 ball radii, lam 50 to 80). It moves 78 vertices on the left and 77 on the right,
+at most 0.0088 units, and no vertex goes into a ball. The balls and the lids keep their size. Reason:
+in the default view of the app, the camera sees the ball 60 to 100 degrees off its axis and 30 degrees
+above it, and the socket rim hid 72 to 100 % of the ball (ray casts from the camera side). The eyes
+looked sleepy. With the closed lid, 3 directions of 221 show the ball through the skin (9 before).
 
 **Maps.** `tools/rabbit-maps.py` writes `rabbit-color.webp` and `rabbit-normal.webp` from the
 source maps, as `tools/mouse-maps.py`:
