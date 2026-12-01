@@ -1837,7 +1837,13 @@ stay intact.
     `SURFACES.snow`, so it has the snow grain and the glints.
   - **Stalls.** Thick snow with a round lip and a round crest lies on each plane of the roof of
     a stall, above a band of red shingles (`BUILDINGS.stall.snow`). The stalls stand next to the
-    stage, and a flat sheet of snow on their roofs looked thin and sharp there.
+    stage, and a flat sheet of snow on their roofs looked thin and sharp there. The snow is
+    shoveled to the sides, as at a real market: a round heap at each end of the front, with a
+    clear place in the middle for the customers, and a drift along each side wall and the back
+    wall (`addStallSnow()`). A thin run of snow lies on the front edge of each counter, a barrel
+    stands in the gap between the two stalls of a row, and crates stand in front of the end of the
+    front stall (`addBarrel()`, `addCrate()` of `scene/christmas-town-clutter.ts`). All of these
+    parts are in the cutaway group of their stall, so they leave the view with it.
   - **Load.** The module loads when a layout first needs it, so the first download does not hold
     it.
 - **Sunny island** (`ISLAND` of `scene/island.ts`, `ISLAND_LAND` of `scene/island-land.ts`,

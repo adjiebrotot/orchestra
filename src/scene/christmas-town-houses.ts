@@ -1245,16 +1245,18 @@ const DRIFT_STEP = 0.4;
  * @param from The start along the wall.
  * @param to The end along the wall.
  * @param random The random source.
+ * @param end The height of the drift at its two ends.
  */
-function addDrift(
+export function addDrift(
   list: Triangles,
   bake: Bake,
   f: Facade,
   from: number,
   to: number,
   random: () => number,
+  end = 0.07,
 ): void {
-  const pieces = Math.max(2, Math.round((to - from) / DRIFT_STEP));
+  const pieces = Math.max(2, Math.round((to - from) / (DRIFT_STEP * (end < 0.07 ? 0.7 : 1))));
   const knots = Math.max(1, Math.round((to - from) / 0.9));
   const knotHeights: number[] = [];
   for (let i = 0; i <= knots; i++) {
@@ -1269,7 +1271,7 @@ function addDrift(
     const height = knotHeights[j]! * (1 - smooth) + knotHeights[Math.min(knots, j + 1)]! * smooth;
     // The two ends thin out to a low bank.
     const edge = Math.min(i, pieces - i);
-    heights.push(edge === 0 ? 0.07 : height * Math.min(1, 0.45 + 0.28 * edge));
+    heights.push(edge === 0 ? end : height * Math.min(1, 0.45 + 0.28 * edge));
   }
   const at = (i: number, k: number): Vec3 => {
     const [out, share] = DRIFT[k]!;

@@ -18,6 +18,10 @@ import {
   snowLedge,
 } from './christmas-town-facade.ts';
 import type { Band, Facade } from './christmas-town-facade.ts';
+import { addCap, addSnowRun } from './christmas-town-caps.ts';
+import { addMound } from './christmas-town-props.ts';
+import { addBarrel, addCrate } from './christmas-town-clutter.ts';
+import { addDrift } from './christmas-town-houses.ts';
 import { SURFACES, addBall, addBox, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
 
@@ -766,6 +770,10 @@ export interface Stall {
   readonly facade: Facade;
   readonly paint: Rgb;
   readonly seed: number;
+  /** The end of the stall where a barrel stands, seen from the square: -1 left, 1 right, 0 none. */
+  readonly barrel: number;
+  /** The end of the stall where crates stand in front of it: -1 left, 1 right, 0 none. */
+  readonly crates: number;
 }
 
 /**
@@ -842,12 +850,17 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
     if (random() < 0.5) {
       addBall(list, bake, [p[0], p[1] + 0.09, p[2]], 0.09, color, 0.5);
     } else {
-      addBox(list, bake, p, [0.18, 0.12 + 0.1 * random(), 0.14], random() * Math.PI, [
-        color,
-        [0.6, 0.55, 0.45],
-      ]);
+      const boxHeight = 0.12 + 0.1 * random();
+      const boxTurn = random() * Math.PI;
+      addBox(list, bake, p, [0.18, boxHeight, 0.14], boxTurn, [color, [0.6, 0.55, 0.45]]);
+      // A few boxes at the front of the counter have snow that the wind blew under the roof.
+      if (d > -0.5 && random() < 0.7) {
+        addCap(list, bake, [p[0], p[1] + boxHeight, p[2]], [0.075, 0.055], 0.035, boxTurn, stall.seed + k, FACADE_COLORS.snow);
+      }
     }
   }
+  // A thin run of snow along the front edge of the counter, with small gaps.
+  addSnowRun(list, bake, onFacade(f, 0.05, 1.005, -0.2), onFacade(f, w - 0.05, 1.005, -0.2), 0.075, 0.04, stall.seed + 5, FACADE_COLORS.snow, 0.3);
   // The roof under snow, with the gable triangles of the side walls.
   const over = 0.4;
   const front = (u: number): Vec3 => onFacade(f, u, wall - 0.05, over);
@@ -947,5 +960,44 @@ export function addStall(list: Triangles, bake: Bake, stall: Stall, bulbs: Bulb[
       size: 0.2,
       phase: random() * 6,
     });
+  }
+  addStallSnow(list, bake, stall);
+}
+
+/**
+ * Adds the snow at the foot of a stall, as if people shoveled it to the sides: a drift at each
+ * end of the front, with a clear place in the middle for the customers, a drift along each side
+ * and the back, and a barrel and crates with caps of snow at the free ends of a row.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param stall The stall.
+ */
+function addStallSnow(list: Triangles, bake: Bake, stall: Stall): void {
+  const random = randomOf(stall.seed + 77);
+  const f = stall.facade;
+  const { width: w, depth } = BUILDINGS.stall;
+  // The snow of the front lies in a round heap at each end, with a clear place in the middle for
+  // the customers.
+  for (const [k, u] of [0.35, w - 0.35].entries()) {
+    list.withSurface(SURFACES.snow, () =>
+      addMound(list, bake, onFacade(f, u, 0, 0.42), 0.5 + 0.1 * random(), 0.24 + 0.08 * random(), stall.seed + 60 + k, FACADE_COLORS.snow),
+    );
+  }
+  list.surface = SURFACES.snow;
+  addDrift(list, bake, facadeOf(onFacade(f, 0, 0, -depth), [-f.along[0], 0, -f.along[2]]), 0.02, depth - 0.02, random, 0.02);
+  addDrift(list, bake, facadeOf(onFacade(f, w, 0, 0), f.along), 0.02, depth - 0.02, random, 0.02);
+  addDrift(list, bake, facadeOf(onFacade(f, w, 0, -depth), [-f.out[0], 0, -f.out[2]]), 0.02, w - 0.02, random, 0.02);
+  list.surface = SURFACES.plain;
+  if (stall.barrel !== 0) {
+    const u = stall.barrel < 0 ? -0.36 : w + 0.36;
+    addBarrel(list, bake, onFacade(f, u, 0, -0.35), 0.25, 0.7, stall.seed + 11, FACADE_COLORS.snow);
+  }
+  if (stall.crates !== 0) {
+    const u = stall.crates < 0 ? 0.4 : w - 0.4;
+    const turn = Math.atan2(f.along[2], f.along[0]);
+    addCrate(list, bake, onFacade(f, u, 0, 0.62), [0.5, 0.46, 0.5], turn + 0.12, stall.seed + 21, FACADE_COLORS.snow);
+    addCrate(list, bake, onFacade(f, u + (stall.crates < 0 ? 0.02 : -0.02), 0.46, 0.6), [0.36, 0.34, 0.38], turn - 0.3, stall.seed + 31, FACADE_COLORS.snow);
+    addCrate(list, bake, onFacade(f, u + (stall.crates < 0 ? 0.5 : -0.5), 0, 0.68), [0.38, 0.3, 0.38], turn + 0.5, stall.seed + 41, FACADE_COLORS.snow);
   }
 }

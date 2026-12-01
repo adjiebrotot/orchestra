@@ -1482,6 +1482,10 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
         facade: facadeOf([x, FLOOR_Y, z], [-sign, 0, 0]),
         paint: STALL_PAINTS[(k + (sign > 0 ? 1 : 0)) % STALL_PAINTS.length]!,
         seed: 900 + k * 7 + (sign > 0 ? 3 : 0),
+        // The back stall has a barrel at its front end, in the gap between the two stalls, and the
+        // front stall has crates in front of its back end.
+        barrel: k === 0 ? sign : 0,
+        crates: k === TOWN.stalls.count - 1 ? -sign : 0,
       });
     }
   }
