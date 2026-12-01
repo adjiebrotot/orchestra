@@ -298,8 +298,5 @@ export function addLightPool(
       '#include <common>',
       '#include <common>\nuniform vec4 uLightPool;\nuniform vec4 uLightPoolSpot;\nuniform vec2 uLightPoolLevels;\nuniform float uLightPoolBack;',
     )
-    .replace(
-      '#include <lights_fragment_begin>',
-      pool + spots,
-    );
+    .replace('#include <lights_fragment_begin>', pool + spots);
 }
