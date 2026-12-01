@@ -1485,6 +1485,7 @@ export class StageScene {
           bloomStrength: view.look.bloomStrength,
           bloomDiffusion: view.look.bloomDiffusion,
           shadowTint: view.look.shadowTint,
+          grain: view.look.grain,
           floorGloss: view.look.floorGloss,
         });
       } else {

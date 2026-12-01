@@ -102,6 +102,8 @@ export interface VenueLook {
    * each channel (design 4.5, post effects): none for a venue with no glow of its own.
    */
   readonly shadowTint: Rgb;
+  /** The size of the film grain, in display values. */
+  readonly grain: number;
 }
 
 /**
@@ -117,6 +119,8 @@ export interface VenueGlow {
   readonly bloomDiffusion: number;
   /** The tint that the final pass adds to the dark parts of the image, for each channel. */
   readonly shadowTint: Rgb;
+  /** The size of the film grain, in display values. */
+  readonly grain: number;
 }
 
 /**
@@ -132,6 +136,7 @@ export const TOWN_GLOW = {
   bloomStrength: 0.34,
   bloomDiffusion: 0.0055,
   shadowTint: [0.002, 0.008, 0.024],
+  grain: 0.02,
 } as const satisfies VenueGlow;
 
 /** The shadow tint of a venue with no glow of its own: none. */
@@ -372,6 +377,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       bloomStrength: POST_LOOK.bloomStrength,
       bloomDiffusion: POST_LOOK.diffusion,
       shadowTint: NO_TINT,
+      grain: POST_LOOK.grain,
     };
   }
 
@@ -414,6 +420,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
     bloomStrength: glow?.bloomStrength ?? POST_LOOK.bloomStrength,
     bloomDiffusion: glow?.bloomDiffusion ?? POST_LOOK.diffusion,
     shadowTint: glow?.shadowTint ?? NO_TINT,
+    grain: glow?.grain ?? POST_LOOK.grain,
     backdrop,
   };
 }

@@ -2065,6 +2065,8 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   the image after the grade, with a weight that falls to zero at white. Only the Christmas town sets
   it (`TOWN_GLOW`). The dark snow and the far land then lean toward blue, and the warm pools of the
   lamps and the stage stand out against them. The lit parts and the fur keep their colors.
+  The town also has a finer film grain (`grain` of `VenueGlow`), because the grain of the hall
+  showed as noise over the large dark snow.
 - **Lens fringe** (`LENS_FRINGE`). The final pass moves the red of the scene a little outward and
   the blue a little inward, with the square of the distance from the middle of the frame, as the
   lateral color of a real film lens. The middle of the frame stays sharp, so the faces do not
