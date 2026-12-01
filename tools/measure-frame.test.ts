@@ -20,14 +20,14 @@ import {
   frameOptions,
   gpuGuardFaults,
   loadsText,
-  maximumCover,
-  maximumShare,
+  lowStateMs,
   messageLines,
   middleFramesPerSecond,
   frameStats,
   frameTable,
   framesPerSecond,
   stateTimes,
+  thermalFaults,
   meetsTarget,
   sumByFrame,
   traceFrames,
@@ -277,42 +277,46 @@ describe('stateTimes', () => {
 });
 
 describe('gpuGuardFaults', () => {
-  const states = (maximum: number, minimum: number) =>
-    new Map([
-      ['Minimum', minimum],
-      ['Maximum', maximum],
+  const cell = (fmt: string, raw = ''): TraceCell => ({ fmt, raw });
+  const row = (state: string, ms: number) => [
+    cell('0'),
+    cell(`${ms} ms`, `${ms * 1e6}`),
+    cell(state),
+  ];
+  const table = (rows: ReturnType<typeof row>[]) => ({
+    columns: ['start', 'duration', 'gpu-performance-state'],
+    rows,
+  });
+
+  it('ignores the short rows of "Minimum" at the two ends of the trace', () => {
+    const ends = table([row('Minimum', 0.3), row('Maximum', 98), row('Minimum', 0.3)]);
+    expect(lowStateMs(ends)).toBe(0);
+    expect(lowStateMs(table([]))).toBe(0);
+  });
+
+  it('adds the long rows of a lower state', () => {
+    expect(lowStateMs(table([row('Maximum', 900), row('Medium', 20), row('Minimum', 8)]))).toBe(28);
+    expect(() => lowStateMs({ columns: ['start'], rows: [] })).toThrow(/state/);
+  });
+
+  it('gives the thermal states other than Nominal', () => {
+    const rows = [['Nominal'], ['Fair'], ['Fair']].map(([name]) => [cell(name ?? '')]);
+    expect(thermalFaults({ columns: ['thermal-state'], rows })).toEqual(['Fair']);
+  });
+
+  it('passes a trace with no low state, a cool Mac, and little other GPU work', () => {
+    expect(gpuGuardFaults(0, [], 0.1)).toEqual([]);
+  });
+
+  it('fails a lower clock, a hot Mac, and other GPU work above 10%', () => {
+    expect(gpuGuardFaults(400, [], 0.02)).toEqual([
+      'The GPU was in a lower state than "Maximum" for 400 ms, above 5 ms.',
     ]);
-
-  it('gives the share of the state time in "Maximum"', () => {
-    expect(maximumShare(states(2924, 1))).toBeCloseTo(0.99966, 5);
-    expect(maximumShare(new Map())).toBe(0);
-  });
-
-  it('gives the part of the span of the GPU intervals that the "Maximum" rows cover', () => {
-    expect(maximumCover(states(2700, 1), 3600)).toBe(0.75);
-    expect(maximumCover(states(2700, 1), 0)).toBe(0);
-  });
-
-  it('passes a trace at "Maximum" with little other GPU work', () => {
-    expect(gpuGuardFaults(states(2700, 300), 0.1, 3400)).toEqual([]);
-  });
-
-  it('fails a lower clock and other GPU work above 10%', () => {
-    expect(gpuGuardFaults(states(2600, 400), 0.02, 3400)).toEqual([
-      'The GPU was in its "Maximum" state for 86.7% of the state time, below 90%.',
+    expect(gpuGuardFaults(0, ['Fair'], 0)).toEqual([
+      'The thermal state of the Mac was Fair, not Nominal.',
     ]);
-    expect(gpuGuardFaults(states(3000, 0), 0.27, 3400)).toEqual([
+    expect(gpuGuardFaults(0, [], 0.27)).toEqual([
       'Other processes used the GPU in 27% of the trace, above 10%.',
-    ]);
-    expect(gpuGuardFaults(new Map(), 0, 3400)).toHaveLength(2);
-  });
-
-  it('fails one short "Maximum" row in a long trace', () => {
-    // A low state that is open at both ends of the trace has no row.
-    const short = new Map([['Maximum', 50]]);
-    expect(maximumShare(short)).toBe(1);
-    expect(gpuGuardFaults(short, 0, 3500)).toEqual([
-      'The rows of the "Maximum" state cover 1.4% of the span of the GPU intervals, below 60%.',
     ]);
   });
 });

@@ -21,7 +21,6 @@ import {
   droppedPerFrame,
   frameCheckFaults,
   gpuIntervals,
-  gpuSpanMs,
   otherGpuShare,
   parseTraceTable,
   webglFrames,
@@ -52,14 +51,15 @@ const METAL_SEC = 3;
 /** The largest part of the Metal trace with other GPU work for a valid GPU phase (design 9.7). */
 const OTHER_GPU_LIMIT = 0.1;
 
-/** The least part of the GPU state time in the state "Maximum" for a valid GPU phase. */
-const MIN_MAXIMUM_SHARE = 0.9;
-
 /**
- * The least part of the span of the GPU intervals that the rows of the state "Maximum" cover for
- * a valid GPU phase (design 9.7). Kept traces give 73.6% to 95.9%.
+ * The shortest row of the table of the GPU performance states that counts as a lower state, in
+ * milliseconds. Each trace starts and ends with a row of the state "Minimum" of about 0.3 ms,
+ * which is the change of the state and no time at a low clock.
  */
-const MIN_MAXIMUM_COVER = 0.6;
+const LOW_STATE_ROW_MS = 5;
+
+/** The largest time of a lower GPU state for a valid GPU phase, in milliseconds. */
+const MAX_LOW_STATE_MS = 5;
 
 /**
  * The song time of the seek before the Chrome trace, in seconds. The trace of 10 s then covers
@@ -554,62 +554,56 @@ export function stateTimes(table: TraceTable): Map<string, number> {
 }
 
 /**
- * Calculates the part of the time of the GPU state rows in the state "Maximum". The table has a
- * row for each state interval that starts and ends in the trace, so the open state at the start
- * and at the end of the trace has no row.
+ * Adds the time of the rows of the table `gpu-performance-state-intervals` that are in a lower
+ * state than "Maximum" and last at least {@link LOW_STATE_ROW_MS}. The table is no clock log: the
+ * trace puts one row of the state "Minimum" of about 0.3 ms at its start and at its end, and the
+ * row of the state "Maximum" between them can end at any time of the record, with no row after
+ * it, while the GPU time of the frames stays the same. Only a long row of a lower state shows a
+ * lower clock.
  *
- * @param states The time of each state ({@link stateTimes}).
- * @returns The part, from 0 to 1, or 0 with no rows.
+ * @param table The parsed table.
+ * @returns The time of the long rows of a lower state, in milliseconds.
+ * @throws Error if the table has no state column or no duration column.
  */
-export function maximumShare(states: ReadonlyMap<string, number>): number {
-  let all = 0;
-  for (const ms of states.values()) {
-    all += ms;
+export function lowStateMs(table: TraceTable): number {
+  const state = table.columns.indexOf('gpu-performance-state');
+  const duration = table.columns.indexOf('duration');
+  if (state < 0 || duration < 0) {
+    throw new Error('The table of the GPU performance states has no state or duration column.');
   }
-  return all > 0 ? (states.get('Maximum') ?? 0) / all : 0;
-}
-
-/**
- * Calculates the part of the span of the GPU intervals that the rows of the state "Maximum"
- * cover. A low state that is open at the start or at the end of the trace has no row, so
- * {@link maximumShare} does not see it.
- *
- * @param states The time of each state ({@link stateTimes}).
- * @param spanMs The span of the GPU intervals of the trace, in milliseconds.
- * @returns The part, from 0, or 0 with no span.
- */
-export function maximumCover(states: ReadonlyMap<string, number>, spanMs: number): number {
-  return spanMs > 0 ? (states.get('Maximum') ?? 0) / spanMs : 0;
+  let total = 0;
+  for (const row of table.rows) {
+    const ms = Number(row[duration]?.raw ?? 0) / 1e6;
+    if (row[state]?.fmt !== 'Maximum' && ms >= LOW_STATE_ROW_MS) {
+      total += ms;
+    }
+  }
+  return total;
 }
 
 /**
  * Gives the faults of the guard of the GPU phase (design 9.7). With a fault, the GPU values of
  * the trace are not valid: a lower clock or the work of other processes makes them too high.
  *
- * @param states The time of each GPU performance state in the trace.
+ * @param lowMs The time of the long rows of a lower GPU state ({@link lowStateMs}).
+ * @param thermal The thermal states of the trace other than "Nominal", such as `Fair`.
  * @param otherShare The part of the trace in which other processes used the GPU.
- * @param spanMs The span of the GPU intervals of the trace, in milliseconds.
  * @returns A text for each fault, or an empty list.
  */
 export function gpuGuardFaults(
-  states: ReadonlyMap<string, number>,
+  lowMs: number,
+  thermal: readonly string[],
   otherShare: number,
-  spanMs: number,
 ): string[] {
   const faults: string[] = [];
-  const share = maximumShare(states);
-  if (share < MIN_MAXIMUM_SHARE) {
+  if (lowMs > MAX_LOW_STATE_MS) {
     faults.push(
-      `The GPU was in its "Maximum" state for ${(share * 100).toFixed(1)}% of the state time, ` +
-        `below ${MIN_MAXIMUM_SHARE * 100}%.`,
+      `The GPU was in a lower state than "Maximum" for ${lowMs.toFixed(0)} ms, above ` +
+        `${MAX_LOW_STATE_MS} ms.`,
     );
   }
-  const cover = maximumCover(states, spanMs);
-  if (cover < MIN_MAXIMUM_COVER) {
-    faults.push(
-      `The rows of the "Maximum" state cover ${(cover * 100).toFixed(1)}% of the span of the ` +
-        `GPU intervals, below ${MIN_MAXIMUM_COVER * 100}%.`,
-    );
+  if (thermal.length > 0) {
+    faults.push(`The thermal state of the Mac was ${thermal.join(', ')}, not Nominal.`);
   }
   if (otherShare > OTHER_GPU_LIMIT) {
     faults.push(
@@ -618,6 +612,19 @@ export function gpuGuardFaults(
     );
   }
   return faults;
+}
+
+/**
+ * Gives the thermal states of the table `device-thermal-state-intervals` of a trace other than
+ * "Nominal". A hot Mac lowers the clock of the GPU.
+ *
+ * @param table The parsed table.
+ * @returns The state of each row that is not "Nominal", with no repeat.
+ */
+export function thermalFaults(table: TraceTable): string[] {
+  const state = table.columns.indexOf('thermal-state');
+  const found = table.rows.map((row) => row[state]?.fmt ?? '').filter((name) => name !== 'Nominal');
+  return [...new Set(found)];
 }
 
 /**
@@ -731,8 +738,35 @@ async function playDemo(browser: Browser, base: string, options: FrameOptions): 
     await startCinematic(page);
   }
   await page.click(FIRST_PLAY);
+  await pinHighQuality(page);
   await page.waitForTimeout(WARM_SEC * 1000);
   return page;
+}
+
+/**
+ * Pins the setting "Quality" of the page at "High" (design 2.6). The automatic tier drops a step
+ * when the mean frame interval of a window is above 1.08 times the interval of the display that
+ * it reads from the fast frames. With no frame cap, the frames come at 150 to 220 fps, so the
+ * tier dropped to the medium tier in some runs, with a lower pixel ratio, and the table was no
+ * measure of the high tier. A pinned setting also keeps the drawing buffer at the size that the
+ * self-check of the trace expects.
+ *
+ * @param page The page after the first play.
+ */
+async function pinHighQuality(page: Page): Promise<void> {
+  const tab = page.getByRole('tab', { name: 'Settings' });
+  const toggle = page.locator('.bar button[aria-expanded]');
+  if (!(await tab.isVisible())) {
+    await toggle.click();
+  }
+  await tab.click();
+  await page
+    .getByRole('group', { name: 'Quality' })
+    .getByRole('button', { name: 'High', exact: true })
+    .click();
+  if ((await toggle.getAttribute('aria-expanded')) === 'true') {
+    await toggle.click();
+  }
 }
 
 /**
@@ -1078,10 +1112,12 @@ interface UncappedMeasure {
   readonly metal: readonly number[] | null;
   /** The time of each GPU performance state in the trace, in milliseconds, or `null`. */
   readonly states: ReadonlyMap<string, number> | null;
+  /** The time of the long rows of a lower GPU state, in milliseconds, or `null`. */
+  readonly lowMs: number | null;
+  /** The thermal states of the trace other than "Nominal", or `null` with no trace. */
+  readonly thermal: readonly string[] | null;
   /** The part of the trace time in which other processes used the GPU, or `null`. */
   readonly otherShare: number | null;
-  /** The span of the GPU intervals of the trace, in milliseconds, or `null` with no trace. */
-  readonly spanMs: number | null;
   /** The self-check of the WebGL frames of the trace, or `null` with no trace. */
   readonly check: FrameCheck | null;
   /** The frame rate of the page in the middle of the record, or `null` with no trace. */
@@ -1121,8 +1157,9 @@ async function measureUncapped(base: string, options: FrameOptions): Promise<Unc
     if (!options.metal) {
       const none = {
         states: null,
+        lowMs: null,
+        thermal: null,
         otherShare: null,
-        spanMs: null,
         check: null,
         traceFps: null,
         faults: [],
@@ -1176,11 +1213,13 @@ async function measureUncapped(base: string, options: FrameOptions): Promise<Unc
     const check = checkFrames(intervals, `(${gpu.id})`, canvas, frames);
     const traceFps = middleFramesPerSecond(end.marks);
     const faults = frameCheckFaults(check, canvasWriteFrames(check));
-    const states = stateTimes(await table('gpu-performance-state-intervals'));
+    const stateTable = await table('gpu-performance-state-intervals');
+    const states = stateTimes(stateTable);
+    const lowMs = lowStateMs(stateTable);
+    const thermal = thermalFaults(await table('device-thermal-state-intervals'));
     const otherShare = otherGpuShare(intervals, `(${gpu.id})`);
-    const spanMs = gpuSpanMs(intervals);
     const metalTimes = frames.map((frame) => busyMs(frame));
-    const values = { states, otherShare, spanMs, songs, canvas, check, traceFps, faults };
+    const values = { states, lowMs, thermal, otherShare, songs, canvas, check, traceFps, faults };
     return { info, probe, metal: metalTimes, ...values };
   } finally {
     await browser.close();
@@ -1196,10 +1235,10 @@ async function measureUncapped(base: string, options: FrameOptions): Promise<Unc
  * @returns The faults, or an empty list with no Metal trace.
  */
 function guardFaults(measure: UncappedMeasure): string[] {
-  if (!measure.states || measure.otherShare === null || measure.spanMs === null) {
+  if (measure.lowMs === null || measure.thermal === null || measure.otherShare === null) {
     return [];
   }
-  return gpuGuardFaults(measure.states, measure.otherShare, measure.spanMs);
+  return gpuGuardFaults(measure.lowMs, measure.thermal, measure.otherShare);
 }
 
 /** The longest wait for the end of the measure after a signal, in milliseconds. */
@@ -1490,12 +1529,11 @@ async function main(): Promise<void> {
       console.log('No Metal trace (--no-metal, or no Xcode): the tool does not check the GPU.');
     } else {
       const states = [...uncapped.states].map(([name, ms]) => `${name} ${ms.toFixed(0)} ms`);
-      const maximum = (maximumShare(uncapped.states) * 100).toFixed(1);
-      const cover = (maximumCover(uncapped.states, uncapped.spanMs ?? 0) * 100).toFixed(1);
       console.log(
-        `GPU performance states in the Metal trace: ${states.join(', ')} ` +
-          `(${maximum}% "Maximum"). The "Maximum" rows cover ${cover}% of the span of the GPU ` +
-          `intervals.`,
+        `GPU performance states in the Metal trace: ${states.join(', ')} (for information: ` +
+          `the row of "Maximum" can end early with no change of the frame time). Long rows of a ` +
+          `lower state: ${(uncapped.lowMs ?? 0).toFixed(0)} ms. Thermal states other than ` +
+          `Nominal: ${uncapped.thermal?.join(', ') || 'none'}.`,
       );
       const other = (uncapped.otherShare * 100).toFixed(0);
       console.log(`Other processes used the GPU in ${other}% of the Metal trace.`);
@@ -1514,9 +1552,9 @@ async function main(): Promise<void> {
       }
       const verdict = guard.length > 0 ? `not valid. ${guard.join(' ')}` : 'valid.';
       console.log(
-        `Guard of the GPU phase (at least ${MIN_MAXIMUM_SHARE * 100}% "Maximum", "Maximum" ` +
-          `rows over at least ${MIN_MAXIMUM_COVER * 100}% of the span, at most ` +
-          `${OTHER_GPU_LIMIT * 100}% other GPU work), ${records} record(s): ${verdict}`,
+        `Guard of the GPU phase (at most ${MAX_LOW_STATE_MS} ms in a lower GPU state, thermal ` +
+          `state Nominal, at most ${OTHER_GPU_LIMIT * 100}% other GPU work), ${records} ` +
+          `record(s): ${verdict}`,
       );
     }
     if (options.keep) {

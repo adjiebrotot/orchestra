@@ -150,7 +150,10 @@ The development Mac is an Apple M1 Max with Chrome.
   regression, compare the frames of the trace time on both commits.
 - The GPU time of a frame comes from a Metal System Trace with no frame cap, because at 60 fps the
   GPU lowers its clock and a timer query measures the clock more than the work. Guards check a
-  quiet CPU and the highest GPU state.
+  quiet CPU, no long row of a lower GPU state, the thermal state "Nominal", and no other GPU work.
+  The tool pins the setting "Quality" at "High" (2.6), because with no frame cap the automatic
+  tier can drop to the medium tier. The row of the state "Maximum" is no guard: it can end early
+  with no change of the frame time.
 - A change does not need a `pnpm frame` run. The check runs when the user or the manager asks,
   or for a change whose goal is speed, with the table in the report or the commit message. The
   reason: a run takes about 3 minutes, its guards often refuse the GPU phase while other work runs,
