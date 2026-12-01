@@ -1289,11 +1289,18 @@ function snowPoints(unit: number, half: number): Points {
 }
 
 /**
+ * The render order of the parts at the far plane (the sky, the clouds, the far hills). They draw
+ * after the opaque parts, with the depth test and no depth write, so they shade only the pixels
+ * that no part covers. They still draw before the blended parts.
+ */
+const FAR_ORDER = 1000;
+
+/**
  * Makes a material of baked colors.
  *
  * @param vertex The vertex shader.
  * @param fragment The fragment shader.
- * @param far True for a part at the far plane, with no depth test and no depth write.
+ * @param far True for a part at the far plane, with no depth write ({@link FAR_ORDER}).
  * @param colors True for a geometry with a color for each vertex.
  * @returns The material.
  */
@@ -1310,7 +1317,6 @@ function bakedMaterial(
     uniforms: { uTime: { value: 0 } },
   });
   if (far) {
-    material.depthTest = false;
     material.depthWrite = false;
   }
   // A depth pass keeps this material, so that it also shows the opacity of the buildings.
@@ -1588,11 +1594,11 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   skyMaterial.side = BackSide;
   skyMaterial.uniforms['uMoon'] = { value: new Vector3(...MOON.direction) };
   const sky = new Mesh(skyGeometry(), skyMaterial);
-  sky.renderOrder = -30;
+  sky.renderOrder = FAR_ORDER;
   sky.frustumCulled = false;
   sky.name = 'sky';
   const far = new Mesh(farGeometry(), bakedMaterial(FAR_VERTEX, LAND_FRAGMENT, true));
-  far.renderOrder = -20;
+  far.renderOrder = FAR_ORDER + 1;
   far.frustumCulled = false;
 
   const groundMaterial = bakedMaterial(GROUND_VERTEX, GROUND_FRAGMENT, false);
