@@ -561,6 +561,5 @@ export function addSteps(
     turn: frame.turn,
     reach: 0.3,
     strength: 0.5,
-    anchor: null,
   };
 }

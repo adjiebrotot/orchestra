@@ -28,15 +28,10 @@ export interface Shade {
   readonly reach: number;
   /** The strength of the shade at the box, from 0 to 1. */
   readonly strength: number;
-  /**
-   * The anchor of the building of the shade for the cutaway of the square: x, z, and the radius of
-   * the footprint. Null for a part that stays in the view.
-   */
-  readonly anchor: Vec3 | null;
 }
 
 /**
- * Gives a round shade under a part that stays in the view.
+ * Gives a round shade under a part.
  *
  * @param at The middle of the part on the ground.
  * @param radius The radius of the shade, in meters.
@@ -44,7 +39,7 @@ export interface Shade {
  * @returns The shade.
  */
 export function roundShade(at: Vec3, radius: number, strength: number): Shade {
-  return { at, half: [0, 0], turn: 0, reach: radius, strength, anchor: null };
+  return { at, half: [0, 0], turn: 0, reach: radius, strength };
 }
 
 /**
@@ -58,7 +53,6 @@ export function shadeGeometry(shades: readonly Shade[]): BufferGeometry {
   const positions: number[] = [];
   const places: number[] = [];
   const boxes: number[] = [];
-  const anchors: number[] = [];
   const index: number[] = [];
   for (const [i, shade] of shades.entries()) {
     const [hx, hz] = shade.half;
@@ -79,8 +73,6 @@ export function shadeGeometry(shades: readonly Shade[]): BufferGeometry {
       );
       places.push(u, v);
       boxes.push(hx, hz, shade.reach, shade.strength);
-      // A radius below 0 marks a shade with no anchor.
-      anchors.push(...(shade.anchor ?? [0, 0, -1]));
     }
     index.push(i * 4, i * 4 + 2, i * 4 + 1, i * 4, i * 4 + 3, i * 4 + 2);
   }
@@ -88,38 +80,24 @@ export function shadeGeometry(shades: readonly Shade[]): BufferGeometry {
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
   geometry.setAttribute('place', new BufferAttribute(new Float32Array(places), 2));
   geometry.setAttribute('box', new BufferAttribute(new Float32Array(boxes), 4));
-  geometry.setAttribute('anchor', new BufferAttribute(new Float32Array(anchors), 3));
   geometry.setIndex(index);
   return geometry;
 }
 
-/**
- * Gives the vertex shader of the shade. The shade of a building leaves the view with its
- * building.
- *
- * @param cutaway The GLSL code of the cutaway of the square, with the function `cutAway`.
- * @returns The shader.
- */
-export function shadeVertex(cutaway: string): string {
-  return /* glsl */ `
+// The shade of a building stays when the building is see-through: it is the contact shade of the
+// ground, as the shadows of the other venues.
+export const SHADE_VERTEX = /* glsl */ `
 attribute vec2 place;
 attribute vec4 box;
-attribute vec3 anchor;
-${cutaway}
 varying vec2 vPlace;
 varying vec4 vBox;
 void main() {
   vPlace = place;
   vBox = box;
-  if (anchor.z >= 0.0 && cutAway(anchor)) {
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-    return;
-  }
   gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
   gl_Position.z = min(gl_Position.z, gl_Position.w * 0.999999);
 }
 `;
-}
 
 // The shade is full at the box of the part and fades to nothing at its reach, with a soft curve.
 export const SHADE_FRAGMENT = /* glsl */ `

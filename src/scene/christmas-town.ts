@@ -9,9 +9,10 @@ import {
   NormalBlending,
   Points,
   ShaderMaterial,
-  Vector2,
   Vector3,
 } from 'three';
+
+import type { DataTexture } from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
@@ -65,9 +66,17 @@ import {
   SHADE_FRAGMENT,
   roundShade,
   shadeGeometry,
-  shadeVertex,
+  SHADE_VERTEX,
 } from './christmas-town-shade.ts';
 import type { Shade } from './christmas-town-shade.ts';
+import {
+  SEE_FRAGMENT_HEAD,
+  SEE_VERTEX_BODY,
+  SEE_VERTEX_HEAD,
+  SEE_KEY,
+  SeeThrough,
+  seeParts,
+} from './see-through.ts';
 import { FAR_VERTEX, SKY_FRAGMENT, skyGeometry } from './christmas-town-sky.ts';
 import { SNOW, walkToPaving } from './christmas-town-snow.ts';
 import type { Trodden } from './christmas-town-snow.ts';
@@ -301,11 +310,11 @@ export const TOWN = {
     ],
   },
   /**
-   * The cutaway of the square: a camera farther from the stage than a building sees no building
-   * within this angle of its own direction from the stage middle, so that no house stands in
-   * front of the orchestra. A camera in or near the footprint of a building does not see it.
+   * The size of a cell of the solid parts of a building, a lamp post, or a pine for the
+   * see-through test, in meters. An object becomes see-through only where it hides a player
+   * ({@link SeeThrough}).
    */
-  cutaway: (38 * Math.PI) / 180,
+  seeCell: 1,
   /**
    * The two snowmen in front of the stage, as in `town-target.webp`: the height of a snowman to
    * the top of its head, and the place of each one: its x past the stage edge, with the sign of
@@ -801,27 +810,13 @@ function addLanterns(list: Triangles, bake: Bake, posts: readonly Lantern[]): vo
   }
 }
 
-// The cutaway of the square: a building between the camera and the stage, or with the camera in
-// or near its footprint, leaves the view. Its anchor holds the middle of the building on the
-// floor (x, z) and the radius of its footprint.
-const CUTAWAY = /* glsl */ `
-uniform vec2 uCamera;
-uniform float uCutaway;
-bool cutAway(vec3 anchor) {
-  float reach = length(anchor.xy);
-  float distance = length(uCamera);
-  bool behind = reach + 1.0 < distance && dot(anchor.xy / max(reach, 1e-3), uCamera / max(distance, 1e-3)) > uCutaway;
-  bool inside = length(uCamera - anchor.xy) < anchor.z + 0.8;
-  return behind || inside;
-}
-`;
-
-// The buildings: as the near parts, and with the cutaway. The corners of a cut building leave the
-// clip space, so the GPU drops its triangles, as in the hall.
+// The buildings: as the near parts, with the opacity of their object. The multisample target
+// turns the opacity into the cover of its samples, so a see-through building needs no discard and
+// no sort.
 const BUILDING_VERTEX = /* glsl */ `
+${SEE_VERTEX_HEAD}
 attribute vec3 anchor;
 attribute float surface;
-${CUTAWAY}
 varying vec3 vColor;
 varying vec3 vWorld;
 varying float vSurface;
@@ -830,10 +825,7 @@ void main() {
   vColor = color;
   vSurface = surface;
   vAnchor = anchor.xy;
-  if (cutAway(anchor)) {
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-    return;
-  }
+  ${SEE_VERTEX_BODY}
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
   gl_Position = projectionMatrix * viewMatrix * world;
@@ -863,6 +855,7 @@ void main() {
 // place, and a face has the coordinates `p`: along the face on the floor, and up. Far from the
 // camera, each pattern fades to its mean, so it does not shimmer.
 const BUILDING_FRAGMENT = /* glsl */ `
+${SEE_FRAGMENT_HEAD}
 ${LAMP_GLSL}
 ${GRAIN_GLSL}
 ${GLINT_GLSL}
@@ -994,7 +987,7 @@ void main() {
       color += roofGlints(normal, view, 1.0);
     }
   }
-  gl_FragColor = vec4(color, 1.0);
+  gl_FragColor = vec4(color, vSee);
   #include <colorspace_fragment>
 }
 `;
@@ -1060,14 +1053,14 @@ void main() {
 
 // A light point: a bright core and a soft halo that face the camera, with a slow twinkle. The
 // size is in meters, so a near bulb is a large soft disc. A bulb of a building, such as a candle
-// in a window, leaves the view with its building (CUTAWAY).
+// in a window, takes the opacity of its building as its light (SEE).
 const BULB_VERTEX = /* glsl */ `
 attribute vec3 tint;
 attribute float size;
 attribute float phase;
-#ifdef CUTAWAY
-attribute vec3 anchor;
-${CUTAWAY}
+#ifdef SEE
+attribute float see;
+uniform sampler2D uSee;
 #endif
 uniform float uPixels;
 uniform float uTime;
@@ -1075,14 +1068,9 @@ uniform float uTwinkle;
 varying vec3 vTint;
 varying float vCore;
 void main() {
-  #ifdef CUTAWAY
-  if (cutAway(anchor)) {
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-    gl_PointSize = 0.0;
-    vTint = vec3(0.0);
-    vCore = 0.0;
-    return;
-  }
+  float seen = 1.0;
+  #ifdef SEE
+  seen = see < 0.0 ? 1.0 : texelFetch(uSee, ivec2(int(see + 0.5), 0), 0).r;
   #endif
   vec4 view = viewMatrix * modelMatrix * vec4(position, 1.0);
   float pixels = 2.0 * size * projectionMatrix[1][1] * uPixels * 0.5 / -view.z;
@@ -1090,7 +1078,7 @@ void main() {
   // A small bulb keeps its light: the core grows to one pixel and the light falls with it.
   vCore = clamp(pixels / gl_PointSize, 0.15, 1.0);
   float twinkle = 1.0 - uTwinkle + uTwinkle * (0.55 + 0.45 * sin(uTime * 1.7 + phase * 3.0));
-  vTint = tint * twinkle;
+  vTint = tint * twinkle * seen;
   float distance = length(view.xyz);
   view.xyz *= 1.0 - min(size, distance - 0.2) / distance;
   gl_Position = projectionMatrix * view;
@@ -1192,15 +1180,17 @@ void main() {
  * @param bulbs The bulbs.
  * @param fragment The fragment shader.
  * @param twinkle The share of the light that twinkles.
- * @param anchors The anchor of the building of each bulb, x, z, and radius, for the cutaway of
- *   the bulbs of the buildings, or null for bulbs that stay in the view.
+ * @param sees The id of the see-through object of each bulb, for the bulbs of the buildings, or
+ *   null for bulbs that stay lit.
+ * @param uSee The uniform of the opacities of the objects, with `sees`.
  * @returns The points, with additive light and no depth write.
  */
 function bulbPoints(
   bulbs: readonly Bulb[],
   fragment: string,
   twinkle: number,
-  anchors: readonly number[] | null = null,
+  sees: readonly number[] | null = null,
+  uSee: { value: DataTexture } | null = null,
 ): Points {
   const positions = new Float32Array(bulbs.length * 3);
   const tints = new Float32Array(bulbs.length * 3);
@@ -1229,11 +1219,10 @@ function bulbPoints(
     blending: AdditiveBlending,
     depthWrite: false,
   });
-  if (anchors) {
-    geometry.setAttribute('anchor', new BufferAttribute(new Float32Array(anchors), 3));
-    material.defines = { CUTAWAY: '' };
-    material.uniforms['uCamera'] = { value: new Vector2(0, 100) };
-    material.uniforms['uCutaway'] = { value: Math.cos(TOWN.cutaway) };
+  if (sees && uSee) {
+    geometry.setAttribute('see', new BufferAttribute(new Float32Array(sees), 1));
+    material.defines = { SEE: '' };
+    material.uniforms['uSee'] = uSee;
   }
   return new Points(geometry, material);
 }
@@ -1342,7 +1331,7 @@ function bakedMaterial(
     material.depthTest = false;
     material.depthWrite = false;
   }
-  // A depth pass keeps this material, so that it also drops the cut buildings, as in the hall.
+  // A depth pass keeps this material, so that it also shows the opacity of the buildings.
   material.allowOverride = false;
   return material;
 }
@@ -1650,45 +1639,48 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   // The ground draws first of the near parts: past the far plane, all have one depth.
   ground.renderOrder = -15;
 
-  // Each vertex of a building holds the middle of its building on the floor, for the cutaway.
+  // Each vertex of a building holds the middle of its building on the floor, for the tone of its
+  // surface, and the id of its object, for the see-through test.
   const bulbs: Bulb[] = [];
   const buildingList = new Triangles();
   const anchors: number[] = [];
-  // Each bulb of a building, such as a candle in a window, holds the same anchor.
-  const bulbAnchors: number[] = [];
+  const buildingSees: number[] = [];
+  // Each bulb of a building, such as a candle in a window, holds the same id.
+  const bulbSees: number[] = [];
+  let seeCount = 0;
   const anchorAt = (x: number, z: number, radius: number, add: () => void): void => {
     const before = buildingList.positions.length / 3;
     const bulbsBefore = bulbs.length;
     add();
+    const id = seeCount++;
     for (let k = before; k < buildingList.positions.length / 3; k++) {
       anchors.push(x, z, radius);
+      buildingSees.push(id);
     }
     for (let k = bulbsBefore; k < bulbs.length; k++) {
-      bulbAnchors.push(x, z, radius);
+      bulbSees.push(id);
     }
   };
   const anchor = (facade: Facade, width: number, depth: number, add: () => void): void => {
     const middle = onFacade(facade, width / 2, 0, -depth / 2);
     anchorAt(middle[0], middle[2], Math.hypot(width, depth) / 2, add);
   };
-  // The contact shade of each part on the ground. The shade of a building leaves the view with it.
+  // The contact shade of each part on the ground. It stays when its building is see-through.
   const shades: Shade[] = [
-    { at: [0, FLOOR_Y, 0], half: [half, half], turn: 0, reach: 0.75, strength: 0.5, anchor: null },
+    { at: [0, FLOOR_Y, 0], half: [half, half], turn: 0, reach: 0.75, strength: 0.5 },
     roundShade([tree.x, FLOOR_Y, tree.z], treeReach * 1.05, 0.6),
     ...posts.map((post) => roundShade([post.x, FLOOR_Y, post.z], 0.45, 0.45)),
     ...young.map((pine) => roundShade([pine.x, FLOOR_Y, pine.z], pine.height * 0.42, 0.5)),
   ];
-  const boxShade = (facade: Facade, box: Box, radius: number, reach: number): void => {
+  const boxShade = (facade: Facade, box: Box, reach: number): void => {
     const [left, rear, right, near] = box;
     const middle = onFacade(facade, (left + right) / 2, 0, (rear + near) / 2);
-    const main = onFacade(facade, radius, 0, -radius);
     shades.push({
       at: middle,
       half: [(right - left) / 2, (near - rear) / 2],
       turn: Math.atan2(facade.along[2], facade.along[0]),
       reach,
       strength: 0.5,
-      anchor: [main[0], main[2], radius * Math.SQRT2],
     });
   };
   const chimneys: Vec3[] = [];
@@ -1705,7 +1697,6 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
       turn: Math.atan2(house.facade.along[2], house.facade.along[0]),
       reach: 1.1,
       strength: 0.5,
-      anchor: [middle[0], middle[2], radius],
     });
     anchorAt(middle[0], middle[2], radius, () => {
       const first = buildingList.positions.length;
@@ -1732,7 +1723,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     addChurch(buildingList, world, church, bulbs),
   );
   const nave = BUILDINGS.church.nave;
-  boxShade(church.facade, [0, -tower, tower, 0], tower / 2, 1.3);
+  boxShade(church.facade, [0, -tower, tower, 0], 1.3);
   boxShade(
     church.facade,
     [
@@ -1741,7 +1732,6 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
       (tower * (1 + nave.width)) / 2,
       -tower,
     ],
-    tower / 2,
     1.3,
   );
   for (const stall of stalls) {
@@ -1753,12 +1743,11 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
       turn: Math.atan2(stall.facade.along[2], stall.facade.along[0]),
       reach: 0.7,
       strength: 0.5,
-      anchor: [middle[0], middle[2], Math.hypot(w, d) / 2],
     });
     anchor(stall.facade, w, d, () => addStall(buildingList, world, stall, bulbs));
   }
-  // The far cottages and the forest leave the view as the buildings do, so that no pine stands
-  // between a far camera and the stage. Smoke rises from each second far cottage.
+  // The far cottages and the forest are objects as the buildings are, so that a pine between a far
+  // camera and the stage fades. Smoke rises from each second far cottage.
   for (const cottage of farCottages) {
     anchorAt(cottage.at[0], cottage.at[2], FAR_COTTAGES.reach, () => {
       const top = addFarCottage(buildingList, world, cottage, TOWN_COLORS.snow, bulbs);
@@ -1767,13 +1756,10 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
       }
     });
   }
-  // A lamp post of a street leaves the view as a building does, because it can stand between the
+  // A lamp post of a street is an object as a building is, because it can stand between the
   // camera and the stage.
   for (const post of streetPosts) {
-    shades.push({
-      ...roundShade([post.x, post.base, post.z], 0.45, 0.45),
-      anchor: [post.x, post.z, 0.5],
-    });
+    shades.push(roundShade([post.x, post.base, post.z], 0.45, 0.45));
     anchorAt(post.x, post.z, 0.5, () => {
       addLanterns(buildingList, world, [post]);
       bulbs.push(...lanternGlows([post]));
@@ -1799,14 +1785,20 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   }
   const buildingMaterial = bakedMaterial(BUILDING_VERTEX, BUILDING_FRAGMENT, false);
   buildingMaterial.side = DoubleSide;
-  buildingMaterial.uniforms['uCamera'] = { value: new Vector2(0, 100) };
-  buildingMaterial.uniforms['uCutaway'] = { value: Math.cos(TOWN.cutaway) };
+  // A building, a lamp post, or a pine is solid until it hides a player. The multisample target
+  // turns its opacity into the cover of its samples.
+  const see = new SeeThrough(
+    seeParts(buildingList.positions, buildingSees, seeCount, TOWN.seeCell),
+  );
+  buildingMaterial.uniforms['uSee'] = see.uniform;
+  buildingMaterial.alphaToCoverage = true;
   buildingMaterial.uniforms['uFloor'] = { value: FLOOR_Y };
   buildingMaterial.defines = { LAMPS: lamps.count };
   Object.assign(buildingMaterial.uniforms, lamps.uniforms);
   buildingMaterial.uniforms['uGrain'] = { value: snowGrainTexture() };
   const buildingGeometry = buildingList.geometry();
   buildingGeometry.setAttribute('anchor', new BufferAttribute(new Float32Array(anchors), 3));
+  buildingGeometry.setAttribute('see', new BufferAttribute(new Float32Array(buildingSees), 1));
   const buildings = new Mesh(buildingGeometry, buildingMaterial);
   buildings.name = 'buildings';
   buildings.renderOrder = -10;
@@ -1844,7 +1836,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   );
   lights.name = 'town-lights';
   lights.userData['captureHidden'] = true;
-  const buildingLights = bulbPoints(bulbs, BULB_FRAGMENT, 0.35, bulbAnchors);
+  const buildingLights = bulbPoints(bulbs, BULB_FRAGMENT, 0.35, bulbSees, see.uniform);
   buildingLights.name = 'building-lights';
   buildingLights.userData['captureHidden'] = true;
   const top: Vec3 = [tree.x, tree.base + tree.height + TOWN.tree.star.lift, tree.z + 0.2];
@@ -1857,12 +1849,10 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   flare.userData['captureHidden'] = true;
 
   const shadeMaterial = new ShaderMaterial({
-    vertexShader: shadeVertex(CUTAWAY),
+    vertexShader: SHADE_VERTEX,
     fragmentShader: SHADE_FRAGMENT,
     uniforms: {
       uShade: { value: new Vector3(...SHADE.color) },
-      uCamera: { value: new Vector2(0, 100) },
-      uCutaway: { value: Math.cos(TOWN.cutaway) },
     },
     transparent: true,
     depthWrite: false,
@@ -1888,6 +1878,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     smokePoints(chimneys),
     snowPoints(unit, half),
   );
+  group.userData[SEE_KEY] = see;
   setChristmasTownTier(group, tier);
   return group;
 }
@@ -2417,19 +2408,13 @@ function lanternGlows(posts: readonly Lantern[]): Bulb[] {
 
 /**
  * Sets the time and the camera of a frame of the town: the falling snow, the twinkle of the bulbs
- * and of the stars, the glitter of the snow, and the cutaway of the buildings.
+ * and of the stars, and the glitter of the snow.
  *
  * @param town The group of {@link createChristmasTown}.
- * @param camera The camera position.
  * @param pixels The height of the drawing buffer, in pixels.
  * @param timeSec The effect time, in seconds.
  */
-export function setChristmasTownFrame(
-  town: Group,
-  camera: Vector3,
-  pixels: number,
-  timeSec: number,
-): void {
+export function setChristmasTownFrame(town: Group, pixels: number, timeSec: number): void {
   for (const child of town.children) {
     if (!(child instanceof Mesh || child instanceof Points)) {
       continue;
@@ -2444,10 +2429,6 @@ export function setChristmasTownFrame(
     }
     if (uniforms['uPixels']) {
       uniforms['uPixels'].value = pixels;
-    }
-    const place = uniforms['uCamera']?.value;
-    if (place instanceof Vector2) {
-      place.set(camera.x, camera.z);
     }
   }
 }

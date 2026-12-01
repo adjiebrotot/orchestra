@@ -1089,7 +1089,7 @@ export class StageScene {
       updateSeeThrough(hall, camera.toArray(seeCamera), spots, performance.now() / 1000);
     }
     if (venue === 'christmas-town') {
-      this.#town?.setChristmasTownFrame(hall, camera, pixels, timeSec);
+      this.#town?.setChristmasTownFrame(hall, pixels, timeSec);
     } else if (venue === 'sunny-island') {
       this.#island?.setSunnyIslandFrame(hall, timeSec);
     } else {
