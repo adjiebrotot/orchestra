@@ -130,16 +130,20 @@ export const TOWN = {
    * plain cottages and of the lamp posts beside a street: the distance along the street, from the
    * front edge of the stage for the main street, and the side, -1 for the left and 1 for the
    * right, seen along the street. A lamp post stands only at each second or third cottage, so
-   * that the streets add few bright points.
+   * that the streets add few bright points. `houses` holds the two cottages at the mouth of the
+   * main street, which a view from the stage shows near: the distance along the street, the
+   * side, the kind, and the index of the paint. They have the scale of the rows.
    */
   streets: {
     main: {
       half: 3.4,
       length: 5,
       flat: 2.6,
+      houses: [
+        { along: 10.3, side: -1, kind: 'stone', paint: 2, seed: 5410 },
+        { along: 10.8, side: 1, kind: 'log', paint: 4, seed: 5460 },
+      ],
       cottages: [
-        [10.5, -1],
-        [10.9, 1],
         [16.9, -1],
         [17.4, 1],
         [23.4, -1],
@@ -1334,19 +1338,22 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const fairy = treeBulbs(tree);
   const young = placeYoungPines(stageSide);
 
-  // The square: the two cottages behind the great tree, and the stalls of the market at the
-  // sides of the stage.
+  // The square: the two cottages behind the great tree, a cottage at each back corner, a row of
+  // cottages at each side, and the stalls of the market at the sides of the stage. The main
+  // street comes from the side of the camera, with a cottage at each side of its mouth, and the
+  // back street leaves the square toward the church.
   const { side, front } = TOWN.square;
   const xs = half + side;
   const zb = tree.z - TOWN.cottages.back;
   const zf = half + front;
   const heroes = TOWN.cottages.plans.map((plan) => planBackCottage(plan, treeReach, zb));
   const corners = TOWN.corners.map((plan) => planCornerCottage(plan, heroes, zb));
+  const rows = [-1, 1].flatMap((sign) => planRow(sign, stageSide, zb + TOWN.rows.back));
   const churchAt: Vec3 = [TOWN.church.at[0] * unit, 0, TOWN.church.at[1] * unit];
   const streets = planStreets(stageSide, unit, outerWall(heroes, 1), zb, churchAt);
   const paving = planPaving(stageSide, streets);
-  const rows = [-1, 1].flatMap((sign) => planRow(sign, stageSide, zb + TOWN.rows.back));
-  const cottages = [...heroes, ...corners, ...rows];
+  const mouth = planMouthCottages(streets.main, half);
+  const cottages = [...heroes, ...corners, ...rows, ...mouth];
   const houses = cottages.map((cottage) => cottage.house);
   const stalls: Stall[] = [];
   const { width: stallWidth } = BUILDINGS.stall;
@@ -2005,6 +2012,27 @@ function planCornerCottage(
   const middle: Vec3 = [outerWall(heroes, sign) + plan.x, FLOOR_Y, z - plan.back];
   const { house } = planScaledCottage(plan, middle, [Math.sin(turn), 0, Math.cos(turn)]);
   return { house: { ...house, look: { ...house.look, bulbs: false } }, middle, scale: plan.scale };
+}
+
+/**
+ * Plans the two cottages at the mouth of the main street ({@link TOWN}.streets), each with its
+ * front to the street. They have no string of bulbs.
+ *
+ * @param main The main street.
+ * @param half The half of the stage side, in meters.
+ * @returns The cottages.
+ */
+function planMouthCottages(main: Street, half: number): BackCottage[] {
+  const scale = TOWN.rows.scale;
+  return TOWN.streets.main.houses.map(({ along, side, kind, paint, seed }) => {
+    const [low, high] = HOUSES.kinds[kind].width;
+    const off = main.half + TOWN.streets.front;
+    const { at, toStreet } = besideStreet(main, half + along, side, off);
+    const middle: Vec3 = [at[0], FLOOR_Y, at[1]];
+    const plan: CottagePlan = { kind, width: (low + high) / 2, paint, scale, seed };
+    const { house } = planScaledCottage(plan, middle, [toStreet[0], 0, toStreet[1]]);
+    return { house: { ...house, look: { ...house.look, bulbs: false } }, middle, scale };
+  });
 }
 
 /**
