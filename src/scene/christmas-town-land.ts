@@ -781,36 +781,33 @@ void main() {
   float reach = length(cameraPosition - vWorld);
   float near = 1.0 - smoothstep(10.0, 34.0, reach);
 
-  // The cobbles: the round top of a stone is 1 on its flat middle and 0 in the joint.
   vec2 size = vec2(${glslFloat(GROUND.cobble[0])}, ${glslFloat(GROUND.cobble[1])});
-  float row = floor(p.y / size.y);
-  // Each row has its own stone width and its own shift, and each stone has its own size and place
-  // in its cell, so that the paving is laid by hand and no lattice shows.
-  float rowWide = size.x * (0.82 + 0.4 * snowHash(vec2(row, 3.0)));
-  vec2 q = vec2(p.x / rowWide + 0.5 * mod(row, 2.0) + snowHash(vec2(row, 8.0)), p.y / size.y);
-  vec2 id = floor(q);
-  float h1 = snowHash(id);
-  float h2 = snowHash(id + 23.0);
-  float h3 = snowHash(id + 41.0);
-  vec2 f = fract(q) - 0.5 - (vec2(h2, h3) - 0.5) * 0.08;
-  vec2 e = abs(f) - (vec2(0.3, 0.27) + (vec2(h3, h1) - 0.5) * vec2(0.08, 0.06) - 0.03);
-  float dist = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - (0.1 + 0.08 * h2);
   float fine = clamp(1.6 - (fwidth(p.x) / size.x + fwidth(p.y) / size.y) * 1.5, 0.0, 1.0);
-  float top = mix(0.55, 1.0 - smoothstep(-0.2, 0.07, dist), fine);
 
-  // The distance from the edge of the snow, and the middle of a street, where people walk.
+  // The distance from the edge of the snow. Where the snow is whole (the sheet is 1), the shader
+  // skips each term that the sheet or the depth of the snow turns to zero. Each skip gives the
+  // same value as the full term.
   float d = paved(p) + snowWander(p);
-  float crown = ${glslFloat(GROUND.crown)} * top * (1.0 - smoothstep(0.3, 0.9, d));
-  float walked = 1.0 - smoothstep(-2.6, -0.8, d + (snowNoise(p * 0.5 + 31.0) - 0.5) * 1.6);
+  float sheet = smoothstep(-0.2, 0.45, d);
 
-  // The trodden paths: the distance from the side of the nearest path, with an uneven side.
-  float trail = pathDistance(p) + (snowNoise(p * 2.3 + 5.0) - 0.5) * 0.2;
+  // The trodden paths: the distance from the side of the nearest path, with an uneven side. The
+  // noise moves the side by at most 0.1 m, so a place 0.6 m from the path is off the path.
+  float trail = pathDistance(p);
+  if (trail < 0.6) {
+    trail += (snowNoise(p * 2.3 + 5.0) - 0.5) * 0.2;
+  }
   float trod = 1.0 - smoothstep(0.0, ${glslFloat(SNOW.path.soft)}, trail);
 
   // The depth of the snow. Past the edge: a sheet with drifts, and the bank of cleared snow.
-  float sheet = smoothstep(-0.2, 0.45, d);
-  float drift = ${glslFloat(GROUND.drift[0])} * (snowNoise(p * 0.22 + 3.0) - 0.5) + ${glslFloat(GROUND.drift[1])} * (snowNoise(p * 0.9 + 7.0) - 0.5);
-  float depth = sheet * (${glslFloat(GROUND.sheet)} + drift * smoothstep(0.4, 2.6, d)) + snowBank(p, d) * (1.0 - trod);
+  float drift = 0.0;
+  if (d > 0.4) {
+    drift = (${glslFloat(GROUND.drift[0])} * (snowNoise(p * 0.22 + 3.0) - 0.5) + ${glslFloat(GROUND.drift[1])} * (snowNoise(p * 0.9 + 7.0) - 0.5)) * smoothstep(0.4, 2.6, d);
+  }
+  float bank = 0.0;
+  if (d > ${glslFloat(SNOW.bank.rise[0])} && d < ${glslFloat(SNOW.bank.fall[1])}) {
+    bank = snowBank(p, d);
+  }
+  float depth = sheet * (${glslFloat(GROUND.sheet)} + drift) + bank * (1.0 - trod);
   // The snow of a path is packed, with footprints: an oval dent in each cell of a grid, each
   // with its own place and turn.
   depth = mix(depth, min(depth, ${glslFloat(SNOW.path.packed)}), trod);
@@ -828,77 +825,117 @@ void main() {
     print *= printReach;
   }
   depth -= ${glslFloat(SNOW.path.print)} * print;
-  // On the paving: a dust of snow, which grows toward the edge and behind the stage, where few
-  // people walk, and a little snow in the joints.
-  float dust = smoothstep(-1.5, -0.15, d + (snowNoise(p * 0.8 + 40.0) - 0.5) * 1.0);
-  dust = max(dust, 0.75 * smoothstep(uHalf - 0.5, uHalf + 2.5, -p.y));
-  float thin = ${glslFloat(GROUND.dust)} * dust * (0.25 + 0.95 * snowNoise(p * 1.9 + 11.0));
-  thin += ${glslFloat(GROUND.joints)} * smoothstep(0.45, 0.85, snowNoise(p * 0.9 + 60.0)) * (1.0 - 0.85 * walked);
-  // A layer of old, packed snow over most of the paving, and the stones show only where people
-  // wore it away. The main street has a trodden strip in its middle with a rut of a sled or a cart
-  // on each side. The square around the stage has a thinner layer, and its worn ring around the
-  // stage keeps the cobbles in view. The layer is whole at the edge of the paving, so that it
-  // joins the snow past it with no line.
+
+  // The street: its trodden strip in the middle, with a rut of a sled or a cart on each side.
+  // Both are zero off the street, which also skips the wander of the strip.
   float stageOut = max(abs(p.x) - uHalf, abs(p.y) - uHalf);
-  float lane = 1.0 - smoothstep(0.0, 1.2, abs(stageOut - 1.5) - 0.7);
   float inStreet = smoothstep(uHalf - 0.3, uHalf + 1.4, p.y);
-  float wander = (snowNoise(vec2(p.y * 0.2 + 5.0, 3.0)) - 0.5) * 1.5 + (snowNoise(vec2(p.y * 0.9, 8.0)) - 0.5) * 0.3;
-  float across = p.x - wander;
   float streetWide = 1.0 - smoothstep(${glslFloat(GROUND.street.reach[0])}, ${glslFloat(GROUND.street.reach[1])}, abs(p.x));
-  float strip = (1.0 - smoothstep(${glslFloat(GROUND.street.strip[0])}, ${glslFloat(GROUND.street.strip[1])}, abs(across))) * inStreet;
-  float railGap = abs(abs(across) - ${glslFloat(GROUND.street.rut[0])});
+  float strip = 0.0;
   float rut = 0.0;
-  if (inStreet * streetWide > 0.0) {
-    float railBreak = smoothstep(0.15, 0.45, snowNoise(vec2(p.y * 0.3 + 14.0, step(0.0, across) * 7.0)));
-    rut = (1.0 - smoothstep(0.0, ${glslFloat(GROUND.street.rut[1])}, railGap)) * railBreak * inStreet * streetWide;
+  if (inStreet > 0.0) {
+    float wander = (snowNoise(vec2(p.y * 0.2 + 5.0, 3.0)) - 0.5) * 1.5 + (snowNoise(vec2(p.y * 0.9, 8.0)) - 0.5) * 0.3;
+    float across = p.x - wander;
+    strip = (1.0 - smoothstep(${glslFloat(GROUND.street.strip[0])}, ${glslFloat(GROUND.street.strip[1])}, abs(across))) * inStreet;
+    if (streetWide > 0.0) {
+      float railGap = abs(abs(across) - ${glslFloat(GROUND.street.rut[0])});
+      float railBreak = smoothstep(0.15, 0.45, snowNoise(vec2(p.y * 0.3 + 14.0, step(0.0, across) * 7.0)));
+      rut = (1.0 - smoothstep(0.0, ${glslFloat(GROUND.street.rut[1])}, railGap)) * railBreak * inStreet * streetWide;
+    }
   }
-  float traffic = clamp(0.95 * strip + 0.5 * (1.0 - smoothstep(0.2, 2.6, stageOut)) + 0.22 * lane + 0.1 * walked, 0.0, 1.0);
-  float edgeShare = smoothstep(-3.6, -0.4, d);
-  float flecks = snowNoise(p * 0.55 + 80.0) * 0.4 + snowNoise(p * 1.5 + 90.0) * 0.3 + snowNoise(p * 4.3 + 95.0) * 0.15 + snowNoise(p * 9.0 + 97.0) * 0.15;
-  float margin = flecks - mix(${glslFloat(GROUND.street.keep[0])}, ${glslFloat(GROUND.street.keep[1])}, traffic) + 0.2 * edgeShare;
-  float sprinkle = smoothstep(-0.09, 0.09, margin);
-  // Wet stones lie around a worn place, where the snow turned to slush.
-  float wet = smoothstep(-0.26, -0.04, margin) * (1.0 - smoothstep(0.0, 0.1, margin));
-  float layer = ${glslFloat(GROUND.street.layer[0])} + ${glslFloat(GROUND.street.layer[1])} * snowNoise(p * 2.1 + 99.0);
-  layer *= mix(1.0, 0.6, smoothstep(0.0, 1.5, 1.8 - abs(stageOut - 0.8)) * (1.0 - inStreet));
-  float heap = smoothstep(0.78, 0.94, snowNoise(p * 0.8 + 120.0)) * (1.0 - strip);
-  float street = layer * (1.0 - ${glslFloat(GROUND.street.rutCut)} * rut) + ${glslFloat(GROUND.street.heap)} * heap;
-  // Footprints in the snow beside the trodden strip: a dent with a soft rim, a step at a time.
-  float stride = ${glslFloat(GROUND.street.stride)};
-  // The footprints show only near the camera and on the street.
-  float dent = 0.0;
-  float lip = 0.0;
-  if (inStreet * near > 0.0) {
-    float stepAt = floor(p.y / stride);
-    float sideStep = mod(stepAt, 2.0) - 0.5;
-    float walkBy = -1.55 + (snowNoise(vec2(p.y * 0.2 + 40.0, 1.0)) - 0.5) * 0.8 + sideStep * 0.2;
-    vec2 foot = vec2((p.x - walkBy) / 0.075, (p.y - (stepAt + 0.5) * stride) / 0.16);
-    float footLength = length(foot);
-    float walkOn = step(0.3, snowHash(vec2(stepAt, 12.0))) * smoothstep(0.35, 0.6, snowNoise(vec2(p.y * 0.18 + 70.0, 2.0))) * inStreet * near;
-    dent = (1.0 - smoothstep(0.5, 0.95, footLength)) * walkOn;
-    lip = smoothstep(0.7, 1.0, footLength) * (1.0 - smoothstep(1.0, 1.5, footLength)) * walkOn;
+
+  // On the paving: the middle of a street, where people walk, is bare, dark, and damp. A dust of
+  // snow grows toward the edge and behind the stage, where few people walk, with a little snow in
+  // the joints. Where the sheet is 1, the walked share is 0 and the dust is 1, and the layer of
+  // old snow below adds no depth.
+  float walked = 0.0;
+  float dust = 1.0;
+  float wet = 0.0;
+  if (sheet < 1.0) {
+    walked = 1.0 - smoothstep(-2.6, -0.8, d + (snowNoise(p * 0.5 + 31.0) - 0.5) * 1.6);
+    dust = smoothstep(-1.5, -0.15, d + (snowNoise(p * 0.8 + 40.0) - 0.5) * 1.0);
+    dust = max(dust, 0.75 * smoothstep(uHalf - 0.5, uHalf + 2.5, -p.y));
+    float thin = ${glslFloat(GROUND.dust)} * dust * (0.25 + 0.95 * snowNoise(p * 1.9 + 11.0));
+    thin += ${glslFloat(GROUND.joints)} * smoothstep(0.45, 0.85, snowNoise(p * 0.9 + 60.0)) * (1.0 - 0.85 * walked);
+    // A layer of old, packed snow over most of the paving, and the stones show only where people
+    // wore it away. The main street has a trodden strip in its middle with a rut of a sled or a
+    // cart on each side. The square around the stage has a thinner layer, and its worn ring
+    // around the stage keeps the cobbles in view. The layer is whole at the edge of the paving, so
+    // that it joins the snow past it with no line.
+    float lane = 1.0 - smoothstep(0.0, 1.2, abs(stageOut - 1.5) - 0.7);
+    float traffic = clamp(0.95 * strip + 0.5 * (1.0 - smoothstep(0.2, 2.6, stageOut)) + 0.22 * lane + 0.1 * walked, 0.0, 1.0);
+    float edgeShare = smoothstep(-3.6, -0.4, d);
+    float flecks = snowNoise(p * 0.55 + 80.0) * 0.4 + snowNoise(p * 1.5 + 90.0) * 0.3 + snowNoise(p * 4.3 + 95.0) * 0.15 + snowNoise(p * 9.0 + 97.0) * 0.15;
+    float margin = flecks - mix(${glslFloat(GROUND.street.keep[0])}, ${glslFloat(GROUND.street.keep[1])}, traffic) + 0.2 * edgeShare;
+    float sprinkle = smoothstep(-0.09, 0.09, margin);
+    // Wet stones lie around a worn place, where the snow turned to slush.
+    wet = smoothstep(-0.26, -0.04, margin) * (1.0 - smoothstep(0.0, 0.1, margin));
+    float layer = ${glslFloat(GROUND.street.layer[0])} + ${glslFloat(GROUND.street.layer[1])} * snowNoise(p * 2.1 + 99.0);
+    layer *= mix(1.0, 0.6, smoothstep(0.0, 1.5, 1.8 - abs(stageOut - 0.8)) * (1.0 - inStreet));
+    float heap = smoothstep(0.78, 0.94, snowNoise(p * 0.8 + 120.0)) * (1.0 - strip);
+    float street = layer * (1.0 - ${glslFloat(GROUND.street.rutCut)} * rut) + ${glslFloat(GROUND.street.heap)} * heap;
+    // Footprints in the snow beside the trodden strip: a dent with a soft rim, a step at a time.
+    // The footprints show only near the camera and on the street.
+    float stride = ${glslFloat(GROUND.street.stride)};
+    float dent = 0.0;
+    float lip = 0.0;
+    if (inStreet * near > 0.0) {
+      float stepAt = floor(p.y / stride);
+      float sideStep = mod(stepAt, 2.0) - 0.5;
+      float walkBy = -1.55 + (snowNoise(vec2(p.y * 0.2 + 40.0, 1.0)) - 0.5) * 0.8 + sideStep * 0.2;
+      vec2 foot = vec2((p.x - walkBy) / 0.075, (p.y - (stepAt + 0.5) * stride) / 0.16);
+      float footLength = length(foot);
+      float walkOn = step(0.3, snowHash(vec2(stepAt, 12.0))) * smoothstep(0.35, 0.6, snowNoise(vec2(p.y * 0.18 + 70.0, 2.0))) * inStreet * near;
+      dent = (1.0 - smoothstep(0.5, 0.95, footLength)) * walkOn;
+      lip = smoothstep(0.7, 1.0, footLength) * (1.0 - smoothstep(1.0, 1.5, footLength)) * walkOn;
+    }
+    thin += (street * sprinkle + ${glslFloat(GROUND.street.dent)} * (lip * 0.45 - dent)) * smoothstep(0.012, 0.03, street * sprinkle + 0.012 * dent);
+    depth += thin * (1.0 - sheet);
   }
-  thin += (street * sprinkle + ${glslFloat(GROUND.street.dent)} * (lip * 0.45 - dent)) * smoothstep(0.012, 0.03, street * sprinkle + 0.012 * dent);
-  depth += thin * (1.0 - sheet);
   // Trodden snow lies on a street on a hill, where few people walk: bare stones there were a
   // dark streak on the hill.
   float packed = smoothstep(0.15, 1.2, hill) * (1.0 - sheet);
   depth = max(depth, ${glslFloat(GROUND.packed)} * packed);
 
-  // The stones: a warm brown with a tone for each stone, a few gray stones, and dark joints.
-  float tone = h1;
-  vec3 rock = mix(vec3(0.225, 0.14, 0.09), vec3(0.35, 0.225, 0.14), tone);
-  rock = mix(rock, vec3(0.27, 0.22, 0.19), 0.6 * step(0.82, snowHash(id + 57.0)));
-  rock *= mix(vec3(1.0), vec3(0.88, 0.95, 1.12), step(0.9, h3) * 0.8);
-  rock *= 0.9 + 0.2 * h2;
-  rock *= (0.9 + 0.2 * snowNoise(p * 0.35 + 70.0)) * (0.86 + 0.2 * top);
-  float aa = fwidth(dist) * 1.5 + 1e-4;
-  float stone = 1.0 - smoothstep(-aa, aa, dist);
-  vec3 stones = mix(vec3(0.26, 0.165, 0.105), mix(vec3(0.15, 0.1, 0.072), rock, stone), fine);
-  // Damp stones are darker, with a little sheen on their tops.
-  float damp = max(max(walked, dust * 0.6), wet);
-  stones *= 1.0 - 0.2 * damp;
-  stones += 0.035 * damp * top * fine;
+  // The cobbles: the round top of a stone is 1 on its flat middle and 0 in the joint. Snow that
+  // is 0.05 m deep hides the stones: the cover and the thickness of the snow are both 1 there. So
+  // a place with such snow skips the stones. The share of the stones in a pixel falls to 0 with
+  // a zero slope at this depth, so a quad with two sides of the limit shows no seam.
+  float top = 0.0;
+  float crown = 0.0;
+  vec3 stones = vec3(0.0);
+  if (depth < 0.05) {
+    // Each row has its own stone width and its own shift, and each stone has its own size and
+    // place in its cell, so that the paving is laid by hand and no lattice shows.
+    float row = floor(p.y / size.y);
+    float rowWide = size.x * (0.82 + 0.4 * snowHash(vec2(row, 3.0)));
+    vec2 q = vec2(p.x / rowWide + 0.5 * mod(row, 2.0) + snowHash(vec2(row, 8.0)), p.y / size.y);
+    vec2 id = floor(q);
+    float h1 = snowHash(id);
+    float h2 = snowHash(id + 23.0);
+    float h3 = snowHash(id + 41.0);
+    vec2 f = fract(q) - 0.5 - (vec2(h2, h3) - 0.5) * 0.08;
+    vec2 e = abs(f) - (vec2(0.3, 0.27) + (vec2(h3, h1) - 0.5) * vec2(0.08, 0.06) - 0.03);
+    float dist = length(max(e, 0.0)) + min(max(e.x, e.y), 0.0) - (0.1 + 0.08 * h2);
+    top = mix(0.55, 1.0 - smoothstep(-0.2, 0.07, dist), fine);
+    crown = ${glslFloat(GROUND.crown)} * top * (1.0 - smoothstep(0.3, 0.9, d));
+
+
+    // The stones: a warm brown with a tone for each stone, a few gray stones, and dark joints.
+    float tone = h1;
+    vec3 rock = mix(vec3(0.225, 0.14, 0.09), vec3(0.35, 0.225, 0.14), tone);
+    rock = mix(rock, vec3(0.27, 0.22, 0.19), 0.6 * step(0.82, snowHash(id + 57.0)));
+    rock *= mix(vec3(1.0), vec3(0.88, 0.95, 1.12), step(0.9, h3) * 0.8);
+    rock *= 0.9 + 0.2 * h2;
+    rock *= (0.9 + 0.2 * snowNoise(p * 0.35 + 70.0)) * (0.86 + 0.2 * top);
+    float aa = fwidth(dist) * 1.5 + 1e-4;
+    float stone = 1.0 - smoothstep(-aa, aa, dist);
+    stones = mix(vec3(0.26, 0.165, 0.105), mix(vec3(0.15, 0.1, 0.072), rock, stone), fine);
+    // Damp stones are darker, with a little sheen on their tops.
+    float damp = max(max(walked, dust * 0.6), wet);
+    stones *= 1.0 - 0.2 * damp;
+    stones += 0.035 * damp * top * fine;
+  }
 
   // The snow covers a place where it is deeper than the stone is high. Thin snow is gray slush,
   // and the stones show through it.
@@ -922,10 +959,12 @@ void main() {
   vec2 slope = vec2(hx * py.y - hy * px.y, hy * px.x - hx * py.x) / (abs(det) > 1e-9 ? det : 1e-9);
   // The grain of the snow: small soft lumps, with less on the packed snow of a path.
   float snowShare = cover * (0.5 + 0.5 * thick);
-  vec3 grain = grainAt(p);
   float grainFade = 1.0 - smoothstep(${glslFloat(GRAIN.fade[0])}, ${glslFloat(GRAIN.fade[1])}, reach);
-  slope += grain.xy * snowShare * (1.0 - 0.6 * trod) * grainFade;
-  base *= 1.0 + ${glslFloat(GRAIN.tone)} * grain.z * snowShare * grainFade;
+  if (snowShare * grainFade > 0.0) {
+    vec3 grain = grainAtGradient(p, px, py);
+    slope += grain.xy * snowShare * (1.0 - 0.6 * trod) * grainFade;
+    base *= 1.0 + ${glslFloat(GRAIN.tone)} * grain.z * snowShare * grainFade;
+  }
   slope *= min(1.0, 1.2 / max(length(slope), 1e-4)) * (1.0 - smoothstep(45.0, 90.0, reach));
   // The warm light comes from the stage, and the cool light from the moon.
   float warmth = clamp(2.2 * (vColor.r - vColor.b) / max(vColor.r + vColor.b, 1e-4), 0.0, 1.0);
@@ -951,12 +990,17 @@ void main() {
   vec3 tilt = normalize(vec3(-slope.x * ${glslFloat(LAMP_LOOK.tilt)}, 1.0, -slope.y * ${glslFloat(LAMP_LOOK.tilt)}));
   // Damp stones show the lamps as soft warm streaks. The streaks fade with the size of the stones
   // on the screen, so that they do not sparkle.
-  color += lampGloss(vWorld, tilt, view) * clamp(walked + 0.3 * dust, 0.0, 1.0) * top * (1.0 - cover) * fine * fine;
+  float gloss = clamp(walked + 0.3 * dust, 0.0, 1.0) * top * (1.0 - cover) * fine * fine;
+  if (gloss > 0.0) {
+    color += lampGloss(vWorld, tilt, view) * gloss;
+  }
   // The snow takes a pale sheen of the sky at a flat view angle.
   color += uSheen * skySheen(tilt, view) * cover * (0.5 + 0.5 * thick) * (1.0 - smoothstep(60.0, 160.0, reach));
 
   float lit = clamp(dot(vColor, vec3(0.3, 0.6, 0.1)) * 3.0, 0.0, 1.0);
-  color += snowGlints(p, view, lit, lamps.w, near) * step(0.5, cover * thick);
+  if (cover * thick >= 0.5) {
+    color += snowGlints(p, view, lit, lamps.w, near);
+  }
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
 }

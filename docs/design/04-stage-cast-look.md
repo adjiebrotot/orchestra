@@ -1727,7 +1727,12 @@ stay intact.
     trodden place lies around each snowman (`planPaths()`, `walkToPaving()`, `SNOW.path`). The
     snow of a path is packed, with soft footprints near the camera, and a path cuts the bank. The
     shader computes the footprints and the ruts only where their factor is not 0, so a pixel far
-    from the camera, or off the paths and the street, skips them.
+    from the camera, or off the paths and the street, skips them. The shader also skips each
+    term that a zero weight hides, and each skip gives the value of the full term. Where the sheet
+    of the snow is whole, there is no layer of old snow and no street dust. Where the snow is 0.05
+    m deep, the stones are hidden, so the cobbles are skipped. A pixel with no snow share or no
+    grain skips the grain, and a pixel with no damp stone or no thick snow skips the streaks of
+    the lamps or the glints.
     The shader reads the distance from the nearest path from a small texture of half floats
     (`troddenMap()`), and it mixes the four texels itself. The filter of a GPU, and a distance
     in 8 bits, gave rings in the light of the snow. Trodden snow also lies on a street on a

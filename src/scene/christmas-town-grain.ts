@@ -157,14 +157,22 @@ export function snowGrainTexture(): DataTexture {
 export const GRAIN_GLSL = /* glsl */ `
 uniform sampler2D uGrain;
 
-vec3 grainAt(vec2 q) {
-  vec3 fine = texture(uGrain, q * ${glslFloat(GRAIN.tiles[0])}).rgb;
+// The grain at a place of a plane, with the change of the place over one pixel in x and in y. A
+// shader that reads the grain in a branch passes the change that it took out of the branch.
+vec3 grainAtGradient(vec2 q, vec2 dx, vec2 dy) {
+  vec3 fine = textureGrad(uGrain, q * ${glslFloat(GRAIN.tiles[0])}, dx * ${glslFloat(GRAIN.tiles[0])}, dy * ${glslFloat(GRAIN.tiles[0])}).rgb;
   vec2 turned = vec2(q.x * 0.8 - q.y * 0.6, q.x * 0.6 + q.y * 0.8);
-  vec3 broad = texture(uGrain, turned * ${glslFloat(GRAIN.tiles[1])} + 0.37).rgb;
+  vec2 turnedX = vec2(dx.x * 0.8 - dx.y * 0.6, dx.x * 0.6 + dx.y * 0.8);
+  vec2 turnedY = vec2(dy.x * 0.8 - dy.y * 0.6, dy.x * 0.6 + dy.y * 0.8);
+  vec3 broad = textureGrad(uGrain, turned * ${glslFloat(GRAIN.tiles[1])} + 0.37, turnedX * ${glslFloat(GRAIN.tiles[1])}, turnedY * ${glslFloat(GRAIN.tiles[1])}).rgb;
   vec2 broadSlope = broad.rg * 2.0 - 1.0;
   broadSlope = vec2(broadSlope.x * 0.8 + broadSlope.y * 0.6, broadSlope.y * 0.8 - broadSlope.x * 0.6);
   vec2 slope = (fine.rg * 2.0 - 1.0) * ${glslFloat(GRAIN.slope[0])} + broadSlope * ${glslFloat(GRAIN.slope[1])};
   return vec3(slope, (fine.b - 0.5) * 0.6 + (broad.b - 0.5) * 0.4);
+}
+
+vec3 grainAt(vec2 q) {
+  return grainAtGradient(q, dFdx(q), dFdy(q));
 }
 
 // The shade of the grain on a face of snow that is not the ground: a heap, a bank, the rim of
