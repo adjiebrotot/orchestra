@@ -1736,8 +1736,11 @@ stay intact.
     each lamp post (`lampUniforms()`). In a pool, the relief of the snow and of the trodden paths
     takes its light from the lamps. The direction of the light turns toward them, and it
     shortens under a lamp, where the light comes from above. Far from the lamps, the relief keeps
-    the light of the moon and of the stage. The low tier turns the layer off
-    (`setChristmasTownTier()`).
+    the light of the moon and of the stage. The damp stones in the middle of a street, and the
+    dust of snow on the paving, show each lamp as a soft warm streak. The lobe of a streak has a
+    low power, and it fades with the size of the stones on the screen, so that the cobbles do not
+    sparkle. A strong streak made the paving look like metal mesh. The low tier turns the layer
+    off (`setChristmasTownTier()`).
   - **Tree.** The great tree is of medium size and wide (`TOWN.tree`), so that its star stays
     below the top of the frame of the default view. Snow lies on the branch tips of each tier
     but the top tier (`TOWN.tree.tips`), and three garlands of warm lights wind up the tree in

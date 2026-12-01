@@ -10,7 +10,7 @@ import {
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { LAMP_GLSL } from './christmas-town-lamps.ts';
+import { LAMP_GLSL, LAMP_LOOK } from './christmas-town-lamps.ts';
 import { SURFACES, lightAt, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
 import { SNOW, SNOW_GLSL, bankHeight, glslFloat, smoothStep } from './christmas-town-snow.ts';
@@ -848,13 +848,19 @@ void main() {
   light *= mix(vec3(1.0), vec3(1.08, 1.0, 0.9), clamp(2.0 * (form - 1.0), 0.0, 1.0));
   vec3 color = light * base;
 
+  // The normal of the stones and of the snow, from the slope of the height.
+  vec3 view = normalize(cameraPosition - vWorld);
+  vec3 tilt = normalize(vec3(-slope.x * ${glslFloat(LAMP_LOOK.tilt)}, 1.0, -slope.y * ${glslFloat(LAMP_LOOK.tilt)}));
+  // Damp stones show the lamps as soft warm streaks. The streaks fade with the size of the stones
+  // on the screen, so that they do not sparkle.
+  color += lampGloss(vWorld, tilt, view) * clamp(walked + 0.3 * dust, 0.0, 1.0) * top * (1.0 - cover) * fine * fine;
+
   vec2 grid = p * 16.0;
   vec2 cell = floor(grid);
   float seed = snowHash(cell);
   if (seed > 0.955 && near > 0.0 && cover * thick > 0.5) {
     vec2 spot = cell + 0.5 + (vec2(snowHash(cell + 2.0), snowHash(cell + 5.0)) - 0.5) * 0.6;
     float dot1 = smoothstep(0.14, 0.0, length(grid - spot));
-    vec3 view = normalize(cameraPosition - vWorld);
     vec3 facet = normalize(vec3(snowHash(cell + 7.0) - 0.5, 0.9, snowHash(cell + 9.0) - 0.5));
     float flash = pow(max(0.0, sin(dot(view, facet) * 60.0 + seed * 400.0 + uTime * 0.6)), 24.0);
     float lit = clamp(dot(vColor, vec3(0.3, 0.6, 0.1)) * 3.0, 0.0, 1.0);

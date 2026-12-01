@@ -6,8 +6,9 @@ import { glslFloat } from './christmas-town-snow.ts';
 /**
  * The lamp layer of the Christmas town (design 4.5, venues). The bake puts the pools of the lamps
  * into the vertex colors, and a pool has no direction. The shaders of the ground read a short
- * list of the strongest lights, so that the relief of the snow takes its light from the lamps.
- * The values are in meters, unless a comment says more.
+ * list of the strongest lights, so that the relief of the snow takes its light from the lamps and
+ * the damp stones show the lamps as soft streaks. The values are in meters, unless a comment
+ * says more.
  */
 export const LAMP_LOOK = {
   /**
@@ -16,7 +17,19 @@ export const LAMP_LOOK = {
    * plus this value.
    */
   share: 0.06,
-} as const satisfies { share: number };
+  /**
+   * The factor of the streaks of the lamps on damp stones. The streaks have no extra light of
+   * their own: the light of each lamp, with its falloff, times this factor.
+   */
+  gloss: 1.3,
+  /**
+   * The power of the lobe of a streak. A low power gives a wide, soft streak, so that the
+   * cobbles do not sparkle.
+   */
+  power: 10,
+  /** The tilt of the normal of the stones and of the snow, as a factor of the slope of the height. */
+  tilt: 1,
+} as const satisfies { share: number; gloss: number; power: number; tilt: number };
 
 /** The uniforms of the lamp layer. The shaders of the town share them. */
 export interface LampUniforms {
@@ -85,5 +98,21 @@ vec3 lampRake(vec3 world) {
     sum += weight;
   }
   return vec3(rake / max(sum, 1e-4), sum / (sum + ${glslFloat(LAMP_LOOK.share)}));
+}
+
+// The streaks of the lamps on a smooth surface: a soft lobe of each lamp, with its falloff.
+vec3 lampGloss(vec3 world, vec3 normal, vec3 view) {
+  if (uLampOn < 0.5) {
+    return vec3(0.0);
+  }
+  vec3 sum = vec3(0.0);
+  for (int i = 0; i < LAMPS; i++) {
+    vec3 to = uLamps[i].xyz - world;
+    float squared = dot(to, to);
+    vec3 middle = normalize(to * inversesqrt(max(squared, 1e-4)) + view);
+    float lobe = pow(max(dot(normal, middle), 0.0), ${glslFloat(LAMP_LOOK.power)});
+    sum += uLampColor[i] * lampFalloff(squared, uLamps[i].w) * lobe;
+  }
+  return sum * ${glslFloat(LAMP_LOOK.gloss)};
 }
 `;
