@@ -112,7 +112,7 @@ interface PosePlan {
   conductor: PlayerPlan | null;
   /** The player that leads a chamber group, or `null` with a conductor (5.4). */
   leader: number | null;
-  /** The conducted beats and the beats of the felt pulse, in song seconds. */
+  /** The conducted beats and the sway pulses (5.1), in song seconds. */
   beats: Float64Array;
   pulses: Float64Array;
 }
@@ -155,24 +155,26 @@ demo shows the same motion on each visit.
 
 - **Motion families.** Each instrument has a family with its own note layer: `bowed`,
   `woodwind`, `brass`, `keyboard`, `harp`, `percussion`, `choir`, or `conductor`.
-- **Beat layer.** In a passage, a player sways from side to side with the felt pulse
-  (`beatSway()`). A real player sways with a slow level of the meter, so the pulse is the
-  conducted beat (5.4) up to `PULSE_TEMPO`, the preferred tempo of a listener, and 2 or 4
-  conducted beats above it (`markPulses()`). Each player has a seeded side, a seeded lag behind
-  the pulse, and a seeded level of one or two pulses to each side (`PlayerPlan.sway`,
-  `SWAY_VARIETY`), so that a section does not sway as one copy. The lag is a part of a pulse that
-  `beatSway()` subtracts from the pulse phase, the count of pulses since the first pulse. A lag in
-  seconds would step with the pulse length at each tempo change, and all players would jump to
-  the side in one frame. The sway fades to 0 over the last pulse, so that it stops at the last
-  pulse with no jump. The size of the sway follows the loudness of the passage (5.3). Where one
-  passage fades out and the next one rises, the loudness of each passage counts with its envelope
-  as its weight (`spanMix()` of `pose/note-groups.ts`). Reason: with the loudness of the passage
-  with the larger envelope, the size of the sway jumped in one frame where the two envelopes
-  crossed. The sway and the breath of a player are `BODY_MOTION.scale` times the base
-  angles, because the base angles move the head of a player in the default view by about 2
-  pixels. The cello, the contrabass, and the harp keep the base angles (`BASE_BODY_INSTRUMENTS`):
-  a floor instrument does not lean with the body, and a larger sway put the right upper arm of
-  the harpist deeper into the neck of the harp.
+- **Beat layer.** In a passage, a player sways from side to side with the felt pulse (`beatSway()`).
+  A real player sways with a slow level of the meter, so the pulse is the conducted beat (5.4) up to
+  `PULSE_TEMPO`, the preferred tempo of a listener, and 2 or 4 conducted beats above it
+  (`markPulses()`). The sway keeps each k-th beat of the felt pulse, with the least k that lasts at
+  least `SWAY_VARIETY.sideSec` (`pulseTimes()`), so that a side lasts about a bar. Reason: a sway
+  with each beat of the felt pulse changed its side up to 120 times each minute, and the players
+  looked as if they jumped. Each player has a seeded side, a seeded lag behind the pulse, and a
+  seeded level of one or two sway pulses to each side (`PlayerPlan.sway`, `SWAY_VARIETY`), so that a
+  section does not sway as one copy. The lag is a part of a sway pulse that `beatSway()` subtracts
+  from the pulse phase, the count of sway pulses since the first one. A lag in seconds would step
+  with the pulse length at each tempo change, and all players would jump to the side in one frame.
+  The sway fades to 0 over the last pulse, so that it stops at the last pulse with no jump. The size
+  of the sway follows the loudness of the passage (5.3). Where one passage fades out and the next
+  one rises, the loudness of each passage counts with its envelope as its weight (`spanMix()` of
+  `pose/note-groups.ts`). Reason: with the loudness of the passage with the larger envelope, the
+  size of the sway jumped in one frame where the two envelopes crossed. The sway and the breath of a
+  player are `BODY_MOTION.scale` times the base angles, because the base angles move the head of a
+  player in the default view by about 2 pixels. The cello, the contrabass, and the harp keep the
+  base angles (`BASE_BODY_INSTRUMENTS`): a floor instrument does not lean with the body, and a
+  larger sway put the right upper arm of the harpist deeper into the neck of the harp.
 - **Accent lean.** The spine of a player leans a little forward into a loud chord (`accentAt()` of
   `pose/passages.ts`, `ACCENT_MOTION`), by the angle of its instrument (`ACCENT_LEANS`): a chord
   gives an accent only when it is loud (above `ACCENT_MOTION.soft`) and clearly louder than the mean
@@ -1500,7 +1502,7 @@ than `settleSec`, so a long note does not freeze. Each step starts and ends with
 jaw does not jump at the note ends. No source gives the part. The head lifts a
 little over each phrase and keeps still on each note, as a real choir singer opens the mouth and
 keeps the head still. Neighbor voices sway to opposite sides, so that the choir does not move as one
-block. The chest turns to each side in `CHOIR_MOTION.swayPulses` pulses of the felt pulse (5.1),
+block. The chest turns to each side in `CHOIR_MOTION.swayPulses` sway pulses (5.1),
 with the seeded lag of the singer (`PlayerSway.lag`). A seeded factor (`SWAY_VARIETY.size`) scales
 the size of the sway, up to the largest size of the singer with no factor. Reason: on the
 conducted beats with no lag, the singers turned in unison. The size follows the loudest note of

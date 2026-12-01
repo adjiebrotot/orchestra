@@ -92,9 +92,16 @@ const EFFORT_VARIETY = { size: 0.35 } as const;
  * do not sway as one.
  */
 const SWAY_VARIETY = {
-  /** The largest lag of the sway behind the pulse, as a part of a pulse. */
-  lagPulses: 0.35,
-  /** The part of the players that sway to each side in two pulses, in place of one. */
+  /**
+   * The least time of one sway pulse, in seconds: the sway keeps each k-th beat of the felt pulse,
+   * with the least k that lasts this long ({@link pulseTimes}). A real player sways with the bar
+   * or the phrase. Reason: a sway with each beat of the felt pulse changed its side up to 120
+   * times each minute, and the players looked as if they jumped.
+   */
+  sideSec: 1.5,
+  /** The largest lag of the sway behind the pulse, as a part of a sway pulse. */
+  lagPulses: 0.12,
+  /** The part of the players that sway to each side in two sway pulses, in place of one. */
   slowShare: 0.5,
   /**
    * The size of the sway of a singer is from `1 - size` to `1 + size` times its base size, up
@@ -107,9 +114,9 @@ const SWAY_VARIETY = {
 interface PlayerSway {
   /** 1 or -1: the side to which the sway goes on the first pulse. */
   readonly sign: number;
-  /** The lag of the sway behind the pulse, as a part of a pulse, from 0 to `lagPulses`. */
+  /** The lag of the sway behind the pulse, as a part of a sway pulse, from 0 to `lagPulses`. */
   readonly lag: number;
-  /** The number of pulses of the sway to one side: 1 or 2. */
+  /** The number of sway pulses ({@link pulseTimes}) of the sway to one side: 1 or 2. */
   readonly pulsesPerSide: number;
   /** The seeded factor of the size of the sway of a singer, near 1 (`SWAY_VARIETY.size`). */
   readonly size: number;
@@ -797,16 +804,20 @@ function cueSeats(
 }
 
 /**
- * Gives the times of the beats of the felt pulse (design 5.1).
+ * Gives the times of the sway pulses (design 5.1): each k-th beat of the felt pulse from the first,
+ * with the least k for which k times the median time of a beat of the felt pulse is at least
+ * `SWAY_VARIETY.sideSec`.
  *
  * @param beats The conducted beats, sorted by time.
- * @returns The times of the beats with `pulse`, sorted.
+ * @returns The times of the sway pulses, sorted.
  */
 export function pulseTimes(beats: readonly Beat[]): Float64Array {
-  return Float64Array.from(
-    beats.filter((beat) => beat.pulse),
-    (beat) => beat.timeSec,
-  );
+  const felt = beats.filter((beat) => beat.pulse).map((beat) => beat.timeSec);
+  const gaps = felt.slice(1).map((time, i) => time - (felt[i] ?? time));
+  const median = gaps.toSorted((a, b) => a - b)[Math.floor(gaps.length / 2)] ?? 0;
+  // The small margin keeps a k that lasts exactly sideSec.
+  const step = median > 0 ? Math.max(1, Math.ceil(SWAY_VARIETY.sideSec / median - 1e-6)) : 1;
+  return Float64Array.from(felt.filter((_, i) => i % step === 0));
 }
 
 /**
