@@ -25,6 +25,7 @@ import {
 } from './christmas-town-buildings.ts';
 import type { Church, Stall } from './christmas-town-buildings.ts';
 import { facadeOf, onFacade } from './christmas-town-facade.ts';
+import { snowGrainTexture } from './christmas-town-grain.ts';
 import { SHEEN_GLSL, lampUniforms } from './christmas-town-lamps.ts';
 import type { Box, Facade } from './christmas-town-facade.ts';
 import { HOUSES, addHouse, houseLights, planCottage } from './christmas-town-houses.ts';
@@ -1501,6 +1502,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   Object.assign(groundMaterial.uniforms, pavingValues);
   groundMaterial.defines = { STREET_PARTS: pavingValues.uStreets.value.length, LAMPS: lamps.count };
   Object.assign(groundMaterial.uniforms, lamps.uniforms);
+  groundMaterial.uniforms['uGrain'] = { value: snowGrainTexture() };
   const snowmen = TOWN.snowmen.places.map(([x, z]): Vec3 => [
     x + Math.sign(x) * half,
     FLOOR_Y - 0.05,

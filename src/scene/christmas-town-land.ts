@@ -10,6 +10,7 @@ import {
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
+import { GRAIN, GRAIN_GLSL } from './christmas-town-grain.ts';
 import { LAMP_GLSL, LAMP_LOOK } from './christmas-town-lamps.ts';
 import { SURFACES, lightAt, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
@@ -739,6 +740,7 @@ varying float vLand;
 ${PAVING_GLSL}
 ${SNOW_GLSL}
 ${LAMP_GLSL}
+${GRAIN_GLSL}
 // The distance from the side of the nearest trodden path: the four texels around the place, mixed.
 float pathDistance(vec2 p) {
   ivec2 last = textureSize(uPaths, 0) - 1;
@@ -834,6 +836,11 @@ void main() {
   float hy = dFdy(height);
   float det = px.x * py.y - px.y * py.x;
   vec2 slope = vec2(hx * py.y - hy * px.y, hy * px.x - hx * py.x) / (abs(det) > 1e-9 ? det : 1e-9);
+  // The grain of the snow: small soft lumps, with less on the packed snow of a path.
+  float snowShare = cover * (0.5 + 0.5 * thick);
+  vec3 grain = grainAt(p);
+  slope += grain.xy * snowShare * (1.0 - 0.6 * trod);
+  base *= 1.0 + ${glslFloat(GRAIN.tone)} * grain.z * snowShare;
   slope *= min(1.0, 1.2 / max(length(slope), 1e-4)) * (1.0 - smoothstep(45.0, 90.0, reach));
   // The warm light comes from the stage, and the cool light from the moon.
   float warmth = clamp(2.2 * (vColor.r - vColor.b) / max(vColor.r + vColor.b, 1e-4), 0.0, 1.0);

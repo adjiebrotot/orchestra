@@ -1743,6 +1743,14 @@ stay intact.
     roofs takes a pale violet sheen of the sky at a flat view angle (`LAMP_LOOK.sheen`), as a
     real snow face reflects the sky. The sheen fades with the distance. The low tier turns the
     lamp part off (`setChristmasTownTier()`), and keeps the sheen.
+  - **Snow grain** (`GRAIN` of `scene/christmas-town-grain.ts`). A small texture of the slope and
+    the height of soft lumps tiles over the snow at two sizes, and the second size is turned, so
+    that no repeat shows. The code makes the texture at the build of the town
+    (`snowGrainTexture()`), so the first download holds no image for it. The ground shader adds
+    the slope of the grain to the slope of the snow, so the lamps of the lamp layer rake it, and
+    the height changes the tone of the snow a little. The mipmaps fade the grain to flat snow with
+    the distance. The packed snow of a path gets less grain. The lumps are soft and have no
+    sparkle: the town must stay calm.
   - **Tree.** The great tree is of medium size and wide (`TOWN.tree`), so that its star stays
     below the top of the frame of the default view. Snow lies on the branch tips of each tier
     but the top tier (`TOWN.tree.tips`), and three garlands of warm lights wind up the tree in
