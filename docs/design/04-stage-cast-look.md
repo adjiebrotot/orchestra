@@ -1812,8 +1812,9 @@ stay intact.
     sit, is clear. Its width and its height change along the edge, and it has soft lumps and a
     few small gaps where the wood shows. It is a thick heap at each corner, where the posts
     stand, and a soft lip curls over the outer edge in places. Its inner side has the warm tint
-    of the stage light, and its outer side the cool tint of the night. A uniform band of snow
-    looked as hard as a plastic bumper. The side of the steps has no rim, and the rim falls to
+    of the stage light, and its outer side the cool tint of the night. The rim mesh holds the body of the snow. The
+    surface of the boards adds only a thin, broken dust of snow inside it, so that the wood shows
+    in the gaps. A uniform band of snow looked as hard as a plastic bumper. The side of the steps has no rim, and the rim falls to
     nothing there. The edge is a skirt
     of upright boards under a fascia board, with a post at each corner of the outline and a dark
     gap under the skirt. The podium takes the color of the boards, and the conductor stand keeps

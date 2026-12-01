@@ -203,9 +203,10 @@ timberWood *= 1.0 - ${TIMBER.calm.gap.toFixed(2)} * timberGap;
 // the gaps near the rim, and none in the middle, where the players sit.
 float timberDrift = woodNoise(timberPlace * 1.6 + 8.0) * 0.88 + woodOctave(timberPlace * 6.0) * 0.12;
 float timberCorner = 1.0 - smoothstep(0.0, 1.3, (2.0 * uHalfSide - uCornerCut - abs(timberPlace.x) - abs(timberPlace.y)) * 0.70710678);
-float timberRim = 1.0 - smoothstep(0.0, 0.34, timberEdge);
+float timberRim = 1.0 - smoothstep(0.04, 0.5, timberEdge);
 float timberLong = woodNoise(timberPlace * 0.55 + 31.0);
-float timberSnow = smoothstep(0.5, 0.8, timberDrift * 0.3 + 0.7 * timberRim * (0.45 + 0.9 * timberLong) + 0.6 * timberCorner * timberCorner);
+float timberFleck = woodNoise(timberPlace * 7.0 + 51.0);
+float timberSnow = 0.62 * smoothstep(0.55, 0.9, timberDrift * 0.3 + 0.7 * timberRim * (0.3 + 0.8 * timberLong) + 0.5 * timberCorner * timberCorner + 0.25 * (timberFleck - 0.5));
 float timberOuter = smoothstep(0.55, 0.95, max(abs(timberPlace.x), abs(timberPlace.y)) / uHalfSide);
 timberSnow = max(timberSnow, 0.4 * boardLine(timberSide, 0.006) * timberOuter * smoothstep(0.35, 0.6, timberDrift)) * timberTop;
 vec3 timberBoards = mix(timberWood, ${glslVector(TIMBER_COLORS.snow)}, timberSnow);
