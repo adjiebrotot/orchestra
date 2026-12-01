@@ -627,8 +627,16 @@ function addGreatTree(list: Triangles, bake: Bake, tree: GreatTree): void {
           step === rings && apex < tree.base + tree.height * 0.9 && random() < tipShare
             ? mix(green, TOWN_COLORS.snow, tipSnow)
             : null;
-        list.lit(bake, previous[k]!, previous[j]!, next[j]!, tip ?? dusted);
-        list.lit(bake, previous[k]!, next[j]!, next[k]!, tip ?? green);
+        // The snow of a tip takes the grain, the glints, and the sheen of the snow.
+        const addTier = (): void => {
+          list.lit(bake, previous[k]!, previous[j]!, next[j]!, tip ?? dusted);
+          list.lit(bake, previous[k]!, next[j]!, next[k]!, tip ?? green);
+        };
+        if (tip) {
+          list.withSurface(SURFACES.snow, addTier);
+        } else {
+          addTier();
+        }
       }
       previous = next;
     }

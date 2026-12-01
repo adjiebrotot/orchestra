@@ -1777,7 +1777,7 @@ stay intact.
     thus takes a normal that turns toward the sky, so that the sheen shows no facets.
   - **Tree.** The great tree is of medium size and wide (`TOWN.tree`), so that its star stays
     below the top of the frame of the default view. Snow lies on the branch tips of each tier
-    but the top tier (`TOWN.tree.tips`), and three garlands of warm lights wind up the tree in
+    but the top tier (`TOWN.tree.tips`), with the grain and the glints of the snow, and three garlands of warm lights wind up the tree in
     clear spirals (`TOWN.tree.lights`). The tree has no ornaments and no gifts, as in the target.
   - **Small lights.** All bulbs of the square have one warm color (`TOWN_COLORS.fairy`): the
     bulbs of the stalls and of the great tree, and the lights of the garland. No string of bulbs
