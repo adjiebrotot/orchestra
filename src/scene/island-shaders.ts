@@ -3,6 +3,7 @@ import { ISLAND_LAND, beachRise } from './island-land.ts';
 import { FROND_LEAFLETS, SUN, SUN_DIRECTION } from './island-mesh.ts';
 import { ISLAND_WOOD, ISLAND_WOOD_GLSL } from './island-wood.ts';
 import { NOISE_SLOPE_GLSL, VALUE_NOISE_GLSL } from './noise-glsl.ts';
+import { glslVector } from './stage.ts';
 import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-through.ts';
 
 /**
@@ -34,16 +35,6 @@ export const ISLAND_WATER = {
   /** The color of the open sea far from the shore, in linear values. */
   deep: [0.003, 0.085, 0.5],
 } as const;
-
-/**
- * Gives a GLSL vector of the numbers.
- *
- * @param v The numbers: two, three, or four.
- * @returns The GLSL text.
- */
-function vecOf(v: readonly number[]): string {
-  return `vec${v.length}(${v.map((x) => x.toFixed(4)).join(', ')})`;
-}
 
 /**
  * Gives a GLSL number.
@@ -82,11 +73,11 @@ function swashReach(): number {
  * light of the sky, and the wind.
  */
 export const SUN_GLSL = /* glsl */ `
-const vec3 SUN_DIR = ${vecOf(SUN_DIRECTION)};
-const vec3 SUN_LIGHT = ${vecOf(SUN.light)};
-const vec3 SKY_LIGHT = ${vecOf(SUN.sky)};
+const vec3 SUN_DIR = ${glslVector(SUN_DIRECTION)};
+const vec3 SUN_LIGHT = ${glslVector(SUN.light)};
+const vec3 SKY_LIGHT = ${glslVector(SUN.sky)};
 const float SUN_SHADE = ${floatOf(SUN.shade)};
-const vec2 SUN_RUN = ${vecOf([SUN_DIRECTION[0] / SUN_DIRECTION[1], SUN_DIRECTION[2] / SUN_DIRECTION[1]])};
+const vec2 SUN_RUN = ${glslVector([SUN_DIRECTION[0] / SUN_DIRECTION[1], SUN_DIRECTION[2] / SUN_DIRECTION[1]])};
 const vec2 WIND = vec2(0.35, 0.94);
 `;
 
@@ -222,7 +213,7 @@ const float SWASH_RATE = ${floatOf(ISLAND_WATER.swashRate)};
 const float SWASH_REACH = ${floatOf(swashReach())};
 const float ROLLER_LENGTH = ${floatOf(ISLAND_WATER.rollerLength)};
 const float BED_SLOPE = ${floatOf(ISLAND_LAND.seabed.slope)};
-const vec3 ABSORB = ${vecOf(ISLAND_WATER.absorb)};
+const vec3 ABSORB = ${glslVector(ISLAND_WATER.absorb)};
 const vec3 FOAM = vec3(2.5, 2.6, 2.6);
 // The share of the sky that a film of water on the sand shows at a grazing view, and the share
 // that the shallows show. The shallows keep it weaker, so that the bed shows through them.
@@ -927,8 +918,8 @@ uniform float uWater;
 uniform float uReef;
 varying float vShore;
 varying vec3 vWorld;
-const vec3 SCATTER = ${vecOf(ISLAND_WATER.scatter)};
-const vec3 DEEP = ${vecOf(ISLAND_WATER.deep)};
+const vec3 SCATTER = ${glslVector(ISLAND_WATER.scatter)};
+const vec3 DEEP = ${glslVector(ISLAND_WATER.deep)};
 const float LAGOON = ${floatOf(ISLAND_WATER.lagoon)};
 const float REEF_WIDTH = ${floatOf(ISLAND_WATER.reef.width)};
 const float REEF_DEPTH = ${floatOf(ISLAND_WATER.reef.depth)};
