@@ -216,8 +216,8 @@ export function glslFloat(value: number): string {
 
 /**
  * The GLSL twins of the functions of this module: `snowHash()`, `snowNoise()`, `snowWander()`,
- * which `paved()` of `PAVING_GLSL` takes to give {@link snowEdge}, and `snowBank()`, the height of
- * {@link bankHeight} at a distance past that edge, with no path.
+ * which the shader adds to `paved()` of `PAVING_GLSL` to get {@link snowEdge}, and `snowBank()`,
+ * the height of {@link bankHeight} at a distance past that edge, with no path.
  */
 export const SNOW_GLSL = /* glsl */ `
 float snowHash(vec2 i) {
