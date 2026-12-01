@@ -35,7 +35,7 @@ export const RIM = {
   /** The largest depth of the droop of the lip over the top of the skirt. */
   drip: 0.05,
   /** The heap at a corner: how far it reaches along the outline, and its extra height and width. */
-  corner: { reach: 0.5, height: 0.7, width: 0.3 },
+  corner: { reach: 0.6, height: 0.5, width: 0.3 },
   /** The distance from the end of a rim over which it falls to nothing, such as at the steps. */
   taper: 0.6,
   /** The tint of the light of the stage on the inner side, and of the night on the outer side. */
