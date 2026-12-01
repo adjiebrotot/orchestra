@@ -1784,7 +1784,7 @@ stay intact.
     little lighter behind the gap (`arris` of `DECK`). Each board ends on a
     joist, and each joist has a row of nail heads. A little blown sand lies on the boards
     near the edge, in the corners, and at the top of the steps. Sand also lies in the gaps of
-    the outer boards. The middle stays clean. Each fine pattern fades where it is smaller than a
+    the outer boards, in the shade (`gapSand` of `DECK`). The middle stays clean. Each fine pattern fades where it is smaller than a
     pixel. The deck has no mat, because the boards alone fill the top. The edge is the ends of
     the boards, which stand out over a fascia. The ends show the end grain, which is darker
     than the top (`endGrain` of `DECK`). Square posts with pointed caps stand at the

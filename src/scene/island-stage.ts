@@ -58,6 +58,12 @@ export const DECK = {
    */
   sand: [0.2, 0.7],
   /**
+   * The share of the color of the sand in a gap of the outer boards. The sand lies deep in the
+   * gap, in the shade. With the full color, the pale lines looked as glints on the edges of the
+   * boards.
+   */
+  gapSand: 0.45,
+  /**
    * The part of the light that the front edge of a board adds: the edge is worn round, and it
    * looks at the sun.
    */
@@ -405,7 +411,7 @@ float deckLayer = smoothstep(0.56, 0.8, deckDrift * 0.45 + 0.55 * deckRim * (1.3
 float deckClumps = woodOctave(deckPlace * 34.0) * 0.6 + deckGrains * 0.4;
 float deckSand = 0.6 * smoothstep(0.3, 0.7, deckLayer + (deckClumps - 0.5) * 1.2 * (1.0 - deckLayer));
 float deckOuter = 1.0 - smoothstep(0.2, ${DECK.sand[1].toFixed(2)}, deckEdge);
-deckSand = max(deckSand, boardLine(deckSide, 0.006) * deckOuter * smoothstep(0.35, 0.6, deckDrift)) * deckTop;
+deckSand = max(deckSand, ${DECK.gapSand.toFixed(2)} * boardLine(deckSide, 0.006) * deckOuter * smoothstep(0.35, 0.6, deckDrift)) * deckTop;
 vec3 deckBoards = mix(deckWood, ${glslVector(DECK_COLORS.sand)} * (0.86 + 0.28 * deckGrains), deckSand);
 
 // The frame. The fascia is two boards of weathered wood with the grain along their length, a dark
