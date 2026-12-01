@@ -156,6 +156,8 @@ export const ISLAND_SURFACES = {
   wood: 10,
   /** The top of a plank on the sand: as `planks`, and it takes the shadows of the low parts too. */
   walk: 11,
+  /** Weathered timber that lies, such as a beam or the side of a plank: the grain along the face. */
+  timber: 12,
 } as const;
 
 /** A kind of surface of {@link ISLAND_SURFACES}. */

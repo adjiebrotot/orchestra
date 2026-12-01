@@ -342,20 +342,22 @@ export function addPier(
         ISLAND_SURFACES.planks,
         random() * 9,
       );
-      list.quad(
-        at(a, left, top - 0.08),
-        at(a, left, top + lift),
-        at(b, left, top + lift),
-        at(b, left, top - 0.08),
-        BUILDING_COLORS.post,
-      );
-      list.quad(
-        at(b, right, top - 0.08),
-        at(b, right, top + lift),
-        at(a, right, top + lift),
-        at(a, right, top - 0.08),
-        BUILDING_COLORS.post,
-      );
+      list.withSurface(ISLAND_SURFACES.timber, () => {
+        list.quad(
+          at(a, left, top - 0.08),
+          at(a, left, top + lift),
+          at(b, left, top + lift),
+          at(b, left, top - 0.08),
+          BUILDING_COLORS.post,
+        );
+        list.quad(
+          at(b, right, top - 0.08),
+          at(b, right, top + lift),
+          at(a, right, top + lift),
+          at(a, right, top - 0.08),
+          BUILDING_COLORS.post,
+        );
+      });
     }
     // The posts: into the water, and up past the deck for the rail, with a rope from post to post.
     const posts = Math.max(1, Math.round(length / spacing));
@@ -397,7 +399,9 @@ export function addPier(
         top - 0.2,
         (z0 + z1) / 2 + sz * side * (width / 2 - 0.12),
       ];
-      addBox(list, c, [0.1, 0.12, length], Math.atan2(ux, uz), BUILDING_COLORS.post);
+      list.withSurface(ISLAND_SURFACES.timber, () =>
+        addBox(list, c, [0.1, 0.12, length], Math.atan2(ux, uz), BUILDING_COLORS.post),
+      );
     }
   }
 }
@@ -475,13 +479,15 @@ export function addHut(
   });
   const deckHalf = half + 0.15;
   const front = half + 0.85;
-  addBox(
-    list,
-    local(0, floor - 0.15, 0.35),
-    [deckHalf * 2, 0.13, side + 1.0],
-    turn,
-    BUILDING_COLORS.plank,
-    true,
+  list.withSurface(ISLAND_SURFACES.timber, () =>
+    addBox(
+      list,
+      local(0, floor - 0.15, 0.35),
+      [deckHalf * 2, 0.13, side + 1.0],
+      turn,
+      BUILDING_COLORS.plank,
+      true,
+    ),
   );
   addPlankTop(
     list,
@@ -1441,9 +1447,11 @@ export function addBoardwalk(
       ISLAND_SURFACES.walk,
       random() * 9,
     );
-    list.quad(high(a, left), low(a, left), low(b, left), high(b, left), side);
-    list.quad(high(b, right), low(b, right), low(a, right), high(a, right), side);
-    list.quad(high(b, left), low(b, left), low(b, right), high(b, right), side);
+    list.withSurface(ISLAND_SURFACES.timber, () => {
+      list.quad(high(a, left), low(a, left), low(b, left), high(b, left), side);
+      list.quad(high(b, right), low(b, right), low(a, right), high(a, right), side);
+      list.quad(high(b, left), low(b, left), low(b, right), high(b, right), side);
+    });
   }
   list.cast = cast;
 }
@@ -1535,27 +1543,29 @@ export function addDeckSteps(
         random() * 9,
       );
       const low = top - 0.04;
-      list.quad(
-        [x + left, low, b],
-        [x + right, low, b],
-        [x + right, top, b],
-        [x + left, top, b],
-        edge,
-      );
-      list.quad(
-        [x + left, low, a],
-        [x + left, low, b],
-        [x + left, top, b],
-        [x + left, top, a],
-        edge,
-      );
-      list.quad(
-        [x + right, low, b],
-        [x + right, low, a],
-        [x + right, top, a],
-        [x + right, top, b],
-        edge,
-      );
+      list.withSurface(ISLAND_SURFACES.timber, () => {
+        list.quad(
+          [x + left, low, b],
+          [x + right, low, b],
+          [x + right, top, b],
+          [x + left, top, b],
+          edge,
+        );
+        list.quad(
+          [x + left, low, a],
+          [x + left, low, b],
+          [x + left, top, b],
+          [x + left, top, a],
+          edge,
+        );
+        list.quad(
+          [x + right, low, b],
+          [x + right, low, a],
+          [x + right, top, a],
+          [x + right, top, b],
+          edge,
+        );
+      });
     }
   }
 }

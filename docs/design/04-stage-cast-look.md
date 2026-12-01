@@ -1768,7 +1768,8 @@ stay intact.
     pattern across the grain. The top of a plank holds its place along the plank from the
     middle, and the number of its plank (`addPlankTop()`). Thus the nails of all planks of a
     walk stand in lines, and a wide floor, such as the floor of a hut, shows planks. A post is
-    timber that stands (`wood` of `ISLAND_SURFACES`).
+    timber that stands, and the sides of the planks and the beams are timber that lies (`wood`
+    and `timber` of `ISLAND_SURFACES`).
   - **Stage.** The orchestra plays on a raised deck on posts in the sand, of the weathered
     wood of the pier. The deck is the stage style of the island
     (`ISLAND_STAGE`, `DECK`, and `DECK_COLORS` of `scene/island-stage.ts`; materials). The
@@ -1870,8 +1871,8 @@ stay intact.
     alpha into coverage, so a cut edge is smooth. The back of a leaf lets the light through.
   - **Surfaces.** Each vertex of a near part holds a kind of surface (`ISLAND_SURFACES`), and
     the shader draws its pattern. The kinds are thatch, woven bamboo, the rings of a trunk, the
-    top of planks, rock, old paint, and timber that stands (wood). Rock and timber are dark and
-    wet near the water. Each pattern fades to its mean far from the camera.
+    top of planks, rock, old paint, and timber that stands or lies (wood). Rock and timber that
+    stands are dark and wet near the water. Each pattern fades to its mean far from the camera.
   - **Openings.** A door or a window of the lighthouse and of its house has a frame that stands
     out of the wall, and a pane between the wall and the front of the frame (`addOpening()`,
     `opening` of `ISLAND_BUILDINGS`). Reason: at the distance of the lighthouse, one step of the

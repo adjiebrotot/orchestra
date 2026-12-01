@@ -658,6 +658,9 @@ void main() {
         float fade = 1.0 - smoothstep(0.02, 0.12, px);
         float streak = noise(vec2(p.x * 7.0, p.y * 0.6)) * 0.6 + noise(vec2(p.x * 23.0, p.y * 1.7)) * 0.4;
         color *= mix(1.0, 0.86 + 0.2 * streak, fade);
+      } else if (kind == 12) {
+        // Timber that lies: the grain along the face.
+        color = weatheredWood(color, p, 1.0, 0.61);
       } else if (kind == 10) {
         // Timber that stands: the grain along the height, and a dark wet foot with algae near the
         // water.
