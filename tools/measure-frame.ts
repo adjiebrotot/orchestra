@@ -29,10 +29,13 @@ import {
 import type { DroppedBuffers, FrameCheck, TraceTable } from './gpu-trace.ts';
 
 /** The frame target of design 9.7: main-thread time and GPU time, in milliseconds. */
-const FRAME_LIMIT_MS = 4;
+const FRAME_LIMIT_MS = 6;
 
 /** The part of the frames that must be within {@link FRAME_LIMIT_MS} (design 9.7). */
-const FRAME_SHARE = 0.95;
+const FRAME_SHARE = 0.99;
+
+/** The frame time at 120 fps, in milliseconds: no frame of a measure is above it (design 9.7). */
+const FRAME_MAX_MS = 1000 / 120;
 
 /** The length of one measurement, in seconds (design 9.7). */
 const MEASURE_SEC = 10;
@@ -91,6 +94,7 @@ interface FrameStats {
   readonly count: number;
   readonly p50: number;
   readonly p95: number;
+  readonly p99: number;
   readonly max: number;
   /** The part of the frames within {@link FRAME_LIMIT_MS}. */
   readonly within: number;
@@ -111,6 +115,7 @@ export function frameStats(times: readonly number[]): FrameStats {
     count: times.length,
     p50: rank(0.5),
     p95: rank(0.95),
+    p99: rank(0.99),
     max: sorted.at(-1) ?? 0,
     within: times.length > 0 ? within / times.length : 0,
   };
@@ -349,14 +354,15 @@ interface FrameRow {
 
 /**
  * Tells if a measure meets the frame target of design 9.7: at least {@link FRAME_SHARE} of the
- * frames within {@link FRAME_LIMIT_MS}. A measure with no frames fails.
+ * frames within {@link FRAME_LIMIT_MS}, and no frame above {@link FRAME_MAX_MS}. A measure with
+ * no frames fails.
  *
  * @param times The time of each frame, in milliseconds.
  * @returns True if the measure meets the target.
  */
 export function meetsTarget(times: readonly number[]): boolean {
   const stats = frameStats(times);
-  return stats.count > 0 && stats.within >= FRAME_SHARE;
+  return stats.count > 0 && stats.within >= FRAME_SHARE && stats.max <= FRAME_MAX_MS;
 }
 
 /**
@@ -367,8 +373,8 @@ export function meetsTarget(times: readonly number[]): boolean {
  */
 export function frameTable(rows: readonly FrameRow[]): string[] {
   const lines = [
-    `| Measure | Frames | p50 (ms) | p95 (ms) | Max (ms) | Within ${FRAME_LIMIT_MS} ms | Target |`,
-    '|---|---|---|---|---|---|---|',
+    `| Measure | Frames | p50 (ms) | p95 (ms) | p99 (ms) | Max (ms) | Within ${FRAME_LIMIT_MS} ms | Target |`,
+    '|---|---|---|---|---|---|---|---|',
   ];
   for (const row of rows) {
     const s = frameStats(row.times);
@@ -383,6 +389,7 @@ export function frameTable(rows: readonly FrameRow[]): string[] {
       String(s.count),
       s.p50.toFixed(2),
       s.p95.toFixed(2),
+      s.p99.toFixed(2),
       s.max.toFixed(2),
       `${(s.within * 100).toFixed(1)}%`,
       verdict,
@@ -406,7 +413,7 @@ const CPU_WINDOW_SEC = 5;
 const CPU_WAIT_SEC = 300;
 
 /** The flags of `pnpm frame` that take a value, such as `--demo=<id>`. */
-const VALUE_FLAGS = new Set(['demo', 'scene', 'scale', 'max-cpu', 'wait', 'keep']);
+const VALUE_FLAGS = new Set(['demo', 'scene', 'scale', 'size', 'max-cpu', 'wait', 'keep']);
 
 /** The flags of `pnpm frame` that take no value, such as `--headed`. */
 const SWITCH_FLAGS = new Set(['headed', 'free', 'no-metal', 'gpu-only']);
@@ -419,6 +426,8 @@ interface FrameOptions {
   readonly scene: string | undefined;
   /** The device pixels for each CSS pixel. */
   readonly scale: number;
+  /** The width and the height of the page, in CSS pixels. */
+  readonly size: readonly [number, number];
   /** True to show the browser windows. */
   readonly headed: boolean;
   /** True for reduced motion: the app starts in Free mode at the default view (design 2.5). */
@@ -433,6 +442,29 @@ interface FrameOptions {
   readonly gpuOnly: boolean;
   /** The folder for the raw traces of the run, or `undefined` to keep none. */
   readonly keep: string | undefined;
+}
+
+/** The size of the page when `--size` is not set: the size of the frame target (design 9.7). */
+const DEFAULT_SIZE = [1440, 900] as const;
+
+/**
+ * Reads the value of `--size=<width>x<height>`.
+ *
+ * @param text The value, or `undefined` for the default size.
+ * @returns The width and the height, in CSS pixels.
+ * @throws Error when the text is not two positive whole numbers.
+ */
+function sizeOf(text: string | undefined): readonly [number, number] {
+  if (text === undefined) {
+    return DEFAULT_SIZE;
+  }
+  const match = /^(\d+)x(\d+)$/.exec(text);
+  const width = Number(match?.[1]);
+  const height = Number(match?.[2]);
+  if (!(width > 0 && height > 0)) {
+    throw new Error(`The flag --size needs <width>x<height>, not "${text}".`);
+  }
+  return [width, height];
 }
 
 /**
@@ -487,6 +519,7 @@ export function frameOptions(flags: readonly string[], xctraceFound: boolean): F
     demo: values.get('demo') ?? 'perf-60',
     scene: values.get('scene'),
     scale: positive('scale', 2),
+    size: sizeOf(values.get('size')),
     headed: switches.has('headed'),
     free: switches.has('free'),
     maxCpu: positive('max-cpu', MAX_CPU),
@@ -675,7 +708,7 @@ async function launchChrome(options: FrameOptions, uncapped: boolean): Promise<B
  */
 async function playDemo(browser: Browser, base: string, options: FrameOptions): Promise<Page> {
   const page = await browser.newPage({
-    viewport: { width: 1440, height: 900 },
+    viewport: { width: options.size[0], height: options.size[1] },
     deviceScaleFactor: options.scale,
     reducedMotion: options.free ? 'reduce' : 'no-preference',
   });
@@ -1260,6 +1293,8 @@ interface RunRecord {
   readonly scene: string | null;
   /** The device pixels for each CSS pixel. */
   readonly scale: number;
+  /** The width and the height of the page, in CSS pixels. */
+  readonly size: readonly [number, number];
   /** The width and the height of the drawing buffer of the stage, in pixels. */
   readonly canvas: readonly [number, number];
   /** The song times of the seeks and of each trace, in seconds. */
@@ -1421,7 +1456,7 @@ async function main(): Promise<void> {
 
     const { info } = capped ?? uncapped;
     const view = options.free ? 'Free' : info.camera;
-    const size = `1440 × 900 at the device scale ${options.scale}`;
+    const size = `${options.size.join(' × ')} at the device scale ${options.scale}`;
     const venue = options.scene ? ` in ${options.scene}` : '';
     console.log(
       `Frame measure of ${options.demo}${venue} (${info.players} players), ${view}, ${size}`,
@@ -1490,6 +1525,7 @@ async function main(): Promise<void> {
         demo: options.demo,
         scene: options.scene ?? null,
         scale: options.scale,
+        size: options.size,
         canvas: uncapped.canvas,
         songs: {
           chrome: capped ? { seek: CHROME_SEEK_SEC, trace: capped.songs } : null,

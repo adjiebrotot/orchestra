@@ -155,9 +155,9 @@ All tests are paused ([`workflow.md`](workflow.md), "Tests").
 | `pnpm smoke` | Runs the smoke test on the Vite dev server: the bow arm of a violin and the camera modes. |
 | `pnpm agent-check [--url <page>] [--out <dir>] [--size-base <ref>]` | Runs the done steps of the agent tools (design 12.9) against `pnpm dev` with the dev sign-in and the variables of the head comment. `--size-base` also builds both trees for the size step. |
 | `pnpm round-checks [--fast] [<log dir>]` | Runs the end checks of a round (`AGENTS.md`, "Checks") one at a time. `--fast` skips the smoke test. Code: `tools/round-checks.sh`. |
-| `pnpm frame [--demo=<id>] [--scene=<id>]` | Measures the frame target of design 9.7 in Google Chrome with a Metal System Trace (`tools/measure-frame.ts`). `--scene` opens a venue, such as `sunny-island`. About 3 minutes. |
+| `pnpm frame [--demo=<id>] [--scene=<id>] [--free] [--size=<w>x<h>] [--keep=<dir>]` | Measures the frame target of design 9.7 in Google Chrome with a Metal System Trace (`tools/measure-frame.ts`). `--scene` opens a venue, such as `sunny-island`. `--free` measures Free mode, and the default is Cinematic mode. `--size` sets the page size in CSS pixels. `--keep` saves the raw traces. About 7 minutes. |
 | `pnpm frozen [--base <ref>]` | Renders the four frozen shots. `--base` also renders the commit, and exits with 1 when a pixel changed. |
-| `pnpm cpu-profile [--demo <id>]` | Profiles the main thread during play, and prints the top functions for each frame. |
+| `pnpm cpu-profile [--demo <id>] [--scene <id>] [--cinematic]` | Profiles the main thread during play, and prints the top functions for each frame. |
 | `pnpm frame-compare <ref\|patch>...` | Measures `pnpm frame` in turns on each commit, or on `HEAD` with each `.patch` file, and compares the frozen shots. |
 | `tools/check-commits.sh <base>` | Checks each commit of `<base>..HEAD` ([`workflow.md`](workflow.md), "The check script"): the lint, the typecheck, the format, and the tests that a commit reaches. |
 | `tools/measure-lock.sh run --owner <name> -- <cmd>`, or `status` | The fair lock of the timed measures ([`workflow.md`](workflow.md), "Performance rounds"). |

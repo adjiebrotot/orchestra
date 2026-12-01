@@ -1,7 +1,7 @@
 /**
  * Records a CPU profile of the main thread during play and prints the time of each function for
- * each frame (design 9.7): `pnpm cpu-profile [--demo <id>] [--seek <s>] [--sec <n>] [--top <n>]
- * [--out <file>] [--in <file>] [--callers <function>[:<line>]] [--depth <n>]`.
+ * each frame (design 9.7): `pnpm cpu-profile [--demo <id>] [--scene <id>] [--cinematic] [--seek <s>] [--sec <n>]
+ * [--top <n>] [--out <file>] [--in <file>] [--callers <function>[:<line>]] [--depth <n>]`.
  *
  * The tool serves the working tree with the Vite dev server, plays the demo (default `perf-60`) in
  * Google Chrome with the flags of `pnpm frame` at 1440 × 900 and the device scale 2, seeks to the
@@ -22,6 +22,7 @@ import { createServer } from 'vite';
 
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { chromiumArgs } from './chromium-args.ts';
+import { startCinematic } from './cinematic-mode.ts';
 import { devServerConfig } from './dev-server.ts';
 import { ROOT, optionValue } from './ref-tree.ts';
 
@@ -60,6 +61,10 @@ export interface CpuProfile {
 /** The command line of the tool. */
 interface CpuProfileArgs {
   readonly demo: string;
+  /** The venue id, such as `sunny-island`, or `null` for the venue of the app. */
+  readonly scene: string | null;
+  /** True to play in Cinematic mode, as `pnpm frame` does. */
+  readonly cinematic: boolean;
   /** The song time of the seek, in seconds. */
   readonly seek: number;
   /** The length of the record, in seconds. */
@@ -78,8 +83,8 @@ interface CpuProfileArgs {
 
 /** The usage line of the tool. */
 const USAGE =
-  'Usage: pnpm cpu-profile [--demo <id>] [--seek <s>] [--sec <n>] [--top <n>] [--out <file>] ' +
-  '[--in <file>] [--callers <function>[:<line>]] [--depth <n>]';
+  'Usage: pnpm cpu-profile [--demo <id>] [--scene <id>] [--cinematic] [--seek <s>] [--sec <n>] ' +
+  '[--top <n>] [--out <file>] [--in <file>] [--callers <function>[:<line>]] [--depth <n>]';
 
 /**
  * Reads the command line.
@@ -106,6 +111,8 @@ function cpuProfileArgs(args: readonly string[]): CpuProfileArgs {
   };
   return {
     demo: text('--demo') ?? 'perf-60',
+    scene: text('--scene'),
+    cinematic: args.includes('--cinematic'),
     seek: positive('--seek', 32),
     sec: positive('--sec', 10),
     top: positive('--top', 30),
@@ -301,8 +308,12 @@ async function record(args: CpuProfileArgs): Promise<CpuProfile> {
       viewport: { width: 1440, height: 900 },
       deviceScaleFactor: 2,
     });
-    await page.goto(`${server.resolvedUrls?.local[0] ?? ''}#demo=${args.demo}`);
+    const venue = args.scene === null ? '' : `&scene=${args.scene}`;
+    await page.goto(`${server.resolvedUrls?.local[0] ?? ''}#demo=${args.demo}${venue}`);
     await page.waitForSelector(SAMPLES_READY, { timeout: 120_000 });
+    if (args.cinematic) {
+      await startCinematic(page);
+    }
     await page.click(FIRST_PLAY);
     await page.waitForTimeout(3000);
     await page.$eval(

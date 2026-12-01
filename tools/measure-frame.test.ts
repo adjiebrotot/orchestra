@@ -35,13 +35,27 @@ import {
 } from './measure-frame.ts';
 
 describe('frameStats', () => {
-  it('gives the nearest rank percentiles, the max, and the part within 4 ms', () => {
+  it('gives the nearest rank percentiles, the max, and the part within 6 ms', () => {
     const times = Array.from({ length: 20 }, (_, i) => i * 0.25 + 0.25);
-    expect(frameStats(times)).toEqual({ count: 20, p50: 2.5, p95: 4.75, max: 5, within: 0.8 });
+    expect(frameStats(times)).toEqual({
+      count: 20,
+      p50: 2.5,
+      p95: 4.75,
+      p99: 5,
+      max: 5,
+      within: 1,
+    });
   });
 
   it('gives zeros for no frames', () => {
-    expect(frameStats([])).toEqual({ count: 0, p50: 0, p95: 0, max: 0, within: 0 });
+    expect(frameStats([])).toEqual({
+      count: 0,
+      p50: 0,
+      p95: 0,
+      p99: 0,
+      max: 0,
+      within: 0,
+    });
   });
 });
 
@@ -102,11 +116,13 @@ describe('traceFrames', () => {
 });
 
 describe('meetsTarget', () => {
-  it('needs 95% of the frames within 4 ms, and at least one frame', () => {
-    const passing = [...Array.from({ length: 19 }, () => 3.9), 9];
-    const failing = [...Array.from({ length: 18 }, () => 3.9), 9, 9];
+  it('needs 99% of the frames within 6 ms, no frame above 8.3 ms, and at least one frame', () => {
+    const passing = [...Array.from({ length: 99 }, () => 5.9), 8.2];
+    const slow = [...Array.from({ length: 98 }, () => 5.9), 7, 7];
+    const spike = [...Array.from({ length: 99 }, () => 5.9), 9];
     expect(meetsTarget(passing)).toBe(true);
-    expect(meetsTarget(failing)).toBe(false);
+    expect(meetsTarget(slow)).toBe(false);
+    expect(meetsTarget(spike)).toBe(false);
     expect(meetsTarget([])).toBe(false);
   });
 });
@@ -115,15 +131,15 @@ describe('frameTable', () => {
   it('gives a Markdown row for each measure, with a verdict only for a target', () => {
     const lines = frameTable([
       { name: 'Main thread', times: [1, 2, 3], target: true },
-      { name: 'GPU', times: [5, 6, 3], target: true },
-      { name: 'Old GPU', times: [5, 6, 3], target: false },
+      { name: 'GPU', times: [5, 7, 9], target: true },
+      { name: 'Old GPU', times: [5, 7, 9], target: false },
     ]);
     expect(lines).toEqual([
-      '| Measure | Frames | p50 (ms) | p95 (ms) | Max (ms) | Within 4 ms | Target |',
-      '|---|---|---|---|---|---|---|',
-      '| Main thread | 3 | 2.00 | 3.00 | 3.00 | 100.0% | pass |',
-      '| GPU | 3 | 5.00 | 6.00 | 6.00 | 33.3% | fail |',
-      '| Old GPU | 3 | 5.00 | 6.00 | 6.00 | 33.3% | information |',
+      '| Measure | Frames | p50 (ms) | p95 (ms) | p99 (ms) | Max (ms) | Within 6 ms | Target |',
+      '|---|---|---|---|---|---|---|---|',
+      '| Main thread | 3 | 2.00 | 3.00 | 3.00 | 3.00 | 100.0% | pass |',
+      '| GPU | 3 | 7.00 | 9.00 | 9.00 | 9.00 | 33.3% | fail |',
+      '| Old GPU | 3 | 7.00 | 9.00 | 9.00 | 9.00 | 33.3% | information |',
     ]);
   });
 });
@@ -131,7 +147,7 @@ describe('frameTable', () => {
 describe('frameTable with a note', () => {
   it('fails a target row with a note, whatever its times are', () => {
     const lines = frameTable([{ name: 'GPU', times: [1, 2, 3], target: true, note: 'self-check' }]);
-    expect(lines[2]).toBe('| GPU | 3 | 2.00 | 3.00 | 3.00 | 100.0% | fail (self-check) |');
+    expect(lines[2]).toBe('| GPU | 3 | 2.00 | 3.00 | 3.00 | 3.00 | 100.0% | fail (self-check) |');
   });
 });
 
@@ -171,6 +187,7 @@ describe('frameOptions', () => {
     expect(frameOptions([], true)).toEqual({
       demo: 'perf-60',
       scale: 2,
+      size: [1440, 900],
       headed: false,
       free: false,
       maxCpu: MAX_CPU,
@@ -186,6 +203,7 @@ describe('frameOptions', () => {
     expect(frameOptions([...flags, '--keep=out', '--headed'], true)).toEqual({
       demo: 'bach',
       scale: 1,
+      size: [1440, 900],
       headed: true,
       free: true,
       maxCpu: 25,
