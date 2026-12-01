@@ -124,7 +124,7 @@ The development Mac is an Apple M1 Max with Chrome.
 | Pose timing | each note event of `poseAt()` within 5 ms of its note, before the seeded offset | `pose/pose-timing.test.ts` | 5 |
 | Seeded offset | at most ±20 ms for each player | Vitest | 5 |
 | Audio render | at most 1.3 ms for each 128-frame block (half of the budget) | `node tools/measure-targets.ts`, also for a seek and a solo | 2 |
-| Frame time | high tier, `perf-60.mid`: GPU time and main-thread time each at most 4 ms for 95% of the frames | `pnpm frame` (`tools/measure-frame.ts`) | 5 |
+| Frame time | 120 fps on the high tier, `perf-60.mid`, 1440 × 900 at the device scale 2, in each venue, in Free mode at the default view and in Cinematic mode: GPU time and main-thread time each at most 6 ms for 99% of the frames (`FRAME_LIMIT_MS`, `FRAME_SHARE`), and no frame above 8.3 ms (`FRAME_MAX_MS`) | `pnpm frame --scene=<id> [--free]` (`tools/measure-frame.ts`) | 5 |
 | Load | the presets of the default demo load and decode in at most 2 s at 50 Mbit/s | `pnpm load-probe` | 1 |
 | First sound | the first note sounds at its song time after the downbeat, never late. The count-in starts at most 300 ms after the click | `audio/clock-render.test.ts`, and the first anchor against the click in the browser | 1 |
 | Memory | at most 100 MB of decoded samples for each demo | `audio/pcm-memory.test.ts` | 2 |
@@ -136,7 +136,14 @@ The development Mac is an Apple M1 Max with Chrome.
   machine do not measure at the same time.
 - A timed test fails when the ratio of its work to the reference work is more than 2 times its
   ratio on the development Mac. Thus a loaded machine passes, and a work 3 times slower fails.
-- The frame target also holds in Cinematic mode (2.5).
+- The frame target holds in each venue and in both modes (2.5). `--free` measures Free mode, and
+  `--size=<width>x<height>` measures a larger window, such as the 1728 × 1117 of the development
+  Mac at full screen. The pixel count of the canvas scales the GPU time, so a larger window needs
+  a margin. The automatic tier (2.6) aims at the refresh rate of the display, so a slower device
+  drops its quality to hold 120 fps on a 120 Hz display.
+- `pnpm cpu-profile --scene <id> [--cinematic]` profiles the main thread of a venue and a mode.
+  The per-pass GPU time comes from the table `metal-gpu-intervals` of the kept Metal trace
+  (`--keep`): the render encoders of a frame, with the vertex and the fragment time of each.
 - The GPU time depends on the view: a view of the stage top and the players costs more than a
   view of the dark hall. The shot plan follows the layout, so a change of a model, such as the
   size of the piano, can move the shot of the Metal trace. Before a GPU change counts as a

@@ -1479,7 +1479,10 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
   white, so white, gray, and purple fur keep their colors.
 - **Pool** (`LIGHT_POOL`, `addLightPool()`). A factor in the shaders makes a pool on the
   conductor and the middle of the orchestra, because a separate light costs GPU time. A hot spot
-  holds only the podium on the players, so the white fur of the front rows does not clip.
+  holds only the podium on the players, so the white fur of the front rows does not clip. On the
+  players and the props, a spotlight runs its shadow and its light only on a pixel that it can
+  reach: inside its cone and facing it. Elsewhere its light is zero, so the image is the same.
+  The stage keeps all lights, because it reads the share of the key light after them.
 - **Eye light** (`EYE_LIGHT_LOOK`, `scene/eye-light.ts`). As the eye light of a film set, a lamp
   up and to the left of the camera gives each eyeball of a hand rig (the finish `eye`) a soft
   highlight. Only these pixels see it, and it follows the camera in each camera mode. The key light
@@ -1722,7 +1725,9 @@ stay intact.
     is exact in 32-bit floats.
     A trodden path goes from the door of each cottage of the square to the paving, and a round
     trodden place lies around each snowman (`planPaths()`, `walkToPaving()`, `SNOW.path`). The
-    snow of a path is packed, with soft footprints near the camera, and a path cuts the bank.
+    snow of a path is packed, with soft footprints near the camera, and a path cuts the bank. The
+    shader computes the footprints and the ruts only where their factor is not 0, so a pixel far
+    from the camera, or off the paths and the street, skips them.
     The shader reads the distance from the nearest path from a small texture of half floats
     (`troddenMap()`), and it mixes the four texels itself. The filter of a GPU, and a distance
     in 8 bits, gave rings in the light of the snow. Trodden snow also lies on a street on a
@@ -1750,7 +1755,8 @@ stay intact.
     of the moon of the sky, both sides were in shade. A snow line at one height cuts each slope
     into snow and rock, and the feet of each range go into the blue mist (`FAR_LAND.mist`). A
     nearer range hides the feet of a farther range, because the triangles draw in their order
-    with no depth test. A far line of pines stands on the horizon, with far snow fields below it.
+    with no depth write. The sky and the far hills draw after the opaque parts with the depth
+    test (`FAR_ORDER`), so they shade only the pixels that no part covers. A far line of pines stands on the horizon, with far snow fields below it.
     All far pines have one tone, because a tone for each pine gave upright stripes in a view from
     above.
   - **Far plane.** The camera keeps a far plane past the hills (`TOWN_FAR` of `scene/venue.ts`).
@@ -1907,7 +1913,9 @@ stay intact.
   - **Wood.** All wood of the island is one timber with no finish, as the boards of a pier
     that the sun and the salt weathered (`ISLAND_WOOD` of `scene/island-wood.ts`): the deck with
     its frame and its podium, the steps, the boardwalk, the pier, and the posts. One GLSL draws
-    it on the near parts and on the deck (`weatheredWood()`, `woodNail()`), and the parts take
+    it on the near parts and on the deck (`weatheredWood()`, `woodNail()`). The near shader
+    calls `weatheredWood()` at one place for the planks, the beams, and the posts, because three
+    calls gave the Metal compiler a code path that cost 3.8 ms in the Free view. The parts take
     their colors from the same constants (`plank`, `plankLight`, and `post` of
     `BUILDING_COLORS`, `plankColor()`). Thus the parts are one wood. The brown is less orange
     than wood with a finish. The sun bleached it to a pale warm gray in patches and on the
@@ -2069,7 +2077,8 @@ stay intact.
   - **Far plane.** The camera keeps a far plane past the boats and the far shore (`far` of
     `ISLAND_DAYLIGHT`). With the far plane of the hall, the faces of the sea that cross the far
     plane got a smaller depth than a boat or a hut behind them, and the boat or the hut did not
-    show. The sky, the clouds, and the far islands draw at the far plane.
+    show. The sky, the clouds, and the far islands draw at the far plane, after the opaque parts
+    with the depth test and no depth write (`FAR_ORDER`).
   - **Frame.** Plants and boulders frame the default view, as in the target image
     (`addFramePlants()`). At each side of the boardwalk, a hibiscus, a plant with wide leaves,
     ferns, and round boulders stand in the bottom corners of the view. They are low and stay in
