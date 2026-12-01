@@ -363,9 +363,12 @@ The app follows these facts:
   source gives the times of the overlap (derived).
 - **The accent of the trunk (derived).** The trunk leans a little forward into a loud chord
   (`accentAt()`, `ACCENT_LEANS`), with a seeded factor of each player (`PlayerPlan.effort`). The
-  palms keep their places on the keys, so only the arms change their form. The lean is smaller
-  than the lean of the other families, because a larger lean put the belly into the paws. No
-  source gives the size.
+  palms keep their places on the keys, so only the arms change their form. The lean is smaller than
+  the lean of the other families, because a larger lean put the belly into the paws. Only a real
+  accent counts (`accentSizes()`): a loud chord that is clearly louder than the chords just before
+  it, or a loud entry, with at least `ACCENT_MOTION.gapSec` from one lean to the next. Reason: a
+  lean on each loud chord pumped the trunk and the head up to four times each second. No source
+  gives the size.
 
 The app does not follow these facts:
 

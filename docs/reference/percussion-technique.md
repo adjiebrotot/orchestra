@@ -285,10 +285,13 @@ The app follows these facts:
 - **The lift and the lowering (derived).** In the lift, the trunk and the side move lead the
   paws, and the mallets settle last. The lowering takes the reverse order
   (`MOVE_OVERLAP`, design 5.2). No source gives the times of the overlap.
-- **The accent of the trunk (derived).** The spine leans a little further over the kettles into
-  a loud stroke (`accentAt()`, `ACCENT_LEANS`), with a seeded factor of each player
+- **The accent of the trunk (derived).** The spine leans a little further over the kettles into a
+  loud stroke (`accentAt()`, `ACCENT_LEANS`), with a seeded factor of each player
   (`PlayerPlan.effort`). The mallet heads keep their targets, so only the arms change their form.
-  The xylophonist takes the same lean, smaller, over the bars. No source gives the size.
+  The xylophonist takes the same lean, smaller, over the bars. Only a real accent counts
+  (`accentSizes()`): a loud chord that is clearly louder than the chords just before it, or a loud
+  entry, with at least `ACCENT_MOTION.gapSec` from one lean to the next. Reason: a lean on each loud
+  chord pumped the trunk and the head up to four times each second. No source gives the size.
 
 The app does not follow these facts:
 

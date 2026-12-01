@@ -25,7 +25,10 @@ export const PASSAGE_MOTION = {
 
 /**
  * The accent of a loud chord (design 5.1, 5.3): the trunk of a player leans a little into it, as a
- * real player puts the weight of the body into a loud attack.
+ * real player puts the weight of the body into a loud attack. Only a real accent counts: a loud
+ * chord that is clearly louder than the chords just before it, or a loud entry. Reason: with an
+ * accent on each loud chord, a run of loud notes pumped the trunk and the head forward up to four
+ * times each second.
  */
 const ACCENT_MOTION = {
   /**
@@ -34,11 +37,59 @@ const ACCENT_MOTION = {
    * so only the loud chords of each score give an accent.
    */
   soft: 0.5,
+  /** The chords in this time before a chord are its context, in seconds. */
+  contextSec: 1.5,
+  /**
+   * The rise of the loudness of a chord above the mean loudness of its context at which the accent
+   * starts, and at which it has its full size. A chord with no chord in its context is an entry,
+   * with a context of loudness 0.
+   */
+  rise: [0.05, 0.2],
+  /** The least time from one accent to the next, in seconds. A closer accent does not count. */
+  gapSec: 1.5,
+  /** The smallest accent that counts. */
+  least: 0.05,
   /** The accent is largest at this time after the chord start, in seconds. */
-  peakSec: 0.12,
+  peakSec: 0.2,
   /** The accent is 0 again at this time after the chord start, in seconds. */
-  endSec: 0.6,
+  endSec: 0.9,
 } as const;
+
+/**
+ * Gives the size of the accent of each chord of a player (`ACCENT_MOTION`): the loudness above
+ * `soft`, times the rise of the loudness above the mean of the context, with at least `gapSec`
+ * from one accent to the next.
+ *
+ * @param starts The start of each chord, sorted.
+ * @param loudness The loudness of each chord.
+ * @returns The size of the accent of each chord, from 0 to 1.
+ */
+function accentSizes(starts: Float64Array, loudness: readonly number[]): Float32Array {
+  const { soft, contextSec, rise, gapSec, least } = ACCENT_MOTION;
+  const [riseFrom, riseTo] = rise;
+  const out = new Float32Array(starts.length);
+  let first = 0;
+  let sum = 0;
+  let last = Number.NEGATIVE_INFINITY;
+  for (let i = 0; i < starts.length; i++) {
+    const start = starts[i] ?? 0;
+    while (first < i && (starts[first] ?? 0) < start - contextSec) {
+      sum -= loudness[first] ?? 0;
+      first++;
+    }
+    const level = loudness[i] ?? 0;
+    const context = i > first ? sum / (i - first) : 0;
+    const size =
+      smoothstep((level - soft) / (1 - soft)) *
+      smoothstep((level - context - riseFrom) / (riseTo - riseFrom));
+    if (size >= least && start - last >= gapSec) {
+      out[i] = size;
+      last = start;
+    }
+    sum += level;
+  }
+  return out;
+}
 
 /** The spans in which a player plays, with no long rest, sorted by start. */
 export interface Passages {
@@ -102,8 +153,10 @@ export function buildPassages(notes: readonly PlayerNote[], loudness: readonly n
     const to = lastAtOrBefore(onsets, start + half);
     return (to - from + 1) / PASSAGE_MOTION.rateWindowSec;
   });
-  const { soft } = ACCENT_MOTION;
-  const accents = Float32Array.from(groups, (g) => smoothstep((g.loudness - soft) / (1 - soft)));
+  const accents = accentSizes(
+    onsets,
+    groups.map((g) => g.loudness),
+  );
   return {
     starts: Float64Array.from(spans, (s) => s.start),
     ends: Float64Array.from(spans, (s) => s.end),
@@ -183,8 +236,8 @@ export function activityAt(
 /**
  * Gives the accent of the chords of a player at a song time (design 5.1, 5.3): for each chord, its
  * size times a curve that rises from 0 at the chord start to 1 at `ACCENT_MOTION.peakSec` and
- * falls back to 0 at `endSec`, and the largest of these values. The largest value has no jump,
- * and a fast run of loud chords keeps the size of one accent.
+ * falls back to 0 at `endSec`, and the largest of these values. The largest value has no jump.
+ * Most chords have no accent ({@link accentSizes}).
  *
  * @param passages The passages of the player.
  * @param time The song time of the note layer.

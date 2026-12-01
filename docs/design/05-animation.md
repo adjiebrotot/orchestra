@@ -174,10 +174,14 @@ demo shows the same motion on each visit.
   a floor instrument does not lean with the body, and a larger sway put the right upper arm of
   the harpist deeper into the neck of the harp.
 - **Accent lean.** The spine of a player leans a little forward into a loud chord (`accentAt()` of
-  `pose/passages.ts`, `ACCENT_MOTION`), by the angle of its instrument (`ACCENT_LEANS`): each
-  chord above the loudness `ACCENT_MOTION.soft` gives an accent that peaks at `peakSec` and is
-  gone at `endSec`, and the largest accent counts. A seeded factor of each player scales it
-  (`PlayerPlan.effort`, `EFFORT_VARIETY`), and it takes the passage weight and the trunk weight
+  `pose/passages.ts`, `ACCENT_MOTION`), by the angle of its instrument (`ACCENT_LEANS`): a chord
+  gives an accent only when it is loud (above `ACCENT_MOTION.soft`) and clearly louder than the mean
+  of the chords in the `contextSec` before it (`rise`), and when the last accent is at least
+  `gapSec` before it (`accentSizes()`). A chord with no chord in its context is an entry. Each
+  accent peaks at `peakSec` and is gone at `endSec`, and the largest accent counts. Reason: with an
+  accent on each loud chord, a run of loud notes pumped the trunk and the head forward up to four
+  times each second, and the players looked as if they jumped. A seeded factor of each player scales
+  it (`PlayerPlan.effort`, `EFFORT_VARIETY`), and it takes the passage weight and the trunk weight
   (5.2), so it is 0 at rest. The violin and the viola lie on the chest, and the paws hold them. A
   wind player holds the instrument with the paws and the mouth, and the lean turns the full upper
   body from the hips, so the head, the instrument, and both arms move as one and the mouthpiece
@@ -185,12 +189,12 @@ demo shows the same motion on each visit.
   harpist on the strings, so a lean changes only the form of the arms. A pianist takes a smaller
   lean, because a larger lean put the belly into the paws. The mallet heads of a timpanist and a
   xylophonist keep their targets in the same way. A xylophonist takes a smaller lean, because a
-  larger lean folded the right arm. The other percussion players take no lean. The cello stands
-  on the floor, and the bow and the left paw keep their places on it in the same way. A bassist
-  keeps the trunk still and nods the neck and the head into the accent (`ACCENT_NODS`), because a
-  lean of the spine or of the chest only folded the bow arm past the base (`pnpm arm-check
-  bassist`). The arms hang from the chest, so the nod leaves them as they are. Reason: a trunk
-  that kept still in a loud attack read as a machine.
+  larger lean folded the right arm. The other percussion players take no lean. The cello stands on
+  the floor, and the bow and the left paw keep their places on it in the same way. A bassist keeps
+  the trunk still and nods the neck and the head into the accent (`ACCENT_NODS`), because a lean of
+  the spine or of the chest only folded the bow arm past the base (`pnpm arm-check bassist`). The
+  arms hang from the chest, so the nod leaves them as they are. Reason: a trunk that kept still in a
+  loud attack read as a machine.
 - **Section variety.** Each player has a seeded posture (`PlayerPlan.posture`, `POSTURE_VARIETY`):
   a head tilt, a head turn, a slouch of the spine, and an ear spread, so that the players of a
   section do not look like copies. A wind player that plays keeps the head on the mouthpiece, and
