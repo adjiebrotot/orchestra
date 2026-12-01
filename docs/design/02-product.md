@@ -253,6 +253,13 @@ pixel ratio of a Retina screen, because the GPU time grows with the pixels and t
   does not hold the GPU time. It measures only during play, with a visible tab, with no build of a
   scene, and with the setting "Auto". The slices of a build make the frames slow on each GPU. The
   tier only goes down, so the quality does not go down and up many times.
+- The limit of a slow window follows the refresh rate of the display (`slowWindow()`). The
+  browser gives no refresh rate, so a window reads it from its fast intervals: a window with at
+  least `RATE_SHARE` of its intervals near the interval of 120, 144, 165, or 240 Hz measures
+  against that display. Its mean interval must stay within `SLOW_SHARE` of the display interval,
+  so a display at 120 Hz drops the tier above 9 ms, and the app aims at 120 fps there. Any other
+  window measures against 60 Hz, with the limit of 18 ms. No frame limiter or fixed step caps the
+  rate at 60 fps: the setting "Frame rate" draws at each refresh in the mode "Auto".
 - A steady 30 fps or 50 fps does not drop the tier (`slowWindow()`), because energy saver modes
   and 50 Hz displays cap the rate, and a lower tier does not make these frames faster.
 - A manual setting overrides the automatic tier. The setting "Frame rate" draws at each refresh

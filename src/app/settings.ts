@@ -179,8 +179,11 @@ export function autoLabels(orchestral: boolean | null, tier: QualityTier): AutoL
   };
 }
 
-/** A measure of the frame intervals above this value is slow, in seconds (design 2.6). */
-const SLOW_FRAME_SEC = 0.018;
+/**
+ * A measure of the frame intervals is slow above this part of the interval of the display, so a
+ * display at 60 Hz (16.7 ms) gives 18 ms, and a display at 120 Hz (8.3 ms) gives 9 ms (design 2.6).
+ */
+const SLOW_SHARE = 1.08;
 
 /** The time of the frames that the automatic tier measures before a decision, in seconds. */
 const TIER_WINDOW_SEC = 2;
@@ -220,11 +223,29 @@ const CAPPED_SHARE = 0.9;
 const CAPPED_MEAN_SPREAD = 0.1;
 
 /**
- * The frame interval of a display at 60 Hz, in seconds. {@link SLOW_FRAME_SEC} is 1.08 times it.
- * A window at a capped rate is slow at 1.08 times the capped interval, so it permits the same
- * share of missed frames as a window at 60 Hz.
+ * The frame interval of a display at 60 Hz, in seconds. A window with no fast frames measures
+ * against it, so the browser at 60 Hz, a power saver, and a window that cannot show a faster
+ * display keep the limit of 18 ms.
  */
 const DISPLAY_60_SEC = 1 / 60;
+
+/**
+ * The refresh rates of the fast displays that the automatic tier knows, in frames each second,
+ * from the fastest. The browser gives no refresh rate, so the tier reads it from the fast
+ * intervals of the window. A display with another rate, such as 90 Hz or 100 Hz, keeps the limit
+ * of a display at 60 Hz.
+ */
+const FAST_DISPLAY_RATES = [240, 165, 144, 120] as const;
+
+/** The largest distance of an interval from the interval of a display rate, as a part of it. */
+const RATE_BAND = 0.06;
+
+/**
+ * The least part of the kept intervals of a window in the band of a display rate, so that the
+ * window shows that the display has this rate. A device that misses some frames of a fast display
+ * still has these intervals, and a display at 60 Hz has almost none.
+ */
+const RATE_SHARE = 0.15;
 
 /** The state of the automatic tier: the tier, and the frames of the current window. */
 export interface TierWatch {
@@ -264,13 +285,34 @@ const LOWER_TIER = {
 } as const satisfies Readonly<Record<QualityTier, QualityTier>>;
 
 /**
+ * Gives the frame interval of the display from the intervals of a window: the interval of the
+ * fastest display rate ({@link FAST_DISPLAY_RATES}) at which at least {@link RATE_SHARE} of the
+ * intervals lie, or the interval of a display at 60 Hz.
+ *
+ * @param kept The intervals of the window with no shortest and no longest 5%, in seconds.
+ * @returns The interval of the display, in seconds.
+ */
+function displayInterval(kept: readonly number[]): number {
+  for (const rate of FAST_DISPLAY_RATES) {
+    const interval = 1 / rate;
+    const inBand = kept.filter((value) => Math.abs(value - interval) <= RATE_BAND * interval);
+    if (inBand.length >= RATE_SHARE * kept.length) {
+      return interval;
+    }
+  }
+  return DISPLAY_60_SEC;
+}
+
+/**
  * Tells if the frames of a window are slow (design 2.6). The measure is the mean interval
- * without the shortest and the longest 5%. A window at one steady rate of
+ * without the shortest and the longest 5%. It is slow above {@link SLOW_SHARE} times the interval
+ * of the display ({@link displayInterval}), so a display at 120 Hz drops the tier when the mean
+ * is above 9 ms, and a display at 60 Hz when it is above 18 ms. A window at one steady rate of
  * {@link CAPPED_FRAME_SECS} is not slow: a display at 50 Hz, or a browser that limits the frame
  * rate to 30 fps in a power-saving mode, gives such a window, and a lower tier does not make its
  * frames faster. Such a window keeps at least {@link CAPPED_SHARE} of its kept intervals in the
- * band of the rate, with their mean near the rate, and its mean is at most 1.08 times the capped
- * interval, so it permits the same share of missed frames as a window at 60 Hz.
+ * band of the rate, with their mean near the rate, and its mean is at most {@link SLOW_SHARE}
+ * times the capped interval, so it permits the same share of missed frames as a window at 60 Hz.
  *
  * @param intervals The intervals of the window, in seconds. There is at least one.
  * @returns True if the tier drops.
@@ -279,7 +321,7 @@ export function slowWindow(intervals: readonly number[]): boolean {
   const trim = Math.floor(intervals.length * TRIM_SHARE);
   const kept = intervals.toSorted((a, b) => a - b).slice(trim, intervals.length - trim);
   const mean = kept.reduce((sum, interval) => sum + interval, 0) / kept.length;
-  if (mean <= SLOW_FRAME_SEC) {
+  if (mean <= SLOW_SHARE * displayInterval(kept)) {
     return false;
   }
 
@@ -289,7 +331,7 @@ export function slowWindow(intervals: readonly number[]): boolean {
     const steady =
       inBand.length >= CAPPED_SHARE * kept.length &&
       Math.abs(bandMean - cap) <= CAPPED_MEAN_SPREAD * cap;
-    return steady && mean <= cap * (SLOW_FRAME_SEC / DISPLAY_60_SEC);
+    return steady && mean <= cap * SLOW_SHARE;
   });
   return !capped;
 }
