@@ -222,7 +222,7 @@ export const TOWN = {
    */
   rows: {
     gap: 6,
-    back: 1,
+    back: 1.6,
     front: 5.7,
     scale: 0.8,
     space: 0.9,
