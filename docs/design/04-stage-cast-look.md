@@ -1941,8 +1941,12 @@ stay intact.
     goes from pale aqua over turquoise to deep blue. The lagoon is shallow and turquoise as far
     as the reef (`lagoon` and `reef` of `ISLAND_WATER`). The bed rises to the crest of the reef
     and falls steeply past it, so the deep blue starts at the reef. The reef lies past the huts,
-    at a distance that grows with the island, and it has passes. A swell lifts the faces of the
-    sea and fades far out, so that the far sea does not shimmer. The shader takes the light from
+    at a distance that grows with the island, and it has passes. A swell of five waves lifts the faces of the
+    sea and fades far out, so that the far sea does not shimmer. The four small waves have sharp
+    crests and wide troughs, and long patches of chop add slope that stays far out. A wave crest
+    lets the light of the sun through when the view looks toward the sun, so it glows pale
+    turquoise in deep water (`crestGlow`). A film as thin as the edge of the swash mirrors less
+    sky than the deep water does. The shader takes the light from
     the slope of the swell, of the rollers, and of fine ripples of the wind (`WAVES_GLSL`).
     Reason: a face with one normal looked like a pane of glass. The reflection of the sky
     follows the angle of the view, and it is weak over the shallows, so that the bed shows. The

@@ -362,17 +362,27 @@ float swashFoam(float line, float film, float rise, float px) {
  * vertex shader lifts the faces, and the fragment shader takes the slope for the light.
  */
 const WAVES_GLSL = /* glsl */ `
-// Gives the swell at a point: its slope (x, y) and its height (z). The swell grows from the shore
-// out over a few meters, so that the shore line stays calm, and it fades far out.
+// Gives the swell at a point: its slope (x, y) and its height (z). Five waves of other directions
+// and lengths add up. The small ones have sharp crests and wide troughs, as the waves of the wind.
+// The swell grows from the shore out over a few meters, so that the shore line stays calm, and it
+// fades far out.
 vec3 swellAt(vec2 p, float s, float time) {
   vec2 k1 = vec2(0.21, 0.33);
   vec2 k2 = vec2(-0.37, 0.18);
   vec2 k3 = vec2(0.62, -0.51);
+  vec2 k4 = vec2(-0.14, -0.5);
+  vec2 k5 = vec2(0.9, 0.35);
   float a1 = dot(p, k1) - time * 0.9;
   float a2 = dot(p, k2) - time * 1.25 + 1.7;
   float a3 = dot(p, k3) - time * 1.7 + 0.4;
-  vec2 slope = k1 * cos(a1) * 0.11 + k2 * cos(a2) * 0.07 + k3 * cos(a3) * 0.04;
-  float height = sin(a1) * 0.11 + sin(a2) * 0.07 + sin(a3) * 0.04;
+  float a4 = dot(p, k4) - time * 1.0 + 5.1;
+  float a5 = dot(p, k5) - time * 1.5 + 2.3;
+  float e2 = exp(sin(a2) - 1.0);
+  float e3 = exp(sin(a3) - 1.0);
+  float e4 = exp(sin(a4) - 1.0);
+  float e5 = exp(sin(a5) - 1.0);
+  vec2 slope = k1 * cos(a1) * 0.11 + k2 * cos(a2) * e2 * 0.07 + k3 * cos(a3) * e3 * 0.04 + k4 * cos(a4) * e4 * 0.045 + k5 * cos(a5) * e5 * 0.026;
+  float height = sin(a1) * 0.11 + e2 * 0.07 + e3 * 0.04 + e4 * 0.045 + e5 * 0.026 - 0.0844;
   return vec3(slope, height) * (1.0 - smoothstep(30.0, 140.0, s)) * smoothstep(-0.5, 4.0, s);
 }
 
@@ -383,7 +393,7 @@ vec3 swellAt(vec2 p, float s, float time) {
 vec3 rollerAt(float s, float phase, float peak) {
   float angle = 6.2832 * s / ROLLER_LENGTH + phase + 2.64;
   float crest = 0.5 + 0.5 * sin(angle);
-  float size = (0.016 + 0.05 * peak / SWASH) * smoothstep(0.2, 2.0, s) * (1.0 - smoothstep(6.0, 15.0, s));
+  float size = (0.025 + 0.07 * peak / SWASH) * smoothstep(0.2, 2.0, s) * (1.0 - smoothstep(6.0, 15.0, s));
   return vec3(crest * crest * size, crest * cos(angle) * size * 6.2832 / ROLLER_LENGTH, crest);
 }
 `;
@@ -879,7 +889,12 @@ void main() {
     r.y = max(r.y, mix(0.04, 0.14, shallow));
     r = normalize(r);
     float fresnel = 0.03 + 0.97 * pow(1.0 - max(0.0, view.y), 5.0);
-    color = mix(color, skyColor(r) * mix(vec3(1.0, 0.95, 0.85), vec3(1.0), shallow), shine * fresnel * mix(SHEEN, SHALLOW_SHEEN, shallow));
+    // Wet sand mirrors a hazy sky, with less blue than the sky has.
+    vec3 mirror = skyColor(r);
+    mirror = mix(mirror, vec3(dot(mirror, vec3(0.3, 0.5, 0.2))) * vec3(1.0, 0.95, 0.88), 0.7);
+    // A film as thin as the edge of the swash shows the sand through it, so it mirrors less.
+    float thin = mix(1.0, 0.4 + 0.6 * smoothstep(0.0, 0.1, film), smoothstep(-0.03, 0.0, film));
+    color = mix(color, mirror * mix(vec3(1.0, 0.95, 0.85), vec3(1.0), shallow), shine * fresnel * thin * mix(SHEEN, SHALLOW_SHEEN, shallow));
     color += SUN_LIGHT * pow(max(0.0, dot(r, SUN_DIR)), 180.0) * shine * sunny * 1.5;
   }
   color = mix(color, FOAM * (0.45 + 0.55 * share), foam);
@@ -981,7 +996,8 @@ void main() {
 
   // The slope of the water: the swell, the rollers, and fine ripples of the wind. The ripples fade
   // where a ripple is smaller than a pixel, and in the thin water at the sand.
-  vec2 slope = swellAt(p, shore, uTime).xy;
+  vec3 swell = swellAt(p, shore, uTime);
+  vec2 slope = swell.xy;
   float crest = 0.0;
   if (shore < 16.0) {
     vec3 roller = rollerAt(offshore, run.w, run.z);
@@ -990,6 +1006,8 @@ void main() {
   }
   slope *= 1.0 - smoothstep(40.0, 160.0, distance);
   vec2 rip = noiseSlope(p * 1.3 + uTime * vec2(0.19, 0.11)).xy * 0.07 * (1.0 - smoothstep(0.2, 1.2, px));
+  // Chop of the wind in long patches, which stays visible farther out than the fine ripples.
+  rip += noiseSlope(p * vec2(0.42, 0.3) + uTime * vec2(-0.09, 0.05)).xy * 0.045 * (1.0 - smoothstep(2.0, 9.0, px)) * (1.0 - smoothstep(120.0, 400.0, distance));
   if (px < 0.25) {
     rip += noiseSlope(p * 3.7 - uTime * vec2(0.23, 0.31) + 3.1).xy * 0.06 * (1.0 - smoothstep(0.06, 0.25, px));
     if (px < 0.08) {
@@ -1034,6 +1052,11 @@ void main() {
     water += sand * bedLight * exp(-depth * ABSORB);
   }
   water = mix(water, DEEP * (0.5 + 0.5 * sunny), smoothstep(5.0, 130.0, past));
+  // The crests of the waves let the light of the sun through when the view looks toward the sun:
+  // a pale turquoise glow in the top of the wave, in water that is deeper than the shallows.
+  float through = pow(max(0.0, dot(-view, SUN_DIR)), 3.0);
+  float crestGlow = smoothstep(0.02, 0.17, swell.z) * through * smoothstep(0.6, 2.5, depth);
+  water += vec3(0.02, 0.32, 0.3) * crestGlow * sunny * 0.55;
   // The light of the slope of the waves: the sun and the sky.
   water *= (0.82 + 0.18 * max(0.0, dot(n, SUN_DIR)) / max(SUN_DIR.y, 0.1)) * cloud;
 
@@ -1044,8 +1067,11 @@ void main() {
   r.y = max(abs(r.y), mix(0.04, 0.14, shallow));
   r = normalize(r);
   float fresnel = 0.02 + 0.98 * pow(1.0 - max(0.0, dot(n, view)), 5.0);
-  float mirror = fresnel * mix(SHEEN, mix(SHALLOW_SHEEN, 0.55, smoothstep(3.0, 50.0, s)), shallow);
-  vec3 color = mix(water, skyColor(r) * mix(vec3(1.0, 0.95, 0.85), vec3(1.0), shallow) * cloud, mirror);
+  float mirror = fresnel * mix(SHEEN, mix(SHALLOW_SHEEN, 0.55, smoothstep(3.0, 50.0, s)), shallow) * (0.25 + 0.75 * smoothstep(0.0, 0.14, depth));
+  // A thin film on the sand mirrors a hazy sky, as the wet sand does.
+  vec3 sky = skyColor(r);
+  sky = mix(sky, vec3(dot(sky, vec3(0.3, 0.5, 0.2))) * vec3(1.0, 0.95, 0.88), 0.8 * (1.0 - shallow));
+  vec3 color = mix(water, sky * mix(vec3(1.0, 0.95, 0.85), vec3(1.0), shallow) * cloud, mirror);
   // The glints of the sun on the ripples that face it, with a soft glow around them. Near the
   // camera, small facets of the water break the glints into points that flash.
   float sunward = max(0.0, dot(r, SUN_DIR));
@@ -1090,7 +1116,8 @@ void main() {
       }
       float broken = smoothstep(0.3, 0.5, noise(p * 0.45 + uTime * 0.03));
       float spill = smoothstep(0.74, 0.97, crest) * smoothstep(0.1, 0.6, offshore) * (1.0 - smoothstep(1.2, 2.8, offshore)) * broken;
-      foam = max(foam, spill * foamLace(line, 0.02, 0.2, px) * 0.8);
+      float big = run.z / SWASH;
+      foam = max(foam, spill * foamLace(line, 0.006 + 0.014 * big, 0.2, px) * (0.25 + 0.3 * big));
       float old = (1.0 - broken) * smoothstep(0.2, 1.0, offshore) * (1.0 - smoothstep(2.0, 5.0, offshore));
       foam = max(foam, old * foamLace(line, 0.006, 0.03, px) * 0.4);
     }
