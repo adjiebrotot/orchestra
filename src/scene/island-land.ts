@@ -397,8 +397,11 @@ export function groundGeometry(plan: IslandPlan): BufferGeometry {
 export function seaGeometry(plan: IslandPlan): BufferGeometry {
   const rays = plan.shore.length;
   const steps = [
-    -1.6,
-    -0.8,
+    // The sea starts 3 m inland, because the swash runs up the sand and a ray can meet the shore at
+    // a slant. A shorter start left a straight gap beside the spit.
+    -3.2,
+    -2,
+    -1,
     0,
     0.6,
     1.3,
