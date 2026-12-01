@@ -1961,7 +1961,8 @@ stay intact.
     than a pixel. The mist of the far sea covers the foot of the far islands and of the far
     clouds.
   - **Daylight.** The key light is the warm sun from the front left, and the fill is the blue
-    sky and the bounce of the sand (`ISLAND_LOOK`). The sun of the island (`SUN`) stands near
+    sky and the bounce of the sand (`ISLAND_LOOK`). The sand in shade takes a cooler light than the sand in the sun, so the shadows of the palms are
+    blue and the sun is warm. The sun of the island (`SUN`) stands near
     the key light, so the shadows of the island and of the players fall in one direction. The
     island has no beam. The bloom starts higher than in the hall, because the bright sky and
     sand made a milky veil. The vignette is lighter, because it made the sky gray

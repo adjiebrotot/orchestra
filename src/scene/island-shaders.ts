@@ -843,7 +843,7 @@ void main() {
     // The net of light of the ripples on the sand under the film.
     sun *= 1.0 + 1.7 * bedNet(p, film, uTime) * (1.0 - smoothstep(14.0, 55.0, length(cameraPosition - vWorld))) * (1.0 - smoothstep(0.1, 0.4, px));
   }
-  vec3 light = sun + SKY_LIGHT * (0.4 + 0.42 * n.y);
+  vec3 light = sun + SKY_LIGHT * (0.4 + 0.42 * n.y) * mix(vec3(1.0), vec3(0.8, 0.93, 1.25), (1.0 - share) * sandy);
   light *= 1.0 - 0.55 * shadows.w;
   vec3 color = albedo * light * exp(-max(film, 0.0) * ABSORB);
   // The wet sand is a mirror at a grazing view: it shows the sky and a glint of the sun. The sand
