@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 
 import { STAGE_CORNER_CUT, STAGE_THICKNESS } from '../models/stage.ts';
-import { smoothstep } from '../math.ts';
+import { smoothstepBetween } from '../math.ts';
 
 /**
  * The land and the sea of the sunny island (design 4.5, venues): the plan of the shore, the height
@@ -328,18 +328,6 @@ export function groundAt(
   // The rocky point rises a little above the beach.
   y += rock * 0.6 * plan.unit * 0.09 * Math.max(0, inland + 1) ** 0.5;
   return { y, inland, grass, rock };
-}
-
-/**
- * Calculates the smooth step of GLSL between two edges.
- *
- * @param edge0 The value that gives 0.
- * @param edge1 The value that gives 1.
- * @param x The value.
- * @returns A value from 0 to 1.
- */
-function smoothstepBetween(edge0: number, edge1: number, x: number): number {
-  return smoothstep((x - edge0) / (edge1 - edge0));
 }
 
 /**

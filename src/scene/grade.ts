@@ -2,7 +2,7 @@ import { Data3DTexture, LinearFilter, NoColorSpace, RGBAFormat, UnsignedByteType
 
 import { runAll } from '../score/steps.ts';
 import type { Steps } from '../score/steps.ts';
-import { clamp01, smoothstep } from '../math.ts';
+import { clamp01, smoothstepBetween } from '../math.ts';
 
 /** A color with three channels from 0 to 1. */
 type GradeColor = readonly [r: number, g: number, b: number];
@@ -118,18 +118,6 @@ function monotoneCurve(points: readonly CurvePoint[]): (x: number) => number {
       (t3 - t2) * h * (tangents[i + 1] ?? 0)
     );
   };
-}
-
-/**
- * Calculates the smooth step of GLSL.
- *
- * @param edge0 The value that gives 0.
- * @param edge1 The value that gives 1.
- * @param x The value.
- * @returns A value from 0 to 1.
- */
-function smoothstepBetween(edge0: number, edge1: number, x: number): number {
-  return smoothstep((x - edge0) / (edge1 - edge0));
 }
 
 /**
