@@ -40,9 +40,8 @@ import {
 import type { ChimneyPlan, RoofForm, RoofLook } from './christmas-town-roofs.ts';
 
 /**
- * The cottages of the town behind the great tree (design 4.5, venues): low houses of one floor under
- * big, steep roofs with thick snow, as in a winter village of a fairy tale. The values are in
- * meters.
+ * The cottages of the square of the town (design 4.5, venues): low houses of one floor under big,
+ * steep roofs with thick snow, as in a winter village of a fairy tale. The values are in meters.
  */
 
 /** One degree, in radians. */
@@ -94,7 +93,7 @@ export const HOUSES = {
   turn: 2.5 * DEG,
   /**
    * The share of the lit windows of the walls, and of the windows of the gables and the dormers.
-   * Each window of the two cottages behind the tree is lit, as in `town-target.webp`.
+   * Each window of a cottage is lit, as the windows of the two cottages of `town-target.webp`.
    */
   litShare: 1,
   gableLitShare: 1,

@@ -8,7 +8,7 @@ import { PAVING_GLSL } from './christmas-town-streets.ts';
 
 /**
  * The land of the Christmas town (design 4.5, venues): the ground of the square with the hills
- * around it and its shader, and the far cottages on the hills.
+ * around it and its shader, and the plain cottages on the hills and beside the streets.
  */
 
 /** The sizes of the land around the square. The values are in meters, unless a comment says more. */
@@ -241,11 +241,15 @@ export function groundGeometry(
   return geometry;
 }
 
-/** The far cottages on the hills around the town. The values are in meters. */
+/**
+ * The plain cottages of the town: the far cottages on the hills around it, and the cottages
+ * beside its streets and on the rising ground behind its square, which the town places. The
+ * values are in meters.
+ */
 export const FAR_COTTAGES = {
   /**
-   * The place of each far cottage, x and z, as parts of the town unit. The first two stand near
-   * the square, behind its back corners, so that the default view shows their lit windows.
+   * The place of each far cottage, x and z, as parts of the town unit. The town drops a far
+   * cottage that stands on a street or at a plain cottage of the town.
    */
   places: [
     [-1.3, -2.55],
@@ -280,13 +284,13 @@ export const FAR_COTTAGES = {
   boards: [0.05, 0.028, 0.016],
 } as const;
 
-/** One far cottage. */
+/** One plain cottage: a far cottage on a hill, or a cottage beside a street of the town. */
 export interface FarCottage {
   /** The middle of the foot of the cottage on the land. */
   readonly at: Vec3;
-  /** The unit direction out of its front on the floor, toward the stage: x and z. */
+  /** The unit direction out of its front on the floor, x and z: toward the stage or a street. */
   readonly out: readonly [number, number];
-  /** The number of its place of {@link FAR_COTTAGES}.places, which sets its paint. */
+  /** The number of the cottage, which sets its paint. */
   readonly index: number;
 }
 

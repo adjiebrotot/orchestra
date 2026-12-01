@@ -76,11 +76,14 @@ export { TOWN_STAGE } from './christmas-town-stage.ts';
  * The Christmas town (design 4.5, venues): the square of an old Nordic town on a winter evening,
  * with a Christmas market, as in `town-target.webp`. A lit Christmas tree with a star stands
  * behind the orchestra, and two small cottages of one floor under big roofs with thick snow stand
- * behind the tree, as in a winter village of a fairy tale. Wooden stalls with warm light stand at
- * the sides, a black lamp post stands at each side of the stage, two snowmen stand in front of
- * it, and snow falls. Hills with a forest and far cottages lie around the town, under the moon,
- * and a church with a copper spire stands on a far hill. The values are in meters, unless a
- * comment gives parts of the town unit `u`, the stage side with a minimum ({@link townUnit}).
+ * behind the tree, as in a winter village of a fairy tale. A cottage stands at each back corner
+ * of the square, and a row of cottages closes it at each side, behind the wooden stalls with
+ * warm light. A main street of cobbles comes from the side of the camera into the square, and a
+ * back street leaves it and winds up the hill to a church with a copper spire. A black lamp post
+ * stands at each side of the stage, two snowmen stand in front of it, and snow falls. Hills with
+ * a forest and far cottages lie around the town, under the moon. The values are in meters,
+ * unless a comment gives parts of the town unit `u`, the stage side with a minimum
+ * ({@link townUnit}).
  */
 export const TOWN = {
   /** The smallest town unit, in meters, so that a small stage still stands in a wide square. */
@@ -107,9 +110,9 @@ export const TOWN = {
     star: { size: 0.42, lift: 0.3 },
   },
   /**
-   * The flat ground of the square: its reach past the stage edge at the two sides, and past the
-   * front edge. The hills start near the stalls, so that the far cottages and the forest stand
-   * near the square.
+   * The flat ground of the square: its least reach past the stage edge at the two sides, and past
+   * the front edge. The cottages of the square and the main street also stand on flat ground, and
+   * the hills start behind them.
    */
   square: { side: 6, front: 12 },
   /**
@@ -650,7 +653,7 @@ function addStar(list: Triangles, c: Vec3, size: number): void {
   }
 }
 
-/** One lantern post of the ring around the clearing. */
+/** One lamp post: its place on the floor, the y of its foot, and the y of the top of its glass. */
 interface Lantern {
   readonly x: number;
   readonly z: number;
@@ -1813,7 +1816,7 @@ interface TownStreets {
  * @param sign The side: -1 for the left and 1 for the right.
  * @returns The x of the wall.
  */
-function outerWall(heroes: readonly BackCottage[], sign: number): number {
+function outerWall(heroes: readonly TownCottage[], sign: number): number {
   const walls = heroes.map(
     ({ house, middle, scale }) => middle[0] + (sign * house.width * scale) / 2,
   );
@@ -1966,12 +1969,12 @@ interface CottagePlan {
 }
 
 /** One cottage of the square: its plan at full size, and its scale about its foot. */
-interface BackCottage {
+interface TownCottage {
   /** The plan of the cottage at its full size. */
   readonly house: House;
   /** The middle of the foot of its facade, which keeps its place. */
   readonly middle: Vec3;
-  /** The scale of the cottage about {@link BackCottage.middle}. */
+  /** The scale of the cottage about {@link TownCottage.middle}. */
   readonly scale: number;
 }
 
@@ -1987,7 +1990,7 @@ function planBackCottage(
   plan: CottagePlan & { readonly x: number; readonly turn: number },
   reach: number,
   z: number,
-): BackCottage {
+): TownCottage {
   // The facade turns toward the stage axis.
   const turn = -Math.sign(plan.x) * plan.turn;
   return planScaledCottage(plan, [plan.x * reach, FLOOR_Y, z], [Math.sin(turn), 0, Math.cos(turn)]);
@@ -2004,9 +2007,9 @@ function planBackCottage(
  */
 function planCornerCottage(
   plan: CottagePlan & { readonly x: number; readonly back: number; readonly turn: number },
-  heroes: readonly BackCottage[],
+  heroes: readonly TownCottage[],
   z: number,
-): BackCottage {
+): TownCottage {
   const sign = Math.sign(plan.x);
   const turn = -sign * plan.turn;
   const middle: Vec3 = [outerWall(heroes, sign) + plan.x, FLOOR_Y, z - plan.back];
@@ -2022,7 +2025,7 @@ function planCornerCottage(
  * @param half The half of the stage side, in meters.
  * @returns The cottages.
  */
-function planMouthCottages(main: Street, half: number): BackCottage[] {
+function planMouthCottages(main: Street, half: number): TownCottage[] {
   const scale = TOWN.rows.scale;
   return TOWN.streets.main.houses.map(({ along, side, kind, paint, seed }) => {
     const [low, high] = HOUSES.kinds[kind].width;
@@ -2043,7 +2046,7 @@ function planMouthCottages(main: Street, half: number): BackCottage[] {
  * @param out The unit direction out of its facade.
  * @returns The cottage.
  */
-function planScaledCottage(plan: CottagePlan, middle: Vec3, out: Vec3): BackCottage {
+function planScaledCottage(plan: CottagePlan, middle: Vec3, out: Vec3): TownCottage {
   const origin = onFacade(facadeOf(middle, out), -plan.width / 2, 0, 0);
   return {
     house: planCottage(facadeOf(origin, out), plan.kind, plan.width, plan.paint, plan.seed),
@@ -2062,7 +2065,7 @@ function planScaledCottage(plan: CottagePlan, middle: Vec3, out: Vec3): BackCott
  * @param back The z of the back end of the row.
  * @returns The cottages, from the back to the front.
  */
-function planRow(sign: number, stageSide: number, back: number): BackCottage[] {
+function planRow(sign: number, stageSide: number, back: number): TownCottage[] {
   const { gap, front, scale, space, seed } = TOWN.rows;
   const plans = sign < 0 ? TOWN.rows.left : TOWN.rows.right;
   const half = stageSide / 2;
@@ -2083,7 +2086,7 @@ function planRow(sign: number, stageSide: number, back: number): BackCottage[] {
 
   // The space that the cottages leave goes between them in equal parts.
   const spare = widths.length > 1 ? (length - used) / (widths.length - 1) : 0;
-  const cottages: BackCottage[] = [];
+  const cottages: TownCottage[] = [];
   let z = back;
   for (const [k, width] of widths.entries()) {
     const { kind, paint } = plans[k % plans.length]!;
