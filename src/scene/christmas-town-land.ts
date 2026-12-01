@@ -708,6 +708,8 @@ export const GROUND = {
   drift: [0.11, 0.035],
   /** The largest depth of the dust of snow on the paving near its edge. */
   dust: 0.045,
+  /** The least depth of the patchy snow on the paving, and the depth that its noise adds. */
+  patch: [0.014, 0.032],
   /** The largest depth of the snow in the joints of the bare paving. */
   joints: 0.007,
   /** The depth of the trodden snow on a street on a hill. */
@@ -806,6 +808,18 @@ void main() {
   dust = max(dust, 0.75 * smoothstep(uHalf - 0.5, uHalf + 2.5, -p.y));
   float thin = ${glslFloat(GROUND.dust)} * dust * (0.25 + 0.95 * snowNoise(p * 1.9 + 11.0));
   thin += ${glslFloat(GROUND.joints)} * smoothstep(0.45, 0.85, snowNoise(p * 0.9 + 60.0)) * (1.0 - 0.85 * walked);
+  // A thin, patchy layer of snow over the paving: the stones show through it. It is fuller at the
+  // edge and in the corners of the square, and it is thin near the stage and in the streets and
+  // the lanes where people walk.
+  float stageOut = max(abs(p.x) - uHalf, abs(p.y) - uHalf);
+  float lane = 1.0 - smoothstep(0.0, 1.2, abs(stageOut - 1.5) - 0.7);
+  float mainStreet = (1.0 - smoothstep(1.2, 2.8, abs(p.x))) * smoothstep(uHalf - 0.5, uHalf + 0.5, p.y);
+  float traffic = clamp(0.85 * mainStreet + 0.45 * (1.0 - smoothstep(0.2, 2.2, stageOut)) + 0.25 * lane + 0.22 * walked, 0.0, 1.0);
+  float edgeShare = smoothstep(-3.6, -0.4, d);
+  float flecks = snowNoise(p * 0.55 + 80.0) * 0.55 + snowNoise(p * 1.5 + 90.0) * 0.3 + snowNoise(p * 4.3 + 95.0) * 0.15;
+  float sprinkle = smoothstep(0.0, 0.14, flecks - mix(0.28, 0.74, traffic) + 0.22 * edgeShare);
+  float layer = ${glslFloat(GROUND.patch[0])} + ${glslFloat(GROUND.patch[1])} * snowNoise(p * 2.1 + 99.0);
+  thin += layer * sprinkle * (1.0 - walked * 0.5);
   depth += thin * (1.0 - sheet);
   // Trodden snow lies on a street on a hill, where few people walk: bare stones there were a
   // dark streak on the hill.

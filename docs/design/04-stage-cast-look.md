@@ -1678,7 +1678,10 @@ stay intact.
     width and shift, and each stone has its own size and place in its cell, so that no regular
     lattice shows. The middle of a street, where people walk, is bare,
     dark, and damp. A dust of snow grows toward the edge of the paving and behind the stage, and
-    thin snow is gray slush.
+    thin snow is gray slush. A thin, patchy layer of snow also lies on the paving of the square
+    (`GROUND.patch`). It is fuller at the edge and in the corners, and thin near the stage, in
+    the main street, and in the lane around the stage, where people walk, so the cobbles show
+    through it.
     The edge of the snow is the edge of the paving (`paved()` of `PAVING_GLSL`) with a wander
     (`SNOW.wander` of `scene/christmas-town-snow.ts`), because a street with straight edges
     looked like a carpet on the snow. A bank of cleared snow lies along the edge (`SNOW.bank`),
