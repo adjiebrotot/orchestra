@@ -277,6 +277,7 @@ uniform float uSurfaceOn;
 uniform vec4 uSurfaceClamp;
 uniform float uBloomStrength;
 uniform vec3 uHalation;
+uniform vec3 uShadowTint;
 uniform sampler2D uSceneDepth;
 uniform float uHazeOn;
 uniform mat4 uHazeInverse;
@@ -407,6 +408,9 @@ void main() {
   #include <colorspace_fragment>
   // The grade works on the display values (sRGB).
   vec3 c = grade(gl_FragColor.rgb);
+  // The cold tint of the shadows of a night venue: it fades toward the lit parts with the square
+  // of their distance from white, so that the lights keep their colors.
+  c += uShadowTint * (1.0 - c) * (1.0 - c);
   float luma = dot(c, vec3(0.2126, 0.7152, 0.0722));
   // The vignette of Free mode darkens the corners. The distance keeps the aspect, so the shape is
   // round.

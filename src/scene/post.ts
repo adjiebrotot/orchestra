@@ -215,6 +215,11 @@ interface PostFrame {
    */
   readonly bloomDiffusion?: number;
   /**
+   * The cold tint that the final pass adds to the dark parts of the image after the grade, for
+   * each channel, or no tint by default. A night venue with a glow of its own sets it.
+   */
+  readonly shadowTint?: readonly [number, number, number];
+  /**
    * The factor of the floor gloss (`FLOOR_GLOSS` of `scene/surface.ts`), or 1 by default. A venue
    * with a stage of wood with no finish takes 0, so that its floor shows no reflection.
    */
@@ -726,6 +731,10 @@ export class PostPipeline {
     setUniform(final.uniforms, 'uAspect', this.#width / this.#height);
     this.#setHaze(final, camera, frame.haze);
     setUniform(final.uniforms, 'uVignette', frame.vignette);
+    const tint = final.uniforms['uShadowTint']?.value;
+    if (tint instanceof Vector3) {
+      tint.set(...(frame.shadowTint ?? [0, 0, 0]));
+    }
     setUniform(final.uniforms, 'uCinema', view.cinema);
     setUniform(final.uniforms, 'uSeed', grainSeed(timeSec));
     setUniform(final.uniforms, 'uFringe', LENS_FRINGE.shift);
@@ -1226,6 +1235,7 @@ function createFinal(tier: QualityTier): ShaderMaterial {
       uSurfaceClamp: { value: new Vector4(0, 0, 1, 1) },
       uBloomStrength: { value: look.bloomStrength },
       uHalation: { value: new Vector3(...look.halation) },
+      uShadowTint: { value: new Vector3() },
       uSceneDepth: { value: null },
       uHazeOn: { value: 0 },
       uHazeInverse: { value: new Matrix4() },

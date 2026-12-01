@@ -98,9 +98,17 @@ export interface VenueLook {
    * effects): the value of {@link POST_LOOK} for a venue with no glow of its own.
    */
   readonly bloomDiffusion: number;
+  /**
+   * The cold tint that the final pass adds to the dark parts of the image after the grade, for
+   * each channel (design 4.5, post effects): none for a venue with no glow of its own.
+   */
+  readonly shadowTint: Rgb;
 }
 
-/** The glow of a night venue: the start, the strength, and the veil of its bloom (design 4.5). */
+/**
+ * The glow of a night venue: the start, the strength, and the veil of its bloom, and the cold
+ * tint of its shadows (design 4.5).
+ */
 export interface VenueGlow {
   /** The linear brightness at which the bloom starts. */
   readonly bloomThreshold: number;
@@ -108,6 +116,8 @@ export interface VenueGlow {
   readonly bloomStrength: number;
   /** The part of all the light that the bloom keeps below its threshold. */
   readonly bloomDiffusion: number;
+  /** The tint that the final pass adds to the dark parts of the image, for each channel. */
+  readonly shadowTint: Rgb;
 }
 
 /**
@@ -115,12 +125,18 @@ export interface VenueGlow {
  * hall, so that each warm window, lamp, and bulb of the square has a wide soft halo in the cold
  * night air. The diffusion is smaller, so that the veil over the dark parts of the snow stays as
  * it is in the hall. A threshold near the brightness of the lit snow made the whole square milky.
+ * The shadow tint moves the dark parts of the snow and of the sky toward blue, so that the warm
+ * light pools have a cold contrast.
  */
 export const TOWN_GLOW = {
   bloomThreshold: 1.6,
   bloomStrength: 0.34,
   bloomDiffusion: 0.0055,
+  shadowTint: [0.004, 0.014, 0.04],
 } as const satisfies VenueGlow;
+
+/** The shadow tint of a venue with no glow of its own: none. */
+const NO_TINT: Rgb = [0, 0, 0];
 
 /**
  * The default view of the Christmas town (design 4.5, camera), as in `town-target.webp`: 11° lower
@@ -425,6 +441,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       backdrop: null,
       bloomStrength: POST_LOOK.bloomStrength,
       bloomDiffusion: POST_LOOK.diffusion,
+      shadowTint: NO_TINT,
     };
   }
 
@@ -466,6 +483,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
     bloomThreshold: glow?.bloomThreshold ?? values.bloomThreshold,
     bloomStrength: glow?.bloomStrength ?? POST_LOOK.bloomStrength,
     bloomDiffusion: glow?.bloomDiffusion ?? POST_LOOK.diffusion,
+    shadowTint: glow?.shadowTint ?? NO_TINT,
     backdrop,
   };
 }
