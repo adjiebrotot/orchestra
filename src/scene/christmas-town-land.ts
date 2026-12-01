@@ -4,6 +4,7 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { SURFACES, lightAt, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
+import { PAVING_GLSL } from './christmas-town-streets.ts';
 
 /**
  * The land of the Christmas town (design 4.5, venues): the ground of the square with the hills
@@ -470,13 +471,14 @@ export function addFarCottage(
 }
 
 // The ground of the town, as in `town-target.webp`: warm brown cobblestones in rows with a half
-// offset around the stage and along the street in front of it, with no patch of snow near the
-// stage. Patches of snow with soft edges lie behind the stage, at the stalls, and at the two
-// sides of the street. Past the square, and on the hills, the snow is whole. A patch of snow has a thickness: its edge toward the
-// moon is light, and its other edge puts the stones in shade. The snow lies in soft drifts, which
-// are lighter on the side of the moon. Far from the camera, the stones fade to their mean, so they
-// do not shimmer. The snow glitters: a few cells of a fine grid hold a crystal, which flashes when
-// the view meets its facet.
+// offset on the paving (`paved()` of christmas-town-streets.ts): the square around the stage and
+// the streets that lead into it. The cobbles are bare where people walk. Patches of snow with
+// soft edges lie at the edge of the paving, and the snow is whole past it, behind the stage, and
+// on the hills. A patch of snow has a thickness: its edge toward the moon is light, and its other
+// edge puts the stones in shade. The snow lies in soft drifts, which are lighter on the side of
+// the moon. Far from the camera, the stones fade to their mean, so they do not shimmer. The snow
+// glitters: a few cells of a fine grid hold a crystal, which flashes when the view meets its
+// facet.
 export const GROUND_FRAGMENT = /* glsl */ `
 uniform float uTime;
 uniform float uHalf;
@@ -484,7 +486,7 @@ uniform float uFloor;
 uniform vec3 uMoon;
 varying vec3 vColor;
 varying vec3 vWorld;
-
+${PAVING_GLSL}
 float hash(vec3 p) {
   p = fract(p * 0.3183099 + 0.1);
   p *= 17.0;
@@ -530,17 +532,14 @@ void main() {
   rock *= 0.92 + 0.14 * (1.0 - smoothstep(0.0, 0.45, length(f)));
   vec3 gap = vec3(0.17, 0.115, 0.085);
   vec3 stones = mix(vec3(0.28, 0.18, 0.115), mix(gap, rock, stone), fine);
-  // The cobbles of the street in front of the stage reach farther than the cobbles of the square.
-  float street = p.y > uHalf ? uHalf + 0.3 * (p.y - uHalf) : abs(p.y);
-  float rim = max(abs(p.x), street) - uHalf;
-  // The cobbles are bare near the stage, and the snow grows with the distance from it.
-  float bias = clamp(rim * 0.05 - 0.36, -0.36, 0.3);
-  // More snow lies behind the stage, and at the two sides of the front of the square.
-  bias += 0.5 * smoothstep(uHalf - 0.5, uHalf + 2.5, -p.y);
-  float corner = abs(p.x) + 0.45 * clamp(p.y - 0.4 * uHalf, 0.0, 0.6 * uHalf + 3.0);
-  bias += 0.55 * smoothstep(uHalf + 0.6, uHalf + 3.6, corner);
-  // Past the square, and on the hills, the snow is whole.
-  bias += 0.7 * smoothstep(5.0, 9.0, rim) + 2.0 * smoothstep(0.0, 0.25, vWorld.y - uFloor);
+  // The cobbles are bare on the paving. The snow starts in patches a little inside its edge, and
+  // it is whole a little past the edge.
+  float pave = paved(p);
+  float bias = -0.36 + 1.15 * smoothstep(-0.7, 1.3, pave);
+  // The snow is whole behind the stage, where the great tree stands, and on the hills beside a
+  // street.
+  bias += 0.5 * smoothstep(uHalf - 0.5, uHalf + 2.5, -p.y) * smoothstep(-1.5, 0.0, pave);
+  bias += 2.0 * smoothstep(0.0, 0.25, vWorld.y - uFloor) * smoothstep(-0.3, 1.0, pave);
   float cover = snowCover(p, bias);
   vec2 toMoon = normalize(uMoon.xz);
   float near = 1.0 - smoothstep(10.0, 34.0, length(cameraPosition - vWorld));

@@ -61,6 +61,8 @@ import {
 } from './christmas-town-shade.ts';
 import type { Shade } from './christmas-town-shade.ts';
 import { FAR_VERTEX, SKY_FRAGMENT, skyGeometry } from './christmas-town-sky.ts';
+import { pavingDistance, pavingUniforms, streetPoints } from './christmas-town-streets.ts';
+import type { Paving } from './christmas-town-streets.ts';
 import type { QualityTier } from './quality.ts';
 
 export { TOWN_STAGE } from './christmas-town-stage.ts';
@@ -105,6 +107,21 @@ export const TOWN = {
    * near the square.
    */
   square: { side: 6, front: 12 },
+  /**
+   * The bare cobbles of the square (`Paving`): their reach past the stage edge at the two sides,
+   * behind the back edge, and past the front edge, and the radius of their round corners. The
+   * snow is whole behind the stage, where the great tree stands, and at the front corners, where
+   * the snowmen stand.
+   */
+  paving: { side: 5.7, back: 0.9, front: 0.6, round: 1.5 },
+  /**
+   * The streets that lead into the square. `main` comes from the side of the camera to the front
+   * of the stage: the half of its width, its length past the front edge of the stage as a part
+   * of `u`, and the length of the flat ground under it.
+   */
+  streets: {
+    main: { half: 3.4, length: 5, flat: 2.6 },
+  },
   /**
    * The cottages behind the great tree, as in `town-target.webp`: a cottage of stone at the left
    * and a green cottage of boards at the right. `back` is the distance of their facades behind
@@ -1215,6 +1232,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const xs = half + side;
   const zb = tree.z - TOWN.cottages.back;
   const zf = half + front;
+  const paving = planPaving(stageSide, unit);
   const cottages = TOWN.cottages.plans.map((plan) => planBackCottage(plan, treeReach, zb));
   const houses = cottages.map((cottage) => cottage.house);
   const stalls: Stall[] = [];
@@ -1246,6 +1264,8 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
         ],
         LAND.margin,
       ),
+      // The main street runs on flat ground between the hills.
+      [-xs, xs, 0, half + TOWN.streets.main.flat * unit],
     ],
   };
 
@@ -1261,7 +1281,10 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     height,
     spire,
   };
-  const farCottages = placeFarCottages(flatLand, unit);
+  // No far cottage stands on a street.
+  const farCottages = placeFarCottages(flatLand, unit).filter(
+    (cottage) => pavingDistance(paving, cottage.at[0], cottage.at[2]) > FAR_COTTAGES.reach + 1,
+  );
   const land: Land = {
     ...flatLand,
     pads: [
@@ -1272,6 +1295,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const forest = plantForest(land, LAND.radius * unit, [
     ...farCottages.map((cottage) => cottage.at),
     ...[0, 0.5, 1].map((share): Vec3 => [churchAt[0], 0, churchAt[2] - churchLength * share]),
+    ...streetPoints(paving, FOREST.clear),
   ]);
 
   // The warm lights of the bake: the great tree, the stage, each lamp, each stall, each lit
@@ -1327,6 +1351,9 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   groundMaterial.uniforms['uHalf'] = { value: half };
   groundMaterial.uniforms['uFloor'] = { value: FLOOR_Y };
   groundMaterial.uniforms['uMoon'] = { value: new Vector3(...MOON.direction) };
+  const pavingValues = pavingUniforms(paving);
+  Object.assign(groundMaterial.uniforms, pavingValues);
+  groundMaterial.defines = { STREET_PARTS: pavingValues.uStreets.value.length };
   const ground = new Mesh(groundGeometry(LAND.radius * unit, half, land, world), groundMaterial);
   ground.name = 'ground';
   // The ground draws first of the near parts: past the far plane, all have one depth.
@@ -1624,6 +1651,33 @@ function addProps(list: Triangles, bake: Bake, stageSide: number, bulbs: Bulb[])
   }
 
   return shades;
+}
+
+/**
+ * Plans the paving of the town: the bare cobbles of the square around the stage, and the streets
+ * that lead into it ({@link TOWN}.paving, {@link TOWN}.streets).
+ *
+ * @param stageSide The stage side `S`, in meters.
+ * @param unit The town unit.
+ * @returns The paving.
+ */
+function planPaving(stageSide: number, unit: number): Paving {
+  const half = stageSide / 2;
+  const { side, back, front, round } = TOWN.paving;
+  const { main } = TOWN.streets;
+  return {
+    square: [-(half + side), half + side, -(half + back), half + front],
+    round,
+    streets: [
+      {
+        points: [
+          [0, 0],
+          [0, half + main.length * unit],
+        ],
+        half: main.half,
+      },
+    ],
+  };
 }
 
 /** One cottage behind the great tree: its plan at full size, and its scale about its foot. */
