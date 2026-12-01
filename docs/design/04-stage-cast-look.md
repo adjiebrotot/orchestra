@@ -1824,8 +1824,10 @@ stay intact.
     its colors. Snow lies against the foot of the skirt at the back only (`BANKS`), because the
     cobbles meet the skirt at the front and at the sides. Two wooden steps stand at the cut of
     the front right corner (`STEPS`), outside the outline. A thin layer of snow covers each
-    tread, with a pile at each end, and the trodden middle shows a boot print. The prints change
-    sides from one tread to the next.
+    tread, with a pile at each end, and the trodden middle holds a boot print (`PRINT`): a dent
+    with a soft raised lip. The normal of each corner follows the slope of the profile, so that
+    the baked light lights the lip and shades the inside. The prints change sides from one tread
+    to the next.
   - **Props.** A garland of fir with red bows and warm lights hangs on the fascia board of the
     stage, on its front and its sides (`GARLAND` of `scene/christmas-town-props.ts`). The square
     has few props, as the target: two snowmen with black top hats and red scarves in front of

@@ -385,6 +385,100 @@ export function addSnowBanks(
   }
 }
 
+/**
+ * The profile of a boot print from its middle to its outside: the distance from the middle as a
+ * part of the radius, the height above the snow of the tread, and the shade of the snow. The
+ * floor of the print is a little above the tread and the lip is higher, so that the print reads as
+ * a dent with a raised, lit rim. The outside falls back to the tread, with no line.
+ */
+const PRINT = {
+  profile: [
+    [0, 0.0012, 0.66],
+    [0.5, 0.0016, 0.74],
+    [0.78, 0.0046, 0.88],
+    [1, 0.0068, 1.04],
+    [1.3, 0.0008, 1],
+  ],
+  sides: 12,
+  /** How much a slope of the profile tilts the normal of a corner. */
+  tilt: 18,
+} as const;
+
+/** A corner of a boot print: its place and its color. */
+interface PrintCorner {
+  readonly point: Vec3;
+  readonly color: Rgb;
+}
+
+/**
+ * Adds a boot print in the snow of a tread: a dent with a soft raised lip, from smooth rings. The
+ * normal of each corner follows the slope of the profile, so that the baked light lights the lip
+ * and shades the inside.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param frame The frame of the steps.
+ * @param at The middle of the print on the tread: the distance across the steps and along them.
+ * @param radius The radius of the print across and along the steps.
+ * @param top The height of the snow of the tread.
+ * @param snow The linear color of the snow.
+ */
+function addBootPrint(
+  list: Triangles,
+  bake: Bake,
+  frame: PropFrame,
+  at: readonly [number, number],
+  radius: readonly [number, number],
+  top: number,
+  snow: Rgb,
+): void {
+  const { profile, sides, tilt } = PRINT;
+  const corner = (ring: number, k: number): PrintCorner => {
+    const [share, height, shade] = profile[ring]!;
+    const a = (k / sides) * Math.PI * 2;
+    const cos = Math.cos(a);
+    const sin = Math.sin(a);
+    const point = onProp(
+      frame,
+      at[0] + cos * share * radius[0],
+      top + height,
+      at[1] + sin * share * radius[1],
+    );
+    const before = profile[Math.max(0, ring - 1)]!;
+    const after = profile[Math.min(profile.length - 1, ring + 1)]!;
+    const slope =
+      (after[1] - before[1]) / Math.max(1e-6, (after[0] - before[0]) * Math.min(...radius));
+    const lean = -slope * tilt;
+    const l = Math.hypot(lean, 1);
+    // The normal leans away from the rising side, in the frame of the steps.
+    const normal = onProp(
+      { at: [0, 0, 0], turn: frame.turn },
+      (cos * lean) / l,
+      0,
+      (sin * lean) / l,
+    );
+    const light = lightAt(bake, point, [normal[0], 1 / l, normal[2]]);
+    return {
+      point,
+      color: [snow[0] * light[0] * shade, snow[1] * light[1] * shade, snow[2] * light[2] * shade],
+    };
+  };
+  list.withSurface(SURFACES.snow, () => {
+    for (let ring = 0; ring + 1 < profile.length; ring++) {
+      for (let k = 0; k < sides; k++) {
+        const a = corner(ring, k);
+        const b = corner(ring, (k + 1) % sides);
+        const c = corner(ring + 1, (k + 1) % sides);
+        const d = corner(ring + 1, k);
+        list.addColors(a.point, c.point, d.point, a.color, c.color, d.color);
+        if (ring > 0) {
+          list.addColors(a.point, b.point, c.point, a.color, b.color, c.color);
+        }
+      }
+    }
+  });
+}
+
 /** The steps to the stage of the market: the number of steps, and the width and the depth of a step. */
 export const STEPS = { count: 2, width: 1.05, depth: 0.3 } as const;
 
@@ -423,7 +517,7 @@ export function addSteps(
       PROP_COLORS.wood,
     );
     // A thin layer of snow covers the tread, with a pile at each end. The middle is trodden: a
-    // boot print shows the wood in it, and the prints change sides from one tread to the next.
+    // boot print lies in the snow, and the prints change sides from one tread to the next.
     const middle = (along[0] + along[1]) / 2;
     list.withSurface(SURFACES.snow, () => {
       addBlock(
@@ -449,25 +543,17 @@ export function addSteps(
         );
       }
     });
-    list.withSurface(SURFACES.plain, () => {
-      const side = k % 2 === 0 ? -1 : 1;
-      const heel: [number, number, number, number] = [side * 0.07, middle + 0.07, 0.05, 0.05];
-      const sole: [number, number, number, number] = [side * 0.07, middle - 0.04, 0.065, 0.085];
-      for (const [u0, d0, ru, rd] of [heel, sole]) {
-        const around = (a: number): Vec3 =>
-          onProp(frame, u0 + Math.cos(a) * ru, top + 0.022, d0 + Math.sin(a) * rd);
-        const centre = onProp(frame, u0, top + 0.022, d0);
-        for (let n = 0; n < 10; n++) {
-          list.lit(
-            bake,
-            centre,
-            around(((n + 1) / 10) * Math.PI * 2),
-            around((n / 10) * Math.PI * 2),
-            PROP_COLORS.darkWood,
-          );
-        }
-      }
-    });
+    const side = k % 2 === 0 ? -1 : 1;
+    addBootPrint(list, bake, frame, [side * 0.07, middle + 0.07], [0.05, 0.05], top + 0.014, snow);
+    addBootPrint(
+      list,
+      bake,
+      frame,
+      [side * 0.07, middle - 0.04],
+      [0.065, 0.085],
+      top + 0.014,
+      snow,
+    );
   }
   return {
     at: onProp(frame, 0, 0, (count * depth) / 2),
