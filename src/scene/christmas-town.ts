@@ -26,7 +26,7 @@ import {
 import type { Church, Stall } from './christmas-town-buildings.ts';
 import { facadeOf, onFacade } from './christmas-town-facade.ts';
 import type { Box, Facade } from './christmas-town-facade.ts';
-import { addHouse, houseLights, planCottage } from './christmas-town-houses.ts';
+import { HOUSES, addHouse, houseLights, planCottage } from './christmas-town-houses.ts';
 import type { House, HouseKind } from './christmas-town-houses.ts';
 import { LAND_FRAGMENT, farGeometry } from './christmas-town-far.ts';
 import { FOREST, addForestPine, plantForest } from './christmas-town-forest.ts';
@@ -137,6 +137,38 @@ export const TOWN = {
       { kind: 'stone', x: -2.25, width: 4.9, paint: 0, turn: 0.2, scale: 0.7, seed: 4102 },
       { kind: 'log', x: 2.05, width: 4.5, paint: 3, turn: 0.1, scale: 0.78, seed: 4217 },
     ],
+  },
+  /**
+   * The rows of cottages that close the square at its two sides, behind the market stalls: the
+   * distance of their facades from the stage edge, how far a row starts behind the line of the
+   * facades of the cottages behind the tree, how far it reaches past the front edge of the stage,
+   * the scale of each cottage, and the least space between two cottages. `left` and `right` hold
+   * the kind and the index of the paint of the cottages of a row, from the back to the front. A
+   * row takes as many of them as fit in its length, so a large stage has longer rows. The
+   * cottages have one floor, and a long cottage has a dormer in its roof. No cottage has a string
+   * of bulbs, so that the rows stay calm behind the stalls.
+   */
+  rows: {
+    gap: 6,
+    back: 5,
+    front: 5.7,
+    scale: 0.8,
+    space: 0.9,
+    left: [
+      { kind: 'eave', paint: 1 },
+      { kind: 'log', paint: 0 },
+      { kind: 'stone', paint: 1 },
+      { kind: 'eave', paint: 3 },
+      { kind: 'log', paint: 2 },
+    ],
+    right: [
+      { kind: 'eave', paint: 0 },
+      { kind: 'stone', paint: 2 },
+      { kind: 'log', paint: 1 },
+      { kind: 'eave', paint: 4 },
+      { kind: 'stone', paint: 0 },
+    ],
+    seed: 5200,
   },
   /**
    * The church: the x and the z of the middle of the front of its tower, as parts of `u`, the
@@ -1233,7 +1265,9 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const zb = tree.z - TOWN.cottages.back;
   const zf = half + front;
   const paving = planPaving(stageSide, unit);
-  const cottages = TOWN.cottages.plans.map((plan) => planBackCottage(plan, treeReach, zb));
+  const heroes = TOWN.cottages.plans.map((plan) => planBackCottage(plan, treeReach, zb));
+  const rows = [-1, 1].flatMap((sign) => planRow(sign, stageSide, zb - TOWN.rows.back));
+  const cottages = [...heroes, ...rows];
   const houses = cottages.map((cottage) => cottage.house);
   const stalls: Stall[] = [];
   const { width: stallWidth } = BUILDINGS.stall;
@@ -1401,7 +1435,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     });
   };
   const chimneys: Vec3[] = [];
-  for (const { house, middle: about, scale } of cottages) {
+  for (const [index, { house, middle: about, scale }] of cottages.entries()) {
     const middle = scaledAbout(
       onFacade(house.facade, house.width / 2, 0, -house.depth / 2),
       about,
@@ -1419,8 +1453,12 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     anchorAt(middle[0], middle[2], radius, () => {
       const first = buildingList.positions.length;
       const firstBulb = bulbs.length;
-      // Smoke rises from the chimney of each cottage: a fire burns in it.
-      chimneys.push(scaledAbout(addHouse(buildingList, world, house, bulbs), about, scale));
+      // Smoke rises from the chimney of each cottage behind the tree, and of each second cottage
+      // of a row: a fire burns in it.
+      const top = scaledAbout(addHouse(buildingList, world, house, bulbs), about, scale);
+      if (index < heroes.length || index % 2 === 0) {
+        chimneys.push(top);
+      }
       // The cottage is built at its full size, and then its points move toward its foot.
       const points = buildingList.positions;
       for (let k = first; k < points.length; k += 3) {
@@ -1680,7 +1718,21 @@ function planPaving(stageSide: number, unit: number): Paving {
   };
 }
 
-/** One cottage behind the great tree: its plan at full size, and its scale about its foot. */
+/** The plan of one cottage of the square: its kind, its size, its paint, and its seed. */
+interface CottagePlan {
+  /** The kind of the cottage. */
+  readonly kind: HouseKind;
+  /** The width of its facade at its full size. */
+  readonly width: number;
+  /** The index of the paint of its walls. */
+  readonly paint: number;
+  /** The scale of the cottage about the middle of the foot of its facade. */
+  readonly scale: number;
+  /** The seed of its details. */
+  readonly seed: number;
+}
+
+/** One cottage of the square: its plan at full size, and its scale about its foot. */
 interface BackCottage {
   /** The plan of the cottage at its full size. */
   readonly house: House;
@@ -1699,28 +1751,80 @@ interface BackCottage {
  * @returns The cottage.
  */
 function planBackCottage(
-  plan: {
-    readonly kind: HouseKind;
-    readonly x: number;
-    readonly width: number;
-    readonly paint: number;
-    readonly turn: number;
-    readonly scale: number;
-    readonly seed: number;
-  },
+  plan: CottagePlan & { readonly x: number; readonly turn: number },
   reach: number,
   z: number,
 ): BackCottage {
   // The facade turns toward the stage axis.
   const turn = -Math.sign(plan.x) * plan.turn;
-  const out: Vec3 = [Math.sin(turn), 0, Math.cos(turn)];
-  const middle: Vec3 = [plan.x * reach, FLOOR_Y, z];
+  return planScaledCottage(plan, [plan.x * reach, FLOOR_Y, z], [Math.sin(turn), 0, Math.cos(turn)]);
+}
+
+/**
+ * Plans one cottage at the middle of the foot of its facade.
+ *
+ * @param plan The plan of the cottage.
+ * @param middle The middle of the foot of its facade.
+ * @param out The unit direction out of its facade.
+ * @returns The cottage.
+ */
+function planScaledCottage(plan: CottagePlan, middle: Vec3, out: Vec3): BackCottage {
   const origin = onFacade(facadeOf(middle, out), -plan.width / 2, 0, 0);
   return {
     house: planCottage(facadeOf(origin, out), plan.kind, plan.width, plan.paint, plan.seed),
     middle,
     scale: plan.scale,
   };
+}
+
+/**
+ * Plans the row of cottages at one side of the square ({@link TOWN}.rows): as many cottages as
+ * fit between the back of the row and its front, with even spaces between them. Each cottage
+ * faces the stage axis.
+ *
+ * @param sign The side of the row: -1 for the left and 1 for the right.
+ * @param stageSide The stage side `S`, in meters.
+ * @param back The z of the back end of the row.
+ * @returns The cottages, from the back to the front.
+ */
+function planRow(sign: number, stageSide: number, back: number): BackCottage[] {
+  const { gap, front, scale, space, seed } = TOWN.rows;
+  const plans = sign < 0 ? TOWN.rows.left : TOWN.rows.right;
+  const half = stageSide / 2;
+  const length = half + front - back;
+  const random = randomOf(seed + (sign > 0 ? 1 : 0));
+  const widths: number[] = [];
+  let used = 0;
+  for (let k = 0; k < 12; k++) {
+    const [low, high] = HOUSES.kinds[plans[k % plans.length]!.kind].width;
+    const width = low + (high - low) * random();
+    const next = used + width * scale + (k > 0 ? space : 0);
+    if (next > length) {
+      break;
+    }
+    widths.push(width);
+    used = next;
+  }
+
+  // The space that the cottages leave goes between them in equal parts.
+  const spare = widths.length > 1 ? (length - used) / (widths.length - 1) : 0;
+  const cottages: BackCottage[] = [];
+  let z = back;
+  for (const [k, width] of widths.entries()) {
+    const { kind, paint } = plans[k % plans.length]!;
+    const plan: CottagePlan = {
+      kind,
+      width,
+      paint,
+      scale,
+      seed: seed + k * 31 + (sign > 0 ? 500 : 0),
+    };
+    const middle: Vec3 = [sign * (half + gap), FLOOR_Y, z + (width * scale) / 2];
+    const { house } = planScaledCottage(plan, middle, [-sign, 0, 0]);
+    cottages.push({ house: { ...house, look: { ...house.look, bulbs: false } }, middle, scale });
+    z += width * scale + space + spare;
+  }
+  return cottages;
 }
 
 /**
