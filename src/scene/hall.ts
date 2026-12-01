@@ -24,7 +24,7 @@ import { ORGAN, addOrgan } from './hall-organ.ts';
 import { createShafts, planShafts } from './hall-shafts.ts';
 import type { HallMesh } from './hall-mesh.ts';
 import { HALL_KIND, SHELL_FRAGMENT, SHELL_VERTEX } from './hall-shader.ts';
-import { HASH_GLSL } from './noise-glsl.ts';
+import { HASH_GLSL } from './hash-glsl.ts';
 import {
   SEE_FRAGMENT_HEAD,
   SEE_KEY,
