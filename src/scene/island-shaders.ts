@@ -77,13 +77,14 @@ function swashReach(): number {
   return (low + high) / 2;
 }
 
-/** The GLSL constants of the sun, the sky light, and the wind, which all parts share. */
-/** The GLSL of the sun of the island: its direction, its light, and the wind. */
+/**
+ * The GLSL constants of the sun of the island, which all parts share: its direction, its light, the
+ * light of the sky, and the wind.
+ */
 export const SUN_GLSL = /* glsl */ `
 const vec3 SUN_DIR = ${vecOf(SUN_DIRECTION)};
 const vec3 SUN_LIGHT = ${vecOf(SUN.light)};
 const vec3 SKY_LIGHT = ${vecOf(SUN.sky)};
-const vec3 BOUNCE_LIGHT = ${vecOf(SUN.bounce)};
 const float SUN_SHADE = ${floatOf(SUN.shade)};
 const vec2 SUN_RUN = ${vecOf([SUN_DIRECTION[0] / SUN_DIRECTION[1], SUN_DIRECTION[2] / SUN_DIRECTION[1]])};
 const vec2 WIND = vec2(0.35, 0.94);
