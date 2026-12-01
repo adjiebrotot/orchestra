@@ -305,8 +305,8 @@ const SPECIES_ENTRIES = {
    * Red-orange fox with a white face, the second violins (reference image). It has the body
    * of the hand rig of the Tripo P2 fox (`assets/models/fox/tripo-hand/fox.blend`, design 4.4), at
    * the eye height of the fox before, seated with its thighs on the seat and its tail back through
-   * the chair, and standing as a soloist. Its color map keeps the hue of the source (`assets/models/fox/README.md`, "Color
-   * map"). Its head height is the head of the body, and its chair fits its legs: the seat
+   * the chair, and standing as a soloist. Its color map takes the colors of the source, with a
+   * darker, redder orange fur (`assets/models/fox/README.md`, "Red step"). Its head height is the head of the body, and its chair fits its legs: the seat
    * height is the seat of the body, in H. Its violin is 0.83 of the violin of the app, near
    * a 3/4 violin. With 0.998, its short arm stopped the strings only from 0.63 of the fingerboard,
    * over the upper bout, and the thick left paw went 2.4 cm into the violin in 45% of the play

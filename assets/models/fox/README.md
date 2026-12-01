@@ -393,8 +393,15 @@ the band fade, WebP quality 60, method 6 (Pillow 13.0.0). The band fade paints t
 of the 28 band faces. On the source forearm, the orange fur turns to the dark sock over about 0.05
 units before the wrist, so ring A lies in the middle of that change on some sides. The fade
 continues it across the band (about 0.016 to 0.018 units long) to the paw. The tan map and the
-normal map take the same band fade. The hue of each texel stays, and the eye domes keep their
-colors. The gaze shift of `tools/gaze_shift.py` is off (`GAZE_SHIFT`).
+normal map take the same band fade. The eye domes keep their colors. The gaze shift of
+`tools/gaze_shift.py` is off (`GAZE_SHIFT`).
+
+**Red step.** The owner asked for a redder fox, so the red map takes one Oklab step of the orange
+fur only (`RED_STEP`): the lightness -0.08, the hue -8 degrees, and the chroma times 1.12, with the
+share and the gamut rule of the tan map (below). The texels of the fur go from the median Oklab L
+0.613, C 0.167, h 46.0 to L 0.533, C 0.172, h 38.0. A hue step alone (-10 degrees, lightness
+-0.02) made the fur pink in the warm light of the hall, so the step also makes the fur darker. The
+tan map takes its step from the map before the red step, so the tan fox does not change.
 
 **Tan color map.** The tan map is the red map with one Oklab step of the orange fur only
 (`TAN_STEP`): the lightness +0.06 and the hue +18 degrees, with no chroma step. A texel that leaves
@@ -449,7 +456,7 @@ than the strands of the Tripo bakes (`scratch/fur_measure.py` of the round, at 1
 | Source FBX, even gray light (`srcview.py` of the session) | 0.653, 0.095, 51.7 | 0.589, 0.102, 44.4 |
 
 The new fur keeps the chroma of the fox before in each crop, and its hue is 1 to 2 degrees redder.
-The map keeps the colors of the source, so it takes no color step.
+These crops are from before the red step ("Red step" above).
 
 **Differences from the source.** The app light is warm and comes from above. The left paw moves in
 to the length of the right arm ("Even arms"). The arms are 1.25 times longer ("Arm length"). The
@@ -462,7 +469,7 @@ The export of the file and the maps. License of each file: CC BY-NC 4.0, as the 
 |---|---|---|
 | `tripo-hand/fox.rig.glb` | 1,049,652 bytes | `536dda398576b7a639d092ec8ba79d6e83019e6a4e40c96c744cb763faa0533e` |
 | `tripo-hand/fox.rig.json` | 16,270 bytes | `8105b7ffadd55156969c6b468d462f986da5e34b7f730c797312cb0f630a6d73` |
-| `tripo-hand/fox-color.webp` | 172,002 bytes, 2048 × 2048 | `84307f1c669e3b42b0bc595f4b6f1b5a1b5d3cd493cc222d691607d478c0ea04` |
+| `tripo-hand/fox-color.webp` | 166,326 bytes, 2048 × 2048 | `bf14ca16e2759909ac0c6981df934cebf54cc2b75fcacbc3244f22ad1c0c007b` |
 | `tripo-hand/fox-tan-color.webp` | 178,232 bytes, 2048 × 2048 | `73a15af07ecb29a9c03248c74a9801b01cdefefdc3edf275ddc4a8c3784ec611` |
 | `tripo-hand/fox-normal.webp` | 99,354 bytes, 1024 × 1024 | `c06c728c239275c30c9d6a404bbf75402e65b48e99293a9e2bc24c62c236dcd7` |
 

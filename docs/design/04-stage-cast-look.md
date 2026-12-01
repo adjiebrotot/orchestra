@@ -804,7 +804,8 @@ deeper, and the tail went into the seat.
 A hand rig of the Tripo P2 fox (`assets/models/fox/tripo-hand/`) is the body of the red fox and the
 tan fox. It follows the route of the Tripo wolf (below): the colors and the eye paint of its source,
 the crease angle 180°, and a scale to the eye height of the older fox (4.2). Reason: the look target
-of this body is its source FBX. Its point edits serve only the rig and the holds
+of this body is its source FBX. The red fox takes one step of its orange fur to a darker, redder
+fur (`RED_STEP` of `tools/fox-maps.py`). Reason: the owner asked for a redder fox. Its point edits serve only the rig and the holds
 (`assets/models/fox/README.md`). The left paw moves in to the length of the mirror of the right
 arm (`armEven`), because the left forearm of the source has one longer quad band. The upper arms
 and the forearms are 1.25 times longer (`armStretch`). Reason: the source arm reached 0.82 H from

@@ -2,10 +2,11 @@
 # assets/models/fox/README.md, "Color map", "Tan color map", and "Normal map"):
 # `fox-color.webp` for the red fox, `fox-tan-color.webp` for the tan fox, and `fox-normal.webp`,
 # which both foxes share. The red map is the source image at 2048 pixels with fur strands
-# (STRANDS): each color takes a small luma step along the strands, and the hue stays. The brows
-# and the eye paint stay as the FBX shows them, and the eyeballs keep their colors. The normal map
-# adds the slope of the same strands to the tilts of the source. The tan map is the red map with
-# one step of the lightness and the hue of the orange fur only (TAN_STEP). The cream, the socks,
+# (STRANDS): each color takes a small luma step along the strands, and the hue stays. Then the
+# orange fur only takes a step to a darker, redder fur (RED_STEP). The brows and the eye paint stay
+# as the FBX shows them, and the eyeballs keep their colors. The normal map adds the slope of the
+# same strands to the tilts of the source. The tan map is the map before the red step with one
+# step of the lightness and the hue of the orange fur only (TAN_STEP). The cream, the socks,
 # the dark lines, and the eyeballs keep the colors of the red map, and each fur texel keeps its
 # step from the other fur texels, so the strands stay. Both color maps and the normal map paint
 # the band faces of the turned paws as a fade from the forearm fur to the paw fur
@@ -47,6 +48,10 @@ QUALITY = 60
 #: and the chroma factor. The orange fur of the red map has the median Oklab L 0.612, C 0.166, and
 #: h 46.0.
 TAN_STEP = (0.06, 18.0, 1.0)
+#: The step of the orange fur in the red map, in the units of TAN_STEP: a redder hue and a little
+#: more chroma, because the owner asked for a redder fox. The tan map takes its step from the map
+#: before this step, so the tan fox does not change.
+RED_STEP = (-0.08, -8.0, 1.12)
 #: The share of the step of a texel: a smoothstep of the Oklab chroma (C_RAMP), times 1 minus a
 #: smoothstep of the lightness (L_RAMP, the cream lies above), times 1 minus a smoothstep of the
 #: distance of the hue from the hue of the fur (H_MID, H_RAMP in degrees). The cream (L 0.82, C 0.08
@@ -99,10 +104,10 @@ STRANDS = {
 }
 
 
-def tan_map(image, rig):
-    """Writes the tan map: each texel of the orange fur moves in Oklab by its share of TAN_STEP. A
-    texel that leaves the sRGB gamut takes the largest chroma in the gamut at its new lightness and
-    hue."""
+def step_map(image, rig, step, path):
+    """Writes a map in which each texel of the orange fur moves in Oklab by its share of `step`
+    (TAN_STEP or RED_STEP). A texel that leaves the sRGB gamut takes the largest chroma in the
+    gamut at its new lightness and hue."""
     lab = oklab(linear(np.asarray(image)))
     L, a, b = lab[..., 0], lab[..., 1], lab[..., 2]
     C = np.hypot(a, b)
@@ -110,7 +115,7 @@ def tan_map(image, rig):
     dh = np.abs((h - H_MID + 180) % 360 - 180)
     share = smoothstep(*C_RAMP, C) * (1 - smoothstep(*L_RAMP, L)) * (1 - smoothstep(*H_RAMP, dh))
     share[gaze_shift.eye_mask(rig, SIZE, EYE_MARGIN)] = 0
-    dl, dhue, kc = TAN_STEP
+    dl, dhue, kc = step
     L2 = L + share * dl
     h2 = np.radians(h + share * dhue)
     C2 = C * (1 + share * (kc - 1))
@@ -122,13 +127,13 @@ def tan_map(image, rig):
             break
         k[out] *= 0.97
     lin = linear_of_oklab(np.stack([L2, k * C2 * np.cos(h2), k * C2 * np.sin(h2)], -1))
-    Image.fromarray(srgb8(lin)).save(TAN_OUT, 'WEBP', quality=QUALITY, method=6)
+    Image.fromarray(srgb8(lin)).save(path, 'WEBP', quality=QUALITY, method=6)
     fur = share > 0.5
     lab2 = oklab(lin)
     c2 = np.hypot(lab2[..., 1], lab2[..., 2])
     h3 = np.degrees(np.arctan2(lab2[..., 2], lab2[..., 1]))
     print(
-        f'{TAN_OUT}: {SIZE} x {SIZE}, {os.path.getsize(TAN_OUT)} bytes, {fur.mean() * 100:.1f} % '
+        f'{path}: {SIZE} x {SIZE}, {os.path.getsize(path)} bytes, {fur.mean() * 100:.1f} % '
         f'of the texels are orange fur (share above 0.5); their median Oklab L, C, h go from '
         f'{np.median(L[fur]):.3f}, {np.median(C[fur]):.3f}, {np.median(h[fur]):.1f} to '
         f'{np.median(lab2[..., 0][fur]):.3f}, {np.median(c2[fur]):.3f}, {np.median(h3[fur]):.1f}'
@@ -157,10 +162,9 @@ def main():
     image = Image.fromarray(np.round(faded).astype(np.uint8))
     print(f'band fade: {len(bands)} band faces, {count} texels at {SIZE}')
     if 'color' in which:
-        image.save(COLOR_OUT, 'WEBP', quality=QUALITY, method=6)
-        print(f'{COLOR_OUT}: {SIZE} x {SIZE}, {os.path.getsize(COLOR_OUT)} bytes')
+        step_map(image, rig, RED_STEP, COLOR_OUT)
     if 'tan' in which:
-        tan_map(image, rig)
+        step_map(image, rig, TAN_STEP, TAN_OUT)
     if 'normal' in which:
         normal_map(NORMAL_SOURCE, NORMAL_OUT, strand_tilts(height, STRANDS['tilt']), bands=bands)
 
