@@ -1546,15 +1546,19 @@ stay intact.
   `FACADE` of `scene/christmas-town-facade.ts`, `BUILDINGS` of
   `scene/christmas-town-buildings.ts`, `LAND` and `FAR_COTTAGES` of
   `scene/christmas-town-land.ts`, `FOREST` of `scene/christmas-town-forest.ts`, `FAR_LAND` of
-  `scene/christmas-town-far.ts`). The square of an old Nordic town on a winter evening, with
+  `scene/christmas-town-far.ts`, `Paving` of `scene/christmas-town-streets.ts`). The square of an
+  old Nordic town on a winter evening, with
   a Christmas market, surrounds the stage, which is the timber stage of the market.
   `town-target.webp` is the target of this venue (design 1). A lit Christmas tree of medium size
   with a star stands close behind the stage, and two small cottages stand right behind the tree.
   Wooden market stalls with warm light inside stand beside the back half of the stage
   (`TOWN.stalls`), one black lamp post stands at each side of it, and two snowmen stand at its
-  front corners. The ground is warm brown cobblestones around the stage, with snow behind it and
-  at the sides. Hills with a forest and far cottages lie around the town, under a night sky with
-  the moon, stars, and a faint aurora.
+  front corners. A cottage stands at each back corner of the square, and a row of cottages closes
+  it at each side, behind the stalls. A main street of cobbles comes from the side of the camera
+  into the square, and a back street leaves it and winds up the hill to the church. Hills with a
+  forest and far cottages lie around the town, under a night sky with the moon, stars, and a
+  faint aurora. The town has more cottages and streets than the target shows, because two
+  cottages in open snow did not read as a town from a side or from above.
   - **Cottages.** Each cottage has low walls of one floor under a big, steep roof that makes most
     of its height. The town plans its two cottages by name (`TOWN.cottages`): a cottage of
     whitewashed stone at the left and a green cottage of painted boards at the right, each with
@@ -1562,9 +1566,27 @@ stay intact.
     cottage, as the cottages of a toy village, so that its roof stays in the frame of the default
     view. The town builds a cottage at its full size, and then moves its points toward its foot.
     Each window is lit (`HOUSES.litShare`). Each cottage draws its details from its own seed, so
-    that a change of one cottage keeps the other. Rows of cottages at the two sides hid the far
-    land, and the target shows none. `planHouse()` also has a half-timbered kind and a long kind
-    with dormers, which the town does not use.
+    that a change of one cottage keeps the others. `planHouse()` also has a half-timbered kind,
+    which the town does not use.
+  - **Rows.** A cottage of painted boards stands at each back corner of the square, with its
+    gable turned to the stage (`TOWN.corners`), so the default view shows its gable and its roof
+    over the roofs of the stalls. A row of cottages stands behind the stalls at each side
+    (`TOWN.rows`, `planRow()`). A row takes as many cottages as fit in its length, so a large
+    stage has longer rows. A cottage of a row has its gable to the square, or it is a long
+    cottage with its eave to the square and a dormer in its roof. One more cottage stands at each
+    side of the mouth of the main street. All these cottages have one floor and the scale of a
+    toy village. None has a string of bulbs, so they are calm, large forms with a few lit
+    windows.
+  - **Streets.** The cobbles are bare on the paving (`TOWN.paving`, `TOWN.streets`,
+    `planStreets()`): the box of the square around the stage, the main street from the side of
+    the camera to the front of the stage, and the back street. The back street leaves the square
+    behind the right stalls, runs between the green cottage and the right corner cottage, and
+    winds up the hill to the portal of the church. Plain cottages with lit windows stand beside
+    the two streets and on the rising ground behind the square (`placePlainCottages()`,
+    `TOWN.hillside`), so the default view shows warm windows behind the square, soft in the blur
+    of the backdrop. A plain cottage is a box of painted boards under a roof with snow, as a far
+    cottage, because a camera is seldom near it. A few lamp posts stand beside the streets, each
+    in the mesh of the buildings, because a post can stand between the camera and the stage.
   - **Roofs.** The overhang of each eave is flatter than the roof (`HOUSES.kick`), so the eaves
     sweep out, and some ridges sag in their middle (`HOUSES.sag`). Thick snow with round edges
     lies over the eaves, the verges, and the ridge, and hangs a little past them (`ROOFS.rim`).
@@ -1583,7 +1605,8 @@ stay intact.
     paired pointed openings in its belfry, and a copper spire. A pointed portal with two iron
     lanterns opens to the town. The nave has buttresses, pointed lit windows, and a stepped
     gable beside the tower. The church stands on a level place of a hill far behind the town
-    (`TOWN.church`), so that the default view shows the night and the forest behind the tree.
+    (`TOWN.church`), so that the default view shows the night behind the tree, and the back
+    street ends at its portal.
     Close behind the cottages, its tower filled the top of the default view.
   - **Layout.** The wide shots look down at the stage, so the top of their frame is below the
     horizon, and they see only a band of a few meters around the stage. The cottages
@@ -1599,14 +1622,15 @@ stay intact.
     fades to its mean far from the camera, so it does not shimmer. A roof holds the light alone in
     its colors, as the ground does, and the shader gives the tiles and the snow. The round edges
     of the snow and the drifts keep their baked color.
-  - **Land.** The ground is flat under the square and its cottages (`Land.flats`, `TOWN.square`),
+  - **Land.** The ground is flat under the square, its cottages, and the main street
+    (`Land.flats`, `TOWN.square`),
     and soft hills rise around it (`landHeight()`, `LAND.hills`). A hill stays below a fixed
     slope from the stage middle, so it stays below the lowest camera of Free mode. A part of the height of a
     hill comes from crests, which give it a ridge line. The bake of the light reads steeper slopes
     than the hill has (`LAND.hills.relief`), so each hill has a clear light side toward the moon.
     Far cottages with lit windows and smoke stand on the hills, each on a level place
-    (`FAR_COTTAGES`, `Land.pads`). Two of them stand near the back corners of the square, so
-    that the default view shows their lit windows. The ground has fine rings near the stage
+    (`FAR_COTTAGES`, `Land.pads`). No far cottage and no pine stands on a street or at a plain
+    cottage of the town. The ground has fine rings near the stage
     (`LAND.rings`),
     because the pools of the lamps lie there.
   - **Forest.** Pines stand on the hills in clumps, with open snow between the clumps and a few
@@ -1631,10 +1655,11 @@ stay intact.
     The stones are a warm brown, with tones near each other and joints that are not dark, and
     the patches of snow have soft edges. Thus the ground is a calm surface at the distance of the
     default view. Dark stones with dark joints were a busy grid in front of the stage. The
-    cobbles are bare near the stage, and they go on as a street in front of it, so that a
-    portrait view shows cobbles below the stage. Patches of snow lie behind the stage, at the
-    stalls, and at the two sides of the street.
-    The snow is whole past the square and on the hills. A patch of snow has a thickness: its edge
+    cobbles are bare on the paving (`paved()` of `PAVING_GLSL`), where people walk. The snow
+    starts in patches at the edge of the paving, and the edge wanders, because a street with
+    straight edges looked like a carpet on the snow.
+    The snow is whole past the paving, behind the stage, at the front corners of the square, and
+    on the hills. A patch of snow has a thickness: its edge
     toward the moon is light, and its other edge puts the stones in shade. The snow lies in soft
     drifts, and a few crystals glitter near the camera.
   - **Snowfall.** A field of GPU points draws the falling snow (`SNOW_VERTEX`, `SNOW_COUNTS`,
