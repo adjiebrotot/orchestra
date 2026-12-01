@@ -1530,7 +1530,9 @@ The shell has plain flat faces with a kind. Its shader (`scene/hall-shader.ts`) 
 the panels, the gilded frames, the seats, and the step lights of the aisles from the world position.
 It also calculates the light of each pixel: the glow of the stage, a cool ambient from above
 (`HALL_LIGHT`), and a pool of light around each lamp of the three rows. The floor holds a baked
-light, because lights cost GPU time on large surfaces.
+light, because lights cost GPU time on large surfaces. It also shows boards, and the soft streaks
+that the lamps, the gilded rails, and the organ make in its polish: its shader finds the point of the
+wall that the reflected view ray hits, with no extra pass.
 
 The depth pass has no hall, so the room haze would give each pixel of the hall the far plane and
 the full haze. The hall passes its round wall (`hallShell()`, `HazeFrame.shell`), and the final pass

@@ -401,11 +401,52 @@ uniform vec3 uGlossLight;
 uniform vec3 uGlossColor;
 uniform float uShine;
 uniform float uFloorY;
+uniform vec3 uWall;
+uniform vec3 uRows;
+uniform float uUnit;
+uniform float uBays;
+uniform vec3 uWarm;
 varying vec2 vFloor;
+
+float hash21(vec2 p) {
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
 void main() {
   vec2 outside = max(abs(vFloor) - uHalfSide, 0.0);
   float d = length(outside) / uReach;
-  vec3 color = mix(uFar, uEdge, 1.0 / (1.0 + d * d));
+  // The boards of the floor run from the back to the front, with a small change of value.
+  vec2 board = vec2(vFloor.x / 0.8, vFloor.y / 3.2);
+  float grain = 0.9 + 0.2 * hash21(floor(board + vec2(0.0, 7.0 * floor(board.x))));
+  float seam = 1.0 - 0.35 * smoothstep(0.03, 0.0, abs(fract(board.x) - 0.5) - 0.47);
+  vec3 color = mix(uFar, uEdge, 1.0 / (1.0 + d * d)) * grain * seam;
+  // The polished floor reflects the lamps and the gilded rails of the hall wall as soft streaks.
+  vec3 pos = vec3(vFloor.x, uFloorY, vFloor.y);
+  vec3 view = normalize(cameraPosition - pos);
+  vec3 ray = vec3(-view.x, view.y, -view.z);
+  vec2 origin = pos.xz - uWall.xy;
+  float a = dot(ray.xz, ray.xz);
+  float b = dot(origin, ray.xz);
+  float k = dot(origin, origin) - uWall.z * uWall.z;
+  float root = b * b - a * k;
+  if (a > 1e-6 && root > 0.0) {
+    float t = (-b + sqrt(root)) / a;
+    vec2 hit = origin + ray.xz * t;
+    float height = ray.y * t;
+    float cell = fract(atan(hit.x, hit.y) / 6.2831853 * uBays) - 0.5;
+    float dx = cell * 6.2831853 * uWall.z / uBays;
+    float sigma = 0.035 * uUnit;
+    float light = 0.0;
+    for (int i = 0; i < 3; i++) {
+      float dy = height + uFloorY - uRows[i];
+      light += exp(-(dx * dx * 0.7 + dy * dy * 0.09) / (sigma * sigma));
+    }
+    float fresnel = 0.04 + 0.96 * pow(1.0 - max(view.y, 0.0), 5.0);
+    float onFloor = step(0.0, max(outside.x, outside.y) - 1e-3);
+    color += uWarm * light * fresnel * 0.14 * onFloor;
+  }
   // The gloss: the reflection of the rim light on the polished floor, outside the stage.
   vec3 p = vec3(vFloor.x, uFloorY, vFloor.y);
   vec3 h = normalize(normalize(uGlossLight - p) + normalize(cameraPosition - p));
@@ -736,6 +777,11 @@ export function createHall(stageSide: number): Group {
         },
         uShine: { value: HALL_FLOOR.shine },
         uFloorY: { value: -STAGE_THICKNESS },
+        uWall: { value: new Vector3(0, HALL.centerZ * unit, HALL.wallRadius * unit) },
+        uRows: { value: new Vector3(...data.rows) },
+        uUnit: { value: unit },
+        uBays: { value: HALL.segments },
+        uWarm: { value: new Vector3(...HALL_LIGHT.pool) },
       },
     }),
   );
