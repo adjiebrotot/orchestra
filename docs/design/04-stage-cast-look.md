@@ -1926,17 +1926,19 @@ stay intact.
     props keep the bake of soft ball casters in their vertex colors, because the map holds one
     plane only.
   - **Sand.** The sand is pale coral sand with soft patches, a mottle, and fine grains near the
-    camera (`sandColor()`). The wind gives it ripples in patches, low heaps, and long soft waves,
+    camera (`sandColor()`). The grains are smooth noises that repeat with no seam, so no block of
+    one grain shows near the camera. The wind gives it ripples in patches, low heaps, and long soft waves,
     which take the light of the sun (`sandTilt()`). Dry sand has no gloss. Near the water, the
     sand is wet and dark as far as the last runs of the swash reached (`swashMemory()`), so the
     wet band grows with a big set and dries in a lull. A damp band joins the wet sand and the
-    dry sand. The line of the wet sand bends in arcs. A line of dry weed with shells lies above
-    it. The sand that the swash leaves keeps a gloss for a moment, and the wet sand shows a part
+    dry sand. The line of the wet sand bends in arcs. Fine pale lines, which the water left, cross the
+    damp band. A line of dry weed with shells lies above it. The sand that the swash leaves keeps a gloss for a moment, and the wet sand shows a part
     of the sky at a grazing view (`SHEEN`). The grass is thin at its edge. The sand is darker
     than white coral sand, so the shadows on it stay clear after the tone mapping.
   - **Sea.** The sea starts under the sand at the shore and reaches the horizon. The water is
-    clear: the shader draws the sand of the bed, dark patches of coral and sea grass, and a net
-    of light on the bed (`bedNet()`). The shadows of the pier and of the huts fall on the bed.
+    clear: the shader draws the sand of the bed, dark patches of coral and sea grass, and a web
+    of caustics on the bed (`bedNet()`): thin bright lines of two sizes that move against each
+    other. The shadows of the pier and of the huts fall on the bed.
     The water takes the red light first with the depth (`absorb` of `ISLAND_WATER`), so the color
     goes from pale aqua over turquoise to deep blue. The lagoon is shallow and turquoise as far
     as the reef (`lagoon` and `reef` of `ISLAND_WATER`). The bed rises to the crest of the reef

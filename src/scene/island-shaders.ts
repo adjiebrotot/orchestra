@@ -191,15 +191,27 @@ vec2 sandNoise(vec2 p) {
   return vec2(noise(p * 0.18), noise(p * 0.7 + 3.0));
 }
 
+// Gives a smooth noise that repeats each period cells, with no seam: the cell numbers wrap, so
+// the hash stays exact far from the origin.
+float tileNoise(vec2 p, float period) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  vec2 a = mod(i, period);
+  vec2 b = mod(i + 1.0, period);
+  return mix(mix(hash2(a), hash2(vec2(b.x, a.y)), f.x), mix(hash2(vec2(a.x, b.y)), hash2(b), f.x), f.y);
+}
+
 // Gives the color of dry sand: pale coral sand with soft patches, a mottle of some centimeters,
-// and fine grains near the camera. The grains repeat each 2 m, so that the hash stays exact.
+// and fine grains near the camera. The grains are smooth noises of two sizes, so no block of one
+// grain shows when the camera is close. They fade where a grain is smaller than a pixel.
 vec3 sandColor(vec2 p, float px, vec2 soft) {
   float spots = soft.x * 0.6 + soft.y * 0.4;
   float mottle = mix(0.5, noise(p * 31.0), 1.0 - smoothstep(0.012, 0.06, px));
   float grain = 0.5;
   if (px < 0.012) {
-    vec2 q = fract(p * 0.5) * 2.0;
-    grain = mix(0.5, hash2(floor(q * 260.0)) * 0.6 + hash2(floor(q * 97.0) + 0.5) * 0.4, 1.0 - smoothstep(0.003, 0.012, px));
+    float fine = tileNoise(p * 380.0, 256.0) * 0.45 + tileNoise(p * 131.0 + 5.0, 256.0) * 0.35 + tileNoise(p * 47.0 + 9.0, 256.0) * 0.2;
+    grain = mix(0.5, fine, 1.0 - smoothstep(0.003, 0.012, px));
   }
   return mix(SAND_DARK, SAND_LIGHT, spots) * (0.82 + 0.12 * mottle + 0.24 * grain);
 }
@@ -311,14 +323,27 @@ float swashMemory(vec2 p, float time) {
   return high;
 }
 
-// Gives the net of bright lines that the ripples throw on the bed of the sea: two nets of thin
-// lines that move against each other, with a bright point where two lines cross.
+// Gives one layer of the web of caustics: thin bright lines that cross and merge, which repeat
+// each unit of the coordinate. Four turns of a sum of waves bend the lines.
+float causticWeb(vec2 uv, float t) {
+  vec2 p = mod(uv * 6.28318, 6.28318) - 250.0;
+  vec2 i = p;
+  float c = 1.0;
+  for (int n = 0; n < 4; n++) {
+    float tt = t * (1.0 - 3.5 / float(n + 1));
+    i = p + vec2(cos(tt - i.x) + sin(tt + i.y), sin(tt - i.y) + cos(tt + i.x));
+    c += 1.0 / length(vec2(p.x / (sin(i.x + tt) / 0.006), p.y / (cos(i.y + tt) / 0.006)));
+  }
+  c = 1.17 - pow(c / 4.0, 1.4);
+  return pow(abs(c), 8.0);
+}
+
+// Gives the web of bright lines that the ripples throw on the bed of the sea: two layers of
+// different size and direction that move against each other, so that no tile shows.
 float lightNet(vec2 q, float t) {
-  float a = 1.0 - 2.0 * abs(noise(q + vec2(t * 0.31, t * 0.17)) - 0.5);
-  float b = 1.0 - 2.0 * abs(noise(q * 1.7 + 4.1 - vec2(t * 0.23, -t * 0.29)) - 0.5);
-  a *= a * a;
-  b *= b * b;
-  return a * a * 0.6 + b * b * 0.45 + a * b * 0.5;
+  float a = causticWeb(q * 0.44, t * 0.9);
+  float b = causticWeb(mat2(0.8, 0.6, -0.6, 0.8) * q * 0.31 + 3.3, t * 0.7 + 11.0);
+  return min(a * 0.8 + b * 0.55, 2.0);
 }
 
 // Gives the net of light on the bed under water of a depth. The net is weak in a thin film and in
@@ -824,6 +849,10 @@ void main() {
     wet = max(1.0 - smoothstep(reach * 0.45 - 0.25, reach * 0.45 + 0.25, inland), 1.0 - smoothstep(soak - 0.012, soak + 0.006, ground));
     damp = 1.0 - smoothstep(reach - 0.2, reach + 2.4, inland);
     sand = mix(dry * mix(vec3(1.0), DAMP_SAND, damp), dry * WET_SAND, wet);
+    // Fine lines that the water left on the damp sand, each a little paler than the sand between
+    // them: a long soft arc along the shore, each some centimeters apart.
+    float marks = smoothstep(0.55, 1.0, sin(inland * 34.0 + 5.0 * noise(p * 1.3) + 1.6 * sin(p.x * 0.7 + p.y * 0.4)));
+    sand *= 1.0 + 0.1 * marks * damp * (1.0 - wet) * (1.0 - smoothstep(0.05, 0.2, px));
     // Dry weed in a thin broken band above the wet sand, and a few shells.
     float tide = inland - reach - 1.1 - (noise(p * 0.22) - 0.5) * 1.4;
     float weed = smoothstep(0.3, 0.0, abs(tide)) * smoothstep(0.45, 0.7, noise(p * 3.3)) * fine;
@@ -876,7 +905,7 @@ void main() {
   float shallow = smoothstep(0.0, 0.3, film);
   if (film > 0.02) {
     // The net of light of the ripples on the sand under the film.
-    sun *= 1.0 + 1.7 * bedNet(p, film, uTime) * (1.0 - smoothstep(14.0, 55.0, length(cameraPosition - vWorld))) * (1.0 - smoothstep(0.1, 0.4, px));
+    sun *= 1.0 + 4.0 * bedNet(p, film, uTime) * (1.0 - smoothstep(14.0, 55.0, length(cameraPosition - vWorld))) * (1.0 - smoothstep(0.1, 0.4, px));
   }
   vec3 light = sun + SKY_LIGHT * (0.4 + 0.42 * n.y) * mix(vec3(1.0), vec3(0.8, 0.93, 1.25), (1.0 - share) * sandy);
   light *= 1.0 - 0.55 * shadows.w;
@@ -1048,7 +1077,7 @@ void main() {
     if (distance < 55.0 && depth < 8.0 && px < 0.4) {
       pattern = bedNet(bed + rip, depth, uTime) * (1.0 - smoothstep(14.0, 55.0, distance)) * (1.0 - smoothstep(0.1, 0.4, px));
     }
-    vec3 bedLight = SUN_LIGHT * (SUN_DIR.y + dot(bedTilt, SUN_DIR.xz)) * sunny * (mix(1.0, 0.9, shallow) + 1.7 * pattern) + SKY_LIGHT * mix(0.82, 1.0, shallow);
+    vec3 bedLight = SUN_LIGHT * (SUN_DIR.y + dot(bedTilt, SUN_DIR.xz)) * sunny * (mix(1.0, 0.9, shallow) + 4.0 * pattern) + SKY_LIGHT * mix(0.82, 1.0, shallow);
     water += sand * bedLight * exp(-depth * ABSORB);
   }
   water = mix(water, DEEP * (0.5 + 0.5 * sunny), smoothstep(5.0, 130.0, past));
@@ -1119,7 +1148,7 @@ void main() {
       float big = run.z / SWASH;
       foam = max(foam, spill * foamLace(line, 0.006 + 0.014 * big, 0.2, px) * (0.25 + 0.3 * big));
       float old = (1.0 - broken) * smoothstep(0.2, 1.0, offshore) * (1.0 - smoothstep(2.0, 5.0, offshore));
-      foam = max(foam, old * foamLace(line, 0.006, 0.03, px) * 0.4);
+      foam = max(foam, old * foamLace(line, 0.004, 0.02, px) * 0.2);
     }
     if (ring) {
       foam = max(foam, smoothstep(0.16, 0.5, shadows.w) * (0.15 + 0.6 * foamLace(line, 0.04, 0.1, px)));
