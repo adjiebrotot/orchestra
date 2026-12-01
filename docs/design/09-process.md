@@ -124,7 +124,7 @@ The development Mac is an Apple M1 Max with Chrome.
 | Pose timing | each note event of `poseAt()` within 5 ms of its note, before the seeded offset | `pose/pose-timing.test.ts` | 5 |
 | Seeded offset | at most ±20 ms for each player | Vitest | 5 |
 | Audio render | at most 1.3 ms for each 128-frame block (half of the budget) | `node tools/measure-targets.ts`, also for a seek and a solo | 2 |
-| Frame time | 120 fps on the high tier, `perf-60.mid`, 1440 × 900 at the device scale 2, in each venue, in Free mode at the default view and in Cinematic mode: GPU time and main-thread time each at most 6 ms for 99% of the frames (`FRAME_LIMIT_MS`, `FRAME_SHARE`), and no frame above 8.3 ms (`FRAME_MAX_MS`) | `pnpm frame --scene=<id> [--free]` (`tools/measure-frame.ts`) | 5 |
+| Frame time | 120 fps on the high tier, `perf-60.mid`, 1440 × 900 and 1728 × 1117 at the device scale 2, in each venue, in Free mode at the default view and in Cinematic mode: GPU time and main-thread time each at most 6 ms for 99% of the frames (`FRAME_LIMIT_MS`, `FRAME_SHARE`), and no frame above 8.3 ms (`FRAME_MAX_MS`) | `pnpm frame --scene=<id> [--free]` (`tools/measure-frame.ts`) | 5 |
 | Load | the presets of the default demo load and decode in at most 2 s at 50 Mbit/s | `pnpm load-probe` | 1 |
 | First sound | the first note sounds at its song time after the downbeat, never late. The count-in starts at most 300 ms after the click | `audio/clock-render.test.ts`, and the first anchor against the click in the browser | 1 |
 | Memory | at most 100 MB of decoded samples for each demo | `audio/pcm-memory.test.ts` | 2 |
@@ -141,6 +141,28 @@ The development Mac is an Apple M1 Max with Chrome.
   Mac at full screen. The pixel count of the canvas scales the GPU time, so a larger window needs
   a margin. The automatic tier (2.6) aims at the refresh rate of the display, so a slower device
   drops its quality to hold 120 fps on a 120 Hz display.
+- The GPU row of the last full run on the development Mac, as p50 / p99 / max in milliseconds
+  (high tier, `perf-60.mid`, one valid record each):
+
+  | Venue | Mode | 1440 × 900 | 1728 × 1117 |
+  |---|---|---|---|
+  | hall | Free | 4.17 / 5.04 / 5.38 | 5.01 / 6.12 / 6.41 |
+  | hall | Cinematic | 3.26 / 3.57 / 3.61 | 4.43 / 4.84 / 5.31 |
+  | christmas-town | Free | 5.35 / 6.86 / 7.03 | 6.77 / 8.89 / 9.67 |
+  | christmas-town | Cinematic | 3.42 / 3.73 / 4.31 | 4.64 / 5.10 / 5.23 |
+  | sunny-island | Free | 4.86 / 6.23 / 6.49 | 6.08 / 7.66 / 8.87 |
+  | sunny-island | Cinematic | 3.22 / 4.00 / 4.37 | 4.31 / 4.63 / 4.88 |
+
+  The target holds in Cinematic mode at both sizes, and in the hall at 1440 × 900. It fails in
+  Free mode in the town at both sizes (p99 and max), in the island (p99 at both sizes, and max at
+  1728 × 1117), and in the hall at 1728 × 1117 (p99).
+- The players decide the miss in the town in Free mode. A run that hides them takes 4.6 ms at
+  1728 × 1117 against 6.8 ms. Their vertex stage takes 0.85 ms in the main pass and about 0.5 ms
+  in the shadow and depth passes. Their fragment stage takes about 1 ms. A part of the frames
+  (16% at 1728 × 1117) has a slow first blit that adds up to 2 ms. The uploads of the bone
+  matrices and of the moved key corners explain most of it. Thus the p99 stands about 2 ms above
+  the p50. A run that draws half of the triangles of each player (a test only, the models stay
+  the same) gives 6.0 / 6.2 / 6.4 ms, with no slow blit.
 - `pnpm cpu-profile --scene <id> [--cinematic]` profiles the main thread of a venue and a mode.
   The per-pass GPU time comes from the table `metal-gpu-intervals` of the kept Metal trace
   (`--keep`): the render encoders of a frame, with the vertex and the fragment time of each.
