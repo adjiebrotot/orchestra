@@ -452,6 +452,21 @@ export function addFarCottage(
     const q1: Vec3 = [q[0], q[1] + height, q[2]];
     list.add(p, q, q1, [r, g, b]);
     list.add(p, q1, p1, [r * 0.8, g * 0.8, b * 0.8]);
+    // The glazing bars: an upright bar and a level bar a little in front of the pane, so that
+    // the pane reads as a window from a camera near the cottage.
+    const lift = [(glow[0] - (p[0] + q[0]) / 2) * 0.2, (glow[2] - (p[2] + q[2]) / 2) * 0.2];
+    const on = (u: number, v: number): Vec3 => [
+      p[0] + (q[0] - p[0]) * u + lift[0]!,
+      p[1] + height * v,
+      p[2] + (q[2] - p[2]) * u + lift[1]!,
+    ];
+    for (const [u0, v0, u1, v1] of [
+      [0.46, 0, 0.54, 1],
+      [0, 0.52, 1, 0.6],
+    ] as const) {
+      list.add(on(u0, v0), on(u1, v0), on(u1, v1), boards);
+      list.add(on(u0, v0), on(u1, v1), on(u0, v1), boards);
+    }
     bulbs.push({ at: glow, color: [0.9, 0.5, 0.17], size: 1.5, phase: cottage.index });
   };
   for (const u of [-hw * 0.5, hw * 0.45]) {
