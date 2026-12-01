@@ -1,12 +1,20 @@
-import { BufferAttribute, BufferGeometry } from 'three';
+import {
+  BufferAttribute,
+  BufferGeometry,
+  DataTexture,
+  DataUtils,
+  HalfFloatType,
+  RedFormat,
+  Vector4,
+} from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { SURFACES, lightAt, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Triangles } from './christmas-town-mesh.ts';
 import { SNOW, SNOW_GLSL, bankHeight, glslFloat, smoothStep } from './christmas-town-snow.ts';
+import type { GroundSnow, Trodden } from './christmas-town-snow.ts';
 import { PAVING_GLSL } from './christmas-town-streets.ts';
-import type { Paving } from './christmas-town-streets.ts';
 
 /**
  * The land of the Christmas town (design 4.5, venues): the ground of the square with the hills
@@ -221,10 +229,10 @@ interface GroundArrays {
  *
  * @param arrays The arrays of the ground.
  * @param land The land.
- * @param paving The paving.
+ * @param snow The snow, with the paving and the paths that cut the banks.
  * @param bake The lights of the bake.
  */
-function addBanks(arrays: GroundArrays, land: Land, paving: Paving, bake: Bake): void {
+function addBanks(arrays: GroundArrays, land: Land, snow: GroundSnow, bake: Bake): void {
   const { step, least, sink, fade } = SNOW.mesh;
   const x0 = Math.min(...land.flats.map((flat) => flat[0]));
   const x1 = Math.max(...land.flats.map((flat) => flat[1]));
@@ -239,7 +247,7 @@ function addBanks(arrays: GroundArrays, land: Land, paving: Paving, bake: Bake):
       const z = z0 + j * step;
       const inside = flatDepth(land, x, z);
       if (inside > 0) {
-        heights[j * columns + i] = bankHeight(paving, x, z) * smoothStep(0, fade, inside);
+        heights[j * columns + i] = bankHeight(snow, x, z) * smoothStep(0, fade, inside);
       }
     }
   }
@@ -293,7 +301,7 @@ function addBanks(arrays: GroundArrays, land: Land, paving: Paving, bake: Bake):
  * @param radius The radius of the ground, in meters.
  * @param half The half of the stage side, in meters.
  * @param land The land.
- * @param paving The paving.
+ * @param snow The snow, with the paving and the trodden paths.
  * @param bake The lights of the bake.
  * @returns The geometry, with an index, smooth colors, and the height of each corner above the
  *   land in the attribute `lift`.
@@ -302,7 +310,7 @@ export function groundGeometry(
   radius: number,
   half: number,
   land: Land,
-  paving: Paving,
+  snow: GroundSnow,
   bake: Bake,
 ): BufferGeometry {
   const radii = ringRadii(radius, half);
@@ -340,13 +348,82 @@ export function groundGeometry(
     }
   }
   const lifts = Array.from({ length: positions.length / 3 }, () => 0);
-  addBanks({ positions, colors, lifts, index }, land, paving, bake);
+  addBanks({ positions, colors, lifts, index }, land, snow, bake);
   const geometry = new BufferGeometry();
   geometry.setAttribute('position', new BufferAttribute(new Float32Array(positions), 3));
   geometry.setAttribute('color', new BufferAttribute(new Float32Array(colors), 3));
   geometry.setAttribute('lift', new BufferAttribute(new Float32Array(lifts), 1));
   geometry.setIndex(index);
   return geometry;
+}
+
+/** The trodden paths of a town as a texture for the shader of the ground. */
+export interface TroddenMap {
+  /**
+   * The texture: the distance of each texel from the side of the nearest path, in meters, as a
+   * half float with no filter. The shader mixes the four texels around a place itself, because
+   * the steps of the filter of a GPU, and of a distance in 8 bits, were rings in the light of
+   * the snow.
+   */
+  readonly texture: DataTexture;
+  /** The box of the texture on the floor: its least x and z, and 1 / its width and its depth. */
+  readonly box: Vector4;
+}
+
+/**
+ * Makes the texture of the trodden paths. The shader of the ground reads one texel in place of
+ * the distance from each part of each path. A distance changes evenly between two texels, so a
+ * coarse texture gives a clean side of a path.
+ *
+ * @param paths The paths.
+ * @returns The texture and its box.
+ */
+export function troddenMap(paths: readonly Trodden[]): TroddenMap {
+  const { texel, margin, far } = SNOW.texture;
+  const points = paths.flatMap((path) => path.points);
+  if (points.length === 0) {
+    const none = new Uint16Array([DataUtils.toHalfFloat(far)]);
+    const texture = new DataTexture(none, 1, 1, RedFormat, HalfFloatType);
+    texture.needsUpdate = true;
+    return { texture, box: new Vector4(0, 0, 0, 0) };
+  }
+  const reach = margin + Math.max(...paths.map((path) => path.half));
+  const x0 = Math.min(...points.map((p) => p[0])) - reach;
+  const z0 = Math.min(...points.map((p) => p[1])) - reach;
+  const columns = Math.ceil((Math.max(...points.map((p) => p[0])) + reach - x0) / texel);
+  const rows = Math.ceil((Math.max(...points.map((p) => p[1])) + reach - z0) / texel);
+  const distances = new Float32Array(columns * rows).fill(far);
+  // Each part of a path writes only the texels within its reach.
+  for (const path of paths) {
+    const reachOf = path.half + far;
+    const last = Math.max(1, path.points.length - 1);
+    for (let k = 0; k < last; k++) {
+      const a = path.points[k]!;
+      const b = path.points[Math.min(k + 1, path.points.length - 1)]!;
+      const dx = b[0] - a[0];
+      const dz = b[1] - a[1];
+      const i0 = Math.max(0, Math.floor((Math.min(a[0], b[0]) - reachOf - x0) / texel));
+      const i1 = Math.min(columns - 1, Math.ceil((Math.max(a[0], b[0]) + reachOf - x0) / texel));
+      const j0 = Math.max(0, Math.floor((Math.min(a[1], b[1]) - reachOf - z0) / texel));
+      const j1 = Math.min(rows - 1, Math.ceil((Math.max(a[1], b[1]) + reachOf - z0) / texel));
+      for (let j = j0; j <= j1; j++) {
+        for (let i = i0; i <= i1; i++) {
+          const x = x0 + (i + 0.5) * texel - a[0];
+          const z = z0 + (j + 0.5) * texel - a[1];
+          const t = Math.min(1, Math.max(0, (x * dx + z * dz) / Math.max(dx * dx + dz * dz, 1e-9)));
+          const d = Math.sqrt((x - dx * t) ** 2 + (z - dz * t) ** 2) - path.half;
+          const at = j * columns + i;
+          distances[at] = Math.min(distances[at]!, d);
+        }
+      }
+    }
+  }
+  const data = Uint16Array.from(distances, (d) => DataUtils.toHalfFloat(d));
+  const texture = new DataTexture(data, columns, rows, RedFormat, HalfFloatType);
+  // A row of half floats has no padding to 4 bytes.
+  texture.unpackAlignment = 1;
+  texture.needsUpdate = true;
+  return { texture, box: new Vector4(x0, z0, 1 / (columns * texel), 1 / (rows * texel)) };
 }
 
 /**
@@ -634,7 +711,7 @@ export const GROUND = {
   /** The depth of the trodden snow on a street on a hill. */
   packed: 0.05,
   /** How much a slope of the height changes the light, as a factor of the slope. */
-  form: 2.5,
+  form: 2,
 } as const;
 
 // The ground of the town, as in `town-target.webp`: warm brown cobblestones in rows with a half
@@ -653,11 +730,25 @@ uniform float uTime;
 uniform float uHalf;
 uniform float uFloor;
 uniform vec3 uMoon;
+uniform sampler2D uPaths;
+uniform vec4 uPathBox;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying float vLand;
 ${PAVING_GLSL}
 ${SNOW_GLSL}
+// The distance from the side of the nearest trodden path: the four texels around the place, mixed.
+float pathDistance(vec2 p) {
+  ivec2 last = textureSize(uPaths, 0) - 1;
+  vec2 t = (p - uPathBox.xy) * uPathBox.zw * vec2(last + 1) - 0.5;
+  ivec2 a = clamp(ivec2(floor(t)), ivec2(0), last);
+  ivec2 b = min(a + 1, last);
+  vec2 f = clamp(t - vec2(a), 0.0, 1.0);
+  float near = mix(texelFetch(uPaths, a, 0).r, texelFetch(uPaths, ivec2(b.x, a.y), 0).r, f.x);
+  float far = mix(texelFetch(uPaths, ivec2(a.x, b.y), 0).r, texelFetch(uPaths, b, 0).r, f.x);
+  return mix(near, far, f.y);
+}
+
 void main() {
   vec2 p = vWorld.xz;
   float hill = vLand - uFloor;
@@ -680,10 +771,25 @@ void main() {
   float crown = ${glslFloat(GROUND.crown)} * top * (1.0 - smoothstep(0.3, 0.9, d));
   float walked = 1.0 - smoothstep(-2.6, -0.8, d + (snowNoise(p * 0.5 + 31.0) - 0.5) * 1.6);
 
+  // The trodden paths: the distance from the side of the nearest path, with an uneven side.
+  float trail = pathDistance(p) + (snowNoise(p * 2.3 + 5.0) - 0.5) * 0.2;
+  float trod = 1.0 - smoothstep(0.0, ${glslFloat(SNOW.path.soft)}, trail);
+
   // The depth of the snow. Past the edge: a sheet with drifts, and the bank of cleared snow.
   float sheet = smoothstep(-0.2, 0.45, d);
   float drift = ${glslFloat(GROUND.drift[0])} * (snowNoise(p * 0.22 + 3.0) - 0.5) + ${glslFloat(GROUND.drift[1])} * (snowNoise(p * 0.9 + 7.0) - 0.5);
-  float depth = sheet * (${glslFloat(GROUND.sheet)} + drift * smoothstep(0.4, 2.6, d)) + snowBank(p, d);
+  float depth = sheet * (${glslFloat(GROUND.sheet)} + drift * smoothstep(0.4, 2.6, d)) + snowBank(p, d) * (1.0 - trod);
+  // The snow of a path is packed, with footprints: an oval dent in each cell of a grid, each
+  // with its own place and turn.
+  depth = mix(depth, min(depth, ${glslFloat(SNOW.path.packed)}), trod);
+  vec2 fq = p * 2.6 + 17.0;
+  vec2 fi = floor(fq);
+  vec2 turn = normalize(vec2(snowHash(fi + 1.0), snowHash(fi + 2.0)) - 0.5 + 1e-3);
+  vec2 ff = fract(fq) - 0.5 - (vec2(snowHash(fi + 3.0), snowHash(fi + 4.0)) - 0.5) * 0.3;
+  float print = 1.0 - smoothstep(0.15, 1.0, length(vec2(dot(ff, turn) / 0.3, dot(ff, vec2(-turn.y, turn.x)) / 0.16)));
+  print *= step(0.35, snowHash(fi + 6.0));
+  print *= sheet * near * (1.0 - smoothstep(0.0, 0.5, trail));
+  depth -= ${glslFloat(SNOW.path.print)} * print;
   // On the paving: a dust of snow, which grows toward the edge and behind the stage, where few
   // people walk, and a little snow in the joints.
   float dust = smoothstep(-1.5, -0.15, d + (snowNoise(p * 0.8 + 40.0) - 0.5) * 1.0);
@@ -715,7 +821,7 @@ void main() {
   float cover = smoothstep(-0.002 - 0.02 * (1.0 - fine), 0.008 + 0.02 * (1.0 - fine), over);
   float thick = smoothstep(0.0, 0.05, over);
   vec3 snow = mix(vec3(0.5, 0.48, 0.52), vec3(0.7, 0.72, 0.82), thick);
-  snow *= 1.0 - 0.1 * packed;
+  snow *= 1.0 - 0.1 * max(packed, trod * sheet) - 0.1 * print;
   vec3 base = mix(stones, snow, cover * (0.5 + 0.5 * thick));
 
   // The slope of the height, from its change over the pixels around this place.
@@ -730,7 +836,7 @@ void main() {
   // The warm light comes from the stage, and the cool light from the moon.
   float warmth = clamp(2.2 * (vColor.r - vColor.b) / max(vColor.r + vColor.b, 1e-4), 0.0, 1.0);
   vec2 toLight = normalize(mix(normalize(uMoon.xz), -p / max(length(p), 1e-3), warmth) + 1e-4);
-  float form = clamp(1.0 - ${glslFloat(GROUND.form)} * dot(slope, toLight), 0.55, 1.5);
+  float form = clamp(1.0 - ${glslFloat(GROUND.form)} * dot(slope, toLight), 0.62, 1.45);
   vec3 light = vColor * form;
   light *= mix(vec3(1.0), vec3(0.8, 0.9, 1.3), clamp(1.6 * (1.0 - form), 0.0, 1.0));
   light *= mix(vec3(1.0), vec3(1.08, 1.0, 0.9), clamp(2.0 * (form - 1.0), 0.0, 1.0));

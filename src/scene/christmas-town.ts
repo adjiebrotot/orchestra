@@ -40,6 +40,7 @@ import {
   farCottageLights,
   groundGeometry,
   landHeight,
+  troddenMap,
   placeFarCottages,
 } from './christmas-town-land.ts';
 import type { FarCottage, Flat, Land } from './christmas-town-land.ts';
@@ -62,6 +63,8 @@ import {
 } from './christmas-town-shade.ts';
 import type { Shade } from './christmas-town-shade.ts';
 import { FAR_VERTEX, SKY_FRAGMENT, skyGeometry } from './christmas-town-sky.ts';
+import { SNOW, walkToPaving } from './christmas-town-snow.ts';
+import type { Trodden } from './christmas-town-snow.ts';
 import {
   besideStreet,
   pavingDistance,
@@ -299,7 +302,8 @@ export const TOWN = {
   /**
    * The two snowmen in front of the stage, as in `town-target.webp`: the height of a snowman to
    * the top of its head, and the place of each one: its x past the stage edge, with the sign of
-   * its side, and its z in front of the front edge.
+   * its side, and its z in front of the front edge. `trodden` is the radius of the trodden snow
+   * around a snowman, where the people who made it walked.
    */
   snowmen: {
     height: 1.25,
@@ -307,6 +311,7 @@ export const TOWN = {
       [-0.9, 0.5],
       [1.3, 0.9],
     ],
+    trodden: 0.65,
   },
   /**
    * The falling snow: the radius and the height of its column, as parts of `u`, and the radius of
@@ -1487,8 +1492,17 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   const pavingValues = pavingUniforms(paving);
   Object.assign(groundMaterial.uniforms, pavingValues);
   groundMaterial.defines = { STREET_PARTS: pavingValues.uStreets.value.length };
+  const snowmen = TOWN.snowmen.places.map(([x, z]): Vec3 => [
+    x + Math.sign(x) * half,
+    FLOOR_Y - 0.05,
+    z + half,
+  ]);
+  const paths = planPaths(paving, cottages, snowmen);
+  const trodden = troddenMap(paths);
+  groundMaterial.uniforms['uPaths'] = { value: trodden.texture };
+  groundMaterial.uniforms['uPathBox'] = { value: trodden.box };
   const ground = new Mesh(
-    groundGeometry(LAND.radius * unit, half, land, paving, world),
+    groundGeometry(LAND.radius * unit, half, land, { paving, paths }, world),
     groundMaterial,
   );
   ground.name = 'ground';
@@ -1647,8 +1661,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     addPine(heroList, world, pine, FLOOR_Y, TOWN_COLORS.pine);
   }
   // A snowman stands in front of each front corner of the stage.
-  for (const [x, z] of TOWN.snowmen.places) {
-    const snowman: Vec3 = [x + Math.sign(x) * half, FLOOR_Y - 0.05, z + half];
+  for (const snowman of snowmen) {
     addSnowman(heroList, world, snowman, TOWN.snowmen.height);
     shades.push(roundShade([snowman[0], FLOOR_Y, snowman[2]], TOWN.snowmen.height * 0.55, 0.5));
   }
@@ -1882,6 +1895,37 @@ function planPaving(stageSide: number, streets: TownStreets): Paving {
     round,
     streets: [streets.main, streets.back],
   };
+}
+
+/**
+ * Plans the trodden paths in the snow of the town: a path from the door of each cottage to the
+ * paving, and a round place around each snowman with its path to the paving.
+ *
+ * @param paving The paving.
+ * @param cottages The cottages with a door.
+ * @param snowmen The foot of each snowman.
+ * @returns The paths.
+ */
+function planPaths(
+  paving: Paving,
+  cottages: readonly TownCottage[],
+  snowmen: readonly Vec3[],
+): Trodden[] {
+  const paths: Trodden[] = [];
+  const { half } = SNOW.path;
+  for (const [index, { house, middle, scale }] of cottages.entries()) {
+    const door = scaledAbout(onFacade(house.facade, house.door.u, 0, 0.3), middle, scale);
+    const points = walkToPaving(paving, [door[0], door[2]], index);
+    if (points.length > 1) {
+      paths.push({ points, half });
+    }
+  }
+  for (const [index, snowman] of snowmen.entries()) {
+    const at = [snowman[0], snowman[2]] as const;
+    paths.push({ points: [at], half: TOWN.snowmen.trodden });
+    paths.push({ points: walkToPaving(paving, at, 40 + index), half });
+  }
+  return paths;
 }
 
 /**
