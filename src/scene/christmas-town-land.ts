@@ -814,13 +814,19 @@ void main() {
   // The snow of a path is packed, with footprints: an oval dent in each cell of a grid, each
   // with its own place and turn.
   depth = mix(depth, min(depth, ${glslFloat(SNOW.path.packed)}), trod);
-  vec2 fq = p * 2.6 + 17.0;
-  vec2 fi = floor(fq);
-  vec2 turn = normalize(vec2(snowHash(fi + 1.0), snowHash(fi + 2.0)) - 0.5 + 1e-3);
-  vec2 ff = fract(fq) - 0.5 - (vec2(snowHash(fi + 3.0), snowHash(fi + 4.0)) - 0.5) * 0.3;
-  float print = 1.0 - smoothstep(0.15, 1.0, length(vec2(dot(ff, turn) / 0.3, dot(ff, vec2(-turn.y, turn.x)) / 0.16)));
-  print *= step(0.35, snowHash(fi + 6.0));
-  print *= sheet * near * (1.0 - smoothstep(0.0, 0.5, trail));
+  // A pixel far from the camera, or with no snow, or off the paths, has no footprint, so it skips
+  // the work.
+  float print = 0.0;
+  float printReach = sheet * near * (1.0 - smoothstep(0.0, 0.5, trail));
+  if (printReach > 0.0) {
+    vec2 fq = p * 2.6 + 17.0;
+    vec2 fi = floor(fq);
+    vec2 turn = normalize(vec2(snowHash(fi + 1.0), snowHash(fi + 2.0)) - 0.5 + 1e-3);
+    vec2 ff = fract(fq) - 0.5 - (vec2(snowHash(fi + 3.0), snowHash(fi + 4.0)) - 0.5) * 0.3;
+    print = 1.0 - smoothstep(0.15, 1.0, length(vec2(dot(ff, turn) / 0.3, dot(ff, vec2(-turn.y, turn.x)) / 0.16)));
+    print *= step(0.35, snowHash(fi + 6.0));
+    print *= printReach;
+  }
   depth -= ${glslFloat(SNOW.path.print)} * print;
   // On the paving: a dust of snow, which grows toward the edge and behind the stage, where few
   // people walk, and a little snow in the joints.
@@ -841,8 +847,11 @@ void main() {
   float streetWide = 1.0 - smoothstep(${glslFloat(GROUND.street.reach[0])}, ${glslFloat(GROUND.street.reach[1])}, abs(p.x));
   float strip = (1.0 - smoothstep(${glslFloat(GROUND.street.strip[0])}, ${glslFloat(GROUND.street.strip[1])}, abs(across))) * inStreet;
   float railGap = abs(abs(across) - ${glslFloat(GROUND.street.rut[0])});
-  float railBreak = smoothstep(0.15, 0.45, snowNoise(vec2(p.y * 0.3 + 14.0, step(0.0, across) * 7.0)));
-  float rut = (1.0 - smoothstep(0.0, ${glslFloat(GROUND.street.rut[1])}, railGap)) * railBreak * inStreet * streetWide;
+  float rut = 0.0;
+  if (inStreet * streetWide > 0.0) {
+    float railBreak = smoothstep(0.15, 0.45, snowNoise(vec2(p.y * 0.3 + 14.0, step(0.0, across) * 7.0)));
+    rut = (1.0 - smoothstep(0.0, ${glslFloat(GROUND.street.rut[1])}, railGap)) * railBreak * inStreet * streetWide;
+  }
   float traffic = clamp(0.95 * strip + 0.5 * (1.0 - smoothstep(0.2, 2.6, stageOut)) + 0.22 * lane + 0.1 * walked, 0.0, 1.0);
   float edgeShare = smoothstep(-3.6, -0.4, d);
   float flecks = snowNoise(p * 0.55 + 80.0) * 0.4 + snowNoise(p * 1.5 + 90.0) * 0.3 + snowNoise(p * 4.3 + 95.0) * 0.15 + snowNoise(p * 9.0 + 97.0) * 0.15;
@@ -856,14 +865,19 @@ void main() {
   float street = layer * (1.0 - ${glslFloat(GROUND.street.rutCut)} * rut) + ${glslFloat(GROUND.street.heap)} * heap;
   // Footprints in the snow beside the trodden strip: a dent with a soft rim, a step at a time.
   float stride = ${glslFloat(GROUND.street.stride)};
-  float stepAt = floor(p.y / stride);
-  float sideStep = mod(stepAt, 2.0) - 0.5;
-  float walkBy = -1.55 + (snowNoise(vec2(p.y * 0.2 + 40.0, 1.0)) - 0.5) * 0.8 + sideStep * 0.2;
-  vec2 foot = vec2((p.x - walkBy) / 0.075, (p.y - (stepAt + 0.5) * stride) / 0.16);
-  float footLength = length(foot);
-  float walkOn = step(0.3, snowHash(vec2(stepAt, 12.0))) * smoothstep(0.35, 0.6, snowNoise(vec2(p.y * 0.18 + 70.0, 2.0))) * inStreet * near;
-  float dent = (1.0 - smoothstep(0.5, 0.95, footLength)) * walkOn;
-  float lip = smoothstep(0.7, 1.0, footLength) * (1.0 - smoothstep(1.0, 1.5, footLength)) * walkOn;
+  // The footprints show only near the camera and on the street.
+  float dent = 0.0;
+  float lip = 0.0;
+  if (inStreet * near > 0.0) {
+    float stepAt = floor(p.y / stride);
+    float sideStep = mod(stepAt, 2.0) - 0.5;
+    float walkBy = -1.55 + (snowNoise(vec2(p.y * 0.2 + 40.0, 1.0)) - 0.5) * 0.8 + sideStep * 0.2;
+    vec2 foot = vec2((p.x - walkBy) / 0.075, (p.y - (stepAt + 0.5) * stride) / 0.16);
+    float footLength = length(foot);
+    float walkOn = step(0.3, snowHash(vec2(stepAt, 12.0))) * smoothstep(0.35, 0.6, snowNoise(vec2(p.y * 0.18 + 70.0, 2.0))) * inStreet * near;
+    dent = (1.0 - smoothstep(0.5, 0.95, footLength)) * walkOn;
+    lip = smoothstep(0.7, 1.0, footLength) * (1.0 - smoothstep(1.0, 1.5, footLength)) * walkOn;
+  }
   thin += (street * sprinkle + ${glslFloat(GROUND.street.dent)} * (lip * 0.45 - dent)) * smoothstep(0.012, 0.03, street * sprinkle + 0.012 * dent);
   depth += thin * (1.0 - sheet);
   // Trodden snow lies on a street on a hill, where few people walk: bare stones there were a
