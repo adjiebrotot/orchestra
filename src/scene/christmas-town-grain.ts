@@ -31,13 +31,13 @@ export const GRAIN = {
    */
   slope: [0.12, 0.14],
   /** The change of the tone of the snow with the height of the grain, from the mean. */
-  tone: 0.14,
+  tone: 0.18,
   /**
    * The factor of the shade of the grain on a face that is not the ground: the shade is one minus
    * this factor times the slope of the grain toward the light. It is the factor of the slope of
    * the ground snow (`GROUND.form`).
    */
-  form: 2,
+  form: 3,
   /** The distances in meters at which the grain starts to fade and at which it is gone. */
   fade: [10, 32],
 } as const satisfies {

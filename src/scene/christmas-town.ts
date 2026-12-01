@@ -1100,6 +1100,8 @@ uniform float uFloor;
 uniform float uPixels;
 uniform float uClear;
 varying float vAlpha;
+varying float vBlur;
+varying vec3 vTint;
 void main() {
   vec3 p = position;
   float fall = uTime * (0.2 + 0.25 * seed.x);
@@ -1107,10 +1109,16 @@ void main() {
   p.x += sin(uTime * (0.15 + 0.25 * seed.w) + seed.y * 6.2832) * 0.5;
   p.z += cos(uTime * (0.12 + 0.2 * seed.w) + seed.y * 4.0) * 0.5;
   vec4 view = viewMatrix * modelMatrix * vec4(p, 1.0);
-  float size = 0.03 + 0.03 * seed.z;
+  // A few flakes are large, so that the fall has depth: a large flake in front, and many small
+  // flakes behind.
+  float size = 0.026 + 0.03 * seed.z + 0.06 * step(0.94, seed.w) * seed.z;
   float pixels = 2.0 * size * projectionMatrix[1][1] * uPixels * 0.5 / -view.z;
-  float blur = smoothstep(7.0, 2.0, -view.z);
-  gl_PointSize = clamp(pixels * (1.0 + blur), 2.0, 24.0);
+  float blur = smoothstep(7.0, 1.5, -view.z);
+  vBlur = blur;
+  gl_PointSize = clamp(pixels * (1.0 + 1.6 * blur), 2.0, 44.0);
+  // The flakes in the light of the lamps of the square are warm, and the flakes far out are cold.
+  float warm = exp(-length(p.xz) / 11.0) * smoothstep(7.0, 1.0, abs(p.y - 2.0));
+  vTint = mix(vec3(0.6, 0.67, 0.84), vec3(0.95, 0.8, 0.62), warm);
   float edge = smoothstep(0.0, 0.08, (p.y - uFloor) / uHeight) * smoothstep(1.0, 0.85, (p.y - uFloor) / uHeight);
   // The space of the players: a low ball around the middle of the stage, twice as wide as high.
   vec3 low = vec3(1.0, 2.0, 1.0);
@@ -1126,10 +1134,16 @@ void main() {
 
 const SNOW_FRAGMENT = /* glsl */ `
 varying float vAlpha;
+varying float vBlur;
+varying vec3 vTint;
 void main() {
   float d = length(gl_PointCoord - 0.5) * 2.0;
-  float a = exp(-d * d * 3.0) * (1.0 - smoothstep(0.8, 1.0, d)) * vAlpha;
-  gl_FragColor = vec4(vec3(0.74, 0.72, 0.7), a * 0.6);
+  // A flake in focus is a soft dot. A flake out of focus is a soft disc with a brighter rim, as
+  // the lens blurs a point of light.
+  float dot1 = exp(-d * d * 3.0);
+  float disc = (0.55 + 0.45 * smoothstep(0.3, 0.9, d)) * (1.0 - smoothstep(0.78, 1.0, d));
+  float a = mix(dot1, disc, vBlur) * (1.0 - smoothstep(0.8, 1.0, d)) * vAlpha;
+  gl_FragColor = vec4(vTint * 0.78, a * 0.6);
   #include <colorspace_fragment>
 }
 `;
