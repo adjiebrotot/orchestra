@@ -1828,10 +1828,13 @@ stay intact.
     are red, green, and ochre. Each lamp post is a black Victorian post with a turned foot, a
     slim shaft, and a head whose amber glass is narrow at its foot, under a roof with a finial
     (`TOWN.lanterns`). A low heap of snow lies around the foot of each lamp post of the square
-    (`TOWN.lanterns.heap`), and the posts of the streets stand in the banks of cleared snow. The
-    stalls have no drift at their walls, because a drift on the bare cobbles looked like a gray
-    wedge. A heap is a round dome (`MOUND`), and each of its corners takes the light
-    of the dome, because a heap with flat faces looked like a gray rock.
+    (`TOWN.lanterns.heap`), and the posts of the streets stand in the banks of cleared snow. A heap
+    is a round dome (`MOUND`), and each of its corners takes the light
+    of the dome, because a heap with flat faces looked like a gray rock. Small flat tops carry
+    caps of snow (`addCap()` of `scene/christmas-town-caps.ts`): the roof of each lantern, the
+    crown and the brim of the hat of each snowman, the counters and the goods of the stalls, and
+    the crates and barrels. A cap is a soft dome with an uneven outline and the kind
+    `SURFACES.snow`, so it has the snow grain and the glints.
   - **Stalls.** Thick snow with a round lip and a round crest lies on each plane of the roof of
     a stall, above a band of red shingles (`BUILDINGS.stall.snow`). The stalls stand next to the
     stage, and a flat sheet of snow on their roofs looked thin and sharp there.

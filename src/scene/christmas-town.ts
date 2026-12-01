@@ -63,6 +63,7 @@ import {
   addSnowBanks,
   addSteps,
 } from './christmas-town-props.ts';
+import { addCap } from './christmas-town-caps.ts';
 import { addSnowRim } from './christmas-town-rim.ts';
 import {
   SHADE,
@@ -768,6 +769,8 @@ function addLanterns(list: Triangles, bake: Bake, posts: readonly Lantern[]): vo
       list.lit(bake, e0, [post.x, post.top, post.z], e1, iron);
     }
     addBall(list, bake, [apex[0], apex[1] + 0.04, apex[2]], 0.055, iron, 0);
+    // A cap of snow lies on the roof of the lantern, and the finial stands out of it.
+    addCap(list, bake, [post.x, post.top + 0.012, post.z], [glass * 1.32, glass * 1.32], glass * 0.7, 0, Math.round(post.x * 31 + post.z * 17), TOWN_COLORS.snow, 3);
   }
 }
 
@@ -1412,6 +1415,26 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
   // The top hat: a wide brim and a tall crown.
   band(y + 1.65 * k, y + 1.69 * k, 0.37 * k, coal, true);
   band(y + 1.68 * k, y + 2.04 * k, 0.24 * k, coal, true);
+  // Snow lies on the top of the crown and in lumps on the brim.
+  addCap(list, bake, [x, y + 2.04 * k, z], [0.23 * k, 0.23 * k], 0.11 * k, 0, 61, snow, 2.4);
+  const lumpRandom = randomOf(Math.round(x * 13 + z * 7 + 3));
+  for (let n = 0; n < 9; n++) {
+    if (lumpRandom() < 0.3) {
+      continue;
+    }
+    const a = ((n + 0.3 * lumpRandom()) / 9) * Math.PI * 2;
+    const r = (0.285 + 0.02 * lumpRandom()) * k;
+    addCap(
+      list,
+      bake,
+      [x + Math.sin(a) * r, y + 1.69 * k, z + Math.cos(a) * r],
+      [(0.035 + 0.025 * lumpRandom()) * k, (0.08 + 0.04 * lumpRandom()) * k],
+      (0.035 + 0.03 * lumpRandom()) * k,
+      -a,
+      70 + n,
+      snow,
+    );
+  }
 }
 
 /**
