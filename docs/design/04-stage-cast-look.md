@@ -1750,8 +1750,9 @@ stay intact.
     that no repeat shows. The code makes the texture at the build of the town
     (`snowGrainTexture()`), so the first download holds no image for it. The ground shader adds
     the slope of the grain to the slope of the snow, so the lamps of the lamp layer rake it, and
-    the height changes the tone of the snow a little. The mipmaps fade the grain to flat snow with
-    the distance. The packed snow of a path gets less grain. The lumps are soft and have no
+    the height changes the tone of the snow a little. The grain fades out over a short distance
+    (`GRAIN.fade`), because a longer reach showed blotches over the snow in the plan view. The
+    packed snow of a path gets less grain. The lumps are soft and have no
     sparkle: the town must stay calm.
     The snow of the roofs, the heaps, the banks, the rim of the stage, and the snowmen reads the
     same texture (`grainShade()`). A face that points up takes the grain on the plane of the

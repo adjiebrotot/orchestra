@@ -839,8 +839,9 @@ void main() {
   // The grain of the snow: small soft lumps, with less on the packed snow of a path.
   float snowShare = cover * (0.5 + 0.5 * thick);
   vec3 grain = grainAt(p);
-  slope += grain.xy * snowShare * (1.0 - 0.6 * trod);
-  base *= 1.0 + ${glslFloat(GRAIN.tone)} * grain.z * snowShare;
+  float grainFade = 1.0 - smoothstep(${glslFloat(GRAIN.fade[0])}, ${glslFloat(GRAIN.fade[1])}, reach);
+  slope += grain.xy * snowShare * (1.0 - 0.6 * trod) * grainFade;
+  base *= 1.0 + ${glslFloat(GRAIN.tone)} * grain.z * snowShare * grainFade;
   slope *= min(1.0, 1.2 / max(length(slope), 1e-4)) * (1.0 - smoothstep(45.0, 90.0, reach));
   // The warm light comes from the stage, and the cool light from the moon.
   float warmth = clamp(2.2 * (vColor.r - vColor.b) / max(vColor.r + vColor.b, 1e-4), 0.0, 1.0);

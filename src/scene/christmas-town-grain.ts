@@ -39,7 +39,7 @@ export const GRAIN = {
    */
   form: 2,
   /** The distances in meters at which the grain starts to fade and at which it is gone. */
-  fade: [45, 90],
+  fade: [10, 32],
 } as const satisfies {
   size: number;
   layers: readonly (readonly [number, number])[];
