@@ -1,6 +1,6 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { lightAt, mix, randomOf } from './christmas-town-mesh.ts';
+import { SURFACES, lightAt, mix, randomOf } from './christmas-town-mesh.ts';
 import type { Bake, Bulb, Triangles } from './christmas-town-mesh.ts';
 import type { Shade } from './christmas-town-shade.ts';
 
@@ -170,7 +170,9 @@ export function addBush(
 ): void {
   addMound(list, bake, at, radius, radius * 0.95, seed, PROP_COLORS.bush);
   const cap: Vec3 = [at[0], at[1] + radius * 0.5, at[2]];
-  addMound(list, bake, cap, radius * 0.74, radius * 0.56, seed + 1, snow);
+  list.withSurface(SURFACES.snow, () =>
+    addMound(list, bake, cap, radius * 0.74, radius * 0.56, seed + 1, snow),
+  );
 }
 
 /** The garland on the front of the stage: a rope of fir that hangs in swags, with bows and lights. */

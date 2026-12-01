@@ -25,8 +25,8 @@ import {
 } from './christmas-town-buildings.ts';
 import type { Church, Stall } from './christmas-town-buildings.ts';
 import { facadeOf, onFacade } from './christmas-town-facade.ts';
-import { snowGrainTexture } from './christmas-town-grain.ts';
-import { SHEEN_GLSL, lampUniforms } from './christmas-town-lamps.ts';
+import { GRAIN_GLSL, snowGrainTexture } from './christmas-town-grain.ts';
+import { LAMP_GLSL, lampUniforms } from './christmas-town-lamps.ts';
 import type { Box, Facade } from './christmas-town-facade.ts';
 import { HOUSES, addHouse, houseLights, planCottage } from './christmas-town-houses.ts';
 import type { House, HouseKind } from './christmas-town-houses.ts';
@@ -46,7 +46,15 @@ import {
   placeFarCottages,
 } from './christmas-town-land.ts';
 import type { FarCottage, Flat, Land } from './christmas-town-land.ts';
-import { MOON, Triangles, addBall, mix, randomOf, roundNormal } from './christmas-town-mesh.ts';
+import {
+  MOON,
+  SURFACES,
+  Triangles,
+  addBall,
+  mix,
+  randomOf,
+  roundNormal,
+} from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
 import {
   addBush,
@@ -798,10 +806,13 @@ void main() {
 // The near parts keep their depth, but a point past the far plane stays at the far plane, so a
 // far pine or the edge of the ground is not cut. The far pines draw first.
 const NEAR_VERTEX = /* glsl */ `
+attribute float surface;
 varying vec3 vColor;
 varying vec3 vWorld;
+varying float vSurface;
 void main() {
   vColor = color;
+  vSurface = surface;
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
   gl_Position = projectionMatrix * viewMatrix * world;
@@ -814,7 +825,8 @@ void main() {
 // place, and a face has the coordinates `p`: along the face on the floor, and up. Far from the
 // camera, each pattern fades to its mean, so it does not shimmer.
 const BUILDING_FRAGMENT = /* glsl */ `
-${SHEEN_GLSL}
+${LAMP_GLSL}
+${GRAIN_GLSL}
 uniform float uFloor;
 varying vec3 vColor;
 varying vec3 vWorld;
@@ -916,12 +928,18 @@ void main() {
       float cover = mix(thin, 1.0, smoothstep(0.17, 0.27, n));
       vec3 snow = vec3(0.7, 0.72, 0.82) * (1.0 - 0.07 * under * fade + 0.03 * lip * fade);
       color = vColor * mix(tiles, snow, cover);
-      // The snow takes a pale sheen of the sky at a flat view angle.
+      // The grain of the snow, and a pale sheen of the sky at a flat view angle.
       vec3 view = normalize(cameraPosition - vWorld);
-      color += uSheen * skySheen(dot(normal, view) < 0.0 ? -normal : normal, view) * cover;
+      vec3 facing = dot(normal, view) < 0.0 ? -normal : normal;
+      color *= mix(vec3(1.0), grainShade(vWorld, facing, reliefLight(vWorld)), cover);
+      color += uSheen * skySheen(facing, view) * cover;
       if (!gl_FrontFacing) {
         color = vColor * vec3(0.05, 0.03, 0.02);
       }
+    } else if (kind == ${SURFACES.snow}) {
+      vec3 view = normalize(cameraPosition - vWorld);
+      color *= grainShade(vWorld, normal, reliefLight(vWorld));
+      color += uSheen * skySheen(normalize(mix(normal, vec3(0.0, 1.0, 0.0), 0.6)), view);
     }
   }
   gl_FragColor = vec4(color, 1.0);
@@ -959,11 +977,26 @@ void main() {
 }
 `;
 
+// The snow of the near parts (SURFACES.snow of christmas-town-mesh.ts) gets the grain and a sheen of
+// the sky. The heaps have round normals in their colors, so the sheen takes a normal that turns
+// toward the sky from the flat face.
 const NEAR_FRAGMENT = /* glsl */ `
+${LAMP_GLSL}
+${GRAIN_GLSL}
 varying vec3 vColor;
 varying vec3 vWorld;
+varying float vSurface;
 void main() {
-  gl_FragColor = vec4(vColor, 1.0);
+  vec3 color = vColor;
+  if (int(vSurface + 0.5) == ${SURFACES.snow}) {
+    vec3 slopes = cross(dFdx(vWorld), dFdy(vWorld));
+    float area = length(slopes);
+    vec3 normal = area > 1e-12 ? slopes / area : vec3(0.0, 1.0, 0.0);
+    vec3 view = normalize(cameraPosition - vWorld);
+    color *= grainShade(vWorld, normal, reliefLight(vWorld));
+    color += uSheen * skySheen(normalize(mix(normal, vec3(0.0, 1.0, 0.0), 0.6)), view);
+  }
+  gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
 }
 `;
@@ -1280,10 +1313,12 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
   const fx = Math.sin(facing);
   const fz = Math.cos(facing);
   // The balls are wide and the head is large, so that the snowman is chunky.
-  addBall(list, bake, [x, y + 0.45 * k, z], 0.55 * k, snow, 0, 3);
-  addBall(list, bake, [x, y + 1.0 * k, z], 0.4 * k, snow, 0, 3);
   const head: Vec3 = [x, y + 1.42 * k, z];
-  addBall(list, bake, head, 0.31 * k, snow, 0, 3);
+  list.withSurface(SURFACES.snow, () => {
+    addBall(list, bake, [x, y + 0.45 * k, z], 0.55 * k, snow, 0, 3);
+    addBall(list, bake, [x, y + 1.0 * k, z], 0.4 * k, snow, 0, 3);
+    addBall(list, bake, head, 0.31 * k, snow, 0, 3);
+  });
   for (const side of [-1, 1]) {
     const ex = head[0] + fx * 0.27 * k + fz * side * 0.11 * k;
     const ez = head[2] + fz * 0.27 * k - fx * side * 0.11 * k;
@@ -1659,7 +1694,9 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   buildingMaterial.uniforms['uCamera'] = { value: new Vector2(0, 100) };
   buildingMaterial.uniforms['uCutaway'] = { value: Math.cos(TOWN.cutaway) };
   buildingMaterial.uniforms['uFloor'] = { value: FLOOR_Y };
-  buildingMaterial.uniforms['uSheen'] = lamps.uniforms.uSheen;
+  buildingMaterial.defines = { LAMPS: lamps.count };
+  Object.assign(buildingMaterial.uniforms, lamps.uniforms);
+  buildingMaterial.uniforms['uGrain'] = { value: snowGrainTexture() };
   const buildingGeometry = buildingList.geometry();
   buildingGeometry.setAttribute('anchor', new BufferAttribute(new Float32Array(anchors), 3));
   const buildings = new Mesh(buildingGeometry, buildingMaterial);
@@ -1672,7 +1709,9 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   // A low heap of snow lies around the foot of each lamp post of the square.
   for (const [k, post] of posts.entries()) {
     const [radius, top] = TOWN.lanterns.heap;
-    addMound(heroList, world, [post.x, FLOOR_Y, post.z], radius, top, 700 + k, TOWN_COLORS.snow);
+    heroList.withSurface(SURFACES.snow, () =>
+      addMound(heroList, world, [post.x, FLOOR_Y, post.z], radius, top, 700 + k, TOWN_COLORS.snow),
+    );
   }
   for (const pine of young) {
     addPine(heroList, world, pine, FLOOR_Y, TOWN_COLORS.pine);
@@ -1684,7 +1723,11 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   }
   const garlandLights: Bulb[] = [];
   shades.push(...addProps(heroList, world, stageSide, garlandLights));
-  const hero = new Mesh(heroList.geometry(), bakedMaterial(NEAR_VERTEX, NEAR_FRAGMENT, false));
+  const heroMaterial = bakedMaterial(NEAR_VERTEX, NEAR_FRAGMENT, false);
+  heroMaterial.defines = { LAMPS: lamps.count };
+  Object.assign(heroMaterial.uniforms, lamps.uniforms);
+  heroMaterial.uniforms['uGrain'] = { value: snowGrainTexture() };
+  const hero = new Mesh(heroList.geometry(), heroMaterial);
 
   const lights = bulbPoints(
     [...fairy, ...lanternGlows(posts), ...garlandLights],
@@ -1765,25 +1808,27 @@ function addProps(list: Triangles, bake: Bake, stageSide: number, bulbs: Bulb[])
     ([x, z]) => Math.abs(x - inner) < 1e-6 && Math.abs(z - half) < 1e-6,
   );
   const sides = outline.map((_, side) => side);
-  addSnowRim(
-    list,
-    bake,
-    outline,
-    snow,
-    sides.filter((side) => side !== stepsSide),
-  );
-  addSnowBanks(
-    list,
-    bake,
-    outline,
-    FLOOR_Y,
-    snow,
-    sides.filter((side) => {
-      const a = outline[side]!;
-      const b = outline[(side + 1) % outline.length]!;
-      return a[1] + b[1] < -half;
-    }),
-  );
+  list.withSurface(SURFACES.snow, () => {
+    addSnowRim(
+      list,
+      bake,
+      outline,
+      snow,
+      sides.filter((side) => side !== stepsSide),
+    );
+    addSnowBanks(
+      list,
+      bake,
+      outline,
+      FLOOR_Y,
+      snow,
+      sides.filter((side) => {
+        const a = outline[side]!;
+        const b = outline[(side + 1) % outline.length]!;
+        return a[1] + b[1] < -half;
+      }),
+    );
+  });
   const cut = (half + inner) / 2;
   shades.push(
     addSteps(list, bake, { at: [cut, FLOOR_Y, cut], turn: -Math.PI / 4 }, -FLOOR_Y, snow),
@@ -1811,7 +1856,9 @@ function addProps(list: Triangles, bake: Bake, stageSide: number, bulbs: Bulb[])
     [-half * 0.62, -half - 1.6, 1.2, 0.36],
   ];
   for (const [k, [x, z, radius, height]] of heaps.entries()) {
-    addMound(list, bake, [x, FLOOR_Y, z], radius, height, 300 + k * 13, snow);
+    list.withSurface(SURFACES.snow, () =>
+      addMound(list, bake, [x, FLOOR_Y, z], radius, height, 300 + k * 13, snow),
+    );
     shades.push(roundShade([x, FLOOR_Y, z], radius * 1.25, 0.3));
   }
 

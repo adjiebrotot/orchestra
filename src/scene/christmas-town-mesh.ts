@@ -45,6 +45,11 @@ export const SURFACES = {
   roof: 5,
   /** Upright planks, such as the leaves of a door or of a shutter. */
   planks: 6,
+  /**
+   * Snow on a heap, a bank, the rim of the stage, or a snowman. The color of the vertex holds
+   * the light alone, and the shader adds the grain of the snow and the sheen of the sky.
+   */
+  snow: 7,
 } as const;
 
 /** A kind of surface of {@link SURFACES}. */

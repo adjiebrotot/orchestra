@@ -1621,8 +1621,10 @@ stay intact.
     and rows of clay tiles under snow with a few small patches of thin snow on the roofs. The rows
     show only a little through the snow, so a roof is a calm white form. Each pattern
     fades to its mean far from the camera, so it does not shimmer. A roof holds the light alone in
-    its colors, as the ground does, and the shader gives the tiles and the snow. The round edges
-    of the snow and the drifts keep their baked color.
+    its colors, as the ground does, and the shader gives the tiles and the snow. The snow of the
+    heaps, the banks, the rim of the stage, and the snowmen has the kind `SURFACES.snow`: the
+    shader of the near parts and of the buildings adds the snow grain and the sky sheen to its
+    baked color (the lamp layer, below).
   - **Land.** The ground is flat under the square, its cottages, and the main street
     (`Land.flats`, `TOWN.square`),
     and soft hills rise around it (`landHeight()`, `LAND.hills`). A hill stays below a fixed
@@ -1751,6 +1753,12 @@ stay intact.
     the height changes the tone of the snow a little. The mipmaps fade the grain to flat snow with
     the distance. The packed snow of a path gets less grain. The lumps are soft and have no
     sparkle: the town must stay calm.
+    The snow of the roofs, the heaps, the banks, the rim of the stage, and the snowmen reads the
+    same texture (`grainShade()`). A face that points up takes the grain on the plane of the
+    floor, and a side face takes it on a plane that stands. The lumps toward the light are light,
+    and the lumps away from it are in a cold shade. The light is the lamp light of a pool, and the
+    moon elsewhere (`reliefLight()`). The normal of a face is flat. The sheen of a round heap
+    thus takes a normal that turns toward the sky, so that the sheen shows no facets.
   - **Tree.** The great tree is of medium size and wide (`TOWN.tree`), so that its star stays
     below the top of the frame of the default view. Snow lies on the branch tips of each tier
     but the top tier (`TOWN.tree.tips`), and three garlands of warm lights wind up the tree in

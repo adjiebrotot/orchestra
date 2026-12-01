@@ -32,12 +32,22 @@ export const GRAIN = {
   slope: [0.12, 0.14],
   /** The change of the tone of the snow with the height of the grain, from the mean. */
   tone: 0.14,
+  /**
+   * The factor of the shade of the grain on a face that is not the ground: the shade is one minus
+   * this factor times the slope of the grain toward the light. It is the factor of the slope of
+   * the ground snow (`GROUND.form`).
+   */
+  form: 2,
+  /** The distances in meters at which the grain starts to fade and at which it is gone. */
+  fade: [45, 90],
 } as const satisfies {
   size: number;
   layers: readonly (readonly [number, number])[];
   tiles: readonly [number, number];
   slope: readonly [number, number];
   tone: number;
+  form: number;
+  fade: readonly [number, number];
 };
 
 /**
@@ -155,5 +165,29 @@ vec3 grainAt(vec2 q) {
   broadSlope = vec2(broadSlope.x * 0.8 + broadSlope.y * 0.6, broadSlope.y * 0.8 - broadSlope.x * 0.6);
   vec2 slope = (fine.rg * 2.0 - 1.0) * ${glslFloat(GRAIN.slope[0])} + broadSlope * ${glslFloat(GRAIN.slope[1])};
   return vec3(slope, (fine.b - 0.5) * 0.6 + (broad.b - 0.5) * 0.4);
+}
+
+// The shade of the grain on a face of snow that is not the ground: a heap, a bank, the rim of
+// the stage, a snowman, or a roof. A face that points up takes the grain on the plane of the
+// floor, and a side face takes it on a plane that stands. The result is the factor of the color:
+// the lumps toward the light are light, and the lumps away from it are in a cold shade.
+vec3 grainShade(vec3 world, vec3 normal, vec3 toLight) {
+  float up = smoothstep(0.35, 0.8, abs(normal.y));
+  vec3 top = grainAt(world.xz);
+  vec3 slope = vec3(top.x, 0.0, top.y);
+  float tone = top.z;
+  if (up < 0.95) {
+    bool alongX = abs(normal.x) > abs(normal.z);
+    vec3 side = alongX ? grainAt(world.zy) : grainAt(world.xy);
+    vec3 sideSlope = alongX ? vec3(0.0, side.y, side.x) : vec3(side.x, side.y, 0.0);
+    slope = mix(sideSlope, slope, up);
+    tone = mix(side.z, tone, up);
+  }
+  float fade = 1.0 - smoothstep(${glslFloat(GRAIN.fade[0])}, ${glslFloat(GRAIN.fade[1])}, length(cameraPosition - world));
+  float form = clamp(1.0 - ${glslFloat(GRAIN.form)} * dot(slope, toLight) * fade, 0.62, 1.45);
+  vec3 shade = vec3(form);
+  shade *= mix(vec3(1.0), vec3(0.8, 0.9, 1.3), clamp(1.6 * (1.0 - form), 0.0, 1.0));
+  shade *= mix(vec3(1.0), vec3(1.08, 1.0, 0.9), clamp(2.0 * (form - 1.0), 0.0, 1.0));
+  return shade * (1.0 + ${glslFloat(GRAIN.tone)} * tone * fade);
 }
 `;

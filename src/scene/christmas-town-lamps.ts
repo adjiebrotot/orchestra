@@ -1,6 +1,7 @@
 import { Vector3, Vector4 } from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
+import { MOON } from './christmas-town-mesh.ts';
 import type { BakeLight } from './christmas-town-mesh.ts';
 import { glslFloat } from './christmas-town-snow.ts';
 
@@ -106,23 +107,30 @@ float lampFalloff(float squared, float reach) {
   return 1.0 / (x * x);
 }
 
-// The light of the lamps at a point: the direction toward them in the plane of the floor,
-// weighted by their light (xy), and the share of the lamps in the light of the point (z). Under a
-// lamp the direction is zero, as the light comes from above and rakes nothing.
-vec3 lampRake(vec3 world) {
+// The light of the lamps at a point: the unit direction toward them, weighted by their light
+// (xyz), and the share of the lamps in the light of the point (w). Under a lamp the horizontal
+// part of the direction is zero, as the light comes from above and rakes nothing.
+vec4 lampLight(vec3 world) {
   if (uLampOn < 0.5) {
-    return vec3(0.0);
+    return vec4(0.0);
   }
-  vec2 rake = vec2(0.0);
+  vec3 rake = vec3(0.0);
   float sum = 0.0;
   for (int i = 0; i < LAMPS; i++) {
     vec3 to = uLamps[i].xyz - world;
     float squared = dot(to, to);
     float weight = dot(uLampColor[i], vec3(0.3, 0.59, 0.11)) * lampFalloff(squared, uLamps[i].w);
-    rake += to.xz * inversesqrt(max(squared, 1e-4)) * weight;
+    rake += to * inversesqrt(max(squared, 1e-4)) * weight;
     sum += weight;
   }
-  return vec3(rake / max(sum, 1e-4), sum / (sum + ${glslFloat(LAMP_LOOK.share)}));
+  return vec4(rake / max(sum, 1e-4), sum / (sum + ${glslFloat(LAMP_LOOK.share)}));
+}
+
+// The direction toward the light that rakes the relief of a place: the lamps in a pool of lamp
+// light, and the moon elsewhere.
+vec3 reliefLight(vec3 world) {
+  vec4 lamps = lampLight(world);
+  return mix(vec3(${MOON.direction.map((v) => glslFloat(v)).join(', ')}), lamps.xyz, lamps.w);
 }
 
 // The streaks of the lamps on a smooth surface: a soft lobe of each lamp, with its falloff.

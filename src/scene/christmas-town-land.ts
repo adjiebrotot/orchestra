@@ -847,8 +847,8 @@ void main() {
   vec2 toLight = normalize(mix(normalize(uMoon.xz), -p / max(length(p), 1e-3), warmth) + 1e-4);
   // In a pool of lamp light, the relief takes its light from the lamps: the direction turns
   // toward them, and it shortens near a lamp, where the light comes from above.
-  vec3 lamps = lampRake(vWorld);
-  toLight = mix(toLight, lamps.xy, lamps.z);
+  vec4 lamps = lampLight(vWorld);
+  toLight = mix(toLight, lamps.xz, lamps.w);
   float form = clamp(1.0 - ${glslFloat(GROUND.form)} * dot(slope, toLight), 0.62, 1.45);
   vec3 light = vColor * form;
   light *= mix(vec3(1.0), vec3(0.8, 0.9, 1.3), clamp(1.6 * (1.0 - form), 0.0, 1.0));
