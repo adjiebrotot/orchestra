@@ -31,7 +31,7 @@ export function isSceneId(value: string): value is SceneId {
 }
 
 /** The atmospheric haze values of a venue (design 4.5). */
-export interface VenueHaze {
+interface VenueHaze {
   /** The linear color of the scattered air light. */
   readonly color: Rgb;
   /** The density of the haze, for each stage side of distance. */
@@ -224,7 +224,7 @@ export const TOWN_LOOK = {
  * from the sand below. The beam of the hall does not show in daylight, and a thin blue haze keeps
  * the sky clear.
  */
-export const ISLAND_LOOK = {
+const ISLAND_LOOK = {
   /**
    * The pale sky behind the sky dome, in sRGB. Only the capture of the environment sees it, so it
    * gives the reflections of the stage a soft, nearly white sky light.
@@ -280,7 +280,7 @@ type DaylightValues = Pick<VenueLook, 'bloomThreshold' | 'far' | 'vignette' | 'f
  * The bloom, the far plane, the vignette, and the floor gloss of the sunny island in daylight
  * (design 4.5).
  */
-export const ISLAND_DAYLIGHT = {
+const ISLAND_DAYLIGHT = {
   /**
    * The linear brightness at which the bloom starts: only the clouds, the foam, and the glints of
    * the sun glow. With the threshold of the hall, the sky and the sand made a milky veil.
@@ -303,7 +303,7 @@ export const ISLAND_DAYLIGHT = {
  * the hills, the forest, and the far cottages around the town. With the far plane of the hall, the
  * parts past it had one depth, and a far cottage showed its back walls through its front.
  */
-export const TOWN_FAR = 220;
+const TOWN_FAR = 220;
 
 /**
  * Gives the values of a venue at night, at call time: the bloom of the concert hall, a far plane

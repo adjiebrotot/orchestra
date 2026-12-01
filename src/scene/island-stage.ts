@@ -83,7 +83,7 @@ export const DECK = {
  * The colors of the deck, in linear values. The wood takes the colors of the pier
  * (`BUILDING_COLORS` of `scene/island-buildings.ts`), so that the deck and the pier are one wood.
  */
-export const DECK_COLORS = {
+const DECK_COLORS = {
   /**
    * The mean color of a board: the middle of the two colors of a plank of the pier. The surface
    * gives each board its own tone between the two.

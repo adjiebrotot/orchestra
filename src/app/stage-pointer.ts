@@ -6,7 +6,7 @@ import { isClick } from './pick.ts';
 import type { PointerPoint, Ray } from './pick.ts';
 
 /** The actions of the pointers on the stage (design 2.3, 2.5). */
-export interface StagePointerActions {
+interface StagePointerActions {
   /**
    * Gets a motion of the view: a drag of more than 4 px, a pinch, or a wheel.
    *

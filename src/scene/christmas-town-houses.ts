@@ -109,7 +109,7 @@ export const HOUSES = {
 } as const;
 
 /** The paints and the materials of the cottages, in linear values. */
-export const HOUSE_COLORS = {
+const HOUSE_COLORS = {
   /** Lime washes: cream, butter, pale ochre, salmon, rose, sage, and a gray blue. */
   plaster: [
     [0.62, 0.54, 0.38],

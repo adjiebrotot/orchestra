@@ -56,7 +56,7 @@ export type Flat = readonly [number, number, number, number];
  * A level place on a hill under a far cottage: its x, its z, its height above the flat ground, and
  * its radius. The land is level in the inner half of the radius.
  */
-export type Pad = readonly [number, number, number, number];
+type Pad = readonly [number, number, number, number];
 
 /** The land of one town: the height of its flat ground, and its flat parts under the buildings. */
 export interface Land {
@@ -88,7 +88,7 @@ function cellNoise(i: number, j: number): number {
  * @param z The second coordinate, in cells.
  * @returns The noise.
  */
-export function landNoise(x: number, z: number): number {
+function landNoise(x: number, z: number): number {
   const i = Math.floor(x);
   const j = Math.floor(z);
   const fx = x - i;
@@ -160,7 +160,7 @@ export function landHeight(land: Land, x: number, z: number): number {
  * @param relief The factor of the slopes: above 1 for a normal that leans more.
  * @returns The normal.
  */
-export function landNormal(land: Land, x: number, z: number, relief = 1): Vec3 {
+function landNormal(land: Land, x: number, z: number, relief = 1): Vec3 {
   if (flatDistance(land, x, z) <= 0) {
     return [0, 1, 0];
   }
@@ -361,7 +361,7 @@ export function groundGeometry(
 }
 
 /** The trodden paths of a town as a texture for the shader of the ground. */
-export interface TroddenMap {
+interface TroddenMap {
   /**
    * The texture: the distance of each texel from the side of the nearest path, in meters, as a
    * half float with no filter. The shader mixes the four texels around a place itself, because

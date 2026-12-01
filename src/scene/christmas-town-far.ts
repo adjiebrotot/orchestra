@@ -35,7 +35,7 @@ interface FarRange {
 }
 
 /** The values of the far land. */
-export const FAR_LAND = {
+const FAR_LAND = {
   /**
    * The ranges, from the farthest to the nearest: far peaks with snow caps over rock, a middle
    * range of lower peaks, and a near ridge with forest and a dust of snow on its tops.

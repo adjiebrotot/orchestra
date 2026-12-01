@@ -98,7 +98,7 @@ export { TOWN_STAGE } from './christmas-town-stage.ts';
  * unless a comment gives parts of the town unit `u`, the stage side with a minimum
  * ({@link townUnit}).
  */
-export const TOWN = {
+const TOWN = {
   /** The smallest town unit, in meters, so that a small stage still stands in a wide square. */
   minUnit: 9,
   /**
@@ -343,7 +343,7 @@ const SNOW_COUNTS: Readonly<Record<QualityTier, number>> = {
 };
 
 /** The colors of the town, in linear values. A light value above 1 goes into the bloom. */
-export const TOWN_COLORS = {
+const TOWN_COLORS = {
   snow: [0.7, 0.72, 0.82],
   pine: [0.018, 0.05, 0.032],
   pineDark: [0.01, 0.03, 0.022],
@@ -371,7 +371,7 @@ const POOLS = {
  * @param stageSide The stage side `S`, in meters.
  * @returns The unit, in meters.
  */
-export function townUnit(stageSide: number): number {
+function townUnit(stageSide: number): number {
   return Math.max(stageSide, TOWN.minUnit);
 }
 

@@ -10,7 +10,7 @@ import { IslandFaces, OCTAHEDRON_AXES, OCTAHEDRON_FACES, SUN_DIRECTION } from '.
  * The sky and the far parts of the sunny island (design 4.5, venues): the dome of the sky, the
  * clouds, the far islands on the horizon, and the gulls.
  */
-export const ISLAND_SKY = {
+const ISLAND_SKY = {
   /**
    * The rows of the clouds: a bank of heaped clouds over the horizon, and larger clouds above it.
    * Each row gives the number of its clouds, the lowest and the highest elevation of a cloud, in

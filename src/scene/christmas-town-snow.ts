@@ -123,7 +123,7 @@ export function smoothStep(a: number, b: number, x: number): number {
  * @param z The z of the place.
  * @returns The distance, in meters: below 0 on the cleared paving.
  */
-export function snowEdge(paving: Paving, x: number, z: number): number {
+function snowEdge(paving: Paving, x: number, z: number): number {
   const [wide, fine] = SNOW.wander;
   return (
     pavingDistance(paving, x, z) +
@@ -140,7 +140,7 @@ export function snowEdge(paving: Paving, x: number, z: number): number {
  * @param z The z of the place.
  * @returns The distance, in meters: below 0 on a path, and infinite with no path.
  */
-export function troddenDistance(paths: readonly Trodden[], x: number, z: number): number {
+function troddenDistance(paths: readonly Trodden[], x: number, z: number): number {
   let distance = Infinity;
   for (const path of paths) {
     const last = Math.max(1, path.points.length - 1);

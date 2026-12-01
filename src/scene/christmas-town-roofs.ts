@@ -41,7 +41,7 @@ export const ROOFS = {
 } as const;
 
 /** The plan of the roof of a cottage, in its own coordinates ({@link ROOFS}). */
-export interface RoofPlan {
+interface RoofPlan {
   /** The frame of the facade of the house. */
   readonly frame: Facade;
   /** True for a ridge at right angles to the facade, and false for a ridge along it. */
@@ -120,7 +120,7 @@ export function roofForm(plan: RoofPlan): RoofForm {
  * @param s The place along the ridge.
  * @returns The point.
  */
-export function roofPoint(form: RoofForm, x: number, v: number, s: number): Vec3 {
+function roofPoint(form: RoofForm, x: number, v: number, s: number): Vec3 {
   const { frame, gableFront } = form.plan;
   return gableFront ? onFacade(frame, x, v, s) : onFacade(frame, s, v, -x);
 }

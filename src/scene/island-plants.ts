@@ -472,7 +472,7 @@ export function addFern(list: IslandFaces, at: Vec3, size: number, seed: number)
  * @param foot The radius of the foot of a petal, as a part of the radius of the flower. The
  *   default gives narrow petals.
  */
-export function addFlower(
+function addFlower(
   list: IslandFaces,
   at: Vec3,
   size: number,

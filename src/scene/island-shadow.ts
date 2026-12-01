@@ -8,7 +8,7 @@ import type { IslandFaces } from './island-mesh.ts';
  * plane, as a texture that the build of the island draws one time. The ground, the sea, and the
  * planks read it, so the shadow of each frond, post, and roof has a clear edge.
  */
-export const ISLAND_SHADOW = {
+const ISLAND_SHADOW = {
   /** The side of the map, in texels. */
   size: 1024,
   /**

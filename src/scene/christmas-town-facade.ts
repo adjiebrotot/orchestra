@@ -1271,7 +1271,7 @@ export function addArchedDoor(
  * @param color The linear color.
  * @param upper True for the upper half only.
  */
-export function addRing(
+function addRing(
   list: Triangles,
   bake: Bake,
   f: Facade,

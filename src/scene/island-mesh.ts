@@ -181,7 +181,7 @@ export const ISLAND_CASTS = {
 } as const;
 
 /** A way of {@link ISLAND_CASTS}. */
-export type IslandCast = (typeof ISLAND_CASTS)[keyof typeof ISLAND_CASTS];
+type IslandCast = (typeof ISLAND_CASTS)[keyof typeof ISLAND_CASTS];
 
 /** The place of a corner on a patterned surface: across and along, as its kind defines them. */
 export type SurfaceUv = readonly [u: number, v: number];

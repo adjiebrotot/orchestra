@@ -50,7 +50,7 @@ export const SEE = {
 } as const;
 
 /** The solid parts of the objects of a venue, in the world axes. */
-export interface SeeParts {
+interface SeeParts {
   /** The number of objects. */
   readonly count: number;
   /** The box around each object: x, y, z of the low corner, and of the high corner. */

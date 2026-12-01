@@ -271,7 +271,7 @@ function duneNoise(x: number, z: number): number {
 }
 
 /** The kind of the ground at a point: its height, its distance inland, and its cover. */
-export interface GroundAt {
+interface GroundAt {
   /** The height, in meters. */
   readonly y: number;
   /** The distance from the shore, in meters: positive on the land. */

@@ -98,7 +98,7 @@ import {
  * The values are in meters, unless a comment gives parts of the island unit `u`
  * (`islandUnit()` of `scene/island-land.ts`).
  */
-export const ISLAND = {
+const ISLAND = {
   /**
    * The size of a cell of the solid parts of an object for the see-through test, in meters. A
    * palm, a hut, a plant, or the lighthouse becomes see-through only where it hides a player

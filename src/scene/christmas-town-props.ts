@@ -13,7 +13,7 @@ import type { Shade } from './christmas-town-shade.ts';
  */
 
 /** The colors of the props, in linear values. */
-export const PROP_COLORS = {
+const PROP_COLORS = {
   wood: [0.2, 0.1, 0.045],
   darkWood: [0.085, 0.04, 0.02],
   fir: [0.02, 0.07, 0.035],
@@ -22,7 +22,7 @@ export const PROP_COLORS = {
 } as const satisfies Record<string, Rgb>;
 
 /** The frame of a prop on the ground: its middle, and its turn about the up axis. */
-export interface PropFrame {
+interface PropFrame {
   /** The middle of the prop on the ground. */
   readonly at: Vec3;
   /** The turn about the up axis, in radians. At 0, the length of the prop goes along z. */
@@ -38,7 +38,7 @@ export interface PropFrame {
  * @param d The distance along the prop from its middle.
  * @returns The point.
  */
-export function onProp(frame: PropFrame, u: number, y: number, d: number): Vec3 {
+function onProp(frame: PropFrame, u: number, y: number, d: number): Vec3 {
   const cos = Math.cos(frame.turn);
   const sin = Math.sin(frame.turn);
   return [frame.at[0] + u * cos - d * sin, frame.at[1] + y, frame.at[2] + u * sin + d * cos];
@@ -59,7 +59,7 @@ const MOUND = { sides: 12, rings: 4 } as const;
  * @param color The linear color of the sides.
  * @param top The linear color of the top, such as snow, or the color of the sides.
  */
-export function addBlock(
+function addBlock(
   list: Triangles,
   bake: Bake,
   frame: PropFrame,
@@ -178,7 +178,7 @@ export function addBush(
 }
 
 /** The garland on the front of the stage: a rope of fir that hangs in swags, with bows and lights. */
-export const GARLAND = {
+const GARLAND = {
   /** The largest length of one swag. */
   swag: 1.5,
   /** The sag of the middle of a swag below its pegs. */
@@ -277,7 +277,7 @@ export function addGarland(
 }
 
 /** The snow that lies against the foot of the skirt of the stage. */
-export const BANKS = {
+const BANKS = {
   /** The largest distance between two cuts of the bank along the outline. */
   step: 0.6,
   /** The least and the largest width of the bank, from the outline out. */
@@ -481,7 +481,7 @@ function addBootPrint(
 }
 
 /** The steps to the stage of the market: the number of steps, and the width and the depth of a step. */
-export const STEPS = { count: 2, width: 1.05, depth: 0.3 } as const;
+const STEPS = { count: 2, width: 1.05, depth: 0.3 } as const;
 
 /**
  * Adds the wooden steps to the stage: blocks of boards that rise from the ground toward the top

@@ -9,7 +9,7 @@ import type { Bake, Triangles } from './christmas-town-mesh.ts';
 /** The forest of the Christmas town (design 4.5, venues): the pines on the hills around the town. */
 
 /** A kind of pine: a slim tall spruce, a wide fir, or a young pine at the edge of a clump. */
-export type PineKind = 'spruce' | 'fir' | 'young';
+type PineKind = 'spruce' | 'fir' | 'young';
 
 /** The form of one kind of pine. */
 interface PineForm {
@@ -107,7 +107,7 @@ export const FOREST = {
 } as const;
 
 /** One pine of the forest. */
-export interface ForestPine {
+interface ForestPine {
   /** The foot of the pine on the land. */
   readonly at: Vec3;
   /** The height of the pine, in meters. */

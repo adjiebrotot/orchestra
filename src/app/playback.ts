@@ -31,7 +31,7 @@ export interface Audio {
 }
 
 /** The parts of the app that {@link Playback} uses. */
-export interface PlaybackHost {
+interface PlaybackHost {
   /**
    * Gives the current piece.
    *

@@ -21,7 +21,7 @@ import { shareLink, shareStatusText } from './share-link.ts';
 import { clockText, spokenTime, wholeSeconds } from './time-text.ts';
 
 /** The parts of the app that {@link LibraryBridge} uses. */
-export interface LibraryStage {
+interface LibraryStage {
   /**
    * Gives the current piece.
    *

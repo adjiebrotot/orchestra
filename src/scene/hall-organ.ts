@@ -36,7 +36,7 @@ export const ORGAN = {
 const PIPE_SIDES = 6;
 
 /** The result of {@link addOrgan}: the places of the uplights at the foot of the flats. */
-export interface OrganLights {
+interface OrganLights {
   /** The centers of the uplights. */
   readonly centers: readonly Vec3[];
   /** The height of the row of uplights. */

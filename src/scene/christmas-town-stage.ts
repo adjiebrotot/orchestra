@@ -12,7 +12,7 @@ import type { StageStyle, StageSurface } from './stage.ts';
  * edge is a frame of posts and a fascia board over a skirt of upright boards, with a dark gap
  * under it. The podium takes the color of the boards. The values are in meters.
  */
-export const TIMBER = {
+const TIMBER = {
   /** The width of a board of the top. The boards run from the left to the right. */
   board: 0.15,
   /** The shortest board of the top, and the length that a row of boards can add to it. */
@@ -56,7 +56,7 @@ export const TIMBER = {
 } as const;
 
 /** The colors of the timber stage, in linear values. */
-export const TIMBER_COLORS = {
+const TIMBER_COLORS = {
   /** A board with the warm orange brown of pine in amber light. */
   honey: [0.36, 0.14, 0.035],
   /** An older board: a darker brown. A gray brown board made the top pale in the amber light. */

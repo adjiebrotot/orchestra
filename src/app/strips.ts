@@ -24,7 +24,7 @@ export function sheetTools(): SheetTools {
 }
 
 /** The parts of the app that {@link Strips} uses. */
-export interface StripHost {
+interface StripHost {
   /** Shows the settings and the toggles of the bar again after a change of a strip. */
   onChange(): void;
   /** Shows the message of a chunk `sheet` that did not load, with "Try again" (design 2.8). */
@@ -34,7 +34,7 @@ export interface StripHost {
 }
 
 /** The frame of the strips: the current piece and the song time that the bar shows. */
-export interface StripFrame {
+interface StripFrame {
   /** The current piece. */
   readonly piece: Piece;
   /** The name of each seat of the piece, for the lanes and the staves (design 2.8, 11.6). */

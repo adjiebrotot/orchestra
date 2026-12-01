@@ -18,7 +18,7 @@ import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-throu
  * shaft is a ribbon that turns to the camera, with a soft edge and a fade along its length. It
  * adds light and writes no depth.
  */
-export const SHAFTS = {
+const SHAFTS = {
   /** The shafts start at every second window, from this bay on, and skip the bays near the back. */
   step: 4,
   /** The angle of the shaft below the horizon, in degrees. */

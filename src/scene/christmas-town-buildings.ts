@@ -319,7 +319,7 @@ function addClock(list: Triangles, bake: Bake, f: Facade, u: number, v: number, 
  * @param width The width of the facade.
  * @returns The number of steps.
  */
-export function stepCount(width: number): number {
+function stepCount(width: number): number {
   return Math.min(5, Math.max(3, Math.round(width / 1.25)));
 }
 
@@ -356,7 +356,7 @@ function steppedBands(w: number, e: number, r: number): Band[] {
  * @param surface The kind of surface of the wall.
  * @returns The bands of the steps, from the bottom to the top.
  */
-export function addSteppedGable(
+function addSteppedGable(
   list: Triangles,
   bake: Bake,
   f: Facade,

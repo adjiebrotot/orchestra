@@ -71,7 +71,7 @@ export function pavingDistance(paving: Paving, x: number, z: number): number {
 }
 
 /** A place beside a street: the point on the floor, and the unit direction toward the street. */
-export interface StreetSide {
+interface StreetSide {
   /** The place: its x and its z. */
   readonly at: FloorPoint;
   /** The unit direction from the place to the middle line of the street: x and z. */
@@ -136,7 +136,7 @@ export function streetPoints(paving: Paving, step: number): Vec3[] {
 }
 
 /** The uniforms of the paving for the shader of the ground ({@link PAVING_GLSL}). */
-export interface PavingUniforms {
+interface PavingUniforms {
   /** The box of the square: its middle, x and z, and its half sizes less the corner radius. */
   readonly uSquare: { readonly value: Vector4 };
   /** The radius of the round corners of the box. */

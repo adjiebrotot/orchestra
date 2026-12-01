@@ -39,7 +39,7 @@ export const LAMP_LOOK = {
 } as const satisfies { share: number; gloss: number; power: number; tilt: number; sheen: Rgb };
 
 /** The uniforms of the lamp layer. The shaders of the town share them. */
-export interface LampUniforms {
+interface LampUniforms {
   /** The place and the reach of each lamp: x, y, z, reach. */
   readonly uLamps: { value: Vector4[] };
   /** The linear color of the light of each lamp. */
@@ -51,7 +51,7 @@ export interface LampUniforms {
 }
 
 /** The lamp layer of one town: its uniforms, and the number of its lights. */
-export interface LampLayer {
+interface LampLayer {
   /** The uniforms, which the shaders of the town share. */
   readonly uniforms: LampUniforms;
   /** The number of lights, which is the define `LAMPS` of the shaders. */
@@ -80,7 +80,7 @@ export function lampUniforms(lights: readonly BakeLight[]): LampLayer {
  * The GLSL of the sheen of the sky on snow. A shader of snow that has no lamp layer, such as the
  * buildings, includes this part alone.
  */
-export const SHEEN_GLSL = /* glsl */ `
+const SHEEN_GLSL = /* glsl */ `
 uniform vec3 uSheen;
 
 // The pale sheen of the sky on snow: it grows toward a flat view angle (Schlick, power 4).

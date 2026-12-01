@@ -441,7 +441,7 @@ export interface StageSurface {
 }
 
 /** The walnut surface of the stage of the concert hall ({@link STAGE_FINISH}, {@link SIDE_GLOW}). */
-export const WALNUT_SURFACE: StageSurface = {
+const WALNUT_SURFACE: StageSurface = {
   name: 'wood',
   roughness: STAGE_FINISH.roughness,
   clearcoat: STAGE_FINISH.clearcoat,

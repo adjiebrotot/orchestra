@@ -131,14 +131,7 @@ export function addBox(
  * @param color The linear base color.
  * @param sides The number of sides. The default is 3.
  */
-export function addBar(
-  list: IslandFaces,
-  a: Vec3,
-  b: Vec3,
-  radius: number,
-  color: Rgb,
-  sides = 3,
-): void {
+function addBar(list: IslandFaces, a: Vec3, b: Vec3, radius: number, color: Rgb, sides = 3): void {
   const d: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
   const l = Math.hypot(d[0], d[1], d[2]) || 1;
   const axis: Vec3 = [d[0] / l, d[1] / l, d[2] / l];
@@ -1478,7 +1471,7 @@ export function addBoardwalk(
 }
 
 /** The steps from the sand to the deck of the stage (`DECK` of `scene/island-stage.ts`). */
-export interface DeckSteps {
+interface DeckSteps {
   /** The width of the steps, in meters. */
   readonly width: number;
   /** The depth of a tread, in meters. */
