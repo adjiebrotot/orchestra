@@ -1,6 +1,7 @@
+import { ISLAND_BUILDINGS } from './island-buildings.ts';
 import { ISLAND_LAND, beachRise } from './island-land.ts';
 import { FROND_LEAFLETS, SUN, SUN_DIRECTION } from './island-mesh.ts';
-import { ISLAND_WOOD_GLSL } from './island-wood.ts';
+import { ISLAND_WOOD, ISLAND_WOOD_GLSL } from './island-wood.ts';
 
 /**
  * The shaders of the sunny island (design 4.5, venues). The colors are linear light before the
@@ -530,8 +531,8 @@ void main() {
 `;
 
 // Each kind of surface draws its pattern (ISLAND_SURFACES of island-mesh.ts). The thatch, the
-// bamboo, the rock, the paint, and the wood draw it in world space: a face has the coordinates p,
-// along the face on the ground and up. A leaf, a trunk, and a plank draw it in their uv. Far from
+// bamboo, the rock, the paint, and the timber draw it in world space: a face has the coordinates p,
+// along the face on the ground and up. A leaf, a trunk, and the top of a plank draw it in their uv. Far from
 // the camera, each pattern fades to its mean, so it does not shimmer. The alpha of a leaf holds its
 // cover, for the alpha to coverage of the multisample target. The back of a leaf lets the light of
 // the sun through, and the back of a sail is darker and a little warmer.
@@ -547,8 +548,12 @@ varying vec3 vColor;
 varying vec3 vWorld;
 varying float vSurface;
 varying vec2 vUv;
-// The share of the light of a face that looks up that stays in a full shadow.
-const vec3 SHADE_UP = (SUN_LIGHT * SUN_DIR.y * SUN_SHADE + SKY_LIGHT) / (SUN_LIGHT * SUN_DIR.y + SKY_LIGHT);
+// The width of a board of a face of planks, and the distance from one joist to the next.
+const float PLANK_WIDTH = ${floatOf(ISLAND_BUILDINGS.pier.plank)};
+const float PLANK_JOIST = ${floatOf(ISLAND_WOOD.joist)};
+// The baked light of a face that looks up, and the share of it that stays in a full shadow.
+const vec3 LIGHT_UP = SUN_LIGHT * SUN_DIR.y + SKY_LIGHT;
+const vec3 SHADE_UP = (SUN_LIGHT * SUN_DIR.y * SUN_SHADE + SKY_LIGHT) / LIGHT_UP;
 void main() {
   int kind = int(vSurface + 0.5);
   vec3 color = vColor;
@@ -599,8 +604,14 @@ void main() {
       float fiber = noise(vec2(vUv.x * 70.0, vUv.y * 2.5));
       color *= mix(1.0, band * (1.0 - 0.4 * scar) * (0.88 + 0.24 * fiber), fade);
     } else if (kind == 7 || kind == 11) {
-      // A plank: the grain along it, and the shadows of the shadow map.
-      color *= plankTone(vUv);
+      // The top of planks: each board of the face is weathered wood with two nails at each joist,
+      // and it takes the shadows of the shadow map. The wood takes the base color, with no light,
+      // as the boards of the deck of the stage.
+      float board = floor(vUv.y);
+      float part = vUv.y - board;
+      float across = (vUv.y - 32.0 * floor(vUv.y / 32.0)) * PLANK_WIDTH;
+      color = weatheredWood(color / LIGHT_UP, vec2(vUv.x, across), min(part, 1.0 - part) * PLANK_WIDTH, hash2(vec2(board, 3.0))) * LIGHT_UP;
+      color = woodNail(color, vec2((fract(vUv.x / PLANK_JOIST) - 0.5) * PLANK_JOIST, (abs(part - 0.5) - 0.3) * PLANK_WIDTH));
       vec4 shadows = shadowsAt(vWorld, uTime);
       float share = (1.0 - shadows.z) * (1.0 - 0.9 * shadows.y);
       if (kind == 11) {
@@ -648,8 +659,9 @@ void main() {
         float streak = noise(vec2(p.x * 7.0, p.y * 0.6)) * 0.6 + noise(vec2(p.x * 23.0, p.y * 1.7)) * 0.4;
         color *= mix(1.0, 0.86 + 0.2 * streak, fade);
       } else if (kind == 10) {
-        // Weathered wood: fibers along the height, and a dark wet foot with algae near the water.
-        color *= postTone(p);
+        // Timber that stands: the grain along the height, and a dark wet foot with algae near the
+        // water.
+        color = weatheredWood(color, p.yx, 1.0, 0.37);
         float wet = 1.0 - smoothstep(uWater + 0.06, uWater + 0.3, vWorld.y);
         color = mix(color, color * vec3(0.38, 0.5, 0.36), wet);
       }

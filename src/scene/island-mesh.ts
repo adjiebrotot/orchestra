@@ -142,15 +142,17 @@ export const ISLAND_SURFACES = {
    */
   trunk: 6,
   /**
-   * The top of a plank of weathered wood, which takes the shadows of the shadow map. Its `uv`
-   * holds the place along the plank and across it, in meters.
+   * The top of one plank or of a floor of planks of weathered wood, which takes the shadows of the
+   * shadow map. Its `uv` holds the place along the planks from their middle, in meters, and the
+   * place across them, in planks, from a start of its own (`addPlankTop()` of
+   * `scene/island-buildings.ts`).
    */
   planks: 7,
   /** Rock: speckles, cracks, and a dark wet band near the water. */
   rock: 8,
   /** Old paint on a wall: faint streaks of rain and grime near the ground. */
   paint: 9,
-  /** Weathered wood of a post, a rail, or a hull: fibers along the height. */
+  /** Weathered timber that stands, such as a post or a rail: the grain along the height. */
   wood: 10,
   /** The top of a plank on the sand: as `planks`, and it takes the shadows of the low parts too. */
   walk: 11,

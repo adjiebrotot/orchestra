@@ -247,35 +247,43 @@ function plankColor(random: () => number): Rgb {
 }
 
 /**
- * Adds the top of a plank: a quad of weathered wood that takes the shadows of the shadow map. The
- * bake gives it the full light of the sun.
+ * Adds the top of a plank, or of a floor of planks: a quad of weathered wood that takes the
+ * shadows of the shadow map. The bake gives it the full light of the sun. A quad wider than one
+ * plank shows planks of the width of a plank of the pier. The `uv` holds the place along the
+ * planks from their middle, in meters, so that the nails of all planks stand in lines. Across the
+ * planks, it holds the number of the plank from a start of its own, which gives each plank its own
+ * grain.
  *
  * @param list The triangles.
  * @param corners The four corners, counterclockwise from above. The first edge runs along the plank.
  * @param color The linear base color.
  * @param surface The kind of surface: `planks` over the water, or `walk` on the sand.
- * @param offset A shift of the grain along the plank, in meters.
+ * @param seed A number from 0 that sets the grain of the planks.
  */
 function addPlankTop(
   list: IslandFaces,
   corners: readonly [Vec3, Vec3, Vec3, Vec3],
   color: Rgb,
   surface: IslandSurface,
-  offset: number,
+  seed: number,
 ): void {
   const [p, q, r, s] = corners;
-  const length = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]);
+  const half = Math.hypot(q[0] - p[0], q[1] - p[1], q[2] - p[2]) / 2;
   const width = Math.hypot(s[0] - p[0], s[1] - p[1], s[2] - p[2]);
+  // The shader takes the start of the planks as a multiple of 32, and the end stays below the
+  // next whole number, so that the last plank keeps its number at its edge.
+  const start = 32 * (Math.floor(seed * 3.5) % 32);
+  const end = start + Math.max(1, Math.round(width / ISLAND_BUILDINGS.pier.plank)) - 1e-3;
   const bake = list.bake;
   const cast = list.cast;
   list.bake = null;
   list.cast = ISLAND_CASTS.none;
   list.withSurface(surface, () =>
     list.quad(p, q, r, s, color, [
-      [offset, offset],
-      [offset + length, offset],
-      [offset + length, offset + width],
-      [offset, offset + width],
+      [-half, start],
+      [half, start],
+      [half, end],
+      [-half, end],
     ]),
   );
   list.bake = bake;

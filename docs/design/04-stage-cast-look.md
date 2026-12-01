@@ -1737,7 +1737,7 @@ stay intact.
   `ISLAND_SKY` of `scene/island-sky.ts`, `SUN` of `scene/island-mesh.ts`, `ISLAND_WATER` of
   `scene/island-shaders.ts`, `ISLAND_SHADOW` of `scene/island-shadow.ts`). The image
   `island-target.webp` is the target of the scene (design 1). The stage is a deck
-  of warm brown wood on the white beach of a tropical island on a clear day. Turquoise shallows go to a
+  of weathered brown wood on the white beach of a tropical island on a clear day. Turquoise shallows go to a
   deep blue sea behind the stage. Coconut palms lean over the beach at the two sides of the
   stage. A pier with rope rails and lanterns leads to huts on stilts in the lagoon at the back
   right. A white house with a red roof and a lighthouse stand on a
@@ -1754,27 +1754,42 @@ stay intact.
     grass along the boardwalk. In front of the stage, the ground rises over a longer distance
     under the boardwalk. Reason: a face of the ground is flat between two rings, and with the
     short rise, the faces stood above the planks.
-  - **Stage.** The orchestra plays on a raised deck on posts in the sand, of the warm brown
-    wood of the pier, as teak. The deck is the stage style of the island
+  - **Wood.** All wood of the island is one timber with no finish, as the boards of a pier
+    that the sun and the salt weathered (`ISLAND_WOOD` of `scene/island-wood.ts`): the deck with
+    its frame and its podium, the steps, the boardwalk, the pier, and the posts. One GLSL draws
+    it on the near parts and on the deck (`weatheredWood()`, `woodNail()`), and the parts take
+    their colors from the same constants (`plank`, `plankLight`, and `post` of
+    `BUILDING_COLORS`, `plankColor()`). Thus the parts are one wood. The sun bleached it to a pale warm gray in patches and on the
+    ridges of the growth rings (`bleach`). The grain is open, with dark furrows between the
+    fibers. A board has its own tone, worn dark edges, thin checks along the grain, and two
+    nails with a stain of rust at each joist. The wood has no gloss and shows no reflection.
+    Reason: boards with an even color, a fine grain, and a reflection of the players looked as
+    lacquer, or as wet wood. Each pattern fades to its mean where a pixel is wider than the
+    pattern across the grain. The top of a plank holds its place along the plank from the
+    middle, and the number of its plank (`addPlankTop()`). Thus the nails of all planks of a
+    walk stand in lines, and a wide floor, such as the floor of a hut, shows planks. A post is
+    timber that stands (`wood` of `ISLAND_SURFACES`).
+  - **Stage.** The orchestra plays on a raised deck on posts in the sand, of the weathered
+    wood of the pier. The deck is the stage style of the island
     (`ISLAND_STAGE`, `DECK`, and `DECK_COLORS` of `scene/island-stage.ts`; materials). The
     outline of the stage is a square with cut corners. A built deck suits this outline, and
     natural rock has no such outline. The surface draws wide boards that run from the left to
     the right, as the planks of the boardwalk. A board has the width of a plank of the pier
     (`plank` of `ISLAND_BUILDINGS.pier`).
     Each board is a plank of the pier: it has its own tone between the two colors of a plank
-    (`plank` and `plankLight` of `BUILDING_COLORS`), the grain of a plank, and a dark gap around
-    it. The pier and the deck draw the grain of a plank and the fibers of a post with one GLSL
-    (`plankTone()` and `postTone()` of `scene/island-wood.ts`), and they take their colors from
-    the same constants. Thus the two are one wood. Each board ends on a
+    (`plank` and `plankLight` of `BUILDING_COLORS`), the weathered wood of a plank, and a dark
+    gap around it. The front edge of a board is worn round and looks at the sun, so it is a
+    little lighter behind the gap (`arris` of `DECK`). Each board ends on a
     joist, and each joist has a row of nail heads. A little blown sand lies on the boards
     near the edge, in the corners, and at the top of the steps. Sand also lies in the gaps of
     the outer boards. The middle stays clean. Each fine pattern fades where it is smaller than a
     pixel. The deck has no mat, because the boards alone fill the top. The edge is the ends of
-    the boards, which stand out over a fascia. Square posts with pointed caps stand at the
-    corners and along the sides (`deckPosts()`). The posts have the color and the fibers of the
+    the boards, which stand out over a fascia. The ends show the end grain, which is darker
+    than the top (`endGrain` of `DECK`). Square posts with pointed caps stand at the
+    corners and along the sides (`deckPosts()`). The posts have the color and the wood of the
     posts of the pier, and they go into the sand. The fascia has a color between the wood of a
     post and of a dark plank. It is a skirt of two boards that goes down to the sand (`fascia`
-    of `DECK`). Reason: an open space under the deck showed a dark band in the low default view.
+    of `DECK`). Near the sand, the wood of the frame is damp and darker (`damp` of `DECK`). Reason: an open space under the deck showed a dark band in the low default view.
     A lantern with warm glass stands on each corner post (`addLantern()`,
     `deckLanternSpots()`), and each riser of the steps has two small lights. The glass has its
     color with no light of the sun, and its value stays low, because a bright value went to
@@ -1791,11 +1806,12 @@ stay intact.
     gloss (`stand` of `DECK`). The floor gloss of the post effects is off on the island
     (`floorGloss` of `ISLAND_DAYLIGHT`). Reason: dry boards show no reflection, and the pale
     reflection of each player in the sun made the deck look wet. The players keep the pool. Each part of the frame has a color of its own,
-    by which the surface knows it. The wood of the podium takes the mean color of the boards. Outside
+    by which the surface knows it. The wood of the podium takes the mean color of the boards, and
+    its top shows boards of the width of a board of the deck. Outside
     the outline, sand lies in a low drift against the posts (`drift` of `ISLAND_LAND`), and it
     stays level in front of the steps. Two steps of planks lead from the boardwalk to the middle
     of the front edge, between two posts (`addDeckSteps()`). The planks of the steps and of the
-    boardwalk have the tones and the grain of the planks of the pier (`plankColor()`), and
+    boardwalk have the tones and the wood of the planks of the pier (`plankColor()`), and
     their sides have the color of its posts. Each plank of the boardwalk is level across the
     walk, so the walk shows straight lines from the low default view. Tufts of beach grass stand at some
     posts of the sides and of the back, and a crab sits on the sand (`addDeckFoot()`).
@@ -1854,8 +1870,8 @@ stay intact.
     alpha into coverage, so a cut edge is smooth. The back of a leaf lets the light through.
   - **Surfaces.** Each vertex of a near part holds a kind of surface (`ISLAND_SURFACES`), and
     the shader draws its pattern. The kinds are thatch, woven bamboo, the rings of a trunk, the
-    grain of a plank, rock, old paint, and weathered wood. Rock and wood are dark and wet near
-    the water. Each pattern fades to its mean far from the camera.
+    top of planks, rock, old paint, and timber that stands (wood). Rock and timber are dark and
+    wet near the water. Each pattern fades to its mean far from the camera.
   - **Openings.** A door or a window of the lighthouse and of its house has a frame that stands
     out of the wall, and a pane between the wall and the front of the frame (`addOpening()`,
     `opening` of `ISLAND_BUILDINGS`). Reason: at the distance of the lighthouse, one step of the

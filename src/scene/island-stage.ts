@@ -16,7 +16,8 @@ import type { StageStyle, StageSurface } from './stage.ts';
 
 /**
  * The stage of the sunny island (design 4.5, venues): a deck on posts in the sand, of the
- * warm brown wood of the pier. The top is wide boards with no finish.
+ * weathered brown wood of the pier. The top is wide boards with no finish: dry and rough, with
+ * no gloss.
  * The edge is the ends of the boards over a skirt of two boards that goes down to the sand, with
  * posts that go into the sand. The podium takes the color of the boards. The values are in meters.
  */
@@ -57,6 +58,15 @@ export const DECK = {
    */
   sand: [0.2, 0.7],
   /**
+   * The part of the light that the front edge of a board adds: the edge is worn round, and it
+   * looks at the sun.
+   */
+  arris: 0.16,
+  /** The factor of the color of the end of a board: the end grain is darker than the top. */
+  endGrain: 0.62,
+  /** The factor of the color of the wood of the frame at the sand, where it is damp. */
+  damp: 0.7,
+  /**
    * The finish of the conductor stand and the score: their roughness, and the factor of the direct
    * gloss of the lights on them. The wood of the deck has no gloss, as the wood of the pier.
    */
@@ -73,8 +83,6 @@ export const DECK_COLORS = {
    * gives each board its own tone between the two.
    */
   board: mix(BUILDING_COLORS.plank, BUILDING_COLORS.plankLight, 0.5),
-  /** The head of a nail. */
-  nail: [0.02, 0.014, 0.01],
   /** The sand that the wind leaves on the boards and at the feet of the posts. */
   sand: [0.5, 0.4, 0.235],
   /**
@@ -291,8 +299,8 @@ function addFrame(builder: MeshBuilder, side: number): void {
 /** The parts of the mesh of the deck: the boards and the frame. */
 const DECK_PARTS: StageParts = { addTop: addBoards, addEdge: addFrame };
 
-// The functions of the surface of the deck. The wood of the island gives the grain of a board and
-// the fibers of a post, as on the pier.
+// The functions of the surface of the deck. The wood of the island gives the weathered wood of a
+// board and of a post, and the nails, as on the pier.
 const DECK_GLSL = /* glsl */ `
 uniform float uIslandTime;
 ${SUN_GLSL}
@@ -344,19 +352,43 @@ float deckSide = min(deckAcross, 1.0 - deckAcross) * ${BOARD};
 float deckGap = max(boardLine(deckSide, ${DECK.gap.toFixed(4)}), boardLine(deckEnd, ${(DECK.gap * 0.6).toFixed(4)}));
 // The fine patterns fade where a pixel is wider than a few millimeters.
 float deckFine = 1.0 - smoothstep(0.004, 0.015, fwidth(deckPlace.y) + fwidth(deckPlace.x));
-// Each board is a plank of the pier (addPier() of scene/island-buildings.ts): its own tone
-// between the two colors of a plank, and the grain of a plank from a start of its own.
+// The place on an upright face: along the face on the ground, and up.
+vec2 deckOut = vec2(-deckNormal.z, deckNormal.x);
+vec2 deckFace = vec2(dot(vStagePosition.xz, deckOut / max(length(deckOut), 1e-3)), vStagePosition.y);
+// The two boards of the fascia: the distance down from the boards of the top, and from the joint.
+float deckDown = ${(-DECK.nosing[0]).toFixed(3)} - vStagePosition.y;
+float deckJoint = deckDown - ${(DECK.fascia / 2).toFixed(3)};
+// The wood of the podium: each face with a strong color. Its top is boards of the width of a
+// board of the deck, and the grain of a side runs along the side.
+float deckPeak = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
+float deckLow = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
+float deckIsWood = step(0.65, (deckPeak - deckLow) / max(deckPeak, 1e-4));
+float deckLevel = step(0.5, deckNormal.y);
+float deckStep = vStagePosition.z / ${BOARD};
+// The weathered wood of the island, with one call for all parts: the surface sets the base
+// color, the place on the grain, the distance from the edge of the board, and the number of the
+// board for the part of the pixel. Each board of the top is a plank of the pier (addPier() of
+// scene/island-buildings.ts), with its own tone between the two colors of a plank. The fascia
+// and a post keep their colors. The grain of a post runs along its height.
 float deckTone = boardHash(deckBoard);
-vec3 deckWood = mix(${PLANK}, ${PLANK_LIGHT}, deckTone) * plankTone(deckPlace + 9.0 * boardHash(deckBoard + 17.0));
-// The edges of a board are a little round, so they are darker at the gap.
-deckWood *= 1.0 - 0.22 * deckFine * (1.0 - smoothstep(0.0, 0.02, deckSide));
-// Two nail heads at each joist, with a faint dark stain around each. At the end of a board, the
-// nails are a little in from the end.
+vec3 deckBase = mix(mix(${PLANK}, ${PLANK_LIGHT}, deckTone), diffuseColor.rgb, deckBeam + deckPost);
+deckBase = mix(deckBase, ${glslVector(DECK_COLORS.board)} * (deckPeak / 0.16), deckPodium);
+vec2 deckGrain = mix(mix(deckPlace, deckFace, deckBeam), deckFace.yx, deckPost);
+deckGrain = mix(deckGrain, mix(deckFace, vStagePosition.xz, deckLevel), deckPodium);
+float deckWorn = mix(mix(min(deckSide, deckEnd), min(abs(deckJoint), deckDown), deckBeam), 1.0, deckPost);
+deckWorn = mix(deckWorn, mix(1.0, (0.5 - abs(fract(deckStep) - 0.5)) * ${BOARD}, deckLevel), deckPodium);
+float deckNumber = mix(mix(boardHash(deckBoard + 17.0), 0.2 + 0.4 * step(0.0, deckJoint), deckBeam), 0.37, deckPost);
+deckNumber = mix(deckNumber, mix(0.83, boardHash(vec2(floor(deckStep), 5.0)), deckLevel), deckPodium);
+vec3 deckTimber = weatheredWood(deckBase, deckGrain, deckWorn, deckNumber);
+vec3 deckWood = deckTimber;
+// The edges of a board are worn round. The front edge looks at the sun, so it is a little lighter
+// behind the gap.
+float deckFront = (1.0 - deckAcross) * ${BOARD};
+deckWood *= 1.0 + ${DECK.arris.toFixed(2)} * deckFine * smoothstep(0.007, 0.011, deckFront) * (1.0 - smoothstep(0.012, 0.024, deckFront));
+// Two nails at each joist. At the end of a board, the nails are a little in from the end.
 float deckJoist = abs(fract(deckPlace.x / ${JOIST} + 0.5) - 0.5) * ${JOIST};
 float deckNailAlong = mix(deckJoist, abs(deckEnd - 0.03), step(deckEnd, ${(DECK.joist / 2).toFixed(3)}));
-float deckNailAt = length(vec2(deckNailAlong, (abs(deckAcross - 0.5) - 0.3) * ${BOARD}));
-deckWood *= 1.0 - 0.2 * deckFine * (1.0 - smoothstep(0.005, 0.026, deckNailAt));
-deckWood = mix(deckWood, ${glslVector(DECK_COLORS.nail)}, 0.85 * boardDot(deckNailAt, 0.0055));
+deckWood = woodNail(deckWood, vec2(deckNailAlong, (abs(deckAcross - 0.5) - 0.3) * ${BOARD}));
 deckWood *= 1.0 - 0.9 * deckGap;
 // The blown sand: a thin layer near the edge and in the corners, more at some places, a little at
 // the top of the steps, and thin lines in the gaps of the outer boards. The middle, where the
@@ -376,29 +408,24 @@ float deckOuter = 1.0 - smoothstep(0.2, ${DECK.sand[1].toFixed(2)}, deckEdge);
 deckSand = max(deckSand, boardLine(deckSide, 0.006) * deckOuter * smoothstep(0.35, 0.6, deckDrift)) * deckTop;
 vec3 deckBoards = mix(deckWood, ${glslVector(DECK_COLORS.sand)} * (0.86 + 0.28 * deckGrains), deckSand);
 
-// The frame. The fascia has the grain of a plank along its length, a dark joint between its two
-// boards, and the shade of the boards at its top. A post has the fibers of a post of the pier along its height, and sand on its foot. The
-// shade under the deck is a little lighter near the sand.
-vec2 deckOut = vec2(-deckNormal.z, deckNormal.x);
-vec2 deckFace = vec2(dot(vStagePosition.xz, deckOut / max(length(deckOut), 1e-3)), vStagePosition.y);
+// The frame. The fascia is two boards of weathered wood with the grain along their length, a dark
+// joint between them, and the shade of the boards of the top at its top. A post is weathered wood
+// with sand on its foot. Near the sand, the wood is damp and
+// darker. The shade under the deck is a little lighter near the sand. The ends of the boards at
+// the edge show their end grain, which is darker than their top.
 float deckRun = deckFace.x;
-float deckDown = ${(-DECK.nosing[0]).toFixed(3)} - vStagePosition.y;
-vec3 deckBeamColor = diffuseColor.rgb * plankTone(deckFace);
-deckBeamColor *= mix(0.45, 1.0, smoothstep(0.0, 0.04, deckDown));
-deckBeamColor *= 1.0 - 0.7 * boardLine(deckDown - ${(DECK.fascia / 2).toFixed(3)}, 0.006);
-vec3 deckPostColor = diffuseColor.rgb * postTone(deckFace);
+float deckDamp = mix(${DECK.damp.toFixed(2)}, 1.0, smoothstep(${FLOOR}, ${FLOOR} + 0.3, vStagePosition.y));
+vec3 deckBeamColor = deckTimber * mix(0.45, 1.0, smoothstep(0.0, 0.04, deckDown)) * deckDamp;
+deckBeamColor *= 1.0 - 0.7 * boardLine(deckJoint, 0.006);
+vec3 deckPostColor = deckTimber * deckDamp;
 float deckFoot = 1.0 - smoothstep(${FLOOR} + 0.05, ${FLOOR} + 0.19, vStagePosition.y + 0.06 * (woodNoise(vec2(deckRun * 26.0, vStagePosition.y * 9.0)) - 0.5));
 deckPostColor = mix(deckPostColor, ${glslVector(DECK_COLORS.sand)}, 0.75 * deckFoot);
 vec3 deckShade = diffuseColor.rgb * (1.0 + 3.0 * (1.0 - smoothstep(${FLOOR}, ${FLOOR} + 0.22, vStagePosition.y)));
-vec3 deckFrameColor = deckNose * deckWood * 0.8 + deckBeam * deckBeamColor + deckPost * deckPostColor + deckUnder * deckShade;
+vec3 deckFrameColor = deckNose * deckWood * ${DECK.endGrain.toFixed(2)} + deckBeam * deckBeamColor + deckPost * deckPostColor + deckUnder * deckShade;
 
-// The podium: its wood takes the color of the boards, and its panels keep their own tones. The
-// conductor stand and the score keep their colors.
-float deckPeak = max(diffuseColor.r, max(diffuseColor.g, diffuseColor.b));
-float deckLow = min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b));
-float deckIsWood = step(0.65, (deckPeak - deckLow) / max(deckPeak, 1e-4));
-vec3 deckStand = ${glslVector(DECK_COLORS.board)} * (deckPeak / 0.16) * plankTone(vec2(vStagePosition.x, vStagePosition.z + vStagePosition.y));
-deckStand = mix(diffuseColor.rgb, deckStand, deckIsWood);
+// The podium: its wood is the weathered wood of the boards, and its panels keep their own tones.
+// The conductor stand and the score keep their colors.
+vec3 deckStand = mix(diffuseColor.rgb, deckTimber, deckIsWood);
 
 diffuseColor.rgb = deckTop * deckBoards + deckFrame * deckFrameColor + deckPodium * deckStand;
 `;
