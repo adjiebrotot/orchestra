@@ -701,9 +701,9 @@ export const GROUND = {
   /** The height of the round top of a cobblestone above its joint. */
   crown: 0.014,
   /** The depth of the sheet of snow past the paving. */
-  sheet: 0.1,
+  sheet: 0.11,
   /** The height of the wide drifts and of the small drifts of the sheet. */
-  drift: [0.08, 0.03],
+  drift: [0.11, 0.035],
   /** The largest depth of the dust of snow on the paving near its edge. */
   dust: 0.045,
   /** The largest depth of the snow in the joints of the bare paving. */
