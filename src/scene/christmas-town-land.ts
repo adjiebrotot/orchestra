@@ -571,8 +571,10 @@ void main() {
   float slope = noise(d + toMoon * 0.15) - noise(d) + 0.2 * (noise(d * 4.1 + toMoon * 0.3) - noise(d * 4.1));
   float drift = clamp(1.0 + 1.5 * slope, 0.9, 1.12);
   vec3 snow = vec3(0.7, 0.72, 0.82) * mix(1.0, drift, cover) * (1.0 + 0.3 * clamp(edge * -1.0, 0.0, 1.0));
-  // A dust of snow stays in the joints, and on the stones near a patch.
-  stones = mix(stones, snow * 0.8, (1.0 - stone) * 0.18 * fine + cover * 0.25);
+  // A dust of snow stays in the joints, and on the stones near a patch. Trodden snow lies on a
+  // street on a hill, where few people walk: bare stones there were a dark streak on the hill.
+  float trodden = 0.45 * smoothstep(0.2, 1.5, vWorld.y - uFloor);
+  stones = mix(stones, snow * 0.8, (1.0 - stone) * 0.18 * fine + cover * 0.25 + trodden);
   stones *= 1.0 - 0.25 * clamp(edge, 0.0, 1.0);
   vec3 color = vColor * mix(stones, snow, cover * cover * (3.0 - 2.0 * cover));
   vec3 grid = vWorld * vec3(14.0, 4.0, 14.0);
