@@ -1521,7 +1521,8 @@ The concert hall (`HALL` of `scene/hall.ts`) is the default venue (`DEFAULT_SCEN
 `scene/venue.ts`) and scales with the stage side. Terraces of seats rise at the foot of the wall
 (`HALL.terrace`), because the default view sees the wall behind the stage only up to about 2.5 m
 above the floor. Two balcony tiers with gilded rails stand above them, and the rails carry lamps all
-around. The lamps above the terraces skip the back (`HALL.wallLamps.backGap`), because lamps there
+around. An organ of five flats of gilded pipes (`ORGAN` of `scene/hall-organ.ts`) stands on the
+wall behind the stage, above the balconies, with an uplight at the foot of each flat. The lamps above the terraces skip the back (`HALL.wallLamps.backGap`), because lamps there
 floated above the orchestra and near the title of the first screen (2.8). Each lamp has a soft glow
 disc.
 

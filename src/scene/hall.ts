@@ -19,6 +19,9 @@ import { rimLightPlace } from '../models/beam.ts';
 import { STAGE_THICKNESS } from '../models/stage.ts';
 import { RIM_LIGHT } from './lights.ts';
 import { smoothstep } from '../math.ts';
+import { TriangleList, addQuad } from './hall-mesh.ts';
+import { ORGAN, addOrgan } from './hall-organ.ts';
+import type { HallMesh } from './hall-mesh.ts';
 import { HALL_KIND, SHELL_FRAGMENT, SHELL_VERTEX } from './hall-shader.ts';
 
 /**
@@ -113,25 +116,6 @@ export const HALL_LIGHT = {
   pool: [1.5, 0.85, 0.4],
 } as const;
 
-/** The geometry of one part of the hall, with no index: three vertices for each triangle. */
-interface HallMesh {
-  /** x, y, z of each vertex, in meters. */
-  readonly positions: Float32Array;
-  /** Linear r, g, b of each vertex. */
-  readonly colors: Float32Array;
-  /** The normal of the face of each vertex. */
-  readonly normals: Float32Array;
-  /** The kind of the face of each vertex ({@link HALL_KIND}). */
-  readonly kinds: Float32Array;
-  /** The height on the face of each vertex, from 0 at the foot to 1 at the top. */
-  readonly locals: Float32Array;
-  /**
-   * The anchor of the part of each vertex on the floor: x and z of the center of its quad or its
-   * lamp. The cutaway keeps or drops each part as a whole.
-   */
-  readonly anchors: Float32Array;
-}
-
 /** One lamp of the hall: its center and the radius of its glow, in meters. */
 interface HallLamp {
   /** The center of the lamp. */
@@ -160,82 +144,6 @@ interface HallData {
  */
 export function hallUnit(stageSide: number): number {
   return Math.max(stageSide, HALL.minUnit);
-}
-
-/** Collects triangles with a color, a kind, and a normal for each vertex. */
-class TriangleList {
-  readonly positions: number[] = [];
-  readonly colors: number[] = [];
-  readonly normals: number[] = [];
-  readonly kinds: number[] = [];
-  readonly locals: number[] = [];
-  readonly anchors: number[] = [];
-
-  /**
-   * Adds a triangle. The corners go counterclockwise, seen from the side that shows.
-   *
-   * @param corners The corners.
-   * @param color The color of the triangle.
-   * @param anchor The anchor of the part on the floor (x, z).
-   * @param kind The kind of the face.
-   * @param locals The height on the face of each corner.
-   */
-  add(
-    corners: readonly [Vec3, Vec3, Vec3],
-    color: Rgb,
-    anchor: readonly [number, number],
-    kind: number,
-    locals: readonly [number, number, number],
-  ): void {
-    const [a, b, c] = corners;
-    const u: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-    const v: Vec3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-    const n: Vec3 = [
-      u[1] * v[2] - u[2] * v[1],
-      u[2] * v[0] - u[0] * v[2],
-      u[0] * v[1] - u[1] * v[0],
-    ];
-    const length = Math.hypot(...n) || 1;
-    for (const [i, p] of corners.entries()) {
-      this.positions.push(p[0], p[1], p[2]);
-      this.colors.push(color[0], color[1], color[2]);
-      this.normals.push(n[0] / length, n[1] / length, n[2] / length);
-      this.kinds.push(kind);
-      this.locals.push(locals[i] ?? 0);
-      this.anchors.push(anchor[0], anchor[1]);
-    }
-  }
-
-  build(): HallMesh {
-    return {
-      positions: new Float32Array(this.positions),
-      colors: new Float32Array(this.colors),
-      normals: new Float32Array(this.normals),
-      kinds: new Float32Array(this.kinds),
-      locals: new Float32Array(this.locals),
-      anchors: new Float32Array(this.anchors),
-    };
-  }
-}
-
-/**
- * Adds a quad: two triangles, corners counterclockwise from the side that shows. The height on
- * the face goes from 0 at the first two corners to 1 at the last two, as in a vertical face that
- * starts at its foot.
- */
-function addQuad(
-  list: TriangleList,
-  corners: readonly [Vec3, Vec3, Vec3, Vec3],
-  color: Rgb,
-  kind: number,
-): void {
-  const [a, b, c, d] = corners;
-  const anchor: [number, number] = [
-    (a[0] + b[0] + c[0] + d[0]) / 4,
-    (a[2] + b[2] + c[2] + d[2]) / 4,
-  ];
-  list.add([a, b, c], color, anchor, kind, [0, 0, 1]);
-  list.add([a, c, d], color, anchor, kind, [0, 1, 1]);
 }
 
 /** The heights of the lamp rows, in meters: the two rails and the wall above the terraces. */
@@ -391,6 +299,19 @@ export function buildHall(stageSide: number): HallData {
       lampList.push({ center, glow: HALL.glow.rail });
       addLamp(lamps, center, HALL.lampSize / 2, lampColor);
     }
+  }
+
+  const organ = addOrgan(
+    shell,
+    unit,
+    (radius, angle, y) => [radius * Math.sin(angle), y, centerZ + radius * Math.cos(angle)],
+    wallRadius,
+    floorY,
+    { wood, gold },
+  );
+  for (const center of organ.centers) {
+    lampList.push({ center, glow: HALL.glow.rail });
+    addLamp(lamps, center, HALL.lampSize / 2, lampColor);
   }
 
   const low = HALL.wallLamps;
@@ -698,6 +619,9 @@ function shellMaterial(unit: number, rows: readonly [number, number, number]): S
       uGlow: { value: new Vector3(light.glow, light.glowReach, light.ambient) },
       uTop: { value: light.top },
       uRows: { value: new Vector3(...rows) },
+      uOrgan: {
+        value: new Vector2(-STAGE_THICKNESS + ORGAN.base * unit, (ORGAN.halfSpan * Math.PI) / 180),
+      },
       uSpans: {
         value: [
           new Vector2(terraceTop - floorY, rail(0) - floorY),

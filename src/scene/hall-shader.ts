@@ -58,6 +58,7 @@ uniform float uWallHeight;
 uniform vec3 uGlow;
 uniform float uTop;
 uniform vec3 uRows;
+uniform vec2 uOrgan;
 uniform vec2 uSpans[3];
 uniform vec3 uWarm;
 uniform vec3 uCool;
@@ -200,12 +201,25 @@ void main() {
     albedo = uWood * 0.7;
     glowAdd = vec3(1.1, 0.6, 0.25) * 0.5 * smoothstep(0.82, 0.92, vLocal) * smoothstep(1.0, 0.94, vLocal);
   } else if (kind == 8) {
-    albedo = uGold;
+    // A pipe: bright metal, a dark mouth, and a facet that catches the light of the stage.
+    vec3 view = normalize(cameraPosition - p);
+    vec3 toStage = normalize(vec3(-p.x, 0.25 * uUnit - p.y, -p.z));
+    float spec = pow(max(dot(n, normalize(view + toStage)), 0.0), 8.0);
+    albedo = uGold * (0.7 + 1.6 * spec);
+    float mouth = smoothstep(0.02, 0.0, abs(vLocal - 0.2) - 0.03);
+    albedo = mix(albedo, uWood * 0.3, mouth);
+    poolScale = 0.0;
   } else {
-    albedo = uWood;
+    albedo = uWood * 0.6;
+    poolScale = 0.0;
   }
 
   vec3 light = roomLight(p, n) + uPoolColor * lampPools(p.y, dx) * poolScale;
+  if (kind >= 8) {
+    // The uplights at the foot of the organ.
+    float organ = step(abs(abs(theta) - 3.14159265), uOrgan.y);
+    light += uPoolColor * 1.6 * organ * exp(-max(p.y - uOrgan.x, 0.0) / (0.14 * uUnit));
+  }
   vec3 color = albedo * light * relief + glowAdd;
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
