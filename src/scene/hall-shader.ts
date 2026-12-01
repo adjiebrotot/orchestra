@@ -6,6 +6,7 @@
  * ambient from above, and a pool of light around each lamp of a row.
  */
 
+import { HASH_GLSL } from './noise-glsl.ts';
 import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-through.ts';
 
 /** The kinds of the faces of the shell. The geometry writes them, and the fragment shader reads them. */
@@ -80,12 +81,7 @@ varying vec3 vNormal;
 varying float vKind;
 varying float vLocal;
 
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
+${HASH_GLSL}
 float sdBox(vec2 p, vec2 b) {
   vec2 d = abs(p) - b;
   return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
@@ -209,7 +205,7 @@ void main() {
       float sy = vLocal - 0.5;
       float d = sdBox(vec2(sx * seat, sy * 0.8), vec2(0.5 * seat - 0.05, 0.4 - 0.05)) - 0.04;
       float body = smoothstep(0.02, -0.01, d);
-      float tone = 0.8 + 0.4 * hash21(vec2(index, floor(vWorld.y * 3.0)));
+      float tone = 0.8 + 0.4 * hash2(vec2(index, floor(vWorld.y * 3.0)));
       float pleat = 0.9 + 0.1 * cos(sx * 40.0);
       vec3 fabric = uFabric * tone * pleat;
       float rim = smoothstep(0.55, 0.9, vLocal);

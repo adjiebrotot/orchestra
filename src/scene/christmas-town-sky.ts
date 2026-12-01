@@ -1,5 +1,7 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 
+import { VALUE_NOISE_GLSL } from './noise-glsl.ts';
+
 /**
  * The sky of the Christmas town (design 4.5, venues): the dome of directions and its shaders,
  * with the stars, the moon, thin clouds, and a faint aurora.
@@ -37,19 +39,7 @@ float hash(vec3 p) {
   return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
 }
 
-float hash2(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-
+${VALUE_NOISE_GLSL}
 // The stars of one grid of directions: a share of its cells holds a star, each with its own
 // brightness, tint, and slow twinkle.
 vec3 stars(vec3 d, float cells, float share, float size) {

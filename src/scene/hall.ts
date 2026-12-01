@@ -24,6 +24,7 @@ import { ORGAN, addOrgan } from './hall-organ.ts';
 import { createShafts, planShafts } from './hall-shafts.ts';
 import type { HallMesh } from './hall-mesh.ts';
 import { HALL_KIND, SHELL_FRAGMENT, SHELL_VERTEX } from './hall-shader.ts';
+import { HASH_GLSL } from './noise-glsl.ts';
 import {
   SEE_FRAGMENT_HEAD,
   SEE_KEY,
@@ -427,18 +428,13 @@ uniform float uBays;
 uniform vec3 uWarm;
 varying vec2 vFloor;
 
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
+${HASH_GLSL}
 void main() {
   vec2 outside = max(abs(vFloor) - uHalfSide, 0.0);
   float d = length(outside) / uReach;
   // The boards of the floor run from the back to the front, with a small change of value.
   vec2 board = vec2(vFloor.x / 0.8, vFloor.y / 3.2);
-  float grain = 0.9 + 0.2 * hash21(floor(board + vec2(0.0, 7.0 * floor(board.x))));
+  float grain = 0.9 + 0.2 * hash2(floor(board + vec2(0.0, 7.0 * floor(board.x))));
   float seam = 1.0 - 0.35 * smoothstep(0.03, 0.0, abs(fract(board.x) - 0.5) - 0.47);
   vec3 color = mix(uFar, uEdge, 1.0 / (1.0 + d * d)) * grain * seam;
   // The polished floor reflects the lamps and the gilded rails of the hall wall as soft streaks.

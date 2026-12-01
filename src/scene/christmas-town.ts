@@ -88,6 +88,7 @@ import {
 } from './christmas-town-streets.ts';
 import type { Paving, Street } from './christmas-town-streets.ts';
 import type { QualityTier } from './quality.ts';
+import { VALUE_NOISE_GLSL } from './noise-glsl.ts';
 
 export { TOWN_STAGE } from './christmas-town-stage.ts';
 
@@ -865,19 +866,7 @@ varying vec3 vWorld;
 varying float vSurface;
 varying vec2 vAnchor;
 
-float hash2(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
-float noise(vec2 p) {
-  vec2 i = floor(p);
-  vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), f.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), f.x), f.y);
-}
-
+${VALUE_NOISE_GLSL}
 // A bond of blocks: rows of the height size.y, each row moved by half a block. The result holds
 // the distance to the nearest joint in meters, the cell of the block, and the height in the row.
 vec4 bond(vec2 p, vec2 size) {
