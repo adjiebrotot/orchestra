@@ -132,7 +132,7 @@ export const TOWN_GLOW = {
   bloomThreshold: 1.6,
   bloomStrength: 0.34,
   bloomDiffusion: 0.0055,
-  shadowTint: [0.004, 0.014, 0.04],
+  shadowTint: [0.002, 0.008, 0.024],
 } as const satisfies VenueGlow;
 
 /** The shadow tint of a venue with no glow of its own: none. */

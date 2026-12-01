@@ -23,12 +23,12 @@ export const LAMP_LOOK = {
    * The factor of the streaks of the lamps on damp stones. The streaks have no extra light of
    * their own: the light of each lamp, with its falloff, times this factor.
    */
-  gloss: 1.3,
+  gloss: 0.7,
   /**
    * The power of the lobe of a streak. A low power gives a wide, soft streak, so that the
    * cobbles do not sparkle.
    */
-  power: 10,
+  power: 14,
   /** The tilt of the normal of the stones and of the snow, as a factor of the slope of the height. */
   tilt: 1,
   /**
