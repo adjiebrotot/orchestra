@@ -1534,7 +1534,10 @@ disc. A camera outside the ring sees the inside of the hall: the faces of the wa
 the risers point into the hall, so the near side is culled. A lamp hangs on its rail, so it
 fades out when the camera is outside the ring on its side. Each bay (`hallBay()`) is one see-through
 object, made of the seats, the treads, the balconies, and the organ of the bay. The wall takes no
-part. A near bay becomes see-through only where its terraces or balconies hide a player.
+part. A bay fades out fully (`HALL.seeOpacity`) where its terraces or balconies hide a player,
+because a ghost of the dark seats showed as dark blocks over the reflections of the floor. A bay
+between the camera and the hall also fades out over two meters when the camera is outside its wall
+plane, as the culled faces of the wall, so the near seats never show as dark shapes over the floor.
 
 The shell has plain flat faces with a kind. Its shader (`scene/hall-shader.ts`) draws the pilasters,
 the panels, the gilded frames, the seats, and the step lights of the aisles from the world position.

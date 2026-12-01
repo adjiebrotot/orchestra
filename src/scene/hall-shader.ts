@@ -22,11 +22,17 @@ export const HALL_KIND = {
   organCase: 9,
 } as const;
 
-/** The vertex shader of the shell, with the opacity of its bay ({@link SEE_VERTEX_HEAD}). */
+/**
+ * The vertex shader of the shell, with the opacity of its bay ({@link SEE_VERTEX_HEAD}). The bays
+ * between a camera outside the ring and the hall fade out.
+ */
 export const SHELL_VERTEX = /* glsl */ `
 ${SEE_VERTEX_HEAD}
+attribute vec2 anchor;
 attribute float kind;
 attribute float local;
+uniform vec2 uCenter;
+uniform float uWallRadius;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -38,6 +44,9 @@ void main() {
   vLocal = local;
   vNormal = normal;
   ${SEE_VERTEX_BODY}
+  // A camera outside the wall plane of a bay sees the outside of the hall, so the seats and the
+  // balconies of the bay fade out over two meters, as the culled faces of the wall.
+  vSee *= 1.0 - smoothstep(-2.0, 0.0, dot(cameraPosition.xz - uCenter, normalize(anchor - uCenter)) - uWallRadius);
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
   gl_Position = projectionMatrix * viewMatrix * world;

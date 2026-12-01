@@ -303,6 +303,7 @@ export class SeeThrough {
   /** The uniform of the shaders of the venue: the texture. */
   readonly uniform: { value: DataTexture };
   readonly #parts: SeeParts;
+  readonly #ghostRange: readonly [number, number];
   readonly #opacity: Float32Array;
   /** The time of the last frame in which each object hid a player. */
   readonly #lastHit: Float64Array;
@@ -315,9 +316,12 @@ export class SeeThrough {
 
   /**
    * @param parts The solid parts of the objects.
+   * @param ghost The least and the largest opacity of an object that hides a player, as
+   *   {@link SEE}.opacity.
    */
-  constructor(parts: SeeParts) {
+  constructor(parts: SeeParts, ghost: readonly [number, number] = SEE.opacity) {
     this.#parts = parts;
+    this.#ghostRange = ghost;
     const width = Math.max(1, parts.count);
     this.#opacity = new Float32Array(width).fill(1);
     this.#lastHit = new Float64Array(width).fill(-Infinity);
@@ -419,7 +423,7 @@ export class SeeThrough {
     }
     const [near, far] = SEE.reach;
     const share = Math.min(1, Math.max(0, (Math.sqrt(sum) - near) / (far - near)));
-    const [least, most] = SEE.opacity;
+    const [least, most] = this.#ghostRange;
     return least + (most - least) * share * share * (3 - 2 * share);
   }
 

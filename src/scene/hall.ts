@@ -95,6 +95,12 @@ export const HALL = {
    * hides a player ({@link SeeThrough}).
    */
   seeCell: 0.5,
+  /**
+   * The least and the largest opacity of a bay that hides a player. A ghost of the dark seats and
+   * balconies showed as blocks over the reflections of the polished floor, so the bay fades out
+   * fully.
+   */
+  seeOpacity: [0, 0],
 } as const;
 
 /** The colors of the hall, as sRGB (design 4.5, scene colors). */
@@ -654,6 +660,8 @@ function shellMaterial(
     vertexColors: true,
     uniforms: {
       uSee,
+      uCenter: { value: new Vector2(0, HALL.centerZ * unit) },
+      uWallRadius: { value: HALL.wallRadius * unit * Math.cos(Math.PI / HALL.segments) },
       uRing: { value: new Vector2(0, HALL.centerZ * unit) },
       uUnit: { value: unit },
       uFloorY: { value: floorY },
@@ -769,6 +777,7 @@ export function createHall(stageSide: number): Group {
       HALL.seeCell,
       (corner) => data.shell.kinds[corner] !== HALL_KIND.wall,
     ),
+    HALL.seeOpacity,
   );
   const shell = new Mesh(
     hallGeometry(data.shell, shellBays),
