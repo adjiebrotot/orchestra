@@ -1518,10 +1518,18 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
 **Hall and venues**
 
 The concert hall (`HALL` of `scene/hall.ts`) is the default venue (`DEFAULT_SCENE` of
-`scene/venue.ts`) and scales with the stage side. The balcony rails carry lamps all around. The low
-wall lamps skip the back (`HALL.wallLamps.backGap`), because lamps there floated above the
-orchestra and near the title of the first screen (2.8). Each lamp has a soft glow disc. The shell
-and the floor hold a baked light, because lights cost GPU time on large surfaces.
+`scene/venue.ts`) and scales with the stage side. Terraces of seats rise at the foot of the wall
+(`HALL.terrace`), because the default view sees the wall behind the stage only up to about 2.5 m
+above the floor. Two balcony tiers with gilded rails stand above them, and the rails carry lamps all
+around. The lamps above the terraces skip the back (`HALL.wallLamps.backGap`), because lamps there
+floated above the orchestra and near the title of the first screen (2.8). Each lamp has a soft glow
+disc.
+
+The shell has plain flat faces with a kind. Its shader (`scene/hall-shader.ts`) draws the pilasters,
+the panels, the gilded frames, the seats, and the step lights of the aisles from the world position.
+It also calculates the light of each pixel: the glow of the stage, a cool ambient from above
+(`HALL_LIGHT`), and a pool of light around each lamp of the three rows. The floor holds a baked
+light, because lights cost GPU time on large surfaces.
 
 `SCENE_IDS` of `scene/venue.ts` names the three venues: `hall`, `christmas-town`, and
 `sunny-island`. `venueLookOf()` gives each venue its lights, beam scale, atmospheric haze, clear

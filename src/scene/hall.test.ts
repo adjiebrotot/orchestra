@@ -9,7 +9,6 @@ import {
   buildHall,
   createHall,
   hallCutaway,
-  hallLight,
   hallUnit,
   setHallCamera,
 } from './hall.ts';
@@ -60,52 +59,34 @@ describe('buildHall (design 4.5, hall)', () => {
     }
   });
 
-  it('keeps the hall away from the stage corners', () => {
-    const corner = (side / 2) * Math.SQRT2;
+  it('keeps the hall away from the stage outline', () => {
     for (let v = 0; v < hall.shell.positions.length / 3; v++) {
-      const x = hall.shell.positions[v * 3] ?? 0;
-      const z = hall.shell.positions[v * 3 + 2] ?? 0;
-      expect(Math.hypot(x, z)).toBeGreaterThan(corner + 2);
+      const x = Math.abs(hall.shell.positions[v * 3] ?? 0);
+      const z = Math.abs(hall.shell.positions[v * 3 + 2] ?? 0);
+      // The distance outside the octagon of the stage, with its cut corners.
+      const outside = Math.max(x - side / 2, z - side / 2, (x + z - 0.9 * side) / Math.SQRT2);
+      expect(outside).toBeGreaterThan(1.2);
     }
   });
 
-  it('puts the lamps on the rails of the two tiers and low on the wall, evenly apart', () => {
+  it('puts a lamp in each bay on the rails of the two tiers and above the terraces', () => {
     const centers = hall.lampList.map((lamp) => lamp.center);
     const heights = [...new Set(centers.map((c) => Math.round(c[1] * 100)))];
     expect(heights).toHaveLength(HALL.tiers.length + 1);
-    // The smallest arc between two lamps of a row.
-    const spacing = (height: number): number => {
-      const row = centers.filter((c) => Math.round(c[1] * 100) === height);
-      const radius = Math.hypot(row[0]?.[0] ?? 0, (row[0]?.[2] ?? 0) - centerZ);
-      const angles = row.map((c) => Math.atan2(c[0], c[2] - centerZ)).toSorted((a, b) => a - b);
-      const steps = angles.slice(1).map((angle, i) => angle - (angles[i] ?? 0));
-      return radius * Math.min(...steps);
-    };
-    const [low, ...rails] = heights.toSorted((a, b) => a - b);
-    expect(spacing(low ?? 0)).toBeCloseTo(HALL.wallLamps.spacing, 0);
-    for (const rail of rails) {
-      expect(spacing(rail)).toBeCloseTo(HALL.lampSpacing, 0);
-    }
-    // The low lamps stand below the lower balcony, so the default view sees them at the sides.
-    expect((low ?? 0) / 100).toBeLessThan(-STAGE_THICKNESS + (HALL.tiers[0]?.height ?? 0) * unit);
     const glows = new Set(hall.lampList.map((lamp) => lamp.glow));
     expect([...glows].toSorted((a, b) => a - b)).toEqual([HALL.glow.rail, HALL.glow.wall]);
+    for (const row of hall.rows) {
+      expect(centers.filter((c) => Math.abs(c[1] - row) < 1e-6).length).toBeGreaterThan(0);
+    }
   });
 
-  it('keeps the low lamps off the wall behind the stage, and at the sides', () => {
-    const lowY = -STAGE_THICKNESS + HALL.wallLamps.height * unit;
-    // The angle of each low lamp from the back of the hall (-z), seen from the ring center.
+  it('keeps the wall lamps off the wall behind the stage, and at the sides', () => {
+    const lowY = hall.rows[0];
+    // The angle of each wall lamp from the back of the hall (-z), seen from the ring center.
     const fromBack = hall.lampList
       .filter((lamp) => Math.abs(lamp.center[1] - lowY) < 1e-6)
       .map((lamp) => Math.PI - Math.abs(Math.atan2(lamp.center[0], lamp.center[2] - centerZ)));
-    // The low lamps 13 m behind the stage floated above the orchestra in the default view. The
-    // lamps 42° and 54° from the back stood behind the composer line and the play button of the
-    // first screen in the view of orchestra-latest.png.
     expect(Math.min(...fromBack)).toBeGreaterThanOrEqual(HALL.wallLamps.backGap);
-    expect(Math.min(...fromBack)).toBeGreaterThan((55 * Math.PI) / 180);
-    // The row goes on at the sides: the lamps of the default view at the edges of the image.
-    const step = HALL.wallLamps.spacing / (HALL.wallRadius * unit - HALL.wallLamps.size);
-    expect(fromBack.filter((angle) => angle < HALL.wallLamps.backGap + step)).toHaveLength(2);
   });
 
   it('gives each lamp a glow that faces the camera and writes no depth', () => {
@@ -158,28 +139,11 @@ describe('buildHall (design 4.5, hall)', () => {
     expect(Math.min(...hall.lamps.colors)).toBeGreaterThan(1);
   });
 
-  it('keeps the shell dark: no baked color above 0.2', () => {
-    expect(Math.max(...hall.shell.colors)).toBeLessThan(0.2);
-  });
-});
-
-describe('hallLight', () => {
-  const unit = 11.19;
-  const facing: Vec3 = [0, 0, 1];
-
-  it('is brighter near the stage, and darker high on the walls', () => {
-    expect(hallLight([0, 0, -8], facing, unit)).toBeGreaterThan(
-      hallLight([0, 0, -16], facing, unit),
-    );
-    expect(hallLight([0, 0, -16], facing, unit)).toBeGreaterThan(
-      hallLight([0, 14, -16], facing, unit),
-    );
-  });
-
-  it('gives a face that turns away from the stage less light', () => {
-    expect(hallLight([0, 0, -16], [0, 0, -1], unit)).toBeLessThan(
-      hallLight([0, 0, -16], facing, unit),
-    );
+  it('gives each vertex of the shell a normal, a kind, and a height on the face', () => {
+    const count = hall.shell.positions.length / 3;
+    expect(hall.shell.normals).toHaveLength(count * 3);
+    expect(hall.shell.kinds).toHaveLength(count);
+    expect(hall.shell.locals).toHaveLength(count);
   });
 });
 
