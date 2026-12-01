@@ -121,11 +121,18 @@ const ISLAND = {
 } as const;
 
 /**
+ * The render order of the parts at the far plane (the sky, the clouds, the far hills). They draw
+ * after the opaque parts, with the depth test and no depth write, so they shade only the pixels
+ * that no part covers. They still draw before the blended parts.
+ */
+const FAR_ORDER = 1000;
+
+/**
  * Makes a material of baked colors for one part of the island.
  *
  * @param vertex The vertex shader.
  * @param fragment The fragment shader.
- * @param far True for a part at the far plane, with no depth test and no depth write.
+ * @param far True for a part at the far plane, with no depth write ({@link FAR_ORDER}).
  * @param colors True for a geometry with a color for each vertex.
  * @returns The material.
  */
@@ -142,7 +149,6 @@ function islandMaterial(
     uniforms: { uTime: { value: 0 } },
   });
   if (far) {
-    material.depthTest = false;
     material.depthWrite = false;
   }
   // A depth pass keeps this material, so that the waves, the sway, and the opacity match.
@@ -156,7 +162,7 @@ function islandMaterial(
  * @param geometry The geometry.
  * @param material The material.
  * @param name The name.
- * @param order The order of the draw: the far parts first.
+ * @param order The order of the draw: the far parts after the opaque parts ({@link FAR_ORDER}).
  * @returns The mesh.
  */
 function part(
@@ -330,7 +336,7 @@ export function createSunnyIsland(stageSide: number): Group {
   skyMaterial.uniforms['uDrift'] = { value: 0 };
   // The camera sees the dome from inside.
   skyMaterial.side = BackSide;
-  const sky = part(skyGeometry(), skyMaterial, 'sky', -30);
+  const sky = part(skyGeometry(), skyMaterial, 'sky', FAR_ORDER);
   sky.frustumCulled = false;
   // The capture of the environment sees the pale clear color of the venue in place of the deep
   // blue sky, because the blue reflection turned the warm floor of the stage lilac.
@@ -340,7 +346,7 @@ export function createSunnyIsland(stageSide: number): Group {
   cloudMaterial.uniforms['uHaze'] = { value: 0.5 };
   cloudMaterial.uniforms['uDetail'] = { value: 0 };
   cloudMaterial.uniforms['uMist'] = { value: 0.012 };
-  const clouds = part(cloudGeometry(), cloudMaterial, 'clouds', -25);
+  const clouds = part(cloudGeometry(), cloudMaterial, 'clouds', FAR_ORDER + 1);
   clouds.frustumCulled = false;
   clouds.userData['captureHidden'] = true;
   const farMaterial = islandMaterial(FAR_VERTEX, FAR_FRAGMENT, true);
@@ -349,7 +355,7 @@ export function createSunnyIsland(stageSide: number): Group {
   farMaterial.uniforms['uDetail'] = { value: 1 };
   farMaterial.uniforms['uPeaks'] = { value: farPeaks() };
   farMaterial.uniforms['uMist'] = { value: 0.009 };
-  const farIslands = part(farIslandGeometry(), farMaterial, 'far-islands', -22);
+  const farIslands = part(farIslandGeometry(), farMaterial, 'far-islands', FAR_ORDER + 2);
   farIslands.frustumCulled = false;
   farIslands.userData['captureHidden'] = true;
 
