@@ -32,7 +32,7 @@ export const ISLAND_SKY = {
   /** The small far islet: its turn toward the left (negative: the right), its distance, its radius, and its height. */
   islet: { turn: -0.36, distance: 720, radius: 80, height: 12 },
   /** The gulls: their number, and the lowest and the highest height of their flight. */
-  gulls: { count: 7, height: [7, 14] },
+  gulls: { count: 12, height: [4.5, 14] },
 } as const;
 
 /** The colors of the far parts, in linear values. */
