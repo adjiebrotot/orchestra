@@ -5,7 +5,6 @@ import {
   Group,
   Mesh,
   ShaderMaterial,
-  Vector2,
   Vector3,
   Vector4,
 } from 'three';
@@ -79,6 +78,7 @@ import {
   SKY_FRAGMENT,
 } from './island-shaders.ts';
 import { bakeShadowMap } from './island-shadow.ts';
+import { SEE_KEY, SeeThrough, seeParts } from './see-through.ts';
 import { DECK, DECK_SHADOW, deckLanternSpots } from './island-stage.ts';
 export { ISLAND_STAGE } from './island-stage.ts';
 import type { ShadowFrame } from './island-shadow.ts';
@@ -100,11 +100,11 @@ import {
  */
 export const ISLAND = {
   /**
-   * The cutaway: a camera farther from the stage than a tall part sees no such part within this
-   * angle of its own direction from the stage middle, so that no palm stands in front of the
-   * orchestra.
+   * The size of a cell of the solid parts of an object for the see-through test, in meters. A
+   * palm, a hut, a plant, or the lighthouse becomes see-through only where it hides a player
+   * ({@link SeeThrough}).
    */
-  cutaway: (38 * Math.PI) / 180,
+  seeCell: 0.5,
   /** The turn of the clouds about the vertical axis, in radians each second. */
   cloudDrift: 0.0025,
   /** The palms near the stage: their lowest and their highest height. */
@@ -145,7 +145,7 @@ function islandMaterial(
     material.depthTest = false;
     material.depthWrite = false;
   }
-  // A depth pass keeps this material, so that the waves, the sway, and the cutaway match.
+  // A depth pass keeps this material, so that the waves, the sway, and the opacity match.
   material.allowOverride = false;
   return material;
 }
@@ -430,7 +430,9 @@ export function createSunnyIsland(stageSide: number): Group {
   const reef = { uReef: { value: ISLAND_WATER.reef.distance * unit } };
   Object.assign(seaMaterial.uniforms, shadows, shore, reef);
   const sea = part(seaGeometry(plan), seaMaterial, 'sea', -16);
-  const nearMesh = part(near.geometry(), nearMaterial(shadows), 'island-parts', -10);
+  // A palm, a hut, a plant, or the lighthouse is solid until it hides a player.
+  const see = new SeeThrough(seeParts(near.positions, near.sees, near.seeCount, ISLAND.seeCell));
+  const nearMesh = part(near.geometry(), nearMaterial(shadows, see.uniform), 'island-parts', -10);
 
   const gullMaterial = islandMaterial(GULL_VERTEX, FLAT_FRAGMENT);
   gullMaterial.side = DoubleSide;
@@ -438,7 +440,9 @@ export function createSunnyIsland(stageSide: number): Group {
   gulls.frustumCulled = false;
   gulls.userData['captureHidden'] = true;
 
-  return new Group().add(sky, clouds, ground, sea, farIslands, boatMesh, nearMesh, gulls);
+  const island = new Group().add(sky, clouds, ground, sea, farIslands, boatMesh, nearMesh, gulls);
+  island.userData[SEE_KEY] = see;
+  return island;
 }
 
 /** The uniforms of the shadow map and of the height of the water, which three materials share. */
@@ -515,20 +519,20 @@ function stageFaces(plan: IslandPlan): IslandFaces {
 }
 
 /**
- * Makes the material of the near parts: the sway of the wind, the cutaway, the patterns of the
- * surfaces, and the leaves that the shader cuts from their strips.
+ * Makes the material of the near parts: the sway of the wind, the opacity of the see-through
+ * objects, the patterns of the surfaces, and the leaves that the shader cuts from their strips.
  *
  * @param shadows The uniforms of the shadow map.
+ * @param uSee The uniform of the opacities of the see-through objects.
  * @returns The material.
  */
-function nearMaterial(shadows: ShadowUniforms): ShaderMaterial {
+function nearMaterial(shadows: ShadowUniforms, uSee: { value: DataTexture }): ShaderMaterial {
   const material = islandMaterial(NEAR_VERTEX, NEAR_FRAGMENT);
   material.side = DoubleSide;
   // The multisample target turns the alpha of a leaf into its cover, so the cut edge is smooth.
   material.alphaToCoverage = true;
   Object.assign(material.uniforms, shadows);
-  material.uniforms['uCamera'] = { value: new Vector2(0, 100) };
-  material.uniforms['uCutaway'] = { value: Math.cos(ISLAND.cutaway) };
+  material.uniforms['uSee'] = uSee;
   return material;
 }
 
@@ -827,15 +831,14 @@ function addDeckLanterns(list: IslandFaces, plan: IslandPlan): void {
 }
 
 /**
- * Sets the time and the camera of a frame of the island: the waves, the sway of the palms, the
- * drift of the clouds, the boats, the gulls, the cutaway of the tall parts, and the shadows of the
- * leaves on the deck of the stage.
+ * Sets the time of a frame of the island: the waves, the sway of the palms, the drift of the
+ * clouds, the boats, the gulls, and the shadows of the leaves on the deck of the stage. The
+ * opacity of the see-through objects follows the camera in {@link SeeThrough}.
  *
  * @param island The group of {@link createSunnyIsland}.
- * @param camera The camera position.
  * @param timeSec The effect time, in seconds.
  */
-export function setSunnyIslandFrame(island: Group, camera: Vector3, timeSec: number): void {
+export function setSunnyIslandFrame(island: Group, timeSec: number): void {
   DECK_SHADOW.uIslandTime.value = timeSec;
   for (const child of island.children) {
     if (!(child instanceof Mesh)) {
@@ -848,10 +851,6 @@ export function setSunnyIslandFrame(island: Group, camera: Vector3, timeSec: num
     const uniforms = material.uniforms;
     if (uniforms['uTime']) {
       uniforms['uTime'].value = timeSec;
-    }
-    const place = uniforms['uCamera']?.value;
-    if (place instanceof Vector2) {
-      place.set(camera.x, camera.z);
     }
   }
 }

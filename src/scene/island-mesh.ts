@@ -3,10 +3,11 @@ import { BufferAttribute, BufferGeometry } from 'three';
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { normalOf } from './christmas-town-mesh.ts';
+import { NO_SEE } from './see-through.ts';
 
 /**
  * The mesh helpers of the sunny island (design 4.5, venues): flat triangles with the baked light of
- * the sun and the sky in their vertex colors, the sway of the wind, the anchor of the cutaway, the
+ * the sun and the sky in their vertex colors, the sway of the wind, the id of the see-through object, the
  * kinds of surface with the outlines of the leaves, and the shadow kinds of the shadow map.
  */
 
@@ -106,12 +107,13 @@ export function islandLightAt(bake: IslandBake | null, p: Vec3, n: Vec3): Rgb {
 }
 
 /**
- * The anchor of the cutaway of a part: the middle of its footprint on the ground (x, z) and its
- * radius. A negative radius keeps the part in each view.
+ * The anchor of a part that can be see-through: the middle of its footprint on the ground (x, z)
+ * and its radius. Each anchor is one object (`SeeThrough`): all the triangles that share it
+ * fade together. A negative radius keeps the part solid in each view.
  */
 export type Anchor = readonly [x: number, z: number, radius: number];
 
-/** The anchor of a part that stays in each view, such as a low plant. */
+/** The anchor of a part that stays solid in each view, such as a low plant. */
 export const NO_CUT: Anchor = [0, 0, -1];
 
 /**
@@ -304,8 +306,8 @@ export class IslandFaces {
   readonly colors: number[] = [];
   /** The sway of each corner in the wind: its weight and its phase. */
   readonly sways: number[] = [];
-  /** The anchor of the cutaway of each corner. */
-  readonly anchors: number[] = [];
+  /** The id of the see-through object of each corner, or {@link NO_SEE}. */
+  readonly sees: number[] = [];
   /** The kind of surface of each corner ({@link ISLAND_SURFACES}). */
   readonly surfaces: number[] = [];
   /** The place of each corner on its patterned surface. */
@@ -318,6 +320,11 @@ export class IslandFaces {
   surface: IslandSurface = ISLAND_SURFACES.plain;
   /** The anchor of the next triangles. */
   anchor: Anchor = NO_CUT;
+  /** The number of see-through objects: one for each anchor with a radius. */
+  seeCount = 0;
+  readonly #seeIds = new Map<string, number>();
+  #seeAnchor: Anchor | null = null;
+  #seeId: number = NO_SEE;
   /** The phase of the sway of the next triangles. */
   phase = 0;
   /** The casters of the shadows of the next lit triangles, or `null` for no shadow. */
@@ -346,10 +353,36 @@ export class IslandFaces {
     for (const [k, color] of colors.entries()) {
       this.colors.push(...color);
       this.sways.push(sway[k] ?? 0, this.phase);
-      this.anchors.push(...this.anchor);
+      this.sees.push(this.#seeIdOf());
       this.surfaces.push(this.surface);
       this.uvs.push(...(uvs[k] ?? NO_UVS[0]));
     }
+  }
+
+  /**
+   * Gives the id of the see-through object of the next triangles: a new id for each anchor.
+   *
+   * @returns The id, or {@link NO_SEE} for a part that stays solid.
+   */
+  #seeIdOf(): number {
+    if (this.anchor === this.#seeAnchor) {
+      return this.#seeId;
+    }
+    this.#seeAnchor = this.anchor;
+    const [x, z, radius] = this.anchor;
+    if (radius < 0) {
+      this.#seeId = NO_SEE;
+      return NO_SEE;
+    }
+
+    const key = `${x},${z},${radius}`;
+    let id = this.#seeIds.get(key);
+    if (id === undefined) {
+      id = this.seeCount++;
+      this.#seeIds.set(key, id);
+    }
+    this.#seeId = id;
+    return id;
   }
 
   /**
@@ -497,7 +530,7 @@ export class IslandFaces {
   /**
    * Makes the geometry of the list.
    *
-   * @returns The geometry, with no index, and the attributes `color`, `sway`, `anchor`,
+   * @returns The geometry, with no index, and the attributes `color`, `sway`, `see`,
    *   `surface`, and `uv`.
    */
   geometry(): BufferGeometry {
@@ -505,7 +538,7 @@ export class IslandFaces {
     geometry.setAttribute('position', new BufferAttribute(new Float32Array(this.positions), 3));
     geometry.setAttribute('color', new BufferAttribute(new Float32Array(this.colors), 3));
     geometry.setAttribute('sway', new BufferAttribute(new Float32Array(this.sways), 2));
-    geometry.setAttribute('anchor', new BufferAttribute(new Float32Array(this.anchors), 3));
+    geometry.setAttribute('see', new BufferAttribute(new Float32Array(this.sees), 1));
     geometry.setAttribute('surface', new BufferAttribute(new Float32Array(this.surfaces), 1));
     geometry.setAttribute('uv', new BufferAttribute(new Float32Array(this.uvs), 2));
     return geometry;

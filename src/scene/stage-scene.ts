@@ -1091,7 +1091,7 @@ export class StageScene {
     if (venue === 'christmas-town') {
       this.#town?.setChristmasTownFrame(hall, camera, pixels, timeSec);
     } else if (venue === 'sunny-island') {
-      this.#island?.setSunnyIslandFrame(hall, camera, timeSec);
+      this.#island?.setSunnyIslandFrame(hall, timeSec);
     } else {
       setHallCamera(hall, pixels);
     }

@@ -2,6 +2,7 @@ import { ISLAND_BUILDINGS } from './island-buildings.ts';
 import { ISLAND_LAND, beachRise } from './island-land.ts';
 import { FROND_LEAFLETS, SUN, SUN_DIRECTION } from './island-mesh.ts';
 import { ISLAND_WOOD, ISLAND_WOOD_GLSL } from './island-wood.ts';
+import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-through.ts';
 
 /**
  * The shaders of the sunny island (design 4.5, venues). The colors are linear light before the
@@ -550,33 +551,14 @@ void main() {
 }
 `;
 
-// The cutaway: a part between the camera and the stage, or with the camera in or near its
-// footprint, leaves the view, as the cutaway of the Christmas town. Its anchor holds the middle of
-// the part on the ground (x, z) and the radius of its footprint. A negative radius keeps the part.
-const CUTAWAY = /* glsl */ `
-uniform vec2 uCamera;
-uniform float uCutaway;
-bool cutAway(vec3 anchor) {
-  if (anchor.z < 0.0) {
-    return false;
-  }
-  float reach = length(anchor.xy);
-  float distance = length(uCamera);
-  bool behind = reach + 1.0 < distance && dot(anchor.xy / max(reach, 1e-3), uCamera / max(distance, 1e-3)) > uCutaway;
-  bool inside = length(uCamera - anchor.xy) < anchor.z + 0.8;
-  return behind || inside;
-}
-`;
-
 // The near parts: the plants, the buildings, the rocks, and the boats on the beach. The wind bends
 // each part by the weight of its sway, with a gust and a flutter of its own phase. A point past the
 // far plane stays at the far plane, so the far parts are not cut.
 export const NEAR_VERTEX = /* glsl */ `
+${SEE_VERTEX_HEAD}
 attribute vec2 sway;
-attribute vec3 anchor;
 attribute float surface;
 uniform float uTime;
-${CUTAWAY}
 varying vec3 vColor;
 varying vec3 vWorld;
 varying float vSurface;
@@ -585,10 +567,7 @@ void main() {
   vColor = color;
   vSurface = surface;
   vUv = uv;
-  if (cutAway(anchor)) {
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-    return;
-  }
+  ${SEE_VERTEX_BODY}
   vec3 p = position;
   if (sway.x > 0.0) {
     float t = uTime + sway.y * 6.2832;
@@ -612,6 +591,7 @@ void main() {
 // cover, for the alpha to coverage of the multisample target. The back of a leaf lets the light of
 // the sun through, and the back of a sail is darker and a little warmer.
 export const NEAR_FRAGMENT = /* glsl */ `
+${SEE_FRAGMENT_HEAD}
 ${SUN_GLSL}
 ${NOISE_GLSL}
 ${ISLAND_WOOD_GLSL}
@@ -749,7 +729,7 @@ void main() {
       }
     }
   }
-  gl_FragColor = vec4(color, alpha);
+  gl_FragColor = vec4(color, alpha * vSee);
   #include <colorspace_fragment>
 }
 `;
