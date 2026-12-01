@@ -204,6 +204,17 @@ interface PostFrame {
    */
   readonly bloomThreshold?: number;
   /**
+   * The part of the bloom that the final pass adds to the scene, or {@link POST_LOOK}.bloomStrength
+   * by default. A night venue with a glow of its own takes a larger part (`VenueGlow`).
+   */
+  readonly bloomStrength?: number;
+  /**
+   * The part of all the light that the bloom keeps below its threshold, or
+   * {@link POST_LOOK}.diffusion by default. A larger bloom strength needs a smaller diffusion, so
+   * that the veil over the dark parts of the image stays the same.
+   */
+  readonly bloomDiffusion?: number;
+  /**
    * The factor of the floor gloss (`FLOOR_GLOSS` of `scene/surface.ts`), or 1 by default. A venue
    * with a stage of wood with no finish takes 0, so that its floor shows no reflection.
    */
@@ -679,6 +690,11 @@ export class PostPipeline {
       'uThreshold',
       frame.bloomThreshold ?? POST_LOOK.bloomThreshold,
     );
+    setUniform(
+      this.#bloomPrefilter.uniforms,
+      'uDiffusion',
+      frame.bloomDiffusion ?? POST_LOOK.diffusion,
+    );
     const bloom = this.#renderBloom(targets);
     const blur = focus.active
       ? this.#renderBlur(targets, scene, camera, focus, { effects, depth }, view.imageHeight)
@@ -687,6 +703,7 @@ export class PostPipeline {
     const final = this.#final;
     setUniform(final.uniforms, 'uScene', targets.scene.texture);
     setUniform(final.uniforms, 'uBloom', bloom?.texture ?? null);
+    setUniform(final.uniforms, 'uBloomStrength', frame.bloomStrength ?? POST_LOOK.bloomStrength);
     setUniform(final.uniforms, 'uBlur', blur?.texture ?? null);
     setUniform(final.uniforms, 'uBlurOn', blur ? 1 : 0);
     setUniform(final.uniforms, 'uSurface', surface?.texture ?? null);

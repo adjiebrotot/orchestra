@@ -37,7 +37,7 @@ import { SHOT_LOOK } from './shot-light.ts';
 import { SOLO_LIGHT } from './solo-light.ts';
 import { STAGE_BAKE } from './stage-bake.ts';
 import { SIDE_GLOW, STAGE_FINISH, STAGE_SHADOW } from './stage.ts';
-import { CHRISTMAS_LOOK, TOWN_BACKDROP, TOWN_LOOK } from './venue.ts';
+import { CHRISTMAS_LOOK, TOWN_BACKDROP, TOWN_GLOW, TOWN_LOOK } from './venue.ts';
 
 /**
  * The roots of the look paths: each exported light, pool, color, grade, tone, finish, haze, lens,
@@ -59,6 +59,7 @@ const LOOK_ROOTS = {
   EYE_LIGHT_LOOK,
   FILL,
   TOWN_BACKDROP,
+  TOWN_GLOW,
   TOWN_LOOK,
   FINISHES,
   FLOOR_GLOSS,

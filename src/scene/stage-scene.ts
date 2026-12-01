@@ -1506,6 +1506,8 @@ export class StageScene {
           vignette,
           view: postView,
           bloomThreshold: view.look.bloomThreshold,
+          bloomStrength: view.look.bloomStrength,
+          bloomDiffusion: view.look.bloomDiffusion,
           floorGloss: view.look.floorGloss,
         });
       } else {

@@ -88,7 +88,39 @@ export interface VenueLook {
    * sharp at each distance.
    */
   readonly backdrop: BackdropLens | null;
+  /**
+   * The part of the bloom that the final pass adds to the scene (design 4.5, post effects): the
+   * value of {@link POST_LOOK} for a venue with no glow of its own.
+   */
+  readonly bloomStrength: number;
+  /**
+   * The part of all the light that the bloom keeps below its threshold (design 4.5, post
+   * effects): the value of {@link POST_LOOK} for a venue with no glow of its own.
+   */
+  readonly bloomDiffusion: number;
 }
+
+/** The glow of a night venue: the start, the strength, and the veil of its bloom (design 4.5). */
+export interface VenueGlow {
+  /** The linear brightness at which the bloom starts. */
+  readonly bloomThreshold: number;
+  /** The part of the bloom that the final pass adds to the scene. */
+  readonly bloomStrength: number;
+  /** The part of all the light that the bloom keeps below its threshold. */
+  readonly bloomDiffusion: number;
+}
+
+/**
+ * The glow of the Christmas town (design 4.5, post effects). The bloom is stronger than in the
+ * hall, so that each warm window, lamp, and bulb of the square has a wide soft halo in the cold
+ * night air. The diffusion is smaller, so that the veil over the dark parts of the snow stays as
+ * it is in the hall. A threshold near the brightness of the lit snow made the whole square milky.
+ */
+export const TOWN_GLOW = {
+  bloomThreshold: 1.6,
+  bloomStrength: 0.34,
+  bloomDiffusion: 0.0055,
+} as const satisfies VenueGlow;
 
 /**
  * The default view of the Christmas town (design 4.5, camera), as in `town-target.webp`: 11° lower
@@ -325,15 +357,31 @@ function nightValues(far = 0): DaylightValues {
   return { bloomThreshold: POST_LOOK.bloomThreshold, far, vignette: 1, floorGloss: 1 };
 }
 
-/** The look values, the default view, and the daylight values of each venue other than the hall. */
+/**
+ * The look values, the default view, the daylight values, and the glow of each venue other than
+ * the hall.
+ */
 const VENUES = {
-  'christmas-plaza': { look: CHRISTMAS_LOOK, view: PLAIN_VIEW, daylight: null, backdrop: null },
-  'christmas-town': { look: TOWN_LOOK, view: TOWN_VIEW, daylight: null, backdrop: TOWN_BACKDROP },
+  'christmas-plaza': {
+    look: CHRISTMAS_LOOK,
+    view: PLAIN_VIEW,
+    daylight: null,
+    backdrop: null,
+    glow: null,
+  },
+  'christmas-town': {
+    look: TOWN_LOOK,
+    view: TOWN_VIEW,
+    daylight: null,
+    backdrop: TOWN_BACKDROP,
+    glow: TOWN_GLOW,
+  },
   'sunny-island': {
     look: ISLAND_LOOK,
     view: ISLAND_VIEW,
     daylight: ISLAND_DAYLIGHT,
     backdrop: null,
+    glow: null,
   },
 } as const;
 
@@ -375,10 +423,13 @@ export function venueLookOf(scene: SceneId): VenueLook {
       view: PLAIN_VIEW,
       ...nightValues(),
       backdrop: null,
+      bloomStrength: POST_LOOK.bloomStrength,
+      bloomDiffusion: POST_LOOK.diffusion,
     };
   }
 
-  const { look: c, view, daylight, backdrop } = VENUES[scene];
+  const { look: c, view, daylight, backdrop, glow } = VENUES[scene];
+  const values = daylight ?? nightValues(scene === 'christmas-town' ? TOWN_FAR : 0);
   return {
     clearColor: c.clearColor,
     lights: {
@@ -411,7 +462,10 @@ export function venueLookOf(scene: SceneId): VenueLook {
       intensity: ENVIRONMENT.intensity,
     },
     view,
-    ...(daylight ?? nightValues(scene === 'christmas-town' ? TOWN_FAR : 0)),
+    ...values,
+    bloomThreshold: glow?.bloomThreshold ?? values.bloomThreshold,
+    bloomStrength: glow?.bloomStrength ?? POST_LOOK.bloomStrength,
+    bloomDiffusion: glow?.bloomDiffusion ?? POST_LOOK.diffusion,
     backdrop,
   };
 }

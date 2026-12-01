@@ -2005,7 +2005,11 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   of the beam pass has no hall, so a pixel of the hall reads the depth at half size.
 - The bloom keeps a small part of all light, as a diffusion filter, with a warm halation. Each
   venue sets the threshold of the bloom (`bloomThreshold` of `VenueLook`): a venue in daylight
-  starts it higher, so that its sky and sand do not glow.
+  starts it higher, so that its sky and sand do not glow. The Christmas town has a glow of its own
+  (`TOWN_GLOW` of `scene/venue.ts`): a larger bloom strength gives each lamp, window, bulb, and the
+  star of the tree a wide halo. A smaller diffusion goes with it, so that the veil over the dark
+  snow stays as in the hall. With the threshold near the brightness of the lit snow, the whole
+  square was milky.
 - **Lens fringe** (`LENS_FRINGE`). The final pass moves the red of the scene a little outward and
   the blue a little inward, with the square of the distance from the middle of the frame, as the
   lateral color of a real film lens. The middle of the frame stays sharp, so the faces do not
