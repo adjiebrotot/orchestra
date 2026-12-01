@@ -20,14 +20,14 @@ export const RIM = {
    */
   cells: { width: 1.5, height: 1.1, lump: 0.5, gap: 1.4, curl: 1.3 },
   /** The least and the largest width of the rim, from the outline in. */
-  width: [0.1, 0.34],
+  width: [0.08, 0.35],
   /** The least and the largest height of the round top of the rim above the stage top. */
   height: [0.05, 0.19],
   /**
    * A gap: the values of its noise between which the snow grows from a dust to its full size. A
    * lower noise gives a thinner rim.
    */
-  gap: [0.05, 0.17],
+  gap: [0.07, 0.2],
   /** The height and the width of the dust of snow in a gap. */
   dust: [0.012, 0.07],
   /** The largest reach of the lip past the outline, and the values of its noise that grow it. */
@@ -141,9 +141,9 @@ export function addSnowRim(
     return near;
   };
 
-  // A cut of the rim: the points of its profile, and the color at each point.
-  const cutAt = (at: readonly [number, number], out: readonly [number, number], s: number) => {
-    const reachOut = Math.hypot(out[0], out[1]);
+  // The size of the rim at a distance along the outline: its height and its width, how far its lip
+  // reaches past the outline, how deep the lip droops, and its share of full snow.
+  const sizeAt = (s: number) => {
     const grow = step(gap[0], gap[1], noiseGap(s));
     const heap = Math.exp(-((cornerAt(s) / corner.reach) ** 2));
     const lump = (0.55 + 0.9 * noiseLump(s) ** 1.2) * (0.82 + 0.36 * noiseFine(s));
@@ -153,7 +153,7 @@ export function addSnowRim(
     const full = grow * fade;
     let h = (height[0] + (height[1] - height[0]) * Math.min(1, long * lump * 0.8)) * jitter;
     h *= 1 + corner.height * heap;
-    let w = width[0] + (width[1] - width[0]) * noiseWidth(s);
+    let w = width[0] + (width[1] - width[0]) * (0.65 * noiseWidth(s) + 0.35 * noiseLump(s + 1.7));
     w = Math.min(width[1] + 0.03, w * (1 + corner.width * heap) * (0.9 + 0.2 * noiseJitter(s + 3.1)));
     h = dust[0] + (h - dust[0]) * full;
     w = dust[1] + (w - dust[1]) * full;
@@ -162,6 +162,13 @@ export function addSnowRim(
     const o = curl.reach * step(curl.grow[0], curl.grow[1], noiseCurl(s)) * full * (0.6 + 0.4 * lump);
     // The lip droops over the top of the skirt in places, with a scalloped edge.
     const drip = RIM.drip * step(0.35, 0.8, noiseDrip(s)) * full * step(0.3, 0.6, noiseCurl(s + 5));
+    return { h, w, o, drip, full };
+  };
+
+  // A cut of the rim: the points of its profile, and the color at each point.
+  const cutAt = (at: readonly [number, number], out: readonly [number, number], s: number) => {
+    const reachOut = Math.hypot(out[0], out[1]);
+    const { h, w, o, drip, full } = sizeAt(s);
     const profile: [number, number][] = [
       [-o - 0.014, -0.014 - 0.4 * o - drip],
       [-o - 0.004, 0.012 + 0.2 * h - 0.3 * drip],
@@ -204,29 +211,30 @@ export function addSnowRim(
     return { points, colors };
   };
 
-  // The lumps: round heaps on the rim, so that its top is not a smooth ridge.
+  // The lumps: a few round heaps on the ridge of the rim, so that its top is not smooth. A lump
+  // sits inside the width of the rim at its place.
   const lumps = loopNoise(random, total, 0.5);
   for (const side of sides) {
     const a = outline[side]!;
+    const b = outline[(side + 1) % count]!;
     const out0 = outOf(side);
-    const n = Math.floor(lengths[side]! / 0.3);
+    const n = Math.floor(lengths[side]! / 0.4);
     for (let k = 0; k < n; k++) {
       const t = (k + 0.15 + 0.7 * random()) / n;
       const s = starts[side]! + t * lengths[side]!;
-      const grow = step(gap[0] + 0.05, gap[1] + 0.12, noiseGap(s)) * step(0, taper, bareAt(s));
-      if (random() > 0.4 + 0.45 * lumps(s) || grow < 0.5) {
+      const size = sizeAt(s);
+      if (random() > 0.25 + 0.5 * lumps(s) || size.full < 0.7 || size.w < 0.2) {
         continue;
       }
-      const radius = 0.08 + 0.07 * random();
-      const across = radius * 1.1 + Math.max(0, 0.38 - radius * 2.1) * random();
-      const b0 = outline[(side + 1) % count]!;
+      const radius = Math.min(0.1, size.w * 0.34) * (0.8 + 0.4 * random());
+      const across = size.w * (0.3 + 0.15 * random());
+      // The heap stands on the ridge, so its foot is at the height of the ridge there.
       const place: Vec3 = [
-        a[0] + (b0[0] - a[0]) * t - out0[0] * across,
-        0.0,
-        a[1] + (b0[1] - a[1]) * t - out0[1] * across,
+        a[0] + (b[0] - a[0]) * t - out0[0] * across,
+        size.h * 0.55,
+        a[1] + (b[1] - a[1]) * t - out0[1] * across,
       ];
-      const heaped = 1 + corner.height * Math.exp(-((cornerAt(s) / corner.reach) ** 2));
-      addMound(list, bake, place, radius, (0.035 + 0.05 * random()) * heaped, 1300 + side * 101 + k, snow);
+      addMound(list, bake, place, radius, size.h * (0.3 + 0.25 * random()), 1300 + side * 101 + k, snow);
     }
   }
   for (const side of sides) {
