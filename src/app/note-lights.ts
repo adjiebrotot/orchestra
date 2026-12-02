@@ -3,8 +3,8 @@ import type { PlayerNote, Seat, SectionId } from '../score/types.ts';
 
 /**
  * The colors of the note lights (design 2.8): one for each family of the orchestra, in the order
- * of {@link SECTION_TONES}. The first four are the lane colors of the game (2.9). The keyboards and
- * the harp take `--text`, and the sounds with no animal take `--text-dim`.
+ * of {@link SECTION_TONES}. The keyboards and the harp take `--text`, and the sounds with no animal
+ * take `--text-dim`.
  */
 export const TONE_COLORS = [
   '#ffc861',
@@ -16,7 +16,7 @@ export const TONE_COLORS = [
   '#b5aa99',
 ] as const;
 
-/** The color of a note of a silent seat (design 6.6): the gray of a missed gem of the game. */
+/** The color of a note of a silent seat (design 6.6): a warm gray. */
 export const SILENT_COLOR = '#6d655c';
 
 /**

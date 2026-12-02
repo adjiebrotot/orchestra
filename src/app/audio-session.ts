@@ -65,7 +65,7 @@ interface StartedPlayer {
 /**
  * Loads the audio module after the first frame of the scene (design 6.3, 7.2), waits for the
  * audio output service, sets the session for the silent switch of iOS (design 2.4), and creates
- * the player. The app and the game share it.
+ * the player.
  *
  * @param output The warm-up of the audio output ({@link warmAudioOutput}).
  * @param mix The mix of the page.

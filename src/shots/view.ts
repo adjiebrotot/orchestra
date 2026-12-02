@@ -243,7 +243,7 @@ export interface VenueView {
   readonly lift: number;
 }
 
-/** The default view with no change, for a caller with no venue, such as the game. */
+/** The default view with no change, for a caller with no venue. */
 export const PLAIN_VIEW: VenueView = { lower: 0, zoom: 1, lift: 0 };
 
 /**
