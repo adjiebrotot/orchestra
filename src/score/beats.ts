@@ -128,28 +128,19 @@ export const MAX_BEATS = 100_000;
 const PULSE_TEMPO = 120;
 
 /**
- * The rule of the beats of a bar (design 5.4). `conducted` gives the beats of the conductor
- * ({@link fittedPattern}). `meter` gives the beats of the meter ({@link meterPattern}) at the tempo
- * of the downbeat, which the game reads (design 2.9).
- */
-type BeatRule = 'conducted' | 'meter';
-
-/**
- * Builds the beats of a file from its time signatures and its tempo map (design 5.4). The first
- * bar starts at tick 0, and each time signature starts a new bar. The tempo at the downbeat of a
- * bar selects the pattern of the bar. The beats stop before the end of the song. Then
- * {@link markPulses} marks the beats of the felt pulse.
+ * Builds the conducted beats of a file from its time signatures and its tempo map (design 5.4).
+ * The first bar starts at tick 0, and each time signature starts a new bar. The tempo at the
+ * downbeat of a bar selects the pattern of the bar ({@link fittedPattern}). The beats stop before
+ * the end of the song. Then {@link markPulses} marks the beats of the felt pulse.
  *
  * A first bar that is shorter than the last conducted beat of the second bar is a short pickup.
  * Its conducted beats go, and the grid of the second bar continues back: one beat before the song
- * start, which the conductor gives at the end of the count-in, and the pickup sounds in it. The
- * beats of the meter keep the beat of the pickup.
+ * start, which the conductor gives at the end of the count-in, and the pickup sounds in it.
  *
  * @param timeline The time signatures, the tempo map, and the length of the file.
- * @param rule The conducted beats or the beats of the meter.
  * @returns The beats, sorted by time, or undefined for more than {@link MAX_BEATS} beats.
  */
-export function buildBeats(timeline: Timeline, rule: BeatRule = 'conducted'): Beat[] | undefined {
+export function buildBeats(timeline: Timeline): Beat[] | undefined {
   const { durationSec, tempoMap } = timeline;
   const signatures = timeline.timeSignatures;
   const placed: PlacedBeat[] = [];
@@ -166,19 +157,16 @@ export function buildBeats(timeline: Timeline, rule: BeatRule = 'conducted'): Be
         return markPulses(placed);
       }
       const quarterTempo = 60_000_000 / tempoMap.tempoAt(bar);
-      const { pattern, beatsInBar, groups } =
-        rule === 'meter'
-          ? meterPattern(signature, quarterTempo)
-          : fittedPattern(
-              signature,
-              quarterTempo,
-              (tick) => tempoMap.toSeconds(tick),
-              bar,
-              barTicks,
-            );
+      const { pattern, beatsInBar, groups } = fittedPattern(
+        signature,
+        quarterTempo,
+        (tick) => tempoMap.toSeconds(tick),
+        bar,
+        barTicks,
+      );
       const unitTicks = barTicks / signature.numerator;
       const beatTicks = groups ? (groups[0] ?? 1) * unitTicks : barTicks / beatsInBar;
-      if (rule === 'conducted' && bar === secondBar) {
+      if (bar === secondBar) {
         // The last conducted beat of this bar, before its next downbeat.
         const lastOffset = groupOffset(groups, beatsInBar - 1, unitTicks, beatTicks);
         const lastTicks = barTicks - lastOffset;

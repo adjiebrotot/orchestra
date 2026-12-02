@@ -128,12 +128,6 @@ export interface Score {
   readonly notes: readonly PlayerNote[];
   /** The conducted beats, sorted by timeSec (5.4). The conductor and the players read them. */
   readonly beats: readonly Beat[];
-  /**
-   * The beats of the meter, sorted by timeSec (5.4): the pattern of the tempo at the downbeat,
-   * with beats of one length, and no change for the conductor in a fast bar. The game reads them
-   * (2.9).
-   */
-  readonly meterBeats: readonly Beat[];
   /** Sorted by timeSec. */
   readonly synthEvents: readonly SynthEvent[];
   /**
