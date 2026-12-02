@@ -45,7 +45,6 @@
     },
     { "src": "/(about|contact|privacy|agents)", "dest": "/$1.html" },
     { "src": "/test", "dest": "/test.html" },
-    { "src": "/play", "dest": "/play.html" },
     { "handle": "filesystem" },
     {
       "src": "/.*",
