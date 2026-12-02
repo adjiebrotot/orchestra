@@ -18,7 +18,7 @@ history keeps the old decision files and research reports.
 | File                                                    | Section and scope                                                                                                                     |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | [`01-goals.md`](design/01-goals.md)                     | 1. Goals and budgets: the platform, the budgets, and the reference images                                                             |
-| [`02-product.md`](design/02-product.md)                 | 2. Product: input, first screen, layout, play and keyboard, camera, quality tiers, privacy, UI spec, and the game (2.1 to 2.9)                  |
+| [`02-product.md`](design/02-product.md)                 | 2. Product: input, first screen, layout, play and keyboard, camera, quality tiers, privacy, and UI spec (2.1 to 2.8)                  |
 | [`03-midi-to-seats.md`](design/03-midi-to-seats.md)     | 3. From MIDI to seats: pipeline, data model, file rules, ports and channels, program map, channel 10, seats, and players (3.1 to 3.8) |
 | [`04-stage-cast-look.md`](design/04-stage-cast-look.md) | 4. Stage, cast, and look: look, layout, species, models, visual values, model inventory, and rig (4.1 to 4.7)                         |
 | [`05-animation.md`](design/05-animation.md)             | 5. Animation: pose index, pose function, rest pose, instrument motion, conductor, silent seats, and camera shots (5.1 to 5.6)         |

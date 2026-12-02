@@ -40,7 +40,6 @@ first download                                lazy, after the first frame
 | `agent/` | The WebMCP tools of section 12, the agent chip, and their dialogs (12.6). | no (`input.ts`, `limits.ts`, `midi-url.ts`, and `specs.ts` read no clock and no DOM) | lazy: only in a browser with `document.modelContext`, after the first piece |
 | `gallery/` | The development pages `gallery.html` and `views.html`. | no | own entry |
 | `test-page/` | The development page `test.html`, at `/test`. | no | own build pass |
-| `game/` | The game page `play.html`, at `/play` (2.9). `chart.ts` and `judge.ts` read no clock and no DOM. | no | own build pass |
 | `tools/` | The build scripts, the tools of a body (4.4), the probes, and the image tools (`docs/agents/commands.md`). | no | build only |
 
 The server package `packages/server/` (10.12) imports the pure modules and `library/api.ts`
@@ -211,12 +210,11 @@ check the real motion and the sound of one role with no MIDI file.
 - **Link.** The URL hash names the role and rest mode, such as `/test#rabbit-violin` or
   `/test#rabbit-violin&rest`, so a reload or a shared link shows the same role in the same mode.
 
-`pnpm build` builds the test page and the game page in a second pass (`SIDE_PAGES_MODE` of
+`pnpm build` builds the test page in a second pass (`SIDE_PAGES_MODE` of
 `vite.config.ts`). As a fourth entry of one build, the test page put the modules that it shares
 with the start page into common chunks, and the first download grew. The pass adds its files to
-`dist/` and keeps the manifest of the first pass. `vercel.json` routes `/test` to `test.html` and
-`/play` to `play.html`. The html fallback of Vite serves `/test` in dev and in preview, and
-`PLAY_PATH` of `vite.config.ts` serves `/play`.
+`dist/` and keeps the manifest of the first pass. `vercel.json` routes `/test` to `test.html`. The
+html fallback of Vite serves `/test` in dev and in preview.
 
 ```typescript
 /** One role of the test page: a player, or the conductor. */

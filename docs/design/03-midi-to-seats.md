@@ -116,8 +116,6 @@ interface Score {
   notes: PlayerNote[];
   /** The conducted beats (5.4). The conductor and the players read them. */
   beats: Beat[];
-  /** The beats of the meter at the tempo of each downbeat (5.4). The game reads them (2.9). */
-  meterBeats: Beat[];
   /** Sorted by timeSec. */
   synthEvents: SynthEvent[];
   /** The presets that load before play, in the order of first use. Drum kits use bank 128. */
