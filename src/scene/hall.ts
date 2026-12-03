@@ -28,8 +28,15 @@ import type { HallPalette, HallRoom } from './hall-room.ts';
 import { SEAT_PITCH, addCarpets, addStalls } from './hall-seats.ts';
 import { addApron, apronHeight } from './hall-apron.ts';
 import { createShafts, planShafts } from './hall-shafts.ts';
-import { CHANDELIER_SLOTS, SHELL_FRAGMENT, SHELL_VERTEX, isFixedKind } from './hall-shader.ts';
-import { addWallPilasters } from './hall-pilaster.ts';
+import {
+  CHANDELIER_SLOTS,
+  FIXED_KIND,
+  HALL_KIND,
+  SHELL_FRAGMENT,
+  SHELL_VERTEX,
+  isFixedKind,
+} from './hall-shader.ts';
+import { addWallBox, addWallPilasters } from './hall-pilaster.ts';
 import { STAGE_WALL, addStageWall, stageDoorBay } from './hall-stage-wall.ts';
 import { SEE_KEY, SeeThrough, seeParts } from './see-through.ts';
 
@@ -80,6 +87,8 @@ export const HALL = {
   slab: 0.03,
   /** The size of a lamp, in meters. */
   lampSize: 0.14,
+  /** The gilded plate behind a lamp on the wall, in meters: its width, its height, and its depth. */
+  sconce: { width: 0.2, height: 0.42, depth: 0.07 },
   /** The height of a lamp on a rail above the top of the rail: the cap and the red cushion are under it. */
   lampLift: 0.015,
   /**
@@ -260,10 +269,20 @@ export function buildHall(stageSide: number): HallData {
   const [bayZ, bayX] = room.bayWidth;
   const low = HALL.wallLamps;
   const inset = low.size;
-  const sconce = (x: number, z: number): void => {
+  // A sconce is a lamp on a gilded plate that stands on the wall. The direction goes from the wall
+  // into the room.
+  const sconce = (x: number, z: number, inward: readonly [number, number]): void => {
     const center: Vec3 = [x, rows[0], z];
     lampList.push({ center, glow: HALL.glow.wall });
     addLamp(lamps, center, low.size / 2, lampColor);
+    const at: readonly [number, number] = [x - inward[0] * inset, z - inward[1] * inset];
+    const plate = HALL.sconce;
+    const span: readonly [number, number] = [
+      rows[0] - plate.height / 2,
+      rows[0] + plate.height / 2,
+    ];
+    const look = [palette.gold, HALL_KIND.ornament + FIXED_KIND, false] as const;
+    addWallBox(shell, { at, inward }, [plate.width / 2, plate.depth], span, look);
   };
   for (const [index, tier] of room.tiers.entries()) {
     for (const [x, z] of balconyStations(room, tier)) {
@@ -274,15 +293,15 @@ export function buildHall(stageSide: number): HallData {
   }
   for (let k = 0; k * bayZ < room.z1 - room.z0 - 1e-6; k++) {
     const z = room.z0 + (k + 0.5) * bayZ;
-    sconce(room.x0 + inset, z);
-    sconce(room.x1 - inset, z);
+    sconce(room.x0 + inset, z, [1, 0]);
+    sconce(room.x1 - inset, z, [-1, 0]);
   }
   for (let k = 0; k * bayX < room.x1 - room.x0 - 1e-6; k++) {
     const x = room.x0 + (k + 0.5) * bayX;
-    sconce(x, room.z1 - inset);
+    sconce(x, room.z1 - inset, [0, -1]);
     // The wall behind the stage has no lamp above the orchestra.
     if (Math.abs(x) >= low.backGap * room.unit) {
-      sconce(x, room.z0 + inset);
+      sconce(x, room.z0 + inset, [0, 1]);
     }
   }
   addCeiling(
