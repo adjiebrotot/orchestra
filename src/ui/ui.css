@@ -148,6 +148,48 @@ body:not(:has(.camera[aria-pressed='true'])) #stage:active {
   pointer-events: none;
 }
 
+/* The button "Reset view" in the place of the hint "Drag to look around" (design 2.5, 2.8): a pill
+   on --bg-overlay with the icon and the name. It shows only in Free mode after a change of the
+   view, so the stage has no control that does nothing. */
+.reset-view {
+  position: fixed;
+  left: 50%;
+  bottom: 84px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--target-compact);
+  padding: 0 14px 0 10px;
+  border-radius: 999px;
+  background: var(--bg-overlay);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 13px;
+  transition:
+    translate 0.2s,
+    background-color 0.12s;
+}
+
+.reset-view:hover {
+  background: var(--panel);
+}
+
+.reset-view svg {
+  width: 16px;
+  height: 16px;
+}
+
+body:has(.note-lights:not([hidden])) .reset-view {
+  bottom: calc(var(--note-lights-height) + 92px);
+}
+
+body:has(.sheet:not([hidden])) .reset-view {
+  bottom: calc(var(--sheet-height) + 92px);
+}
+
 /* The hint "Turn the phone for a larger film." in the bottom bar of the letterbox, just below
    the frame, in Cinematic mode on a touch screen in portrait (design 2.5). */
 .turn-hint {
@@ -251,7 +293,7 @@ body:has(.note-lights:not([hidden])) .drag-hint {
 }
 
 @media (min-width: 700px) {
-  body:has(.drawer:not([hidden])) .drag-hint {
+  body:has(.drawer:not([hidden])) :is(.drag-hint, .reset-view) {
     translate: -176px 0;
   }
 }

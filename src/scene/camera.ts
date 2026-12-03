@@ -407,6 +407,14 @@ export class StageCamera {
     return [x, y, z];
   }
 
+  /**
+   * True after the view left the default view: a drag, a wheel, or a pinch, a shot of Cinematic
+   * mode, or a blend. A reset makes it false (design 2.5).
+   */
+  get moved(): boolean {
+    return this.#moved;
+  }
+
   /** Returns to the default view with the field of view of 4.5 ("Reset view", design 2.5). */
   reset(): void {
     const view = defaultView(this.#stageSide, this.#width, this.#height, this.#venueView);

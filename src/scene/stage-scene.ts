@@ -1281,6 +1281,14 @@ export class StageScene {
     this.#view?.camera.reset();
   }
 
+  /**
+   * True while the camera is not at the default view of "Reset view" (design 2.5), for example
+   * after a drag. False with no layout.
+   */
+  get viewMoved(): boolean {
+    return this.#view?.camera.moved ?? false;
+  }
+
   /** The frame of the camera on the canvas, in CSS pixels (design 4.5), or `null` with no layout. */
   get frame(): ViewFrame | null {
     return this.#view?.camera.frame ?? null;

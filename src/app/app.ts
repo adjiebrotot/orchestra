@@ -1400,17 +1400,17 @@ export class App {
       held: this.#message !== null || ModalDialog.anyOpen,
     });
     ui.showPanels(shown.panels);
-    // The hint shows with the bar during the first piece in Free mode, until the first drag.
-    ui.showDragHint(
+    const stageFree =
       !cinematic &&
-        !this.#dragged &&
-        !ended &&
-        piece !== null &&
-        piece.played &&
-        shown.bar &&
-        this.#message === null &&
-        !(this.#phone.matches && ui.drawer.open),
-    );
+      piece !== null &&
+      shown.bar &&
+      this.#message === null &&
+      !(this.#phone.matches && ui.drawer.open);
+    // "Reset view" shows with the bar in Free mode while the view is not the default view (2.5).
+    const resetShown = stageFree && this.#scene.viewMoved;
+    ui.showResetView(resetShown);
+    // The hint shows with the bar during the first piece in Free mode, until the first drag.
+    ui.showDragHint(stageFree && !resetShown && !this.#dragged && !ended && piece.played);
     ui.titleCard.show(
       titleCardLevel({
         cinematic,

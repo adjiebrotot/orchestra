@@ -122,6 +122,8 @@ export class Ui {
   readonly #tooltips: Tooltips;
   /** The hint "Drag to look around" above the bar in Free mode (design 2.8). */
   readonly #dragHint = createElement('div', 'drag-hint', DRAG_HINT_TEXT);
+  /** The button "Reset view" over the stage, after a change of the view in Free mode (2.5). */
+  readonly #resetView: HTMLButtonElement;
   /** The label of the seat of a clicked player (design 2.3). */
   readonly #pickLabel = createElement('div', 'pick-label');
   #pickTimer: ReturnType<typeof setTimeout> | undefined;
@@ -271,6 +273,10 @@ export class Ui {
     if (this.title.element.parentElement !== parent) {
       parent.append(this.title.element);
     }
+    this.#resetView = createButton('reset-view', '');
+    this.#resetView.append(createIcon('reset-view'), createElement('span', '', 'Reset view'));
+    this.#resetView.hidden = true;
+    this.#resetView.addEventListener('click', actions.onResetView);
     // The hint is for a pointer, and a keyboard does not drag, so a screen reader skips it.
     this.#dragHint.setAttribute('aria-hidden', 'true');
     this.#dragHint.hidden = true;
@@ -283,6 +289,7 @@ export class Ui {
     parent.append(
       this.titleCard.element,
       this.#dragHint,
+      this.#resetView,
       this.#pickLabel,
       turnHint,
       this.endCard.element,
@@ -486,6 +493,22 @@ export class Ui {
     if (this.#dragHint.hidden === shown) {
       this.#dragHint.hidden = !shown;
     }
+  }
+
+  /**
+   * Shows or hides the button "Reset view" over the stage (design 2.5, 2.8). The bar keeps its
+   * focus when the button hides under the keyboard focus.
+   *
+   * @param shown True to show it.
+   */
+  showResetView(shown: boolean): void {
+    if (this.#resetView.hidden !== shown) {
+      return;
+    }
+    if (!shown && this.#resetView === document.activeElement) {
+      this.bar.focusPlay();
+    }
+    this.#resetView.hidden = !shown;
   }
 
   /** True while the pointer is over a control of the title or over the open drawer. */
