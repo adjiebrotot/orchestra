@@ -381,11 +381,11 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   the hall (2.3). A soft shade in `--title-shade` from the top edge, deeper than the nav, keeps
   4.5:1 for its text over a light part of the scene. On a page, the nav takes `--page`. Each link
   is an `a` with the path of its page, so a click with a modifier key opens a new tab. The current
-  link has `aria-current="page"` and a short gold line just below its text. "Share" is an outlined
-  pill as "Sign in", with its status line below it, so the nav does not move. A page shows no
-  piece, so "Share" hides there. On a phone, the nav hides the pill "Open source" (the footer of
-  "Discover" holds the link), "Share" and the account show only their icons, and a window
-  narrower than 480 px shows only the paw of the logo.
+  link has `aria-current="page"` and a short gold line just below its text. "Share" is a round
+  button with only the icon "share" and no line, and its status line shows below it, so the nav
+  does not move. A page shows no piece, so "Share" hides there. On a phone, the nav hides the pill
+  "Open source" (the footer of "Discover" holds the link), the account shows only its disc, and a
+  window narrower than 480 px shows only the paw of the logo.
 - **Pages**: one column of at most 1200 px on `--page`, with serif headings and panels of
   `--panel` (10.2). The renders of the pages are frames of the app in `public/pages/`, and they
   load lazily with the page, so the first download does not hold them.

@@ -311,7 +311,11 @@ export class Ui {
    */
   #createShare(target: Window): HTMLElement {
     const button = createButton('share', 'Share the link of this piece');
-    button.append(createIcon('share'), createElement('span', 'share-text', SHARE_TEXT));
+    button.append(createIcon('share'));
+    // The top nav shows only the icon. The title of a build with no server also shows the text.
+    if (!this.topNav) {
+      button.append(createElement('span', 'share-text', SHARE_TEXT));
+    }
     this.#tooltips.attach(button, () => 'Share the link of this piece');
     const status = createElement('span', 'link-status');
     status.setAttribute('aria-live', 'polite');

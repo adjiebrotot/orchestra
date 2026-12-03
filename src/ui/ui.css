@@ -512,9 +512,9 @@ body.has-nav .top-nav .logo {
   }
 }
 
-/* "Share" in the top nav (design 2.2): an outlined pill as "Sign in", before the account. Its
-   status line shows below it, so that the nav does not move. A page shows no piece, so the pill
-   hides there. A phone shows only the icon. */
+/* "Share" in the top nav (design 2.2): a round icon button with no line, before the account. Its
+   status line shows below it, so that the nav does not move. A page shows no piece, so the
+   button hides there. */
 .top-nav .share-line {
   position: relative;
   display: flex;
@@ -526,28 +526,23 @@ body.has-nav .top-nav .logo {
 }
 
 .top-nav .share {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
+  width: 36px;
+  min-width: 36px;
+  height: 36px;
   min-height: 36px;
-  padding: 0 14px 0 12px;
-  border: 1px solid var(--pill-line);
-  border-radius: 999px;
-  font-size: 14px;
+  border-radius: 50%;
   color: var(--text);
-  transition:
-    background-color 0.12s,
-    border-color 0.12s;
+  transition: background-color 0.12s;
 }
 
 .top-nav .share:hover {
-  border-color: rgba(255, 255, 255, 0.45);
   background: var(--line);
 }
 
 .top-nav .share svg {
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.6));
 }
 
 .top-nav .link-status {
@@ -572,18 +567,6 @@ body[data-page] .top-nav .share-line {
 
 body[data-page] .top-nav .nav-account {
   margin-left: auto;
-}
-
-@media (max-width: 699px) {
-  .top-nav .share {
-    width: 36px;
-    padding: 0;
-    justify-content: center;
-  }
-
-  .top-nav .share-text {
-    display: none;
-  }
 }
 
 /* A narrow phone has no room for the wordmark beside the links, "Share", and the account, so the
