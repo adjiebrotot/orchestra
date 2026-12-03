@@ -51,6 +51,10 @@
   /* The height of the roll of the note lights (design 2.8). The app sets it for each piece,
      because the roll has one lane for each seat (`noteLightsHeight()`). */
   --note-lights-height: 160px;
+  /* The height of the top nav of a build with the server, or 0 (design 2.3). */
+  --nav-height: 0px;
+  /* The background of a page of the top nav (design 2.3). */
+  --page: #0f0c0a;
   color-scheme: dark;
   font-family:
     system-ui,
@@ -367,6 +371,152 @@ body:has(.camera[aria-pressed='true']) .title .share-line {
     visibility 0s 0.6s;
 }
 
+/* A build with the server has the top nav (design 2.3, 2.8). `index.html` gets the class
+   `has-nav` from the build, so the title takes its place below the nav at the first paint. Before
+   the script runs, the logo stands at its place in the nav. The script then moves it into the
+   nav at the same place, so no part of the page moves. */
+body.has-nav {
+  --nav-height: 56px;
+}
+
+body.has-nav .title {
+  top: calc(max(var(--letterbox, 0px), var(--nav-height)) + var(--title-top) + 6px);
+}
+
+/* The drawer of a wide window starts below the nav. */
+@media (min-width: 700px) {
+  body.has-nav .drawer {
+    top: calc(var(--nav-height) + 12px);
+  }
+}
+
+body.has-nav .title .logo {
+  position: fixed;
+  top: calc((var(--nav-height) - 20px) / 2);
+  left: var(--title-left);
+  margin: 0 0 0 -4px;
+}
+
+.top-nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 7;
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 0 16px 0 var(--title-left);
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  transition: opacity 0.2s;
+}
+
+/* The rules of the logo in the title also give its look in the nav. This rule wins over them. */
+body.has-nav .top-nav .logo {
+  flex: none;
+  margin: 0 0 0 -4px;
+}
+
+/* The links of the top nav: 15 px text in --text-dim, and --text with a gold line at the foot of
+   the current link, as the tabs of the drawer. */
+.nav-links {
+  display: flex;
+  align-self: stretch;
+  gap: 4px;
+}
+
+.nav-link {
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  color: var(--text-dim);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  color: var(--text);
+}
+
+.nav-link[aria-current='page'] {
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.nav-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: auto;
+}
+
+/* In Cinematic mode during play, the nav hides with the bar, so that the film fills the screen
+   (design 2.3). */
+body.is-ui-hidden .top-nav {
+  opacity: 0;
+}
+
+body.is-ui-hidden .top-nav,
+body.is-ui-hidden .top-nav * {
+  pointer-events: none;
+}
+
+/* A page of the top nav (design 2.3): a full-width view below the nav that covers the stage and
+   scrolls. The bar stays above it, with room below the content. */
+.page {
+  position: fixed;
+  inset: var(--nav-height) 0 0;
+  z-index: 5;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-bottom: 96px;
+  background: var(--page);
+  scrollbar-color: rgba(255, 240, 220, 0.18) transparent;
+}
+
+.page:focus {
+  outline: none;
+}
+
+body[data-page] :is(.bar, .messages) {
+  z-index: 6;
+}
+
+body[data-page] .tooltip {
+  z-index: 8;
+}
+
+/* Over a page, the bar keeps the controls of the music, and "Show the stage" replaces the buttons
+   of the view. */
+body[data-page] .bar :is(.camera, .settings-button, .full-screen, .drawer-button) {
+  display: none;
+}
+
+.bar .stage-button {
+  display: none;
+}
+
+body[data-page] .bar .stage-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--target);
+  padding: 0 12px 0 14px;
+  border: 1px solid rgba(231, 180, 90, 0.35);
+  border-radius: var(--radius-button);
+  background: rgba(231, 180, 90, 0.04);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.bar .stage-button svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
 /* The title shade (design 2.8): one fixed gradient from the top-left corner of the frame behind
    the title, which keeps 4.5:1 for each line of the title over a white animal in a close shot.
    Its full part covers the title and the 4 px margin that e2e/title-shade.e2e.ts reads, and it
@@ -395,7 +545,7 @@ body:has(.camera[aria-pressed='true']) .title::before {
   height: calc(var(--title-top) + 20px + var(--shade-fade-y));
 }
 
-.title .logo,
+:is(.title, .top-nav) .logo,
 .title h2,
 .title p {
   position: relative;
@@ -404,7 +554,7 @@ body:has(.camera[aria-pressed='true']) .title::before {
 
 /* The logo of the mockup above the piece title: the gold paw and "Pawchestra" (design 2.8). Its
    bottom gap puts the top of the title at about 72 px, as in the mockup. It is no control. */
-.title .logo {
+:is(.title, .top-nav) .logo {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -416,7 +566,7 @@ body:has(.camera[aria-pressed='true']) .title::before {
   color: var(--accent-strong);
 }
 
-.title .logo svg {
+:is(.title, .top-nav) .logo svg {
   width: 21px;
   height: 21px;
   fill: currentColor;
@@ -427,20 +577,20 @@ body:has(.camera[aria-pressed='true']) .title::before {
    a "y" (`tools/wordmark.ts`), so with no lift the paw and the GitHub mark sit 2 px under the
    capitals, and the paw hangs under the baseline. The paw moves up, so it stands on the baseline
    and reaches the height of the capitals. */
-.title .logo > svg:first-child {
+:is(.title, .top-nav) .logo > svg:first-child {
   translate: 0 var(--logo-lift);
 }
 
 /* The heading of the page holds only the wordmark, so it takes the place of the wordmark in the
    flex line of the logo. */
-.title .logo .name {
+:is(.title, .top-nav) .logo .name {
   display: flex;
   margin: 0;
 }
 
 /* The wordmark in Fraunces (design 2.8). Its view box goes from the top of the "h" to the bottom
    of the "p" and the "y", so a height of 22 px gives the letters of a font size of about 22 px. */
-.title .logo .wordmark {
+:is(.title, .top-nav) .logo .wordmark {
   width: auto;
   height: 22px;
 }
@@ -450,7 +600,7 @@ body:has(.camera[aria-pressed='true']) .title::before {
    and white on a hover. The pill sets the link apart from the name. It centers on the capitals of
    the name (--logo-lift), and the negative margins keep the height of the logo line. The title
    takes no pointer, so the link takes it back. */
-.title .github {
+:is(.title, .top-nav) .github {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -475,13 +625,13 @@ body:has(.camera[aria-pressed='true']) .title::before {
     opacity 0.6s ease;
 }
 
-.title .github:hover {
+:is(.title, .top-nav) .github:hover {
   color: #ffffff;
   border-color: rgba(255, 255, 255, 0.45);
   background: var(--line);
 }
 
-.title .github svg {
+:is(.title, .top-nav) .github svg {
   width: 12px;
   height: 12px;
 }
@@ -1491,20 +1641,6 @@ body.is-building #stage {
   font-size: 12px;
 }
 
-/* The switch "Demos", "Discover", and "Library" at the top of the tab "Music" of a build with the
-   server (design 10.2). The slot of a list fills the rest of the tab, as the demo list does. */
-.music-switch {
-  flex: none;
-  margin: 2px 0 10px;
-}
-
-.library-slot {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
 /* Below the row of the file of the user (design 10.2): the line that tells where the file is,
    then "Save to the library", or the reason why the library cannot save the file. */
 .own-file-note,
@@ -2284,7 +2420,7 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
 
   .title h2,
   .title p,
-  .title .github,
+  :is(.title, .top-nav) .github,
   .title .share-line,
   body:has(.camera[aria-pressed='true']) .title .github,
   body:has(.camera[aria-pressed='true']) .title .share-line {
@@ -2339,30 +2475,30 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
   }
 
   /* A phone keeps the logo small, with a short gap above the title. */
-  .title .logo {
+  :is(.title, .top-nav) .logo {
     gap: 6px;
     margin: 0 0 12px -3px;
     font-size: 15px;
     line-height: 18px;
   }
 
-  .title .logo svg {
+  :is(.title, .top-nav) .logo svg {
     width: 17px;
     height: 17px;
   }
 
-  .title .logo .wordmark {
+  :is(.title, .top-nav) .logo .wordmark {
     height: 18px;
   }
 
-  .title .github {
+  :is(.title, .top-nav) .github {
     height: 18px;
     margin-left: 5px;
     padding: 0 8px 0 6px;
     font-size: 11px;
   }
 
-  .title .github svg {
+  :is(.title, .top-nav) .github svg {
     width: 11px;
     height: 11px;
   }
@@ -2570,7 +2706,7 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
 
   /* The link to GitHub keeps its small box in the logo line, and its hit area is a square of the
      touch size around the mark. */
-  .title .github::after {
+  :is(.title, .top-nav) .github::after {
     content: '';
     position: absolute;
     inset: calc((100% - var(--target)) / 2);

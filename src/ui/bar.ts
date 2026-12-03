@@ -148,6 +148,8 @@ export class Bar {
   readonly #muteIcon: SVGSVGElement;
   readonly #volume: HTMLInputElement;
   readonly #camera: HTMLButtonElement;
+  /** The line between the volume group and the buttons of the view. */
+  readonly #divider: HTMLElement;
   /** The button "Settings", which opens the Settings menu (design 2.8). */
   readonly settingsButton: HTMLButtonElement;
   readonly #fullScreen: HTMLButtonElement;
@@ -262,6 +264,7 @@ export class Bar {
     volumeGroup.append(this.#mute, this.#volume);
     const divider = createElement('span', 'bar-divider');
     divider.setAttribute('aria-hidden', 'true');
+    this.#divider = divider;
     this.element.append(
       this.#play,
       this.#time,
@@ -365,6 +368,16 @@ export class Bar {
   #setWaking(waking: boolean): void {
     this.#waking = waking;
     this.element.classList.toggle('is-waking', waking);
+  }
+
+  /**
+   * Adds the button "Show the stage" after the divider (design 2.3). It shows only while a page
+   * of the top nav covers the stage, and the buttons of the view then hide.
+   *
+   * @param button The button.
+   */
+  addStageButton(button: HTMLButtonElement): void {
+    this.#divider.after(button);
   }
 
   /**

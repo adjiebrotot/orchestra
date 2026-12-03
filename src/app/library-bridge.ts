@@ -1,4 +1,5 @@
 import type { DiscoverPiece } from '../library/api.ts';
+import type { AppPage } from './pages.ts';
 import type { LibraryHost, LibraryPiece, StageCapture } from '../library/host.ts';
 import type { LibraryPanel } from '../library/panel.ts';
 import { buildScore } from '../score/score.ts';
@@ -96,6 +97,12 @@ interface LibraryStage {
   showTitle(lines: TitleLines, page: string): void;
   /** Writes the address of the current piece (design 2.2, 10.3). */
   writeLink(): void;
+  /**
+   * Shows a page of the top nav, or the stage, with a new entry in the history (design 2.3).
+   *
+   * @param page The page.
+   */
+  showPage(page: AppPage): void;
   /**
    * Shows a message at the bottom center (design 2.8). It replaces the message that shows.
    *
@@ -247,9 +254,6 @@ export class LibraryBridge {
         const durationSec = wholeSeconds(score.durationSec);
         this.#linked = { id, title, composer, sharedBy, durationSec, listedAt: '' };
       }
-      requestAnimationFrame(() => {
-        this.#ui.showMusicView(owner ? 'library' : 'discover');
-      });
       return;
     }
 
@@ -278,7 +282,7 @@ export class LibraryBridge {
     }
     const { pathname, search } = window.location;
     history.replaceState(history.state, '', `${pathname}${search}`);
-    this.#ui.openLibrary();
+    this.#stage.showPage('create');
     if (hash === SIGN_IN_ERROR_HASH) {
       this.withPanel((panel) => {
         panel.showSignInError();
@@ -360,10 +364,15 @@ export class LibraryBridge {
       },
       openPiece: (piece, play) => {
         stage.resume();
+        // A piece plays on the stage, so a page of the top nav gives way (design 2.3).
+        if (play) {
+          stage.showPage('stage');
+        }
         return stage.openPiece(piece, play);
       },
       playCurrent: () => {
         stage.resume();
+        stage.showPage('stage');
         const piece = stage.current();
         if (piece && !stage.playing() && !piece.playWhenReady) {
           stage.clickPlay();
@@ -397,11 +406,11 @@ export class LibraryBridge {
         ui.closeSheetAfterSelection();
       },
       showLibrary: () => {
-        ui.showLibrary();
+        stage.showPage('create');
       },
       showSavedFile: () => {
         ui.demoList.hideSaveFile();
-        ui.showLibrary();
+        stage.showPage('create');
       },
       showSaveError: (text) => {
         ui.demoList.showSaveError(text);

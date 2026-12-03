@@ -1,4 +1,5 @@
 import type { DemoId } from '../app/demos.ts';
+import type { AppPage } from '../app/pages.ts';
 import type { SeatFlag } from '../app/seat-flags.ts';
 import { ACCOUNTS } from '../app/accounts.ts';
 import { CLOSE_CREDITS_LABEL, CREDITS_TEXT, licensesUrl } from '../app/credits.ts';
@@ -20,7 +21,6 @@ import { FilePicker } from './file-picker.ts';
 import { FirstScreen } from './first-screen.ts';
 import { MessageBox } from './message-box.ts';
 import { ModalDialog } from './modal-dialog.ts';
-import { MusicSwitch } from './music-switch.ts';
 import { SeatList } from './seat-list.ts';
 import { Settings } from './settings.ts';
 import type { SettingsActions } from './settings.ts';
@@ -28,12 +28,31 @@ import { SettingsMenu } from './settings-menu.ts';
 import { Title } from './title.ts';
 import { TitleCard } from './title-card.ts';
 import { Tooltips } from './tooltip.ts';
+import { TopNav } from './top-nav.ts';
 
 /** The time of the fade of the stage before a build, in milliseconds, as in `ui.css`. */
 const STAGE_FADE_MS = 150;
 
 /** The time that the label of a clicked player stays, in milliseconds (design 2.3). */
 const PICK_LABEL_MS = 2000;
+
+/** The text of the button of the bar that goes back to the stage from a page (design 2.3). */
+const SHOW_STAGE_TEXT = 'Show the stage';
+
+/**
+ * Creates the empty element of a page of the top nav (design 2.3). It takes the focus after a
+ * click on its link, and it is not in the Tab order.
+ *
+ * @param page The page.
+ * @returns The hidden page.
+ */
+function createPage(page: Exclude<AppPage, 'stage'>): HTMLElement {
+  const element = createElement('main', 'page');
+  element.id = `page-${page}`;
+  element.tabIndex = -1;
+  element.hidden = true;
+  return element;
+}
 
 /** The time that the status of "Share" stays, in milliseconds (design 2.8). */
 const LINK_STATUS_MS = 4000;
@@ -50,8 +69,8 @@ interface UiActions extends BarActions, SettingsActions {
   readonly onSelectDemo: (id: DemoId) => void;
   /** A click on the row of the last file of the user. */
   readonly onSelectFile: () => void;
-  /** Each show of "Discover" or of "Library" in the tab "Music" (design 10.2). */
-  readonly onServerView: (view: 'discover' | 'library') => void;
+  /** A click on a link of the top nav or on "Show the stage" (design 2.3). */
+  readonly onPage: (page: AppPage) => void;
   /**
    * A click on "Make music with AI" of the first screen or of the tab "Music" (design 10.2).
    * The button gets the focus after the dialog.
@@ -90,11 +109,13 @@ export class Ui {
   readonly message: MessageBox;
   readonly drawer: Drawer;
   readonly demoList: DemoList;
+  /** The top nav, or `null` in a build with no server (design 2.3). */
+  readonly topNav: TopNav | null = null;
   /**
-   * The switch "Demos", "Discover", and "Library", or `null` in a build with no server (design
-   * 10.2).
+   * The full-width pages "Discover" and "Create" below the top nav, or `null` in a build with no
+   * server (design 2.3, 10.2). The chunk `library` fills them.
    */
-  readonly #musicSwitch: MusicSwitch | null = null;
+  readonly #pages: Readonly<Record<Exclude<AppPage, 'stage'>, HTMLElement>> | null = null;
   readonly seatList: SeatList;
   readonly settings: Settings;
   /** The Settings menu of the bar, which holds {@link Ui.settings} (design 2.8). */
@@ -194,21 +215,18 @@ export class Ui {
     );
     // The file button stands below the demo list, because it also selects a piece (design 2.8).
     const picker = new FilePicker(actions.onFile, ACCOUNTS ? actions.onMakeMusic : null);
-    const demos = [this.demoList.element, picker.element];
+    this.drawer.addTab('demos', 'Music', this.demoList.element, picker.element);
     if (ACCOUNTS) {
-      // With the server, the switch "Demos", "Discover", and "Library" stands at the top (10.2).
-      const musicSwitch = new MusicSwitch(demos, actions.onServerView);
-      this.#musicSwitch = musicSwitch;
-      this.drawer.addTab(
-        'demos',
-        'Music',
-        musicSwitch.element,
-        ...demos,
-        musicSwitch.discover,
-        musicSwitch.library,
-      );
-    } else {
-      this.drawer.addTab('demos', 'Music', ...demos);
+      // With the server, the top nav holds the logo and the links of the pages (design 2.3).
+      this.topNav = new TopNav(this.title.logo, import.meta.env.BASE_URL, actions.onPage);
+      this.topNav.show('stage');
+      this.#pages = { discover: createPage('discover'), create: createPage('create') };
+      const stageButton = createButton('stage-button', '');
+      stageButton.append(createElement('span', '', SHOW_STAGE_TEXT), createIcon('chevron'));
+      stageButton.addEventListener('click', () => {
+        actions.onPage('stage');
+      });
+      this.bar.addStageButton(stageButton);
     }
     this.seatList = new SeatList(actions.onSeatFlag, this.#tooltips, () => {
       this.drawer.focusTab('seats');
@@ -273,6 +291,10 @@ export class Ui {
     // `ui.css` shows the hint only in Cinematic mode on a touch screen in portrait (design 2.5).
     const turnHint = createElement('p', 'turn-hint', TURN_HINT_TEXT);
     turnHint.setAttribute('aria-hidden', 'true');
+    if (this.topNav && this.#pages) {
+      // The nav and the pages come first in the focus order, before the title (design 2.8).
+      this.title.element.before(this.topNav.element, this.#pages.discover, this.#pages.create);
+    }
     parent.append(
       this.titleCard.element,
       this.#dragHint,
@@ -363,7 +385,6 @@ export class Ui {
    * 2.8). The button "Select music" of the first screen uses it.
    */
   #openDemoList(): void {
-    this.#musicSwitch?.show('demos');
     this.drawer.showTab('demos');
     this.drawer.setOpen(true);
     this.demoList.element.scrollTop = 0;
@@ -371,49 +392,43 @@ export class Ui {
   }
 
   /**
-   * Opens the drawer at "Library" (design 10.2): the hash `#library`, and the return from a
-   * sign-in.
-   */
-  openLibrary(): void {
-    this.drawer.showTab('demos');
-    this.#musicSwitch?.show('library');
-    this.drawer.setOpen(true);
-  }
-
-  /**
-   * Shows "Discover" or "Library" in the tab "Music" for the piece of a link (design 10.2), with
-   * no change of the drawer and of its tab. Thus an open drawer shows the list that holds the
-   * piece, and a closed drawer stays closed.
+   * Shows a page of the top nav over the stage, or the stage (design 2.3). A page closes the
+   * drawer and the Settings menu, and the bar shows "Show the stage" in place of the buttons of the
+   * view. The page gets the focus, so that a screen reader starts at its heading.
    *
-   * @param view The list.
+   * @param page The page.
+   * @param focus True to give the focus to the page.
    */
-  showMusicView(view: 'discover' | 'library'): void {
-    this.#musicSwitch?.show(view);
-  }
-
-  /**
-   * Shows "Library" in the tab "Music" after the AI made a new piece (design 11.8). The drawer
-   * opens on a screen wider than the phone layout. On a phone, the sheet stays closed, so that the
-   * new piece shows on the stage, and the next open of the sheet shows the library.
-   */
-  showLibrary(): void {
-    this.drawer.showTab('demos');
-    this.#musicSwitch?.show('library');
-    if (!this.#phone.matches) {
-      this.drawer.setOpen(true);
+  showPage(page: AppPage, focus: boolean): void {
+    const pages = this.#pages;
+    if (!pages) {
+      return;
+    }
+    if (page === 'stage') {
+      delete document.body.dataset['page'];
+    } else {
+      document.body.dataset['page'] = page;
+      this.drawer.setOpen(false);
+      this.settingsMenu.setOpen(false);
+    }
+    pages.discover.hidden = page !== 'discover';
+    pages.create.hidden = page !== 'create';
+    this.topNav?.show(page);
+    if (focus && page !== 'stage') {
+      pages[page].focus({ preventScroll: true });
     }
   }
 
   /**
-   * Puts the library panel and the list "Discover" into their slots of the tab "Music" (design
-   * 10.2). The chunk `library` loads at the first show of one of them, so the app gives them here.
+   * Puts the library panel and the list "Discover" into their pages (design 10.2). The chunk
+   * `library` loads at the first show of a page, so the app gives them here.
    *
    * @param library The library panel, `LibraryPanel.element`.
    * @param discover The list "Discover", `DiscoverPanel.element`.
    */
   placeLibrary(library: HTMLElement, discover: HTMLElement): void {
-    this.#musicSwitch?.library.append(library);
-    this.#musicSwitch?.discover.append(discover);
+    this.#pages?.create.append(library);
+    this.#pages?.discover.append(discover);
   }
 
   /**

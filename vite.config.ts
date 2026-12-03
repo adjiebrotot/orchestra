@@ -165,7 +165,8 @@ function webApplication(): string {
 /**
  * Gives the value of each placeholder `%NAME%` of `index.html`, ready for its place in the HTML:
  * the URL of the default demo for the preload script, the title lines of the default demo for the
- * static title (design 2.8, 7.2), and the texts of search and share (7.4). Each value comes from
+ * static title (design 2.8, 7.2), the texts of search and share (7.4), and the class of the body
+ * for the top nav (2.3). Each value comes from
  * a constant of the app, so that the page and the app cannot differ.
  *
  * @param base The base path of the site.
@@ -186,6 +187,8 @@ function indexValues(base: string): ReadonlyMap<string, string> {
     ['SHARE_IMAGE_HEIGHT', String(SHARE_IMAGE.height)],
     ['SHARE_IMAGE_ALT', escapeHtml(SHARE_IMAGE.alt)],
     ['WEB_APPLICATION', webApplication()],
+    // A build with the server has the top nav, so the title stands below it at the first paint.
+    ['BODY_CLASS', ACCOUNTS ? 'has-nav' : ''],
   ]);
 }
 

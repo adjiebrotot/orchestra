@@ -61,6 +61,8 @@ import type { SeatFlag, SeatFlags } from './seat-flags.ts';
 import { noteLightsHeight, stageCover } from './stage-cover.ts';
 import { PHONE_LAYOUT_QUERY } from './phone-layout.ts';
 import { planFileSteps, planScoreSteps } from './scene-plan.ts';
+import { pageDocumentTitle, pageOfPath, pagePath } from './pages.ts';
+import type { AppPage } from './pages.ts';
 import { autoLabels, notesSetting } from './settings.ts';
 import type { FrameRateSetting, QualitySetting, WireframeSetting } from './settings.ts';
 import { SystemMedia } from './system-media.ts';
@@ -150,6 +152,10 @@ export class App {
   #countdown: 'idle' | 'running' | 'stopped' | 'done' = 'idle';
   /** True after the first drag or pinch of the view in the session: the drag hint goes (2.8). */
   #dragged = false;
+  /** The page of the top nav that covers the stage, or `stage` (design 2.3). */
+  #page: AppPage = 'stage';
+  /** The title of the document for the stage: the title of its piece (design 7.4). */
+  #stageTitle = document.title;
   /** The camera of the shot of the last frame, which `cameraAt()` writes. */
   readonly #shotCamera = createCameraPose();
   /** The phone layout of design 2.8, which moves the frame above the sheet. */
@@ -237,10 +243,8 @@ export class App {
           this.#ui.closeSheetAfterSelection();
           this.#selectOwnFile();
         },
-        onServerView: (view) => {
-          this.#library.withPanel((panel) => {
-            panel.showView(view);
-          });
+        onPage: (page) => {
+          this.showPage(page, true);
         },
         onMakeMusic: (button) => {
           this.#library.withPanel((panel) => {
@@ -338,6 +342,9 @@ export class App {
       },
       writeLink: () => {
         this.#writeLink();
+      },
+      showPage: (page) => {
+        this.showPage(page, true);
       },
       showMessage: (message) => {
         this.#message = message;
@@ -707,17 +714,86 @@ export class App {
    * open it. The address adds no entry to the history.
    */
   #writeLink(): void {
-    const piece = this.#piece;
-    if (!piece) {
-      return;
-    }
+    // A page of the top nav has its own address (design 2.3).
+    const link = this.#page === 'stage' ? this.#link() : null;
     const { pathname, search, hash } = window.location;
-    const shown = piece.libraryId === null ? { file: piece.file } : { piece: piece.libraryId };
-    const film = this.#cameraMode === 'cinematic';
-    const link = pieceLink(shown, film, pathname, search, import.meta.env.BASE_URL, this.#venue);
-    if (`${pathname}${search}${hash}` !== link) {
+    if (link !== null && `${pathname}${search}${hash}` !== link) {
       history.replaceState(history.state, '', link);
     }
+  }
+
+  /**
+   * Gives the address of the current piece (design 2.2, 10.3), from `pieceLink()`.
+   *
+   * @returns The path, the query, and the hash, or `null` before the first piece.
+   */
+  #link(): string | null {
+    const piece = this.#piece;
+    if (!piece) {
+      return null;
+    }
+    const { pathname, search } = window.location;
+    const shown = piece.libraryId === null ? { file: piece.file } : { piece: piece.libraryId };
+    const film = this.#cameraMode === 'cinematic';
+    return pieceLink(shown, film, pathname, search, import.meta.env.BASE_URL, this.#venue);
+  }
+
+  /** The page of the top nav that covers the stage, or `stage` (design 2.3). */
+  get page(): AppPage {
+    return this.#page;
+  }
+
+  /**
+   * Shows a page of the top nav over the stage, or the stage (design 2.3). The first show of a
+   * page loads the chunk `library`, and a show of "Discover" loads its list. The title of the
+   * document follows the page. A move from a control of the app adds an entry to the history. A
+   * move in the history adds none, and it keeps the address.
+   *
+   * @param page The page.
+   * @param push True for a move from a control of the app.
+   */
+  showPage(page: AppPage, push: boolean): void {
+    const from = this.#page;
+    if (!ACCOUNTS || page === from) {
+      return;
+    }
+    this.#page = page;
+    const base = import.meta.env.BASE_URL;
+    const { search } = window.location;
+    if (page === 'stage') {
+      this.#ui.showPage('stage', false);
+      document.title = this.#stageTitle;
+      if (push) {
+        history.pushState(null, '', `${base}${search}`);
+        this.#writeLink();
+      }
+      return;
+    }
+    if (push) {
+      history.pushState(null, '', `${pagePath(page, base)}${search}`);
+    }
+    this.#ui.showPage(page, push);
+    document.title = pageDocumentTitle(page);
+    this.#library.withPanel((panel) => {
+      panel.showView(page === 'discover' ? 'discover' : 'library');
+    });
+  }
+
+  /**
+   * Shows the page of the address after a move in the history (design 2.3).
+   *
+   * @param path The path of the address, `location.pathname`.
+   * @returns True if the move needs nothing more: the path names a page, or the address names the
+   *   piece on the stage. False if the caller opens the piece of the address.
+   */
+  followPath(path: string): boolean {
+    const page = pageOfPath(path, import.meta.env.BASE_URL, ACCOUNTS);
+    this.showPage(page, false);
+    if (page !== 'stage') {
+      return true;
+    }
+    const { pathname, search, hash } = window.location;
+    return this.#link() === `${pathname}${search}${hash}`;
   }
 
   /** Cinematic or Free (design 2.5). */
@@ -1196,7 +1272,10 @@ export class App {
     this.#ui.title.show(lines.title, lines.composer);
     this.#ui.titleCard.setPiece(lines.title, lines.composer);
     this.#media.showPiece(lines);
-    document.title = page;
+    this.#stageTitle = page;
+    if (this.#page === 'stage') {
+      document.title = page;
+    }
   }
 
   /**
@@ -1297,6 +1376,14 @@ export class App {
         shot = cameraAt(piece.shots, this.#songTime, transport, view, this.#shotCamera);
       }
     }
+    if (this.#page !== 'stage') {
+      // A page covers the stage, so the frame draws nothing and measures no tier (design 2.3).
+      this.#updateUi(wallTime);
+      if (piece) {
+        this.#playback.startOnce(piece);
+      }
+      return;
+    }
     this.#followTier(wallTime);
     this.#updateUi(wallTime);
     const drawer = this.#ui.drawer;
@@ -1394,8 +1481,9 @@ export class App {
       cinematic,
       playing: status.playing,
       idleSec: wallTime - this.#activeAt,
-      // The open Settings menu is a part of the bar, so the bar stays while it is open.
-      focused: ui.bar.focused || ui.settingsMenu.open,
+      // The open Settings menu is a part of the bar, so the bar stays while it is open. Over a
+      // page, the bar always shows, because it is the only control of the music there.
+      focused: ui.bar.focused || ui.settingsMenu.open || this.#page !== 'stage',
       hovered: ui.bar.hovered,
       drawerOpen: ui.drawer.open,
       panelFocused: cinematic && ui.panelFocused,

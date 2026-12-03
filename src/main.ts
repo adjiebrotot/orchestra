@@ -1,5 +1,6 @@
 // The look override of the dev server is the first import, so that it changes the look values
 // before the other modules read them at their load (`src/app/look-override.ts`).
+import { pageOfPath } from './app/pages.ts';
 import { soloFromQuery } from './app/look-override.ts';
 import { inject } from '@vercel/analytics';
 import { App } from './app/app.ts';
@@ -122,11 +123,19 @@ function start(canvas: HTMLCanvasElement, scene: StageScene): void {
   // 2.2, 10.3). A change of the address shows its piece. It is no user gesture, so the first
   // screen waits for a click.
   window.addEventListener('popstate', () => {
+    // A path of a page shows the page, and the piece stays (design 2.3).
+    if (ACCOUNTS && app.followPath(location.pathname)) {
+      return;
+    }
     // The hash `#library` only opens the library, and the piece stays (design 10.2).
     if (!ACCOUNTS || !app.showHashPanel(location.hash)) {
       openAddress(app).catch(reportError);
     }
   });
+  // The paths `/discover` and `/create` open their pages over the stage (design 2.3).
+  if (ACCOUNTS) {
+    app.showPage(pageOfPath(location.pathname, import.meta.env.BASE_URL, ACCOUNTS), false);
+  }
   // The library opens after the first piece shows, because a new piece clears the message of a
   // failed sign-in.
   const hash = location.hash;

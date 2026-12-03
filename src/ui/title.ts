@@ -84,6 +84,11 @@ export class Title {
     this.#trackHover(this.repositoryLink);
   }
 
+  /** The logo with the link to GitHub. The top nav of a build with the server takes it. */
+  get logo(): HTMLElement {
+    return this.#logo;
+  }
+
   /**
    * Records the hover of a control of the title.
    *
