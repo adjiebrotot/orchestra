@@ -20,6 +20,7 @@ import { addLamp, createGlows, lampMaterial } from './hall-lamps.ts';
 import type { HallLamp } from './hall-lamps.ts';
 import { TriangleList } from './hall-mesh.ts';
 import type { HallMesh } from './hall-mesh.ts';
+import { addBalconies, balconyStations } from './hall-balcony.ts';
 import { ORGAN } from './hall-organ.ts';
 import { addWalls, oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
@@ -231,6 +232,7 @@ export function buildHall(stageSide: number): HallData {
     dark: srgb(HALL_COLORS.underside),
   };
   addWalls(shell, room, palette);
+  addBalconies(shell, room, palette);
   addStalls(shell, room, palette);
   addChoirTerrace(shell, room, palette);
 
@@ -246,6 +248,13 @@ export function buildHall(stageSide: number): HallData {
     lampList.push({ center, glow: HALL.glow.wall });
     addLamp(lamps, center, low.size / 2, lampColor);
   };
+  for (const [index, tier] of room.tiers.entries()) {
+    for (const [x, z] of balconyStations(room, tier)) {
+      const center: Vec3 = [x, rows[index + 1] ?? 0, z];
+      lampList.push({ center, glow: HALL.glow.rail });
+      addLamp(lamps, center, HALL.lampSize / 2, lampColor);
+    }
+  }
   for (let k = 0; k * bayZ < room.z1 - room.z0 - 1e-6; k++) {
     const z = room.z0 + (k + 0.5) * bayZ;
     sconce(room.x0 + inset, z);

@@ -240,6 +240,28 @@ void main() {
     float top = kind == ${HALL_KIND.seatTop} ? 0.9 : 0.75 + 0.5 * vLocal;
     albedo = vColor * top * (1.0 - 0.7 * seam);
     poolScale = 0.0;
+  } else if (kind == ${HALL_KIND.trim}) {
+    // The front of a balcony: a gilded rail band on top, and below it a panel with a gilded frame
+    // in each bay.
+    float height = uSpans[1].x - uSpans[0].y;
+    float h = vLocal * height;
+    float e = (0.5 - abs(cell)) * arc;
+    float frame = min(min(h - 0.12 * height, 0.72 * height - h), e - 0.1 * uUnit);
+    if (vLocal > 0.72) {
+      float flute = 0.5 + 0.5 * cos(dx * 70.0);
+      albedo = uGold * (0.38 + 0.2 * flute);
+    } else if (frame > 0.0) {
+      albedo = uFabric * (0.8 + 0.3 * vLocal);
+      albedo = mix(albedo, uGold * 0.7, smoothstep(0.012 * uUnit, 0.0, abs(frame - 0.01 * uUnit)));
+    } else {
+      albedo = uGold * 0.35;
+    }
+  } else if (kind == ${HALL_KIND.rail}) {
+    albedo = uGold * 0.8;
+  } else if (kind == ${HALL_KIND.column}) {
+    // A gilded column with a bright foot and a bright capital.
+    float capital = max(smoothstep(0.9, 0.94, vLocal), 1.0 - smoothstep(0.03, 0.06, vLocal));
+    albedo = uGold * (0.4 + 0.4 * capital);
   } else {
     albedo = vColor;
     poolScale = 0.0;

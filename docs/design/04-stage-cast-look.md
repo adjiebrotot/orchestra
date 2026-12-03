@@ -1550,7 +1550,14 @@ hall wins over the round hall that `scene.png` shows (design 1).
 - **Choir terrace.** Behind the stage, rows of seats on treads rise toward the wall and face the
   audience (`addChoirTerrace()`, `SEATS.choir`). It fills the part of the default view behind the
   orchestra, as the choir seats of the Golden Hall. The aisles have a red runner and a lit riser.
-- **Lamps.** Warm lamps with a soft glow disc (`HALL.glow`) hang on the walls (`HALL.wallLamps`).
+- **Balconies.** Two tiers of balcony (`HALL.tiers`) run along the two long walls and the wall at
+  the audience end, as a U (`addBalconies()` of `scene/hall-balcony.ts`). Each has a slab, a front
+  with a gilded rail band and a framed panel in each bay, a row of red seats that face the hall,
+  and a slender gilded column under the front at the middle of each bay (`BALCONY`). The columns of
+  the upper tier stand on the lower balcony. The seats of the floor leave a free strip for the
+  columns along the side walls.
+- **Lamps.** Warm lamps with a soft glow disc (`HALL.glow`) stand on each rail above each column,
+  and hang on the walls (`HALL.wallLamps`).
   The wall behind the stage has none in the middle (`HALL.wallLamps.backGap`), because a lamp
   there floated above the orchestra and near the title of the first screen (2.8).
 - **Floor.** The floor is a plane of the size of the room (`createFloor()` of `scene/hall-floor.ts`).

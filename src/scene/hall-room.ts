@@ -6,8 +6,10 @@ import { HALL_KIND } from './hall-shader.ts';
 
 /** One balcony tier of the room, in meters. */
 export interface HallTier {
-  /** The height of the underside of the balcony slab. */
+  /** The height of the floor of the balcony: the top of the slab, where the seats stand. */
   readonly floor: number;
+  /** The height of the underside of the balcony slab. */
+  readonly underside: number;
   /** The height of the top of the rail. */
   readonly rail: number;
   /** The depth of the balcony from its wall. */
