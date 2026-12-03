@@ -1589,11 +1589,13 @@ hall wins over the round hall that `scene.png` shows (design 1).
   the pillar are boxes (`addBox()`), so that they have depth. The pillars of the upper tier stand on
   the lower balcony. The seats of the floor leave a free strip for the pillars along the side walls.
 - **Organ.** The organ stands on the wall behind the stage, high above the stage (`ORGAN` of
-  `scene/hall-organ.ts`): a dark case behind the pipes, a ledge with a panelled front on the cornice
-  of the stage wall, and gilded pipes in a tower at the middle and a tower at each side, with lower
-  flats between them (`addOrgan()`, `organPipes()`). A pipe is one quad. The shader draws its round
-  shading, its mouth, and its open top from the world position. No window stands in the part of the
-  wall behind the organ.
+  `scene/hall-organ.ts`): gilded pipes in a tower at the middle and a tower at each side, with lower
+  flats between them, on a ledge with a panelled front on the cornice of the stage wall
+  (`addOrgan()`, `organPipes()`). A pipe is one quad. The shader draws its round shading, its mouth,
+  and its open top from the world position. The case follows the groups of pipes: a dark back with a
+  gilded cornice on each group, a gilded post at each end of a group, and a pediment over the middle
+  tower. The gilded parts have the kind `gilt`: carved gilding that the shader draws as a lattice of
+  rosettes. No window stands in the part of the wall behind the organ.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of `scene/hall-ceiling.ts`).
   The shader draws coffers of cream plaster with ribs, a gilded fillet around each recess, and a
   gilded rosette in the middle of each coffer. A whole and odd number of coffers fills each

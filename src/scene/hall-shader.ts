@@ -30,6 +30,7 @@ export const HALL_KIND = {
   apron: 15,
   ceiling: 16,
   chandelier: 17,
+  gilt: 18,
 } as const;
 
 /**
@@ -492,6 +493,18 @@ void main() {
     // side, so that a stack of blocks reads as a moulding.
     float lit = abs(n.y) > 0.5 ? (n.y > 0.0 ? 1.15 : 0.5) : 0.65 + 0.45 * vLocal;
     albedo = vColor * lit;
+    poolScale = 0.5;
+  } else if (kind == ${HALL_KIND.gilt}) {
+    // Carved gilding: a lattice of rosettes on each face, bright on the raised parts, with a
+    // light top and a shaded foot, as the frame of the stage end and the case of the organ.
+    vec2 q = abs(n.z) > 0.5 ? p.xy : (abs(n.x) > 0.5 ? p.zy : p.xz);
+    float cell = 0.03 * uUnit;
+    vec2 g = fract(q / cell) - 0.5;
+    float rose = smoothstep(0.44, 0.16, length(g));
+    float leaf = 0.5 + 0.5 * cos((q.x + q.y) / cell * 6.28318);
+    float lit = abs(n.y) > 0.5 ? (n.y > 0.0 ? 1.2 : 0.55) : 0.75 + 0.35 * vLocal;
+    albedo = vColor * (0.42 + 0.6 * rose + 0.12 * leaf) * lit;
+    relief = 0.9 + 0.15 * rose;
     poolScale = 0.5;
   } else if (kind == ${HALL_KIND.ceiling}) {
     // The ceiling: coffers with ribs between them, a gilded fillet around each recess, and a

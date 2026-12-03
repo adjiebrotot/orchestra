@@ -1,7 +1,8 @@
+import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { addFacing } from './hall-mesh.ts';
+import { addBox, addFacing } from './hall-mesh.ts';
 import type { TriangleList } from './hall-mesh.ts';
-import { HALL_KIND } from './hall-shader.ts';
+import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 
 /** A tower of the organ: a group of tall pipes. */
@@ -84,10 +85,58 @@ export function organPipes(unit: number): OrganPipes {
   return { width, pipes };
 }
 
+/** The width of a part of the case that stands out of the wall: a post between two groups. */
+const POST = { half: 0.01, depth: 0.045 } as const;
+
+/** The height of the cornice on a group of pipes, and how far it stands out from the wall. */
+const CASE_CORNICE = { height: 0.014, depth: 0.05 } as const;
+
+/** The height of the pediment over the middle tower, and its extra width at each side. */
+const CASE_PEDIMENT = { height: 0.07, extra: 0.012 } as const;
+
+/** A group of pipes of the case: from `from` to `to` across the organ, as parts of its half width. */
+interface CaseGroup {
+  /** The least and the largest place across the organ, as a part of the half width. */
+  readonly span: readonly [from: number, to: number];
+  /** The height of the group, as a part of the hall unit. */
+  readonly height: number;
+}
+
 /**
- * Adds the organ (design 4.5, hall): a dark case on the wall behind the stage, a ledge, and the
- * gilded pipes in front of the case. The shader draws the shape of each pipe, so a pipe is one
- * quad.
+ * Gives the groups of the case from the left: the towers of {@link ORGAN}.towers, and a flat in
+ * each gap between two towers and at each end.
+ *
+ * @returns The groups.
+ */
+function caseGroups(): readonly CaseGroup[] {
+  const towers: CaseGroup[] = [];
+  for (const tower of ORGAN.towers) {
+    for (const sign of tower.middle > 0 ? [-1, 1] : [1]) {
+      const middle = sign * tower.middle;
+      towers.push({ span: [middle - tower.half, middle + tower.half], height: tower.height });
+    }
+  }
+  const sorted = towers.toSorted((a, b) => a.span[0] - b.span[0]);
+  const groups: CaseGroup[] = [];
+  let at = -1;
+  for (const tower of sorted) {
+    if (tower.span[0] > at) {
+      groups.push({ span: [at, tower.span[0]], height: ORGAN.flat });
+    }
+    groups.push(tower);
+    at = tower.span[1];
+  }
+  if (at < 1) {
+    groups.push({ span: [at, 1], height: ORGAN.flat });
+  }
+  return groups;
+}
+
+/**
+ * Adds the organ (design 4.5, hall): a case of gilded posts, cornices, and a pediment on the wall
+ * behind the stage, a ledge, and the gilded pipes in front of a dark back. The back and the posts
+ * follow the towers, so the case has the form of the organ and no dark block above its flats. The
+ * shader draws the shape of each pipe, so a pipe is one quad.
  *
  * @param list The triangles of the shell.
  * @param room The plan.
@@ -99,24 +148,64 @@ export function addOrgan(list: TriangleList, room: HallRoom, palette: HallPalett
   const base = room.floorY + ORGAN.base * unit;
   const front: Vec3 = [0, 0, 1];
   const { width, pipes } = organPipes(unit);
-  const tallest = Math.max(...pipes.map((pipe) => pipe.height));
-  // The case: the dark back of the pipes, with a margin above the tallest pipe.
   const margin = 0.04 * unit;
-  addFacing(
-    list,
+  const gilt = HALL_KIND.gilt + FIXED_KIND;
+  const ledgeLow = base - ORGAN.ledge.height * unit;
+  const [shellR, shellG, shellB] = palette.shell;
+  const back: Rgb = [shellR * 0.28, shellG * 0.28, shellB * 0.28];
+  const groups = caseGroups();
+  // The back of each group: a dark panel with a margin above its tallest pipe, and a cornice.
+  for (const group of groups) {
+    const [x0, x1] = [group.span[0] * half, group.span[1] * half];
+    const top = base + group.height * unit + margin;
+    addFacing(
+      list,
+      [
+        [x0, ledgeLow, z0 + 0.01 * unit],
+        [x1, ledgeLow, z0 + 0.01 * unit],
+        [x1, top, z0 + 0.01 * unit],
+        [x0, top, z0 + 0.01 * unit],
+      ],
+      back,
+      HALL_KIND.organCase,
+      front,
+    );
+    const cornice = CASE_CORNICE;
+    const min: Vec3 = [x0 - POST.half * unit, top, z0];
+    const max: Vec3 = [
+      x1 + POST.half * unit,
+      top + cornice.height * unit,
+      z0 + cornice.depth * unit,
+    ];
+    addBox(list, min, max, palette.gold, gilt, ['-z', '-y']);
+  }
+  // A post at each end of a group, as tall as the taller group beside it.
+  const edges = [groups[0]?.span[0] ?? -1, ...groups.map((group) => group.span[1])];
+  for (const [k, edge] of edges.entries()) {
+    const height = Math.max(groups[k - 1]?.height ?? 0, groups[k]?.height ?? 0);
+    const x = edge * half;
+    const min: Vec3 = [x - POST.half * unit, ledgeLow, z0];
+    const max: Vec3 = [x + POST.half * unit, base + height * unit + margin, z0 + POST.depth * unit];
+    addBox(list, min, max, palette.gold, gilt, ['-z', '-y']);
+  }
+  // The pediment over the cornice of the middle tower.
+  const middle = groups.find((group) => group.span[0] < 0 && group.span[1] > 0);
+  const topMiddle = base + (middle?.height ?? 0) * unit + margin + CASE_CORNICE.height * unit;
+  const reach = (middle?.span[1] ?? 0) * half + CASE_PEDIMENT.extra * unit;
+  const pedimentZ = z0 + CASE_CORNICE.depth * unit + 0.002 * unit;
+  list.add(
     [
-      [-half - margin, base - ORGAN.ledge.height * unit, z0 + 0.01 * unit],
-      [half + margin, base - ORGAN.ledge.height * unit, z0 + 0.01 * unit],
-      [half + margin, base + tallest + margin, z0 + 0.01 * unit],
-      [-half - margin, base + tallest + margin, z0 + 0.01 * unit],
+      [-reach, topMiddle, pedimentZ],
+      [reach, topMiddle, pedimentZ],
+      [0, topMiddle + CASE_PEDIMENT.height * unit, pedimentZ],
     ],
-    palette.dark,
-    HALL_KIND.organCase,
-    front,
+    palette.gold,
+    [0, z0],
+    gilt,
+    [0, 0, 1],
   );
   // The ledge under the pipes: its front, and its top.
   const ledgeZ = z0 + ORGAN.ledge.depth * unit;
-  const ledgeLow = base - ORGAN.ledge.height * unit;
   addFacing(
     list,
     [
