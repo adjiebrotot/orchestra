@@ -72,8 +72,9 @@ makes from the facts of its sources.
 - The stage is only as deep as the orchestra and the choir need: the wall behind it stands about
   1.7 m behind the back edge of the stage outline of the layout, as in `hall-target.webp`, with no
   empty floor behind the players.
-- The room is ivory and gold under a warm white light (section 3). The stage keeps the amber of its
-  wood, so the stage and the players stay the warmest part of each frame.
+- The room is warm cream, wood, and gold under an amber light, as in `hall-target.webp`, and the
+  room above the stage is darker than the stage. The stage keeps the amber of its wood, so the
+  stage and the players stay the warmest part of each frame.
 - The organ stands in a case of warm wood with gilded pipes in arched bays, high above the stage, as
   in `hall-target.webp` (section 2). The case has a post between two bays and a cornice over each
   bay.
@@ -81,8 +82,8 @@ makes from the facts of its sources.
   shell around the stage, with a warm light from below, as in `hall-target.webp` (section 2).
 - The chandeliers hang in a row along the long axis of the ceiling, as bells of crystal with a
   fringe of drops, as in Vienna and Berlin (section 3).
-- The balconies have ivory fronts with gilded rosettes and a red panel in each bay, on pillars with
-  an ivory shaft and a gilded base and capital (section 3).
+- The balconies have cream fronts with gilded rosettes and a red panel in each bay, on pillars with
+  a cream shaft and a gilded base and capital (section 3).
 - A statue of marble stands in a niche above the upper balcony, in each bay that has no window
   (section 3).
 - Next target (from section 3): caryatids under the balcony.

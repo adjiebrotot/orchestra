@@ -9,7 +9,7 @@
 - A cinematic stage light. The key light goes from the front of the stage to the back, so the
   shadows fall back. Rim lights behind the stage light the heads and give the visible beam, with
   haze and dust motes (4.5, light and render).
-- A warm shoebox concert hall: a tall rectangular room with ivory and gold walls, the stage at one
+- A warm shoebox concert hall: a tall rectangular room with cream and gold walls, the stage at one
   end, and rows of small warm lamps along the walls (4.5, Hall and venues). The low row of wall
   lamps has a gap behind the stage, so that no lamp floats above the orchestra. The lamps bloom, and
   in a close shot they become soft discs. Settings also offers a Nordic Christmas town at night and
@@ -1269,10 +1269,11 @@ when no light value can match the lit pixels of the reference.
 
 - **Scene colors.** `SCENE_COLORS` of `models/colors.ts` (chairs, stands, sheets), `STAGE_COLORS` of
   `models/props.ts` (stage, risers, podium), and `HALL_COLORS` of `scene/hall.ts`. The hall is a
-  bright room of ivory plaster, light wood, gold, and red cloth under a warm white light. The stage
-  is an amber wood with a tone for each plank and dark seams, and a baked light (`SIDE_GLOW`) keeps
-  its sides from black. The chairs are a honey wood. The music stands are black with a warm gray
-  desk, because black desks were the largest shapes of some close shots.
+  room of warm cream plaster, wood, gold, and red cloth under an amber light (`HALL_LIGHT`). The
+  room above the stage is darker than the stage. The stage is an amber wood with a tone for each
+  plank and dark seams, and a baked light (`SIDE_GLOW`) keeps its sides from black. The chairs are a
+  honey wood. The music stands are black with a warm gray desk, because black desks were the largest
+  shapes of some close shots.
 - **Species colors.** `SPECIES_COLORS` gives each species the fur, the belly, and the accent color.
   A body keeps the face colors of its rig (4.4). The UI seat dots read the fur color, and a
   color rule of a rig can move the fur toward it. All bead eyes are black with a light. A body that
@@ -1539,7 +1540,7 @@ hall wins over the round hall that `scene.png` shows (design 1).
   end is behind the default camera, so that the default view and the shots in front of the stage
   stay in the room.
 - **Walls.** Each wall is one quad that turns into the room. The shader (`scene/hall-shader.ts`)
-  draws the wooden wainscot with raised panels, the ivory pilasters with a gilded base and capital,
+  draws the wooden wainscot with raised panels, the cream pilasters with a gilded base and capital,
   the recessed panels with gilded frames, the tall arched windows, and the gilded cornice from the
   world position. A window has a frame of plaster with a gilded edge, a cross of bars, and a cool
   light (`HALL_LIGHT.moon`). Under the lowest balcony, each wall also has real pilasters at the
@@ -1549,9 +1550,9 @@ hall wins over the round hall that `scene.png` shows (design 1).
   bays (`HALL.bay`), so that its middle bay stands at its middle. A window stands in every second
   bay, and a faint cool shaft (`SHAFTS` of `scene/hall-shafts.ts`) falls from every fourth window of
   a side wall and from the windows of the wall at the audience end. The windows give the warm hall a
-  cold counterpart. The light of the room is a warm white (`HALL_LIGHT`). The stage keeps the amber
-  of its wood, so the stage and the players stay the warmest part of each frame, with the walls as
-  an ivory backdrop.
+  cold counterpart. The light of the room is amber (`HALL_LIGHT`), and the room above the stage is
+  darker than the stage. The stage keeps the amber of its wood, so the stage and the players stay
+  the warmest part of each frame, with the walls as a warm cream backdrop.
 - **Stage wall.** The wall behind the stage has a panelled part under the organ (`STAGE_WALL` of
   `scene/hall-stage-wall.ts`), the backdrop of nearly each shot. The slat walls hide its outer part,
   so it shows between them. The shader draws a dado, light boards with a framed panel in each bay,
@@ -1590,10 +1591,10 @@ hall wins over the round hall that `scene.png` shows (design 1).
   `uArc`), as for the ledge of the organ. The faces are fixed, so that they never hide a player.
 - **Balconies.** Two tiers of balcony (`HALL.tiers`) run along the two long walls and the wall at
   the audience end, as a U (`addBalconies()` of `scene/hall-balcony.ts`). Each has a slab, a front
-  of ivory plaster with a band of gilded rosettes, a red panel with a gilded frame in each bay, and
+  of cream plaster with a band of gilded rosettes, a red panel with a gilded frame in each bay, and
   a gilded cap with a red cushion on the rail. A gilded corbel hangs under the front. A row of red
   seats faces the hall, and a pillar stands under the front at the middle of each bay (`BALCONY`,
-  `addPillar()`): a gilded base of two steps, a fluted shaft of ivory plaster, and a gilded capital
+  `addPillar()`): a gilded base of two steps, a fluted shaft of cream plaster, and a gilded capital
   of a neck, a flare, and a slab. The mouldings and the pillar are boxes (`addBox()`), so that they
   have depth. The pillars of the upper tier stand on the lower balcony. The seats of the floor leave
   a free strip for the pillars along the side walls.

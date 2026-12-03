@@ -135,17 +135,17 @@ export const HALL = {
 /** The colors of the hall, as sRGB (design 4.5, scene colors). */
 export const HALL_COLORS = {
   /** The warm wood of the wainscot at the foot of the walls. */
-  wood: '#86593a',
-  /** The ivory plaster of the walls, the pilasters, and the ceiling. */
-  plaster: '#e2d3ad',
+  wood: '#6e4426',
+  /** The warm cream plaster of the walls, the pilasters, and the ceiling. */
+  plaster: '#e6c995',
   /** The light wood of the panelled wall behind the stage. */
-  shell: '#cfb487',
+  shell: '#a9733f',
   /** The warm wood of the organ case and of the slat walls at the stage end. */
   caseWood: '#8c5a2e',
   /** The gilded edge of a rail, the frames of the panels, and the pipes. */
-  gold: '#c99a4a',
+  gold: '#d9a441',
   /** The cloth of the seats. */
-  fabric: '#7a2228',
+  fabric: '#7d1b26',
   underside: '#120d0a',
   /** The light of a lamp, in linear values above 1, so that the bloom takes it. */
   lamp: [9, 5.2, 2.4],
@@ -157,17 +157,18 @@ export const HALL_COLORS = {
  * the walls as a part of the light at the floor.
  */
 export const HALL_LIGHT = {
-  ambient: 0.3,
-  glow: 2.2,
+  ambient: 0.26,
+  glow: 2.4,
   glowReach: 0.7,
-  top: 0.55,
+  top: 0.32,
   /**
-   * The warm white color of the light of the stage and of the lamps, and the cool color of the room
-   * above. A white light with a little amber keeps the plaster ivory. The first amber light made
-   * it tan.
+   * The amber color of the light of the stage and of the lamps, and the dim amber color of the
+   * room above. The target image of the hall (`docs/reference/hall-target.webp`) shows warm wood,
+   * cream, and gold in amber light, with a room above the stage that is darker than the stage.
+   * The earlier white light and its cool room made the plaster pale and cold.
    */
-  warm: [1, 0.8, 0.56],
-  cool: [0.34, 0.44, 0.62],
+  warm: [1, 0.72, 0.42],
+  cool: [0.42, 0.28, 0.17],
   /** The color and the strength of the pool of light around a lamp. */
   pool: [1.5, 0.85, 0.4],
   /** The cool light that comes through the tall windows. */
