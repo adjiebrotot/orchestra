@@ -23,7 +23,7 @@ describe('viewTurn', () => {
 });
 
 describe('VIEW_ROWS', () => {
-  it('shows the models of animals.webp in its three rows (design 7.1)', () => {
+  it('shows the rabbits, the foxes, and other animals in three rows (design 7.1)', () => {
     expect(VIEW_ROWS.map((row) => row.title)).toEqual(['RABBITS', 'FOXES', 'OTHER ANIMALS']);
     expect(
       VIEW_ROWS.flatMap((row) => row.groups.map((g) => `${g.species} ${g.instrument}`)),
@@ -52,7 +52,7 @@ describe('the page of the bear family (design 7.1)', () => {
     ).toEqual(['polar-bear piano', 'bear baton', 'panda trombone']);
   });
 
-  it('reads the page from the query, with the animals of animals.webp by default', () => {
+  it('reads the page from the query, with VIEW_ROWS by default', () => {
     expect(viewPageOf('?page=bears').rows).toBe(BEAR_VIEW_ROWS);
     expect(viewPageOf('').rows).toBe(VIEW_ROWS);
     expect(viewPageOf('?page=other').rows).toBe(VIEW_ROWS);

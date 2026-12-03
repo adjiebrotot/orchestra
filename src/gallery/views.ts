@@ -2,12 +2,12 @@ import type { DemoId } from '../app/demos.ts';
 import type { SpeciesId } from '../models/species.ts';
 import type { InstrumentId } from '../models/instruments/types.ts';
 
-/** The three views of a model in `animals.webp`. */
+/** The three views of a model on the views page. */
 export type ViewSide = 'front' | 'side' | 'back';
 
 /**
  * One model of the views page, with its views (design 7.1). The model stands on its seat, on the
- * podium, or on the floor, with the props that `animals.webp` shows.
+ * podium, or on the floor, with its props.
  */
 export interface ViewGroup {
   readonly species: SpeciesId;
@@ -34,15 +34,14 @@ interface ViewRow {
   readonly groups: readonly ViewGroup[];
 }
 
-/** The side of the square views page, in CSS pixels: the size of `animals.webp`. */
+/** The side of the square views page, in CSS pixels. */
 export const VIEWS_PAGE_SIZE = 1024;
 
 /**
  * The body light of the views page (design 7.1). The intensities are three.js units, and the
  * page has the tone mapping of the stage (AgX) and the grade of its final pass, so that the
- * species colors read as on the stage. The values give the lit fur of the four model sheets within
- * 10% of their value (fox, rabbit, dog, and polar bear). A cool fill (`#c8d4ff`) made the shaded
- * white fur blue-gray, with a hue of 353 on the rabbit against 26 in its sheet, so the fill is warm.
+ * species colors read as on the stage. A cool fill (`#c8d4ff`) made the shaded white fur
+ * blue-gray, so the fill is warm.
  */
 export const VIEW_LIGHT = {
   /** The exposure of the AgX tone mapping. */
@@ -63,14 +62,12 @@ export const VIEW_LIGHT = {
   rim: 1.5,
 } as const;
 
-/** The angle of the camera of the views page above the floor, as in `animals.webp`. */
+/** The angle of the camera of the views page above the floor. */
 export const VIEW_ELEVATION_DEG = 8;
 
 /**
- * The rows of the views page (design 7.1). The places come from `animals.webp` (1024 × 1024 px),
- * so that a person can put the page beside the reference and compare each view. The wolf with the
- * clarinet and the dog with the cello, the cello player of the cast, take the places of the two
- * gray animals.
+ * The rows of the views page (design 7.1): the rabbits, the foxes, and other animals of the cast,
+ * at fixed places on the page of 1024 × 1024 px.
  */
 export const VIEW_ROWS: readonly ViewRow[] = [
   {
@@ -236,8 +233,7 @@ export function viewPageOf(query: string): ViewPage {
 
 /**
  * Gives the turn of a model around y for a view. A model faces -z, and the camera looks along -z.
- * The side view shows the right side of the model, which faces the right edge of the page, as in
- * `animals.webp`.
+ * The side view shows the right side of the model, which faces the right edge of the page.
  *
  * @param view The view.
  * @returns The turn, in radians.

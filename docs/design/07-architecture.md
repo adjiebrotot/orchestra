@@ -117,11 +117,10 @@ posed head of each bone.
 
 ### Views page
 
-`views.html` shows the animals with the rows, the places, and the labels of
-`docs/reference/animals.webp`, so that a person can put the two images side by side.
-`?page=bears` shows the bear family. The page has an orthographic camera, its own body light
-(`VIEW_LIGHT`), and the tone mapping and the grade of the stage (`GRADE_FUNCTION`, 4.5). One
-light serves all pages of `views.html`, and the stage keeps its own light.
+`views.html` shows animals of the cast from the front, the side, and the back, in rows with labels
+(`VIEW_ROWS`). `?page=bears` shows the bear family. The page has an orthographic camera, its own
+body light (`VIEW_LIGHT`), and the tone mapping and the grade of the stage (`GRADE_FUNCTION`, 4.5).
+One light serves all pages of `views.html`, and the stage keeps its own light.
 
 ### Test page
 

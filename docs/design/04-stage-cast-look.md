@@ -129,7 +129,7 @@ body of its own (4.4). The table gives the species of each section.
 | ------------------- | --------------------------------------------- | -------- | -------------------------- |
 | Violin, first seat  | rabbit (reference)                            | Flute    | fox, light tan (reference) |
 | Violin, second seat | fox, red-orange with a white face (reference) | Oboe     | mouse                      |
-| Viola               | cat                                           | Clarinet | wolf (`animals.webp`)      |
+| Viola               | cat                                           | Clarinet | wolf                       |
 | Cello               | dog                                           | Bassoon  | beaver                     |
 | Contrabass          | hippo                                         | Horn     | pig                        |
 | Harp                | deer                                          | Trumpet  | monkey                     |
@@ -141,8 +141,8 @@ body of its own (4.4). The table gives the species of each section.
 - The fox plays in two sections, in the two colors of the reference image (`fox-red` and
   `fox-tan`). The two foxes share one mesh and one rig, and the tan fox takes another palette of
   the same faces (`palette`) and, on a body with a color map, the color map of that palette.
-- The polar bear plays the piano and each keyboard seat of 3.8. The wolf is the gray clarinet
-  player of `animals.webp`. The penguins look like a choir in robes.
+- The polar bear plays the piano and each keyboard seat of 3.8. The penguins look like a choir in
+  robes.
 - The mouse, the beaver, and the monkey play with no chair (`noChair`), as a real mouse, beaver,
   or monkey stands on its hind legs (4.4, seat).
 - Further seats of a section alternate their species variants: a third violin seat uses rabbits

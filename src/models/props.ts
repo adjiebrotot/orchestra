@@ -76,7 +76,7 @@ export const CHAIR = {
   back: 0.45,
   /**
    * The height of the one wide top rail of the back. The rail ends at the back top, and the back
-   * is open below it, as on the chairs of `animals.webp`.
+   * is open below it.
    */
   rail: 0.1,
 } as const;

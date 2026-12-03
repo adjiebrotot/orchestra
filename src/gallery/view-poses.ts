@@ -131,7 +131,7 @@ function armsPose(
 /**
  * Calculates the pose of a wind player that holds the grips of its instrument with bent elbows
  * near the body. The views page uses it for a species that plays no wind instrument on the stage,
- * such as the rabbit and the red fox with the clarinet of `animals.webp`.
+ * such as the rabbit and the red fox with the clarinet.
  *
  * @param model The player model.
  * @returns The pose, or `null` if the instrument has no grip for a palm.
@@ -169,7 +169,7 @@ export function gripPose(model: PlayerModel): AnimalPose | null {
 
 /**
  * Calculates the pose of the conductor with the baton raised in the right hand and the left hand
- * low in front of the body, as the bear of `animals.webp`.
+ * low in front of the body.
  *
  * @param model The model of the conductor.
  * @returns The pose.

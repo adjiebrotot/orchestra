@@ -6,7 +6,7 @@ body {
 }
 
 body {
-  /* The background of the reference image docs/reference/animals.webp. */
+  /* A near-black background, so that the warm light of the bodies stands out. */
   background: #101010;
   color: #f2efe8;
 }

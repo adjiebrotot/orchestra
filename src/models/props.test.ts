@@ -48,7 +48,7 @@ describe('buildChair', () => {
     expect(Math.min(...ys)).toBeCloseTo(0, 6);
   });
 
-  it('has an open back below one wide top rail, as in animals.webp', () => {
+  it('has an open back below one wide top rail', () => {
     const mesh = buildChair(SEAT);
     const inner = CHAIR.seatWidth / 2 - 0.035;
     // No part of the chair is in the opening between the posts, the seat, and the rail.
