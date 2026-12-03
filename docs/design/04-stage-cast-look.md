@@ -1541,18 +1541,19 @@ hall wins over the round hall that `scene.png` shows (design 1).
   stay in the room.
 - **Walls.** Each wall is one quad that turns into the room. The shader (`scene/hall-shader.ts`)
   draws the wooden wainscot with raised panels, the cream pilasters with a gilded base and capital,
-  the recessed panels with gilded frames, the tall arched windows, and the gilded cornice from the
-  world position. A window has a frame of plaster with a gilded edge, a cross of bars, and a cool
-  light (`HALL_LIGHT.moon`). Under the lowest balcony, each wall also has real pilasters at the
-  edges of its bays (`addWallPilasters()` of `scene/hall-pilaster.ts`), which share their form with
-  the pilasters of the stage wall (`PILASTER`). The wall at the audience end has a door of two
-  leaves in the bays that `stageDoorBay()` gives (`doorLeaves()`). A wall holds an odd number of
-  bays (`HALL.bay`), so that its middle bay stands at its middle. A window stands in every second
-  bay, and a faint cool shaft (`SHAFTS` of `scene/hall-shafts.ts`) falls from every fourth window of
-  a side wall and from the windows of the wall at the audience end. The windows give the warm hall a
-  cold counterpart. The light of the room is amber (`HALL_LIGHT`), and the room above the stage is
-  darker than the stage. The stage keeps the amber of its wood, so the stage and the players stay
-  the warmest part of each frame, with the walls as a warm cream backdrop.
+  the recessed panels with gilded frames, a red curtain with a pelmet and a gilded fringe in each
+  panel behind the lower balcony, the tall arched windows with a red curtain at each side, and the
+  gilded cornice from the world position. A window has a frame of plaster with a gilded edge, a
+  cross of bars, and a cool light (`HALL_LIGHT.moon`). Under the lowest balcony, each wall also has
+  real pilasters at the edges of its bays (`addWallPilasters()` of `scene/hall-pilaster.ts`), which
+  share their form with the pilasters of the stage wall (`PILASTER`). The wall at the audience end
+  has a door of two leaves in the bays that `stageDoorBay()` gives (`doorLeaves()`). A wall holds an
+  odd number of bays (`HALL.bay`), so that its middle bay stands at its middle. A window stands in
+  every second bay, and a faint cool shaft (`SHAFTS` of `scene/hall-shafts.ts`) falls from every
+  fourth window of a side wall and from the windows of the wall at the audience end. The windows
+  give the warm hall a cold counterpart. The light of the room is amber (`HALL_LIGHT`), and the room
+  above the stage is darker than the stage. The stage keeps the amber of its wood, so the stage and
+  the players stay the warmest part of each frame, with the walls as a warm cream backdrop.
 - **Stage wall.** The wall behind the stage has a panelled part under the organ (`STAGE_WALL` of
   `scene/hall-stage-wall.ts`), the backdrop of nearly each shot. The slat walls hide its outer part,
   so it shows between them. The shader draws a dado, light boards with a framed panel in each bay,

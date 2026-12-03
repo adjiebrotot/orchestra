@@ -306,6 +306,15 @@ void main() {
             // The top of the recess is in shade, and the bottom takes the light.
             float t = (a - span.x) / (span.y - span.x);
             relief = 0.7 + 0.4 * (1.0 - t);
+            // The back of a box of the first balcony: a red curtain with deep folds, a pelmet at
+            // the top with a gilded fringe, and a gilded cord at the foot.
+            if (i == 1) {
+              float fold = 0.5 + 0.5 * cos(dx / (0.012 * uUnit) * 0.5);
+              float pelmet = smoothstep(0.86, 0.88, t);
+              albedo = uFabric * (0.45 + 0.75 * fold) * (1.0 - 0.45 * pelmet);
+              albedo = mix(albedo, uGold * 0.85, smoothstep(0.012, 0.0, abs(t - 0.86)) + smoothstep(0.018, 0.0, abs(t - 0.04)));
+              relief = 0.9 + 0.2 * fold;
+            }
           }
         }
       }
@@ -330,6 +339,13 @@ void main() {
           glowAdd = uMoon * (0.5 + 0.7 * t) * (1.0 - 0.85 * bars);
           albedo = mix(albedo, uGold * 0.7, bars);
           relief = 1.0;
+          // A red curtain hangs at each side of the window and along its arch.
+          float hang = max(smoothstep(0.58 * halfW, 0.62 * halfW, wx), smoothstep(0.2 * halfW, 0.16 * halfW, outline));
+          if (hang > 0.0) {
+            float fold = 0.5 + 0.5 * cos(wx / (0.012 * uUnit) * 0.5);
+            albedo = mix(albedo, uFabric * (0.45 + 0.75 * fold), hang);
+            glowAdd *= 1.0 - hang;
+          }
         } else {
           // The frame of cream plaster with a gilded edge, and a sill.
           float f = -inner / frameW;

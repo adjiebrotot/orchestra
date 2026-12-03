@@ -84,6 +84,8 @@ makes from the facts of its sources.
   fringe of drops, as in Vienna and Berlin (section 3).
 - The balconies have cream fronts with gilded rosettes and a red panel in each bay, on pillars with
   a cream shaft and a gilded base and capital (section 3).
+- A red curtain hangs behind each box of the lower balcony, and at each side of each tall window, as
+  in `hall-target.webp` (section 2).
 - A statue of marble stands in a niche above the upper balcony, in each bay that has no window
   (section 3).
 - Next target (from section 3): caryatids under the balcony.
