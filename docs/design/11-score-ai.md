@@ -283,16 +283,15 @@ piece and needs no account.
 │ │ Flute    ──o──o──┃──o───o─│─────────│─────────│   ┃ = the play line   │ │
 │ │ Cellos   ──o─────┃────────│──o──────│─────────│                       │ │
 │ └──────────────────────────────────────────────────────────────────────┘ │
-│ [>] 1:23 ---o----------- 5:16  1.0×  vol --o-  [c] [o] [s] [ ] [|]       │
+│ [>] 1:23 ---o------------------------ 5:16  [vol] │ [c] [s] [ ] [|]      │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Controls.** The bar has the toggle button "Sheet music" with the key S. The settings have "Sheet
-music" (Off, On). The note lights have the same controls (2.8). The strip takes the place of the
-note lights, so a change to one turns the other off. A bar narrower than 900 px shows no button,
-and the setting stays. The first use loads the chunk `sheet` (10.10). The chunk gets the
-functions of the first download that it uses from the app (`SheetTools`), because an import of
-such a module makes common chunks (7.2).
+**Controls.** "Sheet music" of the setting "Show notes" in the Settings menu and the key S toggle
+the strip. The note lights have the same controls (2.8). The strip takes the place of the note
+lights, so "Show notes" selects one of them or none. The first use loads the chunk `sheet` (10.10).
+The chunk gets the functions of the first download that it uses from the app (`SheetTools`), because
+an import of such a module makes common chunks (7.2).
 
 **Place.** The strip follows the place rules of the note lights (2.8). It stands above the bar,
 and it moves down while the bar hides. It ends at the left of the open drawer. Its height is the
