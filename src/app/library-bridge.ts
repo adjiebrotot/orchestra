@@ -310,7 +310,7 @@ export class LibraryBridge {
     this.#failed = false;
     const load = import('../library/panel.ts').then(({ LibraryPanel: Panel }) => {
       const panel = new Panel(this.#host());
-      this.#ui.placeLibrary(panel.element, panel.discoverPage.element);
+      this.#ui.placeLibrary(panel.createPage.element, panel.discoverPage.element, panel.account);
       this.#panel = panel;
       return panel;
     });

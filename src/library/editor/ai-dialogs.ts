@@ -159,14 +159,15 @@ export function refusalText(error: Error): string {
 }
 
 /**
- * The dialog "Make music with AI" (design 11.8): the description with its ideas, the length, the
- * model with a key of the user, the key line, and "Make music". During the run, the fields are
- * off, and the progress with "Stop" takes the place of the button. At the end, the dialog closes,
- * and the new piece plays.
+ * The form "Make music with AI" on the page "Create" (design 2.3, 11.8): the description with its
+ * ideas, the length, the model with a key of the user, the key line, and "Make music". During the
+ * run, the fields are off, and the progress with "Stop" takes the place of the button. At the end,
+ * the description clears, and the new piece plays.
  */
-export class GenerateDialog {
+export class GenerateForm {
+  /** The form, with its heading, for the card of the page. */
+  readonly element: HTMLElement;
   readonly #context: EditorContext;
-  readonly #dialog: ModalDialog;
   readonly #prompt: HTMLTextAreaElement;
   readonly #ideas: HTMLButtonElement[] = [];
   readonly #lengths = new Map<AiBarCount, HTMLButtonElement>();
@@ -188,7 +189,7 @@ export class GenerateDialog {
   #run: AbortController | null = null;
 
   /**
-   * Creates the closed dialog.
+   * Creates the form.
    *
    * @param context The parts of the library panel.
    */
@@ -278,14 +279,17 @@ export class GenerateDialog {
     this.#error.setAttribute('role', 'alert');
     this.#error.hidden = true;
 
-    // The key line and "Make music" stand in one row at the end of the dialog, so that the main
+    // The key line and "Make music" stand in one row at the end of the form, so that the main
     // button stands beside the fact that it depends on: the requests that remain.
     const foot = createElement('div', 'ai-foot');
     foot.append(this.#keyLine.element, this.#actions);
-    this.#dialog = libraryDialog(
-      context.host.tools,
-      'ai-dialog',
-      EDITOR_TEXTS.aiHeading,
+    const heading = createElement('h2', 'ai-heading');
+    heading.id = 'ai-heading';
+    heading.append(context.host.tools.icon('sparkle'), EDITOR_TEXTS.aiHeading);
+    this.element = createElement('section', 'ai-form');
+    this.element.setAttribute('aria-labelledby', heading.id);
+    this.element.append(
+      heading,
       promptField,
       lengthField,
       this.#modelField,
@@ -293,25 +297,20 @@ export class GenerateDialog {
       foot,
       this.#progress,
     );
-    this.#dialog.element.classList.add('wide');
-    // A close during a run stops the request.
-    this.#dialog.element.addEventListener('close', () => {
-      this.#run?.abort();
-    });
-    document.body.append(this.#dialog.element);
     this.#showLength(DEFAULT_BARS);
   }
 
   /**
-   * Opens the dialog with the focus in the text field, and reads the AI facts for the key line
-   * and the models. The description and the length of the last use stay.
+   * Reads the AI facts for the key line and the models, and can give the focus to the text field.
+   * The description and the length of the last use stay.
    *
-   * @param opener The control that opens it.
+   * @param focus True to give the focus to the text field.
    */
-  show(opener: HTMLElement): void {
+  show(focus: boolean): void {
     this.#error.hidden = true;
-    this.#dialog.show(opener);
-    this.#prompt.focus();
+    if (focus) {
+      this.#prompt.focus();
+    }
     this.#context
       .aiState()
       .then((state) => {
@@ -439,7 +438,6 @@ export class GenerateDialog {
 
     if (last?.type === 'done' && last.piece) {
       this.#prompt.value = '';
-      this.#dialog.close();
       this.#context.onNewPiece(last.piece);
     } else if (last?.type === 'error') {
       this.#showError(AI_ERROR_TEXTS[last.code]);

@@ -246,9 +246,9 @@ export class App {
         onPage: (page) => {
           this.showPage(page, true);
         },
-        onMakeMusic: (button) => {
+        onMakeMusic: () => {
           this.#library.withPanel((panel) => {
-            panel.makeMusic(button);
+            panel.makeMusic();
           });
         },
         onSaveFile: (button) => {

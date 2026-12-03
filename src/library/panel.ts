@@ -40,10 +40,12 @@ import {
   textButton,
 } from './dialogs.ts';
 import type { ReportedPiece } from './dialogs.ts';
+import { CreatePage } from './create-page.ts';
+import type { CreateView } from './create-page.ts';
 import { DiscoverPage } from './discover-page.ts';
 import { DiscoverPanel } from './discover.ts';
 import type { AiState, EditorContext } from './editor/context.ts';
-import type { ChangeDialog, GenerateDialog, KeysDialog, ScoreEditor } from './editor/editor.ts';
+import type { ChangeDialog, GenerateForm, KeysDialog, ScoreEditor } from './editor/editor.ts';
 import type { CheckedFile, CheckedScore, LibraryHost, LibraryPiece } from './host.ts';
 import { libraryIcon } from './icons.ts';
 import { keepFile, keepIntent, takeFile, takeIntent } from './intent.ts';
@@ -53,15 +55,16 @@ import { Menu } from './menu.ts';
 import { shareImage } from './share-image.ts';
 import { StatusLine } from './status-line.ts';
 import {
-  ACCOUNT_USES,
   DISCOVER_TEXTS,
   LIBRARY_TEXTS,
+  PAGE_TEXTS,
   accountText,
   aiChangedText,
   aiMadeText,
   changedText,
   countText,
   deleteText,
+  editText,
   moreText,
   noMatchText,
   uploadingText,
@@ -90,7 +93,7 @@ type PanelState = 'loading' | 'failed' | 'signed-out' | 'signed-in';
 /** The screens of the chunk `editor` (design 10.10, 11.9). */
 interface EditorScreens {
   readonly editor: ScoreEditor;
-  readonly generate: GenerateDialog;
+  readonly generate: GenerateForm;
   readonly change: ChangeDialog;
   readonly keys: KeysDialog;
 }
@@ -157,15 +160,18 @@ function tellSession(signedIn: boolean): void {
 }
 
 /**
- * The library in the tab "Music" (design 10.2). A user with no session sees the uses of an
- * account and "Sign in". A user sees the account button with its menu, the buttons "Make music
- * with AI" and "Upload a MIDI file", a search field for a long list, and the rows of the pieces.
- * The panel also makes the list "Discover", and gives it the sign-in and the stage. It reads the
- * session when the chunk loads, at the first show of "Library" or "Discover" (10.10).
+ * The library of the user and its controls (design 10.2). The panel lays them out on the page
+ * "Create": a user with no session sees what Create does and "Sign in to start", and a user sees
+ * the form "Make music with AI", "Upload a MIDI file", and the rows of the pieces. The account
+ * button with its menu, or "Sign in", stands in the top nav. The panel also makes the list
+ * "Discover", and gives it the sign-in and the stage. It reads the session when the chunk loads,
+ * at the first show of a page (10.10).
  */
 export class LibraryPanel {
-  /** The panel, which the tab "Music" shows in place of the demo list. */
-  readonly element: HTMLElement;
+  /** The page "Create" of the top nav, which holds the library (design 2.3). */
+  readonly createPage: CreatePage;
+  /** The account button, or "Sign in" for a user with no session, for the top nav (design 2.3). */
+  readonly account: HTMLElement;
   /** The list "Discover", which the tab "Music" shows in its own slot. */
   readonly discover: DiscoverPanel;
   /** The page "Discover" of the top nav, which holds {@link LibraryPanel.discover} (design 2.3). */
@@ -175,15 +181,13 @@ export class LibraryPanel {
   readonly #status: HTMLElement;
   readonly #statusText: HTMLElement;
   readonly #retry: HTMLButtonElement;
-  readonly #signedOut: HTMLElement;
+  /** The button "Sign in to start" of the page "Create". */
   readonly #signInButton: HTMLButtonElement;
-  readonly #head: HTMLElement;
+  /** The button "Sign in" of the top nav. */
+  readonly #navSignIn: HTMLButtonElement;
   readonly #account: HTMLButtonElement;
   readonly #avatar: HTMLElement;
   readonly #who: HTMLElement;
-  /** The two buttons below the list, with the line about the upload and the count. */
-  readonly #picker: HTMLElement;
-  readonly #aiButton: HTMLButtonElement;
   readonly #uploadButton: HTMLButtonElement;
   readonly #search: HTMLElement;
   readonly #searchInput: HTMLInputElement;
@@ -253,7 +257,6 @@ export class LibraryPanel {
     this.#host = host;
     this.#current = host.currentId;
     const { tools } = host;
-    this.element = createElement('div', 'library');
 
     this.#status = createElement('div', 'empty');
     this.#statusText = createElement('p', '');
@@ -264,33 +267,23 @@ export class LibraryPanel {
     });
     this.#status.append(this.#statusText, this.#retry);
 
-    this.#signedOut = createElement('div', 'empty signed-out');
-    this.#signInButton = textButton('button-primary', LIBRARY_TEXTS.signIn);
+    this.#signInButton = textButton('button-gold', PAGE_TEXTS.signInToStart);
     this.#signInButton.setAttribute('aria-haspopup', 'dialog');
     this.#signInButton.addEventListener('click', () => {
       this.#openSignIn(this.#signInButton, 'library', null);
     });
-    const uses = createElement('ul', 'uses');
-    for (const use of ACCOUNT_USES) {
-      const item = createElement('li', '');
-      item.append(libraryIcon('check'), use);
-      uses.append(item);
-    }
-    this.#signedOut.append(
-      tools.icon('paw', 'fill'),
-      createElement('h3', '', LIBRARY_TEXTS.heading),
-      createElement('p', '', LIBRARY_TEXTS.signedOut),
-      uses,
-      this.#signInButton,
-      createElement('p', 'hint', LIBRARY_TEXTS.newAccount),
-    );
+    this.#navSignIn = textButton('nav-sign-in', LIBRARY_TEXTS.signIn);
+    this.#navSignIn.setAttribute('aria-haspopup', 'dialog');
+    this.#navSignIn.addEventListener('click', () => {
+      this.#openSignIn(this.#navSignIn, 'library', null);
+    });
 
-    this.#head = createElement('div', 'library-head');
     this.#avatar = createElement('span', 'avatar');
     this.#who = createElement('span', 'who');
     this.#account = createButton('account', LIBRARY_TEXTS.account);
     this.#account.append(this.#avatar, this.#who, libraryIcon('chevron-down'));
-    this.#head.append(this.#account);
+    this.account = createElement('div', 'account-slot');
+    this.account.append(this.#account, this.#navSignIn);
 
     const input = createElement('input');
     input.type = 'file';
@@ -303,26 +296,20 @@ export class LibraryPanel {
         this.#upload(file, null).catch(reportError);
       }
     });
-    // The two buttons are file buttons of design 2.8 below the list, in the place and the order
-    // of the two buttons below the demo list. Thus the user finds each action in one place.
-    this.#uploadButton = createButton('file-button', '');
+    // A wide file button of design 2.8 below the card of the AI, with its help line in it.
+    this.#uploadButton = createButton('file-button upload-wide', '');
+    const uploadText = createElement('span', 'upload-text');
+    uploadText.append(
+      createElement('span', '', LIBRARY_TEXTS.upload),
+      createElement('small', '', PAGE_TEXTS.uploadHelp),
+    );
     this.#uploadButton.append(
       libraryIcon('upload', 'file-icon'),
-      LIBRARY_TEXTS.upload,
+      uploadText,
       tools.icon('chevron', 'chevron'),
     );
     this.#uploadButton.addEventListener('click', () => {
       input.click();
-    });
-    this.#aiButton = createButton('file-button', '');
-    this.#aiButton.setAttribute('aria-haspopup', 'dialog');
-    this.#aiButton.append(
-      tools.icon('sparkle', 'file-icon'),
-      LIBRARY_TEXTS.makeWithAi,
-      tools.icon('chevron', 'chevron'),
-    );
-    this.#aiButton.addEventListener('click', () => {
-      this.#showGenerate(this.#aiButton);
     });
 
     this.#search = createElement('div', 'search');
@@ -359,22 +346,17 @@ export class LibraryPanel {
     this.#noMatch.setAttribute('role', 'status');
 
     this.#count = createElement('span', 'count');
-    const foot = createElement('p', 'hint foot');
-    foot.append(createElement('span', '', LIBRARY_TEXTS.uploadHint), this.#count);
-    this.#picker = createElement('div', 'file-picker');
-    this.#picker.append(this.#uploadButton, this.#aiButton, input, foot);
-
-    this.element.append(
-      this.#status,
-      this.#signedOut,
-      this.#head,
-      this.#search,
-      this.#list,
-      this.#empty,
-      this.#noMatch,
-      this.#statusLine.element,
-      this.#picker,
-    );
+    this.createPage = new CreatePage(host, {
+      status: this.#status,
+      signIn: this.#signInButton,
+      upload: [this.#uploadButton, input],
+      search: this.#search,
+      list: this.#list,
+      empty: this.#empty,
+      noMatch: this.#noMatch,
+      statusLine: this.#statusLine.element,
+      count: this.#count,
+    });
 
     this.#rowMenu = new Menu('');
     this.#rowMenu.addItem(
@@ -577,7 +559,6 @@ export class LibraryPanel {
       item.classList.toggle('has-action', rowId === id);
     }
     const row = id === null ? undefined : this.#rows.get(id);
-    row?.querySelector('.length')?.before(this.#host.meter);
     if (row) {
       row.append(this.#changeLink);
     } else {
@@ -588,16 +569,18 @@ export class LibraryPanel {
   }
 
   /**
-   * Shows "Discover" or "Library" in the tab "Music" (design 10.2). "Discover" loads its list at
-   * the first show, and the current row of the shown list takes the level meter.
+   * Prepares a page at its show (design 2.3): "Discover" loads its list at the first show, and
+   * "Create" puts the form "Make music with AI" into its card for a user.
    *
-   * @param view The list that the tab shows.
+   * @param view The list of the page: "discover" for "Discover", "library" for "Create".
    */
   showView(view: 'discover' | 'library'): void {
     this.#view = view;
     if (view === 'discover') {
       this.discover.show();
       this.discoverPage.show();
+    } else if (this.#state === 'signed-in') {
+      this.#loadForm(false);
     }
     this.showCurrent(this.#current);
   }
@@ -654,26 +637,11 @@ export class LibraryPanel {
   }
 
   /**
-   * Opens the dialog "Make music with AI" (design 11.8): the buttons of the first screen, of the
-   * demo list, and of the library. A user with no session gets the sign-in dialog first, and the
-   * dialog opens after the sign-in.
-   *
-   * @param opener The control of the action, which gets the focus after a dialog.
+   * Shows the page "Create" with the focus in the form "Make music with AI" (design 2.3, 11.8). A
+   * user with no session sees "Sign in to start" on the page.
    */
-  makeMusic(opener: HTMLElement): void {
-    this.#loaded
-      .then(() => {
-        if (this.#state === 'signed-out') {
-          this.#openSignIn(opener, 'make', () => {
-            this.#showGenerate(opener);
-          });
-        } else if (this.#state === 'signed-in') {
-          this.#showGenerate(opener);
-        } else {
-          this.#host.showMessage(LIBRARY_TEXTS.loadFailed);
-        }
-      })
-      .catch(reportError);
+  makeMusic(): void {
+    this.#showGenerate();
   }
 
   /**
@@ -730,7 +698,7 @@ export class LibraryPanel {
         this.#editor = editor;
         return {
           editor,
-          generate: new module.GenerateDialog(context),
+          generate: new module.GenerateForm(context),
           change: new module.ChangeDialog(context),
           keys: new module.KeysDialog(context),
         };
@@ -745,14 +713,27 @@ export class LibraryPanel {
     this.#screens.then(action).catch(() => undefined);
   }
 
+  /** Shows the page "Create", and gives the focus to the form "Make music with AI" of a user. */
+  #showGenerate(): void {
+    this.#host.pages.showPage('create');
+    if (this.#state === 'signed-in') {
+      this.#loadForm(true);
+    }
+  }
+
   /**
-   * Opens the dialog "Make music with AI" for the user.
+   * Puts the form "Make music with AI" into its card on the page "Create" (design 2.3, 11.8). The
+   * chunk `editor` loads at the first call. The form then reads the AI facts.
    *
-   * @param opener The control that opens it.
+   * @param focus True to give the focus to the text field of the form.
    */
-  #showGenerate(opener: HTMLElement): void {
+  #loadForm(focus: boolean): void {
     this.#withScreens((screens) => {
-      screens.generate.show(opener);
+      const { aiSlot } = this.createPage;
+      if (screens.generate.element.parentElement !== aiSlot) {
+        aiSlot.replaceChildren(screens.generate.element);
+      }
+      screens.generate.show(focus);
     });
   }
 
@@ -835,7 +816,7 @@ export class LibraryPanel {
     this.#show(loaded.user ? 'signed-in' : 'signed-out');
     tellSession(loaded.user !== null);
     if (loaded.user && intent === 'make') {
-      this.#showGenerate(this.#aiButton);
+      this.#showGenerate();
     } else if (loaded.user && intent === 'save' && kept) {
       this.#saveKept(kept).catch(reportError);
     } else if (loaded.user && intent === 'save') {
@@ -866,15 +847,18 @@ export class LibraryPanel {
   #show(state: PanelState): void {
     this.#state = state;
     const signedIn = state === 'signed-in';
-    this.#status.hidden = state !== 'loading' && state !== 'failed';
+    let view: CreateView = 'status';
+    if (state === 'signed-in' || state === 'signed-out') {
+      view = state;
+    }
+    this.createPage.show(view);
     setText(
       this.#statusText,
       state === 'failed' ? LIBRARY_TEXTS.loadFailed : LIBRARY_TEXTS.loading,
     );
     this.#retry.hidden = state !== 'failed';
-    this.#signedOut.hidden = state !== 'signed-out';
-    this.#head.hidden = !signedIn;
-    this.#picker.hidden = !signedIn;
+    this.#account.hidden = !signedIn;
+    this.#navSignIn.hidden = state !== 'signed-out';
     const user = this.#user;
     if (signedIn && user) {
       setText(this.#avatar, [...user.name.trim()][0]?.toUpperCase() ?? '');
@@ -884,6 +868,9 @@ export class LibraryPanel {
       setText(this.#accountEmail, user.email);
     }
     this.#renderRows();
+    if (signedIn && this.#view === 'library') {
+      this.#loadForm(false);
+    }
   }
 
   /** Empties the search field, so that a new or changed piece shows in the list. */
@@ -939,8 +926,9 @@ export class LibraryPanel {
   }
 
   /**
-   * Creates the row of a piece: the row button, which plays the piece, and its menu button. The
-   * second line gives the state and the date of the last change.
+   * Creates the row of a piece (design 10.2): the row button, which plays the piece, then "Edit"
+   * and the menu button. The row button shows the columns of the table of the page "Create": a
+   * round play mark, the title, the state, the length, and the date of the last change.
    *
    * @param piece The piece.
    * @param now The time of now, for the date.
@@ -955,17 +943,24 @@ export class LibraryPanel {
     const row = createButton('demo', `${piece.title}, ${state}, ${changed}, ${spoken}`);
     // A row with the focus gives Space to the page, as a row of the demo list does (design 2.4).
     row.dataset['focusKind'] = 'page';
-    const line = createElement('small', '');
+    const play = createElement('span', 'play-mark');
+    play.append(libraryIcon('play', 'fill play-icon'), libraryIcon('bars', 'bars-icon'));
     const mark = createElement('span', piece.visibility === 'public' ? 'state shared' : 'state');
     mark.append(libraryIcon(piece.visibility === 'public' ? 'globe' : 'lock'), state);
-    line.append(mark, ` · ${changed}`);
     row.append(
+      play,
       createElement('span', 'name', piece.title),
-      line,
+      mark,
       createElement('span', 'length', tools.clockText(piece.durationSec)),
+      createElement('span', 'changed', changed),
     );
     row.addEventListener('click', () => {
       this.#play(piece).catch(reportError);
+    });
+    const edit = createButton('row-edit', editText(piece.title));
+    edit.append(libraryIcon('edit'), PAGE_TEXTS.edit);
+    edit.addEventListener('click', () => {
+      this.editPiece(piece.id);
     });
     const more = createButton('more', moreText(piece.title));
     more.append(libraryIcon('more', 'fill'));
@@ -981,7 +976,9 @@ export class LibraryPanel {
       this.#rowMenu.element.setAttribute('aria-label', moreText(piece.title));
       this.#rowMenu.show(more);
     });
-    item.append(row, more);
+    const actions = createElement('span', 'row-actions');
+    actions.append(edit, more);
+    item.append(row, actions);
     return item;
   }
 
@@ -1129,8 +1126,9 @@ export class LibraryPanel {
     button.disabled = true;
     button.setAttribute('aria-busy', 'true');
     button.append(
+      createElement('span', 'play-mark'),
       createElement('span', 'name', uploadingText(file.name)),
-      createElement('small', '', LIBRARY_TEXTS.private),
+      createElement('span', 'state', LIBRARY_TEXTS.private),
     );
     row.append(button);
     this.#uploading = row;
@@ -1226,11 +1224,15 @@ export class LibraryPanel {
     if (!(await this.#attempt(deleted, LIBRARY_TEXTS.serverFailed))) {
       return;
     }
+    const index = this.#pieces.indexOf(piece);
     this.#pieces = this.#pieces.filter((p) => p.id !== piece.id);
     this.discover.markStale();
     this.#renderRows();
     this.#host.unlinkPiece(piece.id);
-    this.#aiButton.focus();
+    // The focus goes to the row that took the place of the deleted row, else to the upload.
+    const next = this.#pieces[Math.min(index, this.#pieces.length - 1)];
+    const row = next ? this.#rows.get(next.id)?.querySelector<HTMLElement>('.demo') : null;
+    (row ?? this.#uploadButton).focus();
   }
 
   /** Opens the dialog "Share" for the piece of the row menu. */
@@ -1385,7 +1387,8 @@ export class LibraryPanel {
     if (then) {
       then();
     } else {
-      this.#aiButton.focus();
+      // "Sign in" of the nav hides after the sign-in, so its focus goes to the account button.
+      this.#account.focus();
     }
   }
 

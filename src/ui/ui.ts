@@ -429,15 +429,17 @@ export class Ui {
   }
 
   /**
-   * Puts the library panel and the list "Discover" into their pages (design 10.2). The chunk
-   * `library` loads at the first show of a page, so the app gives them here.
+   * Puts the pages "Create" and "Discover" into their elements `main`, and the account into the
+   * top nav (design 2.3, 10.2). The chunk `library` makes them, so the app gives them here.
    *
-   * @param library The library panel, `LibraryPanel.element`.
+   * @param create The page "Create", `CreatePage.element`.
    * @param discover The page "Discover", `DiscoverPage.element`.
+   * @param account The account button or "Sign in", `LibraryPanel.account`.
    */
-  placeLibrary(library: HTMLElement, discover: HTMLElement): void {
-    this.#pages?.create.append(library);
+  placeLibrary(create: HTMLElement, discover: HTMLElement, account: HTMLElement): void {
+    this.#pages?.create.append(create);
     this.#pages?.discover.append(discover);
+    this.topNav?.account.append(account);
   }
 
   /**

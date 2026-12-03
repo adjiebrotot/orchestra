@@ -6,8 +6,7 @@ svg.fill {
   stroke: none;
 }
 
-/* The library takes the place of the demo list in the tab "Music". Only its list scrolls, and the
-   buttons stay below it. */
+/* The list "Discover": its list scrolls below its search field. */
 .library {
   flex: 1 1 auto;
   min-height: 0;
@@ -15,24 +14,8 @@ svg.fill {
   flex-direction: column;
 }
 
-.library > .list {
-  flex: 1 1 auto;
-  min-height: 0;
-  margin: 0 -16px;
-  padding: 0 16px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 240, 220, 0.18) transparent;
-}
-
-/* The head row is the account button: the disc with the first letter of the name, the name, and
-   a chevron. The full row opens the account menu. */
-.library-head {
-  flex: none;
-  padding-bottom: 8px;
-}
-
+/* The account button at the right of the top nav (design 2.3): the disc with the first letter of
+   the name, the name, and a chevron. It opens the account menu. */
 .account {
   display: flex;
   align-items: center;
@@ -189,8 +172,8 @@ svg.fill {
   }
 }
 
-/* The load state, the signed-out state, and the empty state. */
-.library .empty {
+/* The load state and the empty state of a list. */
+:is(.library, .create-page) .empty {
   flex: 1;
   display: grid;
   align-content: center;
@@ -200,19 +183,13 @@ svg.fill {
   text-align: center;
 }
 
-.library .empty svg {
+:is(.library, .create-page) .empty svg {
   width: 28px;
   height: 28px;
   color: var(--accent);
 }
 
-.library .empty h3 {
-  margin: 0;
-  font-size: 15px;
-  font-weight: 500;
-}
-
-.library .empty p {
+:is(.library, .create-page) .empty p {
   margin: 0;
   max-width: 250px;
   text-wrap: balance;
@@ -221,34 +198,9 @@ svg.fill {
   color: var(--text-dim);
 }
 
-.library .empty p.strong {
+:is(.library, .create-page) .empty p.strong {
   font-size: 14px;
   color: var(--text);
-}
-
-/* The uses of an account in the signed-out library: three lines with a gold check mark. */
-.uses {
-  list-style: none;
-  margin: 2px 0 6px;
-  padding: 0;
-  display: grid;
-  gap: 6px;
-  text-align: left;
-  font-size: 13px;
-  line-height: 19px;
-}
-
-.uses li {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-}
-
-.library .empty .uses svg {
-  flex: none;
-  width: 16px;
-  height: 16px;
-  margin-top: 1px;
 }
 
 .hint {
@@ -266,30 +218,6 @@ svg.fill {
   text-align: center;
   font-size: 13px;
   color: var(--text-dim);
-}
-
-/* The line below the list: the hint about the server, and the count of the pieces. */
-/* The two file buttons below the list, as below the demo list (design 2.8), and the line about
-   the upload with the count of the pieces. */
-.library .file-picker {
-  display: grid;
-  gap: 8px;
-}
-
-.library .file-button {
-  min-height: var(--target);
-}
-
-.foot {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px;
-}
-
-.foot .count {
-  margin-left: auto;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 
 /* The status line of a list, such as "Link copied". It takes no room while it is empty. */
@@ -1181,6 +1109,451 @@ svg.fill {
   color: var(--text);
 }
 
+/* The account in the top nav: a compact pill with the disc and the name, or "Sign in". */
+.account-slot {
+  display: flex;
+  align-items: center;
+}
+
+.top-nav .account {
+  width: auto;
+  max-width: 240px;
+  min-height: 36px;
+  padding: 0 10px 0 6px;
+  gap: 8px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.nav-sign-in {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--pill-line);
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.nav-sign-in:hover {
+  border-color: rgba(231, 180, 90, 0.6);
+}
+
+/* The page "Create" (design 2.3): each view is one column with large gaps, as "Discover". */
+.page-view {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.create-page > .empty {
+  min-height: 50vh;
+}
+
+/* A card with a render at its right, masked at its left: the intro of a user with no session and
+   the card "Make music with AI". */
+.hero,
+.ai-card {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 460px), 1fr));
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-float);
+}
+
+.card-art {
+  position: relative;
+  min-height: 420px;
+}
+
+.card-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 45% 50%;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+}
+
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  padding: 56px 48px;
+}
+
+.hero-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+.hero-lead {
+  max-width: 440px;
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.hero-text .button-gold {
+  margin-top: 12px;
+}
+
+.hero-note {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+/* The three steps of "How it works": cards with a render at the top and a gold number. */
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 20px;
+}
+
+.step {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-float);
+}
+
+.step img {
+  display: block;
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  object-position: 68% 40%;
+}
+
+.step:nth-child(2) img {
+  object-position: 50% 55%;
+}
+
+.step:nth-child(3) img {
+  object-position: 62% 40%;
+}
+
+.step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 20px 24px 24px;
+}
+
+.step-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.step-head h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.step-number {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1.5px solid var(--accent);
+  border-radius: 50%;
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.step-body p {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+/* The card "Make music with AI": the form of the chunk "editor" at the left, and the brass at the
+   right. The slot keeps the height of the form while the chunk loads. */
+.ai-card .card-art {
+  min-height: 320px;
+}
+
+.ai-card .card-art img {
+  object-position: 62% 40%;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 26%);
+}
+
+.ai-slot {
+  min-height: 440px;
+}
+
+.ai-form {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  padding: 36px 40px;
+}
+
+.ai-heading {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.ai-heading svg {
+  width: 20px;
+  height: 20px;
+  color: var(--accent);
+}
+
+.ai-form .text-area {
+  min-height: 112px;
+  padding: 12px 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  background: var(--page);
+}
+
+.ai-form .field > p {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.ai-form .ideas {
+  margin-top: 4px;
+  gap: 8px;
+}
+
+.ai-form .idea {
+  min-height: 32px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+
+.ai-form .ai-foot {
+  padding-top: 20px;
+  border-top: 1px solid var(--line-faint);
+}
+
+.ai-form .modal-actions .button-primary {
+  min-height: 44px;
+  padding: 0 20px 0 16px;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* "Upload a MIDI file": a wide file button with its help line, below the card of the AI. */
+.create-page .upload-wide {
+  min-height: 56px;
+  padding: 0 14px 0 16px;
+  gap: 12px;
+  font-size: 14px;
+  border-radius: var(--radius-button);
+}
+
+.upload-text {
+  display: grid;
+  gap: 2px;
+  padding: 8px 0;
+}
+
+/* "Your library": the heading with the count at the left, and the search field at the right. */
+.library-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.library-bar .search {
+  flex: 0 1 300px;
+  min-width: 220px;
+  margin: 0;
+}
+
+/* The library as a table: a head of the columns, then one row for each piece. Each row is the
+   row button, which holds the cells, and the cell of "Edit" and the menu button. A narrow window
+   scrolls the table. */
+.library-table {
+  padding: 0 16px;
+  overflow-x: auto;
+}
+
+.library-table:has(> .list[hidden]) {
+  display: none;
+}
+
+.table-head,
+.library-table .library-row {
+  min-width: 720px;
+}
+
+.table-head {
+  display: grid;
+  grid-template-columns: 48px minmax(200px, 1fr) 140px 72px 120px 128px;
+  align-items: center;
+  height: 42px;
+  border-bottom: 1px solid var(--line);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.library-table .list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.library-table .library-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 128px;
+  align-items: center;
+  border-bottom: 1px solid var(--line-faint);
+}
+
+.library-table .library-row:last-child {
+  border-bottom: none;
+}
+
+.library-table .demo {
+  grid-template-columns: 48px minmax(200px, 1fr) 140px 72px 120px;
+  grid-template-rows: auto;
+  column-gap: 0;
+  min-height: 66px;
+  margin: 0;
+  padding: 10px 0;
+  border-radius: 0;
+}
+
+.library-table .demo > * {
+  grid-column: auto;
+  grid-row: auto;
+  align-self: center;
+}
+
+.library-table .demo .name {
+  padding-right: 16px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.library-table .demo :is(.state, .length, .changed) {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.library-table .demo .state.shared {
+  color: var(--accent);
+}
+
+.library-table .state svg {
+  width: 14px;
+  height: 14px;
+}
+
+.library-table .length {
+  font-variant-numeric: tabular-nums;
+}
+
+.library-table .play-mark {
+  margin-left: 4px;
+}
+
+/* The piece on the stage: a light row with a gold mark at its left, its title in the serif, and
+   four bars in a gold ring, as the current classic of "Discover". */
+.library-table .library-row:has(> .demo[aria-current='true']) {
+  background: rgba(255, 240, 220, 0.04);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.library-table .demo[aria-current='true'] {
+  background: none;
+}
+
+.library-table .demo[aria-current='true']::before {
+  display: none;
+}
+
+.library-table .demo[aria-current='true'] .play-mark {
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+}
+
+.library-table .demo[aria-current='true'] .play-icon {
+  display: none;
+}
+
+.library-table .demo[aria-current='true'] .bars-icon {
+  display: block;
+}
+
+.library-table .demo[aria-current='true'] .name {
+  font-family: var(--font-serif);
+  font-size: 18px;
+}
+
+.row-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+}
+
+.row-edit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--pill-line);
+  border-radius: var(--radius-button);
+  font-size: 13px;
+}
+
+.row-edit svg {
+  width: 14px;
+  height: 14px;
+}
+
+.library-table .more {
+  position: static;
+  translate: none;
+}
+
+.library-table .row-action {
+  grid-column: 1 / -1;
+  margin: -8px 0 10px 48px;
+}
+
+.page-foot {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
 /* A phone gets narrower gaps and smaller headings. The featured text stands below the render. */
 @media (max-width: 699px) {
   .page-body {
@@ -1229,5 +1602,71 @@ svg.fill {
 
   .band-art {
     min-height: 180px;
+  }
+
+  .hero-text {
+    padding: 32px 20px;
+  }
+
+  .hero-title {
+    font-size: 34px;
+  }
+
+  .card-art {
+    min-height: 220px;
+  }
+
+  .ai-form {
+    padding: 24px 20px;
+  }
+
+  .ai-slot {
+    min-height: 520px;
+  }
+
+  .library-table {
+    padding: 0 8px;
+  }
+
+  .table-head {
+    display: none;
+  }
+
+  .table-head,
+  .library-table .library-row {
+    min-width: 0;
+  }
+
+  .library-table .library-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .library-table .demo {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+  }
+
+  .library-table .demo :is(.state, .changed) {
+    display: none;
+  }
+
+  .library-table .row-action {
+    margin-left: 44px;
+  }
+
+  .library-table .demo .length {
+    padding: 0 10px;
+  }
+
+  .library-bar .search {
+    flex-basis: 100%;
+  }
+
+  /* The nav of a phone shows only the disc of the account, so that the links keep their room. */
+  .top-nav .account {
+    padding: 0 4px;
+  }
+
+  .top-nav .account :is(.who, svg) {
+    display: none;
   }
 }

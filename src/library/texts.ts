@@ -3,7 +3,6 @@ import type { ReportReason } from './api.ts';
 /** The texts of the library screens (design 10.2). */
 export const LIBRARY_TEXTS = {
   heading: 'Your library',
-  signedOut: 'Sign in to keep your music in one place.',
   signIn: 'Sign in',
   newAccount: 'No account yet? The first sign-in makes one.',
   signInIntro: 'Sign in to make music with AI, to save your MIDI files, and to share your music.',
@@ -39,7 +38,6 @@ export const LIBRARY_TEXTS = {
   editScore: 'Edit the score',
   changeWithAi: 'Change with AI',
   versions: 'Versions',
-  makeWithAi: 'Make music with AI',
   aiKeys: 'AI keys',
   rename: 'Rename',
   title: 'Title',
@@ -81,13 +79,6 @@ export const LIBRARY_TEXTS = {
   serverFailed: 'The server did not answer. Try again.',
 } as const;
 
-/** The three uses of an account, in the signed-out library (design 10.2). */
-export const ACCOUNT_USES = [
-  'Make music with AI',
-  'Save your MIDI files',
-  'Share a link, or show your music in Discover',
-] as const;
-
 /** The texts of the pages "Discover" and "Create" of the top nav (design 2.3, 10.2). */
 export const PAGE_TEXTS = {
   discover: 'Discover',
@@ -111,7 +102,47 @@ export const PAGE_TEXTS = {
   credits: 'Credits',
   privacy: 'Privacy',
   noClassic: 'No classic piece has this text.',
+  create: 'Create',
+  createLead: 'Make new music for the orchestra, and keep your music in one place.',
+  brassAlt: 'A rhino plays the tuba beside the pandas of the trombone section.',
+  uploadHelp: 'It goes to your library, and it stays private until you share it.',
+  columns: ['Title', 'Visibility', 'Length', 'Changed'],
+  edit: 'Edit',
+  createHeading: 'Make music for the orchestra',
+  createIntro:
+    'Describe a piece in a few words, or upload a MIDI file. The animals play it on the stage, and you can share it in Discover.',
+  signInToStart: 'Sign in to start',
+  privateNote: 'Your music stays private until you share it.',
+  introAlt: 'Foxes and rabbits play the violin on the stage.',
+  howItWorks: 'How it works',
+  steps: [
+    {
+      title: 'Describe the music',
+      text: 'Write a few words, such as “a happy waltz for flute and strings”. Or upload a MIDI file.',
+      alt: 'A cat plays the violin.',
+    },
+    {
+      title: 'The orchestra plays it',
+      text: 'The AI writes the notes in about one minute. Then each animal plays its part on the stage.',
+      alt: 'The full orchestra of animals on the stage.',
+    },
+    {
+      title: 'Change it, and share it',
+      text: 'Change the notes in the score editor, or ask for a change in words. Then share it in Discover.',
+      alt: 'A rhino plays the tuba beside the pandas.',
+    },
+  ],
 } as const;
+
+/**
+ * Gives the name of the button "Edit" of a row of the library (design 10.2).
+ *
+ * @param title The title of the piece.
+ * @returns For example "Edit Morning".
+ */
+export function editText(title: string): string {
+  return `Edit ${title}`;
+}
 
 /**
  * Gives the count of the classics (design 2.3).
