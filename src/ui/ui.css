@@ -1618,6 +1618,60 @@ body.is-building #stage {
   opacity: 0;
 }
 
+/* The postcard of a change of the venue (design 2.8). The last frame of the stage shrinks into a
+   card with a white border, the card turns over to a picture of the new venue, and then it grows
+   into the live view. It stands over the canvas and below the rest of the UI, and takes no
+   pointer. `ui/postcard.ts` animates only the transform and the opacity, so the compositor runs
+   the steps while a build blocks the page. */
+.postcard {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.postcard-backdrop,
+.postcard-view,
+.postcard-card,
+.postcard-face {
+  position: absolute;
+  inset: 0;
+}
+
+.postcard-backdrop {
+  background: var(--page);
+  opacity: 0;
+}
+
+/* The faces turn in 3D together. An opacity on the card would make it flat, so the fade at the
+   end goes on the view around it. */
+.postcard-card {
+  transform-style: preserve-3d;
+}
+
+/* Each face is a sheet of card paper. Its picture shrinks inside it, so that a border shows. */
+.postcard-face {
+  overflow: hidden;
+  background: #f6f1e7;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.65);
+  backface-visibility: hidden;
+}
+
+.postcard-back {
+  transform: rotateY(180deg);
+}
+
+/* The small picture of the setting "Scene" shows behind the large picture until it loads. */
+.postcard-face > :is(canvas, img) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-position: center;
+  background-size: cover;
+}
+
 /* The top of the drawer: the tabs at the left and the close button at the right (design 2.8).
    It stays above the panel, which scrolls in its own box below it, so that the tabs stay in
    reach. It has no fill of its own, so it shows the glass of the drawer. */

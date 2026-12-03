@@ -23,7 +23,7 @@ import { createButton, createElement, setAttribute, setText } from './dom.ts';
  * The picture of each scene for the setting "Scene" (design 2.8): a frame of the venue with no
  * stage and no players, 192 × 120 px, in `public/scenes/`.
  */
-const SCENE_PICTURES: Readonly<Record<SceneId, string>> = {
+export const SCENE_PICTURES: Readonly<Record<SceneId, string>> = {
   hall: 'scenes/hall.webp',
   'christmas-town': 'scenes/christmas-town.webp',
   'sunny-island': 'scenes/sunny-island.webp',
