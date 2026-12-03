@@ -52,31 +52,48 @@ These rules limit the scope:
 
 ## 10.2 Screens
 
-The account controls stand in the tab "Music" of the drawer, because the library is music. The
-page has no account button over the stage, so the stage stays clear and Cinematic mode needs no
-new rule (2.3).
+The account button stands at the right of the top nav (2.3). The library is on the page
+"Create", and the list "Discover" is on the page "Discover". A full-width page gives a list room
+for its columns, and the stage keeps only the player. In Cinematic mode, the nav hides with the
+bar, so the film needs no new rule.
 
 ```text
-┌ Drawer ──────────────────────────────┐   ┌ Dialog "Share", a public piece ───────┐
-│ [Music] Seats  Settings          [x] │   │ Share                             [x] │
-│ ┌────────┬──────────┬───────────┐    │   │ (globe) Public                        │
-│ │ Demos  │ Discover │  Library  │    │   │ Each person with the link can open    │
-│ └────────┴──────────┴───────────┘    │   │ this music.                           │
-│ (F) Dev Fox                       v  │   │ Link                                  │
-│ [ Search your library              ] │   │ [ https://…/m/7k2m9x4q8r1t ] [Copy]   │
-│ Spring walk                 0:48 [⋯] │   │ [x] Show in Discover                  │
-│ (lock) Private · Today               │   │ Public name (optional) [ Fox      ]   │
-│ Sonata in C            ▂▅▃  3:20 [⋯] │   │ ┌ Share image ─────────┐ [Use the     │
-│ (globe) In Discover · 3 days ago     │   │ │ (1200 × 630 preview) │  current     │
-│ ──────────────────────────────────── │   │ └──────────────────────┘  view]       │
-│ [ Upload a MIDI file             > ] │   │ ───────────────────────────────────── │
-│ [ Make music with AI             > ] │   │ [ Make private ]                      │
-│ An uploaded file goes to…   2 of 100 │   └───────────────────────────────────────┘
-└──────────────────────────────────────┘
+┌ Page "Create", signed in ──────────────────────────────────────────────────┐
+│ Create                                                                     │
+│ Make new music for the orchestra, and keep your music in one place.        │
+│ ┌ Make music with AI ─────────────────────────────┬──────────────────┐     │
+│ │ [ Describe the music                          ] │ (render: brass)  │     │
+│ │ Length  AI model                   [Make music] │                  │     │
+│ └─────────────────────────────────────────────────┴──────────────────┘     │
+│ [ Upload a MIDI file: it goes to your library, and it stays private ]      │
+│ Your library  6 of 100                         [ Search your library  ]    │
+│      Title              Visibility       Length   Changed                  │
+│  >   Spring walk        (lock) Private     0:48   Today       Edit [⋯]     │
+│  ▂▅  Sonata in C        (globe) Discover   3:20   3 days ago  Edit [⋯]     │
+│ An uploaded file goes to the server. Your music stays private until...     │
+└────────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Each screen has one main action.** The main action is the gold button: "Sign in", "Make
-music", "Make public", "Copy link", and "Save". A screen shows only the controls of its state,
+```text
+┌ Dialog "Share", a public piece ───────┐
+│ Share                             [x] │
+│ (globe) Public                        │
+│ Each person with the link can open    │
+│ this music.                           │
+│ Link                                  │
+│ [ https://…/m/7k2m9x4q8r1t ] [Copy]   │
+│ [x] Show in Discover                  │
+│ Public name (optional) [ Fox      ]   │
+│ ┌ Share image ─────────┐ [Use the     │
+│ │ (1200 × 630 preview) │  current     │
+│ └──────────────────────┘  view]       │
+│ ───────────────────────────────────── │
+│ [ Make private ]                      │
+└───────────────────────────────────────┘
+```
+
+**Each screen has one main action.** The main action is the gold button: "Sign in to start",
+"Make music", "Make public", "Copy link", and "Save". A screen shows only the controls of its state,
 so a user does not read a control that cannot act.
 
 **Components.** The screens use the components of 2.8 with no change of their style: the file
@@ -85,20 +102,22 @@ button, the segmented control, the demo row, and the modal dialog. A dialog of t
 class `library-row`. The class `piece` is a row of the credits (2.8), and it gave the rows a dim
 title.
 
-**Music tab.** With accounts, the top of the tab has the switch "Demos", "Discover", and
-"Library", a segmented control of 2.8 (`MusicSwitch`). "Demos" shows the demo list, the file
-button of 2.8, and the button "Make music with AI". "Discover" shows the public list, and
-"Library" shows the library. The switch keeps its value while the page lives. The hash
-`#library` opens the drawer at "Library".
+**Pages.** "Discover" shows its heading with the search field, a featured demo with a large
+render of the stage, the classics (the demos) in two columns, the list "Discover" of the
+community, a band that leads to "Create", and a footer with "Open source", "Credits", and
+"Privacy" (`DiscoverPage` of `library/discover-page.ts`). The search field filters the classics
+on the page and searches the community on the server. "Create" holds the AI, the upload, and
+the library (`CreatePage` of `library/create-page.ts`). The tab "Music" of the drawer keeps the
+demos and the file button, so the player works with no page. The hash `#library` shows "Create".
 
-**Ways to the AI.** "Make music with AI" stands in three places: after "Select music" on the
-first screen (2.2), below the file button of "Demos", and below the list of the library. Thus a
-visitor finds the AI before a sign-in. A window narrower than 432 px shows no button on the first
-screen, because a second line of buttons stands behind the bar.
+**The way to the AI.** The form "Make music with AI" stands in its card at the top of "Create"
+(11.8). The first screen and the drawer have no AI button, so the player shows only the controls
+of the music, and the link "Create" of the nav is the one way to the AI.
 
-**Library, signed out.** The heading "Your library", one line of text, the three uses of an
-account (`ACCOUNT_USES`), the button "Sign in", and the line "No account yet? The first sign-in
-makes one."
+**Create, signed out.** The heading "Make music for the orchestra", one line of text, the gold
+button "Sign in to start", the line "Your music stays private until you share it.", and a render
+of the strings. Below it, "How it works" gives three steps, each with a render
+(`PAGE_TEXTS.steps`). Thus a visitor sees what the AI does before a sign-in.
 
 **Sign-in dialog.** A modal dialog of 2.8. Its first line tells why the user signs in: the line
 of the library, or the line of the action that needs the account (`SIGN_IN_REASONS`). Then it has
@@ -112,12 +131,12 @@ local server, the dialog also shows "Dev sign-in: Fox" and "Dev sign-in: Bear" (
 line links to `/privacy`.
 
 **The action continues after the sign-in.** The sign-in dialog opens for one of four intents
-(`SignInIntent` of `library/intent.ts`): the library, "Make music with AI", "Save to the
-library", or a report. After a sign-in that stays on the page, the action runs at once: the AI
-dialog opens, the file uploads, or the report dialog opens. A sign-in at a provider leaves the
-page, so `keepIntent()` writes the intent, one word, into the session storage of the tab. The
-first load of the panel after the return reads and removes it (`takeIntent()`). The intent
-`make` then opens the AI dialog.
+(`SignInIntent` of `library/intent.ts`): the library, "Make music with AI", "Save to the library",
+or a report. After a sign-in that stays on the page, the action runs at once: the AI form takes the
+focus, the file uploads, or the report dialog opens. A sign-in at a provider leaves the page, so
+`keepIntent()` writes the intent, one word, into the session storage of the tab. The first load of
+the panel after the return reads and removes it (`takeIntent()`). The intent `make` then shows
+"Create" with the focus in the AI form.
 
 **The file of "Save to the library" stays through the sign-in.** For the intent `save`,
 `keepFile()` also writes the name and the bytes of the file into the session storage, as base64
@@ -127,42 +146,40 @@ on the page. The file stays on the device until then: no request holds it before
 Each first load of the panel removes a kept file, also after a sign-in that did not finish, and
 the browser removes it with the tab. A file is at most `LIMITS.uploadBytes`, which is below the
 room of the session storage. When the browser kept no file, the status line of the library tells
-the user to select "Upload a MIDI file", which stands directly below the line.
+the user to select "Upload a MIDI file", which stands above the library.
 
-**Library, signed in.**
+**Account button.** The account button is at the right of the top nav: a disc with the first
+letter of the name, the name, and a chevron. A phone shows only the disc. It opens the account
+menu. The disc has no photo, because a photo of Google or GitHub loads from a different site
+(2.7). With no session, the place shows "Sign in", which opens the sign-in dialog. The place is
+empty until the chunk `library` loads (10.10).
 
-- **Account button.** The first row is one button: a disc with the first letter of the name, the
-  name, and a chevron. It opens the account menu. The disc has no photo, because a photo of
-  Google or GitHub loads from a different site (2.7).
-- **Buttons.** "Upload a MIDI file" and "Make music with AI" (11.8) stand below the list as two
-  file buttons of 2.8. They have the place and the order of the two buttons below the demo list,
-  so the user finds each action in one place in both lists. Only the list scrolls, so the
-  buttons always show.
-- **Search.** A library with `SEARCH_MIN` or more pieces shows the field "Search your library".
-  It keeps the rows whose title or composer holds the text. Escape clears the text.
-- **Rows.** A row has the layout of a demo row (2.8): the title, a second line, the level meter of
-  the current row, and the length. The second line gives the state and the date of the last
-  change: "Private · Today" or "In Discover · 3 days ago" (`changedText()`). A lock shows for
-  "Private". A gold globe shows for "Public" and for "In Discover". A click plays the piece and
-  writes its link into the address bar (10.3). The newest change comes first.
-- **Row menu.** The button "More actions for {title}" opens a menu: "Share", "Copy link" for a
-  public piece, "Change with AI" (11.8), "Edit the score" (11.7), "Versions", "Rename", "Download
-  the MIDI file", and "Delete". "Versions" opens the score editor at its tab "Versions", so that
-  a user finds an earlier version with no search in the editor. "Delete" opens a dialog that
-  names the piece.
-- **Change with AI.** The current row shows the button "Change with AI" below its row button
-  (`LibraryPanel.showCurrent()`). It is the action of the piece that plays, in the place of "Save
-  to the library" below the row of a file of the device. Thus the next step after a result of the
-  AI is one click.
+**Create, signed in.**
+
+- **Make and upload.** The card "Make music with AI" (11.8) and the wide button "Upload a MIDI
+  file" with its help line stand above the library, because they add the music of the library.
+- **Search.** A library with `SEARCH_MIN` or more pieces shows the field "Search your library"
+  in the head line of "Your library". It keeps the rows whose title or composer holds the text.
+  Escape clears the text.
+- **Rows.** The library is a table with the columns "Title", "Visibility", "Length", and
+  "Changed" (`PAGE_TEXTS.columns`). A row has a play mark, the title, the state, the length, the
+  date of the last change (`changedText()`), "Edit", and "More actions for {title}". A lock shows
+  for "Private". A gold globe shows for "Public" and for "In Discover". The current row shows
+  bars in its play mark. A click plays the piece on the stage and writes its link into the
+  address bar (10.3). The newest change comes first. A phone shows no state and no date.
+- **Edit.** "Edit {title}" opens the score editor (11.7). The editor holds the versions and the
+  changes with AI, so the row needs no button for them.
+- **Row menu.** "More actions for {title}" opens a menu: "Share", "Rename", "Download the MIDI
+  file", and "Delete". "Delete" opens a dialog that names the piece.
 - **Rename.** A dialog with the fields "Title" and "Composer (optional)", "Cancel", and "Save".
   Enter saves. An uploaded file has no composer (10.6), so the owner writes it here.
-- **Foot.** One line below the buttons tells that an uploaded file goes to the server, with the
-  count of the pieces, such as "6 of 100".
-- **Status line.** A polite live region above the buttons shows the result of "Copy link" for
+- **Count and foot.** The count of the pieces, such as "6 of 100", follows the heading "Your
+  library". One line at the foot of the page tells that an uploaded file goes to the server.
+- **Status line.** A polite live region below the table shows the result of an action for
   `STATUS_MS` (`StatusLine`).
 - **States.** The load shows "Loading your library". A failure shows its text with "Try again".
-  An empty library shows two lines that name the two buttons. A search with no result shows
-  "No music matches".
+  An empty library shows two lines that name the two ways to add music, and no table. A search
+  with no result shows "No music matches".
 
 **Account menu.** Its head shows the name and the email address. Its items are "Public name", "AI
 keys" (11.8), "Sign out", and "Delete account". "Public name" opens a dialog with the name field
@@ -207,13 +224,14 @@ texts of `LIBRARY_TEXTS`. The agent asks for one change, so the dialog shows no 
 name, and no share image. Thus the user answers one question, and the chunk `agent` loads no
 code of the dialog "Share".
 
-**Discover.** The list shows the public pieces that their owners listed, the newest first
-(`DiscoverPanel` of `library/discover.ts`). Each visitor sees it, with no session.
+**Discover.** The list "From the community" of the page "Discover" shows the public pieces that
+their owners listed, the newest first (`DiscoverPanel` of `library/discover.ts`). Each visitor
+sees it, with no session.
 
 - **Rows.** A row has the title, the second title line of a link ("{composer} · Shared by {public
   name}", `sharedText()`), and the length. A click plays the piece and writes its link into the
   address bar, as a link does.
-- **Search and pages.** The field "Search Discover" sends its text `SEARCH_DELAY_MS` after the
+- **Search and pages.** The search field of the page sends its text `SEARCH_DELAY_MS` after the
   last key. "Show more" adds the next page of `DISCOVER.pageSize` pieces.
 - **Row menu.** "Copy link", and "Report" for a piece of a different user.
 - **Report.** A dialog with one radio button for each reason (`REPORT_REASONS`), "Cancel", and
@@ -231,23 +249,20 @@ composer. With a public name, it is "{composer} · Shared by {public name}", or 
 name}" with no composer. A link with no piece for this user shows the default demo and one
 message. The end card of a piece of a library shows only "Play again", as for a file (2.8).
 
-**The tab "Music" shows the piece of a link.** After the piece shows, the switch goes to the list
-that holds it (`Ui.showMusicView()`): "Library" for its owner, and "Discover" for each other
-person. The drawer and its tab do not change. "Discover" shows the piece as its current row. When
-the list does not hold the piece, it is the first row (`LibraryHost.linkedPiece`): a public piece
-that its owner did not list, or a piece of a later page. Thus the visitor of a link gets "Copy
-link" and "Report", a way back to the piece after a different selection, and more music below
-it. The switch changes after the next frame, so the chunk `library` does not slow the first
-frame of the piece.
+**"Discover" shows the piece of a link.** The list shows the piece of a link of another person
+as its current row. When the list does not hold the piece, it is the first row
+(`LibraryHost.linkedPiece`): a public piece that its owner did not list, or a piece of a later
+page. Thus the visitor of a link gets "Copy link" and "Report", a way back to the piece after a
+different selection, and more music below it.
 
-**Phone.** The lists are in the sheet of the drawer, and a selection closes the sheet (2.8). A
-dialog fills the width. Each control keeps 44 px. Each text field has a font of 16 px on a touch
+**Phone.** A page fills the width below the nav, and the classics of "Discover" stand in one column.
+A dialog fills the width. Each control keeps 44 px. Each text field has a font of 16 px on a touch
 screen, because Safari on iOS zooms the page into a smaller font.
 
 **Keyboard and accessibility.**
 
-- The switch, each row, and each button are `button` elements. The row menus and the account
-  menu follow the menu button pattern of WAI-ARIA. The button has `aria-haspopup="menu"` and
+- Each link of the nav is an `a`, and each row and each button is a `button`. The row menus and the
+  account menu follow the menu button pattern of WAI-ARIA. The button has `aria-haspopup="menu"` and
   `aria-expanded`. The arrow keys move between the items, and Escape goes back to the button.
 - A row of the library has the label "{title}, {state}, {date}, {spoken length}".
 - Each dialog is a `ModalDialog` of 2.8, so the focus goes in and comes back. Each dialog starts
@@ -257,30 +272,30 @@ screen, because Safari on iOS zooms the page into a smaller font.
 - A text field never loses its text at a failure.
 
 **Built parts.** `LibraryPanel` of `library/panel.ts` holds the states, the account button, the
-rows, the upload, and the sign-in flow. It also makes the `DiscoverPanel` and gives it the stage,
-the sign-in, and the report. `Menu` of `library/menu.ts` is the menu button pattern.
+rows, the upload, and the sign-in flow. It makes the pages `DiscoverPage` and `CreatePage`, and
+puts its controls into them. It also makes the `DiscoverPanel` and gives it the stage, the
+sign-in, and the report. `Menu` of `library/menu.ts` is the menu button pattern.
 `library/dialogs.ts` holds the sign-in dialog, the dialogs "Share", "Rename", and "Report this
 music", the dialogs that ask before a delete, and the field of the public name. The chunk
-`editor` (10.10) holds the score editor and the dialogs "Make music with AI" and "AI keys"
-(`library/editor/`, 11.7, 11.8). The panel makes them at the first use, and gives them an
+`editor` (10.10) holds the score editor, the form "Make music with AI", and the dialog "AI
+keys" (`library/editor/`, 11.7, 11.8). The panel makes them at the first use, and gives them an
 `EditorContext`: the host, the AI facts of `/api/config` and `/api/me`, and the changes of the
 list.
 
 - **Session.** The panel reads `/api/config` and `/api/me` when the chunk loads, and then the
   list. An answer `signed-out` to a later request shows "Your session ended. Sign in again." and
   the signed-out library.
-- **Meter.** The current row takes the level meter of the demo list (`DemoList.meter`). A piece
-  with a row in both lists shows the meter in the list that the tab shows
-  (`LibraryPanel.showView()`).
+- **Current row.** The row of the piece on the stage shows bars in its play mark, on "Create",
+  in "Discover", and in the classics (`LibraryPanel.showCurrent()`). The level meter stays in the
+  demo list of the drawer.
 - **Save to the library.** The file that plays gives its bytes and its score, so the stage only
   takes the new title and the link. After the upload, the row "Your file" loses its button, and
-  the tab "Music" shows "Library" with the focus on the new row (`LibraryHost.showSavedFile()`).
+  "Create" shows with the focus on the new row (`LibraryHost.showSavedFile()`).
   Thus the user sees the result, and a second click cannot upload the file again.
 - **Share image.** The first change to "Public" makes the image only for the piece on the stage.
   "Use the current view" for another piece opens it on the stage first, with no play.
-- **A new piece of the AI.** The tab "Music" changes to "Library", so that the user sees the row
-  of the new piece (`LibraryHost.showLibrary()`). The drawer opens on a screen wider than the
-  phone layout.
+- **A new piece of the AI.** Its row comes first on "Create", and the status line names it
+  (`LibraryHost.showLibrary()`). Then it plays on the stage, as each play from a page does.
 - **Delete.** A delete of the piece on the stage keeps the music, and the address goes back to
   the start page.
 
@@ -288,9 +303,13 @@ list.
 
 | Case | Text |
 |---|---|
-| Music tab, the switch | Demos / Discover / Library |
-| First screen and "Demos", the button | Make music with AI |
-| Library, signed out | Your library / Sign in to keep your music in one place. / Make music with AI / Save your MIDI files / Share a link, or show your music in Discover / Sign in / No account yet? The first sign-in makes one. |
+| Top nav | Stage / Discover / Create / Sign in |
+| Discover, the head | Discover / Find music to watch on the stage: the classics, and the music that people share. / Search by title, composer, or name |
+| Discover, the sections | Featured / Of a spring morning: a short, bright piece for the full orchestra. / Play on the stage / Classics / From the community / The newest first / No classic piece has this text. |
+| Discover, the band and the footer | Make your own music / Describe a piece in a few words, or upload a MIDI file. The orchestra plays it on the stage, and you can share it here. / Go to Create / Open source / Credits / Privacy |
+| Create, signed out | Make music for the orchestra / Describe a piece in a few words, or upload a MIDI file. The animals play it on the stage, and you can share it in Discover. / Sign in to start / Your music stays private until you share it. / How it works |
+| Create, the steps | Describe the music / The orchestra plays it / Change it, and share it (each with its line in `PAGE_TEXTS.steps`) |
+| Create, signed in | Create / Make new music for the orchestra, and keep your music in one place. |
 | Sign-in dialog, the first line | Sign in to make music with AI, to save your MIDI files, and to share your music. / Sign in to make music with AI. / Sign in to save this file to your library. / Sign in to report this music. |
 | Sign-in dialog, the buttons | Continue with Google / Continue with GitHub |
 | Sign-in dialog, a local server | Dev sign-in: Fox / Dev sign-in: Bear / Only a local server shows the dev sign-in. |
@@ -302,12 +321,13 @@ list.
 | Library, load | Loading your library |
 | Library, load failure (with "Try again") | The library did not load. Check the connection. |
 | Library, empty | Your library is empty. / Make music with AI, or upload a MIDI file. Your music then shows here. |
-| Library, the buttons | Upload a MIDI file / Make music with AI |
-| Library, the search | Search your library / No music matches "{text}". |
-| Library, the foot | An uploaded file goes to the server. Your music stays private until you share it. / {n} of 100 |
+| Create, the upload | Upload a MIDI file / It goes to your library, and it stays private until you share it. |
+| Library, the head | Your library / {n} of 100 / Search your library / No music matches "{text}". |
+| Library, the columns | Title / Visibility / Length / Changed |
+| Library, the foot | An uploaded file goes to the server. Your music stays private until you share it. |
 | Second line of a row | {Private, Public, or In Discover} · {Today, Yesterday, {n} days ago, or the date} |
-| Row menu | Share / Copy link / Change with AI / Edit the score / Versions / Rename / Download the MIDI file / Delete |
-| Current row, the button | Change with AI |
+| Row, the buttons | Edit {title} (visible text: Edit) / More actions for {title} |
+| Row menu | Share / Rename / Download the MIDI file / Delete |
 | Rename dialog | Rename / Title / Composer (optional) / Give the music a title. / Cancel / Save |
 | Row "Your file", the line and the button | This file stays on your device. / Save to the library |
 | Upload, the row | Uploading {file name} |
@@ -323,7 +343,7 @@ list.
 | Share, the list | Show in Discover / The list Discover shows this music to each visitor. / Discover now shows this music. / Discover does not show this music now. |
 | Share, the name | Public name (optional) / It shows with your public music. With no name, the music shows no person. / Saved |
 | Share, the image | Share image / Use the current view / The image shows in the preview of the link. |
-| Discover, the search | Search Discover / No music matches "{text}". |
+| Discover, a search with no result | No music matches "{text}". |
 | Discover, load | Loading Discover / Discover did not load. Check the connection. / Show more |
 | Discover, empty | Discover has no music yet. / To add your music, open Share in your library, and select "Show in Discover". |
 | Discover, the row menu | Copy link / Report |
@@ -350,13 +370,14 @@ A piece has the link `<site>/m/<id>`, for example `https://www.pawchestra.com/m/
 - **Options.** `#film=1` starts Cinematic mode as for a demo (2.2): `/m/<id>#film=1`.
 - **Address bar.** A selection writes the link of the piece with `history.replaceState()`
   (`pieceLink()`). A demo writes `/#demo=<id>`, a piece of a library writes `/m/<id>`, and a file
-  of the device writes `/`. Thus "Copy link" of the settings (2.2) gives the link of each piece.
+  of the device writes `/`. Thus "Share" (2.2) gives the link of each piece. A page of the top
+  nav keeps its own path (2.3), and the stage writes the link of its piece again.
 - **Read.** `linkTarget()` reads the path and the hash at the start and at `popstate`. A path
   `/m/<id>` wins over a hash `demo`. `App.openLink()` then loads the piece with
   `library/piece-client.ts`. A link with no piece shows the default demo, writes its hash, and
   shows the message of 10.2. `index.html` does not preload the default demo on a `/m/` path, and
   it keeps the title lines of the server.
-- **Library hashes.** `#library` (`LIBRARY_HASH`) opens the drawer at "Library", and
+- **Library hashes.** `#library` (`LIBRARY_HASH`) shows the page "Create", and
   `#sign-in-error` (`SIGN_IN_ERROR_HASH`) also shows "The sign-in did not finish. Try again."
   The app reads them after the first piece shows, because a new piece clears the message, and
   then removes them from the address.
@@ -786,16 +807,19 @@ An account adds these facts, and `PRIVACY` of `tools/site-pages.ts` tells them.
 ## 10.10 First download
 
 The first download (7.2) grows by at most 3 kB after gzip. It gets only the parts that show
-before a click. These are the switch of the tab "Music", the buttons "Make music with AI" of the
-first screen and of "Demos", the button and the key of the sheet music (11.6),
-`app/piece-link.ts`, and the `import()` calls. A commit states its size change
-(7.2).
+before a click. These are the top nav with its paths (`ui/top-nav.ts`, `app/pages.ts`), the
+setting "Show notes" and the key S of the sheet music (11.6), `app/piece-link.ts`, and the
+`import()` calls. A commit states its size change (7.2).
+
+The top nav shows "Sign in" or the account also on the stage, so the chunk `library` loads
+`LIBRARY_PRELOAD_MS` after the first piece shows (`main.ts`). The first frames of the stage run
+before it. A failure of this load shows no message, and the first use loads the chunk again.
 
 | Chunk | Holds | Loads at |
 |---|---|---|
-| `library` | `src/library/`: the chunk `panel` (the panel, the list "Discover", the menus, the dialogs, the share image, and `library.css`), the chunk `piece-client`, and their common chunk with `api.ts`, `client.ts`, and `texts.ts` | The first show of "Library" or of "Discover", `#library`, "Make music with AI", or "Save to the library". A `/m/` path loads only `piece-client` and the common chunk. |
+| `library` | `src/library/`: the chunk `panel` (the panel, the pages "Discover" and "Create", the list "Discover", the menus, the dialogs, the share image, and `library.css`), the chunk `piece-client`, and their common chunk with `api.ts`, `client.ts`, and `texts.ts` | `LIBRARY_PRELOAD_MS` after the first piece shows, or before it at the first show of a page, `#library`, or "Save to the library". A `/m/` path loads `piece-client` and the common chunk first. |
 | `sheet` | `src/sheet/`, `src/notation/`, and abcjs (149 kB after gzip) | The first use of "Sheet music" or of the editor (11.6) |
-| `editor` | `src/library/editor/`: the score editor with the versions and the AI panel, the dialogs "Make music with AI" and "AI keys", and `editor.css`. It shares `sheet/sheet.ts`, `notation/`, and abcjs with the chunk `sheet` through a common chunk. | "Edit the score", "Make music with AI", or "AI keys" (11.7, 11.8) |
+| `editor` | `src/library/editor/`: the score editor with the versions and the AI panel, the form "Make music with AI", the dialog "AI keys", and `editor.css`. It shares `sheet/sheet.ts`, `notation/`, and abcjs with the chunk `sheet` through a common chunk. | "Create" for a user, "Edit", "Edit the score", or "AI keys" (11.7, 11.8) |
 
 - A `/m/` path loads only `library/piece-client.ts` before the first frame of the piece: two
   requests at the same time give the piece and its MIDI bytes. The panel loads when the drawer
