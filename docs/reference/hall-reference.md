@@ -75,7 +75,9 @@ makes from the facts of its sources.
   fringe of drops, as in Vienna and Berlin (section 3).
 - The balconies have ivory fronts with gilded rosettes and a red panel in each bay, on pillars with
   an ivory shaft and a gilded base and capital (section 3).
-- Next targets (from section 3): caryatids, and statues in niches.
+- A statue of marble stands in a niche above the upper balcony, in each bay that has no window
+  (section 3).
+- Next target (from section 3): caryatids under the balcony.
 
 ## 5. Sources
 

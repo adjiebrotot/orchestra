@@ -38,6 +38,7 @@ import {
   isFixedKind,
 } from './hall-shader.ts';
 import { addWallBox, addWallPilasters } from './hall-pilaster.ts';
+import { addStatues } from './hall-statues.ts';
 import { STAGE_WALL, addStageWall, stageDoorBay } from './hall-stage-wall.ts';
 import { SEE_KEY, SeeThrough, seeParts } from './see-through.ts';
 
@@ -267,6 +268,7 @@ export function buildHall(stageSide: number): HallData {
   addWalls(shell, room, palette);
   addStageWall(shell, room, palette);
   addWallPilasters(shell, room, palette);
+  addStatues(shell, room, palette);
   addBalconies(shell, room, palette);
   addOrgan(shell, room, palette);
   addFrame(shell, room, palette);

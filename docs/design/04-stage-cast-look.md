@@ -1589,6 +1589,11 @@ hall wins over the round hall that `scene.png` shows (design 1).
   of a neck, a flare, and a slab. The mouldings and the pillar are boxes (`addBox()`), so that they
   have depth. The pillars of the upper tier stand on the lower balcony. The seats of the floor leave
   a free strip for the pillars along the side walls.
+- **Statues.** A statue stands in a niche above the upper balcony, in the middle of each bay that
+  has no window, on the two long walls and on the wall at the audience end (`STATUES`,
+  `addStatues()` of `scene/hall-statues.ts`), as the casts of Symphony Hall in Boston. A niche is a
+  dark panel with a gilded frame. The statue is a pedestal, a robe, a chest, and a head of marble.
+  The parts are boxes with a fixed kind, so that they never hide a player.
 - **Organ.** The organ stands on the wall behind the stage, high above the stage (`ORGAN` of
   `scene/hall-organ.ts`): gilded pipes in a tower at the middle and a tower at each side, with lower
   flats between them, on a ledge with a panelled front on the cornice of the stage wall
