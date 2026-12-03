@@ -907,7 +907,8 @@ built, and the deploy changes in these ways:
   API of Vercel, version 3. `static/` holds `dist/`. `functions/api.func/` holds one bundle of
   `src/vercel.ts`, which Vite builds, with `dist/index.html` as the template. The bundle leaves
   out PGlite through dynamic imports. `config.json` holds the routes of `vercel.json`, and the
-  routes `^/api/(.*)$` and `^/m/(.*)$` to `/api` stand before `handle: filesystem`.
+  routes `^/api/(.*)$`, `^/m/(.*)$`, and `^/\.well-known/vercel/flags$` to `/api` stand before
+  `handle: filesystem`.
 - `.vc-config.json` of the function sets `nodejs24.x`, `supportsResponseStreaming`, and
   `maxDuration: 300` (`MAX_DURATION_SEC`). One deadline of `AI_LIMITS.taskSeconds` ends each
   AI task with all its calls (11.8), so its stream ends with `done` or `error` before the
@@ -917,7 +918,8 @@ built, and the deploy changes in these ways:
   site as before. Vercel runs no build.
 - The function exports the listener of `getRequestListener(app.fetch)` of `@hono/node-server`,
   with response streaming on for the event streams of 11.8.
-- The Vercel project needs a PostgreSQL database and the variables of the table.
+- The Vercel project needs a PostgreSQL database, the variables of the table, and the flag
+  `server-features` (`vercel flags`).
   `pnpm --filter @pawchestra/server db:migrate` applies the migrations before a deploy.
 - `tools/serve-output.ts` (`pnpm serve-output`) serves `.vercel/output/` on one local port, 4190
   by default, so that a person checks the bundle with no deploy. The bundle refuses each dev

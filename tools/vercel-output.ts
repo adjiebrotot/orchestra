@@ -2,8 +2,8 @@
 //
 // Writes .vercel/output/ in the Build Output API of Vercel, version 3 (design 10.11): static/ holds
 // dist/, functions/api.func/ holds one bundle of packages/server/src/vercel.ts with dist/index.html
-// as the template of a link page, and config.json holds the routes of vercel.json and two routes
-// that send /api/ and /m/ to the function. Vite bundles the function with each package of the
+// as the template of a link page, and config.json holds the routes of vercel.json and three routes
+// that send /api/, /m/, and the flag discovery of the Vercel Toolbar to the function. Vite bundles the function with each package of the
 // server, and leaves out PGlite, which only the local server opens. The tool deploys nothing:
 // tools/deploy-vercel.sh --accounts deploys the folder, and tools/serve-output.ts serves it here.
 import { cp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
@@ -11,6 +11,7 @@ import { join } from 'node:path';
 
 import { build } from 'vite';
 
+import { DISCOVERY_PATH } from '../packages/server/src/flags.ts';
 import { TEMPLATE_FILE } from '../packages/server/src/page/template.ts';
 import { AI_LIMITS } from '../src/library/api.ts';
 
@@ -63,10 +64,14 @@ interface OutputRoute {
   readonly handle?: string;
 }
 
-/** The two routes that send the requests of the server to the function. */
+/**
+ * The routes that send the requests of the server to the function: the API, the pages of the
+ * links, and the flag discovery of the Vercel Toolbar (design 10.11).
+ */
 const FUNCTION_ROUTES: readonly OutputRoute[] = [
   { src: '^/api/(.*)$', dest: FUNCTION_PATH },
   { src: '^/m/(.*)$', dest: FUNCTION_PATH },
+  { src: `^${DISCOVERY_PATH.replaceAll('.', '\\.')}$`, dest: FUNCTION_PATH },
 ];
 
 /**
