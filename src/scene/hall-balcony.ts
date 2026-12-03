@@ -164,8 +164,8 @@ export function addColumn(
 }
 
 /**
- * Adds a pillar under a balcony: a base of two steps, a fluted shaft, and a capital of a neck
- * ring, a flared block, and a slab. The faces move with the bay of the pillar, so a pillar that
+ * Adds a pillar under a balcony: a gilded base of two steps, a fluted shaft of ivory plaster, and
+ * a gilded capital of a neck ring, a flared block, and a slab. The faces move with the bay of the pillar, so a pillar that
  * hides a player fades with the seats.
  *
  * @param list The triangles of the shell.
@@ -186,10 +186,17 @@ export function addPillar(
   const [cx, cz] = center;
   // A step or the shaft rests on the part below it, so its foot has no face. A part that is wider
   // than the part below it shows its foot.
-  const block = (reach: number, low: number, high: number, kind: number, rests = false): void => {
+  const block = (
+    reach: number,
+    low: number,
+    high: number,
+    kind: number,
+    color: Rgb,
+    rests = false,
+  ): void => {
     const h = half * reach;
     const skip: readonly BoxFace[] = rests ? ['-y'] : [];
-    addBox(list, [cx - h, low, cz - h], [cx + h, high, cz + h], palette.gold, kind, skip);
+    addBox(list, [cx - h, low, cz - h], [cx + h, high, cz + h], color, kind, skip);
   };
   // The heights of the parts, from the foot: two steps, then the capital of a neck, a flare, and
   // a slab.
@@ -199,12 +206,13 @@ export function addPillar(
   const flare = neck + 0.005 * unit;
   const slab = top - 0.01 * unit;
   const ornament = HALL_KIND.ornament;
-  block(1.7, bottom, stepA, ornament, true);
-  block(1.3, stepA, shaftLow, ornament, true);
-  block(1, shaftLow, neck, HALL_KIND.column, true);
-  block(1.2, neck, flare, ornament, true);
-  block(1.55, flare, slab, ornament);
-  block(1.95, slab, top, ornament);
+  const { gold, plaster } = palette;
+  block(1.7, bottom, stepA, ornament, gold, true);
+  block(1.3, stepA, shaftLow, ornament, gold, true);
+  block(1, shaftLow, neck, HALL_KIND.column, plaster, true);
+  block(1.2, neck, flare, ornament, gold, true);
+  block(1.55, flare, slab, ornament, gold);
+  block(1.95, slab, top, ornament, gold);
 }
 
 /**
