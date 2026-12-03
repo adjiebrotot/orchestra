@@ -203,7 +203,11 @@ async function renderShots(
         await page.waitForTimeout(1500);
         await page.click('.close-drawer', { timeout: 2000 }).catch(() => undefined);
         if (shot.free) {
-          await page.getByRole('button', { name: 'Reset view' }).click();
+          // "Reset view" shows only after a change of the view (design 2.5).
+          await page
+            .locator('.reset-view:not([hidden])')
+            .click({ timeout: 1000 })
+            .catch(() => undefined);
         }
         await page.mouse.move(720, 450);
         await page.waitForTimeout(1500);

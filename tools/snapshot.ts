@@ -124,7 +124,11 @@ async function playFrame(browser: Browser, base: string): Promise<Buffer> {
     await page.waitForTimeout(1500);
     // The open drawer keeps the bar and covers the right side of the stage (design 2.8).
     await page.click('.close-drawer');
-    await page.getByRole('button', { name: 'Reset view' }).click();
+    // "Reset view" shows only after a change of the view (design 2.5).
+    await page
+      .locator('.reset-view:not([hidden])')
+      .click({ timeout: 1000 })
+      .catch(() => undefined);
     await page.mouse.move(PLAY_SHOT.width / 2, PLAY_SHOT.height / 2);
     await page.$eval(
       '.seek',
