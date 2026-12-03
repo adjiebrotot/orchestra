@@ -1,7 +1,8 @@
 /**
- * Makes the pictures of the setting "Scene" (design 2.8): a frame of each venue with no stage, no
- * props, no players, and no light effects, cropped to the part above the stage, at 192 × 120 px
- * in WebP, in `public/scenes/`.
+ * Makes the pictures of the venues (design 2.8): a frame of each venue with no stage, no props, no
+ * players, and no light effects, cropped to the part above the stage. Each venue gets a picture of
+ * 192 × 120 px for the setting "Scene" in `public/scenes/`, and a picture of 1280 × 800 px for the
+ * back of the postcard of a scene change in `public/scenes/postcards/`. Both are WebP.
  *
  * The tool opens the dev server of `--base` in Google Chrome with the GPU, because the software
  * renderer of a headless browser builds a venue too slowly. In the page, it wraps
@@ -12,7 +13,7 @@
  * Start the dev server first (`pnpm dev`), and give its URL with `--base`.
  */
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
@@ -21,8 +22,20 @@ import { chromium } from '@playwright/test';
 /** The size of the page in CSS pixels, which the crops of {@link VENUES} use. */
 const PAGE = { width: 1440, height: 900 } as const;
 
+/**
+ * The device pixels for each CSS pixel of the screenshots, so that a crop has enough pixels for
+ * the postcard picture.
+ */
+const SCREEN_SCALE = 2;
+
 /** The size of a picture in pixels: two times the size of a card in the tab "Settings". */
 const PICTURE = { width: 192, height: 120 } as const;
+
+/**
+ * The size of a postcard picture in pixels. The card fills about 60% of the window (design 2.8),
+ * so the picture is sharp on a large screen.
+ */
+const POSTCARD = { width: 1280, height: 800 } as const;
 
 /** The quality of `cwebp`, from 0 to 100. */
 const WEBP_QUALITY = 80;
@@ -67,7 +80,7 @@ const browser = await chromium.launch({
   args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'],
 });
 try {
-  const page = await browser.newPage({ viewport: PAGE, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: PAGE, deviceScaleFactor: SCREEN_SCALE });
   await page.goto(values.base);
   await page.waitForTimeout(4000);
   await page.evaluate(async () => {
@@ -116,21 +129,27 @@ try {
     await hide.evaluate((element) => {
       element.parentNode?.removeChild(element);
     });
-    const [width, height, left, top] = venue.crop;
-    const picture = join(frames, `${venue.id}-picture.png`);
-    execFileSync('ffmpeg', [
-      '-loglevel',
-      'error',
-      '-y',
-      '-i',
-      frame,
-      '-vf',
-      `crop=${width}:${height}:${left}:${top},scale=${PICTURE.width}:${PICTURE.height}:flags=lanczos`,
-      picture,
-    ]);
-    const out = join(values.out, `${venue.id}.webp`);
-    execFileSync('cwebp', ['-quiet', '-q', String(WEBP_QUALITY), '-m', '6', picture, '-o', out]);
-    console.log(`${venue.id}: ${out}`);
+    const crop = venue.crop.map((value) => value * SCREEN_SCALE).join(':');
+    for (const [size, folder] of [
+      [PICTURE, values.out],
+      [POSTCARD, join(values.out, 'postcards')],
+    ] as const) {
+      const picture = join(frames, `${venue.id}-${size.width}.png`);
+      execFileSync('ffmpeg', [
+        '-loglevel',
+        'error',
+        '-y',
+        '-i',
+        frame,
+        '-vf',
+        `crop=${crop},scale=${size.width}:${size.height}:flags=lanczos`,
+        picture,
+      ]);
+      mkdirSync(folder, { recursive: true });
+      const out = join(folder, `${venue.id}.webp`);
+      execFileSync('cwebp', ['-quiet', '-q', String(WEBP_QUALITY), '-m', '6', picture, '-o', out]);
+      console.log(`${venue.id}: ${out}`);
+    }
   }
 } finally {
   await browser.close();
