@@ -1,20 +1,22 @@
+import type { Speed } from '../app/bar-rules.ts';
 import {
   FRAME_RATE_OPTIONS,
-  NOTE_LIGHTS_OPTIONS,
+  NOTES_OPTIONS,
   QUALITY_OPTIONS,
   SCENE_OPTIONS,
   SECTION_SIZE_OPTIONS,
   SETTING_HELP,
-  SHEET_OPTIONS,
+  SPEED_OPTIONS,
   WIREFRAME_OPTIONS,
+  speedOfSetting,
 } from '../app/settings.ts';
 import type {
   AutoLabels,
   FrameRateSetting,
-  NoteLightsSetting,
+  NotesSetting,
   QualitySetting,
   SettingOption,
-  SheetSetting,
+  SpeedSetting,
   WireframeSetting,
 } from '../app/settings.ts';
 import type { SceneId } from '../scene/venue.ts';
@@ -69,12 +71,48 @@ class Segmented<T extends string> {
  * place has a visible label, and the buttons show their names.
  */
 export interface PlaybackSlots {
-  /** The place of the speed menu, after the label "Speed". */
-  readonly speed: HTMLElement;
   /** The place of the volume slider, after the label "Volume". */
   readonly volume: HTMLElement;
-  /** The place of "Reset view" and full screen. */
+  /** The place of the full screen button. */
   readonly buttons: HTMLElement;
+}
+
+/** The actions of the controls of the settings. */
+export interface SettingsActions {
+  /** A click on a button of the setting "Speed". */
+  readonly onSpeed: (speed: Speed) => void;
+  /** A click on a button of the setting "Show notes". */
+  readonly onNotes: (notes: NotesSetting) => void;
+  /** A click on a button of the setting "Scene". */
+  readonly onScene: (scene: SceneId) => void;
+  /** A click on a button of the setting "Section size". */
+  readonly onSectionSize: (size: SectionSize) => void;
+  /** A click on a button of the setting "Quality". */
+  readonly onQuality: (quality: QualitySetting) => void;
+  /** A click on a button of the setting "Frame rate". */
+  readonly onFrameRate: (frameRate: FrameRateSetting) => void;
+  /** A click on a button of the setting "Wireframe". */
+  readonly onWireframe: (wireframe: WireframeSetting) => void;
+}
+
+/** The values that the settings show. */
+export interface SettingsView {
+  /** The speed of the transport. */
+  readonly speed: Speed;
+  /** The setting "Show notes". */
+  readonly notes: NotesSetting;
+  /** The setting "Scene". */
+  readonly scene: SceneId;
+  /** The setting "Section size". */
+  readonly sectionSize: SectionSize;
+  /** The setting "Quality". */
+  readonly quality: QualitySetting;
+  /** The setting "Frame rate". */
+  readonly frameRate: FrameRateSetting;
+  /** The setting "Wireframe". */
+  readonly wireframe: WireframeSetting;
+  /** The labels of the buttons "Auto", from `autoLabels()`. */
+  readonly auto: AutoLabels;
 }
 
 /**
@@ -97,7 +135,7 @@ function createSlot(label: string): HTMLElement {
  *
  * @param label The label of the setting.
  * @param control The control.
- * @param help The dim line.
+ * @param help The dim line, or '' for none.
  * @param value The element of the value at the right of the label, or `null` for none.
  * @returns The group.
  */
@@ -113,27 +151,37 @@ function createGroup(
     head.append(value);
   }
   const group = createElement('div', 'setting');
-  group.append(head, control, createElement('p', 'setting-help', help));
+  group.append(head, control);
+  if (help) {
+    group.append(createElement('p', 'setting-help', help));
+  }
   return group;
 }
 
 /**
- * The settings of the drawer (design 2.3, 2.8, 4.5, 11.6): "Scene", "Note lights", "Sheet music",
- * "Section size", "Quality", "Frame rate", and "Wireframe", each with a dim line that explains its
- * values. "Frame rate" shows the rate of the drawn frames at the right of its label. On a phone,
- * the "Playback" group at the top holds the speed menu, the volume slider, "Reset view", and full
- * screen of the bar, each with a visible label.
+ * The settings of the Settings menu of the bar (design 2.3, 2.8, 4.5, 11.6): "Speed", "Show
+ * notes", "Scene", "Quality", "Frame rate", and "Wireframe". "Frame rate" shows the rate of the
+ * drawn frames at the right of its label. On a phone, the "Playback" group at the top holds the
+ * volume slider and the full screen button of the bar, each with a visible label. The group of
+ * "Section size" stands in the tab "Instruments" of the drawer, because it changes the seats.
  */
 export class Settings {
   readonly element: HTMLElement;
   /** The places of the "Playback" group, for `Bar.placePlayback()`. */
   readonly playback: PlaybackSlots;
+  /** The group of the setting "Section size", for the tab "Instruments" (design 2.8). */
+  readonly sectionSizeGroup: HTMLElement;
+  /** The segmented control of the setting "Speed". */
+  readonly #speed: Segmented<SpeedSetting>;
+  /** The segmented control of the setting "Show notes". */
+  readonly #notes: Segmented<NotesSetting>;
   /** The segmented control of the setting "Scene". */
   readonly #scene: Segmented<SceneId>;
-  readonly #noteLights: Segmented<NoteLightsSetting>;
-  readonly #sheet: Segmented<SheetSetting>;
+  /** The segmented control of the setting "Section size". */
   readonly #sectionSize: Segmented<SectionSize>;
+  /** The segmented control of the setting "Quality". */
   readonly #quality: Segmented<QualitySetting>;
+  /** The segmented control of the setting "Frame rate". */
   readonly #frameRate: Segmented<FrameRateSetting>;
   /** The segmented control of the setting "Wireframe". */
   readonly #wireframe: Segmented<WireframeSetting>;
@@ -141,50 +189,44 @@ export class Settings {
   readonly #fps = createElement('span', 'setting-value');
 
   /**
-   * Creates the seven segmented controls.
+   * Creates the segmented controls.
    *
-   * @param onScene The action of a new venue setting.
-   * @param onNoteLights The action of a new setting of the note lights.
-   * @param onSheet The action of a new setting of the sheet music.
-   * @param onSectionSize The action of a new section size.
-   * @param onQuality The action of a new quality setting.
-   * @param onFrameRate The action of a new frame rate setting.
-   * @param onWireframe The action of a new wireframe setting.
+   * @param actions The actions of the controls.
    */
-  constructor(
-    onScene: (scene: SceneId) => void,
-    onNoteLights: (noteLights: NoteLightsSetting) => void,
-    onSheet: (sheet: SheetSetting) => void,
-    onSectionSize: (size: SectionSize) => void,
-    onQuality: (quality: QualitySetting) => void,
-    onFrameRate: (frameRate: FrameRateSetting) => void,
-    onWireframe: (wireframe: WireframeSetting) => void,
-  ) {
+  constructor(actions: SettingsActions) {
     this.element = createElement('div', 'settings');
     this.playback = {
-      speed: createSlot('Speed'),
       volume: createSlot('Volume'),
       buttons: createSlot(''),
     };
     const row = createElement('div', 'playback-row');
-    row.append(this.playback.speed, this.playback.volume, this.playback.buttons);
+    row.append(this.playback.volume, this.playback.buttons);
     const playback = createElement('div', 'playback');
     playback.setAttribute('role', 'group');
     playback.setAttribute('aria-label', 'Playback');
-    playback.append(createElement('span', 'setting-label', 'Playback'), row);
-    this.#scene = new Segmented('Scene', SCENE_OPTIONS, onScene);
-    this.#noteLights = new Segmented('Note lights', NOTE_LIGHTS_OPTIONS, onNoteLights);
-    this.#sheet = new Segmented('Sheet music', SHEET_OPTIONS, onSheet);
-    this.#sectionSize = new Segmented('Section size', SECTION_SIZE_OPTIONS, onSectionSize);
-    this.#quality = new Segmented('Quality', QUALITY_OPTIONS, onQuality);
-    this.#frameRate = new Segmented('Frame rate', FRAME_RATE_OPTIONS, onFrameRate);
-    this.#wireframe = new Segmented('Wireframe', WIREFRAME_OPTIONS, onWireframe);
+    playback.append(row);
+    this.#speed = new Segmented('Speed', SPEED_OPTIONS, (value) => {
+      const speed = speedOfSetting(value);
+      if (speed !== null) {
+        actions.onSpeed(speed);
+      }
+    });
+    this.#notes = new Segmented('Show notes', NOTES_OPTIONS, actions.onNotes);
+    this.#scene = new Segmented('Scene', SCENE_OPTIONS, actions.onScene);
+    this.#sectionSize = new Segmented('Section size', SECTION_SIZE_OPTIONS, actions.onSectionSize);
+    this.#quality = new Segmented('Quality', QUALITY_OPTIONS, actions.onQuality);
+    this.#frameRate = new Segmented('Frame rate', FRAME_RATE_OPTIONS, actions.onFrameRate);
+    this.#wireframe = new Segmented('Wireframe', WIREFRAME_OPTIONS, actions.onWireframe);
+    this.sectionSizeGroup = createGroup(
+      'Section size',
+      this.#sectionSize.element,
+      SETTING_HELP.sectionSize,
+    );
     this.element.append(
       playback,
+      createGroup('Speed', this.#speed.element, ''),
+      createGroup('Show notes', this.#notes.element, SETTING_HELP.notes),
       createGroup('Scene', this.#scene.element, SETTING_HELP.scene),
-      createGroup('Note lights', this.#noteLights.element, SETTING_HELP.noteLights),
-      createGroup('Sheet music', this.#sheet.element, SETTING_HELP.sheet),
-      createGroup('Section size', this.#sectionSize.element, SETTING_HELP.sectionSize),
       createGroup('Quality', this.#quality.element, SETTING_HELP.quality),
       createGroup('Frame rate', this.#frameRate.element, SETTING_HELP.frameRate, this.#fps),
       createGroup('Wireframe', this.#wireframe.element, SETTING_HELP.wireframe),
@@ -194,32 +236,16 @@ export class Settings {
   /**
    * Marks the current values, and shows the value that each button "Auto" selects now.
    *
-   * @param scene The setting "Scene".
-   * @param noteLights The setting "Note lights".
-   * @param sheet The setting "Sheet music".
-   * @param sectionSize The setting "Section size".
-   * @param quality The setting "Quality".
-   * @param frameRate The setting "Frame rate".
-   * @param wireframe The setting "Wireframe".
-   * @param auto The labels of the buttons "Auto", from `autoLabels()`.
+   * @param view The values.
    */
-  show(
-    scene: SceneId,
-    noteLights: NoteLightsSetting,
-    sheet: SheetSetting,
-    sectionSize: SectionSize,
-    quality: QualitySetting,
-    frameRate: FrameRateSetting,
-    wireframe: WireframeSetting,
-    auto: AutoLabels,
-  ): void {
-    this.#scene.show(scene, '');
-    this.#noteLights.show(noteLights, '');
-    this.#sheet.show(sheet, '');
-    this.#sectionSize.show(sectionSize, auto.sectionSize);
-    this.#quality.show(quality, auto.quality);
-    this.#frameRate.show(frameRate, 'Auto');
-    this.#wireframe.show(wireframe, '');
+  show(view: SettingsView): void {
+    this.#speed.show(`${view.speed}`, '');
+    this.#notes.show(view.notes, '');
+    this.#scene.show(view.scene, '');
+    this.#sectionSize.show(view.sectionSize, view.auto.sectionSize);
+    this.#quality.show(view.quality, view.auto.quality);
+    this.#frameRate.show(view.frameRate, 'Auto');
+    this.#wireframe.show(view.wireframe, '');
   }
 
   /**

@@ -148,14 +148,14 @@ body:not(:has(.camera[aria-pressed='true'])) #stage:active {
   pointer-events: none;
 }
 
-/* The button "Reset view" in the place of the hint "Drag to look around" (design 2.5, 2.8): a pill
+/* The button "Reset view" at the bottom right of the stage, above the bar (design 2.5, 2.8): a pill
    on --bg-overlay with the icon and the name. It shows only in Free mode after a change of the
-   view, so the stage has no control that does nothing. */
+   view, so the stage has no control that does nothing. It stays clear of the first screen in the
+   middle, and it moves left of the open drawer. */
 .reset-view {
   position: fixed;
-  left: 50%;
+  right: 12px;
   bottom: 84px;
-  transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -293,8 +293,12 @@ body:has(.note-lights:not([hidden])) .drag-hint {
 }
 
 @media (min-width: 700px) {
-  body:has(.drawer:not([hidden])) :is(.drag-hint, .reset-view) {
+  body:has(.drawer:not([hidden])) .drag-hint {
     translate: -176px 0;
+  }
+
+  body:has(.drawer:not([hidden])) .reset-view {
+    translate: -352px 0;
   }
 }
 
@@ -1018,6 +1022,42 @@ body.is-ui-hidden .drawer * {
   min-width: 64px;
 }
 
+/* The volume group: the mute button and the slider (design 2.8). With a mouse, the slider opens
+   to its right while the pointer or the focus is in the group, so the bar at rest shows seven
+   controls. A Tab to the slider opens it. A touch screen has no hover, so it always shows. */
+.volume-group {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+@media (hover: hover) {
+  .volume-group .volume {
+    width: 0;
+    min-width: 0;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      width 0.2s,
+      opacity 0.2s;
+  }
+
+  .volume-group:is(:hover, :focus-within) .volume {
+    width: 104px;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* The thin line between the transport and the buttons of the view (design 2.8). */
+.bar-divider {
+  flex: none;
+  width: 1px;
+  height: 24px;
+  margin: 0 4px;
+  background: var(--line);
+}
+
 /* From 700 px, the bar holds each control and the duration. Below 900 px, the groups of the
    mockup do not fit: at 700 px with touch, they put three buttons up to 174 px outside the bar.
    There the controls stand closer. */
@@ -1025,16 +1065,6 @@ body.is-ui-hidden .drawer * {
   .bar {
     gap: 8px;
     padding: 0 12px;
-  }
-}
-
-/* A bar narrower than 900 px has no room for the toggles of the note lights and the sheet music:
-   at 700 px with touch, they put the drawer button outside the bar. The settings "Note lights"
-   and "Sheet music" of the drawer do the same (design 2.8, 11.6). */
-@media (max-width: 899px) {
-  .bar .note-lights-toggle,
-  .bar .sheet-toggle {
-    display: none;
   }
 }
 
@@ -1053,16 +1083,12 @@ body.is-ui-hidden .drawer * {
     margin: 0 8px;
   }
 
-  .bar .speed {
-    margin: 0 16px;
+  .bar .volume-group {
+    margin-left: 8px;
   }
 
-  .bar .volume {
-    margin-right: 16px;
-  }
-
-  .bar > :is(.reset, .full-screen, .drawer-button) {
-    margin-left: 12px;
+  .bar-divider {
+    margin: 0 8px;
   }
 }
 
@@ -1159,36 +1185,38 @@ input[type='range']:disabled::-moz-range-thumb {
 
 /* The speed menu is a pill with the speed in its middle, as in the mockup, with no arrows of
    the browser. */
-.speed {
-  height: var(--target);
-  min-width: 72px;
-  padding: 0 18px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 240, 220, 0.16);
-  background: transparent;
-  font-size: 14px;
-  text-align: center;
-  text-align-last: center;
-  cursor: pointer;
-  transition: background-color 0.12s;
-  -webkit-appearance: none;
-  appearance: none;
-}
-
-.speed:hover {
-  background-color: var(--line);
-}
-
-.speed option {
-  background: var(--panel);
-}
-
-/* The icon of the cinematic camera, the note lights, or the sheet music is in the accent color
-   while its toggle is on (design 2.8, 11.6). */
+/* The icon of the cinematic camera is in the accent color while its toggle is on, and the icon of
+   "Settings" while its menu is open (design 2.8). */
 .camera[aria-pressed='true'],
-.note-lights-toggle[aria-pressed='true'],
-.sheet-toggle[aria-pressed='true'] {
+.settings-button[aria-expanded='true'] {
   color: var(--accent);
+}
+
+/* The Settings menu above the right end of the bar (design 2.8): a panel as the drawer, with the
+   settings and the link "Credits". It scrolls when the window is short, and it stays above the
+   drawer. */
+.settings-menu {
+  position: fixed;
+  right: 12px;
+  bottom: calc(var(--bar-gap) + 64px);
+  z-index: 3;
+  width: 340px;
+  max-height: calc(100dvh - var(--bar-gap) - 88px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 14px 6px 12px;
+  background: var(--panel-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-float);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 240, 220, 0.18) transparent;
+}
+
+.settings-menu[hidden] {
+  display: none;
 }
 
 .drawer {
@@ -1762,7 +1790,15 @@ body.is-building #stage {
   color: var(--text-dim);
 }
 
-/* The "Playback" group shows only on a phone, with four controls of the bar (design 2.8). */
+/* The group "Section size" at the top of the tab "Instruments" (design 2.8). It lines up with the
+   text of the seat rows, and a line sets it apart from them. */
+.tab-panel > .setting {
+  margin-bottom: 4px;
+  padding: 10px 10px 14px;
+  border-bottom: 1px solid var(--line-faint);
+}
+
+/* The "Playback" group shows only on a phone, with two controls of the bar (design 2.8). */
 .playback {
   display: none;
 }
@@ -1978,8 +2014,8 @@ body.is-building #stage {
   color: var(--accent-strong);
 }
 
-/* The line of the link "Credits" at the end of the tab "Settings": small and dim text with no
-   box (design 2.8). */
+/* The line of the link "Credits" at the end of the Settings menu: small and dim text with no box
+   (design 2.8). */
 .credits-line {
   display: flex;
   flex-wrap: wrap;
@@ -2229,7 +2265,7 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
   }
 
   button,
-  .speed,
+  .volume-group .volume,
   .toggle::before {
     transition: none;
   }
@@ -2356,6 +2392,15 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
   /* The sheet slides up from the bar. */
   .drawer[hidden] {
     translate: 0 16px;
+  }
+
+  /* The Settings menu of a phone is a sheet above the bar, as the drawer. */
+  .settings-menu {
+    left: 8px;
+    right: 8px;
+    bottom: 76px;
+    width: auto;
+    max-height: 60vh;
   }
 
   .bar {

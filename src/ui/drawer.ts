@@ -3,14 +3,13 @@ import { createButton, createElement, setAttribute } from './dom.ts';
 import { createIcon } from './icons.ts';
 import type { IconName } from './icons.ts';
 
-/** A tab of the drawer (design 2.8). */
-type DrawerTab = 'demos' | 'seats' | 'settings';
+/** A tab of the drawer (design 2.8): "Music" and "Instruments". */
+type DrawerTab = 'demos' | 'seats';
 
 /** The icon before the text of each tab (design 2.8). */
 const TAB_ICONS: Readonly<Record<DrawerTab, IconName>> = {
   demos: 'music',
   seats: 'seat',
-  settings: 'sliders',
 };
 
 /** The controls of one tab of the drawer. */
@@ -20,8 +19,8 @@ interface TabParts {
 }
 
 /**
- * The drawer on the right (design 2.3, 2.8): 340 px wide, with the tabs "Music", "Seats", and
- * "Settings" and a close button at the top. Only the panel of the current tab shows. On a screen
+ * The drawer on the right (design 2.3, 2.8): 340 px wide, with the tabs "Music" and "Instruments"
+ * and a close button at the top. Only the panel of the current tab shows. On a screen
  * narrower than 700 px, it is a sheet above the bar with a drag handle: a drag of the handle down
  * closes the sheet. It starts closed, and it slides and fades in and out in 200 ms.
  */

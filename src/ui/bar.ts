@@ -1,5 +1,3 @@
-import { DEFAULT_SPEED, SPEEDS, speedText } from '../app/bar-rules.ts';
-import type { Speed } from '../app/bar-rules.ts';
 import { clockText, seekValueText } from '../app/time-text.ts';
 import { CONTROL_KEYS, tooltipText } from '../app/tooltips.ts';
 import type { ControlKey } from '../app/tooltips.ts';
@@ -16,17 +14,11 @@ export interface BarActions {
   readonly onPlay: () => void;
   /** A move of the seek bar, in song seconds. */
   readonly onSeek: (songSec: number) => void;
-  readonly onSpeed: (speed: Speed) => void;
   /** A move of the volume slider, from 0 to 100. */
   readonly onVolume: (volume: number) => void;
   readonly onMute: () => void;
   /** A click on the "Cinematic camera" toggle (design 2.5). */
   readonly onCamera: () => void;
-  /** A click on the "Note lights" toggle (design 2.8). */
-  readonly onNoteLights: () => void;
-  /** A click on the "Sheet music" toggle (design 11.6). */
-  readonly onSheet: () => void;
-  readonly onResetView: () => void;
   readonly onFullScreen: () => void;
   readonly onDrawer: () => void;
 }
@@ -54,10 +46,6 @@ interface BarView {
   readonly volume: number;
   /** True in Cinematic mode: the "Cinematic camera" toggle is on (design 2.5). */
   readonly cinematicCamera: boolean;
-  /** True while the note lights show: the "Note lights" toggle is on (design 2.8). */
-  readonly noteLights: boolean;
-  /** True while the sheet music shows: the "Sheet music" toggle is on (design 11.6). */
-  readonly sheet: boolean;
   readonly fullScreen: boolean;
   readonly drawerOpen: boolean;
   /** False while the bar hides during play (design 2.3). */
@@ -94,30 +82,6 @@ function pointerSeconds(input: HTMLInputElement, clientX: number): number {
  * pointer again if no click came, in milliseconds. A long press or a drag gives no click.
  */
 const WAKE_END_MS = 500;
-
-/**
- * Creates the speed menu.
- *
- * @param onSpeed The action of a new speed.
- * @returns The `select` element.
- */
-function createSpeedMenu(onSpeed: (speed: Speed) => void): HTMLSelectElement {
-  const menu = createElement('select', 'speed');
-  menu.setAttribute('aria-label', 'Speed');
-  for (const speed of SPEEDS) {
-    const option = createElement('option', '', speedText(speed));
-    option.value = String(speed);
-    option.selected = speed === DEFAULT_SPEED;
-    menu.append(option);
-  }
-  menu.addEventListener('change', () => {
-    const speed = SPEEDS.find((value) => String(value) === menu.value);
-    if (speed !== undefined) {
-      onSpeed(speed);
-    }
-  });
-  return menu;
-}
 
 /**
  * Creates a range input.
@@ -168,10 +132,10 @@ function createButtonText(text: string): HTMLElement {
 
 /**
  * The bar at the bottom (design 2.3, 2.8). From left to right: play or pause, the current time,
- * the seek bar, the duration, the speed menu, mute, the volume slider, "Cinematic camera", "Note
- * lights", "Sheet music", "Reset view", full screen, and the drawer button. A bar narrower than
- * 900 px shows no "Note lights" and no "Sheet music", because it has no room: the settings of the
- * drawer do the same.
+ * the seek bar, the duration, the volume group, "Cinematic camera", "Settings", full screen, and
+ * the drawer button. The volume group is the mute button with the volume slider, which opens
+ * while the pointer or the keyboard focus is on the group. "Settings" opens the Settings menu
+ * (`SettingsMenu`), which holds the speed and the other settings.
  */
 export class Bar {
   readonly element: HTMLElement;
@@ -180,14 +144,12 @@ export class Bar {
   readonly #time: HTMLElement;
   readonly #seek: HTMLInputElement;
   readonly #length: HTMLElement;
-  readonly #speed: HTMLSelectElement;
   readonly #mute: HTMLButtonElement;
   readonly #muteIcon: SVGSVGElement;
   readonly #volume: HTMLInputElement;
   readonly #camera: HTMLButtonElement;
-  readonly #noteLights: HTMLButtonElement;
-  readonly #sheet: HTMLButtonElement;
-  readonly #reset: HTMLButtonElement;
+  /** The button "Settings", which opens the Settings menu (design 2.8). */
+  readonly settingsButton: HTMLButtonElement;
   readonly #fullScreen: HTMLButtonElement;
   readonly #fullScreenIcon: SVGSVGElement;
   /** The name of the full screen button, which shows in the "Playback" group of a phone. */
@@ -249,7 +211,6 @@ export class Bar {
     this.#mute.append(this.#muteIcon);
     this.#mute.addEventListener('click', actions.onMute);
 
-    this.#speed = createSpeedMenu(actions.onSpeed);
     const volumeSlider = createRange('volume', 'Volume', 100);
     volumeSlider.value = String(volume);
     showFill(volumeSlider);
@@ -264,19 +225,8 @@ export class Bar {
     this.#camera.append(createIcon('clapperboard'));
     this.#camera.addEventListener('click', actions.onCamera);
 
-    this.#noteLights = createButton('note-lights-toggle', 'Note lights');
-    this.#noteLights.setAttribute('aria-pressed', 'false');
-    this.#noteLights.append(createIcon('note-lights'));
-    this.#noteLights.addEventListener('click', actions.onNoteLights);
-
-    this.#sheet = createButton('sheet-toggle', 'Sheet music');
-    this.#sheet.setAttribute('aria-pressed', 'false');
-    this.#sheet.append(createIcon('sheet-music'));
-    this.#sheet.addEventListener('click', actions.onSheet);
-
-    this.#reset = createButton('reset', 'Reset view');
-    this.#reset.append(createIcon('reset-view'), createButtonText('Reset view'));
-    this.#reset.addEventListener('click', actions.onResetView);
+    this.settingsButton = createButton('settings-button', 'Settings');
+    this.settingsButton.append(createIcon('sliders'));
 
     this.#fullScreen = createButton('full-screen', 'Full screen');
     this.#fullScreenIcon = createIcon('full-screen');
@@ -299,28 +249,28 @@ export class Bar {
     this.#guardWakingTap();
     this.#addTooltip(this.#play, CONTROL_KEYS.play);
     this.#addSeekTooltip();
-    this.#addTooltip(this.#speed, null);
     this.#addTooltip(this.#mute, CONTROL_KEYS.mute);
     this.#addTooltip(this.#volume, CONTROL_KEYS.volume);
     this.#addTooltip(this.#camera, CONTROL_KEYS.camera);
-    this.#addTooltip(this.#noteLights, CONTROL_KEYS.noteLights);
-    this.#addTooltip(this.#sheet, CONTROL_KEYS.sheet);
-    this.#addTooltip(this.#reset, null);
+    this.#addTooltip(this.settingsButton, null);
     this.#addTooltip(this.#fullScreen, CONTROL_KEYS.fullScreen);
     this.#addTooltip(this.#drawer, null);
 
+    // The mute button and the slider stand in one group, so that the slider stays open while the
+    // pointer moves from the button to it.
+    const volumeGroup = createElement('div', 'volume-group');
+    volumeGroup.append(this.#mute, this.#volume);
+    const divider = createElement('span', 'bar-divider');
+    divider.setAttribute('aria-hidden', 'true');
     this.element.append(
       this.#play,
       this.#time,
       this.#seek,
       this.#length,
-      this.#speed,
-      this.#mute,
-      this.#volume,
+      volumeGroup,
+      divider,
       this.#camera,
-      this.#noteLights,
-      this.#sheet,
-      this.#reset,
+      this.settingsButton,
       this.#fullScreen,
       this.#drawer,
     );
@@ -418,34 +368,20 @@ export class Bar {
   }
 
   /**
-   * Moves the speed menu, the volume slider, "Reset view", and full screen into the "Playback"
-   * group of the settings on a phone, or back into the bar (design 2.8). "Cinematic camera" stays
-   * in the bar, and `ui.css` hides "Note lights" and "Sheet music" on a phone. The page has one
-   * control of each kind, so the two places never differ. In the group, each control has a
-   * visible label.
+   * Moves the volume slider and the full screen button into the "Playback" group of the Settings
+   * menu on a phone, or back into the bar (design 2.8). The page has one control of each kind, so
+   * the two places never differ. In the group, each control has a visible label.
    *
    * @param slots The places of the "Playback" group, or `null` for the bar.
    */
   placePlayback(slots: PlaybackSlots | null): void {
     if (slots) {
-      slots.speed.append(this.#speed);
       slots.volume.append(this.#volume);
-      slots.buttons.append(this.#reset, this.#fullScreen);
+      slots.buttons.append(this.#fullScreen);
     } else {
-      this.#length.after(this.#speed);
       this.#mute.after(this.#volume);
-      this.#sheet.after(this.#reset, this.#fullScreen);
+      this.settingsButton.after(this.#fullScreen);
     }
-  }
-
-  /**
-   * Shows a speed that did not come from the speed menu, such as a speed of an agent (design
-   * 12.4).
-   *
-   * @param speed The speed.
-   */
-  showSpeed(speed: Speed): void {
-    this.#speed.value = String(speed);
   }
 
   /** Moves the keyboard focus to the play button. */
@@ -512,8 +448,6 @@ export class Bar {
     }
 
     setAttribute(this.#camera, 'aria-pressed', String(view.cinematicCamera));
-    setAttribute(this.#noteLights, 'aria-pressed', String(view.noteLights));
-    setAttribute(this.#sheet, 'aria-pressed', String(view.sheet));
 
     setAttribute(
       this.#fullScreen,

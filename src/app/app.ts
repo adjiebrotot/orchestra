@@ -61,7 +61,7 @@ import type { SeatFlag, SeatFlags } from './seat-flags.ts';
 import { noteLightsHeight, stageCover } from './stage-cover.ts';
 import { PHONE_LAYOUT_QUERY } from './phone-layout.ts';
 import { planFileSteps, planScoreSteps } from './scene-plan.ts';
-import { autoLabels } from './settings.ts';
+import { autoLabels, notesSetting } from './settings.ts';
 import type { FrameRateSetting, QualitySetting, WireframeSetting } from './settings.ts';
 import { SystemMedia } from './system-media.ts';
 import { songTimeValue, wholeSeconds } from './time-text.ts';
@@ -205,6 +205,7 @@ export class App {
         },
         onSpeed: (speed) => {
           this.#playback.setSpeed(speed);
+          this.#applySettings();
         },
         onVolume: (volume) => {
           this.#playback.setVolume(volume);
@@ -261,17 +262,14 @@ export class App {
         onScene: (venue) => {
           this.setScene(venue);
         },
-        onNoteLights: () => {
-          this.#strips.toggleNoteLights();
-        },
-        onNoteLightsSetting: (noteLights) => {
-          this.#strips.setNoteLights(noteLights);
-        },
-        onSheet: () => {
-          this.#strips.toggleSheet();
-        },
-        onSheetSetting: (sheet) => {
-          this.#strips.setSheet(sheet);
+        onNotes: (notes) => {
+          // Each strip turns the other one off (design 2.8, 11.6).
+          if (notes === 'sheet') {
+            this.#strips.setSheet('on');
+          } else {
+            this.#strips.setSheet('off');
+            this.#strips.setNoteLights(notes === 'note-lights' ? 'on' : 'off');
+          }
         },
         onSectionSize: (size) => {
           this.#setSectionSize(size);
@@ -421,6 +419,10 @@ export class App {
       this.#activeAt = performance.now() / 1000;
     }
     const dialog = ModalDialog.anyOpen;
+    if (event.key === 'Escape' && !modified && this.#ui.settingsMenu.open && !dialog) {
+      this.#ui.settingsMenu.close();
+      return;
+    }
     if (event.key === 'Escape' && !modified && this.#ui.drawer.open && !dialog) {
       this.#ui.closeDrawer();
       return;
@@ -460,16 +462,16 @@ export class App {
    */
   #applySettings(): void {
     const auto = autoLabels(this.#piece?.score.orchestral ?? null, this.#pace.autoTier);
-    this.#ui.settings.show(
-      this.#venue,
-      this.#strips.noteLights,
-      this.#strips.sheet,
-      this.#sectionSize,
-      this.#quality,
-      this.#frameRate,
-      this.#wireframe,
+    this.#ui.settings.show({
+      speed: this.#playback.speed,
+      notes: notesSetting(this.#strips.noteLights, this.#strips.sheet),
+      scene: this.#venue,
+      sectionSize: this.#sectionSize,
+      quality: this.#quality,
+      frameRate: this.#frameRate,
+      wireframe: this.#wireframe,
       auto,
-    );
+    });
     this.#scene.setTier(this.#pace.renderTier(this.#quality));
     this.#scene.setWireframe(this.#wireframe === 'on');
   }
@@ -1392,7 +1394,8 @@ export class App {
       cinematic,
       playing: status.playing,
       idleSec: wallTime - this.#activeAt,
-      focused: ui.bar.focused,
+      // The open Settings menu is a part of the bar, so the bar stays while it is open.
+      focused: ui.bar.focused || ui.settingsMenu.open,
       hovered: ui.bar.hovered,
       drawerOpen: ui.drawer.open,
       panelFocused: cinematic && ui.panelFocused,
@@ -1431,14 +1434,12 @@ export class App {
       muted: this.#playback.muted || this.#playback.volume === 0,
       volume: this.#playback.volume,
       cinematicCamera: this.#cameraMode === 'cinematic',
-      noteLights: this.#strips.noteLights === 'on',
-      sheet: this.#strips.sheet === 'on',
       fullScreen: document.fullscreenElement !== null,
       drawerOpen: ui.drawer.open,
       shown: shown.bar,
     });
     // The counter of the settings changes two times each second, so that it stays readable.
-    if (ui.drawer.open && this.#pace.counterDue(wallTime)) {
+    if (ui.settingsMenu.open && this.#pace.counterDue(wallTime)) {
       ui.settings.showFrameRate(this.#pace.frameRate);
     }
     if (piece) {
@@ -1587,7 +1588,7 @@ export class App {
         }
         if (change.speed !== undefined) {
           this.#playback.setSpeed(change.speed);
-          this.#ui.bar.showSpeed(change.speed);
+          this.#applySettings();
         }
         if (change.volume !== undefined) {
           this.#playback.setVolume(change.volume);

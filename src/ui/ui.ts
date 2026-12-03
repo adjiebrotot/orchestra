@@ -1,14 +1,5 @@
 import type { DemoId } from '../app/demos.ts';
 import type { SeatFlag } from '../app/seat-flags.ts';
-import type {
-  FrameRateSetting,
-  NoteLightsSetting,
-  QualitySetting,
-  SheetSetting,
-  WireframeSetting,
-} from '../app/settings.ts';
-import type { SceneId } from '../scene/venue.ts';
-import type { SectionSize } from '../score/types.ts';
 import { ACCOUNTS } from '../app/accounts.ts';
 import { CLOSE_CREDITS_LABEL, CREDITS_TEXT, licensesUrl } from '../app/credits.ts';
 import { REPOSITORY_LABEL } from '../app/page-title.ts';
@@ -32,6 +23,8 @@ import { ModalDialog } from './modal-dialog.ts';
 import { MusicSwitch } from './music-switch.ts';
 import { SeatList } from './seat-list.ts';
 import { Settings } from './settings.ts';
+import type { SettingsActions } from './settings.ts';
+import { SettingsMenu } from './settings-menu.ts';
 import { Title } from './title.ts';
 import { TitleCard } from './title-card.ts';
 import { Tooltips } from './tooltip.ts';
@@ -46,7 +39,9 @@ const PICK_LABEL_MS = 2000;
 const LINK_STATUS_MS = 4000;
 
 /** The actions of all controls of the UI. */
-interface UiActions extends BarActions {
+interface UiActions extends BarActions, SettingsActions {
+  /** A click on "Reset view" over the stage (design 2.5). */
+  readonly onResetView: () => void;
   /** A click on the play button of the first screen. */
   readonly onFirstPlay: () => void;
   /** A click on "Watch as a film" of the first screen: the piece starts in Cinematic mode. */
@@ -70,20 +65,6 @@ interface UiActions extends BarActions {
   readonly onFile: (file: File) => void;
   /** A click on the mute or the solo button of a seat. */
   readonly onSeatFlag: (seatIndex: number, flag: SeatFlag) => void;
-  /** A click on a button of the setting "Scene". */
-  readonly onScene: (scene: SceneId) => void;
-  /** A click on a button of the setting "Note lights". */
-  readonly onNoteLightsSetting: (noteLights: NoteLightsSetting) => void;
-  /** A click on a button of the setting "Sheet music". */
-  readonly onSheetSetting: (sheet: SheetSetting) => void;
-  /** A click on a button of the setting "Section size". */
-  readonly onSectionSize: (size: SectionSize) => void;
-  /** A click on a button of the setting "Quality". */
-  readonly onQuality: (quality: QualitySetting) => void;
-  /** A click on a button of the setting "Frame rate". */
-  readonly onFrameRate: (frameRate: FrameRateSetting) => void;
-  /** A click on a button of the setting "Wireframe". */
-  readonly onWireframe: (wireframe: WireframeSetting) => void;
   /** A click on "Try again" in the message of a failure. */
   readonly onRetry: () => void;
   /** A click on the close button of the message, or the Escape key in it. */
@@ -91,10 +72,11 @@ interface UiActions extends BarActions {
 }
 
 /**
- * The UI over the canvas (design 2.3, 2.8): the title, the first screen, the bar, the drawer with
- * the tabs "Music" (the demo list and the file button), "Seats" (the seat list), and "Settings"
- * (the settings and the link "Credits"), the credits dialog, the message, and the drop overlay. The DOM order gives the focus order of 2.8:
- * the title, the bar, then the drawer. The play button of the first screen comes before the bar,
+ * The UI over the canvas (design 2.3, 2.8): the title, the first screen, the bar with its Settings
+ * menu (the settings and the link "Credits"), the drawer with the tabs "Music" (the demo list and
+ * the file button) and "Instruments" (the section size and the seat list), the credits dialog, the
+ * message, and the drop overlay. The DOM order gives the focus order of 2.8: the title, the bar,
+ * the Settings menu, then the drawer. The play button of the first screen comes before the bar,
  * and the buttons of a message come after it.
  */
 export class Ui {
@@ -115,6 +97,8 @@ export class Ui {
   readonly #musicSwitch: MusicSwitch | null = null;
   readonly seatList: SeatList;
   readonly settings: Settings;
+  /** The Settings menu of the bar, which holds {@link Ui.settings} (design 2.8). */
+  readonly settingsMenu: SettingsMenu;
   readonly credits = new Credits(licensesUrl(import.meta.env.BASE_URL));
   /** The modal dialog that holds the credits (design 2.8). */
   readonly #creditsDialog: ModalDialog;
@@ -229,15 +213,13 @@ export class Ui {
     this.seatList = new SeatList(actions.onSeatFlag, this.#tooltips, () => {
       this.drawer.focusTab('seats');
     });
-    this.drawer.addTab('seats', 'Seats', this.seatList.element);
-    this.settings = new Settings(
-      actions.onScene,
-      actions.onNoteLightsSetting,
-      actions.onSheetSetting,
-      actions.onSectionSize,
-      actions.onQuality,
-      actions.onFrameRate,
-      actions.onWireframe,
+    this.settings = new Settings(actions);
+    // "Section size" changes the seats, so it stands above the seat list (design 2.8).
+    this.drawer.addTab(
+      'seats',
+      'Instruments',
+      this.settings.sectionSizeGroup,
+      this.seatList.element,
     );
     // The link "Credits" is a button, because it opens a dialog and goes to no page (design 2.8).
     this.#creditsDialog = new ModalDialog(
@@ -255,13 +237,18 @@ export class Ui {
     const creditsLine = createElement('div', 'credits-line');
     creditsLine.append(creditsLink);
     this.title.addShare(this.#createShare(target));
-    this.drawer.addTab('settings', 'Settings', this.settings.element, creditsLine);
+    this.settingsMenu = new SettingsMenu(
+      this.bar.settingsButton,
+      target,
+      this.settings.element,
+      creditsLine,
+    );
     // A wide window opens the drawer at start, at the tab "Music" (design 2.8).
     if (isWideLayout(target.innerWidth, target.innerHeight)) {
       this.drawer.setOpen(true);
     }
     this.#dropOverlay = new DropOverlay(target, actions.onFile);
-    // On a phone, the "Playback" group of the settings holds four controls of the bar (2.8).
+    // On a phone, the "Playback" group of the Settings menu holds two controls of the bar (2.8).
     const phone = target.matchMedia(PHONE_LAYOUT_QUERY);
     this.#phone = phone;
     const placePlayback = (): void => {
@@ -295,6 +282,7 @@ export class Ui {
       this.endCard.element,
       this.firstScreen.element,
       this.bar.element,
+      this.settingsMenu.element,
       this.message.element,
       this.drawer.element,
       this.#creditsDialog.element,
@@ -513,12 +501,12 @@ export class Ui {
 
   /** True while the pointer is over a control of the title or over the open drawer. */
   get panelHovered(): boolean {
-    return this.title.hovered || this.drawer.hovered;
+    return this.title.hovered || this.drawer.hovered || this.settingsMenu.hovered;
   }
 
   /** True while a control of the title or the drawer shows the focus of the keyboard. */
   get panelFocused(): boolean {
-    return this.title.focusShown || this.drawer.focusShown;
+    return this.title.focusShown || this.drawer.focusShown || this.settingsMenu.focusShown;
   }
 
   /**

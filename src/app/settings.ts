@@ -1,3 +1,5 @@
+import { SPEEDS, speedText } from './bar-rules.ts';
+import type { Speed } from './bar-rules.ts';
 import type { QualityTier } from '../scene/quality.ts';
 import type { SceneId } from '../scene/venue.ts';
 import type { SectionSize } from '../score/types.ts';
@@ -60,23 +62,57 @@ export const FRAME_RATE_OPTIONS = [
   { value: '30', label: '30 fps' },
 ] as const satisfies readonly SettingOption<FrameRateSetting>[];
 
-/** The value of the setting "Note lights": the note lights show or not (design 2.8). */
+/** The state of the note lights: they show or not (design 2.8). */
 export type NoteLightsSetting = 'off' | 'on';
 
-/** The buttons of the setting "Note lights", in order (design 2.8). */
-export const NOTE_LIGHTS_OPTIONS = [
-  { value: 'off', label: 'Off' },
-  { value: 'on', label: 'On' },
-] as const satisfies readonly SettingOption<NoteLightsSetting>[];
-
-/** The value of the setting "Sheet music": the sheet music shows or not (design 11.6). */
+/** The state of the sheet music: it shows or not (design 11.6). */
 export type SheetSetting = 'off' | 'on';
 
-/** The buttons of the setting "Sheet music", in order (design 11.6). */
-export const SHEET_OPTIONS = [
+/**
+ * The value of the setting "Show notes" (design 2.8): no strip, the note lights, or the sheet
+ * music. The two strips replace each other, so one setting holds both.
+ */
+export type NotesSetting = 'off' | 'note-lights' | 'sheet';
+
+/** The buttons of the setting "Show notes", in order (design 2.8). */
+export const NOTES_OPTIONS = [
   { value: 'off', label: 'Off' },
-  { value: 'on', label: 'On' },
-] as const satisfies readonly SettingOption<SheetSetting>[];
+  { value: 'note-lights', label: 'Note lights' },
+  { value: 'sheet', label: 'Sheet music' },
+] as const satisfies readonly SettingOption<NotesSetting>[];
+
+/**
+ * Gives the value of the setting "Show notes" from the states of the two strips.
+ *
+ * @param noteLights The state of the note lights.
+ * @param sheet The state of the sheet music.
+ * @returns The value.
+ */
+export function notesSetting(noteLights: NoteLightsSetting, sheet: SheetSetting): NotesSetting {
+  if (sheet === 'on') {
+    return 'sheet';
+  }
+  return noteLights === 'on' ? 'note-lights' : 'off';
+}
+
+/** The value of the setting "Speed": a speed of the bar rules, as text. */
+export type SpeedSetting = `${Speed}`;
+
+/** The buttons of the setting "Speed", in order (design 2.8). */
+export const SPEED_OPTIONS: readonly SettingOption<SpeedSetting>[] = SPEEDS.map((speed) => ({
+  value: `${speed}`,
+  label: speedText(speed),
+}));
+
+/**
+ * Gives the speed of a value of the setting "Speed".
+ *
+ * @param value The value.
+ * @returns The speed, or `null` for a text that names no speed.
+ */
+export function speedOfSetting(value: string): Speed | null {
+  return SPEEDS.find((speed) => `${speed}` === value) ?? null;
+}
 
 /**
  * The value of the setting "Wireframe": the shaded stage, or wireframe meshes with the bone
@@ -94,9 +130,8 @@ export const WIREFRAME_OPTIONS = [
 export const SETTING_HELP = {
   scene:
     'The place around the stage. Town puts it in the Christmas market of an old Nordic town, under a great lit tree. Island puts it on the beach of a tropical island on a sunny day.',
-  noteLights:
-    'Shows the notes of each seat as lights at the bottom of the page. Each family of instruments has its color.',
-  sheet: 'Shows the score of the music above the bar.',
+  notes:
+    'Note lights show the notes of each instrument as lights at the bottom of the page. Sheet music shows the score above the bar. The keys N and S also turn them on and off.',
   sectionSize:
     'The number of animals in the strings and the choir. Auto gives full sections to an orchestral file.',
   quality:
