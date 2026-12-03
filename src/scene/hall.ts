@@ -266,7 +266,7 @@ export function buildHall(stageSide: number): HallData {
   addOrgan(shell, room, palette);
   addStalls(shell, room, palette);
   addCarpets(shell, room, palette);
-  addApron(shell, room, stageSide, palette);
+  addApron(shell, room, palette);
 
   const lamps = new TriangleList();
   const lampList: HallLamp[] = [];

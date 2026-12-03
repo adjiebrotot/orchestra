@@ -1,57 +1,67 @@
-import type { Vec3 } from '../models/tuples.ts';
-import { STAGE_LIP, stageOutline } from '../models/stage.ts';
-import { addFacing } from './hall-mesh.ts';
-import type { TriangleList } from './hall-mesh.ts';
+import { addBox, addFacing } from './hall-mesh.ts';
+import type { BoxFace, TriangleList } from './hall-mesh.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 
-/** How far the apron stands out of the skirt of the stage, in meters. It stops a z-fight. */
-const APRON_OUT = 0.02;
+/**
+ * The edge of the stage of the hall (design 4.5, hall), in meters: the gilded nosing along the
+ * front edge. It is a little higher than the boards, and it covers the end of the boards, so the
+ * edge has no crack.
+ */
+export const NOSING = {
+  /** How far the nosing stands above the boards. */
+  height: 0.012,
+  /** How far the nosing goes down over the front. The front stops here. */
+  drop: 0.05,
+  /** How far the nosing stands out of the front, and how far it goes back over the boards. */
+  out: 0.03,
+  back: 0.04,
+} as const;
+
+/** The faces of the nosing that the front or a wall hides: the bottom and the two ends. */
+const HIDDEN: readonly BoxFace[] = ['-y', '-x', '+x'];
 
 /**
- * Gives the height of the apron: from the floor of the hall to the foot of the raised lip of the
- * stage.
+ * Gives the height of the front of the stage: from the floor of the hall to the foot of the
+ * nosing.
  *
  * @param room The plan.
  * @returns The height, in meters.
  */
 export function apronHeight(room: HallRoom): number {
-  return -room.floorY - STAGE_LIP.drop;
+  return -room.floorY - NOSING.drop;
 }
 
 /**
- * Adds the apron of the stage (design 4.5, hall): a panelled front on each of the eight sides of
- * the skirt, which stands out of the skirt a little. The shader draws a framed panel in each step
- * along the face and a gilded rail on top. The faces are fixed: they never hide a player.
+ * Adds the front of the stage (design 4.5, hall): a panelled face along the front edge from one
+ * side wall to the other, and the gilded nosing on top of it. The shader draws a framed panel in
+ * each step along the face. The faces are fixed: they never hide a player.
  *
  * @param list The triangles of the shell.
  * @param room The plan.
- * @param stageSide The stage side `S`, in meters.
  * @param palette The colors.
  */
-export function addApron(
-  list: TriangleList,
-  room: HallRoom,
-  stageSide: number,
-  palette: HallPalette,
-): void {
-  const corners = stageOutline(stageSide, -APRON_OUT);
-  const top = room.floorY + apronHeight(room);
-  for (const [index, [x0, z0]] of corners.entries()) {
-    const [x1, z1] = corners[(index + 1) % corners.length] ?? [x0, z0];
-    // The face turns away from the middle of the stage.
-    const facing: Vec3 = [x0 + x1, 0, z0 + z1];
-    addFacing(
-      list,
-      [
-        [x0, room.floorY, z0],
-        [x1, room.floorY, z1],
-        [x1, top, z1],
-        [x0, top, z0],
-      ],
-      palette.wood,
-      HALL_KIND.apron + FIXED_KIND,
-      facing,
-    );
-  }
+export function addApron(list: TriangleList, room: HallRoom, palette: HallPalette): void {
+  const { x0, x1, floorY, stageFront: z } = room;
+  const top = floorY + apronHeight(room);
+  addFacing(
+    list,
+    [
+      [x0, floorY, z],
+      [x1, floorY, z],
+      [x1, top, z],
+      [x0, top, z],
+    ],
+    palette.wood,
+    HALL_KIND.apron + FIXED_KIND,
+    [0, 0, 1],
+  );
+  addBox(
+    list,
+    [x0, -NOSING.drop, z - NOSING.back],
+    [x1, NOSING.height, z + NOSING.out],
+    palette.gold,
+    HALL_KIND.rail + FIXED_KIND,
+    HIDDEN,
+  );
 }

@@ -1573,10 +1573,11 @@ hall wins over the round hall that `scene.png` shows (design 1).
   gives a seat a padded panel and a wooden cap on its backrest, an arm rest of wood at each side of
   the cushion, and a wooden post at each seam on its rear. A red carpet with a gilded border and a
   lattice of diamonds lies in front of the stage and in each aisle (`addCarpets()`, `SEATS.carpet`).
-- **Apron.** The skirt of the stage has a panelled front (`addApron()` of `scene/hall-apron.ts`). It
-  is one face on each of the eight sides of the outline, 2 cm out of the skirt. The shader draws a
-  framed panel in each step along the face and a gilded rail on top (`panelFront()`), as for the
-  ledge of the organ. The faces are fixed, so that they never hide a player.
+- **Apron.** The front of the stage is one panelled face along its front edge, from one side wall to
+  the other (`addApron()` of `scene/hall-apron.ts`). A gilded nosing (`NOSING`) stands on its top: a
+  box a little above the boards that covers their ends, so that the edge has no crack. The shader
+  draws a framed panel in each step along the face (`panelFront()`), as for the ledge of the organ.
+  The faces are fixed, so that they never hide a player.
 - **Balconies.** Two tiers of balcony (`HALL.tiers`) run along the two long walls and the wall at
   the audience end, as a U (`addBalconies()` of `scene/hall-balcony.ts`). Each has a slab, a front
   with a band of gilded rosettes, a red panel with a gilded frame in each bay, and a gilded cap with
