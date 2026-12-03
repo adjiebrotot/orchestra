@@ -384,10 +384,11 @@ body.has-nav .title {
   top: calc(max(var(--letterbox, 0px), var(--nav-height)) + var(--title-top) + 6px);
 }
 
-/* The drawer of a wide window starts below the nav. */
+/* The drawer of a wide window starts at the bottom edge of the nav. The 36 px controls of the
+   nav stand at its center, so the gap below them is the same as the gap above them. */
 @media (min-width: 700px) {
   body.has-nav .drawer {
-    top: calc(var(--nav-height) + 12px);
+    top: var(--nav-height);
   }
 }
 
