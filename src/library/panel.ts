@@ -45,7 +45,7 @@ import type { CreateView } from './create-page.ts';
 import { DiscoverPage } from './discover-page.ts';
 import { DiscoverPanel } from './discover.ts';
 import type { AiState, EditorContext } from './editor/context.ts';
-import type { ChangeDialog, GenerateForm, KeysDialog, ScoreEditor } from './editor/editor.ts';
+import type { GenerateForm, KeysDialog, ScoreEditor } from './editor/editor.ts';
 import type { CheckedFile, CheckedScore, LibraryHost, LibraryPiece } from './host.ts';
 import { libraryIcon } from './icons.ts';
 import { keepFile, keepIntent, takeFile, takeIntent } from './intent.ts';
@@ -94,7 +94,6 @@ type PanelState = 'loading' | 'failed' | 'signed-out' | 'signed-in';
 interface EditorScreens {
   readonly editor: ScoreEditor;
   readonly generate: GenerateForm;
-  readonly change: ChangeDialog;
   readonly keys: KeysDialog;
 }
 
@@ -195,13 +194,10 @@ export class LibraryPanel {
   readonly #empty: HTMLElement;
   readonly #noMatch: HTMLElement;
   readonly #count: HTMLElement;
-  /** The status line, for the result of "Copy link". */
+  /** The status line of the library, for a line that the user reads after a sign-in. */
   readonly #statusLine = new StatusLine();
+  /** The row menu: "Share", "Rename", "Download", and "Delete" (design 10.2). */
   readonly #rowMenu: Menu;
-  /** The item "Copy link" of the row menu, which only a public piece shows. */
-  readonly #copyItem: HTMLButtonElement;
-  /** The button "Change with AI", which the current row holds below its row button. */
-  readonly #changeLink: HTMLButtonElement;
   readonly #accountMenu: Menu;
   readonly #accountHead: HTMLElement;
   readonly #accountEmail: HTMLElement;
@@ -366,61 +362,7 @@ export class LibraryPanel {
       },
       libraryIcon('share'),
     );
-    this.#copyItem = this.#rowMenu.addItem(
-      LIBRARY_TEXTS.copyLink,
-      () => {
-        const piece = this.#menuPiece;
-        if (piece) {
-          this.#copyLink(piece.id, piece.title, this.#statusLine);
-        }
-      },
-      libraryIcon('link'),
-    );
-    this.#rowMenu.addItem(
-      LIBRARY_TEXTS.changeWithAi,
-      () => {
-        const piece = this.#menuPiece;
-        const opener = piece ? this.#moreButton(piece.id) : null;
-        if (piece && opener) {
-          this.#changeWithAi(piece, opener);
-        }
-      },
-      tools.icon('sparkle'),
-    );
-    this.#rowMenu.addItem(
-      LIBRARY_TEXTS.editScore,
-      () => {
-        const piece = this.#menuPiece;
-        if (piece) {
-          this.#host.closeSheet();
-          this.editPiece(piece.id);
-        }
-      },
-      libraryIcon('edit'),
-    );
-    this.#rowMenu.addItem(
-      LIBRARY_TEXTS.versions,
-      () => {
-        const piece = this.#menuPiece;
-        if (piece) {
-          this.#host.closeSheet();
-          this.editPiece(piece.id, true);
-        }
-      },
-      libraryIcon('versions'),
-    );
-
-    // "Change with AI" stands below the current row: the action of the piece that plays, as
-    // "Save to the library" stands below the row of a file of the device.
-    this.#changeLink = createButton('text-link row-action', '');
-    this.#changeLink.textContent = LIBRARY_TEXTS.changeWithAi;
-    this.#changeLink.setAttribute('aria-haspopup', 'dialog');
-    this.#changeLink.addEventListener('click', () => {
-      const piece = this.#pieces.find((item) => item.id === this.#current);
-      if (piece) {
-        this.#changeWithAi(piece, this.#changeLink);
-      }
-    });
+    // The score editor gives the change with AI and the versions, so "Edit" of the row opens them.
     this.#rowMenu.addItem(
       LIBRARY_TEXTS.rename,
       () => {
@@ -556,14 +498,8 @@ export class LibraryPanel {
       if (row) {
         setAttribute(row, 'aria-current', String(rowId === id));
       }
-      item.classList.toggle('has-action', rowId === id);
     }
     const row = id === null ? undefined : this.#rows.get(id);
-    if (row) {
-      row.append(this.#changeLink);
-    } else {
-      this.#changeLink.remove();
-    }
     this.discover.showCurrent(id, this.#view === 'discover' || !row);
     this.discoverPage.show();
   }
@@ -665,26 +601,6 @@ export class LibraryPanel {
   }
 
   /**
-   * Opens the dialog "Change the music with AI" for a piece of the user (design 11.8): the
-   * button below the current row, and the item of the row menu. An open score editor closes
-   * first, because the change makes a new head, and a draft of the editor has the old head.
-   *
-   * @param piece The piece.
-   * @param opener The control that opens the dialog.
-   */
-  #changeWithAi(piece: PieceSummary, opener: HTMLElement): void {
-    this.#withScreens((screens) => {
-      const show = async (): Promise<void> => {
-        if (screens.editor.open && !(await screens.editor.close())) {
-          return;
-        }
-        screens.change.show(piece, opener);
-      };
-      show().catch(reportError);
-    });
-  }
-
-  /**
    * Runs an action with the screens of the chunk `editor`, which loads at the first use (design
    * 10.10). A failed load shows the message of a server failure, and the next use loads again.
    *
@@ -699,7 +615,6 @@ export class LibraryPanel {
         return {
           editor,
           generate: new module.GenerateForm(context),
-          change: new module.ChangeDialog(context),
           keys: new module.KeysDialog(context),
         };
       });
@@ -960,6 +875,7 @@ export class LibraryPanel {
     const edit = createButton('row-edit', editText(piece.title));
     edit.append(libraryIcon('edit'), PAGE_TEXTS.edit);
     edit.addEventListener('click', () => {
+      this.#host.closeSheet();
       this.editPiece(piece.id);
     });
     const more = createButton('more', moreText(piece.title));
@@ -972,7 +888,6 @@ export class LibraryPanel {
         return;
       }
       this.#menuPiece = piece;
-      this.#copyItem.hidden = piece.visibility !== 'public';
       this.#rowMenu.element.setAttribute('aria-label', moreText(piece.title));
       this.#rowMenu.show(more);
     });

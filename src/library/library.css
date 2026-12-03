@@ -119,17 +119,6 @@ svg.fill {
   background: var(--line);
 }
 
-/* "Change with AI" below the row button of the current row, as "Save to the library" below the
-   row of a file of the device. The menu button stays at the middle of the row button. */
-.library-row .row-action {
-  --row-action-space: 2px;
-  margin: -4px 0 calc(var(--row-action-space) + 4px) 4px;
-}
-
-.library-row.has-action .more {
-  top: calc(50% - (var(--target-compact) + 2px) / 2);
-}
-
 /* The state of a piece in the second line of its row: a lock for "Private", and a globe in gold
    for "Public" and "In Discover". */
 .library-row .state {
@@ -1543,11 +1532,6 @@ svg.fill {
   translate: none;
 }
 
-.library-table .row-action {
-  grid-column: 1 / -1;
-  margin: -8px 0 10px 48px;
-}
-
 .page-foot {
   margin: 0;
   font-size: 13px;
@@ -1647,10 +1631,6 @@ svg.fill {
 
   .library-table .demo :is(.state, .changed) {
     display: none;
-  }
-
-  .library-table .row-action {
-    margin-left: 44px;
   }
 
   .library-table .demo .length {
