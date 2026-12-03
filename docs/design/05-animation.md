@@ -1912,8 +1912,9 @@ shot keep the target of the default view, because they join that view.
   concert hall. A low angle that looks level or a little up at the players looks more like a
   film than a view from above. The wanted camera of each kind stands at `CAMERA_LOWER` of the height above the
   stage top that its nominal elevation gives (`SHOT_KEYS`, `WIDE_VARIANTS`). The high shot keeps
-  its elevation, because it gives the overview of the stage. Free mode and its default view keep
-  `DEFAULT_ELEVATION`.
+  its elevation, because it gives the overview of the stage. It comes rarely
+  (`CHOICE_WEIGHTS.high`): mostly in a tutti of many seats, or as the far shot that is due when a
+  wide shot cannot come. Free mode and its default view keep `DEFAULT_ELEVATION`.
 - A close camera first tries the wanted elevation with each azimuth of the grid (the low band).
   Only then it rises in small steps (`KEY_SEARCH.elevationSteps`) up to the tops of
   `KEY_SEARCH.bands`, because a low camera sees more heads in the foreground. Most cameras that rise stop at the top of the first band, so that

@@ -177,7 +177,12 @@ const ENTRY_REACH = { before: 0.25, after: 1 } as const;
 const CHOICE_WEIGHTS = {
   wide: 0.8,
   wideTutti: 2.2,
-  high: 0.3,
+  /**
+   * The high shot looks down on the stage, so it comes rarely: mostly in a tutti of many seats,
+   * or as the far shot that is due when a wide shot cannot come. At 0.3, high shots filled about
+   * 7% of the film.
+   */
+  high: -1,
   highTutti: 1.6,
   /** For a high shot with 6 or more active seats. */
   highBusy: 0.4,
