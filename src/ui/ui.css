@@ -483,18 +483,20 @@ body.has-nav .top-nav .logo {
   margin-left: auto;
 }
 
-/* "Sign in" is an outlined pill, and it shows at the first paint (design 2.8). */
+/* "Sign in" is a gold pill, as the play button, and it shows at the first paint (design 2.8). */
 .nav-sign-in {
   min-height: 36px;
   padding: 0 16px;
-  border: 1px solid var(--pill-line);
   border-radius: 999px;
+  background: var(--accent);
+  color: var(--on-accent);
   font-size: 14px;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .nav-sign-in:hover {
-  border-color: rgba(231, 180, 90, 0.6);
+  background: var(--accent-strong);
 }
 
 /* A phone has no room for the link to GitHub in the nav, so the footer of "Discover" holds it.
