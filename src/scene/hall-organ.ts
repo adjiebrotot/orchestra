@@ -21,18 +21,18 @@ interface OrganBay {
  */
 export const ORGAN = {
   /** The organ spans this distance on each side of the stage axis. */
-  halfWidth: 0.345,
+  halfWidth: 0.405,
   /** The height of the foot of the pipes above the floor. */
   base: 0.4,
   /** The width of a pipe, with the gap to the next pipe. The bays hold a whole number of pipes. */
   pipe: 0.03,
   /** The bays of the right half, from the middle outward. The left half mirrors them. */
   bays: [
-    { pipes: 4, spring: 0.25 },
-    { pipes: 4, spring: 0.2 },
+    { pipes: 4, spring: 0.36 },
+    { pipes: 5, spring: 0.28 },
   ] satisfies readonly OrganBay[],
   /** The number of pipes of the middle bay. It is odd, so that a pipe stands on the stage axis. */
-  middle: { pipes: 7, spring: 0.34 },
+  middle: { pipes: 9, spring: 0.46 },
   /** The distance of the pipes from the wall. */
   depth: 0.03,
   /** The ledge under the pipes: its height, and how far it stands out from the wall. */
