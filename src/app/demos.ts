@@ -36,6 +36,9 @@ export type DemoId = (typeof DEMO_IDS)[number];
  */
 export const DEFAULT_DEMO: DemoId = DEMO_IDS[0];
 
+/** The demo of the featured card of the page "Discover" (design 2.3). */
+export const FEATURED_DEMO: DemoId = 'boulanger-matin';
+
 /** A link of the credits dialog (design 2.8). */
 export interface CreditLink {
   /** The text of the link. */

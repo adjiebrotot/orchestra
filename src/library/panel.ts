@@ -40,6 +40,7 @@ import {
   textButton,
 } from './dialogs.ts';
 import type { ReportedPiece } from './dialogs.ts';
+import { DiscoverPage } from './discover-page.ts';
 import { DiscoverPanel } from './discover.ts';
 import type { AiState, EditorContext } from './editor/context.ts';
 import type { ChangeDialog, GenerateDialog, KeysDialog, ScoreEditor } from './editor/editor.ts';
@@ -167,6 +168,8 @@ export class LibraryPanel {
   readonly element: HTMLElement;
   /** The list "Discover", which the tab "Music" shows in its own slot. */
   readonly discover: DiscoverPanel;
+  /** The page "Discover" of the top nav, which holds {@link LibraryPanel.discover} (design 2.3). */
+  readonly discoverPage: DiscoverPage;
   readonly #host: LibraryHost;
   /** The load state, and the failure with its "Try again". */
   readonly #status: HTMLElement;
@@ -540,6 +543,7 @@ export class LibraryPanel {
       },
       canReport: (piece) => !this.#pieces.some((own) => own.id === piece.id),
     });
+    this.discoverPage = new DiscoverPage(host, this.discover);
 
     document.addEventListener(PIECE_EVENT, (event) => {
       // SAFETY: the agent tools dispatch this event with a `PieceSummary` (design 12.6).
@@ -580,6 +584,7 @@ export class LibraryPanel {
       this.#changeLink.remove();
     }
     this.discover.showCurrent(id, this.#view === 'discover' || !row);
+    this.discoverPage.show();
   }
 
   /**
@@ -592,6 +597,7 @@ export class LibraryPanel {
     this.#view = view;
     if (view === 'discover') {
       this.discover.show();
+      this.discoverPage.show();
     }
     this.showCurrent(this.#current);
   }

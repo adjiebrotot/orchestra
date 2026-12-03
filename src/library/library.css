@@ -329,10 +329,11 @@ svg.fill {
   display: none;
 }
 
-/* A menu: the row menu and the account menu, after the menu button pattern. */
+/* A menu: the row menu and the account menu, after the menu button pattern. It stands above the
+   pages, the bar, and the top nav (design 2.3). */
 .menu {
   position: fixed;
-  z-index: 5;
+  z-index: 9;
   min-width: 208px;
   padding: 6px;
   background: var(--panel);
@@ -734,5 +735,499 @@ svg.fill {
 @media (prefers-reduced-motion: reduce) {
   .uploading .demo::after {
     animation: none;
+  }
+}
+
+/* The pages "Discover" and "Create" of the top nav (design 2.3): one column of at most 1200 px,
+   with large gaps between the sections. Each list stands on a panel of --panel with a border of
+   --line and the radius of a floating panel. The headings of a page use the serif of the title. */
+.page-body {
+  box-sizing: border-box;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 48px 32px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 40px;
+}
+
+.page-intro {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 640px;
+}
+
+.page-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 44px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.page-lead {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+/* The search field of a page header: 44 px high on --panel. */
+.page-head .search {
+  flex: 0 1 380px;
+  min-width: 240px;
+  margin: 0;
+}
+
+.page .search .text-input {
+  height: 44px;
+  padding-left: 40px;
+  background: var(--panel);
+  font-size: 14px;
+}
+
+.page .search svg {
+  left: 14px;
+  width: 18px;
+  height: 18px;
+}
+
+.page-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 12px;
+}
+
+.section-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.section-note {
+  font-size: 13px;
+  color: var(--text-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.page-panel {
+  margin: 0;
+  padding: 4px 20px;
+  list-style: none;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-float);
+}
+
+/* The gold button of a page, such as "Play on the stage". */
+.button-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 20px 0 16px;
+  border-radius: var(--radius-button);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.button-gold:hover {
+  background: var(--accent-strong);
+}
+
+.button-gold svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* An outlined link or button with a gold line, such as "Go to Create". */
+.button-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--target);
+  padding: 0 14px 0 16px;
+  border: 1px solid rgba(231, 180, 90, 0.35);
+  border-radius: var(--radius-button);
+  background: rgba(231, 180, 90, 0.04);
+  color: var(--text);
+  font-size: 14px;
+  text-decoration: none;
+}
+
+.button-outline:hover {
+  background: rgba(231, 180, 90, 0.1);
+}
+
+.button-outline svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent);
+}
+
+/* The featured card: a render of the stage at the right, masked at its left so that the text
+   stands on the dark card. */
+.featured {
+  position: relative;
+  min-height: 420px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: #0b0908;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-float);
+}
+
+.featured-image {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 80%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 55% 50%;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 34%);
+}
+
+.featured-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  max-width: 400px;
+  padding: 48px 0 48px 48px;
+}
+
+.eyebrow {
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.featured-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.featured-by {
+  margin: 0;
+  font-size: 16px;
+}
+
+.featured-by span,
+.featured-line {
+  color: var(--text-dim);
+}
+
+.featured-line {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.featured .button-gold {
+  margin-top: 10px;
+}
+
+/* The classics and the community list: rows in two columns on a panel, with a faint line between
+   the rows. */
+.classics,
+.page .discover .list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr));
+  column-gap: 40px;
+}
+
+.classics > li,
+.page .discover .library-row {
+  margin-bottom: -1px;
+  border-bottom: 1px solid var(--line-faint);
+}
+
+.classic {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px;
+  text-align: left;
+  border-radius: 0;
+}
+
+.classic:hover {
+  background: var(--line-faint);
+}
+
+.play-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--pill-line);
+  border-radius: 50%;
+}
+
+.play-mark svg {
+  width: 14px;
+  height: 14px;
+}
+
+.play-mark .play-icon {
+  margin-left: 2px;
+}
+
+.play-mark .bars-icon {
+  display: none;
+  width: 16px;
+  height: 16px;
+  stroke-width: 2;
+}
+
+.classic-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.classic-text .name {
+  font-size: 15px;
+  line-height: 1.3;
+}
+
+.classic-text small,
+.classic .length {
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.classic .length {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The classic on the stage: a light row with a gold mark at its left, its title in the serif, and
+   four bars in a gold ring in place of the play mark. */
+.is-current .classic {
+  background: rgba(255, 240, 220, 0.04);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.is-current .play-mark {
+  border: 1.5px solid var(--accent);
+  color: var(--accent);
+}
+
+.is-current .play-icon {
+  display: none;
+}
+
+.is-current .play-mark .bars-icon {
+  display: block;
+}
+
+.is-current .classic-text .name {
+  font-family: var(--font-serif);
+  font-size: 18px;
+}
+
+/* The list "Discover" of the community on a page: no scroll of its own, rows of 64 px, and the
+   first letter of the name in a gold disc. */
+.page .discover {
+  display: block;
+  padding-top: 4px;
+}
+
+.page .discover > .scroll {
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+}
+
+.page .discover .demo {
+  min-height: 64px;
+  margin: 0;
+  padding: 10px 46px 10px 10px;
+  border-radius: 0;
+}
+
+.page .discover .demo .name {
+  font-size: 15px;
+}
+
+.page .discover .demo small {
+  font-size: 13px;
+}
+
+.page .discover .more-row {
+  padding: 16px 0 12px;
+}
+
+.page .discover .empty {
+  padding: 40px 0;
+}
+
+/* The band that leads to "Create": the text at the left and a render at the right, masked at its
+   left. */
+.page-band {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  overflow: hidden;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-float);
+}
+
+.band-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 14px;
+  padding: 44px 48px;
+}
+
+.band-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.band-text p {
+  max-width: 420px;
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.band-text .button-outline {
+  margin-top: 8px;
+}
+
+.band-art {
+  position: relative;
+  min-height: 300px;
+}
+
+.band-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 30% 50%;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 30%);
+}
+
+.page-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  padding: 24px 0 4px;
+  border-top: 1px solid var(--line-faint);
+  font-size: 13px;
+  color: var(--text-dim);
+}
+
+.footer-links {
+  display: flex;
+  gap: 20px;
+}
+
+.footer-links :is(a, button) {
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  color: var(--text-dim);
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.footer-links :is(a, button):hover {
+  background: none;
+  color: var(--text);
+}
+
+/* A phone gets narrower gaps and smaller headings. The featured text stands below the render. */
+@media (max-width: 699px) {
+  .page-body {
+    padding: 32px 16px 16px;
+    gap: 40px;
+  }
+
+  .page-title {
+    font-size: 34px;
+  }
+
+  .page-head .search {
+    flex-basis: 100%;
+    min-width: 0;
+  }
+
+  .featured {
+    flex-direction: column;
+    align-items: stretch;
+    min-height: 0;
+  }
+
+  .featured-image {
+    position: relative;
+    width: 100%;
+    height: 200px;
+    mask-image: linear-gradient(180deg, #000 60%, transparent 100%);
+  }
+
+  .featured-text {
+    max-width: none;
+    padding: 0 20px 24px;
+  }
+
+  .featured-title {
+    font-size: 32px;
+  }
+
+  .page-panel {
+    padding: 4px 8px;
+  }
+
+  .band-text {
+    padding: 28px 20px;
+  }
+
+  .band-art {
+    min-height: 180px;
   }
 }

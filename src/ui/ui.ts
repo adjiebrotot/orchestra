@@ -420,11 +420,20 @@ export class Ui {
   }
 
   /**
+   * Opens the credits dialog (design 2.8): the link "Credits" of the footer of a page.
+   *
+   * @param opener The control that gets the focus after the dialog.
+   */
+  openCredits(opener: HTMLElement): void {
+    this.#creditsDialog.show(opener);
+  }
+
+  /**
    * Puts the library panel and the list "Discover" into their pages (design 10.2). The chunk
    * `library` loads at the first show of a page, so the app gives them here.
    *
    * @param library The library panel, `LibraryPanel.element`.
-   * @param discover The list "Discover", `DiscoverPanel.element`.
+   * @param discover The page "Discover", `DiscoverPage.element`.
    */
   placeLibrary(library: HTMLElement, discover: HTMLElement): void {
     this.#pages?.create.append(library);

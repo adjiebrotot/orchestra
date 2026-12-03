@@ -57,9 +57,12 @@ export class DiscoverPanel {
   readonly element: HTMLElement;
   /** The status line, for the result of "Copy link" and of a report. */
   readonly status = new StatusLine();
+  /** The search field with its icon. The page "Discover" puts it into its header (design 2.3). */
+  readonly search: HTMLElement;
   readonly #host: LibraryHost;
   readonly #actions: DiscoverActions;
-  readonly #input: HTMLInputElement;
+  /** The text field of the search, which also filters the classics of the page. */
+  readonly searchInput: HTMLInputElement;
   readonly #notice: HTMLElement;
   readonly #noticeText: HTMLElement;
   readonly #noticeHelp: HTMLElement;
@@ -100,28 +103,29 @@ export class DiscoverPanel {
     this.element = createElement('div', 'library discover');
 
     const search = createElement('div', 'search');
-    this.#input = createElement('input', 'text-input');
-    this.#input.type = 'search';
-    this.#input.maxLength = DISCOVER.queryChars;
-    this.#input.placeholder = DISCOVER_TEXTS.search;
-    this.#input.setAttribute('aria-label', DISCOVER_TEXTS.search);
-    this.#input.autocomplete = 'off';
-    this.#input.addEventListener('input', () => {
+    this.search = search;
+    this.searchInput = createElement('input', 'text-input');
+    this.searchInput.type = 'search';
+    this.searchInput.maxLength = DISCOVER.queryChars;
+    this.searchInput.placeholder = DISCOVER_TEXTS.search;
+    this.searchInput.setAttribute('aria-label', DISCOVER_TEXTS.search);
+    this.searchInput.autocomplete = 'off';
+    this.searchInput.addEventListener('input', () => {
       clearTimeout(this.#searchTimer);
       this.#searchTimer = setTimeout(() => {
         this.#load(false, false).catch(reportError);
       }, SEARCH_DELAY_MS);
     });
-    this.#input.addEventListener('keydown', (event) => {
+    this.searchInput.addEventListener('keydown', (event) => {
       // The page does not get the keys of the text field. Escape clears a search text first.
       event.stopPropagation();
-      if (event.key === 'Escape' && this.#input.value) {
+      if (event.key === 'Escape' && this.searchInput.value) {
         event.preventDefault();
-        this.#input.value = '';
+        this.searchInput.value = '';
         this.#load(false, false).catch(reportError);
       }
     });
-    search.append(libraryIcon('search'), this.#input);
+    search.append(libraryIcon('search'), this.searchInput);
 
     this.#notice = createElement('div', 'empty');
     this.#noticeText = createElement('p', 'strong');
@@ -221,7 +225,7 @@ export class DiscoverPanel {
    */
   async #load(more: boolean, fresh: boolean): Promise<void> {
     const request = ++this.#request;
-    const query = this.#input.value.trim();
+    const query = this.searchInput.value.trim();
     const before = more ? this.#next : null;
     if (!more) {
       this.#state = 'loading';

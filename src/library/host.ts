@@ -8,6 +8,50 @@ import type { BytesCheck } from '../notation/score-check.ts';
 import type { DiscoverPiece, RevisionKind } from './api.ts';
 import type * as EditorScreens from './editor/editor.ts';
 
+/** A demo for the classics of the page "Discover" (design 2.3, 8.2). */
+export interface PageDemo {
+  /** The id of the demo, for {@link PageHost.playDemo}. */
+  readonly id: string;
+  /** The title, as the demo list shows it. */
+  readonly title: string;
+  /** The composer. */
+  readonly composer: string;
+  /** The song length in whole seconds. */
+  readonly lengthSec: number;
+}
+
+/** The parts of the app that the pages of the top nav use (design 2.3). */
+export interface PageHost {
+  /** The demos, in the order of the demo list. */
+  readonly demos: readonly PageDemo[];
+  /** The id of the demo of the featured card of "Discover". */
+  readonly featured: string;
+  /** The id of the demo on the stage, or `null` for each other piece. */
+  readonly currentDemo: string | null;
+  /** The base path of the site, with a final `/`, for the images and the links of the pages. */
+  readonly base: string;
+  /** The URL of the repository on GitHub, for the footer. */
+  readonly repositoryUrl: string;
+  /**
+   * Plays a demo, and shows the stage.
+   *
+   * @param id The id of the demo.
+   */
+  playDemo(id: string): void;
+  /**
+   * Shows a page of the top nav, or the stage, with a new entry in the history.
+   *
+   * @param page The page.
+   */
+  showPage(page: 'stage' | 'discover' | 'create'): void;
+  /**
+   * Opens the credits dialog.
+   *
+   * @param opener The control that gets the focus after the dialog.
+   */
+  openCredits(opener: HTMLElement): void;
+}
+
 /** A score that the page built from the bytes of a file, with its section size. */
 export interface CheckedScore {
   readonly score: Score;
@@ -85,6 +129,8 @@ export interface LibraryTools {
 export interface LibraryHost {
   /** The functions of the first download. */
   readonly tools: LibraryTools;
+  /** The parts of the app that the pages of the top nav use (design 2.3). */
+  readonly pages: PageHost;
   /** The level meter of the current row (`DemoList.meter`), which the current row holds. */
   readonly meter: HTMLElement;
   /** The id of the piece of a library on the stage, or `null`. */

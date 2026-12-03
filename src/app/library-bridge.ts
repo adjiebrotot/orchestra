@@ -8,13 +8,13 @@ import { PAW_MARKUP, WORDMARK_PATH, WORDMARK_VIEW_BOX, createIcon } from '../ui/
 import { CLOSE_DIALOG_LABEL, ModalDialog } from '../ui/modal-dialog.ts';
 import type { Ui } from '../ui/ui.ts';
 import { ACCOUNTS } from './accounts.ts';
-import { DEFAULT_DEMO } from './demos.ts';
+import { DEFAULT_DEMO, DEMOS, DEMO_IDS, FEATURED_DEMO, isDemoId } from './demos.ts';
 import type { StageFile } from './demos.ts';
 import { FILE_ERROR_TEXTS, MIDI_FILE_TYPES, readScoreFile } from './file-rules.ts';
 import type { TitleLines } from './file-rules.ts';
 import { failureMessage, textMessage } from './messages.ts';
 import type { Message } from './messages.ts';
-import { pageTitle } from './page-title.ts';
+import { REPOSITORY_URL, pageTitle } from './page-title.ts';
 import { LIBRARY_HASH, SIGN_IN_ERROR_HASH } from './piece-link.ts';
 import type { Piece } from './piece.ts';
 import { sheetTools } from './strips.ts';
@@ -310,7 +310,7 @@ export class LibraryBridge {
     this.#failed = false;
     const load = import('../library/panel.ts').then(({ LibraryPanel: Panel }) => {
       const panel = new Panel(this.#host());
-      this.#ui.placeLibrary(panel.element, panel.discover.element);
+      this.#ui.placeLibrary(panel.element, panel.discoverPage.element);
       this.#panel = panel;
       return panel;
     });
@@ -336,6 +336,32 @@ export class LibraryBridge {
     const currentId = (): string | null => stage.current()?.libraryId ?? null;
     const linkedPiece = (): DiscoverPiece | null => this.#linked;
     return {
+      pages: {
+        demos: DEMO_IDS.map((id) => {
+          const { title, composer, lengthSec } = DEMOS[id];
+          return { id, title, composer, lengthSec };
+        }),
+        featured: FEATURED_DEMO,
+        get currentDemo() {
+          return stage.current()?.file ?? null;
+        },
+        base: import.meta.env.BASE_URL,
+        repositoryUrl: REPOSITORY_URL,
+        playDemo: (id) => {
+          if (!isDemoId(id)) {
+            return;
+          }
+          stage.resume();
+          stage.showPage('stage');
+          stage.select(id, true).catch(reportError);
+        },
+        showPage: (page) => {
+          stage.showPage(page);
+        },
+        openCredits: (opener) => {
+          ui.openCredits(opener);
+        },
+      },
       tools: {
         icon: (name, className) => createIcon(name, className),
         dialog: (className, heading, ...content) =>

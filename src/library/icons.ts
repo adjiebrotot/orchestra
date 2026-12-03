@@ -27,6 +27,11 @@ const LIBRARY_ICONS = {
   flag: '<path d="M6 20V4.5M6 5h11l-2.5 3.5L17 12H6"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   versions: '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',
+  // The icons of the pages of the top nav (design 2.3): a filled triangle for play, four bars of
+  // a level meter for the piece that plays, and an arrow for a link to a page.
+  play: '<path d="M8 5.5v13l10.5-6.5z"/>',
+  bars: '<path d="M6 15v4M10 9v10M14 5v14M18 11v8"/>',
+  'arrow-right': '<path d="M5 12h14M13 6l6 6-6 6"/>',
 } as const;
 
 /**

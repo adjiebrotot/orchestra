@@ -88,10 +88,45 @@ export const ACCOUNT_USES = [
   'Share a link, or show your music in Discover',
 ] as const;
 
+/** The texts of the pages "Discover" and "Create" of the top nav (design 2.3, 10.2). */
+export const PAGE_TEXTS = {
+  discover: 'Discover',
+  discoverLead: 'Find music to watch on the stage: the classics, and the music that people share.',
+  search: 'Search by title, composer, or name',
+  featured: 'Featured',
+  featuredLine: 'Of a spring morning: a short, bright piece for the full orchestra.',
+  featuredAlt:
+    'The orchestra of animals on the stage. The bear conducts, and the polar bear plays the piano.',
+  playOnStage: 'Play on the stage',
+  classics: 'Classics',
+  community: 'From the community',
+  communityNote: 'The newest first',
+  makeHeading: 'Make your own music',
+  makeText:
+    'Describe a piece in a few words, or upload a MIDI file. The orchestra plays it on the stage, and you can share it here.',
+  makeAlt: 'Rabbits play the violin on the stage, beside a fox.',
+  goToCreate: 'Go to Create',
+  footer: 'An orchestra of animals plays classical music. It also plays your MIDI file.',
+  openSource: 'Open source',
+  credits: 'Credits',
+  privacy: 'Privacy',
+  noClassic: 'No classic piece has this text.',
+} as const;
+
+/**
+ * Gives the count of the classics (design 2.3).
+ *
+ * @param count The number of pieces.
+ * @returns For example "18 pieces".
+ */
+export function pieceCountText(count: number): string {
+  return count === 1 ? '1 piece' : `${count} pieces`;
+}
+
 /** The texts of the list "Discover" and of a report (design 10.2). */
 export const DISCOVER_TEXTS = {
   intro: 'Music that other people shared.',
-  search: 'Search Discover',
+  search: 'Search by title, composer, or name',
   loading: 'Loading Discover',
   loadFailed: 'Discover did not load. Check the connection.',
   empty: 'Discover has no music yet.',
