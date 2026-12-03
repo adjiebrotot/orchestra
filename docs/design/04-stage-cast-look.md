@@ -2318,10 +2318,10 @@ flute, the oboe, the clarinet, the horn, the trumpet, or the trombone, as in a c
 | --------------- | --------------------------------------------------------------------------------------------------------- |
 | Chair           | A level seat, two back posts, one wide top rail, and four legs (`CHAIR`). It fits the body (4.4, seat).   |
 | Stool           | For the harp, with no back (`STOOL`). It fits the legs, so the knees and the hooves stay out of it.       |
-| Piano bench     | A padded seat with four tapered legs (`PIANO_BENCH`), as in `polar-bear-views.png`. It fits the legs and holds the whole haunch. |
+| Piano bench     | A padded seat with four tapered legs (`PIANO_BENCH`). It fits the legs and holds the whole haunch.        |
 | Music stand     | A tripod and a tilted desk with a sheet (`MUSIC_STAND`), below the eyes of its players.                   |
 | Sheet music     | Staff lines, bar lines, and notes on each stand sheet, the sheet on each piano desk, and each page of the conductor score (`SHEET_PRINT` of `scene/sheets.ts`). |
-| Podium          | A box with cut corners and framed panels (`PODIUM_SIZE`, `PODIUM_TRIM`), as in `bear-views.png`.          |
+| Podium          | A box with cut corners and framed panels (`PODIUM_SIZE`, `PODIUM_TRIM`).                                  |
 | Conductor stand | A desk on a post in front of the podium (`CONDUCTOR_STAND`), with its top edge at the bear shoulders.     |
 | Stage           | A slab of side `S` with cut corners (`STAGE_CORNER_CUT`). The walnut stage has a raised lip (`STAGE_LIP`) and lacquered planks. A venue can give its own top, edge, and surface (materials). |
 | Choir risers    | Up to three arc levels behind the orchestra, and a curved stair at each side end (`RISER`).              |

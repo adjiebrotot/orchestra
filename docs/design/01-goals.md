@@ -32,7 +32,7 @@ they set.
 | `animals.webp` | Three views of the first animals | The proportions and the colors |
 | `town-target.webp` | The Christmas town venue in the app, with the settings drawer | The 3D scene of the town, not the controls |
 | `island-target.webp` | The sunny island venue in the app, with the settings drawer | The 3D scene of the island, not the controls |
-| `*-views.png`, `*-turnaround.png` | One species from each side | The form, the face, and the colors of the species |
+| `cat-views.png`, `*-turnaround.png` | One species from each side | The form, the face, and the colors of the species |
 
 The navigation menu at the top of `mockup.png` is out of scope.
 
@@ -65,9 +65,8 @@ choices win over the images:
   of the red fox. Thus the seated wolf is about as high as the dog cellists.
 - **Badger.** The bass drum stands in front of the badger, as for a real player. Thus from the
   front, the drum hides the right arm and the beater.
-- **Polar bear.** The size comes from the keys of the piano, because the label "180 cm" of
-  `polar-bear-views.png` ends above the head top. The body keeps the part ratios and the legs of
-  its mesh, because longer legs made the bear look human. Thus the bear sits on a lower bench
-  than in the image, with the feet flat. The piano is larger than a real piano (`PIANO_SCALE`),
-  so that the elbows stand a little above the keys.
+- **Polar bear.** The size comes from the keys of the piano. The body keeps the part ratios and
+  the legs of its mesh, because longer legs made the bear look human. Thus the bear sits on a low
+  bench, with the feet flat. The piano is larger than a real piano (`PIANO_SCALE`), so that the
+  elbows stand a little above the keys.
 - **Cat.** A seated cat curls its tail on the seat.

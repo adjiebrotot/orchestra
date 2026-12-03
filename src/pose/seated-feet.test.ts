@@ -139,7 +139,7 @@ describe('the feet of the seated players (design 4.5)', () => {
 
   it('rests each foot on the floor', () => {
     // The feet of a rigged body can float above the floor on a chair, 0.0725 m (right) and
-    // 0.0882 m (left) on the red fox. The model sheet `fox-views.png` lets the feet hang.
+    // 0.0882 m (left) on the red fox.
     expect(feetOutOfPlace()).toEqual([]);
   });
 });

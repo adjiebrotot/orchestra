@@ -153,8 +153,8 @@ export const VIEW_ROWS: readonly ViewRow[] = [
 
 /**
  * The rows of the page of the bear family (`/views.html?page=bears`, design 7.1): the polar bear
- * at the piano, as `polar-bear-views.png`, and the bear on the podium and the panda with the
- * trombone, as `orchestra-latest.png`.
+ * at the piano, and the bear on the podium and the panda with the trombone, as
+ * `orchestra-latest.png`.
  */
 export const BEAR_VIEW_ROWS: readonly ViewRow[] = [
   {

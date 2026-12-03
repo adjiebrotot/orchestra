@@ -95,8 +95,8 @@ export const PIANO_FRONT_H = 1.0;
  * The piano bench (design 4.5): a seat of 0.75 × 0.35 m at the height of a chair seat. Under a
  * body, the bench fits the legs and the haunch (`Body.benchDepth`), and it reaches
  * back to at least {@link PIANO_BENCH.bodyDepth} behind its front edge. The parts of the
- * bench of `polar-bear-views.png` are shares of the seat height: the padded seat (`pad`), the
- * apron under it (`apron`), and the brass foot of each leg (`foot`).
+ * bench are shares of the seat height: the padded seat (`pad`), the apron under it (`apron`), and
+ * the brass foot of each leg (`foot`).
  */
 export const PIANO_BENCH = {
   width: 0.75,
@@ -1371,10 +1371,9 @@ function postSides(bottom: number, top: number, lower: number, upper: number): n
 }
 
 /**
- * Builds the piano bench (design 4.5, 4.6), as the bench of `polar-bear-views.png`: a padded
- * seat with round top edges, an apron under it, and four square legs that taper down to brass
- * feet, in 100 triangles. The seat center is above the origin, and the player sits on it and
- * faces -z.
+ * Builds the piano bench (design 4.5, 4.6): a padded seat with round top edges, an apron under
+ * it, and four square legs that taper down to brass feet, in 100 triangles. The seat center is
+ * above the origin, and the player sits on it and faces -z.
  *
  * @param seatHeight The height of the seat, in meters.
  * @param depth The depth of the seat, in meters.

@@ -2522,8 +2522,8 @@ interface BenchFit {
 }
 
 /**
- * Finds the reach of the piano bench of the app under a body on a bench (design 4.4, 4.5), as the
- * bench of `polar-bear-views.png` holds the whole haunch and a part of the level thighs. The seat
+ * Finds the reach of the piano bench of the app under a body on a bench (design 4.4, 4.5), so that
+ * the bench holds the whole haunch and a part of the level thighs. The seat
  * top is the lowest point of the body over the seat of the rig. The back edge is
  * {@link BENCH_BACK_ROOM} behind the last point of the haunch, from the seat top up to
  * {@link BENCH_HAUNCH} above it. The front edge goes forward from the front edge of the seat of the

@@ -1863,9 +1863,8 @@ const RABBIT_HOLD = {
 
 /**
  * The holds of the species that hold a bowed string in their own way, in place of
- * {@link BOWED_HOLDS}: the rabbits and the red foxes hold the violin on the left shoulder, as in
- * `rabbit-views.png`, the cat holds the viola with its own hold, and the dog holds the cello
- * between its knees.
+ * {@link BOWED_HOLDS}: the rabbits and the red foxes hold the violin on the left shoulder, the cat
+ * holds the viola with its own hold, and the dog holds the cello between its knees.
  * The tools change them in memory with `--set '<instrument>@<species>.<path>=<value>'`
  * (`tools/hold-sets.ts`).
  */

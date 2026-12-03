@@ -722,7 +722,7 @@ export function buildStage(
  * Builds the podium with the conductor stand on it (design 4.5, props), for a view of the
  * conductor alone. The podium center is on the origin, and its bottom is at y = 0.
  *
- * @param stand False for the podium alone, as in `bear-views.png`.
+ * @param stand False for the podium alone.
  * @returns The mesh data. All vertices follow bone 0.
  */
 export function buildPodium(stand = true): MeshData {

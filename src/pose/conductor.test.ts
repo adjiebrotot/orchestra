@@ -420,8 +420,8 @@ describe('poseConductor (design 5.4, 4.7)', () => {
     });
 
     it('ends the ready gesture of the left hand in 0.6 s after the downbeat', () => {
-      // The left paw of the ready gesture is at the height of the chin, as in bear-views.png, so
-      // it can go up or down to its place of the music.
+      // The left paw of the ready gesture is at the height of the chin, so it can go up or down
+      // to its place of the music.
       expect(at(posed(0.3), 'handL').distanceTo(at(posed(0.6), 'handL'))).toBeGreaterThan(0.01);
       // At 0.6 s, the left arm has the pose of a play from 0.6 s, which has no ready gesture.
       const later: Transport = { ...PLAYING, startSec: 0.6 };

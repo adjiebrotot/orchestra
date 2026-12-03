@@ -23,9 +23,8 @@ export const BATON_BUTT = 0.0256;
 const HANDLE_RADIUS = 0.016;
 
 /**
- * The radii of the stick of the baton at the grip and at the tip, in meters. The baton of
- * `bear-views.png` is a thick stick, about 2 cm at the paw. A stick of 3 mm is a thin line in the
- * sheet page and on the stage.
+ * The radii of the stick of the baton at the grip and at the tip, in meters: a thick stick that
+ * shows on the stage. A stick of 3 mm is a thin line on the stage.
  */
 const BATON_RADII = [0.008, 0.0045] as const;
 

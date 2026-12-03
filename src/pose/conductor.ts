@@ -138,10 +138,10 @@ export const CONDUCTOR_HOLD = {
   /** The curl of the fingers of the open left hand of a cue. */
   cueCurl: 10 * MathUtils.DEG2RAD,
   /**
-   * The curl of the fingers of the left hand in the ready gesture: a loose fist, as the paws of
-   * `bear-views.png`. With the open hand of a cue, the claws point up. At 80°, the knuckle crease
-   * of the left paw of the Tripo bear folded about 16 faces in each sample of the ready gesture,
-   * as the right paw folds 38 faces at a curl of 90° (`batonCurl`).
+   * The curl of the fingers of the left hand in the ready gesture: a loose fist. With the open
+   * hand of a cue, the claws point up. At 80°, the knuckle crease of the left paw of the Tripo
+   * bear folded about 16 faces in each sample of the ready gesture, as the right paw folds 38
+   * faces at a curl of 90° (`batonCurl`).
    */
   readyCurl: 50 * MathUtils.DEG2RAD,
   /**
