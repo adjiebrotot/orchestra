@@ -2213,7 +2213,7 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   the left side, the right side, and the active instrument bones. The pass renders into the
   multisampled scene target and blits straight to the canvas (`PostPipeline.renderRaw()`,
   `RAW_FRAGMENT`). Thus lines keep MSAA and the letterbox with no blur, bloom, or grade. The
-  renderer allocates its GPU objects on the first wireframe frame, so normal shaded frames pay no
+  module loads on the first enable (7.2), so the first download and normal shaded frames pay no
   cost.
 
 **Camera**

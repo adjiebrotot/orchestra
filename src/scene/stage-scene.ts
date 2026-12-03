@@ -26,8 +26,10 @@ import type {
 } from 'three';
 
 import { rimLightPlace } from '../models/beam.ts';
+import { BODY_BONES, DIGIT_BONES } from '../models/body-format.ts';
 import { CONDUCTOR } from '../models/cast.ts';
 import type { SceneLayout } from '../models/layout.ts';
+import { boneIndex } from '../models/rig.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { headOf } from '../pose/plan.ts';
 import type { ScenePose } from '../pose/types.ts';
@@ -90,6 +92,7 @@ import {
   createPlayersSteps,
   createStaticMesh,
   holdSkeletons,
+  playerArmatureOf,
   releaseSkeletons,
   sharedGeometryOf,
   writeHeadPoints,
@@ -114,7 +117,7 @@ import type { StageBakeUniforms } from './stage.ts';
 import { bakeStageSteps } from './stage-bake.ts';
 import { compileInto, gpuDoneSteps, programsReadySteps } from './programs.ts';
 import { depthGeometryOf } from './shared-corners.ts';
-import { WireframeRenderer } from './wireframe.ts';
+import type { WireframeRenderer } from './wireframe.ts';
 
 /**
  * Gives the strength of the vignette of a frame (design 4.5, post effects). A close shot gets the
@@ -603,8 +606,10 @@ export class StageScene {
   #blendCamera = false;
   /** True while the stage renders in wireframe mode with the bone armature (design 2.8). */
   #wireframe = false;
-  /** The wireframe and armature renderer, made on the first wireframe frame. */
+  /** The wireframe and armature renderer, loaded on the first enable (design 7.2). */
   #wireframeRenderer: WireframeRenderer | null = null;
+  /** True while the lazy chunk of `scene/wireframe.ts` is loading. */
+  #wireframeLoading = false;
 
   /**
    * Creates the renderer on a canvas. The scene shows nothing until {@link StageScene.show}.
@@ -1241,14 +1246,31 @@ export class StageScene {
   }
 
   /**
-   * Turns wireframe mode with the bone armature on or off (design 2.8). No GPU resource of
-   * wireframe mode allocates until the first wireframe frame, and normal rendering keeps its
-   * materials untouched.
+   * Turns wireframe mode with the bone armature on or off (design 2.8). The module
+   * `scene/wireframe.ts` loads on the first enable so the first download holds none of it (design
+   * 7.2), and normal rendering keeps its materials untouched.
    *
    * @param enabled True for wireframe mode with armature.
    */
   setWireframe(enabled: boolean): void {
     this.#wireframe = enabled;
+    if (enabled && !this.#wireframeRenderer && !this.#wireframeLoading) {
+      this.#wireframeLoading = true;
+      import('./wireframe.ts')
+        .then(({ WireframeRenderer }) => {
+          this.#wireframeRenderer = new WireframeRenderer({
+            bodyBones: BODY_BONES,
+            digitBones: DIGIT_BONES,
+            boneIndex,
+            armatureOf: playerArmatureOf,
+          });
+          this.#wireframeLoading = false;
+        })
+        .catch((error: Error) => {
+          this.#wireframeLoading = false;
+          reportError(error);
+        });
+    }
   }
 
   /**
@@ -1460,7 +1482,7 @@ export class StageScene {
     const foot = this.#followAim(view, performance.now());
     const camera = view.camera.camera;
     const timeSec = effectTime(performance.now(), this.#reducedMotion);
-    if (this.#wireframe) {
+    if (this.#wireframe && this.#wireframeRenderer) {
       this.#updateVenue(
         view.venue,
         view.hall,
@@ -1473,7 +1495,7 @@ export class StageScene {
       const live = this.#focusOf(view, shot, performance.now());
       const focus = shown.focus ? blendFocus(shown.focus, live, share) : live;
       this.#shown = { cinema, beam, light, spot, focus };
-      const wire = (this.#wireframeRenderer ??= new WireframeRenderer());
+      const wire = this.#wireframeRenderer;
       if (this.#post) {
         this.#post.renderRaw(() => {
           wire.render(this.#renderer, camera, view);

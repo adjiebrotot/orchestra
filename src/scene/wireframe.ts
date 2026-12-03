@@ -17,13 +17,27 @@ import {
 } from 'three';
 import type { Group, Material, Object3D, PerspectiveCamera, WebGLRenderer } from 'three';
 
-import { BODY_BONES, DIGIT_BONES } from '../models/body-format.ts';
 import type { BodyBone, BodyMesh } from '../models/body-format.ts';
 import type { InstrumentBone } from '../models/instruments/types.ts';
 import type { PlayerModel } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
+import type { BoneName } from '../models/rig.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { playerArmatureOf } from './player.ts';
+import type { PlayerArmature } from './player.ts';
+
+/**
+ * The runtime helpers of the first download that the lazy wireframe chunk receives from
+ * `StageScene` (design 7.2), so the lazy chunk splits no common chunk out of `index.js`.
+ */
+export interface WireframeTools {
+  /** The ordered body bone names (`BODY_BONES`). */
+  readonly bodyBones: readonly BodyBone[];
+  /** The digit bone names of a hand rig (`DIGIT_BONES`). */
+  readonly digitBones: readonly BodyBone[];
+  /** Gives the index of a player bone in `BONE_NAMES`. */
+  readonly boneIndex: (name: BoneName) => number;
+  /** Gives the model and the current bone matrices of a player skinned mesh. */
+  readonly armatureOf: (mesh: SkinnedMesh) => PlayerArmature | null;
+}
 
 /**
  * The colors and proportions of the wireframe viewport and its octahedral armature (design 2.8,
@@ -156,8 +170,8 @@ const CONNECTED_CHILD: Readonly<Partial<Record<BodyBone, BodyBone>>> = {
   foot_R: 'toes_R',
 };
 
-/** The core body bones shown in the armature, omitting the overlapping arm twist segments. */
-const SHOWN_BODY_BONES: readonly BodyBone[] = [
+/** The core body bones shown in the armature before optional digit bones. */
+const CORE_BODY_BONES: readonly BodyBone[] = [
   'root',
   'hips',
   'spine',
@@ -192,7 +206,6 @@ const SHOWN_BODY_BONES: readonly BodyBone[] = [
   'toes_R',
   'tail',
   'tail_tip',
-  ...DIGIT_BONES,
 ];
 
 /** The instrument bones that can carry a piece in `PlayerModel.mesh`. */
@@ -205,8 +218,8 @@ const INSTRUMENT_BONES: readonly InstrumentBone[] = [
   'slide',
 ];
 
-/** The unconnected body-bone links: `[child, parent, fromTail]`. */
-const BODY_LINKS: readonly (readonly [BodyBone, BodyBone, boolean])[] = [
+/** The unconnected core body-bone links: `[child, parent, fromTail]`. */
+const CORE_BODY_LINKS: readonly (readonly [BodyBone, BodyBone, boolean])[] = [
   ['hips', 'root', false],
   ['clavicle_L', 'chest', true],
   ['clavicle_R', 'chest', true],
@@ -218,14 +231,6 @@ const BODY_LINKS: readonly (readonly [BodyBone, BodyBone, boolean])[] = [
   ['eye_L', 'head', false],
   ['eye_R', 'head', false],
   ['jaw', 'head', false],
-  ...DIGIT_BONES.map(
-    (digit) =>
-      [
-        digit,
-        digit.endsWith('_L') ? ('fingers_L' as const) : ('fingers_R' as const),
-        false,
-      ] as const,
-  ),
 ];
 
 /** The cached bone specifications for each player model. */
@@ -358,8 +363,12 @@ function bodyLeafTail(
  * @param bone The instrument bone name.
  * @returns The bind tail point, or `null` when the player model has no corner on this bone.
  */
-function instrumentBoneTail(model: PlayerModel, bone: InstrumentBone): Vec3 | null {
-  const idx = boneIndex(bone);
+function instrumentBoneTail(
+  model: PlayerModel,
+  bone: InstrumentBone,
+  tools: WireframeTools,
+): Vec3 | null {
+  const idx = tools.boneIndex(bone);
   const head = model.skeleton.positions[idx];
   if (!head) {
     return null;
@@ -440,7 +449,7 @@ function instrumentBoneTail(model: PlayerModel, bone: InstrumentBone): Vec3 | nu
  * @param model The player model.
  * @returns The ordered list of bones for the armature overlay.
  */
-function armatureBonesOf(model: PlayerModel): readonly BoneSpec[] {
+function armatureBonesOf(model: PlayerModel, tools: WireframeTools): readonly BoneSpec[] {
   const cached = specsByModel.get(model);
   if (cached) {
     return cached;
@@ -448,18 +457,30 @@ function armatureBonesOf(model: PlayerModel): readonly BoneSpec[] {
 
   const { body, mesh } = model.bodyRig;
   const heads = body.heads;
+  const shownBones: readonly BodyBone[] = [...CORE_BODY_BONES, ...tools.digitBones];
+  const bodyLinks: readonly (readonly [BodyBone, BodyBone, boolean])[] = [
+    ...CORE_BODY_LINKS,
+    ...tools.digitBones.map(
+      (digit) =>
+        [
+          digit,
+          digit.endsWith('_L') ? ('fingers_L' as const) : ('fingers_R' as const),
+          false,
+        ] as const,
+    ),
+  ];
   const linkLookup = new Map<BodyBone, readonly [BodyBone, boolean]>(
-    BODY_LINKS.map(([child, parent, fromTail]) => [child, [parent, fromTail]] as const),
+    bodyLinks.map(([child, parent, fromTail]) => [child, [parent, fromTail]] as const),
   );
   const specIndexByBody = new Map<BodyBone, number>();
   const specs: BoneSpec[] = [];
 
-  for (const name of SHOWN_BODY_BONES) {
+  for (const name of shownBones) {
     const head = heads[name];
     if (!head) {
       continue;
     }
-    const matrixIndex = BODY_BONES.indexOf(name);
+    const matrixIndex = tools.bodyBones.indexOf(name);
     let childName: BodyBone | undefined = CONNECTED_CHILD[name];
     if (name === 'tail' && heads.tail_tip) {
       childName = 'tail_tip';
@@ -471,7 +492,7 @@ function armatureBonesOf(model: PlayerModel): readonly BoneSpec[] {
     let showTip = false;
     if (childName && childHead) {
       tail = childHead;
-      tailMatrix = BODY_BONES.indexOf(childName);
+      tailMatrix = tools.bodyBones.indexOf(childName);
       tailPoint = childHead;
     } else if (name === 'root') {
       const len = Math.max(0.1, body.scale * 0.12);
@@ -545,8 +566,8 @@ function armatureBonesOf(model: PlayerModel): readonly BoneSpec[] {
 
   let instrumentSpecIndex = -1;
   for (const name of INSTRUMENT_BONES) {
-    const tail = instrumentBoneTail(model, name);
-    const idx = boneIndex(name);
+    const tail = instrumentBoneTail(model, name, tools);
+    const idx = tools.boneIndex(name);
     const head = model.skeleton.positions[idx];
     if (!tail || !head) {
       continue;
@@ -554,7 +575,7 @@ function armatureBonesOf(model: PlayerModel): readonly BoneSpec[] {
     let linkParent = -1;
     let linkFromTail = false;
     if (name === 'instrument') {
-      const parentIsChest = model.skeleton.parents[idx] === boneIndex('chest');
+      const parentIsChest = model.skeleton.parents[idx] === tools.boneIndex('chest');
       linkParent = specIndexByBody.get(parentIsChest ? 'chest' : 'root') ?? -1;
     } else if (name === 'slide') {
       linkParent = instrumentSpecIndex;
@@ -569,7 +590,7 @@ function armatureBonesOf(model: PlayerModel): readonly BoneSpec[] {
       instrumentSpecIndex = specs.length;
     }
     specs.push({
-      matrixIndex: BODY_BONES.length + idx,
+      matrixIndex: tools.bodyBones.length + idx,
       head,
       tail,
       tailMatrix: -1,
@@ -735,9 +756,10 @@ interface PlayerWireMaterials {
 /**
  * Creates a fill and wireframe material pair for one player skinned-mesh variant.
  *
+ * @param bodyBoneCount The number of body bones before the player instrument bones.
  * @returns The material pair.
  */
-function createPlayerWireMaterials(): PlayerWireMaterials {
+function createPlayerWireMaterials(bodyBoneCount: number): PlayerWireMaterials {
   const fill = new MeshBasicMaterial({
     color: WIREFRAME_LOOK.playerFill,
     polygonOffset: true,
@@ -750,7 +772,7 @@ function createPlayerWireMaterials(): PlayerWireMaterials {
     depthWrite: false,
   });
   const instColor = new Color(WIREFRAME_LOOK.instrumentWire);
-  const cutoff = (BODY_BONES.length - 0.5).toFixed(1);
+  const cutoff = (bodyBoneCount - 0.5).toFixed(1);
   wire.onBeforeCompile = (shader) => {
     shader.uniforms['uInstColor'] = { value: instColor };
     shader.vertexShader = shader.vertexShader
@@ -850,6 +872,8 @@ function assignMaterial(mesh: Mesh, replacement: Material, own: Material | Mater
  * this renderer is instantiated, so normal shaded rendering pays zero cost.
  */
 export class WireframeRenderer {
+  /** The runtime helpers of the first download. */
+  readonly #tools: WireframeTools;
   /** The separate scene that holds the instanced armature bones, joints, and relationship lines. */
   readonly #armatureScene = new Scene();
   /** The canonical octahedral bone geometry shared by bone faces and bone edges. */
@@ -983,6 +1007,15 @@ export class WireframeRenderer {
   #playerHeads: Float32Array = new Float32Array(0);
   /** Scratch posed bone tails of one player, for parent relationship lines. */
   #playerTails: Float32Array = new Float32Array(0);
+
+  /**
+   * Creates the wireframe and armature renderer.
+   *
+   * @param tools The runtime helpers of the first download (`WireframeTools`).
+   */
+  constructor(tools: WireframeTools) {
+    this.#tools = tools;
+  }
 
   /**
    * Renders one frame in wireframe mode with the octahedral bone armature overlay.
@@ -1216,7 +1249,7 @@ export class WireframeRenderer {
     const key = playerVariantKey(mesh);
     let pair = this.#playerMaterials.get(key);
     if (!pair) {
-      pair = createPlayerWireMaterials();
+      pair = createPlayerWireMaterials(this.#tools.bodyBones.length);
       this.#playerMaterials.set(key, pair);
     }
     return pair;
@@ -1316,11 +1349,11 @@ export class WireframeRenderer {
       if (!mesh.visible) {
         continue;
       }
-      const source = playerArmatureOf(mesh);
+      const source = this.#tools.armatureOf(mesh);
       if (!source) {
         continue;
       }
-      const specs = armatureBonesOf(source.model);
+      const specs = armatureBonesOf(source.model, this.#tools);
       maxPlayerBones = Math.max(maxPlayerBones, specs.length);
       for (const spec of specs) {
         needBones += 1;
@@ -1382,11 +1415,11 @@ export class WireframeRenderer {
       if (!mesh.visible) {
         continue;
       }
-      const source = playerArmatureOf(mesh);
+      const source = this.#tools.armatureOf(mesh);
       if (!source) {
         continue;
       }
-      const specs = armatureBonesOf(source.model);
+      const specs = armatureBonesOf(source.model, this.#tools);
       const matrices = source.matrices;
       const world = mesh.matrixWorld;
 
