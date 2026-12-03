@@ -448,3 +448,23 @@ void main() {
   gl_FragColor = vec4(c, 1.0);
 }
 `;
+
+/**
+ * The direct blit of the multisampled scene target to the canvas, with letterbox bars outside
+ * `uFrame` and no color grade, bloom, or blur (design 2.8, 4.5). Wireframe mode uses it so
+ * wireframe edges and armature outlines keep MSAA and exact viewport colors.
+ */
+export const RAW_FRAGMENT = /* glsl */ `
+uniform sampler2D uScene;
+uniform vec4 uFrame;
+varying vec2 vUv;
+
+void main() {
+  if (vUv.x < uFrame.x || vUv.y < uFrame.y || vUv.x > uFrame.z || vUv.y > uFrame.w) {
+    gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+    return;
+  }
+  gl_FragColor = vec4(texture(uScene, vUv).rgb, 1.0);
+  #include <colorspace_fragment>
+}
+`;

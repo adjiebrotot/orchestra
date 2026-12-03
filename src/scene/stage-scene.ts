@@ -114,6 +114,7 @@ import type { StageBakeUniforms } from './stage.ts';
 import { bakeStageSteps } from './stage-bake.ts';
 import { compileInto, gpuDoneSteps, programsReadySteps } from './programs.ts';
 import { depthGeometryOf } from './shared-corners.ts';
+import { WireframeRenderer } from './wireframe.ts';
 
 /**
  * Gives the strength of the vignette of a frame (design 4.5, post effects). A close shot gets the
@@ -366,6 +367,10 @@ interface LayoutView {
   readonly poseCull: PoseCull;
   /** The hall around the stage. Its cutaway follows the camera. */
   readonly hall: Group;
+  /** The stage group, which holds the stage and podium mesh. */
+  readonly stageGroup: Object3D;
+  /** The merged props mesh and its child music sheets mesh. */
+  readonly props: Object3D;
   /** The light effects that write no depth, such as the visible beam (scene/post.ts). */
   readonly effects: readonly Object3D[];
   /**
@@ -596,6 +601,10 @@ export class StageScene {
   #modeMove: ModeMove | null = null;
   /** True when the next change of the camera mode also blends the camera: the toggle. */
   #blendCamera = false;
+  /** True while the stage renders in wireframe mode with the bone armature (design 2.8). */
+  #wireframe = false;
+  /** The wireframe and armature renderer, made on the first wireframe frame. */
+  #wireframeRenderer: WireframeRenderer | null = null;
 
   /**
    * Creates the renderer on a canvas. The scene shows nothing until {@link StageScene.show}.
@@ -795,6 +804,8 @@ export class StageScene {
         culled,
         poseCull,
         hall,
+        stageGroup,
+        props,
         effects: lightEffects(scene),
         depthParts: [stageGroup, props, playerGroup],
         bake,
@@ -1224,6 +1235,22 @@ export class StageScene {
     this.resize(this.#width, this.#height, this.#devicePixelRatio);
   }
 
+  /** True while the stage renders in wireframe mode with the bone armature (design 2.8). */
+  get wireframe(): boolean {
+    return this.#wireframe;
+  }
+
+  /**
+   * Turns wireframe mode with the bone armature on or off (design 2.8). No GPU resource of
+   * wireframe mode allocates until the first wireframe frame, and normal rendering keeps its
+   * materials untouched.
+   *
+   * @param enabled True for wireframe mode with armature.
+   */
+  setWireframe(enabled: boolean): void {
+    this.#wireframe = enabled;
+  }
+
   /**
    * Returns the camera to the default view of the stage ("Reset view", design 2.5). The app then
    * renders in Free mode.
@@ -1433,6 +1460,32 @@ export class StageScene {
     const foot = this.#followAim(view, performance.now());
     const camera = view.camera.camera;
     const timeSec = effectTime(performance.now(), this.#reducedMotion);
+    if (this.#wireframe) {
+      this.#updateVenue(
+        view.venue,
+        view.hall,
+        camera.position,
+        this.#beamDepth.size[1],
+        timeSec,
+        view.spots,
+      );
+      this.#holdPose(view, poser, shot, false);
+      const live = this.#focusOf(view, shot, performance.now());
+      const focus = shown.focus ? blendFocus(shown.focus, live, share) : live;
+      this.#shown = { cinema, beam, light, spot, focus };
+      const wire = (this.#wireframeRenderer ??= new WireframeRenderer());
+      if (this.#post) {
+        this.#post.renderRaw(() => {
+          wire.render(this.#renderer, camera, view);
+        }, postView);
+      } else {
+        this.#scissorCanvas(postView.rect);
+        wire.render(this.#renderer, camera, view);
+      }
+      view.scene.matrixWorldAutoUpdate = true;
+      releaseSkeletons(view.players);
+      return;
+    }
     const beamGroup = view.lights.children.find((child) => child instanceof Group);
     const depthPass = beamGroup instanceof Group;
     if (depthPass) {
@@ -1522,14 +1575,21 @@ export class StageScene {
    * @param poser The poses of the frame, or `null` to keep the poses. Then all players show.
    * @param shot The camera of the shot of the frame, or `null` in Free mode. The frame poses its
    *   heroes, because the focus reads their heads (design 4.5, 5.6).
+   * @param shadows True to also pose players whose shadows can fall into the view.
    */
-  #holdPose(view: LayoutView, poser: FramePoser | null, shot: CameraPose | null): void {
+  #holdPose(
+    view: LayoutView,
+    poser: FramePoser | null,
+    shot: CameraPose | null,
+    shadows = true,
+  ): void {
     const cull = view.poseCull;
     const needed = cull.needed;
     if (poser) {
       const camera = cameraView(view.camera.camera, this.#cameraView);
       const light = this.#keyLight;
-      const shadow = this.#renderer.shadowMap.enabled ? keyShadowView(view.lights, light) : null;
+      const shadow =
+        shadows && this.#renderer.shadowMap.enabled ? keyShadowView(view.lights, light) : null;
       markNeeded(cull, camera, shadow, light);
       const hero = heroMeshIndex(view, shot?.hero ?? null);
       if (hero !== null) {

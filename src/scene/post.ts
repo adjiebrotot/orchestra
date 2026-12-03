@@ -41,6 +41,7 @@ import {
   DEPTH_COPY_FRAGMENT,
   FINAL_FRAGMENT,
   FULL_SCREEN_VERTEX,
+  RAW_FRAGMENT,
 } from './post-shaders.ts';
 import { TIER_SETTINGS } from './quality.ts';
 import type { QualityTier } from './quality.ts';
@@ -513,6 +514,8 @@ export class PostPipeline {
   readonly #surfaceRows: ShaderMaterial;
   #surfaceBlur: ShaderMaterial;
   #final: ShaderMaterial;
+  /** The direct blit material for wireframe mode, made on its first use. */
+  #raw: ShaderMaterial | null = null;
   /** The change of the tier that waits for its programs, or `null` (design 2.6). */
   #change: TierChange | null = null;
   /**
@@ -749,6 +752,46 @@ export class PostPipeline {
     setUniform(final.uniforms, 'uSeed', grainSeed(timeSec));
     setUniform(final.uniforms, 'uFringe', LENS_FRINGE.shift);
     this.#pass(final, null);
+  }
+
+  /**
+   * Renders a frame into the multisampled scene target and blits it straight to the canvas with
+   * letterbox bars and no post effects (design 2.8, 4.5). Wireframe mode uses it so wireframe
+   * edges and bone outlines keep MSAA without bloom, blur, or color grading.
+   *
+   * @param draw Draws into the currently bound multisampled scene target.
+   * @param view The letterbox frame of the canvas.
+   */
+  renderRaw(draw: () => void, view: PostView): void {
+    this.#followChange();
+    const targets = this.#targets;
+    if (!targets) {
+      return;
+    }
+    cropTarget(targets.scene, view.rect);
+    this.#renderer.setRenderTarget(targets.scene);
+    draw();
+    const raw = this.#rawPass();
+    setUniform(raw.uniforms, 'uScene', targets.scene.texture);
+    const rect = view.rect;
+    const frameRect = raw.uniforms['uFrame']?.value;
+    if (frameRect instanceof Vector4) {
+      frameRect.set(rect?.left ?? 0, rect?.bottom ?? 0, rect?.right ?? 1, rect?.top ?? 1);
+    }
+    this.#pass(raw, null);
+  }
+
+  /**
+   * Gives the direct blit material of {@link PostPipeline.renderRaw}, made on its first use.
+   *
+   * @returns The material.
+   */
+  #rawPass(): ShaderMaterial {
+    this.#raw ??= passMaterial(RAW_FRAGMENT, {
+      uScene: { value: null },
+      uFrame: { value: new Vector4(0, 0, 1, 1) },
+    });
+    return this.#raw;
   }
 
   /**
