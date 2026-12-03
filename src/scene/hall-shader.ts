@@ -29,21 +29,32 @@ export const HALL_KIND = {
 } as const;
 
 /**
+ * The width of the band along each wall, as a part of the half width of the room: a part inside it
+ * belongs to the wall ({@link OUTSIDE_FADE}). The band holds the balconies, the columns, and the
+ * lamps. It leaves the rows of the stalls out.
+ */
+const WALL_BAND = 0.2;
+
+/**
  * The GLSL of the view of a part from outside the room: the opacity of a part, from the place of
- * the camera. A part belongs to the wall that it is nearest to, in parts of the half width and
- * the half length of the room. It fades out when the camera is beyond the plane of that wall,
- * as the culled faces of the wall. The fade runs between `from` and `to` meters of the camera
- * from the plane, and a negative value is inside the room.
+ * the camera. A part that stands within {@link WALL_BAND} of a wall belongs to that wall. It fades
+ * out when the camera is beyond the plane of the wall, as the culled faces of the wall. The fade
+ * runs between `from` and `to` meters of the camera from the plane, and a negative value is inside
+ * the room. A part in the middle of the room does not fade: a seat that hides a player becomes
+ * see-through by its bay ({@link SeeThrough}).
  */
 export const OUTSIDE_FADE = /* glsl */ `
 uniform vec4 uRoom;
 float outsideFade(vec2 anchor, float from, float to) {
   vec2 q = anchor - uRoom.xy;
   bool atSide = abs(q.x) * uRoom.w > abs(q.y) * uRoom.z;
+  float depth = atSide ? uRoom.z - abs(q.x) : uRoom.w - abs(q.y);
+  float band = ${WALL_BAND} * uRoom.z;
   float beyond = atSide
     ? (cameraPosition.x - uRoom.x) * (q.x >= 0.0 ? 1.0 : -1.0) - uRoom.z
     : (cameraPosition.z - uRoom.y) * (q.y >= 0.0 ? 1.0 : -1.0) - uRoom.w;
-  return 1.0 - smoothstep(from, to, beyond);
+  float outside = 1.0 - smoothstep(from, to, beyond);
+  return mix(1.0, outside, 1.0 - smoothstep(0.8 * band, band, depth));
 }
 `;
 
@@ -84,6 +95,7 @@ ${SEE_FRAGMENT_HEAD}
 uniform vec4 uRoom;
 uniform vec2 uBay;
 uniform float uUnit;
+uniform float uSeat;
 uniform float uFloorY;
 uniform float uWallHeight;
 uniform vec3 uGlow;
@@ -219,8 +231,17 @@ void main() {
       albedo = mix(uWood * 0.9, uGold, band);
       relief = 1.0;
     }
+  } else if (kind == ${HALL_KIND.seat} || kind == ${HALL_KIND.seatTop} || kind == ${HALL_KIND.seatBack}) {
+    // A seat: red cloth with a dark seam between two seats, and a lighter top edge on a backrest.
+    // The seats of a row stand in a line along x, or along z on a side balcony.
+    float across = abs(n.x) > 0.5 ? p.z : p.x;
+    float edgeX = min(fract(across / uSeat), 1.0 - fract(across / uSeat));
+    float seam = kind == ${HALL_KIND.seatTop} ? 0.0 : 1.0 - smoothstep(0.0, 0.08, edgeX);
+    float top = kind == ${HALL_KIND.seatTop} ? 0.9 : 0.75 + 0.5 * vLocal;
+    albedo = vColor * top * (1.0 - 0.7 * seam);
+    poolScale = 0.0;
   } else {
-    albedo = uWood * 0.6;
+    albedo = vColor;
     poolScale = 0.0;
   }
 

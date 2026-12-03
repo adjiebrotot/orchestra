@@ -23,6 +23,7 @@ import type { HallMesh } from './hall-mesh.ts';
 import { ORGAN } from './hall-organ.ts';
 import { addWalls, oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
+import { SEAT_PITCH, addChoirTerrace, addStalls } from './hall-seats.ts';
 import { createShafts, planShafts } from './hall-shafts.ts';
 import { HALL_KIND, SHELL_FRAGMENT, SHELL_VERTEX } from './hall-shader.ts';
 import { SEE_KEY, SeeThrough, seeParts } from './see-through.ts';
@@ -68,8 +69,10 @@ export const HALL = {
   ],
   /** The height of the bottom and of the top of the tall windows above the balconies. */
   window: { bottom: 0.76, top: 1.3 },
-  /** The height of the rail at the front of a balcony. */
+  /** The height of the rail at the front of a balcony, above its floor. */
   railHeight: 0.05,
+  /** The thickness of the slab of a balcony: the front of the balcony falls this far below its floor. */
+  slab: 0.03,
   /** The size of a lamp, in meters. */
   lampSize: 0.14,
   /**
@@ -181,6 +184,7 @@ export function hallRoom(stageSide: number): HallRoom {
     stageHalf: stageSide / 2,
     tiers: HALL.tiers.map((tier) => ({
       floor: floorY + tier.height * unit,
+      underside: floorY + (tier.height - HALL.slab) * unit,
       rail: floorY + (tier.height + HALL.railHeight) * unit,
       depth: tier.depth * unit,
     })),
@@ -227,6 +231,8 @@ export function buildHall(stageSide: number): HallData {
     dark: srgb(HALL_COLORS.underside),
   };
   addWalls(shell, room, palette);
+  addStalls(shell, room, palette);
+  addChoirTerrace(shell, room, palette);
 
   const lamps = new TriangleList();
   const lampList: HallLamp[] = [];
@@ -333,6 +339,7 @@ function shellMaterial(
       uRoom: { value: new Vector4(...roomPlan(room)) },
       uBay: { value: new Vector2(...room.bayWidth) },
       uUnit: { value: unit },
+      uSeat: { value: SEAT_PITCH },
       uFloorY: { value: floorY },
       uWallHeight: { value: HALL.wallHeight },
       uGlow: { value: new Vector3(light.glow, light.glowReach, light.ambient) },
@@ -345,8 +352,8 @@ function shellMaterial(
       uMoon: { value: new Vector3(...HALL_LIGHT.moon) },
       uSpans: {
         value: [
-          new Vector2(HALL.wainscot * unit, (low?.floor ?? 0) - floorY),
-          new Vector2((low?.rail ?? 0) - floorY, (high?.floor ?? 0) - floorY),
+          new Vector2(HALL.wainscot * unit, (low?.underside ?? 0) - floorY),
+          new Vector2((low?.rail ?? 0) - floorY, (high?.underside ?? 0) - floorY),
           new Vector2((high?.rail ?? 0) - floorY, HALL.wallHeight * unit),
         ],
       },

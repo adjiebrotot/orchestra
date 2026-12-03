@@ -1542,6 +1542,14 @@ hall wins over the round hall that `scene.png` shows (design 1).
   window stands in every second bay, and a faint cool shaft (`SHAFTS` of `scene/hall-shafts.ts`)
   falls from every fourth window of a side wall and from the windows of the wall at the audience
   end. The windows give the warm hall a cold counterpart.
+- **Stalls.** The floor in front of the stage holds flat rows of red seats that face the stage
+  (`addStalls()` of `scene/hall-seats.ts`). A row has a middle block and a block at each side, with
+  an aisle between them (`SEATS`, `seatBlocks()`). The blocks end on whole seats, and the shader
+  draws the seams from the world position with the same pitch (`SEAT_PITCH`). A seat has the size
+  of a person in meters, for each size of the stage.
+- **Choir terrace.** Behind the stage, rows of seats on treads rise toward the wall and face the
+  audience (`addChoirTerrace()`, `SEATS.choir`). It fills the part of the default view behind the
+  orchestra, as the choir seats of the Golden Hall. The aisles have a red runner and a lit riser.
 - **Lamps.** Warm lamps with a soft glow disc (`HALL.glow`) hang on the walls (`HALL.wallLamps`).
   The wall behind the stage has none in the middle (`HALL.wallLamps.backGap`), because a lamp
   there floated above the orchestra and near the title of the first screen (2.8).
@@ -1550,9 +1558,10 @@ hall wins over the round hall that `scene.png` shows (design 1).
   the soft streaks that the lamps make in its polish: its shader finds the point of the wall that
   the reflected view ray hits, with no extra pass.
 - **Near faces.** All faces point into the room, so the near wall is culled for a camera outside
-  the room. A lamp, a seat, or a balcony fades out over about two meters when the camera is beyond
-  the wall that it is nearest to (`OUTSIDE_FADE` of `scene/hall-shader.ts`), as the culled faces
-  of the wall.
+  the room. A part inside the band along a wall (`WALL_BAND` of `scene/hall-shader.ts`), such as a
+  lamp, fades out over about two meters when the camera is beyond that wall (`OUTSIDE_FADE`), as the
+  culled faces of the wall. A seat in the middle of the room stays, and fades only when its bay
+  hides a player.
 - **Room haze.** The depth pass has no hall, so the room haze would give each pixel of the hall
   the far plane and the full haze. The hall passes the box of its room (`hallShell()`,
   `HazeFrame.shell`), and the final pass uses the distance to the wall of the box. The far wall
