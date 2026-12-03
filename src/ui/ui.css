@@ -1314,6 +1314,32 @@ body.is-ui-hidden .drawer * {
   min-width: 60px;
 }
 
+/* The speed menu is a pill with the speed in its middle, as in the mockup, with no arrows of the
+   browser (design 2.8). */
+.speed {
+  height: var(--target);
+  min-width: 72px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 240, 220, 0.16);
+  background: transparent;
+  font-size: 14px;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+  transition: background-color 0.12s;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.speed:hover {
+  background-color: var(--line);
+}
+
+.speed option {
+  background: var(--panel);
+}
+
 /* The volume slider gives up its width before a control leaves the bar. The seek bar keeps its
    least width, and it takes the free width of the bar. */
 .volume {
@@ -1380,6 +1406,10 @@ body.is-ui-hidden .drawer * {
 
   .bar .seek {
     margin: 0 8px;
+  }
+
+  .bar .speed {
+    margin-left: 8px;
   }
 
   .bar .volume-group {
@@ -2516,6 +2546,7 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
   }
 
   button,
+  .speed,
   .volume-group .volume,
   .toggle::before {
     transition: none;

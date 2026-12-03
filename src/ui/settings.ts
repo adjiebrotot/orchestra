@@ -1,4 +1,3 @@
-import type { Speed } from '../app/bar-rules.ts';
 import {
   FRAME_RATE_OPTIONS,
   NOTES_OPTIONS,
@@ -6,9 +5,7 @@ import {
   SCENE_OPTIONS,
   SECTION_SIZE_OPTIONS,
   SETTING_HELP,
-  SPEED_OPTIONS,
   WIREFRAME_OPTIONS,
-  speedOfSetting,
 } from '../app/settings.ts';
 import type {
   AutoLabels,
@@ -16,7 +13,6 @@ import type {
   NotesSetting,
   QualitySetting,
   SettingOption,
-  SpeedSetting,
   WireframeSetting,
 } from '../app/settings.ts';
 import type { SceneId } from '../scene/venue.ts';
@@ -71,6 +67,8 @@ class Segmented<T extends string> {
  * place has a visible label, and the buttons show their names.
  */
 export interface PlaybackSlots {
+  /** The place of the speed menu, after the label "Speed". */
+  readonly speed: HTMLElement;
   /** The place of the volume slider, after the label "Volume". */
   readonly volume: HTMLElement;
   /** The place of the full screen button. */
@@ -79,8 +77,6 @@ export interface PlaybackSlots {
 
 /** The actions of the controls of the settings. */
 export interface SettingsActions {
-  /** A click on a button of the setting "Speed". */
-  readonly onSpeed: (speed: Speed) => void;
   /** A click on a button of the setting "Show notes". */
   readonly onNotes: (notes: NotesSetting) => void;
   /** A click on a button of the setting "Scene". */
@@ -97,8 +93,6 @@ export interface SettingsActions {
 
 /** The values that the settings show. */
 export interface SettingsView {
-  /** The speed of the transport. */
-  readonly speed: Speed;
   /** The setting "Show notes". */
   readonly notes: NotesSetting;
   /** The setting "Scene". */
@@ -159,10 +153,10 @@ function createGroup(
 }
 
 /**
- * The settings of the tab "Settings" of the drawer (design 2.3, 2.8, 4.5, 11.6): "Speed", "Show
- * notes", "Scene", "Quality", "Frame rate", and "Wireframe". "Frame rate" shows the rate of the
- * drawn frames at the right of its label. On a phone, the "Playback" group at the top holds the
- * volume slider and the full screen button of the bar, each with a visible label. The group of
+ * The settings of the tab "Settings" of the drawer (design 2.3, 2.8, 4.5, 11.6): "Show notes",
+ * "Scene", "Quality", "Frame rate", and "Wireframe". "Frame rate" shows the rate of the drawn
+ * frames at the right of its label. On a phone, the "Playback" group at the top holds the speed
+ * menu, the volume slider, and the full screen button of the bar, each with a visible label. The group of
  * "Section size" stands in the tab "Seats", because it changes the seats.
  */
 export class Settings {
@@ -171,8 +165,6 @@ export class Settings {
   readonly playback: PlaybackSlots;
   /** The group of the setting "Section size", for the tab "Seats" (design 2.8). */
   readonly sectionSizeGroup: HTMLElement;
-  /** The segmented control of the setting "Speed". */
-  readonly #speed: Segmented<SpeedSetting>;
   /** The segmented control of the setting "Show notes". */
   readonly #notes: Segmented<NotesSetting>;
   /** The segmented control of the setting "Scene". */
@@ -196,21 +188,16 @@ export class Settings {
   constructor(actions: SettingsActions) {
     this.element = createElement('div', 'settings');
     this.playback = {
+      speed: createSlot('Speed'),
       volume: createSlot('Volume'),
       buttons: createSlot(''),
     };
     const row = createElement('div', 'playback-row');
-    row.append(this.playback.volume, this.playback.buttons);
+    row.append(this.playback.speed, this.playback.volume, this.playback.buttons);
     const playback = createElement('div', 'playback');
     playback.setAttribute('role', 'group');
     playback.setAttribute('aria-label', 'Playback');
     playback.append(row);
-    this.#speed = new Segmented('Speed', SPEED_OPTIONS, (value) => {
-      const speed = speedOfSetting(value);
-      if (speed !== null) {
-        actions.onSpeed(speed);
-      }
-    });
     this.#notes = new Segmented('Show notes', NOTES_OPTIONS, actions.onNotes);
     this.#scene = new Segmented('Scene', SCENE_OPTIONS, actions.onScene);
     this.#sectionSize = new Segmented('Section size', SECTION_SIZE_OPTIONS, actions.onSectionSize);
@@ -224,7 +211,6 @@ export class Settings {
     );
     this.element.append(
       playback,
-      createGroup('Speed', this.#speed.element, ''),
       createGroup('Show notes', this.#notes.element, SETTING_HELP.notes),
       createGroup('Scene', this.#scene.element, SETTING_HELP.scene),
       createGroup('Quality', this.#quality.element, SETTING_HELP.quality),
@@ -239,7 +225,6 @@ export class Settings {
    * @param view The values.
    */
   show(view: SettingsView): void {
-    this.#speed.show(`${view.speed}`, '');
     this.#notes.show(view.notes, '');
     this.#scene.show(view.scene, '');
     this.#sectionSize.show(view.sectionSize, view.auto.sectionSize);

@@ -211,7 +211,6 @@ export class App {
         },
         onSpeed: (speed) => {
           this.#playback.setSpeed(speed);
-          this.#applySettings();
         },
         onVolume: (volume) => {
           this.#playback.setVolume(volume);
@@ -464,7 +463,6 @@ export class App {
   #applySettings(): void {
     const auto = autoLabels(this.#piece?.score.orchestral ?? null, this.#pace.autoTier);
     this.#ui.settings.show({
-      speed: this.#playback.speed,
       notes: notesSetting(this.#strips.noteLights, this.#strips.sheet),
       scene: this.#venue,
       sectionSize: this.#sectionSize,
@@ -1677,7 +1675,7 @@ export class App {
         }
         if (change.speed !== undefined) {
           this.#playback.setSpeed(change.speed);
-          this.#applySettings();
+          this.#ui.bar.showSpeed(change.speed);
         }
         if (change.volume !== undefined) {
           this.#playback.setVolume(change.volume);

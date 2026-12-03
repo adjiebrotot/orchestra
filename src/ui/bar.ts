@@ -1,3 +1,5 @@
+import { DEFAULT_SPEED, SPEEDS, speedText } from '../app/bar-rules.ts';
+import type { Speed } from '../app/bar-rules.ts';
 import { clockText, seekValueText } from '../app/time-text.ts';
 import { CONTROL_KEYS, tooltipText } from '../app/tooltips.ts';
 import type { ControlKey } from '../app/tooltips.ts';
@@ -14,6 +16,8 @@ export interface BarActions {
   readonly onPlay: () => void;
   /** A move of the seek bar, in song seconds. */
   readonly onSeek: (songSec: number) => void;
+  /** A new value of the speed menu. */
+  readonly onSpeed: (speed: Speed) => void;
   /** A move of the volume slider, from 0 to 100. */
   readonly onVolume: (volume: number) => void;
   readonly onMute: () => void;
@@ -84,6 +88,31 @@ function pointerSeconds(input: HTMLInputElement, clientX: number): number {
 const WAKE_END_MS = 500;
 
 /**
+ * Creates the speed menu: a native `select`, so that each browser gives it a menu that works with
+ * the keyboard, a screen reader, and a touch screen.
+ *
+ * @param onSpeed The action of a new speed.
+ * @returns The `select` element.
+ */
+function createSpeedMenu(onSpeed: (speed: Speed) => void): HTMLSelectElement {
+  const menu = createElement('select', 'speed');
+  menu.setAttribute('aria-label', 'Speed');
+  for (const speed of SPEEDS) {
+    const option = createElement('option', '', speedText(speed));
+    option.value = String(speed);
+    option.selected = speed === DEFAULT_SPEED;
+    menu.append(option);
+  }
+  menu.addEventListener('change', () => {
+    const speed = SPEEDS.find((value) => String(value) === menu.value);
+    if (speed !== undefined) {
+      onSpeed(speed);
+    }
+  });
+  return menu;
+}
+
+/**
  * Creates a range input.
  *
  * @param className The class.
@@ -132,10 +161,10 @@ function createButtonText(text: string): HTMLElement {
 
 /**
  * The bar at the bottom (design 2.3, 2.8). From left to right: play or pause, the current time,
- * the seek bar, the duration, the volume group, "Cinematic camera", full screen, and the drawer
- * button. The volume group is the mute button with the volume slider, which opens while the
- * pointer or the keyboard focus is on the group. The tab "Settings" of the drawer holds the speed
- * and the other settings.
+ * the seek bar, the duration, the speed menu, the volume group, "Cinematic camera", full screen,
+ * and the drawer button. The volume group is the mute button with the volume slider, which opens
+ * while the pointer or the keyboard focus is on the group. The tab "Settings" of the drawer holds
+ * the other settings.
  */
 export class Bar {
   readonly element: HTMLElement;
@@ -144,6 +173,8 @@ export class Bar {
   readonly #time: HTMLElement;
   readonly #seek: HTMLInputElement;
   readonly #length: HTMLElement;
+  /** The speed menu: a pill with the current speed (design 2.8). */
+  readonly #speed: HTMLSelectElement;
   readonly #mute: HTMLButtonElement;
   readonly #muteIcon: SVGSVGElement;
   readonly #volume: HTMLInputElement;
@@ -204,6 +235,7 @@ export class Bar {
       this.#dragging = false;
     });
     this.#length = createElement('span', 'time length', '0:00');
+    this.#speed = createSpeedMenu(actions.onSpeed);
 
     this.#mute = createButton('', 'Mute');
     this.#mute.setAttribute('aria-pressed', 'false');
@@ -246,6 +278,7 @@ export class Bar {
     this.#guardWakingTap();
     this.#addTooltip(this.#play, CONTROL_KEYS.play);
     this.#addSeekTooltip();
+    this.#addTooltip(this.#speed, null);
     this.#addTooltip(this.#mute, CONTROL_KEYS.mute);
     this.#addTooltip(this.#volume, CONTROL_KEYS.volume);
     this.#addTooltip(this.#camera, CONTROL_KEYS.camera);
@@ -264,6 +297,7 @@ export class Bar {
       this.#time,
       this.#seek,
       this.#length,
+      this.#speed,
       volumeGroup,
       divider,
       this.#camera,
@@ -374,20 +408,31 @@ export class Bar {
   }
 
   /**
-   * Moves the volume slider and the full screen button into the "Playback" group of the tab
-   * "Settings" on a phone, or back into the bar (design 2.8). The page has one control of each kind, so
-   * the two places never differ. In the group, each control has a visible label.
+   * Moves the speed menu, the volume slider, and the full screen button into the "Playback" group
+   * of the tab "Settings" on a phone, or back into the bar (design 2.8). The page has one control
+   * of each kind, so the two places never differ. In the group, each control has a visible label.
    *
    * @param slots The places of the "Playback" group, or `null` for the bar.
    */
   placePlayback(slots: PlaybackSlots | null): void {
     if (slots) {
+      slots.speed.append(this.#speed);
       slots.volume.append(this.#volume);
       slots.buttons.append(this.#fullScreen);
     } else {
+      this.#length.after(this.#speed);
       this.#mute.after(this.#volume);
       this.#camera.after(this.#fullScreen);
     }
+  }
+
+  /**
+   * Shows a speed in the speed menu, after a change from another control, such as an agent tool.
+   *
+   * @param speed The speed.
+   */
+  showSpeed(speed: Speed): void {
+    this.#speed.value = String(speed);
   }
 
   /** Moves the keyboard focus to the play button. */

@@ -41,7 +41,8 @@
 ## 2.3 Layout
 
 The UI has the style of a video player. The theme is dark only, because the scene is dark. In
-the diagram, `[c]` is "Cinematic camera", `[ ]` is full screen, and `[|]` opens the drawer.
+the diagram, `[1.0×]` is the speed menu, `[c]` is "Cinematic camera", `[ ]` is full screen, and
+`[|]` opens the drawer.
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────┐
@@ -55,7 +56,7 @@ the diagram, `[c]` is "Cinematic camera", `[ ]` is full screen, and `[|]` opens 
 │                                                      └─────────────────┘ │
 │                                                           [Reset view]   │
 │ ┌──────────────────────────────────────────────────────────────────────┐ │
-│ │ [>] 1:23 ---o------------------------ 5:16  [vol] │ [c] [ ] [|]      │ │
+│ │ [>] 1:23 ---o----------------- 5:16  [1.0×] [vol] │ [c] [ ] [|]      │ │
 │ └──────────────────────────────────────────────────────────────────────┘ │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
@@ -73,12 +74,13 @@ the diagram, `[c]` is "Cinematic camera", `[ ]` is full screen, and `[|]` opens 
   so the music plays on. A play from a page shows the stage, because the orchestra is the result.
   The document title is "Discover · Pawchestra" or "Create · Pawchestra" (`pageDocumentTitle()`),
   and only the stage writes the address of its piece.
-- The bar holds play and pause, the time, the seek bar, the length, the volume, "Cinematic
-  camera", full screen, and the drawer button. The volume is a mute button, and its slider opens
-  beside it on hover or focus. The bar keeps only the controls of each play, and the tab
-  "Settings" of the drawer holds the rest. "Reset view" (2.5) stands over the stage at the
-  bottom right. During play, the bar and the pointer hide after a short time with no pointer
-  motion. A hidden bar ignores the pointer, so the first tap only shows it.
+- The bar holds play and pause, the time, the seek bar, the length, the speed menu, the volume,
+  "Cinematic camera", full screen, and the drawer button. The speed menu is a pill with the current
+  speed (`SPEEDS`), because a user changes the speed during play, as in a video player. The volume
+  is a mute button, and its slider opens beside it on hover or focus. The bar keeps only the
+  controls of each play, and the tab "Settings" of the drawer holds the rest. "Reset view" (2.5)
+  stands over the stage at the bottom right. During play, the bar and the pointer hide after a short
+  time with no pointer motion. A hidden bar ignores the pointer, so the first tap only shows it.
 - The bar keeps its place at the bottom of the window in both camera modes. In Cinematic mode it
   covers the bottom of the frame when it shows, because a bar that moved at each change of the
   mode looked like a fault.
@@ -99,8 +101,8 @@ the diagram, `[c]` is "Cinematic camera", `[ ]` is full screen, and `[|]` opens 
   drawer button opens it. A change back to Free mode does not open the drawer again, so that a
   drag does not make a panel jump into view.
 - The drawer has the tabs "Music" (the demos and the file button), "Seats" (the section size and
-  the seat rows), and "Settings" ("Speed", "Show notes", "Scene", "Quality", "Frame rate",
-  "Wireframe", and the link "Credits"). The UI says "Music", because each user knows the word, and
+  the seat rows), and "Settings" ("Show notes", "Scene", "Quality", "Frame rate", "Wireframe",
+  and the link "Credits"). The UI says "Music", because each user knows the word, and
   it covers a demo and a MIDI file of the user. "Track" names a track of a MIDI file, and "song"
   does not fit the movement of a symphony. The code keeps the names "demo" and "piece". Each tab
   shows a 16 px icon before its text: two notes for "Music", a seat of a hall for "Seats", and
@@ -468,13 +470,13 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     buttons "Mute" and "Solo" ("Mute {name}", "Solo {name}"). Only a screen reader reads the source
     line. The dot is small and faint while its seat is silent, and full with a soft glow while it
     plays (`seatLevels()`). A dark fur gets a lighter glow that keeps 3:1 (`ringColor()`).
-  - **Settings**: "Speed" (`SPEED_OPTIONS`), "Show notes" (Off, Note lights, Sheet music,
-    `NOTES_OPTIONS`), "Scene" (Concert hall, Town, Island, 4.5), "Quality" (Auto, High, Medium,
-    Low), "Frame rate" (Auto, 60 fps, 30 fps), and "Wireframe" (Off, On, 4.5). "Auto" names its
-    current value, such as "Auto (High)". `SETTING_HELP` gives the help lines. A counter beside
-    "Frame rate" shows the drawn rate (`measuredFrameRate()`). The note lights and the sheet music
-    take one place, so "Show notes" selects one of them or none (11.6). "Wireframe" starts off, and
-    the page does not store its state (2.7).
+  - **Settings**: "Show notes" (Off, Note lights, Sheet music, `NOTES_OPTIONS`), "Scene" (Concert
+    hall, Town, Island, 4.5), "Quality" (Auto, High, Medium, Low), "Frame rate" (Auto, 60 fps, 30
+    fps), and "Wireframe" (Off, On, 4.5). "Auto" names its current value, such as "Auto (High)".
+    `SETTING_HELP` gives the help lines. A counter beside "Frame rate" shows the drawn rate
+    (`measuredFrameRate()`). The note lights and the sheet music take one place, so "Show notes"
+    selects one of them or none (11.6). "Wireframe" starts off, and the page does not store its
+    state (2.7).
   - **Credits**: the link "Credits" at the end of the tab "Settings" is a `button` with
     `aria-haspopup="dialog"`, because it opens a native `<dialog>` and goes to no page. The dialog
     has the layout of the end credits of a film: a title card with the author, then "Now playing"
@@ -513,8 +515,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   - **Load.** The lights start off, and the page does not store their state (2.7). The module
     loads at the first use, so the first download does not hold it (7.2).
 - **Phone**, narrower than 700 px: the drawer is a sheet above the bar with a drag handle, and a
-  selection closes it. The volume and full screen move into the group "Playback" at the top of
-  the tab "Settings", so that the page has one control of each kind. The bar shows no
+  selection closes it. The speed menu, the volume, and full screen move into the group "Playback" at
+  the top of the tab "Settings", so that the page has one control of each kind. The bar shows no
   duration, so that the seek bar is longer. The top inset of the title (`--title-top`) keeps the
   touch area of the link to GitHub inside the window.
 - **Messages**: at the bottom center above the bar, with a bar in `--danger`. A message closes
@@ -526,7 +528,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   file (`pageTitle()`). The default demo keeps the title of the start page (7.4).
 - **Tooltips** name the action and its key: "Play (Space)", "Pause (Space)", "Play again (Space)",
   "Seek (← →, Home)", "Mute (M)", "Volume (↑ ↓)", "Cinematic camera (C)", "Full screen (F)", "Exit
-  full screen (F)", and "Share the link of this piece" and "Open the drawer" with no key. The
+  full screen (F)", and "Speed", "Share the link of this piece", and "Open the drawer" with no
+  key. The
   tooltip of the seek bar adds the time under the pointer before its text, "1:23 · Seek (← →,
   Home)", and follows the pointer. The link to GitHub shows "Pawchestra on GitHub". The tooltips
   keep their keys, although the mockup shows only the names, because they are the only visible hint

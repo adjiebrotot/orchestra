@@ -1,5 +1,3 @@
-import { SPEEDS, speedText } from './bar-rules.ts';
-import type { Speed } from './bar-rules.ts';
 import type { QualityTier } from '../scene/quality.ts';
 import type { SceneId } from '../scene/venue.ts';
 import type { SectionSize } from '../score/types.ts';
@@ -93,25 +91,6 @@ export function notesSetting(noteLights: NoteLightsSetting, sheet: SheetSetting)
     return 'sheet';
   }
   return noteLights === 'on' ? 'note-lights' : 'off';
-}
-
-/** The value of the setting "Speed": a speed of the bar rules, as text. */
-export type SpeedSetting = `${Speed}`;
-
-/** The buttons of the setting "Speed", in order (design 2.8). */
-export const SPEED_OPTIONS: readonly SettingOption<SpeedSetting>[] = SPEEDS.map((speed) => ({
-  value: `${speed}`,
-  label: speedText(speed),
-}));
-
-/**
- * Gives the speed of a value of the setting "Speed".
- *
- * @param value The value.
- * @returns The speed, or `null` for a text that names no speed.
- */
-export function speedOfSetting(value: string): Speed | null {
-  return SPEEDS.find((speed) => `${speed}` === value) ?? null;
 }
 
 /**
