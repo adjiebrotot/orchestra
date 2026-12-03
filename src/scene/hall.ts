@@ -110,12 +110,14 @@ export const HALL = {
 
 /** The colors of the hall, as sRGB (design 4.5, scene colors). */
 export const HALL_COLORS = {
-  /** The dark wood of the walls and the pilasters. */
-  wood: '#4a3526',
+  /** The warm wood of the wainscot at the foot of the walls. */
+  wood: '#7a4e2c',
+  /** The cream plaster of the walls, the pilasters, and the ceiling. */
+  plaster: '#c4b08a',
   /** The gilded edge of a rail, the frames of the panels, and the pipes. */
   gold: '#b08a52',
   /** The cloth of the seats. */
-  fabric: '#4c2224',
+  fabric: '#7a2228',
   underside: '#120d0a',
   /** The light of a lamp, in linear values above 1, so that the bloom takes it. */
   lamp: [9, 5.2, 2.4],
@@ -392,6 +394,7 @@ function shellMaterial(
       uCool: { value: new Vector3(...light.cool) },
       uGold: { value: new Vector3(...srgb(HALL_COLORS.gold)) },
       uWood: { value: new Vector3(...srgb(HALL_COLORS.wood)) },
+      uPlaster: { value: new Vector3(...srgb(HALL_COLORS.plaster)) },
       uFabric: { value: new Vector3(...srgb(HALL_COLORS.fabric)) },
       uPoolColor: { value: new Vector3(...light.pool) },
     },

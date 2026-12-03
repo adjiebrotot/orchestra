@@ -116,6 +116,7 @@ uniform vec3 uWarm;
 uniform vec3 uCool;
 uniform vec3 uGold;
 uniform vec3 uWood;
+uniform vec3 uPlaster;
 uniform vec3 uFabric;
 uniform vec3 uPoolColor;
 varying vec3 vColor;
@@ -185,28 +186,27 @@ void main() {
   float relief = 1.0;
 
   if (kind == ${HALL_KIND.wall}) {
-    // The wall: a dark base, pilasters at the bay edges, and panels between them.
+    // The wall: a wooden wainscot, cream plaster above it, pilasters at the bay edges, and panels
+    // between them.
     float e = (0.5 - abs(cell)) * arc;
     float pw = 0.07 * uUnit;
-    vec3 wood = uWood;
     if (a < uSpans[0].x) {
-      albedo = wood * 0.55;
+      albedo = uWood * 0.9;
       albedo = mix(albedo, uGold * 0.7, smoothstep(0.012 * uUnit, 0.0, abs(a - uSpans[0].x)));
     } else if (e < pw) {
       float flute = 0.5 + 0.5 * cos(e / pw * 9.42478);
-      albedo = wood * (1.1 + 0.4 * flute);
+      albedo = uPlaster * (0.95 + 0.2 * flute);
       float fillet = smoothstep(0.012 * uUnit, 0.0, abs(e - pw));
       albedo = mix(albedo, uGold * 0.9, fillet);
     } else {
-      albedo = wood * 0.8;
+      albedo = uPlaster * 0.85;
       float m = 0.016 * uUnit;
       for (int i = 0; i < 3; i++) {
         vec2 span = uSpans[i];
         if (a > span.x && a < span.y) {
           float edge = min(min(a - span.x, span.y - a), e - pw);
           if (edge > m) {
-            float slat = 0.5 + 0.5 * cos(dx * 52.0);
-            albedo = wood * (0.55 + 0.35 * slat);
+            albedo = uPlaster * 0.7;
             float fillet = smoothstep(0.011 * uUnit, 0.0, abs(edge - m - 0.008 * uUnit));
             albedo = mix(albedo, uGold * 0.8, fillet);
             // The top of the recess is in shade, and the bottom takes the light.
@@ -235,7 +235,7 @@ void main() {
     float cornice = uWallHeight * uUnit - a;
     if (cornice < 0.05 * uUnit) {
       float band = smoothstep(0.0, 0.012 * uUnit, cornice) * smoothstep(0.05 * uUnit, 0.038 * uUnit, cornice);
-      albedo = mix(uWood * 0.9, uGold, band);
+      albedo = mix(uPlaster * 0.9, uGold, band);
       relief = 1.0;
     }
   } else if (kind == ${HALL_KIND.seat} || kind == ${HALL_KIND.seatTop} || kind == ${HALL_KIND.seatBack}) {

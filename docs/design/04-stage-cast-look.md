@@ -9,11 +9,11 @@
 - A cinematic stage light. The key light goes from the front of the stage to the back, so the
   shadows fall back. Rim lights behind the stage light the heads and give the visible beam, with
   haze and dust motes (4.5, light and render).
-- A dark shoebox concert hall: a tall rectangular room with straight walls, the stage at one end, and
-  rows of small warm lamps along the walls (4.5, Hall and venues). The low row of wall lamps has a
-  gap behind the stage, so that no lamp floats above the orchestra. The lamps bloom, and in a
-  close shot they become soft discs. Settings also offers a Nordic Christmas town at night and a
-  tropical island on a sunny day, in the same low-poly style.
+- A warm shoebox concert hall: a tall rectangular room with cream and gold walls, the stage at one
+  end, and rows of small warm lamps along the walls (4.5, Hall and venues). The low row of wall
+  lamps has a gap behind the stage, so that no lamp floats above the orchestra. The lamps bloom, and
+  in a close shot they become soft discs. Settings also offers a Nordic Christmas town at night and
+  a tropical island on a sunny day, in the same low-poly style.
 - A square stage of glossy walnut planks with cut corners, a raised lip, and no steps, as in
   `orchestra-latest.png`. Yellow chairs and black music stands.
 - Post effects make the image of a film: a bloom, a depth of field in the close shots, a warm
@@ -1269,9 +1269,10 @@ when no light value can match the lit pixels of the reference.
 
 - **Scene colors.** `SCENE_COLORS` of `models/colors.ts` (chairs, stands, sheets), `STAGE_COLORS` of
   `models/props.ts` (stage, risers, podium), and `HALL_COLORS` of `scene/hall.ts`. The hall is a
-  dark, warm room. The stage is an amber wood with a tone for each plank and dark seams, and a baked
-  light (`SIDE_GLOW`) keeps its sides from black. The chairs are a honey wood. The music stands are
-  black with a warm gray desk, because black desks were the largest shapes of some close shots.
+  warm room of cream plaster, light wood, gold, and red cloth. The stage is an amber wood with a
+  tone for each plank and dark seams, and a baked light (`SIDE_GLOW`) keeps its sides from black.
+  The chairs are a honey wood. The music stands are black with a warm gray desk, because black desks
+  were the largest shapes of some close shots.
 - **Species colors.** `SPECIES_COLORS` gives each species the fur, the belly, and the accent color.
   A body keeps the face colors of its rig (4.4). The UI seat dots read the fur color, and a
   color rule of a rig can move the fur toward it. All bead eyes are black with a light. A body that
@@ -1536,12 +1537,12 @@ hall wins over the round hall that `scene.png` shows (design 1).
   is about 6 m behind the back edge of the stage. The wall at the audience end is behind the
   default camera, so that the default view and the shots in front of the stage stay in the room.
 - **Walls.** Each wall is one quad that turns into the room. The shader (`scene/hall-shader.ts`)
-  draws the dark wainscot, the pilasters, the recessed panels with gilded frames, the tall arched
-  windows with a cool light (`HALL_LIGHT.moon`), and the gilded cornice from the world position.
-  A wall holds an odd number of bays (`HALL.bay`), so that its middle bay stands at its middle. A
-  window stands in every second bay, and a faint cool shaft (`SHAFTS` of `scene/hall-shafts.ts`)
-  falls from every fourth window of a side wall and from the windows of the wall at the audience
-  end. The windows give the warm hall a cold counterpart.
+  draws the wooden wainscot, the cream pilasters, the recessed panels with gilded frames, the tall
+  arched windows with a cool light (`HALL_LIGHT.moon`), and the gilded cornice from the world
+  position. A wall holds an odd number of bays (`HALL.bay`), so that its middle bay stands at its
+  middle. A window stands in every second bay, and a faint cool shaft (`SHAFTS` of
+  `scene/hall-shafts.ts`) falls from every fourth window of a side wall and from the windows of the
+  wall at the audience end. The windows give the warm hall a cold counterpart.
 - **Stalls.** The floor in front of the stage holds flat rows of red seats that face the stage
   (`addStalls()` of `scene/hall-seats.ts`). A row has a middle block and a block at each side, with
   an aisle between them (`SEATS`, `seatBlocks()`). The blocks end on whole seats, and the shader
