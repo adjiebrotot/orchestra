@@ -22,7 +22,6 @@ import { TriangleList } from './hall-mesh.ts';
 import type { HallMesh } from './hall-mesh.ts';
 import { addBalconies, balconyStations } from './hall-balcony.ts';
 import { addCeiling, ceilingPlan } from './hall-ceiling.ts';
-import { addFrame } from './hall-frame.ts';
 import { frontCenter, stageFront } from './hall-front.ts';
 import { ORGAN, addOrgan, organPipes } from './hall-organ.ts';
 import { addWalls, oddBays, roomCenter } from './hall-room.ts';
@@ -140,6 +139,8 @@ export const HALL_COLORS = {
   plaster: '#e2d3ad',
   /** The light wood of the panelled wall behind the stage. */
   shell: '#cfb487',
+  /** The warm wood of the organ case and of the slat walls at the stage end. */
+  caseWood: '#8c5a2e',
   /** The gilded edge of a rail, the frames of the panels, and the pipes. */
   gold: '#c99a4a',
   /** The cloth of the seats. */
@@ -266,6 +267,7 @@ export function buildHall(stageSide: number): HallData {
     dark: srgb(HALL_COLORS.underside),
     plaster: srgb(HALL_COLORS.plaster),
     shell: srgb(HALL_COLORS.shell),
+    caseWood: srgb(HALL_COLORS.caseWood),
   };
   addWalls(shell, room, palette);
   addStageWall(shell, room, palette);
@@ -273,7 +275,6 @@ export function buildHall(stageSide: number): HallData {
   addStatues(shell, room, palette);
   addBalconies(shell, room, palette);
   addOrgan(shell, room, palette);
-  addFrame(shell, room, palette);
   addStalls(shell, room, palette);
   addCarpets(shell, room, palette);
   addApron(shell, room, palette);

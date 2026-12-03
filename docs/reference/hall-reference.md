@@ -74,9 +74,9 @@ makes from the facts of its sources.
   empty floor behind the players.
 - The room is ivory and gold under a warm white light (section 3). The stage keeps the amber of its
   wood, so the stage and the players stay the warmest part of each frame.
-- A gilded frame surrounds the stage end, as in Symphony Hall and in Carnegie Hall (section 2). It
-  holds the stage wall and the organ. The organ has a case of gilded posts, cornices, and a pediment
-  that follows its towers.
+- The organ stands in a case of warm wood with gilded pipes in arched bays, high above the stage, as
+  in `hall-target.webp` (section 2). The case has a post between two bays and a cornice over each
+  bay.
 - The chandeliers hang in a row along the long axis of the ceiling, as bells of crystal with a
   fringe of drops, as in Vienna and Berlin (section 3).
 - The balconies have ivory fronts with gilded rosettes and a red panel in each bay, on pillars with

@@ -1602,20 +1602,16 @@ hall wins over the round hall that `scene.png` shows (design 1).
   `addStatues()` of `scene/hall-statues.ts`), as the casts of Symphony Hall in Boston. A niche is a
   dark panel with a gilded frame. The statue is a pedestal, a robe, a chest, and a head of marble.
   The parts are boxes with a fixed kind, so that they never hide a player.
-- **Organ.** The organ stands on the wall behind the stage, high above the stage (`ORGAN` of
-  `scene/hall-organ.ts`): gilded pipes in a tower at the middle and a tower at each side, with lower
-  flats between them, on a ledge with a panelled front on the cornice of the stage wall
-  (`addOrgan()`, `organPipes()`). A pipe is one quad. The shader draws its round shading, its mouth,
-  and its open top from the world position. The case follows the groups of pipes: a dark back with a
-  gilded cornice on each group, a gilded post at each end of a group, and a pediment over the middle
-  tower. The gilded parts have the kind `gilt`: carved gilding that the shader draws as a lattice of
-  rosettes. No window stands in the part of the wall behind the organ.
-- **Frame.** A gilded frame surrounds the stage end (`FRAME` of `scene/hall-frame.ts`), as the frame
-  of the stage of Symphony Hall in Boston. It stands on the wall behind the stage and holds the
-  stage wall, the doors, and the organ: a pier at each side with a plinth and a bead on its inner
-  edge, a lintel with a bead under it and a cornice of two steps over it, and a cartouche with a
-  pediment in the middle (`addFrame()`). The piers stand outside the doors. The parts are boxes with
-  the kind `gilt` and a fixed kind, so that they have depth and never hide a player.
+- **Organ.** The organ stands on the wall behind the stage, high above the stage, as the organ of
+  `hall-target.webp` (`ORGAN` of `scene/hall-organ.ts`): gilded pipes in a case of warm wood. The
+  case has five arched bays: the large middle bay, a tower at each side, and a lower flat at each
+  end. The top of each pipe follows the round arch of its bay (`organPipes()`). A bay has a dark
+  back, wooden spandrels in the corners of its arch, and a cornice of wood with a gilded fillet. A
+  post of wood stands between two bays, and a pediment of gilding stands over the middle bay. The
+  case stands on a ledge of wood with a panelled front, on the cornice of the stage wall
+  (`addOrgan()`). A pipe is one quad. The shader draws its round shading, its mouth, and its open
+  top from the world position. The gilded parts have the kind `gilt`: carved gilding that the shader
+  draws as a lattice of rosettes. No window stands in the part of the wall behind the organ.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of `scene/hall-ceiling.ts`).
   The shader draws coffers of cream plaster with ribs, a gilded fillet around each recess, and a
   gilded rosette in the middle of each coffer. A whole and odd number of coffers fills each
