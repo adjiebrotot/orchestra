@@ -58,6 +58,8 @@ makes from the facts of its sources.
 
 ## 4. Use in the app
 
+- `docs/reference/hall-target.webp` is the art target of the hall (design 1). This file gives the
+  real forms and sizes where the image does not show them. The orchestra stays on a flat floor.
 - The hall is a shoebox room that scales with the stage (`hallUnit()`). It has an organ above the
   wall behind the stage, balconies on columns, tall windows, a coffered ceiling with chandeliers,
   and stalls of red seats.
