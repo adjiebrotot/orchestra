@@ -48,6 +48,11 @@ export interface ServerEnv {
   readonly aiFreePerDay: number | null;
   /** The free AI requests of all users for each day, or `null` for the default of `AI_LIMITS`. */
   readonly aiFreeTotalPerDay: number | null;
+  /**
+   * The fixed value of the launch flag (design 10.11), or `null` when Vercel Flags gives it. The
+   * local server has it on by default. `PAWCHESTRA_SERVER_FEATURES` sets it in each mode.
+   */
+  readonly serverFeatures: boolean | null;
 }
 
 /** The port of the local server with no `PAWCHESTRA_PORT`. */
@@ -196,6 +201,7 @@ export function readEnv(source: EnvSource, mode: ServerMode): ServerEnv {
   const keyText = value(source, 'PAWCHESTRA_KEY_SECRET');
   const devSignIn = flag(source, 'PAWCHESTRA_DEV_SIGN_IN', problems);
   const aiFake = flag(source, 'PAWCHESTRA_AI_FAKE', problems);
+  const serverFeatures = flag(source, 'PAWCHESTRA_SERVER_FEATURES', problems);
   const aiGatewayKey = value(source, 'AI_GATEWAY_API_KEY');
   const openRouterKey = value(source, 'OPENROUTER_API_KEY');
 
@@ -244,6 +250,7 @@ export function readEnv(source: EnvSource, mode: ServerMode): ServerEnv {
     aiFake: aiFake ?? (!production && aiGatewayKey === null && openRouterKey === null),
     aiFreePerDay: count(source, 'AI_FREE_PER_DAY', 1_000_000, problems),
     aiFreeTotalPerDay: count(source, 'AI_FREE_TOTAL_PER_DAY', 1_000_000, problems),
+    serverFeatures: serverFeatures ?? (production ? null : true),
   };
   if (problems.length > 0) {
     throw new Error(`The environment of the server has problems:\n${problems.join('\n')}`);

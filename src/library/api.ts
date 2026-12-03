@@ -134,6 +134,24 @@ export interface AiModelInfo {
   label: string;
 }
 
+/**
+ * The path of the launch flag (design 10.11). The server answers it for each visitor, also when
+ * the flag is off, and refuses each other route of `/api/` while the flag is off.
+ */
+export const FLAGS_PATH = '/api/flags';
+
+/** The key in `localStorage` that holds the last {@link FeatureFlags} of the browser. */
+export const FLAGS_KEY = 'pawchestra-flags';
+
+/** The answer of `GET /api/flags` (design 10.11). */
+export interface FeatureFlags {
+  /**
+   * True when this visitor gets the features that need the server: the top nav, Sign in,
+   * Discover, Create, the library, the AI, and the pages of the links.
+   */
+  readonly serverFeatures: boolean;
+}
+
 /** The answer of `GET /api/config` (design 10.6). */
 export interface ServerConfig {
   /** The sign-in providers that the server has. */

@@ -894,6 +894,8 @@ The server is one Hono app (`createApp()` of `packages/server/src/app.ts`) with 
 | `AI_FREE_PER_DAY`, `AI_FREE_TOTAL_PER_DAY` | server | The free requests of 11.8. | `AI_LIMITS` |
 | `PAWCHESTRA_API` | Vite | The URL of the server. It turns on the accounts and the proxy. | a build with no accounts |
 | `PAWCHESTRA_ACCOUNTS` | Vite | `1` turns on the accounts in a build for a host with the function. | off |
+| `PAWCHESTRA_SERVER_FEATURES` | server | `1` or `0` fixes the launch flag, and the server does not read Vercel Flags. | on in the dev entry. Vercel Flags in production. |
+| `FLAGS` | `@vercel/flags-core` | The SDK key of Vercel Flags, for a deploy whose OIDC token does not reach the flags. | the OIDC token of the deploy |
 
 `.env.example` lists each variable with an empty value. The server reads `.env` of the root with
 `--env-file-if-exists`, and git ignores that file.

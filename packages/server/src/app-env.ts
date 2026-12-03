@@ -9,5 +9,7 @@ export interface AppEnv {
   Variables: {
     /** The user of the session cookie, or `null` with no valid session. */
     user: SessionUser | null;
+    /** The launch flag of the request (design 10.11). */
+    serverFeatures: boolean;
   };
 }

@@ -8,6 +8,7 @@ import type { AppEnv } from './app-env.ts';
 import { createAuth } from './auth.ts';
 import { openDatabase } from './db/client.ts';
 import { readEnv } from './env.ts';
+import { flagReader } from './flags.ts';
 import { fileTemplate, TEMPLATE_FILE } from './page/template.ts';
 
 /**
@@ -21,7 +22,7 @@ async function productionApp(): Promise<Hono<AppEnv>> {
   const env = readEnv(process.env, 'production');
   const database = await openDatabase(env, false);
   const template = fileTemplate(join(import.meta.dirname, TEMPLATE_FILE));
-  return createApp(env, createAuth(env, database.db), database.db, template);
+  return createApp(env, createAuth(env, database.db), database.db, template, flagReader(env));
 }
 
 /**
