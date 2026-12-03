@@ -26,7 +26,11 @@ export const HALL_KIND = {
   seatBack: 11,
   column: 12,
   ceiling: 13,
+  chandelier: 14,
 } as const;
+
+/** The size of the array of the chandeliers of the fragment shader. */
+export const CHANDELIER_SLOTS = 6;
 
 /**
  * The width of the band along each wall, as a part of the half width of the room: a part inside it
@@ -103,6 +107,8 @@ uniform float uTop;
 uniform vec3 uRows;
 uniform vec2 uOrgan;
 uniform vec2 uPipe;
+uniform vec2 uCoffer;
+uniform vec2 uChand[${CHANDELIER_SLOTS}];
 uniform vec2 uWindow;
 uniform vec3 uMoon;
 uniform vec2 uSpans[3];
@@ -276,12 +282,43 @@ void main() {
     // A gilded column with a bright foot and a bright capital.
     float capital = max(smoothstep(0.9, 0.94, vLocal), 1.0 - smoothstep(0.03, 0.06, vLocal));
     albedo = uGold * (0.4 + 0.4 * capital);
+  } else if (kind == ${HALL_KIND.ceiling}) {
+    // The ceiling: coffers with ribs between them, a gilded fillet around each recess, and a
+    // gilded rosette in the middle of each coffer.
+    vec2 f = fract((p.xz - vec2(uRoom.x - uRoom.z, uRoom.y - uRoom.w)) / uCoffer) - 0.5;
+    vec2 e = (0.5 - abs(f)) * uCoffer;
+    float edge = min(e.x, e.y);
+    float rib = 0.03 * uUnit;
+    if (edge < rib) {
+      albedo = uWood * 0.9;
+    } else {
+      float recess = smoothstep(rib, rib + 0.05 * uUnit, edge);
+      albedo = uWood * (0.45 + 0.4 * recess);
+      float fillet = smoothstep(0.008 * uUnit, 0.0, abs(edge - rib - 0.012 * uUnit));
+      float rosette = smoothstep(0.012 * uUnit, 0.0, abs(length(f * uCoffer) - 0.1 * uUnit));
+      albedo = mix(albedo, uGold * 0.8, max(fillet, rosette));
+    }
+    poolScale = 0.0;
+  } else if (kind == ${HALL_KIND.chandelier}) {
+    albedo = uGold;
+    poolScale = 0.0;
   } else {
     albedo = vColor;
     poolScale = 0.0;
   }
 
   vec3 light = roomLight(p, n) + uPoolColor * lampPools(p.y, dx) * poolScale;
+  if (kind == ${HALL_KIND.ceiling}) {
+    // The pool of light of each chandelier on the ceiling.
+    float sigma = 0.3 * uUnit;
+    for (int i = 0; i < ${CHANDELIER_SLOTS}; i++) {
+      vec2 d = p.xz - uChand[i];
+      light += uPoolColor * 0.8 * exp(-dot(d, d) / (sigma * sigma));
+    }
+  }
+  if (kind == ${HALL_KIND.chandelier}) {
+    light = vec3(1.2, 0.8, 0.45);
+  }
   vec3 color = albedo * light * relief + glowAdd;
   gl_FragColor = vec4(color, vSee);
   #include <colorspace_fragment>

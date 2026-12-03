@@ -125,14 +125,16 @@ export function balconyStations(room: HallRoom, tier: HallTier): readonly [numbe
  * @param bottom The height of the foot.
  * @param top The height of the top.
  * @param palette The colors.
+ * @param kind The kind of the faces ({@link HALL_KIND}).
  */
-function addColumn(
+export function addColumn(
   list: TriangleList,
   center: readonly [number, number],
   half: number,
   bottom: number,
   top: number,
   palette: HallPalette,
+  kind: number = HALL_KIND.column,
 ): void {
   for (const [dx, dz] of [
     [1, 0],
@@ -147,13 +149,11 @@ function addColumn(
       y,
       center[1] + dz * half + pz * half * side,
     ];
-    addFacing(
-      list,
-      [at(-1, bottom), at(1, bottom), at(1, top), at(-1, top)],
-      palette.gold,
-      HALL_KIND.column,
-      [dx, 0, dz],
-    );
+    addFacing(list, [at(-1, bottom), at(1, bottom), at(1, top), at(-1, top)], palette.gold, kind, [
+      dx,
+      0,
+      dz,
+    ]);
   }
 }
 

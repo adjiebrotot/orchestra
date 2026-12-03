@@ -13,7 +13,7 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { TriangleList } from './hall-mesh.ts';
 import { OUTSIDE_FADE } from './hall-shader.ts';
-import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-through.ts';
+import { NO_SEE, SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-through.ts';
 
 /** One lamp of the hall: its center and the radius of its glow, in meters. */
 export interface HallLamp {
@@ -21,6 +21,8 @@ export interface HallLamp {
   readonly center: Vec3;
   /** The radius of the soft glow around the lamp. */
   readonly glow: number;
+  /** True for a lamp that never fades, such as a lamp of a chandelier high under the ceiling. */
+  readonly solid?: boolean;
 }
 
 /**
@@ -30,8 +32,15 @@ export interface HallLamp {
  * @param center The center.
  * @param radius The radius.
  * @param color The linear color.
+ * @param kind The kind of the faces, from `HALL_KIND` of the shell shader.
  */
-export function addLamp(list: TriangleList, center: Vec3, radius: number, color: Rgb): void {
+export function addLamp(
+  list: TriangleList,
+  center: Vec3,
+  radius: number,
+  color: Rgb,
+  kind = 0,
+): void {
   const [x, y, z] = center;
   const top: Vec3 = [x, y + radius, z];
   const bottom: Vec3 = [x, y - radius, z];
@@ -44,8 +53,8 @@ export function addLamp(list: TriangleList, center: Vec3, radius: number, color:
   for (let i = 0; i < 4; i++) {
     const a = ring[i] ?? top;
     const b = ring[(i + 1) % 4] ?? top;
-    list.add([a, top, b], color, [x, z], 0, [0, 0, 0]);
-    list.add([a, b, bottom], color, [x, z], 0, [0, 0, 0]);
+    list.add([a, top, b], color, [x, z], kind, [0, 0, 0]);
+    list.add([a, b, bottom], color, [x, z], kind, [0, 0, 0]);
   }
 }
 
@@ -140,7 +149,7 @@ export function createGlows(
   for (const [i, lamp] of lamps.entries()) {
     positions.set(lamp.center, i * 3);
     anchors.set([lamp.center[0], lamp.center[2]], i * 2);
-    bays[i] = bayOf(lamp.center[0], lamp.center[2]);
+    bays[i] = lamp.solid ? NO_SEE : bayOf(lamp.center[0], lamp.center[2]);
     glows[i] = lamp.glow;
   }
 

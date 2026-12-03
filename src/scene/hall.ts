@@ -21,12 +21,13 @@ import type { HallLamp } from './hall-lamps.ts';
 import { TriangleList } from './hall-mesh.ts';
 import type { HallMesh } from './hall-mesh.ts';
 import { addBalconies, balconyStations } from './hall-balcony.ts';
+import { addCeiling, ceilingPlan } from './hall-ceiling.ts';
 import { ORGAN, addOrgan, organPipes } from './hall-organ.ts';
 import { addWalls, oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 import { SEAT_PITCH, addChoirTerrace, addStalls } from './hall-seats.ts';
 import { createShafts, planShafts } from './hall-shafts.ts';
-import { HALL_KIND, SHELL_FRAGMENT, SHELL_VERTEX } from './hall-shader.ts';
+import { CHANDELIER_SLOTS, HALL_KIND, SHELL_FRAGMENT, SHELL_VERTEX } from './hall-shader.ts';
 import { SEE_KEY, SeeThrough, seeParts } from './see-through.ts';
 
 /**
@@ -88,11 +89,11 @@ export const HALL = {
     backGap: 0.55,
   },
   /**
-   * The radius of the soft glow around a lamp, in meters: on a rail and on the wall. The glow is a
+   * The radius of the soft glow around a lamp, in meters: on a rail, on the wall, and on a chandelier. The glow is a
    * disc that faces the camera, as the soft lamps of `mockup.png` and the out of focus lamps of
    * `scene.png`. The bloom alone gave a lamp of 0.14 m a halo of 1 to 2 pixels in the wide views.
    */
-  glow: { rail: 0.45, wall: 0.7 },
+  glow: { rail: 0.45, wall: 0.7, chandelier: 0.9 },
   /**
    * The size of a cell of the solid parts of a bay for the see-through test, in meters. A bay
    * becomes see-through only where a seat row, a balcony, or an organ pipe of the bay hides a
@@ -269,6 +270,18 @@ export function buildHall(stageSide: number): HallData {
       sconce(x, room.z0 + inset);
     }
   }
+  addCeiling(
+    shell,
+    {
+      bodies: lamps,
+      list: lampList,
+      color: lampColor,
+      radius: HALL.lampSize * 0.6,
+      glow: HALL.glow.chandelier,
+    },
+    room,
+    palette,
+  );
   return { shell: shell.build(), lamps: lamps.build(), lampList, rows };
 }
 
@@ -340,6 +353,7 @@ function shellMaterial(
   const light = HALL_LIGHT;
   const { unit, floorY } = room;
   const [low, high] = room.tiers;
+  const ceiling = ceilingPlan(room);
   const material = new ShaderMaterial({
     vertexShader: SHELL_VERTEX,
     fragmentShader: SHELL_FRAGMENT,
@@ -350,6 +364,13 @@ function shellMaterial(
       uBay: { value: new Vector2(...room.bayWidth) },
       uUnit: { value: unit },
       uSeat: { value: SEAT_PITCH },
+      uCoffer: { value: new Vector2(...ceiling.coffer) },
+      uChand: {
+        value: Array.from(
+          { length: CHANDELIER_SLOTS },
+          (_, k) => new Vector2(...(ceiling.chandeliers[k] ?? [1e6, 1e6])),
+        ),
+      },
       uPipe: { value: new Vector2(organPipes(unit).width, ORGAN.halfWidth * unit) },
       uFloorY: { value: floorY },
       uWallHeight: { value: HALL.wallHeight },
@@ -450,18 +471,17 @@ export function createHall(stageSide: number): Group {
   const room = hallRoom(stageSide);
   const unit = room.unit;
   const bayOf = (x: number, z: number): number => hallBay(unit, x, z);
-  // A face that stays solid in each view has no bay: the walls and the ceiling.
-  const baysOf = (mesh: HallMesh, solid: boolean): Float32Array =>
+  // A face that stays solid in each view has no bay: the walls, the ceiling, and the chandeliers.
+  const baysOf = (mesh: HallMesh, fixed: readonly number[]): Float32Array =>
     Float32Array.from({ length: mesh.anchors.length / 2 }, (_, k) => {
-      const kind = mesh.kinds[k] ?? 0;
-      if (solid && (kind === HALL_KIND.wall || kind === HALL_KIND.ceiling)) {
+      if (fixed.includes(mesh.kinds[k] ?? 0)) {
         return -1;
       }
       return bayOf(mesh.anchors[k * 2] ?? 0, mesh.anchors[k * 2 + 1] ?? 0);
     });
   // A bay hides a player where its seats, balconies, or organ stand. The walls and the ceiling
   // face into the hall, so a camera outside never sees them, and they take no part.
-  const shellBays = baysOf(data.shell, true);
+  const shellBays = baysOf(data.shell, [HALL_KIND.wall, HALL_KIND.ceiling, HALL_KIND.chandelier]);
   const see = new SeeThrough(
     seeParts(
       data.shell.positions,
@@ -478,7 +498,7 @@ export function createHall(stageSide: number): Group {
     shellMaterial(room, data.rows, see.uniform),
   );
   const lamps = new Mesh(
-    hallGeometry(data.lamps, baysOf(data.lamps, false)),
+    hallGeometry(data.lamps, baysOf(data.lamps, [HALL_KIND.chandelier])),
     lampMaterial(plan, see.uniform),
   );
   const floor = createFloor(stageSide, HALL_FLOOR, room, data.rows, HALL_LIGHT.pool);
