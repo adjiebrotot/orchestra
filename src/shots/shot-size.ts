@@ -22,22 +22,26 @@ export interface ShotSize {
  * of a close shot has the aspect 21:9, so it fits the width of its subject. A frame that fits the
  * height of the subject shows about 2.3 times its width, and a solo shot then showed about eight
  * players. The low-poly animals show their facets and the seams of their meshes from near, so the
- * closest frames stay 1.25 times larger than a waist shot.
+ * closest frames stay wide: a solo and a conductor shot are full figure shots, and a section shot
+ * shows the stage around its group. No close shot shows only a face, a paw, or an instrument.
  */
 export const SHOT_SIZES = {
   /**
-   * A knee shot of one player (a medium long shot): the frame shows the player from about the
-   * knees up, with its instrument and its hands. A seated player is about as wide as it is high
-   * from the waist to the top of the head, and the eyes stand one third down from the top, so the
-   * player fills about 0.4 of the width of a 21:9 waist shot. A push-in to 0.9 from that frame
-   * ends at 0.44. The knee shot at the end of the push-in is 1.25 times larger.
+   * A full figure shot of one player (a long shot): the frame shows the seated player from the top
+   * of the head to about the feet, with its instrument and its hands. A seated player is about as
+   * wide as it is high from the waist to the top of the head, and the eyes stand one third down
+   * from the top, so the player fills about 0.4 of the width of a 21:9 waist shot. The full figure
+   * shot at the end of the push-in is about 1.8 times larger. A knee shot at 0.36 showed the head
+   * at a median of 0.45 of the frame height.
    */
-  solo: { share: 0.36, inside: true },
+  solo: { share: 0.22, inside: true },
   /**
    * A group shot of the players of a section, or a two-shot of a small group. The section stands
-   * on its third line, and the look room on the other side holds the rest of the width.
+   * on its third line, and the look room on the other side holds the rest of the width. The
+   * section fills less than half of the width, so the stage around it shows and its faces stay
+   * small.
    */
-  section: { share: 0.6, inside: true },
+  section: { share: 0.42, inside: true },
   /**
    * A group shot of the front half of one side of the stage (views 03 and 04 of `scene.png`). The
    * frame holds the sphere of the side across its width, and it cuts the deep part of the side.
@@ -46,10 +50,10 @@ export const SHOT_SIZES = {
   /**
    * A shot of the conductor from behind, with its raised arms (view 05 of `scene.png`). In view
    * 05, the bear fills about 0.45 of a 16:9 frame, and thus about 0.35 of a 21:9 frame of the
-   * same height. A push-in to 0.92 from that frame ends at 0.38. The frame at the end of the
-   * push-in is 1.25 times larger.
+   * same height. The frame at the end of the push-in is about 1.75 times larger: a full figure
+   * shot of the bear on its podium, with the players in front of it.
    */
-  conductor: { share: 0.3, inside: true },
+  conductor: { share: 0.2, inside: true },
   /**
    * The view over the shoulder of the conductor at the orchestra (view 02 of `scene.png`): a long
    * shot of the players behind the bear. The frame is about as wide as the stage.
