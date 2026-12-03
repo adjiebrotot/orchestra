@@ -9,8 +9,8 @@ import type { HallPalette, HallRoom } from './hall-room.ts';
 /**
  * The panelled wall behind the stage (design 4.5, hall). The values are parts of the hall unit.
  * The wall is the backdrop of nearly each shot, so it has real depth: pilasters with a base and a
- * capital, a stepped cornice, and a lintel over each door. The shader draws the dado, the boards,
- * the framed panels, the gilded frieze, and the doors ({@link HALL_KIND}.stageWall).
+ * capital, and a stepped cornice. The shader draws the dado, the boards, the framed panels, and
+ * the gilded frieze ({@link HALL_KIND}.stageWall).
  */
 export const STAGE_WALL = {
   /** The height of the panelled wall. The organ stands on its cornice. */
@@ -19,13 +19,14 @@ export const STAGE_WALL = {
   cornice: 0.03,
   /** The height of the gilded frieze under the cornice. */
   frieze: 0.04,
-  /** The door: its height, and its half width. */
+  /** The door of the wall at the audience end: its height, and its half width. */
   door: { height: 0.21, half: 0.055 },
 } as const;
 
 /**
- * Gives the number of bays from the middle bay of the wall to the bay of a door. The door stands
- * one bay out of the stage on each side. A narrow wall has it at the first bay.
+ * Gives the number of bays from the middle bay of the wall to the bay of a door of the wall at the
+ * audience end. The door stands one bay out of the middle on each side. A narrow wall has it at the
+ * first bay.
  *
  * @param bays The number of bays of the wall.
  * @returns The number of bays from the middle bay to the bay of the door.
@@ -82,8 +83,8 @@ function addOnWall(
 
 /**
  * Adds the relief of the wall behind the stage: the pilasters at the edges of the bays, the
- * cornice along the top, and a lintel over each door. The faces are fixed: they stand on the wall,
- * so they never hide a player.
+ * and the cornice along the top. The faces are fixed: they stand on the wall, so they never hide a
+ * player.
  *
  * @param list The triangles of the shell.
  * @param room The plan.
@@ -112,26 +113,5 @@ export function addStageWall(list: TriangleList, room: HallRoom, palette: HallPa
       step.out * unit,
     ];
     addOnWall(list, room, box, color, block, ON_WALL);
-  }
-  const doorX = stageDoorBay(bays) * bay;
-  const lintel = (wall.door.half + 0.015) * unit;
-  const doorTop = floorY + wall.door.height * unit;
-  for (const x of [-doorX, doorX]) {
-    addOnWall(
-      list,
-      room,
-      [x, lintel, doorTop, doorTop + 0.02 * unit, 0.015 * unit],
-      palette.gold,
-      block,
-      ON_WALL,
-    );
-    addOnWall(
-      list,
-      room,
-      [x, lintel + 0.01 * unit, doorTop + 0.02 * unit, doorTop + 0.032 * unit, 0.025 * unit],
-      palette.plaster,
-      block,
-      ON_WALL,
-    );
   }
 }

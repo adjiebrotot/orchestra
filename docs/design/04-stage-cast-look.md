@@ -1545,20 +1545,20 @@ hall wins over the round hall that `scene.png` shows (design 1).
   light (`HALL_LIGHT.moon`). Under the lowest balcony, each wall also has real pilasters at the
   edges of its bays (`addWallPilasters()` of `scene/hall-pilaster.ts`), which share their form with
   the pilasters of the stage wall (`PILASTER`). The wall at the audience end has a door of two
-  leaves in the same bays as the stage wall (`doorLeaves()`). A wall holds an odd number of bays
-  (`HALL.bay`), so that its middle bay stands at its middle. A window stands in every second bay,
-  and a faint cool shaft (`SHAFTS` of `scene/hall-shafts.ts`) falls from every fourth window of a
-  side wall and from the windows of the wall at the audience end. The windows give the warm hall a
+  leaves in the bays that `stageDoorBay()` gives (`doorLeaves()`). A wall holds an odd number of
+  bays (`HALL.bay`), so that its middle bay stands at its middle. A window stands in every second
+  bay, and a faint cool shaft (`SHAFTS` of `scene/hall-shafts.ts`) falls from every fourth window of
+  a side wall and from the windows of the wall at the audience end. The windows give the warm hall a
   cold counterpart. The light of the room is a warm white (`HALL_LIGHT`). The stage keeps the amber
   of its wood, so the stage and the players stay the warmest part of each frame, with the walls as
   an ivory backdrop.
 - **Stage wall.** The wall behind the stage has a panelled part under the organ (`STAGE_WALL` of
-  `scene/hall-stage-wall.ts`), the backdrop of nearly each shot. The shader draws a dado, light
-  boards with a framed panel in each bay, a gilded frieze with dentils, and a door of two leaves one
-  bay out of the stage on each side. Real geometry gives it depth: a pilaster at each edge of a bay
-  with a base, a fluted shaft, and a gilded capital, a cornice of three steps, and a lintel over
-  each door (`addStageWall()`). These parts have a fixed kind (`FIXED_KIND`), so that they never
-  fade and never hide a player.
+  `scene/hall-stage-wall.ts`), the backdrop of nearly each shot. The slat walls hide its outer part,
+  so it shows between them. The shader draws a dado, light boards with a framed panel in each bay,
+  and a gilded frieze with dentils. Real geometry gives it depth: a pilaster at each edge of a bay
+  with a base, a fluted shaft, and a gilded capital, and a cornice of three steps
+  (`addStageWall()`). These parts have a fixed kind (`FIXED_KIND`), so that they never fade and
+  never hide a player.
 - **Stage.** The stage fills the room from the left wall to the right wall and from the wall behind
   it to a curved front edge (`hallStage()` of `scene/hall-stage.ts`), as the stage of
   `hall-target.webp`. The edge is an arc of a circle that bulges toward the audience (`StageFront`

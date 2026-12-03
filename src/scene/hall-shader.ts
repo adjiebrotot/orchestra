@@ -358,7 +358,7 @@ void main() {
     }
   } else if (kind == ${HALL_KIND.stageWall}) {
     // The panelled wall behind the stage: a dado of dark wood, light boards with a tall framed
-    // panel in each bay, a gilded frieze with dentils at the top, and a door in two bays.
+    // panel in each bay, and a gilded frieze with dentils at the top.
     float h = uStageWall.x;
     float e = (0.5 - abs(cell)) * arc;
     float below = h - a;
@@ -391,15 +391,6 @@ void main() {
         albedo = mix(albedo, uGold * 0.8, smoothstep(0.008 * uUnit, 0.0, abs(panel - 0.01 * uUnit)));
         float t = (a - dado) / (h - cornice - frieze - dado);
         relief = 0.75 + 0.35 * (1.0 - t);
-      }
-    }
-    // A door in the bay that stands out of the stage.
-    float fromMiddle = abs(floor(bay) - 0.5 * (floor(2.0 * uRoom.z / arc + 0.5) - 1.0));
-    if (abs(fromMiddle - uStageWall.y) < 0.5) {
-      vec4 door = doorLeaves(abs(cell * arc), a);
-      if (door.a > 0.0) {
-        albedo = door.rgb;
-        relief = door.a > 0.75 ? 0.9 : 1.0;
       }
     }
   } else if (kind == ${HALL_KIND.ledge}) {
