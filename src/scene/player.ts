@@ -129,6 +129,8 @@ function movesCorners(model: PlayerModel): boolean {
 
 /** The parts of a player mesh with a body that a pose needs. */
 interface BodyPlayer {
+  /** The player model, for the wireframe armature overlay (`scene/wireframe.ts`). */
+  readonly model: PlayerModel;
   readonly rig: BodyRig;
   /** The skeleton of the player, which `poseAt()` poses. */
   readonly skeleton: PlayerSkeleton;
@@ -517,7 +519,7 @@ function createBodyMesh(
       bones.map(() => new Matrix4()),
     ),
   );
-  bodyPlayers.set(mesh, { rig, skeleton: model.skeleton, pose: createBodyPose() });
+  bodyPlayers.set(mesh, { model, rig, skeleton: model.skeleton, pose: createBodyPose() });
   mesh.castShadow = true;
   mesh.receiveShadow = true;
   mesh.frustumCulled = false;
@@ -685,6 +687,26 @@ export function writeHeadPoints(mesh: SkinnedMesh, out: HeadPoints): boolean {
   writePosedPoint(mesh, matrices, HEAD_POINT_BONES.eyeR, heads.eye_R, out.eyeR);
   writePosedPoint(mesh, matrices, HEAD_POINT_BONES.head, headCenter, out.head);
   return true;
+}
+
+/** The model and the bone matrices of a posed player, for the armature overlay. */
+export interface PlayerArmature {
+  /** The player model, with its body rig, its skeleton, and its mesh. */
+  readonly model: PlayerModel;
+  /** The bone matrices of the last pose, 16 numbers for each bone in model axes. */
+  readonly matrices: Float32Array;
+}
+
+/**
+ * Gives the model and the current bone matrices of a player mesh, for the wireframe armature
+ * overlay (`scene/wireframe.ts`).
+ *
+ * @param mesh A mesh of {@link createPlayerMesh}.
+ * @returns The model and the bone matrices, or `null` for a mesh with no body.
+ */
+export function playerArmatureOf(mesh: SkinnedMesh): PlayerArmature | null {
+  const player = bodyPlayers.get(mesh);
+  return player ? { model: player.model, matrices: player.pose.matrices } : null;
 }
 
 /**
