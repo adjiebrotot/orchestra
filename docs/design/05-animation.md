@@ -2044,7 +2044,9 @@ copy these numbers of the design:
 - The line of sight from 0.3 m outside the target crosses no box, except the boxes within 0.4 m of
   the target.
 - No head in the foreground of a close shot has a radius above 0.24 of half the frame height,
-  also in a dirty frame.
+  also in a dirty frame. No head of another player at the depth of the subject or behind it has
+  a radius above `FOREGROUND.besideRadius`, so a neighbor with a large head, such as an elephant,
+  does not fill the frame.
 - No other object nearer than 0.9 of the focus depth covers more than 15% of a 20 × 20 grid,
   except the blurred boxes of a dirty frame.
 - The points of the body of no other animal in front of the subject cover more than

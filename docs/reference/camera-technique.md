@@ -192,8 +192,9 @@ The app follows these facts:
   field blurs can stand at one side edge of a close shot (`FOREGROUND.dirtyBlur`). Its inner edge
   stays in the outer fifth of the frame width (`FOREGROUND.dirtyShare`), and the dirty heads of a
   frame stay at one side. A head over the subject and a large head (`FOREGROUND.edgeRadius`)
-  always count, so no near animal fills the edge of the frame. Thus a solo camera can stay low
-  behind the heads of the front rows. The head stays almost sharp (see "The soft shoulder"
+  always count, so no near animal fills the edge of the frame. A very large head of a neighbor
+  at the depth of the subject counts too (`FOREGROUND.besideRadius`). Thus a solo camera can stay
+  low behind the heads of the front rows. The head stays almost sharp (see "The soft shoulder"
   below), so it takes less of the frame than the third of a soft shoulder. The body of another
   animal in front of the subject covers at most `FOREGROUND.bodyShare` of the frame, also in a
   dirty frame, so that the eye goes to the subject. A neighbor at the depth of the subject can

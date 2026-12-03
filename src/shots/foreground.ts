@@ -100,6 +100,13 @@ const FOREGROUND = {
    */
   edgeRadius: 0.24,
   /**
+   * A head of another player at the depth of the subject or behind it (`coverShare`) with a
+   * larger radius on the screen must also stay out of the frame. A neighbor at the depth of a
+   * solo player shows its head about as large as the head of the subject, so it passes. The head
+   * of an elephant beside the trombones of Beethoven 5 filled the frame height of a solo.
+   */
+  besideRadius: 0.3,
+  /**
    * Such a head is out of the frame when its middle is more than this part of its radius outside
    * the frame edge. Then only a thin cap of it shows.
    */
@@ -179,7 +186,9 @@ function blurred(depth: number, focus: number, lens: number): boolean {
  *   place of the target in the frame,
  * - a head nearer than 0.95 times that distance, with a radius on the screen larger than 0.24 of
  *   half the height of the frame (of the geometric mean of the half sides of a portrait frame),
- *   with more than a thin cap of it in the frame.
+ *   with more than a thin cap of it in the frame,
+ * - a head farther than 0.95 times that distance, with a radius on the screen larger than 0.3 of
+ *   half the height of the frame, with more than a thin cap of it in the frame.
  *
  * A head under the singers of a choir shot stands in front of the choir, and it covers no face
  * and no music folder: only the third rule applies to it. Its top on the screen is lower than
@@ -244,11 +253,12 @@ export function foregroundHead(
     const dy = head.center[1] - camera[1];
     const dz = head.center[2] - camera[2];
     const distance2 = dx * dx + dy * dy + dz * dz;
-    if (distance2 >= cover2) {
-      continue;
-    }
     const depth = dx * a.fx + dy * a.fy + dz * a.fz;
     if (depth <= 0 || members.includes(head.owner)) {
+      continue;
+    }
+    // A head at the depth of the subject or behind it counts only when it is very large.
+    if (distance2 >= cover2 && head.radius / (depth * sizeTan) <= FOREGROUND.besideRadius) {
       continue;
     }
     // The middle of the head in the units of the view, and the radius of the head.
