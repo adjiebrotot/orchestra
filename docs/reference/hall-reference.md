@@ -68,8 +68,11 @@ makes from the facts of its sources.
   the stage floor, with no risers (open point).
 - The room is ivory and gold under a warm white light (section 3). The stage keeps the amber of its
   wood, so the stage and the players stay the warmest part of each frame.
-- Next targets (from sections 2 and 3): a gilded frame at the stage end, and the chandeliers in a
-  row along the long axis.
+- A gilded frame surrounds the stage end, as in Symphony Hall and in Carnegie Hall (section 2). It
+  holds the stage wall and the organ. The organ has a case of gilded posts, cornices, and a pediment
+  that follows its towers.
+- Next targets (from sections 2 and 3): the chandeliers in a row along the long axis, as crystal
+  bells, and the details of the photos.
 
 ## 5. Sources
 

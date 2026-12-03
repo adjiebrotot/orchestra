@@ -22,6 +22,7 @@ import { TriangleList } from './hall-mesh.ts';
 import type { HallMesh } from './hall-mesh.ts';
 import { addBalconies, balconyStations } from './hall-balcony.ts';
 import { addCeiling, ceilingPlan } from './hall-ceiling.ts';
+import { addFrame } from './hall-frame.ts';
 import { ORGAN, addOrgan, organPipes } from './hall-organ.ts';
 import { addWalls, oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
@@ -268,6 +269,7 @@ export function buildHall(stageSide: number): HallData {
   addWallPilasters(shell, room, palette);
   addBalconies(shell, room, palette);
   addOrgan(shell, room, palette);
+  addFrame(shell, room, palette);
   addStalls(shell, room, palette);
   addCarpets(shell, room, palette);
   addApron(shell, room, palette);

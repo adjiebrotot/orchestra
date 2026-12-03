@@ -1596,6 +1596,12 @@ hall wins over the round hall that `scene.png` shows (design 1).
   gilded cornice on each group, a gilded post at each end of a group, and a pediment over the middle
   tower. The gilded parts have the kind `gilt`: carved gilding that the shader draws as a lattice of
   rosettes. No window stands in the part of the wall behind the organ.
+- **Frame.** A gilded frame surrounds the stage end (`FRAME` of `scene/hall-frame.ts`), as the frame
+  of the stage of Symphony Hall in Boston. It stands on the wall behind the stage and holds the
+  stage wall, the doors, and the organ: a pier at each side with a plinth and a bead on its inner
+  edge, a lintel with a bead under it and a cornice of two steps over it, and a cartouche with a
+  pediment in the middle (`addFrame()`). The piers stand outside the doors. The parts are boxes with
+  the kind `gilt` and a fixed kind, so that they have depth and never hide a player.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of `scene/hall-ceiling.ts`).
   The shader draws coffers of cream plaster with ribs, a gilded fillet around each recess, and a
   gilded rosette in the middle of each coffer. A whole and odd number of coffers fills each
