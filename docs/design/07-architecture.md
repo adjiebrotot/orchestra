@@ -214,7 +214,8 @@ check the real motion and the sound of one role with no MIDI file.
 `vite.config.ts`). As a fourth entry of one build, the test page put the modules that it shares
 with the start page into common chunks, and the first download grew. The pass adds its files to
 `dist/` and keeps the manifest of the first pass. `vercel.json` routes `/test` to `test.html`. The
-html fallback of Vite serves `/test` in dev and in preview.
+html fallback of Vite serves `/test` in dev and in preview. `vercel.json` also routes `/discover`
+and `/create` to `index.html`, so that a link to a page of the top nav loads the app (2.3).
 
 ```typescript
 /** One role of the test page: a player, or the conductor. */
@@ -259,8 +260,8 @@ its static imports and their assets, the MIDI file of the default demo (`DEFAULT
 the chunks of the bodies that the default demo casts. It does not count the audio code, the SF3 files, the development pages, the other demos, and the texture points of the bodies. The
 app loads the audio code and the texture points after the first frame, another demo when the user selects it, the
 note lights at their first use (2.8), the chunk `sheet` at the first use of the sheet music
-(11.6), the chunks of the library at the first show of "Library" or of "Discover", or at a `/m/`
-path (10.10), and
+(11.6), the chunks of the library soon after the first piece shows, at the first show of a page
+of the top nav, or at a `/m/` path (10.10), and
 the chunk `agent` only in a browser with WebMCP (12.6). A file that is gzip data already counts with its own size,
 because the host sends it with no second gzip. `--base <ref>` also builds a commit, and prints both totals.
 
