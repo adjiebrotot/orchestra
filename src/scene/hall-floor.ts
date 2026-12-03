@@ -19,7 +19,7 @@ void main() {
 const FLOOR_FRAGMENT = /* glsl */ `
 uniform vec3 uFar;
 uniform vec3 uEdge;
-uniform float uHalfSide;
+uniform float uFront;
 uniform float uReach;
 uniform vec3 uGlossLight;
 uniform vec3 uGlossColor;
@@ -35,8 +35,9 @@ varying vec2 vFloor;
 
 ${HASH_GLSL}
 void main() {
-  vec2 outside = max(abs(vFloor) - uHalfSide, 0.0);
-  float d = length(outside) / uReach;
+  // The distance in front of the stage edge. The floor under the stage never shows.
+  float outside = max(vFloor.y - uFront, 0.0);
+  float d = outside / uReach;
   // The boards of the floor run from the back to the front, with a small change of value.
   vec2 board = vec2(vFloor.x / 0.8, vFloor.y / 3.2);
   float grain = 0.9 + 0.2 * hash2(floor(board + vec2(0.0, 7.0 * floor(board.x))));
@@ -71,7 +72,7 @@ void main() {
       light += exp(-(dx * dx * 0.7 + dy * dy * 0.09) / (sigma * sigma));
     }
     float fresnel = 0.04 + 0.96 * pow(1.0 - max(view.y, 0.0), 5.0);
-    float onFloor = step(0.0, max(outside.x, outside.y) - 1e-3);
+    float onFloor = step(1e-3, outside);
     // The wall itself shows in the polish: dark wood at its foot, and cream plaster above.
     float tone = mix(0.3, 0.9, smoothstep(0.09 * uUnit, 0.12 * uUnit, height));
     color += uWarm * (light * 0.14 + tone * 0.06) * fresnel * onFloor;
@@ -79,7 +80,7 @@ void main() {
   // The gloss: the reflection of the rim light on the polished floor, outside the stage.
   vec3 p = vec3(vFloor.x, uFloorY, vFloor.y);
   vec3 h = normalize(normalize(uGlossLight - p) + normalize(cameraPosition - p));
-  float onFloor = step(0.0, max(outside.x, outside.y) - 1e-3);
+  float onFloor = step(1e-3, outside);
   color += uGlossColor * pow(max(h.y, 0.0), uShine) * onFloor;
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
@@ -115,7 +116,7 @@ export function createFloor(
       uniforms: {
         uFar: { value: new Color(values.far) },
         uEdge: { value: new Color(values.edge) },
-        uHalfSide: { value: stageSide / 2 },
+        uFront: { value: room.stageFront },
         uReach: { value: values.reach * stageSide },
         uGlossLight: { value: new Vector3(...rimLightPlace(stageSide)) },
         uGlossColor: {
