@@ -667,10 +667,11 @@ body[data-page] .bar .stage-button {
    the title, which keeps 4.5:1 for each line of the title over a white animal in a close shot.
    Its full part covers the title and the 4 px margin that e2e/title-shade.e2e.ts reads, and it
    fades out over --shade-fade-y below the title and --shade-fade-x right of it, with no straight
-   edge. The text shadow of the title adds a tight edge to each letter. */
+   edge. The fade eases out, so that its end shows no line. The text shadow of the title adds a
+   tight edge to each letter. */
 .title::before {
-  --shade-fade-x: 120px;
-  --shade-fade-y: 72px;
+  --shade-fade-x: 260px;
+  --shade-fade-y: 140px;
   content: '';
   position: absolute;
   top: calc(-1 * var(--title-top));
@@ -680,13 +681,32 @@ body[data-page] .bar .stage-button {
   z-index: -1;
   background: var(--title-shade);
   mask-image:
-    linear-gradient(to bottom, #000 calc(100% - var(--shade-fade-y)), transparent),
-    linear-gradient(to right, #000 calc(100% - var(--shade-fade-x)), transparent);
+    linear-gradient(
+      to bottom,
+      #000 calc(100% - var(--shade-fade-y)),
+      rgba(0, 0, 0, 0.62) calc(100% - 0.66 * var(--shade-fade-y)),
+      rgba(0, 0, 0, 0.26) calc(100% - 0.33 * var(--shade-fade-y)),
+      transparent
+    ),
+    linear-gradient(
+      to right,
+      #000 calc(100% - var(--shade-fade-x)),
+      rgba(0, 0, 0, 0.62) calc(100% - 0.66 * var(--shade-fade-x)),
+      rgba(0, 0, 0, 0.26) calc(100% - 0.33 * var(--shade-fade-x)),
+      transparent
+    );
   mask-composite: intersect;
+}
+
+/* With the top nav, the shade starts at the top of the window, so that it and the shade of the
+   nav make one shade with no edge. */
+body.has-nav .title::before {
+  top: calc(-1 * (max(var(--letterbox, 0px), var(--nav-height)) + var(--title-top) + 6px));
 }
 
 /* In Cinematic mode the title shows only the logo, so the shade covers only the logo line. */
 body:has(.camera[aria-pressed='true']) .title::before {
+  --shade-fade-y: 72px;
   bottom: auto;
   height: calc(var(--title-top) + 20px + var(--shade-fade-y));
 }

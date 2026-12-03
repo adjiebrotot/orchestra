@@ -392,7 +392,10 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
 - **Title shade**: one fixed gradient in `--title-shade` from the top-left corner of the frame
   covers the title and fades out below it and right of it (`.title::before` of `ui/ui.css`), with
   a tight text shadow on the letters. It keeps 4.5:1 for each line over a white animal, and it has
-  no visible shape. In Cinematic mode it covers only the logo line. A shade for each line, with a
+  no visible shape: it fades out with an ease over 260 px right of the title and 140 px below it.
+  With the top nav, it starts at the top of the window, so that it and the shade of the nav make
+  one shade. A shade that started below the nav showed a straight edge there. In Cinematic mode it
+  covers only the logo line. A shade for each line, with a
   level from a read of the frame behind it, showed as a dark smudge on the light beam, and the
   read raised the p95 of the main thread by about 1 ms. `e2e/title-shade.e2e.ts` checks the
   contrast and the edges.
