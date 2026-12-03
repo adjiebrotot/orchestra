@@ -962,6 +962,8 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 | `zod` | 4.6.7 | MIT | The body schemas |
 | `ai` | 7.0.173 | Apache-2.0 | The AI SDK, with the Vercel AI Gateway provider |
 | `@openrouter/ai-sdk-provider` | 3.1.0 | Apache-2.0 | The OpenRouter provider |
+| `flags` | 4.6.1 | MIT | The overrides and the discovery of the Vercel Toolbar |
+| `@vercel/flags-core` | 1.12.0 | MIT | The launch flag of Vercel Flags |
 | `@electric-sql/pglite` (dev) | 0.5.16 | Apache-2.0 | The local database |
 | `@electric-sql/pglite-socket` (dev) | 0.2.19 | Apache-2.0 | The database of `tools/serve-output.ts` |
 | `drizzle-kit` (dev) | 0.31.11 | MIT | The migration files |

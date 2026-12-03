@@ -28,6 +28,8 @@ const SERVER_PACKAGES: readonly string[] = [
   'zod',
   'ai',
   '@openrouter/ai-sdk-provider',
+  'flags',
+  '@vercel/flags-core',
 ];
 
 /** The name of the group of the server packages in the license file (design 10.12). */
