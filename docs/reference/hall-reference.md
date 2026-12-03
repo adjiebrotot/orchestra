@@ -1,0 +1,89 @@
+# Concert hall reference: the forms of a real hall for an orchestra
+
+This file is the target of the concert hall venue of the app (`HALL` of `scene/hall.ts`, design
+4.5). It gives the forms, the sizes, and the materials of the great shoebox halls, with a source for
+each fact. The art direction of the app stays low-poly, warm, and soft: the target is the real form
+and the real proportions. Photo textures are out of scope.
+
+**Upkeep.** This file is current. A change of the form of the hall updates section 4 "Use in the
+app" and each fact that it finds wrong, in the same commit. Each new fact gets its source.
+
+**Source marks.** Each fact names its source by a number of section 5. "(photos)" marks a fact that
+the photos of section 6 show in each hall that they show. "(derived)" marks a rule that this file
+makes from the facts of its sources.
+
+## 1. The room
+
+- The great halls for an orchestra are long, narrow, and high rectangles: the "shoebox" form. The
+  narrow form and the many surfaces that reflect and scatter the sound give strong reflections from
+  the sides. [1] [2]
+- The Musikverein in Vienna is 49 m long, 19 m wide, and 18 m high. [1]
+- Symphony Hall in Boston is 38.1 m long from the lower back wall to the front of the stage, 22.9 m
+  wide, and 18.6 m high. [2]
+- The Concertgebouw in Amsterdam is 44 m long, 28 m wide, and 17 m high. [3]
+- Thus the height is about 0.6 to 0.95 of the width, and the length is about 1.6 to 2.6 of the
+  width. (derived)
+
+## 2. The stage end
+
+- The stage fills the full width of one end of the room, from one side wall to the other. It is
+  not a platform that stands free in the room. (photos)
+- The stage stands about one step to one meter above the floor of the stalls. Its front edge is
+  straight or curves a little, and the first row of the stalls is near it. (photos)
+- The orchestra sits on low risers: each row behind is one step higher, up to the wall behind the
+  stage. (photos: Berlin, Carnegie Hall)
+- The floor of the stage is light wood. (photos)
+- The stage walls of Symphony Hall slope inward to focus the sound. [2]
+- An organ in a gilded case with towers of pipes stands above the wall behind the stage. [1] [2]
+  (photos)
+- In Symphony Hall and in Carnegie Hall, a large gilded frame surrounds the stage end. (photos)
+- In Boston, the name of Beethoven stands over the stage. [2]
+
+## 3. The walls, the balconies, and the ceiling
+
+- The walls are ivory or cream with gilded ornament. The room is bright: warm white light from
+  many lamps and from crystal chandeliers. (photos)
+- Crystal chandeliers hang in a row along the long axis of the ceiling. (photos: Vienna, Berlin)
+  Prague has one large chandelier in the middle of its dome. (photos)
+- Balconies run along the side walls. In Boston they are very shallow, so that they do not trap the
+  sound. [2]
+- Gilded female figures (caryatids) carry the balcony of the Musikverein. Columns carry it in
+  other halls. (photos)
+- Tall windows stand above the balconies of the Musikverein. (photos)
+- In Boston, 16 casts of Greek and Roman statues stand in niches on the upper level of three walls.
+  [2]
+- The ceilings are coffered, painted, and gilded. [2] (photos)
+- The stalls have straight rows of seats that face the stage, with aisles. The Musikverein has red
+  seats and red balcony fronts. (photos)
+
+## 4. Use in the app
+
+- The hall is a shoebox room that scales with the stage (`hallUnit()`). It has an organ above the
+  wall behind the stage, balconies on columns, tall windows, a coffered ceiling with chandeliers,
+  and stalls of red seats.
+- Next targets (from sections 2 and 3): a stage that fills the full width of its end of the room,
+  a brighter ivory and gold room, and the chandeliers in a row along the long axis.
+
+## 5. Sources
+
+1. Musikverein. Wikipedia. https://en.wikipedia.org/wiki/Musikverein
+2. Symphony Hall, Boston. Wikipedia. https://en.wikipedia.org/wiki/Symphony_Hall,_Boston
+3. Concertgebouw, Amsterdam. Wikipedia. https://en.wikipedia.org/wiki/Concertgebouw,_Amsterdam
+
+## 6. Photos
+
+The repository holds no copy of these photos. Each link opens the file page on Wikimedia Commons,
+with its author and its license.
+
+| Hall | What the photo shows | File page | Author, license |
+|---|---|---|---|
+| Musikverein, Vienna | The hall from the stage end to the organ, with the stalls | [Wien - Musikverein, großer Saal.JPG](https://commons.wikimedia.org/wiki/File:Wien_-_Musikverein,_gro%C3%9Fer_Saal.JPG) | C.Stadler/Bwag, CC BY-SA 4.0 |
+| Musikverein, Vienna | The organ, the chandeliers, and the balconies during a concert | [Wien Musikverein innen 2010 1.jpg](https://commons.wikimedia.org/wiki/File:Wien_Musikverein_innen_2010_1.jpg) | Andreas Praefcke, CC BY 3.0 |
+| Musikverein, Vienna | The full hall from a side balcony | [Wien Musikverein innen 2010 2.jpg](https://commons.wikimedia.org/wiki/File:Wien_Musikverein_innen_2010_2.jpg) | Andreas Praefcke, CC BY 3.0 |
+| Musikverein, Vienna | A wide view with the caryatids and the red seats | [Musikverein Goldener Saal.jpg](https://commons.wikimedia.org/wiki/File:Musikverein_Goldener_Saal.jpg) | Hieke, CC BY-SA 3.0 |
+| Symphony Hall, Boston | The stage in its gilded frame, the organ, and the balconies | [Symphony Hall Boston interior.agr.jpg](https://commons.wikimedia.org/wiki/File:Symphony_Hall_Boston_interior.agr.jpg) | ArnoldReinhold, CC BY 3.0 |
+| Symphony Hall, Boston | The stage end with the orchestra, and the statues in niches | [Symphony hall boston.jpg](https://commons.wikimedia.org/wiki/File:Symphony_hall_boston.jpg) | mooogmonster, CC BY-SA 2.0 |
+| Konzerthaus, Berlin | The stage across the full width, with risers, and the organ | [Konzerthaus Gendarmenmarkt Buehne (1).jpg](https://commons.wikimedia.org/wiki/File:Konzerthaus_Gendarmenmarkt_Buehne_(1).jpg) | Bautsch, Gisbert König, public domain |
+| Konzerthaus, Berlin | The orchestra on the stage, from a side balcony | [Konzerthausorchester Berlin Großer Saal 2008.jpg](https://commons.wikimedia.org/wiki/File:Konzerthausorchester_Berlin_Gro%C3%9Fer_Saal_2008.jpg) | Christian Nielinger, CC BY-SA 3.0 |
+| Carnegie Hall, New York | The stage with risers in its arched frame, from a balcony | [Isaac Stern Auditorium-Carnegie Hall-2.jpg](https://commons.wikimedia.org/wiki/File:Isaac_Stern_Auditorium-Carnegie_Hall-2.jpg) | Yair Haklai, CC BY-SA 4.0 |
+| Rudolfinum, Prague | The coffered dome, the chandelier, and the columns | [Prague Rudolfinum Dvorak Hall G.jpg](https://commons.wikimedia.org/wiki/File:Prague_Rudolfinum_Dvorak_Hall_G.jpg) | Mojmir Churavy, CC0 |
