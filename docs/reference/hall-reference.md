@@ -66,8 +66,10 @@ makes from the facts of its sources.
   the stage of the layout. The front is a panelled face with a gilded nosing, and the first row of
   the stalls stands in front of it. The orchestra keeps the layout of the app: the players stand on
   the stage floor, with no risers (open point).
-- Next targets (from sections 2 and 3): a brighter ivory and gold room, a gilded frame at the stage
-  end, and the chandeliers in a row along the long axis.
+- The room is ivory and gold under a warm white light (section 3). The stage keeps the amber of its
+  wood, so the stage and the players stay the warmest part of each frame.
+- Next targets (from sections 2 and 3): a gilded frame at the stage end, and the chandeliers in a
+  row along the long axis.
 
 ## 5. Sources
 

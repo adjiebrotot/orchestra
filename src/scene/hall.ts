@@ -131,13 +131,13 @@ export const HALL = {
 /** The colors of the hall, as sRGB (design 4.5, scene colors). */
 export const HALL_COLORS = {
   /** The warm wood of the wainscot at the foot of the walls. */
-  wood: '#7a4e2c',
-  /** The cream plaster of the walls, the pilasters, and the ceiling. */
-  plaster: '#c4b08a',
+  wood: '#86593a',
+  /** The ivory plaster of the walls, the pilasters, and the ceiling. */
+  plaster: '#e2d3ad',
   /** The light wood of the panelled wall behind the stage. */
-  shell: '#b98550',
+  shell: '#cfb487',
   /** The gilded edge of a rail, the frames of the panels, and the pipes. */
-  gold: '#b08a52',
+  gold: '#c99a4a',
   /** The cloth of the seats. */
   fabric: '#7a2228',
   underside: '#120d0a',
@@ -151,12 +151,16 @@ export const HALL_COLORS = {
  * the walls as a part of the light at the floor.
  */
 export const HALL_LIGHT = {
-  ambient: 0.22,
+  ambient: 0.3,
   glow: 2.2,
   glowReach: 0.7,
-  top: 0.35,
-  /** The warm color of the light of the stage and of the lamps, and the cool color of the room above. */
-  warm: [1, 0.66, 0.4],
+  top: 0.55,
+  /**
+   * The warm white color of the light of the stage and of the lamps, and the cool color of the room
+   * above. A white light with a little amber keeps the plaster ivory. The first amber light made
+   * it tan.
+   */
+  warm: [1, 0.8, 0.56],
   cool: [0.34, 0.44, 0.62],
   /** The color and the strength of the pool of light around a lamp. */
   pool: [1.5, 0.85, 0.4],
