@@ -65,11 +65,11 @@ export interface StageBody {
  * The smallest distance from a close camera to each point of an animal body in its frame, in
  * meters (design 5.6). The low-poly animals show their facets and the seams of their meshes from
  * near. The floor holds for each animal in the frame: the subject, a neighbor, and a blurred head
- * or body of a dirty frame. It is 1.25 times the distance of the nearest animal of the side views
- * of the demos at their 5th percentile (0.95 m), the closest kind of shot in
- * `pnpm shot-trace --rules`.
+ * or body of a dirty frame. At the floor, the head of a seated player fills less than half of the
+ * height of a solo frame. A floor of 1.2 m gave solo and section frames in which a head filled
+ * 0.7 of the frame height.
  */
-export const ANIMAL_FLOOR = 1.2;
+export const ANIMAL_FLOOR = 2.2;
 
 /**
  * The foreground rule of a close shot (design 5.6). Close shots showed large heads of other players

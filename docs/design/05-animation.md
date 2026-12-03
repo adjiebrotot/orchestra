@@ -2075,10 +2075,10 @@ nearer than `ANIMAL_FLOOR` at a sample of the move (`NEAR_SAMPLES`). The rule ho
 animal in the frame: the subject, a neighbor, and a blurred head or body of a dirty frame. A
 blend keeps the floor at the same samples of its own path, because its camera moves between the
 moves of two shots. A blend that cannot keep it becomes a hard cut. The
-low-poly animals show their facets and the seams of their meshes from near. The floor is 1.25
-times the 5th percentile of the distance of the nearest animal of the side views, the closest
-kind of shot of `pnpm shot-trace --rules`. The body is the mesh of the animal in the bind pose,
-with no instrument.
+low-poly animals show their facets and the seams of their meshes from near. At the floor, the
+head of a seated player fills less than half of the height of a solo frame, so no close shot
+becomes a close-up of a face. The body is the mesh of the animal in the bind pose, with no
+instrument.
 
 **Transitions, beam, and light.** A hard cut is the default. A blend is a short camera move in a
 slow or quiet window between two close shots (`BLEND_RULES`, `isCloseShot`), because a true

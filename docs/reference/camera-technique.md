@@ -192,9 +192,10 @@ The app follows these facts:
   body of another animal, in front of the focus or near behind it, covers at most
   `FOREGROUND.bodyShare` of the frame, also in a dirty frame, so that the eye goes to the subject.
 - **The distance to the animals (section 3).** Each animal in the frame of a close shot, also a
-  head of a dirty frame, stays at least `ANIMAL_FLOOR` from the camera, because the low-poly
-  animals show their facets and the seams of their meshes from near. A blend between two close
-  shots keeps the floor too, or it becomes a hard cut.
+  head of a dirty frame, stays at least `ANIMAL_FLOOR` (2.2 m) from the camera, because the
+  low-poly animals show their facets and the seams of their meshes from near. At that distance, a
+  head fills less than half of the height of a solo frame. A blend between two close shots keeps
+  the floor too, or it becomes a hard cut.
 - **The focus on the eye (section 6).** Each shot names a hero (`Shot.hero`), and the focus goes
   to the eye of the hero nearer to the camera. A head seen from behind takes the middle of the
   head. The focus pull after a cut pulls onto the eye.
