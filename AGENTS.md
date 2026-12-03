@@ -21,7 +21,7 @@ This file holds the rules of each round. The modules in `docs/agents/` hold the 
   each family, with a source for each fact. The concert hall follows the real shoebox halls of
   `docs/reference/hall-reference.md`. A change of the motion, of the shots, or of the hall updates
   the section "Use in the app" of its reference in the same commit.
-- **UI.** `docs/prototype/ui.html` and its screenshots. Design 2.8 gives the tokens and the exact
+- **UI.** `docs/prototype/ui.html`. Design 2.8 gives the tokens and the exact
   message texts. `docs/prototype/library.html` shows the screens of design 10 and 11.
 - **Assets.** The `README.md` files of `demos/` and of each folder of `assets/` give the sources,
   the licenses, and the checksums.

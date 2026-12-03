@@ -336,9 +336,8 @@ and the server then stores the data of the account. 10.9 lists that data and the
 
 ## 2.8 UI spec
 
-The prototype [`prototype/ui.html`](../prototype/ui.html) and its screenshots show the tokens
-and the layout, and `reference/mockup.png` is the target of the look. The CSS of the app is in
-`ui/ui.css`.
+The prototype [`prototype/ui.html`](../prototype/ui.html) shows the tokens and the layout, and
+`reference/mockup.png` is the target of the look. The CSS of the app is in `ui/ui.css`.
 
 **Tokens**
 
