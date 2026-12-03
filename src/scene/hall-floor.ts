@@ -1,10 +1,11 @@
-import { CircleGeometry, Color, Mesh, ShaderMaterial, Vector3 } from 'three';
+import { Color, Mesh, PlaneGeometry, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 
 import { rimLightPlace } from '../models/beam.ts';
-import { STAGE_THICKNESS } from '../models/stage.ts';
 import { HASH_GLSL } from './hash-glsl.ts';
 import { RIM_LIGHT } from './lights.ts';
 import type { HALL_FLOOR } from './hall.ts';
+import { roomCenter } from './hall-room.ts';
+import type { HallRoom } from './hall-room.ts';
 
 const FLOOR_VERTEX = /* glsl */ `
 varying vec2 vFloor;
@@ -24,10 +25,10 @@ uniform vec3 uGlossLight;
 uniform vec3 uGlossColor;
 uniform float uShine;
 uniform float uFloorY;
-uniform vec3 uWall;
+uniform vec4 uRoom;
+uniform vec2 uBay;
 uniform vec3 uRows;
 uniform float uUnit;
-uniform float uBays;
 uniform vec3 uWarm;
 varying vec2 vFloor;
 
@@ -44,17 +45,20 @@ void main() {
   vec3 pos = vec3(vFloor.x, uFloorY, vFloor.y);
   vec3 view = normalize(cameraPosition - pos);
   vec3 ray = vec3(-view.x, view.y, -view.z);
-  vec2 origin = pos.xz - uWall.xy;
-  float a = dot(ray.xz, ray.xz);
-  float b = dot(origin, ray.xz);
-  float k = dot(origin, origin) - uWall.z * uWall.z;
-  float root = b * b - a * k;
-  if (a > 1e-6 && root > 0.0) {
-    float t = (-b + sqrt(root)) / a;
-    vec2 hit = origin + ray.xz * t;
+  vec2 origin = pos.xz - uRoom.xy;
+  vec2 dir = ray.xz;
+  if (dot(dir, dir) > 1e-6) {
+    // The ray hits a wall of the room: the nearer of the side wall and the wall at an end.
+    vec2 safe = max(abs(dir), vec2(1e-5)) * vec2(dir.x < 0.0 ? -1.0 : 1.0, dir.y < 0.0 ? -1.0 : 1.0);
+    vec2 reach = (sign(safe) * uRoom.zw - origin) / safe;
+    bool side = reach.x < reach.y;
+    float t = min(reach.x, reach.y);
+    vec2 hit = origin + dir * t;
     float height = ray.y * t;
-    float cell = fract(atan(hit.x, hit.y) / 6.2831853 * uBays) - 0.5;
-    float dx = cell * 6.2831853 * uWall.z / uBays;
+    // The distance along the wall from the middle of the nearest bay.
+    float arc = side ? uBay.x : uBay.y;
+    float along = side ? hit.y + uRoom.w : hit.x + uRoom.z;
+    float dx = (fract(along / arc) - 0.5) * arc;
     float sigma = 0.035 * uUnit;
     float light = 0.0;
     for (int i = 0; i < 3; i++) {
@@ -75,33 +79,29 @@ void main() {
 }
 `;
 
-/** The plan of the ring wall that the floor reflects, with the lamp rows that shine in it. */
-interface FloorWall {
-  /** The x and z of the ring center, and the ring radius, in meters. */
-  readonly ring: readonly [number, number, number];
-  /** The number of bays of the ring. */
-  readonly bays: number;
-  /** The heights of the three rows of lamps, in meters. */
-  readonly rows: readonly [number, number, number];
-  /** The hall unit, in meters. */
-  readonly unit: number;
-  /** The warm light of the lamp pools, in linear values. */
-  readonly warm: readonly [number, number, number];
-}
-
 /**
  * Creates the floor of the hall (design 4.5, hall): a mesh with the shader of the baked stage
  * spill, the boards, the gloss of the rim light, and the streaks of the lamps in the polish.
  *
  * @param stageSide The stage side `S`, in meters.
  * @param values The colors and the gloss of the floor ({@link HALL_FLOOR}).
- * @param wall The wall that the floor reflects.
- * @returns The mesh, with its center at the center of the wall.
+ * @param room The plan of the room, which the floor fills and reflects.
+ * @param rows The heights of the three rows of lamps, in meters.
+ * @param warm The warm light of the lamp pools, in linear values.
+ * @returns The mesh, with its center at the middle of the room.
  */
-export function createFloor(stageSide: number, values: typeof HALL_FLOOR, wall: FloorWall): Mesh {
-  const [ringX, ringZ, radius] = wall.ring;
+export function createFloor(
+  stageSide: number,
+  values: typeof HALL_FLOOR,
+  room: HallRoom,
+  rows: readonly [number, number, number],
+  warm: readonly [number, number, number],
+): Mesh {
+  const [centerX, centerZ] = roomCenter(room);
+  const halfX = (room.x1 - room.x0) / 2;
+  const halfZ = (room.z1 - room.z0) / 2;
   const floor = new Mesh(
-    new CircleGeometry(radius, wall.bays),
+    new PlaneGeometry(2 * halfX, 2 * halfZ),
     new ShaderMaterial({
       vertexShader: FLOOR_VERTEX,
       fragmentShader: FLOOR_FRAGMENT,
@@ -115,16 +115,16 @@ export function createFloor(stageSide: number, values: typeof HALL_FLOOR, wall: 
           value: new Color(RIM_LIGHT.color).multiplyScalar(values.gloss),
         },
         uShine: { value: values.shine },
-        uFloorY: { value: -STAGE_THICKNESS },
-        uWall: { value: new Vector3(ringX, ringZ, radius) },
-        uRows: { value: new Vector3(...wall.rows) },
-        uUnit: { value: wall.unit },
-        uBays: { value: wall.bays },
-        uWarm: { value: new Vector3(...wall.warm) },
+        uFloorY: { value: room.floorY },
+        uRoom: { value: new Vector4(centerX, centerZ, halfX, halfZ) },
+        uBay: { value: new Vector2(...room.bayWidth) },
+        uRows: { value: new Vector3(...rows) },
+        uUnit: { value: room.unit },
+        uWarm: { value: new Vector3(...warm) },
       },
     }),
   );
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, -STAGE_THICKNESS, ringZ);
+  floor.position.set(centerX, room.floorY, centerZ);
   return floor;
 }

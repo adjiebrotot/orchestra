@@ -7,6 +7,7 @@ import {
   ShaderMaterial,
   Vector2,
   Vector3,
+  Vector4,
 } from 'three';
 import type { DataTexture } from 'three';
 
@@ -17,41 +18,49 @@ import { STAGE_THICKNESS } from '../models/stage.ts';
 import { createFloor } from './hall-floor.ts';
 import { addLamp, createGlows, lampMaterial } from './hall-lamps.ts';
 import type { HallLamp } from './hall-lamps.ts';
-import { TriangleList, addQuad } from './hall-mesh.ts';
-import { ORGAN, addOrgan } from './hall-organ.ts';
-import { createShafts, planShafts } from './hall-shafts.ts';
+import { TriangleList } from './hall-mesh.ts';
 import type { HallMesh } from './hall-mesh.ts';
+import { ORGAN } from './hall-organ.ts';
+import { addWalls, oddBays, roomCenter } from './hall-room.ts';
+import type { HallPalette, HallRoom } from './hall-room.ts';
+import { createShafts, planShafts } from './hall-shafts.ts';
 import { HALL_KIND, SHELL_FRAGMENT, SHELL_VERTEX } from './hall-shader.ts';
 import { SEE_KEY, SeeThrough, seeParts } from './see-through.ts';
 
 /**
  * The concert hall around the stage (design 4.5, hall). The values are parts of the hall unit
- * `h`, the stage side with a minimum (see {@link hallUnit}). The hall is a ring of walls with
- * terraces of seats at its foot, two balcony tiers, and rows of small warm lamps, as in
- * `scene.png`. All its faces point into the hall, so a camera outside the ring sees through the
- * near side to the far side.
+ * `h`, the stage side with a minimum (see {@link hallUnit}). The hall is a shoebox hall, as the
+ * Golden Hall of Vienna or Boston Symphony Hall: a tall room with straight walls, the stage at
+ * one end, and the audience in front of it. All its faces point into the hall, so a camera
+ * outside the room sees through the near wall to the inside.
  */
 export const HALL = {
   /** The smallest hall unit, in meters, so that a small stage still stands in a large hall. */
   minUnit: 9,
-  /** The radius of the wall ring. */
-  wallRadius: 1.45,
+  /** The distance from the stage axis to a side wall. */
+  halfWidth: 0.9,
+  /** The length of the room, from the wall behind the stage to the wall at the audience end. */
+  length: 3.5,
   /**
-   * The center of the ring is this far in front of the stage center (+z), so that the back wall
-   * stands closer behind the stage than the side walls.
+   * The middle of the room is this far in front of the stage center (+z). With the length, it puts
+   * the wall behind the stage 1.1 units behind the stage center: about 6 m behind the back edge of
+   * the stage, where the choir and the organ stand. The wall at the audience end stands behind
+   * the default camera, which is at about 1.9 stage sides.
    */
-  centerZ: 0.25,
+  centerZ: 0.65,
   /** The height of the walls above the floor. */
   wallHeight: 1.5,
-  /** The number of flat faces of the ring. One face is one bay of the wall. */
-  segments: 36,
+  /** The wanted width of a bay of a wall: a pilaster and a panel. */
+  bay: 0.22,
   /**
-   * The terraces at the foot of the wall: the number of rows, the radius of the first riser, the
-   * rise of a row, the height of a seat back, and the place of the seat back on its tread, as a
-   * part of the tread depth. The default view sees the wall behind the stage only up to about
-   * 2.5 m above the floor, so the terraces fill the view behind the orchestra with rows of seats.
+   * The number of see-through bays of the floor plan ({@link hallBay}). The plan has
+   * {@link HALL}.bayColumns columns across the room, and the rest of the bays along it.
    */
-  terrace: { rows: 6, inner: 0.97, rise: 0.045, seat: 0.085, setback: 0.3 },
+  segments: 36,
+  /** The number of columns of the bays across the room. */
+  bayColumns: 3,
+  /** The height of the dark wainscot at the foot of the wall. */
+  wainscot: 0.1,
   /** The balcony tiers: the height of the balcony floor, and its depth from the wall. */
   tiers: [
     { height: 0.42, depth: 0.12 },
@@ -64,15 +73,15 @@ export const HALL = {
   /** The size of a lamp, in meters. */
   lampSize: 0.14,
   /**
-   * The lamps on the wall above the last row of seats: their height above the top tread, in hall
-   * units, their size, in meters, and the part of the back that has no lamp, as an angle seen from
-   * the ring center. The wall behind the stage is 6 m from the back of the stage, so a lamp there
-   * floated above the orchestra in the default view before the terraces gave it a place.
+   * The lamps on the wall under the first balcony: their height above the floor, in hall units,
+   * their size, in meters, and the half width of the part of the wall behind the stage that has no
+   * lamp, in hall units. The default view sees the wall behind the stage above the orchestra, so
+   * a lamp there floated above the players near the title of the first screen.
    */
   wallLamps: {
-    height: 0.03,
+    height: 0.28,
     size: 0.12,
-    backGap: (60 * Math.PI) / 180,
+    backGap: 0.55,
   },
   /**
    * The radius of the soft glow around a lamp, in meters: on a rail and on the wall. The glow is a
@@ -82,8 +91,8 @@ export const HALL = {
   glow: { rail: 0.45, wall: 0.7 },
   /**
    * The size of a cell of the solid parts of a bay for the see-through test, in meters. A bay
-   * becomes see-through only where a seat row, a tread, a balcony, or an organ pipe of the bay
-   * hides a player ({@link SeeThrough}).
+   * becomes see-through only where a seat row, a balcony, or an organ pipe of the bay hides a
+   * player ({@link SeeThrough}).
    */
   seeCell: 0.5,
   /**
@@ -128,7 +137,7 @@ export const HALL_LIGHT = {
 
 /** The hall: the shell, and the lamps. */
 interface HallData {
-  /** The walls, the terraces, and the balconies. */
+  /** The walls, the seats, and the balconies. */
   readonly shell: HallMesh;
   /** The small bright bodies of the lamps. */
   readonly lamps: HallMesh;
@@ -148,189 +157,101 @@ export function hallUnit(stageSide: number): number {
   return Math.max(stageSide, HALL.minUnit);
 }
 
-/** The heights of the lamp rows, in meters: the two rails and the wall above the terraces. */
-function lampRows(unit: number): [number, number, number] {
+/**
+ * Gives the plan of the room for a stage (design 4.5, hall).
+ *
+ * @param stageSide The stage side `S`, in meters.
+ * @returns The plan, in meters, in the axes of the stage.
+ */
+export function hallRoom(stageSide: number): HallRoom {
+  const unit = hallUnit(stageSide);
   const floorY = -STAGE_THICKNESS;
-  const [low, high] = HALL.tiers;
-  const rail = (tier: { readonly height: number } | undefined): number =>
-    floorY + ((tier?.height ?? 0) + HALL.railHeight) * unit + HALL.lampSize;
-  const top = floorY + HALL.terrace.rows * HALL.terrace.rise * unit + HALL.wallLamps.height * unit;
-  return [top, rail(low), rail(high)];
+  const halfX = HALL.halfWidth * unit;
+  const halfZ = (HALL.length * unit) / 2;
+  const centerZ = HALL.centerZ * unit;
+  const bay = HALL.bay * unit;
+  return {
+    unit,
+    floorY,
+    top: floorY + HALL.wallHeight * unit,
+    x0: -halfX,
+    x1: halfX,
+    z0: centerZ - halfZ,
+    z1: centerZ + halfZ,
+    stageHalf: stageSide / 2,
+    tiers: HALL.tiers.map((tier) => ({
+      floor: floorY + tier.height * unit,
+      rail: floorY + (tier.height + HALL.railHeight) * unit,
+      depth: tier.depth * unit,
+    })),
+    bayWidth: [(2 * halfZ) / oddBays(2 * halfZ, bay), (2 * halfX) / oddBays(2 * halfX, bay)],
+  };
 }
 
 /**
- * Builds the hall around a stage (design 4.5, hall): the wall ring, the terraces of seats at its
- * foot, two balcony tiers with a rail and a gilded edge, the lamps on the rails, and a row of lamps
- * on the wall above the terraces. The floor is a separate mesh.
+ * Gives the plan of the room on the floor for the shaders: the x and the z of its middle, and its
+ * half width and half length.
+ *
+ * @param room The plan.
+ * @returns The four values.
+ */
+function roomPlan(room: HallRoom): [number, number, number, number] {
+  const [x, z] = roomCenter(room);
+  return [x, z, (room.x1 - room.x0) / 2, (room.z1 - room.z0) / 2];
+}
+
+/** The heights of the lamp rows, in meters: the wall, and the two rails. */
+function lampRows(room: HallRoom): [number, number, number] {
+  const [low, high] = room.tiers;
+  return [
+    room.floorY + HALL.wallLamps.height * room.unit,
+    (low?.rail ?? 0) + HALL.lampSize,
+    (high?.rail ?? 0) + HALL.lampSize,
+  ];
+}
+
+/**
+ * Builds the hall around a stage (design 4.5, hall): the four walls and the lamps on them. The
+ * floor is a separate mesh.
  *
  * @param stageSide The stage side `S`, in meters.
  * @returns The shell and the lamps.
  */
 export function buildHall(stageSide: number): HallData {
-  const unit = hallUnit(stageSide);
+  const room = hallRoom(stageSide);
   const shell = new TriangleList();
-  const floorY = -STAGE_THICKNESS;
-  const centerZ = HALL.centerZ * unit;
-  const segments = HALL.segments;
-  const ring = (radius: number, i: number, y: number): Vec3 => {
-    const angle = (i / segments) * Math.PI * 2;
-    return [radius * Math.sin(angle), y, centerZ + radius * Math.cos(angle)];
+  const palette: HallPalette = {
+    wood: srgb(HALL_COLORS.wood),
+    gold: srgb(HALL_COLORS.gold),
+    fabric: srgb(HALL_COLORS.fabric),
+    dark: srgb(HALL_COLORS.underside),
   };
-  const wallRadius = HALL.wallRadius * unit;
-  const top = floorY + HALL.wallHeight * unit;
-  const wood = srgb(HALL_COLORS.wood);
-  const gold = srgb(HALL_COLORS.gold);
-  const fabric = srgb(HALL_COLORS.fabric);
-  const dark = srgb(HALL_COLORS.underside);
-  const kind = HALL_KIND;
-  for (let i = 0; i < segments; i++) {
-    // The face points to the ring center: counterclockwise seen from inside.
-    addQuad(
-      shell,
-      [
-        ring(wallRadius, i + 1, floorY),
-        ring(wallRadius, i, floorY),
-        ring(wallRadius, i, top),
-        ring(wallRadius, i + 1, top),
-      ],
-      wood,
-      kind.wall,
-    );
-  }
-
-  // The terraces: a riser, a tread, and a row of seat backs for each row.
-  const terrace = HALL.terrace;
-  const inner0 = terrace.inner * unit;
-  const depth = (wallRadius - inner0) / terrace.rows;
-  for (let k = 0; k < terrace.rows; k++) {
-    const r0 = inner0 + k * depth;
-    const r1 = r0 + depth;
-    const y0 = floorY + k * terrace.rise * unit;
-    const y1 = y0 + terrace.rise * unit;
-    const rs = r0 + terrace.setback * depth;
-    for (let i = 0; i < segments; i++) {
-      addQuad(
-        shell,
-        [ring(r0, i + 1, y0), ring(r0, i, y0), ring(r0, i, y1), ring(r0, i + 1, y1)],
-        wood,
-        kind.riser,
-      );
-      addQuad(
-        shell,
-        [ring(r0, i, y1), ring(r1, i, y1), ring(r1, i + 1, y1), ring(r0, i + 1, y1)],
-        fabric,
-        kind.tread,
-      );
-      const seatTop = y1 + terrace.seat * unit;
-      addQuad(
-        shell,
-        [ring(rs, i + 1, y1), ring(rs, i, y1), ring(rs, i, seatTop), ring(rs, i + 1, seatTop)],
-        fabric,
-        kind.seat,
-      );
-    }
-  }
+  addWalls(shell, room, palette);
 
   const lamps = new TriangleList();
   const lampList: HallLamp[] = [];
   const lampColor: Rgb = [...HALL_COLORS.lamp];
-  const rows = lampRows(unit);
-  for (const tier of HALL.tiers) {
-    const y = floorY + tier.height * unit;
-    const railTop = y + HALL.railHeight * unit;
-    const inner = wallRadius - tier.depth * unit;
-    for (let i = 0; i < segments; i++) {
-      // The balcony floor, seen from above.
-      addQuad(
-        shell,
-        [
-          ring(inner, i, railTop),
-          ring(wallRadius, i, railTop),
-          ring(wallRadius, i + 1, railTop),
-          ring(inner, i + 1, railTop),
-        ],
-        wood,
-        kind.balconyFloor,
-      );
-      // The underside, seen from below.
-      addQuad(
-        shell,
-        [
-          ring(inner, i, y),
-          ring(inner, i + 1, y),
-          ring(wallRadius, i + 1, y),
-          ring(wallRadius, i, y),
-        ],
-        dark,
-        kind.underside,
-      );
-      // The rail front, which points to the ring center, and the gilded edge on its top.
-      const trimY = railTop - 0.2 * (railTop - y);
-      addQuad(
-        shell,
-        [
-          ring(inner, i + 1, y),
-          ring(inner, i, y),
-          ring(inner, i, trimY),
-          ring(inner, i + 1, trimY),
-        ],
-        wood,
-        kind.rail,
-      );
-      addQuad(
-        shell,
-        [
-          ring(inner, i + 1, trimY),
-          ring(inner, i, trimY),
-          ring(inner, i, railTop),
-          ring(inner, i + 1, railTop),
-        ],
-        gold,
-        kind.trim,
-      );
-    }
-    for (let j = 0; j < segments; j++) {
-      const angle = ((j + 0.5) / segments) * Math.PI * 2;
-      // The lamp stands a little in front of the rail, at its gilded edge.
-      const radius = inner - HALL.lampSize;
-      const center: Vec3 = [
-        radius * Math.sin(angle),
-        railTop + HALL.lampSize,
-        centerZ + radius * Math.cos(angle),
-      ];
-      lampList.push({ center, glow: HALL.glow.rail });
-      addLamp(lamps, center, HALL.lampSize / 2, lampColor);
-    }
-  }
-
-  const organ = addOrgan(
-    shell,
-    unit,
-    (radius, angle, y) => [radius * Math.sin(angle), y, centerZ + radius * Math.cos(angle)],
-    wallRadius,
-    floorY,
-    { wood, gold },
-  );
-  for (const center of organ.centers) {
-    lampList.push({ center, glow: HALL.glow.rail });
-    addLamp(lamps, center, HALL.lampSize / 2, lampColor);
-  }
-
+  const rows = lampRows(room);
+  const [bayZ, bayX] = room.bayWidth;
   const low = HALL.wallLamps;
-  const lowRadius = wallRadius - low.size;
-  for (let j = 0; j < segments; j++) {
-    const angle = ((j + 0.5) / segments) * Math.PI * 2;
-    // The angle π points to the back of the hall, behind the stage.
-    if (Math.abs(angle - Math.PI) < low.backGap) {
-      continue;
-    }
-    const center: Vec3 = [
-      lowRadius * Math.sin(angle),
-      rows[0],
-      centerZ + lowRadius * Math.cos(angle),
-    ];
+  const inset = low.size;
+  const sconce = (x: number, z: number): void => {
+    const center: Vec3 = [x, rows[0], z];
     lampList.push({ center, glow: HALL.glow.wall });
     addLamp(lamps, center, low.size / 2, lampColor);
+  };
+  for (let k = 0; k * bayZ < room.z1 - room.z0 - 1e-6; k++) {
+    const z = room.z0 + (k + 0.5) * bayZ;
+    sconce(room.x0 + inset, z);
+    sconce(room.x1 - inset, z);
+  }
+  for (let k = 0; k * bayX < room.x1 - room.x0 - 1e-6; k++) {
+    const x = room.x0 + (k + 0.5) * bayX;
+    sconce(x, room.z1 - inset);
+    // The wall behind the stage has no lamp above the orchestra.
+    if (Math.abs(x) >= low.backGap * room.unit) {
+      sconce(x, room.z0 + inset);
+    }
   }
   return { shell: shell.build(), lamps: lamps.build(), lampList, rows };
 }
@@ -363,68 +284,70 @@ export const HALL_FLOOR = {
 export const GLOW_LIGHT: Rgb = [0.45, 0.2, 0.075];
 
 /**
- * Gives the bay of the hall that holds a point on the floor.
+ * Gives the bay of the hall that holds a point on the floor. The bays are the cells of a grid
+ * over the floor plan: {@link HALL}.bayColumns columns across the room, and bands along it. A
+ * bay is one see-through object ({@link SeeThrough}).
  *
  * @param unit The hall unit.
  * @param x The x of the point.
  * @param z The z of the point.
- * @returns The index of the bay, from 0 to {@link HALL}.segments - 1. The bays count from +z toward
- *   +x, as `ring()` of {@link buildHall}.
+ * @returns The index of the bay, from 0 to {@link HALL}.segments - 1. The bays count from the
+ *   wall behind the stage toward +z, and in each band from the left wall toward +x.
  */
 export function hallBay(unit: number, x: number, z: number): number {
-  const turn = Math.atan2(x, z - HALL.centerZ * unit) / (Math.PI * 2);
-  const bay = Math.floor((turn < 0 ? turn + 1 : turn) * HALL.segments);
-  return Math.min(HALL.segments - 1, Math.max(0, bay));
+  const columns = HALL.bayColumns;
+  const bands = HALL.segments / columns;
+  const halfX = HALL.halfWidth * unit;
+  const length = HALL.length * unit;
+  const back = HALL.centerZ * unit - length / 2;
+  const column = Math.floor(((x + halfX) / (2 * halfX)) * columns);
+  const band = Math.floor(((z - back) / length) * bands);
+  return (
+    Math.min(bands - 1, Math.max(0, band)) * columns + Math.min(columns - 1, Math.max(0, column))
+  );
 }
 
 /**
  * Creates the material of the shell: the panels, the seats, and the light of each pixel
  * ({@link SHELL_FRAGMENT}), with the opacity of the bay.
  *
- * @param unit The hall unit.
+ * @param room The plan.
  * @param rows The heights of the three rows of lamps.
  * @param uSee The uniform of the opacities of the bays.
  * @returns The material. It takes no light of the scene.
  */
 function shellMaterial(
-  unit: number,
+  room: HallRoom,
   rows: readonly [number, number, number],
   uSee: { value: DataTexture },
 ): ShaderMaterial {
   const light = HALL_LIGHT;
-  const floorY = -STAGE_THICKNESS;
-  const rail = (tier: number): number => floorY + (HALL.tiers[tier]?.height ?? 0) * unit;
-  const railTop = (tier: number): number => rail(tier) + HALL.railHeight * unit;
-  const terraceTop = floorY + HALL.terrace.rows * HALL.terrace.rise * unit;
-  const [upperRail, upperFloor] = [railTop(0), rail(1)];
+  const { unit, floorY } = room;
+  const [low, high] = room.tiers;
   const material = new ShaderMaterial({
     vertexShader: SHELL_VERTEX,
     fragmentShader: SHELL_FRAGMENT,
     vertexColors: true,
     uniforms: {
       uSee,
-      uCenter: { value: new Vector2(0, HALL.centerZ * unit) },
-      uWallRadius: { value: HALL.wallRadius * unit * Math.cos(Math.PI / HALL.segments) },
-      uRing: { value: new Vector2(0, HALL.centerZ * unit) },
+      uRoom: { value: new Vector4(...roomPlan(room)) },
+      uBay: { value: new Vector2(...room.bayWidth) },
       uUnit: { value: unit },
       uFloorY: { value: floorY },
-      uBays: { value: HALL.segments },
       uWallHeight: { value: HALL.wallHeight },
       uGlow: { value: new Vector3(light.glow, light.glowReach, light.ambient) },
       uTop: { value: light.top },
       uRows: { value: new Vector3(...rows) },
       uOrgan: {
-        value: new Vector2(-STAGE_THICKNESS + ORGAN.base * unit, (ORGAN.halfSpan * Math.PI) / 180),
+        value: new Vector2(floorY + ORGAN.base * unit, (ORGAN.halfWidth + 0.2) * unit),
       },
-      uWindow: {
-        value: new Vector2(HALL.window.bottom * unit, HALL.window.top * unit),
-      },
+      uWindow: { value: new Vector2(HALL.window.bottom * unit, HALL.window.top * unit) },
       uMoon: { value: new Vector3(...HALL_LIGHT.moon) },
       uSpans: {
         value: [
-          new Vector2(terraceTop - floorY, rail(0) - floorY),
-          new Vector2(upperRail - floorY, upperFloor - floorY),
-          new Vector2(railTop(1) - floorY, HALL.wallHeight * unit),
+          new Vector2(HALL.wainscot * unit, (low?.floor ?? 0) - floorY),
+          new Vector2((low?.rail ?? 0) - floorY, (high?.floor ?? 0) - floorY),
+          new Vector2((high?.rail ?? 0) - floorY, HALL.wallHeight * unit),
         ],
       },
       uWarm: { value: new Vector3(...light.warm) },
@@ -482,15 +405,18 @@ function hallGeometry(mesh: HallMesh, bays: Float32Array): BufferGeometry {
 }
 
 /**
- * Gives the round wall of the hall for the room haze: the x and z of the ring center, the radius
- * of the wall, and the height of its top, in meters.
+ * Gives the box of the room for the room haze: the low corner and the high corner, in meters. The
+ * floor is at the bottom, and the ceiling is at the top.
  *
  * @param stageSide The stage side `S`, in meters.
- * @returns The wall.
+ * @returns The low corner and the high corner.
  */
-export function hallShell(stageSide: number): [number, number, number, number] {
-  const unit = hallUnit(stageSide);
-  return [0, HALL.centerZ * unit, HALL.wallRadius * unit, HALL.wallHeight * unit - STAGE_THICKNESS];
+export function hallShell(stageSide: number): readonly [Vec3, Vec3] {
+  const room = hallRoom(stageSide);
+  return [
+    [room.x0, room.floorY, room.z0],
+    [room.x1, room.top, room.z1],
+  ];
 }
 
 /**
@@ -503,15 +429,21 @@ export function hallShell(stageSide: number): [number, number, number, number] {
  */
 export function createHall(stageSide: number): Group {
   const data = buildHall(stageSide);
-  const unit = hallUnit(stageSide);
+  const room = hallRoom(stageSide);
+  const unit = room.unit;
   const bayOf = (x: number, z: number): number => hallBay(unit, x, z);
-  const baysOf = (mesh: HallMesh): Float32Array =>
-    Float32Array.from({ length: mesh.anchors.length / 2 }, (_, k) =>
-      bayOf(mesh.anchors[k * 2] ?? 0, mesh.anchors[k * 2 + 1] ?? 0),
-    );
-  // A bay hides a player where its terraces, balconies, or organ stand. The wall faces into the
-  // hall, so a camera outside never sees it, and it takes no part.
-  const shellBays = baysOf(data.shell);
+  // A face that stays solid in each view has no bay: the walls and the ceiling.
+  const baysOf = (mesh: HallMesh, solid: boolean): Float32Array =>
+    Float32Array.from({ length: mesh.anchors.length / 2 }, (_, k) => {
+      const kind = mesh.kinds[k] ?? 0;
+      if (solid && (kind === HALL_KIND.wall || kind === HALL_KIND.ceiling)) {
+        return -1;
+      }
+      return bayOf(mesh.anchors[k * 2] ?? 0, mesh.anchors[k * 2 + 1] ?? 0);
+    });
+  // A bay hides a player where its seats, balconies, or organ stand. The walls and the ceiling
+  // face into the hall, so a camera outside never sees them, and they take no part.
+  const shellBays = baysOf(data.shell, true);
   const see = new SeeThrough(
     seeParts(
       data.shell.positions,
@@ -522,35 +454,25 @@ export function createHall(stageSide: number): Group {
     ),
     HALL.seeOpacity,
   );
+  const plan = roomPlan(room);
   const shell = new Mesh(
     hallGeometry(data.shell, shellBays),
-    shellMaterial(unit, data.rows, see.uniform),
+    shellMaterial(room, data.rows, see.uniform),
   );
   const lamps = new Mesh(
-    hallGeometry(data.lamps, baysOf(data.lamps)),
-    lampMaterial([0, HALL.centerZ * unit], see.uniform),
+    hallGeometry(data.lamps, baysOf(data.lamps, false)),
+    lampMaterial(plan, see.uniform),
   );
-  const floor = createFloor(stageSide, HALL_FLOOR, {
-    ring: [0, HALL.centerZ * unit, HALL.wallRadius * unit],
-    bays: HALL.segments,
-    rows: data.rows,
-    unit,
-    warm: HALL_LIGHT.pool,
-  });
-  const centerZ = HALL.centerZ * unit;
+  const floor = createFloor(stageSide, HALL_FLOOR, room, data.rows, HALL_LIGHT.pool);
   const shafts = planShafts(
-    unit,
-    (radius, angle, y) => [radius * Math.sin(angle), y, centerZ + radius * Math.cos(angle)],
-    HALL.wallRadius * unit,
-    -STAGE_THICKNESS + ((HALL.window.bottom + HALL.window.top) / 2) * unit,
-    HALL.segments,
-    (ORGAN.halfSpan * Math.PI) / 180 + 0.2,
+    room,
+    room.floorY + ((HALL.window.bottom + HALL.window.top) / 2) * unit,
   );
   const hall = new Group().add(
     floor,
     shell,
     lamps,
-    createGlows(data.lampList, [0, HALL.centerZ * unit], GLOW_LIGHT, see.uniform, bayOf),
+    createGlows(data.lampList, plan, GLOW_LIGHT, see.uniform, bayOf),
     createShafts(shafts, unit, see.uniform, bayOf),
   );
   hall.userData[SEE_KEY] = see;

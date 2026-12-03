@@ -1,7 +1,8 @@
 /**
  * The shader of the hall shell (design 4.5, hall). The geometry is plain: flat faces with a kind,
- * a height on the face, and a normal. The fragment shader draws the panels, the pilasters, the
- * gilded trim, the seats, and the light of each pixel from the world position, so a small
+ * a height on the face, and a normal. All faces stand on the axes of the room, so the fragment
+ * shader finds the wall and the place along it from the normal and the world position. It draws
+ * the panels, the pilasters, the gilded trim, the seats, and the light of each pixel, so a small
  * triangle count gives a rich surface. The light is analytic: the glow of the stage, a cool
  * ambient from above, and a pool of light around each lamp of a row.
  */
@@ -21,19 +22,42 @@ export const HALL_KIND = {
   riser: 7,
   pipe: 8,
   organCase: 9,
+  seatTop: 10,
+  seatBack: 11,
+  column: 12,
+  ceiling: 13,
 } as const;
 
 /**
- * The vertex shader of the shell, with the opacity of its bay ({@link SEE_VERTEX_HEAD}). The bays
- * between a camera outside the ring and the hall fade out.
+ * The GLSL of the view of a part from outside the room: the opacity of a part, from the place of
+ * the camera. A part belongs to the wall that it is nearest to, in parts of the half width and
+ * the half length of the room. It fades out when the camera is beyond the plane of that wall,
+ * as the culled faces of the wall. The fade runs between `from` and `to` meters of the camera
+ * from the plane, and a negative value is inside the room.
+ */
+export const OUTSIDE_FADE = /* glsl */ `
+uniform vec4 uRoom;
+float outsideFade(vec2 anchor, float from, float to) {
+  vec2 q = anchor - uRoom.xy;
+  bool atSide = abs(q.x) * uRoom.w > abs(q.y) * uRoom.z;
+  float beyond = atSide
+    ? (cameraPosition.x - uRoom.x) * (q.x >= 0.0 ? 1.0 : -1.0) - uRoom.z
+    : (cameraPosition.z - uRoom.y) * (q.y >= 0.0 ? 1.0 : -1.0) - uRoom.w;
+  return 1.0 - smoothstep(from, to, beyond);
+}
+`;
+
+/**
+ * The vertex shader of the shell, with the opacity of its bay ({@link SEE_VERTEX_HEAD}). The parts
+ * near the wall that a camera outside the room has crossed fade out ({@link OUTSIDE_FADE}), and
+ * the ceiling stays, because a camera above it sees through its culled face.
  */
 export const SHELL_VERTEX = /* glsl */ `
 ${SEE_VERTEX_HEAD}
+${OUTSIDE_FADE}
 attribute vec2 anchor;
 attribute float kind;
 attribute float local;
-uniform vec2 uCenter;
-uniform float uWallRadius;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -45,9 +69,9 @@ void main() {
   vLocal = local;
   vNormal = normal;
   ${SEE_VERTEX_BODY}
-  // A camera outside the wall plane of a bay sees the outside of the hall, so the seats and the
-  // balconies of the bay fade out over two meters, as the culled faces of the wall.
-  vSee *= 1.0 - smoothstep(-2.0, 0.0, dot(cameraPosition.xz - uCenter, normalize(anchor - uCenter)) - uWallRadius);
+  if (kind < ${HALL_KIND.ceiling}.0 - 0.5) {
+    vSee *= outsideFade(anchor, -2.0, 0.0);
+  }
   vec4 world = modelMatrix * vec4(position, 1.0);
   vWorld = world.xyz;
   gl_Position = projectionMatrix * viewMatrix * world;
@@ -57,10 +81,10 @@ void main() {
 /** The fragment shader of the shell. */
 export const SHELL_FRAGMENT = /* glsl */ `
 ${SEE_FRAGMENT_HEAD}
-uniform vec2 uRing;
+uniform vec4 uRoom;
+uniform vec2 uBay;
 uniform float uUnit;
 uniform float uFloorY;
-uniform float uBays;
 uniform float uWallHeight;
 uniform vec3 uGlow;
 uniform float uTop;
@@ -111,16 +135,29 @@ float lampPools(float y, float dx) {
   return pool;
 }
 
+// Tells if a face belongs to a side wall, which runs along z. A level face belongs to the wall
+// that it is nearest to, in parts of the half width and the half length of the room.
+bool onSideWall(vec3 p, vec3 n) {
+  if (abs(n.x) > 0.5) {
+    return true;
+  }
+  if (abs(n.z) > 0.5) {
+    return false;
+  }
+  return abs(p.x - uRoom.x) * uRoom.w > abs(p.z - uRoom.y) * uRoom.z;
+}
+
 void main() {
   int kind = int(vKind + 0.5);
   vec3 p = vWorld;
   vec3 n = normalize(vNormal);
-  vec2 rel = p.xz - uRing;
-  float r = length(rel);
-  float theta = atan(rel.x, rel.y);
-  float bay = theta / 6.2831853 * uBays;
+  bool side = onSideWall(p, n);
+  // The place along the wall, from its start: z from the wall behind the stage on a side wall,
+  // and x from the left wall on a wall at an end. A bay is one pilaster and one panel.
+  float arc = side ? uBay.x : uBay.y;
+  float along = side ? p.z - (uRoom.y - uRoom.w) : p.x - (uRoom.x - uRoom.z);
+  float bay = along / arc;
   float cell = fract(bay) - 0.5;
-  float arc = 6.2831853 * r / uBays;
   float dx = cell * arc;
   float a = p.y - uFloorY;
   vec3 albedo = vColor;
@@ -128,12 +165,15 @@ void main() {
   float poolScale = 1.0;
   float relief = 1.0;
 
-  if (kind == 0) {
-    // The wall: pilasters at the bay edges with panels between them.
+  if (kind == ${HALL_KIND.wall}) {
+    // The wall: a dark base, pilasters at the bay edges, and panels between them.
     float e = (0.5 - abs(cell)) * arc;
     float pw = 0.07 * uUnit;
     vec3 wood = uWood;
-    if (e < pw) {
+    if (a < uSpans[0].x) {
+      albedo = wood * 0.55;
+      albedo = mix(albedo, uGold * 0.7, smoothstep(0.012 * uUnit, 0.0, abs(a - uSpans[0].x)));
+    } else if (e < pw) {
       float flute = 0.5 + 0.5 * cos(e / pw * 9.42478);
       albedo = wood * (1.1 + 0.4 * flute);
       float fillet = smoothstep(0.012 * uUnit, 0.0, abs(e - pw));
@@ -157,12 +197,13 @@ void main() {
         }
       }
       // A tall arched window in every second bay, with the cool light of the night outside. The
-      // organ takes the bays behind the stage.
+      // organ takes the middle of the wall behind the stage.
       float wx = abs(cell) * arc;
       float halfW = 0.15 * arc;
       float arch = uWindow.y - halfW;
       bool inside = wx < halfW && a > uWindow.x && (a < arch || wx * wx + (a - arch) * (a - arch) < halfW * halfW);
-      float away = step(uOrgan.y + 0.2, abs(abs(theta) - 3.14159265));
+      bool behindStage = !side && n.z > 0.5;
+      float away = behindStage ? step(uOrgan.y, abs(p.x - uRoom.x)) : 1.0;
       if (inside && away > 0.5 && mod(floor(bay), 2.0) < 0.5) {
         float t = (a - uWindow.x) / (uWindow.y - uWindow.x);
         float bar = max(step(abs(wx), 0.03 * uUnit * 0.4), step(abs(fract((a - uWindow.x) / (0.12 * uUnit)) - 0.5), 0.03));
@@ -171,73 +212,19 @@ void main() {
         relief = 1.0;
       }
     }
-  } else if (kind == 1) {
-    // The front of a balcony: a gilded frame around a recessed panel in each bay.
-    float w = abs(cell) * arc;
-    float panel = sdBox(vec2(w, (vLocal - 0.5) * 0.04 * uUnit), vec2(0.5 * arc - 0.12, 0.012 * uUnit));
-    albedo = mix(uWood * 1.3, uGold * 0.7, smoothstep(0.02, 0.0, panel));
-    float baluster = 0.5 + 0.5 * cos(dx * 34.0);
-    albedo *= 0.75 + 0.35 * baluster;
-  } else if (kind == 2) {
-    albedo = uGold;
-    poolScale = 2.0;
-  } else if (kind == 3) {
-    albedo = uWood * 0.8;
-  } else if (kind == 4) {
-    albedo = vColor;
-    poolScale = 1.5;
-  } else if (kind == 5) {
-    // A row of seats: cushions with rounded tops, an aisle every few seats.
-    float seat = 0.62;
-    float perBlock = 9.0;
-    float block = perBlock * seat + 1.1;
-    float s = theta * r + 3.0;
-    float bs = mod(s, block);
-    float index = floor(s / block) * perBlock + floor(bs / seat);
-    if (bs > perBlock * seat) {
-      // The aisle: dark steps with a small warm step light.
-      float c = bs - perBlock * seat - 0.55;
-      albedo = uWood * (0.35 + 0.15 * step(0.5, fract(vLocal * 3.0)));
-      float dotLight = smoothstep(0.09, 0.03, length(vec2(c, (vLocal - 0.2) * 0.8)));
-      glowAdd = vec3(2.4, 1.3, 0.55) * dotLight;
-    } else {
-      float sx = fract(bs / seat) - 0.5;
-      float sy = vLocal - 0.5;
-      float d = sdBox(vec2(sx * seat, sy * 0.8), vec2(0.5 * seat - 0.05, 0.4 - 0.05)) - 0.04;
-      float body = smoothstep(0.02, -0.01, d);
-      float tone = 0.8 + 0.4 * hash2(vec2(index, floor(vWorld.y * 3.0)));
-      float pleat = 0.9 + 0.1 * cos(sx * 40.0);
-      vec3 fabric = uFabric * tone * pleat;
-      float rim = smoothstep(0.55, 0.9, vLocal);
-      fabric *= 0.6 + 0.9 * rim * rim;
-      albedo = mix(uFabric * 0.08, fabric, body);
+    // The gilded cornice under the ceiling.
+    float cornice = uWallHeight * uUnit - a;
+    if (cornice < 0.05 * uUnit) {
+      float band = smoothstep(0.0, 0.012 * uUnit, cornice) * smoothstep(0.05 * uUnit, 0.038 * uUnit, cornice);
+      albedo = mix(uWood * 0.9, uGold, band);
+      relief = 1.0;
     }
-    poolScale = 0.6;
-  } else if (kind == 6) {
-    albedo = uFabric * 0.25;
-  } else if (kind == 7) {
-    albedo = uWood * 0.7;
-    glowAdd = vec3(1.1, 0.6, 0.25) * 0.5 * smoothstep(0.82, 0.92, vLocal) * smoothstep(1.0, 0.94, vLocal);
-  } else if (kind == 8) {
-    // A pipe: bright metal, a dark mouth, and a facet that catches the light of the stage.
-    vec3 view = normalize(cameraPosition - p);
-    vec3 toStage = normalize(vec3(-p.x, 0.25 * uUnit - p.y, -p.z));
-    float spec = pow(max(dot(n, normalize(view + toStage)), 0.0), 8.0);
-    albedo = uGold * (0.7 + 1.6 * spec);
-    float mouth = smoothstep(0.02, 0.0, abs(vLocal - 0.2) - 0.03);
-    albedo = mix(albedo, uWood * 0.3, mouth);
-    poolScale = 0.0;
   } else {
     albedo = uWood * 0.6;
     poolScale = 0.0;
   }
 
   vec3 light = roomLight(p, n) + uPoolColor * lampPools(p.y, dx) * poolScale;
-  if (kind >= 8) {
-    // The uplights at the foot of the organ.
-    float organ = step(abs(abs(theta) - 3.14159265), uOrgan.y);
-    light += uPoolColor * 1.6 * organ * exp(-max(p.y - uOrgan.x, 0.0) / (0.14 * uUnit));
-  }
   vec3 color = albedo * light * relief + glowAdd;
   gl_FragColor = vec4(color, vSee);
   #include <colorspace_fragment>

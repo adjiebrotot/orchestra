@@ -44,6 +44,9 @@ These rules decide where two sources differ:
 - The source mesh of a species wins over its sheet for the form and the colors.
 - A turnaround sheet wins over an older sheet of the same species. A turnaround sheet has no
   scale, so the size comes from the rules below and from design 4.4.
+- The concert hall is a shoebox hall with straight walls, as a real concert hall. The hall of
+  `scene.png` and `mockup.png` is round, and the shoebox form wins (4.5, Hall and venues). The
+  light, the colors, and the lamps of these images still hold.
 
 ### The animals
 

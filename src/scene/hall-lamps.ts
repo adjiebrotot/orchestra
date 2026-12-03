@@ -4,14 +4,15 @@ import {
   BufferGeometry,
   Points,
   ShaderMaterial,
-  Vector2,
   Vector3,
+  Vector4,
 } from 'three';
 import type { DataTexture } from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { TriangleList } from './hall-mesh.ts';
+import { OUTSIDE_FADE } from './hall-shader.ts';
 import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-through.ts';
 
 /** One lamp of the hall: its center and the radius of its glow, in meters. */
@@ -48,18 +49,16 @@ export function addLamp(list: TriangleList, center: Vec3, radius: number, color:
   }
 }
 
-// A lamp hangs on the inner face of its rail, so a camera outside the ring on the side of the lamp
-// does not see it, as the culled face of the rail. The view fades in over two meters. A see-through
-// lamp also takes the opacity of its bay. The multisample target turns the alpha into a cover of
-// the samples, so a lamp needs no discard, which cost the hidden surface removal of the tile GPUs
-// of Apple.
+// A lamp hangs on its wall, so a camera outside the room beyond the wall of the lamp does not see
+// it, as the culled face of the wall. The view fades in over two meters ({@link OUTSIDE_FADE}). A
+// see-through lamp also takes the opacity of its bay. The multisample target turns the alpha into
+// a cover of the samples, so a lamp needs no discard, which cost the hidden surface removal of the
+// tile GPUs of Apple.
 const LAMP_VIEW = /* glsl */ `
+${OUTSIDE_FADE}
 attribute vec2 anchor;
-uniform vec2 uCenter;
 float lampView() {
-  vec2 radial = anchor - uCenter;
-  float radius = length(radial);
-  return 1.0 - smoothstep(-1.0, 1.0, dot(cameraPosition.xz - uCenter, radial / radius) - radius);
+  return outsideFade(anchor, -1.0, 1.0);
 }
 `;
 
@@ -120,7 +119,8 @@ void main() {
  * no depth, so the depth passes of the beam and of the depth of field hide them as light effects.
  *
  * @param lamps The lamps.
- * @param center The x and z of the ring center, for the view of a lamp.
+ * @param room The plan of the room on the floor, for the view of a lamp: the x and z of its
+ *   middle, and its half width and half length ({@link HallRoom}).
  * @param color The light of the middle of a glow, in linear values.
  * @param uSee The uniform of the opacities of the bays.
  * @param bayOf Gives the bay of a point on the floor: its x and its z.
@@ -128,7 +128,7 @@ void main() {
  */
 export function createGlows(
   lamps: readonly HallLamp[],
-  center: FloorPoint,
+  room: RoomPlan,
   color: Rgb,
   uSee: { value: DataTexture },
   bayOf: (x: number, z: number) => number,
@@ -154,7 +154,7 @@ export function createGlows(
     fragmentShader: GLOW_FRAGMENT,
     uniforms: {
       uSee,
-      uCenter: { value: new Vector2(...center) },
+      uRoom: { value: new Vector4(...room) },
       uPixels: { value: 900 },
       uColor: { value: new Vector3(...color) },
     },
@@ -170,16 +170,17 @@ export function createGlows(
 /**
  * Creates the material of the lamps: the baked colors, with the opacity of the bay.
  *
- * @param center The x and z of the ring center, for the view of a lamp.
+ * @param room The plan of the room on the floor, for the view of a lamp: the x and z of its
+ *   middle, and its half width and half length ({@link HallRoom}).
  * @param uSee The uniform of the opacities of the bays.
  * @returns The material. It takes no light.
  */
-export function lampMaterial(center: FloorPoint, uSee: { value: DataTexture }): ShaderMaterial {
+export function lampMaterial(room: RoomPlan, uSee: { value: DataTexture }): ShaderMaterial {
   const material = new ShaderMaterial({
     vertexShader: LAMP_VERTEX,
     fragmentShader: LAMP_FRAGMENT,
     vertexColors: true,
-    uniforms: { uSee, uCenter: { value: new Vector2(...center) } },
+    uniforms: { uSee, uRoom: { value: new Vector4(...room) } },
   });
   // The depth pass of the post effects keeps this material, so that it also shows the opacity of
   // the bay. The override material of the pass has no such opacity. The color that this material
@@ -190,5 +191,5 @@ export function lampMaterial(center: FloorPoint, uSee: { value: DataTexture }): 
   return material;
 }
 
-/** An x and a z, in meters. */
-type FloorPoint = readonly [number, number];
+/** The x and z of the middle of the room, and its half width and half length, in meters. */
+export type RoomPlan = readonly [number, number, number, number];

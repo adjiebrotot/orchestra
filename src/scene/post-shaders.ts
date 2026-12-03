@@ -287,8 +287,10 @@ uniform vec3 uHazeColor;
 uniform vec4 uHaze;
 // The share of the haze that clears on upward sky rays (0 in the concert hall).
 uniform float uHazeSkyFade;
-// The round wall of the venue (x, z, radius, top height), or a radius of 0 for none.
-uniform vec4 uHazeShell;
+// The box of the room of the venue: its low corner and its high corner. A box with no size is
+// no box.
+uniform vec3 uHazeShellLow;
+uniform vec3 uHazeShellHigh;
 uniform float uPixelsPerBlur;
 ${GRADE_FUNCTION}
 uniform float uVignette;
@@ -312,7 +314,8 @@ varying vec2 vUv;
 // pixel. It starts behind the subject of the camera (uHaze.x, in meters) and grows with the
 // distance (uHaze.y, the density for each meter). Its light grows toward the rim light, by the
 // Henyey-Greenstein phase with g = uHaze.z. The depth pass has no hall, so a pixel of the hall
-// gets the distance to the hall floor (y = uHaze.w) or, above the floor, the far plane.
+// gets the distance to the hall floor (y = uHaze.w) or, above the floor, the far plane. A venue
+// with a box (uHazeShellLow, uHazeShellHigh) gets the distance to the wall of the box.
 vec3 hazed(vec3 color) {
   float depth = texture(uSceneDepth, vUv).x;
   vec4 world = uHazeInverse * vec4(vUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
@@ -322,20 +325,18 @@ vec3 hazed(vec3 color) {
   if (depth >= 0.99999 && direction.y < -1e-4) {
     distance = min(distance, (uHaze.w - uHazeCamera.y) / direction.y);
   }
-  if (depth >= 0.99999 && uHazeShell.z > 0.0) {
-    // The far point of the ray on the round wall, or on its top.
-    vec2 origin = uHazeCamera.xz - uHazeShell.xy;
-    float a = dot(direction.xz, direction.xz);
-    float b = dot(origin, direction.xz);
-    float k = dot(origin, origin) - uHazeShell.z * uHazeShell.z;
-    float root = b * b - a * k;
-    if (a > 1e-6 && root > 0.0) {
-      float wall = (-b + sqrt(root)) / a;
-      if (direction.y > 1e-4) {
-        wall = min(wall, (uHazeShell.w - uHazeCamera.y) / direction.y);
-      }
-      distance = min(distance, wall);
-    }
+  if (depth >= 0.99999 && uHazeShellHigh.x > uHazeShellLow.x) {
+    // The far point of the ray on the box: the nearest of its three far slabs. The camera can be
+    // inside the box or outside it.
+    vec3 safe = max(abs(direction), vec3(1e-5)) * vec3(
+      direction.x < 0.0 ? -1.0 : 1.0,
+      direction.y < 0.0 ? -1.0 : 1.0,
+      direction.z < 0.0 ? -1.0 : 1.0
+    );
+    vec3 lowT = (uHazeShellLow - uHazeCamera) / safe;
+    vec3 highT = (uHazeShellHigh - uHazeCamera) / safe;
+    vec3 exitT = max(lowT, highT);
+    distance = min(distance, min(exitT.x, min(exitT.y, exitT.z)));
   }
   float amount = 1.0 - exp(-uHaze.y * max(distance - uHaze.x, 0.0));
   float skyFade = 1.0 - uHazeSkyFade * smoothstep(0.02, 0.28, direction.y) * step(0.99999, depth);

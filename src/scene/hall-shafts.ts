@@ -11,6 +11,7 @@ import {
 import type { DataTexture } from 'three';
 
 import type { Vec3 } from '../models/tuples.ts';
+import type { HallRoom } from './hall-room.ts';
 import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-through.ts';
 
 /**
@@ -19,7 +20,7 @@ import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-throu
  * adds light and writes no depth.
  */
 const SHAFTS = {
-  /** The shafts start at every second window, from this bay on, and skip the bays near the back. */
+  /** The shafts start at every second window, so every this many bays of a wall. */
   step: 4,
   /** The angle of the shaft below the horizon, in degrees. */
   slope: 42,
@@ -39,37 +40,30 @@ interface ShaftData {
 
 /**
  * Plans the shafts: one from the center of each chosen window, down and toward the middle of the
- * hall.
+ * hall. The side walls and the wall at the audience end have them.
  *
- * @param unit The hall unit.
- * @param ring Gives the point of a circle around the ring center for a radius, an angle in radians
- *   from +z toward +x, and a height.
- * @param wallRadius The radius of the wall.
+ * @param room The plan of the room.
  * @param windowY The height of the middle of the windows.
- * @param segments The number of bays around the hall.
- * @param avoid The angle on each side of the back that has no shaft, in radians.
  * @returns The shafts.
  */
-export function planShafts(
-  unit: number,
-  ring: (radius: number, angle: number, y: number) => Vec3,
-  wallRadius: number,
-  windowY: number,
-  segments: number,
-  avoid: number,
-): ShaftData {
+export function planShafts(room: HallRoom, windowY: number): ShaftData {
   const ends: [Vec3, Vec3][] = [];
   const slope = (SHAFTS.slope * Math.PI) / 180;
-  for (let bay = 0; bay < segments; bay += SHAFTS.step) {
-    const angle = ((bay + 0.5) / segments) * Math.PI * 2;
-    if (Math.abs(angle - Math.PI) < avoid) {
-      continue;
-    }
-    const start = ring(wallRadius - 0.1, angle, windowY);
-    const length = SHAFTS.length * unit;
-    const flat = length * Math.cos(slope);
-    // The shaft goes toward the ring center and down.
-    ends.push([start, ring(wallRadius - 0.1 - flat, angle, windowY - length * Math.sin(slope))]);
+  const length = SHAFTS.length * room.unit;
+  const flat = length * Math.cos(slope);
+  const drop = length * Math.sin(slope);
+  const [bayZ, bayX] = room.bayWidth;
+  const add = (x: number, z: number, toward: readonly [number, number]): void => {
+    const start: Vec3 = [x + toward[0] * 0.1, windowY, z + toward[1] * 0.1];
+    ends.push([start, [start[0] + toward[0] * flat, windowY - drop, start[2] + toward[1] * flat]]);
+  };
+  for (let bay = 0; bay * bayZ < room.z1 - room.z0 - 1e-6; bay += SHAFTS.step) {
+    const z = room.z0 + (bay + 0.5) * bayZ;
+    add(room.x0, z, [1, 0]);
+    add(room.x1, z, [-1, 0]);
+  }
+  for (let bay = 2; bay * bayX < room.x1 - room.x0 - 1e-6; bay += SHAFTS.step) {
+    add(room.x0 + (bay + 0.5) * bayX, room.z1, [0, -1]);
   }
   return { ends };
 }

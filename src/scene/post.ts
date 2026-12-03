@@ -53,6 +53,9 @@ import {
   surfaceUniforms,
 } from './surface.ts';
 
+/** The point at the origin: a box of the room haze that has no size is no box. */
+const ZERO_POINT: Vec3 = [0, 0, 0];
+
 /** The values of the post effects (design 4.5, post effects). */
 export const POST_LOOK = {
   /** The bloom starts at this linear brightness, with a soft knee below it. */
@@ -154,12 +157,12 @@ export interface HazeFrame {
   /** The share of the haze that clears on upward sky rays, from 0 to 1. The default is 0. */
   readonly skyFade?: number;
   /**
-   * The round wall of the venue: the x and z of its center, its radius, and the height of its top,
-   * in meters. A pixel with no depth then gets the distance to the wall in place of the far plane,
-   * so the far wall of the hall has more haze than the near wall. Without it, the far plane
-   * gives all such pixels the full haze.
+   * The box of the room of the venue: its low corner and its high corner, in meters. A pixel with
+   * no depth then gets the distance to the wall of the box in place of the far plane, so the far
+   * wall of the hall has more haze than the near wall. Without it, the far plane gives all such
+   * pixels the full haze.
    */
-  readonly shell?: readonly [number, number, number, number];
+  readonly shell?: readonly [Vec3, Vec3];
 }
 
 /**
@@ -1129,9 +1132,13 @@ export class PostPipeline {
       );
     }
     setUniform(uniforms, 'uHazeSkyFade', haze.skyFade ?? 0);
-    const shell = uniforms['uHazeShell']?.value;
-    if (shell instanceof Vector4) {
-      shell.set(...(haze.shell ?? [0, 0, 0, 0]));
+    const low = uniforms['uHazeShellLow']?.value;
+    const high = uniforms['uHazeShellHigh']?.value;
+    if (low instanceof Vector3 && high instanceof Vector3) {
+      // A box with no size means no shell.
+      const [corner, opposite] = haze.shell ?? [ZERO_POINT, ZERO_POINT];
+      low.set(...corner);
+      high.set(...opposite);
     }
   }
 
@@ -1301,7 +1308,8 @@ function createFinal(tier: QualityTier): ShaderMaterial {
       uHazeColor: { value: new Vector3(...ROOM_HAZE.color) },
       uHaze: { value: new Vector4() },
       uHazeSkyFade: { value: 0 },
-      uHazeShell: { value: new Vector4() },
+      uHazeShellLow: { value: new Vector3() },
+      uHazeShellHigh: { value: new Vector3() },
       ...gradeUniforms(),
       uVignette: { value: look.vignette },
       uAspect: { value: 1 },

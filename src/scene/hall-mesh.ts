@@ -95,3 +95,30 @@ export function addQuad(
   list.add([a, b, c], color, anchor, kind, [0, 0, 1]);
   list.add([a, c, d], color, anchor, kind, [0, 1, 1]);
 }
+
+/**
+ * Adds a quad that shows to one side, whatever the order of its corners. The quad flips when the
+ * normal of its first triangle points away from the wanted side, and the first two corners stay
+ * at the foot.
+ *
+ * @param list The triangles.
+ * @param corners The corners of a rectangle, in the order of {@link addQuad}.
+ * @param color The linear color.
+ * @param kind The kind of the face.
+ * @param facing The direction that the face turns to, such as the vector from the face to the
+ *   inside of the hall.
+ */
+export function addFacing(
+  list: TriangleList,
+  corners: readonly [Vec3, Vec3, Vec3, Vec3],
+  color: Rgb,
+  kind: number,
+  facing: Vec3,
+): void {
+  const [a, b, c, d] = corners;
+  const u: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
+  const v: Vec3 = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+  const n: Vec3 = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const turned = n[0] * facing[0] + n[1] * facing[1] + n[2] * facing[2] >= 0;
+  addQuad(list, turned ? [a, b, c, d] : [b, a, d, c], color, kind);
+}

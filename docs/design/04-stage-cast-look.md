@@ -9,11 +9,11 @@
 - A cinematic stage light. The key light goes from the front of the stage to the back, so the
   shadows fall back. Rim lights behind the stage light the heads and give the visible beam, with
   haze and dust motes (4.5, light and render).
-- A dark concert hall with two balcony tiers and rows of small warm lamps around the stage, as
-  in `scene.png`. The lamps of the balcony rails go all around the hall. The low row of wall
-  lamps has a gap at the back, so that no lamp floats above the orchestra. The lamps bloom, and
-  in a close shot they become soft discs. Settings also offers a Nordic Christmas town at night
-  and a tropical island on a sunny day, in the same low-poly style (4.5, Hall and venues).
+- A dark shoebox concert hall: a tall rectangular room with straight walls, the stage at one end, and
+  rows of small warm lamps along the walls (4.5, Hall and venues). The low row of wall lamps has a
+  gap behind the stage, so that no lamp floats above the orchestra. The lamps bloom, and in a
+  close shot they become soft discs. Settings also offers a Nordic Christmas town at night and a
+  tropical island on a sunny day, in the same low-poly style.
 - A square stage of glossy walnut planks with cut corners, a raised lip, and no steps, as in
   `orchestra-latest.png`. Yellow chairs and black music stands.
 - Post effects make the image of a film: a bloom, a depth of field in the close shots, a warm
@@ -1526,39 +1526,43 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
 **Hall and venues**
 
 The concert hall (`HALL` of `scene/hall.ts`) is the default venue (`DEFAULT_SCENE` of
-`scene/venue.ts`) and scales with the stage side. Terraces of seats rise at the foot of the wall
-(`HALL.terrace`), because the default view sees the wall behind the stage only up to about 2.5 m
-above the floor. Two balcony tiers with gilded rails stand above them, and the rails carry lamps all
-around. An organ of five flats of gilded pipes (`ORGAN` of `scene/hall-organ.ts`) stands on the
-wall behind the stage, above the balconies, with an uplight at the foot of each flat. Tall arched windows with a cool light (`HALL_LIGHT.moon`)
-stand in every second bay above the balconies, and a faint cool shaft (`SHAFTS` of
-`scene/hall-shafts.ts`) falls from every fourth window. They give the warm hall a cold counterpart. The lamps above the terraces skip the back (`HALL.wallLamps.backGap`), because lamps there
-floated above the orchestra and near the title of the first screen (2.8). Each lamp has a soft glow
-disc. A camera outside the ring sees the inside of the hall: the faces of the wall, the rails, and
-the risers point into the hall, so the near side is culled. A lamp hangs on its rail, so it
-fades out when the camera is outside the ring on its side. Each bay (`hallBay()`) is one see-through
-object, made of the seats, the treads, the balconies, and the organ of the bay. The wall takes no
-part. A bay fades out fully (`HALL.seeOpacity`) where its terraces or balconies hide a player,
-because a ghost of the dark seats showed as dark blocks over the reflections of the floor. A bay
-between the camera and the hall also fades out over two meters when the camera is outside its wall
-plane, as the culled faces of the wall, so the near seats never show as dark shapes over the floor.
+`scene/venue.ts`) and scales with the stage side. It is a shoebox hall, as the Golden Hall of
+Vienna or Boston Symphony Hall: a tall rectangular room with straight walls. This form of a real
+hall wins over the round hall that `scene.png` shows (design 1).
 
-The shell has plain flat faces with a kind. Its shader (`scene/hall-shader.ts`) draws the pilasters,
-the panels, the gilded frames, the seats, and the step lights of the aisles from the world position.
-It also calculates the light of each pixel: the glow of the stage, a cool ambient from above
-(`HALL_LIGHT`), and a pool of light around each lamp of the three rows. The floor holds a baked
-light, because lights cost GPU time on large surfaces. It also shows boards, and the soft streaks
-that the lamps, the gilded rails, and the organ make in its polish: its shader finds the point of the
-wall that the reflected view ray hits, with no extra pass.
-
-The depth pass has no hall, so the room haze would give each pixel of the hall the far plane and
-the full haze. The hall passes its round wall (`hallShell()`, `HazeFrame.shell`), and the final pass
-uses the distance to that wall. The far wall then has more haze than the near seats.
+- **Room.** `hallRoom()` gives the plan in meters from the hall unit (`hallUnit()`). The room is
+  `HALL.length` long, `2 * HALL.halfWidth` wide, and `HALL.wallHeight` high. The stage stands at the
+  wall at -z, and the audience side is at +z, toward the default camera. The wall behind the stage
+  is about 6 m behind the back edge of the stage. The wall at the audience end is behind the
+  default camera, so that the default view and the shots in front of the stage stay in the room.
+- **Walls.** Each wall is one quad that turns into the room. The shader (`scene/hall-shader.ts`)
+  draws the dark wainscot, the pilasters, the recessed panels with gilded frames, the tall arched
+  windows with a cool light (`HALL_LIGHT.moon`), and the gilded cornice from the world position.
+  A wall holds an odd number of bays (`HALL.bay`), so that its middle bay stands at its middle. A
+  window stands in every second bay, and a faint cool shaft (`SHAFTS` of `scene/hall-shafts.ts`)
+  falls from every fourth window of a side wall and from the windows of the wall at the audience
+  end. The windows give the warm hall a cold counterpart.
+- **Lamps.** Warm lamps with a soft glow disc (`HALL.glow`) hang on the walls (`HALL.wallLamps`).
+  The wall behind the stage has none in the middle (`HALL.wallLamps.backGap`), because a lamp
+  there floated above the orchestra and near the title of the first screen (2.8).
+- **Floor.** The floor is a plane of the size of the room (`createFloor()` of `scene/hall-floor.ts`).
+  It holds a baked light, because lights cost GPU time on large surfaces. It also shows boards and
+  the soft streaks that the lamps make in its polish: its shader finds the point of the wall that
+  the reflected view ray hits, with no extra pass.
+- **Near faces.** All faces point into the room, so the near wall is culled for a camera outside
+  the room. A lamp, a seat, or a balcony fades out over about two meters when the camera is beyond
+  the wall that it is nearest to (`OUTSIDE_FADE` of `scene/hall-shader.ts`), as the culled faces
+  of the wall.
+- **Room haze.** The depth pass has no hall, so the room haze would give each pixel of the hall
+  the far plane and the full haze. The hall passes the box of its room (`hallShell()`,
+  `HazeFrame.shell`), and the final pass uses the distance to the wall of the box. The far wall
+  then has more haze than the near seats.
 
 **See-through objects.** An object of a venue stays solid until it hides a player from the camera
-(`SeeThrough` of `scene/see-through.ts`). The objects are the bays of the hall, and each palm, plant,
-hut, surfboard, parasol, and lighthouse of the island, and each building, lamp post, and pine of
-the town. Each frame, the CPU tests a few segments from the camera to each player (the feet, the
+(`SeeThrough` of `scene/see-through.ts`). The objects are the bays of the hall (the cells of a grid
+over its floor plan, `hallBay()`), and each palm, plant, hut, surfboard, parasol, and lighthouse of
+the island, and each building, lamp post, and pine of the town. The walls and the ceiling of the
+hall take no part, because a camera outside never sees their inner faces. Each frame, the CPU tests a few segments from the camera to each player (the feet, the
 body, the head, and the two sides of the body) against the solid parts of each object: boxes of
 `HALL.seeCell`, `ISLAND.seeCell`, or `TOWN.seeCell`, from the triangles of the object. An object that
 meets a segment is an object that hides a player. It fades to the opacity `SEE.opacity`, which is
