@@ -37,21 +37,21 @@ export const WIREFRAME_LOOK = {
   /** The dark surface backing behind stage and prop wireframes, in sRGB. */
   propFill: '#171a20',
   /** The wireframe edge color of the animal bodies, in sRGB. */
-  bodyWire: '#96aac4',
+  bodyWire: '#7c92ad',
   /** The wireframe edge color of the instruments, in sRGB. */
-  instrumentWire: '#d8be86',
+  instrumentWire: '#cdb379',
   /** The wireframe edge color of the props and sheets, in sRGB. */
-  propWire: '#5c697a',
+  propWire: '#6a798d',
   /** The wireframe edge color of the stage and podium, in sRGB. */
-  stageWire: '#505e70',
+  stageWire: '#5b6b80',
   /** The translucent wireframe edge color of the venue around the stage, in sRGB. */
   venueWire: '#55647a',
   /** The opacity of the venue wireframe, so orbiting behind a wall or tree keeps the stage clear. */
   venueOpacity: 0.28,
   /** The opacity of the shaded octahedral bone faces. */
-  boneOpacity: 0.84,
+  boneOpacity: 0.86,
   /** The opacity of the crisp bone edge outlines. */
-  boneEdgeOpacity: 0.96,
+  boneEdgeOpacity: 0.98,
   /** The color of the center trunk, head, tail, and root bones, in sRGB. */
   centerBone: '#f0b84a',
   /** The color of the left-side bones, in sRGB. */
@@ -61,11 +61,11 @@ export const WIREFRAME_LOOK = {
   /** The color of the instrument, bow, mallet, baton, and slide bones, in sRGB. */
   instrumentBone: '#4bd989',
   /** The color of the dashed relationship lines between unconnected bones, in sRGB. */
-  linkColor: '#9aa8bd',
+  linkColor: '#dce5f2',
   /** The opacity of the dashed relationship lines. */
-  linkOpacity: 0.55,
+  linkOpacity: 0.85,
   /** The length of one dash cycle of a relationship line, in meters. */
-  dashPeriod: 0.04,
+  dashPeriod: 0.055,
   /** The position of the widest waist of an octahedral bone along its length, from 0 to 1. */
   waistAt: 0.12,
   /** The half-width of an octahedral bone as a share of its length. */
@@ -75,11 +75,11 @@ export const WIREFRAME_LOOK = {
   /** The largest half-width of an octahedral bone, in meters. */
   maxRadius: 0.02,
   /** The radius of a joint sphere as a share of the half-width of its bone. */
-  jointRatio: 0.65,
+  jointRatio: 0.85,
   /** The smallest radius of a joint sphere, in meters. */
-  minJointRadius: 0.004,
+  minJointRadius: 0.005,
   /** The largest radius of a joint sphere, in meters. */
-  maxJointRadius: 0.016,
+  maxJointRadius: 0.018,
 } as const;
 
 /** The color group of one armature bone. */
@@ -653,13 +653,25 @@ const BONE_FILL_FRAGMENT = /* glsl */ `
 varying vec3 vNormalView;
 varying vec3 vColor;
 uniform float uOpacity;
+uniform float uLift;
 void main() {
   vec3 n = normalize(vNormalView);
   float key = max(dot(n, normalize(vec3(0.35, 0.72, 0.60))), 0.0);
   float fill = max(dot(n, normalize(vec3(-0.55, -0.15, 0.50))), 0.0);
   float rim = pow(1.0 - max(dot(n, vec3(0.0, 0.0, 1.0)), 0.0), 2.0) * 0.16;
   float shade = 0.36 + 0.52 * key + 0.16 * fill + rim;
-  gl_FragColor = vec4(vColor * shade, uOpacity);
+  vec3 tint = mix(vColor, vec3(1.0), uLift);
+  gl_FragColor = vec4(tint * shade, uOpacity);
+  #include <colorspace_fragment>
+}
+`;
+
+/** The fragment shader for animated venue meshes (such as flying gulls) in wireframe mode. */
+const VENUE_ANIMATED_WIRE_FRAGMENT = /* glsl */ `
+uniform vec3 uWireColor;
+uniform float uWireOpacity;
+void main() {
+  gl_FragColor = vec4(uWireColor, uWireOpacity);
   #include <colorspace_fragment>
 }
 `;
@@ -768,6 +780,14 @@ function createPlayerWireMaterials(): PlayerWireMaterials {
   return { fill, wire };
 }
 
+/** One vertex-animated venue mesh paired with its translucent wireframe shader material. */
+interface AnimatedVenueMesh {
+  /** The animated venue mesh, such as the circling gulls of the island. */
+  readonly mesh: Mesh;
+  /** The wireframe material that shares the mesh vertex shader and uniforms. */
+  readonly wire: ShaderMaterial;
+}
+
 /** The classified opaque meshes of one layout scene, cached by scene. */
 interface SceneWireMeshes {
   /** The stage and podium meshes. */
@@ -776,8 +796,8 @@ interface SceneWireMeshes {
   readonly props: readonly Mesh[];
   /** The venue meshes that receive the translucent venue wireframe material. */
   readonly venue: readonly Mesh[];
-  /** The venue meshes with custom vertex-animated shaders (such as gulls) toggled in place. */
-  readonly venueNative: readonly Mesh[];
+  /** The vertex-animated venue meshes (such as gulls) with their matching wireframe shaders. */
+  readonly venueAnimated: readonly AnimatedVenueMesh[];
 }
 
 /**
@@ -840,7 +860,7 @@ export class WireframeRenderer {
   readonly #boneFillMaterial = new ShaderMaterial({
     vertexShader: BONE_VERTEX,
     fragmentShader: BONE_FILL_FRAGMENT,
-    uniforms: { uOpacity: { value: WIREFRAME_LOOK.boneOpacity } },
+    uniforms: { uOpacity: { value: WIREFRAME_LOOK.boneOpacity }, uLift: { value: 0 } },
     transparent: true,
     depthTest: true,
     depthWrite: true,
@@ -862,7 +882,7 @@ export class WireframeRenderer {
   readonly #jointMaterial = new ShaderMaterial({
     vertexShader: BONE_VERTEX,
     fragmentShader: BONE_FILL_FRAGMENT,
-    uniforms: { uOpacity: { value: WIREFRAME_LOOK.boneEdgeOpacity } },
+    uniforms: { uOpacity: { value: WIREFRAME_LOOK.boneEdgeOpacity }, uLift: { value: 0.24 } },
     transparent: true,
     depthTest: true,
     depthWrite: true,
@@ -912,6 +932,8 @@ export class WireframeRenderer {
   readonly #playerMaterials = new Map<string, PlayerWireMaterials>();
   /** The classified opaque meshes of each layout scene. */
   readonly #sceneCache = new WeakMap<Scene, SceneWireMeshes>();
+  /** The animated venue wireframe materials created across layouts, for disposal. */
+  readonly #animatedVenueMaterials: ShaderMaterial[] = [];
   /** The cached palette colors for the four bone groups. */
   readonly #groupColors: Readonly<Record<BoneGroup, Color>> = {
     center: new Color(WIREFRAME_LOOK.centerBone),
@@ -982,9 +1004,7 @@ export class WireframeRenderer {
     const savedPropMats = meshes.props.map((mesh) => mesh.material);
     const savedPlayerMats = view.players.map((mesh) => mesh.material);
     const savedVenueMats = meshes.venue.map((mesh) => mesh.material);
-    const savedNativeWire = meshes.venueNative.map((mesh) =>
-      mesh.material instanceof ShaderMaterial ? mesh.material.wireframe : false,
-    );
+    const savedAnimatedMats = meshes.venueAnimated.map((entry) => entry.mesh.material);
 
     this.#updateArmature(view.players);
 
@@ -1052,10 +1072,8 @@ export class WireframeRenderer {
           assignMaterial(mesh, this.#venueWire, own);
         }
       }
-      for (const mesh of meshes.venueNative) {
-        if (mesh.material instanceof ShaderMaterial) {
-          mesh.material.wireframe = true;
-        }
+      for (const entry of meshes.venueAnimated) {
+        entry.mesh.material = entry.wire;
       }
       renderer.autoClear = false;
       renderer.render(view.scene, camera);
@@ -1094,10 +1112,11 @@ export class WireframeRenderer {
           mesh.material = own;
         }
       }
-      for (let i = 0; i < meshes.venueNative.length; i++) {
-        const mesh = meshes.venueNative[i];
-        if (mesh?.material instanceof ShaderMaterial) {
-          mesh.material.wireframe = savedNativeWire[i] ?? false;
+      for (let i = 0; i < meshes.venueAnimated.length; i++) {
+        const entry = meshes.venueAnimated[i];
+        const own = savedAnimatedMats[i];
+        if (entry && own) {
+          entry.mesh.material = own;
         }
       }
       view.hall.visible = savedHallVis;
@@ -1131,6 +1150,10 @@ export class WireframeRenderer {
       pair.wire.dispose();
     }
     this.#playerMaterials.clear();
+    for (const material of this.#animatedVenueMaterials) {
+      material.dispose();
+    }
+    this.#animatedVenueMaterials.length = 0;
     this.#disposeArmatureBuffers();
   }
 
@@ -1149,10 +1172,26 @@ export class WireframeRenderer {
     const effects = new Set<Object3D>(view.effects);
     const allVenue = collectMeshes(view.hall, effects);
     const venue: Mesh[] = [];
-    const venueNative: Mesh[] = [];
+    const venueAnimated: AnimatedVenueMesh[] = [];
     for (const mesh of allVenue) {
-      if (mesh.name === 'gulls') {
-        venueNative.push(mesh);
+      if (mesh.name === 'gulls' && mesh.material instanceof ShaderMaterial) {
+        const wire = new ShaderMaterial({
+          vertexShader: mesh.material.vertexShader,
+          fragmentShader: VENUE_ANIMATED_WIRE_FRAGMENT,
+          uniforms: {
+            ...mesh.material.uniforms,
+            uWireColor: { value: new Color(WIREFRAME_LOOK.venueWire) },
+            uWireOpacity: { value: WIREFRAME_LOOK.venueOpacity },
+          },
+          wireframe: true,
+          transparent: true,
+          depthTest: true,
+          depthWrite: false,
+          side: mesh.material.side,
+          vertexColors: mesh.material.vertexColors,
+        });
+        this.#animatedVenueMaterials.push(wire);
+        venueAnimated.push({ mesh, wire });
       } else {
         venue.push(mesh);
       }
@@ -1161,7 +1200,7 @@ export class WireframeRenderer {
       stage: collectMeshes(view.stageGroup, effects),
       props: collectMeshes(view.props, effects),
       venue,
-      venueNative,
+      venueAnimated,
     };
     this.#sceneCache.set(view.scene, entry);
     return entry;
