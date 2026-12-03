@@ -24,9 +24,9 @@
   (`sceneFromHash()`, 4.5), and a venue change writes or removes it in the hash. A dropped file
   removes the demo from the hash, because a link cannot open a file on the device. A piece of a
   library writes its link `/m/<id>` (`pieceLink()` of `app/piece-link.ts`, 10.3).
-- "Share" below the composer gives the URL of the page: the share sheet of the system on a touch
-  device, else the clipboard with a short status line (`shareLink()` of `app/share-link.ts`). The
-  link sits next to the piece that it names, so the user finds it there.
+- "Share" in the top nav gives the URL of the page: the share sheet of the system on a touch
+  device, else the clipboard with a short status line (`shareLink()` of `app/share-link.ts`). It
+  stands at the top right, beside the account, where a web app keeps its share button.
 - Only the first screen waits for a click, because the browser needs a user gesture before it
   plays audio. A piece that the user selects later starts when its samples are ready. A play of
   an agent before that click shows a line below the play button (12.5).
@@ -41,29 +41,29 @@
 ## 2.3 Layout
 
 The UI has the style of a video player. The theme is dark only, because the scene is dark. In
-the diagram, `[c]` is "Cinematic camera", `[s]` is "Settings", `[ ]` is full screen, and `[|]`
-opens the drawer.
+the diagram, `[c]` is "Cinematic camera", `[ ]` is full screen, and `[|]` opens the drawer.
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────────┐
-│ Logo  Open source   Stage  Discover  Create                     Sign in  │
-├──────────────────────────────────────────────────────────────────────────┤
+│ Logo  Open source   Stage  Discover  Create            [Share]  Sign in  │
+│                                                                          │
 │ Title of the piece                                   ┌─────────────────┐ │
 │ Composer                                             │ Drawer:         │ │
-│ [Share]                                              │  Music          │ │
-│                                                      │  Instruments    │ │
-│                  3D scene (canvas)                   │                 │ │
+│                                                      │  Music          │ │
+│                                                      │  Seats          │ │
+│                  3D scene (canvas)                   │  Settings       │ │
 │                                                      └─────────────────┘ │
 │                                                           [Reset view]   │
 │ ┌──────────────────────────────────────────────────────────────────────┐ │
-│ │ [>] 1:23 ---o-------------------- 5:16  [vol] │ [c] [s] [ ] [|]      │ │
+│ │ [>] 1:23 ---o------------------------ 5:16  [vol] │ [c] [ ] [|]      │ │
 │ └──────────────────────────────────────────────────────────────────────┘ │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
 - With the server, a top nav of `--nav-height` stands above the stage (`TopNav` of
   `ui/top-nav.ts`). It holds the logo with the pill "Open source", the links "Stage", "Discover",
-  and "Create", and "Sign in" or the account button at the right (10.2). The build sets the class
+  and "Create", and "Share" with "Sign in" or the account button at the right (10.2). It has no
+  panel over the stage, so it blends into the hall. The build sets the class
   `has-nav` on `body` (`BODY_CLASS` of `vite.config.ts`), so the title takes its place below the
   nav at the first paint. A build with no server has no nav, and the logo stays in the title.
 - "Discover" and "Create" are full-width pages over the stage, at the paths `/discover` and
@@ -74,19 +74,16 @@ opens the drawer.
   The document title is "Discover · Pawchestra" or "Create · Pawchestra" (`pageDocumentTitle()`),
   and only the stage writes the address of its piece.
 - The bar holds play and pause, the time, the seek bar, the length, the volume, "Cinematic
-  camera", "Settings", full screen, and the drawer button. The volume is a mute button, and its
-  slider opens beside it on hover or focus. "Reset view" (2.5) stands over the stage at the
+  camera", full screen, and the drawer button. The volume is a mute button, and its slider opens
+  beside it on hover or focus. The bar keeps only the controls of each play, and the tab
+  "Settings" of the drawer holds the rest. "Reset view" (2.5) stands over the stage at the
   bottom right. During play, the bar and the pointer hide after a short time with no pointer
   motion. A hidden bar ignores the pointer, so the first tap only shows it.
-- "Settings" opens a menu above the bar at the right (`SettingsMenu` of `ui/settings-menu.ts`):
-  "Speed", "Show notes" (Off, Note lights, Sheet music), "Scene", "Quality", "Frame rate",
-  "Wireframe", and the link "Credits" (2.8). Escape, a second click, or a press outside the menu
-  closes it. The bar keeps only the controls of each play, and the menu holds the rest.
 - The bar keeps its place at the bottom of the window in both camera modes. In Cinematic mode it
   covers the bottom of the frame when it shows, because a bar that moved at each change of the
   mode looked like a fault.
-- In Cinematic mode, the piece title, the composer, "Share", and the link to GitHub fade out and
-  stay hidden, because the title card shows the piece in the frame. The logo stays at the top-left
+- In Cinematic mode, the piece title, the composer, and the link to GitHub fade out and stay
+  hidden, because the title card shows the piece in the frame. The logo stays at the top-left
   corner of the frame and moves with the bars (`--letterbox`, `--letterbox-bottom`, and
   `--letterbox-side` of `ui/ui.css`). The title stays a live region, so that a screen reader
   still reads a new piece. The link hides after the fade, so that it takes no focus and no pointer.
@@ -101,12 +98,13 @@ opens the drawer.
   panel. A pointer motion, a tap, or Tab then shows the bar, and the drawer stays closed. The
   drawer button opens it. A change back to Free mode does not open the drawer again, so that a
   drag does not make a panel jump into view.
-- The drawer has the tabs "Music" (the demos and the file button) and "Instruments" (the
-  section size and the seat rows). The UI says "Music", because each user knows the word, and it
-  covers a demo and a MIDI file of the user. "Track" names a track of a MIDI file, and "song"
+- The drawer has the tabs "Music" (the demos and the file button), "Seats" (the section size and
+  the seat rows), and "Settings" ("Speed", "Show notes", "Scene", "Quality", "Frame rate",
+  "Wireframe", and the link "Credits"). The UI says "Music", because each user knows the word, and
+  it covers a demo and a MIDI file of the user. "Track" names a track of a MIDI file, and "song"
   does not fit the movement of a symphony. The code keeps the names "demo" and "piece". Each tab
-  shows a 16 px icon before its text: two notes for "Music", and a seat of a hall for
-  "Instruments" (`TAB_ICONS` of `ui/drawer.ts`).
+  shows a 16 px icon before its text: two notes for "Music", a seat of a hall for "Seats", and
+  two sliders for "Settings" (`TAB_ICONS` of `ui/drawer.ts`).
 - Each seat row has a mute button and a solo button. In Free mode, a click on an animal toggles the
   solo of its seat, and a label shows the seat for 2 s above the click, for example "Violins 1, 4
   rabbits" (`PICK_LABEL_MS`). A click on the floor or the empty space clears each solo, and a
@@ -127,7 +125,7 @@ opens the drawer.
   up and the down arrows move the volume slider by 5 of 100, and turn the mute off, as the slider
   does. C toggles the cinematic camera, N the note lights (2.8), S the sheet music (11.6), M the
   mute, and F the full screen. Escape closes the
-  Settings menu first, then the drawer, a message, or the dialog. The keys do nothing in a text
+  drawer, a message, or the dialog. The keys do nothing in a text
   field, with Ctrl, Alt, or Meta, while a dialog is open (`ModalDialog.anyOpen`), and when the
   focused control uses the key (`keyAction()` in `app/keys.ts`). C also acts on a focused button or
   slider, because no control uses it. A row of the piece list uses only Enter, so Space plays and
@@ -377,12 +375,17 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   of the default demo, and the app keeps that header, so the piece title paints with the first
   paint (7.2). A hash that names a demo clears the lines before the first paint, and the app
   writes the title of its demo. The full-page message of 2.6 removes the header. In Cinematic
-  mode, the header shows only the logo (2.3). "Share" below the composer is a pill with the icon
-  "share" (2.2). With the server, the logo and the pill "Open source" move into the top nav.
-- **Top nav**: a bar of `--nav-height` in `--panel` with a line at its foot (2.3). Each link is an
-  `a` with the path of its page, so a click with a modifier key opens a new tab. The current link
-  has `aria-current="page"` and a gold line at its foot. On a phone, the nav hides the pill "Open
-  source" (the footer of "Discover" holds the link), and the account shows only its disc.
+  mode, the header shows only the logo (2.3). With the server, the logo and the pill "Open
+  source" move into the top nav.
+- **Top nav**: a bar of `--nav-height` with no panel and no line at its foot, so it blends into
+  the hall (2.3). A soft shade in `--title-shade` from the top edge, deeper than the nav, keeps
+  4.5:1 for its text over a light part of the scene. On a page, the nav takes `--page`. Each link
+  is an `a` with the path of its page, so a click with a modifier key opens a new tab. The current
+  link has `aria-current="page"` and a short gold line just below its text. "Share" is an outlined
+  pill as "Sign in", with its status line below it, so the nav does not move. A page shows no
+  piece, so "Share" hides there. On a phone, the nav hides the pill "Open source" (the footer of
+  "Discover" holds the link), "Share" and the account show only their icons, and a window
+  narrower than 480 px shows only the paw of the logo.
 - **Pages**: one column of at most 1200 px on `--page`, with serif headings and panels of
   `--panel` (10.2). The renders of the pages are frames of the app in `public/pages/`, and they
   load lazily with the page, so the first download does not hold them.
@@ -411,14 +414,14 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   stopped there (`endCardView()`), as `titleCardLevel()` is of the song time, so a seek back or a
   play hides it. A file of the user has no next demo, so its card shows only "Play again". The
   card shows in both modes, with no fade with reduced motion.
-- **Bar**: "Cinematic camera" is pressed in Cinematic mode, and "Settings" while its menu is
-  open. A line divides the volume from the buttons of the view. At the song end, play becomes
-  "Play again" (6.5), and the end card offers the next demo. The seek bar seeks only when the
-  samples are ready (`app/seek.ts`). The volume gain is the square of the position (6.8). The drawer
-  button says "Open the drawer" or "Close the drawer", and the full screen button "Full screen" or
-  "Exit full screen". Each control stays inside the bar at each width. From 900 px, the controls
-  stand in the groups of the mockup. From 700 px to 899 px, the groups do not fit, so the controls
-  stand closer. The volume slider shrinks to half its width before a control leaves the bar.
+- **Bar**: "Cinematic camera" is pressed in Cinematic mode. A line divides the volume from the
+  buttons of the view. At the song end, play becomes "Play again" (6.5), and the end card offers the
+  next demo. The seek bar seeks only when the samples are ready (`app/seek.ts`). The volume gain is
+  the square of the position (6.8). The drawer button says "Open the drawer" or "Close the drawer",
+  and the full screen button "Full screen" or "Exit full screen". Each control stays inside the bar
+  at each width. From 900 px, the controls stand in the groups of the mockup. From 700 px to 899 px,
+  the groups do not fit, so the controls stand closer. The volume slider shrinks to half its width
+  before a control leaves the bar.
 - **First screen**: a round play button below the front edge of the stage, so that it does not
   cover the orchestra. In Free mode, the camera frame shrinks until the stage is clear of it
   (`clearFirstScreen()`). Cinematic mode keeps its full frame (2.5). A ring shows the load
@@ -452,26 +455,25 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   - **File button**: "Open a MIDI file", with the second line "From this device, or drop it on the
     page" ("From this device" on a touch screen). It stands below the demo list, because it also
     selects a piece. It does not say "Upload", because the file stays on the device.
-  - **Instruments**: the setting "Section size" (Auto, One per part, Full) at the top, because it
+  - **Seats**: the setting "Section size" (Auto, One per part, Full) at the top, because it
     changes the seats. Then a row for each seat with a dot in the fur color, the seat name, the
     animal line, and the toggle
     buttons "Mute" and "Solo" ("Mute {name}", "Solo {name}"). Only a screen reader reads the source
     line. The dot is small and faint while its seat is silent, and full with a soft glow while it
     plays (`seatLevels()`). A dark fur gets a lighter glow that keeps 3:1 (`ringColor()`).
-- **Settings menu**: a floating panel above the bar at the right, 340 px wide, and a sheet above
-  the bar on a phone (`SettingsMenu`). It holds "Speed" (`SPEED_OPTIONS`), "Show notes" (Off,
-  Note lights, Sheet music, `NOTES_OPTIONS`), "Scene" (Concert hall, Town, Island, 4.5),
-  "Quality" (Auto, High, Medium, Low), "Frame rate" (Auto, 60 fps, 30 fps), and "Wireframe" (Off,
-  On, 4.5). "Auto" names its current value, such as "Auto (High)". `SETTING_HELP` gives the help
-  lines. A counter beside "Frame rate" shows the drawn rate (`measuredFrameRate()`). The note
-  lights and the sheet music take one place, so "Show notes" selects one of them or none (11.6).
-  "Wireframe" starts off, and the page does not store its state (2.7).
-  - **Credits**: the link "Credits" at the foot of the menu is a `button` with
-    `aria-haspopup="dialog"`, because it opens a
-    native `<dialog>` and goes to no page. The dialog has the layout of the end credits of a film:
-    a title card with the author, then "Now playing" (8.2), "Sounds" (6.2, 6.8), and "Other
-    pieces" (7.3, 8.1), and an end card with the copyright line and "Third-party licenses"
-    (`creditTexts()`). Each link opens a new tab, so that the music does not stop.
+  - **Settings**: "Speed" (`SPEED_OPTIONS`), "Show notes" (Off, Note lights, Sheet music,
+    `NOTES_OPTIONS`), "Scene" (Concert hall, Town, Island, 4.5), "Quality" (Auto, High, Medium,
+    Low), "Frame rate" (Auto, 60 fps, 30 fps), and "Wireframe" (Off, On, 4.5). "Auto" names its
+    current value, such as "Auto (High)". `SETTING_HELP` gives the help lines. A counter beside
+    "Frame rate" shows the drawn rate (`measuredFrameRate()`). The note lights and the sheet music
+    take one place, so "Show notes" selects one of them or none (11.6). "Wireframe" starts off, and
+    the page does not store its state (2.7).
+  - **Credits**: the link "Credits" at the end of the tab "Settings" is a `button` with
+    `aria-haspopup="dialog"`, because it opens a native `<dialog>` and goes to no page. The dialog
+    has the layout of the end credits of a film: a title card with the author, then "Now playing"
+    (8.2), "Sounds" (6.2, 6.8), and "Other pieces" (7.3, 8.1), and an end card with the copyright
+    line and "Third-party licenses" (`creditTexts()`). Each link opens a new tab, so that the music
+    does not stop.
 - **Note lights**: "Note lights" of the setting "Show notes" shows a roll of the notes of the piece
   in a strip above the bar (`NoteLights` of `ui/note-lights.ts`). Each seat has a lane, with the
   name of the seat list at the left of its lane. The time runs to the right, and the keys of the
@@ -498,14 +500,14 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     so that the roll does not cover the front row of the stage.
   - **Reduced motion.** The roll shows pages that stay in their place. The play line moves across
     a page, and no spark and no ember shows (`rollView()`).
-  - **Controls.** "Show notes" of the Settings menu and the key N toggle the lights (2.4), and
+  - **Controls.** "Show notes" of the tab "Settings" and the key N toggle the lights (2.4), and
     its help line tells what the lights are. The sheet music takes the place of the lights, so a
     change to one turns the other off (11.6).
   - **Load.** The lights start off, and the page does not store their state (2.7). The module
     loads at the first use, so the first download does not hold it (7.2).
 - **Phone**, narrower than 700 px: the drawer is a sheet above the bar with a drag handle, and a
   selection closes it. The volume and full screen move into the group "Playback" at the top of
-  the Settings menu, so that the page has one control of each kind. The bar shows no
+  the tab "Settings", so that the page has one control of each kind. The bar shows no
   duration, so that the seek bar is longer. The top inset of the title (`--title-top`) keeps the
   touch area of the link to GitHub inside the window.
 - **Messages**: at the bottom center above the bar, with a bar in `--danger`. A message closes
@@ -516,15 +518,15 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
 - **Page title**: "{title}, {composer} · Pawchestra" for a demo, and "{title} · Pawchestra" for a
   file (`pageTitle()`). The default demo keeps the title of the start page (7.4).
 - **Tooltips** name the action and its key: "Play (Space)", "Pause (Space)", "Play again (Space)",
-  "Seek (← →, Home)", "Mute (M)", "Volume (↑ ↓)", "Cinematic camera (C)", "Full screen (F)",
-  "Exit full screen (F)", and "Settings", "Share the link of this piece", and "Open the drawer"
-  with no key. The tooltip of the
-  seek bar adds the time under the pointer before its text, "1:23 · Seek (← →, Home)", and follows
-  the pointer. The link to GitHub shows "Pawchestra on GitHub". The tooltips keep their keys,
-  although the mockup shows only the names, because they are the only visible hint of the keys. A
-  tooltip follows WCAG 1.4.13, and never shows for a touch. A bar that hides hides only the tooltips
-  of its own controls, so the tooltip of the link to GitHub stays while the link has the focus. A
-  screen reader skips it, because `aria-label` and `aria-keyshortcuts` give the name and the key.
+  "Seek (← →, Home)", "Mute (M)", "Volume (↑ ↓)", "Cinematic camera (C)", "Full screen (F)", "Exit
+  full screen (F)", and "Share the link of this piece" and "Open the drawer" with no key. The
+  tooltip of the seek bar adds the time under the pointer before its text, "1:23 · Seek (← →,
+  Home)", and follows the pointer. The link to GitHub shows "Pawchestra on GitHub". The tooltips
+  keep their keys, although the mockup shows only the names, because they are the only visible hint
+  of the keys. A tooltip follows WCAG 1.4.13, and never shows for a touch. A bar that hides hides
+  only the tooltips of its own controls, so the tooltip of the link to GitHub stays while the link
+  has the focus. A screen reader skips it, because `aria-label` and `aria-keyshortcuts` give the
+  name and the key.
 - **Icons**: inline SVG, 20 × 20, stroke width 1.75, round caps and joins, `currentColor`
   (`ui/icons.ts`). "Cinematic camera" shows an open clapperboard. It reads as film at 20 px,
   with the stroke weight of the other icons. A movie camera with two reels is too busy at 20 px,
@@ -587,7 +589,7 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
 | First screen, until the first play of the session | An orchestra of animals plays classical music. It also plays your MIDI file. |
 | First screen, the button that opens the demo list | Select music |
 | First screen, the button that starts the piece in Cinematic mode | Watch as a film |
-| Below the composer, the button that copies or shares the link of the page | Share |
+| Top nav, the button that copies or shares the link of the page | Share |
 | Top nav, the links of the pages, with the server | Stage / Discover / Create |
 | Bar, on a page of the top nav | Show the stage |
 | Over the stage in Free mode, after a change of the view | Reset view |

@@ -283,11 +283,11 @@ piece and needs no account.
 │ │ Flute    ──o──o──┃──o───o─│─────────│─────────│   ┃ = the play line   │ │
 │ │ Cellos   ──o─────┃────────│──o──────│─────────│                       │ │
 │ └──────────────────────────────────────────────────────────────────────┘ │
-│ [>] 1:23 ---o------------------------ 5:16  [vol] │ [c] [s] [ ] [|]      │
+│ [>] 1:23 ---o------------------------ 5:16  [vol] │ [c] [ ] [|]          │
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-**Controls.** "Sheet music" of the setting "Show notes" in the Settings menu and the key S toggle
+**Controls.** "Sheet music" of the setting "Show notes" in the tab "Settings" and the key S toggle
 the strip. The note lights have the same controls (2.8). The strip takes the place of the note
 lights, so "Show notes" selects one of them or none. The first use loads the chunk `sheet` (10.10).
 The chunk gets the functions of the first download that it uses from the app (`SheetTools`), because
