@@ -93,10 +93,10 @@ const FOREGROUND = {
    */
   middle: [0.4, 0.6],
   /**
-   * A head nearer than `coverShare` with a larger radius on the screen must stay out of the frame.
-   * The unit is half the height of a landscape frame, and the geometric mean of the half sides of
-   * a portrait frame, because the area of the frame sets how large a head looks. A solo shot
-   * shows the head of its player with a radius of about 0.22.
+   * A head nearer than `coverShare` with a larger radius on the screen must stay out of the frame,
+   * also in a dirty frame. The unit is half the height of a landscape frame, and the geometric
+   * mean of the half sides of a portrait frame, because the area of the frame sets how large a
+   * head looks. A full figure solo shows the head of its player with a radius of about 0.17.
    */
   edgeRadius: 0.24,
   /**
@@ -185,10 +185,10 @@ function blurred(depth: number, focus: number, lens: number): boolean {
  * and no music folder: only the third rule applies to it. Its top on the screen is lower than
  * the chest of each singer of the subject (design 5.6).
  *
- * A near or a large head that the depth of field blurs makes a dirty frame, as the shoulder of an
+ * A near head that the depth of field blurs makes a dirty frame, as the shoulder of an
  * over-the-shoulder shot, and it does not count. It stays at one side edge, with its inner edge
  * in the outer fifth of the width, and all such heads stay at the same side. A head over the
- * subject always counts.
+ * subject and a large head always count, because the lens leaves a near head almost sharp.
  *
  * @param heads The heads of the players and of the conductor.
  * @param members The owners of the heads of the subject. Their heads do not count.
@@ -268,9 +268,9 @@ export function foregroundHead(
     if ((!near && !large) || x - outside * radiusX >= 1 || y - outside * radiusY >= 1) {
       continue;
     }
-    // A blurred head in the outer fifth of one side edge makes a dirty frame.
+    // A blurred head that is not large, in the outer fifth of one side edge, makes a dirty frame.
     const side = Math.sign(right);
-    if (blurred(depth, focusDepth, lens) && x - radiusX >= edge && dirtySide !== -side) {
+    if (!large && blurred(depth, focusDepth, lens) && x - radiusX >= edge && dirtySide !== -side) {
       dirtySide = side;
       continue;
     }

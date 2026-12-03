@@ -2037,7 +2037,7 @@ copy these numbers of the design:
 - The line of sight from 0.3 m outside the target crosses no box, except the boxes within 0.4 m of
   the target.
 - No head in the foreground of a close shot has a radius above 0.24 of half the frame height,
-  except the blurred head of a dirty frame.
+  also in a dirty frame.
 - No other object nearer than 0.9 of the focus depth covers more than 15% of a 20 × 20 grid,
   except the blurred boxes of a dirty frame.
 - The points of the body of no other animal in front of the subject cover more than
@@ -2065,7 +2065,7 @@ the shoulder of an over-the-shoulder shot (`camera-technique.md`), a near head o
 another object can stand at one side edge of the frame, when the depth of field of 4.5 blurs it
 (`FOREGROUND.dirtyBlur`). Its inner edge stays in the outer part of the frame width
 (`FOREGROUND.dirtyShare`), and all dirty heads of a frame stay at one side. A head over the
-subject always counts. Thus a solo camera can stay low behind the front rows. The lens blurs a
+subject and a large head (`FOREGROUND.edgeRadius`) always count, so a dirty head stays small. Thus a solo camera can stay low behind the front rows. The lens blurs a
 near point only a little (4.5), so a dirty head stays almost sharp. Thus the part is a fifth, less
 than the third of a soft shoulder in a film: with a third, the sharp head of another player took
 the eye from the subject. For the same reason, a dirty body still keeps the limit of the body
