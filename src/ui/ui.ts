@@ -225,8 +225,7 @@ export class Ui {
       this.drawer.focusTab('seats');
     });
     this.settings = new Settings(actions);
-    // "Section size" changes the seats, so it stands above the seat list (design 2.8).
-    this.drawer.addTab('seats', 'Seats', this.settings.sectionSizeGroup, this.seatList.element);
+    this.drawer.addTab('seats', 'Seats', this.seatList.element);
     // The link "Credits" is a button, because it opens a dialog and goes to no page (design 2.8).
     this.#creditsDialog = new ModalDialog(
       'credits-dialog',

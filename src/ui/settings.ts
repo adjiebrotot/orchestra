@@ -182,19 +182,17 @@ function createGroup(
 }
 
 /**
- * The settings of the tab "Settings" of the drawer (design 2.3, 2.8, 4.5, 11.6): "Scene", "Show
- * notes", "Quality", "Frame rate", and "Wireframe". "Scene" comes first. "Frame rate" shows the
- * rate of the drawn frames at the right of its label. On a phone, the "Playback" group below
- * "Scene" holds the speed menu, the volume slider, and the full screen button of the bar, each
- * with a visible label. The group of "Section size" stands in the tab "Seats", because it changes
- * the seats.
+ * The settings of the tab "Settings" of the drawer (design 2.3, 2.8, 4.5, 11.6): "Scene",
+ * "Section size", "Show notes", "Quality", "Frame rate", and "Wireframe". "Scene" comes first, and
+ * "Section size" next, because both change what stands on the stage. "Frame rate" shows the rate
+ * of the drawn frames at the right of its label. On a phone, the "Playback" group below "Scene"
+ * holds the speed menu, the volume slider, and the full screen button of the bar, each with a
+ * visible label.
  */
 export class Settings {
   readonly element: HTMLElement;
   /** The places of the "Playback" group, for `Bar.placePlayback()`. */
   readonly playback: PlaybackSlots;
-  /** The group of the setting "Section size", for the tab "Seats" (design 2.8). */
-  readonly sectionSizeGroup: HTMLElement;
   /** The segmented control of the setting "Show notes". */
   readonly #notes: Segmented<NotesSetting>;
   /** The segmented control of the setting "Scene". */
@@ -234,14 +232,10 @@ export class Settings {
     this.#quality = new Segmented('Quality', QUALITY_OPTIONS, actions.onQuality);
     this.#frameRate = new Segmented('Frame rate', FRAME_RATE_OPTIONS, actions.onFrameRate);
     this.#wireframe = new Segmented('Wireframe', WIREFRAME_OPTIONS, actions.onWireframe);
-    this.sectionSizeGroup = createGroup(
-      'Section size',
-      this.#sectionSize.element,
-      SETTING_HELP.sectionSize,
-    );
     this.element.append(
       createGroup('Scene', this.#scene.element, SETTING_HELP.scene),
       playback,
+      createGroup('Section size', this.#sectionSize.element, SETTING_HELP.sectionSize),
       createGroup('Show notes', this.#notes.element, SETTING_HELP.notes),
       createGroup('Quality', this.#quality.element, SETTING_HELP.quality),
       createGroup('Frame rate', this.#frameRate.element, SETTING_HELP.frameRate, this.#fps),

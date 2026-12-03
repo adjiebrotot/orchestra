@@ -2116,9 +2116,7 @@ body.is-building #stage {
 }
 
 /* The settings line up with the text of the tabs and the demo rows. Each setting is a group with
-   the same gaps: 8 px from the head line to the control, and 8 px to the dim line. The tabs
-   "Seats" and "Settings" have the same space above their first label and between the groups, so
-   that no line moves at a change of the tab. */
+   the same gaps: 8 px from the head line to the control, and 8 px to the dim line. */
 .settings {
   display: grid;
   gap: 20px;
@@ -2158,14 +2156,6 @@ body.is-building #stage {
   font-size: 12px;
   line-height: 17px;
   color: var(--text-dim);
-}
-
-/* The group "Section size" at the top of the tab "Seats" (design 2.8). It lines up with the text
-   of the seat rows, and a line sets it apart from them. */
-.tab-panel > .setting {
-  margin-bottom: 4px;
-  padding: 10px 10px 20px;
-  border-bottom: 1px solid var(--line-faint);
 }
 
 /* The "Playback" group shows only on a phone, with two controls of the bar (design 2.8). */
