@@ -302,7 +302,8 @@ svg {
    frame. The logo stays. The title stays a live region, so that a screen reader still reads a new
    piece. The link hides after the fade, so that a hidden link takes no focus and no pointer. */
 .title h2,
-.title p {
+.title p,
+.title .share-line {
   transition: opacity 0.6s ease;
 }
 
@@ -311,7 +312,8 @@ body:has(.camera[aria-pressed='true']) .title p {
   opacity: 0;
 }
 
-body:has(.camera[aria-pressed='true']) .title .github {
+body:has(.camera[aria-pressed='true']) .title .github,
+body:has(.camera[aria-pressed='true']) .title .share-line {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -452,6 +454,57 @@ body:has(.camera[aria-pressed='true']) .title::before {
   margin: 4px 0 0;
   font-size: clamp(13px, 1.15vw, 16px);
   color: var(--text);
+}
+
+/* The button "Share" below the composer, with its status line at the right (design 2.2, 2.8). It
+   is an outlined pill as the link to GitHub, a little larger, because it is a control of the piece.
+   The title takes no pointer, so the button takes it back. */
+.title .share-line {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  margin-top: 10px;
+}
+
+.title .share {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  min-height: 0;
+  height: 28px;
+  padding: 0 12px 0 10px;
+  border: 1px solid var(--pill-line);
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+  pointer-events: auto;
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+
+.title .share:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: var(--line);
+}
+
+.title .share svg {
+  width: 14px;
+  height: 14px;
+}
+
+/* A touch screen gets a tap area of 44 px around the pill. */
+@media (pointer: coarse) {
+  .title .share::after {
+    content: '';
+    position: absolute;
+    inset: -8px;
+  }
 }
 
 /* The title card of Cinematic mode at the song start (design 2.8): the composer in spaced gold
@@ -1895,13 +1948,7 @@ body.is-building #stage {
   border-top: 1px solid var(--line-faint);
 }
 
-/* "Copy link" and its status line, which tells that the link is in the clipboard. */
-.copy-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
+/* The status line of "Share", which tells that the link is in the clipboard. */
 .link-status {
   color: var(--text-dim);
   font-size: 12px;
@@ -2160,7 +2207,9 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
   .title h2,
   .title p,
   .title .github,
-  body:has(.camera[aria-pressed='true']) .title .github {
+  .title .share-line,
+  body:has(.camera[aria-pressed='true']) .title .github,
+  body:has(.camera[aria-pressed='true']) .title .share-line {
     transition: none;
   }
 

@@ -37,9 +37,9 @@ function createRepositoryLink(): HTMLAnchorElement {
 
 /**
  * The title at the top left (2.8): the logo with the link to GitHub, then the piece title (`h2`)
- * in a serif (24 px to 36 px) and the composer. It is a polite live region, so that a screen reader
- * reads the current piece when it changes. The logo does not change, so the region does not read
- * it again.
+ * in a serif (24 px to 36 px), the composer, and the button "Share". It is a polite live region,
+ * so that a screen reader reads the current piece when it changes. The logo does not change, so
+ * the region does not read it again. The button has a live region of its own.
  */
 export class Title {
   /** The `header` element of the title. */
@@ -52,7 +52,9 @@ export class Title {
   readonly #title: HTMLElement;
   /** The composer line. */
   readonly #composer: HTMLElement;
-  /** True while the pointer is over the link to the repository, the only control of the title. */
+  /** The button "Share" with its status line, or `null` before {@link Title.addShare}. */
+  #share: HTMLElement | null = null;
+  /** True while the pointer is over a control of the title: the link to GitHub or "Share". */
   #hovered = false;
 
   /**
@@ -79,22 +81,47 @@ export class Title {
     if (!this.#title.isConnected || !this.#composer.isConnected) {
       this.element.append(this.#title, this.#composer);
     }
-    this.repositoryLink.addEventListener('pointerenter', () => {
+    this.#trackHover(this.repositoryLink);
+  }
+
+  /**
+   * Records the hover of a control of the title.
+   *
+   * @param control The control.
+   */
+  #trackHover(control: HTMLElement): void {
+    control.addEventListener('pointerenter', () => {
       this.#hovered = true;
     });
-    this.repositoryLink.addEventListener('pointerleave', () => {
+    control.addEventListener('pointerleave', () => {
       this.#hovered = false;
     });
   }
 
-  /** True while the pointer is over the link to the repository. */
+  /**
+   * Adds the button "Share" with its status line below the composer (design 2.2, 2.8).
+   *
+   * @param share The button and its status line.
+   */
+  addShare(share: HTMLElement): void {
+    this.#share = share;
+    // The status line reads its own text, so the region of the title does not read it again.
+    share.setAttribute('aria-live', 'off');
+    this.#trackHover(share);
+    this.element.append(share);
+  }
+
+  /** True while the pointer is over a control of the title. */
   get hovered(): boolean {
     return this.#hovered;
   }
 
-  /** True while the link to the repository shows the focus of the keyboard (`:focus-visible`). */
+  /** True while a control of the title shows the focus of the keyboard (`:focus-visible`). */
   get focusShown(): boolean {
-    return this.repositoryLink.matches(':focus-visible');
+    return (
+      this.repositoryLink.matches(':focus-visible') ||
+      this.#share?.querySelector(':focus-visible') != null
+    );
   }
 
   /**

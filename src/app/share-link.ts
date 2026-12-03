@@ -1,5 +1,5 @@
 /** The text of the button that copies or shares the link of the page (design 2.2, 2.8). */
-export const COPY_LINK_TEXT = 'Copy link';
+export const SHARE_TEXT = 'Share';
 
 /** The status after the link is in the clipboard (design 2.8). */
 const LINK_COPIED_TEXT = 'The link is copied.';
@@ -7,7 +7,7 @@ const LINK_COPIED_TEXT = 'The link is copied.';
 /** The status after the browser did not copy the link (design 2.8). */
 const LINK_FAILED_TEXT = 'The link did not copy. Copy it from the address bar.';
 
-/** The result of a click on "Copy link". */
+/** The result of a click on "Share". */
 type ShareResult = 'shared' | 'copied' | 'cancelled' | 'failed';
 
 /**

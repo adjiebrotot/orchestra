@@ -14,7 +14,7 @@ import { CLOSE_CREDITS_LABEL, CREDITS_TEXT, licensesUrl } from '../app/credits.t
 import { REPOSITORY_LABEL } from '../app/page-title.ts';
 import { DRAG_HINT_TEXT, TURN_HINT_TEXT } from '../app/camera-mode.ts';
 import { PHONE_LAYOUT_QUERY } from '../app/phone-layout.ts';
-import { COPY_LINK_TEXT, shareLink, shareStatusText } from '../app/share-link.ts';
+import { SHARE_TEXT, shareLink, shareStatusText } from '../app/share-link.ts';
 import { isWideLayout } from '../app/wide-layout.ts';
 import { Bar } from './bar.ts';
 import type { BarActions } from './bar.ts';
@@ -22,6 +22,7 @@ import { Credits } from './credits.ts';
 import { DemoList } from './demo-list.ts';
 import { createButton, createElement } from './dom.ts';
 import { Drawer } from './drawer.ts';
+import { createIcon } from './icons.ts';
 import { DropOverlay } from './drop-overlay.ts';
 import { EndCard } from './end-card.ts';
 import { FilePicker } from './file-picker.ts';
@@ -41,7 +42,7 @@ const STAGE_FADE_MS = 150;
 /** The time that the label of a clicked player stays, in milliseconds (design 2.3). */
 const PICK_LABEL_MS = 2000;
 
-/** The time that the status of "Copy link" stays, in milliseconds (design 2.8). */
+/** The time that the status of "Share" stays, in milliseconds (design 2.8). */
 const LINK_STATUS_MS = 4000;
 
 /** The actions of all controls of the UI. */
@@ -250,7 +251,8 @@ export class Ui {
       this.#creditsDialog.show(creditsLink);
     });
     const creditsLine = createElement('div', 'credits-line');
-    creditsLine.append(this.#createCopyLink(target), creditsLink);
+    creditsLine.append(creditsLink);
+    this.title.addShare(this.#createShare(target));
     this.drawer.addTab('settings', 'Settings', this.settings.element, creditsLine);
     // A wide window opens the drawer at start, at the tab "Music" (design 2.8).
     if (isWideLayout(target.innerWidth, target.innerHeight)) {
@@ -295,16 +297,18 @@ export class Ui {
   }
 
   /**
-   * Creates the button "Copy link" and its status line (design 2.2, 2.8). A touch device opens the
-   * share sheet of the system, and another device copies the link into the clipboard. The status
-   * line is a polite live region, and it clears after {@link LINK_STATUS_MS}.
+   * Creates the button "Share" and its status line below the piece title (design 2.2, 2.8). A
+   * touch device opens the share sheet of the system, and another device copies the link into the
+   * clipboard. The status line is a polite live region, and it clears after
+   * {@link LINK_STATUS_MS}.
    *
    * @param target The window of the page.
    * @returns The button and its status line.
    */
-  #createCopyLink(target: Window): HTMLElement {
-    const button = createButton('text-link', '');
-    button.textContent = COPY_LINK_TEXT;
+  #createShare(target: Window): HTMLElement {
+    const button = createButton('share', 'Share the link of this piece');
+    button.append(createIcon('share'), createElement('span', 'share-text', SHARE_TEXT));
+    this.#tooltips.attach(button, () => 'Share the link of this piece');
     const status = createElement('span', 'link-status');
     status.setAttribute('aria-live', 'polite');
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -320,7 +324,7 @@ export class Ui {
         })
         .catch(reportError);
     });
-    const group = createElement('span', 'copy-link');
+    const group = createElement('div', 'share-line');
     group.append(button, status);
     return group;
   }
