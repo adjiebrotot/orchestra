@@ -481,13 +481,13 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     buttons "Mute" and "Solo" ("Mute {name}", "Solo {name}"). Only a screen reader reads the source
     line. The dot is small and faint while its seat is silent, and full with a soft glow while it
     plays (`seatLevels()`). A dark fur gets a lighter glow that keeps 3:1 (`ringColor()`).
-  - **Settings**: "Show notes" (Off, Note lights, Sheet music, `NOTES_OPTIONS`), "Scene" (Concert
-    hall, Town, Island, 4.5), "Quality" (Auto, High, Medium, Low), "Frame rate" (Auto, 60 fps, 30
-    fps), and "Wireframe" (Off, On, 4.5). "Auto" names its current value, such as "Auto (High)".
-    `SETTING_HELP` gives the help lines. A counter beside "Frame rate" shows the drawn rate
-    (`measuredFrameRate()`). The note lights and the sheet music take one place, so "Show notes"
-    selects one of them or none (11.6). "Wireframe" starts off, and the page does not store its
-    state (2.7).
+  - **Settings**: "Scene" (Concert hall, Town, Island, 4.5), "Show notes" (Off, Note lights, Sheet
+    music, `NOTES_OPTIONS`), "Quality" (Auto, High, Medium, Low), "Frame rate" (Auto, 60 fps, 30
+    fps), and "Wireframe" (Off, On, 4.5). "Scene" comes first. "Auto" names its current value, such
+    as "Auto (High)". `SETTING_HELP` gives the help lines. A counter beside "Frame rate" shows the
+    drawn rate (`measuredFrameRate()`). The note lights and the sheet music take one place, so "Show
+    notes" selects one of them or none (11.6). "Wireframe" starts off, and the page does not store
+    its state (2.7).
   - **Scene pictures**: each button of "Scene" is a card with a picture of its venue above its
     name, and the current scene has a gold line around its picture. A picture shows the venue
     with no stage and no players, because the scene changes only the place around the stage. The
@@ -531,10 +531,10 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   - **Load.** The lights start off, and the page does not store their state (2.7). The module
     loads at the first use, so the first download does not hold it (7.2).
 - **Phone**, narrower than 700 px: the drawer is a sheet above the bar with a drag handle, and a
-  selection closes it. The speed menu, the volume, and full screen move into the group "Playback" at
-  the top of the tab "Settings", so that the page has one control of each kind. The bar shows no
-  duration, so that the seek bar is longer. The top inset of the title (`--title-top`) keeps the
-  touch area of the link to GitHub inside the window.
+  selection closes it. The speed menu, the volume, and full screen move into the group "Playback"
+  below the setting "Scene" in the tab "Settings", so that the page has one control of each kind.
+  The bar shows no duration, so that the seek bar is longer. The top inset of the title
+  (`--title-top`) keeps the touch area of the link to GitHub inside the window.
 - **Messages**: at the bottom center above the bar, with a bar in `--danger`. A message closes
   after a few seconds, with "Close the message", or with Escape. It stays while it has the pointer
   or the focus (`followMessage()`). A new message or a new piece replaces it. The failure texts

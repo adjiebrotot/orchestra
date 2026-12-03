@@ -182,11 +182,12 @@ function createGroup(
 }
 
 /**
- * The settings of the tab "Settings" of the drawer (design 2.3, 2.8, 4.5, 11.6): "Show notes",
- * "Scene", "Quality", "Frame rate", and "Wireframe". "Frame rate" shows the rate of the drawn
- * frames at the right of its label. On a phone, the "Playback" group at the top holds the speed
- * menu, the volume slider, and the full screen button of the bar, each with a visible label. The group of
- * "Section size" stands in the tab "Seats", because it changes the seats.
+ * The settings of the tab "Settings" of the drawer (design 2.3, 2.8, 4.5, 11.6): "Scene", "Show
+ * notes", "Quality", "Frame rate", and "Wireframe". "Scene" comes first. "Frame rate" shows the
+ * rate of the drawn frames at the right of its label. On a phone, the "Playback" group below
+ * "Scene" holds the speed menu, the volume slider, and the full screen button of the bar, each
+ * with a visible label. The group of "Section size" stands in the tab "Seats", because it changes
+ * the seats.
  */
 export class Settings {
   readonly element: HTMLElement;
@@ -239,9 +240,9 @@ export class Settings {
       SETTING_HELP.sectionSize,
     );
     this.element.append(
+      createGroup('Scene', this.#scene.element, SETTING_HELP.scene),
       playback,
       createGroup('Show notes', this.#notes.element, SETTING_HELP.notes),
-      createGroup('Scene', this.#scene.element, SETTING_HELP.scene),
       createGroup('Quality', this.#quality.element, SETTING_HELP.quality),
       createGroup('Frame rate', this.#frameRate.element, SETTING_HELP.frameRate, this.#fps),
       createGroup('Wireframe', this.#wireframe.element, SETTING_HELP.wireframe),
