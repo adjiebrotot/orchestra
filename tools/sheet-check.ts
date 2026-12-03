@@ -5,6 +5,7 @@ import type { Browser } from '@playwright/test';
 
 import { VIEW_SHEETS, isSheetId } from '../src/gallery/sheets.ts';
 import type { SheetId, ViewSheet } from '../src/gallery/sheets.ts';
+import { rgbaPixels } from './look-lab.ts';
 import { openShot, startSite } from './screenshots.ts';
 
 /** The match of the silhouette of one view with the matte of the sheet. */
@@ -368,47 +369,6 @@ export function largestDiffs(
     }
   }
   return picked;
-}
-
-/**
- * Reads the RGBA pixels of a PNG image with the canvas of the browser.
- *
- * @param browser The browser.
- * @param png The PNG image.
- * @returns The width and four values for each pixel.
- */
-export async function rgbaPixels(
-  browser: Browser,
-  png: Buffer,
-): Promise<{ width: number; rgba: Uint8Array }> {
-  const page = await browser.newPage();
-  try {
-    const result = await page.evaluate(
-      async (source) => {
-        const image = new Image();
-        image.src = source;
-        await image.decode();
-        const canvas = document.createElement('canvas');
-        canvas.width = image.naturalWidth;
-        canvas.height = image.naturalHeight;
-        const context = canvas.getContext('2d');
-        if (!context) {
-          throw new Error('The canvas has no 2D context.');
-        }
-        context.drawImage(image, 0, 0);
-        const rgba = context.getImageData(0, 0, canvas.width, canvas.height).data;
-        let text = '';
-        for (const value of rgba) {
-          text += String.fromCharCode(value);
-        }
-        return { width: canvas.width, base64: btoa(text) };
-      },
-      `data:image/png;base64,${png.toString('base64')}`,
-    );
-    return { width: result.width, rgba: new Uint8Array(Buffer.from(result.base64, 'base64')) };
-  } finally {
-    await page.close();
-  }
 }
 
 /**

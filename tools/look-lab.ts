@@ -20,6 +20,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { chromium } from '@playwright/test';
+import type { Browser } from '@playwright/test';
 
 import { DEFAULT_DEMO } from '../src/app/demos.ts';
 import type { DemoId } from '../src/app/demos.ts';
@@ -28,7 +29,47 @@ import { defaultRegions } from './look-regions.ts';
 import type { DefaultRegion } from './look-regions.ts';
 import { patchedDemo } from './patch-demos.ts';
 import { ROOT } from './ref-tree.ts';
-import { rgbaPixels } from './sheet-check.ts';
+
+/**
+ * Reads the RGBA pixels of a PNG image with the canvas of the browser.
+ *
+ * @param browser The browser.
+ * @param png The PNG image.
+ * @returns The width and four values for each pixel.
+ */
+export async function rgbaPixels(
+  browser: Browser,
+  png: Buffer,
+): Promise<{ width: number; rgba: Uint8Array }> {
+  const page = await browser.newPage();
+  try {
+    const result = await page.evaluate(
+      async (source) => {
+        const image = new Image();
+        image.src = source;
+        await image.decode();
+        const canvas = document.createElement('canvas');
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext('2d');
+        if (!context) {
+          throw new Error('The canvas has no 2D context.');
+        }
+        context.drawImage(image, 0, 0);
+        const rgba = context.getImageData(0, 0, canvas.width, canvas.height).data;
+        let text = '';
+        for (const value of rgba) {
+          text += String.fromCharCode(value);
+        }
+        return { width: canvas.width, base64: btoa(text) };
+      },
+      `data:image/png;base64,${png.toString('base64')}`,
+    );
+    return { width: result.width, rgba: new Uint8Array(Buffer.from(result.base64, 'base64')) };
+  } finally {
+    await page.close();
+  }
+}
 
 /** A box of an image, in pixels: the left, the top, the right, and the bottom edge. */
 export type PixelBox = readonly [left: number, top: number, right: number, bottom: number];
@@ -796,7 +837,7 @@ const REGION_TINTS: readonly (readonly [number, number, number])[] = [
  * @param file The path of the PNG image.
  */
 async function writeRegionsImage(
-  browser: Parameters<typeof rgbaPixels>[0],
+  browser: Browser,
   frame: LookFrame,
   regions: readonly DefaultRegion[],
   file: string,
@@ -844,7 +885,7 @@ async function writeRegionsImage(
  * @returns The frame.
  */
 async function readFrame(
-  browser: Parameters<typeof rgbaPixels>[0],
+  browser: Browser,
   path: string,
   label: string,
   boxes: LookFrame['boxes'],
@@ -863,10 +904,7 @@ async function readFrame(
  * @param dir The folder.
  * @returns The frames, the reference first.
  */
-export async function readLookFrames(
-  browser: Parameters<typeof rgbaPixels>[0],
-  dir: string,
-): Promise<LookFrame[]> {
+export async function readLookFrames(browser: Browser, dir: string): Promise<LookFrame[]> {
   const frames = [await readFrame(browser, join(ROOT, REFERENCE), 'reference', 'reference', null)];
   for (const [prefix, tree] of [
     ['play-base-', 'base'],
