@@ -162,7 +162,8 @@ The app follows these facts:
   stands at `CAMERA_LOWER` (0.45) of the height of its nominal elevation above the stage top. A
   close camera with heads in the foreground first tries each azimuth at that height, and only
   then rises in small steps (`KEY_SEARCH.elevationSteps`), first to a low band
-  (`KEY_SEARCH.bands`), so it stands just over the heads in the foreground. The high shot keeps
+  (`KEY_SEARCH.bands`), so it stands just over the heads in the foreground. It never rises above
+  the last band, so no close shot looks down steeply on the players. The high shot keeps
   its elevation, because it gives the overview of the stage, and it comes rarely
   (`CHOICE_WEIGHTS.high`).
 - **Moves across a cut (section 4).** The arc of a shot goes in the direction of the arc of the

@@ -1910,16 +1910,18 @@ shot keep the target of the default view, because they join that view.
   reference images (1).
 - All shots stand low, near the eye height of the players, as the cameras on the railings of a
   concert hall. A low angle that looks level or a little up at the players looks more like a
-  film than a view from above. The wanted camera of each kind stands at `CAMERA_LOWER` of the height above the
-  stage top that its nominal elevation gives (`SHOT_KEYS`, `WIDE_VARIANTS`). The high shot keeps
-  its elevation, because it gives the overview of the stage. It comes rarely
+  film than a view from above. The wanted camera of each kind stands at `CAMERA_LOWER` of the
+  height above the stage top that its nominal elevation gives (`SHOT_KEYS`, `WIDE_VARIANTS`).
+  The high shot keeps its elevation, because it gives the overview of the stage. It comes rarely
   (`CHOICE_WEIGHTS.high`): mostly in a tutti of many seats, or as the far shot that is due when a
   wide shot cannot come. Free mode and its default view keep `DEFAULT_ELEVATION`.
 - A close camera first tries the wanted elevation with each azimuth of the grid (the low band).
   Only then it rises in small steps (`KEY_SEARCH.elevationSteps`) up to the tops of
-  `KEY_SEARCH.bands`, because a low camera sees more heads in the foreground. Most cameras that rise stop at the top of the first band, so that
-  band stays low, and a close camera that rises looks down only a little. Each candidate gets the low band and the first band before a
-  candidate gets a higher band, except the best candidate at its entry.
+  `KEY_SEARCH.bands`, because a low camera sees more heads in the foreground. Most cameras that
+  rise stop at the top of the first band, so that band stays low, and a close camera that rises
+  looks down only a little. No close camera rises above the top of the last band, so a subject
+  with no clear low camera gives its cut to another shot. Each candidate gets the low band and
+  the first band before a candidate gets a higher band, except the best candidate at its entry.
 - Each move blends its keys with a smoothstep over the full shot and turns around the target, so
   it starts and ends at rest and never cuts through the subject.
 - **Drift** (`CAMERA_DRIFT`, `shots/drift.ts`). The view turns a little around the camera
@@ -2074,11 +2076,12 @@ the shoulder of an over-the-shoulder shot (`camera-technique.md`), a near head o
 another object can stand at one side edge of the frame, when the depth of field of 4.5 blurs it
 (`FOREGROUND.dirtyBlur`). Its inner edge stays in the outer part of the frame width
 (`FOREGROUND.dirtyShare`), and all dirty heads of a frame stay at one side. A head over the
-subject and a large head (`FOREGROUND.edgeRadius`) always count, so a dirty head stays small. Thus a solo camera can stay low behind the front rows. The lens blurs a
-near point only a little (4.5), so a dirty head stays almost sharp. Thus the part is a fifth, less
-than the third of a soft shoulder in a film: with a third, the sharp head of another player took
-the eye from the subject. For the same reason, a dirty body still keeps the limit of the body
-cover: only a thin strip of it stays at the edge.
+subject and a large head (`FOREGROUND.edgeRadius`) always count, so a dirty head stays small.
+Thus a solo camera can stay low behind the front rows. The lens blurs a near point only a little
+(4.5), so a dirty head stays almost sharp. Thus the part is a fifth, less than the third of a soft
+shoulder in a film: with a third, the sharp head of another player took the eye from the subject.
+For the same reason, a dirty body still keeps the limit of the body cover: only a thin strip of it
+stays at the edge.
 
 **The distance to the animals.** No point of an animal body in the frame of a close camera comes
 nearer than `ANIMAL_FLOOR` at a sample of the move (`NEAR_SAMPLES`). The rule holds for each

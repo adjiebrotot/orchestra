@@ -332,10 +332,11 @@ const KEY_SEARCH = {
    * with each azimuth of the grid, then in the first band, and only then in the higher bands.
    * Most close cameras that rise stop at the first top, so it sets the height of the close shots.
    * With a first top of 24°, most solo and section cameras stood at 24° and looked down by about
-   * 25°. Close shots of the back rows from 40° to 60° show the tops of the heads, and the dark area
-   * beside the stage fills 30% to 45% of the frame.
+   * 25°. No close camera rises above the last top. A third band up to 36° gave section shots of
+   * the back rows that looked down by about 30°, and the steep shots filled a quarter of the film.
+   * A subject with no clear camera below the last top gives its cut to another shot.
    */
-  bands: [14, 24, 36].map((d) => d * DEG),
+  bands: [14, 24].map((d) => d * DEG),
   /**
    * A candidate with a score this near to the best score of the cut gets the second band before
    * the candidates with lower scores get it. Thus an entry or the lead keeps its shot.
