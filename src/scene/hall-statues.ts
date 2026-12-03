@@ -124,7 +124,7 @@ export function addStatues(list: TriangleList, room: HallRoom, palette: HallPale
     const bay = run.bay;
     // The side runs are shorter than their wall by the depth of the balcony, so the count follows
     // the wall: a bay for each width of a bay from the wall behind the stage.
-    const wall = run.along[0] === 0 ? room.z1 - room.z0 : room.x1 - room.x0;
+    const wall = run.along[0] === 0 ? run.length + tier.depth : run.length;
     const count = Math.round(wall / bay);
     for (let k = 1; k < count; k += 2) {
       const s = (k + 0.5) * bay;

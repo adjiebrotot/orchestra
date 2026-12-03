@@ -77,6 +77,8 @@ makes from the facts of its sources.
 - The organ stands in a case of warm wood with gilded pipes in arched bays, high above the stage, as
   in `hall-target.webp` (section 2). The case has a post between two bays and a cornice over each
   bay.
+- On each side of the organ, a tall wall of vertical wood slats angles toward the audience like a
+  shell around the stage, with a warm light from below, as in `hall-target.webp` (section 2).
 - The chandeliers hang in a row along the long axis of the ceiling, as bells of crystal with a
   fringe of drops, as in Vienna and Berlin (section 3).
 - The balconies have ivory fronts with gilded rosettes and a red panel in each bay, on pillars with

@@ -4,6 +4,7 @@ import { addBox, addFacing } from './hall-mesh.ts';
 import type { BoxFace, TriangleList } from './hall-mesh.ts';
 import { SEATS, addSeatRow } from './hall-seats.ts';
 import { HALL_KIND } from './hall-shader.ts';
+import { splayDepth } from './hall-splay.ts';
 import type { HallPalette, HallRoom, HallTier } from './hall-room.ts';
 
 /** The sizes of the balconies, as parts of the hall unit or in meters (design 4.5, hall). */
@@ -57,8 +58,10 @@ export interface BalconyRun {
  * @returns The left run, the right run, and the run at the audience end.
  */
 export function balconyRuns(room: HallRoom, tier: HallTier): readonly BalconyRun[] {
-  const { x0, x1, z0, z1 } = room;
+  const { x0, x1, z1 } = room;
   const [bayZ, bayX] = room.bayWidth;
+  // The side runs start where the slat walls of the stage end meet the side walls.
+  const z0 = room.z0 + splayDepth(room);
   return [
     {
       origin: [x0, z0],

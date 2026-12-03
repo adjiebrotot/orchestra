@@ -1612,6 +1612,14 @@ hall wins over the round hall that `scene.png` shows (design 1).
   (`addOrgan()`). A pipe is one quad. The shader draws its round shading, its mouth, and its open
   top from the world position. The gilded parts have the kind `gilt`: carved gilding that the shader
   draws as a lattice of rosettes. No window stands in the part of the wall behind the organ.
+- **Slat walls.** On each side of the organ, a tall wall of vertical slats of warm wood angles
+  toward the audience, from the edge of the organ case to the side wall, like a shell around the
+  stage (`SPLAY` of `scene/hall-splay.ts`, `addSplay()`), as in `hall-target.webp`. The wall is one
+  quad from the floor to the ceiling, with the kind `slat`. The shader draws a dark groove and a
+  tone for each slat, and a warm light from a hidden lamp along the foot of the wall that fades with
+  the height. The wall reaches `SPLAY.bays` bays of the side wall. The balconies, the pilasters, and
+  the lamps of the side walls start where it ends. The faces are fixed, so that they never hide a
+  player.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of `scene/hall-ceiling.ts`).
   The shader draws coffers of cream plaster with ribs, a gilded fillet around each recess, and a
   gilded rosette in the middle of each coffer. A whole and odd number of coffers fills each

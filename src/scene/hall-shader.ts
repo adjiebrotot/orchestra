@@ -31,6 +31,7 @@ export const HALL_KIND = {
   ceiling: 16,
   chandelier: 17,
   gilt: 18,
+  slat: 19,
 } as const;
 
 /**
@@ -508,6 +509,17 @@ void main() {
     albedo = vColor * (0.42 + 0.6 * rose + 0.12 * leaf) * lit;
     relief = 0.9 + 0.15 * rose;
     poolScale = 0.5;
+  } else if (kind == ${HALL_KIND.slat}) {
+    // A wall of vertical slats of warm wood, with a dark groove between two slats. A hidden lamp
+    // along the foot of the wall lights it from below, and the light fades with the height.
+    float slat = dot(p.xz, vec2(-n.z, n.x)) / (0.018 * uUnit);
+    float tone = 0.8 + 0.4 * hash2(vec2(floor(slat), 5.1));
+    float groove = smoothstep(0.0, 0.16, fract(slat)) * smoothstep(1.0, 0.84, fract(slat));
+    albedo = vColor * tone * (0.3 + 0.7 * groove);
+    float cove = exp(-a / (0.26 * uUnit));
+    glowAdd = vec3(0.85, 0.42, 0.14) * 0.5 * cove * (0.35 + 0.65 * groove) * tone;
+    relief = 0.55;
+    poolScale = 0.0;
   } else if (kind == ${HALL_KIND.ceiling}) {
     // The ceiling: coffers with ribs between them, a gilded fillet around each recess, and a
     // gilded rosette in the middle of each coffer.

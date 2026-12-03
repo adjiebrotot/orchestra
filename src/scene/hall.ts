@@ -27,6 +27,7 @@ import { ORGAN, addOrgan, organPipes } from './hall-organ.ts';
 import { addWalls, oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 import { SEAT_PITCH, addCarpets, addStalls } from './hall-seats.ts';
+import { SPLAY, addSplay } from './hall-splay.ts';
 import { addApron, apronHeight } from './hall-apron.ts';
 import { createShafts, planShafts } from './hall-shafts.ts';
 import {
@@ -275,6 +276,7 @@ export function buildHall(stageSide: number): HallData {
   addStatues(shell, room, palette);
   addBalconies(shell, room, palette);
   addOrgan(shell, room, palette);
+  addSplay(shell, room, palette);
   addStalls(shell, room, palette);
   addCarpets(shell, room, palette);
   addApron(shell, room, palette);
@@ -308,7 +310,7 @@ export function buildHall(stageSide: number): HallData {
       addLamp(lamps, center, HALL.lampSize / 2, lampColor);
     }
   }
-  for (let k = 0; k * bayZ < room.z1 - room.z0 - 1e-6; k++) {
+  for (let k = SPLAY.bays; k * bayZ < room.z1 - room.z0 - 1e-6; k++) {
     const z = room.z0 + (k + 0.5) * bayZ;
     sconce(room.x0 + inset, z, [1, 0]);
     sconce(room.x1 - inset, z, [-1, 0]);

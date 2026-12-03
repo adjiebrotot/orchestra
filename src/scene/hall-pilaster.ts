@@ -3,6 +3,7 @@ import type { Vec3 } from '../models/tuples.ts';
 import { addBox } from './hall-mesh.ts';
 import type { BoxFace, TriangleList } from './hall-mesh.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
+import { SPLAY } from './hall-splay.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 
 /**
@@ -136,7 +137,7 @@ export function addWallPilasters(list: TriangleList, room: HallRoom, palette: Ha
   const half = (PILASTER.width * unit) / 2;
   const [bayZ, bayX] = room.bayWidth;
   const sides = Math.round((z1 - z0) / bayZ);
-  for (let k = 1; k < sides; k++) {
+  for (let k = SPLAY.bays; k < sides; k++) {
     const z = Math.min(z1 - half, Math.max(z0 + half, z0 + k * bayZ));
     addPilaster(list, { at: [x0, z], inward: [1, 0] }, unit, span, palette);
     addPilaster(list, { at: [x1, z], inward: [-1, 0] }, unit, span, palette);
