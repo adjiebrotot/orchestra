@@ -1534,8 +1534,10 @@ hall wins over the round hall that `scene.png` shows (design 1).
 - **Room.** `hallRoom()` gives the plan in meters from the hall unit (`hallUnit()`). The room is
   `HALL.length` long, `2 * HALL.halfWidth` wide, and `HALL.wallHeight` high. The stage stands at the
   wall at -z, and the audience side is at +z, toward the default camera. The wall behind the stage
-  is about 6 m behind the back edge of the stage. The wall at the audience end is behind the
-  default camera, so that the default view and the shots in front of the stage stay in the room.
+  is about 1.7 m behind the back edge of the stage outline of the layout, so that the stage is as
+  deep as the orchestra and the choir need (`HALL.length`, `HALL.centerZ`). The wall at the audience
+  end is behind the default camera, so that the default view and the shots in front of the stage
+  stay in the room.
 - **Walls.** Each wall is one quad that turns into the room. The shader (`scene/hall-shader.ts`)
   draws the wooden wainscot with raised panels, the ivory pilasters with a gilded base and capital,
   the recessed panels with gilded frames, the tall arched windows, and the gilded cornice from the

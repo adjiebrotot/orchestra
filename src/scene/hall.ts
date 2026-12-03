@@ -55,14 +55,15 @@ export const HALL = {
   /** The distance from the stage axis to a side wall. */
   halfWidth: 0.9,
   /** The length of the room, from the wall behind the stage to the wall at the audience end. */
-  length: 3.5,
+  length: 3.04,
   /**
    * The middle of the room is this far in front of the stage center (+z). With the length, it puts
-   * the wall behind the stage 1.1 units behind the stage center: about 6 m behind the back edge of
-   * the stage, where the organ stands. The wall at the audience end stands behind
-   * the default camera, which is at about 1.9 stage sides.
+   * the wall behind the stage 0.64 units behind the stage center: about 1.7 m behind the back edge
+   * of the stage outline of the layout, so that the stage is as deep as the orchestra and the choir
+   * need, with no empty floor behind them (`docs/reference/hall-target.webp`). The wall at the
+   * audience end stands behind the default camera, which is at about 1.9 stage sides.
    */
-  centerZ: 0.65,
+  centerZ: 0.88,
   /**
    * The depth of the stage in front of the stage outline of the layout, which holds the players:
    * the stage top reaches this far past the front players, as the front of the stage of the
