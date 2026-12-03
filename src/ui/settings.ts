@@ -159,11 +159,11 @@ function createGroup(
 }
 
 /**
- * The settings of the Settings menu of the bar (design 2.3, 2.8, 4.5, 11.6): "Speed", "Show
+ * The settings of the tab "Settings" of the drawer (design 2.3, 2.8, 4.5, 11.6): "Speed", "Show
  * notes", "Scene", "Quality", "Frame rate", and "Wireframe". "Frame rate" shows the rate of the
  * drawn frames at the right of its label. On a phone, the "Playback" group at the top holds the
  * volume slider and the full screen button of the bar, each with a visible label. The group of
- * "Section size" stands in the tab "Instruments" of the drawer, because it changes the seats.
+ * "Section size" stands in the tab "Instruments", because it changes the seats.
  */
 export class Settings {
   readonly element: HTMLElement;

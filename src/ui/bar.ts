@@ -132,10 +132,10 @@ function createButtonText(text: string): HTMLElement {
 
 /**
  * The bar at the bottom (design 2.3, 2.8). From left to right: play or pause, the current time,
- * the seek bar, the duration, the volume group, "Cinematic camera", "Settings", full screen, and
- * the drawer button. The volume group is the mute button with the volume slider, which opens
- * while the pointer or the keyboard focus is on the group. "Settings" opens the Settings menu
- * (`SettingsMenu`), which holds the speed and the other settings.
+ * the seek bar, the duration, the volume group, "Cinematic camera", full screen, and the drawer
+ * button. The volume group is the mute button with the volume slider, which opens while the
+ * pointer or the keyboard focus is on the group. The tab "Settings" of the drawer holds the speed
+ * and the other settings.
  */
 export class Bar {
   readonly element: HTMLElement;
@@ -150,8 +150,6 @@ export class Bar {
   readonly #camera: HTMLButtonElement;
   /** The line between the volume group and the buttons of the view. */
   readonly #divider: HTMLElement;
-  /** The button "Settings", which opens the Settings menu (design 2.8). */
-  readonly settingsButton: HTMLButtonElement;
   readonly #fullScreen: HTMLButtonElement;
   readonly #fullScreenIcon: SVGSVGElement;
   /** The name of the full screen button, which shows in the "Playback" group of a phone. */
@@ -227,9 +225,6 @@ export class Bar {
     this.#camera.append(createIcon('clapperboard'));
     this.#camera.addEventListener('click', actions.onCamera);
 
-    this.settingsButton = createButton('settings-button', 'Settings');
-    this.settingsButton.append(createIcon('sliders'));
-
     this.#fullScreen = createButton('full-screen', 'Full screen');
     this.#fullScreenIcon = createIcon('full-screen');
     this.#fullScreenText = createButtonText('Full screen');
@@ -254,7 +249,6 @@ export class Bar {
     this.#addTooltip(this.#mute, CONTROL_KEYS.mute);
     this.#addTooltip(this.#volume, CONTROL_KEYS.volume);
     this.#addTooltip(this.#camera, CONTROL_KEYS.camera);
-    this.#addTooltip(this.settingsButton, null);
     this.#addTooltip(this.#fullScreen, CONTROL_KEYS.fullScreen);
     this.#addTooltip(this.#drawer, null);
 
@@ -273,7 +267,6 @@ export class Bar {
       volumeGroup,
       divider,
       this.#camera,
-      this.settingsButton,
       this.#fullScreen,
       this.#drawer,
     );
@@ -381,8 +374,8 @@ export class Bar {
   }
 
   /**
-   * Moves the volume slider and the full screen button into the "Playback" group of the Settings
-   * menu on a phone, or back into the bar (design 2.8). The page has one control of each kind, so
+   * Moves the volume slider and the full screen button into the "Playback" group of the tab
+   * "Settings" on a phone, or back into the bar (design 2.8). The page has one control of each kind, so
    * the two places never differ. In the group, each control has a visible label.
    *
    * @param slots The places of the "Playback" group, or `null` for the bar.
@@ -393,7 +386,7 @@ export class Bar {
       slots.buttons.append(this.#fullScreen);
     } else {
       this.#mute.after(this.#volume);
-      this.settingsButton.after(this.#fullScreen);
+      this.#camera.after(this.#fullScreen);
     }
   }
 

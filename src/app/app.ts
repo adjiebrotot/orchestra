@@ -421,10 +421,6 @@ export class App {
       this.#activeAt = performance.now() / 1000;
     }
     const dialog = ModalDialog.anyOpen;
-    if (event.key === 'Escape' && !modified && this.#ui.settingsMenu.open && !dialog) {
-      this.#ui.settingsMenu.close();
-      return;
-    }
     if (event.key === 'Escape' && !modified && this.#ui.drawer.open && !dialog) {
       this.#ui.closeDrawer();
       return;
@@ -1484,9 +1480,8 @@ export class App {
       cinematic,
       playing: status.playing,
       idleSec: wallTime - this.#activeAt,
-      // The open Settings menu is a part of the bar, so the bar stays while it is open. Over a
-      // page, the bar always shows, because it is the only control of the music there.
-      focused: ui.bar.focused || ui.settingsMenu.open || this.#page !== 'stage',
+      // Over a page, the bar always shows, because it is the only control of the music there.
+      focused: ui.bar.focused || this.#page !== 'stage',
       hovered: ui.bar.hovered,
       drawerOpen: ui.drawer.open,
       panelFocused: cinematic && ui.panelFocused,
@@ -1530,7 +1525,7 @@ export class App {
       shown: shown.bar,
     });
     // The counter of the settings changes two times each second, so that it stays readable.
-    if (ui.settingsMenu.open && this.#pace.counterDue(wallTime)) {
+    if (ui.drawer.open && this.#pace.counterDue(wallTime)) {
       ui.settings.showFrameRate(this.#pace.frameRate);
     }
     if (piece) {

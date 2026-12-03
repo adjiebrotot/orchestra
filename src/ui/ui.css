@@ -636,7 +636,7 @@ body[data-page] .tooltip {
 
 /* Over a page, the bar keeps the controls of the music, and "Show the stage" replaces the buttons
    of the view. */
-body[data-page] .bar :is(.camera, .settings-button, .full-screen, .drawer-button) {
+body[data-page] .bar :is(.camera, .full-screen, .drawer-button) {
   display: none;
 }
 
@@ -1469,40 +1469,9 @@ input[type='range']:disabled::-moz-range-thumb {
   background: var(--text-dim);
 }
 
-/* The speed menu is a pill with the speed in its middle, as in the mockup, with no arrows of
-   the browser. */
-/* The icon of the cinematic camera is in the accent color while its toggle is on, and the icon of
-   "Settings" while its menu is open (design 2.8). */
-.camera[aria-pressed='true'],
-.settings-button[aria-expanded='true'] {
+/* The icon of the cinematic camera is in the accent color while its toggle is on (design 2.8). */
+.camera[aria-pressed='true'] {
   color: var(--accent);
-}
-
-/* The Settings menu above the right end of the bar (design 2.8): a panel as the drawer, with the
-   settings and the link "Credits". It scrolls when the window is short, and it stays above the
-   drawer. */
-.settings-menu {
-  position: fixed;
-  right: 12px;
-  bottom: calc(var(--bar-gap) + 64px);
-  z-index: 3;
-  width: 340px;
-  max-height: calc(100dvh - var(--bar-gap) - 88px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 14px 6px 12px;
-  background: var(--panel-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-float);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 240, 220, 0.18) transparent;
-}
-
-.settings-menu[hidden] {
-  display: none;
 }
 
 .drawer {
@@ -2281,7 +2250,7 @@ body.is-building #stage {
   color: var(--accent-strong);
 }
 
-/* The line of the link "Credits" at the end of the Settings menu: small and dim text with no box
+/* The line of the link "Credits" at the end of the tab "Settings": small and dim text with no box
    (design 2.8). */
 .credits-line {
   display: flex;
@@ -2659,15 +2628,6 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
   /* The sheet slides up from the bar. */
   .drawer[hidden] {
     translate: 0 16px;
-  }
-
-  /* The Settings menu of a phone is a sheet above the bar, as the drawer. */
-  .settings-menu {
-    left: 8px;
-    right: 8px;
-    bottom: 76px;
-    width: auto;
-    max-height: 60vh;
   }
 
   .bar {

@@ -24,7 +24,6 @@ import { ModalDialog } from './modal-dialog.ts';
 import { SeatList } from './seat-list.ts';
 import { Settings } from './settings.ts';
 import type { SettingsActions } from './settings.ts';
-import { SettingsMenu } from './settings-menu.ts';
 import { Title } from './title.ts';
 import { TitleCard } from './title-card.ts';
 import { Tooltips } from './tooltip.ts';
@@ -86,12 +85,12 @@ interface UiActions extends BarActions, SettingsActions {
 }
 
 /**
- * The UI over the canvas (design 2.3, 2.8): the title, the first screen, the bar with its Settings
- * menu (the settings and the link "Credits"), the drawer with the tabs "Music" (the demo list and
- * the file button) and "Instruments" (the section size and the seat list), the credits dialog, the
- * message, and the drop overlay. The DOM order gives the focus order of 2.8: the title, the bar,
- * the Settings menu, then the drawer. The play button of the first screen comes before the bar,
- * and the buttons of a message come after it.
+ * The UI over the canvas (design 2.3, 2.8): the title, the first screen, the bar, the drawer with
+ * the tabs "Music" (the demo list and the file button), "Instruments" (the section size and the
+ * seat list), and "Settings" (the settings and the link "Credits"), the credits dialog, the message,
+ * and the drop overlay. The DOM order gives the focus order of 2.8: the title, the bar, then the
+ * drawer. The play button of the first screen comes before the bar, and the buttons of a message
+ * come after it.
  */
 export class Ui {
   readonly title: Title;
@@ -113,8 +112,6 @@ export class Ui {
   readonly #pages: Readonly<Record<Exclude<AppPage, 'stage'>, HTMLElement>> | null = null;
   readonly seatList: SeatList;
   readonly settings: Settings;
-  /** The Settings menu of the bar, which holds {@link Ui.settings} (design 2.8). */
-  readonly settingsMenu: SettingsMenu;
   readonly credits = new Credits(licensesUrl(import.meta.env.BASE_URL));
   /** The modal dialog that holds the credits (design 2.8). */
   readonly #creditsDialog: ModalDialog;
@@ -256,18 +253,13 @@ export class Ui {
     } else {
       this.title.addShare(share);
     }
-    this.settingsMenu = new SettingsMenu(
-      this.bar.settingsButton,
-      target,
-      this.settings.element,
-      creditsLine,
-    );
+    this.drawer.addTab('settings', 'Settings', this.settings.element, creditsLine);
     // A wide window opens the drawer at start, at the tab "Music" (design 2.8).
     if (isWideLayout(target.innerWidth, target.innerHeight)) {
       this.drawer.setOpen(true);
     }
     this.#dropOverlay = new DropOverlay(target, actions.onFile);
-    // On a phone, the "Playback" group of the Settings menu holds two controls of the bar (2.8).
+    // On a phone, the "Playback" group of the tab "Settings" holds two controls of the bar (2.8).
     const phone = target.matchMedia(PHONE_LAYOUT_QUERY);
     this.#phone = phone;
     const placePlayback = (): void => {
@@ -305,7 +297,6 @@ export class Ui {
       this.endCard.element,
       this.firstScreen.element,
       this.bar.element,
-      this.settingsMenu.element,
       this.message.element,
       this.drawer.element,
       this.#creditsDialog.element,
@@ -394,8 +385,7 @@ export class Ui {
 
   /**
    * Shows a page of the top nav over the stage, or the stage (design 2.3). A page closes the
-   * drawer and the Settings menu, and the bar shows "Show the stage" in place of the buttons of the
-   * view. The page gets the focus, so that a screen reader starts at its heading.
+   * drawer, and the bar shows "Show the stage" in place of the buttons of the view. The page gets the focus, so that a screen reader starts at its heading.
    *
    * @param page The page.
    * @param focus True to give the focus to the page.
@@ -410,7 +400,6 @@ export class Ui {
     } else {
       document.body.dataset['page'] = page;
       this.drawer.setOpen(false);
-      this.settingsMenu.setOpen(false);
     }
     pages.discover.hidden = page !== 'discover';
     pages.create.hidden = page !== 'create';
@@ -528,12 +517,12 @@ export class Ui {
 
   /** True while the pointer is over a control of the title or over the open drawer. */
   get panelHovered(): boolean {
-    return this.title.hovered || this.drawer.hovered || this.settingsMenu.hovered;
+    return this.title.hovered || this.drawer.hovered;
   }
 
   /** True while a control of the title or the drawer shows the focus of the keyboard. */
   get panelFocused(): boolean {
-    return this.title.focusShown || this.drawer.focusShown || this.settingsMenu.focusShown;
+    return this.title.focusShown || this.drawer.focusShown;
   }
 
   /**
