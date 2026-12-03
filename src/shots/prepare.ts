@@ -1215,7 +1215,7 @@ function moveForeground(
         lens,
       );
     } else {
-      found = foregroundBody(planner.bodies, members, focus, camera, look, key.fov, aspect, lens);
+      found = foregroundBody(planner.bodies, members, focus, camera, look, key.fov, aspect);
     }
     if (found) {
       return true;
