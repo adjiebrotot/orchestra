@@ -604,8 +604,6 @@ export function foregroundBody(
  * @param target The point that the camera looks at.
  * @param fov The vertical field of view, in degrees.
  * @param aspect The width of the frame divided by its height.
- * @param floor The smallest distance, in meters: {@link ANIMAL_FLOOR}, or the floor of a detail
- *   insert (`INSERT_FLOOR`).
  * @returns True if an animal in the frame is too near.
  */
 export function animalTooNear(
@@ -614,9 +612,9 @@ export function animalTooNear(
   target: Vec3,
   fov: number,
   aspect: number,
-  floor = ANIMAL_FLOOR,
 ): boolean {
   const [cx, cy, cz] = camera;
+  const floor = ANIMAL_FLOOR;
   const floor2 = floor * floor;
   let a: CameraAxes | null = null;
   const tanV = Math.tan(((fov / 2) * Math.PI) / 180);

@@ -198,31 +198,6 @@ The app follows these facts:
 - **The focus on the eye (section 6).** Each shot names a hero (`Shot.hero`), and the focus goes
   to the eye of the hero nearer to the camera. A head seen from behind takes the middle of the
   head. The focus pull after a cut pulls onto the eye.
-- **Detail inserts (section 6).** The plan cuts away from a main shot to a short insert of a
-  detail of the playing (`planInserts()`, `INSERT_RULES`), and back to the main shot, which moves
-  on under it. The detail plays through the insert, so it shows the instrument that sounds.
-- **Where an insert comes (sections 5 and 6).** No seat enters near an insert, and the music keeps
-  the lead of the window before it, or a tutti goes on. The first and the last shot have none.
-- **The length and the rate of an insert (section 6).** An insert lasts 2 to 4.5 s, as a quick
-  cutaway in a stream of short takes, and at most one comes in each seeded 20 to 30 s, so the
-  film does not change angles too fast.
-- **The lens of an insert (section 6).** An insert takes a long lens (`INSERT_LENS`), as a
-  remote camera on a railing, so the camera stays far from the animals. Its frame holds the paws
-  and the instrument, so it keeps `INSERT_FLOOR` from a body, and `ANIMAL_FLOOR` from a head in
-  its frame. The focus stays on the detail, or on the nearer eye of the player when the eye is in
-  the frame.
-- **The 30° rule at an insert (sections 2 and 6).** Each cut into or out of an insert changes the
-  size of the frame by `FILM_GRAMMAR.jumpSize`, or it turns the view by `jumpAngle`.
-- **A clear detail (sections 3 and 6).** An insert directs the eye to its detail, so the
-  camera frames the detail in the play pose of the player (`insertCover()`, `INSERT_FRAME`). The
-  objects in front of the detail, also the near arm and the shoulder of the player, cover at most
-  15% of the frame and leave the detail free. The blurred parts of the player cover at most a
-  fifth of the frame, less than the third of the back of a nearer person in a dirty shot.
-- **No cut through the face (section 3).** A close frame can cut the top of the head, and the eyes
-  set the frame. So an insert shows both eyes with a margin, or no part of the head
-  (`cutsFace()`). A wider frame of the same detail can hold the eyes, so the search tries it next.
-- **Fewer inserts (section 6).** A detail with no clear camera gives no insert, because a weak
-  frame interrupts the action with no new detail.
 
 The app does not follow these facts:
 
@@ -234,9 +209,10 @@ The app does not follow these facts:
   at most `LENS.maxNearBlur` of the image height (design 4.5), so the head at the edge of a dirty
   frame is only a little soft. A sharp head of another player in a third of the frame took the
   eye from the subject, so the dirty frame keeps a fifth.
-- **Other cutaways (section 6).** The film has no insert of the printed music and no out of focus
-  lamps. No source of this file gives such a cutaway in a concert film, and the music faces the
-  players, away from the cameras of the hall.
+- **Inserts and cutaways (section 6).** The film has no insert of a detail of the playing, such
+  as the fingers, the bow, or the sticks, and no other cutaway. An insert frames a part of one
+  player from near, and the low-poly animals show their facets and the seams of their meshes
+  from near. A solo shows the paws and the instrument of its player in a wider frame.
 
 ## 8. Sources
 

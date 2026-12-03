@@ -24,7 +24,9 @@ import { loadavg, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 import { preparePoses } from '../src/pose/plan.ts';
+import type { PosePlan } from '../src/pose/plan.ts';
 import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
+import type { ShotPlan } from '../src/shots/types.ts';
 import { demoLayout } from './demo-layout.ts';
 import { patchedDemos } from './patch-demos.ts';
 import { ROOT, runChild, shortHash, withProbeTree } from './ref-tree.ts';
@@ -66,6 +68,15 @@ interface PlanTimeArgs {
  * has no such export.
  */
 const TIMED_POSE_SEED = 1;
+
+/**
+ * The planner with the pose plan as a fifth argument. A commit of `--base` from before the removal
+ * of the detail inserts reads the pose plan, and with no pose plan it makes one in the timed run.
+ * The planner of the working tree does not read the argument.
+ */
+const planShots =
+  // SAFETY: JavaScript ignores an extra argument, and each tree reads the first four arguments.
+  prepareShots as (...args: [...Parameters<typeof prepareShots>, PosePlan]) => ShotPlan;
 
 /**
  * Reads the command line.
@@ -145,11 +156,11 @@ async function timeDemos(demos: readonly string[], runs: number): Promise<Record
     );
     // The app makes the pose plan before the shot plan, so the time leaves it out.
     const poses = preparePoses(score, layout, TIMED_POSE_SEED, models);
-    prepareShots(score, layout, SHOT_SEED, models, poses);
+    planShots(score, layout, SHOT_SEED, models, poses);
     const each: number[] = [];
     for (let i = 0; i < runs; i++) {
       const start = performance.now();
-      prepareShots(score, layout, SHOT_SEED, models, poses);
+      planShots(score, layout, SHOT_SEED, models, poses);
       each.push(performance.now() - start);
     }
     times[name] = median(each);

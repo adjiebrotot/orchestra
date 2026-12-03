@@ -1883,7 +1883,7 @@ interface ShotPlan {
   stageSide: number;
   shots: readonly Shot[];   // the main shots, which touch
   starts: Float64Array;
-  inserts: readonly Shot[]; // the detail inserts, each inside one main shot
+  inserts: readonly Shot[]; // the detail inserts: none from the planner
   insertStarts: Float64Array;
 }
 ```
@@ -1938,8 +1938,8 @@ it stays out of the beam fade of Free mode (4.5) and keeps the full beam.
   toward the camera. Else the focus takes the middle of the head, and a hero out of the frame
   keeps the focus on the point that the camera looks at. The pose cull (9.7) poses each hero of
   a frame. The focus is the view depth of the eye, because the blur of 4.5 reads the view depth.
-- **Focus pull** (`FOCUS_PULL`, `CameraPose.focusPull`). After a hard cut into a close shot or an
-  insert, the focus starts a little behind the eye and pulls onto it in under a second, as a
+- **Focus pull** (`FOCUS_PULL`, `CameraPose.focusPull`). After a hard cut into a close shot, the
+  focus starts a little behind the eye and pulls onto it in under a second, as a
   focus puller finds the subject after a cut. The blur in front of the focus has a limit (4.5), so
   the subject is only a little soft. With reduced motion, the focus stays on the eye.
 
@@ -2099,74 +2099,12 @@ const SHOT_BEAM_OPACITY = {
 } as const satisfies Record<ShotKind, number>;
 ```
 
-**Detail inserts** (`planInserts()` of `shots/inserts.ts`, `INSERT_RULES`, `INSERT_LENS`,
-`INSERT_SIZES`). A concert film cuts away from its main shot to a short insert of a detail of the
-playing and back (`camera-technique.md`, section 6). The plan makes the inserts after the main
-shots, so they do not change the main shots. The main shot moves on under an insert, as the
-camera of a live film keeps its shot while the director cuts to another camera. Thus the cut back
-shows the main shot at its time, with no focus pull.
-
-- **Details.** The paws on the keys, the bow on the strings, the left paw of a violin or a viola,
-  the paws of a woodwind, the harp strings, the slide of a trombone, the bell of the other brass,
-  the heads of the drums under the sticks, the bars, and the baton. The point comes from the play
-  targets and the grips of the instrument (4.6). The keys and the bars take the
-  place of the mean key of the notes of the insert. A cello or a double bass shows only its bow,
-  because its left paw travels along the long neck, away from its grip.
-- **Where.** An insert starts on a downbeat or a middle beat inside one main shot, after its cut,
-  its blend, and its focus pull, and it ends on a beat before the end of the main shot. The first
-  and the last shot get none, because the film first sets the place. No seat enters from
-  `entryGuardSec` before the insert to its end, because the film shows each player who enters.
-  The window of the insert keeps the lead of the window before it, or both windows are a tutti:
-  a phrase of the current lead, a held chord, or a long tutti goes on.
-- **Length and rate.** An insert lasts `lengthSec`, as a quick cutaway. At most one comes in each
-  seeded `gapSec` and one in each main shot, so the film does not change its angles too fast.
-- **A detail that moves.** A held detail, such as the bow, has notes over `coverage` of the
-  insert. A struck detail, such as the sticks, has `strokes` notes. The baton shows in a tutti.
-  A detail of the lead wins, then the most activity, with a seeded jitter. An insert does not
-  show the detail or the player of the insert before it, and a detail of the two inserts before
-  it loses `repeatLoss`.
-- **Play pose** (`shots/insert-frame.ts`). The planner poses the player of the detail at the
-  middle of the insert with `poseAt()`, and the camera frames the posed point, because a played
-  trumpet holds its bell lower than the bind pose. The posed point snaps to `INSERT_LENS.snap`.
-  The app gives its pose plan to the planner, and a tool with no plan gets the plan of
-  `POSE_SEED`.
-- **Camera.** A long lens (`INSERT_LENS.fov`), as a remote camera on a railing, with a slow
-  push-in. The camera stands at a seeded offset from the front of the player, low over the
-  detail. The keys take the side view of a piano shot. Its tests of the stage are those of a close
-  shot: the line, one side of the beam, a clear line of sight, and no head in the foreground. The
-  line of sight skips the boxes of the player of the detail, because they hold its arms in the
-  bind pose.
-- **Cover** (`insertCover()`, `INSERT_FRAME`). The posed body, instrument, and seat of the
-  player, and the boxes of the other players and the stands, mark a grid of the frame when they
-  are in front of the detail. They cover at most `coverShare` of the frame, as the foreground rule
-  of a close shot, and no cell in the middle, where the detail is. A paw or a part of the
-  instrument within `detailReach` of the detail is the detail. The bell inserts showed the stand
-  over the lower third, and the keys inserts the near shoulder of the pianist over half the frame.
-- **Soft wall.** The parts of the player that the lens blurs by at least `softBlur` cover at most
-  `softShare` of the frame, in front of the detail or behind it. The blur reads the focus of the
-  scene: the nearer eye in the frame, else the detail. The belly of a horn player behind its bell
-  made a soft wall of fur over half of the frame.
-- **Face** (`cutsFace()`). The head of the player is fully out of the frame, or both eyes are in
-  it with `eyeMargin`, because an edge through the eyes or the snout looks like a mistake. A head
-  seen from behind (`backView`) shows no face, so the cover test reads it.
-- **Search.** The camera tries each azimuth and elevation step at the size of its detail
-  (`INSERT_SIZES`), then at the larger sizes of `INSERT_LENS.sizes`: a frame of the paws of a
-  flute cut the snout, and the larger frame holds the eyes. The first camera that passes the tests
-  and the 30° rule at both cuts wins. A detail with no such camera gives no insert, because a weak
-  insert is worse than none. The seeded angles snap to the steps of the search, the planner keeps
-  the results of the stage tests for each point, and a refusal of the play pose for each detail
-  and camera. A detail with `poseTries` such refusals and no insert gives no more inserts. The
-  cover test reads the end of the push-in, where the objects in front look largest. These limits
-  keep the plan time low, because each test of the play pose reads the posed mesh.
-- **Floor.** An insert keeps `INSERT_FLOOR` from each point of a body in its frame, lower than
-  `ANIMAL_FLOOR`, because its frame holds the paws and the instrument. Each head in its frame
-  still keeps `ANIMAL_FLOOR`, because the faces show the facets and the seams from near.
-- **Focus.** The focus stays on the detail. When the nearer eye of the player is in the frame,
-  the eye rule applies.
-- **Grammar.** Each cut into and out of an insert changes the size of the frame by
-  `FILM_GRAMMAR.jumpSize`, or it turns the view by `jumpAngle`. An insert only pushes in, which
-  is neutral on the axis of the arc, so the arc of the main shot does not reverse at its cuts.
-  `pnpm shot-trace --rules` reads only the main shots.
+**No detail inserts.** A concert film cuts away to short inserts of a detail of the playing
+(`camera-technique.md`, section 6). The planner makes none, so `ShotPlan.inserts` is empty. An
+insert frames the paws or the instrument of one player from near, and the low-poly animals show
+their facets and the seams of their meshes from near. The solo shots show the paws and the
+instrument in a wider frame. `cameraAt()` and the scene still show the insert of a plan that has
+one.
 
 During play, `cameraAt()` uses `t = max(songTime, transport.startSec)`, so the count-in holds the
 camera of the start point.

@@ -1557,7 +1557,7 @@ function poseSegments(
  * Moves the vertices of a body mesh to a pose, as the GPU does (design 4.4): the corrective
  * shapes by their weights in the bind pose, then the blend of up to four bones. The loops use
  * indexes and skip each corrective shape with no weight, because an iterator for each vertex
- * made most of the time of the cover test of the inserts (`shots/insert-frame.ts`).
+ * made most of the time of a test that posed the mesh for each tested camera.
  *
  * @param mesh The body mesh.
  * @param pose The pose of the bones.

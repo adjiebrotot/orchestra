@@ -3,7 +3,6 @@ import { ModelCache } from '../models/model-cache.ts';
 import type { SceneLayout } from '../models/layout.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { lastAtOrBefore } from '../pose/blend.ts';
-import { POSE_SEED, preparePoses } from '../pose/plan.ts';
 import type { PosePlan } from '../pose/plan.ts';
 import { decisionRandom } from '../pose/random.ts';
 import { DEG, smoothstep } from '../math.ts';
@@ -50,7 +49,6 @@ import type { ShotSize } from './shot-size.ts';
 import { barLengthAt, beatLengthAt, entriesIn, musicIn, prepareMusic, restingIn } from './music.ts';
 import type { ScoreMusic, WindowMusic } from './music.ts';
 import { leadHero, subjectHero } from './hero.ts';
-import { planInserts } from './inserts.ts';
 import {
   SUBJECT_SIZES,
   activeMiddle,
@@ -2012,7 +2010,7 @@ function framingOf(planner: Planner, candidate: Candidate, window: WindowMusic):
       });
     }
     case 'insert':
-      // The inserts come after the main shots (`planInserts()`), so no candidate is an insert.
+      // The planner makes no detail inserts (design 5.6), so no candidate is an insert.
       return null;
   }
 }
@@ -2716,7 +2714,6 @@ function startAttempt(
  * @param seed The seed of the plan.
  * @param models The player models of the score, which the layout shares.
  * @param trace The trace to write, or `null` for a plan with no trace.
- * @param poses The pose plan of the score, for the play pose of the details of the inserts.
  * @returns The steps, which return the plan for `cameraAt()`.
  */
 function* planShotsSteps(
@@ -2725,7 +2722,6 @@ function* planShotsSteps(
   seed: number,
   models: ModelCache,
   trace: TraceSink | null,
-  poses: PosePlan,
 ): Steps<ShotPlan> {
   const music = prepareMusic(score);
   yield;
@@ -2943,27 +2939,14 @@ function* planShotsSteps(
     trace.attempt = null;
   }
   const shots = planner.planned.map((p) => p.shot);
-  yield;
-  const inserts = planInserts(
-    {
-      music,
-      layout,
-      models,
-      poses,
-      clearance: planner.clearance,
-      bodies,
-      heads: subjects.heads,
-      stageSide: layout.stageSide,
-      seed,
-    },
-    shots,
-  );
+  // No detail inserts (design 5.6): an insert framed a part of one player from near, and the
+  // low-poly animals show their facets and the seams of their meshes from near.
   return {
     stageSide: layout.stageSide,
     shots,
     starts: Float64Array.from(shots, (s) => s.startSec),
-    inserts,
-    insertStarts: Float64Array.from(inserts, (s) => s.startSec),
+    inserts: [],
+    insertStarts: new Float64Array(0),
   };
 }
 
@@ -2982,7 +2965,6 @@ function* planShotsSteps(
  * @param layout The layout of the score, from `layoutScene()`.
  * @param seed The seed of the plan.
  * @param models The player models of the score, which the layout shares. A new cache by default.
- * @param poses The pose plan of the score. The plan of the seed of the app by default.
  * @returns The plan for `cameraAt()`.
  */
 export function prepareShots(
@@ -2990,9 +2972,8 @@ export function prepareShots(
   layout: SceneLayout,
   seed: number,
   models = new ModelCache(),
-  poses = preparePoses(score, layout, POSE_SEED, models),
 ): ShotPlan {
-  return runAll(planShotsSteps(score, layout, seed, models, null, poses));
+  return runAll(planShotsSteps(score, layout, seed, models, null));
 }
 
 /**
@@ -3002,7 +2983,8 @@ export function prepareShots(
  * @param layout The layout of the score, from `layoutScene()`.
  * @param seed The seed of the plan.
  * @param models The player models of the score, which the layout shares.
- * @param poses The pose plan of the score.
+ * @param _poses The pose plan of the score. The planner does not read it, because it makes no
+ *   detail inserts. The parameter stays for the callers of the app.
  * @returns The steps, which return the plan for `cameraAt()`.
  */
 export function prepareShotsSteps(
@@ -3010,9 +2992,9 @@ export function prepareShotsSteps(
   layout: SceneLayout,
   seed: number,
   models: ModelCache,
-  poses: PosePlan,
+  _poses?: PosePlan,
 ): Steps<ShotPlan> {
-  return planShotsSteps(score, layout, seed, models, null, poses);
+  return planShotsSteps(score, layout, seed, models, null);
 }
 
 /**
@@ -3035,7 +3017,6 @@ export function prepareShotsSteps(
  * @param seed The seed of the plan.
  * @param range The range of the traced cuts, in song seconds.
  * @param models The player models of the score, which the layout shares. A new cache by default.
- * @param poses The pose plan of the score. The plan of the seed of the app by default.
  * @returns The plan and the trace of each cut of the range.
  */
 export function traceShots(
@@ -3044,9 +3025,8 @@ export function traceShots(
   seed: number,
   range: TraceRange,
   models = new ModelCache(),
-  poses = preparePoses(score, layout, POSE_SEED, models),
 ): ShotTrace {
   const sink: TraceSink = { range, cuts: [], kept: new Map(), cut: null, attempt: null };
-  const plan = runAll(planShotsSteps(score, layout, seed, models, sink, poses));
+  const plan = runAll(planShotsSteps(score, layout, seed, models, sink));
   return { plan, cuts: sink.cuts };
 }
