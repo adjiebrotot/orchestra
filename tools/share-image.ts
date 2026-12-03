@@ -1,9 +1,9 @@
 // Writes the share image of the site (design 7.4): a JPEG of 1200 × 630 of the default demo
 // during play, from a camera above and behind the conductor, with the light effects and the title
-// of `tools/share-card.ts`. The meta tags `og:image` of `index.html` name it. The target image is
-// `docs/reference/share-card.webp`. Run it with `pnpm share-image [--out <file>] [--camera <JSON>]`,
-// which writes the presets and the demos of `public/` first. `--camera` replaces the position, the
-// target, and the field of view of `SHARE_CAMERA` for a trial, for example a close shot.
+// of `tools/share-card.ts`. The meta tags `og:image` of `index.html` name it. Run it with
+// `pnpm share-image [--out <file>] [--camera <JSON>]`, which writes the presets and the demos of
+// `public/` first. `--camera` replaces the position, the target, and the field of view of
+// `SHARE_CAMERA` for a trial, for example a close shot.
 //
 // The tool builds the site with the camera plugin of `pnpm close-views` (`aimPlugin()`) and with
 // `hideBeamPlugin()` into a temporary folder, and serves it (`startVariantSite()`). The page gets

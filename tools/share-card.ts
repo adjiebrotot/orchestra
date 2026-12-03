@@ -1,6 +1,5 @@
 // Draws the share card (design 7.4): the light effects and the title over a frame of the stage.
-// `tools/share-image.ts` renders the frame and calls `composeCard()`. The target image is
-// `docs/reference/share-card.webp`.
+// `tools/share-image.ts` renders the frame and calls `composeCard()`.
 //
 // Chromium draws the card from HTML and CSS, with no image library. Each layer is an element over
 // the frame, from the bottom to the top:
