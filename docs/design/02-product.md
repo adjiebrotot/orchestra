@@ -452,13 +452,13 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   the page "Create" (10.2).
   `index.html` holds the same load state as static HTML and the style sheets in its head (inline
   in the build, 7.2), so the first paint shows no unstyled page.
-- **Drawer**: a floating panel in `--panel-glass`, nearly opaque, so that its dim text keeps
-  4.5:1 over white fur. Only the panel of the current tab scrolls. The arrow keys, Home, and End
-  move between the tabs, as the tabs pattern of WAI-ARIA says. While the drawer is open in Free
-  mode, the camera moves its frame with `setViewOffset()` (`stageCover()`), and the canvas fills
-  the window, so the opaque canvas shows no edge. A wide window opens the drawer at start
-  (`isWideLayout()`), so that the stage does not move at the click on play. The change to
-  Cinematic mode closes it (2.3).
+- **Drawer**: a floating panel in `--panel-glass`, translucent with a blur of the stage. Its opacity
+  is the lowest at which its dim text keeps 4.5:1 over white fur. Only the panel of the current tab
+  scrolls. The arrow keys, Home, and End move between the tabs, as the tabs pattern of WAI-ARIA
+  says. While the drawer is open in Free mode, the camera moves its frame with `setViewOffset()`
+  (`stageCover()`), and the canvas fills the window, so the opaque canvas shows no edge. A wide
+  window opens the drawer at start (`isWideLayout()`), so that the stage does not move at the click
+  on play. The change to Cinematic mode closes it (2.3).
   - **Demos**: a row with the title, the composer, and the length, and no cover. A long title
     wraps, because an ellipsis would hide a part of it. The current row has a level meter from the
     notes of the score (`meterLevels()`), so the UI owns no audio code. The meter has a column of

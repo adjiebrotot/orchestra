@@ -3,8 +3,9 @@
 :root {
   --bg-overlay: rgba(16, 13, 11, 0.72);
   --panel: #17130f;
-  /* The floating panel of the drawer: nearly opaque, with a blur of the stage behind it. */
-  --panel-glass: rgba(21, 18, 16, 0.96);
+  /* The floating panels of the drawer and the bar: translucent, with a blur of the stage behind
+     them. 0.82 is the lowest opacity at which --text-dim keeps 4.5:1 over white fur. */
+  --panel-glass: rgba(21, 18, 16, 0.82);
   /* The thin line between the rows of a list. */
   --line-faint: rgba(255, 240, 220, 0.06);
   --line: rgba(255, 240, 220, 0.1);
@@ -1261,8 +1262,8 @@ body:has(.sheet:not([hidden])) .first-screen .intro {
   gap: 4px;
   padding: 0 8px;
   background: var(--panel-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--line);
   border-radius: var(--radius-float);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
@@ -1539,8 +1540,8 @@ input[type='range']:disabled::-moz-range-thumb {
   bottom: 80px;
   width: 340px;
   background: var(--panel-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--line);
   border-radius: var(--radius-float);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
@@ -1599,7 +1600,8 @@ body.is-building #stage {
 }
 
 /* The top of the drawer: the tabs at the left and the close button at the right (design 2.8).
-   It stays above the panel, which scrolls below it, so that the tabs stay in reach. */
+   It stays above the panel, which scrolls in its own box below it, so that the tabs stay in
+   reach. It has no fill of its own, so it shows the glass of the drawer. */
 .drawer-top {
   position: relative;
   z-index: 1;
@@ -1610,7 +1612,6 @@ body.is-building #stage {
   margin: 0 -16px 8px;
   padding: 8px 10px 0 16px;
   border-bottom: 1px solid var(--line-faint);
-  background: var(--panel);
 }
 
 .tab-list {
@@ -1824,14 +1825,14 @@ body.is-building #stage {
 }
 
 /* The file button below the demo list. It stays at the bottom of the drawer while the rows
-   above it scroll. */
+   above it scroll in their own box. It has no fill of its own, so it shows the glass of the
+   drawer. */
 .file-picker {
   position: relative;
   z-index: 1;
   flex: none;
   margin: 4px -16px -16px;
   padding: 12px 16px 16px;
-  background: linear-gradient(to bottom, transparent, var(--panel) 12px);
 }
 
 .file-button {
@@ -2798,7 +2799,6 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
     place-items: center;
     height: 24px;
     margin: 0 -16px;
-    background: var(--panel);
     cursor: grab;
     touch-action: none;
   }
