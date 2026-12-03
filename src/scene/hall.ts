@@ -23,6 +23,7 @@ import type { HallMesh } from './hall-mesh.ts';
 import { addBalconies, balconyStations } from './hall-balcony.ts';
 import { addCeiling, ceilingPlan } from './hall-ceiling.ts';
 import { addFrame } from './hall-frame.ts';
+import { frontCenter, stageFront } from './hall-front.ts';
 import { ORGAN, addOrgan, organPipes } from './hall-organ.ts';
 import { addWalls, oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
@@ -65,11 +66,11 @@ export const HALL = {
    */
   centerZ: 0.88,
   /**
-   * The depth of the stage in front of the stage outline of the layout, which holds the players:
-   * the stage top reaches this far past the front players, as the front of the stage of the
-   * Konzerthaus in Berlin (`docs/reference/hall-reference.md`, section 2).
+   * The curved front edge of the stage, as parts of the hall unit: how far the apex stands in
+   * front of the stage outline of the layout, which holds the players, and how far the edge falls
+   * back at each side wall. The arc keeps every footprint of the layout on the stage.
    */
-  stageGap: 0.07,
+  front: { apex: 0.108, sag: 0.37 },
   /** The height of the walls above the floor. */
   wallHeight: 1.5,
   /** The wanted width of a bay of a wall: a pilaster and a panel. */
@@ -215,7 +216,7 @@ export function hallRoom(stageSide: number): HallRoom {
     x1: halfX,
     z0: centerZ - halfZ,
     z1: centerZ + halfZ,
-    stageFront: stageSide / 2 + HALL.stageGap * unit,
+    front: stageFront(stageSide / 2 + HALL.front.apex * unit, halfX, HALL.front.sag * unit),
     tiers: HALL.tiers.map((tier) => ({
       floor: floorY + tier.height * unit,
       underside: floorY + (tier.height - HALL.slab) * unit,
@@ -458,6 +459,7 @@ function shellMaterial(
         ),
       },
       uFront: { value: new Vector2(apronHeight(room), ORGAN.ledge.height * unit) },
+      uArc: { value: new Vector2(frontCenter(room.front), room.front.radius) },
       uStageBand: { value: new Vector2(STAGE_WALL.cornice * unit, STAGE_WALL.frieze * unit) },
       uFabric: { value: new Vector3(...srgb(HALL_COLORS.fabric)) },
       uPoolColor: { value: new Vector3(...light.pool) },

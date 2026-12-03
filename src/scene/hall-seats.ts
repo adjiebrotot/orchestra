@@ -1,4 +1,5 @@
 import type { Vec3 } from '../models/tuples.ts';
+import { frontZ } from './hall-front.ts';
 import { addFacing } from './hall-mesh.ts';
 import type { TriangleList } from './hall-mesh.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
@@ -23,6 +24,8 @@ export const SEATS = {
   aisle: 3,
   /** The half width of the middle block, in seats. */
   middle: 5,
+  /** The most seats of a part of a block of the stalls: a part has its own first row at the curved stage edge. */
+  part: 6,
   /** The free width between the blocks and the balcony columns at the side wall, in meters. */
   wallAisle: 0.6,
   /**
@@ -159,8 +162,30 @@ export function addSeatRow(
 }
 
 /**
+ * Splits the blocks of the stalls into parts of at most {@link SEATS}.part seats. A part has the
+ * same width, and its edges lie on whole seats, as the edges of a block.
+ *
+ * @param blocks The blocks across the room.
+ * @returns The parts, from the left.
+ */
+function seatParts(blocks: readonly SeatBlock[]): readonly SeatBlock[] {
+  return blocks.flatMap(([from, to]) => {
+    const seats = Math.round((to - from) / SEATS.pitch);
+    const count = Math.max(1, Math.ceil(seats / SEATS.part));
+    return Array.from({ length: count }, (_, k): SeatBlock => {
+      const a = from + Math.round((seats * k) / count) * SEATS.pitch;
+      const b = from + Math.round((seats * (k + 1)) / count) * SEATS.pitch;
+      return [a, b];
+    });
+  });
+}
+
+/**
  * Adds the stalls: flat rows of seats on the floor in front of the stage, with the blocks and the
- * aisles of {@link seatBlocks}. The seats face the stage.
+ * aisles of {@link seatBlocks}. The seats face the stage. The rows stand on one grid from the wall
+ * at the audience end, and each part of a block starts at the first row that keeps
+ * {@link SEATS}.stalls.frontGap from the curved front edge of the stage, so the front of the
+ * stalls follows the curve in steps.
  *
  * @param list The triangles of the shell.
  * @param room The plan.
@@ -168,16 +193,20 @@ export function addSeatRow(
  */
 export function addStalls(list: TriangleList, room: HallRoom, palette: HallPalette): void {
   const { frontGap, endGap, pitch } = SEATS.stalls;
-  const blocks = seatBlocks((room.x1 - room.x0) / 2, reserved(room));
-  const first = room.stageFront + frontGap + SEATS.depth;
+  const parts = seatParts(seatBlocks((room.x1 - room.x0) / 2, reserved(room)));
   const last = room.z1 - endGap;
-  for (let z = first; z <= last; z += pitch) {
-    addSeatRow(
-      list,
-      { origin: [0, z], across: [1, 0], toward: [0, -1], base: room.floorY },
-      blocks,
-      palette,
-    );
+  for (const part of parts) {
+    // The edge of the stage is nearest to the seats at the place of the part nearest to the axis.
+    const near = part[0] <= 0 && part[1] >= 0 ? 0 : Math.min(Math.abs(part[0]), Math.abs(part[1]));
+    const first = frontZ(room.front, near) + frontGap + SEATS.depth;
+    for (let z = last; z >= first - 1e-6; z -= pitch) {
+      addSeatRow(
+        list,
+        { origin: [0, z], across: [1, 0], toward: [0, -1], base: room.floorY },
+        [part],
+        palette,
+      );
+    }
   }
 }
 
@@ -232,8 +261,8 @@ export function addCarpets(list: TriangleList, room: HallRoom, palette: HallPale
   const left = (wide ? blocks[0]?.[1] : blocks[0]?.[0]) ?? 0;
   const right = (wide ? blocks.at(-1)?.[0] : blocks[0]?.[1]) ?? 0;
   const y = room.floorY + lift;
-  const front = room.stageFront + frontGap;
-  const frontNear = room.stageFront + stageGap;
+  const front = room.front.apex + frontGap;
+  const frontNear = room.front.apex + stageGap;
   const frontFar = front - rowGap;
   addCarpet(list, [left, frontNear, right, frontFar], y, palette);
   for (let k = 1; k < blocks.length; k++) {

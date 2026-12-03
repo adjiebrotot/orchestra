@@ -1560,28 +1560,34 @@ hall wins over the round hall that `scene.png` shows (design 1).
   each door (`addStageWall()`). These parts have a fixed kind (`FIXED_KIND`), so that they never
   fade and never hide a player.
 - **Stage.** The stage fills the room from the left wall to the right wall and from the wall behind
-  it to a straight front edge (`hallStage()` of `scene/hall-stage.ts`), as the stage of the
-  Konzerthaus in Berlin. It is the stage mesh of the layout with a top of its own: boards in rows
-  across the full width, with the same tones, lines, and finish as the walnut stage, and no raised
+  it to a curved front edge (`hallStage()` of `scene/hall-stage.ts`), as the stage of
+  `hall-target.webp`. The edge is an arc of a circle that bulges toward the audience (`StageFront`
+  of `scene/hall-front.ts`, `HALL.front`). Its apex stands past the front of the stage outline of
+  the layout, and it falls back at each side wall. The arc keeps each footprint of the layout on the
+  stage. It is the stage mesh of the layout with a top of its own: boards in rows across the full
+  width, cut at the arc, with the same tones, lines, and finish as the walnut stage, and no raised
   lip. The top is at y = 0, so the podium of the conductor stands on it with no seam. The layout of
-  the players does not change: its stage outline only gives their places, and the stage reaches
-  `HALL.stageGap` past the front players. The mesh has no edge, because the front of the stage is a
-  part of the shell (Apron). The pool of the stage lights falls off to the sides and the back, so
-  the parts of the stage beside the orchestra stay dim.
+  the players does not change: its stage outline only gives their places. The mesh has no edge,
+  because the front of the stage is a part of the shell (Apron). The pool of the stage lights falls
+  off to the sides and the back, so the parts of the stage beside the orchestra stay dim.
 - **Stalls.** The floor in front of the stage holds flat rows of red seats that face the stage
   (`addStalls()` of `scene/hall-seats.ts`). The first row stands `SEATS.stalls.frontGap` in front of
-  the front edge of the stage (`HallRoom.stageFront`, `HALL.stageGap`). A row has a middle block and
-  a block at each side, with an aisle between them (`SEATS`, `seatBlocks()`). The blocks end on
-  whole seats, and the shader draws the seams from the world position with the same pitch
-  (`SEAT_PITCH`). A seat has the size of a person in meters, for each size of the stage. The shader
-  gives a seat a padded panel and a wooden cap on its backrest, an arm rest of wood at each side of
-  the cushion, and a wooden post at each seam on its rear. A red carpet with a gilded border and a
-  lattice of diamonds lies in front of the stage and in each aisle (`addCarpets()`, `SEATS.carpet`).
-- **Apron.** The front of the stage is one panelled face along its front edge, from one side wall to
-  the other (`addApron()` of `scene/hall-apron.ts`). A gilded nosing (`NOSING`) stands on its top: a
-  box a little above the boards that covers their ends, so that the edge has no crack. The shader
-  draws a framed panel in each step along the face (`panelFront()`), as for the ledge of the organ.
-  The faces are fixed, so that they never hide a player.
+  the curved front edge of the stage. A block of seats splits into parts of at most `SEATS.part`
+  seats. The rows stand on one grid from the wall at the audience end, and each part starts at the
+  first row that keeps the gap, so the front of the stalls follows the curve in steps. A row has a
+  middle block and a block at each side, with an aisle between them (`SEATS`, `seatBlocks()`). The
+  blocks end on whole seats, and the shader draws the seams from the world position with the same
+  pitch (`SEAT_PITCH`). A seat has the size of a person in meters, for each size of the stage. The
+  shader gives a seat a padded panel and a wooden cap on its backrest, an arm rest of wood at each
+  side of the cushion, and a wooden post at each seam on its rear. A red carpet with a gilded border
+  and a lattice of diamonds lies in front of the stage and in each aisle (`addCarpets()`,
+  `SEATS.carpet`).
+- **Apron.** The front of the stage is one panelled face along its curved front edge, from one side
+  wall to the other (`addApron()` of `scene/hall-apron.ts`). The face and the nosing are polylines
+  with the corners of `frontCorners()`, the same corners as the cut of the boards. A gilded nosing
+  (`NOSING`) stands on its top: a box a little above the boards that covers their ends, so that the
+  edge has no crack. The shader draws a framed panel in each step along the arc (`panelFront()`,
+  `uArc`), as for the ledge of the organ. The faces are fixed, so that they never hide a player.
 - **Balconies.** Two tiers of balcony (`HALL.tiers`) run along the two long walls and the wall at
   the audience end, as a U (`addBalconies()` of `scene/hall-balcony.ts`). Each has a slab, a front
   of ivory plaster with a band of gilded rosettes, a red panel with a gilded frame in each bay, and

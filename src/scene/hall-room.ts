@@ -1,5 +1,6 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
+import type { StageFront } from './hall-front.ts';
 import { addFacing } from './hall-mesh.ts';
 import type { TriangleList } from './hall-mesh.ts';
 import { HALL_KIND } from './hall-shader.ts';
@@ -39,10 +40,11 @@ export interface HallRoom {
   /** The z of the inner face of the wall at the audience end. */
   readonly z1: number;
   /**
-   * The z of the front edge of the stage. The stage fills the room from its side walls and from
-   * the wall behind it to this edge, and the stalls start in front of it.
+   * The front edge of the stage: an arc that bulges toward the audience ({@link StageFront}). The
+   * stage fills the room from its side walls and from the wall behind it to this edge, and the
+   * stalls start in front of it.
    */
-  readonly stageFront: number;
+  readonly front: StageFront;
   /** The balcony tiers, from the lowest. */
   readonly tiers: readonly HallTier[];
   /**

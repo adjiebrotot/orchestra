@@ -4,6 +4,7 @@ import { rimLightPlace } from '../models/beam.ts';
 import { HASH_GLSL } from './hash-glsl.ts';
 import { RIM_LIGHT } from './lights.ts';
 import type { HALL_FLOOR } from './hall.ts';
+import { frontCenter } from './hall-front.ts';
 import { roomCenter } from './hall-room.ts';
 import type { HallRoom } from './hall-room.ts';
 
@@ -19,7 +20,7 @@ void main() {
 const FLOOR_FRAGMENT = /* glsl */ `
 uniform vec3 uFar;
 uniform vec3 uEdge;
-uniform float uFront;
+uniform vec2 uFront;
 uniform float uReach;
 uniform vec3 uGlossLight;
 uniform vec3 uGlossColor;
@@ -35,8 +36,9 @@ varying vec2 vFloor;
 
 ${HASH_GLSL}
 void main() {
-  // The distance in front of the stage edge. The floor under the stage never shows.
-  float outside = max(vFloor.y - uFront, 0.0);
+  // The distance in front of the curved stage edge: from the circle of its arc (the z of the
+  // center, then the radius). The floor under the stage never shows.
+  float outside = max(length(vec2(vFloor.x, vFloor.y - uFront.x)) - uFront.y, 0.0);
   float d = outside / uReach;
   // The boards of the floor run from the back to the front, with a small change of value.
   vec2 board = vec2(vFloor.x / 0.8, vFloor.y / 3.2);
@@ -116,7 +118,7 @@ export function createFloor(
       uniforms: {
         uFar: { value: new Color(values.far) },
         uEdge: { value: new Color(values.edge) },
-        uFront: { value: room.stageFront },
+        uFront: { value: new Vector2(frontCenter(room.front), room.front.radius) },
         uReach: { value: values.reach * stageSide },
         uGlossLight: { value: new Vector3(...rimLightPlace(stageSide)) },
         uGlossColor: {

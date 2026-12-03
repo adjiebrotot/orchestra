@@ -152,6 +152,7 @@ uniform vec3 uShell;
 uniform vec4 uStageWall;
 uniform vec2 uStageBand;
 uniform vec2 uFront;
+uniform vec2 uArc;
 uniform vec3 uFabric;
 uniform vec3 uPoolColor;
 varying vec3 vColor;
@@ -405,8 +406,9 @@ void main() {
     albedo = panelFront(vColor, p.x, uBay.y, vLocal * uFront.y, uFront.y, relief);
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.apron}) {
-    // The panelled front of the stage, as the skirt of a stage in a hall.
-    float s = dot(p.xz, vec2(-n.z, n.x));
+    // The panelled front of the stage, as the skirt of a stage in a hall. The place along the
+    // curved front is the length of the arc from the stage axis.
+    float s = uArc.y * atan(p.x, p.z - uArc.x);
     albedo = panelFront(vColor, s, 0.075 * uUnit, a, uFront.x, relief);
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.carpet}) {
