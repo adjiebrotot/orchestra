@@ -178,6 +178,17 @@ export class LibraryBridge {
   }
 
   /**
+   * Loads the chunk `library` after the first piece shows (design 2.3, 10.10), so that the top nav
+   * shows "Sign in" or the account button. A failed load shows no message, and the first use of
+   * the library loads again.
+   */
+  preload(): void {
+    if (ACCOUNTS && !this.#load) {
+      this.#loadPanel(true).catch(() => undefined);
+    }
+  }
+
+  /**
    * Marks the row of the current piece in the library panel (design 10.2). The row of a piece of
    * the library takes the meter after the demo list gave it up.
    *
@@ -296,9 +307,10 @@ export class LibraryBridge {
    * "Create", the hash `#library`, or "Save to the library". The panel then reads the session. A
    * failed load shows the message with "Try again".
    *
+   * @param quiet True for a load before the first use, which shows no message after a failure.
    * @returns The panel.
    */
-  #loadPanel(): Promise<LibraryPanel> {
+  #loadPanel(quiet = false): Promise<LibraryPanel> {
     // A build with no server has no library, so the minifier drops the code below (design 10.1).
     if (!ACCOUNTS) {
       return Promise.reject(new Error('This build has no library.'));
@@ -316,6 +328,9 @@ export class LibraryBridge {
     });
     load.catch((error: Error) => {
       this.#load = null;
+      if (quiet) {
+        return;
+      }
       this.#failed = true;
       this.#stage.showMessage(failureMessage('library', performance.now() / 1000));
       reportError(error);

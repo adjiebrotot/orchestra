@@ -21,6 +21,12 @@ import { showFullPageMessage } from './ui/full-page-message.ts';
 declare const PAWCHESTRA_ANALYTICS: boolean;
 
 /**
+ * The time after the first piece shows until the chunk `library` loads for the top nav, in ms
+ * (design 2.3, 10.10). The first frames of the stage run before it.
+ */
+const LIBRARY_PRELOAD_MS = 2000;
+
+/**
  * Makes the scene of the stage, or gives `null` for a browser with no WebGL2 (design 2.6). The
  * renderer can also fail to make its context, for example with no GPU. The probe, the renderer,
  * and the app each start in a later task, so that no task of the load blocks the page (design
@@ -143,6 +149,11 @@ function start(canvas: HTMLCanvasElement, scene: StageScene): void {
     .then(() => {
       if (ACCOUNTS) {
         app.showHashPanel(hash);
+        // The top nav shows "Sign in" or the account, so the chunk `library` loads soon after the
+        // first piece shows, also on the stage (design 2.3, 10.10).
+        setTimeout(() => {
+          app.preloadLibrary();
+        }, LIBRARY_PRELOAD_MS);
       }
       // The agent tools load after the first frame of the first piece, and only in a browser
       // with WebMCP, so that each other browser loads no byte of them (design 12.6).

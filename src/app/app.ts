@@ -517,6 +517,14 @@ export class App {
   }
 
   /**
+   * Loads the chunk `library` with no message after a failure (design 2.3, 10.10), so that the top
+   * nav shows "Sign in" or the account button: `LibraryBridge.preload()`.
+   */
+  preloadLibrary(): void {
+    this.#library.preload();
+  }
+
+  /**
    * Shows the page "Create" for the hash `#library`, and also shows the message of a failed
    * sign-in for `#sign-in-error` (design 10.2, 10.7): `LibraryBridge.showHashPanel()`.
    *
