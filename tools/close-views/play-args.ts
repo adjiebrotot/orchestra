@@ -31,7 +31,6 @@ import type { DemoLayout } from '../demo-layout.ts';
 import { patchedDemo } from '../patch-demos.ts';
 import { midiPath } from '../probe-demos.ts';
 import { sha256 } from '../ref-tree.ts';
-import { openDrawer } from '../screenshots.ts';
 import { castRoleOf } from './roles.ts';
 import type { CellSize } from './images.ts';
 import { elevationOf, modeLine, namedItem, onceEach } from './options.ts';
@@ -449,22 +448,16 @@ function jsonCamera(text: string): PlayCamera {
 }
 
 /**
- * Clicks "Reset view" (design 2.5). A phone layout keeps the button in the group "Playback" of the
- * tab "Settings" of the drawer (design 2.8), so the click opens the drawer there first, and
- * closes it after.
+ * Clicks "Reset view" over the stage (design 2.5). The button shows only after a change of the
+ * view in Free mode, so with no button the view is the default view already.
  *
  * @param page The page, during play.
  */
 export async function resetView(page: Page): Promise<void> {
-  const reset = page.getByRole('button', { name: 'Reset view' });
+  const reset = page.locator('.reset-view:not([hidden])');
   if (await reset.isVisible()) {
     await reset.click();
-    return;
   }
-  await openDrawer(page);
-  await page.click('#tab-settings');
-  await reset.click();
-  await page.click('.close-drawer');
 }
 
 /**
