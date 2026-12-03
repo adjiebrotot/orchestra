@@ -248,7 +248,14 @@ export class Ui {
     });
     const creditsLine = createElement('div', 'credits-line');
     creditsLine.append(creditsLink);
-    this.title.addShare(this.#createShare(target));
+    // "Share" stands in the top nav, beside the account (design 2.2). A build with no nav keeps it
+    // below the composer.
+    const share = this.#createShare(target);
+    if (this.topNav) {
+      this.topNav.addShare(share);
+    } else {
+      this.title.addShare(share);
+    }
     this.settingsMenu = new SettingsMenu(
       this.bar.settingsButton,
       target,
@@ -308,7 +315,7 @@ export class Ui {
   }
 
   /**
-   * Creates the button "Share" and its status line below the piece title (design 2.2, 2.8). A
+   * Creates the button "Share" and its status line (design 2.2, 2.8). A
    * touch device opens the share sheet of the system, and another device copies the link into the
    * clipboard. The status line is a polite live region, and it clears after
    * {@link LINK_STATUS_MS}.

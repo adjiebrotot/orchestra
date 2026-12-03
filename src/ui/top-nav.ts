@@ -5,7 +5,7 @@ import { createElement, setAttribute } from './dom.ts';
 /**
  * The top nav of a build with the server (design 2.3, 2.8): a bar of 56 px across the top of the
  * window. It holds the logo with the link to GitHub at the left, the links "Stage", "Discover",
- * and "Create", and the place of the account at the right. The current link has
+ * and "Create", and "Share" with the place of the account at the right. The current link has
  * `aria-current="page"` and a gold line at its foot. A plain click shows the page in the app, and
  * a click with a modifier key opens the link as the browser does.
  */
@@ -48,6 +48,15 @@ export class TopNav {
       links.append(link);
     }
     this.element.append(logo, links, this.account);
+  }
+
+  /**
+   * Adds the button "Share" with its status line before the place of the account (design 2.2).
+   *
+   * @param share The button and its status line.
+   */
+  addShare(share: HTMLElement): void {
+    this.account.before(share);
   }
 
   /**

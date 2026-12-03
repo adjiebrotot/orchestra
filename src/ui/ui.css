@@ -512,6 +512,80 @@ body.has-nav .top-nav .logo {
   }
 }
 
+/* "Share" in the top nav (design 2.2): an outlined pill as "Sign in", before the account. Its
+   status line shows below it, so that the nav does not move. A page shows no piece, so the pill
+   hides there. A phone shows only the icon. */
+.top-nav .share-line {
+  position: relative;
+  display: flex;
+  margin-left: auto;
+}
+
+.top-nav .share-line ~ .nav-account {
+  margin-left: 0;
+}
+
+.top-nav .share {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px 0 12px;
+  border: 1px solid var(--pill-line);
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--text);
+  transition:
+    background-color 0.12s,
+    border-color 0.12s;
+}
+
+.top-nav .share:hover {
+  border-color: rgba(255, 255, 255, 0.45);
+  background: var(--line);
+}
+
+.top-nav .share svg {
+  width: 16px;
+  height: 16px;
+}
+
+.top-nav .link-status {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--panel);
+  color: var(--text);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.top-nav .link-status:empty {
+  display: none;
+}
+
+body[data-page] .top-nav .share-line {
+  display: none;
+}
+
+body[data-page] .top-nav .nav-account {
+  margin-left: auto;
+}
+
+@media (max-width: 699px) {
+  .top-nav .share {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .top-nav .share-text {
+    display: none;
+  }
+}
+
 /* In Cinematic mode during play, the nav hides with the bar, so that the film fills the screen
    (design 2.3). */
 body.is-ui-hidden .top-nav {
