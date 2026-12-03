@@ -47,7 +47,8 @@
   --title-left: clamp(16px, 2.8vw, 40px);
   /* The top edge of the title box: the logo starts here. */
   --title-top: 14px;
-  /* The space between the bar and the bottom edge of the window. */
+  /* The space between the bar and the bottom edge of the window. The controls at the right of
+     the top nav keep the same space from the right edge. */
   --bar-gap: 12px;
   /* The height of the roll of the note lights (design 2.8). The app sets it for each piece,
      because the roll has one lane for each seat (`noteLightsHeight()`). */
@@ -399,6 +400,8 @@ body.has-nav .title .logo {
   margin: 0 0 0 -4px;
 }
 
+/* The logo starts at the inset of the title. The controls at the right end at the inset of the
+   drawer and the bar (--bar-gap), so that their right edges make one line. */
 .top-nav {
   position: fixed;
   top: 0;
@@ -409,7 +412,7 @@ body.has-nav .title .logo {
   display: flex;
   align-items: center;
   gap: 28px;
-  padding: 0 var(--title-left);
+  padding: 0 var(--bar-gap) 0 var(--title-left);
   transition: opacity 0.2s;
 }
 
