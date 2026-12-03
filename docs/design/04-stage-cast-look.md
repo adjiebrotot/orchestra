@@ -1556,13 +1556,14 @@ hall wins over the round hall that `scene.png` shows (design 1).
   each door (`addStageWall()`). These parts have a fixed kind (`FIXED_KIND`), so that they never
   fade and never hide a player.
 - **Stalls.** The floor in front of the stage holds flat rows of red seats that face the stage
-  (`addStalls()` of `scene/hall-seats.ts`). A row has a middle block and a block at each side, with
-  an aisle between them (`SEATS`, `seatBlocks()`). The blocks end on whole seats, and the shader
-  draws the seams from the world position with the same pitch (`SEAT_PITCH`). A seat has the size of
-  a person in meters, for each size of the stage. The shader gives a seat a padded panel and a
-  wooden cap on its backrest, an arm rest of wood at each side of the cushion, and a wooden post at
-  each seam on its rear. A red carpet with a gilded border and a lattice of diamonds lies in front
-  of the stage and in each aisle (`addCarpets()`, `SEATS.carpet`).
+  (`addStalls()` of `scene/hall-seats.ts`). The first row stands `SEATS.stalls.frontGap` in front of
+  the front edge of the stage (`HallRoom.stageFront`, `HALL.stageGap`). A row has a middle block and
+  a block at each side, with an aisle between them (`SEATS`, `seatBlocks()`). The blocks end on
+  whole seats, and the shader draws the seams from the world position with the same pitch
+  (`SEAT_PITCH`). A seat has the size of a person in meters, for each size of the stage. The shader
+  gives a seat a padded panel and a wooden cap on its backrest, an arm rest of wood at each side of
+  the cushion, and a wooden post at each seam on its rear. A red carpet with a gilded border and a
+  lattice of diamonds lies in front of the stage and in each aisle (`addCarpets()`, `SEATS.carpet`).
 - **Apron.** The skirt of the stage has a panelled front (`addApron()` of `scene/hall-apron.ts`). It
   is one face on each of the eight sides of the outline, 2 cm out of the skirt. The shader draws a
   framed panel in each step along the face and a gilded rail on top (`panelFront()`), as for the

@@ -38,8 +38,11 @@ export interface HallRoom {
   readonly z0: number;
   /** The z of the inner face of the wall at the audience end. */
   readonly z1: number;
-  /** Half of the stage side: the stage edges are at this distance from the stage center. */
-  readonly stageHalf: number;
+  /**
+   * The z of the front edge of the stage. The stage fills the room from its side walls and from
+   * the wall behind it to this edge, and the stalls start in front of it.
+   */
+  readonly stageFront: number;
   /** The balcony tiers, from the lowest. */
   readonly tiers: readonly HallTier[];
   /**

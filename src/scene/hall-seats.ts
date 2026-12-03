@@ -169,7 +169,7 @@ export function addSeatRow(
 export function addStalls(list: TriangleList, room: HallRoom, palette: HallPalette): void {
   const { frontGap, endGap, pitch } = SEATS.stalls;
   const blocks = seatBlocks((room.x1 - room.x0) / 2, reserved(room));
-  const first = room.stageHalf + frontGap + SEATS.depth;
+  const first = room.stageFront + frontGap + SEATS.depth;
   const last = room.z1 - endGap;
   for (let z = first; z <= last; z += pitch) {
     addSeatRow(
@@ -232,8 +232,8 @@ export function addCarpets(list: TriangleList, room: HallRoom, palette: HallPale
   const left = (wide ? blocks[0]?.[1] : blocks[0]?.[0]) ?? 0;
   const right = (wide ? blocks.at(-1)?.[0] : blocks[0]?.[1]) ?? 0;
   const y = room.floorY + lift;
-  const front = room.stageHalf + frontGap;
-  const frontNear = room.stageHalf + stageGap;
+  const front = room.stageFront + frontGap;
+  const frontNear = room.stageFront + stageGap;
   const frontFar = front - rowGap;
   addCarpet(list, [left, frontNear, right, frontFar], y, palette);
   for (let k = 1; k < blocks.length; k++) {

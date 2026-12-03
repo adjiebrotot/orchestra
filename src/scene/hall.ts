@@ -61,6 +61,12 @@ export const HALL = {
    * the default camera, which is at about 1.9 stage sides.
    */
   centerZ: 0.65,
+  /**
+   * The depth of the stage in front of the stage outline of the layout, which holds the players:
+   * the stage top reaches this far past the front players, as the front of the stage of the
+   * Konzerthaus in Berlin (`docs/reference/hall-reference.md`, section 2).
+   */
+  stageGap: 0.07,
   /** The height of the walls above the floor. */
   wallHeight: 1.5,
   /** The wanted width of a bay of a wall: a pilaster and a panel. */
@@ -202,7 +208,7 @@ export function hallRoom(stageSide: number): HallRoom {
     x1: halfX,
     z0: centerZ - halfZ,
     z1: centerZ + halfZ,
-    stageHalf: stageSide / 2,
+    stageFront: stageSide / 2 + HALL.stageGap * unit,
     tiers: HALL.tiers.map((tier) => ({
       floor: floorY + tier.height * unit,
       underside: floorY + (tier.height - HALL.slab) * unit,
