@@ -77,7 +77,8 @@ the diagram, `[1.0×]` is the speed menu, `[c]` is "Cinematic camera", `[ ]` is 
 - The bar holds play and pause, the time, the seek bar, the length, the speed menu, the volume,
   "Cinematic camera", full screen, and the drawer button. The speed menu is a pill with the current
   speed (`SPEEDS`), because a user changes the speed during play, as in a video player. The volume
-  is a mute button, and its slider opens beside it on hover or focus. The bar keeps only the
+  is a mute button with its slider beside it. The slider always shows, so that the user sees the
+  volume at once. The bar keeps only the
   controls of each play, and the tab "Settings" of the drawer holds the rest. "Reset view" (2.5)
   stands over the stage at the bottom right. During play, the bar and the pointer hide after a short
   time with no pointer motion. A hidden bar ignores the pointer, so the first tap only shows it.

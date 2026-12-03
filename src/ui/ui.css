@@ -1378,31 +1378,12 @@ body.is-ui-hidden .drawer * {
   min-width: 64px;
 }
 
-/* The volume group: the mute button and the slider (design 2.8). With a mouse, the slider opens
-   to its right while the pointer or the focus is in the group, so the bar at rest shows seven
-   controls. A Tab to the slider opens it. A touch screen has no hover, so it always shows. */
+/* The volume group: the mute button and the slider (design 2.8). The slider always shows at its
+   full width, so that the user sees the volume and does not have to find it. */
 .volume-group {
   display: flex;
   align-items: center;
   gap: 4px;
-}
-
-@media (hover: hover) {
-  .volume-group .volume {
-    width: 0;
-    min-width: 0;
-    opacity: 0;
-    pointer-events: none;
-    transition:
-      width 0.2s,
-      opacity 0.2s;
-  }
-
-  .volume-group:is(:hover, :focus-within) .volume {
-    width: 104px;
-    opacity: 1;
-    pointer-events: auto;
-  }
 }
 
 /* The thin line between the transport and the buttons of the view (design 2.8). */
@@ -2578,7 +2559,6 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
 
   button,
   .speed,
-  .volume-group .volume,
   .toggle::before {
     transition: none;
   }

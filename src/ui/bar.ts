@@ -162,9 +162,8 @@ function createButtonText(text: string): HTMLElement {
 /**
  * The bar at the bottom (design 2.3, 2.8). From left to right: play or pause, the current time,
  * the seek bar, the duration, the speed menu, the volume group, "Cinematic camera", full screen,
- * and the drawer button. The volume group is the mute button with the volume slider, which opens
- * while the pointer or the keyboard focus is on the group. The tab "Settings" of the drawer holds
- * the other settings.
+ * and the drawer button. The volume group is the mute button with the volume slider, which always
+ * shows. The tab "Settings" of the drawer holds the other settings.
  */
 export class Bar {
   readonly element: HTMLElement;
@@ -285,8 +284,7 @@ export class Bar {
     this.#addTooltip(this.#fullScreen, CONTROL_KEYS.fullScreen);
     this.#addTooltip(this.#drawer, null);
 
-    // The mute button and the slider stand in one group, so that the slider stays open while the
-    // pointer moves from the button to it.
+    // The mute button and the slider stand in one group, with a small gap between them.
     const volumeGroup = createElement('div', 'volume-group');
     volumeGroup.append(this.#mute, this.#volume);
     const divider = createElement('span', 'bar-divider');
