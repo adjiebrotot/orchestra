@@ -26,7 +26,7 @@ export interface TopNavActions {
 export class TopNav {
   /** The `nav` element. */
   readonly element: HTMLElement;
-  /** The place of "Sign in" and of the account button, which the chunk `library` adds. */
+  /** The group at the right: "Share", "Sign in", and the account button of the chunk `library`. */
   readonly account = createElement('div', 'nav-account');
   /** The button "Sign in", which hides while a user is signed in. */
   readonly #signIn = createElement('button', 'nav-sign-in', SIGN_IN_TEXT);
@@ -79,12 +79,13 @@ export class TopNav {
   }
 
   /**
-   * Adds the button "Share" with its status line before the place of the account (design 2.2).
+   * Adds the button "Share" with its status line at the start of the group at the right (design
+   * 2.2).
    *
    * @param share The button and its status line.
    */
   addShare(share: HTMLElement): void {
-    this.account.before(share);
+    this.account.prepend(share);
   }
 
   /**

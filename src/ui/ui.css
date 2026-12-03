@@ -532,17 +532,12 @@ body.has-nav .top-nav .logo {
   }
 }
 
-/* "Share" in the top nav (design 2.2): a round icon button with no line, before the account. Its
-   status line shows below it, so that the nav does not move. A page shows no piece, so the
-   button hides there. */
+/* "Share" in the top nav (design 2.2): a round icon button with no line, at the start of the
+   group at the right. Its status line shows below it, so that the nav does not move. A page shows
+   no piece, so the button hides there. */
 .top-nav .share-line {
   position: relative;
   display: flex;
-  margin-left: auto;
-}
-
-.top-nav .share-line ~ .nav-account {
-  margin-left: 0;
 }
 
 .top-nav .share {
@@ -583,10 +578,6 @@ body.has-nav .top-nav .logo {
 
 body[data-page] .top-nav .share-line {
   display: none;
-}
-
-body[data-page] .top-nav .nav-account {
-  margin-left: auto;
 }
 
 /* A narrow phone has no room for the wordmark beside the links, "Share", and the account, so the
