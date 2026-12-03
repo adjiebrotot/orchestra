@@ -302,9 +302,14 @@ export function buildHall(stageSide: number): HallData {
  */
 export const HALL_FLOOR = {
   /** The floor far from the stage, in sRGB. In `mockup.png`, the dark floor has a value of 17. */
-  far: '#100b08',
+  far: '#2a1b12',
   /** The floor at the stage edge, in sRGB. In `mockup.png`, the floor below the lip has 36. */
   edge: '#3a2416',
+  /**
+   * The house light on the floor near a wall: the largest rise of the color, and the distance in
+   * hall units at which it falls to a third.
+   */
+  house: [1.2, 0.25],
   /** The distance from the stage edge where the spill halves, in stage sides. */
   reach: 0.12,
   /**

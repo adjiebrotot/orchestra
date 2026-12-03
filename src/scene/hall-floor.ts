@@ -30,6 +30,7 @@ uniform vec2 uBay;
 uniform vec3 uRows;
 uniform float uUnit;
 uniform vec3 uWarm;
+uniform vec2 uHouse;
 varying vec2 vFloor;
 
 ${HASH_GLSL}
@@ -41,6 +42,10 @@ void main() {
   float grain = 0.9 + 0.2 * hash2(floor(board + vec2(0.0, 7.0 * floor(board.x))));
   float seam = 1.0 - 0.35 * smoothstep(0.03, 0.0, abs(fract(board.x) - 0.5) - 0.47);
   vec3 color = mix(uFar, uEdge, 1.0 / (1.0 + d * d)) * grain * seam;
+  // The house light: the floor near a wall takes the warm light of the sconces and the plaster.
+  vec2 fromMiddle = abs(vFloor - uRoom.xy);
+  float nearWall = min(uRoom.z - fromMiddle.x, uRoom.w - fromMiddle.y);
+  color *= 1.0 + uHouse.x * exp(-nearWall / (uHouse.y * uUnit));
   // The polished floor reflects the lamps and the gilded rails of the hall wall as soft streaks.
   vec3 pos = vec3(vFloor.x, uFloorY, vFloor.y);
   vec3 view = normalize(cameraPosition - pos);
@@ -67,7 +72,9 @@ void main() {
     }
     float fresnel = 0.04 + 0.96 * pow(1.0 - max(view.y, 0.0), 5.0);
     float onFloor = step(0.0, max(outside.x, outside.y) - 1e-3);
-    color += uWarm * light * fresnel * 0.14 * onFloor;
+    // The wall itself shows in the polish: dark wood at its foot, and cream plaster above.
+    float tone = mix(0.3, 0.9, smoothstep(0.09 * uUnit, 0.12 * uUnit, height));
+    color += uWarm * (light * 0.14 + tone * 0.06) * fresnel * onFloor;
   }
   // The gloss: the reflection of the rim light on the polished floor, outside the stage.
   vec3 p = vec3(vFloor.x, uFloorY, vFloor.y);
@@ -121,6 +128,7 @@ export function createFloor(
         uRows: { value: new Vector3(...rows) },
         uUnit: { value: room.unit },
         uWarm: { value: new Vector3(...warm) },
+        uHouse: { value: new Vector2(...values.house) },
       },
     }),
   );

@@ -1580,10 +1580,12 @@ hall wins over the round hall that `scene.png` shows (design 1).
   and hang on the walls (`HALL.wallLamps`).
   The wall behind the stage has none in the middle (`HALL.wallLamps.backGap`), because a lamp
   there floated above the orchestra and near the title of the first screen (2.8).
-- **Floor.** The floor is a plane of the size of the room (`createFloor()` of `scene/hall-floor.ts`).
-  It holds a baked light, because lights cost GPU time on large surfaces. It also shows boards and
-  the soft streaks that the lamps make in its polish: its shader finds the point of the wall that
-  the reflected view ray hits, with no extra pass.
+- **Floor.** The floor is a plane of the size of the room (`createFloor()` of
+  `scene/hall-floor.ts`). It holds a baked light, because lights cost GPU time on large surfaces. It
+  also shows boards and the soft streaks that the lamps make in its polish: its shader finds the
+  point of the wall that the reflected view ray hits, with no extra pass. The reflection holds the
+  wooden foot and the cream plaster of the wall, and the floor near a wall takes the warm house
+  light of the sconces (`HALL_FLOOR.house`), so that the floor beside the stage is not black.
 - **Near faces.** All faces point into the room, so the near wall is culled for a camera outside
   the room. A part inside the band along a wall (`WALL_BAND` of `scene/hall-shader.ts`), such as a
   lamp, fades out over about two meters when the camera is beyond that wall (`OUTSIDE_FADE`), as the
