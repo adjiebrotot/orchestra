@@ -281,7 +281,7 @@ void main() {
   } else if (kind == ${HALL_KIND.column}) {
     // A gilded column with a bright foot and a bright capital.
     float capital = max(smoothstep(0.9, 0.94, vLocal), 1.0 - smoothstep(0.03, 0.06, vLocal));
-    albedo = uGold * (0.4 + 0.4 * capital);
+    albedo = uGold * (0.3 + 0.45 * capital);
   } else if (kind == ${HALL_KIND.ceiling}) {
     // The ceiling: coffers with ribs between them, a gilded fillet around each recess, and a
     // gilded rosette in the middle of each coffer.
