@@ -2038,6 +2038,60 @@ body.is-building #stage {
   color: var(--on-accent);
 }
 
+/* The setting "Scene" shows a picture of each venue with no stage (design 2.8): a card for each
+   scene, with the picture above the name. The current scene has a gold line around its picture
+   and a bright name. */
+.segmented.has-pictures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.segmented.has-pictures button {
+  display: grid;
+  gap: 6px;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-dim);
+  white-space: normal;
+}
+
+.segmented.has-pictures img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  object-fit: cover;
+  border-radius: var(--radius-button);
+  box-shadow: 0 0 0 1px var(--line);
+  transition:
+    box-shadow 0.12s,
+    filter 0.12s;
+}
+
+.segmented.has-pictures button:hover {
+  background: none;
+  color: var(--text);
+}
+
+.segmented.has-pictures button:hover img {
+  filter: brightness(1.15);
+}
+
+.segmented.has-pictures button[aria-pressed='true'] {
+  background: none;
+  color: var(--text);
+}
+
+.segmented.has-pictures button[aria-pressed='true'] img {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
 /* The settings line up with the text of the tabs and the demo rows. Each setting is a group with
    the same gaps: 8 px from the head line to the control, and 8 px to the dim line. The tabs
    "Seats" and "Settings" have the same space above their first label and between the groups, so

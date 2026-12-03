@@ -19,6 +19,16 @@ import type { SceneId } from '../scene/venue.ts';
 import type { SectionSize } from '../score/types.ts';
 import { createButton, createElement, setAttribute, setText } from './dom.ts';
 
+/**
+ * The picture of each scene for the setting "Scene" (design 2.8): a frame of the venue with no
+ * stage and no players, 192 × 120 px, in `public/scenes/`.
+ */
+const SCENE_PICTURES: Readonly<Record<SceneId, string>> = {
+  hall: 'scenes/hall.webp',
+  'christmas-town': 'scenes/christmas-town.webp',
+  'sunny-island': 'scenes/sunny-island.webp',
+};
+
 /** A segmented control: a group of toggle buttons, one of which is pressed (design 2.8). */
 class Segmented<T extends string> {
   readonly element: HTMLElement;
@@ -30,14 +40,33 @@ class Segmented<T extends string> {
    * @param label The `aria-label` of the group, for example "Quality".
    * @param options The buttons, in order.
    * @param onSelect The action of a click on a button.
+   * @param pictures The path of a picture for each button below the base path of the site, or
+   *   `null` for buttons with only a name. A picture loads when the control first shows.
    */
-  constructor(label: string, options: readonly SettingOption<T>[], onSelect: (value: T) => void) {
-    this.element = createElement('div', 'segmented');
+  constructor(
+    label: string,
+    options: readonly SettingOption<T>[],
+    onSelect: (value: T) => void,
+    pictures: Readonly<Record<T, string>> | null = null,
+  ) {
+    this.element = createElement('div', pictures ? 'segmented has-pictures' : 'segmented');
     this.element.setAttribute('role', 'group');
     this.element.setAttribute('aria-label', label);
     this.#buttons = options.map((option) => {
       const button = createButton('', '');
-      button.textContent = option.label;
+      if (pictures) {
+        // The name below the picture names the button, so the picture has no text of its own.
+        const picture = createElement('img');
+        picture.src = `${import.meta.env.BASE_URL}${pictures[option.value]}`;
+        picture.alt = '';
+        picture.width = 96;
+        picture.height = 60;
+        picture.loading = 'lazy';
+        picture.decoding = 'async';
+        button.append(picture, createElement('span', '', option.label));
+      } else {
+        button.textContent = option.label;
+      }
       button.addEventListener('click', () => {
         onSelect(option.value);
       });
@@ -199,7 +228,7 @@ export class Settings {
     playback.setAttribute('aria-label', 'Playback');
     playback.append(row);
     this.#notes = new Segmented('Show notes', NOTES_OPTIONS, actions.onNotes);
-    this.#scene = new Segmented('Scene', SCENE_OPTIONS, actions.onScene);
+    this.#scene = new Segmented('Scene', SCENE_OPTIONS, actions.onScene, SCENE_PICTURES);
     this.#sectionSize = new Segmented('Section size', SECTION_SIZE_OPTIONS, actions.onSectionSize);
     this.#quality = new Segmented('Quality', QUALITY_OPTIONS, actions.onQuality);
     this.#frameRate = new Segmented('Frame rate', FRAME_RATE_OPTIONS, actions.onFrameRate);

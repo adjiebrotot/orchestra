@@ -482,6 +482,11 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     (`measuredFrameRate()`). The note lights and the sheet music take one place, so "Show notes"
     selects one of them or none (11.6). "Wireframe" starts off, and the page does not store its
     state (2.7).
+  - **Scene pictures**: each button of "Scene" is a card with a picture of its venue above its
+    name, and the current scene has a gold line around its picture. A picture shows the venue
+    with no stage and no players, because the scene changes only the place around the stage. The
+    pictures are frames of the app at 192 × 120 px in `public/scenes/` (`pnpm scene-pictures`),
+    and they load lazily, so the first download does not hold them (7.2).
   - **Credits**: the link "Credits" at the end of the tab "Settings" is a `button` with
     `aria-haspopup="dialog"`, because it opens a native `<dialog>` and goes to no page. The dialog
     has the layout of the end credits of a film: a title card with the author, then "Now playing"
