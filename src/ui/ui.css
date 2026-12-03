@@ -580,9 +580,10 @@ body[data-page] .top-nav .share-line {
 }
 
 /* A narrow phone has no room for the wordmark beside the links, "Share", and the account, so the
-   nav shows only the paw. The wordmark stays for a screen reader, because it names the heading. */
+   nav shows only the paw. The wordmark stays for a screen reader, because it names the heading.
+   In Cinematic mode on the stage, only the logo shows, so it keeps the wordmark. */
 @media (max-width: 479px) {
-  body.has-nav .top-nav .logo .wordmark {
+  body.has-nav:is([data-page], :not(:has(.camera[aria-pressed='true']))) .top-nav .logo .wordmark {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -591,15 +592,45 @@ body[data-page] .top-nav .share-line {
   }
 }
 
-/* In Cinematic mode during play, the nav hides with the bar, so that the film fills the screen
-   (design 2.3). */
-body.is-ui-hidden .top-nav {
-  opacity: 0;
+/* In Cinematic mode, the top nav hides, also during a pause, so that the film fills the screen
+   (design 2.3). Only its logo stays, as the mark of the film at the top-left corner of the frame:
+   the place of the logo in a build with no nav, where the title shade covers it. The other parts
+   fade out and then hide, so that they take no focus and no pointer. */
+.top-nav > :not(.logo),
+.top-nav::before {
+  transition: opacity 0.6s ease;
 }
 
-body.is-ui-hidden .top-nav,
-body.is-ui-hidden .top-nav * {
-  pointer-events: none;
+body.has-nav:not([data-page]):has(.camera[aria-pressed='true'])
+  :is(.top-nav > :not(.logo), .top-nav .github),
+body.has-nav:not([data-page]):has(.camera[aria-pressed='true']) .top-nav::before {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.6s ease,
+    visibility 0s 0.6s;
+}
+
+body.has-nav:not([data-page]):has(.camera[aria-pressed='true']) .top-nav .logo {
+  position: fixed;
+  top: calc(var(--letterbox, 0px) + var(--title-top));
+  left: calc(var(--letterbox-side, 0px) + var(--title-left));
+}
+
+body.has-nav:not([data-page]):has(.camera[aria-pressed='true']) .title {
+  top: calc(var(--letterbox, 0px) + var(--title-top));
+}
+
+body.has-nav:not([data-page]):has(.camera[aria-pressed='true']) .title::before {
+  top: calc(-1 * var(--title-top));
+}
+
+/* A window in portrait has a low frame, so the logo stays at the top of the window there, as the
+   title of a build with no nav (design 2.3). */
+@media (orientation: portrait) {
+  body.has-nav:not([data-page]):has(.camera[aria-pressed='true']) :is(.title, .top-nav .logo) {
+    top: var(--title-top);
+  }
 }
 
 /* A page of the top nav (design 2.3): a full-width view below the nav that covers the stage and
@@ -2568,8 +2599,13 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
   .title p,
   :is(.title, .top-nav) .github,
   .title .share-line,
+  .top-nav > :not(.logo),
+  .top-nav::before,
   body:has(.camera[aria-pressed='true']) .title .github,
-  body:has(.camera[aria-pressed='true']) .title .share-line {
+  body:has(.camera[aria-pressed='true']) .title .share-line,
+  body.has-nav:not([data-page]):has(.camera[aria-pressed='true'])
+    :is(.top-nav > :not(.logo), .top-nav .github),
+  body.has-nav:not([data-page]):has(.camera[aria-pressed='true']) .top-nav::before {
     transition: none;
   }
 

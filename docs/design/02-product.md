@@ -89,8 +89,12 @@ the diagram, `[1.0×]` is the speed menu, `[c]` is "Cinematic camera", `[ ]` is 
   corner of the frame and moves with the bars (`--letterbox`, `--letterbox-bottom`, and
   `--letterbox-side` of `ui/ui.css`). The title stays a live region, so that a screen reader
   still reads a new piece. The link hides after the fade, so that it takes no focus and no pointer.
-- In Cinematic mode during play, all controls and panels hide after the same time: the top nav,
-  the bar, the drawer (also when it is open), each tooltip, and the pointer (`uiShown()` of
+- In Cinematic mode on the stage, the top nav fades out and stays hidden, also during a pause, so
+  that the film fills the screen. Only its logo stays, at the top-left corner of the frame, where
+  the title shade covers it (in portrait, at the top of the window). Thus the logo is the mark of
+  the film. A change back to Free mode shows the nav. A page always shows the nav.
+- In Cinematic mode during play, all controls and panels hide after the same time: the bar, the
+  drawer (also when it is open), each tooltip, and the pointer (`uiShown()` of
   `app/bar-rules.ts`). A pointer motion, a tap, or Tab shows them all. They stay while the
   pointer is over the bar or the drawer, while one of these has the keyboard focus, and while a
   dialog or a message is open. A pause shows them, and an open drawer comes back open. They fade in 0.2 s, at
