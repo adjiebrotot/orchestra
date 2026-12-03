@@ -444,27 +444,27 @@ void main() {
     }
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.trim}) {
-    // The front of a balcony: a gilded band of rosettes along the slab, a panel with a gilded
-    // frame in each bay, and a gilded band under the cap of the rail.
+    // The front of a balcony: ivory plaster with a band of gilded rosettes along the slab, a red
+    // panel with a gilded frame in each bay, and a gilded band under the cap of the rail.
     float height = uSpans[1].x - uSpans[0].y;
     float h = vLocal * height;
     float e = (0.5 - abs(cell)) * arc;
     float frame = min(min(h - 0.34 * height, 0.82 * height - h), e - 0.1 * uUnit);
     if (vLocal > 0.82) {
       float flute = 0.5 + 0.5 * cos(dx * 70.0);
-      albedo = uGold * (0.38 + 0.2 * flute);
+      albedo = uGold * (0.5 + 0.3 * flute);
     } else if (frame > 0.0) {
-      albedo = uFabric * (0.8 + 0.3 * vLocal);
-      albedo = mix(albedo, uGold * 0.7, smoothstep(0.012 * uUnit, 0.0, abs(frame - 0.01 * uUnit)));
+      albedo = uFabric * (1.1 + 0.3 * vLocal);
+      albedo = mix(albedo, uGold * 0.9, smoothstep(0.012 * uUnit, 0.0, abs(frame - 0.01 * uUnit)));
     } else {
-      albedo = uGold * 0.35;
+      albedo = uPlaster * 0.85;
       if (vLocal < 0.3) {
         // A rosette of eight petals in each step of 0.04 hall units along the front.
         vec2 q = vec2((fract(along / (0.035 * uUnit)) - 0.5) * 0.035 * uUnit, (vLocal - 0.15) * height);
         float r = length(q) / (0.011 * uUnit);
         float petal = 0.55 + 0.45 * cos(atan(q.y, q.x) * 8.0);
         float rose = smoothstep(1.0, 0.8, r) * (0.6 + 0.4 * petal * smoothstep(0.0, 0.5, r));
-        albedo = uGold * (0.4 + 0.55 * rose) * (0.6 + 0.4 * smoothstep(0.0, 0.05, vLocal));
+        albedo = mix(albedo, uGold, rose) * (0.7 + 0.3 * smoothstep(0.0, 0.05, vLocal));
       }
     }
   } else if (kind == ${HALL_KIND.pipe}) {

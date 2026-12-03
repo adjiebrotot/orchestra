@@ -73,8 +73,9 @@ makes from the facts of its sources.
   that follows its towers.
 - The chandeliers hang in a row along the long axis of the ceiling, as bells of crystal with a
   fringe of drops, as in Vienna and Berlin (section 3).
-- Next targets (from section 3): the details of the photos, such as caryatids, statues in niches,
-  and red balcony fronts.
+- The balconies have ivory fronts with gilded rosettes and a red panel in each bay, on pillars with
+  an ivory shaft and a gilded base and capital (section 3).
+- Next targets (from section 3): caryatids, and statues in niches.
 
 ## 5. Sources
 

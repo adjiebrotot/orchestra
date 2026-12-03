@@ -1582,13 +1582,13 @@ hall wins over the round hall that `scene.png` shows (design 1).
   The faces are fixed, so that they never hide a player.
 - **Balconies.** Two tiers of balcony (`HALL.tiers`) run along the two long walls and the wall at
   the audience end, as a U (`addBalconies()` of `scene/hall-balcony.ts`). Each has a slab, a front
-  with a band of gilded rosettes, a red panel with a gilded frame in each bay, and a gilded cap with
-  a red cushion on the rail. A gilded corbel hangs under the front. A row of red seats faces the
-  hall, and a pillar stands under the front at the middle of each bay (`BALCONY`, `addPillar()`): a
-  gilded base of two steps, a fluted shaft of ivory plaster, and a gilded capital of a neck, a
-  flare, and a slab. The mouldings and the pillar are boxes (`addBox()`), so that they have depth.
-  The pillars of the upper tier stand on the lower balcony. The seats of the floor leave a free
-  strip for the pillars along the side walls.
+  of ivory plaster with a band of gilded rosettes, a red panel with a gilded frame in each bay, and
+  a gilded cap with a red cushion on the rail. A gilded corbel hangs under the front. A row of red
+  seats faces the hall, and a pillar stands under the front at the middle of each bay (`BALCONY`,
+  `addPillar()`): a gilded base of two steps, a fluted shaft of ivory plaster, and a gilded capital
+  of a neck, a flare, and a slab. The mouldings and the pillar are boxes (`addBox()`), so that they
+  have depth. The pillars of the upper tier stand on the lower balcony. The seats of the floor leave
+  a free strip for the pillars along the side walls.
 - **Organ.** The organ stands on the wall behind the stage, high above the stage (`ORGAN` of
   `scene/hall-organ.ts`): gilded pipes in a tower at the middle and a tower at each side, with lower
   flats between them, on a ledge with a panelled front on the cornice of the stage wall
