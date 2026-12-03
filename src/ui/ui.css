@@ -407,7 +407,7 @@ body.has-nav .title .logo {
   display: flex;
   align-items: center;
   gap: 28px;
-  padding: 0 16px 0 var(--title-left);
+  padding: 0 var(--title-left);
   transition: opacity 0.2s;
 }
 
@@ -504,7 +504,6 @@ body.has-nav .top-nav .logo {
 @media (max-width: 699px) {
   .top-nav {
     gap: 12px;
-    padding-right: 8px;
   }
 
   body.has-nav .top-nav .github {
