@@ -384,9 +384,10 @@ key, the setting, and the code that loads the chunk add about 0.6 kB to the firs
 
 ## 11.7 Editor
 
-"Edit the score" opens the score editor for a piece that the user owns: an item of the row menu
-(10.2) and a button of the sheet music (11.6). The editor is a panel over the stage, from the top
-of the window to the bar, and it closes the drawer. A piece that the stage does not show opens
+"Edit" of a row of the library (10.2) and "Edit the score" of the sheet music (11.6) open the
+score editor for a piece that the user owns. The editor is a panel over the stage, from the top
+nav to the bar, and it closes the drawer. "Edit" on the page "Create" shows the stage first,
+because the page covers the stage. A piece that the stage does not show opens
 there first, with no play. The bar stays, so the user plays the music during an edit. The
 strip of the sheet music and the note lights hide while the editor shows, because the editor
 covers them, and a strip that moves down with the hidden bar (2.3) showed below the editor.
@@ -715,11 +716,11 @@ of a full library (10.2).
   that the user used them. With no key at all, it says "Add an API key to use the AI.". The link
   of the line opens the dialog "AI keys". Its text is "Use your own key" for a user with no key,
   because "AI keys" tells a new user nothing (`showKeyLine()`).
-- **Make music with AI.** The dialog opens from the first screen, the tab "Music", and the
-  library (10.2). It has the text field "Describe the music", the ideas, "Length", and one row
-  at its end: the key line at the left, and "Make music" at the right. Thus the main button
-  stands beside the requests that remain. On a narrow screen, the button stands below the
-  line.
+- **Make music with AI.** The form stands in its card at the top of the page "Create" for a user
+  (`GenerateForm`, 10.2), beside a render of the brass. It has the heading "Make music with AI", the
+  text field "Describe the music", the ideas, "Length", and one row at its end: the key line at the
+  left, and "Make music" at the right. Thus the main button stands beside the requests that remain.
+  On a narrow screen, the button stands below the line.
   - **Ideas.** Four small buttons write a description into the text field (`AI_IDEAS`), so that
     a user with no idea starts with one click and then changes the text.
   - **Length.** A segmented control of four names, "Medium" first (`LENGTH_TEXTS`). A help line
@@ -730,29 +731,15 @@ of a full library (10.2).
   - **Run.** The fields are off. The progress and "Stop" take the place of the button. The bar
     shows the part of the bars that the AI wrote, from the `bars` of the status events, and it
     moves with no known part during a repair. One line tells that the run can take one minute.
-    A close of the dialog also stops the request.
-  - **End.** The dialog closes, the new piece plays, and the tab "Music" shows its row in
-    "Library". The status line of the library names the new piece. A failure shows its text in
-    the dialog, and the description stays.
-- **Change the music with AI.** The dialog `ChangeDialog` changes a piece of the user with one
-  instruction and no editor, so that a user with no knowledge of notes can go on after the first
-  result. It opens from "Change with AI": the button below the current row of the library, and
-  an item of the row menu (10.2). It has a line that names the piece, the text field "Tell the AI
-  what to change", four ideas (`CHANGE_IDEAS`), a line about the versions, and the key line with
-  "Change the music".
-  - **Run.** The piece shows on the stage first, because `transcribe()` uses its seat names for
-    a head of the kind `midi`. The request is `POST /api/ai/edit` with the text of the head and
-    the scope `all`. The page then saves the result as a new revision with the origin `ai-edit`
-    and the instruction as its note (11.5), and plays it. The dialog closes, and the status line
-    of the library tells the result.
-  - **Limits.** A text above `AI_LIMITS.editChars` shows a line that sends the user to the
-    editor, where a change takes the bars of one page. A newer head and a full list of versions
-    show their own lines. An open score editor closes before the dialog opens, because a draft
-    of the editor has the old head.
-- **AI panel of the editor.** The panel has the text field "Tell the AI what to change", the
-  scope, the button "Change the score", and the key line. The scope is "Bars {a} to {b}", the
-  bars of the page, or "The whole score". A draft above `AI_LIMITS.editChars` has only the bar
-  range. The request sends no model, so the server uses the default model. The result line tells
+    A change of the page does not stop the request, so the user can go to the stage during the run.
+  - **End.** The description clears, the row of the new piece comes first in "Your library",
+    and the status line names it. Then the piece plays on the stage. A failure shows its text in
+    the form, and the description stays.
+- **AI panel of the editor.** The panel is the one place for a change with AI, because the editor
+  gives the scope, undo, and the versions with each change. It has the text field "Tell the AI what
+  to change", the scope, the button "Change the score", and the key line. The scope is "Bars {a} to
+  {b}", the bars of the page, or "The whole score". A draft above `AI_LIMITS.editChars` has only the
+  bar range. The request sends no model, so the server uses the default model. The result line tells
   the end. An `invalid` result with a text becomes one undo step, and the tab "Text" shows its
   problems.
 - **AI keys.** A dialog with one row for each service: the state, a password field, "Save", and
@@ -762,7 +749,7 @@ of a full library (10.2).
 
 | Case | Text |
 |---|---|
-| Dialog | Make music with AI / Describe the music / Ideas / Length / AI model / Make music / Stop |
+| Form | Make music with AI / Describe the music / Ideas / Length / AI model / Make music / Stop |
 | Example in the text field | A happy waltz for flute, two violins, and cello |
 | Ideas | Happy waltz / Sad piano / Brass march / Lullaby |
 | Lengths | Short: 8 bars, about 15 seconds. / Medium: 16 bars, about 30 seconds. / Long: 32 bars, about 1 minute. / Very long: 64 bars, about 2 minutes. The AI needs more time for it. |
@@ -772,12 +759,7 @@ of a full library (10.2).
 | Progress | The AI writes the music: {n} bars / The app checks the score. / The AI corrects {n} problems (call {k} of 3). / This can take one minute. The music plays when it is ready. |
 | Editor panel | Tell the AI what to change / The whole score / Bars {a} to {b} / Change the score |
 | After a change | The AI changed the score. Listen, and then save or undo. |
-| Change dialog | Change the music with AI / The AI changes "{title}", and the result plays. / Tell the AI what to change / Ideas / Each change makes a new version. You can restore an earlier version in "Versions". / Change the music / Stop |
-| Change dialog, the ideas | More dramatic / A soft introduction / Faster / Add a flute |
-| Change dialog, an empty instruction | Tell the AI what to change first. |
-| Change dialog, a text above the limit | This music is too long for one change. Select "Edit the score", and change the bars of one page. |
-| Change dialog, a newer head | A newer version of this music exists. Try the change again. |
-| Library, after the AI made or changed a piece | The AI made "{title}". It plays now. / The AI changed "{title}". It plays now. |
+| Library, after the AI made a piece | The AI made "{title}". It plays now. |
 | `invalid` | The AI did not make a valid score. Try again, or correct the text. |
 | `bad-key` | The AI service refused the key. Check the key. |
 | `service` | The AI service did not answer. Try again later. |
@@ -796,7 +778,7 @@ of a full library (10.2).
 | `notation/` | The score text: the profile, the lines, the checks, both conversions, the cursor table, and the edits | yes | chunk `sheet`, chunk `editor`, and the server |
 | `sheet/` | The strip: the pages that abcjs draws, the play line, and the staves | no | chunk `sheet` |
 | `library/` | The API client, the library panel, the dialogs, and the share image | no | chunk `library` |
-| `library/editor/` | The score editor, the versions, and the AI screens: `editor.ts` (`ScoreEditor`), `state.ts` (`EditorState`), `ai-dialogs.ts` (`GenerateDialog`, `ChangeDialog`, `KeysDialog`), `stream.ts`, `context.ts` (`EditorContext`), `texts.ts`, and `editor.css` | no | chunk `editor` |
+| `library/editor/` | The score editor, the versions, and the AI screens: `editor.ts` (`ScoreEditor`), `state.ts` (`EditorState`), `ai-dialogs.ts` (`GenerateForm`, `KeysDialog`), `stream.ts`, `context.ts` (`EditorContext`), `texts.ts`, and `editor.css` | no | chunk `editor` |
 | `packages/server/` | The server of 10.11 | no | server only |
 
 The AI code of the server is in `packages/server/src/ai/`: `keys.ts` (`sealKey()`, `openKey()`),
