@@ -434,9 +434,10 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     plays (`seatLevels()`). A dark fur gets a lighter glow that keeps 3:1 (`ringColor()`).
   - **Settings**: "Scene" (Concert hall, Town, Island, 4.5), "Note lights" (Off, On),
     "Sheet music" (Off, On, 11.6), "Section size" (Auto, One per part, Full), "Quality"
-    (Auto, High, Medium, Low), and "Frame rate" (Auto, 60 fps, 30 fps). "Auto" names its current
-    value, such as "Auto (Full)". `SETTING_HELP` gives the help lines. A counter beside "Frame
-    rate" shows the drawn rate (`measuredFrameRate()`).
+    (Auto, High, Medium, Low), "Frame rate" (Auto, 60 fps, 30 fps), and "Wireframe" (Off, On,
+    4.5). "Auto" names its current value, such as "Auto (Full)". `SETTING_HELP` gives the help
+    lines. A counter beside "Frame rate" shows the drawn rate (`measuredFrameRate()`). "Wireframe"
+    starts off and the page does not store its state (2.7).
   - **Credits**: the link "Credits" is a `button` with `aria-haspopup="dialog"`, because it opens a
     native `<dialog>` and goes to no page. The dialog has the layout of the end credits of a film:
     a title card with the author, then "Now playing" (8.2), "Sounds" (6.2, 6.8), and "Other

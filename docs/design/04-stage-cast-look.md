@@ -2205,6 +2205,16 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   close shot gets the stronger vignette of `SHOT_LOOK`, and the letterbox takes the same ratio as
   a boost (`vignetteOf()` of `scene/stage-scene.ts`). Each venue scales the vignette
   (`vignette` of `VenueLook`), and a venue in daylight takes less.
+- **Wireframe mode** (2.8, `WIREFRAME_LOOK` of `scene/wireframe.ts`). The setting "Wireframe"
+  renders the stage, props, and players as front wireframes over dark backing, and the venue as
+  translucent wireframe. The player wireframe tints animal bodies and instruments apart by their
+  skin bone indices. An instanced octahedral bone armature renders in front of the meshes with
+  joint spheres and dashed parent-child relationship lines. Bone colors group the center trunk,
+  the left side, the right side, and the active instrument bones. The pass renders into the
+  multisampled scene target and blits straight to the canvas (`PostPipeline.renderRaw()`,
+  `RAW_FRAGMENT`). Thus lines keep MSAA and the letterbox with no blur, bloom, or grade. The
+  renderer allocates its GPU objects on the first wireframe frame, so normal shaded frames pay no
+  cost.
 
 **Camera**
 
