@@ -28,7 +28,6 @@ they set.
 |---|---|---|
 | `orchestra-latest.png` | The newest target: our cast, the logo, and the title | The scene, over each other scene image |
 | `orchestra-side.png` | The same scene from the front left | A second side of the forms |
-| `lowpoly-animals.png` | Well-made low-poly animals | The forms and the facets |
 | `mockup.png`, `scene.png` | The app during play, and nine views of the scene | The look, over the prototype of 2.8 |
 | `animals.webp` | Three views of the first animals | The proportions and the colors |
 | `town-target.webp` | The Christmas town venue in the app, with the settings drawer | The 3D scene of the town, not the controls |
