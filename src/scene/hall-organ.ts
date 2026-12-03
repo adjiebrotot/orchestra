@@ -23,7 +23,7 @@ export const ORGAN = {
   /** The organ spans this distance on each side of the stage axis. */
   halfWidth: 0.5,
   /** The height of the foot of the pipes above the floor. */
-  base: 0.5,
+  base: 0.46,
   /** The width of a pipe, with the gap to the next pipe. */
   pipe: 0.036,
   /** The towers: the one in the middle, and one on each side. The flats between them are lower. */
@@ -125,7 +125,7 @@ export function addOrgan(list: TriangleList, room: HallRoom, palette: HallPalett
       [half + margin, base, ledgeZ],
       [-half - margin, base, ledgeZ],
     ],
-    palette.wood,
+    palette.shell,
     HALL_KIND.organCase,
     front,
   );

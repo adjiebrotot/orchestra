@@ -122,3 +122,96 @@ export function addFacing(
   const turned = n[0] * facing[0] + n[1] * facing[1] + n[2] * facing[2] >= 0;
   addQuad(list, turned ? [a, b, c, d] : [b, a, d, c], color, kind);
 }
+
+/** A face of a box: the axis and the side, such as `+z` for the face that points to +z. */
+export type BoxFace = '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
+
+/**
+ * Adds the faces of a box that shows to the room. A part that stands on a wall or on a slab needs
+ * no face on its back or on its foot, so a call can leave faces out.
+ *
+ * @param list The triangles.
+ * @param min The corner with the least x, y, and z.
+ * @param max The corner with the largest x, y, and z.
+ * @param color The linear color.
+ * @param kind The kind of the faces.
+ * @param skip The faces to leave out.
+ */
+export function addBox(
+  list: TriangleList,
+  min: Vec3,
+  max: Vec3,
+  color: Rgb,
+  kind: number,
+  skip: readonly BoxFace[] = [],
+): void {
+  const [x0, y0, z0] = min;
+  const [x1, y1, z1] = max;
+  const faces: readonly [BoxFace, readonly [Vec3, Vec3, Vec3, Vec3], Vec3][] = [
+    [
+      '+z',
+      [
+        [x0, y0, z1],
+        [x1, y0, z1],
+        [x1, y1, z1],
+        [x0, y1, z1],
+      ],
+      [0, 0, 1],
+    ],
+    [
+      '-z',
+      [
+        [x0, y0, z0],
+        [x1, y0, z0],
+        [x1, y1, z0],
+        [x0, y1, z0],
+      ],
+      [0, 0, -1],
+    ],
+    [
+      '+x',
+      [
+        [x1, y0, z0],
+        [x1, y0, z1],
+        [x1, y1, z1],
+        [x1, y1, z0],
+      ],
+      [1, 0, 0],
+    ],
+    [
+      '-x',
+      [
+        [x0, y0, z0],
+        [x0, y0, z1],
+        [x0, y1, z1],
+        [x0, y1, z0],
+      ],
+      [-1, 0, 0],
+    ],
+    [
+      '+y',
+      [
+        [x0, y1, z0],
+        [x1, y1, z0],
+        [x1, y1, z1],
+        [x0, y1, z1],
+      ],
+      [0, 1, 0],
+    ],
+    [
+      '-y',
+      [
+        [x0, y0, z0],
+        [x1, y0, z0],
+        [x1, y0, z1],
+        [x0, y0, z1],
+      ],
+      [0, -1, 0],
+    ],
+  ];
+  for (const [face, corners, facing] of faces) {
+    if (!skip.includes(face)) {
+      addFacing(list, corners, color, kind, facing);
+    }
+  }
+}

@@ -18,16 +18,45 @@ export const HALL_KIND = {
   balconyFloor: 3,
   underside: 4,
   seat: 5,
-  tread: 6,
-  riser: 7,
+  carpet: 6,
+  skirt: 7,
   pipe: 8,
   organCase: 9,
   seatTop: 10,
   seatBack: 11,
   column: 12,
-  ceiling: 13,
-  chandelier: 14,
+  stageWall: 13,
+  ornament: 14,
+  ceiling: 15,
+  chandelier: 16,
 } as const;
+
+/**
+ * The kinds of faces that never hide a player: they stand on a wall or on the ceiling, so they
+ * take no part in the see-through test ({@link SeeThrough}) and stay solid in each view.
+ */
+const SOLID_KINDS: ReadonlySet<number> = new Set([
+  HALL_KIND.wall,
+  HALL_KIND.stageWall,
+  HALL_KIND.ceiling,
+  HALL_KIND.chandelier,
+]);
+
+/**
+ * The offset that marks a face of any kind as fixed: a face with the kind `HALL_KIND.x + FIXED_KIND`
+ * has the look of its kind, but it never hides a player. The wall mounted ornaments have it.
+ */
+export const FIXED_KIND = 100;
+
+/**
+ * Tells if a face stays solid in each view and takes no part in the see-through test.
+ *
+ * @param kind The kind of the face, with the offset {@link FIXED_KIND} or without it.
+ * @returns True for a fixed face.
+ */
+export function isFixedKind(kind: number): boolean {
+  return kind >= FIXED_KIND || SOLID_KINDS.has(kind);
+}
 
 /** The size of the array of the chandeliers of the fragment shader. */
 export const CHANDELIER_SLOTS = 6;
@@ -84,7 +113,7 @@ void main() {
   vLocal = local;
   vNormal = normal;
   ${SEE_VERTEX_BODY}
-  if (kind < ${HALL_KIND.ceiling}.0 - 0.5) {
+  if (mod(kind, ${FIXED_KIND}.0) < ${HALL_KIND.ceiling}.0 - 0.5) {
     vSee *= outsideFade(anchor, -2.0, 0.0);
   }
   vec4 world = modelMatrix * vec4(position, 1.0);
@@ -117,6 +146,9 @@ uniform vec3 uCool;
 uniform vec3 uGold;
 uniform vec3 uWood;
 uniform vec3 uPlaster;
+uniform vec3 uShell;
+uniform vec4 uStageWall;
+uniform vec2 uStageBand;
 uniform vec3 uFabric;
 uniform vec3 uPoolColor;
 varying vec3 vColor;
@@ -168,7 +200,7 @@ bool onSideWall(vec3 p, vec3 n) {
 }
 
 void main() {
-  int kind = int(vKind + 0.5);
+  int kind = int(mod(vKind + 0.5, ${FIXED_KIND}.0));
   vec3 p = vWorld;
   vec3 n = normalize(vNormal);
   bool side = onSideWall(p, n);
@@ -238,6 +270,62 @@ void main() {
       albedo = mix(uPlaster * 0.9, uGold, band);
       relief = 1.0;
     }
+  } else if (kind == ${HALL_KIND.stageWall}) {
+    // The panelled wall behind the stage: a dado of dark wood, light boards with a tall framed
+    // panel in each bay, a gilded frieze with dentils at the top, and a door in two bays.
+    float h = uStageWall.x;
+    float e = (0.5 - abs(cell)) * arc;
+    float below = h - a;
+    float board = (p.x - uRoom.x + uRoom.z) / (0.012 * uUnit);
+    float tone = 0.85 + 0.3 * hash2(vec2(floor(board), 3.7));
+    float seam = smoothstep(0.0, 0.08, fract(board)) * smoothstep(1.0, 0.92, fract(board));
+    float dado = 0.075 * uUnit;
+    float cornice = uStageBand.x;
+    float frieze = uStageBand.y;
+    albedo = uShell * tone * (0.8 + 0.2 * seam);
+    if (a < dado) {
+      albedo = uWood * tone * (0.7 + 0.3 * seam);
+      float frame = min(min(a - 0.015 * uUnit, dado - 0.015 * uUnit - a), e - 0.06 * uUnit);
+      if (frame > 0.0) {
+        albedo = uWood * (0.85 + 0.2 * tone);
+        albedo = mix(albedo, uGold * 0.6, smoothstep(0.008 * uUnit, 0.0, abs(frame - 0.006 * uUnit)));
+        relief = 0.8 + 0.3 * (1.0 - a / dado);
+      }
+    } else if (below < cornice) {
+      albedo = uPlaster * 0.8;
+    } else if (below < cornice + frieze) {
+      float dent = step(0.5, fract(p.x / (0.024 * uUnit)));
+      float fromTop = below - cornice;
+      float band = smoothstep(0.0, 0.006 * uUnit, fromTop) * smoothstep(frieze, frieze - 0.006 * uUnit, fromTop);
+      albedo = mix(uShell * 0.7, uGold * (0.45 + 0.4 * dent), band);
+    } else {
+      float panel = min(min(a - dado - 0.025 * uUnit, below - cornice - frieze - 0.03 * uUnit), e - 0.06 * uUnit);
+      if (panel > 0.0) {
+        albedo = uShell * (0.85 + 0.2 * tone) * 1.1;
+        albedo = mix(albedo, uGold * 0.8, smoothstep(0.008 * uUnit, 0.0, abs(panel - 0.01 * uUnit)));
+        float t = (a - dado) / (h - cornice - frieze - dado);
+        relief = 0.75 + 0.35 * (1.0 - t);
+      }
+    }
+    // A door of two leaves with a gilded frame, in the bay that stands out of the stage.
+    float fromMiddle = abs(floor(bay) - 0.5 * (floor(2.0 * uRoom.z / arc + 0.5) - 1.0));
+    float across = abs(cell * arc);
+    float doorW = uStageWall.w;
+    float doorH = uStageWall.z;
+    if (abs(fromMiddle - uStageWall.y) < 0.5 && across < doorW + 0.025 * uUnit
+        && a < doorH + 0.02 * uUnit) {
+      if (across < doorW && a < doorH) {
+        albedo = uWood * 0.5;
+        float inset = min(0.4 * doorW - abs(across - 0.5 * doorW), min(a - 0.03 * uUnit, doorH - 0.05 * uUnit - a));
+        albedo = mix(albedo, uWood * 0.85, smoothstep(0.0, 0.01 * uUnit, inset));
+        albedo = mix(albedo, uGold * 0.6, smoothstep(0.005 * uUnit, 0.0, abs(inset - 0.012 * uUnit)));
+        albedo = mix(albedo, vec3(0.03), smoothstep(0.006 * uUnit, 0.0, across));
+        relief = 0.9;
+      } else {
+        albedo = uGold * 0.8;
+        relief = 1.0;
+      }
+    }
   } else if (kind == ${HALL_KIND.seat} || kind == ${HALL_KIND.seatTop} || kind == ${HALL_KIND.seatBack}) {
     // A seat: red cloth with a dark seam between two seats, and a lighter top edge on a backrest.
     // The seats of a row stand in a line along x, or along z on a side balcony.
@@ -279,9 +367,17 @@ void main() {
   } else if (kind == ${HALL_KIND.rail}) {
     albedo = uGold * 0.8;
   } else if (kind == ${HALL_KIND.column}) {
-    // A gilded column with a bright foot and a bright capital.
-    float capital = max(smoothstep(0.9, 0.94, vLocal), 1.0 - smoothstep(0.03, 0.06, vLocal));
-    albedo = uGold * (0.3 + 0.45 * capital);
+    // A fluted shaft: the flutes follow the place across the face, and the foot is in shade.
+    float across = dot(p.xz, vec2(-n.z, n.x));
+    float flute = 0.5 + 0.5 * cos(across * 70.0 / uUnit * 12.0);
+    albedo = vColor * (0.55 + 0.3 * flute) * (0.7 + 0.4 * smoothstep(0.0, 0.3, vLocal));
+    poolScale = 0.5;
+  } else if (kind == ${HALL_KIND.ornament}) {
+    // A moulded block of a profile: its own color, light on its top, and shade at the foot of a
+    // side, so that a stack of blocks reads as a moulding.
+    float lit = abs(n.y) > 0.5 ? (n.y > 0.0 ? 1.15 : 0.5) : 0.65 + 0.45 * vLocal;
+    albedo = vColor * lit;
+    poolScale = 0.5;
   } else if (kind == ${HALL_KIND.ceiling}) {
     // The ceiling: coffers with ribs between them, a gilded fillet around each recess, and a
     // gilded rosette in the middle of each coffer.

@@ -27,7 +27,8 @@ import { addWalls, oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 import { SEAT_PITCH, addStalls } from './hall-seats.ts';
 import { createShafts, planShafts } from './hall-shafts.ts';
-import { CHANDELIER_SLOTS, HALL_KIND, SHELL_FRAGMENT, SHELL_VERTEX } from './hall-shader.ts';
+import { CHANDELIER_SLOTS, SHELL_FRAGMENT, SHELL_VERTEX, isFixedKind } from './hall-shader.ts';
+import { STAGE_WALL, addStageWall, stageDoorBay } from './hall-stage-wall.ts';
 import { SEE_KEY, SeeThrough, seeParts } from './see-through.ts';
 
 /**
@@ -114,6 +115,8 @@ export const HALL_COLORS = {
   wood: '#7a4e2c',
   /** The cream plaster of the walls, the pilasters, and the ceiling. */
   plaster: '#c4b08a',
+  /** The light wood of the panelled wall behind the stage. */
+  shell: '#b98550',
   /** The gilded edge of a rail, the frames of the panels, and the pipes. */
   gold: '#b08a52',
   /** The cloth of the seats. */
@@ -181,6 +184,7 @@ export function hallRoom(stageSide: number): HallRoom {
     unit,
     floorY,
     top: floorY + HALL.wallHeight * unit,
+    stageWallTop: floorY + STAGE_WALL.height * unit,
     x0: -halfX,
     x1: halfX,
     z0: centerZ - halfZ,
@@ -233,8 +237,11 @@ export function buildHall(stageSide: number): HallData {
     gold: srgb(HALL_COLORS.gold),
     fabric: srgb(HALL_COLORS.fabric),
     dark: srgb(HALL_COLORS.underside),
+    plaster: srgb(HALL_COLORS.plaster),
+    shell: srgb(HALL_COLORS.shell),
   };
   addWalls(shell, room, palette);
+  addStageWall(shell, room, palette);
   addBalconies(shell, room, palette);
   addOrgan(shell, room, palette);
   addStalls(shell, room, palette);
@@ -395,6 +402,16 @@ function shellMaterial(
       uGold: { value: new Vector3(...srgb(HALL_COLORS.gold)) },
       uWood: { value: new Vector3(...srgb(HALL_COLORS.wood)) },
       uPlaster: { value: new Vector3(...srgb(HALL_COLORS.plaster)) },
+      uShell: { value: new Vector3(...srgb(HALL_COLORS.shell)) },
+      uStageWall: {
+        value: new Vector4(
+          room.stageWallTop - floorY,
+          stageDoorBay(Math.round((room.x1 - room.x0) / room.bayWidth[1])),
+          STAGE_WALL.door.height * unit,
+          STAGE_WALL.door.half * unit,
+        ),
+      },
+      uStageBand: { value: new Vector2(STAGE_WALL.cornice * unit, STAGE_WALL.frieze * unit) },
       uFabric: { value: new Vector3(...srgb(HALL_COLORS.fabric)) },
       uPoolColor: { value: new Vector3(...light.pool) },
     },
@@ -473,24 +490,25 @@ export function createHall(stageSide: number): Group {
   const room = hallRoom(stageSide);
   const unit = room.unit;
   const bayOf = (x: number, z: number): number => hallBay(unit, x, z);
-  // A face that stays solid in each view has no bay: the walls, the ceiling, and the chandeliers.
-  const baysOf = (mesh: HallMesh, fixed: readonly number[]): Float32Array =>
+  // A face that stays solid in each view has no bay: the walls, the ceiling, the chandeliers, and
+  // the ornaments on a wall.
+  const baysOf = (mesh: HallMesh): Float32Array =>
     Float32Array.from({ length: mesh.anchors.length / 2 }, (_, k) => {
-      if (fixed.includes(mesh.kinds[k] ?? 0)) {
+      if (isFixedKind(mesh.kinds[k] ?? 0)) {
         return -1;
       }
       return bayOf(mesh.anchors[k * 2] ?? 0, mesh.anchors[k * 2 + 1] ?? 0);
     });
   // A bay hides a player where its seats, balconies, or organ stand. The walls and the ceiling
   // face into the hall, so a camera outside never sees them, and they take no part.
-  const shellBays = baysOf(data.shell, [HALL_KIND.wall, HALL_KIND.ceiling, HALL_KIND.chandelier]);
+  const shellBays = baysOf(data.shell);
   const see = new SeeThrough(
     seeParts(
       data.shell.positions,
       shellBays,
       HALL.segments,
       HALL.seeCell,
-      (corner) => data.shell.kinds[corner] !== HALL_KIND.wall,
+      (corner) => !isFixedKind(data.shell.kinds[corner] ?? 0),
     ),
     HALL.seeOpacity,
   );
@@ -500,7 +518,7 @@ export function createHall(stageSide: number): Group {
     shellMaterial(room, data.rows, see.uniform),
   );
   const lamps = new Mesh(
-    hallGeometry(data.lamps, baysOf(data.lamps, [HALL_KIND.chandelier])),
+    hallGeometry(data.lamps, baysOf(data.lamps)),
     lampMaterial(plan, see.uniform),
   );
   const floor = createFloor(stageSide, HALL_FLOOR, room, data.rows, HALL_LIGHT.pool);

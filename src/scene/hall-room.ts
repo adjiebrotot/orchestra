@@ -28,6 +28,8 @@ export interface HallRoom {
   readonly floorY: number;
   /** The height of the ceiling. */
   readonly top: number;
+  /** The height of the top of the panelled wall behind the stage. */
+  readonly stageWallTop: number;
   /** The x of the inner face of the left wall. */
   readonly x0: number;
   /** The x of the inner face of the right wall. */
@@ -58,6 +60,10 @@ export interface HallPalette {
   readonly fabric: Rgb;
   /** The dark underside of a balcony. */
   readonly dark: Rgb;
+  /** The cream plaster of the walls and the pilasters. */
+  readonly plaster: Rgb;
+  /** The light wood of the panelled wall behind the stage and of the organ case. */
+  readonly shell: Rgb;
 }
 
 /**
@@ -95,7 +101,21 @@ export function addWalls(list: TriangleList, room: HallRoom, palette: HallPalett
   const wall = (a: Vec3, b: Vec3, c: Vec3, d: Vec3, facing: Vec3): void => {
     addFacing(list, [a, b, c, d], palette.wood, HALL_KIND.wall, facing);
   };
-  wall([x0, floorY, z0], [x1, floorY, z0], [x1, top, z0], [x0, top, z0], [0, 0, 1]);
+  // The wall behind the stage has a panelled part under the organ, and the plaster above it.
+  const panelTop = room.stageWallTop;
+  addFacing(
+    list,
+    [
+      [x0, floorY, z0],
+      [x1, floorY, z0],
+      [x1, panelTop, z0],
+      [x0, panelTop, z0],
+    ],
+    palette.wood,
+    HALL_KIND.stageWall,
+    [0, 0, 1],
+  );
+  wall([x0, panelTop, z0], [x1, panelTop, z0], [x1, top, z0], [x0, top, z0], [0, 0, 1]);
   wall([x0, floorY, z1], [x1, floorY, z1], [x1, top, z1], [x0, top, z1], [0, 0, -1]);
   wall([x0, floorY, z0], [x0, floorY, z1], [x0, top, z1], [x0, top, z0], [1, 0, 0]);
   wall([x1, floorY, z0], [x1, floorY, z1], [x1, top, z1], [x1, top, z0], [-1, 0, 0]);

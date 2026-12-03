@@ -1543,6 +1543,13 @@ hall wins over the round hall that `scene.png` shows (design 1).
   middle. A window stands in every second bay, and a faint cool shaft (`SHAFTS` of
   `scene/hall-shafts.ts`) falls from every fourth window of a side wall and from the windows of the
   wall at the audience end. The windows give the warm hall a cold counterpart.
+- **Stage wall.** The wall behind the stage has a panelled part under the organ (`STAGE_WALL` of
+  `scene/hall-stage-wall.ts`), the backdrop of nearly each shot. The shader draws a dado, light
+  boards with a framed panel in each bay, a gilded frieze with dentils, and a door of two leaves one
+  bay out of the stage on each side. Real geometry gives it depth: a pilaster at each edge of a bay
+  with a base, a fluted shaft, and a gilded capital, a cornice of three steps, and a lintel over
+  each door (`addStageWall()`). These parts have a fixed kind (`FIXED_KIND`), so that they never
+  fade and never hide a player.
 - **Stalls.** The floor in front of the stage holds flat rows of red seats that face the stage
   (`addStalls()` of `scene/hall-seats.ts`). A row has a middle block and a block at each side, with
   an aisle between them (`SEATS`, `seatBlocks()`). The blocks end on whole seats, and the shader
@@ -1555,10 +1562,11 @@ hall wins over the round hall that `scene.png` shows (design 1).
   the upper tier stand on the lower balcony. The seats of the floor leave a free strip for the
   columns along the side walls.
 - **Organ.** The organ stands on the wall behind the stage, high above the stage (`ORGAN` of
-  `scene/hall-organ.ts`): a dark case, a ledge, and gilded pipes in a tower at the middle and a
-  tower at each side, with lower flats between them (`addOrgan()`, `organPipes()`). A pipe is one
-  quad. The shader draws its round shading, its mouth, and its open top from the world position. No
-  window stands in the part of the wall behind the organ.
+  `scene/hall-organ.ts`): a dark case behind the pipes, a wooden ledge on the cornice of the stage
+  wall, and gilded pipes in a tower at the middle and a tower at each side, with lower flats between
+  them (`addOrgan()`, `organPipes()`). A pipe is one quad. The shader draws its round shading, its
+  mouth, and its open top from the world position. No window stands in the part of the wall behind
+  the organ.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of `scene/hall-ceiling.ts`).
   The shader draws coffers with ribs, a gilded fillet around each recess, and a gilded rosette in
   the middle of each coffer. A whole and odd number of coffers fills each direction
