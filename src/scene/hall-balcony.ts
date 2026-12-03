@@ -1,17 +1,23 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { addFacing } from './hall-mesh.ts';
-import type { TriangleList } from './hall-mesh.ts';
+import { addBox, addFacing } from './hall-mesh.ts';
+import type { BoxFace, TriangleList } from './hall-mesh.ts';
 import { SEATS, addSeatRow } from './hall-seats.ts';
 import { HALL_KIND } from './hall-shader.ts';
 import type { HallPalette, HallRoom, HallTier } from './hall-room.ts';
 
 /** The sizes of the balconies, as parts of the hall unit or in meters (design 4.5, hall). */
 export const BALCONY = {
-  /** The width of a column, as a part of the hall unit. */
-  column: 0.022,
+  /** The width of the shaft of a column, as a part of the hall unit. */
+  column: 0.03,
   /** The width of the gilded cap of a rail, as a part of the hall unit. */
   cap: 0.012,
+  /**
+   * The mouldings of a front, as parts of the hall unit: the height of the gilded corbel under
+   * the slab and how far it stands out from the front, and the height of the cap of the rail with
+   * the height of the red cushion on it.
+   */
+  moulding: { corbel: 0.018, out: 0.012, cap: 0.01, cushion: 0.01 },
   /** The free distance from the wall to the backrest of the seats of a balcony, in meters. */
   seatInset: 0.2,
   /** The free length at the end of a balcony, with no seat, in meters. */
@@ -158,6 +164,50 @@ export function addColumn(
 }
 
 /**
+ * Adds a pillar under a balcony: a base of two steps, a fluted shaft, and a capital of a neck
+ * ring, a flared block, and a slab. The faces move with the bay of the pillar, so a pillar that
+ * hides a player fades with the seats.
+ *
+ * @param list The triangles of the shell.
+ * @param center The x and the z of the middle of the pillar.
+ * @param unit The hall unit.
+ * @param span The height of the foot and the height of the top.
+ * @param palette The colors.
+ */
+export function addPillar(
+  list: TriangleList,
+  center: readonly [number, number],
+  unit: number,
+  span: readonly [bottom: number, top: number],
+  palette: HallPalette,
+): void {
+  const [bottom, top] = span;
+  const half = (BALCONY.column * unit) / 2;
+  const [cx, cz] = center;
+  // A step or the shaft rests on the part below it, so its foot has no face. A part that is wider
+  // than the part below it shows its foot.
+  const block = (reach: number, low: number, high: number, kind: number, rests = false): void => {
+    const h = half * reach;
+    const skip: readonly BoxFace[] = rests ? ['-y'] : [];
+    addBox(list, [cx - h, low, cz - h], [cx + h, high, cz + h], palette.gold, kind, skip);
+  };
+  // The heights of the parts, from the foot: two steps, then the capital of a neck, a flare, and
+  // a slab.
+  const stepA = bottom + 0.014 * unit;
+  const shaftLow = stepA + 0.01 * unit;
+  const neck = top - 0.029 * unit;
+  const flare = neck + 0.005 * unit;
+  const slab = top - 0.01 * unit;
+  const ornament = HALL_KIND.ornament;
+  block(1.7, bottom, stepA, ornament, true);
+  block(1.3, stepA, shaftLow, ornament, true);
+  block(1, shaftLow, neck, HALL_KIND.column, true);
+  block(1.2, neck, flare, ornament, true);
+  block(1.55, flare, slab, ornament);
+  block(1.95, slab, top, ornament);
+}
+
+/**
  * Adds the balconies (design 4.5, hall): for each tier, a U of slab along the two long walls and
  * the wall at the audience end, with a front that has a gilded rail, a row of seats that face the
  * hall, and a column under the front at each bay. The balcony of the upper tier stands on its
@@ -168,8 +218,8 @@ export function addColumn(
  * @param palette The colors.
  */
 export function addBalconies(list: TriangleList, room: HallRoom, palette: HallPalette): void {
-  const half = (BALCONY.column * room.unit) / 2;
-  const cap = BALCONY.cap * room.unit;
+  const unit = room.unit;
+  const mould = BALCONY.moulding;
   const up: Vec3 = [0, 1, 0];
   const down: Vec3 = [0, -1, 0];
   for (const [index, tier] of room.tiers.entries()) {
@@ -196,7 +246,8 @@ export function addBalconies(list: TriangleList, room: HallRoom, palette: HallPa
       };
       slab(tier.floor, HALL_KIND.balconyFloor, palette.fabric, up);
       slab(tier.underside, HALL_KIND.underside, palette.dark, down);
-      // The front of the balcony, and the gilded cap of the rail.
+      // The front of the balcony, with a gilded corbel under it, and a gilded cap with a red
+      // cushion on the rail.
       addFacing(
         list,
         [
@@ -209,17 +260,32 @@ export function addBalconies(list: TriangleList, room: HallRoom, palette: HallPa
         HALL_KIND.trim,
         inward,
       );
-      addFacing(
-        list,
-        [
-          place(0, tier.depth - cap, tier.rail),
-          place(run.length, tier.depth - cap, tier.rail),
-          place(run.length, tier.depth, tier.rail),
-          place(0, tier.depth, tier.rail),
-        ],
+      const runBox = (reach: readonly [number, number], low: number, high: number, color: Rgb) => {
+        const a = place(0, reach[0], low);
+        const b = place(run.length, reach[1], high);
+        const min: Vec3 = [Math.min(a[0], b[0]), low, Math.min(a[2], b[2])];
+        const max: Vec3 = [Math.max(a[0], b[0]), high, Math.max(a[2], b[2])];
+        addBox(list, min, max, color, HALL_KIND.ornament);
+      };
+      const out = tier.depth + mould.out * unit;
+      runBox(
+        [tier.depth - 0.002 * unit, out],
+        tier.underside - mould.corbel * unit,
+        tier.underside,
         palette.gold,
-        HALL_KIND.rail,
-        up,
+      );
+      const capTop = tier.rail + mould.cap * unit;
+      runBox(
+        [tier.depth - 0.016 * unit, tier.depth + 0.006 * unit],
+        tier.rail,
+        capTop,
+        palette.gold,
+      );
+      runBox(
+        [tier.depth - 0.012 * unit, tier.depth + 0.002 * unit],
+        capTop,
+        capTop + mould.cushion * unit,
+        palette.fabric,
       );
       // One row of seats that face into the hall. The blocks end on whole seats, so that the
       // shader draws whole seats.
@@ -241,7 +307,8 @@ export function addBalconies(list: TriangleList, room: HallRoom, palette: HallPa
       }
     }
     for (const station of balconyStations(room, tier)) {
-      addColumn(list, station, half, footing, tier.underside, palette);
+      const span = [footing, tier.underside - mould.corbel * unit] as const;
+      addPillar(list, station, unit, span, palette);
     }
   }
 }

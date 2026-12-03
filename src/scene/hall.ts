@@ -78,6 +78,8 @@ export const HALL = {
   slab: 0.03,
   /** The size of a lamp, in meters. */
   lampSize: 0.14,
+  /** The height of a lamp on a rail above the top of the rail: the cap and the red cushion are under it. */
+  lampLift: 0.015,
   /**
    * The lamps on the wall under the first balcony: their height above the floor, in hall units,
    * their size, in meters, and the half width of the part of the wall behind the stage that has no
@@ -217,8 +219,8 @@ function lampRows(room: HallRoom): [number, number, number] {
   const [low, high] = room.tiers;
   return [
     room.floorY + HALL.wallLamps.height * room.unit,
-    (low?.rail ?? 0) + HALL.lampSize,
-    (high?.rail ?? 0) + HALL.lampSize,
+    (low?.rail ?? 0) + HALL.lampSize + HALL.lampLift * room.unit,
+    (high?.rail ?? 0) + HALL.lampSize + HALL.lampLift * room.unit,
   ];
 }
 
