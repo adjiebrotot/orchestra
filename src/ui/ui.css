@@ -483,6 +483,20 @@ body.has-nav .top-nav .logo {
   margin-left: auto;
 }
 
+/* "Sign in" is an outlined pill, and it shows at the first paint (design 2.8). */
+.nav-sign-in {
+  min-height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--pill-line);
+  border-radius: 999px;
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.nav-sign-in:hover {
+  border-color: rgba(231, 180, 90, 0.6);
+}
+
 /* A phone has no room for the link to GitHub in the nav, so the footer of "Discover" holds it.
    The links stand closer, and they scroll when the window is still too narrow. */
 @media (max-width: 699px) {
@@ -509,6 +523,10 @@ body.has-nav .top-nav .logo {
 
   .nav-link[aria-current='page']::after {
     inset: auto 9px 12px;
+  }
+
+  .nav-sign-in {
+    padding: 0 12px;
   }
 }
 

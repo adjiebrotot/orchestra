@@ -181,8 +181,6 @@ export class LibraryPanel {
   readonly #retry: HTMLButtonElement;
   /** The button "Sign in to start" of the page "Create". */
   readonly #signInButton: HTMLButtonElement;
-  /** The button "Sign in" of the top nav. */
-  readonly #navSignIn: HTMLButtonElement;
   readonly #account: HTMLButtonElement;
   readonly #avatar: HTMLElement;
   readonly #who: HTMLElement;
@@ -267,18 +265,13 @@ export class LibraryPanel {
     this.#signInButton.addEventListener('click', () => {
       this.#openSignIn(this.#signInButton, 'library', null);
     });
-    this.#navSignIn = textButton('nav-sign-in', LIBRARY_TEXTS.signIn);
-    this.#navSignIn.setAttribute('aria-haspopup', 'dialog');
-    this.#navSignIn.addEventListener('click', () => {
-      this.#openSignIn(this.#navSignIn, 'library', null);
-    });
 
     this.#avatar = createElement('span', 'avatar');
     this.#who = createElement('span', 'who');
     this.#account = createButton('account', LIBRARY_TEXTS.account);
     this.#account.append(this.#avatar, this.#who, libraryIcon('chevron-down'));
     this.account = createElement('div', 'account-slot');
-    this.account.append(this.#account, this.#navSignIn);
+    this.account.append(this.#account);
 
     const input = createElement('input');
     input.type = 'file';
@@ -682,6 +675,27 @@ export class LibraryPanel {
     };
   }
 
+  /**
+   * Opens the sign-in dialog for "Sign in" of the top nav (design 10.2), after the panel reads the
+   * session. A failed read tries again, and a second failure tells the user.
+   *
+   * @param opener The button, which gets the focus again when the dialog closes.
+   */
+  openSignIn(opener: HTMLElement): void {
+    if (this.#state === 'failed') {
+      this.#loaded = this.#load();
+    }
+    this.#loaded
+      .then(() => {
+        if (this.#state === 'signed-out') {
+          this.#openSignIn(opener, 'library', null);
+        } else if (this.#state === 'failed') {
+          this.#host.showMessage(LIBRARY_TEXTS.serverFailed);
+        }
+      })
+      .catch(reportError);
+  }
+
   /** Tells the user that the sign-in at a provider did not finish (design 10.2, 10.7). */
   showSignInError(): void {
     this.#host.showMessage(LIBRARY_TEXTS.signInFailed);
@@ -759,7 +773,6 @@ export class LibraryPanel {
     );
     this.#retry.hidden = state !== 'failed';
     this.#account.hidden = !signedIn;
-    this.#navSignIn.hidden = state !== 'signed-out';
     const user = this.#user;
     if (signedIn && user) {
       setText(this.#avatar, [...user.name.trim()][0]?.toUpperCase() ?? '');

@@ -151,8 +151,11 @@ the user to select "Upload a MIDI file", which stands above the library.
 **Account button.** The account button is at the right of the top nav: a disc with the first
 letter of the name, the name, and a chevron. A phone shows only the disc. It opens the account
 menu. The disc has no photo, because a photo of Google or GitHub loads from a different site
-(2.7). With no session, the place shows "Sign in", which opens the sign-in dialog. The place is
-empty until the chunk `library` loads (10.10).
+(2.7). "Sign in" stands in the top nav from the first paint (`TopNav`), so the user does not wait
+for the chunk `library`. A click loads the chunk, and the sign-in dialog opens after the panel
+reads the session. When the panel finds a session, the account button takes the place of "Sign
+in" (`SESSION_EVENT`). Thus a signed-in user sees "Sign in" until that read ends. A failed read
+tries again at the click, and a second failure shows "The server did not answer. Try again."
 
 **Create, signed in.**
 
@@ -811,8 +814,9 @@ before a click. These are the top nav with its paths (`ui/top-nav.ts`, `app/page
 setting "Show notes" and the key S of the sheet music (11.6), `app/piece-link.ts`, and the
 `import()` calls. A commit states its size change (7.2).
 
-The top nav shows "Sign in" or the account also on the stage, so the chunk `library` loads
-`LIBRARY_PRELOAD_MS` after the first piece shows (`main.ts`). The first frames of the stage run
+The top nav shows the account also on the stage, so the chunk `library` loads
+`LIBRARY_PRELOAD_MS` after the first piece shows (`main.ts`). "Sign in" is part of the first
+download, so it shows before the chunk. The first frames of the stage run
 before it. A failure of this load shows no message, and the first use loads the chunk again.
 
 | Chunk | Holds | Loads at |

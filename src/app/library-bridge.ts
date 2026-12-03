@@ -172,6 +172,18 @@ export class LibraryBridge {
       .catch(() => undefined);
   }
 
+  /**
+   * Opens the sign-in dialog: "Sign in" of the top nav (design 10.2). The chunk `library` loads
+   * first, and the panel reads the session.
+   *
+   * @param opener The button, which gets the focus again when the dialog closes.
+   */
+  signIn(opener: HTMLElement): void {
+    this.withPanel((panel) => {
+      panel.openSignIn(opener);
+    });
+  }
+
   /** Loads the chunk `library` again after a failure: "Try again" of its message. */
   retry(): void {
     this.withPanel(() => undefined);

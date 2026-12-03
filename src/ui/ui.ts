@@ -70,6 +70,8 @@ interface UiActions extends BarActions, SettingsActions {
   readonly onSelectFile: () => void;
   /** A click on a link of the top nav or on "Show the stage" (design 2.3). */
   readonly onPage: (page: AppPage) => void;
+  /** A click on "Sign in" of the top nav (design 10.2). */
+  readonly onSignIn: (opener: HTMLElement) => void;
   /** A click on "Save to the library" of the row of the last file of the user (design 10.2). */
   readonly onSaveFile: (button: HTMLButtonElement) => void;
   /** A click on "Next: {title}" of the end card. */
@@ -209,7 +211,7 @@ export class Ui {
     this.drawer.addTab('demos', 'Music', this.demoList.element, picker.element);
     if (ACCOUNTS) {
       // With the server, the top nav holds the logo and the links of the pages (design 2.3).
-      this.topNav = new TopNav(this.title.logo, import.meta.env.BASE_URL, actions.onPage);
+      this.topNav = new TopNav(this.title.logo, import.meta.env.BASE_URL, actions);
       this.topNav.show('stage');
       this.#pages = { discover: createPage('discover'), create: createPage('create') };
       const stageButton = createButton('stage-button', '');
@@ -423,7 +425,7 @@ export class Ui {
    *
    * @param create The page "Create", `CreatePage.element`.
    * @param discover The page "Discover", `DiscoverPage.element`.
-   * @param account The account button or "Sign in", `LibraryPanel.account`.
+   * @param account The account button, `LibraryPanel.account`.
    */
   placeLibrary(create: HTMLElement, discover: HTMLElement, account: HTMLElement): void {
     this.#pages?.create.append(create);

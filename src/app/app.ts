@@ -246,6 +246,9 @@ export class App {
         onPage: (page) => {
           this.showPage(page, true);
         },
+        onSignIn: (opener) => {
+          this.#library.signIn(opener);
+        },
         onSaveFile: (button) => {
           if (this.#ownFile) {
             this.#library.saveFile(this.#ownFile, button);

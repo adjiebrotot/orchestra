@@ -1098,7 +1098,7 @@ svg.fill {
   color: var(--text);
 }
 
-/* The account in the top nav: a compact pill with the disc and the name, or "Sign in". */
+/* The account in the top nav: a compact pill with the disc and the name. */
 .account-slot {
   display: flex;
   align-items: center;
@@ -1112,19 +1112,6 @@ svg.fill {
   gap: 8px;
   border-radius: 999px;
   font-size: 14px;
-}
-
-.nav-sign-in {
-  min-height: 36px;
-  padding: 0 16px;
-  border: 1px solid var(--pill-line);
-  border-radius: 999px;
-  font-size: 14px;
-  white-space: nowrap;
-}
-
-.nav-sign-in:hover {
-  border-color: rgba(231, 180, 90, 0.6);
 }
 
 /* The page "Create" (design 2.3): each view is one column with large gaps, as "Discover". */
@@ -1645,10 +1632,6 @@ svg.fill {
   /* The nav of a phone shows only the disc of the account, so that the links keep their room. */
   .top-nav .account {
     padding: 0 4px;
-  }
-
-  .nav-sign-in {
-    padding: 0 12px;
   }
 
   .top-nav .account :is(.who, svg) {
