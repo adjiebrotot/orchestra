@@ -3,11 +3,11 @@ import type { Vec3 } from '../models/tuples.ts';
 import { addColumn } from './hall-balcony.ts';
 import { addLamp } from './hall-lamps.ts';
 import type { HallLamp } from './hall-lamps.ts';
-import { addFacing } from './hall-mesh.ts';
+import { addBox, addFacing } from './hall-mesh.ts';
 import type { TriangleList } from './hall-mesh.ts';
 import { oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
-import { CHANDELIER_SLOTS, HALL_KIND } from './hall-shader.ts';
+import { CHANDELIER_SLOTS, FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 
 /** The values of the ceiling and its chandeliers, as parts of the hall unit (design 4.5, hall). */
 export const CEILING = {
@@ -18,6 +18,17 @@ export const CEILING = {
    * strips of its frame, and the number of lamps on its ring.
    */
   chandelier: { drop: 0.2, radius: 0.11, strip: 0.014, lamps: 8 },
+  /**
+   * The cornice around the top of the walls: three steps, each with its distance under the top,
+   * its height, and how far it stands out from the wall. The steps go from the top down.
+   */
+  cornice: [
+    { low: 0.012, high: 0, out: 0.04, gilded: false },
+    { low: 0.02, high: 0.012, out: 0.028, gilded: true },
+    { low: 0.032, high: 0.02, out: 0.014, gilded: false },
+  ],
+  /** The crystal drops of a chandelier: the half width of a drop, and its half height. */
+  drop: { radius: 0.0035, height: 0.011 },
 } as const;
 
 /** The plan of the ceiling in meters. */
@@ -84,6 +95,36 @@ function addStrip(
   addFacing(list, corners, color, HALL_KIND.chandelier, [0, -1, 0]);
 }
 
+/** The linear color of the crystal drops of a chandelier: a cool white, above 1 for the bloom. */
+const CRYSTAL: Rgb = [1.7, 1.8, 2.1];
+
+/**
+ * Adds a crystal drop: a long octahedron that hangs from its top.
+ *
+ * @param list The triangles of the bright bodies.
+ * @param top The x, the height, and the z of the top of the drop.
+ * @param size The half width and the height of the drop, in meters.
+ */
+function addDrop(list: TriangleList, top: Vec3, size: readonly [number, number]): void {
+  const [x, y, z] = top;
+  const [radius, height] = size;
+  const apex: Vec3 = [x, y, z];
+  const tip: Vec3 = [x, y - 2 * height, z];
+  const mid = y - 0.7 * height;
+  const ring: Vec3[] = [
+    [x + radius, mid, z],
+    [x, mid, z + radius],
+    [x - radius, mid, z],
+    [x, mid, z - radius],
+  ];
+  for (let i = 0; i < 4; i++) {
+    const a = ring[i] ?? apex;
+    const b = ring[(i + 1) % 4] ?? apex;
+    list.add([a, apex, b], CRYSTAL, [x, z], HALL_KIND.chandelier, [0, 0, 0]);
+    list.add([a, b, tip], CRYSTAL, [x, z], HALL_KIND.chandelier, [0, 0, 0]);
+  }
+}
+
 /** The bodies and the glows of the lamps of the chandeliers. */
 export interface ChandelierLamps {
   /** The triangles of the bright bodies of the lamps. */
@@ -143,6 +184,21 @@ function addChandelier(
     lamps.list.push({ center, glow: lamps.glow, solid: true });
     addLamp(lamps.bodies, center, lamps.radius, lamps.color, HALL_KIND.chandelier);
   }
+  // The crystal drops: two at each lamp of the ring, a ring of short drops inside, and a long
+  // drop under the hub.
+  const drop = [CEILING.drop.radius * unit, CEILING.drop.height * unit] as const;
+  for (const [k, point] of ring.entries()) {
+    addDrop(lamps.bodies, [point[0], hang - 0.004 * unit, point[1]], drop);
+    addDrop(lamps.bodies, [point[0], hang - 0.03 * unit, point[1]], drop);
+    const angle = (k / spec.lamps) * 2 * Math.PI;
+    const inner: Vec3 = [
+      place[0] + radius * 0.55 * Math.cos(angle),
+      hang - 0.012 * unit,
+      place[1] + radius * 0.55 * Math.sin(angle),
+    ];
+    addDrop(lamps.bodies, inner, drop);
+  }
+  addDrop(lamps.bodies, [place[0], hang - 0.1 * unit, place[1]], [drop[0] * 1.6, drop[1] * 2.4]);
   const hub: Vec3 = [place[0], hang - 0.06 * unit, place[1]];
   lamps.list.push({ center: hub, glow: lamps.glow, solid: true });
   addLamp(lamps.bodies, hub, lamps.radius * 1.4, lamps.color, HALL_KIND.chandelier);
@@ -177,7 +233,31 @@ export function addCeiling(
     HALL_KIND.ceiling,
     [0, -1, 0],
   );
+  addCornice(list, room, palette);
   for (const place of ceilingPlan(room).chandeliers) {
     addChandelier(list, lamps, room, place, palette);
+  }
+}
+
+/**
+ * Adds the cornice around the top of the four walls: three steps that stand out more and more
+ * toward the ceiling. The faces are fixed ({@link FIXED_KIND}): they stand on a wall.
+ *
+ * @param list The triangles of the shell.
+ * @param room The plan.
+ * @param palette The colors.
+ */
+function addCornice(list: TriangleList, room: HallRoom, palette: HallPalette): void {
+  const { unit, x0, x1, z0, z1, top } = room;
+  const kind = HALL_KIND.ornament + FIXED_KIND;
+  for (const step of CEILING.cornice) {
+    const low = top - step.low * unit;
+    const high = top - step.high * unit;
+    const out = step.out * unit;
+    const color = step.gilded ? palette.gold : palette.plaster;
+    addBox(list, [x0, low, z0], [x1, high, z0 + out], color, kind, ['-z', '+y']);
+    addBox(list, [x0, low, z1 - out], [x1, high, z1], color, kind, ['+z', '+y']);
+    addBox(list, [x0, low, z0], [x0 + out, high, z1], color, kind, ['-x', '+y']);
+    addBox(list, [x1 - out, low, z0], [x1, high, z1], color, kind, ['+x', '+y']);
   }
 }

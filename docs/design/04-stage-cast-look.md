@@ -1580,12 +1580,14 @@ hall wins over the round hall that `scene.png` shows (design 1).
   shading, its mouth, and its open top from the world position. No window stands in the part of the
   wall behind the organ.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of `scene/hall-ceiling.ts`).
-  The shader draws coffers with ribs, a gilded fillet around each recess, and a gilded rosette in
-  the middle of each coffer. A whole and odd number of coffers fills each direction
-  (`ceilingPlan()`, `CEILING.coffer`). A chandelier hangs in the middle of every second coffer of
-  the middle column: a chain, a hub, a ring with spokes, and lamps with soft glows (`CEILING`). Its
-  pool of light warms the coffers around it. A chandelier never fades, because it hangs high. A
-  camera above the room sees through the ceiling, as through the near wall.
+  The shader draws coffers of cream plaster with ribs, a gilded fillet around each recess, and a
+  gilded rosette in the middle of each coffer. A whole and odd number of coffers fills each
+  direction (`ceilingPlan()`, `CEILING.coffer`). A cornice of three steps runs around the top of the
+  four walls (`CEILING.cornice`). A chandelier hangs in the middle of every second coffer of the
+  middle column: a chain, a hub, a ring with spokes, lamps with soft glows, and crystal drops in a
+  cool white that hang from the ring, from an inner ring, and under the hub (`CEILING`). Its pool of
+  light warms the coffers around it. A chandelier never fades, because it hangs high. A camera above
+  the room sees through the ceiling, as through the near wall.
 - **Lamps.** Warm lamps with a soft glow disc (`HALL.glow`) stand on each rail above each column,
   and hang on the walls (`HALL.wallLamps`).
   The wall behind the stage has none in the middle (`HALL.wallLamps.backGap`), because a lamp

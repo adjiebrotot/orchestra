@@ -480,10 +480,10 @@ void main() {
     float edge = min(e.x, e.y);
     float rib = 0.03 * uUnit;
     if (edge < rib) {
-      albedo = uWood * 0.9;
+      albedo = uPlaster * 0.8;
     } else {
       float recess = smoothstep(rib, rib + 0.05 * uUnit, edge);
-      albedo = uWood * (0.45 + 0.4 * recess);
+      albedo = uPlaster * (0.4 + 0.35 * recess);
       float fillet = smoothstep(0.008 * uUnit, 0.0, abs(edge - rib - 0.012 * uUnit));
       float rosette = smoothstep(0.012 * uUnit, 0.0, abs(length(f * uCoffer) - 0.1 * uUnit));
       albedo = mix(albedo, uGold * 0.8, max(fillet, rosette));
