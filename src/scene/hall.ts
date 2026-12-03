@@ -95,8 +95,8 @@ export const HALL = {
   railHeight: 0.05,
   /** The thickness of the slab of a balcony: the front of the balcony falls this far below its floor. */
   slab: 0.03,
-  /** The size of a lamp, in meters. */
-  lampSize: 0.14,
+  /** The size of a globe lamp on a rail, in meters. */
+  lampSize: 0.26,
   /** The gilded plate behind a lamp on the wall, in meters: its width, its height, and its depth. */
   sconce: { width: 0.2, height: 0.42, depth: 0.07 },
   /** The height of a lamp on a rail above the top of the rail: the cap and the red cushion are under it. */

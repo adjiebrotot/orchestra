@@ -26,7 +26,8 @@ export interface HallLamp {
 }
 
 /**
- * Adds a lamp: an octahedron, so that it shows from each side.
+ * Adds a lamp: a globe of 32 faces, an octahedron with each face split in four and the new points
+ * moved onto the sphere, so that it shows round from each side.
  *
  * @param list The triangles of the lamps.
  * @param center The center.
@@ -42,19 +43,38 @@ export function addLamp(
   kind = 0,
 ): void {
   const [x, y, z] = center;
-  const top: Vec3 = [x, y + radius, z];
-  const bottom: Vec3 = [x, y - radius, z];
+  const top: Vec3 = [0, 1, 0];
+  const bottom: Vec3 = [0, -1, 0];
   const ring: Vec3[] = [
-    [x + radius, y, z],
-    [x, y, z + radius],
-    [x - radius, y, z],
-    [x, y, z - radius],
+    [1, 0, 0],
+    [0, 0, 1],
+    [-1, 0, 0],
+    [0, 0, -1],
   ];
+  const at = (v: Vec3): Vec3 => [x + v[0] * radius, y + v[1] * radius, z + v[2] * radius];
+  const middle = (a: Vec3, b: Vec3): Vec3 => {
+    const m: Vec3 = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2];
+    const length = Math.hypot(...m);
+    return [m[0] / length, m[1] / length, m[2] / length];
+  };
+  const face = (a: Vec3, b: Vec3, c: Vec3): void => {
+    const ab = middle(a, b);
+    const bc = middle(b, c);
+    const ca = middle(c, a);
+    for (const corners of [
+      [a, ab, ca],
+      [ab, b, bc],
+      [ca, bc, c],
+      [ab, bc, ca],
+    ] as const) {
+      list.add([at(corners[0]), at(corners[1]), at(corners[2])], color, [x, z], kind, [0, 0, 0]);
+    }
+  };
   for (let i = 0; i < 4; i++) {
     const a = ring[i] ?? top;
     const b = ring[(i + 1) % 4] ?? top;
-    list.add([a, top, b], color, [x, z], kind, [0, 0, 0]);
-    list.add([a, b, bottom], color, [x, z], kind, [0, 0, 0]);
+    face(a, top, b);
+    face(a, b, bottom);
   }
 }
 
