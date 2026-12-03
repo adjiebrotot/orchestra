@@ -1997,11 +1997,13 @@ body.is-building #stage {
 }
 
 /* The settings line up with the text of the tabs and the demo rows. Each setting is a group with
-   the same gaps: 8 px from the head line to the control, and 8 px to the dim line. */
+   the same gaps: 8 px from the head line to the control, and 8 px to the dim line. The tabs
+   "Seats" and "Settings" have the same space above their first label and between the groups, so
+   that no line moves at a change of the tab. */
 .settings {
   display: grid;
   gap: 20px;
-  padding: 8px 10px 0;
+  padding: 10px 10px 0;
 }
 
 .setting-label {
@@ -2039,11 +2041,11 @@ body.is-building #stage {
   color: var(--text-dim);
 }
 
-/* The group "Section size" at the top of the tab "Instruments" (design 2.8). It lines up with the
-   text of the seat rows, and a line sets it apart from them. */
+/* The group "Section size" at the top of the tab "Seats" (design 2.8). It lines up with the text
+   of the seat rows, and a line sets it apart from them. */
 .tab-panel > .setting {
   margin-bottom: 4px;
-  padding: 10px 10px 14px;
+  padding: 10px 10px 20px;
   border-bottom: 1px solid var(--line-faint);
 }
 
