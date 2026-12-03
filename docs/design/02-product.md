@@ -61,12 +61,13 @@ the diagram, `[1.0×]` is the speed menu, `[c]` is "Cinematic camera", `[ ]` is 
 └──────────────────────────────────────────────────────────────────────────┘
 ```
 
-- With the server, a top nav of `--nav-height` stands above the stage (`TopNav` of
-  `ui/top-nav.ts`). It holds the logo with the pill "Open source", the links "Stage", "Discover",
-  and "Create", and "Share" with "Sign in" or the account button at the right (10.2). It has no
-  panel over the stage, so it blends into the hall. The build sets the class
-  `has-nav` on `body` (`BODY_CLASS` of `vite.config.ts`), so the title takes its place below the
-  nav at the first paint. A build with no server has no nav, and the logo stays in the title.
+- With the server and the launch flag on (10.11), a top nav of `--nav-height` stands above the
+  stage (`TopNav` of `ui/top-nav.ts`). It holds the logo with the pill "Open source", the links
+  "Stage", "Discover", and "Create", and "Share" with "Sign in" or the account button at the right
+  (10.2). It has no panel over the stage, so it blends into the hall. An inline script sets the
+  class `has-nav` on `body` from the stored flag (`navScript()` of `vite.config.ts`), so the title
+  takes its place below the nav at the first paint. A build with no server, or a visitor with the
+  flag off, has no nav, and the logo stays in the title.
 - "Discover" and "Create" are full-width pages over the stage, at the paths `/discover` and
   `/create` (`pageOfPath()` of `app/pages.ts`, 10.2). A link of the nav writes its path with
   `history.pushState()`, and Back and Forward follow the path (`App.followPath()`). A page covers
@@ -382,8 +383,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   of the default demo, and the app keeps that header, so the piece title paints with the first
   paint (7.2). A hash that names a demo clears the lines before the first paint, and the app
   writes the title of its demo. The full-page message of 2.6 removes the header. In Cinematic
-  mode, the header shows only the logo (2.3). With the server, the logo and the pill "Open
-  source" move into the top nav.
+  mode, the header shows only the logo (2.3). With the server and the launch flag, the logo and
+  the pill "Open source" move into the top nav.
 - **Top nav**: a bar of `--nav-height` with no panel and no line at its foot, so it blends into the
   hall (2.3). The logo has the inset of the title (`--title-left`), so that it stands above the
   title. The group at the right ("Share", "Sign in", or the account) ends at the inset of the bar

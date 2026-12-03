@@ -38,10 +38,10 @@ A user can do these tasks:
 
 These rules limit the scope:
 
-- **The player needs no server.** A build with no server shows no account control, and each
-  feature of sections 1 to 9 works as before. The build constant `PAWCHESTRA_ACCOUNTS` turns the
-  account controls on (10.11). The copy on GitHub Pages and the smoke test use the build with no
-  server.
+- **The player needs no server.** A build with no server shows no account control, and each feature
+  of sections 1 to 9 works as before. The build constant `PAWCHESTRA_ACCOUNTS` puts the account
+  controls in the build, and the launch flag shows them to a visitor (10.11). The copy on GitHub
+  Pages and the smoke test use the build with no server.
 - **A public piece is not listed by default.** A person needs its link. The list "Discover" shows
   a public piece only after its owner selects "Show in Discover". The list needs moderation, so
   it has the reports, the hide rule, and the admin commands of 10.8. No search engine lists a
@@ -151,7 +151,8 @@ the user to select "Upload a MIDI file", which stands above the library.
 **Account button.** The account button is at the right of the top nav: a disc with the first
 letter of the name, the name, and a chevron. A phone shows only the disc. It opens the account
 menu. The disc has no photo, because a photo of Google or GitHub loads from a different site
-(2.7). "Sign in" stands in the top nav from the first paint (`TopNav`), so the user does not wait
+(2.7). With the launch flag on (10.11), "Sign in" stands in the top nav from the first paint
+(`TopNav`), so the user does not wait
 for the chunk `library`. A click loads the chunk, and the sign-in dialog opens after the panel
 reads the session. When the panel finds a session, the account button takes the place of "Sign
 in" (`SESSION_EVENT`). Thus a signed-in user sees "Sign in" until that read ends. A failed read
@@ -899,6 +900,34 @@ The server is one Hono app (`createApp()` of `packages/server/src/app.ts`) with 
 
 `.env.example` lists each variable with an empty value. The server reads `.env` of the root with
 `--env-file-if-exists`, and git ignores that file.
+
+**Launch flag.** The flag `server-features` of Vercel Flags (`SERVER_FEATURES_FLAG` of
+`flags.ts`) hides the features that need the server until their launch. It is off in Production,
+and on in Preview and Development. A visitor with the flag off gets the player of a build with
+no server: no top nav, no "Sign in", no "Discover" or "Create", no library, and no AI.
+
+```text
+ Vercel Flags        Function (createApp)                 Browser
+ server-features --> launchGate() on /api/* and /m/* <--- GET /api/flags at the start
+                     off: 404, and /m/ goes to /          stores the answer (FLAGS_KEY)
+                     on:  each route                      loads again when it changed
+```
+
+- The gate reads the flag for each request under `/api/` and `/m/` (`flagReader()`). With the
+  flag off, each route of the API but `GET /api/flags` answers 404, as a path with no route does,
+  and the page of a link sends the browser to `/`. Thus the API is closed, and not only hidden.
+- The reader takes the first value of this list: `PAWCHESTRA_SERVER_FEATURES`, the override of
+  the Vercel Toolbar (the cookie `vercel-flag-overrides`, which `decryptOverrides()` verifies),
+  and Vercel Flags (`flagsClient` of `@vercel/flags-core`). A failure of Vercel Flags gives off.
+- `GET /.well-known/vercel/flags` gives the flag to the Flags Explorer of the Vercel Toolbar, but
+  only for a request that Vercel signed (`verifyAccess()`). There a team member turns the flag on
+  for one browser on the production site.
+- `ACCOUNTS` of `app/accounts.ts` comes from the stored answer, so each module gets one value from
+  the first paint. An inline script of `index.html` (`navScript()` of `vite.config.ts`) sets the
+  class `has-nav` from the same value. `checkFeatureFlags()` asks `GET /api/flags` at the start,
+  and when the answer differs, it stores it and loads the page again one time. A browser with no
+  stored value shows no server feature, so nothing moves for a visitor with the flag off.
+- Each visit makes one request to the function and one flag request, which Vercel bills.
 
 **Deploy.** No deploy happens until the project owner starts one (9.1). `src/vercel.ts` is
 built, and the deploy changes in these ways:

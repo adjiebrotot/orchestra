@@ -4,7 +4,7 @@ import { pageOfPath } from './app/pages.ts';
 import { soloFromQuery } from './app/look-override.ts';
 import { inject } from '@vercel/analytics';
 import { App } from './app/app.ts';
-import { ACCOUNTS } from './app/accounts.ts';
+import { ACCOUNTS, checkFeatureFlags } from './app/accounts.ts';
 import { filmFromHash, sceneFromHash } from './app/demos.ts';
 import type { DevHook } from './app/dev-hook.ts';
 import { NO_WEBGL2_TEXT } from './app/messages.ts';
@@ -198,6 +198,10 @@ async function openAddress(app: App): Promise<void> {
 if (PAWCHESTRA_ANALYTICS) {
   inject({ mode: 'production' });
 }
+
+// The check of the launch flag starts at once, beside the build of the scene, so that a change
+// of the flag loads the page again before the user acts (design 10.11).
+checkFeatureFlags().catch(reportError);
 
 // The script replaces the load state of index.html (design 2.8).
 for (const element of document.querySelectorAll('.boot')) {

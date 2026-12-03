@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import type { ConfigEnv, Connect, Plugin, ProxyOptions, UserConfig } from 'vite';
 import { LICENSES_FILE } from './src/app/credits.ts';
 import { DEFAULT_DEMO, DEMOS, demoUrl } from './src/app/demos.ts';
+import { FLAGS_KEY } from './src/library/api.ts';
 import {
   APP_NAME,
   SHARE_IMAGE,
@@ -163,11 +164,26 @@ function webApplication(): string {
 }
 
 /**
+ * Gives the inline script that adds the class `has-nav` to the body while the stored launch flag
+ * is on (design 10.11). With no stored value, `JSON.parse()` gives `null`, and the read of the
+ * field throws, so the body keeps no class.
+ *
+ * @returns The script element.
+ */
+function navScript(): string {
+  const key = JSON.stringify(FLAGS_KEY);
+  return (
+    `<script>try{if(JSON.parse(localStorage.getItem(${key})).serverFeatures===true)` +
+    `document.body.classList.add('has-nav')}catch{}</script>`
+  );
+}
+
+/**
  * Gives the value of each placeholder `%NAME%` of `index.html`, ready for its place in the HTML:
  * the URL of the default demo for the preload script, the title lines of the default demo for the
- * static title (design 2.8, 7.2), the texts of search and share (7.4), and the class of the body
- * for the top nav (2.3). Each value comes from
- * a constant of the app, so that the page and the app cannot differ.
+ * static title (design 2.8, 7.2), the texts of search and share (7.4), and the script that gives
+ * the body the class of the top nav (2.3, 10.11). Each value comes from a constant of the app, so
+ * that the page and the app cannot differ.
  *
  * @param base The base path of the site.
  * @returns The values by name.
@@ -187,8 +203,10 @@ function indexValues(base: string): ReadonlyMap<string, string> {
     ['SHARE_IMAGE_HEIGHT', String(SHARE_IMAGE.height)],
     ['SHARE_IMAGE_ALT', escapeHtml(SHARE_IMAGE.alt)],
     ['WEB_APPLICATION', webApplication()],
-    // A build with the server has the top nav, so the title stands below it at the first paint.
-    ['BODY_CLASS', ACCOUNTS ? 'has-nav' : ''],
+    // A build with the server has the top nav while the launch flag of the browser is on, so the
+    // title stands below the nav at the first paint (design 10.11). The script reads the flag
+    // that `checkFeatureFlags()` stored, as `ACCOUNTS` of `src/app/accounts.ts` does.
+    ['NAV_SCRIPT', ACCOUNTS ? navScript() : ''],
   ]);
 }
 

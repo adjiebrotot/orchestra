@@ -1,3 +1,4 @@
+import { ACCOUNTS } from '../app/accounts.ts';
 import type { AgentControls } from '../app/agent-controls.ts';
 import { SESSION_EVENT } from '../library/api.ts';
 import type { Me, SessionChange } from '../library/api.ts';
@@ -15,9 +16,6 @@ import type { ToolCall } from './register.ts';
 import { failure } from './result.ts';
 import { toolSpecs } from './specs.ts';
 import type { ToolGroup, ToolSpec } from './specs.ts';
-
-/** True in a build with the server of the accounts (`vite.config.ts`, design 10.1). */
-declare const PAWCHESTRA_ACCOUNTS: boolean;
 
 /** The path of the user of the session (design 10.6). */
 const ME_PATH = '/api/me';
@@ -50,7 +48,7 @@ class AgentTools {
     const indicator = new AgentIndicator(controls.tools, controls.firstScreen, () => {
       this.#stop();
     });
-    this.#context = new AgentContext(controls, indicator, loaders, PAWCHESTRA_ACCOUNTS);
+    this.#context = new AgentContext(controls, indicator, loaders, ACCOUNTS);
     const { demoIds, speeds, maxFileBytes } = controls.tools;
     this.#specs = toolSpecs({ demoIds, speeds, maxFileBytes });
   }
@@ -61,7 +59,7 @@ class AgentTools {
    */
   start(): void {
     this.#register('player', playerTools(this.#context)).catch(reportError);
-    if (PAWCHESTRA_ACCOUNTS) {
+    if (ACCOUNTS) {
       document.addEventListener(SESSION_EVENT, (event) => {
         // SAFETY: the library panel dispatches this event with a `SessionChange` (design 12.6).
         const { signedIn } = (event as CustomEvent<SessionChange>).detail;
@@ -147,7 +145,7 @@ class AgentTools {
    * session event of the library panel, which knows the session already.
    */
   async #checkSession(): Promise<void> {
-    if (!PAWCHESTRA_ACCOUNTS || this.#sessionEvents > 0) {
+    if (!ACCOUNTS || this.#sessionEvents > 0) {
       return;
     }
     const me = await fetch(ME_PATH, { credentials: 'same-origin' })
