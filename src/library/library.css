@@ -1099,11 +1099,6 @@ svg.fill {
 }
 
 /* The account in the top nav: a compact pill with the disc and the name. */
-.account-slot {
-  display: flex;
-  align-items: center;
-}
-
 .top-nav .account {
   width: auto;
   max-width: 240px;

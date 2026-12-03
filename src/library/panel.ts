@@ -168,8 +168,8 @@ function tellSession(signedIn: boolean): void {
 export class LibraryPanel {
   /** The page "Create" of the top nav, which holds the library (design 2.3). */
   readonly createPage: CreatePage;
-  /** The account button, or "Sign in" for a user with no session, for the top nav (design 2.3). */
-  readonly account: HTMLElement;
+  /** The account button for the top nav, which shows while a user is signed in (design 2.3). */
+  readonly account: HTMLButtonElement;
   /** The list "Discover" of the community, which the page "Discover" holds (design 10.2). */
   readonly discover: DiscoverPanel;
   /** The page "Discover" of the top nav, which holds {@link LibraryPanel.discover} (design 2.3). */
@@ -181,7 +181,6 @@ export class LibraryPanel {
   readonly #retry: HTMLButtonElement;
   /** The button "Sign in to start" of the page "Create". */
   readonly #signInButton: HTMLButtonElement;
-  readonly #account: HTMLButtonElement;
   readonly #avatar: HTMLElement;
   readonly #who: HTMLElement;
   readonly #uploadButton: HTMLButtonElement;
@@ -268,10 +267,8 @@ export class LibraryPanel {
 
     this.#avatar = createElement('span', 'avatar');
     this.#who = createElement('span', 'who');
-    this.#account = createButton('account', LIBRARY_TEXTS.account);
-    this.#account.append(this.#avatar, this.#who, libraryIcon('chevron-down'));
-    this.account = createElement('div', 'account-slot');
-    this.account.append(this.#account);
+    this.account = createButton('account', LIBRARY_TEXTS.account);
+    this.account.append(this.#avatar, this.#who, libraryIcon('chevron-down'));
 
     const input = createElement('input');
     input.type = 'file';
@@ -383,7 +380,7 @@ export class LibraryPanel {
       true,
     );
 
-    const account = this.#account;
+    const account = this.account;
     this.#accountMenu = new Menu(LIBRARY_TEXTS.account);
     this.#accountHead = createElement('span', '');
     this.#accountEmail = createElement('small', '');
@@ -772,12 +769,12 @@ export class LibraryPanel {
       state === 'failed' ? LIBRARY_TEXTS.loadFailed : LIBRARY_TEXTS.loading,
     );
     this.#retry.hidden = state !== 'failed';
-    this.#account.hidden = !signedIn;
+    this.account.hidden = !signedIn;
     const user = this.#user;
     if (signedIn && user) {
       setText(this.#avatar, [...user.name.trim()][0]?.toUpperCase() ?? '');
       setText(this.#who, user.name);
-      setAttribute(this.#account, 'aria-label', accountText(user.name));
+      setAttribute(this.account, 'aria-label', accountText(user.name));
       setText(this.#accountHead, user.name);
       setText(this.#accountEmail, user.email);
     }
@@ -1301,7 +1298,7 @@ export class LibraryPanel {
       then();
     } else {
       // "Sign in" of the nav hides after the sign-in, so its focus goes to the account button.
-      this.#account.focus();
+      this.account.focus();
     }
   }
 
