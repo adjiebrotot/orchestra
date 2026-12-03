@@ -67,6 +67,7 @@
     "bind-supination": "node tools/bind-supination.ts",
     "carry-check": "node tools/carry-check.ts",
     "shot-trace": "node tools/shot-trace.ts",
+    "scene-pictures": "node tools/scene-pictures.ts",
     "look-lab": "node tools/look-lab.ts",
     "look-variants": "node tools/look-variants.ts",
     "light-probe": "node tools/light-probe.ts",
