@@ -2,6 +2,7 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { addBox } from './hall-mesh.ts';
 import type { BoxFace, TriangleList } from './hall-mesh.ts';
+import { PILASTER, addPilaster } from './hall-pilaster.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 
@@ -18,12 +19,6 @@ export const STAGE_WALL = {
   cornice: 0.03,
   /** The height of the gilded frieze under the cornice. */
   frieze: 0.04,
-  /** The width and the depth of the shaft of a pilaster. */
-  pilaster: { width: 0.045, depth: 0.02 },
-  /** The height of the base of a pilaster. */
-  base: 0.035,
-  /** The height of the capital of a pilaster. */
-  capital: 0.02,
   /** The door: its height, and its half width. */
   door: { height: 0.21, half: 0.055 },
 } as const;
@@ -38,9 +33,6 @@ export const STAGE_WALL = {
 export function stageDoorBay(bays: number): number {
   return Math.max(1, Math.floor(bays / 2) - 1);
 }
-
-/** The faces that a part on the floor and on the wall leaves out: its back and its foot. */
-const ON_FLOOR: readonly BoxFace[] = ['-z', '-y'];
 
 /** The face that a part on the wall leaves out: its back. */
 const ON_WALL: readonly BoxFace[] = ['-z'];
@@ -102,59 +94,14 @@ export function addStageWall(list: TriangleList, room: HallRoom, palette: HallPa
   const bay = room.bayWidth[1];
   const bays = Math.round((x1 - x0) / bay);
   const wall = STAGE_WALL;
-  const top = room.stageWallTop;
-  const shaft = HALL_KIND.column + FIXED_KIND;
   const block = HALL_KIND.ornament + FIXED_KIND;
-  const half = (wall.pilaster.width * unit) / 2;
-  const depth = wall.pilaster.depth * unit;
-  const baseTop = floorY + wall.base * unit;
-  const capitalTop = top - (wall.cornice + wall.frieze) * unit;
-  const capitalBottom = capitalTop - wall.capital * unit;
-  const ring = 0.008 * unit;
+  const half = (PILASTER.width * unit) / 2;
+  const capitalTop = room.stageWallTop - (wall.cornice + wall.frieze) * unit;
   for (let k = 0; k <= bays; k++) {
     const x = Math.min(x1 - half, Math.max(x0 + half, x0 + k * bay));
-    // The base, the shaft, the neck ring, the capital, and the slab on top.
-    addOnWall(
-      list,
-      room,
-      [x, half * 1.4, floorY, baseTop, depth * 1.4],
-      palette.plaster,
-      block,
-      ON_FLOOR,
-    );
-    addOnWall(
-      list,
-      room,
-      [x, half, baseTop, capitalBottom, depth],
-      palette.plaster,
-      shaft,
-      ON_FLOOR,
-    );
-    addOnWall(
-      list,
-      room,
-      [x, half * 1.15, capitalBottom, capitalBottom + ring, depth * 1.15],
-      palette.gold,
-      block,
-      ON_WALL,
-    );
-    addOnWall(
-      list,
-      room,
-      [x, half * 1.5, capitalBottom + ring, capitalTop - ring, depth * 1.3],
-      palette.gold,
-      block,
-      ON_WALL,
-    );
-    addOnWall(
-      list,
-      room,
-      [x, half * 1.7, capitalTop - ring, capitalTop, depth * 1.5],
-      palette.plaster,
-      block,
-      ON_WALL,
-    );
+    addPilaster(list, { at: [x, room.z0], inward: [0, 1] }, unit, [floorY, capitalTop], palette);
   }
+  const top = room.stageWallTop;
   for (const step of CORNICE) {
     const color = step.gilded ? palette.gold : palette.plaster;
     const box: [number, number, number, number, number] = [

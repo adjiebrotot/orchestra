@@ -218,18 +218,38 @@ void main() {
   float relief = 1.0;
 
   if (kind == ${HALL_KIND.wall}) {
-    // The wall: a wooden wainscot, cream plaster above it, pilasters at the bay edges, and panels
-    // between them.
+    // The wall: a wooden wainscot with raised panels, cream plaster above it, pilasters at the
+    // bay edges, and panels between them.
     float e = (0.5 - abs(cell)) * arc;
-    float pw = 0.07 * uUnit;
-    if (a < uSpans[0].x) {
+    float pw = 0.0225 * uUnit;
+    float wainscot = uSpans[0].x;
+    // The part of the wall between two slabs that holds the point, and the distance to its ends.
+    float lo = 1e3;
+    float hi = 1e3;
+    for (int i = 0; i < 3; i++) {
+      vec2 span = uSpans[i];
+      if (a > span.x && a < span.y) {
+        lo = a - span.x;
+        hi = span.y - a;
+      }
+    }
+    if (a < wainscot) {
       albedo = uWood * 0.9;
-      albedo = mix(albedo, uGold * 0.7, smoothstep(0.012 * uUnit, 0.0, abs(a - uSpans[0].x)));
+      float frame = min(min(a - 0.02 * uUnit, wainscot - 0.02 * uUnit - a), e - pw - 0.03 * uUnit);
+      if (frame > 0.0) {
+        albedo = uWood * 1.1;
+        albedo = mix(albedo, uGold * 0.6, smoothstep(0.006 * uUnit, 0.0, abs(frame - 0.008 * uUnit)));
+        relief = 0.85 + 0.25 * (1.0 - a / wainscot);
+      }
+      albedo = mix(albedo, uGold * 0.7, smoothstep(0.012 * uUnit, 0.0, abs(a - wainscot)));
     } else if (e < pw) {
       float flute = 0.5 + 0.5 * cos(e / pw * 9.42478);
       albedo = uPlaster * (0.95 + 0.2 * flute);
       float fillet = smoothstep(0.012 * uUnit, 0.0, abs(e - pw));
       albedo = mix(albedo, uGold * 0.9, fillet);
+      // A gilded capital under each slab and a gilded base on it.
+      float capital = smoothstep(0.036 * uUnit, 0.03 * uUnit, hi) + smoothstep(0.016 * uUnit, 0.012 * uUnit, lo);
+      albedo = mix(albedo, uGold * 0.85, min(capital, 1.0));
     } else {
       albedo = uPlaster * 0.85;
       float m = 0.016 * uUnit;
@@ -247,20 +267,33 @@ void main() {
           }
         }
       }
-      // A tall arched window in every second bay, with the cool light of the night outside. The
-      // organ takes the middle of the wall behind the stage.
+      // A tall arched window in every second bay, with a frame, a cross of bars, and the cool
+      // light of the night outside. The organ takes the middle of the wall behind the stage.
       float wx = abs(cell) * arc;
-      float halfW = 0.15 * arc;
+      float halfW = 0.27 * arc;
       float arch = uWindow.y - halfW;
-      bool inside = wx < halfW && a > uWindow.x && (a < arch || wx * wx + (a - arch) * (a - arch) < halfW * halfW);
+      float outline = a < arch ? halfW - wx : halfW - length(vec2(wx, a - arch));
+      float inner = min(outline, a - uWindow.x);
+      float frameW = 0.014 * uUnit;
       bool behindStage = !side && n.z > 0.5;
       float away = behindStage ? step(uOrgan.y, abs(p.x - uRoom.x)) : 1.0;
-      if (inside && away > 0.5 && mod(floor(bay), 2.0) < 0.5) {
-        float t = (a - uWindow.x) / (uWindow.y - uWindow.x);
-        float bar = max(step(abs(wx), 0.03 * uUnit * 0.4), step(abs(fract((a - uWindow.x) / (0.12 * uUnit)) - 0.5), 0.03));
-        albedo = uGold * 0.25;
-        glowAdd = uMoon * (0.5 + 0.7 * t) * (1.0 - 0.85 * bar);
-        relief = 1.0;
+      if (inner > -frameW && a > uWindow.x - frameW && away > 0.5 && mod(floor(bay), 2.0) < 0.5) {
+        if (inner > 0.0) {
+          float t = (a - uWindow.x) / (uWindow.y - uWindow.x);
+          float bars = max(
+            step(wx, 0.006 * uUnit),
+            step(abs(fract((a - uWindow.x) / (0.1 * uUnit)) - 0.5), 0.025)
+          );
+          albedo = uGold * 0.25;
+          glowAdd = uMoon * (0.5 + 0.7 * t) * (1.0 - 0.85 * bars);
+          albedo = mix(albedo, uGold * 0.7, bars);
+          relief = 1.0;
+        } else {
+          // The frame of cream plaster with a gilded edge, and a sill.
+          float f = -inner / frameW;
+          albedo = mix(uPlaster * 1.05, uGold * 0.85, smoothstep(0.55, 0.75, f) * smoothstep(1.0, 0.85, f));
+          relief = 1.0;
+        }
       }
     }
     // The gilded cornice under the ceiling.

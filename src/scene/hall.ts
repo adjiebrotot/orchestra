@@ -28,6 +28,7 @@ import type { HallPalette, HallRoom } from './hall-room.ts';
 import { SEAT_PITCH, addStalls } from './hall-seats.ts';
 import { createShafts, planShafts } from './hall-shafts.ts';
 import { CHANDELIER_SLOTS, SHELL_FRAGMENT, SHELL_VERTEX, isFixedKind } from './hall-shader.ts';
+import { addWallPilasters } from './hall-pilaster.ts';
 import { STAGE_WALL, addStageWall, stageDoorBay } from './hall-stage-wall.ts';
 import { SEE_KEY, SeeThrough, seeParts } from './see-through.ts';
 
@@ -244,6 +245,7 @@ export function buildHall(stageSide: number): HallData {
   };
   addWalls(shell, room, palette);
   addStageWall(shell, room, palette);
+  addWallPilasters(shell, room, palette);
   addBalconies(shell, room, palette);
   addOrgan(shell, room, palette);
   addStalls(shell, room, palette);

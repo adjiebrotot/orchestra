@@ -1537,12 +1537,15 @@ hall wins over the round hall that `scene.png` shows (design 1).
   is about 6 m behind the back edge of the stage. The wall at the audience end is behind the
   default camera, so that the default view and the shots in front of the stage stay in the room.
 - **Walls.** Each wall is one quad that turns into the room. The shader (`scene/hall-shader.ts`)
-  draws the wooden wainscot, the cream pilasters, the recessed panels with gilded frames, the tall
-  arched windows with a cool light (`HALL_LIGHT.moon`), and the gilded cornice from the world
-  position. A wall holds an odd number of bays (`HALL.bay`), so that its middle bay stands at its
-  middle. A window stands in every second bay, and a faint cool shaft (`SHAFTS` of
-  `scene/hall-shafts.ts`) falls from every fourth window of a side wall and from the windows of the
-  wall at the audience end. The windows give the warm hall a cold counterpart.
+  draws the wooden wainscot with raised panels, the cream pilasters with a gilded base and capital,
+  the recessed panels with gilded frames, the tall arched windows, and the gilded cornice from the
+  world position. A window has a frame of plaster with a gilded edge, a cross of bars, and a cool
+  light (`HALL_LIGHT.moon`). Under the lowest balcony, each wall also has real pilasters at the
+  edges of its bays (`addWallPilasters()` of `scene/hall-pilaster.ts`), which share their form with
+  the pilasters of the stage wall (`PILASTER`). A wall holds an odd number of bays (`HALL.bay`), so
+  that its middle bay stands at its middle. A window stands in every second bay, and a faint cool
+  shaft (`SHAFTS` of `scene/hall-shafts.ts`) falls from every fourth window of a side wall and from
+  the windows of the wall at the audience end. The windows give the warm hall a cold counterpart.
 - **Stage wall.** The wall behind the stage has a panelled part under the organ (`STAGE_WALL` of
   `scene/hall-stage-wall.ts`), the backdrop of nearly each shot. The shader draws a dado, light
   boards with a framed panel in each bay, a gilded frieze with dentils, and a door of two leaves one
