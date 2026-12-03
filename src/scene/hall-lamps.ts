@@ -1,0 +1,194 @@
+import {
+  AdditiveBlending,
+  BufferAttribute,
+  BufferGeometry,
+  Points,
+  ShaderMaterial,
+  Vector2,
+  Vector3,
+} from 'three';
+import type { DataTexture } from 'three';
+
+import type { Rgb } from '../models/mesh.ts';
+import type { Vec3 } from '../models/tuples.ts';
+import { TriangleList } from './hall-mesh.ts';
+import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-through.ts';
+
+/** One lamp of the hall: its center and the radius of its glow, in meters. */
+export interface HallLamp {
+  /** The center of the lamp. */
+  readonly center: Vec3;
+  /** The radius of the soft glow around the lamp. */
+  readonly glow: number;
+}
+
+/**
+ * Adds a lamp: an octahedron, so that it shows from each side.
+ *
+ * @param list The triangles of the lamps.
+ * @param center The center.
+ * @param radius The radius.
+ * @param color The linear color.
+ */
+export function addLamp(list: TriangleList, center: Vec3, radius: number, color: Rgb): void {
+  const [x, y, z] = center;
+  const top: Vec3 = [x, y + radius, z];
+  const bottom: Vec3 = [x, y - radius, z];
+  const ring: Vec3[] = [
+    [x + radius, y, z],
+    [x, y, z + radius],
+    [x - radius, y, z],
+    [x, y, z - radius],
+  ];
+  for (let i = 0; i < 4; i++) {
+    const a = ring[i] ?? top;
+    const b = ring[(i + 1) % 4] ?? top;
+    list.add([a, top, b], color, [x, z], 0, [0, 0, 0]);
+    list.add([a, b, bottom], color, [x, z], 0, [0, 0, 0]);
+  }
+}
+
+// A lamp hangs on the inner face of its rail, so a camera outside the ring on the side of the lamp
+// does not see it, as the culled face of the rail. The view fades in over two meters. A see-through
+// lamp also takes the opacity of its bay. The multisample target turns the alpha into a cover of
+// the samples, so a lamp needs no discard, which cost the hidden surface removal of the tile GPUs
+// of Apple.
+const LAMP_VIEW = /* glsl */ `
+attribute vec2 anchor;
+uniform vec2 uCenter;
+float lampView() {
+  vec2 radial = anchor - uCenter;
+  float radius = length(radial);
+  return 1.0 - smoothstep(-1.0, 1.0, dot(cameraPosition.xz - uCenter, radial / radius) - radius);
+}
+`;
+
+const LAMP_VERTEX = /* glsl */ `
+${SEE_VERTEX_HEAD}
+${LAMP_VIEW}
+varying vec3 vColor;
+void main() {
+  vColor = color;
+  ${SEE_VERTEX_BODY}
+  vSee *= lampView();
+  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
+}
+`;
+
+const LAMP_FRAGMENT = /* glsl */ `
+${SEE_FRAGMENT_HEAD}
+varying vec3 vColor;
+void main() {
+  gl_FragColor = vec4(vColor * vSee * vSee, vSee);
+  #include <colorspace_fragment>
+}
+`;
+
+// The glow of a lamp: a disc that faces the camera, with the opacity of its bay as its light. Its
+// size is in meters, so a near lamp is a large soft disc.
+const GLOW_VERTEX = /* glsl */ `
+${SEE_VERTEX_HEAD}
+${LAMP_VIEW}
+attribute float glow;
+uniform float uPixels;
+void main() {
+  ${SEE_VERTEX_BODY}
+  vSee *= lampView();
+  vec4 view = viewMatrix * modelMatrix * vec4(position, 1.0);
+  gl_PointSize = clamp(2.0 * glow * projectionMatrix[1][1] * uPixels * 0.5 / -view.z, 1.0, 256.0);
+  // The disc moves toward the camera by its radius along the view ray, so the wall behind the lamp
+  // does not cut it, and the disc keeps its place in the image.
+  float distance = length(view.xyz);
+  view.xyz *= 1.0 - min(glow, distance - 0.2) / distance;
+  gl_Position = projectionMatrix * view;
+}
+`;
+
+const GLOW_FRAGMENT = /* glsl */ `
+${SEE_FRAGMENT_HEAD}
+uniform vec3 uColor;
+void main() {
+  float d = length(gl_PointCoord - 0.5) * 2.0;
+  float light = exp(-6.0 * d * d) * (1.0 - smoothstep(0.8, 1.0, d));
+  gl_FragColor = vec4(uColor * light * vSee, 1.0);
+  #include <colorspace_fragment>
+}
+`;
+
+/**
+ * Creates the glows of the lamps: points that face the camera, with additive light. They write
+ * no depth, so the depth passes of the beam and of the depth of field hide them as light effects.
+ *
+ * @param lamps The lamps.
+ * @param center The x and z of the ring center, for the view of a lamp.
+ * @param color The light of the middle of a glow, in linear values.
+ * @param uSee The uniform of the opacities of the bays.
+ * @param bayOf Gives the bay of a point on the floor: its x and its z.
+ * @returns The points.
+ */
+export function createGlows(
+  lamps: readonly HallLamp[],
+  center: FloorPoint,
+  color: Rgb,
+  uSee: { value: DataTexture },
+  bayOf: (x: number, z: number) => number,
+): Points {
+  const positions = new Float32Array(lamps.length * 3);
+  const bays = new Float32Array(lamps.length);
+  const anchors = new Float32Array(lamps.length * 2);
+  const glows = new Float32Array(lamps.length);
+  for (const [i, lamp] of lamps.entries()) {
+    positions.set(lamp.center, i * 3);
+    anchors.set([lamp.center[0], lamp.center[2]], i * 2);
+    bays[i] = bayOf(lamp.center[0], lamp.center[2]);
+    glows[i] = lamp.glow;
+  }
+
+  const geometry = new BufferGeometry();
+  geometry.setAttribute('position', new BufferAttribute(positions, 3));
+  geometry.setAttribute('see', new BufferAttribute(bays, 1));
+  geometry.setAttribute('anchor', new BufferAttribute(anchors, 2));
+  geometry.setAttribute('glow', new BufferAttribute(glows, 1));
+  const material = new ShaderMaterial({
+    vertexShader: GLOW_VERTEX,
+    fragmentShader: GLOW_FRAGMENT,
+    uniforms: {
+      uSee,
+      uCenter: { value: new Vector2(...center) },
+      uPixels: { value: 900 },
+      uColor: { value: new Vector3(...color) },
+    },
+    transparent: true,
+    blending: AdditiveBlending,
+    depthWrite: false,
+  });
+  const points = new Points(geometry, material);
+  points.name = 'lamp-glows';
+  return points;
+}
+
+/**
+ * Creates the material of the lamps: the baked colors, with the opacity of the bay.
+ *
+ * @param center The x and z of the ring center, for the view of a lamp.
+ * @param uSee The uniform of the opacities of the bays.
+ * @returns The material. It takes no light.
+ */
+export function lampMaterial(center: FloorPoint, uSee: { value: DataTexture }): ShaderMaterial {
+  const material = new ShaderMaterial({
+    vertexShader: LAMP_VERTEX,
+    fragmentShader: LAMP_FRAGMENT,
+    vertexColors: true,
+    uniforms: { uSee, uCenter: { value: new Vector2(...center) } },
+  });
+  // The depth pass of the post effects keeps this material, so that it also shows the opacity of
+  // the bay. The override material of the pass has no such opacity. The color that this material
+  // writes into the depth target is not read.
+  material.allowOverride = false;
+  // The multisample target turns the opacity into the cover of the samples.
+  material.alphaToCoverage = true;
+  return material;
+}
+
+/** An x and a z, in meters. */
+type FloorPoint = readonly [number, number];

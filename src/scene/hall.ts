@@ -1,9 +1,6 @@
 import {
-  AdditiveBlending,
   BufferAttribute,
   BufferGeometry,
-  CircleGeometry,
-  Color,
   Group,
   Mesh,
   Points,
@@ -16,23 +13,16 @@ import type { DataTexture } from 'three';
 import type { Vec3 } from '../models/tuples.ts';
 import { srgb } from '../models/mesh.ts';
 import type { Rgb } from '../models/mesh.ts';
-import { rimLightPlace } from '../models/beam.ts';
 import { STAGE_THICKNESS } from '../models/stage.ts';
-import { RIM_LIGHT } from './lights.ts';
+import { createFloor } from './hall-floor.ts';
+import { addLamp, createGlows, lampMaterial } from './hall-lamps.ts';
+import type { HallLamp } from './hall-lamps.ts';
 import { TriangleList, addQuad } from './hall-mesh.ts';
 import { ORGAN, addOrgan } from './hall-organ.ts';
 import { createShafts, planShafts } from './hall-shafts.ts';
 import type { HallMesh } from './hall-mesh.ts';
 import { HALL_KIND, SHELL_FRAGMENT, SHELL_VERTEX } from './hall-shader.ts';
-import { HASH_GLSL } from './hash-glsl.ts';
-import {
-  SEE_FRAGMENT_HEAD,
-  SEE_KEY,
-  SEE_VERTEX_BODY,
-  SEE_VERTEX_HEAD,
-  SeeThrough,
-  seeParts,
-} from './see-through.ts';
+import { SEE_KEY, SeeThrough, seeParts } from './see-through.ts';
 
 /**
  * The concert hall around the stage (design 4.5, hall). The values are parts of the hall unit
@@ -135,14 +125,6 @@ export const HALL_LIGHT = {
   /** The cool light that comes through the tall windows. */
   moon: [0.1, 0.17, 0.3],
 } as const;
-
-/** One lamp of the hall: its center and the radius of its glow, in meters. */
-interface HallLamp {
-  /** The center of the lamp. */
-  readonly center: Vec3;
-  /** The radius of the soft glow around the lamp. */
-  readonly glow: number;
-}
 
 /** The hall: the shell, and the lamps. */
 interface HallData {
@@ -354,32 +336,6 @@ export function buildHall(stageSide: number): HallData {
 }
 
 /**
- * Adds a lamp: an octahedron, so that it shows from each side.
- *
- * @param list The triangles of the lamps.
- * @param center The center.
- * @param radius The radius.
- * @param color The linear color.
- */
-function addLamp(list: TriangleList, center: Vec3, radius: number, color: Rgb): void {
-  const [x, y, z] = center;
-  const top: Vec3 = [x, y + radius, z];
-  const bottom: Vec3 = [x, y - radius, z];
-  const ring: Vec3[] = [
-    [x + radius, y, z],
-    [x, y, z + radius],
-    [x - radius, y, z],
-    [x, y, z - radius],
-  ];
-  for (let i = 0; i < 4; i++) {
-    const a = ring[i] ?? top;
-    const b = ring[(i + 1) % 4] ?? top;
-    list.add([a, top, b], color, [x, z], 0, [0, 0, 0]);
-    list.add([a, b, bottom], color, [x, z], 0, [0, 0, 0]);
-  }
-}
-
-/**
  * The floor of the hall (design 4.5, hall): dark wood with the baked spill of the stage light. It
  * takes no light, because the lights cost 0.7 ms on the large floor at 2880 × 1800 on the
  * development Mac. The spill fades with the distance from the stage edge.
@@ -403,194 +359,8 @@ export const HALL_FLOOR = {
   gloss: 0.015,
 } as const;
 
-const FLOOR_VERTEX = /* glsl */ `
-varying vec2 vFloor;
-void main() {
-  vec4 world = modelMatrix * vec4(position, 1.0);
-  vFloor = world.xz;
-  gl_Position = projectionMatrix * viewMatrix * world;
-}
-`;
-
-const FLOOR_FRAGMENT = /* glsl */ `
-uniform vec3 uFar;
-uniform vec3 uEdge;
-uniform float uHalfSide;
-uniform float uReach;
-uniform vec3 uGlossLight;
-uniform vec3 uGlossColor;
-uniform float uShine;
-uniform float uFloorY;
-uniform vec3 uWall;
-uniform vec3 uRows;
-uniform float uUnit;
-uniform float uBays;
-uniform vec3 uWarm;
-varying vec2 vFloor;
-
-${HASH_GLSL}
-void main() {
-  vec2 outside = max(abs(vFloor) - uHalfSide, 0.0);
-  float d = length(outside) / uReach;
-  // The boards of the floor run from the back to the front, with a small change of value.
-  vec2 board = vec2(vFloor.x / 0.8, vFloor.y / 3.2);
-  float grain = 0.9 + 0.2 * hash2(floor(board + vec2(0.0, 7.0 * floor(board.x))));
-  float seam = 1.0 - 0.35 * smoothstep(0.03, 0.0, abs(fract(board.x) - 0.5) - 0.47);
-  vec3 color = mix(uFar, uEdge, 1.0 / (1.0 + d * d)) * grain * seam;
-  // The polished floor reflects the lamps and the gilded rails of the hall wall as soft streaks.
-  vec3 pos = vec3(vFloor.x, uFloorY, vFloor.y);
-  vec3 view = normalize(cameraPosition - pos);
-  vec3 ray = vec3(-view.x, view.y, -view.z);
-  vec2 origin = pos.xz - uWall.xy;
-  float a = dot(ray.xz, ray.xz);
-  float b = dot(origin, ray.xz);
-  float k = dot(origin, origin) - uWall.z * uWall.z;
-  float root = b * b - a * k;
-  if (a > 1e-6 && root > 0.0) {
-    float t = (-b + sqrt(root)) / a;
-    vec2 hit = origin + ray.xz * t;
-    float height = ray.y * t;
-    float cell = fract(atan(hit.x, hit.y) / 6.2831853 * uBays) - 0.5;
-    float dx = cell * 6.2831853 * uWall.z / uBays;
-    float sigma = 0.035 * uUnit;
-    float light = 0.0;
-    for (int i = 0; i < 3; i++) {
-      float dy = height + uFloorY - uRows[i];
-      light += exp(-(dx * dx * 0.7 + dy * dy * 0.09) / (sigma * sigma));
-    }
-    float fresnel = 0.04 + 0.96 * pow(1.0 - max(view.y, 0.0), 5.0);
-    float onFloor = step(0.0, max(outside.x, outside.y) - 1e-3);
-    color += uWarm * light * fresnel * 0.14 * onFloor;
-  }
-  // The gloss: the reflection of the rim light on the polished floor, outside the stage.
-  vec3 p = vec3(vFloor.x, uFloorY, vFloor.y);
-  vec3 h = normalize(normalize(uGlossLight - p) + normalize(cameraPosition - p));
-  float onFloor = step(0.0, max(outside.x, outside.y) - 1e-3);
-  color += uGlossColor * pow(max(h.y, 0.0), uShine) * onFloor;
-  gl_FragColor = vec4(color, 1.0);
-  #include <colorspace_fragment>
-}
-`;
-
-// A lamp hangs on the inner face of its rail, so a camera outside the ring on the side of the lamp
-// does not see it, as the culled face of the rail. The view fades in over two meters. A see-through
-// lamp also takes the opacity of its bay. The multisample target turns the alpha into a cover of
-// the samples, so a lamp needs no discard, which cost the hidden surface removal of the tile GPUs
-// of Apple.
-const LAMP_VIEW = /* glsl */ `
-attribute vec2 anchor;
-uniform vec2 uCenter;
-float lampView() {
-  vec2 radial = anchor - uCenter;
-  float radius = length(radial);
-  return 1.0 - smoothstep(-1.0, 1.0, dot(cameraPosition.xz - uCenter, radial / radius) - radius);
-}
-`;
-
-const LAMP_VERTEX = /* glsl */ `
-${SEE_VERTEX_HEAD}
-${LAMP_VIEW}
-varying vec3 vColor;
-void main() {
-  vColor = color;
-  ${SEE_VERTEX_BODY}
-  vSee *= lampView();
-  gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
-}
-`;
-
-const LAMP_FRAGMENT = /* glsl */ `
-${SEE_FRAGMENT_HEAD}
-varying vec3 vColor;
-void main() {
-  gl_FragColor = vec4(vColor * vSee * vSee, vSee);
-  #include <colorspace_fragment>
-}
-`;
-
-// The glow of a lamp: a disc that faces the camera, with the opacity of its bay as its light. Its
-// size is in meters, so a near lamp is a large soft disc.
-const GLOW_VERTEX = /* glsl */ `
-${SEE_VERTEX_HEAD}
-${LAMP_VIEW}
-attribute float glow;
-uniform float uPixels;
-void main() {
-  ${SEE_VERTEX_BODY}
-  vSee *= lampView();
-  vec4 view = viewMatrix * modelMatrix * vec4(position, 1.0);
-  gl_PointSize = clamp(2.0 * glow * projectionMatrix[1][1] * uPixels * 0.5 / -view.z, 1.0, 256.0);
-  // The disc moves toward the camera by its radius along the view ray, so the wall behind the lamp
-  // does not cut it, and the disc keeps its place in the image.
-  float distance = length(view.xyz);
-  view.xyz *= 1.0 - min(glow, distance - 0.2) / distance;
-  gl_Position = projectionMatrix * view;
-}
-`;
-
-const GLOW_FRAGMENT = /* glsl */ `
-${SEE_FRAGMENT_HEAD}
-uniform vec3 uColor;
-void main() {
-  float d = length(gl_PointCoord - 0.5) * 2.0;
-  float light = exp(-6.0 * d * d) * (1.0 - smoothstep(0.8, 1.0, d));
-  gl_FragColor = vec4(uColor * light * vSee, 1.0);
-  #include <colorspace_fragment>
-}
-`;
-
 /** The light of the middle of a lamp glow, in linear values. */
 export const GLOW_LIGHT: Rgb = [0.45, 0.2, 0.075];
-
-/**
- * Creates the glows of the lamps: points that face the camera, with additive light. They write
- * no depth, so the depth passes of the beam and of the depth of field hide them as light effects.
- *
- * @param lamps The lamps.
- * @param unit The hall unit.
- * @param uSee The uniform of the opacities of the bays.
- * @param bayOf Gives the bay of a point on the floor: its x and its z.
- * @returns The points.
- */
-function createGlows(
-  lamps: readonly HallLamp[],
-  unit: number,
-  uSee: { value: DataTexture },
-  bayOf: (x: number, z: number) => number,
-): Points {
-  const positions = new Float32Array(lamps.length * 3);
-  const bays = new Float32Array(lamps.length);
-  const anchors = new Float32Array(lamps.length * 2);
-  const glows = new Float32Array(lamps.length);
-  for (const [i, lamp] of lamps.entries()) {
-    positions.set(lamp.center, i * 3);
-    anchors.set([lamp.center[0], lamp.center[2]], i * 2);
-    bays[i] = bayOf(lamp.center[0], lamp.center[2]);
-    glows[i] = lamp.glow;
-  }
-
-  const geometry = new BufferGeometry();
-  geometry.setAttribute('position', new BufferAttribute(positions, 3));
-  geometry.setAttribute('see', new BufferAttribute(bays, 1));
-  geometry.setAttribute('anchor', new BufferAttribute(anchors, 2));
-  geometry.setAttribute('glow', new BufferAttribute(glows, 1));
-  const material = new ShaderMaterial({
-    vertexShader: GLOW_VERTEX,
-    fragmentShader: GLOW_FRAGMENT,
-    uniforms: {
-      uSee,
-      uCenter: { value: new Vector2(0, HALL.centerZ * unit) },
-      uPixels: { value: 900 },
-      uColor: { value: new Vector3(...GLOW_LIGHT) },
-    },
-    transparent: true,
-    blending: AdditiveBlending,
-    depthWrite: false,
-  });
-  const points = new Points(geometry, material);
-  points.name = 'lamp-glows';
-  return points;
-}
 
 /**
  * Gives the bay of the hall that holds a point on the floor.
@@ -605,29 +375,6 @@ export function hallBay(unit: number, x: number, z: number): number {
   const turn = Math.atan2(x, z - HALL.centerZ * unit) / (Math.PI * 2);
   const bay = Math.floor((turn < 0 ? turn + 1 : turn) * HALL.segments);
   return Math.min(HALL.segments - 1, Math.max(0, bay));
-}
-
-/**
- * Creates the material of the lamps: the baked colors, with the opacity of the bay.
- *
- * @param unit The hall unit.
- * @param uSee The uniform of the opacities of the bays.
- * @returns The material. It takes no light.
- */
-function lampMaterial(unit: number, uSee: { value: DataTexture }): ShaderMaterial {
-  const material = new ShaderMaterial({
-    vertexShader: LAMP_VERTEX,
-    fragmentShader: LAMP_FRAGMENT,
-    vertexColors: true,
-    uniforms: { uSee, uCenter: { value: new Vector2(0, HALL.centerZ * unit) } },
-  });
-  // The depth pass of the post effects keeps this material, so that it also shows the opacity of
-  // the bay. The override material of the pass has no such opacity. The color that this material
-  // writes into the depth target is not read.
-  material.allowOverride = false;
-  // The multisample target turns the opacity into the cover of the samples.
-  material.alphaToCoverage = true;
-  return material;
 }
 
 /**
@@ -781,34 +528,15 @@ export function createHall(stageSide: number): Group {
   );
   const lamps = new Mesh(
     hallGeometry(data.lamps, baysOf(data.lamps)),
-    lampMaterial(unit, see.uniform),
+    lampMaterial([0, HALL.centerZ * unit], see.uniform),
   );
-  const floor = new Mesh(
-    new CircleGeometry(HALL.wallRadius * unit, HALL.segments),
-    new ShaderMaterial({
-      vertexShader: FLOOR_VERTEX,
-      fragmentShader: FLOOR_FRAGMENT,
-      uniforms: {
-        uFar: { value: new Color(HALL_FLOOR.far) },
-        uEdge: { value: new Color(HALL_FLOOR.edge) },
-        uHalfSide: { value: stageSide / 2 },
-        uReach: { value: HALL_FLOOR.reach * stageSide },
-        uGlossLight: { value: new Vector3(...rimLightPlace(stageSide)) },
-        uGlossColor: {
-          value: new Color(RIM_LIGHT.color).multiplyScalar(HALL_FLOOR.gloss),
-        },
-        uShine: { value: HALL_FLOOR.shine },
-        uFloorY: { value: -STAGE_THICKNESS },
-        uWall: { value: new Vector3(0, HALL.centerZ * unit, HALL.wallRadius * unit) },
-        uRows: { value: new Vector3(...data.rows) },
-        uUnit: { value: unit },
-        uBays: { value: HALL.segments },
-        uWarm: { value: new Vector3(...HALL_LIGHT.pool) },
-      },
-    }),
-  );
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.set(0, -STAGE_THICKNESS, HALL.centerZ * unit);
+  const floor = createFloor(stageSide, HALL_FLOOR, {
+    ring: [0, HALL.centerZ * unit, HALL.wallRadius * unit],
+    bays: HALL.segments,
+    rows: data.rows,
+    unit,
+    warm: HALL_LIGHT.pool,
+  });
   const centerZ = HALL.centerZ * unit;
   const shafts = planShafts(
     unit,
@@ -822,7 +550,7 @@ export function createHall(stageSide: number): Group {
     floor,
     shell,
     lamps,
-    createGlows(data.lampList, unit, see.uniform, bayOf),
+    createGlows(data.lampList, [0, HALL.centerZ * unit], GLOW_LIGHT, see.uniform, bayOf),
     createShafts(shafts, unit, see.uniform, bayOf),
   );
   hall.userData[SEE_KEY] = see;
