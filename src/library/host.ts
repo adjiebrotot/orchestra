@@ -184,8 +184,6 @@ export interface LibraryHost {
    * @returns The canvas and the frame of the camera.
    */
   captureStage(): StageCapture;
-  /** Closes the sheet of the phone layout after a selection in it (design 2.8). */
-  closeSheet(): void;
   /**
    * Shows "Library" in the tab "Music", so that the user sees a new piece of the AI in its list
    * (design 11.8). The drawer opens on a screen wider than the phone layout.

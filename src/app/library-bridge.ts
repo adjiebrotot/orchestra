@@ -443,9 +443,6 @@ export class LibraryBridge {
         stage.showMessage(textMessage(text, performance.now() / 1000));
       },
       captureStage: () => stage.captureStage(),
-      closeSheet: () => {
-        ui.closeSheetAfterSelection();
-      },
       showLibrary: () => {
         stage.showPage('create');
       },

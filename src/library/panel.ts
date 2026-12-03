@@ -898,7 +898,6 @@ export class LibraryPanel {
   async #play(piece: PieceSummary): Promise<void> {
     const host = this.#host;
     if (host.currentId === piece.id) {
-      host.closeSheet();
       host.playCurrent();
       return;
     }
@@ -919,7 +918,6 @@ export class LibraryPanel {
   async #playShared(piece: DiscoverPiece): Promise<boolean> {
     const host = this.#host;
     if (host.currentId === piece.id) {
-      host.closeSheet();
       host.playCurrent();
       return true;
     }
