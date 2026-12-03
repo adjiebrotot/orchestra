@@ -5,8 +5,8 @@ import { HALL_KIND } from './hall-shader.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 
 /**
- * The seats of the hall (design 4.5, hall): the size of one seat, and the plan of the stalls and
- * of the choir terrace. The sizes are in meters, because a seat has the size of a person at each
+ * The seats of the hall (design 4.5, hall): the size of one seat, and the plan of the stalls. The
+ * sizes are in meters, because a seat has the size of a person at each
  * size of the stage. The shader draws the seats from the world position with the same pitch
  * ({@link SEAT_PITCH}).
  */
@@ -30,14 +30,6 @@ export const SEATS = {
    * and the free depth between the last row and the wall at the audience end.
    */
   stalls: { frontGap: 3, endGap: 2.4, pitch: 1.05 },
-  /**
-   * The choir terrace behind the stage: the number of rows, the rise of a row as a part of the
-   * hall unit, the free depth between the stage and the first tread in meters, the free depth
-   * between the last backrest and the wall, and the shortest depth of a row. The default view
-   * sees the wall behind the stage only a little above the heads, so the rows of the terrace
-   * fill the view behind the orchestra.
-   */
-  choir: { rows: 6, rise: 0.045, gap: 0.5, wallGap: 0.35, minPitch: 0.9 },
 } as const;
 
 /** The width of one seat, for the shader. */
@@ -177,72 +169,6 @@ export function addStalls(list: TriangleList, room: HallRoom, palette: HallPalet
     addSeatRow(
       list,
       { origin: [0, z], across: [1, 0], toward: [0, -1], base: room.floorY },
-      blocks,
-      palette,
-    );
-  }
-}
-
-/**
- * Adds the choir terrace behind the stage: rows of seats on treads that rise toward the wall, with
- * the blocks and the aisles of {@link seatBlocks}. The seats face the audience. The first tread is
- * at the height of the stage top, and each aisle has a runner and a lit riser.
- *
- * @param list The triangles of the shell.
- * @param room The plan.
- * @param palette The colors.
- */
-export function addChoirTerrace(list: TriangleList, room: HallRoom, palette: HallPalette): void {
-  const { rows, rise, gap, wallGap, minPitch } = SEATS.choir;
-  const halfWidth = (room.x1 - room.x0) / 2;
-  const blocks = seatBlocks(halfWidth, reserved(room));
-  const edge = -room.stageHalf - gap;
-  const pitch = Math.max(minPitch, (edge - wallGap - room.z0) / rows);
-  const step = rise * room.unit;
-  const strips: SeatBlock[] = [];
-  let from = -halfWidth;
-  for (const [a0, a1] of blocks) {
-    strips.push([from, a0], [a0, a1]);
-    from = a1;
-  }
-  strips.push([from, halfWidth]);
-  for (let k = 0; k < rows; k++) {
-    const y = k * step;
-    const lowY = k === 0 ? room.floorY : y - step;
-    const front = edge - k * pitch;
-    const back = front - pitch;
-    // The tread is the floor of the row. The riser is the front of the tread. An aisle has a
-    // red runner and a lit riser. Under a block of seats, the tread and the riser stay dark.
-    for (const [index, [a0, a1]] of strips.entries()) {
-      const aisle = index % 2 === 0;
-      addFacing(
-        list,
-        [
-          [a0, y, back],
-          [a1, y, back],
-          [a1, y, front],
-          [a0, y, front],
-        ],
-        aisle ? palette.fabric : palette.dark,
-        aisle ? HALL_KIND.tread : HALL_KIND.underside,
-        [0, 1, 0],
-      );
-      addFacing(
-        list,
-        [
-          [a0, lowY, front],
-          [a1, lowY, front],
-          [a1, y, front],
-          [a0, y, front],
-        ],
-        aisle ? palette.wood : palette.dark,
-        aisle ? HALL_KIND.riser : HALL_KIND.underside,
-        [0, 0, 1],
-      );
-    }
-    addSeatRow(
-      list,
-      { origin: [0, back], across: [1, 0], toward: [0, 1], base: y },
       blocks,
       palette,
     );

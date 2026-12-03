@@ -25,7 +25,7 @@ import { addCeiling, ceilingPlan } from './hall-ceiling.ts';
 import { ORGAN, addOrgan, organPipes } from './hall-organ.ts';
 import { addWalls, oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
-import { SEAT_PITCH, addChoirTerrace, addStalls } from './hall-seats.ts';
+import { SEAT_PITCH, addStalls } from './hall-seats.ts';
 import { createShafts, planShafts } from './hall-shafts.ts';
 import { CHANDELIER_SLOTS, HALL_KIND, SHELL_FRAGMENT, SHELL_VERTEX } from './hall-shader.ts';
 import { SEE_KEY, SeeThrough, seeParts } from './see-through.ts';
@@ -47,7 +47,7 @@ export const HALL = {
   /**
    * The middle of the room is this far in front of the stage center (+z). With the length, it puts
    * the wall behind the stage 1.1 units behind the stage center: about 6 m behind the back edge of
-   * the stage, where the choir and the organ stand. The wall at the audience end stands behind
+   * the stage, where the organ stands. The wall at the audience end stands behind
    * the default camera, which is at about 1.9 stage sides.
    */
   centerZ: 0.65,
@@ -236,7 +236,6 @@ export function buildHall(stageSide: number): HallData {
   addBalconies(shell, room, palette);
   addOrgan(shell, room, palette);
   addStalls(shell, room, palette);
-  addChoirTerrace(shell, room, palette);
 
   const lamps = new TriangleList();
   const lampList: HallLamp[] = [];

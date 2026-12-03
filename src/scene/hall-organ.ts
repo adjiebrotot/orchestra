@@ -15,7 +15,7 @@ interface OrganTower {
 }
 
 /**
- * The organ on the wall behind the stage, above the choir terrace (design 4.5, hall). The values
+ * The organ on the wall behind the stage (design 4.5, hall). The values
  * are parts of the hall unit. The organ has a tower in the middle and a tower on each side, with
  * lower flats of pipes between them.
  */

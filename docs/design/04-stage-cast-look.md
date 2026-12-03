@@ -1547,16 +1547,13 @@ hall wins over the round hall that `scene.png` shows (design 1).
   an aisle between them (`SEATS`, `seatBlocks()`). The blocks end on whole seats, and the shader
   draws the seams from the world position with the same pitch (`SEAT_PITCH`). A seat has the size
   of a person in meters, for each size of the stage.
-- **Choir terrace.** Behind the stage, rows of seats on treads rise toward the wall and face the
-  audience (`addChoirTerrace()`, `SEATS.choir`). It fills the part of the default view behind the
-  orchestra, as the choir seats of the Golden Hall. The aisles have a red runner and a lit riser.
 - **Balconies.** Two tiers of balcony (`HALL.tiers`) run along the two long walls and the wall at
   the audience end, as a U (`addBalconies()` of `scene/hall-balcony.ts`). Each has a slab, a front
   with a gilded rail band and a framed panel in each bay, a row of red seats that face the hall,
   and a slender gilded column under the front at the middle of each bay (`BALCONY`). The columns of
   the upper tier stand on the lower balcony. The seats of the floor leave a free strip for the
   columns along the side walls.
-- **Organ.** The organ stands on the wall behind the stage, over the choir terrace (`ORGAN` of
+- **Organ.** The organ stands on the wall behind the stage, high above the stage (`ORGAN` of
   `scene/hall-organ.ts`): a dark case, a ledge, and gilded pipes in a tower at the middle and a
   tower at each side, with lower flats between them (`addOrgan()`, `organPipes()`). A pipe is one
   quad. The shader draws its round shading, its mouth, and its open top from the world position. No
