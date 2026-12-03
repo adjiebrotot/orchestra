@@ -61,8 +61,13 @@ makes from the facts of its sources.
 - The hall is a shoebox room that scales with the stage (`hallUnit()`). It has an organ above the
   wall behind the stage, balconies on columns, tall windows, a coffered ceiling with chandeliers,
   and stalls of red seats.
-- Next targets (from sections 2 and 3): a stage that fills the full width of its end of the room,
-  a brighter ivory and gold room, and the chandeliers in a row along the long axis.
+- The stage fills the full width of its end of the room, from the left wall to the right wall and
+  from the wall behind it to a straight front edge (section 2). Its floor is boards of the tone of
+  the stage of the layout. The front is a panelled face with a gilded nosing, and the first row of
+  the stalls stands in front of it. The orchestra keeps the layout of the app: the players stand on
+  the stage floor, with no risers (open point).
+- Next targets (from sections 2 and 3): a brighter ivory and gold room, a gilded frame at the stage
+  end, and the chandeliers in a row along the long axis.
 
 ## 5. Sources
 

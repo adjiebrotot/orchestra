@@ -1555,6 +1555,15 @@ hall wins over the round hall that `scene.png` shows (design 1).
   with a base, a fluted shaft, and a gilded capital, a cornice of three steps, and a lintel over
   each door (`addStageWall()`). These parts have a fixed kind (`FIXED_KIND`), so that they never
   fade and never hide a player.
+- **Stage.** The stage fills the room from the left wall to the right wall and from the wall behind
+  it to a straight front edge (`hallStage()` of `scene/hall-stage.ts`), as the stage of the
+  Konzerthaus in Berlin. It is the stage mesh of the layout with a top of its own: boards in rows
+  across the full width, with the same tones, lines, and finish as the walnut stage, and no raised
+  lip. The top is at y = 0, so the podium of the conductor stands on it with no seam. The layout of
+  the players does not change: its stage outline only gives their places, and the stage reaches
+  `HALL.stageGap` past the front players. The mesh has no edge, because the front of the stage is a
+  part of the shell (Apron). The pool of the stage lights falls off to the sides and the back, so
+  the parts of the stage beside the orchestra stay dim.
 - **Stalls.** The floor in front of the stage holds flat rows of red seats that face the stage
   (`addStalls()` of `scene/hall-seats.ts`). The first row stands `SEATS.stalls.frontGap` in front of
   the front edge of the stage (`HallRoom.stageFront`, `HALL.stageGap`). A row has a middle block and
