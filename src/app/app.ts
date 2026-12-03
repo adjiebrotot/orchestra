@@ -12,6 +12,7 @@ import type { Score, SectionSize } from '../score/types.ts';
 import { focusKindOf, keepKeysAfterClick } from '../ui/dom.ts';
 import type { LibraryPiece } from '../library/host.ts';
 import { ModalDialog } from '../ui/modal-dialog.ts';
+import { copyFrame } from '../ui/postcard.ts';
 import { Ui } from '../ui/ui.ts';
 import { ACCOUNTS } from './accounts.ts';
 import { agentTools } from './agent-controls.ts';
@@ -70,6 +71,12 @@ import { songTimeValue, wholeSeconds } from './time-text.ts';
 import { titleCardLevel } from './title-card.ts';
 
 /**
+ * The longest wait of a change of the venue for a frame of the stage, in milliseconds (design
+ * 2.8). Without a frame, the stage fades in place of the postcard.
+ */
+const FRAME_COPY_WAIT_MS = 100;
+
+/**
  * The load flow of the page and its frame (design 2.2, 2.4, 6.5): it shows a piece on the stage,
  * plays it with the poses in sync, and connects the UI to the parts of the page. `Playback` holds
  * the audio and the transport, `Strips` the note lights and the sheet music, `LibraryBridge` the
@@ -101,6 +108,16 @@ export class App {
   #rebuilds = 0;
   /** The builds of the 3D scene, one after the other (design 7.2). */
   readonly #builds: SceneBuilds;
+  /**
+   * The wait of a change of the venue for a copy of the next frame of the stage, or `null` with
+   * no wait (design 2.8). The frame gives the copy right after its render.
+   */
+  #frameCopy: {
+    /** The copy, or `null` when no frame comes in time. */
+    readonly copy: Promise<HTMLCanvasElement | null>;
+    /** Resolves the wait one time, and ends it. */
+    readonly give: (frame: HTMLCanvasElement | null) => void;
+  } | null = null;
   /** The demo whose file did not load, for "Try again", or `null` (design 2.2, 2.8). */
   #failedFile: StageFile | null = null;
   /**
@@ -551,8 +568,8 @@ export class App {
     }
     this.#writeLink();
     const ticket = ++this.#rebuilds;
-    this.#ui
-      .coverStage()
+    this.#copyNextFrame()
+      .then((frame) => this.#ui.coverStage({ frame, venue }))
       .then(async () => {
         const prepared = await this.#builds.buildVenue(
           piece.scene.layout,
@@ -568,6 +585,37 @@ export class App {
         this.#ui.uncoverStage();
       })
       .catch(reportError);
+  }
+
+  /**
+   * Waits for a copy of the next frame of the stage, for the front of the postcard (design 2.8).
+   * Two waits at the same time get the same copy. A frame that does not come in
+   * {@link FRAME_COPY_WAIT_MS}, for example during a build or on a page, gives `null`.
+   *
+   * @returns A promise that resolves with the copy, or with `null`.
+   */
+  #copyNextFrame(): Promise<HTMLCanvasElement | null> {
+    if (this.#frameCopy) {
+      return this.#frameCopy.copy;
+    }
+    let resolve: (frame: HTMLCanvasElement | null) => void = () => undefined;
+    const copy = new Promise<HTMLCanvasElement | null>((done) => {
+      resolve = done;
+    });
+    const wait = {
+      copy,
+      give: (frame: HTMLCanvasElement | null): void => {
+        if (this.#frameCopy === wait) {
+          this.#frameCopy = null;
+          resolve(frame);
+        }
+      },
+    };
+    this.#frameCopy = wait;
+    setTimeout(() => {
+      wait.give(null);
+    }, FRAME_COPY_WAIT_MS);
+    return copy;
   }
 
   /**
@@ -1404,6 +1452,8 @@ export class App {
     // The sheet of a phone covers the first screen, so the stage does not need to clear it.
     const ring = this.#phone.matches && drawer.open ? null : this.#ui.firstScreen.ringBox;
     this.#scene.render(shot, cover, ring, poser);
+    // The WebGL canvas keeps no copy of the frame after this task (design 2.8).
+    this.#frameCopy?.give(copyFrame(this.#canvas));
     const scene = this.#scene;
     this.#ui.showLetterbox(scene.letterboxBar, scene.letterboxBottom, scene.letterboxSide);
     this.#showFrame();

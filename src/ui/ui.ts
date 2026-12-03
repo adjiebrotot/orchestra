@@ -8,6 +8,7 @@ import { DRAG_HINT_TEXT, TURN_HINT_TEXT } from '../app/camera-mode.ts';
 import { PHONE_LAYOUT_QUERY } from '../app/phone-layout.ts';
 import { SHARE_TEXT, shareLink, shareStatusText } from '../app/share-link.ts';
 import { isWideLayout } from '../app/wide-layout.ts';
+import type { ScreenBox } from '../shots/frame.ts';
 import { Bar } from './bar.ts';
 import type { BarActions } from './bar.ts';
 import { Credits } from './credits.ts';
@@ -21,6 +22,8 @@ import { FilePicker } from './file-picker.ts';
 import { FirstScreen } from './first-screen.ts';
 import { MessageBox } from './message-box.ts';
 import { ModalDialog } from './modal-dialog.ts';
+import { Postcard } from './postcard.ts';
+import type { VenueChange } from './postcard.ts';
 import { SeatList } from './seat-list.ts';
 import { Settings } from './settings.ts';
 import type { SettingsActions } from './settings.ts';
@@ -129,6 +132,8 @@ export class Ui {
   readonly #phone: MediaQueryList;
   /** The number of builds that cover the stage now. */
   #covers = 0;
+  /** The postcard of a change of the venue (design 2.8). */
+  readonly #postcard: Postcard;
   /** The root element of the page, which holds the sizes of the letterbox bars. */
   /**
    * Gives the CSS the height of the strip of the sheet music, `--sheet-height` (design 11.6). The
@@ -225,6 +230,22 @@ export class Ui {
       this.drawer.focusTab('seats');
     });
     this.settings = new Settings(actions);
+    this.#postcard = new Postcard(target);
+    // The postcard stands over the canvas and below the rest of the UI (design 2.8).
+    const stage = parent.querySelector(':scope > #stage');
+    if (stage) {
+      stage.after(this.#postcard.element);
+    } else {
+      parent.prepend(this.#postcard.element);
+    }
+    // A pointer or the focus on the setting "Scene" loads the pictures of the backs of the cards.
+    const preload = (event: Event): void => {
+      if (event.target instanceof Element && event.target.closest('.has-pictures')) {
+        this.#postcard.preload();
+      }
+    };
+    this.settings.element.addEventListener('pointerover', preload);
+    this.settings.element.addEventListener('focusin', preload);
     this.drawer.addTab('seats', 'Seats', this.seatList.element);
     // The link "Credits" is a button, because it opens a dialog and goes to no page (design 2.8).
     this.#creditsDialog = new ModalDialog(
@@ -339,14 +360,23 @@ export class Ui {
   }
 
   /**
-   * Fades the stage to the page background before the app builds a new scene, and waits until the
-   * fade ends and a frame shows it (design 2.8). The build then stops the frames behind the cover.
-   * With reduced motion, the stage hides at once.
+   * Covers the stage before the app builds a new scene, and waits until a frame shows the cover
+   * (design 2.8). The build then stops the frames behind the cover. A change of the venue turns
+   * the postcard. Each other build, and a change with reduced motion or with no copy of a frame,
+   * fades the stage to the page background. With reduced motion, the stage hides at once.
    *
+   * @param change The change of the venue, or `null` for another build.
    * @returns A promise that resolves when the stage is covered.
    */
-  coverStage(): Promise<void> {
+  coverStage(change: VenueChange | null = null): Promise<void> {
     this.#covers += 1;
+    const turned = change ? this.#postcard.cover(change, this.#freeBox()) : null;
+    if (turned) {
+      // The canvas hides behind the dark of the card, so the test tools see the build.
+      return turned.then(() => {
+        document.body.classList.add('is-building');
+      });
+    }
     document.body.classList.add('is-building');
     return new Promise((resolve) => {
       setTimeout(() => {
@@ -359,7 +389,8 @@ export class Ui {
 
   /**
    * Shows the stage again after a build. The cover stays for two more frames, so that the first
-   * render of the new scene, with its uploads to the GPU, also happens behind it.
+   * render of the new scene, with its uploads to the GPU, also happens behind it. Then the
+   * postcard grows into the live view.
    */
   uncoverStage(): void {
     requestAnimationFrame(() => {
@@ -367,9 +398,41 @@ export class Ui {
         this.#covers = Math.max(0, this.#covers - 1);
         if (this.#covers === 0) {
           document.body.classList.remove('is-building');
+          this.#postcard.uncover();
         }
       });
     });
+  }
+
+  /**
+   * Gives the part of the window that no panel covers, for the postcard (design 2.8): the window
+   * above the bar, below the top nav, and beside the open drawer, or above the open sheet of a
+   * phone.
+   *
+   * @returns The box, in CSS pixels.
+   */
+  #freeBox(): ScreenBox {
+    const view = this.#parent.ownerDocument.documentElement;
+    let top = 0;
+    let right = view.clientWidth;
+    let bottom = view.clientHeight;
+    if (this.drawer.open) {
+      const drawer = this.drawer.element.getBoundingClientRect();
+      if (this.#phone.matches) {
+        bottom = Math.min(bottom, drawer.top);
+      } else {
+        right = Math.min(right, drawer.left);
+      }
+    }
+    const bar = this.bar.element.getBoundingClientRect();
+    // A bar that hides moves out of the window, so its box does not limit the card.
+    if (bar.height > 0 && bar.top > bottom / 2) {
+      bottom = Math.min(bottom, bar.top);
+    }
+    if (this.topNav) {
+      top = Math.max(top, this.topNav.element.getBoundingClientRect().bottom);
+    }
+    return { left: 0, top, right, bottom };
   }
 
   /**

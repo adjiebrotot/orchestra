@@ -538,7 +538,23 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   after a few seconds, with "Close the message", or with Escape. It stays while it has the pointer
   or the focus (`followMessage()`). A new message or a new piece replaces it. The failure texts
   end with "Check the connection.", because the button "Try again" stands next to them.
-- **Build cover**: the canvas fades out before a build and in after the first render.
+- **Build cover**: the canvas fades out before a build and in after the first render. A change
+  of the venue turns a postcard in place of the fade (`Postcard` of `ui/postcard.ts`):
+  - The last frame of the stage (`copyFrame()`) shrinks into a card with a white border in the
+    middle of the part of the window that no panel covers (`CARD_SCALE`), and the stage around
+    it goes dark.
+  - The card turns over to the picture of the new venue, and stays while the app builds the
+    venue, for at least `POSTCARD_MS.hold`. Then it grows until it fills the window, and fades
+    into the live view.
+  - The steps animate only the transform and the opacity, so the compositor runs them while a
+    build blocks the page. The card stands over the canvas and below the UI.
+  - The pictures are frames of the app at 1280 × 800 px in `public/scenes/postcards/` (`pnpm
+    scene-pictures`). They load at the first pointer or focus on the setting "Scene", so the
+    first download does not hold them (7.2). The small picture of the setting shows until the
+    large picture loads.
+  - The fade stays for each other build, with reduced motion (2.5), when the stage draws no frame
+    in `FRAME_COPY_WAIT_MS`, and when the free part of the window is too small for a card
+    (`MIN_CARD_SCALE`), as above the open sheet of a phone.
 - **Page title**: "{title}, {composer} · Pawchestra" for a demo, and "{title} · Pawchestra" for a
   file (`pageTitle()`). The default demo keeps the title of the start page (7.4).
 - **Tooltips** name the action and its key: "Play (Space)", "Pause (Space)", "Play again (Space)",
