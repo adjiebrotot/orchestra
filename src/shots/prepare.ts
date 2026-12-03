@@ -447,6 +447,15 @@ const DEFAULT_WIDE: WideVariant = {
 };
 
 /**
+ * The target of a wide shot after the opening (design 5.6): 1 m above `DEFAULT_TARGET`, near the
+ * eyes of the players. The low wide camera then shows the stage with the hall behind it. With the
+ * target of the default view, which is below the stage top, the low wide camera showed a band of
+ * the dark floor in front of the stage over the lower third of the frame. The opening and the last
+ * shot keep `DEFAULT_TARGET`, because they join the default view.
+ */
+const WIDE_TARGET: Vec3 = [DEFAULT_TARGET[0], DEFAULT_TARGET[1] + 1, DEFAULT_TARGET[2]];
+
+/**
  * Gives the key of the default view of design 4.5 at a zoom.
  *
  * @param zoom The zoom of the key: 1 for the default view.
@@ -1723,7 +1732,7 @@ function wideFraming(planner: Planner): Framing {
   const keyOf = (variant: WideVariant): ShotKey => ({
     azimuth: variant.azimuth * DEG,
     elevation: lowered(
-      DEFAULT_TARGET,
+      WIDE_TARGET,
       farDistance(planner.stageSide, true, variant.zoom),
       variant.elevation * DEG,
     ),
@@ -1746,7 +1755,7 @@ function wideFraming(planner: Planner): Framing {
   const to: ShotKey = push
     ? { ...from, zoom: from.zoom * k.pushIn }
     : { ...from, azimuth: from.azimuth + arcSign(planner, signOf(random)) * k.arc * DEG };
-  return farFraming(DEFAULT_TARGET, from, to);
+  return farFraming(WIDE_TARGET, from, to);
 }
 
 /**

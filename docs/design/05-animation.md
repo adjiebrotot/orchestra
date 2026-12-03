@@ -1892,7 +1892,10 @@ Each camera stands on a sphere around its target. Cinematic mode always shows a 
 `CINEMA_ASPECT` (21:9, design 2.5), so the planner fits and tests each shot at that aspect. A wide
 or a high shot takes `WIDE_FOV`: at 21:9 it shows the horizontal angle of the stage view of a
 desktop, so the stage fills the width of the frame. The wide camera cannot come nearer, so that
-it stays out of the beam fade of Free mode (4.5) and keeps the full beam.
+it stays out of the beam fade of Free mode (4.5) and keeps the full beam. A wide shot after the
+opening looks at `WIDE_TARGET`, near the eyes of the players, so the low camera shows the stage
+with the hall behind it and little of the dark floor in front of it. The opening and the last
+shot keep the target of the default view, because they join that view.
 
 | Kind | Camera | Shot size |
 |---|---|---|
