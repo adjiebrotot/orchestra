@@ -126,7 +126,7 @@ export function addOrgan(list: TriangleList, room: HallRoom, palette: HallPalett
       [-half - margin, base, ledgeZ],
     ],
     palette.shell,
-    HALL_KIND.organCase,
+    HALL_KIND.ledge,
     front,
   );
   addFacing(

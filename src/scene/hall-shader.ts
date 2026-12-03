@@ -19,7 +19,7 @@ export const HALL_KIND = {
   underside: 4,
   seat: 5,
   carpet: 6,
-  skirt: 7,
+  ledge: 7,
   pipe: 8,
   organCase: 9,
   seatTop: 10,
@@ -27,8 +27,9 @@ export const HALL_KIND = {
   column: 12,
   stageWall: 13,
   ornament: 14,
-  ceiling: 15,
-  chandelier: 16,
+  apron: 15,
+  ceiling: 16,
+  chandelier: 17,
 } as const;
 
 /**
@@ -149,6 +150,7 @@ uniform vec3 uPlaster;
 uniform vec3 uShell;
 uniform vec4 uStageWall;
 uniform vec2 uStageBand;
+uniform vec2 uFront;
 uniform vec3 uFabric;
 uniform vec3 uPoolColor;
 varying vec3 vColor;
@@ -185,6 +187,23 @@ float lampPools(float y, float dx) {
     pool += exp(-(dx * dx + dy * dy * 0.6) / (sigma * sigma));
   }
   return pool;
+}
+
+// A panelled front of wood: a framed panel for each step along the face, and a gilded rail on top.
+// s is the place along the face, y the height from its foot, and relief the shade of the panel.
+vec3 panelFront(vec3 wood, float s, float pitch, float y, float height, out float relief) {
+  float e = (0.5 - abs(fract(s / pitch) - 0.5)) * pitch;
+  float margin = 0.14 * height;
+  float frame = min(min(y - margin, 0.8 * height - y), e - 0.1 * pitch);
+  vec3 color = wood * 0.7;
+  relief = 1.0;
+  if (frame > 0.0) {
+    color = wood * 1.15;
+    color = mix(color, uGold * 0.7, smoothstep(0.012 * height, 0.0, abs(frame - 0.03 * height)));
+    relief = 0.8 + 0.3 * (1.0 - y / height);
+  }
+  float rail = smoothstep(0.84 * height, 0.88 * height, y) * smoothstep(1.0, 0.96, y / height);
+  return mix(color, uGold * 0.75, rail);
 }
 
 // Tells if a face belongs to a side wall, which runs along z. A level face belongs to the wall
@@ -359,14 +378,48 @@ void main() {
         relief = 1.0;
       }
     }
+  } else if (kind == ${HALL_KIND.ledge}) {
+    // The front of the ledge of the organ.
+    albedo = panelFront(vColor, p.x, uBay.y, vLocal * uFront.y, uFront.y, relief);
+    poolScale = 0.0;
+  } else if (kind == ${HALL_KIND.apron}) {
+    // The panelled front of the stage, as the skirt of a stage in a hall.
+    float s = dot(p.xz, vec2(-n.z, n.x));
+    albedo = panelFront(vColor, s, 0.075 * uUnit, a, uFront.x, relief);
+    poolScale = 0.0;
+  } else if (kind == ${HALL_KIND.carpet}) {
+    // A red carpet with a gilded border and a lattice of diamonds.
+    vec2 g = fract(p.xz / 0.55) - 0.5;
+    float diamond = smoothstep(0.36, 0.3, abs(g.x) + abs(g.y));
+    float across = min(vLocal, 1.0 - vLocal);
+    albedo = uFabric * (0.6 + 0.4 * diamond);
+    albedo = mix(albedo, uGold * 0.6, smoothstep(0.035, 0.02, abs(across - 0.07)));
+    poolScale = 0.0;
   } else if (kind == ${HALL_KIND.seat} || kind == ${HALL_KIND.seatTop} || kind == ${HALL_KIND.seatBack}) {
-    // A seat: red cloth with a dark seam between two seats, and a lighter top edge on a backrest.
-    // The seats of a row stand in a line along x, or along z on a side balcony.
+    // A seat: red cloth with a padded panel on the backrest, a dark seam between two seats, a
+    // wooden cap on the backrest, an arm rest of wood on each side of the cushion, and a post of
+    // wood at each seam on the rear. The seats of a row stand in a line along x, or along z on a
+    // side balcony.
     float across = abs(n.x) > 0.5 ? p.z : p.x;
     float edgeX = min(fract(across / uSeat), 1.0 - fract(across / uSeat));
-    float seam = kind == ${HALL_KIND.seatTop} ? 0.0 : 1.0 - smoothstep(0.0, 0.08, edgeX);
-    float top = kind == ${HALL_KIND.seatTop} ? 0.9 : 0.75 + 0.5 * vLocal;
+    bool cushion = kind == ${HALL_KIND.seatTop};
+    bool rear = kind == ${HALL_KIND.seatBack};
+    float seam = cushion ? 0.0 : 1.0 - smoothstep(0.0, 0.08, edgeX);
+    float top = cushion ? 0.9 : 0.75 + 0.5 * vLocal;
     albedo = vColor * top * (1.0 - 0.7 * seam);
+    if (cushion) {
+      albedo = mix(albedo, uWood * 0.8, smoothstep(0.1, 0.07, edgeX));
+    } else {
+      float padded = rear
+        ? smoothstep(0.5, 0.56, vLocal) * smoothstep(0.88, 0.82, vLocal)
+        : smoothstep(0.1, 0.2, vLocal) * smoothstep(0.86, 0.78, vLocal);
+      albedo *= 0.85 + 0.35 * padded * smoothstep(0.1, 0.16, edgeX);
+      float cap = smoothstep(0.88, 0.9, vLocal);
+      albedo = mix(albedo, uWood * (0.7 + 0.4 * vLocal), cap);
+      if (rear) {
+        albedo = mix(albedo, uWood * 0.8, smoothstep(0.07, 0.04, edgeX) * (1.0 - cap));
+      }
+    }
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.trim}) {
     // The front of a balcony: a gilded band of rosettes along the slab, a panel with a gilded

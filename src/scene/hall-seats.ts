@@ -1,7 +1,7 @@
 import type { Vec3 } from '../models/tuples.ts';
 import { addFacing } from './hall-mesh.ts';
 import type { TriangleList } from './hall-mesh.ts';
-import { HALL_KIND } from './hall-shader.ts';
+import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 
 /**
@@ -30,6 +30,12 @@ export const SEATS = {
    * and the free depth between the last row and the wall at the audience end.
    */
   stalls: { frontGap: 3, endGap: 2.4, pitch: 1.05 },
+  /**
+   * The red carpet of the stalls, in meters: its height above the floor, the free width between
+   * its edge and the seats, and the free depth between the stage and the carpet in front of the
+   * stage. The carpet in front of the stage ends this far before the first row.
+   */
+  carpet: { lift: 0.015, edge: 0.15, stageGap: 0.7, rowGap: 0.3 },
 } as const;
 
 /** The width of one seat, for the shader. */
@@ -172,5 +178,67 @@ export function addStalls(list: TriangleList, room: HallRoom, palette: HallPalet
       blocks,
       palette,
     );
+  }
+}
+
+/**
+ * Adds a flat carpet on the floor. The height on the face runs across its short side, so that the
+ * shader draws its border.
+ *
+ * @param list The triangles of the shell.
+ * @param box The least x, the least z, the largest x, and the largest z, in meters.
+ * @param y The height of the carpet.
+ * @param palette The colors.
+ */
+function addCarpet(
+  list: TriangleList,
+  box: readonly [x0: number, z0: number, x1: number, z1: number],
+  y: number,
+  palette: HallPalette,
+): void {
+  const [x0, z0, x1, z1] = box;
+  const acrossX = x1 - x0 <= z1 - z0;
+  const corners: readonly [Vec3, Vec3, Vec3, Vec3] = acrossX
+    ? [
+        [x0, y, z0],
+        [x0, y, z1],
+        [x1, y, z1],
+        [x1, y, z0],
+      ]
+    : [
+        [x0, y, z0],
+        [x1, y, z0],
+        [x1, y, z1],
+        [x0, y, z1],
+      ];
+  addFacing(list, corners, palette.fabric, HALL_KIND.carpet + FIXED_KIND, [0, 1, 0]);
+}
+
+/**
+ * Adds the red carpets of the stalls: one in front of the stage, between the aisles, and one in
+ * each aisle between two blocks, from the carpet in front to the last row.
+ *
+ * @param list The triangles of the shell.
+ * @param room The plan.
+ * @param palette The colors.
+ */
+export function addCarpets(list: TriangleList, room: HallRoom, palette: HallPalette): void {
+  const { lift, edge, stageGap, rowGap } = SEATS.carpet;
+  const { frontGap, endGap } = SEATS.stalls;
+  const blocks = seatBlocks((room.x1 - room.x0) / 2, reserved(room));
+  // The carpet in front of the stage joins the aisles: it runs from the inner edge of the first
+  // block to the inner edge of the last block, or across the only block of a narrow room.
+  const wide = blocks.length > 1;
+  const left = (wide ? blocks[0]?.[1] : blocks[0]?.[0]) ?? 0;
+  const right = (wide ? blocks.at(-1)?.[0] : blocks[0]?.[1]) ?? 0;
+  const y = room.floorY + lift;
+  const front = room.stageHalf + frontGap;
+  const frontNear = room.stageHalf + stageGap;
+  const frontFar = front - rowGap;
+  addCarpet(list, [left, frontNear, right, frontFar], y, palette);
+  for (let k = 1; k < blocks.length; k++) {
+    const from = blocks[k - 1]?.[1] ?? 0;
+    const to = blocks[k]?.[0] ?? 0;
+    addCarpet(list, [from + edge, frontFar, to - edge, room.z1 - endGap + rowGap], y, palette);
   }
 }

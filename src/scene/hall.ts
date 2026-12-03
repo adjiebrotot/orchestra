@@ -25,7 +25,8 @@ import { addCeiling, ceilingPlan } from './hall-ceiling.ts';
 import { ORGAN, addOrgan, organPipes } from './hall-organ.ts';
 import { addWalls, oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
-import { SEAT_PITCH, addStalls } from './hall-seats.ts';
+import { SEAT_PITCH, addCarpets, addStalls } from './hall-seats.ts';
+import { addApron, apronHeight } from './hall-apron.ts';
 import { createShafts, planShafts } from './hall-shafts.ts';
 import { CHANDELIER_SLOTS, SHELL_FRAGMENT, SHELL_VERTEX, isFixedKind } from './hall-shader.ts';
 import { addWallPilasters } from './hall-pilaster.ts';
@@ -249,6 +250,8 @@ export function buildHall(stageSide: number): HallData {
   addBalconies(shell, room, palette);
   addOrgan(shell, room, palette);
   addStalls(shell, room, palette);
+  addCarpets(shell, room, palette);
+  addApron(shell, room, stageSide, palette);
 
   const lamps = new TriangleList();
   const lampList: HallLamp[] = [];
@@ -420,6 +423,7 @@ function shellMaterial(
           STAGE_WALL.door.half * unit,
         ),
       },
+      uFront: { value: new Vector2(apronHeight(room), ORGAN.ledge.height * unit) },
       uStageBand: { value: new Vector2(STAGE_WALL.cornice * unit, STAGE_WALL.frieze * unit) },
       uFabric: { value: new Vector3(...srgb(HALL_COLORS.fabric)) },
       uPoolColor: { value: new Vector3(...light.pool) },
