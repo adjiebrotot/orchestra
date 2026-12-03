@@ -295,8 +295,12 @@ const KEY_SEARCH = {
    * planner keeps the result of the tests of each camera for the later cuts.
    */
   azimuthGrid: 6,
-  /** The rises of the search above the wanted elevation. */
-  elevationSteps: [0, 8, 16, 24, 32, 40].map((d) => d * DEG),
+  /**
+   * The rises of the search above the wanted elevation. A step of 4° keeps a camera that rises
+   * just over the heads in the foreground. With steps of 8°, most section cameras that rose
+   * stopped at the top of a band.
+   */
+  elevationSteps: [0, 4, 8, 12, 16, 20, 24, 28, 32, 36, 40].map((d) => d * DEG),
   /** The camera stays within this angle of the front of the subject. */
   maxFromFront: 75 * DEG,
   /**
