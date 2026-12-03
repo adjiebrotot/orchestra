@@ -241,9 +241,11 @@ const BLEND_RULES = {
  * this part of the height above the stage top that its nominal elevation gives, at the same
  * distance and azimuth. The elevations of `SHOT_KEYS` and `WIDE_VARIANTS` are nominal. A low
  * camera films the players near the height of their eyes, as the cameras on the railings of a
- * concert hall do. A lower camera sees more heads in the foreground, so more close shots rise.
+ * concert hall do, and a low angle looks more like a film. At 0.7, the close cameras stood about
+ * 1 m above the eyes of a section and looked down by about 25°. A lower camera sees more heads in
+ * the foreground, so more close shots rise.
  */
-const CAMERA_LOWER = 0.7;
+const CAMERA_LOWER = 0.45;
 
 /**
  * Gives the elevation of a camera at {@link CAMERA_LOWER} of the height of a nominal elevation

@@ -1906,7 +1906,8 @@ it stays out of the beam fade of Free mode (4.5) and keeps the full beam.
 - The shots follow the views of `scene.png`. The conductor shows only from behind, as in the
   reference images (1).
 - All shots stand low, near the eye height of the players, as the cameras on the railings of a
-  concert hall. The wanted camera of each kind stands at `CAMERA_LOWER` of the height above the
+  concert hall. A low angle that looks level or a little up at the players looks more like a
+  film than a view from above. The wanted camera of each kind stands at `CAMERA_LOWER` of the height above the
   stage top that its nominal elevation gives (`SHOT_KEYS`, `WIDE_VARIANTS`). The high shot keeps
   its elevation, because it gives the overview of the stage. Free mode and its default view keep
   `DEFAULT_ELEVATION`.
