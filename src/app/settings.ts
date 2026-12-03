@@ -78,6 +78,18 @@ export const SHEET_OPTIONS = [
   { value: 'on', label: 'On' },
 ] as const satisfies readonly SettingOption<SheetSetting>[];
 
+/**
+ * The value of the setting "Wireframe": the shaded stage, or wireframe meshes with the bone
+ * armature of each animal (design 2.8).
+ */
+export type WireframeSetting = 'off' | 'on';
+
+/** The buttons of the setting "Wireframe", in order (design 2.8). */
+export const WIREFRAME_OPTIONS = [
+  { value: 'off', label: 'Off' },
+  { value: 'on', label: 'On' },
+] as const satisfies readonly SettingOption<WireframeSetting>[];
+
 /** The dim line below each setting, which explains its values (design 2.8). */
 export const SETTING_HELP = {
   scene:
@@ -91,6 +103,7 @@ export const SETTING_HELP = {
     'A lower quality makes the motion smoother on a slow device. Auto lowers the quality when the frames are slow.',
   frameRate:
     'Auto draws a frame at each refresh of the display. A cap of 60 or 30 fps uses less power.',
+  wireframe: 'Shows each mesh as a wireframe with the bone armature of each animal.',
 } as const;
 
 /**

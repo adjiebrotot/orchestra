@@ -62,7 +62,7 @@ import { noteLightsHeight, stageCover } from './stage-cover.ts';
 import { PHONE_LAYOUT_QUERY } from './phone-layout.ts';
 import { planFileSteps, planScoreSteps } from './scene-plan.ts';
 import { autoLabels } from './settings.ts';
-import type { FrameRateSetting, QualitySetting } from './settings.ts';
+import type { FrameRateSetting, QualitySetting, WireframeSetting } from './settings.ts';
 import { SystemMedia } from './system-media.ts';
 import { songTimeValue, wholeSeconds } from './time-text.ts';
 import { titleCardLevel } from './title-card.ts';
@@ -116,6 +116,8 @@ export class App {
   #quality: QualitySetting = 'auto';
   /** The value of the setting "Frame rate" (design 2.6). */
   #frameRate: FrameRateSetting = 'auto';
+  /** The value of the setting "Wireframe" (design 2.8). */
+  #wireframe: WireframeSetting = 'off';
   /** The name of each seat of the current piece, for the lanes of the note lights (2.8). */
   #seatNames: readonly string[] = [];
   /** The note lights and the sheet music (design 2.8, 11.6). */
@@ -280,6 +282,10 @@ export class App {
         },
         onFrameRate: (frameRate) => {
           this.#frameRate = frameRate;
+          this.#applySettings();
+        },
+        onWireframe: (wireframe) => {
+          this.#wireframe = wireframe;
           this.#applySettings();
         },
         onRetry: () => {
@@ -448,7 +454,10 @@ export class App {
     }
   }
 
-  /** Shows the settings, and gives the renderer the tier of the quality setting (design 2.6). */
+  /**
+   * Shows the settings, and gives the renderer the tier of the quality setting and the wireframe
+   * setting (design 2.6, 2.8).
+   */
   #applySettings(): void {
     const auto = autoLabels(this.#piece?.score.orchestral ?? null, this.#pace.autoTier);
     this.#ui.settings.show(
@@ -458,9 +467,11 @@ export class App {
       this.#sectionSize,
       this.#quality,
       this.#frameRate,
+      this.#wireframe,
       auto,
     );
     this.#scene.setTier(this.#pace.renderTier(this.#quality));
+    this.#scene.setWireframe(this.#wireframe === 'on');
   }
 
   /**

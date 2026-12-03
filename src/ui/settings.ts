@@ -6,6 +6,7 @@ import {
   SECTION_SIZE_OPTIONS,
   SETTING_HELP,
   SHEET_OPTIONS,
+  WIREFRAME_OPTIONS,
 } from '../app/settings.ts';
 import type {
   AutoLabels,
@@ -14,6 +15,7 @@ import type {
   QualitySetting,
   SettingOption,
   SheetSetting,
+  WireframeSetting,
 } from '../app/settings.ts';
 import type { SceneId } from '../scene/venue.ts';
 import type { SectionSize } from '../score/types.ts';
@@ -117,9 +119,9 @@ function createGroup(
 
 /**
  * The settings of the drawer (design 2.3, 2.8, 4.5, 11.6): "Scene", "Note lights", "Sheet music",
- * "Section size", "Quality", and "Frame rate", each with a dim line that explains its values.
- * "Frame rate" shows the rate of the drawn frames at the right of its label. On a phone, the
- * "Playback" group at the top holds the speed menu, the volume slider, "Reset view", and full
+ * "Section size", "Quality", "Frame rate", and "Wireframe", each with a dim line that explains its
+ * values. "Frame rate" shows the rate of the drawn frames at the right of its label. On a phone,
+ * the "Playback" group at the top holds the speed menu, the volume slider, "Reset view", and full
  * screen of the bar, each with a visible label.
  */
 export class Settings {
@@ -133,11 +135,13 @@ export class Settings {
   readonly #sectionSize: Segmented<SectionSize>;
   readonly #quality: Segmented<QualitySetting>;
   readonly #frameRate: Segmented<FrameRateSetting>;
+  /** The segmented control of the setting "Wireframe". */
+  readonly #wireframe: Segmented<WireframeSetting>;
   /** The counter of the drawn frames, at the right of the label "Frame rate". */
   readonly #fps = createElement('span', 'setting-value');
 
   /**
-   * Creates the six segmented controls.
+   * Creates the seven segmented controls.
    *
    * @param onScene The action of a new venue setting.
    * @param onNoteLights The action of a new setting of the note lights.
@@ -145,6 +149,7 @@ export class Settings {
    * @param onSectionSize The action of a new section size.
    * @param onQuality The action of a new quality setting.
    * @param onFrameRate The action of a new frame rate setting.
+   * @param onWireframe The action of a new wireframe setting.
    */
   constructor(
     onScene: (scene: SceneId) => void,
@@ -153,6 +158,7 @@ export class Settings {
     onSectionSize: (size: SectionSize) => void,
     onQuality: (quality: QualitySetting) => void,
     onFrameRate: (frameRate: FrameRateSetting) => void,
+    onWireframe: (wireframe: WireframeSetting) => void,
   ) {
     this.element = createElement('div', 'settings');
     this.playback = {
@@ -172,6 +178,7 @@ export class Settings {
     this.#sectionSize = new Segmented('Section size', SECTION_SIZE_OPTIONS, onSectionSize);
     this.#quality = new Segmented('Quality', QUALITY_OPTIONS, onQuality);
     this.#frameRate = new Segmented('Frame rate', FRAME_RATE_OPTIONS, onFrameRate);
+    this.#wireframe = new Segmented('Wireframe', WIREFRAME_OPTIONS, onWireframe);
     this.element.append(
       playback,
       createGroup('Scene', this.#scene.element, SETTING_HELP.scene),
@@ -180,6 +187,7 @@ export class Settings {
       createGroup('Section size', this.#sectionSize.element, SETTING_HELP.sectionSize),
       createGroup('Quality', this.#quality.element, SETTING_HELP.quality),
       createGroup('Frame rate', this.#frameRate.element, SETTING_HELP.frameRate, this.#fps),
+      createGroup('Wireframe', this.#wireframe.element, SETTING_HELP.wireframe),
     );
   }
 
@@ -192,6 +200,7 @@ export class Settings {
    * @param sectionSize The setting "Section size".
    * @param quality The setting "Quality".
    * @param frameRate The setting "Frame rate".
+   * @param wireframe The setting "Wireframe".
    * @param auto The labels of the buttons "Auto", from `autoLabels()`.
    */
   show(
@@ -201,6 +210,7 @@ export class Settings {
     sectionSize: SectionSize,
     quality: QualitySetting,
     frameRate: FrameRateSetting,
+    wireframe: WireframeSetting,
     auto: AutoLabels,
   ): void {
     this.#scene.show(scene, '');
@@ -209,6 +219,7 @@ export class Settings {
     this.#sectionSize.show(sectionSize, auto.sectionSize);
     this.#quality.show(quality, auto.quality);
     this.#frameRate.show(frameRate, 'Auto');
+    this.#wireframe.show(wireframe, '');
   }
 
   /**
