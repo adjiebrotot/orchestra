@@ -263,11 +263,11 @@ interface DrawerShot extends Shot {
   /** The device pixels for each CSS pixel: 2 at 390 × 844, as the prototype screenshots. */
   readonly scale: number;
   /**
-   * `seats`: the drawer at the tab "Instruments", with the cellos muted, as the state "Playing,
-   * drawer open" of `docs/prototype/ui.html`. `settings`: the Settings menu of the bar. On a
-   * phone, the menu starts with the "Playback" group. `credits`: the credits dialog, which the
-   * link "Credits" at the end of the Settings menu opens. `drop`: a file over the page, as the
-   * state "File over the page".
+   * `seats`: the drawer at the tab "Seats", with the cellos muted, as the state "Playing, drawer
+   * open" of `docs/prototype/ui.html`. `settings`: the drawer at the tab "Settings". On a phone,
+   * the settings start with the "Playback" group. `credits`: the credits dialog, which the link
+   * "Credits" at the end of the tab "Settings" opens. `drop`: a file over the page, as the state
+   * "File over the page".
    */
   readonly state: 'seats' | 'settings' | 'credits' | 'drop';
 }
@@ -424,15 +424,13 @@ async function showDrawerState(page: Page, state: DrawerShot['state']): Promise<
       );
     });
   } else {
+    await openDrawer(page);
+    await page.click(state === 'seats' ? '#tab-seats' : '#tab-settings');
     if (state === 'seats') {
-      await openDrawer(page);
-      await page.click('#tab-seats');
       await page.click('button[aria-label="Mute Cellos"]');
-    } else {
-      await page.click('.settings-button');
     }
     if (state === 'credits') {
-      // The link "Credits" at the end of the Settings menu opens the credits dialog (design 2.8).
+      // The link "Credits" at the end of the tab "Settings" opens the credits dialog (design 2.8).
       await page.locator('.credits-line button').scrollIntoViewIfNeeded();
       await page.click('.credits-line button');
     }
