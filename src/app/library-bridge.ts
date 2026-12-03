@@ -292,9 +292,9 @@ export class LibraryBridge {
   }
 
   /**
-   * Loads the chunk `library` at its first use (design 10.10): the first show of "Library" or of
-   * "Discover", the hash `#library`, "Make music with AI", or "Save to the library". The panel
-   * then reads the session. A failed load shows the message with "Try again".
+   * Loads the chunk `library` at its first use (design 10.10): the first show of "Discover" or of
+   * "Create", the hash `#library`, or "Save to the library". The panel then reads the session. A
+   * failed load shows the message with "Try again".
    *
    * @returns The panel.
    */

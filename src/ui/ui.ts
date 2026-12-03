@@ -71,11 +71,6 @@ interface UiActions extends BarActions, SettingsActions {
   readonly onSelectFile: () => void;
   /** A click on a link of the top nav or on "Show the stage" (design 2.3). */
   readonly onPage: (page: AppPage) => void;
-  /**
-   * A click on "Make music with AI" of the first screen or of the tab "Music" (design 10.2).
-   * The button gets the focus after the dialog.
-   */
-  readonly onMakeMusic: (button: HTMLButtonElement) => void;
   /** A click on "Save to the library" of the row of the last file of the user (design 10.2). */
   readonly onSaveFile: (button: HTMLButtonElement) => void;
   /** A click on "Next: {title}" of the end card. */
@@ -199,7 +194,6 @@ export class Ui {
       () => {
         this.bar.focusPlay();
       },
-      ACCOUNTS ? actions.onMakeMusic : null,
     );
     this.message = new MessageBox({
       onRetry: actions.onRetry,
@@ -214,7 +208,7 @@ export class Ui {
       ACCOUNTS ? actions.onSaveFile : null,
     );
     // The file button stands below the demo list, because it also selects a piece (design 2.8).
-    const picker = new FilePicker(actions.onFile, ACCOUNTS ? actions.onMakeMusic : null);
+    const picker = new FilePicker(actions.onFile);
     this.drawer.addTab('demos', 'Music', this.demoList.element, picker.element);
     if (ACCOUNTS) {
       // With the server, the top nav holds the logo and the links of the pages (design 2.3).

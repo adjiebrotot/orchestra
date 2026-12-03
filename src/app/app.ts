@@ -246,11 +246,6 @@ export class App {
         onPage: (page) => {
           this.showPage(page, true);
         },
-        onMakeMusic: () => {
-          this.#library.withPanel((panel) => {
-            panel.makeMusic();
-          });
-        },
         onSaveFile: (button) => {
           if (this.#ownFile) {
             this.#library.saveFile(this.#ownFile, button);
@@ -522,7 +517,7 @@ export class App {
   }
 
   /**
-   * Opens the drawer at "Library" for the hash `#library`, and also shows the message of a failed
+   * Shows the page "Create" for the hash `#library`, and also shows the message of a failed
    * sign-in for `#sign-in-error` (design 10.2, 10.7): `LibraryBridge.showHashPanel()`.
    *
    * @param hash The hash of the address.

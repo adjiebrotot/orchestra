@@ -573,14 +573,6 @@ export class LibraryPanel {
   }
 
   /**
-   * Shows the page "Create" with the focus in the form "Make music with AI" (design 2.3, 11.8). A
-   * user with no session sees "Sign in to start" on the page.
-   */
-  makeMusic(): void {
-    this.#showGenerate();
-  }
-
-  /**
    * Opens the score editor for a piece of the user (design 11.7): "Edit the score" of the row
    * menu and of the sheet music. The chunk `editor` loads at the first use.
    *

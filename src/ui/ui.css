@@ -1049,22 +1049,12 @@ body:has(.camera[aria-pressed='true']) .title::before {
   justify-content: center;
 }
 
-/* A window too narrow for three buttons in one line shows no "Make music with AI" here, because
-   a second line stands behind the bar. "Select music" opens the tab "Music", which has the
-   button (design 10.2). */
-@media (max-width: 431px) {
-  .first-screen .make-music {
-    display: none;
-  }
-}
-
 /* While the drawer shows the demo list, "Select music" has nothing to open, so it goes. A wide
    window opens the drawer at the demo list at start (design 2.8). "Watch as a film" keeps the
-   height of the line, so that the first screen and the stage do not move. The library in place
-   of the demo list keeps the button (10.2). */
+   height of the line, so that the first screen and the stage do not move. */
 body:has(.drawer:not([hidden]) #panel-demos:not([hidden]) > .list:not([hidden]))
   .first-screen
-  .select-piece:not(.watch-film, .make-music) {
+  .select-piece:not(.watch-film) {
   display: none;
 }
 
@@ -1736,11 +1726,6 @@ body.is-building #stage {
   height: 16px;
   margin-left: auto;
   color: var(--text-dim);
-}
-
-/* "Make music with AI" below the file button, in a build with the server (design 10.2). */
-.file-button.make-music {
-  margin-top: 8px;
 }
 
 /* A compact control of the drawer (design 2.8). A toggle of a seat row has a word, so it is as

@@ -131,13 +131,6 @@ export const SELECT_PIECE_TEXT = 'Select music';
  */
 export const WATCH_FILM_TEXT = 'Watch as a film';
 
-/**
- * The text button after {@link SELECT_PIECE_TEXT}, and the button below the file button of the
- * demo list, in a build with the server. It opens the dialog "Make music with AI" (design 10.2,
- * 11.8).
- */
-export const MAKE_MUSIC_TEXT = 'Make music with AI';
-
 /** The load text before the file of the first piece shows: the page loads the piece. */
 export const LOADING_TEXT = 'Loading';
 
