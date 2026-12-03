@@ -185,13 +185,13 @@ export interface LibraryHost {
    */
   captureStage(): StageCapture;
   /**
-   * Shows "Library" in the tab "Music", so that the user sees a new piece of the AI in its list
-   * (design 11.8). The drawer opens on a screen wider than the phone layout.
+   * Shows the page "Create", so that the user sees a new piece of the AI in its list (design
+   * 11.8).
    */
   showLibrary(): void;
   /**
    * Shows that "Save to the library" saved the file of the device (design 10.2): the row "Your
-   * file" loses its button, and the tab "Music" shows "Library" with the row of the new piece.
+   * file" loses its button, and the page "Create" shows the row of the new piece.
    */
   showSavedFile(): void;
   /**

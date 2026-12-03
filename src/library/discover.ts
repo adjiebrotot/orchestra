@@ -47,13 +47,13 @@ interface DiscoverActions {
 }
 
 /**
- * The list "Discover" in the tab "Music" (design 10.2): the public pieces that their owners
+ * The list "Discover" on the page "Discover" (design 10.2): the public pieces that their owners
  * listed, the newest first, with a search field and "Show more". Each visitor sees it, with no
  * session. A click on a row plays the piece, and the row menu copies its link or reports it. The
  * public piece of a link that the list does not hold is the first row.
  */
 export class DiscoverPanel {
-  /** The panel, which the tab "Music" shows in place of the demo list. */
+  /** The panel, which the page "Discover" shows below the classics. */
   readonly element: HTMLElement;
   /** The status line, for the result of "Copy link" and of a report. */
   readonly status = new StatusLine();

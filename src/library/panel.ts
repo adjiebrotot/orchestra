@@ -171,7 +171,7 @@ export class LibraryPanel {
   readonly createPage: CreatePage;
   /** The account button, or "Sign in" for a user with no session, for the top nav (design 2.3). */
   readonly account: HTMLElement;
-  /** The list "Discover", which the tab "Music" shows in its own slot. */
+  /** The list "Discover" of the community, which the page "Discover" holds (design 10.2). */
   readonly discover: DiscoverPanel;
   /** The page "Discover" of the top nav, which holds {@link LibraryPanel.discover} (design 2.3). */
   readonly discoverPage: DiscoverPage;
@@ -222,7 +222,7 @@ export class LibraryPanel {
   /** True until the first load, which reads the kept intent of a sign-in at a provider. */
   #firstLoad = true;
   #state: PanelState = 'loading';
-  /** The list of the panel that the tab "Music" shows, or showed last. */
+  /** The list of the page that shows, or showed last: "discover" or "library" (on "Create"). */
   #view: 'discover' | 'library' = 'library';
   #config: ServerConfig | null = null;
   #user: MeUser | null = null;
@@ -525,8 +525,8 @@ export class LibraryPanel {
    * Uploads the file of the device that played (design 10.2, "Save to the library"). A file above
    * the upload limit gets its text at its row, before a sign-in, so that nobody signs in for a
    * file that the library cannot keep. A user with no session gets the sign-in dialog first. A
-   * sign-in that does not leave the page then uploads the file. After the upload, the tab "Music"
-   * shows "Library" with the new row, so that the user sees the result.
+   * sign-in that does not leave the page then uploads the file. After the upload, the page
+   * "Create" shows the new row, so that the user sees the result.
    *
    * @param file The file.
    * @param checked The bytes and the score of the file that plays now, or `null` to read the file.
@@ -667,7 +667,7 @@ export class LibraryPanel {
         this.#pieces = newestFirst([piece, ...this.#pieces.filter((p) => p.id !== piece.id)]);
         this.#clearSearch();
         this.#renderRows();
-        // The user sees where the new music is, also after a start from the first screen.
+        // The user sees where the new music is before the piece plays on the stage.
         this.#host.showLibrary();
         this.#statusLine.show(aiMadeText(piece.title));
         this.#play(piece).catch(reportError);
@@ -726,7 +726,8 @@ export class LibraryPanel {
     } else if (loaded.user && intent === 'save' && kept) {
       this.#saveKept(kept).catch(reportError);
     } else if (loaded.user && intent === 'save') {
-      // The line stands above "Upload a MIDI file", which is the next step of the user.
+      // The line stands in the library, below "Upload a MIDI file", which is the next step of the
+      // user.
       this.#statusLine.keep(LIBRARY_TEXTS.signedInUploadAgain);
     }
   }

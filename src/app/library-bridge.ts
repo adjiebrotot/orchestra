@@ -258,9 +258,7 @@ export class LibraryBridge {
       if (!shown || !score) {
         return;
       }
-      // The tab "Music" shows the list that holds the piece of the link: the library of its owner,
-      // or "Discover" with the piece as a row (design 10.2). The list loads after the next frame,
-      // so that the chunk `library` does not slow the first frame of the piece.
+      // The list "Discover" shows the piece of a link of another person as a row (design 10.2).
       if (!owner) {
         const durationSec = wholeSeconds(score.durationSec);
         this.#linked = { id, title, composer, sharedBy, durationSec, listedAt: '' };
@@ -280,7 +278,7 @@ export class LibraryBridge {
   }
 
   /**
-   * Opens the drawer at "Library" for the hash `#library`, and also shows the message of a failed
+   * Shows the page "Create" for the hash `#library`, and also shows the message of a failed
    * sign-in for `#sign-in-error` (design 10.2, 10.7). The hash then goes from the address. Each
    * other hash does nothing.
    *
