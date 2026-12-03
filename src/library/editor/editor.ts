@@ -522,21 +522,13 @@ export class ScoreEditor {
    * `transcribe()` for a head of the kind `midi`.
    *
    * @param piece The piece.
-   * @param versions True to open the tab "Versions": the item "Versions" of the row menu.
    */
-  async edit(piece: PieceSummary, versions = false): Promise<void> {
+  async edit(piece: PieceSummary): Promise<void> {
     if (this.#piece?.id === piece.id && this.open) {
-      if (versions) {
-        this.#showTab('versions');
-      }
       return;
     }
     if (!(await this.#discardChanges(this.element))) {
       return;
-    }
-    if (versions) {
-      // The start of the draft loads the list of the tab.
-      this.#tab = 'versions';
     }
     const ticket = ++this.#ticket;
     const host = this.#context.host;

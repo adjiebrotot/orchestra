@@ -573,19 +573,18 @@ export class LibraryPanel {
   }
 
   /**
-   * Opens the score editor for a piece of the user (design 11.7): "Edit the score" of the row
-   * menu and of the sheet music. The chunk `editor` loads at the first use.
+   * Opens the score editor for a piece of the user (design 11.7): "Edit" of a row of the library,
+   * and "Edit the score" of the sheet music. The chunk `editor` loads at the first use.
    *
    * @param id The id of the piece.
-   * @param versions True to open the tab "Versions": the item "Versions" of the row menu.
    */
-  editPiece(id: string, versions = false): void {
+  editPiece(id: string): void {
     this.#loaded
       .then(() => {
         const piece = this.#pieces.find((item) => item.id === id);
         if (piece) {
           this.#withScreens((screens) => {
-            screens.editor.edit(piece, versions).catch(reportError);
+            screens.editor.edit(piece).catch(reportError);
           });
         }
       })
