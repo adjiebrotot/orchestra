@@ -257,8 +257,9 @@ safety, and a hint of the page is only advice (S1). Thus the page also protects 
 A dialog protects only against a tool call. An agent that also moves the pointer can push each
 button of the page, as the user can.
 
-**Indicator.** The agent chip is a pill at the top center of the window, in both camera modes,
-with a text and the button "Stop the agent".
+**Indicator.** The agent chip is a pill at the top center of the window, below the top nav, in
+both camera modes, with a text and the button "Stop the agent". It stays above a page of the nav
+(2.3), because a tool can act while a page shows.
 
 - Each tool call shows the chip for `AGENT_LIMITS.chipSeconds`, with the text of its act. The
   chip is a polite live region. A tool call does not show the bar or the drawer in Cinematic
