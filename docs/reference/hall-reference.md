@@ -71,8 +71,10 @@ makes from the facts of its sources.
 - A gilded frame surrounds the stage end, as in Symphony Hall and in Carnegie Hall (section 2). It
   holds the stage wall and the organ. The organ has a case of gilded posts, cornices, and a pediment
   that follows its towers.
-- Next targets (from sections 2 and 3): the chandeliers in a row along the long axis, as crystal
-  bells, and the details of the photos.
+- The chandeliers hang in a row along the long axis of the ceiling, as bells of crystal with a
+  fringe of drops, as in Vienna and Berlin (section 3).
+- Next targets (from section 3): the details of the photos, such as caryatids, statues in niches,
+  and red balcony fronts.
 
 ## 5. Sources
 

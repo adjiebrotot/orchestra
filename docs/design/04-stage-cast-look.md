@@ -1607,10 +1607,12 @@ hall wins over the round hall that `scene.png` shows (design 1).
   gilded rosette in the middle of each coffer. A whole and odd number of coffers fills each
   direction (`ceilingPlan()`, `CEILING.coffer`). A cornice of three steps runs around the top of the
   four walls (`CEILING.cornice`). A chandelier hangs in the middle of every second coffer of the
-  middle column: a chain, a hub, a ring with spokes, lamps with soft glows, and crystal drops in a
-  cool white that hang from the ring, from an inner ring, and under the hub (`CEILING`). Its pool of
-  light warms the coffers around it. A chandelier never fades, because it hangs high. A camera above
-  the room sees through the ceiling, as through the near wall.
+  middle column, so that the chandeliers stand in a row along the long axis, as in Vienna and Berlin
+  (`CEILING.chandelier`): a chain, a gilded cap, a bell of crystal with a lighter and a darker facet
+  in turn, a bowl of warm light under the bell, a gilded ring with lamps and soft glows around its
+  rim, and a fringe of crystal drops under the ring (`addBell()`). Its pool of light warms the
+  coffers around it. A chandelier never fades, because it hangs high. A camera above the room sees
+  through the ceiling, as through the near wall.
 - **Lamps.** Warm lamps with a soft glow disc (`HALL.glow`) stand on each rail above each column,
   and hang on the walls (`HALL.wallLamps`). A lamp on the wall stands on a gilded plate
   (`HALL.sconce`). The wall behind the stage has none in the middle (`HALL.wallLamps.backGap`),
