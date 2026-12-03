@@ -1248,6 +1248,8 @@ body:has(.sheet:not([hidden])) .first-screen .intro {
   visibility: hidden;
 }
 
+/* The bar and the drawer are two floating panels with one look: --panel-glass, the same blur,
+   line, and shadow (design 2.8). */
 .bar {
   position: fixed;
   left: 12px;
@@ -1258,11 +1260,12 @@ body:has(.sheet:not([hidden])) .first-screen .intro {
   align-items: center;
   gap: 4px;
   padding: 0 8px;
-  background: var(--bg-overlay);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  background: var(--panel-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--line);
   border-radius: var(--radius-float);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
   transition:
     opacity 0.2s,
     transform 0.2s;

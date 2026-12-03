@@ -428,14 +428,15 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   stopped there (`endCardView()`), as `titleCardLevel()` is of the song time, so a seek back or a
   play hides it. A file of the user has no next demo, so its card shows only "Play again". The
   card shows in both modes, with no fade with reduced motion.
-- **Bar**: "Cinematic camera" is pressed in Cinematic mode. A line divides the volume from the
-  buttons of the view. At the song end, play becomes "Play again" (6.5), and the end card offers the
-  next demo. The seek bar seeks only when the samples are ready (`app/seek.ts`). The volume gain is
-  the square of the position (6.8). The drawer button says "Open the drawer" or "Close the drawer",
-  and the full screen button "Full screen" or "Exit full screen". Each control stays inside the bar
-  at each width. From 900 px, the controls stand in the groups of the mockup. From 700 px to 899 px,
-  the groups do not fit, so the controls stand closer. The volume slider shrinks to half its width
-  before a control leaves the bar.
+- **Bar**: a floating panel with the look of the drawer (`--panel-glass`, the same blur, line, and
+  shadow), so that the two panels match. "Cinematic camera" is pressed in Cinematic mode. A line
+  divides the volume from the buttons of the view. At the song end, play becomes "Play again" (6.5),
+  and the end card offers the next demo. The seek bar seeks only when the samples are ready
+  (`app/seek.ts`). The volume gain is the square of the position (6.8). The drawer button says "Open
+  the drawer" or "Close the drawer", and the full screen button "Full screen" or "Exit full screen".
+  Each control stays inside the bar at each width. From 900 px, the controls stand in the groups of
+  the mockup. From 700 px to 899 px, the groups do not fit, so the controls stand closer. The volume
+  slider shrinks to half its width before a control leaves the bar.
 - **First screen**: a round play button below the front edge of the stage, so that it does not
   cover the orchestra. In Free mode, the camera frame shrinks until the stage is clear of it
   (`clearFirstScreen()`). Cinematic mode keeps its full frame (2.5). A ring shows the load
