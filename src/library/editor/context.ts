@@ -45,13 +45,6 @@ export interface EditorContext {
    */
   onNewPiece(piece: PieceDetail): void;
   /**
-   * Replaces the row of a piece after "Change with AI" saved its new version, and tells the
-   * result in the library (design 11.8). The dialog plays the new version before this call.
-   *
-   * @param piece The piece with its new head.
-   */
-  onChangedPiece(piece: PieceDetail): void;
-  /**
    * Shows the text of a failed request. An ended session shows the signed-out library.
    *
    * @param error The error.

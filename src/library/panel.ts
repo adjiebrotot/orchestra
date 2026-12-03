@@ -59,7 +59,6 @@ import {
   LIBRARY_TEXTS,
   PAGE_TEXTS,
   accountText,
-  aiChangedText,
   aiMadeText,
   changedText,
   countText,
@@ -671,11 +670,6 @@ export class LibraryPanel {
         this.#host.showLibrary();
         this.#statusLine.show(aiMadeText(piece.title));
         this.#play(piece).catch(reportError);
-      },
-      onChangedPiece: (piece) => {
-        this.#replace(piece);
-        this.#host.showLibrary();
-        this.#statusLine.show(aiChangedText(piece.title));
       },
       onFailure: (error, fallback) => {
         this.#fail(error, fallback);

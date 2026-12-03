@@ -196,16 +196,6 @@ export function aiMadeText(title: string): string {
 }
 
 /**
- * Gives the status line of the library after "Change with AI" (design 11.8).
- *
- * @param title The title of the piece.
- * @returns The text.
- */
-export function aiChangedText(title: string): string {
-  return `The AI changed "${title}". It plays now.`;
-}
-
-/**
  * Gives the name of the row during an upload (design 10.2).
  *
  * @param fileName The name of the file.
