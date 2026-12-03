@@ -328,7 +328,6 @@ svg {
    height of the bottom bar, and --letterbox-side, the width of each side bar, so the title moves
    with the bars. */
 .title {
-  --logo-lift: -2px;
   position: fixed;
   top: calc(var(--letterbox, 0px) + var(--title-top));
   left: calc(var(--letterbox-side, 0px) + var(--title-left));
@@ -395,7 +394,7 @@ body.has-nav .title {
 
 body.has-nav .title .logo {
   position: fixed;
-  top: calc((var(--nav-height) - 20px) / 2);
+  top: calc((var(--nav-height) - 22px) / 2);
   left: var(--title-left);
   margin: 0 0 0 -4px;
 }
@@ -771,9 +770,25 @@ body:has(.camera[aria-pressed='true']) .title::before {
 /* The flex line centers the box of the wordmark, which holds the depth of the tails of a "p" and
    a "y" (`tools/wordmark.ts`), so with no lift the paw and the GitHub mark sit 2 px under the
    capitals, and the paw hangs under the baseline. The paw moves up, so it stands on the baseline
-   and reaches the height of the capitals. */
+   and reaches the height of the capitals. The logo sets the lift, because the script moves it
+   from the title into the top nav. */
+:is(.title, .top-nav) .logo {
+  --logo-lift: -2px;
+}
+
 :is(.title, .top-nav) .logo > svg:first-child {
   translate: 0 var(--logo-lift);
+}
+
+/* In the top nav, the capitals of each item center on one line: the middle of the nav, where the
+   links, the pill, and the paw stand. So the paw and the pill keep their place, and the wordmark
+   moves down by the lift. This rule also holds before the script moves the logo into the nav. */
+body.has-nav :is(.title, .top-nav) .logo {
+  --logo-lift: 0px;
+}
+
+body.has-nav :is(.title, .top-nav) .logo .wordmark {
+  translate: 0 2px;
 }
 
 /* The heading of the page holds only the wordmark, so it takes the place of the wordmark in the

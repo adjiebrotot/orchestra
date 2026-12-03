@@ -387,7 +387,9 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
 - **Top nav**: a bar of `--nav-height` with no panel and no line at its foot, so it blends into the
   hall (2.3). The logo has the inset of the title (`--title-left`), so that it stands above the
   title. The group at the right ("Share", "Sign in", or the account) ends at the inset of the bar
-  and the drawer (`--bar-gap`), so that its right edge makes one line with theirs. A soft shade in
+  and the drawer (`--bar-gap`), so that its right edge makes one line with theirs. The capitals of
+  each item (the wordmark, the pill, the links, and "Sign in") center on the middle line of the nav,
+  so the wordmark moves down by the lift that the paw and the pill get in the title. A soft shade in
   `--title-shade` from the top edge, deeper than the nav, keeps 4.5:1 for its text over a light part
   of the scene. On a page, the nav takes `--page`. Each link is an `a` with the path of its page, so
   a click with a modifier key opens a new tab. The current link has `aria-current="page"` and a
