@@ -466,7 +466,8 @@ const WIDE_FOV =
 
 /**
  * The camera values of each kind of shot, in degrees and factors (design 5.6). The elevations are
- * nominal: the camera stands lower ({@link CAMERA_LOWER}).
+ * nominal: the camera stands lower ({@link CAMERA_LOWER}). The high shot keeps its elevation,
+ * because it gives the overview of the stage.
  */
 const SHOT_KEYS = {
   /**
@@ -478,7 +479,7 @@ const SHOT_KEYS = {
    * View 09 of `scene.png`: the stage from the front and high in the hall, farther than the
    * default view.
    */
-  high: { fov: WIDE_FOV, zoom: 0.75, azimuth: [0, 12], elevation: [37, 41], arc: 8, rise: 4 },
+  high: { fov: WIDE_FOV, zoom: 0.75, azimuth: [0, 12], elevation: [24, 28], arc: 8, rise: 3 },
   /** View 05 of `scene.png`: the conductor from behind, close. */
   conductor: { fov: 26, offset: [6, 18], elevation: 8, pushIn: 0.92 },
   /** View 02 of `scene.png`: the orchestra over the shoulder of the bear, from the audience side. */
@@ -1761,9 +1762,10 @@ function openingFraming(planner: Planner): Framing {
 
 /**
  * Makes the framing of a high shot, as view 09 of `scene.png`: a seeded azimuth of up to 12° to
- * one side and a nominal elevation of 37° to 41°, with an arc of 8° over the middle and a rise of
- * 4°. When the seeded azimuth makes a jump cut, the largest azimuth on the same side takes its
- * place, so the arc keeps its direction.
+ * one side and an elevation of 24° to 28°, with an arc of 8° over the middle and a rise of 3°. The
+ * elevation is the true elevation of the camera, because {@link CAMERA_LOWER} does not apply. When
+ * the seeded azimuth makes a jump cut, the largest azimuth on the same side takes its place, so the
+ * arc keeps its direction.
  *
  * @param planner The planner.
  * @returns The framing, or `null` when both azimuths make a jump cut.
@@ -1775,14 +1777,13 @@ function highFraming(planner: Planner): Framing | null {
   const side = -arcSign(planner, -signOf(random));
   const seeded = between(random, k.azimuth);
   const target: Vec3 = [0, 0, -0.05 * planner.stageSide];
-  const distance = farDistance(planner.stageSide, false, k.zoom);
-  const nominal = between(random, k.elevation) * DEG;
+  const elevation = between(random, k.elevation) * DEG;
   const previous = planner.planned.at(-1);
   for (const degrees of [seeded, k.azimuth[1]]) {
     const azimuth = side * degrees * DEG;
     const from: ShotKey = {
       azimuth,
-      elevation: lowered(target, distance, nominal),
+      elevation,
       zoom: k.zoom,
       fov: k.fov,
     };
@@ -1792,7 +1793,7 @@ function highFraming(planner: Planner): Framing | null {
     const to: ShotKey = {
       ...from,
       azimuth: azimuth - side * k.arc * DEG,
-      elevation: lowered(target, distance, nominal + k.rise * DEG),
+      elevation: elevation + k.rise * DEG,
     };
     return farFraming(target, from, to);
   }

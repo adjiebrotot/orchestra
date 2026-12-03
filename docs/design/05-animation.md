@@ -1907,8 +1907,9 @@ it stays out of the beam fade of Free mode (4.5) and keeps the full beam.
   reference images (1).
 - All shots stand low, near the eye height of the players, as the cameras on the railings of a
   concert hall. The wanted camera of each kind stands at `CAMERA_LOWER` of the height above the
-  stage top that its nominal elevation gives (`SHOT_KEYS`, `WIDE_VARIANTS`). Free mode and its
-  default view keep `DEFAULT_ELEVATION`.
+  stage top that its nominal elevation gives (`SHOT_KEYS`, `WIDE_VARIANTS`). The high shot keeps
+  its elevation, because it gives the overview of the stage. Free mode and its default view keep
+  `DEFAULT_ELEVATION`.
 - A close camera first tries the wanted elevation with each azimuth of the grid (the low band).
   Only then it rises in steps up to the tops of `KEY_SEARCH.bands`, because a low camera sees
   more heads in the foreground. Each candidate gets the low band and the first band before a
