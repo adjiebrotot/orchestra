@@ -111,7 +111,7 @@ Each brief of a round needs these rules. Copy this list into `<scratch>/rules-co
 
 - **A new species.** Design 1 (its reference sheet), 4.3 (the species and the seat heights), 4.4
   (the body and its rig rules), 4.5 (the accent color and the triangles), 4.6 (the instrument
-  scale and the reach), 4.7 (the optional bones), 7.1 (`VIEW_SHEETS`), the table "Bodies and
+  scale and the reach), 4.7 (the optional bones), the table "Bodies and
   roles" and the traps of [`rigging.md`](rigging.md), and `assets/models/<s>/README.md` (the
   source, the license, and the checksum).
 - **A new role.** In the same commit: `SWEEP_ROLES` of `src/pose/test-sweep-roles.ts`,

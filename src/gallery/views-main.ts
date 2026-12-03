@@ -2,12 +2,10 @@ import './views.css';
 
 import {
   Box3,
-  Color,
   DirectionalLight,
   Group,
   HemisphereLight,
   MathUtils,
-  MeshBasicMaterial,
   AgXToneMapping,
   OrthographicCamera,
   Scene,
@@ -25,7 +23,6 @@ import {
   applyPose,
   createPlayerGeometry,
   createPlayerMesh,
-  hideBone,
   createStaticMesh,
 } from '../scene/player.ts';
 import { createRenderer } from '../scene/renderer.ts';
@@ -36,9 +33,6 @@ import { demoUrl } from '../app/demos.ts';
 import { fetchPlainBytes } from '../audio/plain-bytes.ts';
 import { layoutScene } from '../models/layout-scene.ts';
 import { buildScore } from '../score/score.ts';
-import { sheetPose } from './sheet-poses.ts';
-import { matteOf, sheetOf, sheetTurn } from './sheets.ts';
-import type { ViewSheet } from './sheets.ts';
 import { conductorPose, gripPose, playingPoses } from './view-poses.ts';
 import { VIEWS_PAGE_SIZE, VIEW_ELEVATION_DEG, VIEW_LIGHT, viewPageOf, viewTurn } from './views.ts';
 import type { ViewGroup, ViewSide } from './views.ts';
@@ -71,20 +65,8 @@ interface PodiumView {
 /** The podium of the conductor in the rows of `animals.webp`, with its stand at the left. */
 const ROW_PODIUM: PodiumView = { turn: Math.PI / 2, shift: PODIUM_SHIFT, stand: true };
 
-/** The podium of `bear-views.png`: square under the bear, with no conductor stand. */
-const SHEET_PODIUM: PodiumView = { turn: 0, shift: 0, stand: false };
-
 /** The page of the URL: its rows, and the demo of the playing poses. */
 const PAGE = viewPageOf(window.location.search);
-
-/** The model sheet of the URL query (`?sheet=fox`), or `null` for the rows of `animals.webp`. */
-const SHEET = sheetOf(window.location.search);
-
-/**
- * True for the silhouette of a sheet page (`?sheet=fox&matte`): the body in white on black, with
- * no instrument, no seat, and no light (design 7.1).
- */
-const MATTE = SHEET !== null && matteOf(window.location.search);
 
 /** The views of each group, in the order of {@link ViewGroup.centers}. */
 const VIEWS: readonly ViewSide[] = ['front', 'side', 'back'];
@@ -105,7 +87,6 @@ function element<T extends HTMLElement>(selector: string, type: new () => T): T 
  * @param model The player model.
  * @param pose The pose of the player, or `null` for the bind pose.
  * @param materials The shared material.
- * @param showInstrument False to hide the instrument: its bone scales to 0.
  * @returns The view in the axes of the model, in meters.
  */
 function buildView(
@@ -114,24 +95,14 @@ function buildView(
   model: PlayerModel,
   pose: AnimalPose | null,
   materials: readonly MeshStandardMaterial[],
-  showInstrument = true,
 ): Group {
   const view = new Group();
   const player = createPlayerMesh(model, createPlayerGeometry(model), materials);
   if (pose) {
     applyPose(player, pose);
   }
-  if (!showInstrument || MATTE) {
-    hideBone(player, 'instrument');
-  }
-  if (MATTE) {
-    // The silhouette shows only the body: the bow, the baton, and the seat hide no part of it.
-    hideBone(player, 'bow');
-    hideBone(player, 'baton');
-    player.material = new MeshBasicMaterial({ color: 0xffffff, toneMapped: false });
-  }
   view.add(player);
-  const seat = MATTE ? null : buildSupport(model.support, model.seat);
+  const seat = buildSupport(model.support, model.seat);
   if (seat) {
     view.add(createStaticMesh(seat, materials));
   }
@@ -142,13 +113,10 @@ function buildView(
     view.add(stand);
   }
   if (podium) {
-    // The silhouette lifts the player onto the podium, and it shows no podium.
-    if (!MATTE) {
-      const mesh = createStaticMesh(buildPodium(podium.stand), materials);
-      mesh.rotation.y = podium.turn;
-      mesh.position.x = -podium.shift;
-      view.add(mesh);
-    }
+    const mesh = createStaticMesh(buildPodium(podium.stand), materials);
+    mesh.rotation.y = podium.turn;
+    mesh.position.x = -podium.shift;
+    view.add(mesh);
     player.position.y = PODIUM_SIZE[1];
   }
   return view;
@@ -156,13 +124,10 @@ function buildView(
 
 const canvas = element('#views', HTMLCanvasElement);
 const labels = element('#labels', HTMLDivElement);
-const pageWidth = SHEET?.width ?? VIEWS_PAGE_SIZE;
-const pageHeight = SHEET?.height ?? VIEWS_PAGE_SIZE;
+const pageWidth = VIEWS_PAGE_SIZE;
+const pageHeight = VIEWS_PAGE_SIZE;
 canvas.style.width = `${pageWidth}px`;
 canvas.style.height = `${pageHeight}px`;
-if (SHEET) {
-  document.body.style.background = MATTE ? '#000000' : SHEET.background;
-}
 
 const renderer = createRenderer(canvas, 'high', window.devicePixelRatio);
 renderer.setSize(pageWidth, pageHeight, false);
@@ -171,9 +136,6 @@ renderer.setSize(pageWidth, pageHeight, false);
 renderer.toneMapping = AgXToneMapping;
 renderer.toneMappingExposure = VIEW_LIGHT.exposure;
 const scene = new Scene();
-if (MATTE) {
-  scene.background = new Color(0x000000);
-}
 const materials = createMaterials();
 for (const material of materials) {
   material.onBeforeCompile = (shader) => {
@@ -215,9 +177,8 @@ if (!result.ok) {
 }
 const played = playingPoses(result.score, layoutScene(result.score));
 
-// One world unit is one CSS pixel of the page, and y points up, so a page row is at y = -top. A
-// sheet page has no rows.
-for (const row of SHEET ? [] : PAGE.rows) {
+// One world unit is one CSS pixel of the page, and y points up, so a page row is at y = -top.
+for (const row of PAGE.rows) {
   const title = document.createElement('span');
   title.className = 'title';
   title.textContent = row.title;
@@ -252,37 +213,12 @@ for (const row of SHEET ? [] : PAGE.rows) {
   }
 }
 
-/**
- * Adds the three views of a model sheet to the scene, at the scale and the places of the sheet
- * (design 7.1). The page shows no labels, so that it can lie under the sheet.
- *
- * @param sheet The model sheet.
- */
-function addSheet(sheet: ViewSheet): void {
-  const group = { stand: false } as const satisfies Pick<ViewGroup, 'stand'>;
-  const model = buildPlayer(sheet.species, sheet.instrument);
-  const pose = sheetPose(model, sheet);
-
-  for (const view of sheet.views) {
-    const podium = sheet.instrument === 'baton' ? SHEET_PODIUM : null;
-    const object = buildView(group, podium, model, pose, materials, view.showInstrument);
-    object.rotation.y = sheetTurn(view);
-    object.scale.setScalar(sheet.pixelsPerMeter);
-    object.position.set(view.x, -view.floor, 0);
-    scene.add(object);
-  }
-}
-
-if (SHEET) {
-  addSheet(SHEET);
-}
-
-// The body light of the model sheets: a warm key light from the left, above, and the front, a
+// The body light of the page: a warm key light from the left, above, and the front, a
 // soft warm fill light, and a rim light from behind. The stage keeps its own light.
-const key = new DirectionalLight(VIEW_LIGHT.keyColor, VIEW_LIGHT.key * (SHEET?.light.key ?? 1));
+const key = new DirectionalLight(VIEW_LIGHT.keyColor, VIEW_LIGHT.key);
 key.position.set(pageWidth / 2 - 1100, -pageHeight / 2 + 1300, 1000);
 key.target.position.set(pageWidth / 2, -pageHeight / 2, 0);
-key.castShadow = SHEET?.shadows ?? true;
+key.castShadow = true;
 key.shadow.mapSize.set(4096, 4096);
 key.shadow.radius = 1;
 key.shadow.camera.left = -800;
@@ -294,13 +230,7 @@ key.shadow.camera.far = 4000;
 key.shadow.bias = -0.0005;
 key.shadow.normalBias = 1;
 scene.add(key, key.target);
-scene.add(
-  new HemisphereLight(
-    VIEW_LIGHT.skyColor,
-    VIEW_LIGHT.groundColor,
-    VIEW_LIGHT.fill * (SHEET?.light.fill ?? 1),
-  ),
-);
+scene.add(new HemisphereLight(VIEW_LIGHT.skyColor, VIEW_LIGHT.groundColor, VIEW_LIGHT.fill));
 const rim = new DirectionalLight(VIEW_LIGHT.rimColor, VIEW_LIGHT.rim);
 rim.position.set(pageWidth / 2 + 800, -pageHeight / 2 + 900, -1500);
 rim.target.position.set(pageWidth / 2, -pageHeight / 2, 0);
@@ -309,7 +239,7 @@ scene.add(rim, rim.target);
 // An orthographic camera that looks down at the elevation of the reference image. The frustum
 // height is the page height times the cosine of the elevation, so that a point at z = 0 keeps its
 // place on the page.
-const elevation = (SHEET?.elevationDeg ?? VIEW_ELEVATION_DEG) * MathUtils.DEG2RAD;
+const elevation = VIEW_ELEVATION_DEG * MathUtils.DEG2RAD;
 const halfWidth = pageWidth / 2;
 const halfHeight = pageHeight / 2;
 const camera = new OrthographicCamera(

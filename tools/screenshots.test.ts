@@ -23,11 +23,6 @@ describe('reviewShots', () => {
       'gallery-species-1440x900.webp',
       'gallery-instruments-1440x900.webp',
       'animals-views.webp',
-      'fox-sheet-views.webp',
-      'rabbit-sheet-views.webp',
-      'dog-sheet-views.webp',
-      'polar-bear-sheet-views.webp',
-      'bear-sheet-views.webp',
     ]);
     expect(shots[phone]).toEqual({
       file: 'mozart-k191-390x844.webp',
@@ -37,14 +32,7 @@ describe('reviewShots', () => {
       ready: 'canvas[data-demo="mozart-k191"]',
     });
     expect(shots[phone + 2]?.ready).toBe('canvas[data-ready="instruments"]');
-    // The views page has the size of docs/reference/animals.webp.
     expect(shots[phone + 3]).toMatchObject({ path: '/views.html', width: 1024, height: 1024 });
-    // The page of fox-views.png has half of its size (design 7.1).
-    expect(shots[phone + 4]).toMatchObject({
-      path: '/views.html?sheet=fox',
-      width: 1247,
-      height: 677,
-    });
   });
 });
 

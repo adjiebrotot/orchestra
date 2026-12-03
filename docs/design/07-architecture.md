@@ -123,13 +123,6 @@ posed head of each bone.
 (`VIEW_LIGHT`), and the tone mapping and the grade of the stage (`GRADE_FUNCTION`, 4.5). One
 light serves all pages of `views.html`, and the stage keeps its own light.
 
-The query `sheet=<id>` shows one species as its model sheet in `docs/reference/` does, with the
-size, the scale, and the camera angles of the sheet (`VIEW_SHEETS` of `src/gallery/sheets.ts`).
-Each sheet pose comes from `poseAt()` at a moment of test notes (`SHEET_MOMENTS`), with the hold of
-the stage (5.3). The front view of the polar bear hides the piano, because its open lid hides the
-head. The bear sheet has a soft light with no cast shadow, so its page has a light of its own
-(`ViewSheet.light`, `ViewSheet.shadows`). The key `matte` shows the silhouette of the body.
-
 ### Test page
 
 `test.html`, at `/test`, shows one animal of the cast on the stage of the app: the hall, the

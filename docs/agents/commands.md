@@ -95,7 +95,6 @@ variants as `--set` options of one run.
 
 | Command | Action |
 |---|---|
-| `pnpm pose-probe <sheet> [--time <s>]...` | Prints the posed elbow, wrist, and palm of each arm of a sheet pose (design 7.1), and the tip direction of the instrument. |
 | `pnpm pose-preview <role> [--moments <list>] [--skin] [--glb <file>]` | Writes the app pose of the first player of a role at the moments of `ROLE_VIEWS` into `scratch/pose-preview/<role>.json`, for `tools/blender/body_preview.py`. `--skin` adds the skins of its `--check`. |
 | `pnpm pose-depth <role> [--demo <id>]... [--every <n>] [--base <ref>]`, or `<role> --where <bone> <demo>:<time>` | The clearance sweep of a role (design 9.3): the deepest point and the share over the limit of each moving part in each obstacle. In the work loop, sweep one demo with `--every 4`. Run one full sweep at the end of a round. The row `tree` is the working tree. `--where` gives the corners of a bone in the axes of the instrument. |
 | `pnpm hold-scan <role> [--grid <path>=<a>:<b>:<step>]...` | Scores the grids and the moves of a bowed instrument. A bow arm that reaches no hair, or less than 0.1 m, gets `no reach` or `short` (`tools/bow-warning.ts`), also in `pair-scan`, `pose-depth`, and `hold-fit`. |
