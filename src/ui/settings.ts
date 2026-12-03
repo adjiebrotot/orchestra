@@ -163,13 +163,13 @@ function createGroup(
  * notes", "Scene", "Quality", "Frame rate", and "Wireframe". "Frame rate" shows the rate of the
  * drawn frames at the right of its label. On a phone, the "Playback" group at the top holds the
  * volume slider and the full screen button of the bar, each with a visible label. The group of
- * "Section size" stands in the tab "Instruments", because it changes the seats.
+ * "Section size" stands in the tab "Seats", because it changes the seats.
  */
 export class Settings {
   readonly element: HTMLElement;
   /** The places of the "Playback" group, for `Bar.placePlayback()`. */
   readonly playback: PlaybackSlots;
-  /** The group of the setting "Section size", for the tab "Instruments" (design 2.8). */
+  /** The group of the setting "Section size", for the tab "Seats" (design 2.8). */
   readonly sectionSizeGroup: HTMLElement;
   /** The segmented control of the setting "Speed". */
   readonly #speed: Segmented<SpeedSetting>;

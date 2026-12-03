@@ -86,8 +86,8 @@ interface UiActions extends BarActions, SettingsActions {
 
 /**
  * The UI over the canvas (design 2.3, 2.8): the title, the first screen, the bar, the drawer with
- * the tabs "Music" (the demo list and the file button), "Instruments" (the section size and the
- * seat list), and "Settings" (the settings and the link "Credits"), the credits dialog, the message,
+ * the tabs "Music" (the demo list and the file button), "Seats" (the section size and the seat
+ * list), and "Settings" (the settings and the link "Credits"), the credits dialog, the message,
  * and the drop overlay. The DOM order gives the focus order of 2.8: the title, the bar, then the
  * drawer. The play button of the first screen comes before the bar, and the buttons of a message
  * come after it.
@@ -224,12 +224,7 @@ export class Ui {
     });
     this.settings = new Settings(actions);
     // "Section size" changes the seats, so it stands above the seat list (design 2.8).
-    this.drawer.addTab(
-      'seats',
-      'Instruments',
-      this.settings.sectionSizeGroup,
-      this.seatList.element,
-    );
+    this.drawer.addTab('seats', 'Seats', this.settings.sectionSizeGroup, this.seatList.element);
     // The link "Credits" is a button, because it opens a dialog and goes to no page (design 2.8).
     this.#creditsDialog = new ModalDialog(
       'credits-dialog',

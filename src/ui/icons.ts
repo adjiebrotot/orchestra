@@ -61,7 +61,7 @@ const ICONS = {
     '<path d="M3.5 18.5V6A1.5 1.5 0 0 1 5 4.5h4l2 2.5h7.5A1.5 1.5 0 0 1 20 8.5v2"/><path d="M3.5 18.5l2.6-7a1.5 1.5 0 0 1 1.4-1h12.6a1 1 0 0 1 .95 1.3l-2.1 6.2a1.5 1.5 0 0 1-1.4 1z"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   // The icons of the tabs of the drawer (design 2.8): two notes with a beam for "Music", and a seat
-  // of a hall from the front for "Instruments", and two sliders for "Settings". A plain chair read as a
+  // of a hall from the front for "Seats", and two sliders for "Settings". A plain chair read as a
   // letter at 16 px.
   music:
     '<circle cx="7" cy="17.5" r="2.5"/><circle cx="17" cy="15.5" r="2.5"/><path d="M9.5 17.5V6l10-2v11.5"/>',
