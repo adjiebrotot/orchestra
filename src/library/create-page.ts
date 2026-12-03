@@ -63,8 +63,11 @@ export class CreatePage {
   readonly element: HTMLElement;
   /** The place of the form "Make music with AI" in its card. */
   readonly aiSlot = createElement('div', 'ai-slot');
+  /** The line of the load and of a failed load, from the library panel. */
   readonly #status: HTMLElement;
+  /** The view of a user with no session: the intro and "How it works". */
   readonly #signedOut: HTMLElement;
+  /** The view of a user: the heading, the AI card, the upload, and "Your library". */
   readonly #signedIn: HTMLElement;
 
   /**

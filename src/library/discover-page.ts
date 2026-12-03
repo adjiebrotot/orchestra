@@ -76,6 +76,7 @@ function createImage(src: string, alt: string, className: string): HTMLImageElem
 export class DiscoverPage {
   /** The content of the page, for the element `main` of the page. */
   readonly element: HTMLElement;
+  /** The parts of the app that the library uses: the demos, the stage, and the pages. */
   readonly #host: LibraryHost;
   /** The rows of the classics. */
   readonly #rows: readonly ClassicRow[];
