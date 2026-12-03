@@ -204,12 +204,13 @@
   color: var(--accent);
 }
 
-/* The score editor: a panel over the stage, from the top of the window to the bar. */
+/* The score editor: a panel over the stage, from the top nav (or the top of the window with no
+   nav) to the bar. */
 .editor {
   position: fixed;
   left: 12px;
   right: 12px;
-  top: 12px;
+  top: calc(var(--nav-height) + 12px);
   bottom: calc(var(--bar-gap) + 68px);
   z-index: 3;
   display: flex;
@@ -652,7 +653,7 @@ body:has(.editor:not([hidden])) :is(.sheet, .note-lights) {
   .editor {
     left: 0;
     right: 0;
-    top: 0;
+    top: var(--nav-height);
     bottom: 72px;
     border-radius: 0;
     border-width: 0 0 1px;
