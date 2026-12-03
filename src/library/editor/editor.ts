@@ -1530,4 +1530,4 @@ export class ScoreEditor {
   }
 }
 
-export { ChangeDialog, GenerateForm, KeysDialog } from './ai-dialogs.ts';
+export { GenerateForm, KeysDialog } from './ai-dialogs.ts';

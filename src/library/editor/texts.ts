@@ -55,14 +55,6 @@ export const EDITOR_TEXTS = {
   wholeScore: 'The whole score',
   changeButton: 'Change the score',
   changed: 'The AI changed the score. Listen, and then save or undo.',
-  changeHeading: 'Change the music with AI',
-  changeFirst: 'Tell the AI what to change first.',
-  changeMusic: 'Change the music',
-  changeVersions:
-    'Each change makes a new version. You can restore an earlier version in "Versions".',
-  changeConflict: 'A newer version of this music exists. Try the change again.',
-  changeTooLong:
-    'This music is too long for one change. Select "Edit the score", and change the bars of one page.',
   addKey: 'Add an API key to use the AI.',
   freeUsed: 'You used the free requests of today. Add your own key to make more music.',
   ownKey: 'Use your own key',
@@ -97,28 +89,6 @@ export const AI_IDEAS: readonly AiIdea[] = [
   { label: 'Brass march', prompt: 'A proud march for trumpets, horns, trombone, and timpani' },
   { label: 'Lullaby', prompt: 'A calm lullaby for harp, flute, and violins' },
 ];
-
-/**
- * The ideas of the dialog "Change the music with AI" (design 11.8). Each one is an instruction
- * for the whole score that needs no knowledge of the notes.
- */
-export const CHANGE_IDEAS: readonly AiIdea[] = [
-  { label: 'More dramatic', prompt: 'Make the music more dramatic' },
-  { label: 'A soft introduction', prompt: 'Add a soft introduction' },
-  { label: 'Faster', prompt: 'Make the music faster' },
-  { label: 'Add a flute', prompt: 'Add a flute that plays the melody' },
-];
-
-/**
- * Gives the first line of the dialog "Change the music with AI" (design 11.8), which names the
- * piece that the AI changes.
- *
- * @param title The title of the piece.
- * @returns The text.
- */
-export function changeLeadText(title: string): string {
-  return `The AI changes "${title}", and the result plays.`;
-}
 
 /** The name and the help line of one length of the dialog "Make music with AI". */
 interface LengthText {
