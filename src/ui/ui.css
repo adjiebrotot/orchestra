@@ -408,9 +408,29 @@ body.has-nav .title .logo {
   align-items: center;
   gap: 28px;
   padding: 0 16px 0 var(--title-left);
-  background: var(--panel);
-  border-bottom: 1px solid var(--line);
   transition: opacity 0.2s;
+}
+
+/* The nav has no panel over the stage, so that it blends into the hall (design 2.8). A soft shade
+   from the top edge, deeper than the nav, keeps 4.5:1 for its text over a light part of the
+   scene. On a page, the nav takes the color of the page. */
+.top-nav::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -40px;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    var(--title-shade),
+    rgba(11, 9, 8, 0.42) 55%,
+    rgba(11, 9, 8, 0)
+  );
+  pointer-events: none;
+}
+
+body[data-page] .top-nav::before {
+  inset: 0;
+  background: var(--page);
 }
 
 /* The rules of the logo in the title also give its look in the nav. This rule wins over them. */
@@ -428,21 +448,32 @@ body.has-nav .top-nav .logo {
 }
 
 .nav-link {
+  position: relative;
   display: flex;
   align-items: center;
   padding: 0 12px;
   color: var(--text-dim);
   font-size: 15px;
   text-decoration: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
 
 .nav-link:hover {
   color: var(--text);
 }
 
+/* The line of the current link stands just below its text, because the nav has no edge for it. */
 .nav-link[aria-current='page'] {
   color: var(--text);
-  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+.nav-link[aria-current='page']::after {
+  content: '';
+  position: absolute;
+  inset: auto 12px 12px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
 }
 
 .nav-account {
@@ -474,6 +505,10 @@ body.has-nav .top-nav .logo {
   .nav-link {
     padding: 0 9px;
     font-size: 14px;
+  }
+
+  .nav-link[aria-current='page']::after {
+    inset: auto 9px 12px;
   }
 }
 
