@@ -452,6 +452,31 @@ body.has-nav .top-nav .logo {
   margin-left: auto;
 }
 
+/* A phone has no room for the link to GitHub in the nav, so the footer of "Discover" holds it.
+   The links stand closer, and they scroll when the window is still too narrow. */
+@media (max-width: 699px) {
+  .top-nav {
+    gap: 12px;
+    padding-right: 8px;
+  }
+
+  body.has-nav .top-nav .github {
+    display: none;
+  }
+
+  .nav-links {
+    gap: 0;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .nav-link {
+    padding: 0 9px;
+    font-size: 14px;
+  }
+}
+
 /* In Cinematic mode during play, the nav hides with the bar, so that the film fills the screen
    (design 2.3). */
 body.is-ui-hidden .top-nav {
