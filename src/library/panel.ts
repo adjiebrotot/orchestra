@@ -866,8 +866,9 @@ export class LibraryPanel {
     });
     const edit = createButton('row-edit', editText(piece.title));
     edit.append(libraryIcon('edit'), PAGE_TEXTS.edit);
+    // The editor is a panel over the stage, and the page "Create" covers the stage (design 11.7).
     edit.addEventListener('click', () => {
-      this.#host.closeSheet();
+      this.#host.pages.showPage('stage');
       this.editPiece(piece.id);
     });
     const more = createButton('more', moreText(piece.title));
