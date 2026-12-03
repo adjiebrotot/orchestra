@@ -4,7 +4,7 @@ Pawchestra is a WebGL MIDI player. An orchestra of 3D animals plays the music on
 
 Live site: <https://www.pawchestra.com/>
 
-![Pawchestra](docs/pawchestra.png)
+![Pawchestra](docs/pawchestra.webp)
 
 ## Features
 
