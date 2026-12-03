@@ -28,7 +28,6 @@
     "screenshots": "pnpm build && node tools/screenshots.ts",
     "share-image": "pnpm prepare-site && node tools/share-image.ts",
     "snapshot": "pnpm build && node tools/snapshot.ts",
-    "sheet-check": "pnpm build && node tools/sheet-check.ts",
     "pose-probe": "node tools/pose-probe.ts",
     "pose-depth": "node tools/pose-depth.ts",
     "pose-preview": "node tools/pose-preview.ts",

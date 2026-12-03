@@ -128,8 +128,7 @@ size, the scale, and the camera angles of the sheet (`VIEW_SHEETS` of `src/galle
 Each sheet pose comes from `poseAt()` at a moment of test notes (`SHEET_MOMENTS`), with the hold of
 the stage (5.3). The front view of the polar bear hides the piano, because its open lid hides the
 head. The bear sheet has a soft light with no cast shadow, so its page has a light of its own
-(`ViewSheet.light`, `ViewSheet.shadows`). The key `matte` shows the silhouette of the body, which
-`pnpm sheet-check` compares with the matte of the sheet in `tools/sheet-mattes/`.
+(`ViewSheet.light`, `ViewSheet.shadows`). The key `matte` shows the silhouette of the body.
 
 ### Test page
 
