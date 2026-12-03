@@ -1,8 +1,9 @@
-/* The agent chip (design 12.5): a pill at the top center of the window, in both camera modes. It
-   stands above the title and the panels, and below a modal dialog, which the top layer holds. */
+/* The agent chip (design 12.5): a pill at the top center of the window, below the top nav, in
+   both camera modes. It stands above the title and the panels, and below a modal dialog, which the
+   top layer holds. */
 .agent-chip {
   position: fixed;
-  top: 12px;
+  top: calc(var(--nav-height) + 12px);
   left: 50%;
   transform: translateX(-50%);
   z-index: 3;
@@ -17,6 +18,11 @@
   color: var(--text);
   font-size: 13px;
   line-height: 18px;
+}
+
+/* An agent also acts while a page of the top nav shows, so the chip stays above the page. */
+body[data-page] .agent-chip {
+  z-index: 6;
 }
 
 .agent-chip[hidden],
