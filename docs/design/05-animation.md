@@ -1913,7 +1913,8 @@ it stays out of the beam fade of Free mode (4.5) and keeps the full beam.
   `DEFAULT_ELEVATION`.
 - A close camera first tries the wanted elevation with each azimuth of the grid (the low band).
   Only then it rises in steps up to the tops of `KEY_SEARCH.bands`, because a low camera sees
-  more heads in the foreground. Each candidate gets the low band and the first band before a
+  more heads in the foreground. Most cameras that rise stop at the top of the first band, so that
+  band stays low, and a close camera that rises looks down only a little. Each candidate gets the low band and the first band before a
   candidate gets a higher band, except the best candidate at its entry.
 - Each move blends its keys with a smoothstep over the full shot and turns around the target, so
   it starts and ends at rest and never cuts through the subject.

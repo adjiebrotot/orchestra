@@ -307,9 +307,10 @@ const KEY_SEARCH = {
   /**
    * The camera of a side view stays at or below this elevation: the top of the first band of
    * {@link KEY_SEARCH}.bands. Views 03 and 04 of `scene.png` film the side low. Side views from
-   * 34° to 44° looked down on the side, with the heads of the front rows over it.
+   * 34° to 44° looked down on the side, with the heads of the front rows over it. At 24°, the
+   * side cameras stood about 1 m above the eyes of the side and looked down by about 18°.
    */
-  sideCeiling: 24 * DEG,
+  sideCeiling: 14 * DEG,
   /**
    * The camera of a section or solo shot stays at least this far in azimuth from the camera of the
    * last shot of the same subject. With no limit, K. 315 shows the solo flute six times from
@@ -321,10 +322,11 @@ const KEY_SEARCH = {
    * shot. At a cut, each candidate first gets a search in the low band, at the wanted elevation
    * with each azimuth of the grid, then in the first band, and only then in the higher bands.
    * Most close cameras that rise stop at the first top, so it sets the height of the close shots.
-   * Close shots of the back rows from 40° to 60° show the tops of the heads, and the dark area
+   * With a first top of 24°, most solo and section cameras stood at 24° and looked down by about
+   * 25°. Close shots of the back rows from 40° to 60° show the tops of the heads, and the dark area
    * beside the stage fills 30% to 45% of the frame.
    */
-  bands: [24, 34, 44].map((d) => d * DEG),
+  bands: [14, 24, 36].map((d) => d * DEG),
   /**
    * A candidate with a score this near to the best score of the cut gets the second band before
    * the candidates with lower scores get it. Thus an entry or the lead keeps its shot.

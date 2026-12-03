@@ -159,7 +159,7 @@ The app follows these facts:
   players, as the cameras on the railings around the platform. The wanted camera of each kind
   stands at `CAMERA_LOWER` (0.45) of the height of its nominal elevation above the stage top. A
   close camera with heads in the foreground first tries each azimuth at that height, and only
-  then rises. The high shot keeps its elevation, because it gives the overview of the stage.
+  then rises, first to a low band (`KEY_SEARCH.bands`). The high shot keeps its elevation, because it gives the overview of the stage.
 - **Moves across a cut (section 4).** The arc of a shot goes in the direction of the arc of the
   previous shot, and the last shot cranes up in place of a pull-out after a push-in. A push-in
   with no arc is neutral on the axis of the arc.
