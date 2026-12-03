@@ -1120,6 +1120,7 @@ svg.fill {
   border: 1px solid var(--pill-line);
   border-radius: 999px;
   font-size: 14px;
+  white-space: nowrap;
 }
 
 .nav-sign-in:hover {
@@ -1644,6 +1645,10 @@ svg.fill {
   /* The nav of a phone shows only the disc of the account, so that the links keep their room. */
   .top-nav .account {
     padding: 0 4px;
+  }
+
+  .nav-sign-in {
+    padding: 0 12px;
   }
 
   .top-nav .account :is(.who, svg) {

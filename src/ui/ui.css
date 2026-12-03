@@ -586,6 +586,18 @@ body[data-page] .top-nav .nav-account {
   }
 }
 
+/* A narrow phone has no room for the wordmark beside the links, "Share", and the account, so the
+   nav shows only the paw. The wordmark stays for a screen reader, because it names the heading. */
+@media (max-width: 479px) {
+  body.has-nav .top-nav .logo .wordmark {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
 /* In Cinematic mode during play, the nav hides with the bar, so that the film fills the screen
    (design 2.3). */
 body.is-ui-hidden .top-nav {
