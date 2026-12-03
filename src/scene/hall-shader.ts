@@ -189,6 +189,26 @@ float lampPools(float y, float dx) {
   return pool;
 }
 
+// A door of two leaves with a gilded frame. across is the distance from the middle of the door and
+// a the height above the floor. The result has the color in rgb, and the part of the door in a:
+// 1 on the leaves, 0.5 on the frame, and 0 outside.
+vec4 doorLeaves(float across, float a) {
+  float doorW = uStageWall.w;
+  float doorH = uStageWall.z;
+  if (across < doorW && a < doorH) {
+    vec3 color = uWood * 0.5;
+    float inset = min(0.4 * doorW - abs(across - 0.5 * doorW), min(a - 0.03 * uUnit, doorH - 0.05 * uUnit - a));
+    color = mix(color, uWood * 0.85, smoothstep(0.0, 0.01 * uUnit, inset));
+    color = mix(color, uGold * 0.6, smoothstep(0.005 * uUnit, 0.0, abs(inset - 0.012 * uUnit)));
+    color = mix(color, vec3(0.03), smoothstep(0.006 * uUnit, 0.0, across));
+    return vec4(color, 1.0);
+  }
+  if (across < doorW + 0.025 * uUnit && a < doorH + 0.02 * uUnit) {
+    return vec4(uGold * 0.8, 0.5);
+  }
+  return vec4(0.0);
+}
+
 // A panelled front of wood: a framed panel for each step along the face, and a gilded rail on top.
 // s is the place along the face, y the height from its foot, and relief the shade of the panel.
 vec3 panelFront(vec3 wood, float s, float pitch, float y, float height, out float relief) {
@@ -315,6 +335,17 @@ void main() {
         }
       }
     }
+    // The wall at the audience end has a door in the same bays as the stage wall.
+    if (!side && n.z < -0.5 && a < uStageWall.z + 0.03 * uUnit) {
+      float fromMiddle = abs(floor(bay) - 0.5 * (floor(2.0 * uRoom.z / arc + 0.5) - 1.0));
+      if (abs(fromMiddle - uStageWall.y) < 0.5) {
+        vec4 door = doorLeaves(abs(cell * arc), a);
+        if (door.a > 0.0) {
+          albedo = door.rgb;
+          relief = door.a > 0.75 ? 0.9 : 1.0;
+        }
+      }
+    }
     // The gilded cornice under the ceiling.
     float cornice = uWallHeight * uUnit - a;
     if (cornice < 0.05 * uUnit) {
@@ -359,23 +390,13 @@ void main() {
         relief = 0.75 + 0.35 * (1.0 - t);
       }
     }
-    // A door of two leaves with a gilded frame, in the bay that stands out of the stage.
+    // A door in the bay that stands out of the stage.
     float fromMiddle = abs(floor(bay) - 0.5 * (floor(2.0 * uRoom.z / arc + 0.5) - 1.0));
-    float across = abs(cell * arc);
-    float doorW = uStageWall.w;
-    float doorH = uStageWall.z;
-    if (abs(fromMiddle - uStageWall.y) < 0.5 && across < doorW + 0.025 * uUnit
-        && a < doorH + 0.02 * uUnit) {
-      if (across < doorW && a < doorH) {
-        albedo = uWood * 0.5;
-        float inset = min(0.4 * doorW - abs(across - 0.5 * doorW), min(a - 0.03 * uUnit, doorH - 0.05 * uUnit - a));
-        albedo = mix(albedo, uWood * 0.85, smoothstep(0.0, 0.01 * uUnit, inset));
-        albedo = mix(albedo, uGold * 0.6, smoothstep(0.005 * uUnit, 0.0, abs(inset - 0.012 * uUnit)));
-        albedo = mix(albedo, vec3(0.03), smoothstep(0.006 * uUnit, 0.0, across));
-        relief = 0.9;
-      } else {
-        albedo = uGold * 0.8;
-        relief = 1.0;
+    if (abs(fromMiddle - uStageWall.y) < 0.5) {
+      vec4 door = doorLeaves(abs(cell * arc), a);
+      if (door.a > 0.0) {
+        albedo = door.rgb;
+        relief = door.a > 0.75 ? 0.9 : 1.0;
       }
     }
   } else if (kind == ${HALL_KIND.ledge}) {

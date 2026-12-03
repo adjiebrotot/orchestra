@@ -1542,10 +1542,12 @@ hall wins over the round hall that `scene.png` shows (design 1).
   world position. A window has a frame of plaster with a gilded edge, a cross of bars, and a cool
   light (`HALL_LIGHT.moon`). Under the lowest balcony, each wall also has real pilasters at the
   edges of its bays (`addWallPilasters()` of `scene/hall-pilaster.ts`), which share their form with
-  the pilasters of the stage wall (`PILASTER`). A wall holds an odd number of bays (`HALL.bay`), so
-  that its middle bay stands at its middle. A window stands in every second bay, and a faint cool
-  shaft (`SHAFTS` of `scene/hall-shafts.ts`) falls from every fourth window of a side wall and from
-  the windows of the wall at the audience end. The windows give the warm hall a cold counterpart.
+  the pilasters of the stage wall (`PILASTER`). The wall at the audience end has a door of two
+  leaves in the same bays as the stage wall (`doorLeaves()`). A wall holds an odd number of bays
+  (`HALL.bay`), so that its middle bay stands at its middle. A window stands in every second bay,
+  and a faint cool shaft (`SHAFTS` of `scene/hall-shafts.ts`) falls from every fourth window of a
+  side wall and from the windows of the wall at the audience end. The windows give the warm hall a
+  cold counterpart.
 - **Stage wall.** The wall behind the stage has a panelled part under the organ (`STAGE_WALL` of
   `scene/hall-stage-wall.ts`), the backdrop of nearly each shot. The shader draws a dado, light
   boards with a framed panel in each bay, a gilded frieze with dentils, and a door of two leaves one
