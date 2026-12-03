@@ -129,7 +129,7 @@ void main() {
  *
  * @param lamps The lamps.
  * @param room The plan of the room on the floor, for the view of a lamp: the x and z of its
- *   middle, and its half width and half length ({@link HallRoom}).
+ *   middle, and its half width and half length ({@link RoomPlan}).
  * @param color The light of the middle of a glow, in linear values.
  * @param uSee The uniform of the opacities of the bays.
  * @param bayOf Gives the bay of a point on the floor: its x and its z.
@@ -180,7 +180,7 @@ export function createGlows(
  * Creates the material of the lamps: the baked colors, with the opacity of the bay.
  *
  * @param room The plan of the room on the floor, for the view of a lamp: the x and z of its
- *   middle, and its half width and half length ({@link HallRoom}).
+ *   middle, and its half width and half length ({@link RoomPlan}).
  * @param uSee The uniform of the opacities of the bays.
  * @returns The material. It takes no light.
  */
