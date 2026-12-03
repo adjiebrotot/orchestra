@@ -102,6 +102,7 @@ uniform vec3 uGlow;
 uniform float uTop;
 uniform vec3 uRows;
 uniform vec2 uOrgan;
+uniform vec2 uPipe;
 uniform vec2 uWindow;
 uniform vec3 uMoon;
 uniform vec2 uSpans[3];
@@ -256,6 +257,19 @@ void main() {
     } else {
       albedo = uGold * 0.35;
     }
+  } else if (kind == ${HALL_KIND.pipe}) {
+    // An organ pipe: a gilded cylinder with a dark mouth near its foot and a dark open top.
+    float c = fract((p.x + uPipe.y) / uPipe.x);
+    float round = sin(c * 3.14159);
+    float gap = smoothstep(0.0, 0.14, c) * smoothstep(1.0, 0.86, c);
+    float mouth = smoothstep(0.14, 0.15, vLocal) * smoothstep(0.24, 0.23, vLocal);
+    float lip = smoothstep(0.23, 0.24, vLocal) * smoothstep(0.27, 0.26, vLocal);
+    float cap = smoothstep(0.965, 0.975, vLocal);
+    albedo = uGold * (0.35 + 0.75 * round) * (0.15 + 0.85 * gap);
+    albedo = albedo * (1.0 - 0.8 * mouth - 0.6 * cap) + uGold * 0.5 * lip;
+  } else if (kind == ${HALL_KIND.organCase}) {
+    albedo = vColor;
+    poolScale = 0.0;
   } else if (kind == ${HALL_KIND.rail}) {
     albedo = uGold * 0.8;
   } else if (kind == ${HALL_KIND.column}) {

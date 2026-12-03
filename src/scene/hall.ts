@@ -21,7 +21,7 @@ import type { HallLamp } from './hall-lamps.ts';
 import { TriangleList } from './hall-mesh.ts';
 import type { HallMesh } from './hall-mesh.ts';
 import { addBalconies, balconyStations } from './hall-balcony.ts';
-import { ORGAN } from './hall-organ.ts';
+import { ORGAN, addOrgan, organPipes } from './hall-organ.ts';
 import { addWalls, oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 import { SEAT_PITCH, addChoirTerrace, addStalls } from './hall-seats.ts';
@@ -233,6 +233,7 @@ export function buildHall(stageSide: number): HallData {
   };
   addWalls(shell, room, palette);
   addBalconies(shell, room, palette);
+  addOrgan(shell, room, palette);
   addStalls(shell, room, palette);
   addChoirTerrace(shell, room, palette);
 
@@ -349,6 +350,7 @@ function shellMaterial(
       uBay: { value: new Vector2(...room.bayWidth) },
       uUnit: { value: unit },
       uSeat: { value: SEAT_PITCH },
+      uPipe: { value: new Vector2(organPipes(unit).width, ORGAN.halfWidth * unit) },
       uFloorY: { value: floorY },
       uWallHeight: { value: HALL.wallHeight },
       uGlow: { value: new Vector3(light.glow, light.glowReach, light.ambient) },

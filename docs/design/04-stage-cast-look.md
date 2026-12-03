@@ -1556,6 +1556,11 @@ hall wins over the round hall that `scene.png` shows (design 1).
   and a slender gilded column under the front at the middle of each bay (`BALCONY`). The columns of
   the upper tier stand on the lower balcony. The seats of the floor leave a free strip for the
   columns along the side walls.
+- **Organ.** The organ stands on the wall behind the stage, over the choir terrace (`ORGAN` of
+  `scene/hall-organ.ts`): a dark case, a ledge, and gilded pipes in a tower at the middle and a
+  tower at each side, with lower flats between them (`addOrgan()`, `organPipes()`). A pipe is one
+  quad. The shader draws its round shading, its mouth, and its open top from the world position. No
+  window stands in the part of the wall behind the organ.
 - **Lamps.** Warm lamps with a soft glow disc (`HALL.glow`) stand on each rail above each column,
   and hang on the walls (`HALL.wallLamps`).
   The wall behind the stage has none in the middle (`HALL.wallLamps.backGap`), because a lamp
