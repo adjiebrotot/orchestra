@@ -1534,15 +1534,18 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
   light of a spotlight has. In the hall, a beam is faint where it leaves its slot and fills out as
   it nears the stage, as the shafts of `hall-target.webp` do. The density grows from `start` to
   `plateau` over the part `rise` of the length (`BEAM_LOOK.ceiling`, `BeamPalette.growth`). The full
-  value is low, because the beams are long and a camera behind the lamps looks along them. The hall
-  haze also has a wide core and a low noise (`core`, `noise`), so that a shaft has a smooth body and
-  soft edges. The haze cone of a hall beam is narrower than the cone of its light (`width`), because
-  the eye sees a shaft only in the stronger middle of the light. Two neighbor shafts keep a dark gap
-  between them, and the pool keeps the width of the cone of the light. The hall haze has the warm
-  color of the lamps (`BEAM_LOOK.ceiling.color`). It adds warm light to the view, so a dark red wall
-  behind a shaft keeps its hue, and a pale haze color would turn it gray. The other venues keep a
-  density that is brightest at the lamp (`BEAM_LOOK.source`). A slow noise and dust motes move in
-  each beam. In the hall, the haze fades in with the height over the stage (`BEAM_LOOK.floorFade`,
+  value is very low, so that a shaft is a whisper of light: it shows only against the dark upper
+  volume of the room. The light that one view ray gets from a shaft has a cap (`cap`), because a
+  camera behind the lamps looks along a long path of haze, and the sum of its light would lay a veil
+  over the wall behind the shaft. The hall haze also has a wide core and a low noise (`core`,
+  `noise`), so that a shaft has a smooth body and soft edges. The haze cone of a hall beam is
+  narrower than the cone of its light (`width`), because the eye sees a shaft only in the stronger
+  middle of the light. Two neighbor shafts keep a dark gap between them, and the pool keeps the
+  width of the cone of the light. The hall haze has the warm color of the lamps
+  (`BEAM_LOOK.ceiling.color`). It adds warm light to the view, so a dark red wall behind a shaft
+  keeps its hue, and a pale haze color would turn it gray. The other venues keep a density that is
+  brightest at the lamp (`BEAM_LOOK.source`). A slow noise and dust motes move in each beam. In the
+  hall, the haze fades in with the height over the stage (`BEAM_LOOK.floorFade`,
   `BeamPalette.floorFade`), so that the low part of the cones, where the beams cross over the
   players, adds no milky veil. The beams show in the air above the heads and over the dark walls. A
   camera inside a cone sees its back faces. The camera dims the beams in a close shot, because a

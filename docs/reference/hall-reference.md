@@ -161,9 +161,10 @@ makes from the facts of its sources.
   cone is 11°, as a lamp far from the stage has (source 4). A beam is faint where it leaves its
   slot, and it fills out as it nears the stage, as the soft shafts of `hall-target.webp` do. It
   looks narrower than the field angle of its lamp, so two shafts keep a dark gap between them. It
-  has the warm color of the lamps, so the dark wood behind it keeps its red brown. It is brightest
-  on its axis, and its edges are soft. It ends in a lit pool on the stage, which has the shadows of
-  the objects in it.
+  has the warm color of the lamps, so the dark wood behind it keeps its red brown. It is a whisper
+  of light: it shows against the dark upper volume of the room, and it lays no veil over a wall
+  behind it. It is brightest on its axis, and its edges are soft. It ends in a lit pool on the
+  stage, which has the shadows of the objects in it.
 
 ## 5. Sources
 

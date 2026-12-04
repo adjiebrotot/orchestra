@@ -91,7 +91,14 @@ export const BEAM_LOOK = {
      * density is a small part of the density of a short beam. A narrow haze cone (`width`) gives a
      * view ray a short path, so the value is higher than for a full cone.
      */
-    plateau: 0.18,
+    plateau: 0.05,
+    /**
+     * The most light that one view ray gets from a shaft, in linear values. A camera that looks
+     * along a shaft meets a long path of haze, and the sum of the light would lay a veil over the
+     * wall behind it. The light of a long path rises toward this value by an exponential, and the
+     * light of a short path stays as it is.
+     */
+    cap: 0.07,
     /** The part of the radius where the density starts to fall to the outline. */
     core: 0.6,
     /** The change of the density by the noise, from 0 to 1. */
@@ -330,6 +337,7 @@ const BEAM_FRAGMENT = /* glsl */ `
 uniform vec3 uColor;
 uniform float uStrength;
 uniform float uInside;
+uniform float uCap;
 uniform float uCore;
 uniform float uNoise;
 uniform float uNoiseScale;
@@ -424,6 +432,11 @@ void main() {
     sum += density(origin + dir * t) * depthFade(scene - t);
   }
   float light = uStrength * sum * span / float(SAMPLES) * surfaceFade(origin + dir * scene);
+  // A view ray along a long path of haze gets no more than the cap, so that no veil lies over a
+  // wall behind the shaft.
+  if (uCap > 0.0) {
+    light = uCap * (1.0 - exp(-light / uCap));
+  }
   gl_FragColor = vec4(uColor * light, 1.0);
   #include <colorspace_fragment>
 }
@@ -487,6 +500,8 @@ void main() {
 export interface BeamGrowth {
   /** The half angle of the haze cone, as a part of the half angle of the lamp. */
   readonly width: number;
+  /** The most light that one view ray gets from the haze, in linear values. */
+  readonly cap: number;
   /** The part of the length of the beam over which the density grows from `start` to 1. */
   readonly rise: number;
   /** The density at the lens, as a part of the full density. */
@@ -569,6 +584,7 @@ function coneUniforms(stageSide: number, color: string = BEAM_LOOK.color) {
     uSpan: { value: new Vector2(1, 10) },
     uSource: { value: 1 },
     uGrow: { value: new Vector3() },
+    uCap: { value: 0 },
   };
 }
 
@@ -971,6 +987,7 @@ function setHazeFrame(haze: Object3D, frame: BeamFrame, beam: LampBeam): void {
       grow.set(growth ? growth.rise * beam.length : 0, growth?.start ?? 0, growth?.plateau ?? 0);
     }
     setUniform(u, 'uCore', growth?.core ?? BEAM_LOOK.core);
+    setUniform(u, 'uCap', growth?.cap ?? 0);
     setUniform(u, 'uFloorFade', frame.floorFade ?? 0);
     const scale = frame.strengthScale ?? 1;
     if (child instanceof Mesh) {
