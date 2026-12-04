@@ -341,6 +341,47 @@ vec3 atticPanel(float dx, float arc, float a, inout float metal, out float relie
   return color;
 }
 
+// The gilded carving of the band of a box front: a raised panel on each side and a cartouche at
+// the middle. The cartouche has a gilded frame around a red field with a gilded rosette, a leaf at
+// its top and its foot, and a C scroll at each side. In each panel, a gilded scroll of leaves runs
+// from the cartouche: a stem that waves, with a leaf at each turn that points up and down by turns.
+// dx is the distance from the middle of the box, and y the height from the middle of the band, in
+// meters. The result is the part of the point that is gilded. field is 1 in the red field of the
+// cartouche, and panel is the distance into the raised panel, less than 0 outside it.
+float boxCarving(float dx, float y, out float field, out float panel) {
+  float hb = uBox.x;
+  float x = abs(dx);
+  float edge = 0.5 * uBay.x - uBox.y;
+  float start = 0.04 * uUnit;
+  float gilt = 0.0;
+  panel = min(min(x - start, edge - 0.012 * uUnit - x), 0.5 * hb - 0.007 * uUnit - abs(y));
+  if (panel > 0.0) {
+    float period = 0.95 * hb;
+    float sx = (x - start) / period;
+    float stem = 0.14 * hb * sin(6.28318 * sx);
+    float slope = 0.14 * 6.28318 * hb / period * cos(6.28318 * sx);
+    gilt = aa(abs(y - stem) / sqrt(1.0 + slope * slope) - 0.03 * hb);
+    float k = floor(sx * 2.0 + 0.5);
+    float turn = mod(k, 2.0) < 0.5 ? 1.0 : -1.0;
+    vec2 c = vec2((sx - 0.5 * k) * period - 0.08 * hb, y - turn * 0.17 * hb);
+    float tilt = turn * 0.7;
+    vec2 leaf = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * c;
+    gilt = max(gilt, aa(length(leaf / vec2(0.15 * hb, 0.06 * hb)) - 1.0));
+    gilt *= smoothstep(edge - 0.014 * uUnit, edge - 0.04 * uUnit, x);
+  }
+  gilt = max(gilt, aa(abs(panel) - 0.0016 * uUnit));
+  vec2 q = vec2(dx / (0.022 * uUnit), y / (0.42 * hb));
+  float r = length(q);
+  float angle = atan(q.y, q.x);
+  field = step(r, 0.78);
+  gilt = max(gilt, aa(abs(r - 0.86) - 0.09));
+  gilt = max(gilt, aa(r - (0.3 + 0.07 * cos(angle * 8.0))));
+  gilt = max(gilt, aa(length(vec2(q.x * 2.4, abs(q.y) - 1.02)) - 0.2));
+  vec2 cs = vec2(abs(q.x) - 1.2, q.y * 1.1);
+  gilt = max(gilt, aa(abs(length(cs) - 0.36) - 0.08) * step(-0.12, cs.x));
+  return gilt;
+}
+
 void main() {
   int kind = int(mod(vKind + 0.5, ${FIXED_KIND}.0));
   vec3 p = vWorld;
@@ -608,59 +649,59 @@ void main() {
       }
     }
   } else if (kind == ${HALL_KIND.boxFront}) {
-    // The carved band of the front of a box: ivory with a raised panel on each side and a gilded
-    // cartouche at the middle. The cartouche has a gilded frame around a red field with a gilded
-    // rosette, a leaf at its top and its foot, and a C scroll at each side. In each panel, a
-    // gilded scroll of leaves runs from the cartouche: a stem that waves, with a leaf at each turn
-    // that points up and down by turns. The top of the band takes more light than its foot.
-    float hb = uBox.x;
-    float y = (vLocal - 0.5) * hb;
-    float x = abs(dx);
-    float edge = 0.5 * arc - uBox.y;
-    float start = 0.04 * uUnit;
-    float gilt = 0.0;
-    albedo = uPlaster * 0.88;
-    float panel = min(min(x - start, edge - 0.012 * uUnit - x), 0.5 * hb - 0.007 * uUnit - abs(y));
-    if (panel > 0.0) {
-      albedo = uPlaster * 0.97;
-      float period = 0.95 * hb;
-      float sx = (x - start) / period;
-      float stem = 0.14 * hb * sin(6.28318 * sx);
-      float slope = 0.14 * 6.28318 * hb / period * cos(6.28318 * sx);
-      gilt = aa(abs(y - stem) / sqrt(1.0 + slope * slope) - 0.03 * hb);
-      float k = floor(sx * 2.0 + 0.5);
-      float turn = mod(k, 2.0) < 0.5 ? 1.0 : -1.0;
-      vec2 c = vec2((sx - 0.5 * k) * period - 0.08 * hb, y - turn * 0.17 * hb);
-      float tilt = turn * 0.7;
-      vec2 leaf = mat2(cos(tilt), -sin(tilt), sin(tilt), cos(tilt)) * c;
-      gilt = max(gilt, aa(length(leaf / vec2(0.15 * hb, 0.06 * hb)) - 1.0));
-      gilt *= smoothstep(edge - 0.014 * uUnit, edge - 0.04 * uUnit, x);
+    // The carved band of the front of a box (boxCarving()). The carving stands out of the ivory:
+    // the light comes from above and a little from the side, so each gilded part has a bright top
+    // edge, a darker foot, and a thin shadow line on the ivory under it. The red field of the
+    // cartouche lies deeper, so its top edge is in the shade of the frame. The top of the band
+    // takes more light than its foot.
+    float y = (vLocal - 0.5) * uBox.x;
+    float o = 0.0022 * uUnit;
+    float field;
+    float panel;
+    float fieldAbove;
+    float panelAbove;
+    float fieldBelow;
+    float panelBelow;
+    float gilt = boxCarving(dx, y, field, panel);
+    float above = boxCarving(dx - 0.4 * o, y + o, fieldAbove, panelAbove);
+    float below = boxCarving(dx + 0.4 * o, y - o, fieldBelow, panelBelow);
+    albedo = uPlaster * (panel > 0.0 ? 0.97 : 0.88);
+    albedo *= 1.0 - 0.3 * step(0.0, panelAbove) * step(panel, 0.0);
+    if (field > 0.5) {
+      albedo = uFabric * 0.9 * (1.0 - 0.45 * (1.0 - fieldAbove));
     }
-    gilt = max(gilt, aa(abs(panel) - 0.0016 * uUnit));
-    vec2 q = vec2(dx / (0.022 * uUnit), y / (0.42 * hb));
-    float r = length(q);
-    float angle = atan(q.y, q.x);
-    if (r < 0.78) {
-      albedo = uFabric * 0.9;
-    }
-    gilt = max(gilt, aa(abs(r - 0.86) - 0.09));
-    gilt = max(gilt, aa(r - (0.3 + 0.07 * cos(angle * 8.0))));
-    gilt = max(gilt, aa(length(vec2(q.x * 2.4, abs(q.y) - 1.02)) - 0.2));
-    vec2 cs = vec2(abs(q.x) - 1.2, q.y * 1.1);
-    gilt = max(gilt, aa(abs(length(cs) - 0.36) - 0.08) * step(-0.12, cs.x));
+    albedo *= 1.0 - 0.6 * above * (1.0 - gilt);
     albedo = gild(albedo, uGold, gilt, metal);
-    relief = 0.88 + 0.2 * vLocal;
+    relief = (0.88 + 0.2 * vLocal) * (1.0 + gilt * (0.35 * (1.0 - above) - 0.3 * (1.0 - below)));
   } else if (kind == ${HALL_KIND.curtain}) {
-    // The inside of a box: dark red damask with a fine lattice, in the warm light of the lamps of
-    // the box, which fades toward the floor and toward the sides. The lattice fades out where it is
-    // smaller than a pixel.
+    // The inside of a box. The back wall has a dado of dark wood with a gilded bead, and over it a
+    // field of dark red damask in a frame of dark wood with a gilded bead. A small lamp of brass and
+    // glass stands at the middle of the field, with a soft warm halo on the damask around it. The
+    // partitions are damask in the shade. The lattice of the damask fades out where it is smaller
+    // than a pixel. The local height runs from the floor of the box to its ceiling.
     float h = dot(p.xz, vec2(-n.z, n.x));
     vec2 q = vec2(h, a) / (0.018 * uUnit);
     float lattice = max(aa(abs(fract(q.x + q.y) - 0.5) - 0.05), aa(abs(fract(q.x - q.y) - 0.5) - 0.05));
     lattice *= smoothstep(0.35, 0.1, length(fwidth(q)));
-    albedo = uFabric * (0.5 + 0.18 * lattice);
-    float across = clamp(abs(dx) / (0.5 * arc), 0.0, 1.0);
-    glowAdd = vec3(0.12, 0.04, 0.012) * smoothstep(0.0, 0.7, vLocal) * (1.0 - 0.6 * across);
+    albedo = uFabric * (0.42 + 0.16 * lattice);
+    if (abs(n.x) > 0.7) {
+      float stile = 0.5 * arc - abs(dx) - 0.028 * uUnit;
+      float dado = 0.3;
+      bool field = stile > 0.0 && vLocal > dado + 0.04 && vLocal < 0.9;
+      if (!field) {
+        float raised = step(0.012 * uUnit, 0.5 * arc - abs(dx)) * step(0.06, vLocal) * step(vLocal, dado - 0.05);
+        albedo = uShell * (0.4 + 0.15 * raised);
+      }
+      float bead = max(aa(abs(vLocal - dado) - 0.005), aa(abs(stile) - 0.0018 * uUnit) * step(dado, vLocal) * step(vLocal, 0.9));
+      albedo = gild(albedo, uGold * 0.8, bead, metal);
+      vec2 l = vec2(dx, (vLocal - 0.62) * 0.2 * uUnit);
+      float r = length(l);
+      albedo = gild(albedo, uGold, aa(r - 0.01 * uUnit), metal);
+      glowAdd = vec3(0.2, 0.06, 0.02) * exp(-r * r / (0.0016 * uUnit * uUnit)) * (field ? 1.0 : 0.5);
+      glowAdd += vec3(2.4, 1.5, 0.75) * aa(r - 0.0055 * uUnit);
+    } else {
+      glowAdd = vec3(0.05, 0.018, 0.006) * smoothstep(0.1, 0.8, vLocal);
+    }
     ao = 1.0 - uAo.x * smoothstep(0.3, 0.0, vLocal);
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.velvet}) {

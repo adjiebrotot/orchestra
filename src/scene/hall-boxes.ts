@@ -42,17 +42,18 @@ const FRONT_FOOT = -0.026;
  * The boxes near the stage (design 4.5, hall), as the boxes beside the stage of
  * `docs/reference/hall-target.webp`: on each side wall, the bays next to the slat walls hold
  * separate boxes on three levels. Each box has a front that swells as a bowl, of ivory with a
- * carved band and a gilded cartouche, a gilded cap with a red cushion on its rail, and a lamp on
+ * carved band and a gilded cartouche, a cap of wood with a red cushion on its rail, and a lamp on
  * the pilaster at its side. An ivory pilaster stands between two boxes, and a lintel with a
  * gilded keystone spans the opening of each box. A red drape hangs at each side of the opening,
- * tied back to the pilaster, and the inside of the box is dark red. The values are parts of the
- * hall unit, or meters where the name says so.
+ * tied back to the pilaster. The inside of the box has a dark ceiling and a back wall with a dado,
+ * a panel of red damask, and a small lamp. The values are parts of the hall unit, or meters where
+ * the name says so.
  */
 export const BOXES = {
   /** How far the curved front stands out of the faces of the dies at its middle. */
   bulge: 0.04,
-  /** The number of flat parts of the curve of a front. */
-  steps: 12,
+  /** The number of flat parts of the curve of a front, so that the curve reads smooth. */
+  steps: 28,
   /** The thickness of a partition. */
   partition: 0.012,
   /** The height of the floor of the lowest level above the stage top, and its depth from the wall. */
@@ -60,21 +61,24 @@ export const BOXES = {
   /** The height of the front of a box, from its foot to its rail. */
   front: 0.08,
   /**
-   * The bands of the front from its foot up: a gilded bead, a soffit in two bands that swells out
-   * to the carved band (`boxFront`), an ivory cyma, and a gilded rail. The bands under the carved
-   * band stand in, so that the front swells as a bowl.
+   * The bands of the front from its foot up: an ivory fillet, a thin gilded bead, a soffit in two
+   * bands that swells out to the carved band (`boxFront`), an ivory cyma, a thin gilded bead, and
+   * a rail of polished wood. The bands under the carved band stand in, so that the front swells as
+   * a bowl. The gold stays in thin beads and in the carving, and never makes a broad band.
    */
   profile: [
-    { top: 0.08, out: [FRONT_FOOT, -0.021], color: 'gold', kind: HALL_KIND.gilt },
+    { top: 0.05, out: [FRONT_FOOT, -0.023], color: 'plaster', kind: HALL_KIND.ornament },
+    { top: 0.08, out: [-0.023, -0.021], color: 'gold', kind: HALL_KIND.ornament },
     { top: 0.17, out: [-0.021, -0.01], color: 'plaster', kind: HALL_KIND.ornament },
     { top: 0.26, out: [-0.01, 0], color: 'plaster', kind: HALL_KIND.ornament },
     { top: 0.84, out: [0, 0], color: 'plaster', kind: HALL_KIND.boxFront },
-    { top: 0.91, out: [0, 0.005], color: 'plaster', kind: HALL_KIND.ornament },
-    { top: 1, out: [0.005, 0.005], color: 'gold', kind: HALL_KIND.rail },
+    { top: 0.9, out: [0, 0.005], color: 'plaster', kind: HALL_KIND.ornament },
+    { top: 0.93, out: [0.006, 0.006], color: 'gold', kind: HALL_KIND.ornament },
+    { top: 1, out: [0.005, 0.005], color: 'wood', kind: HALL_KIND.ornament },
   ] satisfies readonly FrontBand[],
   /**
-   * The gilded cap on the rail and the red cushion on the cap: the height, how far each stands
-   * out of the curve, and the width of its top toward the box.
+   * The cap of polished wood on the rail and the red cushion on the cap: the height, how far each
+   * stands out of the curve, and the width of its top toward the box.
    */
   cap: { height: 0.01, out: 0.008, width: 0.02 },
   cushion: { height: 0.008, out: 0.003, width: 0.016 },
@@ -82,13 +86,13 @@ export const BOXES = {
   inset: 0.004,
   /**
    * The blocks of a pilaster between two boxes, from the foot of the front up: a pedestal as high
-   * as the front (a gilded plinth and an ivory die), a gilded cap level with the cap of the rail, a
+   * as the front (a gilded plinth and an ivory die), a cap of wood level with the cap of the rail, a
    * gilded base, the fluted shaft, a gilded neck ring, the gilded capital, and its abacus.
    */
   pilaster: [
     { height: 0.008, half: 0.017, out: 0.015, color: 'gold', kind: HALL_KIND.ornament },
     { height: 0.072, ...DIE, color: 'plaster', kind: HALL_KIND.ornament },
-    { height: 0.01, half: 0.018, out: 0.017, color: 'gold', kind: HALL_KIND.ornament },
+    { height: 0.01, half: 0.018, out: 0.017, color: 'wood', kind: HALL_KIND.ornament },
     { height: 0.006, half: 0.015, out: 0.015, color: 'gold', kind: HALL_KIND.ornament },
     { height: 0, ...SHAFT, color: 'plaster', kind: HALL_KIND.column },
     { height: 0.004, half: 0.013, out: 0.013, color: 'gold', kind: HALL_KIND.ornament },
@@ -120,7 +124,7 @@ export const BOXES = {
    */
   drape: {
     /** The width of a drape at the lintel, at the tie, and at the rail, as parts of a bay. */
-    width: [0.26, 0.05, 0.1],
+    width: [0.13, 0.045, 0.09],
     /** The height of the tie above the rail, as a part of the height from the rail to the lintel. */
     tie: 0.42,
     /** How far the drapes hang behind the back of the pilasters, and the depth of a fold. */
@@ -243,7 +247,7 @@ interface BoxContext {
 
 /**
  * Adds the curved front of one box between the dies of its two pilasters: the bands of
- * {@link BOXES}.profile on the curve of the plan, the gilded cap and the red cushion on the rail,
+ * {@link BOXES}.profile on the curve of the plan, the cap of wood and the red cushion on the rail,
  * and the floor and the underside of the part that bulges. The lowest level also gets a skirt of
  * wood down to the floor of the hall.
  *
@@ -320,10 +324,10 @@ function addFront(context: BoxContext, s: readonly [number, number]): void {
     foot = part.top;
     out = part.out[1];
   }
-  // The gilded cap and the red cushion on the rail.
+  // The cap of wood and the red cushion on the rail.
   let y = level.foot + height;
   for (const [part, color, kind] of [
-    [BOXES.cap, palette.gold, HALL_KIND.rail],
+    [BOXES.cap, palette.caseWood, HALL_KIND.ornament],
     [BOXES.cushion, palette.fabric, HALL_KIND.velvet],
   ] as const) {
     const top = y + part.height * unit;
@@ -574,6 +578,20 @@ export function addBoxes(
           palette.fabric,
           inside,
           inward,
+        );
+        // The dark ceiling of the box, a little under the top of the level.
+        const ceiling = level.top - 0.001 * unit;
+        addFacing(
+          shell,
+          [
+            place(s0 + half, 0, ceiling),
+            place(s0 + run.bay - half, 0, ceiling),
+            place(s0 + run.bay - half, d0 - inset, ceiling),
+            place(s0 + half, d0 - inset, ceiling),
+          ],
+          palette.dark,
+          HALL_KIND.underside + FIXED_KIND,
+          [0, -1, 0],
         );
       }
       // The canopy over a level with no balcony above it: a slab with a cornice at its front.
