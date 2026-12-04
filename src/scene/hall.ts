@@ -178,6 +178,19 @@ export const HALL_WOOD = {
 } as const;
 
 /**
+ * The finish of the hall floor in the post effects (design 4.5, hall). The polished boards of the
+ * target image of the hall (`docs/reference/hall-target.webp`) reflect the players and the lights,
+ * and each foot and each chair leg has a soft dark contact shadow. Both are factors on the values of
+ * the surface pass (`FLOOR_GLOSS`, `CONTACT_SHADE` of `scene/surface.ts`), for the hall only.
+ */
+export const HALL_FINISH = {
+  /** The factor of the floor gloss of the hall. The other venues take 1 or 0. */
+  floorGloss: 2.8,
+  /** The factor of the strength and of the reach of the contact shade of the hall. */
+  contactShade: 1.35,
+} as const;
+
+/**
  * The light of the hall shell, in the fragment shader: the light everywhere, the light from the
  * stage at the stage, the distance at which it halves (in hall units), and the light at the top of
  * the walls as a part of the light at the floor.

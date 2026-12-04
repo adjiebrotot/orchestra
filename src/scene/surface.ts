@@ -17,6 +17,8 @@ export const CONTACT_SHADE = {
    * flat faces of a low-poly body free of shade.
    */
   bias: 0.12,
+  /** The largest strength after the factor of a venue: a closed point keeps a part of its light. */
+  limit: 0.95,
 } as const;
 
 /**
@@ -69,11 +71,14 @@ export function surfaceUniforms() {
  * @param material The surface pass.
  * @param camera The camera of the frame. Its world matrix is current.
  * @param floorGloss The factor of the floor gloss of the venue (`floorGloss` of `VenueLook`).
+ * @param contactShade The factor of the contact shade of the venue (`contactShade` of
+ *   `VenueLook`): it scales the reach and the strength, and the strength stays below 1.
  */
 export function setSurfaceCamera(
   material: ShaderMaterial,
   camera: PerspectiveCamera,
   floorGloss: number,
+  contactShade = 1,
 ): void {
   const uniforms = material.uniforms;
   const projection = uniforms['uProjection']?.value;
@@ -93,7 +98,12 @@ export function setSurfaceCamera(
   }
   const contact = uniforms['uContact']?.value;
   if (contact instanceof Vector4) {
-    contact.set(CONTACT_SHADE.radius, CONTACT_SHADE.strength, CONTACT_SHADE.bias, 0);
+    contact.set(
+      CONTACT_SHADE.radius * contactShade,
+      Math.min(CONTACT_SHADE.strength * contactShade, CONTACT_SHADE.limit),
+      CONTACT_SHADE.bias,
+      0,
+    );
   }
   const gloss = uniforms['uGloss']?.value;
   if (gloss instanceof Vector4) {

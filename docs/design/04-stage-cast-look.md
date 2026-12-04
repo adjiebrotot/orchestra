@@ -2325,7 +2325,10 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   scene by it, before the haze, as the ambient occlusion of a film render. A sample counts only
   above a small angle over the face (`bias`), so the flat faces of a low-poly body stay clean.
   Each pixel turns its samples by a 4 × 4 pattern, and a blur of 4 × 4 pixels removes the
-  pattern. The hall gets no shade, because the depth pass has no hall. The high tier reads the depth many times for each pixel at
+  pattern. The hall gets no shade, because the depth pass has no hall. The hall takes a stronger and
+  wider shade (`HALL_FINISH.contactShade`, `VenueLook.contactShade`), so that each foot and each
+  chair leg has a soft dark contact shadow in the default view. The strength stays below
+  `CONTACT_SHADE.limit`. The high tier reads the depth many times for each pixel at
   half size (`TIER_SETTINGS.high.contactSamples`). Without the shade, the medium tier of a phone
   looked flat, so it has a cheap shade: a quarter size and fewer samples (`surfaceLevel`,
   `contactSamples`). It reads the depth about 15% as often as the high tier. The
@@ -2344,7 +2347,10 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   the screen and the pass keeps no history, so a still camera shows a still reflection, and a
   seek or a cut needs no reset. The Fresnel term of the lacquer makes the reflection stronger at
   a flat angle. It fades along the ray and at the frame edges. The physical reflection of the
-  lacquer did not show on the dark players, so a factor makes it visible. A planar reflection
+  lacquer did not show on the dark players, so a factor makes it visible. The hall takes a larger
+  factor (`HALL_FINISH.floorGloss`, `VenueLook.floorGloss`) and a stronger clear layer on its boards
+  (`STAGE_FINISH.clearcoat`), so that the polished floor of `hall-target.webp` shows a soft reflection of
+  the players, the stands, and the light. A planar reflection
   renders the scene again, which costs too much time on the main thread and the GPU (9.7). Only
   the high tier has it (2.6).
 - **Streaks.** The app has no anamorphic streaks. Only the hall lamps pass the bloom threshold,

@@ -1608,6 +1608,7 @@ export class StageScene {
           shadowTint: view.look.shadowTint,
           grain: view.look.grain,
           floorGloss: view.look.floorGloss,
+          contactShade: view.look.contactShade,
         });
       } else {
         this.#scissorCanvas(postView.rect);

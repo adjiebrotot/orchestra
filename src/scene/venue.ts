@@ -11,7 +11,7 @@ import { BACK_ROW_LIGHT, FILL, KEY_LIGHT, RIM_LIGHT, SIDE_LIGHT } from './lights
 import type { StageLightPalette } from './lights.ts';
 import { LAMP_POOL } from './light-pool.ts';
 import { CLEAR_COLOR, POST_LOOK, ROOM_HAZE } from './post.ts';
-import { HALL_WOOD } from './hall.ts';
+import { HALL_FINISH, HALL_WOOD } from './hall.ts';
 import { STAGE_BAKE } from './stage-bake.ts';
 
 /** The identifiers of the venues around the stage (design 4.5). */
@@ -85,6 +85,11 @@ export interface VenueLook {
    * takes 0, because dry wood shows no reflection.
    */
   readonly floorGloss: number;
+  /**
+   * The factor of the contact shade of the post effects (design 4.5): 1 for most venues. The hall
+   * takes more, because its feet and its chairs need a visible soft shade on the polished boards.
+   */
+  readonly contactShade: number;
   /**
    * The soft backdrop of Free mode (design 4.5, post effects), or `null` for a venue that is
    * sharp at each distance.
@@ -277,7 +282,10 @@ const ISLAND_LOOK = {
  * The values of a venue that an open place in daylight changes (design 4.5): the bloom, the far
  * plane, the vignette, and the floor gloss.
  */
-type DaylightValues = Pick<VenueLook, 'bloomThreshold' | 'far' | 'vignette' | 'floorGloss'>;
+type DaylightValues = Pick<
+  VenueLook,
+  'bloomThreshold' | 'far' | 'vignette' | 'floorGloss' | 'contactShade'
+>;
 
 /**
  * The bloom, the far plane, the vignette, and the floor gloss of the sunny island in daylight
@@ -299,6 +307,8 @@ const ISLAND_DAYLIGHT = {
    * the boards, and the deck looked wet.
    */
   floorGloss: 0,
+  /** The factor of the contact shade: the default. */
+  contactShade: 1,
 } as const satisfies DaylightValues;
 
 /**
@@ -316,7 +326,13 @@ const TOWN_FAR = 220;
  * @returns The values.
  */
 function nightValues(far = 0): DaylightValues {
-  return { bloomThreshold: POST_LOOK.bloomThreshold, far, vignette: 1, floorGloss: 1 };
+  return {
+    bloomThreshold: POST_LOOK.bloomThreshold,
+    far,
+    vignette: 1,
+    floorGloss: 1,
+    contactShade: 1,
+  };
 }
 
 /**
@@ -381,6 +397,8 @@ export function venueLookOf(scene: SceneId): VenueLook {
       environment: ENVIRONMENT,
       view: VENUE_VIEW,
       ...nightValues(),
+      floorGloss: HALL_FINISH.floorGloss,
+      contactShade: HALL_FINISH.contactShade,
       backdrop: null,
       bloomStrength: POST_LOOK.bloomStrength,
       bloomDiffusion: POST_LOOK.diffusion,

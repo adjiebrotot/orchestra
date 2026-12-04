@@ -237,6 +237,11 @@ interface PostFrame {
    * with a stage of wood with no finish takes 0, so that its floor shows no reflection.
    */
   readonly floorGloss?: number;
+  /**
+   * The factor of the strength and of the reach of the contact shade (`CONTACT_SHADE` of
+   * `scene/surface.ts`), or 1 by default.
+   */
+  readonly contactShade?: number;
 }
 
 /**
@@ -703,7 +708,13 @@ export class PostPipeline {
 
     const depth = frame.depth;
     const surface = depth
-      ? this.#renderSurface(targets, camera, depth.texture, frame.floorGloss ?? 1)
+      ? this.#renderSurface(
+          targets,
+          camera,
+          depth.texture,
+          frame.floorGloss ?? 1,
+          frame.contactShade ?? 1,
+        )
       : null;
     setUniform(
       this.#bloomPrefilter.uniforms,
@@ -928,6 +939,7 @@ export class PostPipeline {
    * @param camera The camera of the frame.
    * @param depth The depth of the scene at full size.
    * @param floorGloss The factor of the floor gloss of the venue.
+   * @param contactShade The factor of the contact shade of the venue.
    * @returns The target of the blurred surface pass, or `null` when the tier has none.
    */
   #renderSurface(
@@ -935,6 +947,7 @@ export class PostPipeline {
     camera: PerspectiveCamera,
     depth: Texture,
     floorGloss: number,
+    contactShade: number,
   ): WebGLRenderTarget | null {
     const { surface, surfaceRows, surfaceBlur } = targets;
     if (!surface || !surfaceBlur) {
@@ -948,7 +961,7 @@ export class PostPipeline {
       texel.set(1 / this.#width, 1 / this.#height);
     }
     setClamp(pass, 'uClamp', targets.scene);
-    setSurfaceCamera(pass, camera, floorGloss);
+    setSurfaceCamera(pass, camera, floorGloss, contactShade);
     this.#pass(pass, surface);
     if (surfaceRows) {
       const rows = this.#surfaceRows;

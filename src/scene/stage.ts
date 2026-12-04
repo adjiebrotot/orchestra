@@ -51,9 +51,9 @@ export const STAGE_FINISH = {
    * light on the floor in front of the podium. With 0.6, the podium top was almost white in the
    * default view, and 0.3 still paled the lit floor.
    */
-  clearcoat: 0.18,
+  clearcoat: 0.3,
   /** The roughness of the lacquer layer: a soft glare of the key light. */
-  clearcoatRoughness: 0.35,
+  clearcoatRoughness: 0.25,
 } as const;
 
 /**
