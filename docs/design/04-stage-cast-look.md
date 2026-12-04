@@ -1614,6 +1614,23 @@ hall wins over the round hall that `scene.png` shows (design 1).
   shade. The room has almost no ambient light (`HALL_LIGHT.ambient`), so no surface is gray. The
   stage keeps the amber of its wood, so the stage and the players stay the warmest part of each
   frame, with the walls as a warm backdrop.
+- **Order.** One Corinthian order of pilasters runs around the room on the upper level (`ORDER`,
+  `addOrder()` of `scene/hall-order.ts`). The balconies and the boxes fill the lower levels, as a
+  superposed order puts the lightest order on the top story. A pilaster stands at each edge of a
+  bay of the side walls, of the wall at the audience end, and of the slat walls, with its foot on
+  the floor of the upper balcony. It has a low pedestal behind the seats, a gilded base, a shaft
+  with seven flutes, and a gilded capital with two rows of acanthus leaves, two volutes, and a
+  flower (kind `capital`). The full entablature runs over the pilasters at one height
+  (`ORDER.top`), around the room and over the organ. It has an architrave of two fascias and a
+  gilded taenia, a frieze with a gilded scroll and a wreath at the middle of each bay (kind
+  `frieze`), and a cornice. The cornice has a gilded bed moulding, dentils (kind `dentil`), the
+  modillions on the grid of the bays (`ORDER.modillion`), a corona, and a gilded cyma. Each band
+  of the cornice stands out more than the band under it, so its foot shows as a dark line from
+  below. A run reaches past its corner by the reach of the cornice, so two runs meet with no gap.
+  Each slat wall has a belt at the base line, and its pilasters stand on it (`ORDER.belt`). The
+  arch of a tall window ends under the capitals (`HALL.window`). A quad gives the place across
+  its face to the shader (`vAcross`), so the flutes and the leaves fit each face. The faces are
+  fixed, so they never hide a player.
 - **Corner shade** (`HALL_AO`). The shell shader darkens the corners softly, as the ambient
   occlusion of a film render: where a wall meets the floor or the stage, under a balcony slab and
   under the ceiling, at the foot of the back of a box and at its sides, and at the foot of a seat

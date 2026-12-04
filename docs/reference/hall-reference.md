@@ -56,6 +56,19 @@ makes from the facts of its sources.
 - The stalls have straight rows of seats that face the stage, with aisles. The Musikverein has red
   seats and red balcony fronts. (photos)
 
+### The classical order
+
+- An entablature lies on the capitals of the columns. It has three parts: the architrave, the
+  frieze, and the cornice. [9]
+- The architrave of a Corinthian order has two or three bands. The frieze above it can have
+  ornament. [8] [9]
+- A Corinthian capital has acanthus leaves and scrolls (volutes). The Corinthian columns of the
+  Colosseum are about 10 times as high as they are wide. [8]
+- Ornate brackets (modillions) in a row carry a deep cornice. A row of small square blocks
+  (dentils) stands under a cornice. [8] [9]
+- In a superposed order, each story of a building has a different order, with the lightest order
+  at the top. [10]
+
 ### The stage light
 
 - A spotlight has a field angle: the angle at which its light falls to 10% of the light at the
@@ -127,6 +140,14 @@ makes from the facts of its sources.
   fringe of drops, as in Vienna and Berlin (section 3).
 - The balconies have cream fronts with gilded rosettes and a red panel in each bay, on pillars with
   a cream shaft and a gilded base and capital (section 3).
+- One Corinthian order of pilasters runs around the room on the upper level, over the balconies
+  and the boxes, as the lightest order of a superposed order (section 3, "The classical order").
+  A pilaster stands at each edge of a bay, also on the slat walls, and it has a fluted shaft and a
+  gilded capital with acanthus leaves and volutes. A full entablature runs over the pilasters at
+  one height around the room and over the organ: an architrave of two bands, a frieze with a
+  gilded scroll, and a cornice with dentils and modillions. The shaft of a pilaster is about 8
+  times as high as it is wide, a little more slender than a Corinthian column, because a pilaster
+  stands flat on its wall (derived).
 - Beside the stage, each side wall has separate boxes on three levels, as in `hall-target.webp`
   (section 2). A box has a curved cream front with gilded ornament, a partition on each side, a
   red curtain behind it, and a lamp with a warm glow.
@@ -191,6 +212,9 @@ makes from the facts of its sources.
 5. Haze machine. Wikipedia. https://en.wikipedia.org/wiki/Haze_machine
 6. Tyndall effect. Wikipedia. https://en.wikipedia.org/wiki/Tyndall_effect
 7. Stage lighting. Wikipedia. https://en.wikipedia.org/wiki/Stage_lighting
+8. Corinthian order. Wikipedia. https://en.wikipedia.org/wiki/Corinthian_order
+9. Entablature. Wikipedia. https://en.wikipedia.org/wiki/Entablature
+10. Classical order. Wikipedia. https://en.wikipedia.org/wiki/Classical_order
 
 ## 6. Photos
 

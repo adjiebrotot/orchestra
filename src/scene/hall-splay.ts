@@ -1,7 +1,7 @@
 import type { Vec3 } from '../models/tuples.ts';
 import { ORGAN } from './hall-organ.ts';
 import { addFacing } from './hall-mesh.ts';
-import type { TriangleList } from './hall-mesh.ts';
+import type { TriangleList, WallFrame } from './hall-mesh.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 
@@ -26,6 +26,40 @@ export const SPLAY = {
  */
 export function splayDepth(room: HallRoom): number {
   return SPLAY.bays * room.bayWidth[0];
+}
+
+/** One slat wall on the floor plan, as a wall for the parts of the order that stand on it. */
+export interface SplayWall {
+  /** The frame of the wall: the origin at its inner end, at the edge of the organ. */
+  readonly frame: WallFrame;
+  /** The length of the wall on the floor plan, in meters. */
+  readonly length: number;
+  /** The width of one bay along the wall, in meters: a whole number of bays fills the wall. */
+  readonly bay: number;
+}
+
+/**
+ * Gives the two slat walls, the left one first. Each has a whole number of bays, near the width
+ * of a bay of the wall behind the stage, so that its pilasters keep the rhythm of the room.
+ *
+ * @param room The plan.
+ * @returns The two walls.
+ */
+export function splayWalls(room: HallRoom): readonly SplayWall[] {
+  const inner = SPLAY.inner * room.unit;
+  const depth = splayDepth(room);
+  const run = room.x1 - inner;
+  const length = Math.hypot(run, depth);
+  const bays = Math.max(1, Math.round(length / room.bayWidth[1]));
+  return [-1, 1].map((side) => ({
+    frame: {
+      origin: [side * inner, room.z0],
+      along: [(side * run) / length, depth / length],
+      inward: [(-side * depth) / length, run / length],
+    },
+    length,
+    bay: length / bays,
+  }));
 }
 
 /**

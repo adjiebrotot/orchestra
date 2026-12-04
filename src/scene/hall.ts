@@ -25,6 +25,7 @@ import { addBoxes } from './hall-boxes.ts';
 import { addCeiling, ceilingPlan } from './hall-ceiling.ts';
 import { frontCenter, stageFront } from './hall-front.ts';
 import { ORGAN, addOrgan, organPipes } from './hall-organ.ts';
+import { addOrder, orderUniforms } from './hall-order.ts';
 import { addWalls, oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 import { SEAT_PITCH, addCarpets, addStalls } from './hall-seats.ts';
@@ -93,8 +94,11 @@ export const HALL = {
     { height: 0.42, depth: 0.12 },
     { height: 0.64, depth: 0.1 },
   ],
-  /** The height of the bottom and of the top of the tall windows above the balconies. */
-  window: { bottom: 0.76, top: 1.3 },
+  /**
+   * The height of the bottom and of the top of the tall windows above the balconies. The top of
+   * the arch stays under the capitals of the order (`ORDER.top` of `scene/hall-order.ts`).
+   */
+  window: { bottom: 0.76, top: 1.12 },
   /** The height of the rail at the front of a balcony, above its floor. */
   railHeight: 0.05,
   /** The thickness of the slab of a balcony: the front of the balcony falls this far below its floor. */
@@ -375,6 +379,7 @@ export function buildHall(stageSide: number): HallData {
   addWalls(shell, room, palette);
   addStageWall(shell, room, palette);
   addWallPilasters(shell, room, palette);
+  addOrder(shell, room, palette);
   addStatues(shell, room, palette);
   addBalconies(shell, room, palette);
   addOrgan(shell, room, palette);
@@ -524,6 +529,7 @@ function shellMaterial(
     vertexColors: true,
     uniforms: {
       uSee,
+      ...orderUniforms(room),
       uRoom: { value: new Vector4(...roomPlan(room)) },
       uBay: { value: new Vector2(...room.bayWidth) },
       uUnit: { value: unit },

@@ -34,6 +34,9 @@ export const HALL_KIND = {
   slat: 19,
   boxFront: 20,
   curtain: 21,
+  frieze: 22,
+  dentil: 23,
+  capital: 24,
 } as const;
 
 /**
@@ -115,11 +118,15 @@ varying vec3 vWorld;
 varying vec3 vNormal;
 varying float vKind;
 varying float vLocal;
+varying float vAcross;
 void main() {
   vColor = color;
   vKind = kind;
   vLocal = local;
   vNormal = normal;
+  // The place across a vertical quad, from -1 at one edge to 1 at the other: the sign at each
+  // corner, from the middle of the quad (its anchor), interpolates to a straight ramp.
+  vAcross = sign(dot(position.xz - anchor, vec2(-normal.z, normal.x)));
   ${SEE_VERTEX_BODY}
   if (mod(kind, ${FIXED_KIND}.0) < ${HALL_KIND.ceiling}.0 - 0.5) {
     vSee *= outsideFade(anchor, -2.0, 0.0);
@@ -171,16 +178,32 @@ uniform vec3 uPoolColor;
 uniform vec3 uAo;
 uniform vec3 uMat;
 uniform vec4 uWoodTone;
+uniform vec4 uOrder;
+uniform vec2 uFrieze;
+uniform vec4 uSplay;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
 varying float vKind;
 varying float vLocal;
+varying float vAcross;
 
 ${HASH_GLSL}
 float sdBox(vec2 p, vec2 b) {
   vec2 d = abs(p) - b;
   return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
+}
+
+// The part of a pixel inside a shape, from the distance d to its edge (negative inside), with a
+// soft edge of one pixel, so that a small carved form stays sharp in a close view.
+float aa(float d) {
+  return clamp(0.5 - d / max(fwidth(d), 1e-5), 0.0, 1.0);
+}
+
+// The place along a slat wall from its inner end at the organ. The two walls mirror each other.
+float splayAlong(vec3 p) {
+  vec2 run = vec2(uRoom.x + uRoom.z - uSplay.x, uSplay.z);
+  return dot(vec2(abs(p.x - uRoom.x) - uSplay.x, p.z - uSplay.y), normalize(run));
 }
 
 // The light of the lit stage and of the room, as a color factor of the albedo.
@@ -588,10 +611,82 @@ void main() {
     albedo = uGold * 0.8;
     metal = 1.0;
   } else if (kind == ${HALL_KIND.column}) {
-    // A fluted shaft: the flutes follow the place across the face, and the foot is in shade.
-    float across = dot(p.xz, vec2(-n.z, n.x));
-    float flute = 0.5 + 0.5 * cos(across * 70.0 / uUnit * 12.0);
+    // A fluted shaft: seven flutes across each face between two plain fillets at its edges, and
+    // the foot is in shade.
+    float t = (abs(vAcross) - 0.86) / 0.86;
+    float flute = abs(n.y) > 0.5 || t > 0.0 ? 1.0 : 0.5 + 0.5 * cos(t * 3.5 * 6.28318);
     albedo = vColor * (0.55 + 0.3 * flute) * (0.7 + 0.4 * smoothstep(0.0, 0.3, vLocal));
+    poolScale = 0.5;
+  } else if (kind == ${HALL_KIND.capital}) {
+    // A Corinthian capital of gilding: two rows of acanthus leaves with a dark rib, a volute at
+    // each top corner, and a flower at the middle of the top, on a dark ground of gold.
+    albedo = uGold * 0.3;
+    metal = 1.0;
+    if (abs(n.y) < 0.5) {
+      float u = vAcross;
+      float v = vLocal;
+      float low = (fract((u + 1.0 / 3.0) * 1.5) - 0.5) / 1.5;
+      float high = (fract(u * 1.5) - 0.5) / 1.5;
+      float lowW = 0.26 * sqrt(max(0.0, 1.0 - pow((v - 0.22) / 0.34, 2.0)));
+      float highW = 0.22 * sqrt(max(0.0, 1.0 - pow((v - 0.55) / 0.3, 2.0)));
+      float leafLow = aa(abs(low) - lowW);
+      float leafHigh = aa(abs(high) - highW) * (1.0 - leafLow);
+      float rib = aa(abs(leafLow > 0.5 ? low : high) - 0.025);
+      vec2 q = vec2(abs(u) - 0.78, v - 0.8);
+      float volute = max(aa(abs(length(q) - 0.13) - 0.04), aa(length(q) - 0.045));
+      float flower = aa(length(vec2(u, (v - 0.86) * 1.4)) - 0.11);
+      float leaf = max(leafLow, leafHigh);
+      albedo = mix(albedo, uGold * (0.8 + 0.35 * v), leaf);
+      albedo = mix(albedo, uGold * 0.45, rib * leaf * 0.7);
+      albedo = mix(albedo, uGold * 1.15, max(volute, flower));
+    }
+    poolScale = 0.5;
+  } else if (kind == ${HALL_KIND.frieze}) {
+    // The frieze of the entablature: ivory with a gilded running scroll, and a gilded wreath with
+    // a rosette at the middle of each bay. A slat wall has bays of its own.
+    float fa = along;
+    float farc = arc;
+    if (abs(n.x) > 0.2 && abs(n.z) > 0.2) {
+      fa = splayAlong(p);
+      farc = uSplay.w;
+    }
+    float h = uFrieze.y;
+    float v = clamp((a - uFrieze.x) / h, 0.0, 1.0);
+    float fdx = (fract(fa / farc) - 0.5) * farc;
+    float gilt = 0.0;
+    if (abs(fdx) < 0.62 * h) {
+      vec2 q = vec2(fdx, (v - 0.5) * h);
+      float r = length(q);
+      float angle = atan(q.y, q.x);
+      float leaves = 0.5 + 0.5 * cos(angle * 16.0);
+      float ring = aa(abs(r - 0.33 * h) - (0.035 + 0.035 * leaves) * h);
+      float rose = aa(r - (0.11 + 0.03 * cos(angle * 8.0)) * h);
+      gilt = max(ring, rose);
+    } else {
+      float period = 1.5 * h;
+      float x = fa / period;
+      float wave = sin(6.28318 * x);
+      float stem = 0.5 + 0.2 * wave;
+      float slope = 0.2 * 6.28318 * h / period * cos(6.28318 * x);
+      gilt = aa(abs(v - stem) * h / sqrt(1.0 + slope * slope) - 0.03 * h);
+      float k = floor(x * 2.0);
+      float up = mod(k, 2.0) < 0.5 ? -1.0 : 1.0;
+      vec2 c = vec2(fa - (k + 0.5) * 0.5 * period, (v - 0.5 - up * 0.06) * h);
+      gilt = max(gilt, aa(abs(length(c) - 0.15 * h) - 0.025 * h) * step(0.0, -up * c.y + 0.12 * h));
+      gilt = max(gilt, aa(length(c) - 0.05 * h));
+    }
+    albedo = gild(vColor * 0.88, uGold, gilt, metal);
+    relief = 0.85 + 0.2 * v;
+    poolScale = 0.5;
+  } else if (kind == ${HALL_KIND.dentil}) {
+    // A band of dentils: small square blocks with a dark gap between two blocks, lit on the face
+    // and shaded at the foot.
+    float tooth = 1.0;
+    if (abs(n.y) < 0.5) {
+      float s = dot(p.xz, vec2(-n.z, n.x)) / (0.016 * uUnit);
+      tooth = aa(abs(fract(s) - 0.5) - 0.3);
+    }
+    albedo = vColor * mix(0.28, 1.0, tooth) * (0.75 + 0.35 * vLocal);
     poolScale = 0.5;
   } else if (kind == ${HALL_KIND.ornament}) {
     // A moulded block of a profile: its own color, light on its top, and shade at the foot of a
