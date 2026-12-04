@@ -278,8 +278,8 @@ const ISLAND_LOOK = {
    * gives the reflections of the stage a soft, nearly white sky light.
    */
   clearColor: '#d3e0ea',
-  /** The key spotlight: the warm white sun. */
-  keyColor: '#fff0dc',
+  /** The key spotlight: the warm sun, with the tint of `SUN.light` of `scene/island-mesh.ts`. */
+  keyColor: '#ffebcc',
   /** The illuminance of the key light at its aim point, in lux. */
   keyIlluminance: 6.6,
   /** The cross lights: the cool light of the blue sky from the two sides. */
