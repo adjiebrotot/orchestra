@@ -218,8 +218,8 @@ export const TOWN_BACKDROP: BackdropLens = { start: 0.85, scale: 0.03 };
 /**
  * The look values of the Christmas town at a warm winter dusk (design 4.5), as in
  * `town-target.webp`: amber stage light and a warm gold rim from the great tree behind the
- * orchestra, a soft violet light from the sides and the sky, and a violet mist that makes the far
- * land a soft blue violet. The cold blue stays in the far land alone, as a contrast to the warm
+ * orchestra, a soft violet light from the sides and the sky, and a deep blue mist that makes the
+ * far land a soft night blue. The cold blue stays in the far land alone, as a contrast to the warm
  * square.
  */
 export const TOWN_LOOK = {
@@ -253,10 +253,11 @@ export const TOWN_LOOK = {
   /** The strength of the visible overhead beam relative to the concert hall. */
   beamScale: 0.12,
   /**
-   * The color of the violet mist, in linear values: lighter than the sky at the horizon, so that
-   * the far forest and the far hills are a soft blue violet behind the warm square.
+   * The color of the night mist, in linear values: a deep blue near the sky at the horizon, so
+   * that the far forest and the far hills are a soft night blue behind the warm square. A lighter
+   * violet mist put a milky veil over the roofs and the hills behind the square.
    */
-  hazeColor: [0.085, 0.075, 0.17] as const,
+  hazeColor: [0.035, 0.04, 0.11] as const,
   /**
    * The mist density, for each meter of distance. The far plane of the town is far
    * ({@link TOWN_FAR}), so a much larger density hid the far land in the mist.

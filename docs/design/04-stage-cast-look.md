@@ -2125,13 +2125,14 @@ stay intact.
     above.
   - **Far plane.** The camera keeps a far plane past the hills (`TOWN_FAR` of `scene/venue.ts`).
     With the far plane of the hall, the parts past it had one depth, and a far cottage showed its
-    back walls through its front. The mist of the town is a light blue violet (`TOWN_LOOK`), so
-    that the far forest and the far hills are soft behind the warm square. The haze of the post
+    back walls through its front. The mist of the town is a deep night blue (`TOWN_LOOK`), so
+    that the far forest and the far hills are soft behind the warm square. A lighter violet mist
+    put a milky veil over the roofs and the hills behind the square. The haze of the post
     effects reads the far plane for each part of the venue above the floor, so a much denser
     mist hid the mountains and put a dark band on the horizon.
   - **Light.** The venue is amber near the stage and cold only far from it, as in
-    `town-target.webp`. The key light of `TOWN_LOOK` is amber, its fill and its mist are violet,
-    and the light of the sky of the bake is a blue violet (`SKY_LIGHT`). Thus the snow is amber
+    `town-target.webp`. The key light of `TOWN_LOOK` is amber, its fill is violet, its mist is a
+    deep blue, and the light of the sky of the bake is a blue violet (`SKY_LIGHT`). Thus the snow is amber
     near the stage, violet at the cottages, and blue only on the hills, which gives the warm
     square a cold contrast. A cold blue light on all of the snow made the square look cold, and a
     strong fill of the sky made the amber light gray.
