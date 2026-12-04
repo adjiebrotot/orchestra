@@ -1808,7 +1808,9 @@ hall wins over the round hall that `scene.png` shows (design 1).
   a warm light from a hidden lamp along the foot of the wall that fades with the height
   (`HALL_WOOD.slatGlow`, `HALL_WOOD.slatReach`). A warm wash lights the wood along the whole
   wall: the light of the lit floor grazes up it, the light of the ceiling falls down it, and a
-  base keeps the middle warm (`HALL_WOOD.slatWash`, `HALL_WOOD.slatWashReach`). A wide soft band of
+  base keeps the middle warm (`HALL_WOOD.slatWash`, `HALL_WOOD.slatWashReach`). The wash is strong
+  enough that the walls of the stalls view read as glowing amber panels, as in the target image, and
+  they stay below the players in the rank of the light. A wide soft band of
   each slat catches the light in the orange of the wood, a little more on one slat than on the
   next, so that the slats read as polished wood and not as bright bars (`HALL_WOOD.slatBand`). Thus the wall glows amber, and no part of it is black. The wall
   reaches `SPLAY.bays` bays of the side wall. The balconies, the pilasters, and the lamps of the

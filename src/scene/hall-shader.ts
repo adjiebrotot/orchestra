@@ -998,12 +998,13 @@ void main() {
     float cove = exp(-a / (uWoodTone.w * uUnit));
     glowAdd = vec3(0.9, 0.36, 0.07) * uWoodTone.z * cove * (0.35 + 0.65 * groove) * tone;
     // The light of the lit floor grazes up the wall, and the light of the ceiling falls down it,
-    // so the slats read as wood in a warm light and not as a dark wall.
+    // so the slats read as wood in a warm light and not as a dark wall. A part of the wash is a
+    // deep orange, so that a stronger wash makes the wood more golden and not paler.
     float top = uWallHeight * uUnit;
     float wash = uSlatWash.x * exp(-a / (uSlatReach.x * uUnit))
       + uSlatWash.y * exp(-(top - a) / (uSlatReach.y * uUnit))
       + uSlatWash.z;
-    glowAdd += (albedo * uWarm + vec3(0.9, 0.36, 0.07) * 0.14 * (0.35 + 0.65 * groove)) * wash;
+    glowAdd += (albedo * uWarm + vec3(0.9, 0.36, 0.07) * 0.3 * (0.35 + 0.65 * groove)) * wash;
     // Each slat is polished and a little round: a wide soft band of its face catches the light, a
     // little more on one slat than on the next, in the orange of the wood. Where a slat is smaller
     // than a few pixels, the band blends to its mean.

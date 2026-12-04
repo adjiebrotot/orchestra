@@ -153,7 +153,8 @@ makes from the facts of its sources.
   a small change of tone from one slat or board to the next, as in `hall-target.webp` (section 2).
   The slats are dense and fine, of a rich orange brown that is lighter than the case, and their
   frames are of the same wood, as the slat walls of that image. A slat wall glows in a warm light that grazes up from the lit
-  floor and falls down from the ceiling, and each polished slat catches a soft band of it.
+  floor and falls down from the ceiling, and each polished slat catches a soft band of it. The
+  walls glow as amber panels, as in the target image, below the players in the rank of the light.
 - The ceiling stays in a deep warm shade, and a faint warm base light keeps its coffers readable.
   The pool of each chandelier warms the coffers around it (`HALL_LIGHT.ceiling`).
 - The coffered ceiling is gilded: real beams of ivory with gilded beads frame the coffers, and each

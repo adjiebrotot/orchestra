@@ -196,7 +196,7 @@ export const HALL_WOOD = {
    * The wash of light on a slat wall, as a factor of the color of the wood: the light that grazes up
    * from the lit floor, the light that falls down from the ceiling, and a base along the height.
    */
-  slatWash: { floor: 0.5, top: 0.3, base: 0.1 },
+  slatWash: { floor: 0.7, top: 0.42, base: 0.13 },
   /** The height over which the wash falls to 1/e: from the floor and from the ceiling, in hall units. */
   slatWashReach: [0.5, 0.25],
   /** The strength of the band of light that a polished slat catches, as a factor of the wash. */
