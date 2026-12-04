@@ -59,6 +59,14 @@ const SOLID_KINDS: ReadonlySet<number> = new Set([
 export const FIXED_KIND = 100;
 
 /**
+ * The offset that marks a face of the case of the organ: a face with the kind
+ * `HALL_KIND.x + ORGAN_KIND` has the look of its kind, is fixed as with {@link FIXED_KIND}, and
+ * takes the warm wash of the stage end (`HALL_LIGHT.endWash`), so that the carving of the case
+ * glows with its wood and does not fall into the shade of the room above.
+ */
+export const ORGAN_KIND = 200;
+
+/**
  * Tells if a face stays solid in each view and takes no part in the see-through test.
  *
  * @param kind The kind of the face, with the offset {@link FIXED_KIND} or without it.
@@ -883,9 +891,10 @@ void main() {
   }
 
   vec3 light = roomLight(p, n) + uPoolColor * lampPools(p.y, dx) * poolScale;
-  if (kind == ${HALL_KIND.stageWall} || kind == ${HALL_KIND.organCase} || kind == ${HALL_KIND.ledge}) {
+  bool organCase = vKind > ${ORGAN_KIND}.0 - 0.5;
+  if (kind == ${HALL_KIND.stageWall} || kind == ${HALL_KIND.organCase} || kind == ${HALL_KIND.ledge} || organCase) {
     // The warm wash of the lamps on the stage end: the wall behind the players and the case of the
-    // organ glow, so that they rank below the players and above the side walls.
+    // organ with its carving glow, so that they rank below the players and above the side walls.
     light += uWarm * uEndWash;
   }
   if (kind == ${HALL_KIND.ceiling}) {

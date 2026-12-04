@@ -6,7 +6,7 @@ import { addBox, addFacing, addPrism, framePoint } from './hall-mesh.ts';
 import type { TriangleList, WallFrame } from './hall-mesh.ts';
 import { addBands } from './hall-order.ts';
 import type { EntablatureBand } from './hall-order.ts';
-import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
+import { FIXED_KIND, HALL_KIND, ORGAN_KIND } from './hall-shader.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 
 /**
@@ -259,7 +259,7 @@ function addPipes(
   const center = (count - 1) / 2;
   const top = foot + section.top * unit;
   const pipeKind = HALL_KIND.pipe + FIXED_KIND;
-  const shadeKind = HALL_KIND.tracery + FIXED_KIND;
+  const shadeKind = HALL_KIND.tracery + ORGAN_KIND;
   const footHeight = ORGAN.pipe.foot * unit;
   let index = 0;
   for (const [face, pipes] of section.pipes.entries()) {
@@ -367,7 +367,7 @@ function addCase(
       [first[0], top, backZ],
     ],
     back,
-    HALL_KIND.organCase + FIXED_KIND,
+    HALL_KIND.organCase + ORGAN_KIND,
     [0, 0, 1],
   );
   const tower = section.out > 0;
@@ -388,11 +388,11 @@ function addCase(
         frame,
         { s: run, d: [-0.004 * unit, 0.004 * unit], y: [low, base] },
         palette.caseWood,
-        HALL_KIND.ornament + FIXED_KIND,
+        HALL_KIND.ornament + ORGAN_KIND,
       );
     }
-    addBands(list, frame, run, base, ORGAN.impost, unit, palette);
-    addBands(list, frame, run, top, ORGAN.cornice, unit, palette);
+    addBands(list, frame, run, base, ORGAN.impost, unit, palette, ORGAN_KIND);
+    addBands(list, frame, run, top, ORGAN.cornice, unit, palette, ORGAN_KIND);
     // A gilded shaft at the front corner of a tower, between two faces.
     if (tower && face > 0) {
       const [x, , z] = framePoint(frame, 0, 0.004 * unit, 0);
@@ -402,7 +402,7 @@ function addCase(
         [x - w, foot, z - w],
         [x + w, top, z + w],
         palette.gold,
-        HALL_KIND.ornament + FIXED_KIND,
+        HALL_KIND.ornament + ORGAN_KIND,
       );
     }
   }
@@ -421,14 +421,14 @@ function addCase(
         [[middle[0], yTop, middle[2]], at(a, yTop), at(b, yTop)],
         palette.caseWood,
         [middle[0], middle[2]],
-        HALL_KIND.ornament + FIXED_KIND,
+        HALL_KIND.ornament + ORGAN_KIND,
         [1, 1, 1],
       );
       list.add(
         [[middle[0], low, middle[2]], at(b, low), at(a, low)],
         palette.caseWood,
         [middle[0], middle[2]],
-        HALL_KIND.ornament + FIXED_KIND,
+        HALL_KIND.ornament + ORGAN_KIND,
         [0, 0, 0],
       );
     }
@@ -453,8 +453,8 @@ function addCrest(
   palette: HallPalette,
 ): void {
   const { crest } = ORGAN;
-  const gilt = HALL_KIND.gilt + FIXED_KIND;
-  const plain = HALL_KIND.ornament + FIXED_KIND;
+  const gilt = HALL_KIND.gilt + ORGAN_KIND;
+  const plain = HALL_KIND.ornament + ORGAN_KIND;
   const plinth = 0.012 * unit;
   addBox(
     list,
@@ -601,7 +601,7 @@ function addUrn(list: TriangleList, at: Vec3, unit: number, palette: HallPalette
       [x - w, y, z - w],
       [x + w, y + height * unit, z + w],
       palette.gold,
-      HALL_KIND.gilt + FIXED_KIND,
+      HALL_KIND.gilt + ORGAN_KIND,
     );
     y += height * unit;
   }
@@ -610,8 +610,10 @@ function addUrn(list: TriangleList, at: Vec3, unit: number, palette: HallPalette
 /**
  * Adds the organ (design 4.5, hall): the ledge on the wall behind the stage, the sections of the
  * case with their pipes and pipe shades, a post of wood between two sections, the crest on the
- * middle tower, and an urn on each outer tower. The faces are fixed ({@link FIXED_KIND}): the organ
- * stands on a wall high over the stage, so it never hides a player.
+ * middle tower, and an urn on each outer tower. The faces are fixed: the organ stands on a wall
+ * high over the stage, so it never hides a player. The pipes have the offset {@link FIXED_KIND},
+ * because their own wash lights them. Each other face of the case has the offset
+ * {@link ORGAN_KIND}, so that the wash of the stage end lights it.
  *
  * @param list The triangles of the shell.
  * @param room The plan.
@@ -644,7 +646,7 @@ export function addOrgan(list: TriangleList, room: HallRoom, palette: HallPalett
       [x - postHalf, base, z0],
       [x + postHalf, height, z0 + postOut],
       palette.caseWood,
-      HALL_KIND.ornament + FIXED_KIND,
+      HALL_KIND.ornament + ORGAN_KIND,
       ['-z', '-y'],
     );
     addBox(
@@ -652,7 +654,7 @@ export function addOrgan(list: TriangleList, room: HallRoom, palette: HallPalett
       [x - postHalf - 0.002 * unit, height, z0],
       [x + postHalf + 0.002 * unit, height + cornice, z0 + postOut + 0.004 * unit],
       palette.caseWood,
-      HALL_KIND.ornament + FIXED_KIND,
+      HALL_KIND.ornament + ORGAN_KIND,
       ['-z', '-y'],
     );
   }

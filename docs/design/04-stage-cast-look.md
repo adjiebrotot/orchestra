@@ -1738,8 +1738,11 @@ hall wins over the round hall that `scene.png` shows (design 1).
   its foot, so the shader draws each mouth at the same height over its foot (`uPipe` of
   `organUniforms()`): a dark slot, a bright lower lip, and a flat upper lip in the shape of a leaf.
   A warm wash from above lights the pipes (`HALL_LIGHT.organWash`): the upper part of each pipe
-  glows gold, and the feet stay darker, as in `hall-target.webp`. No window stands in the part of
-  the wall behind the organ.
+  glows gold, and the feet stay darker, as in `hall-target.webp`. Each other face of the case has
+  the kind offset `ORGAN_KIND`, so that the warm wash of the stage end (`HALL_LIGHT.endWash`)
+  lights the carving, the cornices, and the crest with the wood, and the crown of the room does
+  not fall into the shade of the room above. No window stands in the part of the wall behind the
+  organ.
 - **Slat walls.** On each side of the organ, a tall wall of vertical slats of warm wood angles
   toward the audience, from the edge of the organ case to the side wall, like a shell around the
   stage (`SPLAY` of `scene/hall-splay.ts`, `addSplay()`), as in `hall-target.webp`. The wall is one

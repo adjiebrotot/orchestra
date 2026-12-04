@@ -261,6 +261,8 @@ export function addOrderPilaster(
  * @param bands The bands, from the foot up.
  * @param unit The hall unit.
  * @param palette The colors.
+ * @param offset The offset of the kind of each band: {@link FIXED_KIND}, or `ORGAN_KIND` for the
+ *   case of the organ.
  * @returns The height of the top of the last band.
  */
 export function addBands(
@@ -271,6 +273,7 @@ export function addBands(
   bands: readonly EntablatureBand[],
   unit: number,
   palette: HallPalette,
+  offset: number = FIXED_KIND,
 ): number {
   let y = foot;
   for (const [k, band] of bands.entries()) {
@@ -289,7 +292,7 @@ export function addBands(
       frame,
       { s: run, d: [0, band.out * unit], y: [y, y + height] },
       colorOf(palette, band.color),
-      band.kind + FIXED_KIND,
+      band.kind + offset,
       skip,
     );
     y += height;
