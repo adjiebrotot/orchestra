@@ -1589,13 +1589,16 @@ The concert hall (`HALL` of `scene/hall.ts`) is the default venue (`DEFAULT_SCEN
 Vienna or Boston Symphony Hall: a tall rectangular room with straight walls. This form of a real
 hall wins over the round hall that `scene.png` shows (design 1).
 
-- **Motifs.** The hall uses only secular motifs of music and of classical architecture: lyres,
-  laurel, urns, masks, rosettes of round petals, and the names of composers. It uses no church
-  motif: no glory or sunburst, no cross, no halo or star in a ring, no saint or angel, no rose
-  window, and no Gothic tracery. A concert hall is a secular room, and one church motif is enough
-  to make the stage end with the organ and the choir read as the front of a church. The hall
-  reference gives the sources for the lyre, the laurel, and the masks
-  (`docs/reference/hall-reference.md`, "Use in the app").
+- **Motifs.** The crest over the organ is the paw mark of Pawchestra. As ornament, the hall uses
+  only secular motifs of music and of classical architecture: lyres, laurel, urns, masks,
+  rosettes of round petals, and the names of composers. It uses no church motif: no glory or
+  sunburst, no cross, no halo or star in a ring, no saint or angel, no rose window, and no Gothic
+  tracery. A concert hall is a secular room, and one church motif is enough to make the stage end
+  with the organ and the choir read as the front of a church. No emblem stands inside a wreath, a
+  ring, or a shield, and a lyre or laurel is never an emblem in a wreath, because a sign in a
+  wreath, a ring, or a shield reads as the emblem of a party or of a state. The hall reference
+  gives the sources for the lyre, the laurel, and the masks (`docs/reference/hall-reference.md`,
+  "Use in the app").
 - **Room.** `hallRoom()` gives the plan in meters from the hall unit (`hallUnit()`). The room is
   `HALL.length` long, `2 * HALL.halfWidth` wide, and `HALL.wallHeight` high. The stage stands at the
   wall at -z, and the audience side is at +z, toward the default camera. The wall behind the stage

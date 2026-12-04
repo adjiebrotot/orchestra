@@ -189,7 +189,9 @@ makes from the facts of its sources.
   `hall-target.webp` (section 2).
 - The hall uses only secular motifs of music and of classical architecture, and no church motif
   (design 4.5, "Motifs"). In the language of ornament, a lyre is the symbol of song, masks are the
-  symbol of acting, and singers were crowned with laurel [13].
+  symbol of acting, and singers were crowned with laurel [13]. A lyre in a laurel wreath over the
+  organ read as the emblem of a party, so no sign stands in a wreath, a ring, or a shield
+  (derived).
 - A rosette in a wreath or in a cartouche is a flower of round petals around a boss. A star of
   pointed rays in a ring read as a star in a halo (derived).
 - A tall window has small near-square panes in a grid of glazing bars, as the windows of the
