@@ -189,11 +189,18 @@ export interface FrameClear {
 export const NO_CLEAR: FrameClear = { factor: 1, x: 0, y: 0 };
 
 /**
+ * The smallest factor of the clear of the first screen. A factor of 0 would give a frame with no
+ * size, and a camera with no aspect.
+ */
+const MIN_CLEAR_FACTOR = 0.2;
+
+/**
  * Calculates the scale of the frame that keeps the stage clear of the play button of the first
  * screen (design 2.2, 2.8). Below the stage, the stage shrinks toward its top, so that its front
  * edge stands 12 px above the load ring. Right of the stage, as on a short and wide screen, the
  * stage shrinks toward its left edge, so that it ends 12 px left of the ring. A stage that is
- * clear already keeps its size.
+ * clear already keeps its size. A stage whose top stands below that line already, as in a low
+ * view of the hall, shrinks toward the top of the canvas.
  *
  * @param stage The box of the stage on the canvas, in the frame with no clear.
  * @param ring The box of the load ring around the play button, in CSS pixels.
@@ -204,11 +211,18 @@ export function clearFirstScreen(stage: ScreenBox, ring: ScreenBox): FrameClear 
   const height = (stage.top + stage.bottom) / 2;
   if (ring.left > (middle + stage.right) / 2) {
     const room = ring.left - FIRST_SCREEN_MARGIN - stage.left;
-    const factor = clamp01(room / (stage.right - stage.left));
+    const factor = Math.max(MIN_CLEAR_FACTOR, clamp01(room / (stage.right - stage.left)));
     return { factor, x: stage.left, y: height };
   }
-  const room = ring.top - FIRST_SCREEN_MARGIN - stage.top;
-  const factor = clamp01(room / (stage.bottom - stage.top));
+  const line = ring.top - FIRST_SCREEN_MARGIN;
+  if (stage.top >= line) {
+    const factor = Math.max(MIN_CLEAR_FACTOR, clamp01(line / stage.bottom));
+    return { factor, x: middle, y: 0 };
+  }
+  const factor = Math.max(
+    MIN_CLEAR_FACTOR,
+    clamp01((line - stage.top) / (stage.bottom - stage.top)),
+  );
   return { factor, x: middle, y: stage.top };
 }
 

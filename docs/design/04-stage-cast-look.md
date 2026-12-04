@@ -2494,6 +2494,10 @@ limits. `shots/frame.ts` holds the frame.
   do not change.
 - Reason: the user asked for the same camera angle in all venues. A lower view hid the back rows
   behind the front players, and the plain view showed less of the venue.
+- The first screen shrinks the frame until the stage is clear of the play button
+  (`clearFirstScreen()`). A stage whose top is below the line of the button already, as in a low
+  view, shrinks toward the top of the canvas, and the factor has a least value, so that a frame
+  never has no size.
 - The orbit of Free mode goes down to the default view of a venue when that view is lower than
   the lower limit of the elevation (`lowestElevation()`).
 - Reason: the earlier views stood up to 1.2 times farther with a target 2.6 m higher. The user
