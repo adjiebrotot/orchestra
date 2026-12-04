@@ -147,6 +147,9 @@ makes from the facts of its sources.
 - The boards of the stage are polished. They show a soft reflection of the players, the stands, and
   the light, and each foot and each chair leg has a soft dark contact shadow, as in
   `hall-target.webp` (section 2).
+- The light has a rank, as in `hall-target.webp`: the players, then the stage floor, then the organ
+  and the stage end wall, then the walls near the stage. The ceiling, the back of the room, and the
+  house fall into a deep warm shade, and no surface is gray (section 2).
 - The air of the hall is clear: the room has no haze, and the bloom keeps only a small diffusion
   (section 3 "The stage light"). Only the beams show in the air.
 - The haze in the beams fades out near the stage floor, so that the stage and the players show

@@ -180,9 +180,9 @@ export const HALL_WOOD = {
   /** The largest change of the hue from one slat to the next: the share of red against yellow. */
   slatHue: 0.12,
   /** The strength of the hidden lamp along the foot of a slat wall, in linear values. */
-  slatGlow: 0.7,
+  slatGlow: 0.38,
   /** The height over which the light of that lamp falls to 1/e, in hall units. */
-  slatReach: 0.18,
+  slatReach: 0.13,
 } as const;
 
 /**
@@ -231,10 +231,16 @@ export const HALL_FINISH = {
  * the walls as a part of the light at the floor.
  */
 export const HALL_LIGHT = {
-  ambient: 0.26,
-  glow: 2.4,
-  glowReach: 0.7,
-  top: 0.32,
+  ambient: 0.03,
+  glow: 1.1,
+  glowReach: 0.45,
+  top: 0.18,
+  /**
+   * The far fall of the light of the stage, in hall units: the light of the stage falls by the
+   * factor e at this distance, in addition to the fall of the reach. The walls near the stage
+   * glow, and the back of the room falls into a deep warm shade.
+   */
+  fall: 1.2,
   /**
    * The amber color of the light of the stage and of the lamps, and the dim amber color of the
    * room above. The target image of the hall (`docs/reference/hall-target.webp`) shows warm wood,
@@ -244,7 +250,7 @@ export const HALL_LIGHT = {
   warm: [1, 0.72, 0.42],
   cool: [0.42, 0.28, 0.17],
   /** The color and the strength of the pool of light around a lamp. */
-  pool: [1.5, 0.85, 0.4],
+  pool: [1.1, 0.62, 0.3],
   /** The cool light that comes through the tall windows. */
   moon: [0.1, 0.17, 0.3],
 } as const;
@@ -526,7 +532,7 @@ function shellMaterial(
       uPipe: { value: new Vector2(organPipes(unit).width, ORGAN.halfWidth * unit) },
       uFloorY: { value: floorY },
       uWallHeight: { value: HALL.wallHeight },
-      uGlow: { value: new Vector3(light.glow, light.glowReach, light.ambient) },
+      uGlow: { value: new Vector4(light.glow, light.glowReach, light.ambient, light.fall) },
       uTop: { value: light.top },
       uRows: { value: new Vector3(...rows) },
       uOrgan: {

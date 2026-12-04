@@ -139,7 +139,7 @@ uniform float uUnit;
 uniform float uSeat;
 uniform float uFloorY;
 uniform float uWallHeight;
-uniform vec3 uGlow;
+uniform vec4 uGlow;
 uniform float uTop;
 uniform vec3 uRows;
 uniform vec2 uOrgan;
@@ -185,7 +185,7 @@ vec3 roomLight(vec3 p, vec3 n) {
   float d = length(to);
   float facing = max(0.0, dot(n, to) / d);
   float reach = uGlow.y * uUnit;
-  float glow = uGlow.x / (1.0 + (d / reach) * (d / reach));
+  float glow = uGlow.x / (1.0 + (d / reach) * (d / reach)) * exp(-d / (uGlow.w * uUnit));
   float h = clamp((p.y - uFloorY) / (uWallHeight * uUnit), 0.0, 1.0);
   float fade = 1.0 + (uTop - 1.0) * h;
   vec3 ambient = uGlow.z * mix(uWarm, uCool, smoothstep(0.0, 0.5, h));

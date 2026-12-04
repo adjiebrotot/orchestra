@@ -1607,8 +1607,13 @@ hall wins over the round hall that `scene.png` shows (design 1).
   every second bay, and a faint cool shaft (`SHAFTS` of `scene/hall-shafts.ts`) falls from every
   fourth window of a side wall and from the windows of the wall at the audience end. The windows
   give the warm hall a cold counterpart. The light of the room is amber (`HALL_LIGHT`), and the room
-  above the stage is darker than the stage. The stage keeps the amber of its wood, so the stage and
-  the players stay the warmest part of each frame, with the walls as a warm cream backdrop.
+  above the stage is darker than the stage. The light has a rank. The players are the brightest,
+  then the stage floor, then the organ and the stage end wall. The walls near the stage glow with a
+  warm light that falls with the distance from the stage (`HALL_LIGHT.glowReach`,
+  `HALL_LIGHT.fall`), and the ceiling, the back of the room, and the house fall into a deep warm
+  shade. The room has almost no ambient light (`HALL_LIGHT.ambient`), so no surface is gray. The
+  stage keeps the amber of its wood, so the stage and the players stay the warmest part of each
+  frame, with the walls as a warm backdrop.
 - **Corner shade** (`HALL_AO`). The shell shader darkens the corners softly, as the ambient
   occlusion of a film render: where a wall meets the floor or the stage, under a balcony slab and
   under the ceiling, at the foot of the back of a box and at its sides, and at the foot of a seat
