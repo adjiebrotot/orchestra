@@ -171,6 +171,34 @@ export function lampPlace(stageSide: number, index: number): Vec3 {
   ];
 }
 
+/**
+ * The lamps of a venue: where each one stands, and how wide its cone is. The default set is the
+ * row of {@link LAMP_RIG}. A venue with its own lamps, such as the lamps in the ceiling of the hall,
+ * gives its own set.
+ */
+export interface LampSet {
+  /** The place of each lamp, in the stage axes, from the left. */
+  readonly places: readonly Vec3[];
+  /** The half angle of the cone of each lamp, in radians. */
+  readonly halfAngle: number;
+  /** The radius of the lens of each lamp, in meters. */
+  readonly lens: number;
+}
+
+/**
+ * Gives the default lamps of a stage: the row of {@link LAMP_RIG}.
+ *
+ * @param stageSide The stage side `S`, in meters.
+ * @returns The lamps.
+ */
+export function rowLamps(stageSide: number): LampSet {
+  return {
+    places: Array.from({ length: LAMP_RIG.count }, (_, i) => lampPlace(stageSide, i)),
+    halfAngle: LAMP_RIG.halfAngle,
+    lens: LAMP_RIG.lens,
+  };
+}
+
 /** The cone of one beam: the lamp, the axis, and the length to the foot. */
 export interface LampBeam {
   /** The place of the lamp, which is the tip of the cone. */
@@ -179,6 +207,10 @@ export interface LampBeam {
   readonly axis: Vec3;
   /** The distance from the lamp to the foot on the stage top, in meters. */
   readonly length: number;
+  /** The half angle of the cone, in radians. */
+  readonly halfAngle: number;
+  /** The radius of the lens of the lamp, in meters. */
+  readonly lens: number;
 }
 
 /**
@@ -188,18 +220,26 @@ export interface LampBeam {
  * @param index The index of the lamp, from the left.
  * @param foot The foot of the beam on the stage top, as (x, z), in meters. Without it, the
  *   default foot ({@link LAMP_RIG}).
+ * @param lamps The lamps of the venue. Without them, the row of {@link LAMP_RIG}.
  * @returns The cone.
  */
 export function lampBeam(
   stageSide: number,
   index: number,
   foot?: readonly [number, number],
+  lamps?: LampSet,
 ): LampBeam {
-  const apex = lampPlace(stageSide, index);
+  const apex = lamps ? (lamps.places[index] ?? [0, 0, 0]) : lampPlace(stageSide, index);
   const [fx, fz] = foot ?? [lampFootXs(stageSide)[index] ?? 0, LAMP_RIG.footZ * stageSide];
   const to: Vec3 = [fx - apex[0], -apex[1], fz - apex[2]];
   const length = Math.hypot(...to);
-  return { apex, axis: [to[0] / length, to[1] / length, to[2] / length], length };
+  return {
+    apex,
+    axis: [to[0] / length, to[1] / length, to[2] / length],
+    length,
+    halfAngle: lamps?.halfAngle ?? LAMP_RIG.halfAngle,
+    lens: lamps?.lens ?? LAMP_RIG.lens,
+  };
 }
 
 /** The pool that a beam makes on the stage top: an ellipse that the slant of the beam stretches. */
@@ -223,17 +263,19 @@ export interface LampFootprint {
  * @param index The index of the lamp, from the left.
  * @param foot The foot of the beam on the stage top, as (x, z), in meters. Without it, the
  *   default foot ({@link LAMP_RIG}).
+ * @param lamps The lamps of the venue. Without them, the row of {@link LAMP_RIG}.
  * @returns The pool.
  */
 export function lampFootprint(
   stageSide: number,
   index: number,
   foot?: readonly [number, number],
+  lamps?: LampSet,
 ): LampFootprint {
-  const { axis, length } = lampBeam(stageSide, index, foot);
+  const { axis, length, halfAngle, lens } = lampBeam(stageSide, index, foot, lamps);
   const down = -axis[1];
   const flat = Math.hypot(axis[0], axis[2]);
-  const across = LAMP_RIG.lens + length * Math.tan(LAMP_RIG.halfAngle);
+  const across = lens + length * Math.tan(halfAngle);
   return {
     along: across / down,
     across,

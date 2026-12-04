@@ -24,7 +24,7 @@ import {
 import type { Camera, IUniform, Material, Object3D, PerspectiveCamera, Scene } from 'three';
 
 import { LAMP_RIG, lampBeam } from '../models/beam.ts';
-import type { LampBeam } from '../models/beam.ts';
+import type { LampBeam, LampSet } from '../models/beam.ts';
 import { plankHash } from '../models/stage.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { cropTarget } from './letterbox.ts';
@@ -131,7 +131,7 @@ interface HazeCone {
  * @returns The haze cone.
  */
 export function hazeCone(beam: LampBeam): HazeCone {
-  const near = LAMP_RIG.lens / Math.tan(LAMP_RIG.halfAngle);
+  const near = beam.lens / Math.tan(beam.halfAngle);
   const tip: Vec3 = [
     beam.apex[0] - beam.axis[0] * near,
     beam.apex[1] - beam.axis[1] * near,
@@ -158,7 +158,7 @@ export function insideHaze(beam: LampBeam, point: Vec3): boolean {
   if (along < near || along > far) {
     return false;
   }
-  return w.addScaledVector(axis, -along).length() < along * Math.tan(LAMP_RIG.halfAngle);
+  return w.addScaledVector(axis, -along).length() < along * Math.tan(beam.halfAngle);
 }
 
 /** The size of the tiling noise texture of the beam, in texels on each side. */
@@ -830,6 +830,8 @@ interface BeamFrame {
    * a solo moves them to the soloed players. Without it, the default feet.
    */
   readonly feet?: readonly StagePair[] | undefined;
+  /** The lamps of the venue. Without them, the row of {@link LAMP_RIG}. */
+  readonly lamps?: LampSet | undefined;
   /** The factor of the venue on {@link BEAM_LOOK}.strength. The default is 1. */
   readonly strengthScale?: number;
   /** The height of the fade of the haze over the stage, in meters. The default is 0: no fade. */
@@ -846,7 +848,7 @@ interface BeamFrame {
  */
 export function setBeamFrame(beam: Group, frame: BeamFrame): void {
   for (const [i, haze] of beam.children.entries()) {
-    setHazeFrame(haze, frame, lampBeam(frame.stageSide, i, frame.feet?.[i]));
+    setHazeFrame(haze, frame, lampBeam(frame.stageSide, i, frame.feet?.[i], frame.lamps));
   }
 }
 
@@ -891,6 +893,7 @@ function setHazeFrame(haze: Object3D, frame: BeamFrame, beam: LampBeam): void {
     if (span instanceof Vector2) {
       span.set(near, far);
     }
+    setUniform(u, 'uTan', Math.tan(beam.halfAngle));
     setUniform(u, 'uSource', BEAM_LOOK.source * beam.length);
     setUniform(u, 'uFloorFade', frame.floorFade ?? 0);
     const scale = frame.strengthScale ?? 1;

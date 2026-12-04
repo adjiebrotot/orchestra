@@ -25,7 +25,8 @@ import type {
   WebGLShadowMap,
 } from 'three';
 
-import { rimLightPlace } from '../models/beam.ts';
+import { rimLightPlace, rowLamps } from '../models/beam.ts';
+import type { LampSet } from '../models/beam.ts';
 import { BODY_BONES, DIGIT_BONES } from '../models/body-format.ts';
 import { CONDUCTOR } from '../models/cast.ts';
 import type { PlacedBox } from '../models/footprint.ts';
@@ -381,6 +382,8 @@ interface LayoutView {
   readonly look: VenueLook;
   /** The stage side `S`, in meters. */
   readonly stageSide: number;
+  /** The lamps of the venue, with the places and the cones of the visible beams (design 4.5). */
+  readonly lamps: LampSet;
   /** The heads of the players and the conductor, for the focus of Free mode (design 4.5). */
   readonly spots: readonly FocusSpot[];
   readonly scene: Scene;
@@ -841,6 +844,7 @@ export class StageScene {
         venue,
         look,
         stageSide: layout.stageSide,
+        lamps: rowLamps(layout.stageSide),
         spots: focusSpots(layout, models),
         scene,
         camera,
@@ -1575,6 +1579,7 @@ export class StageScene {
         timeSec,
         depth: this.#beamDepth,
         feet,
+        lamps: view.lamps,
         strengthScale: view.look.beam.strengthScale,
         floorFade: view.look.beam.floorFade,
       });
@@ -1764,7 +1769,7 @@ export class StageScene {
       setRimLights(this.#rim, view.lights, view.look.lights.rimFloor);
     }
     const feet = lampFeet(aim, view.stageSide);
-    setLampPools(this.#pool, feet, view.stageSide, view.look.lights.lampPool);
+    setLampPools(this.#pool, feet, view.stageSide, view.look.lights.lampPool, view.lamps);
     return feet;
   }
 

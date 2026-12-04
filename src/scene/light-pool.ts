@@ -2,6 +2,7 @@ import { ShaderChunk, Vector2, Vector3, Vector4 } from 'three';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 
 import { LAMP_RIG, lampFootXs, lampFootprint } from '../models/beam.ts';
+import type { LampSet } from '../models/beam.ts';
 import type { Vec3 } from '../models/tuples.ts';
 
 /**
@@ -196,16 +197,18 @@ export function lampFeet(aim: LightAim, stageSide: number): StagePair[] {
  * @param feet The feet of the beams ({@link lampFeet}).
  * @param stageSide The stage side `S`, in meters.
  * @param level The extra light of the key light in the middle of a pool, as a part of its light.
+ * @param lamps The lamps of the venue. Without them, the row of {@link LAMP_RIG}.
  */
 export function setLampPools(
   uniforms: PoolUniforms,
   feet: readonly StagePair[],
   stageSide: number,
   level: number,
+  lamps?: LampSet,
 ): void {
   for (const [i, spot] of uniforms.uLampFeet.value.entries()) {
     const foot = feet[i] ?? feet[0] ?? [0, 0];
-    const { along, across, direction, lean } = lampFootprint(stageSide, i, foot);
+    const { along, across, direction, lean } = lampFootprint(stageSide, i, foot, lamps);
     spot.set(foot[0], foot[1], lean);
     uniforms.uLampFootprint.value[i]?.set(direction[0], direction[1], 1 / along, 1 / across);
   }
