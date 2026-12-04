@@ -179,6 +179,9 @@ makes from the facts of its sources.
   and a panelled back wall with a small lamp show (derived).
 - A red curtain hangs behind each box, and at each side of each tall window, as in
   `hall-target.webp` (section 2).
+- The lamps of the walls, of the rails, and of the boxes are brass sconces with shades of frosted
+  glass, as in `hall-target.webp` (section 2). The open top of a shade throws a scallop of warm
+  light up the wall, and its foot throws a shorter one down (derived).
 - A statue of marble stands in a niche above the upper balcony, in each bay that has no window
   (section 3).
 - Next target (from section 3): caryatids under the balcony.

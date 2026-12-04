@@ -4,7 +4,7 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { BALCONY, balconyRuns, isBoxBay } from './hall-balcony.ts';
 import type { BalconyRun } from './hall-balcony.ts';
-import { addLamp } from './hall-lamps.ts';
+import { addSconce } from './hall-lamps.ts';
 import type { HallLamp } from './hall-lamps.ts';
 import { addFacing, addPrism } from './hall-mesh.ts';
 import type { TriangleList, WallFrame } from './hall-mesh.ts';
@@ -526,7 +526,7 @@ export function addBoxes(
             d0 + (SHAFT.out - BOXES.inset) * unit + radius,
             level.floor + BOXES.lamp.height * unit,
           );
-          addLamp(bodies, lamp, radius, lampColor);
+          addSconce(bodies, lamp, 2 * radius, { inward: run.inward, reach: radius }, lampColor);
           glows.push({ center: lamp, glow });
         }
       }

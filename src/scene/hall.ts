@@ -16,7 +16,7 @@ import { srgb } from '../models/mesh.ts';
 import type { Rgb } from '../models/mesh.ts';
 import { STAGE_THICKNESS } from '../models/stage.ts';
 import { createFloor } from './hall-floor.ts';
-import { addLamp, createGlows, lampMaterial } from './hall-lamps.ts';
+import { addSconce, createGlows, lampMaterial } from './hall-lamps.ts';
 import type { HallLamp } from './hall-lamps.ts';
 import { TriangleList } from './hall-mesh.ts';
 import type { HallMesh } from './hall-mesh.ts';
@@ -102,7 +102,7 @@ export const HALL = {
   railHeight: 0.05,
   /** The thickness of the slab of a balcony: the front of the balcony falls this far below its floor. */
   slab: 0.03,
-  /** The size of a globe lamp on a rail, in meters. */
+  /** The size of a lamp on a rail, in meters: the shade of its sconce is a little higher. */
   lampSize: 0.26,
   /** The gilded plate behind a lamp on the wall, in meters: its width, its height, and its depth. */
   sconce: { width: 0.2, height: 0.42, depth: 0.07 },
@@ -429,7 +429,7 @@ export function buildHall(stageSide: number): HallData {
   const sconce = (x: number, z: number, inward: readonly [number, number]): void => {
     const center: Vec3 = [x, rows[0], z];
     lampList.push({ center, glow: HALL.glow.wall });
-    addLamp(lamps, center, low.size / 2, lampColor);
+    addSconce(lamps, center, low.size, { inward, reach: inset }, lampColor);
     const at: readonly [number, number] = [x - inward[0] * inset, z - inward[1] * inset];
     const plate = HALL.sconce;
     const span: readonly [number, number] = [
@@ -443,7 +443,7 @@ export function buildHall(stageSide: number): HallData {
     for (const [x, z] of balconyStations(room, tier)) {
       const center: Vec3 = [x, rows[index + 1] ?? 0, z];
       lampList.push({ center, glow: HALL.glow.rail });
-      addLamp(lamps, center, HALL.lampSize / 2, lampColor);
+      addSconce(lamps, center, HALL.lampSize, { foot: tier.rail }, lampColor);
     }
   }
   // The boxes at the start of each side wall have their own lamps.

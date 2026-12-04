@@ -1737,8 +1737,8 @@ hall wins over the round hall that `scene.png` shows (design 1).
   top edge, a darker foot, and a thin shadow line on the ivory under it, and the red field lies
   deeper than its frame. An ivory pilaster of `BOXES.pilaster` stands between two boxes
   (`addOrderPilaster()`): a pedestal as high as the front, a fluted shaft, and a gilded capital. A
-  lintel (`BOXES.lintel`) with a gilded keystone spans the opening of each box, and a lamp with a
-  soft glow stands on each pilaster. A red velvet drape hangs at each side of the opening and is
+  lintel (`BOXES.lintel`) with a gilded keystone spans the opening of each box, and a sconce with
+  a soft glow stands on each pilaster (`BOXES.lamp`). A red velvet drape hangs at each side of the opening and is
   tied back to its pilaster with a gilded band (`BOXES.drape`, kind `velvet`). The drapes stay
   narrow at the lintel, so that the opening reads as a frame and not as one red shape. Inside, a
   box has a dark ceiling, and its back wall (kind `curtain`) has a dado of dark wood with a gilded
@@ -1834,11 +1834,20 @@ hall wins over the round hall that `scene.png` shows (design 1).
   the coffer (`uSlots`). The lens of the lamp shows in it as a small, dim, warm point
   (`HALL_SLOTS.lensLight`). The point shows only to a camera in front of the lamp, so a camera
   behind the lamp sees a dark slot and no glare spot.
-- **Lamps.** Warm lamps with a soft glow disc (`HALL.glow`) stand on each rail above each column, as
-  globes of 32 faces (`HALL.lampSize`), as the globe lamps on the columns of `hall-target.webp`, and
-  hang on the walls (`HALL.wallLamps`). A lamp on the wall stands on a gilded plate (`HALL.sconce`).
-  The wall behind the stage has none in the middle (`HALL.wallLamps.backGap`), because a lamp there
-  floated above the orchestra and near the title of the first screen (2.8).
+- **Lamps.** Each lamp of the walls, of the rails, and of the boxes is a brass sconce with a glass
+  shade (`addSconce()` and `SCONCE` of `scene/hall-lamps.ts`), as the sconces of
+  `hall-target.webp`, with a soft glow disc (`HALL.glow`). The shade is a tulip of frosted glass,
+  brightest at its foot and inside, in a brass cup. A sconce on a wall or on the pilaster of a box
+  stands on a brass arm with a rose at the wall, and a lamp on a rail stands on a brass stem with a
+  foot above each column (`HALL.lampSize`). The brass has a fixed color that is brighter near the
+  shade, because its own lamp lights it. A lamp on the wall also stands on a gilded plate
+  (`HALL.sconce`, `HALL.wallLamps`). The wall behind the stage has none in the middle
+  (`HALL.wallLamps.backGap`), because a lamp there floated above the orchestra and near the title
+  of the first screen (2.8). The shell shader gives each sconce of the wall a scallop of warm light
+  on the wall (`lampPools()`): a long one up from the open top of the shade and a short one down
+  from its foot. Each is narrow at the shade, opens out with the distance, and has a soft curved
+  edge. A face that is not the wall, such as the front of a balcony, takes a soft round pool, and
+  so does the wall behind a lamp on a rail. This light does not touch the stage.
 - **Floor.** The floor is a plane of the size of the room (`createFloor()` of
   `scene/hall-floor.ts`). It holds a baked light that fades with the distance in front of the stage
   edge, because lights cost GPU time on large surfaces. It also shows boards and the soft streaks

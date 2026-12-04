@@ -253,13 +253,27 @@ float lampWash(float y) {
   return uLampWash.x * wash;
 }
 
-// The pool of light around the lamps of the three rows. dx is the distance along the row.
-float lampPools(float y, float dx) {
+// The light of the lamps of the three rows. dx is the distance along the row. A sconce on the wall
+// (the first row) throws a scallop of light up the wall from the open top of its shade, and a
+// shorter one down from its foot: each is narrow at the shade and opens out with the distance,
+// with a soft curved edge, and a small soft core lies around the shade. A face that is not the
+// wall, such as the front of a balcony, takes a soft round pool from it. A lamp on a rail stands
+// in front of the wall, so its light is a soft round pool.
+float lampPools(float y, float dx, bool wall) {
   float sigma = 0.055 * uUnit;
-  float pool = 0.0;
-  for (int i = 0; i < 3; i++) {
-    float dy = y - uRows[i];
-    pool += exp(-(dx * dx + dy * dy * 0.6) / (sigma * sigma));
+  float dy = y - uRows[0];
+  if (!wall) {
+    dy = 1e3;
+  }
+  float d = abs(dy);
+  float width = 0.01 * uUnit + (dy > 0.0 ? 0.45 : 0.7) * d;
+  float edge = smoothstep(width, 0.5 * width, abs(dx));
+  float reach = (dy > 0.0 ? 1.8 : 0.9) * sigma;
+  float pool = 1.7 * edge * exp(-d / reach) * smoothstep(0.0, 0.12 * sigma, d);
+  pool += 0.45 * exp(-(dx * dx + dy * dy) / (0.3 * sigma * sigma));
+  for (int i = wall ? 1 : 0; i < 3; i++) {
+    float rise = y - uRows[i];
+    pool += exp(-(dx * dx + rise * rise * 0.6) / (sigma * sigma));
   }
   return pool;
 }
@@ -1026,7 +1040,7 @@ void main() {
     poolScale = 0.0;
   }
 
-  vec3 light = roomLight(p, n) + uPoolColor * (lampPools(p.y, dx) + lampWash(p.y)) * poolScale;
+  vec3 light = roomLight(p, n) + uPoolColor * (lampPools(p.y, dx, kind == ${HALL_KIND.wall}) + lampWash(p.y)) * poolScale;
   bool organCase = vKind > ${ORGAN_KIND}.0 - 0.5;
   if (kind == ${HALL_KIND.stageWall} || kind == ${HALL_KIND.organCase} || kind == ${HALL_KIND.ledge} || organCase) {
     // The warm wash of the lamps on the stage end: the wall behind the players and the case of the

@@ -78,6 +78,206 @@ export function addLamp(
   }
 }
 
+/**
+ * A sconce of the hall (design 4.5, hall): a tulip shade of frosted glass in a brass cup, on a brass
+ * arm from the wall or on a brass stem from a rail. The sizes are parts of the height of the shade.
+ * The brass is lit by its own lamp, so it has a fixed color that is brighter near the shade.
+ */
+export const SCONCE = {
+  /** The profile of the glass shade: the radius and the height from its middle of each ring, from its foot up. */
+  shade: [
+    [0.14, -0.5],
+    [0.36, -0.36],
+    [0.45, -0.12],
+    [0.46, 0.18],
+    [0.56, 0.5],
+  ],
+  /** The brightness of the outside of the glass at each ring, as a part of the color of the lamp. */
+  glass: [0.9, 0.75, 0.6, 0.5, 0.42],
+  /** The brightness of the inside of the glass, which the bulb lights directly. */
+  inside: 1.1,
+  /** The radius and the height of the brass cup under the shade. */
+  cup: { radius: 0.22, height: 0.1 },
+  /** The half thickness of the arm, and how far under the cup the arm runs out from the wall. */
+  arm: { half: 0.045, drop: 0.5 },
+  /** The half width and the depth of the brass rose of an arm on the wall. */
+  rose: { half: 0.16, depth: 0.06 },
+  /** The half width and the height of the brass foot of a stem on a rail. */
+  foot: { half: 0.2, height: 0.1 },
+  /** The number of sides of the shade and of the cup. */
+  sides: 10,
+  /** The linear color of the brass near the shade, and far from it. */
+  brass: { near: [0.5, 0.3, 0.1], far: [0.16, 0.095, 0.035] },
+  /** The height of the shade, as a part of the size of the lamp. */
+  scale: 1.35,
+} as const;
+
+/** How a sconce stands: on an arm from a wall, or on a stem from a rail. */
+export type SconceMount =
+  | {
+      /** The unit direction on the plan from the wall into the room. */
+      readonly inward: readonly [number, number];
+      /** The distance from the wall to the axis of the shade, in meters. */
+      readonly reach: number;
+    }
+  | {
+      /** The height of the top of the rail under the stem. */
+      readonly foot: number;
+    };
+
+/**
+ * Adds a ring of quads between two circles around a vertical axis. Each quad faces out, or in.
+ *
+ * @param list The triangles of the lamps.
+ * @param axis The x and the z of the axis.
+ * @param low The radius and the height of the lower circle.
+ * @param high The radius and the height of the upper circle.
+ * @param colors The linear color of the lower and of the upper circle.
+ * @param inside True for quads that face the axis.
+ */
+function addBand(
+  list: TriangleList,
+  axis: readonly [number, number],
+  low: readonly [number, number],
+  high: readonly [number, number],
+  colors: readonly [Rgb, Rgb],
+  inside = false,
+): void {
+  const sides = SCONCE.sides;
+  const point = (ring: readonly [number, number], k: number): Vec3 => {
+    const angle = (k / sides) * Math.PI * 2;
+    return [axis[0] + ring[0] * Math.cos(angle), ring[1], axis[1] + ring[0] * Math.sin(angle)];
+  };
+  for (let k = 0; k < sides; k++) {
+    const a = point(low, k);
+    const b = point(low, k + 1);
+    const c = point(high, k + 1);
+    const d = point(high, k);
+    // The normal of [a, d, c] faces out of the axis; the reverse order faces in.
+    const [lowColor, highColor] = colors;
+    if (inside) {
+      list.add([a, b, c], highColor, axis, 0, [0, 0, 0]);
+      list.add([a, c, d], highColor, axis, 0, [0, 0, 0]);
+    } else {
+      list.add([a, d, c], lowColor, axis, 0, [0, 0, 0]);
+      list.add([a, c, b], lowColor, axis, 0, [0, 0, 0]);
+    }
+  }
+}
+
+/**
+ * Adds a bar of brass with a square section from one point to another.
+ *
+ * @param list The triangles of the lamps.
+ * @param from The start of the axis of the bar.
+ * @param to The end of the axis of the bar.
+ * @param half The half thickness.
+ * @param color The linear color.
+ */
+function addBar(list: TriangleList, from: Vec3, to: Vec3, half: number, color: Rgb): void {
+  const axis: Vec3 = [to[0] - from[0], to[1] - from[1], to[2] - from[2]];
+  const length = Math.hypot(...axis) || 1;
+  const along: Vec3 = [axis[0] / length, axis[1] / length, axis[2] / length];
+  const helper: Vec3 = Math.abs(along[1]) > 0.9 ? [1, 0, 0] : [0, 1, 0];
+  const cross = (u: Vec3, v: Vec3): Vec3 => [
+    u[1] * v[2] - u[2] * v[1],
+    u[2] * v[0] - u[0] * v[2],
+    u[0] * v[1] - u[1] * v[0],
+  ];
+  const side = cross(along, helper);
+  const sideLength = Math.hypot(...side) || 1;
+  const e1: Vec3 = [side[0] / sideLength, side[1] / sideLength, side[2] / sideLength];
+  const e2 = cross(along, e1);
+  const corner = (base: Vec3, i: number): Vec3 => {
+    const angle = (i + 0.5) * (Math.PI / 2);
+    const u = Math.SQRT2 * half * Math.cos(angle);
+    const v = Math.SQRT2 * half * Math.sin(angle);
+    return [
+      base[0] + e1[0] * u + e2[0] * v,
+      base[1] + e1[1] * u + e2[1] * v,
+      base[2] + e1[2] * u + e2[2] * v,
+    ];
+  };
+  const anchor: [number, number] = [(from[0] + to[0]) / 2, (from[2] + to[2]) / 2];
+  for (let i = 0; i < 4; i++) {
+    const a = corner(from, i);
+    const b = corner(from, i + 1);
+    const c = corner(to, i + 1);
+    const d = corner(to, i);
+    list.add([a, b, c], color, anchor, 0, [0, 0, 0]);
+    list.add([a, c, d], color, anchor, 0, [0, 0, 0]);
+  }
+  for (const [base, flip] of [
+    [from, true],
+    [to, false],
+  ] as const) {
+    const [a, b, c, d] = [corner(base, 0), corner(base, 1), corner(base, 2), corner(base, 3)];
+    list.add(flip ? [a, c, b] : [a, b, c], color, anchor, 0, [0, 0, 0]);
+    list.add(flip ? [a, d, c] : [a, c, d], color, anchor, 0, [0, 0, 0]);
+  }
+}
+
+/**
+ * Adds a sconce (design 4.5, hall): a tulip shade of frosted glass with its middle at the center of
+ * the lamp, a brass cup under it, and a brass arm from the wall or a brass stem from a rail. The
+ * glass is brightest at its foot, near the bulb, and its inside is brighter than its outside.
+ *
+ * @param list The triangles of the lamps.
+ * @param center The middle of the shade: the center of the glow of the lamp.
+ * @param size The size of the lamp, in meters. The shade is {@link SCONCE}.scale times as high.
+ * @param mount The wall or the rail that holds the sconce.
+ * @param color The linear color of the lamp.
+ */
+export function addSconce(
+  list: TriangleList,
+  center: Vec3,
+  size: number,
+  mount: SconceMount,
+  color: Rgb,
+): void {
+  const h = size * SCONCE.scale;
+  const [x, y, z] = center;
+  const axis: [number, number] = [x, z];
+  const tint = (part: number): Rgb => [color[0] * part, color[1] * part, color[2] * part];
+  const rings = SCONCE.shade.map(([radius, height]) => [radius * h, y + height * h] as const);
+  for (let i = 0; i + 1 < rings.length; i++) {
+    const low = rings[i];
+    const high = rings[i + 1];
+    if (!low || !high) {
+      continue;
+    }
+    const colors = [tint(SCONCE.glass[i] ?? 0.5), tint(SCONCE.glass[i + 1] ?? 0.5)] as const;
+    addBand(list, axis, low, high, colors);
+    addBand(list, axis, low, high, [tint(SCONCE.inside), tint(SCONCE.inside)], true);
+  }
+  const near: Rgb = [...SCONCE.brass.near];
+  const far: Rgb = [...SCONCE.brass.far];
+  const foot = (SCONCE.shade[0]?.[1] ?? -0.5) * h + y;
+  const cupFoot = foot - SCONCE.cup.height * h;
+  const cup = SCONCE.cup.radius * h;
+  addBand(list, axis, [cup * 0.4, cupFoot], [cup, foot], [near, near]);
+  const half = SCONCE.arm.half * h;
+  if ('inward' in mount) {
+    const [ix, iz] = mount.inward;
+    const low = cupFoot - SCONCE.arm.drop * h;
+    const wall: Vec3 = [x - ix * mount.reach, low, z - iz * mount.reach];
+    addBar(list, wall, [x, low, z], half, far);
+    addBar(list, [x, low - half, z], [x, cupFoot, z], half, near);
+    const rose = SCONCE.rose;
+    addBar(
+      list,
+      wall,
+      [wall[0] + ix * rose.depth * h, low, wall[2] + iz * rose.depth * h],
+      rose.half * h,
+      far,
+    );
+  } else {
+    addBar(list, [x, mount.foot, z], [x, cupFoot, z], half, far);
+    const base = SCONCE.foot;
+    addBar(list, [x, mount.foot, z], [x, mount.foot + base.height * h, z], base.half * h, far);
+  }
+}
+
 // A lamp hangs on its wall, so a camera outside the room beyond the wall of the lamp does not see
 // it, as the culled face of the wall. The view fades in over two meters ({@link OUTSIDE_FADE}). A
 // see-through lamp also takes the opacity of its bay. The multisample target turns the alpha into
