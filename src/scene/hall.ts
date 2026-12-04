@@ -22,7 +22,6 @@ import { TriangleList } from './hall-mesh.ts';
 import type { HallMesh } from './hall-mesh.ts';
 import { BALCONY, addBalconies, balconyStations } from './hall-balcony.ts';
 import { addBoxes } from './hall-boxes.ts';
-import { addBridge } from './hall-bridge.ts';
 import { addCeiling, ceilingPlan } from './hall-ceiling.ts';
 import { frontCenter, stageFront } from './hall-front.ts';
 import { ORGAN, addOrgan, organPipes } from './hall-organ.ts';
@@ -329,11 +328,9 @@ function lampRows(room: HallRoom): [number, number, number] {
  * floor is a separate mesh.
  *
  * @param stageSide The stage side `S`, in meters.
- * @param withBridge True to add the lighting bridge with its lamps ({@link addBridge}). The bridge
- *   is not part of the walls and the rows of lamps that the plan of the room describes.
  * @returns The shell and the lamps.
  */
-export function buildHall(stageSide: number, withBridge = false): HallData {
+export function buildHall(stageSide: number): HallData {
   const room = hallRoom(stageSide);
   const shell = new TriangleList();
   const palette: HallPalette = {
@@ -412,9 +409,6 @@ export function buildHall(stageSide: number, withBridge = false): HallData {
     room,
     palette,
   );
-  if (withBridge) {
-    addBridge(shell, lamps, lampList, room, stageSide, lampColor);
-  }
   return { shell: shell.build(), lamps: lamps.build(), lampList, rows };
 }
 
@@ -630,7 +624,7 @@ export function hallShell(stageSide: number): readonly [Vec3, Vec3] {
  * @returns A group with the floor, the shell, and the lamps.
  */
 export function createHall(stageSide: number): Group {
-  const data = buildHall(stageSide, true);
+  const data = buildHall(stageSide);
   const room = hallRoom(stageSide);
   const unit = room.unit;
   const bayOf = (x: number, z: number): number => hallBay(unit, x, z);

@@ -569,8 +569,8 @@ function createMotes(stageSide: number, count: number, color: string): Points {
 }
 
 /**
- * Creates the visible beams (design 4.5): one haze of {@link createHaze} for each lamp of the
- * bridge ({@link LAMP_RIG}), in the order of the lamps.
+ * Creates the visible beams (design 4.5): one haze of {@link createHaze} for each lamp of
+ * {@link LAMP_RIG}, in the order of the lamps.
  *
  * @param stageSide The stage side `S`, in meters.
  * @param tier The quality tier. It sets the noise samples and the number of motes

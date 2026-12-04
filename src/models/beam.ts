@@ -50,7 +50,7 @@ export function keyLightPlace(stageSide: number): Vec3 {
  * The place of the rim lights (design 4.5), seen from the stage center on the stage top: far
  * behind the orchestra, and high, as the back lights on a truss of a concert film. They light the
  * heads and the shoulders of the players from behind. They have no visible beam, because the
- * beams come from the lamps of the bridge ({@link LAMP_RIG}).
+ * beams come from the overhead lamps ({@link LAMP_RIG}).
  */
 export const RIM_PLACE = {
   /** The distance from the stage center, in stage sides. */
@@ -93,8 +93,8 @@ export function rimLightPlace(stageSide: number, x = 0): Vec3 {
 }
 
 /**
- * The overhead lamps and their beams (design 4.5): a row of spotlights on a lighting bridge above
- * and in front of the stage, as the front lights of a concert hall. The lamps stand in mirror
+ * The overhead lamps and their beams (design 4.5): a row of spotlights above and in front of the
+ * stage, as the front lights of a concert hall. The lamps stand in mirror
  * pairs about the stage axis (x = 0), with one lamp on the axis when the count is odd. Each pair
  * aims inward at mirror feet, so the beams, their cones, and their pools are mirror images of each
  * other. The key light keeps its own place, which gives each body a lit side and a shade side, so
@@ -154,7 +154,7 @@ export function lampFootXs(stageSide: number, scale = 1): number[] {
 }
 
 /**
- * Gives the place of a lamp ({@link LAMP_RIG}): at the height of the bridge, in a row across the
+ * Gives the place of a lamp ({@link LAMP_RIG}): at the height of the lamps, in a row across the
  * stage, in front of the default foot of the beam on the stage axis. The lamps stay at these
  * places. A solo turns them.
  *
