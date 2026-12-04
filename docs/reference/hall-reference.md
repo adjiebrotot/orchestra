@@ -153,6 +153,8 @@ makes from the facts of its sources.
 - The light has a rank, as in `hall-target.webp`: the players, then the stage floor, then the organ
   and the stage end wall, then the walls near the stage. The ceiling, the back of the room, and the
   house fall into a deep warm shade, and no surface is gray (section 2).
+- The shadows of the hall are a deep warm brown and burgundy, and never gray or pale beige. The
+  final pass adds a warm tint to the dark parts of the image (`HALL_AIR`).
 - The air of the hall is clear: the room has no haze, and the bloom keeps only a small diffusion
   (section 3 "The stage light"). Only the beams show in the air.
 - The haze in the beams fades out near the stage floor, so that the stage and the players show

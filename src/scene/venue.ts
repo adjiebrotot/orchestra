@@ -164,6 +164,11 @@ export const HALL_AIR = {
   hazeDensity: 0,
   /** The part of all the light that the bloom keeps below its threshold. */
   diffusion: 0.004,
+  /**
+   * The warm tint that the final pass adds to the dark parts of the image, for each channel. The
+   * shadows of the hall are a deep brown and burgundy, and never gray or pale beige.
+   */
+  shadowTint: [0.014, 0.004, 0.003],
 } as const;
 
 /**
@@ -432,7 +437,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       backdrop: null,
       bloomStrength: POST_LOOK.bloomStrength,
       bloomDiffusion: HALL_AIR.diffusion,
-      shadowTint: NO_TINT,
+      shadowTint: HALL_AIR.shadowTint,
       grain: POST_LOOK.grain,
     };
   }
