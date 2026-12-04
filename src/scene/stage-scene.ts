@@ -84,7 +84,13 @@ import {
   keyShadowView,
   setLightsTier,
 } from './lights.ts';
-import { createPoolUniforms, defaultAim, lampFeet, setPoolAim } from './light-pool.ts';
+import {
+  createPoolUniforms,
+  defaultAim,
+  lampFeet,
+  setLampPools,
+  setPoolAim,
+} from './light-pool.ts';
 import type { LightAim, StagePair } from './light-pool.ts';
 import { TIER_SETTINGS, tierPixelRatio } from './quality.ts';
 import type { QualityTier } from './quality.ts';
@@ -1721,6 +1727,7 @@ export class StageScene {
       setRimLights(this.#rim, view.lights, view.look.lights.rimFloor);
     }
     const feet = lampFeet(aim, view.stageSide);
+    setLampPools(this.#pool, feet, view.stageSide, view.look.lights.lampPool);
     return feet;
   }
 

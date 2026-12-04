@@ -110,7 +110,8 @@ makes from the facts of its sources.
 - The visible beams come from lamps, as in section 3 "The stage light". Each lamp gives one soft
   cone with a source at its top (`LAMP_RIG` of `models/beam.ts`). The field angle of a cone is
   between the 26° and the 36° of the usual series. A beam is brightest near its lamp and on its
-  axis, and its edges are soft.
+  axis, and its edges are soft. It ends in a lit pool on the stage, which has the shadows of the
+  objects in it.
 
 ## 5. Sources
 

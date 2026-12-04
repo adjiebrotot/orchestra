@@ -1,7 +1,7 @@
 import { ShaderChunk, Vector2, Vector4 } from 'three';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 
-import { lampFootXs } from '../models/beam.ts';
+import { LAMP_RIG, lampFootXs, lampFootprint } from '../models/beam.ts';
 import type { Vec3 } from '../models/tuples.ts';
 
 /**
@@ -115,20 +115,6 @@ export function defaultAim(stageSide: number, podium: Vec3 | null): LightAim {
   };
 }
 
-/**
- * Gives the feet of the beams on the stage top for an aim: the row of feet of `LAMP_RIG` around the
- * center of the beams of the aim, in the order of the lamps. A solo gathers the feet, because its
- * pool has a smaller radius across the stage.
- *
- * @param aim The aim of the stage lights.
- * @param stageSide The stage side `S`, in meters.
- * @returns The feet, as (x, z), in meters.
- */
-export function lampFeet(aim: LightAim, stageSide: number): StagePair[] {
-  const spread = Math.min(1, aim.radius[0] / (LIGHT_POOL.radiusX * stageSide));
-  return lampFootXs(stageSide, spread).map((x): StagePair => [aim.beam[0] + x, aim.beam[1]]);
-}
-
 /** The uniforms of the pool in a shader. Materials that share them share one pool. */
 export interface PoolUniforms {
   /** The center (x, z) and the inverse radii (1 / x radius, 1 / z radius), in meters. */
@@ -139,6 +125,15 @@ export interface PoolUniforms {
   readonly uLightPoolLevels: { value: Vector2 };
   /** The inverse radius of the pool on the players and the props behind its center. */
   readonly uLightPoolBack: { value: number };
+  /** The foot (x, z) of each beam on the stage top, in meters. */
+  readonly uLampFeet: { value: Vector2[] };
+  /**
+   * The shape of the pool of a beam: its direction on the stage top (x, z), and the inverse radii
+   * along it and across it.
+   */
+  readonly uLampFootprint: { value: Vector4 };
+  /** The extra light of the key light in the middle of a pool, and the lean of a beam for each meter of height. */
+  readonly uLampLevel: { value: Vector2 };
 }
 
 /**
@@ -153,7 +148,65 @@ export function createPoolUniforms(): PoolUniforms {
     uLightPoolSpot: { value: new Vector4(0, 0, 0, 0) },
     uLightPoolLevels: { value: new Vector2(1, 0) },
     uLightPoolBack: { value: 0 },
+    uLampFeet: { value: Array.from({ length: LAMP_COUNT }, () => new Vector2()) },
+    uLampFootprint: { value: new Vector4(0, 1, 1, 1) },
+    uLampLevel: { value: new Vector2(0, 0) },
   };
+}
+
+/** The number of pools in the shader: one for each lamp, and at least one for the array. */
+const LAMP_COUNT = Math.max(1, LAMP_RIG.count);
+
+/** The look of the lit pools that the beams make on the stage top (design 4.5). */
+export const LAMP_POOL = {
+  /**
+   * The extra light of the key light in the middle of a pool, as a part of its light. The hall has
+   * it; the other venues have no pools of lamps.
+   */
+  level: 1.2,
+  /**
+   * The part of the radius of a pool where its light starts to fall to the edge. A spotlight has a
+   * flat middle and a soft edge, so the pool is not a Gaussian spot.
+   */
+  core: 0.35,
+} as const;
+
+/**
+ * Gives the feet of the beams on the stage top for an aim: the row of feet of {@link LAMP_RIG}
+ * around the center of the beams of the aim, in the order of the lamps. A solo gathers the feet,
+ * because its pool has a smaller radius across the stage.
+ *
+ * @param aim The aim of the stage lights.
+ * @param stageSide The stage side `S`, in meters.
+ * @returns The feet, as (x, z), in meters.
+ */
+export function lampFeet(aim: LightAim, stageSide: number): StagePair[] {
+  const spread = Math.min(1, aim.radius[0] / (LIGHT_POOL.radiusX * stageSide));
+  return lampFootXs(stageSide, spread).map((x): StagePair => [aim.beam[0] + x, aim.beam[1]]);
+}
+
+/**
+ * Sets the pools of the beams: the shader adds a part of the key light in each pool, so a pool has
+ * the shadows of the key light. A level of 0 gives no pool.
+ *
+ * @param uniforms The uniforms of {@link createPoolUniforms}.
+ * @param feet The feet of the beams ({@link lampFeet}).
+ * @param stageSide The stage side `S`, in meters.
+ * @param level The extra light of the key light in the middle of a pool, as a part of its light.
+ */
+export function setLampPools(
+  uniforms: PoolUniforms,
+  feet: readonly StagePair[],
+  stageSide: number,
+  level: number,
+): void {
+  const { along, across, direction, lean } = lampFootprint(stageSide);
+  for (const [i, spot] of uniforms.uLampFeet.value.entries()) {
+    const [x, z] = feet[i] ?? feet[0] ?? [0, 0];
+    spot.set(x, z);
+  }
+  uniforms.uLampFootprint.value.set(direction[0], direction[1], 1 / along, 1 / across);
+  uniforms.uLampLevel.value.set(feet.length > 0 ? level : 0, lean);
 }
 
 /**
@@ -198,6 +251,13 @@ vec2 lightPoolS = ( lightPoolWorld.xz - uLightPoolSpot.xy ) * uLightPoolSpot.zw;
 PLAYER_SPOT
 float lightPool = uLightPoolLevels.x + ( 1.0 - uLightPoolLevels.x ) * exp( -dot( lightPoolD, lightPoolD ) );
 float lightPoolHot = 1.0 + uLightPoolLevels.y * exp( -dot( lightPoolS, lightPoolS ) );
+float lampPool = 0.0;
+for ( int i = 0; i < LAMP_COUNT; i ++ ) {
+  vec2 lampStep = lightPoolWorld.xz - uLampFeet[ i ] + uLampFootprint.xy * ( uLampLevel.y * lightPoolWorld.y );
+  vec2 lampD = vec2( dot( lampStep, uLampFootprint.xy ) * uLampFootprint.z, dot( lampStep, vec2( - uLampFootprint.y, uLampFootprint.x ) ) * uLampFootprint.w );
+  lampPool += 1.0 - smoothstep( LAMP_CORE, 1.0, length( lampD ) );
+}
+lightPoolHot += uLampLevel.x * lampPool;
 `;
 
 /**
@@ -297,11 +357,14 @@ export function addLightPool(
   shader.uniforms['uLightPoolSpot'] = uniforms.uLightPoolSpot;
   shader.uniforms['uLightPoolLevels'] = uniforms.uLightPoolLevels;
   shader.uniforms['uLightPoolBack'] = uniforms.uLightPoolBack;
+  shader.uniforms['uLampFeet'] = uniforms.uLampFeet;
+  shader.uniforms['uLampFootprint'] = uniforms.uLampFootprint;
+  shader.uniforms['uLampLevel'] = uniforms.uLampLevel;
   const players = surface === 'players';
-  const pool = POOL_GLSL.replace('REACH_BACK', players ? REACH_BACK_GLSL : '').replace(
-    'PLAYER_SPOT',
-    players ? `lightPoolS /= ${LIGHT_POOL.playerSpot.toFixed(4)};` : '',
-  );
+  const pool = POOL_GLSL.replace('REACH_BACK', players ? REACH_BACK_GLSL : '')
+    .replace('PLAYER_SPOT', players ? `lightPoolS /= ${LIGHT_POOL.playerSpot.toFixed(4)};` : '')
+    .replaceAll('LAMP_COUNT', String(LAMP_COUNT))
+    .replaceAll('LAMP_CORE', LAMP_POOL.core.toFixed(4));
   // The key light of the stage reads its share after the lights, so only the players and the props
   // skip a light that cannot reach the pixel.
   const spots = players
@@ -312,7 +375,8 @@ export function addLightPool(
   shader.fragmentShader = shader.fragmentShader
     .replace(
       '#include <common>',
-      '#include <common>\nuniform vec4 uLightPool;\nuniform vec4 uLightPoolSpot;\nuniform vec2 uLightPoolLevels;\nuniform float uLightPoolBack;',
+      '#include <common>\nuniform vec4 uLightPool;\nuniform vec4 uLightPoolSpot;\nuniform vec2 uLightPoolLevels;\nuniform float uLightPoolBack;' +
+        `\nuniform vec2 uLampFeet[ ${LAMP_COUNT} ];\nuniform vec4 uLampFootprint;\nuniform vec2 uLampLevel;`,
     )
     .replace('#include <lights_fragment_begin>', pool + spots);
 }

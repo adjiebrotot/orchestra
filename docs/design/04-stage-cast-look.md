@@ -1491,6 +1491,13 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
   players and the props, a spotlight runs its shadow and its light only on a pixel that it can
   reach: inside its cone and facing it. Elsewhere its light is zero, so the image is the same.
   The stage keeps all lights, because it reads the share of the key light after them.
+- **Beam pools** (`LAMP_POOL`, `setLampPools()`). Each beam ends in a lit pool on the stage: the
+  shader adds a part of the key light around the foot of the beam. The pool has the shape of the
+  cone cut by the stage top, with a flat middle and a soft edge, and it follows the slant of the
+  beam. Its middle moves toward the lamp with the height, so a player gets light on the part that
+  the beam reaches. The added light is a part of the key light, so each pool has the shadows of the
+  key light, and the beam, the pool, and the shadows agree. Only the hall has pools
+  (`lampPool` of the venue look).
 - **Eye light** (`EYE_LIGHT_LOOK`, `scene/eye-light.ts`). As the eye light of a film set, a lamp
   up and to the left of the camera gives each eyeball of a hand rig (the finish `eye`) a soft
   highlight. Only these pixels see it, and it follows the camera in each camera mode. The key light

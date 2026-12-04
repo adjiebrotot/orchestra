@@ -652,6 +652,8 @@ export interface StageLightPalette {
   readonly rimIlluminance: number;
   /** The part of the rim light that the stage floor takes, from 0 to 1 ({@link RIM_LIGHT}). */
   readonly rimFloor: number;
+  /** The extra light of the key light in the pools of the beams, as a part of its light ({@link LAMP_POOL}). */
+  readonly lampPool: number;
   /** The sky color of the fill hemisphere light, in sRGB. */
   readonly fillSky: string;
   /** The ground color of the fill hemisphere light, in sRGB. */

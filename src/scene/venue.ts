@@ -9,6 +9,7 @@ import type { EnvironmentPalette } from './environment.ts';
 import type { BackdropLens } from './focus.ts';
 import { BACK_ROW_LIGHT, FILL, KEY_LIGHT, RIM_LIGHT, SIDE_LIGHT } from './lights.ts';
 import type { StageLightPalette } from './lights.ts';
+import { LAMP_POOL } from './light-pool.ts';
 import { CLEAR_COLOR, POST_LOOK, ROOM_HAZE } from './post.ts';
 
 /** The identifiers of the venues around the stage (design 4.5). */
@@ -357,6 +358,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
         rimColor: RIM_LIGHT.color,
         rimIlluminance: RIM_LIGHT.illuminance,
         rimFloor: RIM_LIGHT.floor,
+        lampPool: LAMP_POOL.level,
         fillSky: FILL.sky,
         fillGround: FILL.ground,
         fillIntensity: FILL.intensity,
@@ -395,6 +397,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       rimColor: c.rimColor,
       rimIlluminance: c.rimIlluminance,
       rimFloor: 1,
+      lampPool: 0,
       fillSky: c.fillSky,
       fillGround: c.fillGround,
       fillIntensity: c.fillIntensity,

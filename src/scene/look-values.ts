@@ -21,7 +21,7 @@ import { GRADE } from './grade.ts';
 import { BRIDGE } from './hall-bridge.ts';
 import { GLOW_LIGHT, HALL_COLORS, HALL_FLOOR, HALL_LIGHT } from './hall.ts';
 import { STRING_SWING } from './harp-strings.ts';
-import { LIGHT_POOL } from './light-pool.ts';
+import { LAMP_POOL, LIGHT_POOL } from './light-pool.ts';
 import { MODE_BLEND } from './mode-blend.ts';
 import {
   BACK_ROW_LIGHT,
@@ -78,6 +78,7 @@ const LOOK_ROOTS = {
   INSTRUMENT_COLORS,
   KEY_LIGHT,
   KEY_PLACE,
+  LAMP_POOL,
   LAMP_RIG,
   LENS,
   LENS_FRINGE,
@@ -120,6 +121,7 @@ const LOAD_TIME_PATHS: ReadonlyMap<string, string> = new Map([
   ['STAGE_BAKE.bias', '`RECEIVER_FRAGMENT` of `scene/stage-bake.ts`'],
   ['STAGE_BAKE.skyReach', '`RECEIVER_FRAGMENT` of `scene/stage-bake.ts`'],
   ['FINISHES.*.crease', '`CREASE_COSINES` of `models/shading.ts`'],
+  ['LAMP_RIG.count', '`LAMP_COUNT` of `scene/light-pool.ts`'],
 ]);
 
 /** A value of a look path: a number, a flag, a text, or a list of such values. */
