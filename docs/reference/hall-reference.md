@@ -141,14 +141,15 @@ makes from the facts of its sources.
   `hall-target.webp`). A warm wash from above makes the upper part of the pipes glow gold, and
   the feet stay darker.
 - On each side of the organ, a tall wall of vertical wood slats angles toward the audience like a
-  shell around the stage, with a warm light from below, as in `hall-target.webp` (section 2). The
-  slats fill framed fields between the pilasters of two orders, one over the other, so that the
-  wall reads as joinery in the order of the room (derived).
+  shell around the stage, with a warm light from below and from above, as in
+  `hall-target.webp` (section 2). The slats fill framed fields between the pilasters of two orders,
+  one over the other, so that the wall reads as joinery in the order of the room (derived).
 - The choir risers are wood steps: the face of each step is wood with a board line, and the tread
   is lighter, as in `hall-target.webp` and in the photos of Berlin and Carnegie Hall (section 3).
 - The wood of the walls, of the organ case, of the slats, and of the skirt of the stage is a deep
   red brown, with a small change of tone from one slat or board to the next, as in
-  `hall-target.webp` (section 2). The upper part of a slat wall stays dark, and the foot glows.
+  `hall-target.webp` (section 2). A slat wall glows in a warm light that grazes up from the lit
+  floor and falls down from the ceiling, and each polished slat catches a soft band of it.
 - The ceiling stays in a deep warm shade, and a faint warm base light keeps its coffers readable.
   The pool of each chandelier warms the coffers around it (`HALL_LIGHT.ceiling`).
 - The coffered ceiling is gilded: each rib has a gold line, and each coffer has a gold rosette, as

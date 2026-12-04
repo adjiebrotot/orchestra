@@ -193,6 +193,8 @@ uniform vec3 uBands;
 uniform vec4 uSplay;
 uniform float uPlain;
 uniform vec2 uBox;
+uniform vec4 uSlatWash;
+uniform vec2 uSlatReach;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -840,6 +842,18 @@ void main() {
     }
     float cove = exp(-a / (uWoodTone.w * uUnit));
     glowAdd = vec3(0.9, 0.36, 0.07) * uWoodTone.z * cove * (0.35 + 0.65 * groove) * tone;
+    // The light of the lit floor grazes up the wall, and the light of the ceiling falls down it,
+    // so the slats read as wood in a warm light and not as a dark wall.
+    float top = uWallHeight * uUnit;
+    float wash = uSlatWash.x * exp(-a / (uSlatReach.x * uUnit))
+      + uSlatWash.y * exp(-(top - a) / (uSlatReach.y * uUnit))
+      + uSlatWash.z;
+    glowAdd += (albedo * uWarm + vec3(0.9, 0.36, 0.07) * 0.14 * (0.35 + 0.65 * groove)) * wash;
+    // Each slat is polished and a little round: a soft band of its face catches the light, more on
+    // one slat than on the next.
+    float band = exp(-pow((fract(slat) - 0.36) / 0.13, 2.0));
+    float catchLight = 0.45 + 0.55 * hash2(vec2(floor(slat), 3.7));
+    glowAdd += vec3(1.0, 0.5, 0.18) * uSlatWash.w * band * catchLight * (wash + cove);
     ao = 1.0 - uAo.x * exp(-max(p.y, 0.0) / (uAo.y * uUnit));
     if (a > uOrder.z) {
       albedo = atticPanel(sdx, bayW, a, metal, relief);

@@ -187,6 +187,15 @@ export const HALL_WOOD = {
   slatGlow: 0.38,
   /** The height over which the light of that lamp falls to 1/e, in hall units. */
   slatReach: 0.13,
+  /**
+   * The wash of light on a slat wall, as a factor of the color of the wood: the light that grazes up
+   * from the lit floor, the light that falls down from the ceiling, and a base along the height.
+   */
+  slatWash: { floor: 0.6, top: 0.35, base: 0.12 },
+  /** The height over which the wash falls to 1/e: from the floor and from the ceiling, in hall units. */
+  slatWashReach: [0.5, 0.25],
+  /** The strength of the band of light that a polished slat catches, as a factor of the wash. */
+  slatBand: 0.7,
 } as const;
 
 /**
@@ -610,6 +619,15 @@ function shellMaterial(
           HALL_WOOD.slatReach,
         ),
       },
+      uSlatWash: {
+        value: new Vector4(
+          HALL_WOOD.slatWash.floor,
+          HALL_WOOD.slatWash.top,
+          HALL_WOOD.slatWash.base,
+          HALL_WOOD.slatBand,
+        ),
+      },
+      uSlatReach: { value: new Vector2(...HALL_WOOD.slatWashReach) },
     },
   });
   material.allowOverride = false;
