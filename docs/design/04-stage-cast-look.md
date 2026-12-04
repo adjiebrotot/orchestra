@@ -1530,6 +1530,14 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
   constant factor. Thus each step dims the beams by a small, almost equal amount, and the first
   steps from the default view keep the full beams. A short range removes the beams in two wheel
   steps.
+- **Contact occlusion** (`STAGE_BAKE.keyContact`, `bodyProxyMesh()`). Each layout bakes the soft
+  occlusion of the sky near each prop on the stage (G of the bake). In the hall, the sky passes of
+  the bake also see a box for each body part of the players and of the conductor, so that the floor
+  near a player gets the occlusion too. The key light takes a part of it, and not only the lights
+  with no shadow. Thus the floor in the light of the key light has a soft dark contact shadow under
+  and around each chair, stand, player, the podium, and the piano. The key passes have no box of a
+  body, because a coarse box gives a hard, boxy shadow, and the shadow map holds the shadows of the
+  players. The other venues keep a value of 0.
 - **Other terms.** Each layout bakes the soft key shadow on the stage one time
   (`scene/stage-bake.ts`), because the props and the stage do not move. A close shot adds a soft
   key and a kicker on the shade side of the subject (`scene/shot-light.ts`, 5.6). Room haze gives

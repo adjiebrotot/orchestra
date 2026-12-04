@@ -84,6 +84,7 @@ uniform float uHalfSide;
 uniform float uCornerCut;
 uniform sampler2D uStageBake;
 uniform float uStageBlur;
+uniform float uKeyContact;
 // The share of the key light that reaches the point, after the lights: its shadow map and the
 // bake of the static props. It is 1 on a material with no shadow map.
 float stageKeyShare = 1.0;
@@ -325,7 +326,7 @@ function addBakeToLights(fragmentShader: string): string {
         'spotLightShadow.shadowRadius',
         'spotLightShadow.shadowRadius * uStageBlur',
       );
-      return `#if ( UNROLLED_LOOP_INDEX == 0 )\n\t\tstageKeyShare = ${lit}min( ${wide}, stageBake.r ) : stageBake.r;\n\t\tdirectLight.color *= stageKeyShare;\n\t\t#endif`;
+      return `#if ( UNROLLED_LOOP_INDEX == 0 )\n\t\tstageKeyShare = ${lit}min( ${wide}, stageBake.r ) : stageBake.r;\n\t\tstageKeyShare *= mix( 1.0, stageBake.g, uKeyContact );\n\t\tdirectLight.color *= stageKeyShare;\n\t\t#endif`;
     })
     .replace(
       'directLight.color *= lightPool;',
@@ -346,6 +347,12 @@ export interface StageBakeUniforms {
   readonly uShadowLift: { value: number };
   /** The factor of the blur radius of the key shadow on the stage: 1, or `STAGE_SHADOW.radius`. */
   readonly uStageBlur: { value: number };
+  /**
+   * The part of the contact occlusion (G of the bake) that the key light takes, from 0 to 1. The
+   * contact occlusion darkens the floor near each prop and each body, also in the light of the key
+   * light, as a soft contact shadow.
+   */
+  readonly uKeyContact: { value: number };
 }
 
 /**
@@ -358,6 +365,7 @@ export function noBakeUniforms(): StageBakeUniforms {
     uStageBake: { value: noBakeTexture() },
     uShadowLift: { value: 1 },
     uStageBlur: { value: 1 },
+    uKeyContact: { value: 0 },
   };
 }
 
@@ -520,6 +528,7 @@ export function createStageMaterial(
     shader.uniforms['uStageBake'] = bake.uStageBake;
     shader.uniforms['uShadowLift'] = bake.uShadowLift;
     shader.uniforms['uStageBlur'] = bake.uStageBlur;
+    shader.uniforms['uKeyContact'] = bake.uKeyContact;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',

@@ -28,7 +28,9 @@ import type {
 import { rimLightPlace } from '../models/beam.ts';
 import { BODY_BONES, DIGIT_BONES } from '../models/body-format.ts';
 import { CONDUCTOR } from '../models/cast.ts';
+import type { PlacedBox } from '../models/footprint.ts';
 import type { SceneLayout } from '../models/layout.ts';
+import { layoutObstacles } from '../models/layout-scene.ts';
 import { boneIndex } from '../models/rig.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { headOf } from '../pose/plan.ts';
@@ -121,6 +123,7 @@ import { aimGap, easeAim, easeShare, soloAim } from './solo-light.ts';
 import { STAGE_SHADOW, WALNUT_STAGE, createStage, noBakeUniforms } from './stage.ts';
 import { VariantMaterials } from './variants.ts';
 import type { StageBakeUniforms } from './stage.ts';
+import { bodyProxyMesh } from './body-proxies.ts';
 import { bakeStageSteps } from './stage-bake.ts';
 import { compileInto, gpuDoneSteps, programsReadySteps } from './programs.ts';
 import { depthGeometryOf } from './shared-corners.ts';
@@ -177,6 +180,21 @@ export function playerSpots(layout: SceneLayout): PlayerSpot[] {
 
 /** The top of a head above the middle of its head bone, in meters: the head of the elephant. */
 const HEAD_TOP = 0.5;
+
+/**
+ * Gives the boxes of the bodies of the players and of the conductor, for the contact occlusion of
+ * the bake (design 4.5). The props have their own geometry in the bake.
+ *
+ * @param layout The layout.
+ * @param models The player models of the layout.
+ * @returns The placed boxes.
+ */
+function bodyBoxes(layout: SceneLayout, models: ModelCache): PlacedBox[] {
+  const count = layout.players.length + (layout.conductor ? 1 : 0);
+  return layoutObstacles(layout, models)
+    .slice(0, count)
+    .flatMap((obstacle) => obstacle.boxes);
+}
 
 /**
  * Gives the highest point of the players above the stage top: the top of the stage in the first
@@ -436,6 +454,8 @@ interface LayoutBake {
   readonly stage: Mesh;
   /** The merged props of the layout: a caster. */
   readonly props: Mesh;
+  /** The proxies of the bodies of the players, which hide the sky in the bake, or `null`. */
+  readonly bodies: Mesh | null;
   /** The uniforms of the stage material that hold the bake. */
   readonly uniforms: StageBakeUniforms;
   /** The target that holds the bake. */
@@ -718,6 +738,7 @@ export class StageScene {
     // new layout. A shown layout is under the cover of the stage while a new one builds (PF1).
     setPoolAim(this.#pool, aim);
     const bakeUniforms = noBakeUniforms();
+    bakeUniforms.uKeyContact.value = look.lights.keyContact;
     const stageGroup = createStage(
       layout.stageSide,
       podium,
@@ -778,7 +799,16 @@ export class StageScene {
     yield* this.#compileSteps(scene, camera.camera, players);
     let bake: LayoutBake | null = null;
     if (this.#post && stage) {
-      bake = yield* this.#bakeSteps(scene, layout.stageSide, stage, props, bakeUniforms, pending);
+      const bodies = look.lights.keyContact > 0 ? bodyProxyMesh(bodyBoxes(layout, models)) : null;
+      bake = yield* this.#bakeSteps(
+        scene,
+        layout.stageSide,
+        stage,
+        props,
+        bodies,
+        bakeUniforms,
+        pending,
+      );
     }
     const captureHidden: Object3D[] = [playerGroup, props];
     if (beam) {
@@ -1122,6 +1152,7 @@ export class StageScene {
    * @param stageSide The stage side `S`, in meters.
    * @param stage The stage mesh.
    * @param props The merged props.
+   * @param bodies The proxies of the bodies of the players, or `null`.
    * @param uniforms The uniforms of the stage material that get the bake.
    * @param pending The build that frees the target if it does not show, or `null`.
    * @returns The steps, which return the bake of the layout.
@@ -1131,6 +1162,7 @@ export class StageScene {
     stageSide: number,
     stage: Mesh,
     props: Mesh,
+    bodies: Mesh | null,
     uniforms: StageBakeUniforms,
     pending: PendingBuild | null,
   ): Steps<LayoutBake> {
@@ -1140,6 +1172,7 @@ export class StageScene {
       keyPosition: keyLightPosition(stageSide),
       casters: [stage, props],
       receiver: stage,
+      skyCasters: bodies ? [bodies] : [],
     });
     pending?.targets.push(target);
     uniforms.uStageBake.value = target.texture;
@@ -1147,7 +1180,7 @@ export class StageScene {
     uniforms.uStageBlur.value = STAGE_SHADOW.radius;
     stage.castShadow = false;
     props.castShadow = false;
-    return { stageSide, stage, props, uniforms, target };
+    return { stageSide, stage, props, bodies, uniforms, target };
   }
 
   /**
@@ -1827,6 +1860,7 @@ export class StageScene {
         bake.stageSide,
         bake.stage,
         bake.props,
+        bake.bodies,
         bake.uniforms,
         null,
       );
@@ -1854,6 +1888,7 @@ export class StageScene {
       return;
     }
     this.#view.bake?.target.dispose();
+    this.#view.bake?.bodies?.geometry.dispose();
     this.#view.capture?.target.dispose();
     disposeTree(this.#view.scene, new Set([...this.#materials, ...this.#variants.copies]));
     this.#view.camera.dispose();

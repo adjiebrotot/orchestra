@@ -58,6 +58,13 @@ export const STAGE_BAKE = {
   offset: 0.01,
   /** The distance at which a surface hides a point, in meters: below it, the point sees itself. */
   bias: 0.03,
+  /**
+   * The part of the contact occlusion that the key light takes on the stage of the hall, from 0 to
+   * 1. The occlusion of the bake darkens the floor near each prop and each body. Without this
+   * part, only the lights with no shadow took it, and the floor in the key light showed no soft
+   * dark under the chairs, the stands, and the players.
+   */
+  keyContact: 1,
 } as const;
 
 /** The golden angle, in radians. */
@@ -312,6 +319,12 @@ interface StageBakeOptions {
   readonly casters: readonly Mesh[];
   /** The mesh that receives the bake: the stage. */
   readonly receiver: Mesh;
+  /**
+   * The meshes that hide only the sky: the proxies of the bodies of the players. The key light has
+   * the shadow map for them, and a coarse proxy would give a hard, boxy shadow. The sky takes them,
+   * so the floor near a body gets a soft contact occlusion.
+   */
+  readonly skyCasters?: readonly Mesh[];
 }
 
 /**
@@ -339,6 +352,7 @@ export function* bakeStageSteps(
   options: StageBakeOptions,
 ): Steps<WebGLRenderTarget> {
   const { stageSide, keyPosition, casters, receiver } = options;
+  const skyCasters = options.skyCasters ?? [];
   const bake = STAGE_BAKE;
   const target = new WebGLRenderTarget(bake.size, bake.size, {
     type: HalfFloatType,
@@ -354,6 +368,13 @@ export function* bakeStageSteps(
   const casterScene = new Scene();
   for (const caster of casters) {
     casterScene.add(placedCopy(caster, depthMaterial));
+  }
+  // The sky passes also draw the proxies of the bodies.
+  const skyScene = skyCasters.length > 0 ? new Scene() : casterScene;
+  if (skyScene !== casterScene) {
+    for (const caster of [...casters, ...skyCasters]) {
+      skyScene.add(placedCopy(caster, depthMaterial));
+    }
   }
   const prepass = new ShaderMaterial({
     vertexShader: RECEIVER_VERTEX,
@@ -379,11 +400,13 @@ export function* bakeStageSteps(
     const passes = [
       ...keyLightPoints(keyPosition, bake.lightSize, bake.keySamples).map((point) => ({
         material: key,
+        scene: casterScene,
         camera: keyCamera(point, stageSide),
         weight: 1 / bake.keySamples,
       })),
       ...skyDirections(bake.skySamples).map((direction) => ({
         material: sky,
+        scene: skyScene,
         camera: skyCamera(direction, stageSide),
         weight: 1 / bake.skySamples,
       })),
@@ -436,14 +459,14 @@ export function* bakeStageSteps(
       renderer.render(receiverScene, flat);
     });
 
-    for (const [i, { material, camera, weight }] of passes.entries()) {
+    for (const [i, { material, scene, camera, weight }] of passes.entries()) {
       if (i % BAKE_PASSES_PER_STEP === 0) {
         yield;
       }
       run(() => {
         renderer.setRenderTarget(depth);
         renderer.clear(false, true, false);
-        renderer.render(casterScene, camera);
+        renderer.render(scene, camera);
         const uniforms = material.uniforms;
         setUniform(uniforms, 'uDepth', depth.depthTexture);
         setUniform(

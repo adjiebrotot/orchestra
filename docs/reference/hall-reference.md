@@ -70,7 +70,8 @@ makes from the facts of its sources.
   a lit pool on the floor. The lamps of one bar aim the same way, so the beams, the pools, and the
   shadows of the objects in them agree.
 - (derived) A shadow is darkest where the object touches the floor, and its edge softens with the
-  distance from the contact point, because the lamp has a size.
+  distance from the contact point, because the lamp has a size. The floor close to an object also
+  gets less light from the room around it, so a soft dark band stands around each contact.
 
 ## 4. Use in the app
 
