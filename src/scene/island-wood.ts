@@ -11,7 +11,7 @@ export const ISLAND_WOOD = {
    */
   bleach: [1.24, 1.0, 0.8],
   /** The largest share of the bleached color in a board. */
-  bleachShare: 0.62,
+  bleachShare: 0.46,
   /** The part of the light that the open furrows of the grain lose. */
   furrow: 0.34,
   /** The part of the light that a board loses at its edge, where it is worn, damp, and dirty. */

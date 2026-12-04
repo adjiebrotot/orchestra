@@ -2283,7 +2283,9 @@ stay intact.
     their colors from the same constants (`plank`, `plankLight`, and `post` of
     `BUILDING_COLORS`, `plankColor()`). Thus the parts are one wood. The brown is less orange
     than wood with a finish. The sun bleached it to a pale warm gray in patches and on the
-    ridges of the growth rings (`bleach`). The grain is open, with dark furrows between the
+    ridges of the growth rings (`bleach`). The bleach is light, so the deck stays a warm
+    honey brown (`bleachShare`). Reason: a strong bleach made the deck gray beside the warm sand.
+    The grain is open, with dark furrows between the
     fibers. A board has its own tone, worn dark edges, thin checks along the grain, and two
     nails with a stain of rust at each joist. The wood has no gloss and shows no reflection.
     Reason: boards with an even color, a fine grain, and a reflection of the players looked as
