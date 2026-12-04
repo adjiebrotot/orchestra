@@ -4,7 +4,6 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { addBox, addFacing, addPrism, framePoint } from './hall-mesh.ts';
 import type { TriangleList, WallFrame } from './hall-mesh.ts';
-import { addCrest } from './hall-crest.ts';
 import { addBands } from './hall-order.ts';
 import type { EntablatureBand } from './hall-order.ts';
 import { FIXED_KIND, HALL_KIND, ORGAN_KIND } from './hall-shader.ts';
@@ -40,8 +39,8 @@ export interface CaseSection {
  * halls. From the left, the case has an outer tower, a flat, the tall middle tower, a flat, and an
  * outer tower. The towers stand out of the case, and the tops of their pipes rise to a peak, while
  * the tops of the pipes of the flats fall to a valley. Gilded pipe shades of pierced carving fill
- * the space over the pipes. A cornice tops each section, the gilded paw mark of the logo crowns
- * the middle tower (`CREST` of `hall-crest.ts`), and a gilded urn stands on each outer tower
+ * the space over the pipes. A cornice tops each section, and the middle tower ends with its
+ * cornice, with no crest. A gilded urn stands on each outer tower
  * (`docs/reference/hall-reference.md`, "The organ"). The values are parts of the hall unit.
  */
 export const ORGAN = {
@@ -462,8 +461,8 @@ function addUrn(list: TriangleList, at: Vec3, unit: number, palette: HallPalette
 
 /**
  * Adds the organ (design 4.5, hall): the ledge on the wall behind the stage, the sections of the
- * case with their pipes and pipe shades, a post of wood between two sections, the crest on the
- * middle tower, and an urn on each outer tower. The faces are fixed: the organ stands on a wall
+ * case with their pipes and pipe shades, a post of wood between two sections, and an urn on each
+ * outer tower. The faces are fixed: the organ stands on a wall
  * high over the stage, so it never hides a player. The pipes have the offset {@link FIXED_KIND},
  * because their own wash lights them. Each other face of the case has the offset
  * {@link ORGAN_KIND}, so that the wash of the stage end lights it.
@@ -511,18 +510,7 @@ export function addOrgan(list: TriangleList, room: HallRoom, palette: HallPalett
       ['-z', '-y'],
     );
   }
-  // The crest on the middle tower, and an urn on each outer tower.
-  const middle = sections[Math.floor(sections.length / 2)];
-  if (middle) {
-    const top = foot + middle.section.top * unit + cornice;
-    addCrest(
-      list,
-      top,
-      z0 + (ORGAN.plane + middle.section.out) * unit - 0.004 * unit,
-      unit,
-      palette,
-    );
-  }
+  // An urn on each outer tower. The middle tower ends with its cornice.
   for (const placed of [sections[0], sections.at(-1)]) {
     const a = placed?.corners[0];
     const b = placed?.corners.at(-1);

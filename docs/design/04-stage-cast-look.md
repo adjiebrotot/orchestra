@@ -1589,7 +1589,7 @@ The concert hall (`HALL` of `scene/hall.ts`) is the default venue (`DEFAULT_SCEN
 Vienna or Boston Symphony Hall: a tall rectangular room with straight walls. This form of a real
 hall wins over the round hall that `scene.png` shows (design 1).
 
-- **Motifs.** The crest over the organ is the paw mark of Pawchestra. As ornament, the hall uses
+- **Motifs.** The organ has no crest, and no emblem stands over it. As ornament, the hall uses
   only secular motifs of music and of classical architecture: lyres, laurel, urns, masks,
   rosettes of round petals, and the names of composers. It uses no church motif: no glory or
   sunburst, no cross, no halo or star in a ring, no saint or angel, no rose window, and no Gothic
@@ -1796,15 +1796,8 @@ hall wins over the round hall that `scene.png` shows (design 1).
   carving fills the space between the tops of the pipes and the cornice (kind `tracery`), with an
   arch over the top of each pipe. The carving is a trellis of diagonal bars with a round boss at
   each crossing and a bud in each lozenge, as the gilded grilles of classical rooms, because a
-  lattice of quatrefoils read as the tracery of a church. A gilded crest crowns the middle tower
-  (`CREST`, `addCrest()` of `scene/hall-crest.ts`): the paw mark of the logo (the vector paw of
-  `index.html`), a main pad with four toe pads in an arc above it, on a gilded plinth. Thus the
-  hall carries the mark of Pawchestra. Each pad is a dome of rings over the outline of the logo
-  (`CREST.dome`), with a smooth normal at each point, so that it reads as cast gilt with a lit top,
-  a shaded foot, and the glints of the room. A small C scroll at each side of the foot stands a
-  little behind the paw, so that its tail passes behind the main pad and the paw sits in the
-  classical case.
-  It stands in front of the entablature of the order. A gilded urn stands on each outer tower. The
+  lattice of quatrefoils read as the tracery of a church. The middle tower ends with its own
+  cornice and has no crest. A gilded urn stands on each outer tower. The
   case stands on a ledge of wood with a panelled front, on the cornice of the stage wall. A pipe is
   a conical foot and a round body (`ORGAN.pipe`). The local height of a pipe is the height above
   its foot, so the shader draws each mouth at the same height over its foot (`uPipe` of
@@ -1815,7 +1808,7 @@ hall wins over the round hall that `scene.png` shows (design 1).
   (`HALL_LIGHT.organWash`) tints the bands a soft gold: the upper part of each pipe glows, and the
   feet stay darker, as in `hall-target.webp`. Each other face of the case has
   the kind offset `ORGAN_KIND`, so that the warm wash of the stage end (`HALL_LIGHT.endWash`)
-  lights the carving, the cornices, and the crest with the wood, and the crown of the room does
+  lights the carving and the cornices with the wood, and the crown of the room does
   not fall into the shade of the room above. No window stands in the part of the wall behind the
   organ.
 - **Slat walls.** On each side of the organ, a tall wall of vertical slats of warm wood angles

@@ -139,10 +139,9 @@ makes from the facts of its sources.
   crown of the room (section 2, section 3, "The organ"). The case has towers that stand out of it
   and flats between them, symmetric about the stage axis. The tops of the pipes of a tower rise to
   a peak, and the tops of the pipes of a flat fall to a valley. Gilded carving fills the space over
-  the pipes, a cornice tops each section, and a gilded crest crowns the middle tower (derived from
-  `hall-target.webp`). The carving is a classical trellis, because a lattice of quatrefoils read
-  as church tracery (derived). The crest is the paw mark of the logo of Pawchestra in gilded
-  relief, with no wreath, ring, or shield around it (derived). The pipes are polished metal of a
+  the pipes, and a cornice tops each section (derived from `hall-target.webp`). The middle tower
+  ends with its cornice and has no crest (derived). The carving is a classical trellis, because a
+  lattice of quatrefoils read as church tracery (derived). The pipes are polished metal of a
   light warm silver (section 3, "The organ"): each pipe has a bright vertical band and darker
   edges, and a warm wash from above tints the upper part of the pipes a soft gold. The feet stay
   darker.
