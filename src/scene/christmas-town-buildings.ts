@@ -72,6 +72,16 @@ export const BUILDINGS = {
     dial: 0.68,
     belfryWidth: 0.5,
     door: { width: 1.5, spring: 2.3 },
+    /**
+     * The doors of the portal: the linear color of the planks, the light of the fanlight at its
+     * foot and at its apex, and the half width of the line of light between the two leaves.
+     */
+    portal: {
+      wood: [0.13, 0.065, 0.03],
+      glow: [2.2, 1.2, 0.45],
+      apex: [1.4, 0.7, 0.24],
+      seam: 0.018,
+    },
     rose: 5.3,
     lantern: 1.45,
     nave: { width: 2.1, length: 4.2, height: 0.55 },
@@ -133,8 +143,8 @@ function towerStages(h: number): TowerStages {
 }
 
 /**
- * Gives the lights that the church adds to the bake: its lit door, its lanterns, its round
- * window, and its clock.
+ * Gives the lights that the church adds to the bake: the fanlight and the line of light of its
+ * doors, its lanterns, its round window, and its clock.
  *
  * @param church The church.
  * @returns The lights.
@@ -144,7 +154,7 @@ export function churchLights(church: Church): BakeLight[] {
   const t = church.tower;
   const { clock } = towerStages(church.height);
   return [
-    { at: onFacade(f, t / 2, 1.6, 1.2), color: [0.9, 0.5, 0.18], reach: 3.5 },
+    { at: onFacade(f, t / 2, 2.6, 1.2), color: [0.45, 0.25, 0.09], reach: 3.5 },
     { at: onFacade(f, t / 2, CHURCH.rose, 0.9), color: [0.3, 0.17, 0.07], reach: 2.2 },
     { at: onFacade(f, t / 2, clock, 0.8), color: [0.22, 0.2, 0.14], reach: 1.8 },
     lanternLight(f, t / 2 - CHURCH.lantern),
@@ -227,6 +237,63 @@ function addLancet(
     } else {
       list.smooth(bake, center, a, b, colors);
     }
+  }
+}
+
+/**
+ * Adds the doors of the portal of the church: two leaves of dark planks with iron straps and
+ * rings, a thin line of warm light between them, and a lit pointed fanlight over a stone lintel
+ * with a mullion. A portal that was one lit face was a flat bright slab at the top of a wide shot.
+ *
+ * @param list The triangles.
+ * @param bake The lights of the bake.
+ * @param f The frame of the front of the tower.
+ * @param u The middle of the portal along the front.
+ * @param stone The color of the lintel and of the mullion.
+ */
+function addPortalDoor(list: Triangles, bake: Bake, f: Facade, u: number, stone: Rgb): void {
+  const { width, spring } = CHURCH.door;
+  const { wood, glow, apex, seam } = CHURCH.portal;
+  const l = u - width / 2;
+  const r = u + width / 2;
+  const top = spring - 0.08;
+
+  // The fanlight: lit glass in the pointed part over the spring.
+  addLancet(list, bake, f, lancetOutline(u, spring, spring, width).slice(1), 0.13, [glow, apex]);
+  bar(list, bake, f, [u, spring], [u, spring + width * 0.84], 0.07, 0.15, stone);
+  block(list, bake, f, [l - 0.02, top, r + 0.02, spring + 0.04], [0.11, 0.17], stone);
+
+  // The two leaves, with a line of light between them.
+  list.add(
+    onFacade(f, u - seam, 0, 0.125),
+    onFacade(f, u + seam, 0, 0.125),
+    onFacade(f, u + seam, top, 0.125),
+    apex,
+  );
+  list.add(
+    onFacade(f, u - seam, 0, 0.125),
+    onFacade(f, u + seam, top, 0.125),
+    onFacade(f, u - seam, top, 0.125),
+    apex,
+  );
+  for (const [a, b] of [
+    [l, u - seam],
+    [u + seam, r],
+  ] as const) {
+    list.withSurface(SURFACES.planks, () => panel(list, bake, f, [a, 0, b, top], 0.13, wood));
+    for (const v of [0.45, 1.2, 1.9]) {
+      block(
+        list,
+        bake,
+        f,
+        [a + 0.05, v - 0.035, b - 0.05, v + 0.035],
+        [0.13, 0.155],
+        FACADE_COLORS.iron,
+      );
+    }
+  }
+  for (const sign of [-1, 1]) {
+    addBall(list, bake, onFacade(f, u + sign * 0.14, 1.05, 0.18), 0.05, FACADE_COLORS.iron, 0.4, 0);
   }
 }
 
@@ -411,10 +478,10 @@ function addSteppedGable(
 
 /**
  * Adds the church: a tower of whitewashed plaster with corner stones, string courses, a pointed
- * portal with a lit doorway and iron lanterns, a round window, a lit clock on each side, paired
- * pointed openings of the belfry, an eight-sided spire of green copper with a gold ball, and the
- * nave behind it with buttresses, pointed lit windows, a stepped gable, and a tiled roof under
- * snow.
+ * portal with plank doors under a lit fanlight and iron lanterns, a round window, a lit clock on
+ * each side, paired pointed openings of the belfry, an eight-sided spire of green copper with a
+ * gold ball, and the nave behind it with buttresses, pointed lit windows, a stepped gable, and a
+ * tiled roof under snow.
  *
  * @param list The triangles.
  * @param bake The lights of the bake.
@@ -527,8 +594,9 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
     }
   }
 
-  // The front: a pointed portal with steps of stone around the lit doorway, two iron lanterns,
-  // a round window over it, and a tall lit window in the middle stage.
+  // The front: a pointed portal with steps of stone around two leaves of planks under a lit
+  // fanlight, two iron lanterns, a round window over it, and a tall lit window in the middle
+  // stage.
   const u = t / 2;
   const door = CHURCH.door;
   addLancet(
@@ -540,10 +608,7 @@ export function addChurch(list: Triangles, bake: Bake, church: Church, bulbs: Bu
     mix(stone, [0, 0, 0], 0.15),
   );
   addLancet(list, bake, f, lancetOutline(u, 0, door.spring, door.width + 0.4), 0.1, stone);
-  addLancet(list, bake, f, lancetOutline(u, 0, door.spring, door.width), 0.13, [
-    [2.2, 1.2, 0.45],
-    [1.4, 0.7, 0.24],
-  ]);
+  addPortalDoor(list, bake, f, u, stone);
   for (const [k, reach] of [0.3, 0.55].entries()) {
     block(
       list,

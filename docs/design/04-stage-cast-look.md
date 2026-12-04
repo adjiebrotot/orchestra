@@ -2001,7 +2001,10 @@ stay intact.
     round normals and the snow grain, so they show no flat faces.
   - **Church.** The tower of the church has plaster with corner stones, a lit clock on each side,
     paired pointed openings in its belfry, and a copper spire. A pointed portal with two iron
-    lanterns opens to the town. The nave has buttresses, pointed lit windows, and a stepped
+    lanterns faces the town (`BUILDINGS.church.portal`): two leaves of dark planks with iron
+    straps, a thin line of warm light between them, and a lit fanlight with a mullion over a
+    stone lintel. A portal that was one lit face was a flat bright slab at the top of the wide
+    shots. The nave has buttresses, pointed lit windows, and a stepped
     gable beside the tower. The church stands on a level place of a hill far behind the town
     (`TOWN.church`), so that the default view shows the night behind the tree, and the back
     street ends at its portal.
