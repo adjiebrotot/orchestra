@@ -1577,7 +1577,8 @@ hall wins over the round hall that `scene.png` shows (design 1).
   orchestra stay dim.
 - **Stalls.** The floor in front of the stage holds flat rows of red seats that face the stage
   (`addStalls()` of `scene/hall-seats.ts`). The first row stands `SEATS.stalls.frontGap` in front of
-  the curved front edge of the stage. A block of seats splits into parts of at most `SEATS.part` seats. The rows
+  the curved front edge of the stage, a small gap, so that the red seats are near the stage as in
+  `hall-target.webp`. A block of seats splits into parts of at most `SEATS.part` seats. The rows
   stand on one grid from the wall at the audience end, and each part starts at the first row that
   keeps the gap, so the front of the stalls follows the curve in steps. A row has a middle block and
   a block at each side, with an aisle between them (`SEATS`, `seatBlocks()`). The blocks end on

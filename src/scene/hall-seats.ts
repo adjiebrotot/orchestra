@@ -32,7 +32,7 @@ export const SEATS = {
    * The stalls: the free depth between the front edge of the stage and the first row, in meters,
    * and the free depth between the last row and the wall at the audience end.
    */
-  stalls: { frontGap: 3, endGap: 2.4, pitch: 1.05 },
+  stalls: { frontGap: 1.6, endGap: 2.4, pitch: 1.05 },
   /**
    * The red carpet of the stalls, in meters: its height above the floor, the free width between
    * its edge and the seats, and the free depth between the stage and the carpet in front of the
