@@ -39,6 +39,7 @@ import type { ScenePose } from '../pose/types.ts';
 import { freeBeamOpacity } from '../shots/beam-opacity.ts';
 import type { FrameCover, ScreenBox, ViewFrame } from '../shots/frame.ts';
 import { CONDUCTOR_OWNER } from '../shots/clearance.ts';
+import type { ShotRoom } from '../shots/room.ts';
 import type { CameraPose } from '../shots/types.ts';
 import { CINEMA_ASPECT } from '../shots/view.ts';
 import type { ModelCache } from '../models/model-cache.ts';
@@ -69,7 +70,7 @@ import { hallStage } from './hall-stage.ts';
 import { updateSeeThrough } from './see-through.ts';
 import type * as TownModule from './christmas-town.ts';
 import type * as IslandModule from './island.ts';
-import { DEFAULT_SCENE, lampsOf, venueLookOf } from './venue.ts';
+import { DEFAULT_SCENE, cameraRoomOf, lampsOf, venueLookOf } from './venue.ts';
 import type { SceneId, VenueLook } from './venue.ts';
 import { BeamDepth, setBeamFrame } from './beam.ts';
 import { setBodyMapScale } from './body-texture.ts';
@@ -384,6 +385,8 @@ interface LayoutView {
   readonly stageSide: number;
   /** The lamps of the venue, with the places and the cones of the visible beams (design 4.5). */
   readonly lamps: LampSet;
+  /** The free space of the film camera, or `null` for a venue with no walls (design 5.6). */
+  readonly cameraRoom: ShotRoom | null;
   /** The heads of the players and the conductor, for the focus of Free mode (design 4.5). */
   readonly spots: readonly FocusSpot[];
   readonly scene: Scene;
@@ -845,6 +848,7 @@ export class StageScene {
         look,
         stageSide: layout.stageSide,
         lamps: lampsOf(venue, layout.stageSide),
+        cameraRoom: cameraRoomOf(venue, layout.stageSide),
         spots: focusSpots(layout, models),
         scene,
         camera,
@@ -1236,6 +1240,14 @@ export class StageScene {
   /** True if the user prefers reduced motion (design 2.5). */
   get reducedMotion(): boolean {
     return this.#reducedMotion;
+  }
+
+  /**
+   * The free space of the film camera of the venue of the layout (design 5.6), or `null` for a
+   * venue with no walls or with no layout. The shots of Cinematic mode stand inside it.
+   */
+  get cameraRoom(): ShotRoom | null {
+    return this.#view?.cameraRoom ?? null;
   }
 
   /** The position of the camera of the last frame, for the smoke test. */

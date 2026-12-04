@@ -1420,7 +1420,11 @@ export class App {
       if (this.#cameraMode === 'cinematic') {
         // The shots fill the letterbox of the aspect 21:9 in each viewport. With reduced motion,
         // each shot holds its first camera, and each cut is hard (2.5).
-        const view = { aspect: CINEMA_ASPECT, still: this.#scene.reducedMotion };
+        const view = {
+          aspect: CINEMA_ASPECT,
+          still: this.#scene.reducedMotion,
+          room: this.#scene.cameraRoom,
+        };
         shot = cameraAt(piece.shots, this.#songTime, transport, view, this.#shotCamera);
       }
     }

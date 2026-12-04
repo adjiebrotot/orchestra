@@ -125,6 +125,10 @@ makes from the facts of its sources.
   skirt, so that the panels and the bead read (`HALL_LIGHT.apronSpill`). The first row of the
   stalls stands in front of it, in steps that follow the arc. The orchestra keeps the layout of the app: the players stand on
   the stage floor, with no risers (open point).
+- Cinematic mode films from inside the room, as a concert film does: each camera of a shot stands
+  inside the fronts of the boxes and of the balconies, in front of the walls, and under the ceiling
+  (`hallCameraRoom()`, design 5.6). A camera outside the room saw the hall from behind a wall, with
+  the wall parts see-through (derived).
 - The stage is only as deep as the orchestra and the choir need: the wall behind it stands about
   1.7 m behind the back edge of the stage outline of the layout, as in `hall-target.webp`, with no
   empty floor behind the players.
