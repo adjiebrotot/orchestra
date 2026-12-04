@@ -12,6 +12,7 @@ import type { StageParts } from '../models/stage.ts';
 import { FRONT_STEP, frontCorners, frontZ } from './hall-front.ts';
 import { hallRoom } from './hall.ts';
 import type { HallRoom } from './hall-room.ts';
+import { SPLAY, splayDepth } from './hall-splay.ts';
 import type { StageStyle } from './stage.ts';
 import { WALNUT_STAGE } from './stage.ts';
 
@@ -22,16 +23,24 @@ type StageBox = readonly [x0: number, x1: number, z0: number, z1: number];
 type Corner = readonly [number, number];
 
 /**
- * Cuts a convex polygon of the stage top at a line: it keeps the part with `z <= from + slope * x`.
+ * Cuts a convex polygon of the stage top at a line: it keeps the part with `z <= from + slope * x`,
+ * or the part with `z >= from + slope * x` when `keepAbove` is true.
  *
  * @param polygon The corners, in order around the polygon.
  * @param from The z of the line at x = 0.
  * @param slope The change of z of the line for one meter of x.
- * @returns The corners of the part under the line, which can be empty.
+ * @param keepAbove True to keep the part with the larger z.
+ * @returns The corners of the part that stays, which can be empty.
  */
-function cutAbove(polygon: readonly Corner[], from: number, slope: number): Corner[] {
+function cutAbove(
+  polygon: readonly Corner[],
+  from: number,
+  slope: number,
+  keepAbove = false,
+): Corner[] {
   const kept: Corner[] = [];
-  const height = ([x, z]: Corner): number => from + slope * x - z;
+  const sign = keepAbove ? -1 : 1;
+  const height = ([x, z]: Corner): number => sign * (from + slope * x - z);
   for (const [i, a] of polygon.entries()) {
     const b = polygon[(i + 1) % polygon.length] ?? a;
     const ha = height(a);
@@ -45,6 +54,27 @@ function cutAbove(polygon: readonly Corner[], from: number, slope: number): Corn
     }
   }
   return kept;
+}
+
+/** A line on the floor plan: z = from + slope * x. */
+interface FloorLine {
+  /** The z of the line at x = 0. */
+  readonly from: number;
+  /** The change of z for one meter of x. */
+  readonly slope: number;
+}
+
+/**
+ * Gives the line of the slat wall of one side on the floor plan: z = from + slope * x.
+ *
+ * @param room The plan.
+ * @param side -1 for the left wall, 1 for the right wall.
+ * @returns The line.
+ */
+function slatLine(room: HallRoom, side: number): FloorLine {
+  const inner = SPLAY.inner * room.unit;
+  const slope = (side * splayDepth(room)) / (room.x1 - inner);
+  return { from: room.z0 - side * slope * inner, slope };
 }
 
 /**
@@ -69,7 +99,7 @@ function addTopRect(builder: MeshBuilder, box: StageBox, color: Rgb, room: HallR
     const b = Math.min(right, x1);
     const zl = frontZ(room.front, left);
     const slope = (frontZ(room.front, right) - zl) / (right - left);
-    const polygon = cutAbove(
+    let polygon = cutAbove(
       [
         [a, z0],
         [a, z1],
@@ -79,6 +109,11 @@ function addTopRect(builder: MeshBuilder, box: StageBox, color: Rgb, room: HallR
       zl - slope * left,
       slope,
     );
+    // The stage top ends at the slat wall of each side, so that no floor stands behind it.
+    for (const side of [-1, 1]) {
+      const wall = slatLine(room, side);
+      polygon = cutAbove(polygon, wall.from, wall.slope, true);
+    }
     const [first, ...rest] = polygon;
     if (!first) {
       continue;
