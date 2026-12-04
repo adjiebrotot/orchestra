@@ -257,7 +257,7 @@ export const HALL_LIGHT = {
   ambient: 0.055,
   glow: 1.1,
   glowReach: 0.45,
-  top: 0.45,
+  top: 0.6,
   /**
    * The far fall of the light of the stage, in hall units: the light of the stage falls by the
    * factor e at this distance, in addition to the fall of the reach. The walls near the stage
@@ -287,7 +287,7 @@ export const HALL_LIGHT = {
    * down, so the upper order, the box fronts, and the walls above them glow warm and are never
    * black.
    */
-  lampWash: [0.12, 0.2, 0.08],
+  lampWash: [0.2, 0.5, 0.08],
   /**
    * The warm wash of the sconces and of the spill of the stage on the fronts of the boxes and of
    * the balconies, as a color factor of the pool color. The ivory reads as warm ivory and the

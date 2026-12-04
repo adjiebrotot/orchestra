@@ -1623,9 +1623,10 @@ hall wins over the round hall that `scene.png` shows (design 1).
   `HALL_LIGHT.fall`). The room has a small warm ambient light (`HALL_LIGHT.ambient`), and the
   upper walls and the ceiling keep a part of the light of the lower walls (`HALL_LIGHT.top`,
   `HALL_LIGHT.ceiling`). The three rows of lamps also wash the wall around them with a soft warm
-  fall that reaches farther up than down (`HALL_LIGHT.lampWash`). Thus the upper order, the
-  cornice, the box fronts, and the coffers read as warm forms in a soft fall of the light, and the
-  room is never an empty black box. No surface is gray. The stage keeps the amber of its
+  fall that reaches farther up than down (`HALL_LIGHT.lampWash`). Thus the pilasters, the
+  entablature, the composer names of the frieze, the box fronts, and the coffers read as warm forms
+  in a soft fall of the light that still falls toward the ceiling, and the room is never an empty
+  black box. No surface is gray. The stage keeps the amber of its
   wood, so the stage and the players stay the warmest part of each frame, with the walls of wood
   as a backdrop.
 - **Order.** One Corinthian order of pilasters runs around the room on the upper level (`ORDER`,
