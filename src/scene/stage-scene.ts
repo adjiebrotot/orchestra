@@ -727,7 +727,7 @@ export class StageScene {
       beamPalette: look.beam,
     });
     scene.add(lights);
-    setRimLights(this.#rim, lights);
+    setRimLights(this.#rim, lights, look.lights.rimFloor);
     yield;
     const props = createStaticMesh(buildSceneProps(layout), materials);
     const sheets = createSheetMesh(buildSheets(layout, models), materials[0]);
@@ -840,7 +840,7 @@ export class StageScene {
     this.#renderer.setClearColor(view.look.clearColor, 1);
     this.#pending = null;
     setPoolAim(this.#pool, aim);
-    setRimLights(this.#rim, view.lights);
+    setRimLights(this.#rim, view.lights, view.look.lights.rimFloor);
     this.#variants.useScene(view.scene);
     this.#disposeView();
     // The controls connect after the old controls disconnect, because a disconnect clears the
@@ -866,7 +866,7 @@ export class StageScene {
       return;
     }
     setPoolAim(this.#pool, aim);
-    setRimLights(this.#rim, view.lights);
+    setRimLights(this.#rim, view.lights, view.look.lights.rimFloor);
   }
 
   /**
@@ -1720,7 +1720,7 @@ export class StageScene {
     setPoolAim(this.#pool, aim);
     aimKeyLight(view.lights, view.stageSide, aim.center[0], aim.center[1]);
     aimRimLights(view.lights, view.stageSide, aim.beam[0], aim.beam[1]);
-    setRimLights(this.#rim, view.lights);
+    setRimLights(this.#rim, view.lights, view.look.lights.rimFloor);
     return aim.beam;
   }
 

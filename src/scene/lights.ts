@@ -150,6 +150,15 @@ export const RIM_LIGHT = {
    * so the rim of a real animal in a back light is a soft band.
    */
   wrap: 0.35,
+  /**
+   * The part of the rim light that the stage floor takes, from 0 to 1. The rim light casts no
+   * shadow, so its light on the floor fills the shadows of the key light. In the default Free
+   * view of the hall, the floor in the shadow of the piano had 0.57 of the display luma of the
+   * lit floor with the full rim light, and 0.35 with none (the same view with `illuminance` at
+   * 0). The fill light and the environment gave no such change. The players keep the full rim
+   * light, so the rims of the heads and the shoulders stay.
+   */
+  floor: 0.3,
 } as const;
 
 /**
@@ -641,6 +650,8 @@ export interface StageLightPalette {
   readonly rimColor: string;
   /** The illuminance of each rim light at its aim point, in lux. */
   readonly rimIlluminance: number;
+  /** The part of the rim light that the stage floor takes, from 0 to 1 ({@link RIM_LIGHT}). */
+  readonly rimFloor: number;
   /** The sky color of the fill hemisphere light, in sRGB. */
   readonly fillSky: string;
   /** The ground color of the fill hemisphere light, in sRGB. */

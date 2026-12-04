@@ -28,6 +28,8 @@ export interface RimUniforms {
   readonly uRimCone: { value: Float32Array };
   /** The linear color times the intensity of each rim light. */
   readonly uRimColor: { value: Float32Array };
+  /** The part of the rim light that the stage floor takes ({@link RIM_LIGHT}). */
+  readonly uRimFloor: { value: number };
 }
 
 /**
@@ -47,6 +49,7 @@ export function createRimUniforms(): RimUniforms {
     uRimAxis: { value: list(0, -1, 0) },
     uRimCone: { value: list(1, 1) },
     uRimColor: { value: list(0, 0, 0) },
+    uRimFloor: { value: 1 },
   };
 }
 
@@ -65,8 +68,10 @@ const rimColor = new Vector3();
  *
  * @param uniforms The uniforms of {@link createRimUniforms}.
  * @param lights The group of `createLights()`. Its rim lights stand in world space.
+ * @param floor The part of the rim light that the stage floor takes (`rimFloor` of the venue).
  */
-export function setRimLights(uniforms: RimUniforms, lights: Group): void {
+export function setRimLights(uniforms: RimUniforms, lights: Group, floor: number): void {
+  uniforms.uRimFloor.value = floor;
   const rims = lights.children
     .filter((child): child is SpotLight => child instanceof SpotLight)
     .filter((light) => light.name === LIGHT_NAMES.rim)
@@ -98,6 +103,7 @@ uniform vec3 uRimPosition[${MAX_RIM_LIGHTS}];
 uniform vec3 uRimAxis[${MAX_RIM_LIGHTS}];
 uniform vec2 uRimCone[${MAX_RIM_LIGHTS}];
 uniform vec3 uRimColor[${MAX_RIM_LIGHTS}];
+uniform float uRimFloor;
 varying vec3 vRimLight;
 `;
 
@@ -197,7 +203,11 @@ export function addRimLight(
   shader.uniforms['uRimAxis'] = uniforms.uRimAxis;
   shader.uniforms['uRimCone'] = uniforms.uRimCone;
   shader.uniforms['uRimColor'] = uniforms.uRimColor;
-  const fragment = RIM_FRAGMENT.replace('RIM_SKY', surface === 'stage' ? 'stageBake.g' : '1.0');
+  shader.uniforms['uRimFloor'] = uniforms.uRimFloor;
+  const fragment = RIM_FRAGMENT.replace(
+    'RIM_SKY',
+    surface === 'stage' ? 'stageBake.g * uRimFloor' : '1.0',
+  );
   // The floor gets no wrap: it is no fur, and the wrap would light the stage behind each lamp.
   const wrap = surface === 'players' ? RIM_LIGHT.wrap : 0;
   const tint = EAR_GLOW.tint.map((part) => (part * EAR_GLOW.strength).toFixed(3)).join(', ');

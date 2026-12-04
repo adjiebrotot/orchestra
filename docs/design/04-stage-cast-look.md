@@ -1466,16 +1466,18 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
   the players in the view of the map. Thus the wide shots, the side shots (they show the back
   rows large), the conductor shots, a blend of the camera mode, and Free mode keep the map of the
   stage.
-- **Rim lights** (`RIM_LIGHT`, `RIM_PLACE`). Warm spotlights far behind and high light the heads
-  and the shoulders, so the players stand out of the dark hall. They cast no shadow, so the
-  shadows keep one direction. The vertex shaders calculate them (`scene/rim-light.ts`), because a
-  spotlight costs GPU time on each lit pixel (9.7). On the players, the rim light wraps a little
-  past the edge of each body (`RIM_LIGHT.wrap`), because fur scatters the light under its tips,
-  so a rim in a back light is a soft band. The stage gets no wrap. A thin ear passes a part of the
-  rim light to its side away from the lamp, with a warm tint (`EAR_GLOW`), as the skin of a real
+- **Rim lights** (`RIM_LIGHT`, `RIM_PLACE`). Warm spotlights far behind and high light the heads and
+  the shoulders, so the players stand out of the dark hall. They cast no shadow, so the shadows keep
+  one direction. The vertex shaders calculate them (`scene/rim-light.ts`), because a spotlight costs
+  GPU time on each lit pixel (9.7). On the players, the rim light wraps a little past the edge of
+  each body (`RIM_LIGHT.wrap`), because fur scatters the light under its tips, so a rim in a back
+  light is a soft band. The stage gets no wrap. The stage floor takes only the part
+  `RIM_LIGHT.floor` of a rim light (`rimFloor` of the venue look). A rim light casts no shadow, so
+  its full light on the floor would fill the shadows of the key light. A thin ear passes a part of
+  the rim light to its side away from the lamp, with a warm tint (`EAR_GLOW`), as the skin of a real
   ear glows in a back light. The vertex shader finds the ears by the skin weights of the bones
-  `ear_L` and `ear_R`, so each body with ear bones gets the glow. The default camera
-  stands in front, so each ear stands between a rim light and the camera.
+  `ear_L` and `ear_R`, so each body with ear bones gets the glow. The default camera stands in
+  front, so each ear stands between a rim light and the camera.
 - **Side and back-row lights** (`SIDE_LIGHT`, `BACK_ROW_LIGHT`). Weak cross lights from the
   front corners. They cast no shadow (2.6), so the key light alone casts the shadows. The
   back-row lights keep the back rows almost as bright as the front rows. These lights are a warm
