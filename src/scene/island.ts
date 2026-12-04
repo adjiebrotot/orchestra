@@ -345,7 +345,7 @@ export function createSunnyIsland(stageSide: number): Group {
   cloudMaterial.uniforms['uDrift'] = { value: ISLAND.cloudDrift };
   cloudMaterial.uniforms['uHaze'] = { value: 0.5 };
   cloudMaterial.uniforms['uDetail'] = { value: 0 };
-  cloudMaterial.uniforms['uMist'] = { value: 0.012 };
+  cloudMaterial.uniforms['uMist'] = { value: 0.006 };
   const clouds = part(cloudGeometry(), cloudMaterial, 'clouds', FAR_ORDER + 1);
   clouds.frustumCulled = false;
   clouds.userData['captureHidden'] = true;
@@ -354,7 +354,7 @@ export function createSunnyIsland(stageSide: number): Group {
   farMaterial.uniforms['uHaze'] = { value: 0.05 };
   farMaterial.uniforms['uDetail'] = { value: 1 };
   farMaterial.uniforms['uPeaks'] = { value: farPeaks() };
-  farMaterial.uniforms['uMist'] = { value: 0.009 };
+  farMaterial.uniforms['uMist'] = { value: 0.0045 };
   const farIslands = part(farIslandGeometry(), farMaterial, 'far-islands', FAR_ORDER + 2);
   farIslands.frustumCulled = false;
   farIslands.userData['captureHidden'] = true;

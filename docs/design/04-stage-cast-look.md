@@ -2433,7 +2433,8 @@ stay intact.
     The shader gives the jungle ridges that run down from each top as spokes, and the mottle of
     the crowns (`uPeaks` and `uDetail` of `FAR_FRAGMENT`). The detail fades when a cell is smaller
     than a pixel. The mist of the far sea covers the foot of the far islands and of the far
-    clouds.
+    clouds (`uMist`). The band of the mist is low, so the far islands keep their green and the
+    clouds stay white. Reason: a high band made them pale and flat.
   - **Daylight.** The key light is the warm sun from the front left, and the fill is the blue
     sky and the bounce of the sand (`ISLAND_LOOK`). The sand in shade takes a cooler light than the sand in the sun, so the shadows of the palms are
     blue and the sun is warm. The light of the sun is a warm gold, and the light of the sky is
