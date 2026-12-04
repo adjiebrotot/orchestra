@@ -2142,7 +2142,9 @@ stay intact.
     One wide pool around the stage (`POOLS.square`) is the glow of all the lights of the square
     on its snow.
     The moon lights each face that points to it (`MOON` of `scene/christmas-town-mesh.ts`), so
-    each roof, wall, and hill has a light side and a blue side in shade. The moon of the sky
+    each roof, wall, and hill has a light side and a blue side in shade. The light of the sky is
+    dim beside the moon, so that the side in shade is a deep night blue. With a stronger sky
+    light, all the roofs and the hills behind the square were one flat lavender. The moon of the sky
     stands in the same direction. `POOLS` holds the colors of the pools of the lamp posts, the
     bounce of the lit stage, and the glow of the square. Each lit window near the ground also puts a
     pool on the snow in front of it (`FACADE.pool`). The walls take the light at each corner of a

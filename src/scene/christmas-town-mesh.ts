@@ -9,18 +9,22 @@ import type { Vec3 } from '../models/tuples.ts';
  * share, such as balls and boxes.
  */
 
-/** The light of the blue violet dusk sky on each surface that faces up, in linear values. */
-export const SKY_LIGHT: Rgb = [0.034, 0.04, 0.09];
+/**
+ * The light of the blue violet dusk sky on each surface that faces up, in linear values. It is
+ * dim beside the moon ({@link MOON}), so that a face away from the moon is a deep night blue. With
+ * a stronger sky light, all the roofs and the hills behind the square were one flat lavender.
+ */
+export const SKY_LIGHT: Rgb = [0.024, 0.029, 0.072];
 
 /**
  * The moon of the town. Its light gives each roof, wall, and hill a light side and a blue side in
- * shade.
+ * shade. It is stronger than the light of the sky, so that the two sides differ clearly.
  */
 export const MOON = {
   /** The unit direction toward the moon: at the back right, 30° above the horizon. */
   direction: [0.6218, 0.5015, -0.6018],
   /** The light of the moon on a surface that faces it, in linear values. */
-  light: [0.044, 0.05, 0.085],
+  light: [0.058, 0.064, 0.105],
 } as const satisfies { direction: Vec3; light: Rgb };
 
 /**
