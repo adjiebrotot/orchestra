@@ -251,7 +251,10 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   continues the line of the forearm of section 7a (derived).
 - **The left hand (section 2).** The left hand rises open in a crescendo and comes down open in a
   diminuendo (`LEFT_HAND_PLACES`, `conductor-left.ts`), and it mirrors the beat in a loud
-  passage, outside of the torso (`MIRROR_IN`), in the plane of the right hand. Between its
+  passage, outside of the torso (`MIRROR_IN`), in the plane of the right hand. A mirror lasts at
+  most `mirrorMaxSec` and comes at least `mirrorRestSec` after the last one, so that the left
+  hand also has time for its other tasks of section 2: the cues and the shape of a crescendo or
+  a diminuendo (derived). Between its
   gestures, it rests low at the left of the lower chest (`LEFT_HAND_PLACES.quiet`), so that the
   gestures stay below the chin (section 1, derived). In a soft passage, it takes the lowered open palm
   (`softPalm`). The paw turns its palm up in a crescendo, on a held chord, and at a climax, and

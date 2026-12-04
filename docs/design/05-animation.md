@@ -1828,7 +1828,12 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
 - **Left hand between the cues** (`pose/conductor-left.ts`). A real conductor uses the left hand
   for the dynamics, for held notes, and for a mirror of the beat (`LEFT_HAND_PLACES`). The mirror
   stays outside of the torso (`MIRROR_IN`), and starts at the mirror point of the right wrist at
-  beat 1. The quiet place rests low at the left of the lower chest with a relaxed elbow, and the
+  beat 1. A mirror comes only in short bursts: it lasts at most `LEFT_HAND_RULES.mirrorMaxSec`,
+  and the next mirror starts at least `mirrorRestSec` after the last one (`mirrorBursts()`).
+  Reason: a real conductor mirrors to make a loud passage stronger, and uses the left hand
+  between the mirrors to rest, cue, and shape the sound. In a loud Presto of Vivaldi "Summer"
+  III, the left hand mirrored the beat 91% of the time (median weight), and the two paws moved
+  as one machine. The quiet place rests low at the left of the lower chest with a relaxed elbow, and the
   lowered palm of a soft passage is at the chest, as a real conductor rests the left hand between
   its gestures. The places turn with the upper
   body to each side. Reason: places that stayed in a turn to the right made the left arm reach
@@ -1841,7 +1846,8 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
 
   ```text
   quiet --mirror--> --swell--> --fade--> --hold--> --open--> --cue or ready--> wrist, fingers
-  (always) (level)   (trend>0)  (trend<0,  (chord,   (climax)  (5.4 cues)
+  (always) (level,   (trend>0)  (trend<0,  (chord,   (climax)  (5.4 cues)
+           bursts)
                                  soft)      final)
   each arrow mixes the next place in by its weight, from 0 to 1. A later place wins.
   the playing pose (5.2) then mixes the hanging arm into the result.

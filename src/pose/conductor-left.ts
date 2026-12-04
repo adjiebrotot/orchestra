@@ -19,6 +19,15 @@ export const LEFT_HAND_RULES = {
   /** The left hand starts to mirror the beat at this level, and mirrors it fully at `mirrorTo`. */
   mirrorFrom: 0.7,
   mirrorTo: 0.9,
+  /**
+   * A mirror of the beat lasts at most this time, in seconds, also when the passage stays loud.
+   * Then the left hand goes back to its other places.
+   */
+  mirrorMaxSec: 4,
+  /** A new mirror starts at least this time after the end of the last mirror, in seconds. */
+  mirrorRestSec: 6,
+  /** A beat with a mirror weight above this value is a beat of a mirror. */
+  mirrorOn: 0.05,
   /** A crescendo or a diminuendo starts to show at this trend, and shows fully at `trendTo`. */
   trendFrom: 0.06,
   trendTo: 0.2,
@@ -207,6 +216,37 @@ export function limitRate(
 }
 
 /**
+ * Keeps the mirror of the beat to short bursts (design 5.4): a mirror lasts at most
+ * `LEFT_HAND_RULES.mirrorMaxSec`, and the next mirror starts at least `mirrorRestSec` after the
+ * end of the last mirror. Between the bursts, the left hand rests, cues, or shapes the sound, as
+ * the three tasks of the left hand of a conductor (`conductor-technique.md`, section 2). Run
+ * {@link limitRate} after it, so that each burst rises and falls over time.
+ *
+ * @param beats The times of the beats, sorted.
+ * @param weights The mirror weight at each beat. The function changes it in place.
+ * @returns `weights`.
+ */
+export function mirrorBursts(beats: Float64Array, weights: Float32Array): Float32Array {
+  const r = LEFT_HAND_RULES;
+  let start: number | null = null;
+  let restUntil = -Infinity;
+  for (const [k, time] of beats.entries()) {
+    const on = (weights[k] ?? 0) > r.mirrorOn;
+    if (start !== null && (!on || time - start >= r.mirrorMaxSec)) {
+      start = null;
+      restUntil = time + r.mirrorRestSec;
+    }
+    if (start === null && on && time >= restUntil) {
+      start = time;
+    }
+    if (start === null) {
+      weights[k] = 0;
+    }
+  }
+  return weights;
+}
+
+/**
  * Gives the weight of a value between two limits, with a smoothstep.
  *
  * @param value The value.
@@ -221,8 +261,8 @@ export function rampOf(value: number, from: number, to: number): number {
 /**
  * Calculates the data of the left hand of a score (design 5.4). The level at a beat is the mean
  * level of the beats within 1 s, and the trend is the mean level of the 2 s after it minus the
- * mean level of the 2 s before it. The level gives the weight of the mirror, and the trend the
- * weights of the raised and the lowered hand.
+ * mean level of the 2 s before it. The level gives the weight of the mirror, in short bursts
+ * ({@link mirrorBursts}), and the trend the weights of the raised and the lowered hand.
  *
  * @param beats The times of the conducted beats, sorted.
  * @param notes The notes, sorted by start.
@@ -251,7 +291,7 @@ export function buildLeftHandTrack(
   const holds = findHolds(notes);
   return {
     beats,
-    mirror: limitRate(beats, mirror),
+    mirror: limitRate(beats, mirrorBursts(beats, mirror)),
     swell: limitRate(beats, swell),
     fade: limitRate(beats, fade),
     holds,
