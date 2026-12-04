@@ -144,8 +144,6 @@ interface DefaultView {
   readonly target: Vec3;
   readonly position: Vec3;
   readonly distance: number;
-  /** The vertical field of view, in degrees: {@link FIELD_OF_VIEW}, or the field of the venue. */
-  readonly fov: number;
 }
 
 /**
@@ -243,27 +241,10 @@ export interface VenueView {
   readonly zoom: number;
   /** The height that the target goes up from {@link DEFAULT_TARGET}, in meters. */
   readonly lift: number;
-  /**
-   * The height that the target goes up from {@link DEFAULT_TARGET}, in stage sides, in addition to
-   * `lift`. A venue with a tall room, such as the organ of the hall, scales the lift with the
-   * stage.
-   */
-  readonly liftSides: number;
-  /**
-   * The vertical field of view of the camera in the default view, in degrees. A narrower field is
-   * a longer lens: it flattens the depth of the room and keeps the stage large from far away.
-   */
-  readonly fov: number;
 }
 
 /** The default view with no change, for a caller with no venue. */
-export const PLAIN_VIEW: VenueView = {
-  lower: 0,
-  zoom: 1,
-  lift: 0,
-  liftSides: 0,
-  fov: FIELD_OF_VIEW,
-};
+export const PLAIN_VIEW: VenueView = { lower: 0, zoom: 1, lift: 0 };
 
 /**
  * Gives the lowest elevation of the orbit of Free mode in a venue (design 4.5, camera): the lower
@@ -308,7 +289,7 @@ export function defaultView(
   const distance = defaultDistance(stageSide, aspect) * angles.zoom;
   const flat = Math.cos(angles.elevation) * distance;
   const [x, low, z] = DEFAULT_TARGET;
-  const y = low + (venue.lift + venue.liftSides * stageSide) * share;
+  const y = low + venue.lift * share;
   return {
     target: [x, y, z],
     position: [
@@ -317,7 +298,6 @@ export function defaultView(
       z + Math.cos(angles.azimuth) * flat,
     ],
     distance,
-    fov: FIELD_OF_VIEW + (venue.fov - FIELD_OF_VIEW) * share,
   };
 }
 

@@ -223,9 +223,6 @@ makes from the facts of its sources.
   `hall-target.webp` (section 2).
 - The wall behind the stage and the case of the organ take a warm wash of the lamps
   (`HALL_LIGHT.endWash`), so that the stage end glows behind the players.
-- The default view of Free mode is a raised camera far back in the room, as in `hall-target.webp`
-  and in a concert film: the orchestra fills the middle band of the frame, the organ crowns the top,
-  and only the first rows of the empty house show at the foot (`HALL_VIEW`).
 - The light has a rank, as in `hall-target.webp`: the players, then the stage floor, then the organ
   and the stage end wall, then the walls near the stage. The upper level and the ceiling keep a
   warm glow, and the lamps of the rows wash the wall around them (`HALL_LIGHT.lampWash`), so the

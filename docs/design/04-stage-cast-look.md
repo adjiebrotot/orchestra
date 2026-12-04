@@ -2595,25 +2595,18 @@ limits. `shots/frame.ts` holds the frame.
   and looks down at `DEFAULT_ELEVATION` at `DEFAULT_TARGET`. It looks a little less steeply down
   than the image. This product choice wins over the image. The wide shots of 5.6 look at the same
   target, and Free mode turns around it (2.5).
-- The town and the island change the default view of Free mode by one shared value (`VENUE_VIEW`,
-  the `VenueView` of `VenueLook`), so that a change of the venue keeps the camera. The view comes
+- Each venue changes the default view of Free mode by one shared value (`VENUE_VIEW`, the
+  `VenueView` of `VenueLook`), so that a change of the venue keeps the camera. The view comes
   from `town-target.webp`: a lower camera, a little farther, with a higher target. The
   players are in the middle of the frame, and the front edge of the stage is in its lower third.
-  The town shows the tree and the cottages, and the island shows the lagoon and the pier. The
-  change fades out with the portrait rule, because a portrait view already shows the venue above
-  the stage. The shots of Cinematic mode do not change.
-- The hall has a view of its own (`HALL_VIEW`), as a concert film from the back of the stalls: a
-  raised camera far back in the room, with a lens (`fov` of `VenueView`, in degrees) a little
-  wider than the field of view of 4.5, so that the whole height of the organ fits. The target is
-  high, and its lift scales with the stage side (`liftSides`), because the organ scales with the
-  hall. The orchestra fills the middle band of the frame, about half of its width, the pipes of
-  the organ crown the top of the frame, and the floor in front of the conductor takes a small
-  part of its height. The first rows of the house show at the foot of the frame. The field of the
-  venue fades out with the portrait rule, as the lift does.
-- Reason of the shared value: the town and the island keep one camera angle. A lower view hid the
-  back rows behind the front players, and the plain view showed less of the venue. Reason of the
-  view of the hall: the orchestra is the subject of the frame, and the organ crowns it. The shared
-  view put the players in the bottom third and let the organ fill the upper half.
+  The hall shows the organ and the boxes, the town shows the tree and the cottages, and the
+  island shows the lagoon and the pier. The change fades out with the portrait rule, because a
+  portrait view already shows the venue above the stage. The shots of Cinematic mode do not
+  change.
+- Reason: the user asked for the same camera angle in all venues. A lower view hid the back rows
+  behind the front players, and the plain view showed less of the venue. The hall had a view of
+  its own with a wider lens for a short time, and the user rejected it: a wide lens bends the
+  boxes at the edges of the frame. Do not give a venue a wider lens than the field of view.
 - The first screen shrinks the frame until the stage is clear of the play button
   (`clearFirstScreen()`). A stage whose top is below the line of the button already, as in a low
   view, shrinks toward the top of the canvas, and the factor has a least value, so that a frame
