@@ -11,7 +11,7 @@ import type { EndMotion } from './end-bow.ts';
 import { createIdleState, idleAt } from './idle.ts';
 import { BATON_LEAD, CONDUCTOR_HOLD, leadWeightAt, poseConductor } from './conductor.ts';
 import type { ConductorState } from './conductor.ts';
-import { createLeftHandState, leftHandAt } from './conductor-left.ts';
+import { createLeftHandState, eitherWeight, leftHandAt } from './conductor-left.ts';
 import {
   EXPRESSION_MOTION,
   createExpressionState,
@@ -1352,9 +1352,10 @@ function poseConductorAnimal(
   cue.headPitch = leadCue.headPitch;
   leftHandAt(note.left, noteTime, conductor.left);
   // The left palm keeps a soft passage down, holds the final chord up, and closes at the cut-off.
-  conductor.left.fade = Math.max(conductor.left.fade, EXPRESSION_MOTION.softPalm * expression.soft);
-  conductor.left.hold = Math.max(conductor.left.hold, expression.hold);
-  conductor.left.close = Math.max(conductor.left.close, expression.close * expression.final);
+  const { left } = conductor;
+  left.fade = eitherWeight(left.fade, EXPRESSION_MOTION.softPalm * expression.soft);
+  left.hold = eitherWeight(left.hold, expression.hold);
+  left.close = eitherWeight(left.close, expression.close * expression.final);
   cue.torsoYaw *= arms;
   cue.headYaw *= arms;
   cue.headPitch *= arms;

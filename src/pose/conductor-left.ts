@@ -247,6 +247,22 @@ export function mirrorBursts(beats: Float64Array, weights: Float32Array): Float3
 }
 
 /**
+ * Gives the weight of a place of the left hand that two gestures ask for (design 5.4): the sum of
+ * the two weights less their product. It is at least the larger weight and at most 1, and it is
+ * smooth, so the place changes its speed with no step when one weight takes over from the other.
+ * Reason: with the larger of the two weights, the speed of the left wrist stepped where the
+ * falling fade of a diminuendo crossed the rising soft palm, by 0.14 m/s in one frame at 165.4 s
+ * of Vivaldi "Summer" III.
+ *
+ * @param a One weight, from 0 to 1.
+ * @param b The other weight, from 0 to 1.
+ * @returns The weight, from 0 to 1.
+ */
+export function eitherWeight(a: number, b: number): number {
+  return a + b - a * b;
+}
+
+/**
  * Gives the weight of a value between two limits, with a smoothstep.
  *
  * @param value The value.

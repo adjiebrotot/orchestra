@@ -1833,7 +1833,10 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   Reason: a real conductor mirrors to make a loud passage stronger, and uses the left hand
   between the mirrors to rest, cue, and shape the sound. In a loud Presto of Vivaldi "Summer"
   III, the left hand mirrored the beat 91% of the time (median weight), and the two paws moved
-  as one machine. The quiet place rests low at the left of the lower chest with a relaxed elbow, and the
+  as one machine. When the track and the expression both ask for the lowered, the held, or the
+  closed palm, the two weights mix as a union (`eitherWeight()`: the sum less the product).
+  Reason: the larger of the two weights stepped the speed of the left wrist where one weight
+  took over from the other. The quiet place rests low at the left of the lower chest with a relaxed elbow, and the
   lowered palm of a soft passage is at the chest, as a real conductor rests the left hand between
   its gestures. The places turn with the upper
   body to each side. Reason: places that stayed in a turn to the right made the left arm reach
