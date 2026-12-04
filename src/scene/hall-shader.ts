@@ -337,6 +337,18 @@ vec3 gild(vec3 base, vec3 gold, float f, inout float metal) {
   return mix(base, gold, f);
 }
 
+// A classical rosette: six round petals around a round boss with a groove between them, so that it
+// reads as a flower and never as a star. q is the place from its middle and radius its outer
+// radius, in the same unit. The result is the part of the point that is gilded.
+float rosette(vec2 q, float radius) {
+  float sector = 6.28318 / 6.0;
+  float k = floor(atan(q.y, q.x) / sector + 0.5) * sector;
+  float r = length(q);
+  float petal = length(q - 0.62 * radius * vec2(cos(k), sin(k))) - 0.36 * radius;
+  float flower = aa(min(petal, r - 0.3 * radius));
+  return flower * (1.0 - 0.7 * aa(abs(r - 0.34 * radius) - 0.03 * radius));
+}
+
 // The attic over the entablature: a plain ivory pier over each pilaster, and a recessed ivory
 // panel in each bay with a gilded bead and a gilded wreath tied with a ribbon. dx is the place
 // across the bay from its middle, arc the width of the bay, and a the height above the floor.
@@ -355,7 +367,7 @@ vec3 atticPanel(float dx, float arc, float a, inout float metal, out float relie
     float r = length(q);
     float angle = atan(q.y, q.x);
     float ring = aa(abs(r - 0.26 * h) - (0.025 + 0.025 * (0.5 + 0.5 * cos(angle * 18.0))) * h);
-    float rose = aa(r - (0.07 + 0.015 * cos(angle * 8.0)) * h);
+    float rose = rosette(q, 0.085 * h);
     float ribbon = aa(abs(q.y + 0.04 * h * sin(abs(q.x) / h * 9.0)) - 0.012 * h) * step(0.28 * h, abs(q.x)) * step(abs(q.x), 0.62 * h);
     color = gild(color, uGold, max(max(ring, rose), ribbon), metal);
   }
@@ -394,10 +406,9 @@ float boxCarving(float dx, float y, out float field, out float panel) {
   gilt = max(gilt, aa(abs(panel) - 0.0016 * uUnit));
   vec2 q = vec2(dx / (0.022 * uUnit), y / (0.42 * hb));
   float r = length(q);
-  float angle = atan(q.y, q.x);
   field = step(r, 0.78);
   gilt = max(gilt, aa(abs(r - 0.86) - 0.09));
-  gilt = max(gilt, aa(r - (0.3 + 0.07 * cos(angle * 8.0))));
+  gilt = max(gilt, rosette(q, 0.37));
   gilt = max(gilt, aa(length(vec2(q.x * 2.4, abs(q.y) - 1.02)) - 0.2));
   vec2 cs = vec2(abs(q.x) - 1.2, q.y * 1.1);
   gilt = max(gilt, aa(abs(length(cs) - 0.36) - 0.08) * step(-0.12, cs.x));
@@ -903,8 +914,7 @@ void main() {
       float angle = atan(q.y, q.x);
       float leaves = 0.5 + 0.5 * cos(angle * 16.0);
       float ring = aa(abs(r - 0.33 * h) - (0.035 + 0.035 * leaves) * h);
-      float rose = aa(r - (0.11 + 0.03 * cos(angle * 8.0)) * h);
-      gilt = max(ring, rose);
+      gilt = max(ring, rosette(q, 0.14 * h));
     } else {
       float period = 1.5 * h;
       float x = fa / period;

@@ -186,6 +186,8 @@ makes from the facts of its sources.
   and a panelled back wall with a small lamp show (derived).
 - A red curtain hangs behind each box, and at each side of each tall window, as in
   `hall-target.webp` (section 2).
+- A rosette in a wreath or in a cartouche is a flower of round petals around a boss. A star of
+  pointed rays in a ring read as a star in a halo (derived).
 - A tall window has small near-square panes in a grid of glazing bars, as the windows of the
   secular buildings of the 18th and 19th century, also in its arch head. A cross of bars or a fan
   of bars in the arch made the window read as church glass (derived).
