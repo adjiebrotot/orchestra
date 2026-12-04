@@ -95,7 +95,7 @@ export const CUE_MOTION = {
   /** In the preparation, the hand is this much higher and this much nearer to the shoulder. */
   prepLift: 15 * MathUtils.DEG2RAD,
   prepPull: 0.1,
-  /** A baton cue makes the arc into its beat this part higher. */
+  /** A baton cue makes the rebound into its beat this part of its arc higher. */
   batonBoost: 0.6,
 } as const;
 
@@ -170,7 +170,7 @@ export interface Cue {
   readonly headPitch: number;
   /** The turn of the left hand to the section. */
   readonly handYaw: number;
-  /** The extra height of the arc of the baton into the landing, in meters. */
+  /** The extra height of the rebound of the baton into the landing, in meters. */
   readonly batonLift: number;
 }
 
@@ -195,7 +195,11 @@ export interface CueState {
   handLift: number;
   /** The distance of the wrist from the shoulder, as a part of the reach of the arm. */
   handReach: number;
-  /** The lift of the tip of the baton, in meters. */
+  /**
+   * The extra height of the rebound of the baton in the beat before a baton cue, in meters. The
+   * tip rises by it times the rise of its stroke (`BatonState.rise`), so the lift is 0 at both
+   * ictus points of the stroke.
+   */
   batonLift: number;
 }
 
@@ -714,7 +718,7 @@ export function cueStateAt(
     }
     const beat = cue.beatSec;
     if (cue.batonLift > 0 && time < cue.landSec && time > cue.landSec - beat) {
-      baton += audible * cue.batonLift * Math.sin((Math.PI * (cue.landSec - time)) / beat);
+      baton += audible * cue.batonLift;
     }
   }
   const lookScale = 1 / Math.max(1, look);

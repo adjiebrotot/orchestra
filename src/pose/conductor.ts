@@ -703,7 +703,8 @@ export function poseConductor(
   poseShoulder(rig.right, chest, rig.chestBind, shrugTurn, right);
   setBoneRotation(rotations, rig.right.bones.shoulder, shrugTurn);
   lifted.x = state.baton.x;
-  lifted.y = state.baton.y + cue.batonLift;
+  // A baton cue raises the rebound into its entry, so that the lift is 0 at each ictus.
+  lifted.y = state.baton.y + cue.batonLift * state.baton.rise;
   batonPoint(rig, state, tip);
   turnWithTorso(rig, followBody(rig, pivot.fromArray(rig.pivot), state, BATON_LEAN), cue.torsoYaw);
   // The wrist leads the tip by `BATON_LEAD.wristSec`, and the hand turns the baton back toward

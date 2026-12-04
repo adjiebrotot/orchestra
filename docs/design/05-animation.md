@@ -1714,7 +1714,10 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
 - **Chamber group.** A chamber group has no conductor, so its leader gives the count-in with a
   breath and a nod, as in a string quartet (`leaderOf()`, `LEADER_NOD`).
 - **Cues.** The conductor cues each section entry, as a real conductor does (`findCues()`,
-  `cueStateAt()`). A strong entry gets the baton, and each other entry the left hand. A cue to
+  `cueStateAt()`). A strong entry gets the baton, and each other entry the left hand. A baton cue
+  makes the rebound into its entry `CUE_MOTION.batonBoost` higher, by the rise of the stroke
+  (`BatonState.rise`), so the lift is 0 at each ictus. Reason: a sine bump over the beat stepped
+  the velocity of the tip at both ictus points of the stroke. A cue to
   silent seats does not show (5.5). A body with a high head and a long muzzle gives the facts
   `cueHeadLeft`, `cueHeadRight`, and `cueLift` (4.4, "Hand rig"): the head turns less to each
   side, and the left hand rises less at the cue point. The Tripo bear takes 35°, 30°, and 12°.
@@ -1746,7 +1749,7 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
     headYaw: number;
     headPitch: number;
     handYaw: number;
-    batonLift: number; // the extra height of the arc of the baton, in meters
+    batonLift: number; // the extra height of the rebound into the landing, in meters
   }
   ```
 
