@@ -2358,6 +2358,11 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   its shadows are a deep brown and burgundy and never gray. The lit parts and the fur keep their
   colors. The town also has a finer film grain (`grain` of `VenueGlow`), because the grain of the
   hall showed as noise over the large dark snow.
+- **Toe of the hall** (`HALL_AIR.toe`, `toe` of `VenueLook`). After the grade, the final pass of the
+  hall raises each channel to a power above 1 that falls to 1 toward white. The deep shadows go
+  deeper, as the toe of a film curve, and the lit parts and the white fur keep their values, so
+  nothing clips. Thus the dark upper hall, the back, and the house are a deep rich black brown, and
+  the bloom does not lift them. The other venues have a toe of 0 and keep their frames.
 - **Lens fringe** (`LENS_FRINGE`). The final pass moves the red of the scene a little outward and
   the blue a little inward, with the square of the distance from the middle of the frame, as the
   lateral color of a real film lens. The middle of the frame stays sharp, so the faces do not

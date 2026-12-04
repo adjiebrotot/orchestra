@@ -230,6 +230,11 @@ interface PostFrame {
    * each channel, or no tint by default. A night venue with a glow of its own sets it.
    */
   readonly shadowTint?: readonly [number, number, number];
+  /**
+   * The strength of the toe that the final pass adds after the grade, or 0 by default. The toe
+   * lowers the dark parts of the image toward a deep black and leaves the lit parts as they are.
+   */
+  readonly toe?: number;
   /** The size of the film grain, or {@link POST_LOOK}.grain by default. */
   readonly grain?: number;
   /**
@@ -761,6 +766,7 @@ export class PostPipeline {
     if (tint instanceof Vector3) {
       tint.set(...(frame.shadowTint ?? [0, 0, 0]));
     }
+    setUniform(final.uniforms, 'uToe', frame.toe ?? 0);
     setUniform(final.uniforms, 'uCinema', view.cinema);
     setUniform(final.uniforms, 'uGrain', frame.grain ?? POST_LOOK.grain);
     setUniform(final.uniforms, 'uSeed', grainSeed(timeSec));
@@ -1313,6 +1319,7 @@ function createFinal(tier: QualityTier): ShaderMaterial {
       uBloomStrength: { value: look.bloomStrength },
       uHalation: { value: new Vector3(...look.halation) },
       uShadowTint: { value: new Vector3() },
+      uToe: { value: 0 },
       uSceneDepth: { value: null },
       uHazeOn: { value: 0 },
       uHazeInverse: { value: new Matrix4() },

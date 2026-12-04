@@ -155,6 +155,9 @@ makes from the facts of its sources.
   house fall into a deep warm shade, and no surface is gray (section 2).
 - The shadows of the hall are a deep warm brown and burgundy, and never gray or pale beige. The
   final pass adds a warm tint to the dark parts of the image (`HALL_AIR`).
+- The image has deep blacks with a filmic toe, so that the dark upper hall and the house are a deep
+  rich shade. The final pass of the hall lowers the dark parts and leaves the lit parts and the
+  white fur as they are (`HALL_AIR.toe`).
 - The air of the hall is clear: the room has no haze, and the bloom keeps only a small diffusion
   (section 3 "The stage light"). Only the beams show in the air.
 - The haze in the beams fades out near the stage floor, so that the stage and the players show

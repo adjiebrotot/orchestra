@@ -1613,6 +1613,7 @@ export class StageScene {
           bloomStrength: view.look.bloomStrength,
           bloomDiffusion: view.look.bloomDiffusion,
           shadowTint: view.look.shadowTint,
+          toe: view.look.toe,
           grain: view.look.grain,
           floorGloss: view.look.floorGloss,
           contactShade: view.look.contactShade,

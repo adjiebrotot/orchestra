@@ -278,6 +278,7 @@ uniform vec4 uSurfaceClamp;
 uniform float uBloomStrength;
 uniform vec3 uHalation;
 uniform vec3 uShadowTint;
+uniform float uToe;
 uniform sampler2D uSceneDepth;
 uniform float uHazeOn;
 uniform mat4 uHazeInverse;
@@ -426,6 +427,11 @@ void main() {
   #include <colorspace_fragment>
   // The grade works on the display values (sRGB).
   vec3 c = grade(gl_FragColor.rgb);
+  // The toe of the hall: a power above 1 that fades to 1 toward white, so that the deep shadows go
+  // deeper and the lights and the fur keep their values. 0 gives no change.
+  if (uToe > 0.0) {
+    c = pow(max(c, vec3(0.0)), vec3(1.0 + uToe * (1.0 - c.r) * (1.0 - c.r)));
+  }
   // The cold tint of the shadows of a night venue: it fades toward the lit parts with the square
   // of their distance from white, so that the lights keep their colors.
   c += uShadowTint * (1.0 - c) * (1.0 - c);

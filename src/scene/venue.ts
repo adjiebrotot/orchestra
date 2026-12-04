@@ -113,6 +113,11 @@ export interface VenueLook {
    * each channel (design 4.5, post effects): none for a venue with no glow of its own.
    */
   readonly shadowTint: Rgb;
+  /**
+   * The strength of the toe that the final pass adds after the grade (design 4.5, post effects):
+   * 0 for a venue with no toe of its own.
+   */
+  readonly toe: number;
   /** The size of the film grain, in display values. */
   readonly grain: number;
 }
@@ -169,6 +174,8 @@ export const HALL_AIR = {
    * shadows of the hall are a deep brown and burgundy, and never gray or pale beige.
    */
   shadowTint: [0.014, 0.004, 0.003],
+  /** The strength of the toe of the hall: the deep shadows go deeper, and the lights stay. */
+  toe: 0.35,
 } as const;
 
 /**
@@ -438,6 +445,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       bloomStrength: POST_LOOK.bloomStrength,
       bloomDiffusion: HALL_AIR.diffusion,
       shadowTint: HALL_AIR.shadowTint,
+      toe: HALL_AIR.toe,
       grain: POST_LOOK.grain,
     };
   }
@@ -488,6 +496,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
     bloomStrength: glow?.bloomStrength ?? POST_LOOK.bloomStrength,
     bloomDiffusion: glow?.bloomDiffusion ?? POST_LOOK.diffusion,
     shadowTint: glow?.shadowTint ?? NO_TINT,
+    toe: 0,
     grain: glow?.grain ?? POST_LOOK.grain,
     backdrop,
   };
