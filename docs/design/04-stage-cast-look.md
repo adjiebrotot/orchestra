@@ -1719,7 +1719,9 @@ hall wins over the round hall that `scene.png` shows (design 1).
   (`uArc`, `uFront`), with a bevel that is light at its top and dark at its foot, a shadow line
   around it, and a fine gilded line inside the bevel. A plain rail runs over the panels, with a
   gilded line at its foot. The lip mirrors the lit boards of the stage behind it, so a warm line
-  runs along its top. The faces are fixed, so that they never hide a player.
+  runs along its top. The lit stage spills a warm light on the skirt (`HALL_LIGHT.apronSpill`), so
+  that the panels and the gilded bead read as the lit stage edge of `hall-target.webp`, and the
+  skirt is never a black band. The faces are fixed, so that they never hide a player.
 - **Balconies.** Two tiers of balcony (`HALL.tiers`) run along the two long walls and the wall at
   the audience end, as a U (`addBalconies()` of `scene/hall-balcony.ts`). Each has a slab, a front
   of cream plaster with a band of gilded rosettes, a red panel with a gilded frame in each bay, and

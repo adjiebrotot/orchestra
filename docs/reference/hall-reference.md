@@ -121,8 +121,9 @@ makes from the facts of its sources.
   from the wall behind it to a curved front edge: an arc that bulges toward the audience, as in
   `hall-target.webp` (section 2). Its floor is boards of the tone of the stage of the layout. The
   front is a panelled skirt of warm wood under a round lip of polished wood, with a gilded bead
-  under the lip and a dark plinth at the floor (derived). The first row of the stalls stands in front of
-  it, in steps that follow the arc. The orchestra keeps the layout of the app: the players stand on
+  under the lip and a dark plinth at the floor (derived). The lit stage spills warm light on the
+  skirt, so that the panels and the bead read (`HALL_LIGHT.apronSpill`). The first row of the
+  stalls stands in front of it, in steps that follow the arc. The orchestra keeps the layout of the app: the players stand on
   the stage floor, with no risers (open point).
 - The stage is only as deep as the orchestra and the choir need: the wall behind it stands about
   1.7 m behind the back edge of the stage outline of the layout, as in `hall-target.webp`, with no

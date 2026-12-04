@@ -295,6 +295,11 @@ export const HALL_LIGHT = {
    */
   boxWash: 0.7,
   /**
+   * The warm spill of the lit stage on the paneled skirt of its front, as a color factor. The
+   * panels and the gilded bead read, as the lit stage edge of the target image.
+   */
+  apronSpill: 0.7,
+  /**
    * The light of the ceiling: a faint warm base for the whole ceiling, so that the coffers read in
    * the dark, and the strength of the pool of each chandelier on it.
    */
@@ -613,6 +618,7 @@ function shellMaterial(
       uGlint: { value: HALL_MATERIAL.metalGlint },
       uLampWash: { value: new Vector3(...light.lampWash) },
       uBoxWash: { value: light.boxWash },
+      uApronSpill: { value: light.apronSpill },
       uCeilingLight: { value: new Vector2(...light.ceiling) },
       uEndWash: { value: light.endWash },
       uOrgan: {

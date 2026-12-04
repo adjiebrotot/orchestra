@@ -165,6 +165,7 @@ uniform vec3 uSeatEdge;
 uniform float uSeatGlow;
 uniform vec3 uLampWash;
 uniform float uBoxWash;
+uniform float uApronSpill;
 uniform float uGlint;
 uniform vec2 uCeilingLight;
 uniform float uEndWash;
@@ -1089,6 +1090,11 @@ void main() {
     // falls a little with the distance from the stage, so the fronts nearest to it glow most.
     float spill = exp(-length(vec3(p.x, p.y - 0.25 * uUnit, p.z)) / (2.0 * uGlow.w * uUnit));
     light += vec3(1.2, 0.5, 0.07) * uBoxWash * (0.5 + 0.5 * spill);
+  }
+  if (kind == ${HALL_KIND.apron}) {
+    // The warm spill of the lit stage on its skirt, so that the panels and the gilded bead read
+    // as the lit stage edge of the target image.
+    light += vec3(1.2, 0.55, 0.18) * uApronSpill;
   }
   if (kind == ${HALL_KIND.ceiling} || kind == ${HALL_KIND.cove}) {
     // The faint warm base of the ceiling and of its cove, and the pool of light of each chandelier.
