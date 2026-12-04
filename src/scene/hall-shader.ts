@@ -32,6 +32,8 @@ export const HALL_KIND = {
   chandelier: 17,
   gilt: 18,
   slat: 19,
+  boxFront: 20,
+  curtain: 21,
 } as const;
 
 /**
@@ -245,7 +247,7 @@ void main() {
   int kind = int(mod(vKind + 0.5, ${FIXED_KIND}.0));
   vec3 p = vWorld;
   vec3 n = normalize(vNormal);
-  bool side = onSideWall(p, n);
+  bool side = onSideWall(p, n) || kind == ${HALL_KIND.boxFront} || kind == ${HALL_KIND.curtain};
   // The place along the wall, from its start: z from the wall behind the stage on a side wall,
   // and x from the left wall on a wall at an end. A bay is one pilaster and one panel.
   float arc = side ? uBay.x : uBay.y;
@@ -477,6 +479,52 @@ void main() {
         albedo = mix(albedo, uGold, rose) * (0.7 + 0.3 * smoothstep(0.0, 0.05, vLocal));
       }
     }
+  } else if (kind == ${HALL_KIND.boxFront}) {
+    // The curved front of a box: cream plaster with a band of gilded rosettes along its foot, a
+    // raised panel with a gilded frame and a gilded medallion in the middle, and a gilded cap.
+    float height = 0.08 * uUnit;
+    float hm = vLocal * height;
+    albedo = uPlaster * 0.92;
+    if (vLocal > 0.82) {
+      float flute = 0.5 + 0.5 * cos(dx * 70.0);
+      albedo = uGold * (0.5 + 0.3 * flute);
+    } else if (vLocal < 0.3) {
+      vec2 q = vec2((fract(along / (0.035 * uUnit)) - 0.5) * 0.035 * uUnit, hm - 0.15 * height);
+      float r = length(q) / (0.011 * uUnit);
+      float petal = 0.55 + 0.45 * cos(atan(q.y, q.x) * 8.0);
+      float rose = smoothstep(1.0, 0.8, r) * (0.6 + 0.4 * petal * smoothstep(0.0, 0.5, r));
+      albedo = mix(albedo, uGold, rose) * (0.75 + 0.25 * smoothstep(0.0, 0.05, vLocal));
+    } else {
+      float frame = min(min(vLocal - 0.36, 0.78 - vLocal) * height, (0.5 - abs(cell)) * arc - 0.06 * uUnit);
+      if (frame > 0.0) {
+        albedo = uPlaster * 1.02;
+        albedo = mix(albedo, uGold * 0.9, smoothstep(0.008 * uUnit, 0.0, abs(frame - 0.006 * uUnit)));
+        // A gilded medallion with a ring, and a leaf on each side of it.
+        vec2 m = vec2(dx, hm - 0.57 * height);
+        float ring = smoothstep(0.007 * uUnit, 0.0, abs(length(m) - 0.022 * uUnit));
+        float boss = smoothstep(0.012 * uUnit, 0.006 * uUnit, length(m));
+        float leaf = smoothstep(0.006 * uUnit, 0.0, abs(abs(m.x) - 0.05 * uUnit - 0.02 * uUnit * cos(m.y / (0.008 * uUnit)))) * step(abs(m.x), 0.09 * uUnit);
+        albedo = mix(albedo, uGold, max(max(ring, boss * 0.8), leaf * 0.7));
+      }
+    }
+    relief = 0.95 + 0.1 * vLocal;
+  } else if (kind == ${HALL_KIND.curtain}) {
+    // The back of a box: a gilded dark wall in the middle, a red curtain at each side that is drawn
+    // back at the middle of its height, a pelmet with a gilded fringe at the top, and the warm light
+    // of the lamp of the box.
+    float across = abs(dx) / (0.5 * arc);
+    float edge = 0.44 + 0.9 * pow(abs(vLocal - 0.5), 2.0) + 0.1 * (1.0 - vLocal);
+    float fold = 0.5 + 0.5 * cos(dx / (0.012 * uUnit) * 0.5);
+    float pelmet = smoothstep(0.84, 0.86, vLocal);
+    albedo = uWood * 0.55 * (0.8 + 0.4 * (0.5 + 0.5 * cos(dx / (0.02 * uUnit))));
+    glowAdd = vec3(0.32, 0.13, 0.03) * (1.0 - across) * (1.0 - pelmet);
+    if (across > edge || pelmet > 0.5) {
+      albedo = uFabric * (0.45 + 0.75 * fold) * (1.0 - 0.45 * pelmet);
+      glowAdd *= 0.2;
+    }
+    albedo = mix(albedo, uGold * 0.85, smoothstep(0.012, 0.0, abs(vLocal - 0.85)) + smoothstep(0.018, 0.0, abs(vLocal - 0.03)));
+    relief = 0.9 + 0.2 * fold;
+    poolScale = 0.0;
   } else if (kind == ${HALL_KIND.pipe}) {
     // An organ pipe: a gilded cylinder with a dark mouth near its foot and a dark open top.
     float c = fract((p.x + uPipe.y) / uPipe.x);

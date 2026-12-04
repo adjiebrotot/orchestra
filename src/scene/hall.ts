@@ -20,7 +20,8 @@ import { addLamp, createGlows, lampMaterial } from './hall-lamps.ts';
 import type { HallLamp } from './hall-lamps.ts';
 import { TriangleList } from './hall-mesh.ts';
 import type { HallMesh } from './hall-mesh.ts';
-import { addBalconies, balconyStations } from './hall-balcony.ts';
+import { BALCONY, addBalconies, balconyStations } from './hall-balcony.ts';
+import { addBoxes } from './hall-boxes.ts';
 import { addBridge } from './hall-bridge.ts';
 import { addCeiling, ceilingPlan } from './hall-ceiling.ts';
 import { frontCenter, stageFront } from './hall-front.ts';
@@ -316,7 +317,9 @@ export function buildHall(stageSide: number, withBridge = false): HallData {
       addLamp(lamps, center, HALL.lampSize / 2, lampColor);
     }
   }
-  for (let k = SPLAY.bays; k * bayZ < room.z1 - room.z0 - 1e-6; k++) {
+  // The boxes at the start of each side wall have their own lamps.
+  addBoxes(shell, lamps, lampList, room, palette, lampColor, HALL.glow.rail);
+  for (let k = SPLAY.bays + BALCONY.boxBays; k * bayZ < room.z1 - room.z0 - 1e-6; k++) {
     const z = room.z0 + (k + 0.5) * bayZ;
     sconce(room.x0 + inset, z, [1, 0]);
     sconce(room.x1 - inset, z, [-1, 0]);

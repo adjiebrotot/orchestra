@@ -28,6 +28,11 @@ export const BALCONY = {
    * bay. A column nearer to the end would stand in the column of the run at the corner.
    */
   cornerGap: 0.6,
+  /**
+   * The number of bays at the start of each side run that hold boxes (`scene/hall-boxes.ts`)
+   * instead of the open front, the columns, and the seats of a balcony.
+   */
+  boxBays: 4,
 } as const;
 
 /**
@@ -91,6 +96,17 @@ export function balconyRuns(room: HallRoom, tier: HallTier): readonly BalconyRun
 }
 
 /**
+ * Tells if a bay of a run holds boxes: the first bays of a side run (`scene/hall-boxes.ts`).
+ *
+ * @param run The run.
+ * @param bay The index of the bay along the run, from its start.
+ * @returns True for a bay of boxes.
+ */
+export function isBoxBay(run: BalconyRun, bay: number): boolean {
+  return run.along[1] === 1 && bay < BALCONY.boxBays;
+}
+
+/**
  * Gives a point of a run on the floor plan.
  *
  * @param run The run.
@@ -119,6 +135,9 @@ export function balconyStations(room: HallRoom, tier: HallTier): readonly [numbe
   const inset = (BALCONY.cap * room.unit) / 2;
   for (const run of balconyRuns(room, tier)) {
     for (let k = 0; (k + 0.5) * run.bay <= run.length - BALCONY.cornerGap * run.bay; k++) {
+      if (isBoxBay(run, k)) {
+        continue;
+      }
       stations.push(runPoint(run, (k + 0.5) * run.bay, tier.depth - inset));
     }
   }
@@ -258,21 +277,22 @@ export function addBalconies(list: TriangleList, room: HallRoom, palette: HallPa
       slab(tier.floor, HALL_KIND.balconyFloor, palette.fabric, up);
       slab(tier.underside, HALL_KIND.underside, palette.dark, down);
       // The front of the balcony, with a gilded corbel under it, and a gilded cap with a red
-      // cushion on the rail.
+      // cushion on the rail. A side run has boxes at its start, which have their own fronts.
+      const boxes = isBoxBay(run, 0) ? BALCONY.boxBays * run.bay : 0;
       addFacing(
         list,
         [
-          place(0, tier.depth, tier.underside),
+          place(boxes, tier.depth, tier.underside),
           place(run.length, tier.depth, tier.underside),
           place(run.length, tier.depth, tier.rail),
-          place(0, tier.depth, tier.rail),
+          place(boxes, tier.depth, tier.rail),
         ],
         palette.gold,
         HALL_KIND.trim,
         inward,
       );
       const runBox = (reach: readonly [number, number], low: number, high: number, color: Rgb) => {
-        const a = place(0, reach[0], low);
+        const a = place(boxes, reach[0], low);
         const b = place(run.length, reach[1], high);
         const min: Vec3 = [Math.min(a[0], b[0]), low, Math.min(a[2], b[2])];
         const max: Vec3 = [Math.max(a[0], b[0]), high, Math.max(a[2], b[2])];
@@ -300,7 +320,7 @@ export function addBalconies(list: TriangleList, room: HallRoom, palette: HallPa
       );
       // One row of seats that face into the hall. The blocks end on whole seats, so that the
       // shader draws whole seats.
-      const first = Math.ceil((run.start + BALCONY.seatEdge) / SEATS.pitch) * SEATS.pitch;
+      const first = Math.ceil((run.start + boxes + BALCONY.seatEdge) / SEATS.pitch) * SEATS.pitch;
       const last =
         Math.floor((run.start + run.length - BALCONY.seatEdge) / SEATS.pitch) * SEATS.pitch;
       if (last - first >= SEATS.pitch) {

@@ -1635,6 +1635,17 @@ hall wins over the round hall that `scene.png` shows (design 1).
   of a neck, a flare, and a slab. The mouldings and the pillar are boxes (`addBox()`), so that they
   have depth. The pillars of the upper tier stand on the lower balcony. The seats of the floor leave
   a free strip for the pillars along the side walls.
+- **Boxes.** On each side wall, the first bays after the slat walls (`BALCONY.boxBays`) hold
+  separate boxes on three levels, as the boxes beside the stage of `hall-target.webp`
+  (`addBoxes()` of `scene/hall-boxes.ts`): one on the level of the stage and one on each balcony
+  tier. A box has a front of cream plaster that curves toward the hall (`BOXES.bulge`), with a
+  band of gilded rosettes, a raised panel with a gilded frame and a medallion, and a gilded cap. A
+  plaster partition with a gilded post stands between two boxes, and a lamp with a soft glow stands
+  on each post. The wall behind a box has a dark gilded back, a red curtain at each side that is
+  drawn back at the middle of its height, a pelmet with a gilded fringe, and a warm light of the
+  lamp (kind `curtain`). The highest level has a canopy. A box takes the place of the open front,
+  the pillars, and the seats of the balcony in its bays. The faces are fixed, so that they never
+  hide a player.
 - **Statues.** A statue stands in a niche above the upper balcony, in the middle of each bay that
   has no window, on the two long walls and on the wall at the audience end (`STATUES`,
   `addStatues()` of `scene/hall-statues.ts`), as the casts of Symphony Hall in Boston. A niche is a
