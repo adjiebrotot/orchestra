@@ -1002,11 +1002,12 @@ void main() {
       + uSlatWash.y * exp(-(top - a) / (uSlatReach.y * uUnit))
       + uSlatWash.z;
     glowAdd += (albedo * uWarm + vec3(0.9, 0.36, 0.07) * 0.14 * (0.35 + 0.65 * groove)) * wash;
-    // Each slat is polished and a little round: a soft band of its face catches the light, more on
-    // one slat than on the next.
-    float band = exp(-pow((fract(slat) - 0.36) / 0.13, 2.0));
-    float catchLight = 0.45 + 0.55 * hash2(vec2(floor(slat), 3.7));
-    glowAdd += vec3(1.0, 0.5, 0.18) * uSlatWash.w * band * catchLight * (wash + cove);
+    // Each slat is polished and a little round: a wide soft band of its face catches the light, a
+    // little more on one slat than on the next, in the orange of the wood. Where a slat is smaller
+    // than a few pixels, the band blends to its mean.
+    float band = mix(exp(-pow((fract(slat) - 0.4) / 0.24, 2.0)), 0.42, blur);
+    float catchLight = 0.75 + 0.25 * mix(hash2(vec2(floor(slat), 3.7)), 0.5, blur);
+    glowAdd += vec3(1.0, 0.38, 0.06) * uSlatWash.w * band * catchLight * (wash + cove);
     ao = 1.0 - uAo.x * exp(-max(p.y, 0.0) / (uAo.y * uUnit));
     if (a > uOrder.z) {
       albedo = atticPanel(sdx, bayW, a, metal, relief);
