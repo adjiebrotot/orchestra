@@ -29,7 +29,7 @@ export const ISLAND_WATER = {
    */
   reef: { distance: 5, width: 6, depth: 0.7 },
   /** The share of the light that one meter of water takes, for red, green, and blue. */
-  absorb: [0.82, 0.13, 0.07],
+  absorb: [0.9, 0.15, 0.075],
   /** The color that deep water scatters back, in linear values. */
   scatter: [0.0, 0.2, 0.72],
   /** The color of the open sea far from the shore, in linear values. */
