@@ -2463,7 +2463,7 @@ make no moiré. Reason: the close shots showed the sheets as blank white quads.
 - The front of the lowest level and the back of the top level are dark skirt faces. A groove at
   each joint of the arc faces copies the panels of the stage skirt, so the risers sit on the stage.
   In the hall, the stage shader finds the skirt color and makes the skirt a red brown wood with a
-  board line every 0.3 m, so that the risers read as wood steps (`HALL_WOOD.stepTone`,
+  board line, so that the risers read as wood steps (`HALL_WOOD.stepTone`,
   `StageBakeUniforms.uStepTone`). The other venues keep the dark skirt.
 - A curved stair at each side end of the lowest level wraps around the end of the arc, as the end
   stair of a curved choral riser (`riserStair()`, `RISER.stairs`). Each step is a wedge of an
