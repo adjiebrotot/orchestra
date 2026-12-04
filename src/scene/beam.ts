@@ -88,11 +88,12 @@ export const BEAM_LOOK = {
     /**
      * The full density, as a part of the density at the lamp of a beam with no growth. The beams
      * of a lamp in the ceiling are long, and a camera behind the lamps looks along them, so the
-     * density is a small part of the density of a short beam.
+     * density is a small part of the density of a short beam. A narrow haze cone (`width`) gives a
+     * view ray a short path, so the value is higher than for a full cone.
      */
-    plateau: 0.12,
+    plateau: 0.18,
     /** The part of the radius where the density starts to fall to the outline. */
-    core: 0.5,
+    core: 0.6,
     /** The change of the density by the noise, from 0 to 1. */
     noise: 0.2,
   },
