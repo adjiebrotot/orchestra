@@ -1,4 +1,5 @@
 import type { Vec3 } from '../models/tuples.ts';
+import type { ShotRoom } from './room.ts';
 
 /**
  * The kinds of shot (design 5.6). An `insert` is a short cutaway to a detail of the playing, which
@@ -197,4 +198,9 @@ export interface CameraView {
   readonly aspect: number;
   /** True if the user prefers reduced motion: each shot holds its `from` key, with no blend. */
   readonly still: boolean;
+  /**
+   * The free space of the venue (design 5.6), or `null` or no value for a venue with no walls.
+   * The camera never stands outside it.
+   */
+  readonly room?: ShotRoom | null;
 }
