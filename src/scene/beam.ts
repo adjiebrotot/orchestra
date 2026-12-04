@@ -39,8 +39,8 @@ import type { QualityTier } from './quality.ts';
  * `models/beam.ts`. Its shader adds the light that the haze in the cone scatters to the camera:
  * the length of the view ray in the cone, times a density that is highest on the axis and falls to
  * 0 at the outline, with a slow noise and dust motes. The density along the axis is brightest at
- * the lamp, or it grows from the lamp ({@link BEAM_LOOK}.rise). A real beam shows only in
- * haze or dust, which scatter its light to the eye (`docs/reference/hall-reference.md`).
+ * the lamp, or it grows from the lamp ({@link BeamGrowth}). A real beam shows only in haze or dust,
+ * which scatter its light to the eye (`docs/reference/hall-reference.md`).
  */
 export const BEAM_LOOK = {
   /** The color of the scattered light, in sRGB. */
@@ -59,25 +59,31 @@ export const BEAM_LOOK = {
   core: 0.2,
   /**
    * The distance from the lamp where the density along the axis falls to half, as a part of the
-   * length of the beam, for a venue with no growth ({@link BEAM_LOOK}.rise). The light of a lamp falls with the square of the distance, so a view ray
-   * near the lamp sees a narrow, bright part of the beam, and the beam is brightest at its source.
+   * length of the beam, for a venue with no growth ({@link BeamGrowth}). The light of a lamp falls
+   * with the square of the distance, so a view ray near the lamp sees a narrow, bright part of the
+   * beam, and the beam is brightest at its source.
    */
   source: 0.3,
   /**
-   * The part of the length of a beam over which the haze grows from its faint start to its full
-   * density, for a venue that asks for it ({@link BeamPalette}.rise). A lamp in the ceiling
-   * leaves a dark slot, so its beam is faint there and fills out lower down, as the soft light
-   * of `docs/reference/hall-reference.md`. 0 keeps the density that is brightest at the lamp.
+   * The haze of a beam from a lamp in a slot of the ceiling (the hall): faint where the beam
+   * leaves the slot, and full lower down, as the soft shafts of `docs/reference/hall-reference.md`.
    */
-  rise: 0.5,
-  /** The density of the haze at the lens of a lamp, as a part of the full density, when it grows. */
-  start: 0.05,
-  /**
-   * The full density of a haze that grows, as a part of the density at the lamp of a haze that
-   * does not. The beams of a lamp in the ceiling are long, and a camera behind the lamp looks
-   * along them, so their density is a small part of the density of a short beam.
-   */
-  plateau: 0.18,
+  ceiling: {
+    /** The part of the length of the beam over which the density grows from `start` to 1. */
+    rise: 0.5,
+    /** The density at the lens, as a part of the full density. */
+    start: 0.05,
+    /**
+     * The full density, as a part of the density at the lamp of a beam with no growth. The beams
+     * of a lamp in the ceiling are long, and a camera behind the lamps looks along them, so the
+     * density is a small part of the density of a short beam.
+     */
+    plateau: 0.12,
+    /** The part of the radius where the density starts to fall to the outline. */
+    core: 0.5,
+    /** The change of the density by the noise, from 0 to 1. */
+    noise: 0.2,
+  },
   /**
    * The length of the fade of the haze in front of a surface, in stage sides. A sample of the haze
    * at the gap `g` in front of the surface behind it counts `smoothstep(0, soft × S, g)`. Thus the
@@ -464,6 +470,20 @@ void main() {
 }
 `;
 
+/** How the haze of a beam grows from its lamp (design 4.5): the values of {@link BEAM_LOOK}.ceiling. */
+export interface BeamGrowth {
+  /** The part of the length of the beam over which the density grows from `start` to 1. */
+  readonly rise: number;
+  /** The density at the lens, as a part of the full density. */
+  readonly start: number;
+  /** The full density, as a part of the density at the lamp of a beam with no growth. */
+  readonly plateau: number;
+  /** The part of the radius where the density starts to fall to the outline. */
+  readonly core: number;
+  /** The change of the density by the noise, from 0 to 1. */
+  readonly noise: number;
+}
+
 /** The color and relative strength of the visible overhead beam of a venue (design 4.5). */
 export interface BeamPalette {
   /** The sRGB color of the scattered haze and dust motes. */
@@ -472,11 +492,8 @@ export interface BeamPalette {
   readonly strengthScale: number;
   /** The height of the fade of the haze over the stage, in meters, or 0 for no fade. */
   readonly floorFade: number;
-  /**
-   * The part of the length of a beam over which its haze grows from the lamp, or 0 for the haze
-   * that is brightest at the lamp ({@link BEAM_LOOK}.rise).
-   */
-  readonly rise: number;
+  /** The growth of the haze from the lamp, or `null` for the haze that is brightest at the lamp. */
+  readonly growth: BeamGrowth | null;
 }
 
 /** The number of faces around a haze cone. */
@@ -869,8 +886,8 @@ interface BeamFrame {
   readonly strengthScale?: number;
   /** The height of the fade of the haze over the stage, in meters. The default is 0: no fade. */
   readonly floorFade?: number;
-  /** The part of the length of a beam over which its haze grows. The default is 0: no growth. */
-  readonly rise?: number;
+  /** The growth of the haze from the lamp. The default is `null`: no growth. */
+  readonly growth?: BeamGrowth | null;
 }
 
 /**
@@ -931,15 +948,17 @@ function setHazeFrame(haze: Object3D, frame: BeamFrame, beam: LampBeam): void {
     setUniform(u, 'uTan', Math.tan(beam.halfAngle));
     setUniform(u, 'uSource', BEAM_LOOK.source * beam.length);
     const grow = u['uGrow']?.value;
+    const growth = frame.growth;
     if (grow instanceof Vector3) {
-      const rise = frame.rise ?? 0;
-      grow.set(rise * beam.length, BEAM_LOOK.start, BEAM_LOOK.plateau);
+      grow.set(growth ? growth.rise * beam.length : 0, growth?.start ?? 0, growth?.plateau ?? 0);
     }
+    setUniform(u, 'uCore', growth?.core ?? BEAM_LOOK.core);
     setUniform(u, 'uFloorFade', frame.floorFade ?? 0);
     const scale = frame.strengthScale ?? 1;
     if (child instanceof Mesh) {
       setUniform(u, 'uStrength', (BEAM_LOOK.strength / stageSide) * factor * scale);
       setUniform(u, 'uInside', inside ? 1 : 0);
+      setUniform(u, 'uNoise', growth?.noise ?? BEAM_LOOK.noise);
       // A camera in the haze cone sees the back faces. The depth of the scene ends each view ray,
       // so a player in front of a back face does not hide the haze before the player.
       for (const material of materials) {
