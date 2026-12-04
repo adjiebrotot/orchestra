@@ -2418,7 +2418,9 @@ stay intact.
     window of the house is glass: its corners hold the blue of the sky at the top and a dark room
     at the bottom (`glassSky` and `glassDeep` of `BUILDING_COLORS`).
   - **Sky.** The sky is deep blue at the zenith and bright at the horizon, with a warm glow
-    around the sun and thin high clouds that drift. Low-poly clouds stand in a bank over the
+    around the sun and thin high clouds that drift (`SKY_GLSL`). The bright band at the horizon
+    is thin. Reason: a wide pale band looked as a mist and cut the deep blue of the sky from the
+    deep blue of the sea. Low-poly clouds stand in a bank over the
     horizon and in a row above it (`clouds` of `ISLAND_SKY`). A cloud of the bank is a heap, as a
     cumulus: smaller puffs stand on its first row. Each corner of a puff takes the color of its
     normal and its height. Thus a cloud is soft, white on top, and blue gray at its flat bottom.

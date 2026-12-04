@@ -88,14 +88,13 @@ const vec2 WIND = vec2(0.35, 0.94);
 export const NOISE_GLSL = `${VALUE_NOISE_GLSL}${NOISE_SLOPE_GLSL}`;
 
 /**
- * The GLSL of the color of the sky in a direction: a deep blue at the zenith, a pale haze with
- * light in the air at the horizon, and a warm glow around the sun. Below the horizon, the far sea
- * in the haze.
+ * The GLSL of the color of the sky in a direction: a deep blue at the zenith, a thin band of bright
+ * haze at the horizon, and a warm glow around the sun. Below the horizon, the far sea.
  */
 const SKY_GLSL = /* glsl */ `
-const vec3 ZENITH = vec3(0.003, 0.05, 0.92);
-const vec3 UPPER = vec3(0.008, 0.2, 1.3);
-const vec3 LOWER = vec3(0.03, 0.42, 1.45);
+const vec3 ZENITH = vec3(0.002, 0.04, 0.82);
+const vec3 UPPER = vec3(0.006, 0.15, 1.12);
+const vec3 LOWER = vec3(0.025, 0.33, 1.3);
 const vec3 HORIZON = vec3(0.86, 1.3, 2.0);
 const vec3 FAR_SEA = vec3(0.012, 0.2, 0.86);
 
@@ -103,11 +102,11 @@ vec3 skyColor(vec3 d) {
   float h = max(d.y, 0.0);
   vec3 color = mix(UPPER, ZENITH, smoothstep(0.25, 0.95, h));
   color = mix(LOWER, color, smoothstep(0.02, 0.3, h));
-  color = mix(color, HORIZON, exp(-h * 26.0));
+  color = mix(color, HORIZON, exp(-h * 38.0));
   float sun = max(0.0, dot(d, SUN_DIR));
   color += vec3(1.1, 0.85, 0.5) * pow(sun, 10.0) * 0.6 + vec3(0.6, 0.5, 0.35) * pow(sun, 3.0) * 0.25;
   if (d.y < 0.0) {
-    color = mix(HORIZON * 0.92, FAR_SEA, smoothstep(0.0, -0.03, d.y));
+    color = mix(HORIZON * 0.92, FAR_SEA, smoothstep(0.0, -0.008, d.y));
   }
   return color;
 }
