@@ -160,6 +160,7 @@ uniform vec4 uGlow;
 uniform vec3 uOrganWash;
 uniform vec3 uSeatEdge;
 uniform float uSeatGlow;
+uniform vec3 uLampWash;
 uniform vec2 uCeilingLight;
 uniform float uEndWash;
 uniform float uTop;
@@ -232,6 +233,19 @@ vec3 roomLight(vec3 p, vec3 n) {
   float fade = 1.0 + (uTop - 1.0) * h;
   vec3 ambient = uGlow.z * mix(uWarm, uCool, smoothstep(0.0, 0.5, h));
   return (ambient + glow * (0.3 + 0.7 * facing) * uWarm) * fade;
+}
+
+// The soft wash of the lamps of the three rows on the wall around them: the light of a row reaches
+// farther up than down, so the upper order, the box fronts, and the walls above them read as warm
+// forms in a soft fall of the light. uLampWash holds the strength and the reach up and down.
+float lampWash(float y) {
+  float wash = 0.0;
+  for (int i = 0; i < 3; i++) {
+    float dy = y - uRows[i];
+    float reach = (dy > 0.0 ? uLampWash.y : uLampWash.z) * uUnit;
+    wash += exp(-abs(dy) / reach);
+  }
+  return uLampWash.x * wash;
 }
 
 // The pool of light around the lamps of the three rows. dx is the distance along the row.
@@ -908,7 +922,7 @@ void main() {
     poolScale = 0.0;
   }
 
-  vec3 light = roomLight(p, n) + uPoolColor * lampPools(p.y, dx) * poolScale;
+  vec3 light = roomLight(p, n) + uPoolColor * (lampPools(p.y, dx) + lampWash(p.y)) * poolScale;
   bool organCase = vKind > ${ORGAN_KIND}.0 - 0.5;
   if (kind == ${HALL_KIND.stageWall} || kind == ${HALL_KIND.organCase} || kind == ${HALL_KIND.ledge} || organCase) {
     // The warm wash of the lamps on the stage end: the wall behind the players and the case of the

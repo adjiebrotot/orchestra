@@ -269,7 +269,14 @@ export const HALL_LIGHT = {
    * its color. A seat reads as rich red velvet in a soft fall of the light and never as a black
    * slab. The fall ends with the distance from the stage ({@link HALL_LIGHT}.fall).
    */
-  seatGlow: 0.6,
+  seatGlow: 0.5,
+  /**
+   * The soft wash of the lamps of the three rows on the walls around them: its strength, and the
+   * reach of its fall above and below a row, in hall units. The light reaches farther up than
+   * down, so the upper order, the box fronts, and the walls above them glow warm and are never
+   * black.
+   */
+  lampWash: [0.12, 0.2, 0.08],
   /**
    * The light of the ceiling: a faint warm base for the whole ceiling, so that the coffers read in
    * the dark, and the strength of the pool of each chandelier on it.
@@ -583,6 +590,7 @@ function shellMaterial(
       uOrganWash: { value: new Vector3(...light.organWash) },
       uSeatEdge: { value: new Vector3(...light.seatEdge) },
       uSeatGlow: { value: light.seatGlow },
+      uLampWash: { value: new Vector3(...light.lampWash) },
       uCeilingLight: { value: new Vector2(...light.ceiling) },
       uEndWash: { value: light.endWash },
       uOrgan: {
