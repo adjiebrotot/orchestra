@@ -117,8 +117,10 @@ makes from the facts of its sources.
 - The stage is only as deep as the orchestra and the choir need: the wall behind it stands about
   1.7 m behind the back edge of the stage outline of the layout, as in `hall-target.webp`, with no
   empty floor behind the players.
-- The room is warm cream, wood, and gold under an amber light, as in `hall-target.webp`, and the
-  room above the stage is darker than the stage. The stage keeps the amber of its wood, so the
+- The room is deep red brown wood, ivory, and gold under an amber light, as in `hall-target.webp`,
+  and the room above the stage is darker than the stage. Wood panels fill the walls between the
+  pilasters, ivory gives the pilasters, the fronts, the entablature, and the attic, and gold
+  marks only the edges and the ornament (derived). The stage keeps the amber of its wood, so the
   stage and the players stay the warmest part of each frame.
 - The organ has many thin pipes of different lengths, and each pipe has a mouth, as in
   `hall-target.webp` (section 2).

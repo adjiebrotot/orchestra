@@ -3,6 +3,7 @@ import { Vector2, Vector4 } from 'three';
 import type { Rgb } from '../models/mesh.ts';
 import { addPrism } from './hall-mesh.ts';
 import type { PrismFace, TriangleList, WallFrame } from './hall-mesh.ts';
+import { BALCONY } from './hall-balcony.ts';
 import { CEILING } from './hall-ceiling.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
@@ -122,6 +123,11 @@ export interface OrderUniforms {
   readonly uFrieze: { value: Vector2 };
   /** The inner x, the z of the wall behind the stage, the depth, and the bay of the slat walls. */
   readonly uSplay: { value: Vector4 };
+  /**
+   * The number of bays of a side wall, from the wall behind the stage, that hold no window: the
+   * bays of the slat walls and of the boxes. The canopy of the boxes covers the foot of a window.
+   */
+  readonly uPlain: { value: number };
 }
 
 /**
@@ -151,6 +157,7 @@ export function orderLines(room: HallRoom): OrderLines {
  * the capitals, the top of the entablature, and the foot of the cornice of the ceiling, as heights
  * above the floor. `uFrieze` holds the foot and the height of the frieze, and `uSplay` the inner
  * x, the z of the wall behind the stage, the depth, and the width of a bay of the slat walls.
+ * `uPlain` holds the number of bays of a side wall with no window.
  *
  * @param room The plan.
  * @returns The uniforms.
@@ -169,6 +176,7 @@ export function orderUniforms(room: HallRoom): OrderUniforms {
     uSplay: {
       value: new Vector4(SPLAY.inner * room.unit, room.z0, splayDepth(room), splay?.bay ?? 1),
     },
+    uPlain: { value: SPLAY.bays + BALCONY.boxBays },
   };
 }
 

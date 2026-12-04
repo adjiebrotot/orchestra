@@ -1596,24 +1596,28 @@ hall wins over the round hall that `scene.png` shows (design 1).
   stay in the room.
 - **Walls.** Each wall is one quad that turns into the room. The shader (`scene/hall-shader.ts`)
   draws the wooden wainscot with raised panels, the cream pilasters with a gilded base and capital,
-  the recessed panels with gilded frames, a red curtain with a pelmet and a gilded fringe in each
-  panel behind the lower balcony, the tall arched windows with a red curtain at each side, and the
-  gilded cornice from the world position. A window has a frame of plaster with a gilded edge, a
+  a field of deep red brown wood with a raised panel and a gilded bead in each bay, a red curtain
+  with a pelmet and a gilded fringe in each panel behind the lower balcony, and the tall arched
+  windows with a red curtain at each side, from the world position. Thus wood is the largest part
+  of the room, ivory the second, and gold and red velvet the accents. Over the entablature of the
+  order, the attic has a plain ivory pier over each pilaster and a recessed ivory panel with a
+  gilded bead and a gilded wreath in each bay (`atticPanel()`). A window has a frame of plaster with a gilded edge, a
   cross of bars, and a cool light (`HALL_LIGHT.moon`). Under the lowest balcony, each wall also has
   real pilasters at the edges of its bays (`addWallPilasters()` of `scene/hall-pilaster.ts`), which
   share their form with the pilasters of the stage wall (`PILASTER`). The wall at the audience end
   has a door of two leaves in the bays that `stageDoorBay()` gives (`doorLeaves()`). A wall holds an
   odd number of bays (`HALL.bay`), so that its middle bay stands at its middle. A window stands in
-  every second bay, and a faint cool shaft (`SHAFTS` of `scene/hall-shafts.ts`) falls from every
-  fourth window of a side wall and from the windows of the wall at the audience end. The windows
-  give the warm hall a cold counterpart. The light of the room is amber (`HALL_LIGHT`), and the room
-  above the stage is darker than the stage. The light has a rank. The players are the brightest,
-  then the stage floor, then the organ and the stage end wall. The walls near the stage glow with a
-  warm light that falls with the distance from the stage (`HALL_LIGHT.glowReach`,
-  `HALL_LIGHT.fall`), and the ceiling, the back of the room, and the house fall into a deep warm
-  shade. The room has almost no ambient light (`HALL_LIGHT.ambient`), so no surface is gray. The
-  stage keeps the amber of its wood, so the stage and the players stay the warmest part of each
-  frame, with the walls as a warm backdrop.
+  every second bay, except the bays of the slat walls and of the boxes (`uPlain`), because the
+  canopy of the boxes covers the foot of a window. A faint cool shaft (`SHAFTS` of
+  `scene/hall-shafts.ts`) falls from every fourth window of a side wall and from the windows of the
+  wall at the audience end. The windows give the warm hall a cold counterpart. The light of the
+  room is amber (`HALL_LIGHT`), and the room above the stage is darker than the stage. The light
+  has a rank. The players are the brightest, then the stage floor, then the organ and the stage end
+  wall. The walls near the stage glow with a warm light that falls with the distance from the
+  stage (`HALL_LIGHT.glowReach`, `HALL_LIGHT.fall`), and the ceiling, the back of the room, and the
+  house fall into a deep warm shade. The room has almost no ambient light (`HALL_LIGHT.ambient`),
+  so no surface is gray. The stage keeps the amber of its wood, so the stage and the players stay
+  the warmest part of each frame, with the walls of dark wood as a backdrop.
 - **Order.** One Corinthian order of pilasters runs around the room on the upper level (`ORDER`,
   `addOrder()` of `scene/hall-order.ts`). The balconies and the boxes fill the lower levels, as a
   superposed order puts the lightest order on the top story. A pilaster stands at each edge of a
@@ -1707,7 +1711,7 @@ hall wins over the round hall that `scene.png` shows (design 1).
   the pillars, and the seats of the balcony in its bays. The faces are fixed, so that they never
   hide a player.
 - **Statues.** A statue stands in a niche above the upper balcony, in the middle of each bay that
-  has no window, on the two long walls and on the wall at the audience end (`STATUES`,
+  has no window and no box, on the two long walls and on the wall at the audience end (`STATUES`,
   `addStatues()` of `scene/hall-statues.ts`), as the casts of Symphony Hall in Boston. A niche is a
   dark panel with a gilded frame. The statue is a pedestal, a robe, a chest, and a head of marble.
   The parts are boxes with a fixed kind, so that they never hide a player.

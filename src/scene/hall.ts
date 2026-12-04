@@ -146,9 +146,9 @@ export const HALL = {
 export const HALL_COLORS = {
   /** The deep red brown wood of the wainscot at the foot of the walls, and of the skirt of the stage. */
   wood: '#4a2514',
-  /** The warm cream plaster of the walls, the pilasters, and the ceiling. */
+  /** The warm ivory plaster of the pilasters, the entablature, the attic, and the ceiling. */
   plaster: '#e6c995',
-  /** The red brown wood of the panelled wall behind the stage. */
+  /** The red brown wood of the panelled wall behind the stage and of the fields of the walls. */
   shell: '#6b3a1c',
   /** The deep red brown wood of the organ case and of the slat walls at the stage end. */
   caseWood: '#7a3418',

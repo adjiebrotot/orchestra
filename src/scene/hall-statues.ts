@@ -1,6 +1,6 @@
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
-import { balconyRuns } from './hall-balcony.ts';
+import { balconyRuns, isBoxBay } from './hall-balcony.ts';
 import { addLamp } from './hall-lamps.ts';
 import { addWallBox } from './hall-pilaster.ts';
 import type { WallSpot } from './hall-pilaster.ts';
@@ -109,7 +109,8 @@ function addStatue(
 /**
  * Adds the statues (design 4.5, hall): one in the middle of each bay that has no window, on the two
  * long walls and on the wall at the audience end, over the upper balcony. The wall behind the
- * stage has the frame and the organ, so it has none.
+ * stage has the frame and the organ, and the bays of the boxes have their canopy, so they have
+ * none.
  *
  * @param list The triangles of the shell.
  * @param room The plan.
@@ -127,6 +128,10 @@ export function addStatues(list: TriangleList, room: HallRoom, palette: HallPale
     const wall = run.along[0] === 0 ? run.length + tier.depth : run.length;
     const count = Math.round(wall / bay);
     for (let k = 1; k < count; k += 2) {
+      // The bays of the boxes have the canopy of the boxes where a niche would stand.
+      if (isBoxBay(run, k)) {
+        continue;
+      }
       const s = (k + 0.5) * bay;
       const at: [number, number] = [
         run.origin[0] + run.along[0] * s,

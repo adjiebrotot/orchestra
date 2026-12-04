@@ -181,6 +181,7 @@ uniform vec4 uWoodTone;
 uniform vec4 uOrder;
 uniform vec2 uFrieze;
 uniform vec4 uSplay;
+uniform float uPlain;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -285,6 +286,32 @@ vec3 gild(vec3 base, vec3 gold, float f, inout float metal) {
   return mix(base, gold, f);
 }
 
+// The attic over the entablature: a plain ivory pier over each pilaster, and a recessed ivory
+// panel in each bay with a gilded bead and a gilded wreath tied with a ribbon. dx is the place
+// across the bay from its middle, arc the width of the bay, and a the height above the floor.
+vec3 atticPanel(float dx, float arc, float a, inout float metal, out float relief) {
+  float h = uOrder.w - uOrder.z;
+  float t = clamp((a - uOrder.z) / h, 0.0, 1.0);
+  float e = 0.5 * arc - abs(dx);
+  float pier = 0.034 * uUnit;
+  float inner = min(min(e - pier - 0.012 * uUnit, a - uOrder.z - 0.022 * uUnit), uOrder.w - a - 0.016 * uUnit);
+  vec3 color = uPlaster * (e < pier ? 1.0 : 0.92);
+  relief = 1.0;
+  if (inner > 0.0) {
+    color = uPlaster * 0.78;
+    relief = 0.8 + 0.25 * (1.0 - t);
+    vec2 q = vec2(dx, a - 0.5 * (uOrder.z + uOrder.w));
+    float r = length(q);
+    float angle = atan(q.y, q.x);
+    float ring = aa(abs(r - 0.26 * h) - (0.025 + 0.025 * (0.5 + 0.5 * cos(angle * 18.0))) * h);
+    float rose = aa(r - (0.07 + 0.015 * cos(angle * 8.0)) * h);
+    float ribbon = aa(abs(q.y + 0.04 * h * sin(abs(q.x) / h * 9.0)) - 0.012 * h) * step(0.28 * h, abs(q.x)) * step(abs(q.x), 0.62 * h);
+    color = gild(color, uGold, max(max(ring, rose), ribbon), metal);
+  }
+  color = gild(color, uGold * 0.85, aa(abs(inner) - 0.0035 * uUnit), metal);
+  return color;
+}
+
 void main() {
   int kind = int(mod(vKind + 0.5, ${FIXED_KIND}.0));
   vec3 p = vWorld;
@@ -349,19 +376,23 @@ void main() {
       float capital = smoothstep(0.036 * uUnit, 0.03 * uUnit, hi) + smoothstep(0.016 * uUnit, 0.012 * uUnit, lo);
       albedo = gild(albedo, uGold * 0.85, min(capital, 1.0), metal);
     } else {
-      albedo = uPlaster * 0.85;
+      // A field of wood: a raised panel in each part of the bay between two slabs, framed by a
+      // darker rail and stile with a gilded bead. The grain changes its tone from board to board.
+      float board = floor((along + 0.37 * arc) / (0.03 * uUnit));
+      float grain = 1.0 + 0.5 * uWoodTone.x * (2.0 * hash2(vec2(board, 7.9)) - 1.0);
+      albedo = uShell * 0.62 * grain;
       float m = 0.016 * uUnit;
       for (int i = 0; i < 3; i++) {
         vec2 span = uSpans[i];
-        if (a > span.x && a < span.y) {
-          float edge = min(min(a - span.x, span.y - a), e - pw);
+        float spanTop = i == 2 ? min(span.y, uOrder.y) : span.y;
+        if (a > span.x && a < spanTop) {
+          float edge = min(min(a - span.x, spanTop - a), e - pw);
           if (edge > m) {
-            albedo = uPlaster * 0.7;
-            float fillet = smoothstep(0.011 * uUnit, 0.0, abs(edge - m - 0.008 * uUnit));
-            albedo = gild(albedo, uGold * 0.8, fillet, metal);
+            albedo = uShell * 0.95 * grain;
+            albedo = gild(albedo, uGold * 0.8, aa(abs(edge - m - 0.004 * uUnit) - 0.0025 * uUnit), metal);
             // The top of the recess is in shade, and the bottom takes the light.
-            float t = (a - span.x) / (span.y - span.x);
-            relief = 0.7 + 0.4 * (1.0 - t);
+            float t = (a - span.x) / (spanTop - span.x);
+            relief = 0.75 + 0.35 * (1.0 - t) * smoothstep(m, m + 0.012 * uUnit, edge);
             // The back of a box of the first balcony: a red curtain with deep folds, a pelmet at
             // the top with a gilded fringe, and a gilded cord at the foot.
             if (i == 1) {
@@ -384,6 +415,8 @@ void main() {
       float frameW = 0.014 * uUnit;
       bool behindStage = !side && n.z > 0.5;
       float away = behindStage ? step(uOrgan.y, abs(p.x - uRoom.x)) : 1.0;
+      // The bays of the slat walls and of the boxes have no window.
+      away *= side && floor(bay) < uPlain ? 0.0 : 1.0;
       if (inner > -frameW && a > uWindow.x - frameW && away > 0.5 && mod(floor(bay), 2.0) < 0.5) {
         if (inner > 0.0) {
           float t = (a - uWindow.x) / (uWindow.y - uWindow.x);
@@ -421,12 +454,10 @@ void main() {
         }
       }
     }
-    // The gilded cornice under the ceiling.
-    float cornice = uWallHeight * uUnit - a;
-    if (cornice < 0.05 * uUnit) {
-      float band = smoothstep(0.0, 0.012 * uUnit, cornice) * smoothstep(0.05 * uUnit, 0.038 * uUnit, cornice);
-      albedo = gild(uPlaster * 0.9, uGold, band, metal);
-      relief = 1.0;
+    // The attic over the entablature.
+    if (a > uOrder.z) {
+      albedo = atticPanel(dx, arc, a, metal, relief);
+      ao = 1.0;
     }
   } else if (kind == ${HALL_KIND.stageWall}) {
     // The panelled wall behind the stage: a dado of dark wood, light boards with a tall framed
