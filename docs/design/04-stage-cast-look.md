@@ -1754,7 +1754,9 @@ hall wins over the round hall that `scene.png` shows (design 1).
   wood with a gilded bead and a gilded cyma (`ORGAN.cornice`). A pipe shade of pierced gilded
   carving fills the space between the tops of the pipes and the cornice (kind `tracery`), with an
   arch over the top of each pipe. A gilded crest crowns the middle tower (`ORGAN.crest`): a
-  cartouche with a red field and a gilded rosette, a halo with rays, and a C scroll at each side.
+  cartouche with a red field and a gilded rosette, a halo, a few wide rays, and a C scroll at each
+  side. Each ray is a ridge of two faces, so that one face takes the light and the other the
+  shade, and the rays read from far away.
   It stands in front of the entablature of the order. A gilded urn stands on each outer tower. The
   case stands on a ledge of wood with a panelled front, on the cornice of the stage wall. A pipe is
   a conical foot and a round body (`ORGAN.pipe`). The local height of a pipe is the height above

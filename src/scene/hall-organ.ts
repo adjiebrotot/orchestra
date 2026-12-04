@@ -89,10 +89,21 @@ export const ORGAN = {
   /**
    * The crest on the middle tower: the half width and the half height of its cartouche, the size
    * of the gilded halo behind its upper half as a part of the cartouche, the length of its long
-   * and short rays past the halo, and the number of rays. A gilded C scroll stands at each side of
-   * the cartouche.
+   * and short rays past the halo, the number of rays, the part of its sector that the foot of a
+   * ray takes, and how far the ridge of a ray stands out. Each ray is a ridge of two faces, so
+   * that one face takes the light and the other the shade, and the rays read from far away. A
+   * gilded C scroll stands at each side of the cartouche.
    */
-  crest: { width: 0.04, height: 0.055, halo: 1.7, long: 0.1, short: 0.065, rays: 17 },
+  crest: {
+    width: 0.04,
+    height: 0.055,
+    halo: 1.7,
+    long: 0.11,
+    short: 0.075,
+    rays: 9,
+    foot: 0.8,
+    ridge: 0.012,
+  },
 } as const;
 
 /** The uniforms of the shell shader for the pipes of the organ. */
@@ -437,8 +448,9 @@ function addCase(
 }
 
 /**
- * Adds the gilded crest on the cornice of the middle tower: a plinth, a fan of long and short rays,
- * and an oval cartouche with a gilded rim, a red field, and a gilded rosette.
+ * Adds the gilded crest on the cornice of the middle tower: a plinth, a halo with a fan of long and
+ * short rays, each a ridge of two faces, an oval cartouche with a gilded rim, a red field, and a
+ * gilded rosette, and a C scroll at each side.
  *
  * @param list The triangles of the shell.
  * @param y The height of the top of the cornice.
@@ -475,10 +487,10 @@ function addCrest(
   ];
   const anchor: [number, number] = [0, z];
   // The glory: a gilded halo behind the upper half of the cartouche, and a ray from its edge in
-  // each part of the half circle, long and short by turns.
+  // each part of the half circle, long and short by turns. A ray is a ridge of two faces.
   const sweep = Math.PI * 1.1;
   const start = -0.05 * Math.PI;
-  const spread = (0.42 * sweep) / crest.rays;
+  const spread = (0.5 * crest.foot * sweep) / crest.rays;
   for (let k = 0; k < crest.rays; k++) {
     const a0 = start + (k / crest.rays) * sweep;
     const a1 = start + ((k + 1) / crest.rays) * sweep;
@@ -499,8 +511,18 @@ function addCrest(
     const angle = (a0 + a1) / 2;
     const reach = (k % 2 === 0 ? crest.long : crest.short) * unit;
     const base = crest.halo - 0.05;
+    const foot = point(angle, base, 0);
+    const ridge: Vec3 = [foot[0], foot[1], z + crest.ridge * unit];
+    const tip = point(angle, base, reach);
     list.add(
-      [point(angle - spread, base, 0), point(angle, base, reach), point(angle + spread, base, 0)],
+      [point(angle - spread, base, 0), tip, ridge],
+      palette.gold,
+      anchor,
+      plain,
+      [0.2, 1, 0.2],
+    );
+    list.add(
+      [ridge, tip, point(angle + spread, base, 0)],
       palette.gold,
       anchor,
       plain,
