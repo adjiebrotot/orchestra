@@ -610,20 +610,22 @@ void main() {
     ao = 1.0 - uAo.x * exp(-max(p.y, 0.0) / (uAo.y * uUnit));
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.ceiling}) {
-    // The ceiling: coffers with ribs between them, a gilded fillet around each recess, and a
-    // gilded rosette in the middle of each coffer.
+    // The ceiling: coffers with ribs between them, a gilded line along each rib, a gilded fillet
+    // around each recess, and a gilded rosette with a boss in the middle of each coffer.
     vec2 f = fract((p.xz - vec2(uRoom.x - uRoom.z, uRoom.y - uRoom.w)) / uCoffer) - 0.5;
     vec2 e = (0.5 - abs(f)) * uCoffer;
     float edge = min(e.x, e.y);
     float rib = 0.03 * uUnit;
     if (edge < rib) {
-      albedo = uPlaster * 0.8;
+      albedo = uPlaster * 0.95;
+      albedo = gild(albedo, uGold, smoothstep(0.011 * uUnit, 0.005 * uUnit, edge), metal);
     } else {
       float recess = smoothstep(rib, rib + 0.05 * uUnit, edge);
       albedo = uPlaster * (0.4 + 0.35 * recess);
       float fillet = smoothstep(0.008 * uUnit, 0.0, abs(edge - rib - 0.012 * uUnit));
       float rosette = smoothstep(0.012 * uUnit, 0.0, abs(length(f * uCoffer) - 0.1 * uUnit));
-      albedo = gild(albedo, uGold * 0.8, max(fillet, rosette), metal);
+      float boss = smoothstep(0.034 * uUnit, 0.026 * uUnit, length(f * uCoffer));
+      albedo = gild(albedo, uGold, max(max(fillet, rosette), boss), metal);
     }
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.chandelier}) {

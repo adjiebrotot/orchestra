@@ -1690,8 +1690,10 @@ hall wins over the round hall that `scene.png` shows (design 1).
   the lamps of the side walls start where it ends. The faces are fixed, so that they never hide a
   player.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of `scene/hall-ceiling.ts`).
-  The shader draws coffers of cream plaster with ribs, a gilded fillet around each recess, and a
-  gilded rosette in the middle of each coffer. A whole and odd number of coffers fills each
+  The shader draws coffers of cream plaster with ribs, a gilded line along each rib, a gilded
+  fillet around each recess, and a gilded rosette with a boss in the middle of each coffer. The
+  gilding shines as the other gilding does (`HALL_MATERIAL`), so the ceiling shows in the views
+  from the stalls. A whole and odd number of coffers fills each
   direction (`ceilingPlan()`, `CEILING.coffer`). A cornice of three steps runs around the top of the
   four walls (`CEILING.cornice`). A chandelier hangs in the middle of every second coffer of the
   middle column, so that the chandeliers stand in a row along the long axis, as in Vienna and Berlin
