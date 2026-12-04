@@ -1602,18 +1602,17 @@ hall wins over the round hall that `scene.png` shows (design 1).
   of the room, ivory the second, and gold and red velvet the accents. Over the entablature of the
   order, the attic has a plain ivory pier over each pilaster and a recessed ivory panel with a
   gilded bead and a gilded wreath in each bay (`atticPanel()`). A window has a frame of plaster with a gilded edge, a
-  cross of bars, and a warm amber light (`HALL_LIGHT.moon`). Under the lowest balcony, each wall also has
-  real pilasters at the edges of its bays (`addWallPilasters()` of `scene/hall-pilaster.ts`), which
+  cross of bars, and dark glass with a faint warm reflection of the room (`HALL_LIGHT.moon`).
+  Under the lowest balcony, each wall also has real pilasters at the edges of its bays (`addWallPilasters()` of `scene/hall-pilaster.ts`), which
   share their form with the pilasters of the stage wall (`PILASTER`). The wall at the audience end
   has a door of two leaves in the bays that `stageDoorBay()` gives (`doorLeaves()`). A wall holds an
   odd number of bays (`HALL.bay`), so that its middle bay stands at its middle. A window stands in
   every second bay, except the bays of the slat walls and of the boxes (`uPlain`), because the
-  canopy of the boxes covers the foot of a window. A faint warm shaft (`SHAFTS` of
-  `scene/hall-shafts.ts`) falls from every fourth window of a side wall and from the windows of the
-  wall at the audience end. No light in the hall is cool or blue: a cool shaft made blue patches
-  beside the organ, and a blue window light made the room look cold and empty. The light of the
-  room is amber (`HALL_LIGHT`), and the room above the stage is darker than the stage. The light
-  has a rank. The players are the brightest, then the stage floor, then the organ and the stage end
+  canopy of the boxes covers the foot of a window. The hall is at night, so the windows give no
+  light and no shaft falls through them. No light in the hall is cool or blue: a cool shaft made
+  blue patches beside the organ, and a blue window light made the room look cold and empty. The
+  light of the room is amber (`HALL_LIGHT`), and the room above the stage is darker than the
+  stage. The light has a rank. The players are the brightest, then the stage floor, then the organ and the stage end
   wall. The walls near the stage glow with a warm light that falls with the distance from the
   stage (`HALL_LIGHT.glowReach`, `HALL_LIGHT.fall`), and the ceiling, the back of the room, and the
   house fall into a deep warm shade. The room has almost no ambient light (`HALL_LIGHT.ambient`),

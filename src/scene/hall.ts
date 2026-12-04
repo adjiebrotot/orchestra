@@ -31,7 +31,6 @@ import type { HallPalette, HallRoom } from './hall-room.ts';
 import { SEAT_PITCH, addCarpets, addStalls } from './hall-seats.ts';
 import { SPLAY, addSplay } from './hall-splay.ts';
 import { addApron, apronHeight } from './hall-apron.ts';
-import { createShafts, planShafts } from './hall-shafts.ts';
 import { HALL_SLOTS, slotAims, slotLamps } from './hall-slots.ts';
 import type { SlotAim } from './hall-slots.ts';
 import {
@@ -285,8 +284,11 @@ export const HALL_LIGHT = {
   cool: [0.42, 0.28, 0.17],
   /** The color and the strength of the pool of light around a lamp. */
   pool: [1.1, 0.62, 0.3],
-  /** The warm amber light of the tall windows, so that no cool or blue patch shows. */
-  moon: [0.2, 0.12, 0.05],
+  /**
+   * The faint warm reflection of the room in the dark glass of the tall windows, in linear values.
+   * The hall is at night, so no window gives a cool or a bright light.
+   */
+  moon: [0.03, 0.017, 0.007],
 } as const;
 
 /** The hall: the shell, and the lamps. */
@@ -736,16 +738,11 @@ export function createHall(stageSide: number): Group {
     lampMaterial(plan, see.uniform),
   );
   const floor = createFloor(stageSide, HALL_FLOOR, room, data.rows, HALL_LIGHT.pool);
-  const shafts = planShafts(
-    room,
-    room.floorY + ((HALL.window.bottom + HALL.window.top) / 2) * unit,
-  );
   const hall = new Group().add(
     floor,
     shell,
     lamps,
     createGlows(data.lampList, plan, GLOW_LIGHT, see.uniform, bayOf),
-    createShafts(shafts, unit, see.uniform, bayOf),
   );
   hall.userData[SEE_KEY] = see;
   return hall;
