@@ -123,6 +123,104 @@ export function addFacing(
   addQuad(list, turned ? [a, b, c, d] : [b, a, d, c], color, kind);
 }
 
+/**
+ * A frame on the floor plan for a part on a wall of any direction: a point on the wall, the unit
+ * direction along the wall, and the unit direction from the wall into the room.
+ */
+export interface WallFrame {
+  /** The x and the z of the origin, on the wall. */
+  readonly origin: readonly [number, number];
+  /** The unit direction along the wall. */
+  readonly along: readonly [number, number];
+  /** The unit direction from the wall into the room. */
+  readonly inward: readonly [number, number];
+}
+
+/**
+ * A face of a prism on a wall: the face on the wall (`back`), the face toward the room (`front`),
+ * the ends along the wall (`start`, `end`), and the top and the foot.
+ */
+export type PrismFace = 'back' | 'front' | 'start' | 'end' | 'top' | 'bottom';
+
+/** The extent of a prism in a {@link WallFrame}: along the wall, from the wall, and in height. */
+export interface PrismSpan {
+  /** The first and the last place along the wall, from the origin. */
+  readonly s: readonly [number, number];
+  /** The least and the largest distance from the wall. */
+  readonly d: readonly [number, number];
+  /** The height of the foot and of the top. */
+  readonly y: readonly [number, number];
+}
+
+/**
+ * Gives a point of a wall frame.
+ *
+ * @param frame The frame.
+ * @param s The place along the wall.
+ * @param d The distance from the wall.
+ * @param y The height.
+ * @returns The point.
+ */
+export function framePoint(frame: WallFrame, s: number, d: number, y: number): Vec3 {
+  return [
+    frame.origin[0] + frame.along[0] * s + frame.inward[0] * d,
+    y,
+    frame.origin[1] + frame.along[1] * s + frame.inward[1] * d,
+  ];
+}
+
+/**
+ * Adds a prism that stands on a wall of any direction: a box with its faces along the wall, so
+ * that a part of the angled slat walls has the same form as a part of a straight wall. The front
+ * face goes from the start (`s[0]`) to the end (`s[1]`), so its place across the face runs along
+ * the wall.
+ *
+ * @param list The triangles.
+ * @param frame The frame of the wall.
+ * @param span The extent of the prism.
+ * @param color The linear color.
+ * @param kind The kind of the faces.
+ * @param skip The faces to leave out.
+ */
+export function addPrism(
+  list: TriangleList,
+  frame: WallFrame,
+  span: PrismSpan,
+  color: Rgb,
+  kind: number,
+  skip: readonly PrismFace[] = [],
+): void {
+  const [s0, s1] = span.s;
+  const [d0, d1] = span.d;
+  const [y0, y1] = span.y;
+  const at = (s: number, d: number, y: number): Vec3 => framePoint(frame, s, d, y);
+  const inward: Vec3 = [frame.inward[0], 0, frame.inward[1]];
+  const along: Vec3 = [frame.along[0], 0, frame.along[1]];
+  const faces: readonly [PrismFace, readonly [Vec3, Vec3, Vec3, Vec3], Vec3][] = [
+    ['front', [at(s0, d1, y0), at(s1, d1, y0), at(s1, d1, y1), at(s0, d1, y1)], inward],
+    ['back', [at(s0, d0, y0), at(s1, d0, y0), at(s1, d0, y1), at(s0, d0, y1)], neg(inward)],
+    ['start', [at(s0, d0, y0), at(s0, d1, y0), at(s0, d1, y1), at(s0, d0, y1)], neg(along)],
+    ['end', [at(s1, d0, y0), at(s1, d1, y0), at(s1, d1, y1), at(s1, d0, y1)], along],
+    ['top', [at(s0, d0, y1), at(s1, d0, y1), at(s1, d1, y1), at(s0, d1, y1)], [0, 1, 0]],
+    ['bottom', [at(s0, d0, y0), at(s1, d0, y0), at(s1, d1, y0), at(s0, d1, y0)], [0, -1, 0]],
+  ];
+  for (const [face, corners, facing] of faces) {
+    if (!skip.includes(face)) {
+      addFacing(list, corners, color, kind, facing);
+    }
+  }
+}
+
+/**
+ * Gives the opposite of a vector.
+ *
+ * @param v The vector.
+ * @returns The vector with each part negated.
+ */
+function neg(v: Vec3): Vec3 {
+  return [-v[0], -v[1], -v[2]];
+}
+
 /** A face of a box: the axis and the side, such as `+z` for the face that points to +z. */
 export type BoxFace = '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
 

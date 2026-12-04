@@ -1,7 +1,6 @@
 import type { Rgb } from '../models/mesh.ts';
-import type { Vec3 } from '../models/tuples.ts';
-import { addBox } from './hall-mesh.ts';
-import type { BoxFace, TriangleList } from './hall-mesh.ts';
+import { addPrism } from './hall-mesh.ts';
+import type { PrismFace, TriangleList, WallFrame } from './hall-mesh.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import { SPLAY } from './hall-splay.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
@@ -26,21 +25,19 @@ export const PILASTER = {
 export interface WallSpot {
   /** The x and the z of the point on the wall. */
   readonly at: readonly [number, number];
-  /** The unit direction from the wall into the room: along an axis. */
+  /** The unit direction from the wall into the room. The slat walls have an angled direction. */
   readonly inward: readonly [number, number];
 }
 
 /**
- * Gives the face of a box on a wall that touches the wall.
+ * Gives the frame of a wall at a spot: the spot is the origin, and the direction along the wall
+ * turns the direction into the room by a quarter turn.
  *
- * @param inward The unit direction from the wall into the room, along an axis.
- * @returns The face that points into the wall.
+ * @param spot The place on the wall.
+ * @returns The frame.
  */
-function backFace(inward: readonly [number, number]): BoxFace {
-  if (inward[0] !== 0) {
-    return inward[0] > 0 ? '-x' : '+x';
-  }
-  return inward[1] > 0 ? '-z' : '+z';
+export function spotFrame(spot: WallSpot): WallFrame {
+  return { origin: spot.at, along: [-spot.inward[1], spot.inward[0]], inward: spot.inward };
 }
 
 /**
@@ -61,20 +58,19 @@ export function addWallBox(
   span: readonly [low: number, high: number],
   look: readonly [color: Rgb, kind: number, rests: boolean],
 ): void {
-  const [x, z] = spot.at;
-  const [dx, dz] = spot.inward;
   const [half, depth] = size;
-  const along = dx === 0 ? ([half, 0] as const) : ([0, half] as const);
-  // The far edge of the box is at the depth from the wall, and the near edge is on the wall.
-  const farX = x + along[0] + dx * depth;
-  const farZ = z + along[1] + dz * depth;
-  const min: Vec3 = [Math.min(x - along[0], farX), span[0], Math.min(z - along[1], farZ)];
-  const max: Vec3 = [Math.max(x + along[0], farX), span[1], Math.max(z + along[1], farZ)];
-  const skip: BoxFace[] = [backFace(spot.inward)];
+  const skip: PrismFace[] = ['back'];
   if (look[2]) {
-    skip.push('-y');
+    skip.push('bottom');
   }
-  addBox(list, min, max, look[0], look[1], skip);
+  addPrism(
+    list,
+    spotFrame(spot),
+    { s: [-half, half], d: [0, depth], y: span },
+    look[0],
+    look[1],
+    skip,
+  );
 }
 
 /**
