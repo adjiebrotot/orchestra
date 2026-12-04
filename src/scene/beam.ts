@@ -82,7 +82,7 @@ export const BEAM_LOOK = {
      */
     color: '#ffa863',
     /** The part of the length of the beam over which the density grows from `start` to 1. */
-    rise: 0.5,
+    rise: 0.75,
     /** The density at the lens, as a part of the full density. */
     start: 0.05,
     /**
