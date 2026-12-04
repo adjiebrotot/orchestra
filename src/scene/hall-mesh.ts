@@ -37,8 +37,6 @@ export class TriangleList {
    * @param anchor The anchor of the part on the floor (x, z).
    * @param kind The kind of the face.
    * @param locals The height on the face of each corner.
-   * @param smooth The unit normal of each corner of a round surface. Without it, each corner takes
-   *   the normal of the flat face.
    */
   add(
     corners: readonly [Vec3, Vec3, Vec3],
@@ -46,7 +44,6 @@ export class TriangleList {
     anchor: readonly [number, number],
     kind: number,
     locals: readonly [number, number, number],
-    smooth?: readonly [Vec3, Vec3, Vec3],
   ): void {
     const [a, b, c] = corners;
     const u: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
@@ -58,14 +55,9 @@ export class TriangleList {
     ];
     const length = Math.hypot(...n) || 1;
     for (const [i, p] of corners.entries()) {
-      const normal = smooth?.[i];
       this.positions.push(p[0], p[1], p[2]);
       this.colors.push(color[0], color[1], color[2]);
-      if (normal) {
-        this.normals.push(normal[0], normal[1], normal[2]);
-      } else {
-        this.normals.push(n[0] / length, n[1] / length, n[2] / length);
-      }
+      this.normals.push(n[0] / length, n[1] / length, n[2] / length);
       this.kinds.push(kind);
       this.locals.push(locals[i] ?? 0);
       this.anchors.push(anchor[0], anchor[1]);
