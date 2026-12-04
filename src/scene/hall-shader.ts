@@ -509,18 +509,18 @@ void main() {
     }
     relief = 0.95 + 0.1 * vLocal;
   } else if (kind == ${HALL_KIND.curtain}) {
-    // The back of a box: a gilded dark wall in the middle, a red curtain at each side that is drawn
-    // back at the middle of its height, a pelmet with a gilded fringe at the top, and the warm light
-    // of the lamp of the box.
+    // The back of a box: a dark wall in the middle, a red curtain at each side that is tied back at
+    // the middle of its height, a pelmet with a gilded fringe at the top, and the warm light of the
+    // lamp of the box.
     float across = abs(dx) / (0.5 * arc);
-    float edge = 0.44 + 0.9 * pow(abs(vLocal - 0.5), 2.0) + 0.1 * (1.0 - vLocal);
+    float edge = 0.36 - 0.8 * pow(abs(vLocal - 0.5), 2.0) + 0.1 * (1.0 - vLocal);
     float fold = 0.5 + 0.5 * cos(dx / (0.012 * uUnit) * 0.5);
     float pelmet = smoothstep(0.84, 0.86, vLocal);
-    albedo = uWood * 0.55 * (0.8 + 0.4 * (0.5 + 0.5 * cos(dx / (0.02 * uUnit))));
-    glowAdd = vec3(0.32, 0.13, 0.03) * (1.0 - across) * (1.0 - pelmet);
+    albedo = uWood * 0.5 * (0.8 + 0.4 * (0.5 + 0.5 * cos(dx / (0.02 * uUnit))));
+    glowAdd = vec3(0.14, 0.055, 0.012) * (1.0 - across) * (1.0 - pelmet);
     if (across > edge || pelmet > 0.5) {
-      albedo = uFabric * (0.45 + 0.75 * fold) * (1.0 - 0.45 * pelmet);
-      glowAdd *= 0.2;
+      albedo = uFabric * (0.8 + 1.0 * fold) * (1.0 - 0.45 * pelmet);
+      glowAdd = vec3(0.1, 0.006, 0.01) * (0.4 + 0.6 * fold);
     }
     albedo = mix(albedo, uGold * 0.85, smoothstep(0.012, 0.0, abs(vLocal - 0.85)) + smoothstep(0.018, 0.0, abs(vLocal - 0.03)));
     relief = 0.9 + 0.2 * fold;
