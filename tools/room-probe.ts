@@ -15,8 +15,9 @@
  *
  * `--no-room` gives the camera no room, so it shows the cameras of the plan as they were before
  * the room. `--worst <n>` sets the number of printed samples, and `--kind <kind>` keeps one kind
- * of shot in that list. `--json <file>` writes the worst samples of the list. `--verbose` prints
- * each close shot that is not clear now.
+ * of shot in that list. `--json <file>` writes the worst sample of each shot of the list, with its
+ * song time, for the choice of frames to render. `--verbose` prints each close shot that is not
+ * clear now.
  *
  * Usage: pnpm room-probe [--no-room] [--worst <n>] [--kind <kind>] [--json <file>] [--verbose]
  */
@@ -444,5 +445,12 @@ for (const o of listed.slice(0, Number(values.worst))) {
   );
 }
 if (values.json) {
-  await writeFile(values.json, JSON.stringify(listed.slice(0, 400), null, 1));
+  const shots = new Map<string, Outside>();
+  for (const o of listed) {
+    const key = `${o.song} ${o.size} ${o.shot}`;
+    if (!shots.has(key)) {
+      shots.set(key, o);
+    }
+  }
+  await writeFile(values.json, JSON.stringify([...shots.values()], null, 1));
 }
