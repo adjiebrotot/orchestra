@@ -121,9 +121,11 @@ export const HALL = {
   /**
    * The size of a cell of the solid parts of a bay for the see-through test, in meters. A bay
    * becomes see-through only where a seat row, a balcony, or an organ pipe of the bay hides a
-   * player ({@link SeeThrough}).
+   * player ({@link SeeThrough}). A cell of 0.5 m gave 8,800 boxes, and the test took 1.0 ms of
+   * the main thread in each frame, because the rows of the stalls near the curved stage edge stand
+   * in the view of the players. A cell of 1 m gives 1,950 boxes and 0.3 ms.
    */
-  seeCell: 0.5,
+  seeCell: 1,
   /**
    * The least and the largest opacity of a bay that hides a player. A ghost of the dark seats and
    * balconies showed as blocks over the reflections of the polished floor, so the bay fades out
