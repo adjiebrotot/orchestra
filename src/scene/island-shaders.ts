@@ -168,7 +168,7 @@ float tileNoise(vec2 p, float period) {
   return mix(mix(hash2(a), hash2(vec2(b.x, a.y)), f.x), mix(hash2(vec2(a.x, b.y)), hash2(b), f.x), f.y);
 }
 
-// Gives the color of dry sand: pale coral sand with soft patches, a mottle of some centimeters,
+// Gives the color of dry sand: golden coral sand with soft patches, a mottle of some centimeters,
 // and fine grains near the camera. The grains are smooth noises of two sizes, so no block of one
 // grain shows when the camera is close. They fade where a grain is smaller than a pixel.
 vec3 sandColor(vec2 p, float px, vec2 soft) {
