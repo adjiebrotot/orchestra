@@ -8,6 +8,8 @@ import { SHOT_BEAM_OPACITY } from './beam-opacity.ts';
 import { keyDistance, writeKeyPosition } from './camera-keys.ts';
 import { CAMERA_DRIFT, turnTarget, writeDrift } from './drift.ts';
 import { writeLookPoint } from './grammar.ts';
+import { fitKeyToRoom } from './room.ts';
+import type { RoomKey, ShotRoom } from './room.ts';
 import { writeShadowFit } from './shadow-fit.ts';
 import { SHOT_LIGHT, SHOT_SPOT } from './shot-light.ts';
 import { isCloseShot } from './types.ts';
@@ -84,6 +86,9 @@ const blendLook: [number, number, number] = [0, 0, 0];
 
 const driftTurn: [number, number] = [0, 0];
 
+/** The key of the camera after {@link fitKeyToRoom}, which `writeShotCamera()` writes before it reads it. */
+const roomKey: RoomKey = { azimuth: 0, elevation: 0, distance: 0 };
+
 /**
  * Writes the camera of a shot at a part of its move, and the point that it looks at for the
  * composition of the shot (design 5.6). A wide shot follows the landscape rule and the portrait
@@ -96,6 +101,8 @@ const driftTurn: [number, number] = [0, 0];
  * @param out The position to write.
  * @param look The point to write that the camera looks at.
  * @param from The key at the start of the move: the `from` key of the shot by default.
+ * @param room The free space of the venue, or `null` for a venue with no walls. A camera outside
+ *   it swings toward the audience axis until it stands inside ({@link fitKeyToRoom}).
  * @returns The vertical field of view, in degrees.
  */
 function writeShotCamera(
@@ -106,6 +113,7 @@ function writeShotCamera(
   out: [number, number, number],
   look: [number, number, number],
   from: ShotKey = shot.from,
+  room: ShotRoom | null = null,
 ): number {
   const a: ShotKey = from;
   const b: ShotKey = shot.to;
@@ -124,7 +132,12 @@ function writeShotCamera(
     key.zoom = wide.zoom;
   }
   const distance = keyDistance(plan.stageSide, shot.halfHeight, key, aspect);
-  writeKeyPosition(shot.target, key.azimuth, key.elevation, distance, out);
+  if (room) {
+    fitKeyToRoom(room, shot.target, key.azimuth, key.elevation, distance, roomKey);
+    writeKeyPosition(shot.target, roomKey.azimuth, key.elevation, roomKey.distance, out);
+  } else {
+    writeKeyPosition(shot.target, key.azimuth, key.elevation, distance, out);
+  }
   writeLookPoint(out, shot.target, shot.composition, key.fov, aspect, look);
   return key.fov;
 }
@@ -196,7 +209,16 @@ function writeInsert(
   const span = insert.moveEndSec - insert.startSec;
   const sinceCut = time - insert.startSec;
   const u = still || span <= 0 ? 0 : smoothstep(sinceCut / span);
-  out.fov = writeShotCamera(plan, insert, u, aspect, out.position, out.target);
+  out.fov = writeShotCamera(
+    plan,
+    insert,
+    u,
+    aspect,
+    out.position,
+    out.target,
+    insert.from,
+    view.room,
+  );
   out.beam = SHOT_BEAM_OPACITY.insert;
   out.light = SHOT_LIGHT.insert;
   out.spot = SHOT_SPOT.insert;
@@ -291,7 +313,7 @@ export function cameraAt(
   const u = still || span <= 0 ? 0 : smoothstep((time - moveStart) / span);
   // The opening shot is the first shot, from `-Infinity` (design 5.6).
   const from = i === 0 && !still ? establishFrom(current.from) : current.from;
-  out.fov = writeShotCamera(plan, current, u, aspect, out.position, out.target, from);
+  out.fov = writeShotCamera(plan, current, u, aspect, out.position, out.target, from, view.room);
   out.beam = SHOT_BEAM_OPACITY[current.kind];
   out.light = SHOT_LIGHT[current.kind];
   out.spot = SHOT_SPOT[current.kind];
@@ -320,7 +342,16 @@ export function cameraAt(
   const w = smoothstep(sinceCut / current.blendSec);
   out.heroFrom = previous.hero;
   out.heroShare = w;
-  const fov = writeShotCamera(plan, previous, 1, aspect, blendStart, blendLook);
+  const fov = writeShotCamera(
+    plan,
+    previous,
+    1,
+    aspect,
+    blendStart,
+    blendLook,
+    previous.from,
+    view.room,
+  );
   for (let k = 0; k < 3; k++) {
     const p = blendStart[k] ?? 0;
     const t = blendLook[k] ?? 0;

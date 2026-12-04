@@ -2071,6 +2071,21 @@ copy these numbers of the design:
 - A camera stays on one side of the beam cone for a full shot, because a crossing darkens the
   image at once.
 
+**The room of the venue.** A venue with walls, such as the concert hall (4.5), gives the free space
+in which a film camera stands (`ShotRoom`, `CameraView.room`, `shots/room.ts`). In the hall, it is
+the room inside the fronts of the boxes and of the balconies, in front of the wall behind the stage
+and of the wall at the audience end, and under the ceiling, with a margin of
+`HALL_CAMERA_MARGIN` from each wall (`hallCameraRoom()`). The town and the island have no walls, so
+their cameras do not change. The plan does not know the room, because one plan serves each venue.
+`cameraAt()` keeps each camera inside it (`fitKeyToRoom()`). A camera outside the room swings around
+its target toward the audience axis, at the same distance and at the same elevation, up to the first
+azimuth that stands inside. Thus the size of the frame and the height of the camera hold, and the
+subject stays in the frame. A camera that no azimuth brings inside moves along its line of sight
+toward the target. The room is convex, so a blend between two cameras inside it stays inside it,
+and a camera that moves never jumps. The room holds for the opening, for the blends, and for the
+view with reduced motion. The wide shots at a large azimuth turn most, because their cameras stand
+beyond the side walls. `pnpm room-probe` counts the cameras outside the room.
+
 **The dirty frame.** A low close camera sees the heads of the rows in front of its subject. As
 the shoulder of an over-the-shoulder shot (`camera-technique.md`), a near head or a near box of
 another object can stand at one side edge of the frame, when the depth of field of 4.5 blurs it
