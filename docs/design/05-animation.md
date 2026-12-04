@@ -1530,11 +1530,19 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
 
 | Time signature | Pattern (`barPattern()`) |
 |---|---|
-| 2/x, 3/x | 1 from `ONE_BEAT_TEMPO`, else 2 or 3 |
+| 2/x | 1 from `ONE_BEAT_TEMPO`, else 2 |
+| 3/x | 1 from `ONE_BEAT_TRIPLE_TEMPO`, else 3 |
 | 4/x | 1 from twice `ONE_BEAT_TEMPO`, 2 from `ONE_BEAT_TEMPO`, else 4 |
 | 6/8, 6/4 | 2 from `TWO_BEAT_TEMPO`, else 6 |
-| 9/8, 12/8 | 1 or 2 from `ONE_BEAT_TEMPO` in dotted beats, else 3 or 4 |
+| 9/8 | 1 from `ONE_BEAT_TRIPLE_TEMPO` in dotted beats, else 3 |
+| 12/8 | 2 from `ONE_BEAT_TEMPO` in dotted beats, else 4 |
 | others, such as 5/4 | `generic`: one down-up motion for each beat unit, or from `ONE_BEAT_TEMPO` one for each group of 2 units, with 3 in the last group of an odd meter (7/8 in 2 + 2 + 3) |
+
+- **Triple bar in one.** A triple bar gets one beat from a lower tempo than a bar of two beats
+  (`ONE_BEAT_TRIPLE_TEMPO`). Reason: a conductor beats a fast waltz and a scherzo in 3/8 in one
+  ([conductor technique](../reference/conductor-technique.md) 7b). Three beats in a fast bar look
+  busy before two beats do. At 140 beats for each minute, a Presto in 3/8 got three beats of
+  0.43 s in each bar, and the baton looked frantic.
 
 - **Tempo change in a bar.** The tempo at the downbeat selects the pattern. When a tempo change
   makes a beat of the bar faster, the bar takes the pattern of the tempo of its fastest beat

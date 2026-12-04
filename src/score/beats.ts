@@ -103,13 +103,22 @@ function fittedPattern(
 }
 
 /**
- * The beat tempo from which a bar gets fewer conducted beats (design 5.4): a bar of 2/x or 3/x
- * gets one beat, and a bar of 4/x gets two beats, as a conductor beats a fast 4/4 in 2 (alla
- * breve). The beat tempo counts the beat units (the denominator of the time signature) for each
- * minute. A bar of 4/x gets one beat from twice this tempo, and a bar of 9/8 or 12/8 gets fewer
- * dotted beats from a dotted tempo of this value.
+ * The beat tempo from which a bar gets fewer conducted beats (design 5.4): a bar of 2/x gets one
+ * beat, and a bar of 4/x gets two beats, as a conductor beats a fast 4/4 in 2 (alla breve). The
+ * beat tempo counts the beat units (the denominator of the time signature) for each minute. A bar
+ * of 4/x gets one beat from twice this tempo, and a bar of 12/8 gets two dotted beats from a
+ * dotted tempo of this value. A triple bar has its own tempo ({@link ONE_BEAT_TRIPLE_TEMPO}).
  */
 const ONE_BEAT_TEMPO = 168;
+
+/**
+ * The beat tempo from which a triple bar gets one conducted beat (design 5.4): a bar of 3/x, or a
+ * bar of 9/8 in dotted beats. A conductor beats a fast waltz in 3/4 and a scherzo in 3/8 in one
+ * (`conductor-technique.md`, section 1). Three beats in a bar look busy before two beats do, so
+ * this tempo is lower than {@link ONE_BEAT_TEMPO}. At 140 beats for each minute, a Presto in 3/8
+ * got three beats of 0.43 s in each bar.
+ */
+const ONE_BEAT_TRIPLE_TEMPO = 132;
 
 /** The beat tempo from which a bar of 6/8 or 6/4 gets two dotted beats (design 5.4). */
 const TWO_BEAT_TEMPO = 150;
@@ -308,7 +317,7 @@ function meterPattern(signature: TimeSignature, quarterTempo: number): BarPatter
   const { numerator, denominator } = signature;
   const beatTempo = beatTempoOf(signature, quarterTempo);
   if (numerator === 2 || numerator === 3) {
-    return beatTempo >= ONE_BEAT_TEMPO
+    return beatTempo >= (numerator === 3 ? ONE_BEAT_TRIPLE_TEMPO : ONE_BEAT_TEMPO)
       ? { pattern: 1, beatsInBar: 1 }
       : { pattern: numerator, beatsInBar: numerator };
   }
@@ -327,7 +336,7 @@ function meterPattern(signature: TimeSignature, quarterTempo: number): BarPatter
   }
   // A bar of 9/8 or 12/8 has dotted beats of three beat units.
   if (numerator === 9 && denominator === 8) {
-    return beatTempo / 3 >= ONE_BEAT_TEMPO
+    return beatTempo / 3 >= ONE_BEAT_TRIPLE_TEMPO
       ? { pattern: 1, beatsInBar: 1 }
       : { pattern: 3, beatsInBar: 3 };
   }

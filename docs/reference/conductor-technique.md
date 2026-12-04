@@ -163,17 +163,26 @@ sources. A fact with no mark comes from the text of the source.
 - No source of section 9 gives the hold of the baton with the arms down. The hand keeps the grip
   of the play, because the baton does not move in the hand (derived).
 
+## 7b. The beat in one
+
+- "A lot of music that is conducted in 1 is in triple time: waltzes in 3/4, scherzos in 3/8 and
+  so on" [25].
+- "Beating 1 per bar doesn't necessarily mean there's only one beat per bar", because "the music
+  is in three or four, but it's too fast for the conductor to show all those beats" [26].
+- No source of section 9 gives the tempo at which a conductor starts to beat a triple bar in one.
+
 ## 8. Use in the app
 
 The bear conductor follows these rules (design 5.4). `pose/conductor-expression.ts` reads the
 expression from the score before the play (`buildExpressionTrack()`), and the pose looks it up at
 each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESSION_MOTION`.
 
-- **The beat unit at a fast tempo (derived).** No source of section 9 gives the tempo at which a
-  conductor beats a larger unit. The app beats no conducted beat faster than `ONE_BEAT_TEMPO` of
-  `score/beats.ts` (design 5.4): a fast 4/4 in 2, a fast 2/4 in 1, and a fast bar of another
-  meter in groups of 2 and 3 beat units, such as a 7/8 in 2 + 2 + 3. A tempo change in a bar
-  selects the pattern by the fastest beat of the bar.
+- **The beat unit at a fast tempo (derived, section 7b).** No source of section 9 gives the tempo
+  at which a conductor beats a larger unit. The app beats no conducted beat faster than
+  `ONE_BEAT_TEMPO` of `score/beats.ts` (design 5.4): a fast 4/4 in 2, a fast 2/4 in 1, and a fast
+  bar of another meter in groups of 2 and 3 beat units, such as a 7/8 in 2 + 2 + 3. A triple bar
+  goes to one beat from the lower `ONE_BEAT_TRIPLE_TEMPO`, as the fast waltz and the scherzo in
+  3/8 of section 7b. A tempo change in a bar selects the pattern by the fastest beat of the bar.
 - **The preparation for a pickup (derived from section 3).** One preparatory gesture is enough
   for an entry. A first bar that is shorter than one conducted beat gets no beat of its own: the
   preparatory beat has the length of the beat of the first full bar, and it comes down on the
@@ -298,7 +307,7 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
 
 All sources opened on 2026-11-10, except the search summaries 10 and 11 and the abstract 12.
 Sources 13, 14, and 15 opened on 2026-11-12, and sources 16 and 17 on 2026-11-13. Sources 18
-to 24 opened on 2026-11-26.
+to 24 opened on 2026-11-26, and sources 25 and 26 on 2026-12-04.
 
 1. ConductIT. "1.7 Workbook Exercises." Module 1, Technique.
    https://mooc.conductit.eu/module-1-technique/1-7-workbook-exercises/
@@ -354,3 +363,6 @@ to 24 opened on 2026-11-26.
 23. WRTI. "10 Fun Facts About Conductors' Batons." 2018-08-15.
     https://www.wrti.org/arts-desk/2018-08-15/10-fun-facts-about-conductors-batons
 24. C. Blount. "Handle Shapes." Custom Batons. https://chris-blount.squarespace.com/handle-shapes
+25. ConductIT. "2.3 Conducting in 1." Study room, Technique 2. https://conductit.eu/?p=630
+26. M. Alsop. "Marin Alsop's Classic FM Conducting Masterclass: Beating time." Classic FM.
+    https://www.classicfm.com/artists/marin-alsop/guides/masterclass-beating-time/
