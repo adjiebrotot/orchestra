@@ -150,8 +150,13 @@ export const HALL_COLORS = {
   plaster: '#e9c69c',
   /** The red brown wood of the panelled wall behind the stage and of the fields of the walls. */
   shell: '#6c2c15',
-  /** The deep red brown wood of the organ case and of the slat walls at the stage end. */
+  /** The deep red brown wood of the organ case, of the lower pilasters, and of the stage front. */
   caseWood: '#7a3418',
+  /**
+   * The rich orange brown wood of the slats at the stage end, lighter than the case, so that the
+   * slat walls glow warm, as in `hall-target.webp`.
+   */
+  slat: '#bd5518',
   /** The gilded edges, beads, frames, and carving. */
   gold: '#d9a441',
   /** The cloth of the seats. */
@@ -405,6 +410,7 @@ export function buildHall(stageSide: number): HallData {
     plaster: srgb(HALL_COLORS.plaster),
     shell: srgb(HALL_COLORS.shell),
     caseWood: srgb(HALL_COLORS.caseWood),
+    slat: srgb(HALL_COLORS.slat),
   };
   addWalls(shell, room, palette);
   addStageWall(shell, room, palette);

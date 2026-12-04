@@ -942,9 +942,10 @@ void main() {
     poolScale = 0.5;
   } else if (kind == ${HALL_KIND.slat}) {
     // A slat wall at the stage end, as fine joinery between the pilasters of its bays: a dado of
-    // raised panels, then framed fields of vertical slats of warm wood with a dark groove between
-    // two slats. A rail and a stile of darker wood with a gilded bead frame each field. Two fields
-    // stand under the belt of the order, two over it, and the attic stands over the entablature.
+    // raised panels, then framed fields of dense, fine vertical slats of rich orange brown wood with
+    // a narrow groove between two slats. A rail and a stile of the same wood, a little darker, frame
+    // each field, with a fine shadow line at its edge. Two fields stand under the belt of the order,
+    // two over it, and the attic stands over the entablature.
     // A hidden lamp along the foot of the wall lights it from below, and the light fades with the
     // height.
     float s = splayAlong(p);
@@ -965,20 +966,24 @@ void main() {
     float rail = 0.014 * uUnit;
     float stile = 0.04 * uUnit;
     float frame = min(e - stile, min(a - lo, hi - a) - rail);
-    float slat = dot(p.xz, vec2(-n.z, n.x)) / (0.018 * uUnit);
-    float tone = 1.0 + uWoodTone.x * (2.0 * hash2(vec2(floor(slat), 5.1)) - 1.0);
+    float slat = dot(p.xz, vec2(-n.z, n.x)) / (0.009 * uUnit);
+    // Where a slat is smaller than a few pixels, its tone, its groove, and its band blend to their
+    // mean, so that the fine slats do not shimmer as stripes.
+    float blur = clamp(2.5 * fwidth(slat) - 0.5, 0.0, 1.0);
+    float tone = 1.0 + 0.5 * (1.0 - blur) * uWoodTone.x * (2.0 * hash2(vec2(floor(slat), 5.1)) - 1.0);
     // The hue of a slat moves only toward red, so that no slat turns olive or gray in the dark.
-    float hue = uWoodTone.y * hash2(vec2(floor(slat), 9.3));
-    float groove = smoothstep(0.0, 0.16, fract(slat)) * smoothstep(1.0, 0.84, fract(slat));
-    albedo = vColor * tone * vec3(1.0 + hue, 1.0 - 0.4 * hue, 1.0 - hue) * (0.3 + 0.7 * groove);
-    relief = 0.55;
+    float hue = uWoodTone.y * mix(hash2(vec2(floor(slat), 9.3)), 0.5, blur);
+    float groove = smoothstep(0.0, 0.1, fract(slat)) * smoothstep(1.0, 0.9, fract(slat));
+    groove = mix(groove, 0.85, blur);
+    albedo = vColor * tone * vec3(1.0 + hue, 1.0 - 0.4 * hue, 1.0 - hue) * (0.6 + 0.4 * groove);
+    relief = 0.8;
     if (frame < 0.0) {
-      // The rail or the stile: darker wood, lit at its top edge.
-      albedo = uShell * 0.55 * (1.0 + 0.25 * aa(abs(a - hi + rail) - 0.002 * uUnit));
+      // The rail or the stile: the same wood, a little darker, lit at its top edge.
+      albedo = vColor * 0.72 * (1.0 + 0.2 * aa(abs(a - hi + rail) - 0.002 * uUnit));
       relief = 0.85;
-      groove = 0.6;
+      groove = 0.8;
     }
-    albedo = gild(albedo, uGold * 0.85, aa(abs(frame) - 0.0025 * uUnit), metal);
+    albedo *= 1.0 - 0.45 * aa(abs(frame) - 0.002 * uUnit);
     if (a < dado) {
       // The dado: a raised panel of dark wood in each bay, with a gilded bead.
       float panel = min(min(a - 0.018 * uUnit, dado - 0.022 * uUnit - a), e - stile);

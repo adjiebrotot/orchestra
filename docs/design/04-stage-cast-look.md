@@ -1789,9 +1789,12 @@ hall wins over the round hall that `scene.png` shows (design 1).
 - **Slat walls.** On each side of the organ, a tall wall of vertical slats of warm wood angles
   toward the audience, from the edge of the organ case to the side wall, like a shell around the
   stage (`SPLAY` of `scene/hall-splay.ts`, `addSplay()`), as in `hall-target.webp`. The wall is one
-  quad from the floor to the ceiling, with the kind `slat`. The shader draws a dark groove and a
-  tone and a small change of the hue toward red for each slat (`HALL_WOOD.slatTone`,
-  `HALL_WOOD.slatHue`), so that no slat turns olive or gray in the dark, and
+  quad from the floor to the ceiling, with the kind `slat`. The slats are dense and fine, of a rich
+  orange brown wood that is lighter than the case (`HALL_COLORS.slat`), as in `hall-target.webp`.
+  The shader draws a narrow groove and a small change of the tone and of the hue toward red for
+  each slat (`HALL_WOOD.slatTone`, `HALL_WOOD.slatHue`), so that no slat turns olive or gray in the
+  dark. Where a slat is smaller than a few pixels, its tone and its groove blend to their mean, so
+  that the slats do not shimmer as stripes. The shader also draws
   a warm light from a hidden lamp along the foot of the wall that fades with the height
   (`HALL_WOOD.slatGlow`, `HALL_WOOD.slatReach`). A warm wash lights the wood along the whole
   wall: the light of the lit floor grazes up it, the light of the ceiling falls down it, and a
@@ -1802,8 +1805,8 @@ hall wins over the round hall that `scene.png` shows (design 1).
   side walls start where it ends. The faces are fixed, so that they never hide a player. The wall
   has bays of its own (`splayWalls()`), near the width of a bay of the wall behind the stage. The
   slats fill the bays as fine joinery: a dado of raised panels, then two framed fields of slats
-  under the belt of the order and two over it, each framed by a darker rail and stile with a
-  gilded bead. A pilaster of the lower order (`addPilaster()`) stands under the belt on the axis
+  under the belt of the order and two over it. A rail and a stile of the same wood, a little darker,
+  frame each field, with a fine shadow line at its edge, so that the frames stay subtle. A pilaster of the lower order (`addPilaster()`) stands under the belt on the axis
   of each pilaster of the order. It is of the wood of the slats with a gilded capital, so that the
   shell around the stage stays warm wood. The attic and the cornice of the ceiling continue along
   the wall.

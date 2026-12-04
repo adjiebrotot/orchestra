@@ -82,6 +82,6 @@ export function addSplay(list: TriangleList, room: HallRoom, palette: HallPalett
       [side * x1, top, z0 + depth],
       [side * inner, top, z0],
     ];
-    addFacing(list, corners, palette.caseWood, HALL_KIND.slat + FIXED_KIND, [-side, 0, 1]);
+    addFacing(list, corners, palette.slat, HALL_KIND.slat + FIXED_KIND, [-side, 0, 1]);
   }
 }

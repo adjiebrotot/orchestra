@@ -148,9 +148,10 @@ makes from the facts of its sources.
   one over the other, so that the wall reads as joinery in the order of the room (derived).
 - The choir risers are wood steps: the face of each step is wood with a board line, and the tread
   is lighter, as in `hall-target.webp` and in the photos of Berlin and Carnegie Hall (section 3).
-- The wood of the walls, of the organ case, of the slats, and of the skirt of the stage is a deep
-  red brown, with a small change of tone from one slat or board to the next, as in
-  `hall-target.webp` (section 2). A slat wall glows in a warm light that grazes up from the lit
+- The wood of the walls, of the organ case, and of the skirt of the stage is a deep red brown, with
+  a small change of tone from one slat or board to the next, as in `hall-target.webp` (section 2).
+  The slats are dense and fine, of a rich orange brown that is lighter than the case, and their
+  frames are of the same wood, as the slat walls of that image. A slat wall glows in a warm light that grazes up from the lit
   floor and falls down from the ceiling, and each polished slat catches a soft band of it.
 - The ceiling stays in a deep warm shade, and a faint warm base light keeps its coffers readable.
   The pool of each chandelier warms the coffers around it (`HALL_LIGHT.ceiling`).

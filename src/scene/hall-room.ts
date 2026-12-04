@@ -69,8 +69,10 @@ export interface HallPalette {
   readonly plaster: Rgb;
   /** The light wood of the panelled wall behind the stage. */
   readonly shell: Rgb;
-  /** The warm wood of the organ case and of the slat walls at the stage end. */
+  /** The warm wood of the organ case. */
   readonly caseWood: Rgb;
+  /** The rich orange brown wood of the slats of the slat walls at the stage end. */
+  readonly slat: Rgb;
 }
 
 /**
