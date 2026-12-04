@@ -15,7 +15,7 @@ import type { HallRoom } from './hall-room.ts';
 import { SEE_FRAGMENT_HEAD, SEE_VERTEX_BODY, SEE_VERTEX_HEAD } from './see-through.ts';
 
 /**
- * The cool shafts of light that fall through the tall windows of the hall (design 4.5, hall). Each
+ * The warm shafts of light that fall through the tall windows of the hall (design 4.5, hall). Each
  * shaft is a ribbon that turns to the camera, with a soft edge and a fade along its length. It
  * adds light and writes no depth.
  */
@@ -28,8 +28,8 @@ const SHAFTS = {
   length: 0.75,
   /** The width of a shaft at the window and at its end, as parts of the hall unit. */
   width: [0.03, 0.2],
-  /** The linear light of a shaft at the window. */
-  color: [0.07, 0.12, 0.2],
+  /** The linear light of a shaft at the window: a warm amber, so that no cool patch shows. */
+  color: [0.14, 0.08, 0.03],
 } as const;
 
 /** The data of the shafts: the two ends of each ribbon. */

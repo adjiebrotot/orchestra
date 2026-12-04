@@ -276,8 +276,8 @@ export const HALL_LIGHT = {
   cool: [0.42, 0.28, 0.17],
   /** The color and the strength of the pool of light around a lamp. */
   pool: [1.1, 0.62, 0.3],
-  /** The cool light that comes through the tall windows. */
-  moon: [0.1, 0.17, 0.3],
+  /** The warm amber light of the tall windows, so that no cool or blue patch shows. */
+  moon: [0.2, 0.12, 0.05],
 } as const;
 
 /** The hall: the shell, and the lamps. */

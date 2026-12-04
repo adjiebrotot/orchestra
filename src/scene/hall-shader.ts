@@ -416,8 +416,8 @@ void main() {
           }
         }
       }
-      // A tall arched window in every second bay, with a frame, a cross of bars, and the cool
-      // light of the night outside. The organ takes the middle of the wall behind the stage.
+      // A tall arched window in every second bay, with a frame, a cross of bars, and the warm
+      // light behind the glass. The organ takes the middle of the wall behind the stage.
       float wx = abs(cell) * arc;
       float halfW = 0.27 * arc;
       float arch = uWindow.y - halfW;
