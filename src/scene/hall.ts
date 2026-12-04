@@ -247,6 +247,12 @@ export const HALL_LIGHT = {
    */
   organWash: [1.5, 0.9, 0.3],
   /**
+   * The faint warm edge on the cap of each seat back, as a color. The rows of an empty house
+   * read as velvet and not as a black hole. The edge falls with the distance from the stage
+   * ({@link HALL_LIGHT}.fall), so the rows nearest to the camera fall into a deep warm shade.
+   */
+  seatEdge: [0.15, 0.068, 0.022],
+  /**
    * The amber color of the light of the stage and of the lamps, and the dim amber color of the
    * room above. The target image of the hall (`docs/reference/hall-target.webp`) shows warm wood,
    * cream, and gold in amber light, with a room above the stage that is darker than the stage.
@@ -541,6 +547,7 @@ function shellMaterial(
       uTop: { value: light.top },
       uRows: { value: new Vector3(...rows) },
       uOrganWash: { value: new Vector3(...light.organWash) },
+      uSeatEdge: { value: new Vector3(...light.seatEdge) },
       uOrgan: {
         value: new Vector2(floorY + ORGAN.base * unit, (ORGAN.halfWidth + 0.2) * unit),
       },

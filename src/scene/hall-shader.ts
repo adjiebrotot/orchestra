@@ -141,6 +141,7 @@ uniform float uFloorY;
 uniform float uWallHeight;
 uniform vec4 uGlow;
 uniform vec3 uOrganWash;
+uniform vec3 uSeatEdge;
 uniform float uTop;
 uniform vec3 uRows;
 uniform vec2 uOrgan;
@@ -479,6 +480,9 @@ void main() {
       albedo *= 0.85 + 0.35 * padded * smoothstep(0.1, 0.16, edgeX);
       float cap = smoothstep(0.88, 0.9, vLocal);
       albedo = mix(albedo, uWood * (0.7 + 0.4 * vLocal), cap);
+      // A faint warm edge on the cap, so that the rows of the empty house read as velvet. It falls
+      // with the distance from the stage, so the rows near the camera fall into a deep shade.
+      glowAdd = uSeatEdge * cap * exp(-length(vec3(p.x, p.y - 0.25 * uUnit, p.z)) / (uGlow.w * uUnit));
       if (rear) {
         albedo = mix(albedo, uWood * 0.8, smoothstep(0.07, 0.04, edgeX) * (1.0 - cap));
       }

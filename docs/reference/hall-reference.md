@@ -141,6 +141,9 @@ makes from the facts of its sources.
   (photos).
 - The gilding shines as metal, with a highlight that moves as the viewer moves. The seats are of
   velvet, which is brighter at its edges, where the pile is seen at a flat angle (derived).
+- The seats stay empty, and the house is dark. Only a faint warm edge lies on the cap of each seat
+  back, so that the rows read as velvet and not as a black hole. The rows nearest to the camera
+  fall into a deep warm shade (derived).
 - The corners of the hall are soft dark: where a wall meets the floor, under a balcony, in a box,
   and between the rows of seats. A real room has less light in each corner, because the light
   reaches a corner only from one side (derived).
