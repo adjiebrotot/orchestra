@@ -3,11 +3,12 @@ import type { Vec3 } from '../models/tuples.ts';
 import { addColumn } from './hall-balcony.ts';
 import { addLamp } from './hall-lamps.ts';
 import type { HallLamp } from './hall-lamps.ts';
-import { addBox, addFacing } from './hall-mesh.ts';
+import { addBox, addFacing, addPrism } from './hall-mesh.ts';
 import type { TriangleList } from './hall-mesh.ts';
 import { oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 import { CHANDELIER_SLOTS, FIXED_KIND, HALL_KIND } from './hall-shader.ts';
+import { splayWalls } from './hall-splay.ts';
 
 /** The values of the ceiling and its chandeliers, as parts of the hall unit (design 4.5, hall). */
 export const CEILING = {
@@ -323,8 +324,10 @@ export function addCeiling(
 }
 
 /**
- * Adds the cornice around the top of the four walls: three steps that stand out more and more
- * toward the ceiling. The faces are fixed ({@link FIXED_KIND}): they stand on a wall.
+ * Adds the cornice around the top of the four walls and of the two slat walls: three steps that
+ * stand out more and more toward the ceiling. A run along a slat wall reaches past its two ends
+ * by its reach, so that it meets the runs of the walls beside it with no gap. The faces are fixed
+ * ({@link FIXED_KIND}): they stand on a wall.
  *
  * @param list The triangles of the shell.
  * @param room The plan.
@@ -342,5 +345,9 @@ function addCornice(list: TriangleList, room: HallRoom, palette: HallPalette): v
     addBox(list, [x0, low, z1 - out], [x1, high, z1], color, kind, ['+z', '+y']);
     addBox(list, [x0, low, z0], [x0 + out, high, z1], color, kind, ['-x', '+y']);
     addBox(list, [x1 - out, low, z0], [x1, high, z1], color, kind, ['+x', '+y']);
+    for (const wall of splayWalls(room)) {
+      const span = { s: [-out, wall.length + out], d: [0, out], y: [low, high] } as const;
+      addPrism(list, wall.frame, span, color, kind, ['back', 'top']);
+    }
   }
 }

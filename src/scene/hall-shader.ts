@@ -179,7 +179,7 @@ uniform vec3 uAo;
 uniform vec3 uMat;
 uniform vec4 uWoodTone;
 uniform vec4 uOrder;
-uniform vec2 uFrieze;
+uniform vec3 uBands;
 uniform vec4 uSplay;
 uniform float uPlain;
 varying vec3 vColor;
@@ -681,8 +681,8 @@ void main() {
       fa = splayAlong(p);
       farc = uSplay.w;
     }
-    float h = uFrieze.y;
-    float v = clamp((a - uFrieze.x) / h, 0.0, 1.0);
+    float h = uBands.y;
+    float v = clamp((a - uBands.x) / h, 0.0, 1.0);
     float fdx = (fract(fa / farc) - 0.5) * farc;
     float gilt = 0.0;
     if (abs(fdx) < 0.62 * h) {
@@ -738,17 +738,60 @@ void main() {
     relief = 0.9 + 0.15 * rose;
     poolScale = 0.5;
   } else if (kind == ${HALL_KIND.slat}) {
-    // A wall of vertical slats of warm wood, with a dark groove between two slats. A hidden lamp
-    // along the foot of the wall lights it from below, and the light fades with the height.
+    // A slat wall at the stage end, as fine joinery between the pilasters of its bays: a dado of
+    // raised panels, then framed fields of vertical slats of warm wood with a dark groove between
+    // two slats. A rail and a stile of darker wood with a gilded bead frame each field. Two fields
+    // stand under the belt of the order, two over it, and the attic stands over the entablature.
+    // A hidden lamp along the foot of the wall lights it from below, and the light fades with the
+    // height.
+    float s = splayAlong(p);
+    float bayW = uSplay.w;
+    float sdx = (fract(s / bayW) - 0.5) * bayW;
+    float e = 0.5 * bayW - abs(sdx);
+    float dado = uSpans[0].x;
+    float beltFoot = uOrder.x - uBands.z;
+    // The field that holds the point: its foot and its top, as heights above the floor.
+    float lo = a < beltFoot ? dado : uOrder.x;
+    float hi = a < beltFoot ? beltFoot : uOrder.y;
+    float mid = 0.5 * (lo + hi);
+    if (a < mid) {
+      hi = mid;
+    } else {
+      lo = mid;
+    }
+    float rail = 0.014 * uUnit;
+    float stile = 0.04 * uUnit;
+    float frame = min(e - stile, min(a - lo, hi - a) - rail);
     float slat = dot(p.xz, vec2(-n.z, n.x)) / (0.018 * uUnit);
     float tone = 1.0 + uWoodTone.x * (2.0 * hash2(vec2(floor(slat), 5.1)) - 1.0);
     float hue = uWoodTone.y * (2.0 * hash2(vec2(floor(slat), 9.3)) - 1.0);
     float groove = smoothstep(0.0, 0.16, fract(slat)) * smoothstep(1.0, 0.84, fract(slat));
     albedo = vColor * tone * vec3(1.0 + hue, 1.0, 1.0 - hue) * (0.3 + 0.7 * groove);
+    relief = 0.55;
+    if (frame < 0.0) {
+      // The rail or the stile: darker wood, lit at its top edge.
+      albedo = uShell * 0.55 * (1.0 + 0.25 * aa(abs(a - hi + rail) - 0.002 * uUnit));
+      relief = 0.85;
+      groove = 0.6;
+    }
+    albedo = gild(albedo, uGold * 0.85, aa(abs(frame) - 0.0025 * uUnit), metal);
+    if (a < dado) {
+      // The dado: a raised panel of dark wood in each bay, with a gilded bead.
+      float panel = min(min(a - 0.018 * uUnit, dado - 0.022 * uUnit - a), e - stile);
+      albedo = uWood * (panel > 0.0 ? 1.1 : 0.8);
+      albedo = gild(albedo, uGold * 0.6, aa(abs(panel) - 0.0025 * uUnit), metal);
+      albedo = gild(albedo, uGold * 0.75, aa(abs(a - dado + 0.004 * uUnit) - 0.003 * uUnit), metal);
+      relief = panel > 0.0 ? 0.85 + 0.25 * (1.0 - a / dado) : 0.9;
+      groove = 0.5;
+    }
     float cove = exp(-a / (uWoodTone.w * uUnit));
     glowAdd = vec3(0.9, 0.36, 0.07) * uWoodTone.z * cove * (0.35 + 0.65 * groove) * tone;
-    relief = 0.55;
     ao = 1.0 - uAo.x * exp(-max(p.y, 0.0) / (uAo.y * uUnit));
+    if (a > uOrder.z) {
+      albedo = atticPanel(sdx, bayW, a, metal, relief);
+      glowAdd = vec3(0.0);
+      ao = 1.0;
+    }
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.ceiling}) {
     // The ceiling: coffers with ribs between them, a gilded line along each rib, a gilded fillet

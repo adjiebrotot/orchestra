@@ -1,7 +1,8 @@
-import { Vector2, Vector4 } from 'three';
+import { Vector3, Vector4 } from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
-import { addPrism } from './hall-mesh.ts';
+import { addPrism, framePoint } from './hall-mesh.ts';
+import { addPilaster } from './hall-pilaster.ts';
 import type { PrismFace, TriangleList, WallFrame } from './hall-mesh.ts';
 import { BALCONY } from './hall-balcony.ts';
 import { CEILING } from './hall-ceiling.ts';
@@ -113,14 +114,16 @@ export interface OrderLines {
   readonly friezeHeight: number;
   /** The top of the entablature: the foot of the attic. */
   readonly crown: number;
+  /** The height of the belt of a slat wall, under the base line. */
+  readonly belt: number;
 }
 
 /** The uniforms of the order for the shell shader ({@link orderUniforms}). */
 export interface OrderUniforms {
   /** The base line, the top of the capitals, the top of the entablature, and the foot of the attic cornice. */
   readonly uOrder: { value: Vector4 };
-  /** The foot and the height of the frieze. */
-  readonly uFrieze: { value: Vector2 };
+  /** The foot and the height of the frieze, and the height of the belt of a slat wall. */
+  readonly uBands: { value: Vector3 };
   /** The inner x, the z of the wall behind the stage, the depth, and the bay of the slat walls. */
   readonly uSplay: { value: Vector4 };
   /**
@@ -149,13 +152,15 @@ export function orderLines(room: HallRoom): OrderLines {
     frieze: top + below * unit,
     friezeHeight: (bands[friezeIndex]?.height ?? 0) * unit,
     crown: top + total * unit,
+    belt: ORDER.belt.reduce((sum, band) => sum + band.height, 0) * unit,
   };
 }
 
 /**
  * Gives the uniforms of the order for the shell shader: `uOrder` holds the base line, the top of
  * the capitals, the top of the entablature, and the foot of the cornice of the ceiling, as heights
- * above the floor. `uFrieze` holds the foot and the height of the frieze, and `uSplay` the inner
+ * above the floor. `uBands` holds the foot and the height of the frieze and the height of the belt
+ * of a slat wall, and `uSplay` the inner
  * x, the z of the wall behind the stage, the depth, and the width of a bay of the slat walls.
  * `uPlain` holds the number of bays of a side wall with no window.
  *
@@ -172,7 +177,7 @@ export function orderUniforms(room: HallRoom): OrderUniforms {
     uOrder: {
       value: new Vector4(lines.base - floor, lines.top - floor, lines.crown - floor, corniceFoot),
     },
-    uFrieze: { value: new Vector2(lines.frieze - floor, lines.friezeHeight) },
+    uBands: { value: new Vector3(lines.frieze - floor, lines.friezeHeight, lines.belt) },
     uSplay: {
       value: new Vector4(SPLAY.inner * room.unit, room.z0, splayDepth(room), splay?.bay ?? 1),
     },
@@ -334,8 +339,9 @@ function addEntablature(
  * the entablature over them, on the two side walls, the wall at the audience end, and the two
  * slat walls, and the entablature over the organ on the wall behind the stage. A run of the
  * entablature reaches past its corner by the reach of the cornice, so that two runs meet with no
- * gap. Each slat wall also has a belt at the base line. The faces are fixed: they stand on a
- * wall, so they never hide a player.
+ * gap. Each slat wall also has a belt at the base line, and a lower order of pilasters from the
+ * stage to the belt on the same axes. The faces are fixed: they stand on a wall, so they never
+ * hide a player.
  *
  * @param list The triangles of the shell.
  * @param room The plan.
@@ -379,14 +385,17 @@ export function addOrder(list: TriangleList, room: HallRoom, palette: HallPalett
     unit,
     palette,
   );
-  const beltHeight = ORDER.belt.reduce((sum, band) => sum + band.height, 0) * unit;
+  const beltFoot = lines.base - lines.belt;
   for (const wall of splayWalls(room)) {
     const run = [-reach, wall.length + reach] as const;
     addEntablature(list, wall.frame, run, wall.bay, lines, unit, palette);
-    addBands(list, wall.frame, run, lines.base - beltHeight, ORDER.belt, unit, palette);
+    addBands(list, wall.frame, run, beltFoot, ORDER.belt, unit, palette);
     for (let k = 0; k * wall.bay < wall.length + 1e-6; k++) {
       const s = Math.min(wall.length - margin, Math.max(margin, k * wall.bay));
       addOrderPilaster(list, wall.frame, s, span, unit, palette);
+      // The lower order: a pilaster from the stage to the belt, on the same axis.
+      const [x, , z] = framePoint(wall.frame, s, 0, 0);
+      addPilaster(list, { at: [x, z], inward: wall.frame.inward }, unit, [0, beltFoot], palette);
     }
   }
 }

@@ -1736,9 +1736,14 @@ hall wins over the round hall that `scene.png` shows (design 1).
   tone and a small change of the hue for each slat (`HALL_WOOD.slatTone`, `HALL_WOOD.slatHue`), and
   a warm light from a hidden lamp along the foot of the wall that fades with the height
   (`HALL_WOOD.slatGlow`, `HALL_WOOD.slatReach`). Thus the upper part of the wall stays a deep red
-  brown, and the foot glows. The wall reaches `SPLAY.bays` bays of the side wall. The balconies, the pilasters, and
-  the lamps of the side walls start where it ends. The faces are fixed, so that they never hide a
-  player.
+  brown, and the foot glows. The wall reaches `SPLAY.bays` bays of the side wall. The balconies,
+  the pilasters, and the lamps of the side walls start where it ends. The faces are fixed, so that
+  they never hide a player. The wall has bays of its own (`splayWalls()`), near the width of a bay
+  of the wall behind the stage. The slats fill the bays as fine joinery: a dado of raised panels,
+  then two framed fields of slats under the belt of the order and two over it, each framed by a
+  darker rail and stile with a gilded bead. A pilaster of the lower order (`addPilaster()`) stands
+  under the belt on the axis of each pilaster of the order, and the attic and the cornice of the
+  ceiling continue along the wall.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of `scene/hall-ceiling.ts`).
   The shader draws coffers of cream plaster with ribs, a gilded line along each rib, a gilded fillet
   around each recess, and a gilded rosette with a boss in the middle of each coffer. The gilding
