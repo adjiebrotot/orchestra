@@ -754,19 +754,13 @@ async function playDemo(browser: Browser, base: string, options: FrameOptions): 
  * @param page The page after the first play.
  */
 async function pinHighQuality(page: Page): Promise<void> {
-  const tab = page.getByRole('tab', { name: 'Settings' });
-  const toggle = page.locator('.bar button[aria-expanded]');
-  if (!(await tab.isVisible())) {
-    await toggle.click();
-  }
-  await tab.click();
+  // In Cinematic mode, the bar and the drawer hide 3 s after the last pointer motion (design 2.3).
+  // A slow frame can end this time before a click, and a click then waits for a control that is no
+  // longer visible. Thus each click is a DOM event, which needs no visible control.
+  await page.locator('#tab-settings').dispatchEvent('click');
   await page
-    .getByRole('group', { name: 'Quality' })
-    .getByRole('button', { name: 'High', exact: true })
-    .click();
-  if ((await toggle.getAttribute('aria-expanded')) === 'true') {
-    await toggle.click();
-  }
+    .locator('[role="group"][aria-label="Quality"] button', { hasText: /^High$/ })
+    .dispatchEvent('click');
 }
 
 /**
