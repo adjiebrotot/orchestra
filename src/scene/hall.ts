@@ -222,6 +222,11 @@ export const HALL_MATERIAL = {
   metalSheen: 2,
   /** The light that velvet adds at a flat angle, as a factor of its color and the light. */
   velvet: 0.5,
+  /**
+   * The glint of the gilding: the light of a tight lobe toward the ring of each chandelier, as a
+   * factor of the color of the gold. The gilding sparkles and never looks wet or plastic.
+   */
+  metalGlint: 1.5,
 } as const;
 
 /**
@@ -590,6 +595,7 @@ function shellMaterial(
       uOrganWash: { value: new Vector3(...light.organWash) },
       uSeatEdge: { value: new Vector3(...light.seatEdge) },
       uSeatGlow: { value: light.seatGlow },
+      uGlint: { value: HALL_MATERIAL.metalGlint },
       uLampWash: { value: new Vector3(...light.lampWash) },
       uCeilingLight: { value: new Vector2(...light.ceiling) },
       uEndWash: { value: light.endWash },

@@ -183,8 +183,8 @@ makes from the facts of its sources.
   of the lamp. No fixture shows.
 - Each seat has an arm rest of wood at its sides, as the seats of a concert hall have
   (photos).
-- The gilding shines as metal, with a highlight that moves as the viewer moves. The seats are of
-  velvet, which is brighter at its edges, where the pile is seen at a flat angle (derived).
+- The gilding shines as metal, with a highlight that moves as the viewer moves, and a small glint
+  of the chandeliers on the carved parts (derived). The seats are of velvet, which is brighter at its edges, where the pile is seen at a flat angle (derived).
 - The seats stay empty, and the house is the darkest part of the room. The red cloth takes a soft
   warm fall of the light and a faint warm edge lies on the cap of each seat back, so that the rows
   read as rich red velvet and never as black slabs, as the red seats of `hall-target.webp`. The

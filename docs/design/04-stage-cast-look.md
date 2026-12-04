@@ -1653,7 +1653,10 @@ hall wins over the round hall that `scene.png` shows (design 1).
   it mixes with the gold (`gild()`), and the faces with the vertex color of the gold. A gilded point
   has a darker base, a rim of light at a flat angle, and a highlight of the lit stage in its mirror
   direction, a wide soft lobe and a tight bright one. The highlight moves with the camera, as the
-  highlight on real gilding does. A pipe of the organ has a round normal. The seats add a soft light
+  highlight on real gilding does. The gilding also catches the lamps of the chandeliers: a tight
+  lobe toward the ring of each one adds a glint (`HALL_MATERIAL.metalGlint`), so the carved gilding,
+  the capitals, and the rails sparkle as the camera moves. A glint is small and never a wet or a
+  plastic sheen. A pipe of the organ has a round normal. The seats add a soft light
   at a flat angle, as the pile of velvet does.
 - **Stage wall.** The wall behind the stage has a panelled part under the organ (`STAGE_WALL` of
   `scene/hall-stage-wall.ts`), the backdrop of nearly each shot. The slat walls hide its outer part,
@@ -2463,7 +2466,9 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   lacquer did not show on the dark players, so a factor makes it visible. The hall takes a larger
   factor (`HALL_FINISH.floorGloss`, `VenueLook.floorGloss`) and a stronger clear layer on its boards
   (`STAGE_FINISH.clearcoat`), so that the polished floor of `hall-target.webp` shows a soft reflection of
-  the players, the stands, and the light. A planar reflection
+  the players, the stands, and the light, and a warm sheen of the stage light (`HALL_FLOOR.gloss`).
+  The reflection stays soft, and the floor stays below the players in the rank of the light, so
+  the boards read as polished wood and never as a wet surface. A planar reflection
   renders the scene again, which costs too much time on the main thread and the GPU (9.7). Only
   the high tier has it (2.6).
 - **Streaks.** The app has no anamorphic streaks. Only the hall lamps pass the bloom threshold,

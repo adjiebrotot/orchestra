@@ -161,6 +161,7 @@ uniform vec3 uOrganWash;
 uniform vec3 uSeatEdge;
 uniform float uSeatGlow;
 uniform vec3 uLampWash;
+uniform float uGlint;
 uniform vec2 uCeilingLight;
 uniform float uEndWash;
 uniform float uTop;
@@ -952,6 +953,14 @@ void main() {
     float lobe = max(dot(mirror, toStage), 0.0);
     float sheen = 0.3 * pow(lobe, 4.0) + 1.6 * pow(lobe, 40.0);
     vec3 shine = uGold * light * (uMat.x * pow(grazing, 3.0) + uMat.y * sheen);
+    // The gilding also catches the lamps of the chandeliers: a tight lobe toward the ring of each
+    // one, so that the carved gilding, the capitals, and the rails sparkle as the camera moves.
+    float glint = 0.0;
+    for (int i = 0; i < ${CHANDELIER_SLOTS}; i++) {
+      vec3 toRing = vec3(uChand[i].x, uFloorY + uUnit, uChand[i].y) - p;
+      glint = max(glint, pow(max(dot(mirror, normalize(toRing)), 0.0), 36.0));
+    }
+    shine += uGold * uGlint * glint;
     color = mix(color, color * 0.75 + shine, metal);
     // Velvet is brighter at the edges, where the pile is seen at a flat angle.
     color += velvet * uMat.z * albedo * light * pow(grazing, 2.0);
