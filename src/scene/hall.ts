@@ -31,10 +31,13 @@ import { SEAT_PITCH, addCarpets, addStalls } from './hall-seats.ts';
 import { SPLAY, addSplay } from './hall-splay.ts';
 import { addApron, apronHeight } from './hall-apron.ts';
 import { createShafts, planShafts } from './hall-shafts.ts';
+import { HALL_SLOTS, slotAims, slotLamps } from './hall-slots.ts';
+import type { SlotAim } from './hall-slots.ts';
 import {
   CHANDELIER_SLOTS,
   FIXED_KIND,
   HALL_KIND,
+  LAMP_SLOTS,
   SHELL_FRAGMENT,
   SHELL_VERTEX,
   isFixedKind,
@@ -474,12 +477,14 @@ export function hallBay(unit: number, x: number, z: number): number {
  *
  * @param room The plan.
  * @param rows The heights of the three rows of lamps.
+ * @param slots The slots of the lamps in the ceiling ({@link slotAims}).
  * @param uSee The uniform of the opacities of the bays.
  * @returns The material. It takes no light of the scene.
  */
 function shellMaterial(
   room: HallRoom,
   rows: readonly [number, number, number],
+  slots: readonly SlotAim[],
   uSee: { value: DataTexture },
 ): ShaderMaterial {
   const light = HALL_LIGHT;
@@ -497,6 +502,21 @@ function shellMaterial(
       uUnit: { value: unit },
       uSeat: { value: SEAT_PITCH },
       uCoffer: { value: new Vector2(...ceiling.coffer) },
+      uSlots: {
+        value: Array.from(
+          { length: LAMP_SLOTS },
+          (_, k) => new Vector4(...(slots[k] ?? [1e6, 1e6, 0, 0])),
+        ),
+      },
+      uSlotSize: {
+        value: new Vector4(
+          HALL_SLOTS.half[0] * unit,
+          HALL_SLOTS.half[1] * unit,
+          HALL_SLOTS.lens,
+          HALL_SLOTS.inside,
+        ),
+      },
+      uSlotLens: { value: new Vector3(...HALL_SLOTS.lensLight) },
       uChand: {
         value: Array.from(
           { length: CHANDELIER_SLOTS },
@@ -653,7 +673,7 @@ export function createHall(stageSide: number): Group {
   const plan = roomPlan(room);
   const shell = new Mesh(
     hallGeometry(data.shell, shellBays),
-    shellMaterial(room, data.rows, see.uniform),
+    shellMaterial(room, data.rows, slotAims(stageSide, slotLamps(room, stageSide)), see.uniform),
   );
   const lamps = new Mesh(
     hallGeometry(data.lamps, baysOf(data.lamps)),

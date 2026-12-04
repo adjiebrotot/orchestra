@@ -66,6 +66,9 @@ export function isFixedKind(kind: number): boolean {
 /** The size of the array of the chandeliers of the fragment shader. */
 export const CHANDELIER_SLOTS = 6;
 
+/** The size of the array of the lamp slots of the fragment shader. */
+export const LAMP_SLOTS = 8;
+
 /**
  * The width of the band along each wall, as a part of the half width of the room: a part inside it
  * belongs to the wall ({@link OUTSIDE_FADE}). The band holds the balconies, the columns, and the
@@ -143,6 +146,9 @@ uniform vec2 uOrgan;
 uniform vec2 uPipe;
 uniform vec2 uCoffer;
 uniform vec2 uChand[${CHANDELIER_SLOTS}];
+uniform vec4 uSlots[${LAMP_SLOTS}];
+uniform vec4 uSlotSize;
+uniform vec3 uSlotLens;
 uniform vec2 uWindow;
 uniform vec3 uMoon;
 uniform vec2 uSpans[3];
@@ -627,6 +633,21 @@ void main() {
       float boss = smoothstep(0.034 * uUnit, 0.026 * uUnit, length(f * uCoffer));
       albedo = gild(albedo, uGold, max(max(fillet, rosette), boss), metal);
     }
+    // The slots of the lamps: a narrow dark recess in a coffer, with the lens of the lamp at its
+    // middle. The lens shows only to a camera in front of the lamp, and it is dim.
+    float slot = 0.0;
+    vec3 lens = vec3(0.0);
+    for (int i = 0; i < ${LAMP_SLOTS}; i++) {
+      vec4 s = uSlots[i];
+      vec2 d = p.xz - s.xy;
+      slot = max(slot, 1.0 - smoothstep(0.0, 0.006 * uUnit, sdBox(d, uSlotSize.xy)));
+      vec3 axis = vec3(s.z, -sqrt(max(1.0 - dot(s.zw, s.zw), 0.0)), s.w);
+      float front = smoothstep(0.3, 0.9, dot(normalize(cameraPosition - vec3(s.x, p.y, s.y)), axis));
+      lens += uSlotLens * front * (1.0 - smoothstep(0.0, uSlotSize.z, length(d)));
+    }
+    albedo = mix(albedo, uPlaster * uSlotSize.w, slot);
+    metal *= 1.0 - slot;
+    glowAdd += lens * slot;
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.chandelier}) {
     albedo = uGold;

@@ -69,6 +69,8 @@ makes from the facts of its sources.
 - As the field angle narrows, the instrument can be used further from the stage. [4]
 - (derived) The lamps of a hall hang out of sight, high in the ceiling over the audience, and only
   their beams show. `hall-target.webp` shows no lamp.
+- (derived) A slot in the ceiling is a dark recess. A camera behind the lamp sees only the dark,
+  and a camera in front of the lamp sees a small point of its lens.
 - (derived) A beam is brightest on its axis and near its lamp, it widens as a cone, and it ends in
   a lit pool on the floor. The lamps of one bar stand on both sides of the middle line and aim
   inward, so the beams and the pools of the two sides are mirror images.
@@ -125,8 +127,10 @@ makes from the facts of its sources.
 - A statue of marble stands in a niche above the upper balcony, in each bay that has no window
   (section 3).
 - Next target (from section 3): caryatids under the balcony.
-- The lamps of the beams stand in the ceiling over the audience, in the middle of coffers of one
-  row, in mirror pairs about the middle line, and no fixture shows (section 3 "The stage light").
+- The lamps of the beams stand in the ceiling over the audience, each in a narrow dark slot in the
+  middle of a coffer of one row, in mirror pairs about the middle line (section 3 "The stage
+  light"). Only a small, dim, warm point of the lens shows in a slot, and only to a camera in front
+  of the lamp. No fixture shows.
 - Each seat has an arm rest of wood at its sides, as the seats of a concert hall have
   (photos).
 - The gilding shines as metal, with a highlight that moves as the viewer moves. The seats are of

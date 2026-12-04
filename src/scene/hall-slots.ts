@@ -1,17 +1,21 @@
 import { MathUtils } from 'three';
 
-import { LAMP_RIG, lampXs } from '../models/beam.ts';
+import { LAMP_RIG, lampBeam, lampXs } from '../models/beam.ts';
 import type { LampSet } from '../models/beam.ts';
 import { ceilingPlan } from './hall-ceiling.ts';
 import { roomCenter } from './hall-room.ts';
 import type { HallRoom } from './hall-room.ts';
+import { LAMP_SLOTS } from './hall-shader.ts';
 
 /**
- * The lamps in the ceiling of the hall (design 4.5, hall). The front lights of a concert hall hang
- * out of sight: each lamp stands in a slot in the ceiling over the audience, and only its beam
- * shows. A slot is the middle of one coffer of the ceiling.
+ * The lamp slots in the ceiling of the hall (design 4.5, hall). The front lights of a concert hall
+ * hang out of sight: each lamp stands in a dark slot in the ceiling over the audience, and only
+ * its beam shows. A slot is a narrow recess in the middle of one coffer of the ceiling, with the lens of
+ * its lamp at the middle.
  */
 export const HALL_SLOTS = {
+  /** The half size of a slot along x and along z, as parts of the hall unit. */
+  half: [0.065, 0.03],
   /**
    * The angle above the stage top of a beam from the middle slot to the foot of the middle beam,
    * in radians. It picks the row of coffers for the slots: the row that a ray with this angle from
@@ -27,6 +31,13 @@ export const HALL_SLOTS = {
   halfAngle: 5.5 * MathUtils.DEG2RAD,
   /** The radius of the lens of a lamp, in meters. */
   lens: 0.12,
+  /**
+   * The linear light of the lens, as a camera in front of the lamp sees it: a dim warm point,
+   * so that a lens in a slot is no glare spot.
+   */
+  lensLight: [0.55, 0.3, 0.12],
+  /** The linear color of the dark inside of a slot, as a factor of the plaster of the ceiling. */
+  inside: 0.015,
 } as const;
 
 /**
@@ -89,4 +100,22 @@ export function slotLamps(room: HallRoom, stageSide: number): LampSet {
     halfAngle: HALL_SLOTS.halfAngle,
     lens: HALL_SLOTS.lens,
   };
+}
+
+/** One slot for the shader: the x and the z of the lens, and the x and z of the unit axis. */
+export type SlotAim = readonly [x: number, z: number, axisX: number, axisZ: number];
+
+/**
+ * Gives the slots for the shader of the ceiling: the place of the lens of each lamp, and the
+ * direction of its beam. A lens shows only to a camera in front of it.
+ *
+ * @param stageSide The stage side `S`, in meters.
+ * @param lamps The lamps in the slots ({@link slotLamps}).
+ * @returns The slots, at most {@link LAMP_SLOTS}.
+ */
+export function slotAims(stageSide: number, lamps: LampSet): SlotAim[] {
+  return lamps.places.slice(0, LAMP_SLOTS).map((place, i) => {
+    const { axis } = lampBeam(stageSide, i, undefined, lamps);
+    return [place[0], place[2], axis[0], axis[2]];
+  });
 }
