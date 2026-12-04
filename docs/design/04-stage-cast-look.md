@@ -2263,7 +2263,9 @@ stay intact.
   right. A white house with a red roof and a lighthouse stand on a
   rocky point at the end of a spit of sand at the back left. Two steps and a boardwalk lead from
   the front of the stage through a grove of palms, ferns, bushes with flowers, and banana plants. A parasol
-  with a lounger, a canoe, surfboards, driftwood, and coconuts lie on the sand. Sailboats and a
+  with a lounger, a canoe, surfboards, driftwood, and coconuts lie on the sand. The sun shines
+  through the thin cloth of the parasol, so its underside glows in a warm tone of its color
+  (`addParasol()`). Sailboats and a
   rowing boat rock on the sea, gulls glide over the lagoon, and a pennant flies at the
   lighthouse. A green volcano, a low islet, and a long island in the haze stand on the horizon.
   - **Land.** The shore is an ellipse with a soft wave in its outline, joined with the spit and

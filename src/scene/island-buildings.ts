@@ -1690,8 +1690,8 @@ export function addParasol(
     const b = rim[(k + 1) % gores]!;
     const color = colors[k % 2]!;
     list.lit(a, b, peak, color);
-    // The underside of the cloth is in the shade.
-    list.add(b, a, peak, mix(color, [0, 0, 0], 0.45));
+    // The sun shines through the thin cloth, so its underside glows in a warm tone of its color.
+    list.add(b, a, peak, [color[0] * 0.95, color[1] * 0.78, color[2] * 0.62]);
   }
 }
 
