@@ -591,40 +591,42 @@ void main() {
     albedo = gild(albedo, uGold * 0.6, smoothstep(0.035, 0.02, abs(across - 0.07)), metal);
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.seat} || kind == ${HALL_KIND.seatTop} || kind == ${HALL_KIND.seatBack}) {
-    // A seat: red cloth with a padded panel on the backrest, a dark seam between two seats, a
-    // wooden cap on the backrest, an arm rest of wood on each side of the cushion, and a post of
-    // wood at each seam on the rear. The seats of a row stand in a line along x, or along z on a
-    // side balcony.
+    // A seat. The backrest of each seat is a fan from its middle, so the local value is 1 at the
+    // middle and 0 at the outline. Its front is red velvet, padded toward the middle, in a frame
+    // of wood with a gilded bead on the inner edge of the frame. Its rear, which the audience sees,
+    // is red velvet with a thin rim of wood and a gilded bead, and a faint warm edge. The cushion is
+    // red velvet with an arm rest of wood on each side. The seats of a row stand in a line along x,
+    // or along z on a side balcony.
     float across = abs(n.x) > 0.5 ? p.z : p.x;
     float edgeX = min(fract(across / uSeat), 1.0 - fract(across / uSeat));
-    bool cushion = kind == ${HALL_KIND.seatTop};
-    bool rear = kind == ${HALL_KIND.seatBack};
-    float seam = cushion ? 0.0 : 1.0 - smoothstep(0.0, 0.08, edgeX);
-    float top = cushion ? 0.9 : 0.75 + 0.5 * vLocal;
-    albedo = vColor * top * (1.0 - 0.7 * seam);
-    if (cushion) {
+    if (kind == ${HALL_KIND.seatTop}) {
+      albedo = vColor * 0.9;
       albedo = mix(albedo, uWood * 0.8, smoothstep(0.1, 0.07, edgeX));
+      velvet = 1.0;
+      ao = 1.0 - uAo.z * 0.5 * smoothstep(0.1, 0.0, edgeX);
+    } else if (kind == ${HALL_KIND.seat}) {
+      float frame = aa(vLocal - 0.16);
+      float bead = aa(abs(vLocal - 0.17) - 0.012);
+      albedo = vColor * (0.62 + 0.45 * smoothstep(0.18, 0.75, vLocal));
+      albedo = mix(albedo, uWood * 0.85, frame);
+      albedo = gild(albedo, uGold, bead, metal);
+      velvet = 1.0 - frame;
+      // A faint warm edge on the frame, so that the rows of the empty house read. It falls with the
+      // distance from the stage, so the rows near the camera fall into a deep shade.
+      glowAdd = uSeatEdge * frame * exp(-length(vec3(p.x, p.y - 0.25 * uUnit, p.z)) / (uGlow.w * uUnit));
     } else {
-      float padded = rear
-        ? smoothstep(0.5, 0.56, vLocal) * smoothstep(0.88, 0.82, vLocal)
-        : smoothstep(0.1, 0.2, vLocal) * smoothstep(0.86, 0.78, vLocal);
-      albedo *= 0.85 + 0.35 * padded * smoothstep(0.1, 0.16, edgeX);
-      float cap = smoothstep(0.88, 0.9, vLocal);
-      albedo = mix(albedo, uWood * (0.7 + 0.4 * vLocal), cap);
-      // A faint warm edge on the cap, so that the rows of the empty house read as velvet. It falls
-      // with the distance from the stage, so the rows near the camera fall into a deep shade.
-      glowAdd = uSeatEdge * cap * exp(-length(vec3(p.x, p.y - 0.25 * uUnit, p.z)) / (uGlow.w * uUnit));
-      if (rear) {
-        albedo = mix(albedo, uWood * 0.8, smoothstep(0.07, 0.04, edgeX) * (1.0 - cap));
-      }
+      float rim = aa(vLocal - 0.05);
+      albedo = vColor * (0.7 + 0.35 * smoothstep(0.08, 0.6, vLocal));
+      albedo = mix(albedo, uWood * 0.85, rim);
+      albedo = gild(albedo, uGold, aa(abs(vLocal - 0.065) - 0.01), metal);
+      velvet = 1.0 - rim;
+      // The warm edge takes the red of the velvet, so that the rows read as red velvet.
+      vec3 edge = mix(uSeatEdge, uSeatEdge.r * vColor / max(vColor.r, 1e-3), 0.6);
+      glowAdd = edge * smoothstep(0.5, 0.05, vLocal) * exp(-length(vec3(p.x, p.y - 0.25 * uUnit, p.z)) / (uGlow.w * uUnit));
     }
     // The red cloth takes a soft fall of the warm light, so that a seat reads as rich red velvet
     // and not as a black slab. The fall ends with the distance from the stage, as the edge does.
     glowAdd += albedo * uWarm * uSeatGlow * exp(-length(vec3(p.x, p.y - 0.25 * uUnit, p.z)) / (uGlow.w * uUnit));
-    // The foot of a backrest is in the shade of the row, and the cushion is in the shade of the
-    // backrest in front of it.
-    velvet = 1.0;
-    ao = cushion ? 1.0 - uAo.z * 0.5 * smoothstep(0.1, 0.0, edgeX) : 1.0 - uAo.z * smoothstep(0.45, 0.0, vLocal);
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.trim}) {
     // The front of a balcony: ivory plaster with a band of gilded rosettes along the slab, a red

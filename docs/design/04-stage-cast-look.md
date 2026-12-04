@@ -1688,17 +1688,20 @@ hall wins over the round hall that `scene.png` shows (design 1).
   stand on one grid from the wall at the audience end, and each part starts at the first row that
   keeps the gap, so the front of the stalls follows the curve in steps. A row has a middle block and
   a block at each side, with an aisle between them (`SEATS`, `seatBlocks()`). The blocks end on
-  whole seats, and the shader draws the seams from the world position with the same pitch
-  (`SEAT_PITCH`). A seat has the size of a person in meters, for each size of the stage. The shader
-  gives a seat a padded panel and a wooden cap on its backrest, and a wooden post at each seam on
-  its rear. A box of wood stands between two seats as an arm rest (`SEATS.arm`, `addSeatRow()`). A
-  red carpet with a gilded border and a lattice of diamonds lies in front of the stage and in each
-  aisle (`addCarpets()`, `SEATS.carpet`). The seats stay empty, and the house is the lowest rank of
-  the light (4.5, walls). The red cloth takes a soft warm fall of the light
-  (`HALL_LIGHT.seatGlow`), and a faint warm edge lies on the cap of each backrest
-  (`HALL_LIGHT.seatEdge`), so that the rows read as rich red velvet and never as black slabs. The
-  fall ends with the distance from the stage, so the rows nearest to the camera fall into a deep
-  warm shade.
+  whole seats, and the shader draws the seams of the cushions from the world position with the same
+  pitch (`SEAT_PITCH`). A seat has the size of a person in meters, for each size of the stage. Each
+  seat has its own backrest: a slab of red velvet with a rounded top and a small gap to the next
+  seat (`SEATS.backrest`, `addBackrest()`). Its front and its rear are each a fan from the middle,
+  so the local value falls from the middle to the outline. The shader gives the front a padded
+  field in a frame of wood with a gilded bead, and the rear a padded field with a thin rim of wood
+  and a gilded bead. The edge of the slab is velvet. A box of wood stands between two seats as an
+  arm rest (`SEATS.arm`, `addSeatRow()`). A red carpet with a gilded border and a lattice of
+  diamonds lies in front of the stage and in each aisle (`addCarpets()`, `SEATS.carpet`). The seats
+  stay empty, and the house is the lowest rank of the light (4.5, walls). The red cloth takes a
+  soft warm fall of the light (`HALL_LIGHT.seatGlow`), and a faint warm edge lies near the outline
+  of each backrest (`HALL_LIGHT.seatEdge`), so that the rows read as rich red velvet and never as
+  black slabs. On the rear, the edge takes the red of the velvet. The fall ends with the distance
+  from the stage, so the rows nearest to the camera fall into a deep warm shade.
 - **Apron.** The front of the stage is one panelled face along its curved front edge, from one side
   wall to the other (`addApron()` of `scene/hall-apron.ts`). The face and the nosing are polylines
   with the corners of `frontCorners()`, the same corners as the cut of the boards. A gilded nosing

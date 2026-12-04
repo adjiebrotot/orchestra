@@ -186,13 +186,14 @@ makes from the facts of its sources.
   light"). Only a small, dim, warm point of the lens shows in a slot, and only to a camera in front
   of the lamp. No fixture shows.
 - Each seat has an arm rest of wood at its sides, as the seats of a concert hall have
-  (photos).
+  (photos). Each backrest is red velvet with a rounded top in a thin frame of wood and gilt, as
+  the seats of `hall-target.webp` (derived).
 - The gilding shines as metal, with a highlight that moves as the viewer moves, and a small glint
   of the chandeliers on the carved parts (derived). The seats are of velvet, which is brighter at its edges, where the pile is seen at a flat angle (derived).
 - The seats stay empty, and the house is the darkest part of the room. The red cloth takes a soft
-  warm fall of the light and a faint warm edge lies on the cap of each seat back, so that the rows
-  read as rich red velvet and never as black slabs, as the red seats of `hall-target.webp`. The
-  rows nearest to the camera fall into a deep warm shade (derived).
+  warm fall of the light, and a faint warm edge lies near the outline of each backrest, red on its
+  rear, so that the rows read as rich red velvet and never as black slabs, as the red seats of
+  `hall-target.webp`. The rows nearest to the camera fall into a deep warm shade (derived).
 - The corners of the hall are soft dark: where a wall meets the floor, under a balcony, in a box,
   and between the rows of seats. A real room has less light in each corner, because the light
   reaches a corner only from one side (derived).
