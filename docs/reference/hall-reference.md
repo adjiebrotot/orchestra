@@ -216,7 +216,9 @@ makes from the facts of its sources.
 - The light has a rank, as in `hall-target.webp`: the players, then the stage floor, then the organ
   and the stage end wall, then the walls near the stage. The upper level and the ceiling keep a
   warm glow, and the lamps of the rows wash the wall around them (`HALL_LIGHT.lampWash`), so the
-  upper order and the box fronts read. The house falls into a deep warm shade. The room is a warm amber everywhere, no
+  upper order and the box fronts read. A warm wash of the sconces and of the stage lights the box
+  fronts, so that they read as warm ivory with gold that catches the light, as in
+  `hall-target.webp` (`HALL_LIGHT.boxWash`). The house falls into a deep warm shade. The room is a warm amber everywhere, no
   surface is gray, and no part is an empty black box (section 2).
 - The shadows of the hall are a deep warm brown and burgundy, and never gray or pale beige. The
   final pass adds a warm tint to the dark parts of the image (`HALL_AIR`).

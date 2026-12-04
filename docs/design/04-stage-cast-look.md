@@ -1742,7 +1742,10 @@ hall wins over the round hall that `scene.png` shows (design 1).
   cartouche at the middle around a red field (`boxCarving()`, `uBox` of `boxUniforms()`). The
   shader finds the carving also a little above and below each point, so the carving has a bright
   top edge, a darker foot, and a thin shadow line on the ivory under it, and the red field lies
-  deeper than its frame. An ivory pilaster of `BOXES.pilaster` stands between two boxes
+  deeper than its frame. A warm wash of the sconces and of the spill of the stage lights the fronts
+  of the boxes and of the balconies (`HALL_LIGHT.boxWash`), so that the ivory reads as warm ivory
+  and the gold catches the light, below the players in the rank of the light. An ivory pilaster of
+  `BOXES.pilaster` stands between two boxes
   (`addOrderPilaster()`): a pedestal as high as the front, a fluted shaft, and a gilded capital. A
   lintel (`BOXES.lintel`) with a gilded keystone spans the opening of each box, and a sconce with
   a soft glow stands on each pilaster (`BOXES.lamp`). A red velvet drape hangs at each side of the opening and is

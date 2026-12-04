@@ -289,6 +289,12 @@ export const HALL_LIGHT = {
    */
   lampWash: [0.12, 0.2, 0.08],
   /**
+   * The warm wash of the sconces and of the spill of the stage on the fronts of the boxes and of
+   * the balconies, as a color factor of the pool color. The ivory reads as warm ivory and the
+   * gilding catches the light, as in the target image, below the players in the rank of the light.
+   */
+  boxWash: 0.7,
+  /**
    * The light of the ceiling: a faint warm base for the whole ceiling, so that the coffers read in
    * the dark, and the strength of the pool of each chandelier on it.
    */
@@ -606,6 +612,7 @@ function shellMaterial(
       uSeatGlow: { value: light.seatGlow },
       uGlint: { value: HALL_MATERIAL.metalGlint },
       uLampWash: { value: new Vector3(...light.lampWash) },
+      uBoxWash: { value: light.boxWash },
       uCeilingLight: { value: new Vector2(...light.ceiling) },
       uEndWash: { value: light.endWash },
       uOrgan: {
