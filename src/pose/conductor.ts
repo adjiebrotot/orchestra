@@ -468,6 +468,11 @@ export interface ConductorState {
   climax: number;
   /** The rise of the shoulders of the expression: the turn of each clavicle, in radians. */
   shrug: number;
+  /**
+   * The follow of the body with the beat ({@link beatFollowAt}), scaled by the playing pose, from
+   * 0 to 1. It raises the right clavicle by `BEAT_BODY.shoulder`.
+   */
+  follow: number;
   /** The move of the hips along +x in the steps of the turn at the song end, in meters. */
   shift: number;
 }
@@ -519,6 +524,46 @@ export function leadWeightAt(
   const since = transport.seekStart ? Number.POSITIVE_INFINITY : time - transport.startSec;
   const beat = Math.min(COUNT_IN.maxBeatSec, beatLengthAt(beats, transport.startSec));
   return Math.max(since < 0 ? 0 : smoothstep(since / beat), out);
+}
+
+/**
+ * The follow of the body with the beat (design 5.4). The upper body comes up a little with the
+ * rebound of the baton and sinks into each ictus, the head nods into each ictus, and the right
+ * shoulder rises with the arm, as the arm of a person moves the shoulder and the chest a little
+ * (`conductor-technique.md`, section 8, derived). Each value is the turn at the top of the
+ * rebound: the pose scales it by the rise of the stroke (`BatonState.rise`), which is 0 at each
+ * ictus, so the motion has no step. The body does not sway to the side, and the knees do not bob
+ * (section 6).
+ */
+export const BEAT_BODY = {
+  /** The backward lean of the upper body at the top of the rebound, in radians. */
+  lean: 1.5 * MathUtils.DEG2RAD,
+  /** The upward turn of the head at the top of the rebound, in radians. */
+  head: 3 * MathUtils.DEG2RAD,
+  /** The rise of the right clavicle at the top of the rebound, in radians. */
+  shoulder: 3 * MathUtils.DEG2RAD,
+  /**
+   * A conducted beat of this length or shorter has no follow, in seconds, so that the head does
+   * not bob on each beat of a fast tempo.
+   */
+  fromSec: 0.35,
+  /** A conducted beat of this length or longer has the full follow, in seconds. */
+  toSec: 0.7,
+} as const;
+
+/**
+ * Gives the weight of the follow of the body with the beat ({@link BEAT_BODY}): the rise of the
+ * stroke, scaled by the length of the conducted beat. The length changes only at a beat, where the
+ * rise is 0, so the weight has no step.
+ *
+ * @param beats The times of the conducted beats, sorted (`BatonTrack.beats`).
+ * @param time The song time.
+ * @param rise The rise of the stroke of the baton at the time, from 0 to 1.
+ * @returns The weight, from 0 to 1.
+ */
+export function beatFollowAt(beats: Float64Array, time: number, rise: number): number {
+  const b = BEAT_BODY;
+  return rise * smoothstep((beatLengthAt(beats, time) - b.fromSec) / (b.toSec - b.fromSec));
 }
 
 /**
@@ -717,7 +762,8 @@ export function poseConductor(
   const chest = frames.chest;
   const { cue } = state;
 
-  shrugTurn.setFromAxisAngle(Z_AXIS, state.shrug);
+  // The right clavicle also rises a little with the rebound of the baton (`BEAT_BODY`).
+  shrugTurn.setFromAxisAngle(Z_AXIS, state.shrug + BEAT_BODY.shoulder * state.follow);
   poseShoulder(rig.right, chest, rig.chestBind, shrugTurn, right);
   setBoneRotation(rotations, rig.right.bones.shoulder, shrugTurn);
   lifted.x = state.baton.x;

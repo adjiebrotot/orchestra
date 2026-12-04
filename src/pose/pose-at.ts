@@ -9,7 +9,14 @@ import { instrumentWeight, poseBowed } from './bowed.ts';
 import { END_BOW, TURN_STEPS, createEndMotion, stepsLegs, transportEndMotion } from './end-bow.ts';
 import type { EndMotion } from './end-bow.ts';
 import { createIdleState, idleAt } from './idle.ts';
-import { BATON_LEAD, CONDUCTOR_HOLD, leadWeightAt, poseConductor } from './conductor.ts';
+import {
+  BATON_LEAD,
+  BEAT_BODY,
+  CONDUCTOR_HOLD,
+  beatFollowAt,
+  leadWeightAt,
+  poseConductor,
+} from './conductor.ts';
 import type { ConductorState } from './conductor.ts';
 import { createLeftHandState, eitherWeight, leftHandAt } from './conductor-left.ts';
 import {
@@ -942,6 +949,7 @@ function createFrameScratch(): FrameScratch {
       drop: 0,
       climax: 0,
       shrug: 0,
+      follow: 0,
       shift: 0,
     },
     leadCue: createCueState(),
@@ -1394,6 +1402,10 @@ function poseConductorAnimal(
   // root over the feet (design 5.4).
   body.lean = end.bend + conductor.lean;
   body.lift = cue.headPitch - end.bend * END_BOW.head + expression.head * arms;
+  // The upper body, the head, and the right shoulder follow the beat a little (`BEAT_BODY`).
+  conductor.follow = beatFollowAt(note.baton.beats, noteTime, conductor.baton.rise) * arms;
+  body.lean -= BEAT_BODY.lean * conductor.follow;
+  body.lift += BEAT_BODY.head * conductor.follow;
   setBoneRotation(pose.rotations, BONES.root, turn.setFromAxisAngle(Y_AXIS, end.turn));
   writeBody(pose, player, scratch);
   if (stepping) {

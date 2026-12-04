@@ -1590,6 +1590,14 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   71° from down, and the paws stood at the height of the face. A wrist nearer to the body put
   the forearm into the belly, and a lower wrist stretched the skin of the right paw in the lift
   (`pnpm arm-check conductor`).
+- **Body with the beat.** The upper body comes up a little with the rebound of the baton and
+  sinks into each ictus, the head nods into each ictus, and the right clavicle rises with the arm
+  (`BEAT_BODY`, `beatFollowAt()`). Each turn is a few degrees at the top of the rebound, scaled by
+  the rise of the stroke, so it is 0 at each ictus and has no step. A beat shorter than
+  `BEAT_BODY.toSec` has less of it, and a beat of `fromSec` or shorter has none. The body does
+  not sway to the side, and the knees do not bob. Reason: the arm of a person moves the shoulder
+  and the chest a little, and with no follow only the arm moved on each beat, as on a puppet.
+  A nod on each beat of a fast tempo reads as the bob of the metre of conductor technique 6.
 - **Beat plane in a lean.** The beat plane follows only a part of the forward lean of the
   expression (`BATON_LEAN`). Reason: the tip of the baton is far in front of the spine, so a full
   lean of a soft passage moved it down onto the desk of the conductor stand.

@@ -292,7 +292,11 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   before it is the gesture of the beat before. The knees do not bob on each beat, because section 6
   names that as a fault.
 - **The stance (section 6).** The upper body does not sway to the side with the beat or the bar,
-  and the hips stay over the feet: the grounded stance of section 6. A side sway with the bar,
+  and the hips stay over the feet: the grounded stance of section 6. The upper body, the head,
+  and the right shoulder follow the beat a little (`BEAT_BODY`): they come up with the rebound of
+  the baton and sink into each ictus, by a few degrees, as the arm of a person moves the shoulder
+  and the chest (derived). A beat shorter than `BEAT_BODY.toSec` has less of it, so the head does
+  not bob with a fast metre. A side sway with the bar,
   derived from the fluid piano gestures of section 1, read as a metronome on the bear, so the app
   has none. For a cue, the chest twists further toward the section (`cueTwist`), and a left cue
   takes away a part of a forward lean (`cueUpright`). The head finds the section first: it leads
