@@ -153,8 +153,11 @@ makes from the facts of its sources.
   times as high as it is wide, a little more slender than a Corinthian column, because a pilaster
   stands flat on its wall (derived).
 - Beside the stage, each side wall has separate boxes on three levels, as in `hall-target.webp`
-  (section 2). A box has a curved cream front with gilded ornament, a partition on each side, a
-  red curtain behind it, and a lamp with a warm glow.
+  (section 2). A box has a front of ivory that curves and swells as a bowl, with a gilded rail and
+  a gilded cartouche at the middle, as the fronts of the boxes in that image. An ivory pilaster
+  with a gilded capital stands between two boxes, a lintel with a keystone spans each opening, red
+  drapes are tied back at its sides, and the inside is dark red in the warm light of a lamp
+  (derived).
 - A red curtain hangs behind each box, and at each side of each tall window, as in
   `hall-target.webp` (section 2).
 - A statue of marble stands in a niche above the upper balcony, in each bay that has no window

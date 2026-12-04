@@ -21,7 +21,7 @@ import type { HallLamp } from './hall-lamps.ts';
 import { TriangleList } from './hall-mesh.ts';
 import type { HallMesh } from './hall-mesh.ts';
 import { BALCONY, addBalconies, balconyStations } from './hall-balcony.ts';
-import { addBoxes } from './hall-boxes.ts';
+import { addBoxes, boxUniforms } from './hall-boxes.ts';
 import { addCeiling, ceilingPlan } from './hall-ceiling.ts';
 import { frontCenter, stageFront } from './hall-front.ts';
 import { ORGAN, addOrgan, organPipes } from './hall-organ.ts';
@@ -530,6 +530,7 @@ function shellMaterial(
     uniforms: {
       uSee,
       ...orderUniforms(room),
+      ...boxUniforms(room),
       uRoom: { value: new Vector4(...roomPlan(room)) },
       uBay: { value: new Vector2(...room.bayWidth) },
       uUnit: { value: unit },

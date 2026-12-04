@@ -11,10 +11,10 @@ import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import { SPLAY, splayDepth, splayWalls } from './hall-splay.ts';
 
 /** The material of a part of the order: a color of the palette. */
-type OrderColor = 'plaster' | 'gold';
+export type OrderColor = 'plaster' | 'gold';
 
 /** One block of a pilaster, as parts of the hall unit. */
-interface PilasterBlock {
+export interface PilasterBlock {
   /** The height of the block. 0 marks the shaft, which fills the height that the others leave. */
   readonly height: number;
   /** The half width of the block along the wall. */
@@ -28,7 +28,7 @@ interface PilasterBlock {
 }
 
 /** One band of the entablature, as parts of the hall unit. */
-interface EntablatureBand {
+export interface EntablatureBand {
   /** The height of the band. */
   readonly height: number;
   /** How far the band stands out of the wall. */
@@ -197,9 +197,10 @@ function colorOf(palette: HallPalette, color: OrderColor): Rgb {
 }
 
 /**
- * Adds a pilaster of the main order on a wall: the blocks of {@link ORDER}.pilaster from the base
- * line to the top of the capital. A block that is wider than the block under it shows its foot.
- * The faces are fixed ({@link FIXED_KIND}): they stand on a wall, so they never hide a player.
+ * Adds a pilaster on a wall: its blocks from the foot to the top of the capital, by default the
+ * blocks of {@link ORDER}.pilaster of the main order. A block that is wider than the block under
+ * it shows its foot. The faces are fixed ({@link FIXED_KIND}): they stand on a wall, so they never
+ * hide a player.
  *
  * @param list The triangles of the shell.
  * @param frame The frame of the wall.
@@ -207,6 +208,7 @@ function colorOf(palette: HallPalette, color: OrderColor): Rgb {
  * @param span The height of the foot and of the top, in meters.
  * @param unit The hall unit.
  * @param palette The colors.
+ * @param blocks The blocks from the foot up.
  */
 export function addOrderPilaster(
   list: TriangleList,
@@ -215,8 +217,8 @@ export function addOrderPilaster(
   span: readonly [foot: number, top: number],
   unit: number,
   palette: HallPalette,
+  blocks: readonly PilasterBlock[] = ORDER.pilaster,
 ): void {
-  const blocks: readonly PilasterBlock[] = ORDER.pilaster;
   const fixed = blocks.reduce((sum, block) => sum + block.height, 0) * unit;
   const shaft = Math.max(0, span[1] - span[0] - fixed);
   let y = span[0];
@@ -245,9 +247,9 @@ export function addOrderPilaster(
 }
 
 /**
- * Adds a run of bands along a wall, such as the entablature or the belt of a slat wall. A band
- * shows its foot where it stands out more than the band under it, and its top where the band
- * over it stands out less.
+ * Adds a run of bands along a wall, such as the entablature, the belt of a slat wall, or the
+ * lintel of the boxes. A band shows its foot where it stands out more than the band under it, and
+ * its top where the band over it stands out less.
  *
  * @param list The triangles of the shell.
  * @param frame The frame of the wall.
@@ -258,7 +260,7 @@ export function addOrderPilaster(
  * @param palette The colors.
  * @returns The height of the top of the last band.
  */
-function addBands(
+export function addBands(
   list: TriangleList,
   frame: WallFrame,
   run: readonly [number, number],

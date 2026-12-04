@@ -1702,14 +1702,19 @@ hall wins over the round hall that `scene.png` shows (design 1).
 - **Boxes.** On each side wall, the first bays after the slat walls (`BALCONY.boxBays`) hold
   separate boxes on three levels, as the boxes beside the stage of `hall-target.webp`
   (`addBoxes()` of `scene/hall-boxes.ts`): one on the level of the stage and one on each balcony
-  tier. A box has a front of cream plaster that curves toward the hall (`BOXES.bulge`), with a
-  band of gilded rosettes, a raised panel with a gilded frame and a medallion, and a gilded cap. A
-  plaster partition with a gilded post stands between two boxes, and a lamp with a soft glow stands
-  on each post. The wall behind a box has a dark gilded back, a red curtain at each side that is
-  drawn back at the middle of its height, a pelmet with a gilded fringe, and a warm light of the
-  lamp (kind `curtain`). The highest level has a canopy. A box takes the place of the open front,
-  the pillars, and the seats of the balcony in its bays. The faces are fixed, so that they never
-  hide a player.
+  tier. A box has a front that curves toward the hall (`BOXES.bulge`) and swells as a bowl: the
+  bands of `BOXES.profile` stand in at its foot, so that the light shades the bowl. The bands are a
+  gilded bead, an ivory soffit, a carved band (kind `boxFront`), an ivory cyma, and a gilded rail
+  with a gilded cap and a red velvet cushion. The carved band has a raised panel with a gilded
+  bead on each side, a gilded scroll of leaves in each panel, and a gilded cartouche at the middle
+  around a red field (`uBox` of `boxUniforms()`). An ivory pilaster of `BOXES.pilaster` stands between two
+  boxes (`addOrderPilaster()`): a pedestal as high as the front, a fluted shaft, and a gilded
+  capital. A lintel (`BOXES.lintel`) with a gilded keystone spans the opening of each box, and a
+  lamp with a soft glow stands on each pilaster. A red velvet drape hangs at each side of the
+  opening and is tied back to its pilaster with a gilded band (`BOXES.drape`, kind `velvet`). The
+  inside of a box is dark red damask in the warm light of its lamps (kind `curtain`). The highest
+  level has a canopy with a cornice. A box takes the place of the open front, the pillars, and the
+  seats of the balcony in its bays. The faces are fixed, so that they never hide a player.
 - **Statues.** A statue stands in a niche above the upper balcony, in the middle of each bay that
   has no window and no box, on the two long walls and on the wall at the audience end (`STATUES`,
   `addStatues()` of `scene/hall-statues.ts`), as the casts of Symphony Hall in Boston. A niche is a
