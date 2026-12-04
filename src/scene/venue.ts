@@ -205,18 +205,19 @@ export const VENUE_VIEW: VenueView = {
 };
 
 /**
- * The default view of the hall in Free mode (design 4.5, camera): a low camera far back in the
- * room, with a longer lens, as a concert film from the back of the stalls. The orchestra fills
- * about 60% of the frame width, the pipes of the organ crown the top of the frame, and the floor
- * in front of the conductor takes a small part of its height. The house is out of the frame. The
- * lift of the target scales with the stage side, because the organ scales with the hall.
+ * The default view of the hall in Free mode (design 4.5, camera): a raised camera far back in the
+ * room, with a lens a little wider than the shared field of view, as a concert film from the back
+ * of the stalls. The orchestra fills the middle band of the frame, the pipes of the organ crown the
+ * top of it, and the floor in front of the conductor takes a small part of its height. The first
+ * rows of the house show at the foot. The lift of the target scales with the stage side, because
+ * the organ scales with the hall.
  */
 export const HALL_VIEW: VenueView = {
-  lower: 24.8 * MathUtils.DEG2RAD,
-  zoom: 1.19,
+  lower: 15 * MathUtils.DEG2RAD,
+  zoom: 1.14,
   lift: 0,
-  liftSides: 0.415,
-  fov: 27.5,
+  liftSides: 0.31,
+  fov: 34,
 };
 
 /**

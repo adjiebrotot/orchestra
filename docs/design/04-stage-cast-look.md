@@ -2578,16 +2578,17 @@ limits. `shots/frame.ts` holds the frame.
   change fades out with the portrait rule, because a portrait view already shows the venue above
   the stage. The shots of Cinematic mode do not change.
 - The hall has a view of its own (`HALL_VIEW`), as a concert film from the back of the stalls: a
-  low camera far back in the room, with a longer lens (`fov` of `VenueView`, in degrees) than the
-  field of view of 4.5. The target is high, and its lift scales with the stage side
-  (`liftSides`), because the organ scales with the hall. The orchestra fills about 60% of the
-  frame width, the pipes of the organ crown the top of the frame, and the floor in front of the
-  conductor takes a small part of its height. The house is out of the frame, so that no empty
-  row shows. The field of the venue fades out with the portrait rule, as the lift does.
+  raised camera far back in the room, with a lens (`fov` of `VenueView`, in degrees) a little
+  wider than the field of view of 4.5, so that the whole height of the organ fits. The target is
+  high, and its lift scales with the stage side (`liftSides`), because the organ scales with the
+  hall. The orchestra fills the middle band of the frame, about half of its width, the pipes of
+  the organ crown the top of the frame, and the floor in front of the conductor takes a small
+  part of its height. The first rows of the house show at the foot of the frame. The field of the
+  venue fades out with the portrait rule, as the lift does.
 - Reason of the shared value: the town and the island keep one camera angle. A lower view hid the
   back rows behind the front players, and the plain view showed less of the venue. Reason of the
-  view of the hall: the target image of the hall shows the organ and the orchestra large, with no
-  empty house, and the shared view showed a black band of empty rows.
+  view of the hall: the orchestra is the subject of the frame, and the organ crowns it. The shared
+  view put the players in the bottom third and let the organ fill the upper half.
 - The first screen shrinks the frame until the stage is clear of the play button
   (`clearFirstScreen()`). A stage whose top is below the line of the button already, as in a low
   view, shrinks toward the top of the canvas, and the factor has a least value, so that a frame
