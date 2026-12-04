@@ -419,7 +419,7 @@ export class StageCamera {
   reset(): void {
     const view = defaultView(this.#stageSide, this.#width, this.#height, this.#venueView);
     this.camera.position.set(...view.position);
-    this.camera.fov = FIELD_OF_VIEW;
+    this.camera.fov = view.fov;
     this.#controls.target.set(...view.target);
     this.#controls.update();
     this.#moved = false;
@@ -559,7 +559,7 @@ export class StageCamera {
    */
   #defaultOrbit(): OrbitView {
     const view = defaultView(this.#stageSide, this.#width, this.#height, this.#venueView);
-    return { position: view.position, target: view.target, fov: FIELD_OF_VIEW };
+    return { position: view.position, target: view.target, fov: view.fov };
   }
 
   /**

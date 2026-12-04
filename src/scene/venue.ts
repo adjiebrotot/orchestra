@@ -3,6 +3,7 @@ import { MathUtils } from 'three';
 import { rowLamps } from '../models/beam.ts';
 import type { LampSet } from '../models/beam.ts';
 import type { Rgb } from '../models/mesh.ts';
+import { FIELD_OF_VIEW } from '../shots/view.ts';
 import type { VenueView } from '../shots/view.ts';
 import { BEAM_LOOK } from './beam.ts';
 import type { BeamPalette } from './beam.ts';
@@ -185,7 +186,28 @@ export const HALL_AIR = {
  * middle of the frame, the front edge of the stage is in its lower third, and the venue shows
  * around and behind the stage.
  */
-export const VENUE_VIEW: VenueView = { lower: 11 * MathUtils.DEG2RAD, zoom: 1.03, lift: 0.9 };
+export const VENUE_VIEW: VenueView = {
+  lower: 11 * MathUtils.DEG2RAD,
+  zoom: 1.03,
+  lift: 0.9,
+  liftSides: 0,
+  fov: FIELD_OF_VIEW,
+};
+
+/**
+ * The default view of the hall in Free mode (design 4.5, camera): a low camera far back in the
+ * room, with a longer lens, as a concert film from the back of the stalls. The orchestra fills
+ * about 60% of the frame width, the pipes of the organ crown the top of the frame, and the floor
+ * in front of the conductor takes a small part of its height. The house is out of the frame. The
+ * lift of the target scales with the stage side, because the organ scales with the hall.
+ */
+export const HALL_VIEW: VenueView = {
+  lower: 24.8 * MathUtils.DEG2RAD,
+  zoom: 1.19,
+  lift: 0,
+  liftSides: 0.415,
+  fov: 27.5,
+};
 
 /**
  * The soft backdrop of the Christmas town in Free mode (design 4.5, post effects), as in
@@ -437,7 +459,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
         skyFade: 0,
       },
       environment: ENVIRONMENT,
-      view: VENUE_VIEW,
+      view: HALL_VIEW,
       ...nightValues(),
       floorGloss: HALL_FINISH.floorGloss,
       contactShade: HALL_FINISH.contactShade,
