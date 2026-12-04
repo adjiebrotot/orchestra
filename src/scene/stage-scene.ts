@@ -1575,6 +1575,7 @@ export class StageScene {
         feet,
         strengthScale: view.look.beam.strengthScale,
       });
+        floorFade: view.look.beam.floorFade,
     }
     this.#updateVenue(
       view.venue,

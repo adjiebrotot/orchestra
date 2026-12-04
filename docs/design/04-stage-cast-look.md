@@ -1527,7 +1527,10 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
   bridge lopsided. The shader adds the haze that each view ray meets inside the cone. The density
   is highest on the axis and near the lamp, and it falls to zero at the edge of the cone. Thus a
   beam is bright at its source and soft at its edges, as the light of a spotlight is. A slow noise
-  and dust motes move in it. A camera inside a cone sees its back faces. The camera dims the beams
+  and dust motes move in it. In the hall, the haze fades in with the height over the stage
+  (`BEAM_LOOK.floorFade`, `BeamPalette.floorFade`), so that the low part of the cones, where the
+  beams cross over the players, adds no milky veil. The beams show in the air above the heads and
+  over the dark walls. A camera inside a cone sees its back faces. The camera dims the beams
   in a close shot, because a near camera sees the additive haze as a veil over the image (5.6). The
   cone of the shot planner (`insideBeam()` of `models/beam.ts`) is another cone, which keeps the
   plans of the shots.

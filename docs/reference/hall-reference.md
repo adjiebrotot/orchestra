@@ -116,6 +116,8 @@ makes from the facts of its sources.
 - The lamps hang on a lighting bridge above the front of the stage, on two ropes from the ceiling,
   as the lighting bars of section 3 "The stage light" (derived). The bridge is centered on the
   middle line of the stage, and its left half is the mirror image of its right half.
+- The haze in the beams fades out near the stage floor, so that the stage and the players show
+  clear, as in section 2 and in source 6. The beams show in the air above the heads.
 - The visible beams come from lamps, as in section 3 "The stage light". Each lamp gives one soft
   cone with a source at its top (`LAMP_RIG` of `models/beam.ts`). The lamps stand in mirror pairs
   about the middle line, with one lamp on the line, and each pair aims inward at mirror feet, as

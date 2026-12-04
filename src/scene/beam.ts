@@ -76,6 +76,13 @@ export const BEAM_LOOK = {
    * The highest head of the demos, with the ears, is 2.54 m.
    */
   items: { low: 0.03, high: 0.2, top: 3, topFade: 4, margin: 0.3 },
+  /**
+   * The height above the stage top, in meters, over which the haze fades in from 0, for a venue
+   * that asks for it ({@link BeamPalette}.floorFade). Many beams cross low over the stage, and a
+   * view ray that runs along the floor through them gives a milky veil over the players. With the
+   * fade, the beams show in the air above the heads and the stage floor shows clear.
+   */
+  floorFade: 3.2,
   /** The change of the density by the noise, from 0 to 1. */
   noise: 0.4,
   /** The size of one cell of the noise, in meters. */
@@ -212,6 +219,7 @@ export function tilingNoise(size: number): Uint8Array {
 const FADES = /* glsl */ `
 #include <packing>
 uniform float uSoft;
+uniform float uFloorFade;
 uniform vec4 uItems;
 uniform vec2 uStageEdge;
 uniform sampler2D uDepth;
@@ -295,7 +303,8 @@ float density(vec3 p) {
   float axial = 1.0 / (1.0 + d * d);
   vec3 q = p / uNoiseScale + uDrift;
   float n = texture(uNoiseTexture, q).r * 0.65 + texture(uNoiseTexture, q * 2.3 + 0.37).r * 0.35;
-  return radial * axial * (1.0 - uNoise + uNoise * 2.0 * n);
+  float veil = uFloorFade > 0.0 ? smoothstep(0.0, uFloorFade, p.y) : 1.0;
+  return radial * axial * veil * (1.0 - uNoise + uNoise * 2.0 * n);
 }
 
 // The cone of the beam is closed: the lens, the side, and the end. A ray that comes from outside
@@ -434,6 +443,8 @@ export interface BeamPalette {
   readonly color: string;
   /** The factor on {@link BEAM_LOOK}.strength, from 0 to 1 or above. */
   readonly strengthScale: number;
+  /** The height of the fade of the haze over the stage, in meters, or 0 for no fade. */
+  readonly floorFade: number;
 }
 
 /** The number of faces around a haze cone. */
@@ -479,6 +490,7 @@ function coneUniforms(stageSide: number, color: string = BEAM_LOOK.color) {
     uColor: { value: new Color(color) },
     uCore: { value: BEAM_LOOK.core },
     uSoft: { value: BEAM_LOOK.soft * stageSide },
+    uFloorFade: { value: 0 },
     uItems: { value: new Vector4(low, high, top, topFade) },
     uStageEdge: { value: new Vector2(stageSide / 2, margin) },
     uDepth: { value: null },
@@ -820,6 +832,8 @@ interface BeamFrame {
   readonly feet?: readonly StagePair[] | undefined;
   /** The factor of the venue on {@link BEAM_LOOK}.strength. The default is 1. */
   readonly strengthScale?: number;
+  /** The height of the fade of the haze over the stage, in meters. The default is 0: no fade. */
+  readonly floorFade?: number;
 }
 
 /**
@@ -878,6 +892,7 @@ function setHazeFrame(haze: Object3D, frame: BeamFrame, beam: LampBeam): void {
       span.set(near, far);
     }
     setUniform(u, 'uSource', BEAM_LOOK.source * beam.length);
+    setUniform(u, 'uFloorFade', frame.floorFade ?? 0);
     const scale = frame.strengthScale ?? 1;
     if (child instanceof Mesh) {
       setUniform(u, 'uStrength', (BEAM_LOOK.strength / stageSide) * factor * scale);

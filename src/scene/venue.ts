@@ -370,6 +370,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
         strengthScale: 1,
       },
       haze: {
+        floorFade: BEAM_LOOK.floorFade,
         color: ROOM_HAZE.color,
         density: ROOM_HAZE.density,
         forward: ROOM_HAZE.forward,
@@ -411,6 +412,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
     },
     haze: {
       color: c.hazeColor,
+      floorFade: 0,
       density: c.hazeDensity,
       forward: c.hazeForward,
       skyFade: c.hazeSkyFade,
