@@ -168,7 +168,9 @@ makes from the facts of its sources.
   A pilaster stands at each edge of a bay, also on the slat walls, and it has a fluted shaft and a
   gilded capital with acanthus leaves and volutes. A full entablature runs over the pilasters at
   one height around the room and over the organ: an architrave of two bands, a frieze with a
-  gilded scroll, and a cornice with dentils and modillions. The shaft of a pilaster is about 8
+  gilded scroll, and a cornice with dentils and modillions. In Boston, the name of Beethoven stands
+  over the stage [2], so the frieze holds the names of composers in gilded capitals, with
+  Beethoven nearest to the stage (derived). The shaft of a pilaster is about 8
   times as high as it is wide, a little more slender than a Corinthian column, because a pilaster
   stands flat on its wall (derived).
 - Beside the stage, each side wall has separate boxes on three levels, as in `hall-target.webp`

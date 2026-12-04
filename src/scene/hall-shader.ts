@@ -202,6 +202,8 @@ uniform vec2 uBox;
 uniform vec4 uSlatWash;
 uniform vec2 uSlatReach;
 uniform vec2 uBeam;
+uniform sampler2D uNames;
+uniform vec4 uNameGrid;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -847,11 +849,14 @@ void main() {
     }
     poolScale = 0.5;
   } else if (kind == ${HALL_KIND.frieze}) {
-    // The frieze of the entablature: ivory with a gilded running scroll, and a gilded wreath with
-    // a rosette at the middle of each bay. A slat wall has bays of its own.
+    // The frieze of the entablature: ivory with a gilded running scroll, and in the middle of each
+    // bay a tablet with the name of a composer in gilded capitals. The wall over the organ has a
+    // gilded wreath with a rosette in place of a name, because the crest of the organ hides it. A
+    // slat wall has bays of its own.
     float fa = along;
     float farc = arc;
-    if (abs(n.x) > 0.2 && abs(n.z) > 0.2) {
+    bool splay = abs(n.x) > 0.2 && abs(n.z) > 0.2;
+    if (splay) {
       fa = splayAlong(p);
       farc = uSplay.w;
     }
@@ -859,7 +864,31 @@ void main() {
     float v = clamp((a - uBands.x) / h, 0.0, 1.0);
     float fdx = (fract(fa / farc) - 0.5) * farc;
     float gilt = 0.0;
-    if (abs(fdx) < 0.62 * h) {
+    float tablet = min(0.4 * farc, 0.4 * h * uNameGrid.y);
+    bool named = uNameGrid.w > 0.5 && (splay || n.z < 0.5) && abs(n.y) < 0.5;
+    if (named && abs(fdx) < tablet) {
+      // The name: the bays count from the stage, the slat walls first, then the two side walls in
+      // turn, then the wall at the audience end. The text reads from left to right for a viewer
+      // who faces the wall.
+      float k = floor(fa / farc);
+      float right = p.x > uRoom.x ? 1.0 : 0.0;
+      float index = n.z < -0.5 ? 2.0 * uNameGrid.z + k : 2.0 * k + right;
+      index = mod(index, uNameGrid.x);
+      vec3 run = splay ? vec3(sign(p.x - uRoom.x) * (uRoom.x + uRoom.z - uSplay.x), 0.0, uSplay.z)
+        : (onSideWall(p, n) ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0));
+      float reading = sign(dot(run, vec3(n.z, 0.0, -n.x)));
+      float tu = 0.5 + reading * fdx / (2.0 * tablet);
+      float tv = 0.5 + (v - 0.5) * h * uNameGrid.y / (2.0 * tablet);
+      float ink = 0.0;
+      if (tv > 0.0 && tv < 1.0) {
+        ink = texture2D(uNames, vec2(tu, 1.0 - (index + 1.0 - tv) / uNameGrid.x)).a;
+      }
+      // A sunken field with a gilded bead around it.
+      float inside = min(tablet - abs(fdx), 0.38 * h - abs(v - 0.5) * h);
+      float bead = aa(abs(inside - 0.03 * h) - 0.018 * h);
+      gilt = max(ink, bead);
+      relief = inside > 0.03 * h ? 0.92 : 1.0;
+    } else if (abs(fdx) < 0.62 * h) {
       vec2 q = vec2(fdx, (v - 0.5) * h);
       float r = length(q);
       float angle = atan(q.y, q.x);
@@ -881,7 +910,7 @@ void main() {
       gilt = max(gilt, aa(length(c) - 0.05 * h));
     }
     albedo = gild(vColor * 0.88, uGold, gilt, metal);
-    relief = 0.85 + 0.2 * v;
+    relief *= 0.85 + 0.2 * v;
     poolScale = 0.5;
   } else if (kind == ${HALL_KIND.dentil}) {
     // A band of dentils: small square blocks with a dark gap between two blocks, lit on the face

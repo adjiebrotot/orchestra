@@ -1636,8 +1636,15 @@ hall wins over the round hall that `scene.png` shows (design 1).
   with seven flutes, and a gilded capital with two rows of acanthus leaves, two volutes, and a
   flower (kind `capital`). The full entablature runs over the pilasters at one height
   (`ORDER.top`), around the room and over the organ. It has an architrave of two fascias and a
-  gilded taenia, a frieze with a gilded scroll and a wreath at the middle of each bay (kind
-  `frieze`), and a cornice. The cornice has a gilded bed moulding, dentils (kind `dentil`), the
+  gilded taenia, a frieze with a gilded scroll (kind `frieze`), and a cornice. In the middle of
+  each bay, a sunken tablet with a gilded bead holds the name of a composer in gilded capitals
+  (`COMPOSERS` and `nameUniforms()` of `scene/hall-names.ts`). The app draws the names into a
+  canvas at run time, one name in each cell of an atlas (`NAME_ATLAS`), with a stack of classical
+  serif fonts and the common serif fonts of each platform after them, so the download does not
+  grow. The bays count from the stage: the slat walls first, then the two side walls in turn, then
+  the wall at the audience end, so Beethoven stands nearest to the stage. The text reads from left
+  to right for a viewer who faces the wall. The frieze over the organ keeps a gilded wreath in
+  each bay, because the crest hides it. Without a canvas, each bay keeps the wreath. The cornice has a gilded bed moulding, dentils (kind `dentil`), the
   modillions on the grid of the bays (`ORDER.modillion`), a corona, and a gilded cyma. Each band
   of the cornice stands out more than the band under it, so its foot shows as a dark line from
   below. A run reaches past its corner by the reach of the cornice, so two runs meet with no gap.
