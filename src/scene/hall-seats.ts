@@ -1,6 +1,6 @@
 import type { Vec3 } from '../models/tuples.ts';
 import { frontZ } from './hall-front.ts';
-import { addFacing } from './hall-mesh.ts';
+import { addBox, addFacing } from './hall-mesh.ts';
 import type { TriangleList } from './hall-mesh.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
@@ -39,6 +39,11 @@ export const SEATS = {
    * stage. The carpet in front of the stage ends this far before the first row.
    */
   carpet: { lift: 0.015, edge: 0.15, stageGap: 0.7, rowGap: 0.3 },
+  /**
+   * The arm rest of wood between two seats of a row, in meters: its width, the free depth at the
+   * backrest and at the front of the cushion, and its height above the cushion.
+   */
+  arm: { width: 0.05, back: 0.08, front: 0.04, height: 0.17 },
 } as const;
 
 /** The width of one seat, for the shader. */
@@ -158,6 +163,22 @@ export function addSeatRow(
       HALL_KIND.underside,
       front,
     );
+    // An arm rest of wood between two seats, and one at each end of the block.
+    const arm = SEATS.arm;
+    const seats = Math.round((a1 - a0) / SEATS.pitch);
+    for (let k = 0; k <= seats; k++) {
+      const place = a0 + k * SEATS.pitch;
+      const from = at(place - arm.width / 2, arm.back, cushion);
+      const to = at(place + arm.width / 2, SEATS.depth - arm.front, cushion + arm.height);
+      addBox(
+        list,
+        [Math.min(from[0], to[0]), cushion, Math.min(from[2], to[2])],
+        [Math.max(from[0], to[0]), cushion + arm.height, Math.max(from[2], to[2])],
+        palette.wood,
+        HALL_KIND.ornament,
+        ['-y'],
+      );
+    }
   }
 }
 
