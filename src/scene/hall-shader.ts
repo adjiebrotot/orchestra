@@ -159,6 +159,7 @@ uniform vec2 uArc;
 uniform vec3 uFabric;
 uniform vec3 uPoolColor;
 uniform vec3 uAo;
+uniform vec3 uMat;
 uniform vec4 uWoodTone;
 varying vec3 vColor;
 varying vec3 vWorld;
@@ -245,6 +246,12 @@ bool onSideWall(vec3 p, vec3 n) {
   return abs(p.x - uRoom.x) * uRoom.w > abs(p.z - uRoom.y) * uRoom.z;
 }
 
+// Mixes in the gold by a part f, and takes note of the part of the point that is gilded metal.
+vec3 gild(vec3 base, vec3 gold, float f, inout float metal) {
+  metal = max(metal, clamp(f, 0.0, 1.0));
+  return mix(base, gold, f);
+}
+
 void main() {
   int kind = int(mod(vKind + 0.5, ${FIXED_KIND}.0));
   vec3 p = vWorld;
@@ -264,6 +271,14 @@ void main() {
   float relief = 1.0;
   // The soft dark in a corner, as a factor of the light: 1 in the open.
   float ao = 1.0;
+  // The part of the point that is gilded metal, the normal for its shine, and the part that is
+  // velvet.
+  float metal = 0.0;
+  vec3 sn = n;
+  float velvet = 0.0;
+  if (length(vColor - uGold) < 0.02) {
+    metal = 1.0;
+  }
 
   if (kind == ${HALL_KIND.wall}) {
     // The wall: a wooden wainscot with raised panels, cream plaster above it, pilasters at the
@@ -288,18 +303,18 @@ void main() {
       float frame = min(min(a - 0.02 * uUnit, wainscot - 0.02 * uUnit - a), e - pw - 0.03 * uUnit);
       if (frame > 0.0) {
         albedo = uWood * 1.1;
-        albedo = mix(albedo, uGold * 0.6, smoothstep(0.006 * uUnit, 0.0, abs(frame - 0.008 * uUnit)));
+        albedo = gild(albedo, uGold * 0.6, smoothstep(0.006 * uUnit, 0.0, abs(frame - 0.008 * uUnit)), metal);
         relief = 0.85 + 0.25 * (1.0 - a / wainscot);
       }
-      albedo = mix(albedo, uGold * 0.7, smoothstep(0.012 * uUnit, 0.0, abs(a - wainscot)));
+      albedo = gild(albedo, uGold * 0.7, smoothstep(0.012 * uUnit, 0.0, abs(a - wainscot)), metal);
     } else if (e < pw) {
       float flute = 0.5 + 0.5 * cos(e / pw * 9.42478);
       albedo = uPlaster * (0.95 + 0.2 * flute);
       float fillet = smoothstep(0.012 * uUnit, 0.0, abs(e - pw));
-      albedo = mix(albedo, uGold * 0.9, fillet);
+      albedo = gild(albedo, uGold * 0.9, fillet, metal);
       // A gilded capital under each slab and a gilded base on it.
       float capital = smoothstep(0.036 * uUnit, 0.03 * uUnit, hi) + smoothstep(0.016 * uUnit, 0.012 * uUnit, lo);
-      albedo = mix(albedo, uGold * 0.85, min(capital, 1.0));
+      albedo = gild(albedo, uGold * 0.85, min(capital, 1.0), metal);
     } else {
       albedo = uPlaster * 0.85;
       float m = 0.016 * uUnit;
@@ -310,7 +325,7 @@ void main() {
           if (edge > m) {
             albedo = uPlaster * 0.7;
             float fillet = smoothstep(0.011 * uUnit, 0.0, abs(edge - m - 0.008 * uUnit));
-            albedo = mix(albedo, uGold * 0.8, fillet);
+            albedo = gild(albedo, uGold * 0.8, fillet, metal);
             // The top of the recess is in shade, and the bottom takes the light.
             float t = (a - span.x) / (span.y - span.x);
             relief = 0.7 + 0.4 * (1.0 - t);
@@ -320,7 +335,7 @@ void main() {
               float fold = 0.5 + 0.5 * cos(dx / (0.012 * uUnit) * 0.5);
               float pelmet = smoothstep(0.86, 0.88, t);
               albedo = uFabric * (0.45 + 0.75 * fold) * (1.0 - 0.45 * pelmet);
-              albedo = mix(albedo, uGold * 0.85, smoothstep(0.012, 0.0, abs(t - 0.86)) + smoothstep(0.018, 0.0, abs(t - 0.04)));
+              albedo = gild(albedo, uGold * 0.85, smoothstep(0.012, 0.0, abs(t - 0.86)) + smoothstep(0.018, 0.0, abs(t - 0.04)), metal);
               relief = 0.9 + 0.2 * fold;
             }
           }
@@ -345,7 +360,7 @@ void main() {
           );
           albedo = uGold * 0.25;
           glowAdd = uMoon * (0.5 + 0.7 * t) * (1.0 - 0.85 * bars);
-          albedo = mix(albedo, uGold * 0.7, bars);
+          albedo = gild(albedo, uGold * 0.7, bars, metal);
           relief = 1.0;
           // A red curtain hangs at each side of the window and along its arch.
           float hang = max(smoothstep(0.58 * halfW, 0.62 * halfW, wx), smoothstep(0.2 * halfW, 0.16 * halfW, outline));
@@ -357,7 +372,7 @@ void main() {
         } else {
           // The frame of cream plaster with a gilded edge, and a sill.
           float f = -inner / frameW;
-          albedo = mix(uPlaster * 1.05, uGold * 0.85, smoothstep(0.55, 0.75, f) * smoothstep(1.0, 0.85, f));
+          albedo = gild(uPlaster * 1.05, uGold * 0.85, smoothstep(0.55, 0.75, f) * smoothstep(1.0, 0.85, f), metal);
           relief = 1.0;
         }
       }
@@ -377,7 +392,7 @@ void main() {
     float cornice = uWallHeight * uUnit - a;
     if (cornice < 0.05 * uUnit) {
       float band = smoothstep(0.0, 0.012 * uUnit, cornice) * smoothstep(0.05 * uUnit, 0.038 * uUnit, cornice);
-      albedo = mix(uPlaster * 0.9, uGold, band);
+      albedo = gild(uPlaster * 0.9, uGold, band, metal);
       relief = 1.0;
     }
   } else if (kind == ${HALL_KIND.stageWall}) {
@@ -399,7 +414,7 @@ void main() {
       float frame = min(min(a - 0.015 * uUnit, dado - 0.015 * uUnit - a), e - 0.06 * uUnit);
       if (frame > 0.0) {
         albedo = uWood * (0.85 + 0.2 * tone);
-        albedo = mix(albedo, uGold * 0.6, smoothstep(0.008 * uUnit, 0.0, abs(frame - 0.006 * uUnit)));
+        albedo = gild(albedo, uGold * 0.6, smoothstep(0.008 * uUnit, 0.0, abs(frame - 0.006 * uUnit)), metal);
         relief = 0.8 + 0.3 * (1.0 - a / dado);
       }
     } else if (below < cornice) {
@@ -408,12 +423,12 @@ void main() {
       float dent = step(0.5, fract(p.x / (0.024 * uUnit)));
       float fromTop = below - cornice;
       float band = smoothstep(0.0, 0.006 * uUnit, fromTop) * smoothstep(frieze, frieze - 0.006 * uUnit, fromTop);
-      albedo = mix(uShell * 0.7, uGold * (0.45 + 0.4 * dent), band);
+      albedo = gild(uShell * 0.7, uGold * (0.45 + 0.4 * dent), band, metal);
     } else {
       float panel = min(min(a - dado - 0.025 * uUnit, below - cornice - frieze - 0.03 * uUnit), e - 0.06 * uUnit);
       if (panel > 0.0) {
         albedo = uShell * (0.85 + 0.2 * tone) * 1.1;
-        albedo = mix(albedo, uGold * 0.8, smoothstep(0.008 * uUnit, 0.0, abs(panel - 0.01 * uUnit)));
+        albedo = gild(albedo, uGold * 0.8, smoothstep(0.008 * uUnit, 0.0, abs(panel - 0.01 * uUnit)), metal);
         float t = (a - dado) / (h - cornice - frieze - dado);
         relief = 0.75 + 0.35 * (1.0 - t);
       }
@@ -434,7 +449,7 @@ void main() {
     float diamond = smoothstep(0.36, 0.3, abs(g.x) + abs(g.y));
     float across = min(vLocal, 1.0 - vLocal);
     albedo = uFabric * (0.6 + 0.4 * diamond);
-    albedo = mix(albedo, uGold * 0.6, smoothstep(0.035, 0.02, abs(across - 0.07)));
+    albedo = gild(albedo, uGold * 0.6, smoothstep(0.035, 0.02, abs(across - 0.07)), metal);
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.seat} || kind == ${HALL_KIND.seatTop} || kind == ${HALL_KIND.seatBack}) {
     // A seat: red cloth with a padded panel on the backrest, a dark seam between two seats, a
@@ -463,6 +478,7 @@ void main() {
     }
     // The foot of a backrest is in the shade of the row, and the cushion is in the shade of the
     // backrest in front of it.
+    velvet = 1.0;
     ao = cushion ? 1.0 - uAo.z * 0.5 * smoothstep(0.1, 0.0, edgeX) : 1.0 - uAo.z * smoothstep(0.45, 0.0, vLocal);
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.trim}) {
@@ -475,9 +491,10 @@ void main() {
     if (vLocal > 0.82) {
       float flute = 0.5 + 0.5 * cos(dx * 70.0);
       albedo = uGold * (0.5 + 0.3 * flute);
+      metal = 1.0;
     } else if (frame > 0.0) {
       albedo = uFabric * (1.1 + 0.3 * vLocal);
-      albedo = mix(albedo, uGold * 0.9, smoothstep(0.012 * uUnit, 0.0, abs(frame - 0.01 * uUnit)));
+      albedo = gild(albedo, uGold * 0.9, smoothstep(0.012 * uUnit, 0.0, abs(frame - 0.01 * uUnit)), metal);
     } else {
       albedo = uPlaster * 0.85;
       if (vLocal < 0.3) {
@@ -486,7 +503,7 @@ void main() {
         float r = length(q) / (0.011 * uUnit);
         float petal = 0.55 + 0.45 * cos(atan(q.y, q.x) * 8.0);
         float rose = smoothstep(1.0, 0.8, r) * (0.6 + 0.4 * petal * smoothstep(0.0, 0.5, r));
-        albedo = mix(albedo, uGold, rose) * (0.7 + 0.3 * smoothstep(0.0, 0.05, vLocal));
+        albedo = gild(albedo, uGold, rose, metal) * (0.7 + 0.3 * smoothstep(0.0, 0.05, vLocal));
       }
     }
   } else if (kind == ${HALL_KIND.boxFront}) {
@@ -498,23 +515,24 @@ void main() {
     if (vLocal > 0.82) {
       float flute = 0.5 + 0.5 * cos(dx * 70.0);
       albedo = uGold * (0.5 + 0.3 * flute);
+      metal = 1.0;
     } else if (vLocal < 0.3) {
       vec2 q = vec2((fract(along / (0.035 * uUnit)) - 0.5) * 0.035 * uUnit, hm - 0.15 * height);
       float r = length(q) / (0.011 * uUnit);
       float petal = 0.55 + 0.45 * cos(atan(q.y, q.x) * 8.0);
       float rose = smoothstep(1.0, 0.8, r) * (0.6 + 0.4 * petal * smoothstep(0.0, 0.5, r));
-      albedo = mix(albedo, uGold, rose) * (0.75 + 0.25 * smoothstep(0.0, 0.05, vLocal));
+      albedo = gild(albedo, uGold, rose, metal) * (0.75 + 0.25 * smoothstep(0.0, 0.05, vLocal));
     } else {
       float frame = min(min(vLocal - 0.36, 0.78 - vLocal) * height, (0.5 - abs(cell)) * arc - 0.06 * uUnit);
       if (frame > 0.0) {
         albedo = uPlaster * 1.02;
-        albedo = mix(albedo, uGold * 0.9, smoothstep(0.008 * uUnit, 0.0, abs(frame - 0.006 * uUnit)));
+        albedo = gild(albedo, uGold * 0.9, smoothstep(0.008 * uUnit, 0.0, abs(frame - 0.006 * uUnit)), metal);
         // A gilded medallion with a ring, and a leaf on each side of it.
         vec2 m = vec2(dx, hm - 0.57 * height);
         float ring = smoothstep(0.007 * uUnit, 0.0, abs(length(m) - 0.022 * uUnit));
         float boss = smoothstep(0.012 * uUnit, 0.006 * uUnit, length(m));
         float leaf = smoothstep(0.006 * uUnit, 0.0, abs(abs(m.x) - 0.05 * uUnit - 0.02 * uUnit * cos(m.y / (0.008 * uUnit)))) * step(abs(m.x), 0.09 * uUnit);
-        albedo = mix(albedo, uGold, max(max(ring, boss * 0.8), leaf * 0.7));
+        albedo = gild(albedo, uGold, max(max(ring, boss * 0.8), leaf * 0.7), metal);
       }
     }
     relief = 0.95 + 0.1 * vLocal;
@@ -533,7 +551,7 @@ void main() {
       albedo = uFabric * (0.8 + 1.0 * fold) * (1.0 - 0.45 * pelmet);
       glowAdd = vec3(0.1, 0.006, 0.01) * (0.4 + 0.6 * fold);
     }
-    albedo = mix(albedo, uGold * 0.85, smoothstep(0.012, 0.0, abs(vLocal - 0.85)) + smoothstep(0.018, 0.0, abs(vLocal - 0.03)));
+    albedo = gild(albedo, uGold * 0.85, smoothstep(0.012, 0.0, abs(vLocal - 0.85)) + smoothstep(0.018, 0.0, abs(vLocal - 0.03)), metal);
     relief = 0.9 + 0.2 * fold;
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.pipe}) {
@@ -545,12 +563,15 @@ void main() {
     float lip = smoothstep(0.23, 0.24, vLocal) * smoothstep(0.27, 0.26, vLocal);
     float cap = smoothstep(0.965, 0.975, vLocal);
     albedo = uGold * (0.35 + 0.75 * round) * (0.15 + 0.85 * gap);
+    metal = 1.0;
+    sn = normalize(n * (0.3 + 0.7 * round) + vec3(-n.z, 0.0, n.x) * (2.0 * c - 1.0));
     albedo = albedo * (1.0 - 0.8 * mouth - 0.6 * cap) + uGold * 0.5 * lip;
   } else if (kind == ${HALL_KIND.organCase}) {
     albedo = vColor;
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.rail}) {
     albedo = uGold * 0.8;
+    metal = 1.0;
   } else if (kind == ${HALL_KIND.column}) {
     // A fluted shaft: the flutes follow the place across the face, and the foot is in shade.
     float across = dot(p.xz, vec2(-n.z, n.x));
@@ -602,11 +623,12 @@ void main() {
       albedo = uPlaster * (0.4 + 0.35 * recess);
       float fillet = smoothstep(0.008 * uUnit, 0.0, abs(edge - rib - 0.012 * uUnit));
       float rosette = smoothstep(0.012 * uUnit, 0.0, abs(length(f * uCoffer) - 0.1 * uUnit));
-      albedo = mix(albedo, uGold * 0.8, max(fillet, rosette));
+      albedo = gild(albedo, uGold * 0.8, max(fillet, rosette), metal);
     }
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.chandelier}) {
     albedo = uGold;
+    metal = 1.0;
     poolScale = 0.0;
   } else {
     albedo = vColor;
@@ -626,6 +648,20 @@ void main() {
     light = vec3(1.2, 0.8, 0.45);
   }
   vec3 color = albedo * light * relief * ao + glowAdd;
+  if (metal > 0.0 || velvet > 0.0) {
+    vec3 view = normalize(cameraPosition - p);
+    float grazing = 1.0 - max(dot(sn, view), 0.0);
+    // Gilded metal has a dark base and reflects the lit stage as a highlight that moves with the
+    // view: a wide soft lobe and a tight bright one around the mirror direction of the stage.
+    vec3 mirror = reflect(-view, sn);
+    vec3 toStage = normalize(vec3(-p.x, 0.5 * uUnit - p.y, -p.z));
+    float lobe = max(dot(mirror, toStage), 0.0);
+    float sheen = 0.3 * pow(lobe, 4.0) + 1.6 * pow(lobe, 40.0);
+    vec3 shine = uGold * light * (uMat.x * pow(grazing, 3.0) + uMat.y * sheen);
+    color = mix(color, color * 0.75 + shine, metal);
+    // Velvet is brighter at the edges, where the pile is seen at a flat angle.
+    color += velvet * uMat.z * albedo * light * pow(grazing, 2.0);
+  }
   gl_FragColor = vec4(color, vSee);
   #include <colorspace_fragment>
 }

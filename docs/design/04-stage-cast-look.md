@@ -1597,6 +1597,12 @@ hall wins over the round hall that `scene.png` shows (design 1).
   under the ceiling, at the foot of the back of a box and at its sides, and at the foot of a seat
   back, in the shade of its row. The shader finds the shade from the height above the floor and from
   the distance to the slab above, so it costs no sample of the depth and no light.
+- **Metal and cloth** (`HALL_MATERIAL`). The shell shader marks each gilded point: the points that
+  it mixes with the gold (`gild()`), and the faces with the vertex color of the gold. A gilded point
+  has a darker base, a rim of light at a flat angle, and a highlight of the lit stage in its mirror
+  direction, a wide soft lobe and a tight bright one. The highlight moves with the camera, as the
+  highlight on real gilding does. A pipe of the organ has a round normal. The seats add a soft light
+  at a flat angle, as the pile of velvet does.
 - **Stage wall.** The wall behind the stage has a panelled part under the organ (`STAGE_WALL` of
   `scene/hall-stage-wall.ts`), the backdrop of nearly each shot. The slat walls hide its outer part,
   so it shows between them. The shader draws a dado, light boards with a framed panel in each bay,

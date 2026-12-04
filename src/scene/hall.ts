@@ -192,6 +192,19 @@ export const HALL_AO = {
 } as const;
 
 /**
+ * The look of the metal and of the cloth of the hall shell (design 4.5, hall). Gilding reflects the
+ * lit stage as a highlight that moves with the view, and velvet is brighter at the edges.
+ */
+export const HALL_MATERIAL = {
+  /** The light of the gilding at a flat angle, as a factor of its color and the light. */
+  metalRim: 0.5,
+  /** The strength of the highlight of the gilding, as a factor of its color and the light. */
+  metalSheen: 2,
+  /** The light that velvet adds at a flat angle, as a factor of its color and the light. */
+  velvet: 0.5,
+} as const;
+
+/**
  * The finish of the hall floor in the post effects (design 4.5, hall). The polished boards of the
  * target image of the hall (`docs/reference/hall-target.webp`) reflect the players and the lights,
  * and each foot and each chair leg has a soft dark contact shadow. Both are factors on the values of
@@ -528,6 +541,9 @@ function shellMaterial(
       uFabric: { value: new Vector3(...srgb(HALL_COLORS.fabric)) },
       uPoolColor: { value: new Vector3(...light.pool) },
       uAo: { value: new Vector3(HALL_AO.corner, HALL_AO.reach, HALL_AO.seat) },
+      uMat: {
+        value: new Vector3(HALL_MATERIAL.metalRim, HALL_MATERIAL.metalSheen, HALL_MATERIAL.velvet),
+      },
       uWoodTone: {
         value: new Vector4(
           HALL_WOOD.slatTone,

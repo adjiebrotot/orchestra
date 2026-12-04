@@ -26,6 +26,7 @@ import {
   HALL_FINISH,
   HALL_FLOOR,
   HALL_LIGHT,
+  HALL_MATERIAL,
   HALL_WOOD,
 } from './hall.ts';
 import { STRING_SWING } from './harp-strings.ts';
@@ -85,6 +86,7 @@ const LOOK_ROOTS = {
   HALL_FINISH,
   HALL_FLOOR,
   HALL_LIGHT,
+  HALL_MATERIAL,
   HALL_WOOD,
   INSTRUMENT_COLORS,
   KEY_LIGHT,

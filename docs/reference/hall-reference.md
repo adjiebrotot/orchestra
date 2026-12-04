@@ -119,6 +119,8 @@ makes from the facts of its sources.
 - The lamps hang on a lighting bridge above the front of the stage, on two ropes from the ceiling,
   as the lighting bars of section 3 "The stage light" (derived). The bridge is centered on the
   middle line of the stage, and its left half is the mirror image of its right half.
+- The gilding shines as metal, with a highlight that moves as the viewer moves. The seats are of
+  velvet, which is brighter at its edges, where the pile is seen at a flat angle (derived).
 - The corners of the hall are soft dark: where a wall meets the floor, under a balcony, in a box,
   and between the rows of seats. A real room has less light in each corner, because the light
   reaches a corner only from one side (derived).
