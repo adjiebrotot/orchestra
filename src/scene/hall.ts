@@ -190,7 +190,7 @@ export const HALL_WOOD = {
    * The wash of light on a slat wall, as a factor of the color of the wood: the light that grazes up
    * from the lit floor, the light that falls down from the ceiling, and a base along the height.
    */
-  slatWash: { floor: 0.6, top: 0.35, base: 0.12 },
+  slatWash: { floor: 0.5, top: 0.3, base: 0.1 },
   /** The height over which the wash falls to 1/e: from the floor and from the ceiling, in hall units. */
   slatWashReach: [0.5, 0.25],
   /** The strength of the band of light that a polished slat catches, as a factor of the wash. */
@@ -243,10 +243,10 @@ export const HALL_FINISH = {
  * the walls as a part of the light at the floor.
  */
 export const HALL_LIGHT = {
-  ambient: 0.03,
+  ambient: 0.055,
   glow: 1.1,
   glowReach: 0.45,
-  top: 0.18,
+  top: 0.45,
   /**
    * The far fall of the light of the stage, in hall units: the light of the stage falls by the
    * factor e at this distance, in addition to the fall of the reach. The walls near the stage
@@ -268,7 +268,7 @@ export const HALL_LIGHT = {
    * The light of the ceiling: a faint warm base for the whole ceiling, so that the coffers read in
    * the dark, and the strength of the pool of each chandelier on it.
    */
-  ceiling: [0.08, 0.6],
+  ceiling: [0.12, 0.6],
   /**
    * The warm wash of the lamps on the stage end, in linear values: the wall behind the players,
    * the case of the organ, and its ledge. The stage end ranks above the side walls.

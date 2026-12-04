@@ -1612,12 +1612,18 @@ hall wins over the round hall that `scene.png` shows (design 1).
   light and no shaft falls through them. No light in the hall is cool or blue: a cool shaft made
   blue patches beside the organ, and a blue window light made the room look cold and empty. The
   light of the room is amber (`HALL_LIGHT`), and the room above the stage is darker than the
-  stage. The light has a rank. The players are the brightest, then the stage floor, then the organ and the stage end
-  wall. The walls near the stage glow with a warm light that falls with the distance from the
-  stage (`HALL_LIGHT.glowReach`, `HALL_LIGHT.fall`), and the ceiling, the back of the room, and the
-  house fall into a deep warm shade. The room has almost no ambient light (`HALL_LIGHT.ambient`),
-  so no surface is gray. The stage keeps the amber of its wood, so the stage and the players stay
-  the warmest part of each frame, with the walls of dark wood as a backdrop.
+  stage. The light has a rank. The players are the brightest, then the stage floor, then the
+  organ and the stage end wall, then the walls near the stage, then the upper level and the
+  ceiling, then the house. In the default Free view the ratios to the players are about 0.8 for
+  the stage floor, 0.5 for the organ and the stage end, 0.5 for the walls near the stage, 0.3 for
+  the back walls and the ceiling, and 0.15 for the house. The walls near the stage glow with a
+  warm light that falls with the distance from the stage (`HALL_LIGHT.glowReach`,
+  `HALL_LIGHT.fall`). The room has a small warm ambient light (`HALL_LIGHT.ambient`), and the
+  upper walls and the ceiling keep a part of the light of the lower walls (`HALL_LIGHT.top`,
+  `HALL_LIGHT.ceiling`), so that the upper order, the cornice, and the coffers read as warm forms
+  and the room is never an empty black box. No surface is gray. The stage keeps the amber of its
+  wood, so the stage and the players stay the warmest part of each frame, with the walls of wood
+  as a backdrop.
 - **Order.** One Corinthian order of pilasters runs around the room on the upper level (`ORDER`,
   `addOrder()` of `scene/hall-order.ts`). The balconies and the boxes fill the lower levels, as a
   superposed order puts the lightest order on the top story. A pilaster stands at each edge of a

@@ -200,8 +200,9 @@ makes from the facts of its sources.
   `hall-target.webp` and in a concert film: the orchestra fills about 60% of the width, the organ
   crowns the top, and the empty house is out of the frame (`HALL_VIEW`).
 - The light has a rank, as in `hall-target.webp`: the players, then the stage floor, then the organ
-  and the stage end wall, then the walls near the stage. The ceiling, the back of the room, and the
-  house fall into a deep warm shade, and no surface is gray (section 2).
+  and the stage end wall, then the walls near the stage. The upper level and the ceiling keep a
+  warm glow, and the house falls into a deep warm shade. The room is a warm amber everywhere, no
+  surface is gray, and no part is an empty black box (section 2).
 - The shadows of the hall are a deep warm brown and burgundy, and never gray or pale beige. The
   final pass adds a warm tint to the dark parts of the image (`HALL_AIR`).
 - The image has deep blacks with a filmic toe, so that the dark upper hall and the house are a deep
