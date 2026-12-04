@@ -37,8 +37,9 @@ import type { QualityTier } from './quality.ts';
 /**
  * The look of the visible beams (design 4.5, light and render). A beam is the cone of a lamp of
  * `models/beam.ts`. Its shader adds the light that the haze in the cone scatters to the camera:
- * the length of the view ray in the cone, times a density that is highest on the axis and near the
- * lamp, and falls to 0 at the outline, with a slow noise and dust motes. A real beam shows only in
+ * the length of the view ray in the cone, times a density that is highest on the axis and falls to
+ * 0 at the outline, with a slow noise and dust motes. The density along the axis is brightest at
+ * the lamp, or it grows from the lamp ({@link BEAM_LOOK}.rise). A real beam shows only in
  * haze or dust, which scatter its light to the eye (`docs/reference/hall-reference.md`).
  */
 export const BEAM_LOOK = {
@@ -58,10 +59,25 @@ export const BEAM_LOOK = {
   core: 0.2,
   /**
    * The distance from the lamp where the density along the axis falls to half, as a part of the
-   * length of the beam. The light of a lamp falls with the square of the distance, so a view ray
+   * length of the beam, for a venue with no growth ({@link BEAM_LOOK}.rise). The light of a lamp falls with the square of the distance, so a view ray
    * near the lamp sees a narrow, bright part of the beam, and the beam is brightest at its source.
    */
   source: 0.3,
+  /**
+   * The part of the length of a beam over which the haze grows from its faint start to its full
+   * density, for a venue that asks for it ({@link BeamPalette}.rise). A lamp in the ceiling
+   * leaves a dark slot, so its beam is faint there and fills out lower down, as the soft light
+   * of `docs/reference/hall-reference.md`. 0 keeps the density that is brightest at the lamp.
+   */
+  rise: 0.5,
+  /** The density of the haze at the lens of a lamp, as a part of the full density, when it grows. */
+  start: 0.05,
+  /**
+   * The full density of a haze that grows, as a part of the density at the lamp of a haze that
+   * does not. The beams of a lamp in the ceiling are long, and a camera behind the lamp looks
+   * along them, so their density is a small part of the density of a short beam.
+   */
+  plateau: 0.18,
   /**
    * The length of the fade of the haze in front of a surface, in stage sides. A sample of the haze
    * at the gap `g` in front of the surface behind it counts `smoothstep(0, soft × S, g)`. Thus the
@@ -260,6 +276,19 @@ uniform vec3 uSide2;
 uniform float uTan;
 uniform vec2 uSpan;
 uniform float uSource;
+uniform vec3 uGrow;
+
+// The density along the axis at the distance s from the tip. With no growth, it is highest at the
+// lens and falls with the square of the distance. With growth (the distance of full density, the
+// density at the lens, and the full density), it rises from the lens by a smoothstep.
+float axialDensity(float s) {
+  float d = max(s - uSpan.x, 0.0);
+  if (uGrow.x > 0.0) {
+    return uGrow.z * mix(uGrow.y, 1.0, smoothstep(0.0, uGrow.x, d));
+  }
+  float e = d / uSource;
+  return 1.0 / (1.0 + e * e);
+}
 `;
 
 // The cone of the beam in the vertex shader: the position holds the cosine and the sine of the
@@ -299,8 +328,7 @@ float density(vec3 p) {
   float s = dot(w, uAxis);
   float rho = length(w - uAxis * s);
   float radial = 1.0 - smoothstep(uCore, 1.0, rho / max(uTan * s, 1e-3));
-  float d = max(s - uSpan.x, 0.0) / uSource;
-  float axial = 1.0 / (1.0 + d * d);
+  float axial = axialDensity(s);
   vec3 q = p / uNoiseScale + uDrift;
   float n = texture(uNoiseTexture, q).r * 0.65 + texture(uNoiseTexture, q * 2.3 + 0.37).r * 0.35;
   float veil = uFloorFade > 0.0 ? smoothstep(0.0, uFloorFade, p.y) : 1.0;
@@ -409,8 +437,7 @@ void main() {
   // A mote smaller than one pixel spreads its light over the pixel.
   float size = uSize * projectionMatrix[1][1] * uPixels * 0.5 / -view.z;
   // The motes near the lamp are brighter, as the haze.
-  float d = (s - uSpan.x) / uSource;
-  float axial = 1.0 / (1.0 + d * d);
+  float axial = axialDensity(s);
   vLight = radial * twinkle * min(1.0, size * size) * axial;
   vWorld = p;
   vViewZ = view.z;
@@ -445,6 +472,11 @@ export interface BeamPalette {
   readonly strengthScale: number;
   /** The height of the fade of the haze over the stage, in meters, or 0 for no fade. */
   readonly floorFade: number;
+  /**
+   * The part of the length of a beam over which its haze grows from the lamp, or 0 for the haze
+   * that is brightest at the lamp ({@link BEAM_LOOK}.rise).
+   */
+  readonly rise: number;
 }
 
 /** The number of faces around a haze cone. */
@@ -504,6 +536,7 @@ function coneUniforms(stageSide: number, color: string = BEAM_LOOK.color) {
     uTan: { value: Math.tan(LAMP_RIG.halfAngle) },
     uSpan: { value: new Vector2(1, 10) },
     uSource: { value: 1 },
+    uGrow: { value: new Vector3() },
   };
 }
 
@@ -836,6 +869,8 @@ interface BeamFrame {
   readonly strengthScale?: number;
   /** The height of the fade of the haze over the stage, in meters. The default is 0: no fade. */
   readonly floorFade?: number;
+  /** The part of the length of a beam over which its haze grows. The default is 0: no growth. */
+  readonly rise?: number;
 }
 
 /**
@@ -895,6 +930,11 @@ function setHazeFrame(haze: Object3D, frame: BeamFrame, beam: LampBeam): void {
     }
     setUniform(u, 'uTan', Math.tan(beam.halfAngle));
     setUniform(u, 'uSource', BEAM_LOOK.source * beam.length);
+    const grow = u['uGrow']?.value;
+    if (grow instanceof Vector3) {
+      const rise = frame.rise ?? 0;
+      grow.set(rise * beam.length, BEAM_LOOK.start, BEAM_LOOK.plateau);
+    }
     setUniform(u, 'uFloorFade', frame.floorFade ?? 0);
     const scale = frame.strengthScale ?? 1;
     if (child instanceof Mesh) {

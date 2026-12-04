@@ -1582,6 +1582,7 @@ export class StageScene {
         lamps: view.lamps,
         strengthScale: view.look.beam.strengthScale,
         floorFade: view.look.beam.floorFade,
+        rise: view.look.beam.rise,
       });
     }
     this.#updateVenue(

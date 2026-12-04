@@ -1519,25 +1519,30 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
     material (`eyeLightMaterial()` of `scene/player.ts`).
 - **Beams** (`LAMP_RIG`, `BEAM_LOOK`). Each lamp gives one beam: a cone from its lens to its foot on
   the stage top. In the hall, the lamps hang out of sight in the ceiling over the audience
-  (`lampsOf()` of `scene/venue.ts`, `HALL_SLOTS`). A lamp so far from the stage has a narrow cone,
-  so its pool stays as wide as the pool of a near lamp. The other venues keep the row of `LAMP_RIG`
-  over the stage. The lamps stand in mirror pairs about the middle line of the stage, with one lamp
-  on the line, and each pair aims inward at mirror feet (`LAMP_RIG.focus`). Thus the beams, their
-  cones, and their pools are mirror images, and the two outer beams read equally. Each lamp has the
-  same strength, so a side gets no more beam than the other. The key light keeps its place at the
-  front left, so the beams and the pools follow the middle line, and the shadows and the lit and
-  shade sides of the bodies follow the key light. A real hall lights the stage from both sides of
-  the front, and the key light reads as a little more light from the left. A beam that followed the
-  key light would lean to one side and make the row of lamps lopsided. The shader adds the haze that
-  each view ray meets inside the cone. The density is highest on the axis and near the lamp, and it
-  falls to zero at the edge of the cone. Thus a beam is bright at its source and soft at its edges,
-  as the light of a spotlight is. A slow noise and dust motes move in it. In the hall, the haze
-  fades in with the height over the stage (`BEAM_LOOK.floorFade`, `BeamPalette.floorFade`), so that
-  the low part of the cones, where the beams cross over the players, adds no milky veil. The beams
-  show in the air above the heads and over the dark walls. A camera inside a cone sees its back
-  faces. The camera dims the beams in a close shot, because a near camera sees the additive haze as
-  a veil over the image (5.6). The cone of the shot planner (`insideBeam()` of `models/beam.ts`) is
-  another cone, which keeps the plans of the shots.
+  (`lampsOf()` of `scene/venue.ts`, `HALL_SLOTS`). A lamp so far from the stage has a narrow cone
+  that starts as wide as its lens, so its pool stays as wide as the pool of a near lamp. The other
+  venues keep the row of `LAMP_RIG` over the stage. The lamps stand in mirror pairs about the middle
+  line of the stage, with one lamp on the line, and each pair aims inward at mirror feet
+  (`LAMP_RIG.focus`). Thus the beams, their cones, and their pools are mirror images, and the two
+  outer beams read equally. Each lamp has the same strength, so a side gets no more beam than the
+  other. The key light keeps its place at the front left, so the beams and the pools follow the
+  middle line, and the shadows and the lit and shade sides of the bodies follow the key light. A
+  real hall lights the stage from both sides of the front, and the key light reads as a little more
+  light from the left. A beam that followed the key light would lean to one side and make the row of
+  lamps lopsided. The shader adds the haze that each view ray meets inside the cone. The density is
+  highest on the axis and falls to zero at the edge of the cone, so a beam has soft edges, as the
+  light of a spotlight has. In the hall, a beam is faint where it leaves its slot and fills out as
+  it nears the stage, as the shafts of `hall-target.webp` do. The density grows from
+  `BEAM_LOOK.start` to `BEAM_LOOK.plateau` over the part `BEAM_LOOK.rise` of the length
+  (`BeamPalette.rise`). The full value is low, because the beams are long and a camera behind the
+  lamps looks along them. The other venues keep a density that is brightest at the lamp
+  (`BEAM_LOOK.source`). A slow noise and dust motes move in each beam. In the hall, the haze fades
+  in with the height over the stage (`BEAM_LOOK.floorFade`, `BeamPalette.floorFade`), so that the
+  low part of the cones, where the beams cross over the players, adds no milky veil. The beams show
+  in the air above the heads and over the dark walls. A camera inside a cone sees its back faces.
+  The camera dims the beams in a close shot, because a near camera sees the additive haze as a veil
+  over the image (5.6). The cone of the shot planner (`insideBeam()` of `models/beam.ts`) is another
+  cone, which keeps the plans of the shots.
 - **Beams in Free mode** (`freeBeamOpacity()`). The beams dim with the distance from the camera to
   the stage center over the range `FREE_BEAM_FADE`, down to `CLOSE_BEAM_OPACITY`. The fade is a
   smoothstep on the logarithm of the distance, because a wheel step multiplies the distance by a

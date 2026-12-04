@@ -403,6 +403,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
         color: BEAM_LOOK.color,
         strengthScale: 1,
         floorFade: BEAM_LOOK.floorFade,
+        rise: BEAM_LOOK.rise,
       },
       haze: {
         color: ROOM_HAZE.color,
@@ -448,6 +449,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       color: c.beamColor,
       strengthScale: c.beamScale,
       floorFade: 0,
+      rise: 0,
     },
     haze: {
       color: c.hazeColor,

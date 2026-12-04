@@ -71,8 +71,8 @@ makes from the facts of its sources.
   their beams show. `hall-target.webp` shows no lamp.
 - (derived) A slot in the ceiling is a dark recess. A camera behind the lamp sees only the dark,
   and a camera in front of the lamp sees a small point of its lens.
-- (derived) A beam is brightest on its axis and near its lamp, it widens as a cone, and it ends in
-  a lit pool on the floor. The lamps of one bar stand on both sides of the middle line and aim
+- (derived) A beam is brightest on its axis, it widens as a cone, and it ends in a lit pool on the
+  floor. The lamps of one bar stand on both sides of the middle line and aim
   inward, so the beams and the pools of the two sides are mirror images.
 - (derived) The lamps of a bar are not the only light on the stage. A separate light gives the
   players a lit side and a shade side, and it sets the direction of their shadows. In a real hall
@@ -150,9 +150,10 @@ makes from the facts of its sources.
   the right half of the beams look the same, and the two outer beams read equally. The key light
   keeps its place at the front left, so the beams and the pools follow the middle line, and the
   shadows and the lit and shade sides of the bodies follow the key light (derived). The field
-  angle of a cone is 11°, as a lamp far from the stage has (source 4). A beam is brightest near its
-  lamp and on its axis, and its edges are soft. It ends in a lit pool on the stage, which has the
-  shadows of the objects in it.
+  angle of a cone is 11°, as a lamp far from the stage has (source 4). A beam is faint where
+  it leaves its slot, and it fills out as it nears the stage, as the soft shafts of
+  `hall-target.webp` do. It is brightest on its axis, and its edges are soft. It ends in a lit pool
+  on the stage, which has the shadows of the objects in it.
 
 ## 5. Sources
 
