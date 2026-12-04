@@ -40,8 +40,8 @@ export interface CaseSection {
  * halls. From the left, the case has an outer tower, a flat, the tall middle tower, a flat, and an
  * outer tower. The towers stand out of the case, and the tops of their pipes rise to a peak, while
  * the tops of the pipes of the flats fall to a valley. Gilded pipe shades of pierced carving fill
- * the space over the pipes. A cornice tops each section, a gilded lyre in a wreath of laurel
- * crowns the middle tower (`CREST` of `hall-crest.ts`), and a gilded urn stands on each outer tower
+ * the space over the pipes. A cornice tops each section, the gilded paw mark of the logo crowns
+ * the middle tower (`CREST` of `hall-crest.ts`), and a gilded urn stands on each outer tower
  * (`docs/reference/hall-reference.md`, "The organ"). The values are parts of the hall unit.
  */
 export const ORGAN = {

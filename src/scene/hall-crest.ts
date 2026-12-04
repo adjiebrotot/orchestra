@@ -6,83 +6,112 @@ import { HALL_KIND, ORGAN_KIND } from './hall-shader.ts';
 import type { HallPalette } from './hall-room.ts';
 
 /**
- * A point on the plane of the crest: x from the stage axis and y from the middle of the wreath, as
- * parts of the hall unit.
+ * A point on the plane of the crest: x from the stage axis and y from the foot of the paw, as parts
+ * of the hall unit.
  */
 type CrestPoint = readonly [x: number, y: number];
 
+/** A point of the paw mark of the logo, in the units of its box of 24, with y down. */
+type LogoPoint = readonly [x: number, y: number];
+
+/** A toe pad of the logo: its middle, its two radii, and its turn in degrees, as in the SVG. */
+type LogoToe = readonly [x: number, y: number, rx: number, ry: number, turn: number];
+
+/** A cubic Bézier part of the outline of the main pad of the logo: its four points. */
+type LogoCurve = readonly [LogoPoint, LogoPoint, LogoPoint, LogoPoint];
+
 /**
- * The crest on the middle tower of the organ (design 4.5, hall): a gilded lyre in an open wreath of
- * laurel, tied with a ribbon at its foot. The lyre is the classical sign of music
- * (`docs/reference/hall-reference.md`, "The organ"). Each part is a relief of faces that slope
- * from a raised ridge to the plane of the crest, so that one face takes the light and the other
- * the shade, and the form reads from far away. The values are parts of the hall unit.
+ * The crest on the middle tower of the organ (design 4.5, hall): the paw mark of Pawchestra in gold
+ * relief, so that the hall carries the mark of the app. The paw is the vector paw of the logo
+ * (`index.html`): a main pad and four toe pads in an arc above it. Each pad is a dome of rings,
+ * so that it reads as cast gilt with faces in the light and faces in the shade. A C scroll stands
+ * at each side of the foot, so that the paw sits in the classical case. The paw has no wreath, no
+ * ring, no shield, and no rays around it, because a sign inside a wreath or a ring reads as the
+ * emblem of a party or of a state. The values are parts of the hall unit.
  */
 export const CREST = {
   /** The plinth on the cornice of the tower: its half width, its height, and its depth. */
   plinth: { half: 0.045, height: 0.012, depth: 0.012 },
-  /** The gap between the top of the plinth and the knot of the ribbon at the foot of the wreath. */
-  lift: 0.02,
-  /** The open wreath of two branches of laurel. */
-  wreath: {
-    /** The radius of the stem of a branch. */
-    radius: 0.128,
-    /**
-     * The angles of the ends of the right branch, in degrees from the horizontal: its foot at the
-     * ribbon and its tip at the open top. The left branch mirrors it.
-     */
-    ends: [-80, 62],
-    /** The number of pairs of leaves on a branch. */
-    leaves: 13,
-    /** The length and the width of a leaf, and how far its midrib stands out. */
-    leaf: { length: 0.04, width: 0.017, raise: 0.007 },
-    /** The angle of a leaf from the stem, in degrees. */
-    spread: 30,
-    /** The half width of the stem, and how far its ridge stands out. */
-    stem: { half: 0.0035, raise: 0.005 },
-  },
-  /** The lyre in the middle of the wreath. */
-  lyre: {
-    /**
-     * The sound box at the foot: its half width, the height of its flat top, the depth of its round
-     * foot under the top, and how far its middle stands out.
-     */
-    box: { half: 0.036, top: -0.046, depth: 0.03, raise: 0.012 },
-    /**
-     * The middle line of the right arm, from its foot on the sound box up to its tip, which turns
-     * outward. The left arm mirrors it.
-     */
-    arm: [
-      [0.028, -0.046],
-      [0.042, -0.03],
-      [0.05, -0.008],
-      [0.051, 0.014],
-      [0.045, 0.034],
-      [0.037, 0.05],
-      [0.035, 0.061],
-      [0.04, 0.071],
-      [0.05, 0.077],
-      [0.058, 0.078],
+  /** The gap between the top of the plinth and the foot of the main pad. */
+  lift: 0.004,
+  /** The size of one unit of the box of 24 of the logo. */
+  scale: 0.0155,
+  /** The x of the middle of the logo and the y of the foot of its main pad, in logo units. */
+  logoFoot: [12, 21.2],
+  /** The toe pads of the logo, from the left (`<ellipse>` of `index.html`). */
+  toes: [
+    [4.8, 10.6, 2.1, 2.7, -24],
+    [9.3, 5.6, 2.2, 2.9, -8],
+    [14.7, 5.6, 2.2, 2.9, 8],
+    [19.2, 10.6, 2.1, 2.7, 24],
+  ],
+  /** The outline of the main pad of the logo (`<path>` of `index.html`), with absolute points. */
+  pad: [
+    [
+      [12, 11.6],
+      [8.6, 11.6],
+      [5.4, 15.3],
+      [5.4, 18.2],
     ],
-    /** The half width of an arm at its foot and at its tip, and how far its ridge stands out. */
-    armWidth: { foot: 0.007, tip: 0.0045, raise: 0.008 },
-    /** The radius of the round knob at the tip of each arm. */
-    knob: 0.006,
-    /** The yoke between the arms: its height, its half length, its half width, and its raise. */
-    yoke: { y: 0.056, half: 0.041, width: 0.004, raise: 0.007 },
-    /**
-     * The strings from the sound box to the yoke: their number, their half spread at the box and at
-     * the yoke, their half width, and their raise.
-     */
-    strings: { count: 5, foot: 0.016, top: 0.02, half: 0.0018, raise: 0.003 },
-  },
-  /** The ribbon at the foot of the wreath: the half size of its knot, its two loops, and its two tails. */
-  ribbon: {
-    knot: 0.011,
-    /** The angle of a loop from the horizontal in degrees, its length, and its width. */
-    loop: { angle: 30, length: 0.03, width: 0.014 },
-    /** The angle of a tail below the horizontal in degrees, its length, and its width. */
-    tail: { angle: 22, length: 0.046, width: 0.01 },
+    [
+      [5.4, 18.2],
+      [5.4, 20.1],
+      [6.9, 21.2],
+      [8.6, 21.2],
+    ],
+    [
+      [8.6, 21.2],
+      [10, 21.2],
+      [10.9, 20.5],
+      [12, 20.5],
+    ],
+    [
+      [12, 20.5],
+      [13.1, 20.5],
+      [14, 21.2],
+      [15.4, 21.2],
+    ],
+    [
+      [15.4, 21.2],
+      [17.1, 21.2],
+      [18.6, 20.1],
+      [18.6, 18.2],
+    ],
+    [
+      [18.6, 18.2],
+      [18.6, 15.3],
+      [15.4, 11.6],
+      [12, 11.6],
+    ],
+  ] satisfies readonly LogoCurve[],
+  /** The top of the dome of the main pad, in logo units: a little under its middle. */
+  padTop: [12, 17.4],
+  /** How far the top of a toe pad and of the main pad stand out. */
+  raise: { toe: 0.022, pad: 0.034 },
+  /**
+   * The rings of a dome, from the outline to the top: the scale toward the top and the height as a
+   * part of the raise. The steep outer ring makes a clear edge, and the inner rings round the top.
+   */
+  dome: [
+    [1, 0],
+    [0.94, 0.34],
+    [0.77, 0.64],
+    [0.5, 0.87],
+    [0.26, 0.97],
+  ],
+  /**
+   * The C scroll at the right side of the foot (the left one mirrors it): the middle of its volute,
+   * its radius at the start and at the end, the angles of the start and the end in degrees, its
+   * half width at the start and at the end, how far its ridge stands out, and how far it stands
+   * behind the plane of the paw, so that its tail from the plinth passes behind the main pad.
+   */
+  scroll: {
+    middle: [0.135, 0.03],
+    radius: [0.024, 0.007],
+    angles: [-110, 250],
+    half: [0.0075, 0.004],
+    raise: 0.012,
+    back: 0.014,
   },
 } as const;
 
@@ -99,7 +128,7 @@ interface Relief {
   readonly list: TriangleList;
   /** The hall unit. */
   readonly unit: number;
-  /** The x of the stage axis, the height of the middle of the wreath, and the z of the plane. */
+  /** The x of the stage axis, the height of the foot of the paw, and the z of the plane. */
   readonly origin: Vec3;
   /** 1 for the right half of the crest, -1 for its mirror on the left. */
   readonly mirror: number;
@@ -124,17 +153,32 @@ function place(relief: Relief, p: CrestPoint, raise: number): Vec3 {
 }
 
 /**
+ * Gives the point of the crest for a point of the logo: the logo is centered on the stage axis,
+ * its main pad stands on the foot, and its y turns up.
+ *
+ * @param p The point of the logo.
+ * @returns The point on the plane of the crest.
+ */
+function fromLogo(p: LogoPoint): CrestPoint {
+  const [x0, y0] = CREST.logoFoot;
+  return [(p[0] - x0) * CREST.scale, (y0 - p[1]) * CREST.scale];
+}
+
+/**
  * Adds one face of the relief. The face turns to the side of `outward`, and its local value is
  * high where it turns to the light, so that the shader gives each face its own shade.
  *
  * @param relief The relief.
  * @param corners The three corners in meters.
  * @param outward The side that the face turns to, the front by default.
+ * @param smooth The unit normal of each corner of a round surface, which turns to the front.
+ *   Without it, the face is flat.
  */
 function addFacet(
   relief: Relief,
   corners: readonly [Vec3, Vec3, Vec3],
   outward: Vec3 = [0, 0, 1],
+  smooth?: readonly [Vec3, Vec3, Vec3],
 ): void {
   const [a, b, c] = corners;
   const u: Vec3 = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
@@ -146,12 +190,31 @@ function addFacet(
   }
 
   const sign = n[0] * outward[0] + n[1] * outward[1] + n[2] * outward[2] < 0 ? -1 : 1;
-  const facing =
-    (sign * (n[0] * RELIEF_LIGHT[0] + n[1] * RELIEF_LIGHT[1] + n[2] * RELIEF_LIGHT[2])) / length;
-  const local = Math.min(1, Math.max(0, (facing + 0.15) / 1.05));
+  const flat: Vec3 = [(sign * n[0]) / length, (sign * n[1]) / length, (sign * n[2]) / length];
+  const [na, nb, nc] = smooth ?? [flat, flat, flat];
   const ordered: readonly [Vec3, Vec3, Vec3] = sign > 0 ? [a, b, c] : [a, c, b];
+  const normals: readonly [Vec3, Vec3, Vec3] = sign > 0 ? [na, nb, nc] : [na, nc, nb];
   const anchor: [number, number] = [relief.origin[0], relief.origin[2]];
-  relief.list.add(ordered, relief.color, anchor, RELIEF_KIND, [local, local, local]);
+  relief.list.add(
+    ordered,
+    relief.color,
+    anchor,
+    RELIEF_KIND,
+    [shadeOf(normals[0]), shadeOf(normals[1]), shadeOf(normals[2])],
+    smooth ? normals : undefined,
+  );
+}
+
+/**
+ * Gives the local value of a point of the relief: high where its normal turns to the light.
+ *
+ * @param normal The unit normal.
+ * @returns The local value, from 0 to 1.
+ */
+function shadeOf(normal: Vec3): number {
+  const facing =
+    normal[0] * RELIEF_LIGHT[0] + normal[1] * RELIEF_LIGHT[1] + normal[2] * RELIEF_LIGHT[2];
+  return Math.min(1, Math.max(0, (facing + 0.15) / 1.05));
 }
 
 /**
@@ -208,243 +271,152 @@ function addRidge(
 }
 
 /**
- * Adds a leaf: a lozenge with a raised midrib, from its foot along a direction.
+ * Adds a dome over a closed outline: rings that close in on the top and rise to it
+ * ({@link CREST}.dome), and a fan from the inner ring to the top.
  *
  * @param relief The relief.
- * @param foot The foot of the leaf.
- * @param angle The direction from the foot to the tip, in radians from the x axis.
- * @param length The length of the leaf.
- * @param width The width of the leaf.
- * @param raise How far the midrib stands out.
- */
-function addLeaf(
-  relief: Relief,
-  foot: CrestPoint,
-  angle: number,
-  length: number,
-  width: number,
-  raise: number,
-): void {
-  const dx = Math.cos(angle);
-  const dy = Math.sin(angle);
-  // A point along the leaf and across it, as parts of its length and of its half width.
-  const at = (along: number, across: number, up: number): Vec3 =>
-    place(
-      relief,
-      [
-        foot[0] + dx * along * length - dy * across * 0.5 * width,
-        foot[1] + dy * along * length + dx * across * 0.5 * width,
-      ],
-      up * raise,
-    );
-  const base = at(0, 0, 0);
-  const tip = at(1, 0, 0);
-  for (const side of [-1, 1]) {
-    // The outline of a laurel leaf: wide in its lower half, with a long point.
-    const edge = LEAF_OUTLINE.map(([along, across]) => at(along, side * across, 0));
-    const rib = LEAF_OUTLINE.map(([along]) => at(along, 0, 1));
-    const [e0, e1, e2] = edge;
-    const [r0, r1, r2] = rib;
-    if (!e0 || !e1 || !e2 || !r0 || !r1 || !r2) {
-      continue;
-    }
-    addFacet(relief, [base, e0, r0]);
-    addFacet(relief, [e0, e1, r1]);
-    addFacet(relief, [e0, r1, r0]);
-    addFacet(relief, [e1, e2, r2]);
-    addFacet(relief, [e1, r2, r1]);
-    addFacet(relief, [e2, tip, r2]);
-  }
-}
-
-/**
- * The outline of a leaf on one side of its midrib, from its foot to its tip: the place along the
- * leaf as a part of its length, and the place across as a part of its half width.
- */
-const LEAF_OUTLINE: readonly CrestPoint[] = [
-  [0.18, 0.75],
-  [0.45, 1],
-  [0.75, 0.6],
-];
-
-/**
- * Adds a dome: a ring of faces that rises from a closed outline on the plane, and a low fan to its
- * raised middle, so that the dome reads round and shows no rays.
- *
- * @param relief The relief.
- * @param middle The middle of the dome.
- * @param outline The outline, in order.
- * @param raise How far the middle stands out.
+ * @param outline The outline on the plane, in order.
+ * @param top The point under the top of the dome.
+ * @param raise How far the top stands out.
  */
 function addDome(
   relief: Relief,
-  middle: CrestPoint,
   outline: readonly CrestPoint[],
+  top: CrestPoint,
   raise: number,
 ): void {
-  const apex = place(relief, middle, raise);
-  const inner = (p: CrestPoint): Vec3 =>
-    place(
-      relief,
-      [middle[0] + 0.6 * (p[0] - middle[0]), middle[1] + 0.6 * (p[1] - middle[1])],
-      0.8 * raise,
-    );
-  for (const [i, p] of outline.entries()) {
-    const q = outline[(i + 1) % outline.length];
-    if (q) {
-      addFacet(relief, [place(relief, p, 0), place(relief, q, 0), inner(q)]);
-      addFacet(relief, [place(relief, p, 0), inner(q), inner(p)]);
-      addFacet(relief, [apex, inner(p), inner(q)]);
+  const rings = CREST.dome.map(([scale, height]) =>
+    outline.map((p) =>
+      place(
+        relief,
+        [top[0] + scale * (p[0] - top[0]), top[1] + scale * (p[1] - top[1])],
+        height * raise,
+      ),
+    ),
+  );
+  const apex = place(relief, top, raise);
+  const count = outline.length;
+  // The smooth normal of each point of a ring: across the tangent of the ring and the line from
+  // the ring outside it to the ring inside it, turned to the front.
+  const normals = rings.map((ring, r) =>
+    ring.map((p, i): Vec3 => {
+      const before = ring[(i + count - 1) % count] ?? p;
+      const after = ring[(i + 1) % count] ?? p;
+      const outer = rings[r - 1]?.[i] ?? p;
+      const inner = rings[r + 1]?.[i] ?? apex;
+      const t: Vec3 = [after[0] - before[0], after[1] - before[1], after[2] - before[2]];
+      const u: Vec3 = [inner[0] - outer[0], inner[1] - outer[1], inner[2] - outer[2]];
+      const n: Vec3 = [
+        t[1] * u[2] - t[2] * u[1],
+        t[2] * u[0] - t[0] * u[2],
+        t[0] * u[1] - t[1] * u[0],
+      ];
+      const length = (n[2] < 0 ? -1 : 1) * (Math.hypot(...n) || 1);
+      return [n[0] / length, n[1] / length, n[2] / length];
+    }),
+  );
+  for (let r = 0; r + 1 < rings.length; r++) {
+    const outer = rings[r];
+    const inner = rings[r + 1];
+    const outerNormals = normals[r];
+    const innerNormals = normals[r + 1];
+    if (!outer || !inner || !outerNormals || !innerNormals) {
+      continue;
+    }
+    for (const [i, a] of outer.entries()) {
+      const j = (i + 1) % count;
+      const b = outer[j];
+      const c = inner[j];
+      const d = inner[i];
+      const na = outerNormals[i];
+      const nb = outerNormals[j];
+      const nc = innerNormals[j];
+      const nd = innerNormals[i];
+      if (b && c && d && na && nb && nc && nd) {
+        addFacet(relief, [a, b, c], [0, 0, 1], [na, nb, nc]);
+        addFacet(relief, [a, c, d], [0, 0, 1], [na, nc, nd]);
+      }
+    }
+  }
+
+  const last = rings.at(-1) ?? [];
+  const lastNormals = normals.at(-1) ?? [];
+  for (const [i, a] of last.entries()) {
+    const b = last[(i + 1) % count];
+    const na = lastNormals[i];
+    const nb = lastNormals[(i + 1) % count];
+    if (b && na && nb) {
+      addFacet(relief, [apex, a, b], [0, 0, 1], [[0, 0, 1], na, nb]);
     }
   }
 }
 
 /**
- * Gives the points of a circle.
+ * Gives the outline of a toe pad of the logo on the plane of the crest: the ellipse of the SVG,
+ * turned as the SVG turns it.
  *
- * @param middle The middle of the circle.
- * @param radius The radius.
+ * @param toe The toe pad of the logo.
  * @param steps The number of points.
  * @returns The points, in order.
  */
-function circle(middle: CrestPoint, radius: number, steps: number): CrestPoint[] {
-  return Array.from({ length: steps }, (_, k): CrestPoint => {
-    const angle = (k / steps) * Math.PI * 2;
-    return [middle[0] + radius * Math.cos(angle), middle[1] + radius * Math.sin(angle)];
+function toeOutline(toe: LogoToe, steps: number): CrestPoint[] {
+  const [cx, cy, rx, ry, turn] = toe;
+  const angle = (turn * Math.PI) / 180;
+  return Array.from({ length: steps }, (_, k) => {
+    const t = (k / steps) * Math.PI * 2;
+    const x = rx * Math.cos(t);
+    const y = ry * Math.sin(t);
+    // The rotate() of an SVG, in its own frame with y down.
+    return fromLogo([
+      cx + x * Math.cos(angle) - y * Math.sin(angle),
+      cy + x * Math.sin(angle) + y * Math.cos(angle),
+    ]);
   });
 }
 
 /**
- * Adds the right branch of the wreath, or its mirror: a stem on a circle, with pairs of leaves
- * that point to its tip, one leaf out of the circle and one into it, and a leaf at the tip.
+ * Gives the outline of the main pad of the logo on the plane of the crest.
  *
- * @param relief The relief.
+ * @param steps The number of points on each Bézier part.
+ * @returns The points, in order.
  */
-function addBranch(relief: Relief): void {
-  const { radius, ends, leaves, leaf, spread, stem } = CREST.wreath;
-  const start = (ends[0] * Math.PI) / 180;
-  const stop = (ends[1] * Math.PI) / 180;
-  const at = (angle: number): CrestPoint => [radius * Math.cos(angle), radius * Math.sin(angle)];
-  const steps = 36;
-  const path = Array.from({ length: steps + 1 }, (_, k) =>
-    at(start + ((stop - start) * k) / steps),
-  );
-  addRidge(relief, path, [stem.half, stem.half * 0.7], stem.raise);
-
-  const turn = (spread * Math.PI) / 180;
-  const pitch = (stop - start) / leaves;
-  for (let k = 0; k < leaves; k++) {
-    const size = 1 - (0.3 * k) / leaves;
-    const outer = start + (k + 0.3) * pitch;
-    const inner = start + (k + 0.8) * pitch;
-    // The stem runs toward larger angles, so its direction is the angle plus a quarter turn.
-    const length = leaf.length * size;
-    const width = leaf.width * size;
-    addLeaf(relief, at(outer), outer + Math.PI / 2 - turn, length, width, leaf.raise);
-    addLeaf(relief, at(inner), inner + Math.PI / 2 + turn, length, width, leaf.raise);
+function padOutline(steps: number): CrestPoint[] {
+  const points: CrestPoint[] = [];
+  for (const [p0, p1, p2, p3] of CREST.pad) {
+    for (let k = 0; k < steps; k++) {
+      const t = k / steps;
+      const s = 1 - t;
+      const mix = (i: 0 | 1): number =>
+        s * s * s * p0[i] + 3 * s * s * t * p1[i] + 3 * s * t * t * p2[i] + t * t * t * p3[i];
+      points.push(fromLogo([mix(0), mix(1)]));
+    }
   }
-  addLeaf(relief, at(stop), stop + Math.PI / 2, leaf.length * 0.75, leaf.width * 0.7, leaf.raise);
+  return points;
 }
 
 /**
- * Adds the right arm of the lyre with its knob, or its mirror.
+ * Adds the C scroll at the right side of the foot, or its mirror: a tail from the end of the
+ * plinth into a volute that turns in to its eye.
  *
  * @param relief The relief.
+ * @param foot The x of the end of the plinth and the y of its top, on the plane of the crest.
  */
-function addArm(relief: Relief): void {
-  const { arm, armWidth, knob } = CREST.lyre;
-  // A smooth line through the points of the arm (Catmull-Rom), with four steps in each part.
-  const path: CrestPoint[] = [];
-  for (let i = 0; i + 1 < arm.length; i++) {
-    const p0 = arm[Math.max(0, i - 1)];
-    const p1 = arm[i];
-    const p2 = arm[i + 1];
-    const p3 = arm[Math.min(arm.length - 1, i + 2)];
-    if (!p0 || !p1 || !p2 || !p3) {
-      continue;
-    }
-    for (let s = 0; s < 4; s++) {
-      const t = s / 4;
-      const curve = (k: 0 | 1): number =>
-        0.5 *
-        (2 * p1[k] +
-          (p2[k] - p0[k]) * t +
-          (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t +
-          (3 * p1[k] - p0[k] - 3 * p2[k] + p3[k]) * t * t * t);
-      path.push([curve(0), curve(1)]);
-    }
-  }
-  const tip = arm.at(-1);
-  if (tip) {
-    path.push(tip);
-    addDome(relief, tip, circle(tip, knob, 10), armWidth.raise);
-  }
-  addRidge(relief, path, [armWidth.foot, armWidth.tip], armWidth.raise);
-}
-
-/**
- * Adds the parts of the crest on the stage axis: the sound box, the yoke, and the strings of the
- * lyre, and the knot, the loops, and the tails of the ribbon.
- *
- * @param relief The relief, with no mirror.
- */
-function addMiddle(relief: Relief): void {
-  const { box, yoke, strings } = CREST.lyre;
-  const bowl: CrestPoint[] = [];
-  const steps = 24;
+function addScroll(relief: Relief, foot: CrestPoint): void {
+  const { middle, radius, angles, half, raise } = CREST.scroll;
+  const steps = 40;
+  const path: CrestPoint[] = [foot];
   for (let k = 0; k <= steps; k++) {
-    const angle = -(k / steps) * Math.PI;
-    bowl.push([box.half * Math.cos(angle), box.top + box.depth * Math.sin(angle)]);
+    const t = k / steps;
+    const angle = ((angles[0] + (angles[1] - angles[0]) * t) * Math.PI) / 180;
+    const r = radius[0] + (radius[1] - radius[0]) * t;
+    path.push([middle[0] + r * Math.cos(angle), middle[1] + r * Math.sin(angle)]);
   }
-  addDome(relief, [0, box.top - 0.4 * box.depth], bowl, box.raise);
-
-  addRidge(
-    relief,
-    [
-      [-yoke.half, yoke.y],
-      [yoke.half, yoke.y],
-    ],
-    [yoke.width, yoke.width],
-    yoke.raise,
-  );
-  for (let k = 0; k < strings.count; k++) {
-    const t = strings.count > 1 ? (2 * k) / (strings.count - 1) - 1 : 0;
-    addRidge(
-      relief,
-      [
-        [t * strings.foot, box.top],
-        [t * strings.top, yoke.y - yoke.width],
-      ],
-      [strings.half, strings.half],
-      strings.raise,
-    );
-  }
-
-  const { knot, loop, tail } = CREST.ribbon;
-  const foot: CrestPoint = [0, -CREST.wreath.radius];
-  const raise = CREST.wreath.leaf.raise;
-  for (const side of [-1, 1]) {
-    const up = (loop.angle * Math.PI) / 180;
-    const down = (tail.angle * Math.PI) / 180;
-    addLeaf(relief, foot, side > 0 ? up : Math.PI - up, loop.length, loop.width, raise);
-    addLeaf(relief, foot, side > 0 ? -down : Math.PI + down, tail.length, tail.width, raise);
-  }
-  addDome(
-    relief,
-    foot,
-    [
-      [knot, foot[1]],
-      [0, foot[1] + 0.8 * knot],
-      [-knot, foot[1]],
-      [0, foot[1] - 0.8 * knot],
-    ],
-    1.4 * raise,
-  );
+  addRidge(relief, path, half, raise);
 }
 
 /**
- * Adds the gilded crest on the cornice of the middle tower of the organ: the plinth, and on it a
- * lyre in an open wreath of laurel, tied with a ribbon at its foot.
+ * Adds the gilded crest on the cornice of the middle tower of the organ: the plinth, and on it the
+ * paw mark of the logo in relief, with a C scroll at each side of its foot.
  *
  * @param list The triangles of the shell.
  * @param y The height of the top of the cornice.
@@ -459,7 +431,7 @@ export function addCrest(
   unit: number,
   palette: HallPalette,
 ): void {
-  const { plinth, lift, wreath } = CREST;
+  const { plinth, lift, toes, padTop, raise } = CREST;
   addBox(
     list,
     [-plinth.half * unit, y, z - plinth.depth * unit],
@@ -469,13 +441,14 @@ export function addCrest(
     ['-y', '-z'],
   );
 
-  const middle = y + (plinth.height + lift + wreath.radius) * unit;
+  const foot = y + (plinth.height + lift) * unit;
+  const relief: Relief = { list, unit, origin: [0, foot, z], mirror: 1, color: palette.gold };
+  addDome(relief, padOutline(16), fromLogo(padTop), raise.pad);
+  for (const toe of toes) {
+    addDome(relief, toeOutline(toe, 40), fromLogo([toe[0], toe[1]]), raise.toe);
+  }
   for (const mirror of [1, -1]) {
-    const relief: Relief = { list, unit, origin: [0, middle, z], mirror, color: palette.gold };
-    addBranch(relief);
-    addArm(relief);
-    if (mirror > 0) {
-      addMiddle(relief);
-    }
+    const behind: Vec3 = [0, foot, z - CREST.scroll.back * unit];
+    addScroll({ ...relief, origin: behind, mirror }, [plinth.half, -lift]);
   }
 }

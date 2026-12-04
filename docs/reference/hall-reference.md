@@ -141,11 +141,11 @@ makes from the facts of its sources.
   a peak, and the tops of the pipes of a flat fall to a valley. Gilded carving fills the space over
   the pipes, a cornice tops each section, and a gilded crest crowns the middle tower (derived from
   `hall-target.webp`). The carving is a classical trellis, because a lattice of quatrefoils read
-  as church tracery (derived). The crest is a lyre in a wreath of laurel. In the language of ornament, a
-  lyre is the symbol of song, and singers were crowned with laurel [13]. The pipes are polished
-  metal of a light warm silver (section 3, "The organ"): each pipe has a bright vertical band and
-  darker edges, and a warm wash from above tints the upper part of the pipes a soft gold. The feet
-  stay darker.
+  as church tracery (derived). The crest is the paw mark of the logo of Pawchestra in gilded
+  relief, with no wreath, ring, or shield around it (derived). The pipes are polished metal of a
+  light warm silver (section 3, "The organ"): each pipe has a bright vertical band and darker
+  edges, and a warm wash from above tints the upper part of the pipes a soft gold. The feet stay
+  darker.
 - On each side of the organ, a tall wall of vertical wood slats angles toward the audience like a
   shell around the stage, with a warm light from below and from above, as in
   `hall-target.webp` (section 2). The slats fill framed fields between the pilasters of two orders,

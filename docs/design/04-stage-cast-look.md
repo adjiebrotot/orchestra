@@ -1793,12 +1793,14 @@ hall wins over the round hall that `scene.png` shows (design 1).
   carving fills the space between the tops of the pipes and the cornice (kind `tracery`), with an
   arch over the top of each pipe. The carving is a trellis of diagonal bars with a round boss at
   each crossing and a bud in each lozenge, as the gilded grilles of classical rooms, because a
-  lattice of quatrefoils read as the tracery of a church. A gilded crest crowns the middle tower (`CREST`, `addCrest()` of
-  `scene/hall-crest.ts`): a lyre in an open wreath of two branches of laurel, tied with a ribbon at
-  its foot, on a gilded plinth. The lyre has a round sound box, two arms that turn outward at their
-  tips, a yoke, and five strings. Each part is a relief: faces slope from a raised ridge or midrib
-  to the plane of the crest, and the local value of each face follows its turn to the light, so
-  that one face takes the light and the other the shade, and the form reads from far away.
+  lattice of quatrefoils read as the tracery of a church. A gilded crest crowns the middle tower
+  (`CREST`, `addCrest()` of `scene/hall-crest.ts`): the paw mark of the logo (the vector paw of
+  `index.html`), a main pad with four toe pads in an arc above it, on a gilded plinth. Thus the
+  hall carries the mark of Pawchestra. Each pad is a dome of rings over the outline of the logo
+  (`CREST.dome`), with a smooth normal at each point, so that it reads as cast gilt with a lit top,
+  a shaded foot, and the glints of the room. A small C scroll at each side of the foot stands a
+  little behind the paw, so that its tail passes behind the main pad and the paw sits in the
+  classical case.
   It stands in front of the entablature of the order. A gilded urn stands on each outer tower. The
   case stands on a ledge of wood with a panelled front, on the cornice of the stage wall. A pipe is
   a conical foot and a round body (`ORGAN.pipe`). The local height of a pipe is the height above
