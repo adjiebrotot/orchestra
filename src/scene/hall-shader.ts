@@ -562,10 +562,10 @@ void main() {
     float mouth = smoothstep(0.14, 0.15, vLocal) * smoothstep(0.24, 0.23, vLocal);
     float lip = smoothstep(0.23, 0.24, vLocal) * smoothstep(0.27, 0.26, vLocal);
     float cap = smoothstep(0.965, 0.975, vLocal);
-    albedo = uGold * (0.35 + 0.75 * round) * (0.15 + 0.85 * gap);
+    albedo = vColor * (0.35 + 0.75 * round) * (0.15 + 0.85 * gap);
     metal = 1.0;
     sn = normalize(n * (0.3 + 0.7 * round) + vec3(-n.z, 0.0, n.x) * (2.0 * c - 1.0));
-    albedo = albedo * (1.0 - 0.8 * mouth - 0.6 * cap) + uGold * 0.5 * lip;
+    albedo = albedo * (1.0 - 0.8 * mouth - 0.6 * cap) + vColor * 0.5 * lip;
   } else if (kind == ${HALL_KIND.organCase}) {
     albedo = vColor;
     poolScale = 0.0;

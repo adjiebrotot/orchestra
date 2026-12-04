@@ -1670,8 +1670,10 @@ hall wins over the round hall that `scene.png` shows (design 1).
 - **Organ.** The organ stands on the wall behind the stage, high above the stage, as the organ of
   `hall-target.webp` (`ORGAN` of `scene/hall-organ.ts`): gilded pipes in a case of warm wood. The
   case has five arched bays: the large middle bay, a tower at each side, and a lower flat at each
-  end. The top of each pipe follows the round arch of its bay (`organPipes()`). A bay has a dark
-  back, wooden spandrels in the corners of its arch, and a cornice of wood with a gilded fillet. A
+  end. The top of each pipe follows the round arch of its bay (`organPipes()`). The organ has many
+  thin pipes (`ORGAN.pipe`). The pipes of a tower and of a flat step down and up in length
+  (`ORGAN.bays`, `stagger`), as the front pipes of a real organ. Each pipe has a mouth. A bay
+  has a dark back, wooden spandrels in the corners of its arch, and a cornice of wood with a gilded fillet. A
   post of wood stands between two bays, and a pediment of gilding stands over the middle bay. The
   case stands on a ledge of wood with a panelled front, on the cornice of the stage wall
   (`addOrgan()`). A pipe is one quad. The shader draws its round shading, its mouth, and its open

@@ -96,6 +96,8 @@ makes from the facts of its sources.
 - The room is warm cream, wood, and gold under an amber light, as in `hall-target.webp`, and the
   room above the stage is darker than the stage. The stage keeps the amber of its wood, so the
   stage and the players stay the warmest part of each frame.
+- The organ has many thin pipes of different lengths, and each pipe has a mouth, as in
+  `hall-target.webp` (section 2).
 - The organ stands in a case of warm wood with gilded pipes in arched bays, high above the stage, as
   in `hall-target.webp` (section 2). The case has a post between two bays and a cornice over each
   bay.

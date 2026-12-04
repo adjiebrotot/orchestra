@@ -9,6 +9,8 @@ import type { HallPalette, HallRoom } from './hall-room.ts';
 interface OrganBay {
   /** The number of pipes of the bay. */
   readonly pipes: number;
+  /** The change of the length from one pipe to the next, as a part of the length. */
+  readonly stagger: number;
   /** The height of the springing of the arch above the foot of the pipes, as a part of the hall unit. */
   readonly spring: number;
 }
@@ -25,14 +27,20 @@ export const ORGAN = {
   /** The height of the foot of the pipes above the floor. */
   base: 0.4,
   /** The width of a pipe, with the gap to the next pipe. The bays hold a whole number of pipes. */
-  pipe: 0.03,
-  /** The bays of the right half, from the middle outward. The left half mirrors them. */
+  pipe: 0.018,
+  /**
+   * The bays of the right half, from the middle outward. The left half mirrors them. The pipes of
+   * a tower and of a flat have lengths that step down and up, as the front pipes of a real organ.
+   */
   bays: [
-    { pipes: 4, spring: 0.36 },
-    { pipes: 5, spring: 0.28 },
+    { pipes: 6, spring: 0.36, stagger: 0.12 },
+    { pipes: 9, spring: 0.28, stagger: 0.1 },
   ] satisfies readonly OrganBay[],
-  /** The number of pipes of the middle bay. It is odd, so that a pipe stands on the stage axis. */
-  middle: { pipes: 9, spring: 0.46 },
+  /**
+   * The number of pipes of the middle bay. It is odd, so that a pipe stands on the stage axis. Its
+   * pipes follow the arch of the bay.
+   */
+  middle: { pipes: 15, spring: 0.46, stagger: 0 },
   /** The distance of the pipes from the wall. */
   depth: 0.03,
   /** The ledge under the pipes: its height, and how far it stands out from the wall. */
@@ -63,7 +71,12 @@ interface BayPlace {
   readonly to: number;
   /** The height of the springing of the arch above the foot of the pipes. */
   readonly spring: number;
+  /** The change of the length from one pipe to the next, as a part of the length. */
+  readonly stagger: number;
 }
+
+/** The part of the stagger that each pipe of a repeat of four takes: long, short, shorter, short. */
+const STAGGER_STEPS = [0, 0.5, 1, 0.5] as const;
 
 /** The number of segments of the curve of an arch. */
 const ARCH_STEPS = 8;
@@ -82,7 +95,12 @@ function bayPlaces(unit: number): readonly BayPlace[] {
   const places: BayPlace[] = [];
   let at = (-total * width) / 2;
   for (const bay of order) {
-    places.push({ from: at, to: at + bay.pipes * width, spring: bay.spring * unit });
+    places.push({
+      from: at,
+      to: at + bay.pipes * width,
+      spring: bay.spring * unit,
+      stagger: bay.stagger,
+    });
     at += bay.pipes * width;
   }
   return places;
@@ -115,7 +133,8 @@ export function organPipes(unit: number): OrganPipes {
     const count = Math.round((bay.to - bay.from) / width);
     for (let k = 0; k < count; k++) {
       const x = bay.from + (k + 0.5) * width;
-      pipes.push({ x, height: archHeight(bay, x) * 0.96 });
+      const short = STAGGER_STEPS[k % STAGGER_STEPS.length] ?? 0;
+      pipes.push({ x, height: archHeight(bay, x) * 0.96 * (1 - bay.stagger * short) });
     }
   }
   return { width, pipes };
