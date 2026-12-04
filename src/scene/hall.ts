@@ -218,7 +218,7 @@ export const HALL_MATERIAL = {
  */
 export const HALL_FINISH = {
   /** The factor of the floor gloss of the hall. The other venues take 1 or 0. */
-  floorGloss: 2.8,
+  floorGloss: 2,
   /** The factor of the strength and of the reach of the contact shade of the hall. */
   contactShade: 1.35,
 } as const;
