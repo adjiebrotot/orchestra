@@ -1,6 +1,35 @@
 import { describe, expect, it } from 'vitest';
 
-import { insideBeam } from './beam.ts';
+import { LAMP_RIG, insideBeam, lampBeam, lampFootXs, lampFootprint, lampPlace } from './beam.ts';
+
+describe('lampBeam (design 4.5)', () => {
+  const S = 10;
+
+  it('puts the lamps in a row above the front of the stage, on the line to the key light', () => {
+    for (let i = 0; i < LAMP_RIG.count; i++) {
+      const [x, y, z] = lampPlace(S, i);
+      expect(y).toBeCloseTo(LAMP_RIG.height * S, 9);
+      // The lamp is toward the key light from its foot: to the left and to the audience.
+      expect(x).toBeLessThan(lampFootXs(S)[i] ?? 0);
+      expect(z).toBeGreaterThan(LAMP_RIG.footZ * S);
+    }
+  });
+
+  it('aims each lamp at its foot on the stage top', () => {
+    const foot = [1.5, -0.5] as const;
+    const { apex, axis, length } = lampBeam(S, 1, foot);
+    expect(Math.hypot(...axis)).toBeCloseTo(1, 9);
+    expect(apex[0] + axis[0] * length).toBeCloseTo(foot[0], 9);
+    expect(apex[1] + axis[1] * length).toBeCloseTo(0, 9);
+    expect(apex[2] + axis[2] * length).toBeCloseTo(foot[1], 9);
+  });
+
+  it('gives each beam a pool that follows the slant of the beam', () => {
+    const { along, across, direction } = lampFootprint(S);
+    expect(along).toBeGreaterThan(across);
+    expect(Math.hypot(...direction)).toBeCloseTo(1, 9);
+  });
+});
 
 describe('insideBeam (design 4.5)', () => {
   it('holds the points of the cone from the light circle of 0.75 S to the light at 1.2 S', () => {

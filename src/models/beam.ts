@@ -48,17 +48,16 @@ export function keyLightPlace(stageSide: number): Vec3 {
 
 /**
  * The place of the rim lights (design 4.5), seen from the stage center on the stage top: far
- * behind the orchestra, and high, as the back lights on a truss of a concert film. Each rim light
- * has a visible beam, which leans from its foot on the stage toward the light. A rim light stands
- * at the x of its beam, so the beam stands upright in the frontal default view, as the fan of
- * `orchestra-latest.png`.
+ * behind the orchestra, and high, as the back lights on a truss of a concert film. They light the
+ * heads and the shoulders of the players from behind. They have no visible beam, because the
+ * beams come from the lamps of the bridge ({@link LAMP_RIG}).
  */
 export const RIM_PLACE = {
   /** The distance from the stage center, in stage sides. */
   distance: 2.45,
   /** The angle above the stage top, in radians. */
   elevation: 66 * MathUtils.DEG2RAD,
-  /** The number of rim lights, each with its beam. 0 gives no rim light and no beam. */
+  /** The number of rim lights. 0 gives no rim light. */
   count: 1,
   /** The distance between two neighbor rim lights, in stage sides. */
   spread: 0.3,
@@ -94,23 +93,157 @@ export function rimLightPlace(stageSide: number, x = 0): Vec3 {
 }
 
 /**
+ * The overhead lamps and their beams (design 4.5): a row of spotlights on a lighting bridge above
+ * and in front of the stage, as the front lights of a concert hall. Each lamp aims along the key
+ * light ({@link KEY_PLACE}), so each beam, each lit pool on the floor, and each shadow follow the
+ * same direction. A beam is the cone of the lamp: it starts at the lens, widens along its axis, and
+ * ends in a pool on the stage top.
+ */
+export const LAMP_RIG = {
+  /** The number of lamps, each with a beam. 0 gives no lamp and no beam. */
+  count: 3,
+  /** The distance between two neighbor feet of the beams across the stage, in stage sides. */
+  spread: 0.3,
+  /** The z of the feet of the beams on the stage top, in stage sides, toward the audience. */
+  footZ: 0.15,
+  /** The height of the lamps above the stage top, in stage sides. */
+  height: 0.52,
+  /**
+   * The half angle of the cone of a beam, in radians. The field angle of a spotlight is the angle
+   * where its light falls to 10% of the middle, and the usual series has 19°, 26°, and 36°
+   * (`docs/reference/hall-reference.md`). The value is a field angle of 32°, between the two wide
+   * lamps of the series.
+   */
+  halfAngle: 16 * MathUtils.DEG2RAD,
+  /** The radius of the lens of a lamp, in meters. */
+  lens: 0.12,
+} as const;
+
+/**
+ * Gives the unit direction from the stage to the key light ({@link KEY_PLACE}): the direction of
+ * the light of the key light and of each lamp ({@link LAMP_RIG}) to its place of the stage top.
+ *
+ * @returns The direction, in the stage axes.
+ */
+export function keyDirection(): Vec3 {
+  const { azimuth, elevation } = KEY_PLACE;
+  const flat = Math.cos(elevation);
+  return [flat * Math.sin(azimuth), Math.sin(elevation), flat * Math.cos(azimuth)];
+}
+
+/**
+ * Gives the x of the foot of each beam of a stage, from the left: the feet stand in a row across
+ * the stage, centered on the stage axis ({@link LAMP_RIG}).
+ *
+ * @param stageSide The stage side `S`, in meters.
+ * @param scale The factor of the spread, from 0 to 1: a solo gathers the beams on the soloist (2.4).
+ * @returns The x of each foot, in meters.
+ */
+export function lampFootXs(stageSide: number, scale = 1): number[] {
+  const { count, spread } = LAMP_RIG;
+  return Array.from(
+    { length: count },
+    (_, i) => (i - (count - 1) / 2) * spread * stageSide * scale,
+  );
+}
+
+/**
+ * Gives the place of a lamp ({@link LAMP_RIG}): above its default foot, on the line to the key
+ * light, at the height of the bridge. The lamps stay at these places. A solo turns them.
+ *
+ * @param stageSide The stage side `S`, in meters.
+ * @param index The index of the lamp, from the left.
+ * @returns The position, in the stage axes.
+ */
+export function lampPlace(stageSide: number, index: number): Vec3 {
+  const [dx, dy, dz] = keyDirection();
+  const reach = (LAMP_RIG.height * stageSide) / dy;
+  const footX = lampFootXs(stageSide)[index] ?? 0;
+  return [footX + dx * reach, LAMP_RIG.height * stageSide, LAMP_RIG.footZ * stageSide + dz * reach];
+}
+
+/** The cone of one beam: the lamp, the axis, and the length to the foot. */
+export interface LampBeam {
+  /** The place of the lamp, which is the tip of the cone. */
+  readonly apex: Vec3;
+  /** The unit axis of the cone, from the lamp to the foot. */
+  readonly axis: Vec3;
+  /** The distance from the lamp to the foot on the stage top, in meters. */
+  readonly length: number;
+}
+
+/**
+ * Gives the cone of a beam for a foot on the stage top.
+ *
+ * @param stageSide The stage side `S`, in meters.
+ * @param index The index of the lamp, from the left.
+ * @param foot The foot of the beam on the stage top, as (x, z), in meters. Without it, the
+ *   default foot ({@link LAMP_RIG}).
+ * @returns The cone.
+ */
+export function lampBeam(
+  stageSide: number,
+  index: number,
+  foot?: readonly [number, number],
+): LampBeam {
+  const apex = lampPlace(stageSide, index);
+  const [fx, fz] = foot ?? [lampFootXs(stageSide)[index] ?? 0, LAMP_RIG.footZ * stageSide];
+  const to: Vec3 = [fx - apex[0], -apex[1], fz - apex[2]];
+  const length = Math.hypot(...to);
+  return { apex, axis: [to[0] / length, to[1] / length, to[2] / length], length };
+}
+
+/** The pool that a beam makes on the stage top: an ellipse that the slant of the beam stretches. */
+export interface LampFootprint {
+  /** The radius along the horizontal direction of the beam, in meters. */
+  readonly along: number;
+  /** The radius across the beam, in meters. */
+  readonly across: number;
+  /** The unit direction of the beam on the stage top, from the lamp to the foot, as (x, z). */
+  readonly direction: readonly [x: number, z: number];
+  /** The shift of the beam toward the lamp for each meter of height, in meters. */
+  readonly lean: number;
+}
+
+/**
+ * Gives the pool of a beam on the stage top ({@link LAMP_RIG}): the cone of the lamp cut by the
+ * stage top. All beams have the same pool. The beam at a height `y` has its middle `lean × y`
+ * toward the lamp, so a shader finds the part of a player that the beam lights.
+ *
+ * @param stageSide The stage side `S`, in meters.
+ * @returns The pool.
+ */
+export function lampFootprint(stageSide: number): LampFootprint {
+  const [dx, dy, dz] = keyDirection();
+  const reach = (LAMP_RIG.height * stageSide) / dy;
+  const across = LAMP_RIG.lens + reach * Math.tan(LAMP_RIG.halfAngle);
+  const flat = Math.hypot(dx, dz);
+  return {
+    along: across / dy,
+    across,
+    direction: [-dx / flat, -dz / flat],
+    lean: flat / dy,
+  };
+}
+
+/**
  * The height of the cone that the shot planner keeps clear of cameras, in stage sides (design
- * 5.6). The cone stands upright on the stage center and holds the haze of the visible beam near
- * the stage, also when the beam leans to the key light.
+ * 5.6). The cone stands upright on the stage center. It holds the cones of the lamps
+ * ({@link LAMP_RIG}) over the stage, and it keeps the plans of the shots as they were with one
+ * wide beam.
  */
 export const BEAM_HEIGHT_IN_SIDES = 1.2;
 
 /** The radius of the cone of the shot planner on the stage, in stage sides (design 4.5). */
 export const BEAM_RADIUS_IN_SIDES = 0.75;
 
-/** The radius of the visible beam at the light, in stage sides. */
+/** The radius of the cone of the shot planner at its top, in stage sides. */
 export const BEAM_TOP_RADIUS_IN_SIDES = 0.02;
 
 /**
- * Tells if a point is inside the cone of the visible beam that the shot planner keeps clear
- * (design 4.5, 5.6): an upright cone from the light circle on the stage top around the stage
- * center up to {@link BEAM_HEIGHT_IN_SIDES}. The beam draws only its outer faces, so a camera
- * inside the haze sees the beam in another way than a camera outside.
+ * Tells if a point is inside the cone that the shot planner keeps clear (design 5.6): an upright
+ * cone from the circle on the stage top around the stage center up to
+ * {@link BEAM_HEIGHT_IN_SIDES}. A camera stays on one side of it for a full shot.
  *
  * @param stageSide The stage side `S`, in meters.
  * @param point The point, in the stage axes.
