@@ -1566,6 +1566,11 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   peak of the acceleration of the baton. A sine arc turned the vertical speed of the tip in one
   frame at each beat, by up to 14 m/s in a Presto, and a staccato stroke stood still at the top
   for 60% of each beat and then moved in about 5 frames, so the baton ticked as a machine.
+- **Loop.** A stroke with little move to the side, such as each stroke of a beat in one, makes a
+  narrow loop (`CONDUCTOR_MOTION.loop`, `loopOf()`): the tip rebounds up and out, crosses the top
+  inward, and falls into the ictus. Reason: a conductor beats a triple groove in one as a circle
+  ([conductor technique](../reference/conductor-technique.md) 7b), and the points of a beat in
+  one are all at (0, 0), so the tip moved on one vertical line.
 - **Beat height.** At beat 1 the right wrist is in front of the chest, below the shoulder joint,
   with a bent elbow (`CONDUCTOR_HOLD.beatPoint`, `batonPivot`). The arcs and the loud
   passages move the wrist up to about the shoulder joint in the median, and the largest loud

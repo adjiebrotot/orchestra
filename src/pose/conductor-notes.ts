@@ -78,7 +78,17 @@ export const CONDUCTOR_MOTION = {
    */
   clickSec: 0.04,
   maxClick: 0.12,
+  /**
+   * The width of the loop of a stroke with no move to the side, such as a beat in one, as a part
+   * of the height of its rebound. The tip rebounds up and out, crosses the top inward, and falls
+   * into the ictus: the circular beat of a beat in one (`conductor-technique.md`, section 7b). A
+   * stroke that moves to the side by its rebound height or more has no loop.
+   */
+  loop: 0.4,
 } as const;
+
+/** The peak of `x^2 (1 - x)^4`, at x = 1/3, which {@link loopOf} divides by. */
+const LOOP_PEAK = (1 / 9) * (16 / 81);
 
 /** The baton data that the pose looks up at each frame. */
 export interface BatonTrack {
@@ -250,10 +260,24 @@ function fallOf(x: number, sharp: number): number {
 }
 
 /**
+ * Gives the side move of the loop of a stroke (design 5.4): 0 at both ends with a speed of 0, and
+ * 1 at a third of the stroke, before the top. So the tip goes out in the rebound and comes back
+ * in over the top and in the fall, and the path is a narrow loop.
+ *
+ * @param x The part of the time of the stroke after the click, from 0 to 1.
+ * @returns The part of the width of the loop, from 0 to 1.
+ */
+function loopOf(x: number): number {
+  const t = clamp01(x);
+  return (t * t * (1 - t) ** 4) / LOOP_PEAK;
+}
+
+/**
  * Writes the point of the baton on its stroke from one ictus to the next (design 5.4). The tip
  * stops for a short time at the ictus, rebounds up to the top, floats there, and falls into the
  * next ictus faster and faster. Its speed is 0 at each ictus and at the top, so the velocity has
- * no step between two strokes. The move to the side follows a smoothstep over the stroke.
+ * no step between two strokes. The move to the side follows a smoothstep over the stroke, and a
+ * stroke with little move to the side adds a loop out to the right ({@link loopOf}).
  *
  * @param out The state to write.
  * @param from The start point: the ictus that the stroke leaves.
@@ -290,8 +314,10 @@ function onStroke(
     rise = reboundOf((u - click) / (top - click), sharp);
     y = from[1] + (high - from[1]) * rise;
   }
-  const along = smoothstep((u - click) / (1 - click));
-  out.x = from[0] + (to[0] - from[0]) * along;
+  const after = (u - click) / (1 - click);
+  const side = to[0] - from[0];
+  const loop = arc > 0 ? m.loop * Math.max(0, arc - Math.abs(side)) : 0;
+  out.x = from[0] + side * smoothstep(after) + loop * loopOf(after);
   out.y = y;
   out.rise = rise;
 }

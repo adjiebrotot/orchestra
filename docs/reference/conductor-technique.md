@@ -264,7 +264,9 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   after it, as the acceleration toward the bottom and the deceleration after it of section 7b
   (`onStroke()` of `conductor-notes.ts`). The tip stops at the ictus and at the top of the
   rebound, so the peak of the acceleration marks the beat, and the velocity has no step from one
-  stroke to the next (derived from section 7b).
+  stroke to the next (derived from section 7b). A stroke with little move to the side, such as a
+  beat in one, makes a narrow loop: up and out in the rebound, in over the top, and down into the
+  ictus (`CONDUCTOR_MOTION.loop`), as the circular beat in one of section 7b.
 - **Legato and staccato (section 4).** Each stroke reads the mean length of its notes against the
   beat. A legato stroke rebounds and falls evenly and comes to rest softly at the ictus, with no
   click, as the smoother legato gesture of section 7b. A staccato or accented stroke stops at the
