@@ -2147,8 +2147,8 @@ stay intact.
     and a pool of warm light at each lamp, window, stall, and at the tree and the
     stage, with a squared falloff, so that the tails of the lights do not add up to a gray light.
     One wide pool around the stage (`POOLS.square`) is the glow of all the lights of the square
-    on its snow. It reaches 1.8 town units, so the cobbles and the walls around the square are
-    warm, as in `town-target.webp`.
+    on its snow. It reaches past the cobbles to the walls around the square, so they are warm,
+    as in `town-target.webp`.
     The moon lights each face that points to it (`MOON` of `scene/christmas-town-mesh.ts`), so
     each roof, wall, and hill has a light side and a blue side in shade. The light of the sky is
     dim beside the moon, so that the side in shade is a deep night blue. With a stronger sky
