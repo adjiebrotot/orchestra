@@ -401,9 +401,11 @@ export function addOrder(list: TriangleList, room: HallRoom, palette: HallPalett
     for (let k = 0; k * wall.bay < wall.length + 1e-6; k++) {
       const s = Math.min(wall.length - margin, Math.max(margin, k * wall.bay));
       addOrderPilaster(list, wall.frame, s, span, unit, palette);
-      // The lower order: a pilaster from the stage to the belt, on the same axis.
+      // The lower order: a pilaster of the wood of the slats from the stage to the belt, on the
+      // same axis, so that the shell around the stage stays warm wood.
       const [x, , z] = framePoint(wall.frame, s, 0, 0);
-      addPilaster(list, { at: [x, z], inward: wall.frame.inward }, unit, [0, beltFoot], palette);
+      const spot = { at: [x, z], inward: wall.frame.inward } as const;
+      addPilaster(list, spot, unit, [0, beltFoot], palette, palette.caseWood);
     }
   }
 }

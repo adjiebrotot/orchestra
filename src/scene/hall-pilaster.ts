@@ -83,6 +83,8 @@ export function addWallBox(
  * @param unit The hall unit.
  * @param span The height of the foot and the height of the top of the capital.
  * @param palette The colors.
+ * @param body The color of the base, the shaft, and the slab: the ivory plaster, or the wood of a
+ *   slat wall.
  */
 export function addPilaster(
   list: TriangleList,
@@ -90,6 +92,7 @@ export function addPilaster(
   unit: number,
   span: readonly [floor: number, top: number],
   palette: HallPalette,
+  body: Rgb = palette.plaster,
 ): void {
   const [floor, top] = span;
   const half = (PILASTER.width * unit) / 2;
@@ -107,11 +110,11 @@ export function addPilaster(
   ): void => {
     addWallBox(list, spot, [half * reach, depth * out], heights, look);
   };
-  part(1.4, 1.4, [floor, baseTop], [palette.plaster, block, true]);
-  part(1, 1, [baseTop, capitalBottom], [palette.plaster, shaft, true]);
+  part(1.4, 1.4, [floor, baseTop], [body, block, true]);
+  part(1, 1, [baseTop, capitalBottom], [body, shaft, true]);
   part(1.15, 1.15, [capitalBottom, capitalBottom + ring], [palette.gold, block, false]);
   part(1.5, 1.3, [capitalBottom + ring, top - ring], [palette.gold, block, false]);
-  part(1.7, 1.5, [top - ring, top], [palette.plaster, block, false]);
+  part(1.7, 1.5, [top - ring, top], [body, block, false]);
 }
 
 /**

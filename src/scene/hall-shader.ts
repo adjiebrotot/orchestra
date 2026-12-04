@@ -889,9 +889,10 @@ void main() {
     float frame = min(e - stile, min(a - lo, hi - a) - rail);
     float slat = dot(p.xz, vec2(-n.z, n.x)) / (0.018 * uUnit);
     float tone = 1.0 + uWoodTone.x * (2.0 * hash2(vec2(floor(slat), 5.1)) - 1.0);
-    float hue = uWoodTone.y * (2.0 * hash2(vec2(floor(slat), 9.3)) - 1.0);
+    // The hue of a slat moves only toward red, so that no slat turns olive or gray in the dark.
+    float hue = uWoodTone.y * hash2(vec2(floor(slat), 9.3));
     float groove = smoothstep(0.0, 0.16, fract(slat)) * smoothstep(1.0, 0.84, fract(slat));
-    albedo = vColor * tone * vec3(1.0 + hue, 1.0, 1.0 - hue) * (0.3 + 0.7 * groove);
+    albedo = vColor * tone * vec3(1.0 + hue, 1.0 - 0.4 * hue, 1.0 - hue) * (0.3 + 0.7 * groove);
     relief = 0.55;
     if (frame < 0.0) {
       // The rail or the stile: darker wood, lit at its top edge.

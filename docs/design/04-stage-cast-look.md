@@ -1272,7 +1272,8 @@ when no light value can match the lit pixels of the reference.
   `models/props.ts` (stage, risers, podium), and `HALL_COLORS` of `scene/hall.ts`. The hall is a
   room of warm cream plaster, deep red brown wood, gold, and red cloth under an amber light
   (`HALL_LIGHT`). The wood of the walls, the organ case, and the skirt of the stage is a deep red
-  brown, as in `hall-target.webp`. The boards of the stage get a red tint in the hall only
+  brown with no green and no gray in it, as in `hall-target.webp`. The ivory has a little pink in
+  it, so that it does not read as khaki in a dim light. The boards of the stage get a red tint in the hall only
   (`HALL_WOOD.stageTint`). The room above the stage is darker than the stage. The stage is an amber wood with a tone for each
   plank and dark seams, and a baked light (`SIDE_GLOW`) keeps its sides from black. The chairs are a
   honey wood. The music stands are black with a warm gray desk, because black desks were the largest
@@ -1772,7 +1773,8 @@ hall wins over the round hall that `scene.png` shows (design 1).
   toward the audience, from the edge of the organ case to the side wall, like a shell around the
   stage (`SPLAY` of `scene/hall-splay.ts`, `addSplay()`), as in `hall-target.webp`. The wall is one
   quad from the floor to the ceiling, with the kind `slat`. The shader draws a dark groove and a
-  tone and a small change of the hue for each slat (`HALL_WOOD.slatTone`, `HALL_WOOD.slatHue`), and
+  tone and a small change of the hue toward red for each slat (`HALL_WOOD.slatTone`,
+  `HALL_WOOD.slatHue`), so that no slat turns olive or gray in the dark, and
   a warm light from a hidden lamp along the foot of the wall that fades with the height
   (`HALL_WOOD.slatGlow`, `HALL_WOOD.slatReach`). A warm wash lights the wood along the whole
   wall: the light of the lit floor grazes up it, the light of the ceiling falls down it, and a
@@ -1785,8 +1787,9 @@ hall wins over the round hall that `scene.png` shows (design 1).
   slats fill the bays as fine joinery: a dado of raised panels, then two framed fields of slats
   under the belt of the order and two over it, each framed by a darker rail and stile with a
   gilded bead. A pilaster of the lower order (`addPilaster()`) stands under the belt on the axis
-  of each pilaster of the order, and the attic and the cornice of the ceiling continue along the
-  wall.
+  of each pilaster of the order. It is of the wood of the slats with a gilded capital, so that the
+  shell around the stage stays warm wood. The attic and the cornice of the ceiling continue along
+  the wall.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of `scene/hall-ceiling.ts`).
   The shader draws coffers of cream plaster with ribs, a gilded line along each rib, a gilded fillet
   around each recess, and a gilded rosette with a boss in the middle of each coffer. The gilding

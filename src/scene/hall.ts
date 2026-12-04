@@ -144,14 +144,14 @@ export const HALL = {
 /** The colors of the hall, as sRGB (design 4.5, scene colors). */
 export const HALL_COLORS = {
   /** The deep red brown wood of the wainscot at the foot of the walls, and of the skirt of the stage. */
-  wood: '#4a2514',
+  wood: '#4a1d10',
   /** The warm ivory plaster of the pilasters, the entablature, the attic, and the ceiling. */
-  plaster: '#e6c995',
+  plaster: '#e9c69c',
   /** The red brown wood of the panelled wall behind the stage and of the fields of the walls. */
-  shell: '#6b3a1c',
+  shell: '#6c2c15',
   /** The deep red brown wood of the organ case and of the slat walls at the stage end. */
   caseWood: '#7a3418',
-  /** The gilded edge of a rail, the frames of the panels, and the pipes. */
+  /** The gilded edges, beads, frames, and carving. */
   gold: '#d9a441',
   /** The cloth of the seats. */
   fabric: '#7d1b26',
