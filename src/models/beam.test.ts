@@ -25,7 +25,7 @@ describe('lampBeam (design 4.5)', () => {
   });
 
   it('gives each beam a pool that follows the slant of the beam', () => {
-    const { along, across, direction } = lampFootprint(S);
+    const { along, across, direction } = lampFootprint(S, 0);
     expect(along).toBeGreaterThan(across);
     expect(Math.hypot(...direction)).toBeCloseTo(1, 9);
   });

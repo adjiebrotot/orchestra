@@ -207,22 +207,29 @@ export interface LampFootprint {
 
 /**
  * Gives the pool of a beam on the stage top ({@link LAMP_RIG}): the cone of the lamp cut by the
- * stage top. All beams have the same pool. The beam at a height `y` has its middle `lean × y`
- * toward the lamp, so a shader finds the part of a player that the beam lights.
+ * stage top. The beam at a height `y` has its middle `lean × y` toward the lamp, so a shader finds
+ * the part of a player that the beam lights.
  *
  * @param stageSide The stage side `S`, in meters.
+ * @param index The index of the lamp, from the left.
+ * @param foot The foot of the beam on the stage top, as (x, z), in meters. Without it, the
+ *   default foot ({@link LAMP_RIG}).
  * @returns The pool.
  */
-export function lampFootprint(stageSide: number): LampFootprint {
-  const [dx, dy, dz] = keyDirection();
-  const reach = (LAMP_RIG.height * stageSide) / dy;
-  const across = LAMP_RIG.lens + reach * Math.tan(LAMP_RIG.halfAngle);
-  const flat = Math.hypot(dx, dz);
+export function lampFootprint(
+  stageSide: number,
+  index: number,
+  foot?: readonly [number, number],
+): LampFootprint {
+  const { axis, length } = lampBeam(stageSide, index, foot);
+  const down = -axis[1];
+  const flat = Math.hypot(axis[0], axis[2]);
+  const across = LAMP_RIG.lens + length * Math.tan(LAMP_RIG.halfAngle);
   return {
-    along: across / dy,
+    along: across / down,
     across,
-    direction: [-dx / flat, -dz / flat],
-    lean: flat / dy,
+    direction: flat > 0 ? [axis[0] / flat, axis[2] / flat] : [0, -1],
+    lean: flat / down,
   };
 }
 

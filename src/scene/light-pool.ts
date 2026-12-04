@@ -1,4 +1,4 @@
-import { ShaderChunk, Vector2, Vector4 } from 'three';
+import { ShaderChunk, Vector2, Vector3, Vector4 } from 'three';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 
 import { LAMP_RIG, lampFootXs, lampFootprint } from '../models/beam.ts';
@@ -125,15 +125,18 @@ export interface PoolUniforms {
   readonly uLightPoolLevels: { value: Vector2 };
   /** The inverse radius of the pool on the players and the props behind its center. */
   readonly uLightPoolBack: { value: number };
-  /** The foot (x, z) of each beam on the stage top, in meters. */
-  readonly uLampFeet: { value: Vector2[] };
   /**
-   * The shape of the pool of a beam: its direction on the stage top (x, z), and the inverse radii
-   * along it and across it.
+   * The foot (x, z) of each beam on the stage top, in meters, and the lean of the beam for each
+   * meter of height.
    */
-  readonly uLampFootprint: { value: Vector4 };
-  /** The extra light of the key light in the middle of a pool, and the lean of a beam for each meter of height. */
-  readonly uLampLevel: { value: Vector2 };
+  readonly uLampFeet: { value: Vector3[] };
+  /**
+   * The shape of the pool of each beam: its direction on the stage top (x, z), and the inverse
+   * radii along it and across it.
+   */
+  readonly uLampFootprint: { value: Vector4[] };
+  /** The extra light of the key light in the middle of a pool, as a part of its light. */
+  readonly uLampLevel: { value: number };
 }
 
 /**
@@ -148,9 +151,9 @@ export function createPoolUniforms(): PoolUniforms {
     uLightPoolSpot: { value: new Vector4(0, 0, 0, 0) },
     uLightPoolLevels: { value: new Vector2(1, 0) },
     uLightPoolBack: { value: 0 },
-    uLampFeet: { value: Array.from({ length: LAMP_COUNT }, () => new Vector2()) },
-    uLampFootprint: { value: new Vector4(0, 1, 1, 1) },
-    uLampLevel: { value: new Vector2(0, 0) },
+    uLampFeet: { value: Array.from({ length: LAMP_COUNT }, () => new Vector3()) },
+    uLampFootprint: { value: Array.from({ length: LAMP_COUNT }, () => new Vector4(0, 1, 1, 1)) },
+    uLampLevel: { value: 0 },
   };
 }
 
@@ -200,13 +203,13 @@ export function setLampPools(
   stageSide: number,
   level: number,
 ): void {
-  const { along, across, direction, lean } = lampFootprint(stageSide);
   for (const [i, spot] of uniforms.uLampFeet.value.entries()) {
-    const [x, z] = feet[i] ?? feet[0] ?? [0, 0];
-    spot.set(x, z);
+    const foot = feet[i] ?? feet[0] ?? [0, 0];
+    const { along, across, direction, lean } = lampFootprint(stageSide, i, foot);
+    spot.set(foot[0], foot[1], lean);
+    uniforms.uLampFootprint.value[i]?.set(direction[0], direction[1], 1 / along, 1 / across);
   }
-  uniforms.uLampFootprint.value.set(direction[0], direction[1], 1 / along, 1 / across);
-  uniforms.uLampLevel.value.set(feet.length > 0 ? level : 0, lean);
+  uniforms.uLampLevel.value = feet.length > 0 ? level : 0;
 }
 
 /**
@@ -253,11 +256,12 @@ float lightPool = uLightPoolLevels.x + ( 1.0 - uLightPoolLevels.x ) * exp( -dot(
 float lightPoolHot = 1.0 + uLightPoolLevels.y * exp( -dot( lightPoolS, lightPoolS ) );
 float lampPool = 0.0;
 for ( int i = 0; i < LAMP_COUNT; i ++ ) {
-  vec2 lampStep = lightPoolWorld.xz - uLampFeet[ i ] + uLampFootprint.xy * ( uLampLevel.y * lightPoolWorld.y );
-  vec2 lampD = vec2( dot( lampStep, uLampFootprint.xy ) * uLampFootprint.z, dot( lampStep, vec2( - uLampFootprint.y, uLampFootprint.x ) ) * uLampFootprint.w );
+  vec4 lampShape = uLampFootprint[ i ];
+  vec2 lampStep = lightPoolWorld.xz - uLampFeet[ i ].xy + lampShape.xy * ( uLampFeet[ i ].z * lightPoolWorld.y );
+  vec2 lampD = vec2( dot( lampStep, lampShape.xy ) * lampShape.z, dot( lampStep, vec2( - lampShape.y, lampShape.x ) ) * lampShape.w );
   lampPool += 1.0 - smoothstep( LAMP_CORE, 1.0, length( lampD ) );
 }
-lightPoolHot += uLampLevel.x * lampPool;
+lightPoolHot += uLampLevel * lampPool;
 `;
 
 /**
@@ -376,7 +380,7 @@ export function addLightPool(
     .replace(
       '#include <common>',
       '#include <common>\nuniform vec4 uLightPool;\nuniform vec4 uLightPoolSpot;\nuniform vec2 uLightPoolLevels;\nuniform float uLightPoolBack;' +
-        `\nuniform vec2 uLampFeet[ ${LAMP_COUNT} ];\nuniform vec4 uLampFootprint;\nuniform vec2 uLampLevel;`,
+        `\nuniform vec3 uLampFeet[ ${LAMP_COUNT} ];\nuniform vec4 uLampFootprint[ ${LAMP_COUNT} ];\nuniform float uLampLevel;`,
     )
     .replace('#include <lights_fragment_begin>', pool + spots);
 }
