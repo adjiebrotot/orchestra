@@ -3,6 +3,7 @@ import { MathUtils } from 'three';
 import { rowLamps } from '../models/beam.ts';
 import type { LampSet } from '../models/beam.ts';
 import type { Rgb } from '../models/mesh.ts';
+import type { ShotRoom } from '../shots/room.ts';
 import type { VenueView } from '../shots/view.ts';
 import { BEAM_LOOK } from './beam.ts';
 import type { BeamPalette } from './beam.ts';
@@ -14,6 +15,7 @@ import type { StageLightPalette } from './lights.ts';
 import { LAMP_POOL } from './light-pool.ts';
 import { CLEAR_COLOR, POST_LOOK, ROOM_HAZE } from './post.ts';
 import { HALL_FINISH, HALL_WOOD, hallRoom } from './hall.ts';
+import { hallCameraRoom } from './hall-interior.ts';
 import { slotLamps } from './hall-slots.ts';
 import { STAGE_BAKE } from './stage-bake.ts';
 
@@ -404,6 +406,18 @@ const VENUES = {
  */
 export function lampsOf(scene: SceneId, stageSide: number): LampSet {
   return scene === 'hall' ? slotLamps(hallRoom(stageSide), stageSide) : rowLamps(stageSide);
+}
+
+/**
+ * Gives the free space of the film camera of a venue (design 5.6). The concert hall has walls, so
+ * the shots of Cinematic mode stand inside it. The town and the island have no walls.
+ *
+ * @param scene The venue.
+ * @param stageSide The stage side `S`, in meters.
+ * @returns The free space, or `null` for a venue with no walls.
+ */
+export function cameraRoomOf(scene: SceneId, stageSide: number): ShotRoom | null {
+  return scene === 'hall' ? hallCameraRoom(stageSide) : null;
 }
 
 /**
