@@ -133,13 +133,14 @@ makes from the facts of its sources.
   stage and the players stay the warmest part of each frame.
 - The organ has many thin pipes of different lengths, and each pipe has a conical foot and a mouth
   with two lips (section 3, "The organ").
-- The organ stands in a case of dark red wood with gilded pipes, high above the stage, as the
+- The organ stands in a case of dark red wood with pipes of polished tin, high above the stage, as the
   crown of the room (section 2, section 3, "The organ"). The case has towers that stand out of it
   and flats between them, symmetric about the stage axis. The tops of the pipes of a tower rise to
   a peak, and the tops of the pipes of a flat fall to a valley. Gilded carving fills the space over
   the pipes, a cornice tops each section, and a gilded crest crowns the middle tower (derived from
-  `hall-target.webp`). A warm wash from above makes the upper part of the pipes glow gold, and
-  the feet stay darker.
+  `hall-target.webp`). The pipes are polished metal of a light warm silver (section 3, "The
+  organ"): each pipe has a bright vertical band and darker edges, and a warm wash from above tints
+  the upper part of the pipes a soft gold. The feet stay darker.
 - On each side of the organ, a tall wall of vertical wood slats angles toward the audience like a
   shell around the stage, with a warm light from below and from above, as in
   `hall-target.webp` (section 2). The slats fill framed fields between the pilasters of two orders,

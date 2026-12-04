@@ -365,6 +365,8 @@ void main() {
   float metal = 0.0;
   vec3 sn = n;
   float velvet = 0.0;
+  // The color of the shine of the metal: gold, or the light silver of the tin of a pipe.
+  vec3 shineColor = uGold;
   if (length(vColor - uGold) < 0.02) {
     metal = 1.0;
   }
@@ -668,25 +670,32 @@ void main() {
     velvet = 1.0;
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.pipe}) {
-    // An organ pipe of burnished metal: a conical foot, and a round body over it. The local height
-    // is the height above the foot of the pipe, in hall units, so that each mouth stands at the
-    // same height over its foot. The mouth is a dark slot with a bright lower lip, under a flat
-    // upper lip in the shape of a leaf, which takes no round shade.
+    // An organ pipe of polished tin: a conical foot, and a round body over it. A polished cylinder
+    // mirrors the room, so its color comes from the reflection more than from the light: a dark
+    // base, darker edges where it mirrors the dark sides of the room, a bright vertical band where
+    // it mirrors the lit stage, and a soft second band. The warm wash from above tints the bands
+    // gold. The local height is the height above the foot of the pipe, in hall units, so that each
+    // mouth stands at the same height over its foot. The mouth is a dark slot with a bright lower
+    // lip, under a flat upper lip in the shape of a leaf, which mirrors the room as a flat face.
     float c = 0.5 + 0.5 * vAcross;
     float round = sin(c * 3.14159);
     float w = abs(vAcross);
     float lip = vLocal - uPipe.x;
     float mouth = step(0.0, lip) * step(lip, uPipe.y * (1.0 - 0.6 * w / 0.5)) * step(w, 0.5);
     float leaf = step(0.0, lip) * step(lip, 2.6 * uPipe.y * (1.0 - w / 0.62));
-    float shade = mix(0.35 + 0.75 * round, 0.95, leaf);
-    albedo = vColor * shade * (lip < 0.0 ? 0.7 + 0.3 * vLocal / uPipe.x : 1.0);
+    float band = exp(-pow((c - 0.36) / 0.06, 2.0)) + 0.35 * exp(-pow((c - 0.72) / 0.1, 2.0));
+    float edge = smoothstep(0.0, 0.22, min(c, 1.0 - c));
+    float mirror = mix((0.42 + 0.38 * round) * edge + 1.1 * band, 0.7, leaf);
+    albedo = vColor * mirror * (lip < 0.0 ? 0.6 + 0.4 * vLocal / uPipe.x : 1.0);
     albedo *= 1.0 - 0.85 * mouth;
     albedo += vColor * 0.4 * aa(abs(lip) - 0.0012) * step(w, 0.55);
     metal = 1.0;
+    shineColor = vColor;
     sn = normalize(n * (0.3 + 0.7 * round) + vec3(-n.z, 0.0, n.x) * (2.0 * c - 1.0) * (1.0 - leaf));
-    // The warm wash from above: the upper part of each pipe glows, and the feet and the dark
-    // slot of the mouth stay darker.
-    glowAdd = uOrganWash * (0.25 + 0.75 * smoothstep(0.08, 0.45, vLocal)) * (0.3 + 0.7 * round);
+    // The warm wash from above, as a soft gold tint in the bands of the mirror: the upper part of
+    // each pipe glows, and the feet, the dark edges, and the slot of the mouth stay darker.
+    vec3 tint = mix(vec3(dot(uOrganWash, vec3(0.3, 0.5, 0.2))), uOrganWash, 0.55);
+    glowAdd = tint * (0.25 + 0.75 * smoothstep(0.08, 0.45, vLocal)) * (0.22 + 0.6 * band) * edge;
     glowAdd *= 1.0 - 0.85 * mouth;
   } else if (kind == ${HALL_KIND.tracery}) {
     // A pipe shade: gilded carving over the tops of the pipes, pierced to the dark of the case. The
@@ -952,7 +961,7 @@ void main() {
     vec3 toStage = normalize(vec3(-p.x, 0.5 * uUnit - p.y, -p.z));
     float lobe = max(dot(mirror, toStage), 0.0);
     float sheen = 0.3 * pow(lobe, 4.0) + 1.6 * pow(lobe, 40.0);
-    vec3 shine = uGold * light * (uMat.x * pow(grazing, 3.0) + uMat.y * sheen);
+    vec3 shine = shineColor * light * (uMat.x * pow(grazing, 3.0) + uMat.y * sheen);
     // The gilding also catches the lamps of the chandeliers: a tight lobe toward the ring of each
     // one, so that the carved gilding, the capitals, and the rails sparkle as the camera moves.
     float glint = 0.0;
@@ -960,7 +969,7 @@ void main() {
       vec3 toRing = vec3(uChand[i].x, uFloorY + uUnit, uChand[i].y) - p;
       glint = max(glint, pow(max(dot(mirror, normalize(toRing)), 0.0), 36.0));
     }
-    shine += uGold * uGlint * glint;
+    shine += shineColor * uGlint * glint;
     color = mix(color, color * 0.75 + shine, metal);
     // Velvet is brighter at the edges, where the pile is seen at a flat angle.
     color += velvet * uMat.z * albedo * light * pow(grazing, 2.0);

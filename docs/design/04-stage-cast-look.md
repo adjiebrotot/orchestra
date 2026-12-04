@@ -1735,7 +1735,7 @@ hall wins over the round hall that `scene.png` shows (design 1).
   dark panel with a gilded frame. The statue is a pedestal, a robe, a chest, and a head of marble.
   The parts are boxes with a fixed kind, so that they never hide a player.
 - **Organ.** The organ stands on the wall behind the stage, high above the stage, as the crown of
-  the room (`ORGAN` of `scene/hall-organ.ts`, `addOrgan()`): gilded pipes in a case of dark red
+  the room (`ORGAN` of `scene/hall-organ.ts`, `addOrgan()`): pipes of polished tin in a case of dark red
   wood, symmetric about the stage axis. From the left, the case has an outer tower, a flat, the
   tall middle tower, a flat, and an outer tower (`ORGAN.sections`). A tower stands out of the case
   on three faces, on a corbel, with a gilded shaft at each front corner, and the tops of its
@@ -1751,8 +1751,11 @@ hall wins over the round hall that `scene.png` shows (design 1).
   a conical foot and a round body (`ORGAN.pipe`). The local height of a pipe is the height above
   its foot, so the shader draws each mouth at the same height over its foot (`uPipe` of
   `organUniforms()`): a dark slot, a bright lower lip, and a flat upper lip in the shape of a leaf.
-  A warm wash from above lights the pipes (`HALL_LIGHT.organWash`): the upper part of each pipe
-  glows gold, and the feet stay darker, as in `hall-target.webp`. Each other face of the case has
+  The tin is a light warm silver (`ORGAN.pipe.tin`), which also gives the color of the shine. A
+  polished pipe mirrors the room, so the shader draws a dark base, darker edges, a bright vertical
+  band, and a soft second band, and the pipes read as metal from far away. A warm wash from above
+  (`HALL_LIGHT.organWash`) tints the bands a soft gold: the upper part of each pipe glows, and the
+  feet stay darker, as in `hall-target.webp`. Each other face of the case has
   the kind offset `ORGAN_KIND`, so that the warm wash of the stage end (`HALL_LIGHT.endWash`)
   lights the carving, the cornices, and the crest with the wood, and the crown of the room does
   not fall into the shade of the room above. No window stands in the part of the wall behind the

@@ -66,9 +66,10 @@ export const ORGAN = {
   ] satisfies readonly CaseSection[],
   /**
    * A pipe: the height of its conical foot and of its mouth, the part of its place that it fills,
-   * and how far it stands in front of its face.
+   * how far it stands in front of its face, and the color of its polished tin in linear values: a
+   * light warm silver, which the shader also uses for the shine of the pipe.
    */
-  pipe: { foot: 0.045, mouth: 0.012, share: 0.86, depth: 0.003 },
+  pipe: { foot: 0.045, mouth: 0.012, share: 0.86, depth: 0.003, tin: [0.62, 0.59, 0.52] },
   /** The gap between the top of a pipe and the pipe shade over it. */
   shadeGap: 0.004,
   /** The bands under the pipes, from the top of the ledge: a band of wood and a gilded fillet. */
@@ -288,7 +289,7 @@ function addPipes(
           [s - half, mouth],
         ],
         ORGAN.pipe.depth * unit,
-        palette.gold,
+        ORGAN.pipe.tin,
         pipeKind,
         [0, 0, h(mouth), h(mouth)],
       );
@@ -302,7 +303,7 @@ function addPipes(
           [s - half, tip],
         ],
         ORGAN.pipe.depth * unit,
-        palette.gold,
+        ORGAN.pipe.tin,
         pipeKind,
         [h(mouth), h(mouth), h(tip), h(tip)],
       );
