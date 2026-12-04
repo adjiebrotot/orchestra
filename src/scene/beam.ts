@@ -70,6 +70,12 @@ export const BEAM_LOOK = {
    */
   ceiling: {
     /**
+     * The half angle of the haze cone, as a part of the half angle of the lamp. The light of the
+     * lamp falls to 10% at its field angle, so the eye sees a shaft only in the stronger middle,
+     * and the haze stops inside the cone of the light. Thus two neighbor shafts keep a dark gap.
+     */
+    width: 0.5,
+    /**
      * The color of the scattered light, in sRGB: the warm light of the lamps, with more color than
      * {@link BEAM_LOOK}.color. The haze adds this light to the view. A pale color added to a dark
      * red wall gives a gray beige, and a color of the lamp keeps the red of the wall.
@@ -478,6 +484,8 @@ void main() {
 
 /** How the haze of a beam grows from its lamp (design 4.5): the values of {@link BEAM_LOOK}.ceiling. */
 export interface BeamGrowth {
+  /** The half angle of the haze cone, as a part of the half angle of the lamp. */
+  readonly width: number;
   /** The part of the length of the beam over which the density grows from `start` to 1. */
   readonly rise: number;
   /** The density at the lens, as a part of the full density. */
@@ -906,7 +914,9 @@ interface BeamFrame {
  */
 export function setBeamFrame(beam: Group, frame: BeamFrame): void {
   for (const [i, haze] of beam.children.entries()) {
-    setHazeFrame(haze, frame, lampBeam(frame.stageSide, i, frame.feet?.[i], frame.lamps));
+    const lamp = lampBeam(frame.stageSide, i, frame.feet?.[i], frame.lamps);
+    const width = frame.growth?.width ?? 1;
+    setHazeFrame(haze, frame, { ...lamp, halfAngle: lamp.halfAngle * width });
   }
 }
 
@@ -915,7 +925,8 @@ export function setBeamFrame(beam: Group, frame: BeamFrame): void {
  *
  * @param haze The group of {@link createHaze}.
  * @param frame The state of the frame.
- * @param beam The cone of the lamp of this beam.
+ * @param beam The cone of the haze of this beam: the cone of its lamp, narrowed by
+ *   {@link BeamGrowth}.width.
  */
 function setHazeFrame(haze: Object3D, frame: BeamFrame, beam: LampBeam): void {
   // A venue in daylight has no beam: its cone and its motes do not draw, so they cost no GPU time.

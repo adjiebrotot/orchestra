@@ -73,6 +73,8 @@ makes from the facts of its sources.
   and a camera in front of the lamp sees a small point of its lens.
 - (derived) Haze scatters the warm light of the lamp, so a shaft adds warm light to the wall behind
   it. A dark red wall stays red under a shaft, and it does not turn gray.
+- (derived) The eye sees a beam in haze only where its light is strong. A shaft looks narrower than
+  the field angle of its lamp, and two neighbor shafts leave a dark gap between them.
 - (derived) A beam is brightest on its axis, it widens as a cone, and it ends in a lit pool on the
   floor. The lamps of one bar stand on both sides of the middle line and aim
   inward, so the beams and the pools of the two sides are mirror images.
@@ -147,16 +149,17 @@ makes from the facts of its sources.
   clear, as in section 2 and in source 6. The beams show in the air above the heads.
 - The visible beams come from lamps, as in section 3 "The stage light". Each lamp gives one soft
   cone with a source at its top (`LAMP_RIG` of `models/beam.ts`). The lamps stand in mirror pairs
-  about the middle line, with one lamp on the line, and each pair aims inward at mirror feet, as
-  the front lights of a hall stand on both sides of the front (source 7). Thus the left half and
-  the right half of the beams look the same, and the two outer beams read equally. The key light
-  keeps its place at the front left, so the beams and the pools follow the middle line, and the
-  shadows and the lit and shade sides of the bodies follow the key light (derived). The field
-  angle of a cone is 11°, as a lamp far from the stage has (source 4). A beam is faint where
-  it leaves its slot, and it fills out as it nears the stage, as the soft shafts of
-  `hall-target.webp` do. It has the warm color of the lamps, so the dark wood behind it keeps its
-  red brown. It is brightest on its axis, and its edges are soft. It ends in a lit pool on the
-  stage, which has the shadows of the objects in it.
+  about the middle line, with one lamp on the line, and each pair aims inward at mirror feet, as the
+  front lights of a hall stand on both sides of the front (source 7). Thus the left half and the
+  right half of the beams look the same, and the two outer beams read equally. The key light keeps
+  its place at the front left, so the beams and the pools follow the middle line, and the shadows
+  and the lit and shade sides of the bodies follow the key light (derived). The field angle of a
+  cone is 11°, as a lamp far from the stage has (source 4). A beam is faint where it leaves its
+  slot, and it fills out as it nears the stage, as the soft shafts of `hall-target.webp` do. It
+  looks narrower than the field angle of its lamp, so two shafts keep a dark gap between them. It
+  has the warm color of the lamps, so the dark wood behind it keeps its red brown. It is brightest
+  on its axis, and its edges are soft. It ends in a lit pool on the stage, which has the shadows of
+  the objects in it.
 
 ## 5. Sources
 
