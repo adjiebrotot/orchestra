@@ -2383,9 +2383,10 @@ stay intact.
     follows the angle of the view, and it is weak over the shallows, so that the bed shows. The
     glints of the sun lie on the ripples that face it, and near the camera they break into
     points that flash. Shadows of clouds and bright lanes of wind drift over the open sea, and
-    small sparkles of sun light flash on the lagoon. Far out, the sea goes over to an even deep
-    blue (`FAR_SEA`) before the glints are added, so the glints and the lanes of wind show up to
-    the horizon. Reason: an even blue over the glints made the far sea flat and dull.
+    small sparkles of sun light flash on the lagoon. Sparkles in larger cells flash on the open
+    sea past the lagoon, so a far sparkle also has the size of about one pixel. Far out, the sea goes
+    over to an even deep blue (`FAR_SEA`) before the glints are added, so the glints and the lanes
+    of wind show up to the horizon. Reason: an even blue over the glints made the far sea flat and dull.
   - **Swash and foam.** The water runs up the flat foot of the beach and back (`swash()`, `swash`
     and `swashRate` of `ISLAND_WATER`). It runs up fast and goes back slowly. Its phase changes
     along the shore, so the water comes in lobes, and each run has its own size. The ground and

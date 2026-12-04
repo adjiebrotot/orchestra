@@ -1102,6 +1102,19 @@ void main() {
     float ruffle = 0.3 + 0.7 * smoothstep(0.35, 0.7, noise(p * 0.09 + uTime * 0.02));
     color += SUN_LIGHT * point * flash * step(0.78, chance) * ruffle * 2.4 * sunny * cloud * smoothstep(1.0, 5.0, offshore) * (1.0 - smoothstep(40.0, 90.0, distance));
   }
+  // Far sparkles on the open sea past the lagoon: the cells are larger, so that a point stays
+  // near the size of a pixel, and the points flash less often far out. The deep blue thus
+  // glitters up to the far plane.
+  if (distance > 30.0 && distance < 420.0 && offshore > 8.0) {
+    vec2 grid = p * 0.6;
+    vec2 id = floor(grid);
+    float chance = hash2(id + 41.0);
+    float flash = smoothstep(0.9, 1.0, sin(uTime * (1.1 + chance * 1.7) + chance * 53.0));
+    float radius = clamp(px * 0.9, 0.03, 0.3);
+    float point = smoothstep(radius, radius * 0.25, length(fract(grid) - 0.5 - 0.5 * (vec2(hash2(id + 6.0), hash2(id + 13.0)) - 0.5)));
+    float fade = smoothstep(30.0, 70.0, distance) * (1.0 - smoothstep(220.0, 420.0, distance));
+    color += SUN_LIGHT * point * flash * step(0.8, chance) * 2.0 * sunny * cloud * fade;
+  }
   // Lanes of wind on the open sea: short bright streaks that come and go.
   if (offshore > 18.0 && distance < 700.0) {
     float lanes = smoothstep(0.78, 0.9, noise(p * vec2(0.3, 1.0) + vec2(uTime * 0.16, uTime * 0.05))) * smoothstep(0.45, 0.75, noise(p * 0.06 - uTime * 0.012));
