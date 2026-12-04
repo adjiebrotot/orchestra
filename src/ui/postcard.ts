@@ -1,5 +1,5 @@
 import type { SceneId } from '../scene/venue.ts';
-import type { ScreenBox } from '../shots/frame.ts';
+import type { ScreenBox, ViewFrame } from '../shots/frame.ts';
 import { createElement } from './dom.ts';
 import { SCENE_PICTURES } from './settings.ts';
 
@@ -10,6 +10,11 @@ export interface VenueChange {
    * when the stage drew no frame in time, for example during a build.
    */
   readonly frame: HTMLCanvasElement | null;
+  /**
+   * The frame of the camera on the canvas at the copy, or `null`. The card copies the part of the
+   * frame around its middle, where the camera puts the stage.
+   */
+  readonly view: ViewFrame | null;
   /** The new venue, for the picture on the back of the card. */
   readonly venue: SceneId;
 }
@@ -52,15 +57,16 @@ const POSTCARD_EASE = {
   fade: 'ease-out',
 } as const;
 
-/** The largest size of the card, as a part of the window. */
+/** The largest width and height of the card, as a part of the width and the height of the window. */
 const CARD_SCALE = 0.6;
 
 /** The largest part of the free box that the card fills. */
 const CARD_FIT = 0.86;
 
 /**
- * The smallest size of the card, as a part of the window. A smaller free box, such as the strip
- * above the open sheet of a phone, gets the fade in place of the postcard.
+ * The smallest size of a card with the shape of the window that fits in the free box, as a part
+ * of the window. A smaller free box, such as the strip above the open sheet of a phone, gets the
+ * fade in place of the postcard.
  */
 const MIN_CARD_SCALE = 0.3;
 
@@ -90,13 +96,13 @@ const PERSPECTIVE = 1.5;
 /** The step of the postcard. */
 type PostcardStep = 'idle' | 'covering' | 'covered' | 'opening';
 
-/** A pose of the card. */
+/** A pose of the card. The card first covers the part of the frame that it copies. */
 interface CardPose {
-  /** The move of the center of the card to the right of the center of the window, in CSS pixels. */
+  /** The move of the center of the card to the right of its first place, in CSS pixels. */
   readonly x: number;
-  /** The move of the center of the card below the center of the window, in CSS pixels. */
+  /** The move of the center of the card below its first place, in CSS pixels. */
   readonly y: number;
-  /** The size of the card, as a part of the window. */
+  /** The size of the card, as a part of its first size. */
   readonly scale: number;
   /** The tilt in the plane of the window, in degrees. */
   readonly tilt: number;
@@ -104,7 +110,7 @@ interface CardPose {
   readonly turn: number;
 }
 
-/** The card that fills the window and shows its front. */
+/** The card at its first place, where it covers the part of the frame that it copies. */
 const FULL_FRONT: CardPose = { x: 0, y: 0, scale: 1, tilt: 0, turn: 0 };
 
 /**
@@ -183,6 +189,63 @@ function delay(ms: number): Promise<void> {
 }
 
 /**
+ * Gives the part of the window that the card copies (design 2.8): the largest box of the free part
+ * with the middle of the camera frame at its middle. The camera puts the stage at that middle, so
+ * the stage stands in the middle of the card, and no panel shows on it. With no camera frame, or
+ * with its middle outside the free part, the card copies the full free part.
+ *
+ * @param free The part of the window that no panel covers, in CSS pixels.
+ * @param view The frame of the camera at the copy, or `null`.
+ * @returns The box, in CSS pixels.
+ */
+function copiedBox(free: ScreenBox, view: ViewFrame | null): ScreenBox {
+  if (!view) {
+    return free;
+  }
+  const halfWidth = Math.min(view.x - free.left, free.right - view.x);
+  const halfHeight = Math.min(view.y - free.top, free.bottom - view.y);
+  if (halfWidth <= 0 || halfHeight <= 0) {
+    return free;
+  }
+  return {
+    left: view.x - halfWidth,
+    top: view.y - halfHeight,
+    right: view.x + halfWidth,
+    bottom: view.y + halfHeight,
+  };
+}
+
+/**
+ * Copies a part of a copy of the canvas into a new canvas.
+ *
+ * @param frame The copy of the full canvas.
+ * @param box The part, in CSS pixels.
+ * @param width The width of the canvas, in CSS pixels.
+ * @param height The height of the canvas, in CSS pixels.
+ * @returns The copy of the part, or `null` when the page cannot make a 2D canvas.
+ */
+function cropFrame(
+  frame: HTMLCanvasElement,
+  box: ScreenBox,
+  width: number,
+  height: number,
+): HTMLCanvasElement | null {
+  const scaleX = frame.width / width;
+  const scaleY = frame.height / height;
+  const left = Math.round(box.left * scaleX);
+  const top = Math.round(box.top * scaleY);
+  const part = createElement('canvas');
+  part.width = Math.max(1, Math.round(box.right * scaleX) - left);
+  part.height = Math.max(1, Math.round(box.bottom * scaleY) - top);
+  const context = part.getContext('2d', { alpha: false });
+  if (!context) {
+    return null;
+  }
+  context.drawImage(frame, left, top, part.width, part.height, 0, 0, part.width, part.height);
+  return part;
+}
+
+/**
  * Copies the frame that the stage drew last into a new canvas, for the front of the postcard
  * (design 2.8). Call it in the task of the render: the WebGL canvas keeps no copy of a frame after
  * the page shows it.
@@ -203,10 +266,10 @@ export function copyFrame(canvas: HTMLCanvasElement): HTMLCanvasElement | null {
 }
 
 /**
- * The postcard of a change of the venue (design 2.8). The last frame of the stage shrinks into a
- * card with a white border, and the stage around it goes dark. The card turns over to a picture
- * of the new venue and stays while the app builds the venue. Then it grows until it fills the
- * window, and fades into the live view.
+ * The postcard of a change of the venue (design 2.8). The part of the last frame of the stage that
+ * no panel covers shrinks into a card with a white border, and the stage around it goes dark. The
+ * card turns over to a picture of the new venue and stays while the app builds the venue. Then it
+ * grows back until it covers that part again, and fades into the live view.
  *
  * The steps animate only the transform and the opacity, so the compositor runs them while a build
  * blocks the page. The card stands above the canvas and below the rest of the page. A screen
@@ -239,6 +302,8 @@ export class Postcard {
   #openAt = 0;
   /** The pose of the turned card. */
   #turned: CardPose = FULL_FRONT;
+  /** The rise of the card at the middle of the turn, in CSS pixels. */
+  #rise = 0;
   /** The scale of a picture inside its face, which shows the border. */
   #border: readonly [number, number] = NO_BORDER;
   /** A number that each new cover increases, so that a step of an old cover does nothing. */
@@ -286,10 +351,11 @@ export class Postcard {
   }
 
   /**
-   * Freezes the frame into a card, and turns the card over to the picture of the new venue. While
-   * a card is on its way to the turn or turned, a new venue only changes the picture.
+   * Freezes the part of the frame around the stage into a card ({@link copiedBox}), and turns the
+   * card over to the picture of the new venue. While a card is on its way to the turn or turned,
+   * a new venue only changes the picture.
    *
-   * @param change The copy of the frame and the new venue.
+   * @param change The copy of the frame, the frame of the camera, and the new venue.
    * @param free The part of the window that no panel covers. The card stands in its middle.
    * @returns A promise that resolves when the dark covers the stage and the turn runs on the
    *   compositor, so that a build can block the page. It is `null` when the postcard cannot cover
@@ -304,15 +370,29 @@ export class Postcard {
       this.#showPicture(change.venue);
       return this.#covered;
     }
-    const frame = change.frame;
     const width = this.#target.innerWidth;
     const height = this.#target.innerHeight;
-    const scale = Math.min(
+    const freeWidth = free.right - free.left;
+    const freeHeight = free.bottom - free.top;
+    const fit = Math.min(
       CARD_SCALE,
-      (CARD_FIT * (free.right - free.left)) / width,
-      (CARD_FIT * (free.bottom - free.top)) / height,
+      (CARD_FIT * freeWidth) / width,
+      (CARD_FIT * freeHeight) / height,
     );
-    if (!frame || scale < MIN_CARD_SCALE) {
+    const box = copiedBox(free, change.view);
+    const boxWidth = box.right - box.left;
+    const boxHeight = box.bottom - box.top;
+    if (!change.frame || fit < MIN_CARD_SCALE || boxWidth < 1 || boxHeight < 1) {
+      return null;
+    }
+    const scale = Math.min(
+      (CARD_SCALE * width) / boxWidth,
+      (CARD_SCALE * height) / boxHeight,
+      (CARD_FIT * freeWidth) / boxWidth,
+      (CARD_FIT * freeHeight) / boxHeight,
+    );
+    const frame = cropFrame(change.frame, box, width, height);
+    if (!frame) {
       return null;
     }
     this.#reset();
@@ -321,14 +401,16 @@ export class Postcard {
     const centerX = (free.left + free.right) / 2;
     const centerY = (free.top + free.bottom) / 2;
     this.#turned = {
-      x: centerX - width / 2,
-      y: centerY - height / 2,
+      x: centerX - (box.left + box.right) / 2,
+      y: centerY - (box.top + box.bottom) / 2,
       scale,
       tilt: TILT_DEG,
       turn: 180,
     };
-    const border = BORDER * Math.min(width, height);
-    this.#border = [1 - (2 * border) / width, 1 - (2 * border) / height];
+    this.#rise = TURN_LIFT.rise * boxHeight * scale;
+    const border = BORDER * Math.min(boxWidth, boxHeight);
+    this.#border = [1 - (2 * border) / boxWidth, 1 - (2 * border) / boxHeight];
+    this.#card.style.inset = `${box.top}px ${width - box.right}px ${height - box.bottom}px ${box.left}px`;
     this.#view.style.perspective = `${PERSPECTIVE * width}px`;
     this.#view.style.perspectiveOrigin = `${centerX}px ${centerY}px`;
     this.#picture.style.transform = scaleText(this.#border);
@@ -340,8 +422,8 @@ export class Postcard {
   }
 
   /**
-   * Grows the card back into the live view after the shortest stay, and then hides it. It does
-   * nothing when no card covers the stage.
+   * Grows the card back over the part of the frame that it copied after the shortest stay, fades
+   * it into the live view, and then hides it. It does nothing when no card covers the stage.
    */
   uncover(): void {
     if (this.#step !== 'covering' && this.#step !== 'covered') {
@@ -381,7 +463,7 @@ export class Postcard {
     const lifted: CardPose = {
       ...turned,
       scale: turned.scale * (1 + TURN_LIFT.grow),
-      y: turned.y - TURN_LIFT.rise * this.#target.innerHeight * turned.scale,
+      y: turned.y - this.#rise,
       tilt: 0,
       turn: 90,
     };

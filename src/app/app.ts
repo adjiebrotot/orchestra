@@ -569,7 +569,7 @@ export class App {
     this.#writeLink();
     const ticket = ++this.#rebuilds;
     this.#copyNextFrame()
-      .then((frame) => this.#ui.coverStage({ frame, venue }))
+      .then((frame) => this.#ui.coverStage({ frame, view: this.#scene.frame, venue }))
       .then(async () => {
         const prepared = await this.#builds.buildVenue(
           piece.scene.layout,

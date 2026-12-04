@@ -539,12 +539,14 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   end with "Check the connection.", because the button "Try again" stands next to them.
 - **Build cover**: the canvas fades out before a build and in after the first render. A change
   of the venue turns a postcard in place of the fade (`Postcard` of `ui/postcard.ts`):
-  - The last frame of the stage (`copyFrame()`) shrinks into a card with a white border in the
-    middle of the part of the window that no panel covers (`CARD_SCALE`), and the stage around
-    it goes dark.
+  - The card copies a part of the last frame of the stage (`copyFrame()`, `copiedBox()`): the
+    largest box of the part of the window that no panel covers, with the middle of the camera
+    frame at its middle. The stage is thus in the middle of the card, and no panel shows on it.
+  - The card shrinks with a white border into the middle of the free part (`CARD_SCALE`), and the
+    stage around it goes dark.
   - The card turns over to the picture of the new venue, and stays while the app builds the
-    venue, for at least `POSTCARD_MS.hold`. Then it grows until it fills the window, and fades
-    into the live view.
+    venue, for at least `POSTCARD_MS.hold`. Then it grows until it covers the box that it copied,
+    and fades into the live view.
   - The steps animate only the transform and the opacity, so the compositor runs them while a
     build blocks the page. The card stands over the canvas and below the UI.
   - The pictures are frames of the app at 1280 × 800 px in `public/scenes/postcards/` (`pnpm
