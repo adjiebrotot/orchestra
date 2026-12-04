@@ -142,6 +142,10 @@ export interface VenueGlow {
   readonly bloomDiffusion: number;
   /** The tint that the final pass adds to the dark parts of the image, for each channel. */
   readonly shadowTint: Rgb;
+  /** The strength of the toe that the final pass adds after the grade. */
+  readonly toe: number;
+  /** The darkest display value of each channel that the final pass keeps. */
+  readonly black: Rgb;
   /** The size of the film grain, in display values. */
   readonly grain: number;
 }
@@ -152,13 +156,17 @@ export interface VenueGlow {
  * night air. The diffusion is smaller, so that the veil over the dark parts of the snow stays as
  * it is in the hall. A threshold near the brightness of the lit snow made the whole square milky.
  * The shadow tint moves the dark parts of the snow and of the sky toward blue, so that the warm
- * light pools have a cold contrast.
+ * light pools have a cold contrast. The toe makes the deep shadows of the night deeper, as in the
+ * hall, and the lit square keeps its values. With no toe, the dark roofs and hills were a flat
+ * gray violet beside the rich dark frames of the hall.
  */
 export const TOWN_GLOW = {
   bloomThreshold: 1.6,
   bloomStrength: 0.34,
   bloomDiffusion: 0.0055,
-  shadowTint: [0.002, 0.008, 0.024],
+  shadowTint: [0, 0.012, 0.045],
+  toe: 0.35,
+  black: [0, 0, 0],
   grain: 0.02,
 } as const satisfies VenueGlow;
 
@@ -521,8 +529,8 @@ export function venueLookOf(scene: SceneId): VenueLook {
     bloomStrength: glow?.bloomStrength ?? POST_LOOK.bloomStrength,
     bloomDiffusion: glow?.bloomDiffusion ?? POST_LOOK.diffusion,
     shadowTint: glow?.shadowTint ?? NO_TINT,
-    toe: 0,
-    black: NO_TINT,
+    toe: glow?.toe ?? 0,
+    black: glow?.black ?? NO_TINT,
     grain: glow?.grain ?? POST_LOOK.grain,
     backdrop,
   };

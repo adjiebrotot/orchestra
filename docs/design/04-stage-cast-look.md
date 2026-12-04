@@ -2538,11 +2538,14 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   its shadows are a deep brown and burgundy and never gray. The lit parts and the fur keep their
   colors. The town also has a finer film grain (`grain` of `VenueGlow`), because the grain of the
   hall showed as noise over the large dark snow.
-- **Toe of the hall** (`HALL_AIR.toe`, `toe` of `VenueLook`). After the grade, the final pass of the
-  hall raises each channel to a power above 1 that falls to 1 toward white. The deep shadows go
-  deeper, as the toe of a film curve, and the lit parts and the white fur keep their values, so
-  nothing clips. Thus the dark upper hall, the back, and the house are a deep rich black brown, and
-  the bloom does not lift them. The other venues have a toe of 0 and keep their frames.
+- **Toe** (`HALL_AIR.toe`, `toe` of `VenueLook` and of `VenueGlow`). After the grade, the final
+  pass of the hall raises each channel to a power above 1 that falls to 1 toward white. The deep
+  shadows go deeper, as the toe of a film curve, and the lit parts and the white fur keep their
+  values, so nothing clips. Thus the dark upper hall, the back, and the house are a deep rich black
+  brown, and the bloom does not lift them. The Christmas town has a toe of its own (`TOWN_GLOW`):
+  the roofs and the hills in the night are a deep blue, and the warm square keeps its values. With
+  no toe, they were a flat gray violet beside the dark frames of the hall. The island has a toe of
+  0 and keeps its frames.
 - **Floor of the hall** (`HALL_AIR.black`, `black` of `VenueLook`). At the end of the final pass,
   after the grain, a soft maximum with a small knee lifts each channel of the hall to a deep warm
   brown. Thus no part of the hall is pure black: the dark volume of the room, the house, and the
