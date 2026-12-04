@@ -66,6 +66,9 @@ makes from the facts of its sources.
   haze to make the beams visible without a veil over the stage. [5] [6]
 - Stage lights hang on bars above the stage, and each one is focused in its own direction. A
   usual front light comes from about 45° to the left and to the right of the subject. [7]
+- As the field angle narrows, the instrument can be used further from the stage. [4]
+- (derived) The lamps of a hall hang out of sight, high in the ceiling over the audience, and only
+  their beams show. `hall-target.webp` shows no lamp.
 - (derived) A beam is brightest on its axis and near its lamp, it widens as a cone, and it ends in
   a lit pool on the floor. The lamps of one bar stand on both sides of the middle line and aim
   inward, so the beams and the pools of the two sides are mirror images.
@@ -122,6 +125,8 @@ makes from the facts of its sources.
 - A statue of marble stands in a niche above the upper balcony, in each bay that has no window
   (section 3).
 - Next target (from section 3): caryatids under the balcony.
+- The lamps of the beams stand in the ceiling over the audience, in the middle of coffers of one
+  row, in mirror pairs about the middle line, and no fixture shows (section 3 "The stage light").
 - Each seat has an arm rest of wood at its sides, as the seats of a concert hall have
   (photos).
 - The gilding shines as metal, with a highlight that moves as the viewer moves. The seats are of
@@ -141,7 +146,7 @@ makes from the facts of its sources.
   the right half of the beams look the same, and the two outer beams read equally. The key light
   keeps its place at the front left, so the beams and the pools follow the middle line, and the
   shadows and the lit and shade sides of the bodies follow the key light (derived). The field
-  angle of a cone is between the 26° and the 36° of the usual series. A beam is brightest near its
+  angle of a cone is 11°, as a lamp far from the stage has (source 4). A beam is brightest near its
   lamp and on its axis, and its edges are soft. It ends in a lit pool on the stage, which has the
   shadows of the objects in it.
 

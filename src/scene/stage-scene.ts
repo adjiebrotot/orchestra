@@ -25,7 +25,7 @@ import type {
   WebGLShadowMap,
 } from 'three';
 
-import { rimLightPlace, rowLamps } from '../models/beam.ts';
+import { rimLightPlace } from '../models/beam.ts';
 import type { LampSet } from '../models/beam.ts';
 import { BODY_BONES, DIGIT_BONES } from '../models/body-format.ts';
 import { CONDUCTOR } from '../models/cast.ts';
@@ -69,7 +69,7 @@ import { hallStage } from './hall-stage.ts';
 import { updateSeeThrough } from './see-through.ts';
 import type * as TownModule from './christmas-town.ts';
 import type * as IslandModule from './island.ts';
-import { DEFAULT_SCENE, venueLookOf } from './venue.ts';
+import { DEFAULT_SCENE, lampsOf, venueLookOf } from './venue.ts';
 import type { SceneId, VenueLook } from './venue.ts';
 import { BeamDepth, setBeamFrame } from './beam.ts';
 import { setBodyMapScale } from './body-texture.ts';
@@ -844,7 +844,7 @@ export class StageScene {
         venue,
         look,
         stageSide: layout.stageSide,
-        lamps: rowLamps(layout.stageSide),
+        lamps: lampsOf(venue, layout.stageSide),
         spots: focusSpots(layout, models),
         scene,
         camera,

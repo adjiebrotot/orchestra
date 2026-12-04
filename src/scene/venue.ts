@@ -1,5 +1,7 @@
 import { MathUtils } from 'three';
 
+import { rowLamps } from '../models/beam.ts';
+import type { LampSet } from '../models/beam.ts';
 import type { Rgb } from '../models/mesh.ts';
 import type { VenueView } from '../shots/view.ts';
 import { BEAM_LOOK } from './beam.ts';
@@ -11,7 +13,8 @@ import { BACK_ROW_LIGHT, FILL, KEY_LIGHT, RIM_LIGHT, SIDE_LIGHT } from './lights
 import type { StageLightPalette } from './lights.ts';
 import { LAMP_POOL } from './light-pool.ts';
 import { CLEAR_COLOR, POST_LOOK, ROOM_HAZE } from './post.ts';
-import { HALL_FINISH, HALL_WOOD } from './hall.ts';
+import { HALL_FINISH, HALL_WOOD, hallRoom } from './hall.ts';
+import { slotLamps } from './hall-slots.ts';
 import { STAGE_BAKE } from './stage-bake.ts';
 
 /** The identifiers of the venues around the stage (design 4.5). */
@@ -355,6 +358,18 @@ const VENUES = {
     glow: null,
   },
 } as const;
+
+/**
+ * Gives the lamps of a venue: the places and the cones of its visible beams (design 4.5). The hall
+ * hangs them in slots of the ceiling. Each other venue has the row of `LAMP_RIG` over the stage.
+ *
+ * @param scene The venue.
+ * @param stageSide The stage side `S`, in meters.
+ * @returns The lamps.
+ */
+export function lampsOf(scene: SceneId, stageSide: number): LampSet {
+  return scene === 'hall' ? slotLamps(hallRoom(stageSide), stageSide) : rowLamps(stageSide);
+}
 
 /**
  * Gives the look values of a venue at call time, so that the look override of the dev server

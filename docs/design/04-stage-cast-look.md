@@ -7,9 +7,9 @@
   edges. The props and the plain parts of the instruments keep flat faces. The glossy parts of
   the instruments shade soft (4.5, materials).
 - A cinematic stage light. The key light goes from the front of the stage to the back, so the
-  shadows fall back. Rim lights behind the stage light the heads. Lamps above the front of the
-  stage, in mirror pairs about the middle line, give soft visible beams in the haze, with dust
-  motes. The lamps have no visible body (4.5, light and render).
+  shadows fall back. Rim lights behind the stage light the heads. Lamps hidden in the ceiling
+  over the audience, in mirror pairs about the middle line, give soft visible beams in the haze,
+  with dust motes (4.5, light and render).
 - A warm shoebox concert hall: a tall rectangular room with cream and gold walls, the stage at one
   end, and rows of small warm lamps along the walls (4.5, Hall and venues). The low row of wall
   lamps has a gap behind the stage, so that no lamp floats above the orchestra. The lamps bloom, and
@@ -1448,7 +1448,7 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
           │   players: lit rims, shadows  │  shadows fall to the back right
           │     ◄ side light  side light ►│  (weak cross lights)
    front  └───────────────────────────────┘
-       lamps (high, front, mirror pairs): one soft beam each,
+       lamps (ceiling, front, mirror pairs): one soft beam each,
        aimed inward at mirror pools
                     ^
                     │ key light (front left, high, the only stage shadow)
@@ -1518,23 +1518,26 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
   - It adds only a highlight: the ball keeps the dark of the bead eyes. Each other body keeps its
     material (`eyeLightMaterial()` of `scene/player.ts`).
 - **Beams** (`LAMP_RIG`, `BEAM_LOOK`). Each lamp gives one beam: a cone from its lens to its foot on
-  the stage top. The lamps stand in mirror pairs about the middle line of the stage (x = 0), with
-  one lamp on the line, and each pair aims inward at mirror feet (`LAMP_RIG.focus`). Thus the beams,
-  their cones, and their pools are mirror images, and the two outer beams read equally. Each lamp
-  has the same strength, so a side gets no more beam than the other. The key light keeps its place
-  at the front left, so the beams and the pools follow the middle line, and the shadows and the lit
-  and shade sides of the bodies follow the key light. A real hall lights the stage from both sides
-  of the front, and the key light reads as a little more light from the left. A beam that followed
-  the key light would lean to one side and make the row of lamps lopsided. The shader adds the haze
-  that each view ray meets inside the cone. The density is highest on the axis and near the lamp,
-  and it falls to zero at the edge of the cone. Thus a beam is bright at its source and soft at its
-  edges, as the light of a spotlight is. A slow noise and dust motes move in it. In the hall, the
-  haze fades in with the height over the stage (`BEAM_LOOK.floorFade`, `BeamPalette.floorFade`), so
-  that the low part of the cones, where the beams cross over the players, adds no milky veil. The
-  beams show in the air above the heads and over the dark walls. A camera inside a cone sees its
-  back faces. The camera dims the beams in a close shot, because a near camera sees the additive
-  haze as a veil over the image (5.6). The cone of the shot planner (`insideBeam()` of
-  `models/beam.ts`) is another cone, which keeps the plans of the shots.
+  the stage top. In the hall, the lamps hang out of sight in the ceiling over the audience
+  (`lampsOf()` of `scene/venue.ts`, `HALL_SLOTS`). A lamp so far from the stage has a narrow cone,
+  so its pool stays as wide as the pool of a near lamp. The other venues keep the row of `LAMP_RIG`
+  over the stage. The lamps stand in mirror pairs about the middle line of the stage, with one lamp
+  on the line, and each pair aims inward at mirror feet (`LAMP_RIG.focus`). Thus the beams, their
+  cones, and their pools are mirror images, and the two outer beams read equally. Each lamp has the
+  same strength, so a side gets no more beam than the other. The key light keeps its place at the
+  front left, so the beams and the pools follow the middle line, and the shadows and the lit and
+  shade sides of the bodies follow the key light. A real hall lights the stage from both sides of
+  the front, and the key light reads as a little more light from the left. A beam that followed the
+  key light would lean to one side and make the row of lamps lopsided. The shader adds the haze that
+  each view ray meets inside the cone. The density is highest on the axis and near the lamp, and it
+  falls to zero at the edge of the cone. Thus a beam is bright at its source and soft at its edges,
+  as the light of a spotlight is. A slow noise and dust motes move in it. In the hall, the haze
+  fades in with the height over the stage (`BEAM_LOOK.floorFade`, `BeamPalette.floorFade`), so that
+  the low part of the cones, where the beams cross over the players, adds no milky veil. The beams
+  show in the air above the heads and over the dark walls. A camera inside a cone sees its back
+  faces. The camera dims the beams in a close shot, because a near camera sees the additive haze as
+  a veil over the image (5.6). The cone of the shot planner (`insideBeam()` of `models/beam.ts`) is
+  another cone, which keeps the plans of the shots.
 - **Beams in Free mode** (`freeBeamOpacity()`). The beams dim with the distance from the camera to
   the stage center over the range `FREE_BEAM_FADE`, down to `CLOSE_BEAM_OPACITY`. The fade is a
   smoothstep on the logarithm of the distance, because a wheel step multiplies the distance by a
@@ -1700,7 +1703,8 @@ hall wins over the round hall that `scene.png` shows (design 1).
   in turn, a bowl of warm light under the bell, a gilded ring with lamps and soft glows around its
   rim, and a fringe of crystal drops under the ring (`addBell()`). Its pool of light warms the
   coffers around it. A chandelier never fades, because it hangs high. A camera above the room sees
-  through the ceiling, as through the near wall.
+  through the ceiling, as through the near wall. The lamps of the beams stand in the middle of
+  coffers of one row, in mirror pairs (`HALL_SLOTS`, `slotLamps()` of `scene/hall-slots.ts`).
 - **Lamps.** Warm lamps with a soft glow disc (`HALL.glow`) stand on each rail above each column, as
   globes of 32 faces (`HALL.lampSize`), as the globe lamps on the columns of `hall-target.webp`, and
   hang on the walls (`HALL.wallLamps`). A lamp on the wall stands on a gilded plate (`HALL.sconce`).
