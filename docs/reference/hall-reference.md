@@ -164,7 +164,7 @@ makes from the facts of its sources.
   with gilded ribs on the bay grid joins the walls to the coffered field (derived). The ceiling shows in the views from the stalls.
 - The chandeliers hang in a row along the long axis of the ceiling, as tiers of crystal drops and
   beads on gilded rings, as in Vienna and Berlin (section 3). They hang close under the ceiling,
-  so that the crest of the organ stays in view from the stalls (derived). The crystal is a warm
+  so that the top of the organ stays in view from the stalls (derived). The crystal is a warm
   champagne white in the amber light of the room, and never a cool white.
 - The balconies have cream fronts with gilded rosettes and a red panel in each bay, on pillars with
   a cream shaft and a gilded base and capital (section 3).

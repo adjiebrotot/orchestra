@@ -870,8 +870,8 @@ void main() {
   } else if (kind == ${HALL_KIND.frieze}) {
     // The frieze of the entablature: ivory with a gilded running scroll, and in the middle of each
     // bay a tablet with the name of a composer in gilded capitals. The wall over the organ has a
-    // gilded wreath with a rosette in place of a name, because the crest of the organ hides it. A
-    // slat wall has bays of its own.
+    // gilded wreath with a rosette in place of a name, so that the wall over the organ stays calm.
+    // A slat wall has bays of its own.
     float fa = along;
     float farc = arc;
     bool splay = abs(n.x) > 0.2 && abs(n.z) > 0.2;

@@ -1660,8 +1660,9 @@ hall wins over the round hall that `scene.png` shows (design 1).
   serif fonts and the common serif fonts of each platform after them, so the download does not
   grow. The bays count from the stage: the slat walls first, then the two side walls in turn, then
   the wall at the audience end, so Beethoven stands nearest to the stage. The text reads from left
-  to right for a viewer who faces the wall. The frieze over the organ keeps a gilded wreath in
-  each bay, because the crest hides it. Without a canvas, each bay keeps the wreath. The cornice has a gilded bed moulding, dentils (kind `dentil`), the
+  to right for a viewer who faces the wall. The frieze over the organ has no name and keeps a
+  gilded wreath in each bay, so that the wall over the organ stays calm. Without a canvas, each
+  bay keeps the wreath. The cornice has a gilded bed moulding, dentils (kind `dentil`), the
   modillions on the grid of the bays (`ORDER.modillion`), a corona, and a gilded cyma. Each band
   of the cornice stands out more than the band under it, so its foot shows as a dark line from
   below. A run reaches past its corner by the reach of the cornice, so two runs meet with no gap.
@@ -1857,7 +1858,7 @@ hall wins over the round hall that `scene.png` shows (design 1).
   crystal beads run from the top ring to the widest ring, and a swag of beads hangs between two
   lamps of the widest ring (`addBeads()`). Lamps with soft glows stand on two rings, a hub lamp
   lights the crystal from the inside, and a crystal ball and a pendant end the stem. The
-  chandelier hangs close under the ceiling, so that it does not hide the crest of the organ from
+  chandelier hangs close under the ceiling, so that it does not hide the top of the organ from
   the stalls and from the default view. The crystal is a warm champagne white, so that no cool or
   blue light shows in the hall. It is a bright body (`lampMaterial()` of `scene/hall-lamps.ts`): a
   dim body with a glint where a facet mirrors the lit stage toward the camera. A hash turns each
