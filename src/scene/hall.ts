@@ -265,6 +265,12 @@ export const HALL_LIGHT = {
    */
   seatEdge: [0.15, 0.068, 0.022],
   /**
+   * The strength of the soft warm fall of the light on the red cloth of the seats, as a factor of
+   * its color. A seat reads as rich red velvet in a soft fall of the light and never as a black
+   * slab. The fall ends with the distance from the stage ({@link HALL_LIGHT}.fall).
+   */
+  seatGlow: 0.6,
+  /**
    * The light of the ceiling: a faint warm base for the whole ceiling, so that the coffers read in
    * the dark, and the strength of the pool of each chandelier on it.
    */
@@ -576,6 +582,7 @@ function shellMaterial(
       uRows: { value: new Vector3(...rows) },
       uOrganWash: { value: new Vector3(...light.organWash) },
       uSeatEdge: { value: new Vector3(...light.seatEdge) },
+      uSeatGlow: { value: light.seatGlow },
       uCeilingLight: { value: new Vector2(...light.ceiling) },
       uEndWash: { value: light.endWash },
       uOrgan: {

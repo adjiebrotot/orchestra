@@ -159,6 +159,7 @@ uniform float uWallHeight;
 uniform vec4 uGlow;
 uniform vec3 uOrganWash;
 uniform vec3 uSeatEdge;
+uniform float uSeatGlow;
 uniform vec2 uCeilingLight;
 uniform float uEndWash;
 uniform float uTop;
@@ -556,6 +557,9 @@ void main() {
         albedo = mix(albedo, uWood * 0.8, smoothstep(0.07, 0.04, edgeX) * (1.0 - cap));
       }
     }
+    // The red cloth takes a soft fall of the warm light, so that a seat reads as rich red velvet
+    // and not as a black slab. The fall ends with the distance from the stage, as the edge does.
+    glowAdd += albedo * uWarm * uSeatGlow * exp(-length(vec3(p.x, p.y - 0.25 * uUnit, p.z)) / (uGlow.w * uUnit));
     // The foot of a backrest is in the shade of the row, and the cushion is in the shade of the
     // backrest in front of it.
     velvet = 1.0;

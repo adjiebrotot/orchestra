@@ -1686,10 +1686,12 @@ hall wins over the round hall that `scene.png` shows (design 1).
   gives a seat a padded panel and a wooden cap on its backrest, and a wooden post at each seam on
   its rear. A box of wood stands between two seats as an arm rest (`SEATS.arm`, `addSeatRow()`). A
   red carpet with a gilded border and a lattice of diamonds lies in front of the stage and in each
-  aisle (`addCarpets()`, `SEATS.carpet`). The seats stay empty, and the house is dark (the lowest
-  rank of the light, 4.5, walls). Only a faint warm edge lies on the cap of each backrest
-  (`HALL_LIGHT.seatEdge`), so that the rows read as velvet and not as a black hole. The edge falls
-  with the distance from the stage, so the rows nearest to the camera fall into a deep warm shade.
+  aisle (`addCarpets()`, `SEATS.carpet`). The seats stay empty, and the house is the lowest rank of
+  the light (4.5, walls). The red cloth takes a soft warm fall of the light
+  (`HALL_LIGHT.seatGlow`), and a faint warm edge lies on the cap of each backrest
+  (`HALL_LIGHT.seatEdge`), so that the rows read as rich red velvet and never as black slabs. The
+  fall ends with the distance from the stage, so the rows nearest to the camera fall into a deep
+  warm shade.
 - **Apron.** The front of the stage is one panelled face along its curved front edge, from one side
   wall to the other (`addApron()` of `scene/hall-apron.ts`). The face and the nosing are polylines
   with the corners of `frontCorners()`, the same corners as the cut of the boards. A gilded nosing
