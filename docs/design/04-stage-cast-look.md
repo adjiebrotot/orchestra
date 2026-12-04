@@ -1718,23 +1718,25 @@ hall wins over the round hall that `scene.png` shows (design 1).
   the lamps of the side walls start where it ends. The faces are fixed, so that they never hide a
   player.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of `scene/hall-ceiling.ts`).
-  The shader draws coffers of cream plaster with ribs, a gilded line along each rib, a gilded
-  fillet around each recess, and a gilded rosette with a boss in the middle of each coffer. The
-  gilding shines as the other gilding does (`HALL_MATERIAL`), so the ceiling shows in the views
-  from the stalls. A whole and odd number of coffers fills each
-  direction (`ceilingPlan()`, `CEILING.coffer`). A cornice of three steps runs around the top of the
-  four walls (`CEILING.cornice`). A chandelier hangs in the middle of every second coffer of the
-  middle column, so that the chandeliers stand in a row along the long axis, as in Vienna and Berlin
+  The shader draws coffers of cream plaster with ribs, a gilded line along each rib, a gilded fillet
+  around each recess, and a gilded rosette with a boss in the middle of each coffer. The gilding
+  shines as the other gilding does (`HALL_MATERIAL`), so the ceiling shows in the views from the
+  stalls. A whole and odd number of coffers fills each direction (`ceilingPlan()`,
+  `CEILING.coffer`). A cornice of three steps runs around the top of the four walls
+  (`CEILING.cornice`). A chandelier hangs in the middle of every second coffer of the middle column,
+  so that the chandeliers stand in a row along the long axis, as in Vienna and Berlin
   (`CEILING.chandelier`): a chain, a gilded cap, a bell of crystal with a lighter and a darker facet
   in turn, a bowl of warm light under the bell, a gilded ring with lamps and soft glows around its
   rim, and a fringe of crystal drops under the ring (`addBell()`). Its pool of light warms the
-  coffers around it. A chandelier never fades, because it hangs high. A camera above the room sees
-  through the ceiling, as through the near wall. Each lamp of the beams stands in a dark slot in the
-  middle of a coffer of one row, in mirror pairs (`HALL_SLOTS`, `slotLamps()` of
-  `scene/hall-slots.ts`). A slot is a narrow dark recess (`HALL_SLOTS.half`, `HALL_SLOTS.inside`),
-  which the shell shader draws over the rosette of the coffer (`uSlots`). The lens of the lamp shows
-  in it as a small, dim, warm point (`HALL_SLOTS.lensLight`). The point shows only to a camera in
-  front of the lamp, so a camera behind the lamp sees a dark slot and no glare spot.
+  coffers around it. A faint warm base light (`HALL_LIGHT.ceiling`) keeps the coffers readable in
+  the dark upper volume, as the ceiling of a lit hall is, and it stays a deep shade. A chandelier
+  never fades, because it hangs high. A camera above the room sees through the ceiling, as through
+  the near wall. Each lamp of the beams stands in a dark slot in the middle of a coffer of one row,
+  in mirror pairs (`HALL_SLOTS`, `slotLamps()` of `scene/hall-slots.ts`). A slot is a narrow dark
+  recess (`HALL_SLOTS.half`, `HALL_SLOTS.inside`), which the shell shader draws over the rosette of
+  the coffer (`uSlots`). The lens of the lamp shows in it as a small, dim, warm point
+  (`HALL_SLOTS.lensLight`). The point shows only to a camera in front of the lamp, so a camera
+  behind the lamp sees a dark slot and no glare spot.
 - **Lamps.** Warm lamps with a soft glow disc (`HALL.glow`) stand on each rail above each column, as
   globes of 32 faces (`HALL.lampSize`), as the globe lamps on the columns of `hall-target.webp`, and
   hang on the walls (`HALL.wallLamps`). A lamp on the wall stands on a gilded plate (`HALL.sconce`).

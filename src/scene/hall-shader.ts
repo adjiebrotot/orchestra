@@ -142,6 +142,7 @@ uniform float uWallHeight;
 uniform vec4 uGlow;
 uniform vec3 uOrganWash;
 uniform vec3 uSeatEdge;
+uniform vec2 uCeilingLight;
 uniform float uTop;
 uniform vec3 uRows;
 uniform vec2 uOrgan;
@@ -667,11 +668,12 @@ void main() {
 
   vec3 light = roomLight(p, n) + uPoolColor * lampPools(p.y, dx) * poolScale;
   if (kind == ${HALL_KIND.ceiling}) {
-    // The pool of light of each chandelier on the ceiling.
+    // The faint warm base of the ceiling, and the pool of light of each chandelier on it.
+    light += uWarm * uCeilingLight.x;
     float sigma = 0.3 * uUnit;
     for (int i = 0; i < ${CHANDELIER_SLOTS}; i++) {
       vec2 d = p.xz - uChand[i];
-      light += uPoolColor * 0.8 * exp(-dot(d, d) / (sigma * sigma));
+      light += uPoolColor * uCeilingLight.y * exp(-dot(d, d) / (sigma * sigma));
     }
   }
   if (kind == ${HALL_KIND.chandelier}) {

@@ -253,6 +253,11 @@ export const HALL_LIGHT = {
    */
   seatEdge: [0.15, 0.068, 0.022],
   /**
+   * The light of the ceiling: a faint warm base for the whole ceiling, so that the coffers read in
+   * the dark, and the strength of the pool of each chandelier on it.
+   */
+  ceiling: [0.08, 0.6],
+  /**
    * The amber color of the light of the stage and of the lamps, and the dim amber color of the
    * room above. The target image of the hall (`docs/reference/hall-target.webp`) shows warm wood,
    * cream, and gold in amber light, with a room above the stage that is darker than the stage.
@@ -548,6 +553,7 @@ function shellMaterial(
       uRows: { value: new Vector3(...rows) },
       uOrganWash: { value: new Vector3(...light.organWash) },
       uSeatEdge: { value: new Vector3(...light.seatEdge) },
+      uCeilingLight: { value: new Vector2(...light.ceiling) },
       uOrgan: {
         value: new Vector2(floorY + ORGAN.base * unit, (ORGAN.halfWidth + 0.2) * unit),
       },
