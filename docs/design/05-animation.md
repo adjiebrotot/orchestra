@@ -1566,6 +1566,14 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   peak of the acceleration of the baton. A sine arc turned the vertical speed of the tip in one
   frame at each beat, by up to 14 m/s in a Presto, and a staccato stroke stood still at the top
   for 60% of each beat and then moved in about 5 frames, so the baton ticked as a machine.
+- **Size by tempo and density.** A beat shorter than `BATON_SIZE.slowBeatSec` is smaller, by the
+  square root of its part of that time (at least `minTempo`), and a beat in one keeps `oneBeat` of
+  its size. The rate of note starts around a beat (`denseSec`, a chord counts as one start) gives
+  a density from `denseFrom` to `denseTo`: a dense passage makes the beat `denseSize` larger, and
+  its stroke takes the energy of a loud stroke (`loudEnergy`). Reason: a fast beat travels a
+  shorter distance than a slow beat, and a conductor beats in one only at a fast tempo, with the
+  wrist and the forearm. With one size for each tempo, the tip of a Presto in one rose 0.53 m
+  (p2 to p98) in each bar.
 - **Loop.** A stroke with little move to the side, such as each stroke of a beat in one, makes a
   narrow loop (`CONDUCTOR_MOTION.loop`, `loopOf()`): the tip rebounds up and out, crosses the top
   inward, and falls into the ictus. Reason: a conductor beats a triple groove in one as a circle

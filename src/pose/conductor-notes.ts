@@ -1,5 +1,6 @@
 import type { Beat, PlayerNote } from '../score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
+import { rampOf } from './conductor-left.ts';
 import { EXPRESSION_MOTION } from './conductor-expression.ts';
 import type { ExpressionTrack } from './conductor-expression.ts';
 import { COUNT_IN, inCountIn } from './count-in.ts';
@@ -90,6 +91,33 @@ export const CONDUCTOR_MOTION = {
 /** The peak of `x^2 (1 - x)^4`, at x = 1/3, which {@link loopOf} divides by. */
 const LOOP_PEAK = (1 / 9) * (16 / 81);
 
+/**
+ * The size of the beat by the tempo and by the density of the notes (design 5.4). A fast beat
+ * travels a shorter distance than a slow beat (`conductor-technique.md`, section 1), and a beat in
+ * one comes only at a fast tempo, so it is small too: the wrist and the forearm make it. More
+ * note starts in each second make the beat larger and more energetic.
+ */
+export const BATON_SIZE = {
+  /** A conducted beat of this length or longer keeps its full size, in seconds. */
+  slowBeatSec: 0.75,
+  /**
+   * A shorter beat keeps the square root of its part of `slowBeatSec`, and at least this part.
+   * A beat of 0.43 s keeps 0.76.
+   */
+  minTempo: 0.6,
+  /** A beat in one (pattern 1) keeps this part of its size. */
+  oneBeat: 0.45,
+  /** The density of the notes is 0 at this rate of note starts in each second, and 1 at `denseTo`. */
+  denseFrom: 3,
+  denseTo: 10,
+  /** The rate of note starts at a beat counts this time before the beat and after it, in seconds. */
+  denseSec: 1,
+  /** Two note starts closer than this time count as one start, in seconds: a chord. */
+  chordSec: 0.02,
+  /** The gesture size grows by this part at the full density. */
+  denseSize: 0.25,
+} as const;
+
 /** The baton data that the pose looks up at each frame. */
 export interface BatonTrack {
   /** The times of the conducted beats, sorted. */
@@ -100,7 +128,10 @@ export interface BatonTrack {
   readonly arcs: Float64Array;
   /** The staccato weight of the stroke from each beat to the next: 0 legato, 1 staccato. */
   readonly snaps: Float32Array;
-  /** The energy of the stroke from each beat to the next: the loud weight, from 0 to 1. */
+  /**
+   * The energy of the stroke from each beat to the next, from 0 to 1: the larger of the loud
+   * weight and the density of the notes.
+   */
   readonly energies: Float32Array;
   /**
    * The point of the baton before the first beat and after the last beat: the point of the last
@@ -143,10 +174,56 @@ function beatLoudness(
 }
 
 /**
+ * Gives the density of the notes at each beat (design 5.4): the rate of note starts in the time
+ * of `BATON_SIZE.denseSec` before and after the beat, as a weight from `denseFrom` to `denseTo`.
+ * The starts of a chord count as one start.
+ *
+ * @param beats The times of the beats, sorted.
+ * @param notes The notes of the score, sorted by start.
+ * @returns The density of each beat, from 0 to 1.
+ */
+function beatDensity(beats: Float64Array, notes: readonly PlayerNote[]): Float32Array {
+  const s = BATON_SIZE;
+  const starts: number[] = [];
+  for (const note of notes) {
+    const last = starts.at(-1);
+    if (last === undefined || note.startSec - last >= s.chordSec) {
+      starts.push(note.startSec);
+    }
+  }
+  const sorted = Float64Array.from(starts);
+  return Float32Array.from(beats, (time) => {
+    const count =
+      lastAtOrBefore(sorted, time + s.denseSec) - lastAtOrBefore(sorted, time - s.denseSec);
+    return rampOf(count / (2 * s.denseSec), s.denseFrom, s.denseTo);
+  });
+}
+
+/**
+ * Gives the part of the size that a beat keeps for its tempo (design 5.4): a beat in one keeps
+ * `BATON_SIZE.oneBeat`, and a beat shorter than `slowBeatSec` keeps the square root of its part.
+ *
+ * @param beats The conducted beats, sorted by time.
+ * @param times The times of the beats.
+ * @param k The index of the beat.
+ * @returns The part, from `minTempo` to 1.
+ */
+function tempoSize(beats: readonly Beat[], times: Float64Array, k: number): number {
+  const s = BATON_SIZE;
+  if (beats[k]?.pattern === 1) {
+    return s.oneBeat;
+  }
+  const time = times[k] ?? 0;
+  const beatSec = k > 0 ? time - (times[k - 1] ?? 0) : (times[k + 1] ?? time + 1) - time;
+  return Math.min(1, Math.max(s.minTempo, Math.sqrt(beatSec / s.slowBeatSec)));
+}
+
+/**
  * Calculates the baton data of a score (design 5.4). Each beat has the point of its pattern,
  * scaled by the gesture size of the loudness of the beat. A loud passage makes the pattern larger
- * and higher, and a soft passage makes it smaller and lower (`EXPRESSION_MOTION`). Each stroke
- * takes the staccato weight of its beat.
+ * and higher, and a soft passage makes it smaller and lower (`EXPRESSION_MOTION`). A fast beat
+ * and a beat in one are smaller, and dense notes make the beat larger and more energetic
+ * (`BATON_SIZE`). Each stroke takes the staccato weight of its beat.
  *
  * @param beats The conducted beats of the score, sorted by time.
  * @param notes The notes of the score, sorted by start.
@@ -164,13 +241,15 @@ export function buildBatonTrack(
   const e = EXPRESSION_MOTION;
   const times = Float64Array.from(beats, (b) => b.timeSec);
   const loud = beatLoudness(times, notes, loudness);
+  const dense = beatDensity(times, notes);
   const sizes = Array.from(loud, (l, k) => {
     const dynamics =
       1 +
       e.loudSize * (expression.loud[k] ?? 0) -
       e.softSize * (expression.soft[k] ?? 0) +
-      e.riseSize * (expression.rise[k] ?? 0);
-    return m.scale * gestureSize(l, 1) * dynamics;
+      e.riseSize * (expression.rise[k] ?? 0) +
+      BATON_SIZE.denseSize * (dense[k] ?? 0);
+    return m.scale * gestureSize(l, 1) * dynamics * tempoSize(beats, times, k);
   });
   const points = new Float64Array(2 * beats.length);
   const arcs = new Float64Array(beats.length);
@@ -192,7 +271,7 @@ export function buildBatonTrack(
     points,
     arcs,
     snaps: expression.snap,
-    energies: expression.loud,
+    energies: Float32Array.from(expression.loud, (l, k) => Math.max(l, dense[k] ?? 0)),
     rest: [x * size, y * size],
     ready: [0, (y + m.readyLift) * size],
   };

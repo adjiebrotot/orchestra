@@ -208,7 +208,11 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   its stroke more energetic: more of the staccato form, with a faster rebound, a longer float, and
   a faster fall into a sharper stop at the ictus (`loudEnergy`), as the forte of section 1 is
   "more energetic" more than larger, and as a sharper acceleration articulates the beat more
-  strongly (section 7b). The body comes
+  strongly (section 7b). A fast beat is smaller, because a fast beat travels a shorter distance
+  (section 1), and a beat in one is small, because it comes only at a fast tempo
+  (`BATON_SIZE.oneBeat`, derived). More note starts in each second make the beat larger and more
+  energetic (`BATON_SIZE.denseSize`, derived from the larger beat of a louder sound of section 1).
+  The body comes
   up with the head (`loudLean`, `loudHead`). A crescendo grows the beat over the build
   (`riseSize`), opens the chest, and raises the head and the shoulders (`riseLean`, `riseHead`,
   `riseShrug`), as the open arms and the rising shoulders of section 2. A soft passage makes the
