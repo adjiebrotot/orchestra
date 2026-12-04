@@ -186,6 +186,9 @@ makes from the facts of its sources.
   and a panelled back wall with a small lamp show (derived).
 - A red curtain hangs behind each box, and at each side of each tall window, as in
   `hall-target.webp` (section 2).
+- A tall window has small near-square panes in a grid of glazing bars, as the windows of the
+  secular buildings of the 18th and 19th century, also in its arch head. A cross of bars or a fan
+  of bars in the arch made the window read as church glass (derived).
 - The lamps of the walls, of the rails, and of the boxes are brass sconces with shades of frosted
   glass, as in `hall-target.webp` (section 2). The open top of a shade throws a scallop of warm
   light up the wall, and its foot throws a shorter one down (derived).

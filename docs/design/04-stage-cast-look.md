@@ -1604,7 +1604,11 @@ hall wins over the round hall that `scene.png` shows (design 1).
   of the room, ivory the second, and gold and red velvet the accents. Over the entablature of the
   order, the attic has a plain ivory pier over each pilaster and a recessed ivory panel with a
   gilded bead and a gilded wreath in each bay (`atticPanel()`). A window has a frame of plaster with a gilded edge, a
-  cross of bars, and dark glass with a faint warm reflection of the room (`HALL_LIGHT.moon`).
+  grid of small near-square panes between thin glazing bars, and dark glass with a faint warm
+  reflection of the room (`HALL_LIGHT.moon`). The grid runs on into the arch head, where the arch
+  cuts it, with no radial bars, so that the window reads as the sash window of a secular building
+  and never as church glass. Where a pane is smaller than a few pixels, the bars fade to their
+  mean cover, so that the grid makes no moire.
   Under the lowest balcony, each wall also has real pilasters at the edges of its bays (`addWallPilasters()` of `scene/hall-pilaster.ts`), which
   share their form with the pilasters of the stage wall (`PILASTER`). The wall at the audience end
   has a door of two leaves in the bays that `stageDoorBay()` gives (`doorLeaves()`). A wall holds an

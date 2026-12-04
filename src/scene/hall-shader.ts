@@ -499,7 +499,7 @@ void main() {
           }
         }
       }
-      // A tall arched window in every second bay, with a frame, a cross of bars, and the warm
+      // A tall arched window in every second bay, with a frame, a grid of small panes, and the warm
       // light behind the glass. The organ takes the middle of the wall behind the stage.
       float wx = abs(cell) * arc;
       float halfW = 0.27 * arc;
@@ -514,10 +514,17 @@ void main() {
       if (inner > -frameW && a > uWindow.x - frameW && away > 0.5 && mod(floor(bay), 2.0) < 0.5) {
         if (inner > 0.0) {
           float t = (a - uWindow.x) / (uWindow.y - uWindow.x);
-          float bars = max(
-            step(wx, 0.006 * uUnit),
-            step(abs(fract((a - uWindow.x) / (0.1 * uUnit)) - 0.5), 0.025)
-          );
+          // Small panes of near-square glass between thin glazing bars, as the sash windows of
+          // the secular buildings of the 18th and 19th century. The grid runs on into the arch
+          // head, where the arch cuts it. Where a pane is smaller than a few pixels, the bars
+          // fade to their mean cover, so that the grid makes no moire.
+          vec2 pane = vec2(0.5 * halfW, 0.6 * halfW);
+          vec2 g = vec2(cell * arc + halfW, a - uWindow.x) / pane;
+          vec2 gap = (0.5 - abs(fract(g) - 0.5)) * pane;
+          float bar = 0.0025 * uUnit;
+          float bars = aa(min(gap.x, gap.y) - bar);
+          float cover = 1.0 - (1.0 - 2.0 * bar / pane.x) * (1.0 - 2.0 * bar / pane.y);
+          bars = mix(bars, cover, clamp(3.0 * max(fwidth(g.x), fwidth(g.y)) - 0.5, 0.0, 1.0));
           albedo = uGold * 0.25;
           glowAdd = uMoon * (0.5 + 0.7 * t) * (1.0 - 0.85 * bars);
           albedo = gild(albedo, uGold * 0.7, bars, metal);
