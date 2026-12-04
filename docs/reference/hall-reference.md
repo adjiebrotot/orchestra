@@ -153,8 +153,9 @@ makes from the facts of its sources.
   floor and falls down from the ceiling, and each polished slat catches a soft band of it.
 - The ceiling stays in a deep warm shade, and a faint warm base light keeps its coffers readable.
   The pool of each chandelier warms the coffers around it (`HALL_LIGHT.ceiling`).
-- The coffered ceiling is gilded: each rib has a gold line, and each coffer has a gold rosette, as
-  in the photos of Vienna and Prague (section 3). The ceiling shows in the views from the stalls.
+- The coffered ceiling is gilded: real beams of ivory with gilded beads frame the coffers, and each
+  coffer has a gold rosette, as in the photos of Vienna and Prague (section 3). A cove of ivory
+  with gilded ribs on the bay grid joins the walls to the coffered field (derived). The ceiling shows in the views from the stalls.
 - The chandeliers hang in a row along the long axis of the ceiling, as tiers of crystal drops and
   beads on gilded rings, as in Vienna and Berlin (section 3). They hang close under the ceiling,
   so that the crest of the organ stays in view from the stalls (derived). The crystal is a warm

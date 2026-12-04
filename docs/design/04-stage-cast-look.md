@@ -1793,12 +1793,19 @@ hall wins over the round hall that `scene.png` shows (design 1).
   shell around the stage stays warm wood. The attic and the cornice of the ceiling continue along
   the wall.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of `scene/hall-ceiling.ts`).
-  The shader draws coffers of cream plaster with ribs, a gilded line along each rib, a gilded fillet
-  around each recess, and a gilded rosette with a boss in the middle of each coffer. The gilding
+  The shader draws coffers of cream plaster with a gilded fillet around each recess and a gilded
+  rosette with a boss in the middle of each coffer. A beam of ivory hangs under each line between
+  two coffers (`CEILING.beam`, `addBeams()`), with a gilded boss where two beams cross. The beams
+  have the kind `ceiling`, and the shader draws a gilded bead along each lower edge of a beam and a
+  fine gilded line along its foot (`uBeam` of `ceilingUniforms()`). A cove of ivory runs around the
+  whole room, from the cornice of the walls to the edge of the coffered field, with a mitre at
+  each corner (`COVE`, `addCove()` of `scene/hall-cove.ts`, kind `cove`). A gilded rib crosses the
+  cove on each pilaster axis, and a gilded bead runs along its foot and its top. The cove and the
+  bosses take the light of the ceiling. The gilding
   shines as the other gilding does (`HALL_MATERIAL`), so the ceiling shows in the views from the
   stalls. A whole and odd number of coffers fills each direction (`ceilingPlan()`,
-  `CEILING.coffer`). A cornice of three steps runs around the top of the four walls
-  (`CEILING.cornice`). A chandelier hangs in the middle of every second coffer of the middle column,
+  `CEILING.coffer`). A cornice of three steps runs around the top of the walls, at the foot of the
+  cove (`CEILING.cornice`), and the attic ends under it. A chandelier hangs in the middle of every second coffer of the middle column,
   so that the chandeliers stand in a row along the long axis, as in Vienna and Berlin
   (`CEILING.chandelier`): a gilded rose on the ceiling, a short chain, and tiers of gilded rings
   around a gilded stem (`addRing()`). Crystal drops of two lengths hang from each ring, strings of

@@ -6,6 +6,7 @@ import { addPilaster } from './hall-pilaster.ts';
 import type { PrismFace, TriangleList, WallFrame } from './hall-mesh.ts';
 import { BALCONY } from './hall-balcony.ts';
 import { CEILING } from './hall-ceiling.ts';
+import { COVE } from './hall-cove.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import { SPLAY, splayDepth, splayWalls } from './hall-splay.ts';
@@ -171,7 +172,7 @@ export function orderUniforms(room: HallRoom): OrderUniforms {
   const lines = orderLines(room);
   const floor = room.floorY;
   const splay = splayWalls(room)[0];
-  const cornice = Math.max(...CEILING.cornice.map((step) => step.low));
+  const cornice = COVE.height + Math.max(...CEILING.cornice.map((step) => step.low));
   const corniceFoot = room.top - cornice * room.unit - floor;
   return {
     uOrder: {

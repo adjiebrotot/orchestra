@@ -1,8 +1,12 @@
+import { Vector2 } from 'three';
+
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { addColumn } from './hall-balcony.ts';
 import { addLamp } from './hall-lamps.ts';
 import type { HallLamp } from './hall-lamps.ts';
+import { COVE, addCove, coveEdge } from './hall-cove.ts';
+import type { PlanPoint } from './hall-cove.ts';
 import { addBox, addFacing, addPrism } from './hall-mesh.ts';
 import type { TriangleList } from './hall-mesh.ts';
 import { oddBays, roomCenter } from './hall-room.ts';
@@ -14,6 +18,11 @@ import { splayWalls } from './hall-splay.ts';
 export const CEILING = {
   /** The wanted width of a coffer of the ceiling. */
   coffer: 0.4,
+  /**
+   * A beam between two coffers: its width and its depth under the plane of the ceiling, and the
+   * half width and the drop of the gilded boss where two beams cross.
+   */
+  beam: { width: 0.06, depth: 0.03, boss: 0.022, drop: 0.008 },
   /**
    * A chandelier of crystal on gilded rings, as the chandeliers of the Golden Hall of Vienna. It
    * hangs close under the ceiling, so that it does not hide the crest of the organ from the seats.
@@ -43,8 +52,9 @@ export const CEILING = {
     pendant: 0.05,
   },
   /**
-   * The cornice around the top of the walls: three steps, each with its distance under the top,
-   * its height, and how far it stands out from the wall. The steps go from the top down.
+   * The cornice around the top of the walls, at the foot of the cove ({@link COVE}): three steps,
+   * each with its distance under the foot of the cove, its height, and how far it stands out from
+   * the wall. The steps go from the top down.
    */
   cornice: [
     { low: 0.012, high: 0, out: 0.04, gilded: false },
@@ -340,6 +350,120 @@ function addChandelier(
   );
 }
 
+/** The uniforms of the shell shader for the beams of the ceiling. */
+export interface CeilingUniforms {
+  /** The depth of a beam under the plane of the ceiling, and the height of that plane, in meters. */
+  readonly uBeam: { value: Vector2 };
+}
+
+/**
+ * Gives the uniforms of the shell shader for the beams of the ceiling.
+ *
+ * @param room The plan.
+ * @returns The uniforms.
+ */
+export function ceilingUniforms(room: HallRoom): CeilingUniforms {
+  return { uBeam: { value: new Vector2(CEILING.beam.depth * room.unit, room.top) } };
+}
+
+/**
+ * Gives the part of a line on the plan that lies inside a convex outline: the least and the
+ * largest value along the line.
+ *
+ * @param edge The convex outline.
+ * @param axis 0 for a line of fixed x that runs along z, 1 for a line of fixed z that runs along x.
+ * @param at The fixed value of the line.
+ * @returns The first and the last value along the line, or undefined when the line misses.
+ */
+function spanInside(
+  edge: readonly PlanPoint[],
+  axis: 0 | 1,
+  at: number,
+): readonly [number, number] | undefined {
+  const other = axis === 0 ? 1 : 0;
+  const hits: number[] = [];
+  for (const [i, a] of edge.entries()) {
+    const b = edge[(i + 1) % edge.length] ?? a;
+    const da = a[axis] - at;
+    const db = b[axis] - at;
+    if (da * db <= 0 && da !== db) {
+      const t = da / (da - db);
+      hits.push(a[other] + (b[other] - a[other]) * t);
+    }
+  }
+  return hits.length < 2 ? undefined : [Math.min(...hits), Math.max(...hits)];
+}
+
+/**
+ * Adds the beams of the coffered ceiling: a beam of ivory under each line between two coffers,
+ * from the inner edge of the cove to the other edge, and a gilded boss where two beams cross. The
+ * beams have the kind `ceiling`, so the shader draws their gilded beads and they take the light of
+ * the ceiling. A boss has the kind `cove` with the color of the gold, so it also takes that light.
+ * The parts have no top face, so a camera above the room sees through them.
+ *
+ * @param list The triangles of the shell.
+ * @param room The plan.
+ * @param palette The colors.
+ */
+function addBeams(list: TriangleList, room: HallRoom, palette: HallPalette): void {
+  const { unit, top, x0, z0 } = room;
+  const [width, length] = ceilingPlan(room).coffer;
+  const edge = coveEdge(room);
+  const half = (CEILING.beam.width * unit) / 2;
+  const foot = top - CEILING.beam.depth * unit;
+  const xs: number[] = [];
+  const zs: number[] = [];
+  for (let x = x0 + width; x < room.x1 - width / 2; x += width) {
+    xs.push(x);
+  }
+  for (let z = z0 + length; z < room.z1 - length / 2; z += length) {
+    zs.push(z);
+  }
+  for (const x of xs) {
+    const span = spanInside(edge, 0, x);
+    if (span) {
+      addBox(
+        list,
+        [x - half, foot, span[0]],
+        [x + half, top, span[1]],
+        palette.plaster,
+        HALL_KIND.ceiling,
+        ['+y'],
+      );
+    }
+  }
+  for (const z of zs) {
+    const span = spanInside(edge, 1, z);
+    if (span) {
+      addBox(
+        list,
+        [span[0], foot, z - half],
+        [span[1], top, z + half],
+        palette.plaster,
+        HALL_KIND.ceiling,
+        ['+y'],
+      );
+    }
+  }
+  const boss = CEILING.beam.boss * unit;
+  const drop = CEILING.beam.drop * unit;
+  for (const x of xs) {
+    const span = spanInside(edge, 0, x);
+    for (const z of zs) {
+      if (span && z > span[0] && z < span[1]) {
+        addBox(
+          list,
+          [x - boss, foot - drop, z - boss],
+          [x + boss, foot, z + boss],
+          palette.gold,
+          HALL_KIND.cove,
+          ['+y'],
+        );
+      }
+    }
+  }
+}
+
 /**
  * Adds the ceiling (design 4.5, hall): one quad that turns down, which the shader draws as coffers,
  * and the chandeliers that hang from it. A camera above the room sees through the ceiling, because
@@ -369,6 +493,8 @@ export function addCeiling(
     HALL_KIND.ceiling,
     [0, -1, 0],
   );
+  addBeams(list, room, palette);
+  addCove(list, room, palette);
   addCornice(list, room, palette);
   for (const place of ceilingPlan(room).chandeliers) {
     addChandelier(list, lamps, room, place, palette);
@@ -376,8 +502,8 @@ export function addCeiling(
 }
 
 /**
- * Adds the cornice around the top of the four walls and of the two slat walls: three steps that
- * stand out more and more toward the ceiling. A run along a slat wall reaches past its two ends
+ * Adds the cornice around the top of the four walls and of the two slat walls, at the foot of the
+ * cove: three steps that stand out more and more toward the cove. A run along a slat wall reaches past its two ends
  * by its reach, so that it meets the runs of the walls beside it with no gap. The faces are fixed
  * ({@link FIXED_KIND}): they stand on a wall.
  *
@@ -386,7 +512,8 @@ export function addCeiling(
  * @param palette The colors.
  */
 function addCornice(list: TriangleList, room: HallRoom, palette: HallPalette): void {
-  const { unit, x0, x1, z0, z1, top } = room;
+  const { unit, x0, x1, z0, z1 } = room;
+  const top = room.top - COVE.height * unit;
   const kind = HALL_KIND.ornament + FIXED_KIND;
   for (const step of CEILING.cornice) {
     const low = top - step.low * unit;

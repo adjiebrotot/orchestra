@@ -39,6 +39,7 @@ export const HALL_KIND = {
   capital: 24,
   velvet: 25,
   tracery: 26,
+  cove: 27,
 } as const;
 
 /**
@@ -50,6 +51,7 @@ const SOLID_KINDS: ReadonlySet<number> = new Set([
   HALL_KIND.stageWall,
   HALL_KIND.ceiling,
   HALL_KIND.chandelier,
+  HALL_KIND.cove,
 ]);
 
 /**
@@ -198,6 +200,7 @@ uniform float uPlain;
 uniform vec2 uBox;
 uniform vec4 uSlatWash;
 uniform vec2 uSlatReach;
+uniform vec2 uBeam;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -932,13 +935,22 @@ void main() {
     }
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.ceiling}) {
-    // The ceiling: coffers with ribs between them, a gilded line along each rib, a gilded fillet
-    // around each recess, and a gilded rosette with a boss in the middle of each coffer.
+    // The ceiling: coffers with beams between them, a gilded fillet around each recess, and a
+    // gilded rosette with a boss in the middle of each coffer. The beams are geometry under the
+    // plane of the ceiling (uBeam): ivory, with a gilded bead along each lower edge and a fine
+    // gilded line along the middle of the foot.
     vec2 f = fract((p.xz - vec2(uRoom.x - uRoom.z, uRoom.y - uRoom.w)) / uCoffer) - 0.5;
     vec2 e = (0.5 - abs(f)) * uCoffer;
     float edge = min(e.x, e.y);
     float rib = 0.03 * uUnit;
-    if (edge < rib) {
+    float under = uBeam.y - p.y;
+    if (under > 0.002 * uUnit) {
+      bool foot = n.y < -0.5;
+      albedo = uPlaster * (foot ? 0.95 : 0.78);
+      float bead = foot ? rib - edge : uBeam.x - under;
+      albedo = gild(albedo, uGold, smoothstep(0.007 * uUnit, 0.003 * uUnit, bead), metal);
+      albedo = gild(albedo, uGold, foot ? aa(edge - 0.0025 * uUnit) : 0.0, metal);
+    } else if (edge < rib) {
       albedo = uPlaster * 0.95;
       albedo = gild(albedo, uGold, smoothstep(0.011 * uUnit, 0.005 * uUnit, edge), metal);
     } else {
@@ -969,6 +981,14 @@ void main() {
     albedo = uGold;
     metal = 1.0;
     poolScale = 0.0;
+  } else if (kind == ${HALL_KIND.cove}) {
+    // The cove between the cornice of the walls and the ceiling: ivory that takes more light toward
+    // its top, with a gilded bead along its foot and its top. The gilded ribs are geometry with the
+    // color of the gold.
+    bool rib = length(vColor - uGold) < 0.02;
+    albedo = rib ? uGold * (0.75 + 0.3 * vLocal) : uPlaster * (0.62 + 0.3 * vLocal);
+    albedo = gild(albedo, uGold * 0.9, aa(min(vLocal, 1.0 - vLocal) - 0.035), metal);
+    poolScale = 0.0;
   } else {
     albedo = vColor;
     poolScale = 0.0;
@@ -981,8 +1001,8 @@ void main() {
     // organ with its carving glow, so that they rank below the players and above the side walls.
     light += uWarm * uEndWash;
   }
-  if (kind == ${HALL_KIND.ceiling}) {
-    // The faint warm base of the ceiling, and the pool of light of each chandelier on it.
+  if (kind == ${HALL_KIND.ceiling} || kind == ${HALL_KIND.cove}) {
+    // The faint warm base of the ceiling and of its cove, and the pool of light of each chandelier.
     light += uWarm * uCeilingLight.x;
     float sigma = 0.3 * uUnit;
     for (int i = 0; i < ${CHANDELIER_SLOTS}; i++) {
