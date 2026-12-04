@@ -2120,7 +2120,11 @@ stay intact.
     each peak has a slope to each side of its spur. A light from the side of the moon
     (`FAR_LAND.light`) gives one side light and leaves the other in blue shade. With the direction
     of the moon of the sky, both sides were in shade. A snow line at one height cuts each slope
-    into snow and rock, and the feet of each range go into the blue mist (`FAR_LAND.mist`). A
+    into snow and rock, and the feet of each range go into the blue mist (`FAR_LAND.mist`).
+    Gullies and ribs run down each slope (`FAR_LAND.gullies`): the shader of the far land
+    (`LAND_FRAGMENT`) takes a ridged noise that is long up the slope and short across it, so dark
+    rock streaks break the snow. Slopes of one flat color looked like paper cut-outs at the top of
+    the wide shots. The noise wraps once around the horizon, so it has no seam. A
     nearer range hides the feet of a farther range, because the triangles draw in their order
     with no depth write. The sky and the far hills draw after the opaque parts with the depth
     test (`FAR_ORDER`), so they shade only the pixels that no part covers. A far line of pines stands on the horizon, with far snow fields below it.

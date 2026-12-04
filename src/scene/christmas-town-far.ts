@@ -4,6 +4,8 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { mulberry32 } from '../pose/random.ts';
 import { Triangles, mix, normalOf } from './christmas-town-mesh.ts';
+import { glslFloat } from './christmas-town-snow.ts';
+import { HASH_GLSL } from './hash-glsl.ts';
 
 /**
  * The far land of the Christmas town (design 4.5, venues): three ranges of mountains at the far
@@ -98,6 +100,13 @@ const FAR_LAND = {
   forest: [0.008, 0.011, 0.024],
   /** The number of pines of the far forest on the horizon. */
   pines: 260,
+  /**
+   * The gullies and the ribs of the slopes (`LAND_FRAGMENT`): the number of cells of the noise
+   * around the horizon, its cells for each unit of the height of a direction, and the share of
+   * the light that it takes away or adds. Flat slopes with one color looked like paper cut-outs
+   * at the top of the wide shots.
+   */
+  gullies: { cells: 440, rise: 8, depth: 0.22 },
 } as const;
 
 /**
@@ -328,10 +337,38 @@ export function farGeometry(): BufferGeometry {
   return list.geometry();
 }
 
+// The far land, with gullies and ribs that run down each slope: a ridged noise that is long up
+// the slope and short across it, so that dark rock streaks break the snow and light ribs cross
+// the rock. The noise wraps once around the horizon, so it has no seam behind the camera. The
+// strip below the horizon keeps its colors.
 export const LAND_FRAGMENT = /* glsl */ `
+${HASH_GLSL}
+varying vec3 vDirection;
 varying vec3 vColor;
+
+// A value noise whose cells repeat after \`period\` cells in x.
+float wrapNoise(vec2 p, float period) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float x0 = mod(i.x, period);
+  float x1 = mod(i.x + 1.0, period);
+  float a = hash2(vec2(x0, i.y));
+  float b = hash2(vec2(x1, i.y));
+  float c = hash2(vec2(x0, i.y + 1.0));
+  float d = hash2(vec2(x1, i.y + 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
 void main() {
-  gl_FragColor = vec4(vColor, 1.0);
+  vec3 d = normalize(vDirection);
+  float cells = ${glslFloat(FAR_LAND.gullies.cells)};
+  float x = (atan(d.x, -d.z) / 6.2831853 + 0.5) * cells;
+  float y = d.y * ${glslFloat(FAR_LAND.gullies.rise)};
+  float n = wrapNoise(vec2(x, y), cells) * 0.6 + wrapNoise(vec2(x * 2.0 + 3.0, y * 1.9 + 5.0), cells * 2.0) * 0.4;
+  float rib = 1.0 - abs(2.0 * n - 1.0);
+  float depth = ${glslFloat(FAR_LAND.gullies.depth)} * smoothstep(0.0, 0.02, d.y);
+  gl_FragColor = vec4(vColor * (1.0 - depth + 2.0 * depth * rib * rib), 1.0);
   #include <colorspace_fragment>
 }
 `;
