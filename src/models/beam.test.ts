@@ -1,17 +1,20 @@
 import { describe, expect, it } from 'vitest';
 
-import { LAMP_RIG, insideBeam, lampBeam, lampFootXs, lampFootprint, lampPlace } from './beam.ts';
+import { LAMP_RIG, insideBeam, lampBeam, lampFootprint, lampPlace, lampXs } from './beam.ts';
 
 describe('lampBeam (design 4.5)', () => {
   const S = 10;
 
-  it('puts the lamps in a row above the front of the stage, on the line to the key light', () => {
+  it('puts the lamps in mirror pairs above the front of the stage', () => {
     for (let i = 0; i < LAMP_RIG.count; i++) {
       const [x, y, z] = lampPlace(S, i);
+      const [mx, my, mz] = lampPlace(S, LAMP_RIG.count - 1 - i);
       expect(y).toBeCloseTo(LAMP_RIG.height * S, 9);
-      // The lamp is toward the key light from its foot: to the left and to the audience.
-      expect(x).toBeLessThan(lampFootXs(S)[i] ?? 0);
+      expect(x).toBeCloseTo(lampXs(S)[i] ?? 0, 9);
       expect(z).toBeGreaterThan(LAMP_RIG.footZ * S);
+      expect(mx).toBeCloseTo(-x, 9);
+      expect(my).toBeCloseTo(y, 9);
+      expect(mz).toBeCloseTo(z, 9);
     }
   });
 

@@ -67,8 +67,12 @@ makes from the facts of its sources.
 - Stage lights hang on bars above the stage, and each one is focused in its own direction. A
   usual front light comes from about 45° to the left and to the right of the subject. [7]
 - (derived) A beam is brightest on its axis and near its lamp, it widens as a cone, and it ends in
-  a lit pool on the floor. The lamps of one bar aim the same way, so the beams, the pools, and the
-  shadows of the objects in them agree.
+  a lit pool on the floor. The lamps of one bar stand on both sides of the middle line and aim
+  inward, so the beams and the pools of the two sides are mirror images.
+- (derived) The lamps of a bar are not the only light on the stage. A separate light gives the
+  players a lit side and a shade side, and it sets the direction of their shadows. In a real hall
+  the two sides of the front never match exactly, so this light reads as a little more light from
+  one side.
 - (derived) A shadow is darkest where the object touches the floor, and its edge softens with the
   distance from the contact point, because the lamp has a size. The floor close to an object also
   gets less light from the room around it, so a soft dark band stands around each contact.
@@ -107,12 +111,18 @@ makes from the facts of its sources.
   (section 3).
 - Next target (from section 3): caryatids under the balcony.
 - The lamps hang on a lighting bridge above the front of the stage, on two ropes from the ceiling,
-  as the lighting bars of section 3 "The stage light" (derived).
+  as the lighting bars of section 3 "The stage light" (derived). The bridge is centered on the
+  middle line of the stage, and its left half is the mirror image of its right half.
 - The visible beams come from lamps, as in section 3 "The stage light". Each lamp gives one soft
-  cone with a source at its top (`LAMP_RIG` of `models/beam.ts`). The field angle of a cone is
-  between the 26° and the 36° of the usual series. A beam is brightest near its lamp and on its
-  axis, and its edges are soft. It ends in a lit pool on the stage, which has the shadows of the
-  objects in it.
+  cone with a source at its top (`LAMP_RIG` of `models/beam.ts`). The lamps stand in mirror pairs
+  about the middle line, with one lamp on the line, and each pair aims inward at mirror feet, as
+  the front lights of a hall stand on both sides of the front (source 7). Thus the left half and
+  the right half of the beams look the same, and the two outer beams read equally. The key light
+  keeps its place at the front left, so the beams and the pools follow the middle line, and the
+  shadows and the lit and shade sides of the bodies follow the key light (derived). The field
+  angle of a cone is between the 26° and the 36° of the usual series. A beam is brightest near its
+  lamp and on its axis, and its edges are soft. It ends in a lit pool on the stage, which has the
+  shadows of the objects in it.
 
 ## 5. Sources
 

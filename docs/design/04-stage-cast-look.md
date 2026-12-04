@@ -8,8 +8,8 @@
   the instruments shade soft (4.5, materials).
 - A cinematic stage light. The key light goes from the front of the stage to the back, so the
   shadows fall back. Rim lights behind the stage light the heads. Lamps on a lighting bridge above
-  the front of the stage give soft visible beams in the haze, with dust motes (4.5, light and
-  render).
+  the front of the stage, in mirror pairs about the middle line, give soft visible beams in the
+  haze, with dust motes (4.5, light and render).
 - A warm shoebox concert hall: a tall rectangular room with cream and gold walls, the stage at one
   end, and rows of small warm lamps along the walls (4.5, Hall and venues). The low row of wall
   lamps has a gap behind the stage, so that no lamp floats above the orchestra. The lamps bloom, and
@@ -1446,8 +1446,8 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
           │   players: lit rims, shadows  │  shadows fall to the back right
           │     ◄ side light  side light ►│  (weak cross lights)
    front  └───────────────────────────────┘
-       lamps (high, front left): one soft beam each,
-       with the slant of the key light
+       lamps (high, front, mirror pairs): one soft beam each,
+       aimed inward at mirror pools
                     ^
                     │ key light (front left, high, the only stage shadow)
                  audience and default camera
@@ -1495,9 +1495,9 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
   shader adds a part of the key light around the foot of the beam. The pool has the shape of the
   cone cut by the stage top, with a flat middle and a soft edge. Each beam has its own shape from
   its own cone, and it follows the slant of the beam. Its middle moves toward the lamp with the
-  height, so a player gets light on the part that the beam reaches. The added light is a part of the key light, so each pool has the shadows of the
-  key light, and the beam, the pool, and the shadows agree. Only the hall has pools
-  (`lampPool` of the venue look).
+  height, so a player gets light on the part that the beam reaches. The added light is a part of
+  the key light, so each pool has the shadows of the key light. A mirror pair of lamps has mirror
+  pools. Only the hall has pools (`lampPool` of the venue look).
 - **Eye light** (`EYE_LIGHT_LOOK`, `scene/eye-light.ts`). As the eye light of a film set, a lamp
   up and to the left of the camera gives each eyeball of a hand rig (the finish `eye`) a soft
   highlight. Only these pixels see it, and it follows the camera in each camera mode. The key light
@@ -1516,14 +1516,21 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
   - It adds only a highlight: the ball keeps the dark of the bead eyes. Each other body keeps its
     material (`eyeLightMaterial()` of `scene/player.ts`).
 - **Beams** (`LAMP_RIG`, `BEAM_LOOK`). Each lamp of the lighting bridge gives one beam: a cone
-  from its lens to its foot on the stage top. All lamps aim along the key light, so each beam, each
-  pool, and each shadow follow one direction. The shader adds the haze that each view ray meets
-  inside the cone. The density is highest on the axis and near the lamp, and it falls to zero at
-  the edge of the cone. Thus a beam is bright at its source and soft at its edges, as the light of a
-  spotlight is. A slow noise and dust motes move in it. A camera inside a cone sees its back
-  faces. The camera dims the beams in a close shot, because a near camera sees the additive haze as
-  a veil over the image (5.6). The cone of the shot planner (`insideBeam()` of `models/beam.ts`) is
-  another cone, which keeps the plans of the shots.
+  from its lens to its foot on the stage top. The lamps stand in mirror pairs about the middle line
+  of the stage (x = 0), with one lamp on the line, and each pair aims inward at mirror feet
+  (`LAMP_RIG.focus`). Thus the beams, their cones, and their pools are mirror images, and the two
+  outer beams read equally. Each lamp has the same strength, so a side gets no more beam than the
+  other. The key light keeps its place at the front left, so the beams and the pools follow the
+  middle line, and the shadows and the lit and shade sides of the bodies follow the key light. A
+  real hall lights the stage from both sides of the front, and the key light reads as a little more
+  light from the left. A beam that followed the key light would lean to one side and make the
+  bridge lopsided. The shader adds the haze that each view ray meets inside the cone. The density
+  is highest on the axis and near the lamp, and it falls to zero at the edge of the cone. Thus a
+  beam is bright at its source and soft at its edges, as the light of a spotlight is. A slow noise
+  and dust motes move in it. A camera inside a cone sees its back faces. The camera dims the beams
+  in a close shot, because a near camera sees the additive haze as a veil over the image (5.6). The
+  cone of the shot planner (`insideBeam()` of `models/beam.ts`) is another cone, which keeps the
+  plans of the shots.
 - **Beams in Free mode** (`freeBeamOpacity()`). The beams dim with the distance from the camera to
   the stage center over the range `FREE_BEAM_FADE`, down to `CLOSE_BEAM_OPACITY`. The fade is a
   smoothstep on the logarithm of the distance, because a wheel step multiplies the distance by a
@@ -1668,7 +1675,8 @@ hall wins over the round hall that `scene.png` shows (design 1).
   The wall behind the stage has none in the middle (`HALL.wallLamps.backGap`), because a lamp there
   floated above the orchestra and near the title of the first screen (2.8).
 - **Lighting bridge** (`BRIDGE`, `addBridge()` of `scene/hall-bridge.ts`). A truss hangs on two
-  ropes from the ceiling, above the front of the stage. It carries one lamp for each beam of
+  ropes from the ceiling, above the front of the stage and centered on the middle line, so the left
+  half is the mirror image of the right half. It carries one lamp for each beam of
   `LAMP_RIG` (4.5, light and render). A lamp is a dark housing that turns to the foot of its beam,
   with a bright lens and a soft glow at its front end, so each beam has a visible source. The faces
   are fixed and dark, so that they never hide a player. Only the hall has the bridge.

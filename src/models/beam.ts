@@ -94,16 +94,26 @@ export function rimLightPlace(stageSide: number, x = 0): Vec3 {
 
 /**
  * The overhead lamps and their beams (design 4.5): a row of spotlights on a lighting bridge above
- * and in front of the stage, as the front lights of a concert hall. Each lamp aims along the key
- * light ({@link KEY_PLACE}), so each beam, each lit pool on the floor, and each shadow follow the
- * same direction. A beam is the cone of the lamp: it starts at the lens, widens along its axis, and
- * ends in a pool on the stage top.
+ * and in front of the stage, as the front lights of a concert hall. The lamps stand in mirror
+ * pairs about the stage axis (x = 0), with one lamp on the axis when the count is odd. Each pair
+ * aims inward at mirror feet, so the beams, their cones, and their pools are mirror images of each
+ * other. The key light keeps its own place, which gives each body a lit side and a shade side, so
+ * the shadows do not follow the beams. A beam is the cone of the lamp: it starts at the lens,
+ * widens along its axis, and ends in a pool on the stage top.
  */
 export const LAMP_RIG = {
   /** The number of lamps, each with a beam. 0 gives no lamp and no beam. */
   count: 3,
-  /** The distance between two neighbor feet of the beams across the stage, in stage sides. */
-  spread: 0.3,
+  /** The distance between two neighbor lamps across the stage, in stage sides. */
+  spread: 0.45,
+  /**
+   * The part of the x of a lamp that the foot of its beam keeps, from 0 to 1. A value below 1 turns
+   * the outer lamps toward the stage axis, as the front lights of a hall aim at the middle of the
+   * stage. 1 gives parallel beams.
+   */
+  focus: 0.65,
+  /** The angle of the beam on the stage axis above the stage top, in radians. */
+  elevation: 60 * MathUtils.DEG2RAD,
   /** The z of the feet of the beams on the stage top, in stage sides, toward the audience. */
   footZ: 0.15,
   /** The height of the lamps above the stage top, in stage sides. */
@@ -120,46 +130,45 @@ export const LAMP_RIG = {
 } as const;
 
 /**
- * Gives the unit direction from the stage to the key light ({@link KEY_PLACE}): the direction of
- * the light of the key light and of each lamp ({@link LAMP_RIG}) to its place of the stage top.
+ * Gives the x of each lamp of a stage, from the left: the lamps stand in a row across the stage, in
+ * mirror pairs about the stage axis ({@link LAMP_RIG}).
  *
- * @returns The direction, in the stage axes.
+ * @param stageSide The stage side `S`, in meters.
+ * @returns The x of each lamp, in meters.
  */
-export function keyDirection(): Vec3 {
-  const { azimuth, elevation } = KEY_PLACE;
-  const flat = Math.cos(elevation);
-  return [flat * Math.sin(azimuth), Math.sin(elevation), flat * Math.cos(azimuth)];
+export function lampXs(stageSide: number): number[] {
+  const { count, spread } = LAMP_RIG;
+  return Array.from({ length: count }, (_, i) => (i - (count - 1) / 2) * spread * stageSide);
 }
 
 /**
- * Gives the x of the foot of each beam of a stage, from the left: the feet stand in a row across
- * the stage, centered on the stage axis ({@link LAMP_RIG}).
+ * Gives the x of the foot of each beam of a stage, from the left: the feet are the mirror pairs of
+ * the lamps, drawn toward the stage axis by `LAMP_RIG.focus`.
  *
  * @param stageSide The stage side `S`, in meters.
  * @param scale The factor of the spread, from 0 to 1: a solo gathers the beams on the soloist (2.4).
  * @returns The x of each foot, in meters.
  */
 export function lampFootXs(stageSide: number, scale = 1): number[] {
-  const { count, spread } = LAMP_RIG;
-  return Array.from(
-    { length: count },
-    (_, i) => (i - (count - 1) / 2) * spread * stageSide * scale,
-  );
+  return lampXs(stageSide).map((x) => x * LAMP_RIG.focus * scale);
 }
 
 /**
- * Gives the place of a lamp ({@link LAMP_RIG}): above its default foot, on the line to the key
- * light, at the height of the bridge. The lamps stay at these places. A solo turns them.
+ * Gives the place of a lamp ({@link LAMP_RIG}): at the height of the bridge, in a row across the
+ * stage, in front of the default foot of the beam on the stage axis. The lamps stay at these
+ * places. A solo turns them.
  *
  * @param stageSide The stage side `S`, in meters.
  * @param index The index of the lamp, from the left.
  * @returns The position, in the stage axes.
  */
 export function lampPlace(stageSide: number, index: number): Vec3 {
-  const [dx, dy, dz] = keyDirection();
-  const reach = (LAMP_RIG.height * stageSide) / dy;
-  const footX = lampFootXs(stageSide)[index] ?? 0;
-  return [footX + dx * reach, LAMP_RIG.height * stageSide, LAMP_RIG.footZ * stageSide + dz * reach];
+  const height = LAMP_RIG.height * stageSide;
+  return [
+    lampXs(stageSide)[index] ?? 0,
+    height,
+    LAMP_RIG.footZ * stageSide + height / Math.tan(LAMP_RIG.elevation),
+  ];
 }
 
 /** The cone of one beam: the lamp, the axis, and the length to the foot. */
@@ -207,8 +216,8 @@ export interface LampFootprint {
 
 /**
  * Gives the pool of a beam on the stage top ({@link LAMP_RIG}): the cone of the lamp cut by the
- * stage top. The beam at a height `y` has its middle `lean × y` toward the lamp, so a shader finds
- * the part of a player that the beam lights.
+ * stage top. A mirror pair of lamps has mirror pools. The beam at a height `y` has its middle
+ * `lean × y` toward the lamp, so a shader finds the part of a player that the beam lights.
  *
  * @param stageSide The stage side `S`, in meters.
  * @param index The index of the lamp, from the left.
