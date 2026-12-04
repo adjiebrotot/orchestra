@@ -22,9 +22,9 @@ export const SUN = {
   /** The angle of the sun above the horizon, in radians. */
   elevation: (52 * Math.PI) / 180,
   /** The light of the sun on a face that looks at it, in linear values. */
-  light: [2.6, 2.36, 1.96],
+  light: [2.85, 2.4, 1.78],
   /** The light of the blue sky on a face that looks up, in linear values. */
-  sky: [0.4, 0.56, 0.86],
+  sky: [0.3, 0.47, 0.84],
   /** The warm light that the sand throws back on a face that looks down, in linear values. */
   bounce: [0.42, 0.35, 0.24],
   /** The share of the sun light that a full shadow keeps. */
