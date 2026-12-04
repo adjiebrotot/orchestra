@@ -30,7 +30,7 @@ import { addWalls, oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 import { SEAT_PITCH, addCarpets, addStalls } from './hall-seats.ts';
 import { SPLAY, addSplay } from './hall-splay.ts';
-import { addApron, apronHeight } from './hall-apron.ts';
+import { SKIRT, addApron, apronHeight } from './hall-apron.ts';
 import { HALL_SLOTS, slotAims, slotLamps } from './hall-slots.ts';
 import type { SlotAim } from './hall-slots.ts';
 import {
@@ -626,7 +626,9 @@ function shellMaterial(
           STAGE_WALL.door.half * unit,
         ),
       },
-      uFront: { value: new Vector2(apronHeight(room), ORGAN.ledge.height * unit) },
+      uFront: {
+        value: new Vector3(apronHeight(room), ORGAN.ledge.height * unit, SKIRT.plinth.height),
+      },
       uArc: { value: new Vector2(frontCenter(room.front), room.front.radius) },
       uStageBand: { value: new Vector2(STAGE_WALL.cornice * unit, STAGE_WALL.frieze * unit) },
       uFabric: { value: new Vector3(...srgb(HALL_COLORS.fabric)) },

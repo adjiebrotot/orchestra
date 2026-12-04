@@ -40,6 +40,7 @@ export const HALL_KIND = {
   velvet: 25,
   tracery: 26,
   cove: 27,
+  lip: 28,
 } as const;
 
 /**
@@ -186,7 +187,7 @@ uniform vec3 uPlaster;
 uniform vec3 uShell;
 uniform vec4 uStageWall;
 uniform vec2 uStageBand;
-uniform vec2 uFront;
+uniform vec3 uFront;
 uniform vec2 uArc;
 uniform vec3 uFabric;
 uniform vec3 uPoolColor;
@@ -577,10 +578,39 @@ void main() {
     albedo = panelFront(vColor, p.x, uBay.y, vLocal * uFront.y, uFront.y, relief);
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.apron}) {
-    // The panelled front of the stage, as the skirt of a stage in a hall. The place along the
-    // curved front is the length of the arc from the stage axis.
+    // The panelled skirt of the stage, between the plinth (uFront.z) and the foot of the lip
+    // (uFront.x). The place along the curved front is the length of the arc from the stage axis.
+    // Each panel is a raised field with a bevel that is light at its top and dark at its foot, a
+    // shadow line around it, and a fine gilded line inside the bevel. A plain rail runs over the
+    // panels, with a gilded line at its foot.
     float s = uArc.y * atan(p.x, p.z - uArc.x);
-    albedo = panelFront(vColor, s, 0.075 * uUnit, a, uFront.x, relief);
+    float pitch = 0.06 * uUnit;
+    float side = (0.5 - abs(fract(s / pitch) - 0.5)) * pitch - 0.045;
+    float top = uFront.x - 0.06 - a;
+    float low = a - uFront.z - 0.035;
+    float field = min(min(top, low), side);
+    albedo = vColor * 0.8;
+    if (field > 0.0) {
+      float bevel = 0.022;
+      float slope = top < min(low, side) ? 1.25 : (low < side ? 0.6 : 0.85);
+      relief = field < bevel ? slope : 1.0;
+      albedo = vColor * (field < bevel ? 0.95 : 1.1);
+      albedo = gild(albedo, uGold * 0.8, aa(abs(field - bevel - 0.008) - 0.0025), metal);
+    }
+    albedo *= 1.0 - 0.6 * aa(abs(field) - 0.003);
+    albedo = gild(albedo, uGold * 0.8, aa(abs(uFront.x - 0.02 - a) - 0.003), metal);
+    poolScale = 0.0;
+  } else if (kind == ${HALL_KIND.lip}) {
+    // The round lip of polished wood at the edge of the stage: a warm wood that mirrors the lit
+    // boards of the stage behind it, so that a bright line runs along the round where the mirror
+    // of the view meets the boards. The boards are much brighter than the room, so the mirror
+    // takes the warm color and not the light of the room.
+    albedo = vColor * (0.7 + 0.3 * max(n.y, 0.0));
+    vec3 view = normalize(cameraPosition - p);
+    vec3 mirror = reflect(-view, sn);
+    vec3 toBoards = normalize(vec3(-p.x, -p.y, 0.25 * uUnit - p.z) * vec3(1.0, 0.0, 1.0) + vec3(0.0, 0.08, 0.0));
+    float lobe = max(dot(mirror, toBoards), 0.0);
+    glowAdd = vColor * uWarm * (0.35 * max(n.y, 0.0) + 2.4 * pow(lobe, 6.0));
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.carpet}) {
     // A red carpet with a gilded border and a lattice of diamonds.

@@ -1702,12 +1702,17 @@ hall wins over the round hall that `scene.png` shows (design 1).
   of each backrest (`HALL_LIGHT.seatEdge`), so that the rows read as rich red velvet and never as
   black slabs. On the rear, the edge takes the red of the velvet. The fall ends with the distance
   from the stage, so the rows nearest to the camera fall into a deep warm shade.
-- **Apron.** The front of the stage is one panelled face along its curved front edge, from one side
-  wall to the other (`addApron()` of `scene/hall-apron.ts`). The face and the nosing are polylines
-  with the corners of `frontCorners()`, the same corners as the cut of the boards. A gilded nosing
-  (`NOSING`) stands on its top: a box a little above the boards that covers their ends, so that the
-  edge has no crack. The shader draws a framed panel in each step along the arc (`panelFront()`,
-  `uArc`), as for the ledge of the organ. The faces are fixed, so that they never hide a player.
+- **Apron.** The front of the stage runs along its curved front edge, from one side wall to the
+  other (`addApron()` of `scene/hall-apron.ts`). Each part is a polyline with the corners of
+  `frontCorners()`, the same corners as the cut of the boards. From the floor up: a dark plinth
+  that stands back from the skirt, a panelled skirt of warm wood, a gilded bead under the lip
+  (`SKIRT`), and a round lip of polished wood (`NOSING`, kind `lip`). The lip stands a little above
+  the boards and covers their ends, so that the edge has no crack. Its round curls under itself and
+  throws a shadow line on the skirt. The shader draws a raised panel in each step along the arc
+  (`uArc`, `uFront`), with a bevel that is light at its top and dark at its foot, a shadow line
+  around it, and a fine gilded line inside the bevel. A plain rail runs over the panels, with a
+  gilded line at its foot. The lip mirrors the lit boards of the stage behind it, so a warm line
+  runs along its top. The faces are fixed, so that they never hide a player.
 - **Balconies.** Two tiers of balcony (`HALL.tiers`) run along the two long walls and the wall at
   the audience end, as a U (`addBalconies()` of `scene/hall-balcony.ts`). Each has a slab, a front
   of cream plaster with a band of gilded rosettes, a red panel with a gilded frame in each bay, and
