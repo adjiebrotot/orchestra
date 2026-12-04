@@ -96,7 +96,7 @@ const vec3 ZENITH = vec3(0.002, 0.04, 0.82);
 const vec3 UPPER = vec3(0.006, 0.15, 1.12);
 const vec3 LOWER = vec3(0.025, 0.33, 1.3);
 const vec3 HORIZON = vec3(0.86, 1.3, 2.0);
-const vec3 FAR_SEA = vec3(0.012, 0.2, 0.86);
+const vec3 FAR_SEA = vec3(0.008, 0.15, 0.74);
 
 vec3 skyColor(vec3 d) {
   float h = max(d.y, 0.0);
@@ -1074,6 +1074,9 @@ void main() {
   vec3 sky = skyColor(r);
   sky = mix(sky, vec3(dot(sky, vec3(0.3, 0.5, 0.2))) * vec3(1.0, 0.95, 0.88), 0.8 * (1.0 - shallow));
   vec3 color = mix(water, sky * mix(vec3(1.0, 0.95, 0.85), vec3(1.0), shallow) * cloud, mirror);
+  // The far sea goes over to a deep even blue before the glints, so that it stays deep blue up to
+  // the horizon, and the glints and the lanes of wind still show on it.
+  color = mix(color, FAR_SEA, smoothstep(60.0, 330.0, distance) * 0.6);
   // The glints of the sun on the ripples that face it, with a soft glow around them. Near the
   // camera, small facets of the water break the glints into points that flash.
   float sunward = max(0.0, dot(r, SUN_DIR));
@@ -1146,8 +1149,7 @@ void main() {
   }
   color = mix(color, FOAM * (0.45 + 0.55 * share), clamp(foam, 0.0, 1.0));
 
-  // The far sea fades to an even blue, and into the bright haze at the horizon.
-  color = mix(color, FAR_SEA, smoothstep(80.0, 900.0, distance) * 0.7);
+  // Past the far plane of a near camera, the sea fades into the thin bright haze at the horizon.
   color = mix(color, HORIZON * 0.92, smoothstep(500.0, 2400.0, distance) * 0.7);
   gl_FragColor = vec4(color, 1.0);
   #include <colorspace_fragment>
