@@ -47,7 +47,7 @@ import { SHOT_LOOK } from './shot-light.ts';
 import { SOLO_LIGHT } from './solo-light.ts';
 import { STAGE_BAKE } from './stage-bake.ts';
 import { SIDE_GLOW, STAGE_FINISH, STAGE_SHADOW } from './stage.ts';
-import { TOWN_BACKDROP, TOWN_GLOW, TOWN_LOOK } from './venue.ts';
+import { HALL_AIR, TOWN_BACKDROP, TOWN_GLOW, TOWN_LOOK } from './venue.ts';
 
 /**
  * The roots of the look paths: each exported light, pool, color, grade, tone, finish, haze, lens,
@@ -80,6 +80,7 @@ const LOOK_ROOTS = {
   FUR_LOOK,
   GLOW_LIGHT,
   GRADE,
+  HALL_AIR,
   HALL_AO,
   HALL_COLORS,
   HALL_FINISH,

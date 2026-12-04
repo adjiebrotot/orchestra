@@ -67,6 +67,8 @@ makes from the facts of its sources.
 - Stage lights hang on bars above the stage, and each one is focused in its own direction. A
   usual front light comes from about 45° to the left and to the right of the subject. [7]
 - As the field angle narrows, the instrument can be used further from the stage. [4]
+- (derived) A concert hall has clear air. Its depth comes from the fall of the light with the
+  distance from the stage, and no veil lies over the walls, the seats, or the stage.
 - (derived) The lamps of a hall hang out of sight, high in the ceiling over the audience, and only
   their beams show. `hall-target.webp` shows no lamp.
 - (derived) A slot in the ceiling is a dark recess. A camera behind the lamp sees only the dark,
@@ -145,6 +147,8 @@ makes from the facts of its sources.
 - The boards of the stage are polished. They show a soft reflection of the players, the stands, and
   the light, and each foot and each chair leg has a soft dark contact shadow, as in
   `hall-target.webp` (section 2).
+- The air of the hall is clear: the room has no haze, and the bloom keeps only a small diffusion
+  (section 3 "The stage light"). Only the beams show in the air.
 - The haze in the beams fades out near the stage floor, so that the stage and the players show
   clear, as in section 2 and in source 6. The beams show in the air above the heads.
 - The visible beams come from lamps, as in section 3 "The stage light". Each lamp gives one soft

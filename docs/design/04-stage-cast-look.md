@@ -1563,14 +1563,16 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
   body, because a coarse box gives a hard, boxy shadow, and the shadow map holds the shadows of the
   players. The other venues keep a value of 0.
 - **Other terms.** Each layout bakes the soft key shadow on the stage one time
-  (`scene/stage-bake.ts`), because the props and the stage do not move. A close shot adds a soft
-  key and a kicker on the shade side of the subject (`scene/shot-light.ts`, 5.6). Room haze gives
-  the back rows an aerial depth (`ROOM_HAZE`). A solo turns the key light, the pool, and the beams
-  to the soloed players (`soloAim()`, 2.4). A captured cube of the lit hall gives the reflections
+  (`scene/stage-bake.ts`), because the props and the stage do not move. A close shot adds a soft key
+  and a kicker on the shade side of the subject (`scene/shot-light.ts`, 5.6). Room haze gives the
+  back rows of the other venues an aerial depth (`ROOM_HAZE`). The hall has clear air (`HALL_AIR`):
+  no room haze and a small bloom diffusion, so that no veil lies over a surface and the depth comes
+  from the fall of the light. A solo turns the key light, the pool, and the beams to the soloed
+  players (`soloAim()`, 2.4). A captured cube of the lit hall gives the reflections
   (`captureEnvironmentSteps()`). Its diffuse light also lights each fold of a body that no lamp
-  reaches: the neck below the head, the arm roots, the haunch, and the inner sides of the legs.
-  With no environment light, each such fold is a black band, and the contact shade changes it
-  little. Thus the gallery captures its lit floor too (7.1).
+  reaches: the neck below the head, the arm roots, the haunch, and the inner sides of the legs. With
+  no environment light, each such fold is a black band, and the contact shade changes it little.
+  Thus the gallery captures its lit floor too (7.1).
 - **Tone.** AgX tone mapping, because ACES moved the dark wood to red. Its exposure (`STAGE_TONE`)
   keeps the lit floor and the white fur below the shoulder of the curve, so the stage does not
   look over-exposed. With reduced motion, the noise, the motes, and the grain stand still (2.5).
@@ -1736,10 +1738,11 @@ hall wins over the round hall that `scene.png` shows (design 1).
   lamp, fades out over about two meters when the camera is beyond that wall (`OUTSIDE_FADE`), as the
   culled faces of the wall. A seat in the middle of the room stays, and fades only when its bay
   hides a player.
-- **Room haze.** The depth pass has no hall, so the room haze would give each pixel of the hall
-  the far plane and the full haze. The hall passes the box of its room (`hallShell()`,
-  `HazeFrame.shell`), and the final pass uses the distance to the wall of the box. The far wall
-  then has more haze than the near seats.
+- **Room haze.** The depth pass has no hall, so the room haze would give each pixel of the hall the
+  far plane and the full haze. The hall passes the box of its room (`hallShell()`,
+  `HazeFrame.shell`), and the final pass uses the distance to the wall of the box. The far wall then
+  has more haze than the near seats. The density of the hall is 0 (`HALL_AIR`), so the hall shows no
+  haze.
 
 **See-through objects.** An object of a venue stays solid until it hides a player from the camera
 (`SeeThrough` of `scene/see-through.ts`). The objects are the bays of the hall (the cells of a grid

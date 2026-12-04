@@ -154,6 +154,19 @@ export const TOWN_GLOW = {
 const NO_TINT: Rgb = [0, 0, 0];
 
 /**
+ * The air of the concert hall in the final pass (design 4.5, light and render). A classical hall
+ * has clear air: the depth of the image comes from the fall of the light and from the depth of
+ * field of Cinematic mode, and no veil lies over a surface. So the hall has no room haze, and its
+ * bloom keeps only a small part of all light below its threshold.
+ */
+export const HALL_AIR = {
+  /** The density of the room haze for each stage side of distance. 0 gives clear air. */
+  hazeDensity: 0,
+  /** The part of all the light that the bloom keeps below its threshold. */
+  diffusion: 0.004,
+} as const;
+
+/**
  * The default view of each venue (design 4.5, camera): 11° lower than the plain view, at 1.03
  * times its distance, with a target 0.9 m higher. All venues use this one view, so that a change
  * of the venue keeps the camera. The view comes from `town-target.webp`: the players are in the
@@ -407,7 +420,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       },
       haze: {
         color: ROOM_HAZE.color,
-        density: ROOM_HAZE.density,
+        density: HALL_AIR.hazeDensity,
         forward: ROOM_HAZE.forward,
         skyFade: 0,
       },
@@ -418,7 +431,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       contactShade: HALL_FINISH.contactShade,
       backdrop: null,
       bloomStrength: POST_LOOK.bloomStrength,
-      bloomDiffusion: POST_LOOK.diffusion,
+      bloomDiffusion: HALL_AIR.diffusion,
       shadowTint: NO_TINT,
       grain: POST_LOOK.grain,
     };
