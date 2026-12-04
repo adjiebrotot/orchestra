@@ -359,8 +359,11 @@ const TOWN_COLORS = {
 const POOLS = {
   /** The bounce of the lit stage: amber, as the snow near the stage of `town-target.webp`. */
   stage: [1.25, 0.62, 0.22],
-  /** The glow of all the lights of the square: one wide pool around the stage. */
-  square: [0.55, 0.27, 0.095],
+  /**
+   * The glow of all the lights of the square: one wide pool around the stage, which reaches the
+   * cobbles and the walls around the square, as the warm square of `town-target.webp`.
+   */
+  square: [0.7, 0.34, 0.11],
   /** The light of a lamp post. */
   lamp: [0.9, 0.48, 0.16],
 } as const satisfies Record<string, Rgb>;
@@ -1557,7 +1560,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     reach: tree.height * 0.95,
   };
   const stagePool: BakeLight = { at: [0, 3, 0], color: POOLS.stage, reach: stageSide * 0.9 };
-  const squarePool: BakeLight = { at: [0, 5, 1], color: POOLS.square, reach: unit * 1.5 };
+  const squarePool: BakeLight = { at: [0, 5, 1], color: POOLS.square, reach: unit * 1.8 };
   const streetPosts = placeStreetLamps(land, streets, half);
   const lanternLights = [...posts, ...streetPosts].map((post): BakeLight => ({
     at: [post.x, post.top, post.z],
