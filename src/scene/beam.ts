@@ -76,11 +76,12 @@ export const BEAM_LOOK = {
      */
     width: 0.5,
     /**
-     * The color of the scattered light, in sRGB: the warm light of the lamps, with more color than
+     * The color of the scattered light, in sRGB: a deep amber, with more color than
      * {@link BEAM_LOOK}.color. The haze adds this light to the view. A pale color added to a dark
-     * red wall gives a gray beige, and a color of the lamp keeps the red of the wall.
+     * red wall gives a gray beige, and the tone map turns a pale beam gray, so a deep amber keeps
+     * the beam warm.
      */
-    color: '#ffa863',
+    color: '#ff8c3a',
     /** The part of the length of the beam over which the density grows from `start` to 1. */
     rise: 0.75,
     /** The density at the lens, as a part of the full density. */
@@ -98,7 +99,7 @@ export const BEAM_LOOK = {
      * wall behind it. The light of a long path rises toward this value by an exponential, and the
      * light of a short path stays as it is.
      */
-    cap: 0.07,
+    cap: 0.05,
     /** The part of the radius where the density starts to fall to the outline. */
     core: 0.6,
     /** The change of the density by the noise, from 0 to 1. */

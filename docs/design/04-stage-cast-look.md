@@ -1541,9 +1541,10 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
   `noise`), so that a shaft has a smooth body and soft edges. The haze cone of a hall beam is
   narrower than the cone of its light (`width`), because the eye sees a shaft only in the stronger
   middle of the light. Two neighbor shafts keep a dark gap between them, and the pool keeps the
-  width of the cone of the light. The hall haze has the warm color of the lamps
+  width of the cone of the light. The hall haze has a deep amber color
   (`BEAM_LOOK.ceiling.color`). It adds warm light to the view, so a dark red wall behind a shaft
-  keeps its hue, and a pale haze color would turn it gray. The other venues keep a density that is
+  keeps its hue, and a pale haze color would turn it gray. A shaft stays faint after the lift of
+  the room: a beam that reads as a gray wedge is too strong, so the cap is low (`cap`). The other venues keep a density that is
   brightest at the lamp (`BEAM_LOOK.source`). A slow noise and dust motes move in each beam. In the
   hall, the haze fades in with the height over the stage (`BEAM_LOOK.floorFade`,
   `BeamPalette.floorFade`), so that the low part of the cones, where the beams cross over the
