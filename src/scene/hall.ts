@@ -178,6 +178,20 @@ export const HALL_WOOD = {
 } as const;
 
 /**
+ * The soft dark in the corners of the hall shell (design 4.5, hall), as the ambient occlusion of a
+ * film render. The shell shader finds it from the height above the floor and the height under a
+ * slab, so it costs no sample of the depth.
+ */
+export const HALL_AO = {
+  /** The part of the light that the corner of a wall with the floor, a slab, or a ceiling loses. */
+  corner: 0.5,
+  /** The reach of the shade from the corner, in hall units. */
+  reach: 0.05,
+  /** The part of the light that the foot of a seat back loses, in the shade of its row. */
+  seat: 0.5,
+} as const;
+
+/**
  * The finish of the hall floor in the post effects (design 4.5, hall). The polished boards of the
  * target image of the hall (`docs/reference/hall-target.webp`) reflect the players and the lights,
  * and each foot and each chair leg has a soft dark contact shadow. Both are factors on the values of
@@ -513,6 +527,7 @@ function shellMaterial(
       uStageBand: { value: new Vector2(STAGE_WALL.cornice * unit, STAGE_WALL.frieze * unit) },
       uFabric: { value: new Vector3(...srgb(HALL_COLORS.fabric)) },
       uPoolColor: { value: new Vector3(...light.pool) },
+      uAo: { value: new Vector3(HALL_AO.corner, HALL_AO.reach, HALL_AO.seat) },
       uWoodTone: {
         value: new Vector4(
           HALL_WOOD.slatTone,

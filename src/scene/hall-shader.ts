@@ -158,6 +158,7 @@ uniform vec2 uFront;
 uniform vec2 uArc;
 uniform vec3 uFabric;
 uniform vec3 uPoolColor;
+uniform vec3 uAo;
 uniform vec4 uWoodTone;
 varying vec3 vColor;
 varying vec3 vWorld;
@@ -261,6 +262,8 @@ void main() {
   vec3 glowAdd = vec3(0.0);
   float poolScale = 1.0;
   float relief = 1.0;
+  // The soft dark in a corner, as a factor of the light: 1 in the open.
+  float ao = 1.0;
 
   if (kind == ${HALL_KIND.wall}) {
     // The wall: a wooden wainscot with raised panels, cream plaster above it, pilasters at the
@@ -278,6 +281,8 @@ void main() {
         hi = span.y - a;
       }
     }
+    // The corner with the floor, and the corner under a slab or under the ceiling.
+    ao = (1.0 - uAo.x * exp(-a / (uAo.y * uUnit))) * (1.0 - uAo.x * exp(-hi / (uAo.y * uUnit)));
     if (a < wainscot) {
       albedo = uWood * 0.9;
       float frame = min(min(a - 0.02 * uUnit, wainscot - 0.02 * uUnit - a), e - pw - 0.03 * uUnit);
@@ -388,6 +393,7 @@ void main() {
     float cornice = uStageBand.x;
     float frieze = uStageBand.y;
     albedo = uShell * tone * (0.8 + 0.2 * seam);
+    ao = 1.0 - uAo.x * exp(-max(p.y, 0.0) / (uAo.y * uUnit));
     if (a < dado) {
       albedo = uWood * tone * (0.7 + 0.3 * seam);
       float frame = min(min(a - 0.015 * uUnit, dado - 0.015 * uUnit - a), e - 0.06 * uUnit);
@@ -455,6 +461,9 @@ void main() {
         albedo = mix(albedo, uWood * 0.8, smoothstep(0.07, 0.04, edgeX) * (1.0 - cap));
       }
     }
+    // The foot of a backrest is in the shade of the row, and the cushion is in the shade of the
+    // backrest in front of it.
+    ao = cushion ? 1.0 - uAo.z * 0.5 * smoothstep(0.1, 0.0, edgeX) : 1.0 - uAo.z * smoothstep(0.45, 0.0, vLocal);
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.trim}) {
     // The front of a balcony: ivory plaster with a band of gilded rosettes along the slab, a red
@@ -517,6 +526,7 @@ void main() {
     float edge = 0.36 - 0.8 * pow(abs(vLocal - 0.5), 2.0) + 0.1 * (1.0 - vLocal);
     float fold = 0.5 + 0.5 * cos(dx / (0.012 * uUnit) * 0.5);
     float pelmet = smoothstep(0.84, 0.86, vLocal);
+    ao = (1.0 - uAo.x * smoothstep(0.3, 0.0, vLocal)) * (1.0 - 0.6 * uAo.x * smoothstep(0.38, 0.5, across));
     albedo = uWood * 0.5 * (0.8 + 0.4 * (0.5 + 0.5 * cos(dx / (0.02 * uUnit))));
     glowAdd = vec3(0.14, 0.055, 0.012) * (1.0 - across) * (1.0 - pelmet);
     if (across > edge || pelmet > 0.5) {
@@ -576,6 +586,7 @@ void main() {
     float cove = exp(-a / (uWoodTone.w * uUnit));
     glowAdd = vec3(0.9, 0.36, 0.07) * uWoodTone.z * cove * (0.35 + 0.65 * groove) * tone;
     relief = 0.55;
+    ao = 1.0 - uAo.x * exp(-max(p.y, 0.0) / (uAo.y * uUnit));
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.ceiling}) {
     // The ceiling: coffers with ribs between them, a gilded fillet around each recess, and a
@@ -614,7 +625,7 @@ void main() {
   if (kind == ${HALL_KIND.chandelier}) {
     light = vec3(1.2, 0.8, 0.45);
   }
-  vec3 color = albedo * light * relief + glowAdd;
+  vec3 color = albedo * light * relief * ao + glowAdd;
   gl_FragColor = vec4(color, vSee);
   #include <colorspace_fragment>
 }

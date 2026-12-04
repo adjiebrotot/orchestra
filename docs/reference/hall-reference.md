@@ -119,6 +119,9 @@ makes from the facts of its sources.
 - The lamps hang on a lighting bridge above the front of the stage, on two ropes from the ceiling,
   as the lighting bars of section 3 "The stage light" (derived). The bridge is centered on the
   middle line of the stage, and its left half is the mirror image of its right half.
+- The corners of the hall are soft dark: where a wall meets the floor, under a balcony, in a box,
+  and between the rows of seats. A real room has less light in each corner, because the light
+  reaches a corner only from one side (derived).
 - The boards of the stage are polished. They show a soft reflection of the players, the stands, and
   the light, and each foot and each chair leg has a soft dark contact shadow, as in
   `hall-target.webp` (section 2).

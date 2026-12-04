@@ -1592,6 +1592,11 @@ hall wins over the round hall that `scene.png` shows (design 1).
   give the warm hall a cold counterpart. The light of the room is amber (`HALL_LIGHT`), and the room
   above the stage is darker than the stage. The stage keeps the amber of its wood, so the stage and
   the players stay the warmest part of each frame, with the walls as a warm cream backdrop.
+- **Corner shade** (`HALL_AO`). The shell shader darkens the corners softly, as the ambient
+  occlusion of a film render: where a wall meets the floor or the stage, under a balcony slab and
+  under the ceiling, at the foot of the back of a box and at its sides, and at the foot of a seat
+  back, in the shade of its row. The shader finds the shade from the height above the floor and from
+  the distance to the slab above, so it costs no sample of the depth and no light.
 - **Stage wall.** The wall behind the stage has a panelled part under the organ (`STAGE_WALL` of
   `scene/hall-stage-wall.ts`), the backdrop of nearly each shot. The slat walls hide its outer part,
   so it shows between them. The shader draws a dado, light boards with a framed panel in each bay,
