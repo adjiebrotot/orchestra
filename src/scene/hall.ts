@@ -167,6 +167,12 @@ export const HALL_WOOD = {
    * stage toward red brown and leaves the other venues alone.
    */
   stageTint: [1, 0.88, 0.8],
+  /**
+   * The color factor of the dark skirt of the choir risers, in linear values. It makes the skirt a
+   * red brown wood with a board line every 0.3 m, so that the risers read as wood steps. The
+   * other venues leave the skirt as it is.
+   */
+  stepTone: [2.6, 2.2, 1.9],
   /** The largest change of the tone from one slat of a slat wall to the next, as a factor. */
   slatTone: 0.22,
   /** The largest change of the hue from one slat to the next: the share of red against yellow. */

@@ -86,6 +86,7 @@ uniform sampler2D uStageBake;
 uniform float uStageBlur;
 uniform float uKeyContact;
 uniform vec3 uStageTint;
+uniform vec3 uStepTone;
 // The share of the key light that reaches the point, after the lights: its shadow map and the
 // bake of the static props. It is 1 on a material with no shadow map.
 float stageKeyShare = 1.0;
@@ -217,6 +218,7 @@ uniform float uGrainRoughness;
 uniform vec3 uSideGlow;
 uniform float uSpecular;
 uniform vec3 uSeamColor;
+uniform vec3 uSkirtColor;
 uniform vec3 uPlank;
 ${WOOD_GRAIN_GLSL}
 // A number from 0 to 1 for each plank. Each plank has its own tone in the vertex colors, and the
@@ -298,6 +300,17 @@ float stageSeam = seamOf(vColor.rgb);
 float grain = woodGrain(vStagePosition + vec3(stagePlank * 41.0, 0.0, stagePlank * 0.37));
 diffuseColor.rgb *= 1.0 + uGrain * grain;
 diffuseColor.rgb *= uStageTint;
+// The dark skirt of the choir risers reads as wood steps in a venue that asks for it: lighter, with
+// a board line every 0.3 m. The step tone is (1, 1, 1) for no change.
+{
+  vec3 skirtDelta = abs(vColor.rgb - uSkirtColor);
+  float skirtFace = 1.0 - step(1e-4, max(skirtDelta.r, max(skirtDelta.g, skirtDelta.b)));
+  vec3 faceNormal = normalize(vStageNormal);
+  float acrossBoards = dot(vStagePosition.xz, vec2(-faceNormal.z, faceNormal.x)) / 0.3;
+  float boardLine = smoothstep(0.0, 0.06, fract(acrossBoards)) * smoothstep(1.0, 0.94, fract(acrossBoards));
+  float boardTone = 0.9 + 0.2 * fract(sin(floor(acrossBoards) * 12.9898) * 43758.5453);
+  diffuseColor.rgb *= mix(vec3(1.0), uStepTone * boardTone * (0.55 + 0.45 * boardLine), skirtFace);
+}
 `;
 
 /** The shadow of the key light in the light chunk of three.js r186. */
@@ -357,6 +370,8 @@ export interface StageBakeUniforms {
   readonly uKeyContact: { value: number };
   /** The color factor of the boards of the stage: (1, 1, 1) leaves them as they are. */
   readonly uStageTint: { value: Vector3 };
+  /** The color factor of the skirt of the choir risers: (1, 1, 1) leaves it as it is. */
+  readonly uStepTone: { value: Vector3 };
 }
 
 /**
@@ -371,6 +386,7 @@ export function noBakeUniforms(): StageBakeUniforms {
     uStageBlur: { value: 1 },
     uKeyContact: { value: 0 },
     uStageTint: { value: new Vector3(1, 1, 1) },
+    uStepTone: { value: new Vector3(1, 1, 1) },
   };
 }
 
@@ -464,6 +480,7 @@ const WALNUT_SURFACE: StageSurface = {
     uGrainRoughness: { value: STAGE_FINISH.grainRoughness },
     uSpecular: { value: STAGE_FINISH.specular },
     uSeamColor: { value: new Vector3(...STAGE_COLORS.seam) },
+    uSkirtColor: { value: new Vector3(...STAGE_COLORS.skirt) },
     uPlank: {
       value: new Vector3(
         STAGE_FINISH.plankRoughness,
@@ -535,6 +552,7 @@ export function createStageMaterial(
     shader.uniforms['uStageBlur'] = bake.uStageBlur;
     shader.uniforms['uKeyContact'] = bake.uKeyContact;
     shader.uniforms['uStageTint'] = bake.uStageTint;
+    shader.uniforms['uStepTone'] = bake.uStepTone;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',

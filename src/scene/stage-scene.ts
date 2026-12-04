@@ -740,6 +740,7 @@ export class StageScene {
     const bakeUniforms = noBakeUniforms();
     bakeUniforms.uKeyContact.value = look.lights.keyContact;
     bakeUniforms.uStageTint.value.set(...look.lights.stageTint);
+    bakeUniforms.uStepTone.value.set(...look.lights.stepTone);
     const stageGroup = createStage(
       layout.stageSide,
       podium,

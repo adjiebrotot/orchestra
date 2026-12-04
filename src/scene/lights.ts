@@ -658,6 +658,8 @@ export interface StageLightPalette {
   readonly keyContact: number;
   /** The color factor of the boards of the stage, in linear values: (1, 1, 1) leaves them as they are. */
   readonly stageTint: readonly [number, number, number];
+  /** The color factor of the skirt of the choir risers, in linear values: (1, 1, 1) leaves it as it is. */
+  readonly stepTone: readonly [number, number, number];
   /** The sky color of the fill hemisphere light, in sRGB. */
   readonly fillSky: string;
   /** The ground color of the fill hemisphere light, in sRGB. */

@@ -101,6 +101,8 @@ makes from the facts of its sources.
   bay.
 - On each side of the organ, a tall wall of vertical wood slats angles toward the audience like a
   shell around the stage, with a warm light from below, as in `hall-target.webp` (section 2).
+- The choir risers are wood steps: the face of each step is wood with a board line, and the tread
+  is lighter, as in `hall-target.webp` and in the photos of Berlin and Carnegie Hall (section 3).
 - The wood of the walls, of the organ case, of the slats, and of the skirt of the stage is a deep
   red brown, with a small change of tone from one slat or board to the next, as in
   `hall-target.webp` (section 2). The upper part of a slat wall stays dark, and the foot glows.
