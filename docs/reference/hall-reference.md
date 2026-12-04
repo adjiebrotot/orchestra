@@ -71,6 +71,8 @@ makes from the facts of its sources.
   their beams show. `hall-target.webp` shows no lamp.
 - (derived) A slot in the ceiling is a dark recess. A camera behind the lamp sees only the dark,
   and a camera in front of the lamp sees a small point of its lens.
+- (derived) Haze scatters the warm light of the lamp, so a shaft adds warm light to the wall behind
+  it. A dark red wall stays red under a shaft, and it does not turn gray.
 - (derived) A beam is brightest on its axis, it widens as a cone, and it ends in a lit pool on the
   floor. The lamps of one bar stand on both sides of the middle line and aim
   inward, so the beams and the pools of the two sides are mirror images.
@@ -152,8 +154,9 @@ makes from the facts of its sources.
   shadows and the lit and shade sides of the bodies follow the key light (derived). The field
   angle of a cone is 11°, as a lamp far from the stage has (source 4). A beam is faint where
   it leaves its slot, and it fills out as it nears the stage, as the soft shafts of
-  `hall-target.webp` do. It is brightest on its axis, and its edges are soft. It ends in a lit pool
-  on the stage, which has the shadows of the objects in it.
+  `hall-target.webp` do. It has the warm color of the lamps, so the dark wood behind it keeps its
+  red brown. It is brightest on its axis, and its edges are soft. It ends in a lit pool on the
+  stage, which has the shadows of the objects in it.
 
 ## 5. Sources
 

@@ -400,7 +400,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
         fillIntensity: FILL.intensity,
       },
       beam: {
-        color: BEAM_LOOK.color,
+        color: BEAM_LOOK.ceiling.color,
         strengthScale: 1,
         floorFade: BEAM_LOOK.floorFade,
         growth: BEAM_LOOK.ceiling,

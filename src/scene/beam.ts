@@ -69,6 +69,12 @@ export const BEAM_LOOK = {
    * leaves the slot, and full lower down, as the soft shafts of `docs/reference/hall-reference.md`.
    */
   ceiling: {
+    /**
+     * The color of the scattered light, in sRGB: the warm light of the lamps, with more color than
+     * {@link BEAM_LOOK}.color. The haze adds this light to the view. A pale color added to a dark
+     * red wall gives a gray beige, and a color of the lamp keeps the red of the wall.
+     */
+    color: '#ffa863',
     /** The part of the length of the beam over which the density grows from `start` to 1. */
     rise: 0.5,
     /** The density at the lens, as a part of the full density. */
