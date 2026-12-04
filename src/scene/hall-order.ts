@@ -10,8 +10,8 @@ import type { HallPalette, HallRoom } from './hall-room.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import { SPLAY, splayDepth, splayWalls } from './hall-splay.ts';
 
-/** The material of a part of the order: a color of the palette. */
-export type OrderColor = 'plaster' | 'gold';
+/** The material of a part of the order, or of the case of the organ: a color of the palette. */
+export type OrderColor = 'plaster' | 'gold' | 'wood';
 
 /** One block of a pilaster, as parts of the hall unit. */
 export interface PilasterBlock {
@@ -192,7 +192,10 @@ export function orderUniforms(room: HallRoom): OrderUniforms {
  * @param color The material.
  * @returns The linear color.
  */
-function colorOf(palette: HallPalette, color: OrderColor): Rgb {
+export function colorOf(palette: HallPalette, color: OrderColor): Rgb {
+  if (color === 'wood') {
+    return palette.caseWood;
+  }
   return color === 'gold' ? palette.gold : palette.plaster;
 }
 

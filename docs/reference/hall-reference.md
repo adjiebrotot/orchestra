@@ -69,6 +69,15 @@ makes from the facts of its sources.
 - In a superposed order, each story of a building has a different order, with the lightest order
   at the top. [10]
 
+### The organ
+
+- The case of a pipe organ is often made to match the style of the building, and it can have
+  carved ornament. Its visible front, the façade, usually holds pipes. [11]
+- The pipes of the façade can be plain, polished, gilded, or painted. [11]
+- The body of an organ pipe is round, conical, or rectangular. In a flue pipe, the wind goes over
+  an opening and against a sharp lip. The foot and the mouth are in the lower part of the
+  pipe. [12]
+
 ### The stage light
 
 - A spotlight has a field angle: the angle at which its light falls to 10% of the light at the
@@ -122,11 +131,15 @@ makes from the facts of its sources.
   pilasters, ivory gives the pilasters, the fronts, the entablature, and the attic, and gold
   marks only the edges and the ornament (derived). The stage keeps the amber of its wood, so the
   stage and the players stay the warmest part of each frame.
-- The organ has many thin pipes of different lengths, and each pipe has a mouth, as in
-  `hall-target.webp` (section 2).
-- The organ stands in a case of warm wood with gilded pipes in arched bays, high above the stage, as
-  in `hall-target.webp` (section 2). The case has a post between two bays and a cornice over each
-  bay. A warm wash from above makes the tops of the pipes glow gold, and the feet stay darker.
+- The organ has many thin pipes of different lengths, and each pipe has a conical foot and a mouth
+  with two lips (section 3, "The organ").
+- The organ stands in a case of dark red wood with gilded pipes, high above the stage, as the
+  crown of the room (section 2, section 3, "The organ"). The case has towers that stand out of it
+  and flats between them, symmetric about the stage axis. The tops of the pipes of a tower rise to
+  a peak, and the tops of the pipes of a flat fall to a valley. Gilded carving fills the space over
+  the pipes, a cornice tops each section, and a gilded crest crowns the middle tower (derived from
+  `hall-target.webp`). A warm wash from above makes the upper part of the pipes glow gold, and
+  the feet stay darker.
 - On each side of the organ, a tall wall of vertical wood slats angles toward the audience like a
   shell around the stage, with a warm light from below, as in `hall-target.webp` (section 2). The
   slats fill framed fields between the pilasters of two orders, one over the other, so that the
@@ -222,6 +235,8 @@ makes from the facts of its sources.
 8. Corinthian order. Wikipedia. https://en.wikipedia.org/wiki/Corinthian_order
 9. Entablature. Wikipedia. https://en.wikipedia.org/wiki/Entablature
 10. Classical order. Wikipedia. https://en.wikipedia.org/wiki/Classical_order
+11. Pipe organ. Wikipedia. https://en.wikipedia.org/wiki/Pipe_organ
+12. Organ pipe. Wikipedia. https://en.wikipedia.org/wiki/Organ_pipe
 
 ## 6. Photos
 

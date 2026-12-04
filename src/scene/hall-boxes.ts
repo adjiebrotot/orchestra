@@ -8,7 +8,7 @@ import { addLamp } from './hall-lamps.ts';
 import type { HallLamp } from './hall-lamps.ts';
 import { addFacing, addPrism } from './hall-mesh.ts';
 import type { TriangleList, WallFrame } from './hall-mesh.ts';
-import { addBands, addOrderPilaster } from './hall-order.ts';
+import { addBands, addOrderPilaster, colorOf } from './hall-order.ts';
 import type { EntablatureBand, OrderColor, PilasterBlock } from './hall-order.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
@@ -310,7 +310,7 @@ function addFront(context: BoxContext, s: readonly [number, number]): void {
   let foot = 0;
   let out: number = FRONT_FOOT;
   for (const part of BOXES.profile) {
-    const color = part.color === 'gold' ? palette.gold : palette.plaster;
+    const color = colorOf(palette, part.color);
     band(
       ring(part.out[0], level.foot + foot * height),
       ring(part.out[1], level.foot + part.top * height),

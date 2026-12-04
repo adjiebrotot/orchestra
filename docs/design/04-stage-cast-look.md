@@ -1720,20 +1720,26 @@ hall wins over the round hall that `scene.png` shows (design 1).
   `addStatues()` of `scene/hall-statues.ts`), as the casts of Symphony Hall in Boston. A niche is a
   dark panel with a gilded frame. The statue is a pedestal, a robe, a chest, and a head of marble.
   The parts are boxes with a fixed kind, so that they never hide a player.
-- **Organ.** The organ stands on the wall behind the stage, high above the stage, as the organ of
-  `hall-target.webp` (`ORGAN` of `scene/hall-organ.ts`): gilded pipes in a case of warm wood. The
-  case has five arched bays: the large middle bay, a tower at each side, and a lower flat at each
-  end. The top of each pipe follows the round arch of its bay (`organPipes()`). The organ has many
-  thin pipes (`ORGAN.pipe`). The pipes of a tower and of a flat step down and up in length
-  (`ORGAN.bays`, `stagger`), as the front pipes of a real organ. Each pipe has a mouth. A bay has a
-  dark back, wooden spandrels in the corners of its arch, and a cornice of wood with a gilded
-  fillet. A post of wood stands between two bays, and a pediment of gilding stands over the middle
-  bay. The case stands on a ledge of wood with a panelled front, on the cornice of the stage wall
-  (`addOrgan()`). A pipe is one quad. The shader draws its round shading, its mouth, and its open
-  top from the world position. A warm wash from above lights the pipes (`HALL_LIGHT.organWash`): the
-  tops glow gold, and the feet stay darker, as in `hall-target.webp`. The gilded parts have the kind
-  `gilt`: carved gilding that the shader draws as a lattice of rosettes. No window stands in the
-  part of the wall behind the organ.
+- **Organ.** The organ stands on the wall behind the stage, high above the stage, as the crown of
+  the room (`ORGAN` of `scene/hall-organ.ts`, `addOrgan()`): gilded pipes in a case of dark red
+  wood, symmetric about the stage axis. From the left, the case has an outer tower, a flat, the
+  tall middle tower, a flat, and an outer tower (`ORGAN.sections`). A tower stands out of the case
+  on three faces, on a corbel, with a gilded shaft at each front corner, and the tops of its
+  pipes rise to a peak. The tops of the pipes of a flat fall to a valley. Thus the tops of the
+  sections make a rhythm of heights. A post of wood stands between two sections. Each section
+  stands on an impost with a gilded fillet (`ORGAN.impost`), has a dark back, and has a cornice of
+  wood with a gilded bead and a gilded cyma (`ORGAN.cornice`). A pipe shade of pierced gilded
+  carving fills the space between the tops of the pipes and the cornice (kind `tracery`), with an
+  arch over the top of each pipe. A gilded crest crowns the middle tower (`ORGAN.crest`): a
+  cartouche with a red field and a gilded rosette, a halo with rays, and a C scroll at each side.
+  It stands in front of the entablature of the order. A gilded urn stands on each outer tower. The
+  case stands on a ledge of wood with a panelled front, on the cornice of the stage wall. A pipe is
+  a conical foot and a round body (`ORGAN.pipe`). The local height of a pipe is the height above
+  its foot, so the shader draws each mouth at the same height over its foot (`uPipe` of
+  `organUniforms()`): a dark slot, a bright lower lip, and a flat upper lip in the shape of a leaf.
+  A warm wash from above lights the pipes (`HALL_LIGHT.organWash`): the upper part of each pipe
+  glows gold, and the feet stay darker, as in `hall-target.webp`. No window stands in the part of
+  the wall behind the organ.
 - **Slat walls.** On each side of the organ, a tall wall of vertical slats of warm wood angles
   toward the audience, from the edge of the organ case to the side wall, like a shell around the
   stage (`SPLAY` of `scene/hall-splay.ts`, `addSplay()`), as in `hall-target.webp`. The wall is one

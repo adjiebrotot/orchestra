@@ -38,6 +38,7 @@ export const HALL_KIND = {
   dentil: 23,
   capital: 24,
   velvet: 25,
+  tracery: 26,
 } as const;
 
 /**
@@ -638,19 +639,48 @@ void main() {
     velvet = 1.0;
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.pipe}) {
-    // An organ pipe: a gilded cylinder with a dark mouth near its foot and a dark open top.
-    float c = fract((p.x + uPipe.y) / uPipe.x);
+    // An organ pipe of burnished metal: a conical foot, and a round body over it. The local height
+    // is the height above the foot of the pipe, in hall units, so that each mouth stands at the
+    // same height over its foot. The mouth is a dark slot with a bright lower lip, under a flat
+    // upper lip in the shape of a leaf, which takes no round shade.
+    float c = 0.5 + 0.5 * vAcross;
     float round = sin(c * 3.14159);
-    float gap = smoothstep(0.0, 0.14, c) * smoothstep(1.0, 0.86, c);
-    float mouth = smoothstep(0.14, 0.15, vLocal) * smoothstep(0.24, 0.23, vLocal);
-    float lip = smoothstep(0.23, 0.24, vLocal) * smoothstep(0.27, 0.26, vLocal);
-    float cap = smoothstep(0.965, 0.975, vLocal);
-    albedo = vColor * (0.35 + 0.75 * round) * (0.15 + 0.85 * gap);
+    float w = abs(vAcross);
+    float lip = vLocal - uPipe.x;
+    float mouth = step(0.0, lip) * step(lip, uPipe.y * (1.0 - 0.6 * w / 0.5)) * step(w, 0.5);
+    float leaf = step(0.0, lip) * step(lip, 2.6 * uPipe.y * (1.0 - w / 0.62));
+    float shade = mix(0.35 + 0.75 * round, 0.95, leaf);
+    albedo = vColor * shade * (lip < 0.0 ? 0.7 + 0.3 * vLocal / uPipe.x : 1.0);
+    albedo *= 1.0 - 0.85 * mouth;
+    albedo += vColor * 0.4 * aa(abs(lip) - 0.0012) * step(w, 0.55);
     metal = 1.0;
-    sn = normalize(n * (0.3 + 0.7 * round) + vec3(-n.z, 0.0, n.x) * (2.0 * c - 1.0));
-    albedo = albedo * (1.0 - 0.8 * mouth - 0.6 * cap) + vColor * 0.5 * lip;
-    // The warm wash from above: the tops of the pipes glow, and the feet stay darker.
-    glowAdd = uOrganWash * (0.25 + 0.75 * smoothstep(0.2, 1.0, vLocal)) * (0.3 + 0.7 * round) * gap;
+    sn = normalize(n * (0.3 + 0.7 * round) + vec3(-n.z, 0.0, n.x) * (2.0 * c - 1.0) * (1.0 - leaf));
+    // The warm wash from above: the upper part of each pipe glows, and the feet and the dark
+    // slot of the mouth stay darker.
+    glowAdd = uOrganWash * (0.25 + 0.75 * smoothstep(0.08, 0.45, vLocal)) * (0.3 + 0.7 * round);
+    glowAdd *= 1.0 - 0.85 * mouth;
+  } else if (kind == ${HALL_KIND.tracery}) {
+    // A pipe shade: gilded carving over the tops of the pipes, pierced to the dark of the case. The
+    // carving is a lattice of quatrefoils of four rings with a bud at the middle. An arch with a
+    // gilded bead opens over the top of each pipe, a little lower than a mouth. The local height is
+    // the height above the top of the pipe under the shade, in hall units. Where the lattice is
+    // smaller than a pixel, it fades to its mean.
+    float s = dot(p.xz, vec2(-n.z, n.x));
+    vec2 q = vec2(s, p.y) / (0.018 * uUnit);
+    vec2 g = fract(q) - 0.5;
+    float ring = min(
+      min(abs(length(g - vec2(0.25, 0.0)) - 0.25), abs(length(g + vec2(0.25, 0.0)) - 0.25)),
+      min(abs(length(g - vec2(0.0, 0.25)) - 0.25), abs(length(g + vec2(0.0, 0.25)) - 0.25))
+    );
+    float gilt = max(aa(ring - 0.045), aa(length(g) - 0.07));
+    gilt = mix(gilt, 0.55, smoothstep(0.25, 0.6, length(fwidth(q))));
+    float w = abs(vAcross);
+    float arch = 0.7 * uPipe.y * sqrt(max(0.0, 1.0 - w * w));
+    gilt = max(gilt, aa(abs(vLocal - arch - 0.003) - 0.0025));
+    float open = step(vLocal, arch);
+    albedo = mix(vColor * 0.12, uGold * (0.8 + 0.3 * gilt), gilt) * (1.0 - 0.9 * open);
+    metal = gilt * (1.0 - open);
+    poolScale = 0.5;
   } else if (kind == ${HALL_KIND.organCase}) {
     albedo = vColor;
     poolScale = 0.0;

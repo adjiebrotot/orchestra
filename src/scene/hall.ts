@@ -24,7 +24,7 @@ import { BALCONY, addBalconies, balconyStations } from './hall-balcony.ts';
 import { addBoxes, boxUniforms } from './hall-boxes.ts';
 import { addCeiling, ceilingPlan } from './hall-ceiling.ts';
 import { frontCenter, stageFront } from './hall-front.ts';
-import { ORGAN, addOrgan, organPipes } from './hall-organ.ts';
+import { ORGAN, addOrgan, organUniforms } from './hall-organ.ts';
 import { addOrder, orderUniforms } from './hall-order.ts';
 import { addWalls, oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
@@ -557,7 +557,7 @@ function shellMaterial(
           (_, k) => new Vector2(...(ceiling.chandeliers[k] ?? [1e6, 1e6])),
         ),
       },
-      uPipe: { value: new Vector2(organPipes(unit).width, ORGAN.halfWidth * unit) },
+      ...organUniforms(),
       uFloorY: { value: floorY },
       uWallHeight: { value: HALL.wallHeight },
       uGlow: { value: new Vector4(light.glow, light.glowReach, light.ambient, light.fall) },
