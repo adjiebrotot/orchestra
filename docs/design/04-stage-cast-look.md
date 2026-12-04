@@ -1694,13 +1694,15 @@ hall wins over the round hall that `scene.png` shows (design 1).
   case has five arched bays: the large middle bay, a tower at each side, and a lower flat at each
   end. The top of each pipe follows the round arch of its bay (`organPipes()`). The organ has many
   thin pipes (`ORGAN.pipe`). The pipes of a tower and of a flat step down and up in length
-  (`ORGAN.bays`, `stagger`), as the front pipes of a real organ. Each pipe has a mouth. A bay
-  has a dark back, wooden spandrels in the corners of its arch, and a cornice of wood with a gilded fillet. A
-  post of wood stands between two bays, and a pediment of gilding stands over the middle bay. The
-  case stands on a ledge of wood with a panelled front, on the cornice of the stage wall
+  (`ORGAN.bays`, `stagger`), as the front pipes of a real organ. Each pipe has a mouth. A bay has a
+  dark back, wooden spandrels in the corners of its arch, and a cornice of wood with a gilded
+  fillet. A post of wood stands between two bays, and a pediment of gilding stands over the middle
+  bay. The case stands on a ledge of wood with a panelled front, on the cornice of the stage wall
   (`addOrgan()`). A pipe is one quad. The shader draws its round shading, its mouth, and its open
-  top from the world position. The gilded parts have the kind `gilt`: carved gilding that the shader
-  draws as a lattice of rosettes. No window stands in the part of the wall behind the organ.
+  top from the world position. A warm wash from above lights the pipes (`HALL_LIGHT.organWash`): the
+  tops glow gold, and the feet stay darker, as in `hall-target.webp`. The gilded parts have the kind
+  `gilt`: carved gilding that the shader draws as a lattice of rosettes. No window stands in the
+  part of the wall behind the organ.
 - **Slat walls.** On each side of the organ, a tall wall of vertical slats of warm wood angles
   toward the audience, from the edge of the organ case to the side wall, like a shell around the
   stage (`SPLAY` of `scene/hall-splay.ts`, `addSplay()`), as in `hall-target.webp`. The wall is one

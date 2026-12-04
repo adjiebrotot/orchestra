@@ -111,7 +111,7 @@ makes from the facts of its sources.
   `hall-target.webp` (section 2).
 - The organ stands in a case of warm wood with gilded pipes in arched bays, high above the stage, as
   in `hall-target.webp` (section 2). The case has a post between two bays and a cornice over each
-  bay.
+  bay. A warm wash from above makes the tops of the pipes glow gold, and the feet stay darker.
 - On each side of the organ, a tall wall of vertical wood slats angles toward the audience like a
   shell around the stage, with a warm light from below, as in `hall-target.webp` (section 2).
 - The choir risers are wood steps: the face of each step is wood with a board line, and the tread

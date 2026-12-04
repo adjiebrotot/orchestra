@@ -140,6 +140,7 @@ uniform float uSeat;
 uniform float uFloorY;
 uniform float uWallHeight;
 uniform vec4 uGlow;
+uniform vec3 uOrganWash;
 uniform float uTop;
 uniform vec3 uRows;
 uniform vec2 uOrgan;
@@ -572,6 +573,8 @@ void main() {
     metal = 1.0;
     sn = normalize(n * (0.3 + 0.7 * round) + vec3(-n.z, 0.0, n.x) * (2.0 * c - 1.0));
     albedo = albedo * (1.0 - 0.8 * mouth - 0.6 * cap) + vColor * 0.5 * lip;
+    // The warm wash from above: the tops of the pipes glow, and the feet stay darker.
+    glowAdd = uOrganWash * (0.25 + 0.75 * smoothstep(0.2, 1.0, vLocal)) * (0.3 + 0.7 * round) * gap;
   } else if (kind == ${HALL_KIND.organCase}) {
     albedo = vColor;
     poolScale = 0.0;

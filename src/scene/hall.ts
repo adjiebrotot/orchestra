@@ -242,6 +242,11 @@ export const HALL_LIGHT = {
    */
   fall: 1.2,
   /**
+   * The warm wash of the pipes of the organ from above, as a color. The pipes glow gold at their
+   * tops, as in the target image, and the case below them stays darker.
+   */
+  organWash: [1.5, 0.9, 0.3],
+  /**
    * The amber color of the light of the stage and of the lamps, and the dim amber color of the
    * room above. The target image of the hall (`docs/reference/hall-target.webp`) shows warm wood,
    * cream, and gold in amber light, with a room above the stage that is darker than the stage.
@@ -535,6 +540,7 @@ function shellMaterial(
       uGlow: { value: new Vector4(light.glow, light.glowReach, light.ambient, light.fall) },
       uTop: { value: light.top },
       uRows: { value: new Vector3(...rows) },
+      uOrganWash: { value: new Vector3(...light.organWash) },
       uOrgan: {
         value: new Vector2(floorY + ORGAN.base * unit, (ORGAN.halfWidth + 0.2) * unit),
       },
