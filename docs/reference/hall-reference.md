@@ -140,9 +140,11 @@ makes from the facts of its sources.
   and flats between them, symmetric about the stage axis. The tops of the pipes of a tower rise to
   a peak, and the tops of the pipes of a flat fall to a valley. Gilded carving fills the space over
   the pipes, a cornice tops each section, and a gilded crest crowns the middle tower (derived from
-  `hall-target.webp`). The pipes are polished metal of a light warm silver (section 3, "The
-  organ"): each pipe has a bright vertical band and darker edges, and a warm wash from above tints
-  the upper part of the pipes a soft gold. The feet stay darker.
+  `hall-target.webp`). The crest is a lyre in a wreath of laurel. In the language of ornament, a
+  lyre is the symbol of song, and singers were crowned with laurel [13]. The pipes are polished
+  metal of a light warm silver (section 3, "The organ"): each pipe has a bright vertical band and
+  darker edges, and a warm wash from above tints the upper part of the pipes a soft gold. The feet
+  stay darker.
 - On each side of the organ, a tall wall of vertical wood slats angles toward the audience like a
   shell around the stage, with a warm light from below and from above, as in
   `hall-target.webp` (section 2). The slats fill framed fields between the pilasters of two orders,
@@ -263,6 +265,8 @@ makes from the facts of its sources.
 10. Classical order. Wikipedia. https://en.wikipedia.org/wiki/Classical_order
 11. Pipe organ. Wikipedia. https://en.wikipedia.org/wiki/Pipe_organ
 12. Organ pipe. Wikipedia. https://en.wikipedia.org/wiki/Organ_pipe
+13. Franz Sales Meyer. A Handbook of Ornament, chapters "The Symbol" and "The Laurel, and the
+    Olive". Internet Archive. https://archive.org/details/handbookoforname00meyeiala
 
 ## 6. Photos
 

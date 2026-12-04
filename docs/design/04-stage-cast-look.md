@@ -1778,10 +1778,12 @@ hall wins over the round hall that `scene.png` shows (design 1).
   stands on an impost with a gilded fillet (`ORGAN.impost`), has a dark back, and has a cornice of
   wood with a gilded bead and a gilded cyma (`ORGAN.cornice`). A pipe shade of pierced gilded
   carving fills the space between the tops of the pipes and the cornice (kind `tracery`), with an
-  arch over the top of each pipe. A gilded crest crowns the middle tower (`ORGAN.crest`): a
-  cartouche with a red field and a gilded rosette, a halo, a few wide rays, and a C scroll at each
-  side. Each ray is a ridge of two faces, so that one face takes the light and the other the
-  shade, and the rays read from far away.
+  arch over the top of each pipe. A gilded crest crowns the middle tower (`CREST`, `addCrest()` of
+  `scene/hall-crest.ts`): a lyre in an open wreath of two branches of laurel, tied with a ribbon at
+  its foot, on a gilded plinth. The lyre has a round sound box, two arms that turn outward at their
+  tips, a yoke, and five strings. Each part is a relief: faces slope from a raised ridge or midrib
+  to the plane of the crest, and the local value of each face follows its turn to the light, so
+  that one face takes the light and the other the shade, and the form reads from far away.
   It stands in front of the entablature of the order. A gilded urn stands on each outer tower. The
   case stands on a ledge of wood with a panelled front, on the cornice of the stage wall. A pipe is
   a conical foot and a round body (`ORGAN.pipe`). The local height of a pipe is the height above

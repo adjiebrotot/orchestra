@@ -4,6 +4,7 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { addBox, addFacing, addPrism, framePoint } from './hall-mesh.ts';
 import type { TriangleList, WallFrame } from './hall-mesh.ts';
+import { addCrest } from './hall-crest.ts';
 import { addBands } from './hall-order.ts';
 import type { EntablatureBand } from './hall-order.ts';
 import { FIXED_KIND, HALL_KIND, ORGAN_KIND } from './hall-shader.ts';
@@ -39,8 +40,8 @@ export interface CaseSection {
  * halls. From the left, the case has an outer tower, a flat, the tall middle tower, a flat, and an
  * outer tower. The towers stand out of the case, and the tops of their pipes rise to a peak, while
  * the tops of the pipes of the flats fall to a valley. Gilded pipe shades of pierced carving fill
- * the space over the pipes. A cornice tops each section, a gilded crest of rays and a cartouche
- * crowns the middle tower, and a gilded urn stands on each outer tower
+ * the space over the pipes. A cornice tops each section, a gilded lyre in a wreath of laurel
+ * crowns the middle tower (`CREST` of `hall-crest.ts`), and a gilded urn stands on each outer tower
  * (`docs/reference/hall-reference.md`, "The organ"). The values are parts of the hall unit.
  */
 export const ORGAN = {
@@ -86,24 +87,6 @@ export const ORGAN = {
     { height: 0.014, out: 0.016, color: 'wood', kind: HALL_KIND.ornament },
     { height: 0.006, out: 0.02, color: 'gold', kind: HALL_KIND.gilt },
   ] satisfies readonly EntablatureBand[],
-  /**
-   * The crest on the middle tower: the half width and the half height of its cartouche, the size
-   * of the gilded halo behind its upper half as a part of the cartouche, the length of its long
-   * and short rays past the halo, the number of rays, the part of its sector that the foot of a
-   * ray takes, and how far the ridge of a ray stands out. Each ray is a ridge of two faces, so
-   * that one face takes the light and the other the shade, and the rays read from far away. A
-   * gilded C scroll stands at each side of the cartouche.
-   */
-  crest: {
-    width: 0.04,
-    height: 0.055,
-    halo: 1.7,
-    long: 0.11,
-    short: 0.075,
-    rays: 9,
-    foot: 0.8,
-    ridge: 0.012,
-  },
 } as const;
 
 /** The uniforms of the shell shader for the pipes of the organ. */
@@ -444,159 +427,6 @@ function addCase(
         [0, 0, 0],
       );
     }
-  }
-}
-
-/**
- * Adds the gilded crest on the cornice of the middle tower: a plinth, a halo with a fan of long and
- * short rays, each a ridge of two faces, an oval cartouche with a gilded rim, a red field, and a
- * gilded rosette, and a C scroll at each side.
- *
- * @param list The triangles of the shell.
- * @param y The height of the top of the cornice.
- * @param z The z of the plane of the crest.
- * @param unit The hall unit.
- * @param palette The colors.
- */
-function addCrest(
-  list: TriangleList,
-  y: number,
-  z: number,
-  unit: number,
-  palette: HallPalette,
-): void {
-  const { crest } = ORGAN;
-  const gilt = HALL_KIND.gilt + ORGAN_KIND;
-  const plain = HALL_KIND.ornament + ORGAN_KIND;
-  const plinth = 0.012 * unit;
-  addBox(
-    list,
-    [-0.045 * unit, y, z - 0.012 * unit],
-    [0.045 * unit, y + plinth, z],
-    palette.gold,
-    gilt,
-    ['-y', '-z'],
-  );
-  const rx = crest.width * unit;
-  const ry = crest.height * unit;
-  const cy = y + plinth + ry + 0.004 * unit;
-  const point = (angle: number, scale: number, extra: number): Vec3 => [
-    (rx * scale + extra) * Math.cos(angle),
-    cy + (ry * scale + extra) * Math.sin(angle),
-    z,
-  ];
-  const anchor: [number, number] = [0, z];
-  // The glory: a gilded halo behind the upper half of the cartouche, and a ray from its edge in
-  // each part of the half circle, long and short by turns. A ray is a ridge of two faces.
-  const sweep = Math.PI * 1.1;
-  const start = -0.05 * Math.PI;
-  const spread = (0.5 * crest.foot * sweep) / crest.rays;
-  for (let k = 0; k < crest.rays; k++) {
-    const a0 = start + (k / crest.rays) * sweep;
-    const a1 = start + ((k + 1) / crest.rays) * sweep;
-    list.add(
-      [point(a0, 0.9, 0), point(a0, crest.halo, 0), point(a1, crest.halo, 0)],
-      palette.gold,
-      anchor,
-      gilt,
-      [0.5, 0.5, 0.5],
-    );
-    list.add(
-      [point(a0, 0.9, 0), point(a1, crest.halo, 0), point(a1, 0.9, 0)],
-      palette.gold,
-      anchor,
-      gilt,
-      [0.5, 0.5, 0.5],
-    );
-    const angle = (a0 + a1) / 2;
-    const reach = (k % 2 === 0 ? crest.long : crest.short) * unit;
-    const base = crest.halo - 0.05;
-    const foot = point(angle, base, 0);
-    const ridge: Vec3 = [foot[0], foot[1], z + crest.ridge * unit];
-    const tip = point(angle, base, reach);
-    list.add(
-      [point(angle - spread, base, 0), tip, ridge],
-      palette.gold,
-      anchor,
-      plain,
-      [0.2, 1, 0.2],
-    );
-    list.add(
-      [ridge, tip, point(angle + spread, base, 0)],
-      palette.gold,
-      anchor,
-      plain,
-      [0.2, 1, 0.2],
-    );
-  }
-  // A C scroll at each side of the cartouche: a half ring that opens toward the cartouche, on the
-  // plinth.
-  const scrollSteps = 10;
-  for (const side of [-1, 1]) {
-    const center: Vec3 = [side * (rx + 0.02 * unit), y + plinth + 0.024 * unit, z + 0.003 * unit];
-    const ring = (t: number, radius: number): Vec3 => {
-      const angle = -Math.PI / 2 + t * Math.PI * 1.25;
-      return [
-        center[0] + side * radius * Math.cos(angle),
-        center[1] + radius * Math.sin(angle),
-        center[2],
-      ];
-    };
-    for (let k = 0; k < scrollSteps; k++) {
-      const t0 = k / scrollSteps;
-      const t1 = (k + 1) / scrollSteps;
-      const outer = 0.022 * unit;
-      const inner = 0.013 * unit;
-      const quad = [ring(t0, inner), ring(t0, outer), ring(t1, outer), ring(t1, inner)] as const;
-      const [a, b, c, d] = side > 0 ? quad : ([quad[1], quad[0], quad[3], quad[2]] as const);
-      list.add([a, b, c], palette.gold, anchor, plain, [0.5, 0.5, 0.5]);
-      list.add([a, c, d], palette.gold, anchor, plain, [0.5, 0.5, 0.5]);
-    }
-  }
-  // The cartouche: a gilded rim, a red field, and a gilded rosette, a little in front of the rays.
-  const steps = 24;
-  const front = (p: Vec3, by: number): Vec3 => [p[0], p[1], p[2] + by];
-  for (let k = 0; k < steps; k++) {
-    const a0 = (k / steps) * 2 * Math.PI;
-    const a1 = ((k + 1) / steps) * 2 * Math.PI;
-    const near = 0.002 * unit;
-    list.add(
-      [front(point(a0, 0.78, 0), near), front(point(a0, 1, 0), near), front(point(a1, 1, 0), near)],
-      palette.gold,
-      anchor,
-      gilt,
-      [0.5, 0.5, 0.5],
-    );
-    list.add(
-      [
-        front(point(a0, 0.78, 0), near),
-        front(point(a1, 1, 0), near),
-        front(point(a1, 0.78, 0), near),
-      ],
-      palette.gold,
-      anchor,
-      gilt,
-      [0.5, 0.5, 0.5],
-    );
-    list.add(
-      [front([0, cy, z], near), front(point(a0, 0.78, 0), near), front(point(a1, 0.78, 0), near)],
-      palette.fabric,
-      anchor,
-      plain,
-      [0.5, 0.5, 0.5],
-    );
-    const petal = (angle: number): number => 0.3 + 0.08 * Math.cos(angle * 8);
-    list.add(
-      [
-        front([0, cy, z], 2 * near),
-        front(point(a0, petal(a0), 0), 2 * near),
-        front(point(a1, petal(a1), 0), 2 * near),
-      ],
-      palette.gold,
-      anchor,
-      gilt,
-      [0.5, 0.5, 0.5],
-    );
   }
 }
 
