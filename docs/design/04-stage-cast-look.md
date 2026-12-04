@@ -2318,8 +2318,11 @@ stay intact.
     of `DECK`). Near the sand, the wood of the frame is damp and darker (`damp` of `DECK`). Reason: an open space under the deck showed a dark band in the low default view.
     A lantern with warm glass stands on each corner post (`addLantern()`,
     `deckLanternSpots()`), and each riser of the steps has two small lights. The glass has its
-    color with no light of the sun, and its value stays low, because a bright value went to
-    white in the tone mapping. All of the deck takes the
+    color with no light of the sun. It goes from a deep amber at its foot to a bright warm yellow
+    at its top (`lanternGlassLow` and `lanternGlass` of `BUILDING_COLORS`). The top passes the
+    start of the bloom, so each lantern and each light of the steps glows in the sun, and the
+    amber keeps the color of the glass after the tone mapping. Reason: glass of one low value
+    looked as a cream box. All of the deck takes the
     light of the island (`islandLightAt()`) in place of the stage lights and the rim lights: the
     sun, the sky, and the bounce of the sand. Thus a board in the sun has the brightness of a
     plank of the pier, and a post of the deck has the light of a post of the pier. Reason: the

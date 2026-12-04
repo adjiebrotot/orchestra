@@ -65,7 +65,8 @@ export const BUILDING_COLORS = {
   pennant: [1.5, 0.16, 0.08],
   crab: [0.7, 0.07, 0.03],
   lantern: [0.105, 0.052, 0.028],
-  lanternGlass: [1.7, 0.85, 0.2],
+  lanternGlass: [5.2, 2.6, 0.6],
+  lanternGlassLow: [1.1, 0.34, 0.04],
 } as const satisfies Readonly<Record<string, Rgb>>;
 
 /** The colors of the surfboards: turquoise, coral, yellow, and white with a blue stripe. */
@@ -204,10 +205,14 @@ export function addLantern(list: IslandFaces, at: Vec3, size: number): void {
   addBox(list, at, [size * 1.2, foot, size * 1.2], 0, frame, true);
   const lowRing = ring([at[0], low, at[2]], reach, 4, turn);
   const highRing = ring([at[0], high, at[2]], reach, 4, turn);
+  // The flame lights the glass from its middle, so the glass is a deep amber at its foot and a
+  // bright warm yellow at its top.
+  const amber = BUILDING_COLORS.lanternGlassLow;
+  const glow = BUILDING_COLORS.lanternGlass;
   for (let k = 0; k < 4; k++) {
     const j = (k + 1) % 4;
-    list.add(lowRing[k]!, lowRing[j]!, highRing[j]!, BUILDING_COLORS.lanternGlass);
-    list.add(lowRing[k]!, highRing[j]!, highRing[k]!, BUILDING_COLORS.lanternGlass);
+    list.addColors(lowRing[k]!, lowRing[j]!, highRing[j]!, [amber, amber, glow]);
+    list.addColors(lowRing[k]!, highRing[j]!, highRing[k]!, [amber, glow, glow]);
     addBar(list, lowRing[k]!, highRing[k]!, size * 0.085, frame, 4);
   }
   const eave = ring([at[0], high, at[2]], reach * 1.45, 4, turn);
