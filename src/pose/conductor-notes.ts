@@ -66,12 +66,18 @@ export const CONDUCTOR_MOTION = {
    */
   readyLift: 0.22,
   /**
-   * A staccato stroke rebounds to the top of its arc in this part of the beat, stops there, and
-   * falls into the next beat from `strokeFall` with its full speed (`strokeOf()`). A legato stroke
-   * moves with no stop, as a change of direction with no click (`conductor-technique.md`).
+   * The tip reaches the top of its rebound at this part of a legato stroke, and at `staccatoTop`
+   * of a staccato stroke (`onStroke()`). Thus a staccato stroke rebounds fast, floats longer at
+   * the top, and falls longer into the ictus.
    */
-  strokeRebound: 0.3,
-  strokeFall: 0.7,
+  legatoTop: 0.5,
+  staccatoTop: 0.38,
+  /**
+   * The stop of the tip at the ictus of a staccato stroke, in seconds: the click of
+   * `conductor-technique.md`, section 4. It is at most `maxClick` of the stroke.
+   */
+  clickSec: 0.04,
+  maxClick: 0.12,
 } as const;
 
 /** The baton data that the pose looks up at each frame. */
@@ -186,62 +192,115 @@ export function buildBatonTrack(
 export interface BatonState {
   x: number;
   y: number;
+  /**
+   * The height of the tip in its stroke, from 0 at the ictus to 1 at the top of the rebound. The
+   * body and a baton cue follow it (design 5.4).
+   */
+  rise: number;
 }
 
 /**
- * Gives the part of the path of a stroke at a part of its time (design 5.4). A legato stroke
- * moves at an even pace. A staccato stroke rebounds fast to the top of its arc, stops there, and
- * falls into the next beat with its full speed, as a click of the wrist.
+ * Gives the regularized incomplete beta function `I_x(m, n)` for whole numbers `m` and `n`: a ramp
+ * from 0 to 1 whose speed is in proportion to `x^(m-1) (1-x)^(n-1)`. Its speed is 0 at both ends
+ * for `m` and `n` of 2 or more, and its speed is highest at `(m-1) / (m+n-2)`.
  *
- * @param progress The part of the time of the stroke, from 0 to 1.
- * @param snap The staccato weight: 0 legato, 1 staccato.
- * @param energy The energy of the stroke, from 0 to 1: a loud stroke rebounds sooner and falls
- *   later and faster (`EXPRESSION_MOTION.loudEnergy`).
- * @returns The part of the path, from 0 to 1.
+ * @param x The part of the ramp, from 0 to 1.
+ * @param m The power of the start, a whole number of at least 1.
+ * @param n The power of the end, a whole number of at least 1.
+ * @returns The value of the ramp, from 0 to 1.
  */
-function strokeOf(progress: number, snap: number, energy: number): number {
-  const rebound = CONDUCTOR_MOTION.strokeRebound - EXPRESSION_MOTION.loudEnergy * energy;
-  const fall = CONDUCTOR_MOTION.strokeFall + EXPRESSION_MOTION.loudEnergy * energy;
-  let stopped = 0.5;
-  if (progress < rebound) {
-    stopped = 0.5 * (1 - (1 - progress / rebound) ** 2);
-  } else if (progress > fall) {
-    stopped = 0.5 + 0.5 * ((progress - fall) / (1 - fall)) ** 2;
+function betaRamp(x: number, m: number, n: number): number {
+  const t = clamp01(x);
+  const total = m + n - 1;
+  let sum = 0;
+  let choose = 1;
+  for (let j = 0; j <= total; j++) {
+    if (j >= m) {
+      sum += choose * t ** j * (1 - t) ** (total - j);
+    }
+    choose = (choose * (total - j)) / (j + 1);
   }
-  return progress + (stopped - progress) * snap;
+  return sum;
 }
 
 /**
- * Writes the point of the baton on its path from one point to the next. The baton leaves a point
- * upward and comes down into the next point, so that each beat is the low point of a bounce.
+ * Gives the part of the rebound of a stroke (design 5.4). A legato rebound speeds up and slows
+ * down evenly. A staccato rebound has its highest speed at a quarter of its time, as a bounce off
+ * the ictus, and slows into the top.
+ *
+ * @param x The part of the time of the rebound, from 0 to 1.
+ * @param sharp The staccato weight of the stroke, from 0 to 1.
+ * @returns The part of the height of the rebound, from 0 to 1.
+ */
+function reboundOf(x: number, sharp: number): number {
+  return betaRamp(x, 2, 2) + (betaRamp(x, 2, 4) - betaRamp(x, 2, 2)) * sharp;
+}
+
+/**
+ * Gives the part of the fall of a stroke (design 5.4). The tip floats at the top, falls faster and
+ * faster into the ictus, and stops in a short time at the ictus. A staccato fall has its highest
+ * speed later, at 5/6 of its time, so that it stops more sharply: the click of the wrist.
+ *
+ * @param x The part of the time of the fall, from 0 to 1.
+ * @param sharp The staccato weight of the stroke, from 0 to 1.
+ * @returns The part of the height of the fall, from 0 to 1.
+ */
+function fallOf(x: number, sharp: number): number {
+  return betaRamp(x, 3, 2) + (betaRamp(x, 6, 2) - betaRamp(x, 3, 2)) * sharp;
+}
+
+/**
+ * Writes the point of the baton on its stroke from one ictus to the next (design 5.4). The tip
+ * stops for a short time at the ictus, rebounds up to the top, floats there, and falls into the
+ * next ictus faster and faster. Its speed is 0 at each ictus and at the top, so the velocity has
+ * no step between two strokes. The move to the side follows a smoothstep over the stroke.
  *
  * @param out The state to write.
- * @param from The start point.
- * @param to The end point.
- * @param arc The height of the arc.
- * @param progress The part of the time of the path, from 0 to 1.
- * @param snap The staccato weight of the stroke ({@link strokeOf}).
- * @param energy The energy of the stroke ({@link strokeOf}).
+ * @param from The start point: the ictus that the stroke leaves.
+ * @param to The end point: the next ictus.
+ * @param arc The height of the rebound above the higher of the two points.
+ * @param progress The part of the time of the stroke, from 0 to 1.
+ * @param strokeSec The time of the stroke, in seconds.
+ * @param snap The staccato weight of the stroke: 0 legato, 1 staccato.
+ * @param energy The energy of the stroke, from 0 to 1: a loud stroke is sharper
+ *   (`EXPRESSION_MOTION.loudEnergy`).
  */
-function onArc(
+function onStroke(
   out: BatonState,
   from: PatternPoint,
   to: PatternPoint,
   arc: number,
   progress: number,
+  strokeSec: number,
   snap = 0,
   energy = 0,
 ): void {
-  const part = strokeOf(clamp01(progress), snap, energy);
-  const along = smoothstep(part);
+  const m = CONDUCTOR_MOTION;
+  const u = clamp01(progress);
+  const sharp = clamp01(snap + EXPRESSION_MOTION.loudEnergy * energy);
+  const click = Math.min(m.maxClick, (snap * m.clickSec) / Math.max(strokeSec, 1e-6));
+  const top = m.legatoTop + (m.staccatoTop - m.legatoTop) * sharp;
+  const high = Math.max(from[1], to[1]) + arc;
+  let rise = 0;
+  let y = from[1];
+  if (u >= top) {
+    rise = 1 - fallOf((u - top) / (1 - top), sharp);
+    y = to[1] + (high - to[1]) * rise;
+  } else if (u > click) {
+    rise = reboundOf((u - click) / (top - click), sharp);
+    y = from[1] + (high - from[1]) * rise;
+  }
+  const along = smoothstep((u - click) / (1 - click));
   out.x = from[0] + (to[0] - from[0]) * along;
-  out.y = from[1] + (to[1] - from[1]) * along + arc * Math.sin(Math.PI * part);
+  out.y = y;
+  out.rise = rise;
 }
 
 /**
  * Calculates the point of the tip of the baton at a song time (design 5.4). At each beat time,
- * the tip is at the point of the beat. Between two beats, it rises in an arc and comes down into
- * the next point with its full speed. It comes to the first beat in the time of the first beat:
+ * the tip is at the point of the beat: the ictus. Between two beats, it rebounds, floats at the
+ * top, and falls into the next point faster and faster ({@link onStroke}), with no step of its
+ * velocity. It comes to the first beat in the time of the first beat:
  * the preparatory beat of the count-in. Before it, it waits at the rest point, raised to the
  * ready point by the weight of the ready gesture. After the last beat, it goes back to the rest
  * point.
@@ -260,6 +319,7 @@ export function batonAt(track: BatonTrack, time: number, out: BatonState, ready 
   if (first === undefined || lastBeat === undefined) {
     out.x = rest[0];
     out.y = rest[1];
+    out.rise = 0;
     return;
   }
   if (k < 0) {
@@ -268,7 +328,7 @@ export function batonAt(track: BatonTrack, time: number, out: BatonState, ready 
     const progress = Math.max(0, 1 - (first - time) / length);
     fromPoint[0] = rest[0] + (track.ready[0] - rest[0]) * ready;
     fromPoint[1] = rest[1] + (track.ready[1] - rest[1]) * ready;
-    onArc(out, fromPoint, pointOf(points, 0, toPoint), arcs[0] ?? 0, progress);
+    onStroke(out, fromPoint, pointOf(points, 0, toPoint), arcs[0] ?? 0, progress, length);
     return;
   }
   const start = beats[k] ?? first;
@@ -277,17 +337,18 @@ export function batonAt(track: BatonTrack, time: number, out: BatonState, ready 
     // After the last beat, the baton goes back to the rest point in the time of the beat before.
     const length = k > 0 ? lastBeat - (beats[k - 1] ?? 0) : COUNT_IN.defaultBeatSec;
     const progress = Math.min(1, (time - start) / length);
-    onArc(out, pointOf(points, k, fromPoint), rest, arcs[k] ?? 0, progress);
+    onStroke(out, pointOf(points, k, fromPoint), rest, arcs[k] ?? 0, progress, length);
     return;
   }
   const progress = (time - start) / (end - start);
   const snap = track.snaps[k] ?? 0;
-  onArc(
+  onStroke(
     out,
     pointOf(points, k, fromPoint),
     pointOf(points, k + 1, toPoint),
     arcs[k + 1] ?? 0,
     progress,
+    end - start,
     snap,
     track.energies[k] ?? 0,
   );

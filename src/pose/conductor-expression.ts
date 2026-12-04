@@ -109,10 +109,11 @@ export const EXPRESSION_MOTION = {
    */
   riseSize: 0.25,
   /**
-   * In a loud passage, a stroke rebounds this part of the beat sooner and falls this part later,
-   * so that the stop is longer and the fall into the ictus is faster (`strokeOf()`).
+   * In a loud passage, a stroke takes this much more of the staccato form (`onStroke()` of
+   * `conductor-notes.ts`): a faster rebound, a longer float at the top, and a faster fall into a
+   * sharper stop at the ictus. A loud legato stroke thus has more energy and no click.
    */
-  loudEnergy: 0.1,
+  loudEnergy: 0.4,
   /** The beat of a loud passage is this much higher in the beat plane. */
   loudLift: 0.04,
   /** The beat of a soft passage is this much lower in the beat plane. */

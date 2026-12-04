@@ -1558,9 +1558,14 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   minute. Now the preparatory beat comes down at -0.3 s, the pickup sounds at 0 s, and the first
   downbeat is at 0.3 s.
 
-- At each beat, the baton tip is at the point of the beat (`BEAT_PATTERNS`). Between two beats,
-  the tip rises in an arc and comes down at full speed. The size follows the loudness and the
-  level of the passage (Expression).
+- At each beat, the baton tip is at the point of the beat (`BEAT_PATTERNS`): the ictus. Between
+  two beats, the tip stops at the ictus for a short time, rebounds up, floats at the top, and
+  falls into the next ictus faster and faster (`onStroke()`). The speed of the tip is 0 at each
+  ictus and at the top, so its velocity has no step from one stroke to the next. The size follows
+  the loudness and the level of the passage (Expression). Reason: players see the beat at the
+  peak of the acceleration of the baton. A sine arc turned the vertical speed of the tip in one
+  frame at each beat, by up to 14 m/s in a Presto, and a staccato stroke stood still at the top
+  for 60% of each beat and then moved in about 5 frames, so the baton ticked as a machine.
 - **Beat height.** At beat 1 the right wrist is in front of the chest, below the shoulder joint,
   with a bent elbow (`CONDUCTOR_HOLD.beatPoint`, `batonPivot`). The arcs and the loud
   passages move the wrist up to about the shoulder joint in the median, and the largest loud
@@ -1754,21 +1759,31 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   ```text
   score -> level (mean of 1 s) -> soft, loud --> beat size and height, lean, head, crouch, palm
         -> trend of 2 s -> crescendo ----------> beat grows, chest opens, shoulders rise, palm up
-        -> note lengths per beat -> stroke ----> legato arc, or staccato rebound, stop, and click
+        -> note lengths per beat -> stroke ----> legato wave, or staccato click, rebound, and float
         -> onsets vs the 2 s before -> accent -> head and shoulder jolt, knee dip, breath before
         -> phrase starts, first beat ---------> breath: chest, head, and shoulders rise
         -> loud downbeat after a rise --------> climax: both arms open wide and high for one bar
         -> last tutti chord ------------------> final: held (hold, rise, circle) or short (stop)
   ```
 
-  - A forte is more energetic more than larger. A loud stroke stops longer at the top of its
-    rebound and falls faster into the ictus (`loudEnergy`), and the body and the head come up.
-    The beat stays below the chin, except at a climax.
+  - A forte is more energetic more than larger. A loud stroke takes more of the staccato form
+    (`loudEnergy`): a faster rebound, a longer float at the top, and a faster fall into a sharper
+    stop at the ictus. The body and the head come up. The beat stays below the chin, except at a
+    climax.
   - A soft passage makes the beat small and low, leans the body toward the players, lowers the
     head, bends the knees, and puts the left palm down. A left cue takes away a part of the lean
     (`cueUpright`), so the body comes up for the cue and the head stays clear of the paw.
-  - A legato stroke has no stop. A staccato or accented stroke rebounds to the top of its arc,
-    stops, and falls into the ictus at full speed (`strokeOf()`, `strokeRebound`, `strokeFall`).
+  - A legato stroke rebounds and falls evenly and comes to rest softly at the ictus, with no
+    click. A staccato or accented stroke stops at the ictus for `clickSec`, rebounds fast to its
+    top at `staccatoTop` of the stroke, floats, and falls into a sharp stop: the click
+    (`onStroke()`, `CONDUCTOR_MOTION`).
+
+    ```text
+    height  top  .-''''-.               legato: top at legatoTop, soft stop
+              . '        ' .            staccato: top at staccatoTop, float,
+    ictus ___/              \___        then a fast fall and a sharp stop
+          |click|rebound|float|fall|click|
+    ```
   - The knees dip only on accents, because knees that bob with each beat are a fault of a
     conductor. Two accents are at least `accentGapSec` apart.
   - The upper body does not sway to the side with the beat or the bar, and the hips stay over

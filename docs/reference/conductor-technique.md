@@ -163,10 +163,23 @@ sources. A fact with no mark comes from the text of the source.
 - No source of section 9 gives the hold of the baton with the arms down. The hand keeps the grip
   of the play, because the baton does not move in the hand (derived).
 
-## 7b. The beat in one
+## 7b. The ictus and the beat in one
 
+- In a circular beat, "the speed of motion isn't constant. There is acceleration towards the
+  bottom of the circle and then deceleration after it" [25].
+- "As the acceleration increases, the musicians will articulate the note on the bar line more
+  strongly" [25].
+- Observers find the beat at the peak velocity of a baton path with a large radius of curvature,
+  and at the peak acceleration of a path with a small radius. Source 27 gives this result of two
+  earlier studies of conductors (Luck and Toiviainen 2006, Luck and Sloboda 2009) [27].
+- People synchronize more consistently with a marcato gesture than with a legato gesture. The
+  legato gesture has "smoother movements and attenuated extremes in acceleration". Source 27
+  gives this result of Wöllner and others, 2012 [27].
 - "A lot of music that is conducted in 1 is in triple time: waltzes in 3/4, scherzos in 3/8 and
   so on" [25].
+- For a triple groove in one, "a circular beat is very helpful" [25].
+- Beats of a changing size shape the phrase: "larger and smaller beats will give a sense of rise
+  and fall in the phrase" [25].
 - "Beating 1 per bar doesn't necessarily mean there's only one beat per bar", because "the music
   is in three or four, but it's too fast for the conductor to show all those beats" [26].
 - No source of section 9 gives the tempo at which a conductor starts to beat a triple bar in one.
@@ -192,8 +205,10 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   beats.
 - **Dynamics (sections 1, 6).** The level of each beat is the mean level of the time around it.
   A loud passage makes the beat pattern a little larger and higher (`loudSize`, `loudLift`), and
-  its staccato stroke more energetic: a longer stop at the top and a faster fall into the ictus
-  (`loudEnergy`), as the forte of section 1 is "more energetic" more than larger. The body comes
+  its stroke more energetic: more of the staccato form, with a faster rebound, a longer float, and
+  a faster fall into a sharper stop at the ictus (`loudEnergy`), as the forte of section 1 is
+  "more energetic" more than larger, and as a sharper acceleration articulates the beat more
+  strongly (section 7b). The body comes
   up with the head (`loudLean`, `loudHead`). A crescendo grows the beat over the build
   (`riseSize`), opens the chest, and raises the head and the shoulders (`riseLean`, `riseHead`,
   `riseShrug`), as the open arms and the rising shoulders of section 2. A soft passage makes the
@@ -245,11 +260,17 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   beat, before each phrase start after a time with no note start, and before each accent
   (`breathLean`, `breathHead`), and the shoulders rise (`breathShrug`). They come down after the
   entry (`breathReleaseSec`). Two breaths are at least `breathGapSec` apart.
+- **The ictus (sections 4, 7b).** The tip falls into each ictus faster and faster and rebounds
+  after it, as the acceleration toward the bottom and the deceleration after it of section 7b
+  (`onStroke()` of `conductor-notes.ts`). The tip stops at the ictus and at the top of the
+  rebound, so the peak of the acceleration marks the beat, and the velocity has no step from one
+  stroke to the next (derived from section 7b).
 - **Legato and staccato (section 4).** Each stroke reads the mean length of its notes against the
-  beat. A legato stroke moves with no stop, as a change of direction. A staccato or accented
-  stroke rebounds fast to the top of its arc, stops there, and falls into the next ictus with its
-  full speed (`strokeOf()` of `conductor-notes.ts`): the click of section 4. The app makes the
-  click with the whole stroke. The wrist leads the tip by `BATON_LEAD.wristSec`, and the baton
+  beat. A legato stroke rebounds and falls evenly and comes to rest softly at the ictus, with no
+  click, as the smoother legato gesture of section 7b. A staccato or accented stroke stops at the
+  ictus for `clickSec`, rebounds fast, floats at the top, and falls into a sharp stop: the click
+  of section 4 and the marcato of section 7b. The wrist leads the tip by `BATON_LEAD.wristSec`,
+  and the baton
   turns back toward the tip of the song time, so the tip follows through behind the wrist, as the
   end of a whip (derived). The lead comes in over the first conducted beat after the first sound
   and goes out after a pause (`leadWeightAt()`). The preparatory beat has no lead, so the wrist
@@ -301,13 +322,16 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   the knee bend, or the lift of the foot (`weight`, `knees`, `lift`, derived).
 - **Where the app differs.** The app shows an accent with the jolt, the dip, and the stroke, and
   the left hand does not close to a fist for a sforzato (section 5). The left hand does not turn in
-  wider rounds for a crescendo (section 2). It rises open.
+  wider rounds for a crescendo (section 2). It rises open. In the circular beat of section 7b, the
+  speed is highest at the bottom. The tip of the app comes to rest at each ictus, also in a
+  legato, so that each ictus is a clear point and the strokes join with no step of the velocity
+  (derived).
 
 ## 9. Sources
 
 All sources opened on 2026-11-10, except the search summaries 10 and 11 and the abstract 12.
 Sources 13, 14, and 15 opened on 2026-11-12, and sources 16 and 17 on 2026-11-13. Sources 18
-to 24 opened on 2026-11-26, and sources 25 and 26 on 2026-12-04.
+to 24 opened on 2026-11-26, and sources 25 to 27 on 2026-12-04.
 
 1. ConductIT. "1.7 Workbook Exercises." Module 1, Technique.
    https://mooc.conductit.eu/module-1-technique/1-7-workbook-exercises/
@@ -366,3 +390,6 @@ to 24 opened on 2026-11-26, and sources 25 and 26 on 2026-12-04.
 25. ConductIT. "2.3 Conducting in 1." Study room, Technique 2. https://conductit.eu/?p=630
 26. M. Alsop. "Marin Alsop's Classic FM Conducting Masterclass: Beating time." Classic FM.
     https://www.classicfm.com/artists/marin-alsop/guides/masterclass-beating-time/
+27. L. Bishop and W. Goebl. "Beating time: How ensemble musicians' cueing gestures communicate
+    beat position and tempo." Psychology of Music 46(1), 2018, pp. 84 to 106.
+    https://pmc.ncbi.nlm.nih.gov/articles/PMC5718341

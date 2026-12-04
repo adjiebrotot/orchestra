@@ -38,7 +38,7 @@ function trackOf(score: Score): BatonTrack {
 }
 
 function at(baton: BatonTrack, time: number): BatonState {
-  const out = { x: 0, y: 0 };
+  const out = { x: 0, y: 0, rise: 0 };
   batonAt(baton, time, out);
   return out;
 }
