@@ -2350,7 +2350,7 @@ stay intact.
     foot of each part that stands on the ground or in the water. The walls, the plants, and the
     props keep the bake of soft ball casters in their vertex colors, because the map holds one
     plane only.
-  - **Sand.** The sand is pale coral sand with soft patches, a mottle, and fine grains near the
+  - **Sand.** The sand is coral sand with soft patches, a mottle, and fine grains near the
     camera (`sandColor()`). The grains are smooth noises that repeat with no seam, so no block of
     one grain shows near the camera. The wind gives it ripples in patches, low heaps, and long soft waves,
     which take the light of the sun (`sandTilt()`). Dry sand has no gloss. Near the water, the
@@ -2359,7 +2359,9 @@ stay intact.
     dry sand. The line of the wet sand bends in arcs. Fine pale lines, which the water left, cross the
     damp band. A line of dry weed with shells lies above it. The sand that the swash leaves keeps a gloss for a moment, and the wet sand shows a part
     of the sky at a grazing view (`SHEEN`). The grass is thin at its edge. The sand is darker
-    than white coral sand, so the shadows on it stay clear after the tone mapping.
+    than white coral sand, so the shadows on it stay clear after the tone mapping. It has a warm
+    golden tone (`SAND_DARK` and `SAND_LIGHT`). Reason: a pale cream sand looked gray beside the
+    deep blue of the sea.
   - **Sea.** The sea starts under the sand at the shore and reaches the horizon. The water is
     clear: the shader draws the sand of the bed, dark patches of coral and sea grass, and a web
     of caustics on the bed (`bedNet()`): thin bright lines of two sizes that move against each

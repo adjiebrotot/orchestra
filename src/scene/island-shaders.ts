@@ -147,8 +147,8 @@ float sunShare(vec4 shadows) {
  * soft noises at a point, and the color and the tilt of the sand use them again.
  */
 const SAND_GLSL = /* glsl */ `
-const vec3 SAND_DARK = vec3(0.43, 0.345, 0.225);
-const vec3 SAND_LIGHT = vec3(0.58, 0.485, 0.335);
+const vec3 SAND_DARK = vec3(0.42, 0.315, 0.185);
+const vec3 SAND_LIGHT = vec3(0.56, 0.44, 0.275);
 const vec3 DAMP_SAND = vec3(0.73, 0.71, 0.67);
 const vec3 WET_SAND = vec3(0.45, 0.405, 0.34);
 
