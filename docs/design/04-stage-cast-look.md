@@ -65,12 +65,20 @@ in a line at the back, as the Vienna Philharmonic seats them. The diagram shows 
 - The strings sit in wedges. The first desk of each string seat (its players 0 and 1) sits in
   the front row, and its other desks sit in the row behind it. The rows spread to the side edges,
   as in the reference image (4.5, seat geometry).
-- A keyboard of the orchestra (a celesta, a harpsichord, or an organ that is not the soloist of
-  3.8) sits at the place of the piano soloist when the score has no soloist, as the piano of
+- A harpsichord that is not the soloist of 3.8 plays the continuo. It sits in the middle of the
+  row behind the strings, with its tip toward the audience, so that its player faces the
+  conductor over the case. The contrabasses leave the back row and sit at its right. This is the
+  plan of Quantz for a concert in a hall: the harpsichord stands in the middle with its tip toward
+  the listeners, and the bass instruments stand at the two sides of the keyboard player (*Versuch
+  einer Anweisung die Flöte traversiere zu spielen*, 1752, chapter XVII, section 1, §14). Reason:
+  at the place of the piano soloist, the case and the open lid stood across the front of the
+  stage and hid many string players. With the tip to the front, the audience sees only the narrow
+  end of the case, and no player sits behind it.
+- Another keyboard of the orchestra (a celesta or an organ that is not the soloist of 3.8) sits at
+  the place of the piano soloist when the score has no soloist, as the piano of
   `orchestra-latest.png`. In row 2, its case and its open lid hid the conductor from the players
-  behind it. With a soloist, it sits at the left of the harp, as the celesta
-  of a professional orchestra. With no harp and no woodwinds, it then sits in the middle behind
-  the strings, as a continuo harpsichord.
+  behind it. With a soloist, it sits at the left of the harp, as the celesta of a professional
+  orchestra. With no harp and no woodwinds, it then sits in the middle behind the strings.
 - The instrument rows stand on the stage floor. Only the choir stands on risers. The layout
   clears the sight lines by the seat places only (4.5, seat geometry). The players look through
   the gaps of the rows in front. A back desk of the strings looks through the gap between the two

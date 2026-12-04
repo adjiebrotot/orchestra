@@ -164,23 +164,70 @@ type DeskSection = 'violin-1' | 'violin-2' | 'viola' | 'cello';
 /**
  * The groups of the rows: the sections, the first violin seat, the other violin seats, and the
  * desks after the first desk of a string seat (the suffix `-b`). The soloist of the score
- * (design 3.8) has no row. The vocal soloists stand on the lowest level of the risers.
+ * (design 3.8) has no row. The vocal soloists stand on the lowest level of the risers. The
+ * harpsichord of the continuo (`continuo`) sits in the middle behind the strings.
  */
-type RowGroup = PlayingSection | DeskSection | `${DeskSection}-b` | 'soloist' | 'vocal-soloists';
+type RowGroup =
+  | PlayingSection
+  | DeskSection
+  | `${DeskSection}-b`
+  | 'soloist'
+  | 'vocal-soloists'
+  | 'continuo';
 
 /**
  * The rows of the orchestra, from the front, with their sections from left to right (design
  * 4.5, seat geometry). It is the American seating with the contrabasses in a line at the back.
- * A keyboard of the orchestra (the celesta, the harpsichord, or a piano that is not the soloist)
- * sits at the left of the harp, behind the violins, as in a professional orchestra.
+ * A keyboard of the orchestra (the celesta, or a piano that is not the soloist) sits at the left
+ * of the harp, behind the violins, as in a professional orchestra. The harpsichord of the
+ * continuo sits in the middle of the same row ({@link rowsOf}).
  */
 const ROWS: readonly (readonly RowGroup[])[] = [
   ['violin-1', 'violin-2', 'viola', 'cello'],
   ['violin-1-b', 'violin-2-b', 'viola-b', 'cello-b'],
-  ['piano', 'harp', 'flute', 'oboe'],
+  ['piano', 'continuo', 'harp', 'flute', 'oboe'],
   ['horn', 'clarinet', 'bassoon', 'trumpet'],
   ['percussion', 'contrabass', 'timpani', 'trombone', 'tuba'],
 ];
+
+/** The program of the harpsichord (General MIDI 7, counted from 0). */
+const HARPSICHORD_PROGRAM = 6;
+
+/**
+ * Finds if a seat is the harpsichord of the continuo: a keyboard seat with only the harpsichord
+ * program (design 4.2). As in the plan of Quantz (1752) for a concert in a hall, it stands in the
+ * middle of the strings with its tip toward the listeners, and the bass instruments sit beside
+ * the player.
+ *
+ * @param seat The seat.
+ * @returns True for the harpsichord of the continuo.
+ */
+function isContinuo(seat: Seat | undefined): boolean {
+  return (
+    seat?.section === 'piano' &&
+    seat.programs.length > 0 &&
+    seat.programs.every((p) => p === HARPSICHORD_PROGRAM)
+  );
+}
+
+/**
+ * Gives the rows of a layout. With a harpsichord of the continuo, the contrabasses leave the
+ * back row and sit at the right of the harpsichord, so that the continuo group plays together
+ * and no contrabass stands behind the case and the player.
+ *
+ * @param groups The row groups of the players.
+ * @returns The rows, from the front.
+ */
+function rowsOf(groups: readonly RowGroup[]): readonly (readonly RowGroup[])[] {
+  if (!groups.includes('continuo')) {
+    return ROWS;
+  }
+  return ROWS.map((row) =>
+    row.flatMap((g): RowGroup[] =>
+      g === 'contrabass' ? [] : g === 'continuo' ? ['continuo', 'contrabass'] : [g],
+    ),
+  );
+}
 
 /**
  * The order of the players in the arc of a chamber group, from left to right (design 4.5, seat
@@ -3099,7 +3146,8 @@ export function layoutScene(score: Score, models = new ModelCache()): SceneLayou
 
 /**
  * Finds if a keyboard of the orchestra takes the place of the piano soloist (design 4.2): the
- * first keyboard of a score with no soloist. At the front left of the conductor, its case and its
+ * first keyboard of a score with no soloist. The caller first gives a harpsichord of the continuo
+ * its own place ({@link isContinuo}). At the front left of the conductor, the case and the
  * open lid stand in front of the rows, so they hide the conductor from no player, as the piano
  * of `orchestra-latest.png`.
  *
@@ -3141,6 +3189,8 @@ export function* layoutSceneSteps(score: Score, models: ModelCache): Steps<Scene
       groups.push('piano');
     } else if (form === 'arc') {
       groups.push(seat ? groupOf(seat, c.player) : 'choir');
+    } else if (c.seatIndex !== score.soloist && isContinuo(seat)) {
+      groups.push('continuo');
     } else if (c.seatIndex === score.soloist || takesSoloPlace(score, seat, groups)) {
       groups.push('soloist');
     } else if (c.seatIndex === score.vocalSoloists) {
@@ -3176,7 +3226,7 @@ export function* layoutSceneSteps(score: Score, models: ModelCache): Steps<Scene
 
   const rows: FittedRow[] = [];
   let radius = FIRST_ROW_RADIUS - ROW_STEP;
-  for (const [n, rowGroups] of ROWS.entries()) {
+  for (const [n, rowGroups] of rowsOf(groups).entries()) {
     const row = rowGroups.flatMap(inGroup);
     if (row.length === 0) {
       continue;

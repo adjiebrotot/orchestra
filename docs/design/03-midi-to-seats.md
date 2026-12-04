@@ -302,7 +302,7 @@ soloist gets one player, and `Score.soloist` holds it.
 - A **piano seat** with a piano program (0 to 5) is always the soloist, so a piano with an
   orchestra has the layout of a piano concerto (4.2). A harpsichord, a clavinet, a celesta, or an
   organ plays color or continuo in an orchestra. It is the soloist only by the test below, else it
-  sits beside the harp (4.2).
+  takes the place of a keyboard of the orchestra (4.2).
 - A **candidate** is a seat of a section that can carry a solo (no timpani, percussion, or choir),
   with at least three other seats with players. It has one player and no other seat of its
   section has players, or it is an **exposed solo line**: one line on channels that feed no other
