@@ -1753,11 +1753,15 @@ hall wins over the round hall that `scene.png` shows (design 1).
   soft warm halo. The partitions are damask in the shade. The highest level has a canopy with a
   cornice. A box takes the place of the open front, the pillars, and the seats of the balcony in
   its bays. The faces are fixed, so that they never hide a player.
-- **Statues.** A statue stands in a niche above the upper balcony, in the middle of each bay that
-  has no window and no box, on the two long walls and on the wall at the audience end (`STATUES`,
-  `addStatues()` of `scene/hall-statues.ts`), as the casts of Symphony Hall in Boston. A niche is a
-  dark panel with a gilded frame. The statue is a pedestal, a robe, a chest, and a head of marble.
-  The parts are boxes with a fixed kind, so that they never hide a player.
+- **Statues.** A niche stands above the upper balcony, in the middle of each bay that has no window
+  and no box, on the two long walls and on the wall at the audience end (`STATUES`, `addStatues()`
+  of `scene/hall-statues.ts`), in the place of the casts of Symphony Hall in Boston. A niche is a
+  deep red panel with a gilded frame. A figure of a few boxes looked crude at the distances of the
+  app, so each niche holds a classical urn on a pedestal: a lathe of a profile of rings
+  (`STATUES.profile`, `addUrn()`) with a foot, a belly, a neck, a lip, and a lid with a finial, of
+  warm marble with gilded bands. The local value of a ring is high where its face turns up, so
+  that the urn takes the light from above. The parts have a fixed kind, so that they never hide a
+  player.
 - **Organ.** The organ stands on the wall behind the stage, high above the stage, as the crown of
   the room (`ORGAN` of `scene/hall-organ.ts`, `addOrgan()`): pipes of polished tin in a case of dark red
   wood, symmetric about the stage axis. From the left, the case has an outer tower, a flat, the

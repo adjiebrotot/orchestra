@@ -185,8 +185,9 @@ makes from the facts of its sources.
 - The lamps of the walls, of the rails, and of the boxes are brass sconces with shades of frosted
   glass, as in `hall-target.webp` (section 2). The open top of a shade throws a scallop of warm
   light up the wall, and its foot throws a shorter one down (derived).
-- A statue of marble stands in a niche above the upper balcony, in each bay that has no window
-  (section 3).
+- A niche stands above the upper balcony, in each bay that has no window, in the place of the casts
+  of Boston (section 3). It holds a classical urn of marble with gilded bands on a pedestal,
+  because a figure of a few boxes looked crude at the distances of the app (derived).
 - Next target (from section 3): caryatids under the balcony.
 - The lamps of the beams stand in the ceiling over the audience, each in a narrow dark slot in the
   middle of a coffer of one row, in mirror pairs about the middle line (section 3 "The stage
