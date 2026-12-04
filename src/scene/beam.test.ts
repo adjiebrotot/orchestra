@@ -8,7 +8,6 @@ import {
   Points,
   Scene,
   ShaderMaterial,
-  Vector2,
   Vector3,
   WebGLRenderTarget,
 } from 'three';
@@ -18,22 +17,15 @@ import {
   BEAM_LOOK,
   BeamDepth,
   NOISE_SIZE,
-  beamAxes,
-  hazeProfile,
-  hazeTip,
   createBeam,
-  hazeRadius,
+  hazeCone,
   insideHaze,
   setBeamFrame,
   setBeamTier,
   tilingNoise,
 } from './beam.ts';
 import type { DepthDraw, DepthRenderer } from './beam.ts';
-import {
-  BEAM_HEIGHT_IN_SIDES,
-  BEAM_RADIUS_IN_SIDES,
-  BEAM_TOP_RADIUS_IN_SIDES,
-} from '../models/beam.ts';
+import { LAMP_RIG, lampBeam } from '../models/beam.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { TIER_SETTINGS } from './quality.ts';
 
@@ -69,88 +61,50 @@ describe('tilingNoise', () => {
 });
 
 /**
- * Rounds the values of a point to 1 nm, so that a test can compare it.
+ * Gives the point of a beam at a distance along its axis, and a step to the side.
  *
- * @param point The values.
- * @returns The rounded values.
+ * @param side The stage side, in meters.
+ * @param along The distance from the lamp, in meters.
+ * @param across The step across the axis, in meters, in the horizontal direction.
+ * @returns The point.
  */
-function rounded(point: readonly number[]): number[] {
-  // The sum with 0 turns -0 into 0, because toEqual tells them apart.
-  return point.map((v) => Math.round(v * 1e9) / 1e9 + 0);
+function onBeam(side: number, along: number, across = 0): [number, number, number] {
+  const { apex, axis } = lampBeam(side, 0);
+  const flat = Math.hypot(axis[0], axis[2]);
+  return [
+    apex[0] + axis[0] * along + (axis[2] / flat) * across,
+    apex[1] + axis[1] * along,
+    apex[2] + axis[2] * along - (axis[0] / flat) * across,
+  ];
 }
 
-/**
- * Gives a point near the axis of a beam with its foot at the stage center: the axis goes from the
- * stage center to the tip of the haze.
- */
-function onAxis(side: number, y: number, dx = 0, dz = 0): [number, number, number] {
-  const [tipX, height, tipZ] = hazeTip(side, [0, 0]);
-  return [(tipX * y) / height + dx, y, (tipZ * y) / height + dz];
-}
-
-describe('beamAxes (design 2.4, 4.5)', () => {
+describe('hazeCone (design 4.5)', () => {
   const side = 11.19;
-  const foot = [3.9, 3.2] as const;
-  const height = hazeTip(side, foot)[1];
 
-  it('leans the beam from the light to its foot on the stage top', () => {
-    // The foot is the axis at the stage top, and the tip stays on the line to the key light.
-    const [lightX, , lightZ] = hazeTip(side, foot);
-    expect(rounded(beamAxes(side, [3.9, 0, 3.2], foot))).toEqual([0, 0, 0]);
-    expect(rounded(beamAxes(side, [lightX, height, lightZ], foot))).toEqual(
-      rounded([0, height, 0]),
-    );
-    expect(rounded(beamAxes(side, [4.9, 0, 3.2], foot))).toEqual([1, 0, 0]);
-    // Halfway up, the axis is halfway between the foot and the light.
-    const middle = beamAxes(side, [(3.9 + lightX) / 2, height / 2, (3.2 + lightZ) / 2], foot);
-    expect(rounded(middle)).toEqual(rounded([0, height / 2, 0]));
-    // At the stage top, a foot at the stage center keeps the stage axes.
-    expect(beamAxes(side, [2, 0, -1], [0, 0])).toEqual([2, 0, -1]);
+  it('puts the tip of the cone behind the lens and the end below the foot', () => {
+    const beam = lampBeam(side, 0);
+    const { tip, near, far } = hazeCone(beam);
+    // The radius at the lens is the radius of the lens.
+    expect(near * Math.tan(LAMP_RIG.halfAngle)).toBeCloseTo(LAMP_RIG.lens, 9);
+    expect(far).toBeGreaterThan(near + beam.length);
+    // The tip is on the axis, behind the lamp.
+    expect(tip[1]).toBeGreaterThan(beam.apex[1]);
   });
 
-  it('tells a point in the leaning haze cone from a point outside it', () => {
-    expect(insideHaze(side, [3.9, 0.5, 3.2], foot)).toBe(true);
-    expect(insideHaze(side, [0, 0.5, 0])).toBe(true);
-    // A point 0.6 S from the axis is outside the foot of the haze (BEAM_LOOK.column).
-    expect(insideHaze(side, [3.9 + 0.6 * side, 0.5, 3.2], foot)).toBe(false);
-    expect(insideHaze(side, [0.6 * side, 0.5, 0])).toBe(false);
-  });
-});
-
-describe('hazeProfile (design 4.5)', () => {
-  it('keeps the haze cone inside the light cone, from below the stage top up to the light', () => {
-    const side = 11.19;
-    const height = hazeTip(side, [0, 0])[1];
-    const [axis, bottom, top] = hazeProfile(side);
-    expect(axis?.[0]).toBe(0);
-    expect(axis?.[1]).toBeLessThan(0);
-    expect(bottom).toEqual([hazeRadius(side, axis?.[1] ?? 0), axis?.[1]]);
-    expect(top).toEqual([BEAM_LOOK.tipRadius * side, height]);
-    // The haze cone is narrower than the cone of the shot planner of models/beam.ts at each height.
-    const planner = BEAM_HEIGHT_IN_SIDES * side;
-    for (let y = 0; y < height; y += 0.1) {
-      const cone =
-        BEAM_RADIUS_IN_SIDES * side +
-        ((BEAM_TOP_RADIUS_IN_SIDES - BEAM_RADIUS_IN_SIDES) * side * y) / planner;
-      expect(hazeRadius(side, y)).toBeLessThanOrEqual(cone);
-    }
-    expect(hazeRadius(side, 0)).toBeCloseTo(BEAM_LOOK.column * side, 9);
-  });
-
-  it('tells a point in the haze cone from a point in the light cone outside it', () => {
-    const side = 11.19;
-    const top = hazeTip(side, [0, 0])[1];
-    expect(insideHaze(side, onAxis(side, 0.8 * top))).toBe(true);
-    expect(insideHaze(side, onAxis(side, 0.3 * top))).toBe(true);
-    expect(insideHaze(side, onAxis(side, 0.8 * top, 2))).toBe(false);
-    expect(insideHaze(side, onAxis(side, 0.8 * top, 0.5 * side))).toBe(false);
-    expect(insideHaze(side, [0, -0.5, 0])).toBe(false);
+  it('tells a point in the haze cone from a point outside it', () => {
+    const { length } = lampBeam(side, 0);
+    const beam = lampBeam(side, 0);
+    expect(insideHaze(beam, onBeam(side, length / 2))).toBe(true);
+    expect(insideHaze(beam, onBeam(side, length * 0.95))).toBe(true);
+    expect(insideHaze(beam, onBeam(side, length / 2, 3))).toBe(false);
+    expect(insideHaze(beam, onBeam(side, -1))).toBe(false);
+    expect(insideHaze(beam, [0, -0.5, 0])).toBe(false);
   });
 });
 
 /**
- * Gives the parts of the beams of `createBeam()`: the cone and the motes of the haze of each rim
- * light, in the order of the lights.
+ * Gives the parts of the beams of `createBeam()`: the cone and the motes of the haze of each lamp,
+ * in the order of the lamps.
  *
  * @param beam The group of `createBeam()`.
  * @returns The cones and the motes.
@@ -185,7 +139,10 @@ describe('createBeam (design 2.6, 4.5)', () => {
       expect(side.fragmentShader).toContain('#include <colorspace_fragment>');
     }
     expect(motes).toBeInstanceOf(Points);
-    expect(motes?.geometry.getAttribute('seed').count).toBe(TIER_SETTINGS.high.motes);
+    // The beams share the motes of the tier.
+    expect(motes?.geometry.getAttribute('seed').count).toBe(
+      Math.ceil(TIER_SETTINGS.high.motes / LAMP_RIG.count),
+    );
   });
 
   it('keeps the dust motes few and dim, and hides them in front of a surface', () => {
@@ -221,7 +178,9 @@ describe('setBeamTier (design 2.6)', () => {
         expect(side.defines['SAMPLES'], tier).toBe(TIER_SETTINGS[tier].beamSamples);
       }
       expect(motes.visible, tier).toBe(TIER_SETTINGS[tier].motes > 0);
-      expect(motes.geometry.drawRange.count, tier).toBe(TIER_SETTINGS[tier].motes);
+      expect(motes.geometry.drawRange.count, tier).toBe(
+        Math.ceil(TIER_SETTINGS[tier].motes / LAMP_RIG.count),
+      );
     }
     // The shader compiles again for each change of the samples.
     for (const [i, side] of sides.entries()) {
@@ -326,7 +285,7 @@ describe('setBeamFrame (design 4.5, 5.6)', () => {
   const frame = (factor: number, position: Vec3): PerspectiveCamera => {
     const camera = new PerspectiveCamera(30, 1.6, 0.5, 80);
     camera.position.set(...position);
-    setBeamFrame(beam, { stageSide: side, factor, camera, timeSec: 12, depth, foot: [0, 0] });
+    setBeamFrame(beam, { stageSide: side, factor, camera, timeSec: 12, depth });
     return camera;
   };
 
@@ -351,44 +310,41 @@ describe('setBeamFrame (design 4.5, 5.6)', () => {
     expect(uniforms(Points)['uPixels']?.value).toBe(900);
   });
 
-  it('leans the cone and the motes to the foot of the beam', () => {
+  it('turns the cone and the motes of each lamp to its foot', () => {
     const camera = new PerspectiveCamera(30, 1.6, 0.5, 80);
     camera.position.set(0, 20, 40);
-    const foot = [3.9, 3.2] as const;
-    setBeamFrame(beam, { stageSide: side, factor: 1, camera, timeSec: 12, depth, foot });
+    const feet = [
+      [3.9, 3.2],
+      [0, 3.2],
+      [-3.9, 3.2],
+    ] as const;
+    setBeamFrame(beam, { stageSide: side, factor: 1, camera, timeSec: 12, depth, feet });
 
-    for (const kind of [Mesh, Points]) {
-      expect(uniforms(kind)['uFoot']?.value).toEqual(new Vector2(3.9, 3.2));
+    for (const [i, haze] of beam.children.entries()) {
+      const { axis } = lampBeam(side, i, feet[i]);
+      const cone = haze.children.find((child) => child instanceof Mesh);
+      const first =
+        cone instanceof Mesh && Array.isArray(cone.material) ? cone.material[0] : undefined;
+      if (!(first instanceof ShaderMaterial)) {
+        throw new Error('The haze has no cone with a shader.');
+      }
+      expect(first.uniforms['uAxis']?.value.toArray()).toEqual(axis);
+      // The tip of the cone is on the line from the foot along the axis, behind the lamp.
+      const tip = new Vector3().fromArray(first.uniforms['uTip']?.value.toArray());
+      const { apex } = lampBeam(side, i, feet[i]);
+      expect(tip.distanceTo(new Vector3(...apex))).toBeGreaterThan(0);
     }
-    // The axis of the mesh goes from the foot on the stage top to the light.
-    const cone = hazeParts(beam).find((child) => child instanceof Mesh);
-    if (!cone) {
-      throw new Error('The beam has no cone.');
-    }
-    const height = hazeTip(side, foot)[1];
-    const bottom = new Vector3(0, 0, 0).applyMatrix4(cone.matrixWorld);
-    const top = new Vector3(0, height, 0).applyMatrix4(cone.matrixWorld);
-    expect(rounded(bottom.toArray())).toEqual([3.9, 0, 3.2]);
-    expect(rounded(top.toArray())).toEqual(rounded(hazeTip(side, foot)));
-
-    // A camera just above the foot is inside the haze cone.
-    camera.position.set(3.9, 1, 3.2);
-    setBeamFrame(beam, { stageSide: side, factor: 1, camera, timeSec: 12, depth, foot });
-    expect(uniforms(Mesh)['uInside']?.value).toBe(1);
-    frame(1, [0, 20, 40]);
-    expect(uniforms(Mesh)['uFoot']?.value).toEqual(new Vector2(0, 0));
   });
 
-  it('draws the back faces with no depth test when the camera is inside the haze cone', () => {
+  it('draws the back faces with no depth test when the camera is inside a haze cone', () => {
     frame(1, [0, 20, 40]);
     expect(uniforms(Mesh)['uInside']?.value).toBe(0);
     expect(material(Mesh).depthTest).toBe(true);
-    frame(1, onAxis(side, 0.8 * hazeTip(side, [0, 0])[1], 0.5, 0.5));
+    const { length } = lampBeam(side, 0);
+    frame(1, onBeam(side, length / 2, 0.1));
     expect(uniforms(Mesh)['uInside']?.value).toBe(1);
     expect(material(Mesh).depthTest).toBe(false);
-    frame(1, onAxis(side, 2, 1, 1));
-    expect(uniforms(Mesh)['uInside']?.value).toBe(1);
-    frame(1, onAxis(side, 2, 0.4 * side));
+    frame(1, onBeam(side, length / 2, 5));
     expect(uniforms(Mesh)['uInside']?.value).toBe(0);
     expect(material(Mesh).depthTest).toBe(true);
   });

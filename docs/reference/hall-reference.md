@@ -56,6 +56,22 @@ makes from the facts of its sources.
 - The stalls have straight rows of seats that face the stage, with aisles. The Musikverein has red
   seats and red balcony fronts. (photos)
 
+### The stage light
+
+- A spotlight has a field angle: the angle at which its light falls to 10% of the light at the
+  middle of its beam. The usual series has field angles of 5°, 10°, 19°, 26°, 36°, 50°, 75°, and
+  90°. [4]
+- The lens tube of a spotlight sets its focus, so the edge of the beam is hard or soft. [4]
+- A beam shows in the air only where fine particles scatter its light to the eye. A theatre uses
+  haze to make the beams visible without a veil over the stage. [5] [6]
+- Stage lights hang on bars above the stage, and each one is focused in its own direction. A
+  usual front light comes from about 45° to the left and to the right of the subject. [7]
+- (derived) A beam is brightest on its axis and near its lamp, it widens as a cone, and it ends in
+  a lit pool on the floor. The lamps of one bar aim the same way, so the beams, the pools, and the
+  shadows of the objects in them agree.
+- (derived) A shadow is darkest where the object touches the floor, and its edge softens with the
+  distance from the contact point, because the lamp has a size.
+
 ## 4. Use in the app
 
 - `docs/reference/hall-target.webp` is the art target of the hall (design 1). This file gives the
@@ -89,12 +105,21 @@ makes from the facts of its sources.
 - A statue of marble stands in a niche above the upper balcony, in each bay that has no window
   (section 3).
 - Next target (from section 3): caryatids under the balcony.
+- The visible beams come from lamps, as in section 3 "The stage light". Each lamp gives one soft
+  cone with a source at its top (`LAMP_RIG` of `models/beam.ts`). The field angle of a cone is
+  between the 26° and the 36° of the usual series. A beam is brightest near its lamp and on its
+  axis, and its edges are soft.
 
 ## 5. Sources
 
 1. Musikverein. Wikipedia. https://en.wikipedia.org/wiki/Musikverein
 2. Symphony Hall, Boston. Wikipedia. https://en.wikipedia.org/wiki/Symphony_Hall,_Boston
 3. Concertgebouw, Amsterdam. Wikipedia. https://en.wikipedia.org/wiki/Concertgebouw,_Amsterdam
+4. Ellipsoidal reflector spotlight. Wikipedia.
+   https://en.wikipedia.org/wiki/Ellipsoidal_reflector_spotlight
+5. Haze machine. Wikipedia. https://en.wikipedia.org/wiki/Haze_machine
+6. Tyndall effect. Wikipedia. https://en.wikipedia.org/wiki/Tyndall_effect
+7. Stage lighting. Wikipedia. https://en.wikipedia.org/wiki/Stage_lighting
 
 ## 6. Photos
 

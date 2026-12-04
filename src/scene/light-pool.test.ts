@@ -58,8 +58,8 @@ describe('defaultAim', () => {
     expect(aim.spot).toEqual([0, PODIUM[2]]);
     expect(aim.boost).toBe(LIGHT_POOL.spotBoost);
     expect(aim.floor).toBe(LIGHT_POOL.floor);
-    // The visible beam stands above the stage center.
-    expect(aim.beam).toEqual([0, 0]);
+    // The feet of the visible beams stand around the center of the pool.
+    expect(aim.beam).toEqual(aim.center);
   });
 
   it('puts the pool at the stage center with no podium, and no hot spot', () => {

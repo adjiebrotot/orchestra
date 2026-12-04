@@ -1,6 +1,7 @@
 import { ShaderChunk, Vector2, Vector4 } from 'three';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 
+import { lampFootXs } from '../models/beam.ts';
 import type { Vec3 } from '../models/tuples.ts';
 
 /**
@@ -63,7 +64,7 @@ export type StagePair = readonly [x: number, z: number];
 
 /**
  * The aim of the stage lights (design 4.5): the pool, the hot spot and the aim of the key light,
- * and the foot of the visible beam. All values are in meters.
+ * and the center of the feet of the visible beams. All values are in meters.
  */
 export interface LightAim {
   /** The center of the pool, and the aim point of the key light on the stage top. */
@@ -83,13 +84,14 @@ export interface LightAim {
   readonly boost: number;
   /** The part of the light that a place far from the pool keeps. */
   readonly floor: number;
-  /** The center of the foot of the visible beam on the stage top. */
+  /** The center of the feet of the visible beams on the stage top. */
   readonly beam: StagePair;
 }
 
 /**
  * Gives the aim of the stage lights with no solo ({@link LIGHT_POOL}): the pool between the
- * stage center and the podium, the hot spot on the podium, and the beam above the stage center.
+ * stage center and the podium, the hot spot on the podium, and the feet of the beams at the center
+ * of the pool.
  * With no podium, the pool is around the stage center, with no hot spot.
  *
  * @param stageSide The stage side `S`, in meters.
@@ -109,8 +111,22 @@ export function defaultAim(stageSide: number, podium: Vec3 | null): LightAim {
     spotRadius: [pool.spotRadiusX * stageSide, pool.spotRadiusZ * stageSide],
     boost: podium ? pool.spotBoost : 0,
     floor: pool.floor,
-    beam: [0, 0],
+    beam: [x * k, z * k],
   };
+}
+
+/**
+ * Gives the feet of the beams on the stage top for an aim: the row of feet of `LAMP_RIG` around the
+ * center of the beams of the aim, in the order of the lamps. A solo gathers the feet, because its
+ * pool has a smaller radius across the stage.
+ *
+ * @param aim The aim of the stage lights.
+ * @param stageSide The stage side `S`, in meters.
+ * @returns The feet, as (x, z), in meters.
+ */
+export function lampFeet(aim: LightAim, stageSide: number): StagePair[] {
+  const spread = Math.min(1, aim.radius[0] / (LIGHT_POOL.radiusX * stageSide));
+  return lampFootXs(stageSide, spread).map((x): StagePair => [aim.beam[0] + x, aim.beam[1]]);
 }
 
 /** The uniforms of the pool in a shader. Materials that share them share one pool. */

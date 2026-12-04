@@ -84,8 +84,8 @@ import {
   keyShadowView,
   setLightsTier,
 } from './lights.ts';
-import { createPoolUniforms, defaultAim, setPoolAim } from './light-pool.ts';
-import type { LightAim } from './light-pool.ts';
+import { createPoolUniforms, defaultAim, lampFeet, setPoolAim } from './light-pool.ts';
+import type { LightAim, StagePair } from './light-pool.ts';
 import { TIER_SETTINGS, tierPixelRatio } from './quality.ts';
 import type { QualityTier } from './quality.ts';
 import {
@@ -1489,7 +1489,7 @@ export class StageScene {
     // The frame of the camera glides first, so the letterbox of the post effects has its strip.
     view.camera.frameTo(cover, ring, performance.now(), Math.max(0, cinema));
     const postView = this.#letterboxView(cinema);
-    const foot = this.#followAim(view, performance.now());
+    const feet = this.#followAim(view, performance.now());
     const camera = view.camera.camera;
     const timeSec = effectTime(performance.now(), this.#reducedMotion);
     if (this.#wireframe && this.#wireframeRenderer) {
@@ -1533,7 +1533,7 @@ export class StageScene {
         camera,
         timeSec,
         depth: this.#beamDepth,
-        foot,
+        feet,
         strengthScale: view.look.beam.strengthScale,
       });
     }
@@ -1695,33 +1695,33 @@ export class StageScene {
 
   /**
    * Eases the stage lights to the aim of the solo flags (design 2.4, 4.5): the pool, the hot spot,
-   * the aim of the key light, and the aim of the rim lights. The ease stops when the lights reach
-   * the aim.
+   * the aim of the key light, the aim of the rim lights, and the pools of the beams. The ease stops
+   * when the lights reach the aim.
    *
    * @param view The layout of the frame.
    * @param nowMs The time of the frame, in milliseconds.
-   * @returns The foot of the visible beam of the frame.
+   * @returns The feet of the visible beams of the frame, or `undefined` with no aim.
    */
-  #followAim(view: LayoutView, nowMs: number): readonly [number, number] {
+  #followAim(view: LayoutView, nowMs: number): readonly StagePair[] | undefined {
     const from = this.#aim;
     const target = this.#aimTarget;
     const dtSec = (nowMs - this.#aimMs) / 1000;
     this.#aimMs = nowMs;
     if (!from || !target) {
-      return [0, 0];
+      return undefined;
     }
-    if (from === target) {
-      return from.beam;
+    let aim = from;
+    if (from !== target) {
+      const eased = easeAim(from, target, easeShare(dtSec, this.#reducedMotion));
+      aim = aimGap(eased, target) < AIM_SETTLED ? target : eased;
+      this.#aim = aim;
+      setPoolAim(this.#pool, aim);
+      aimKeyLight(view.lights, view.stageSide, aim.center[0], aim.center[1]);
+      aimRimLights(view.lights, view.stageSide, aim.beam[0], aim.beam[1]);
+      setRimLights(this.#rim, view.lights, view.look.lights.rimFloor);
     }
-
-    const eased = easeAim(from, target, easeShare(dtSec, this.#reducedMotion));
-    const aim = aimGap(eased, target) < AIM_SETTLED ? target : eased;
-    this.#aim = aim;
-    setPoolAim(this.#pool, aim);
-    aimKeyLight(view.lights, view.stageSide, aim.center[0], aim.center[1]);
-    aimRimLights(view.lights, view.stageSide, aim.beam[0], aim.beam[1]);
-    setRimLights(this.#rim, view.lights, view.look.lights.rimFloor);
-    return aim.beam;
+    const feet = lampFeet(aim, view.stageSide);
+    return feet;
   }
 
   /**

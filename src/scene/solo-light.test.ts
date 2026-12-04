@@ -151,7 +151,7 @@ describe('easeAim', () => {
     expect(easeAim(from, to, 1)).toEqual(to);
     const half = easeAim(from, to, 0.5);
     expect(half.center).toEqual([2, (from.center[1] + 3) / 2]);
-    expect(half.beam).toEqual([2, 1.5]);
+    expect(half.beam).toEqual([2, (from.beam[1] + 3) / 2]);
     expect(half.boost).toBeCloseTo(from.boost / 2, 9);
     expect(half.floor).toBeCloseTo((from.floor + 0.2) / 2, 9);
   });
@@ -161,7 +161,7 @@ describe('aimGap', () => {
   it('gives the largest difference of one value of two aims', () => {
     const from = defaultAim(11.28, [0, 0, 4.64]);
     expect(aimGap(from, from)).toBe(0);
-    expect(aimGap(from, { ...from, beam: [0, -0.5] })).toBe(0.5);
+    expect(aimGap(from, { ...from, beam: [from.beam[0], from.beam[1] - 0.5] })).toBe(0.5);
     expect(
       aimGap(from, { ...from, spotRadius: [from.spotRadius[0] + 2, from.spotRadius[1]] }),
     ).toBe(2);

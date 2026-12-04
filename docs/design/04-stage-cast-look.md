@@ -7,8 +7,9 @@
   edges. The props and the plain parts of the instruments keep flat faces. The glossy parts of
   the instruments shade soft (4.5, materials).
 - A cinematic stage light. The key light goes from the front of the stage to the back, so the
-  shadows fall back. Rim lights behind the stage light the heads and give the visible beam, with
-  haze and dust motes (4.5, light and render).
+  shadows fall back. Rim lights behind the stage light the heads. Lamps on a lighting bridge above
+  the front of the stage give soft visible beams in the haze, with dust motes (4.5, light and
+  render).
 - A warm shoebox concert hall: a tall rectangular room with cream and gold walls, the stage at one
   end, and rows of small warm lamps along the walls (4.5, Hall and venues). The low row of wall
   lamps has a gap behind the stage, so that no lamp floats above the orchestra. The lamps bloom, and
@@ -1439,12 +1440,14 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
 `scene/beam.ts` the light places and the beams, and `scene/solo-light.ts` the solo light.
 
 ```text
-          rim light (behind, high, no shadow) ── visible beam in the haze
+          rim light (behind, high, no shadow)
                           │
    back   ┌───────────────v───────────────┐
           │   players: lit rims, shadows  │  shadows fall to the back right
           │     ◄ side light  side light ►│  (weak cross lights)
    front  └───────────────────────────────┘
+       lamps (high, front left): one soft beam each,
+       with the slant of the key light
                     ^
                     │ key light (front left, high, the only stage shadow)
                  audience and default camera
@@ -1505,14 +1508,20 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
     a closed ball. Thus a hand rig deletes the back faces of a closed ball, deep in the head.
   - It adds only a highlight: the ball keeps the dark of the bead eyes. Each other body keeps its
     material (`eyeLightMaterial()` of `scene/player.ts`).
-- **Beam** (`BEAM_LOOK`). The haze cone leans toward its rim light, which stands at the x of the
-  beam, so the beam has a visible source and stands upright. The camera dims it in a close shot,
-  because a near camera sees the additive haze as a veil over the image (5.6).
-- **Beam in Free mode** (`freeBeamOpacity()`). The beam dims with the distance from the camera to
+- **Beams** (`LAMP_RIG`, `BEAM_LOOK`). Each lamp of the lighting bridge gives one beam: a cone
+  from its lens to its foot on the stage top. All lamps aim along the key light, so each beam, each
+  pool, and each shadow follow one direction. The shader adds the haze that each view ray meets
+  inside the cone. The density is highest on the axis and near the lamp, and it falls to zero at
+  the edge of the cone. Thus a beam is bright at its source and soft at its edges, as the light of a
+  spotlight is. A slow noise and dust motes move in it. A camera inside a cone sees its back
+  faces. The camera dims the beams in a close shot, because a near camera sees the additive haze as
+  a veil over the image (5.6). The cone of the shot planner (`insideBeam()` of `models/beam.ts`) is
+  another cone, which keeps the plans of the shots.
+- **Beams in Free mode** (`freeBeamOpacity()`). The beams dim with the distance from the camera to
   the stage center over the range `FREE_BEAM_FADE`, down to `CLOSE_BEAM_OPACITY`. The fade is a
   smoothstep on the logarithm of the distance, because a wheel step multiplies the distance by a
-  constant factor. Thus each step dims the beam by a small, almost equal amount, and the first
-  steps from the default view keep the full beam. A short range removes the beam in two wheel
+  constant factor. Thus each step dims the beams by a small, almost equal amount, and the first
+  steps from the default view keep the full beams. A short range removes the beams in two wheel
   steps.
 - **Other terms.** Each layout bakes the soft key shadow on the stage one time
   (`scene/stage-bake.ts`), because the props and the stage do not move. A close shot adds a soft

@@ -1,6 +1,6 @@
 import { MathUtils } from 'three';
 
-import { KEY_PLACE, RIM_PLACE } from '../models/beam.ts';
+import { KEY_PLACE, LAMP_RIG, RIM_PLACE } from '../models/beam.ts';
 import type { PlayerPlace } from '../models/layout.ts';
 import { INSTRUMENT_COLORS, SCENE_COLORS, SPECIES_COLORS } from '../models/colors.ts';
 import { FINISHES, srgb } from '../models/mesh.ts';
@@ -76,6 +76,7 @@ const LOOK_ROOTS = {
   INSTRUMENT_COLORS,
   KEY_LIGHT,
   KEY_PLACE,
+  LAMP_RIG,
   LENS,
   LENS_FRINGE,
   LIGHT_POOL,
@@ -113,7 +114,6 @@ const LOOK_ROOTS = {
  * as `gradeLutDataSteps()` of `scene/grade.ts` reads the tone curve, and remove it from the list.
  */
 const LOAD_TIME_PATHS: ReadonlyMap<string, string> = new Map([
-  ['BEAM_LOOK.maxConcentration', '`BEAM_FRAGMENT` of `scene/beam.ts`'],
   ['STAGE_BAKE.offset', '`RECEIVER_FRAGMENT` of `scene/stage-bake.ts`'],
   ['STAGE_BAKE.bias', '`RECEIVER_FRAGMENT` of `scene/stage-bake.ts`'],
   ['STAGE_BAKE.skyReach', '`RECEIVER_FRAGMENT` of `scene/stage-bake.ts`'],
