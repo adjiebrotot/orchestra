@@ -42,11 +42,17 @@ import type { Transport } from './types.ts';
 export const CONDUCTOR_HOLD = {
   /**
    * The point of the tip of the baton at beat 1 of each pattern, from the right shoulder joint.
-   * With the pivot, it puts the wrist of beat 1 about 0.3 H below the shoulder joint, 0.6 H
-   * forward, and 0.5 H out: in front of the chest, near the ictus of a real conductor at the
-   * lower chest (`conductor-technique.md`, section 1). The arcs and the loud passages then move
-   * the wrist up to about the shoulder joint (median of the play), and the largest loud beats to
-   * about the chin, 0.5 H above the shoulder joint. With the tip 0.61 H higher and 0.41 H further
+   * With the pivot, it puts the wrist of beat 1 about 0.4 H below the shoulder joint, 0.7 H
+   * forward, and 0.55 H out: in front of the lower chest, at the ictus of a real conductor
+   * (`conductor-technique.md`, section 1). The beats then keep the wrist about 0.27 H below the
+   * shoulder joint (median of the Presto of Vivaldi "Summer" III), and the upper arm about 50°
+   * from down. With the point and the pivot 0.11 H higher and 0.08 H further back, the wrist of
+   * beat 1 was 0.29 H below the shoulder joint. With the larger beats of that time, the median
+   * wrist of the Presto was 0.05 H above the shoulder joint, the upper arm stood 71° from down
+   * (86° at p95), and the paws stood at the height of the face. A drop of 0.16 H more stretched
+   * the skin of the right paw in the lift to 0.41 of the upper arm (`pnpm arm-check conductor`,
+   * limit 0.35), and a wrist 0.25 H nearer to the body put the forearm 6 cm into the belly
+   * (`pnpm pose-depth conductor`). With the tip 0.61 H higher and 0.41 H further
    * forward, the wrist of beat 1 was 0.24 H above the shoulder joint, the median of the play was
    * at the chin, and from the stage camera the two paws stood at the height of the ears. That tip
    * was also 0.12 H further out, and the arm was straight at beat 1. The tip is about 0.13 m above
@@ -56,9 +62,11 @@ export const CONDUCTOR_HOLD = {
    * that the baton points in. The grip between the digits (`BATON_GRIP` of
    * `models/instruments/baton.ts`) moved the stick 0.2 H in the paw, toward its back and its
    * thumb side. The point and the pivot moved with the stick, 0.185 H up and 0.066 H back, so the
-   * wrist and the arm keep the places above, and the tip is about 0.19 m above the desk.
+   * wrist and the arm kept the places above, and the tip was about 0.19 m above the desk. The last
+   * drop and the move forward keep the direction of the baton, and the tip is now about 0.15 m
+   * above the desk.
    */
-  beatPoint: [0.216, 0.26, -1.954],
+  beatPoint: [0.25, 0.15, -2.03],
   /**
    * The baton points from this place to its tip, from the right shoulder joint: forward, up 18°,
    * and 12° inward at beat 1, as a conductor points it at the players. The forearm points a
@@ -70,16 +78,18 @@ export const CONDUCTOR_HOLD = {
    * from the tip, about twice as far as the wrist, so that the wrist follows about half of the
    * motion of the tip in the beat plane, and the arm beats with the baton.
    */
-  batonPivot: [0.816, -0.645, 0.826],
+  batonPivot: [0.85, -0.755, 0.746],
   /**
    * The left elbow points down and out to the side, so that it hangs a little away from the body
    * below the shoulder, as the elbow of a real conductor. With the elbow more out than down
    * (-1, -0.45, -0.3), the upper arm stood out to the side, and the left upper arm twisted 30°
    * (p95 of `pnpm arm-check conductor`, the base 8°). With the low quiet place, the upper arm
    * presses up to about 3 cm into the arm root, as in the rest pose (`pnpm pose-depth
-   * conductor`).
+   * conductor`). For the lower mirror and quiet places, the elbow points a little more out, so
+   * that the left arm stays clear of the belly. With (-1, -0.5, 0), the left upper arm twisted 37°
+   * (p95 of the arm gate, the base 25°).
    */
-  poleL: [-1, -1, 0],
+  poleL: [-1, -0.8, 0],
   /**
    * The right elbow points down and out to the side, as the elbow of a conductor is a little away
    * from the body. Thus the forearm points forward and in to the paw, and the baton continues its
@@ -224,10 +234,11 @@ export const LEFT_HAND_PLACES = {
    * elbow (about 60°), as the left hand of a real conductor rests between its gestures
    * (`conductor-technique.md`, section 1). The fingers point forward and a little in and down.
    * With the wrist 0.28 H above the shoulder joint, the paw stood above the chin, and from the
-   * stage camera at the height of the ears.
+   * stage camera at the height of the ears. The wrist is 0.5 H below the shoulder joint: with
+   * 0.4 H, the quiet paw stood higher than the right paw at the ictus of the lower beat point.
    */
   quiet: {
-    wrist: [-0.52, -0.4, -0.62],
+    wrist: [-0.5, -0.5, -0.7],
     fingers: [0.25, -0.15, -1],
     curl: 25 * MathUtils.DEG2RAD,
   },
@@ -235,10 +246,14 @@ export const LEFT_HAND_PLACES = {
    * The mirror of the beat in a loud passage: the wrist at the mirror point of the right wrist at
    * beat 1 ({@link CONDUCTOR_HOLD.beatPoint}), so that the two paws beat in one plane.
    */
-  mirror: { wrist: [-0.53, -0.41, -0.62], fingers: [0.1, 0, -1], curl: 15 * MathUtils.DEG2RAD },
-  /** The raised hand of a crescendo, open, with the palm up. */
+  mirror: { wrist: [-0.54, -0.4, -0.68], fingers: [0.1, 0, -1], curl: 15 * MathUtils.DEG2RAD },
+  /**
+   * The raised hand of a crescendo, open, with the palm up, near the chin. With the wrist 0.88 H
+   * above the shoulder joint, the paw rose above the head, but most gestures of a conductor stay
+   * below the chin (`conductor-technique.md`, section 1).
+   */
   swell: {
-    wrist: [-0.44, 0.88, -0.78],
+    wrist: [-0.44, 0.3, -0.85],
     fingers: [0, 0.6, -1],
     curl: 5 * MathUtils.DEG2RAD,
     palm: 'up',
@@ -259,9 +274,12 @@ export const LEFT_HAND_PLACES = {
     curl: 5 * MathUtils.DEG2RAD,
     palm: 'down',
   },
-  /** The held palm of a held chord, up and out to the players above the shoulder. */
+  /**
+   * The held palm of a held chord, up and out to the players, a little above the shoulder and
+   * below the chin. With the wrist 0.53 H above the shoulder joint, the paw stood above the chin.
+   */
   hold: {
-    wrist: [-0.44, 0.53, -1.0],
+    wrist: [-0.44, 0.2, -0.95],
     fingers: [0, 0.3, -1],
     curl: 5 * MathUtils.DEG2RAD,
     palm: 'up',

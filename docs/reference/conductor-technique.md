@@ -219,9 +219,10 @@ each frame (`expressionAt()`). The values are in `EXPRESSION_RULES` and `EXPRESS
   pattern smaller and lower (`softSize`, `softDrop`). The body leans toward the players, the head
   goes down, and the knees bend (`softLean`, `softHead`, `softCrouch`), as the smaller body of
   section 6. The app keeps the beat below the chin, except at a climax (section 1). At beat 1,
-  the right wrist is in front of the chest, below the shoulder joint, with a bent elbow
-  (`CONDUCTOR_HOLD.beatPoint`). The median of the play is at about the shoulder joint, and the
-  largest loud beats reach about the chin. The elbows hang down and out, a little away from the
+  the right wrist is in front of the lower chest, about 0.4 H below the shoulder joint, with a
+  bent elbow (`CONDUCTOR_HOLD.beatPoint`). The median wrist of a Presto is about 0.27 H below the
+  shoulder joint, and the upper arm hangs about 50° from down. The raised palms of the left hand
+  stay below the chin (`LEFT_HAND_PLACES`). The elbows hang down and out, a little away from the
   body (`poleL`, `poleR`).
 - **The baton in the paw (section 7a).** The handle lies in the closed paw, out of view, as the
   handle of a conductor lies in the closed hand (`BATON_GRIP` of `models/instruments/baton.ts`).

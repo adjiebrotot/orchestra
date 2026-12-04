@@ -1579,18 +1579,23 @@ fast bar in fewer beats, so the baton beats no faster than `ONE_BEAT_TEMPO` of `
   inward, and falls into the ictus. Reason: a conductor beats a triple groove in one as a circle
   ([conductor technique](../reference/conductor-technique.md) 7b), and the points of a beat in
   one are all at (0, 0), so the tip moved on one vertical line.
-- **Beat height.** At beat 1 the right wrist is in front of the chest, below the shoulder joint,
-  with a bent elbow (`CONDUCTOR_HOLD.beatPoint`, `batonPivot`). The arcs and the loud
-  passages move the wrist up to about the shoulder joint in the median, and the largest loud
-  beats to about the chin. Reason: a real conductor beats between the waist and the chest, and
-  keeps most gestures below the chin. With beat 1 above the shoulder joint, the median of the
-  play was at the chin, and from the stage camera the paws stood at the height of the ears. A
-  lower beat brought the baton within 2 cm of the desk of the conductor stand.
+- **Beat height.** At beat 1 the right wrist is in front of the lower chest, about 0.4 H below
+  the shoulder joint, with a bent elbow (`CONDUCTOR_HOLD.beatPoint`, `batonPivot`). In the
+  Presto of Vivaldi "Summer" III, the median wrist is 0.27 H below the shoulder joint, and the
+  upper arm hangs about 50° from down. The left hand rests and mirrors at the same height
+  (`LEFT_HAND_PLACES.quiet`, `mirror`), and its raised palms stay below the chin (`swell`,
+  `hold`). Reason: a real conductor beats between the waist and the chest, and keeps most
+  gestures below the chin. With beat 1 0.29 H below the shoulder joint and the larger beats of
+  that time, the median wrist of that Presto was above the shoulder joint, the upper arms stood
+  71° from down, and the paws stood at the height of the face. A wrist nearer to the body put
+  the forearm into the belly, and a lower wrist stretched the skin of the right paw in the lift
+  (`pnpm arm-check conductor`).
 - **Beat plane in a lean.** The beat plane follows only a part of the forward lean of the
   expression (`BATON_LEAN`). Reason: the tip of the baton is far in front of the spine, so a full
   lean of a soft passage moved it down onto the desk of the conductor stand.
 - **Elbows.** Both elbows point down and out (`poleL`, `poleR`), so that they hang a little away
-  from the body. Reason: an elbow further out stood the upper arm out to the side and twisted it,
+  from the body. The left elbow points a little more out than down, for the low places of the
+  left hand. Reason: an elbow further out stood the upper arm out to the side and twisted it,
   and an elbow forward went into the side of the round belly.
 - **Beat plane in a cue.** The beat plane turns with the whole turn of the upper body, so that
   the paw beats in front of the turned chest. Reason: with half of a turn to the left, the low
