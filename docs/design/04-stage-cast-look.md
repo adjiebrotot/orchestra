@@ -2428,6 +2428,9 @@ stay intact.
     horizon and in a row above it (`clouds` of `ISLAND_SKY`). A cloud of the bank is a heap, as a
     cumulus: smaller puffs stand on its first row. Each corner of a puff takes the color of its
     normal and its height. Thus a cloud is soft, white on top, and blue gray at its flat bottom.
+    The edge of a puff, where its surface turns away from the stage, takes the blue gray of the
+    side, so each puff shows its round form (`cloudColor()`). Reason: puffs of one even white
+    looked as flat paper.
     No cloud stands high in the sky, because a view from below shows its flat bottom. The far
     island is wide, low, and green. Hills rise behind it at its left (`hills` of `ISLAND_SKY`).
     The shader gives the jungle ridges that run down from each top as spokes, and the mottle of

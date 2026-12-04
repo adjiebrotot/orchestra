@@ -38,10 +38,10 @@ const ISLAND_SKY = {
 
 /** The colors of the far parts, in linear values. */
 const SKY_COLORS = {
-  cloudTop: [2.7, 2.72, 2.8],
-  cloudSun: [3.3, 3.05, 2.7],
-  cloudSide: [1.7, 1.95, 2.5],
-  cloudUnder: [0.85, 1.2, 1.9],
+  cloudTop: [2.75, 2.72, 2.72],
+  cloudSun: [3.5, 3.1, 2.55],
+  cloudSide: [1.35, 1.62, 2.2],
+  cloudUnder: [0.6, 0.86, 1.48],
   haze: [0.3, 0.7, 1.5],
   jungle: [0.002, 0.1, 0.04],
   jungleLight: [0.045, 0.3, 0.05],
@@ -63,13 +63,15 @@ export function skyGeometry(): BufferGeometry {
 
 /**
  * Gives the color of a point of a cloud from its normal and its height in the cloud: white on
- * top, warm toward the sun, and a soft blue gray at the sides near the flat bottom and below.
+ * top, warm toward the sun, and a soft blue gray at the sides near the flat bottom, below, and at
+ * the edge of each puff.
  *
  * @param n The unit normal of the point.
  * @param height The height of the point in its cloud, from 0 at the bottom to 1 at the top.
+ * @param view The unit direction from the stage to the middle of the puff.
  * @returns The linear color.
  */
-function cloudColor(n: Vec3, height: number): Rgb {
+function cloudColor(n: Vec3, height: number, view: Vec3): Rgb {
   const up = n[1];
   const sun = Math.max(
     0,
@@ -80,7 +82,11 @@ function cloudColor(n: Vec3, height: number): Rgb {
       ? mix(SKY_COLORS.cloudSide, SKY_COLORS.cloudTop, up)
       : mix(SKY_COLORS.cloudSide, SKY_COLORS.cloudUnder, Math.min(1, -up * 1.8));
   const lit = mix(base, SKY_COLORS.cloudSun, sun ** 2 * 0.7);
-  return mix(SKY_COLORS.cloudUnder, lit, Math.min(1, 0.25 + height * 1.6));
+  // The edge of a puff, where its surface turns away from the stage, is thinner and takes the
+  // blue gray of the side, so each puff shows its round form against the next.
+  const facing = Math.max(0, -(n[0] * view[0] + n[1] * view[1] + n[2] * view[2]));
+  const rimmed = mix(SKY_COLORS.cloudSide, lit, 0.45 + 0.55 * Math.sqrt(facing));
+  return mix(SKY_COLORS.cloudUnder, rimmed, Math.min(1, 0.25 + height * 1.6));
 }
 
 /**
@@ -109,9 +115,10 @@ function addPuff(
     const l = Math.hypot(v[0], v[1], v[2]);
     return [v[0] / l, v[1] / l, v[2] / l];
   };
+  const view = unit(c);
   const corner = (n: Vec3): readonly [Vec3, Rgb] => {
     const y = c[1] + n[1] * size[1];
-    const color = cloudColor(y < bottom ? [0, -1, 0] : n, (y - bottom) / (size[1] * 2.2));
+    const color = cloudColor(y < bottom ? [0, -1, 0] : n, (y - bottom) / (size[1] * 2.2), view);
     return [
       [c[0] + n[0] * size[0], Math.max(bottom, y), c[2] + n[2] * size[2]],
       mix(color, tint, share),
