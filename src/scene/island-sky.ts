@@ -32,6 +32,12 @@ const ISLAND_SKY = {
   hills: { turn: 0.17, distance: 700, radius: 120, height: 24 },
   /** The small far islet: its turn toward the left (negative: the right), its distance, its radius, and its height. */
   islet: { turn: -0.36, distance: 720, radius: 80, height: 12 },
+  /**
+   * The long far island behind the rocky point at the left, in the blue haze: the same values. A
+   * camera at the front right of the stage sees it behind the lighthouse, so the horizon there has
+   * a second plane of depth. The default view does not reach it.
+   */
+  cape: { turn: 0.55, distance: 900, radius: 170, height: 26 },
   /** The gulls: their number, and the lowest and the highest height of their flight. */
   gulls: { count: 12, height: [4.5, 14] },
 } as const;
@@ -332,20 +338,34 @@ export function farPeaks(): Vector4 {
 
 /**
  * Builds the far islands on the horizon in directions from the camera: a green volcano behind the
- * stage, a little to the left, with a cap of cloud at its side, and a low islet at the right.
+ * stage, a little to the left, with a cap of cloud at its side, a low islet at the right, and a long
+ * island in the haze behind the rocky point at the left.
  * They draw at the far plane after the clouds, and the mist of the far sea covers their foot.
  *
  * @returns The geometry, with no index.
  */
 export function farIslandGeometry(): BufferGeometry {
   const list = new IslandFaces();
-  const { volcano, hills, islet } = ISLAND_SKY;
+  const { volcano, hills, islet, cape } = ISLAND_SKY;
   const place = (turn: number, distance: number): Vec3 => [
     -Math.sin(turn) * distance,
     -0.004 * distance,
     -Math.cos(turn) * distance,
   ];
-  // The hills draw first, because they stand behind the volcano.
+  // The cape draws first, because it is the farthest.
+  addFarIsland(
+    list,
+    {
+      at: place(cape.turn, cape.distance),
+      radius: cape.radius,
+      height: cape.height,
+      seed: 47,
+      crater: 0,
+      ridges: 6,
+    },
+    0.3,
+  );
+  // The hills draw next, because they stand behind the volcano.
   addFarIsland(
     list,
     {

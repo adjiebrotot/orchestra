@@ -2265,7 +2265,7 @@ stay intact.
   the front of the stage through a grove of palms, ferns, bushes with flowers, and banana plants. A parasol
   with a lounger, a canoe, surfboards, driftwood, and coconuts lie on the sand. Sailboats and a
   rowing boat rock on the sea, gulls glide over the lagoon, and a pennant flies at the
-  lighthouse. A green volcano and a low islet stand on the horizon.
+  lighthouse. A green volcano, a low islet, and a long island in the haze stand on the horizon.
   - **Land.** The shore is an ellipse with a soft wave in its outline, joined with the spit and
     the point (`shoreDistance()`). The beach has a nearly flat foot at the water, rises to the
     floor of the stage (`beachRise()`), and stays flat around the stage. The ground takes rings
@@ -2434,7 +2434,9 @@ stay intact.
     side, so each puff shows its round form (`cloudColor()`). Reason: puffs of one even white
     looked as flat paper.
     No cloud stands high in the sky, because a view from below shows its flat bottom. The far
-    island is wide, low, and green. Hills rise behind it at its left (`hills` of `ISLAND_SKY`).
+    island is wide, low, and green. Hills rise behind it at its left (`hills` of `ISLAND_SKY`). A long island
+    lies in the blue haze behind the rocky point (`cape`). Reason: a Cinematic shot from the front
+    right showed an empty horizon behind the lighthouse.
     The shader gives the jungle ridges that run down from each top as spokes, and the mottle of
     the crowns (`uPeaks` and `uDetail` of `FAR_FRAGMENT`). The detail fades when a cell is smaller
     than a pixel. The mist of the far sea covers the foot of the far islands and of the far
