@@ -811,19 +811,18 @@ void main() {
     glowAdd *= 1.0 - 0.85 * mouth;
   } else if (kind == ${HALL_KIND.tracery}) {
     // A pipe shade: gilded carving over the tops of the pipes, pierced to the dark of the case. The
-    // carving is a lattice of quatrefoils of four rings with a bud at the middle. An arch with a
-    // gilded bead opens over the top of each pipe, a little lower than a mouth. The local height is
-    // the height above the top of the pipe under the shade, in hall units. Where the lattice is
-    // smaller than a pixel, it fades to its mean.
+    // carving is a trellis of diagonal bars with a round boss at each crossing and a bud in each
+    // lozenge, as the gilded grilles of classical rooms. A lattice of quatrefoils read as the
+    // tracery of a church. An arch with a gilded bead opens over the top of each pipe, a little
+    // lower than a mouth. The local height is the height above the top of the pipe under the
+    // shade, in hall units. Where the trellis is smaller than a pixel, it fades to its mean.
     float s = dot(p.xz, vec2(-n.z, n.x));
     vec2 q = vec2(s, p.y) / (0.018 * uUnit);
-    vec2 g = fract(q) - 0.5;
-    float ring = min(
-      min(abs(length(g - vec2(0.25, 0.0)) - 0.25), abs(length(g + vec2(0.25, 0.0)) - 0.25)),
-      min(abs(length(g - vec2(0.0, 0.25)) - 0.25), abs(length(g + vec2(0.0, 0.25)) - 0.25))
-    );
-    float gilt = max(aa(ring - 0.045), aa(length(g) - 0.07));
-    gilt = mix(gilt, 0.55, smoothstep(0.25, 0.6, length(fwidth(q))));
+    vec2 g = fract(vec2(q.x + q.y, q.x - q.y) * 0.7071) - 0.5;
+    vec2 edge = 0.5 - abs(g);
+    float gilt = max(aa(min(edge.x, edge.y) - 0.07), aa(length(edge) - 0.15));
+    gilt = max(gilt, aa(length(g) - 0.1));
+    gilt = mix(gilt, 0.45, smoothstep(0.25, 0.6, length(fwidth(q))));
     float w = abs(vAcross);
     float arch = 0.7 * uPipe.y * sqrt(max(0.0, 1.0 - w * w));
     gilt = max(gilt, aa(abs(vLocal - arch - 0.003) - 0.0025));

@@ -140,7 +140,8 @@ makes from the facts of its sources.
   and flats between them, symmetric about the stage axis. The tops of the pipes of a tower rise to
   a peak, and the tops of the pipes of a flat fall to a valley. Gilded carving fills the space over
   the pipes, a cornice tops each section, and a gilded crest crowns the middle tower (derived from
-  `hall-target.webp`). The crest is a lyre in a wreath of laurel. In the language of ornament, a
+  `hall-target.webp`). The carving is a classical trellis, because a lattice of quatrefoils read
+  as church tracery (derived). The crest is a lyre in a wreath of laurel. In the language of ornament, a
   lyre is the symbol of song, and singers were crowned with laurel [13]. The pipes are polished
   metal of a light warm silver (section 3, "The organ"): each pipe has a bright vertical band and
   darker edges, and a warm wash from above tints the upper part of the pipes a soft gold. The feet

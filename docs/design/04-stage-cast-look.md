@@ -1784,7 +1784,9 @@ hall wins over the round hall that `scene.png` shows (design 1).
   stands on an impost with a gilded fillet (`ORGAN.impost`), has a dark back, and has a cornice of
   wood with a gilded bead and a gilded cyma (`ORGAN.cornice`). A pipe shade of pierced gilded
   carving fills the space between the tops of the pipes and the cornice (kind `tracery`), with an
-  arch over the top of each pipe. A gilded crest crowns the middle tower (`CREST`, `addCrest()` of
+  arch over the top of each pipe. The carving is a trellis of diagonal bars with a round boss at
+  each crossing and a bud in each lozenge, as the gilded grilles of classical rooms, because a
+  lattice of quatrefoils read as the tracery of a church. A gilded crest crowns the middle tower (`CREST`, `addCrest()` of
   `scene/hall-crest.ts`): a lyre in an open wreath of two branches of laurel, tied with a ribbon at
   its foot, on a gilded plinth. The lyre has a round sound box, two arms that turn outward at their
   tips, a yoke, and five strings. Each part is a relief: faces slope from a raised ridge or midrib
