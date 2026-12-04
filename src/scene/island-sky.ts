@@ -19,8 +19,8 @@ const ISLAND_SKY = {
    * view from below shows its flat bottom.
    */
   clouds: [
-    { count: 18, elevation: [0.03, 0.085], size: [0.022, 0.044], towers: 5 },
-    { count: 8, elevation: [0.16, 0.4], size: [0.045, 0.08], towers: 0 },
+    { count: 18, elevation: [0.03, 0.085], size: [0.026, 0.05], towers: 7 },
+    { count: 8, elevation: [0.16, 0.4], size: [0.045, 0.08], towers: 2 },
     { count: 16, elevation: [0.1, 0.32], size: [0.018, 0.034], towers: 2 },
   ],
   /**

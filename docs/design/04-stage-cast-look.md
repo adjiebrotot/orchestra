@@ -2426,7 +2426,9 @@ stay intact.
     is thin. Reason: a wide pale band looked as a mist and cut the deep blue of the sky from the
     deep blue of the sea. Low-poly clouds stand in a bank over the
     horizon and in a row above it (`clouds` of `ISLAND_SKY`). A cloud of the bank is a heap, as a
-    cumulus: smaller puffs stand on its first row. Each corner of a puff takes the color of its
+    cumulus: smaller puffs stand on its first row. The clouds of the bank are large and have many
+    puffs on top, and the large clouds above the bank also have some. Reason: small low clouds
+    looked thin in the wide sky of a Cinematic shot. Each corner of a puff takes the color of its
     normal and its height. Thus a cloud is soft, white on top, and blue gray at its flat bottom.
     The edge of a puff, where its surface turns away from the stage, takes the blue gray of the
     side, so each puff shows its round form (`cloudColor()`). Reason: puffs of one even white
