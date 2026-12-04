@@ -95,19 +95,44 @@ const LAMP_VERTEX = /* glsl */ `
 ${SEE_VERTEX_HEAD}
 ${LAMP_VIEW}
 varying vec3 vColor;
+varying vec3 vWorld;
+varying vec3 vNormalWorld;
 void main() {
   vColor = color;
+  vWorld = (modelMatrix * vec4(position, 1.0)).xyz;
+  vNormalWorld = normalize(mat3(modelMatrix) * normal);
   ${SEE_VERTEX_BODY}
   vSee *= lampView();
   gl_Position = projectionMatrix * viewMatrix * modelMatrix * vec4(position, 1.0);
 }
 `;
 
+// A bright body: a lamp, or the crystal of a chandelier. Crystal is a bright champagne white, with
+// more green against its red than the light of a lamp or the brass of a sconce has. Its body is dim, and a facet glints where it mirrors the lit stage toward the camera. A
+// small turn of each facet by a hash scatters the glints, so that they sparkle as the camera
+// moves, with a faint color of a prism.
 const LAMP_FRAGMENT = /* glsl */ `
 ${SEE_FRAGMENT_HEAD}
 varying vec3 vColor;
+varying vec3 vWorld;
+varying vec3 vNormalWorld;
+float crystalHash(vec3 q) {
+  return fract(sin(dot(q, vec3(12.9898, 78.233, 37.719))) * 43758.5453);
+}
 void main() {
-  gl_FragColor = vec4(vColor * vSee * vSee, vSee);
+  vec3 color = vColor;
+  if (vColor.r > 1.0 && vColor.g > 0.75 * vColor.r) {
+    vec3 cell = floor(vWorld * 60.0);
+    vec3 turn = vec3(crystalHash(cell), crystalHash(cell + 3.1), crystalHash(cell + 7.7)) - 0.5;
+    vec3 n = normalize(vNormalWorld + 0.5 * turn);
+    vec3 view = normalize(cameraPosition - vWorld);
+    vec3 mirror = reflect(-view, n);
+    float glint = pow(max(dot(mirror, normalize(-vWorld)), 0.0), 24.0);
+    glint += 0.5 * pow(max(dot(mirror, vec3(0.0, -1.0, 0.0)), 0.0), 12.0);
+    vec3 prism = 1.0 + 0.35 * (turn.zxy * 2.0);
+    color = vColor * 0.4 + vec3(3.2, 2.8, 2.3) * prism * glint;
+  }
+  gl_FragColor = vec4(color * vSee * vSee, vSee);
   #include <colorspace_fragment>
 }
 `;

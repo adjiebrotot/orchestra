@@ -1800,11 +1800,17 @@ hall wins over the round hall that `scene.png` shows (design 1).
   `CEILING.coffer`). A cornice of three steps runs around the top of the four walls
   (`CEILING.cornice`). A chandelier hangs in the middle of every second coffer of the middle column,
   so that the chandeliers stand in a row along the long axis, as in Vienna and Berlin
-  (`CEILING.chandelier`): a chain, a gilded cap, a bell of crystal with a lighter and a darker facet
-  in turn, a bowl of warm light under the bell, a gilded ring with lamps and soft glows around its
-  rim, and a fringe of crystal drops under the ring (`addBell()`). The crystal is a warm
-  champagne white, so that no cool or blue light shows in the hall. Its pool of light warms the
-  coffers around it. A faint warm base light (`HALL_LIGHT.ceiling`) keeps the coffers readable in
+  (`CEILING.chandelier`): a gilded rose on the ceiling, a short chain, and tiers of gilded rings
+  around a gilded stem (`addRing()`). Crystal drops of two lengths hang from each ring, strings of
+  crystal beads run from the top ring to the widest ring, and a swag of beads hangs between two
+  lamps of the widest ring (`addBeads()`). Lamps with soft glows stand on two rings, a hub lamp
+  lights the crystal from the inside, and a crystal ball and a pendant end the stem. The
+  chandelier hangs close under the ceiling, so that it does not hide the crest of the organ from
+  the stalls and from the default view. The crystal is a warm champagne white, so that no cool or
+  blue light shows in the hall. It is a bright body (`lampMaterial()` of `scene/hall-lamps.ts`): a
+  dim body with a glint where a facet mirrors the lit stage toward the camera. A hash turns each
+  facet a little, so the glints sparkle as the camera moves. Its pool of
+  light warms the coffers around it. A faint warm base light (`HALL_LIGHT.ceiling`) keeps the coffers readable in
   the dark upper volume, as the ceiling of a lit hall is, and it stays a deep shade. A chandelier
   never fades, because it hangs high. A camera above the room sees through the ceiling, as through
   the near wall. Each lamp of the beams stands in a dark slot in the middle of a coffer of one row,

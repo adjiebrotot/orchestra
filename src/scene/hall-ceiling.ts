@@ -15,24 +15,32 @@ export const CEILING = {
   /** The wanted width of a coffer of the ceiling. */
   coffer: 0.4,
   /**
-   * A chandelier, as a bell of crystal (the Golden Hall of Vienna, the Konzerthaus in Berlin). It
-   * has the distance from the ceiling to the top of the bell, the profile of the bell, the number
-   * of its facets, the width of the strips of its ring, the number of lamps on the ring, and the
-   * number of crystal drops that hang from the ring.
+   * A chandelier of crystal on gilded rings, as the chandeliers of the Golden Hall of Vienna. It
+   * hangs close under the ceiling, so that it does not hide the crest of the organ from the seats.
+   * It has the length of its chain from the ceiling to its top ring, the radius and the height of
+   * the gilded rose on the ceiling, and the tiers from the top down. Each tier is a gilded ring:
+   * its distance under the top ring, its radius, the number of lamps on it, and the number of
+   * crystal drops that hang from it.
    */
   chandelier: {
-    drop: 0.32,
-    bell: [
-      { down: 0, radius: 0.016 },
-      { down: 0.052, radius: 0.052 },
-      { down: 0.117, radius: 0.081 },
-      { down: 0.19, radius: 0.099 },
-      { down: 0.25, radius: 0.107 },
+    drop: 0.03,
+    rose: { radius: 0.03, height: 0.008 },
+    tiers: [
+      { down: 0, radius: 0.036, lamps: 0, drops: 12 },
+      { down: 0.06, radius: 0.074, lamps: 6, drops: 24 },
+      { down: 0.12, radius: 0.105, lamps: 12, drops: 36 },
+      { down: 0.175, radius: 0.055, lamps: 0, drops: 16 },
     ],
-    facets: 14,
-    strip: 0.01,
-    lamps: 12,
-    fringe: 28,
+    /** The height of the gilded band of a ring. */
+    band: 0.006,
+    /** The number of strings of crystal beads from the top ring to the widest ring. */
+    strings: 12,
+    /** The number of beads on a string or on a swag. */
+    beads: 5,
+    /** How far a swag of beads between two lamps of the widest ring sags at its middle. */
+    sag: 0.025,
+    /** The length of the pendant drop under the lowest ring. */
+    pendant: 0.05,
   },
   /**
    * The cornice around the top of the walls: three steps, each with its distance under the top,
@@ -45,6 +53,8 @@ export const CEILING = {
   ],
   /** The crystal drops of a chandelier: the half width of a drop, and its half height. */
   drop: { radius: 0.0045, height: 0.014 },
+  /** The crystal beads of the strings and the swags: the half width, and the half height. */
+  bead: { radius: 0.003, height: 0.004 },
 } as const;
 
 /** The plan of the ceiling in meters. */
@@ -117,9 +127,6 @@ function addStrip(
  */
 const CRYSTAL: Rgb = [2.1, 1.75, 1.2];
 
-/** The linear color of the bowl under a bell: a warm white, for the light of its lamps. */
-const BOWL: Rgb = [2.4, 2, 1.5];
-
 /**
  * Adds a crystal drop: a long octahedron that hangs from its top.
  *
@@ -162,69 +169,79 @@ export interface ChandelierLamps {
 }
 
 /**
- * Adds the bell of a chandelier: a faceted body of crystal that widens from the top to the rim,
- * with a facet that is darker next to each lighter one, and a bowl of warm light under it. The
- * faces are bright bodies, as the crystal drops.
+ * Adds a gilded ring of a chandelier: a band that faces out, and a flat strip at its foot, so that
+ * it shows from the side and from below.
  *
- * @param list The triangles of the bright bodies.
+ * @param list The triangles of the shell.
  * @param place The x and the z of the chandelier.
- * @param top The height of the top of the bell.
+ * @param y The height of the foot of the band.
+ * @param radius The radius of the ring.
  * @param unit The hall unit.
- * @returns The height of the rim and its radius.
+ * @param palette The colors.
  */
-function addBell(
+function addRing(
   list: TriangleList,
   place: readonly [number, number],
-  top: number,
+  y: number,
+  radius: number,
   unit: number,
-): readonly [rim: number, radius: number] {
-  const { bell, facets } = CEILING.chandelier;
-  const at = (ring: number, facet: number): Vec3 => {
-    const spot = bell[ring] ?? bell[0];
-    const angle = (facet / facets) * 2 * Math.PI;
-    const radius = (spot?.radius ?? 0) * unit;
-    return [
-      place[0] + radius * Math.cos(angle),
-      top - (spot?.down ?? 0) * unit,
-      place[1] + radius * Math.sin(angle),
-    ];
+  palette: HallPalette,
+): void {
+  const steps = 24;
+  const band = CEILING.chandelier.band * unit;
+  const at = (k: number, yy: number): Vec3 => {
+    const angle = (k / steps) * 2 * Math.PI;
+    return [place[0] + radius * Math.cos(angle), yy, place[1] + radius * Math.sin(angle)];
   };
-  for (let ring = 0; ring + 1 < bell.length; ring++) {
-    for (let facet = 0; facet < facets; facet++) {
-      const angle = ((facet + 0.5) / facets) * 2 * Math.PI;
-      const tone = 0.72 + 0.28 * ((ring + facet) % 2);
-      const color: Rgb = [CRYSTAL[0] * tone, CRYSTAL[1] * tone, CRYSTAL[2] * tone];
-      const corners: [Vec3, Vec3, Vec3, Vec3] = [
-        at(ring + 1, facet),
-        at(ring + 1, facet + 1),
-        at(ring, facet + 1),
-        at(ring, facet),
-      ];
-      addFacing(list, corners, color, HALL_KIND.chandelier, [
-        Math.cos(angle),
-        0.2,
-        Math.sin(angle),
-      ]);
-    }
-  }
-  const last = bell[bell.length - 1];
-  const rim = top - (last?.down ?? 0) * unit;
-  const center: Vec3 = [place[0], rim - 0.012 * unit, place[1]];
-  for (let facet = 0; facet < facets; facet++) {
-    list.add(
-      [center, at(bell.length - 1, facet + 1), at(bell.length - 1, facet)],
-      BOWL,
-      place,
+  for (let k = 0; k < steps; k++) {
+    const angle = ((k + 0.5) / steps) * 2 * Math.PI;
+    addFacing(
+      list,
+      [at(k, y), at(k + 1, y), at(k + 1, y + band), at(k, y + band)],
+      palette.gold,
       HALL_KIND.chandelier,
-      [0, 0, 0],
+      [Math.cos(angle), 0, Math.sin(angle)],
     );
+    const a = at(k, y);
+    const b = at(k + 1, y);
+    addStrip(list, [a[0], a[2]], [b[0], b[2]], 0.004 * unit, y, palette.gold);
   }
-  return [rim, (last?.radius ?? 0) * unit];
 }
 
 /**
- * Adds a chandelier: a chain, a cap, a bell of crystal, a ring of gold with lamps around the rim
- * of the bell, and a fringe of crystal drops under the ring.
+ * Adds a row of crystal beads along a curve.
+ *
+ * @param list The triangles of the bright bodies.
+ * @param from The start of the curve.
+ * @param to The end of the curve.
+ * @param sag How far the curve sags at its middle, in meters.
+ * @param count The number of beads.
+ * @param size The half width and the half height of a bead, in meters.
+ */
+function addBeads(
+  list: TriangleList,
+  from: Vec3,
+  to: Vec3,
+  sag: number,
+  count: number,
+  size: readonly [number, number],
+): void {
+  for (let j = 1; j <= count; j++) {
+    const t = j / (count + 1);
+    const top: Vec3 = [
+      from[0] + (to[0] - from[0]) * t,
+      from[1] + (to[1] - from[1]) * t - 4 * sag * t * (1 - t),
+      from[2] + (to[2] - from[2]) * t,
+    ];
+    addDrop(list, top, size);
+  }
+}
+
+/**
+ * Adds a chandelier: a gilded rose on the ceiling, a short chain, and tiers of gilded rings around
+ * a gilded stem. Crystal drops of two lengths hang from each ring, strings of crystal beads run
+ * from the top ring to the widest ring, and a swag of beads hangs between two lamps of the widest
+ * ring. A crystal ball and a long pendant drop end the stem.
  *
  * @param list The triangles of the shell, for the frame.
  * @param lamps The bodies and the glows of the lamps.
@@ -242,53 +259,85 @@ function addChandelier(
   const { unit, top } = room;
   const spec = CEILING.chandelier;
   const hang = top - spec.drop * unit;
-  const width = spec.strip * unit;
-  addColumn(list, place, 0.005 * unit, hang, top, palette, HALL_KIND.chandelier);
+  const rose = spec.rose;
   addColumn(
     list,
     place,
-    0.02 * unit,
-    hang - 0.012 * unit,
-    hang + 0.012 * unit,
+    rose.radius * unit,
+    top - rose.height * unit,
+    top,
     palette,
     HALL_KIND.chandelier,
   );
-  const [rim, bellRadius] = addBell(lamps.bodies, place, hang, unit);
-  const radius = bellRadius + 0.006 * unit;
-  const ring: [number, number][] = [];
-  for (let k = 0; k < spec.lamps; k++) {
-    const angle = (k / spec.lamps) * 2 * Math.PI;
-    ring.push([place[0] + radius * Math.cos(angle), place[1] + radius * Math.sin(angle)]);
-  }
-  for (const [k, point] of ring.entries()) {
-    addStrip(
-      list,
-      point,
-      ring[(k + 1) % ring.length] ?? point,
-      width,
-      rim - 0.004 * unit,
-      palette.gold,
-    );
-    const center: Vec3 = [point[0], rim + 0.008 * unit, point[1]];
-    lamps.list.push({ center, glow: lamps.glow, solid: true });
-    addLamp(lamps.bodies, center, lamps.radius * 0.8, lamps.color, HALL_KIND.chandelier);
-  }
-  // The fringe: crystal drops of two lengths under the ring.
-  const drop = [CEILING.drop.radius * unit, CEILING.drop.height * unit] as const;
-  for (let k = 0; k < spec.fringe; k++) {
-    const angle = (k / spec.fringe) * 2 * Math.PI;
-    const long = k % 2 === 0 ? 1.6 : 1;
-    const spot: Vec3 = [
+  addColumn(list, place, 0.004 * unit, hang, top, palette, HALL_KIND.chandelier);
+  const last = spec.tiers.at(-1);
+  const bottom = hang - (last?.down ?? 0) * unit;
+  addColumn(list, place, 0.006 * unit, bottom, hang, palette, HALL_KIND.chandelier);
+  const ring = (tier: (typeof spec.tiers)[number], k: number, count: number, lift = 0): Vec3 => {
+    const angle = (k / count) * 2 * Math.PI;
+    const radius = tier.radius * unit;
+    return [
       place[0] + radius * Math.cos(angle),
-      rim - 0.006 * unit,
+      hang - tier.down * unit + lift,
       place[1] + radius * Math.sin(angle),
     ];
-    addDrop(lamps.bodies, spot, [drop[0], drop[1] * long]);
+  };
+  const drop = [CEILING.drop.radius * unit, CEILING.drop.height * unit] as const;
+  const bead = [CEILING.bead.radius * unit, CEILING.bead.height * unit] as const;
+  for (const tier of spec.tiers) {
+    const y = hang - tier.down * unit;
+    addRing(list, place, y, tier.radius * unit, unit, palette);
+    for (let k = 0; k < tier.drops; k++) {
+      const long = k % 2 === 0 ? 1.6 : 1;
+      addDrop(lamps.bodies, ring(tier, k + 0.5, tier.drops, -0.002 * unit), [
+        drop[0],
+        drop[1] * long,
+      ]);
+    }
+    for (let k = 0; k < tier.lamps; k++) {
+      const center = ring(tier, k, tier.lamps, 0.012 * unit);
+      lamps.list.push({ center, glow: lamps.glow, solid: true });
+      addLamp(lamps.bodies, center, lamps.radius * 0.7, lamps.color, HALL_KIND.chandelier);
+      addColumn(
+        list,
+        [center[0], center[2]],
+        0.003 * unit,
+        y,
+        center[1],
+        palette,
+        HALL_KIND.chandelier,
+      );
+    }
   }
-  const hub: Vec3 = [place[0], rim - 0.014 * unit, place[1]];
+  const [first, , widest] = spec.tiers;
+  if (first && widest) {
+    for (let k = 0; k < spec.strings; k++) {
+      const from = ring(first, k + 0.5, spec.strings, -0.004 * unit);
+      const to = ring(widest, k + 0.5, spec.strings, 0.004 * unit);
+      addBeads(lamps.bodies, from, to, -0.008 * unit, spec.beads, bead);
+    }
+    for (let k = 0; k < widest.lamps; k++) {
+      const from = ring(widest, k, widest.lamps, -0.004 * unit);
+      const to = ring(widest, k + 1, widest.lamps, -0.004 * unit);
+      addBeads(lamps.bodies, from, to, spec.sag * unit, spec.beads, bead);
+    }
+  }
+  // The hub lamp in the middle of the tiers, and the crystal ball and the pendant at the foot.
+  const hub: Vec3 = [place[0], hang - 0.09 * unit, place[1]];
   lamps.list.push({ center: hub, glow: lamps.glow, solid: true });
   addLamp(lamps.bodies, hub, lamps.radius * 1.2, lamps.color, HALL_KIND.chandelier);
-  addDrop(lamps.bodies, [place[0], rim - 0.02 * unit, place[1]], [drop[0] * 1.6, drop[1] * 3]);
+  addLamp(
+    lamps.bodies,
+    [place[0], bottom - 0.01 * unit, place[1]],
+    0.012 * unit,
+    CRYSTAL,
+    HALL_KIND.chandelier,
+  );
+  addDrop(
+    lamps.bodies,
+    [place[0], bottom - 0.02 * unit, place[1]],
+    [drop[0] * 1.8, (spec.pendant * unit) / 2],
+  );
 }
 
 /**
