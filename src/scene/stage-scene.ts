@@ -739,6 +739,7 @@ export class StageScene {
     setPoolAim(this.#pool, aim);
     const bakeUniforms = noBakeUniforms();
     bakeUniforms.uKeyContact.value = look.lights.keyContact;
+    bakeUniforms.uStageTint.value.set(...look.lights.stageTint);
     const stageGroup = createStage(
       layout.stageSide,
       podium,
@@ -1574,8 +1575,8 @@ export class StageScene {
         depth: this.#beamDepth,
         feet,
         strengthScale: view.look.beam.strengthScale,
-      });
         floorFade: view.look.beam.floorFade,
+      });
     }
     this.#updateVenue(
       view.venue,

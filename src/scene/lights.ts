@@ -656,6 +656,8 @@ export interface StageLightPalette {
   readonly lampPool: number;
   /** The part of the contact occlusion that the key light takes on the stage, from 0 to 1 ({@link STAGE_BAKE}). */
   readonly keyContact: number;
+  /** The color factor of the boards of the stage, in linear values: (1, 1, 1) leaves them as they are. */
+  readonly stageTint: readonly [number, number, number];
   /** The sky color of the fill hemisphere light, in sRGB. */
   readonly fillSky: string;
   /** The ground color of the fill hemisphere light, in sRGB. */

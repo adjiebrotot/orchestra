@@ -1270,8 +1270,10 @@ when no light value can match the lit pixels of the reference.
 
 - **Scene colors.** `SCENE_COLORS` of `models/colors.ts` (chairs, stands, sheets), `STAGE_COLORS` of
   `models/props.ts` (stage, risers, podium), and `HALL_COLORS` of `scene/hall.ts`. The hall is a
-  room of warm cream plaster, wood, gold, and red cloth under an amber light (`HALL_LIGHT`). The
-  room above the stage is darker than the stage. The stage is an amber wood with a tone for each
+  room of warm cream plaster, deep red brown wood, gold, and red cloth under an amber light
+  (`HALL_LIGHT`). The wood of the walls, the organ case, and the skirt of the stage is a deep red
+  brown, as in `hall-target.webp`. The boards of the stage get a red tint in the hall only
+  (`HALL_WOOD.stageTint`). The room above the stage is darker than the stage. The stage is an amber wood with a tone for each
   plank and dark seams, and a baked light (`SIDE_GLOW`) keeps its sides from black. The chairs are a
   honey wood. The music stands are black with a warm gray desk, because black desks were the largest
   shapes of some close shots.
@@ -1604,7 +1606,7 @@ hall wins over the round hall that `scene.png` shows (design 1).
   the layout, and it falls back at each side wall. The arc keeps each footprint of the layout on the
   stage. It is the stage mesh of the layout with a top of its own: boards in rows across the full
   width, cut at the arc and at the slat wall of each side, with the same tones, lines, and finish as
-  the walnut stage, and no raised lip. The cut at the slat walls leaves no floor behind them,
+  the walnut stage (with the tint `HALL_WOOD.stageTint`), and no raised lip. The cut at the slat walls leaves no floor behind them,
   because the gloss of the floor (`FLOOR_GLOSS`) reads the depth of the stage mesh, and it showed as
   a pale veil on the slat walls. The top is at y = 0, so the podium of the conductor stands on it
   with no seam. The layout of the players does not change: its stage outline only gives their
@@ -1668,8 +1670,10 @@ hall wins over the round hall that `scene.png` shows (design 1).
   toward the audience, from the edge of the organ case to the side wall, like a shell around the
   stage (`SPLAY` of `scene/hall-splay.ts`, `addSplay()`), as in `hall-target.webp`. The wall is one
   quad from the floor to the ceiling, with the kind `slat`. The shader draws a dark groove and a
-  tone for each slat, and a warm light from a hidden lamp along the foot of the wall that fades with
-  the height. The wall reaches `SPLAY.bays` bays of the side wall. The balconies, the pilasters, and
+  tone and a small change of the hue for each slat (`HALL_WOOD.slatTone`, `HALL_WOOD.slatHue`), and
+  a warm light from a hidden lamp along the foot of the wall that fades with the height
+  (`HALL_WOOD.slatGlow`, `HALL_WOOD.slatReach`). Thus the upper part of the wall stays a deep red
+  brown, and the foot glows. The wall reaches `SPLAY.bays` bays of the side wall. The balconies, the pilasters, and
   the lamps of the side walls start where it ends. The faces are fixed, so that they never hide a
   player.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of `scene/hall-ceiling.ts`).

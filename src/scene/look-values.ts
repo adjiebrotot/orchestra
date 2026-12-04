@@ -19,7 +19,7 @@ import { FUR_LOOK } from './fur.ts';
 import { FREE_LENS, LENS } from './focus.ts';
 import { GRADE } from './grade.ts';
 import { BRIDGE } from './hall-bridge.ts';
-import { GLOW_LIGHT, HALL_COLORS, HALL_FLOOR, HALL_LIGHT } from './hall.ts';
+import { GLOW_LIGHT, HALL_COLORS, HALL_FLOOR, HALL_LIGHT, HALL_WOOD } from './hall.ts';
 import { STRING_SWING } from './harp-strings.ts';
 import { LAMP_POOL, LIGHT_POOL } from './light-pool.ts';
 import { MODE_BLEND } from './mode-blend.ts';
@@ -75,6 +75,7 @@ const LOOK_ROOTS = {
   HALL_COLORS,
   HALL_FLOOR,
   HALL_LIGHT,
+  HALL_WOOD,
   INSTRUMENT_COLORS,
   KEY_LIGHT,
   KEY_PLACE,

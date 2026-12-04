@@ -11,6 +11,7 @@ import { BACK_ROW_LIGHT, FILL, KEY_LIGHT, RIM_LIGHT, SIDE_LIGHT } from './lights
 import type { StageLightPalette } from './lights.ts';
 import { LAMP_POOL } from './light-pool.ts';
 import { CLEAR_COLOR, POST_LOOK, ROOM_HAZE } from './post.ts';
+import { HALL_WOOD } from './hall.ts';
 import { STAGE_BAKE } from './stage-bake.ts';
 
 /** The identifiers of the venues around the stage (design 4.5). */
@@ -361,6 +362,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
         rimFloor: RIM_LIGHT.floor,
         lampPool: LAMP_POOL.level,
         keyContact: STAGE_BAKE.keyContact,
+        stageTint: HALL_WOOD.stageTint,
         fillSky: FILL.sky,
         fillGround: FILL.ground,
         fillIntensity: FILL.intensity,
@@ -368,9 +370,9 @@ export function venueLookOf(scene: SceneId): VenueLook {
       beam: {
         color: BEAM_LOOK.color,
         strengthScale: 1,
+        floorFade: BEAM_LOOK.floorFade,
       },
       haze: {
-        floorFade: BEAM_LOOK.floorFade,
         color: ROOM_HAZE.color,
         density: ROOM_HAZE.density,
         forward: ROOM_HAZE.forward,
@@ -402,6 +404,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       rimFloor: 1,
       lampPool: 0,
       keyContact: 0,
+      stageTint: [1, 1, 1],
       fillSky: c.fillSky,
       fillGround: c.fillGround,
       fillIntensity: c.fillIntensity,
@@ -409,10 +412,10 @@ export function venueLookOf(scene: SceneId): VenueLook {
     beam: {
       color: c.beamColor,
       strengthScale: c.beamScale,
+      floorFade: 0,
     },
     haze: {
       color: c.hazeColor,
-      floorFade: 0,
       density: c.hazeDensity,
       forward: c.hazeForward,
       skyFade: c.hazeSkyFade,

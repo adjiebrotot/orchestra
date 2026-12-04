@@ -101,6 +101,9 @@ makes from the facts of its sources.
   bay.
 - On each side of the organ, a tall wall of vertical wood slats angles toward the audience like a
   shell around the stage, with a warm light from below, as in `hall-target.webp` (section 2).
+- The wood of the walls, of the organ case, of the slats, and of the skirt of the stage is a deep
+  red brown, with a small change of tone from one slat or board to the next, as in
+  `hall-target.webp` (section 2). The upper part of a slat wall stays dark, and the foot glows.
 - The chandeliers hang in a row along the long axis of the ceiling, as bells of crystal with a
   fringe of drops, as in Vienna and Berlin (section 3).
 - The balconies have cream fronts with gilded rosettes and a red panel in each bay, on pillars with

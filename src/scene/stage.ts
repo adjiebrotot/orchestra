@@ -85,6 +85,7 @@ uniform float uCornerCut;
 uniform sampler2D uStageBake;
 uniform float uStageBlur;
 uniform float uKeyContact;
+uniform vec3 uStageTint;
 // The share of the key light that reaches the point, after the lights: its shadow map and the
 // bake of the static props. It is 1 on a material with no shadow map.
 float stageKeyShare = 1.0;
@@ -296,6 +297,7 @@ float stagePlank = plankNumber(vColor.rgb);
 float stageSeam = seamOf(vColor.rgb);
 float grain = woodGrain(vStagePosition + vec3(stagePlank * 41.0, 0.0, stagePlank * 0.37));
 diffuseColor.rgb *= 1.0 + uGrain * grain;
+diffuseColor.rgb *= uStageTint;
 `;
 
 /** The shadow of the key light in the light chunk of three.js r186. */
@@ -353,6 +355,8 @@ export interface StageBakeUniforms {
    * light, as a soft contact shadow.
    */
   readonly uKeyContact: { value: number };
+  /** The color factor of the boards of the stage: (1, 1, 1) leaves them as they are. */
+  readonly uStageTint: { value: Vector3 };
 }
 
 /**
@@ -366,6 +370,7 @@ export function noBakeUniforms(): StageBakeUniforms {
     uShadowLift: { value: 1 },
     uStageBlur: { value: 1 },
     uKeyContact: { value: 0 },
+    uStageTint: { value: new Vector3(1, 1, 1) },
   };
 }
 
@@ -529,6 +534,7 @@ export function createStageMaterial(
     shader.uniforms['uShadowLift'] = bake.uShadowLift;
     shader.uniforms['uStageBlur'] = bake.uStageBlur;
     shader.uniforms['uKeyContact'] = bake.uKeyContact;
+    shader.uniforms['uStageTint'] = bake.uStageTint;
     shader.vertexShader = shader.vertexShader
       .replace(
         '#include <common>',

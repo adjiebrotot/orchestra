@@ -138,14 +138,14 @@ export const HALL = {
 
 /** The colors of the hall, as sRGB (design 4.5, scene colors). */
 export const HALL_COLORS = {
-  /** The warm wood of the wainscot at the foot of the walls. */
-  wood: '#6e4426',
+  /** The deep red brown wood of the wainscot at the foot of the walls, and of the skirt of the stage. */
+  wood: '#4a2514',
   /** The warm cream plaster of the walls, the pilasters, and the ceiling. */
   plaster: '#e6c995',
-  /** The light wood of the panelled wall behind the stage. */
-  shell: '#a9733f',
-  /** The warm wood of the organ case and of the slat walls at the stage end. */
-  caseWood: '#8c5a2e',
+  /** The red brown wood of the panelled wall behind the stage. */
+  shell: '#6b3a1c',
+  /** The deep red brown wood of the organ case and of the slat walls at the stage end. */
+  caseWood: '#7a3418',
   /** The gilded edge of a rail, the frames of the panels, and the pipes. */
   gold: '#d9a441',
   /** The cloth of the seats. */
@@ -153,6 +153,28 @@ export const HALL_COLORS = {
   underside: '#120d0a',
   /** The light of a lamp, in linear values above 1, so that the bloom takes it. */
   lamp: [9, 5.2, 2.4],
+} as const;
+
+/**
+ * The tone of the wood of the hall (design 4.5, hall). The target image of the hall
+ * (`docs/reference/hall-target.webp`) shows a deep red brown wood on the slat walls, the organ case,
+ * the skirt, and the boards. The change of the tone from one board to the next keeps the wood from
+ * reading as one flat color.
+ */
+export const HALL_WOOD = {
+  /**
+   * The color factor of the boards of the stage, in linear values. It pulls the walnut of the
+   * stage toward red brown and leaves the other venues alone.
+   */
+  stageTint: [1, 0.88, 0.8],
+  /** The largest change of the tone from one slat of a slat wall to the next, as a factor. */
+  slatTone: 0.22,
+  /** The largest change of the hue from one slat to the next: the share of red against yellow. */
+  slatHue: 0.12,
+  /** The strength of the hidden lamp along the foot of a slat wall, in linear values. */
+  slatGlow: 0.7,
+  /** The height over which the light of that lamp falls to 1/e, in hall units. */
+  slatReach: 0.18,
 } as const;
 
 /**
@@ -478,6 +500,14 @@ function shellMaterial(
       uStageBand: { value: new Vector2(STAGE_WALL.cornice * unit, STAGE_WALL.frieze * unit) },
       uFabric: { value: new Vector3(...srgb(HALL_COLORS.fabric)) },
       uPoolColor: { value: new Vector3(...light.pool) },
+      uWoodTone: {
+        value: new Vector4(
+          HALL_WOOD.slatTone,
+          HALL_WOOD.slatHue,
+          HALL_WOOD.slatGlow,
+          HALL_WOOD.slatReach,
+        ),
+      },
     },
   });
   material.allowOverride = false;

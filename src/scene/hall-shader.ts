@@ -158,6 +158,7 @@ uniform vec2 uFront;
 uniform vec2 uArc;
 uniform vec3 uFabric;
 uniform vec3 uPoolColor;
+uniform vec4 uWoodTone;
 varying vec3 vColor;
 varying vec3 vWorld;
 varying vec3 vNormal;
@@ -381,7 +382,7 @@ void main() {
     float e = (0.5 - abs(cell)) * arc;
     float below = h - a;
     float board = (p.x - uRoom.x + uRoom.z) / (0.012 * uUnit);
-    float tone = 0.85 + 0.3 * hash2(vec2(floor(board), 3.7));
+    float tone = 1.0 + 0.7 * uWoodTone.x * (2.0 * hash2(vec2(floor(board), 3.7)) - 1.0);
     float seam = smoothstep(0.0, 0.08, fract(board)) * smoothstep(1.0, 0.92, fract(board));
     float dado = 0.075 * uUnit;
     float cornice = uStageBand.x;
@@ -568,11 +569,12 @@ void main() {
     // A wall of vertical slats of warm wood, with a dark groove between two slats. A hidden lamp
     // along the foot of the wall lights it from below, and the light fades with the height.
     float slat = dot(p.xz, vec2(-n.z, n.x)) / (0.018 * uUnit);
-    float tone = 0.8 + 0.4 * hash2(vec2(floor(slat), 5.1));
+    float tone = 1.0 + uWoodTone.x * (2.0 * hash2(vec2(floor(slat), 5.1)) - 1.0);
+    float hue = uWoodTone.y * (2.0 * hash2(vec2(floor(slat), 9.3)) - 1.0);
     float groove = smoothstep(0.0, 0.16, fract(slat)) * smoothstep(1.0, 0.84, fract(slat));
-    albedo = vColor * tone * (0.3 + 0.7 * groove);
-    float cove = exp(-a / (0.3 * uUnit));
-    glowAdd = vec3(0.9, 0.36, 0.07) * 0.85 * cove * (0.35 + 0.65 * groove) * tone;
+    albedo = vColor * tone * vec3(1.0 + hue, 1.0, 1.0 - hue) * (0.3 + 0.7 * groove);
+    float cove = exp(-a / (uWoodTone.w * uUnit));
+    glowAdd = vec3(0.9, 0.36, 0.07) * uWoodTone.z * cove * (0.35 + 0.65 * groove) * tone;
     relief = 0.55;
     poolScale = 0.0;
   } else if (kind == ${HALL_KIND.ceiling}) {
