@@ -1652,6 +1652,11 @@ hall wins over the round hall that `scene.png` shows (design 1).
   hang on the walls (`HALL.wallLamps`). A lamp on the wall stands on a gilded plate (`HALL.sconce`).
   The wall behind the stage has none in the middle (`HALL.wallLamps.backGap`), because a lamp there
   floated above the orchestra and near the title of the first screen (2.8).
+- **Lighting bridge** (`BRIDGE`, `addBridge()` of `scene/hall-bridge.ts`). A truss hangs on two
+  ropes from the ceiling, above the front of the stage. It carries one lamp for each beam of
+  `LAMP_RIG` (4.5, light and render). A lamp is a dark housing that turns to the foot of its beam,
+  with a bright lens and a soft glow at its front end, so each beam has a visible source. The faces
+  are fixed and dark, so that they never hide a player. Only the hall has the bridge.
 - **Floor.** The floor is a plane of the size of the room (`createFloor()` of
   `scene/hall-floor.ts`). It holds a baked light that fades with the distance in front of the stage
   edge, because lights cost GPU time on large surfaces. It also shows boards and the soft streaks

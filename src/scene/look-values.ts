@@ -18,6 +18,7 @@ import { CONTACT_SHADE, FLOOR_GLOSS } from './surface.ts';
 import { FUR_LOOK } from './fur.ts';
 import { FREE_LENS, LENS } from './focus.ts';
 import { GRADE } from './grade.ts';
+import { BRIDGE } from './hall-bridge.ts';
 import { GLOW_LIGHT, HALL_COLORS, HALL_FLOOR, HALL_LIGHT } from './hall.ts';
 import { STRING_SWING } from './harp-strings.ts';
 import { LIGHT_POOL } from './light-pool.ts';
@@ -49,6 +50,7 @@ import { TOWN_BACKDROP, TOWN_GLOW, TOWN_LOOK } from './venue.ts';
 const LOOK_ROOTS = {
   BACK_ROW_LIGHT,
   BEAM_LOOK,
+  BRIDGE,
   CAMERA_DRIFT,
   CAPTURE,
   CONDUCTOR_LIGHT,

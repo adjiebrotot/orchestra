@@ -105,6 +105,8 @@ makes from the facts of its sources.
 - A statue of marble stands in a niche above the upper balcony, in each bay that has no window
   (section 3).
 - Next target (from section 3): caryatids under the balcony.
+- The lamps hang on a lighting bridge above the front of the stage, on two ropes from the ceiling,
+  as the lighting bars of section 3 "The stage light" (derived).
 - The visible beams come from lamps, as in section 3 "The stage light". Each lamp gives one soft
   cone with a source at its top (`LAMP_RIG` of `models/beam.ts`). The field angle of a cone is
   between the 26° and the 36° of the usual series. A beam is brightest near its lamp and on its
