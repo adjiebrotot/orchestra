@@ -119,6 +119,11 @@ export interface VenueLook {
    * 0 for a venue with no toe of its own.
    */
   readonly toe: number;
+  /**
+   * The darkest display value of each channel that the final pass keeps (design 4.5, post
+   * effects): [0, 0, 0] for a venue with no floor of its own.
+   */
+  readonly black: Rgb;
   /** The size of the film grain, in display values. */
   readonly grain: number;
 }
@@ -177,6 +182,11 @@ export const HALL_AIR = {
   shadowTint: [0.014, 0.004, 0.003],
   /** The strength of the toe of the hall: the deep shadows go deeper, and the lights stay. */
   toe: 0.35,
+  /**
+   * The darkest value of the picture of the hall, in display values: a deep warm brown, about
+   * sRGB 23, 13, 7. The letterbox bars stay black. No part of the hall is pure black.
+   */
+  black: [0.09, 0.05, 0.028],
 } as const;
 
 /**
@@ -468,6 +478,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       bloomDiffusion: HALL_AIR.diffusion,
       shadowTint: HALL_AIR.shadowTint,
       toe: HALL_AIR.toe,
+      black: HALL_AIR.black,
       grain: POST_LOOK.grain,
     };
   }
@@ -519,6 +530,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
     bloomDiffusion: glow?.bloomDiffusion ?? POST_LOOK.diffusion,
     shadowTint: glow?.shadowTint ?? NO_TINT,
     toe: 0,
+    black: NO_TINT,
     grain: glow?.grain ?? POST_LOOK.grain,
     backdrop,
   };

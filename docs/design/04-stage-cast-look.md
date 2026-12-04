@@ -2410,6 +2410,12 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   deeper, as the toe of a film curve, and the lit parts and the white fur keep their values, so
   nothing clips. Thus the dark upper hall, the back, and the house are a deep rich black brown, and
   the bloom does not lift them. The other venues have a toe of 0 and keep their frames.
+- **Floor of the hall** (`HALL_AIR.black`, `black` of `VenueLook`). At the end of the final pass,
+  after the grain, a soft maximum with a knee of 0.02 lifts each channel of the hall to a deep
+  warm brown of about sRGB 23, 13, 7. Thus no part of the hall is pure black: the dark volume
+  of the room, the house, and the corners of the vignette stay a warm brown. Only the letterbox
+  bars are black. The lit parts keep their values. The other venues have a floor of 0 and keep
+  their frames.
 - **Lens fringe** (`LENS_FRINGE`). The final pass moves the red of the scene a little outward and
   the blue a little inward, with the square of the distance from the middle of the frame, as the
   lateral color of a real film lens. The middle of the frame stays sharp, so the faces do not

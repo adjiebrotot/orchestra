@@ -235,6 +235,11 @@ interface PostFrame {
    * lowers the dark parts of the image toward a deep black and leaves the lit parts as they are.
    */
   readonly toe?: number;
+  /**
+   * The darkest display value of each channel, or no floor by default. The final pass lifts the
+   * dark parts of the image to this color with a soft knee, so that no part of the hall is black.
+   */
+  readonly black?: readonly [number, number, number];
   /** The size of the film grain, or {@link POST_LOOK}.grain by default. */
   readonly grain?: number;
   /**
@@ -767,6 +772,10 @@ export class PostPipeline {
       tint.set(...(frame.shadowTint ?? [0, 0, 0]));
     }
     setUniform(final.uniforms, 'uToe', frame.toe ?? 0);
+    const black = final.uniforms['uBlack']?.value;
+    if (black instanceof Vector3) {
+      black.set(...(frame.black ?? [0, 0, 0]));
+    }
     setUniform(final.uniforms, 'uCinema', view.cinema);
     setUniform(final.uniforms, 'uGrain', frame.grain ?? POST_LOOK.grain);
     setUniform(final.uniforms, 'uSeed', grainSeed(timeSec));
@@ -1320,6 +1329,7 @@ function createFinal(tier: QualityTier): ShaderMaterial {
       uHalation: { value: new Vector3(...look.halation) },
       uShadowTint: { value: new Vector3() },
       uToe: { value: 0 },
+      uBlack: { value: new Vector3() },
       uSceneDepth: { value: null },
       uHazeOn: { value: 0 },
       uHazeInverse: { value: new Matrix4() },

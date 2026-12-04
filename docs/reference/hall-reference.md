@@ -206,7 +206,9 @@ makes from the facts of its sources.
   final pass adds a warm tint to the dark parts of the image (`HALL_AIR`).
 - The image has deep blacks with a filmic toe, so that the dark upper hall and the house are a deep
   rich shade. The final pass of the hall lowers the dark parts and leaves the lit parts and the
-  white fur as they are (`HALL_AIR.toe`).
+  white fur as they are (`HALL_AIR.toe`). The darkest part of the image is a deep warm brown and
+  never pure black: a soft floor lifts it (`HALL_AIR.black`), as in `hall-target.webp`, where even
+  the house is a rich red brown. Only the letterbox bars are black.
 - The air of the hall is clear: the room has no haze, and the bloom keeps only a small diffusion
   (section 3 "The stage light"). Only the beams show in the air.
 - The haze in the beams fades out near the stage floor, so that the stage and the players show

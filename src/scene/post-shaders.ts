@@ -279,6 +279,7 @@ uniform float uBloomStrength;
 uniform vec3 uHalation;
 uniform vec3 uShadowTint;
 uniform float uToe;
+uniform vec3 uBlack;
 uniform sampler2D uSceneDepth;
 uniform float uHazeOn;
 uniform mat4 uHazeInverse;
@@ -452,6 +453,13 @@ void main() {
   // breaks the bands of the dark gradients.
   float grain = hash(gl_FragCoord.xy + uSeed) - 0.5;
   c += grain * uGrain * (0.5 + 2.0 * luma * (1.0 - luma));
+  // The floor of the picture of the hall: a soft maximum with a deep warm brown lifts each channel
+  // that falls below it, so that no part of the picture is black. The knee is 0.02, and the lit
+  // parts keep their values. The letterbox bars have returned before this line.
+  if (uBlack.r + uBlack.g + uBlack.b > 0.0) {
+    vec3 gap = c - uBlack;
+    c = 0.5 * (c + uBlack + sqrt(gap * gap + vec3(0.0004)));
+  }
   gl_FragColor = vec4(c, 1.0);
 }
 `;
