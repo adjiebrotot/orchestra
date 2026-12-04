@@ -1631,7 +1631,8 @@ hall wins over the round hall that `scene.png` shows (design 1).
   and a gilded frieze with dentils. Real geometry gives it depth: a pilaster at each edge of a bay
   with a base, a fluted shaft, and a gilded capital, and a cornice of three steps
   (`addStageWall()`). These parts have a fixed kind (`FIXED_KIND`), so that they never fade and
-  never hide a player.
+  never hide a player. A warm wash of the lamps (`HALL_LIGHT.endWash`) lights this wall, the case of
+  the organ, and its ledge, so that the stage end ranks above the side walls and below the players.
 - **Stage.** The stage fills the room from the left wall to the right wall and from the wall behind
   it to a curved front edge (`hallStage()` of `scene/hall-stage.ts`), as the stage of
   `hall-target.webp`. The edge is an arc of a circle that bulges toward the audience (`StageFront`

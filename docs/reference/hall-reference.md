@@ -152,6 +152,8 @@ makes from the facts of its sources.
 - The boards of the stage are polished. They show a soft reflection of the players, the stands, and
   the light, and each foot and each chair leg has a soft dark contact shadow, as in
   `hall-target.webp` (section 2).
+- The wall behind the stage and the case of the organ take a warm wash of the lamps
+  (`HALL_LIGHT.endWash`), so that the stage end glows behind the players.
 - The light has a rank, as in `hall-target.webp`: the players, then the stage floor, then the organ
   and the stage end wall, then the walls near the stage. The ceiling, the back of the room, and the
   house fall into a deep warm shade, and no surface is gray (section 2).

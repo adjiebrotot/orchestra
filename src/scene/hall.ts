@@ -258,6 +258,11 @@ export const HALL_LIGHT = {
    */
   ceiling: [0.08, 0.6],
   /**
+   * The warm wash of the lamps on the stage end, in linear values: the wall behind the players,
+   * the case of the organ, and its ledge. The stage end ranks above the side walls.
+   */
+  endWash: 0.35,
+  /**
    * The amber color of the light of the stage and of the lamps, and the dim amber color of the
    * room above. The target image of the hall (`docs/reference/hall-target.webp`) shows warm wood,
    * cream, and gold in amber light, with a room above the stage that is darker than the stage.
@@ -554,6 +559,7 @@ function shellMaterial(
       uOrganWash: { value: new Vector3(...light.organWash) },
       uSeatEdge: { value: new Vector3(...light.seatEdge) },
       uCeilingLight: { value: new Vector2(...light.ceiling) },
+      uEndWash: { value: light.endWash },
       uOrgan: {
         value: new Vector2(floorY + ORGAN.base * unit, (ORGAN.halfWidth + 0.2) * unit),
       },

@@ -143,6 +143,7 @@ uniform vec4 uGlow;
 uniform vec3 uOrganWash;
 uniform vec3 uSeatEdge;
 uniform vec2 uCeilingLight;
+uniform float uEndWash;
 uniform float uTop;
 uniform vec3 uRows;
 uniform vec2 uOrgan;
@@ -667,6 +668,11 @@ void main() {
   }
 
   vec3 light = roomLight(p, n) + uPoolColor * lampPools(p.y, dx) * poolScale;
+  if (kind == ${HALL_KIND.stageWall} || kind == ${HALL_KIND.organCase} || kind == ${HALL_KIND.ledge}) {
+    // The warm wash of the lamps on the stage end: the wall behind the players and the case of the
+    // organ glow, so that they rank below the players and above the side walls.
+    light += uWarm * uEndWash;
+  }
   if (kind == ${HALL_KIND.ceiling}) {
     // The faint warm base of the ceiling, and the pool of light of each chandelier on it.
     light += uWarm * uCeilingLight.x;
