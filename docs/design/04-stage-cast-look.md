@@ -1786,7 +1786,8 @@ hall wins over the round hall that `scene.png` shows (design 1).
   so that the chandeliers stand in a row along the long axis, as in Vienna and Berlin
   (`CEILING.chandelier`): a chain, a gilded cap, a bell of crystal with a lighter and a darker facet
   in turn, a bowl of warm light under the bell, a gilded ring with lamps and soft glows around its
-  rim, and a fringe of crystal drops under the ring (`addBell()`). Its pool of light warms the
+  rim, and a fringe of crystal drops under the ring (`addBell()`). The crystal is a warm
+  champagne white, so that no cool or blue light shows in the hall. Its pool of light warms the
   coffers around it. A faint warm base light (`HALL_LIGHT.ceiling`) keeps the coffers readable in
   the dark upper volume, as the ceiling of a lit hall is, and it stays a deep shade. A chandelier
   never fades, because it hangs high. A camera above the room sees through the ceiling, as through

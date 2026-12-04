@@ -111,8 +111,11 @@ function addStrip(
   addFacing(list, corners, color, HALL_KIND.chandelier, [0, -1, 0]);
 }
 
-/** The linear color of the crystal of a chandelier: a cool white, above 1 for the bloom. */
-const CRYSTAL: Rgb = [1.7, 1.8, 2.1];
+/**
+ * The linear color of the crystal of a chandelier: a warm champagne white, above 1 for the bloom.
+ * No part of the hall is cool.
+ */
+const CRYSTAL: Rgb = [2.1, 1.75, 1.2];
 
 /** The linear color of the bowl under a bell: a warm white, for the light of its lamps. */
 const BOWL: Rgb = [2.4, 2, 1.5];

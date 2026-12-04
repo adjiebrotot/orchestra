@@ -155,7 +155,8 @@ makes from the facts of its sources.
 - The coffered ceiling is gilded: each rib has a gold line, and each coffer has a gold rosette, as
   in the photos of Vienna and Prague (section 3). The ceiling shows in the views from the stalls.
 - The chandeliers hang in a row along the long axis of the ceiling, as bells of crystal with a
-  fringe of drops, as in Vienna and Berlin (section 3).
+  fringe of drops, as in Vienna and Berlin (section 3). The crystal is a warm champagne white in
+  the amber light of the room, and never a cool white.
 - The balconies have cream fronts with gilded rosettes and a red panel in each bay, on pillars with
   a cream shaft and a gilded base and capital (section 3).
 - One Corinthian order of pilasters runs around the room on the upper level, over the balconies
