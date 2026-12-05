@@ -2458,7 +2458,10 @@ stay intact.
     (`setSunnyIslandTier()`), so their frame time stays near their old cost. The shadow map holds
     them on each tier. Reason: the crowns looked thin beside the full crowns of the target image.
     The palms of the grove keep thin crowns, so that a fuller crown does not hide more of the
-    stage in a tall window.
+    stage in a tall window. A crown has one dry frond at most (`PALM.dryFronds`). It is in the
+    lowest row, and it hangs down below the green fronds (`PALM.dryHang`) in a dull brown
+    (`frondDry`). Reason: an orange dry frond across the middle of a crown read as a defect of
+    the color.
   - **Surfaces.** Each vertex of a near part holds a kind of surface (`ISLAND_SURFACES`), and
     the shader draws its pattern. The kinds are thatch, woven bamboo, the rings of a trunk, the
     top of planks, rock, old paint, and timber that stands or lies (wood). Rock and timber that

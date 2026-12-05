@@ -27,7 +27,7 @@ export const PLANT_COLORS = {
   frond: [0.014, 0.12, 0.016],
   frondLight: [0.075, 0.26, 0.022],
   frondYoung: [0.16, 0.36, 0.03],
-  frondDry: [0.3, 0.2, 0.055],
+  frondDry: [0.2, 0.155, 0.085],
   coconut: [0.1, 0.12, 0.02],
   coconutRipe: [0.2, 0.12, 0.035],
   leaf: [0.01, 0.11, 0.028],
@@ -357,7 +357,7 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
     [5, 0.5, 0.62, 0.9],
     [4 + Math.floor(random() * 2), 0.05, 0.6, 0.72],
   ];
-  addFronds(list, sheathTop, length, rows, random);
+  addFronds(list, sheathTop, length, rows, random, PALM.dryFronds);
 }
 
 /** One row of the fronds of a palm: the count, the rise, the droop, and the share of light. */
@@ -379,6 +379,10 @@ export const PALM = {
   ] satisfies readonly FrondRow[],
   /** The length of a frond of the detail, as a share of the length of a frond of {@link addPalm}. */
   detailLength: 0.85,
+  /** The most dry fronds of a crown. A dry frond is in the lowest row. */
+  dryFronds: 1,
+  /** The rise that a dry frond loses, in radians. A dry frond also droops by half of it more. */
+  dryHang: 0.5,
 } as const;
 
 /**
@@ -395,18 +399,19 @@ export function addPalmDetail(list: IslandFaces, palm: Palm): void {
   const top = trunkAt(palm, 1);
   const sheathTop: Vec3 = [top[0], top[1] + 0.25, top[2]];
   const length = palm.height * (0.4 + 0.06 * random()) * PALM.detailLength;
-  addFronds(list, sheathTop, length, PALM.detailRows, random);
+  addFronds(list, sheathTop, length, PALM.detailRows, random, 0);
 }
 
 /**
  * Adds rows of fronds of a palm around the top of its sheath. The lowest row holds the old
- * fronds, and some of them are dry.
+ * fronds. A dry frond of the lowest row hangs down below the green fronds.
  *
  * @param list The triangles.
  * @param sheathTop The top of the sheath, where the fronds start.
  * @param length The mean length of a frond, in meters.
  * @param rows The rows, from the top row down.
  * @param random The random source.
+ * @param dryFronds The most dry fronds.
  */
 function addFronds(
   list: IslandFaces,
@@ -414,27 +419,31 @@ function addFronds(
   length: number,
   rows: readonly FrondRow[],
   random: () => number,
+  dryFronds: number,
 ): void {
+  let dryLeft = dryFronds;
   for (const [r, [count, rise, droop, shade]] of rows.entries()) {
     const start = random() * Math.PI * 2;
     for (let f = 0; f < count; f++) {
       list.phase = random();
       const around = start + (f / count) * Math.PI * 2 + (random() - 0.5) * 0.5;
-      const dry = r === rows.length - 1 && random() < 0.3;
+      const roll = r === rows.length - 1 ? random() : 1;
+      const dry = roll < 0.3 && dryLeft > 0;
+      dryLeft -= dry ? 1 : 0;
       const green = mix(PLANT_COLORS.frond, PLANT_COLORS.frondLight, 0.25 + 0.6 * random());
       const tone = dry
         ? PLANT_COLORS.frondDry
         : r === 0
           ? mix(green, PLANT_COLORS.frondYoung, 0.5)
           : green;
-      const reach = length * (0.82 + 0.3 * random()) * (r === 0 ? 0.85 : 1);
+      const reach = length * (0.82 + 0.3 * random()) * (r === 0 ? 0.85 : 1) * (dry ? 0.9 : 1);
       addStrip(list, {
         surface: ISLAND_SURFACES.frond,
         foot: sheathTop,
         around,
-        rise: rise + (random() - 0.5) * 0.3,
+        rise: rise + (random() - 0.5) * 0.3 - (dry ? PALM.dryHang : 0),
         length: reach,
-        droop: droop + (random() - 0.5) * 0.12,
+        droop: droop + (random() - 0.5) * 0.12 + (dry ? PALM.dryHang * 0.5 : 0),
         steps: 6,
         halfWidth: (s) => reach * PALM.frondWidth * Math.min(1, 0.3 + 2.4 * s) * (1 - 0.55 * s * s),
         hang: 0.55,
