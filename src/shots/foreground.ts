@@ -529,6 +529,18 @@ const subjectStarts = new Int32Array(FOREGROUND.bodyGrid[1]);
 /** The last column of the outline of the subject in each row of the grid of the frame, or -1. */
 const subjectEnds = new Int32Array(FOREGROUND.bodyGrid[1]);
 
+/** The first column of the bound of a body ({@link addBounds}) in each row of the grid. */
+const boundStarts = new Int32Array(FOREGROUND.bodyGrid[1]);
+
+/** The last column of the bound of a body in each row of the grid, or -1. */
+const boundEnds = new Int32Array(FOREGROUND.bodyGrid[1]);
+
+/** The first column of the bound of the subject bodies in each row of the grid. */
+const subjectBoundStarts = new Int32Array(FOREGROUND.bodyGrid[1]);
+
+/** The last column of the bound of the subject bodies in each row of the grid, or -1. */
+const subjectBoundEnds = new Int32Array(FOREGROUND.bodyGrid[1]);
+
 /** The frame of a camera for the row spans of a body. */
 interface SpanView {
   /** The camera. */
@@ -673,6 +685,68 @@ function addBox(box: readonly Vec3[], view: SpanView, starts: Int32Array, ends: 
 }
 
 /**
+ * Adds a bound of the row spans of a body ({@link addSpans}) to row spans: the screen rectangle of
+ * the sphere of each part in the frame, and the rectangle of the base. A part beyond a side edge
+ * adds the edge column. The bound holds each cell of the spans, so a body whose bound passes the
+ * tests of {@link foregroundBody} passes them with its points too, and needs no test of its points.
+ *
+ * @param body The body.
+ * @param view The frame.
+ * @param starts The first column of each row, or the column count for an empty row.
+ * @param ends The last column of each row, or -1 for an empty row.
+ * @returns False if a part or a corner of the base is too near to the camera for a bound.
+ */
+function addBounds(body: StageBody, view: SpanView, starts: Int32Array, ends: Int32Array): boolean {
+  const [columns, rows] = FOREGROUND.bodyGrid;
+  const { axes: a, camera, tanH, tanV } = view;
+  for (const { center, radius: r } of body.parts) {
+    if (!sphereInView(view, center, r)) {
+      continue;
+    }
+    const dx = center[0] - camera[0];
+    const dy = center[1] - camera[1];
+    const dz = center[2] - camera[2];
+    const depth = dx * a.fx + dy * a.fy + dz * a.fz;
+    const near = depth - r;
+    if (near <= NEAR_DEPTH) {
+      return false;
+    }
+    const far = depth + r;
+    const across = dx * a.rx + dz * a.rz;
+    const up = dx * a.ux + dy * a.uy + dz * a.uz;
+    // A ratio has its extremes over a box of its two terms at the corners of the box.
+    const y0 = Math.min((up - r) / near, (up - r) / far) / tanV;
+    const y1 = Math.max((up + r) / near, (up + r) / far) / tanV;
+    if (y1 <= -1 || y0 >= 1) {
+      continue;
+    }
+    const x0 = Math.min((across - r) / near, (across - r) / far) / tanH;
+    const x1 = Math.max((across + r) / near, (across + r) / far) / tanH;
+    const first = Math.min(columns - 1, Math.max(0, Math.floor(((x0 + 1) * columns) / 2)));
+    const last = Math.min(columns - 1, Math.max(0, Math.floor(((x1 + 1) * columns) / 2)));
+    const low = Math.max(0, Math.floor(((y0 + 1) * rows) / 2));
+    const high = Math.min(rows - 1, Math.floor(((y1 + 1) * rows) / 2));
+    for (let row = low; row <= high; row++) {
+      starts[row] = Math.min(starts[row] ?? columns, first);
+      ends[row] = Math.max(ends[row] ?? -1, last);
+    }
+  }
+  for (const corner of body.base) {
+    const depth =
+      (corner[0] - camera[0]) * a.fx +
+      (corner[1] - camera[1]) * a.fy +
+      (corner[2] - camera[2]) * a.fz;
+    if (depth <= NEAR_DEPTH) {
+      return false;
+    }
+  }
+  if (body.base.length > 0) {
+    addBox(body.base, view, starts, ends);
+  }
+  return true;
+}
+
+/**
  * Counts the cells of row spans.
  *
  * @param starts The first column of each row.
@@ -690,20 +764,28 @@ function spanCells(starts: Int32Array, ends: Int32Array): number {
 }
 
 /**
- * Counts the cells of the row spans of a body ({@link rowStarts}) inside the outline of the subject
- * ({@link subjectStarts}).
+ * Counts the cells that two sets of row spans share.
  *
+ * @param starts The first column of each row of the first spans.
+ * @param ends The last column of each row of the first spans, or -1 for an empty row.
+ * @param otherStarts The first column of each row of the other spans.
+ * @param otherEnds The last column of each row of the other spans, or -1 for an empty row.
  * @returns The number of cells.
  */
-function subjectOverlap(): number {
+function spanOverlap(
+  starts: Int32Array,
+  ends: Int32Array,
+  otherStarts: Int32Array,
+  otherEnds: Int32Array,
+): number {
   let cells = 0;
-  for (const [row, end] of rowEnds.entries()) {
-    const subjectEnd = subjectEnds[row] ?? -1;
-    if (end < 0 || subjectEnd < 0) {
+  for (const [row, end] of ends.entries()) {
+    const otherEnd = otherEnds[row] ?? -1;
+    if (end < 0 || otherEnd < 0) {
       continue;
     }
-    const first = Math.max(rowStarts[row] ?? 0, subjectStarts[row] ?? 0);
-    const last = Math.min(end, subjectEnd);
+    const first = Math.max(starts[row] ?? 0, otherStarts[row] ?? 0);
+    const last = Math.min(end, otherEnd);
     cells += Math.max(0, last - first + 1);
   }
   return cells;
@@ -748,7 +830,9 @@ export function foregroundBody(
   const focusDepth = (focus[0] - cx) * a.fx + (focus[1] - cy) * a.fy + (focus[2] - cz) * a.fz;
   const [columns, rows] = FOREGROUND.bodyGrid;
   const most = FOREGROUND.bodyShare * columns * rows;
-  // The outline of the subject comes at the first body in front of it.
+  // The bound of the subject comes at the first body in front of it, and its outline at the first
+  // body that needs it. A subject with no bound gets no shortcut.
+  let subjectBound: boolean | null = null;
   let subjectCells = -1;
   for (const body of bodies) {
     if (members.includes(body.owner)) {
@@ -762,6 +846,27 @@ export function foregroundBody(
     ) {
       continue;
     }
+    if (subjectBound === null) {
+      subjectBoundStarts.fill(columns);
+      subjectBoundEnds.fill(-1);
+      subjectBound = true;
+      for (const member of bodies) {
+        if (members.includes(member.owner)) {
+          subjectBound &&= addBounds(member, view, subjectBoundStarts, subjectBoundEnds);
+        }
+      }
+    }
+    // Most bodies in front are small and stand beside the subject: their bound passes.
+    boundStarts.fill(columns);
+    boundEnds.fill(-1);
+    if (
+      subjectBound &&
+      addBounds(body, view, boundStarts, boundEnds) &&
+      spanCells(boundStarts, boundEnds) <= most &&
+      spanOverlap(boundStarts, boundEnds, subjectBoundStarts, subjectBoundEnds) === 0
+    ) {
+      continue;
+    }
     rowStarts.fill(columns);
     rowEnds.fill(-1);
     addSpans(body, view, rowStarts, rowEnds);
@@ -771,6 +876,12 @@ export function foregroundBody(
     }
     if (covered > most) {
       return true;
+    }
+    if (
+      subjectBound &&
+      spanOverlap(rowStarts, rowEnds, subjectBoundStarts, subjectBoundEnds) === 0
+    ) {
+      continue;
     }
     if (subjectCells < 0) {
       subjectStarts.fill(columns);
@@ -782,7 +893,8 @@ export function foregroundBody(
       }
       subjectCells = spanCells(subjectStarts, subjectEnds);
     }
-    if (subjectCells > 0 && subjectOverlap() > FOREGROUND.subjectCover * subjectCells) {
+    const overlap = spanOverlap(rowStarts, rowEnds, subjectStarts, subjectEnds);
+    if (subjectCells > 0 && overlap > FOREGROUND.subjectCover * subjectCells) {
       return true;
     }
   }
