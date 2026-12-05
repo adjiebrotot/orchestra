@@ -1111,7 +1111,7 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
 }
 
 /**
- * Adds a low-poly rock: a ball with bumps, wider than high, half in the ground.
+ * Adds a rock with few faces: a ball with bumps, wider than high, half in the ground.
  *
  * @param list The triangles.
  * @param at The middle of its foot.

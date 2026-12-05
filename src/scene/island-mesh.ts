@@ -649,7 +649,7 @@ export const OCTAHEDRON_FACES: readonly (readonly [number, number, number])[] = 
 ];
 
 /**
- * Adds a low-poly ball: an octahedron with its faces split and its corners moved by a seeded
+ * Adds a ball with few faces: an octahedron with its faces split and its corners moved by a seeded
  * noise, as a rock or a coconut.
  *
  * @param list The triangles.
