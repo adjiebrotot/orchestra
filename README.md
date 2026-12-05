@@ -53,9 +53,6 @@ Live site: <https://www.pawchestra.com/>
    ```bash
    pnpm dev
    ```
-   `pnpm dev` also starts the local server of the server features, with an embedded database and
-   a dev sign-in. It needs no `.env` file. `pnpm dev:static` starts only the player, as on the
-   live site.
 
 3. Open the address that the command prints. The default is `http://localhost:5173`.
 
