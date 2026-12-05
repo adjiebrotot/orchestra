@@ -198,6 +198,30 @@ export function fitKeyToRoom(
   out.distance = inside;
 }
 
+/**
+ * Gives how far a ray from a point inside a room goes before it leaves the room (design 5.6). The
+ * room is convex, so the ray leaves it at the nearest wall that it goes toward. For a point inside
+ * the room, the result changes continuously with the direction.
+ *
+ * @param room The room.
+ * @param origin The start of the ray, inside the room.
+ * @param direction The direction of the ray, with the length 1.
+ * @param slack The distance by which each wall moves out of the room, in meters: 0 or more.
+ * @returns The distance along the ray, in meters, or `Infinity` when no wall stops the ray.
+ */
+export function roomReach(room: ShotRoom, origin: Vec3, direction: Vec3, slack = 0): number {
+  const [dx, dy, dz] = direction;
+  let reach = Infinity;
+  for (const [nx, ny, nz, d] of room.planes) {
+    const along = nx * dx + ny * dy + nz * dz;
+    if (along > 0) {
+      const wall = d + slack - (nx * origin[0] + ny * origin[1] + nz * origin[2]);
+      reach = Math.min(reach, wall / along);
+    }
+  }
+  return reach;
+}
+
 /** A camera that looks at a target, such as the default view of design 4.5. */
 export interface RoomView {
   /** The point that the camera looks at. */
@@ -233,15 +257,8 @@ export function fitViewToRoom(room: ShotRoom, view: RoomView, slack = 0): RoomVi
   const dy = position[1] - target[1];
   const dz = position[2] - target[2];
   const distance = Math.hypot(dx, dy, dz);
-  // The room is convex, so the line of sight leaves it at the nearest wall that it goes toward.
-  let reach = distance;
-  for (const [nx, ny, nz, d] of room.planes) {
-    const along = (nx * dx + ny * dy + nz * dz) / distance;
-    if (along > 0) {
-      const wall = d + slack - (nx * target[0] + ny * target[1] + nz * target[2]);
-      reach = Math.min(reach, wall / along);
-    }
-  }
+  const direction: Vec3 = [dx / distance, dy / distance, dz / distance];
+  const reach = Math.min(distance, roomReach(room, target, direction, slack));
   const share = reach / distance;
   return {
     target,
