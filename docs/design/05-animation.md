@@ -2163,8 +2163,8 @@ stays at the edge.
 nearer than `ANIMAL_FLOOR` at a sample of the move (`NEAR_SAMPLES`). The rule holds for each
 animal in the frame: the subject, a neighbor, and a blurred head or body of a dirty frame. A
 blend keeps the floor at the same samples of its own path, because its camera moves between the
-moves of two shots. A blend that cannot keep it becomes a hard cut. The
-low-poly animals show their facets and the seams of their meshes from near. At the floor, the
+moves of two shots. A blend that cannot keep it becomes a hard cut. A close
+shot of one animal shows too little of the orchestra and looks cramped. At the floor, the
 head of a seated player fills less than half of the height of a solo frame, so no close shot
 becomes a close-up of a face. The body is the mesh of the animal in the bind pose, with no
 instrument.
