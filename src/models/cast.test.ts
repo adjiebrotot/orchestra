@@ -3,7 +3,10 @@ import { describe, expect, it } from 'vitest';
 import { chord, note, programChange, track } from '../midi/smf.ts';
 import { scoreOf } from '../score/test-score.ts';
 import { patchedDemos } from '../../tools/patch-demos.ts';
-import { CHAMBER_PLAYERS, castScore, chamberFormOf, speciesOf } from './cast.ts';
+import { CHAMBER_PLAYERS } from '../seating/form.ts';
+import { seatingFormOf } from '../seating/index.ts';
+import { castScore, speciesOf } from './cast.ts';
+import { orchestraOf } from './orchestra.ts';
 import { INSTRUMENT_SUPPORTS } from './player.ts';
 import type { PlayerCast } from './cast.ts';
 
@@ -99,7 +102,7 @@ describe('castScore', () => {
   });
 });
 
-describe('chamberFormOf (design 4.2)', () => {
+describe('seatingFormOf (design 4.2)', () => {
   /** Makes a score of one seat for each program, with one note each. */
   const scoreOfPrograms = (...programs: readonly number[]) =>
     scoreOf({
@@ -110,13 +113,15 @@ describe('chamberFormOf (design 4.2)', () => {
 
   it('finds a player alone, a pianist with a partner, and an arc of up to 5 players', () => {
     expect(CHAMBER_PLAYERS).toBe(5);
-    expect(chamberFormOf(scoreOfPrograms(0).seats)).toBe('solo');
-    expect(chamberFormOf(scoreOfPrograms(40, 0).seats)).toBe('recital');
-    expect(chamberFormOf(scoreOfPrograms(40, 42).seats)).toBe('arc');
-    expect(chamberFormOf(scoreOfPrograms(40, 42, 0).seats)).toBe('arc');
-    expect(chamberFormOf(scoreOfPrograms(73, 68, 71, 70, 60).seats)).toBe('arc');
-    expect(chamberFormOf(scoreOfPrograms(73, 68, 71, 70, 60, 72).seats)).toBeNull();
-    expect(chamberFormOf([])).toBeNull();
+    const formOf = (...programs: readonly number[]) =>
+      seatingFormOf(orchestraOf(scoreOfPrograms(...programs)));
+    expect(formOf(0)).toBe('solo');
+    expect(formOf(40, 0)).toBe('recital');
+    expect(formOf(40, 42)).toBe('chamber');
+    expect(formOf(40, 42, 0)).toBe('chamber');
+    expect(formOf(73, 68, 71, 70, 60)).toBe('chamber');
+    expect(formOf(73, 68, 71, 70, 60, 72)).toBe('orchestra');
+    expect(seatingFormOf({ parts: [] })).toBe('orchestra');
   });
 
   it('lets a player alone and the partner of a pianist stand, and seats an arc', () => {

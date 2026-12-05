@@ -99,11 +99,11 @@ in a line at the back, as the Vienna Philharmonic seats them. The diagram shows 
 - **Chamber group.** A score with at most 5 players has no conductor and no podium, because a
   conductor for one pianist looks wrong. The players sit in a small arc at the stage center and
   face each other a little, as a real chamber group does. A score with no players keeps the
-  conductor, so that the stage is not empty. `chamberFormOf()` of `models/cast.ts` gives one of
+  conductor, so that the stage is not empty. `seatingFormOf()` of `seating/form.ts` gives one of
   three forms:
 
   ```text
-     solo              recital                     arc (a string quartet)
+     solo              recital                  chamber (a string quartet)
                     ┌───────────────┐
                     │ (P)    piano   )                  (V2)  (Va)
       (X)           └──────────────(  )            (V1)            (Vc)
@@ -115,7 +115,7 @@ in a line at the back, as the Vienna Philharmonic seats them. The diagram shows 
 
   - **Solo.** One player at the stage center faces the audience, with no music stand.
   - **Recital.** A pianist and a partner in the crook of the piano, as in a recital.
-  - **Arc.** Two to five players in one arc, in the order of the rows, so a string quartet sits
+  - **Chamber.** Two to five players in one arc, in the order of the rows, so a string quartet sits
     in the classic half circle. The players of an arc sit.
   - No player leaves the group as a soloist. A player alone and the partner of a pianist stand
     when their instrument stands as a soloist (4.5, supports).

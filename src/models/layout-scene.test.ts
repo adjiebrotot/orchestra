@@ -6,7 +6,9 @@ import { scoreOf } from '../score/test-score.ts';
 import { vocalSoloistsFile } from '../score/test-vocal-soloists.ts';
 import type { Score, SectionSize } from '../score/types.ts';
 import { patchedDemos } from '../../tools/patch-demos.ts';
-import { CONDUCTOR, castScore, chamberFormOf } from './cast.ts';
+import { seatingFormOf } from '../seating/index.ts';
+import { CONDUCTOR, castScore } from './cast.ts';
+import { orchestraOf } from './orchestra.ts';
 import { obstacleOf, obstaclesTouch } from './footprint.ts';
 import type { PlacedBox } from './footprint.ts';
 import { SEATED_ARC } from './layout.ts';
@@ -304,7 +306,7 @@ describe('layoutScene', () => {
 
   it('puts the conductor on the podium top, facing the orchestra (design 4.5)', () => {
     for (const { name, score, layout } of LAYOUTS) {
-      if (chamberFormOf(score.seats)) {
+      if (seatingFormOf(orchestraOf(score)) !== 'orchestra') {
         expect(layout.conductor, name).toBeNull();
         continue;
       }
@@ -824,11 +826,11 @@ describe('the layout of a chamber group (design 4.2, 4.5)', () => {
       const forms = new Map([
         ['piano solo', 'solo'],
         ['violin and piano', 'recital'],
-        ['string quartet', 'arc'],
-        ['wind quintet', 'arc'],
-        ['string sextet', null],
+        ['string quartet', 'chamber'],
+        ['wind quintet', 'chamber'],
+        ['string sextet', 'orchestra'],
       ]);
-      expect(chamberFormOf(scoreOf(file).seats), name).toBe(forms.get(name));
+      expect(seatingFormOf(orchestraOf(scoreOf(file))), name).toBe(forms.get(name));
     }
   });
 

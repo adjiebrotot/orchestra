@@ -1,4 +1,6 @@
-import { chamberFormOf, speciesOf } from '../models/cast.ts';
+import { speciesOf } from '../models/cast.ts';
+import { orchestraOf } from '../models/orchestra.ts';
+import { seatingFormOf } from '../seating/index.ts';
 import { SPECIES } from '../models/species.ts';
 import type { SpeciesId } from '../models/species.ts';
 import type { Seat, SectionId } from '../score/types.ts';
@@ -362,7 +364,8 @@ export function seatRows(
   counts: readonly number[],
   soloist: number | null,
 ): SeatRowText[] {
-  const names = seatNames(seats, counts, chamberFormOf(seats) ? null : soloist);
+  const form = seatingFormOf(orchestraOf({ seats, soloist, vocalSoloists: null }));
+  const names = seatNames(seats, counts, form === 'orchestra' ? soloist : null);
   return seats.map((seat, i) => {
     const species =
       seat.section === 'sound-only' ? null : speciesOf(seat.section, seat.indexInSection);

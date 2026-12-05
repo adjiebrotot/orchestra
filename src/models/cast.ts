@@ -1,10 +1,12 @@
 import { PERCUSSION_PARTS, RHYTHM_CHANNEL, drumPart } from '../score/drum-map.ts';
 import type { PercussionPart } from '../score/drum-map.ts';
 import type { Score, Seat, SectionId } from '../score/types.ts';
+import { seatingFormOf } from '../seating/index.ts';
 import type { SpeciesId } from './species.ts';
 import { kettleCount } from './instruments/percussion.ts';
 import type { KettleCount } from './instruments/percussion.ts';
 import type { InstrumentId } from './instruments/types.ts';
+import { orchestraOf } from './orchestra.ts';
 import { supportOf } from './player.ts';
 import type { Support } from './props.ts';
 
@@ -80,46 +82,6 @@ export const CONDUCTOR = { species: 'bear', instrument: 'baton' } as const satis
   readonly instrument: InstrumentId;
 };
 
-/**
- * The largest number of players of a chamber group (design 4.2). A score with at most 5 players
- * (a solo, a duo, a trio, a quartet, or a quintet) has no conductor and no podium.
- */
-export const CHAMBER_PLAYERS = 5;
-
-/**
- * The form of a chamber group (design 4.2, 4.5):
- *
- * - `solo`: one player, at the stage center.
- * - `recital`: a pianist and one other player, who stands or sits in the crook of the piano.
- * - `arc`: two to five players in a small arc, who face each other a little.
- */
-export type ChamberForm = 'solo' | 'recital' | 'arc';
-
-/**
- * Finds the form of the chamber group of a score (design 4.2). A score with no players keeps the
- * conductor, so that the stage is not empty.
- *
- * @param seats The seats of the score, with their player counts.
- * @returns The form, or `null` for an orchestra, which has more than 5 players or none.
- */
-export function chamberFormOf(seats: readonly Seat[]): ChamberForm | null {
-  let players = 0;
-  let keyboards = 0;
-  for (const seat of seats) {
-    if (seat.section !== 'sound-only') {
-      players += seat.playerCount;
-      keyboards += seat.section === 'piano' ? seat.playerCount : 0;
-    }
-  }
-  if (players === 0 || players > CHAMBER_PLAYERS) {
-    return null;
-  }
-  if (players === 1) {
-    return 'solo';
-  }
-  return players === 2 && keyboards === 1 ? 'recital' : 'arc';
-}
-
 /** The kettles of a timpani seat with no notes. */
 const DEFAULT_KETTLES: KettleCount = 4;
 
@@ -189,7 +151,7 @@ function collectNotes(score: Score): SeatNotes[] {
  */
 export function castScore(score: Score): PlayerCast[] {
   const facts = collectNotes(score);
-  const form = chamberFormOf(score.seats);
+  const form = seatingFormOf(orchestraOf(score));
   const cast: PlayerCast[] = [];
   score.seats.forEach((seat, seatIndex) => {
     if (seat.section === 'sound-only') {
@@ -213,7 +175,10 @@ export function castScore(score: Score): PlayerCast[] {
         species: speciesOf(section, seat.indexInSection),
         instrument,
         kettles,
-        support: supportOf(instrument, form ? form !== 'arc' : seatIndex === score.soloist),
+        support: supportOf(
+          instrument,
+          form === 'orchestra' ? seatIndex === score.soloist : form !== 'chamber',
+        ),
       });
     }
   });

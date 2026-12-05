@@ -25,10 +25,10 @@ export function isContinuo(seat: Seat): boolean {
  * the seat of the vocal soloists get the role `soloist`. A harpsichord of the continuo that is not
  * the soloist gets the role `continuo`.
  *
- * @param score The score.
+ * @param score The score, or its seats and its soloists.
  * @returns The orchestra. Its parts are in the order of `castScore()`.
  */
-export function orchestraOf(score: Score): Orchestra {
+export function orchestraOf(score: Pick<Score, 'seats' | 'soloist' | 'vocalSoloists'>): Orchestra {
   const parts: Part[] = [];
   score.seats.forEach((seat, seatIndex) => {
     if (seat.section === 'sound-only') {
