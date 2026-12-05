@@ -242,17 +242,20 @@ export function attachSightMesh(
  * Calculates the box around some triangles of a corner list, with no copy of the corners.
  *
  * @param p The corner list, 9 numbers for each triangle.
- * @param ids The indices of the triangles. There is at least one.
+ * @param ids The indices of the triangles.
+ * @param lo The first slot of the triangles in `ids`.
+ * @param hi The slot after the last triangle. There is at least one triangle.
  * @returns The box.
  */
-function trianglesBounds(p: Float32Array, ids: readonly number[]): Bounds {
+function trianglesBounds(p: Float32Array, ids: Uint32Array, lo: number, hi: number): Bounds {
   let minX = Infinity;
   let minY = Infinity;
   let minZ = Infinity;
   let maxX = -Infinity;
   let maxY = -Infinity;
   let maxZ = -Infinity;
-  for (const t of ids) {
+  for (let slot = lo; slot < hi; slot++) {
+    const t = ids[slot] ?? 0;
     for (let i = t * 9; i < t * 9 + 9; i += 3) {
       const x = p[i] ?? 0;
       const y = p[i + 1] ?? 0;
@@ -269,8 +272,64 @@ function trianglesBounds(p: Float32Array, ids: readonly number[]): Bounds {
 }
 
 /**
+ * Moves the triangles of a range of slots so that the slot `k` holds the triangle with the k-th
+ * smallest middle on an axis, each slot before it a triangle with a middle that is not larger,
+ * and each slot after it a triangle with a middle that is not smaller (the selection of Hoare, in
+ * the form of Wirth). It takes about two passes of the range, with no sort.
+ *
+ * @param ids The indices of the triangles.
+ * @param middles Three times the middle of each triangle: 3 numbers for each triangle.
+ * @param axis The axis: 0, 1, or 2.
+ * @param lo The first slot of the range.
+ * @param hi The slot after the range.
+ * @param k The slot of the selected triangle, from `lo` to `hi - 1`.
+ */
+function selectMiddle(
+  ids: Uint32Array,
+  middles: Float64Array,
+  axis: number,
+  lo: number,
+  hi: number,
+  k: number,
+): void {
+  const middleAt = (slot: number): number => middles[(ids[slot] ?? 0) * 3 + axis] ?? 0;
+  let left = lo;
+  let right = hi - 1;
+  while (left < right) {
+    const pivot = middleAt(k);
+    let i = left;
+    let j = right;
+    while (i <= j) {
+      while (middleAt(i) < pivot) {
+        i++;
+      }
+      while (pivot < middleAt(j)) {
+        j--;
+      }
+      if (i <= j) {
+        const swap = ids[i] ?? 0;
+        ids[i] = ids[j] ?? 0;
+        ids[j] = swap;
+        i++;
+        j--;
+      }
+    }
+    if (j < k) {
+      left = i;
+    }
+    if (k < i) {
+      right = j;
+    }
+  }
+}
+
+/**
  * Gives the sight mesh of a model: its triangles in a box tree. Each node splits its triangles
- * at the middle of its longest side, down to {@link SIGHT_LEAF} triangles.
+ * into two halves at the median of their middles on the longest side of its box, down to
+ * {@link SIGHT_LEAF} triangles. A selection puts the median in its slot with no sort
+ * ({@link selectMiddle}), so the build takes a few passes of the triangles for each level of the
+ * tree. A sight line tests each triangle under each box that it crosses, so the order of the
+ * triangles between the two halves does not change a result.
  *
  * @param model The model.
  * @returns The mesh.
@@ -281,28 +340,39 @@ function sightMeshOf(model: PlayerModel): SightMesh {
     return known;
   }
   const p = model.mesh.positions;
-  const middle = (t: number, a: number): number =>
-    (p[t * 9 + a] ?? 0) + (p[t * 9 + 3 + a] ?? 0) + (p[t * 9 + 6 + a] ?? 0);
-  const build = (ids: readonly number[]): SightNode => {
-    const box = trianglesBounds(p, ids);
-    if (ids.length <= SIGHT_LEAF) {
-      const corners = new Float32Array(ids.length * 9);
-      ids.forEach((t, k) => {
-        corners.set(p.subarray(t * 9, t * 9 + 9), k * 9);
-      });
+  const count = p.length / 9;
+  const middles = new Float64Array(count * 3);
+  for (let t = 0; t < count; t++) {
+    for (let a = 0; a < 3; a++) {
+      middles[t * 3 + a] = (p[t * 9 + a] ?? 0) + (p[t * 9 + 3 + a] ?? 0) + (p[t * 9 + 6 + a] ?? 0);
+    }
+  }
+  const ids = new Uint32Array(count);
+  for (let t = 0; t < count; t++) {
+    ids[t] = t;
+  }
+
+  const build = (lo: number, hi: number): SightNode => {
+    const box = trianglesBounds(p, ids, lo, hi);
+    if (hi - lo <= SIGHT_LEAF) {
+      const corners = new Float32Array((hi - lo) * 9);
+      for (let slot = lo; slot < hi; slot++) {
+        const t = ids[slot] ?? 0;
+        corners.set(p.subarray(t * 9, t * 9 + 9), (slot - lo) * 9);
+      }
       return { ...box, kids: null, corners };
     }
     const size = [0, 1, 2].map((a) => (box.max[a] ?? 0) - (box.min[a] ?? 0));
     const axis = size.indexOf(Math.max(...size));
-    const sorted = ids.toSorted((a, b) => middle(a, axis) - middle(b, axis));
-    const half = Math.floor(sorted.length / 2);
+    const half = lo + Math.floor((hi - lo) / 2);
+    selectMiddle(ids, middles, axis, lo, hi, half);
     return {
       ...box,
-      kids: [build(sorted.slice(0, half)), build(sorted.slice(half))],
+      kids: [build(lo, half), build(half, hi)],
       corners: new Float32Array(0),
     };
   };
-  const root = build(Array.from({ length: p.length / 9 }, (_, t) => t));
+  const root = build(0, count);
   const reach = Math.max(
     ...[root.min[0], root.max[0]].flatMap((x) =>
       [root.min[2], root.max[2]].map((z) => Math.hypot(x, z)),
