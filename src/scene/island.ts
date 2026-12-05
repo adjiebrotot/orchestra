@@ -190,6 +190,13 @@ function palmAnchor(palm: Palm): Anchor {
 }
 
 /**
+ * The draws of the grove (`placePalms()`) that make no palm: two palms in front of the right half
+ * of the stage, beside the boardwalk. Their trunks and crowns crossed the default view of the
+ * stage behind the conductor in a tall window.
+ */
+const CLEAR_GROVE: ReadonlySet<number> = new Set([10, 14]);
+
+/**
  * Places the palms: rows along the beach at the two sides of the stage that lean out over the
  * sand, two at the back that lean over the water, a few on the rocky point, and a grove inland.
  *
@@ -250,13 +257,17 @@ function placePalms(plan: IslandPlan): Palm[] {
       continue;
     }
     const out = Math.sign(x) || 1;
-    add(
-      x,
-      z,
-      [out * (0.4 + random()), random() - 0.3],
-      0.15 + 0.25 * random(),
-      1.0 + 0.35 * random(),
-    );
+    const lean: [number, number] = [out * (0.4 + random()), random() - 0.3];
+    const bend = 0.15 + 0.25 * random();
+    const scale = 1.0 + 0.35 * random();
+    if (CLEAR_GROVE.has(k)) {
+      // Take the two random values of `add()`, so that the next palms keep their heights and
+      // their seeds.
+      random();
+      random();
+      continue;
+    }
+    add(x, z, lean, bend, scale);
   }
   // Two palms beside the boardwalk, near the default camera. The cutaway takes them out of the
   // default view, and the shadows of their fronds stay on the sand and on the planks in front of

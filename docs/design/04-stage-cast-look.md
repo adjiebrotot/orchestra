@@ -2273,7 +2273,10 @@ stay intact.
   stage. A pier with rope rails and lanterns leads to huts on stilts in the lagoon at the back
   right. A white house with a red roof and a lighthouse stand on a
   rocky point at the end of a spit of sand at the back left. Two steps and a boardwalk lead from
-  the front of the stage through a grove of palms, ferns, bushes with flowers, and banana plants. A parasol
+  the front of the stage through a grove of palms, ferns, bushes with flowers, and banana plants.
+  No palm of the grove stands in front of the right half of the stage beside the boardwalk
+  (`CLEAR_GROVE`). Reason: two palms there crossed the default view behind the conductor in a tall
+  window. A parasol
   with a lounger, a canoe, surfboards, driftwood, and coconuts lie on the sand. The sun shines
   through the thin cloth of the parasol, so its underside glows in a warm tone of its color
   (`addParasol()`). Sailboats and a
