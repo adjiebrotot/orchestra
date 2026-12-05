@@ -1,3 +1,4 @@
+import { ROW_GEOMETRY } from '../seating/index.ts';
 import type { PlayerCast } from './cast.ts';
 import type { Vec3 } from './tuples.ts';
 
@@ -66,13 +67,13 @@ export interface SceneLayout {
 }
 
 /**
- * The least arc length of one seated player (design 4.5, seat geometry). A wider footprint gets
- * more arc.
+ * The least arc length of one seated player (design 4.5, seat geometry), from the seating plan. A
+ * wider footprint gets more arc.
  */
-export const SEATED_ARC = 0.95;
+export const SEATED_ARC = ROW_GEOMETRY.seatArc;
 
-/** The radius of desk row 0 (design 4.5, seat geometry). */
-export const FIRST_ROW_RADIUS = 2.4;
+/** The radius of desk row 0 (design 4.5, seat geometry), from the seating plan. */
+export const FIRST_ROW_RADIUS = ROW_GEOMETRY.firstRowRadius;
 
 /**
  * The distance from the row of a string player to its music stand, in meters. With the row step of

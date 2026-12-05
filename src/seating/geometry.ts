@@ -19,8 +19,11 @@ export const ROW_GEOMETRY = {
 } as const;
 
 /**
- * The place of the soloist at the front left of the podium, relative to the podium center, and
- * its facing: 40° from the audience toward the podium (design 4.2).
+ * The place of a soloist that does not play the piano, from the podium center: 1.75 m to the left
+ * and 0.35 m to the front, as in a concerto (design 4.2). The default view and the wide views then
+ * see the heads, the arms, and the violins of the first desk beside the soloist. The facing is the
+ * audience, turned 40° to the conductor. Thus the default view sees the face of the soloist, and
+ * the soloist sees the conductor at the side.
  */
 export const SOLOIST = {
   place: [-1.75, 0.35],

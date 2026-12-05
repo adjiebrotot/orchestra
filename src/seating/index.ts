@@ -5,6 +5,7 @@
  * object.
  */
 export { seatingFormOf } from './form.ts';
+export { ROW_GEOMETRY, SOLOIST } from './geometry.ts';
 export { planSeating } from './plan.ts';
 export type {
   Instrument,

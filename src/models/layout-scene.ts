@@ -1,7 +1,7 @@
 import { runAll } from '../score/steps.ts';
 import type { Steps } from '../score/steps.ts';
 import type { Score } from '../score/types.ts';
-import { planSeating } from '../seating/index.ts';
+import { planSeating, ROW_GEOMETRY, SOLOIST } from '../seating/index.ts';
 import type { SeatArea, SeatingForm } from '../seating/index.ts';
 import { castScore, CONDUCTOR } from './cast.ts';
 import type { PlayerCast, PlayingSection } from './cast.ts';
@@ -50,10 +50,10 @@ const SINGER_ARC = 0.6;
 const VOCAL_SOLOIST_ARC = 1.2;
 
 /** The smallest radius step from one row to the next (design 4.5, seat geometry). */
-export const ROW_STEP = 1.2;
+export const ROW_STEP = ROW_GEOMETRY.rowStep;
 
 /** The largest angle of one side of a row: half of 160° (design 4.5, seat geometry). */
-const HALF_SPAN = (80 * Math.PI) / 180;
+const HALF_SPAN = ROW_GEOMETRY.halfSpan;
 
 /**
  * The smallest free space between the footprints of two items of the scene, in meters: two
@@ -109,19 +109,13 @@ const PIANIST_FACING = -Math.PI / 2;
 const KEYBOARD_TURN = Math.PI / 2;
 
 /**
- * The place of a soloist that does not play the piano, from the podium center: 1.75 m to the
- * left and 0.35 m to the front (design 4.5, seat geometry). It is the front left of the
- * conductor, as in a concerto. The default view and the wide views then see the heads, the arms,
- * and the violins of the first desk beside the soloist.
+ * The place of a soloist that does not play the piano, from the podium center (design 4.5, seat
+ * geometry): `SOLOIST.place` of the seating plan.
  */
-export const SOLOIST_PLACE = [-1.75, 0.35] as const;
+export const SOLOIST_PLACE = SOLOIST.place;
 
-/**
- * The facing of a soloist that does not play the piano: the audience, turned 40° to the
- * conductor (design 4.5, seat geometry). Thus the default view sees the face of the soloist, and
- * the soloist sees the conductor at the side.
- */
-export const SOLOIST_FACING = Math.PI + (40 * Math.PI) / 180;
+/** The facing of a soloist that does not play the piano: `SOLOIST.facing` of the seating plan. */
+export const SOLOIST_FACING = SOLOIST.facing;
 
 /**
  * The values of the layout of a chamber group (design 4.2, 4.5). A score with at most 5 players
@@ -138,7 +132,7 @@ export const CHAMBER = {
    * The largest angle of a player from the middle of the arc: 60°. A larger arc moves back. Thus
    * the players at the ends of a quintet still show three quarters of their faces to the front.
    */
-  halfSpan: (60 * Math.PI) / 180,
+  halfSpan: ROW_GEOMETRY.chamberHalfSpan,
   /**
    * The partner of a pianist in a recital stands this far from the middle of the case toward its
    * tail, in front of the curved side of the case: the crook of the piano.
