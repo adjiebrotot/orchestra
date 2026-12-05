@@ -8,7 +8,7 @@ import { SHOT_BEAM_OPACITY } from './beam-opacity.ts';
 import { keyDistance, writeKeyPosition } from './camera-keys.ts';
 import { CAMERA_DRIFT, turnTarget, writeDrift } from './drift.ts';
 import { writeLookPoint } from './grammar.ts';
-import { fitKeyToRoom } from './room.ts';
+import { fitKeyToRoom, roomExcess } from './room.ts';
 import type { RoomKey, ShotRoom } from './room.ts';
 import { writeShadowFit } from './shadow-fit.ts';
 import { SHOT_LIGHT, SHOT_SPOT } from './shot-light.ts';
@@ -58,7 +58,9 @@ export const FOCUS_PULL = {
  * first camera can stand higher and farther than the default view of the first screen. It then
  * cranes down and pushes in to the low wide view over the opening, a reveal of the whole
  * orchestra, as the first shot of a concert film. The end key of the opening does not change, so
- * the shots after it do not change. With reduced motion, the opening holds the default view.
+ * the shots after it do not change. With reduced motion, the opening holds the default view. In a
+ * venue with walls, the rise and the pull-back shrink to the largest share at which the first
+ * camera stands inside the room.
  */
 export const ESTABLISH_MOVE = {
   /** The rise of the first camera above the elevation of the default view, in degrees. */
@@ -66,6 +68,9 @@ export const ESTABLISH_MOVE = {
   /** The distance of the first camera, as a factor of the distance of the default view. */
   pullBack: 1.2,
 } as const;
+
+/** The number of halvings that find the share of {@link ESTABLISH_MOVE} inside the room. */
+const ESTABLISH_ITERATIONS = 20;
 
 /** The key of the frame, which `cameraAt()` writes before it reads it. */
 interface ScratchKey {
@@ -79,6 +84,11 @@ const scratchKey: ScratchKey = { azimuth: 0, elevation: 0, zoom: 1, fov: FIELD_O
 
 /** The first key of the establishing move, which `cameraAt()` writes before it reads it. */
 const establishKey: ScratchKey = { azimuth: 0, elevation: 0, zoom: 1, fov: FIELD_OF_VIEW };
+
+/** The first camera of the establishing move, which `establishFrom()` writes before it reads it. */
+const establishPoint: [number, number, number] = [0, 0, 0];
+
+const establishLook: [number, number, number] = [0, 0, 0];
 
 const blendStart: [number, number, number] = [0, 0, 0];
 
@@ -143,19 +153,68 @@ function writeShotCamera(
 }
 
 /**
- * Writes the first key of the establishing move ({@link ESTABLISH_MOVE}): the `from` key of the
- * opening shot, higher and farther.
+ * Writes the first key of the establishing move at a share of its rise and its pull-back
+ * ({@link ESTABLISH_MOVE}).
  *
  * @param from The `from` key of the opening shot: the default view.
- * @returns The key.
+ * @param share The share of the move: 0 gives the default view, and 1 the full move.
  */
-function establishFrom(from: ShotKey): ShotKey {
+function writeEstablishKey(from: ShotKey, share: number): void {
   const key = establishKey;
   key.azimuth = from.azimuth;
-  key.elevation = from.elevation + ESTABLISH_MOVE.riseDeg * MathUtils.DEG2RAD;
-  key.zoom = from.zoom * ESTABLISH_MOVE.pullBack;
+  key.elevation = from.elevation + share * ESTABLISH_MOVE.riseDeg * MathUtils.DEG2RAD;
+  key.zoom = from.zoom * (1 + share * (ESTABLISH_MOVE.pullBack - 1));
   key.fov = from.fov;
-  return key;
+}
+
+/**
+ * Tells if the first camera of the establishing move, at the key that {@link writeEstablishKey}
+ * wrote, stands inside a room.
+ *
+ * @param plan The plan.
+ * @param shot The opening shot.
+ * @param aspect The aspect of the view.
+ * @param room The room.
+ * @returns True inside the room.
+ */
+function establishInside(plan: ShotPlan, shot: Shot, aspect: number, room: ShotRoom): boolean {
+  writeShotCamera(plan, shot, 0, aspect, establishPoint, establishLook, establishKey);
+  return roomExcess(room, establishPoint) <= 0;
+}
+
+/**
+ * Writes the first key of the establishing move ({@link ESTABLISH_MOVE}): the `from` key of the
+ * opening shot, higher and farther. In a venue with walls, the rise and the pull-back take the
+ * largest share at which the first camera stands inside the room, such as under the chandeliers
+ * of the hall. The move then goes from one key inside the room to the other with its smoothstep,
+ * so the fit of the room does not bend it or turn it back. The default view stands inside the
+ * room, so a share of 0 fits.
+ *
+ * @param plan The plan.
+ * @param shot The opening shot. Its `from` key is the default view.
+ * @param aspect The aspect of the view.
+ * @param room The free space of the venue, or `null` for a venue with no walls.
+ * @returns The key.
+ */
+function establishFrom(plan: ShotPlan, shot: Shot, aspect: number, room: ShotRoom | null): ShotKey {
+  writeEstablishKey(shot.from, 1);
+  if (!room || establishInside(plan, shot, aspect, room)) {
+    return establishKey;
+  }
+
+  let inside = 0;
+  let outside = 1;
+  for (let k = 0; k < ESTABLISH_ITERATIONS; k++) {
+    const middle = (inside + outside) / 2;
+    writeEstablishKey(shot.from, middle);
+    if (establishInside(plan, shot, aspect, room)) {
+      inside = middle;
+    } else {
+      outside = middle;
+    }
+  }
+  writeEstablishKey(shot.from, inside);
+  return establishKey;
 }
 
 /**
@@ -312,7 +371,8 @@ export function cameraAt(
   const span = current.moveEndSec - moveStart;
   const u = still || span <= 0 ? 0 : smoothstep((time - moveStart) / span);
   // The opening shot is the first shot, from `-Infinity` (design 5.6).
-  const from = i === 0 && !still ? establishFrom(current.from) : current.from;
+  const from =
+    i === 0 && !still ? establishFrom(plan, current, aspect, view.room ?? null) : current.from;
   out.fov = writeShotCamera(plan, current, u, aspect, out.position, out.target, from, view.room);
   out.beam = SHOT_BEAM_OPACITY[current.kind];
   out.light = SHOT_LIGHT[current.kind];

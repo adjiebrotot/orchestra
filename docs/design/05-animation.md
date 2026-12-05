@@ -2147,6 +2147,12 @@ and a camera that moves never jumps. The room holds for the opening, for the ble
 view with reduced motion. The wide shots at a large azimuth turn most, because their cameras stand
 beyond the side walls. `pnpm room-probe` counts the cameras outside the room.
 
+The opening starts inside the room. Its rise and its pull-back (`ESTABLISH_MOVE`) take the largest
+share at which the first camera stands inside. A share of 0 gives the default view, which stands
+inside. Thus the crane goes from one key inside the room to the other with its smoothstep. A first
+camera above the room would slide along the ceiling plane, and then turn back to push in, at the
+point where the move leaves the plane.
+
 **The dirty frame.** A low close camera sees the heads of the rows in front of its subject. As
 the shoulder of an over-the-shoulder shot (`camera-technique.md`), a near head or a near box of
 another object can stand at one side edge of the frame, when the depth of field of 4.5 blurs it
