@@ -142,8 +142,11 @@ These rules hold for each test:
 ## Performance rounds
 
 - Run each timed measure through `tools/measure-lock.sh run --owner <name> -- <cmd>`: a trace,
-  `pnpm load-probe`, `pnpm frame`, and each timed probe. The lock serves the tickets in order, so
-  two agents do not measure at the same time. `--gate <load>` also waits for a quiet CPU.
+  `pnpm frame`, and each timed probe. The lock serves the tickets in order, so two agents do not
+  measure at the same time. `--gate <load>` also waits for a quiet CPU.
+- Run `pnpm load-probe`, `pnpm lighthouse`, `pnpm frame-compare`, and `tools/plan-time.ts`
+  directly. They take the lock themselves, and the lock is not reentrant, so a second lock around
+  them waits forever.
 - Run a long `pnpm loudness` fit through `tools/measure-lock.sh run --owner <name> -- <cmd>` when
   another agent measures. Two runs at the same time make each run about 3 times slower.
 - Run a headless Blender build or render through the same lock when another agent measures. A
