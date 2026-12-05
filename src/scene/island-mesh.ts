@@ -160,6 +160,11 @@ export const ISLAND_SURFACES = {
   walk: 11,
   /** Weathered timber that lies, such as a beam or the side of a plank: the grain along the face. */
   timber: 12,
+  /**
+   * A broad leaf with a pointed tip, such as the leaf of a hibiscus or of a taro, with a light
+   * midrib and side veins ({@link broadCover}). Its `uv` is the `uv` of a frond.
+   */
+  broad: 13,
 } as const;
 
 /** A kind of surface of {@link ISLAND_SURFACES}. */
@@ -261,17 +266,32 @@ export function bananaCover(u: number, v: number): number {
 }
 
 /**
+ * Tells how much of a point of a broad leaf is leaf: an outline that is widest at a third of its
+ * length, round at the foot, and pointed at the tip. `LEAF_GLSL` of `scene/island-shaders.ts` is
+ * the same rule for the shader.
+ *
+ * @param u The place across the strip, from -1 to 1.
+ * @param v The place along the strip, from 0 at the foot to 1 at the tip.
+ * @returns A positive value inside the leaf, and a negative value outside it.
+ */
+export function broadCover(u: number, v: number): number {
+  const outline = Math.sin(Math.PI * Math.min(1, Math.max(0, v)) ** 0.55) ** 0.6;
+  return outline - Math.abs(u);
+}
+
+/**
  * Tells if the shader cuts a kind of surface into leaves, so that a part of each triangle is
  * open.
  *
  * @param surface The kind of surface.
- * @returns True for a frond, a long leaf, and a banana leaf.
+ * @returns True for a frond, a long leaf, a banana leaf, and a broad leaf.
  */
 export function isLeafSurface(surface: number): boolean {
   return (
     surface === ISLAND_SURFACES.frond ||
     surface === ISLAND_SURFACES.blade ||
-    surface === ISLAND_SURFACES.banana
+    surface === ISLAND_SURFACES.banana ||
+    surface === ISLAND_SURFACES.broad
   );
 }
 
@@ -292,6 +312,9 @@ export function surfaceCover(surface: number, u: number, v: number): number {
   }
   if (surface === ISLAND_SURFACES.banana) {
     return bananaCover(u, v);
+  }
+  if (surface === ISLAND_SURFACES.broad) {
+    return broadCover(u, v);
   }
   return 1;
 }

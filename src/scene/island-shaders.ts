@@ -427,6 +427,11 @@ float bananaCover(vec2 uv, out float vein) {
   vein = w;
   return min(outline - a, -tear);
 }
+
+float broadCover(vec2 uv) {
+  float outline = pow(max(sin(3.14159 * pow(clamp(uv.y, 0.0, 1.0), 0.55)), 0.0), 0.6);
+  return outline - abs(uv.x);
+}
 `;
 
 // The sky and the far clouds stand at the far plane: the view turns the direction, with no move,
@@ -585,7 +590,7 @@ void main() {
   vec2 woodNailAt = vec2(0.0);
   float woodEdge = 0.0;
   float woodId = 0.0;
-  if (kind >= 3 && kind <= 5) {
+  if ((kind >= 3 && kind <= 5) || kind == 13) {
     // A leaf: its outline, its veins, and the light through its back.
     float a = abs(vUv.x);
     float cover;
@@ -601,12 +606,22 @@ void main() {
       cover = bladeCover(vUv);
       float rib = smoothstep(0.14, 0.04, a);
       tone = (vUv.x > 0.0 ? 1.06 : 0.86) * (0.8 + 0.3 * vUv.y) + 0.22 * rib;
-    } else {
+    } else if (kind == 5) {
       float vein;
       cover = bananaCover(vUv, vein);
       float rib = smoothstep(0.09, 0.03, a);
       tone = (vUv.x > 0.0 ? 1.05 : 0.9) * (0.9 + 0.12 * vein);
       color = mix(color, color * vec3(1.5, 1.4, 0.7), rib);
+    } else {
+      // A broad leaf: a light midrib, thin side veins that run to the tip, a sheen along the
+      // middle, and a darker edge, as a leaf that curves down at its sides.
+      cover = broadCover(vUv);
+      float rib = smoothstep(0.07, 0.02, a);
+      float s = vUv.y * 9.0 - a * 1.7;
+      float vein = smoothstep(0.82, 0.97, 1.0 - abs(fract(s) - 0.5) * 2.0) * smoothstep(0.08, 0.2, a);
+      float fade = 1.0 - smoothstep(0.04, 0.12, fwidth(s));
+      tone = (0.78 + 0.34 * (1.0 - a * a)) * (vUv.x > 0.0 ? 1.04 : 0.94) + 0.1 * vein * fade;
+      color = mix(color, color * vec3(1.45, 1.35, 0.75), rib * 0.8);
     }
     float edge = fwidth(vUv.x) * 1.5 + fwidth(vUv.y) * (kind == 3 ? ${floatOf(FROND_LEAFLETS * 2)} : 2.0) + 1e-4;
     alpha = clamp(cover / edge + 0.5, 0.0, 1.0);

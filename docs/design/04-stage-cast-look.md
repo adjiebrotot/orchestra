@@ -2433,10 +2433,11 @@ stay intact.
     of the open sea breaks at the crest and runs over the flat as a line of foam, and each part
     of the reef has its own time. Foam also rings each post and rock in the water, from the
     contact shade of the shadow map.
-  - **Leaves.** A frond of a palm, a leaf of a bush, and a banana leaf are strips of a few
-    triangles with a `uv`. The shader cuts the leaflets, the outline, and the tears of a leaf
-    from its strip (`frondCover()`, `bladeCover()`, `bananaCover()`). The shadow map uses the
-    same rules. The alpha of a leaf holds its cover, and the multisample target turns the
+  - **Leaves.** A frond of a palm, a leaf of a bush, a banana leaf, and a broad leaf are strips
+    of a few triangles with a `uv`. The shader cuts the leaflets, the outline, and the tears of a
+    leaf from its strip (`frondCover()`, `bladeCover()`, `bananaCover()`, `broadCover()`). The
+    shadow map uses the same rules. A broad leaf has a light midrib, thin side veins, and a darker
+    edge. The alpha of a leaf holds its cover, and the multisample target turns the
     alpha into coverage, so a cut edge is smooth. The back of a leaf lets the light through.
   - **Surfaces.** Each vertex of a near part holds a kind of surface (`ISLAND_SURFACES`), and
     the shader draws its pattern. The kinds are thatch, woven bamboo, the rings of a trunk, the
