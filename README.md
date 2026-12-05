@@ -26,7 +26,9 @@ Live site: <https://www.pawchestra.com/>
 - **Camera.** The free camera orbits the stage with a drag. The Cinematic camera (the clapperboard
   button of the bar, or the key C) cuts between film shots of the sections that play, in a 21:9
   frame.
-- **Section controls.** Solo or mute each section. The stage beam follows the soloists.
+- **Seats.** The tab "Seats" has a row for each seat, with the buttons "Mute" and "Solo". With the
+  free camera, a click on an animal turns the solo of its seat on or off, and a click on the floor
+  clears each solo. A solo moves the spotlight to the soloed players.
 - **Small static app.** The app runs in the browser with WebGL and Web Audio. The first download
   is less than 1 MB after gzip.
 
