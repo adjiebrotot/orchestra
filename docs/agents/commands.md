@@ -152,7 +152,7 @@ All tests are paused ([`workflow.md`](workflow.md), "Tests").
 | `pnpm test:perf` | Runs the speed tests (`*-speed.test.ts`) one file at a time. |
 | `pnpm test:e2e` | Runs the Playwright tests of `e2e/*.e2e.ts` on the built site, on the port `PAWCHESTRA_E2E_PORT` (4182 by default). |
 | `pnpm e2e-base <ref>` | Runs the Chromium e2e tests on the working tree and on `<ref>`, and prints the failures of the tree that pass on the base. |
-| `pnpm smoke` | Runs the smoke test on the Vite dev server: the bow arm of a violin and the camera modes. |
+| `pnpm smoke [--port <p>]` | Runs the smoke test on the Vite dev server: the bow arm of a violin and the camera modes. `--port` sets the port of the server (default 4180). |
 | `pnpm agent-check [--url <page>] [--out <dir>] [--size-base <ref>]` | Runs the done steps of the agent tools (design 12.9) against `pnpm dev` with the dev sign-in and the variables of the head comment. `--size-base` also builds both trees for the size step. |
 | `pnpm round-checks [--fast] [<log dir>]` | Runs the end checks of a round (`AGENTS.md`, "Checks") one at a time. `--fast` skips the smoke test. Code: `tools/round-checks.sh`. |
 | `pnpm frame [--demo=<id>] [--scene=<id>] [--free] [--size=<w>x<h>] [--keep=<dir>]` | Measures the frame target of design 9.7 in Google Chrome with a Metal System Trace (`tools/measure-frame.ts`). `--scene` opens a venue, such as `sunny-island`. `--free` measures Free mode, and the default is Cinematic mode. `--size` sets the page size in CSS pixels. `--keep` saves the raw traces. The tool pins "Quality" at "High". About 7 minutes. |

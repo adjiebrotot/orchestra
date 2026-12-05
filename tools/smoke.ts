@@ -381,10 +381,34 @@ async function reducedMode(browser: Browser, base: string): Promise<string> {
   }
 }
 
+/** The port of the dev server when the command has no `--port`. */
+const DEFAULT_PORT = 4180;
+
+/**
+ * Reads the port of the dev server from `--port <n>` or `--port=<n>`.
+ *
+ * @param args The arguments of the command.
+ * @returns The port, or {@link DEFAULT_PORT} when the command has no `--port`.
+ */
+export function smokePort(args: readonly string[]): number {
+  const at = args.findIndex((arg) => arg === '--port' || arg.startsWith('--port='));
+  if (at < 0) {
+    return DEFAULT_PORT;
+  }
+  const flag = args[at] ?? '';
+  const text = flag === '--port' ? args[at + 1] : flag.slice('--port='.length);
+  const port = Number(text);
+  if (!Number.isInteger(port) || port < 1 || port > 65_535) {
+    throw new Error(`The flag --port needs a port number, not "${text ?? ''}".`);
+  }
+  return port;
+}
+
 async function main(): Promise<void> {
-  const server = await createServer(devServerConfig(join(import.meta.dirname, '..'), 4180));
+  const port = smokePort(process.argv.slice(2));
+  const server = await createServer(devServerConfig(join(import.meta.dirname, '..'), port));
   await server.listen();
-  const base = server.resolvedUrls?.local[0] ?? 'http://localhost:4180/';
+  const base = server.resolvedUrls?.local[0] ?? `http://localhost:${port}/`;
   const browser = await chromium.launch({ args: chromiumArgs(process.platform) });
   try {
     const modeReduced = await reducedMode(browser, base);
