@@ -84,6 +84,8 @@ pnpm build
 | `Up` / `Down` | Turn the volume up or down |
 | `Home` | Return to start |
 | `C` | Toggle automatic cinematic camera |
+| `N` | Show or hide the note lights |
+| `S` | Show or hide the sheet music |
 | `M` | Toggle mute |
 | `F` | Toggle full screen |
 | `Escape` | Close drawer or dialog |
