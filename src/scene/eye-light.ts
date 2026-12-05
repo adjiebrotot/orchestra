@@ -169,7 +169,7 @@ function eyeBallsOf(body: Body, mesh: BodyMesh): EyeBalls {
  * The lobe is the GGX distribution of three.js, scaled to 1 at its middle, so the strength gives
  * the light of the highlight and the roughness gives only its size. The lobe and the fade read the
  * normal of the true sphere of the eye at the pixel, so the highlight stays round on the few faces
- * of a low-poly ball, also at the pole of its faces on the axis.
+ * of the ball, also at the pole of its faces on the axis.
  *
  * @param pool The name of the pool factor of the pixel (`addLightPool()`), or `1.0` for a shader
  *   with no pool.

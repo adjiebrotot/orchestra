@@ -1517,7 +1517,7 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
   from the app camera.
   - The highlight is a GGX lobe scaled to 1 at its middle, so `strength` gives its light and
     `roughness` its size and its soft edge. It reads the normal of the true sphere of the ball,
-    so it stays round on the few faces of a low-poly ball.
+    so it stays round on the few faces of the ball.
   - Its middle turns from the mirror direction toward the eye axis by `pull`. The eyes of a
     rabbit face about 50° to the side, and the mirror point of a front camera lies behind the
     socket rim. Thus the highlight moves a little with the view and stays in the open eye.
