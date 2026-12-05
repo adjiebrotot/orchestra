@@ -1,8 +1,9 @@
 # Orchestra seating reference: the rows and the desks of a real orchestra
 
-This file is the target of the seat layout of the app (`ROWS` and the desk rows of
-`src/models/layout-scene.ts`, design 4.2 and 4.5). It gives the rows, the desks, the distances,
-and the place of each section of a real orchestra, with a source for each fact.
+This file is the target of the seat layout of the app: `planSeating()` of `src/seating/` (design
+4.2, seating plan) and the fit of `src/models/layout-scene.ts` (design 4.5, seat geometry). It
+gives the rows, the desks, the distances, and the place of each section of a real orchestra, with
+a source for each fact.
 
 **Upkeep.** This file is current. A change of the seat layout updates section 8 "Use in the app"
 and each fact that it finds wrong, in the same commit. Each new fact gets its source.
@@ -259,24 +260,31 @@ American seating. Each row is an arc at the radius of the table.
 
 ## 8. Use in the app
 
-The facts suggest these layout rules. The work on the layout completes this section.
+`planSeating()` of `src/seating/` applies these facts (design 4.2, seating plan):
 
-- Each string section fills one wedge of concentric arcs around the podium, over 160° to 180°
-  (sections 2 and 7).
-- Row 1 holds only the first desk of each section, at a radius of about 2.2 m to 2.4 m from the
-  podium center. Its players are the principals (sections 1 and 3).
-- The other desks of each section stack outward in its wedge. The strings need 2 rows for up to
-  10 desks and 3 rows for up to 18 desks. They need 4 rows for up to 28 desks (section 7).
-- The row step stays 1.2 m to 1.5 m, and one desk takes about 1.6 m to 1.9 m of its arc
-  (section 3).
-- All parts of one instrument share its sections. Extra violin parts join the wedges of the first
-  and the second violins. In one wedge, the first part takes the front desks, and the next part
-  takes the desks behind them (section 4).
-- A solo part has one player at the soloist position next to the podium. The app puts it at the
-  front left (design 4.2). No opened source confirms the side (section 4).
-- The continuo harpsichord stands in the middle behind the strings, with its tip toward the
-  audience. The cello and the double bass of the continuo sit at the two sides of its player. The
-  other double basses stay behind the cellos (sections 5 and 6).
+- Each string section fills one wedge of concentric arcs around the podium (sections 2 and 7). The
+  violins sit left of the podium, and the violas and the cellos sit right of it. The rows span at
+  most 160° (`ROW_GEOMETRY.halfSpan`), a little less than the 170° to 180° of the sources, so that
+  the players at the ends still turn a little to the audience.
+- Desk row 0 holds only the first desk of each section (sections 1 and 3). Its radius starts at
+  2.4 m (`ROW_GEOMETRY.firstRowRadius`) and grows until its seats fit.
+- The other desks of each section stack outward in its wedge, in the fewest rows that hold them
+  (`deskRowsOfSide()`, section 7).
+- The row step is at least 1.2 m (`ROW_GEOMETRY.rowStep`), the low end of section 3. A seated
+  animal takes at least 0.95 m of its arc, so a desk takes about 1.9 m, a little more than the
+  1.5 m to 1.8 m of section 3.
+- The first half of the violin parts, rounded up, form the first violins, and the other violin
+  parts form the second violins. In one wedge, the first part takes the front desks (section 4).
+- A solo part stands at the front left of the podium (design 4.2). No opened source confirms the
+  side (section 4).
+- The continuo harpsichord stands in the first row behind the strings, with its tip toward the
+  audience, and the double basses sit at its right (section 5). The app does not move a cello
+  next to the keyboard player.
+- With no continuo, the double basses stand in a line in the last row, as design 4.2 decides. The
+  sources put them behind the cellos (section 6).
+- The rows behind the strings stand on the stage floor, as design 1 decides, so the riser steps
+  of sections 2 and 3 do not apply. The players behind the strings see the conductor through the
+  gap of the conductor (design 4.5, seat geometry).
 
 ## 9. Sources
 

@@ -686,8 +686,6 @@ export function hidersOf(
  * center: the low and the middle camera at the front, and the two side cameras.
  */
 export const AUDIENCE = {
-  /** The first row that keeps its view: row 2, the first row behind the strings. */
-  firstRow: 2,
   cameras: [
     [0, 0.36, 1.3],
     [0, 0.6, 1.25],

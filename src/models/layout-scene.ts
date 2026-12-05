@@ -1,8 +1,10 @@
 import { runAll } from '../score/steps.ts';
 import type { Steps } from '../score/steps.ts';
-import type { Score, Seat } from '../score/types.ts';
-import { castScore, chamberFormOf, CONDUCTOR } from './cast.ts';
-import type { ChamberForm, PlayerCast, PlayingSection } from './cast.ts';
+import type { Score } from '../score/types.ts';
+import { planSeating } from '../seating/index.ts';
+import type { SeatArea, SeatingForm } from '../seating/index.ts';
+import { castScore, CONDUCTOR } from './cast.ts';
+import type { PlayerCast, PlayingSection } from './cast.ts';
 import { centeredBox } from './bounds.ts';
 import {
   boxCorners,
@@ -17,6 +19,7 @@ import {
 import type { Footprint, Obstacle, PlacedBox } from './footprint.ts';
 import { FIRST_ROW_RADIUS, SEATED_ARC, STAND_DISTANCE, seatAt } from './layout.ts';
 import type { ConductorPlace, PlayerPlace, RiserLevel, SceneLayout, StandPlace } from './layout.ts';
+import { orchestraOf } from './orchestra.ts';
 import type { Vec3 } from './tuples.ts';
 import { ModelCache } from './model-cache.ts';
 import type { PlayerModel } from './player.ts';
@@ -25,7 +28,6 @@ import { boneIndex } from './rig.ts';
 import { CONDUCTOR_STAND, PODIUM_FROM_FRONT, PODIUM_SIZE, keepsStageMargin } from './stage.ts';
 import { pieceBounds } from './instruments/piece.ts';
 import {
-  AUDIENCE,
   CONDUCTOR_SIGHT,
   attachSightMesh,
   audienceShare,
@@ -128,7 +130,7 @@ export const SOLOIST_FACING = Math.PI + (40 * Math.PI) / 180;
  */
 export const CHAMBER = {
   /**
-   * The smallest radius of the arc, in meters: the radius of row 0 of an orchestra. Thus two
+   * The smallest radius of the arc, in meters: the radius of desk row 0 of an orchestra. Thus two
    * players turn about 12° to each other, and a string quartet about 50° at its ends.
    */
   radius: FIRST_ROW_RADIUS,
@@ -157,115 +159,6 @@ const RISER_BOX_ANGLE = (5 * Math.PI) / 180;
 
 /** How the players of a section use music stands (design 4.5, seat geometry). */
 type StandUse = 'shared' | 'own' | 'none';
-
-/** The string sections that sit in desks: the first desk in row 0, the other desks in row 1. */
-type DeskSection = 'violin-1' | 'violin-2' | 'viola' | 'cello';
-
-/**
- * The groups of the rows: the sections, the first violin seat, the other violin seats, and the
- * desks after the first desk of a string seat (the suffix `-b`). The soloist of the score
- * (design 3.8) has no row. The vocal soloists stand on the lowest level of the risers. The
- * harpsichord of the continuo (`continuo`) sits in the middle behind the strings.
- */
-type RowGroup =
-  | PlayingSection
-  | DeskSection
-  | `${DeskSection}-b`
-  | 'soloist'
-  | 'vocal-soloists'
-  | 'continuo';
-
-/**
- * The rows of the orchestra, from the front, with their sections from left to right (design
- * 4.5, seat geometry). It is the American seating with the contrabasses in a line at the back.
- * A keyboard of the orchestra (the celesta, or a piano that is not the soloist) sits at the left
- * of the harp, behind the violins, as in a professional orchestra. The harpsichord of the
- * continuo sits in the middle of the same row ({@link rowsOf}).
- */
-const ROWS: readonly (readonly RowGroup[])[] = [
-  ['violin-1', 'violin-2', 'viola', 'cello'],
-  ['violin-1-b', 'violin-2-b', 'viola-b', 'cello-b'],
-  ['piano', 'continuo', 'harp', 'flute', 'oboe'],
-  ['horn', 'clarinet', 'bassoon', 'trumpet'],
-  ['percussion', 'contrabass', 'timpani', 'trombone', 'tuba'],
-];
-
-/** The program of the harpsichord (General MIDI 7, counted from 0). */
-const HARPSICHORD_PROGRAM = 6;
-
-/**
- * Finds if a seat is the harpsichord of the continuo: a keyboard seat with only the harpsichord
- * program (design 4.2). As in the plan of Quantz (1752) for a concert in a hall, it stands in the
- * middle of the strings with its tip toward the listeners, and the bass instruments sit beside
- * the player.
- *
- * @param seat The seat.
- * @returns True for the harpsichord of the continuo.
- */
-function isContinuo(seat: Seat | undefined): boolean {
-  return (
-    seat?.section === 'piano' &&
-    seat.programs.length > 0 &&
-    seat.programs.every((p) => p === HARPSICHORD_PROGRAM)
-  );
-}
-
-/**
- * Gives the rows of a layout. With a harpsichord of the continuo, the contrabasses leave the
- * back row and sit at the right of the harpsichord, so that the continuo group plays together
- * and no contrabass stands behind the case and the player.
- *
- * @param groups The row groups of the players.
- * @returns The rows, from the front.
- */
-function rowsOf(groups: readonly RowGroup[]): readonly (readonly RowGroup[])[] {
-  if (!groups.includes('continuo')) {
-    return ROWS;
-  }
-  return ROWS.map((row) =>
-    row.flatMap((g): RowGroup[] =>
-      g === 'contrabass' ? [] : g === 'continuo' ? ['continuo', 'contrabass'] : [g],
-    ),
-  );
-}
-
-/**
- * The order of the players in the arc of a chamber group, from left to right (design 4.5, seat
- * geometry). A keyboard sits at the left end and faces along the arc, as a keyboard of the
- * orchestra does. The other players follow the order of the rows, and the desks of a string seat
- * stay together. Thus a string quartet sits from the first violin on the left to the cello on the
- * right, as the classic quartet half circle.
- */
-const CHAMBER_ORDER: readonly RowGroup[] = [
-  'piano',
-  'violin-1',
-  'violin-1-b',
-  'violin-2',
-  'violin-2-b',
-  'viola',
-  'viola-b',
-  'cello',
-  'cello-b',
-  'harp',
-  'flute',
-  'oboe',
-  'horn',
-  'clarinet',
-  'bassoon',
-  'trumpet',
-  'percussion',
-  'contrabass',
-  'timpani',
-  'trombone',
-  'tuba',
-  'choir',
-];
-
-/** Rows 0 and 1 put the violins to the left of 0° and the other strings to the right. */
-const SPLIT_ROWS = 2;
-
-/** The players of a desk: two players share one stand (design 4.5, seat geometry). */
-const DESK_SIZE = 2;
 
 /** The stands of each section: strings share one for two players, and winds have one each. */
 const STAND_USE = {
@@ -314,7 +207,7 @@ interface Member {
   readonly sight: Vec3;
   /** The distance of its own stand in front of the player, in meters. */
   readonly standDistance: number;
-  /** True for a violinist. The first violins sit to the left of 0° in row 0. */
+  /** True for a violinist. The violins sit to the left of 0° in the desk rows. */
   readonly violin: boolean;
 }
 
@@ -596,7 +489,7 @@ interface Arrangement {
  * Else the row is centered on 0°, and it spans at most 160°.
  *
  * @param members The players from left to right. There is at least one.
- * @param split True for rows 0 and 1.
+ * @param split True for a desk row of the strings.
  * @param radius The radius at which the spacing is measured.
  * @param halfSpan The largest angle of one side: 80°, or 60° for the arc of a chamber group.
  * @returns The steps, which return the arrangement.
@@ -683,9 +576,14 @@ function placeRow(
 interface FittedRow {
   /** The players from left to right. */
   readonly members: readonly Member[];
-  /** The index of the row in {@link ROWS}. */
+  /** The index of the row in the layout, from the front. */
   readonly row: number;
-  /** True for rows 0 and 1, which have the violins left of 0° and the other strings right of it. */
+  /**
+   * The desk row of the strings: 0 for the first desks, 1 and more for the back desks behind them,
+   * or `null` for a row behind the strings.
+   */
+  readonly desk: number | null;
+  /** True for a desk row, which has the violins left of 0° and the other strings right of it. */
   readonly split: boolean;
   readonly radius: number;
   readonly angles: readonly number[];
@@ -764,7 +662,8 @@ function rowClear(row: RowPlacement, clearance: RowClearance): boolean {
  * front (design 4.5, seat geometry).
  *
  * @param members The players of the row from left to right.
- * @param row The index of the row in {@link ROWS}.
+ * @param row The index of the row in the layout.
+ * @param desk The desk row of the strings, or `null` for a row behind the strings.
  * @param smallest The radius of the previous row plus 1.2 m.
  * @param clearance The items on the stage, all in front of the row.
  * @returns The row with its radius, its angles, and its places.
@@ -772,10 +671,11 @@ function rowClear(row: RowPlacement, clearance: RowClearance): boolean {
 function* fitRowSteps(
   members: readonly Member[],
   row: number,
+  desk: number | null,
   smallest: number,
   clearance: RowClearance,
 ): Steps<FittedRow> {
-  const split = row < SPLIT_ROWS;
+  const split = desk !== null;
   let radius = smallest;
   for (;;) {
     yield;
@@ -787,12 +687,12 @@ function* fitRowSteps(
     const angles = rowAngles(arrangement, radius);
     const placement = placeRow(members, angles, radius);
     // The band of the back desks lets them move along the arc after the spread.
-    const band = row === BACK_DESK_ROW ? backDeskBand(placement) : null;
+    const band = desk !== null && desk > 0 ? backDeskBand(placement) : null;
     if (
       rowClear(placement, clearance) &&
       (!band || !touchesAny([arcBlockObstacle(band, CENTER)], clearance.placed))
     ) {
-      return { members, row, split, radius, angles, placement, band };
+      return { members, row, desk, split, radius, angles, placement, band };
     }
     radius += CLEAR_STEP;
   }
@@ -1164,8 +1064,9 @@ function quarterTurn(footprint: Footprint): Footprint {
  * @param index The index of the player in the cast.
  * @param section The section of its seat.
  * @param models The player models of the score.
- * @param group The row group of the player. A keyboard of the orchestra (`piano`) turns by
- *   {@link KEYBOARD_TURN}, and a vocal soloist uses {@link VOCAL_SOLOIST_ARC}.
+ * @param area The area of the seat of the player in the seating plan. A vocal soloist uses
+ *   {@link VOCAL_SOLOIST_ARC}.
+ * @param turned True for a keyboard in a row, which turns by {@link KEYBOARD_TURN}.
  * @returns The member.
  */
 function memberOf(
@@ -1173,9 +1074,9 @@ function memberOf(
   index: number,
   section: PlayingSection,
   models: ModelCache,
-  group: RowGroup,
+  area: SeatArea,
+  turned: boolean,
 ): Member {
-  const turned = group === 'piano';
   const model = models.get(cast.species, cast.instrument, cast.kettles, cast.support);
   const footprint = turned ? quarterTurn(playerFootprint(model)) : playerFootprint(model);
   const stand = STAND_USE[section];
@@ -1192,11 +1093,7 @@ function memberOf(
     footprint,
     turn: turned ? KEYBOARD_TURN : 0,
     arc:
-      group === 'vocal-soloists'
-        ? VOCAL_SOLOIST_ARC
-        : section === 'choir'
-          ? SINGER_ARC
-          : SEATED_ARC,
+      area === 'vocal-soloist' ? VOCAL_SOLOIST_ARC : section === 'choir' ? SINGER_ARC : SEATED_ARC,
     stand,
     eye,
     sight,
@@ -1204,29 +1101,6 @@ function memberOf(
       stand === 'own' ? ownStandDistance(footprint, standDeskHeight([eye])) : STAND_DISTANCE,
     violin: section === 'violin',
   };
-}
-
-/**
- * Finds the row group of a player.
- *
- * @param seat The seat of the player.
- * @param player The index of the player in its seat.
- * @returns The group: the section, the first violin seat, or the other violin seats. A violin,
- *   viola, or cello player after the first desk gets the group with the suffix `-b`.
- */
-function groupOf(seat: Seat, player: number): RowGroup {
-  if (seat.section === 'sound-only') {
-    return 'choir';
-  }
-  let desk: DeskSection;
-  if (seat.section === 'violin') {
-    desk = seat.indexInSection === 0 ? 'violin-1' : 'violin-2';
-  } else if (seat.section === 'viola' || seat.section === 'cello') {
-    desk = seat.section;
-  } else {
-    return seat.section;
-  }
-  return player < DESK_SIZE ? desk : `${desk}-b`;
 }
 
 /** The items of a layout with the podium center at the origin. */
@@ -1441,23 +1315,21 @@ function chamberStage(
  * @param form The form of the group.
  * @param members The players, in the order of the cast.
  * @param cast The cast, for the check of {@link placesOfCast}.
- * @param groups The row group of each player.
+ * @param order The players of the arc of a chamber group from left to right, from the seating
+ *   plan.
  * @returns The layout.
  */
 function layoutChamber(
-  form: ChamberForm,
+  form: Exclude<SeatingForm, 'orchestra'>,
   members: readonly Member[],
   cast: readonly PlayerCast[],
-  groups: readonly RowGroup[],
+  order: readonly Member[],
 ): SceneLayout {
   // The group stands where the first row of an orchestra sits: 2.4 m behind the podium center.
   const middle = [0, -CHAMBER.radius] as const;
   let placed: PlacedPlayer[] = [];
   let stands: readonly PlacedStand[] = [];
-  if (form === 'arc') {
-    const order = CHAMBER_ORDER.flatMap((group) =>
-      members.filter((m) => groups[m.index] === group),
-    );
+  if (form === 'chamber') {
     const arc = fitArc(order);
     placed = [...arc.players];
     stands = arc.stands;
@@ -1581,7 +1453,7 @@ function* firstFitSteps(
  * on that side, and the arc from 0° to the innermost player, grows by a factor up to 1.6 m. An
  * arc that is already longer stays. With no player at 0°, the innermost arc of a centered row
  * grows up to half of 1.6 m, because the innermost player of the other side shares it. The
- * innermost arc of rows 0 and 1 is the gap of the conductor, and it grows with no limit.
+ * innermost arc of a desk row is the gap of the conductor, and it grows with no limit.
  *
  * @param row The row.
  * @param side -1 for the players left of 0°, 1 for the players right of 0°.
@@ -1642,20 +1514,39 @@ function spreadSideSteps(
   return firstFitSteps(row, tries, clearance, stage);
 }
 
-/** The row of the desks after the first desk of each string seat. */
-const BACK_DESK_ROW = 1;
+/**
+ * Finds if a row holds back desks of the strings: a desk row behind the first desks.
+ *
+ * @param row The row.
+ * @returns True for desk row 1 and the desk rows behind it.
+ */
+function isBackDesk(row: FittedRow): boolean {
+  return row.desk !== null && row.desk > 0;
+}
+
+/**
+ * Finds the desk row in front of a row of back desks.
+ *
+ * @param rows The rows.
+ * @param row A row of back desks.
+ * @returns The desk row in front of it, or `undefined` for another row.
+ */
+function deskInFront(rows: readonly FittedRow[], row: FittedRow): FittedRow | undefined {
+  return isBackDesk(row) ? rows.find((r) => r.desk === (row.desk ?? 0) - 1) : undefined;
+}
 
 /** The step of the blend of the back desks toward their wedges. */
 const WEDGE_STEP = 0.1;
 
 /**
- * Calculates the angles that put the back desks of one side of row 1 behind the first desks of
- * their seats in row 0. The players of one seat keep their packed arcs around the middle angle
- * of the first desk. Then a pass from 0° to the outside keeps each packed arc between two
- * neighbors, and the packed arc from 0° to the innermost player, as a minimum.
+ * Calculates the angles that put the back desks of one side of a desk row behind the players of
+ * their seats in the desk row in front. The players of one seat keep their packed arcs around the
+ * middle angle of the players of the seat in front. A seat with no player in front keeps its
+ * angles. Then a pass from 0° to the outside keeps each packed arc between two neighbors, and the
+ * packed arc from 0° to the innermost player, as a minimum.
  *
- * @param packed Row 1 before the spread.
- * @param front Row 0 after the spread.
+ * @param packed The row of back desks before the spread.
+ * @param front The desk row in front after the spread.
  * @param side -1 for the players left of 0°, 1 for the players right of 0°.
  * @returns The angle of each player. The players of the other side keep their packed angles.
  */
@@ -1665,10 +1556,7 @@ function wedgeAngles(packed: FittedRow, front: FittedRow, side: -1 | 1): number[
     return own.reduce((sum, a) => sum + a, 0) / own.length;
   };
   const frontDesk = (seat: number): number => {
-    const own = front.angles.filter((_, i) => {
-      const cast = front.members[i]?.cast;
-      return cast?.seatIndex === seat && cast.player < DESK_SIZE;
-    });
+    const own = front.angles.filter((_, i) => front.members[i]?.cast.seatIndex === seat);
     return own.reduce((sum, a) => sum + a, 0) / own.length;
   };
   const onSide = (i: number): boolean => side * (packed.angles[i] ?? 0) > 0;
@@ -1696,15 +1584,16 @@ function wedgeAngles(packed: FittedRow, front: FittedRow, side: -1 | 1): number[
 }
 
 /**
- * Moves the back desks of one side of row 1 toward the first desks of their seats in row 0, as
- * the wedges of the strings of a professional orchestra (design 4.5, seat geometry). The row
+ * Moves the back desks of one side of a desk row toward the players of their seats in the desk
+ * row in front, as the wedges of the strings of a professional orchestra (design 4.5, seat
+ * geometry). The row
  * takes the largest blend, in steps of 0.1, between the spread angles and the angles of
  * {@link wedgeAngles} that keeps each seat within ±90°, each box 0.3 m from the edges, and each
  * footprint its gaps from the other items ({@link rowClear}).
  *
- * @param spread Row 1 after the spread.
- * @param packed Row 1 before the spread.
- * @param front Row 0 after the spread.
+ * @param spread The row of back desks after the spread.
+ * @param packed The row of back desks before the spread.
+ * @param front The desk row in front after the spread.
  * @param side -1 for the players left of 0°, 1 for the players right of 0°.
  * @param clearance The other items on the stage.
  * @param stage The stage side and the front distance.
@@ -1730,10 +1619,10 @@ function wedgeSideSteps(
 }
 
 /**
- * The gaps of the conductor in row 0 that the layout tries (design 4.5, seat geometry): the angle
- * from 0° to which the inner first desk of each side moves out, in radians: 28° and 40°. The rows
- * behind the strings stand on the stage floor, and the heads of the seated strings are about as
- * high as the eyes of the conductor. Thus the winds, the brass, and the percussion see the
+ * The gaps of the conductor in desk row 0 that the layout tries (design 4.5, seat geometry): the
+ * angle from 0° to which the inner first desk of each side moves out, in radians: 28° and 40°. The
+ * rows behind the strings stand on the stage floor, and the heads of the seated strings are about
+ * as high as the eyes of the conductor. Thus the winds, the brass, and the percussion see the
  * conductor through this gap. The layout keeps the gap with the fewest blocked players.
  */
 const CONDUCTOR_GAPS = [(28 * Math.PI) / 180, (40 * Math.PI) / 180] as const;
@@ -1767,8 +1656,8 @@ function gapAngles(row: FittedRow, side: -1 | 1, gap: number): number[] {
 }
 
 /**
- * Widens the gap of the conductor on one side of row 0 (design 4.5, seat geometry), in steps. The
- * inner first desk moves out to an angle of {@link CONDUCTOR_GAPS}, or to the largest angle in
+ * Widens the gap of the conductor on one side of desk row 0 (design 4.5, seat geometry), in steps.
+ * The inner first desk moves out to an angle of {@link CONDUCTOR_GAPS}, or to the largest angle in
  * steps of 1° below it that keeps each seat within ±90°, each box 0.3 m from the edges, and each
  * footprint its gaps from the other items ({@link rowFits}). Its outer neighbors move out with it
  * ({@link gapAngles}).
@@ -1798,17 +1687,17 @@ function widenGapSteps(
 /**
  * Spreads each instrumental row inside the stage, from the front (design 4.5, seat geometry), so
  * that the rows fill the front corners of the stage. The left side and the right side of a row
- * each get their own factor. Rows 0 and 1 keep the violins left of
- * 0° and the other strings right of it. After its spread, row 0 widens the gap of the conductor
- * ({@link widenGapSteps}), and row 1 moves its back desks toward their first desks
- * ({@link wedgeSideSteps}). The stage side does not change.
+ * each get their own factor. The desk rows keep the violins left of 0° and the other strings
+ * right of it. After its spread, desk row 0 widens the gap of the conductor
+ * ({@link widenGapSteps}), and each row of back desks moves its desks toward the players of their
+ * seats in the desk row in front ({@link wedgeSideSteps}). The stage side does not change.
  *
  * @param rows The packed rows, from the front.
  * @param fixed The obstacles that do not move: the podium with the conductor, the soloist, the
  *   choir risers, and the singers.
  * @param soloPianos The obstacles of the piano soloists, which are also in `fixed`.
  * @param stage The stage side and the front distance.
- * @param gap The angle of the gap of the conductor in row 0, in radians.
+ * @param gap The angle of the gap of the conductor in desk row 0, in radians.
  * @returns The rows after the spread.
  */
 function* spreadRowsSteps(
@@ -1823,12 +1712,12 @@ function* spreadRowsSteps(
     const clearance = clearanceOf(fixed, soloPianos, done, rows.slice(n + 1));
     const left = yield* spreadSideSteps(row, -1, clearance, stage);
     let next = yield* spreadSideSteps(left, 1, clearance, stage);
-    const front = done.find((r) => r.row === 0);
-    if (row.row === 0) {
+    const front = deskInFront(done, row);
+    if (row.desk === 0) {
       next = yield* widenGapSteps(next, -1, gap, clearance, stage);
       next = yield* widenGapSteps(next, 1, gap, clearance, stage);
     }
-    if (row.row === BACK_DESK_ROW && front) {
+    if (front) {
       next = yield* wedgeSideSteps(next, row, front, -1, clearance, stage);
       next = yield* wedgeSideSteps(next, row, front, 1, clearance, stage);
     }
@@ -2121,7 +2010,7 @@ interface RowSight extends Pick<SightTry, 'cost' | 'blind' | 'worst'> {
   readonly seen: FittedRow;
 }
 
-/** The moves of row 0 for the sight of the back desks ({@link moveFrontSteps}). */
+/** The moves of a desk row for the sight of the back desks behind it ({@link moveFrontSteps}). */
 const FRONT_MOVES = {
   /** The largest number of rounds of the greedy search. */
   rounds: 4,
@@ -2136,8 +2025,8 @@ const FRONT_MOVES = {
 
 /**
  * The hidden share of the head and the baton paw of a back desk player ({@link SightResult}) from
- * which row 1 tries the gap of the conductor ({@link sightRowsSteps}). A player that sees most of
- * the conductor keeps its desk, so that a small fault does not move the desks into the gap.
+ * which a back desk row tries the gap of the conductor ({@link sightRowsSteps}). A player that sees
+ * most of the conductor keeps its desk, so that a small fault does not move the desks into the gap.
  */
 const OPEN_GAP_HIDDEN = 0.5;
 
@@ -2223,11 +2112,11 @@ interface RowSearch {
   readonly arcs: readonly number[];
   /** The largest arc from each player to its right neighbor, in radians ({@link seatBonds}). */
   readonly bonds: readonly number[];
-  /** The stage side when the row keeps the view of the audience ({@link AUDIENCE}), or `null`. */
+  /** The stage side when the row keeps the view of the audience (`AUDIENCE`), or `null`. */
   readonly view: number | null;
   /**
    * The smallest angle of a back desk player from 0°, or `null` for the other rows: the angle of
-   * the inner first desks, so that a desk fits into the gap between two players of row 0.
+   * the inner first desks, so that a desk fits into the gap between two players of desk row 0.
    */
   readonly inner: number | null;
   /** The known sights of the players of the row, or `null`. */
@@ -2251,7 +2140,7 @@ function rowSearchOf(
   done: readonly FittedRow[],
   memo: SightMemo | null,
 ): RowSearch {
-  const front = done.find((d) => d.row === 0);
+  const front = done.find((d) => d.desk === 0);
   const arcs = packedArcs(row);
   return {
     pass,
@@ -2260,9 +2149,8 @@ function rowSearchOf(
     blockers: blockersOf(pass.soloists, done),
     arcs,
     bonds: seatBonds(row, arcs),
-    view: row.row >= AUDIENCE.firstRow ? pass.stage.side : null,
-    inner:
-      row.row === BACK_DESK_ROW && front ? Math.min(...front.angles.map((a) => Math.abs(a))) : null,
+    view: row.desk === null ? pass.stage.side : null,
+    inner: isBackDesk(row) && front ? Math.min(...front.angles.map((a) => Math.abs(a))) : null,
     memo,
   };
 }
@@ -2379,12 +2267,12 @@ function* seeRowSteps(
 }
 
 /**
- * Counts the blocked players of row 0 at its places, past the soloists and the other players of
- * the row.
+ * Counts the blocked players of the desk row in front at its places, past the soloists and the
+ * other players of the row.
  *
  * @param pass The inputs of the pass.
- * @param front Row 0.
- * @param placement The places of row 0.
+ * @param front The desk row in front.
+ * @param placement The places of the desk row in front.
  * @returns The number of blocked players.
  */
 function frontBlind(pass: SightPass, front: FittedRow, placement: RowPlacement): number {
@@ -2401,14 +2289,14 @@ function frontBlind(pass: SightPass, front: FittedRow, placement: RowPlacement):
 }
 
 /**
- * Lists the runs of row 0 players that can move for the blocked back desk players
- * ({@link moveFrontSteps}). For each of the two players of row 0 nearest to a blocked player,
+ * Lists the runs of the players of the desk row in front that can move for the blocked back desk
+ * players ({@link moveFrontSteps}). For each of the two front players nearest to a blocked player,
  * the runs are the player alone, the player with one neighbor, and the player with all players
  * to the inside or to the outside on its side.
  *
  * @param blind The angles of the blocked back desk players.
- * @param angles The angles of row 0.
- * @returns The runs, as indices of row 0.
+ * @param angles The angles of the desk row in front.
+ * @returns The runs, as indices of the desk row in front.
  */
 function frontRuns(blind: readonly number[], angles: readonly number[]): number[][] {
   const runs: number[][] = [];
@@ -2442,13 +2330,13 @@ function frontRuns(blind: readonly number[], angles: readonly number[]): number[
 }
 
 /**
- * Makes the memo of the sights of row 1 for one move of row 0. A front player hides no target of
- * a back player more than {@link FRONT_MOVES}.reach away in angle, so the key holds only the
- * moves of the front players near the angle.
+ * Makes the memo of the sights of a back desk row for one move of the desk row in front. A front
+ * player hides no target of a back player more than {@link FRONT_MOVES}.reach away in angle, so the
+ * key holds only the moves of the front players near the angle.
  *
- * @param known The sights of row 1 over all moves, by key.
- * @param next The angles of row 0 after the move.
- * @param steps The move of each player of row 0 from its angle after its sight pass, in steps of
+ * @param known The sights of the back desk row over all moves, by key.
+ * @param next The angles of the desk row in front after the move.
+ * @param steps The move of each front player from its angle after its sight pass, in steps of
  *   {@link CONDUCTOR_SIGHT}.nudgeStep.
  * @returns The memo.
  */
@@ -2475,21 +2363,22 @@ function frontMemo(
 }
 
 /**
- * Moves the players of row 0 so that the back desks of row 1 see the conductor, in steps (design
- * 4.5, seat geometry). The spread gives each gap of row 0 the same arc, but a desk of two partners
- * fits into a gap only when the gap is a little larger. A greedy search tries the runs of
+ * Moves the players of a desk row so that the back desks behind it see the conductor, in steps
+ * (design 4.5, seat geometry). The spread gives each gap of the row the same arc, but a desk of two
+ * partners fits into a gap only when the gap is a little larger. A greedy search tries the runs of
  * {@link frontRuns}. Each run moves by 1° steps up to {@link FRONT_MOVES}.shift, and the move with
- * the lowest cost of row 1 wins, for up to {@link FRONT_MOVES}.rounds rounds. A move keeps the
- * packed arcs, the arcs of the seats ({@link seatBonds}), the packed gap of the conductor, the
- * stage, the gaps to the other items, and the sight of row 0 past the soloists.
+ * the lowest cost of the back desk row wins, for up to {@link FRONT_MOVES}.rounds rounds. A move
+ * keeps the packed arcs, the arcs of the seats ({@link seatBonds}), the packed gap of the
+ * conductor, the stage, the gaps to the other items, and the sight of the front row past the
+ * soloists.
  *
  * @param pass The inputs of the pass.
- * @param front Row 0 after its sight pass.
- * @param at The index of row 0 in `pass.rows`.
- * @param back Row 1 after the spread.
- * @param n The index of row 1 in `pass.rows`.
- * @param first Row 1 behind the spread row 0.
- * @returns The steps, which return row 0 and row 1.
+ * @param front The desk row in front after its sight pass.
+ * @param at The index of the desk row in front in `pass.rows`.
+ * @param back The back desk row after the spread.
+ * @param n The index of the back desk row in `pass.rows`.
+ * @param first The back desk row behind the spread desk row in front.
+ * @returns The steps, which return the desk row in front and the back desk row.
  */
 function* moveFrontSteps(
   pass: SightPass,
@@ -2569,9 +2458,9 @@ function* moveFrontSteps(
 /**
  * Places each row so that each player sees the head and the baton paw of the conductor (design
  * 4.5, seat geometry), from the front row to the back row ({@link seeRowSteps}). All rows stand
- * on the stage floor. After row 1, the players of row 0 move for the back desks
+ * on the stage floor. After each back desk row, the players of the desk row in front move for it
  * ({@link moveFrontSteps}). When a back desk stays blocked and loses at least
- * {@link OPEN_GAP_HIDDEN} of the conductor, row 1 tries again with the gap of the conductor open:
+ * {@link OPEN_GAP_HIDDEN} of the conductor, its row tries again with the gap of the conductor open:
  * its inner players can pass 0°, and the view of the audience counts in the cost. The row keeps
  * this try only when it has fewer blocked players.
  *
@@ -2586,9 +2475,9 @@ function* sightRowsSteps(pass: SightPass): Steps<{ rows: FittedRow[]; blind: num
   const blind: number[] = [];
   for (const [n, row] of pass.rows.entries()) {
     let result = yield* seeRowSteps(pass, row, n, done, null);
-    const at = done.findIndex((d) => d.row === 0);
-    const front = done[at];
-    if (row.row === BACK_DESK_ROW && result.blind.length > 0 && front) {
+    const front = deskInFront(done, row);
+    const at = front ? done.indexOf(front) : -1;
+    if (result.blind.length > 0 && front) {
       const moved = yield* moveFrontSteps(pass, front, at, row, n, result);
       done[at] = moved.front;
       result = moved.back;
@@ -2604,8 +2493,6 @@ function* sightRowsSteps(pass: SightPass): Steps<{ rows: FittedRow[]; blind: num
 
 /** The joint search of the lanes to the conductor ({@link laneSearchSteps}). */
 const LANES = {
-  /** The first row whose blocked players start a search: row 1, the back desks of the strings. */
-  firstRow: 1,
   /** The largest number of passes over the blocked players. */
   passes: 2,
   /** The largest move of a run of players in one try, in steps of 1°. */
@@ -2620,8 +2507,9 @@ interface LaneSight {
 
 /**
  * Finds the sight of a player in the lane search, past the soloists, the rows in front, and the
- * other players of its row ({@link rowSightOf}). From row 2, the view of the audience counts in
- * the cost, as in the sight sweep. Each step of 1° off the angle after the sight pass adds 1.
+ * other players of its row ({@link rowSightOf}). From the first row behind the strings, the view of
+ * the audience counts in the cost, as in the sight sweep. Each step of 1° off the angle after the
+ * sight pass adds 1.
  *
  * @param pass The inputs of the pass.
  * @param rows The rows, from the front.
@@ -2660,7 +2548,7 @@ function laneSightOf(
   const moved = Math.abs((row.angles[k] ?? 0) - (start[n]?.[k] ?? 0)) / CONDUCTOR_SIGHT.nudgeStep;
   const least = sightCost(seen) + moved;
   // The view of the audience only adds to the cost, so a cost above the bound needs no view.
-  if (row.row < AUDIENCE.firstRow || least >= bound) {
+  if (row.desk !== null || least >= bound) {
     return { blind: seen.sight === 2, cost: least };
   }
   const view = audienceShare(member.sight, place, solidFront, pass.stage.side);
@@ -2686,15 +2574,16 @@ interface LaneLimits {
  * Gives the limits of the moves of a row in the lane search (design 4.5, seat geometry, lanes).
  * Neighbors keep their packed arcs, and an arc grows to at most 1.6 m, or its arc after the sight
  * pass. Each seat stays within ±90°, and the outer player of each side does not pass its spread
- * angle. In rows 0 and 1, each player stays on its side of 0°. Row 0 keeps the gap of the
+ * angle. In the desk rows, each player stays on its side of 0°. Desk row 0 keeps the gap of the
  * conductor, does not pass its packed angles to the inside, and its inner players do not pass the
- * back desks of row 1 to the outside. A back desk of row 1 outside the gap stays outside it.
+ * back desks to the outside. A back desk outside the gap stays outside it.
  *
  * @param row The row after the sight pass.
  * @param spread The angles of the row after the spread.
  * @param packed The angles of the row before the spread.
- * @param gap The smallest angle of a first desk player from 0°, for row 1.
- * @param back The smallest angle from 0° of a back desk outside the gap on each side, for row 0.
+ * @param gap The smallest angle of a first desk player from 0°, for a back desk row.
+ * @param back The smallest angle from 0° of a back desk outside the gap on each side, for desk
+ *   row 0.
  * @returns The limits.
  */
 function laneLimitsOf(
@@ -2711,7 +2600,7 @@ function laneLimitsOf(
   const widest = angles.map((a, i) => {
     const next = angles[i + 1];
     if (next === undefined || (row.split && i === lastLeft)) {
-      // The pair at 0° of rows 0 and 1 has no arc limit: it is the gap of the conductor.
+      // The pair at 0° of a desk row has no arc limit: it is the gap of the conductor.
       return Infinity;
     }
     return Math.max(SPREAD_LIMITS.maxArc / row.radius, next - a);
@@ -2719,14 +2608,14 @@ function laneLimitsOf(
   const sideGap = (side: number): number =>
     Math.min(...angles.filter((a) => side * a > 0).map((a) => side * a));
   const least = angles.map((a, i) => {
-    if (row.row === 0) {
+    if (row.desk === 0) {
       return Math.max(Math.abs(packed[i] ?? 0), sideGap(Math.sign(a)));
     }
-    return row.row === BACK_DESK_ROW && Math.abs(a) >= gap - 1e-9 ? gap : 0;
+    return isBackDesk(row) && Math.abs(a) >= gap - 1e-9 ? gap : 0;
   });
   const most = angles.map((a, i) => {
     const edge = ends.has(i) ? Math.abs(spread[i] ?? a) : SPREAD_LIMITS.maxAngle;
-    const inner = row.row === 0 && Math.abs(a) <= sideGap(Math.sign(a)) + 1e-9;
+    const inner = row.desk === 0 && Math.abs(a) <= sideGap(Math.sign(a)) + 1e-9;
     return inner ? Math.min(edge, back(Math.sign(a))) : edge;
   });
   return { arcs, widest, least, most };
@@ -2826,7 +2715,7 @@ function laneOwners(rows: readonly FittedRow[]): Map<Obstacle, readonly [n: numb
  * Moves the players of all rows together so that the players behind the strings see the
  * conductor through lanes in the rows in front (design 4.5, seat geometry, lanes), in steps. The
  * sight pass places one row at a time, so it cannot keep a lane open for a row behind. For each
- * blocked player from row 1, from the front, the search tries runs of the items that hide the
+ * blocked player from desk row 1, from the front, the search tries runs of the items that hide the
  * conductor from it, and of the player itself ({@link laneRuns}). Each run moves by 1° steps up
  * to {@link LANES}.reach, and keeps the limits of {@link laneLimitsOf}, the stage, and the gaps to
  * the other items. The move with the lowest total cost of all players wins, if it lowers the cost
@@ -2843,9 +2732,9 @@ function* laneSearchSteps(
 ): Steps<{ rows: FittedRow[]; blind: number }> {
   const rows = [...seen];
   const start = rows.map((r) => [...r.angles]);
-  const front = rows.find((r) => r.row === 0);
+  const front = rows.find((r) => r.desk === 0);
   const gap = front ? Math.min(...front.angles.map((a) => Math.abs(a))) : 0;
-  const backDesks = rows.find((r) => r.row === BACK_DESK_ROW)?.angles ?? [];
+  const backDesks = rows.filter(isBackDesk).flatMap((r) => r.angles);
   const back = (side: number): number =>
     Math.min(
       SPREAD_LIMITS.maxAngle,
@@ -2867,7 +2756,7 @@ function* laneSearchSteps(
   for (let p = 0; p < LANES.passes; p++) {
     let moved = false;
     for (const [n, row] of rows.entries()) {
-      if (row.row < LANES.firstRow) {
+      if (row.desk === 0) {
         continue;
       }
       for (const k of row.members.keys()) {
@@ -2997,7 +2886,7 @@ function* bestLaneMoveSteps(
         if (q < m) {
           return;
         }
-        const view = r.row >= AUDIENCE.firstRow ? pass.stage.side : null;
+        const view = r.desk === null ? pass.stage.side : null;
         r.members.forEach((member, j) => {
           const at = r.placement.players[j]?.place;
           if (!at) {
@@ -3145,26 +3034,6 @@ export function layoutScene(score: Score, models = new ModelCache()): SceneLayou
 }
 
 /**
- * Finds if a keyboard of the orchestra takes the place of the piano soloist (design 4.2): the
- * first keyboard of a score with no soloist. The caller first gives a harpsichord of the continuo
- * its own place ({@link isContinuo}). At the front left of the conductor, the case and the
- * open lid stand in front of the rows, so they hide the conductor from no player, as the piano
- * of `orchestra-latest.png`.
- *
- * @param score The score.
- * @param seat The seat of the player.
- * @param groups The row groups of the players before it.
- * @returns True if the player sits at the place of the piano soloist.
- */
-function takesSoloPlace(
-  score: Score,
-  seat: Seat | undefined,
-  groups: readonly RowGroup[],
-): boolean {
-  return score.soloist === null && seat?.section === 'piano' && !groups.includes('soloist');
-}
-
-/**
  * Calculates the layout of a score as {@link layoutScene} does, in steps (design 7.2). The steps
  * build each player model that the layout needs.
  *
@@ -3175,45 +3044,44 @@ function takesSoloPlace(
  */
 export function* layoutSceneSteps(score: Score, models: ModelCache): Steps<SceneLayout> {
   const cast = castScore(score);
-  const form = chamberFormOf(score.seats);
-  const groups: RowGroup[] = [];
+  const orchestra = orchestraOf(score);
+  const plan = planSeating(orchestra);
   const members: Member[] = [];
   for (const [index, c] of cast.entries()) {
     yield* models.getSteps(c.species, c.instrument, c.kettles, c.support);
     yield;
     const seat = score.seats[c.seatIndex];
-    if (form === 'solo' || form === 'recital') {
-      // A player alone or in a recital has the place of a soloist, with no turn and no stand.
-      groups.push('soloist');
-    } else if (form === 'arc' && seat?.section === 'piano') {
-      groups.push('piano');
-    } else if (form === 'arc') {
-      groups.push(seat ? groupOf(seat, c.player) : 'choir');
-    } else if (c.seatIndex !== score.soloist && isContinuo(seat)) {
-      groups.push('continuo');
-    } else if (c.seatIndex === score.soloist || takesSoloPlace(score, seat, groups)) {
-      groups.push('soloist');
-    } else if (c.seatIndex === score.vocalSoloists) {
-      groups.push('vocal-soloists');
-    } else {
-      groups.push(seat ? groupOf(seat, c.player) : 'choir');
-    }
+    const planned = plan.seats[index];
+    const part = planned ? orchestra.parts[planned.partIndex] : undefined;
+    const area = planned?.area ?? 'choir';
+    // A keyboard in a row faces along the row. The harpsichord of the continuo in an orchestra
+    // faces the podium, with its tip toward the audience.
+    const turned =
+      area === 'row' &&
+      part?.instrument === 'piano' &&
+      (plan.form === 'chamber' || part.role !== 'continuo');
     const section = !seat || seat.section === 'sound-only' ? 'choir' : seat.section;
-    members.push(memberOf(c, index, section, models, groups.at(-1) ?? 'choir'));
+    members.push(memberOf(c, index, section, models, area, turned));
   }
   yield* models.getSteps(CONDUCTOR.species, CONDUCTOR.instrument);
   yield;
-  if (form) {
-    return layoutChamber(form, members, cast, groups);
+  const membersAt = (indexes: readonly number[]): Member[] =>
+    indexes.flatMap((i) => {
+      const member = members[i];
+      return member ? [member] : [];
+    });
+  if (plan.form !== 'orchestra') {
+    return layoutChamber(plan.form, members, cast, membersAt(plan.rows[0]?.seats ?? []));
   }
-  const inGroup = (group: RowGroup): Member[] => members.filter((m) => groups[m.index] === group);
+  const inArea = (area: SeatArea): Member[] =>
+    members.filter((m) => plan.seats[m.index]?.area === area);
   const players: (PlayerPlace | undefined)[] = members.map(() => undefined);
   const fixed: Obstacle[] = [conductorObstacle(CENTER, models)];
 
   let soloistFront = -Infinity;
   const soloPianos: Obstacle[] = [];
   const soloists: Obstacle[] = [];
-  for (const member of inGroup('soloist')) {
+  for (const member of inArea('soloist')) {
     const soloist = placeSoloist(member);
     players[member.index] = soloist.place;
     fixed.push(soloist.obstacle);
@@ -3224,16 +3092,14 @@ export function* layoutSceneSteps(score: Score, models: ModelCache): Steps<Scene
     soloistFront = Math.max(soloistFront, soloist.front);
   }
 
+  // The rows of the seating plan: the desk rows of the strings in wedges, then the back rows.
   const rows: FittedRow[] = [];
   let radius = FIRST_ROW_RADIUS - ROW_STEP;
-  for (const [n, rowGroups] of rowsOf(groups).entries()) {
-    const row = rowGroups.flatMap(inGroup);
-    if (row.length === 0) {
-      continue;
-    }
+  for (const row of plan.rows) {
     const fit = yield* fitRowSteps(
-      row,
-      n,
+      membersAt(row.seats),
+      rows.length,
+      row.desk,
       radius + ROW_STEP,
       clearanceOf(fixed, soloPianos, rows, []),
     );
@@ -3259,8 +3125,8 @@ export function* layoutSceneSteps(score: Score, models: ModelCache): Steps<Scene
     obstacles,
     soloistFront,
   };
-  const singers = inGroup('choir');
-  const soloSingers = inGroup('vocal-soloists');
+  const singers = inArea('choir');
+  const soloSingers = inArea('vocal-soloist');
   const choirLevels = RISER.levels - (soloSingers.length > 0 ? 1 : 0);
   // The count of levels that gives the smallest stage wins, and fewer levels win a tie.
   let best = Infinity;

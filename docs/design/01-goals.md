@@ -48,6 +48,9 @@ These rules decide where two sources differ:
   sizes.
 - The orchestra sits on a flat stage floor. Only the choir stands on risers (4.5), also where
   `hall-target.webp` shows risers under the orchestra.
+- The rows of the orchestra follow the seating of a real orchestra
+  (`docs/reference/orchestra-seating.md`): the strings sit in wedges, and only the first desk of
+  each section sits next to the podium (4.2, seating plan).
 
 ### The animals
 

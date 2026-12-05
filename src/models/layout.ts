@@ -71,7 +71,7 @@ export interface SceneLayout {
  */
 export const SEATED_ARC = 0.95;
 
-/** The radius of row 0 (design 4.5, seat geometry). */
+/** The radius of desk row 0 (design 4.5, seat geometry). */
 export const FIRST_ROW_RADIUS = 2.4;
 
 /**

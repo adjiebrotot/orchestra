@@ -53,19 +53,20 @@ in a line at the back, as the Vienna Philharmonic seats them. The diagram shows 
                           back of the stage
 ┌──────────────────────────────────────────────────────────────────┐
 │                        choir (on risers)                         │
-│ row 4:  percussion  contrabasses  timpani  trombones  tuba       │
-│ row 3:        horns   clarinets | bassoons   trumpets            │
-│ row 2:  keyboard  harp   flutes | oboes                          │
-│ row 1: 1st violins  2nd violins | violas  cellos  (other desks)  │
-│ row 0: 1st violins  2nd violins | violas  cellos  (first desks)  │
+│ back row 3:  percussion  contrabasses  timpani  trombones  tuba  │
+│ back row 2:       horns   clarinets | bassoons   trumpets        │
+│ back row 1:  keyboard  harp   flutes | oboes                     │
+│ desk rows 1 and up: 1st violins  2nd violins | violas  cellos    │
+│ desk row 0:   1st violins  2nd violins | violas  cellos          │
 │     soloist (piano)        [bear on the podium]                  │
 └──────────────────────────────────────────────────────────────────┘
                         front of the stage
 ```
 
-- The strings sit in wedges. The first desk of each string seat (its players 0 and 1) sits in
-  the front row, and its other desks sit in the row behind it. The rows spread to the side edges,
-  as in the reference image (4.5, seat geometry).
+- The strings sit in wedges, as in a real orchestra (seating plan, below). Desk row 0 holds only
+  the first desk of each section, next to the podium. The other desks fill the desk rows behind
+  it, so a large section has more rows. The rows spread to the side edges, as in the reference
+  image (4.5, seat geometry).
 - A harpsichord that is not the soloist of 3.8 plays the continuo. It sits in the middle of the
   row behind the strings, with its tip toward the audience, so that its player faces the
   conductor over the case. The contrabasses leave the back row and sit at its right. This is the
@@ -77,14 +78,15 @@ in a line at the back, as the Vienna Philharmonic seats them. The diagram shows 
   end of the case, and no player sits behind it.
 - Another keyboard of the orchestra (a celesta or an organ that is not the soloist of 3.8) sits at
   the place of the piano soloist when the score has no soloist, as the piano of
-  `orchestra-latest.png`. In row 2, its case and its open lid hid the conductor from the players
-  behind it. With a soloist, it sits at the left of the harp, as the celesta of a professional
-  orchestra. With no harp and no woodwinds, it then sits in the middle behind the strings.
+  `orchestra-latest.png`. In the first back row, its case and its open lid hid the conductor from
+  the players behind it. With a soloist, it sits at the left of the harp, as the celesta of a
+  professional orchestra. With no harp and no woodwinds, it then sits in the middle behind the
+  strings.
 - The instrument rows stand on the stage floor. Only the choir stands on risers. The layout
   clears the sight lines by the seat places only (4.5, seat geometry). The players look through
   the gaps of the rows in front. A back desk of the strings looks through the gap between the two
-  players of the first desk in front of it, so the first desks move a little to give each such
-  gap the room of a desk. The winds, the brass, and the percussion look through the gap of the
+  players of the desk in front of it, so the desks in front move a little to give each such gap
+  the room of a desk. The winds, the brass, and the percussion look through the gap of the
   conductor between the second violins and the violas, so the inner first desks move out to make
   this gap wide. A joint search of all rows then opens lanes for the players behind (4.5, lanes).
   A few players behind the strings stay blocked.
@@ -2871,28 +2873,29 @@ the audience (the front).
 
 **Seat geometry**
 
-The seats stand in arcs around the podium center (`models/layout-scene.ts`), and all players
-face the podium, except the pianist. An angle of 0° points from the podium to the back (-z), and
+The seats stand in the rows of the seating plan (4.2), in arcs around the podium center
+(`models/layout-scene.ts`). All players face the podium, except the pianist. An angle of 0° points from the podium to the back (-z), and
 negative angles are on the left. A seat at the angle `a` and the radius `r` is at
 `podium + (r × sin a, 0, -r × cos a)`.
 
 - A seated player uses at least `SEATED_ARC`, and neighbors keep `FOOTPRINT_GAP` between their
   footprints. Two string players share one stand (`STAND_DISTANCE`). Each wind player has a
   stand.
-- Rows 0 and 1 hold the strings: the violins left of 0°, the violas and the cellos right of it,
-  so no string player sits behind the conductor. The other rows are centered on 0° and span at
+- The desk rows hold the strings: the violins left of 0°, the violas and the cellos right of it,
+  so no string player sits behind the conductor. The back rows are centered on 0° and span at
   most 160°.
 - Each row stands at least `ROW_STEP` behind the row in front, and then moves back until its
   footprints clear the items in front. A player behind a piano case keeps `PIANO_REACH_GAP`,
   because it reaches toward the case in play.
 - The choir risers stand behind the last row, each level higher, so the back row hides no singer.
 - After the stage size, each row spreads to the side edges (`SPREAD_LIMITS`), because the packed
-  rows left the front corners empty. Then row 0 widens the gap of the conductor
+  rows left the front corners empty. Then desk row 0 widens the gap of the conductor
   (`CONDUCTOR_GAPS`): the inner first desk of each side moves out to the angle of the gap, or to
-  the largest angle below it that fits, and its outer neighbors keep their packed arcs. Then row 1
-  moves its back desks toward their first desks, as the wedges of a professional orchestra.
-- Row 1 reserves the band of its items over the whole arc (`backDeskBand()`): from the lip in front
-  of its stands to the back of its chairs. The other rows keep their gaps from the band, so that
+  the largest angle below it that fits, and its outer neighbors keep their packed arcs. Then each
+  back desk row moves its desks toward the desks of the row in front, as the wedges of a
+  professional orchestra.
+- Each back desk row reserves the band of its items over the whole arc (`backDeskBand()`): from
+  the lip in front of its stands to the back of its chairs. The other rows keep their gaps from the band, so that
   the back desks can move along the arc after the spread. The band gives fewer blocked players
   than no band, and the other rows have no band, so that the stage stays small.
 - **Sight lines.** After the spread and the wedges, each player sees the head and the baton paw of
@@ -2915,22 +2918,23 @@ negative angles are on the left. A seat at the angle `a` and the radius `r` is a
     most `SPREAD_LIMITS.maxArc`, or their packed arc or their arc after the spread when one of
     these is longer. Reason: with no limit, the search moved the inner one of two horns to the
     gap of the conductor, 2.9 m from its partner at the edge of the spread.
-    The strings keep the gap of the conductor: the back desks of row 1 stay at least as far from
-    0° as the inner first desks. When the angles of the search do not fit, the search runs again
-    and skips each angle at which a player or its own stand does not fit (`fitsAt()`). From row
-    2, the view of the audience (`AUDIENCE`) also counts in the cost, because a small animal
-    behind the strings can hide in the low wide shots of Cinematic.
-  - **First desks.** The spread gives each gap of row 0 the same arc, but a desk of two partners
-    fits into the gap between two first desk players only when the gap is a little larger. When a
-    back desk player stays blocked, a greedy search moves runs of row 0 players next to it (the
-    player alone, with one neighbor, or with all players to the inside or to the outside) by 1°
-    steps (`FRONT_MOVES`), and keeps the move with the lowest cost of row 1. A move keeps the
-    packed arcs, the arcs of the seats (`seatBonds()`), the gap of the conductor of the spread row 0, the stage, the gaps to the other items, and the
-    sight of row 0 past the soloists. Real back desks also sit behind the gaps of the desks in
+    The strings keep the gap of the conductor: the back desks stay at least as far from 0° as the
+    inner first desks. When the angles of the search do not fit, the search runs again and skips
+    each angle at which a player or its own stand does not fit (`fitsAt()`). In the back rows, the
+    view of the audience (`AUDIENCE`) also counts in the cost, because a small animal behind the
+    strings can hide in the low wide shots of Cinematic.
+  - **Desks in front.** The spread gives each gap of a desk row the same arc, but a desk of two
+    partners fits into the gap between two players in front only when the gap is a little larger.
+    When a back desk player stays blocked, a greedy search moves runs of the players of the desk
+    row in front next to it (the player alone, with one neighbor, or with all players to the
+    inside or to the outside) by 1° steps (`FRONT_MOVES`), and keeps the move with the lowest cost
+    of the back desk row. A move keeps the packed arcs, the arcs of the seats (`seatBonds()`), the
+    gap of the conductor of the spread desk row 0, the stage, the gaps to the other items, and the
+    sight of the front row past the soloists. Real back desks also sit behind the gaps of the desks in
     front.
-  - **Open gap.** On a small stage, one side of row 1 can have no free arc, for
+  - **Open gap.** On a small stage, one side of a back desk row can have no free arc, for
     example six violin back desks beside a keyboard at the front left. When a back desk player
-    still loses `OPEN_GAP_HIDDEN` of the head and the baton paw, row 1 searches again with the
+    still loses `OPEN_GAP_HIDDEN` of the head and the baton paw, the row searches again with the
     gap open: its inner players can pass 0°, up to the packed arc from the inner player of the
     other side, and the view of the audience counts in the cost. The row keeps this search only
     when it has fewer blocked players. A player that sees most of the conductor keeps its desk,
@@ -2940,13 +2944,13 @@ negative angles are on the left. A seat at the angle `a` and the radius `r` is a
     the score, because a keyboard or many first desks on one side leave less room.
   - **Lanes.** The sight pass places one row at a time, so it cannot keep a lane open for a row
     behind. After the pass, a joint search moves the players of all rows (`laneSearchSteps()`).
-    For each blocked player from row 1, from the front, it tries runs of the items that hide the
+    For each blocked player from desk row 1, from the front, it tries runs of the items that hide the
     conductor from it and of the player itself: the player alone, with one neighbor, or with all
     players to the inside or to the outside on its side. Each run moves by 1° steps up to
     `LANES.reach`. A move keeps the packed arcs, arcs of at most 1.6 m or the arc after the pass,
     the spread angles of the outer players, the gap of the conductor, the back desks outside it,
     the stage, and the gaps to the other items. It must lower the cost of the blocked player and
-    the sum of the costs of all players (`sightCost()`, with the view of the audience from row 2).
+    the sum of the costs of all players (`sightCost()`, with the view of the audience in the back rows).
     Thus a back desk of the violas can leave the gap of row 0 that a trumpet looks through, and
     take a free gap farther out. The search runs only on the gap of the conductor that the sight
     pass chose, because a search for each gap takes too much time.
