@@ -23,8 +23,9 @@ Live site: <https://www.pawchestra.com/>
     default.
   - "Town": the Christmas market of an old Nordic town on a winter evening.
   - "Island": the beach of a tropical island on a sunny day.
-- **Camera.** Select the cinematic camera, which follows the sections that play, or the free
-  orbit camera.
+- **Camera.** The free camera orbits the stage with a drag. The Cinematic camera (the clapperboard
+  button of the bar, or the key C) cuts between film shots of the sections that play, in a 21:9
+  frame.
 - **Section controls.** Solo or mute each section. The stage beam follows the soloists.
 - **Small static app.** The app runs in the browser with WebGL and Web Audio. The first download
   is less than 1 MB after gzip.
