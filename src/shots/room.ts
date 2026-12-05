@@ -222,6 +222,40 @@ export function roomReach(room: ShotRoom, origin: Vec3, direction: Vec3, slack =
   return reach;
 }
 
+/**
+ * The part of the reach of a ray in which a zoom out of the free camera slows down before the wall
+ * (design 2.5).
+ */
+export const ZOOM_STOP_SHARE = 0.1;
+
+/**
+ * Gives the distance of a camera after a zoom out toward a wall of a room (design 2.5). Far from
+ * the wall, the zoom moves the camera by its full step. In the last part of the reach
+ * ({@link ZOOM_STOP_SHARE}), the zoom slows down, and the camera comes nearer to the wall with
+ * each step, but it never gets to it. The speed of the zoom does not jump where it starts to slow
+ * down. Pure: the same input gives the same distance.
+ *
+ * @param from The distance from the target before the zoom, in meters.
+ * @param to The distance that the zoom gives with no wall, in meters: more than `from`.
+ * @param reach The distance from the target to the wall along the line of sight, in meters.
+ * @returns The distance after the zoom, in meters: `from` when the camera is at the wall or behind
+ *   it, `to` when no wall stops the ray, else less than `reach`.
+ */
+export function zoomOutToReach(from: number, to: number, reach: number): number {
+  if (from >= reach) {
+    return from;
+  }
+  if (reach === Infinity) {
+    return to;
+  }
+  const knee = ZOOM_STOP_SHARE * reach;
+  const start = reach - knee;
+  // The free distance is the distance that the zooms would give with no slow down.
+  const free = from <= start ? from : start - knee * Math.log((reach - from) / knee);
+  const next = free + (to - from);
+  return next <= start ? next : reach - knee * Math.exp(-(next - start) / knee);
+}
+
 /** A camera that looks at a target, such as the default view of design 4.5. */
 export interface RoomView {
   /** The point that the camera looks at. */

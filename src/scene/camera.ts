@@ -13,7 +13,7 @@ import {
   viewOffset,
 } from '../shots/frame.ts';
 import type { FrameClear, FrameCover, ScreenBox, ViewFrame } from '../shots/frame.ts';
-import { fitViewToRoom, roomExcess, roomReach } from '../shots/room.ts';
+import { fitViewToRoom, roomExcess, roomReach, zoomOutToReach } from '../shots/room.ts';
 import type { RoomView, ShotRoom } from '../shots/room.ts';
 import type { CameraPose } from '../shots/types.ts';
 import {
@@ -707,9 +707,9 @@ export class StageCamera {
    * ({@link roomReach}). When the wall is no longer in the way, it goes back out to the distance
    * that the user chose. The room is convex and holds the target, so the reach changes
    * continuously with the direction, and a drag moves the camera with no jump. A zoom in starts
-   * from the camera on the screen, so it moves the camera at once. A zoom out stops at the wall,
-   * and does nothing while the room holds the camera nearer than the distance that the user
-   * chose. A venue with no walls keeps the camera of the controls.
+   * from the camera on the screen, so it moves the camera at once. A zoom out slows down before
+   * the wall and stops at it ({@link zoomOutToReach}). It does nothing while the room holds the
+   * camera nearer than the distance that the user chose. A venue with no walls keeps the camera of the controls.
    *
    * The orbit controls also move the camera in their event handlers, so the distance of the
    * camera on the screen changes only by a zoom or by a limit of the controls.
@@ -738,7 +738,7 @@ export class StageCamera {
     } else if (distance < shown - ZOOM_EPSILON) {
       wanted = distance;
     } else if (distance > shown + ZOOM_EPSILON && shown >= wanted - ZOOM_EPSILON) {
-      wanted = Math.max(shown, Math.min(distance, reach));
+      wanted = zoomOutToReach(shown, distance, reach);
     }
 
     const next = Math.min(wanted, reach);

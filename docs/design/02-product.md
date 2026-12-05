@@ -189,8 +189,9 @@ page starts in Free mode (`app/camera-mode.ts`).
   that it looks at, up to the first wall (`roomReach()`). When the wall is no longer in the way,
   the camera goes back out to the distance that the user chose. The room is convex and holds
   that point, so the reach changes continuously with the direction: a drag moves the camera
-  with no jump. A zoom in starts from the camera on the screen. A zoom out stops at the wall,
-  and it does nothing while a wall holds the camera nearer than the distance of the user. The
+  with no jump. A zoom in starts from the camera on the screen. A zoom out slows down over the
+  last part of the reach (`zoomOutToReach()`, `ZOOM_STOP_SHARE`) and stops softly at the wall. It
+  does nothing while a wall holds the camera nearer than the distance of the user. The
   limits of the drag, the default view, and "Reset view" do not change. After a close shot, the
   orbit target moves back to the stage center (`FREE_TARGET_GLIDE`), and this move stays inside
   the room in the same way. Reason: a drag of about 22° to the side, a drag up past about 34°,
