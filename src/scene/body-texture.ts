@@ -4,6 +4,8 @@ import type { MeshStandardMaterial, WebGLProgramParametersWithUniforms } from 't
 import type { BodyTexture } from '../models/body-format.ts';
 import { loadBodyUvs } from './body-uvs.ts';
 import { addFurShading, createFurUniforms, furNormalScale } from './fur.ts';
+import { decodeMap } from './map-decode.ts';
+import type { MapReply, MapRequest } from './map-decode.ts';
 
 /**
  * The anisotropic filter of a color map or a normal map of a body: the fur of a seated
@@ -63,32 +65,70 @@ export function setBodyMapScale(scale: number): void {
   loadScale = scale;
 }
 
-/** The options of each decode: the map keeps its bytes, with no color change and no alpha. */
-const DECODE = { colorSpaceConversion: 'none', premultiplyAlpha: 'none' } as const;
+/** The Worker that decodes the maps at a smaller scale, made at its first use. */
+let mapWorker: Worker | null = null;
+
+/** The decodes that wait for the Worker, by the id of their request. */
+const waitingMaps = new Map<
+  number,
+  { readonly resolve: (bitmap: ImageBitmap) => void; readonly reject: (error: Error) => void }
+>();
+
+/** The id of the next request to the Worker. */
+let nextMapId = 0;
 
 /**
- * Decodes an image off the main thread, at a scale of each side. The resize of
- * `createImageBitmap()` needs the size of the image, so a smaller map decodes the file first and
- * then resizes that bitmap. A browser that ignores the resize gives the full size.
+ * Gives the Worker of the maps, and makes it at the first call. A failed load of the Worker
+ * fails each decode that waits.
+ *
+ * @returns The Worker.
+ */
+function mapWorkerOf(): Worker {
+  if (!mapWorker) {
+    const worker = new Worker(new URL('./map-worker.ts', import.meta.url), { type: 'module' });
+    worker.addEventListener('message', (event: MessageEvent<MapReply>) => {
+      const reply = event.data;
+      const waiting = waitingMaps.get(reply.id);
+      waitingMaps.delete(reply.id);
+      if (reply.type === 'decoded') {
+        waiting?.resolve(reply.bitmap);
+      } else {
+        waiting?.reject(new Error(reply.message));
+      }
+    });
+    worker.addEventListener('error', () => {
+      for (const waiting of waitingMaps.values()) {
+        waiting.reject(new Error('The Worker of the body maps did not load.'));
+      }
+      waitingMaps.clear();
+    });
+    mapWorker = worker;
+  }
+  return mapWorker;
+}
+
+/**
+ * Decodes an image off the main thread, at a scale of each side. A map at full size decodes on
+ * the main thread, because the browser decodes a file in a thread of its own. A smaller map
+ * decodes in a Worker (`decodeMap()`), because the resize of a bitmap runs in the thread of the
+ * call (design 7.2).
  *
  * @param blob The image file.
  * @param scale The scale of each side: 1, or a smaller part.
  * @returns The bitmap.
  */
-async function decodeMap(blob: Blob, scale: number): Promise<ImageBitmap> {
-  const full = await createImageBitmap(blob, DECODE);
+function decodeOffMain(blob: Blob, scale: number): Promise<ImageBitmap> {
   if (scale >= 1) {
-    return full;
+    return decodeMap(blob, scale);
   }
 
-  const small = await createImageBitmap(full, {
-    ...DECODE,
-    resizeWidth: Math.max(1, Math.round(full.width * scale)),
-    resizeHeight: Math.max(1, Math.round(full.height * scale)),
-    resizeQuality: 'high',
+  const worker = mapWorkerOf();
+  const id = nextMapId++;
+  return new Promise((resolve, reject) => {
+    waitingMaps.set(id, { resolve, reject });
+    const request: MapRequest = { id, blob, scale };
+    worker.postMessage(request, []);
   });
-  full.close();
-  return small;
 }
 
 /** The material with the color map of each shared material and image file. */
@@ -239,7 +279,7 @@ function startLoad(file: string, map: BodyMap, texture: BodyTexture): Promise<Im
     if (!response.ok) {
       throw new Error(`The map ${file} gave the status ${response.status}.`);
     }
-    return decodeMap(await response.blob(), scale);
+    return decodeOffMain(await response.blob(), scale);
   };
   const load = async (): Promise<ImageBitmap | null> => {
     const url = mapUrls()[`../../${file}`];

@@ -287,7 +287,10 @@ the load of its image in the next animation frame, from a lazy URL chunk of Vite
 (`import.meta.glob` of `scene/body-texture.ts`), and `createImageBitmap()` decodes it off the
 main thread. Its size is the smallest that shows the fur strands in a close view at a device
 pixel ratio of 2. The normal map of the fur (`<name>-normal.webp`) loads in the same way and in
-the same frame.
+the same frame. A tier that loads the maps at half size (2.6) decodes and resizes them in a Worker
+(`scene/map-worker.ts`), because the resize of a bitmap runs in the thread of the call. On the
+main thread, the resize of each body made a task of about 20 ms on the development Mac and of
+about 90 ms with the 4x CPU of a phone. The Worker gives the same pixels.
 
 The color map and the normal map of a body wait together in a queue of uploads (`queueUpload()`).
 The queue gives the maps of at most one body to the GPU in each animation frame. Thus the uploads
