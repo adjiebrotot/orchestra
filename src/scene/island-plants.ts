@@ -713,7 +713,7 @@ export function addClump(
 ): void {
   const random = mulberry32(seed);
   list.phase = random();
-  const count = CLUMP.leaves + Math.floor(random() * 8);
+  const count = Math.round((CLUMP.leaves + Math.floor(random() * 8)) * Math.sqrt(spread));
   const [shortest, longest] = CLUMP.leafLength;
   for (let k = 0; k < count; k++) {
     // The leaves turn by the golden angle, so that they spread evenly around the mound.

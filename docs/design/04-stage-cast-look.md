@@ -2448,9 +2448,10 @@ stay intact.
     with a few long blades and large hibiscus flowers on its outside (`addClump()`, `CLUMP` of
     `scene/island-plants.ts`). The inner leaves stand higher and are lighter, and the outer leaves
     lie low over the sand. A clump with a spread more than 1 has longer leaves that lie lower, so
-    it is wide and keeps its height. The clumps in front of the stage have a spread of 1.5 to 1.8.
-    Reason: a tall clump there hid the players from the low cameras of Cinematic mode and of the
-    blend into it.
+    it is wide and keeps its height. Its number of leaves grows with the square root of the
+    spread. The clumps in front of the stage have a spread of 1.8 to 2.2, so that the bottom
+    corners of the default view are dense. Reason: a tall clump there hid the players from the low
+    cameras of Cinematic mode and of the blend into it.
   - **Palms.** A trunk has eight sides. Each corner takes the light of the normal out of the
     trunk, so the trunk shades round (`PALM` of `scene/island-plants.ts`). Its radius is 2% less
     than the radius of the old trunk of six sides, so its mean width stays the same. A crown has
@@ -2525,8 +2526,8 @@ stay intact.
     show. The sky, the clouds, and the far islands draw at the far plane, after the opaque parts
     with the depth test and no depth write (`FAR_ORDER`).
   - **Frame.** Plants and boulders frame the default view, as in the target image
-    (`addFramePlants()`). At each side of the boardwalk, a clump with flowers, a banana plant,
-    and round boulders stand in the bottom corners of the view. They are low and stay in each
+    (`addFramePlants()`). At each side of the boardwalk, two wide low clumps with flowers and
+    round boulders stand in the bottom corners of the view. They are low and stay in each
     view, and a camera in front of them looks over them. A clump and a banana plant grow at each
     side of the deck. Three wide low clumps stand in front of each front corner of the stage
     (`addPlantings()`). The open sand between the groups stays clean: a tuft of beach grass

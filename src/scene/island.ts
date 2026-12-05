@@ -629,9 +629,9 @@ function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[
     // cameras of Cinematic mode pass here. A bush at each side and at each back corner, with a
     // banana plant behind the bush of the side.
     const tint = FLOWER_COLORS[0]!;
-    addClump(list, at(sign * (half - 0.3), half + 2.7), 0.5, 10 + sign, 4, tint, 1.8);
-    addClump(list, at(sign * (half + 2.4), half + 0.9), 0.7, 15 + sign, 4, tint, 1.6);
-    addClump(list, at(sign * (half + 1.0), half + 3.8), 0.5, 12 + sign, 3, tint, 1.8);
+    addClump(list, at(sign * (half - 0.3), half + 2.7), 0.5, 10 + sign, 4, tint, 2.2);
+    addClump(list, at(sign * (half + 2.4), half + 0.9), 0.7, 15 + sign, 4, tint, 1.9);
+    addClump(list, at(sign * (half + 1.0), half + 3.8), 0.5, 12 + sign, 3, tint, 2.2);
     addFern(list, at(sign * (half + 2.2), half + 0.3), 0.7, 20 + sign);
     addBush(list, at(sign * (half + 1.2), -0.4), 0.85, 40 + sign, 4);
     addFern(list, at(sign * (half + 1.5), 1.2), 0.7, 45 + sign);
@@ -705,9 +705,9 @@ function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[
 /**
  * Adds the plants and the boulders that frame the default view (`VENUE_VIEW` of
  * `scene/venue.ts`), as in `island-target.webp`: at each side of the boardwalk, in the bottom
- * corners of the view, a clump with flowers, a banana plant, and round boulders. A clump and a
- * banana plant also grow at each side of the deck. The plants beside the boardwalk
- * are low and stay in each view. A camera in front of them looks over them at the stage.
+ * corners of the view, two wide low clumps with flowers and round boulders. A clump and a banana
+ * plant also grow at each side of the deck. The plants beside the boardwalk are low and stay in
+ * each view. A camera in front of them looks over them at the stage.
  *
  * @param list The triangles, with the bake of the shadows.
  * @param plan The plan of the land.
@@ -725,8 +725,8 @@ function addFramePlants(list: IslandFaces, plan: IslandPlan): void {
     const x = (out: number): number => sign * (side + out);
     const z = (back: number): number => front + back + (sign > 0 ? 0.25 : 0);
     const tint = sign < 0 ? red : pink;
-    addBanana(list, at(x(2.5), z(0.2)), 1.2, 851 + sign);
-    addClump(list, at(x(1.7), z(0.9)), 0.6, 841 + sign, 4, tint, 1.5);
+    addClump(list, at(x(2.6), z(0.1)), 0.6, 851 + sign, 3, tint, 1.9);
+    addClump(list, at(x(1.7), z(0.9)), 0.6, 841 + sign, 4, tint, 1.8);
     addRock(list, at(x(1.0), z(1.5)), 0.42, 811 + sign, 0.09, BOULDER.nearSplits);
     addRock(list, at(x(2.0), z(1.9)), 0.3, 831 + sign, 0.09, BOULDER.nearSplits);
     addRock(list, at(x(0.55), z(2.2)), 0.3, 821 + sign, 0.09, BOULDER.nearSplits);
