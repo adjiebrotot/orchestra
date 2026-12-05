@@ -51,10 +51,10 @@ import type { Anchor, Caster, IslandBake } from './island-mesh.ts';
 import {
   addBanana,
   addBush,
+  addClump,
   addCoconut,
   addFern,
   addGrass,
-  addHibiscus,
   addPalm,
   FLOWER_COLORS,
   PLANT_COLORS,
@@ -564,10 +564,10 @@ function inFront(half: number, x: number, z: number): boolean {
 }
 
 /**
- * Adds the plants: bushes with flowers and ferns at the corners and the sides of the stage,
- * banana plants behind them, plants at the feet of the palms, the undergrowth of the grove, and
- * tufts of beach grass. In front of the stage, only low plants grow ({@link inFront}). A tall
- * plant takes the cutaway.
+ * Adds the plants: wide low clumps with flowers and a fern in front of each front corner of the
+ * stage, bushes and ferns at the sides and the back corners, banana plants behind them, plants at
+ * the feet of the palms, the undergrowth of the grove, and tufts of beach grass. In front of the
+ * stage, only low plants grow ({@link inFront}). A tall plant takes the cutaway.
  *
  * @param list The triangles, with the bake of the shadows.
  * @param plan The plan of the land.
@@ -583,10 +583,15 @@ function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[
     list.anchor = NO_CUT;
   };
   for (const sign of [-1, 1]) {
-    // Low plants at each front corner of the stage, a clump at each side, and one at each back
-    // corner, with a banana plant behind the clump of the side.
-    addBush(list, at(sign * (half + 0.9), half + 0.7), 0.6, 10 + sign, 4);
-    addFern(list, at(sign * (half + 1.7), half + 0.1), 0.6, 20 + sign);
+    // Three wide low clumps of broad leaves with flowers in front of each front corner of the
+    // stage, in a bottom corner of the default view, and a fern. They stay low, because the low
+    // cameras of Cinematic mode pass here. A bush at each side and at each back corner, with a
+    // banana plant behind the bush of the side.
+    const tint = FLOWER_COLORS[0]!;
+    addClump(list, at(sign * (half - 0.3), half + 2.7), 0.5, 10 + sign, 4, tint, 1.8);
+    addClump(list, at(sign * (half + 2.4), half + 0.9), 0.7, 15 + sign, 4, tint, 1.6);
+    addClump(list, at(sign * (half + 1.0), half + 3.8), 0.5, 12 + sign, 3, tint, 1.8);
+    addFern(list, at(sign * (half + 2.2), half + 0.3), 0.7, 20 + sign);
     addBush(list, at(sign * (half + 1.2), -0.4), 0.85, 40 + sign, 4);
     addFern(list, at(sign * (half + 1.5), 1.2), 0.7, 45 + sign);
     addBush(list, at(sign * (half + 0.9), -half + 0.8), 0.7, 50 + sign, 2);
@@ -654,10 +659,9 @@ function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[
 /**
  * Adds the plants and the boulders that frame the default view (`VENUE_VIEW` of
  * `scene/venue.ts`), as in `island-target.webp`: at each side of the boardwalk, in the bottom
- * corners of the view, a hibiscus, a plant with wide leaves, a fern, and round boulders. A
- * hibiscus with a plant of wide leaves also grows at each side of the deck. The plants beside the
- * boardwalk are low and stay in each view. A camera in front of them looks over them at the
- * stage.
+ * corners of the view, a clump with flowers, a bush, a banana plant, a fern, and round boulders. A
+ * clump and a banana plant also grow at each side of the deck. The plants beside the boardwalk
+ * are low and stay in each view. A camera in front of them looks over them at the stage.
  *
  * @param list The triangles, with the bake of the shadows.
  * @param plan The plan of the land.
@@ -678,13 +682,13 @@ function addFramePlants(list: IslandFaces, plan: IslandPlan): void {
     addBush(list, at(x(1.1), z(-0.7)), 0.6, 881 + sign * 2, 3);
     addBanana(list, at(x(2.5), z(0.2)), 1.2, 851 + sign);
     addFern(list, at(x(0.6), z(0.5)), 0.5, 861 + sign);
-    addHibiscus(list, at(x(1.7), z(0.9)), 0.9, 841 + sign, tint);
+    addClump(list, at(x(1.7), z(0.9)), 0.6, 841 + sign, 4, tint, 1.5);
     addRock(list, at(x(1.0), z(1.5)), 0.42, 811 + sign, 0.09);
     addRock(list, at(x(2.0), z(1.9)), 0.3, 831 + sign, 0.09);
     addRock(list, at(x(0.55), z(2.2)), 0.3, 821 + sign, 0.09);
     // The plants at the side of the deck. A banana plant takes the cutaway, because it is tall.
     const beside = sign * (half + 1.0);
-    addHibiscus(list, at(beside, 2.4), 1.0, 891 + sign, sign < 0 ? pink : red);
+    addClump(list, at(beside, 2.4), 0.75, 891 + sign, 4, sign < 0 ? pink : red);
     addFern(list, at(beside - sign * 0.1, 3.5), 0.6, 901 + sign);
     addRock(list, at(beside + sign * 0.5, 3.9), 0.4, 911 + sign, 0.09);
     list.anchor = [beside + sign * 0.7, 0.9, 0.8];

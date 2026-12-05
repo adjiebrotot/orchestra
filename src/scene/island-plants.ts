@@ -32,6 +32,8 @@ export const PLANT_COLORS = {
   coconutRipe: [0.2, 0.12, 0.035],
   leaf: [0.01, 0.11, 0.028],
   leafLight: [0.06, 0.26, 0.03],
+  broad: [0.02, 0.13, 0.02],
+  broadLight: [0.075, 0.29, 0.03],
   ti: [0.22, 0.012, 0.05],
   banana: [0.03, 0.17, 0.02],
   fern: [0.03, 0.17, 0.02],
@@ -594,56 +596,113 @@ function addHibiscusFlower(
   list.cast = cast;
 }
 
+/** The form of a clump of tropical plants ({@link addClump}). */
+export const CLUMP = {
+  /** The least number of broad leaves of a clump. A clump adds up to 8 more. */
+  leaves: 44,
+  /** The length of a leaf, as a share of the height of the clump: the least and the most. */
+  leafLength: [0.5, 0.78],
+  /** The half width of a leaf, as a share of its length. */
+  leafWidth: 0.3,
+  /** The number of long arching leaves that stand out of the mound. */
+  blades: 6,
+  /** The radius of a flower, as a share of the height of the clump. */
+  flower: 0.16,
+} as const;
+
 /**
- * Adds a hibiscus: a round shrub of wide pointed leaves, with large flowers that face out of it.
+ * Adds a clump of tropical plants: a dense mound of broad leaves that face out and up from short
+ * stalks, a few long arching leaves, and large hibiscus flowers on the outside of the mound. The
+ * inner leaves stand higher and are younger and lighter, and the outer leaves lie low over the
+ * sand.
  *
  * @param list The triangles.
  * @param at The middle of its foot on the ground.
- * @param size The height, in meters.
+ * @param size The height of the mound, in meters.
  * @param seed The seed.
+ * @param flowers The number of flowers.
  * @param tint The linear color of the petals.
+ * @param spread The width of the clump, as a share of the width of a round clump. A clump with a
+ *   spread more than 1 has longer leaves that lie lower, and it keeps its height.
  */
-export function addHibiscus(
+export function addClump(
   list: IslandFaces,
   at: Vec3,
   size: number,
   seed: number,
+  flowers: number,
   tint: Rgb,
+  spread = 1,
 ): void {
   const random = mulberry32(seed);
-  const count = 16 + Math.floor(random() * 5);
   list.phase = random();
+  const count = CLUMP.leaves + Math.floor(random() * 8);
+  const [shortest, longest] = CLUMP.leafLength;
   for (let k = 0; k < count; k++) {
-    const length = size * (0.55 + 0.35 * random());
-    const color = mix(PLANT_COLORS.leafLight, PLANT_COLORS.frondYoung, random() * 0.7);
+    // The leaves turn by the golden angle, so that they spread evenly around the mound.
+    const around = k * 2.39996 + random() * 0.5;
+    const outer = random();
+    const reach = size * (0.06 + 0.34 * outer) * spread;
+    const foot: Vec3 = [
+      at[0] + Math.sin(around) * reach,
+      at[1] + size * (0.5 - 0.42 * outer) * (0.8 + 0.4 * random()),
+      at[2] + Math.cos(around) * reach,
+    ];
+    const length = size * (shortest + (longest - shortest) * random()) * Math.sqrt(spread);
+    const young = (1 - outer) * random();
+    const color = mix(
+      mix(PLANT_COLORS.broad, PLANT_COLORS.broadLight, 0.2 + 0.6 * random()),
+      PLANT_COLORS.frondYoung,
+      0.35 * young,
+    );
     addStrip(list, {
-      surface: ISLAND_SURFACES.blade,
-      foot: at,
-      around: (k / count) * Math.PI * 2 + random() * 0.5,
-      rise: 0.4 + random() * 0.95,
+      surface: ISLAND_SURFACES.broad,
+      foot,
+      around: around + (random() - 0.5) * 0.4,
+      rise: (1.0 - 0.75 * outer + (random() - 0.5) * 0.3) / Math.sqrt(spread),
       length,
-      droop: 0.3 + 0.2 * random(),
-      steps: 3,
-      halfWidth: () => length * 0.27,
-      hang: 0.3,
-      colors: [mix(color, [0, 0, 0], 0.55), color],
-      sway: [0, 0.3],
+      droop: 0.35 + 0.25 * random(),
+      steps: 4,
+      halfWidth: () => length * CLUMP.leafWidth,
+      hang: 0.32,
+      colors: [mix(color, [0, 0, 0], 0.6), mix(color, [0, 0, 0], 0.25 * random())],
+      sway: [0.05, 0.3],
     });
   }
-  const flowers = 4 + Math.floor(random() * 3);
+  for (let k = 0; k < CLUMP.blades; k++) {
+    const length = size * (0.8 + 0.4 * random());
+    const color = mix(PLANT_COLORS.leaf, PLANT_COLORS.leafLight, 0.4 + 0.5 * random());
+    addStrip(list, {
+      surface: ISLAND_SURFACES.blade,
+      foot: [at[0], at[1] + size * 0.2, at[2]],
+      around: random() * Math.PI * 2,
+      rise: 0.9 + random() * 0.5,
+      length,
+      droop: 0.45 + 0.2 * random(),
+      steps: 3,
+      halfWidth: () => length * 0.11,
+      hang: 0.3,
+      colors: [mix(color, [0, 0, 0], 0.5), color],
+      sway: [0, 0.35],
+    });
+  }
   for (let k = 0; k < flowers; k++) {
-    // A flower stands on the dome of the leaves and faces out of the shrub.
-    const a = (k / flowers) * Math.PI * 2 + random() * 0.8;
-    const lift = 0.45 + 0.4 * random();
+    // A flower stands on the outside of the mound and faces out of it.
+    const a = (k / Math.max(flowers, 1)) * Math.PI * 2 + random() * 1.2;
+    const lift = 0.6 + 0.5 * random();
     const out: Vec3 = [Math.sin(a) * Math.cos(lift), Math.sin(lift), Math.cos(a) * Math.cos(lift)];
-    const r = size * 0.52;
+    const r = size * (0.42 + 0.1 * random());
     addHibiscusFlower(
       list,
-      [at[0] + out[0] * r, at[1] + size * 0.1 + out[1] * r, at[2] + out[2] * r],
-      size * 0.15,
+      [
+        at[0] + out[0] * r * spread,
+        at[1] + size * 0.15 + out[1] * r * 0.8,
+        at[2] + out[2] * r * spread,
+      ],
+      size * Math.sqrt(spread) * CLUMP.flower * (0.85 + 0.3 * random()),
       tint,
       out,
-      a * 1.7,
+      random() * Math.PI,
     );
   }
 }

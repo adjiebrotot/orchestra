@@ -2442,6 +2442,13 @@ stay intact.
   - **Flowers.** A hibiscus flower has five wide petals that cup up and out from a dark red
     throat, and a stamen with yellow tips (`addHibiscusFlower()`). A small flower of a bush has
     five narrow petals and faces up (`addFlower()`).
+  - **Clumps.** A clump is a dense mound of 44 to 51 broad leaves that turn by the golden angle,
+    with a few long blades and large hibiscus flowers on its outside (`addClump()`, `CLUMP` of
+    `scene/island-plants.ts`). The inner leaves stand higher and are lighter, and the outer leaves
+    lie low over the sand. A clump with a spread more than 1 has longer leaves that lie lower, so
+    it is wide and keeps its height. The clumps in front of the stage have a spread of 1.5 to 1.8.
+    Reason: a tall clump there hid the players from the low cameras of Cinematic mode and of the
+    blend into it.
   - **Surfaces.** Each vertex of a near part holds a kind of surface (`ISLAND_SURFACES`), and
     the shader draws its pattern. The kinds are thatch, woven bamboo, the rings of a trunk, the
     top of planks, rock, old paint, and timber that stands or lies (wood). Rock and timber that
@@ -2499,10 +2506,11 @@ stay intact.
     show. The sky, the clouds, and the far islands draw at the far plane, after the opaque parts
     with the depth test and no depth write (`FAR_ORDER`).
   - **Frame.** Plants and boulders frame the default view, as in the target image
-    (`addFramePlants()`). At each side of the boardwalk, a hibiscus, a plant with wide leaves,
-    ferns, and round boulders stand in the bottom corners of the view. They are low and stay in
-    each view, and a camera in front of them looks over them. A hibiscus and a banana plant grow
-    at each side of the deck. A palm at each side of the stage leans in, so its crown hangs into
+    (`addFramePlants()`). At each side of the boardwalk, a clump with flowers, a bush, a banana
+    plant, ferns, and round boulders stand in the bottom corners of the view. They are low and
+    stay in each view, and a camera in front of them looks over them. A clump and a banana plant
+    grow at each side of the deck. Three wide low clumps stand in front of each front corner of
+    the stage (`addPlantings()`). A palm at each side of the stage leans in, so its crown hangs into
     a top corner of the view. No palm stands beside the boardwalk near the default camera. Reason:
     two palms there showed see-through over the stage behind the conductor.
   - **See-through objects.** A palm, a banana plant, a hut, a surfboard, the parasol, or the
