@@ -2525,11 +2525,14 @@ stay intact.
     show. The sky, the clouds, and the far islands draw at the far plane, after the opaque parts
     with the depth test and no depth write (`FAR_ORDER`).
   - **Frame.** Plants and boulders frame the default view, as in the target image
-    (`addFramePlants()`). At each side of the boardwalk, a clump with flowers, a bush, a banana
-    plant, ferns, and round boulders stand in the bottom corners of the view. They are low and
-    stay in each view, and a camera in front of them looks over them. A clump and a banana plant
-    grow at each side of the deck. Three wide low clumps stand in front of each front corner of
-    the stage (`addPlantings()`). Three surfboards stand in the sand 2.2 m out from the right
+    (`addFramePlants()`). At each side of the boardwalk, a clump with flowers, a banana plant,
+    and round boulders stand in the bottom corners of the view. They are low and stay in each
+    view, and a camera in front of them looks over them. A clump and a banana plant grow at each
+    side of the deck. Three wide low clumps stand in front of each front corner of the stage
+    (`addPlantings()`). The open sand between the groups stays clean: a tuft of beach grass
+    grows only at the foot of a palm, and no single plant of the undergrowth grows in front of
+    the stage. Reason: single plants that stood one by one on the sand looked untidy beside the
+    thick groups of the target image. Three surfboards stand in the sand 2.2 m out from the right
     side of the stage. Reason: nearer to the stage, they filled much of the frame of a low side
     shot. A palm at each side of the stage leans in, so its crown hangs into
     a top corner of the view. No palm stands beside the boardwalk near the default camera. Reason:

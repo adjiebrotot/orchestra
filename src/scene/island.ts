@@ -669,14 +669,17 @@ function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[
     const z = Math.cos(a) * r;
     const ground = groundAt(plan, x, z);
     const size = 0.35 + 0.3 * random();
-    // No tuft grows near the stage, at the water, or on the boardwalk.
+    // No tuft grows near the stage, at the water, or on the boardwalk. A tuft grows only at the
+    // foot of a palm, so that the open sand stays clean.
     const onWalk = z > half && Math.abs(x) < ISLAND.boardwalk.width / 2 + 0.3;
-    if (stageDistance(half, x, z) < 0.9 || ground.inland < 2.5 || onWalk) {
+    const nearPalm = palms.some((palm) => Math.hypot(palm.base[0] - x, palm.base[2] - z) < 1.6);
+    if (stageDistance(half, x, z) < 0.9 || ground.inland < 2.5 || onWalk || !nearPalm) {
       continue;
     }
     addGrass(list, [x, ground.y - 0.02, z], size, k);
   }
-  // The undergrowth of the grove: ferns, bushes, and banana plants on the grass.
+  // The undergrowth of the grove: ferns, bushes, and banana plants on the grass. No single plant
+  // grows on the open sand in front of the stage.
   for (let k = 0; k < 40; k++) {
     const x = (random() - 0.5) * unit * 3.4;
     const z = half + unit * (0.8 + random() * 2.4);
@@ -686,10 +689,12 @@ function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[
     if (stageDistance(half, x, z) < unit * 0.75 || ground.inland < 2 || Math.abs(x) < 1.6) {
       continue;
     }
-    const front = inFront(half, x, z);
-    if (kind < 0.3 && !front) {
+    if (inFront(half, x, z)) {
+      continue;
+    }
+    if (kind < 0.3) {
       banana(x, z, 1.6 + size * 0.9, 500 + k);
-    } else if (kind < 0.6 || front) {
+    } else if (kind < 0.6) {
       addFern(list, [x, ground.y - 0.04, z], 0.55 + 0.4 * size, 550 + k);
     } else {
       addBush(list, [x, ground.y - 0.04, z], 0.6 + 0.4 * size, 600 + k, Math.floor(random() * 5));
@@ -700,8 +705,8 @@ function addPlantings(list: IslandFaces, plan: IslandPlan, palms: readonly Palm[
 /**
  * Adds the plants and the boulders that frame the default view (`VENUE_VIEW` of
  * `scene/venue.ts`), as in `island-target.webp`: at each side of the boardwalk, in the bottom
- * corners of the view, a clump with flowers, a bush, a banana plant, a fern, and round boulders. A
- * clump and a banana plant also grow at each side of the deck. The plants beside the boardwalk
+ * corners of the view, a clump with flowers, a banana plant, and round boulders. A clump and a
+ * banana plant also grow at each side of the deck. The plants beside the boardwalk
  * are low and stay in each view. A camera in front of them looks over them at the stage.
  *
  * @param list The triangles, with the bake of the shadows.
@@ -720,9 +725,7 @@ function addFramePlants(list: IslandFaces, plan: IslandPlan): void {
     const x = (out: number): number => sign * (side + out);
     const z = (back: number): number => front + back + (sign > 0 ? 0.25 : 0);
     const tint = sign < 0 ? red : pink;
-    addBush(list, at(x(1.1), z(-0.7)), 0.6, 881 + sign * 2, 3);
     addBanana(list, at(x(2.5), z(0.2)), 1.2, 851 + sign);
-    addFern(list, at(x(0.6), z(0.5)), 0.5, 861 + sign);
     addClump(list, at(x(1.7), z(0.9)), 0.6, 841 + sign, 4, tint, 1.5);
     addRock(list, at(x(1.0), z(1.5)), 0.42, 811 + sign, 0.09, BOULDER.nearSplits);
     addRock(list, at(x(2.0), z(1.9)), 0.3, 831 + sign, 0.09, BOULDER.nearSplits);
