@@ -104,11 +104,8 @@ device: the app sends it to no server. The page
   AudioWorklet.
 - [abcjs](https://abcjs.net/) draws the sheet music.
 - [Oxlint](https://oxc.rs/) checks the code, and oxfmt formats it.
-- The live site is the static player. [Vercel](https://vercel.com/) hosts it, and Vercel Web
-  Analytics counts the page views.
-- The server of the flagged features is a [Hono](https://hono.dev/) app with
-  [Better Auth](https://better-auth.com/) and [Drizzle ORM](https://orm.drizzle.team/) on
-  PostgreSQL.
+- The site is static. [Vercel](https://vercel.com/) hosts it, and Vercel Web Analytics counts the
+  page views.
 
 ## Architecture
 
