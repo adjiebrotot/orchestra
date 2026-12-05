@@ -91,6 +91,8 @@ pnpm build
 | `Escape` | Close drawer or dialog |
 | Drag (> 4 px) | Orbit 3D camera |
 | Scroll / Pinch | Zoom in or out |
+| Click on an animal | Turn the solo of its seat on or off (free camera only) |
+| Click on the floor | Clear each solo (free camera only) |
 
 ## Browser support
 
