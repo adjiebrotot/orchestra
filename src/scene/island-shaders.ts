@@ -17,6 +17,11 @@ export const ISLAND_WATER = {
   /** The speed of the phase of the swash, in radians each second: one run in about 10 seconds. */
   swashRate: 0.6,
   /**
+   * The width of the band of wet sand at the foot of the beach that stays wet in a lull, as a share
+   * of the reach of the swash.
+   */
+  wetFoot: 0.85,
+  /**
    * The distance between two rollers that come in to the shore, in meters. One roller reaches the
    * shore at the start of each run of the swash.
    */
@@ -210,6 +215,7 @@ const float BEACH_HEIGHT = ${floatOf(BEACH_HEIGHT)};
 const float SWASH = ${floatOf(ISLAND_WATER.swash)};
 const float SWASH_RATE = ${floatOf(ISLAND_WATER.swashRate)};
 const float SWASH_REACH = ${floatOf(swashReach())};
+const float WET_FOOT = ${floatOf(ISLAND_WATER.wetFoot)};
 const float ROLLER_LENGTH = ${floatOf(ISLAND_WATER.rollerLength)};
 const float BED_SLOPE = ${floatOf(ISLAND_LAND.seabed.slope)};
 const vec3 ABSORB = ${glslVector(ISLAND_WATER.absorb)};
@@ -834,7 +840,7 @@ void main() {
     // reached, and it dries slowly.
     float ground = inland > 0.0 ? beachHeight(inland) : inland * BED_SLOPE;
     float soak = swashMemory(p, uTime);
-    wet = max(1.0 - smoothstep(reach * 0.45 - 0.25, reach * 0.45 + 0.25, inland), 1.0 - smoothstep(soak - 0.012, soak + 0.006, ground));
+    wet = max(1.0 - smoothstep(reach * WET_FOOT - 0.35, reach * WET_FOOT + 0.35, inland), 1.0 - smoothstep(soak - 0.012, soak + 0.006, ground));
     damp = 1.0 - smoothstep(reach - 0.2, reach + 2.4, inland);
     sand = mix(dry * mix(vec3(1.0), DAMP_SAND, damp), dry * WET_SAND, wet);
     // Fine lines that the water left on the damp sand, each a little paler than the sand between

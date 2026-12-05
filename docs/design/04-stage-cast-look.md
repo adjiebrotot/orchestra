@@ -2382,8 +2382,9 @@ stay intact.
     one grain shows near the camera. The wind gives it ripples in patches, low heaps, and long soft waves,
     which take the light of the sun (`sandTilt()`). Dry sand has no gloss. Near the water, the
     sand is wet and dark as far as the last runs of the swash reached (`swashMemory()`), so the
-    wet band grows with a big set and dries in a lull. A damp band joins the wet sand and the
-    dry sand. The line of the wet sand bends in arcs. Fine pale lines, which the water left, cross the
+    wet band grows with a big set and dries in a lull. The foot of the beach stays wet in a lull
+    up to 85% of the reach of the swash (`ISLAND_WATER.wetFoot`), so a band of dark wet sand
+    shows along the water in each view. A damp band joins the wet sand and the dry sand. The line of the wet sand bends in arcs. Fine pale lines, which the water left, cross the
     damp band. A line of dry weed with shells lies above it. The sand that the swash leaves keeps a gloss for a moment, and the wet sand shows a part
     of the sky at a grazing view (`SHEEN`). The grass is thin at its edge. The sand is darker
     than white coral sand, so the shadows on it stay clear after the tone mapping. It has a warm
