@@ -89,7 +89,9 @@ const FOREGROUND = {
   coverShare: 0.95,
   /**
    * The middle of the subject in the frame, in the units of the view: half its width and half its
-   * height around the target. The body and the instrument fill this part.
+   * height around the target. The body and the instrument fill this part. A shot with a distance
+   * floor shows the subject smaller, so the part becomes smaller by the same factor
+   * (`MoveCameras.scale`).
    */
   middle: [0.4, 0.6],
   /**
