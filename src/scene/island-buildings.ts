@@ -2,7 +2,15 @@ import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { mulberry32 } from '../pose/random.ts';
 import { mix } from './christmas-town-mesh.ts';
-import { ISLAND_CASTS, ISLAND_SURFACES, addBall, addBand, addCap, ring } from './island-mesh.ts';
+import {
+  ISLAND_CASTS,
+  ISLAND_SURFACES,
+  addBall,
+  addBand,
+  addBoulder,
+  addCap,
+  ring,
+} from './island-mesh.ts';
 import type { Caster, IslandFaces, IslandSurface } from './island-mesh.ts';
 
 /**
@@ -50,8 +58,8 @@ export const BUILDING_COLORS = {
   roofRed: [0.36, 0.035, 0.022],
   glass: [1.4, 1.25, 0.8],
   iron: [0.03, 0.03, 0.035],
-  rock: [0.17, 0.15, 0.13],
-  rockDark: [0.06, 0.055, 0.05],
+  rock: [0.27, 0.25, 0.22],
+  rockDark: [0.13, 0.122, 0.108],
   hull: [0.82, 0.8, 0.74],
   hullBlue: [0.02, 0.12, 0.42],
   sail: [0.95, 0.93, 0.86],
@@ -1111,14 +1119,15 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
 }
 
 /**
- * Adds a rock with few faces: a ball with bumps, wider than high, half in the ground.
+ * Adds a rock: a round boulder with broad lumps (`addBoulder()`), wider than high, half in the
+ * ground. It shades smoothly, with a dark foot.
  *
  * @param list The triangles.
  * @param at The middle of its foot.
  * @param size The radius, in meters.
  * @param seed The seed.
- * @param bumps The share of the radius that the noise moves a corner. A smaller share gives a
- *   round boulder.
+ * @param bumps The share of the radius that the lumps move a corner. A smaller share gives a
+ *   rounder boulder.
  */
 export function addRock(
   list: IslandFaces,
@@ -1128,16 +1137,17 @@ export function addRock(
   bumps = 0.22,
 ): void {
   const random = mulberry32(seed);
-  const tone = mix(BUILDING_COLORS.rock, BUILDING_COLORS.rockDark, random() * 0.8);
+  const tone = mix(BUILDING_COLORS.rock, BUILDING_COLORS.rockDark, random() * 0.7);
   const squash = 0.55 + 0.3 * random();
   list.withSurface(ISLAND_SURFACES.rock, () =>
-    addBall(
+    addBoulder(
       list,
       [at[0], at[1] + size * squash * 0.35, at[2]],
       [size * (0.9 + 0.3 * random()), size * squash, size * (0.9 + 0.3 * random())],
       tone,
       random,
       bumps,
+      at[1],
     ),
   );
 }

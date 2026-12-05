@@ -649,6 +649,133 @@ export const OCTAHEDRON_FACES: readonly (readonly [number, number, number])[] = 
 ];
 
 /**
+ * The form of a round boulder ({@link addBoulder}): the number of splits of the faces of the
+ * octahedron, and the lumps on the ball.
+ */
+export const BOULDER = {
+  /** The splits of each face: 2 gives 128 faces. */
+  splits: 2,
+  /** The number of broad lumps on the ball. */
+  lumps: 4,
+  /** The share of the radius that the small noise of each corner moves it. */
+  grain: 0.035,
+  /**
+   * The light of the foot of a boulder: the share of the light that stays at the ground. The
+   * corner gets the full light at {@link BOULDER.footHeight} of the height of the boulder.
+   */
+  foot: 0.55,
+  /** The height of the dark foot, as a share of the height of the boulder. */
+  footHeight: 0.3,
+} as const;
+
+/**
+ * Adds a round boulder: an octahedron with its faces split two times, with broad lumps and a small
+ * noise on its corners. Each corner takes the light of the mean normal of its faces, so the rock
+ * shades smoothly, as a stone that the sea and the weather made round. The foot of the rock near
+ * the ground is darker.
+ *
+ * @param list The triangles.
+ * @param c The middle.
+ * @param size The radius in x, y, and z.
+ * @param base The linear base color.
+ * @param random The random source of the lumps and the noise.
+ * @param bumps The share of the radius that the lumps move a corner.
+ * @param foot The height of the ground under the rock.
+ */
+export function addBoulder(
+  list: IslandFaces,
+  c: Vec3,
+  size: Vec3,
+  base: Rgb,
+  random: () => number,
+  bumps: number,
+  foot: number,
+): void {
+  const lumps: [Vec3, number][] = [];
+  for (let k = 0; k < BOULDER.lumps; k++) {
+    const a = random() * Math.PI * 2;
+    const y = random() * 1.4 - 0.4;
+    const r = Math.sqrt(Math.max(0, 1 - y * y));
+    lumps.push([[Math.sin(a) * r, y, Math.cos(a) * r], 0.5 + random()]);
+  }
+  const keys = new Map<string, number>();
+  const points: Vec3[] = [];
+  const corner = (v: Vec3): number => {
+    const l = Math.hypot(v[0], v[1], v[2]);
+    const u: Vec3 = [v[0] / l, v[1] / l, v[2] / l];
+    const key = u.map((x) => x.toFixed(4)).join(',');
+    const known = keys.get(key);
+    if (known !== undefined) {
+      return known;
+    }
+    let lift = 0;
+    for (const [d, w] of lumps) {
+      lift += w * Math.max(0, u[0] * d[0] + u[1] * d[1] + u[2] * d[2]) ** 3;
+    }
+    const k = 1 + bumps * (lift - 0.4) + (random() - 0.5) * 2 * BOULDER.grain;
+    points.push([c[0] + u[0] * size[0] * k, c[1] + u[1] * size[1] * k, c[2] + u[2] * size[2] * k]);
+    keys.set(key, points.length - 1);
+    return points.length - 1;
+  };
+  let faces: (readonly [Vec3, Vec3, Vec3])[] = OCTAHEDRON_FACES.map(([i, j, k]) => [
+    OCTAHEDRON_AXES[i]!,
+    OCTAHEDRON_AXES[j]!,
+    OCTAHEDRON_AXES[k]!,
+  ]);
+  const half = (a: Vec3, b: Vec3): Vec3 => {
+    const m: Vec3 = [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+    const l = Math.hypot(m[0], m[1], m[2]);
+    return [m[0] / l, m[1] / l, m[2] / l];
+  };
+  for (let s = 0; s < BOULDER.splits; s++) {
+    faces = faces.flatMap(([a, b, d]) => {
+      const ab = half(a, b);
+      const bd = half(b, d);
+      const da = half(d, a);
+      return [
+        [a, ab, da],
+        [ab, b, bd],
+        [da, bd, d],
+        [ab, bd, da],
+      ] as const;
+    });
+  }
+  const triangles = faces.map(([a, b, d]) => [corner(a), corner(b), corner(d)] as const);
+  // The normal of each corner: the sum of the normals of its faces, weighted by their areas.
+  const normals = points.map((): [number, number, number] => [0, 0, 0]);
+  for (const [i, j, k] of triangles) {
+    const p = points[i]!;
+    const q = points[j]!;
+    const r = points[k]!;
+    const e: Vec3 = [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
+    const f: Vec3 = [r[0] - p[0], r[1] - p[1], r[2] - p[2]];
+    const n: Vec3 = [
+      e[1] * f[2] - e[2] * f[1],
+      e[2] * f[0] - e[0] * f[2],
+      e[0] * f[1] - e[1] * f[0],
+    ];
+    for (const index of [i, j, k]) {
+      const sum = normals[index]!;
+      sum[0] += n[0];
+      sum[1] += n[1];
+      sum[2] += n[2];
+    }
+  }
+  const top = c[1] + size[1];
+  const colors = points.map((p, index): Rgb => {
+    const sum = normals[index]!;
+    const l = Math.hypot(sum[0], sum[1], sum[2]) || 1;
+    const light = islandLightAt(list.bake, p, [sum[0] / l, sum[1] / l, sum[2] / l]);
+    const rise = (p[1] - foot) / Math.max(top - foot, 1e-3) / BOULDER.footHeight;
+    const shade = BOULDER.foot + (1 - BOULDER.foot) * Math.min(1, Math.max(0, rise)) ** 0.7;
+    return [base[0] * light[0] * shade, base[1] * light[1] * shade, base[2] * light[2] * shade];
+  });
+  for (const [i, j, k] of triangles) {
+    list.addColors(points[i]!, points[j]!, points[k]!, [colors[i]!, colors[j]!, colors[k]!]);
+  }
+}
+
+/**
  * Adds a ball with few faces: an octahedron with its faces split and its corners moved by a seeded
  * noise, as a rock or a coconut.
  *

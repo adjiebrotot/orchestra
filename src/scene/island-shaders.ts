@@ -681,7 +681,7 @@ void main() {
         // Moss in patches on the faces that look up, and warm dust of sand at the foot.
         float clump = noise(vWorld.xz * 3.1 + vWorld.y * 2.0) * 0.65 + noise(vWorld.xz * 11.0 - vWorld.y * 5.0) * 0.35;
         float moss = smoothstep(0.5, 0.85, normal.y) * smoothstep(0.5, 0.66, clump) * (1.0 - wet) * smoothstep(uWater + 0.25, uWater + 0.5, vWorld.y);
-        color = mix(color, color * vec3(0.62, 1.15, 0.42) + vec3(0.004, 0.02, 0.0), moss * 0.75);
+        color = mix(color, color * vec3(0.62, 1.15, 0.42) + vec3(0.004, 0.02, 0.0), moss * 0.4);
       } else if (kind == 9) {
         // Old paint: faint streaks of rain down the wall.
         float fade = 1.0 - smoothstep(0.02, 0.12, px);

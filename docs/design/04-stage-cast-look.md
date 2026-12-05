@@ -2441,8 +2441,13 @@ stay intact.
   - **Surfaces.** Each vertex of a near part holds a kind of surface (`ISLAND_SURFACES`), and
     the shader draws its pattern. The kinds are thatch, woven bamboo, the rings of a trunk, the
     top of planks, rock, old paint, and timber that stands or lies (wood). Rock and timber that
-    stands are dark and wet near the water. Rock above the water has patches of moss on its upward
-    faces. Each pattern fades to its mean far from the camera.
+    stands are dark and wet near the water. Rock above the water has faint patches of moss on its
+    upward faces. Each pattern fades to its mean far from the camera.
+  - **Rocks.** Each rock is a round boulder of a light warm gray (`rock` and `rockDark` of
+    `BUILDING_COLORS`), with broad lumps and a small noise (`addBoulder()`, `BOULDER` of
+    `scene/island-mesh.ts`). Each corner takes the light of the mean normal of its faces, so the
+    rock shades smoothly, as a stone that the sea made round. Its foot is darker near the sand.
+    Reason: a dark ball of 32 flat faces looked as a cut gem beside the round animals.
   - **Openings.** A door or a window of the lighthouse and of its house has a frame that stands
     out of the wall, and a pane between the wall and the front of the frame (`addOpening()`,
     `opening` of `ISLAND_BUILDINGS`). Reason: at the distance of the lighthouse, one step of the
