@@ -2449,6 +2449,9 @@ stay intact.
     it is wide and keeps its height. The clumps in front of the stage have a spread of 1.5 to 1.8.
     Reason: a tall clump there hid the players from the low cameras of Cinematic mode and of the
     blend into it.
+  - **Palms.** A trunk has eight sides. Each corner takes the light of the normal out of the
+    trunk, so the trunk shades round (`PALM` of `scene/island-plants.ts`). Its radius is 2% less
+    than the radius of the old trunk of six sides, so its mean width stays the same.
   - **Surfaces.** Each vertex of a near part holds a kind of surface (`ISLAND_SURFACES`), and
     the shader draws its pattern. The kinds are thatch, woven bamboo, the rings of a trunk, the
     top of planks, rock, old paint, and timber that stands or lies (wood). Rock and timber that

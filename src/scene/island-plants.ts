@@ -267,7 +267,7 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
   const random = mulberry32(palm.seed);
   const h = palm.height;
   const segments = 9;
-  const sides = 6;
+  const sides = PALM.sides;
   const turn = random() * Math.PI;
   const rings: Vec3[][] = [];
   for (let i = 0; i <= segments; i++) {
@@ -275,7 +275,8 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
     const c = trunkAt(palm, t);
     // The foot flares, and the trunk gets a little thicker again under the crown.
     const flare = 1 + 0.5 * Math.max(0, 1 - t * 6) ** 2 + 0.12 * Math.max(0, t - 0.85) * 6;
-    const r = (0.2 - 0.075 * t) * (h / 9) ** 0.5 * flare;
+    // The radius is 2% less than that of a trunk of six sides, so that the mean width stays the same.
+    const r = (0.2 - 0.075 * t) * (h / 9) ** 0.5 * flare * 0.98;
     rings.push(ring(i === 0 ? [c[0], c[1] - 0.3, c[2]] : c, r, sides, turn));
   }
   list.phase = random();
@@ -290,15 +291,25 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
       const high = rings[i + 1]!;
       const w0 = t0 ** 3 * 0.25;
       const w1 = t1 ** 3 * 0.25;
+      // Each corner takes the light of the normal out of the trunk, so the trunk shades round.
+      const c0 = trunkAt(palm, t0);
+      const c1 = trunkAt(palm, t1);
+      const lit = (p: Vec3, c: Vec3, t: number): Rgb => {
+        const n: Vec3 = [p[0] - c[0], 0, p[2] - c[2]];
+        const l = Math.hypot(n[0], n[2]) || 1;
+        const light = islandLightAt(list.bake, p, [n[0] / l, 0, n[2] / l]);
+        const base = tone(t);
+        return [base[0] * light[0], base[1] * light[1], base[2] * light[2]];
+      };
       for (let k = 0; k < sides; k++) {
         const j = (k + 1) % sides;
         const u0 = k / sides;
         const u1 = (k + 1) / sides;
-        list.litEach(
+        list.addColors(
           low[k]!,
           low[j]!,
           high[j]!,
-          [tone(t0), tone(t0), tone(t1)],
+          [lit(low[k]!, c0, t0), lit(low[j]!, c0, t0), lit(high[j]!, c1, t1)],
           [w0, w0, w1],
           [
             [u0, t0 * h],
@@ -306,11 +317,11 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
             [u1, t1 * h],
           ],
         );
-        list.litEach(
+        list.addColors(
           low[k]!,
           high[j]!,
           high[k]!,
-          [tone(t0), tone(t1), tone(t1)],
+          [lit(low[k]!, c0, t0), lit(high[j]!, c1, t1), lit(high[k]!, c1, t1)],
           [w0, w1, w1],
           [
             [u0, t0 * h],
@@ -378,6 +389,12 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
     }
   }
 }
+
+/** The form of a coconut palm ({@link addPalm}). */
+export const PALM = {
+  /** The number of sides of the trunk. */
+  sides: 8,
+} as const;
 
 /**
  * Adds a tropical bush: a clump of long pointed leaves that arch out from its middle, in green or
