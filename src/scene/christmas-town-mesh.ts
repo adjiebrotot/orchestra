@@ -388,7 +388,7 @@ export interface Bulb {
 }
 
 /**
- * Adds a small low-poly ball (an octahedron with its faces split), with a bright glint on the
+ * Adds a small ball with few faces (an octahedron with its faces split), with a bright glint on the
  * faces that point up and to the front.
  *
  * @param list The triangles.

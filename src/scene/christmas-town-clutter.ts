@@ -22,7 +22,7 @@ const CLUTTER_COLORS = {
 const BARREL_SIDES = 10;
 
 /**
- * Adds a barrel with a cap of snow: a bulging low-poly body of staves with two iron hoops, and a
+ * Adds a barrel with a cap of snow: a bulging faceted body of staves with two iron hoops, and a
  * lid.
  *
  * @param list The triangles.

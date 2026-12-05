@@ -390,7 +390,7 @@ interface Pine {
 }
 
 /**
- * Adds one low-poly pine: a trunk and tiers of cones with jagged skirts, with snow on the upper
+ * Adds one simple pine: a trunk and tiers of cones with jagged skirts, with snow on the upper
  * part of each tier. Each corner of a tier takes the light of a normal near the normal of the
  * round tier, so the flat faces show only a little. The branch tips of a tier differ in their
  * reach and their height, so the rim of a tier is uneven.
