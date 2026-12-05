@@ -293,6 +293,9 @@ uniform float uHazeSkyFade;
 // no box.
 uniform vec3 uHazeShellLow;
 uniform vec3 uHazeShellHigh;
+// The heights of the fade of the haze, in meters: no haze below x, the full density above y.
+// With y <= x, the density is even.
+uniform vec2 uHazeHeight;
 uniform float uPixelsPerBlur;
 ${GRADE_FUNCTION}
 uniform float uVignette;
@@ -312,12 +315,35 @@ ${VIEW_DEPTH}
 #endif
 varying vec2 vUv;
 
+// The integral of the height fade of the haze from the height uHazeHeight.x to the height y, in
+// units of the height of the fade. The fade is a smoothstep, and its integral is u^3 - u^4 / 2.
+float fadeIntegral(float y) {
+  float u = (y - uHazeHeight.x) / (uHazeHeight.y - uHazeHeight.x);
+  float c = clamp(u, 0.0, 1.0);
+  return c * c * c - 0.5 * c * c * c * c + max(u - 1.0, 0.0);
+}
+
+// The mean density factor of the height fade on a straight path from the height a to the
+// height b, from 0 to 1.
+float meanFade(float a, float b) {
+  float span = uHazeHeight.y - uHazeHeight.x;
+  if (span <= 0.0) {
+    return 1.0;
+  }
+  if (abs(b - a) < 1e-3) {
+    float u = clamp((0.5 * (a + b) - uHazeHeight.x) / span, 0.0, 1.0);
+    return u * u * (3.0 - 2.0 * u);
+  }
+  return (fadeIntegral(b) - fadeIntegral(a)) * span / (b - a);
+}
+
 // The room haze (design 4.5): the light of the air between the camera and the point of the
 // pixel. It starts behind the subject of the camera (uHaze.x, in meters) and grows with the
-// distance (uHaze.y, the density for each meter). Its light grows toward the rim light, by the
-// Henyey-Greenstein phase with g = uHaze.z. The depth pass has no hall, so a pixel of the hall
-// gets the distance to the hall floor (y = uHaze.w) or, above the floor, the far plane. A venue
-// with a box (uHazeShellLow, uHazeShellHigh) gets the distance to the wall of the box.
+// distance (uHaze.y, the density for each meter). The density can fade in with the height
+// (uHazeHeight), so the air near the floor stays clear. Its light grows toward the rim light, by
+// the Henyey-Greenstein phase with g = uHaze.z. The depth pass has no hall, so a pixel of the
+// hall gets the distance to the hall floor (y = uHaze.w) or, above the floor, the far plane. A
+// venue with a box (uHazeShellLow, uHazeShellHigh) gets the distance to the wall of the box.
 vec3 hazed(vec3 color) {
   float depth = texture(uSceneDepth, vUv).x;
   vec4 world = uHazeInverse * vec4(vUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
@@ -340,7 +366,10 @@ vec3 hazed(vec3 color) {
     vec3 exitT = max(lowT, highT);
     distance = min(distance, min(exitT.x, min(exitT.y, exitT.z)));
   }
-  float amount = 1.0 - exp(-uHaze.y * max(distance - uHaze.x, 0.0));
+  float path = max(distance - uHaze.x, 0.0);
+  float start = uHazeCamera.y + direction.y * uHaze.x;
+  float fade = meanFade(start, start + direction.y * path);
+  float amount = 1.0 - exp(-uHaze.y * path * fade);
   float skyFade = 1.0 - uHazeSkyFade * smoothstep(0.02, 0.28, direction.y) * step(0.99999, depth);
   float g = uHaze.z;
   float c = dot(direction, uHazeLight);

@@ -52,6 +52,11 @@ interface VenueHaze {
    * rooftops.
    */
   readonly skyFade: number;
+  /**
+   * The heights of the fade of the haze, in meters: no haze below the first height, and the full
+   * density above the second (`HazeFrame.height`), or `null` for an even density.
+   */
+  readonly height: readonly [number, number] | null;
 }
 
 /** The lighting, environment, haze, and clear color of one venue (design 4.5). */
@@ -468,6 +473,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
         density: HALL_AIR.hazeDensity,
         forward: ROOM_HAZE.forward,
         skyFade: 0,
+        height: null,
       },
       environment: ENVIRONMENT,
       view: VENUE_VIEW,
@@ -516,6 +522,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       density: c.hazeDensity,
       forward: c.hazeForward,
       skyFade: c.hazeSkyFade,
+      height: null,
     },
     environment: {
       room: c.envRoom,

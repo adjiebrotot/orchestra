@@ -163,6 +163,11 @@ export interface HazeFrame {
    * pixels the full haze.
    */
   readonly shell?: readonly [Vec3, Vec3];
+  /**
+   * The heights of the fade of the haze, in meters: no haze below the first height, and the full
+   * density above the second, with a smoothstep between. `null` gives an even density.
+   */
+  readonly height: readonly [number, number] | null;
 }
 
 /**
@@ -1168,6 +1173,11 @@ export class PostPipeline {
       low.set(...corner);
       high.set(...opposite);
     }
+    const height = uniforms['uHazeHeight']?.value;
+    if (height instanceof Vector2) {
+      // A fade with no height means an even density.
+      height.set(...(haze.height ?? [0, 0]));
+    }
   }
 
   #setFocus(
@@ -1340,6 +1350,7 @@ function createFinal(tier: QualityTier): ShaderMaterial {
       uHazeSkyFade: { value: 0 },
       uHazeShellLow: { value: new Vector3() },
       uHazeShellHigh: { value: new Vector3() },
+      uHazeHeight: { value: new Vector2() },
       ...gradeUniforms(),
       uVignette: { value: look.vignette },
       uAspect: { value: 1 },

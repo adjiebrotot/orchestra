@@ -1965,8 +1965,10 @@ hall wins over the round hall that `scene.png` shows (design 1).
 - **Room haze.** The depth pass has no hall, so the room haze would give each pixel of the hall the
   far plane and the full haze. The hall passes the box of its room (`hallShell()`,
   `HazeFrame.shell`), and the final pass uses the distance to the wall of the box. The far wall then
-  has more haze than the near seats. The density of the hall is 0 (`HALL_AIR`), so the hall shows no
-  haze.
+  has more haze than the near seats. A venue can fade the haze in with the height
+  (`HazeFrame.height`). The final pass takes the mean density of the fade along the path of each
+  pixel in a closed form (`meanFade()`), so the cost is a few operations. The density of the hall
+  is 0 (`HALL_AIR`), so the hall shows no haze.
 
 **See-through objects.** An object of a venue stays solid until it hides a player from the camera
 (`SeeThrough` of `scene/see-through.ts`). The objects are the bays of the hall (the cells of a grid
