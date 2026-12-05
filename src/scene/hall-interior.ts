@@ -9,7 +9,10 @@ import { splayWalls } from './hall-splay.ts';
  * fronts of the boxes and of the balconies, in front of the wall behind the stage and of the slat
  * walls, in front of the wall at the audience end, and between the floor and the ceiling. The
  * fronts stand out of the side walls by the depth of a box with its bulge, and out of the wall at
- * the audience end by the depth of the first balcony. Each plane keeps a margin from its wall.
+ * the audience end by the depth of the first balcony. Each plane keeps a margin from its wall,
+ * except the floor. The default view, the opening, and the high shots look at a target on the
+ * stage top or a little under it (`DEFAULT_TARGET`), and the fit of a camera into the room needs
+ * its target inside. No shot camera comes near the floor, because each stays above the stage top.
  *
  * @param stageSide The stage side `S`, in meters.
  * @param margin The space between the camera and each wall, in meters.
@@ -22,7 +25,7 @@ export function hallInterior(stageSide: number, margin: number): ShotRoom {
   const first = room.tiers[0]?.depth ?? BOXES.ground.depth * unit;
   const end = first + BALCONY.moulding.out * unit + margin;
   const planes: RoomPlane[] = [
-    [0, -1, 0, -(room.floorY + margin)],
+    [0, -1, 0, -room.floorY],
     [0, 1, 0, room.top - margin],
     [0, 0, -1, -(room.z0 + margin)],
     [0, 0, 1, room.z1 - end],
