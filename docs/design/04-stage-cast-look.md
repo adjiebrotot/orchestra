@@ -3,8 +3,8 @@
 ## 4.1 Look
 
 - Animal bodies from Tripo source meshes, each with a color map, a normal map, and glossy eyes
-  with blink lids (4.4). The fur is matte, with a sheen and fine strands. It shades smooth across
-  the small angles between its faces and keeps its larger edges. The props and the plain parts of
+  with blink lids (4.4). The fur is matte, with a sheen and fine strands. It shades smooth. Only
+  the polar bear keeps its larger edges (`crease: 55`). The props and the plain parts of
   the instruments keep flat faces. The glossy parts of the instruments shade soft (4.5,
   materials).
 - A cinematic stage light. The key light goes from the front of the stage to the back, so the
