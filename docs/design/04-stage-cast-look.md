@@ -19,7 +19,7 @@
 - A square stage of glossy walnut planks with cut corners, a raised lip, and no steps, as in
   `orchestra-latest.png`. Yellow chairs and black music stands.
 - Post effects make the image of a film: a bloom, a depth of field that is shallow in the close
-  shots and slight in the far views, a faint haze in the hall, a warm color grade, a vignette, and
+  shots and slight in the far views, a light haze in the hall, a warm color grade, a vignette, and
   a fine grain (4.5, post effects).
 - The bear conductor stands on a podium at the front center. A chamber group of at most 5
   players has no conductor and no podium (4.2).
@@ -1646,9 +1646,10 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
 - **Other terms.** Each layout bakes the soft key shadow on the stage one time
   (`scene/stage-bake.ts`), because the props and the stage do not move. A close shot adds a soft key
   and a kicker on the shade side of the subject (`scene/shot-light.ts`, 5.6). Room haze gives the
-  back rows of the other venues an aerial depth (`ROOM_HAZE`). The hall has a faint haze of its own
-  (`HALL_AIR`), as the fine dust in the air of a real hall. It gives the far walls, the boxes, and
-  the back of the room an aerial depth, and it softens their darks a little. It starts behind the
+  back rows of the other venues an aerial depth (`ROOM_HAZE`). The hall has a light haze of its own
+  (`HALL_AIR`), as the fine dust in the air of a real hall. It gives the upper wall, the crown, the
+  far boxes, and the back of the room a visible aerial depth: their darks lift, and their contrast
+  drops a little. It starts behind the
   subject and fades in above the heads of the players, so no veil lies over the stage, the players,
   or the stalls. Its light is a warm brown with the hue of the wood, so a dark red wall keeps its
   hue. It scatters only a little forward, because the lamps light the air from all sides, so a

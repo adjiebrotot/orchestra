@@ -185,20 +185,25 @@ const NO_TINT: Rgb = [0, 0, 0];
 
 /**
  * The air of the concert hall in the final pass (design 4.5, light and render). Fine dust and the
- * warmth of the room hold a faint haze in the upper volume, lit by the lamps. It gives the far
- * walls, the boxes, and the back of the room an aerial depth, and it softens their darks a little.
+ * warmth of the room hold a light haze in the upper volume, lit by the lamps. It gives the upper
+ * wall, the crown, the far boxes, and the back of the room an aerial depth: their darks lift, and
+ * their contrast drops a little.
  * The haze starts behind the subject and fades out toward the floor, so no veil lies over the
  * stage, the players, or the stalls. The bloom keeps only a small part of all light below its
  * threshold.
  */
 export const HALL_AIR = {
-  /** The density of the room haze for each stage side of distance, above the fade. */
-  hazeDensity: 0.18,
+  /**
+   * The density of the room haze for each stage side of distance, above the fade. In the default
+   * view, the darks of the upper wall lift by about 8 of 255. At 0.18, the lift was about 1 of 255,
+   * and the haze did not show.
+   */
+  hazeDensity: 1,
   /**
    * The light of the haze in all directions, in linear values, before the phase: a warm brown
    * with the hue of the wood of the hall, so that a dark red wall keeps its hue in the haze.
    */
-  hazeColor: [0.14, 0.075, 0.038],
+  hazeColor: [0.28, 0.15, 0.076],
   /**
    * The g of the Henyey-Greenstein phase. The lamps of the hall light the air from all sides, so
    * the haze scatters less forward than the default room haze (`ROOM_HAZE` of `scene/post.ts`),

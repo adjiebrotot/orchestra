@@ -244,11 +244,12 @@ The app has no organ (section 4). These facts stay for reference only.
   white fur as they are (`HALL_AIR.toe`). The darkest part of the image is a deep warm brown and
   never pure black: a soft floor lifts it (`HALL_AIR.black`), as in `hall-target.webp`, where even
   the house is a rich red brown. Only the letterbox bars are black.
-- The air of the hall holds a faint haze (`HALL_AIR`, section 3 "The stage light"). It starts
+- The air of the hall holds a light haze (`HALL_AIR`, section 3 "The stage light"). It starts
   behind the subject of the camera and fades in above the heads of the players
-  (`HALL_AIR.hazeHeight`), so the far walls, the boxes, and the back of the room get a little
-  less contrast and a warm cast, and the stage, the players, and the stalls stay clear. The bloom
-  keeps only a small diffusion.
+  (`HALL_AIR.hazeHeight`), so the upper wall, the crown, the far boxes, and the back of the room
+  get lifted darks, a little less contrast, and a warm cast. The stage, the players, and the
+  stalls stay clear. A long view down the room gets no thicker veil than the wall behind the
+  stage (`HALL_AIR.hazeReach`). The bloom keeps only a small diffusion.
 - The haze in the beams fades out near the stage floor, so that the stage and the players show
   clear, as in section 2 and in source 6. The beams show in the air above the heads.
 - The visible beams come from lamps, as in section 3 "The stage light". Each lamp gives one soft
