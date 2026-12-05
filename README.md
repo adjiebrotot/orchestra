@@ -1,39 +1,38 @@
 # Pawchestra
 
-Pawchestra is a WebGL MIDI player. An orchestra of 3D animals plays the music on a small stage.
+Pawchestra is a WebGL MIDI player where an orchestra of 3D animals plays music on a small stage.
 
-Live site: <https://www.pawchestra.com/>
+Try it live: <https://www.pawchestra.com/>
 
 ![Pawchestra](docs/pawchestra.webp)
 
 ## Features
 
-- **3D animal orchestra.** The animals play the strings, the woodwinds, the brass, the
-  percussion, the piano, and the harp, and a choir of animals sings. The poses follow each note:
-  the fingers, the bow strokes, the breaths, the mallet strokes, and the keys.
-- **Classical music and your own MIDI files.** The tab "Music" of the drawer lists the built-in
-  public domain pieces. To play your own file, select "Open a MIDI file", or drop a `.mid` file on
-  the page. A link with `#demo=<id>` opens a demo, for example
+- **3D animal orchestra.** Animals play strings, woodwinds, brass, percussion, piano, and harp,
+  and an animal choir sings. Their movements match each note: fingers, bow strokes, breaths, mallet
+  strokes, and keys.
+- **Classical music and your own MIDI files.** Open the "Music" tab in the drawer to browse the
+  built-in public domain pieces. To play your own file, choose "Open a MIDI file" or drop a `.mid`
+  file onto the page. You can also link directly to a demo with `#demo=<id>`, such as
   <https://www.pawchestra.com/#demo=bach-bwv1047>.
-- **SoundFont synth.** An AudioWorklet plays the instruments from a SoundFont, with the reverb of
-  a real concert hall.
-- **Three venues.** The setting "Scene" in the tab "Settings" puts the stage in one of three
-  places:
-  - "Concert hall": a shoebox hall of wood, ivory, and gold, with an organ. This venue is the
-    default.
-  - "Town": the Christmas market of an old Nordic town on a winter evening.
-  - "Island": the beach of a tropical island on a sunny day.
-- **Camera.** The free camera orbits the stage with a drag. The Cinematic camera (the clapperboard
-  button of the bar, or the key C) cuts between shots of the sections that play, in a 21:9 frame.
-- **Seats.** The tab "Seats" has a row for each seat, with the buttons "Mute" and "Solo". With the
-  free camera, a click on an animal turns the solo of its seat on or off. A click on the floor
-  clears each solo. A solo moves the spotlight to the soloed players.
-- **Notes on screen.** The setting "Show notes" shows the note lights or the sheet music of the
-  piece above the bar. The note lights are a roll of the notes, with one lane for each seat.
-- **Other settings.** "Section size" sets the number of animals in the strings and the choir.
-  "Quality", "Frame rate", and "Wireframe" change the render.
-- **Small static app.** The app runs in the browser with WebGL and Web Audio. The first download
-  is less than 1 MB after gzip.
+- **SoundFont synth.** An AudioWorklet plays the instruments from a SoundFont with real concert
+  hall reverb.
+- **Three venues.** Change "Scene" in the "Settings" tab to put the stage in one of three places:
+  - "Concert hall": a shoebox hall of wood, ivory, and gold, with an organ (the default).
+  - "Town": a Christmas market in an old Nordic town on a winter evening.
+  - "Island": a tropical island beach on a sunny day.
+- **Camera.** Drag to orbit the stage with the free camera. Switch to the Cinematic camera (using
+  the clapperboard button on the bar or the C key) to cut between shots of the sections as they
+  play, in a 21:9 frame.
+- **Seats.** The "Seats" tab lists every seat with "Mute" and "Solo" buttons. In the free camera,
+  click an animal to toggle solo for its seat, or click the floor to clear all solos. Soloing moves
+  the spotlight to the soloed players.
+- **Notes on screen.** Use the "Show notes" setting to display note lights or sheet music for the
+  piece above the bar. The note lights show a roll of notes with one lane per seat.
+- **Other settings.** "Section size" adjusts how many animals appear in the strings and choir.
+  "Quality", "Frame rate", and "Wireframe" control how the scene renders.
+- **Small static app.** Pawchestra runs in the browser using WebGL and Web Audio, with an initial
+  download under 1 MB after gzip.
 
 ## Getting started
 
@@ -54,7 +53,7 @@ Live site: <https://www.pawchestra.com/>
    pnpm dev
    ```
 
-3. Open the address that the command prints. The default is `http://localhost:5173`.
+3. Open the address the command prints (`http://localhost:5173` by default).
 
 ### Build for production
 
@@ -68,50 +67,49 @@ pnpm build
 | Key or gesture | Action |
 |---|---|
 | `Space` | Play or pause |
-| `Left` / `Right` | Seek 5 seconds backward or forward |
+| `Left` / `Right` | Seek backward or forward 5 seconds |
 | `Up` / `Down` | Turn the volume up or down |
-| `Home` | Return to start |
-| `C` | Change between the free camera and the Cinematic camera |
-| `N` | Show or hide the note lights |
-| `S` | Show or hide the sheet music |
+| `Home` | Return to the start |
+| `C` | Switch between the free camera and the Cinematic camera |
+| `N` | Show or hide note lights |
+| `S` | Show or hide sheet music |
 | `M` | Toggle mute |
 | `F` | Toggle full screen |
 | `Escape` | Close the drawer, a message, or a dialog |
-| Drag (> 4 px) | Orbit the free camera. A drag with the Cinematic camera changes to the free camera |
+| Drag (> 4 px) | Orbit the free camera (switches from Cinematic to free camera) |
 | Scroll / Pinch | Zoom in or out |
-| Click on an animal | Turn the solo of its seat on or off (free camera only) |
-| Click on the floor | Clear each solo (free camera only) |
+| Click on an animal | Toggle solo for that animal's seat (free camera only) |
+| Click on the floor | Clear all solos (free camera only) |
 
 ## Browser support
 
-The app needs WebGL2. It supports the current and the previous major versions of Chrome, Firefox,
-and Safari (macOS and iOS), and Chrome on Android. Desktop browsers come first. A phone plays the
-music with a lower visual quality.
+Pawchestra requires WebGL2 and supports the current and previous major versions of Chrome, Firefox,
+and Safari (on macOS and iOS), as well as Chrome on Android. Desktop browsers are the primary
+target. Phones play the music at lower visual quality.
 
 ## Privacy
 
-The site counts the page views with Vercel Web Analytics, which sets no cookies and stores no
-personal identifier. The site has no service worker. A MIDI file that you open stays on your
-device: the app sends it to no server. The page
-[`/privacy`](https://www.pawchestra.com/privacy) of the live site gives the same facts.
+The site counts page views with Vercel Web Analytics, which sets no cookies and stores no personal
+identifiers. There is no service worker. Any MIDI file you open stays on your device and is never
+sent to a server. The live site's [`/privacy`](https://www.pawchestra.com/privacy) page lists the
+same details.
 
 ## Technology
 
 - [Three.js](https://threejs.org/) renders the stage with WebGL2.
-- [TypeScript](https://www.typescriptlang.org/) and [Vite](https://vite.dev/). The UI uses no
-  framework, because it is small.
+- Built with [TypeScript](https://www.typescriptlang.org/) and [Vite](https://vite.dev/). The UI is
+  small, so it does not use a framework.
 - [spessasynth_core](https://github.com/spessasus/spessasynth_core) plays the SoundFont in an
   AudioWorklet.
 - [abcjs](https://abcjs.net/) draws the sheet music.
-- [Oxlint](https://oxc.rs/) checks the code, and oxfmt formats it.
-- The site is static. [Vercel](https://vercel.com/) hosts it, and Vercel Web Analytics counts the
-  page views.
+- [Oxlint](https://oxc.rs/) lints the code, and oxfmt formats it.
+- [Vercel](https://vercel.com/) hosts the static site, and Vercel Web Analytics counts page views.
 
 ## Architecture
 
-One `Score` drives both the sound and the animals. `poseAt()` calculates each pose only from the
-score, the layout of the stage, and the song time. Thus a seek, a pause, or a change of the speed
-always gives the correct pose.
+A single `Score` drives both the audio and the animals. `poseAt()` computes each pose solely from
+the score, the stage layout, and the song time, so seeking, pausing, or changing speed always
+produces the right pose.
 
 ```text
  .mid file
@@ -129,46 +127,44 @@ always gives the correct pose.
                              └──────────────────────────┘
 ```
 
-- `src/midi/`: Parses the bytes of a Standard MIDI File into tracks of events.
-- `src/score/`: Builds the `Score`: the timed notes, the sections, and the seats of the players.
-- `src/pose/`: Calculates the pose of each animal at a song time: the bow strokes, the fingers,
-  the breaths, and the mallet strokes.
-- `src/models/`: Builds the animal bodies, the instruments, and the layout of the stage.
-- `src/shots/`: Plans the camera shots, and calculates the camera at a song time.
-- `src/scene/`: Renders the stage with Three.js: the venues, the lights, the spotlight, the
-  quality tiers, and the bones of the animals.
+- `src/midi/`: Parses Standard MIDI File bytes into tracks of events.
+- `src/score/`: Builds the `Score` with timed notes, sections, and player seats.
+- `src/pose/`: Calculates each animal's pose at a given song time: bow strokes, fingers, breaths,
+  and mallet strokes.
+- `src/models/`: Builds the animal bodies, instruments, and stage layout.
+- `src/shots/`: Plans camera shots and computes the camera for a given song time.
+- `src/scene/`: Renders the stage with Three.js: venues, lights, the spotlight, quality tiers, and
+  animal bones.
 - `src/audio/`: Plays the SoundFont in an AudioWorklet. A Worker decodes the SoundFont files
-  before play.
-- `src/notation/`: The score text: the conversions between MIDI and the score text, and the
-  checks of the score text.
-- `src/sheet/`: Shows the sheet music that abcjs draws, with the play line.
-- `src/app/`, `src/ui/`: The load flow, the transport, the seat list, the URL hash, and the
-  settings.
-- `src/agent/`: The tools of an AI agent in a browser with WebMCP. The agent plays ABC notation
-  text or a MIDI file on the stage.
-- `src/gallery/`: The development pages `gallery.html` and `views.html`.
-- `src/test-page/`: The development page `test.html` at `/test`: one animal plays or conducts a
-  test phrase of its role on the stage of the app.
-- `tools/`: The build scripts, the probes, and the image tools
+  before playback.
+- `src/notation/`: Converts between MIDI and score text, and checks score text.
+- `src/sheet/`: Displays the sheet music drawn by abcjs along with the play line.
+- `src/app/`, `src/ui/`: Handles the load flow, transport, seat list, URL hash, and settings.
+- `src/agent/`: Browser tools for an AI agent via WebMCP, letting the agent play ABC notation text
+  or a MIDI file on the stage.
+- `src/gallery/`: Development pages `gallery.html` and `views.html`.
+- `src/test-page/`: Development page `test.html` at `/test`, where one animal plays or conducts a
+  test phrase for its role on the app's stage.
+- `tools/`: Build scripts, probes, and image tools
   ([`docs/agents/commands.md`](docs/agents/commands.md)).
 
-The modules `midi/`, `score/`, `pose/`, `models/`, `shots/`, and `notation/` are pure. They get
-all inputs as arguments, read no clock, and touch no DOM, so they also run in Node. Design 7.1 in
-[`docs/design/07-architecture.md`](docs/design/07-architecture.md) gives the details.
+The `midi/`, `score/`, `pose/`, `models/`, `shots/`, and `notation/` modules are pure. They take
+all inputs as arguments, read no clock, and touch no DOM, so they also run in Node. See
+Design 7.1 in [`docs/design/07-architecture.md`](docs/design/07-architecture.md) for details.
 
 ## Contributing
 
-[`CONTRIBUTING.md`](CONTRIBUTING.md) gives the setup, the checks, and the rules of a change. The
-design is in [`docs/design.md`](docs/design.md). All unit tests are paused now: `pnpm test` runs
-no test, and `pnpm test:paused <path>` runs one paused file.
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup, checks, and rules for changes. The design is
+in [`docs/design.md`](docs/design.md). All unit tests are currently paused: `pnpm test` runs no
+tests, and `pnpm test:paused <path>` runs a single paused file.
 
 ## Credits
 
-The app includes the third-party files below. The build writes all their licenses into
-`third-party-licenses.txt`, and the credits dialog of the app links it.
+Pawchestra includes the third-party files below. The build writes all their licenses into
+`third-party-licenses.txt`, linked from the app's credits dialog.
 
-- **Demo pieces:** [`demos/README.md`](demos/README.md) gives the source, the license, and the
-  checksum of each piece.
+- **Demo pieces:** [`demos/README.md`](demos/README.md) lists the source, license, and checksum
+  of each piece.
 - **SoundFont:** [`assets/soundfont/README.md`](assets/soundfont/README.md) (GeneralUser GS and
   the Versilian Studios libraries).
 - **Hall reverb:** [`assets/hall/README.md`](assets/hall/README.md) (St Paul's Hall, University
@@ -176,19 +172,19 @@ The app includes the third-party files below. The build writes all their license
 - **Font:** [`assets/fraunces/README.md`](assets/fraunces/README.md) (Fraunces, SIL Open Font
   License).
 - **GitHub mark:** [`assets/github-mark/README.md`](assets/github-mark/README.md) (MIT license).
-- **Animal models:** each folder of [`assets/models/`](assets/models/) has a README with the
-  origin and the checksums of its files.
+- **Animal models:** Each folder in [`assets/models/`](assets/models/) has a README with the origin
+  and checksums of its files.
 
 ## License
 
-- **Code:** the [Apache License 2.0](LICENSE).
-- **Animal models:** the files in `assets/models/` and `src/models/bodies/` are under
-  [CC BY-NC 4.0](assets/models/LICENSE). You can use, change, and share
-  them, but not for commercial purposes.
-- **Your output:** you own the videos, images, and audio that you make with Pawchestra. You can use
+- **Code:** Licensed under the [Apache License 2.0](LICENSE).
+- **Animal models:** The files in `assets/models/` and `src/models/bodies/` are licensed under
+  [CC BY-NC 4.0](assets/models/LICENSE). You can use, change, and share them, but not for
+  commercial purposes.
+- **Your output:** You own the videos, images, and audio you make with Pawchestra, and you can use
   them for any purpose, including commercial use. This grant covers the animals as they appear in
-  your output. It does not cover the model files.
-- **Name and logo:** the licenses do not cover the name "Pawchestra" or the paw logo. Give a fork a
-  different name. It can say that it is "based on Pawchestra".
-- **Third-party files:** the demo files, the SoundFont, and the hall reverb keep their own
-  licenses. The credits dialog of the app and the README file of each folder list them.
+  your output, but it does not cover the model files.
+- **Name and logo:** The licenses do not cover the name "Pawchestra" or the paw logo. Give any fork
+  a different name, though it can say that it is "based on Pawchestra".
+- **Third-party files:** The demo files, SoundFont, and hall reverb keep their own licenses, listed
+  in the app's credits dialog and in each folder's README file.
