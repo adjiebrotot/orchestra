@@ -21,7 +21,7 @@ export interface ShotSize {
  * The shot sizes of the close shots (design 5.6, `docs/reference/camera-technique.md`). The frame
  * of a close shot has the aspect 21:9, so it fits the width of its subject. A frame that fits the
  * height of the subject shows about 2.3 times its width, and a solo shot then showed about eight
- * players. The low-poly animals show their facets and the seams of their meshes from near, so the
+ * players. A close shot of one animal shows too little of the orchestra and looks cramped, so the
  * closest frames stay wide: a solo and a conductor shot are full figure shots, and a section shot
  * shows the stage around its group. No close shot shows only a face, a paw, or an instrument.
  */

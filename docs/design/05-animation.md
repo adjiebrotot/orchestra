@@ -2021,8 +2021,8 @@ times its width. Thus a close shot fits the width of its subject with the shot s
   perspective of its distance. The outline is the hull of the footprints of the subject players,
   with their instruments and seats, up to `SUBJECT_SIZES.outlineReach` from each player.
 - Each rule of the frame holds at the end of the push-in, the closest moment of the move, so a
-  move never ends closer than its shot size. The low-poly animals show their facets and the seams
-  of their meshes from near. Thus a solo and a conductor shot are full figure shots at the end of
+  move never ends closer than its shot size. A close shot of one animal shows too little of the
+  orchestra and looks cramped. Thus a solo and a conductor shot are full figure shots at the end of
   the push-in, and a section shot shows the stage around its group. No shot is a close-up of a
   face, a paw, or an instrument.
 - A solo, a section, or the conductor stays inside the side edges, with the target on its third

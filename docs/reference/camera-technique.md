@@ -176,8 +176,8 @@ The app follows these facts:
   (`SHOT_SIZES`) at the end of its push-in, its closest moment. A solo is a full figure one-shot
   of one player, a section shot a group-shot or a two-shot, a side view a group-shot of the front
   half of one side, and a conductor shot a full figure shot of the bear from behind. No shot is a
-  close-up of a face, a paw, or an instrument, because the low-poly animals show their facets and
-  the seams of their meshes from near. The frame holds the head with no ears
+  close-up of a face, a paw, or an instrument, because a close shot of one animal shows too little
+  of the orchestra and looks cramped. The frame holds the head with no ears
   (`HEAD_BONES`), because the closer the subject, the less headroom it needs, and a close shot
   can cut the top of the head (section 3). Thus the long ears of a rabbit or a fox can leave the
   frame of a solo, and the solo shows the player and its instrument in place of about seven
