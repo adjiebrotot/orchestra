@@ -2875,12 +2875,14 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
   }
 }
 
-/* On a short and wide screen, the stage fills the height, and the column of the first screen does
-   not fit below it. The first screen then stands at the right of the stage, in the middle between
-   the title and the bar (design 2.8). The place comes from a stage of 0.74 of the height wide. The
-   frame of the camera shrinks until the stage ends left of the play button. This rule comes after
-   the rules of a phone, so that a phone in landscape also gets it. */
-@media (max-height: 799px) and (min-aspect-ratio: 7/5) {
+/* On a very short and wide screen, such as a phone in landscape, the stage above the column of the
+   first screen would be too small. The first screen then stands at the right of the stage, in the
+   middle between the title and the bar (design 2.8). The place comes from a stage of 0.74 of the
+   height wide. The frame of the camera shrinks until the stage ends left of the play button. A
+   window from 600 px tall keeps the play button below the stage: the side place put the stage
+   left of the middle, the button on the balconies, and the intro line over the stage. This rule
+   comes after the rules of a phone, so that a phone in landscape also gets it. */
+@media (max-height: 599px) and (min-aspect-ratio: 7/5) {
   :root {
     --side-left: calc(50% + 37dvh + 24px);
   }
@@ -2948,7 +2950,7 @@ body:has(.first-screen:not([hidden])):has(.drawer:not([hidden])) .messages {
   }
 }
 
-@media (min-width: 1200px) and (min-aspect-ratio: 3/2) and (max-height: 799px) {
+@media (min-width: 1200px) and (min-aspect-ratio: 3/2) and (max-height: 599px) {
   .first-screen.boot {
     left: calc(var(--side-left) - 176px);
     right: 364px;

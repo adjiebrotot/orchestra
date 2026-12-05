@@ -466,19 +466,21 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   Each control stays inside the bar at each width. From 900 px, the controls stand in the groups of
   the mockup. From 700 px to 899 px, the groups do not fit, so the controls stand closer. The volume
   slider shrinks to half its width before a control leaves the bar.
-- **First screen**: a round play button below the front edge of the stage, so that it does not
-  cover the orchestra. In Free mode, the camera frame shrinks until the stage is clear of it
-  (`clearFirstScreen()`). Cinematic mode keeps its full frame (2.5). A ring shows the load
-  progress of the bytes, and the load text counts the files (`loadText()`). Until the first play,
-  an intro line tells what the app does, "Watch as a film" starts the piece in Cinematic mode,
-  and "Select music" opens the demo list. The line names the classical music before the MIDI
-  file, because most visitors have no MIDI file. The film is the best view of the app, and its
-  icon in the bar has no text and no tooltip on a touch screen, so the first screen names it.
-  While the drawer shows the demo list, "Select music" has nothing to open, so it hides. "Watch as
-  a film" keeps the height of the line, so that the first screen keeps its size. A wide window
-  opens the drawer at the demo list at start, so there the film button shows with no "Select
-  music". ASD-STE100 has no verb "choose", so the buttons say "Select". The AI has its place on
-  the page "Create" (10.2).
+- **First screen**: a round play button below the front edge of the stage, so that it does not cover
+  the orchestra. In Free mode, the camera frame shrinks until the stage is clear of it
+  (`clearFirstScreen()`). Cinematic mode keeps its full frame (2.5). Only a wide window less than
+  600 px tall, such as a phone in landscape, puts the first screen at the right of the stage,
+  because the stage above it would be too small. Reason: up to 799 px, the side place put the stage
+  left of the middle, the button on the balconies, and the intro line over the stage. A ring shows
+  the load progress of the bytes, and the load text counts the files (`loadText()`). Until the first
+  play, an intro line tells what the app does, "Watch as a film" starts the piece in Cinematic mode,
+  and "Select music" opens the demo list. The line names the classical music before the MIDI file,
+  because most visitors have no MIDI file. The film is the best view of the app, and its icon in the
+  bar has no text and no tooltip on a touch screen, so the first screen names it. While the drawer
+  shows the demo list, "Select music" has nothing to open, so it hides. "Watch as a film" keeps the
+  height of the line, so that the first screen keeps its size. A wide window opens the drawer at the
+  demo list at start, so there the film button shows with no "Select music". ASD-STE100 has no verb
+  "choose", so the buttons say "Select". The AI has its place on the page "Create" (10.2).
   `index.html` holds the same load state as static HTML and the style sheets in its head (inline
   in the build, 7.2), so the first paint shows no unstyled page.
 - **Drawer**: a floating panel in `--panel-glass`, translucent with a blur of the stage. Its
