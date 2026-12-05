@@ -218,11 +218,14 @@ export interface RoomView {
  *
  * @param room The room.
  * @param view The view. A view with its target outside the room does not change.
+ * @param slack The distance by which each wall moves out of the room, in meters: 0 or more. A
+ *   blend from a camera outside the room starts with the slack of that camera, so it does not
+ *   jump at its start.
  * @returns The view itself when the camera stands inside the room, else a new view.
  */
-export function fitViewToRoom(room: ShotRoom, view: RoomView): RoomView {
+export function fitViewToRoom(room: ShotRoom, view: RoomView, slack = 0): RoomView {
   const { target, position } = view;
-  if (roomExcess(room, position) <= 0 || roomExcess(room, target) > 0) {
+  if (roomExcess(room, position) <= slack || roomExcess(room, target) > 0) {
     return view;
   }
 
@@ -235,7 +238,8 @@ export function fitViewToRoom(room: ShotRoom, view: RoomView): RoomView {
   for (const [nx, ny, nz, d] of room.planes) {
     const along = (nx * dx + ny * dy + nz * dz) / distance;
     if (along > 0) {
-      reach = Math.min(reach, (d - (nx * target[0] + ny * target[1] + nz * target[2])) / along);
+      const wall = d + slack - (nx * target[0] + ny * target[1] + nz * target[2]);
+      reach = Math.min(reach, wall / along);
     }
   }
   const share = reach / distance;
