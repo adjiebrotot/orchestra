@@ -16,7 +16,7 @@ import { CAPTURE, ENVIRONMENT } from './environment.ts';
 import { EYE_LIGHT_LOOK } from './eye-light.ts';
 import { CONTACT_SHADE, FLOOR_GLOSS } from './surface.ts';
 import { FUR_LOOK } from './fur.ts';
-import { FREE_LENS, LENS } from './focus.ts';
+import { HOLD_LENS, LENS } from './focus.ts';
 import { GRADE } from './grade.ts';
 import {
   GLOW_LIGHT,
@@ -75,7 +75,6 @@ const LOOK_ROOTS = {
   FOCUS_PULL,
   FRAME_VIGNETTE,
   FREE_BEAM_FADE,
-  FREE_LENS,
   FREE_LIGHT_FADE,
   FUR_LOOK,
   GLOW_LIGHT,
@@ -89,6 +88,7 @@ const LOOK_ROOTS = {
   HALL_MATERIAL,
   HALL_SLOTS,
   HALL_WOOD,
+  HOLD_LENS,
   INSTRUMENT_COLORS,
   KEY_LIGHT,
   KEY_PLACE,

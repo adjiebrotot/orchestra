@@ -353,7 +353,7 @@ describe('the seeks before the traces', () => {
           ...camera.target.map((value, i) => value - (camera.position[i] ?? 0)),
         );
         const far = farPlane(distance, plan.stageSide);
-        const focus = focusOf(camera.position, camera.target, camera.fov, far, plan.stageSide);
+        const focus = focusOf(camera.position, camera.target, camera.fov, far, plan.stageSide, []);
         expect(focus.active).toBe(true);
       }
     }

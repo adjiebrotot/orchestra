@@ -2,10 +2,11 @@ import type { Vec3 } from '../models/tuples.ts';
 import { smoothstep } from '../math.ts';
 
 /**
- * The lens of the depth of field (design 4.5, post effects). The focus follows the nearer eye of
- * the hero of a shot, else the point that the camera looks at. A close camera has the full aperture and a shallow depth of field. The aperture
- * closes between two focus distances, so that the wide views keep the full stage sharp, as in
- * `scene.png`.
+ * The lens of the depth of field of the close shots (design 4.5, post effects). The focus follows
+ * the nearer eye of the hero of a shot, else the point that the camera looks at. A close camera
+ * has the full aperture and a shallow depth of field. Between two focus distances, the lens
+ * changes to the lens of the far views ({@link HOLD_LENS}), so that the wide views keep each
+ * player sharp, as in `scene.png`.
  */
 export const LENS = {
   /**
@@ -16,9 +17,10 @@ export const LENS = {
   aperture: 0.025,
   /**
    * The aperture starts to close at this focus distance, and it is closed at the second one, in
-   * stage sides. The close shots stand at 0.4 to 0.6 S from their subject, and the default view
-   * at 1.85 S. With a fixed aperture, the default view blurred the near stage corner by 0.4% of
-   * the image height.
+   * stage sides. Over the same range, the lens of the far views takes over ({@link holdShare}).
+   * The close shots stand at 0.4 to 0.6 S from their subject, and the default view at 1.85 S.
+   * With a fixed aperture, the default view blurred the near stage corner by 0.4% of the image
+   * height.
    */
   closing: [1.0, 1.5],
   /** The largest diameter of the blur disc, as a part of the image height. */
@@ -90,26 +92,61 @@ export interface Focus {
 }
 
 /**
- * Calculates the aperture of the lens for a focus distance (design 4.5): the full aperture up to
- * the first distance of {@link LENS}.closing, closed from the second, with a smoothstep between.
+ * Calculates the share of the lens of the far views in the focus of a shot (design 4.5): 0 up to
+ * the first distance of {@link LENS}.closing, 1 from the second, with a smoothstep between.
+ *
+ * @param distance The distance from the camera to the point that it looks at, in meters.
+ * @param stageSide The stage side `S`, in meters.
+ * @returns The share, from 0 to 1.
+ */
+export function holdShare(distance: number, stageSide: number): number {
+  const [open, closed] = LENS.closing;
+  return smoothstep((distance / stageSide - open) / (closed - open));
+}
+
+/**
+ * Calculates the aperture of the lens of the close shots for a focus distance (design 4.5): the
+ * full aperture up to the first distance of {@link LENS}.closing, closed from the second, with a
+ * smoothstep between.
  *
  * @param distance The focus distance, in meters.
  * @param stageSide The stage side `S`, in meters.
  * @returns The diameter of the aperture, in meters.
  */
 export function apertureAt(distance: number, stageSide: number): number {
-  const [open, closed] = LENS.closing;
-  return LENS.aperture * (1 - smoothstep((distance / stageSide - open) / (closed - open)));
+  return LENS.aperture * (1 - holdShare(distance, stageSide));
 }
 
 /**
- * Calculates the focus of a frame from the camera and the point that it looks at (design 4.5).
+ * Mixes two focuses (design 2.5, 4.5): the distance, the scale, and the near limit go linearly
+ * from the first to the second. The mix is active when one of the two is active.
+ *
+ * @param from The first focus.
+ * @param to The second focus.
+ * @param w The weight of the second focus, from 0 to 1.
+ * @returns The mixed focus.
+ */
+export function mixFocus(from: Focus, to: Focus, w: number): Focus {
+  return {
+    distance: from.distance + (to.distance - from.distance) * w,
+    scale: from.scale + (to.scale - from.scale) * w,
+    nearBlur: from.nearBlur + (to.nearBlur - from.nearBlur) * w,
+    active: from.active || to.active,
+  };
+}
+
+/**
+ * Calculates the focus of a shot from the camera and the point that it looks at (design 4.5). A
+ * close camera has the thin lens of {@link LENS} on the point or on the eye of the hero. A far
+ * camera has the lens of the far views ({@link holdFocusOf}), and a camera between the two
+ * distances of {@link LENS}.closing mixes them ({@link holdShare}).
  *
  * @param position The camera position.
  * @param target The point that the camera looks at.
  * @param fovDegrees The vertical field of view, in degrees.
  * @param far The far plane, in meters.
  * @param stageSide The stage side `S`, in meters.
+ * @param spots The players and the conductor, for the lens of the far views.
  * @param pull The factor of the focus distance of a focus pull, 1 on the point. The aperture
  *   follows the distance to the point, so a pull does not open or close it.
  * @param depth The view depth of the point in focus, such as an eye of the hero
@@ -123,6 +160,7 @@ export function focusOf(
   fovDegrees: number,
   far: number,
   stageSide: number,
+  spots: readonly FocusSpot[],
   pull = 1,
   depth: number | null = null,
 ): Focus {
@@ -132,12 +170,16 @@ export function focusOf(
   );
   const distance = Math.max(0.1, depth ?? toPoint) * pull;
   const scale = blurScale(distance, fovDegrees, apertureAt(toPoint, stageSide));
-  return {
+  const close: Focus = {
     distance,
     scale,
     nearBlur: LENS.maxNearBlur,
     active: blurAt(far, distance, scale) > LENS.sharpBlur,
   };
+  const share = holdShare(toPoint, stageSide);
+  return share > 0
+    ? mixFocus(close, holdFocusOf(position, target, fovDegrees, far, spots), share)
+    : close;
 }
 
 /**
@@ -266,33 +308,46 @@ export function heroFocusDepth(view: FocusView, hero: HeroHead, detail: boolean)
 }
 
 /**
- * The lens of Free mode (design 4.5). The user turns and zooms the view and looks at any part of
- * the stage, so the focus follows the middle of the frame, and the image keeps more of the stage
- * sharp than a shot of the film.
+ * The lens of the far views (design 4.5): each view of Free mode, and the wide and the high shots
+ * of Cinematic mode. A camera operator sets the focus and the aperture so that the depth of field
+ * holds all the players. The focus goes to the harmonic middle of the depth range of the players,
+ * where the near end and the far end of the range get the same blur. The aperture is the largest
+ * that keeps that blur at {@link HOLD_LENS}.edgeBlur. Thus each player stays sharp, and the near
+ * frame, the floor in front of the stage, and the far walls soften a little, as in a film of a
+ * real concert.
  */
-export const FREE_LENS = {
+export const HOLD_LENS = {
   /**
-   * The part of the aperture of {@link apertureAt} in Free mode. At the near limit of 25° in
-   * Boulanger, the focus is on the stage top behind the conductor, 6.7 m away. With the full
-   * aperture, the hall wall 25 m away gets a disc of 13 px at the height 900 px, and the head of
-   * the conductor 3 m away gets 7 px. With 0.25, they get 3 px and 5 px, and the zoomed view is
-   * still too blurry. With 0, Free mode has no depth of field.
+   * The blur disc at the two ends of the depth range of the players, as a part of the image
+   * height: about 0.9 px at the height 900 px, which reads as sharp.
    */
-  apertureShare: 0,
+  edgeBlur: 0.001,
   /**
-   * The radius of the column of a player around the middle of its head, in meters. The view axis
-   * finds the first player in its way with these columns.
+   * The largest aperture, in meters. In the default view of the default demo, the players stand
+   * 17.8 m to 27.7 m from the camera, and the edge blur gives an aperture of about 0.05 m. The near
+   * side walls, 8 m to 11 m away, then get a disc of 4 px to 6 px at the height 900 px.
+   */
+  aperture: 0.06,
+  /**
+   * The largest diameter of the blur disc in front of the players, as a part of the image height:
+   * 4.5 px at the height 900 px. The near frame of a far view is the hall, the floor, or a plant,
+   * and no player, so the limit is larger than {@link LENS}.maxNearBlur.
+   */
+  maxNearBlur: 0.005,
+  /**
+   * The radius of the column of a player around the middle of its head, in meters: the body and
+   * the instrument around the head.
    */
   radius: 0.3,
   /**
-   * The time constant of the move of the focus to a new distance, in milliseconds. A drag moves
-   * the middle of the frame from a player to the floor behind it, and the focus follows in about
-   * 0.3 s, so the blur does not flicker. With reduced motion, the focus moves at once.
+   * The nearest end of the range, in meters. A player beside or behind the camera has a depth
+   * near 0 or below 0, and the range keeps this end in its place. Thus the aperture stays open a
+   * little, and the range changes smoothly when a player passes the camera.
    */
-  glideMs: 80,
+  nearest: 2,
 } as const;
 
-/** The place of one player for the focus of Free mode: a column from the stage top to its head. */
+/** The place of one player for the lens of the far views: a column from the stage top to its head. */
 export interface FocusSpot {
   /** The x of the middle of the head, in meters. */
   readonly x: number;
@@ -303,118 +358,81 @@ export interface FocusSpot {
 }
 
 /**
- * Gives the distance at which a ray first meets the column of a player: a vertical cylinder with
- * the radius {@link FREE_LENS}.radius, from the stage top to the head, and a flat top.
- *
- * @param position The start of the ray.
- * @param step The unit vector of the ray.
- * @param spot The player.
- * @returns The distance, or `Infinity` when the ray does not meet the column.
- */
-function columnHit(position: Vec3, step: Vec3, spot: FocusSpot): number {
-  const r = FREE_LENS.radius;
-  const top = spot.top + r;
-  const dx = position[0] - spot.x;
-  const dz = position[2] - spot.z;
-  let best = Infinity;
-
-  // The flat top: a camera above the heads looks down at it.
-  if (step[1] < 0 && position[1] > top) {
-    const t = (top - position[1]) / step[1];
-    if (Math.hypot(dx + step[0] * t, dz + step[2] * t) <= r) {
-      best = t;
-    }
-  }
-
-  // The side of the cylinder: the nearer root of |d + t × step| = r in the plane of the stage.
-  const a = step[0] * step[0] + step[2] * step[2];
-  const b = dx * step[0] + dz * step[2];
-  const c = dx * dx + dz * dz - r * r;
-  const root = b * b - a * c;
-  if (a > 0 && root >= 0) {
-    const t = (-b - Math.sqrt(root)) / a;
-    const y = position[1] + step[1] * t;
-    if (t > 0 && y >= 0 && y <= top) {
-      best = Math.min(best, t);
-    }
-  }
-  return best;
-}
-
-/**
- * Calculates the focus distance of Free mode (design 4.5): the distance along the view axis to
- * the first thing in the middle of the frame. The view axis goes from the camera through the
- * orbit target. It can meet the column of a player, or the stage top in the stage square. When
- * it meets neither before the target, the focus is the target.
+ * Gives the depth range of the players in the view of a camera (design 4.5): the nearest and the
+ * farthest view depth of the column of each player, from the stage top to the head, with the
+ * radius {@link HOLD_LENS}.radius. The range counts each player, also out of the frame, so that it
+ * changes smoothly when the camera moves.
  *
  * @param position The camera position.
- * @param target The orbit target.
- * @param stageSide The stage side `S`, in meters.
+ * @param target The point that the camera looks at.
  * @param spots The players and the conductor.
- * @returns The distance, in meters.
+ * @returns The nearest and the farthest view depth, in meters, or `null` with no player or no
+ *   view axis.
  */
-export function freeFocusDistance(
+export function playerDepths(
   position: Vec3,
   target: Vec3,
-  stageSide: number,
   spots: readonly FocusSpot[],
-): number {
+): readonly [number, number] | null {
   const length = Math.hypot(
     target[0] - position[0],
     target[1] - position[1],
     target[2] - position[2],
   );
-  if (length <= 0) {
-    return 0;
+  if (length <= 0 || spots.length === 0) {
+    return null;
   }
-  const step: Vec3 = [
-    (target[0] - position[0]) / length,
-    (target[1] - position[1]) / length,
-    (target[2] - position[2]) / length,
-  ];
-
-  let hit = length;
-  if (step[1] < 0 && position[1] > 0) {
-    const t = -position[1] / step[1];
-    const half = stageSide / 2;
-    const x = position[0] + step[0] * t;
-    const z = position[2] + step[2] * t;
-    if (Math.abs(x) <= half && Math.abs(z) <= half) {
-      hit = Math.min(hit, t);
-    }
-  }
+  const fx = (target[0] - position[0]) / length;
+  const fy = (target[1] - position[1]) / length;
+  const fz = (target[2] - position[2]) / length;
+  const r = HOLD_LENS.radius;
+  let near = Infinity;
+  let far = -Infinity;
   for (const spot of spots) {
-    hit = Math.min(hit, columnHit(position, step, spot));
+    const flat = (spot.x - position[0]) * fx + (spot.z - position[2]) * fz;
+    const foot = flat - position[1] * fy;
+    const head = flat + (spot.top + r - position[1]) * fy;
+    near = Math.min(near, foot, head);
+    far = Math.max(far, foot, head);
   }
-  return hit;
+  return [near - r, far + r];
 }
 
 /**
- * Calculates the focus of a frame of Free mode (design 4.5). The aperture comes from the
- * distance to the orbit target, as in {@link focusOf}, times {@link FREE_LENS}.apertureShare.
- * Thus the default view stays sharp, and a near camera keeps the middle of the frame sharp.
+ * Calculates the focus of the lens of the far views (design 4.5, {@link HOLD_LENS}). For the depth
+ * range from `n` to `f`, the focus `s = 2nf / (n + f)` gives both ends the blur
+ * `scale × (f - n) / (f + n)`. The scale is the one that gives both ends
+ * {@link HOLD_LENS}.edgeBlur, or the scale of the largest aperture when that is smaller.
  *
- * @param orbitDistance The distance from the camera to the orbit target, in meters.
- * @param focusDistance The focus distance, from {@link freeFocusDistance}, in meters.
+ * @param position The camera position.
+ * @param target The point that the camera looks at.
  * @param fovDegrees The vertical field of view, in degrees.
  * @param far The far plane, in meters.
- * @param stageSide The stage side `S`, in meters.
+ * @param spots The players and the conductor. With no player, the focus is on the point.
  * @returns The focus.
  */
-export function freeFocusOf(
-  orbitDistance: number,
-  focusDistance: number,
+export function holdFocusOf(
+  position: Vec3,
+  target: Vec3,
   fovDegrees: number,
   far: number,
-  stageSide: number,
+  spots: readonly FocusSpot[],
 ): Focus {
-  const distance = Math.max(0.1, focusDistance);
-  const aperture = apertureAt(orbitDistance, stageSide) * FREE_LENS.apertureShare;
-  const scale = blurScale(distance, fovDegrees, aperture);
+  const toPoint = Math.max(
+    HOLD_LENS.nearest,
+    Math.hypot(target[0] - position[0], target[1] - position[1], target[2] - position[2]),
+  );
+  const [first, last] = playerDepths(position, target, spots) ?? [toPoint, toPoint];
+  const near = Math.max(first, HOLD_LENS.nearest);
+  const back = Math.max(last, near);
+  const distance = (2 * near * back) / (near + back);
+  const spread = (back - near) / (back + near);
+  const widest = blurScale(distance, fovDegrees, HOLD_LENS.aperture);
+  const scale = spread > 0 ? Math.min(widest, HOLD_LENS.edgeBlur / spread) : widest;
   return {
     distance,
     scale,
-    nearBlur: LENS.maxNearBlur,
+    nearBlur: HOLD_LENS.maxNearBlur,
     active: blurAt(far, distance, scale) > LENS.sharpBlur,
   };
 }

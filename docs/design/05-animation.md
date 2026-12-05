@@ -2000,8 +2000,8 @@ shot keep the target of the default view, because they join that view.
   seat. The view over the shoulder of the conductor faces the players, so its hero is the lead
   player in its sphere. The close view of the conductor from behind names the conductor, and
   its eyes face away, so the focus takes the middle of its head. A wide shot names the lead
-  player, and its closed aperture keeps the stage sharp. A blend moves the focus from the eye of
-  the old hero to the eye of the new hero.
+  player, and the lens of the far views (4.5) holds all the players sharp. A blend moves the
+  focus from the eye of the old hero to the eye of the new hero.
 - **The eye of a body.** The scene reads the posed eye bones `eye_L` and `eye_R` of the body: the
   middle of a bead eye, or of the sphere of an eye of the mesh (4.4). Thus each body, also a new
   one, gives its own eye places, with no constant of a species. An eye counts when it is in the

@@ -55,14 +55,7 @@ import {
   createEnvironmentSteps,
 } from './environment.ts';
 import type { CaptureOptions } from './environment.ts';
-import {
-  FREE_LENS,
-  backdropFocusOf,
-  focusOf,
-  freeFocusDistance,
-  freeFocusOf,
-  heroFocusDepth,
-} from './focus.ts';
+import { backdropFocusOf, focusOf, heroFocusDepth, holdFocusOf } from './focus.ts';
 import type { Focus, FocusSpot, FocusView } from './focus.ts';
 import { createMaterials } from './geometry.ts';
 import { createHallSteps, hallShell, setHallCamera } from './hall.ts';
@@ -217,7 +210,7 @@ function playersTop(layout: SceneLayout, models: ModelCache): number {
 }
 
 /**
- * Gives the players and the conductor of a layout for the focus of Free mode (design 4.5): the
+ * Gives the players and the conductor of a layout for the lens of the far views (design 4.5): the
  * middle of each head.
  *
  * @param layout The layout.
@@ -387,7 +380,7 @@ interface LayoutView {
   readonly lamps: LampSet;
   /** The free space of the film camera, or `null` for a venue with no walls (design 5.6). */
   readonly cameraRoom: ShotRoom | null;
-  /** The heads of the players and the conductor, for the focus of Free mode (design 4.5). */
+  /** The heads of the players and the conductor, for the lens of the far views (design 4.5). */
   readonly spots: readonly FocusSpot[];
   readonly scene: Scene;
   readonly camera: StageCamera;
@@ -617,10 +610,6 @@ export class StageScene {
   #width = 1;
   #height = 1;
   #devicePixelRatio = 1;
-  /** The focus distance of the last frame, in meters, or `null` before the first frame. */
-  #focusDistance: number | null = null;
-  /** The time of the last frame, in milliseconds, for the move of the focus of Free mode. */
-  #focusMs = 0;
   /** The solo flags of the last call of {@link StageScene.solo}, or `null` after a new layout. */
   #soloFlags: readonly SoloFlag[] | null = null;
   /** The aim of the stage lights of the last frame (design 2.4, 4.5). */
@@ -897,7 +886,6 @@ export class StageScene {
     // The controls connect after the old controls disconnect, because a disconnect clears the
     // `touch-action` of the canvas.
     view.camera.connect(this.#canvas);
-    this.#focusDistance = null;
     // The lights of a new layout start at the aim with no solo, with no ease from the old stage.
     this.#soloFlags = null;
     this.#aim = aim;
@@ -1567,7 +1555,7 @@ export class StageScene {
         view.spots,
       );
       this.#holdPose(view, poser, shot, false);
-      const live = this.#focusOf(view, shot, performance.now());
+      const live = this.#focusOf(view, shot);
       const focus = shown.focus ? blendFocus(shown.focus, live, share) : live;
       this.#shown = { cinema, beam, light, spot, focus };
       const wire = this.#wireframeRenderer;
@@ -1617,7 +1605,7 @@ export class StageScene {
       this.#holdPose(view, poser, shot);
     }
     // The focus reads the posed head of the hero of the shot.
-    const live = this.#focusOf(view, shot, performance.now());
+    const live = this.#focusOf(view, shot);
     const focus = shown.focus ? blendFocus(shown.focus, live, share) : live;
     this.#shown = { cinema, beam, light, spot, focus };
     renderScenePass(this.#renderer.shadowMap, depthPass, () => {
@@ -1798,21 +1786,19 @@ export class StageScene {
   }
 
   /**
-   * Calculates the focus of a frame (design 4.5). A shot focuses on the nearer eye of its hero,
-   * or on the detail of an insert, after the focus pull of a cut (`CameraPose.focusPull`). Free mode focuses on the first player or the stage top
-   * in the middle of the frame, and the focus moves to a new distance in about 0.3 s, at once
-   * with reduced motion.
+   * Calculates the focus of a frame (design 4.5). A close shot focuses on the nearer eye of its
+   * hero, or on the detail of an insert, after the focus pull of a cut (`CameraPose.focusPull`).
+   * Free mode and the far shots hold all the players in focus (`holdFocusOf()`). The focus comes
+   * only from the camera and the layout, so it does not move by itself.
    *
    * @param view The layout of the frame.
    * @param shot The camera of the shot of the frame, or `null` in Free mode.
-   * @param nowMs The time of the frame, in milliseconds.
    * @returns The focus.
    */
-  #focusOf(view: LayoutView, shot: CameraPose | null, nowMs: number): Focus {
+  #focusOf(view: LayoutView, shot: CameraPose | null): Focus {
     const camera = view.camera.camera;
     const position = camera.position.toArray();
     const target = view.camera.target;
-    let focus: Focus;
     if (shot) {
       const focusView = { position, target, fov: camera.fov, aspect: CINEMA_ASPECT };
       const detail = shot.detail ?? false;
@@ -1826,32 +1812,22 @@ export class StageScene {
         to === null && from === null
           ? null
           : (from ?? toPoint) + ((to ?? toPoint) - (from ?? toPoint)) * share;
-      focus = focusOf(
+      return focusOf(
         position,
         target,
         camera.fov,
         camera.far,
         view.stageSide,
+        view.spots,
         shot.focusPull ?? 1,
         depth,
       );
-    } else if (view.look.backdrop) {
-      const orbit = camera.position.distanceTo(aimPoint.fromArray(target));
-      focus = backdropFocusOf(orbit, camera.far, view.stageSide, view.look.backdrop);
-    } else {
-      let distance = freeFocusDistance(position, target, view.stageSide, view.spots);
-      const last = this.#focusDistance;
-      if (last !== null && !this.#reducedMotion) {
-        const share = Math.exp(-(nowMs - this.#focusMs) / FREE_LENS.glideMs);
-        distance += (last - distance) * share;
-      }
-      const orbit = camera.position.distanceTo(aimPoint.fromArray(target));
-      focus = freeFocusOf(orbit, distance, camera.fov, camera.far, view.stageSide);
     }
-
-    this.#focusDistance = focus.distance;
-    this.#focusMs = nowMs;
-    return focus;
+    if (view.look.backdrop) {
+      const orbit = camera.position.distanceTo(aimPoint.fromArray(target));
+      return backdropFocusOf(orbit, camera.far, view.stageSide, view.look.backdrop);
+    }
+    return holdFocusOf(position, target, camera.fov, camera.far, view.spots);
   }
 
   /**

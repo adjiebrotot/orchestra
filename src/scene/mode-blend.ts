@@ -2,6 +2,7 @@ import type { Vec3 } from '../models/tuples.ts';
 import { smoothstep } from '../math.ts';
 import { fitViewToRoom, roomExcess } from '../shots/room.ts';
 import type { ShotRoom } from '../shots/room.ts';
+import { mixFocus } from './focus.ts';
 import type { Focus } from './focus.ts';
 
 /**
@@ -98,15 +99,7 @@ export function mix(from: number, to: number, w: number): number {
  * @returns The focus between them: `to` at 1.
  */
 export function blendFocus(from: Focus, to: Focus, w: number): Focus {
-  if (w >= 1) {
-    return to;
-  }
-  return {
-    distance: mix(from.distance, to.distance, w),
-    scale: mix(from.scale, to.scale, w),
-    nearBlur: mix(from.nearBlur, to.nearBlur, w),
-    active: from.active || to.active,
-  };
+  return w >= 1 ? to : mixFocus(from, to, w);
 }
 
 /**

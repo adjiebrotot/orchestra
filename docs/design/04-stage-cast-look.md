@@ -18,8 +18,9 @@
   a tropical island on a sunny day, in the same style.
 - A square stage of glossy walnut planks with cut corners, a raised lip, and no steps, as in
   `orchestra-latest.png`. Yellow chairs and black music stands.
-- Post effects make the image of a film: a bloom, a depth of field in the close shots, a faint
-  haze in the hall, a warm color grade, a vignette, and a fine grain (4.5, post effects).
+- Post effects make the image of a film: a bloom, a depth of field that is shallow in the close
+  shots and slight in the far views, a faint haze in the hall, a warm color grade, a vignette, and
+  a fine grain (4.5, post effects).
 - The bear conductor stands on a podium at the front center. A chamber group of at most 5
   players has no conductor and no podium (4.2).
 
@@ -2616,17 +2617,26 @@ The scene renders into a target with MSAA, then the post effects make the image 
 ```text
 scene ──> [scene target, MSAA] ──┬──> bloom down 1/2 ... ──> bloom up ──────────┐
                                  └──> blur prepare 1/2 ──> blur gather 1/2 ──┐  │
-beam depth + hall ──> [depth 1/2] ──────────^ (only with a shallow focus)    v  v
+beam depth + hall ──> [depth 1/2] ──────────^ (only when the lens blurs)     v  v
           [scene target] ───────────────────────────────────────────────> final pass ──> canvas
 beam depth ──> surface 1/2 ──> surface blur 1/2 ─────────────────────────────────^
 ```
 
 - With no float target, the scene renders with no post effects. The bloom levels follow the tier
   (2.6).
-- The depth of field is a thin lens focused on the nearer eye of the hero of the shot (5.6), at
-  the view depth of the eye, or on the detail of an insert. The aperture follows the distance to
-  the point that the camera looks at, and it closes for a far point, so the wide views stay sharp
-  and skip the blur. Free mode has none.
+- The depth of field of a close shot is a thin lens focused on the nearer eye of the hero of the
+  shot (5.6), at the view depth of the eye, or on the detail of an insert (`LENS`). From 1 to 1.5
+  stage sides between the camera and the point that it looks at, the lens changes to the lens of
+  the far views (`holdShare()`).
+- **Lens of the far views** (`HOLD_LENS`, `holdFocusOf()` of `scene/focus.ts`). Free mode and the
+  wide and high shots hold all the players in focus, as a camera operator does. The focus goes to
+  the harmonic middle of the depth range of the players (`playerDepths()`), where both ends of the
+  range get the same blur. The aperture is the largest that keeps that blur at about 1 px. Thus
+  each player stays sharp, and the near frame, the floor in front of the stage, and the far walls
+  soften a little, as in a photo of a real hall. The near frame has a limit of its own
+  (`HOLD_LENS.maxNearBlur`), because it holds no player. Reason: a more realistic image. The
+  focus comes only from the camera and the layout, so it does not move by itself, also with
+  reduced motion. The low tier has no blur passes.
 - **Soft backdrop.** A venue can have a soft backdrop in Free mode (`BackdropLens`,
   `backdropFocusOf()` of `scene/focus.ts`): the blur starts behind the stage, grows with the
   distance, and gives no blur in front of its start (`Focus.nearBlur`). The Christmas town uses
