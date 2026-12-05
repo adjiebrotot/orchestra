@@ -86,9 +86,58 @@ export interface Focus {
   /**
    * True if a point at the far plane gets a blur disc larger than {@link LENS}.sharpBlur. Else
    * the frame skips the blur passes. The near side does not count, because a far camera has
-   * nothing near it.
+   * nothing near it. A focus band counts when one of its two blurs is larger.
    */
   readonly active: boolean;
+  /** The focus band of the far views ({@link holdFocusOf}). */
+  readonly band: FocusBand;
+  /**
+   * The share of the focus band in the blur, from 0 to 1: 0 for the thin lens alone, and 1 for
+   * the band alone.
+   */
+  readonly bandShare: number;
+}
+
+/**
+ * A focus band (design 4.5), as the Gaussian depth of field of a game engine: no blur between two
+ * view depths, and a blur that ramps up in front of the band and behind it with a smoothstep.
+ */
+export interface FocusBand {
+  /** The nearest view depth with no blur, in meters. */
+  readonly near: number;
+  /** The farthest view depth with no blur, in meters. */
+  readonly far: number;
+  /** The length of the ramp in front of the band, in meters. More than 0. */
+  readonly nearRamp: number;
+  /** The length of the ramp behind the band, in meters. More than 0. */
+  readonly farRamp: number;
+  /** The full diameter of the blur disc in front of the band, as a part of the image height. */
+  readonly nearBlur: number;
+  /** The full diameter of the blur disc behind the band, as a part of the image height. */
+  readonly farBlur: number;
+}
+
+/** The band of a focus with no band: its share is 0, so its values have no effect. */
+const NO_BAND: FocusBand = { near: 0, far: 0, nearRamp: 1, farRamp: 1, nearBlur: 0, farBlur: 0 };
+
+/**
+ * Mixes two focus bands linearly.
+ *
+ * @param from The first band.
+ * @param to The second band.
+ * @param w The weight of the second band, from 0 to 1.
+ * @returns The mixed band.
+ */
+function mixBand(from: FocusBand, to: FocusBand, w: number): FocusBand {
+  const mix = (a: number, b: number): number => a + (b - a) * w;
+  return {
+    near: mix(from.near, to.near),
+    far: mix(from.far, to.far),
+    nearRamp: mix(from.nearRamp, to.nearRamp),
+    farRamp: mix(from.farRamp, to.farRamp),
+    nearBlur: mix(from.nearBlur, to.nearBlur),
+    farBlur: mix(from.farBlur, to.farBlur),
+  };
 }
 
 /**
@@ -118,8 +167,10 @@ export function apertureAt(distance: number, stageSide: number): number {
 }
 
 /**
- * Mixes two focuses (design 2.5, 4.5): the distance, the scale, and the near limit go linearly
- * from the first to the second. The mix is active when one of the two is active.
+ * Mixes two focuses (design 2.5, 4.5): the distance, the scale, the near limit, and the share of
+ * the band go linearly from the first to the second. A focus with no share of a band gives the
+ * band of the other focus, so the band does not move from a depth of 0. The mix is active when
+ * one of the two is active.
  *
  * @param from The first focus.
  * @param to The second focus.
@@ -132,6 +183,13 @@ export function mixFocus(from: Focus, to: Focus, w: number): Focus {
     scale: from.scale + (to.scale - from.scale) * w,
     nearBlur: from.nearBlur + (to.nearBlur - from.nearBlur) * w,
     active: from.active || to.active,
+    band:
+      from.bandShare === 0
+        ? to.band
+        : to.bandShare === 0
+          ? from.band
+          : mixBand(from.band, to.band, w),
+    bandShare: from.bandShare + (to.bandShare - from.bandShare) * w,
   };
 }
 
@@ -175,11 +233,11 @@ export function focusOf(
     scale,
     nearBlur: LENS.maxNearBlur,
     active: blurAt(far, distance, scale) > LENS.sharpBlur,
+    band: NO_BAND,
+    bandShare: 0,
   };
   const share = holdShare(toPoint, stageSide);
-  return share > 0
-    ? mixFocus(close, holdFocusOf(position, target, fovDegrees, far, spots), share)
-    : close;
+  return share > 0 ? mixFocus(close, holdFocusOf(position, target, spots), share) : close;
 }
 
 /**
@@ -309,42 +367,33 @@ export function heroFocusDepth(view: FocusView, hero: HeroHead, detail: boolean)
 
 /**
  * The lens of the far views (design 4.5): each view of Free mode, and the wide and the high shots
- * of Cinematic mode. A camera operator sets the focus and the aperture so that the depth of field
- * holds all the players. The focus goes to the harmonic middle of the depth range of the players,
- * where the near end and the far end of the range get the same blur. The aperture is the largest
- * that keeps that blur at {@link HOLD_LENS}.edgeBlur. Thus each player stays sharp, and the near
- * frame, the floor in front of the stage, and the far walls soften a little, as in a film of a
- * real concert.
+ * of Cinematic mode. A camera operator holds all the players in focus. A thin lens cannot also
+ * soften the stage wall, 1.5 m behind the back row, so the far views use a focus band in its
+ * place, as the Gaussian depth of field of a game engine: no blur in the depth range of the
+ * players, and a blur that ramps up in front of it and behind it. Thus each player stays sharp,
+ * and the near frame, the floor in front of the stage, and the far walls soften, as in a film of
+ * a real concert.
  */
 export const HOLD_LENS = {
   /**
-   * The blur disc at the two ends of the depth range of the players, as a part of the image
-   * height: about 0.9 px at the height 900 px, which reads as sharp.
+   * The full blur disc in front of the players, as a part of the image height: 4 px at the height
+   * 900 px. The near frame of a far view is the hall, the floor, or a plant, and no player.
    */
-  edgeBlur: 0.001,
+  nearBlur: 0.0045,
+  /** The full blur disc behind the players, as a part of the image height: 3 px at 900 px. */
+  farBlur: 0.0033,
+  /** The length of the ramp from the nearest player to the full near blur, in meters. */
+  nearRamp: 3,
   /**
-   * The largest aperture, in meters. In the default view of the default demo, the players stand
-   * 17.8 m to 27.7 m from the camera, and the edge blur gives an aperture of about 0.05 m. The near
-   * side walls, 8 m to 11 m away, then get a disc of 4 px to 6 px at the height 900 px.
+   * The length of the ramp from the farthest player to the full far blur, in meters. The stage
+   * wall, about 1.5 m behind the back row, gets about half of the far blur.
    */
-  aperture: 0.06,
-  /**
-   * The largest diameter of the blur disc in front of the players, as a part of the image height:
-   * 4.5 px at the height 900 px. The near frame of a far view is the hall, the floor, or a plant,
-   * and no player, so the limit is larger than {@link LENS}.maxNearBlur.
-   */
-  maxNearBlur: 0.005,
+  farRamp: 3,
   /**
    * The radius of the column of a player around the middle of its head, in meters: the body and
    * the instrument around the head.
    */
   radius: 0.3,
-  /**
-   * The nearest end of the range, in meters. A player beside or behind the camera has a depth
-   * near 0 or below 0, and the range keeps this end in its place. Thus the aperture stays open a
-   * little, and the range changes smoothly when a player passes the camera.
-   */
-  nearest: 2,
 } as const;
 
 /** The place of one player for the lens of the far views: a column from the stage top to its head. */
@@ -399,41 +448,35 @@ export function playerDepths(
 }
 
 /**
- * Calculates the focus of the lens of the far views (design 4.5, {@link HOLD_LENS}). For the depth
- * range from `n` to `f`, the focus `s = 2nf / (n + f)` gives both ends the blur
- * `scale × (f - n) / (f + n)`. The scale is the one that gives both ends
- * {@link HOLD_LENS}.edgeBlur, or the scale of the largest aperture when that is smaller.
+ * Calculates the focus of the lens of the far views (design 4.5, {@link HOLD_LENS}): a focus band
+ * over the depth range of the players ({@link playerDepths}).
  *
  * @param position The camera position.
  * @param target The point that the camera looks at.
- * @param fovDegrees The vertical field of view, in degrees.
- * @param far The far plane, in meters.
- * @param spots The players and the conductor. With no player, the focus is on the point.
+ * @param spots The players and the conductor. With no player, the band is the depth of the point.
  * @returns The focus.
  */
-export function holdFocusOf(
-  position: Vec3,
-  target: Vec3,
-  fovDegrees: number,
-  far: number,
-  spots: readonly FocusSpot[],
-): Focus {
-  const toPoint = Math.max(
-    HOLD_LENS.nearest,
-    Math.hypot(target[0] - position[0], target[1] - position[1], target[2] - position[2]),
+export function holdFocusOf(position: Vec3, target: Vec3, spots: readonly FocusSpot[]): Focus {
+  const toPoint = Math.hypot(
+    target[0] - position[0],
+    target[1] - position[1],
+    target[2] - position[2],
   );
-  const [first, last] = playerDepths(position, target, spots) ?? [toPoint, toPoint];
-  const near = Math.max(first, HOLD_LENS.nearest);
-  const back = Math.max(last, near);
-  const distance = (2 * near * back) / (near + back);
-  const spread = (back - near) / (back + near);
-  const widest = blurScale(distance, fovDegrees, HOLD_LENS.aperture);
-  const scale = spread > 0 ? Math.min(widest, HOLD_LENS.edgeBlur / spread) : widest;
+  const [near, far] = playerDepths(position, target, spots) ?? [toPoint, toPoint];
   return {
-    distance,
-    scale,
-    nearBlur: HOLD_LENS.maxNearBlur,
-    active: blurAt(far, distance, scale) > LENS.sharpBlur,
+    distance: toPoint,
+    scale: 0,
+    nearBlur: 0,
+    active: Math.max(HOLD_LENS.nearBlur, HOLD_LENS.farBlur) > LENS.sharpBlur,
+    band: {
+      near,
+      far,
+      nearRamp: HOLD_LENS.nearRamp,
+      farRamp: HOLD_LENS.farRamp,
+      nearBlur: HOLD_LENS.nearBlur,
+      farBlur: HOLD_LENS.farBlur,
+    },
+    bandShare: 1,
   };
 }
 
@@ -479,5 +522,7 @@ export function backdropFocusOf(
     scale: lens.scale,
     nearBlur: 0,
     active: blurAt(far, distance, lens.scale) > LENS.sharpBlur,
+    band: NO_BAND,
+    bandShare: 0,
   };
 }

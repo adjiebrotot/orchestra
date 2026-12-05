@@ -123,15 +123,23 @@ uniform float uFocus;
 uniform float uBlurScale;
 uniform float uMaxBlur;
 uniform float uMaxNearBlur;
+// The focus band (scene/focus.ts): the nearest (x) and the farthest (y) view depth with no blur,
+// and the lengths of the ramps in front of it (z) and behind it (w), in meters.
+uniform vec4 uBand;
+// The full blur in front of the band (x) and behind it (y), and the share of the band (z).
+uniform vec3 uBandBlur;
 
 float viewDepth(vec2 uv) {
   return -perspectiveDepthToViewZ(texture(uDepth, uv).x, uNear, uFar);
 }
 
 // The signed diameter of the blur disc of a view depth, as a part of the image height
-// (scene/focus.ts).
+// (scene/focus.ts): the thin lens mixed with the focus band by the share of the band.
 float blurOfDepth(float depth) {
-  return clamp(uBlurScale * (1.0 - uFocus / depth), -uMaxNearBlur, uMaxBlur);
+  float lens = clamp(uBlurScale * (1.0 - uFocus / depth), -uMaxNearBlur, uMaxBlur);
+  float before = 1.0 - smoothstep(uBand.x - uBand.z, uBand.x, depth);
+  float behind = smoothstep(uBand.y, uBand.y + uBand.w, depth);
+  return mix(lens, uBandBlur.y * behind - uBandBlur.x * before, uBandBlur.z);
 }
 
 float blurAt(vec2 uv) {

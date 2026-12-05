@@ -405,6 +405,8 @@ function focusUniforms() {
     uMaxBlur: { value: LENS.maxBlur },
     uMaxNearBlur: { value: LENS.maxNearBlur },
     uPixelsPerBlur: { value: 1 },
+    uBand: { value: new Vector4(0, 0, 1, 1) },
+    uBandBlur: { value: new Vector3() },
   };
 }
 
@@ -1193,6 +1195,15 @@ export class PostPipeline {
     setUniform(material.uniforms, 'uBlurScale', focus.scale);
     setUniform(material.uniforms, 'uMaxNearBlur', focus.nearBlur);
     setUniform(material.uniforms, 'uPixelsPerBlur', pixelsPerBlur);
+    const { band } = focus;
+    const range = material.uniforms['uBand']?.value;
+    if (range instanceof Vector4) {
+      range.set(band.near, band.far, band.nearRamp, band.farRamp);
+    }
+    const blur = material.uniforms['uBandBlur']?.value;
+    if (blur instanceof Vector3) {
+      blur.set(band.nearBlur, band.farBlur, focus.bandShare);
+    }
   }
 
   #pass(material: ShaderMaterial, target: WebGLRenderTarget | null): void {

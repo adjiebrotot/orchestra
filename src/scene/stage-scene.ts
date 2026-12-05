@@ -1827,7 +1827,7 @@ export class StageScene {
       const orbit = camera.position.distanceTo(aimPoint.fromArray(target));
       return backdropFocusOf(orbit, camera.far, view.stageSide, view.look.backdrop);
     }
-    return holdFocusOf(position, target, camera.fov, camera.far, view.spots);
+    return holdFocusOf(position, target, view.spots);
   }
 
   /**

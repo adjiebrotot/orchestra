@@ -2629,14 +2629,16 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   stage sides between the camera and the point that it looks at, the lens changes to the lens of
   the far views (`holdShare()`).
 - **Lens of the far views** (`HOLD_LENS`, `holdFocusOf()` of `scene/focus.ts`). Free mode and the
-  wide and high shots hold all the players in focus, as a camera operator does. The focus goes to
-  the harmonic middle of the depth range of the players (`playerDepths()`), where both ends of the
-  range get the same blur. The aperture is the largest that keeps that blur at about 1 px. Thus
-  each player stays sharp, and the near frame, the floor in front of the stage, and the far walls
-  soften a little, as in a photo of a real hall. The near frame has a limit of its own
-  (`HOLD_LENS.maxNearBlur`), because it holds no player. Reason: a more realistic image. The
-  focus comes only from the camera and the layout, so it does not move by itself, also with
-  reduced motion. The low tier has no blur passes.
+  wide and high shots hold all the players in focus, as a camera operator does. A thin lens cannot
+  also soften the stage wall, 1.5 m behind the back row, so these views use a focus band
+  (`FocusBand`), as the Gaussian depth of field of a game engine. The blur is 0 in the depth range
+  of the players (`playerDepths()`). In front of the nearest player and behind the farthest
+  player, it ramps up with a smoothstep over 3 m to a full blur of a few pixels. Thus each player
+  stays sharp, and the near frame, the floor in front of the stage, the stage wall, and the far
+  walls soften, as in a film of a real concert. Reason: a more realistic image. A shot between the
+  two closing distances mixes the blur of the thin lens and of the band (`Focus.bandShare`). The
+  band comes only from the camera and the layout, so it does not move by itself, also with reduced
+  motion. The low tier has no blur passes.
 - **Soft backdrop.** A venue can have a soft backdrop in Free mode (`BackdropLens`,
   `backdropFocusOf()` of `scene/focus.ts`): the blur starts behind the stage, grows with the
   distance, and gives no blur in front of its start (`Focus.nearBlur`). The Christmas town uses
