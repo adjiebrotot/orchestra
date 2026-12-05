@@ -94,8 +94,10 @@ The app has no organ (section 4). These facts stay for reference only.
 - Stage lights hang on bars above the stage, and each one is focused in its own direction. A
   usual front light comes from about 45° to the left and to the right of the subject. [7]
 - As the field angle narrows, the instrument can be used further from the stage. [4]
-- (derived) A concert hall has clear air. Its depth comes from the fall of the light with the
-  distance from the stage, and no veil lies over the walls, the seats, or the stage.
+- (derived) The air of a concert hall is nearly clear. Its depth comes mostly from the fall of the
+  light with the distance from the stage. Fine dust in the air scatters a little of the lamp
+  light, so the far end of a long room has a little less contrast, and no veil lies over the
+  walls, the seats, or the stage.
 - (derived) The lamps of a hall hang out of sight, high in the ceiling over the audience, and only
   their beams show. `hall-target.webp` shows no lamp.
 - (derived) A slot in the ceiling is a dark recess. A camera behind the lamp sees only the dark,
@@ -242,8 +244,11 @@ The app has no organ (section 4). These facts stay for reference only.
   white fur as they are (`HALL_AIR.toe`). The darkest part of the image is a deep warm brown and
   never pure black: a soft floor lifts it (`HALL_AIR.black`), as in `hall-target.webp`, where even
   the house is a rich red brown. Only the letterbox bars are black.
-- The air of the hall is clear: the room has no haze, and the bloom keeps only a small diffusion
-  (section 3 "The stage light"). Only the beams show in the air.
+- The air of the hall holds a faint haze (`HALL_AIR`, section 3 "The stage light"). It starts
+  behind the subject of the camera and fades in above the heads of the players
+  (`HALL_AIR.hazeHeight`), so the far walls, the boxes, and the back of the room get a little
+  less contrast and a warm cast, and the stage, the players, and the stalls stay clear. The bloom
+  keeps only a small diffusion.
 - The haze in the beams fades out near the stage floor, so that the stage and the players show
   clear, as in section 2 and in source 6. The beams show in the air above the heads.
 - The visible beams come from lamps, as in section 3 "The stage light". Each lamp gives one soft

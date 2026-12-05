@@ -18,8 +18,8 @@
   a tropical island on a sunny day, in the same style.
 - A square stage of glossy walnut planks with cut corners, a raised lip, and no steps, as in
   `orchestra-latest.png`. Yellow chairs and black music stands.
-- Post effects make the image of a film: a bloom, a depth of field in the close shots, a warm
-  color grade, a vignette, and a fine grain (4.5, post effects).
+- Post effects make the image of a film: a bloom, a depth of field in the close shots, a faint
+  haze in the hall, a warm color grade, a vignette, and a fine grain (4.5, post effects).
 - The bear conductor stands on a podium at the front center. A chamber group of at most 5
   players has no conductor and no podium (4.2).
 
@@ -1645,9 +1645,14 @@ and of the island get wider and fainter with the distance (`boardLine()`). For t
 - **Other terms.** Each layout bakes the soft key shadow on the stage one time
   (`scene/stage-bake.ts`), because the props and the stage do not move. A close shot adds a soft key
   and a kicker on the shade side of the subject (`scene/shot-light.ts`, 5.6). Room haze gives the
-  back rows of the other venues an aerial depth (`ROOM_HAZE`). The hall has clear air (`HALL_AIR`):
-  no room haze and a small bloom diffusion, so that no veil lies over a surface and the depth comes
-  from the fall of the light. A solo turns the key light, the pool, and the beams to the soloed
+  back rows of the other venues an aerial depth (`ROOM_HAZE`). The hall has a faint haze of its own
+  (`HALL_AIR`), as the fine dust in the air of a real hall. It gives the far walls, the boxes, and
+  the back of the room an aerial depth, and it softens their darks a little. It starts behind the
+  subject and fades in above the heads of the players, so no veil lies over the stage, the players,
+  or the stalls. Its light is a warm brown with the hue of the wood, so a dark red wall keeps its
+  hue. It scatters only a little forward, because the lamps light the air from all sides, so a
+  reverse shot toward the house also sees it. Reason: a more realistic image. The bloom of the
+  hall keeps a small diffusion. A solo turns the key light, the pool, and the beams to the soloed
   players (`soloAim()`, 2.4). A captured cube of the lit hall gives the reflections
   (`captureEnvironmentSteps()`). Its diffuse light also lights each fold of a body that no lamp
   reaches: the neck below the head, the arm roots, the haunch, and the inner sides of the legs. With
@@ -1967,8 +1972,8 @@ hall wins over the round hall that `scene.png` shows (design 1).
   `HazeFrame.shell`), and the final pass uses the distance to the wall of the box. The far wall then
   has more haze than the near seats. A venue can fade the haze in with the height
   (`HazeFrame.height`). The final pass takes the mean density of the fade along the path of each
-  pixel in a closed form (`meanFade()`), so the cost is a few operations. The density of the hall
-  is 0 (`HALL_AIR`), so the hall shows no haze.
+  pixel in a closed form (`meanFade()`), so the cost is a few operations. The hall fades its haze
+  in above the heads of the players (`HALL_AIR.hazeHeight`).
 
 **See-through objects.** An object of a venue stays solid until it hides a player from the camera
 (`SeeThrough` of `scene/see-through.ts`). The objects are the bays of the hall (the cells of a grid

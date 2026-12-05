@@ -13,7 +13,7 @@ import type { BackdropLens } from './focus.ts';
 import { BACK_ROW_LIGHT, FILL, KEY_LIGHT, RIM_LIGHT, SIDE_LIGHT } from './lights.ts';
 import type { StageLightPalette } from './lights.ts';
 import { LAMP_POOL } from './light-pool.ts';
-import { CLEAR_COLOR, POST_LOOK, ROOM_HAZE } from './post.ts';
+import { CLEAR_COLOR, POST_LOOK } from './post.ts';
 import { HALL_FINISH, HALL_WOOD, hallRoom } from './hall.ts';
 import { hallCameraRoom } from './hall-interior.ts';
 import { slotLamps } from './hall-slots.ts';
@@ -179,14 +179,32 @@ export const TOWN_GLOW = {
 const NO_TINT: Rgb = [0, 0, 0];
 
 /**
- * The air of the concert hall in the final pass (design 4.5, light and render). A classical hall
- * has clear air: the depth of the image comes from the fall of the light and from the depth of
- * field of Cinematic mode, and no veil lies over a surface. So the hall has no room haze, and its
- * bloom keeps only a small part of all light below its threshold.
+ * The air of the concert hall in the final pass (design 4.5, light and render). Fine dust and the
+ * warmth of the room hold a faint haze in the upper volume, lit by the lamps. It gives the far
+ * walls, the boxes, and the back of the room an aerial depth, and it softens their darks a little.
+ * The haze starts behind the subject and fades out toward the floor, so no veil lies over the
+ * stage, the players, or the stalls. The bloom keeps only a small part of all light below its
+ * threshold.
  */
 export const HALL_AIR = {
-  /** The density of the room haze for each stage side of distance. 0 gives clear air. */
-  hazeDensity: 0,
+  /** The density of the room haze for each stage side of distance, above the fade. */
+  hazeDensity: 0.18,
+  /**
+   * The light of the haze in all directions, in linear values, before the phase: a warm brown
+   * with the hue of the wood of the hall, so that a dark red wall keeps its hue in the haze.
+   */
+  hazeColor: [0.14, 0.075, 0.038],
+  /**
+   * The g of the Henyey-Greenstein phase. The lamps of the hall light the air from all sides, so
+   * the haze scatters less forward than the default room haze (`ROOM_HAZE` of `scene/post.ts`),
+   * and a reverse shot toward the house also sees it.
+   */
+  hazeForward: 0.15,
+  /**
+   * The heights of the fade of the haze above the stage top, in meters: no haze below the first,
+   * above the heads of the players, and the full density above the second, at the boxes.
+   */
+  hazeHeight: [2, 8],
   /** The part of all the light that the bloom keeps below its threshold. */
   diffusion: 0.004,
   /**
@@ -469,11 +487,11 @@ export function venueLookOf(scene: SceneId): VenueLook {
         growth: BEAM_LOOK.ceiling,
       },
       haze: {
-        color: ROOM_HAZE.color,
+        color: HALL_AIR.hazeColor,
         density: HALL_AIR.hazeDensity,
-        forward: ROOM_HAZE.forward,
+        forward: HALL_AIR.hazeForward,
         skyFade: 0,
-        height: null,
+        height: HALL_AIR.hazeHeight,
       },
       environment: ENVIRONMENT,
       view: VENUE_VIEW,
