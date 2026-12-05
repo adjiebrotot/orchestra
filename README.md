@@ -114,6 +114,7 @@ device: the app sends it to no server. The page
   framework, because it is small.
 - [spessasynth_core](https://github.com/spessasus/spessasynth_core) plays the SoundFont in an
   AudioWorklet.
+- [abcjs](https://abcjs.net/) draws the sheet music.
 - [Oxlint](https://oxc.rs/) checks the code, and oxfmt formats it.
 - The site is static. [Vercel](https://vercel.com/) hosts it, and Vercel Web Analytics counts the
   page views.
