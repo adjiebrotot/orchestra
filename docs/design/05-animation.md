@@ -1965,7 +1965,7 @@ shot keep the target of the default view, because they join that view.
 | conductor | behind the bear: close, or over the shoulder at the players | a full figure shot of the bear on its podium from `GROUP_DISTANCE` or more, or a long shot of the players |
 | side | low, from the front of one side | a group shot of its front half |
 | section | low, from the front of one group | a group shot |
-| solo | low, from the front of one player | a long shot of the player and its neighbors from `GROUP_DISTANCE` or more |
+| solo | from the front of one player: low, or over the front rows | a long shot of the player and its neighbors from `GROUP_DISTANCE` or more |
 
 - The shots follow the views of `scene.png`. The conductor shows only from behind, as in the
   reference images (1).
@@ -2030,7 +2030,10 @@ times its width. Thus a close shot fits the width of its subject with the shot s
   subject, the chair or the podium, the stand, and the players around it. A concert film frames
   a player in its group in the same way. A fit to the subject alone put one animal across most of
   the frame height. The subject fills a smaller part of the larger frame, so the test of a head
-  over the subject scales that part by the fit with no floor (`MoveCameras.scale`).
+  over the subject scales that part by the fit with no floor (`MoveCameras.scale`). From that
+  distance, a low camera often sees the body of a player of the front rows in front of the
+  subject (`FOREGROUND.bodyShare`). Thus many solos take a higher band of the search, over the
+  front rows.
 - A solo, a section, or the conductor stays inside the side edges, with the target on its third
   line and the look room on the other side. A side view and the view over the shoulder fit a
   sphere, and the frame cuts its deep part. A side view holds the heads and the hands of the
@@ -2045,7 +2048,8 @@ times its width. Thus a close shot fits the width of its subject with the shot s
   head and the hands and the instruments, with the eyes on the upper third line
   (`FRAME_MARGINS`). A solo also holds the feet of its player, and the close view of the
   conductor the foot of the podium under the bear, so the full body and the podium show by rule.
-  The foot of the podium puts the close conductor camera about 6.4 m from the target. The head has no ears (`HEAD_BONES`): a closer shot needs less headroom, and
+  The foot of the podium puts the close conductor camera a little farther than
+  `GROUP_DISTANCE`. The head has no ears (`HEAD_BONES`): a closer shot needs less headroom, and
   a close shot can cut the top of the head (`camera-technique.md`). With the ears, a waist shot
   of a rabbit or a fox showed about seven players. The fit reads each point with the perspective of the camera: a near head
   looks larger, and a high camera sees a back row higher in the frame. A last test reads the
