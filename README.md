@@ -171,7 +171,7 @@ always gives the correct pose.
 - `tools/`: The build scripts, the probes, and the image tools
   ([`docs/agents/commands.md`](docs/agents/commands.md)).
 
-The modules `midi/`, `score/`, `pose/`, `models/`, and `shots/` are pure. They get all inputs as
+The modules `midi/`, `score/`, `pose/`, `models/`, `shots/`, and `notation/` are pure. They get all inputs as
 arguments, read no clock, and touch no DOM, so they also run in Node. Design 7.1 in
 [`docs/design/07-architecture.md`](docs/design/07-architecture.md) gives the details.
 
