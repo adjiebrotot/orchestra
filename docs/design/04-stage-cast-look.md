@@ -2895,7 +2895,9 @@ negative angles are on the left. A seat at the angle `a` and the radius `r` is a
   because it reaches toward the case in play.
 - The choir risers stand behind the last row, each level higher, so the back row hides no singer.
 - After the stage size, each row spreads to the side edges (`SPREAD_LIMITS`), because the packed
-  rows left the front corners empty. Then desk row 0 widens the gap of the conductor
+  rows left the front corners empty. Two neighbors stay at most `SPREAD_LIMITS.maxArc` apart, so
+  that the desks of a large stage stay together. A smaller limit blocks more players from the
+  conductor. Then desk row 0 widens the gap of the conductor
   (`CONDUCTOR_GAPS`): the inner first desk of each side moves out to the angle of the gap, or to
   the largest angle below it that fits, and its outer neighbors keep their packed arcs. Then each
   back desk row moves its desks toward the desks of the row in front, as the wedges of a
@@ -2953,10 +2955,11 @@ negative angles are on the left. A seat at the angle `a` and the radius `r` is a
     For each blocked player from desk row 1, from the front, it tries runs of the items that hide the
     conductor from it and of the player itself: the player alone, with one neighbor, or with all
     players to the inside or to the outside on its side. Each run moves by 1° steps up to
-    `LANES.reach`. A move keeps the packed arcs, arcs of at most 1.6 m or the arc after the pass,
-    the spread angles of the outer players, the gap of the conductor, the back desks outside it,
-    the stage, and the gaps to the other items. It must lower the cost of the blocked player and
-    the sum of the costs of all players (`sightCost()`, with the view of the audience in the back rows).
+    `LANES.reach`. A move keeps the packed arcs, arcs of at most `SPREAD_LIMITS.maxArc` or the
+    arc after the pass, the spread angles of the outer players, the gap of the conductor, the back
+    desks outside it, the stage, and the gaps to the other items. It must lower the cost of the
+    blocked player and the sum of the costs of all players (`sightCost()`, with the view of the
+    audience in the back rows).
     Thus a back desk of the violas can leave the gap of row 0 that a trumpet looks through, and
     take a free gap farther out. The search runs only on the gap of the conductor that the sight
     pass chose, because a search for each gap takes too much time.
@@ -2983,7 +2986,7 @@ negative angles are on the left. A seat at the angle `a` and the radius `r` is a
 interface SpreadLimits {
   /** The largest angle of a seat from 0°, in radians: 90°. */
   readonly maxAngle: number;
-  /** The largest arc between two neighbors of a row, in meters: 1.6. */
+  /** The largest arc between two neighbors of a row, in meters: 1.3. */
   readonly maxArc: number;
 }
 ```

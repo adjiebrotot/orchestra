@@ -273,6 +273,9 @@ American seating. Each row is an arc at the radius of the table.
 - The row step is at least 1.2 m (`ROW_GEOMETRY.rowStep`), the low end of section 3. A seated
   animal takes at least 0.95 m of its arc, so a desk takes about 1.9 m, a little more than the
   1.5 m to 1.8 m of section 3.
+- When a row spreads to the side edges of the stage, two neighbors stay at most 1.3 m apart
+  (`SPREAD_LIMITS.maxArc`). That is more than the chair spacing of section 3, but a limit of
+  1.2 m blocks more players from the conductor.
 - The first half of the violin parts, rounded up, form the first violins, and the other violin
   parts form the second violins. In one wedge, the first part takes the front desks (section 4).
 - A solo part stands at the front left of the podium (design 4.2). No opened source confirms the

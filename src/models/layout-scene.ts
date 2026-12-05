@@ -1371,17 +1371,19 @@ function layoutChamber(
 interface SpreadLimits {
   /** The largest angle of a seat from 0°, in radians: 90°. */
   readonly maxAngle: number;
-  /** The largest arc between two neighbors of a row, in meters: 1.6. */
+  /** The largest arc between two neighbors of a row, in meters: 1.3. */
   readonly maxArc: number;
 }
 
 /**
  * The limits of the spread (design 4.5, seat geometry). In the reference image, the seats reach
- * ±90°, and two neighbors are 1.1 to 1.7 m apart.
+ * ±90°, and two neighbors are 1.1 to 1.7 m apart. Real chairs stand 0.76 m to 0.91 m apart
+ * (`docs/reference/orchestra-seating.md`, section 3). The limit of 1.3 m keeps the desks of a large
+ * stage together. A limit of 1.2 m blocks more players from the conductor.
  */
 export const SPREAD_LIMITS: SpreadLimits = {
   maxAngle: (90 * Math.PI) / 180,
-  maxArc: 1.6,
+  maxArc: 1.3,
 };
 
 /** The step of the spread factor of one side of a row. */
@@ -1458,9 +1460,9 @@ function* firstFitSteps(
 
 /**
  * Calculates the angles of a row after the spread of one side. Each arc between two neighbors
- * on that side, and the arc from 0° to the innermost player, grows by a factor up to 1.6 m. An
+ * on that side, and the arc from 0° to the innermost player, grows by a factor up to 1.3 m. An
  * arc that is already longer stays. With no player at 0°, the innermost arc of a centered row
- * grows up to half of 1.6 m, because the innermost player of the other side shares it. The
+ * grows up to half of 1.3 m, because the innermost player of the other side shares it. The
  * innermost arc of a desk row is the gap of the conductor, and it grows with no limit.
  *
  * @param row The row.
@@ -1497,9 +1499,9 @@ function spreadAngles(row: FittedRow, side: -1 | 1, factor: number): number[] {
 
 /**
  * Spreads the players of one side of a row with the largest factor, in steps of 0.02 down from
- * 1.6 / 0.95, that keeps the limits (design 4.5, seat geometry). Each seat stays within ±90°,
+ * 1.3 / 0.95, that keeps the limits (design 4.5, seat geometry). Each seat stays within ±90°,
  * each box keeps 0.3 m from the edges, and each footprint keeps its gaps from the other items
- * ({@link rowClear}). {@link spreadAngles} keeps the arcs at most 1.6 m. The spread only makes the
+ * ({@link rowClear}). {@link spreadAngles} keeps the arcs at most 1.3 m. The spread only makes the
  * arcs of a row longer, so the items of the row stay apart. The overlap test of the layouts checks
  * all pairs.
  *
@@ -2581,7 +2583,7 @@ interface LaneLimits {
 
 /**
  * Gives the limits of the moves of a row in the lane search (design 4.5, seat geometry, lanes).
- * Neighbors keep their packed arcs, and an arc grows to at most 1.6 m, or its arc after the sight
+ * Neighbors keep their packed arcs, and an arc grows to at most 1.3 m, or its arc after the sight
  * pass. Each seat stays within ±90°, and the outer player of each side does not pass its spread
  * angle. In the desk rows, each player stays on its side of 0°. Desk row 0 keeps the gap of the
  * conductor, does not pass its packed angles to the inside, and its inner players do not pass the
