@@ -88,14 +88,37 @@ function keyExcess(
 }
 
 /**
+ * Tells how far the camera of a key is above the top or under the floor of a room: beyond its
+ * planes that face straight up or down. A swing around the target keeps this value.
+ *
+ * @param room The room.
+ * @param target The target of the shot.
+ * @param elevation The elevation of the camera, in radians.
+ * @param distance The distance of the camera from the target, in meters.
+ * @returns The distance beyond the farther of these planes: 0 or less between them, and
+ *   `-Infinity` for a room with no such plane.
+ */
+function levelExcess(room: ShotRoom, target: Vec3, elevation: number, distance: number): number {
+  const y = target[1] + Math.sin(elevation) * distance;
+  let worst = -Infinity;
+  for (const [nx, ny, nz, d] of room.planes) {
+    if (nx === 0 && nz === 0) {
+      worst = Math.max(worst, ny * y - d);
+    }
+  }
+  return worst;
+}
+
+/**
  * Keeps the camera of a key inside a room (design 5.6). A camera that stands inside the room does
- * not change. A camera outside it swings around its target toward the audience axis, at the same
- * distance and the same elevation, up to the first azimuth at which it stands inside. Thus the
- * frame of the shot keeps its size and its height, and the subject stays in the middle of the
- * frame. A camera that no azimuth brings inside, such as one above the ceiling, then stands on the
- * audience axis and moves along its line of sight toward the target, until it stands inside. The
- * result is continuous in the key: a camera that moves along a path never jumps. Pure: the same
- * input gives the same key.
+ * not change. A swing keeps the height of the camera, so a camera above the top of the room or
+ * under its floor first moves along its line of sight toward the target, until it stands between
+ * them. A camera outside the walls then swings around its target toward the audience axis, at the
+ * same distance and the same elevation, up to the first azimuth at which it stands inside. Thus
+ * the frame of the shot keeps its size and its height, and the subject stays in the middle of the
+ * frame. A camera that no azimuth brings inside then stands on the audience axis and moves along
+ * its line of sight toward the target, until it stands inside. A camera that crosses the top or a
+ * wall moves on with no jump. Pure: the same input gives the same key.
  *
  * @param room The room.
  * @param target The target of the shot. It must stand inside the room.
@@ -118,16 +141,37 @@ export function fitKeyToRoom(
   if (keyExcess(room, target, azimuth, elevation, distance) <= 0 || roomExcess(room, target) > 0) {
     return;
   }
+
+  // The camera first comes between the top and the floor, along its line of sight.
+  let reach = distance;
+  if (levelExcess(room, target, elevation, distance) > 0) {
+    let between = 0;
+    let beyond = distance;
+    for (let k = 0; k < EDGE_ITERATIONS; k++) {
+      const middle = (between + beyond) / 2;
+      if (levelExcess(room, target, elevation, middle) <= 0) {
+        between = middle;
+      } else {
+        beyond = middle;
+      }
+    }
+    reach = between;
+    out.distance = reach;
+    if (keyExcess(room, target, azimuth, elevation, reach) <= 0) {
+      return;
+    }
+  }
+
   // The sweep goes from the wanted azimuth to the audience axis. It stops at the first step that
   // stands inside, and the halvings find the edge between that step and the step before it.
   let outer = azimuth;
   for (let i = 1; i <= SWEEP_STEPS; i++) {
     const inner = azimuth * (1 - i / SWEEP_STEPS);
-    if (keyExcess(room, target, inner, elevation, distance) <= 0) {
+    if (keyExcess(room, target, inner, elevation, reach) <= 0) {
       let near = inner;
       for (let k = 0; k < EDGE_ITERATIONS; k++) {
         const middle = (near + outer) / 2;
-        if (keyExcess(room, target, middle, elevation, distance) <= 0) {
+        if (keyExcess(room, target, middle, elevation, reach) <= 0) {
           near = middle;
         } else {
           outer = middle;
@@ -138,10 +182,11 @@ export function fitKeyToRoom(
     }
     outer = inner;
   }
+
   // No azimuth works: the camera stands on the audience axis and moves toward the target.
   out.azimuth = 0;
   let inside = 0;
-  let beyond = distance;
+  let beyond = reach;
   for (let k = 0; k < EDGE_ITERATIONS; k++) {
     const middle = (inside + beyond) / 2;
     if (keyExcess(room, target, 0, elevation, middle) <= 0) {

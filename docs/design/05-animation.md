@@ -2142,10 +2142,12 @@ their cameras do not change. The plan does not know the room, because one plan s
 its target toward the audience axis, at the same distance and at the same elevation, up to the first
 azimuth that stands inside. Thus the size of the frame and the height of the camera hold, and the
 subject stays in the frame. A camera that no azimuth brings inside moves along its line of sight
-toward the target. The room is convex, so a blend between two cameras inside it stays inside it,
-and a camera that moves never jumps. The room holds for the opening, for the blends, and for the
-view with reduced motion. The wide shots at a large azimuth turn most, because their cameras stand
-beyond the side walls. `pnpm room-probe` counts the cameras outside the room.
+toward the target. A camera above the top of the room first moves along its line of sight until it
+stands under the top, because a swing keeps the height. Thus a camera that crosses the top does not
+jump to the audience axis. The room is convex, so a blend between two cameras inside it stays
+inside it, and a camera that moves never jumps. The room holds for the opening, for the blends,
+and for the view with reduced motion. The wide shots at a large azimuth turn most, because their
+cameras stand beyond the side walls. `pnpm room-probe` counts the cameras outside the room.
 
 A swing keeps the height of the camera, so the top of the room (`roomTop()`) takes another rule. A
 move that would rise above it comes nearer to its target by one factor for the whole move
