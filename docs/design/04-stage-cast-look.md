@@ -2574,7 +2574,8 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   of the beam pass and finds the soft dark where two surfaces meet: under the feet, the chairs,
   and the stands, and in the crease between an arm and the trunk. The final pass multiplies the
   scene by it, before the haze, as the ambient occlusion of a film render. A sample counts only
-  above a small angle over the face (`bias`), so the flat faces of a low-poly body stay clean.
+  above a small angle over the face (`bias`), so the small angles between the faces of a curved
+  surface, such as a body, give no shade.
   Each pixel turns its samples by a 4 × 4 pattern, and a blur of 4 × 4 pixels removes the
   pattern. The hall gets no shade, because the depth pass has no hall. The hall takes a stronger and
   wider shade (`HALL_FINISH.contactShade`, `VenueLook.contactShade`), so that each foot and each

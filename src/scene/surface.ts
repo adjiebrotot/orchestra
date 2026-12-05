@@ -14,7 +14,7 @@ export const CONTACT_SHADE = {
   strength: 0.7,
   /**
    * The cosine of the smallest angle above the surface that a sample needs to count. It keeps the
-   * flat faces of a low-poly body free of shade.
+   * small angles between the faces of a curved surface, such as a body, free of shade.
    */
   bias: 0.12,
   /** The largest strength after the factor of a venue: a closed point keeps a part of its light. */
