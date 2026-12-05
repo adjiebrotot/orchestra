@@ -2139,7 +2139,8 @@ copy these numbers of the design:
   the frame, or more than `FOREGROUND.subjectCover` of the outline of the subject, also in a dirty
   frame (`foregroundBody()`). An animal is in front when the middle of its body is nearer than the
   focus, and then its whole body counts: a count of only its near points misses the half of a
-  large body at the depth of the focus. The share limit is about the share of a solo subject, so
+  large body at the depth of the focus. The podium counts with the body of the bear
+  (`StageBody.base`), because the eye reads the two as one form. The share limit is about the share of a solo subject, so
   no animal in front looks larger than the subject, and the eye goes to the subject. Each row of
   the grid (`FOREGROUND.bodyGrid`) counts the cells from the first to the last point of a body. A
   neighbor at about the depth of the subject covers about as much of the frame as the subject, so

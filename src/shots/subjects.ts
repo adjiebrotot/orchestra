@@ -529,12 +529,14 @@ function sphereAround(points: ArrayLike<number>): Pick<BodyPart, 'center' | 'rad
  * @param model The model.
  * @param place The place of the model.
  * @param owner The index of the player in `SceneLayout.players`, or `CONDUCTOR_OWNER`.
+ * @param base The corners of the box under the animal: the podium of the conductor, or none.
  * @returns The body.
  */
 function bodyAt(
   model: PlayerModel,
   place: Pick<PlayerPlace, 'position' | 'facing'>,
   owner: number,
+  base: readonly Vec3[] = [],
 ): StageBody {
   const local = modelBodyOf(model);
   const cos = Math.cos(place.facing);
@@ -558,6 +560,7 @@ function bodyAt(
     center: move(...local.center),
     radius: local.radius,
     parts,
+    base,
   };
 }
 
@@ -663,6 +666,18 @@ function podiumFeet(podium: Vec3): Vec3[] {
 }
 
 /**
+ * Gives the eight corners of the podium box (design 5.6): the foot on the stage top and the top
+ * under the bear.
+ *
+ * @param podium The podium center on the stage top.
+ * @returns The corners.
+ */
+function podiumCorners(podium: Vec3): Vec3[] {
+  const height = PODIUM_SIZE[1];
+  return podiumFeet(podium).flatMap((foot): Vec3[] => [foot, [foot[0], foot[1] + height, foot[2]]]);
+}
+
+/**
  * Prepares the places of the subjects of a layout: the players of each seat with their heads and
  * fronts, and the head of the conductor.
  *
@@ -748,7 +763,8 @@ export function prepareSubjects(
 
 /**
  * Prepares the body of each animal of a layout (design 5.6): each player and the conductor in the
- * bind pose, for the distance floor of a close shot.
+ * bind pose, for the distance floor and the foreground body of a close shot. The conductor gets
+ * the podium as its base.
  *
  * @param layout The layout of the score.
  * @param models The player models of the score.
@@ -761,7 +777,7 @@ export function prepareBodies(layout: SceneLayout, models: ModelCache): StageBod
   });
   if (layout.conductor) {
     const bear = models.get(CONDUCTOR.species, CONDUCTOR.instrument);
-    bodies.push(bodyAt(bear, layout.conductor, CONDUCTOR_OWNER));
+    bodies.push(bodyAt(bear, layout.conductor, CONDUCTOR_OWNER, podiumCorners(layout.podium)));
   }
   return bodies;
 }

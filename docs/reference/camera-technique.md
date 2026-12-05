@@ -211,7 +211,7 @@ The app follows these facts:
   at the depth of the subject counts too (`FOREGROUND.besideRadius`). Thus a solo camera can stay
   low behind the heads of the front rows. The head stays almost sharp (see "The soft shoulder"
   below), so it takes less of the frame than the third of a soft shoulder. The whole body of
-  another animal in front of the subject covers at most `FOREGROUND.bodyShare` (0.05) of the
+  another animal in front of the subject, with the podium of the bear, covers at most `FOREGROUND.bodyShare` (0.05) of the
   frame and at most `FOREGROUND.subjectCover` (0.03) of the subject, also in a dirty frame. This
   limit is much smaller than the third of a shoulder, because a solo subject fills only about 0.04
   of its long shot, and a larger animal in front reads as the subject (derived from [12]). A

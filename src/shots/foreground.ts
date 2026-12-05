@@ -59,6 +59,11 @@ export interface StageBody {
    * need no test.
    */
   readonly parts: readonly BodyPart[];
+  /**
+   * The 8 corners of a box under the animal that the foreground test counts with its body: the
+   * podium of the conductor, or none. The bear stands on it, so the eye reads the two as one form.
+   */
+  readonly base: readonly Vec3[];
 }
 
 /**
@@ -132,9 +137,10 @@ const FOREGROUND = {
    * The largest part of the frame that the whole body of one other animal in front of the subject
    * covers ({@link foregroundBody}), on the grid of {@link FOREGROUND}.bodyGrid. A solo subject
    * covers a median of 0.040 of its frame, and one solo in four 0.048 or more. Thus no animal in
-   * front looks larger than a usual subject, so the eye goes to the subject. A fox at the edge in
-   * front of a horn covered 0.073. The rule also holds in a dirty frame, because the lens leaves a
-   * near body almost sharp.
+   * front looks larger than a usual subject, so the eye goes to the subject. The bear with its
+   * podium covered 0.13 to 0.16 of the solos of the front row, and a fox at the edge in front of a
+   * horn 0.073. The rule also holds in a dirty frame, because the lens leaves a near body almost
+   * sharp.
    */
   bodyShare: 0.05,
   /**
@@ -562,7 +568,8 @@ function sphereInView(view: SpanView, center: Vec3, radius: number): boolean {
 /**
  * Adds the points of a body in a frame to row spans on the grid of {@link FOREGROUND}.bodyGrid:
  * the first and the last column of the points in each row. A row with points beyond a side edge
- * of the frame reaches that edge.
+ * of the frame reaches that edge. The box under the body ({@link StageBody}.base) adds the screen
+ * rectangle of its corners.
  *
  * @param body The body.
  * @param view The frame.
@@ -615,6 +622,54 @@ function addSpans(body: StageBody, view: SpanView, starts: Int32Array, ends: Int
       ends[row] = columns - 1;
     }
   }
+  if (body.base.length > 0) {
+    addBox(body.base, view, starts, ends);
+  }
+}
+
+/**
+ * Adds the screen rectangle of the corners of a box to row spans on the grid of
+ * {@link FOREGROUND}.bodyGrid. A corner behind the camera counts at the near plane, so the box
+ * covers more.
+ *
+ * @param box The corners of the box.
+ * @param view The frame.
+ * @param starts The first column of each row, or the column count for an empty row.
+ * @param ends The last column of each row, or -1 for an empty row.
+ */
+function addBox(box: readonly Vec3[], view: SpanView, starts: Int32Array, ends: Int32Array): void {
+  const [columns, rows] = FOREGROUND.bodyGrid;
+  const { axes: a, camera, tanH, tanV } = view;
+  let x0 = Infinity;
+  let x1 = -Infinity;
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  let ahead = false;
+  for (const corner of box) {
+    const dx = corner[0] - camera[0];
+    const dy = corner[1] - camera[1];
+    const dz = corner[2] - camera[2];
+    const depth = dx * a.fx + dy * a.fy + dz * a.fz;
+    ahead ||= depth > 0;
+    const d = Math.max(depth, NEAR_DEPTH);
+    const x = (dx * a.rx + dz * a.rz) / (d * tanH);
+    const y = (dx * a.ux + dy * a.uy + dz * a.uz) / (d * tanV);
+    x0 = Math.min(x0, x);
+    x1 = Math.max(x1, x);
+    y0 = Math.min(y0, y);
+    y1 = Math.max(y1, y);
+  }
+  if (!ahead || x1 <= -1 || x0 >= 1 || y1 <= -1 || y0 >= 1) {
+    return;
+  }
+  const first = Math.max(0, Math.floor(((x0 + 1) * columns) / 2));
+  const last = Math.min(columns - 1, Math.floor(((x1 + 1) * columns) / 2));
+  const low = Math.max(0, Math.floor(((y0 + 1) * rows) / 2));
+  const high = Math.min(rows - 1, Math.floor(((y1 + 1) * rows) / 2));
+  for (let row = low; row <= high; row++) {
+    starts[row] = Math.min(starts[row] ?? columns, first);
+    ends[row] = Math.max(ends[row] ?? -1, last);
+  }
 }
 
 /**
@@ -657,9 +712,10 @@ function subjectOverlap(): number {
 /**
  * Tells if the body of another animal in front of the subject is too large in the frame of a
  * close camera, or covers the subject (design 5.6). An animal is in front when the middle of its
- * body is nearer to the camera than the focus. Then its whole body counts, because the eye reads a
- * large near animal as the subject. A neighbor at about the depth of the subject covers about as
- * much of the frame as the subject, so it passes when it does not cover the subject.
+ * body is nearer to the camera than the focus. Then its whole body counts, with its base, such as
+ * the podium under the bear, because the eye reads a large near animal as the subject. A neighbor
+ * at about the depth of the subject covers about as much of the frame as the subject, so it
+ * passes when it does not cover the subject.
  *
  * Each row of the grid of {@link FOREGROUND}.bodyGrid counts the cells from the first to the last
  * column of the points of the body, and a row with points beyond a side edge reaches that edge.
@@ -700,7 +756,10 @@ export function foregroundBody(
     }
     const [bx, by, bz] = body.center;
     const middle = (bx - cx) * a.fx + (by - cy) * a.fy + (bz - cz) * a.fz;
-    if (middle >= focusDepth || !sphereInView(view, body.center, body.radius)) {
+    if (
+      middle >= focusDepth ||
+      (body.base.length === 0 && !sphereInView(view, body.center, body.radius))
+    ) {
       continue;
     }
     rowStarts.fill(columns);
