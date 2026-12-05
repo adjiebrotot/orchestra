@@ -270,7 +270,7 @@ interface ArmGap {
 /**
  * The direction of the ray that counts the crossings of the surface: the direction of
  * `signedDistance()` of `test-clearance.ts`, with no simple ratio, so that a ray passes no edge
- * of the low-poly mesh.
+ * of the mesh.
  */
 const RAY_DIRECTION = new Vector3(0.31, 0.89, 0.17).normalize();
 

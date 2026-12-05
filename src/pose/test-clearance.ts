@@ -199,7 +199,7 @@ export function posedPart(
 const inside = new Ray();
 const insideHit = new Vector3();
 const nearestPoint = new Vector3();
-/** A direction with no simple ratio, so that a ray passes no edge of the low-poly mesh. */
+/** A direction with no simple ratio, so that a ray passes no edge of the mesh. */
 const RAY_DIRECTION = new Vector3(0.31, 0.89, 0.17).normalize();
 
 /**
