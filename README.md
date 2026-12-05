@@ -195,6 +195,9 @@ The app includes the third-party files below. The build writes all their license
 - **Font:** [`assets/fraunces/README.md`](assets/fraunces/README.md) (Fraunces, SIL Open Font
   License).
 - **GitHub mark:** [`assets/github-mark/README.md`](assets/github-mark/README.md) (MIT license).
+- **Google mark:** [`assets/google-g/README.md`](assets/google-g/README.md) (the "G" of the
+  sign-in button of the server features). The mark is a trademark of Google LLC and has no license
+  text, so the license file has no entry for it.
 - **Animal models:** each folder of [`assets/models/`](assets/models/) has a README with the
   origin and the checksums of its files.
 
