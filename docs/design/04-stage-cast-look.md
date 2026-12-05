@@ -1174,6 +1174,8 @@ interface SeatExtras {
   `ANIMALS`, `bodyNormals()`). A body can take its own angle, such as 180° for a Tripo body
   that shows the smooth shading of its source. The other bodies share one angle. A body can also
   blend its face colors (`colorBlend`), and no body of the app takes it. The colors hold the baked occlusion of the rig.
+  A corrective shape changes the normals of the corners near its moved vertices only, so
+  `bodyCorrectiveNormalsSteps()` calculates these corners again for each shape, and no other.
 - **Bind mesh.** `buildBody()` gives the mesh in the bind pose of the player, with two
   bones for each corner, for the footprints, the budgets, and the tests.
 - **Recast role.** A role tool tests a body in a role that is not its own with a recast role

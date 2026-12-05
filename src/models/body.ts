@@ -16,7 +16,7 @@ import {
   unpackBodyUvs,
 } from './body-format.ts';
 import type { Body, BodyPalette, BodyTexture } from './body-format.ts';
-import { bodyCornerColorsSteps, bodyNormals } from './body-normals.ts';
+import { bodyCornerColorsSteps, bodyCorrectiveNormalsSteps } from './body-normals.ts';
 import {
   NO_OFFSETS,
   createBodyPose,
@@ -563,21 +563,14 @@ const rigNormals = new WeakMap<BodyRig, SmoothNormals>();
 function* rigSmoothNormalsSteps(rig: BodyRig): Steps<SmoothNormals> {
   let normals = rigNormals.get(rig);
   if (!normals) {
-    const { positions, correctives } = rig.mesh;
     const { rim, eyeballs, crease } = rig.body;
-    const corners = bodyNormals(rig.mesh, crease, rim, eyeballs);
-    const moves: Float32Array[] = [];
-    for (const corrective of correctives) {
-      yield;
-      const moved = positions.map((p, i) => p + (corrective[i] ?? 0));
-      const after = bodyNormals({ ...rig.mesh, positions: moved }, crease, rim, eyeballs);
-      const move = new Float32Array(corners.length);
-      for (let i = 0; i < corners.length; i++) {
-        move[i] = (after[i] ?? 0) - (corners[i] ?? 0);
-      }
-      moves.push(move);
-    }
-    normals = { corners, moves };
+    normals = yield* bodyCorrectiveNormalsSteps(
+      rig.mesh,
+      crease,
+      rig.mesh.correctives,
+      rim,
+      eyeballs,
+    );
     rigNormals.set(rig, normals);
   }
   return normals;
