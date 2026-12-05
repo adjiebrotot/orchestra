@@ -88,6 +88,34 @@ export const ORGAN = {
   ] satisfies readonly EntablatureBand[],
 } as const;
 
+/** The part of the organ that stands into the hall, as parts of the hall unit (design 5.6). */
+export interface OrganBounds {
+  /** How far the case stands out of the wall behind the stage. */
+  readonly depth: number;
+  /** The height of the lowest point of the case above the floor: the foot of the ledge. */
+  readonly foot: number;
+}
+
+/**
+ * Gives how far the organ stands into the hall (design 5.6), so that the room of the cameras stays
+ * in front of it. The front is a corner of a cornice. A tower has slanted faces, and the cornice of
+ * each face reaches past its corner by the reach of the cornice and stands out of the face by it
+ * (`addCase()`). Thus the corner of the cornice at the front of a tower stands out the most.
+ *
+ * @returns The depth and the foot, as parts of the hall unit.
+ */
+export function organBounds(): OrganBounds {
+  const reach = ORGAN.cornice.at(-1)?.out ?? 0;
+  let depth: number = ORGAN.ledge.depth;
+  for (const section of ORGAN.sections) {
+    const side = ((1 - section.front) * section.width) / 2;
+    const slant = Math.hypot(side, section.out);
+    const corner = slant > 0 ? (reach * (section.out + side)) / slant : reach;
+    depth = Math.max(depth, ORGAN.plane + section.out + corner);
+  }
+  return { depth, foot: ORGAN.base - ORGAN.ledge.height };
+}
+
 /** The uniforms of the shell shader for the pipes of the organ. */
 export interface OrganUniforms {
   /** The height of the foot of a pipe and of its mouth, as parts of the hall unit. */
