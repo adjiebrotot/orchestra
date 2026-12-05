@@ -9,8 +9,8 @@ export type Rgb = readonly [number, number, number];
  * The surface finish of a triangle (design 4.5, materials): how rough and how metallic its
  * surface is under the light.
  *
- * - `matte`: cloth, raw wood, and the bodies. Each face stays flat, so the animals keep the
- *   facets of the low-poly look.
+ * - `matte`: cloth, raw wood, and the bodies, with no gloss. A part that code builds keeps each
+ *   face flat. A body smooths the angles below its crease angle (`bodyNormals()`, design 4.5).
  * - `varnish`: the varnished wood of the bowed strings, with a soft highlight.
  * - `lacquer`: the black lacquer of the piano and a clarinet, and the bead eyes, with a
  *   sharp highlight.
