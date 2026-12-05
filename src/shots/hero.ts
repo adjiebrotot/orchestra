@@ -99,15 +99,15 @@ export function subjectHero(
   window: WindowMusic,
   subject: Subject,
 ): number | null {
-  const { members, reach, target, tops } = subject;
+  const { members, reach, target, tops, eyes } = subject;
   if (members.length === 1 && members[0] === CONDUCTOR_OWNER) {
     return CONDUCTOR_OWNER;
   }
-  // The frame holds the heads of its tops. The view over the shoulder has no tops: it holds the
-  // players in a sphere around the target.
+  // A subject with eyes frames the heads of its tops. The view over the shoulder has no eyes: it
+  // frames the players in a sphere around the target.
   const seats = seatsOf(subjects);
   const framed = (head: Vec3): boolean =>
-    tops.length > 0
+    eyes
       ? tops.some((top) => Math.hypot(top[0] - head[0], top[2] - head[2]) < 0.01)
       : reach <= 0 || Math.hypot(head[0] - target[0], head[2] - target[2]) <= reach;
   const inFrame = members.filter((owner) => {
