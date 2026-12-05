@@ -413,7 +413,7 @@ const CPU_WINDOW_SEC = 5;
 const CPU_WAIT_SEC = 300;
 
 /** The flags of `pnpm frame` that take a value, such as `--demo=<id>`. */
-const VALUE_FLAGS = new Set(['demo', 'scene', 'scale', 'size', 'max-cpu', 'wait', 'keep']);
+const VALUE_FLAGS = new Set(['demo', 'scene', 'scale', 'size', 'max-cpu', 'wait', 'keep', 'port']);
 
 /** The flags of `pnpm frame` that take no value, such as `--headed`. */
 const SWITCH_FLAGS = new Set(['headed', 'free', 'no-metal', 'gpu-only']);
@@ -442,6 +442,8 @@ interface FrameOptions {
   readonly gpuOnly: boolean;
   /** The folder for the raw traces of the run, or `undefined` to keep none. */
   readonly keep: string | undefined;
+  /** The port of the dev server (default 4191). */
+  readonly port: number;
 }
 
 /** The size of the page when `--size` is not set: the size of the frame target (design 9.7). */
@@ -527,6 +529,7 @@ export function frameOptions(flags: readonly string[], xctraceFound: boolean): F
     metal: xctraceFound && !switches.has('no-metal'),
     gpuOnly: switches.has('gpu-only'),
     keep: values.get('keep'),
+    port: Math.round(positive('port', 4191)),
   };
 }
 
@@ -1421,14 +1424,14 @@ async function main(): Promise<void> {
   const mainLoad = options.gpuOnly ? null : currentLoad();
   const root = join(import.meta.dirname, '..');
   // 4182 is the port of the end-to-end tests, so the server starts higher.
-  const server = await createServer(devServerConfig(root, 4191));
+  const server = await createServer(devServerConfig(root, options.port));
   const close = (): Promise<void> => server.close();
   const onSignal = stopOnSignal(close);
   process.once('SIGINT', onSignal);
   process.once('SIGTERM', onSignal);
   try {
     await server.listen();
-    const base = server.resolvedUrls?.local[0] ?? 'http://localhost:4191/';
+    const base = server.resolvedUrls?.local[0] ?? `http://localhost:${options.port}/`;
     const capped = options.gpuOnly ? null : await measureCapped(base, options);
     // The GPU phase has no CPU gate: the GPU states and the other GPU work of its trace guard it.
     const gpuLoad = currentLoad();
