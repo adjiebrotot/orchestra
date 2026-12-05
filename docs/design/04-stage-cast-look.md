@@ -1761,7 +1761,7 @@ hall wins over the round hall that `scene.png` shows (design 1).
   a free strip for the pillars along the side walls.
 - **Boxes.** On each side wall, the first bays after the slat walls (`BALCONY.boxBays`) hold
   separate boxes on three levels, as the boxes beside the stage of `hall-target.webp`
-  (`addBoxes()` of `scene/hall-boxes.ts`): one on the level of the stage and one on each balcony
+  (`addBoxesSteps()` of `scene/hall-boxes.ts`): one on the stage level and one on each balcony
   tier. A box has a front that curves toward the hall (`BOXES.bulge`) and swells as a bowl: the
   bands of `BOXES.profile` stand in at its foot, so that the light shades the bowl. The curve has
   many flat parts (`BOXES.steps`), so that it reads smooth. The bands are an ivory fillet, a thin

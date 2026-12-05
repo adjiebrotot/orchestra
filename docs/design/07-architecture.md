@@ -365,6 +365,9 @@ module task ─> probe of WebGL2 ─> renderer ─> app and fetch ─> slices of
   capture render in steps, with a fence wait at the end of each, because an upload waits on the
   main thread while the GPU is busy. One draw of each player geometry on a warm layer uploads its
   buffers and builds its morph texture. The first frame thus compiles and uploads nothing new.
+  The hall builds in steps too (`createHallSteps()` of `scene/hall.ts`): one step for each part
+  of the shell, each level of the boxes, and each part of its see-through test. As one step, the
+  hall took about 90 ms on the development Mac and about 370 ms with the 4x CPU of a phone.
 - **Stopped build.** A build writes the pool and the rim lights of its layout into the shared
   uniforms, because its capture renders with them. A stopped build calls
   `StageScene.cancelBuild()`, which frees its scene, its targets, and its camera, and writes the

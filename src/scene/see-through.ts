@@ -2,6 +2,8 @@ import { DataTexture, FloatType, NearestFilter, RedFormat } from 'three';
 import type { Object3D } from 'three';
 
 import type { Vec3 } from '../models/tuples.ts';
+import { runAll } from '../score/steps.ts';
+import type { Steps } from '../score/steps.ts';
 import type { FocusSpot } from './focus.ts';
 
 /**
@@ -213,13 +215,53 @@ class PartsBuilder {
 }
 
 /**
- * Collects the solid parts of the objects of a mesh of triangles.
+ * The number of triangles of each step of {@link seePartsSteps}: about 2 ms on the development
+ * Mac (design 7.2).
+ */
+const SEE_PARTS_STEP = 4000;
+
+/**
+ * Collects the solid parts of the objects of a mesh of triangles in steps, so that the build of
+ * the scene runs in short tasks (design 7.2).
  *
  * @param positions The corners of the triangles: x, y, z of each, three corners for each triangle.
  * @param ids The id of the object of each corner, or {@link NO_SEE}.
  * @param count The number of objects.
  * @param cell The size of a cell, in meters: a part is at most this big, and a triangle splits
  *   until it fits.
+ * @param keep Tells if the triangle with this corner index takes part, or `null` for each one.
+ * @returns The steps, which return the parts.
+ */
+export function* seePartsSteps(
+  positions: ArrayLike<number>,
+  ids: ArrayLike<number>,
+  count: number,
+  cell: number,
+  keep: ((corner: number) => boolean) | null = null,
+): Steps<SeeParts> {
+  const builder = new PartsBuilder(cell);
+  for (let corner = 0; corner + 2 < ids.length; corner += 3) {
+    if (corner > 0 && corner % (SEE_PARTS_STEP * 3) === 0) {
+      yield;
+    }
+    const id = ids[corner] ?? NO_SEE;
+    if (id < 0 || (keep && !keep(corner))) {
+      continue;
+    }
+    builder.add(id, positions, corner * 3);
+  }
+  yield;
+  return builder.build(count);
+}
+
+/**
+ * Collects the solid parts of the objects of a mesh of triangles in one call, as
+ * {@link seePartsSteps} does.
+ *
+ * @param positions The corners of the triangles: x, y, z of each, three corners for each triangle.
+ * @param ids The id of the object of each corner, or {@link NO_SEE}.
+ * @param count The number of objects.
+ * @param cell The size of a cell, in meters.
  * @param keep Tells if the triangle with this corner index takes part, or `null` for each one.
  * @returns The parts.
  */
@@ -230,15 +272,7 @@ export function seeParts(
   cell: number,
   keep: ((corner: number) => boolean) | null = null,
 ): SeeParts {
-  const builder = new PartsBuilder(cell);
-  for (let corner = 0; corner + 2 < ids.length; corner += 3) {
-    const id = ids[corner] ?? NO_SEE;
-    if (id < 0 || (keep && !keep(corner))) {
-      continue;
-    }
-    builder.add(id, positions, corner * 3);
-  }
-  return builder.build(count);
+  return runAll(seePartsSteps(positions, ids, count, cell, keep));
 }
 
 /**

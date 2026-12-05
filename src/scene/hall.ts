@@ -12,6 +12,8 @@ import {
 import type { DataTexture } from 'three';
 
 import type { Vec3 } from '../models/tuples.ts';
+import { runAll } from '../score/steps.ts';
+import type { Steps } from '../score/steps.ts';
 import { srgb } from '../models/mesh.ts';
 import type { Rgb } from '../models/mesh.ts';
 import { STAGE_THICKNESS } from '../models/stage.ts';
@@ -21,7 +23,7 @@ import type { HallLamp } from './hall-lamps.ts';
 import { TriangleList } from './hall-mesh.ts';
 import type { HallMesh } from './hall-mesh.ts';
 import { BALCONY, addBalconies, balconyStations } from './hall-balcony.ts';
-import { addBoxes, boxUniforms } from './hall-boxes.ts';
+import { addBoxesSteps, boxUniforms } from './hall-boxes.ts';
 import { addCeiling, ceilingPlan, ceilingUniforms } from './hall-ceiling.ts';
 import { nameUniforms } from './hall-names.ts';
 import { frontCenter, stageFront } from './hall-front.ts';
@@ -46,7 +48,7 @@ import {
 import { addWallBox, addWallPilasters } from './hall-pilaster.ts';
 import { addStatues } from './hall-statues.ts';
 import { STAGE_WALL, addStageWall, stageDoorBay } from './hall-stage-wall.ts';
-import { SEE_KEY, SeeThrough, seeParts } from './see-through.ts';
+import { SEE_KEY, SeeThrough, seePartsSteps } from './see-through.ts';
 
 /**
  * The concert hall around the stage (design 4.5, hall). The values are parts of the hall unit
@@ -404,13 +406,14 @@ function lampRows(room: HallRoom): [number, number, number] {
 }
 
 /**
- * Builds the hall around a stage (design 4.5, hall): the four walls and the lamps on them. The
- * floor is a separate mesh.
+ * Builds the hall around a stage in steps (design 4.5, hall): the four walls and the lamps on
+ * them. The floor is a separate mesh. Each step adds one part, so that the build of the scene
+ * runs in short tasks (design 7.2).
  *
  * @param stageSide The stage side `S`, in meters.
- * @returns The shell and the lamps.
+ * @returns The steps, which return the shell and the lamps.
  */
-export function buildHall(stageSide: number): HallData {
+export function* buildHallSteps(stageSide: number): Steps<HallData> {
   const room = hallRoom(stageSide);
   const shell = new TriangleList();
   const palette: HallPalette = {
@@ -424,16 +427,27 @@ export function buildHall(stageSide: number): HallData {
     slat: srgb(HALL_COLORS.slat),
   };
   addWalls(shell, room, palette);
+  yield;
   addStageWall(shell, room, palette);
+  yield;
   addWallPilasters(shell, room, palette);
+  yield;
   addOrder(shell, room, palette);
+  yield;
   addStatues(shell, room, palette);
+  yield;
   addBalconies(shell, room, palette);
+  yield;
   addOrgan(shell, room, palette);
+  yield;
   addSplay(shell, room, palette);
+  yield;
   addStalls(shell, room, palette);
+  yield;
   addCarpets(shell, room, palette);
+  yield;
   addApron(shell, room, palette);
+  yield;
 
   const lamps = new TriangleList();
   const lampList: HallLamp[] = [];
@@ -465,7 +479,7 @@ export function buildHall(stageSide: number): HallData {
     }
   }
   // The boxes at the start of each side wall have their own lamps.
-  addBoxes(shell, lamps, lampList, room, palette, lampColor, HALL.glow.rail);
+  yield* addBoxesSteps(shell, lamps, lampList, room, palette, lampColor, HALL.glow.rail);
   for (let k = SPLAY.bays + BALCONY.boxBays; k * bayZ < room.z1 - room.z0 - 1e-6; k++) {
     const z = room.z0 + (k + 0.5) * bayZ;
     sconce(room.x0 + inset, z, [1, 0]);
@@ -479,6 +493,7 @@ export function buildHall(stageSide: number): HallData {
       sconce(x, room.z0 + inset, [0, 1]);
     }
   }
+  yield;
   addCeiling(
     shell,
     {
@@ -491,7 +506,20 @@ export function buildHall(stageSide: number): HallData {
     room,
     palette,
   );
-  return { shell: shell.build(), lamps: lamps.build(), lampList, rows };
+  yield;
+  const shellMesh = shell.build();
+  yield;
+  return { shell: shellMesh, lamps: lamps.build(), lampList, rows };
+}
+
+/**
+ * Builds the hall around a stage in one call, as {@link buildHallSteps} does.
+ *
+ * @param stageSide The stage side `S`, in meters.
+ * @returns The shell and the lamps.
+ */
+export function buildHall(stageSide: number): HallData {
+  return runAll(buildHallSteps(stageSide));
 }
 
 /**
@@ -739,15 +767,16 @@ export function hallShell(stageSide: number): readonly [Vec3, Vec3] {
 }
 
 /**
- * Creates the hall around a stage (design 4.5, hall): the floor, the shell with its baked light,
- * the lamps, and their glows. They take no light and cast no shadow, so they cost one draw call each and no
- * light math.
+ * Creates the hall around a stage in steps (design 4.5, hall, and 7.2): the floor, the shell with
+ * its baked light, the lamps, and their glows. They take no light and cast no shadow, so they cost
+ * one draw call each and no light math.
  *
  * @param stageSide The stage side `S`, in meters.
- * @returns A group with the floor, the shell, and the lamps.
+ * @returns The steps, which return a group with the floor, the shell, and the lamps.
  */
-export function createHall(stageSide: number): Group {
-  const data = buildHall(stageSide);
+export function* createHallSteps(stageSide: number): Steps<Group> {
+  const data = yield* buildHallSteps(stageSide);
+  yield;
   const room = hallRoom(stageSide);
   const unit = room.unit;
   const bayOf = (x: number, z: number): number => hallBay(unit, x, z);
@@ -763,25 +792,26 @@ export function createHall(stageSide: number): Group {
   // A bay hides a player where its seats, balconies, or organ stand. The walls and the ceiling
   // face into the hall, so a camera outside never sees them, and they take no part.
   const shellBays = baysOf(data.shell);
-  const see = new SeeThrough(
-    seeParts(
-      data.shell.positions,
-      shellBays,
-      HALL.segments,
-      HALL.seeCell,
-      (corner) => !isFixedKind(data.shell.kinds[corner] ?? 0),
-    ),
-    HALL.seeOpacity,
+  yield;
+  const parts = yield* seePartsSteps(
+    data.shell.positions,
+    shellBays,
+    HALL.segments,
+    HALL.seeCell,
+    (corner) => !isFixedKind(data.shell.kinds[corner] ?? 0),
   );
+  const see = new SeeThrough(parts, HALL.seeOpacity);
   const plan = roomPlan(room);
   const shell = new Mesh(
     hallGeometry(data.shell, shellBays),
     shellMaterial(room, data.rows, slotAims(stageSide, slotLamps(room, stageSide)), see.uniform),
   );
+  yield;
   const lamps = new Mesh(
     hallGeometry(data.lamps, baysOf(data.lamps)),
     lampMaterial(plan, see.uniform),
   );
+  yield;
   const floor = createFloor(stageSide, HALL_FLOOR, room, data.rows, HALL_LIGHT.pool);
   const hall = new Group().add(
     floor,
@@ -791,4 +821,14 @@ export function createHall(stageSide: number): Group {
   );
   hall.userData[SEE_KEY] = see;
   return hall;
+}
+
+/**
+ * Creates the hall around a stage in one call, as {@link createHallSteps} does.
+ *
+ * @param stageSide The stage side `S`, in meters.
+ * @returns A group with the floor, the shell, and the lamps.
+ */
+export function createHall(stageSide: number): Group {
+  return runAll(createHallSteps(stageSide));
 }

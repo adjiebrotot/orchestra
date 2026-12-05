@@ -2,6 +2,7 @@ import { Vector2 } from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
 import type { Vec3 } from '../models/tuples.ts';
+import type { Steps } from '../score/steps.ts';
 import { BALCONY, balconyRuns, isBoxBay } from './hall-balcony.ts';
 import type { BalconyRun } from './hall-balcony.ts';
 import { addSconce } from './hall-lamps.ts';
@@ -435,8 +436,9 @@ function addDrapes(
 }
 
 /**
- * Adds the boxes of the two side walls (design 4.5, hall). The faces are fixed
- * ({@link FIXED_KIND}): the boxes stand at the wall, so they never hide a player.
+ * Adds the boxes of the two side walls in steps (design 4.5, hall), one step for each level of
+ * each run of boxes, so that the build of the scene runs in short tasks (design 7.2). The faces
+ * are fixed ({@link FIXED_KIND}): the boxes stand at the wall, so they never hide a player.
  *
  * @param shell The triangles of the shell.
  * @param bodies The triangles of the lamp bodies.
@@ -445,8 +447,9 @@ function addDrapes(
  * @param palette The colors.
  * @param lampColor The linear light of a lamp.
  * @param glow The radius of the glow of a lamp, in meters.
+ * @returns The steps.
  */
-export function addBoxes(
+export function* addBoxesSteps(
   shell: TriangleList,
   bodies: TriangleList,
   glows: HallLamp[],
@@ -454,7 +457,7 @@ export function addBoxes(
   palette: HallPalette,
   lampColor: Rgb,
   glow: number,
-): void {
+): Steps<void> {
   const unit = room.unit;
   const levels = boxLevels(room);
   const inside = HALL_KIND.curtain + FIXED_KIND;
@@ -607,6 +610,7 @@ export function addBoxes(
         );
         addBands(shell, frame, [-abacus, reach + abacus], level.top, BOXES.cornice, unit, palette);
       }
+      yield;
     }
   }
 }

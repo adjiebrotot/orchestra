@@ -65,7 +65,7 @@ import {
 } from './focus.ts';
 import type { Focus, FocusSpot, FocusView } from './focus.ts';
 import { createMaterials } from './geometry.ts';
-import { createHall, hallShell, setHallCamera } from './hall.ts';
+import { createHallSteps, hallShell, setHallCamera } from './hall.ts';
 import { hallStage } from './hall-stage.ts';
 import { updateSeeThrough } from './see-through.ts';
 import type * as TownModule from './christmas-town.ts';
@@ -733,7 +733,7 @@ export class StageScene {
       hall = island.createSunnyIsland(layout.stageSide);
       stageStyle = island.ISLAND_STAGE;
     } else {
-      hall = createHall(layout.stageSide);
+      hall = yield* createHallSteps(layout.stageSide);
       stageStyle = hallStage(layout.stageSide);
     }
     scene.add(hall);
