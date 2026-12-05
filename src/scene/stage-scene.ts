@@ -885,6 +885,9 @@ export class StageScene {
     if (view.venue === 'christmas-town') {
       this.#town?.setChristmasTownTier(view.hall, this.#tier);
     }
+    if (view.venue === 'sunny-island') {
+      this.#island?.setSunnyIslandTier(view.hall, this.#tier);
+    }
     this.#renderer.setClearColor(view.look.clearColor, 1);
     this.#pending = null;
     setPoolAim(this.#pool, aim);
@@ -1295,6 +1298,9 @@ export class StageScene {
       setLightsTier(this.#view.lights, tier);
       if (this.#view.venue === 'christmas-town') {
         this.#town?.setChristmasTownTier(this.#view.hall, tier);
+      }
+      if (this.#view.venue === 'sunny-island') {
+        this.#island?.setSunnyIslandTier(this.#view.hall, tier);
       }
     }
     this.#post?.setTier(tier, this.#compileTarget);

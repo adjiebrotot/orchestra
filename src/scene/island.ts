@@ -56,6 +56,7 @@ import {
   addFern,
   addGrass,
   addPalm,
+  addPalmDetail,
   FLOWER_COLORS,
   PLANT_COLORS,
   palmCasters,
@@ -78,6 +79,7 @@ import {
   SKY_FRAGMENT,
 } from './island-shaders.ts';
 import { bakeShadowMap } from './island-shadow.ts';
+import type { QualityTier } from './quality.ts';
 import { SEE_KEY, SeeThrough, seeParts } from './see-through.ts';
 import { DECK, DECK_SHADOW, deckLanternSpots } from './island-stage.ts';
 export { ISLAND_STAGE } from './island-stage.ts';
@@ -126,6 +128,30 @@ const ISLAND = {
  * that no part covers. They still draw before the blended parts.
  */
 const FAR_ORDER = 1000;
+
+/**
+ * The first corner of the detail of the high tier in the geometry of the near parts of each island
+ * ({@link setSunnyIslandTier}).
+ */
+const DETAIL_STARTS = new WeakMap<BufferGeometry, number>();
+
+/**
+ * Sets the quality tier of the island (design 2.6, 4.5). The high tier draws all the near parts.
+ * The medium and the low tiers do not draw the detail at their end: the more fronds of the crowns
+ * of the palms (`addPalmDetail()` of `scene/island-plants.ts`). Thus their frame time stays near
+ * their cost with no detail. The shadow map holds the detail on each tier.
+ *
+ * @param island The group of {@link createSunnyIsland}.
+ * @param tier The quality tier.
+ */
+export function setSunnyIslandTier(island: Group, tier: QualityTier): void {
+  for (const child of island.children) {
+    const start = child instanceof Mesh ? DETAIL_STARTS.get(child.geometry) : undefined;
+    if (child instanceof Mesh && start !== undefined) {
+      child.geometry.setDrawRange(0, tier === 'high' ? Infinity : start);
+    }
+  }
+}
 
 /**
  * Makes a material of baked colors for one part of the island.
@@ -389,6 +415,20 @@ export function createSunnyIsland(stageSide: number): Group {
   addBeachProps(near, plan, palms);
   addDeckFoot(near, plan);
   addDeckLanterns(near, plan);
+  // The detail of the high tier comes last, so that a lower tier draws the parts before it
+  // ({@link setSunnyIslandTier}).
+  const detailStart = near.positions.length / 3;
+  near.bake = null;
+  for (const palm of palms) {
+    // The palms of the grove in front of the stage keep thin crowns, so that a fuller crown does
+    // not hide more of the stage from the default view in a tall window.
+    if (palm.base[2] > plan.half + 0.5) {
+      continue;
+    }
+    near.anchor = palmAnchor(palm);
+    addPalmDetail(near, palm);
+  }
+  near.anchor = NO_CUT;
   const boats = new IslandFaces();
   const pivots: number[] = [];
   const sail = (x: number, z: number, turn: number, size: number, phase: number): void => {
@@ -447,6 +487,7 @@ export function createSunnyIsland(stageSide: number): Group {
   // A palm, a hut, a plant, or the lighthouse is solid until it hides a player.
   const see = new SeeThrough(seeParts(near.positions, near.sees, near.seeCount, ISLAND.seeCell));
   const nearMesh = part(near.geometry(), nearMaterial(shadows, see.uniform), 'island-parts', -10);
+  DETAIL_STARTS.set(nearMesh.geometry, detailStart);
 
   const gullMaterial = islandMaterial(GULL_VERTEX, FLAT_FRAGMENT);
   gullMaterial.side = DoubleSide;

@@ -2451,7 +2451,14 @@ stay intact.
     blend into it.
   - **Palms.** A trunk has eight sides. Each corner takes the light of the normal out of the
     trunk, so the trunk shades round (`PALM` of `scene/island-plants.ts`). Its radius is 2% less
-    than the radius of the old trunk of six sides, so its mean width stays the same.
+    than the radius of the old trunk of six sides, so its mean width stays the same. A crown has
+    13 or 14 fronds in three rows. At the High tier, each palm out of the grove in front of the
+    stage gets 7 more fronds between them, a little shorter (`addPalmDetail()`). These fronds come
+    last in the geometry of the near parts, and the Medium and Low tiers do not draw them
+    (`setSunnyIslandTier()`), so their frame time stays near their old cost. The shadow map holds
+    them on each tier. Reason: the crowns looked thin beside the full crowns of the target image.
+    The palms of the grove keep thin crowns, so that a fuller crown does not hide more of the
+    stage in a tall window.
   - **Surfaces.** Each vertex of a near part holds a kind of surface (`ISLAND_SURFACES`), and
     the shader draws its pattern. The kinds are thatch, woven bamboo, the rings of a trunk, the
     top of planks, rock, old paint, and timber that stands or lies (wood). Rock and timber that

@@ -352,17 +352,75 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
   // The fronds, in three rows: the young fronds stand up, the middle ones arch out, and the old
   // ones hang. A frond in the shade of the fronds above it is darker.
   const length = h * (0.4 + 0.06 * random());
-  const rows: readonly (readonly [count: number, rise: number, droop: number, shade: number])[] = [
+  const rows: readonly FrondRow[] = [
     [4, 1.0, 0.5, 1],
     [5, 0.5, 0.62, 0.9],
     [4 + Math.floor(random() * 2), 0.05, 0.6, 0.72],
   ];
+  addFronds(list, sheathTop, length, rows, random);
+}
+
+/** One row of the fronds of a palm: the count, the rise, the droop, and the share of light. */
+type FrondRow = readonly [count: number, rise: number, droop: number, shade: number];
+
+/** The form of a coconut palm ({@link addPalm}, {@link addPalmDetail}). */
+export const PALM = {
+  /** The number of sides of the trunk. */
+  sides: 8,
+  /** The half width of a frond at its widest, as a share of its length. */
+  frondWidth: 0.21,
+  /**
+   * The rows of the fronds of the detail of a crown (the count, the rise, the droop, and the share
+   * of light). They stand between the fronds of the rows of {@link addPalm}.
+   */
+  detailRows: [
+    [3, 0.75, 0.55, 0.95],
+    [4, 0.28, 0.62, 0.82],
+  ] satisfies readonly FrondRow[],
+  /** The length of a frond of the detail, as a share of the length of a frond of {@link addPalm}. */
+  detailLength: 0.85,
+} as const;
+
+/**
+ * Adds the detail of the crown of a coconut palm: more fronds between the fronds of
+ * {@link addPalm}, so that the crown is full. The near parts hold the detail at their end, so
+ * that a lower quality tier draws the crowns with no detail (`setSunnyIslandTier()` of
+ * `scene/island.ts`).
+ *
+ * @param list The triangles.
+ * @param palm The palm.
+ */
+export function addPalmDetail(list: IslandFaces, palm: Palm): void {
+  const random = mulberry32(palm.seed + 7919);
+  const top = trunkAt(palm, 1);
+  const sheathTop: Vec3 = [top[0], top[1] + 0.25, top[2]];
+  const length = palm.height * (0.4 + 0.06 * random()) * PALM.detailLength;
+  addFronds(list, sheathTop, length, PALM.detailRows, random);
+}
+
+/**
+ * Adds rows of fronds of a palm around the top of its sheath. The lowest row holds the old
+ * fronds, and some of them are dry.
+ *
+ * @param list The triangles.
+ * @param sheathTop The top of the sheath, where the fronds start.
+ * @param length The mean length of a frond, in meters.
+ * @param rows The rows, from the top row down.
+ * @param random The random source.
+ */
+function addFronds(
+  list: IslandFaces,
+  sheathTop: Vec3,
+  length: number,
+  rows: readonly FrondRow[],
+  random: () => number,
+): void {
   for (const [r, [count, rise, droop, shade]] of rows.entries()) {
     const start = random() * Math.PI * 2;
     for (let f = 0; f < count; f++) {
       list.phase = random();
       const around = start + (f / count) * Math.PI * 2 + (random() - 0.5) * 0.5;
-      const dry = r === 2 && random() < 0.3;
+      const dry = r === rows.length - 1 && random() < 0.3;
       const green = mix(PLANT_COLORS.frond, PLANT_COLORS.frondLight, 0.25 + 0.6 * random());
       const tone = dry
         ? PLANT_COLORS.frondDry
@@ -378,7 +436,7 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
         length: reach,
         droop: droop + (random() - 0.5) * 0.12,
         steps: 6,
-        halfWidth: (s) => reach * 0.21 * Math.min(1, 0.3 + 2.4 * s) * (1 - 0.55 * s * s),
+        halfWidth: (s) => reach * PALM.frondWidth * Math.min(1, 0.3 + 2.4 * s) * (1 - 0.55 * s * s),
         hang: 0.55,
         colors: [
           mix(tone, [0, 0, 0], 1 - 0.55 * shade),
@@ -389,12 +447,6 @@ export function addPalm(list: IslandFaces, palm: Palm): void {
     }
   }
 }
-
-/** The form of a coconut palm ({@link addPalm}). */
-export const PALM = {
-  /** The number of sides of the trunk. */
-  sides: 8,
-} as const;
 
 /**
  * Adds a tropical bush: a clump of long pointed leaves that arch out from its middle, in green or
