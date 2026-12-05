@@ -15,10 +15,13 @@ const SHADOW_FIT = {
    */
   frames: 4,
   /**
-   * The kinds of shot that fit the map: the shots from the front of a player or a group. The
-   * players outside the sphere get no shadow of the key light, so a shot that shows a large part
-   * of the orchestra keeps the map of the stage: a side shot showed the back rows with no form
-   * shadows. A conductor shot looks past the bear at the players behind it.
+   * The kinds of shot that fit the map: the shots from the front of a group. The players outside
+   * the sphere get no shadow of the key light, so a shot that shows a large part of the orchestra
+   * keeps the map of the stage: a side shot showed the back rows with no form shadows. A conductor
+   * shot looks past the bear at the players behind it. A solo from `GROUP_DISTANCE` keeps the map
+   * too. Its sphere of about 5.7 m showed up to 30 players with no shadow, and it gave texels at
+   * most about 2 times finer than the map of the stage. Also, 8 of the 10 blends of the plans
+   * have a solo, and a blend between a sphere and the map changes the shadows at once.
    */
   kinds: {
     wide: false,
@@ -26,7 +29,7 @@ const SHADOW_FIT = {
     conductor: false,
     side: false,
     section: true,
-    solo: true,
+    solo: false,
     insert: true,
   },
 } as const satisfies { frames: number; kinds: Record<ShotKind, boolean> };
