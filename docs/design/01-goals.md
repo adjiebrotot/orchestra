@@ -51,7 +51,7 @@ These rules decide where two sources differ:
 
 ### The animals
 
-The facets are large, flat, and clean, and they follow the form of each animal. Each species
+The bodies shade smooth and clean, and they follow the form of each animal (4.1). Each species
 keeps its own anatomy, with short animal legs, small paws, and a tail that shows. These product
 choices win over the images:
 
