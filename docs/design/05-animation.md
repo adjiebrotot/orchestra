@@ -2137,6 +2137,8 @@ in which a film camera stands (`ShotRoom`, `CameraView.room`, `shots/room.ts`). 
 the room inside the fronts of the boxes and of the balconies, in front of the wall behind the stage
 and of the wall at the audience end, and under the lowest point of the chandeliers
 (`chandelierBottom()`), with a margin of `HALL_CAMERA_MARGIN` from each wall (`hallCameraRoom()`).
+The walls of the stage end keep the margin from the front of their pilasters. Only the free
+camera (2.5) goes behind the stage, so these planes do not move a film camera.
 The chandeliers hang in a row over the audience axis, where the opening cranes, so the top of the
 room stands under them in the whole hall. Its floor is the floor of the hall, with no margin,
 because the fit needs the target of a shot inside the room, and the default view, the opening, and

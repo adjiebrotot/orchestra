@@ -3,14 +3,24 @@ import { BALCONY } from './hall-balcony.ts';
 import { BOXES } from './hall-boxes.ts';
 import { chandelierBottom } from './hall-ceiling.ts';
 import { hallRoom } from './hall.ts';
+import { ORDER } from './hall-order.ts';
 import { splayWalls } from './hall-splay.ts';
+
+/**
+ * How far the decor of the walls of the stage end stands out of them, as a part of the hall unit:
+ * the pilasters of the order on the slat walls (design 4.5, hall). The pilasters of the wall
+ * behind the stage stand out as far. A free camera behind the stage comes near these walls
+ * (design 2.5).
+ */
+const STAGE_END_RELIEF = Math.max(...ORDER.pilaster.map((block) => block.out));
 
 /**
  * The space in which a film camera stands in the concert hall (design 5.6): the room inside the
  * fronts of the boxes and of the balconies, in front of the wall behind the stage and of the slat
  * walls, in front of the wall at the audience end, and between the floor and the lowest point of
  * the chandeliers. The fronts stand out of the side walls by the depth of a box with its bulge,
- * and out of the wall at the audience end by the depth of the first balcony. The chandeliers hang
+ * and out of the wall at the audience end by the depth of the first balcony. The walls of the
+ * stage end keep the margin from the front of their pilasters. The chandeliers hang
  * in a row over the audience axis, where the opening crane of a film goes, so the top plane stands
  * under them in the whole room. Each plane keeps a margin from its wall, except the floor. The
  * default view, the opening, and the high shots look at a target on the stage top or a little
@@ -27,10 +37,11 @@ export function hallInterior(stageSide: number, margin: number): ShotRoom {
   const side = (BOXES.ground.depth + BOXES.bulge) * unit + margin;
   const first = room.tiers[0]?.depth ?? BOXES.ground.depth * unit;
   const end = first + BALCONY.moulding.out * unit + margin;
+  const relief = STAGE_END_RELIEF * unit + margin;
   const planes: RoomPlane[] = [
     [0, -1, 0, -room.floorY],
     [0, 1, 0, chandelierBottom(room) - margin],
-    [0, 0, -1, -(room.z0 + margin)],
+    [0, 0, -1, -(room.z0 + relief)],
     [0, 0, 1, room.z1 - end],
     [-1, 0, 0, -(room.x0 + side)],
     [1, 0, 0, room.x1 - side],
@@ -40,7 +51,7 @@ export function hallInterior(stageSide: number, margin: number): ShotRoom {
     // the camera inside the room only along the wall: past its end, the side wall is nearer.
     const [ix, iz] = wall.frame.inward;
     const [ox, oz] = wall.frame.origin;
-    planes.push([-ix, 0, -iz, -(ix * ox + iz * oz) - margin]);
+    planes.push([-ix, 0, -iz, -(ix * ox + iz * oz) - relief]);
   }
   return { planes };
 }
