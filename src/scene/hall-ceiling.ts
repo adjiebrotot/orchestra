@@ -50,6 +50,8 @@ export const CEILING = {
     sag: 0.025,
     /** The length of the pendant drop under the lowest ring. */
     pendant: 0.05,
+    /** The distance of the top of the pendant drop under the foot of the stem. */
+    pendantGap: 0.02,
   },
   /**
    * The cornice around the top of the walls, at the foot of the cove ({@link COVE}): three steps,
@@ -345,9 +347,23 @@ function addChandelier(
   );
   addDrop(
     lamps.bodies,
-    [place[0], bottom - 0.02 * unit, place[1]],
+    [place[0], bottom - spec.pendantGap * unit, place[1]],
     [drop[0] * 1.8, (spec.pendant * unit) / 2],
   );
+}
+
+/**
+ * Gives the height of the lowest point of a chandelier: the tip of its pendant drop. A drop
+ * reaches twice its height parameter under its top (`addDrop()`), so the pendant ends a full
+ * {@link CEILING}.chandelier.pendant under its top.
+ *
+ * @param room The plan.
+ * @returns The height, in meters.
+ */
+export function chandelierBottom(room: HallRoom): number {
+  const spec = CEILING.chandelier;
+  const stem = spec.drop + (spec.tiers.at(-1)?.down ?? 0);
+  return room.top - (stem + spec.pendantGap + spec.pendant) * room.unit;
 }
 
 /** The uniforms of the shell shader for the beams of the ceiling. */
