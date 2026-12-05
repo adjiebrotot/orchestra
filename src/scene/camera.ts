@@ -382,9 +382,9 @@ export class StageCamera {
   /**
    * Gives the box of the stage and the players in the units of the full view (from -1 to 1, y
    * up), with no frame: the 8 corners of the stage slab, up to the highest head. The box is the
-   * view of a camera in the current direction at the default distance from the orbit target.
-   * Thus a zoom does not change the box, and the clear of the first screen keeps the zoom (design
-   * 2.5). A turn of the view changes the box.
+   * view of a camera in the current direction at the distance of the default view from the orbit
+   * target. Thus a zoom does not change the box, and the clear of the first screen keeps the zoom
+   * (design 2.5). A turn of the view changes the box, and only by the turn.
    *
    * @returns The box, or `null` when a corner stands behind the camera.
    */
@@ -392,17 +392,13 @@ export class StageCamera {
     const camera = this.camera;
     const target = this.#controls.target;
     // The default distance follows the aspect of the image: the letterbox in Cinematic mode. In a
-    // venue with walls, the camera at that distance comes inside the room, as the default view.
-    const { distance } = defaultView(this.#stageSide, camera.aspect, 1);
+    // venue with walls, it is the distance of the default view inside the room. The box keeps
+    // this distance in each direction, so a turn changes the box only by the turn. A fit in the
+    // current direction brought the camera of the box near the stage at the sides of the hall,
+    // and the frame of the first screen shrank to 0.2 and moved off the stage.
+    const view = defaultView(this.#stageSide, camera.aspect, 1);
+    const { distance } = this.#room ? fitViewToRoom(this.#room, view) : view;
     scratchEye.subVectors(camera.position, target).setLength(distance).add(target);
-    if (this.#room) {
-      const fitted = fitViewToRoom(this.#room, {
-        target: target.toArray(),
-        position: scratchEye.toArray(),
-        distance,
-      });
-      scratchEye.set(...fitted.position);
-    }
     scratchView.compose(scratchEye, camera.quaternion, UNIT_SCALE).invert();
     const tanV = Math.tan(((camera.fov / 2) * Math.PI) / 180);
     const tanH = tanV * camera.aspect;

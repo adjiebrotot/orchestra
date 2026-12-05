@@ -251,7 +251,10 @@ page starts in Free mode (`app/camera-mode.ts`).
   moment, because a shrink that grows back at the first play reads as a zoom of the film. The
   frame uses the view of the stage at the default distance in the current direction, so a drag
   changes it and a zoom does not. Thus a wheel or a pinch zooms the camera there as during play,
-  and a zoom in can move the stage under the play button.
+  and a zoom in can move the stage under the play button. In the hall, that distance is the
+  distance of the default view inside the room, the same in each direction. Reason: a fit into
+  the room in each direction brought this view near the stage after a drag to the side, and the
+  frame shrank to 0.2 and moved off the stage.
 - **Strip.** The note lights (2.8) and the sheet music (11.6) stand in a strip above the bar, up
   to 45% of the window. The stage and the players then fit between the top of the page and the
   strip (`stageCover()` of `app/stage-cover.ts`). A move up by half of the strip cut the heads of
