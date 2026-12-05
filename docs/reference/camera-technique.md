@@ -181,15 +181,18 @@ The app follows these facts:
   subject stand on the upper third line, and the subject on the third line away from its look. A
   subject with a neutral look stands in the middle.
 - **Shot sizes (section 3).** A close shot fits the width of its subject in the 21:9 frame
-  (`SHOT_SIZES`) at the end of its push-in, its closest moment. A solo is a full figure one-shot
-  of one player, a section shot a group-shot or a two-shot, a side view a group-shot of the front
-  half of one side, and a conductor shot a full figure shot of the bear from behind. No shot is a
+  (`SHOT_SIZES`) at the end of its push-in, its closest moment. A solo is a long shot of one
+  player with its neighbors. A section shot is a group-shot or a two-shot, and a side view a
+  group-shot of the front half of one side. The close conductor shot is a full figure shot of the
+  bear on its podium from behind, with the players around it. The camera of a solo and of the
+  close conductor shot stands at least `GROUP_DISTANCE` (6 m) from the target, with its lens of
+  24° or 26°. The frame grows with the distance, and the field of view stays. Thus the shot shows
+  the full body of the subject, its chair or its podium, its stand, and its neighbors. No shot is a
   close-up of a face, a paw, or an instrument, because a close shot of one animal shows too little
   of the orchestra and looks cramped. The frame holds the head with no ears
   (`HEAD_BONES`), because the closer the subject, the less headroom it needs, and a close shot
   can cut the top of the head (section 3). Thus the long ears of a rabbit or a fox can leave the
-  frame of a solo, and the solo shows the player and its instrument in place of about seven
-  players.
+  frame of a section shot, and the section shot does not grow to hold them.
 - **The group-shot of a side (section 3).** A side view shows the players of its sphere as one
   group (a group-shot of five or six players or more). The eyes and the look of these players set
   the headroom and the look room. A head of another player in front of the group counts in the
@@ -230,7 +233,9 @@ The app does not follow these facts:
 - **Inserts and cutaways (section 6).** The film has no insert of a detail of the playing, such
   as the fingers, the bow, or the sticks, and no other cutaway. An insert frames a part of one
   player from near, and such a close shot shows too little of the orchestra and looks cramped. A
-  solo shows the paws and the instrument of its player in a wider frame.
+  solo shows the paws and the instrument of its player in a long shot from at least
+  `GROUP_DISTANCE`, so the film also has no quick zoom onto the fingers or the face of a player
+  [15].
 
 ## 8. Sources
 

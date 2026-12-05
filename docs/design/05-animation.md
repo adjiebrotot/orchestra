@@ -1962,10 +1962,10 @@ shot keep the target of the default view, because they join that view.
 |---|---|---|
 | wide | the default view of 4.5, or a variant (`WIDE_VARIANTS`) | the full stage |
 | high | high, near the front | the full stage |
-| conductor | behind the bear: close, or over the shoulder at the players | a full figure shot, or a long shot of the players |
+| conductor | behind the bear: close, or over the shoulder at the players | a full figure shot of the bear on its podium from `GROUP_DISTANCE` or more, or a long shot of the players |
 | side | low, from the front of one side | a group shot of its front half |
 | section | low, from the front of one group | a group shot |
-| solo | low, from the front of one player | a full figure shot |
+| solo | low, from the front of one player | a long shot of the player and its neighbors from `GROUP_DISTANCE` or more |
 
 - The shots follow the views of `scene.png`. The conductor shows only from behind, as in the
   reference images (1).
@@ -2022,9 +2022,15 @@ times its width. Thus a close shot fits the width of its subject with the shot s
   with their instruments and seats, up to `SUBJECT_SIZES.outlineReach` from each player.
 - Each rule of the frame holds at the end of the push-in, the closest moment of the move, so a
   move never ends closer than its shot size. A close shot of one animal shows too little of the
-  orchestra and looks cramped. Thus a solo and a conductor shot are full figure shots at the end of
-  the push-in, and a section shot shows the stage around its group. No shot is a close-up of a
-  face, a paw, or an instrument.
+  orchestra and looks cramped. Thus a section shot shows the stage around its group. No shot is a
+  close-up of a face, a paw, or an instrument.
+- **The distance floor** (`ShotSize.distance`). A solo and the close view of the conductor keep
+  their camera at least `GROUP_DISTANCE` from the target at the end of the push-in. The frame
+  grows with the distance, and the field of view stays. Thus the shot shows the full body of its
+  subject, the chair or the podium, the stand, and the players around it. A concert film frames
+  a player in its group in the same way. A fit to the subject alone put one animal across most of
+  the frame height. The subject fills a smaller part of the larger frame, so the test of a head
+  over the subject scales that part by the fit with no floor (`MoveCameras.scale`).
 - A solo, a section, or the conductor stays inside the side edges, with the target on its third
   line and the look room on the other side. A side view and the view over the shoulder fit a
   sphere, and the frame cuts its deep part. A side view holds the heads and the hands of the

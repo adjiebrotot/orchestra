@@ -96,7 +96,8 @@ const FOREGROUND = {
    * A head nearer than `coverShare` with a larger radius on the screen must stay out of the frame,
    * also in a dirty frame. The unit is half the height of a landscape frame, and the geometric
    * mean of the half sides of a portrait frame, because the area of the frame sets how large a
-   * head looks. A full figure solo shows the head of its player with a radius of about 0.17.
+   * head looks. A solo from `GROUP_DISTANCE` shows the head of its player with a median radius
+   * of about 0.17.
    */
   edgeRadius: 0.24,
   /**

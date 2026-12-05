@@ -37,10 +37,13 @@ export const SHOT_SPOT = {
 
 /**
  * The range of the fade of the light of a close shot in Free mode (design 2.5, 4.5): the distance
- * from the camera to the stage center, as a factor of the default distance. The section and the
- * solo shots of the planner stand at 0.25 or less, so a change from Cinematic to Free mode keeps
- * their light. The default view stands at about 0.56, and a view of the whole stage at about
- * 0.43. A fade from 0.45 to 0.5 gave such a view half of the close light.
+ * from the camera to the stage center, as a factor of the default distance. Most section shots
+ * and about three quarters of the solo shots of the planner stand at 0.25 or less, so a change
+ * from Cinematic to Free mode keeps their light. A solo camera stands at least `GROUP_DISTANCE`
+ * from its player, so the solo of a player far from the stage center stands farther, and the
+ * blend of the change takes its light to the light of Free mode. The default view stands at
+ * about 0.56, and a view of the whole stage at about 0.43. A fade from 0.45 to 0.5 gave such a
+ * view half of the close light.
  */
 export const FREE_LIGHT_FADE = [0.25, 0.4] as const;
 

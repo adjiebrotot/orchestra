@@ -24,23 +24,35 @@ export interface ShotSize {
 }
 
 /**
+ * The least distance from the camera of a solo shot or of the close conductor shot to its target
+ * at the end of the push-in, in meters (design 5.6). A concert film frames a player in its group.
+ * From this distance, a lens of 24° to 26° shows the full body of the subject with its chair or
+ * its podium, its stand, and the players around it. A fit to the subject alone put one animal
+ * across most of the frame height, and the shot looked cramped.
+ */
+export const GROUP_DISTANCE = 6;
+
+/**
  * The shot sizes of the close shots (design 5.6, `docs/reference/camera-technique.md`). The frame
  * of a close shot has the aspect 21:9, so it fits the width of its subject. A frame that fits the
  * height of the subject shows about 2.3 times its width, and a solo shot then showed about eight
  * players. A close shot of one animal shows too little of the orchestra and looks cramped, so the
- * closest frames stay wide: a solo and a conductor shot are full figure shots, and a section shot
- * shows the stage around its group. No close shot shows only a face, a paw, or an instrument.
+ * closest frames stay wide: a solo and the close conductor shot are long shots from at least
+ * {@link GROUP_DISTANCE}, and a section shot shows the stage around its group. No close shot
+ * shows only a face, a paw, or an instrument.
  */
 export const SHOT_SIZES = {
   /**
-   * A full figure shot of one player (a long shot): the frame shows the seated player from the top
-   * of the head to about the feet, with its instrument and its hands. A seated player is about as
+   * A long shot of one player with its neighbors. The fit shows the seated player from the top of
+   * the head to about the feet, with its instrument and its hands. A seated player is about as
    * wide as it is high from the waist to the top of the head, and the eyes stand one third down
    * from the top, so the player fills about 0.4 of the width of a 21:9 waist shot. The full figure
    * shot at the end of the push-in is about 1.8 times larger. A knee shot at 0.36 showed the head
-   * at a median of 0.45 of the frame height.
+   * at a median of 0.45 of the frame height. The camera then stands at least
+   * {@link GROUP_DISTANCE} from the target, so the frame grows, and the player fills less than its
+   * share.
    */
-  solo: { share: 0.22, inside: true, distance: 0 },
+  solo: { share: 0.22, inside: true, distance: GROUP_DISTANCE },
   /**
    * A group shot of the players of a section, or a two-shot of a small group. The section stands
    * on its third line, and the look room on the other side holds the rest of the width. The
@@ -57,9 +69,11 @@ export const SHOT_SIZES = {
    * A shot of the conductor from behind, with its raised arms (view 05 of `scene.png`). In view
    * 05, the bear fills about 0.45 of a 16:9 frame, and thus about 0.35 of a 21:9 frame of the
    * same height. The frame at the end of the push-in is about 1.75 times larger: a full figure
-   * shot of the bear on its podium, with the players in front of it.
+   * shot of the bear on its podium, with the players in front of it. The camera then stands at
+   * least {@link GROUP_DISTANCE} from the target, so the frame also holds the podium and more of
+   * the players around it.
    */
-  conductor: { share: 0.2, inside: true, distance: 0 },
+  conductor: { share: 0.2, inside: true, distance: GROUP_DISTANCE },
   /**
    * The view over the shoulder of the conductor at the orchestra (view 02 of `scene.png`): a long
    * shot of the players behind the bear. The frame is about as wide as the stage.
