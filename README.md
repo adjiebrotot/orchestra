@@ -144,12 +144,8 @@ always gives the correct pose.
 - `src/sheet/`: Shows the sheet music that abcjs draws, with the play line.
 - `src/app/`, `src/ui/`: The load flow, the transport, the seat list, the URL hash, and the
   settings.
-- `src/library/`: The client of the server features: the library, the dialogs, and the pages
-  "Discover" and "Create".
 - `src/agent/`: The tools of an AI agent in a browser with WebMCP. The agent plays ABC notation
   text or a MIDI file on the stage.
-- `packages/server/`: The server of the flagged features: the accounts, the library, and the AI
-  requests.
 - `src/gallery/`: The development pages `gallery.html` and `views.html`.
 - `src/test-page/`: The development page `test.html` at `/test`: one animal plays or conducts a
   test phrase of its role on the stage of the app.
