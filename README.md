@@ -11,8 +11,9 @@ Live site: <https://www.pawchestra.com/>
 - **3D animal orchestra.** The animals play the strings, the woodwinds, the brass, the
   percussion, the piano, and the harp, and a choir of animals sings. The poses follow each note:
   the fingers, the bow strokes, the breaths, the mallet strokes, and the keys.
-- **Your own MIDI files.** Drop a `.mid` file onto the window, or select one of the built-in
-  public domain pieces. A link with `#demo=<id>` opens a demo, for example
+- **Classical music and your own MIDI files.** The tab "Music" of the drawer lists the built-in
+  public domain pieces. To play your own file, select "Open a MIDI file", or drop a `.mid` file on
+  the page. A link with `#demo=<id>` opens a demo, for example
   <https://www.pawchestra.com/#demo=bach-bwv1047>.
 - **SoundFont synth.** An AudioWorklet plays the instruments from a SoundFont, with the reverb of
   a real concert hall.
