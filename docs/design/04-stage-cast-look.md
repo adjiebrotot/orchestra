@@ -2638,7 +2638,12 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   tier has none (2.6).
 - **Floor gloss** (`FLOOR_GLOSS` of `scene/surface.ts`). The same pass traces each pixel of the
   stage top along its mirror ray through the depth. The thickness of a surface follows the step
-  of the ray, so that a ray that passes behind a thin leg goes on and draws no streak. The hit
+  of the ray, so that a ray that passes behind a thin leg goes on and draws no streak. The flat
+  floor never hides its own mirror ray, so a step over a depth texel of the floor goes on. The
+  test reads the point at the middle of the texel. At a flat angle far from the camera, one texel
+  holds several centimeters of the floor. Its depth can then be in front of the ray. Without the
+  test, these false hits drew the floor itself as blocky patches at the back of a large stage. The
+  patches flickered as the camera moved. The hit
   reads the mean of a small box of the scene color, so that one bright pixel does not sparkle.
   The ray takes a jitter in a small cone. A blur in two passes, along the rows and then along the
   columns, joins the rays of a wide tent, so the reflection is soft. Then the hit or the miss of

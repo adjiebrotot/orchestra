@@ -126,6 +126,13 @@ const GLOSS_STEPS = 14;
  * pixel takes a turn of its samples and a jitter of its ray from a 4 × 4 Bayer pattern, which the
  * blur removes: a box of 4 × 4 pixels for the shade, and a tent for the gloss. With the gloss, a pixel that is not on the floor gets the color
  * `NO_FLOOR`, so that the blur mixes no such pixel into the reflection.
+ *
+ * The flat floor never hides its own mirror ray, so a step of the ray over a depth texel of the
+ * floor goes on. The test reads the point at the middle of the texel, because a depth texel holds
+ * a range of the floor. At a flat angle far from the camera, this range is several centimeters
+ * deep. The depth of the texel can then be in front of the ray. These false hits drew the floor
+ * itself as blocky patches at the back of a large stage. The patches flickered as the camera
+ * moved.
  */
 export const SURFACE_FRAGMENT = /* glsl */ `
 uniform sampler2D uDepth;
@@ -144,6 +151,8 @@ varying vec2 vUv;
 
 // The color of a pixel that is not on the floor. A reflection is never below 0.
 const float NO_FLOOR = -1.0;
+// The height above the floor plane below which a point is on the floor, in meters.
+const float FLOOR_BAND = 0.01;
 
 const float BAYER[16] = float[16](0.0, 8.0, 2.0, 10.0, 12.0, 4.0, 14.0, 6.0, 3.0, 11.0, 1.0, 9.0,
   15.0, 7.0, 13.0, 5.0);
@@ -210,7 +219,7 @@ void main() {
 #ifdef FLOOR_GLOSS
   reflection = vec3(NO_FLOOR);
   float height = dot(uFloor.xyz, p) + uFloor.w;
-  if (uGloss.x > 0.0 && abs(height) < 0.01 && dot(n, uFloor.xyz) > 0.97) {
+  if (uGloss.x > 0.0 && abs(height) < FLOOR_BAND && dot(n, uFloor.xyz) > 0.97) {
     reflection = vec3(0.0);
     vec3 eye = normalize(p);
     // A jitter of the normal in a cone, from the same pattern, for a soft reflection.
@@ -234,7 +243,14 @@ void main() {
       if (any(lessThan(uv, uClamp.xy)) || any(greaterThan(uv, uClamp.zw))) {
         break;
       }
-      float behind = -q.z - sceneDepthAt(uv);
+      // The flat floor never hides its own mirror ray: a step over a floor texel goes on.
+      vec2 texelUv = (floor(uv / uDepthTexel) + 0.5) * uDepthTexel;
+      vec3 seen = viewAt(texelUv);
+      if (dot(uFloor.xyz, seen) + uFloor.w < FLOOR_BAND) {
+        before = t;
+        continue;
+      }
+      float behind = seen.z - q.z;
       // The thickness of a surface follows the step, so that a ray that passes behind a thin leg
       // goes on, and does not draw a streak of the leg.
       if (behind > 0.0 && behind < max(0.06, 1.5 * (t - before))) {
