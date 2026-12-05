@@ -2384,7 +2384,9 @@ stay intact.
     sand is wet and dark as far as the last runs of the swash reached (`swashMemory()`), so the
     wet band grows with a big set and dries in a lull. The foot of the beach stays wet in a lull
     up to 85% of the reach of the swash (`ISLAND_WATER.wetFoot`), so a band of dark wet sand
-    shows along the water in each view. A damp band joins the wet sand and the dry sand. The line of the wet sand bends in arcs. Fine pale lines, which the water left, cross the
+    shows along the water in each view. A thin soft line of old foam lies at the top of the last
+    runs, where the water left it (`ISLAND_WATER.oldFoam`). Far from the camera, its lace turns
+    into a faint veil. A damp band joins the wet sand and the dry sand. The line of the wet sand bends in arcs. Fine pale lines, which the water left, cross the
     damp band. A line of dry weed with shells lies above it. The sand that the swash leaves keeps a gloss for a moment, and the wet sand shows a part
     of the sky at a grazing view (`SHEEN`). The grass is thin at its edge. The sand is darker
     than white coral sand, so the shadows on it stay clear after the tone mapping. It has a warm

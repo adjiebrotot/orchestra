@@ -21,6 +21,8 @@ export const ISLAND_WATER = {
    * of the reach of the swash.
    */
   wetFoot: 0.85,
+  /** The cover of the thin line of old foam at the top of the last runs of the swash. */
+  oldFoam: 0.5,
   /**
    * The distance between two rollers that come in to the shore, in meters. One roller reaches the
    * shore at the start of each run of the swash.
@@ -216,6 +218,7 @@ const float SWASH = ${floatOf(ISLAND_WATER.swash)};
 const float SWASH_RATE = ${floatOf(ISLAND_WATER.swashRate)};
 const float SWASH_REACH = ${floatOf(swashReach())};
 const float WET_FOOT = ${floatOf(ISLAND_WATER.wetFoot)};
+const float OLD_FOAM = ${floatOf(ISLAND_WATER.oldFoam)};
 const float ROLLER_LENGTH = ${floatOf(ISLAND_WATER.rollerLength)};
 const float BED_SLOPE = ${floatOf(ISLAND_LAND.seabed.slope)};
 const vec3 ABSORB = ${glslVector(ISLAND_WATER.absorb)};
@@ -866,6 +869,10 @@ void main() {
         foam = swashFoam(foamLine(p, uTime), film, run.y, px);
       }
     }
+    // A thin soft line of old foam lies at the top of the last runs, where the water left it. Far
+    // from the camera, its lace turns into a faint veil.
+    float rim = 1.0 - smoothstep(0.0, 0.004 + px * 0.04, abs(ground - soak));
+    foam = max(foam, rim * foamLace(foamLine(p * 1.3 + 5.0, uTime), 0.03, 0.02, px) * OLD_FOAM);
   }
   sand = mix(sand, vec3(0.14, 0.12, 0.1), step(speck, 0.002) * spot);
   vec3 albedo = sand;
