@@ -1344,7 +1344,7 @@ when no light value can match the lit pixels of the reference.
 - **Scene colors.** `SCENE_COLORS` of `models/colors.ts` (chairs, stands, sheets), `STAGE_COLORS` of
   `models/props.ts` (stage, risers, podium), and `HALL_COLORS` of `scene/hall.ts`. The hall is a
   room of warm cream plaster, deep red brown wood, gold, and red cloth under an amber light
-  (`HALL_LIGHT`). The wood of the walls, the organ case, and the skirt of the stage is a deep red
+  (`HALL_LIGHT`). The wood of the walls, of the boxes, and of the skirt of the stage is a deep red
   brown with no green and no gray in it, as in `hall-target.webp`. The ivory has a little pink in
   it, so that it does not read as khaki in a dim light. The boards of the stage get a red tint in the hall only
   (`HALL_WOOD.stageTint`). The room above the stage is darker than the stage. The stage is an amber wood with a tone for each
@@ -1664,12 +1664,13 @@ The concert hall (`HALL` of `scene/hall.ts`) is the default venue (`DEFAULT_SCEN
 Vienna or Boston Symphony Hall: a tall rectangular room with straight walls. This form of a real
 hall wins over the round hall that `scene.png` shows (design 1).
 
-- **Motifs.** The organ has no crest, and no emblem stands over it. As ornament, the hall uses
+- **Motifs.** No emblem stands over the stage. As ornament, the hall uses
   only secular motifs of music and of classical architecture: lyres, laurel, urns, masks,
   rosettes of round petals, and the names of composers. It uses no church motif: no glory or
   sunburst, no cross, no halo or star in a ring, no saint or angel, no rose window, and no Gothic
   tracery. A concert hall is a secular room, and one church motif is enough to make the stage end
-  with the organ and the choir read as the front of a church. No emblem stands inside a wreath, a
+  with the choir read as the front of a church. For the same reason the hall has no organ: the organ
+  made the stage end feel like a church (the user, 2026-12-05). No emblem stands inside a wreath, a
   ring, or a shield, and a lyre or laurel is never an emblem in a wreath, because a sign in a
   wreath, a ring, or a shield reads as the emblem of a party or of a state. The hall reference
   gives the sources for the lyre, the laurel, and the masks (`docs/reference/hall-reference.md`,
@@ -1704,12 +1705,12 @@ hall wins over the round hall that `scene.png` shows (design 1).
   every second bay, except the bays of the slat walls and of the boxes (`uPlain`), because the
   canopy of the boxes covers the foot of a window. The hall is at night, so the windows give no
   light and no shaft falls through them. No light in the hall is cool or blue: a cool shaft made
-  blue patches beside the organ, and a blue window light made the room look cold and empty. The
+  blue patches beside the stage end, and a blue window light made the room look cold and empty. The
   light of the room is amber (`HALL_LIGHT`), and the room above the stage is darker than the
   stage. The light has a rank. The players are the brightest, then the stage floor, then the
-  organ and the stage end wall, then the walls near the stage, then the upper level and the
+  stage end wall, then the walls near the stage, then the upper level and the
   ceiling, then the house. In the default Free view the ratios to the players are about 0.8 for
-  the stage floor, 0.5 for the organ and the stage end, 0.5 for the walls near the stage, 0.3 for
+  the stage floor, 0.5 for the stage end, 0.5 for the walls near the stage, 0.3 for
   the back walls and the ceiling, and 0.15 for the house. The walls near the stage glow with a
   warm light that falls with the distance from the stage (`HALL_LIGHT.glowReach`,
   `HALL_LIGHT.fall`). The room has a small warm ambient light (`HALL_LIGHT.ambient`), and the
@@ -1723,29 +1724,28 @@ hall wins over the round hall that `scene.png` shows (design 1).
   as a backdrop.
 - **Order.** One Corinthian order of pilasters runs around the room on the upper level (`ORDER`,
   `addOrder()` of `scene/hall-order.ts`). The balconies and the boxes fill the lower levels, as a
-  superposed order puts the lightest order on the top story. A pilaster stands at each edge of a
-  bay of the side walls, of the wall at the audience end, and of the slat walls, with its foot on
-  the floor of the upper balcony. It has a low pedestal behind the seats, a gilded base, a shaft
-  with seven flutes, and a gilded capital with two rows of acanthus leaves, two volutes, and a
-  flower (kind `capital`). The full entablature runs over the pilasters at one height
-  (`ORDER.top`), around the room and over the organ. It has an architrave of two fascias and a
-  gilded taenia, a frieze with a gilded scroll (kind `frieze`), and a cornice. In the middle of
-  each bay, a sunken tablet with a gilded bead holds the name of a composer in gilded capitals
-  (`COMPOSERS` and `nameUniforms()` of `scene/hall-names.ts`). The app draws the names into a
-  canvas at run time, one name in each cell of an atlas (`NAME_ATLAS`), with a stack of classical
-  serif fonts and the common serif fonts of each platform after them, so the download does not
-  grow. The bays count from the stage: the slat walls first, then the two side walls in turn, then
-  the wall at the audience end, so Beethoven stands nearest to the stage. The text reads from left
-  to right for a viewer who faces the wall. The frieze over the organ has no name and keeps a
-  gilded wreath in each bay, so that the wall over the organ stays calm. Without a canvas, each
-  bay keeps the wreath. The cornice has a gilded bed moulding, dentils (kind `dentil`), the
-  modillions on the grid of the bays (`ORDER.modillion`), a corona, and a gilded cyma. Each band
-  of the cornice stands out more than the band under it, so its foot shows as a dark line from
-  below. A run reaches past its corner by the reach of the cornice, so two runs meet with no gap.
-  Each slat wall has a belt at the base line, and its pilasters stand on it (`ORDER.belt`). The
-  arch of a tall window ends under the capitals (`HALL.window`). A quad gives the place across
-  its face to the shader (`vAcross`), so the flutes and the leaves fit each face. The faces are
-  fixed, so they never hide a player.
+  superposed order puts the lightest order on the top story. A pilaster stands at each edge of a bay
+  of the side walls, of the wall at the audience end, and of the slat walls, with its foot on the
+  floor of the upper balcony. It has a low pedestal behind the seats, a gilded base, a shaft with
+  seven flutes, and a gilded capital with two rows of acanthus leaves, two volutes, and a flower
+  (kind `capital`). The full entablature runs over the pilasters at one height (`ORDER.top`), around
+  the room and over the wall behind the stage. It has an architrave of two fascias and a gilded
+  taenia, a frieze with a gilded scroll (kind `frieze`), and a cornice. In the middle of each bay, a
+  sunken tablet with a gilded bead holds the name of a composer in gilded capitals (`COMPOSERS` and
+  `nameUniforms()` of `scene/hall-names.ts`). The app draws the names into a canvas at run time, one
+  name in each cell of an atlas (`NAME_ATLAS`), with a stack of classical serif fonts and the common
+  serif fonts of each platform after them, so the download does not grow. The bays count from the
+  stage: the slat walls first, then the two side walls in turn, then the wall at the audience end,
+  so Beethoven stands nearest to the stage. The text reads from left to right for a viewer who faces
+  the wall. The frieze over the stage has no name and keeps a gilded wreath in each bay, so that the
+  wall over the stage stays calm. Without a canvas, each bay keeps the wreath. The cornice has a
+  gilded bed moulding, dentils (kind `dentil`), the modillions on the grid of the bays
+  (`ORDER.modillion`), a corona, and a gilded cyma. Each band of the cornice stands out more than
+  the band under it, so its foot shows as a dark line from below. A run reaches past its corner by
+  the reach of the cornice, so two runs meet with no gap. Each slat wall has a belt at the base
+  line, and its pilasters stand on it (`ORDER.belt`). The arch of a tall window ends under the
+  capitals (`HALL.window`). A quad gives the place across its face to the shader (`vAcross`), so the
+  flutes and the leaves fit each face. The faces are fixed, so they never hide a player.
 - **Corner shade** (`HALL_AO`). The shell shader darkens the corners softly, as the ambient
   occlusion of a film render: where a wall meets the floor or the stage, under a balcony slab and
   under the ceiling, at the foot of the back of a box and at its sides, and at the foot of a seat
@@ -1758,16 +1758,15 @@ hall wins over the round hall that `scene.png` shows (design 1).
   highlight on real gilding does. The gilding also catches the lamps of the chandeliers: a tight
   lobe toward the ring of each one adds a glint (`HALL_MATERIAL.metalGlint`), so the carved gilding,
   the capitals, and the rails sparkle as the camera moves. A glint is small and never a wet or a
-  plastic sheen. A pipe of the organ has a round normal. The seats add a soft light
-  at a flat angle, as the pile of velvet does.
-- **Stage wall.** The wall behind the stage has a panelled part under the organ (`STAGE_WALL` of
+  plastic sheen. The seats add a soft light at a flat angle, as the pile of velvet does.
+- **Stage wall.** The wall behind the stage has a panelled part at its foot (`STAGE_WALL` of
   `scene/hall-stage-wall.ts`), the backdrop of nearly each shot. The slat walls hide its outer part,
   so it shows between them. The shader draws a dado, light boards with a framed panel in each bay,
   and a gilded frieze with dentils. Real geometry gives it depth: a pilaster at each edge of a bay
   with a base, a fluted shaft, and a gilded capital, and a cornice of three steps
   (`addStageWall()`). These parts have a fixed kind (`FIXED_KIND`), so that they never fade and
-  never hide a player. A warm wash of the lamps (`HALL_LIGHT.endWash`) lights this wall, the case of
-  the organ, and its ledge, so that the stage end ranks above the side walls and below the players.
+  never hide a player. A warm wash of the lamps (`HALL_LIGHT.endWash`) lights this wall, so that
+  the stage end ranks above the side walls and below the players.
 - **Stage.** The stage fills the room from the left wall to the right wall and from the wall behind
   it to a curved front edge (`hallStage()` of `scene/hall-stage.ts`), as the stage of
   `hall-target.webp`. The edge is an arc of a circle that bulges toward the audience (`StageFront`
@@ -1861,93 +1860,70 @@ hall wins over the round hall that `scene.png` shows (design 1).
   warm marble with gilded bands. The local value of a ring is high where its face turns up, so
   that the urn takes the light from above. The parts have a fixed kind, so that they never hide a
   player.
-- **Organ.** The organ stands on the wall behind the stage, high above the stage, as the crown of
-  the room (`ORGAN` of `scene/hall-organ.ts`, `addOrgan()`): pipes of polished tin in a case of dark red
-  wood, symmetric about the stage axis. From the left, the case has an outer tower, a flat, the
-  tall middle tower, a flat, and an outer tower (`ORGAN.sections`). A tower stands out of the case
-  on three faces, on a corbel, with a gilded shaft at each front corner, and the tops of its
-  pipes rise to a peak. The tops of the pipes of a flat fall to a valley. Thus the tops of the
-  sections make a rhythm of heights. A post of wood stands between two sections. Each section
-  stands on an impost with a gilded fillet (`ORGAN.impost`), has a dark back, and has a cornice of
-  wood with a gilded bead and a gilded cyma (`ORGAN.cornice`). A pipe shade of pierced gilded
-  carving fills the space between the tops of the pipes and the cornice (kind `tracery`), with an
-  arch over the top of each pipe. The carving is a trellis of diagonal bars with a round boss at
-  each crossing and a bud in each lozenge, as the gilded grilles of classical rooms, because a
-  lattice of quatrefoils read as the tracery of a church. The middle tower ends with its own
-  cornice and has no crest. A gilded urn stands on each outer tower. The
-  case stands on a ledge of wood with a panelled front, on the cornice of the stage wall. A pipe is
-  a conical foot and a round body (`ORGAN.pipe`). The local height of a pipe is the height above
-  its foot, so the shader draws each mouth at the same height over its foot (`uPipe` of
-  `organUniforms()`): a dark slot, a bright lower lip, and a flat upper lip in the shape of a leaf.
-  The tin is a light warm silver (`ORGAN.pipe.tin`), which also gives the color of the shine. A
-  polished pipe mirrors the room, so the shader draws a dark base, darker edges, a bright vertical
-  band, and a soft second band, and the pipes read as metal from far away. A warm wash from above
-  (`HALL_LIGHT.organWash`) tints the bands a soft gold: the upper part of each pipe glows, and the
-  feet stay darker, as in `hall-target.webp`. Each other face of the case has
-  the kind offset `ORGAN_KIND`, so that the warm wash of the stage end (`HALL_LIGHT.endWash`)
-  lights the carving and the cornices with the wood, and the crown of the room does
-  not fall into the shade of the room above. No window stands in the part of the wall behind the
-  organ.
-- **Slat walls.** On each side of the organ, a tall wall of vertical slats of warm wood angles
-  toward the audience, from the edge of the organ case to the side wall, like a shell around the
-  stage (`SPLAY` of `scene/hall-splay.ts`, `addSplay()`), as in `hall-target.webp`. The wall is one
-  quad from the floor to the ceiling, with the kind `slat`. The slats are dense and fine, of a rich
-  orange brown wood that is lighter than the case (`HALL_COLORS.slat`), as in `hall-target.webp`.
-  The shader draws a narrow groove and a small change of the tone and of the hue toward red for
-  each slat (`HALL_WOOD.slatTone`, `HALL_WOOD.slatHue`), so that no slat turns olive or gray in the
-  dark. Where a slat is smaller than a few pixels, its tone and its groove blend to their mean, so
-  that the slats do not shimmer as stripes. The shader also draws
-  a warm light from a hidden lamp along the foot of the wall that fades with the height
-  (`HALL_WOOD.slatGlow`, `HALL_WOOD.slatReach`). A warm wash lights the wood along the whole
-  wall: the light of the lit floor grazes up it, the light of the ceiling falls down it, and a
-  base keeps the middle warm (`HALL_WOOD.slatWash`, `HALL_WOOD.slatWashReach`). The wash is strong
-  enough that the walls of the stalls view read as glowing amber panels, as in the target image, and
-  they stay below the players in the rank of the light. A wide soft band of
-  each slat catches the light in the orange of the wood, a little more on one slat than on the
-  next, so that the slats read as polished wood and not as bright bars (`HALL_WOOD.slatBand`). Thus the wall glows amber, and no part of it is black. The wall
-  reaches `SPLAY.bays` bays of the side wall. The balconies, the pilasters, and the lamps of the
-  side walls start where it ends. The faces are fixed, so that they never hide a player. The wall
-  has bays of its own (`splayWalls()`), near the width of a bay of the wall behind the stage. The
-  slats fill the bays as fine joinery: a dado of raised panels, then two framed fields of slats
+- **No organ.** The hall has no organ. An organ above the stage made the stage end feel like the
+  front of a church (the user, 2026-12-05), so the app removed it. Over the stage wall, the wall
+  behind the stage has the wood fields and the flat pilasters of the walls, and the entablature and
+  the attic run over it. No window stands in this wall.
+- **Slat walls.** On each side of the wall behind the stage, a tall wall of vertical slats of warm
+  wood angles toward the audience, from the edge of that wall to the side wall, like a shell around
+  the stage (`SPLAY` of `scene/hall-splay.ts`, `addSplay()`), as in `hall-target.webp`. The wall is
+  one quad from the floor to the ceiling, with the kind `slat`. The slats are dense and fine, of a
+  rich orange brown wood that is lighter than the case (`HALL_COLORS.slat`), as in
+  `hall-target.webp`. The shader draws a narrow groove and a small change of the tone and of the hue
+  toward red for each slat (`HALL_WOOD.slatTone`, `HALL_WOOD.slatHue`), so that no slat turns olive
+  or gray in the dark. Where a slat is smaller than a few pixels, its tone and its groove blend to
+  their mean, so that the slats do not shimmer as stripes. The shader also draws a warm light from a
+  hidden lamp along the foot of the wall that fades with the height (`HALL_WOOD.slatGlow`,
+  `HALL_WOOD.slatReach`). A warm wash lights the wood along the whole wall: the light of the lit
+  floor grazes up it, the light of the ceiling falls down it, and a base keeps the middle warm
+  (`HALL_WOOD.slatWash`, `HALL_WOOD.slatWashReach`). The wash is strong enough that the walls of the
+  stalls view read as glowing amber panels, as in the target image, and they stay below the players
+  in the rank of the light. A wide soft band of each slat catches the light in the orange of the
+  wood, a little more on one slat than on the next, so that the slats read as polished wood and not
+  as bright bars (`HALL_WOOD.slatBand`). Thus the wall glows amber, and no part of it is black. The
+  wall reaches `SPLAY.bays` bays of the side wall. The balconies, the pilasters, and the lamps of
+  the side walls start where it ends. The faces are fixed, so that they never hide a player. The
+  wall has bays of its own (`splayWalls()`), near the width of a bay of the wall behind the stage.
+  The slats fill the bays as fine joinery: a dado of raised panels, then two framed fields of slats
   under the belt of the order and two over it. A rail and a stile of the same wood, a little darker,
-  frame each field, with a fine shadow line at its edge, so that the frames stay subtle. A pilaster of the lower order (`addPilaster()`) stands under the belt on the axis
-  of each pilaster of the order. It is of the wood of the slats with a gilded capital, so that the
-  shell around the stage stays warm wood. The attic and the cornice of the ceiling continue along
-  the wall.
+  frame each field, with a fine shadow line at its edge, so that the frames stay subtle. A pilaster
+  of the lower order (`addPilaster()`) stands under the belt on the axis of each pilaster of the
+  order. It is of the wood of the slats with a gilded capital, so that the shell around the stage
+  stays warm wood. The attic and the cornice of the ceiling continue along the wall.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of `scene/hall-ceiling.ts`).
   The shader draws coffers of cream plaster with a gilded fillet around each recess and a gilded
   rosette with a boss in the middle of each coffer. A beam of ivory hangs under each line between
   two coffers (`CEILING.beam`, `addBeams()`), with a gilded boss where two beams cross. The beams
   have the kind `ceiling`, and the shader draws a gilded bead along each lower edge of a beam and a
   fine gilded line along its foot (`uBeam` of `ceilingUniforms()`). A cove of ivory runs around the
-  whole room, from the cornice of the walls to the edge of the coffered field, with a mitre at
-  each corner (`COVE`, `addCove()` of `scene/hall-cove.ts`, kind `cove`). A gilded rib crosses the
-  cove on each pilaster axis, and a gilded bead runs along its foot and its top. The cove and the
-  bosses take the light of the ceiling. The gilding
-  shines as the other gilding does (`HALL_MATERIAL`), so the ceiling shows in the views from the
-  stalls. A whole and odd number of coffers fills each direction (`ceilingPlan()`,
-  `CEILING.coffer`). A cornice of three steps runs around the top of the walls, at the foot of the
-  cove (`CEILING.cornice`), and the attic ends under it. A chandelier hangs in the middle of every second coffer of the middle column,
-  so that the chandeliers stand in a row along the long axis, as in Vienna and Berlin
-  (`CEILING.chandelier`): a gilded rose on the ceiling, a short chain, and tiers of gilded rings
-  around a gilded stem (`addRing()`). Crystal drops of two lengths hang from each ring, strings of
-  crystal beads run from the top ring to the widest ring, and a swag of beads hangs between two
-  lamps of the widest ring (`addBeads()`). Lamps with soft glows stand on two rings, a hub lamp
-  lights the crystal from the inside, and a crystal ball and a pendant end the stem. The
-  chandelier hangs close under the ceiling, so that it does not hide the top of the organ from
-  the stalls and from the default view. The crystal is a warm champagne white, so that no cool or
-  blue light shows in the hall. It is a bright body (`lampMaterial()` of `scene/hall-lamps.ts`): a
-  dim body with a glint where a facet mirrors the lit stage toward the camera. A hash turns each
-  facet a little, so the glints sparkle as the camera moves. Its pool of
-  light warms the coffers around it. A faint warm base light (`HALL_LIGHT.ceiling`) keeps the coffers readable in
-  the dark upper volume, as the ceiling of a lit hall is, and it stays a deep shade. A chandelier
-  never fades, because it hangs high. A camera above the room sees through the ceiling, as through
-  the near wall. Each lamp of the beams stands in a dark slot in the middle of a coffer of one row,
-  in mirror pairs (`HALL_SLOTS`, `slotLamps()` of `scene/hall-slots.ts`). A slot is a narrow dark
-  recess (`HALL_SLOTS.half`, `HALL_SLOTS.inside`), which the shell shader draws over the rosette of
-  the coffer (`uSlots`). The lens of the lamp shows in it as a small, dim, warm point
-  (`HALL_SLOTS.lensLight`). The point shows only to a camera in front of the lamp, so a camera
-  behind the lamp sees a dark slot and no glare spot.
+  whole room, from the cornice of the walls to the edge of the coffered field, with a mitre at each
+  corner (`COVE`, `addCove()` of `scene/hall-cove.ts`, kind `cove`). A gilded rib crosses the cove
+  on each pilaster axis, and a gilded bead runs along its foot and its top. The cove and the bosses
+  take the light of the ceiling. The gilding shines as the other gilding does (`HALL_MATERIAL`), so
+  the ceiling shows in the views from the stalls. A whole and odd number of coffers fills each
+  direction (`ceilingPlan()`, `CEILING.coffer`). A cornice of three steps runs around the top of the
+  walls, at the foot of the cove (`CEILING.cornice`), and the attic ends under it. A chandelier
+  hangs in the middle of every second coffer of the middle column, so that the chandeliers stand in
+  a row along the long axis, as in Vienna and Berlin (`CEILING.chandelier`): a gilded rose on the
+  ceiling, a short chain, and tiers of gilded rings around a gilded stem (`addRing()`). Crystal
+  drops of two lengths hang from each ring, strings of crystal beads run from the top ring to the
+  widest ring, and a swag of beads hangs between two lamps of the widest ring (`addBeads()`). Lamps
+  with soft glows stand on two rings, a hub lamp lights the crystal from the inside, and a crystal
+  ball and a pendant end the stem. The chandelier hangs close under the ceiling, so that it does not
+  hide the top of the wall behind the stage from the stalls and from the default view. The crystal
+  is a warm champagne white, so that no cool or blue light shows in the hall. It is a bright body
+  (`lampMaterial()` of `scene/hall-lamps.ts`): a dim body with a glint where a facet mirrors the lit
+  stage toward the camera. A hash turns each facet a little, so the glints sparkle as the camera
+  moves. Its pool of light warms the coffers around it. A faint warm base light
+  (`HALL_LIGHT.ceiling`) keeps the coffers readable in the dark upper volume, as the ceiling of a
+  lit hall is, and it stays a deep shade. A chandelier never fades, because it hangs high. A camera
+  above the room sees through the ceiling, as through the near wall. Each lamp of the beams stands
+  in a dark slot in the middle of a coffer of one row, in mirror pairs (`HALL_SLOTS`, `slotLamps()`
+  of `scene/hall-slots.ts`). A slot is a narrow dark recess (`HALL_SLOTS.half`,
+  `HALL_SLOTS.inside`), which the shell shader draws over the rosette of the coffer (`uSlots`). The
+  lens of the lamp shows in it as a small, dim, warm point (`HALL_SLOTS.lensLight`). The point shows
+  only to a camera in front of the lamp, so a camera behind the lamp sees a dark slot and no glare
+  spot.
 - **Lamps.** Each lamp of the walls, of the rails, and of the boxes is a brass sconce with a glass
   shade (`addSconce()` and `SCONCE` of `scene/hall-lamps.ts`), as the sconces of
   `hall-target.webp`, with a soft glow disc (`HALL.glow`). The shade is a tulip of frosted glass,
@@ -2767,7 +2743,7 @@ limits. `shots/frame.ts` holds the frame.
   `VenueView` of `VenueLook`), so that a change of the venue keeps the camera. The view comes
   from `town-target.webp`: a lower camera, a little farther, with a higher target. The
   players are in the middle of the frame, and the front edge of the stage is in its lower third.
-  The hall shows the organ and the boxes, the town shows the tree and the cottages, and the
+  The hall shows the stage end and the boxes, the town shows the tree and the cottages, and the
   island shows the lagoon and the pier. The change fades out with the portrait rule, because a
   portrait view already shows the venue above the stage. The shots of Cinematic mode do not
   change.

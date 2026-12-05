@@ -19,9 +19,6 @@ export const HALL_KIND = {
   underside: 4,
   seat: 5,
   carpet: 6,
-  ledge: 7,
-  pipe: 8,
-  organCase: 9,
   seatTop: 10,
   seatBack: 11,
   column: 12,
@@ -38,7 +35,6 @@ export const HALL_KIND = {
   dentil: 23,
   capital: 24,
   velvet: 25,
-  tracery: 26,
   cove: 27,
   lip: 28,
 } as const;
@@ -60,14 +56,6 @@ const SOLID_KINDS: ReadonlySet<number> = new Set([
  * has the look of its kind, but it never hides a player. The wall mounted ornaments have it.
  */
 export const FIXED_KIND = 100;
-
-/**
- * The offset that marks a face of the case of the organ: a face with the kind
- * `HALL_KIND.x + ORGAN_KIND` has the look of its kind, is fixed as with {@link FIXED_KIND}, and
- * takes the warm wash of the stage end (`HALL_LIGHT.endWash`), so that the carving of the case
- * glows with its wood and does not fall into the shade of the room above.
- */
-export const ORGAN_KIND = 200;
 
 /**
  * Tells if a face stays solid in each view and takes no part in the see-through test.
@@ -160,7 +148,6 @@ uniform float uSeat;
 uniform float uFloorY;
 uniform float uWallHeight;
 uniform vec4 uGlow;
-uniform vec3 uOrganWash;
 uniform vec3 uSeatEdge;
 uniform float uSeatGlow;
 uniform vec3 uLampWash;
@@ -171,8 +158,6 @@ uniform vec2 uCeilingLight;
 uniform float uEndWash;
 uniform float uTop;
 uniform vec3 uRows;
-uniform vec2 uOrgan;
-uniform vec2 uPipe;
 uniform vec2 uCoffer;
 uniform vec2 uChand[${CHANDELIER_SLOTS}];
 uniform vec4 uSlots[${LAMP_SLOTS}];
@@ -189,7 +174,7 @@ uniform vec3 uPlaster;
 uniform vec3 uShell;
 uniform vec4 uStageWall;
 uniform vec2 uStageBand;
-uniform vec3 uFront;
+uniform vec2 uFront;
 uniform vec2 uArc;
 uniform vec3 uFabric;
 uniform vec3 uPoolColor;
@@ -225,7 +210,8 @@ float aa(float d) {
   return clamp(0.5 - d / max(fwidth(d), 1e-5), 0.0, 1.0);
 }
 
-// The place along a slat wall from its inner end at the organ. The two walls mirror each other.
+// The place along a slat wall from its inner end at the wall behind the stage. The two walls
+// mirror each other.
 float splayAlong(vec3 p) {
   vec2 run = vec2(uRoom.x + uRoom.z - uSplay.x, uSplay.z);
   return dot(vec2(abs(p.x - uRoom.x) - uSplay.x, p.z - uSplay.y), normalize(run));
@@ -300,23 +286,6 @@ vec4 doorLeaves(float across, float a) {
     return vec4(uGold * 0.8, 0.5);
   }
   return vec4(0.0);
-}
-
-// A panelled front of wood: a framed panel for each step along the face, and a gilded rail on top.
-// s is the place along the face, y the height from its foot, and relief the shade of the panel.
-vec3 panelFront(vec3 wood, float s, float pitch, float y, float height, out float relief) {
-  float e = (0.5 - abs(fract(s / pitch) - 0.5)) * pitch;
-  float margin = 0.14 * height;
-  float frame = min(min(y - margin, 0.8 * height - y), e - 0.1 * pitch);
-  vec3 color = wood * 0.7;
-  relief = 1.0;
-  if (frame > 0.0) {
-    color = wood * 1.15;
-    color = mix(color, uGold * 0.7, smoothstep(0.012 * height, 0.0, abs(frame - 0.03 * height)));
-    relief = 0.8 + 0.3 * (1.0 - y / height);
-  }
-  float rail = smoothstep(0.84 * height, 0.88 * height, y) * smoothstep(1.0, 0.96, y / height);
-  return mix(color, uGold * 0.75, rail);
 }
 
 // Tells if a face belongs to a side wall, which runs along z. A level face belongs to the wall
@@ -439,8 +408,6 @@ void main() {
   float metal = 0.0;
   vec3 sn = n;
   float velvet = 0.0;
-  // The color of the shine of the metal: gold, or the light silver of the tin of a pipe.
-  vec3 shineColor = uGold;
   if (length(vColor - uGold) < 0.02) {
     metal = 1.0;
   }
@@ -511,7 +478,7 @@ void main() {
         }
       }
       // A tall arched window in every second bay, with a frame, a grid of small panes, and the warm
-      // light behind the glass. The organ takes the middle of the wall behind the stage.
+      // light behind the glass. The wall behind the stage has no window.
       float wx = abs(cell) * arc;
       float halfW = 0.27 * arc;
       float arch = uWindow.y - halfW;
@@ -519,7 +486,7 @@ void main() {
       float inner = min(outline, a - uWindow.x);
       float frameW = 0.014 * uUnit;
       bool behindStage = !side && n.z > 0.5;
-      float away = behindStage ? step(uOrgan.y, abs(p.x - uRoom.x)) : 1.0;
+      float away = behindStage ? 0.0 : 1.0;
       // The bays of the slat walls and of the boxes have no window.
       away *= side && floor(bay) < uPlain ? 0.0 : 1.0;
       if (inner > -frameW && a > uWindow.x - frameW && away > 0.5 && mod(floor(bay), 2.0) < 0.5) {
@@ -609,12 +576,8 @@ void main() {
         relief = 0.75 + 0.35 * (1.0 - t);
       }
     }
-  } else if (kind == ${HALL_KIND.ledge}) {
-    // The front of the ledge of the organ.
-    albedo = panelFront(vColor, p.x, uBay.y, vLocal * uFront.y, uFront.y, relief);
-    poolScale = 0.0;
   } else if (kind == ${HALL_KIND.apron}) {
-    // The panelled skirt of the stage, between the plinth (uFront.z) and the foot of the lip
+    // The panelled skirt of the stage, between the plinth (uFront.y) and the foot of the lip
     // (uFront.x). The place along the curved front is the length of the arc from the stage axis.
     // Each panel is a raised field with a bevel that is light at its top and dark at its foot, a
     // shadow line around it, and a fine gilded line inside the bevel. A plain rail runs over the
@@ -623,7 +586,7 @@ void main() {
     float pitch = 0.06 * uUnit;
     float side = (0.5 - abs(fract(s / pitch) - 0.5)) * pitch - 0.045;
     float top = uFront.x - 0.06 - a;
-    float low = a - uFront.z - 0.035;
+    float low = a - uFront.y - 0.035;
     float field = min(min(top, low), side);
     albedo = vColor * 0.8;
     if (field > 0.0) {
@@ -781,58 +744,6 @@ void main() {
     albedo = vColor;
     velvet = 1.0;
     poolScale = 0.0;
-  } else if (kind == ${HALL_KIND.pipe}) {
-    // An organ pipe of polished tin: a conical foot, and a round body over it. A polished cylinder
-    // mirrors the room, so its color comes from the reflection more than from the light: a dark
-    // base, darker edges where it mirrors the dark sides of the room, a bright vertical band where
-    // it mirrors the lit stage, and a soft second band. The warm wash from above tints the bands
-    // gold. The local height is the height above the foot of the pipe, in hall units, so that each
-    // mouth stands at the same height over its foot. The mouth is a dark slot with a bright lower
-    // lip, under a flat upper lip in the shape of a leaf, which mirrors the room as a flat face.
-    float c = 0.5 + 0.5 * vAcross;
-    float round = sin(c * 3.14159);
-    float w = abs(vAcross);
-    float lip = vLocal - uPipe.x;
-    float mouth = step(0.0, lip) * step(lip, uPipe.y * (1.0 - 0.6 * w / 0.5)) * step(w, 0.5);
-    float leaf = step(0.0, lip) * step(lip, 2.6 * uPipe.y * (1.0 - w / 0.62));
-    float band = exp(-pow((c - 0.36) / 0.06, 2.0)) + 0.35 * exp(-pow((c - 0.72) / 0.1, 2.0));
-    float edge = smoothstep(0.0, 0.22, min(c, 1.0 - c));
-    float mirror = mix((0.42 + 0.38 * round) * edge + 1.1 * band, 0.7, leaf);
-    albedo = vColor * mirror * (lip < 0.0 ? 0.6 + 0.4 * vLocal / uPipe.x : 1.0);
-    albedo *= 1.0 - 0.85 * mouth;
-    albedo += vColor * 0.4 * aa(abs(lip) - 0.0012) * step(w, 0.55);
-    metal = 1.0;
-    shineColor = vColor;
-    sn = normalize(n * (0.3 + 0.7 * round) + vec3(-n.z, 0.0, n.x) * (2.0 * c - 1.0) * (1.0 - leaf));
-    // The warm wash from above, as a soft gold tint in the bands of the mirror: the upper part of
-    // each pipe glows, and the feet, the dark edges, and the slot of the mouth stay darker.
-    vec3 tint = mix(vec3(dot(uOrganWash, vec3(0.3, 0.5, 0.2))), uOrganWash, 0.55);
-    glowAdd = tint * (0.25 + 0.75 * smoothstep(0.08, 0.45, vLocal)) * (0.22 + 0.6 * band) * edge;
-    glowAdd *= 1.0 - 0.85 * mouth;
-  } else if (kind == ${HALL_KIND.tracery}) {
-    // A pipe shade: gilded carving over the tops of the pipes, pierced to the dark of the case. The
-    // carving is a trellis of diagonal bars with a round boss at each crossing and a bud in each
-    // lozenge, as the gilded grilles of classical rooms. A lattice of quatrefoils read as the
-    // tracery of a church. An arch with a gilded bead opens over the top of each pipe, a little
-    // lower than a mouth. The local height is the height above the top of the pipe under the
-    // shade, in hall units. Where the trellis is smaller than a pixel, it fades to its mean.
-    float s = dot(p.xz, vec2(-n.z, n.x));
-    vec2 q = vec2(s, p.y) / (0.018 * uUnit);
-    vec2 g = fract(vec2(q.x + q.y, q.x - q.y) * 0.7071) - 0.5;
-    vec2 edge = 0.5 - abs(g);
-    float gilt = max(aa(min(edge.x, edge.y) - 0.07), aa(length(edge) - 0.15));
-    gilt = max(gilt, aa(length(g) - 0.1));
-    gilt = mix(gilt, 0.45, smoothstep(0.25, 0.6, length(fwidth(q))));
-    float w = abs(vAcross);
-    float arch = 0.7 * uPipe.y * sqrt(max(0.0, 1.0 - w * w));
-    gilt = max(gilt, aa(abs(vLocal - arch - 0.003) - 0.0025));
-    float open = step(vLocal, arch);
-    albedo = mix(vColor * 0.12, uGold * (0.8 + 0.3 * gilt), gilt) * (1.0 - 0.9 * open);
-    metal = gilt * (1.0 - open);
-    poolScale = 0.5;
-  } else if (kind == ${HALL_KIND.organCase}) {
-    albedo = vColor;
-    poolScale = 0.0;
   } else if (kind == ${HALL_KIND.rail}) {
     albedo = uGold * 0.8;
     metal = 1.0;
@@ -869,8 +780,8 @@ void main() {
     poolScale = 0.5;
   } else if (kind == ${HALL_KIND.frieze}) {
     // The frieze of the entablature: ivory with a gilded running scroll, and in the middle of each
-    // bay a tablet with the name of a composer in gilded capitals. The wall over the organ has a
-    // gilded wreath with a rosette in place of a name, so that the wall over the organ stays calm.
+    // bay a tablet with the name of a composer in gilded capitals. The wall behind the stage has a
+    // gilded wreath with a rosette in place of a name, so that the wall over the stage stays calm.
     // A slat wall has bays of its own.
     float fa = along;
     float farc = arc;
@@ -948,7 +859,7 @@ void main() {
     poolScale = 0.5;
   } else if (kind == ${HALL_KIND.gilt}) {
     // Carved gilding: a lattice of rosettes on each face, bright on the raised parts, with a
-    // light top and a shaded foot, as the frame of the stage end and the case of the organ.
+    // light top and a shaded foot, as the frame of the stage end.
     vec2 q = abs(n.z) > 0.5 ? p.xy : (abs(n.x) > 0.5 ? p.zy : p.xz);
     float cell = 0.03 * uUnit;
     vec2 g = fract(q / cell) - 0.5;
@@ -1095,10 +1006,9 @@ void main() {
   }
 
   vec3 light = roomLight(p, n) + uPoolColor * (lampPools(p.y, dx, kind == ${HALL_KIND.wall}) + lampWash(p.y)) * poolScale;
-  bool organCase = vKind > ${ORGAN_KIND}.0 - 0.5;
-  if (kind == ${HALL_KIND.stageWall} || kind == ${HALL_KIND.organCase} || kind == ${HALL_KIND.ledge} || organCase) {
-    // The warm wash of the lamps on the stage end: the wall behind the players and the case of the
-    // organ with its carving glow, so that they rank below the players and above the side walls.
+  if (kind == ${HALL_KIND.stageWall}) {
+    // The warm wash of the lamps on the stage end: the wall behind the players glows, so that it
+    // ranks below the players and above the side walls.
     light += uWarm * uEndWash;
   }
   if (kind == ${HALL_KIND.boxFront} || kind == ${HALL_KIND.trim}) {
@@ -1135,7 +1045,7 @@ void main() {
     vec3 toStage = normalize(vec3(-p.x, 0.5 * uUnit - p.y, -p.z));
     float lobe = max(dot(mirror, toStage), 0.0);
     float sheen = 0.3 * pow(lobe, 4.0) + 1.6 * pow(lobe, 40.0);
-    vec3 shine = shineColor * light * (uMat.x * pow(grazing, 3.0) + uMat.y * sheen);
+    vec3 shine = uGold * light * (uMat.x * pow(grazing, 3.0) + uMat.y * sheen);
     // The gilding also catches the lamps of the chandeliers: a tight lobe toward the ring of each
     // one, so that the carved gilding, the capitals, and the rails sparkle as the camera moves.
     float glint = 0.0;
@@ -1143,7 +1053,7 @@ void main() {
       vec3 toRing = vec3(uChand[i].x, uFloorY + uUnit, uChand[i].y) - p;
       glint = max(glint, pow(max(dot(mirror, normalize(toRing)), 0.0), 36.0));
     }
-    shine += shineColor * uGlint * glint;
+    shine += uGold * uGlint * glint;
     color = mix(color, color * 0.75 + shine, metal);
     // Velvet is brighter at the edges, where the pile is seen at a flat angle.
     color += velvet * uMat.z * albedo * light * pow(grazing, 2.0);

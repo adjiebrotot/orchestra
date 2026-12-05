@@ -9,8 +9,8 @@ import { splayWalls } from './hall-splay.ts';
  * The cove between the walls and the ceiling (design 4.5, hall), as parts of the hall unit: a
  * curved band of ivory that rises from the cornice of the walls and turns in to the edge of the
  * coffered ceiling, as the coves of the great halls. It runs around the whole room, also along the
- * slat walls and over the organ, with a mitre at each corner. Gilded ribs cross it on the grid of
- * the bays of the side walls and of the wall at the audience end.
+ * slat walls and over the wall behind the stage, with a mitre at each corner. Gilded ribs cross it
+ * on the grid of the bays of the side walls and of the wall at the audience end.
  */
 export const COVE = {
   /** The height of the cove: the cornice of the walls stands this far under the ceiling. */
@@ -28,7 +28,7 @@ export type PlanPoint = readonly [number, number];
 
 /**
  * Gives the outline of the room under the ceiling on the plan, as the walls run around the room:
- * the wall behind the organ, the right slat wall, the right side wall, the wall at the audience
+ * the wall behind the stage, the right slat wall, the right side wall, the wall at the audience
  * end, the left side wall, and the left slat wall.
  *
  * @param room The plan.
@@ -144,7 +144,7 @@ function addSheet(
 /**
  * Gives the places of the gilded ribs along each wall of the outline, as distances from the first
  * corner of the wall: the pilaster axes of the side walls, of the wall at the audience end, and of
- * the slat walls. The wall behind the organ has no rib.
+ * the slat walls. The wall behind the stage has no rib.
  *
  * @param room The plan.
  * @param length The length of each wall of the outline.

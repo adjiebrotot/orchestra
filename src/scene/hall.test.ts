@@ -12,7 +12,6 @@ import {
   hallUnit,
   setHallCamera,
 } from './hall.ts';
-import { HALL_KIND } from './hall-shader.ts';
 import { STAGE_THICKNESS } from '../models/stage.ts';
 import { rimLightPlace } from '../models/beam.ts';
 
@@ -49,14 +48,8 @@ describe('buildHall (design 4.5, hall)', () => {
   const hall = buildHall(side);
   const centerZ = HALL.centerZ * unit;
 
-  // The pipes of the organ stand free: their faces turn outward from their axes.
-  const isPipe = (triangle: number): boolean => hall.shell.kinds[triangle * 3] === HALL_KIND.pipe;
-
   it('turns each vertical face of the shell to the ring center', () => {
-    for (const [t, { center, normal }] of triangles(hall.shell.positions).entries()) {
-      if (isPipe(t)) {
-        continue;
-      }
+    for (const { center, normal } of triangles(hall.shell.positions)) {
       const horizontal = Math.hypot(normal[0], normal[2]);
       if (horizontal < 1e-9) {
         continue;
@@ -79,8 +72,8 @@ describe('buildHall (design 4.5, hall)', () => {
   it('puts a lamp in each bay on the rails of the two tiers and above the terraces', () => {
     const centers = hall.lampList.map((lamp) => lamp.center);
     const heights = [...new Set(centers.map((c) => Math.round(c[1] * 100)))];
-    // The two rails, the wall above the terraces, and the uplights of the organ.
-    expect(heights).toHaveLength(HALL.tiers.length + 2);
+    // The two rails and the wall above the terraces.
+    expect(heights).toHaveLength(HALL.tiers.length + 1);
     const glows = new Set(hall.lampList.map((lamp) => lamp.glow));
     expect([...glows].toSorted((a, b) => a - b)).toEqual([HALL.glow.rail, HALL.glow.wall]);
     for (const row of hall.rows) {
@@ -132,9 +125,8 @@ describe('buildHall (design 4.5, hall)', () => {
   it('gives the two triangles of each quad one anchor, so the see-through bay holds both', () => {
     const anchors = hall.shell.anchors;
     expect(anchors).toHaveLength((hall.shell.positions.length / 3) * 2);
-    // The shell is a list of quads: six vertices each. The pipes are in the last part of the list.
-    const quads = hall.shell.kinds.findIndex((kind) => kind === HALL_KIND.pipe);
-    expect(quads).toBeGreaterThan(0);
+    // The shell is a list of quads: six vertices each.
+    const quads = hall.shell.kinds.length;
     for (let v = 0; v + 6 <= quads; v += 6) {
       for (let k = 1; k < 6; k++) {
         expect(anchors[(v + k) * 2]).toBe(anchors[v * 2]);

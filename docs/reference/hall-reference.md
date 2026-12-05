@@ -35,7 +35,7 @@ makes from the facts of its sources.
 - The floor of the stage is light wood. (photos)
 - The stage walls of Symphony Hall slope inward to focus the sound. [2]
 - An organ in a gilded case with towers of pipes stands above the wall behind the stage. [1] [2]
-  (photos)
+  (photos) The app does not use this fact (section 4).
 - In Symphony Hall and in Carnegie Hall, a large gilded frame surrounds the stage end. (photos)
 - In Boston, the name of Beethoven stands over the stage. [2]
 
@@ -70,6 +70,8 @@ makes from the facts of its sources.
   at the top. [10]
 
 ### The organ
+
+The app has no organ (section 4). These facts stay for reference only.
 
 - The case of a pipe organ is often made to match the style of the building, and it can have
   carved ornament. Its visible front, the façade, usually holds pipes. [11]
@@ -114,9 +116,11 @@ makes from the facts of its sources.
 
 - `docs/reference/hall-target.webp` is the art target of the hall (design 1). This file gives the
   real forms and sizes where the image does not show them. The orchestra stays on a flat floor.
-- The hall is a shoebox room that scales with the stage (`hallUnit()`). It has an organ above the
-  wall behind the stage, balconies on columns, tall windows, a coffered ceiling with chandeliers,
-  and stalls of red seats.
+- The hall is a shoebox room that scales with the stage (`hallUnit()`). It has balconies on
+  columns, tall windows, a coffered ceiling with chandeliers, and stalls of red seats.
+- The hall has no organ, also where `hall-target.webp` shows one. An organ above the stage made
+  the stage end feel like the front of a church (the user, 2026-12-05). A concert hall is a secular
+  room, so the stage end uses only the forms of the classical order of the room (derived).
 - The stage fills the full width of its end of the room, from the left wall to the right wall and
   from the wall behind it to a curved front edge: an arc that bulges toward the audience, as in
   `hall-target.webp` (section 2). Its floor is boards of the tone of the stage of the layout. The
@@ -138,25 +142,13 @@ makes from the facts of its sources.
   pilasters, ivory gives the pilasters, the fronts, the entablature, and the attic, and gold
   marks only the edges and the ornament (derived). The stage keeps the amber of its wood, so the
   stage and the players stay the warmest part of each frame.
-- The organ has many thin pipes of different lengths, and each pipe has a conical foot and a mouth
-  with two lips (section 3, "The organ").
-- The organ stands in a case of dark red wood with pipes of polished tin, high above the stage, as the
-  crown of the room (section 2, section 3, "The organ"). The case has towers that stand out of it
-  and flats between them, symmetric about the stage axis. The tops of the pipes of a tower rise to
-  a peak, and the tops of the pipes of a flat fall to a valley. Gilded carving fills the space over
-  the pipes, and a cornice tops each section (derived from `hall-target.webp`). The middle tower
-  ends with its cornice and has no crest (derived). The carving is a classical trellis, because a
-  lattice of quatrefoils read as church tracery (derived). The pipes are polished metal of a
-  light warm silver (section 3, "The organ"): each pipe has a bright vertical band and darker
-  edges, and a warm wash from above tints the upper part of the pipes a soft gold. The feet stay
-  darker.
-- On each side of the organ, a tall wall of vertical wood slats angles toward the audience like a
-  shell around the stage, with a warm light from below and from above, as in
+- On each side of the wall behind the stage, a tall wall of vertical wood slats angles toward the
+  audience like a shell around the stage, with a warm light from below and from above, as in
   `hall-target.webp` (section 2). The slats fill framed fields between the pilasters of two orders,
   one over the other, so that the wall reads as joinery in the order of the room (derived).
 - The choir risers are wood steps: the face of each step is wood with a board line, and the tread
   is lighter, as in `hall-target.webp` and in the photos of Berlin and Carnegie Hall (section 3).
-- The wood of the walls, of the organ case, and of the skirt of the stage is a deep red brown, with
+- The wood of the walls, of the boxes, and of the skirt of the stage is a deep red brown, with
   a small change of tone from one slat or board to the next, as in `hall-target.webp` (section 2).
   The slats are dense and fine, of a rich orange brown that is lighter than the case, and their
   frames are of the same wood, as the slat walls of that image. A slat wall glows in a warm light that grazes up from the lit
@@ -168,16 +160,16 @@ makes from the facts of its sources.
   coffer has a gold rosette, as in the photos of Vienna and Prague (section 3). A cove of ivory
   with gilded ribs on the bay grid joins the walls to the coffered field (derived). The ceiling shows in the views from the stalls.
 - The chandeliers hang in a row along the long axis of the ceiling, as tiers of crystal drops and
-  beads on gilded rings, as in Vienna and Berlin (section 3). They hang close under the ceiling,
-  so that the top of the organ stays in view from the stalls (derived). The crystal is a warm
-  champagne white in the amber light of the room, and never a cool white.
+  beads on gilded rings, as in Vienna and Berlin (section 3). They hang close under the ceiling, so
+  that the top of the wall behind the stage stays in view from the stalls (derived). The crystal is
+  a warm champagne white in the amber light of the room, and never a cool white.
 - The balconies have cream fronts with gilded rosettes and a red panel in each bay, on pillars with
   a cream shaft and a gilded base and capital (section 3).
 - One Corinthian order of pilasters runs around the room on the upper level, over the balconies
   and the boxes, as the lightest order of a superposed order (section 3, "The classical order").
   A pilaster stands at each edge of a bay, also on the slat walls, and it has a fluted shaft and a
   gilded capital with acanthus leaves and volutes. A full entablature runs over the pilasters at
-  one height around the room and over the organ: an architrave of two bands, a frieze with a
+  one height around the room and over the stage: an architrave of two bands, a frieze with a
   gilded scroll, and a cornice with dentils and modillions. In Boston, the name of Beethoven stands
   over the stage [2], so the frieze holds the names of composers in gilded capitals, with
   Beethoven nearest to the stage (derived). The shaft of a pilaster is about 8
@@ -194,7 +186,7 @@ makes from the facts of its sources.
 - The hall uses only secular motifs of music and of classical architecture, and no church motif
   (design 4.5, "Motifs"). In the language of ornament, a lyre is the symbol of song, masks are the
   symbol of acting, and singers were crowned with laurel [13]. A lyre in a laurel wreath over the
-  organ read as the emblem of a party, so no sign stands in a wreath, a ring, or a shield
+  stage read as the emblem of a party, so no sign stands in a wreath, a ring, or a shield
   (derived).
 - A rosette in a wreath or in a cartouche is a flower of round petals around a boss. A star of
   pointed rays in a ring read as a star in a halo (derived).
@@ -227,15 +219,15 @@ makes from the facts of its sources.
 - The boards of the stage are polished. They show a soft reflection of the players, the stands, and
   the light, and each foot and each chair leg has a soft dark contact shadow, as in
   `hall-target.webp` (section 2).
-- The wall behind the stage and the case of the organ take a warm wash of the lamps
-  (`HALL_LIGHT.endWash`), so that the stage end glows behind the players.
-- The light has a rank, as in `hall-target.webp`: the players, then the stage floor, then the organ
-  and the stage end wall, then the walls near the stage. The upper level and the ceiling keep a
-  warm glow, and the lamps of the rows wash the wall around them (`HALL_LIGHT.lampWash`), so the
-  upper order and the box fronts read. A warm wash of the sconces and of the stage lights the box
-  fronts, so that they read as warm ivory with gold that catches the light, as in
-  `hall-target.webp` (`HALL_LIGHT.boxWash`). The house falls into a deep warm shade. The room is a warm amber everywhere, no
-  surface is gray, and no part is an empty black box (section 2).
+- The wall behind the stage takes a warm wash of the lamps (`HALL_LIGHT.endWash`), so that the
+  stage end glows behind the players.
+- The light has a rank, as in `hall-target.webp`: the players, then the stage floor, then the stage
+  end wall, then the walls near the stage. The upper level and the ceiling keep a warm glow, and the
+  lamps of the rows wash the wall around them (`HALL_LIGHT.lampWash`), so the upper order and the
+  box fronts read. A warm wash of the sconces and of the stage lights the box fronts, so that they
+  read as warm ivory with gold that catches the light, as in `hall-target.webp`
+  (`HALL_LIGHT.boxWash`). The house falls into a deep warm shade. The room is a warm amber
+  everywhere, no surface is gray, and no part is an empty black box (section 2).
 - The shadows of the hall are a deep warm brown and burgundy, and never gray or pale beige. The
   final pass adds a warm tint to the dark parts of the image (`HALL_AIR`).
 - The image has deep blacks with a filmic toe, so that the dark upper hall and the house are a deep

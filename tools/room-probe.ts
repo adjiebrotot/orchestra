@@ -70,7 +70,6 @@ const WALLS = [
   'right wall',
   'left slat wall',
   'right slat wall',
-  'organ',
 ];
 
 /** The counts of one kind of shot, or of all kinds. */

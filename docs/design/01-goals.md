@@ -31,7 +31,7 @@ they set.
 | `mockup.png`, `scene.png` | The app during play, and nine views of the scene | The look, over the prototype of 2.8 |
 | `town-target.webp` | The Christmas town venue in the app, with the settings drawer | The 3D scene of the town, not the controls |
 | `island-target.webp` | The sunny island venue in the app, with the settings drawer | The 3D scene of the island, not the controls |
-| `hall-target.webp` | The concert hall: the stage end, the organ, the boxes, and the warm light | The look of the hall only: the cast, the clothes, and the risers do not apply |
+| `hall-target.webp` | The concert hall: the stage end, the boxes, and the warm light | The look of the hall only: the cast, the clothes, the risers, and the organ do not apply |
 | `cat-views.png`, `*-turnaround.png` | One species from each side | The form, the face, and the colors of the species |
 
 The navigation menu at the top of `mockup.png` is out of scope.
@@ -42,10 +42,10 @@ These rules decide where two sources differ:
 - The source mesh of a species wins over its sheet for the form and the colors.
 - A turnaround sheet wins over an older sheet of the same species. A turnaround sheet has no
   scale, so the size comes from the rules below and from design 4.4.
-- The concert hall follows `hall-target.webp` for the look: the stage end, the organ, the boxes,
-  the colors, and the light. It wins over the hall of `scene.png` and `mockup.png`. The image is a
-  guide that the app does not copy. `docs/reference/hall-reference.md` gives the real forms and
-  sizes.
+- The concert hall follows `hall-target.webp` for the look: the stage end, the boxes, the colors,
+  and the light. It wins over the hall of `scene.png` and `mockup.png`. The image is a guide that
+  the app does not copy. The hall has no organ, also where the image shows one: an organ made the
+  hall feel like a church (4.5). `docs/reference/hall-reference.md` gives the real forms and sizes.
 - The orchestra sits on a flat stage floor. Only the choir stands on risers (4.5), also where
   `hall-target.webp` shows risers under the orchestra.
 - The rows of the orchestra follow the seating of a real orchestra

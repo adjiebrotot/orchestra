@@ -4,48 +4,21 @@ import { BOXES } from './hall-boxes.ts';
 import { chandelierBottom } from './hall-ceiling.ts';
 import { hallRoom } from './hall.ts';
 import { ORDER } from './hall-order.ts';
-import { organBounds } from './hall-organ.ts';
-import type { HallRoom } from './hall-room.ts';
 import { splayWalls } from './hall-splay.ts';
 
 /**
  * How far the decor of the walls of the stage end stands out of them, as a part of the hall unit:
  * the pilasters of the order on the slat walls (design 4.5, hall). The pilasters of the wall
- * behind the stage stand out as far. The cornice of that wall stands out farther, but it is inside
- * the ledge of the organ ({@link organPlane}). A free camera behind the stage comes near these
- * walls (design 2.5).
+ * behind the stage stand out as far. The cornice of that wall stands out 0.01 hall units farther,
+ * which the margin of the room holds. A free camera behind the stage comes near these walls
+ * (design 2.5).
  */
 const STAGE_END_RELIEF = Math.max(...ORDER.pilaster.map((block) => block.out));
 
 /**
- * Gives the plane of the camera room in front of the organ (design 5.6). The organ hangs on the
- * wall behind the stage, from the foot of its ledge up, and it stands out of the wall by more than
- * the margin. The plane goes from the foot of the wall behind the stage, at the plane of that
- * wall, to the lower front edge of the organ, at the margin, and it leans toward the audience
- * above that edge. Thus a low camera behind the stage keeps most of the space under the organ, and
- * the room stays convex.
- *
- * @param room The plan of the hall.
- * @param back The z of the plane of the wall behind the stage, in meters.
- * @param margin The space between the camera and the organ, in meters.
- * @returns The plane.
- */
-function organPlane(room: HallRoom, back: number, margin: number): RoomPlane {
-  const { depth, foot } = organBounds();
-  const front = room.z0 + depth * room.unit + margin;
-  const low = room.floorY + foot * room.unit - margin;
-  const run = front - back;
-  const rise = low - room.floorY;
-  const length = Math.hypot(run, rise);
-  const ny = run / length;
-  const nz = -rise / length;
-  return [0, ny, nz, ny * low + nz * front];
-}
-
-/**
  * The space in which a film camera stands in the concert hall (design 5.6): the room inside the
- * fronts of the boxes and of the balconies, in front of the wall behind the stage, of the slat
- * walls, and of the organ, in front of the wall at the audience end, and between the floor and the
+ * fronts of the boxes and of the balconies, in front of the wall behind the stage and of the slat
+ * walls, in front of the wall at the audience end, and between the floor and the
  * lowest point of the chandeliers. The fronts stand out of the side walls by the depth of a box
  * with its bulge, and out of the wall at the audience end by the depth of the first balcony. The
  * walls of the stage end keep the margin from the front of their pilasters. The chandeliers hang
@@ -82,7 +55,6 @@ export function hallInterior(stageSide: number, margin: number): ShotRoom {
     const [ox, oz] = wall.frame.origin;
     planes.push([-ix, 0, -iz, -(ix * ox + iz * oz) - relief]);
   }
-  planes.push(organPlane(room, back, margin));
   return { planes };
 }
 

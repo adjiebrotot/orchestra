@@ -69,7 +69,7 @@ export interface HallPalette {
   readonly plaster: Rgb;
   /** The light wood of the panelled wall behind the stage. */
   readonly shell: Rgb;
-  /** The warm wood of the organ case. */
+  /** The deep red brown wood of the lower pilasters, of the box caps, and of the stage front. */
   readonly caseWood: Rgb;
   /** The rich orange brown wood of the slats of the slat walls at the stage end. */
   readonly slat: Rgb;
@@ -110,7 +110,7 @@ export function addWalls(list: TriangleList, room: HallRoom, palette: HallPalett
   const wall = (a: Vec3, b: Vec3, c: Vec3, d: Vec3, facing: Vec3): void => {
     addFacing(list, [a, b, c, d], palette.wood, HALL_KIND.wall, facing);
   };
-  // The wall behind the stage has a panelled part under the organ, and the plaster above it.
+  // The wall behind the stage has a panelled part at the foot, and the plaster above it.
   const panelTop = room.stageWallTop;
   addFacing(
     list,

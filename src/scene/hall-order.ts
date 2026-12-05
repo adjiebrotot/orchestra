@@ -11,7 +11,7 @@ import type { HallPalette, HallRoom } from './hall-room.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import { SPLAY, splayDepth, splayWalls } from './hall-splay.ts';
 
-/** The material of a part of the order, or of the case of the organ: a color of the palette. */
+/** The material of a part of the order: a color of the palette. */
 export type OrderColor = 'plaster' | 'gold' | 'wood';
 
 /** One block of a pilaster, as parts of the hall unit. */
@@ -45,9 +45,9 @@ export interface EntablatureBand {
  * of pilasters runs around the room on the upper level, as in Boston Symphony Hall and the
  * Musikverein. The pilasters stand on the floor of the upper balcony, at each edge of a bay of the
  * side walls, of the wall at the audience end, and of the slat walls. A full entablature runs over
- * them at one height around the room, also over the organ, and the attic stands above it. The
- * balconies and the boxes fill the lower levels, as a superposed order puts the lightest order on
- * the top story (`docs/reference/hall-reference.md`, "The classical order").
+ * them at one height around the room, also over the wall behind the stage, and the attic stands
+ * above it. The balconies and the boxes fill the lower levels, as a superposed order puts the
+ * lightest order on the top story (`docs/reference/hall-reference.md`, "The classical order").
  */
 export const ORDER = {
   /** The height of the top of the capitals above the floor: the foot of the entablature. */
@@ -262,8 +262,7 @@ export function addOrderPilaster(
  * @param bands The bands, from the foot up.
  * @param unit The hall unit.
  * @param palette The colors.
- * @param offset The offset of the kind of each band: {@link FIXED_KIND}, or `ORGAN_KIND` for the
- *   case of the organ.
+ * @param offset The offset of the kind of each band: {@link FIXED_KIND} by default.
  * @returns The height of the top of the last band.
  */
 export function addBands(
@@ -345,12 +344,11 @@ function addEntablature(
 
 /**
  * Adds the main order of the walls (design 4.5, hall): the pilasters at the edges of the bays and
- * the entablature over them, on the two side walls, the wall at the audience end, and the two
- * slat walls, and the entablature over the organ on the wall behind the stage. A run of the
- * entablature reaches past its corner by the reach of the cornice, so that two runs meet with no
- * gap. Each slat wall also has a belt at the base line, and a lower order of pilasters from the
- * stage to the belt on the same axes. The faces are fixed: they stand on a wall, so they never
- * hide a player.
+ * the entablature over them, on the two side walls, the wall at the audience end, and the two slat
+ * walls, and the entablature over the wall behind the stage. A run of the entablature reaches past
+ * its corner by the reach of the cornice, so that two runs meet with no gap. Each slat wall also
+ * has a belt at the base line, and a lower order of pilasters from the stage to the belt on the
+ * same axes. The faces are fixed: they stand on a wall, so they never hide a player.
  *
  * @param list The triangles of the shell.
  * @param room The plan.
