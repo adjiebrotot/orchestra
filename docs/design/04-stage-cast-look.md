@@ -2,10 +2,11 @@
 
 ## 4.1 Look
 
-- Low-poly shapes with flat facets and matte colors from the reference images. The fur of a
-  body shades smooth across the small angles between its faces and keeps its larger
-  edges. The props and the plain parts of the instruments keep flat faces. The glossy parts of
-  the instruments shade soft (4.5, materials).
+- Animal bodies from Tripo source meshes, each with a color map, a normal map, and glossy eyes
+  with blink lids (4.4). The fur is matte, with a sheen and fine strands. It shades smooth across
+  the small angles between its faces and keeps its larger edges. The props and the plain parts of
+  the instruments keep flat faces. The glossy parts of the instruments shade soft (4.5,
+  materials).
 - A cinematic stage light. The key light goes from the front of the stage to the back, so the
   shadows fall back. Rim lights behind the stage light the heads. Lamps hidden in the ceiling
   over the audience, in mirror pairs about the middle line, give soft visible beams in the haze,
@@ -14,7 +15,7 @@
   end, and rows of small warm lamps along the walls (4.5, Hall and venues). The low row of wall
   lamps has a gap behind the stage, so that no lamp floats above the orchestra. The lamps bloom, and
   in a close shot they become soft discs. Settings also offers a Nordic Christmas town at night and
-  a tropical island on a sunny day, in the same low-poly style.
+  a tropical island on a sunny day, in the same style.
 - A square stage of glossy walnut planks with cut corners, a raised lip, and no steps, as in
   `orchestra-latest.png`. Yellow chairs and black music stands.
 - Post effects make the image of a film: a bloom, a depth of field in the close shots, a warm
