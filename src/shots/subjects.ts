@@ -207,7 +207,8 @@ export interface Subject {
   readonly center: Vec3;
   /**
    * The middle of the heads of the subject players, which the frame puts on the upper third line
-   * (design 5.6), or `null` for a subject in the middle of the frame.
+   * (design 5.6), or `null` for a subject in the middle of the frame. With `null`, the frame
+   * holds the tops and the low points around the target.
    */
   readonly eyes: Vec3 | null;
   /** 0 at the podium, 1 at the back edge of the stage (design 5.6). */
