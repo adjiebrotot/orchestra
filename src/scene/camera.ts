@@ -253,7 +253,9 @@ export class StageCamera {
    * nearer, and a drag back moves it out to this distance again.
    */
   #wanted: number | null = null;
-  /** The distance from the target at which the room put the camera in the last frame of Free mode. */
+  /**
+   * The distance from the target at which the room put the camera in the last frame of Free mode.
+   */
   #shown = 0;
 
   /**
@@ -709,7 +711,8 @@ export class StageCamera {
    * continuously with the direction, and a drag moves the camera with no jump. A zoom in starts
    * from the camera on the screen, so it moves the camera at once. A zoom out slows down before
    * the wall and stops at it ({@link zoomOutToReach}). It does nothing while the room holds the
-   * camera nearer than the distance that the user chose. A venue with no walls keeps the camera of the controls.
+   * camera nearer than the distance that the user chose. A venue with no walls keeps the camera
+   * of the controls.
    *
    * The orbit controls also move the camera in their event handlers, so the distance of the
    * camera on the screen changes only by a zoom or by a limit of the controls.
