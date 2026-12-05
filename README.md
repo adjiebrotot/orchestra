@@ -29,6 +29,10 @@ Live site: <https://www.pawchestra.com/>
 - **Seats.** The tab "Seats" has a row for each seat, with the buttons "Mute" and "Solo". With the
   free camera, a click on an animal turns the solo of its seat on or off, and a click on the floor
   clears each solo. A solo moves the spotlight to the soloed players.
+- **Notes on screen.** The setting "Show notes" shows the note lights or the sheet music of the
+  piece above the bar. The note lights are a roll of the notes, with one lane for each seat.
+- **Other settings.** "Section size" sets the number of animals in the strings and the choir.
+  "Quality", "Frame rate", and "Wireframe" change the render.
 - **Small static app.** The app runs in the browser with WebGL and Web Audio. The first download
   is less than 1 MB after gzip.
 
