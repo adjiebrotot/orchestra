@@ -2488,9 +2488,8 @@ stay intact.
     ferns, and round boulders stand in the bottom corners of the view. They are low and stay in
     each view, and a camera in front of them looks over them. A hibiscus and a banana plant grow
     at each side of the deck. A palm at each side of the stage leans in, so its crown hangs into
-    a top corner of the view. Two palms beside the boardwalk stand near the default camera. They are
-    see-through when they hide a player, and the shadows of their fronds stay on the sand and on
-    the planks.
+    a top corner of the view. No palm stands beside the boardwalk near the default camera. Reason:
+    two palms there showed see-through over the stage behind the conductor.
   - **See-through objects.** A palm, a banana plant, a hut, a surfboard, the parasol, or the
     lighthouse that hides a player becomes see-through (`ISLAND.seeCell`), as the buildings of the
     town do. Each anchor of `scene/island-mesh.ts` is one object. Its shadow stays. Only low plants
