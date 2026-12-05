@@ -146,10 +146,11 @@ The app follows these facts:
 - **The moves (section 4).** Each move starts and ends at rest (a smoothstep), and the close
   shots push in slowly.
 - **The cameras in the hall (section 5).** Each camera stands in the hall, as the remote cameras
-  of a concert hall do: inside the free space of the concert hall (`hallCameraRoom()`, design
-  5.6). The opening crane starts at the largest share of its rise that stands inside, and a move
-  that would rise above the top of the room comes nearer as a whole (`topFactor()`). Thus the
-  room does not bend a move or turn it back (derived from section 4).
+  of a concert hall do: inside the free space of the concert hall, in front of its walls and its
+  balconies and under its chandeliers (`hallCameraRoom()`, design 5.6). The opening crane starts
+  at the largest share of its rise that stands inside, and a move that would rise above the top
+  of the room comes nearer as a whole (`topFactor()`). Thus the room does not bend a move or turn
+  it back (derived from section 4).
 - **The change of the camera mode (section 4).** The toggle between Free mode and Cinematic mode
   is a crane move that starts and ends at rest (`MODE_BLEND`, design 2.5), not a cut.
 - **The line (section 1).** The default view is the master shot. Each camera looks at most

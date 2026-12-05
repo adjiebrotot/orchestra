@@ -2135,12 +2135,14 @@ copy these numbers of the design:
 **The room of the venue.** A venue with walls, such as the concert hall (4.5), gives the free space
 in which a film camera stands (`ShotRoom`, `CameraView.room`, `shots/room.ts`). In the hall, it is
 the room inside the fronts of the boxes and of the balconies, in front of the wall behind the stage
-and of the wall at the audience end, and under the ceiling, with a margin of
-`HALL_CAMERA_MARGIN` from each wall (`hallCameraRoom()`). Its floor is the floor of the hall, with
-no margin, because the fit needs the target of a shot inside the room, and the default view, the
-opening, and the high shots look at the stage top or a little under it. The town and the island
-have no walls, so their cameras do not change. The plan does not know the room, because one plan
-serves each venue.
+and of the wall at the audience end, and under the lowest point of the chandeliers
+(`chandelierBottom()`), with a margin of `HALL_CAMERA_MARGIN` from each wall (`hallCameraRoom()`).
+The chandeliers hang in a row over the audience axis, where the opening cranes, so the top of the
+room stands under them in the whole hall. Its floor is the floor of the hall, with no margin,
+because the fit needs the target of a shot inside the room, and the default view, the opening, and
+the high shots look at the stage top or a little under it. The town and the island have no walls,
+so their cameras do not change. The plan does not know the room, because one plan serves each
+venue.
 `cameraAt()` keeps each camera inside it (`fitKeyToRoom()`). A camera outside the room swings around
 its target toward the audience axis, at the same distance and at the same elevation, up to the first
 azimuth that stands inside. Thus the size of the frame and the height of the camera hold, and the
