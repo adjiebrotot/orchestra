@@ -166,7 +166,8 @@ function depthScale(depth: number, distance: number): number {
  *
  * A point near the camera looks larger, and a camera above the subject sees a far point higher in
  * the frame. After a first pass with no perspective, each pass scales the offsets of the points
- * by their depth at the closest distance of the last pass.
+ * by their depth at the closest distance of the last pass. The tops and the low points of a
+ * subject with no eyes need no passes: their rule is linear in the frame height.
  *
  * @param subject The subject.
  * @param size The shot size.
@@ -196,21 +197,34 @@ export function frameHalfHeight(
     Math.cos(elevation),
     Math.sin(elevation),
   ];
-  // The offsets of the outline, then of the anchor, the tops of the heads, and the low points. The
-  // anchor is the eyes on the upper third line, or the target in the middle of the frame.
-  const anchorAt = outline.length;
-  const topsEnd = anchorAt + 1 + tops.length;
+  // The offsets of the outline, then of the eyes, the tops of the heads, and the low points.
+  const eyeAt = outline.length;
+  const topsEnd = eyeAt + 1 + tops.length;
   const lowsEnd = topsEnd + lows.length;
   if (offsets.length < 3 * lowsEnd) {
     offsets = new Float64Array(6 * lowsEnd);
   }
   writeOffsets(outline, target, turn, 0);
-  writeOffsets([eyes ?? target], target, turn, anchorAt);
-  writeOffsets(tops, target, turn, anchorAt + 1);
+  if (eyes) {
+    writeOffsets([eyes], target, turn, eyeAt);
+  }
+  writeOffsets(tops, target, turn, eyeAt + 1);
   writeOffsets(lows, target, turn, topsEnd);
-  const anchorLine = eyes ? line : 0;
   const up = (i: number): number => offsets[3 * i + 1] ?? 0;
   const depth = (i: number): number => offsets[3 * i + 2] ?? 0;
+  // A subject with no eyes has its target in the middle of the frame. Then the rule of each top
+  // and low point is linear: a point `u` above or below the target and `d` deeper than it stays
+  // inside the margin `m` when `half × zoom ≥ u / (1 - m) - d × tanV`. The passes below come short
+  // for a point far in front of the target, so the fit solves this rule at once.
+  let centered = 0;
+  if (!eyes) {
+    for (let i = eyeAt + 1; i < topsEnd; i++) {
+      centered = Math.max(centered, (up(i) / (1 - margins.top) - depth(i) * tanV) / zoom);
+    }
+    for (let i = topsEnd; i < lowsEnd; i++) {
+      centered = Math.max(centered, (-up(i) / (1 - margins.bottom) - depth(i) * tanV) / zoom);
+    }
+  }
   const x0 = third * line;
   const room = 1 - margins.side;
   let half = 0;
@@ -218,7 +232,7 @@ export function frameHalfHeight(
   for (let pass = 0; pass < FIT_PASSES; pass++) {
     const near = distance * zoom;
     let [low, high] = [Infinity, -Infinity];
-    for (let i = 0; i < anchorAt; i++) {
+    for (let i = 0; i < eyeAt; i++) {
       const right = offsets[3 * i] ?? 0;
       const close = depthScale(depth(i), near);
       low = Math.min(low, (right - reach) * close);
@@ -230,15 +244,17 @@ export function frameHalfHeight(
       width = Math.max(width, high / ((room - x0) * zoom), -low / ((room + x0) * zoom));
     }
 
-    let tall = 0;
-    const anchorUp = up(anchorAt) * depthScale(depth(anchorAt), near);
-    for (let i = anchorAt + 1; i < topsEnd; i++) {
-      const above = up(i) * depthScale(depth(i), near) - anchorUp;
-      tall = Math.max(tall, above / ((1 - anchorLine - margins.top) * zoom));
-    }
-    for (let i = topsEnd; i < lowsEnd; i++) {
-      const below = anchorUp - up(i) * depthScale(depth(i), near);
-      tall = Math.max(tall, below / ((1 + anchorLine - margins.bottom) * zoom));
+    let tall = centered;
+    if (eyes) {
+      const eyeUp = up(eyeAt) * depthScale(depth(eyeAt), near);
+      for (let i = eyeAt + 1; i < topsEnd; i++) {
+        const above = up(i) * depthScale(depth(i), near) - eyeUp;
+        tall = Math.max(tall, above / ((1 - line - margins.top) * zoom));
+      }
+      for (let i = topsEnd; i < lowsEnd; i++) {
+        const below = eyeUp - up(i) * depthScale(depth(i), near);
+        tall = Math.max(tall, below / ((1 + line - margins.bottom) * zoom));
+      }
     }
     // At the closest zoom, the camera stands `half × zoom / tanV` from the target.
     half = Math.max(tall, width / CINEMA_ASPECT, (size.distance * tanV) / zoom);
