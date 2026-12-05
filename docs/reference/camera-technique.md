@@ -150,7 +150,8 @@ The app follows these facts:
   balconies and under its chandeliers (`hallCameraRoom()`, design 5.6). The opening crane starts
   at the largest share of its rise that stands inside, and a move that would rise above the top
   of the room comes nearer as a whole (`topFactor()`). Thus the room does not bend a move or turn
-  it back (derived from section 4).
+  it back (derived from section 4). The master shot, the default view of Free mode, also stands
+  inside the room (design 4.5).
 - **The change of the camera mode (section 4).** The toggle between Free mode and Cinematic mode
   is a crane move that starts and ends at rest (`MODE_BLEND`, design 2.5), not a cut.
 - **The line (section 1).** The default view is the master shot. Each camera looks at most

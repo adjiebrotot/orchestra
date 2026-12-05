@@ -783,6 +783,7 @@ export class StageScene {
     const poseCull = createPoseCull(players, culled);
     // The camera gets the pointer events only in `show()`. A drag during the build thus moves
     // only the shown camera, and the new stage starts at its default view.
+    const cameraRoom = cameraRoomOf(venue, layout.stageSide);
     const camera = new StageCamera(
       null,
       layout.stageSide,
@@ -790,6 +791,7 @@ export class StageScene {
       playersTop(layout, models),
       look.view,
       look.far,
+      cameraRoom,
     );
     pending.camera = camera;
     camera.resize(this.#width, this.#height);
@@ -848,7 +850,7 @@ export class StageScene {
         look,
         stageSide: layout.stageSide,
         lamps: lampsOf(venue, layout.stageSide),
-        cameraRoom: cameraRoomOf(venue, layout.stageSide),
+        cameraRoom,
         spots: focusSpots(layout, models),
         scene,
         camera,

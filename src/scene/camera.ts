@@ -13,6 +13,8 @@ import {
   viewOffset,
 } from '../shots/frame.ts';
 import type { FrameClear, FrameCover, ScreenBox, ViewFrame } from '../shots/frame.ts';
+import { fitViewToRoom } from '../shots/room.ts';
+import type { RoomView, ShotRoom } from '../shots/room.ts';
 import type { CameraPose } from '../shots/types.ts';
 import {
   CINEMA_ASPECT,
@@ -191,6 +193,11 @@ export class StageCamera {
    * out on the sea keeps them in front of the far plane, so that they keep their depth.
    */
   readonly #leastFar: number;
+  /**
+   * The free space of the venue, or `null` for a venue with no walls (design 4.5, 5.6). The
+   * default view stands inside it.
+   */
+  readonly #room: ShotRoom | null;
   #width = 1;
   #height = 1;
   /** True after the user or a shot moves the view. Then a resize keeps the view. */
@@ -244,6 +251,8 @@ export class StageCamera {
    *   default is no change.
    * @param leastFar The smallest far plane of the venue, in meters (design 4.5, camera). The
    *   default is 0: the far plane follows the distance to the target alone.
+   * @param room The free space of the venue (design 4.5, 5.6). The default is `null`: a venue
+   *   with no walls.
    */
   constructor(
     canvas: HTMLElement | null,
@@ -252,10 +261,12 @@ export class StageCamera {
     stageTop = 0,
     venueView: VenueView = PLAIN_VIEW,
     leastFar = 0,
+    room: ShotRoom | null = null,
   ) {
     this.#stageSide = stageSide;
     this.#venueView = venueView;
     this.#leastFar = leastFar;
+    this.#room = room;
     this.#stageTop = stageTop;
     this.#reducedMotion = reducedMotion;
     this.camera = new PerspectiveCamera(FIELD_OF_VIEW, 1, NEAR, farPlane(1, stageSide));
@@ -359,9 +370,18 @@ export class StageCamera {
   #stageBox(): ScreenBox | null {
     const camera = this.camera;
     const target = this.#controls.target;
-    // The default distance follows the aspect of the image: the letterbox in Cinematic mode.
+    // The default distance follows the aspect of the image: the letterbox in Cinematic mode. In a
+    // venue with walls, the camera at that distance comes inside the room, as the default view.
     const { distance } = defaultView(this.#stageSide, camera.aspect, 1);
     scratchEye.subVectors(camera.position, target).setLength(distance).add(target);
+    if (this.#room) {
+      const fitted = fitViewToRoom(this.#room, {
+        target: target.toArray(),
+        position: scratchEye.toArray(),
+        distance,
+      });
+      scratchEye.set(...fitted.position);
+    }
     scratchView.compose(scratchEye, camera.quaternion, UNIT_SCALE).invert();
     const tanV = Math.tan(((camera.fov / 2) * Math.PI) / 180);
     const tanH = tanV * camera.aspect;
@@ -417,7 +437,7 @@ export class StageCamera {
 
   /** Returns to the default view with the field of view of 4.5 ("Reset view", design 2.5). */
   reset(): void {
-    const view = defaultView(this.#stageSide, this.#width, this.#height, this.#venueView);
+    const view = this.#restView();
     this.camera.position.set(...view.position);
     this.camera.fov = FIELD_OF_VIEW;
     this.#controls.target.set(...view.target);
@@ -558,8 +578,20 @@ export class StageCamera {
    * @returns The camera.
    */
   #defaultOrbit(): OrbitView {
-    const view = defaultView(this.#stageSide, this.#width, this.#height, this.#venueView);
+    const view = this.#restView();
     return { position: view.position, target: view.target, fov: FIELD_OF_VIEW };
+  }
+
+  /**
+   * Gives the default view of the stage at the current size of the canvas (design 4.5, camera).
+   * In a venue with walls, a camera behind a wall or above the ceiling, as the default view of a
+   * tall window in the hall, comes along its line of sight into the room ({@link fitViewToRoom}).
+   *
+   * @returns The camera and its target.
+   */
+  #restView(): RoomView {
+    const view = defaultView(this.#stageSide, this.#width, this.#height, this.#venueView);
+    return this.#room ? fitViewToRoom(this.#room, view) : view;
   }
 
   /**

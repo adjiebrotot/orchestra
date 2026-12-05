@@ -2142,7 +2142,7 @@ room stands under them in the whole hall. Its floor is the floor of the hall, wi
 because the fit needs the target of a shot inside the room, and the default view, the opening, and
 the high shots look at the stage top or a little under it. The town and the island have no walls,
 so their cameras do not change. The plan does not know the room, because one plan serves each
-venue.
+venue. The default view of Free mode stands in the same room (4.5, camera).
 `cameraAt()` keeps each camera inside it (`fitKeyToRoom()`). A camera outside the room swings around
 its target toward the audience axis, at the same distance and at the same elevation, up to the first
 azimuth that stands inside. Thus the size of the frame and the height of the camera hold, and the

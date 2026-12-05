@@ -1613,8 +1613,9 @@ hall wins over the round hall that `scene.png` shows (design 1).
   wall at -z, and the audience side is at +z, toward the default camera. The wall behind the stage
   is about 1.7 m behind the back edge of the stage outline of the layout, so that the stage is as
   deep as the orchestra and the choir need (`HALL.length`, `HALL.centerZ`). The wall at the audience
-  end is behind the default camera, so that the default view and the shots in front of the stage
-  stay in the room.
+  end is behind the default camera of a wide window, so that the default view and the shots in
+  front of the stage stay in the room. The default view of a tall window comes into the room
+  (camera).
 - **Walls.** Each wall is one quad that turns into the room. The shader (`scene/hall-shader.ts`)
   draws the wooden wainscot with raised panels, the cream pilasters with a gilded base and capital,
   a field of deep red brown wood with a raised panel and a gilded bead in each bay, a red curtain
@@ -2672,6 +2673,16 @@ limits. `shots/frame.ts` holds the frame.
   planner, and the beam fade. A portrait viewport gets a lower and more frontal view
   (`PORTRAIT_RULE`). Each player stays whole in each wide shot (`wideView()`), and the frame
   centers on the free area of 2.8 (`viewFrame()`).
+- In the hall, the default view stands inside the room of the film cameras (`ShotRoom`,
+  `StageCamera`, 5.6). The default view of a tall window stands farther than the hall is long,
+  so it moves along its line of sight toward the target, up to the first wall of that room
+  (`fitViewToRoom()`). The default view of a wide window stands inside, so it does not move. The
+  field of view does not change, so the stage of a tall window in the hall fills more of the
+  frame. A narrow phone shows the middle of a large stage, and its outer players touch the edges
+  of the frame or go out of it. The box of the first screen comes from the same camera, so the
+  stage stays clear of the play button.
+- Reason: a camera outside the hall saw the stage through the wall at the audience end and
+  through the ceiling.
 - In Cinematic mode, `setViewOffset()` puts the image of the camera into the letterbox of 2.5,
   with the aspect `CINEMA_ASPECT`. The canvas keeps the size of the window.
 
