@@ -2510,7 +2510,9 @@ stay intact.
     plant, ferns, and round boulders stand in the bottom corners of the view. They are low and
     stay in each view, and a camera in front of them looks over them. A clump and a banana plant
     grow at each side of the deck. Three wide low clumps stand in front of each front corner of
-    the stage (`addPlantings()`). A palm at each side of the stage leans in, so its crown hangs into
+    the stage (`addPlantings()`). Three surfboards stand in the sand 2.2 m out from the right
+    side of the stage. Reason: nearer to the stage, they filled much of the frame of a low side
+    shot. A palm at each side of the stage leans in, so its crown hangs into
     a top corner of the view. No palm stands beside the boardwalk near the default camera. Reason:
     two palms there showed see-through over the stage behind the conductor.
   - **See-through objects.** A palm, a banana plant, a hut, a surfboard, the parasol, or the

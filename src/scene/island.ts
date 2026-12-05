@@ -755,7 +755,7 @@ function addBeachProps(list: IslandFaces, plan: IslandPlan, palms: readonly Palm
   addCanoe(list, [cx, floor(cx, cz) - 0.04, cz], -2.6);
   // Three surfboards in the sand at the right of the stage.
   for (let k = 0; k < 3; k++) {
-    const x = half + 1.4 + k * 0.62;
+    const x = half + 2.2 + k * 0.62;
     const z = half - 1.6 + k * 0.25;
     list.anchor = [x, z, 0.8];
     addSurfboard(list, [x, floor(x, z), z], 0.35 + k * 0.12, 0.12 - k * 0.07, k);
