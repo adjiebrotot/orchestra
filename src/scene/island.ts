@@ -46,7 +46,7 @@ import {
   stageDistance,
 } from './island-land.ts';
 import type { IslandPlan } from './island-land.ts';
-import { IslandFaces, NO_CUT, addBand, addCap } from './island-mesh.ts';
+import { BOULDER, IslandFaces, NO_CUT, addBand, addCap } from './island-mesh.ts';
 import type { Anchor, Caster, IslandBake } from './island-mesh.ts';
 import {
   addBanana,
@@ -724,14 +724,14 @@ function addFramePlants(list: IslandFaces, plan: IslandPlan): void {
     addBanana(list, at(x(2.5), z(0.2)), 1.2, 851 + sign);
     addFern(list, at(x(0.6), z(0.5)), 0.5, 861 + sign);
     addClump(list, at(x(1.7), z(0.9)), 0.6, 841 + sign, 4, tint, 1.5);
-    addRock(list, at(x(1.0), z(1.5)), 0.42, 811 + sign, 0.09);
-    addRock(list, at(x(2.0), z(1.9)), 0.3, 831 + sign, 0.09);
-    addRock(list, at(x(0.55), z(2.2)), 0.3, 821 + sign, 0.09);
+    addRock(list, at(x(1.0), z(1.5)), 0.42, 811 + sign, 0.09, BOULDER.nearSplits);
+    addRock(list, at(x(2.0), z(1.9)), 0.3, 831 + sign, 0.09, BOULDER.nearSplits);
+    addRock(list, at(x(0.55), z(2.2)), 0.3, 821 + sign, 0.09, BOULDER.nearSplits);
     // The plants at the side of the deck. A banana plant takes the cutaway, because it is tall.
     const beside = sign * (half + 1.0);
     addClump(list, at(beside, 2.4), 0.75, 891 + sign, 4, sign < 0 ? pink : red);
     addFern(list, at(beside - sign * 0.1, 3.5), 0.6, 901 + sign);
-    addRock(list, at(beside + sign * 0.5, 3.9), 0.4, 911 + sign, 0.09);
+    addRock(list, at(beside + sign * 0.5, 3.9), 0.4, 911 + sign, 0.09, BOULDER.nearSplits);
     list.anchor = [beside + sign * 0.7, 0.9, 0.8];
     addBanana(list, at(beside + sign * 0.7, 0.9), 1.7, 921 + sign);
     list.anchor = NO_CUT;

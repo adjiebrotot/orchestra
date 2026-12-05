@@ -678,6 +678,11 @@ export const OCTAHEDRON_FACES: readonly (readonly [number, number, number])[] = 
 export const BOULDER = {
   /** The splits of each face: 2 gives 128 faces. */
   splits: 2,
+  /**
+   * The splits of each face of a boulder that frames the default view near the camera: 3 gives 512
+   * faces, so that its outline is round.
+   */
+  nearSplits: 3,
   /** The number of broad lumps on the ball. */
   lumps: 4,
   /** The share of the radius that the small noise of each corner moves it. */

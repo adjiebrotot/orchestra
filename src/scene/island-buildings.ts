@@ -4,6 +4,7 @@ import { mulberry32 } from '../pose/random.ts';
 import { mix } from './christmas-town-mesh.ts';
 import {
   ISLAND_CASTS,
+  BOULDER,
   ISLAND_SURFACES,
   addBall,
   addBand,
@@ -1128,6 +1129,7 @@ export function addLighthouse(list: IslandFaces, at: Vec3): void {
  * @param seed The seed.
  * @param bumps The share of the radius that the lumps move a corner. A smaller share gives a
  *   rounder boulder.
+ * @param splits The splits of each face of the boulder (`BOULDER` of `scene/island-mesh.ts`).
  */
 export function addRock(
   list: IslandFaces,
@@ -1135,6 +1137,7 @@ export function addRock(
   size: number,
   seed: number,
   bumps = 0.22,
+  splits: number = BOULDER.splits,
 ): void {
   const random = mulberry32(seed);
   const tone = mix(BUILDING_COLORS.rock, BUILDING_COLORS.rockDark, random() * 0.7);
@@ -1148,6 +1151,7 @@ export function addRock(
       random,
       bumps,
       at[1],
+      splits,
     ),
   );
 }

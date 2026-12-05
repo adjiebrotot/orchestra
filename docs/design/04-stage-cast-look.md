@@ -2473,7 +2473,9 @@ stay intact.
     `BUILDING_COLORS`), with broad lumps and a small noise (`addBoulder()`, `BOULDER` of
     `scene/island-mesh.ts`). Each corner takes the light of the mean normal of its faces, so the
     rock shades smoothly, as a stone that the sea made round. Its foot is darker near the sand.
-    Reason: a dark ball of 32 flat faces looked as a cut gem beside the round animals.
+    Reason: a dark ball of 32 flat faces looked as a cut gem beside the round animals. A rock
+    has 128 faces. The boulders that frame the default view near the camera have 512 faces
+    (`BOULDER.nearSplits`), so that their outline is round.
   - **Openings.** A door or a window of the lighthouse and of its house has a frame that stands
     out of the wall, and a pane between the wall and the front of the frame (`addOpening()`,
     `opening` of `ISLAND_BUILDINGS`). Reason: at the distance of the lighthouse, one step of the
