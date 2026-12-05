@@ -151,7 +151,7 @@ The app follows these facts:
   at the largest share of its rise that stands inside, and a move that would rise above the top
   of the room comes nearer as a whole (`topFactor()`). Thus the room does not bend a move or turn
   it back (derived from section 4). The master shot, the default view of Free mode, also stands
-  inside the room (design 4.5).
+  inside the room (design 4.5), and so does each drag and zoom of Free mode (design 2.5).
 - **The change of the camera mode (section 4).** The toggle between Free mode and Cinematic mode
   is a crane move with no cut that starts and ends at rest (`MODE_BLEND`, design 2.5). In the
   hall, the crane stays inside the room, as a real crane does (`leanOf()`, derived from section 5).

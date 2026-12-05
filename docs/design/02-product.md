@@ -183,6 +183,19 @@ page starts in Free mode (`app/camera-mode.ts`).
 - **Free** is the orbit camera. After a drag, a pinch, or a wheel in Cinematic mode, it starts
   from the current camera, so the view does not jump. It cannot go below the stage, and a zoom
   stops outside the box of the stage and the players.
+- **The room of the free camera** (`#keepInRoom()` of `scene/camera.ts`). In a venue with walls,
+  the free camera stays inside the room of the films (5.6), as a game camera at a wall. After
+  each move of the orbit controls, the camera comes along its line of sight toward the point
+  that it looks at, up to the first wall (`roomReach()`). When the wall is no longer in the way,
+  the camera goes back out to the distance that the user chose. The room is convex and holds
+  that point, so the reach changes continuously with the direction: a drag moves the camera
+  with no jump. A zoom in starts from the camera on the screen. A zoom out stops at the wall,
+  and it does nothing while a wall holds the camera nearer than the distance of the user. The
+  limits of the drag, the default view, and "Reset view" do not change. After a close shot, the
+  orbit target moves back to the stage center (`FREE_TARGET_GLIDE`), and this move stays inside
+  the room in the same way. Reason: a drag of about 22° to the side, a drag up past about 34°,
+  or a zoom out past 1.2 times the default distance took the camera behind a wall or above the
+  chandeliers.
 - "Watch as a film" on the first screen (2.8) and `film=1` in the hash (2.2) change to Cinematic
   mode at the next play. A change of the mode by the user before the play cancels it.
 - **Cinematic** takes each frame from `cameraAt()`: the shots of 5.6, with short cutaways to

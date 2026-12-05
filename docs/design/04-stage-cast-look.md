@@ -2682,7 +2682,8 @@ limits. `shots/frame.ts` holds the frame.
   field of view does not change, so the stage of a tall window in the hall fills more of the
   frame. A narrow phone shows the middle of a large stage, and its outer players touch the edges
   of the frame or go out of it. The box of the first screen comes from the same camera, so the
-  stage stays clear of the play button.
+  stage stays clear of the play button. A drag or a zoom of Free mode keeps the camera inside
+  the same room (2.5).
 - Reason: a camera outside the hall saw the stage through the wall at the audience end and
   through the ceiling.
 - In Cinematic mode, `setViewOffset()` puts the image of the camera into the letterbox of 2.5,

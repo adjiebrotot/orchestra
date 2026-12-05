@@ -13,7 +13,7 @@ import {
   viewOffset,
 } from '../shots/frame.ts';
 import type { FrameClear, FrameCover, ScreenBox, ViewFrame } from '../shots/frame.ts';
-import { fitViewToRoom } from '../shots/room.ts';
+import { fitViewToRoom, roomExcess, roomReach } from '../shots/room.ts';
 import type { RoomView, ShotRoom } from '../shots/room.ts';
 import type { CameraPose } from '../shots/types.ts';
 import {
@@ -100,6 +100,16 @@ const scratchView = new Matrix4();
 
 /** The scale of the view matrix of `#stageBox()`. */
 const UNIT_SCALE = new Vector3(1, 1, 1);
+
+/** The target and the line of sight of `#keepInRoom()`, which it writes before it reads them. */
+const scratchOrigin: [number, number, number] = [0, 0, 0];
+const scratchSight: [number, number, number] = [0, 0, 0];
+
+/**
+ * The least change of the distance of the free camera that counts as a zoom of the orbit
+ * controls, in meters. A turn of the controls keeps the distance to about 1e-14 m.
+ */
+const ZOOM_EPSILON = 1e-6;
 
 /**
  * Gives the box of a frame of the aspect of the canvas.
@@ -236,6 +246,15 @@ export class StageCamera {
   #freeView: OrbitView | null = null;
   /** True after a drag, a pinch, or a wheel on the controls, until the next frame. */
   #input = false;
+  /**
+   * The distance from the target that the user chose in Free mode, before the room of the venue
+   * (design 2.5), or `null` when the camera of the last frame did not come from the orbit
+   * controls. A drag that brings a wall between the target and this distance moves the camera
+   * nearer, and a drag back moves it out to this distance again.
+   */
+  #wanted: number | null = null;
+  /** The distance from the target at which the room put the camera in the last frame of Free mode. */
+  #shown = 0;
 
   /**
    * Creates the camera and its orbit controls.
@@ -445,6 +464,7 @@ export class StageCamera {
     this.#moved = false;
     this.#following = false;
     this.#glide = null;
+    this.#wanted = null;
     this.#fit = 0;
     this.#fitGlide = null;
     this.#blend = null;
@@ -511,6 +531,7 @@ export class StageCamera {
     this.#moved = true;
     this.#following = true;
     this.#glide = null;
+    this.#wanted = null;
     // A cut changes the fit at once, and a blend joins two close shots.
     const fit = pose.close ? 1 : 0;
     this.#fit = mix(this.#fit, fit, share);
@@ -537,6 +558,7 @@ export class StageCamera {
     this.#moved = true;
     this.#following = false;
     this.#glide = null;
+    this.#wanted = null;
     this.#fit = mix(this.#fit, 0, share);
     this.#fitGlide = null;
     this.#applyFrame();
@@ -600,7 +622,8 @@ export class StageCamera {
    * in 0.4 s, at once with reduced motion. The camera turns to the new target, and moves out
    * from the stage center to at least 0.6 of the default distance and out of the box of the
    * stage and the players, so a drag turns the view around the stage (design 2.5). After the
-   * move, a zoom stops at the near limit of {@link orbitMinDistance}.
+   * move, a zoom stops at the near limit of {@link orbitMinDistance}. In a venue with walls, the
+   * camera of each frame then stays inside the room (`#keepInRoom()`).
    *
    * In the blend of a change into Free mode, the blend moves the camera in place of the
    * controls. A drag, a pinch, or a wheel stops the blend, and the controls continue from the
@@ -645,6 +668,7 @@ export class StageCamera {
         };
       }
     }
+    const gliding = this.#glide !== null;
     if (this.#glide) {
       const center = defaultView(this.#stageSide, 1, 1, this.#venueView).target;
       const t = this.#reducedMotion
@@ -673,7 +697,60 @@ export class StageCamera {
       ? MIN_DISTANCE
       : this.#nearLimit(target, this.camera.position);
     this.#controls.update();
+    this.#keepInRoom(gliding);
     this.#updateFar();
+  }
+
+  /**
+   * Keeps the camera of Free mode inside the room of the venue (design 2.5), as a game camera
+   * at a wall. The camera comes along its line of sight toward the target, up to the first wall
+   * ({@link roomReach}). When the wall is no longer in the way, it goes back out to the distance
+   * that the user chose. The room is convex and holds the target, so the reach changes
+   * continuously with the direction, and a drag moves the camera with no jump. A zoom in starts
+   * from the camera on the screen, so it moves the camera at once. A zoom out stops at the wall,
+   * and does nothing while the room holds the camera nearer than the distance that the user
+   * chose. A venue with no walls keeps the camera of the controls.
+   *
+   * The orbit controls also move the camera in their event handlers, so the distance of the
+   * camera on the screen changes only by a zoom or by a limit of the controls.
+   *
+   * @param glide True when the move of the orbit target set the camera in this frame. Its
+   *   distance is then the distance that the user chose.
+   */
+  #keepInRoom(glide: boolean): void {
+    const room = this.#room;
+    const target = this.#controls.target;
+    target.toArray(scratchOrigin);
+    if (!room || roomExcess(room, scratchOrigin) > 0) {
+      return;
+    }
+
+    const position = this.camera.position;
+    const distance = position.distanceTo(target);
+    scratchSight[0] = (position.x - target.x) / distance;
+    scratchSight[1] = (position.y - target.y) / distance;
+    scratchSight[2] = (position.z - target.z) / distance;
+    const reach = roomReach(room, scratchOrigin, scratchSight);
+    const shown = this.#shown;
+    let wanted = this.#wanted;
+    if (glide || wanted === null) {
+      wanted = distance;
+    } else if (distance < shown - ZOOM_EPSILON) {
+      wanted = distance;
+    } else if (distance > shown + ZOOM_EPSILON && shown >= wanted - ZOOM_EPSILON) {
+      wanted = Math.max(shown, Math.min(distance, reach));
+    }
+
+    const next = Math.min(wanted, reach);
+    if (next !== distance) {
+      position.set(
+        target.x + scratchSight[0] * next,
+        target.y + scratchSight[1] * next,
+        target.z + scratchSight[2] * next,
+      );
+    }
+    this.#wanted = wanted;
+    this.#shown = next;
   }
 
   /**
