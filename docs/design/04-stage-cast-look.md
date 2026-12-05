@@ -2437,7 +2437,9 @@ stay intact.
     of a few triangles with a `uv`. The shader cuts the leaflets, the outline, and the tears of a
     leaf from its strip (`frondCover()`, `bladeCover()`, `bananaCover()`, `broadCover()`). The
     shadow map uses the same rules. A broad leaf has a light midrib, thin side veins, and a darker
-    edge. The alpha of a leaf holds its cover, and the multisample target turns the
+    edge. The leaves have a deep tropical green (`PLANT_COLORS`). The green value of each light
+    leaf color is about 20% less than in the first colors, and the red and blue values stay.
+    Reason: the brighter green looked lime beside the target image. The alpha of a leaf holds its cover, and the multisample target turns the
     alpha into coverage, so a cut edge is smooth. The back of a leaf lets the light through.
   - **Flowers.** A hibiscus flower has five wide petals that cup up and out from a dark red
     throat, and a stamen with yellow tips (`addHibiscusFlower()`). A small flower of a bush has
