@@ -162,6 +162,8 @@ interface ConductorSubjects {
   readonly sights: SightPoints;
   /** The middle of the body of the bear, 0.8 m above the podium top. */
   readonly body: Vec3;
+  /** The foot of the podium under the bear, on the stage top. */
+  readonly base: Vec3;
   /** The corners of the outline of the bear and its two hands in the stage plane. */
   readonly outline: readonly Vec3[];
   /** The height of the top of the head of the bear with no ears, in meters. */
@@ -259,7 +261,8 @@ export interface Subject {
   readonly tops: readonly Vec3[];
   /**
    * The low points that the frame holds above its bottom edge: the hands and the instruments of
-   * the subject players and the target, or the middle of the body of the conductor.
+   * the subject players and the target, with the feet of a solo player, or the middle of the body
+   * of the conductor and the foot of its podium.
    */
   readonly lows: readonly Vec3[];
 }
@@ -709,6 +712,7 @@ export function prepareSubjects(
         place.position[1] + SUBJECT_SIZES.conductorBodyHeight,
         place.position[2],
       ],
+      base: [place.position[0], layout.podium[1], place.position[2]],
       ...outlineOf(bear, place, sights.parts),
     };
   }
@@ -868,7 +872,8 @@ function extentOf(
 
 /**
  * Gives the subject of a solo shot (design 5.6): the principal player of a seat, with the target
- * 0.9 m above the stage. The frame holds the outline of the player, its head, and its hands.
+ * 0.9 m above the stage. The frame holds the outline of the player, its head, its hands, and its
+ * feet.
  *
  * @param subjects The subjects.
  * @param seatIndex The seat.
@@ -882,6 +887,7 @@ export function soloSubject(subjects: StageSubjects, seatIndex: number): Subject
   const [x, y, z] = principal.position;
   const target: Vec3 = [x, y + SUBJECT_SIZES.soloHeight, z];
   const piano = subjects.seats[seatIndex]?.group === 'piano';
+  const extent = extentOf([principal], target);
   return {
     target,
     front: piano ? principal.front + KEYBOARD_VIEW.turn : principal.front,
@@ -898,7 +904,8 @@ export function soloSubject(subjects: StageSubjects, seatIndex: number): Subject
     focus: principal.sights.head,
     faces: [],
     floor: [],
-    ...extentOf([principal], target),
+    ...extent,
+    lows: [...extent.lows, principal.position],
   };
 }
 
@@ -992,8 +999,8 @@ export function sectionSubject(
 
 /**
  * Gives the subject of the close view of the conductor from behind (design 5.6, view 05 of
- * `scene.png`): the shoulders of the bear. The frame holds the bear and its hands from the middle
- * of its body to the top of its head. The camera stands on the
+ * `scene.png`): the shoulders of the bear. The frame holds the bear and its hands from the foot
+ * of the podium to the top of its head. The camera stands on the
  * audience side, so the front of the subject points to +z. The baton and the hands are in front
  * of the bear, so the camera needs a clear line to the head only.
  *
@@ -1021,7 +1028,7 @@ export function conductorCloseSubject(conductor: ConductorSubjects): Subject {
     outline: conductor.outline,
     reach: 0,
     tops: [[head[0], conductor.top, head[2]]],
-    lows: [conductor.body],
+    lows: [conductor.body, conductor.base],
   };
 }
 

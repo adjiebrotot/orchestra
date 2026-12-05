@@ -2043,7 +2043,9 @@ times its width. Thus a close shot fits the width of its subject with the shot s
   and a higher camera looked down on the side over the heads of the front rows.
 - At the push-in of the end of the move, the frame then grows until it holds the top of each
   head and the hands and the instruments, with the eyes on the upper third line
-  (`FRAME_MARGINS`). The head has no ears (`HEAD_BONES`): a closer shot needs less headroom, and
+  (`FRAME_MARGINS`). A solo also holds the feet of its player, and the close view of the
+  conductor the foot of the podium under the bear, so the full body and the podium show by rule.
+  The foot of the podium puts the close conductor camera about 6.4 m from the target. The head has no ears (`HEAD_BONES`): a closer shot needs less headroom, and
   a close shot can cut the top of the head (`camera-technique.md`). With the ears, a waist shot
   of a rabbit or a fox showed about seven players. The fit reads each point with the perspective of the camera: a near head
   looks larger, and a high camera sees a back row higher in the frame. A last test reads the
