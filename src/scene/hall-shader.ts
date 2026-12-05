@@ -676,10 +676,19 @@ void main() {
     } else if (below < cornice) {
       albedo = uPlaster * 0.8;
     } else if (below < cornice + frieze) {
-      float dent = step(0.5, fract(p.x / (0.024 * uUnit)));
+      // The frieze: a row of ivory dentils with a dark gap between two dentils over a fascia of
+      // wood with a gilded bead, and a gilded fillet at its top and at its foot. Stripes of the
+      // full height of the frieze read as a cheap pattern.
       float fromTop = below - cornice;
-      float band = smoothstep(0.0, 0.006 * uUnit, fromTop) * smoothstep(frieze, frieze - 0.006 * uUnit, fromTop);
-      albedo = gild(uShell * 0.7, uGold * (0.45 + 0.4 * dent), band, metal);
+      float t = fromTop / frieze;
+      if (t < 0.45) {
+        float tooth = aa((abs(fract(p.x / (0.02 * uUnit)) - 0.5) - 0.33) * 0.02 * uUnit);
+        albedo = mix(uWood * 0.35, uPlaster * (0.72 + 0.3 * (1.0 - t / 0.45)), tooth);
+      } else {
+        albedo = uShell * 0.75;
+        albedo = gild(albedo, uGold * 0.8, aa(abs(t - 0.66) * frieze - 0.003 * uUnit), metal);
+      }
+      albedo = gild(albedo, uGold * 0.85, aa(min(fromTop, frieze - fromTop) - 0.003 * uUnit), metal);
     } else {
       float panel = min(min(a - dado - 0.025 * uUnit, below - cornice - frieze - 0.03 * uUnit), e - 0.06 * uUnit);
       if (panel > 0.0) {
