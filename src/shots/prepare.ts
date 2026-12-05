@@ -1462,10 +1462,11 @@ function offsetSign(planner: Planner, subject: Subject, seeded: number): number 
  * the same azimuths 8° to 40° higher, up to the top of the band. At each elevation, a full search
  * then tries each place of the grid with the arc of the move, and then with the arc to the other
  * side when the move of the previous shot does not fix its direction. The camera stays within 75°
- * of the front of the subject. A camera over the line of the stage or across the look of the
- * subject does not count (the 180° rule). These cameras do not count either: a camera that makes a
- * jump cut, a camera with a head or another large object in the foreground, and a camera nearer
- * than `ANIMAL_FLOOR` to an animal in its frame. In a traced try, each tested camera goes into the
+ * of the front of the subject, and within {@link Subject}.faceTurn of the face of its players. A
+ * camera over the line of the stage or across the look of the subject does not count (the 180°
+ * rule). These cameras do not count either: a camera that makes a jump cut, a camera with a head,
+ * another large object, or a large body in front of the subject, and a camera nearer than
+ * `ANIMAL_FLOOR` to an animal in its frame. In a traced try, each tested camera goes into the
  * trace with its refusal.
  *
  * @param planner The planner.
@@ -1564,15 +1565,19 @@ function searchClose(
     search?.cameras.push({ azimuth, elevation, arc, refusal, kept: old, share });
     return null;
   };
+  // Tells if a camera stands too far from the front of the subject, or from the face of a solo.
+  const offFront = (azimuth: number): boolean =>
+    Math.abs(angleDifference(azimuth, subject.front)) > move.maxFromFront ||
+    Math.abs(angleDifference(azimuth, subject.facing)) > subject.faceTurn;
   const tryCamera = (azimuth: number, elevation: number, otherArc: boolean): Framing | null => {
-    if (Math.abs(angleDifference(azimuth, subject.front)) > move.maxFromFront) {
+    if (offFront(azimuth)) {
       if (search) {
         search.outsideFront++;
       }
       return null;
     }
     let arc = otherArc ? -move.arc : move.arc;
-    if (Math.abs(angleDifference(azimuth + arc, subject.front)) > move.maxFromFront) {
+    if (offFront(azimuth + arc)) {
       if (otherArc) {
         if (search) {
           search.outsideFront++;

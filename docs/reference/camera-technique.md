@@ -203,6 +203,11 @@ The app follows these facts:
 - **The faces of a section (sections 3 and 5).** The remote cameras film the players from the
   hall, so a section shot sees the face of each player in front of its target, at most in profile
   (`FACE_TURN`). A camera behind the first desk showed the back of the nearest head.
+- **The face of a solo (sections 3 and 5).** A solo camera turns at most `SOLO_FACE_TURN` (55°)
+  from the front of its player, a front three-quarter view, so both eyes show and the face shows
+  clearly (derived from [8, 12]). A camera farther around hid the far eye, and for a player of
+  the front row it stood behind the bear. A piano solo turns at most a profile
+  (`KEYBOARD_VIEW.faceTurn`, 90°), because its camera stands at the side of the keys.
 - **The dirty frame (section 3).** A near head or a near box of another object that the depth of
   field blurs can stand at one side edge of a close shot (`FOREGROUND.dirtyBlur`). Its inner edge
   stays in the outer fifth of the frame width (`FOREGROUND.dirtyShare`), and the dirty heads of a

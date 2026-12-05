@@ -82,7 +82,7 @@ export interface SearchTrace {
   readonly full: boolean;
   /**
    * The number of cameras that the search skipped with no test, because they are farther from the
-   * front of the subject than its limit.
+   * front of the subject than its limit, or farther from the face of a solo than its limit.
    */
   outsideFront: number;
   /** The tested cameras, in the order of the search. */

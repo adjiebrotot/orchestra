@@ -199,13 +199,22 @@ interface SubjectFace {
 export interface Subject {
   /** The point that the camera looks at. */
   readonly target: Vec3;
-  /** The azimuth of the front of the subject. A camera stays within 75° of it. */
+  /**
+   * The azimuth of the front of the subject. A camera stays within 75° of it, and within
+   * {@link Subject.faceTurn} of {@link Subject.facing}.
+   */
   readonly front: number;
   /**
    * The azimuth to which the subject players face, for the screen direction of their look (design
    * 5.6). It differs from {@link Subject.front} for the piano, whose camera stands at the side.
    */
   readonly facing: number;
+  /**
+   * The largest angle of a close camera from {@link Subject.facing}, in radians (design 5.6): a
+   * front three-quarter view for a solo, a profile for a piano solo, and a half turn (no limit)
+   * for the other subjects.
+   */
+  readonly faceTurn: number;
   /** The middle of the subject players on the stage, for the screen direction of their look. */
   readonly center: Vec3;
   /**
@@ -293,7 +302,21 @@ const KEYBOARD_VIEW = {
   lift: (20 * Math.PI) / 180,
   /** The factor of the seeded offset of a piano shot. */
   spread: 0.25,
+  /**
+   * The camera of a piano solo stays within this angle of the front of the pianist: a profile at
+   * most. The case stands in front of the pianist, so the camera stands at the side of the keys,
+   * but never behind the pianist. A Boulanger piano solo stood 124° to 141° from the front.
+   */
+  faceTurn: (90 * Math.PI) / 180,
 } as const;
+
+/**
+ * The largest angle of the camera of a solo from the front of its player, in radians (design 5.6):
+ * a front three-quarter view. Up to this angle, both eyes of a seated player show. At 59° to 74°,
+ * the far eye hid behind the snout, and the camera of a player of the front row stood behind the
+ * bear.
+ */
+const SOLO_FACE_TURN = (55 * Math.PI) / 180;
 
 /**
  * Gives the azimuth of the front of a place: the direction `(-sin f, 0, -cos f)` of its facing.
@@ -928,6 +951,7 @@ export function soloSubject(subjects: StageSubjects, seatIndex: number): Subject
     target,
     front: piano ? principal.front + KEYBOARD_VIEW.turn : principal.front,
     facing: principal.front,
+    faceTurn: piano ? KEYBOARD_VIEW.faceTurn : SOLO_FACE_TURN,
     center: principal.position,
     eyes: principal.sights.head,
     back: backOf(subjects, z),
@@ -1015,6 +1039,7 @@ export function sectionSubject(
     target: sphere.target,
     front: piano ? meanFront(players) + KEYBOARD_VIEW.turn : meanFront(players),
     facing: meanFront(players),
+    faceTurn: Math.PI,
     center: middleOf(players),
     eyes: headsOf(players),
     back: backOf(subjects, sphere.target[2]),
@@ -1049,6 +1074,7 @@ export function conductorCloseSubject(conductor: ConductorSubjects): Subject {
     target: conductor.target,
     front: 0,
     facing: Math.PI,
+    faceTurn: Math.PI,
     center: head,
     eyes: head,
     back: 0,
@@ -1104,6 +1130,7 @@ export function conductorBackSubject(
     target,
     front: azimuth - Math.PI,
     facing: Math.PI,
+    faceTurn: Math.PI,
     center: head,
     eyes: null,
     back: 0,
@@ -1204,6 +1231,7 @@ export function sideSubject(
     target,
     front: side * sizes.sideFront,
     facing: meanFront(group),
+    faceTurn: Math.PI,
     center: middleOf(group),
     eyes: headsOf(group),
     back: backOf(subjects, target[2]),

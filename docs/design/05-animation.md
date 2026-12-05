@@ -1965,7 +1965,7 @@ shot keep the target of the default view, because they join that view.
 | conductor | behind the bear: close, or over the shoulder at the players | a full figure shot of the bear on its podium from `GROUP_DISTANCE` or more, or a long shot of the players over the whole bear and its podium |
 | side | low, from the front of one side | a group shot of its front half |
 | section | low, from the front of one group | a group shot |
-| solo | from the front of one player: low, or over the front rows | a long shot of the player and its neighbors from `GROUP_DISTANCE` or more |
+| solo | from the face side of one player, at most a front three-quarter view: low, or over the front rows | a long shot of the player and its neighbors from `GROUP_DISTANCE` or more |
 
 - The shots follow the views of `scene.png`. The conductor shows only from behind, as in the
   reference images (1). The view over the shoulder differs from view 02: it shows the whole bear
@@ -2152,9 +2152,16 @@ copy these numbers of the design:
   player (`Subject.faces`). A camera behind the first desk showed the back of the head of the
   nearest player in the middle of the frame. The pianists do not count, because the camera of a
   piano shot stands at the side of the keys.
+- A solo camera stands on the face side of its player: it turns at most `SOLO_FACE_TURN` (a front
+  three-quarter view) from the front of the player (`Subject.faceTurn`), so both eyes show. A
+  camera farther around hid the far eye behind the snout, and for a player of the front row it
+  stood behind the bear. A piano solo turns at most a profile (`KEYBOARD_VIEW.faceTurn`), because
+  its camera stands at the side of the keys. The search skips the other cameras with no test.
 - A solo of the soloist can show the bear and the podium, because the soloist stands beside the
   podium (3.8). The long shot of a solo shows them at the side of the soloist, as a concert film
-  shows the soloist with the conductor. The foreground rules above still hold for them.
+  shows the soloist with the conductor. The foreground rules above still hold for them, so the
+  bear never stands in front of the soloist. Few cameras pass these rules and the face rule, so a
+  concerto has few solos of its soloist, and the other shots fill that time.
 - Each camera keeps 0.6 m from each box, 1.0 m from the podium and the conductor, and 0.6 m above
   the stage top.
 - A camera stays on one side of the beam cone for a full shot, because a crossing darkens the
