@@ -36,6 +36,14 @@ Live site: <https://www.pawchestra.com/>
 - **Small static app.** The app runs in the browser with WebGL and Web Audio. The first download
   is less than 1 MB after gzip.
 
+### Server features
+
+The repository also holds a server in `packages/server/`. It adds "Sign in", the pages "Discover"
+and "Create", a library of pieces for each account, and an AI model that edits a score or writes
+new music. A launch flag hides these features until their launch (design 10.11 in
+[`docs/design/10-accounts-library.md`](docs/design/10-accounts-library.md)). The live site shows
+only the player.
+
 ## Getting started
 
 ### Prerequisites
