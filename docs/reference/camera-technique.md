@@ -184,7 +184,10 @@ The app follows these facts:
   (`SHOT_SIZES`) at the end of its push-in, its closest moment. A solo is a long shot of one
   player with its neighbors. A section shot is a group-shot or a two-shot, and a side view a
   group-shot of the front half of one side. The close conductor shot is a full figure shot of the
-  bear on its podium from behind, with the players around it. The camera of a solo and of each
+  bear on its podium from behind, with the players around it. The view over the shoulder of the
+  conductor is a long shot of the players over the whole bear: the frame holds the bear with the
+  foot of its podium and the place of each player, so no animal is cut by its bottom edge. The
+  camera of a solo and of each
   conductor shot stands at least `GROUP_DISTANCE` (6 m) from the target, with its lens of 24° to
   30°. The frame grows with the distance, and the field of view stays. Thus the shot shows
   the full body of the subject, its chair or its podium, its stand, and its neighbors. No shot is a
@@ -222,6 +225,11 @@ The app follows these facts:
 
 The app does not follow these facts:
 
+- **The over-the-shoulder shot (section 3).** The view over the shoulder of the conductor does not
+  put the bear in the foreground as a shoulder cut by the frame [10, 12]. A frame edge across an
+  animal looks like a close-up of a part of it, so the frame holds the whole bear on its podium
+  and the feet of each player. Thus the camera stands about 9 to 14 m from the target, and the
+  frame is wider than the stage.
 - **Short takes (section 5).** A shot lasts from `SHOT_TIMES.minSec` (4 s) to
   `SHOT_TIMES.maxSec` (14 s). A live broadcast uses more and shorter takes, but the planner makes
   each shot one time from the score, and each shot needs a clear camera.

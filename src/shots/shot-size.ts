@@ -77,9 +77,13 @@ export const SHOT_SIZES = {
   conductor: { share: 0.2, inside: true, distance: GROUP_DISTANCE },
   /**
    * The view over the shoulder of the conductor at the orchestra (view 02 of `scene.png`): a long
-   * shot of the players behind the bear. The frame is about as wide as the stage. The camera
-   * stands at least {@link GROUP_DISTANCE} from the target: the fit of the sphere alone put it
-   * about 5.5 m from the target of a small stage.
+   * shot of the players behind the bear. The sphere alone sets a frame about as wide as the stage.
+   * The frame also holds the bear from the top of its head to the foot of its podium, and the
+   * place of each player (`conductorBackSubject()`). View 02 cuts the bear at the bottom edge, as
+   * the shoulder of a film shot, and the frame of the sphere alone also cut a player of the front
+   * row there. These points stand far in front of the target, so the camera stands about 9 to
+   * 14 m from the target, farther than {@link GROUP_DISTANCE}, and the frame is about 1.2 to 1.8
+   * times as wide as the stage.
    */
   conductorBack: { share: 0.6, inside: false, distance: GROUP_DISTANCE },
 } as const satisfies Readonly<Record<string, ShotSize>>;

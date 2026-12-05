@@ -1962,13 +1962,14 @@ shot keep the target of the default view, because they join that view.
 |---|---|---|
 | wide | the default view of 4.5, or a variant (`WIDE_VARIANTS`) | the full stage |
 | high | high, near the front | the full stage |
-| conductor | behind the bear: close, or over the shoulder at the players | a full figure shot of the bear on its podium, or a long shot of the players, from `GROUP_DISTANCE` or more |
+| conductor | behind the bear: close, or over the shoulder at the players | a full figure shot of the bear on its podium from `GROUP_DISTANCE` or more, or a long shot of the players over the whole bear and its podium |
 | side | low, from the front of one side | a group shot of its front half |
 | section | low, from the front of one group | a group shot |
 | solo | from the front of one player: low, or over the front rows | a long shot of the player and its neighbors from `GROUP_DISTANCE` or more |
 
 - The shots follow the views of `scene.png`. The conductor shows only from behind, as in the
-  reference images (1).
+  reference images (1). The view over the shoulder differs from view 02: it shows the whole bear
+  on its podium (see "The frame of a close shot").
 - All shots stand low, near the eye height of the players, as the cameras on the railings of a
   concert hall. A low angle that looks level or a little up at the players looks more like a
   film than a view from above. The wanted camera of each kind stands at `CAMERA_LOWER` of the
@@ -2033,12 +2034,21 @@ times its width. Thus a close shot fits the width of its subject with the shot s
   over the subject scales that part by the fit with no floor (`MoveCameras.scale`). From that
   distance, a low camera often sees the body of a player of the front rows in front of the
   subject (`FOREGROUND.bodyShare`). Thus many solos take a higher band of the search, over the
-  front rows. The view over the shoulder fits a sphere about as wide as the stage, so only its
-  camera at a small stage came nearer than the floor.
+  front rows. The view over the shoulder holds the bear and the feet of the players (below), so
+  its camera stands farther than the floor.
 - A solo, a section, or the conductor stays inside the side edges, with the target on its third
   line and the look room on the other side. A side view and the view over the shoulder fit a
   sphere, and the frame cuts its deep part. A side view holds the heads and the hands of the
   players in its sphere.
+- The view over the shoulder holds the bear from the top of its head to the foot of its podium,
+  and the place of each player, with the target in the middle of the frame. Thus it cuts no animal
+  at its bottom edge. View 02 cuts the bear there, as the shoulder of a film shot, and the frame of
+  the sphere alone also cut a player of the front row. A cut animal at the edge of the frame
+  looks like a close-up of a part of it. These points stand far in front of the target, so the
+  camera stands farther, and the bear stands whole near the bottom of a frame wider than the
+  stage. From that distance, no frame of the demos cuts the bear at a side edge. The fit solves
+  the frame of these points at once, because the passes of the perspective come short for a point
+  far in front of the target.
 - A side view is a group-shot, so it shows one clear group. Only the players in its sphere are
   subject players: a head of another player in front of them counts in the foreground rule. Their
   eyes and their look set the composition, because the frame holds only them. The eyes of the

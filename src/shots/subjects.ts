@@ -5,6 +5,7 @@ import { placePoint } from '../models/instruments/hold.ts';
 import type { ConductorPlace, PlayerPlace, SceneLayout } from '../models/layout.ts';
 import type { ModelCache } from '../models/model-cache.ts';
 import type { PlayerModel } from '../models/player.ts';
+import { PODIUM_SIZE } from '../models/stage.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { boneIndex } from '../models/rig.ts';
 import { conductorBeatPoint } from '../pose/conductor.ts';
@@ -164,6 +165,8 @@ interface ConductorSubjects {
   readonly body: Vec3;
   /** The foot of the podium under the bear, on the stage top. */
   readonly base: Vec3;
+  /** The four corners of the foot of the podium, on the stage top. */
+  readonly feet: readonly Vec3[];
   /** The corners of the outline of the bear and its two hands in the stage plane. */
   readonly outline: readonly Vec3[];
   /** The height of the top of the head of the bear with no ears, in meters. */
@@ -256,14 +259,16 @@ export interface Subject {
    */
   readonly reach: number;
   /**
-   * The tops of the heads of the subject players with no ears, over the middle of each head.
-   * The frame holds them below its top edge.
+   * The tops of the heads of the subject players with no ears, over the middle of each head, or
+   * the top of the head of the bear in the view over the shoulder. The frame holds them below its
+   * top edge.
    */
   readonly tops: readonly Vec3[];
   /**
    * The low points that the frame holds above its bottom edge: the hands and the instruments of
    * the subject players and the target, with the feet of a solo player, or the middle of the body
-   * of the conductor and the foot of its podium.
+   * of the conductor and the foot of its podium. The view over the shoulder holds the corners of
+   * the foot of the podium and the place of each player.
    */
   readonly lows: readonly Vec3[];
 }
@@ -645,6 +650,19 @@ function conductorSights(model: PlayerModel, place: ConductorPlace): SightPoints
 }
 
 /**
+ * Gives the four corners of the foot of the podium on the stage top (design 5.6).
+ *
+ * @param podium The podium center on the stage top.
+ * @returns The corners.
+ */
+function podiumFeet(podium: Vec3): Vec3[] {
+  const [width, , depth] = PODIUM_SIZE;
+  return [-1, 1].flatMap((x) =>
+    [-1, 1].map((z): Vec3 => [podium[0] + (x * width) / 2, podium[1], podium[2] + (z * depth) / 2]),
+  );
+}
+
+/**
  * Prepares the places of the subjects of a layout: the players of each seat with their heads and
  * fronts, and the head of the conductor.
  *
@@ -714,6 +732,7 @@ export function prepareSubjects(
         place.position[2],
       ],
       base: [place.position[0], layout.podium[1], place.position[2]],
+      feet: podiumFeet(layout.podium),
       ...outlineOf(bear, place, sights.parts),
     };
   }
@@ -1037,7 +1056,10 @@ export function conductorCloseSubject(conductor: ConductorSubjects): Subject {
  * Gives the subject of the view over the shoulder of the conductor (design 5.6, view 02 of
  * `scene.png`): the camera looks over the bear at the middle of the orchestra, toward the players
  * who play. The bear stands at the bottom of the frame, and the lit players fill it. The line
- * from the bear to the target turns at most 20° from the line to the back of the stage.
+ * from the bear to the target turns at most 20° from the line to the back of the stage. The frame
+ * holds the bear from the top of its head to the foot of its podium, and the place of each
+ * player above its bottom edge, so it cuts no animal at its bottom edge. From that distance, the
+ * bear also stayed inside the side edges in each frame of the demos.
  *
  * @param subjects The subjects.
  * @param conductor The places of the conductor.
@@ -1081,8 +1103,11 @@ export function conductorBackSubject(
     floor: [],
     outline: [target],
     reach: SUBJECT_SIZES.conductorBackRadius * subjects.stageSide,
-    tops: [],
-    lows: [],
+    tops: [[head[0], conductor.top, head[2]]],
+    lows: [
+      ...conductor.feet,
+      ...subjects.seats.flatMap((seat) => seat?.players.map((p) => p.position) ?? []),
+    ],
   };
 }
 
