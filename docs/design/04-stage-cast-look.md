@@ -1973,8 +1973,10 @@ hall wins over the round hall that `scene.png` shows (design 1).
   `HazeFrame.shell`), and the final pass uses the distance to the wall of the box. The far wall then
   has more haze than the near seats. A venue can fade the haze in with the height
   (`HazeFrame.height`). The final pass takes the mean density of the fade along the path of each
-  pixel in a closed form (`meanFade()`), so the cost is a few operations. The hall fades its haze
-  in above the heads of the players (`HALL_AIR.hazeHeight`).
+  pixel in a closed form (`meanFade()`), so the cost is a few operations. A venue can also limit
+  the path of the haze (`HazeFrame.reach`), so a long view down the room gets no thicker veil than
+  the far end of a short view. The hall fades its haze in above the heads of the players
+  (`HALL_AIR.hazeHeight`), and it limits the path to half a stage side (`HALL_AIR.hazeReach`).
 
 **See-through objects.** An object of a venue stays solid until it hides a player from the camera
 (`SeeThrough` of `scene/see-through.ts`). The objects are the bays of the hall (the cells of a grid

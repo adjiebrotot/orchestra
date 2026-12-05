@@ -304,6 +304,8 @@ uniform vec3 uHazeShellHigh;
 // The heights of the fade of the haze, in meters: no haze below x, the full density above y.
 // With y <= x, the density is even.
 uniform vec2 uHazeHeight;
+// The longest path of the haze, in meters.
+uniform float uHazeReach;
 uniform float uPixelsPerBlur;
 ${GRADE_FUNCTION}
 uniform float uVignette;
@@ -347,11 +349,12 @@ float meanFade(float a, float b) {
 
 // The room haze (design 4.5): the light of the air between the camera and the point of the
 // pixel. It starts behind the subject of the camera (uHaze.x, in meters) and grows with the
-// distance (uHaze.y, the density for each meter). The density can fade in with the height
-// (uHazeHeight), so the air near the floor stays clear. Its light grows toward the rim light, by
-// the Henyey-Greenstein phase with g = uHaze.z. The depth pass has no hall, so a pixel of the
-// hall gets the distance to the hall floor (y = uHaze.w) or, above the floor, the far plane. A
-// venue with a box (uHazeShellLow, uHazeShellHigh) gets the distance to the wall of the box.
+// distance (uHaze.y, the density for each meter) up to the longest path (uHazeReach). The density
+// can fade in with the height (uHazeHeight), so the air near the floor stays clear. Its light
+// grows toward the rim light, by the Henyey-Greenstein phase with g = uHaze.z. The depth pass has
+// no hall, so a pixel of the hall gets the distance to the hall floor (y = uHaze.w) or, above
+// the floor, the far plane. A venue with a box (uHazeShellLow, uHazeShellHigh) gets the distance
+// to the wall of the box.
 vec3 hazed(vec3 color) {
   float depth = texture(uSceneDepth, vUv).x;
   vec4 world = uHazeInverse * vec4(vUv * 2.0 - 1.0, depth * 2.0 - 1.0, 1.0);
@@ -374,7 +377,7 @@ vec3 hazed(vec3 color) {
     vec3 exitT = max(lowT, highT);
     distance = min(distance, min(exitT.x, min(exitT.y, exitT.z)));
   }
-  float path = max(distance - uHaze.x, 0.0);
+  float path = clamp(distance - uHaze.x, 0.0, uHazeReach);
   float start = uHazeCamera.y + direction.y * uHaze.x;
   float fade = meanFade(start, start + direction.y * path);
   float amount = 1.0 - exp(-uHaze.y * path * fade);

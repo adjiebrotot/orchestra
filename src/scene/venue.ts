@@ -57,6 +57,11 @@ interface VenueHaze {
    * density above the second (`HazeFrame.height`), or `null` for an even density.
    */
   readonly height: readonly [number, number] | null;
+  /**
+   * The longest path of the haze, in stage sides (`HazeFrame.reach`), or `null` for no limit. A
+   * long view down the room then gets no thicker veil than the far end of a short view.
+   */
+  readonly reach: number | null;
 }
 
 /** The lighting, environment, haze, and clear color of one venue (design 4.5). */
@@ -205,6 +210,12 @@ export const HALL_AIR = {
    * above the heads of the players, and the full density above the second, at the boxes.
    */
   hazeHeight: [2, 8],
+  /**
+   * The longest path of the haze, in stage sides. The wall behind the stage of the default view is
+   * about this far behind the subject. A reverse shot looks about two stage sides down the room,
+   * and without the limit the haze hid the upper balconies.
+   */
+  hazeReach: 0.5,
   /** The part of all the light that the bloom keeps below its threshold. */
   diffusion: 0.004,
   /**
@@ -492,6 +503,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
         forward: HALL_AIR.hazeForward,
         skyFade: 0,
         height: HALL_AIR.hazeHeight,
+        reach: HALL_AIR.hazeReach,
       },
       environment: ENVIRONMENT,
       view: VENUE_VIEW,
@@ -541,6 +553,7 @@ export function venueLookOf(scene: SceneId): VenueLook {
       forward: c.hazeForward,
       skyFade: c.hazeSkyFade,
       height: null,
+      reach: null,
     },
     environment: {
       room: c.envRoom,

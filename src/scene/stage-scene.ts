@@ -1749,6 +1749,7 @@ export class StageScene {
       forward: haze.forward,
       skyFade: haze.skyFade,
       height: haze.height,
+      reach: haze.reach,
     };
     return view.venue === 'hall' ? { ...frame, shell: hallShell(view.stageSide) } : frame;
   }

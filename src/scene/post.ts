@@ -168,6 +168,8 @@ export interface HazeFrame {
    * density above the second, with a smoothstep between. `null` gives an even density.
    */
   readonly height: readonly [number, number] | null;
+  /** The longest path of the haze, in stage sides, or `null` for no limit. */
+  readonly reach: number | null;
 }
 
 /**
@@ -1180,6 +1182,8 @@ export class PostPipeline {
       // A fade with no height means an even density.
       height.set(...(haze.height ?? [0, 0]));
     }
+    // No limit is a path longer than any room.
+    setUniform(uniforms, 'uHazeReach', (haze.reach ?? 1e4) * haze.stageSide);
   }
 
   #setFocus(
@@ -1362,6 +1366,7 @@ function createFinal(tier: QualityTier): ShaderMaterial {
       uHazeShellLow: { value: new Vector3() },
       uHazeShellHigh: { value: new Vector3() },
       uHazeHeight: { value: new Vector2() },
+      uHazeReach: { value: 1e4 },
       ...gradeUniforms(),
       uVignette: { value: look.vignette },
       uAspect: { value: 1 },
