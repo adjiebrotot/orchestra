@@ -2,7 +2,7 @@ import { deskRowsOfSide, divideByWeights } from './desks.ts';
 import { seatingFormOf } from './form.ts';
 import { CHOIR_RISER, ROW_GEOMETRY, SEAT_ROOM, SOLOIST, STAGE_ROOM } from './geometry.ts';
 import type { Placement, SeatGroup } from './groups.ts';
-import { backRowsOf, CHAMBER_ORDER, DESK_GROUPS, placementsOf } from './groups.ts';
+import { backRowsOf, CHAMBER_ORDER, DESK_GROUPS, placementsOf, playersOfRow } from './groups.ts';
 import type { Instrument, Orchestra, Seat, SeatingPlan, SeatingRow } from './types.ts';
 
 /** One player of the orchestra, with its placement. The index is the index of its seat. */
@@ -17,6 +17,16 @@ interface Player extends Placement {
 interface RowDraft {
   readonly players: readonly Player[];
   readonly desk: number | null;
+  /** The player on the center line (0°) of the row, or `null` for a row centered as a group. */
+  readonly center: Player | null;
+}
+
+/** The arc positions of the players of a row. */
+interface RowArcs {
+  /** The arc position of the middle of each player, in meters along the arc from 0°. */
+  readonly arcs: readonly number[];
+  /** The largest distance of a row end from 0°, in meters along the arc. */
+  readonly reach: number;
 }
 
 /** The rows of a plan and the seats of their players. */
@@ -55,7 +65,10 @@ export function planSeating(orchestra: Orchestra): SeatingPlan {
     placed = { rows: [], seats: frontSeats(players) };
   } else if (form === 'chamber') {
     const order = CHAMBER_ORDER.flatMap((group) => players.filter((p) => p.group === group));
-    placed = placeRows([{ players: order, desk: null }], ROW_GEOMETRY.chamberHalfSpan);
+    placed = placeRows(
+      [{ players: order, desk: null, center: null }],
+      ROW_GEOMETRY.chamberHalfSpan,
+    );
   } else {
     const rows = placeRows(orchestraRows(players), ROW_GEOMETRY.halfSpan);
     const last = rows.rows.at(-1)?.radius ?? ROW_GEOMETRY.firstRowRadius - ROW_GEOMETRY.rowStep;
@@ -116,11 +129,12 @@ function orchestraRows(players: readonly Player[]): RowDraft[] {
   const desks = Array.from({ length: deskRows }, (_, k): RowDraft => ({
     players: DESK_GROUPS.flatMap((group) => inGroup(group).filter((p) => deskRow.get(p) === k)),
     desk: k,
+    center: null,
   }));
-  const back = backRowsOf(inRows.some((p) => p.group === 'continuo')).map((groups): RowDraft => ({
-    players: groups.flatMap(inGroup),
-    desk: null,
-  }));
+  const back = backRowsOf(inRows.some((p) => p.group === 'continuo')).map((groups): RowDraft => {
+    const row = playersOfRow(groups, inRows);
+    return { players: row, desk: null, center: row.find((p) => p.group === 'continuo') ?? null };
+  });
   return [...desks, ...back].filter((row) => row.players.length > 0);
 }
 
@@ -129,7 +143,7 @@ function orchestraRows(players: readonly Player[]): RowDraft[] {
  * behind the row in front of it, and it moves back until its players fit in its arc with their
  * standard room. Each side of a desk row sits in the middle of its half of the arc: the violins on
  * the left, the violas and the cellos on the right. The players of another row sit next to each
- * other, in the middle of the arc.
+ * other, in the middle of the arc, or around its center player at 0° ({@link backRowArcs}).
  *
  * @param drafts The rows, from the front.
  * @param halfSpan The largest angle of a player from the middle of the arc.
@@ -141,29 +155,88 @@ function placeRows(drafts: readonly RowDraft[], halfSpan: number): PlacedRows {
   let radius = ROW_GEOMETRY.firstRowRadius - ROW_GEOMETRY.rowStep;
 
   for (const draft of drafts) {
+    const row = rows.length;
+    const center = draft.center ? draft.center.index : null;
+    if (draft.desk === null) {
+      const { arcs, reach } = backRowArcs(draft.players, draft.center);
+      radius = Math.max(radius + ROW_GEOMETRY.rowStep, reach / halfSpan);
+      const at = radius;
+      seats.push(...draft.players.map((p, i) => seatOf(p, row, 0, at, (arcs[i] ?? 0) / at)));
+      rows.push({
+        seats: draft.players.map((p) => p.index),
+        desk: null,
+        radius,
+        centerSeat: center,
+      });
+      continue;
+    }
     const isLeft = (p: Player): boolean =>
       p.group === 'first-violin' || p.group === 'second-violin';
-    const sides =
-      draft.desk === null
-        ? [{ players: draft.players, middle: 0, span: 2 * halfSpan }]
-        : [
-            { players: draft.players.filter(isLeft), middle: -halfSpan / 2, span: halfSpan },
-            {
-              players: draft.players.filter((p) => !isLeft(p)),
-              middle: halfSpan / 2,
-              span: halfSpan,
-            },
-          ];
+    const sides = [
+      { players: draft.players.filter(isLeft), middle: -halfSpan / 2, span: halfSpan },
+      {
+        players: draft.players.filter((p) => !isLeft(p)),
+        middle: halfSpan / 2,
+        span: halfSpan,
+      },
+    ];
     radius = Math.max(
       radius + ROW_GEOMETRY.rowStep,
       ...sides.map((side) => roomOf(side.players) / side.span),
     );
     for (const side of sides) {
-      seats.push(...arcSeats(side.players, rows.length, 0, radius, side.middle));
+      seats.push(...arcSeats(side.players, row, 0, radius, side.middle));
     }
-    rows.push({ seats: draft.players.map((p) => p.index), desk: draft.desk, radius });
+    rows.push({
+      seats: draft.players.map((p) => p.index),
+      desk: draft.desk,
+      radius,
+      centerSeat: null,
+    });
   }
   return { rows, seats };
+}
+
+/**
+ * Gives the arc positions of the players of a back row, in meters along the arc from 0°. The
+ * players sit next to each other with their standard room. With a center player, it sits at 0°,
+ * and the players at its left and at its right pack outward from it. Else the row is centered as
+ * a group.
+ *
+ * @param players The players, from left to right.
+ * @param center The player at 0°, or `null`.
+ * @returns The arc position of the middle of each player, and the largest distance of a row end
+ *   from 0°.
+ */
+function backRowArcs(players: readonly Player[], center: Player | null): RowArcs {
+  const at = center ? players.indexOf(center) : -1;
+  const arcs = players.map(() => 0);
+  if (!center || at < 0) {
+    let along = -roomOf(players) / 2;
+    players.forEach((p, i) => {
+      arcs[i] = along + roomOfPlayer(p) / 2;
+      along += roomOfPlayer(p);
+    });
+    return { arcs, reach: roomOf(players) / 2 };
+  }
+
+  let left = -roomOfPlayer(center) / 2;
+  for (let i = at - 1; i >= 0; i--) {
+    const p = players[i];
+    if (p) {
+      arcs[i] = left - roomOfPlayer(p) / 2;
+      left -= roomOfPlayer(p);
+    }
+  }
+  let right = roomOfPlayer(center) / 2;
+  for (let i = at + 1; i < players.length; i++) {
+    const p = players[i];
+    if (p) {
+      arcs[i] = right + roomOfPlayer(p) / 2;
+      right += roomOfPlayer(p);
+    }
+  }
+  return { arcs, reach: Math.max(-left, right) };
 }
 
 /**
@@ -189,16 +262,36 @@ function arcSeats(
     const room = roomOfPlayer(player);
     const angle = middle + (along + room / 2) / radius;
     along += room;
-    return {
-      partIndex: player.partIndex,
-      playerIndex: player.playerIndex,
-      area: player.area,
-      row,
-      riser,
-      position: [radius * Math.sin(angle), 0, -radius * Math.cos(angle)],
-      facing: Math.PI - angle,
-    };
+    return seatOf(player, row, riser, radius, angle);
   });
+}
+
+/**
+ * Seats one player on an arc around the podium center. The player faces the podium center.
+ *
+ * @param player The player.
+ * @param row The index of the row, or `null` for a seat outside the rows.
+ * @param riser The riser level.
+ * @param radius The radius of the arc.
+ * @param angle The angle of the seat. 0 points to the back, and negative angles are on the left.
+ * @returns The seat.
+ */
+function seatOf(
+  player: Player,
+  row: number | null,
+  riser: number,
+  radius: number,
+  angle: number,
+): Seat {
+  return {
+    partIndex: player.partIndex,
+    playerIndex: player.playerIndex,
+    area: player.area,
+    row,
+    riser,
+    position: [radius * Math.sin(angle), 0, -radius * Math.cos(angle)],
+    facing: Math.PI - angle,
+  };
 }
 
 /**

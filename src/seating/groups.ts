@@ -16,8 +16,8 @@ export type DeskGroup = (typeof DESK_GROUPS)[number];
  * The rows of the orchestra behind the desk rows of the strings, from the front, with their groups
  * from left to right (design 4.5, seat geometry). It is the American seating with the double
  * basses in a line at the back. A keyboard of the orchestra sits at the left of the harp, behind
- * the violins. The harpsichord of the continuo sits in the same row, with the double basses at its
- * right ({@link backRowsOf}).
+ * the violins. The harpsichord of the continuo sits in the same row, between the double basses
+ * ({@link backRowsOf}).
  */
 export const BACK_ROWS: readonly (readonly SeatGroup[])[] = [
   ['piano', 'continuo', 'harp', 'flute', 'oboe'],
@@ -60,8 +60,9 @@ export interface Placement {
 
 /**
  * Gives the back rows of an orchestra. With a harpsichord of the continuo, the double basses leave
- * the last row and sit at the right of the harpsichord. Thus the continuo group plays together, as
- * in the plan of Quantz (1752).
+ * the last row and stand at the two sides of the harpsichord, as the bass instruments of the plan
+ * of Quantz (1752, `docs/reference/orchestra-seating.md`, section 5). The row lists them twice, and
+ * {@link playersOfRow} splits them.
  *
  * @param hasContinuo True if a part plays the continuo.
  * @returns The rows, from the front.
@@ -72,9 +73,33 @@ export function backRowsOf(hasContinuo: boolean): readonly (readonly SeatGroup[]
   }
   return BACK_ROWS.map((row) =>
     row.flatMap((g): SeatGroup[] =>
-      g === 'contrabass' ? [] : g === 'continuo' ? ['continuo', 'contrabass'] : [g],
+      g === 'contrabass' ? [] : g === 'continuo' ? ['contrabass', 'continuo', 'contrabass'] : [g],
     ),
   );
+}
+
+/**
+ * Lists the players of a row from its groups, from left to right. A group that the row lists
+ * twice splits its players: the first half, rounded up, at its first place, and the rest at its
+ * second place.
+ *
+ * @param groups The groups of the row, from left to right.
+ * @param players The players of the rows, each with its group.
+ * @returns The players of the row.
+ */
+export function playersOfRow<T extends { readonly group: SeatGroup }>(
+  groups: readonly SeatGroup[],
+  players: readonly T[],
+): T[] {
+  const taken = new Map<SeatGroup, number>();
+  return groups.flatMap((group) => {
+    const all = players.filter((p) => p.group === group);
+    const places = groups.filter((g) => g === group).length;
+    const start = taken.get(group) ?? 0;
+    const size = start === 0 && places > 1 ? Math.ceil(all.length / places) : all.length - start;
+    taken.set(group, start + size);
+    return all.slice(start, start + size);
+  });
 }
 
 /**

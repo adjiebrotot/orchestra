@@ -203,6 +203,11 @@ interface Member {
   readonly standDistance: number;
   /** True for a violinist. The violins sit to the left of 0° in the desk rows. */
   readonly violin: boolean;
+  /**
+   * True for the harpsichord of the continuo, which stays on the center line (0°) of its row, so
+   * that its case points straight to the audience (design 4.2, seating plan).
+   */
+  readonly centered: boolean;
 }
 
 /** A player or a stand with its place, relative to the podium center. */
@@ -480,7 +485,8 @@ interface Arrangement {
 /**
  * Places the players of a row on its arc, in steps (design 4.5 seat geometry, design 7.2). In a
  * split row, 0° is between the violins and the other sections, and each side spans at most 80°.
- * Else the row is centered on 0°, and it spans at most 160°.
+ * A centered player ({@link Member.centered}) stands at 0°, and each side spans at most 80°. Else
+ * the row is centered on 0°, and it spans at most 160°.
  *
  * @param members The players from left to right. There is at least one.
  * @param split True for a desk row of the strings.
@@ -503,6 +509,11 @@ function* arrangeSteps(
   const last = members.at(-1);
   const from = first ? -leftEnd(first) : 0;
   const to = last ? (at.at(-1) ?? 0) + rightEnd(last) : 0;
+  const centered = members.findIndex((m) => m.centered);
+  if (!split && centered >= 0) {
+    const zero = at[centered] ?? 0;
+    return { at, zero, radius: Math.max(zero - from, to - zero) / halfSpan };
+  }
   if (!split) {
     return { at, zero: (from + to) / 2, radius: (to - from) / (2 * halfSpan) };
   }
@@ -1061,6 +1072,7 @@ function quarterTurn(footprint: Footprint): Footprint {
  * @param area The area of the seat of the player in the seating plan. A vocal soloist uses
  *   {@link VOCAL_SOLOIST_ARC}.
  * @param turned True for a keyboard in a row, which turns by {@link KEYBOARD_TURN}.
+ * @param centered True for the player on the center line of its row ({@link Member.centered}).
  * @returns The member.
  */
 function memberOf(
@@ -1070,6 +1082,7 @@ function memberOf(
   models: ModelCache,
   area: SeatArea,
   turned: boolean,
+  centered: boolean,
 ): Member {
   const model = models.get(cast.species, cast.instrument, cast.kettles, cast.support);
   const footprint = turned ? quarterTurn(playerFootprint(model)) : playerFootprint(model);
@@ -1094,6 +1107,7 @@ function memberOf(
     standDistance:
       stand === 'own' ? ownStandDistance(footprint, standDeskHeight([eye])) : STAND_DISTANCE,
     violin: section === 'violin',
+    centered,
   };
 }
 
@@ -1823,6 +1837,7 @@ function* sightSweepSteps(search: RowSearch, fit = false): Steps<number[]> {
         const angle = base + side * n * CONDUCTOR_SIGHT.nudgeStep;
         const out = side * angle;
         if (
+          (members[i]?.centered === true && n !== 0) ||
           out < side * limit - 1e-12 ||
           (k === 0 && out > side * farthest + 1e-9) ||
           Math.abs(angle) > SPREAD_LIMITS.maxAngle + 1e-9 ||
@@ -2608,6 +2623,9 @@ function laneLimitsOf(
     return isBackDesk(row) && Math.abs(a) >= gap - 1e-9 ? gap : 0;
   });
   const most = angles.map((a, i) => {
+    if (row.members[i]?.centered) {
+      return 0;
+    }
     const edge = ends.has(i) ? Math.abs(spread[i] ?? a) : SPREAD_LIMITS.maxAngle;
     const inner = row.desk === 0 && Math.abs(a) <= sideGap(Math.sign(a)) + 1e-9;
     return inner ? Math.min(edge, back(Math.sign(a))) : edge;
@@ -3055,7 +3073,8 @@ export function* layoutSceneSteps(score: Score, models: ModelCache): Steps<Scene
       part?.instrument === 'piano' &&
       (plan.form === 'chamber' || part.role !== 'continuo');
     const section = !seat || seat.section === 'sound-only' ? 'choir' : seat.section;
-    members.push(memberOf(c, index, section, models, area, turned));
+    const centered = plan.rows.some((row) => row.centerSeat === index);
+    members.push(memberOf(c, index, section, models, area, turned, centered));
   }
   yield* models.getSteps(CONDUCTOR.species, CONDUCTOR.instrument);
   yield;

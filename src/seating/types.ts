@@ -90,6 +90,11 @@ export interface SeatingRow {
   readonly desk: number | null;
   /** The radius of the row around the podium center, in meters, with the standard room. */
   readonly radius: number;
+  /**
+   * The seat on the center line (0°) of the row: the harpsichord of the continuo, with its case
+   * toward the audience. `null` for a row that is centered as a group.
+   */
+  readonly centerSeat: number | null;
 }
 
 /** Where each player sits: the output of the seating plan. */

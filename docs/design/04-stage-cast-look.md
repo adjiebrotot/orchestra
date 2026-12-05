@@ -67,10 +67,12 @@ in a line at the back, as the Vienna Philharmonic seats them. The diagram shows 
   the first desk of each section, next to the podium. The other desks fill the desk rows behind
   it, so a large section has more rows. The rows spread to the side edges, as in the reference
   image (4.5, seat geometry).
-- A harpsichord that is not the soloist of 3.8 plays the continuo. It sits in the middle of the
-  row behind the strings, with its tip toward the audience, so that its player faces the
-  conductor over the case. The contrabasses leave the back row and sit at its right. This is the
-  plan of Quantz for a concert in a hall: the harpsichord stands in the middle with its tip toward
+- A harpsichord that is not the soloist of 3.8 plays the continuo. It stands on the center line
+  (0°) of the first row behind the strings, with its tip straight toward the audience, so that its
+  player faces the conductor over the case. It keeps 0° also when its row is not balanced, and the
+  fit does not move it along the row (4.5, seat geometry). The contrabasses leave the back row and
+  stand at its two sides: the first half, rounded up, at its left, and the rest at its right. The
+  other groups of the row keep their sides. This is the plan of Quantz for a concert in a hall: the harpsichord stands in the middle with its tip toward
   the listeners, and the bass instruments stand at the two sides of the keyboard player (*Versuch
   einer Anweisung die Flöte traversiere zu spielen*, 1752, chapter XVII, section 1, §14). Reason:
   at the place of the piano soloist, the case and the open lid stood across the front of the
@@ -164,7 +166,10 @@ animals into its rows (4.5, seat geometry).
   rest of the row goes to the sections in proportion to their desks left. Thus the first part of a
   section sits in front of its later parts.
 - **Back rows.** `BACK_ROWS` gives the rows behind the strings. With a harpsichord of the
-  continuo, the double basses sit at its right (`backRowsOf()`).
+  continuo, the double basses stand at its two sides (`backRowsOf()`). A group that a row lists
+  twice splits its players: the first half, rounded up, at its first place (`playersOfRow()`).
+  The harpsichord is the center seat of its row (`SeatingRow.centerSeat`): it sits at 0°, and the
+  players at its sides pack outward from it. Another back row is centered as a group.
 - **Positions.** Each row stands at least `ROW_GEOMETRY.rowStep` behind the row in front, on an
   arc around the podium center. It moves back until its players fit with the standard room of
   their instruments (`SEAT_ROOM`). These positions serve each user of the module. The scene keeps
@@ -2883,7 +2888,8 @@ negative angles are on the left. A seat at the angle `a` and the radius `r` is a
   stand.
 - The desk rows hold the strings: the violins left of 0°, the violas and the cellos right of it,
   so no string player sits behind the conductor. The back rows are centered on 0° and span at
-  most 160°.
+  most 160°. The harpsichord of the continuo stays at 0° through the spread, the sight pass, and
+  the lane search (`Member.centered`).
 - Each row stands at least `ROW_STEP` behind the row in front, and then moves back until its
   footprints clear the items in front. A player behind a piano case keeps `PIANO_REACH_GAP`,
   because it reaches toward the case in play.

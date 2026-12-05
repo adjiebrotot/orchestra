@@ -277,9 +277,9 @@ American seating. Each row is an arc at the radius of the table.
   parts form the second violins. In one wedge, the first part takes the front desks (section 4).
 - A solo part stands at the front left of the podium (design 4.2). No opened source confirms the
   side (section 4).
-- The continuo harpsichord stands in the first row behind the strings, with its tip toward the
-  audience, and the double basses sit at its right (section 5). The app does not move a cello
-  next to the keyboard player.
+- The continuo harpsichord stands on the center line of the first row behind the strings, with
+  its tip toward the audience. The double basses stand at the two sides of its player (section 5).
+  The app does not move a cello next to the keyboard player.
 - With no continuo, the double basses stand in a line in the last row, as design 4.2 decides. The
   sources put them behind the cellos (section 6).
 - The rows behind the strings stand on the stage floor, as design 1 decides, so the riser steps
