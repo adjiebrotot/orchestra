@@ -6,7 +6,7 @@ import {
   ISLAND_CASTS,
   ISLAND_SURFACES,
   addBand,
-  addCap,
+  addBoulder,
   islandLightAt,
   ring,
 } from './island-mesh.ts';
@@ -241,19 +241,18 @@ function addStrip(list: IslandFaces, strip: Strip): void {
 }
 
 /**
- * Adds a coconut: a ball of two rings of five corners between two points, a little taller than
- * wide.
+ * Adds a coconut: a round ball that is a little taller than wide, with smooth light
+ * (`addBoulder()` with no lumps), and a darker underside.
  *
  * @param list The triangles.
  * @param c The middle.
  * @param color The linear base color.
+ * @param splits The splits of each face of the ball: 1 gives 32 faces for a coconut in a crown,
+ *   and 2 gives 128 faces for a coconut on the sand near a camera.
  */
-export function addCoconut(list: IslandFaces, c: Vec3, color: Rgb): void {
-  const low = ring([c[0], c[1] - 0.075, c[2]], 0.125, 5);
-  const high = ring([c[0], c[1] + 0.075, c[2]], 0.125, 5, 0.6);
-  addBand(list, low, high, color);
-  addCap(list, high, [c[0], c[1] + 0.17, c[2]], color);
-  addCap(list, low, [c[0], c[1] - 0.17, c[2]], mix(color, [0, 0, 0], 0.25), true);
+export function addCoconut(list: IslandFaces, c: Vec3, color: Rgb, splits = 1): void {
+  const size: Vec3 = [0.12, 0.14, 0.12];
+  addBoulder(list, c, size, color, mulberry32(7), 0, c[1] - size[1], splits);
 }
 
 /**

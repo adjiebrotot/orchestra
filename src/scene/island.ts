@@ -825,7 +825,7 @@ function addBeachProps(list: IslandFaces, plan: IslandPlan, palms: readonly Palm
       const x = palm.base[0] + Math.sin(a) * (0.7 + random());
       const z = palm.base[2] + Math.cos(a) * (0.7 + random());
       if (stageDistance(half, x, z) > 0.5) {
-        addCoconut(list, [x, floor(x, z) + 0.1, z], PLANT_COLORS.coconutRipe);
+        addCoconut(list, [x, floor(x, z) + 0.1, z], PLANT_COLORS.coconutRipe, 2);
       }
     }
   }

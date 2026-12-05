@@ -2461,7 +2461,9 @@ stay intact.
     stage in a tall window. A crown has one dry frond at most (`PALM.dryFronds`). It is in the
     lowest row, and it hangs down below the green fronds (`PALM.dryHang`) in a dull brown
     (`frondDry`). Reason: an orange dry frond across the middle of a crown read as a defect of
-    the color.
+    the color. A coconut is a round ball with smooth light and a darker underside
+    (`addCoconut()`, which uses `addBoulder()` with no lumps): 32 faces in a crown, and 128 faces
+    on the sand. Reason: a coconut of 20 flat faces looked as a small gem.
   - **Surfaces.** Each vertex of a near part holds a kind of surface (`ISLAND_SURFACES`), and
     the shader draws its pattern. The kinds are thatch, woven bamboo, the rings of a trunk, the
     top of planks, rock, old paint, and timber that stands or lies (wood). Rock and timber that

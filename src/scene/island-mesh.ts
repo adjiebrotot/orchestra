@@ -704,6 +704,8 @@ export const BOULDER = {
  * @param random The random source of the lumps and the noise.
  * @param bumps The share of the radius that the lumps move a corner.
  * @param foot The height of the ground under the rock.
+ * @param splits The splits of each face of the octahedron: 1 gives 32 faces, 2 gives 128, and 3
+ *   gives 512.
  */
 export function addBoulder(
   list: IslandFaces,
@@ -713,6 +715,7 @@ export function addBoulder(
   random: () => number,
   bumps: number,
   foot: number,
+  splits: number = BOULDER.splits,
 ): void {
   const lumps: [Vec3, number][] = [];
   for (let k = 0; k < BOULDER.lumps; k++) {
@@ -750,7 +753,7 @@ export function addBoulder(
     const l = Math.hypot(m[0], m[1], m[2]);
     return [m[0] / l, m[1] / l, m[2] / l];
   };
-  for (let s = 0; s < BOULDER.splits; s++) {
+  for (let s = 0; s < splits; s++) {
     faces = faces.flatMap(([a, b, d]) => {
       const ab = half(a, b);
       const bd = half(b, d);
