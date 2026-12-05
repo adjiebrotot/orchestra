@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Pawchestra is a WebGL MIDI player in which low-poly animals play orchestral music on a small stage.
+Pawchestra is a WebGL MIDI player in which 3D animals play orchestral music on a small stage.
 It uses Three.js, TypeScript, Vite, and pnpm, and it is a static site on Vercel.
 
 This file holds the rules of each round. The modules in `docs/agents/` hold the details.

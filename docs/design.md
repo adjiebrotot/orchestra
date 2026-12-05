@@ -1,7 +1,7 @@
 # Pawchestra: design
 
-This document records the design of a WebGL MIDI player for orchestral music. Low-poly animals
-play the music on a small stage.
+This document records the design of a WebGL MIDI player for orchestral music. 3D animals play
+the music on a small stage.
 
 The design is the single source of truth for the product and design decisions. Each section holds
 the current state, the rules, and the reasons. The tuned values live in the code, and a section
