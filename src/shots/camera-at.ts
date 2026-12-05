@@ -100,9 +100,46 @@ const driftTurn: [number, number] = [0, 0];
 const roomKey: RoomKey = { azimuth: 0, elevation: 0, distance: 0 };
 
 /**
+ * Writes the key of a shot at a part of its move, and gives its distance (design 5.6). A wide shot
+ * follows the landscape rule and the portrait rule of design 4.5.
+ *
+ * @param plan The plan.
+ * @param shot The shot.
+ * @param u The eased part of the move, from 0 to 1.
+ * @param aspect The aspect of the view.
+ * @param from The key at the start of the move.
+ * @param key The key to write.
+ * @returns The distance of the camera from the target of the shot, in meters.
+ */
+function writeMoveKey(
+  plan: ShotPlan,
+  shot: Shot,
+  u: number,
+  aspect: number,
+  from: ShotKey,
+  key: ScratchKey,
+): number {
+  const a: ShotKey = from;
+  const b: ShotKey = shot.to;
+  key.azimuth = a.azimuth + (b.azimuth - a.azimuth) * u;
+  key.elevation = a.elevation + (b.elevation - a.elevation) * u;
+  key.zoom = a.zoom + (b.zoom - a.zoom) * u;
+  key.fov = a.fov + (b.fov - a.fov) * u;
+  if (shot.kind === 'wide') {
+    // The landscape and portrait rules (design 4.5). The larger zoom of the two keys is the zoom
+    // of the variant.
+    const variant = Math.max(shot.from.zoom, b.zoom);
+    const wide = wideView(key.azimuth, key.elevation, key.zoom, variant, aspect);
+    key.azimuth = wide.azimuth;
+    key.elevation = wide.elevation;
+    key.zoom = wide.zoom;
+  }
+  return keyDistance(plan.stageSide, shot.halfHeight, key, aspect);
+}
+
+/**
  * Writes the camera of a shot at a part of its move, and the point that it looks at for the
- * composition of the shot (design 5.6). A wide shot follows the landscape rule and the portrait
- * rule of design 4.5.
+ * composition of the shot (design 5.6), from the key of {@link writeMoveKey}.
  *
  * @param plan The plan.
  * @param shot The shot.
@@ -125,23 +162,8 @@ function writeShotCamera(
   from: ShotKey = shot.from,
   room: ShotRoom | null = null,
 ): number {
-  const a: ShotKey = from;
-  const b: ShotKey = shot.to;
   const key = scratchKey;
-  key.azimuth = a.azimuth + (b.azimuth - a.azimuth) * u;
-  key.elevation = a.elevation + (b.elevation - a.elevation) * u;
-  key.zoom = a.zoom + (b.zoom - a.zoom) * u;
-  key.fov = a.fov + (b.fov - a.fov) * u;
-  if (shot.kind === 'wide') {
-    // The landscape and portrait rules (design 4.5). The larger zoom of the two keys is the zoom
-    // of the variant.
-    const variant = Math.max(shot.from.zoom, b.zoom);
-    const wide = wideView(key.azimuth, key.elevation, key.zoom, variant, aspect);
-    key.azimuth = wide.azimuth;
-    key.elevation = wide.elevation;
-    key.zoom = wide.zoom;
-  }
-  const distance = keyDistance(plan.stageSide, shot.halfHeight, key, aspect);
+  const distance = writeMoveKey(plan, shot, u, aspect, from, key);
   if (room) {
     fitKeyToRoom(room, shot.target, key.azimuth, key.elevation, distance, roomKey);
     writeKeyPosition(shot.target, roomKey.azimuth, key.elevation, roomKey.distance, out);
