@@ -221,8 +221,8 @@ The app does not follow these facts:
   eye from the subject, so the dirty frame keeps a fifth.
 - **Inserts and cutaways (section 6).** The film has no insert of a detail of the playing, such
   as the fingers, the bow, or the sticks, and no other cutaway. An insert frames a part of one
-  player from near, and the low-poly animals show their facets and the seams of their meshes
-  from near. A solo shows the paws and the instrument of its player in a wider frame.
+  player from near, and such a close shot shows too little of the orchestra and looks cramped. A
+  solo shows the paws and the instrument of its player in a wider frame.
 
 ## 8. Sources
 

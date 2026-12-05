@@ -2963,8 +2963,8 @@ function* planShotsSteps(
     trace.attempt = null;
   }
   const shots = planner.planned.map((p) => p.shot);
-  // No detail inserts (design 5.6): an insert framed a part of one player from near, and the
-  // low-poly animals show their facets and the seams of their meshes from near.
+  // No detail inserts (design 5.6): an insert framed a part of one player from near, and such a
+  // close shot shows too little of the orchestra and looks cramped.
   return {
     stageSide: layout.stageSide,
     shots,

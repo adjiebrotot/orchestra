@@ -2191,8 +2191,8 @@ const SHOT_BEAM_OPACITY = {
 
 **No detail inserts.** A concert film cuts away to short inserts of a detail of the playing
 (`camera-technique.md`, section 6). The planner makes none, so `ShotPlan.inserts` is empty. An
-insert frames the paws or the instrument of one player from near, and the low-poly animals show
-their facets and the seams of their meshes from near. The solo shots show the paws and the
+insert frames the paws or the instrument of one player from near, and such a close shot shows too
+little of the orchestra and looks cramped. The solo shots show the paws and the
 instrument in a wider frame. `cameraAt()` and the scene still show the insert of a plan that has
 one.
 
