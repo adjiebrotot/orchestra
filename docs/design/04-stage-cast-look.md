@@ -201,7 +201,7 @@ size change needs no hold edit (5.3, "Units").
 
 ## 4.4 Models
 
-Code builds the instruments and the props from low-poly shapes with vertex colors. Each species
+Code builds the instruments and the props as meshes with vertex colors. Each species
 has a body: a source mesh, rigged into the body format. The app reads only the modules
 of `src/models/bodies/`, and the tools make them from the meshes:
 
@@ -2447,7 +2447,7 @@ stay intact.
   - **Sky.** The sky is deep blue at the zenith and bright at the horizon, with a warm glow
     around the sun and thin high clouds that drift (`SKY_GLSL`). The bright band at the horizon
     is thin. Reason: a wide pale band looked as a mist and cut the deep blue of the sky from the
-    deep blue of the sea. Low-poly clouds stand in a bank over the
+    deep blue of the sea. Clouds stand in a bank over the
     horizon and in a row above it (`clouds` of `ISLAND_SKY`). A cloud of the bank is a heap, as a
     cumulus: smaller puffs stand on its first row. The clouds of the bank are large and have many
     puffs on top, and the large clouds above the bank also have some. Reason: small low clouds
@@ -3215,7 +3215,7 @@ These rules hold for the models:
   seats.
 
 **Winds** (`models/instruments/woodwinds.ts`, `brass.ts`). Each wind follows the parts of a real
-orchestral instrument (`docs/reference/wind-technique.md` 6), in the low-poly style of the scene.
+orchestral instrument (`docs/reference/wind-technique.md` 6), in the style of the scene.
 A bent brass tube is one smooth solid along its path (`tubeAlong()` and `rounded()` of
 `tubing.ts`), so it shows no seam at a bend.
 
