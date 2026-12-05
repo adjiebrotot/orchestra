@@ -214,6 +214,15 @@ page starts in Free mode (`app/camera-mode.ts`).
   with one weight for all parts came nearer than `ANIMAL_FLOOR` (5.6) to an animal in the middle
   of many blends into a low shot. The ends keep the floor, and a few blends into a low solo or
   section shot still come near for a short time.
+- In a venue with walls, the camera of the blend stays inside the room of the films (5.6). A crane
+  move that would go behind a wall or above the chandeliers leans toward the straight move from
+  the camera of the change to the live camera, by one share for the whole blend (`leanOf()`). The
+  room is convex, so the straight move stays inside it, and the blend keeps one smooth form. A
+  live camera that moves or cuts in the blend can still take the camera out. That camera comes
+  along its line of sight toward the point that it looks at, up to the first wall. A free camera
+  outside the room starts the blend where it stands, and the blend brings it inside. Reason: the
+  swell and the turn at a far distance took the camera through the side boxes and the
+  chandeliers, and "Watch as a film" on a phone started the film above the chandeliers.
 - Each change of the mode blends the bars, the field of view, the beam, the light of the shot,
   and the focus over the same time, so the frame does not jump. The image of the camera moves with the
   bars (`StageCamera.frameTo()`). A drag, a pinch, a wheel, or "Reset view" moves the camera at

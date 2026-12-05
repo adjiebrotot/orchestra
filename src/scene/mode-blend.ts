@@ -1,5 +1,7 @@
 import type { Vec3 } from '../models/tuples.ts';
 import { smoothstep } from '../math.ts';
+import { fitViewToRoom, roomExcess } from '../shots/room.ts';
+import type { ShotRoom } from '../shots/room.ts';
 import type { Focus } from './focus.ts';
 
 /**
@@ -121,6 +123,150 @@ export interface OrbitBlend {
   readonly inward: boolean;
   /** The swell of the distance at the middle of the blend, as a part of the distance. */
   readonly swell: number;
+  /**
+   * The free space of the venue, or `null` for a venue with no walls (design 2.5, 5.6). Each
+   * camera on the screen stands inside it.
+   */
+  readonly room: ShotRoom | null;
+  /**
+   * The distance of the camera of the change out of {@link room}, in meters: 0 for a camera
+   * inside it, such as each camera of the shots and the default view.
+   */
+  readonly slack: number;
+  /**
+   * The camera of the straight move from the camera of the change to the live camera, with no
+   * turn around the stage. Each frame moves it toward the live camera, as {@link base}.
+   */
+  readonly line: Vec3;
+  /**
+   * The share of the straight move in the camera on the screen, from 0 to 1: 0 with no room, and
+   * the least share that keeps the whole crane move inside the room (`leanOf()`).
+   */
+  readonly lean: number;
+}
+
+/** The number of parts of a blend that `leanOf()` tests against the room. */
+const LEAN_SAMPLES = 48;
+
+/** The number of halvings that find the share of the straight move in `leanOf()`. */
+const LEAN_ITERATIONS = 16;
+
+/**
+ * Eases a part of a blend that moves late, with the power of {@link MODE_BLEND}.
+ *
+ * @param x The weight, from 0 to 1.
+ * @returns The eased weight, from 0 to 1.
+ */
+function lateCurve(x: number): number {
+  return x ** MODE_BLEND.power;
+}
+
+/**
+ * Eases a part of a blend that moves early, with the power of {@link MODE_BLEND}.
+ *
+ * @param x The weight, from 0 to 1.
+ * @returns The eased weight, from 0 to 1.
+ */
+function earlyCurve(x: number): number {
+  return 1 - (1 - x) ** MODE_BLEND.power;
+}
+
+/**
+ * Gives the camera of a crane move at a weight, when its live camera does not move: the camera
+ * that {@link stepOrbitBlend} gives frame by frame then, with the swell.
+ *
+ * @param from The camera of the change.
+ * @param to The live camera.
+ * @param inward True when the live camera stands nearer to its point.
+ * @param swell The swell of the distance at the middle.
+ * @param w The weight, from 0 to 1.
+ * @returns The position of the camera.
+ */
+function craneAt(from: OrbitView, to: OrbitView, inward: boolean, swell: number, w: number): Vec3 {
+  const a = sphereOf(from);
+  const b = sphereOf(to);
+  const turn = (inward ? earlyCurve : lateCurve)(w);
+  const dolly = (inward ? lateCurve : earlyCurve)(w);
+  const target: Vec3 = [
+    mix(from.target[0], to.target[0], turn),
+    mix(from.target[1], to.target[1], turn),
+    mix(from.target[2], to.target[2], turn),
+  ];
+  const place: SpherePlace = {
+    azimuth: a.azimuth + shortTurn(a.azimuth, b.azimuth) * turn,
+    elevation: mix(a.elevation, b.elevation, turn),
+    distance: a.distance * (b.distance / a.distance) ** dolly * (1 + swell * Math.sin(Math.PI * w)),
+  };
+  return orbitView(target, place, from.fov).position;
+}
+
+/**
+ * Gives the slack of the room at a weight of a blend: the slack of the camera of the change at the
+ * start, and the distance of the live camera out of the room at the end.
+ *
+ * @param slack The distance of the camera of the change out of the room, in meters.
+ * @param room The room.
+ * @param live The live camera.
+ * @param w The weight, from 0 to 1.
+ * @returns The slack, in meters.
+ */
+function slackAt(slack: number, room: ShotRoom, live: OrbitView, w: number): number {
+  return Math.max(slack * (1 - w), Math.max(0, roomExcess(room, live.position)) * w);
+}
+
+/**
+ * Gives the least share of the straight move that keeps the whole crane move of a blend inside a
+ * room (design 2.5): the camera on the screen stands at that share of the way from the camera of
+ * the crane to the camera of the straight move. The room is convex, so the straight move between
+ * two cameras inside it stays inside it, and the share 1 always holds. The share holds for the
+ * whole blend, so the move keeps one smooth form, with no bend at a wall. A crane move that stays
+ * inside keeps the share 0.
+ *
+ * @param from The camera of the change.
+ * @param to The live camera at the change.
+ * @param inward True when the live camera stands nearer to its point.
+ * @param swell The swell of the distance at the middle.
+ * @param room The room.
+ * @param slack The distance of the camera of the change out of the room, in meters.
+ * @returns The share, from 0 to 1.
+ */
+function leanOf(
+  from: OrbitView,
+  to: OrbitView,
+  inward: boolean,
+  swell: number,
+  room: ShotRoom,
+  slack: number,
+): number {
+  const fits = (lean: number): boolean => {
+    for (let i = 1; i < LEAN_SAMPLES; i++) {
+      const w = i / LEAN_SAMPLES;
+      const crane = craneAt(from, to, inward, swell, w);
+      const point: Vec3 = [
+        mix(crane[0], mix(from.position[0], to.position[0], w), lean),
+        mix(crane[1], mix(from.position[1], to.position[1], w), lean),
+        mix(crane[2], mix(from.position[2], to.position[2], w), lean),
+      ];
+      if (roomExcess(room, point) > slackAt(slack, room, to, w)) {
+        return false;
+      }
+    }
+    return true;
+  };
+  if (fits(0)) {
+    return 0;
+  }
+  let low = 0;
+  let high = 1;
+  for (let k = 0; k < LEAN_ITERATIONS; k++) {
+    const middle = (low + high) / 2;
+    if (fits(middle)) {
+      high = middle;
+    } else {
+      low = middle;
+    }
+  }
+  return high;
 }
 
 /** One frame of a blend of the camera: the blend of the frame, and the camera on the screen. */
@@ -134,16 +280,28 @@ interface OrbitStep {
  *
  * @param from The camera on the screen at the change.
  * @param to The live camera of the new mode in the frame of the change.
+ * @param room The free space of the venue, or `null` for a venue with no walls.
  * @returns The blend, at the weight 0.
  */
-export function startOrbitBlend(from: OrbitView, to: OrbitView): OrbitBlend {
+export function startOrbitBlend(
+  from: OrbitView,
+  to: OrbitView,
+  room: ShotRoom | null = null,
+): OrbitBlend {
   const a = sphereOf(from);
   const b = sphereOf(to);
+  const inward = b.distance < a.distance;
+  const swell = (MODE_BLEND.swell * Math.abs(shortTurn(a.azimuth, b.azimuth))) / Math.PI;
+  const slack = room ? Math.max(0, roomExcess(room, from.position)) : 0;
   return {
     base: from,
     weight: 0,
-    inward: b.distance < a.distance,
-    swell: (MODE_BLEND.swell * Math.abs(shortTurn(a.azimuth, b.azimuth))) / Math.PI,
+    inward,
+    swell,
+    room,
+    slack,
+    line: from.position,
+    lean: room ? leanOf(from, to, inward, swell, room, slack) : 0,
   };
 }
 
@@ -157,6 +315,15 @@ export function startOrbitBlend(from: OrbitView, to: OrbitView): OrbitBlend {
  * together, on the two curves of {@link MODE_BLEND}.power. The distance swells in the middle
  * ({@link MODE_BLEND}.swell).
  *
+ * In a venue with walls, the camera on the screen stays inside the room of the blend. A crane
+ * move that would go behind a wall or above the chandeliers leans toward the straight move from
+ * the camera of the change to the live camera, by one share for the whole blend (`leanOf()`).
+ * Thus the move keeps one smooth form. A live camera that moves in the blend can still take the
+ * camera out, and that camera then comes along its line of sight toward the point that it looks
+ * at, up to the first wall ({@link fitViewToRoom}). A camera of the change outside the room, such
+ * as a free camera after a zoom out, gives a slack that goes to 0 over the blend, so the blend
+ * does not jump at its start.
+ *
  * @param blend The blend of the last frame.
  * @param live The live camera of the new mode.
  * @param w The weight of the blend in this frame, from 0 to 1.
@@ -169,11 +336,8 @@ export function stepOrbitBlend(blend: OrbitBlend, live: OrbitView, w: number): O
     return { blend: { ...next, base: live }, view: live };
   }
 
-  const power = MODE_BLEND.power;
-  const early = (x: number): number => 1 - (1 - x) ** power;
-  const late = (x: number): number => x ** power;
-  const turnCurve = blend.inward ? early : late;
-  const dollyCurve = blend.inward ? late : early;
+  const turnCurve = blend.inward ? earlyCurve : lateCurve;
+  const dollyCurve = blend.inward ? lateCurve : earlyCurve;
   const turn = blendShare(turnCurve(before), turnCurve(w));
   const dolly = blendShare(dollyCurve(before), dollyCurve(w));
 
@@ -193,7 +357,30 @@ export function stepOrbitBlend(blend: OrbitBlend, live: OrbitView, w: number): O
   const base = orbitView(target, place, fov);
   const swell = 1 + blend.swell * Math.sin(Math.PI * w);
   const view = orbitView(target, { ...place, distance: place.distance * swell }, fov);
-  return { blend: { ...next, base }, view };
+  const room = blend.room;
+  if (!room) {
+    return { blend: { ...next, base }, view };
+  }
+  // The straight move follows the live camera with the weight, as the base camera does.
+  const share = blendShare(before, w);
+  const line: Vec3 = [
+    mix(blend.line[0], live.position[0], share),
+    mix(blend.line[1], live.position[1], share),
+    mix(blend.line[2], live.position[2], share),
+  ];
+  const position: Vec3 = [
+    mix(view.position[0], line[0], blend.lean),
+    mix(view.position[1], line[1], blend.lean),
+    mix(view.position[2], line[2], blend.lean),
+  ];
+  const distance = Math.hypot(
+    position[0] - target[0],
+    position[1] - target[1],
+    position[2] - target[2],
+  );
+  const slack = slackAt(blend.slack, room, live, w);
+  const fitted = fitViewToRoom(room, { target, position, distance }, slack);
+  return { blend: { ...next, base, line }, view: { ...view, position: fitted.position } };
 }
 
 /** The place of a camera on the sphere around the point that it looks at. */

@@ -554,7 +554,7 @@ export class StageCamera {
    */
   #stepBlend(blend: CameraBlend, live: OrbitView, nowMs: number): BlendFrame {
     const w = modeBlendWeight(nowMs - blend.startMs);
-    const orbit = blend.orbit ?? startOrbitBlend(this.#shownView(), live);
+    const orbit = blend.orbit ?? startOrbitBlend(this.#shownView(), live, this.#room);
     const share = blendShare(orbit.weight, w);
     const step = stepOrbitBlend(orbit, live, w);
     blend.orbit = step.blend;

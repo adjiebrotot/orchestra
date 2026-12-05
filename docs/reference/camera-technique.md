@@ -153,7 +153,8 @@ The app follows these facts:
   it back (derived from section 4). The master shot, the default view of Free mode, also stands
   inside the room (design 4.5).
 - **The change of the camera mode (section 4).** The toggle between Free mode and Cinematic mode
-  is a crane move that starts and ends at rest (`MODE_BLEND`, design 2.5), not a cut.
+  is a crane move with no cut that starts and ends at rest (`MODE_BLEND`, design 2.5). In the
+  hall, the crane stays inside the room, as a real crane does (`leanOf()`, derived from section 5).
 - **The line (section 1).** The default view is the master shot. Each camera looks at most
   `FILM_GRAMMAR.lineAzimuth` (75°) away from the audience axis, so it stays in the hall, as the
   cameras of a concert hall do.
