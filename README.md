@@ -83,13 +83,13 @@ pnpm build
 | `Left` / `Right` | Seek 5 seconds backward or forward |
 | `Up` / `Down` | Turn the volume up or down |
 | `Home` | Return to start |
-| `C` | Toggle automatic cinematic camera |
+| `C` | Change between the free camera and the Cinematic camera |
 | `N` | Show or hide the note lights |
 | `S` | Show or hide the sheet music |
 | `M` | Toggle mute |
 | `F` | Toggle full screen |
-| `Escape` | Close drawer or dialog |
-| Drag (> 4 px) | Orbit 3D camera |
+| `Escape` | Close the drawer, a message, or a dialog |
+| Drag (> 4 px) | Orbit the free camera. A drag with the Cinematic camera changes to the free camera |
 | Scroll / Pinch | Zoom in or out |
 | Click on an animal | Turn the solo of its seat on or off (free camera only) |
 | Click on the floor | Clear each solo (free camera only) |
