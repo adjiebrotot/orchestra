@@ -25,6 +25,7 @@ import type { HallMesh } from './hall-mesh.ts';
 import { BALCONY, addBalconies, balconyStations } from './hall-balcony.ts';
 import { addBoxesSteps, boxUniforms } from './hall-boxes.ts';
 import { addCeiling, ceilingPlan, ceilingUniforms } from './hall-ceiling.ts';
+import { addCrown, crownUniforms } from './hall-crown.ts';
 import { nameUniforms } from './hall-names.ts';
 import { frontCenter, stageFront } from './hall-front.ts';
 import { addOrder, orderUniforms } from './hall-order.ts';
@@ -305,6 +306,14 @@ export const HALL_LIGHT = {
    */
   endWash: 0.35,
   /**
+   * The light of the crown of the room on the wall behind the stage (`scene/hall-crown.ts`), as
+   * color factors: a base, the strength of a warm grazing light from hidden lamps on the cornice
+   * of the stage wall, the height in hall units at which that light falls by the factor e, and the
+   * strength of a soft pool on the panel of the trophy. The crown glows as the head of the room,
+   * below the players in the rank of the light.
+   */
+  crown: [0.18, 0.55, 0.35, 0.45],
+  /**
    * The amber color of the light of the stage and of the lamps, and the dim amber color of the
    * room above. The target image of the hall (`docs/reference/hall-target.webp`) shows warm wood,
    * cream, and gold in amber light, with a room above the stage that is darker than the stage.
@@ -428,6 +437,8 @@ export function* buildHallSteps(stageSide: number): Steps<HallData> {
   addOrder(shell, room, palette);
   yield;
   addStatues(shell, room, palette);
+  yield;
+  addCrown(shell, room, palette);
   yield;
   addBalconies(shell, room, palette);
   yield;
@@ -598,6 +609,7 @@ function shellMaterial(
       ...orderUniforms(room),
       ...boxUniforms(room),
       ...ceilingUniforms(room),
+      ...crownUniforms(room),
       ...nameUniforms(room),
       uRoom: { value: new Vector4(...roomPlan(room)) },
       uBay: { value: new Vector2(...room.bayWidth) },
@@ -638,6 +650,7 @@ function shellMaterial(
       uApronSpill: { value: light.apronSpill },
       uCeilingLight: { value: new Vector2(...light.ceiling) },
       uEndWash: { value: light.endWash },
+      uCrownLight: { value: new Vector4(...light.crown) },
       uWindow: { value: new Vector2(HALL.window.bottom * unit, HALL.window.top * unit) },
       uMoon: { value: new Vector3(...HALL_LIGHT.moon) },
       uSpans: {

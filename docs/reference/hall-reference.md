@@ -68,6 +68,9 @@ makes from the facts of its sources.
   (dentils) stands under a cornice. [8] [9]
 - In a superposed order, each story of a building has a different order, with the lightest order
   at the top. [10]
+- A trophy is an ornament: an arrangement of arms, or of other objects such as musical
+  instruments. It became popular in the Italian Renaissance, and the Baroque used it in relief.
+  [14]
 
 ### The organ
 
@@ -118,9 +121,13 @@ The app has no organ (section 4). These facts stay for reference only.
   real forms and sizes where the image does not show them. The orchestra stays on a flat floor.
 - The hall is a shoebox room that scales with the stage (`hallUnit()`). It has balconies on
   columns, tall windows, a coffered ceiling with chandeliers, and stalls of red seats.
-- The hall has no organ, also where `hall-target.webp` shows one. An organ above the stage made
-  the stage end feel like the front of a church (the user, 2026-12-05). A concert hall is a secular
-  room, so the stage end uses only the forms of the classical order of the room (derived).
+- The hall has no organ, also where `hall-target.webp` shows one. An organ above the stage made the
+  stage end feel like the front of a church (the user, 2026-12-05). A concert hall is a secular
+  room, so the stage end uses only the forms of the classical order of the room (derived). The upper
+  order runs on across the wall behind the stage as the crown of the room: pilasters on pedestals, a
+  niche with an urn in each side bay, as the niches of Boston (section 3), and a panel with a gilded
+  trophy of music in the middle bay (section 3, [14]). The trophy is a lyre on crossed trumpets with
+  laurel. No part of it closes into a wreath (design 4.5, "Motifs").
 - The stage fills the full width of its end of the room, from the left wall to the right wall and
   from the wall behind it to a curved front edge: an arc that bulges toward the audience, as in
   `hall-target.webp` (section 2). Its floor is boards of the tone of the stage of the layout. The
@@ -271,6 +278,7 @@ The app has no organ (section 4). These facts stay for reference only.
 12. Organ pipe. Wikipedia. https://en.wikipedia.org/wiki/Organ_pipe
 13. Franz Sales Meyer. A Handbook of Ornament, chapters "The Symbol" and "The Laurel, and the
     Olive". Internet Archive. https://archive.org/details/handbookoforname00meyeiala
+14. Trophy of arms. Wikipedia. https://en.wikipedia.org/wiki/Trophy_of_arms
 
 ## 6. Photos
 
