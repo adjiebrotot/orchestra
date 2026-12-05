@@ -1033,6 +1033,11 @@ interface MoveCameras {
   readonly subject: Subject;
   /** Half the height of the frame at the target. */
   readonly halfHeight: number;
+  /**
+   * The factor of the part of the frame over the subject in the head test (`foregroundHead()`):
+   * the fit of the subject with no distance floor, divided by {@link MoveCameras}.halfHeight.
+   */
+  readonly scale: number;
   /** The key at the start, which is also the key of the first sample. */
   readonly from: ShotKey;
   /** The key at the end. The last sample mixes the keys, so it can differ by a rounding. */
@@ -1068,6 +1073,7 @@ interface MoveEnds {
  * @param halfHeight Half the height of the frame at the target.
  * @param from The key at the start.
  * @param to The key at the end.
+ * @param scale The factor of the part of the frame over the subject ({@link MoveCameras}.scale).
  * @returns The cameras, with none calculated.
  */
 function moveCameras(
@@ -1075,9 +1081,10 @@ function moveCameras(
   halfHeight: number,
   from: ShotKey,
   to: ShotKey,
+  scale = 1,
 ): MoveCameras {
   const keys = NEAR_SAMPLES.map((u, i) => (i === 0 ? from : mixKeys(from, to, u)));
-  return { subject, halfHeight, from, to, keys, cameras: [] };
+  return { subject, halfHeight, scale, from, to, keys, cameras: [] };
 }
 
 /**
@@ -1226,6 +1233,7 @@ function moveForeground(
         floor,
         middle,
         lens,
+        move.scale,
       );
     } else if (test === 'objects') {
       found = foregroundObject(
@@ -1497,13 +1505,16 @@ function searchClose(
   const bottom = planner.band[0] + subject.lift;
   const top = Math.min(planner.band[1], move.ceiling) + subject.lift;
   // The frame of a camera of the move: the subject fills the share of the width of its shot size,
-  // with its look room, and the frame holds its height (design 5.6).
-  const frameAt = (azimuth: number, elevation: number, arc: number): number => {
+  // with its look room, the frame holds its height, and the camera keeps the distance floor of the
+  // shot size (design 5.6).
+  const frameAt = (azimuth: number, elevation: number, arc: number, size = move.size): number => {
     const third = subject.eyes ? thirdOf(subject.facing, azimuth + arc / 2) : 0;
     const at = (a: number): number =>
-      frameHalfHeight(subject, move.size, a, elevation, third, move.fov, move.pushIn);
+      frameHalfHeight(subject, size, a, elevation, third, move.fov, move.pushIn);
     return Math.max(at(azimuth), at(azimuth + arc));
   };
+  // The same fit with no distance floor: the part of the frame that the subject fills.
+  const bareSize: ShotSize = { ...move.size, distance: 0 };
   // The frame of a camera of the move, tested with the composed camera at the push-in, where the
   // frame is closest: the fit tilts no camera, and a steep camera sees a far head higher.
   const heldFrame = (azimuth: number, elevation: number, arc: number): number => {
@@ -1602,8 +1613,13 @@ function searchClose(
     const to: ShotKey = { azimuth: azimuth + arc, elevation, zoom: move.pushIn, fov: move.fov };
     // The cameras of the move come only for a test that needs them.
     let cameras: ComposedMove | null = null;
+    // A distance floor makes the frame larger than the fit, so the subject fills less of it.
+    const scale = (): number =>
+      move.size.distance > 0
+        ? Math.min(1, frameAt(azimuth, elevation, arc, bareSize) / halfHeight)
+        : 1;
     const composed = (): ComposedMove =>
-      (cameras ??= composeMove(planner, moveCameras(subject, halfHeight, from, to)));
+      (cameras ??= composeMove(planner, moveCameras(subject, halfHeight, from, to, scale())));
     if (lineKnown === undefined) {
       const line = lineRefusal(planner, composed());
       lines.set(key, line);

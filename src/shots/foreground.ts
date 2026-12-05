@@ -211,6 +211,9 @@ function blurred(depth: number, focus: number, lens: number): boolean {
  * @param middle The place of the target of the subject in the frame, in the units of the view:
  *   the middle of the frame, or a third line of a composition (design 5.6).
  * @param lens The blur scale of the frame ({@link lensScale}), or 0 for a frame with no blur.
+ * @param scale The factor of the part of the frame over the subject ({@link FOREGROUND}.middle):
+ *   1, or less when a distance floor makes the frame larger than the fit of the subject. The
+ *   subject then fills a smaller part of the frame.
  * @returns True if a head stands in the foreground.
  */
 export function foregroundHead(
@@ -224,6 +227,7 @@ export function foregroundHead(
   chests: readonly Vec3[] = [],
   middle: readonly [number, number] = [0, 0],
   lens = 0,
+  scale = 1,
 ): boolean {
   const a = cameraAxes(camera, target);
   const tanV = Math.tan(((fov / 2) * Math.PI) / 180);
@@ -239,7 +243,8 @@ export function foregroundHead(
   // The squares of the distances, so that a head behind the limit costs no square root.
   const cover2 = FOREGROUND.coverShare * FOREGROUND.coverShare * subjectDistance2;
   const near2 = FOREGROUND.nearShare * FOREGROUND.nearShare * subjectDistance2;
-  const [middleX, middleY] = FOREGROUND.middle;
+  const middleX = FOREGROUND.middle[0] * scale;
+  const middleY = FOREGROUND.middle[1] * scale;
   const outside = FOREGROUND.edgeOutside;
   const focusDepth = Math.hypot(
     target[0] - camera[0],

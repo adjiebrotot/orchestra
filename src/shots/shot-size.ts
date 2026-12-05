@@ -15,6 +15,12 @@ export interface ShotSize {
    * sphere that the frame can cut, as the deep part of a side of the stage.
    */
   readonly inside: boolean;
+  /**
+   * The least distance from the camera to the target at the end of the push-in, in meters, or 0
+   * for no floor. The frame then grows until the camera stands this far away, and the field of
+   * view does not change.
+   */
+  readonly distance: number;
 }
 
 /**
@@ -34,31 +40,31 @@ export const SHOT_SIZES = {
    * shot at the end of the push-in is about 1.8 times larger. A knee shot at 0.36 showed the head
    * at a median of 0.45 of the frame height.
    */
-  solo: { share: 0.22, inside: true },
+  solo: { share: 0.22, inside: true, distance: 0 },
   /**
    * A group shot of the players of a section, or a two-shot of a small group. The section stands
    * on its third line, and the look room on the other side holds the rest of the width. The
    * section fills less than half of the width, so the stage around it shows and its faces stay
    * small.
    */
-  section: { share: 0.42, inside: true },
+  section: { share: 0.42, inside: true, distance: 0 },
   /**
    * A group shot of the front half of one side of the stage (views 03 and 04 of `scene.png`). The
    * frame holds the sphere of the side across its width, and it cuts the deep part of the side.
    */
-  side: { share: 1, inside: false },
+  side: { share: 1, inside: false, distance: 0 },
   /**
    * A shot of the conductor from behind, with its raised arms (view 05 of `scene.png`). In view
    * 05, the bear fills about 0.45 of a 16:9 frame, and thus about 0.35 of a 21:9 frame of the
    * same height. The frame at the end of the push-in is about 1.75 times larger: a full figure
    * shot of the bear on its podium, with the players in front of it.
    */
-  conductor: { share: 0.2, inside: true },
+  conductor: { share: 0.2, inside: true, distance: 0 },
   /**
    * The view over the shoulder of the conductor at the orchestra (view 02 of `scene.png`): a long
    * shot of the players behind the bear. The frame is about as wide as the stage.
    */
-  conductorBack: { share: 0.6, inside: false },
+  conductorBack: { share: 0.6, inside: false, distance: 0 },
 } as const satisfies Readonly<Record<string, ShotSize>>;
 
 /** The margins of the frame of a close shot, as parts of half the width or half the height. */
@@ -141,6 +147,7 @@ function depthScale(depth: number, distance: number): number {
  * - With `inside`, the outline stays inside the side edges, with the target on its third line.
  * - With the eyes on the upper third line, the frame holds the top of each head below its top
  *   edge and each low point above its bottom edge.
+ * - The camera stands at least at the distance floor of the shot size from the target.
  *
  * A point near the camera looks larger, and a camera above the subject sees a far point higher in
  * the frame. After a first pass with no perspective, each pass scales the offsets of the points
@@ -220,7 +227,8 @@ export function frameHalfHeight(
         tall = Math.max(tall, below / ((1 + line - margins.bottom) * zoom));
       }
     }
-    half = Math.max(tall, width / CINEMA_ASPECT);
+    // At the closest zoom, the camera stands `half × zoom / tanV` from the target.
+    half = Math.max(tall, width / CINEMA_ASPECT, (size.distance * tanV) / zoom);
     distance = half / tanV;
   }
   return half;
