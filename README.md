@@ -17,6 +17,12 @@ Live site: <https://www.pawchestra.com/>
   <https://www.pawchestra.com/#demo=bach-bwv1047>.
 - **SoundFont synth.** An AudioWorklet plays the instruments from a SoundFont, with the reverb of
   a real concert hall.
+- **Three venues.** The setting "Scene" in the tab "Settings" puts the stage in one of three
+  places:
+  - "Concert hall": a shoebox hall of wood, ivory, and gold, with an organ. This venue is the
+    default.
+  - "Town": the Christmas market of an old Nordic town on a winter evening.
+  - "Island": the beach of a tropical island on a sunny day.
 - **Camera.** Select the cinematic camera, which follows the sections that play, or the free
   orbit camera.
 - **Section controls.** Solo or mute each section. The stage beam follows the soloists.
