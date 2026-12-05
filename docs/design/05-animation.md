@@ -2135,13 +2135,17 @@ copy these numbers of the design:
   does not fill the frame.
 - No other object nearer than 0.9 of the focus depth covers more than 15% of a 20 × 20 grid,
   except the blurred boxes of a dirty frame.
-- The points of the body of no other animal in front of the subject cover more than
-  `FOREGROUND.bodyShare` of that grid, also in a dirty frame (`foregroundBody()`). A point is in
-  front when it is nearer than `FOREGROUND.objectNear` of the focus depth. A neighbor at the depth
-  of the subject does not count, because the wide frames of the close shots show the neighbors,
-  and the players behind the subject of a low camera then refused most low cameras. Each row of
-  the grid counts the cells from the first to the last point of the body. A choir shot has no such
-  test, because the orchestra stands under the singers.
+- The body of no other animal in front of the subject covers more than `FOREGROUND.bodyShare` of
+  the frame, or more than `FOREGROUND.subjectCover` of the outline of the subject, also in a dirty
+  frame (`foregroundBody()`). An animal is in front when the middle of its body is nearer than the
+  focus, and then its whole body counts: a count of only its near points misses the half of a
+  large body at the depth of the focus. The share limit is about the share of a solo subject, so
+  no animal in front looks larger than the subject, and the eye goes to the subject. Each row of
+  the grid (`FOREGROUND.bodyGrid`) counts the cells from the first to the last point of a body. A
+  neighbor at about the depth of the subject covers about as much of the frame as the subject, so
+  it passes when it does not cover the subject. The wide frames of the close shots show the
+  neighbors, as the frames of a concert film do. A choir shot has no such test, because the
+  orchestra stands under the singers.
 - A section camera sees the face of each subject player whose head is nearer than the target:
   the line from the head to the camera turns at most `FACE_TURN` (a profile) from the front of the
   player (`Subject.faces`). A camera behind the first desk showed the back of the head of the

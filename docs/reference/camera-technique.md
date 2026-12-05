@@ -210,10 +210,13 @@ The app follows these facts:
   always count, so no near animal fills the edge of the frame. A very large head of a neighbor
   at the depth of the subject counts too (`FOREGROUND.besideRadius`). Thus a solo camera can stay
   low behind the heads of the front rows. The head stays almost sharp (see "The soft shoulder"
-  below), so it takes less of the frame than the third of a soft shoulder. The body of another
-  animal in front of the subject covers at most `FOREGROUND.bodyShare` of the frame, also in a
-  dirty frame, so that the eye goes to the subject. A neighbor at the depth of the subject can
-  show, as the neighbors of a player show in a wide frame of a concert film.
+  below), so it takes less of the frame than the third of a soft shoulder. The whole body of
+  another animal in front of the subject covers at most `FOREGROUND.bodyShare` (0.05) of the
+  frame and at most `FOREGROUND.subjectCover` (0.03) of the subject, also in a dirty frame. This
+  limit is much smaller than the third of a shoulder, because a solo subject fills only about 0.04
+  of its long shot, and a larger animal in front reads as the subject (derived from [12]). A
+  neighbor at the depth of the subject can show, as the neighbors of a player show in a wide frame
+  of a concert film.
 - **The distance to the animals (section 3).** Each animal in the frame of a close shot, also a
   head of a dirty frame, stays at least `ANIMAL_FLOOR` (2.2 m) from the camera, because a close
   shot of one animal shows too little of the orchestra and looks cramped. At that distance, a

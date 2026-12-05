@@ -115,9 +115,9 @@ const FOREGROUND = {
    */
   edgeOutside: 0.5,
   /**
-   * The boxes of another object, and the points of the body of another animal, count as
-   * foreground when they are nearer to the camera than this part of the depth of the focus. A
-   * neighbor of the subject stands at about the same depth, and it does not count.
+   * The boxes of another object count as foreground when they are nearer to the camera than this
+   * part of the depth of the focus. A neighbor of the subject stands at about the same depth, and
+   * it does not count.
    */
   objectNear: 0.9,
   /**
@@ -126,17 +126,29 @@ const FOREGROUND = {
    * 45% of the shots of the first violins.
    */
   objectShare: 0.15,
-  /**
-   * The largest part of the frame that the points of the body of one other animal in front of the
-   * subject cover (`objectNear`). The rule also holds in a dirty frame, because the lens leaves a
-   * near body almost sharp. A red fox in a sixth of the frame read as the subject of a shot of the
-   * tan fox. A thin strip of a body at the edge stays. A neighbor at the depth of the subject does
-   * not count, because the wide frames of the close shots show the neighbors. When it counted, the
-   * players behind a low camera's subject refused most low cameras.
-   */
-  bodyShare: 0.08,
-  /** The cells on each side of the grid of the frame that measures the cover. */
+  /** The cells on each side of the grid of the frame that measures the cover of an object. */
   cells: 20,
+  /**
+   * The largest part of the frame that the whole body of one other animal in front of the subject
+   * covers ({@link foregroundBody}), on the grid of {@link FOREGROUND}.bodyGrid. A solo subject
+   * covers a median of 0.040 of its frame, and one solo in four 0.048 or more. Thus no animal in
+   * front looks larger than a usual subject, so the eye goes to the subject. A fox at the edge in
+   * front of a horn covered 0.073. The rule also holds in a dirty frame, because the lens leaves a
+   * near body almost sharp.
+   */
+  bodyShare: 0.05,
+  /**
+   * The largest part of the outline of the subject that the body of one other animal in front of
+   * it covers, on the grid of {@link FOREGROUND}.bodyGrid. The outlines come from the bodies in the
+   * bind pose, and their row spans fill the gaps between the limbs. Thus a small part stays, for
+   * the error of the outlines. A mouse in front of the legs of a monkey covered 0.25 of it.
+   */
+  subjectCover: 0.03,
+  /**
+   * The columns and the rows of the grid of the frame that measures the cover of a body. The cells
+   * are square in the 21:9 frame of Cinematic mode, and a solo subject fills about 200 of them.
+   */
+  bodyGrid: [105, 45],
   /**
    * The dirty frame (`docs/reference/camera-technique.md`): a near head, or a near box of another
    * object, that the depth of field blurs can stand at one side edge of the frame, as the shoulder
@@ -494,33 +506,175 @@ function placePart(body: StageBody, part: BodyPart): void {
 }
 
 /** The first column of the points of a body in each row of the grid of the frame. */
-const rowStarts = new Int32Array(FOREGROUND.cells);
+const rowStarts = new Int32Array(FOREGROUND.bodyGrid[1]);
 
-/** The last column of the points of a body in each row of the grid of the frame. */
-const rowEnds = new Int32Array(FOREGROUND.cells);
+/** The last column of the points of a body in each row of the grid of the frame, or -1. */
+const rowEnds = new Int32Array(FOREGROUND.bodyGrid[1]);
 
 /**
  * The points of a body outside each side edge of the frame in each row: bit 1 for the left edge,
  * bit 2 for the right edge.
  */
-const rowEdges = new Uint8Array(FOREGROUND.cells);
+const rowEdges = new Uint8Array(FOREGROUND.bodyGrid[1]);
+
+/** The first column of the outline of the subject in each row of the grid of the frame. */
+const subjectStarts = new Int32Array(FOREGROUND.bodyGrid[1]);
+
+/** The last column of the outline of the subject in each row of the grid of the frame, or -1. */
+const subjectEnds = new Int32Array(FOREGROUND.bodyGrid[1]);
+
+/** The frame of a camera for the row spans of a body. */
+interface SpanView {
+  /** The camera. */
+  readonly camera: Vec3;
+  /** The axes of the camera. */
+  readonly axes: CameraAxes;
+  /** Half the width of the frame at a depth of 1 m. */
+  readonly tanH: number;
+  /** Half the height of the frame at a depth of 1 m. */
+  readonly tanV: number;
+}
 
 /**
- * Tells if the body of another animal in front of the subject covers more than 8% of the frame of
- * a close camera (design 5.6). The points of a body count when they are nearer to the camera than
- * {@link FOREGROUND}.objectNear of the depth of the focus. Each row of a grid of 20 × 20 over the
- * frame counts the cells from the first to the last column of its points, and a row with points
- * beyond a side edge reaches that edge. The rule also holds in a dirty frame, because the lens
- * leaves a near body almost sharp.
+ * Tells if a sphere has a part in front of a camera and inside its frame.
+ *
+ * @param view The frame.
+ * @param center The middle of the sphere.
+ * @param radius The radius of the sphere.
+ * @returns True if a part of the sphere can be in the frame.
+ */
+function sphereInView(view: SpanView, center: Vec3, radius: number): boolean {
+  const { axes: a, camera } = view;
+  const dx = center[0] - camera[0];
+  const dy = center[1] - camera[1];
+  const dz = center[2] - camera[2];
+  const depth = dx * a.fx + dy * a.fy + dz * a.fz;
+  if (depth + radius <= 0) {
+    return false;
+  }
+  const far = Math.max(depth, 0) + radius;
+  return (
+    Math.abs(dx * a.rx + dz * a.rz) - radius <= far * view.tanH &&
+    Math.abs(dx * a.ux + dy * a.uy + dz * a.uz) - radius <= far * view.tanV
+  );
+}
+
+/**
+ * Adds the points of a body in a frame to row spans on the grid of {@link FOREGROUND}.bodyGrid:
+ * the first and the last column of the points in each row. A row with points beyond a side edge
+ * of the frame reaches that edge.
+ *
+ * @param body The body.
+ * @param view The frame.
+ * @param starts The first column of each row, or the column count for an empty row.
+ * @param ends The last column of each row, or -1 for an empty row.
+ */
+function addSpans(body: StageBody, view: SpanView, starts: Int32Array, ends: Int32Array): void {
+  const [columns, rows] = FOREGROUND.bodyGrid;
+  const { axes: a, camera, tanH, tanV } = view;
+  const [cx, cy, cz] = camera;
+  rowEdges.fill(0);
+  const p = body.points;
+  for (const part of body.parts) {
+    if (!sphereInView(view, part.center, part.radius)) {
+      continue;
+    }
+    placePart(body, part);
+    for (let i = part.start * 3; i < part.end * 3; i += 3) {
+      const dx = (p[i] ?? 0) - cx;
+      const dy = (p[i + 1] ?? 0) - cy;
+      const dz = (p[i + 2] ?? 0) - cz;
+      const depth = dx * a.fx + dy * a.fy + dz * a.fz;
+      if (depth <= NEAR_DEPTH) {
+        continue;
+      }
+      const y = (dx * a.ux + dy * a.uy + dz * a.uz) / (depth * tanV);
+      if (Math.abs(y) >= 1) {
+        continue;
+      }
+      const x = (dx * a.rx + dz * a.rz) / (depth * tanH);
+      const row = Math.floor(((y + 1) * rows) / 2);
+      if (Math.abs(x) >= 1) {
+        rowEdges[row] = (rowEdges[row] ?? 0) | (x < 0 ? 1 : 2);
+        continue;
+      }
+      const column = Math.floor(((x + 1) * columns) / 2);
+      starts[row] = Math.min(starts[row] ?? columns, column);
+      ends[row] = Math.max(ends[row] ?? -1, column);
+    }
+  }
+  for (let row = 0; row < rows; row++) {
+    const edges = rowEdges[row] ?? 0;
+    if ((ends[row] ?? -1) < 0 && edges !== 3) {
+      continue;
+    }
+    if (edges & 1) {
+      starts[row] = 0;
+    }
+    if (edges & 2) {
+      ends[row] = columns - 1;
+    }
+  }
+}
+
+/**
+ * Counts the cells of row spans.
+ *
+ * @param starts The first column of each row.
+ * @param ends The last column of each row, or -1 for an empty row.
+ * @returns The number of cells.
+ */
+function spanCells(starts: Int32Array, ends: Int32Array): number {
+  let cells = 0;
+  for (const [row, end] of ends.entries()) {
+    if (end >= 0) {
+      cells += end - (starts[row] ?? 0) + 1;
+    }
+  }
+  return cells;
+}
+
+/**
+ * Counts the cells of the row spans of a body ({@link rowStarts}) inside the outline of the subject
+ * ({@link subjectStarts}).
+ *
+ * @returns The number of cells.
+ */
+function subjectOverlap(): number {
+  let cells = 0;
+  for (const [row, end] of rowEnds.entries()) {
+    const subjectEnd = subjectEnds[row] ?? -1;
+    if (end < 0 || subjectEnd < 0) {
+      continue;
+    }
+    const first = Math.max(rowStarts[row] ?? 0, subjectStarts[row] ?? 0);
+    const last = Math.min(end, subjectEnd);
+    cells += Math.max(0, last - first + 1);
+  }
+  return cells;
+}
+
+/**
+ * Tells if the body of another animal in front of the subject is too large in the frame of a
+ * close camera, or covers the subject (design 5.6). An animal is in front when the middle of its
+ * body is nearer to the camera than the focus. Then its whole body counts, because the eye reads a
+ * large near animal as the subject. A neighbor at about the depth of the subject covers about as
+ * much of the frame as the subject, so it passes when it does not cover the subject.
+ *
+ * Each row of the grid of {@link FOREGROUND}.bodyGrid counts the cells from the first to the last
+ * column of the points of the body, and a row with points beyond a side edge reaches that edge.
+ * The body fails when it covers more than {@link FOREGROUND}.bodyShare of the frame, or more than
+ * {@link FOREGROUND}.subjectCover of the outline of the subject bodies. The rule also holds in a
+ * dirty frame, because the lens leaves a near body almost sharp.
  *
  * @param bodies The bodies of the players and of the conductor.
- * @param members The owners of the subject players. Their bodies do not count.
+ * @param members The owners of the subject players. Their bodies make the outline of the subject.
  * @param focus The point of the subject that sets the depth.
  * @param camera The camera.
  * @param target The point that the camera looks at.
  * @param fov The vertical field of view, in degrees.
  * @param aspect The width of the frame divided by its height.
- * @returns True if a body covers too much of the frame.
+ * @returns True if a body in front of the subject is too large or covers it.
  */
 export function foregroundBody(
   bodies: readonly StageBody[],
@@ -533,76 +687,43 @@ export function foregroundBody(
 ): boolean {
   const a = cameraAxes(camera, target);
   const tanV = Math.tan(((fov / 2) * Math.PI) / 180);
-  const tanH = tanV * aspect;
+  const view: SpanView = { camera, axes: a, tanH: tanV * aspect, tanV };
   const [cx, cy, cz] = camera;
   const focusDepth = (focus[0] - cx) * a.fx + (focus[1] - cy) * a.fy + (focus[2] - cz) * a.fz;
-  // A point nearer than this depth is in front of the subject.
-  const limit = FOREGROUND.objectNear * focusDepth;
-  const n = FOREGROUND.cells;
-  const most = FOREGROUND.bodyShare * n * n;
-  // Tells if a sphere has a part nearer than the depth limit and in the frame.
-  const ahead = (center: Vec3, radius: number): boolean => {
-    const dx = center[0] - cx;
-    const dy = center[1] - cy;
-    const dz = center[2] - cz;
-    const depth = dx * a.fx + dy * a.fy + dz * a.fz;
-    if (depth - radius >= limit || depth + radius <= 0) {
-      return false;
-    }
-    const far = Math.max(depth, 0) + radius;
-    return (
-      Math.abs(dx * a.rx + dz * a.rz) - radius <= far * tanH &&
-      Math.abs(dx * a.ux + dy * a.uy + dz * a.uz) - radius <= far * tanV
-    );
-  };
+  const [columns, rows] = FOREGROUND.bodyGrid;
+  const most = FOREGROUND.bodyShare * columns * rows;
+  // The outline of the subject comes at the first body in front of it.
+  let subjectCells = -1;
   for (const body of bodies) {
-    if (members.includes(body.owner) || !ahead(body.center, body.radius)) {
+    if (members.includes(body.owner)) {
       continue;
     }
-    rowStarts.fill(n);
-    rowEnds.fill(-1);
-    rowEdges.fill(0);
-    const p = body.points;
-    for (const part of body.parts) {
-      if (!ahead(part.center, part.radius)) {
-        continue;
-      }
-      placePart(body, part);
-      for (let i = part.start * 3; i < part.end * 3; i += 3) {
-        const dx = (p[i] ?? 0) - cx;
-        const dy = (p[i + 1] ?? 0) - cy;
-        const dz = (p[i + 2] ?? 0) - cz;
-        const depth = dx * a.fx + dy * a.fy + dz * a.fz;
-        if (depth <= NEAR_DEPTH || depth >= limit) {
-          continue;
-        }
-        const y = (dx * a.ux + dy * a.uy + dz * a.uz) / (depth * tanV);
-        if (Math.abs(y) >= 1) {
-          continue;
-        }
-        const x = (dx * a.rx + dz * a.rz) / (depth * tanH);
-        const row = Math.floor(((y + 1) * n) / 2);
-        if (Math.abs(x) >= 1) {
-          rowEdges[row] = (rowEdges[row] ?? 0) | (x < 0 ? 1 : 2);
-          continue;
-        }
-        const column = Math.floor(((x + 1) * n) / 2);
-        rowStarts[row] = Math.min(rowStarts[row] ?? n, column);
-        rowEnds[row] = Math.max(rowEnds[row] ?? -1, column);
-      }
+    const [bx, by, bz] = body.center;
+    const middle = (bx - cx) * a.fx + (by - cy) * a.fy + (bz - cz) * a.fz;
+    if (middle >= focusDepth || !sphereInView(view, body.center, body.radius)) {
+      continue;
     }
-    let covered = 0;
-    for (let row = 0; row < n; row++) {
-      const end = rowEnds[row] ?? -1;
-      if (end < 0) {
-        continue;
-      }
-      const edges = rowEdges[row] ?? 0;
-      const first = edges & 1 ? 0 : (rowStarts[row] ?? 0);
-      const last = edges & 2 ? n - 1 : end;
-      covered += last - first + 1;
+    rowStarts.fill(columns);
+    rowEnds.fill(-1);
+    addSpans(body, view, rowStarts, rowEnds);
+    const covered = spanCells(rowStarts, rowEnds);
+    if (covered === 0) {
+      continue;
     }
     if (covered > most) {
+      return true;
+    }
+    if (subjectCells < 0) {
+      subjectStarts.fill(columns);
+      subjectEnds.fill(-1);
+      for (const member of bodies) {
+        if (members.includes(member.owner)) {
+          addSpans(member, view, subjectStarts, subjectEnds);
+        }
+      }
+      subjectCells = spanCells(subjectStarts, subjectEnds);
+    }
+    if (subjectCells > 0 && subjectOverlap() > FOREGROUND.subjectCover * subjectCells) {
       return true;
     }
   }

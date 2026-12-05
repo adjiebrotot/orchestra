@@ -19,7 +19,8 @@ import type { ShotKind, ShotPlan } from './types.ts';
  * - `sight`: a camera with no clear line to the head, the hands, or the instrument.
  * - `line`: no clear line to the target between the samples of the move.
  * - `object`: another large object in the foreground.
- * - `body`: a large part of the body of another animal in the foreground.
+ * - `body`: the body of another animal in front of the subject that is too large in the frame or
+ *   covers the subject.
  */
 export type CameraRefusal =
   | 'axis'
