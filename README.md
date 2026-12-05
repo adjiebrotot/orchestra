@@ -24,10 +24,9 @@ Live site: <https://www.pawchestra.com/>
   - "Town": the Christmas market of an old Nordic town on a winter evening.
   - "Island": the beach of a tropical island on a sunny day.
 - **Camera.** The free camera orbits the stage with a drag. The Cinematic camera (the clapperboard
-  button of the bar, or the key C) cuts between film shots of the sections that play, in a 21:9
-  frame.
+  button of the bar, or the key C) cuts between shots of the sections that play, in a 21:9 frame.
 - **Seats.** The tab "Seats" has a row for each seat, with the buttons "Mute" and "Solo". With the
-  free camera, a click on an animal turns the solo of its seat on or off, and a click on the floor
+  free camera, a click on an animal turns the solo of its seat on or off. A click on the floor
   clears each solo. A solo moves the spotlight to the soloed players.
 - **Notes on screen.** The setting "Show notes" shows the note lights or the sheet music of the
   piece above the bar. The note lights are a roll of the notes, with one lane for each seat.
@@ -39,7 +38,7 @@ Live site: <https://www.pawchestra.com/>
 ### Server features
 
 The repository also holds a server in `packages/server/`. It adds "Sign in", the pages "Discover"
-and "Create", a library of pieces for each account, and an AI model that edits a score or writes
+and "Create", and a library of pieces for each account. An AI model also edits a score or writes
 new music. A launch flag hides these features until their launch (design 10.11 in
 [`docs/design/10-accounts-library.md`](docs/design/10-accounts-library.md)). The live site shows
 only the player.
@@ -171,8 +170,8 @@ always gives the correct pose.
 - `tools/`: The build scripts, the probes, and the image tools
   ([`docs/agents/commands.md`](docs/agents/commands.md)).
 
-The modules `midi/`, `score/`, `pose/`, `models/`, `shots/`, and `notation/` are pure. They get all inputs as
-arguments, read no clock, and touch no DOM, so they also run in Node. Design 7.1 in
+The modules `midi/`, `score/`, `pose/`, `models/`, `shots/`, and `notation/` are pure. They get
+all inputs as arguments, read no clock, and touch no DOM, so they also run in Node. Design 7.1 in
 [`docs/design/07-architecture.md`](docs/design/07-architecture.md) gives the details.
 
 ## Contributing
