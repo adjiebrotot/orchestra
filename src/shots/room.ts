@@ -197,3 +197,51 @@ export function fitKeyToRoom(
   }
   out.distance = inside;
 }
+
+/** A camera that looks at a target, such as the default view of design 4.5. */
+export interface RoomView {
+  /** The point that the camera looks at. */
+  readonly target: Vec3;
+  /** The camera position. */
+  readonly position: Vec3;
+  /** The distance from the camera to the target, in meters. */
+  readonly distance: number;
+}
+
+/**
+ * Keeps a camera that looks at a target inside a room (design 4.5, 5.6), such as the default view
+ * of a tall window, which stands behind the wall at the audience end. A camera inside the room
+ * keeps its exact position. A camera outside it moves along its line of sight toward the target,
+ * up to the first wall. Thus the camera keeps its direction, and the target keeps its place in the
+ * frame. The result is continuous in the view, so a resize of the window moves the camera with no
+ * jump. Pure: the same input gives the same view.
+ *
+ * @param room The room.
+ * @param view The view. A view with its target outside the room does not change.
+ * @returns The view itself when the camera stands inside the room, else a new view.
+ */
+export function fitViewToRoom(room: ShotRoom, view: RoomView): RoomView {
+  const { target, position } = view;
+  if (roomExcess(room, position) <= 0 || roomExcess(room, target) > 0) {
+    return view;
+  }
+
+  const dx = position[0] - target[0];
+  const dy = position[1] - target[1];
+  const dz = position[2] - target[2];
+  const distance = Math.hypot(dx, dy, dz);
+  // The room is convex, so the line of sight leaves it at the nearest wall that it goes toward.
+  let reach = distance;
+  for (const [nx, ny, nz, d] of room.planes) {
+    const along = (nx * dx + ny * dy + nz * dz) / distance;
+    if (along > 0) {
+      reach = Math.min(reach, (d - (nx * target[0] + ny * target[1] + nz * target[2])) / along);
+    }
+  }
+  const share = reach / distance;
+  return {
+    target,
+    position: [target[0] + dx * share, target[1] + dy * share, target[2] + dz * share],
+    distance: reach,
+  };
+}
