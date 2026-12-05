@@ -184,9 +184,9 @@ The app follows these facts:
   (`SHOT_SIZES`) at the end of its push-in, its closest moment. A solo is a long shot of one
   player with its neighbors. A section shot is a group-shot or a two-shot, and a side view a
   group-shot of the front half of one side. The close conductor shot is a full figure shot of the
-  bear on its podium from behind, with the players around it. The camera of a solo and of the
-  close conductor shot stands at least `GROUP_DISTANCE` (6 m) from the target, with its lens of
-  24° or 26°. The frame grows with the distance, and the field of view stays. Thus the shot shows
+  bear on its podium from behind, with the players around it. The camera of a solo and of each
+  conductor shot stands at least `GROUP_DISTANCE` (6 m) from the target, with its lens of 24° to
+  30°. The frame grows with the distance, and the field of view stays. Thus the shot shows
   the full body of the subject, its chair or its podium, its stand, and its neighbors. No shot is a
   close-up of a face, a paw, or an instrument, because a close shot of one animal shows too little
   of the orchestra and looks cramped. The frame holds the head with no ears

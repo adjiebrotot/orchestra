@@ -1962,7 +1962,7 @@ shot keep the target of the default view, because they join that view.
 |---|---|---|
 | wide | the default view of 4.5, or a variant (`WIDE_VARIANTS`) | the full stage |
 | high | high, near the front | the full stage |
-| conductor | behind the bear: close, or over the shoulder at the players | a full figure shot of the bear on its podium from `GROUP_DISTANCE` or more, or a long shot of the players |
+| conductor | behind the bear: close, or over the shoulder at the players | a full figure shot of the bear on its podium, or a long shot of the players, from `GROUP_DISTANCE` or more |
 | side | low, from the front of one side | a group shot of its front half |
 | section | low, from the front of one group | a group shot |
 | solo | from the front of one player: low, or over the front rows | a long shot of the player and its neighbors from `GROUP_DISTANCE` or more |
@@ -2024,7 +2024,7 @@ times its width. Thus a close shot fits the width of its subject with the shot s
   move never ends closer than its shot size. A close shot of one animal shows too little of the
   orchestra and looks cramped. Thus a section shot shows the stage around its group. No shot is a
   close-up of a face, a paw, or an instrument.
-- **The distance floor** (`ShotSize.distance`). A solo and the close view of the conductor keep
+- **The distance floor** (`ShotSize.distance`). A solo and the two views of the conductor keep
   their camera at least `GROUP_DISTANCE` from the target at the end of the push-in. The frame
   grows with the distance, and the field of view stays. Thus the shot shows the full body of its
   subject, the chair or the podium, the stand, and the players around it. A concert film frames
@@ -2033,7 +2033,8 @@ times its width. Thus a close shot fits the width of its subject with the shot s
   over the subject scales that part by the fit with no floor (`MoveCameras.scale`). From that
   distance, a low camera often sees the body of a player of the front rows in front of the
   subject (`FOREGROUND.bodyShare`). Thus many solos take a higher band of the search, over the
-  front rows.
+  front rows. The view over the shoulder fits a sphere about as wide as the stage, so only its
+  camera at a small stage came nearer than the floor.
 - A solo, a section, or the conductor stays inside the side edges, with the target on its third
   line and the look room on the other side. A side view and the view over the shoulder fit a
   sphere, and the frame cuts its deep part. A side view holds the heads and the hands of the

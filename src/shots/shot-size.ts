@@ -24,11 +24,12 @@ export interface ShotSize {
 }
 
 /**
- * The least distance from the camera of a solo shot or of the close conductor shot to its target
- * at the end of the push-in, in meters (design 5.6). A concert film frames a player in its group.
- * From this distance, a lens of 24° to 26° shows the full body of the subject with its chair or
- * its podium, its stand, and the players around it. A fit to the subject alone put one animal
- * across most of the frame height, and the shot looked cramped.
+ * The least distance from the camera of a solo shot, of the close conductor shot, or of the view
+ * over the shoulder of the conductor to its target at the end of the push-in, in meters (design
+ * 5.6). A concert film frames a player in its group. From this distance, a lens of 24° to 30°
+ * shows the full body of the subject with its chair or its podium, its stand, and the players
+ * around it. A fit to the subject alone put one animal across most of the frame height, and the
+ * shot looked cramped.
  */
 export const GROUP_DISTANCE = 6;
 
@@ -37,9 +38,9 @@ export const GROUP_DISTANCE = 6;
  * of a close shot has the aspect 21:9, so it fits the width of its subject. A frame that fits the
  * height of the subject shows about 2.3 times its width, and a solo shot then showed about eight
  * players. A close shot of one animal shows too little of the orchestra and looks cramped, so the
- * closest frames stay wide: a solo and the close conductor shot are long shots from at least
- * {@link GROUP_DISTANCE}, and a section shot shows the stage around its group. No close shot
- * shows only a face, a paw, or an instrument.
+ * closest frames stay wide: a solo, the close conductor shot, and the view over the shoulder are
+ * long shots from at least {@link GROUP_DISTANCE}, and a section shot shows the stage around its
+ * group. No close shot shows only a face, a paw, or an instrument.
  */
 export const SHOT_SIZES = {
   /**
@@ -76,9 +77,11 @@ export const SHOT_SIZES = {
   conductor: { share: 0.2, inside: true, distance: GROUP_DISTANCE },
   /**
    * The view over the shoulder of the conductor at the orchestra (view 02 of `scene.png`): a long
-   * shot of the players behind the bear. The frame is about as wide as the stage.
+   * shot of the players behind the bear. The frame is about as wide as the stage. The camera
+   * stands at least {@link GROUP_DISTANCE} from the target: the fit of the sphere alone put it
+   * about 5.5 m from the target of a small stage.
    */
-  conductorBack: { share: 0.6, inside: false, distance: 0 },
+  conductorBack: { share: 0.6, inside: false, distance: GROUP_DISTANCE },
 } as const satisfies Readonly<Record<string, ShotSize>>;
 
 /** The margins of the frame of a close shot, as parts of half the width or half the height. */
