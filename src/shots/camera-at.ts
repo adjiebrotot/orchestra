@@ -8,7 +8,7 @@ import { SHOT_BEAM_OPACITY } from './beam-opacity.ts';
 import { keyDistance, writeKeyPosition } from './camera-keys.ts';
 import { CAMERA_DRIFT, turnTarget, writeDrift } from './drift.ts';
 import { writeLookPoint } from './grammar.ts';
-import { fitKeyToRoom, roomExcess } from './room.ts';
+import { fitKeyToRoom, roomExcess, roomTop } from './room.ts';
 import type { RoomKey, ShotRoom } from './room.ts';
 import { writeShadowFit } from './shadow-fit.ts';
 import { SHOT_LIGHT, SHOT_SPOT } from './shot-light.ts';
@@ -99,6 +99,12 @@ const driftTurn: [number, number] = [0, 0];
 /** The key of the camera after {@link fitKeyToRoom}, which `writeShotCamera()` writes before it reads it. */
 const roomKey: RoomKey = { azimuth: 0, elevation: 0, distance: 0 };
 
+/** The number of parts of a move that `topFactor()` tests against the top of the room. */
+const TOP_SAMPLES = 32;
+
+/** The key of a part of the move, which `topFactor()` writes before it reads it. */
+const topKey: ScratchKey = { azimuth: 0, elevation: 0, zoom: 1, fov: FIELD_OF_VIEW };
+
 /**
  * Writes the key of a shot at a part of its move, and gives its distance (design 5.6). A wide shot
  * follows the landscape rule and the portrait rule of design 4.5.
@@ -138,6 +144,41 @@ function writeMoveKey(
 }
 
 /**
+ * Gives the factor of the distance that keeps the whole move of a shot under the top of a room
+ * (design 5.6), such as under the chandeliers of the hall. The factor holds for the whole move, so
+ * the path keeps its form: it comes nearer to the target, with the same angles, and it never bends
+ * at the top or turns back. A move that stays under the top keeps the factor 1. The test reads
+ * {@link TOP_SAMPLES} parts of the move. A part between two of them can stand a little higher,
+ * and the fit of the room takes it under the top along its line of sight.
+ *
+ * @param plan The plan.
+ * @param shot The shot.
+ * @param aspect The aspect of the view.
+ * @param from The key at the start of the move.
+ * @param room The room.
+ * @returns The factor, from 0 to 1.
+ */
+function topFactor(
+  plan: ShotPlan,
+  shot: Shot,
+  aspect: number,
+  from: ShotKey,
+  room: ShotRoom,
+): number {
+  const rise = roomTop(room) - shot.target[1];
+  if (!Number.isFinite(rise) || rise <= 0) {
+    return 1;
+  }
+
+  let highest = 0;
+  for (let i = 0; i <= TOP_SAMPLES; i++) {
+    const distance = writeMoveKey(plan, shot, i / TOP_SAMPLES, aspect, from, topKey);
+    highest = Math.max(highest, distance * Math.sin(topKey.elevation));
+  }
+  return highest > rise ? rise / highest : 1;
+}
+
+/**
  * Writes the camera of a shot at a part of its move, and the point that it looks at for the
  * composition of the shot (design 5.6), from the key of {@link writeMoveKey}.
  *
@@ -148,8 +189,9 @@ function writeMoveKey(
  * @param out The position to write.
  * @param look The point to write that the camera looks at.
  * @param from The key at the start of the move: the `from` key of the shot by default.
- * @param room The free space of the venue, or `null` for a venue with no walls. A camera outside
- *   it swings toward the audience axis until it stands inside ({@link fitKeyToRoom}).
+ * @param room The free space of the venue, or `null` for a venue with no walls. A move that would
+ *   rise above its top comes nearer as a whole ({@link topFactor}), and a camera outside it swings
+ *   toward the audience axis until it stands inside ({@link fitKeyToRoom}).
  * @returns The vertical field of view, in degrees.
  */
 function writeShotCamera(
@@ -165,7 +207,8 @@ function writeShotCamera(
   const key = scratchKey;
   const distance = writeMoveKey(plan, shot, u, aspect, from, key);
   if (room) {
-    fitKeyToRoom(room, shot.target, key.azimuth, key.elevation, distance, roomKey);
+    const reach = distance * topFactor(plan, shot, aspect, from, room);
+    fitKeyToRoom(room, shot.target, key.azimuth, key.elevation, reach, roomKey);
     writeKeyPosition(shot.target, roomKey.azimuth, key.elevation, roomKey.distance, out);
   } else {
     writeKeyPosition(shot.target, key.azimuth, key.elevation, distance, out);

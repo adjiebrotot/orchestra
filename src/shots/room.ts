@@ -34,6 +34,23 @@ export function roomExcess(room: ShotRoom, point: Vec3): number {
   return worst;
 }
 
+/**
+ * Gives the height of the top of a room: the lowest of its planes that face straight up, such as
+ * a ceiling (design 5.6).
+ *
+ * @param room The room.
+ * @returns The height, in meters, or `Infinity` for a room with no such plane.
+ */
+export function roomTop(room: ShotRoom): number {
+  let top = Infinity;
+  for (const [nx, ny, nz, d] of room.planes) {
+    if (nx === 0 && nz === 0 && ny > 0) {
+      top = Math.min(top, d / ny);
+    }
+  }
+  return top;
+}
+
 /** The camera of a key that {@link fitKeyToRoom} writes: the three values of its place. */
 export interface RoomKey {
   azimuth: number;
