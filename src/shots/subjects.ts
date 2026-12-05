@@ -162,8 +162,6 @@ interface ConductorSubjects {
   readonly sights: SightPoints;
   /** The middle of the body of the bear, 0.8 m above the podium top. */
   readonly body: Vec3;
-  /** The feet of the bear on the podium top. */
-  readonly feet: Vec3;
   /** The corners of the outline of the bear and its two hands in the stage plane. */
   readonly outline: readonly Vec3[];
   /** The height of the top of the head of the bear with no ears, in meters. */
@@ -232,13 +230,6 @@ export interface Subject {
    * player or of the conductor, or the target of a section.
    */
   readonly focus: Vec3;
-  /**
-   * The points that stay out of the frame of a desktop view: the middle of the body and the feet of
-   * the bear in a solo shot of the soloist, who stands beside the podium (design 5.6). The other
-   * subjects have none. With the middle of the body alone, the legs of the bear and the podium
-   * filled a third of a solo of the soloist.
-   */
-  readonly outside: readonly Vec3[];
   /**
    * The faces of the players of a section shot that a close camera must see (design 5.6). The
    * other subjects and the pianists have none, because the camera of a piano shot stands at the
@@ -718,7 +709,6 @@ export function prepareSubjects(
         place.position[1] + SUBJECT_SIZES.conductorBodyHeight,
         place.position[2],
       ],
-      feet: place.position,
       ...outlineOf(bear, place, sights.parts),
     };
   }
@@ -906,10 +896,6 @@ export function soloSubject(subjects: StageSubjects, seatIndex: number): Subject
     spread: piano ? KEYBOARD_VIEW.spread : 1,
     members: [principal.sights.owner],
     focus: principal.sights.head,
-    outside:
-      seatIndex === subjects.soloist && subjects.conductor
-        ? [subjects.conductor.body, subjects.conductor.feet]
-        : [],
     faces: [],
     floor: [],
     ...extentOf([principal], target),
@@ -996,7 +982,6 @@ export function sectionSubject(
     spread: piano ? KEYBOARD_VIEW.spread : 1,
     members: members.map((p) => p.sights.owner),
     focus: sphere.target,
-    outside: [],
     faces: players
       .filter((p) => !pianists.has(p.sights.owner))
       .map((p) => ({ head: p.sights.head, front: p.front })),
@@ -1031,7 +1016,6 @@ export function conductorCloseSubject(conductor: ConductorSubjects): Subject {
     spread: 1,
     members: [CONDUCTOR_OWNER],
     focus: head,
-    outside: [],
     faces: [],
     floor: [],
     outline: conductor.outline,
@@ -1085,7 +1069,6 @@ export function conductorBackSubject(
     // The players fill the frame behind the bear, so no head of the stage is a foreground head.
     members: subjects.heads.map((h) => h.owner),
     focus: target,
-    outside: [],
     faces: [],
     floor: [],
     outline: [target],
@@ -1182,7 +1165,6 @@ export function sideSubject(
     spread: 1,
     members,
     focus: target,
-    outside: [],
     faces: [],
     floor: [],
     // The frame holds the heads and the hands of the players in the sphere, and it cuts the rest.

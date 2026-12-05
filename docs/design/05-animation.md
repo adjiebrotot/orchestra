@@ -2130,9 +2130,9 @@ copy these numbers of the design:
   player (`Subject.faces`). A camera behind the first desk showed the back of the head of the
   nearest player in the middle of the frame. The pianists do not count, because the camera of a
   piano shot stands at the side of the keys.
-- A solo of the soloist keeps the middle of the body and the feet of the bear out of the frame
-  (`Subject.outside`), because the soloist stands beside the podium (3.8). With the middle of the
-  body alone, the legs of the bear and the podium filled a third of the frame.
+- A solo of the soloist can show the bear and the podium, because the soloist stands beside the
+  podium (3.8). The long shot of a solo shows them at the side of the soloist, as a concert film
+  shows the soloist with the conductor. The foreground rules above still hold for them.
 - Each camera keeps 0.6 m from each box, 1.0 m from the podium and the conductor, and 0.6 m above
   the stage top.
 - A camera stays on one side of the beam cone for a full shot, because a crossing darkens the

@@ -30,7 +30,6 @@ import {
   foregroundBody,
   foregroundHead,
   foregroundObject,
-  inFrame,
   lensScale,
 } from './foreground.ts';
 import {
@@ -1200,20 +1199,10 @@ function moveForeground(
   move: ComposedMove,
   test: 'heads' | 'objects' | 'bodies',
 ): boolean {
-  const { members, focus, outside, floor } = move.subject;
+  const { members, focus, floor } = move.subject;
   const aspect = CINEMA_ASPECT;
   if (test === 'bodies' && floor.length > 0) {
     return false;
-  }
-  if (test === 'heads' && outside.length > 0) {
-    // The points stay out of the frame for the full move.
-    for (const i of MOVE_INDICES) {
-      const fov = (move.keys[i] ?? move.from).fov;
-      const { camera, look } = sampleComposed(planner, move, i);
-      if (outside.some((point) => inFrame(point, camera, look, fov, aspect))) {
-        return true;
-      }
-    }
   }
   for (const end of ['from', 'to'] as const) {
     const key = move[end];
