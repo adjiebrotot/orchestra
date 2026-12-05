@@ -461,42 +461,20 @@ export function addFern(list: IslandFaces, at: Vec3, size: number, seed: number)
 }
 
 /**
- * Adds a flower of five petals with a light middle. It faces up, or in a given direction. A petal
- * is a narrow point, or wide at its foot, as the petal of a hibiscus.
+ * Adds a small flower of five narrow pointed petals with a light middle, which faces up.
  *
  * @param list The triangles.
  * @param at The middle of the flower.
  * @param size The radius, in meters.
  * @param color The linear color of the petals.
- * @param face The unit direction that the flower faces. The default is up.
- * @param foot The radius of the foot of a petal, as a part of the radius of the flower. The
- *   default gives narrow petals.
  */
-function addFlower(
-  list: IslandFaces,
-  at: Vec3,
-  size: number,
-  color: Rgb,
-  face: Vec3 = [0, 1, 0],
-  foot = 0.35,
-): void {
+function addFlower(list: IslandFaces, at: Vec3, size: number, color: Rgb): void {
   const petals = 5;
+  const foot = 0.35;
   const cast = list.cast;
   list.cast = ISLAND_CASTS.none;
-  // The frame of the flower: two directions across it, and its direction. A point of the flower
-  // is across (x and z) and along the direction (y).
-  const flat = Math.hypot(face[0], face[1]);
-  const u: Vec3 = flat > 1e-3 ? [face[1] / flat, -face[0] / flat, 0] : [1, 0, 0];
-  const v: Vec3 = [
-    u[1] * face[2] - u[2] * face[1],
-    u[2] * face[0] - u[0] * face[2],
-    u[0] * face[1] - u[1] * face[0],
-  ];
-  const point = (x: number, y: number, z: number): Vec3 => [
-    at[0] + u[0] * x + face[0] * y + v[0] * z,
-    at[1] + u[1] * x + face[1] * y + v[1] * z,
-    at[2] + u[2] * x + face[2] * y + v[2] * z,
-  ];
+  // A point of the flower is across (x and z) and up (y).
+  const point = facePoints(at, [0, 1, 0]);
   const corner = (p: Vec3, tone: Rgb, sway: number): LeafCorner => ({
     at: p,
     color: tone,
@@ -525,6 +503,93 @@ function addFlower(
       corner(point(Math.sin(a0) * size * 0.12, size * 0.05, Math.cos(a0) * size * 0.12), eye, 0.1),
       corner(point(Math.sin(a1) * size * 0.12, size * 0.05, Math.cos(a1) * size * 0.12), eye, 0.1),
     );
+  }
+  list.cast = cast;
+}
+
+/**
+ * Gives the points of a frame around a direction: a point is across the direction (x and z) and
+ * along it (y), from a middle.
+ *
+ * @param at The middle.
+ * @param face The unit direction.
+ * @returns The function that gives a point of the frame.
+ */
+function facePoints(at: Vec3, face: Vec3): (x: number, y: number, z: number) => Vec3 {
+  const flat = Math.hypot(face[0], face[1]);
+  const u: Vec3 = flat > 1e-3 ? [face[1] / flat, -face[0] / flat, 0] : [1, 0, 0];
+  const v: Vec3 = [
+    u[1] * face[2] - u[2] * face[1],
+    u[2] * face[0] - u[0] * face[2],
+    u[0] * face[1] - u[1] * face[0],
+  ];
+  return (x, y, z) => [
+    at[0] + u[0] * x + face[0] * y + v[0] * z,
+    at[1] + u[1] * x + face[1] * y + v[1] * z,
+    at[2] + u[2] * x + face[2] * y + v[2] * z,
+  ];
+}
+
+/**
+ * Adds the large flower of a hibiscus: five wide round petals that overlap and curve up to a cup,
+ * deep red at the throat, and a long column of stamens with a yellow tip.
+ *
+ * @param list The triangles.
+ * @param at The middle of the flower.
+ * @param size The radius, in meters.
+ * @param color The linear color of the petals.
+ * @param face The unit direction that the flower faces.
+ * @param turn The turn of the first petal, in radians.
+ */
+function addHibiscusFlower(
+  list: IslandFaces,
+  at: Vec3,
+  size: number,
+  color: Rgb,
+  face: Vec3,
+  turn: number,
+): void {
+  const cast = list.cast;
+  list.cast = ISLAND_CASTS.none;
+  const point = facePoints(at, face);
+  const corner = (p: Vec3, tone: Rgb): LeafCorner => ({
+    at: p,
+    color: tone,
+    sway: 0.12,
+    uv: [0, 0],
+  });
+  const throat = mix(color, [0.25, 0, 0.06], 0.6);
+  const middle = mix(color, throat, 0.4);
+  const rim = mix(color, [1, 1, 1], 0.06);
+  const sector = (Math.PI * 2) / 5;
+  const at2 = (a: number, r: number, lift: number): Vec3 =>
+    point(Math.sin(a) * r * size, lift * size, Math.cos(a) * r * size);
+  const center = at2(0, 0, -0.08);
+  for (let k = 0; k < 5; k++) {
+    const a = turn + k * sector;
+    const midLeft = at2(a - 0.58 * sector, 0.55, 0.16);
+    const midRight = at2(a + 0.58 * sector, 0.55, 0.16);
+    const outLeft = at2(a - 0.3 * sector, 1, 0.38);
+    const outRight = at2(a + 0.3 * sector, 1, 0.38);
+    const tip = at2(a, 1.08, 0.42);
+    addLeaf(list, corner(center, throat), corner(midLeft, middle), corner(outLeft, rim));
+    addLeaf(list, corner(center, throat), corner(outLeft, rim), corner(tip, rim));
+    addLeaf(list, corner(center, throat), corner(tip, rim), corner(outRight, rim));
+    addLeaf(list, corner(center, throat), corner(outRight, rim), corner(midRight, middle));
+  }
+  // The column of stamens: a thin blade that stands out of the throat, with a yellow tip.
+  const stem: Rgb = [0.85, 0.55, 0.45];
+  const pollen: Rgb = [0.95, 0.65, 0.05];
+  const top = at2(0, 0.12, 0.85);
+  const end = at2(0, 0.16, 1.0);
+  for (const side of [0, Math.PI / 2]) {
+    const w = 0.04 * size;
+    const a: Vec3 = point(Math.sin(side) * w, 0, Math.cos(side) * w);
+    const b: Vec3 = point(-Math.sin(side) * w, 0, -Math.cos(side) * w);
+    addLeaf(list, corner(a, stem), corner(b, stem), corner(top, stem));
+    const c: Vec3 = point(Math.sin(side) * w * 2, 0.85 * size, Math.cos(side) * w * 2);
+    const d: Vec3 = point(-Math.sin(side) * w * 2, 0.85 * size, -Math.cos(side) * w * 2);
+    addLeaf(list, corner(c, pollen), corner(d, pollen), corner(end, pollen));
   }
   list.cast = cast;
 }
@@ -572,13 +637,13 @@ export function addHibiscus(
     const lift = 0.45 + 0.4 * random();
     const out: Vec3 = [Math.sin(a) * Math.cos(lift), Math.sin(lift), Math.cos(a) * Math.cos(lift)];
     const r = size * 0.52;
-    addFlower(
+    addHibiscusFlower(
       list,
       [at[0] + out[0] * r, at[1] + size * 0.1 + out[1] * r, at[2] + out[2] * r],
       size * 0.15,
       tint,
       out,
-      0.7,
+      a * 1.7,
     );
   }
 }

@@ -2439,6 +2439,9 @@ stay intact.
     shadow map uses the same rules. A broad leaf has a light midrib, thin side veins, and a darker
     edge. The alpha of a leaf holds its cover, and the multisample target turns the
     alpha into coverage, so a cut edge is smooth. The back of a leaf lets the light through.
+  - **Flowers.** A hibiscus flower has five wide petals that cup up and out from a dark red
+    throat, and a stamen with yellow tips (`addHibiscusFlower()`). A small flower of a bush has
+    five narrow petals and faces up (`addFlower()`).
   - **Surfaces.** Each vertex of a near part holds a kind of surface (`ISLAND_SURFACES`), and
     the shader draws its pattern. The kinds are thatch, woven bamboo, the rings of a trunk, the
     top of planks, rock, old paint, and timber that stands or lies (wood). Rock and timber that
