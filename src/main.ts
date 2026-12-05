@@ -5,12 +5,14 @@ import { soloFromQuery } from './app/look-override.ts';
 import { inject } from '@vercel/analytics';
 import { App } from './app/app.ts';
 import { ACCOUNTS, checkFeatureFlags } from './app/accounts.ts';
-import { filmFromHash, sceneFromHash } from './app/demos.ts';
+import { loadBodies } from './app/body-loads.ts';
+import { DEFAULT_DEMO, filmFromHash, sceneFromHash } from './app/demos.ts';
 import type { DevHook } from './app/dev-hook.ts';
 import { NO_WEBGL2_TEXT } from './app/messages.ts';
 import { linkTarget } from './app/piece-link.ts';
 import { yieldToMain } from './app/slices.ts';
 import { probeWebgl2 } from './app/webgl.ts';
+import { isBodyName } from './models/body.ts';
 import { boneIndex } from './models/rig.ts';
 import { watchPixelRatio } from './scene/pixel-ratio.ts';
 import { startTierOf } from './scene/quality.ts';
@@ -210,6 +212,15 @@ for (const element of document.querySelectorAll('.boot')) {
 const canvas = document.querySelector<HTMLCanvasElement>('#stage');
 if (!canvas) {
   throw new Error('The page has no canvas with the id "stage".');
+}
+// The bodies of the default demo start to load at once, beside the start of the scene and the
+// score build, so that the layout of the first piece does not wait for them (design 7.2). The
+// attribute `data-cast` of the canvas names them (`INDEX_VALUES` of vite.config.ts). The build
+// step of the bodies loads each body again and reports a failed load, so this load drops its
+// errors.
+const opened = linkTarget(location.pathname, location.hash, import.meta.env.DEV, ACCOUNTS);
+if ('file' in opened && opened.file === DEFAULT_DEMO) {
+  loadBodies((canvas.dataset['cast'] ?? '').split(' ').filter(isBodyName)).catch(() => undefined);
 }
 createScene(canvas)
   .then((scene) => {

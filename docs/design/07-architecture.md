@@ -260,7 +260,11 @@ The packed meshes of the bodies are the largest part of the app. Thus each body 
 is a chunk of its own, and the app loads only the bodies that a piece casts. The first step of
 the scene plan loads the bodies of the score (`castBodiesSteps()` of `app/body-loads.ts`): the
 bear conductor and the species of each seat with players. A body loads one time, so a piece
-change loads only its new species. The layout needs the head height and the seat height of each
+change loads only its new species. When the address opens the default demo, `src/main.ts` starts
+the load of its bodies at once, beside the start of the scene and the score build. The attribute
+`data-cast` of the canvas names them, and the plugin `INDEX_VALUES` of `vite.config.ts` writes it
+from the score of `DEFAULT_DEMO`. On the phone probe, the layout waited about 0.3 s for the
+bodies after the score build. The layout needs the head height and the seat height of each
 species before the load, so `pnpm body-module` writes these two values into
 `models/body-heights.ts`, and `species.ts` reads them from there.
 

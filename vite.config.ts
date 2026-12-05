@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import type { ConfigEnv, Connect, Plugin, ProxyOptions, UserConfig } from 'vite';
 import { LICENSES_FILE } from './src/app/credits.ts';
 import { DEFAULT_DEMO, DEMOS, demoUrl } from './src/app/demos.ts';
@@ -211,13 +212,50 @@ function indexValues(base: string): ReadonlyMap<string, string> {
 }
 
 /**
- * The plugin that writes the values of {@link indexValues} into the placeholders of `index.html`,
- * in the dev server and in the build. It keeps a placeholder with no value.
+ * Gives the bodies that the default demo casts, separated by spaces, for the attribute
+ * `data-cast` of the canvas (design 7.2). The demo file is the one that the site serves: the copy
+ * of `pnpm prepare-site` in `public/demos/`, or the source. The modules of the cast load all
+ * bodies in Node (about 0.3 s), so the plugin imports them only for `index.html`, at run time and
+ * not in the bundle of this config, and not for each start of Vitest.
+ *
+ * @returns The names of the bodies.
+ * @throws Error if the default demo is not a valid file.
+ */
+async function defaultCast(): Promise<string> {
+  const moduleUrl = (path: string): string =>
+    pathToFileURL(resolve(import.meta.dirname, path)).href;
+  // SAFETY: the URLs name these two modules of the repository.
+  const [loads, score] = (await Promise.all([
+    import(/* @vite-ignore */ moduleUrl('src/app/body-loads.ts')),
+    import(/* @vite-ignore */ moduleUrl('src/score/score.ts')),
+  ])) as [typeof import('./src/app/body-loads.ts'), typeof import('./src/score/score.ts')];
+  const file = `${DEFAULT_DEMO}.mid`;
+  const bytes = await readFile(resolve(import.meta.dirname, 'public', 'demos', file)).catch(() =>
+    readFile(resolve(import.meta.dirname, 'demos', 'src', file)),
+  );
+  const result = score.buildScore(new Uint8Array(bytes), 'auto');
+  if (!result.ok) {
+    throw new Error(`The default demo ${DEFAULT_DEMO} is not valid: ${result.error}.`);
+  }
+  return loads.castBodies(result.score).join(' ');
+}
+
+/** The value of {@link defaultCast}, made at the first `index.html` of the process. */
+let castOnce: Promise<string> | null = null;
+
+/**
+ * The plugin that writes the values of {@link indexValues} and the cast of the default demo
+ * ({@link defaultCast}) into the placeholders of `index.html`, in the dev server and in the build.
+ * It keeps a placeholder with no value.
  */
 const INDEX_VALUES: Plugin = {
   name: 'pawchestra:index-values',
-  transformIndexHtml(html) {
-    const values = indexValues(BASE);
+  async transformIndexHtml(html) {
+    const values = new Map(indexValues(BASE));
+    if (html.includes('%DEFAULT_CAST%')) {
+      castOnce ??= defaultCast();
+      values.set('DEFAULT_CAST', await castOnce);
+    }
     return html.replaceAll(/%([A-Z_]+)%/gu, (text, name: string) => values.get(name) ?? text);
   },
 };

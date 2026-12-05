@@ -72,7 +72,15 @@
   </head>
   <body>
     %NAV_SCRIPT%
-    <canvas id="stage" role="img" aria-label="An orchestra of animals on a stage"></canvas>
+    <!-- The attribute data-cast names the bodies of the default demo, so that src/main.ts starts
+         their load before the score build (design 7.2). The plugin INDEX_VALUES of
+         vite.config.ts writes it from DEFAULT_DEMO. -->
+    <canvas
+      id="stage"
+      role="img"
+      aria-label="An orchestra of animals on a stage"
+      data-cast="%DEFAULT_CAST%"
+    ></canvas>
     <!-- The title of the default demo paints with the first paint, as the largest contentful
          paint (design 2.8, 7.2). The plugin INDEX_VALUES of vite.config.ts writes its lines from
          DEFAULT_DEMO, and the app keeps the header. The server writes the lines between the marks
