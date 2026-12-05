@@ -28,6 +28,7 @@ first download                                lazy, after the first frame
 |---|---|---|---|
 | `midi/` | Parse the bytes of a Standard MIDI File into tracks of events in ticks. Write a file from events (`writeSmf()` of `midi/smf.ts`). | yes | first download (the writer: the score code of the chunks `sheet` and `agent`, and the tests) |
 | `score/` | Apply the rules of section 3, and build the `Score` with `buildScore()` (3.2). | yes | first download |
+| `seating/` | The seating plan of 4.2: `planSeating()` gives the rows and one seat for each player of an `Orchestra`. | yes | first download |
 | `pose/` | `poseAt()` (5.1). | yes | first download |
 | `models/` | The species, the bodies, the instruments, and `layoutScene()`. | yes | first download. Each body loads with the piece that casts it, and its texture points load after the first frame (7.2). |
 | `shots/` | The camera shots of 5.6: `prepareShots()` and `cameraAt()`. | yes | first download |

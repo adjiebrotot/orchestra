@@ -130,6 +130,61 @@ in a line at the back, as the Vienna Philharmonic seats them. The diagram shows 
   sight lines. The trunk of the Tripo fox is deeper than that of the older fox, so its chair is
   deeper, and its head and trunk hide other sight lines.
 
+### Seating plan
+
+The module `seating/` answers one question: where does each player sit? It is pure (the hard rules
+of `AGENTS.md`), and it knows no animal, no mesh, and no score. `layoutScene()` then fits the real
+animals into its rows (4.5, seat geometry).
+
+```text
+ Score ──> orchestraOf() ──> Orchestra ──> planSeating() ──> SeatingPlan ──> layoutScene()
+ (score/)  models/orchestra.ts  (parts and     (seating/)      (form, rows,     (models/: fits
+                                player counts)                 seats, stage)    the animals)
+```
+
+- **Input.** An `Orchestra`: the parts of the score, each with its instrument (a General MIDI
+  family name), its player count, and the role `soloist` or `continuo`.
+- **Output.** A `SeatingPlan`: the form of the group, the rows from the podium outward, one seat
+  for each player, and the stage size. A seat holds the area, the row, the riser level, the
+  position, and the facing. `seating/types.ts` gives the exact types.
+- **Form.** `seatingFormOf()` gives `solo`, `recital`, `chamber`, or `orchestra` (chamber group,
+  above).
+- **Areas.** A soloist part stands at the place of the soloist. With no soloist part, player 0 of
+  the first keyboard that does not play the continuo takes this place. The choir stands on the
+  risers, and its vocal soloists stand on the lowest level. Each other player sits in a row.
+- **Violins.** The first half of the violin parts, rounded up, are the first violins. The other
+  violin parts are the second violins. Thus the ripieno parts of a Vivaldi concerto fill both
+  wedges.
+- **Desk rows.** `deskRowsOfSide()` gives the desk rows of each side: the violins on the left, and
+  the violas and the cellos on the right. The first desk of each section sits in desk row 0. The
+  other desks use the fewest rows whose arcs hold them (`desksInRow()`), and each row takes a
+  share in proportion to its arc. In each row, each section with desks left gets one desk, and the
+  rest of the row goes to the sections in proportion to their desks left. Thus the first part of a
+  section sits in front of its later parts.
+- **Back rows.** `BACK_ROWS` gives the rows behind the strings. With a harpsichord of the
+  continuo, the double basses sit at its right (`backRowsOf()`).
+- **Positions.** Each row stands at least `ROW_GEOMETRY.rowStep` behind the row in front, on an
+  arc around the podium center. It moves back until its players fit with the standard room of
+  their instruments (`SEAT_ROOM`). These positions serve each user of the module. The scene keeps
+  the rows and their order, and calculates its own positions from the meshes.
+
+The terms of the module:
+
+- **Part.** One seat of the score: one line of the music, with its player count.
+- **Section.** All string players of one group in the desk rows: the first violins, the second
+  violins, the violas, or the cellos. One section can hold several parts.
+- **Desk.** Two players of one part who share one music stand: players 0 and 1, then 2 and 3.
+- **First desk.** The first desk of a section. Its outside player leads the section.
+- **Back desk.** A desk of a section behind its first desk.
+- **Desk row.** One arc of the strings around the podium. Desk row 0 is nearest to the podium.
+- **Wedge.** The desks of one section in all desk rows, from the podium outward.
+- **Back row.** A row behind the desk rows: the keyboards, the harp, the winds, the brass, the
+  percussion, and the double basses.
+- **Podium.** The box of the conductor. The plan measures each position from its center.
+- **Riser.** A level above the stage floor. Only the choir stands on risers.
+
+`docs/reference/orchestra-seating.md` gives the facts of a real orchestra, with their sources.
+
 ## 4.3 Species
 
 Each species has one `SpeciesParams` in `SPECIES` of `models/species.ts`, and each species has a
