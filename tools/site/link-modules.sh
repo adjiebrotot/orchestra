@@ -47,6 +47,10 @@ mirror() {
       continue
     fi
     name=${entry##*/}
+    # pnpm keeps the state of the task runs of a tree in this folder, and refuses a link.
+    if [[ "$name" == .pnpm-task-run-state* ]]; then
+      continue
+    fi
     if [ -L "$entry" ]; then
       ln -s "$(readlink "$entry")" "$2/$name"
     elif [ -d "$entry" ] && [[ "$name" == @* ]]; then
