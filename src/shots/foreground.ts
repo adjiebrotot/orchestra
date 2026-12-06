@@ -1,5 +1,5 @@
 import type { Vec3 } from '../models/tuples.ts';
-import { LENS, apertureAt, blurScale } from '../scene/focus.ts';
+import { LENS, apertureAt, blurScale } from '../lens/focus.ts';
 import { cameraAxes } from './camera-keys.ts';
 import type { CameraAxes } from './camera-keys.ts';
 import type { StageClearance } from './clearance.ts';

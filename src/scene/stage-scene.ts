@@ -55,8 +55,8 @@ import {
   createEnvironmentSteps,
 } from './environment.ts';
 import type { CaptureOptions } from './environment.ts';
-import { backdropFocusOf, focusOf, heroFocusDepth, holdFocusOf } from './focus.ts';
-import type { Focus, FocusSpot, FocusView } from './focus.ts';
+import { backdropFocusOf, focusOf, heroFocusDepth, holdFocusOf } from '../lens/focus.ts';
+import type { Focus, FocusSpot, FocusView } from '../lens/focus.ts';
 import { createMaterials } from './geometry.ts';
 import { createHallSteps, hallShell, setHallCamera } from './hall.ts';
 import { hallStage } from './hall-stage.ts';

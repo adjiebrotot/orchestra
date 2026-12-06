@@ -16,7 +16,7 @@ import { CAPTURE, ENVIRONMENT } from './environment.ts';
 import { EYE_LIGHT_LOOK } from './eye-light.ts';
 import { CONTACT_SHADE, FLOOR_GLOSS } from './surface.ts';
 import { FUR_LOOK } from './fur.ts';
-import { HOLD_LENS, LENS } from './focus.ts';
+import { HOLD_LENS, LENS } from '../lens/focus.ts';
 import { GRADE } from './grade.ts';
 import {
   GLOW_LIGHT,

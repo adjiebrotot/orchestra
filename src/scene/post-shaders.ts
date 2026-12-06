@@ -123,7 +123,7 @@ uniform float uFocus;
 uniform float uBlurScale;
 uniform float uMaxBlur;
 uniform float uMaxNearBlur;
-// The focus band (scene/focus.ts): the nearest (x) and the farthest (y) view depth with no blur,
+// The focus band (lens/focus.ts): the nearest (x) and the farthest (y) view depth with no blur,
 // and the lengths of the ramps in front of it (z) and behind it (w), in meters.
 uniform vec4 uBand;
 // The full blur in front of the band (x) and behind it (y), and the share of the band (z).
@@ -134,7 +134,7 @@ float viewDepth(vec2 uv) {
 }
 
 // The signed diameter of the blur disc of a view depth, as a part of the image height
-// (scene/focus.ts): the thin lens mixed with the focus band by the share of the band.
+// (lens/focus.ts): the thin lens mixed with the focus band by the share of the band.
 float blurOfDepth(float depth) {
   float lens = clamp(uBlurScale * (1.0 - uFocus / depth), -uMaxNearBlur, uMaxBlur);
   float before = 1.0 - smoothstep(uBand.x - uBand.z, uBand.x, depth);
@@ -192,7 +192,7 @@ void main() {
 
 /**
  * The first pass of the depth of field, at half size: the color of the scene, and the signed blur
- * of each pixel in the alpha channel (scene/focus.ts).
+ * of each pixel in the alpha channel (lens/focus.ts).
  */
 export const BLUR_PREPARE_FRAGMENT = /* glsl */ `
 uniform sampler2D uColor;

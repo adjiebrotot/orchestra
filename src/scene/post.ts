@@ -26,13 +26,13 @@ import type { Vec3 } from '../models/tuples.ts';
 import type { Steps } from '../score/steps.ts';
 
 import type { DepthDraw } from './beam.ts';
-import { LENS } from './focus.ts';
+import { LENS } from '../lens/focus.ts';
 import { cropTarget } from './letterbox.ts';
 import type { UvRect } from './letterbox.ts';
 import { gradeLut } from './grade.ts';
 import { compileInto, programsReadySteps, setUniform } from './programs.ts';
 import type { UniformValue } from './programs.ts';
-import type { Focus } from './focus.ts';
+import type { Focus } from '../lens/focus.ts';
 import {
   BLOOM_DOWN_FRAGMENT,
   BLOOM_UP_FRAGMENT,
@@ -393,7 +393,7 @@ function passMaterial(
 }
 
 /**
- * Gives the uniforms of the focus (scene/focus.ts) of a pass that reads the depth.
+ * Gives the uniforms of the focus (lens/focus.ts) of a pass that reads the depth.
  *
  * @returns New uniforms.
  */
@@ -700,7 +700,7 @@ export class PostPipeline {
    *
    * @param scene The scene.
    * @param camera The camera.
-   * @param focus The focus of the frame (scene/focus.ts).
+   * @param focus The focus of the frame (lens/focus.ts).
    * @param effects The light effects that write no depth, such as the visible beam. The depth pass
    *   hides them.
    * @param timeSec The time of the effects, in seconds, for the film grain ({@link grainSeed}).

@@ -2651,7 +2651,7 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   shot (5.6), at the view depth of the eye, or on the detail of an insert (`LENS`). From 1 to 1.5
   stage sides between the camera and the point that it looks at, the lens changes to the lens of
   the far views (`holdShare()`).
-- **Lens of the far views** (`HOLD_LENS`, `holdFocusOf()` of `scene/focus.ts`). Free mode and the
+- **Lens of the far views** (`HOLD_LENS`, `holdFocusOf()` of `lens/focus.ts`). Free mode and the
   wide and high shots hold all the players in focus, as a camera operator does. A thin lens cannot
   also soften the stage wall, 1.5 m behind the back row, so these views use a focus band
   (`FocusBand`), as the Gaussian depth of field of a game engine. The blur is 0 in the depth range
@@ -2664,7 +2664,7 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   band comes only from the camera and the layout, so it does not move by itself, also with reduced
   motion. The low tier has no blur passes.
 - **Soft backdrop.** A venue can have a soft backdrop in Free mode (`BackdropLens`,
-  `backdropFocusOf()` of `scene/focus.ts`): the blur starts behind the stage, grows with the
+  `backdropFocusOf()` of `lens/focus.ts`): the blur starts behind the stage, grows with the
   distance, and gives no blur in front of its start (`Focus.nearBlur`). The Christmas town uses
   it (`TOWN_BACKDROP` of `scene/venue.ts`), because `town-target.webp` shows a sharp stage in
   front of a soft far town. A thin lens that blurs the far town also blurs the near players.

@@ -2,8 +2,8 @@ import type { Vec3 } from '../models/tuples.ts';
 import { smoothstep } from '../math.ts';
 import { fitViewToRoom, roomExcess } from '../shots/room.ts';
 import type { ShotRoom } from '../shots/room.ts';
-import { mixFocus } from './focus.ts';
-import type { Focus } from './focus.ts';
+import { mixFocus } from '../lens/focus.ts';
+import type { Focus } from '../lens/focus.ts';
 
 /**
  * The blend between Free mode and Cinematic mode (design 2.5). A change of the mode moves the
