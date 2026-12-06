@@ -5,10 +5,10 @@ Base revision: `e8100a1` (2026-08-14, tree `4d12edf72e287e4b46729225198232a2f22a
 
 ## Installed paths
 
-- `tools/oxlint/anti-slop/index.ts`
-- `tools/oxlint/anti-slop/rules/`
-- `tools/oxlint/anti-slop/shared/`
-- `tools/oxlint/anti-slop/vendor/`
+- `tools/oxlint-plugin/src/anti-slop/index.ts`
+- `tools/oxlint-plugin/src/anti-slop/rules/`
+- `tools/oxlint-plugin/src/anti-slop/shared/`
+- `tools/oxlint-plugin/src/anti-slop/vendor/`
 
 ## Configuration
 

@@ -20,8 +20,8 @@
     "test:paused": "node tools/test-paused.ts",
     "test:e2e": "playwright test",
     "lint": "oxlint --type-aware .",
-    "format": "oxfmt 'tools/**/*.ts' '!tools/oxlint/**' 'e2e/*.ts' 'packages/*/src/**' 'packages/*/*.ts' 'packages/*/package.json' 'apps/*/src/**' 'apps/*/*.ts' 'apps/*/package.json' package.json tsconfig.json tsconfig.base.json 'packages/*/tsconfig.json' 'apps/*/tsconfig.json' vitest.config.ts playwright.config.ts .oxlintrc.json .oxfmtrc.json",
-    "format:check": "oxfmt --check 'tools/**/*.ts' '!tools/oxlint/**' 'e2e/*.ts' 'packages/*/src/**' 'packages/*/*.ts' 'packages/*/package.json' 'apps/*/src/**' 'apps/*/*.ts' 'apps/*/package.json' package.json tsconfig.json tsconfig.base.json 'packages/*/tsconfig.json' 'apps/*/tsconfig.json' vitest.config.ts playwright.config.ts .oxlintrc.json .oxfmtrc.json",
+    "format": "oxfmt 'tools/**/*.ts' '!tools/oxlint-plugin/src/anti-slop/**' 'e2e/*.ts' 'packages/*/src/**' 'packages/*/*.ts' 'packages/*/package.json' 'apps/*/src/**' 'apps/*/*.ts' 'apps/*/package.json' 'tools/*/package.json' package.json tsconfig.json tsconfig.base.json 'packages/*/tsconfig.json' 'apps/*/tsconfig.json' 'tools/*/tsconfig.json' vitest.config.ts playwright.config.ts .oxlintrc.json .oxfmtrc.json",
+    "format:check": "oxfmt --check 'tools/**/*.ts' '!tools/oxlint-plugin/src/anti-slop/**' 'e2e/*.ts' 'packages/*/src/**' 'packages/*/*.ts' 'packages/*/package.json' 'apps/*/src/**' 'apps/*/*.ts' 'apps/*/package.json' 'tools/*/package.json' package.json tsconfig.json tsconfig.base.json 'packages/*/tsconfig.json' 'apps/*/tsconfig.json' 'tools/*/tsconfig.json' vitest.config.ts playwright.config.ts .oxlintrc.json .oxfmtrc.json",
     "size": "node tools/size.ts",
     "load-probe": "node tools/load-probe.ts",
     "lighthouse": "node tools/lighthouse.ts",
@@ -85,7 +85,6 @@
     "three": "catalog:"
   },
   "devDependencies": {
-    "@oxlint/plugins": "catalog:",
     "@pawchestra/server": "workspace:*",
     "@pawchestra/web": "workspace:*",
     "@playwright/test": "catalog:",

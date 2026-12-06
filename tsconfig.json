@@ -13,5 +13,5 @@
     "apps/*/src",
     "apps/*/*.ts"
   ],
-  "exclude": ["tools/oxlint"]
+  "exclude": ["tools/oxlint-plugin"]
 }

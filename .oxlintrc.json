@@ -5,7 +5,9 @@
     "suspicious": "error",
     "perf": "error"
   },
-  "jsPlugins": [{ "name": "anti-slop", "specifier": "./tools/oxlint/anti-slop/index.ts" }],
+  "jsPlugins": [
+    { "name": "anti-slop", "specifier": "./tools/oxlint-plugin/src/anti-slop/index.ts" }
+  ],
   "rules": {
     "eslint/no-unused-vars": "error",
     "unicorn/no-array-sort": ["error", { "allowExpressionStatement": false }],
@@ -66,7 +68,7 @@
     ".vercel/**",
     "**/node_modules",
     "docs/**",
-    "tools/oxlint/anti-slop/**",
+    "tools/oxlint-plugin/src/anti-slop/**",
     ".agent/**",
     ".agents/**",
     ".claude/**",

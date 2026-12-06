@@ -37,7 +37,7 @@ the other checks do not need it.
 | `pnpm dev:static` | The same with no server: the player with no account control. |
 | `pnpm build` | Makes the static site of `apps/web/` in `dist/` and writes the third-party license file. |
 | `pnpm typecheck` | Runs `tsc` with the strict options of `tsconfig.base.json`, then the check of each package (`packages/*/tsconfig.json` and `apps/*/tsconfig.json`): the pure core with no DOM lib, render, audio, and the app with the DOM lib, and the server with the Node types and no DOM lib. |
-| `pnpm lint` | Runs `oxlint --type-aware .` with the anti-slop rules of `tools/oxlint/`. |
+| `pnpm lint` | Runs `oxlint --type-aware .` with the anti-slop rules of `tools/oxlint-plugin/src/`. |
 | `pnpm format` | Formats the TypeScript and the configs with oxfmt. |
 | `pnpm format:check` | Checks the format. CI runs it. |
 | `pnpm size` | Sums the gzip size of the first download, and fails above 1 MB. Run it after `pnpm build`. |

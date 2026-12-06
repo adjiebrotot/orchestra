@@ -1,0 +1,13 @@
+{
+  "name": "@pawchestra/oxlint-plugin",
+  "version": "0.0.0",
+  "private": true,
+  "license": "(Apache-2.0 AND CC-BY-NC-4.0)",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@oxlint/plugins": "catalog:"
+  }
+}

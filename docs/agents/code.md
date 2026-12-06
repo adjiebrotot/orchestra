@@ -27,7 +27,7 @@ This module of `AGENTS.md` gives the rules of the TypeScript code and its style.
 - **Oxlint.** `pnpm lint` runs `oxlint --type-aware .`, which needs `oxlint-tsgolint`. The
   `correctness`, `suspicious`, and `perf` categories are errors. Use `toSorted()` in place of
   `sort()`. `.oxlintrc.json` lists each rule that is off, and the commit that turned it off gives
-  the reason. The anti-slop plugin adds the rules of `tools/oxlint/anti-slop/rules/`. For
+  the reason. The anti-slop plugin adds the rules of `tools/oxlint-plugin/src/anti-slop/rules/`. For
   example, a symbol name must not contain "shape", and only an I/O boundary may use a `typeof`
   check.
 - **Record types.** Give the exact keys when you know them. When the keys are dynamic, type the
@@ -49,7 +49,7 @@ This module of `AGENTS.md` gives the rules of the TypeScript code and its style.
 
 - **Format.** oxfmt formats TypeScript with `.oxfmtrc.json`: a print width of 100, 2 spaces,
   semicolons, and single quotes. CI checks the format. It checks `tools/` with its subfolders,
-  except the plugin code of `tools/oxlint/`. Format a Python script of `tools/` with
+  except the plugin code of `tools/oxlint-plugin/src/`. Format a Python script of `tools/` with
   `uvx ruff format <file>`, and lint it with `uvx ruff check <file>`. `ruff.toml` holds the
   options. Do not run
   oxfmt on a Markdown file: it reflows the tables and the lines of the whole file.

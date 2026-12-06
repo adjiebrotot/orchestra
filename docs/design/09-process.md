@@ -15,7 +15,7 @@ GitHub Actions runs these checks:
 | Check | Blocks a merge |
 |---|---|
 | Type check | yes |
-| Oxlint, with `.oxlintrc.json` and the anti-slop plugin in `tools/oxlint/anti-slop/` | yes |
+| Oxlint, with `.oxlintrc.json` and the anti-slop plugin in `tools/oxlint-plugin/src/anti-slop/` | yes |
 | oxfmt format check | yes |
 | Vitest (`pnpm test`, with no paused test, 9.3) | yes |
 | Size check (7.2) | yes |
