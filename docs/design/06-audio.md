@@ -338,13 +338,13 @@ interface Tone {
   0 dB. `pnpm loudness --fit --write --mix <name>` measures and writes the values again after a
   change of a demo, the SoundFont, the velocity curve, the mix, the mix bus, the hall, or the
   limiter.
-- **Loudness range.** A soft passage must stay audible at a volume that suits the loud passages. The
-  median short-term loudness of the first 10 s of `beethoven-8` and `brahms-2` must be at most 12 LU
-  below `TARGET_LOUDNESS` (`st10` of `pnpm loudness`). `VELOCITY_ATTENUATION_CB` (6.1) is the
-  largest amount of a sweep that obeys this rule and the limit of the limiter of `TARGET_LOUDNESS`.
-  Thus each demo keeps as much range as the rule permits. A public domain recording of Brahms 2 mvt
-  4 by the Musopen Symphony ([Wikimedia
-  Commons](https://commons.wikimedia.org/wiki/File:Brahms_-_Symphony_No._2_in_D_major,_Op._73_-_IV._Allegro_con_spirito_%28Musopen_Symphony%29.flac))
+- **Loudness range.** A soft passage must stay audible at a volume that suits the loud passages.
+  The median short-term loudness of the first 10 s of `beethoven-8` and `brahms-2` must be at most
+  12 LU below `TARGET_LOUDNESS` (`st10` of `pnpm loudness`). `VELOCITY_ATTENUATION_CB` (6.1) is the
+  largest amount of a sweep that obeys this rule and the limit of the limiter of
+  `TARGET_LOUDNESS`. Thus each demo keeps as much range as the rule permits. A public domain
+  recording of Brahms 2 mvt 4 by the Musopen Symphony
+  ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Brahms_-_Symphony_No._2_in_D_major,_Op._73_-_IV._Allegro_con_spirito_%28Musopen_Symphony%29.flac))
   starts 13 LU to 14 LU below its integrated loudness. The piece gain does not compress a demo.
 - **Limiter.** The trim removes the makeup gain of the compressor, so the chain does not change the
   level below the threshold. The threshold keeps the true peak of each demo at or below -1 dBTP
