@@ -919,10 +919,8 @@ interface PlayerClip {
   arm of the body, by the share of the source arm that hangs (`HANG_FADE`, the angle of the line
   from the shoulder to the wrist). The side arm is the arm of `hangingArm()` (5.2) with no forward
   swing and no elbow bend: the smallest angle out to the side at which it clears the torso and
-  the legs. The hanging arm of the source points straight down, so the source gives the swing and
-  the elbow bend, and the arms hang along the sides. The full rest arm of 5.2 with the bend of the
-  source held the forearms straight forward. A raised arm, a clap, and a T-pose keep the plain
-  retarget.
+  the legs. The source gives the swing and the elbow bend, so the arms hang along the sides. A
+  raised arm, a clap, and a T-pose keep the plain retarget.
 - **Meeting paw rule.** The shoulders of an animal are wider in `H`, so the paws of a human clap
   stay apart. Thus a wrist near the middle plane of the source chest (`MEET_FADE`) keeps its
   distance from the plane in `H`, by a two-bone swing of the arm (`meetPaws()`).
@@ -933,13 +931,10 @@ interface PlayerClip {
   belly. Then each upper arm that is still in the body turns about the shoulder joint by the
   smallest turn that moves the deepest arm point out (`clearArms()`). The forearm and the paw keep
   their turns, so a wave still waves beside the head. The body of the rule is a stack of
-  horizontal slices of each body bone, with a radius for each angle bin (`clipBody()`), one time
-  for each body. The root of the upper arm lies in the shoulder in each pose, so the rule does not
-  test it.
+  horizontal slices of each body bone (`clipBody()`), one time for each body.
 - **Walk rule.** A standing foot moves back under the hips by the turns of the leg, and these
   scale with the leg length. Thus the hips move across the floor by the ratio of the leg lengths,
-  from the hip joint over the knee to the ankle, and a standing foot keeps its place. A move in
-  `H` slid the short feet of the animals.
+  from the hip joint over the knee to the ankle, and a standing foot keeps its place.
 - **Floor rule.** The legs of an animal are shorter in `H` than human legs, so a move of the hips
   puts the soles under the floor or in the air. Thus the lowest sole of the player keeps the
   height of the lowest sole of the source, in `H` (`solePoints()`). A foot on the floor of the
