@@ -11,7 +11,7 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { DEFAULT_PORT, DEFAULT_SITE_URL, DEV_HOST } from '../packages/server/src/env.ts';
+import { DEFAULT_PORT, DEFAULT_SITE_URL, DEV_HOST } from '@pawchestra/server/env.ts';
 
 /** The root of the repository. */
 const ROOT = join(import.meta.dirname, '..');

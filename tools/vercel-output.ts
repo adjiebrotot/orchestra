@@ -11,8 +11,8 @@ import { join } from 'node:path';
 
 import { build } from 'vite';
 
-import { DISCOVERY_PATH } from '../packages/server/src/flags.ts';
-import { TEMPLATE_FILE } from '../packages/server/src/page/template.ts';
+import { DISCOVERY_PATH } from '@pawchestra/server/flags.ts';
+import { TEMPLATE_FILE } from '@pawchestra/server/page/template.ts';
 import { AI_LIMITS } from '@pawchestra/core/contract/api.ts';
 
 /** The root of the repository. */

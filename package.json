@@ -88,6 +88,7 @@
   },
   "devDependencies": {
     "@oxlint/plugins": "catalog:",
+    "@pawchestra/server": "workspace:*",
     "@playwright/test": "catalog:",
     "@types/node": "catalog:",
     "@types/three": "catalog:",

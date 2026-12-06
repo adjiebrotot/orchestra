@@ -19,9 +19,9 @@ import { pathToFileURL } from 'node:url';
 import { gunzipSync } from 'node:zlib';
 
 import { DEFAULT_DEMO } from '@pawchestra/core/contract/demos.ts';
-import { seedPiece } from '../packages/server/src/db/seed.ts';
-import { openSocketDatabase } from '../packages/server/src/db/socket.ts';
-import { DEV_HOST } from '../packages/server/src/env.ts';
+import { seedPiece } from '@pawchestra/server/db/seed.ts';
+import { openSocketDatabase } from '@pawchestra/server/db/socket.ts';
+import { DEV_HOST } from '@pawchestra/server/env.ts';
 import { FUNCTION_DIR, FUNCTION_FILE, FUNCTION_PATH, OUTPUT_DIR } from './vercel-output.ts';
 
 /** The default port of the server. */

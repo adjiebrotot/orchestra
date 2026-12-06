@@ -4,6 +4,9 @@
   "private": true,
   "license": "Apache-2.0",
   "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
   "scripts": {
     "dev": "node --env-file-if-exists=../../.env src/dev.ts",
     "db:generate": "drizzle-kit generate",
