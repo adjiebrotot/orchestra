@@ -38,18 +38,6 @@ export function hasFreeRequests(env: ServerEnv): boolean {
   return env.aiFake || env.aiGatewayKey !== null || env.openRouterKey !== null;
 }
 
-function freeLimits(env: ServerEnv): FreeLimits {
-  return {
-    perDay: env.aiFreePerDay ?? AI_LIMITS.freePerDay,
-    totalPerDay: env.aiFreeTotalPerDay ?? AI_LIMITS.freeTotalPerDay,
-  };
-}
-
-interface FreeLimits {
-  readonly perDay: number;
-  readonly totalPerDay: number;
-}
-
 /** A row counts from the start of its request, so two requests at the same time both count. */
 export async function usageCounts(db: Db, account: string, now: Date): Promise<UsageCounts> {
   const day = startOfDay(now);
@@ -81,9 +69,7 @@ export function freeLeftOf(env: ServerEnv, counts: UsageCounts): number {
   if (!hasFreeRequests(env)) {
     return 0;
   }
-  const limits = freeLimits(env);
-  return Math.max(
-    0,
-    Math.min(limits.perDay - counts.freeDay, limits.totalPerDay - counts.freeTotal),
-  );
+  const perDay = env.aiFreePerDay ?? AI_LIMITS.freePerDay;
+  const totalPerDay = env.aiFreeTotalPerDay ?? AI_LIMITS.freeTotalPerDay;
+  return Math.max(0, Math.min(perDay - counts.freeDay, totalPerDay - counts.freeTotal));
 }

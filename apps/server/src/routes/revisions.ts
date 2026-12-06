@@ -51,12 +51,6 @@ interface RevisionContent {
   readonly durationSec: number;
 }
 
-interface CheckedText {
-  readonly text: string;
-  readonly midi: Uint8Array;
-  readonly durationSec: number;
-}
-
 function pathNumber(text: string): number | null {
   return NUMBER_PATTERN.test(text) ? Number(text) : null;
 }
@@ -70,9 +64,14 @@ function midiSeconds(midi: Uint8Array): number | null {
  * Checks a score text as a save does (design 11.5, 11.7). The server stores its own MIDI bytes,
  * so the stored sound always comes from the stored text.
  */
-export function checkedText(
-  text: string,
-): { ok: true; checked: CheckedText } | { ok: false; problems: readonly Problem[] } {
+export function checkedText(text: string):
+  | {
+      readonly ok: true;
+      readonly text: string;
+      readonly midi: Uint8Array;
+      readonly durationSec: number;
+    }
+  | { readonly ok: false; readonly problems: readonly Problem[] } {
   const normal = normalizeScore(text);
   const check = checkScore(normal);
   if (!check.ok) {
@@ -80,7 +79,7 @@ export function checkedText(
   }
   // checkScore() builds the score of the bytes as its last step, so the bytes pass again.
   const durationSec = midiSeconds(check.midi.bytes) ?? 0;
-  return { ok: true, checked: { text: normal, midi: check.midi.bytes, durationSec } };
+  return { ok: true, text: normal, midi: check.midi.bytes, durationSec };
 }
 
 /**
@@ -200,9 +199,9 @@ async function saveRevision(c: Context<AppEnv>, db: Db): Promise<Response> {
       origin: request.origin,
       parent: request.parent,
       note: cleanText(request.note, LIMITS.noteChars),
-      midi: result.checked.midi,
-      scoreText: result.checked.text,
-      durationSec: result.checked.durationSec,
+      midi: result.midi,
+      scoreText: result.text,
+      durationSec: result.durationSec,
     };
   }
   const row = await addRevision(db, owned, content);

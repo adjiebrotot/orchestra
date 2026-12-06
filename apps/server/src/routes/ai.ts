@@ -244,14 +244,8 @@ function rangeCheck(
     if (faults.length > 0) {
       return { ok: false, problems: faults };
     }
-    const whole = checkedText(spliceBars(text, from, to, normal));
-    return whole.ok ? { ok: true, text: whole.checked.text } : whole;
+    return checkedText(spliceBars(text, from, to, normal));
   };
-}
-
-function wholeCheck(answer: string): TextCheck {
-  const result = checkedText(answer);
-  return result.ok ? { ok: true, text: result.checked.text } : result;
 }
 
 /**
@@ -279,7 +273,7 @@ async function generate(c: Context<AppEnv>, env: ServerEnv, db: Db): Promise<Res
   return aiAnswer(c, env, db, user, request, {
     task: 'generate',
     message: generateMessage(request.prompt, request.bars),
-    check: wholeCheck,
+    check: checkedText,
     finish: async (text) => {
       const checked = checkedText(text);
       if (!checked.ok) {
@@ -295,14 +289,14 @@ async function generate(c: Context<AppEnv>, env: ServerEnv, db: Db): Promise<Res
           visibility: 'private',
           headNumber: 1,
           kind: 'score',
-          durationSec: checked.checked.durationSec,
+          durationSec: checked.durationSec,
         },
         {
           kind: 'score',
           origin: 'ai-generate',
           note: cleanText(request.prompt, LIMITS.noteChars),
-          midi: checked.checked.midi,
-          scoreText: checked.checked.text,
+          midi: checked.midi,
+          scoreText: checked.text,
         },
       );
       if (!inserted.ok) {
@@ -336,7 +330,7 @@ async function edit(c: Context<AppEnv>, env: ServerEnv, db: Db): Promise<Respons
     return aiAnswer(c, env, db, user, request, {
       task: 'edit',
       message: editMessage(request.instruction, scope, request.text),
-      check: wholeCheck,
+      check: checkedText,
       finish: async (text) => ({ type: 'done', text }),
     });
   }

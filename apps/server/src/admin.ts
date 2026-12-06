@@ -18,22 +18,16 @@ import { piece, report, user } from './db/schema.ts';
 import { readEnv } from './env.ts';
 import { isPieceId } from './ids.ts';
 
-type AdminCommand =
-  | 'reports'
-  | 'show-piece'
-  | 'unlist-piece'
-  | 'clear-reports'
-  | 'delete-piece'
-  | 'delete-user';
-
-const COMMANDS: readonly AdminCommand[] = [
+const COMMANDS = [
   'reports',
   'show-piece',
   'unlist-piece',
   'clear-reports',
   'delete-piece',
   'delete-user',
-];
+] as const;
+
+type AdminCommand = (typeof COMMANDS)[number];
 
 async function reportLines(db: Db): Promise<string> {
   const reports = count();
