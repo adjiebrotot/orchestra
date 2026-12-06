@@ -353,8 +353,13 @@ const ISLAND_LOOK = {
   beamScale: 0,
   /** The color of the thin blue haze of the air, in linear values. */
   hazeColor: [0.55, 0.8, 1.3] as const,
-  /** The haze density, for each stage side of distance. */
-  hazeDensity: 0.0015,
+  /**
+   * The haze density, for each stage side of distance. The sea at the far plane
+   * ({@link ISLAND_DAYLIGHT}) gets about 1.6% of the light of the haze, and the top edge of the
+   * default view about 0.7%. At 0.0015, the far plane got about 3%, and the user wanted a crisper
+   * island.
+   */
+  hazeDensity: 0.00075,
   /** The forward scatter of the haze. */
   hazeForward: 0.2,
   /** The share of the haze that fades upward, so that the sky stays clear. */

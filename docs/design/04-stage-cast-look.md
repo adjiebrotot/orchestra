@@ -2594,8 +2594,9 @@ stay intact.
     the key light, so the shadows of the island and of the players fall in one direction. The
     island has no beam. The bloom starts higher than in the hall, because the bright sky and
     sand made a milky veil. The vignette is lighter, because it made the sky gray
-    (`ISLAND_DAYLIGHT`). The haze of the air is thin (`hazeDensity` of `ISLAND_LOOK`), because
-    a thicker haze put a pale veil over the far island and the far sea. The capture of the environment does not see the sky dome, the clouds,
+    (`ISLAND_DAYLIGHT`). The haze of the air is very thin (`hazeDensity` of `ISLAND_LOOK`),
+    because a thicker haze put a pale veil over the far island and the far sea, and the user
+    wants a crisp island. The capture of the environment does not see the sky dome, the clouds,
     or the far islands, so the reflections take the pale clear color: the deep blue reflection
     turned the warm floor of the stage lilac.
   - **Far plane.** The camera keeps a far plane past the boats and the far shore (`far` of
