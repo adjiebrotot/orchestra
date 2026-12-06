@@ -7,7 +7,8 @@ This module of `AGENTS.md` gives the rules of the TypeScript code and its style.
 - **Compiler options.** `strict`, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`,
   `verbatimModuleSyntax`, `isolatedModules`, `noImplicitOverride`, `noImplicitReturns`,
   `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`,
-  and `noPropertyAccessFromIndexSignature` are on.
+  and `noPropertyAccessFromIndexSignature` are on. `tsconfig.base.json` holds them, and each
+  `tsconfig.json` extends it.
 - **Compiler API.** The `typescript` package of the repo is TypeScript 7, the native port. It has
   no JavaScript compiler API, such as `ts.createSourceFile()`. A probe that parses TypeScript needs
   a TypeScript 5 install outside the repo.
