@@ -109,8 +109,7 @@ function bowedPlayers(scene: TestScene): BowedPlayer[] {
 
 describe('the bow in the right hand (design 4.6, 5.3)', () => {
   it('keeps the stick and the hair out of the hand and the arm over a full demo', async () => {
-    // With a grip in the palm ball, the frog end of the stick goes 0.13 H into the forearm of the
-    // dog.
+    // With a grip in the palm ball, the frog end of the stick goes into the forearm.
     const scene = await demoSceneOf('boulanger-matin.mid');
     const players = bowedPlayers(scene);
     expect(players.map((p) => p.label).toSorted()).toEqual([

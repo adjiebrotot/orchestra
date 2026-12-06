@@ -398,7 +398,7 @@ describe('poseConductor (design 5.4, 4.7)', () => {
   });
 
   it('hangs the arms a little out to the sides in the rest pose (design 5.2)', () => {
-    // A rest pose with the arms of the bind pose puts the arms 0.25 H into the hips.
+    // A rest pose with the arms of the bind pose puts the arms into the hips.
     const pose = ofConductor(
       poseAt(scene.plan, 6, 0, NOT_STARTED, allAudible(scene.score)).conductor,
     );

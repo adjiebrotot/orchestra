@@ -334,7 +334,7 @@ describe('posePercussion (design 5.3, 4.7)', () => {
   });
 
   it('hangs the arms a little out to the sides in the rest pose (design 5.2)', () => {
-    // A rest pose with the arms of the bind pose puts the arms 0.25 H into the hips.
+    // A rest pose with the arms of the bind pose puts the arms into the hips.
     for (const player of players) {
       const posed = posedAt(scene, player, 1, 0, NOT_STARTED);
       for (const side of ['L', 'R'] as const) {
