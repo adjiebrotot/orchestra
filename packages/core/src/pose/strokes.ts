@@ -131,8 +131,8 @@ const LEFT_HAND = {
   shiftSec: 0.35,
   /**
    * The least time of a shift for each 1.0 of `fingerboard` that the hand moves, up to
-   * `shiftSec`. With only the second half of a fast note, a shift of 0.4 turned the cello forearm
-   * by 89° in one frame at 120 fps.
+   * `shiftSec`. With only the second half of a fast note, a shift of 0.4 made the cello forearm
+   * jump in one frame at 120 fps.
    */
   shiftSecPerPlace: 0.7,
   /** The most time of a change of the finger or of the stop string with no shift. */

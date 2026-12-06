@@ -366,7 +366,7 @@ export interface StrikeTrack {
 /**
  * Calculates the strike data of one hand (design 5.3). A rebound starts no faster than its stroke
  * came down: in 0.1 s, the beater of the triangle left a soft stroke four times faster than it
- * came, 32° in one frame. `strikes` and `beats` are sorted.
+ * came. `strikes` and `beats` are sorted.
  */
 export function buildStrikeTrack(
   strikes: readonly Strike[],
