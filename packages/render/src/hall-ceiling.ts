@@ -16,20 +16,16 @@ import { splayWalls } from './hall-splay.ts';
 
 /** The values of the ceiling and its chandeliers, as parts of the hall unit (design 4.5, hall). */
 export const CEILING = {
-  /** The wanted width of a coffer of the ceiling. */
   coffer: 0.4,
   /**
-   * A beam between two coffers: its width and its depth under the plane of the ceiling, and the
-   * half width and the drop of the gilded boss where two beams cross.
+   * The depth under the plane of the ceiling, and the half width and the drop of the gilded boss
+   * where two beams cross.
    */
   beam: { width: 0.06, depth: 0.03, boss: 0.022, drop: 0.008 },
   /**
    * A chandelier of crystal on gilded rings, as the chandeliers of the Golden Hall of Vienna. It
    * hangs close under the ceiling, so that it does not hide the top of the organ from the seats.
-   * It has the length of its chain from the ceiling to its top ring, the radius and the height of
-   * the gilded rose on the ceiling, and the tiers from the top down. Each tier is a gilded ring:
-   * its distance under the top ring, its radius, the number of lamps on it, and the number of
-   * crystal drops that hang from it.
+   * Each tier gives its distance under the top ring.
    */
   chandelier: {
     drop: 0.03,
@@ -40,50 +36,40 @@ export const CEILING = {
       { down: 0.12, radius: 0.105, lamps: 12, drops: 36 },
       { down: 0.175, radius: 0.055, lamps: 0, drops: 16 },
     ],
-    /** The height of the gilded band of a ring. */
     band: 0.006,
-    /** The number of strings of crystal beads from the top ring to the widest ring. */
     strings: 12,
-    /** The number of beads on a string or on a swag. */
     beads: 5,
-    /** How far a swag of beads between two lamps of the widest ring sags at its middle. */
     sag: 0.025,
-    /** The length of the pendant drop under the lowest ring. */
     pendant: 0.05,
     /** The distance of the top of the pendant drop under the foot of the stem. */
     pendantGap: 0.02,
   },
   /**
-   * The cornice around the top of the walls, at the foot of the cove ({@link COVE}): three steps,
-   * each with its distance under the foot of the cove, its height, and how far it stands out from
-   * the wall. The steps go from the top down.
+   * The cornice at the foot of the cove ({@link COVE}): three steps from the top down, each with
+   * its distances under the foot of the cove.
    */
   cornice: [
     { low: 0.012, high: 0, out: 0.04, gilded: false },
     { low: 0.02, high: 0.012, out: 0.028, gilded: true },
     { low: 0.032, high: 0.02, out: 0.014, gilded: false },
   ],
-  /** The crystal drops of a chandelier: the half width of a drop, and its half height. */
+  /** The half width and the half height of a drop. */
   drop: { radius: 0.0045, height: 0.014 },
-  /** The crystal beads of the strings and the swags: the half width, and the half height. */
+  /** The half width and the half height of a bead. */
   bead: { radius: 0.003, height: 0.004 },
 } as const;
 
-/** The plan of the ceiling in meters. */
+/** In meters. */
 export interface CeilingPlan {
-  /** The width of a coffer along x, and along z. */
+  /** The width along x, and along z. */
   readonly coffer: readonly [number, number];
-  /** The x and the z of each chandelier: the middle of a coffer in the middle column. */
+  /** The x and the z of each chandelier. */
   readonly chandeliers: readonly (readonly [number, number])[];
 }
 
 /**
- * Gives the plan of the ceiling. A whole and odd number of coffers fills each direction, so that
- * the middle coffer stands at the middle of the room. A chandelier hangs in the middle of every
- * second coffer along the middle column.
- *
- * @param room The plan of the room.
- * @returns The plan.
+ * Gives the plan of the ceiling. An odd number of coffers fills each direction, so that the middle
+ * coffer stands at the middle of the room.
  */
 export function ceilingPlan(room: HallRoom): CeilingPlan {
   const width = room.x1 - room.x0;
@@ -100,15 +86,8 @@ export function ceilingPlan(room: HallRoom): CeilingPlan {
 }
 
 /**
- * Adds a flat strip between two points on the floor plan at one height: a face that turns up and
- * a face that turns down, so that the strip shows from below and from above.
- *
- * @param list The triangles of the shell.
- * @param from The x and the z of the start.
- * @param to The x and the z of the end.
- * @param width The width of the strip.
- * @param y The height.
- * @param color The linear color.
+ * Adds a flat strip with a face up and a face down, so that it shows from below and from above.
+ * `color` is linear.
  */
 function addStrip(
   list: TriangleList,
@@ -133,18 +112,12 @@ function addStrip(
   addFacing(list, corners, color, HALL_KIND.chandelier, [0, -1, 0]);
 }
 
-/**
- * The linear color of the crystal of a chandelier: a warm champagne white, above 1 for the bloom.
- * No part of the hall is cool.
- */
+/** The linear color of the crystal, above 1 for the bloom. No part of the hall is cool. */
 const CRYSTAL: Rgb = [2.1, 1.75, 1.2];
 
 /**
- * Adds a crystal drop: a long octahedron that hangs from its top.
- *
- * @param list The triangles of the bright bodies.
- * @param top The x, the height, and the z of the top of the drop.
- * @param size The half width and the height of the drop, in meters.
+ * Adds a crystal drop that hangs from `top`. `size` is the half width and the half height, in
+ * meters.
  */
 function addDrop(list: TriangleList, top: Vec3, size: readonly [number, number]): void {
   const [x, y, z] = top;
@@ -166,31 +139,17 @@ function addDrop(list: TriangleList, top: Vec3, size: readonly [number, number])
   }
 }
 
-/** The bodies and the glows of the lamps of the chandeliers. */
 export interface ChandelierLamps {
-  /** The triangles of the bright bodies of the lamps. */
   readonly bodies: TriangleList;
-  /** The lamps, for their glows. */
   readonly list: HallLamp[];
-  /** The linear color of a lamp. */
+  /** In linear values. */
   readonly color: Rgb;
-  /** The radius of the body of a lamp, in meters. */
+  /** In meters. */
   readonly radius: number;
-  /** The radius of the soft glow of a lamp, in meters. */
+  /** In meters. */
   readonly glow: number;
 }
 
-/**
- * Adds a gilded ring of a chandelier: a band that faces out, and a flat strip at its foot, so that
- * it shows from the side and from below.
- *
- * @param list The triangles of the shell.
- * @param place The x and the z of the chandelier.
- * @param y The height of the foot of the band.
- * @param radius The radius of the ring.
- * @param unit The hall unit.
- * @param palette The colors.
- */
 function addRing(
   list: TriangleList,
   place: readonly [number, number],
@@ -220,16 +179,6 @@ function addRing(
   }
 }
 
-/**
- * Adds a row of crystal beads along a curve.
- *
- * @param list The triangles of the bright bodies.
- * @param from The start of the curve.
- * @param to The end of the curve.
- * @param sag How far the curve sags at its middle, in meters.
- * @param count The number of beads.
- * @param size The half width and the half height of a bead, in meters.
- */
 function addBeads(
   list: TriangleList,
   from: Vec3,
@@ -249,18 +198,6 @@ function addBeads(
   }
 }
 
-/**
- * Adds a chandelier: a gilded rose on the ceiling, a short chain, and tiers of gilded rings around
- * a gilded stem. Crystal drops of two lengths hang from each ring, strings of crystal beads run
- * from the top ring to the widest ring, and a swag of beads hangs between two lamps of the widest
- * ring. A crystal ball and a long pendant drop end the stem.
- *
- * @param list The triangles of the shell, for the frame.
- * @param lamps The bodies and the glows of the lamps.
- * @param room The plan.
- * @param place The x and the z of the chandelier.
- * @param palette The colors.
- */
 function addChandelier(
   list: TriangleList,
   lamps: ChandelierLamps,
@@ -334,7 +271,6 @@ function addChandelier(
       addBeads(lamps.bodies, from, to, spec.sag * unit, spec.beads, bead);
     }
   }
-  // The hub lamp in the middle of the tiers, and the crystal ball and the pendant at the foot.
   const hub: Vec3 = [place[0], hang - 0.09 * unit, place[1]];
   lamps.list.push({ center: hub, glow: lamps.glow, solid: true });
   addLamp(lamps.bodies, hub, lamps.radius * 1.2, lamps.color, HALL_KIND.chandelier);
@@ -353,12 +289,9 @@ function addChandelier(
 }
 
 /**
- * Gives the height of the lowest point of a chandelier: the tip of its pendant drop. A drop
- * reaches twice its height parameter under its top (`addDrop()`), so the pendant ends a full
+ * Gives the height of the tip of the pendant drop, in meters. A drop reaches twice its height
+ * parameter under its top (`addDrop()`), so the pendant ends a full
  * {@link CEILING}.chandelier.pendant under its top.
- *
- * @param room The plan.
- * @returns The height, in meters.
  */
 export function chandelierBottom(room: HallRoom): number {
   const spec = CEILING.chandelier;
@@ -366,30 +299,18 @@ export function chandelierBottom(room: HallRoom): number {
   return room.top - (stem + spec.pendantGap + spec.pendant) * room.unit;
 }
 
-/** The uniforms of the shell shader for the beams of the ceiling. */
 export interface CeilingUniforms {
   /** The depth of a beam under the plane of the ceiling, and the height of that plane, in meters. */
   readonly uBeam: { value: Vector2 };
 }
 
-/**
- * Gives the uniforms of the shell shader for the beams of the ceiling.
- *
- * @param room The plan.
- * @returns The uniforms.
- */
 export function ceilingUniforms(room: HallRoom): CeilingUniforms {
   return { uBeam: { value: new Vector2(CEILING.beam.depth * room.unit, room.top) } };
 }
 
 /**
- * Gives the part of a line on the plan that lies inside a convex outline: the least and the
- * largest value along the line.
- *
- * @param edge The convex outline.
- * @param axis 0 for a line of fixed x that runs along z, 1 for a line of fixed z that runs along x.
- * @param at The fixed value of the line.
- * @returns The first and the last value along the line, or undefined when the line misses.
+ * Gives the part of a line on the plan that lies inside a convex outline. `axis` is 0 for a line
+ * of fixed x that runs along z, and 1 for a line of fixed z that runs along x.
  */
 function spanInside(
   edge: readonly PlanPoint[],
@@ -411,15 +332,9 @@ function spanInside(
 }
 
 /**
- * Adds the beams of the coffered ceiling: a beam of ivory under each line between two coffers,
- * from the inner edge of the cove to the other edge, and a gilded boss where two beams cross. The
- * beams have the kind `ceiling`, so the shader draws their gilded beads and they take the light of
- * the ceiling. A boss has the kind `cove` with the color of the gold, so it also takes that light.
- * The parts have no top face, so a camera above the room sees through them.
- *
- * @param list The triangles of the shell.
- * @param room The plan.
- * @param palette The colors.
+ * Adds the beams and the gilded bosses of the coffered ceiling. The beams have the kind `ceiling`
+ * and the bosses have the kind `cove`, so both take the light of the ceiling. The parts have no
+ * top face, so a camera above the room sees through them.
  */
 function addBeams(list: TriangleList, room: HallRoom, palette: HallPalette): void {
   const { unit, top, x0, z0 } = room;
@@ -481,14 +396,8 @@ function addBeams(list: TriangleList, room: HallRoom, palette: HallPalette): voi
 }
 
 /**
- * Adds the ceiling (design 4.5, hall): one quad that turns down, which the shader draws as coffers,
- * and the chandeliers that hang from it. A camera above the room sees through the ceiling, because
+ * Adds the ceiling (design 4.5, hall). A camera above the room sees through the ceiling, because
  * its face turns down.
- *
- * @param list The triangles of the shell.
- * @param lamps The bodies and the glows of the lamps of the chandeliers.
- * @param room The plan.
- * @param palette The colors.
  */
 export function addCeiling(
   list: TriangleList,
@@ -518,14 +427,9 @@ export function addCeiling(
 }
 
 /**
- * Adds the cornice around the top of the four walls and of the two slat walls, at the foot of the
- * cove: three steps that stand out more and more toward the cove. A run along a slat wall reaches past its two ends
- * by its reach, so that it meets the runs of the walls beside it with no gap. The faces are fixed
+ * Adds the cornice at the foot of the cove. A run along a slat wall reaches past its two ends by
+ * its reach, so that it meets the runs of the walls beside it with no gap. The faces are fixed
  * ({@link FIXED_KIND}): they stand on a wall.
- *
- * @param list The triangles of the shell.
- * @param room The plan.
- * @param palette The colors.
  */
 function addCornice(list: TriangleList, room: HallRoom, palette: HallPalette): void {
   const { unit, x0, x1, z0, z1 } = room;

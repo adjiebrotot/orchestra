@@ -4,10 +4,10 @@ import type { Texture } from 'three';
 import type { HallRoom } from './hall-room.ts';
 
 /**
- * The names of the composers in the frieze of the hall (design 4.5, hall), in the order of the
- * bays: the slat walls take the first names, then the two side walls take a name each in turn from
- * the stage to the audience end, and the wall at the audience end takes the last names. In Boston,
- * the name of Beethoven stands over the stage, so his name comes first, nearest to the stage.
+ * The names of the composers in the frieze of the hall (design 4.5, hall): the slat walls take the
+ * first names, then the two side walls in turn from the stage to the audience end, then the wall
+ * at the audience end. In Boston, the name of Beethoven stands over the stage, so his name comes
+ * first.
  */
 export const COMPOSERS = [
   'BEETHOVEN',
@@ -32,23 +32,16 @@ export const COMPOSERS = [
   'BRUCKNER',
 ] as const;
 
-/**
- * The atlas of the names: one cell for each name, in one column. The app draws the glyphs into a
- * canvas at run time with the fonts of the platform, so the download does not grow.
- */
+/** Drawn into a canvas at run time with the fonts of the platform, so the download does not grow. */
 export const NAME_ATLAS = {
   /** The width and the height of a cell, in pixels. Their ratio is the ratio of a tablet. */
   cell: [512, 64],
-  /** The height of the capitals, as a part of the height of a cell. */
+  /** As a part of the height of a cell. */
   size: 0.62,
-  /** The space between two letters, as a part of the size. */
+  /** As a part of the size. */
   spacing: 0.14,
   /** The most width of a name, as a part of the width of a cell. A longer name is narrowed. */
   fill: 0.9,
-  /**
-   * The fonts, from the first choice: classical serif capitals, as the letters cut in stone, and
-   * the common serif fonts of each platform after them.
-   */
   fonts: [
     'Cinzel',
     'Trajan Pro',
@@ -64,9 +57,8 @@ export const NAME_ATLAS = {
   ],
 } as const;
 
-/** The uniforms of the shell shader for the names in the frieze. */
 export interface NameUniforms {
-  /** The atlas of the names: the letters are in the alpha channel. */
+  /** The letters are in the alpha channel. */
   readonly uNames: { value: Texture };
   /**
    * The number of names, the ratio of the width to the height of a cell, the number of bays of a
@@ -75,15 +67,9 @@ export interface NameUniforms {
   readonly uNameGrid: { value: Vector4 };
 }
 
-/** The atlas, drawn once and kept, because it does not depend on the room. */
+/** Drawn once and kept, because it does not depend on the room. */
 let atlas: Texture | undefined;
 
-/**
- * Draws the names into a canvas: white capitals on a clear ground, one name in the middle of each
- * cell.
- *
- * @returns The texture, or undefined where the platform has no canvas.
- */
 function drawNames(): Texture | undefined {
   const [width, height] = NAME_ATLAS.cell;
   const rows = COMPOSERS.length;
@@ -116,12 +102,6 @@ function drawNames(): Texture | undefined {
   return texture;
 }
 
-/**
- * Gives the uniforms of the shell shader for the names in the frieze.
- *
- * @param room The plan.
- * @returns The uniforms.
- */
 export function nameUniforms(room: HallRoom): NameUniforms {
   atlas ??= drawNames();
   const [width, height] = NAME_ATLAS.cell;

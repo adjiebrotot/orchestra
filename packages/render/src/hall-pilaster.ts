@@ -5,52 +5,25 @@ import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import { SPLAY } from './hall-splay.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 
-/**
- * The pilasters on the walls (design 4.5, hall), as parts of the hall unit. A pilaster has a base,
- * a fluted shaft, and a capital, and it stands out of the wall, so that it casts a silhouette and
- * shows depth when the camera moves.
- */
+/** The pilasters on the walls (design 4.5, hall), as parts of the hall unit. */
 export const PILASTER = {
-  /** The width of the shaft. */
   width: 0.045,
-  /** The depth of the shaft from the wall. */
   depth: 0.02,
-  /** The height of the base. */
   base: 0.035,
-  /** The height of the capital, with its neck ring and its slab. */
   capital: 0.02,
 } as const;
 
-/** A place on a wall: the point on the wall and the direction into the room, on the floor plan. */
 export interface WallSpot {
-  /** The x and the z of the point on the wall. */
+  /** The x and the z on the wall. */
   readonly at: readonly [number, number];
-  /** The unit direction from the wall into the room. The slat walls have an angled direction. */
+  /** The unit direction into the room. */
   readonly inward: readonly [number, number];
 }
 
-/**
- * Gives the frame of a wall at a spot: the spot is the origin, and the direction along the wall
- * turns the direction into the room by a quarter turn.
- *
- * @param spot The place on the wall.
- * @returns The frame.
- */
 export function spotFrame(spot: WallSpot): WallFrame {
   return { origin: spot.at, along: [-spot.inward[1], spot.inward[0]], inward: spot.inward };
 }
 
-/**
- * Adds a box that stands on a wall. It leaves out the face on the wall, and the foot when it
- * stands on the part below it.
- *
- * @param list The triangles of the shell.
- * @param spot The place on the wall.
- * @param size The half width along the wall, and the depth from the wall.
- * @param span The height of the foot and the height of the top.
- * @param look The linear color, the kind (with the offset of a fixed face), and whether the foot
- *   rests on a part below it.
- */
 export function addWallBox(
   list: TriangleList,
   spot: WallSpot,
@@ -74,17 +47,8 @@ export function addWallBox(
 }
 
 /**
- * Adds a pilaster on a wall: a base, a fluted shaft, a neck ring, a capital, and a slab on top.
- * The faces are fixed ({@link FIXED_KIND}): the pilaster stands on a wall, so it never hides a
- * player.
- *
- * @param list The triangles of the shell.
- * @param spot The place of the middle of the pilaster on the wall.
- * @param unit The hall unit.
- * @param span The height of the foot and the height of the top of the capital.
- * @param palette The colors.
- * @param body The color of the base, the shaft, and the slab: the ivory plaster, or the wood of a
- *   slat wall.
+ * Adds a pilaster on a wall. The faces are fixed ({@link FIXED_KIND}): they stand on a wall, so
+ * they never hide a player.
  */
 export function addPilaster(
   list: TriangleList,
@@ -118,13 +82,8 @@ export function addPilaster(
 }
 
 /**
- * Adds the pilasters of the two side walls and of the wall at the audience end, under the lowest
- * balcony, where the cameras see them. A pilaster stands at each edge of a bay. The corners
- * belong to the wall behind the stage and to the wall at the audience end.
- *
- * @param list The triangles of the shell.
- * @param room The plan.
- * @param palette The colors.
+ * Adds the pilasters under the lowest balcony. The corners belong to the wall behind the stage and
+ * to the wall at the audience end.
  */
 export function addWallPilasters(list: TriangleList, room: HallRoom, palette: HallPalette): void {
   const { unit, floorY, x0, x1, z0, z1 } = room;

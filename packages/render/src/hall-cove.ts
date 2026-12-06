@@ -5,34 +5,22 @@ import type { HallPalette, HallRoom } from './hall-room.ts';
 import { HALL_KIND } from './hall-shader.ts';
 import { splayWalls } from './hall-splay.ts';
 
-/**
- * The cove between the walls and the ceiling (design 4.5, hall), as parts of the hall unit: a
- * curved band of ivory that rises from the cornice of the walls and turns in to the edge of the
- * coffered ceiling, as the coves of the great halls. It runs around the whole room, also along the
- * slat walls and over the organ, with a mitre at each corner. Gilded ribs cross it on the grid of
- * the bays of the side walls and of the wall at the audience end.
- */
+/** The cove between the walls and the ceiling (design 4.5, hall), as parts of the hall unit. */
 export const COVE = {
-  /** The height of the cove: the cornice of the walls stands this far under the ceiling. */
+  /** The cornice of the walls stands this far under the ceiling. */
   height: 0.05,
   /** How far the cove reaches into the room at the ceiling. */
   reach: 0.07,
-  /** The number of flat parts of the curve of the cove. */
   steps: 6,
-  /** The width of a gilded rib, and how far it stands out of the cove. */
   rib: { width: 0.012, out: 0.003 },
 } as const;
 
-/** A corner of the outline of the room on the plan: x and z. */
+/** An x and a z on the plan. */
 export type PlanPoint = readonly [number, number];
 
 /**
- * Gives the outline of the room under the ceiling on the plan, as the walls run around the room:
- * the wall behind the organ, the right slat wall, the right side wall, the wall at the audience
- * end, the left side wall, and the left slat wall.
- *
- * @param room The plan.
- * @returns The corners, in order around the room.
+ * Gives the outline of the room on the plan: the wall behind the organ, the right slat wall, the
+ * right side wall, the wall at the audience end, the left side wall, and the left slat wall.
  */
 function outline(room: HallRoom): PlanPoint[] {
   const [left, right] = splayWalls(room);
@@ -53,15 +41,7 @@ function outline(room: HallRoom): PlanPoint[] {
   ];
 }
 
-/**
- * Gives the outline moved into the room by a distance, with a mitre at each corner: each corner
- * moves along the bisector of its two walls, so that the two moved walls meet.
- *
- * @param points The outline.
- * @param inward The unit direction into the room of each wall, from the corner of the same index.
- * @param distance The distance in meters.
- * @returns The moved corners.
- */
+/** Gives the outline moved into the room by `distance` in meters, with a mitre at each corner. */
 function inset(
   points: readonly PlanPoint[],
   inward: readonly PlanPoint[],
@@ -75,25 +55,12 @@ function inset(
   });
 }
 
-/**
- * Gives the inner edge of the cove on the plan: the outline of the room moved into the room by the
- * reach of the cove. The coffered field of the ceiling lies inside it.
- *
- * @param room The plan.
- * @returns The corners, in order around the room.
- */
+/** Gives the inner edge of the cove on the plan, around the coffered field of the ceiling. */
 export function coveEdge(room: HallRoom): PlanPoint[] {
   const points = outline(room);
   return inset(points, inwardOf(points), COVE.reach * room.unit);
 }
 
-/**
- * Gives the unit direction into the room of each wall of an outline, from the corner of the same
- * index to the next corner.
- *
- * @param points The outline.
- * @returns The directions.
- */
 function inwardOf(points: readonly PlanPoint[]): PlanPoint[] {
   const count = points.length;
   const cx = points.reduce((sum, point) => sum + point[0], 0) / Math.max(count, 1);
@@ -109,15 +76,6 @@ function inwardOf(points: readonly PlanPoint[]): PlanPoint[] {
   });
 }
 
-/**
- * Adds a quad of two triangles that faces a direction, with a local value at each corner.
- *
- * @param list The triangles of the shell.
- * @param corners The corners, in order around the quad.
- * @param locals The local value of each corner.
- * @param color The linear color.
- * @param facing The direction that the face turns to.
- */
 function addSheet(
   list: TriangleList,
   corners: readonly [Vec3, Vec3, Vec3, Vec3],
@@ -142,13 +100,8 @@ function addSheet(
 }
 
 /**
- * Gives the places of the gilded ribs along each wall of the outline, as distances from the first
- * corner of the wall: the pilaster axes of the side walls, of the wall at the audience end, and of
- * the slat walls. The wall behind the organ has no rib.
- *
- * @param room The plan.
- * @param length The length of each wall of the outline.
- * @returns The places of the ribs of each wall.
+ * Gives the places of the gilded ribs along each wall of the outline. The wall behind the organ
+ * has no rib.
  */
 function ribPlaces(room: HallRoom, length: readonly number[]): number[][] {
   const [sideBay, endBay] = room.bayWidth;
@@ -175,14 +128,8 @@ function ribPlaces(room: HallRoom, length: readonly number[]): number[][] {
 }
 
 /**
- * Adds the cove (design 4.5, hall): a curved band of ivory around the room, from the cornice of the
- * walls to the edge of the ceiling, with a mitre at each corner, and a gilded rib on each pilaster
- * axis. The local value runs from 0 at the foot of the cove to 1 at its top. The faces have the
- * kind `cove`, which stays solid in each view.
- *
- * @param list The triangles of the shell.
- * @param room The plan.
- * @param palette The colors.
+ * Adds the cove (design 4.5, hall). The local value runs from 0 at the foot of the cove to 1 at
+ * its top. The faces have the kind `cove`, which stays solid in each view.
  */
 export function addCove(list: TriangleList, room: HallRoom, palette: HallPalette): void {
   const points = outline(room);
@@ -198,7 +145,6 @@ export function addCove(list: TriangleList, room: HallRoom, palette: HallPalette
     const next = points[(i + 1) % count] ?? point;
     return Math.hypot(next[0] - point[0], next[1] - point[1]);
   });
-  // The profile of the cove: a quarter of an ellipse from the wall at the cornice to the ceiling.
   const profile = Array.from({ length: COVE.steps + 1 }, (_, k) => {
     const angle = (k / COVE.steps) * (Math.PI / 2);
     return {
@@ -237,7 +183,6 @@ export function addCove(list: TriangleList, room: HallRoom, palette: HallPalette
       );
     }
   }
-  // The gilded ribs: a strip along the profile on each pilaster axis, a little out of the cove.
   const half = (COVE.rib.width * unit) / 2;
   const out = COVE.rib.out * unit;
   for (const [i, places] of ribPlaces(room, length).entries()) {

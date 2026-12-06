@@ -90,15 +90,8 @@ void main() {
 `;
 
 /**
- * Creates the floor of the hall (design 4.5, hall): a mesh with the shader of the baked stage
- * spill, the boards, the gloss of the rim light, and the streaks of the lamps in the polish.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param values The colors and the gloss of the floor ({@link HALL_FLOOR}).
- * @param room The plan of the room, which the floor fills and reflects.
- * @param rows The heights of the three rows of lamps, in meters.
- * @param warm The warm light of the lamp pools, in linear values.
- * @returns The mesh, with its center at the middle of the room.
+ * Creates the floor of the hall (design 4.5, hall). `stageSide` and `rows` are in meters, and
+ * `warm` is in linear values.
  */
 export function createFloor(
   stageSide: number,

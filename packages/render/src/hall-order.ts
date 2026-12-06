@@ -11,52 +11,40 @@ import type { HallPalette, HallRoom } from './hall-room.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import { SPLAY, splayDepth, splayWalls } from './hall-splay.ts';
 
-/** The material of a part of the order, or of the case of the organ: a color of the palette. */
 export type OrderColor = 'plaster' | 'gold' | 'wood';
 
-/** One block of a pilaster, as parts of the hall unit. */
+/** As parts of the hall unit. */
 export interface PilasterBlock {
-  /** The height of the block. 0 marks the shaft, which fills the height that the others leave. */
+  /** 0 marks the shaft, which fills the height that the others leave. */
   readonly height: number;
-  /** The half width of the block along the wall. */
+  /** The half width along the wall. */
   readonly half: number;
-  /** How far the block stands out of the wall. */
   readonly out: number;
-  /** The color of the block. */
   readonly color: OrderColor;
   /** The kind of its faces ({@link HALL_KIND}). */
   readonly kind: number;
 }
 
-/** One band of the entablature, as parts of the hall unit. */
+/** As parts of the hall unit. */
 export interface EntablatureBand {
-  /** The height of the band. */
   readonly height: number;
-  /** How far the band stands out of the wall. */
   readonly out: number;
-  /** The color of the band. */
   readonly color: OrderColor;
   /** The kind of its faces ({@link HALL_KIND}). */
   readonly kind: number;
 }
 
 /**
- * The main order of the walls (design 4.5, hall), as parts of the hall unit: one Corinthian order
- * of pilasters runs around the room on the upper level, as in Boston Symphony Hall and the
- * Musikverein. The pilasters stand on the floor of the upper balcony, at each edge of a bay of the
- * side walls, of the wall at the audience end, and of the slat walls. A full entablature runs over
- * them at one height around the room, also over the organ, and the attic stands above it. The
- * balconies and the boxes fill the lower levels, as a superposed order puts the lightest order on
- * the top story (`docs/reference/hall-reference.md`, "The classical order").
+ * The main Corinthian order of the walls (design 4.5, hall; `docs/reference/hall-reference.md`,
+ * "The classical order"), as parts of the hall unit, as in Boston Symphony Hall and the
+ * Musikverein.
  */
 export const ORDER = {
   /** The height of the top of the capitals above the floor: the foot of the entablature. */
   top: 1.2,
   /**
-   * The blocks of a pilaster from its foot up: a low pedestal (a plinth, a die, and a cap), a
-   * gilded base, the fluted shaft, a gilded neck ring, the gilded Corinthian capital, and its
-   * abacus. The pedestal stays within 0.015 hall units of the wall, behind the seats of the upper
-   * balcony, and the base stands above the backrests.
+   * The pedestal stays within 0.015 hall units of the wall, behind the seats of the upper balcony,
+   * and the base stands above the backrests.
    */
   pilaster: [
     { height: 0.012, half: 0.033, out: 0.015, color: 'plaster', kind: HALL_KIND.ornament },
@@ -69,10 +57,8 @@ export const ORDER = {
     { height: 0.012, half: 0.036, out: 0.03, color: 'gold', kind: HALL_KIND.ornament },
   ] satisfies readonly PilasterBlock[],
   /**
-   * The bands of the entablature from its foot up: the architrave (two fascias and a gilded
-   * taenia), the frieze, and the cornice (a gilded bed moulding, the dentils, the band of the
-   * modillions, the corona, and a gilded cyma). Each band of the cornice stands out more than the
-   * one under it, so that its foot shows as a dark line from below.
+   * From the foot up. Each band of the cornice stands out more than the one under it, so that its
+   * foot shows as a dark line from below.
    */
   entablature: [
     { height: 0.014, out: 0.024, color: 'plaster', kind: HALL_KIND.ornament },
@@ -85,17 +71,9 @@ export const ORDER = {
     { height: 0.012, out: 0.066, color: 'plaster', kind: HALL_KIND.ornament },
     { height: 0.008, out: 0.07, color: 'gold', kind: HALL_KIND.ornament },
   ] satisfies readonly EntablatureBand[],
-  /**
-   * The modillions: the brackets under the corona. Each bay has this number, so that they keep
-   * the rhythm of the pilasters. Each has a half width and a reach from the wall, and it fills the
-   * band of the modillions (the seventh band).
-   */
+  /** The brackets under the corona; they fill the seventh band of the entablature. */
   modillion: { perBay: 4, half: 0.007, out: 0.062 },
-  /**
-   * The belt on each slat wall at the base line of the order: a band of wood, a gilded fillet, and
-   * an ivory cap. The pilasters of the order stand on it, as the pilasters of the side walls stand
-   * on the floor of the upper balcony.
-   */
+  /** The belt on each slat wall at the base line of the order, on which its pilasters stand. */
   belt: [
     { height: 0.026, out: 0.018, color: 'plaster', kind: HALL_KIND.ornament },
     { height: 0.006, out: 0.024, color: 'gold', kind: HALL_KIND.ornament },
@@ -103,15 +81,14 @@ export const ORDER = {
   ] satisfies readonly EntablatureBand[],
 } as const;
 
-/** The heights of the order, in meters, for the geometry and for the shader. */
+/** In meters. */
 export interface OrderLines {
-  /** The base line: the floor of the upper balcony, where the pedestals stand. */
+  /** The floor of the upper balcony, where the pedestals stand. */
   readonly base: number;
   /** The top of the capitals: the foot of the entablature. */
   readonly top: number;
   /** The foot of the frieze. */
   readonly frieze: number;
-  /** The height of the frieze. */
   readonly friezeHeight: number;
   /** The top of the entablature: the foot of the attic. */
   readonly crown: number;
@@ -119,27 +96,17 @@ export interface OrderLines {
   readonly belt: number;
 }
 
-/** The uniforms of the order for the shell shader ({@link orderUniforms}). */
 export interface OrderUniforms {
-  /** The base line, the top of the capitals, the top of the entablature, and the foot of the attic cornice. */
+  /** The base line, the top of the capitals, the top of the entablature, and the foot of the attic cornice, above the floor. */
   readonly uOrder: { value: Vector4 };
-  /** The foot and the height of the frieze, and the height of the belt of a slat wall. */
+  /** The foot above the floor and the height of the frieze, and the height of the belt of a slat wall. */
   readonly uBands: { value: Vector3 };
   /** The inner x, the z of the wall behind the stage, the depth, and the bay of the slat walls. */
   readonly uSplay: { value: Vector4 };
-  /**
-   * The number of bays of a side wall, from the wall behind the stage, that hold no window: the
-   * bays of the slat walls and of the boxes. The canopy of the boxes covers the foot of a window.
-   */
+  /** The number of bays of a side wall with no window: the canopy of the boxes covers the foot of a window. */
   readonly uPlain: { value: number };
 }
 
-/**
- * Gives the heights of the order of a room.
- *
- * @param room The plan.
- * @returns The heights, in meters.
- */
 export function orderLines(room: HallRoom): OrderLines {
   const { unit, floorY } = room;
   const top = floorY + ORDER.top * unit;
@@ -157,17 +124,6 @@ export function orderLines(room: HallRoom): OrderLines {
   };
 }
 
-/**
- * Gives the uniforms of the order for the shell shader: `uOrder` holds the base line, the top of
- * the capitals, the top of the entablature, and the foot of the cornice of the ceiling, as heights
- * above the floor. `uBands` holds the foot and the height of the frieze and the height of the belt
- * of a slat wall, and `uSplay` the inner
- * x, the z of the wall behind the stage, the depth, and the width of a bay of the slat walls.
- * `uPlain` holds the number of bays of a side wall with no window.
- *
- * @param room The plan.
- * @returns The uniforms.
- */
 export function orderUniforms(room: HallRoom): OrderUniforms {
   const lines = orderLines(room);
   const floor = room.floorY;
@@ -186,13 +142,6 @@ export function orderUniforms(room: HallRoom): OrderUniforms {
   };
 }
 
-/**
- * Gives the linear color of a part of the order.
- *
- * @param palette The colors.
- * @param color The material.
- * @returns The linear color.
- */
 export function colorOf(palette: HallPalette, color: OrderColor): Rgb {
   if (color === 'wood') {
     return palette.caseWood;
@@ -201,18 +150,9 @@ export function colorOf(palette: HallPalette, color: OrderColor): Rgb {
 }
 
 /**
- * Adds a pilaster on a wall: its blocks from the foot to the top of the capital, by default the
- * blocks of {@link ORDER}.pilaster of the main order. A block that is wider than the block under
- * it shows its foot. The faces are fixed ({@link FIXED_KIND}): they stand on a wall, so they never
+ * Adds a pilaster on a wall (`span` in meters). A block that is wider than the block under it
+ * shows its foot. The faces are fixed ({@link FIXED_KIND}): they stand on a wall, so they never
  * hide a player.
- *
- * @param list The triangles of the shell.
- * @param frame The frame of the wall.
- * @param s The place of the middle of the pilaster along the wall.
- * @param span The height of the foot and of the top, in meters.
- * @param unit The hall unit.
- * @param palette The colors.
- * @param blocks The blocks from the foot up.
  */
 export function addOrderPilaster(
   list: TriangleList,
@@ -251,20 +191,8 @@ export function addOrderPilaster(
 }
 
 /**
- * Adds a run of bands along a wall, such as the entablature, the belt of a slat wall, or the
- * lintel of the boxes. A band shows its foot where it stands out more than the band under it, and
- * its top where the band over it stands out less.
- *
- * @param list The triangles of the shell.
- * @param frame The frame of the wall.
- * @param run The first and the last place along the wall.
- * @param foot The height of the foot of the first band, in meters.
- * @param bands The bands, from the foot up.
- * @param unit The hall unit.
- * @param palette The colors.
- * @param offset The offset of the kind of each band: {@link FIXED_KIND}, or `ORGAN_KIND` for the
- *   case of the organ.
- * @returns The height of the top of the last band.
+ * Adds a run of bands along a wall (`foot` in meters), and returns the height of the top. `offset`
+ * is {@link FIXED_KIND}, or `ORGAN_KIND` for the case of the organ.
  */
 export function addBands(
   list: TriangleList,
@@ -301,17 +229,7 @@ export function addBands(
   return y;
 }
 
-/**
- * Adds the entablature along a wall, with the modillions under its corona on the grid of the bays.
- *
- * @param list The triangles of the shell.
- * @param frame The frame of the wall: the bays start at its origin.
- * @param run The first and the last place along the wall.
- * @param bay The width of a bay of the wall.
- * @param lines The heights of the order.
- * @param unit The hall unit.
- * @param palette The colors.
- */
+/** Adds the entablature and its modillions along a wall. The bays start at the origin of `frame`. */
 function addEntablature(
   list: TriangleList,
   frame: WallFrame,
@@ -344,17 +262,9 @@ function addEntablature(
 }
 
 /**
- * Adds the main order of the walls (design 4.5, hall): the pilasters at the edges of the bays and
- * the entablature over them, on the two side walls, the wall at the audience end, and the two
- * slat walls, and the entablature over the organ on the wall behind the stage. A run of the
- * entablature reaches past its corner by the reach of the cornice, so that two runs meet with no
- * gap. Each slat wall also has a belt at the base line, and a lower order of pilasters from the
- * stage to the belt on the same axes. The faces are fixed: they stand on a wall, so they never
- * hide a player.
- *
- * @param list The triangles of the shell.
- * @param room The plan.
- * @param palette The colors.
+ * Adds the main order of the walls (design 4.5, hall). A run of the entablature reaches past its
+ * corner by the reach of the cornice, so that two runs meet with no gap. The faces are fixed: they
+ * stand on a wall, so they never hide a player.
  */
 export function addOrder(list: TriangleList, room: HallRoom, palette: HallPalette): void {
   const { unit, x0, x1, z0, z1 } = room;

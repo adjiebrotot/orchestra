@@ -6,67 +6,38 @@ import { PILASTER, addPilaster } from './hall-pilaster.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 
-/**
- * The panelled wall behind the stage (design 4.5, hall). The values are parts of the hall unit.
- * The wall is the backdrop of nearly each shot, so it has real depth: pilasters with a base and a
- * capital, and a stepped cornice. The shader draws the dado, the boards, the framed panels, and
- * the gilded frieze ({@link HALL_KIND}.stageWall).
- */
+/** The panelled wall behind the stage (design 4.5, hall), as parts of the hall unit. */
 export const STAGE_WALL = {
-  /** The height of the panelled wall. The organ stands on its cornice. */
+  /** The organ stands on its cornice. */
   height: 0.34,
-  /** The height of the cornice at the top of the wall. */
   cornice: 0.03,
-  /** The height of the gilded frieze under the cornice. */
   frieze: 0.04,
   /** The door of the wall at the audience end: its height, and its half width. */
   door: { height: 0.21, half: 0.055 },
 } as const;
 
-/**
- * Gives the number of bays from the middle bay of the wall to the bay of a door of the wall at the
- * audience end. The door stands one bay out of the middle on each side. A narrow wall has it at the
- * first bay.
- *
- * @param bays The number of bays of the wall.
- * @returns The number of bays from the middle bay to the bay of the door.
- */
+/** Gives the number of bays from the middle bay to a door on the wall at the audience end. */
 export function stageDoorBay(bays: number): number {
   return Math.max(1, Math.floor(bays / 2) - 1);
 }
 
-/** The face that a part on the wall leaves out: its back. */
 const ON_WALL: readonly BoxFace[] = ['-z'];
 
-/** A step of the cornice: the heights of its lower and upper face below the top, and its depth. */
+/** `low` and `high` are distances under the top of the wall. */
 interface CorniceStep {
-  /** The distance of the lower face under the top of the wall. */
   readonly low: number;
-  /** The distance of the upper face under the top of the wall. */
   readonly high: number;
-  /** The distance that the step stands out from the wall. */
   readonly out: number;
-  /** Tells if the step is gilded. */
   readonly gilded: boolean;
 }
 
-/** The steps of the cornice, as parts of the hall unit: each stands out more than the one below. */
+/** As parts of the hall unit. */
 const CORNICE: readonly CorniceStep[] = [
   { low: 0.03, high: 0.018, out: 0.012, gilded: false },
   { low: 0.018, high: 0.008, out: 0.024, gilded: true },
   { low: 0.008, high: 0, out: 0.04, gilded: false },
 ];
 
-/**
- * Adds a box on the wall behind the stage.
- *
- * @param list The triangles of the shell.
- * @param room The plan.
- * @param box The box: its middle x, its half width, its low and high y, and its depth from the wall.
- * @param color The linear color.
- * @param kind The kind of the faces, with the offset of a fixed face.
- * @param skip The faces to leave out.
- */
 function addOnWall(
   list: TriangleList,
   room: HallRoom,
@@ -82,13 +53,8 @@ function addOnWall(
 }
 
 /**
- * Adds the relief of the wall behind the stage: the pilasters at the edges of the bays, the
- * and the cornice along the top. The faces are fixed: they stand on the wall, so they never hide a
- * player.
- *
- * @param list The triangles of the shell.
- * @param room The plan.
- * @param palette The colors.
+ * Adds the pilasters and the cornice of the wall behind the stage. The faces are fixed: they never
+ * hide a player.
  */
 export function addStageWall(list: TriangleList, room: HallRoom, palette: HallPalette): void {
   const { unit, floorY, x0, x1 } = room;

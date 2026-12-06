@@ -1,10 +1,7 @@
 /**
- * The shader of the hall shell (design 4.5, hall). The geometry is plain: flat faces with a kind,
- * a height on the face, and a normal. All faces stand on the axes of the room, so the fragment
- * shader finds the wall and the place along it from the normal and the world position. It draws
- * the panels, the pilasters, the gilded trim, the seats, and the light of each pixel, so a small
- * triangle count gives a rich surface. The light is analytic: the glow of the stage, a cool
- * ambient from above, and a pool of light around each lamp of a row.
+ * The shader of the hall shell (design 4.5, hall). The geometry is plain flat faces with a kind
+ * and a local height, and the fragment shader draws the detail and the analytic light from the
+ * normal and the world position.
  */
 
 import { HASH_GLSL } from './hash-glsl.ts';
@@ -43,10 +40,7 @@ export const HALL_KIND = {
   lip: 28,
 } as const;
 
-/**
- * The kinds of faces that never hide a player: they stand on a wall or on the ceiling, so they
- * take no part in the see-through test ({@link SeeThrough}) and stay solid in each view.
- */
+/** The kinds of faces that never hide a player and stay solid in each view ({@link SeeThrough}). */
 const SOLID_KINDS: ReadonlySet<number> = new Set([
   HALL_KIND.wall,
   HALL_KIND.stageWall,
@@ -56,49 +50,34 @@ const SOLID_KINDS: ReadonlySet<number> = new Set([
 ]);
 
 /**
- * The offset that marks a face of any kind as fixed: a face with the kind `HALL_KIND.x + FIXED_KIND`
- * has the look of its kind, but it never hides a player. The wall mounted ornaments have it.
+ * The offset that marks a face of any kind as fixed: it keeps the look of its kind, but it never
+ * hides a player.
  */
 export const FIXED_KIND = 100;
 
 /**
- * The offset that marks a face of the case of the organ: a face with the kind
- * `HALL_KIND.x + ORGAN_KIND` has the look of its kind, is fixed as with {@link FIXED_KIND}, and
- * takes the warm wash of the stage end (`HALL_LIGHT.endWash`), so that the carving of the case
- * glows with its wood and does not fall into the shade of the room above.
+ * The offset that marks a face of the case of the organ: it keeps the look of its kind, is fixed
+ * as with {@link FIXED_KIND}, and takes the warm wash of the stage end (`HALL_LIGHT.endWash`).
  */
 export const ORGAN_KIND = 200;
 
-/**
- * Tells if a face stays solid in each view and takes no part in the see-through test.
- *
- * @param kind The kind of the face, with the offset {@link FIXED_KIND} or without it.
- * @returns True for a fixed face.
- */
 export function isFixedKind(kind: number): boolean {
   return kind >= FIXED_KIND || SOLID_KINDS.has(kind);
 }
 
-/** The size of the array of the chandeliers of the fragment shader. */
 export const CHANDELIER_SLOTS = 6;
 
-/** The size of the array of the lamp slots of the fragment shader. */
 export const LAMP_SLOTS = 8;
 
 /**
  * The width of the band along each wall, as a part of the half width of the room: a part inside it
- * belongs to the wall ({@link OUTSIDE_FADE}). The band holds the balconies, the columns, and the
- * lamps. It leaves the rows of the stalls out.
+ * belongs to the wall ({@link OUTSIDE_FADE}).
  */
 const WALL_BAND = 0.2;
 
 /**
- * The GLSL of the view of a part from outside the room: the opacity of a part, from the place of
- * the camera. A part that stands within {@link WALL_BAND} of a wall belongs to that wall. It fades
- * out when the camera is beyond the plane of the wall, as the culled faces of the wall. The fade
- * runs between `from` and `to` meters of the camera from the plane, and a negative value is inside
- * the room. A part in the middle of the room does not fade: a seat that hides a player becomes
- * see-through by its bay ({@link SeeThrough}).
+ * The GLSL fade for a part within {@link WALL_BAND} of a wall when the camera is beyond that wall.
+ * `from` and `to` are meters from the plane, with negative values inside the room.
  */
 export const OUTSIDE_FADE = /* glsl */ `
 uniform vec4 uRoom;
@@ -116,9 +95,8 @@ float outsideFade(vec2 anchor, float from, float to) {
 `;
 
 /**
- * The vertex shader of the shell, with the opacity of its bay ({@link SEE_VERTEX_HEAD}). The parts
- * near the wall that a camera outside the room has crossed fade out ({@link OUTSIDE_FADE}), and
- * the ceiling stays, because a camera above it sees through its culled face.
+ * The vertex shader of the shell ({@link SEE_VERTEX_HEAD}, {@link OUTSIDE_FADE}). The ceiling
+ * stays, because a camera above it sees through its culled face.
  */
 export const SHELL_VERTEX = /* glsl */ `
 ${SEE_VERTEX_HEAD}
@@ -150,7 +128,6 @@ void main() {
 }
 `;
 
-/** The fragment shader of the shell. */
 export const SHELL_FRAGMENT = /* glsl */ `
 ${SEE_FRAGMENT_HEAD}
 uniform vec4 uRoom;

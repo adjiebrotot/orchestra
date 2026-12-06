@@ -16,21 +16,15 @@ import { SPLAY, splayDepth } from './hall-splay.ts';
 import type { StageStyle } from './stage.ts';
 import { WALNUT_STAGE } from './stage.ts';
 
-/** The box of the stage top of the hall: the least and the largest x, then z, in meters. */
+/** In meters. */
 type StageBox = readonly [x0: number, x1: number, z0: number, z1: number];
 
-/** A corner on the stage top: x and z. */
+/** An x and a z on the stage top. */
 type Corner = readonly [number, number];
 
 /**
- * Cuts a convex polygon of the stage top at a line: it keeps the part with `z <= from + slope * x`,
- * or the part with `z >= from + slope * x` when `keepAbove` is true.
- *
- * @param polygon The corners, in order around the polygon.
- * @param from The z of the line at x = 0.
- * @param slope The change of z of the line for one meter of x.
- * @param keepAbove True to keep the part with the larger z.
- * @returns The corners of the part that stays, which can be empty.
+ * Cuts a convex polygon at `z = from + slope * x`: it keeps `z <= from + slope * x`, or
+ * `z >= from + slope * x` when `keepAbove` is true.
  */
 function cutAbove(
   polygon: readonly Corner[],
@@ -58,19 +52,11 @@ function cutAbove(
 
 /** A line on the floor plan: z = from + slope * x. */
 interface FloorLine {
-  /** The z of the line at x = 0. */
   readonly from: number;
-  /** The change of z for one meter of x. */
   readonly slope: number;
 }
 
-/**
- * Gives the line of the slat wall of one side on the floor plan: z = from + slope * x.
- *
- * @param room The plan.
- * @param side -1 for the left wall, 1 for the right wall.
- * @returns The line.
- */
+/** Gives the line of a slat wall on the floor plan. `side` is -1 for the left wall, 1 for the right wall. */
 function slatLine(room: HallRoom, side: number): FloorLine {
   const inner = SPLAY.inner * room.unit;
   const slope = (side * splayDepth(room)) / (room.x1 - inner);
@@ -78,14 +64,8 @@ function slatLine(room: HallRoom, side: number): FloorLine {
 }
 
 /**
- * Adds a rectangle of the stage top at y = 0, as triangles that face up. The part of the
- * rectangle in front of the curved edge is cut off. The edge is the polyline of the corners of
- * {@link frontCorners}, so each board meets the edge in the same line as the nosing and the front.
- *
- * @param builder The builder.
- * @param box The least and the largest x, then the least and the largest z.
- * @param color The linear color.
- * @param room The plan.
+ * Adds a rectangle of the stage top at y = 0, clipped to the curved edge ({@link frontCorners})
+ * so each board meets the edge in the same line as the nosing and the front.
  */
 function addTopRect(builder: MeshBuilder, box: StageBox, color: Rgb, room: HallRoom): void {
   const [x0, x1, z0, z1] = box;
@@ -126,16 +106,7 @@ function addTopRect(builder: MeshBuilder, box: StageBox, color: Rgb, room: HallR
   }
 }
 
-/**
- * Adds the boards of the stage top of the hall: rows from the wall behind the stage to the
- * curved front edge, and in each row boards of several lengths from one side wall to the other,
- * with a dark line between two boards. The rows and the boards follow the rules of the planks of
- * the stage of the layout (`models/stage.ts`), so the boards have its tones and its lines. The
- * boards end at the edge, in the polyline of {@link frontCorners}.
- *
- * @param builder The builder.
- * @param room The plan.
- */
+/** Adds the boards of the stage top using the plank rules of `models/stage.ts`. */
 function addBoards(builder: MeshBuilder, room: HallRoom): void {
   const left = room.x0;
   const right = room.x1;
@@ -155,7 +126,6 @@ function addBoards(builder: MeshBuilder, room: HallRoom): void {
     if (!isLast) {
       top([left, right, plankZ1, z1 + half], STAGE_COLORS.seam);
     }
-    // The first board of a row starts at a staggered place, before the left wall.
     let x0 = left - plankHash(row, -1) * (PLANK_LENGTH.min + PLANK_LENGTH.extra);
     for (let index = 0; x0 < right - 1e-9; index++) {
       const x1 = x0 + PLANK_LENGTH.min + PLANK_LENGTH.extra * plankHash(row, index);
@@ -173,14 +143,9 @@ function addBoards(builder: MeshBuilder, room: HallRoom): void {
 }
 
 /**
- * Gives the parts of the stage of the concert hall (design 4.5, hall): boards across the full
- * width of the room, with a curved front edge. The top of the stage is at y = 0, as the podium of the layout. The board
- * lines, the boards, and the finish are the same as those of the walnut stage, so the stage has
- * no seam, no notch at a corner, and no overlap of two faces. The front of the stage and its edge
- * are in the shell of the hall (`addApron()`), so the mesh has no edge.
- *
- * @param stageSide The stage side `S`, in meters.
- * @returns The top and the edge.
+ * Gives the parts of the stage of the concert hall (design 4.5, hall; `stageSide` in meters). The
+ * front of the stage and its edge are in the shell of the hall (`addApron()`), so `addEdge` is
+ * empty.
  */
 export function hallStageParts(stageSide: number): StageParts {
   const room = hallRoom(stageSide);
@@ -192,13 +157,7 @@ export function hallStageParts(stageSide: number): StageParts {
   };
 }
 
-/**
- * Gives the style of the stage of the concert hall (design 4.5, hall): the boards of
- * {@link hallStageParts} with the walnut surface.
- *
- * @param stageSide The stage side `S`, in meters.
- * @returns The style.
- */
+/** Gives the style of the stage of the concert hall (design 4.5, hall; `stageSide` in meters). */
 export function hallStage(stageSide: number): StageStyle {
   return { parts: hallStageParts(stageSide), surface: WALNUT_STAGE.surface };
 }

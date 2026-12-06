@@ -9,12 +9,8 @@ import type { EntablatureBand } from './hall-order.ts';
 import { FIXED_KIND, HALL_KIND, ORGAN_KIND } from './hall-shader.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 
-/**
- * One section of the case of the organ: a tower that stands out of the case on three faces, or a
- * flat on one face. The values are parts of the hall unit.
- */
+/** One section of the case of the organ, as parts of the hall unit. */
 export interface CaseSection {
-  /** The width of the section along the case. */
   readonly width: number;
   /** How far the front of a tower stands out of the plane of the flats. 0 marks a flat. */
   readonly out: number;
@@ -22,64 +18,48 @@ export interface CaseSection {
   readonly front: number;
   /** The number of pipes on each face, from the left. */
   readonly pipes: readonly number[];
-  /** The length of the pipe at the middle of the section, from its foot to its top. */
+  /** The length of the pipe at the middle of the section. */
   readonly length: number;
   /**
    * The change of the length from one pipe to the next, away from the middle: less than 0 for a
-   * tower, whose tops rise to a peak, and more than 0 for a flat, whose tops fall to a valley.
+   * tower, and more than 0 for a flat.
    */
   readonly step: number;
-  /** The height of the top of the section under its cornice, above the foot of the pipes. */
+  /** The height under the cornice, above the foot of the pipes. */
   readonly top: number;
 }
 
 /**
- * The organ on the wall behind the stage (design 4.5, hall), as the crown of the room: a case of
- * dark red wood with gilded pipes, symmetric about the stage axis, as the organs of the great
- * halls. From the left, the case has an outer tower, a flat, the tall middle tower, a flat, and an
- * outer tower. The towers stand out of the case, and the tops of their pipes rise to a peak, while
- * the tops of the pipes of the flats fall to a valley. Gilded pipe shades of pierced carving fill
- * the space over the pipes. A cornice tops each section, and the middle tower ends with its
- * cornice, with no crest. A gilded urn stands on each outer tower
- * (`docs/reference/hall-reference.md`, "The organ"). The values are parts of the hall unit.
+ * The organ on the wall behind the stage (design 4.5, hall; `docs/reference/hall-reference.md`,
+ * "The organ"). The values are parts of the hall unit.
  */
 export const ORGAN = {
-  /** The organ spans this distance on each side of the stage axis. */
   halfWidth: 0.405,
   /** The height of the top of the ledge above the floor: the foot of the case. */
   base: 0.4,
-  /** The ledge under the case: its height, and how far it stands out from the wall. */
   ledge: { height: 0.12, depth: 0.08 },
-  /** The distance of the dark back of the case from the wall, and of the plane of the flats. */
+  /** The distance of the back of the case and of the plane of the flats from the wall. */
   back: 0.01,
   plane: 0.035,
-  /** The width of a post between two sections, and how far it stands out of the plane. */
   post: { width: 0.016, out: 0.012 },
-  /**
-   * The sections of the right half, from the middle outward. The middle tower stands on the
-   * stage axis, and the left half mirrors the others.
-   */
+  /** The sections of the right half, from the middle outward; the left half mirrors the others. */
   sections: [
     { width: 0.198, out: 0.06, front: 0.6, pipes: [3, 5, 3], length: 0.52, step: -0.01, top: 0.58 },
     { width: 0.126, out: 0, front: 1, pipes: [9], length: 0.24, step: 0.018, top: 0.34 },
     { width: 0.126, out: 0.05, front: 0.6, pipes: [2, 3, 2], length: 0.44, step: -0.012, top: 0.5 },
   ] satisfies readonly CaseSection[],
   /**
-   * A pipe: the height of its conical foot and of its mouth, the part of its place that it fills,
-   * how far it stands in front of its face, and the color of its polished tin in linear values: a
-   * light warm silver, which the shader also uses for the shine of the pipe.
+   * `share` is the part of its place that a pipe fills, and `tin` is in linear values, which the
+   * shader also uses for the shine of the pipe.
    */
   pipe: { foot: 0.045, mouth: 0.012, share: 0.86, depth: 0.003, tin: [0.62, 0.59, 0.52] },
-  /** The gap between the top of a pipe and the pipe shade over it. */
   shadeGap: 0.004,
-  /** The bands under the pipes, from the top of the ledge: a band of wood and a gilded fillet. */
   impost: [
     { height: 0.014, out: 0.008, color: 'wood', kind: HALL_KIND.ornament },
     { height: 0.006, out: 0.011, color: 'gold', kind: HALL_KIND.ornament },
   ] satisfies readonly EntablatureBand[],
-  /** The height of the corbel under the foot of a tower, under the top of the ledge. */
+  /** The height of the corbel under the top of the ledge. */
   corbel: 0.04,
-  /** The bands of the cornice on each section: a fascia, a gilded bead, a corona, a gilded cyma. */
   cornice: [
     { height: 0.01, out: 0.006, color: 'wood', kind: HALL_KIND.ornament },
     { height: 0.004, out: 0.01, color: 'gold', kind: HALL_KIND.ornament },
@@ -88,21 +68,18 @@ export const ORGAN = {
   ] satisfies readonly EntablatureBand[],
 } as const;
 
-/** The part of the organ that stands into the hall, as parts of the hall unit (design 5.6). */
+/** As parts of the hall unit (design 5.6). */
 export interface OrganBounds {
   /** How far the case stands out of the wall behind the stage. */
   readonly depth: number;
-  /** The height of the lowest point of the case above the floor: the foot of the ledge. */
+  /** The height of the foot of the ledge above the floor. */
   readonly foot: number;
 }
 
 /**
- * Gives how far the organ stands into the hall (design 5.6), so that the room of the cameras stays
- * in front of it. The front is a corner of a cornice. A tower has slanted faces, and the cornice of
- * each face reaches past its corner by the reach of the cornice and stands out of the face by it
- * (`addCase()`). Thus the corner of the cornice at the front of a tower stands out the most.
- *
- * @returns The depth and the foot, as parts of the hall unit.
+ * Gives how far the organ stands into the hall (design 5.6). A tower has slanted faces whose
+ * cornice reaches past its corners (`addCase()`), so the front corner of a cornice stands out the
+ * most.
  */
 export function organBounds(): OrganBounds {
   const reach = ORGAN.cornice.at(-1)?.out ?? 0;
@@ -116,51 +93,33 @@ export function organBounds(): OrganBounds {
   return { depth, foot: ORGAN.base - ORGAN.ledge.height };
 }
 
-/** The uniforms of the shell shader for the pipes of the organ. */
 export interface OrganUniforms {
   /** The height of the foot of a pipe and of its mouth, as parts of the hall unit. */
   readonly uPipe: { value: Vector2 };
 }
 
-/** A section of the case on the plan, in meters from the stage axis and from the wall. */
+/** On the plan, in meters from the stage axis and from the wall. */
 interface PlacedSection {
-  /** The section. */
   readonly section: CaseSection;
-  /** The corners of its faces on the plan, from the left: x and the distance from the wall. */
+  /** From the left: x and the distance from the wall. */
   readonly corners: readonly (readonly [number, number])[];
 }
 
-/** The sections of the case on the plan, and the x of the middle of each post. */
 interface CasePlan {
-  /** The sections, from the left. */
   readonly sections: readonly PlacedSection[];
-  /** The x of the middle of each post, beside each section. */
+  /** The x of the middle of each post. */
   readonly posts: readonly number[];
 }
 
-/** A face of a section on the plan: its frame, from its first corner, and its length. */
 interface CaseFace {
-  /** The frame of the face. */
   readonly frame: WallFrame;
-  /** The length of the face, in meters. */
   readonly length: number;
 }
 
-/**
- * Gives the uniforms that the shell shader needs to draw the pipes.
- *
- * @returns The uniforms.
- */
 export function organUniforms(): OrganUniforms {
   return { uPipe: { value: new Vector2(ORGAN.pipe.foot, ORGAN.pipe.mouth) } };
 }
 
-/**
- * Gives the sections of the case from the left, with the corners of their faces on the plan.
- *
- * @param unit The hall unit, in meters.
- * @returns The sections, and the x of the middle of each post between them.
- */
 function placeSections(unit: number): CasePlan {
   const right: PlacedSection[] = [];
   const posts: number[] = [];
@@ -198,14 +157,6 @@ function placeSections(unit: number): CasePlan {
   return { sections: [...left, ...right], posts: [...posts.map((x) => -x), ...posts] };
 }
 
-/**
- * Gives the frame of a face of a section, from one corner to the next on the plan.
- *
- * @param z0 The z of the wall behind the stage.
- * @param a The first corner.
- * @param b The second corner.
- * @returns The frame, and the length of the face.
- */
 function faceFrame(
   z0: number,
   a: readonly [number, number],
@@ -221,18 +172,7 @@ function faceFrame(
   };
 }
 
-/**
- * Adds a quad on a face, with a local height for each corner. Each corner is a place along the
- * face and a height.
- *
- * @param list The triangles of the shell.
- * @param frame The frame of the face.
- * @param corners The corners from the bottom left, counterclockwise as seen from the room.
- * @param depth The distance in front of the face.
- * @param color The color.
- * @param kind The kind of the faces.
- * @param locals The local height of each corner.
- */
+/** Each corner is a place along the face and a height, counterclockwise as seen from the room. */
 function addFaceQuad(
   list: TriangleList,
   frame: WallFrame,
@@ -257,16 +197,8 @@ function addFaceQuad(
 }
 
 /**
- * Adds the pipes and the pipe shades of one section. A pipe is a conical foot and a round body,
- * and the shader draws its mouth. The local height of a pipe is the height above its foot, and of
- * a shade the height above the top of the pipe under it, in hall units.
- *
- * @param list The triangles of the shell.
- * @param placed The section on the plan.
- * @param z0 The z of the wall behind the stage.
- * @param foot The height of the foot of the pipes.
- * @param unit The hall unit.
- * @param palette The colors.
+ * Adds the pipes and the pipe shades of one section. The local height of a pipe is above its foot,
+ * and of a shade above the top of the pipe under it, in hall units.
  */
 function addPipes(
   list: TriangleList,
@@ -348,16 +280,6 @@ function addPipes(
   }
 }
 
-/**
- * Adds the case of one section: the dark back, the impost under the pipes, the corbel and the
- * soffit under a tower, the cornice, the top over a tower, and a gilded shaft at each front
- * corner of a tower.
- *
- * @param list The triangles of the shell.
- * @param placed The section on the plan.
- * @param room The plan.
- * @param palette The colors.
- */
 function addCase(
   list: TriangleList,
   placed: PlacedSection,
@@ -415,7 +337,6 @@ function addCase(
     }
     addBands(list, frame, run, base, ORGAN.impost, unit, palette, ORGAN_KIND);
     addBands(list, frame, run, top, ORGAN.cornice, unit, palette, ORGAN_KIND);
-    // A gilded shaft at the front corner of a tower, between two faces.
     if (tower && face > 0) {
       const [x, , z] = framePoint(frame, 0, 0.004 * unit, 0);
       const w = 0.004 * unit;
@@ -429,7 +350,6 @@ function addCase(
     }
   }
   if (tower) {
-    // The soffit under the corbel and the top over the cornice: fans over the plan of the tower.
     const middle: Vec3 = [(first[0] + last[0]) / 2, 0, z0 + first[1]];
     for (let face = 0; face + 1 < corners.length; face++) {
       const a = corners[face];
@@ -457,14 +377,6 @@ function addCase(
   }
 }
 
-/**
- * Adds a gilded urn on the top of an outer tower: a plinth, a body, a neck, a lid, and a knob.
- *
- * @param list The triangles of the shell.
- * @param at The x, the height of the foot, and the z of the middle of the urn.
- * @param unit The hall unit.
- * @param palette The colors.
- */
 function addUrn(list: TriangleList, at: Vec3, unit: number, palette: HallPalette): void {
   const [x, y0, z] = at;
   let y = y0;
@@ -488,16 +400,9 @@ function addUrn(list: TriangleList, at: Vec3, unit: number, palette: HallPalette
 }
 
 /**
- * Adds the organ (design 4.5, hall): the ledge on the wall behind the stage, the sections of the
- * case with their pipes and pipe shades, a post of wood between two sections, and an urn on each
- * outer tower. The faces are fixed: the organ stands on a wall
- * high over the stage, so it never hides a player. The pipes have the offset {@link FIXED_KIND},
- * because their own wash lights them. Each other face of the case has the offset
- * {@link ORGAN_KIND}, so that the wash of the stage end lights it.
- *
- * @param list The triangles of the shell.
- * @param room The plan.
- * @param palette The colors.
+ * Adds the organ (design 4.5, hall). The faces are fixed: the organ stands high over the stage, so
+ * it never hides a player. The pipes use {@link FIXED_KIND} because their own wash lights them,
+ * and the case uses {@link ORGAN_KIND} so that the wash of the stage end lights it.
  */
 export function addOrgan(list: TriangleList, room: HallRoom, palette: HallPalette): void {
   const { unit, z0 } = room;
@@ -513,8 +418,6 @@ export function addOrgan(list: TriangleList, room: HallRoom, palette: HallPalett
     addCase(list, placed, room, palette);
     addPipes(list, placed, z0, foot, unit, palette);
   }
-  // A post of wood between two sections and at each end, as tall as the taller section beside it,
-  // with a gilded cap.
   const tops = sections.map((placed) => foot + placed.section.top * unit);
   const postHalf = (ORGAN.post.width * unit) / 2;
   const postOut = (ORGAN.plane + ORGAN.post.out) * unit;
@@ -553,7 +456,6 @@ export function addOrgan(list: TriangleList, room: HallRoom, palette: HallPalett
       palette,
     );
   }
-  // The ledge under the case: its front, and its gilded top.
   const ledgeLow = base - ORGAN.ledge.height * unit;
   const ledgeZ = z0 + ORGAN.ledge.depth * unit;
   addFacing(

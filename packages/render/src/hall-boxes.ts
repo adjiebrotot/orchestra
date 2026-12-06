@@ -14,26 +14,24 @@ import type { EntablatureBand, OrderColor, PilasterBlock } from './hall-order.ts
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
 
-/** One band of the curved front of a box: a ring on the curve of the plan, from its foot up. */
+/** One band of the curved front of a box. */
 export interface FrontBand {
-  /** The height of the top of the band, as a part of the height of the front. */
+  /** As a part of the height of the front. */
   readonly top: number;
-  /** How far the foot and the top of the band stand out of the curve, as parts of the hall unit. */
+  /** How far the band stands out of the curve, as parts of the hall unit. */
   readonly out: readonly [foot: number, top: number];
-  /** The color of the band. */
   readonly color: OrderColor;
   /** The kind of its faces ({@link HALL_KIND}). */
   readonly kind: number;
 }
 
 /**
- * The die of the pedestal of a pilaster between two boxes, as parts of the hall unit: its half
- * width and how far it stands out of the back of the pilaster. The front of a box ends on its
- * faces.
+ * The die of a pilaster between two boxes, as parts of the hall unit. The front of a box ends on
+ * its faces.
  */
 const DIE = { half: 0.015, out: 0.013 } as const;
 
-/** The shaft of a pilaster between two boxes: its half width and how far it stands out. */
+/** As parts of the hall unit. */
 const SHAFT = { half: 0.012, out: 0.012 } as const;
 
 /** How far the foot of the front of a box stands in from the curve of the plan. */
@@ -41,31 +39,21 @@ const FRONT_FOOT = -0.026;
 
 /**
  * The boxes near the stage (design 4.5, hall), as the boxes beside the stage of
- * `docs/reference/hall-target.webp`: on each side wall, the bays next to the slat walls hold
- * separate boxes on three levels. Each box has a front that swells as a bowl, of ivory with a
- * carved band and a gilded cartouche, a cap of wood with a red cushion on its rail, and a lamp on
- * the pilaster at its side. An ivory pilaster stands between two boxes, and a lintel with a
- * gilded keystone spans the opening of each box. A red drape hangs at each side of the opening,
- * tied back to the pilaster. The inside of the box has a dark ceiling and a back wall with a dado,
- * a panel of red damask, and a small lamp. The values are parts of the hall unit, or meters where
- * the name says so.
+ * `docs/reference/hall-target.webp`. The values are parts of the hall unit, or meters where the
+ * name says so.
  */
 export const BOXES = {
   /** How far the curved front stands out of the faces of the dies at its middle. */
   bulge: 0.04,
-  /** The number of flat parts of the curve of a front, so that the curve reads smooth. */
   steps: 28,
-  /** The thickness of a partition. */
   partition: 0.012,
-  /** The height of the floor of the lowest level above the stage top, and its depth from the wall. */
+  /** The height of the floor above the stage top, and its depth from the wall. */
   ground: { floor: 0.05, depth: 0.12 },
   /** The height of the front of a box, from its foot to its rail. */
   front: 0.08,
   /**
-   * The bands of the front from its foot up: an ivory fillet, a thin gilded bead, a soffit in two
-   * bands that swells out to the carved band (`boxFront`), an ivory cyma, a thin gilded bead, and
-   * a rail of polished wood. The bands under the carved band stand in, so that the front swells as
-   * a bowl. The gold stays in thin beads and in the carving, and never makes a broad band.
+   * The bands under the carved band stand in, so that the front swells as a bowl. The gold stays
+   * in thin beads and in the carving, and never makes a broad band.
    */
   profile: [
     { top: 0.05, out: [FRONT_FOOT, -0.023], color: 'plaster', kind: HALL_KIND.ornament },
@@ -77,19 +65,10 @@ export const BOXES = {
     { top: 0.93, out: [0.006, 0.006], color: 'gold', kind: HALL_KIND.ornament },
     { top: 1, out: [0.005, 0.005], color: 'wood', kind: HALL_KIND.ornament },
   ] satisfies readonly FrontBand[],
-  /**
-   * The cap of polished wood on the rail and the red cushion on the cap: the height, how far each
-   * stands out of the curve, and the width of its top toward the box.
-   */
   cap: { height: 0.01, out: 0.008, width: 0.02 },
   cushion: { height: 0.008, out: 0.003, width: 0.016 },
   /** How far the back of the pilasters and of the lintel stands behind the straight front. */
   inset: 0.004,
-  /**
-   * The blocks of a pilaster between two boxes, from the foot of the front up: a pedestal as high
-   * as the front (a gilded plinth and an ivory die), a cap of wood level with the cap of the rail, a
-   * gilded base, the fluted shaft, a gilded neck ring, the gilded capital, and its abacus.
-   */
   pilaster: [
     { height: 0.008, half: 0.017, out: 0.015, color: 'gold', kind: HALL_KIND.ornament },
     { height: 0.072, ...DIE, color: 'plaster', kind: HALL_KIND.ornament },
@@ -100,15 +79,12 @@ export const BOXES = {
     { height: 0.02, half: 0.015, out: 0.015, color: 'gold', kind: HALL_KIND.capital },
     { height: 0.005, half: 0.017, out: 0.017, color: 'gold', kind: HALL_KIND.ornament },
   ] satisfies readonly PilasterBlock[],
-  /** The bands of the lintel over the openings, on the capitals: a fascia, a gilded bead, a cap. */
   lintel: [
     { height: 0.008, out: 0.017, color: 'plaster', kind: HALL_KIND.ornament },
     { height: 0.003, out: 0.019, color: 'gold', kind: HALL_KIND.ornament },
     { height: 0.006, out: 0.021, color: 'plaster', kind: HALL_KIND.ornament },
   ] satisfies readonly EntablatureBand[],
-  /** The gilded keystone at the middle of each lintel: half width, drop under the lintel, out. */
   keystone: { half: 0.008, drop: 0.007, out: 0.024 },
-  /** The bands of the cornice of the canopy over the highest level. */
   cornice: [
     { height: 0.01, out: 0.026, color: 'plaster', kind: HALL_KIND.ornament },
     { height: 0.006, out: 0.029, color: 'gold', kind: HALL_KIND.ornament },
@@ -119,33 +95,25 @@ export const BOXES = {
   lamp: { height: 0.11, radius: 0.1 },
   /** The distance of the back wall of a box from the wall. */
   curtain: 0.004,
-  /**
-   * The red drapes at the sides of an opening. Each drape hangs from the lintel and is tied back to
-   * its pilaster, so that it is narrow at the tie and wide at the lintel.
-   */
   drape: {
-    /** The width of a drape at the lintel, at the tie, and at the rail, as parts of a bay. */
+    /** At the lintel, at the tie, and at the rail, as parts of a bay. */
     width: [0.13, 0.045, 0.09],
-    /** The height of the tie above the rail, as a part of the height from the rail to the lintel. */
+    /** As a part of the height from the rail to the lintel. */
     tie: 0.42,
-    /** How far the drapes hang behind the back of the pilasters, and the depth of a fold. */
+    /** How far the drapes hang behind the back of the pilasters. */
     depth: 0.012,
     fold: 0.004,
-    /** The number of folds of a drape, and the rows of its mesh under and over the tie. */
     pleats: 6,
+    /** The rows of the mesh under and over the tie. */
     rows: [3, 5],
   },
 } as const;
 
-/** One level of boxes: the heights of its floor and its top, and its depth from the wall. */
 interface BoxLevel {
-  /** The height of the floor of the boxes. */
   readonly floor: number;
   /** The height of the foot of the front. */
   readonly foot: number;
-  /** The height of the ceiling of the boxes. */
   readonly top: number;
-  /** The depth of the straight front from the wall. */
   readonly depth: number;
   /**
    * True when the floor of the level is not the slab of a balcony: the level needs a floor and a
@@ -156,7 +124,6 @@ interface BoxLevel {
   readonly needsRoof: boolean;
 }
 
-/** The uniforms of the shell shader for the fronts of the boxes. */
 export interface BoxUniforms {
   /** The height of the carved band of a front, and the half width of a die, in meters. */
   readonly uBox: { value: Vector2 };
@@ -165,9 +132,6 @@ export interface BoxUniforms {
 /**
  * Gives the three levels of the boxes: the lowest on the level of the stage, and one on each
  * balcony tier.
- *
- * @param room The plan.
- * @returns The levels, from the lowest.
  */
 export function boxLevels(room: HallRoom): readonly BoxLevel[] {
   const { unit } = room;
@@ -198,12 +162,6 @@ export function boxLevels(room: HallRoom): readonly BoxLevel[] {
   return levels;
 }
 
-/**
- * Gives the uniforms that the shell shader needs to carve the fronts of the boxes.
- *
- * @param room The plan.
- * @returns The uniforms.
- */
 export function boxUniforms(room: HallRoom): BoxUniforms {
   let foot = 0;
   let band = 0;
@@ -216,12 +174,10 @@ export function boxUniforms(room: HallRoom): BoxUniforms {
   return { uBox: { value: new Vector2(band, DIE.half * room.unit) } };
 }
 
-/** The sum of the heights of a list of bands or blocks, as a part of the hall unit. */
 function totalHeight(parts: readonly { readonly height: number }[]): number {
   return parts.reduce((sum, part) => sum + part.height, 0);
 }
 
-/** A frame on a run, with its origin at a distance from the wall. */
 function runFrame(run: BalconyRun, depth: number): WallFrame {
   return {
     origin: [run.origin[0] + run.inward[0] * depth, run.origin[1] + run.inward[1] * depth],
@@ -230,31 +186,15 @@ function runFrame(run: BalconyRun, depth: number): WallFrame {
   };
 }
 
-/** The parts of the boxes of one level of one run, and what they need to know. */
 interface BoxContext {
-  /** The triangles of the shell. */
   readonly shell: TriangleList;
-  /** The run of the side wall that holds the boxes. */
   readonly run: BalconyRun;
-  /** The level of the boxes. */
   readonly level: BoxLevel;
-  /** The plan. */
   readonly room: HallRoom;
-  /** The colors. */
   readonly palette: HallPalette;
-  /** A point of the run: the place along it, the distance from the wall, and the height. */
   readonly place: (s: number, depth: number, y: number) => Vec3;
 }
 
-/**
- * Adds the curved front of one box between the dies of its two pilasters: the bands of
- * {@link BOXES}.profile on the curve of the plan, the cap of wood and the red cushion on the rail,
- * and the floor and the underside of the part that bulges. The lowest level also gets a skirt of
- * wood down to the floor of the hall.
- *
- * @param context The run and the level.
- * @param s The place of the first and of the last end of the front along the run.
- */
 function addFront(context: BoxContext, s: readonly [number, number]): void {
   const { shell, run, level, room, palette, place } = context;
   const unit = room.unit;
@@ -275,7 +215,6 @@ function addFront(context: BoxContext, s: readonly [number, number]): void {
         y,
       ),
     );
-  // The normal of each part of the curve, in the plan: out of the box, and a little along the wall.
   const normals = angles.slice(1).map((angle, i): Vec3 => {
     const prev = angles[i] ?? angle;
     const ahead = half * (Math.sin(angle) - Math.sin(prev));
@@ -325,7 +264,6 @@ function addFront(context: BoxContext, s: readonly [number, number]): void {
     foot = part.top;
     out = part.out[1];
   }
-  // The cap of wood and the red cushion on the rail.
   let y = level.foot + height;
   for (const [part, color, kind] of [
     [BOXES.cap, palette.caseWood, HALL_KIND.ornament],
@@ -340,7 +278,6 @@ function addFront(context: BoxContext, s: readonly [number, number]): void {
     out = part.out;
     y = top;
   }
-  // The floor of the box over the part that bulges, and the underside or the skirt under it.
   const straight = (yy: number): Vec3[] =>
     angles.map((angle) => place(middle + half * Math.sin(angle), level.depth, yy));
   flat(ring(0, level.floor), straight(level.floor), palette.fabric, HALL_KIND.balconyFloor, up);
@@ -362,15 +299,6 @@ function addFront(context: BoxContext, s: readonly [number, number]): void {
   }
 }
 
-/**
- * Adds the two red drapes of the opening of one box. Each drape is a strip of folds from the rail
- * to the lintel, tied back to its pilaster with a gilded band, so that the folds fan out above
- * and below the tie.
- *
- * @param context The run and the level.
- * @param edges The place of the edge of each drape at its pilaster, along the run.
- * @param span The height of the foot of the drapes and of the lintel.
- */
 function addDrapes(
   context: BoxContext,
   edges: readonly [number, number],
@@ -418,7 +346,6 @@ function addDrapes(
         );
       }
     }
-    // The gilded band of the tie.
     const reach = width(tie);
     const along = [Math.min(edge, edge + dir * reach), Math.max(edge, edge + dir * reach)] as const;
     addPrism(
@@ -436,18 +363,9 @@ function addDrapes(
 }
 
 /**
- * Adds the boxes of the two side walls in steps (design 4.5, hall), one step for each level of
- * each run of boxes, so that the build of the scene runs in short tasks (design 7.2). The faces
- * are fixed ({@link FIXED_KIND}): the boxes stand at the wall, so they never hide a player.
- *
- * @param shell The triangles of the shell.
- * @param bodies The triangles of the lamp bodies.
- * @param glows The lamps with a glow.
- * @param room The plan.
- * @param palette The colors.
- * @param lampColor The linear light of a lamp.
- * @param glow The radius of the glow of a lamp, in meters.
- * @returns The steps.
+ * Adds the boxes of the two side walls in steps (design 4.5, hall), so that the build of the scene
+ * runs in short tasks (design 7.2). The faces are fixed ({@link FIXED_KIND}): the boxes stand at
+ * the wall, so they never hide a player. `lampColor` is linear, and `glow` is in meters.
  */
 export function* addBoxesSteps(
   shell: TriangleList,
@@ -486,13 +404,11 @@ export function* addBoxesSteps(
     for (const level of levels) {
       const context: BoxContext = { shell, run, level, room, palette, place };
       const d0 = level.depth;
-      // The pilasters and the lintel stand on a plane a little behind the straight front.
       const frame = runFrame(run, d0 - inset);
       const lintelFoot = level.top - lintel;
       const half = (BOXES.partition * unit) / 2;
       for (let k = 0; k <= BALCONY.boxBays; k++) {
         const s = k * run.bay;
-        // The partition: dark red inside a box, and ivory where it closes the row of boxes.
         for (const [side, facing, outside] of [
           [-half, away, k === 0],
           [half, toward, k === BALCONY.boxBays],
@@ -568,7 +484,6 @@ export function* addBoxesSteps(
             [0, 1, 0],
           );
         }
-        // The back wall of the box.
         const lift = BOXES.curtain * unit;
         addFacing(
           shell,
@@ -582,7 +497,6 @@ export function* addBoxesSteps(
           inside,
           inward,
         );
-        // The dark ceiling of the box, a little under the top of the level.
         const ceiling = level.top - 0.001 * unit;
         addFacing(
           shell,
@@ -597,7 +511,6 @@ export function* addBoxesSteps(
           [0, -1, 0],
         );
       }
-      // The canopy over a level with no balcony above it: a slab with a cornice at its front.
       if (level.needsRoof) {
         const roof = totalHeight(BOXES.cornice) * unit;
         addPrism(

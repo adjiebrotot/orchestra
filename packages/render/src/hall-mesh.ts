@@ -1,26 +1,21 @@
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 
-/** The geometry of one part of the hall, with no index: three vertices for each triangle. */
+/** With no index: three vertices for each triangle. */
 export interface HallMesh {
-  /** x, y, z of each vertex, in meters. */
+  /** In meters. */
   readonly positions: Float32Array;
-  /** Linear r, g, b of each vertex. */
+  /** Linear r, g, b. */
   readonly colors: Float32Array;
-  /** The normal of the face of each vertex. */
   readonly normals: Float32Array;
-  /** The kind of the face of each vertex ({@link HALL_KIND}). */
+  /** The kind of each face ({@link HALL_KIND}). */
   readonly kinds: Float32Array;
-  /** The height on the face of each vertex, from 0 at the foot to 1 at the top. */
+  /** From 0 at the foot to 1 at the top. */
   readonly locals: Float32Array;
-  /**
-   * The anchor of the part of each vertex on the floor: x and z of the center of its quad or its
-   * lamp. The cutaway keeps or drops each part as a whole.
-   */
+  /** The x and z of the center of the quad or the lamp. The cutaway keeps or drops each part as a whole. */
   readonly anchors: Float32Array;
 }
 
-/** Collects triangles with a color, a kind, and a normal for each vertex. */
 export class TriangleList {
   readonly positions: number[] = [];
   readonly colors: number[] = [];
@@ -29,15 +24,7 @@ export class TriangleList {
   readonly locals: number[] = [];
   readonly anchors: number[] = [];
 
-  /**
-   * Adds a triangle. The corners go counterclockwise, seen from the side that shows.
-   *
-   * @param corners The corners.
-   * @param color The color of the triangle.
-   * @param anchor The anchor of the part on the floor (x, z).
-   * @param kind The kind of the face.
-   * @param locals The height on the face of each corner.
-   */
+  /** Adds a triangle. The corners go counterclockwise, seen from the side that shows. */
   add(
     corners: readonly [Vec3, Vec3, Vec3],
     color: Rgb,
@@ -77,9 +64,8 @@ export class TriangleList {
 }
 
 /**
- * Adds a quad: two triangles, corners counterclockwise from the side that shows. The height on
- * the face goes from 0 at the first two corners to 1 at the last two, as in a vertical face that
- * starts at its foot.
+ * Adds a quad, counterclockwise from the side that shows. The height on the face goes from 0 at
+ * the first two corners to 1 at the last two.
  */
 export function addQuad(
   list: TriangleList,
@@ -97,16 +83,8 @@ export function addQuad(
 }
 
 /**
- * Adds a quad that shows to one side, whatever the order of its corners. The quad flips when the
- * normal of its first triangle points away from the wanted side, and the first two corners stay
- * at the foot.
- *
- * @param list The triangles.
- * @param corners The corners of a rectangle, in the order of {@link addQuad}.
- * @param color The linear color.
- * @param kind The kind of the face.
- * @param facing The direction that the face turns to, such as the vector from the face to the
- *   inside of the hall.
+ * Adds a quad that shows to `facing`, whatever the order of its corners. The first two corners
+ * stay at the foot. `color` is linear.
  */
 export function addFacing(
   list: TriangleList,
@@ -123,44 +101,26 @@ export function addFacing(
   addQuad(list, turned ? [a, b, c, d] : [b, a, d, c], color, kind);
 }
 
-/**
- * A frame on the floor plan for a part on a wall of any direction: a point on the wall, the unit
- * direction along the wall, and the unit direction from the wall into the room.
- */
 export interface WallFrame {
-  /** The x and the z of the origin, on the wall. */
+  /** The x and the z on the wall. */
   readonly origin: readonly [number, number];
   /** The unit direction along the wall. */
   readonly along: readonly [number, number];
-  /** The unit direction from the wall into the room. */
+  /** The unit direction into the room. */
   readonly inward: readonly [number, number];
 }
 
-/**
- * A face of a prism on a wall: the face on the wall (`back`), the face toward the room (`front`),
- * the ends along the wall (`start`, `end`), and the top and the foot.
- */
 export type PrismFace = 'back' | 'front' | 'start' | 'end' | 'top' | 'bottom';
 
-/** The extent of a prism in a {@link WallFrame}: along the wall, from the wall, and in height. */
 export interface PrismSpan {
   /** The first and the last place along the wall, from the origin. */
   readonly s: readonly [number, number];
-  /** The least and the largest distance from the wall. */
+  /** The distance from the wall. */
   readonly d: readonly [number, number];
   /** The height of the foot and of the top. */
   readonly y: readonly [number, number];
 }
 
-/**
- * Gives a point of a wall frame.
- *
- * @param frame The frame.
- * @param s The place along the wall.
- * @param d The distance from the wall.
- * @param y The height.
- * @returns The point.
- */
 export function framePoint(frame: WallFrame, s: number, d: number, y: number): Vec3 {
   return [
     frame.origin[0] + frame.along[0] * s + frame.inward[0] * d,
@@ -170,17 +130,8 @@ export function framePoint(frame: WallFrame, s: number, d: number, y: number): V
 }
 
 /**
- * Adds a prism that stands on a wall of any direction: a box with its faces along the wall, so
- * that a part of the angled slat walls has the same form as a part of a straight wall. The front
- * face goes from the start (`s[0]`) to the end (`s[1]`), so its place across the face runs along
- * the wall.
- *
- * @param list The triangles.
- * @param frame The frame of the wall.
- * @param span The extent of the prism.
- * @param color The linear color.
- * @param kind The kind of the faces.
- * @param skip The faces to leave out.
+ * Adds a prism on a wall of any direction. The front face goes from `s[0]` to `s[1]`, so its place
+ * across the face runs along the wall. `color` is linear.
  */
 export function addPrism(
   list: TriangleList,
@@ -211,30 +162,12 @@ export function addPrism(
   }
 }
 
-/**
- * Gives the opposite of a vector.
- *
- * @param v The vector.
- * @returns The vector with each part negated.
- */
 function neg(v: Vec3): Vec3 {
   return [-v[0], -v[1], -v[2]];
 }
 
-/** A face of a box: the axis and the side, such as `+z` for the face that points to +z. */
 export type BoxFace = '+x' | '-x' | '+y' | '-y' | '+z' | '-z';
 
-/**
- * Adds the faces of a box that shows to the room. A part that stands on a wall or on a slab needs
- * no face on its back or on its foot, so a call can leave faces out.
- *
- * @param list The triangles.
- * @param min The corner with the least x, y, and z.
- * @param max The corner with the largest x, y, and z.
- * @param color The linear color.
- * @param kind The kind of the faces.
- * @param skip The faces to leave out.
- */
 export function addBox(
   list: TriangleList,
   min: Vec3,

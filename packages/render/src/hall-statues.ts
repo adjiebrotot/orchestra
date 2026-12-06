@@ -9,25 +9,21 @@ import type { TriangleList } from './hall-mesh.ts';
 
 /**
  * The niches on the upper level of the walls (design 4.5, hall), as parts of the hall unit:
- * Symphony Hall in Boston has 16 casts of statues in niches on three walls, and the Musikverein has
- * figures above its balconies. A figure of a few boxes looked crude at the distances of the app, so
- * each niche holds a classical urn of warm marble with gilded bands on a pedestal, against the deep
- * red of the niche. A niche stands in the bays that have no window.
+ * Symphony Hall in Boston has 16 casts of statues in niches, and the Musikverein has figures above
+ * its balconies. A figure of a few boxes looked crude at the distances of the app, so each niche
+ * holds a classical urn on a pedestal in the bays that have no window.
  */
 export const STATUES = {
   /** The height of the foot of a niche above the floor, at the foot of the windows. */
   base: 0.78,
-  /** The niche: its half width, its height, and how far it stands out from the wall. */
   niche: { half: 0.05, height: 0.3, depth: 0.012 },
-  /** The width of the gilded frame of the niche. */
   frame: 0.008,
-  /** The pedestal: its half width, its height, and its depth from the niche. */
+  /** `depth` is from the niche. */
   pedestal: { half: 0.032, height: 0.055, depth: 0.03 },
-  /** The height of the urn. */
   urn: 0.15,
   /**
-   * The profile of the urn, from its foot up: the radius and the height of each ring, as parts of
-   * the height of the urn, and true for a gilded band.
+   * The radius and the height of each ring from the foot up, as parts of the height of the urn,
+   * and true for a gilded band.
    */
   profile: [
     [0.15, 0, true],
@@ -49,7 +45,6 @@ export const STATUES = {
     [0.05, 0.975, true],
     [0, 1, true],
   ],
-  /** The number of sides of the urn. */
   sides: 12,
 } as const;
 
@@ -57,13 +52,8 @@ export const STATUES = {
 const MARBLE: Rgb = [0.92, 0.78, 0.58];
 
 /**
- * Adds an urn: a lathe of the profile of {@link STATUES} around a vertical axis. The local value of
- * each ring is high where the face turns up, so that the shader lights the urn from above.
- *
- * @param list The triangles of the shell.
- * @param foot The middle of the foot of the urn.
- * @param height The height of the urn.
- * @param palette The colors.
+ * Adds an urn by lathing {@link STATUES}.profile. The local value of each ring is high where the
+ * face turns up, so that the shader lights the urn from above.
  */
 function addUrn(list: TriangleList, foot: Vec3, height: number, palette: HallPalette): void {
   const kind = HALL_KIND.ornament + FIXED_KIND;
@@ -99,16 +89,7 @@ function addUrn(list: TriangleList, foot: Vec3, height: number, palette: HallPal
   }
 }
 
-/**
- * Adds one niche on a wall: a dark niche with a gilded frame, a pedestal, and an urn on it. The
- * faces are fixed: they stand on the wall, so they never hide a player.
- *
- * @param list The triangles of the shell.
- * @param spot The place of the middle of the niche on the wall.
- * @param floor The height of the floor.
- * @param unit The hall unit.
- * @param palette The colors.
- */
+/** Adds one niche and its urn on a wall. The faces are fixed: they never hide a player. */
 function addStatue(
   list: TriangleList,
   spot: WallSpot,
@@ -128,7 +109,6 @@ function addStatue(
   const depth = spec.niche.depth * unit;
   const frame = spec.frame * unit;
   addWallBox(list, spot, [half, depth], [low, high], [back, block, false]);
-  // The frame: a bar at each side and one over the top, a little deeper than the niche.
   const side = (sign: number): WallSpot => ({
     at: [
       spot.at[0] + sign * (half - frame / 2) * Math.abs(spot.inward[1]),
@@ -146,7 +126,6 @@ function addStatue(
     );
   }
   addWallBox(list, spot, [half, depth + frame], [high - frame, high], [palette.gold, gilt, false]);
-  // The pedestal, and the statue on it.
   const ped = spec.pedestal;
   const standing = low + ped.height * unit;
   addWallBox(
@@ -166,15 +145,8 @@ function addStatue(
 }
 
 /**
- * Adds the niches with their urns (design 4.5, hall): one in the middle of each bay that has no
- * window, on the two
- * long walls and on the wall at the audience end, over the upper balcony. The wall behind the
- * stage has the frame and the organ, and the bays of the boxes have their canopy, so they have
- * none.
- *
- * @param list The triangles of the shell.
- * @param room The plan.
- * @param palette The colors.
+ * Adds the niches with their urns (design 4.5, hall) in the bays that have no window over the
+ * upper balcony.
  */
 export function addStatues(list: TriangleList, room: HallRoom, palette: HallPalette): void {
   const tier = room.tiers.at(-1);
