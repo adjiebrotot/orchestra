@@ -265,14 +265,12 @@ count-in (5.4, 6.5), and lower them when the hold of `transport.holdSec` after a
   `REST_MOTION` of `pose/rest.ts`). The principal of a seat moves first, and the others follow in
   a ripple, as real players watch their leader. The winds lift sooner, because they also breathe
   before the first note. The conductor gives the count-in, so its motion does not vary.
-- **Calm lift.** A carried instrument (`carriesInstrument()`: the violin, the viola, the woodwinds,
-  and the brass) goes from the lap to the jaw or to the lips. Its lift
+- **Calm lift.** A carried instrument (`carriesInstrument()`: the violin, the viola, the
+  woodwinds, and the brass) goes from the lap to the jaw or to the lips. Its lift
   (`REST_MOTION.liftSec.carried`) has the same mean time as the lowering, because a real player
   brings the instrument up calmly and is ready a moment before the entry. The shorter lift of the
-  other players (`liftSec.others`) moves only the paws and the bow. Reason: with the short lift,
-  the violin of the rabbit went from the lap to the jaw in about 0.45 s after a long rest, and the
-  move read as a snap. Each kind has its own fit (`RestMotion.fitSec`), so the lifts of the other
-  players keep their times.
+  other players (`liftSec.others`) moves only the paws and the bow. Each kind has its own fit
+  (`RestMotion.fitSec`).
 
   ```typescript
   /** The timing of one move of the instruments: a lift or a lowering. */
@@ -290,302 +288,148 @@ count-in (5.4, 6.5), and lower them when the hold of `transport.holdSec` after a
   }
   ```
 
-- **Overlap of the parts.** In a move, the parts of a player do not move as one. The trunk, the
-  breath gate, the sway, and a free head take `trunkWeight()` of the weight of the playing pose,
-  and the held parts (the arms, the paws, the instrument, the keys, the pedal feet, and a head
-  that holds the instrument) take `armsWeight()` (`MOVE_OVERLAP`). So in a lift the trunk sits up
-  first and the paws settle last, and a lowering takes the reverse order. Both remaps keep 0 and
-  1, so the rest pose, the playing pose, and the time of the move do not change. The head of a
-  violin or a viola moves with the instrument, so that the chin rest meets the jaw at the end of
-  the move. The conductor gives the count-in and moves as one. Reason: with one weight for all
-  bones, a move read as a slide between two poses.
-- **Instrument before bow.** In the move of a violin or a viola, the two arms do not move as one.
-  The instrument arm and a head that holds the instrument take the early part of the held weight
-  (`instrumentWeight()`), and the bow arm takes the late part (`CARRY_STAGGER` of
-  `packages/core/src/pose/bowed.ts`). So in a lift the instrument comes to the jaw first and the bow then comes
-  onto the strings, and in a lowering the bow goes to the thigh first and the instrument then goes
-  to the lap. While the bow still moves, the left paw takes the strings of the held instrument.
-  Reason: with one weight for both arms, the two arms moved at the same time, and the move did not
-  read as one action.
-- **Winds move as one.** A woodwind or a brass player keeps one weight for all parts. Reason: in
-  the middle of a move, the arms of a wind player go into the chest and the belly. With the late
-  arms, they stayed in that part of the move nearer to the entry, and the clearance sweep (9.3)
-  found deeper points in the long rests of the flutist and the trumpeter.
+- **Overlap of the parts.** In a move, the trunk, the breath gate, the sway, and a free head take
+  `trunkWeight()` of the weight of the playing pose, and the held parts (the arms, the paws, the
+  instrument, the keys, the pedal feet, and a head that holds the instrument) take `armsWeight()`
+  (`MOVE_OVERLAP`). So in a lift the trunk sits up first and the paws settle last, and a lowering
+  takes the reverse order. Both remaps keep 0 and 1, so the rest pose, the playing pose, and the
+  time of the move do not change. The conductor moves as one. Reason: with one weight for all
+  bones, a move reads as a slide between two poses.
+- **Instrument before bow.** In the move of a violin or a viola, the instrument arm and a head
+  that holds the instrument take the early part of the held weight (`instrumentWeight()`), and the
+  bow arm takes the late part (`CARRY_STAGGER` of `pose/bowed.ts`). So in a lift the instrument
+  comes to the jaw first and the bow then comes onto the strings, and a lowering takes the reverse
+  order, so that the move reads as one action.
+- **Winds move as one.** A woodwind or a brass player keeps one weight for all parts, because
+  with late arms, the arms stay longer in the part of the move where they go into the chest.
 - **No jump.** A move starts from the height and the speed of each player at the change, from
   `transport.before` (`changeTransport()` of `app/transport.ts`). One recursion over the chain
   gives both values (`transportMove()`). A Hermite term on the eased move keeps the speed at the
   change and brings it to 0 in the duration of the move, or sooner when the room to 0 or 1 is
-  small (`carrySec()`), so the height stays in [0, 1]. A move with no speed at the change is the
-  eased move alone. Reason: a move that started with no speed showed a stop at a play soon after
-  a pause, or at a pause in a lift.
+  small (`carrySec()`), so the height stays in [0, 1] and a move shows no stop.
 - **Count-in.** The slowest lift ends before the downbeat. A shorter count-in scales the lifts of
-  each kind by one factor (`liftScale()`), so the downbeat keeps its time. A carried lift in the
-  shortest count-in still takes longer than the lift of the other players. A pause in the
-  count-in lowers the instruments at once.
+  each kind by one factor (`liftScale()`), so the downbeat keeps its time. A pause in the count-in
+  lowers the instruments at once.
 - **Long rests.** A wind or string player lowers its instruments in a long rest of its own part,
-  as a real player does (winds 4, strings 3.2). The strings need a longer rest, because the carry
-  of the violin is a larger move. The viola and the contrabass keep the playing pose
-  (`LONG_REST.keepUp`), because their moves and the rest pose of the contrabass clip more. The
-  percussion has its own set position, and the piano, the harp, and the choir keep the playing
-  pose. `playerWeight()` multiplies a third height from the song time
-  (`longRestHeight()` of `pose/long-rests.ts`), so a seek gives the same pose. A rest of at least
-  `LONG_REST.minSec` of its family counts, also before the first note and after the last note.
-  The instrument stays up for `LONG_REST.holdSec`, then goes down with the seeded lowering of the
-  player and its ripple. The lift starts by the fit of the player (`RestMotion.fitSec`) before
-  the entry, and less `LONG_REST.liftEndBeats`, so that it ends at least that time before the
-  entry and no note sounds in the lift. The principal of a seat lifts first. A rest in which the
-  lift would start before the lowering ends keeps the playing pose. The rest pose is the pose of a
-  muted seat (5.5).
+  as a real player does (winds 4, strings 3.2). The viola and the contrabass keep the playing pose
+  (`LONG_REST.keepUp`), because their moves clip more. The percussion has its own set position,
+  and the piano, the harp, and the choir keep the playing pose. `playerWeight()` multiplies a third
+  height from the song time (`longRestHeight()` of `pose/long-rests.ts`), so a seek gives the same
+  pose. A rest of at least `LONG_REST.minSec` of its family counts, also before the first note and
+  after the last note. The instrument stays up for `LONG_REST.holdSec`, then goes down with the
+  seeded lowering of the player. The lift ends at least `LONG_REST.liftEndBeats` before the entry,
+  so that no note sounds in the lift. A rest in which the lift would start before the lowering ends
+  keeps the playing pose. The rest pose is the pose of a muted seat (5.5).
 - **No wrist flip.** A paw does not turn past 180° on its forearm in a move, because the twist
   bone (`TWIST_SHARE` of `models/body-rig.ts`) then turns over in one frame. The arm gate checks
-  each move (`probeMoves()` of `tools/rig/src/arm-check.ts`). The carried left paw of a violin or a viola
-  turns on the way on which its twist from the bind of the body stays between -180° and 180°
-  (`bodyPawTwist()`). On a supinated bind paw, this way is a supination, as a real forearm turns.
-  On a pronated bind paw, the playing grip lies past 180° in the supination, so the paw turns the
-  other way, through the direction of no paw twist. Reason: the change of the hold cannot change
-  the bind of the body, and the other way flips the paw on six recast bodies.
+  each move (`probeMoves()` of `tools/rig/src/arm-check.ts`). The carried left paw of a violin or
+  a viola turns on the way on which its twist from the bind of the body stays between -180° and
+  180° (`bodyPawTwist()`, `mixTwist()`).
 - **Steady bow roll.** In a move, the roll of the bow paw around the stick mixes from the roll of
   the rest pose to the roll of the play (`restRollOf()` of `pose/bowed.ts`). The rest roll comes
-  from the rest arm, and not from the moving arm. Reason: the roll toward the elbow of the moving
-  arm changes fast where the stick points near the elbow. The upright rest bow of the red fox
-  points up to the elbow, and its paw rolled about 180° in the first fifth of each lift.
+  from the rest arm, because the roll toward the elbow of the moving arm changes fast where the
+  stick points near the elbow.
 - **Bent elbows in the moves.** A hold of short arms keeps each elbow bent in the lift and the
   lowering (`BowedHold.moveReach`, `FreePaw.moveReach`, `keepMoveBend()` of
-  `pose/round-arms.ts`). The wrist comes no further from the shoulder joint than this share of
-  the arm length, with a soft limit that fades to the whole length at the rest and at the play.
-  The paw keeps its turn, so the bow or the carried instrument follows it. The limit also holds
-  the elbow of a run across two strings (`crossPole()`). Reason: the straight path of a short arm
-  leaves the reach in the middle of a move, so the arm locks straight, and the elbow then folds in
-  a few frames where the path comes back into the reach. On the red fox, the bow elbow and the
-  carrying left elbow went straight in each move, and the free left flute paw of the tan fox
-  folded its elbow in one frame. No source gives the arm path of the lift (strings 3.2).
+  `pose/round-arms.ts`). The wrist comes no further from the shoulder joint than this share of the
+  arm length, with a soft limit that fades to the whole length at the rest and at the play. The
+  paw keeps its turn, so the bow or the carried instrument follows it. The limit also holds the
+  elbow of a run across two strings (`crossPole()`). Reason: the straight path of a short arm
+  leaves the reach in the middle of a move, so the arm locks straight and then folds in a few
+  frames. No source gives the arm path of the lift (strings 3.2).
 - **Grips in the moves.** In a wind move, each paw that holds the instrument at rest and in the
-  play keeps one grip on it, so the instrument rides in the closed paw. A paw that changes its
-  grip does it in a short step at the rest end of the move (`WindHold.gripStep`, `gripStep()` of
+  play keeps one grip on it, so the instrument rides in the closed paw. A paw that changes its grip
+  does it in a short step at the rest end of the move (`WindHold.gripStep`, `gripStep()` of
   `pose/winds.ts`). The free left paw comes onto its grip at the start of the lift, and leaves it
-  at the end of the lowering. Reason: a real player takes the instrument in both hands before the
-  lift (winds 2.4, 3). With the whole weight of the move, the free paw closed on the moving tube
-  only at the end of the lift, and the clarinet slid 16 cm through the right paw of the wolf.
-- **Wind moves around the chest.** In the lift and the lowering, the flute of the fox, the
-  trumpet of the monkey, and the clarinet of the wolf move out to the left, up, and forward at the
-  middle of the move (`WindHold.moveArc`, `placeWind()` of `pose/winds.ts`). A free left elbow
-  turns in the grip step with its wrist. The rest pose and the playing pose do not change. The
-  trumpet moves less, because a larger move turns the arms of the monkey fast in the move.
-  Reason: the instrument turns around the
-  mouthpiece while the mouthpiece moves on a straight line to the mouth, so the left grip of the
-  flute crossed the chest low in the middle of the move, and the left arm went through the chest.
-  A real player brings the instrument up in front of the body and keeps the upper arm away from
-  the torso (winds 1.8). No source gives the path.
+  at the end of the lowering, because a real player takes the instrument in both hands before the
+  lift (winds 2.4, 3).
+- **Wind moves around the chest.** In the lift and the lowering, the flute, the trumpet, and the
+  clarinet move out to the left, up, and forward at the middle of the move (`WindHold.moveArc`,
+  `placeWind()` of `pose/winds.ts`). A free left elbow turns in the grip step with its wrist. The
+  rest pose and the playing pose do not change. Reason: the instrument turns around the mouthpiece
+  while the mouthpiece moves on a straight line to the mouth, so the left arm went through the
+  chest. A real player brings the instrument up in front of the body and keeps the upper arm away
+  from the torso (winds 1.8). No source gives the path.
 - **Seated posture.** Each seated player sits tall off the chair back, with the hips above the
   knees, vertical shins, and the soles flat, as real seated string players sit: "The main point
   is that your hips are higher than your knees" (violinist.com, discussion 9372). The seat stays
   level, and its height fits the legs (`seatHeights()` of `models/props.ts`, 4.4). The polar bear
-  sits on a bench that holds its whole haunch, with the thighs at most about 25° down (4.4, seat),
-  as a pianist sits on the front half of the bench (piano 2).
+  sits on a bench that holds its whole haunch (4.4, seat), as a pianist sits on the front half of
+  the bench (piano 2).
 - **Hanging arms.** A standing player with free hands hangs its arms (`HANG` of `pose/hang.ts`),
-  with the palms at the height of the hips. The slim standing tan fox bends the free left elbow
-  less (`FOX_HANG`), because the full bend points its forearm forward into the air. Its hanging
-  left paw turns around its long axis (`FreePaw.hangRoll`), so that the palm faces the leg.
-  Reason: the shortest turn of the bind paw down along the forearm twisted the paw 138° on its
-  forearm. The free left arm of the bass drummer hangs with a smaller forward swing and a bend of
-  about 20° (`FREE_HANG`), because the shoulder carries the lean of the spine over the drum.
-  Reason: with `HANG`, its forearm stood level and forward, and the open paw stayed in the air.
+  with the palms at the height of the hips. A hold can bend a free elbow less (`FOX_HANG`,
+  `FREE_HANG`) or turn a hanging paw so that the palm faces the leg (`FreePaw.hangRoll`), because
+  the shortest turn of a bind paw can twist it far on its forearm.
 
-The rest of each family:
+The rest of each family follows these rules:
 
+- **Rest grip in reach.** The rest grip of a carried instrument and each rest place of a free paw
+  lie well inside the reach of the arm, with the elbow bent, because the instrument hangs from the
+  solved paw from the first frame of a move, and a grip out of reach makes the instrument jump and
+  the elbow fold. A rest place in `H` from the mouth fits one body only, so a shared hold rests from
+  the hanging arms of the body (`BowedHold.restArms`, `WindHold.restArms`, `armRest()` of
+  `pose/winds.ts`, `hangingArm()`).
 - **Violin and viola.** A seated player rests as a seated violinist (strings 2.9): the instrument
-  upright on the left thigh, the neck through the closed left paw, and the bow upright at the
-  right side (`restHandAt()`, `UPRIGHT_BOW`). In a move, the instrument turns with the left paw as
-  one rigid object (`carryLift()`), and the bow tip turns through the front (`BowVia`). The
-  playing bow of a move leaves the strings first in a lowering and comes onto them last in a lift:
-  its hair rises to `MOVE_LIFT` above the strings over the part of the move next to the play
-  (`MOVE_LIFT_SPAN` of `pose/bowed.ts`). Reason: the pose mixes the rest bow and the playing bow,
-  and near the play the small turn toward the rest bow put the hair and the stick of the rabbit,
-  the red fox, and the cat up to 2.3 cm into the body of the instrument (`pnpm carry-check`). Each value
-  of the grip (the place on the neck, the curl, the tilt, the turn, the gap, the turn around the
-  top plate, and the roll around the neck) goes from the rest grip to the grip of the play (5.3, "Left paw on the neck"), so that the neck stays between
-  the palm and the finger block on the way. Reason: with a mix of the two paw places, the paw
-  went into the neck in the middle of the move. The
-  instrument turns the short way from the rest to the play: the scroll stays up, and the body
-  swings in and up to the jaw. The elbow in the middle of the move (`BowedHold.liftPoleL`) sets
-  the way, because the paw supinates on the arm, and the frame of the arm turns with the elbow. An
-  instrument can lead on a via (`BowedHold.carryVia`): it turns near a middle turn, and the paw
-  follows it by its grip. No hold has a via. The cat rests and lifts its viola as the red fox
-  rests and lifts its violin: the top plate to the front, the left elbow at the side, and the paw
-  turned on the neck (`BowedHold.restYawL`). The paw carries the upright instrument out and
-  forward, and it tips onto the shoulder at the end of the lift. Reason: with the paw in front of
-  the chest and the top plate to the left, the supination swung the scroll in toward the chest and
-  around through the front, and a via that kept the scroll up rolled the whole upper arm a full
-  turn. `pnpm carry-check` gives the detour of each move from the short arc. A
-  standing player hangs the bow with the tip down (`HANGING_BOW`). In the shared violin hold and
-  the hold of the rabbit, the arms at rest hang out to the sides until they clear the body, with a forward swing and an elbow
-  bend of each arm (`BowedHold.restArms`, `hangingArm()`). The left paw holds the upright violin at
-  its hanging wrist, and the right paw the upright bow. Reason: a rest place on the thigh puts the
-  upper arms of the recast bodies into the trunk, and the bind elbow keeps the bind overlap of the
-  arm root. On the new rabbit body, the lap places at the knees made both arms reach nearly
-  straight forward. The rabbit stands its violin upright on the lap: the tail end stands on the
-  top of the left thigh, and the scroll leans a little in and forward (`RABBIT_HOLD.rest`). The
-  left arm holds the violin at that place (`BowedHold.restArms` with no left angles, `restPoleL`),
-  while the right paw holds the bow at its hanging wrist. Reason: a seated player rests the violin
-  on the lap (strings 2.9), and at the hanging left wrist, the violin hung beside the thigh. The
-  paw holds the neck from the outer side, with the back of the paw out and the wrist in line with
-  the forearm (`RABBIT_HOLD.restYawL`, `restCurlL`). Reason: with the paw turned toward the scroll,
-  the level forearm met a paw that hung down over the neck as a hook. Its right paw rests at the top of the right thigh near the hip, with the elbow bent near
-  the side, and holds the bow at the frog with the tip up, out, and forward
-  (`RABBIT_HOLD.restArms`, `restBow`). In a move, its bow tip turns to the left through the
-  front, below the chin, and the grip moves out, up, and to the front (`restBow.via`), so that the
-  stick passes in front of the violin. Reason: a seated violinist rests the bow pointing up,
-  with a fist around the frog (strings 2.9). A tip only a little out stood in front of the cheek,
-  a tip that turned up through the front crossed the right eye in the front view, and a tip out
-  to the right stood in front of the left cheek near the play. With the grip only out, the stick
-  crossed the violin body in the middle of the lowering. The paw grips the stick across the palm, so the stick rises from the thumb
-  side of the closed paw, and a tip down twists the forearm. The hair of the rest bow faces the
-  front and in, so that the bow turns little from the rest to the move and the paw does not flip. The cat stands the viola upright at the outer front of the left knee, out from the round belly,
-  with the lower end against the knee (strings 2.9), and holds the neck a little above the upper
-  bout (`CAT_HOLD.rest`, `restPlace`). The left elbow hangs a little out and in front of the
-  shoulder, and the forearm comes forward and down to the neck (`CAT_HOLD.restPoleL`), as the red
-  fox and the rabbit hold their violins. Reason: the round belly covers the top of the thighs, and
-  on the top of the thigh the lower bout went into the belly. At the outer side of the thigh, the
-  short arm reached the neck only with the elbow behind the back and bent near 90°, and the viola
-  hung beside the chair. The right paw holds the bow at the front of the lap, with the elbow near
-  the side (`CAT_HOLD.restBow`, `restPoleR`). The top plate of the viola faces the front and a little to the right, as the violin of
-  the red fox. The left paw holds the neck from the outer side, as the left hand of a seated
-  player holds it: the back of the paw faces out, the pads face the neck, the fingers close around
-  the front of the neck, the thumb side is up, and the wrist is in line with a forearm that comes
-  forward and down from an elbow at the side (`CAT_HOLD.restRollL`, `restPawTurnL`, `restPoleL`).
-  The rest grip rolls the playing grip around the neck (`BowedHold.restRollL`), so that the palm
-  faces in and the line of the paw meets the forearm, and the paw turns down in the plane of its
-  palm onto the line of the forearm. Reason: with the rest grip turned around the top plate toward
-  the grip of the play, the back of the paw faced in and up, the pads faced out, and the paw bent
-  far on its wrist. The fingers close around the neck with a curl below the angle at which the
-  palm crease of the short paw folds (`CAT_HOLD.restCurlL`). Reason: with a full fist, the
-  faces of the palm crease turned over in each sample of the rest and the lift, and the neck
-  stays in the paw with the smaller curl (`pnpm wind-grip violist`). The paw holds the neck a
-  little further from the upper bout (`CAT_HOLD.restPlace`), so that the more open paw stays out
-  of the viola body in the lift and the lowering. In each move, the left paw of the cat supinates the short way and carries the
-  viola with it, with no turn of the grip around the top plate (`CAT_HOLD.restYawL`). Reason: the bind paw of the cat turns by whole ring steps
-  (4.4), so the twist of the forearm stays under 180° on this way (`mixTwist()`). With no turn,
-  the short way passed 180°, where the twist bone turns over, and the paw and the viola turned the
-  long way. A rest grip turned for the short way was not a correct grip. With the
-  top plate 45° to the right, the viola showed its rib to the front. With the top plate to the
-  left, the viola turns the long way in a move. The rest grip of a carried instrument lies in the reach of the left arm, because
-  the instrument hangs from the solved paw from the first frame of a move: a grip out of reach
-  makes the instrument jump into the paw. Thus the red fox stands the violin on the top of the
-  thigh at about half of the way to the knee, and
-  rests the bow upright beside the right thigh at the reach of its short arm. Its rest grip also
-  lies well inside the reach, with the elbow bent and a little out from the side and the forearm
-  about level. The paw holds the neck from the outer side, with the palm to the neck and the
-  wrist nearly straight, and the top plate turns a little to the right, so that the paw twists
-  less on its forearm (`FOX_HOLD.rest`, `restPoleL`, `restYawL`, `restPawTurnL`). Reason: a
-  violinist keeps the back of the left hand in line with the elbow (strings 1.9). With the grip at
-  the end of the reach, the arm locked straight down to the neck, and the paw bent about 60° off
-  the forearm over the neck. Its bow tip turns to the left below the snout in a move
-  (`FOX_HOLD.restBow.via`), so that the bow does not cross the snout. The tip points to the front
-  and only a little down, and the grip moves out and a little up, so that the forearm turns the
-  stick and the paw stays near the line of the forearm, and the elbows keep a bend ("Bent elbows
-  in the moves"). Reason: with the tip further down and the grip further to the front, the paw bent
-  up to 68° off the forearm, and the bow elbow opened and then folded at up to 700°/s near the
-  play. With the tip level, the bow goes into the violin in a lowering. The bow tip of the cat turns to the left
-  below the chin in a move (`CAT_HOLD.restBow.via`). Reason: with the tip forward and up, the
-  stick stood in front of the left cheek and the left eye near the play. A hold can lift the head at rest
-  (`BowedHold.restHeadLift`). The cat keeps the head lift of its play at rest. Reason: from the
-  height of the stage camera, the brow of the cat hid the top of each eye, and the face read as
-  angry.
+  upright on the left thigh or at the knee, the neck in the closed left paw, and the bow upright at
+  the right side (`restHandAt()`, `UPRIGHT_BOW`). In a move, the instrument turns with the left paw
+  as one rigid object (`carryLift()`), and the bow tip turns through the front below the chin
+  (`BowVia`, `restBow.via`), so that the stick crosses neither the face nor the violin. The playing
+  bow leaves the strings first in a lowering and comes onto them last in a lift: its hair rises to
+  `MOVE_LIFT` above the strings over the part of the move next to the play (`MOVE_LIFT_SPAN` of
+  `pose/bowed.ts`), so that the hair stays out of the body of the instrument (`pnpm carry-check`).
+  Each value of the grip goes from the rest grip to the grip of the play (5.3, "Left paw on the
+  neck"), so that the neck stays between the palm and the finger block on the way. The instrument
+  turns the short way: the scroll stays up, and the body swings in and up to the jaw. The elbow in
+  the middle of the move (`BowedHold.liftPoleL`) sets the way. An instrument can lead on a via
+  (`BowedHold.carryVia`), and no hold has one. The left paw holds the neck from the outer side, with
+  the back of the paw out and the wrist in line with the forearm (`restYawL`, `restCurlL`,
+  `restRollL`, `restPawTurnL`), as a violinist keeps the back of the left hand in line with the
+  elbow (strings 1.9). A curl stays below the angle at which the palm crease of a short paw folds.
+  A standing player hangs the bow with the tip down (`HANGING_BOW`). A hold can lift the head at
+  rest (`BowedHold.restHeadLift`), so that the brow does not hide the eyes from the stage camera.
+  `RABBIT_HOLD`, `FOX_HOLD`, and `CAT_HOLD` give the rest places of each species.
 - **Cello and contrabass.** The instrument stays at its playing place. The dog holds the bow over
-  the right knee with the tip up, as a cellist does. Its grip lies low and out, and both elbows
-  point out, so that the round upper arms stay off the chest (5.3, "Free round arms"). The hippo
-  hangs the right arm at the side of the belly, with the bow tip down and a little forward, and
-  with the grip out from the knee, so that the arm hangs off the round belly
-  (`HIPPO_HOLD.restBow`). Its left paw holds the neck (`restPlace`) with the elbow out to the
-  side, as in the play. Reason: with the arm far out to the side, the hippo read as stiff, and a
-  rest elbow far from the play elbow twists the left forearm in the moves. With the grip near the
-  side, the arm lay flat on the belly with a crease at the shoulder. In a move, the bow tip of
-  the cello turns from up to the left, above the strings (`LAP_CELLO_BOW.via`), and the bow tip
-  of the hippo turns from down to the left and the front (`HIPPO_HOLD.restBow.via`). Reason: with
-  the via of the upright violin bow, the tip turned to the front and then down in front of the
-  cello before it came to the strings.
+  the right knee with the tip up, as a cellist does, with both elbows out, so that the round upper
+  arms stay off the chest (5.3, "Free round arms"). The hippo hangs the right arm at the side of
+  the belly, with the bow tip down and the grip out from the knee (`HIPPO_HOLD.restBow`), and its
+  left paw holds the neck with the elbow out to the side, as in the play, so that the left forearm
+  does not twist in the moves. In a move, the bow tip turns to the left above the strings
+  (`LAP_CELLO_BOW.via`, `HIPPO_HOLD.restBow.via`), so that it does not pass in front of the cello.
 - **Winds.** The head lifts, and the instrument moves off the mouth. Both paws keep their grips
   (`restAim`), so no paw slides along the tube. A real player can rest the instrument on a leg,
   but the mouse stands with no lap, and the round bellies of the beaver and the pig cover their
-  thighs. So these instruments stay in front of the belly. The pig lowers the horn in front of
-  its belly, with the bell beside the right thigh and the mouthpiece below the chin
-  (`HORN_REST_TURN`), as a hornist rests the horn on the lap with the bell to the right (winds
-  2.2). The tuba of the rhino stands upright in front of its round belly in the play, and stays
-  on its body at rest: its top turns forward about its bottom bow, and it moves a little back and
-  down, so that each paw keeps its grip (`RHINO_TUBA`). Reason: with a move down and forward,
-  the tuba hung in the air. The beaver lowers the bassoon across its belly, flatter
-  than in the play, with the reed to the left below the chin (`BEAVER_BASSOON`). Reason: its short
-  arms reach no lower rest with both paws on the bassoon, and with the right paw alone on the
-  bassoon upright at its side, the bassoon went through the head in the lift and into the right
-  thigh in the lowering. The wolf holds the clarinet bell a little above the front of its right
-  knee, with the right paw on its grip of the play, as a seated clarinetist keeps the right thumb on
-  the thumb rest and rests the bell on the knee (winds 3). A shared hold with rest arms
-  (`WindHold.restArms`, `armRest()` of `pose/winds.ts`) rests from the hanging arms of the body: the
-  right paw holds the flute or the clarinet nearly upright at its side, at the hanging palm, as a
-  flutist rests the flute vertically on the right leg (winds 2.4), and the free left paw hangs with
-  the roll of its grip (`freeRoll()`). Reason: a rest place in `H` from the mouth fits one body
-  only, and with both paws on the clarinet at the middle of the hanging palms, the arms went into
-  the body. The seated tan fox holds the flute upright at its right side, with the right paw on its
-  grip of the play, and rests the free left paw on the top of the left haunch near the hip
-  (`FOX_FLUTE`). Each rest place of a free paw lies in the reach of its arm. Reason: the top of the
-  thigh is out of reach of the short arm, and with a place out of reach, the arm stayed straight in
-  the lift until the paw came into reach, and then the elbow folded in a few frames. The free left
-  paw of the fox hangs in line with its forearm, turned about its long axis to the turn at which its
-  skin is nearest to its bind (`restFreeL.palm`, `fingers`). Reason: the left paw turn of the fox
-  chain fits the violin, so a paw that faced the body bent at the wrist and twisted on its forearm.
-  A free paw is relaxed and half open at rest (`WIND_BODY.curlOpen`), and it closes to its grip
-  curl by the square of the share of its grip step (`freeCurlOf()`). Reason: with the grip
-  curl at each weight, the empty paw was a fist with no tube in it.
-  The panda holds the trombone upright in front of the body, below the mouth,
-  with the slide down and a little forward (`PANDA_TROMBONE`), as a seated player holds the slide
-  vertical in front of the knee (winds 1.7). Both paws keep the grip of the play on the instrument
-  (`restAim`), and the left paw slides down its tubes (`restGripShiftL`). Reason: with a rest grip
-  of its own, the right hand turned about 180° from the rest to the play, and each mix of the move
-  turned the right paw past 180° on its forearm. The elbows point out and down.
-  The monkey trumpeter rests from its hanging arms with square shoulders (`MONKEY_TRUMPET`): the
-  trumpet hangs from the right paw in front of the right thigh with its bell down, and the left
-  paw leaves the valves and hangs beside the body, as a player holds the trumpet in one hand
-  between two entrances. Reason: with both paws on the trumpet in front of the belly, the upper
-  arms stood out to the side and the forearms crossed the chest, and with both paws at the
-  hanging arms, the elbows went into the belly.
+  thighs, so these instruments stay in front of the belly. The pig lowers the horn with the bell
+  beside the right thigh (`HORN_REST_TURN`), as a hornist rests the horn with the bell to the right
+  (winds 2.2). The tuba of the rhino stays on its body at rest, with its top turned forward about
+  its bottom bow (`RHINO_TUBA`). The beaver lowers the bassoon across its belly (`BEAVER_BASSOON`).
+  The wolf holds the clarinet bell above its right knee, as a seated clarinetist does (winds 3). A
+  shared hold rests the flute or the clarinet nearly upright at the side, in the hanging right paw,
+  as a flutist rests the flute on the right leg (winds 2.4), and the free left paw hangs with the
+  roll of its grip (`freeRoll()`, `restFreeL`). A free paw is relaxed and half open at rest
+  (`WIND_BODY.curlOpen`), and it closes to its grip curl by the square of the share of its grip
+  step (`freeCurlOf()`). The panda holds the trombone upright in front of the body with both paws
+  on the grip of the play (`PANDA_TROMBONE`, `restGripShiftL`), because a rest grip of its own
+  turns the right paw past 180° in a move. The monkey hangs the trumpet from the right paw in front
+  of the right thigh, and the left paw hangs beside the body (`MONKEY_TRUMPET`), as a player holds
+  the trumpet in one hand between two entrances.
 - **Piano and harp.** The polar bear sits tall with a small lean to the piano and the head up, as
-  a pianist before a performance (`restLean`). The paws rest on the front of the belly with the
-  palms back, because the belly covers the thighs and the thighs lie out of the reach of the arms.
-  The right paw turns in the plane of its palm only toward a baton, so its rest fingers take the
-  turn that the left paw gets: else the right wrist bends far from its bind and folds. On the
-  Tripo polar bear, the belly does not cover the thighs, so its arms hang at the sides of the
-  belly with the paws beside the thighs, as the arms of a pianist hang before a performance. Paws
-  on the front of the belly looked held at the chest, and paws nearer to the middle put the arms
-  into the belly.
-  The deer sits up with the arms hanging at its sides, the elbows a little bent and pointing back,
-  and each hoof on the outer side of its thigh (`restL`, `restR`), as the arms of a harpist hang
-  loose at the sides (harp 5). The wrists stay near straight, and the palms face the thighs.
-  Reason: the deep belly covers the tops of the thighs, and the knees lie out of the reach of the
-  arms. With the hooves on the front of the belly, they hung in the air in front of it with bent
-  wrists. With the right elbow forward in front of the soundbox, the right paw twisted far on
-  its forearm. The hanging right arm passes behind and outside the top of the soundbox.
+  a pianist before a performance (`restLean`), with the arms hanging at the sides of the belly.
+  The deer sits up with the arms hanging at its sides, the elbows a little bent, and each hoof on
+  the outer side of its thigh (`restL`, `restR`), as the arms of a harpist hang loose (harp 5). The
+  hanging right arm passes behind and outside the top of the soundbox.
 - **Percussion.** A ready player keeps its mallets over the instrument (`PercussionHold.ready`),
   because a lift from hanging arms sweeps them through the body or the kettles. At rest, the
-  timpanist lays the felt balls on the heads (`PercussionHold.restPitch`). No source gives the
-  rest of a timpanist. The snare sticks rest level across the waist, as a
-  snare drummer between entries (`PercussionHold.set`). The mallets of the suspended cymbal and of
-  the xylophone rest in the same way, side by side: the two mallets turn up by two angles
-  (`MalletSet.rise`), so that the shafts do not cross in an X in the front view. Reason: no source
-  gives their rest, and the hanging paws of the badger held the xylophone mallets up. The
-  percussionist holds the triangle up at rest, because the trap table stands under it, and a paw
-  that hangs the triangle on its stand turns over between the hanging arm and the stand. A hold
-  with a set position and no ready pose also takes it in a long rest of the music (`setRests()`,
-  `SET_MOTION`): before the first note, in a rest of at least 6 beats, and after the last note.
-  A rest starts at the end of the damp or the follow move of the strike before it (`setRests()`
-  `after`). The sticks go down in the beat after that, and lift from 2 beats to 1 beat before
-  the next strike, as a drumline does (percussion 6). Reason: the sticks stood still a few cm
-  over the head through each long rest. A rest that counted from the strike ended its lowering
-  after its lift, and the mallets of the cymbalist jumped back to the playing position in one
-  frame. The hand cymbals also go down to the hanging arms in a long rest, because no concert
-  source gives a rest place, and a marching method holds the plates at the sides (percussion 7).
-- **Choir.** The penguin keeps the folder in front of the chest, as a choir between two pieces.
-  The flat flippers of the Tripo penguin start at the back half of the sides, so the folder hangs
-  within their reach (`CHOIR_FOLDER.forward`), and the flipper tips touch its outer edges.
+  timpanist lays the felt balls on the heads (`PercussionHold.restPitch`). The snare sticks rest
+  level across the waist, as a snare drummer between entries (`PercussionHold.set`). The mallets of
+  the suspended cymbal and of the xylophone rest in the same way, turned up by two angles
+  (`MalletSet.rise`), so that the shafts do not cross. The percussionist holds the triangle up at
+  rest. A hold with a set position and no ready pose also takes it in a long rest of the music
+  (`setRests()`, `SET_MOTION`). A rest starts at the end of the damp or the follow move of the
+  strike before it, the sticks go down in the beat after that, and they lift from 2 beats to 1 beat
+  before the next strike, as a drumline does (percussion 6). The hand cymbals go down to the
+  hanging arms in a long rest, as a marching method holds the plates at the sides (percussion 7).
+- **Choir.** The penguin keeps the folder in front of the chest, as a choir between two pieces,
+  within the reach of its flippers (`CHOIR_FOLDER.forward`).
 
 ## 5.3 Instrument motion
 
