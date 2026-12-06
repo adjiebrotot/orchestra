@@ -16,19 +16,9 @@ import type { ServerEnv } from '../env.ts';
 import { errorAnswer } from '../errors.ts';
 import { cleanText } from '../text.ts';
 
-/** The schema of the body of `PATCH /api/me` (`MeUpdate`). */
 const ME_UPDATE = z.strictObject({ publicName: z.string().nullable() });
 
-/**
- * Makes the answer of `GET /api/me` (design 10.6): the user, the AI keys with their last four
- * characters, and the free AI requests that remain today (11.8).
- *
- * @param env The settings of the server.
- * @param db The database.
- * @param user The user of the session, or `null`.
- * @param publicName The public name to give in place of the one of the session.
- * @returns The answer.
- */
+/** Makes the answer of `GET /api/me` (design 10.6, 11.8). */
 async function meOf(
   env: ServerEnv,
   db: Db,
@@ -55,15 +45,7 @@ async function meOf(
   };
 }
 
-/**
- * Makes the routes of the user of the session (design 10.6): `GET /me`, `PATCH /me` for the
- * public name, and `DELETE /me` for the account.
- *
- * @param env The settings of the server.
- * @param auth The better-auth instance.
- * @param db The database.
- * @returns The routes, for the mount at `/api`.
- */
+/** Makes the routes of the user of the session (design 10.6). */
 export function meRoutes(env: ServerEnv, auth: Auth, db: Db): Hono<AppEnv> {
   return new Hono<AppEnv>()
     .get('/me', async (c) => {

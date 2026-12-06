@@ -11,18 +11,10 @@ import { errorAnswer } from '../errors.ts';
 import { jpegSize } from '../jpeg.ts';
 import { rateAnswer } from './pieces.ts';
 
-/** The cache of the share image of a public piece: the time of the cache of its page (10.4). */
+/** The cache of the share image of a public piece (design 10.4). */
 const PUBLIC_IMAGE_CACHE = 'public, max-age=60';
 
-/**
- * Handles `PUT /api/pieces/:id/share-image` (design 10.4). The owner sends the JPEG bytes. The
- * server accepts only a JPEG of exactly `SHARE_IMAGE_SIZE`, with at most
- * `LIMITS.shareImageBytes`. It reads the size from the frame header of the file.
- *
- * @param c The context of the request.
- * @param db The database.
- * @returns The answer 204, or an error.
- */
+/** Handles `PUT /api/pieces/:id/share-image` (design 10.4). */
 async function putShareImage(c: Context<AppEnv>, db: Db): Promise<Response> {
   const user = c.var.user;
   if (!user) {
@@ -53,13 +45,7 @@ async function putShareImage(c: Context<AppEnv>, db: Db): Promise<Response> {
   return c.body(null, 204);
 }
 
-/**
- * Reads the bytes of the share image of a piece. The caller checks the access first.
- *
- * @param db The database.
- * @param pieceId The id of the piece.
- * @returns The JPEG bytes, or `null` with no image.
- */
+/** The caller checks the access first. */
 async function shareImageBytes(db: Db, pieceId: string): Promise<Uint8Array | null> {
   const rows = await db
     .select({ shareImage: piece.shareImage })
@@ -69,14 +55,7 @@ async function shareImageBytes(db: Db, pieceId: string): Promise<Uint8Array | nu
   return rows[0]?.shareImage ?? null;
 }
 
-/**
- * Handles `GET /api/pieces/:id/share.jpg` (design 10.4): the share image for each reader, with
- * `nosniff` and the time of the image as the `ETag`.
- *
- * @param c The context of the request.
- * @param db The database.
- * @returns The JPEG, the answer 304 for a known `ETag`, or 404.
- */
+/** Handles `GET /api/pieces/:id/share.jpg` (design 10.4). */
 async function getShareImage(c: Context<AppEnv>, db: Db): Promise<Response> {
   const readable = await readablePiece(db, c.req.param('id') ?? '', c.var.user?.id ?? null);
   if (!readable?.hasShareImage || !readable.shareImageAt) {
@@ -101,12 +80,7 @@ async function getShareImage(c: Context<AppEnv>, db: Db): Promise<Response> {
   return c.body(new Uint8Array(bytes));
 }
 
-/**
- * Makes the routes of the share image of a piece (design 10.4, 10.6).
- *
- * @param db The database.
- * @returns The routes, for the mount at `/api`.
- */
+/** Makes the routes of the share image of a piece (design 10.4, 10.6). */
 export function shareImageRoutes(db: Db): Hono<AppEnv> {
   return new Hono<AppEnv>()
     .put('/pieces/:id/share-image', (c) => putShareImage(c, db))

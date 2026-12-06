@@ -19,10 +19,8 @@ import type { LibraryLimit } from '../limits.ts';
 import { lockLibrary, uploadAllowed, writeAllowed } from '../limits.ts';
 import { cleanText } from '../text.ts';
 
-/** The schema of the body of `POST /api/pieces` (`PieceUpload`). */
 const PIECE_UPLOAD = z.strictObject({ fileName: z.string(), midi: z.string() });
 
-/** The schema of the body of `PATCH /api/pieces/:id` (`PieceUpdate`). */
 const PIECE_UPDATE = z.strictObject({
   title: z.string().optional(),
   composer: z.string().optional(),
@@ -30,35 +28,19 @@ const PIECE_UPDATE = z.strictObject({
   listed: z.boolean().optional(),
 });
 
-/** The pattern of base64 text with its padding. */
 const BASE64 = /^[A-Za-z0-9+/]*={0,2}$/u;
 
-/**
- * The section size of the score that the upload builds. The duration and the file rules do not
- * depend on it.
- */
+/** The duration and the file rules do not depend on the section size. */
 const UPLOAD_SECTION_SIZE = 'auto';
 
-/** The fields of a piece that a `PATCH` changes. */
 interface PieceChange {
-  /** The new title. */
   title?: string;
-  /** The new composer. */
   composer?: string;
-  /** The new visibility. */
   visibility?: 'private' | 'public';
-  /** The time when the list "Discover" got the piece, or `null` for a piece off the list. */
   listedAt?: Date | null;
-  /** The time of the change. */
   updatedAt: Date;
 }
 
-/**
- * Makes the summary of a piece for the list (design 10.6).
- *
- * @param row The row of the piece.
- * @returns The summary.
- */
 function pieceSummary(row: PieceRow): PieceSummary {
   return {
     id: row.id,
@@ -74,14 +56,6 @@ function pieceSummary(row: PieceRow): PieceSummary {
   };
 }
 
-/**
- * Makes the detail of a piece for its reader (design 10.6).
- *
- * @param row The row of the piece.
- * @param userId The id of the user of the session, or `null`.
- * @param sharedBy The public name of the owner, or `null`.
- * @returns The detail.
- */
 export function pieceDetail(
   row: PieceRow,
   userId: string | null,
@@ -90,13 +64,6 @@ export function pieceDetail(
   return { ...pieceSummary(row), owner: row.ownerId === userId, sharedBy };
 }
 
-/**
- * Reads the public name of a user.
- *
- * @param db The database.
- * @param userId The id of the user.
- * @returns The public name, or `null`.
- */
 export async function publicNameOf(db: Db, userId: string): Promise<string | null> {
   const rows = await db
     .select({ publicName: userTable.publicName })
@@ -106,13 +73,7 @@ export async function publicNameOf(db: Db, userId: string): Promise<string | nul
   return rows[0]?.publicName ?? null;
 }
 
-/**
- * Gives the size of the bytes of base64 text with no decode, so that the size check comes before
- * the decode (design 10.8).
- *
- * @param text The base64 text.
- * @returns The number of bytes, or `null` for text that is no base64.
- */
+/** Measures the bytes with no decode, so that the size check comes before the decode (design 10.8). */
 function base64Bytes(text: string): number | null {
   if (text.length % 4 !== 0 || !BASE64.test(text)) {
     return null;
@@ -126,15 +87,7 @@ function base64Bytes(text: string): number | null {
   return (text.length / 4) * 3 - padding;
 }
 
-/**
- * Checks the write limit of a user, and for an upload also the upload limit (design 10.8).
- *
- * @param c The context of the request.
- * @param db The database.
- * @param userId The id of the user of the session.
- * @param upload True for an upload.
- * @returns The answer 429 `rate`, or `null` in the limits.
- */
+/** Checks the write limit of a user, and for an upload also the upload limit (design 10.8). */
 export async function rateAnswer(
   c: Context,
   db: Db,
@@ -150,28 +103,18 @@ export async function rateAnswer(
   return errorAnswer(c, 429, 'rate', 'The user made too many writes. Try again later.');
 }
 
-/** The fields of the first revision of a new piece. Its number is 1, and it has no parent. */
 type FirstRevision = Pick<
   typeof revision.$inferInsert,
   'kind' | 'origin' | 'note' | 'midi' | 'scoreText'
 >;
 
-/** The result of {@link insertPiece}: the row of the new piece, or the library limit it would pass. */
 type InsertResult =
   | { readonly ok: true; readonly row: PieceRow }
   | { readonly ok: false; readonly limit: LibraryLimit };
 
 /**
- * Stores a new piece and its first revision in one transaction. The transaction first locks the
- * library of the owner and checks `LIMITS.pieces` and `LIMITS.userBytes` (`lockLibrary()`, design
- * 10.8), so two parallel inserts cannot both pass a limit. The id has 60 random bits, so two
- * pieces get the same id almost never. Then the key of the table refuses the insert, and the
- * request fails with 500.
- *
- * @param db The database.
- * @param values The fields of the piece, with no id.
- * @param first The first revision: an upload, or a score of the AI (design 11.8).
- * @returns The row of the piece, or the limit that refused it.
+ * Stores a new piece and its first revision in one transaction (design 10.8, 11.8). The
+ * transaction locks the library first so two parallel inserts cannot both pass a limit.
  */
 export async function insertPiece(
   db: Db,
@@ -197,13 +140,6 @@ export async function insertPiece(
   });
 }
 
-/**
- * Gives the answer 409 `limit` of a library limit (design 10.6).
- *
- * @param c The context of the request.
- * @param limit The limit that refused the write.
- * @returns The answer.
- */
 export function limitAnswer(c: Context, limit: LibraryLimit): Response {
   return errorAnswer(
     c,
@@ -214,17 +150,9 @@ export function limitAnswer(c: Context, limit: LibraryLimit): Response {
 }
 
 /**
- * Handles `POST /api/pieces` (design 10.6). The server checks the size of the base64 text before
- * the decode, builds the score with each file rule of design 3.3, and checks the limits of the
- * user. The title comes from `fileTitle()` (8.2): the sequence name, or the file name with no
- * extension. The composer is empty, because the second line of `fileTitle()` is the file name
- * when the file has a sequence name, and a file name is no composer. The owner sets the composer
- * with `PATCH`. The piece is private, and its first revision has the kind `midi` and the origin
- * `upload`.
- *
- * @param c The context of the request.
- * @param db The database.
- * @returns The answer 201 with the `PieceDetail`, or an error.
+ * Handles `POST /api/pieces` (design 10.6, 3.3, 8.2). The composer is empty, because the second
+ * line of `fileTitle()` is the file name when the file has a sequence name, and a file name is
+ * no composer.
  */
 async function uploadPiece(c: Context<AppEnv>, db: Db): Promise<Response> {
   const user = c.var.user;
@@ -281,15 +209,7 @@ async function uploadPiece(c: Context<AppEnv>, db: Db): Promise<Response> {
   return c.json(pieceDetail(inserted.row, user.id, user.publicName ?? null), 201);
 }
 
-/**
- * Handles `PATCH /api/pieces/:id` (design 10.6): the title, the composer, the visibility, and the
- * place in the list "Discover". A title loses its control characters and its outer spaces, and it
- * must not be empty then. A private piece is never listed.
- *
- * @param c The context of the request.
- * @param db The database.
- * @returns The answer with the new `PieceDetail`, or an error.
- */
+/** Handles `PATCH /api/pieces/:id` (design 10.6). */
 async function updatePiece(c: Context<AppEnv>, db: Db): Promise<Response> {
   const user = c.var.user;
   if (!user) {
@@ -341,13 +261,6 @@ async function updatePiece(c: Context<AppEnv>, db: Db): Promise<Response> {
   return c.json(pieceDetail(row, user.id, user.publicName ?? null));
 }
 
-/**
- * Gives the value of `Content-Disposition` for the MIDI file of a piece: the title as the file
- * name. The plain name keeps only safe ASCII characters, and `filename*` gives the full title.
- *
- * @param title The title of the piece.
- * @returns The header value.
- */
 function midiDisposition(title: string): string {
   const plain = title.replaceAll(/[^\w .-]/gu, '_');
   // RFC 8187 keeps these four characters out of an encoded value.
@@ -358,14 +271,7 @@ function midiDisposition(title: string): string {
   return `attachment; filename="${plain}.mid"; filename*=UTF-8''${encoded}.mid`;
 }
 
-/**
- * Sets the cache headers of the answer of one revision: the revision number as the `ETag`, and a
- * check on each use. A revision never changes, so the `ETag` of its number stays true.
- *
- * @param c The context of the request.
- * @param number The number of the revision.
- * @returns True if the request has the same `If-None-Match`. The answer is then 304.
- */
+/** A revision never changes, so the `ETag` of its number stays true. */
 export function revisionCached(c: Context, number: number): boolean {
   const etag = `"${number}"`;
   c.header('ETag', etag);
@@ -373,17 +279,7 @@ export function revisionCached(c: Context, number: number): boolean {
   return c.req.header('If-None-Match') === etag;
 }
 
-/**
- * Answers with the MIDI bytes of one revision of a piece (design 10.6), as an attachment with the
- * title as the file name and the revision number as the `ETag`. The caller checks the access to
- * the piece first.
- *
- * @param c The context of the request.
- * @param db The database.
- * @param readable The piece, from `readablePiece()` or `ownedPiece()`.
- * @param number The number of the revision.
- * @returns The bytes, the answer 304 for a known `ETag`, or 404 for a missing revision.
- */
+/** Answers with the MIDI bytes of one revision (design 10.6). The caller checks access first. */
 export async function midiAnswer(
   c: Context,
   db: Db,
@@ -408,14 +304,7 @@ export async function midiAnswer(
   return c.body(new Uint8Array(found.midi));
 }
 
-/**
- * Makes the routes of the pieces (design 10.6): the list, the upload, the read, the update, the
- * delete, and the MIDI bytes of the head. Each route of a piece calls `readablePiece()` or
- * `ownedPiece()` first, and a piece that the caller cannot read gives 404 (10.8).
- *
- * @param db The database.
- * @returns The routes, for the mount at `/api`.
- */
+/** Makes the routes of the pieces (design 10.6, 10.8). */
 export function pieceRoutes(db: Db): Hono<AppEnv> {
   return new Hono<AppEnv>()
     .get('/pieces', async (c) => {

@@ -26,10 +26,9 @@ import { lockLibrary, revisionCount } from '../limits.ts';
 import { cleanText } from '../text.ts';
 import { limitAnswer, midiAnswer, pieceDetail, rateAnswer, revisionCached } from './pieces.ts';
 
-/** The schema of a revision number in a body. */
 const REVISION_NUMBER = z.int().min(1);
 
-/** The schema of the body of `POST /api/pieces/:id/revisions` (`SaveRequest`, design 11.7). */
+/** The schema of `SaveRequest` (design 11.7). */
 const SAVE_REQUEST = z.union([
   z.strictObject({
     parent: REVISION_NUMBER,
@@ -40,65 +39,36 @@ const SAVE_REQUEST = z.union([
   z.strictObject({ parent: REVISION_NUMBER, restore: REVISION_NUMBER }),
 ]);
 
-/** The pattern of a revision number in a path. */
 const NUMBER_PATTERN = /^[1-9]\d{0,8}$/u;
 
-/** The content of a new revision. */
 interface RevisionContent {
-  /** What the revision holds. */
   readonly kind: RevisionKind;
-  /** How the revision came. */
   readonly origin: RevisionOrigin;
-  /** The number of the revision that the change started from, or `null`. */
   readonly parent: number | null;
-  /** The clean note. */
   readonly note: string;
-  /** The MIDI bytes. */
   readonly midi: Uint8Array;
-  /** The score text of the kind `score`, else `null`. */
   readonly scoreText: string | null;
-  /** The rounded length of the music, in seconds. */
   readonly durationSec: number;
 }
 
-/** A score text that passed the checks, with its bytes. */
 interface CheckedText {
-  /** The text in the layout of the profile. */
   readonly text: string;
-  /** The MIDI bytes that the server made from the text. */
   readonly midi: Uint8Array;
-  /** The rounded length of the music, in seconds. */
   readonly durationSec: number;
 }
 
-/**
- * Reads the revision number of a path.
- *
- * @param text The text of the path.
- * @returns The number, or `null` for a text that is no revision number.
- */
 function pathNumber(text: string): number | null {
   return NUMBER_PATTERN.test(text) ? Number(text) : null;
 }
 
-/**
- * Gives the rounded length of MIDI bytes in seconds, with the file rules of design 3.3.
- *
- * @param midi The MIDI bytes.
- * @returns The length, or `null` when the file rules refuse the bytes.
- */
 function midiSeconds(midi: Uint8Array): number | null {
   const built = buildScore(midi, 'auto');
   return built.ok ? Math.round(built.score.durationSec) : null;
 }
 
 /**
- * Checks a score text as a save does (design 11.5, 11.7): `normalizeScore()` writes the layout of
- * the profile, and `checkScore()` gives the problems or the MIDI bytes. The server stores its own
- * bytes, so the stored sound always comes from the stored text.
- *
- * @param text The score text of the page or of the model.
- * @returns The checked text, or the problems.
+ * Checks a score text as a save does (design 11.5, 11.7). The server stores its own MIDI bytes,
+ * so the stored sound always comes from the stored text.
  */
 export function checkedText(
   text: string,
@@ -114,16 +84,9 @@ export function checkedText(
 }
 
 /**
- * Adds a revision as the new head of a piece in one transaction. The transaction first locks the
- * library of the owner and checks `LIMITS.userBytes` (`lockLibrary()`, design 10.8), so two
- * parallel saves cannot both pass the limit. The update of the piece needs the head that the
- * caller read, so two saves from one parent give one new head, and the second gets `conflict`.
- *
- * @param db The database.
- * @param owned The piece, as the caller read it.
- * @param content The content of the revision.
- * @returns The new row of the piece, `conflict` when the head changed after the read, or
- *   `userBytes` when the library is full.
+ * Adds a revision as the new head of a piece in one transaction (design 10.8). The update needs
+ * the head that the caller read, so two saves from one parent give one new head, and the second
+ * gets `conflict`.
  */
 async function addRevision(
   db: Db,
@@ -164,15 +127,7 @@ async function addRevision(
   });
 }
 
-/**
- * Gives the content of a restore (design 11.7): the kind, the bytes, and the text of an old
- * revision, with the origin `restore` and that revision as the parent.
- *
- * @param db The database.
- * @param pieceId The id of the piece.
- * @param number The number of the revision to restore.
- * @returns The content, or `null` for a missing revision.
- */
+/** Gives the content of a restore (design 11.7). */
 async function restoreContent(
   db: Db,
   pieceId: string,
@@ -199,15 +154,7 @@ async function restoreContent(
   };
 }
 
-/**
- * Handles `POST /api/pieces/:id/revisions` (design 11.7): a save of a score text, or a restore of
- * an old revision. The steps are in this order: the session, the owner, the write limit, the
- * schema, the parent, `LIMITS.revisions`, the checks of the text, and `LIMITS.userBytes`.
- *
- * @param c The context of the request.
- * @param db The database.
- * @returns The answer 201 with the `PieceDetail` of the new head, or an error.
- */
+/** Handles `POST /api/pieces/:id/revisions` (design 11.7). */
 async function saveRevision(c: Context<AppEnv>, db: Db): Promise<Response> {
   const user = c.var.user;
   if (!user) {
@@ -270,14 +217,8 @@ async function saveRevision(c: Context<AppEnv>, db: Db): Promise<Response> {
 }
 
 /**
- * Answers with the score text of one revision (design 10.6). The text is `null` for the kind
- * `midi`, and the page then makes the text from the MIDI bytes (11.3).
- *
- * @param c The context of the request.
- * @param db The database.
- * @param pieceId The id of a piece that the caller can read.
- * @param number The number of the revision.
- * @returns The `ScoreAnswer`, the answer 304 for a known `ETag`, or 404.
+ * Answers with the score text of one revision (design 10.6, 11.3). The text is `null` for the
+ * kind `midi`, and the page then makes the text from the MIDI bytes.
  */
 async function scoreAnswer(c: Context, db: Db, pieceId: string, number: number): Promise<Response> {
   if (revisionCached(c, number)) {
@@ -300,13 +241,6 @@ async function scoreAnswer(c: Context, db: Db, pieceId: string, number: number):
   return c.json(answer);
 }
 
-/**
- * Gives the piece of the owner and the revision number of the path, or the answer of the error.
- *
- * @param c The context of the request.
- * @param db The database.
- * @returns The piece and the number, or the answer 401 or 404.
- */
 async function ownedRevision(
   c: Context<AppEnv>,
   db: Db,
@@ -323,15 +257,7 @@ async function ownedRevision(
   return { owned, number };
 }
 
-/**
- * Makes the routes of the revisions and of the score (design 10.6, 11.7): the score of the head,
- * the versions list, a save or a restore, the MIDI bytes and the score of one revision, and the
- * delete of a revision that is not the head. Only the score of the head has each reader. Each
- * other route has only the owner.
- *
- * @param db The database.
- * @returns The routes, for the mount at `/api`.
- */
+/** Makes the routes of the revisions and of the score (design 10.6, 11.7). */
 export function revisionRoutes(db: Db): Hono<AppEnv> {
   return new Hono<AppEnv>()
     .get('/pieces/:id/score', async (c) => {

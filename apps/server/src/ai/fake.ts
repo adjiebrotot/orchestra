@@ -5,57 +5,41 @@ import { PROMPT_INSTRUMENTS } from '@pawchestra/core/notation/guide.ts';
 import type { PromptInstrument } from '@pawchestra/core/notation/guide.ts';
 import { EDIT_START, GENERATE_START, QUOTE, REPAIR_START } from './prompts.ts';
 
-/** The options of one call of a model, as the AI SDK gives them to the offline model. */
 type CallOptions = Parameters<MockLanguageModelV4['doStream']>[0];
 
-/** The number of characters of one part of the stream of the offline model. */
 const CHUNK_CHARS = 160;
 
-/** The time between two parts of the stream of the offline model, in milliseconds. */
+/** In milliseconds. */
 const CHUNK_DELAY_MS = 25;
 
 /** The number of bars of a system (design 11.2). */
 const SYSTEM_BARS = 4;
 
-/** The letters of the diatonic steps from C. */
 const LETTERS = 'CDEFGAB';
 
-/** The voices of a prompt that names no instrument. */
 const DEFAULT_VOICES: ReadonlySet<string> = new Set(['flute', 'violin', 'cello']);
 
-/** The rhythms of a bar of melody in 3/4 and in 4/4, in eighth notes. */
+/** In eighth notes. */
 const RHYTHMS = {
   waltz: [[2, 2, 2], [4, 2], [2, 4], [3, 1, 2], [1, 1, 2, 2], [6]],
   common: [[2, 2, 2, 2], [4, 2, 2], [2, 2, 4], [3, 1, 2, 2], [1, 1, 2, 2, 2], [4, 4], [8]],
 } as const;
 
-/** The drum keys of a bar of the percussion voice in 3/4 and in 4/4. */
 const DRUMS = { waltz: 'C,,2 ^F,,2 ^F,,2', common: 'C,,2 ^F,,2 D,,2 ^F,,2' } as const;
 
-/** The keys of a score of the offline model. */
 const KEYS = ['C', 'G', 'D', 'F', 'Bb'];
 
-/** The chord roots of the bass, as diatonic steps from the tonic: I, IV, V, I. */
+/** As diatonic steps from the tonic: I, IV, V, I. */
 const ROOTS = [0, 3, 4, 0];
 
-/** One voice of a score of the offline model. */
 interface FakeVoice {
-  /** The id of the voice, such as `violin1`. */
   readonly id: string;
-  /** The instrument. */
   readonly instrument: PromptInstrument;
-  /** The clef, which differs from the instrument only for the left paw of the piano. */
   readonly clef: PromptInstrument['clef'];
-  /** True for a voice that plays the chord roots. */
   readonly bass: boolean;
 }
 
-/**
- * Makes a seeded random generator (mulberry32).
- *
- * @param seed The seed.
- * @returns A function that gives a number from 0 (included) to 1 (excluded).
- */
+/** Gives a seeded random number from 0 (included) to 1 (excluded) with mulberry32. */
 function seededRandom(seed: number): () => number {
   let state = seed >>> 0;
   return () => {
@@ -67,12 +51,7 @@ function seededRandom(seed: number): () => number {
   };
 }
 
-/**
- * Hashes a text with FNV-1a, for the seed of a prompt.
- *
- * @param text The text.
- * @returns The 32-bit hash.
- */
+/** Hashes a text with 32-bit FNV-1a. */
 function hashText(text: string): number {
   let hash = 0x811c9dc5;
   for (const char of text) {
@@ -82,12 +61,7 @@ function hashText(text: string): number {
   return hash >>> 0;
 }
 
-/**
- * Gives the diatonic step of an ABC pitch with no accidental: 0 for `C`, 7 for `c`, -7 for `C,`.
- *
- * @param pitch The ABC pitch, such as `_B,,`.
- * @returns The step.
- */
+/** Gives the diatonic step of an ABC pitch: 0 for `C`, 7 for `c`, -7 for `C,`. */
 function pitchStep(pitch: string): number {
   const letter = /[A-Ga-g]/u.exec(pitch)?.[0] ?? 'C';
   const base = LETTERS.indexOf(letter.toUpperCase()) + (letter === letter.toLowerCase() ? 7 : 0);
@@ -96,12 +70,7 @@ function pitchStep(pitch: string): number {
   return base + 7 * (up - down);
 }
 
-/**
- * Writes the ABC pitch of a diatonic step, with no accidental: the key gives the accidentals.
- *
- * @param step The step: 0 for `C`, 7 for `c`.
- * @returns The ABC pitch.
- */
+/** Writes the ABC pitch of a diatonic step: 0 for `C`, 7 for `c`. */
 function stepPitch(step: number): string {
   const octave = Math.floor(step / 7);
   const letter = LETTERS[step - octave * 7] ?? 'C';
@@ -111,13 +80,6 @@ function stepPitch(step: number): string {
   return `${letter}${','.repeat(-octave)}`;
 }
 
-/**
- * Gives the voices that a prompt names, in the order of a printed score, or flute, violin, and
- * cello. The piano gives two voices.
- *
- * @param prompt The text of the user.
- * @returns The voices.
- */
 function promptVoices(prompt: string): FakeVoice[] {
   const lower = prompt.toLowerCase();
   const named = PROMPT_INSTRUMENTS.filter((instrument) =>
@@ -139,13 +101,6 @@ function promptVoices(prompt: string): FakeVoice[] {
   });
 }
 
-/**
- * Makes the title of a score from the prompt: its first words, with no character that the
- * profile refuses.
- *
- * @param prompt The text of the user.
- * @returns The title.
- */
 function promptTitle(prompt: string): string {
   const words = prompt
     .replaceAll(/[<>"\p{Cc}]/gu, ' ')
@@ -155,16 +110,6 @@ function promptTitle(prompt: string): string {
   return title ? title.charAt(0).toUpperCase() + title.slice(1) : 'Offline music';
 }
 
-/**
- * Writes the bars of one voice.
- *
- * @param voice The voice.
- * @param bars The number of bars.
- * @param waltz True for 3/4, else 4/4.
- * @param key The key, such as `Bb`.
- * @param random The seeded generator.
- * @returns The music of each bar.
- */
 function voiceBars(
   voice: FakeVoice,
   bars: number,
@@ -208,12 +153,6 @@ function voiceBars(
   });
 }
 
-/**
- * Shortens a bar by one eighth note: the last note loses one eighth, or goes when it has one.
- *
- * @param bar The music of the bar.
- * @returns The short bar.
- */
 function shortBar(bar: string): string {
   const notes = bar.split(' ');
   const last = notes.pop() ?? '';
@@ -226,15 +165,8 @@ function shortBar(bar: string): string {
 }
 
 /**
- * Makes the score text of a prompt with a seeded generator (design 11.8). The word "waltz" gives
- * 3/4, and each other prompt 4/4. The voices are the instruments that the prompt names, or flute,
- * violin, and cello. With `broken`, bar 2 of the first voice is one eighth note short, so that
- * the checks give one problem.
- *
- * @param prompt The text of the user.
- * @param bars The number of bars.
- * @param broken True to write one short bar.
- * @returns The score text.
+ * Makes the score text of a prompt with a seeded generator (design 11.8). With `broken`, bar 2
+ * of the first voice is one eighth note short, so that the checks give one problem.
  */
 function fakeScore(prompt: string, bars: number, broken: boolean): string {
   const random = seededRandom(hashText(prompt));
@@ -279,13 +211,6 @@ function fakeScore(prompt: string, bars: number, broken: boolean): string {
   return `${lines.join('\n')}\n`;
 }
 
-/**
- * Moves the notes of a line of music up by one octave. Decorations, texts, and inline fields
- * stay.
- *
- * @param music The music of a voice line.
- * @returns The music one octave higher.
- */
 function octaveUp(music: string): string {
   let out = '';
   let i = 0;
@@ -327,13 +252,7 @@ function octaveUp(music: string): string {
   return out;
 }
 
-/**
- * Makes the change of the offline model (design 11.8): the first voice of the text moves up by
- * one octave, so that a person hears the change.
- *
- * @param text The score text, or the excerpt of a bar range.
- * @returns The changed text.
- */
+/** Moves the first voice up by one octave, so that a person hears the change (design 11.8). */
 function fakeEdit(text: string): string {
   const id = /^V:(\w+)/mu.exec(text)?.[1];
   if (!id) {
@@ -348,12 +267,6 @@ function fakeEdit(text: string): string {
     .join('\n');
 }
 
-/**
- * Gives the text of each user message of a call.
- *
- * @param options The options of the call.
- * @returns The texts, in order.
- */
 function userTexts(options: CallOptions): string[] {
   return options.prompt.flatMap((message) =>
     message.role === 'user'
@@ -362,25 +275,12 @@ function userTexts(options: CallOptions): string[] {
   );
 }
 
-/**
- * Reads the text between the two quote lines of a message.
- *
- * @param message The message.
- * @returns The quoted text.
- */
 function quoted(message: string): string {
   const start = message.indexOf(`${QUOTE}\n`);
   const end = message.indexOf(`\n${QUOTE}`, start + QUOTE.length);
   return start < 0 || end < 0 ? '' : message.slice(start + QUOTE.length + 1, end);
 }
 
-/**
- * Writes the answer of the offline model to the messages of a call. The first message gives the
- * task. A repair writes the answer of the task again with no fault.
- *
- * @param options The options of the call.
- * @returns The answer: one code block with the score text.
- */
 function fakeAnswer(options: CallOptions): string {
   const messages = userTexts(options);
   const task = messages[0] ?? '';
@@ -397,13 +297,7 @@ function fakeAnswer(options: CallOptions): string {
   return `\`\`\`abc\n${text}\`\`\`\n`;
 }
 
-/**
- * Makes the offline model of `PAWCHESTRA_AI_FAKE=1` (design 11.8): a `MockLanguageModelV4` of
- * `ai/test` that streams its answer in parts. The stream, the checks, and the repair run through
- * the code of production, and the local run needs no key and no network.
- *
- * @returns The model.
- */
+/** Makes the offline model of `PAWCHESTRA_AI_FAKE=1` (design 11.8). */
 export function fakeModel(): MockLanguageModelV4 {
   return new MockLanguageModelV4({
     provider: 'pawchestra-offline',

@@ -5,45 +5,26 @@ import type { AiProvider } from '@pawchestra/core/contract/api.ts';
 /** The cipher of the stored AI keys (design 11.8). */
 const CIPHER = 'aes-256-gcm';
 
-/** The length of the random nonce of AES-GCM, in bytes. */
+/** In bytes. */
 const NONCE_BYTES = 12;
 
-/** The length of the authentication tag of AES-GCM, in bytes. */
+/** In bytes. */
 const TAG_BYTES = 16;
 
-/** The number of characters of a key that a route gives. */
 const SHOWN_CHARS = 4;
 
-/** A key that {@link sealKey} encrypted: the columns `nonce` and `secret` of `ai_key`. */
 interface SealedKey {
-  /** The random nonce. */
   readonly nonce: Uint8Array;
   /** The encrypted key, and the authentication tag at its end. */
   readonly secret: Uint8Array;
 }
 
-/**
- * Gives the additional data of the encryption: the user id and the service. A row then opens
- * only for its own user and service, also when a person copies it to a different row.
- *
- * @param userId The id of the user.
- * @param provider The AI service.
- * @returns The bytes of the additional data.
- */
+/** A row opens only for its own user and service, also when copied to a different row. */
 function additionalData(userId: string, provider: AiProvider): Buffer {
   return Buffer.from(`${userId}\n${provider}`, 'utf8');
 }
 
-/**
- * Encrypts the AI key of a user with AES-256-GCM (design 11.8). The nonce is random for each
- * key, and the user id and the service are the additional data.
- *
- * @param secret The 32 bytes of `PAWCHESTRA_KEY_SECRET`.
- * @param userId The id of the user.
- * @param provider The AI service.
- * @param key The API key.
- * @returns The nonce and the encrypted key with its tag.
- */
+/** Encrypts the AI key of a user with AES-256-GCM (design 11.8). */
 export function sealKey(
   secret: Uint8Array,
   userId: string,
@@ -57,16 +38,6 @@ export function sealKey(
   return { nonce: new Uint8Array(nonce), secret: new Uint8Array(sealed) };
 }
 
-/**
- * Decrypts the AI key of a user that {@link sealKey} encrypted.
- *
- * @param secret The 32 bytes of `PAWCHESTRA_KEY_SECRET`.
- * @param userId The id of the user.
- * @param provider The AI service.
- * @param sealed The nonce and the encrypted key with its tag.
- * @returns The API key, or `null` when the row does not open: a different secret, user, or
- *   service, or changed bytes.
- */
 export function openKey(
   secret: Uint8Array,
   userId: string,
@@ -91,12 +62,6 @@ export function openKey(
   }
 }
 
-/**
- * Gives the part of a key that the routes and `Me.keys` show: its last four characters.
- *
- * @param key The API key.
- * @returns The last four characters.
- */
 export function lastChars(key: string): string {
   return key.slice(-SHOWN_CHARS);
 }

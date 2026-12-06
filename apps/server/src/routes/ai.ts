@@ -35,29 +35,26 @@ import { cleanText } from '../text.ts';
 import { insertPiece, pieceDetail } from './pieces.ts';
 import { checkedText } from './revisions.ts';
 
-/** The schema of a text of the user: a description or an instruction. */
 const USER_TEXT = z.string().trim().min(1).max(AI_LIMITS.promptChars);
 
-/** The schema of the service and the model of a request. */
 const MODEL_FIELDS = {
   provider: z.enum(AI_PROVIDERS).optional(),
   model: z.string().refine(isModelId, 'The model is not in the list.').optional(),
 };
 
-/** The schema of the body of `POST /api/ai/generate` (`GenerateRequest`, design 11.8). */
+/** The schema of `GenerateRequest` (design 11.8). */
 const GENERATE_REQUEST = z.strictObject({
   prompt: USER_TEXT,
   bars: z.union(AI_BAR_COUNTS.map((bars) => z.literal(bars))),
   ...MODEL_FIELDS,
 });
 
-/** The schema of the scope of a change. */
 const EDIT_SCOPE = z.union([
   z.strictObject({ kind: z.literal('all') }),
   z.strictObject({ kind: z.literal('bars'), from: z.int().min(1), to: z.int().min(1) }),
 ]);
 
-/** The schema of the body of `POST /api/ai/edit` (`EditRequest`, design 11.8). */
+/** The schema of `EditRequest` (design 11.8). */
 const EDIT_REQUEST = z.strictObject({
   pieceId: z.string(),
   text: z.string().max(LIMITS.scoreChars),
@@ -66,27 +63,15 @@ const EDIT_REQUEST = z.strictObject({
   ...MODEL_FIELDS,
 });
 
-/** The title of a new piece of the AI whose text has no title. */
 const UNTITLED = 'Music of the AI';
 
-/** The work of an AI route after the checks of the request: the task and its end. */
 interface RouteTask {
-  /** The task of the row of `ai_usage`. */
   readonly task: AiTask;
-  /** The first user message. */
   readonly message: string;
-  /** Checks the text of one answer. */
   readonly check: (text: string) => TextCheck;
-  /** Makes the `done` event of a valid text, and stores what the route stores. */
   readonly finish: (text: string) => Promise<AiEvent>;
 }
 
-/**
- * Sends one event of an AI route. The name of the event is its type, and its data is its JSON.
- *
- * @param stream The event stream.
- * @param event The event.
- */
 async function sendEvent(
   stream: Parameters<Parameters<typeof streamSSE>[1]>[0],
   event: AiEvent,
@@ -94,12 +79,6 @@ async function sendEvent(
   await stream.writeSSE({ event: event.type, data: JSON.stringify(event) });
 }
 
-/**
- * Gives the event of a refused or failed task.
- *
- * @param outcome The end of the task.
- * @returns The `error` event, or `null` for a valid text or a stop.
- */
 function errorEvent(outcome: TaskOutcome): AiEvent | null {
   switch (outcome.kind) {
     case 'invalid':
@@ -117,30 +96,16 @@ function errorEvent(outcome: TaskOutcome): AiEvent | null {
   }
 }
 
-/** The id of the advisory lock that makes the check of the AI limits and the new usage row one step. */
 const USAGE_LOCK = 4_177_011;
 
-/** A reserved AI request: its key and the id of its row of `ai_usage`. */
 interface Reservation {
-  /** The key of the request. */
   readonly choice: KeyChoice;
-  /** The id of the row of `ai_usage`. */
   readonly usageId: number;
 }
 
 /**
- * Selects the key of a request after the limits of the user, and adds its row of `ai_usage` with
- * the result `running` (design 11.8). One transaction holds an advisory lock of the whole
- * database, counts the rows, and adds the row. Thus parallel requests count each other, also on
- * several instances. A request of the last minute above `AI_LIMITS.perMinute` gives `rate`, and a
- * day above `AI_LIMITS.perDay` or above the free limit gives `limit`.
- *
- * @param env The settings of the server.
- * @param db The database.
- * @param user The user of the session.
- * @param request The service and the model of the request.
- * @param task The task of the request.
- * @returns The reservation, or the `error` event of the refusal.
+ * Selects the key and adds a `running` row of `ai_usage` under one advisory lock, so parallel
+ * requests count each other (design 11.8).
  */
 async function reserveRequest(
   env: ServerEnv,
@@ -189,17 +154,7 @@ async function reserveRequest(
 
 /**
  * Answers an AI request with its event stream (design 11.8). A refusal before the call of the
- * model also gets a stream with one `error` event, so the page reads each result in one way. The
- * route adds one row to `ai_usage` before the first call, and writes the tokens, the calls, and
- * the result at the end. A closed stream stops the call.
- *
- * @param c The context of the request.
- * @param env The settings of the server.
- * @param db The database.
- * @param user The user of the session.
- * @param request The service and the model of the request.
- * @param work The task of the route.
- * @returns The event stream.
+ * model also gets a stream with one `error` event, so the page reads each result in one way.
  */
 function aiAnswer(
   c: Context<AppEnv>,
@@ -255,12 +210,6 @@ function aiAnswer(
   );
 }
 
-/**
- * Counts the bars of a score text: the bars of the first voice of each system.
- *
- * @param text The score text.
- * @returns The number of bars.
- */
 function barCount(text: string): number {
   return scoreLines(text).systems.reduce(
     (sum, system) => sum + (system.lines[0]?.bars.length ?? 0),
@@ -268,17 +217,7 @@ function barCount(text: string): number {
   );
 }
 
-/**
- * Checks the answer of a change of a bar range (design 11.8). The answer must keep the voices
- * and the number of bars of the excerpt. `spliceBars()` puts it back, and the whole text gets
- * the checks of a save.
- *
- * @param text The draft of the editor.
- * @param from The first bar, from 1.
- * @param to The last bar, from 1.
- * @param excerpt The excerpt of `sliceBars()` that the model got.
- * @returns The check of one answer.
- */
+/** `from` and `to` start at 1 (design 11.8). */
 function rangeCheck(
   text: string,
   from: number,
@@ -310,29 +249,15 @@ function rangeCheck(
   };
 }
 
-/**
- * Checks a whole score text as a save does.
- *
- * @param answer The text of one answer.
- * @returns The check.
- */
 function wholeCheck(answer: string): TextCheck {
   const result = checkedText(answer);
   return result.ok ? { ok: true, text: result.checked.text } : result;
 }
 
 /**
- * Handles `POST /api/ai/generate` (design 11.8): a new score from a description. The server
- * saves a valid result at once as a new private piece with the origin `ai-generate` and the
- * description as its note, so a result that cost tokens is never lost. The session, the body,
- * and the limits of the library give a JSON error before the stream. The limits of the library
- * count again in the transaction of the save (`insertPiece()`), because the library can change
- * during the stream: a full library then gives the `error` event `full`.
- *
- * @param c The context of the request.
- * @param env The settings of the server.
- * @param db The database.
- * @returns The event stream, or a JSON error.
+ * Handles `POST /api/ai/generate` (design 11.8). The server saves a valid result at once so a
+ * result that cost tokens is never lost. The library limits count again in `insertPiece()`,
+ * because the library can change during the stream.
  */
 async function generate(c: Context<AppEnv>, env: ServerEnv, db: Db): Promise<Response> {
   const user = c.var.user;
@@ -388,16 +313,7 @@ async function generate(c: Context<AppEnv>, env: ServerEnv, db: Db): Promise<Res
   });
 }
 
-/**
- * Handles `POST /api/ai/edit` (design 11.8): a change of the draft of the editor. For the scope
- * `bars`, the model gets the header and the systems of the range, and the server puts its answer
- * back. `done` gives the new text of the draft, and the server saves nothing.
- *
- * @param c The context of the request.
- * @param env The settings of the server.
- * @param db The database.
- * @returns The event stream, or a JSON error.
- */
+/** Handles `POST /api/ai/edit` (design 11.8). The server saves nothing. */
 async function edit(c: Context<AppEnv>, env: ServerEnv, db: Db): Promise<Response> {
   const user = c.var.user;
   if (!user) {
@@ -440,14 +356,7 @@ async function edit(c: Context<AppEnv>, env: ServerEnv, db: Db): Promise<Respons
   });
 }
 
-/**
- * Makes the AI routes (design 11.8): a new score, and a change of the draft of the editor. Both
- * answer with an event stream.
- *
- * @param env The settings of the server.
- * @param db The database.
- * @returns The routes, for the mount at `/api`.
- */
+/** Makes the AI routes (design 11.8). */
 export function aiRoutes(env: ServerEnv, db: Db): Hono<AppEnv> {
   return new Hono<AppEnv>()
     .post('/ai/generate', (c) => generate(c, env, db))

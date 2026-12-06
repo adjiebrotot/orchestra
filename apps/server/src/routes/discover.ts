@@ -13,43 +13,22 @@ import { errorAnswer } from '../errors.ts';
 import { cleanText } from '../text.ts';
 import { rateAnswer } from './pieces.ts';
 
-/** The schema of the body of `POST /api/pieces/:id/report` (`PieceReport`). */
 const PIECE_REPORT = z.strictObject({ reason: z.enum(REPORT_REASONS) });
 
-/** The time that a browser and the CDN keep one page of the list, in seconds. */
+/** In seconds. */
 const LIST_MAX_AGE_SEC = 20;
 
-/**
- * Escapes the wildcards of a `LIKE` pattern in a search text, so that the text matches only
- * itself.
- *
- * @param text The search text.
- * @returns The text with a backslash before each `%`, `_`, and backslash.
- */
+/** Escapes the wildcards of a `LIKE` pattern so that the text matches only itself. */
 function likeText(text: string): string {
   return text.replaceAll(/[\\%_]/gu, (char) => `\\${char}`);
 }
 
-/**
- * Reads the query `before` of the list: the time of the last piece of the page before.
- *
- * @param text The value of the query, or `undefined`.
- * @returns The time, or `null` for no value and for a text that is no time.
- */
 function beforeTime(text: string | undefined): Date | null {
   const time = text === undefined ? Number.NaN : Date.parse(text);
   return Number.isNaN(time) ? null : new Date(time);
 }
 
-/**
- * Reads one page of the list "Discover" (design 10.6): each public piece that its owner listed,
- * the newest first. A piece with `DISCOVER.hideReports` reports does not show (10.8).
- *
- * @param db The database.
- * @param query The search text for the title and the composer, or an empty text.
- * @param before The time of the last piece of the page before, or `null` for the first page.
- * @returns The page, and the value of `before` for the next page.
- */
+/** Reads one page of the list "Discover" (design 10.6, 10.8). */
 async function discoverPage(db: Db, query: string, before: Date | null): Promise<DiscoverList> {
   const pattern = `%${likeText(query)}%`;
   const reports = sql<number>`(select count(*) from ${report} where ${report.pieceId} = ${piece.id})`;
@@ -87,15 +66,8 @@ async function discoverPage(db: Db, query: string, before: Date | null): Promise
 }
 
 /**
- * Makes the routes of the list "Discover" and of the reports (design 10.6, 10.8).
- *
- * - `GET /discover` gives one page of the listed pieces to each caller. The answer names no
- *   caller, so a cache can keep it for a short time.
- * - `POST /pieces/:id/report` stores the report of a user for a public piece. A second report of
- *   the same user replaces the first, and the owner cannot report an own piece.
- *
- * @param db The database.
- * @returns The routes, for the mount at `/api`.
+ * Makes the routes of the list "Discover" and of the reports (design 10.6, 10.8). The answer of
+ * `GET /discover` names no caller, so a cache can keep it for a short time.
  */
 export function discoverRoutes(db: Db): Hono<AppEnv> {
   return new Hono<AppEnv>()

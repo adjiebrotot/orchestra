@@ -18,12 +18,6 @@ export const AI_MODELS: readonly AiModelInfo[] = [
   { id: 'google/gemini-4-hydrogen', label: 'Gemini 4 Hydrogen' },
 ];
 
-/**
- * Tells if a text is the id of a model of {@link AI_MODELS}.
- *
- * @param id The text of the request.
- * @returns True for a model id of the list.
- */
 export function isModelId(id: string): boolean {
   return AI_MODELS.some((model) => model.id === id);
 }

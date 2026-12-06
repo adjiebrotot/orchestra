@@ -8,33 +8,19 @@ import type { AiKeySource } from '../db/schema.ts';
 import type { ServerEnv } from '../env.ts';
 import { SERVER_MODEL, USER_MODEL } from './models.ts';
 
-/** The key, the service, and the model of one AI request. */
 export interface KeyChoice {
-  /** Whose key the request uses. */
   readonly source: AiKeySource;
-  /** The AI service. */
   readonly provider: AiProvider;
-  /** The API key, or `null` for the offline model. */
+  /** `null` for the offline model. */
   readonly key: string | null;
-  /** The model id. */
   readonly modelId: string;
 }
 
-/** The service and the model that a request asks for. */
 export interface ModelRequest {
-  /** The service of a key of the user. */
   readonly provider?: AiProvider | undefined;
-  /** A model id of `AI_MODELS`. */
   readonly model?: string | undefined;
 }
 
-/**
- * Gives the AI key of the server for a service: the key of that service, else the other key.
- *
- * @param env The settings of the server.
- * @param wanted The service that the request asks for, or `undefined`.
- * @returns The service and the key, or `null` with no key of the server.
- */
 function serverKey(
   env: ServerEnv,
   wanted: AiProvider | undefined,
@@ -54,16 +40,8 @@ function serverKey(
 }
 
 /**
- * Selects the key of an AI request (design 11.8): the key of the user for the service of the
- * request, else the other key of the user. With no key of the user, the key of the server while
- * the free limit lasts, and else the offline model of the local run.
- *
- * @param env The settings of the server.
- * @param userKeys The decrypted keys of the user.
- * @param request The service and the model that the request asks for.
- * @param freeLeft The free requests that remain today for the user.
- * @returns The choice, `'limit'` when only the free limit stops the request, or `null` with no
- *   key.
+ * Selects the key of an AI request (design 11.8). Gives `'limit'` when only the free limit stops
+ * the request, or `null` with no key.
  */
 export function chooseKey(
   env: ServerEnv,
@@ -94,13 +72,8 @@ export function chooseKey(
 }
 
 /**
- * Makes the model of a request (design 11.8): `createGateway()` of `ai` or `createOpenRouter()`
- * of `@openrouter/ai-sdk-provider` with the key of the choice. `PAWCHESTRA_AI_FAKE=1` gives the
- * offline model for each key, and its module loads only then.
- *
- * @param env The settings of the server.
- * @param choice The key, the service, and the model.
- * @returns The model.
+ * Makes the model of a request (design 11.8). `PAWCHESTRA_AI_FAKE=1` gives the offline model,
+ * and its module loads only then.
  */
 export async function modelFor(env: ServerEnv, choice: KeyChoice): Promise<LanguageModel> {
   if (env.aiFake || choice.key === null) {

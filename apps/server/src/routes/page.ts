@@ -14,12 +14,8 @@ import { publicNameOf } from './pieces.ts';
 const PUBLIC_PAGE_CACHE = 'public, max-age=60';
 
 /**
- * Finds the public piece of a link. The page reads no session: a private piece gets the answer of
- * a missing id, also for its owner, so the answer tells nobody that a private id exists.
- *
- * @param db The database.
- * @param id The id of the path.
- * @returns The piece, or `null` for a missing id and for a private piece.
+ * The page reads no session: a private piece gets the answer of a missing id, also for its owner,
+ * so the answer tells nobody that a private id exists.
  */
 async function sharedPiece(db: Db, id: string): Promise<SharedPiece | null> {
   const readable = await readablePiece(db, id, null);
@@ -36,16 +32,6 @@ async function sharedPiece(db: Db, id: string): Promise<SharedPiece | null> {
   };
 }
 
-/**
- * Answers a path under `/m/` with the HTML of design 10.4: 200 with the tags of a public piece, or
- * 404 with the tags of the start page.
- *
- * @param c The context of the request.
- * @param piece The public piece, or `null`.
- * @param env The settings of the server.
- * @param template The template source.
- * @returns The HTML answer.
- */
 async function pageAnswer(
   c: Context<AppEnv>,
   piece: SharedPiece | null,
@@ -57,15 +43,7 @@ async function pageAnswer(
   return c.html(html, piece ? 200 : 404);
 }
 
-/**
- * Makes the routes of the pages of the links (design 10.3, 10.4): `GET /m/:id`, and each other
- * path under `/m/` as a missing piece.
- *
- * @param env The settings of the server.
- * @param db The database.
- * @param template The source of the template, the built `index.html`.
- * @returns The routes, for the mount at the root.
- */
+/** Makes the routes of the pages of the links (design 10.3, 10.4). */
 export function pageRoutes(env: ServerEnv, db: Db, template: TemplateSource): Hono<AppEnv> {
   return new Hono<AppEnv>()
     .get('/m/:id', async (c) =>

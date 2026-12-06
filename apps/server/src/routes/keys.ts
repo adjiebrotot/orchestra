@@ -11,10 +11,7 @@ import type { ServerEnv } from '../env.ts';
 import { errorAnswer } from '../errors.ts';
 import { rateAnswer } from './pieces.ts';
 
-/**
- * The schema of the body of `PUT /api/ai/keys/:provider` (`AiKeySave`). A key of either service
- * has printable ASCII characters and no space. The limits refuse a text that is no key.
- */
+/** A key of either service has printable ASCII characters and no space. */
 const KEY_SAVE = z.strictObject({
   key: z
     .string()
@@ -24,24 +21,13 @@ const KEY_SAVE = z.strictObject({
     .regex(/^[\x21-\x7e]+$/u),
 });
 
-/**
- * Reads the AI service of a path.
- *
- * @param text The text of the path.
- * @returns The service, or `null` for a text that names no service.
- */
 function pathProvider(text: string): AiProvider | null {
   return AI_PROVIDERS.find((provider) => provider === text) ?? null;
 }
 
 /**
- * Makes the routes of the AI keys of the user (design 11.8): the list, the save, and the
- * removal. No route gives more of a key than its last four characters. A save and a removal
- * count as writes (10.8).
- *
- * @param env The settings of the server, with the secret of the keys.
- * @param db The database.
- * @returns The routes, for the mount at `/api`.
+ * Makes the routes of the AI keys of the user (design 11.8, 10.8). No route gives more of a key
+ * than its last four characters.
  */
 export function keyRoutes(env: ServerEnv, db: Db): Hono<AppEnv> {
   return new Hono<AppEnv>()
