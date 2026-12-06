@@ -130,7 +130,7 @@ const DEV_LOOK_OVERRIDE: Plugin = {
  * points in its first download: the app loads the bodies of a piece, and the gallery loads all
  * bodies, each module as a chunk of its own (`loadBodies()` of `src/app/body-loads.ts`). The
  * scene loads the texture points of a body after the first frame (`loadBodyUvs()` of
- * `src/scene/body-uvs.ts`). The tests of Vitest keep the module, as the tools in Node do.
+ * `packages/render/src/body-uvs.ts`). The tests of Vitest keep the module, as the tools in Node do.
  */
 const BROWSER_BODIES: Plugin = {
   name: 'pawchestra:browser-bodies',

@@ -9,8 +9,8 @@ import { basename, join } from 'node:path';
 import type { Page } from '@playwright/test';
 
 import { DEFAULT_DEMO, DEMOS, DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
-import { DEFAULT_SCENE, SCENE_IDS } from '../../src/scene/venue.ts';
-import type { SceneId } from '../../src/scene/venue.ts';
+import { DEFAULT_SCENE, SCENE_IDS } from '@pawchestra/render/venue.ts';
+import type { SceneId } from '@pawchestra/render/venue.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
 import { BAR_HIDE_SEC } from '../../src/app/bar-rules.ts';
 import { bodyBoundsOf } from '../../src/gallery/items.ts';

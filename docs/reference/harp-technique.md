@@ -184,7 +184,7 @@ The app follows these facts:
   pluck rounds off to the arc of the first mode (`roundSec`). The long axis of the ellipse lies
   25° from the plane of the strings, the middle of the measure (`STRINGS.swingTilt`).
 - **The look of the swing (section 5).** The scene draws the envelope of the swing, as a film
-  camera with a long shutter sees it (`src/scene/harp-strings.ts`): a translucent band, brightest
+  camera with a long shutter sees it (`packages/render/src/harp-strings.ts`): a translucent band, brightest
   at its edges, where the string turns.
 - **The lift and the lowering (derived).** In the lift, the trunk leans to the harp a moment
   before the paws move, and the paws and the pedal feet settle last. The lowering takes the

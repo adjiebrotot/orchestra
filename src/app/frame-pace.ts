@@ -1,4 +1,4 @@
-import type { QualityTier } from '../scene/quality.ts';
+import type { QualityTier } from '@pawchestra/render/quality.ts';
 import {
   FPS_WINDOW_MS,
   followFrame,

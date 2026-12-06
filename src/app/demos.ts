@@ -1,5 +1,5 @@
-import { DEFAULT_SCENE, isSceneId } from '../scene/venue.ts';
-import type { SceneId } from '../scene/venue.ts';
+import { DEFAULT_SCENE, isSceneId } from '@pawchestra/render/venue.ts';
+import type { SceneId } from '@pawchestra/render/venue.ts';
 import { DEFAULT_DEMO, DEMOS, DEMO_IDS, PERF_60 } from '@pawchestra/core/contract/demos.ts';
 import type { DemoId, StageFile } from '@pawchestra/core/contract/demos.ts';
 import { spokenTime } from './time-text.ts';

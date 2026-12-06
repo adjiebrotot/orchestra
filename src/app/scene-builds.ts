@@ -1,13 +1,13 @@
 import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
 import type { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
-import type { PreparedLayout, StageScene } from '../scene/stage-scene.ts';
-import { DEFAULT_SCENE } from '../scene/venue.ts';
-import type { SceneId } from '../scene/venue.ts';
+import type { PreparedLayout, StageScene } from '@pawchestra/render/stage-scene.ts';
+import { DEFAULT_SCENE } from '@pawchestra/render/venue.ts';
+import type { SceneId } from '@pawchestra/render/venue.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { BuiltScore } from './piece.ts';
 import type { PlannedScore } from './scene-plan.ts';
-import { runSliced } from '../scene/slices.ts';
+import { runSliced } from '@pawchestra/render/slices.ts';
 import { STOPPED } from './transport.ts';
 
 /** The parts of the 3D scene that {@link SceneBuilds} uses. */

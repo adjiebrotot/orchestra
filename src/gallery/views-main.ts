@@ -17,17 +17,17 @@ import type { PlayerModel } from '@pawchestra/core/models/player.ts';
 import { buildMusicStand, buildSupport } from '@pawchestra/core/models/props.ts';
 import { PODIUM_SIZE, buildPodium } from '@pawchestra/core/models/stage.ts';
 import type { AnimalPose } from '@pawchestra/core/pose/types.ts';
-import { bodyMapsSettled } from '../scene/body-texture.ts';
-import { createMaterials } from '../scene/geometry.ts';
+import { bodyMapsSettled } from '@pawchestra/render/body-texture.ts';
+import { createMaterials } from '@pawchestra/render/geometry.ts';
 import {
   applyPose,
   createPlayerGeometry,
   createPlayerMesh,
   createStaticMesh,
-} from '../scene/player.ts';
-import { createRenderer } from '../scene/renderer.ts';
-import { gradeUniforms } from '../scene/post.ts';
-import { GRADE_FUNCTION } from '../scene/post-shaders.ts';
+} from '@pawchestra/render/player.ts';
+import { createRenderer } from '@pawchestra/render/renderer.ts';
+import { gradeUniforms } from '@pawchestra/render/post.ts';
+import { GRADE_FUNCTION } from '@pawchestra/render/post-shaders.ts';
 import { loadBodies } from '../app/body-loads.ts';
 import { demoUrl } from '../app/demos.ts';
 import { fetchPlainBytes } from '../audio/plain-bytes.ts';

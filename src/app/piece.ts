@@ -5,7 +5,7 @@ import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
 import { createScenePose } from '@pawchestra/core/pose/pose-at.ts';
 import type { ScenePoseBuffer } from '@pawchestra/core/pose/pose-at.ts';
 import type { SeatAudibility } from '@pawchestra/core/pose/types.ts';
-import type { PreparedLayout } from '../scene/stage-scene.ts';
+import type { PreparedLayout } from '@pawchestra/render/stage-scene.ts';
 import { stageMix } from '@pawchestra/core/score/stage-mix.ts';
 import type { ChannelMix } from '@pawchestra/core/score/stage-mix.ts';
 import type { Score, SectionSize } from '@pawchestra/core/score/types.ts';

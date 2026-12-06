@@ -1,5 +1,5 @@
-import type { QualityTier } from '../scene/quality.ts';
-import type { SceneId } from '../scene/venue.ts';
+import type { QualityTier } from '@pawchestra/render/quality.ts';
+import type { SceneId } from '@pawchestra/render/venue.ts';
 import type { SectionSize } from '@pawchestra/core/score/types.ts';
 
 /**

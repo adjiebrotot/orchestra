@@ -282,6 +282,9 @@ importers:
       '@pawchestra/core':
         specifier: workspace:*
         version: link:packages/core
+      '@pawchestra/render':
+        specifier: workspace:*
+        version: link:packages/render
       '@vercel/analytics':
         specifier: 'catalog:'
         version: 2.0.1
@@ -350,6 +353,25 @@ importers:
       spessasynth_core:
         specifier: 4.3.22
         version: 4.3.22
+      vitest:
+        specifier: 'catalog:'
+        version: 5.0.3(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15))
+
+  packages/render:
+    dependencies:
+      '@pawchestra/core':
+        specifier: workspace:*
+        version: link:../core
+      three:
+        specifier: 'catalog:'
+        version: 0.187.0
+    devDependencies:
+      '@types/three':
+        specifier: 'catalog:'
+        version: 0.187.0
+      vite:
+        specifier: 'catalog:'
+        version: 8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15)
       vitest:
         specifier: 'catalog:'
         version: 5.0.3(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15))

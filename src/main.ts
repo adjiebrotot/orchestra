@@ -11,13 +11,13 @@ import { DEFAULT_DEMO } from '@pawchestra/core/contract/demos.ts';
 import type { DevHook } from './app/dev-hook.ts';
 import { NO_WEBGL2_TEXT } from './app/messages.ts';
 import { linkTarget } from './app/piece-link.ts';
-import { yieldToMain } from './scene/slices.ts';
+import { yieldToMain } from '@pawchestra/render/slices.ts';
 import { probeWebgl2 } from './app/webgl.ts';
 import { isBodyName } from '@pawchestra/core/models/body.ts';
 import { boneIndex } from '@pawchestra/core/models/rig.ts';
-import { watchPixelRatio } from './scene/pixel-ratio.ts';
-import { startTierOf } from './scene/quality.ts';
-import { StageScene } from './scene/stage-scene.ts';
+import { watchPixelRatio } from '@pawchestra/render/pixel-ratio.ts';
+import { startTierOf } from '@pawchestra/render/quality.ts';
+import { StageScene } from '@pawchestra/render/stage-scene.ts';
 import { showFullPageMessage } from './ui/full-page-message.ts';
 
 /** True in the build of `pnpm deploy:vercel` (`vite.config.ts`, design 2.7). */

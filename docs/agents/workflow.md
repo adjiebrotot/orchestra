@@ -114,9 +114,9 @@ These rules hold for each test:
   git calls in one line. Write a command of many steps as a script in `scratch/` and run it, and
   keep each git call plain.
 - Put a probe script in `scratch/` of your worktree. Git ignores the folder, and the checks skip
-  it. Run it with `node scratch/<name>.ts`. Import the core by the package name, such as
-  `@pawchestra/core/models/species.ts`, and the other code with relative imports, such as
-  `../src/scene/player.ts`.
+  it. Run it with `node scratch/<name>.ts`. Import a package by its name, such as
+  `@pawchestra/core/models/species.ts` or `@pawchestra/render/player.ts`, and the other code
+  with relative imports, such as `../src/app/app.ts`.
 - Run an image probe in Python with
   `uv run --no-project --with pillow --with numpy --with scipy python -I <script>`. The other
   Pythons of the machine have no numpy or no Pillow.
@@ -187,14 +187,14 @@ These traps make a load measure wrong:
 
 These traps make a task of the main thread long:
 
-- Compile each pass with its render target set (`compileInto()` of `src/scene/programs.ts`).
+- Compile each pass with its render target set (`compileInto()` of `packages/render/src/programs.ts`).
   `renderer.compile()` with no target makes the programs of the canvas, and a pass into a target
   needs other programs.
 - With `KHR_parallel_shader_compile`, poll `isReady()` of each program in steps, then call
   `getUniforms()` before the first frame. The first draw with a new program waits for the link.
 - Keep one `PMREMGenerator`, because a disposed generator frees its programs. three.js r187 makes
   the blur, GGX, and integration materials only in the first draw. Make them with no draw, and
-  compile them with `_compileMaterial()` (`createMaterials()` of `src/scene/pmrem-steps.ts`).
+  compile them with `_compileMaterial()` (`createMaterials()` of `packages/render/src/pmrem-steps.ts`).
 - Wait on a fence at the end of each long GPU step, such as the bake. With no wait, the next buffer
   upload blocked the main thread for about 100 ms.
 - Call `navigator.mediaDevices.enumerateDevices()` at the start of the app
@@ -204,7 +204,7 @@ These traps make a task of the main thread long:
   context. A layout read puts the first layout into that task (about 10 ms), and each context
   costs about 4 ms.
 - Yield with `scheduler.yield()` or a `MessageChannel` message, as `runSliced()` of
-  `src/scene/slices.ts` does. The browser clamps nested `setTimeout` calls to 4 ms.
+  `packages/render/src/slices.ts` does. The browser clamps nested `setTimeout` calls to 4 ms.
 - Let a step poll a fence or a program status, and never wait on a promise. `runAll()` runs the
   steps with no yield, so a promise wait stops it.
 

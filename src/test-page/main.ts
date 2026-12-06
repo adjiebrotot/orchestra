@@ -3,7 +3,7 @@ import './style.css';
 import { startPlayer } from '../app/audio-session.ts';
 import { DEFAULT_VOLUME, volumeGain } from '../app/bar-rules.ts';
 import { loadBodies } from '../app/body-loads.ts';
-import { runSliced } from '../scene/slices.ts';
+import { runSliced } from '@pawchestra/render/slices.ts';
 import {
   STOPPED,
   changeAudibility,
@@ -28,10 +28,10 @@ import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
 import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
 import type { ScenePoseBuffer } from '@pawchestra/core/pose/pose-at.ts';
 import type { ScenePose, SeatAudibility, Transport } from '@pawchestra/core/pose/types.ts';
-import { watchPixelRatio } from '../scene/pixel-ratio.ts';
-import { startTierOf } from '../scene/quality.ts';
-import { StageScene } from '../scene/stage-scene.ts';
-import type { PreparedLayout } from '../scene/stage-scene.ts';
+import { watchPixelRatio } from '@pawchestra/render/pixel-ratio.ts';
+import { startTierOf } from '@pawchestra/render/quality.ts';
+import { StageScene } from '@pawchestra/render/stage-scene.ts';
+import type { PreparedLayout } from '@pawchestra/render/stage-scene.ts';
 import { buildScoreSteps } from '@pawchestra/core/score/score.ts';
 import { stageMix } from '@pawchestra/core/score/stage-mix.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';

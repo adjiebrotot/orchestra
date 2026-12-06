@@ -305,7 +305,7 @@ source maps, as `tools/mouse-maps.py`:
   60, method 6 (Pillow 13.0.0).
 - The normal map: each x, y tilt of the normal map of the FBX limited to 0.2 (0.53 % of the
   texels), a box scale to 1024 pixels, the slopes of the strands added, the tilts times 4
-  (`NORMAL_MAP_GAIN` of `src/scene/fur.ts`) in red and green, 255 in blue, and `cwebp -q 60
+  (`NORMAL_MAP_GAIN` of `packages/render/src/fur.ts`) in red and green, 255 in blue, and `cwebp -q 60
   -sharp_yuv -m 6` (libwebp 1.5.0). The mean normal of the source is (0.0, -0.004, 0.993).
 
 | File | Size | SHA-256 |

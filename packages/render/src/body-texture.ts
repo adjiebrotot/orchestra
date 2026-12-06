@@ -144,7 +144,7 @@ const materials = new WeakMap<MeshStandardMaterial, Map<string, MeshStandardMate
  */
 function mapUrls(): Record<string, () => Promise<string>> {
   return import.meta.glob<string>(
-    ['../../assets/models/**/*-color.webp', '../../assets/models/**/*-normal.webp'],
+    ['../../../assets/models/**/*-color.webp', '../../../assets/models/**/*-normal.webp'],
     { query: '?url', import: 'default' },
   );
 }
@@ -282,7 +282,7 @@ function startLoad(file: string, map: BodyMap, texture: BodyTexture): Promise<Im
     return decodeOffMain(await response.blob(), scale);
   };
   const load = async (): Promise<ImageBitmap | null> => {
-    const url = mapUrls()[`../../${file}`];
+    const url = mapUrls()[`../../../${file}`];
     if (!url) {
       if (map.optional) {
         return null;

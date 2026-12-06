@@ -1,5 +1,5 @@
-import { DEFAULT_SCENE } from '../scene/venue.ts';
-import type { SceneId } from '../scene/venue.ts';
+import { DEFAULT_SCENE } from '@pawchestra/render/venue.ts';
+import type { SceneId } from '@pawchestra/render/venue.ts';
 import { demoHash, fileFromHash } from './demos.ts';
 import { isDemoId } from './demos.ts';
 import type { StageFile } from '@pawchestra/core/contract/demos.ts';

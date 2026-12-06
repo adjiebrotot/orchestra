@@ -2,7 +2,7 @@
  * The renders of the mode `play` of the close views: the page of the app, the frames, the
  * strips and their cache, and the pairs of a base commit.
  */
-import { DEFAULT_SCENE } from '../../src/scene/venue.ts';
+import { DEFAULT_SCENE } from '@pawchestra/render/venue.ts';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';

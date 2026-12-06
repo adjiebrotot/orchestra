@@ -1,6 +1,6 @@
 import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
-import { applyLook, parseLook, soloSeats } from '../scene/look-values.ts';
-import type { StageScene } from '../scene/stage-scene.ts';
+import { applyLook, parseLook, soloSeats } from '@pawchestra/render/look-values.ts';
+import type { StageScene } from '@pawchestra/render/stage-scene.ts';
 import type { App } from './app.ts';
 
 // The look override of the dev server (design 9.3): the query `look` holds JSON of look paths and

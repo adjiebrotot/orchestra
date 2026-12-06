@@ -8,7 +8,7 @@
 # the view of the play (`EYE_PAINT`, "Eyes" of the README). The script reads the triangles, the
 # places, and the texture points of the eyeballs (`ownEyes` of the export) and of the claws (the
 # loose parts of CLAW_PARTS positions) from the rig file. The normal map limits each tilt of the
-# source, scales it to 1024 pixels, and stores the tilts times NORMAL_MAP_GAIN of src/scene/fur.ts.
+# source, scales it to 1024 pixels, and stores the tilts times NORMAL_MAP_GAIN of packages/render/src/fur.ts.
 # The output depends only on the input files and on cwebp 1.5.0.
 #
 # Usage: uv run --no-project --with numpy==2.5.4 --with pillow==13.0.0 python -I

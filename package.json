@@ -14,7 +14,7 @@
     "vercel-output": "node tools/vercel-output.ts",
     "serve-output": "node tools/serve-output.ts",
     "round-checks": "tools/round-checks.sh",
-    "typecheck": "tsc && tsc -p packages/core",
+    "typecheck": "tsc && tsc -p packages/core && tsc -p packages/render",
     "test": "vitest run --project unit",
     "test:perf": "vitest run --project perf",
     "test:paused": "node tools/test-paused.ts",
@@ -79,6 +79,7 @@
   },
   "dependencies": {
     "@pawchestra/core": "workspace:*",
+    "@pawchestra/render": "workspace:*",
     "@vercel/analytics": "catalog:",
     "abcjs": "catalog:",
     "spessasynth_core": "catalog:",

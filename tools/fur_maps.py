@@ -13,7 +13,7 @@ import band_fade
 SIZE = 2048
 NORMAL_SIZE = 1024
 #: The largest length of the x, y tilt of a normal of the source, and the gain of the stored tilts
-#: (`NORMAL_MAP_GAIN` of src/scene/fur.ts). A larger tilt is a baked edge of the source mesh.
+#: (`NORMAL_MAP_GAIN` of packages/render/src/fur.ts). A larger tilt is a baked edge of the source mesh.
 NORMAL_LIMIT = 0.2
 NORMAL_GAIN = 4
 

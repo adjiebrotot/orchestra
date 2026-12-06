@@ -6,7 +6,7 @@
  *
  * `<variants.json>` holds one object: the name of each variant, a folder name, and its changes.
  * The changes are look paths and values, as the query `look` of the dev server
- * (`src/app/look-override.ts`, `LOOK_ROOTS` of `src/scene/look-values.ts`), and the optional key
+ * (`src/app/look-override.ts`, `LOOK_ROOTS` of `packages/render/src/look-values.ts`), and the optional key
  * `solo`, as the query `solo` (`soloSeats()`). An empty object renders the working tree:
  *
  * ```json
@@ -42,8 +42,8 @@ import { join, resolve } from 'node:path';
 import { chromium } from '@playwright/test';
 
 import { DEFAULT_DEMO } from '@pawchestra/core/contract/demos.ts';
-import { checkLook, parseLook, soloSeats } from '../src/scene/look-values.ts';
-import type { LookChanges } from '../src/scene/look-values.ts';
+import { checkLook, parseLook, soloSeats } from '@pawchestra/render/look-values.ts';
+import type { LookChanges } from '@pawchestra/render/look-values.ts';
 import { demoLayout } from './demo-layout.ts';
 import { defaultSummary, lookRegions, lookSummary, readLookFrames } from './look-lab.ts';
 import type { LookFrame, SummaryRow } from './look-lab.ts';

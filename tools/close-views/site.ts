@@ -420,12 +420,20 @@ const AIM_MODULE = 'virtual:close-views-aim';
  *
  * @param root The root of the tree to build.
  * @returns The plugin.
+ * @throws Error if the tree has no module of the stage camera.
  */
 export function aimPlugin(root: string): Plugin {
   // Vite gives the real path of each module, and a temporary folder can sit under a link.
   const top = realpathSync(root);
   const entry = join(top, 'src', 'main.ts');
-  const camera = join(top, 'src', 'scene', 'camera.ts');
+  // The tree of an older commit has the scene code in src/scene/.
+  const camera = [
+    join(top, 'packages', 'render', 'src', 'camera.ts'),
+    join(top, 'src', 'scene', 'camera.ts'),
+  ].find((path) => existsSync(path));
+  if (!camera) {
+    throw new Error(`The tree ${root} has no module of the stage camera.`);
+  }
   const resolved = `\0${AIM_MODULE}`;
   const code = [
     `import { StageCamera } from ${JSON.stringify(camera)};`,

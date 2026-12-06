@@ -133,7 +133,7 @@ produces the right pose.
   and mallet strokes.
 - `packages/core/src/models/`: Builds the animal bodies, instruments, and stage layout.
 - `packages/core/src/shots/`: Plans camera shots and computes the camera for a given song time.
-- `src/scene/`: Renders the stage with Three.js: venues, lights, the spotlight, quality tiers, and
+- `packages/render/src/`: Renders the stage with Three.js: venues, lights, the spotlight, quality tiers, and
   animal bones.
 - `src/audio/`: Plays the SoundFont in an AudioWorklet. A Worker decodes the SoundFont files
   before playback.

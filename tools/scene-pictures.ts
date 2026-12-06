@@ -85,7 +85,7 @@ try {
   await page.waitForTimeout(4000);
   await page.evaluate(async () => {
     // The page imports the module from the dev server, so it gets the class of the app.
-    const path = '/src/scene/stage-scene.ts';
+    const path = '/packages/render/src/stage-scene.ts';
     const module = await import(/* @vite-ignore */ path);
     const proto = module.StageScene.prototype;
     const show = proto.show;

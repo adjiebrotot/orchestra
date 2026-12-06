@@ -38,15 +38,15 @@ import { clipTarget, retargetClip } from '@pawchestra/core/pose/retarget.ts';
 import type { PlayerClip } from '@pawchestra/core/pose/retarget.ts';
 import type { RestMotion } from '@pawchestra/core/pose/rest.ts';
 import type { AnimalPose, ScenePose } from '@pawchestra/core/pose/types.ts';
-import { bodyMapsSettled } from '../scene/body-texture.ts';
+import { bodyMapsSettled } from '@pawchestra/render/body-texture.ts';
 import {
   CAPTURE,
   ENVIRONMENT,
   ENVIRONMENT_BLUR,
   buildEnvironmentScene,
-} from '../scene/environment.ts';
-import { createMaterials } from '../scene/geometry.ts';
-import { createLights } from '../scene/lights.ts';
+} from '@pawchestra/render/environment.ts';
+import { createMaterials } from '@pawchestra/render/geometry.ts';
+import { createLights } from '@pawchestra/render/lights.ts';
 import {
   applyPose,
   applyScenePose,
@@ -54,8 +54,8 @@ import {
   createPlayerMesh,
   createStaticMesh,
   hideBone,
-} from '../scene/player.ts';
-import { createRenderer } from '../scene/renderer.ts';
+} from '@pawchestra/render/player.ts';
+import { createRenderer } from '@pawchestra/render/renderer.ts';
 import {
   GALLERY_ELEVATION_DEG,
   GALLERY_FOV_DEG,

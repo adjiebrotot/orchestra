@@ -15,7 +15,7 @@ import type { TitleLines } from '@pawchestra/core/contract/file-title.ts';
 import type { SampleState } from './play-control.ts';
 import type { SeatFlags } from './seat-flags.ts';
 import type { SeatRowText } from './seat-text.ts';
-import { runSliced } from '../scene/slices.ts';
+import { runSliced } from '@pawchestra/render/slices.ts';
 
 /**
  * The functions and the values of the first download that the chunk `agent` uses. The app gives

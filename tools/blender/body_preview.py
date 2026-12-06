@@ -65,7 +65,7 @@ COLOR = 'preview_color'
 #: The color of a folded face, in linear RGB.
 FOLD_COLOR = (1.0, 0.0, 0.8, 1.0)
 
-#: The color of the key light of the app (`KEY_LIGHT.color` of `src/scene/lights.ts`), in sRGB.
+#: The color of the key light of the app (`KEY_LIGHT.color` of `packages/render/src/lights.ts`), in sRGB.
 KEY_COLOR = '#ffca98'
 
 #: The strength of the sun light, in W/m².

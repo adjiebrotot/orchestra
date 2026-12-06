@@ -12,14 +12,14 @@
  * against the key light, and the spill of the back-row lights on the first row.
  *
  * - `--look <JSON>` changes the values first, as the query `look` of the dev server
- *   (`LOOK_ROOTS` of `src/scene/look-values.ts`), such as `{"BACK_ROW_LIGHT.illuminance": 2.81}`.
+ *   (`LOOK_ROOTS` of `packages/render/src/look-values.ts`), such as `{"BACK_ROW_LIGHT.illuminance": 2.81}`.
  * - `--grid` gives one cell for each value of a path, and the product of the grids. Each cell
  *   prints one line. An angle takes degrees, such as `8deg,10deg,12deg`.
  * - `--goal <ratio>` solves the value of `--solve` (`BACK_ROW_LIGHT.illuminance` by default) from
  *   0 to 50 that gives the back row this part of the first row, as the mean of the demos.
  * - `--tier` sets the tier of `createLights()`: `high` by default. The shader multiplies each
  *   spotlight with a shadow map by the hot spot of the key light (`SPOT_POOL_GLSL` of
- *   `src/scene/light-pool.ts`): the key light on each tier, and the side lights on the high and
+ *   `packages/render/src/light-pool.ts`): the key light on each tier, and the side lights on the high and
  *   the medium tier. The players take a narrower hot spot (`LIGHT_POOL.playerSpot`). `--no-hot`
  *   leaves the hot spot out.
  *
@@ -32,11 +32,11 @@ import { SpotLight } from 'three';
 import { ROW_STEP } from '@pawchestra/core/models/layout-scene.ts';
 import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { defaultAim, hotSpotFactor, poolFactor } from '../src/scene/light-pool.ts';
-import { LIGHT_NAMES, createLights, spotIlluminance } from '../src/scene/lights.ts';
-import { applyLook, lookValueAt, parseLook } from '../src/scene/look-values.ts';
-import type { LookChanges, LookValue } from '../src/scene/look-values.ts';
-import type { QualityTier } from '../src/scene/quality.ts';
+import { defaultAim, hotSpotFactor, poolFactor } from '@pawchestra/render/light-pool.ts';
+import { LIGHT_NAMES, createLights, spotIlluminance } from '@pawchestra/render/lights.ts';
+import { applyLook, lookValueAt, parseLook } from '@pawchestra/render/look-values.ts';
+import type { LookChanges, LookValue } from '@pawchestra/render/look-values.ts';
+import type { QualityTier } from '@pawchestra/render/quality.ts';
 import { demoLayout } from './demo-layout.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 

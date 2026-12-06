@@ -70,7 +70,7 @@ const SHARE_CAMERA: CameraPose = {
 };
 
 /**
- * The names of the parts of the visible beam of the stage (`createBeam()` of `src/scene/beam.ts`):
+ * The names of the parts of the visible beam of the stage (`createBeam()` of `packages/render/src/beam.ts`):
  * the cone of scattered light and its dust motes.
  */
 const STAGE_BEAM_PARTS = ['beam', 'motes'];
@@ -137,7 +137,7 @@ const HIDE_UI = 'body > :not(#stage), body > :not(#stage) * { visibility: hidden
  * @param size The size of the card.
  * @returns The PNG image, at the scale of the card.
  * @throws Error when the frame hid no part of the stage beam, for example after a rename of a part
- *   in `src/scene/beam.ts`.
+ *   in `packages/render/src/beam.ts`.
  */
 async function renderStage(site: Site, size: CardSize, camera: CameraPose): Promise<Buffer> {
   const aim = encodeURIComponent(JSON.stringify(camera));
@@ -167,7 +167,7 @@ async function renderStage(site: Site, size: CardSize, camera: CameraPose): Prom
     const hidden = await page.locator('body').getAttribute(HIDDEN_BEAM_ATTRIBUTE);
     if (!(Number(hidden) > 0)) {
       throw new Error(
-        `The build hid no part of the stage beam. Its parts must have the names ${STAGE_BEAM_PARTS.join(' and ')} (createBeam() of src/scene/beam.ts).`,
+        `The build hid no part of the stage beam. Its parts must have the names ${STAGE_BEAM_PARTS.join(' and ')} (createBeam() of packages/render/src/beam.ts).`,
       );
     }
     return await page.screenshot({ type: 'png' });

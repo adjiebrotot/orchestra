@@ -1,4 +1,4 @@
-import type { TargetFormat } from '../scene/post.ts';
+import type { TargetFormat } from '@pawchestra/render/post.ts';
 
 /** The part of a WebGL2 context that {@link probeWebgl2} uses. */
 interface ProbeContext {

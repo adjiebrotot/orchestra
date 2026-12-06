@@ -2,7 +2,7 @@
 # (design 4.5, assets/models/<species>/README.md, "Color map" and "Normal map"). The color map is
 # the source image at 2048 pixels, with no change of a color: the fur or the skin, the marks, and
 # the eye paint stay as the FBX shows them. The normal map limits each tilt of the source, scales
-# it to 1024 pixels, and stores the tilts times NORMAL_MAP_GAIN of src/scene/fur.ts. SPECIES gives
+# it to 1024 pixels, and stores the tilts times NORMAL_MAP_GAIN of packages/render/src/fur.ts. SPECIES gives
 # the settings of each species. The output depends only on the input files, the band faces of the
 # chain (`bands`), and on cwebp 1.5.0.
 #
