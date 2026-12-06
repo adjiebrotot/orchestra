@@ -344,7 +344,7 @@ const RIB_TOP = 0.76;
 /**
  * The upper break of the flat back of the contrabass, from `from` (measured from the body center).
  * Starting at 0.06 left a smooth outline point 1.3 mm under the earlier straight back and put the
- * left paw of the hippo 1 mm deeper in the lift.
+ * left paw of the hippo deeper in the lift.
  */
 const BASS_BREAK = { from: 0.058, slope: 0.27 } as const;
 
@@ -418,7 +418,7 @@ function bodyBands(
 
 /**
  * In meters in the violin axes. The cello and the contrabass keep the lower board height, because
- * a top 4 mm higher put the left paw of the hippo 2.4 cm deep in place of 1.5 cm.
+ * a top 4 mm higher put the left paw of the hippo deeper.
  */
 export const FINGERBOARD = {
   nutWidth: 0.0165,
