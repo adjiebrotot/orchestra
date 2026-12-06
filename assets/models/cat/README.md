@@ -20,9 +20,6 @@ packages/core/src/models/bodies/cat.ts     body of the app
 `tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
 
-The files of the older bodies are removed: the route of `pnpm rig-mesh`, an older hand rig, and an
-older Tripo mesh. Commit `cbc8db5e4` has these files and the sections of this file about them.
-
 ## Tripo hand rig
 
 `tripo-hand/` holds the body of the app ("tripo-hand/cat.blend" below): a hand rig of the fourth
@@ -266,7 +263,7 @@ rows, and 126 move in the key. The tube of the bind lies from y 0.095 to 0.384 a
 -0.228. In the axes of the bind the soles are 0.073 units up and the seat top (the lowest point
 of the body over the seat) is at y 0.223, so the tube keeps 8.6 cm from
 each back post, 6.7 cm from the top rail, and 3.3 cm from the floor in the app, in the rest and
-the play of the violist (`tools/tail-gap.ts` with samples of the play). The key `bind_sit`
+the play of the violist (with samples of the play). The key `bind_sit`
 ("Sit") puts the root of the tail on the seat (0.1 cm, 5.4 cm before), with no point in it. The tail does not sway
 (`seatedTail` of the species).
 

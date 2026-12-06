@@ -20,10 +20,6 @@ packages/core/src/models/bodies/rhino.ts     body of the app
 `tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
 
-The files of the older body of the route of `pnpm rig-mesh` (a T-pose mesh made with Meshy, with
-rebuilt arms) are removed. Commit `8e42c4eaa` has these files and the sections of this file about
-them.
-
 ## Tripo hand rig
 
 `tripo-hand/` holds the body of the app: a hand rig of the Tripo P2 mesh `tripo-p2/rhino.fbx`, made

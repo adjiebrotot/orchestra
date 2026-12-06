@@ -20,10 +20,6 @@ packages/core/src/models/bodies/fox.ts     body of the app
 `tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
 gives the files, their sources, their licenses, and their checksums.
 
-The files of the older bodies are removed. Commit `cbc8db5e4` has the files of the route of
-`pnpm rig-mesh`, and commit `62bf447f4` has the third Tripo P2 fox with its four-digit paws
-(`tripo-p2/fox-paws.fbx`, `tools/rig/blender/fox_paws.py`) and the sections of this file about them.
-
 ## Tripo hand rig
 
 `tripo-hand/` holds the body of the red fox and the tan fox ("tripo-hand/fox.blend" below): a hand
@@ -292,8 +288,8 @@ from the middle of that loop to the tip (0, 0.073, -0.231). The tube vertices ta
 `tail` a (1 - b), `tail_tip` a b}, with a = smoothstep(-0.01, 0.03) of the place along the line and
 b = smoothstep(-0.04, 0.04) about the head of `tail_tip`. The tail bones point (0, -0.35, -1) and
 (0, -1, -0.1) in the bind (`bind.tailBind`): the tail goes back and 19 degrees down over the back
-edge of the seat and hangs down behind the chair. In the rest of the violinist and of the flutist
-(`node tools/tail-gap.ts <role>`) the tail root sits on the seat plane (0.0 cm), the tail keeps
+edge of the seat and hangs down behind the chair. In the rest of the violinist and of the flutist,
+the tail root sits on the seat plane (0.0 cm), the tail keeps
 3.1 cm from each back post and 8.1 cm from the top rail, and its tip stands 1.5 cm over the floor.
 Reason: with the root at (0, -0.5, -1), the tail went 1.1 cm into the back edge of the seat of the
 key `bind_sit`, and the tip was the lowest point of the body, so the feet stood 1.45 cm over the
@@ -487,5 +483,5 @@ dropped. The third Tripo P2 fox (FBX SHA-256
 map, the finish `eye` with the eye light, a key `bind_belly`, and a loose tail part. The fourth
 Tripo P2 fox (FBX SHA-256 `8a73a54ad78571d82e0e9dfe755d7eaa436f248b21c789bf1def8585cdffeda7`, from
 the sheet `fox3.png`) was the body of the foxes up to `62bf447f4`: new four-digit front paws on a
-copy of the source (`fox_paws.py`), eyeballs 0.93 of their size, and H 0.380 m. The old files and
+copy of the source, eyeballs 0.93 of their size, and H 0.380 m. The old files and
 the steps of each edit are in the git history of this folder.

@@ -20,9 +20,6 @@ packages/core/src/models/bodies/panda.ts     body of the app
 `tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Hand rig" below gives the
 files, their sources, their licenses, and their checksums.
 
-The files of the older body of the route of `pnpm rig-mesh` are removed. Commit `cbc8db5e4` has
-these files and the sections of this file about them.
-
 ## Hand rig
 
 `tripo-hand/` holds the body of the app: a hand rig of the Tripo P2 mesh `tripo-p2/panda.fbx`, made
@@ -220,8 +217,8 @@ the panda a chair as wide as its haunch. The width of the chair moves no player:
 of the new body (below) are the same with 0.42, 0.60, 0.66, and 0.72.
 
 **Tail.** The round tail is a bump of the haunch with the rows of `hips` (step 6 of the weights).
-It lies 11.6 cm over the seat top and in front of the chair back, and `tools/tail-gap.ts` finds no
-tail bone in the skin. With the tail rows of the automatic weights, it swayed 1.0 cm into the top
+It lies 11.6 cm over the seat top and in front of the chair back, and the skin has no tail
+bone. With the tail rows of the automatic weights, it swayed 1.0 cm into the top
 rail of the chair.
 
 **Lids.** A lid on each eye: 14 × 13 points from psi -60 to 60 degrees and lam -60 to 65 degrees

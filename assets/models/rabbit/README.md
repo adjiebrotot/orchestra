@@ -20,11 +20,6 @@ packages/core/src/models/bodies/rabbit.ts     body of the app
 `tools/rig/blender/hand/README.md` gives the steps of the chain. The section "Hand rig" below gives the
 files, their sources, their licenses, and their checksums.
 
-The files of the older bodies are removed: the route of `pnpm rig-mesh`, three older hand rigs, and
-four older Tripo meshes. Commit `cbc8db5e4` has the files of the route of `pnpm rig-mesh`, commit
-`931b150dd` has the third Tripo rabbit, and commit `d3da2b5b7` has the fourth Tripo rabbit and the
-sections of this file about it.
-
 ## Hand rig
 
 `tripo-hand/` holds the hand rig of the rabbit ("tripo-hand/rabbit.blend" below), from the fifth
