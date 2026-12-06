@@ -953,16 +953,16 @@ when no light value can match the lit pixels of the reference.
 
 **Colors**
 
-- **Scene colors.** `SCENE_COLORS` of `models/colors.ts` (chairs, stands, sheets), `STAGE_COLORS` of
-  `models/props.ts` (stage, risers, podium), and `HALL_COLORS` of `scene/hall.ts`. The hall is a
-  room of warm cream plaster, deep red brown wood, gold, and red cloth under an amber light
+- **Scene colors.** `SCENE_COLORS` of `models/colors.ts` (chairs, stands, sheets), `STAGE_COLORS`
+  of `models/props.ts` (stage, risers, podium), and `HALL_COLORS` of `scene/hall.ts`. The hall is
+  a room of warm cream plaster, deep red brown wood, gold, and red cloth under an amber light
   (`HALL_LIGHT`). The wood of the walls, the organ case, and the skirt of the stage is a deep red
   brown with no green and no gray in it, as in `hall-target.webp`. The ivory has a little pink in
-  it, so that it does not read as khaki in a dim light. The boards of the stage get a red tint in the hall only
-  (`HALL_WOOD.stageTint`). The room above the stage is darker than the stage. The stage is an amber wood with a tone for each
-  plank and dark seams, and a baked light (`SIDE_GLOW`) keeps its sides from black. The chairs are a
-  honey wood. The music stands are black with a warm gray desk, because black desks were the largest
-  shapes of some close shots.
+  it, so that it does not read as khaki in a dim light. The boards of the stage get a red tint in
+  the hall only (`HALL_WOOD.stageTint`). The room above the stage is darker than the stage. The
+  stage is an amber wood with a tone for each plank and dark seams, and a baked light
+  (`SIDE_GLOW`) keeps its sides from black. The chairs are a honey wood. The music stands are
+  black with a warm gray desk, because black desks were the largest shapes of some close shots.
 - **Species colors.** `SPECIES_COLORS` gives each species the fur, the belly, and the accent color.
   A body keeps the face colors of its rig (4.4). The UI seat dots read the fur color, and a
   color rule of a rig can move the fur toward it. All bead eyes are black with a light. A body that
@@ -970,29 +970,29 @@ when no light value can match the lit pixels of the reference.
 - **Instrument colors.** `INSTRUMENT_COLORS`. The bowed strings are varnished wood with a lighter
   top and darker edges, ebony fittings, a rosewood chin rest, and a dark gray shoulder rest. The
   clarinet and the oboe are black lacquer with silver keys, the bassoon is a dark red maple, the
-  flutes are silver, the brass is gold with lit bells and nickel silver trim, and the timpani are
-  copper. The piano is a black polish with a gold
-  plate, light steel strings, and copper bass strings in its open case (`PIANO_INSIDE`). The harp is varnished maple with a
-  lighter soundboard, gilded parts, and red C strings and dark blue F strings. The timpani are a
-  deep red-brown copper in a black frame with chrome lugs (`kettle`), because a lighter copper read
-  as a peach plastic in the hall light. The heads of the timpani and the drums are a warm cream
-  (`drumHead`), because a white head clipped to white. The drums are a red lacquered wood with chrome or wood
-  hoops, the cymbals are bronze with darker lathe rings, and the xylophone is rosewood over
-  aluminum tubes.
+  flutes are silver, and the brass is gold with lit bells and nickel silver trim. The piano is a
+  black polish with a gold plate, light steel strings, and copper bass strings in its open case
+  (`PIANO_INSIDE`). The harp is varnished maple with a lighter soundboard, gilded parts, and red C
+  strings and dark blue F strings. The timpani are a deep red-brown copper in a black frame with
+  chrome lugs (`kettle`), because a lighter copper read as a peach plastic in the hall light. The
+  heads of the timpani and the drums are a warm cream (`drumHead`), because a white head clipped
+  to white. The drums are a red lacquered wood with chrome or wood hoops, the cymbals are bronze
+  with darker lathe rings, and the xylophone is rosewood over aluminum tubes.
 
 **Materials**
 
 All meshes share the values of one `MeshStandardMaterial` with vertex colors and crease normals
 (`models/shading.ts`), so each player has one material and one draw call. Each program variant
 of the players (skin, morph count) gets its own copy of the material and a depth material
-(`scene/variants.ts`), and the scene pass draws the players of one copy together. A pass draws a player only when its camera sees the sphere of the pose
-(`scene/bounds.ts`). A frame poses only the players whose cull sphere or whose shadow meets the view
-of the camera, and hides the others (`scene/pose-cull.ts`, 9.7). The corners with the same values share one vertex, and the depth passes and
-the shadow maps draw a depth geometry with only the positions, the skin, and the morph positions
-(`scene/shared-corners.ts`). The GPU then skins each vertex one time in place of each corner, and
-the pixels do not change. The bone matrices of a player are the matrices of its pose in the axes
-of the mesh, with no product, and the mesh uses the detached bind mode of three.js with the
-identity bind matrix (`FrameSkeleton` of `scene/player.ts`). Each triangle has a finish (`FINISHES` of `models/mesh.ts`):
+(`scene/variants.ts`), and the scene pass draws the players of one copy together. A pass draws a
+player only when its camera sees the sphere of the pose (`scene/bounds.ts`). A frame poses only
+the players whose cull sphere or whose shadow meets the view of the camera (`scene/pose-cull.ts`,
+9.7). The corners with the same values share one vertex, and the depth passes and the shadow maps
+draw a depth geometry with only the positions, the skin, and the morph positions
+(`scene/shared-corners.ts`), so the GPU skins each vertex one time. The bone matrices of a player
+are the matrices of its pose in the axes of the mesh, and the mesh uses the detached bind mode of
+three.js with the identity bind matrix (`FrameSkeleton` of `scene/player.ts`). Each triangle has a
+finish (`FINISHES` of `models/mesh.ts`):
 
 | Finish    | Parts                                                     | Intent                                                                |
 | --------- | --------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -1001,57 +1001,35 @@ identity bind matrix (`FrameSkeleton` of `scene/player.ts`). Each triangle has a
 | `lacquer` | The black lacquer of the piano bench, the woodwinds, and the timpani frame, and the bead eyes. | A sharp gloss.                                                        |
 | `metal`   | Brass, bronze, copper, chrome, nickel silver, and silver. | Sharp highlights, and a half metal look with the color of the metal.  |
 | `eye`     | The eyeballs of a hand rig.                               | The gloss of `lacquer`, and the only finish that the eye light reaches. |
-| `polish`  | The case, the lid, the desk, the legs, and the lyre of the grand piano. | A mirror gloss with a weak reflection. With the reflection of `lacquer`, the warm lamps turned the black case brown. |
-| `string`  | The strings in the open piano.                            | The values of `metal`. A string thinner than a pixel fades toward the color of the plate below it (`STRING_FADE`), because the strings made a moiré at the pixel ratio 1. The plate shows between the strings, so the area is a little darker than the true mean. |
-| `felt`    | The felt and the yarn heads of the mallets and the beater. | No gloss, as `matte`, with smooth normals. With `matte`, each face of a small round head shaded flat, and the head looked as a cut stone. |
+| `polish`  | The case, the lid, the desk, the legs, and the lyre of the grand piano. | A mirror gloss with a weak reflection, because a stronger reflection of the warm lamps turned the black case brown. |
+| `string`  | The strings in the open piano.                            | The values of `metal`. A string thinner than a pixel fades toward the color of the plate below it (`STRING_FADE`), because thin strings make a moiré. |
+| `felt`    | The felt and the yarn heads of the mallets and the beater. | No gloss, as `matte`, with smooth normals, so that a small round head does not shade as a cut stone. |
 
 Each finish also has a factor of the reflection of the environment (`reflection`). The red
 channel of the finish table holds it, and the player shader scales the reflection by it
-(`addFinishReflection()` of `scene/geometry.ts`). The hall is dark, so the physical reflection
-of a polished finish showed almost nothing, and a full metalness looked black. With the factor,
-the brass, the copper, the lacquer, and the string varnish show the warm lamps and the lit
+(`addFinishReflection()` of `scene/geometry.ts`). Reason: the hall is dark, so the physical
+reflection of a polished finish shows almost nothing, and a full metalness looks black. With the
+factor, the brass, the copper, the lacquer, and the string varnish show the warm lamps and the lit
 stage. The fur stays matte with the factor 1.
 
-The bodies smooth their fur, because their many small faces showed a crumpled pattern
-under the hard key light.
+A body shows a color map of its fur in place of its face colors (`Body.texture`). The module
+holds the image path and the code of the texture point of each fur corner, and the module
+`<s>-uvs.ts` holds the points, which load after the first frame (7.2). A player of such a body
+takes a copy of the shared material with the map (`bodyMapMaterial()` of
+`scene/body-texture.ts`), and its geometry holds the points as `uv1`. The shader takes the texel in
+place of the vertex color of each corner with a point, so the light, the finish table, the fill,
+and the grade stay. The gloss nose, the whiskers, the bead eyes, and the instrument keep their
+colors. The eyes of the mesh take the map with the finish of 4.4 ("Rules of the Tripo bodies").
+Until the image is on the GPU, the body shows its face colors. The first draw starts the load of
+the image (7.2).
 
-A body can show a color map of its fur in place of its face colors (`Body.texture`,
-such as the Tripo rabbit). The module holds the image path and the code of the texture point of
-each fur corner, and the module `<s>-uvs.ts` holds the points, which load after the first frame
-(7.2). A player of such a body takes a copy of the shared material with the map
-(`bodyMapMaterial()` of `scene/body-texture.ts`), and its geometry holds the points as `uv1`. The
-shader takes the texel in place of the vertex color of each corner with a point, so the light,
-the finish table, the fill, and the grade stay. The gloss nose, the whiskers, the bead eyes, and
-the instrument keep their colors. The eyes of the mesh take the map with the `eye` finish, so the
-stage lamps and the eye light give them a gloss over the painted eye. An eye with the paint of its
-source and a painted light, as on the polar bear, takes `varnish` and no eye light. Their face color is the eye
-color, for the frames before the map loads. The first draw starts the load of the image (7.2). Until the
-image is on the GPU, the body shows its face colors.
-
-The Tripo polar bear (`assets/models/polar-bear/tripo-hand/`) shows a map that
-`tools/rig/polar-bear-maps.py` makes from the map of its Tripo FBX. The cream fur goes to the white
-of the main polar bear in the hall light (`FUR`), and the claws go dark (`CLAW`). Reason: the
-Tripo map paints a tan bear with brown claws, and the hall view sets the target, as for the fox.
-The painted brows keep half of their contrast to the fur (`soften_brows()`).
-The Tripo wolf (`assets/models/wolf/tripo-hand/`) shows the map of its Tripo FBX at 2048 pixels with
-no change of a color (`tools/rig/tripo-maps.py wolf`). Reason: the look target of this body is its
-source FBX. The Tripo beagle of the dog (`assets/models/dog/tripo-hand/`) does the same with
-`tools/rig/tripo-maps.py dog`, and the Tripo monkey (`assets/models/monkey/tripo-hand/`) with
-`tools/rig/tripo-maps.py monkey`, for the same reason. The Tripo hippo
-(`assets/models/hippo/tripo-hand/`) does the same with `tools/rig/tripo-maps.py hippo`, the Tripo pig
-(`assets/models/pig/tripo-hand/`) with `tools/rig/tripo-maps.py pig`, the Tripo penguin
-(`assets/models/penguin/tripo-hand/`) with `tools/rig/tripo-maps.py penguin`, the Tripo elephant
-(`assets/models/elephant/tripo-hand/`) with `tools/rig/tripo-maps.py elephant`, and the Tripo fawn
-(`assets/models/deer/tripo-hand/`) with `tools/rig/tripo-maps.py deer`.
-
-A palette of the faces can have its own color map (`BodyTexture.palettes`), such as the map of
-the tan fox. `tools/rig/fox-maps.py` makes both maps of the fox from the source image. A species shows
-the map of its palette (`bodyMapOf()`), and a palette with no map shows its face colors. Thus
-the tan fox never shows the red map. The red map keeps the colors of the source and adds fur
-strands (`STRANDS`, "Strand normals" below). The tan map
-moves only the orange fur of the source, by one step of the lightness and the hue (`TAN_STEP`), and
-the cream, the dark socks, the lines, and the eyes keep the colors of the source. Reason: the
-source FBX is the look target, and the tan fox needs the smallest change that reads as tan.
+The map tools of `tools/rig/` make the color maps from the map of each Tripo FBX
+(`tools/rig/tripo-maps.py <s>`, or a tool of the species, such as `tools/rig/polar-bear-maps.py`).
+The `README.md` of each species gives its map and its reason. A palette of the faces can have its
+own color map (`BodyTexture.palettes`), such as the map of the tan fox. A species shows the map of
+its palette (`bodyMapOf()`), and a palette with no map shows its face colors, so the tan fox never
+shows the red map. The tan map moves only the orange fur of the source (`TAN_STEP` of
+`tools/rig/fox-maps.py`), because the tan fox needs the smallest change that reads as tan.
 
 Such a body also gets the fur shading of `scene/fur.ts` (`FUR_LOOK`), only on its fur faces: the
 faces with texture points and the finish `matte`. The eyeballs, the gloss nose, and the `plain`
@@ -1059,34 +1037,25 @@ faces keep the shared shading.
 
 - **Sheen.** The shader turns on the sheen lobe of three.js ("Charlie", Estevez and Kulla 2017),
   as velvet has it. It is strong where the view grazes the surface and weak where the surface
-  faces the view, so the outline gets a soft light and the front keeps its shading. The lights
-  of three.js give it with the pool of the stage lights. The rim lights are no lights of
-  three.js, so the shader adds their sheen on each fur pixel. Thus the rim lights behind the
-  orchestra give a warm light on the outline of the heads and the shoulders. A low roughness
-  keeps the lobe near the outline. A higher roughness also lit the whole side of the body. The
-  sheen falls with the luma of the fur below `fullLuma`, because dark fur passes less light. With
-  the full sheen on all fur, the dark socks of the fox looked cream.
+  faces the view, so the outline gets a soft light and the front keeps its shading. The rim
+  lights are no lights of three.js, so the shader adds their sheen on each fur pixel, and the rim
+  lights give a warm light on the outline of the heads and the shoulders. A low roughness keeps
+  the lobe near the outline. The sheen falls with the luma of the fur below `fullLuma`, because
+  dark fur passes less light, and dark socks with the full sheen look cream.
 - **Strand normals.** A normal map beside the color map (`<name>-normal.webp`) tilts the normal
   of each fur pixel. The tangent frame comes from the screen derivatives of the view position and
   of the texture points, so the skin needs no tangents. The map uses the green of OpenGL, and
   the texture points have v from the top edge, so the y factor is negative. The web copy holds
   the tilts times `NORMAL_MAP_GAIN`, because the source tilts are near the step of 8 bits. The
-  shader takes z = 1, because a stored z of 0 at a clipped tilt gave NaN pixels that the bloom
-  spread into black squares. A body with no normal map file keeps the normals of its mesh. A map
-  of a palette takes the normal map of the map of its body, because both have the same UVs and
-  strands.
-- **Added strands.** A source that paints its fur smooth, such as the Tripo fox, gets strands
-  from its maps tool (`STRANDS` of `tools/rig/fox-maps.py`): seeded noise, smeared along the faint
-  strokes of the source, gives a small luma step in the color map and its slope in the normal
-  map. Reason: with no strands in either map, the fox fur read as smooth plastic beside the
-  other bodies. The strands of the fox and the rabbit are short, and their tilt and luma step
-  are about half of those of the Tripo cat and wolf. Reason: one height gives both maps, so
-  each dark groove of the color map is also a groove of the normals. With the strength and the
-  length of the cat and the wolf, the fur read as carved wood or clay.
-
-The fur of the Tripo rabbit is near the shoulder of the tone curve, so the sheen adds little
-light at the outline. Its source paints the fur smooth, so its maps tool adds strands, as for the
-fox.
+  shader takes z = 1, because a stored z of 0 at a clipped tilt gives NaN pixels that the bloom
+  spreads into black squares. A body with no normal map file keeps the normals of its mesh. A map
+  of a palette takes the normal map of the map of its body.
+- **Added strands.** A source that paints its fur smooth, such as the Tripo fox and the Tripo
+  rabbit, gets strands from its maps tool (`STRANDS`): seeded noise, smeared along the faint
+  strokes of the source, gives a small luma step in the color map and its slope in the normal map.
+  Reason: with no strands, the fur reads as smooth plastic beside the other bodies. One height
+  gives both maps, so each dark groove of the color map is also a groove of the normals. Thus
+  short and weak strands keep the fur from a look of carved wood or clay.
 
 Each venue can have its own stage (`StageStyle` of `scene/stage.ts`). A style holds the parts of
 the stage mesh (`StageParts` of `models/stage.ts`) and its surface (`StageSurface`):
@@ -1103,24 +1072,20 @@ the stage mesh (`StageParts` of `models/stage.ts`) and its surface (`StageSurfac
   the gloss. `createStageMaterial()` adds the pool of the stage lights, the rim lights, the bake
   of the props, and the shadows to each surface. One surface draws the whole stage mesh, so it
   tells its parts apart by their place, their normal, or a color of their own. The GLSL of the
-  gloss runs after the stage lights and the rim lights. There it can read the share of the key
-  light that reaches the point (`stageKeyShare`), and it can change all of the light.
+  gloss runs after the stage lights and the rim lights, so it can read the share of the key light
+  that reaches the point (`stageKeyShare`).
 - **Use.** A venue exports its style from its module, and `StageScene.prepareSteps()` gives it to
-  `createStage()`. A venue with no style has the walnut stage (`WALNUT_STAGE`): the hall. The town has a timber stage of warm brown boards, and the island has a deck on posts,
-  of the wood of its pier (venues).
+  `createStage()`. A venue with no style has the walnut stage (`WALNUT_STAGE`): the hall. The town
+  has a timber stage of warm brown boards, and the island has a deck on posts, of the wood of its
+  pier (venues).
 
-The walnut stage has a wood surface (`WALNUT_SURFACE`). A test of a stage shader must not make a
-line thinner than one pixel inside a face. Reason: MSAA smooths only the edges of the triangles,
-so such a line breaks into dashes that move with the camera. The gaps of the boards of the town
-and of the island get wider and fainter with the distance (`boardLine()`). For the walnut stage:
-
-- The baked light of the skirt and the lip (`SIDE_GLOW`) finds a plank by its face: a face that
-  points up at y = 0. A test of y alone left a band of 2 mm on the outer face of the lip with no
-  light.
-- A point with no texel of the bake for its surface takes the rule of an overhang (no key light,
-  half the sky), except on a slope of the lip. There it reads the bake 4 cm beside it. The inner
-  bevel rises more across one texel than the height test allows, so thin lines of it found no
-  texel and were dark.
+The walnut stage has a wood surface (`WALNUT_SURFACE`). A stage shader must not make a line
+thinner than one pixel inside a face, because MSAA smooths only the edges of the triangles, so
+such a line breaks into dashes that move with the camera. The gaps of the boards of the town and
+of the island get wider and fainter with the distance (`boardLine()`). The baked light of the
+skirt and the lip of the walnut stage (`SIDE_GLOW`) finds a plank by its face: a face that points
+up at y = 0. A point with no texel of the bake takes the rule of an overhang (no key light, half
+the sky), except on a slope of the lip, where it reads the bake a little beside it.
 
 **Light and render**
 
