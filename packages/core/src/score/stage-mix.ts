@@ -36,7 +36,6 @@ export interface ChannelMix {
   readonly pan: number;
   /** CC 91, from {@link NEAR_REVERB_SEND} to {@link FAR_REVERB_SEND}. */
   readonly reverbSend: number;
-  /** In dB. */
   readonly gainDb: number;
 }
 

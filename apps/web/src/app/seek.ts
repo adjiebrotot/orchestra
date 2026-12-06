@@ -1,4 +1,3 @@
-/** In seconds. */
 export const SEEK_MATCH_SEC = 0.25;
 
 /**

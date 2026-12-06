@@ -12,7 +12,6 @@ export const DEFAULT_SPEED: Speed = 1;
 
 export interface BarActivity {
   readonly playing: boolean;
-  /** In seconds. */
   readonly idleSec: number;
   readonly focused: boolean;
   readonly hovered: boolean;

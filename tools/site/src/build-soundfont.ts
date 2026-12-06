@@ -53,7 +53,6 @@ const CALIBRATION_RATE = 48_000;
 /** The level step between two velocity layers of one key, in dB. */
 const LAYER_STEP_DB = 4;
 
-/** In dB. */
 const ENVELOPE_RANGE_DB = 96;
 
 /** spessasynth_core multiplies the initial attenuation by 0.4, as the EMU synths did. */

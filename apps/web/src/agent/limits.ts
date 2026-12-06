@@ -17,7 +17,6 @@ export const AGENT_LIMITS = {
 export type CallKind = 'call' | 'load' | 'write';
 
 export interface CallWindow {
-  /** In milliseconds. */
   readonly startMs: number;
   readonly counts: Readonly<Record<CallKind, number>>;
 }

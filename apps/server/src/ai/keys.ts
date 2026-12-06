@@ -5,10 +5,8 @@ import type { AiProvider } from '@pawchestra/core/contract/api.ts';
 /** The cipher of the stored AI keys (design 11.8). */
 const CIPHER = 'aes-256-gcm';
 
-/** In bytes. */
 const NONCE_BYTES = 12;
 
-/** In bytes. */
 const TAG_BYTES = 16;
 
 const SHOWN_CHARS = 4;

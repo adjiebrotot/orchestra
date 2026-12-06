@@ -53,7 +53,6 @@ export interface PlayerNote {
   readonly pitch: number;
   /** 1 to 127. */
   readonly velocity: number;
-  /** In seconds. */
   readonly startSec: number;
   /** In seconds, at key release; the sustain pedal does not extend it. */
   readonly endSec: number;

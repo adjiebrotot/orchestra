@@ -66,7 +66,6 @@ interface StagePiece {
 export interface StageState {
   readonly piece: StagePiece | null;
   readonly playing: boolean;
-  /** In seconds. */
   readonly songSec: number;
   readonly speed: Speed;
   /** From 0 to 100. */

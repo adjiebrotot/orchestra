@@ -25,7 +25,6 @@ interface MidiFetch {
   readonly plainBytes: (buffer: ArrayBuffer) => Promise<ArrayBuffer>;
   /** In bytes (design 3.3). */
   readonly maxBytes: number;
-  /** In milliseconds. */
   readonly timeoutMs: number;
 }
 

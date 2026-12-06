@@ -341,7 +341,6 @@ export const AI_LIMITS = {
   calls: 3,
   /** The largest number of problems that a repair call gives the model. */
   problems: 20,
-  /** In seconds. */
   callSeconds: 120,
   /**
    * The longest AI task with all its calls, in seconds. It stays below the 300 s limit of the

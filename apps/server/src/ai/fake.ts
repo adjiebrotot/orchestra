@@ -9,7 +9,6 @@ type CallOptions = Parameters<MockLanguageModelV4['doStream']>[0];
 
 const CHUNK_CHARS = 160;
 
-/** In milliseconds. */
 const CHUNK_DELAY_MS = 25;
 
 /** The number of bars of a system (design 11.2). */

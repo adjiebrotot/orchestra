@@ -76,7 +76,6 @@ const FLARE_DECAY_SEC = 0.14;
 interface NoteLightsFrame {
   readonly score: Score;
   readonly names: readonly string[];
-  /** In seconds. */
   readonly songSec: number;
   readonly audible: readonly boolean[];
   readonly lit: boolean;

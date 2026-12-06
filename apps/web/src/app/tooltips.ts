@@ -1,4 +1,3 @@
-/** In milliseconds. */
 export const TOOLTIP_DELAY_MS = 400;
 
 export interface ControlKey {

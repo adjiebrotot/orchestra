@@ -9,9 +9,7 @@ interface SystemMediaActions {
 
 interface SystemMediaFrame {
   readonly playing: boolean;
-  /** In seconds. */
   readonly songSec: number;
-  /** In seconds. */
   readonly durationSec: number;
   readonly rate: number;
 }

@@ -27,7 +27,6 @@ interface StripHost {
 interface StripFrame {
   readonly piece: Piece;
   readonly names: readonly string[];
-  /** In seconds. */
   readonly songSec: number;
   readonly lit: boolean;
 }

@@ -12,7 +12,6 @@ export type SoloNote = Pick<PlayerNote, 'seatIndex' | 'pitch' | 'velocity' | 'st
 
 /** Thresholds of the soloist rule (design 3.8). */
 const SOLOIST_RULE = {
-  /** In seconds. */
   stepSec: 0.1,
   /** Minimum share of the piece from its first note to its end. */
   coverage: 0.5,

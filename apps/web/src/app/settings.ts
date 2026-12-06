@@ -110,7 +110,6 @@ export function frameDue(
   return elapsed < 2 * interval ? lastMs + interval : nowMs;
 }
 
-/** In milliseconds. */
 export const FPS_WINDOW_MS = 1000;
 
 /** Gives the frame rate in frames per second for timestamps in milliseconds (design 2.8). */
@@ -147,7 +146,6 @@ export function autoLabels(orchestral: boolean | null, tier: QualityTier): AutoL
 /** Slow threshold above the display interval: 18 ms at 60 Hz, 9 ms at 120 Hz (design 2.6). */
 const SLOW_SHARE = 1.08;
 
-/** In seconds. */
 const TIER_WINDOW_SEC = 2;
 
 /** Trims each end so a few long frames, such as a scene build, do not drop the tier. */
@@ -163,7 +161,6 @@ const CAPPED_SHARE = 0.9;
 /** A 60 Hz display (16.7 ms) lies in the 50 Hz band (16 to 24 ms), but 17% from 20 ms. */
 const CAPPED_MEAN_SPREAD = 0.1;
 
-/** In seconds. */
 const DISPLAY_60_SEC = 1 / 60;
 
 /** The browser gives no refresh rate, so the tier infers fast displays from frame intervals. */

@@ -89,7 +89,6 @@ interface DrawnPage {
 }
 
 interface SheetFrame {
-  /** In seconds. */
   readonly songSec: number;
   readonly flags: readonly { readonly soloed: boolean }[];
 }

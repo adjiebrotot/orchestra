@@ -13,7 +13,6 @@ export class SilentClock implements SongClock {
   #rate = 1;
   #playing = false;
   #songSec = 0;
-  /** In milliseconds. */
   #anchorMs = 0;
 
   /** `countInSec` is in song seconds, 0 or more. A play during play does nothing, as in the processor. */

@@ -9,7 +9,6 @@ import { Menu } from './menu.ts';
 import { StatusLine } from './status-line.ts';
 import { DISCOVER_TEXTS, LIBRARY_TEXTS, moreText, noMatchText } from './texts.ts';
 
-/** In milliseconds. */
 const SEARCH_DELAY_MS = 250;
 
 type DiscoverState = 'idle' | 'loading' | 'ready' | 'failed';

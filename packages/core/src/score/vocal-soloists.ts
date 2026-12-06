@@ -2,7 +2,6 @@ import type { SoloNote, SoloSeat } from './soloist.ts';
 
 /** Thresholds for detecting vocal soloists beside a choir (design 3.8). */
 const VOCAL_SOLOISTS_RULE = {
-  /** In seconds. */
   stepSec: 0.1,
   voices: 4,
   /** Minimum share of sounding time with no other choir seat sounding. */

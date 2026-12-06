@@ -214,7 +214,6 @@ export class AgentContext {
   }
 }
 
-/** In milliseconds. */
 const AUDIO_LOAD_MS = 5000;
 
 function until(test: () => boolean, maxMs: number): Promise<void> {

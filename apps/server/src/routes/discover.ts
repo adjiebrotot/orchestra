@@ -15,7 +15,6 @@ import { rateAnswer } from './pieces.ts';
 
 const PIECE_REPORT = z.strictObject({ reason: z.enum(REPORT_REASONS) });
 
-/** In seconds. */
 const LIST_MAX_AGE_SEC = 20;
 
 /** Escapes the wildcards of a `LIKE` pattern so that the text matches only itself. */

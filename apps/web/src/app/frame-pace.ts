@@ -9,12 +9,10 @@ import {
 } from './settings.ts';
 import type { FrameRateSetting, QualitySetting, TierWatch } from './settings.ts';
 
-/** In seconds. */
 const FPS_COUNTER_SEC = 0.5;
 
 /** Tracks the frame-rate cap, the FPS counter, and the automatic quality tier (design 2.6, 2.8). */
 export class FramePace {
-  /** In milliseconds. */
   #lastDrawMs: number | null = null;
   /** In milliseconds. */
   readonly #drawTimes: number[] = [];

@@ -12,10 +12,8 @@ const BAR_KEYS = 8;
 
 const SUSTAIN = 0.55;
 
-/** In seconds. */
 const DECAY_SEC = 0.6;
 
-/** In seconds. */
 const RELEASE_SEC = 0.3;
 
 const LIMIT_GAIN = 1.6;
@@ -86,7 +84,6 @@ export function meterLevels(track: MeterTrack, songSec: number, out: Float32Arra
   return out;
 }
 
-/** In seconds. */
 const GLOW_FADE_SEC = 0.3;
 
 const GLOW_FLOOR = 0.5;

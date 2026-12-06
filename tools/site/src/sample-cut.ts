@@ -11,7 +11,6 @@ export interface CutSample {
 }
 
 interface TailEnvelope {
-  /** In seconds. */
   readonly holdSec: number;
   readonly decayDbPerSec: number;
 }

@@ -13,7 +13,6 @@ const END_CARD = {
 
 interface EndCardFrame {
   readonly ended: boolean;
-  /** In seconds. */
   readonly sinceEndSec: number;
   readonly still: boolean;
 }

@@ -193,7 +193,6 @@ export function reportText(title: string): string {
   return `What is wrong with "${title}"?`;
 }
 
-/** In milliseconds. */
 const DAY_MS = 86_400_000;
 
 const ROW_DATE = new Intl.DateTimeFormat('en-GB', {

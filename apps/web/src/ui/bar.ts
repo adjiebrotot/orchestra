@@ -26,7 +26,6 @@ export interface BarActions {
 interface BarView {
   readonly playLabel: 'Play' | 'Pause' | 'Play again';
   readonly pieceShown: boolean;
-  /** In seconds. */
   readonly songSec: number;
   /** In whole seconds. */
   readonly lengthSec: number;
