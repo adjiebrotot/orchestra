@@ -97,8 +97,8 @@ Each brief of a round needs these rules. Copy this list into `<scratch>/rules-co
   by its PID.
 - Do not edit the working tree while a tool builds the site.
 - No merge and no push. End with a clean tree and no rebase in progress.
-- At the end, run `tools/measure/round-checks.sh scratch/<round>/checks`, with `--fast` when the app and
-  the UI do not change. Read the exit code of each line.
+- At the end, run `tools/measure/round-checks.sh scratch/<round>/checks`, with `--fast` when the app
+  and the UI do not change. Read the exit code of each line.
 - Ask no questions when the user is not available. Report each open choice.
 - Write all prose in ASD-STE100 Simplified Technical English, with no em dashes. Keep the handoff
   file current.
@@ -114,9 +114,10 @@ Each brief of a round needs these rules. Copy this list into `<scratch>/rules-co
   roles" and the traps of [`rigging.md`](rigging.md), and `assets/models/<s>/README.md` (the
   source, the license, and the checksum).
 - **A new role.** In the same commit: `SWEEP_ROLES` of `packages/core/src/pose/test-sweep-roles.ts`,
-  `FOLD_ROLES` of `tools/rig/src/fold-probe.ts`, `ROLE_VIEWS` of `tools/rig/src/close-views/roles.ts`, the pose index of
-  design 5, the moments of `pnpm close-views` in design 7.1, the sweep of design 9.3, and the role
-  column of "Bodies and roles" of [`rigging.md`](rigging.md).
+  `FOLD_ROLES` of `tools/rig/src/fold-probe.ts`, `ROLE_VIEWS` of
+  `tools/rig/src/close-views/roles.ts`, the pose index of design 5, the moments of
+  `pnpm close-views` in design 7.1, the sweep of design 9.3, and the role column of "Bodies and
+  roles" of [`rigging.md`](rigging.md).
 - **A new hold.** The pose index of design 5, design 5.2 (the rest), 5.3 (the hold), and 4.6 (the
   reach). Put each choice and its reason into its design section.
 
