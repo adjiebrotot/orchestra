@@ -23,10 +23,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { loadavg, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-import { preparePoses } from '@pawchestra/core/pose/plan.ts';
-import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
 import { SHOT_SEED, prepareShots } from '@pawchestra/core/shots/prepare.ts';
-import type { ShotPlan } from '@pawchestra/core/shots/types.ts';
 import { demoLayout } from './demo-layout.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { ROOT, runChild, shortHash, toolPath, withProbeTree } from '@pawchestra/site/ref-tree.ts';
@@ -50,21 +47,6 @@ interface PlanTimeArgs {
   readonly child: string | null;
   readonly noTree: boolean;
 }
-
-/**
- * A literal keeps the script valid on an older commit of `--base`, which has no `POSE_SEED` export
- * (`packages/core/src/pose/plan.ts`).
- */
-const TIMED_POSE_SEED = 1;
-
-/**
- * A commit of `--base` from before the removal of the detail inserts reads the pose plan, and with
- * no pose plan it makes one in the timed run. The planner of the working tree does not read the
- * argument.
- */
-const planShots =
-  // SAFETY: JavaScript ignores an extra argument, and each tree reads the first four arguments.
-  prepareShots as (...args: [...Parameters<typeof prepareShots>, PosePlan]) => ShotPlan;
 
 function parsePlanTimeArgs(args: readonly string[]): PlanTimeArgs {
   const bases: string[] = [];
@@ -126,12 +108,11 @@ async function timeDemos(demos: readonly string[], runs: number): Promise<Record
       demo.bytes,
       `buildScore() refused the demo ${name}`,
     );
-    const poses = preparePoses(score, layout, TIMED_POSE_SEED, models);
-    planShots(score, layout, SHOT_SEED, models, poses);
+    prepareShots(score, layout, SHOT_SEED, models);
     const each: number[] = [];
     for (let i = 0; i < runs; i++) {
       const start = performance.now();
-      planShots(score, layout, SHOT_SEED, models, poses);
+      prepareShots(score, layout, SHOT_SEED, models);
       each.push(performance.now() - start);
     }
     times[name] = median(each);
