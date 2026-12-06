@@ -3,41 +3,39 @@
 Pawchestra is a WebGL MIDI player in which 3D animals play orchestral music on a small stage.
 It uses Three.js, TypeScript, Vite, and pnpm, and it is a static site on Vercel.
 
-This file holds the rules of each round. The modules in `docs/agents/` hold the details.
-[`CONTRIBUTING.md`](CONTRIBUTING.md) gives the setup and the core commands.
+This file holds the rules of each round, and the modules in `docs/agents/` hold the details.
+[`CONTRIBUTING.md`](CONTRIBUTING.md) gives the setup, the workspace, and the core commands.
 
 ## Where the truth lives
 
 - **Design.** `docs/design.md` is the index of the design files `docs/design/01-*.md` to
   `12-*.md`, the single source of truth for the product. A pointer "design X.Y" names the heading
   "X.Y" in the file whose number is X. Read the section of an area before you change it.
-- **Conflicts.** When a change conflicts with the design, ask the user when the user is available.
-  Else follow the newest request of the user and the reference images, and update the design
-  section in the same commit.
-- **Reference images.** The images of `docs/reference/` win over the values that design 4.5 to
-  4.7 names. Design 1 gives the role of each image and which image wins where they differ.
-- **Technique references.** The motion of each player follows a real musician, and the cinematic
-  camera follows a concert film. The `*-technique.md` files of `docs/reference/` give the target of
-  each family, with a source for each fact. The concert hall follows the real shoebox halls of
-  `docs/reference/hall-reference.md`. A change of the motion, of the shots, or of the hall updates
-  the section "Use in the app" of its reference in the same commit.
-- **UI.** `docs/prototype/ui.html`. Design 2.8 gives the tokens and the exact
-  message texts. `docs/prototype/library.html` shows the screens of design 10 and 11.
+- **Conflicts.** When a change conflicts with the design, ask the user if possible. Else follow
+  the newest request of the user and the reference images, and update the design section in the
+  same commit.
+- **Reference images.** The images of `docs/reference/` win over the values of design 4.5 to 4.7.
+  Design 1 gives the role of each image and the image that wins where they differ.
+- **Technique references.** The motion of each player follows a real musician, the cinematic
+  camera follows a concert film, and the concert hall follows real shoebox halls. The
+  `*-technique.md` files and `hall-reference.md` of `docs/reference/` give each target with its
+  sources. A change of the motion, the shots, or the hall updates the section "Use in the app" of
+  its reference in the same commit.
+- **UI.** `docs/prototype/ui.html`. Design 2.8 gives the tokens and the exact message texts.
+  `docs/prototype/library.html` shows the screens of design 10 and 11.
 - **Assets.** The `README.md` files of `demos/` and of each folder of `assets/` give the sources,
   the licenses, and the checksums.
 
 ## Hard rules
 
-- **Pure core.** The package `@pawchestra/core` (`packages/core/src/`: `midi/`, `score/`,
-  `seating/`, `pose/`, `models/`, `shots/`, `lens/`, `contract/`, `notation/`, and `math.ts`) and
-  the block scheduler of the worklet (`packages/audio/src/`) get all inputs as arguments, read no
-  clock, use only seeded randomness, and touch no DOM. They can use the math classes of
-  `three/src/math/`, such as `Vector3` and `Quaternion`, and `notation/` can use `parseOnly()` and
-  `setUpAudio()` of abcjs. They use no scene-graph object, such as `Object3D`, `Mesh`, `Bone`, a
-  geometry, or a material. Their results stay plain: typed arrays, tuples, or plain objects. A point
-  or a rotation at a module boundary is a `Vec3` or a `Quat` of `models/tuples.ts` (design 7.1). A
-  module scratch object holds no state. `pnpm typecheck` refuses a DOM or Node global in the core
-  (design 7.1).
+- **Pure core.** The package `@pawchestra/core` (`packages/core/src/`) and the block scheduler of
+  the worklet (`packages/audio/src/block-scheduler.ts`) get all inputs as arguments, read no clock,
+  use only seeded randomness, and touch no DOM. They can use the math classes of `three/src/math/`,
+  and `notation/` can use `parseOnly()` and `setUpAudio()` of abcjs. They use no scene-graph object,
+  such as `Object3D`, `Mesh`, or a material. Their results stay plain: typed arrays, tuples, or
+  plain objects. A point or a rotation at a module boundary is a `Vec3` or a `Quat` of
+  `models/tuples.ts`. A module scratch object holds no state. `pnpm typecheck` refuses a DOM or Node
+  global in the core (design 7.1).
 - **Stateless poses.** `poseAt()` calculates each pose only from the score, the scene layout, the
   song time, the wall time, the transport, the audibility of the seats, and the seed. Thus seek,
   pause, speed, mute, and solo changes are always correct. `cameraAt()` calculates the camera only
@@ -49,9 +47,9 @@ This file holds the rules of each round. The modules in `docs/agents/` hold the 
   the approval of the user.
 - **Licenses.** Before you add a MIDI file, a score, a SoundFont, or a dependency, check design 8.1
   and 7.3. Add each new dependency to the third-party license file.
-- **Privacy.** Keep the personal data of the user out of each request to an outside service: no
-  email address or name in a header, a User-Agent, a URL, or a payload. When an API asks for
-  contact data, send a neutral value such as `pawchestra-build/1.0`.
+- **Privacy.** Send no email address or name of the user to an outside service, in a header, a
+  User-Agent, a URL, or a payload. When an API asks for contact data, send a neutral value such as
+  `pawchestra-build/1.0`.
 - **Work order.** Follow the steps of design 9.5, which put the largest risks first. A step is
   done when its "done" criterion is true and the manager accepts the report and the images
   (design 9.8).
@@ -62,18 +60,17 @@ This file holds the rules of each round. The modules in `docs/agents/` hold the 
   beside another agent works in its own detached worktree. Push nothing.
 - **Commits.** Make very fine-grained commits: one logical change in each, with a Conventional
   Commit subject. Stage each path by its name, never with `git add -A` or `git add .`.
-- **Checks.** The user verifies each result by hand in the app. Gates that stay on:
-  - At the end of a round: `tools/measure/round-checks.sh`, with `--fast` when the app and the UI do not
+- **Checks.** The user verifies each result by hand in the app. These gates stay on:
+  - At the end of a round: `pnpm round-checks`, with `--fast` when the app and the UI do not
     change.
   - The pre-commit hook.
   - The fast loop (`loop`) of the skill `pawchestra-body`, in a body round.
 
-  Each other gate runs only when the user or the manager asks: `check-commits.sh`, the arm gate,
-  the clearance sweep, the body probe, the cast matrix, and the image sets. `pnpm frame` also runs
-  for a change whose goal is speed, and its table goes into the commit message (design 9.7).
-  This rule wins over the check rules of the modules. A probe that helps you find a cause
-  (`fold-probe`, `arm-shape`, `pose-depth`, a render) is a tool: use it when it is faster than a
-  guess.
+  Each other gate runs only on request: `tools/measure/check-commits.sh`, the arm gate, the
+  clearance sweep, the body probe, the cast matrix, and the image sets. A change whose goal is speed
+  also runs `pnpm frame` and puts its table into the commit message (design 9.7). This rule wins
+  over the check rules of the modules. Use a probe that finds a cause (`fold-probe`, `arm-shape`,
+  `pose-depth`, a render) when it is faster than a guess.
 - **Tests.** All tests are paused. A change adds no test and runs no break test. A change that
   needs a check runs one file with `pnpm test:paused <path>`.
 - **Docs.** A change of behavior updates its design section in the same session. Write all prose
@@ -85,8 +82,8 @@ This file holds the rules of each round. The modules in `docs/agents/` hold the 
 
 - [`workflow.md`](docs/agents/workflow.md): the docs rules, commits, worktrees, merges, probes,
   and images. Read it in each round.
-- [`writing.md`](docs/agents/writing.md): Simplified Technical English, the prose checks, and the
-  length limits. Read it before you write prose.
+- [`writing.md`](docs/agents/writing.md): Simplified Technical English, the prose checks, the
+  length limits, and the comments. Read it before you write prose or a comment.
 - [`code.md`](docs/agents/code.md): the compiler options, the lint rules, and the code style.
   Read it before you write TypeScript.
 - [`commands.md`](docs/agents/commands.md): each command with its options. Read it before you
