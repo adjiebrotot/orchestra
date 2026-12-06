@@ -35,18 +35,21 @@ first download                                lazy, after the first frame
 | `lens/` | The thin lens and the focus bands of the depth of field (4.5): `LENS` and `focusOf()`. `shots/` and `scene/` both use it. | yes | first download |
 | `scene/` | Three.js: stage, venues (`hall`, `christmas-town`, `sunny-island`), lights, camera, quality tiers, poses applied to bones, and the slices of the main thread (`scene/slices.ts`, 7.2). | no | first download. The modules of the Christmas town and of the sunny island load when a layout first needs them (`StageScene`). |
 | `audio/` | The `Player`, the Worker, and the worklet processor. | no (the block scheduler is pure) | lazy |
-| `contract/` | The pure parts that the browser, the server, and the tools share: the demo catalog (`contract/demos.ts`, 8.2). | yes | first download |
+| `contract/` | The pure parts that the browser, the server, and the tools share: the demo catalog (`contract/demos.ts`, 8.2), the API types and limits (`contract/api.ts`, 10.2), `fileTitle()` (`contract/file-title.ts`, 8.2), the name, the URLs, and `pageTitle()` of the site (`contract/page-title.ts`, 10.4), and `escapeHtml()` (`contract/html.ts`). | yes | first download |
 | `notation/` | The score text of section 11: the profile, the lines, the checks, both conversions, the cursor table (11.9), and the score guide (12.4). | yes | chunk `sheet`, the score code of the agent tools, and the server |
 | `sheet/` | The sheet music: the pages that abcjs draws, the play line, and the staves (11.6). | no | chunk `sheet` |
-| `library/` | The API types and the client, the library panel with its menus and dialogs, the list "Discover", the share image, and the client of a link (10.2 to 10.4). | no | lazy: the chunks `panel` and `piece-client` (10.10). The server imports `api.ts`. |
+| `library/` | The client, the library panel with its menus and dialogs, the list "Discover", the share image, and the client of a link (10.2 to 10.4). | no | lazy: the chunks `panel` and `piece-client` (10.10). |
 | `app/`, `ui/` | Load flow and frame (`App` of `app/app.ts`), audio and transport (`app/playback.ts`), seat list, URL hash, settings, frame rate and tier (`app/frame-pace.ts`), note lights and sheet music (`app/strips.ts`), host of the library panel (`app/library-bridge.ts`), and the facade of the agent tools (`app/agent-controls.ts`). | no | first download |
 | `agent/` | The WebMCP tools of section 12, the agent chip, and their dialogs (12.6). | no (`input.ts`, `limits.ts`, `midi-url.ts`, and `specs.ts` read no clock and no DOM) | lazy: only in a browser with `document.modelContext`, after the first piece |
 | `gallery/` | The development pages `gallery.html` and `views.html`. | no | own entry |
 | `test-page/` | The development page `test.html`, at `/test`. | no | own build pass |
 | `tools/` | The build scripts, the tools of a body (4.4), the probes, and the image tools (`docs/agents/commands.md`). | no | build only |
 
-The server package `packages/server/` (10.12) imports the pure modules and `contract/api.ts`
-(11.9).
+The pure modules (the column "Pure" says yes) and `math.ts` are the package `@pawchestra/core`
+in `packages/core/src/` (10.12). The other modules stay in `src/`. A module path in the design,
+such as `score/score.ts`, starts at the `src/` folder of its package. Code outside the core
+imports a core file by the package name, such as `@pawchestra/core/score/score.ts`. The server
+package `packages/server/` (10.12) imports the pure modules and `contract/` of the core (11.9).
 
 ### Pure modules
 
@@ -58,6 +61,16 @@ returns plain data: typed arrays, tuples, or plain objects. Thus a test can comp
 `poseAt()` stays stateless (5.1). `notation/` uses `parseOnly()` and `setUpAudio()` of abcjs,
 which read no DOM and no clock, so the server runs the same checks (11.9). A long calculation, such as `layoutScene()`, also has a step
 form that the app runs in slices of the main thread (7.2, "Short tasks during the load").
+
+The compiler enforces the part of these rules that it can see. The user asked for the
+restructure of the workspace on 2026-12-05, and since then the compiler enforces the pure core:
+`packages/core/tsconfig.json` has only the ES2023 lib and no type packages, so a DOM call or a
+Node global does not compile. `packages/core/types/web.d.ts` declares the four web globals that
+the core uses and that each runtime has: `TextDecoder`, `TextEncoder`, `atob`, and `btoa`. The
+type files of three and abcjs name DOM types, and `skipLibCheck` skips them. A test file
+(`*.test.ts`) and a test helper (`test-*.ts`) can use Node, such as `node:fs`, so the root check
+reads them in place of the core check. A test that needs a module outside the core goes next to
+that module, such as `scene/posed-part.test.ts`.
 
 A point or a rotation at a module boundary is a readonly tuple of `models/tuples.ts`. A function
 converts it with `new Vector3(...p)`, and gives back a tuple with `toVec3()` or `toQuat()`. The

@@ -9,6 +9,13 @@ This module of `AGENTS.md` gives the rules of the TypeScript code and its style.
   `noFallthroughCasesInSwitch`, `noUnusedLocals`, `noUnusedParameters`, `erasableSyntaxOnly`,
   and `noPropertyAccessFromIndexSignature` are on. `tsconfig.base.json` holds them, and each
   `tsconfig.json` extends it.
+- **Pure core.** `packages/core/tsconfig.json` has only the ES2023 lib and no type packages.
+  `packages/core/types/web.d.ts` declares the four web globals that the core uses. Add a global
+  there only if the browser, the worklet, and Node all have it. A test file and a `test-*.ts`
+  helper can use Node, so the root check reads them.
+- **Imports.** Import a file of another package by the package name and the file name, such as
+  `@pawchestra/core/score/score.ts`. No relative import goes across the root of a package, and
+  a package has no barrel file.
 - **Compiler API.** The `typescript` package of the repo is TypeScript 7, the native port. It has
   no JavaScript compiler API, such as `ts.createSourceFile()`. A probe that parses TypeScript needs
   a TypeScript 5 install outside the repo.

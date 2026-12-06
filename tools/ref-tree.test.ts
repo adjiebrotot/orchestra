@@ -40,7 +40,7 @@ describe('errorCause', () => {
     const errors = [
       'file:///tmp/body-probe-x/tools/body-probe.ts:37',
       "import { LOWER_MAX_SEC } from '@pawchestra/core/pose/rest.ts';",
-      "SyntaxError: The requested module '../packages/core/src/pose/rest.ts' does not provide an export named 'LOWER_MAX_SEC'",
+      "SyntaxError: The requested module '@pawchestra/core/pose/rest.ts' does not provide an export named 'LOWER_MAX_SEC'",
       '    at ModuleJob._instantiate (node:internal/modules/esm/module_job:180:21)',
       '    at async ModuleJob.run (node:internal/modules/esm/module_job:369:5)',
       '',
@@ -49,7 +49,7 @@ describe('errorCause', () => {
     expect(errorCause(errors).split('\n')).toEqual([
       'file:///tmp/body-probe-x/tools/body-probe.ts:37',
       "import { LOWER_MAX_SEC } from '@pawchestra/core/pose/rest.ts';",
-      "SyntaxError: The requested module '../packages/core/src/pose/rest.ts' does not provide an export named 'LOWER_MAX_SEC'",
+      "SyntaxError: The requested module '@pawchestra/core/pose/rest.ts' does not provide an export named 'LOWER_MAX_SEC'",
     ]);
   });
 

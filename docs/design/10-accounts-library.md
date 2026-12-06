@@ -963,7 +963,8 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 
 | Package | Folder | Holds |
 |---|---|---|
-| `pawchestra` | the root | The player, the tools, and each module of `src/`. |
+| `pawchestra` | the root | The player, the tools, and the modules of `src/`. |
+| `@pawchestra/core` | `packages/core/` | The pure core of 7.1: `midi/`, `score/`, `notation/`, `seating/`, `models/`, `pose/`, `shots/`, `lens/`, `contract/`, and `math.ts`. |
 | `@pawchestra/server` | `packages/server/` | The server: Hono, better-auth, Drizzle, the AI SDK, and the routes. |
 
 - **The player stays at the root.** The root of a pnpm workspace is a package of the workspace.
@@ -971,16 +972,25 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   subfolder changes each of them and gives the user nothing.
 - **One set of checks.** `tsconfig.json` includes `packages/`, and the lint and the format
   scripts read it too. Thus `tools/round-checks.sh` checks the workspace with no change of its
-  steps.
+  steps. `tsconfig.base.json` holds the shared compiler options, and each `tsconfig.json`
+  extends it. `pnpm typecheck` also runs `packages/core/tsconfig.json`, which has no DOM lib and
+  no Node types, so the compiler refuses a DOM call or a Node global in the pure core (7.1).
+- **Source packages.** A package of the workspace has `"exports": { "./*": "./src/*" }`, no
+  build step, and no barrel file. An import names the file, such as
+  `@pawchestra/core/score/score.ts`, and no relative import goes across the root of a package.
+  Node runs the TypeScript file through the link in `node_modules`, and Vite bundles it. pnpm
+  links a workspace package with a relative link, so `tools/link-modules.sh` gives the tree of
+  a commit a folder of links: there, `@pawchestra/core` is the core of that commit. The user
+  asked for the restructure on 2026-12-05, and the compiler now enforces the pure core.
 - **Dependencies by package.** A package that the browser loads is a dependency of the root:
   only abcjs is new. Each server package is a dependency of `@pawchestra/server`, so the build of
-  the player cannot import one.
-- **Shared code.** The server imports these parts of `src/` with relative paths: `midi/`,
-  `score/`, `notation/` (11.9), `contract/api.ts`, `fileTitle()` of `contract/file-title.ts` (8.2), and
-  `pageTitle()` and `SHARE_IMAGE` of `contract/page-title.ts` (10.4). It also imports `escapeHtml()`
-  of `contract/html.ts`. Each one is pure or holds only types and constants, so one function
-  gives each text on both sides. A workspace package for them would move the pure core out of
-  `src/` (7.1).
+  the player cannot import one. Each package lists only the outside packages that it imports: the
+  core lists abcjs and three. The root and the server depend on the core with `workspace:*`.
+- **Shared code.** The server imports these parts of `@pawchestra/core`: `score/`, `notation/`
+  (11.9), `contract/api.ts`, `fileTitle()` of `contract/file-title.ts` (8.2), `pageTitle()` and
+  `SHARE_IMAGE` of `contract/page-title.ts` (10.4), and `escapeHtml()` of `contract/html.ts`.
+  Each one is pure or holds only types and constants, so one function gives each text on both
+  sides. The server imports no file of `src/` or `tools/`.
 - **Node runs the server from its TypeScript files**, as it runs the tools. The server code
   follows `docs/agents/code.md`.
 - **pnpm.** `packageManager` and `devEngines.packageManager` of `package.json` pin pnpm 12. pnpm
@@ -1013,7 +1023,8 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 
 Each license permits the use in this project (7.3). `tools/licenses.ts` adds abcjs to
 `BUNDLED_PACKAGES`, and lists the dependencies of the server in a second group, "Server". It
-fails when a dependency of either `package.json` has no entry. `drizzle-orm` ships no license
+fails when a dependency of either `package.json` has no entry. A package of the workspace
+(`@pawchestra/*`) is code of this repository and gets no entry. `drizzle-orm` ships no license
 file, so its entry gives the Apache-2.0 text of `LICENSE` of the root (`NO_LICENSE_FILE`). The
 four dev packages get no entry, as each tool that the site does not ship (7.3). The mark of Google is a trademark, with
 its rules in `assets/google-g/README.md`.

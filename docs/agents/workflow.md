@@ -114,8 +114,9 @@ These rules hold for each test:
   git calls in one line. Write a command of many steps as a script in `scratch/` and run it, and
   keep each git call plain.
 - Put a probe script in `scratch/` of your worktree. Git ignores the folder, and the checks skip
-  it. Run it with `node scratch/<name>.ts`, with relative imports such as
-  `../packages/core/src/models/species.ts`.
+  it. Run it with `node scratch/<name>.ts`. Import the core by the package name, such as
+  `@pawchestra/core/models/species.ts`, and the other code with relative imports, such as
+  `../src/scene/player.ts`.
 - Run an image probe in Python with
   `uv run --no-project --with pillow --with numpy --with scipy python -I <script>`. The other
   Pythons of the machine have no numpy or no Pillow.
