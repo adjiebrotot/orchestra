@@ -36,7 +36,7 @@ and `rig` (design 10.12).
 | `pnpm prepare-site` | Writes the SF3 presets into `apps/web/public/sf/` and the changed demos into `apps/web/public/demos/` (design 8.3). `dev`, `build`, `smoke`, `frame`, and `frozen` run it first. |
 | `pnpm dev [<vite option>...]` | Starts the account server and the Vite dev server (`tools/site/src/dev.ts`, design 10.11) on the port of `BETTER_AUTH_URL` with `--strictPort`. No `.env` is needed. Pages: `/gallery.html`, `/views.html`, `/test#<species>-<instrument>` or `/test#bear-conductor` (`&rest` for rest mode, design 7.1), and `/#demo=<id>`. |
 | `pnpm dev:static` | Starts only the Vite dev server, with no account control. |
-| `pnpm --filter @pawchestra/server <script>` | `dev` (the server alone), `db:generate` (`drizzle-kit generate` after a change of `db/schema.ts`), and `db:migrate` (on `DATABASE_URL`, or on PGlite). `PAWCHESTRA_DB_DIR=memory` gives a database in memory. |
+| `pnpm --filter @pawchestra/server <script>` | `dev` (the server alone), `db:generate` (`drizzle-kit generate` after a change of `db/schema.ts`), `db:migrate` (on `DATABASE_URL`, or on PGlite), and `admin` (the admin commands of `src/admin.ts`). `PAWCHESTRA_DB_DIR=memory` gives a database in memory. |
 | `pnpm build` | Builds the site into `dist/` with the license file (design 7.3) and the gzipped presets and demos (design 7.2). A second pass (`--mode side-pages`) adds the test page. `PAWCHESTRA_ANALYTICS=1` adds Vercel Web Analytics (design 2.7). |
 | `pnpm size [--base <ref>]` | Prints the gzip size of the first download after `pnpm build`, and fails above 1 MB (design 7.2). |
 | `pnpm deploy:vercel [--preview] [--accounts]` | Builds the site with analytics, and deploys `dist/` to the Vercel project `pawchestra` (design 9.2). `--preview` adds the preview alias. `--accounts` deploys `vercel-output` (`--prebuilt`). Production only with the approval of the user. Code: `tools/site/deploy-vercel.sh`. |
@@ -80,7 +80,7 @@ curl -sN -b jar -H 'Origin: http://localhost:5173' -H 'Content-Type: application
 | `pnpm close-views parts <dir> [--roles <list>] [--parts <list>] [--moments <list>] [--base <ref>]` | Writes close-ups of each part of `BODY_PARTS` of each role into `<dir>/<role>/<part>/`, and one sheet `<dir>/<role>-<part>.png` for each part. `--base` puts the commit above the working tree. |
 | `pnpm clip-views <dir> --clip <file>[:<animation>]` | Shows a clip of `scratch/clips/<file>.glb` on each species from the four sides (design 4.4), with the depth of each arm part in the body. |
 | `pnpm look-lab <dir>`, `pnpm look-variants <file> --out <dir>` | Measure frames of `close-views play` against `orchestra-latest.png`: one tree, or each variant. |
-| `pnpm keyboard` | Checks each control with the keyboard alone on a desktop and a phone page. |
+| `pnpm keyboard` | Checks each control with the keyboard alone on a desktop and a phone page (`tools/measure/src/keyboard-check.ts`). |
 
 ## Sound
 
