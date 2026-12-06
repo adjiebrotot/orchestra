@@ -307,8 +307,8 @@ interface DrumFit {
 
 /**
  * The free left paw of the bass drum player while playing, resting on the near top of the far hoop
- * (design 5.3). The claws go at most 1.3 cm into the hoop (limit 1.5 cm), and the paw bends 18° at
- * p95 (`pnpm hold-fit bass-drummer`).
+ * (design 5.3). The claws go a little into the hoop and the paw bends a little, both in the limits
+ * of `pnpm hold-fit bass-drummer`.
  */
 const HOOP_PAW = {
   wrist: [0.25, 0.55, 0.83],
@@ -381,16 +381,15 @@ export const PERCUSSION_HOLDS = {
     top: 'shoulder',
     across: { rest: -1.2, lift: 0.65, pitch: 0.3, peak: 4 },
     ready: true,
-    // No source gives the rest of a timpanist. With 0.5, each ball touches its head (0.1 cm, limit
-    // 1.5 cm). With 0, the balls went 2.4 cm into the heads.
+    // No source gives the rest of a timpanist. With 0.5, each ball touches its head. With 0, the
+    // balls go into the heads.
     restPitch: 0.5,
     pair: true,
     // The left kettle is nearer than the right one, so each side has its own `reach`. A `turn` of
     // 17° twisted the chest 13° in 0.06 s. With a `press` of 2.5 cm and no `arc`, the left skin
-    // went 3.3 cm to 3.5 cm into the kettle on the way and 3.0 cm at the muffle (body-clip limit
-    // 2.7). `speed` caps the move (in 0.06 s it moved 6.7 m/s). With a lean of 15°, a reach of
-    // 0.46 m, and a press of 1.7 cm, the stump went 5.7 cm, the forearm 6.4 cm, and the trunk
-    // 2.2 cm into the kettles.
+    // goes into the kettle on the way and at the muffle, past the body-clip limit. `speed` caps
+    // the move (in 0.06 s it moved 6.7 m/s). With a lean of 15°, a reach of 0.46 m, and a press of
+    // 1.7 cm, the stump, the forearm, and the trunk go into the kettles.
     damp: {
       kind: 'fingers',
       restSec: 0.5,
@@ -414,11 +413,10 @@ export const PERCUSSION_HOLDS = {
   },
   // The beater runs nearly parallel to the head (`docs/reference/percussion-technique.md` 5), and
   // the free left paw rests on the far hoop (`HOOP_PAW`). With the right elbow out, the forearm
-  // came within 26° of the shaft. With the elbow a little in, it went 3.4 cm into the belly. With
-  // the strike spot 12 cm from the middle, the upper arm slanted 33° back. With 6 cm, the arm
-  // stretched to 0.88 (0.84 here). At the damp, a `turn` of 20° put the left forearm 2.2 cm into
-  // the belly, and no turn put the left upper arm 4.8 cm into the body. A `yaw` of 37° bends the
-  // paw 2° at p95 (47° flat).
+  // comes almost in line with the shaft. With the elbow a little in, it goes into the belly. With
+  // the strike spot 12 cm from the middle, the upper arm slants back. With 6 cm, the arm stretches
+  // more than here. At the damp, a `turn` of 20° puts the left forearm into the belly, and no turn
+  // puts the left upper arm into the body. A `yaw` of 37° bends the paw much less than a flat paw.
   'bass-drum': {
     ...PERCUSSION_BASE,
     hands: 'right',
@@ -445,21 +443,20 @@ export const PERCUSSION_HOLDS = {
     keepPaw: true,
   },
   // The player uses the matched grip (`docs/reference/percussion-technique.md` 6). With the homes
-  // 0.5 H out and no `lean`, the sticks missed by up to 1.4 cm. With the rest direction across the
-  // forearm instead of `across.pitch`, the tips swung out over the rim. At the bind place with no
-  // `fit`, the forearms or the paws of the recast elephant, bear, hippo, and panda went 6.4 cm to
-  // 7.8 cm into the belly. With a `gap` of 0.3 H, the hippo and the panda missed by 4.7 cm to
-  // 5.8 cm more, and with the full raise for each body, the sticks of the wolf and the deer went
-  // into the drum.
+  // 0.5 H out and no `lean`, the sticks missed. With the rest direction across the forearm instead
+  // of `across.pitch`, the tips swung out over the rim. At the bind place with no `fit`, the
+  // forearms or the paws of the recast elephant, bear, hippo, and panda went into the belly. With
+  // a `gap` of 0.3 H, the hippo and the panda missed by more, and with the full raise for each
+  // body, the sticks of the wolf and the deer went into the drum.
   'snare-drum': {
     ...PERCUSSION_BASE,
     hands: 'alternate',
     sizes: { lift: 0.11, rest: 0.03 },
-    // With no lift, the tip ball went 8 mm into the head.
+    // With no lift, the tip ball goes into the head.
     offsetL: [-0.04, SNARE_DRUM.tip, 0],
     offsetR: [0.04, SNARE_DRUM.tip, 0],
-    // The elbows keep the upper arms near the body (median 19° and 20° out, percussion 6; 33° and
-    // 34° at [±1, -1, 0.3]). The upper arms go 1.7 cm into the arm roots (limit 2.5 cm).
+    // The elbows keep the upper arms near the body (percussion 6), nearer than at [±1, -1, 0.3].
+    // The upper arms go into the arm roots, in the limit.
     poleL: [-0.3, -1, 0.5],
     poleR: [0.3, -1, 0.5],
     home: [0.4, -0.3, -0.5],
@@ -482,10 +479,10 @@ export const PERCUSSION_HOLDS = {
     poleR: [0.5, -1, 0.3],
     damp: { kind: 'chest', restSec: 0.5, hold: 0.8, drop: 0.3, room: 0.04104 },
   },
-  // With `across.peak` at 1.5, the beater went 1.9 cm into the belly, and at 3, 5.5 cm. With
-  // `sizes.lift` at 0.05, the beater waited at its peak and turned 46° in one frame in the last
-  // 0.05 s. `ready` keeps the triangle up at rest, because the turn from a hanging arm swings the
-  // left paw far and the trap table stands about 3 cm below the triangle.
+  // With `across.peak` at 1.5, the beater goes into the belly, and at 3, deeper. With `sizes.lift`
+  // at 0.05, the beater waited at its peak and turned 46° in one frame in the last 0.05 s. `ready`
+  // keeps the triangle up at rest, because the turn from a hanging arm swings the left paw far and
+  // the trap table stands about 3 cm below the triangle.
   'small-percussion': {
     ...PERCUSSION_BASE,
     hands: 'right',
@@ -515,13 +512,13 @@ export const PERCUSSION_HOLDS = {
     offsetR: [0, 0, -0.02],
     // With no lift, half of the head went into the bar.
     ballLift: XYLOPHONE.head,
-    // With the right elbow at [2, -1, 0.3], the right upper arm stood up to 70° out (58° here). At
-    // [1, -1, 0.3], paw swing p95 was 59° (54° here, limit 70°). At [0.7, -1, 0.5], the right
-    // mallet missed a bar by 5.4 mm.
+    // With the right elbow at [2, -1, 0.3], the right upper arm stands further out than here. At
+    // [1, -1, 0.3], the paw swing (p95) is larger than here, and in its limit. At [0.7, -1, 0.5],
+    // the right mallet misses a bar.
     poleL: [-0.5, -1, 0.6],
     poleR: [0.75, -1, 0.5],
-    // At 0.35 H out, the forearms go 1.2 cm and 1.3 cm into the belly (limit 1.5 cm). With 0.15 H,
-    // the forearms went 2.6 cm into the belly, and with 0.3 H, 1.7 cm.
+    // At 0.35 H out, the forearms go into the belly, in the limit. With 0.15 H and with 0.3 H,
+    // they go past the limit, and deeper with 0.15 H.
     home: [0.35, -0.2, -0.75],
     // The limit keeps the forearms near level at the end bars (percussion 9): with no limit, the
     // forearms pointed 22° to 34° up. With 0.25 H, the targets miss by at most 3.5 mm (6.8 mm at
@@ -558,13 +555,13 @@ export const PERCUSSION_HOLDS = {
  * The hold of a suspended cymbal (`SpeciesParams.cymbalForm`), in place of
  * `PERCUSSION_HOLDS.cymbals` (design 5.3, `docs/reference/percussion-technique.md` 7). The offsets
  * sit 1.3 cm in from the rim of a scale 1 cymbal. With the homes 0.45 H out, the upper arms stood
- * 37° to 42° out as wings (23° median here). With snare poles `[±0.3, -1, 0.5]`, the upper arms
- * went 3.1 cm into the body at rest (2.4 cm here, limit 2.5 cm). With the rest direction across
- * the forearm, the heads swung past the rim. For `set.rise`, 0° and 9° up crossed the shafts in an
- * X, and 7° down on the right turned the right paw 37° from its grip (limit 30°). For `damp`, no
- * extra `lean` stretched the arm 0.12 of the upper arm. `around` at 0 twisted the arm 64° in a
- * lift. A `grip` 3 cm out and 5 cm down hung the paw below the rim. 8 shares pointed the mallet
- * 55° up toward the chin. Without `speed`, the mallet head moved 7 cm in one frame.
+ * further out than here, as wings. With snare poles `[±0.3, -1, 0.5]`, the upper arms went into
+ * the body at rest, past the limit. With the rest direction across the forearm, the heads swung
+ * past the rim. For `set.rise`, 0° and 9° up crossed the shafts in an X, and 7° down on the right
+ * turned the right paw from its grip past the limit. For `damp`, no extra `lean` stretched the
+ * arm. `around` at 0 twisted the arm in a lift. A `grip` 3 cm out and 5 cm down hung the paw below
+ * the rim. 8 shares pointed the mallet up toward the chin. Without `speed`, the mallet head moved
+ * 7 cm in one frame.
  */
 export const SUSPENDED_CYMBAL_HOLD: PercussionHold = {
   ...PERCUSSION_BASE,
@@ -600,7 +597,7 @@ export const SUSPENDED_CYMBAL_HOLD: PercussionHold = {
 export const CRASH_MOTION = {
   /**
    * The tilt of both plates from vertical around the forward axis, in radians. With 30°, the
-   * raised right plate went 3.4 cm into the right shoulder of the wolf (1.7 cm with no tilt).
+   * raised right plate goes deeper into the right shoulder than with no tilt.
    */
   tilt: 15 * MathUtils.DEG2RAD,
   /**
@@ -635,9 +632,9 @@ export const PERCUSSION_PLACES = {
   /** The meeting point of a soft crash, from the middle of the two shoulder joints. */
   crash: [0, -0.09, -1.1],
   /**
-   * The grip of the triangle clip from the left shoulder joint. A clip 0.4 H higher put the left
-   * claws 5.8 cm into the badger snout. At `[0.1, 0.15, -0.65]`, the right forearm went 5.3 cm
-   * into the belly (2.8 cm into the right shoulder here, `pnpm hold-fit percussionist`).
+   * The grip of the triangle clip from the left shoulder joint. A clip 0.4 H higher puts the left
+   * claws into the badger snout. At `[0.1, 0.15, -0.65]`, the right forearm goes into the belly,
+   * and here it goes less deep into the right shoulder (`pnpm hold-fit percussionist`).
    */
   triangleClip: [0.3, 0.12, -0.75],
   /**
@@ -738,7 +735,7 @@ export const TAMBOURINE_HOLD = {
   poleR: [1.5, -0.5, 0.3],
   /**
    * The forward move of the right wrist in the middle of its move between the play place and the
-   * trap table, in head heights `H`. On a straight line, the beater went 4 cm into the belly.
+   * trap table, in head heights `H`. On a straight line, the beater goes into the belly.
    */
   beaterArc: 0.205202,
 } as const;
