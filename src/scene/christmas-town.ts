@@ -15,6 +15,7 @@ import {
 import type { DataTexture } from 'three';
 
 import type { Rgb } from '../models/mesh.ts';
+import type { Steps } from '../score/steps.ts';
 import type { Vec3 } from '../models/tuples.ts';
 import { STAGE_CORNER_CUT, STAGE_THICKNESS, stageOutline } from '../models/stage.ts';
 import { mulberry32 } from '../pose/random.ts';
@@ -1445,13 +1446,15 @@ function addSnowman(list: Triangles, bake: Bake, at: Vec3, size: number): void {
 }
 
 /**
- * Creates the Christmas town around the stage (design 4.5, venues).
+ * Creates the Christmas town around the stage (design 4.5, venues), in steps (design 7.2). A
+ * build in one task took about 180 ms on the development Mac, and a venue switch then stopped
+ * the frames. Each building, lamp post, and pine is one step.
  *
  * @param stageSide The stage side `S`, in meters.
  * @param tier The quality tier, which sets the number of snowflakes.
- * @returns The group of the town.
+ * @returns The steps, which give the group of the town.
  */
-export function createChristmasTown(stageSide: number, tier: QualityTier): Group {
+export function* createChristmasTownSteps(stageSide: number, tier: QualityTier): Steps<Group> {
   const unit = townUnit(stageSide);
   const half = stageSide / 2;
   const tree = planTree(stageSide, unit);
@@ -1546,6 +1549,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
       [churchMiddle[0], churchMiddle[2], churchFloor - FLOOR_Y, TOWN.church.pad],
     ],
   };
+  yield;
   const forest = plantForest(land, LAND.radius * unit, [
     ...farCottages.map((cottage) => cottage.at),
     ...[0, 0.5, 1].map((share): Vec3 => [churchAt[0], 0, churchAt[2] - churchLength * share]),
@@ -1592,6 +1596,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     .map((bulb): BakeLight => ({ at: bulb.at, color: [0.2, 0.12, 0.045], reach: 1.2 }));
   const treeBake: Bake = { lights: [...world.lights, ...selfLights] };
 
+  yield;
   const skyMaterial = bakedMaterial(FAR_VERTEX, SKY_FRAGMENT, true, false);
   // The faces of the dome point out, and the camera is inside it.
   skyMaterial.side = BackSide;
@@ -1633,6 +1638,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   // Each vertex of a building holds the middle of its building on the floor, for the tone of its
   // surface, and the id of its object, for the see-through test.
   const bulbs: Bulb[] = [];
+  yield;
   const buildingList = new Triangles();
   const anchors: number[] = [];
   const buildingSees: number[] = [];
@@ -1676,6 +1682,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   };
   const chimneys: Vec3[] = [];
   for (const [index, { house, middle: about, scale }] of cottages.entries()) {
+    yield;
     const middle = scaledAbout(
       onFacade(house.facade, house.width / 2, 0, -house.depth / 2),
       about,
@@ -1726,6 +1733,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     1.3,
   );
   for (const stall of stalls) {
+    yield;
     const { width: w, depth: d } = BUILDINGS.stall;
     const middle = onFacade(stall.facade, w / 2, 0, -d / 2);
     shades.push({
@@ -1740,6 +1748,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   // The far cottages and the forest are objects as the buildings are, so that a pine between a far
   // camera and the stage fades. Smoke rises from each second far cottage.
   for (const cottage of farCottages) {
+    yield;
     anchorAt(cottage.at[0], cottage.at[2], FAR_COTTAGES.reach, () => {
       const top = addFarCottage(buildingList, world, cottage, TOWN_COLORS.snow, bulbs);
       if (cottage.index % 2 === 0) {
@@ -1750,6 +1759,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   // A lamp post of a street is an object as a building is, because it can stand between the
   // camera and the stage.
   for (const post of streetPosts) {
+    yield;
     shades.push(roundShade([post.x, post.base, post.z], 0.45, 0.45));
     anchorAt(post.x, post.z, 0.5, () => {
       addLanterns(buildingList, world, [post]);
@@ -1770,10 +1780,12 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
     });
   }
   for (const pine of forest) {
+    yield;
     anchorAt(pine.at[0], pine.at[2], FOREST.reach, () =>
       addForestPine(buildingList, world, pine, FOREST.snow),
     );
   }
+  yield;
   const buildingMaterial = bakedMaterial(BUILDING_VERTEX, BUILDING_FRAGMENT, false);
   buildingMaterial.side = DoubleSide;
   // A building, a lamp post, or a pine is solid until it hides a player. The multisample target
@@ -1788,6 +1800,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   Object.assign(buildingMaterial.uniforms, lamps.uniforms);
   buildingMaterial.uniforms['uGrain'] = { value: snowGrainTexture() };
   const buildingGeometry = buildingList.geometry();
+  yield;
   buildingGeometry.setAttribute('anchor', new BufferAttribute(new Float32Array(anchors), 3));
   buildingGeometry.setAttribute('see', new BufferAttribute(new Float32Array(buildingSees), 1));
   const buildings = new Mesh(buildingGeometry, buildingMaterial);
@@ -1814,6 +1827,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   }
   const garlandLights: Bulb[] = [];
   shades.push(...addProps(heroList, world, stageSide, garlandLights));
+  yield;
   const heroMaterial = bakedMaterial(NEAR_VERTEX, NEAR_FRAGMENT, false);
   heroMaterial.defines = { LAMPS: lamps.count };
   Object.assign(heroMaterial.uniforms, lamps.uniforms);
@@ -1839,6 +1853,7 @@ export function createChristmasTown(stageSide: number, tier: QualityTier): Group
   flare.name = 'star-flare';
   flare.userData['captureHidden'] = true;
 
+  yield;
   const shadeMaterial = new ShaderMaterial({
     vertexShader: SHADE_VERTEX,
     fragmentShader: SHADE_FRAGMENT,
@@ -2401,7 +2416,7 @@ function lanternGlows(posts: readonly Lantern[]): Bulb[] {
  * Sets the time and the camera of a frame of the town: the falling snow, the twinkle of the bulbs
  * and of the stars, and the glitter of the snow.
  *
- * @param town The group of {@link createChristmasTown}.
+ * @param town The group of {@link createChristmasTownSteps}.
  * @param pixels The height of the drawing buffer, in pixels.
  * @param timeSec The effect time, in seconds.
  */
@@ -2428,7 +2443,7 @@ export function setChristmasTownFrame(town: Group, pixels: number, timeSec: numb
  * Sets the number of snowflakes of a quality tier, and turns the lamp layer of the shaders off on
  * the low tier.
  *
- * @param town The group of {@link createChristmasTown}.
+ * @param town The group of {@link createChristmasTownSteps}.
  * @param tier The quality tier.
  */
 export function setChristmasTownTier(town: Group, tier: QualityTier): void {

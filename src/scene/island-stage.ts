@@ -119,7 +119,7 @@ interface DeckShadowUniforms {
 
 /**
  * The uniforms of the shadow map of the island in the surface of the deck. The build of the island
- * sets the map (`createSunnyIsland()` of `scene/island.ts`), and each frame sets the time. Thus
+ * sets the map (`createSunnyIslandSteps()` of `scene/island.ts`), and each frame sets the time. Thus
  * the shadows of the fronds of the palms fall on the deck as on the sand.
  */
 export const DECK_SHADOW: DeckShadowUniforms = {

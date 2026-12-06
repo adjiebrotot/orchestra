@@ -715,11 +715,11 @@ export class StageScene {
     let stageStyle = WALNUT_STAGE;
     if (venue === 'christmas-town') {
       const town = yield* this.#townSteps();
-      hall = town.createChristmasTown(layout.stageSide, this.#tier);
+      hall = yield* town.createChristmasTownSteps(layout.stageSide, this.#tier);
       stageStyle = town.TOWN_STAGE;
     } else if (venue === 'sunny-island') {
       const island = yield* this.#islandSteps();
-      hall = island.createSunnyIsland(layout.stageSide);
+      hall = yield* island.createSunnyIslandSteps(layout.stageSide);
       stageStyle = island.ISLAND_STAGE;
     } else {
       hall = yield* createHallSteps(layout.stageSide);

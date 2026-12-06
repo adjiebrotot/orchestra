@@ -12,6 +12,7 @@ import type { BufferGeometry, DataTexture } from 'three';
 
 import { STAGE_CORNER_CUT } from '../models/stage.ts';
 import type { Vec3 } from '../models/tuples.ts';
+import type { Steps } from '../score/steps.ts';
 import { mulberry32 } from '../pose/random.ts';
 import {
   addBoardwalk,
@@ -141,7 +142,7 @@ const DETAIL_STARTS = new WeakMap<BufferGeometry, number>();
  * of the palms (`addPalmDetail()` of `scene/island-plants.ts`). Thus their frame time stays near
  * their cost with no detail. The shadow map holds the detail on each tier.
  *
- * @param island The group of {@link createSunnyIsland}.
+ * @param island The group of {@link createSunnyIslandSteps}.
  * @param tier The quality tier.
  */
 export function setSunnyIslandTier(island: Group, tier: QualityTier): void {
@@ -346,12 +347,13 @@ function planPier(plan: IslandPlan): PierPlan {
 }
 
 /**
- * Creates the sunny island around the stage (design 4.5, venues).
+ * Creates the sunny island around the stage (design 4.5, venues), in steps (design 7.2), so
+ * that a venue switch does not stop the frames for the whole build.
  *
  * @param stageSide The stage side `S`, in meters.
- * @returns The group of the island.
+ * @returns The steps, which give the group of the island.
  */
-export function createSunnyIsland(stageSide: number): Group {
+export function* createSunnyIslandSteps(stageSide: number): Steps<Group> {
   const plan = planIsland(stageSide);
   const { unit, water } = plan;
   const palms = placePalms(plan);
@@ -393,6 +395,7 @@ export function createSunnyIsland(stageSide: number): Group {
   farIslands.frustumCulled = false;
   farIslands.userData['captureHidden'] = true;
 
+  yield;
   const near = new IslandFaces();
   for (const palm of palms) {
     near.anchor = palmAnchor(palm);
@@ -400,6 +403,7 @@ export function createSunnyIsland(stageSide: number): Group {
   }
   near.anchor = NO_CUT;
   near.bake = bake;
+  yield;
   addPier(near, pier, water, floorAt);
   near.bake = null;
   for (const [k, hut] of pier.huts.entries()) {
@@ -407,11 +411,15 @@ export function createSunnyIsland(stageSide: number): Group {
     addHut(near, hut, water, 50 + k);
   }
   near.anchor = [lighthouseFoot[0], lighthouseFoot[2], 2.6];
+  yield;
   addLighthouse(near, lighthouseFoot);
   near.anchor = NO_CUT;
   near.bake = bake;
+  yield;
   addPlantings(near, plan, palms);
+  yield;
   addFramePlants(near, plan);
+  yield;
   addBeachProps(near, plan, palms);
   addDeckFoot(near, plan);
   addDeckLanterns(near, plan);
@@ -429,6 +437,7 @@ export function createSunnyIsland(stageSide: number): Group {
     addPalmDetail(near, palm);
   }
   near.anchor = NO_CUT;
+  yield;
   const boats = new IslandFaces();
   const pivots: number[] = [];
   const sail = (x: number, z: number, turn: number, size: number, phase: number): void => {
@@ -461,6 +470,7 @@ export function createSunnyIsland(stageSide: number): Group {
 
   // The shadow map takes the shadows of the near parts, of the boats, and of the stage. The ground, the sea, and
   // the planks read it.
+  yield;
   const frame = shadowFrame(plan, pier);
   const shadows: ShadowUniforms = {
     uShadow: { value: bakeShadowMap(frame, [near, boats, stageFaces(plan)]) },
@@ -476,6 +486,7 @@ export function createSunnyIsland(stageSide: number): Group {
     uPoint: { value: new Vector4(plan.point[0], plan.point[1], plan.point[2], unit / 9) },
     uSpit: { value: new Vector3(plan.spit[0], plan.spit[1], plan.spit[2]) },
   };
+  yield;
   const groundMaterial = islandMaterial(GROUND_VERTEX, GROUND_FRAGMENT, false, false);
   Object.assign(groundMaterial.uniforms, shadows, shore);
   const ground = part(groundGeometry(plan), groundMaterial, 'ground', -17);
@@ -897,7 +908,7 @@ function addDeckLanterns(list: IslandFaces, plan: IslandPlan): void {
  * clouds, the boats, the gulls, and the shadows of the leaves on the deck of the stage. The
  * opacity of the see-through objects follows the camera in {@link SeeThrough}.
  *
- * @param island The group of {@link createSunnyIsland}.
+ * @param island The group of {@link createSunnyIslandSteps}.
  * @param timeSec The effect time, in seconds.
  */
 export function setSunnyIslandFrame(island: Group, timeSec: number): void {
