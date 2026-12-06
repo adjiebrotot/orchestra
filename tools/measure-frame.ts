@@ -1,6 +1,6 @@
 import { execFileSync, spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { cpus, loadavg, tmpdir } from 'node:os';
 import type { CpuInfo } from 'node:os';
 import { join } from 'node:path';
@@ -1146,6 +1146,7 @@ async function measureUncapped(base: string, options: FrameOptions): Promise<Unc
   const browser = await launchChrome(options, true);
   const folder = await mkdtemp(join(tmpdir(), 'pawchestra-frame-'));
   RUNNING.folders.add(folder);
+  let tempsBefore: ReadonlySet<string> | null = null;
   try {
     const page = await playDemo(browser, base, options);
     const canvas = await drawingBufferSize(page);
@@ -1181,6 +1182,7 @@ async function measureUncapped(base: string, options: FrameOptions): Promise<Unc
     let started: Promise<number> = Promise.resolve(NaN);
     let ended: Promise<TraceEnd> = Promise.resolve({ song: NaN, marks: [] });
     let stopped = false;
+    tempsBefore = await xctraceTemps();
     await xctrace([...record, ...time], METAL_LIMIT_SEC * 1000, (text) => {
       if (text.includes('Starting recording')) {
         started = startMarks(page);
@@ -1222,6 +1224,38 @@ async function measureUncapped(base: string, options: FrameOptions): Promise<Unc
     await browser.close();
     await rm(folder, { recursive: true, force: true });
     RUNNING.folders.delete(folder);
+    if (tempsBefore) {
+      await removeNewTemps(tempsBefore);
+    }
+  }
+}
+
+/** The name of a temporary file of a record of xctrace, in the temporary folder of the user. */
+const XCTRACE_TEMP = /^instruments\w*\.ktrace$/;
+
+/**
+ * Gives the temporary files of xctrace records in the temporary folder of the user.
+ *
+ * @returns The file names.
+ */
+async function xctraceTemps(): Promise<ReadonlySet<string>> {
+  const names = await readdir(tmpdir()).catch((): string[] => []);
+  return new Set(names.filter((name) => XCTRACE_TEMP.test(name)));
+}
+
+/**
+ * Removes the temporary files of xctrace that a record made. xctrace keeps one file of 1.3 to
+ * 1.8 GB in the temporary folder of the user after each record of all processes, and 139 such
+ * files filled the disk of the development Mac on 2026-12-05. The measure lock lets one record
+ * run at a time, so each new file belongs to this record.
+ *
+ * @param before The files of {@link xctraceTemps} before the record.
+ */
+async function removeNewTemps(before: ReadonlySet<string>): Promise<void> {
+  for (const name of await xctraceTemps()) {
+    if (!before.has(name)) {
+      await rm(join(tmpdir(), name), { force: true });
+    }
   }
 }
 

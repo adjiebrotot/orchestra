@@ -174,7 +174,9 @@ The development Mac is an Apple M1 Max with Chrome.
   GPU lowers its clock and a timer query measures the clock more than the work. Guards check a
   quiet CPU, no long row of a lower GPU state, the thermal state "Nominal", and no other GPU work.
   The tool pins the setting "Quality" at "High" (2.6), because with no frame cap the automatic
-  tier can drop to the medium tier. The row of the state "Maximum" is no guard: it can end early
+  tier can drop to the medium tier. After each record, the tool removes the temporary file of
+  xctrace (`instruments*.ktrace`, 1.3 to 1.8 GB), because xctrace keeps it and such files filled
+  the disk. The row of the state "Maximum" is no guard: it can end early
   with no change of the frame time.
 - A change does not need a `pnpm frame` run. The check runs when the user or the manager asks,
   or for a change whose goal is speed, with the table in the report or the commit message. The
