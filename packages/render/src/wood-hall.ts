@@ -71,7 +71,7 @@ export const WOOD_HALL_LIGHT = {
   /** The distance at which the glow halves, in hall units. */
   reach: 1.25,
   /** How far the glow goes around a face that turns away, from 0 to 1. */
-  wrap: 0.45,
+  wrap: 0.3,
   /** The light from the lit stage and the floor on a face that turns down. */
   below: 0.55,
   /** The height at which that light falls to 1/e, in hall units. */
@@ -97,7 +97,7 @@ export const WOOD_HALL_LIGHT = {
   /**
    * The part of the light that a shell keeps at the floor, and the height of this shade in meters.
    */
-  contact: [0.5, 0.7],
+  contact: [0.4, 1.8],
 } as const;
 
 /** The seed of the tones of the shells. */
@@ -159,11 +159,13 @@ function addTerrace(
   palette: Palette,
 ): void {
   const ground = -STAGE_THICKNESS - 0.05;
+
   for (const row of rows) {
     const middle = row.inner[Math.floor(row.inner.length / 2)] ?? [0, 0];
     const lit = lightShare([middle[0], row.y + 1, middle[1]], bake.lights, bake.occluders, front);
     const share = WOOD_HALL_LIGHT.houseShare + (1 - WOOD_HALL_LIGHT.houseShare) * lit;
     const look: FaceLook = { color: palette.deck, kind: WOOD_KIND.deck, share };
+
     const at = ([x, z]: FloorPoint, y: number): Vec3 => [x, y, z];
     for (let k = 0; k + 1 < row.inner.length; k++) {
       const a = row.inner[k] ?? middle;
