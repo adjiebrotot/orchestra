@@ -465,7 +465,7 @@ const LEAN_SHARE = 0.8;
 /**
  * The part of a pulse in which the lean of a keyboard player comes in from 0 at a turn, or goes
  * out to 0 at a turn ({@link leanedSway}). Reason: with a change over the whole side, the trunk
- * lagged a leap of the paws, and the upper arm went up to 0.8 cm deeper into the shoulder.
+ * lagged a leap of the paws, and the upper arm went deeper into the shoulder.
  */
 const LEAN_RAMP = 0.3;
 
