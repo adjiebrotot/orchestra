@@ -1271,7 +1271,7 @@ interface SourceMesh {
     readonly color: Vec3;
     /**
      * The color is the color when the file has no shift (`COLOR_1`, `colors.shift` of
-     * `tools/rig/blender/rig_mesh.py`).
+     * `tools/rig/blender/body_lib.py`).
      */
     readonly base?: Vec3;
     readonly finish: Finish;

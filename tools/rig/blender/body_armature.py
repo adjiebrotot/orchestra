@@ -5,7 +5,7 @@
 
 The mesh of a hand rig is the source of truth. `add_surface()` runs on that mesh, also in a live
 Blender: it gives each face the color of the base color texture of the source (a GLB file or an
-image file) through the UVs of the mesh (`face_samples()` and `palette()` of `rig_mesh.py`), adds a
+image file) through the UVs of the mesh (`face_samples()` and `palette()` of `body_lib.py`), adds a
 gloss fan on each eye unless `eye_fans` is false, and makes the nose gloss (`features()`,
 `add_eye_shells()`). After this one run, the colors live in the face attributes `color` and
 `color_base`, and a person edits them in Blender.
@@ -34,8 +34,8 @@ INFLUENCES = 4
 #: The repository root.
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 
-#: The rig script whose pure functions this module and `export_rig.py` share.
-RIG_MESH = os.path.join(ROOT, 'tools', 'rig', 'blender', 'rig_mesh.py')
+#: The library of the pure functions that the rig scripts share.
+BODY_LIB = os.path.join(ROOT, 'tools', 'rig', 'blender', 'body_lib.py')
 
 #: The map of a point from the axes of Blender to the axes of the body.
 TO_BODY = np.array([[1.0, 0, 0], [0, 0, 1], [0, -1, 0]])
@@ -56,14 +56,14 @@ DRIVERS = ('root',) + tuple(
 )
 
 
-def rig_mesh_lib(bones=None):
-    """Loads the functions of `rig_mesh.py` into a new namespace, so that each caller can set its
+def body_lib(bones=None):
+    """Loads the functions of `body_lib.py` into a new namespace, so that each caller can set its
     own `BONES`. `bones` sets the bone list of the functions that read `BONES`, in the order of
     `BODY_BONES`."""
-    with open(RIG_MESH) as f:
+    with open(BODY_LIB) as f:
         source = f.read()
-    names = {'__name__': 'rig_mesh_lib', '__file__': RIG_MESH}
-    exec(compile(source, RIG_MESH, 'exec'), names)  # noqa: S102
+    names = {'__name__': 'body_lib', '__file__': BODY_LIB}
+    exec(compile(source, BODY_LIB, 'exec'), names)  # noqa: S102
     if bones is not None:
         names['BONES'] = tuple(bones)
     return names
@@ -184,7 +184,7 @@ def body_turns(worlds, sheet):
 
 def driven_segments(rig, rm, worlds, sheet):
     """Gives the world turn of each arm segment and helper of a pose by the rule of the app
-    (`driven_turns()` of `rig_mesh.py`), in the axes of the body, or none with no segments."""
+    (`driven_turns()` of `body_lib.py`), in the axes of the body, or none with no segments."""
     if 'upper_arm_seg0_L' not in rig.data.bones:
         return {}
     return rm['driven_turns'](*body_turns(worlds, sheet))
@@ -211,7 +211,7 @@ def set_world_turns(rig, turns, sheet, key_frame=None):
 def drive_segments(rig, key_frame=None):
     """Turns the arm segments and the helpers of the current pose by the rule of the app, and keys
     them at `key_frame` when it is given. Run it after each change of the arms of the bind."""
-    rm = rig_mesh_lib()
+    rm = body_lib()
     sheet = sheet_worlds(rig)
     set_world_turns(rig, driven_segments(rig, rm, pose_worlds(rig), sheet), sheet, key_frame)
 
@@ -458,7 +458,7 @@ def glb_texture(path):
 
 def polygon_colors(me, texture, rules, rm):
     """Gives the sRGB color and the dark flag of each polygon from the texture samples of all
-    triangles of the polygon (`face_samples()` of `rig_mesh.py`). A polygon is dark when the share
+    triangles of the polygon (`face_samples()` of `body_lib.py`). A polygon is dark when the share
     `eyeShare` of its samples is below the luminance `dark`. Its color is the mean of its dark
     samples, or of its light samples. With `split`, a light polygon whose samples differ in
     lightness by more than `split` takes the mean of the larger half."""
@@ -507,7 +507,7 @@ def add_surface(body, species, texture=None, eye_fans=True, config=None):
     none. The faces of the old eyes take the fur color in both cases. A `config` dict replaces the
     config of the species. Gives the counts of the faces."""
     config = config or load_config(species)
-    rm = rig_mesh_lib()
+    rm = body_lib()
     me = body.data
     if 'color' in me.attributes:
         raise SystemExit('The mesh has the face attribute color: add_surface() ran already.')

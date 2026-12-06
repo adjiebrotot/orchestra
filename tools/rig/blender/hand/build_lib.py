@@ -2463,7 +2463,7 @@ def tail_key(body, rig, tail_line):
     out = Pb.copy()
     out[ids] = Pb[ids] + share[:, None] * (new - Pb[ids])
     if rule.get('smooth'):
-        rm = sa.rig_mesh_lib()
+        rm = sa.body_lib()
         body.data.calc_loop_triangles()
         tris = np.array([t.vertices[:] for t in body.data.loop_triangles])
         out = rm['taubin'](out, tris, ids, share, rule['smooth'])

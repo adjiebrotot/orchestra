@@ -9,7 +9,7 @@
  * of the rest, the play, and the lift (`pawRoll` of `measureArm()` of
  * `tools/rig/src/arm-check.ts`). A change d of the supination moves each signed twist of the left
  * arm by +d and of the right arm by -d, because the left paw supinates by a negative turn about its
- * forearm (`paw_supination()` of `tools/rig/blender/rig_mesh.py`). So the twists of one rig give
+ * forearm (`paw_supination()` of `tools/rig/blender/body_lib.py`). So the twists of one rig give
  * the value of each side ({@link supinationChange}), with no new rig. The value is the supination
  * of now plus the change. The supination of now comes from `--from` for a GLB file rigged with
  * another value, else from the export summary of a hand rig (`bindSupination` of `<file>.json`

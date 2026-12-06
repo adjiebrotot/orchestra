@@ -19,7 +19,7 @@
   "halfWidth": 0.2,
   "front": -0.15,
   "back": -0.27,
-  "note": "The app builds no chair under the timpanist, but the export needs a seat for the seat height. The seat is level, and its top is the lowest point of the bind body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/rig_mesh.py): the back of the haunch, behind the heels, so that the soles stay on the floor."
+  "note": "The app builds no chair under the timpanist, but the export needs a seat for the seat height. The seat is level, and its top is the lowest point of the bind body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/body_lib.py): the back of the haunch, behind the heels, so that the soles stay on the floor."
  },
  "eyeBox": [
   [

@@ -223,7 +223,7 @@
         "head": 0
       }
     },
-    "trunkNote": "The trunk of the seated bind sits upright (trunk_turn() of tools/rig/blender/rig_mesh.py): the pelvis turns back until the hip angle opens by open degrees, as seated string players sit tall. The shares fall from the spine1 to the head in equal steps, so that the head stays level. The value 0 keeps the trunk of the source.",
+    "trunkNote": "The trunk of the seated bind sits upright (trunk_turn() of tools/rig/blender/body_lib.py): the pelvis turns back until the hip angle opens by open degrees, as seated string players sit tall. The shares fall from the spine1 to the head in equal steps, so that the head stays level. The value 0 keeps the trunk of the source.",
     "bindArms": {
       "upper_arm": [
         0.813873,
@@ -236,14 +236,14 @@
         0.571719
       ]
     },
-    "bindArmsNote": "With straightArms, bindArms.upper_arm sets the bind upper arm, and bindArms.forearm sets only the elbow axis: the cross product of the bind upper arm and this forearm direction (Body.hinges, bind_hinges() of tools/rig/blender/rig_mesh.py). The two directions are the directions of the old bent bind of the fox of main, so that the elbow axes and the zero of the roll of the upper arm stay. The paw has no bind direction, because it keeps the turn of the upper arm.",
+    "bindArmsNote": "With straightArms, bindArms.upper_arm sets the bind upper arm, and bindArms.forearm sets only the elbow axis: the cross product of the bind upper arm and this forearm direction (Body.hinges, bind_hinges() of tools/rig/blender/body_lib.py). The two directions are the directions of the old bent bind of the fox of main, so that the elbow axes and the zero of the roll of the upper arm stay. The paw has no bind direction, because it keeps the turn of the upper arm.",
     "straightArms": true,
     "straightArmsNote": "The bind keeps the arms of the source straight: the forearm and the paw keep the turn of the upper arm, so that the rest shape holds the bend of no role, and each hold bends the elbow and the wrist from the same shape (the role-neutral bind of design 4.4).",
     "bindSupination": {
       "L": 0,
       "R": 0
     },
-    "bindSupinationNote": "The bind paws take no supination (paw_supination() of tools/rig/blender/rig_mesh.py), so the bind forearms have no twist. On the Tripo rabbit, a bind supination twisted the bind forearm, and the crease angle then showed the diagonals of its quads (assets/models/rabbit/README.md, \"Arm twist\").",
+    "bindSupinationNote": "The bind paws take no supination (paw_supination() of tools/rig/blender/body_lib.py), so the bind forearms have no twist. On the Tripo rabbit, a bind supination twisted the bind forearm, and the crease angle then showed the diagonals of its quads (assets/models/rabbit/README.md, \"Arm twist\").",
     "note": "legTurns gives the world turn of each left leg bone from the seated bind to the source: the thigh slopes 15 degrees down and 8 degrees out, and the shin leans 6 degrees forward of vertical, so that most of the thigh lies on the seat, and the foot turns 15 degrees with the heel up, the toes flat on the floor, so that the seat is higher (uv run --no-project --with numpy python -I tools/rig/leg_turns.py <config> 15 8 6 15).",
     "legTurns": {
       "thigh": [
@@ -343,7 +343,7 @@
     "halfWidth": 0.13,
     "front": 0.08,
     "back": -0.1,
-    "note": "The seat is level, and its top is the lowest point of the seated body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/rig_mesh.py). The front edge lies seatGap units behind the knee joint of the bind (the property seat of the armature), so that the calf does not reach over the seat."
+    "note": "The seat is level, and its top is the lowest point of the seated body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/body_lib.py). The front edge lies seatGap units behind the knee joint of the bind (the property seat of the armature), so that the calf does not reach over the seat."
   },
   "armSegments": {
     "helper": 0.03,

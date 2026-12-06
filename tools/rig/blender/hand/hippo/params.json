@@ -28,7 +28,7 @@
   "halfWidth": 0.24,
   "front": -0.14,
   "back": -0.26,
-  "note": "The hippo stands in the app (the contrabass stands, soloist of ANIMALS), so no player sits on this seat. The bind keeps the legs of the source, so the seat lies under the back of the haunch, behind the heels (the export refuses a shin or a foot over the seat). The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/rig_mesh.py)."
+  "note": "The hippo stands in the app (the contrabass stands, soloist of ANIMALS), so no player sits on this seat. The bind keeps the legs of the source, so the seat lies under the back of the haunch, behind the heels (the export refuses a shin or a foot over the seat). The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/body_lib.py)."
  },
  "eyeBox": [
   [

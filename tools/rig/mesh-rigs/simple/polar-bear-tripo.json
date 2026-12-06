@@ -242,7 +242,7 @@
       "L": 0.0,
       "R": 52.0
     },
-    "note": "legTurns gives the world turn of each left leg bone from the seated bind to the source: the thigh slopes 22 degrees down and 12 degrees out, and the shin leans 5 degrees forward of vertical, so that most of the thigh lies on the seat (uv run --no-project --with numpy python -I tools/rig/leg_turns.py <config> 22 12 5). The bind arms are those of the main polar bear. The bind paw of each arm turns about its bind forearm toward supination by bindSupination degrees (paw_supination() of tools/rig/blender/rig_mesh.py).",
+    "note": "legTurns gives the world turn of each left leg bone from the seated bind to the source: the thigh slopes 22 degrees down and 12 degrees out, and the shin leans 5 degrees forward of vertical, so that most of the thigh lies on the seat (uv run --no-project --with numpy python -I tools/rig/leg_turns.py <config> 22 12 5). The bind arms are those of the main polar bear. The bind paw of each arm turns about its bind forearm toward supination by bindSupination degrees (paw_supination() of tools/rig/blender/body_lib.py).",
     "legTurns": {
       "thigh": [
         0.578488,

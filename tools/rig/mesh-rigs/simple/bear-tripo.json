@@ -236,7 +236,7 @@
         "head": 0
       }
     },
-    "trunkNote": "The trunk of the bind keeps the pose of the source (open 0: no recline, trunk_turn() of tools/rig/blender/rig_mesh.py).",
+    "trunkNote": "The trunk of the bind keeps the pose of the source (open 0: no recline, trunk_turn() of tools/rig/blender/body_lib.py).",
     "bindArms": {
       "upper_arm": [
         0.813873,
@@ -249,14 +249,14 @@
         0.571719
       ]
     },
-    "bindArmsNote": "With straightArms, bindArms.upper_arm sets the bind upper arm, and bindArms.forearm sets only the elbow axis: the cross product of the bind upper arm and this forearm direction (Body.hinges, bind_hinges() of tools/rig/blender/rig_mesh.py). The two directions are those of the bear of main (tools/rig/mesh-rigs/bear.json at cbc8db5e4), so that the elbow axes and the zero of the roll of the upper arm stay.",
+    "bindArmsNote": "With straightArms, bindArms.upper_arm sets the bind upper arm, and bindArms.forearm sets only the elbow axis: the cross product of the bind upper arm and this forearm direction (Body.hinges, bind_hinges() of tools/rig/blender/body_lib.py). The two directions are those of the bear of main (tools/rig/mesh-rigs/bear.json at cbc8db5e4), so that the elbow axes and the zero of the roll of the upper arm stay.",
     "straightArms": true,
     "straightArmsNote": "The bind keeps the arms of the source straight: the forearm and the paw keep the turn of the upper arm, so that the rest shape holds the bend of no role, and each hold bends the elbow and the wrist from the same shape (the role-neutral bind of design 4.4).",
     "bindSupination": {
       "L": 0,
       "R": 0
     },
-    "bindSupinationNote": "The bind paws take no supination (paw_supination() of tools/rig/blender/rig_mesh.py), so the bind forearms have no twist. On the Tripo rabbit, a bind supination twisted the bind forearm, and the crease angle then showed the diagonals of its quads (assets/models/rabbit/README.md, \"Arm twist\").",
+    "bindSupinationNote": "The bind paws take no supination (paw_supination() of tools/rig/blender/body_lib.py), so the bind forearms have no twist. On the Tripo rabbit, a bind supination twisted the bind forearm, and the crease angle then showed the diagonals of its quads (assets/models/rabbit/README.md, \"Arm twist\").",
     "note": "legTurns gives the world turn of each left leg bone from the seated bind to the source: no turn. The bear stands on the podium on its legs in the pose of the source, with the feet flat on the floor.",
     "legTurns": {
       "thigh": [
@@ -356,7 +356,7 @@
     "halfWidth": 0.02,
     "front": 0.03,
     "back": -0.06,
-    "note": "The bear has no chair: it stands on the podium in the pose of the source. The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/rig_mesh.py): the crotch between the legs. The half width stays inside the inner sides of the legs (|x| from 0.028 at y 0.17), so that no shin or foot lies over the seat."
+    "note": "The bear has no chair: it stands on the podium in the pose of the source. The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/body_lib.py): the crotch between the legs. The half width stays inside the inner sides of the legs (|x| from 0.028 at y 0.17), so that no shin or foot lies over the seat."
   },
   "armSegments": {
     "helper": 0.03,

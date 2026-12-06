@@ -158,7 +158,7 @@ def main():
     log('surface', counts)
     eyes = ball_eyes(body, verts=(30, 80))
     color_map(body, eyes)
-    rm = sa.rig_mesh_lib()
+    rm = sa.body_lib()
     rm['BONES'] = sa.config_bones(rm, CONFIG)
     rig = build_rig(rm)
 

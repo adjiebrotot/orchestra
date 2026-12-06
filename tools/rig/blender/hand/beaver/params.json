@@ -25,7 +25,7 @@
   "halfWidth": 0.24,
   "front": 0.0,
   "back": -0.1,
-  "note": "The beaver has no chair (noChair of the species): it stands in the pose of the source. The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/rig_mesh.py): the underside of the belly between the legs. The front edge lies behind the shins and the back edge in front of the root of the tail. The half width holds the haunch (x 0.25)."
+  "note": "The beaver has no chair (noChair of the species): it stands in the pose of the source. The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/body_lib.py): the underside of the belly between the legs. The front edge lies behind the shins and the back edge in front of the root of the tail. The half width holds the haunch (x 0.25)."
  },
  "eyeBox": [
   [

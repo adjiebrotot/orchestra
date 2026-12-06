@@ -153,7 +153,7 @@ Then, on the rest mesh after the weights:
 - **Nose.** The gloss faces of the nose go to the slot `fur` (`noseFur` of the params), so the
   nose takes the color map and the smooth normals of the fur. As flat gloss faces in one dark
   color, its facets showed a light square in the key light. The export then writes no gloss
-  primitive (`write_glb()` of `tools/rig/blender/rig_mesh.py`).
+  primitive (`write_glb()` of `tools/rig/blender/body_lib.py`).
 - **Lids.** A lid on each eye: 14 × 13 points from psi -55 to 60 degrees and lam from -60 to 62
   degrees at 1.2 ball radii, and a lower strip pushed out past the farthest ball point. 156 quads
   on each side, held turned up 126 degrees into the head. The property `lids` holds the angle

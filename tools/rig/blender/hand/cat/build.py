@@ -153,7 +153,7 @@ def main():
     eyes = ball_eyes(body, verts=(80, 100))
     round_balls(body, eyes)
     color_map(body, eyes)
-    rm = sa.rig_mesh_lib()
+    rm = sa.body_lib()
     rm['BONES'] = sa.config_bones(rm, CONFIG)
     rig = build_rig(rm)
     gloss = {v for p in body.data.polygons if p.material_index == 1 for v in p.vertices}

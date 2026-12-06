@@ -37,12 +37,12 @@
    -0.357
   ]
  },
- "tailBindNote": "The direction of each tail bone in the seated bind (bind_turns() of tools/rig/blender/rig_mesh.py), as in the source: the root goes back and a little down over the back edge of the seat, and the tip turns up behind the seat.",
+ "tailBindNote": "The direction of each tail bone in the seated bind (bind_turns() of tools/rig/blender/body_lib.py), as in the source: the root goes back and a little down over the back edge of the seat, and the tip turns up behind the seat.",
  "chair": {
   "halfWidth": 0.17,
   "front": 0.12,
   "back": -0.1,
-  "note": "The seat is level, and its top is the lowest point of the seated body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/rig_mesh.py). The front edge lies seatGap units behind the knee joint of the bind (the property seat of the armature). The half width holds the haunch (x -0.153 to 0.153)."
+  "note": "The seat is level, and its top is the lowest point of the seated body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/body_lib.py). The front edge lies seatGap units behind the knee joint of the bind (the property seat of the armature). The half width holds the haunch (x -0.153 to 0.153)."
  },
  "eyeBox": [
   [

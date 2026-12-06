@@ -249,7 +249,7 @@
         "head": 0
       }
     },
-    "trunkNote": "The trunk of the bind keeps the pose of the source (open 0: no recline, trunk_turn() of tools/rig/blender/rig_mesh.py).",
+    "trunkNote": "The trunk of the bind keeps the pose of the source (open 0: no recline, trunk_turn() of tools/rig/blender/body_lib.py).",
     "bindArms": {
       "upper_arm": [
         0.813873,
@@ -262,14 +262,14 @@
         0.571719
       ]
     },
-    "bindArmsNote": "With straightArms, bindArms.upper_arm sets the bind upper arm, and bindArms.forearm sets only the elbow axis: the cross product of the bind upper arm and this forearm direction (Body.hinges, bind_hinges() of tools/rig/blender/rig_mesh.py). The two directions are the directions of the old bent bind of the bent bind of the violin hold, so that the elbow axes and the zero of the roll of the upper arm stay. The paw has no bind direction, because it keeps the turn of the upper arm.",
+    "bindArmsNote": "With straightArms, bindArms.upper_arm sets the bind upper arm, and bindArms.forearm sets only the elbow axis: the cross product of the bind upper arm and this forearm direction (Body.hinges, bind_hinges() of tools/rig/blender/body_lib.py). The two directions are the directions of the old bent bind of the bent bind of the violin hold, so that the elbow axes and the zero of the roll of the upper arm stay. The paw has no bind direction, because it keeps the turn of the upper arm.",
     "straightArms": true,
     "straightArmsNote": "The bind keeps the arms of the source straight: the forearm and the paw keep the turn of the upper arm, so that the rest shape holds the bend of no role, and each hold bends the elbow and the wrist from the same shape (the role-neutral bind of design 4.4).",
     "bindSupination": {
       "L": 0,
       "R": 0
     },
-    "bindSupinationNote": "The bind paws take no supination (paw_supination() of tools/rig/blender/rig_mesh.py), so the bind forearms have no twist. On the Tripo rabbit, a bind supination twisted the bind forearm, and the crease angle then showed the diagonals of its quads (assets/models/rabbit/README.md, \"Arm twist\").",
+    "bindSupinationNote": "The bind paws take no supination (paw_supination() of tools/rig/blender/body_lib.py), so the bind forearms have no twist. On the Tripo rabbit, a bind supination twisted the bind forearm, and the crease angle then showed the diagonals of its quads (assets/models/rabbit/README.md, \"Arm twist\").",
     "note": "legTurns gives the world turn of each left leg bone from the seated bind to the source: no turn. The beaver has no chair and stands on its short legs in the pose of the source, with the feet flat on the floor.",
     "tailBind": {
       "tail": [
@@ -283,7 +283,7 @@
         -0.15
       ]
     },
-    "tailBindNote": "The direction of each tail bone in the seated bind (bind_turns() of tools/rig/blender/rig_mesh.py): the directions of the source, so that the flat tail lies on the floor behind the body as in the source.",
+    "tailBindNote": "The direction of each tail bone in the seated bind (bind_turns() of tools/rig/blender/body_lib.py): the directions of the source, so that the flat tail lies on the floor behind the body as in the source.",
     "legTurns": {
       "thigh": [
         0.0,
@@ -382,7 +382,7 @@
     "halfWidth": 0.24,
     "front": 0.0,
     "back": -0.1,
-    "note": "The beaver has no chair (noChair of the species): it stands in the pose of the source. The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/rig_mesh.py): the underside of the belly between the legs. The front edge lies behind the shins and the back edge in front of the root of the tail. The half width holds the haunch (x 0.25)."
+    "note": "The beaver has no chair (noChair of the species): it stands in the pose of the source. The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/body_lib.py): the underside of the belly between the legs. The front edge lies behind the shins and the back edge in front of the root of the tail. The half width holds the haunch (x 0.25)."
   },
   "armSegments": {
     "helper": 0.03,

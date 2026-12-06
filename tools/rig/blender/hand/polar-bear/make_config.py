@@ -99,7 +99,7 @@ def main():
         P['legTurns'],
         ' The bind arms are those of the main polar bear. The bind paw of each arm turns about its '
         'bind forearm toward supination by bindSupination degrees (paw_supination() of '
-        'tools/rig/blender/rig_mesh.py).',
+        'tools/rig/blender/body_lib.py).',
     )
     mcl.write_config(cfg, path)
     print('wrote', path)

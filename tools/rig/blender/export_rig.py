@@ -9,7 +9,7 @@ reads the GLB file. The script checks the layout of design 4.4 and stops at the 
 name. Then it bakes the bind: the rest of the file is the basis with the keys `bind*`, moved by the
 linear blend of the bones in the Action `bind`, and the move of each key `arm_raise_*` is its move
 in the bind. The bake must match the mesh that Blender evaluates within `LIMIT`. The measures use
-the functions of `rig_mesh.py`: the shapes of the source (`correctives()`, `split_shapes()`), the
+the functions of `body_lib.py`: the shapes of the source (`correctives()`, `split_shapes()`), the
 seat top (`seat_masks()`), and the rule of the arm segments (`driven_turns()`). The eye objects
 `eye_L` and `eye_R` (`body_eyes.py`) give the middle, the direction, and the size of each bead eye
 in the bind (`eyes_of()`). A file with no eye objects shows the eyes of its mesh: the faces with the
@@ -519,14 +519,14 @@ def texture_of(body, me, kinds):
 
 
 def srgb(linear):
-    """Gives the sRGB values of linear colors, the inverse of `linear()` of `rig_mesh.py`."""
+    """Gives the sRGB values of linear colors, the inverse of `linear()` of `body_lib.py`."""
     c = np.clip(linear, 0.0, 1.0)
     return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(c, 1 / 2.4) - 0.055)
 
 
 def bind_supination(rm, turns, heads):
     """Gives the bind supination of each paw in degrees, by the definition of `paw_supination()` of
-    `rig_mesh.py`: the twist of the bind paw from the bind forearm about the forearm, from the
+    `body_lib.py`: the twist of the bind paw from the bind forearm about the forearm, from the
     elbow to the wrist, toward supination. `turns` and `heads` are the world turns from the pose of
     the sheet to the bind and the heads of the sheet, in the axes of the body."""
     out = {}
@@ -567,7 +567,7 @@ def main():
     need(os.path.isfile(blend), f'The file {blend} does not exist.')
     bpy.ops.wm.open_mainfile(filepath=os.path.abspath(blend))
     rig, body, eyes = objects()
-    rm = sa.rig_mesh_lib()
+    rm = sa.body_lib()
     order = sa.body_order(rm)
     bones = [b for b in order if b in rig.data.bones]
     rm['BONES'] = tuple(bones)

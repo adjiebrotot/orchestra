@@ -262,7 +262,7 @@
         "head": 0
       }
     },
-    "trunkNote": "The trunk of the bind stands as in the source (trunk_turn() of tools/rig/blender/rig_mesh.py, open 0): the elephant stands at its timpani in the bind stance, with the shoulders over the hips.",
+    "trunkNote": "The trunk of the bind stands as in the source (trunk_turn() of tools/rig/blender/body_lib.py, open 0): the elephant stands at its timpani in the bind stance, with the shoulders over the hips.",
     "bindArms": {
       "upper_arm": [
         0.813873,
@@ -275,14 +275,14 @@
         0.571719
       ]
     },
-    "bindArmsNote": "With straightArms, bindArms.upper_arm sets the bind upper arm, and bindArms.forearm sets only the elbow axis: the cross product of the bind upper arm and this forearm direction (Body.hinges, bind_hinges() of tools/rig/blender/rig_mesh.py). The two directions are those of the elephant of main (tools/rig/mesh-rigs/elephant.json at cbc8db5e4), so that the elbow axes of the timpani hold stay.",
+    "bindArmsNote": "With straightArms, bindArms.upper_arm sets the bind upper arm, and bindArms.forearm sets only the elbow axis: the cross product of the bind upper arm and this forearm direction (Body.hinges, bind_hinges() of tools/rig/blender/body_lib.py). The two directions are those of the elephant of main (tools/rig/mesh-rigs/elephant.json at cbc8db5e4), so that the elbow axes of the timpani hold stay.",
     "straightArms": true,
     "straightArmsNote": "The bind keeps the arms of the source straight: the forearm and the paw keep the turn of the upper arm, so that the rest shape holds the bend of no role, and each hold bends the elbow and the wrist from the same shape (the role-neutral bind of design 4.4).",
     "bindSupination": {
       "L": 0,
       "R": 0
     },
-    "bindSupinationNote": "The bind paws take no supination (paw_supination() of tools/rig/blender/rig_mesh.py), so the bind forearms have no twist. The paw turn of the build sets the twist of the timpani hold (assets/models/elephant/README.md, \"Arm twist\")."
+    "bindSupinationNote": "The bind paws take no supination (paw_supination() of tools/rig/blender/body_lib.py), so the bind forearms have no twist. The paw turn of the build sets the twist of the timpani hold (assets/models/elephant/README.md, \"Arm twist\")."
   },
   "colors": {
     "samples": 6,
@@ -355,7 +355,7 @@
     "halfWidth": 0.13,
     "front": 0.145,
     "back": -0.06,
-    "note": "The seat is level, and its top is the lowest point of the seated body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/rig_mesh.py). The half width holds the haunch (x -0.12 to 0.12). The front edge (z 0.145) lies 0.048 units behind the knee joint of the bind, so that 64% of the thigh lies on the seat and the seat height of the app is 0.270826 m, near the 0.270 m of the fox of main. The back edge lies behind the back of the haunch (z -0.04)."
+    "note": "The seat is level, and its top is the lowest point of the seated body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/body_lib.py). The half width holds the haunch (x -0.12 to 0.12). The front edge (z 0.145) lies 0.048 units behind the knee joint of the bind, so that 64% of the thigh lies on the seat and the seat height of the app is 0.270826 m, near the 0.270 m of the fox of main. The back edge lies behind the back of the haunch (z -0.04)."
   },
   "armSegments": {
     "helper": 0.03,

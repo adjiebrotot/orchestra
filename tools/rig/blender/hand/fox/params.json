@@ -74,7 +74,7 @@
   "halfWidth": 0.14,
   "front": 0.12,
   "back": -0.04,
-  "note": "The seat is level, and its top is the lowest point of the seated body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/rig_mesh.py). The front edge lies seatGap units behind the knee joint of the bind (the property seat of the armature), so that the calf does not reach over the seat. The half width holds the haunch (x -0.127 to 0.134 at y 0.33)."
+  "note": "The seat is level, and its top is the lowest point of the seated body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/body_lib.py). The front edge lies seatGap units behind the knee joint of the bind (the property seat of the armature), so that the calf does not reach over the seat. The half width holds the haunch (x -0.127 to 0.134 at y 0.33)."
  },
  "eyeBox": [
   [

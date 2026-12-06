@@ -2,7 +2,7 @@
 joints of a config, the seated bind, the arm segments, the face colors, the eye shells, the
 corrective shapes, the seat, and the GLB writer of a body.
 
-The file has no command line. `rig_mesh_lib()` of `body_armature.py` runs it into a new
+The file has no command line. `body_lib()` of `body_armature.py` runs it into a new
 namespace for each caller, so that a caller can set `BONES`. `export_rig.py`, `simple_rig.py`,
 `body_armature.py`, and `build.py` of each hand chain (`tools/rig/blender/hand/`) use it. The math
 uses the axes of the body: y up, +z forward, and +x the left side of the animal
@@ -125,8 +125,8 @@ MATERIALS = (('fur', 0.7), ('gloss', 0.42))
 
 
 def log(text):
-    """Prints a line of the log, which starts with `rig_mesh:`."""
-    print(f'rig_mesh: {text}', flush=True)
+    """Prints a line of the log, which starts with `body_lib:`."""
+    print(f'body_lib: {text}', flush=True)
 
 
 def to_blender(v):
@@ -1083,7 +1083,7 @@ def write_glb(
     src_heads,
     extras,
     base=None,
-    generator='pawchestra tools/rig/blender/rig_mesh.py',
+    generator='pawchestra tools/rig/blender/body_lib.py',
     uvs=None,
 ):
     """Writes the rig as a GLB file in the format of a body, with the extras of the asset

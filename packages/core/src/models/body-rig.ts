@@ -455,7 +455,7 @@ function chainPose(body: Body, own: ReadonlyMap<BodyBone, Quat>): ChainPose {
 /**
  * Solves the arm corrective shapes of a standing body again (`BodyStanding.armTurns`) by inverting
  * the bone blend from the standing bind to the sheet pose, as `correctives()` of
- * `tools/rig/blender/rig_mesh.py` does for the seated bind.
+ * `tools/rig/blender/body_lib.py` does for the seated bind.
  */
 function standingArmCorrectives(
   body: Body,
@@ -759,7 +759,7 @@ function segmentIndices(part: 'upper_arm' | 'forearm', side: Side): number[] {
 
 /**
  * The twist share at the middle of segment `k`, from 0 to 1 (`segment_share()` of
- * `tools/rig/blender/rig_mesh.py`).
+ * `tools/rig/blender/body_lib.py`).
  */
 function segmentShare(k: number): number {
   return (k + 0.5) / ARM_SEGMENTS;
@@ -1165,7 +1165,7 @@ function poseDigits(
 
 /**
  * Writes the arm segments and helpers from the turns that {@link poseArm} leaves in module state
- * (design 4.4, 4.7), matching `driven_turns()` of `tools/rig/blender/rig_mesh.py`.
+ * (design 4.4, 4.7), matching `driven_turns()` of `tools/rig/blender/body_lib.py`.
  */
 function poseSegments(
   rig: BodyRig,

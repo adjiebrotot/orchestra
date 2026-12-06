@@ -215,12 +215,12 @@
     0.571719
    ]
   },
-  "bindArmsNote": "With straightArms, bindArms.upper_arm sets the bind upper arm, and bindArms.forearm sets only the elbow axis: the cross product of the bind upper arm and this forearm direction (Body.hinges, bind_hinges() of tools/rig/blender/rig_mesh.py). The two directions are those of the penguin of main (tools/rig/mesh-rigs/penguin.json at cbc8db5e4), so that the elbow axes of the singer hold stay.",
+  "bindArmsNote": "With straightArms, bindArms.upper_arm sets the bind upper arm, and bindArms.forearm sets only the elbow axis: the cross product of the bind upper arm and this forearm direction (Body.hinges, bind_hinges() of tools/rig/blender/body_lib.py). The two directions are those of the penguin of main (tools/rig/mesh-rigs/penguin.json at cbc8db5e4), so that the elbow axes of the singer hold stay.",
   "bindSupination": {
    "L": 0,
    "R": 0
   },
-  "bindSupinationNote": "The bind flippers take no supination (paw_supination() of tools/rig/blender/rig_mesh.py), so the bind forearms have no twist."
+  "bindSupinationNote": "The bind flippers take no supination (paw_supination() of tools/rig/blender/body_lib.py), so the bind forearms have no twist."
  },
  "trunkNote": "The trunk of the bind keeps the upright trunk of the source (open 0).",
  "legNote": "The penguin stands on its riser, and its short legs hide in the egg, so each leg turn is the identity: the feet keep the place of the source.",

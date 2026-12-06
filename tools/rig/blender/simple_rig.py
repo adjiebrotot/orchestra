@@ -216,7 +216,7 @@ def roll_split(w, names, co, rig):
     vertex, the total weight on the 4 segments of the upper arm (or of the forearm) stays. The
     place t along the bone goes from 0 at the joint at the start of the part to 1 at the joint at
     its end. Segment k takes the share (k + 0.5) / 4 of the roll (`segment_share()` of
-    `rig_mesh.py`), so the total goes to the two segments around t with a linear ramp, and the
+    `body_lib.py`), so the total goes to the two segments around t with a linear ramp, and the
     vertex takes the roll of its place: t of the roll from 1/8 to 7/8, the first segment below,
     and the last segment above. The helpers of the elbow and the wrist keep their weights."""
     count = 4
@@ -318,7 +318,7 @@ def loose_parts(body):
 
 def tone_faces(body, rm, rule):
     """Moves the plain fur toward the color of the sheet (`colors.tone` of the config, `tone()` of
-    `rig_mesh.py`), as the rig of the T-pose rabbit did."""
+    `body_lib.py`), as the rig of the T-pose rabbit did."""
     me = body.data
     for name in ('color', 'color_base'):
         rgba = np.empty(len(me.polygons) * 4, np.float32)
@@ -334,7 +334,7 @@ def tone_faces(body, rm, rule):
 def old_eyes(body, config, rm):
     """Gives the middle (the front of the dome) and the facing of each old eye of the source, by
     side, in Blender axes of the rest: the dark faces in the eye box (`features()` of
-    `rig_mesh.py`)."""
+    `body_lib.py`)."""
     me = body.data
     me.calc_loop_triangles()
     tris = np.array([t.vertices[:] for t in me.loop_triangles])
@@ -363,7 +363,7 @@ def main():
         config = json.load(f)
     out = os.path.abspath(rest[rest.index('--out') + 1])
     passes = int(rest[rest.index('--smooth') + 1]) if '--smooth' in rest else SMOOTH_PASSES
-    rm = sa.rig_mesh_lib()
+    rm = sa.body_lib()
     bpy.ops.wm.read_factory_settings(use_empty=True)
 
     # 1. The source mesh, welded, with flat faces.

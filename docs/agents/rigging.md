@@ -154,7 +154,7 @@ old arm bones hold no skin and only drive the new bones (`armSegments`).
 ```
 
 `poseSegments()` of `packages/core/src/models/body-rig.ts` and `driven_turns()` of
-`tools/rig/blender/rig_mesh.py` turn the new bones with the same rule.
+`tools/rig/blender/body_lib.py` turn the new bones with the same rule.
 
 ## Traps
 

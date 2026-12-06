@@ -330,7 +330,7 @@ def main():
     domes = remove_balls(body) if P.get('beadEyes') else None
     eyes = ball_eyes(body)
     color_map(body, eyes)
-    rm = sa.rig_mesh_lib()
+    rm = sa.body_lib()
     rm['BONES'] = sa.config_bones(rm, CONFIG)
     digit_places(body)
     rig = build_rig(rm)

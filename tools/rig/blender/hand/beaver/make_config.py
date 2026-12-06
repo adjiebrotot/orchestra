@@ -113,13 +113,13 @@ def main():
         st['trunk']['open'] = P['trunkOpen']
         st['trunkNote'] = (
             'The trunk of the bind keeps the pose of the source (open 0: no recline, '
-            'trunk_turn() of tools/rig/blender/rig_mesh.py).'
+            'trunk_turn() of tools/rig/blender/body_lib.py).'
         )
     if 'tailBind' in P:
         st['tailBind'] = P['tailBind']
         st['tailBindNote'] = (
             'The direction of each tail bone in the seated bind (bind_turns() of '
-            'tools/rig/blender/rig_mesh.py): the directions of the source, so that the flat '
+            'tools/rig/blender/body_lib.py): the directions of the source, so that the flat '
             'tail lies on the floor behind the body as in the source.'
         )
     mcl.write_config(cfg, path)

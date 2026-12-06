@@ -249,7 +249,7 @@
         "head": 0
       }
     },
-    "trunkNote": "The trunk of the seated bind sits upright (trunk_turn() of tools/rig/blender/rig_mesh.py). The pelvis turns back until the hip angle opens by open degrees, and each trunk bone takes its share. The values are those of the dog of main (tools/rig/mesh-rigs/dog.json at cbc8db5e4).",
+    "trunkNote": "The trunk of the seated bind sits upright (trunk_turn() of tools/rig/blender/body_lib.py). The pelvis turns back until the hip angle opens by open degrees, and each trunk bone takes its share. The values are those of the dog of main (tools/rig/mesh-rigs/dog.json at cbc8db5e4).",
     "bindArms": {
       "upper_arm": [
         0.813873,
@@ -262,14 +262,14 @@
         0.571719
       ]
     },
-    "bindArmsNote": "With straightArms, bindArms.upper_arm sets the bind upper arm, and bindArms.forearm sets only the elbow axis: the cross product of the bind upper arm and this forearm direction (Body.hinges, bind_hinges() of tools/rig/blender/rig_mesh.py). The two directions are those of the dog of main (tools/rig/mesh-rigs/dog.json at cbc8db5e4), so that the elbow axes of the cello hold stay.",
+    "bindArmsNote": "With straightArms, bindArms.upper_arm sets the bind upper arm, and bindArms.forearm sets only the elbow axis: the cross product of the bind upper arm and this forearm direction (Body.hinges, bind_hinges() of tools/rig/blender/body_lib.py). The two directions are those of the dog of main (tools/rig/mesh-rigs/dog.json at cbc8db5e4), so that the elbow axes of the cello hold stay.",
     "straightArms": true,
     "straightArmsNote": "The bind keeps the arms of the source straight: the forearm and the paw keep the turn of the upper arm, so that the rest shape holds the bend of no role, and each hold bends the elbow and the wrist from the same shape (the role-neutral bind of design 4.4).",
     "bindSupination": {
       "L": 0,
       "R": 0
     },
-    "bindSupinationNote": "The bind paws take no supination (paw_supination() of tools/rig/blender/rig_mesh.py), so the bind forearms have no twist. The paw turn of the build sets the twist of the cello hold (assets/models/dog/README.md, \"Arm twist\").",
+    "bindSupinationNote": "The bind paws take no supination (paw_supination() of tools/rig/blender/body_lib.py), so the bind forearms have no twist. The paw turn of the build sets the twist of the cello hold (assets/models/dog/README.md, \"Arm twist\").",
     "note": "legTurns gives the world turn of each left leg bone from the seated bind to the source: the thigh slopes 25 degrees down and 15 degrees out, and the shin leans 0 degrees forward of vertical, so that most of the thigh lies on the seat (uv run --no-project --with numpy python -I tools/rig/leg_turns.py <config> 25 15 0).",
     "tailBind": {
       "tail": [
@@ -283,7 +283,7 @@
         -0.2425
       ]
     },
-    "tailBindNote": "The direction of each tail bone in the seated bind (bind_turns() of tools/rig/blender/rig_mesh.py), as on the wolf of main: the root goes 40 degrees below the level back over the back edge of the seat, and the tip hangs down behind the seat. In the source, the tail hangs down behind the legs.",
+    "tailBindNote": "The direction of each tail bone in the seated bind (bind_turns() of tools/rig/blender/body_lib.py), as on the wolf of main: the root goes 40 degrees below the level back over the back edge of the seat, and the tip hangs down behind the seat. In the source, the tail hangs down behind the legs.",
     "legTurns": {
       "thigh": [
         0.619843,
@@ -382,7 +382,7 @@
     "halfWidth": 0.15,
     "front": 0.12,
     "back": -0.08,
-    "note": "The seat is level, and its top is the lowest point of the seated body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/rig_mesh.py). The front edge lies seatGap units behind the knee joint of the bind (the property seat of the armature). The half width holds the haunch (x -0.139 to 0.139)."
+    "note": "The seat is level, and its top is the lowest point of the seated body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/body_lib.py). The front edge lies seatGap units behind the knee joint of the bind (the property seat of the armature). The half width holds the haunch (x -0.139 to 0.139)."
   },
   "armSegments": {
     "helper": 0.03,

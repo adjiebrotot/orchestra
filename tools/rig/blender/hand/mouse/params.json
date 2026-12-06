@@ -25,7 +25,7 @@
   "halfWidth": 0.045,
   "front": 0.015,
   "back": -0.1,
-  "note": "The mouse has no chair (noChair of the species): it stands in the pose of the source. The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/rig_mesh.py): the crotch between the legs. The half width lies inside the thighs, and the front and the back edges hold the crotch."
+  "note": "The mouse has no chair (noChair of the species): it stands in the pose of the source. The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/body_lib.py): the crotch between the legs. The half width lies inside the thighs, and the front and the back edges hold the crotch."
  },
  "eyeBox": [
   [

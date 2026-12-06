@@ -35,7 +35,7 @@
   "halfWidth": 0.04,
   "front": 0.05,
   "back": -0.1,
-  "note": "The badger has no chair: it stands at each percussion instrument in the pose of the source. The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/rig_mesh.py): the crotch between the legs. The half width stays inside the inner sides of the legs (|x| from 0.05), so that no shin or foot lies over the seat."
+  "note": "The badger has no chair: it stands at each percussion instrument in the pose of the source. The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/body_lib.py): the crotch between the legs. The half width stays inside the inner sides of the legs (|x| from 0.05), so that no shin or foot lies over the seat."
  },
  "eyeBox": [
   [

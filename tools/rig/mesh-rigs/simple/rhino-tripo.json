@@ -249,14 +249,14 @@
         0.993297
       ]
     },
-    "bindArmsNote": "With straightArms, bindArms.upper_arm sets the bind upper arm, and bindArms.forearm sets only the elbow axis: the cross product of the bind upper arm and this forearm direction (Body.hinges, bind_hinges() of tools/rig/blender/rig_mesh.py). The two directions are those of the rhino of main (tools/rig/mesh-rigs/rhino.json at 8e42c4eaa), so that the elbow axes of the tuba hold stay.",
+    "bindArmsNote": "With straightArms, bindArms.upper_arm sets the bind upper arm, and bindArms.forearm sets only the elbow axis: the cross product of the bind upper arm and this forearm direction (Body.hinges, bind_hinges() of tools/rig/blender/body_lib.py). The two directions are those of the rhino of main (tools/rig/mesh-rigs/rhino.json at 8e42c4eaa), so that the elbow axes of the tuba hold stay.",
     "straightArms": true,
     "straightArmsNote": "The bind keeps the arms of the source straight: the forearm and the paw keep the turn of the upper arm, so that the rest shape holds the bend of no role, and each hold bends the elbow and the wrist from the same shape (the role-neutral bind of design 4.4).",
     "bindSupination": {
       "L": 0,
       "R": 0
     },
-    "bindSupinationNote": "The bind paws take no supination (paw_supination() of tools/rig/blender/rig_mesh.py), so the bind forearms have no twist (assets/models/rhino/README.md, \"Arm twist\").",
+    "bindSupinationNote": "The bind paws take no supination (paw_supination() of tools/rig/blender/body_lib.py), so the bind forearms have no twist (assets/models/rhino/README.md, \"Arm twist\").",
     "note": "legTurns gives the world turn of each left leg bone from the bind to the source. The rhino stands in the app, so the bind keeps the legs of the source: the thigh slopes 106.1 degrees down (back of vertical) and 20.3 degrees out, and the shin leans -2.1 degrees forward of vertical (uv run --no-project --with numpy python -I tools/rig/leg_turns.py <config> 106.1 20.3 -2.1).",
     "tailBind": {
       "tail": [
@@ -369,7 +369,7 @@
     "halfWidth": 0.2,
     "front": -0.17,
     "back": -0.27,
-    "note": "The rhino stands in the app (the tuba player stands, soloist of ANIMALS), so no player sits on this seat. The bind keeps the legs of the source, so the seat lies under the back of the haunch, behind the heels (the export refuses a shin or a foot over the seat). The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/rig_mesh.py)."
+    "note": "The rhino stands in the app (the tuba player stands, soloist of ANIMALS), so no player sits on this seat. The bind keeps the legs of the source, so the seat lies under the back of the haunch, behind the heels (the export refuses a shin or a foot over the seat). The seat is level, and its top is the lowest point of the body over the seat, with no shin, foot, or tail (seat_masks() of tools/rig/blender/body_lib.py)."
   },
   "armSegments": {
     "helper": 0.03,

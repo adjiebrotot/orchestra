@@ -528,7 +528,7 @@ materials): the mesh keeps the UV map of the source, and each new face gets UVs 
 fur next to it. The new band faces of a paw turn keep the UVs of the old band, and the maps tool
 paints their texels as a fade from the forearm fur to the turned paw fur (`bandFade` of the
 params, `tools/rig/band_fade.py`), so that no ring line with a step of tone shows. The export
-calculates only the measures, with the functions of `tools/rig/blender/rig_mesh.py`, so that each
+calculates only the measures, with the functions of `tools/rig/blender/body_lib.py`, so that each
 measure has one definition. It checks each point of the layout below, and stops with the name of
 the first fault.
 
@@ -579,7 +579,7 @@ The layout of the `.blend`:
 - **Armature.** The rest is the T-pose of the source. The bones are the bones of `BODY_BONES`
   with no eye bones: the body bones, the optional `tail_tip` and `jaw`, and all or none of
   `ARM_SEGMENT_BONES`. The Z axis of each bone points to its hint, at a right angle to the bone,
-  as `frame()` of `rig_mesh.py` does: up (+Z) for `root`, the feet, the toes, the tail, and the
+  as `frame()` of `body_lib.py` does: up (+Z) for `root`, the feet, the toes, the tail, and the
   jaw, the palm for the arm bones and their segments and helpers, and forward (-Y) for the other
   bones. Each bone has one B-Bone segment, the quaternion rotation mode, and no constraint.
 - **Bind.** The Action `bind` holds the seated, role-neutral bind ("Role-neutral bind") at its

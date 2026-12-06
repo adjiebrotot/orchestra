@@ -268,7 +268,7 @@
       "L": 0.0,
       "R": 52.0
     },
-    "note": "The thighs slope 20 degrees down and 12 degrees out, and each shin slants 5 degrees forward of the vertical, and the feet stand flat (tools/rig/leg_turns.py <config> 20 12 5). The bind arms are those of the main polar bear. The bind paw of each arm turns about its bind forearm toward supination by bindSupination degrees (paw_supination() of tools/rig/blender/rig_mesh.py)."
+    "note": "The thighs slope 20 degrees down and 12 degrees out, and each shin slants 5 degrees forward of the vertical, and the feet stand flat (tools/rig/leg_turns.py <config> 20 12 5). The bind arms are those of the main polar bear. The bind paw of each arm turns about its bind forearm toward supination by bindSupination degrees (paw_supination() of tools/rig/blender/body_lib.py)."
   },
   "colors": {
     "samples": 6,

@@ -15,7 +15,7 @@ import type { ByteReader } from './packed-bytes.ts';
 import type { Quat, Vec3 } from './tuples.ts';
 import { clamp01 } from '../math.ts';
 
-/** Matches `ARM_SEGMENTS` of `tools/rig/blender/rig_mesh.py`. */
+/** Matches `ARM_SEGMENTS` of `tools/rig/blender/body_lib.py`. */
 export const ARM_SEGMENTS = 4;
 
 /** Design 4.4, 4.7. Left side first. */
@@ -247,7 +247,7 @@ const BODY_PALETTES = ['tan'] as const;
 
 export type BodyPalette = (typeof BODY_PALETTES)[number];
 
-/** Matches `RAISE_LIMIT` of `tools/rig/blender/rig_mesh.py`. */
+/** Matches `RAISE_LIMIT` of `tools/rig/blender/body_lib.py`. */
 export const BODY_RAISES = 4;
 
 /** A corrective shape for a raised upper arm, a bent elbow, or a bent wrist (design 4.4). */
