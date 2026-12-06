@@ -1,9 +1,9 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
-import type { PlayerModel } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
-import { toVec3 } from '../models/tuples.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import { toVec3 } from '@pawchestra/core/models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { Z_AXIS } from './axes.ts';
 import { createFrame, posePoint, setBoneRotation } from './frames.ts';
 import type { Frame } from './frames.ts';

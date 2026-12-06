@@ -1,8 +1,8 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 
-import type { Vec3 } from '../models/tuples.ts';
-import { BONE_NAMES } from '../models/rig.ts';
-import type { Skeleton } from '../models/rig.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import { BONE_NAMES } from '@pawchestra/core/models/rig.ts';
+import type { Skeleton } from '@pawchestra/core/models/rig.ts';
 
 /**
  * The world rotation and the posed position of one bone. The pose code writes the two objects in

@@ -29,7 +29,7 @@ import {
   stringQuartetFile,
   violinPianoDuoFile,
   windQuintetFile,
-} from '../src/models/test-chamber.ts';
+} from '@pawchestra/core/models/test-chamber.ts';
 import { pianoSoloFile } from '@pawchestra/core/score/test-audit-files.ts';
 import * as planner from '../src/shots/prepare.ts';
 import type {

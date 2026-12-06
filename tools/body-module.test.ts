@@ -4,10 +4,10 @@ import { join } from 'node:path';
 import { Triangle, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { BODY_BONES, unpackBodyMesh } from '../src/models/body-format.ts';
-import type { Body } from '../src/models/body-format.ts';
-import type { Vec3 } from '../src/models/tuples.ts';
-import { CHAIR } from '../src/models/props.ts';
+import { BODY_BONES, unpackBodyMesh } from '@pawchestra/core/models/body-format.ts';
+import type { Body } from '@pawchestra/core/models/body-format.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import { CHAIR } from '@pawchestra/core/models/props.ts';
 import {
   ANIMALS,
   eyeOnHead,

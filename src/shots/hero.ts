@@ -1,4 +1,4 @@
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { CONDUCTOR_OWNER } from './clearance.ts';
 import type { WindowMusic } from './music.ts';
 import type { StageSubjects, Subject } from './subjects.ts';

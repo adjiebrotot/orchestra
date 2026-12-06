@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { CONDUCTOR } from '../models/cast.ts';
-import { ModelCache } from '../models/model-cache.ts';
-import { INSTRUMENT_SUPPORTS } from '../models/player.ts';
+import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import { INSTRUMENT_SUPPORTS } from '@pawchestra/core/models/player.ts';
 import { galleryPlan, testBeats, testPlayerNotes } from './plan.ts';
 import type { GalleryAnimal } from './plan.ts';
 import { DEFAULT_TEST_NOTES, parseTestNotes } from './notes.ts';

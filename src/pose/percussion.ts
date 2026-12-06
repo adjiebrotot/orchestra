@@ -1,9 +1,9 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
-import { palmTurnAngle, bodyForearmTurn, twistAngle } from '../models/body-rig.ts';
-import type { PawBind } from '../models/body-rig.ts';
-import { boneIndex } from '../models/rig.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import { palmTurnAngle, bodyForearmTurn, twistAngle } from '@pawchestra/core/models/body-rig.ts';
+import type { PawBind } from '@pawchestra/core/models/body-rig.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import { NO_TURN, X_AXIS, Y_AXIS, Z_AXIS } from './axes.ts';
 import { lastAtOrBefore, mixPole, mixRotation } from './blend.ts';

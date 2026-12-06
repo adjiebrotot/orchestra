@@ -1,4 +1,4 @@
-import type { InstrumentId } from '../models/instruments/types.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 
 /**
  * The kind of motion of a player (design 5.3). Each family has its own note layer. The

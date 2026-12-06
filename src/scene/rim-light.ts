@@ -1,7 +1,7 @@
 import { ShaderChunk, SpotLight, Vector2, Vector3 } from 'three';
 import type { Group, WebGLProgramParametersWithUniforms } from 'three';
 
-import { BODY_BONES } from '../models/body-format.ts';
+import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
 import { LIGHT_NAMES, RIM_LIGHT } from './lights.ts';
 
 /** The most rim lights that the shaders take (`RIM_PLACE.count` of `models/beam.ts`). */

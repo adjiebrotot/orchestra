@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { chord, controlChange, note, programChange, track } from '@pawchestra/core/midi/smf.ts';
-import { layoutScene } from '../models/layout-scene.ts';
-import { ModelCache } from '../models/model-cache.ts';
+import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import { DEFAULT_AZIMUTH } from '../shots/view.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import {

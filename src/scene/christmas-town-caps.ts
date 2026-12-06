@@ -1,5 +1,5 @@
-import type { Rgb } from '../models/mesh.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { mulberry32 } from '../pose/random.ts';
 import { SURFACES, lightAt } from './christmas-town-mesh.ts';
 import type { Bake, Triangles } from './christmas-town-mesh.ts';

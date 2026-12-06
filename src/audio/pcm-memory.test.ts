@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { MEMORY_LIMIT_BYTES } from '../../tools/measure-targets.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import { DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
-import { choirFile } from '../models/test-choir.ts';
+import { choirFile } from '@pawchestra/core/models/test-choir.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import type { ScorePreset } from '@pawchestra/core/score/types.ts';
 import { resolvePresetFiles } from './preset-index.ts';

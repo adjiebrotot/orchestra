@@ -1,8 +1,8 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { buildPlayer } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import { WIND_HOLDS, windGrips, windRig } from './winds.ts';
 
 describe('windGrips (design 4.6, 5.3)', () => {

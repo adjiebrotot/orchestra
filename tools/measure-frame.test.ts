@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { layoutScene } from '../src/models/layout-scene.ts';
-import { ModelCache } from '../src/models/model-cache.ts';
+import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import type { Transport } from '../src/pose/types.ts';
 import { focusOf } from '../src/lens/focus.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';

@@ -4,7 +4,7 @@
 # Writes the body module of each animal again with `node tools/body-module.ts <animal>`, then the
 # heights module with `--heights`, in the git checkout of the current folder. The tool also writes
 # the module of the texture points of a body with a color map (`<animal>-uvs.ts`). With no animal,
-# it writes each body module of src/models/bodies/. It compares each written file with HEAD and
+# it writes each body module of packages/core/src/models/bodies/. It compares each written file with HEAD and
 # prints one line for each file: `same <name>`, `DIFF <name>`, `NEW <name>` (no file in HEAD),
 # `GONE <name>` (a file of HEAD that the tool removed), or `FAIL <name>` (the tool failed, with the
 # end of its log). The logs go into scratch/regen/. A DIFF
@@ -19,7 +19,7 @@ mkdir -p "$LOG_DIR"
 
 ANIMALS=()
 if [ $# -eq 0 ]; then
-  for file in src/models/bodies/*.ts; do
+  for file in packages/core/src/models/bodies/*.ts; do
     case $file in
       *-uvs.ts) ;;
       *) ANIMALS+=("$(basename "$file" .ts)") ;;
@@ -60,12 +60,12 @@ regen() {
 
 # body-module also writes the heights module, so the runs go one after the other.
 for animal in ${ANIMALS[@]+"${ANIMALS[@]}"}; do
-  regen "$animal" "src/models/bodies/$animal.ts" "$animal"
-  uvs="src/models/bodies/$animal-uvs.ts"
+  regen "$animal" "packages/core/src/models/bodies/$animal.ts" "$animal"
+  uvs="packages/core/src/models/bodies/$animal-uvs.ts"
   if [ -f "$uvs" ] || git cat-file -e "HEAD:$uvs" 2>/dev/null; then
     compare "$animal-uvs" "$uvs"
   fi
 done
-regen heights src/models/body-heights.ts --heights
+regen heights packages/core/src/models/body-heights.ts --heights
 
 exit "$FAIL"

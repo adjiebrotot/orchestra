@@ -9,8 +9,8 @@
 #   2. build.py writes assets/models/<species>/tripo-hand/<species>.blend in headless Blender.
 #   3. tools/blender/export_rig.py (pnpm rig-export) writes <species>.rig.glb and
 #      <species>.rig.json.
-#   4. tools/body-module.ts writes src/models/bodies/<species>.ts, the module of its texture points
-#      src/models/bodies/<species>-uvs.ts, and src/models/body-heights.ts.
+#   4. tools/body-module.ts writes packages/core/src/models/bodies/<species>.ts, the module of its texture points
+#      packages/core/src/models/bodies/<species>-uvs.ts, and packages/core/src/models/body-heights.ts.
 #   5. With --build, pnpm build builds the app.
 #
 # The logs go into scratch/hand/<species>/. Blender comes from the variable BLENDER, or from the
@@ -118,7 +118,7 @@ if [[ "$mode" != check ]]; then
     out="scratch/hand/$s"
     mkdir -p "$out"
     chain "$s" || exit 1
-    command grep -oE '(headHeight|seatHeight): [0-9.]+' "src/models/bodies/$s.ts"
+    command grep -oE '(headHeight|seatHeight): [0-9.]+' "packages/core/src/models/bodies/$s.ts"
   done
   if [[ "$mode" == build ]]; then
     out=scratch/hand
@@ -142,7 +142,7 @@ for s in "${species[@]}"; do
   mkdir -p "$out"
   rig="assets/models/$s/tripo-hand/$s"
   outputs=("tools/mesh-rigs/simple/$s-tripo.json" "$rig.rig.glb" "$rig.rig.json"
-    "src/models/bodies/$s.ts" "src/models/bodies/$s-uvs.ts" "${rig}-bands.json")
+    "packages/core/src/models/bodies/$s.ts" "packages/core/src/models/bodies/$s-uvs.ts" "${rig}-bands.json")
   # A compared file must come from this run, so the copies of HEAD go first. The body module and
   # the module of its texture points stay, because tools/body-module.ts imports the modules of each
   # body, and it writes them each time that the step passes.

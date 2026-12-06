@@ -2,9 +2,9 @@ import { Quaternion, Vector3 } from 'three';
 
 import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 import type { WhereRequest } from './pose-depth.ts';
-import { boneIndex } from '../src/models/rig.ts';
-import type { BoneName } from '../src/models/rig.ts';
-import type { Vec3 } from '../src/models/tuples.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { closedDepth } from '../src/pose/test-clearance.ts';
 import { poseSkeleton, posedPoint } from '../src/pose/test-kinematics.ts';
 import type { PosedSkeleton } from '../src/pose/test-kinematics.ts';

@@ -1,11 +1,11 @@
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { conductorOn, layoutScene } from '../models/layout-scene.ts';
-import type { SceneLayout } from '../models/layout.ts';
-import { ModelCache } from '../models/model-cache.ts';
-import type { PlayerModel } from '../models/player.ts';
-import type { InstrumentId } from '../models/instruments/types.ts';
-import type { SpeciesId } from '../models/species.ts';
+import { conductorOn, layoutScene } from '@pawchestra/core/models/layout-scene.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import type { Score, SectionSize } from '@pawchestra/core/score/types.ts';
 import { preparePoses } from './plan.ts';

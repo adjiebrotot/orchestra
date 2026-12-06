@@ -1,15 +1,15 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
-import type { PlayerModel } from '../models/player.ts';
-import { pawBindOf } from '../models/body-rig.ts';
-import type { PawBind } from '../models/body-rig.ts';
-import { boneIndex } from '../models/rig.ts';
-import type { SpeciesId } from '../models/species.ts';
-import { placePoint } from '../models/instruments/hold.ts';
-import { FINGERBOARD, VIOLIN } from '../models/instruments/strings.ts';
-import type { PlayTarget, PlayTargetKind } from '../models/instruments/types.ts';
-import { IDENTITY, toQuat, toVec3 } from '../models/tuples.ts';
-import type { Quat, Vec3 } from '../models/tuples.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { pawBindOf } from '@pawchestra/core/models/body-rig.ts';
+import type { PawBind } from '@pawchestra/core/models/body-rig.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
+import { placePoint } from '@pawchestra/core/models/instruments/hold.ts';
+import { FINGERBOARD, VIOLIN } from '@pawchestra/core/models/instruments/strings.ts';
+import type { PlayTarget, PlayTargetKind } from '@pawchestra/core/models/instruments/types.ts';
+import { IDENTITY, toQuat, toVec3 } from '@pawchestra/core/models/tuples.ts';
+import type { Quat, Vec3 } from '@pawchestra/core/models/tuples.ts';
 import {
   BOWED_HANDS,
   MIDDLE_FINGER,
@@ -35,7 +35,7 @@ import type { InstrumentOf } from './family.ts';
 import { setFromBasis } from './frames.ts';
 import type { TorsoFrames } from './frames.ts';
 import { armRig, poseShoulder, solveArm } from './ik.ts';
-import { CELLO_PLACE } from '../models/instruments/cello-fit.ts';
+import { CELLO_PLACE } from '@pawchestra/core/models/instruments/cello-fit.ts';
 import { fitCelloPlace } from './cello-place.ts';
 import type { CelloFit } from './cello-place.ts';
 import { fitViolinPlace } from './violin-place.ts';

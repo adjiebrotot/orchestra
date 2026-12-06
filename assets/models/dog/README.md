@@ -1,7 +1,7 @@
 # Dog model
 
 This folder holds the Tripo P2 source mesh of the dog (`tripo-p2/`) and its hand rig
-(`tripo-hand/`). The app does not serve these files. It loads the module `src/models/bodies/dog.ts`,
+(`tripo-hand/`). The app does not serve these files. It loads the module `packages/core/src/models/bodies/dog.ts`,
 which this chain writes:
 
 ```text
@@ -14,7 +14,7 @@ tripo-hand/dog.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/dog.rig.glb       rigged mesh, with its summary dog.rig.json
    │  pnpm body-module dog   the same run
    v
-src/models/bodies/dog.ts     body of the app
+packages/core/src/models/bodies/dog.ts     body of the app
 ```
 
 `tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below

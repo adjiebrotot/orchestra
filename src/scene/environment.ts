@@ -12,7 +12,7 @@ import {
 } from 'three';
 import type { Object3D, PMREMGenerator, WebGLRenderTarget, WebGLRenderer } from 'three';
 
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { fromCubemapSteps, fromSceneSteps } from './pmrem-steps.ts';
 

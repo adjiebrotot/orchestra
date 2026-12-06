@@ -2,7 +2,7 @@
 
 This folder holds the Tripo P2 source mesh of the polar bear (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/polar-bear.ts`, which this chain writes:
+`packages/core/src/models/bodies/polar-bear.ts`, which this chain writes:
 
 ```text
 tripo-p2/polar-bear.fbx             source mesh with quad faces
@@ -14,7 +14,7 @@ tripo-hand/polar-bear.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/polar-bear.rig.glb       rigged mesh, with its summary polar-bear.rig.json
    │  pnpm body-module polar-bear   the same run
    v
-src/models/bodies/polar-bear.ts     body of the app
+packages/core/src/models/bodies/polar-bear.ts     body of the app
 ```
 
 `tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below

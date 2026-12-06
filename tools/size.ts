@@ -139,7 +139,7 @@ function castBodyFiles(manifest: Manifest, demo: Uint8Array): string[] {
     throw new Error(`The default demo ${DEFAULT_DEMO} is not valid: ${result.error}.`);
   }
   return castBodies(result.score)
-    .map((name) => `src/models/bodies/${name}.ts`)
+    .map((name) => `packages/core/src/models/bodies/${name}.ts`)
     .filter((key) => manifest[key] !== undefined)
     .flatMap((key) => staticChunkFiles(manifest, key));
 }

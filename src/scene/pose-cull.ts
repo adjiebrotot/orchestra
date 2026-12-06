@@ -1,7 +1,7 @@
 import { Sphere, Vector3 } from 'three';
 import type { Frustum, SkinnedMesh } from 'three';
 
-import { STAGE_THICKNESS } from '../models/stage.ts';
+import { STAGE_THICKNESS } from '@pawchestra/core/models/stage.ts';
 import { bindSphere } from './bounds.ts';
 import type { BoneSpheres } from './bounds.ts';
 

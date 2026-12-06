@@ -1,14 +1,19 @@
 import { Quaternion, Vector3 } from 'three';
 
-import { placePoint } from '../src/models/instruments/hold.ts';
-import { STRING_SCALES, VIOLIN } from '../src/models/instruments/strings.ts';
-import { buildPlayer } from '../src/models/player.ts';
-import type { PlayerModel } from '../src/models/player.ts';
-import { boneIndex } from '../src/models/rig.ts';
-import { SPECIES, SPECIES_IDS, instrumentScale, isSpeciesId } from '../src/models/species.ts';
-import type { SpeciesId, SpeciesParams } from '../src/models/species.ts';
-import { toVec3 } from '../src/models/tuples.ts';
-import type { Vec3 } from '../src/models/tuples.ts';
+import { placePoint } from '@pawchestra/core/models/instruments/hold.ts';
+import { STRING_SCALES, VIOLIN } from '@pawchestra/core/models/instruments/strings.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import {
+  SPECIES,
+  SPECIES_IDS,
+  instrumentScale,
+  isSpeciesId,
+} from '@pawchestra/core/models/species.ts';
+import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.ts';
+import { toVec3 } from '@pawchestra/core/models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { SPECIES_HOLDS, bowedRig, holdOf, playingFrames } from '../src/pose/bowed-rig.ts';
 import { createBowPlaces, instrumentAt } from '../src/pose/bowed.ts';
 import { poseShoulder } from '../src/pose/ik.ts';

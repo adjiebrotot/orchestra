@@ -20,16 +20,16 @@ import { Matrix4, Vector3 } from 'three';
 
 import { roleDemos } from './pose-depth.ts';
 import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
-import { BODY_BONES } from '../src/models/body-format.ts';
-import type { BodyMesh } from '../src/models/body-format.ts';
+import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
+import type { BodyMesh } from '@pawchestra/core/models/body-format.ts';
 import {
   CLOSED_EYE_SCALE,
   createBodyPose,
   poseBodyBones,
   skinBodyMesh,
   bodyOffsets,
-} from '../src/models/body-rig.ts';
-import type { BodyRig } from '../src/models/body-rig.ts';
+} from '@pawchestra/core/models/body-rig.ts';
+import type { BodyRig } from '@pawchestra/core/models/body-rig.ts';
 import { poseSkeleton } from '../src/pose/test-kinematics.ts';
 import { sceneOf } from '../src/pose/test-scene.ts';
 import type { RoleSweep, SweepPlayer, SweepSample } from '../src/pose/test-sweep.ts';

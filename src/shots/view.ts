@@ -1,5 +1,5 @@
 import { MathUtils } from 'three';
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { smoothstep } from '@pawchestra/core/math.ts';
 
 /** The vertical field of view of the camera, in degrees (design 4.5, camera). */

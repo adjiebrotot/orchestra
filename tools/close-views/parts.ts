@@ -6,7 +6,7 @@ import { join } from 'node:path';
 
 import type { Browser, Page } from '@playwright/test';
 
-import type { BoneName } from '../../src/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import { openShot } from '../screenshots.ts';
 import { CLOSE_ROLES, ROLE_VIEWS, fillLux } from './roles.ts';
 import type { CloseMoment, CloseRole, CloseViewAngle, RoleViews } from './roles.ts';

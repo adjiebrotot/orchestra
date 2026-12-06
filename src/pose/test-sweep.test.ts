@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildPlayer } from '../models/player.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { BIND_ROTATIONS } from './frames.ts';
 import { HEAD_BONES, boxTriangles, closeSurface, posedPart } from './test-clearance.ts';
 import type { ClosedSurface } from './test-clearance.ts';

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { ModelCache } from '../models/model-cache.ts';
-import type { PlayerModel } from '../models/player.ts';
-import type { InstrumentId } from '../models/instruments/types.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 import type { PosePlan } from './plan.ts';
 import { createScenePose, poseAt } from './pose-at.ts';
 import { ARM_CONTACT_DEPTH, armGaps, clearanceRig } from './test-arm-clearance.ts';

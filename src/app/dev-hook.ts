@@ -1,6 +1,6 @@
-import type { BoneName } from '../models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import type { CameraMode } from './camera-mode.ts';
-import type { InstrumentId } from '../models/instruments/types.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 
 /**
  * The values of the page that the smoke test reads (`tools/smoke.ts`, design 9.3). Only the dev

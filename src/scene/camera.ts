@@ -1,8 +1,8 @@
 import { Matrix4, PerspectiveCamera, Vector3 } from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
-import { STAGE_THICKNESS } from '../models/stage.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import { STAGE_THICKNESS } from '@pawchestra/core/models/stage.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import {
   NO_CLEAR,
   boxOnCanvas,

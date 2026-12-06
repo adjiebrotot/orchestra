@@ -1,5 +1,5 @@
-import type { PlacedBox } from '../models/footprint.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { PlacedBox } from '@pawchestra/core/models/footprint.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { StageClearance } from '../shots/clearance.ts';
 
 /**

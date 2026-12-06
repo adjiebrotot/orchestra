@@ -2,7 +2,7 @@
  * Sums the skin weights of a vertex of a body mesh on some bones, for the tools that measure the
  * skin of a body (`arm-check`, `arm-shape`, and `body-shape`).
  */
-import type { BodyMesh } from '../src/models/body-format.ts';
+import type { BodyMesh } from '@pawchestra/core/models/body-format.ts';
 
 /**
  * Gives the weight of a vertex on some bones.

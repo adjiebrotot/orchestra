@@ -1,7 +1,7 @@
-import type { SpeciesColors } from '../src/models/colors.ts';
-import { srgb } from '../src/models/mesh.ts';
-import type { Finish } from '../src/models/mesh.ts';
-import type { Vec3 } from '../src/models/tuples.ts';
+import type { SpeciesColors } from '@pawchestra/core/models/colors.ts';
+import { srgb } from '@pawchestra/core/models/mesh.ts';
+import type { Finish } from '@pawchestra/core/models/mesh.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { clamp01 } from '@pawchestra/core/math.ts';
 
 /**

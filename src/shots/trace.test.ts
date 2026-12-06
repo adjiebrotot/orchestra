@@ -11,7 +11,7 @@ import {
   writeSmf,
 } from '@pawchestra/core/midi/smf.ts';
 import type { SmfEvent } from '@pawchestra/core/midi/smf.ts';
-import { violinPianoDuoFile } from '../models/test-chamber.ts';
+import { violinPianoDuoFile } from '@pawchestra/core/models/test-chamber.ts';
 import { viewAngle } from './camera-keys.ts';
 import { FILM_GRAMMAR } from './grammar.ts';
 import { CLOSE_DISTANCE_SHARE, traceShots } from './prepare.ts';

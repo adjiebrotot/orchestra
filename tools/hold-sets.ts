@@ -5,7 +5,7 @@ import type { BowVia, BowedHold } from '../src/pose/bowed-rig.ts';
 import { CHOIR_HOLD } from '../src/pose/choir.ts';
 import { CHOIR_MOTION } from '../src/pose/choir-notes.ts';
 import { CONDUCTOR_HOLD, LEFT_HAND_PLACES } from '../src/pose/conductor.ts';
-import { CHOIR_FOLDER } from '../src/models/instruments/folder.ts';
+import { CHOIR_FOLDER } from '@pawchestra/core/models/instruments/folder.ts';
 import {
   BASS_DRUM,
   SNARE_DRUM,
@@ -14,11 +14,11 @@ import {
   TIMPANI,
   TRIANGLE,
   XYLOPHONE,
-} from '../src/models/instruments/percussion.ts';
-import { SCALE_PARAMS, SPECIES, isSpeciesId } from '../src/models/species.ts';
-import type { SpeciesId, SpeciesParams } from '../src/models/species.ts';
-import type { CymbalForm } from '../src/models/instruments/types.ts';
-import { HARP_PLACE } from '../src/models/instruments/harp.ts';
+} from '@pawchestra/core/models/instruments/percussion.ts';
+import { SCALE_PARAMS, SPECIES, isSpeciesId } from '@pawchestra/core/models/species.ts';
+import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.ts';
+import type { CymbalForm } from '@pawchestra/core/models/instruments/types.ts';
+import { HARP_PLACE } from '@pawchestra/core/models/instruments/harp.ts';
 import { HANDS_HOLDS } from '../src/pose/hands.ts';
 import type { HandAction } from '../src/pose/hand-notes.ts';
 import {
@@ -28,8 +28,8 @@ import {
 } from '../src/pose/percussion-rig.ts';
 import type { HandsRule, MalletAcross, MalletSet, MalletTop } from '../src/pose/percussion-rig.ts';
 import type { SideMove } from '../src/pose/side-move.ts';
-import { IDENTITY } from '../src/models/tuples.ts';
-import type { Quat } from '../src/models/tuples.ts';
+import { IDENTITY } from '@pawchestra/core/models/tuples.ts';
+import type { Quat } from '@pawchestra/core/models/tuples.ts';
 import { SPECIES_WIND_HOLDS, WIND_HOLDS, holdTurn } from '../src/pose/winds.ts';
 import type { FreePaw, WindHold } from '../src/pose/winds.ts';
 
@@ -511,7 +511,7 @@ const HOLD_NAMES = Object.keys(HOLDS);
 
 /**
  * The scales of the instruments of a species that `--set` can change, with the id of the species
- * as the root, such as `mouse.oboeScale=0.8` (`SCALE_PARAMS` of `src/models/species.ts`, design
+ * as the root, such as `mouse.oboeScale=0.8` (`SCALE_PARAMS` of `packages/core/src/models/species.ts`, design
  * 4.6). The tools build the players after the change, so the instrument, its grips, and its
  * shells follow the scale.
  */

@@ -1,8 +1,8 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
-import { boneIndex } from '../models/rig.ts';
-import { bodyPawTwist } from '../models/body-rig.ts';
-import type { Quat } from '../models/tuples.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import { bodyPawTwist } from '@pawchestra/core/models/body-rig.ts';
+import type { Quat } from '@pawchestra/core/models/tuples.ts';
 import { X_AXIS, Y_AXIS, Z_AXIS } from './axes.ts';
 import { mixDirection, mixRotation, mixRotationNear } from './blend.ts';
 import type { BowedHold, BowedRig, RigPoints } from './bowed-rig.ts';
@@ -22,7 +22,7 @@ import type { ArmRig } from './ik.ts';
 import { keepMoveBend, liftShoulder } from './round-arms.ts';
 import { smoothstep } from '@pawchestra/core/math.ts';
 import type { BowState } from './strokes.ts';
-import { ORIGIN } from '../models/tuples.ts';
+import { ORIGIN } from '@pawchestra/core/models/tuples.ts';
 
 /** The sizes of the hand motion of the bowed strings, in meters and radians (design 5.3). */
 export const BOWED_HANDS = {

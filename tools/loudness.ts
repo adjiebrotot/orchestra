@@ -61,8 +61,8 @@ import type { MixName } from '../src/audio/output-chain.ts';
 import { SOUNDFONT_HEADROOM_DB } from '../src/audio/soundfont-info.ts';
 import { packSynthEvents } from '../src/audio/synth-events.ts';
 import { OfflineHarness, TEST_SAMPLE_RATE, testBanks } from '../src/audio/test-banks.ts';
-import { layoutScene } from '../src/models/layout-scene.ts';
-import { ModelCache } from '../src/models/model-cache.ts';
+import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import { channelGainsDb, mixSynthEvents, stageMix } from '@pawchestra/core/score/stage-mix.ts';
 import {

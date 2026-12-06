@@ -16,13 +16,13 @@
  */
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
-import { STRING_SCALES, VIOLIN } from '../src/models/instruments/strings.ts';
-import { CELLO_PLACE, celloPinOf } from '../src/models/instruments/cello-fit.ts';
-import { buildPlayer } from '../src/models/player.ts';
-import type { PlayerModel } from '../src/models/player.ts';
-import { boneIndex } from '../src/models/rig.ts';
-import { SPECIES, SPECIES_IDS, isSpeciesId } from '../src/models/species.ts';
-import type { SpeciesId, SpeciesParams } from '../src/models/species.ts';
+import { STRING_SCALES, VIOLIN } from '@pawchestra/core/models/instruments/strings.ts';
+import { CELLO_PLACE, celloPinOf } from '@pawchestra/core/models/instruments/cello-fit.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import { SPECIES, SPECIES_IDS, isSpeciesId } from '@pawchestra/core/models/species.ts';
+import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.ts';
 import { BOWED_HOLDS, bowedRig, playingFrames } from '../src/pose/bowed-rig.ts';
 import {
   MIDDLE_FINGER,

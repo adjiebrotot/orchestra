@@ -1,8 +1,8 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
-import type { InstrumentId } from '../models/instruments/types.ts';
-import { boneIndex } from '../models/rig.ts';
-import { DIGITS } from '../models/body-format.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import { DIGITS } from '@pawchestra/core/models/body-format.ts';
 import { X_AXIS, Y_AXIS, Z_AXIS } from './axes.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { instrumentWeight, poseBowed } from './bowed.ts';
@@ -60,7 +60,7 @@ import { PIANO_KEY_COUNT, keyLevelsAt } from './piano-keys.ts';
 import { HARP_STRING_COUNT, stringSwingsAt } from './harp-strings.ts';
 import { poseHarpFeet } from './harp-feet.ts';
 import { pedalNotchesAt } from './harp-pedals.ts';
-import { HARP_PEDALS } from '../models/instruments/harp.ts';
+import { HARP_PEDALS } from '@pawchestra/core/models/instruments/harp.ts';
 import {
   createSmallState,
   cymbalSwingAt,

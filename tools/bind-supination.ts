@@ -49,9 +49,9 @@ import {
   treeCacheFile,
   withTempFolder,
 } from './ref-tree.ts';
-import { isSpeciesId } from '../src/models/species.ts';
-import type { SpeciesId } from '../src/models/species.ts';
-import type { Side } from '../src/models/body-format.ts';
+import { isSpeciesId } from '@pawchestra/core/models/species.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
+import type { Side } from '@pawchestra/core/models/body-format.ts';
 
 /** The sides of the arms. */
 const SIDES = ['L', 'R'] as const;

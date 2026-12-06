@@ -1,9 +1,9 @@
 import { ShaderChunk, Vector2, Vector3, Vector4 } from 'three';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 
-import { LAMP_RIG, lampFootXs, lampFootprint } from '../models/beam.ts';
-import type { LampSet } from '../models/beam.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import { LAMP_RIG, lampFootXs, lampFootprint } from '@pawchestra/core/models/beam.ts';
+import type { LampSet } from '@pawchestra/core/models/beam.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 
 /**
  * The pool of the stage lights (design 4.5). Each spotlight gives a place of the stage a part of

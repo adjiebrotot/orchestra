@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { Quaternion } from 'three';
 import { note, programChange, tempo, timeSignature, track } from '@pawchestra/core/midi/smf.ts';
-import { boneIndex } from '../models/rig.ts';
-import type { BoneName } from '../models/rig.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import {
   stringQuartetFile,
   stringSextetFile,
   violinPianoDuoFile,
   windQuintetFile,
-} from '../models/test-chamber.ts';
+} from '@pawchestra/core/models/test-chamber.ts';
 import { pianoSoloFile } from '@pawchestra/core/score/test-audit-files.ts';
 import { LEADER_NOD, countInAt } from './count-in.ts';
 import { boneRotation } from './frames.ts';

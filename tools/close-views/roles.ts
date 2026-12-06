@@ -3,8 +3,8 @@
  * the fill light, and the gallery path of a view.
  */
 import type { GalleryMove, GalleryProbe } from '../../src/gallery/items.ts';
-import type { SpeciesId } from '../../src/models/species.ts';
-import type { InstrumentId } from '../../src/models/instruments/types.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 import type { Recast } from '../../src/pose/test-scene.ts';
 import { findRole } from '../fold-probe.ts';
 

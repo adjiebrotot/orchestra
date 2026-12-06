@@ -2,7 +2,7 @@
 
 This folder holds the Tripo P2 source mesh of the hippo (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/hippo.ts`, which this chain writes:
+`packages/core/src/models/bodies/hippo.ts`, which this chain writes:
 
 ```text
 tripo-p2/hippo.fbx             source mesh with quad faces
@@ -14,7 +14,7 @@ tripo-hand/hippo.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/hippo.rig.glb       rigged mesh, with its summary hippo.rig.json
    │  pnpm body-module hippo   the same run
    v
-src/models/bodies/hippo.ts     body of the app
+packages/core/src/models/bodies/hippo.ts     body of the app
 ```
 
 `tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
@@ -282,7 +282,7 @@ its full weight in the play.
 normal of the faces at its vertex, as the smooth shading of an FBX viewer.
 
 **Stance.** The hippo stands at its contrabass in the pose of the source (`standingBody()` of
-`src/models/body-rig.ts`). The bind keeps the legs of the source: the leg turns of the config are
+`packages/core/src/models/body-rig.ts`). The bind keeps the legs of the source: the leg turns of the config are
 the turn from the source legs to the same legs (`tools/rig/leg_turns.py <config> 105.6 -10.1
 -6.1`). With the seated thighs of the old hippo (25 degrees down), the short thighs pushed into the
 round belly in the bind, and the normals of the export showed the dents and a fold on the belly in

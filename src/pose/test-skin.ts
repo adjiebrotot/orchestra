@@ -1,16 +1,16 @@
 import { Vector3 } from 'three';
 
-import { BODY_BONES } from '../models/body-format.ts';
+import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
 import {
   CLOSED_EYE_SCALE,
   createBodyPose,
   poseBodyBones,
   skinBodyMesh,
   bodyOffsets,
-} from '../models/body-rig.ts';
-import type { BodyRig } from '../models/body-rig.ts';
-import { toVec3 } from '../models/tuples.ts';
-import type { Vec3 } from '../models/tuples.ts';
+} from '@pawchestra/core/models/body-rig.ts';
+import type { BodyRig } from '@pawchestra/core/models/body-rig.ts';
+import { toVec3 } from '@pawchestra/core/models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { posePoint } from './frames.ts';
 import type { PosedSkeleton } from './test-kinematics.ts';
 

@@ -1,11 +1,11 @@
 import { MathUtils, PerspectiveCamera, Vector3 } from 'three';
 
 import { FIELD_OF_VIEW, NEAR, VIEW_OFFSET_Y, defaultDistance, farPlane } from '../shots/view.ts';
-import { CONDUCTOR } from './cast.ts';
-import type { SceneLayout } from './layout.ts';
-import type { ModelCache } from './model-cache.ts';
-import { boneIndex } from './rig.ts';
-import type { BoneName } from './rig.ts';
+import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
+import type { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
 
 /** The size of the image of a check, in pixels: the desktop view of design 9.7. */
 const IMAGE = { width: 1440, height: 900 } as const;

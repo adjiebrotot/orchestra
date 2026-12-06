@@ -266,12 +266,12 @@ size change needs no hold edit (5.3, "Units").
 
 Code builds the instruments and the props as meshes with vertex colors. Each species
 has a body: a source mesh, rigged into the body format. The app reads only the modules
-of `src/models/bodies/`, and the tools make them from the meshes:
+of `packages/core/src/models/bodies/`, and the tools make them from the meshes:
 
 ```text
 source FBX + chain (tools/blender/hand/<a>/)  ->  build.py (headless Blender)  ->  <a>.blend
   ->  pnpm rig-export <a> (headless Blender)  ->  <a>.rig.glb
-  ->  pnpm body-module <a> (no Blender)  ->  src/models/bodies/<a>.ts and <a>-uvs.ts (the app reads only these)
+  ->  pnpm body-module <a> (no Blender)  ->  packages/core/src/models/bodies/<a>.ts and <a>-uvs.ts (the app reads only these)
 ```
 
 The simple route makes the `.blend` of a new body with one script ("Simple route"), and a person
@@ -325,14 +325,14 @@ each vertex and each joint by one rule, and a run gives the same bytes again. Th
 - **Intake spec.** A new mesh comes with its arms apart from the trunk and with clean quad rings,
   as the table below gives, so that the rig keeps its faces and adds only the arm segments and the
   weights.
-- **Triangle budget.** The budget of a body (`BODY_BUDGET` of `src/models/test-body-budgets.ts`) gives the
+- **Triangle budget.** The budget of a body (`BODY_BUDGET` of `packages/core/src/models/test-body-budgets.ts`) gives the
   most triangles and the largest gzip size of the packed mesh, a little above the largest Tripo
   body. `pnpm body-module` stops above it and writes no module. The rhino and the bear have budgets
   of their own (`BODY_BUDGET_EXCEPTIONS`), because their Tripo sources have about 1.6 times the
   faces of the other sources. The first download of 1 MB and the frame time of 9.7 stay the limits.
   The whole scene has no triangle limit of its own.
 - **Licenses.** The project author made the meshes with Meshy or Tripo on a paid plan, and holds
-  their rights. The files of `assets/models/` and `src/models/bodies/` are under CC BY-NC 4.0 (the
+  their rights. The files of `assets/models/` and `packages/core/src/models/bodies/` are under CC BY-NC 4.0 (the
   `README.md` of the repository), with no entry in the third-party license file (7.3).
 - **Test mannequin.** `tools/blender/mannequin.py` makes an original test body for the rig chain
   and for the Mixamo route (`assets/models/mannequin/README.md`). The preset `human` has the
@@ -576,7 +576,7 @@ source mesh  ->  edits by hand in Blender (loop edges, smoothed vertices)  ->  m
   ->  armature, weights, bind, and shape keys by hand (body_armature.py can start them)
   ->  eye objects (place_eyes() of tools/blender/body_eyes.py), or eye faces of the mesh
   ->  pnpm rig-export <s>  ->  <s>.rig.glb + <s>.rig.json (a text summary for diffs)
-  ->  pnpm body-module <s>  ->  src/models/bodies/<s>.ts and <s>-uvs.ts
+  ->  pnpm body-module <s>  ->  packages/core/src/models/bodies/<s>.ts and <s>-uvs.ts
 ```
 
 In a rig made by hand, the mesh of the `.blend` is the source of truth, and no tool makes it
@@ -1211,7 +1211,7 @@ interface SeatExtras {
 ### Retarget and render
 
 ```text
- src/models/bodies/<a>.ts: Body (packed mesh, heads, palms, sheet arms)
+ packages/core/src/models/bodies/<a>.ts: Body (packed mesh, heads, palms, sheet arms)
         | bodyRig() (models/body-rig.ts)
         v
  BodyRig: the skeleton of the player (arms straight down), the constants of the arms
@@ -3048,7 +3048,7 @@ curved side of the piano and turns a little to the pianist.
 
 ## 4.6 Model inventory
 
-Each body is a module of `src/models/bodies/` (4.4). The instruments are in
+Each body is a module of `packages/core/src/models/bodies/` (4.4). The instruments are in
 `models/instruments/`.
 
 | Section    | Species         | Body file             | Support         |

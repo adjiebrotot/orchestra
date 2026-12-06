@@ -6,14 +6,14 @@ import { pathToFileURL } from 'node:url';
 
 import { Box3, MathUtils, Matrix4, Quaternion, Ray, Triangle, Vector3 } from 'three';
 
-import { SPECIES_COLORS } from '../src/models/colors.ts';
-import type { SpeciesColors } from '../src/models/colors.ts';
-import { EYE, eyeAxes, ovalCorners } from '../src/models/eyes.ts';
-import type { EyeBend, OvalFaces, SurfacePoint } from '../src/models/eyes.ts';
-import { PIANO_BENCH } from '../src/models/instruments/piano.ts';
-import type { Finish } from '../src/models/mesh.ts';
-import { CHAIR_BACK_CLEARANCE } from '../src/models/player.ts';
-import { CHAIR, CHAIR_LEG } from '../src/models/props.ts';
+import { SPECIES_COLORS } from '@pawchestra/core/models/colors.ts';
+import type { SpeciesColors } from '@pawchestra/core/models/colors.ts';
+import { EYE, eyeAxes, ovalCorners } from '@pawchestra/core/models/eyes.ts';
+import type { EyeBend, OvalFaces, SurfacePoint } from '@pawchestra/core/models/eyes.ts';
+import { PIANO_BENCH } from '@pawchestra/core/models/instruments/piano.ts';
+import type { Finish } from '@pawchestra/core/models/mesh.ts';
+import { CHAIR_BACK_CLEARANCE } from '@pawchestra/core/models/player.ts';
+import { CHAIR, CHAIR_LEG } from '@pawchestra/core/models/props.ts';
 import {
   COLOR_STEPS,
   OPTIONAL_BODY_BONES,
@@ -27,7 +27,7 @@ import {
   packBodyPalette,
   packBodyUvs,
   unpackBodyMesh,
-} from '../src/models/body-format.ts';
+} from '@pawchestra/core/models/body-format.ts';
 import type {
   Side,
   Body,
@@ -41,15 +41,15 @@ import type {
   BodyTriangle,
   BodyTriangleUvs,
   BodyVertex,
-} from '../src/models/body-format.ts';
-import type { Quat, Vec3 } from '../src/models/tuples.ts';
-import { bodyBudget, gzipSize } from '../src/models/test-body-budgets.ts';
+} from '@pawchestra/core/models/body-format.ts';
+import type { Quat, Vec3 } from '@pawchestra/core/models/tuples.ts';
+import { bodyBudget, gzipSize } from '@pawchestra/core/models/test-body-budgets.ts';
 import { ROOT, sha256 } from './ref-tree.ts';
 import { paletteMap } from './body-palette.ts';
 import type { PaletteMap } from './body-palette.ts';
 
 /** The folder of the modules of the bodies (design 4.4). */
-const BODY_DIR = join(ROOT, 'src', 'models', 'bodies');
+const BODY_DIR = join(ROOT, 'packages', 'core', 'src', 'models', 'bodies');
 
 /**
  * The settings of one animal of the body that the app shows. A hand rig holds the facts of its
@@ -156,7 +156,7 @@ interface AnimalSettings {
    * pig. The middle of the mouth is then the front of the lips at this height ({@link mouthOf}).
    * Read the height from a cut of the head with the middle plane: the crease between the lips.
    * With no value, the mouth lies `MOUTH_DROP` H below the tip of the nose
-   * (`src/models/body.ts`).
+   * (`packages/core/src/models/body.ts`).
    */
   readonly mouthHeight?: number;
   /**
@@ -3723,7 +3723,7 @@ async function writeBodyModule(
 }
 
 /** The module of the head height and the seat height of each body (design 7.2). */
-const HEIGHTS_MODULE = join(ROOT, 'src', 'models', 'body-heights.ts');
+const HEIGHTS_MODULE = join(ROOT, 'packages', 'core', 'src', 'models', 'body-heights.ts');
 
 /**
  * Writes the TypeScript module of the head height and the seat height of each body. The
@@ -3744,7 +3744,7 @@ function bodyHeightsModule(bodies: ReadonlyMap<string, Body>): string {
     '',
     '/**',
     ' * The head height and the seat height of each body (design 4.4), in meters, by the value',
-    ' * of `SpeciesParams.body`: the values of the module of each body in `src/models/bodies/`. The',
+    ' * of `SpeciesParams.body`: the values of the module of each body in `packages/core/src/models/bodies/`. The',
     ' * layout reads them before the app loads the bodies of a piece (design 7.2). The command',
     ' * `pnpm body-module` writes this file. Do not change it by hand.',
     ' */',
@@ -3842,7 +3842,7 @@ async function readBodyGlb(file: string, animal: string): Promise<Buffer> {
 }
 
 /**
- * Stops a body above its budget (`bodyBudget()` of `src/models/test-body-budgets.ts`, design 4.4, 7.2).
+ * Stops a body above its budget (`bodyBudget()` of `packages/core/src/models/test-body-budgets.ts`, design 4.4, 7.2).
  *
  * @param animal The id of the animal.
  * @param body The body.
@@ -3864,7 +3864,7 @@ function checkBudget(animal: string, body: Body): void {
   }
   if (faults.length > 0) {
     throw new Error(
-      `The body ${animal} is above its budget: ${faults.join(' and ')}. The module stays as it was. Make the mesh smaller, or change the budget in src/models/test-body-budgets.ts with its reason.`,
+      `The body ${animal} is above its budget: ${faults.join(' and ')}. The module stays as it was. Make the mesh smaller, or change the budget in packages/core/src/models/test-body-budgets.ts with its reason.`,
     );
   }
   console.log(

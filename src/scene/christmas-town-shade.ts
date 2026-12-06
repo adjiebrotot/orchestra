@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 
 /**
  * The contact shade of the Christmas town (design 4.5, venues): a soft dark shade on the ground

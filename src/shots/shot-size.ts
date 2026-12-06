@@ -1,4 +1,4 @@
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { FILM_GRAMMAR } from './grammar.ts';
 import type { Subject } from './subjects.ts';
 import { CINEMA_ASPECT } from './view.ts';

@@ -14,10 +14,10 @@ import { REAL_VIOLINS, holdReach, ruleSize } from './hold-reach.ts';
 import { findRole } from './fold-probe.ts';
 import { setHolds } from './hold-sets.ts';
 import { isSizedWind, windRule } from './wind-size.ts';
-import type { InstrumentId } from '../src/models/instruments/types.ts';
-import { isScaledInstrument } from '../src/models/instruments/types.ts';
-import { SCALE_PARAMS, SPECIES } from '../src/models/species.ts';
-import type { SpeciesId, SpeciesParams } from '../src/models/species.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
+import { isScaledInstrument } from '@pawchestra/core/models/instruments/types.ts';
+import { SCALE_PARAMS, SPECIES } from '@pawchestra/core/models/species.ts';
+import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.ts';
 
 /**
  * The real total lengths of each instrument under the chin, from the tail end to the scroll, in

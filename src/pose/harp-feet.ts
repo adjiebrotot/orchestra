@@ -1,11 +1,11 @@
 import { Quaternion, Vector3 } from 'three';
 
-import { HARP_PEDALS, harpPedalFoot } from '../models/instruments/harp.ts';
-import { placePoint } from '../models/instruments/hold.ts';
-import type { PlayerModel } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
-import { toVec3 } from '../models/tuples.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import { HARP_PEDALS, harpPedalFoot } from '@pawchestra/core/models/instruments/harp.ts';
+import { placePoint } from '@pawchestra/core/models/instruments/hold.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import { toVec3 } from '@pawchestra/core/models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { NO_TURN } from './axes.ts';
 import { setBoneRotation } from './frames.ts';
 import { createFootState, footStateAt } from './harp-pedals.ts';

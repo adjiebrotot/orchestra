@@ -2,7 +2,7 @@ import type { Body } from './body-format.ts';
 
 /**
  * The head height and the seat height of each body (design 4.4), in meters, by the value
- * of `SpeciesParams.body`: the values of the module of each body in `src/models/bodies/`. The
+ * of `SpeciesParams.body`: the values of the module of each body in `packages/core/src/models/bodies/`. The
  * layout reads them before the app loads the bodies of a piece (design 7.2). The command
  * `pnpm body-module` writes this file. Do not change it by hand.
  */

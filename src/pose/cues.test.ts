@@ -9,8 +9,8 @@ import {
   track,
 } from '@pawchestra/core/midi/smf.ts';
 import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { CONDUCTOR } from '../models/cast.ts';
-import { boneIndex } from '../models/rig.ts';
+import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import type { SectionId } from '@pawchestra/core/score/types.ts';
 import { CUE_MOTION, CUE_RULES, findEntries, handWeight, lookWeight } from './cues.ts';

@@ -13,13 +13,13 @@ import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { vocalSoloistsFile } from '@pawchestra/core/score/test-vocal-soloists.ts';
 import type { Score, SectionSize } from '@pawchestra/core/score/types.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
-import { seatingFormOf } from '../seating/index.ts';
-import { CONDUCTOR, castScore } from './cast.ts';
-import { orchestraOf } from './orchestra.ts';
-import { obstacleOf, obstaclesTouch } from './footprint.ts';
-import type { PlacedBox } from './footprint.ts';
-import { SEATED_ARC } from './layout.ts';
-import type { PlayerPlace, SceneLayout } from './layout.ts';
+import { seatingFormOf } from '@pawchestra/core/seating/index.ts';
+import { CONDUCTOR, castScore } from '@pawchestra/core/models/cast.ts';
+import { orchestraOf } from '@pawchestra/core/models/orchestra.ts';
+import { obstacleOf, obstaclesTouch } from '@pawchestra/core/models/footprint.ts';
+import type { PlacedBox } from '@pawchestra/core/models/footprint.ts';
+import { SEATED_ARC } from '@pawchestra/core/models/layout.ts';
+import type { PlayerPlace, SceneLayout } from '@pawchestra/core/models/layout.ts';
 import {
   CHAMBER,
   CONDUCTOR_OBSTACLE,
@@ -34,22 +34,22 @@ import {
   layoutObstacles,
   layoutScene,
   placesOfCast,
-} from './layout-scene.ts';
-import type { Vec3 } from './tuples.ts';
-import { ModelCache } from './model-cache.ts';
-import { PIANO_FRONT_H, PIANO_SCALE } from './instruments/piano.ts';
-import { buildPlayer } from './player.ts';
-import { boneIndex } from './rig.ts';
-import { PODIUM_SIZE, STAGE_CORNER_CUT } from './stage.ts';
-import { choirFile } from './test-choir.ts';
-import { perf60File } from './test-perf-60.ts';
+} from '@pawchestra/core/models/layout-scene.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import { PIANO_FRONT_H, PIANO_SCALE } from '@pawchestra/core/models/instruments/piano.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import { PODIUM_SIZE, STAGE_CORNER_CUT } from '@pawchestra/core/models/stage.ts';
+import { choirFile } from '@pawchestra/core/models/test-choir.ts';
+import { perf60File } from '@pawchestra/core/models/test-perf-60.ts';
 import { pianoSoloFile, violinConcertinoFile } from '@pawchestra/core/score/test-audit-files.ts';
 import {
   stringQuartetFile,
   stringSextetFile,
   violinPianoDuoFile,
   windQuintetFile,
-} from './test-chamber.ts';
+} from '@pawchestra/core/models/test-chamber.ts';
 import {
   PLAYING_BONES,
   WIDE_VIEWS,

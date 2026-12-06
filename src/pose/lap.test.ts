@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { Quaternion, Vector3 } from 'three';
 
-import { buildPlayer } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import { BIND_ROTATIONS } from './frames.ts';
 import { armRig } from './ik.ts';
 import { lapHand, lapPoint } from './lap.ts';

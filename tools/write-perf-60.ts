@@ -2,7 +2,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { writeSmf } from '@pawchestra/core/midi/smf.ts';
-import { perf60File } from '../src/models/test-perf-60.ts';
+import { perf60File } from '@pawchestra/core/models/test-perf-60.ts';
 
 /** The length of `perf-60.mid` in chords: one chord each second, 60 s of notes (design 9.5). */
 const PERF_60_CHORDS = 60;

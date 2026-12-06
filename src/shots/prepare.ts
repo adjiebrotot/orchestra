@@ -1,7 +1,7 @@
-import { insideBeam } from '../models/beam.ts';
-import { ModelCache } from '../models/model-cache.ts';
-import type { SceneLayout } from '../models/layout.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import { insideBeam } from '@pawchestra/core/models/beam.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { lastAtOrBefore } from '../pose/blend.ts';
 import type { PosePlan } from '../pose/plan.ts';
 import { decisionRandom } from '../pose/random.ts';

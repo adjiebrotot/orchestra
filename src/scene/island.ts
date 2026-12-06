@@ -10,8 +10,8 @@ import {
 } from 'three';
 import type { BufferGeometry, DataTexture } from 'three';
 
-import { STAGE_CORNER_CUT } from '../models/stage.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import { STAGE_CORNER_CUT } from '@pawchestra/core/models/stage.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { mulberry32 } from '../pose/random.ts';
 import {

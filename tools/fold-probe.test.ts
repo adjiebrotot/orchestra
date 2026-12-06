@@ -2,7 +2,7 @@ import { Matrix4, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
-import { BODY_BONES } from '../src/models/body-format.ts';
+import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
 import {
   FOLD_FORMAT,
   FOLD_ROLES,
@@ -44,7 +44,7 @@ import type {
 } from './fold-probe.ts';
 import { ROOT, formatVersion, refRoleKeys } from './ref-tree.ts';
 import { ANIMALS } from './body-module.ts';
-import type { Quat } from '../src/models/tuples.ts';
+import type { Quat } from '@pawchestra/core/models/tuples.ts';
 
 /** The identity matrix, column by column. */
 const IDENTITY = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];

@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { layoutScene } from '../models/layout-scene.ts';
-import { ModelCache } from '../models/model-cache.ts';
-import { violinPianoDuoFile } from '../models/test-chamber.ts';
+import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import { violinPianoDuoFile } from '@pawchestra/core/models/test-chamber.ts';
 import { writeSmf } from '@pawchestra/core/midi/smf.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import {

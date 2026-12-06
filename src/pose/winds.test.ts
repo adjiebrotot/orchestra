@@ -10,9 +10,9 @@ import {
   track,
 } from '@pawchestra/core/midi/smf.ts';
 import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
-import type { Vec3 } from '../models/tuples.ts';
-import { boneIndex } from '../models/rig.ts';
-import type { BoneName } from '../models/rig.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import { ARM_REACH } from './ik.ts';
 import { poseAt } from './pose-at.ts';
 import {

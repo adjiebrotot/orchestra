@@ -2,7 +2,7 @@
 
 This folder holds the Tripo P2 source mesh of the monkey (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/monkey.ts`, which this chain writes:
+`packages/core/src/models/bodies/monkey.ts`, which this chain writes:
 
 ```text
 tripo-p2/monkey.fbx             source mesh with quad faces
@@ -14,7 +14,7 @@ tripo-hand/monkey.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/monkey.rig.glb       rigged mesh, with its summary monkey.rig.json
    │  pnpm body-module monkey   the same run
    v
-src/models/bodies/monkey.ts     body of the app
+packages/core/src/models/bodies/monkey.ts     body of the app
 ```
 
 `tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
@@ -188,7 +188,7 @@ The weights do not change: the nose vertices keep the row {`head` 1}. The head c
 does not move, so the armature has no `headShift`. The nose keeps the colors of the source map. In
 the hall light it reads as the nose of the FBX file, so the map tool does not change it.
 
-**Stance.** The monkey has no chair (`noChair` of `src/models/species.ts`). The property `seat` is
+**Stance.** The monkey has no chair (`noChair` of `packages/core/src/models/species.ts`). The property `seat` is
 {`prop` `chair`, `front` -0.04, `back` -0.11, `halfWidth` 0.15}: a seat under the back of the
 haunch, behind the heels, which only sets the seat height of the export. The seat height is
 0.401 m (0.292 m on the monkey of main), so the soles stay on the floor in the app. The legs keep

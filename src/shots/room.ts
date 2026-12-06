@@ -1,4 +1,4 @@
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { writeKeyPosition } from './camera-keys.ts';
 
 /**

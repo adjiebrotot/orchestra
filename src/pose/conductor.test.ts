@@ -10,10 +10,10 @@ import {
   track,
 } from '@pawchestra/core/midi/smf.ts';
 import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { CONDUCTOR } from '../models/cast.ts';
-import { buildPlayer } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
-import type { BoneName } from '../models/rig.ts';
+import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import { CONDUCTOR_HOLD, conductorBeatPoint } from './conductor.ts';
 import { countInAt } from './count-in.ts';
 import { CUE_MOTION, prepOf } from './cues.ts';

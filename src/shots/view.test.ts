@@ -12,7 +12,7 @@ import {
   portraitShare,
   wideView,
 } from './view.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 
 describe('defaultView', () => {
   it('puts the camera in front of the stage on the audience axis (design 4.5, scene.png 01)', () => {

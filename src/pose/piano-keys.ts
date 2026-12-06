@@ -1,4 +1,4 @@
-import { PIANO } from '../models/instruments/piano.ts';
+import { PIANO } from '@pawchestra/core/models/instruments/piano.ts';
 import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { CHORD_SEC } from './note-groups.ts';

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { layoutScene } from '../models/layout-scene.ts';
-import { ModelCache } from '../models/model-cache.ts';
+import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import { PLAYING } from '../pose/test-scene.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { cameraAt, createCameraPose } from './camera-at.ts';

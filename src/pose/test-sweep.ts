@@ -1,9 +1,9 @@
 import { Triangle, Vector3 } from 'three';
 
-import { VIOLIN } from '../models/instruments/strings.ts';
-import type { PlayerModel } from '../models/player.ts';
-import { BONE_NAMES, boneIndex } from '../models/rig.ts';
-import type { BoneName } from '../models/rig.ts';
+import { VIOLIN } from '@pawchestra/core/models/instruments/strings.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { BONE_NAMES, boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import type { Score } from '@pawchestra/core/score/types.ts';
 import { HEAD_BONES, closedDepth, surfaceGap, surfaceNearest } from './test-clearance.ts';
 import type { ClosedSurface } from './test-clearance.ts';

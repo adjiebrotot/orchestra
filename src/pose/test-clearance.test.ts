@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { MathUtils, Quaternion, Triangle, Vector3 } from 'three';
 
-import { buildPlayer } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import { createMaterials } from '../scene/geometry.ts';
 import { applyPose, createPlayerGeometry, createPlayerMesh } from '../scene/player.ts';
 import { BIND_ROTATIONS } from './frames.ts';

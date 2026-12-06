@@ -54,14 +54,14 @@ import { toWebp } from './screenshots.ts';
 import { DEMOS, DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
 import { bodyBoundsOf, speciesItems } from '../src/gallery/items.ts';
-import type { Side } from '../src/models/body-format.ts';
-import type { Vec3 } from '../src/models/tuples.ts';
+import type { Side } from '@pawchestra/core/models/body-format.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import {
   createBodyPose,
   poseBodyBones,
   skinBodyMesh,
   bodyOffsets,
-} from '../src/models/body-rig.ts';
+} from '@pawchestra/core/models/body-rig.ts';
 import { countInAt } from '../src/pose/count-in.ts';
 import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
 import { PLAYING, allAudible } from '../src/pose/test-scene.ts';

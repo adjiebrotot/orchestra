@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildPlayer } from '../models/player.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
 import { bowedRig, holdOf } from './bowed-rig.ts';
 
 describe('the reached part of the bow hair (design 5.3)', () => {

@@ -1,11 +1,11 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
-import type { PlayerModel } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
-import { BATON_ALONG, BATON_TOP } from '../models/instruments/baton.ts';
-import { placePoint } from '../models/instruments/hold.ts';
-import { toVec3 } from '../models/tuples.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import { BATON_ALONG, BATON_TOP } from '@pawchestra/core/models/instruments/baton.ts';
+import { placePoint } from '@pawchestra/core/models/instruments/hold.ts';
+import { toVec3 } from '@pawchestra/core/models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { smoothstep } from '@pawchestra/core/math.ts';
 import { X_AXIS, Y_AXIS, Z_AXIS } from './axes.ts';
 import { mixPole, mixRotation } from './blend.ts';

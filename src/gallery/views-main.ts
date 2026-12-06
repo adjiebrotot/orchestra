@@ -12,10 +12,10 @@ import {
 } from 'three';
 import type { MeshStandardMaterial } from 'three';
 
-import { buildPlayer } from '../models/player.ts';
-import type { PlayerModel } from '../models/player.ts';
-import { buildMusicStand, buildSupport } from '../models/props.ts';
-import { PODIUM_SIZE, buildPodium } from '../models/stage.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { buildMusicStand, buildSupport } from '@pawchestra/core/models/props.ts';
+import { PODIUM_SIZE, buildPodium } from '@pawchestra/core/models/stage.ts';
 import type { AnimalPose } from '../pose/types.ts';
 import { bodyMapsSettled } from '../scene/body-texture.ts';
 import { createMaterials } from '../scene/geometry.ts';
@@ -31,7 +31,7 @@ import { GRADE_FUNCTION } from '../scene/post-shaders.ts';
 import { loadBodies } from '../app/body-loads.ts';
 import { demoUrl } from '../app/demos.ts';
 import { fetchPlainBytes } from '../audio/plain-bytes.ts';
-import { layoutScene } from '../models/layout-scene.ts';
+import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import { conductorPose, gripPose, playingPoses } from './view-poses.ts';
 import { VIEWS_PAGE_SIZE, VIEW_ELEVATION_DEG, VIEW_LIGHT, viewPageOf, viewTurn } from './views.ts';

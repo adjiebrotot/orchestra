@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { Quaternion, Vector3 } from 'three';
 
-import { buildPlayer } from '../models/player.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
 import { ARM_REACH, armBindOf, armRig, limitReach, solveArm, solveTwoBone } from './ik.ts';
 import type { ArmBind } from './ik.ts';
 

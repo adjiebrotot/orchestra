@@ -25,15 +25,15 @@ import type {
   WebGLShadowMap,
 } from 'three';
 
-import { rimLightPlace } from '../models/beam.ts';
-import type { LampSet } from '../models/beam.ts';
-import { BODY_BONES, DIGIT_BONES } from '../models/body-format.ts';
-import { CONDUCTOR } from '../models/cast.ts';
-import type { PlacedBox } from '../models/footprint.ts';
-import type { SceneLayout } from '../models/layout.ts';
-import { layoutObstacles } from '../models/layout-scene.ts';
-import { boneIndex } from '../models/rig.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import { rimLightPlace } from '@pawchestra/core/models/beam.ts';
+import type { LampSet } from '@pawchestra/core/models/beam.ts';
+import { BODY_BONES, DIGIT_BONES } from '@pawchestra/core/models/body-format.ts';
+import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
+import type { PlacedBox } from '@pawchestra/core/models/footprint.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
+import { layoutObstacles } from '@pawchestra/core/models/layout-scene.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { headOf } from '../pose/plan.ts';
 import type { ScenePose } from '../pose/types.ts';
 import { freeBeamOpacity } from '../shots/beam-opacity.ts';
@@ -42,9 +42,9 @@ import { CONDUCTOR_OWNER } from '../shots/clearance.ts';
 import type { ShotRoom } from '../shots/room.ts';
 import type { CameraPose } from '../shots/types.ts';
 import { CINEMA_ASPECT } from '../shots/view.ts';
-import type { ModelCache } from '../models/model-cache.ts';
-import { buildSceneProps } from '../models/props.ts';
-import { STAGE_THICKNESS, buildSheets } from '../models/stage.ts';
+import type { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import { buildSceneProps } from '@pawchestra/core/models/props.ts';
+import { STAGE_THICKNESS, buildSheets } from '@pawchestra/core/models/stage.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { StageCamera } from './camera.ts';
 import { disposeTree } from './dispose.ts';

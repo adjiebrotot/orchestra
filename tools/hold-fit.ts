@@ -116,13 +116,13 @@ import {
   sweepDemos,
 } from './pose-depth.ts';
 import type { DemoResult, GapsOf, StoredDepth, StoredResult } from './pose-depth.ts';
-import { BODY_BONES } from '../src/models/body-format.ts';
-import type { Side } from '../src/models/body-format.ts';
+import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
+import type { Side } from '@pawchestra/core/models/body-format.ts';
 import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
-import { twistAngle } from '../src/models/body-rig.ts';
-import type { BodyRig } from '../src/models/body-rig.ts';
-import type { Quat } from '../src/models/tuples.ts';
-import type { SpeciesId } from '../src/models/species.ts';
+import { twistAngle } from '@pawchestra/core/models/body-rig.ts';
+import type { BodyRig } from '@pawchestra/core/models/body-rig.ts';
+import type { Quat } from '@pawchestra/core/models/tuples.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import type { TestScene } from '../src/pose/test-scene.ts';
 import type { Technique } from '@pawchestra/core/score/types.ts';
 import { INSTRUMENT_PART, SWEEP_ROLES, recastSweep } from '../src/pose/test-sweep-roles.ts';
@@ -1021,7 +1021,7 @@ interface PawAngles {
 
 /**
  * Gives the angles of the mean turn of a paw from its forearm: the whole turn, the twist around
- * the forearm, and the swing with no twist (`twistAngle()` of `src/models/body-rig.ts`).
+ * the forearm, and the swing with no twist (`twistAngle()` of `packages/core/src/models/body-rig.ts`).
  *
  * @param turn The mean turn of the paw from the forearm.
  * @param axis The bind axis of the forearm, from the elbow to the wrist, as a unit vector.
@@ -1063,7 +1063,7 @@ interface ArmKeys {
 /**
  * Gives the turns of one arm from the skin matrices of a pose: the turn of the upper arm from the
  * bind pose in the axes of the chest, and of the paw from the forearm (`poseBodyBones()` of
- * `src/models/body-rig.ts`).
+ * `packages/core/src/models/body-rig.ts`).
  *
  * @param matrices The skin matrices, 16 numbers for each bone of `BODY_BONES`.
  * @param side The arm.

@@ -1,5 +1,5 @@
-import { runAll } from '@pawchestra/core/score/steps.ts';
-import type { Steps } from '@pawchestra/core/score/steps.ts';
+import { runAll } from '../score/steps.ts';
+import type { Steps } from '../score/steps.ts';
 import { INSTRUMENT_SUPPORTS, buildPlayerSteps } from './player.ts';
 import type { PlayerModel } from './player.ts';
 import type { Support } from './props.ts';

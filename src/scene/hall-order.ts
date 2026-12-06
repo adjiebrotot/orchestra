@@ -1,6 +1,6 @@
 import { Vector3, Vector4 } from 'three';
 
-import type { Rgb } from '../models/mesh.ts';
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import { addPrism, framePoint } from './hall-mesh.ts';
 import { addPilaster } from './hall-pilaster.ts';
 import type { PrismFace, TriangleList, WallFrame } from './hall-mesh.ts';

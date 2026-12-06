@@ -1,14 +1,14 @@
-import { MeshBuilder } from '../models/mesh.ts';
-import type { Rgb } from '../models/mesh.ts';
-import { STAGE_COLORS } from '../models/props.ts';
+import { MeshBuilder } from '@pawchestra/core/models/mesh.ts';
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
+import { STAGE_COLORS } from '@pawchestra/core/models/props.ts';
 import {
   PLANK_LENGTH,
   PLANK_LINE_WIDTH,
   PLANK_WIDTH,
   plankColor,
   plankHash,
-} from '../models/stage.ts';
-import type { StageParts } from '../models/stage.ts';
+} from '@pawchestra/core/models/stage.ts';
+import type { StageParts } from '@pawchestra/core/models/stage.ts';
 import { FRONT_STEP, frontCorners, frontZ } from './hall-front.ts';
 import { hallRoom } from './hall.ts';
 import type { HallRoom } from './hall-room.ts';

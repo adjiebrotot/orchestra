@@ -1,4 +1,4 @@
-import type { BoneName } from '../models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
 
 /**
  * The bone of the player that each bone of a Mixamo skeleton drives, or `null` for a bone that

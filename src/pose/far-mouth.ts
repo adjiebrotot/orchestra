@@ -1,6 +1,6 @@
 import { MathUtils, Vector3 } from 'three';
 
-import type { PlayerModel } from '../models/player.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
 import { armRig } from './ik.ts';
 
 /**

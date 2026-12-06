@@ -1,6 +1,6 @@
 import { MathUtils } from 'three';
 
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { lastAtOrBefore } from './blend.ts';
 import { gestureSize } from './loudness.ts';
 import { clamp01, smoothstep } from '@pawchestra/core/math.ts';

@@ -1,5 +1,5 @@
-import type { Rgb } from '../models/mesh.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { StageFront } from './hall-front.ts';
 import { addFacing } from './hall-mesh.ts';
 import type { TriangleList } from './hall-mesh.ts';

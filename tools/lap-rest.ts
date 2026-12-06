@@ -9,17 +9,17 @@ import { MathUtils, Ray, Triangle, Vector3 } from 'three';
 import { foldedFaces, mainBone, roleBodies, sideSplit } from './fold-probe.ts';
 import type { RoleSource, SideSplit } from './fold-probe.ts';
 import type { DemoFile } from '@pawchestra/core/test-demos.ts';
-import type { InstrumentId } from '../src/models/instruments/types.ts';
-import type { PlayerModel } from '../src/models/player.ts';
-import { BONE_NAMES, boneIndex } from '../src/models/rig.ts';
-import type { BoneName } from '../src/models/rig.ts';
-import type { SpeciesId } from '../src/models/species.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { BONE_NAMES, boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import {
   createBodyPose,
   poseBodyBones,
   skinBodyMesh,
   bodyOffsets,
-} from '../src/models/body-rig.ts';
+} from '@pawchestra/core/models/body-rig.ts';
 import { bowedRig, holdOf } from '../src/pose/bowed-rig.ts';
 import { countInAt } from '../src/pose/count-in.ts';
 import { isInFamily } from '../src/pose/family.ts';

@@ -1,17 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { tempo } from '@pawchestra/core/midi/smf.ts';
-import type { SmfEvent } from '@pawchestra/core/midi/smf.ts';
-import { patchedDemos } from '@pawchestra/core/test-demos.ts';
+import { tempo } from '../midi/smf.ts';
+import type { SmfEvent } from '../midi/smf.ts';
+import { patchedDemos } from '../test-demos.ts';
 import { choirFile } from '../models/test-choir.ts';
-import { scoreOf } from '@pawchestra/core/score/test-score.ts';
-import {
-  ORCHESTRA,
-  SOLOISTS,
-  choir,
-  vocalSoloistsFile,
-} from '@pawchestra/core/score/test-vocal-soloists.ts';
-import type { Score, SectionSize } from '@pawchestra/core/score/types.ts';
+import { scoreOf } from './test-score.ts';
+import { ORCHESTRA, SOLOISTS, choir, vocalSoloistsFile } from './test-vocal-soloists.ts';
+import type { Score, SectionSize } from './types.ts';
 
 /** Builds the score of a test piece. */
 function piece(parts: readonly SmfEvent[][], size: SectionSize = 'auto'): Score {

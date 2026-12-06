@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, DynamicDrawUsage, Mesh, Vector3 } from 'three';
 import type { MeshStandardMaterial, WebGLProgramParametersWithUniforms } from 'three';
 
-import type { HarpStrings } from '../models/instruments/hold.ts';
+import type { HarpStrings } from '@pawchestra/core/models/instruments/hold.ts';
 
 /** The look of the swing of the harp strings (design 4.5, 4.6). */
 export const STRING_SWING = {

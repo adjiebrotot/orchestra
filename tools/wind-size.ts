@@ -9,10 +9,15 @@
  *
  * Usage: node tools/wind-size.ts <trumpet | clarinet | flute> [<species>,...]
  */
-import { BRASS } from '../src/models/instruments/brass.ts';
-import { WOODWINDS } from '../src/models/instruments/woodwinds.ts';
-import { SCALE_PARAMS, SPECIES, SPECIES_IDS, isSpeciesId } from '../src/models/species.ts';
-import type { SpeciesId, SpeciesParams } from '../src/models/species.ts';
+import { BRASS } from '@pawchestra/core/models/instruments/brass.ts';
+import { WOODWINDS } from '@pawchestra/core/models/instruments/woodwinds.ts';
+import {
+  SCALE_PARAMS,
+  SPECIES,
+  SPECIES_IDS,
+  isSpeciesId,
+} from '@pawchestra/core/models/species.ts';
+import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.ts';
 import { windReach } from './hold-reach.ts';
 
 /** The winds with a size rule. */

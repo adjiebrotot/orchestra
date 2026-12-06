@@ -1,5 +1,5 @@
-import type { SceneLayout } from '../models/layout.ts';
-import type { ModelCache } from '../models/model-cache.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
+import type { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import { createScenePose, poseAt } from '../pose/pose-at.ts';
 import type { PreparedLayout, StageScene } from '../scene/stage-scene.ts';
 import { DEFAULT_SCENE } from '../scene/venue.ts';

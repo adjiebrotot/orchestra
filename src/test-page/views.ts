@@ -1,6 +1,6 @@
 import { MathUtils, Vector3 } from 'three';
 
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { CameraPose } from '../shots/types.ts';
 import { DEFAULT_TARGET, FIELD_OF_VIEW, orbitMinDistance } from '../shots/view.ts';
 

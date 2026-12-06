@@ -1,10 +1,15 @@
 import { Group, Mesh, MeshPhysicalMaterial, ShaderChunk, Vector3 } from 'three';
 import type { Texture, Vector4 } from 'three';
 
-import { STAGE_COLORS } from '../models/props.ts';
-import type { Vec3 } from '../models/tuples.ts';
-import { STAGE_CORNER_CUT, STAGE_LIP, WALNUT_PARTS, buildStage } from '../models/stage.ts';
-import type { StageParts } from '../models/stage.ts';
+import { STAGE_COLORS } from '@pawchestra/core/models/props.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import {
+  STAGE_CORNER_CUT,
+  STAGE_LIP,
+  WALNUT_PARTS,
+  buildStage,
+} from '@pawchestra/core/models/stage.ts';
+import type { StageParts } from '@pawchestra/core/models/stage.ts';
 import { createGeometry } from './geometry.ts';
 import { shadowChunkWithSamples } from './shadow-chunk.ts';
 import { addLightPool } from './light-pool.ts';

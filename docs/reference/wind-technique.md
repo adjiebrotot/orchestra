@@ -393,7 +393,7 @@ These facts hold for each wind player:
 ### 4.1 The trombone of the panda
 
 The panda plays with `PANDA_TROMBONE` and `PANDA_PLAY`. The trombone is `trombone()` of
-`src/models/instruments/brass.ts`.
+`packages/core/src/models/instruments/brass.ts`.
 
 The app follows these facts:
 
@@ -555,7 +555,7 @@ The app follows these facts:
   below the face. The horn lies across the body: the lead pipe goes from the mouthpiece along the
   hoop, the coil stands in front of the right side of the chest with its top at the height of the
   chin, and the bell opens back and to the right, beside the right side of the belly, off the leg
-  (`HORN`, `HORN_PLANE` of `src/models/instruments/brass.ts`). The left hoof lies beside the
+  (`HORN`, `HORN_PLANE` of `packages/core/src/models/instruments/brass.ts`). The left hoof lies beside the
   valve casings with its toes on the levers (`gripShiftL`). The right hoof lies in the bell near its
   axis and points into the bell (`HORN.palm`, `aimAcross`). The mouthpiece rests on the
   lips under the snout disc, at the mouth line of the body (`mouthHeight`, design 4.4). The Tripo
@@ -590,7 +590,7 @@ The app follows these facts:
   trumpet chart (7.3). The rim presses the lips 0.2 cm (`lipShift`). The monkey stands erect with
   the shoulders over the hips (1.8).
 - **The tuba (3, `RHINO_TUBA`).** The rhino stands, and the tuba stands against its body, so the
-  paws carry no weight (`INSTRUMENT_SUPPORTS.tuba` of `src/models/player.ts`). The right palm faces
+  paws carry no weight (`INSTRUMENT_SUPPORTS.tuba` of `packages/core/src/models/player.ts`). The right palm faces
   the valve tops, and the left paw grips the main branch at its back left side, with the back of
   the paw out to the left and the finger tips on the branch (`gripShiftL`, `aimSide`). The branch is
   about 15 cm wide, so the paw does not close around it. Both elbows point down and out, away from the rib cage. The bell stands at the
@@ -598,7 +598,7 @@ The app follows these facts:
   round belly (`play`, `TUBA_BELL_LEAN`). At rest, the tuba stays on the body: its top turns
   forward about its bottom bow, and the mouthpiece leaves the lips (`rest`, `restShift`). The rim rests on the lips with its top on the upper lip, and the lead
   pipe starts at the end of the mouthpiece shank, in front of the chin (`lipShift`, `tuba()` of
-  `src/models/instruments/brass.ts`).
+  `packages/core/src/models/instruments/brass.ts`).
 - **The size rule of the winds (2.1, 2.4, 3).** A recast trumpeter, clarinetist, or flutist plays
   a smaller instrument when its arms are short (`windRule()` of `tools/wind-size.ts`, design 4.6).
   The smallest size is the smallest instrument with the same hold and fingering, at the share of
@@ -959,7 +959,7 @@ Each source opened on 2026-10-18, except where its entry gives another date.
 
 ## 6. The parts of the instruments
 
-The models of `src/models/instruments/woodwinds.ts` and `brass.ts` follow these parts (design
+The models of `packages/core/src/models/instruments/woodwinds.ts` and `brass.ts` follow these parts (design
 4.6, "Winds").
 
 ### 6.1 Brass

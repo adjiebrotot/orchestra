@@ -1,13 +1,13 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
-import type { PlayerModel } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
-import { harpStringPosition } from '../models/instruments/harp.ts';
-import { placePoint } from '../models/instruments/hold.ts';
-import type { PlacedPiece } from '../models/instruments/hold.ts';
-import { pianoKeyFront } from '../models/instruments/piano.ts';
-import { IDENTITY, ORIGIN, toVec3 } from '../models/tuples.ts';
-import type { Quat, Vec3 } from '../models/tuples.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import { harpStringPosition } from '@pawchestra/core/models/instruments/harp.ts';
+import { placePoint } from '@pawchestra/core/models/instruments/hold.ts';
+import type { PlacedPiece } from '@pawchestra/core/models/instruments/hold.ts';
+import { pianoKeyFront } from '@pawchestra/core/models/instruments/piano.ts';
+import { IDENTITY, ORIGIN, toVec3 } from '@pawchestra/core/models/tuples.ts';
+import type { Quat, Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import { Z_AXIS } from './axes.ts';

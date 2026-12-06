@@ -1,10 +1,10 @@
-import type { PlayerCast } from '../models/cast.ts';
-import { reachOn } from '../models/footprint.ts';
-import { layoutObstacles, layoutSceneSteps } from '../models/layout-scene.ts';
-import type { SceneLayout } from '../models/layout.ts';
-import type { ModelCache } from '../models/model-cache.ts';
-import type { Support } from '../models/props.ts';
-import type { SpeciesId } from '../models/species.ts';
+import type { PlayerCast } from '@pawchestra/core/models/cast.ts';
+import { reachOn } from '@pawchestra/core/models/footprint.ts';
+import { layoutObstacles, layoutSceneSteps } from '@pawchestra/core/models/layout-scene.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
+import type { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import type { Support } from '@pawchestra/core/models/props.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { Score } from '@pawchestra/core/score/types.ts';
 

@@ -1,12 +1,12 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
-import type { PlayerModel } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
-import type { BoneName, Skeleton } from '../models/rig.ts';
-import { bindDepth, boneCorners, sliceBody } from '../models/slice-body.ts';
-import type { BodyPart } from '../models/slice-body.ts';
-import { toQuat } from '../models/tuples.ts';
-import type { Quat, Vec3 } from '../models/tuples.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName, Skeleton } from '@pawchestra/core/models/rig.ts';
+import { bindDepth, boneCorners, sliceBody } from '@pawchestra/core/models/slice-body.ts';
+import type { BodyPart } from '@pawchestra/core/models/slice-body.ts';
+import { toQuat } from '@pawchestra/core/models/tuples.ts';
+import type { Quat, Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { chainFrames, createFrame, posePoint } from './frames.ts';
 import type { Frame } from './frames.ts';
 import { hangingArm } from './hang.ts';

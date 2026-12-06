@@ -30,8 +30,8 @@ import { BODIES, BODY_UVS } from './bodies.ts';
 import { BODY_HEIGHTS } from './body-heights.ts';
 import { EYE_COLOR, EYE_LIGHT_COLOR } from './species.ts';
 import type { Vec3 } from './tuples.ts';
-import { runAll } from '@pawchestra/core/score/steps.ts';
-import type { Steps } from '@pawchestra/core/score/steps.ts';
+import { runAll } from '../score/steps.ts';
+import type { Steps } from '../score/steps.ts';
 
 /** The name of a body of a species (design 4.4): the value of `SpeciesParams.body`. */
 export type BodyName = keyof typeof BODY_HEIGHTS;

@@ -17,7 +17,7 @@
 import { Vector3 } from 'three';
 
 import { DEFAULT_DEMO } from '@pawchestra/core/contract/demos.ts';
-import type { Vec3 } from '../src/models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { demoLayout } from './demo-layout.ts';
 import { defaultCamera } from './look-regions.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';

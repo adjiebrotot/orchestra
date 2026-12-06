@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { MathUtils } from 'three';
 
-import { CONDUCTOR } from '../src/models/cast.ts';
-import { buildPlayer } from '../src/models/player.ts';
+import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
 import { CONDUCTOR_HOLD, conductorRig } from '../src/pose/conductor.ts';
 import { BOWED_HOLDS, holdOf } from '../src/pose/bowed-rig.ts';
 import { HANDS_HOLDS } from '../src/pose/hands.ts';

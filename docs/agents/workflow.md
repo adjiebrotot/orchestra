@@ -75,7 +75,7 @@ when another agent works on the repository at the same time. Then these rules ho
   comment gives the steps. It stops before the cherry-pick when the main checkout has an
   uncommitted edit of a file that the commits touch: wait, and run it again.
 - Never merge a conflict in a generated file by hand. The merge script writes a body module or
-  `src/models/body-heights.ts` again. Write a fitted table, such as `DEMO_LOUDNESS`
+  `packages/core/src/models/body-heights.ts` again. Write a fitted table, such as `DEMO_LOUDNESS`
   (`pnpm loudness --fit --write`), again with its tool after the merge.
 - Git ignores `scratch/` and `reports/`, so `git worktree remove --force` deletes them. The merge
   script copies them first. Do the same before a remove by hand.
@@ -115,7 +115,7 @@ These rules hold for each test:
   keep each git call plain.
 - Put a probe script in `scratch/` of your worktree. Git ignores the folder, and the checks skip
   it. Run it with `node scratch/<name>.ts`, with relative imports such as
-  `../src/models/species.ts`.
+  `../packages/core/src/models/species.ts`.
 - Run an image probe in Python with
   `uv run --no-project --with pillow --with numpy --with scipy python -I <script>`. The other
   Pythons of the machine have no numpy or no Pillow.

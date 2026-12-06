@@ -1,4 +1,4 @@
-import type { Rgb } from '../models/mesh.ts';
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import { addPrism } from './hall-mesh.ts';
 import type { PrismFace, TriangleList, WallFrame } from './hall-mesh.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';

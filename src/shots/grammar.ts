@@ -1,4 +1,4 @@
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { cameraAxes } from './camera-keys.ts';
 import type { Composition, ShotKey } from './types.ts';
 import { DEG } from '@pawchestra/core/math.ts';

@@ -54,12 +54,12 @@ import {
   withTempFolder,
   withoutOptions,
 } from './ref-tree.ts';
-import { obstaclesTouch } from '../src/models/footprint.ts';
-import type { Obstacle } from '../src/models/footprint.ts';
-import { layoutObstacles } from '../src/models/layout-scene.ts';
-import type { PlayerModel } from '../src/models/player.ts';
-import { boneIndex } from '../src/models/rig.ts';
-import type { BoneName } from '../src/models/rig.ts';
+import { obstaclesTouch } from '@pawchestra/core/models/footprint.ts';
+import type { Obstacle } from '@pawchestra/core/models/footprint.ts';
+import { layoutObstacles } from '@pawchestra/core/models/layout-scene.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import { MOTION_FAMILIES } from '../src/pose/family.ts';
 import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
 import {

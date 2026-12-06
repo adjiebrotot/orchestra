@@ -1,4 +1,4 @@
-import type { SceneLayout } from '../models/layout.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
 import { applyLook, parseLook, soloSeats } from '../scene/look-values.ts';
 import type { StageScene } from '../scene/stage-scene.ts';
 import type { App } from './app.ts';

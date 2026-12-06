@@ -2,7 +2,7 @@
 
 This folder holds the Tripo P2 source mesh of the bear (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/bear.ts`, which this chain writes:
+`packages/core/src/models/bodies/bear.ts`, which this chain writes:
 
 ```text
 tripo-p2/bear.fbx             source mesh with quad faces
@@ -14,7 +14,7 @@ tripo-hand/bear.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/bear.rig.glb       rigged mesh, with its summary bear.rig.json
    │  pnpm body-module bear   the same run
    v
-src/models/bodies/bear.ts     body of the app
+packages/core/src/models/bodies/bear.ts     body of the app
 ```
 
 `tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
@@ -236,12 +236,12 @@ License of both files: CC BY-NC 4.0, as the FBX file. Two runs of the chain give
 | `tripo-hand/bear.rig.json` | 19,867 bytes | `ec4940ea780e2a3e63074c5e1e8511dfb8c19cfebea24e9af85fa509abdc36c2` |
 
 The body has 11,055 triangles and a packed mesh of 57,689 bytes after gzip, over the default budget
-of a body. Its entry of `BODY_BUDGET_EXCEPTIONS` in `src/models/test-body-budgets.ts` allows 11,200
+of a body. Its entry of `BODY_BUDGET_EXCEPTIONS` in `packages/core/src/models/test-body-budgets.ts` allows 11,200
 triangles and 59,000 bytes.
 
 ### Conductor
 
-`CONDUCTOR_HOLD` of `src/pose/conductor.ts` and the baton grip of `src/models/instruments/baton.ts`
+`CONDUCTOR_HOLD` of `src/pose/conductor.ts` and the baton grip of `packages/core/src/models/instruments/baton.ts`
 keep the values that fit the body of `d3da2b5b7` (design 5.4). The measures of `pnpm arm-check
 conductor` and `pnpm pose-depth conductor` (all demos), the body of `d3da2b5b7` against this body:
 

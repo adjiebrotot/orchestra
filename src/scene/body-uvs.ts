@@ -9,9 +9,9 @@ import {
   hasBodyUvs,
   playerUvs,
   textureBodyName,
-} from '../models/body.ts';
-import type { BodyName } from '../models/body.ts';
-import type { Body, BodyTexture } from '../models/body-format.ts';
+} from '@pawchestra/core/models/body.ts';
+import type { BodyName } from '@pawchestra/core/models/body.ts';
+import type { Body, BodyTexture } from '@pawchestra/core/models/body-format.ts';
 
 /**
  * The load of the module of the texture points of each body with a color map (design 7.2),
@@ -19,25 +19,31 @@ import type { Body, BodyTexture } from '../models/body-format.ts';
  * holds no texture point.
  */
 const UV_LOADS = {
-  badger: async () => (await import('../models/bodies/badger-uvs.ts')).BODY_BADGER_UVS,
-  bear: async () => (await import('../models/bodies/bear-uvs.ts')).BODY_BEAR_UVS,
-  beaver: async () => (await import('../models/bodies/beaver-uvs.ts')).BODY_BEAVER_UVS,
-  cat: async () => (await import('../models/bodies/cat-uvs.ts')).BODY_CAT_UVS,
-  deer: async () => (await import('../models/bodies/deer-uvs.ts')).BODY_DEER_UVS,
-  dog: async () => (await import('../models/bodies/dog-uvs.ts')).BODY_DOG_UVS,
-  elephant: async () => (await import('../models/bodies/elephant-uvs.ts')).BODY_ELEPHANT_UVS,
-  fox: async () => (await import('../models/bodies/fox-uvs.ts')).BODY_FOX_UVS,
-  hippo: async () => (await import('../models/bodies/hippo-uvs.ts')).BODY_HIPPO_UVS,
-  monkey: async () => (await import('../models/bodies/monkey-uvs.ts')).BODY_MONKEY_UVS,
-  mouse: async () => (await import('../models/bodies/mouse-uvs.ts')).BODY_MOUSE_UVS,
-  panda: async () => (await import('../models/bodies/panda-uvs.ts')).BODY_PANDA_UVS,
-  penguin: async () => (await import('../models/bodies/penguin-uvs.ts')).BODY_PENGUIN_UVS,
-  pig: async () => (await import('../models/bodies/pig-uvs.ts')).BODY_PIG_UVS,
+  badger: async () =>
+    (await import('@pawchestra/core/models/bodies/badger-uvs.ts')).BODY_BADGER_UVS,
+  bear: async () => (await import('@pawchestra/core/models/bodies/bear-uvs.ts')).BODY_BEAR_UVS,
+  beaver: async () =>
+    (await import('@pawchestra/core/models/bodies/beaver-uvs.ts')).BODY_BEAVER_UVS,
+  cat: async () => (await import('@pawchestra/core/models/bodies/cat-uvs.ts')).BODY_CAT_UVS,
+  deer: async () => (await import('@pawchestra/core/models/bodies/deer-uvs.ts')).BODY_DEER_UVS,
+  dog: async () => (await import('@pawchestra/core/models/bodies/dog-uvs.ts')).BODY_DOG_UVS,
+  elephant: async () =>
+    (await import('@pawchestra/core/models/bodies/elephant-uvs.ts')).BODY_ELEPHANT_UVS,
+  fox: async () => (await import('@pawchestra/core/models/bodies/fox-uvs.ts')).BODY_FOX_UVS,
+  hippo: async () => (await import('@pawchestra/core/models/bodies/hippo-uvs.ts')).BODY_HIPPO_UVS,
+  monkey: async () =>
+    (await import('@pawchestra/core/models/bodies/monkey-uvs.ts')).BODY_MONKEY_UVS,
+  mouse: async () => (await import('@pawchestra/core/models/bodies/mouse-uvs.ts')).BODY_MOUSE_UVS,
+  panda: async () => (await import('@pawchestra/core/models/bodies/panda-uvs.ts')).BODY_PANDA_UVS,
+  penguin: async () =>
+    (await import('@pawchestra/core/models/bodies/penguin-uvs.ts')).BODY_PENGUIN_UVS,
+  pig: async () => (await import('@pawchestra/core/models/bodies/pig-uvs.ts')).BODY_PIG_UVS,
   'polar-bear': async () =>
-    (await import('../models/bodies/polar-bear-uvs.ts')).BODY_POLAR_BEAR_UVS,
-  rabbit: async () => (await import('../models/bodies/rabbit-uvs.ts')).BODY_RABBIT_UVS,
-  rhino: async () => (await import('../models/bodies/rhino-uvs.ts')).BODY_RHINO_UVS,
-  wolf: async () => (await import('../models/bodies/wolf-uvs.ts')).BODY_WOLF_UVS,
+    (await import('@pawchestra/core/models/bodies/polar-bear-uvs.ts')).BODY_POLAR_BEAR_UVS,
+  rabbit: async () =>
+    (await import('@pawchestra/core/models/bodies/rabbit-uvs.ts')).BODY_RABBIT_UVS,
+  rhino: async () => (await import('@pawchestra/core/models/bodies/rhino-uvs.ts')).BODY_RHINO_UVS,
+  wolf: async () => (await import('@pawchestra/core/models/bodies/wolf-uvs.ts')).BODY_WOLF_UVS,
 } as const satisfies Readonly<Partial<Record<BodyName, () => Promise<string>>>>;
 
 /**

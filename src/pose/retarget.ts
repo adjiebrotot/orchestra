@@ -1,11 +1,11 @@
 import { MathUtils, Matrix4, Quaternion, Vector3 } from 'three';
 
-import type { MeshData } from '../models/mesh.ts';
-import type { PlayerModel } from '../models/player.ts';
-import { BONE_NAMES, boneIndex } from '../models/rig.ts';
-import type { BoneName, Skeleton } from '../models/rig.ts';
-import type { SourceClip, SourceFile, SourceTrack } from '../models/source-clips.ts';
-import type { Quat, Vec3 } from '../models/tuples.ts';
+import type { MeshData } from '@pawchestra/core/models/mesh.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { BONE_NAMES, boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName, Skeleton } from '@pawchestra/core/models/rig.ts';
+import type { SourceClip, SourceFile, SourceTrack } from '@pawchestra/core/models/source-clips.ts';
+import type { Quat, Vec3 } from '@pawchestra/core/models/tuples.ts';
 import {
   clearArms,
   clearFrames,

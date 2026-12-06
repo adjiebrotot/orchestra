@@ -39,23 +39,23 @@ import { probeBeside, shortHash, withoutOptions } from './ref-tree.ts';
 import type { RefRole } from './ref-tree.ts';
 import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 import { probeDemos } from './probe-demos.ts';
-import { CONDUCTOR, SECTION_INSTRUMENTS, SECTION_SPECIES } from '../src/models/cast.ts';
-import type { PlayingSection } from '../src/models/cast.ts';
-import type { InstrumentId } from '../src/models/instruments/types.ts';
-import type { PlayerModel } from '../src/models/player.ts';
-import { isSpeciesId } from '../src/models/species.ts';
-import type { SpeciesId } from '../src/models/species.ts';
-import { BODY_BONES, BODY_PARENTS } from '../src/models/body-format.ts';
-import type { Side, BodyBone, BodyMesh } from '../src/models/body-format.ts';
+import { CONDUCTOR, SECTION_INSTRUMENTS, SECTION_SPECIES } from '@pawchestra/core/models/cast.ts';
+import type { PlayingSection } from '@pawchestra/core/models/cast.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { isSpeciesId } from '@pawchestra/core/models/species.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
+import { BODY_BONES, BODY_PARENTS } from '@pawchestra/core/models/body-format.ts';
+import type { Side, BodyBone, BodyMesh } from '@pawchestra/core/models/body-format.ts';
 import {
   createBodyPose,
   poseBodyBones,
   skinBodyMesh,
   bodyOffsets,
-} from '../src/models/body-rig.ts';
-import type { BodyPose, BodyRig } from '../src/models/body-rig.ts';
-import { toVec3 } from '../src/models/tuples.ts';
-import type { Quat, Vec3 } from '../src/models/tuples.ts';
+} from '@pawchestra/core/models/body-rig.ts';
+import type { BodyPose, BodyRig } from '@pawchestra/core/models/body-rig.ts';
+import { toVec3 } from '@pawchestra/core/models/tuples.ts';
+import type { Quat, Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { countInAt } from '../src/pose/count-in.ts';
 import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
 import { NOT_STARTED, PLAYING, allAudible, recastSceneOf } from '../src/pose/test-scene.ts';

@@ -1,5 +1,5 @@
-import { chord, port, programChange, track } from '@pawchestra/core/midi/smf.ts';
-import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
+import { chord, port, programChange, track } from '../midi/smf.ts';
+import type { SmfFile } from '../midi/smf.ts';
 
 /**
  * The seats of `perf-60.mid` (design 9.5): the program, or -1 for the rhythm channel, and the

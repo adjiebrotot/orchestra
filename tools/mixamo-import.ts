@@ -22,8 +22,8 @@ import { basename, extname, join, relative, resolve } from 'node:path';
 
 import { Matrix4, Quaternion, Vector3 } from 'three';
 
-import { readSourceFile } from '../src/models/source-clips.ts';
-import type { SourceFile } from '../src/models/source-clips.ts';
+import { readSourceFile } from '@pawchestra/core/models/source-clips.ts';
+import type { SourceFile } from '@pawchestra/core/models/source-clips.ts';
 import { MIXAMO_BONES, isMixamoBone } from '../src/pose/mixamo-bones.ts';
 import { ROOT, optionValue } from './ref-tree.ts';
 import { trackChild } from './stop-cleanup.ts';

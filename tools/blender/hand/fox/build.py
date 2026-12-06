@@ -336,7 +336,7 @@ def sit_key(body, rig):
 
 def footprint_clamp(body, bind, new):
     """Gives the points `new` of the bind (n x 3, Blender axes) with each point kept inside the
-    footprint boxes of the bind points `bind` (footprintOf() of src/models/footprint.ts: one box
+    footprint boxes of the bind points `bind` (footprintOf() of packages/core/src/models/footprint.ts: one box
     for the triangles of each main bone in each band of 0.2 m of the height of the app). A point
     stays inside the box of each group of its triangles, and a coordinate that sets a face of a box
     stays. Thus the footprint, and so the layout of each demo, keeps its boxes. The height of the

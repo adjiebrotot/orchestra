@@ -1,7 +1,7 @@
 import { MeshBasicMaterial, MeshNormalMaterial } from 'three';
 import type { SkinnedMesh } from 'three';
 
-import type { PlayerModel } from '../models/player.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
 import type { GalleryProbe } from './items.ts';
 
 /**

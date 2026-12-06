@@ -23,7 +23,7 @@ import {
   keyShadowFrustum,
   setLightsTier,
 } from './lights.ts';
-import { conductorOn } from '../models/layout-scene.ts';
+import { conductorOn } from '@pawchestra/core/models/layout-scene.ts';
 import { TIER_SETTINGS } from './quality.ts';
 import { clamp01 } from '@pawchestra/core/math.ts';
 

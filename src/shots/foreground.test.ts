@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import type { ClearBox, StageClearance } from './clearance.ts';
 import { foregroundHead, foregroundObject } from './foreground.ts';
 import type { StageHead } from './foreground.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 
 /** A camera on the +z axis that looks at the origin, 10 m away. */
 const CAMERA: Vec3 = [0, 0, 10];

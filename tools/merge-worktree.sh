@@ -7,7 +7,7 @@
 # of the worktree HEAD and the HEAD of <path>). The steps:
 #
 #   1. Stop when the worktree has uncommitted or untracked files, or when <path> has an uncommitted
-#      edit of a file that the commits touch, or of src/models/body-heights.ts. Name the files.
+#      edit of a file that the commits touch, or of packages/core/src/models/body-heights.ts. Name the files.
 #   2. Cherry-pick <base>..<worktree HEAD> into <path>. A commit that becomes empty is dropped. On a
 #      conflict in a body module or in the heights module, write the files again with
 #      tools/regen-bodies.sh, and continue. Stop on a conflict in another file.
@@ -109,7 +109,7 @@ dirty_files() {
   git status --porcelain --untracked-files=no | cut -c4-
 }
 
-# Writes the named body modules (each one a path of src/models/bodies/, a body module or the
+# Writes the named body modules (each one a path of packages/core/src/models/bodies/, a body module or the
 # module of its texture points) and the heights module again in the target. Returns the status of
 # tools/regen-bodies.sh.
 regen_modules() {
@@ -136,14 +136,14 @@ body_modules() {
   local path
   for path in "$@"; do
     case $path in
-      src/models/bodies/*.ts) [ -f "$path" ] && echo "$path" ;;
+      packages/core/src/models/bodies/*.ts) [ -f "$path" ] && echo "$path" ;;
     esac
   done
   return 0
 }
 
 if [ "$RESUME" = 0 ]; then
-  BUSY=$(git status --porcelain --untracked-files=all -- "${TOUCHED[@]}" src/models/body-heights.ts)
+  BUSY=$(git status --porcelain --untracked-files=all -- "${TOUCHED[@]}" packages/core/src/models/body-heights.ts)
   if [ -n "$BUSY" ]; then
     echo "$INTO has uncommitted edits of files that the commits touch. Wait, or commit them first:"
     echo "$BUSY"
@@ -161,7 +161,7 @@ if [ "$RESUME" = 0 ]; then
     while IFS= read -r path; do
       CONFLICTS+=("$path")
       case $path in
-        src/models/bodies/*.ts | src/models/body-heights.ts) GENERATED+=("$path") ;;
+        packages/core/src/models/bodies/*.ts | packages/core/src/models/body-heights.ts) GENERATED+=("$path") ;;
       esac
     done < <(git diff --name-only --diff-filter=U)
     if [ "${#CONFLICTS[@]}" -eq 0 ] || [ "${#CONFLICTS[@]}" -ne "${#GENERATED[@]}" ]; then
@@ -184,7 +184,7 @@ if [ "$RESUME" = 0 ]; then
       echo "A generated file failed. Examine $INTO (cherry-pick in progress)."
       exit 4
     }
-    git add -- "${GENERATED[@]}" src/models/body-heights.ts
+    git add -- "${GENERATED[@]}" packages/core/src/models/body-heights.ts
     STATUS=0
     "${PICK[@]}" --continue || STATUS=$?
   done

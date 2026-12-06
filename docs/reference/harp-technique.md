@@ -123,7 +123,7 @@ of the source.
 
 ## 6. Use in the app
 
-The deer plays the harp at its place of `HARP_PLACE` of `src/models/instruments/harp.ts`, with the
+The deer plays the harp at its place of `HARP_PLACE` of `packages/core/src/models/instruments/harp.ts`, with the
 hold `HANDS_HOLDS.harp` of `src/pose/hands.ts`.
 
 The app follows these facts:
@@ -171,14 +171,14 @@ The app follows these facts:
   floats a little further and stops before the next move (`HAND_MOTION.float`).
 - **The fingering (section 7).** Section 7.10 gives the rules of the app.
 - **The strike point (section 7.3).** Each hand plucks at 0.37 of the string from the soundboard
-  (`PLUCK.share` of `src/models/instruments/harp.ts`), so the bass strings are plucked low. The
+  (`PLUCK.share` of `packages/core/src/models/instruments/harp.ts`), so the bass strings are plucked low. The
   strings fill the frame from near the base of the soundboard to the neck near the column, as on
   a concert harp (section 1).
 - **The swing of the string (section 5).** Each note swings its string
   (`stringSwingsAt()` of `src/pose/harp-strings.ts`). The swing starts at its full size at the
   note start, and the velocity sets its size. The largest swing goes from 7 mm in the bass, the
   extreme of the measure, to 1.5 mm in the treble (`STRINGS.swing` of
-  `src/models/instruments/harp.ts`), times the scale of the harp. The swing decays with a time
+  `packages/core/src/models/instruments/harp.ts`), times the scale of the harp. The swing decays with a time
   constant from 3 s in the bass to 0.3 s in the treble (`STRING_MOTION.ringSec`), so the C♭3
   string gets the measured 1.5 s, and faster after the note end (`dampSec`). The triangle of the
   pluck rounds off to the arc of the first mode (`roundSec`). The long axis of the ellipse lies

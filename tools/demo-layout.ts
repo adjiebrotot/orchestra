@@ -1,6 +1,6 @@
-import { layoutScene } from '../src/models/layout-scene.ts';
-import type { SceneLayout } from '../src/models/layout.ts';
-import { ModelCache } from '../src/models/model-cache.ts';
+import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import type { Score } from '@pawchestra/core/score/types.ts';
 

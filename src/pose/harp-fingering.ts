@@ -1,4 +1,4 @@
-import { harpString } from '../models/instruments/harp.ts';
+import { harpString } from '@pawchestra/core/models/instruments/harp.ts';
 import { lastAtOrBefore } from './blend.ts';
 import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import type { HandNote } from './hand-notes.ts';

@@ -1,12 +1,12 @@
 /**
  * Lists the arm segments and the helpers of one side for the tools that count the skin of an arm
- * (`ARM_SEGMENT_BONES` of `src/models/body-format.ts`, design 4.4, 4.7). A body with arm
+ * (`ARM_SEGMENT_BONES` of `packages/core/src/models/body-format.ts`, design 4.4, 4.7). A body with arm
  * segments holds the arm skin on them, and its upper arm, forearm, and forearm twist bones hold
  * none. A body with no arm segments has no vertex on them, so a tool can always add them to the
  * arm bones.
  */
-import { ARM_SEGMENT_BONES } from '../src/models/body-format.ts';
-import type { ArmSegmentBone, Side } from '../src/models/body-format.ts';
+import { ARM_SEGMENT_BONES } from '@pawchestra/core/models/body-format.ts';
+import type { ArmSegmentBone, Side } from '@pawchestra/core/models/body-format.ts';
 
 /**
  * Gives the arm segments and the helpers of one side. With `part`, it gives only the segments of

@@ -1,8 +1,8 @@
 import { BufferAttribute, BufferGeometry, CanvasTexture, Mesh, SRGBColorSpace } from 'three';
 import type { MeshStandardMaterial } from 'three';
 
-import { SCENE_COLORS } from '../models/colors.ts';
-import { FINISH_ORDER } from '../models/mesh.ts';
+import { SCENE_COLORS } from '@pawchestra/core/models/colors.ts';
+import { FINISH_ORDER } from '@pawchestra/core/models/mesh.ts';
 
 /**
  * The printed music on the sheets of the stands and on the score of the conductor (design 4.5):

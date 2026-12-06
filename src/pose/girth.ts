@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 
-import type { PlayerModel } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
 
 /**
  * The share of the corners of a paw that lie within its girth ({@link pawGirth}), so that a

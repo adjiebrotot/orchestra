@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { SPECIES } from '../src/models/species.ts';
-import { buildPlayer } from '../src/models/player.ts';
+import { SPECIES } from '@pawchestra/core/models/species.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
 import { SPECIES_HOLDS } from '../src/pose/bowed-rig.ts';
 import { lapPoint } from '../src/pose/lap.ts';
 import { windHoldOf } from '../src/pose/winds.ts';

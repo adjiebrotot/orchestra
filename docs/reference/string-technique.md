@@ -754,7 +754,7 @@ The app follows these facts:
   down, as a bassist. No source of this file gives the cello pizzicato.
 - **The bow hand of the dog (2.1).** The paw holds the bow at the frog end. The stick lies across
   the fingers under the curled finger tips, and the tips close over it (`bowGrip` of the dog in
-  `src/models/species.ts`, `DOG_HOLD.curlR`). The paw stays above the stick, with the palm toward
+  `packages/core/src/models/species.ts`, `DOG_HOLD.curlR`). The paw stays above the stick, with the palm toward
   it. The bow keeps the frog end in the paw from the frog to the tip and at rest
   (`pnpm wind-grip cellist`).
 
@@ -800,7 +800,7 @@ The app follows these facts:
 
 - **The size (1.1).** The hippo plays a smaller contrabass (`SpeciesParams.bassScale`), as a child
   plays a fractional size, with a short end pin (`BASS_END_PIN` of
-  `src/models/instruments/strings.ts`). Its strings are 0.81 m long.
+  `packages/core/src/models/instruments/strings.ts`). Its strings are 0.81 m long.
 - **The contacts (2.8).** The hippo stands, as many orchestral bassists do, with `HIPPO_HOLD`. The
   end pin stands on the floor in front of it and to the left, and the contrabass stands nearly
   upright at its left side, tilted a little back, and the lower bout rests against the left

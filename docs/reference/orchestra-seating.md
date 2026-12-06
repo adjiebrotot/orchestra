@@ -1,7 +1,7 @@
 # Orchestra seating reference: the rows and the desks of a real orchestra
 
-This file is the target of the seat layout of the app: `planSeating()` of `src/seating/` (design
-4.2, seating plan) and the fit of `src/models/layout-scene.ts` (design 4.5, seat geometry). It
+This file is the target of the seat layout of the app: `planSeating()` of `packages/core/src/seating/` (design
+4.2, seating plan) and the fit of `packages/core/src/models/layout-scene.ts` (design 4.5, seat geometry). It
 gives the rows, the desks, the distances, and the place of each section of a real orchestra, with
 a source for each fact.
 
@@ -260,7 +260,7 @@ American seating. Each row is an arc at the radius of the table.
 
 ## 8. Use in the app
 
-`planSeating()` of `src/seating/` applies these facts (design 4.2, seating plan):
+`planSeating()` of `packages/core/src/seating/` applies these facts (design 4.2, seating plan):
 
 - Each string section fills one wedge of concentric arcs around the podium (sections 2 and 7). The
   violins sit left of the podium, and the violas and the cellos sit right of it. The rows span at

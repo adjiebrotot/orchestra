@@ -1,4 +1,4 @@
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { ORGAN } from './hall-organ.ts';
 import { addFacing } from './hall-mesh.ts';
 import type { TriangleList, WallFrame } from './hall-mesh.ts';

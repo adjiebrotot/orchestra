@@ -4,8 +4,8 @@ import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import { note, port, programChange, track } from '@pawchestra/core/midi/smf.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import type { Score, SectionSize } from '@pawchestra/core/score/types.ts';
-import { layoutScene } from '../models/layout-scene.ts';
-import { ModelCache } from '../models/model-cache.ts';
+import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import {
   NO_ANIMAL_TEXT,
   animalText,

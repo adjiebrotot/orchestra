@@ -1,5 +1,5 @@
-import type { Rgb } from '../models/mesh.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 
 /** The geometry of one part of the hall, with no index: three vertices for each triangle. */
 export interface HallMesh {

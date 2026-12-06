@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 
-import type { Rgb } from '../models/mesh.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 
 /**
  * The mesh helpers of the Christmas town (design 4.5, venues): flat triangles with a baked light

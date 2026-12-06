@@ -1,4 +1,4 @@
-import type { Rgb } from '../models/mesh.ts';
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 
 /**
  * The wood of the sunny island (design 4.5, venues): timber with no finish that the sun and the

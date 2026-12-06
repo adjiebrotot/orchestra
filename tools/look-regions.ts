@@ -12,12 +12,12 @@
  */
 import { PerspectiveCamera, Vector3 } from 'three';
 
-import { placeFootprint, playerFootprint } from '../src/models/footprint.ts';
-import type { PlacedBox } from '../src/models/footprint.ts';
-import { ROW_STEP, layoutObstacles } from '../src/models/layout-scene.ts';
-import type { SceneLayout } from '../src/models/layout.ts';
-import type { ModelCache } from '../src/models/model-cache.ts';
-import { STAGE_CORNER_CUT } from '../src/models/stage.ts';
+import { placeFootprint, playerFootprint } from '@pawchestra/core/models/footprint.ts';
+import type { PlacedBox } from '@pawchestra/core/models/footprint.ts';
+import { ROW_STEP, layoutObstacles } from '@pawchestra/core/models/layout-scene.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
+import type { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import { STAGE_CORNER_CUT } from '@pawchestra/core/models/stage.ts';
 import { viewFrame, viewOffset } from '../src/shots/frame.ts';
 import { FIELD_OF_VIEW, NEAR, defaultView, farPlane } from '../src/shots/view.ts';
 import type { PixelBox, PixelMask } from './look-lab.ts';

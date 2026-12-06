@@ -1,8 +1,8 @@
 import { MathUtils } from 'three';
 
-import { rowLamps } from '../models/beam.ts';
-import type { LampSet } from '../models/beam.ts';
-import type { Rgb } from '../models/mesh.ts';
+import { rowLamps } from '@pawchestra/core/models/beam.ts';
+import type { LampSet } from '@pawchestra/core/models/beam.ts';
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { ShotRoom } from '../shots/room.ts';
 import type { VenueView } from '../shots/view.ts';
 import { BEAM_LOOK } from './beam.ts';

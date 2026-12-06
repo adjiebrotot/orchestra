@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import { note, programChange, tempo, timeSignature, track } from '@pawchestra/core/midi/smf.ts';
 import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { boneIndex } from '../models/rig.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { posedAt, posedPiecePoint, posedPoint } from './test-kinematics.ts';
 import type { PosedSkeleton } from './test-kinematics.ts';
 import { NOT_STARTED, firstPlayers, sceneOf } from './test-scene.ts';

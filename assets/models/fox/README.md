@@ -2,7 +2,7 @@
 
 This folder holds the Tripo P2 source mesh of the fox (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The red fox and the tan fox share the rig. The app does not serve these files. It
-loads the module `src/models/bodies/fox.ts`, which this chain writes:
+loads the module `packages/core/src/models/bodies/fox.ts`, which this chain writes:
 
 ```text
 tripo-p2/fox.fbx             source mesh with quad faces
@@ -14,7 +14,7 @@ tripo-hand/fox.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/fox.rig.glb       rigged mesh, with its summary fox.rig.json
    │  pnpm body-module fox   the same run
    v
-src/models/bodies/fox.ts     body of the app
+packages/core/src/models/bodies/fox.ts     body of the app
 ```
 
 `tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
@@ -232,7 +232,7 @@ y 0.385, its middle at y 0.329). The rule, in the Blender axes of the bind:
   minus the move of `bind_sit`. This puts the bottom of the root loop (vertex 3022) onto the seat
   plane between two points on it.
 - Each point stays inside the footprint boxes of the bind (`footprint_clamp()`, the boxes of
-  `playerFootprint()` of `src/models/footprint.ts`: one box for each main bone in each band of
+  `playerFootprint()` of `packages/core/src/models/footprint.ts`: one box for each main bone in each band of
   0.2 m of height). A coordinate that sets a face of a box stays.
 
 31 vertices move, by at most 0.0194 units, and the clamp holds 6 of them. Reason: the tail bone

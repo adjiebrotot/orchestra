@@ -11,12 +11,12 @@ import {
 } from 'three';
 import type { DataTexture } from 'three';
 
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { runAll } from '@pawchestra/core/score/steps.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
-import { srgb } from '../models/mesh.ts';
-import type { Rgb } from '../models/mesh.ts';
-import { STAGE_THICKNESS } from '../models/stage.ts';
+import { srgb } from '@pawchestra/core/models/mesh.ts';
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
+import { STAGE_THICKNESS } from '@pawchestra/core/models/stage.ts';
 import { createFloor } from './hall-floor.ts';
 import { addSconce, createGlows, lampMaterial } from './hall-lamps.ts';
 import type { HallLamp } from './hall-lamps.ts';

@@ -29,9 +29,9 @@
  */
 import { SpotLight } from 'three';
 
-import { ROW_STEP } from '../src/models/layout-scene.ts';
-import type { SceneLayout } from '../src/models/layout.ts';
-import type { Vec3 } from '../src/models/tuples.ts';
+import { ROW_STEP } from '@pawchestra/core/models/layout-scene.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { defaultAim, hotSpotFactor, poolFactor } from '../src/scene/light-pool.ts';
 import { LIGHT_NAMES, createLights, spotIlluminance } from '../src/scene/lights.ts';
 import { applyLook, lookValueAt, parseLook } from '../src/scene/look-values.ts';

@@ -1,8 +1,8 @@
 import { MathUtils, Matrix4, Quaternion, Vector3 } from 'three';
 
-import type { PlayerModel } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
-import { placePoint } from '../models/instruments/hold.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import { placePoint } from '@pawchestra/core/models/instruments/hold.ts';
 import {
   BASS_DRUM,
   SNARE_DRUM,
@@ -14,13 +14,13 @@ import {
   XYLOPHONE,
   kettleHeadRadius,
   xylophoneBarPosition,
-} from '../models/instruments/percussion.ts';
-import type { TablePlace } from '../models/instruments/percussion.ts';
-import type { PlayTarget } from '../models/instruments/types.ts';
-import { pawBindOf } from '../models/body-rig.ts';
-import type { PawBind } from '../models/body-rig.ts';
-import { IDENTITY, toQuat, toVec3 } from '../models/tuples.ts';
-import type { Quat, Vec3 } from '../models/tuples.ts';
+} from '@pawchestra/core/models/instruments/percussion.ts';
+import type { TablePlace } from '@pawchestra/core/models/instruments/percussion.ts';
+import type { PlayTarget } from '@pawchestra/core/models/instruments/types.ts';
+import { pawBindOf } from '@pawchestra/core/models/body-rig.ts';
+import type { PawBind } from '@pawchestra/core/models/body-rig.ts';
+import { IDENTITY, toQuat, toVec3 } from '@pawchestra/core/models/tuples.ts';
+import type { Quat, Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { X_AXIS, Y_AXIS, Z_AXIS } from './axes.ts';
 import type { InstrumentOf } from './family.ts';
 import { FREE_HANG, hangingArm } from './hang.ts';

@@ -1,10 +1,10 @@
 import { DataTexture, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { FINISHES, FINISH_ORDER, MeshBuilder } from '../models/mesh.ts';
-import { box, cylinder } from '../models/primitives.ts';
-import { shadeMesh } from '../models/shading.ts';
-import { buildPlayer } from '../models/player.ts';
+import { FINISHES, FINISH_ORDER, MeshBuilder } from '@pawchestra/core/models/mesh.ts';
+import { box, cylinder } from '@pawchestra/core/models/primitives.ts';
+import { shadeMesh } from '@pawchestra/core/models/shading.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
 import { createGeometry, createMaterials } from './geometry.ts';
 import { createPlayerGeometry } from './player.ts';
 

@@ -6,11 +6,11 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { MeshBuilder, srgb } from '../src/models/mesh.ts';
-import type { MeshData } from '../src/models/mesh.ts';
-import { BONE_NAMES } from '../src/models/rig.ts';
-import { SPECIES } from '../src/models/species.ts';
-import type { SpeciesParams } from '../src/models/species.ts';
+import { MeshBuilder, srgb } from '@pawchestra/core/models/mesh.ts';
+import type { MeshData } from '@pawchestra/core/models/mesh.ts';
+import { BONE_NAMES } from '@pawchestra/core/models/rig.ts';
+import { SPECIES } from '@pawchestra/core/models/species.ts';
+import type { SpeciesParams } from '@pawchestra/core/models/species.ts';
 import { demoSceneOf } from '../src/pose/test-scene.ts';
 import type { AnimalPose } from '../src/pose/types.ts';
 import {

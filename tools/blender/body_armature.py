@@ -28,7 +28,7 @@ import bpy
 import numpy as np
 from mathutils import Matrix, Vector
 
-#: The largest number of bones of a vertex (`BODY_INFLUENCES` of `src/models/body-format.ts`).
+#: The largest number of bones of a vertex (`BODY_INFLUENCES` of `packages/core/src/models/body-format.ts`).
 INFLUENCES = 4
 
 #: The repository root.
@@ -50,7 +50,7 @@ PALM_STEMS = (
 )  # fmt: skip
 
 #: The bones of a body with arm segments that hold no vertex: the pose code turns them, and they
-#: drive the segments (`ARM_SEGMENT_BONES` of `src/models/body-format.ts`).
+#: drive the segments (`ARM_SEGMENT_BONES` of `packages/core/src/models/body-format.ts`).
 DRIVERS = ('root',) + tuple(
     f'{b}_{s}' for s in 'LR' for b in ('upper_arm', 'forearm', 'forearm_twist')
 )
@@ -287,9 +287,9 @@ def set_weight_row(ob, index, row):
 
 
 #: The share of the twist of the forearm (from the forearm to the paw) that each bone of the left
-#: arm takes in the app (`poseSegments()` of `src/models/body-rig.ts`): the segment k takes
+#: arm takes in the app (`poseSegments()` of `packages/core/src/models/body-rig.ts`): the segment k takes
 #: (k + 0.5) / 4, the wrist helper and the paw all, the twist bone of a body with no segments
-#: half (`TWIST_SHARE` of `src/models/body-rig.ts`). Each other bone takes none.
+#: half (`TWIST_SHARE` of `packages/core/src/models/body-rig.ts`). Each other bone takes none.
 FORE_TWIST = {
     **{f'forearm_seg{k}': (k + 0.5) / 4 for k in range(4)},
     'forearm_twist': 0.5,

@@ -3,11 +3,11 @@ import { describe, expect, it } from 'vitest';
 import { MathUtils, Vector3 } from 'three';
 import { note, programChange, tempo, track } from '@pawchestra/core/midi/smf.ts';
 import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { boneIndex } from '../models/rig.ts';
-import type { BoneName } from '../models/rig.ts';
-import { placePoint } from '../models/instruments/hold.ts';
-import { TIMPANI, xylophoneBarPosition } from '../models/instruments/percussion.ts';
-import type { PiecePoint } from '../models/instruments/types.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
+import { placePoint } from '@pawchestra/core/models/instruments/hold.ts';
+import { TIMPANI, xylophoneBarPosition } from '@pawchestra/core/models/instruments/percussion.ts';
+import type { PiecePoint } from '@pawchestra/core/models/instruments/types.ts';
 import { ARM_REACH } from './ik.ts';
 import { gestureSize } from './loudness.ts';
 import {

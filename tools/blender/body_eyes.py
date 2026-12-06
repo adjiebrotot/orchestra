@@ -8,7 +8,7 @@ Each eye is a mesh object `eye_L` or `eye_R` with the head bone as its parent. I
 Action `bind`), the origin of the object is the middle of the eye, its Z axis is the direction in
 which the eye faces, its Y axis points up along the head, and its scale is the size of the eye: the
 head height `H` of the eye, in the units of the body. `export_rig.py` reads these values
-(`eye_world()`), and the app builds each eye at them with `addEye()` of `src/models/eyes.ts`.
+(`eye_world()`), and the app builds each eye at them with `addEye()` of `packages/core/src/models/eyes.ts`.
 
 The mesh of each object is a preview of the eye of the app, in `H` of the eye: the oval of `EYE`,
 bent to the head surface by the rule of `eyeBend()` of `tools/body-module.ts`, and its light by the
@@ -68,7 +68,7 @@ def unit(v):
 
 def ball(radius, segments, rings):
     """Gives the triangles of a ball on the y axis (triangles × 3 × 3), as `ball()` and `lathe()`
-    of `src/models/primitives.ts` make them."""
+    of `packages/core/src/models/primitives.ts` make them."""
     profile = []
     for k in range(rings + 1):
         angle = k / rings * math.pi

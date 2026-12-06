@@ -9,10 +9,10 @@ import {
 } from 'three';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 
-import { INSTRUMENT_COLORS } from '../models/colors.ts';
-import { FINISHES, FINISH_ORDER } from '../models/mesh.ts';
-import type { MeshData } from '../models/mesh.ts';
-import { shadeMesh } from '../models/shading.ts';
+import { INSTRUMENT_COLORS } from '@pawchestra/core/models/colors.ts';
+import { FINISHES, FINISH_ORDER } from '@pawchestra/core/models/mesh.ts';
+import type { MeshData } from '@pawchestra/core/models/mesh.ts';
+import { shadeMesh } from '@pawchestra/core/models/shading.ts';
 import { addLightPool } from './light-pool.ts';
 import { FILL } from './lights.ts';
 import type { PoolUniforms } from './light-pool.ts';

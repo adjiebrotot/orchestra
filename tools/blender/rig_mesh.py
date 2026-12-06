@@ -18,7 +18,7 @@ import struct
 import numpy as np
 
 #: The body bones of a body, in parent order (`BODY_BONES` of
-#: `src/models/body-format.ts`, with no eye bones).
+#: `packages/core/src/models/body-format.ts`, with no eye bones).
 BONES = (
     'root',
     'hips',
@@ -53,16 +53,16 @@ BONES = (
 )
 
 #: The optional bone of a tail of two bones (`OPTIONAL_BODY_BONES` of
-#: `src/models/body-format.ts`). A config with a joint `tail_tip` adds it after the body bones.
+#: `packages/core/src/models/body-format.ts`). A config with a joint `tail_tip` adds it after the body bones.
 TAIL_TIP = 'tail_tip'
 
 #: The optional bone of a jaw that opens a beak (`OPTIONAL_BODY_BONES` of
-#: `src/models/body-format.ts`), a child of the head at the hinge of the beak. A config with a
+#: `packages/core/src/models/body-format.ts`), a child of the head at the hinge of the beak. A config with a
 #: joint `jaw` adds it after the body bones and the tail tip (`config_bones()` of
 #: `body_armature.py`).
 JAW = 'jaw'
 
-#: The parent of each body bone (`BODY_PARENTS` of `src/models/body-format.ts`).
+#: The parent of each body bone (`BODY_PARENTS` of `packages/core/src/models/body-format.ts`).
 PARENTS = {
     'root': None,
     'hips': 'root',
@@ -117,7 +117,7 @@ INFLUENCES = 4
 SHAPES = ('arm_down_L', 'arm_down_R', 'legs_straight_L', 'legs_straight_R')
 
 #: The largest number of shapes `arm_raise_*` of one body: the shapes of a raised arm or of a bent
-#: wrist (`BODY_RAISES` of `src/models/body-format.ts`).
+#: wrist (`BODY_RAISES` of `packages/core/src/models/body-format.ts`).
 RAISE_LIMIT = 4
 
 #: The roughness of each material, as the materials of the rabbit.
@@ -378,13 +378,13 @@ def joints_of(config):
 
 
 #: The number of deform segments of each upper arm and each forearm with `armSegments` of the
-#: config (`ARM_SEGMENTS` of `src/models/body-rig.ts`).
+#: config (`ARM_SEGMENTS` of `packages/core/src/models/body-rig.ts`).
 ARM_SEGMENTS = 4
 
 
 def segment_bones():
     """Gives the names of the arm segments and of the elbow and wrist helpers, the left side first
-    (`ARM_SEGMENT_BONES` of `src/models/body-format.ts`). Each segment of a part is a deform bone
+    (`ARM_SEGMENT_BONES` of `packages/core/src/models/body-format.ts`). Each segment of a part is a deform bone
     along the part, and each helper starts at its joint."""
     out = []
     for side in 'LR':
@@ -396,7 +396,7 @@ def segment_bones():
 
 def segment_parents():
     """Gives the parent of each arm segment and helper: the upper arm, the forearm, or, for the
-    wrist helper, the forearm twist bone (`BODY_PARENTS` of `src/models/body-format.ts`)."""
+    wrist helper, the forearm twist bone (`BODY_PARENTS` of `packages/core/src/models/body-format.ts`)."""
     out = {}
     for side in 'LR':
         for k in range(ARM_SEGMENTS):
@@ -439,7 +439,7 @@ def segment_joints(heads, ends, rolls, children, rule):
 
 def twist_of(m, axis):
     """Gives the angle of the twist of a rotation matrix around a unit axis (the swing and twist
-    split), from -pi to pi, as `twistAngle()` of `src/models/body-rig.ts`."""
+    split), from -pi to pi, as `twistAngle()` of `packages/core/src/models/body-rig.ts`."""
     x, y, z, w = matrix_quat(m)
     angle = 2 * np.arctan2(np.array([x, y, z]) @ axis, w)
     return float((angle + np.pi) % (2 * np.pi) - np.pi)
@@ -461,7 +461,7 @@ def half_turn(a, b):
 
 def driven_turns(turns, heads):
     """Gives the world turns of the arm segments and of the helpers from the world turns of the
-    body bones, as `poseArm()` of `src/models/body-rig.ts` drives them. `heads` holds the joints
+    body bones, as `poseArm()` of `packages/core/src/models/body-rig.ts` drives them. `heads` holds the joints
     of the pose from which the turns start. Each upper arm segment takes its share of the roll of
     the upper arm from the chest, and each forearm segment its share of the twist from the forearm
     to the paw (`segment_share()`). The elbow helper turns halfway from the upper arm to the
@@ -493,7 +493,7 @@ def arm_bones(side):
 
 def digit_bones():
     """Gives the names of the digit bones of a hand rig, the left side first
-    (`DIGIT_BONES` of `src/models/body-format.ts`): one bone for each claw, from `digit1` at the
+    (`DIGIT_BONES` of `packages/core/src/models/body-format.ts`): one bone for each claw, from `digit1` at the
     thumb side to `digit5`, each a child of the fingers of its side."""
     return tuple(f'digit{k}_{side}' for side in 'LR' for k in range(1, 6))
 
@@ -654,7 +654,7 @@ def paw_supination(body, side, turns, heads):
     """Gives the turn of the bind paw of one side about its bind forearm, from the elbow to the
     wrist, toward supination by the angle of the side in `bindSupination` (degrees, 0 with no
     value). The forearm of the app turns with its elbow hinge, so the bind paw sets the zero of
-    the paw twist (`poseArm()` of `src/models/body-rig.ts`): this turn moves the zero toward
+    the paw twist (`poseArm()` of `packages/core/src/models/body-rig.ts`): this turn moves the zero toward
     supination by the angle, and the forearm segments share it in the bind (`driven_turns()`).
     The body axes have the left side at +x, so the left paw supinates by a negative turn
     about its forearm, and the right paw by a positive turn."""
@@ -668,7 +668,7 @@ def paw_supination(body, side, turns, heads):
 def bind_hinges(config, turns, heads, ends):
     """Gives the unit elbow axis of each arm in the bind pose for a config with
     `bind.straightArms`, or `None` with no such rule. The app turns each elbow about this axis
-    (`Body.hinges`, `poseArm()` of `src/models/body-rig.ts`). A straight bind arm has no
+    (`Body.hinges`, `poseArm()` of `packages/core/src/models/body-rig.ts`). A straight bind arm has no
     plane of its own, so the axis is the axis of the bent bind of `bind.bindArms`: the bind
     upper arm × the bind forearm direction of the config. Thus the upper arm and the paw take the
     same world turns in each pose as with the bent bind. The forearm differs by the angle of the

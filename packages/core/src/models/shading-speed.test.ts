@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { scoreOf } from '@pawchestra/core/score/test-score.ts';
-import { timeRatio } from '@pawchestra/core/test-speed.ts';
+import { scoreOf } from '../score/test-score.ts';
+import { timeRatio } from '../test-speed.ts';
 import { layoutScene } from './layout-scene.ts';
 import type { MeshData } from './mesh.ts';
 import { ModelCache } from './model-cache.ts';

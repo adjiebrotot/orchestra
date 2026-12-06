@@ -71,10 +71,15 @@ import {
   withTempFolder,
   withoutOptions,
 } from './ref-tree.ts';
-import type { InstrumentId } from '../src/models/instruments/types.ts';
-import { isScaledInstrument } from '../src/models/instruments/types.ts';
-import { SCALE_PARAMS, SPECIES, SPECIES_IDS, isSpeciesId } from '../src/models/species.ts';
-import type { SpeciesId, SpeciesParams } from '../src/models/species.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
+import { isScaledInstrument } from '@pawchestra/core/models/instruments/types.ts';
+import {
+  SCALE_PARAMS,
+  SPECIES,
+  SPECIES_IDS,
+  isSpeciesId,
+} from '@pawchestra/core/models/species.ts';
+import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.ts';
 import { SPECIES_HOLDS } from '../src/pose/bowed-rig.ts';
 import { depthLimit } from '../src/pose/test-sweep.ts';
 import type { RoleSweep } from '../src/pose/test-sweep.ts';

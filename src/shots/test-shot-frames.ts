@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { PerspectiveCamera, Vector3 } from 'three';
 
-import type { Obstacle, PlacedBox } from '../models/footprint.ts';
-import { insideBeam } from '../models/beam.ts';
-import { CONDUCTOR_OBSTACLE, layoutObstacles } from '../models/layout-scene.ts';
+import type { Obstacle, PlacedBox } from '@pawchestra/core/models/footprint.ts';
+import { insideBeam } from '@pawchestra/core/models/beam.ts';
+import { CONDUCTOR_OBSTACLE, layoutObstacles } from '@pawchestra/core/models/layout-scene.ts';
 import { headOf } from '../pose/plan.ts';
 import { PLAYING } from '../pose/test-scene.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { angleDifference, azimuthOf } from './camera-keys.ts';
 import { cameraAt, createCameraPose } from './camera-at.ts';
 import { pointBoxDistance, segmentCrossesBox } from './clearance.ts';

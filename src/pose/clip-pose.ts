@@ -1,6 +1,6 @@
 import { Quaternion } from 'three';
 
-import { BONE_NAMES } from '../models/rig.ts';
+import { BONE_NAMES } from '@pawchestra/core/models/rig.ts';
 import { BIND_ROTATIONS } from './frames.ts';
 import type { WritablePose } from './pose-at.ts';
 import type { PlayerClip } from './retarget.ts';

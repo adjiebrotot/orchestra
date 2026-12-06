@@ -1,9 +1,9 @@
 import { Group, HemisphereLight, MathUtils, Object3D, SpotLight, Vector3 } from 'three';
 import type { Frustum, Light } from 'three';
 
-import type { ConductorPlace } from '../models/layout.ts';
-import type { Vec3 } from '../models/tuples.ts';
-import { keyLightPlace, rimLightPlace, rimLightXs } from '../models/beam.ts';
+import type { ConductorPlace } from '@pawchestra/core/models/layout.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import { keyLightPlace, rimLightPlace, rimLightXs } from '@pawchestra/core/models/beam.ts';
 import type { BeamPalette } from './beam.ts';
 import { createBeam, setBeamTier } from './beam.ts';
 import { TIER_SETTINGS } from './quality.ts';

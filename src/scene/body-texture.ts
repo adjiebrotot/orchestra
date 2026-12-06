@@ -1,7 +1,7 @@
 import { NoColorSpace, SRGBColorSpace, Texture } from 'three';
 import type { MeshStandardMaterial, WebGLProgramParametersWithUniforms } from 'three';
 
-import type { BodyTexture } from '../models/body-format.ts';
+import type { BodyTexture } from '@pawchestra/core/models/body-format.ts';
 import { loadBodyUvs } from './body-uvs.ts';
 import { addFurShading, createFurUniforms, furNormalScale } from './fur.ts';
 import { decodeMap } from './map-decode.ts';

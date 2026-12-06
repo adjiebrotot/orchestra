@@ -1,6 +1,6 @@
 import { Quaternion, Vector3 } from 'three';
 
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 
 /**
  * Mixes two rotations along the shorter path, with a normalized linear mix. For the small

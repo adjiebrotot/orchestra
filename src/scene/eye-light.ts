@@ -1,8 +1,8 @@
 import { Color, ShaderChunk, Vector3 } from 'three';
 import type { MeshStandardMaterial, WebGLProgramParametersWithUniforms } from 'three';
 
-import { FINISH_ORDER } from '../models/mesh.ts';
-import type { Body, BodyMesh } from '../models/body-format.ts';
+import { FINISH_ORDER } from '@pawchestra/core/models/mesh.ts';
+import type { Body, BodyMesh } from '@pawchestra/core/models/body-format.ts';
 
 /**
  * The eye light of the players (design 4.5), as the eye light of a film set: a small lamp beside

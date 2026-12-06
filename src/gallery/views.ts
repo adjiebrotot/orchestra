@@ -1,6 +1,6 @@
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
-import type { SpeciesId } from '../models/species.ts';
-import type { InstrumentId } from '../models/instruments/types.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 
 /** The three views of a model on the views page. */
 export type ViewSide = 'front' | 'side' | 'back';

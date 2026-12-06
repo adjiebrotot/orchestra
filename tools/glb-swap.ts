@@ -11,11 +11,11 @@ import { readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join, relative, resolve } from 'node:path';
 
-import { SPECIES, isSpeciesId } from '../src/models/species.ts';
-import type { SpeciesId, SpeciesParams } from '../src/models/species.ts';
-import { isBodyName } from '../src/models/body.ts';
-import type { BodyName } from '../src/models/body.ts';
-import type { Body } from '../src/models/body-format.ts';
+import { SPECIES, isSpeciesId } from '@pawchestra/core/models/species.ts';
+import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.ts';
+import { isBodyName } from '@pawchestra/core/models/body.ts';
+import type { BodyName } from '@pawchestra/core/models/body.ts';
+import type { Body } from '@pawchestra/core/models/body-format.ts';
 import { ROOT } from './ref-tree.ts';
 import { trackChild, trackFolder } from './stop-cleanup.ts';
 import { ANIMALS, glbBody, bodyModule, bodyUvsModule } from './body-module.ts';
@@ -230,9 +230,12 @@ export async function withGlbBody<T>(
       symlinkSync(join(ROOT, path), join(dir, path), 'dir');
     }
     execFileSync('git', ['init', '--quiet'], { cwd: dir, stdio: 'ignore' });
-    await writeFile(join(dir, 'src', 'models', 'bodies', `${animal}.ts`), text);
+    await writeFile(join(dir, 'packages', 'core', 'src', 'models', 'bodies', `${animal}.ts`), text);
     if (uvsText !== null) {
-      await writeFile(join(dir, 'src', 'models', 'bodies', `${animal}-uvs.ts`), uvsText);
+      await writeFile(
+        join(dir, 'packages', 'core', 'src', 'models', 'bodies', `${animal}-uvs.ts`),
+        uvsText,
+      );
     }
     return await work(dir);
   } finally {

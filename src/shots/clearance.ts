@@ -1,8 +1,8 @@
-import { CONDUCTOR_OBSTACLE, layoutObstacles } from '../models/layout-scene.ts';
-import type { PlacedBox } from '../models/footprint.ts';
-import type { SceneLayout } from '../models/layout.ts';
-import type { ModelCache } from '../models/model-cache.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import { CONDUCTOR_OBSTACLE, layoutObstacles } from '@pawchestra/core/models/layout-scene.ts';
+import type { PlacedBox } from '@pawchestra/core/models/footprint.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
+import type { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { clamp01 } from '@pawchestra/core/math.ts';
 
 /** The clearance rules of a camera (design 5.6). */

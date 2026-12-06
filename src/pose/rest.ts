@@ -1,4 +1,4 @@
-import type { InstrumentId } from '../models/instruments/types.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 import { clamp01, smoothstep } from '@pawchestra/core/math.ts';
 import { isInFamily } from './family.ts';
 import { hashUnit, mixHash } from './random.ts';

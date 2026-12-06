@@ -107,7 +107,11 @@ export async function siteVariant(
   const { text, uvsText } = glbModule(animal, args.glb, new Uint8Array(await readFile(args.glb)));
   console.log(`The ${species} of the working tree takes the body of ${args.glb}.`);
   return {
-    body: { path: join(ROOT, 'src', 'models', 'bodies', `${animal}.ts`), text, uvsText },
+    body: {
+      path: join(ROOT, 'packages', 'core', 'src', 'models', 'bodies', `${animal}.ts`),
+      text,
+      uvsText,
+    },
     holds: holds === null ? null : [holds],
     entry: GALLERY_ENTRY,
   };

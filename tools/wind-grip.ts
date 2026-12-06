@@ -63,17 +63,17 @@ import { GRIP_GAP, volumeMiddle } from './bow-grip.ts';
 import { setHolds } from './hold-sets.ts';
 import type { DemoFile } from '@pawchestra/core/test-demos.ts';
 import { probeDemos } from './probe-demos.ts';
-import { CONDUCTOR } from '../src/models/cast.ts';
-import { BATON_BUTT, BATON_TIP } from '../src/models/instruments/baton.ts';
-import { TRIANGLE_CLIP, malletButt } from '../src/models/instruments/percussion.ts';
-import type { InstrumentId } from '../src/models/instruments/types.ts';
-import { WOODWINDS } from '../src/models/instruments/woodwinds.ts';
-import type { WoodwindId } from '../src/models/instruments/woodwinds.ts';
-import type { SpeciesId } from '../src/models/species.ts';
-import { boneIndex } from '../src/models/rig.ts';
-import type { BoneName } from '../src/models/rig.ts';
-import { toVec3 } from '../src/models/tuples.ts';
-import type { Vec3 } from '../src/models/tuples.ts';
+import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
+import { BATON_BUTT, BATON_TIP } from '@pawchestra/core/models/instruments/baton.ts';
+import { TRIANGLE_CLIP, malletButt } from '@pawchestra/core/models/instruments/percussion.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
+import { WOODWINDS } from '@pawchestra/core/models/instruments/woodwinds.ts';
+import type { WoodwindId } from '@pawchestra/core/models/instruments/woodwinds.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
+import { toVec3 } from '@pawchestra/core/models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import {
   closeSurface,

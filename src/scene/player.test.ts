@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 
 import { Euler, MathUtils, Matrix4, Quaternion, Vector3 } from 'three';
 
-import { ModelCache } from '../models/model-cache.ts';
-import { INSTRUMENT_SUPPORTS, buildPlayer } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
-import type { BoneName } from '../models/rig.ts';
-import { BODY_BONES } from '../models/body-format.ts';
-import { bodyNormals } from '../models/body-normals.ts';
-import { CLOSED_EYE_SCALE } from '../models/body-rig.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import { INSTRUMENT_SUPPORTS, buildPlayer } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
+import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
+import { bodyNormals } from '@pawchestra/core/models/body-normals.ts';
+import { CLOSED_EYE_SCALE } from '@pawchestra/core/models/body-rig.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { BIND_ROTATIONS } from '../pose/frames.ts';
 import { poseSkeleton } from '../pose/test-kinematics.ts';
 import { posedCorner } from '../pose/test-skin.ts';

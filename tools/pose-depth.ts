@@ -23,12 +23,12 @@ import {
 } from './ref-tree.ts';
 import type { RefRole } from './ref-tree.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
-import { CONDUCTOR } from '../src/models/cast.ts';
-import type { PlayerModel } from '../src/models/player.ts';
-import { BONE_NAMES } from '../src/models/rig.ts';
-import type { BoneName } from '../src/models/rig.ts';
-import { isSpeciesId } from '../src/models/species.ts';
-import type { SpeciesId } from '../src/models/species.ts';
+import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { BONE_NAMES } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
+import { isSpeciesId } from '@pawchestra/core/models/species.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import type { NoteLayer, PlayerPlan } from '../src/pose/plan.ts';
 import { createStrikeState, strikeStateAt } from '../src/pose/strikes.ts';
 import type { StrikeTrack } from '../src/pose/strikes.ts';

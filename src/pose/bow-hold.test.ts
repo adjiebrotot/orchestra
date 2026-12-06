@@ -4,9 +4,9 @@ import { Vector3 } from 'three';
 
 import { note, programChange, tempo, timeSignature, track } from '@pawchestra/core/midi/smf.ts';
 import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { BOW } from '../models/instruments/strings.ts';
-import type { PlayerModel } from '../models/player.ts';
-import type { BoneName } from '../models/rig.ts';
+import { BOW } from '@pawchestra/core/models/instruments/strings.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import { createScenePose, poseAt } from './pose-at.ts';
 import type { PosePlan } from './plan.ts';
 import { posedPart, signedDistance } from './test-clearance.ts';

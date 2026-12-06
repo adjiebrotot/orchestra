@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { layoutScene } from '../src/models/layout-scene.ts';
+import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 import { perf60Bytes } from './write-perf-60.ts';
 

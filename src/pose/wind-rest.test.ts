@@ -1,10 +1,10 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { buildPlayer } from '../models/player.ts';
-import type { PlayerModel } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { BIND_ROTATIONS, setBoneRotation } from './frames.ts';
 import type { TorsoFrames } from './frames.ts';
 import { hangingArm, hangingWrist } from './hang.ts';

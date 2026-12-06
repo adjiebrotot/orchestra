@@ -1,8 +1,8 @@
-import { speciesOf } from '../models/cast.ts';
-import { orchestraOf } from '../models/orchestra.ts';
-import { seatingFormOf } from '../seating/index.ts';
-import { SPECIES } from '../models/species.ts';
-import type { SpeciesId } from '../models/species.ts';
+import { speciesOf } from '@pawchestra/core/models/cast.ts';
+import { orchestraOf } from '@pawchestra/core/models/orchestra.ts';
+import { seatingFormOf } from '@pawchestra/core/seating/index.ts';
+import { SPECIES } from '@pawchestra/core/models/species.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import type { Seat, SectionId } from '@pawchestra/core/score/types.ts';
 import { relativeLuminance } from '../ui/title-shade.ts';
 

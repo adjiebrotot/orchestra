@@ -21,19 +21,24 @@
  */
 import { writeFile } from 'node:fs/promises';
 
-import type { Bounds } from '../src/models/bounds.ts';
-import { CONDUCTOR } from '../src/models/cast.ts';
-import { boundsAround, cornerBounds } from '../src/models/footprint.ts';
-import { layoutScene } from '../src/models/layout-scene.ts';
-import type { MeshData } from '../src/models/mesh.ts';
-import type { SceneLayout } from '../src/models/layout.ts';
-import { ModelCache } from '../src/models/model-cache.ts';
-import type { PlayerModel } from '../src/models/player.ts';
-import { buildMusicStand } from '../src/models/props.ts';
-import { boneIndex } from '../src/models/rig.ts';
-import type { BoneName } from '../src/models/rig.ts';
-import { eyesOf, pointOnStage, rayHitsBox, rayHitsTriangle } from '../src/models/sight.ts';
-import type { Vec3 } from '../src/models/tuples.ts';
+import type { Bounds } from '@pawchestra/core/models/bounds.ts';
+import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
+import { boundsAround, cornerBounds } from '@pawchestra/core/models/footprint.ts';
+import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
+import type { MeshData } from '@pawchestra/core/models/mesh.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { buildMusicStand } from '@pawchestra/core/models/props.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
+import {
+  eyesOf,
+  pointOnStage,
+  rayHitsBox,
+  rayHitsTriangle,
+} from '@pawchestra/core/models/sight.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { preparePoses } from '../src/pose/plan.ts';
 import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
 import { poseSkeleton } from '../src/pose/test-kinematics.ts';

@@ -1,9 +1,14 @@
-import { CONDUCTOR, SECTION_INSTRUMENTS, SECTION_SPECIES, speciesOf } from '../models/cast.ts';
-import type { PlayingSection } from '../models/cast.ts';
-import { supportOf } from '../models/player.ts';
-import type { Support } from '../models/props.ts';
-import { SPECIES_IDS } from '../models/species.ts';
-import type { SpeciesId } from '../models/species.ts';
+import {
+  CONDUCTOR,
+  SECTION_INSTRUMENTS,
+  SECTION_SPECIES,
+  speciesOf,
+} from '@pawchestra/core/models/cast.ts';
+import type { PlayingSection } from '@pawchestra/core/models/cast.ts';
+import { supportOf } from '@pawchestra/core/models/player.ts';
+import type { Support } from '@pawchestra/core/models/props.ts';
+import { SPECIES_IDS } from '@pawchestra/core/models/species.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import { animalText } from '../app/seat-text.ts';
 import { conductorPhrase } from './conductor-phrase.ts';
 import type { PlayedInstrument } from './phrases.ts';

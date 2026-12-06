@@ -256,7 +256,7 @@ each semitone [34].
 ## 10. Use in the app
 
 The polar bear pianist plays with the hold `HANDS_HOLDS.piano` of `src/pose/hands.ts`, at the
-piano of `src/models/instruments/piano.ts`.
+piano of `packages/core/src/models/instruments/piano.ts`.
 
 The app follows these facts:
 

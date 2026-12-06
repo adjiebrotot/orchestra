@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { SPECIES_COLORS } from '../src/models/colors.ts';
-import { srgb } from '../src/models/mesh.ts';
-import type { Vec3 } from '../src/models/tuples.ts';
+import { SPECIES_COLORS } from '@pawchestra/core/models/colors.ts';
+import { srgb } from '@pawchestra/core/models/mesh.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { linearOfOklab, oklab, paletteMap } from './body-palette.ts';
 
 /**

@@ -1,4 +1,4 @@
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { smoothstep } from '@pawchestra/core/math.ts';
 import { fitViewToRoom, roomExcess } from '../shots/room.ts';
 import type { ShotRoom } from '../shots/room.ts';

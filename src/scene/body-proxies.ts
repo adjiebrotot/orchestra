@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry, Mesh } from 'three';
 
-import type { PlacedBox } from '../models/footprint.ts';
+import type { PlacedBox } from '@pawchestra/core/models/footprint.ts';
 
 /** The corners of a unit box, as signs of the x, y, and z half sizes. */
 const CORNERS = [

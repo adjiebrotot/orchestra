@@ -1,6 +1,6 @@
 import { BufferAttribute, BufferGeometry } from 'three';
 
-import { STAGE_CORNER_CUT, STAGE_THICKNESS } from '../models/stage.ts';
+import { STAGE_CORNER_CUT, STAGE_THICKNESS } from '@pawchestra/core/models/stage.ts';
 import { smoothstepBetween } from '@pawchestra/core/math.ts';
 
 /**

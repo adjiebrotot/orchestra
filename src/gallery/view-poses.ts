@@ -1,14 +1,14 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
-import { IDENTITY } from '../models/tuples.ts';
-import type { Vec3 } from '../models/tuples.ts';
-import type { PlayerModel } from '../models/player.ts';
-import { BONE_NAMES, boneIndex } from '../models/rig.ts';
-import type { BoneName } from '../models/rig.ts';
-import type { SceneLayout } from '../models/layout.ts';
-import type { SpeciesId } from '../models/species.ts';
-import { placePoint } from '../models/instruments/hold.ts';
-import type { InstrumentId } from '../models/instruments/types.ts';
+import { IDENTITY } from '@pawchestra/core/models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { BONE_NAMES, boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
+import { placePoint } from '@pawchestra/core/models/instruments/hold.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 import { setBoneRotation } from '../pose/frames.ts';
 import { solveTwoBone } from '../pose/ik.ts';
 import { preparePoses } from '../pose/plan.ts';

@@ -27,7 +27,7 @@ import type {
 } from './body-format.ts';
 import { toVec3 } from './tuples.ts';
 import type { Quat, Vec3 } from './tuples.ts';
-import { clamp01 } from '@pawchestra/core/math.ts';
+import { clamp01 } from '../math.ts';
 
 /**
  * The bone of the player that each bone of a body follows (design 4.4, 4.7). A bone of the

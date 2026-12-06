@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import {
   HAND_MOTION,

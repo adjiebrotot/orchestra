@@ -1,7 +1,7 @@
 import { Color, ShaderChunk, Vector2 } from 'three';
 import type { WebGLProgramParametersWithUniforms } from 'three';
 
-import { FINISH_ORDER } from '../models/mesh.ts';
+import { FINISH_ORDER } from '@pawchestra/core/models/mesh.ts';
 import { MAX_RIM_LIGHTS } from './rim-light.ts';
 
 /**

@@ -165,20 +165,20 @@ import { faceEdges, narrowAxis, ringBind } from './arm-shape.ts';
 import type { ArmRing, RingBind } from './arm-shape.ts';
 import { matrixOf, turnOf, wrap } from './bone-turns.ts';
 import { weightOn } from './skin-weight.ts';
-import type { InstrumentId } from '../src/models/instruments/types.ts';
-import { BONE_NAMES } from '../src/models/rig.ts';
-import { BODY_BONES } from '../src/models/body-format.ts';
-import type { Side, BodyBone, BodyMesh } from '../src/models/body-format.ts';
-import type { Vec3 } from '../src/models/tuples.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
+import { BONE_NAMES } from '@pawchestra/core/models/rig.ts';
+import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
+import type { Side, BodyBone, BodyMesh } from '@pawchestra/core/models/body-format.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import {
   createBodyPose,
   poseBodyBones,
   skinBodyMesh,
   bodyOffsets,
   twistAngle,
-} from '../src/models/body-rig.ts';
-import * as bodyRig from '../src/models/body-rig.ts';
-import type { BodyRig } from '../src/models/body-rig.ts';
+} from '@pawchestra/core/models/body-rig.ts';
+import * as bodyRig from '@pawchestra/core/models/body-rig.ts';
+import type { BodyRig } from '@pawchestra/core/models/body-rig.ts';
 import { countInAt } from '../src/pose/count-in.ts';
 import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
 import { LIFT_FIT_SEC, LOWER_MAX_SEC } from '../src/pose/rest.ts';

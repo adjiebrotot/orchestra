@@ -17,11 +17,11 @@ import {
 } from 'three';
 import type { Group, Material, Object3D, PerspectiveCamera, WebGLRenderer } from 'three';
 
-import type { BodyBone, BodyMesh } from '../models/body-format.ts';
-import type { InstrumentBone } from '../models/instruments/types.ts';
-import type { PlayerModel } from '../models/player.ts';
-import type { BoneName } from '../models/rig.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { BodyBone, BodyMesh } from '@pawchestra/core/models/body-format.ts';
+import type { InstrumentBone } from '@pawchestra/core/models/instruments/types.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { PlayerArmature } from './player.ts';
 
 /**

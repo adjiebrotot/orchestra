@@ -167,7 +167,7 @@ DIGITS = {}
 
 
 def digit_places(body):
-    """One bone for each claw of each paw (DIGIT_BONES of src/models/body-format.ts), as on the
+    """One bone for each claw of each paw (DIGIT_BONES of packages/core/src/models/body-format.ts), as on the
     earlier Tripo polar bear: from the middle of the open base of the claw to its farthest vertex,
     with the parent fingers_<side> and the roll of the palm (sa.hint()). digit1 is the claw at the
     thumb side (the front, +z). Each claw vertex takes the row {digit<k>_<side> 1}, and each claw

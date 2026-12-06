@@ -23,10 +23,10 @@ import {
 } from 'three';
 import type { Camera, IUniform, Material, Object3D, PerspectiveCamera, Scene } from 'three';
 
-import { LAMP_RIG, lampBeam } from '../models/beam.ts';
-import type { LampBeam, LampSet } from '../models/beam.ts';
-import { plankHash } from '../models/stage.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import { LAMP_RIG, lampBeam } from '@pawchestra/core/models/beam.ts';
+import type { LampBeam, LampSet } from '@pawchestra/core/models/beam.ts';
+import { plankHash } from '@pawchestra/core/models/stage.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { cropTarget } from './letterbox.ts';
 import type { UvRect } from './letterbox.ts';
 import type { StagePair } from './light-pool.ts';

@@ -2,7 +2,7 @@
 
 This folder holds the Tripo P2 source mesh of the rabbit (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/rabbit.ts`, which this chain writes:
+`packages/core/src/models/bodies/rabbit.ts`, which this chain writes:
 
 ```text
 tripo-p2/rabbit.fbx             source mesh with quad faces
@@ -14,7 +14,7 @@ tripo-hand/rabbit.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/rabbit.rig.glb       rigged mesh, with its summary rabbit.rig.json
    │  pnpm body-module rabbit   the same run
    v
-src/models/bodies/rabbit.ts     body of the app
+packages/core/src/models/bodies/rabbit.ts     body of the app
 ```
 
 `tools/blender/hand/README.md` gives the steps of the chain. The section "Hand rig" below gives the
@@ -222,7 +222,7 @@ has 0.7 of its weight at the middle of the lift and none at the play (44° from 
 **Scale.** The scale of the whole body is 1.470069 m for each unit (`metersPerUnit` of
 `params.json`): the eyes of the seated rabbit are then at the height of the eyes of the third
 Tripo rabbit, 0.947 m, because the seat search of the layout reads the eye height (design 4.2).
-The landmark is the lower eye bone of `src/models/bodies/rabbit.ts`. The heights of the app, the
+The landmark is the lower eye bone of `packages/core/src/models/bodies/rabbit.ts`. The heights of the app, the
 fourth rabbit (`d3da2b5b7`) against this body:
 
 | Measure | Fourth rabbit | Fifth rabbit |
@@ -261,7 +261,7 @@ way, where the twist bone turns over, so the lift turned the paw and the instrum
 A turn of the forearm rings in place of the paw turn twisted the rest forearm about 240 degrees.
 
 **Violin.** The violin is 0.75 of the violin of the app (0.380 m, `violinScale` of
-`src/models/species.ts`), as for the fourth rabbit: the left paw reaches the fingerboard from the
+`packages/core/src/models/species.ts`), as for the fourth rabbit: the left paw reaches the fingerboard from the
 nut (`stopRange` 0 to 1), and the bow paw 0.150 m to 0.320 m of the hair (`frogHair` of
 `RABBIT_HOLD`). The rule of a violin shop gives 0.650 (0.329 m), below the smallest real violin, so
 the violin keeps its size.
@@ -270,7 +270,7 @@ the violin keeps its size.
 degrees forward, and each foot turns 15 degrees with the heel up, with the toes flat on the floor
 (`legTurns` of the config). The front of the seat lies 0.05 units behind the knee joint of the
 bind, and 52 % of the thigh lies on the seat. The legs keep the length of the source, so the seat
-height of the app is 0.201 m (`seatHeight` of `src/models/bodies/rabbit.ts`).
+height of the app is 0.201 m (`seatHeight` of `packages/core/src/models/bodies/rabbit.ts`).
 
 **Lids.** Each closed eyeball loses its back: the 78 ball faces whose corners all lie more
 than 80 degrees from the eye axis go, so that the vector area of each ball gives the eye axis and

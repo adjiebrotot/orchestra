@@ -2,7 +2,7 @@ import { MathUtils } from 'three';
 
 import type { HandNote } from './hand-notes.ts';
 import type { PianoFingering } from './piano-fingering.ts';
-import { PIANO } from '../models/instruments/piano.ts';
+import { PIANO } from '@pawchestra/core/models/instruments/piano.ts';
 import { clamp01, smoothstep } from '@pawchestra/core/math.ts';
 import { KEY_STRIKE_START, keyPressSec, keyStrike } from './piano-keys.ts';
 import { lastAtOrBefore } from './blend.ts';

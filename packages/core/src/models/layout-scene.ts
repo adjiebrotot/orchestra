@@ -1,6 +1,6 @@
-import { runAll } from '@pawchestra/core/score/steps.ts';
-import type { Steps } from '@pawchestra/core/score/steps.ts';
-import type { Score } from '@pawchestra/core/score/types.ts';
+import { runAll } from '../score/steps.ts';
+import type { Steps } from '../score/steps.ts';
+import type { Score } from '../score/types.ts';
 import { planSeating, ROW_GEOMETRY, SOLOIST } from '../seating/index.ts';
 import type { SeatArea, SeatingForm } from '../seating/index.ts';
 import { castScore, CONDUCTOR } from './cast.ts';

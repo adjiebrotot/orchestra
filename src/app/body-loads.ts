@@ -1,8 +1,8 @@
-import { CONDUCTOR, speciesOf } from '../models/cast.ts';
-import { SPECIES } from '../models/species.ts';
-import { addBody, hasBody, isBodyName } from '../models/body.ts';
-import type { BodyName } from '../models/body.ts';
-import type { Body } from '../models/body-format.ts';
+import { CONDUCTOR, speciesOf } from '@pawchestra/core/models/cast.ts';
+import { SPECIES } from '@pawchestra/core/models/species.ts';
+import { addBody, hasBody, isBodyName } from '@pawchestra/core/models/body.ts';
+import type { BodyName } from '@pawchestra/core/models/body.ts';
+import type { Body } from '@pawchestra/core/models/body-format.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { Score } from '@pawchestra/core/score/types.ts';
 
@@ -11,25 +11,27 @@ import type { Score } from '@pawchestra/core/score/types.ts';
  * Each module is a chunk of its own, so the first download holds no body.
  */
 const BODY_LOADS = {
-  badger: async () => (await import('../models/bodies/badger.ts')).BODY_BADGER,
-  bear: async () => (await import('../models/bodies/bear.ts')).BODY_BEAR,
-  beaver: async () => (await import('../models/bodies/beaver.ts')).BODY_BEAVER,
-  cat: async () => (await import('../models/bodies/cat.ts')).BODY_CAT,
-  deer: async () => (await import('../models/bodies/deer.ts')).BODY_DEER,
-  dog: async () => (await import('../models/bodies/dog.ts')).BODY_DOG,
-  elephant: async () => (await import('../models/bodies/elephant.ts')).BODY_ELEPHANT,
-  fox: async () => (await import('../models/bodies/fox.ts')).BODY_FOX,
-  hippo: async () => (await import('../models/bodies/hippo.ts')).BODY_HIPPO,
-  mannequin: async () => (await import('../models/bodies/mannequin.ts')).BODY_MANNEQUIN,
-  monkey: async () => (await import('../models/bodies/monkey.ts')).BODY_MONKEY,
-  mouse: async () => (await import('../models/bodies/mouse.ts')).BODY_MOUSE,
-  panda: async () => (await import('../models/bodies/panda.ts')).BODY_PANDA,
-  penguin: async () => (await import('../models/bodies/penguin.ts')).BODY_PENGUIN,
-  pig: async () => (await import('../models/bodies/pig.ts')).BODY_PIG,
-  'polar-bear': async () => (await import('../models/bodies/polar-bear.ts')).BODY_POLAR_BEAR,
-  rabbit: async () => (await import('../models/bodies/rabbit.ts')).BODY_RABBIT,
-  rhino: async () => (await import('../models/bodies/rhino.ts')).BODY_RHINO,
-  wolf: async () => (await import('../models/bodies/wolf.ts')).BODY_WOLF,
+  badger: async () => (await import('@pawchestra/core/models/bodies/badger.ts')).BODY_BADGER,
+  bear: async () => (await import('@pawchestra/core/models/bodies/bear.ts')).BODY_BEAR,
+  beaver: async () => (await import('@pawchestra/core/models/bodies/beaver.ts')).BODY_BEAVER,
+  cat: async () => (await import('@pawchestra/core/models/bodies/cat.ts')).BODY_CAT,
+  deer: async () => (await import('@pawchestra/core/models/bodies/deer.ts')).BODY_DEER,
+  dog: async () => (await import('@pawchestra/core/models/bodies/dog.ts')).BODY_DOG,
+  elephant: async () => (await import('@pawchestra/core/models/bodies/elephant.ts')).BODY_ELEPHANT,
+  fox: async () => (await import('@pawchestra/core/models/bodies/fox.ts')).BODY_FOX,
+  hippo: async () => (await import('@pawchestra/core/models/bodies/hippo.ts')).BODY_HIPPO,
+  mannequin: async () =>
+    (await import('@pawchestra/core/models/bodies/mannequin.ts')).BODY_MANNEQUIN,
+  monkey: async () => (await import('@pawchestra/core/models/bodies/monkey.ts')).BODY_MONKEY,
+  mouse: async () => (await import('@pawchestra/core/models/bodies/mouse.ts')).BODY_MOUSE,
+  panda: async () => (await import('@pawchestra/core/models/bodies/panda.ts')).BODY_PANDA,
+  penguin: async () => (await import('@pawchestra/core/models/bodies/penguin.ts')).BODY_PENGUIN,
+  pig: async () => (await import('@pawchestra/core/models/bodies/pig.ts')).BODY_PIG,
+  'polar-bear': async () =>
+    (await import('@pawchestra/core/models/bodies/polar-bear.ts')).BODY_POLAR_BEAR,
+  rabbit: async () => (await import('@pawchestra/core/models/bodies/rabbit.ts')).BODY_RABBIT,
+  rhino: async () => (await import('@pawchestra/core/models/bodies/rhino.ts')).BODY_RHINO,
+  wolf: async () => (await import('@pawchestra/core/models/bodies/wolf.ts')).BODY_WOLF,
 } as const satisfies Readonly<Record<BodyName, () => Promise<Body>>>;
 
 /** The names of all bodies. */

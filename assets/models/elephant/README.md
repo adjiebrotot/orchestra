@@ -2,7 +2,7 @@
 
 This folder holds the Tripo P2 source mesh of the elephant (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/elephant.ts`, which this chain writes:
+`packages/core/src/models/bodies/elephant.ts`, which this chain writes:
 
 ```text
 tripo-p2/elephant.fbx             source mesh with quad faces
@@ -14,7 +14,7 @@ tripo-hand/elephant.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/elephant.rig.glb       rigged mesh, with its summary elephant.rig.json
    │  pnpm body-module elephant   the same run
    v
-src/models/bodies/elephant.ts     body of the app
+packages/core/src/models/bodies/elephant.ts     body of the app
 ```
 
 `tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below

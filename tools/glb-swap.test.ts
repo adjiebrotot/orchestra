@@ -11,9 +11,9 @@ import { join, relative } from 'node:path';
 
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { BODIES } from '../src/models/bodies.ts';
-import { bodyOf } from '../src/models/body.ts';
-import type { BodyName } from '../src/models/body.ts';
+import { BODIES } from '@pawchestra/core/models/bodies.ts';
+import { bodyOf } from '@pawchestra/core/models/body.ts';
+import type { BodyName } from '@pawchestra/core/models/body.ts';
 import {
   animalSpecies,
   copiedTool,
@@ -55,7 +55,10 @@ describe('the animal of a body', () => {
     for (const name of names) {
       const animal = name;
       const settings = ANIMALS.get(animal);
-      const module = readFileSync(join(ROOT, 'src', 'models', 'bodies', `${animal}.ts`), 'utf8');
+      const module = readFileSync(
+        join(ROOT, 'packages', 'core', 'src', 'models', 'bodies', `${animal}.ts`),
+        'utf8',
+      );
       expect(settings, name).toBeDefined();
       expect(module, name).toContain(`export const ${settings?.constant ?? '-'} = `);
     }
@@ -114,7 +117,7 @@ describe('withGlbBody', () => {
           join(dir, 'tools', 'print-source.ts'),
           [
             "import { writeFileSync } from 'node:fs';",
-            "import { bodyOf } from '../src/models/body.ts';",
+            "import { bodyOf } from '@pawchestra/core/models/body.ts';",
             `writeFileSync(${JSON.stringify(out)}, bodyOf('rabbit').source);`,
           ].join('\n'),
         );
@@ -144,7 +147,7 @@ describe('withGlbBody', () => {
           join(dir, 'tools', 'print-scale.ts'),
           [
             "import { writeFileSync } from 'node:fs';",
-            "import { bodyOf } from '../src/models/body.ts';",
+            "import { bodyOf } from '@pawchestra/core/models/body.ts';",
             `writeFileSync(${JSON.stringify(out)}, String(bodyOf('rabbit').scale));`,
           ].join('\n'),
         );

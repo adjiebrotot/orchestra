@@ -1,5 +1,5 @@
-import { runAll } from '@pawchestra/core/score/steps.ts';
-import type { Steps } from '@pawchestra/core/score/steps.ts';
+import { runAll } from '../score/steps.ts';
+import type { Steps } from '../score/steps.ts';
 import { buildBipedSteps } from './biped.ts';
 import type { BodyBones } from './biped.ts';
 import { seated } from './body-frame.ts';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { NOT_STARTED, PLAYING } from '../pose/test-scene.ts';
 import type { Transport } from '../pose/types.ts';
 import { CLOSE_BEAM_OPACITY, SHOT_BEAM_OPACITY, freeBeamOpacity } from './beam-opacity.ts';

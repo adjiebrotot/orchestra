@@ -1,7 +1,7 @@
 import { Vector2 } from 'three';
 
-import type { Rgb } from '../models/mesh.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { addBox, addFacing, addPrism, framePoint } from './hall-mesh.ts';
 import type { TriangleList, WallFrame } from './hall-mesh.ts';
 import { addBands } from './hall-order.ts';

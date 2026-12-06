@@ -1,8 +1,8 @@
-import type { Bounds } from '../models/bounds.ts';
-import type { MeshData } from '../models/mesh.ts';
-import { BONE_NAMES, boneIndex } from '../models/rig.ts';
-import type { BoneName } from '../models/rig.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { Bounds } from '@pawchestra/core/models/bounds.ts';
+import type { MeshData } from '@pawchestra/core/models/mesh.ts';
+import { BONE_NAMES, boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 
 /**
  * A part view of the gallery (the query `part`, design 7.1): the camera looks at the middle of a

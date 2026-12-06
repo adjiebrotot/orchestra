@@ -2,7 +2,7 @@
 
 This folder holds the Tripo P2 source mesh of the rhino (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/rhino.ts`, which this chain writes:
+`packages/core/src/models/bodies/rhino.ts`, which this chain writes:
 
 ```text
 tripo-p2/rhino.fbx             source mesh with quad faces
@@ -14,7 +14,7 @@ tripo-hand/rhino.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/rhino.rig.glb       rigged mesh, with its summary rhino.rig.json
    │  pnpm body-module rhino   the same run
    v
-src/models/bodies/rhino.ts     body of the app
+packages/core/src/models/bodies/rhino.ts     body of the app
 ```
 
 `tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
@@ -182,7 +182,7 @@ elephant (`../elephant/README.md`, "Arm roots"), they went 5.7 cm in, at the elb
 normal of the faces at its vertex, as the smooth shading of an FBX viewer.
 
 **Stance.** The rhino stands at its tuba in the pose of the source (`standingBody()` of
-`src/models/body-rig.ts`). The bind keeps the legs of the source: the leg turns of the config are
+`packages/core/src/models/body-rig.ts`). The bind keeps the legs of the source: the leg turns of the config are
 the turn from the source legs to the same legs (`tools/rig/leg_turns.py <config> 106.1 20.3
 -2.1`), and the trunk of the bind stands as in the source (`trunk.open` 0). The property `seat` is
 {`prop` `chair`, `front` -0.17, `back` -0.27, `halfWidth` 0.2}: a seat under the back of the

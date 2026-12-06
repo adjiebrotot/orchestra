@@ -1,10 +1,10 @@
 import { expect } from 'vitest';
 
 import { Box3, Triangle, Vector3 } from 'three';
-import { conductorOn } from '../models/layout-scene.ts';
-import { BONE_NAMES, boneIndex } from '../models/rig.ts';
-import type { BoneName } from '../models/rig.ts';
-import { buildPodium } from '../models/stage.ts';
+import { conductorOn } from '@pawchestra/core/models/layout-scene.ts';
+import { BONE_NAMES, boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
+import { buildPodium } from '@pawchestra/core/models/stage.ts';
 import { partDistance } from './test-clearance.ts';
 import type { PosedPart } from './test-clearance.ts';
 import type { PosedSkeleton } from './test-kinematics.ts';

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { InstrumentId } from '../models/instruments/types.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 import { MOTION_FAMILIES, isInFamily } from './family.ts';
 
 const INSTRUMENTS = Object.keys(MOTION_FAMILIES).filter(

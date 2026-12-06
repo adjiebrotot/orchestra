@@ -43,15 +43,15 @@ const PAUSED_TESTS = [
   'src/pose/percussion.test.ts',
   'src/pose/choir.test.ts',
   'src/pose/seated-feet.test.ts',
-  'src/models/player.test.ts',
+  'packages/core/src/models/player.test.ts',
   'src/gallery/sheet-poses.test.ts',
   'src/gallery/view-poses.test.ts',
   // The look and the geometry of a body and of its seat: the forms, the sizes, the colors, the
   // faces, the eyes, and the triangle budgets.
-  'src/models/species.test.ts',
-  'src/models/budget.test.ts',
-  'src/models/legs.test.ts',
-  'src/models/props.test.ts',
+  'packages/core/src/models/species.test.ts',
+  'packages/core/src/models/budget.test.ts',
+  'packages/core/src/models/legs.test.ts',
+  'packages/core/src/models/props.test.ts',
   // The layout from the footprints of the bodies: the growth of the stages, the gaps between
   // the players, and a shot plan that the layout of one demo decides.
   'src/models/layout-scene.test.ts',
@@ -125,7 +125,7 @@ const DEV_LOOK_OVERRIDE: Plugin = {
 };
 
 /**
- * The plugin that gives the browser code empty records in place of `src/models/bodies.ts`
+ * The plugin that gives the browser code empty records in place of `packages/core/src/models/bodies.ts`
  * (design 7.2), in the dev server and in the build. Thus no page holds a body or its texture
  * points in its first download: the app loads the bodies of a piece, and the gallery loads all
  * bodies, each module as a chunk of its own (`loadBodies()` of `src/app/body-loads.ts`). The
@@ -136,7 +136,7 @@ const BROWSER_BODIES: Plugin = {
   name: 'pawchestra:browser-bodies',
   apply: (_config, { mode }) => mode !== 'test',
   load(id) {
-    return id.endsWith('/src/models/bodies.ts')
+    return id.endsWith('/packages/core/src/models/bodies.ts')
       ? 'export const BODIES = {}; export const BODY_UVS = {};'
       : null;
   },

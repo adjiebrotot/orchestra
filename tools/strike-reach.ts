@@ -6,8 +6,8 @@
  */
 import { Vector3 } from 'three';
 
-import { SECTION_INSTRUMENTS } from '../src/models/cast.ts';
-import type { SpeciesId } from '../src/models/species.ts';
+import { SECTION_INSTRUMENTS } from '@pawchestra/core/models/cast.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import { countInAt } from '../src/pose/count-in.ts';
 import { PERCUSSION_HOLDS } from '../src/pose/percussion-rig.ts';
 import type { PercussionInstrument } from '../src/pose/percussion-rig.ts';

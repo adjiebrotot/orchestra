@@ -2,7 +2,7 @@
 
 This folder holds the Tripo P2 source mesh of the deer (`tripo-p2/`) and its hand rig
 (`tripo-hand/`). The app does not serve these files. It loads the module
-`src/models/bodies/deer.ts`, which this chain writes:
+`packages/core/src/models/bodies/deer.ts`, which this chain writes:
 
 ```text
 tripo-p2/deer.fbx             source mesh with quad faces
@@ -14,7 +14,7 @@ tripo-hand/deer.blend         hand rig (design 4.4, "Hand rig")
 tripo-hand/deer.rig.glb       rigged mesh, with its summary deer.rig.json
    │  pnpm body-module deer   the same run
    v
-src/models/bodies/deer.ts     body of the app
+packages/core/src/models/bodies/deer.ts     body of the app
 ```
 
 `tools/blender/hand/README.md` gives the steps of the chain. The section "Tripo hand rig" below
@@ -265,7 +265,7 @@ to the rest, so no hoof step of 32.7 degrees centers it better.
 **Harp fit.** The harp is 0.975 of the concert harp of the app (`harpScale`, 1.27 m high). Its
 base stands 0.23 m in front of the floor point at the scale 1 and 0.25 H to the left of it,
 turned 46 degrees (`HARP_PLACE`), and the top of its soundbox and the end of its neck are slim
-(`SOUNDBOX`, `NECK` of `src/models/instruments/harp.ts`). The top of the soundbox rests against
+(`SOUNDBOX`, `NECK` of `packages/core/src/models/instruments/harp.ts`). The top of the soundbox rests against
 the chest, in front of and below the right shoulder, and the right arm passes outside it with the
 elbow up. The last table of this section gives the fit of the harp of 0.975 (round
 2026-11-13, `reports/2026-11-13-deer-arms/`). The table before it gives the fit of the harp of

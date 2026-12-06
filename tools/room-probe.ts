@@ -24,8 +24,8 @@
 import { writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
-import { layoutScene } from '../src/models/layout-scene.ts';
-import { ModelCache } from '../src/models/model-cache.ts';
+import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import type { Transport } from '../src/pose/types.ts';
 import { HALL_CAMERA_MARGIN, hallCameraRoom } from '../src/scene/hall-interior.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';

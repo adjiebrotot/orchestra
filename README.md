@@ -131,7 +131,7 @@ produces the right pose.
 - `packages/core/src/score/`: Builds the `Score` with timed notes, sections, and player seats.
 - `src/pose/`: Calculates each animal's pose at a given song time: bow strokes, fingers, breaths,
   and mallet strokes.
-- `src/models/`: Builds the animal bodies, instruments, and stage layout.
+- `packages/core/src/models/`: Builds the animal bodies, instruments, and stage layout.
 - `src/shots/`: Plans camera shots and computes the camera for a given song time.
 - `src/scene/`: Renders the stage with Three.js: venues, lights, the spotlight, quality tiers, and
   animal bones.
@@ -178,7 +178,7 @@ Pawchestra includes the third-party files below. The build writes all their lice
 ## License
 
 - **Code:** Licensed under the [Apache License 2.0](LICENSE).
-- **Animal models:** The files in `assets/models/` and `src/models/bodies/` are licensed under
+- **Animal models:** The files in `assets/models/` and `packages/core/src/models/bodies/` are licensed under
   [CC BY-NC 4.0](assets/models/LICENSE). You can use, change, and share them, but not for
   commercial purposes.
 - **Your output:** You own the videos, images, and audio you make with Pawchestra, and you can use

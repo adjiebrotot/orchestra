@@ -1,5 +1,5 @@
-import type { Rgb } from '../models/mesh.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { FACADE_COLORS, grid, onFacade } from './christmas-town-facade.ts';
 import type { Facade, FacadePoint } from './christmas-town-facade.ts';
 import { SURFACES, lightAt, mix, normalOf, towardHint } from './christmas-town-mesh.ts';

@@ -22,7 +22,7 @@ import {
 } from 'three';
 import type { Object3D, PerspectiveCamera, Scene, Texture, WebGLRenderer } from 'three';
 
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 
 import type { DepthDraw } from './beam.ts';

@@ -1,6 +1,6 @@
 import { Vector3, Vector4 } from 'three';
 
-import type { Rgb } from '../models/mesh.ts';
+import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import { MOON } from './christmas-town-mesh.ts';
 import type { BakeLight } from './christmas-town-mesh.ts';
 import { glslFloat } from './christmas-town-snow.ts';

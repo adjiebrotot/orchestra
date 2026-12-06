@@ -11,13 +11,13 @@ import {
   track,
 } from '@pawchestra/core/midi/smf.ts';
 import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { toVec3 } from '../models/tuples.ts';
-import type { Vec3 } from '../models/tuples.ts';
-import { CONDUCTOR } from '../models/cast.ts';
-import { buildPlayer } from '../models/player.ts';
-import type { PlayerModel } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
-import { choirFile } from '../models/test-choir.ts';
+import { toVec3 } from '@pawchestra/core/models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import { choirFile } from '@pawchestra/core/models/test-choir.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
 import type { PlayerNote } from '@pawchestra/core/score/types.ts';
 import type { PosePlan } from './plan.ts';

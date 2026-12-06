@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { CONDUCTOR, SECTION_SPECIES } from '../models/cast.ts';
-import type { SpeciesId } from '../models/species.ts';
-import { INSTRUMENT_IDS } from '../models/instruments/catalog.ts';
-import { MeshBuilder, transform } from '../models/mesh.ts';
-import { box } from '../models/primitives.ts';
-import { buildPlayer } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
+import { CONDUCTOR, SECTION_SPECIES } from '@pawchestra/core/models/cast.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
+import { INSTRUMENT_IDS } from '@pawchestra/core/models/instruments/catalog.ts';
+import { MeshBuilder, transform } from '@pawchestra/core/models/mesh.ts';
+import { box } from '@pawchestra/core/models/primitives.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import {
   aroundBody,
   bodyBoundsOf,

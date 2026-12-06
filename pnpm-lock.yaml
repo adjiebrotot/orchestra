@@ -337,10 +337,16 @@ importers:
       abcjs:
         specifier: 'catalog:'
         version: 6.7.2
+      three:
+        specifier: 'catalog:'
+        version: 0.187.0
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
         version: 24.19.1
+      '@types/three':
+        specifier: 'catalog:'
+        version: 0.187.0
       spessasynth_core:
         specifier: 4.3.22
         version: 4.3.22

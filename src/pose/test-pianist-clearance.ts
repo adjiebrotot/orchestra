@@ -1,9 +1,9 @@
 import { expect } from 'vitest';
 
 import { Box3, Triangle, Vector3 } from 'three';
-import type { PlayerModel } from '../models/player.ts';
-import { buildSupport } from '../models/props.ts';
-import type { BoneName } from '../models/rig.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { buildSupport } from '@pawchestra/core/models/props.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import { partDistance, posedPart } from './test-clearance.ts';
 import type { PosedPart } from './test-clearance.ts';
 import type { PosedSkeleton } from './test-kinematics.ts';

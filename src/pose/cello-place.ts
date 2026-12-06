@@ -1,11 +1,11 @@
 import { Matrix4, Quaternion, Vector3 } from 'three';
 
-import { CELLO_PLACE, celloAxes } from '../models/instruments/cello-fit.ts';
-import { VIOLIN } from '../models/instruments/strings.ts';
-import type { PlayerModel } from '../models/player.ts';
-import { boneIndex } from '../models/rig.ts';
-import { toQuat, toVec3 } from '../models/tuples.ts';
-import type { Quat, Vec3 } from '../models/tuples.ts';
+import { CELLO_PLACE, celloAxes } from '@pawchestra/core/models/instruments/cello-fit.ts';
+import { VIOLIN } from '@pawchestra/core/models/instruments/strings.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import { toQuat, toVec3 } from '@pawchestra/core/models/tuples.ts';
+import type { Quat, Vec3 } from '@pawchestra/core/models/tuples.ts';
 
 /** The place of a cello from the body, as the move and the turn of a hold (`BowedHold`). */
 interface CelloPlace {

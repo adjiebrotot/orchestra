@@ -5,13 +5,13 @@
  */
 import { Quaternion, Vector3 } from 'three';
 
-import { HARP, harpString } from '../src/models/instruments/harp.ts';
-import { placePoint } from '../src/models/instruments/hold.ts';
-import { buildPlayer } from '../src/models/player.ts';
-import { boneIndex } from '../src/models/rig.ts';
-import { SPECIES, instrumentScale } from '../src/models/species.ts';
-import type { SpeciesId } from '../src/models/species.ts';
-import { toVec3 } from '../src/models/tuples.ts';
+import { HARP, harpString } from '@pawchestra/core/models/instruments/harp.ts';
+import { placePoint } from '@pawchestra/core/models/instruments/hold.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import { SPECIES, instrumentScale } from '@pawchestra/core/models/species.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
+import { toVec3 } from '@pawchestra/core/models/tuples.ts';
 import { splitHands } from '../src/pose/hand-notes.ts';
 import { handsRig } from '../src/pose/hands.ts';
 import { poseShoulder } from '../src/pose/ik.ts';

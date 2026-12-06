@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Quaternion, Vector3 } from 'three';
 import { note, programChange, tempo, timeSignature, track } from '@pawchestra/core/midi/smf.ts';
 import type { SmfFile } from '@pawchestra/core/midi/smf.ts';
-import { boneIndex } from '../models/rig.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
 import { CHOIR_MOTION } from './choir-notes.ts';
 import { boneRotation } from './frames.ts';
 import { gestureSize, noteLoudness } from './loudness.ts';

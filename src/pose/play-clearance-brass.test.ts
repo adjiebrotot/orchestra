@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildPlayer } from '../models/player.ts';
-import type { BoneName } from '../models/rig.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import { BIND_ROTATIONS } from './frames.ts';
 import { posedPart, signedDistance } from './test-clearance.ts';
 import { poseSkeleton } from './test-kinematics.ts';

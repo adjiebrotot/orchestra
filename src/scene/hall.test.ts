@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { AdditiveBlending, Mesh, Points, ShaderMaterial } from 'three';
 
 import {
@@ -13,8 +13,8 @@ import {
   setHallCamera,
 } from './hall.ts';
 import { HALL_KIND } from './hall-shader.ts';
-import { STAGE_THICKNESS } from '../models/stage.ts';
-import { rimLightPlace } from '../models/beam.ts';
+import { STAGE_THICKNESS } from '@pawchestra/core/models/stage.ts';
+import { rimLightPlace } from '@pawchestra/core/models/beam.ts';
 
 /** Gives the corners and the normal of each triangle of a hall mesh. */
 function triangles(positions: Float32Array): { center: Vec3; normal: Vec3 }[] {

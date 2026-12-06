@@ -13,10 +13,10 @@ import {
 import type { SmfEvent, SmfFile } from '@pawchestra/core/midi/smf.ts';
 import type { Score } from '@pawchestra/core/score/types.ts';
 import { angleDifference, viewAngle } from './camera-keys.ts';
-import { layoutScene } from '../models/layout-scene.ts';
-import type { SceneLayout } from '../models/layout.ts';
-import { ModelCache } from '../models/model-cache.ts';
-import { stringQuartetFile } from '../models/test-chamber.ts';
+import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
+import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import { stringQuartetFile } from '@pawchestra/core/models/test-chamber.ts';
 import { mulberry32 } from '../pose/random.ts';
 import { firstVoiceFile } from '@pawchestra/core/score/test-first-voice.ts';
 import { musicIn, prepareMusic } from './music.ts';
@@ -28,7 +28,7 @@ import type { SectionGroup } from './subjects.ts';
 import { TEST_SEED, chamberShotScenes, shotDemos, shotSceneOf } from './test-shots.ts';
 import type { ShotScene } from './test-shots.ts';
 import type { Shot } from './types.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { DEFAULT_AZIMUTH, DEFAULT_ELEVATION, DEFAULT_TARGET, FIELD_OF_VIEW } from './view.ts';
 
 const DEMOS = await shotDemos();

@@ -13,24 +13,24 @@ import {
 } from 'three';
 import type { MeshStandardMaterial } from 'three';
 
-import type { Vec3 } from '../models/tuples.ts';
-import type { MeshData } from '../models/mesh.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import type { MeshData } from '@pawchestra/core/models/mesh.ts';
 import type {
   HarpPedals,
   HarpStrings,
   PianoKeys,
   PieceCopies,
-} from '../models/instruments/hold.ts';
-import type { ModelCache } from '../models/model-cache.ts';
-import type { PlayerModel } from '../models/player.ts';
-import type { Support } from '../models/props.ts';
-import type { SpeciesId } from '../models/species.ts';
-import type { KettleCount } from '../models/instruments/percussion.ts';
-import type { InstrumentId } from '../models/instruments/types.ts';
-import { boneIndex } from '../models/rig.ts';
-import type { BoneName } from '../models/rig.ts';
-import { BODY_BONES } from '../models/body-format.ts';
-import { bodyRenderMeshSteps } from '../models/body.ts';
+} from '@pawchestra/core/models/instruments/hold.ts';
+import type { ModelCache } from '@pawchestra/core/models/model-cache.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import type { Support } from '@pawchestra/core/models/props.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
+import type { KettleCount } from '@pawchestra/core/models/instruments/percussion.ts';
+import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
+import { boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
+import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
+import { bodyRenderMeshSteps } from '@pawchestra/core/models/body.ts';
 import { runAll } from '@pawchestra/core/score/steps.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import {
@@ -40,9 +40,9 @@ import {
   poseBodyBones,
   bodyOffsets,
   NO_OFFSETS,
-} from '../models/body-rig.ts';
-import type { BodyPose, BodyRig, WritableBoneOffsets } from '../models/body-rig.ts';
-import type { Skeleton as PlayerSkeleton } from '../models/rig.ts';
+} from '@pawchestra/core/models/body-rig.ts';
+import type { BodyPose, BodyRig, WritableBoneOffsets } from '@pawchestra/core/models/body-rig.ts';
+import type { Skeleton as PlayerSkeleton } from '@pawchestra/core/models/rig.ts';
 import type { AnimalPose, ScenePose } from '../pose/types.ts';
 import { bodyMapMaterial } from './body-texture.ts';
 import { fillUvsOnLoad } from './body-uvs.ts';

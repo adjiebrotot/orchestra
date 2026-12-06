@@ -1,7 +1,7 @@
 import { MathUtils, Quaternion, Vector3 } from 'three';
 
-import type { PlayerModel } from '../models/player.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { Z_AXIS } from './axes.ts';
 import { armOut } from './hang.ts';
 import type { ArmRig } from './ik.ts';

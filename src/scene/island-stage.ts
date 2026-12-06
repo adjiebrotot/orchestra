@@ -1,11 +1,11 @@
 import { Vector4 } from 'three';
 import type { Texture } from 'three';
 
-import type { MeshBuilder, Rgb } from '../models/mesh.ts';
-import { quad } from '../models/primitives.ts';
-import { STAGE_THICKNESS, addBand, addCap, stageOutline } from '../models/stage.ts';
-import type { FloorPoint, StageParts } from '../models/stage.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import type { MeshBuilder, Rgb } from '@pawchestra/core/models/mesh.ts';
+import { quad } from '@pawchestra/core/models/primitives.ts';
+import { STAGE_THICKNESS, addBand, addCap, stageOutline } from '@pawchestra/core/models/stage.ts';
+import type { FloorPoint, StageParts } from '@pawchestra/core/models/stage.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { mix } from './christmas-town-mesh.ts';
 import { BUILDING_COLORS, ISLAND_BUILDINGS } from './island-buildings.ts';
 import { SUN, SUN_DIRECTION } from './island-mesh.ts';

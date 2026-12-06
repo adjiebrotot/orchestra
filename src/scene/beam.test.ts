@@ -25,8 +25,8 @@ import {
   tilingNoise,
 } from './beam.ts';
 import type { DepthDraw, DepthRenderer } from './beam.ts';
-import { LAMP_RIG, lampBeam } from '../models/beam.ts';
-import type { Vec3 } from '../models/tuples.ts';
+import { LAMP_RIG, lampBeam } from '@pawchestra/core/models/beam.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { TIER_SETTINGS } from './quality.ts';
 
 describe('tilingNoise', () => {

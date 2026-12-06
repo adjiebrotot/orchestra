@@ -56,7 +56,7 @@ COLLECTION, ACTION = 'app_preview', 'app_preview'
 RIG, MESH, LIGHT = 'app_preview_rig', 'app_preview_mesh', 'app_preview_key'
 
 #: The material of each slot of the export (`fur`, `gloss`), with the roughness of its finish in
-#: the app (`FINISHES` of `src/models/mesh.ts`: matte and lacquer).
+#: the app (`FINISHES` of `packages/core/src/models/mesh.ts`: matte and lacquer).
 MATERIALS = {'fur': ('app_preview_fur', 0.85), 'gloss': ('app_preview_gloss', 0.22)}
 
 #: The face attribute of the shown colors: the colors of the export, or the fold color.

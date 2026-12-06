@@ -1,7 +1,7 @@
 import { MathUtils } from 'three';
 
-import { LAMP_RIG, lampBeam, lampXs } from '../models/beam.ts';
-import type { LampSet } from '../models/beam.ts';
+import { LAMP_RIG, lampBeam, lampXs } from '@pawchestra/core/models/beam.ts';
+import type { LampSet } from '@pawchestra/core/models/beam.ts';
 import { ceilingPlan } from './hall-ceiling.ts';
 import { roomCenter } from './hall-room.ts';
 import type { HallRoom } from './hall-room.ts';

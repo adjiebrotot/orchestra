@@ -1,4 +1,4 @@
-import type { SceneLayout } from '../models/layout.ts';
+import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
 import { defaultAim } from './light-pool.ts';
 import type { LightAim, StagePair } from './light-pool.ts';
 

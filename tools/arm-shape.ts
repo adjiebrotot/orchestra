@@ -35,12 +35,12 @@ import type { FoldReport, SampleSet } from './fold-probe.ts';
 import { runTool, takeGlb, withGlbBody } from './glb-swap.ts';
 import { setHolds } from './hold-sets.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
-import { BODY_BONES } from '../src/models/body-format.ts';
+import { BODY_BONES } from '@pawchestra/core/models/body-format.ts';
 import { sideSegmentBones } from './arm-segments.ts';
 import { matrixOf, turnOf, wrap } from './bone-turns.ts';
-import type { Side, BodyBone, BodyMesh } from '../src/models/body-format.ts';
-import { twistAngle } from '../src/models/body-rig.ts';
-import type { BodyRig } from '../src/models/body-rig.ts';
+import type { Side, BodyBone, BodyMesh } from '@pawchestra/core/models/body-format.ts';
+import { twistAngle } from '@pawchestra/core/models/body-rig.ts';
+import type { BodyRig } from '@pawchestra/core/models/body-rig.ts';
 import { weightOn } from './skin-weight.ts';
 
 /** A ring of the arm skin: the bone of its axis and its place along the bone. */

@@ -62,15 +62,15 @@ import type { GalleryItem } from '../src/gallery/items.ts';
 import { DEFAULT_TEST_NOTES, parseTestNotes } from '../src/gallery/notes.ts';
 import { galleryPlan } from '../src/gallery/plan.ts';
 import type { GalleryAnimal } from '../src/gallery/plan.ts';
-import { keyLightPlace } from '../src/models/beam.ts';
-import { CONDUCTOR } from '../src/models/cast.ts';
-import { buildPlayer } from '../src/models/player.ts';
-import type { PlayerModel } from '../src/models/player.ts';
-import { SPECIES } from '../src/models/species.ts';
-import type { SpeciesId } from '../src/models/species.ts';
-import { bodyOf } from '../src/models/body.ts';
-import { BODY_BONES, BODY_PARENTS, unpackBodyMesh } from '../src/models/body-format.ts';
-import type { Body, BodyBone, BodyMesh } from '../src/models/body-format.ts';
+import { keyLightPlace } from '@pawchestra/core/models/beam.ts';
+import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
+import { buildPlayer } from '@pawchestra/core/models/player.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { SPECIES } from '@pawchestra/core/models/species.ts';
+import type { SpeciesId } from '@pawchestra/core/models/species.ts';
+import { bodyOf } from '@pawchestra/core/models/body.ts';
+import { BODY_BONES, BODY_PARENTS, unpackBodyMesh } from '@pawchestra/core/models/body-format.ts';
+import type { Body, BodyBone, BodyMesh } from '@pawchestra/core/models/body-format.ts';
 import {
   CLOSED_EYE_SCALE,
   createBodyPose,
@@ -78,9 +78,9 @@ import {
   skinBodyMesh,
   standingBody,
   bodyOffsets,
-} from '../src/models/body-rig.ts';
-import type { BodyPose } from '../src/models/body-rig.ts';
-import type { Vec3 } from '../src/models/tuples.ts';
+} from '@pawchestra/core/models/body-rig.ts';
+import type { BodyPose } from '@pawchestra/core/models/body-rig.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { countInAt } from '../src/pose/count-in.ts';
 import { createScenePose, poseAt } from '../src/pose/pose-at.ts';
 import { PLAYING, allAudible } from '../src/pose/test-scene.ts';

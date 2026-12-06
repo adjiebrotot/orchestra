@@ -1731,7 +1731,7 @@ def raise_key(body, rig):
 
 def raise_share(turn, at, fade):
     """The weight of a key `arm_raise_*` with the turn `at` and the fade `fade` (degrees) at the
-    turn `turn` of the bone of the key, both w x y z: `raiseWeight()` of src/models/body-rig.ts."""
+    turn `turn` of the bone of the key, both w x y z: `raiseWeight()` of packages/core/src/models/body-rig.ts."""
     dot = min(1.0, abs(float(np.dot(np.asarray(turn, float), np.asarray(at, float)))))
     angle = 2 * np.degrees(np.arccos(dot))
     full, none = fade

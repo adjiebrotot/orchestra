@@ -1,12 +1,12 @@
 import { Vector3 } from 'three';
 
-import { toVec3 } from '../models/tuples.ts';
-import type { Vec3 } from '../models/tuples.ts';
-import type { PlayerModel } from '../models/player.ts';
-import { BONE_NAMES, boneIndex } from '../models/rig.ts';
-import type { BoneName } from '../models/rig.ts';
-import { placePoint } from '../models/instruments/hold.ts';
-import type { PiecePoint } from '../models/instruments/types.ts';
+import { toVec3 } from '@pawchestra/core/models/tuples.ts';
+import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import type { PlayerModel } from '@pawchestra/core/models/player.ts';
+import { BONE_NAMES, boneIndex } from '@pawchestra/core/models/rig.ts';
+import type { BoneName } from '@pawchestra/core/models/rig.ts';
+import { placePoint } from '@pawchestra/core/models/instruments/hold.ts';
+import type { PiecePoint } from '@pawchestra/core/models/instruments/types.ts';
 import { boneRotation, chainFrames, createFrame, posePoint } from './frames.ts';
 import type { Frame } from './frames.ts';
 import type { PosePlan } from './plan.ts';
