@@ -144,6 +144,18 @@ Blender 5.2 or later comes from the variable `BLENDER`, or from the path.
 | `pnpm regen-bodies [<animal>...]`, or `--heights` | Runs `body-module` for each animal (default: all) and `--heights`, and compares each file with `HEAD`. Code: `tools/rig/regen-bodies.sh`. |
 | `pnpm view-point [<x>,<y>,<z>]...` | Projects each point into the default view with no render, and prints its pixel and its depth. |
 
+## Asset tools
+
+These tools have no root script. Each head comment gives the usage.
+
+| Tool | It does |
+|---|---|
+| `node tools/site/src/build-soundfont.ts` | Builds the SF3 file of `assets/soundfont/` (design 6.2). |
+| `node tools/rig/src/cello-size.ts`, `wind-size.ts`, `recast-scale.ts` | Print the instrument sizes of the size rules (design 4.4, 4.6). |
+| `tools/rig/*-maps.py`, `band_fade.py`, `gaze_shift.py`, `leg_turns.py` | Write the web maps, the gaze shift, and the leg turns of a Tripo body. The `README.md` of each body in `assets/models/` gives the command. |
+| `tools/rig/hall-flac.py`, `konzerthaus-ir.py` | Write the hall impulse responses (`assets/hall/README.md`). |
+| `tools/rig/musescore/` | Makes the demo files from the scores (`tools/rig/musescore/README.md`, `demos/README.md`). |
+
 ## Tests and scripts
 
 All tests are paused ([`workflow.md`](workflow.md), "Tests").
