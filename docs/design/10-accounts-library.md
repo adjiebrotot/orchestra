@@ -1000,9 +1000,7 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   `@pawchestra/site`, and these read data of the app, such as the specs of the agent tools. pnpm
   warns about that cycle, so `pnpm-workspace.yaml` sets `ignoreWorkspaceCycles`. A tool finds a
   script in the tree of a commit with `toolPath()` of `tools/site/src/ref-tree.ts`: the path in its
-  package, or `tools/<name>` in an older tree. In an older tree, `link-modules.sh` also links the
-  packages of the tools of the working tree and gives `@pawchestra/site`, `@pawchestra/measure`, and
-  `@pawchestra/rig` with `src` at `tools/`, so a new script runs there.
+  package, or `tools/<name>` in an older tree.
 - **Shared code.** The server imports these parts of `@pawchestra/core`: `score/`, `notation/`
   (11.9), `contract/api.ts`, `fileTitle()` of `contract/file-title.ts` (8.2), `pageTitle()` and
   `SHARE_IMAGE` of `contract/page-title.ts` (10.4), and `escapeHtml()` of `contract/html.ts`.
