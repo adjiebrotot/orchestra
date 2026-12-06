@@ -128,8 +128,8 @@ For the simple route, run `simple_rig.py`, then step 5. Write a texture with `Im
 ## The arm gate
 
 A fold count does not see a twisted or a flat arm. On request, each round that changes a hold, a
-rig, a pose, an instrument size, or a seat runs `pnpm arm-check <roles> --base <start> --views
-<dir>`, and reports its table and crop pairs. Then a `FAIL`, or a better number with a worse look,
+rig, a pose, an instrument size, or a seat runs
+`pnpm arm-check <roles> --base <start> --views <dir>`, and reports its table and crop pairs. Then a `FAIL`, or a better number with a worse look,
 makes the round not done. Gate only the roles that the body plays. A recast cell is a report only.
 Design 4.4 ("Arm gate") gives the measures.
 
