@@ -92,7 +92,8 @@ only by path (`--blend <file> --out <file>`), never to `assets/models/<s>/`.
 The chain of a Tripo body lives in `tools/rig/blender/hand/<s>/`
 (`tools/rig/blender/hand/README.md`). The steps that two or more chains share live in `build_lib.py`
 and `redits_lib.py` of `tools/rig/blender/hand/`, so a fix there reaches each chain that runs the
-step. Change the chain, never its `.blend`, and run `pnpm hand-chain <s>`. A size change is
+step. Change the chain, never its `.blend`, and run `pnpm hand-chain <s>`. A body that no chain
+rebuilt since `24a37cd34` shows one known `DIFF` in `--check` (the hand `README.md`). A size change is
 `metersPerUnit` in `params.json`. A worktree has the chain in git, so copy no scratch folder.
 
 In a live Blender, call only the functions of `body_preview.py` (`sp`), `body_armature.py`

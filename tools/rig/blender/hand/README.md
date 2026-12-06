@@ -28,11 +28,16 @@ It pins numpy (`numpy_pin`), and `make_config.py` runs `tools/rig/leg_turns.py` 
 Python, so both use that numpy. `versions.log` of the log folder gives the versions of Blender,
 Python, and numpy.
 
-`--check` copies the tracked files of `tools/`, `src/`, and `assets/models/` into
+`--check` copies the tracked files of `tools/`, `packages/`, and `assets/models/` into
 `scratch/chain-check/tree/`, and runs the four steps there. It writes no tracked file. It prints
 `same` or `DIFF` for each output against `HEAD`: the rig config, the rig file, its summary, the
 body module, and the band faces. It does not compare the `.blend`. The exit code is 1 on a
 difference or a fault.
+
+A body that no chain rebuilt after the move of the rig tools (`24a37cd34`) shows `DIFF` for the
+rig file, its summary, and the body module. The cause is only the `generator` text of the GLB
+file, which names the old path of `export_rig.py`, and the hash of the file. The mesh data is the
+same. The next rebuild of the body ends this difference.
 
 ## Files of a chain
 
