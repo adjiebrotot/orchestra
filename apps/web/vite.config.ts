@@ -320,8 +320,7 @@ const INLINE_CSS: Plugin = {
 
 /**
  * The plugin that gzips the preset files and the demo files of the build in place, after Vite
- * writes `dist/` (design 6.2, 7.2, `tools/site/src/gzip-site.ts`). GitHub Pages sends these types with no
- * gzip. The dev server and the Node tools keep the plain files of `public/`.
+ * writes `dist/` (design 6.2, 7.2, `tools/site/src/gzip-site.ts`). Vercel sends these types with no gzip. The dev server and the Node tools keep the plain files of `public/`.
  */
 const GZIP_AUDIO: Plugin = {
   name: 'pawchestra:gzip-audio',

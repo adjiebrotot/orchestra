@@ -5,8 +5,7 @@ import type { TitleLines } from './file-title.ts';
 export const APP_NAME = 'Pawchestra';
 
 /**
- * The canonical URL of the start page on the main host (design 7.4). Each build names it, also
- * the build for GitHub Pages.
+ * The canonical URL of the start page on the main host (design 7.4). Each build names it.
  */
 export const SITE_URL = 'https://www.pawchestra.com/';
 

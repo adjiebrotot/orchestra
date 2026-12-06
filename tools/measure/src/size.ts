@@ -129,8 +129,8 @@ export function baseLines(
 }
 
 /**
- * The build gzips the demo files (`tools/site/src/gzip-site.ts`), and GitHub Pages sends them with
- * no second gzip. Thus a file that is gzip data counts with its own size, and each other file
+ * The build gzips the demo files (`tools/site/src/gzip-site.ts`), and Vercel sends them with no
+ * second gzip. Thus a file that is gzip data counts with its own size, and each other file
  * counts with the size of its gzip.
  */
 async function measure(root: string, path: string): Promise<DownloadPart> {

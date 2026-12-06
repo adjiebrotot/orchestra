@@ -41,7 +41,7 @@ async function gzipInPlace(path: string): Promise<FileSizes> {
 }
 
 /**
- * GitHub Pages sends these types with no gzip, and the client removes the gzip layer
+ * Vercel sends these types with no gzip, and the client removes the gzip layer
  * (`packages/audio/src/plain-bytes.ts`). The function also writes the gzip size of each preset
  * into `sf/index.json`. Thus the load ring counts the bytes that arrive against the sizes of the
  * files that the host sends (design 6.2, 7.2).

@@ -422,11 +422,11 @@ core on the main thread, so a Worker bundle holds the pure core and the packed m
 time, above the limit of the first download. A plan also holds instances of the math classes,
 which a message to a Worker gives back as plain objects.
 
-GitHub Pages gzips only the text types. Thus the build gzips the demo files and the preset files
-in place, with the same names (`GZIP_AUDIO` of `apps/web/vite.config.ts`). The client removes the
-gzip layer with `DecompressionStream` when the first two bytes are `1f 8b` (`plainBytes()`), so the
-plain files of the dev server also load. A browser with no `DecompressionStream` cannot load the
-presets and the demos, and the app adds no fallback for it.
+Vercel gzips only the text types. Thus the build gzips the demo files and the preset files in place,
+with the same names (`GZIP_AUDIO` of `apps/web/vite.config.ts`). The client removes the gzip layer
+with `DecompressionStream` when the first two bytes are `1f 8b` (`plainBytes()`), so the plain files
+of the dev server also load. A browser with no `DecompressionStream` cannot load the presets and the
+demos, and the app adds no fallback for it.
 
 ## 7.3 Third-party licenses
 
@@ -471,8 +471,7 @@ it with the status 308, so that the old links stay good. The plugin `INDEX_VALUE
   of the user give the title of the piece (2.8).
 - **Description**: `SITE_DESCRIPTION`, at most 155 characters, because a search result cuts a
   longer text. It names classical music and three composers of the demos.
-- **Canonical URL**: `<link rel="canonical">` and `og:url` name `SITE_URL` in each build. The
-  same build also deploys to GitHub Pages (9.2), so the copy there points to the main URL.
+- **Canonical URL**: `<link rel="canonical">` and `og:url` name `SITE_URL` in each build.
 - **Share card**: Open Graph (`og:site_name`, `og:title`, `og:description`, `og:image` with its
   size and alt text) and `twitter:card` `summary_large_image`. The image is
   `apps/web/public/share.jpg` (`SHARE_IMAGE`), 1200 × 630, which `pnpm share-image` writes. No
