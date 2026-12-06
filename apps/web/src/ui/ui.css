@@ -2116,11 +2116,11 @@ body.is-building #stage {
 }
 
 /* The setting "Scene" shows a picture of each venue with no stage (design 2.8): a card for each
-   scene, with the picture above the name. The current scene has a gold line around its picture
-   and a bright name. */
+   scene in two columns, with the picture above the name. The current scene has a gold line around
+   its picture and a bright name. */
 .segmented.has-pictures {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   border: 0;
   border-radius: 0;

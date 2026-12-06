@@ -498,16 +498,16 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     the toggle buttons "Mute" and "Solo" ("Mute {name}", "Solo {name}"). Only a screen reader reads
     the source line. The dot is small and faint while its seat is silent, and full with a soft glow
     while it plays (`seatLevels()`). A dark fur gets a lighter glow that keeps 3:1 (`ringColor()`).
-  - **Settings**: "Scene" (Concert hall, Town, Island, 4.5), "Section size" (Auto, One per part,
-    Full, 3.8), "Show notes" (Off, Note lights, Sheet music, `NOTES_OPTIONS`), "Quality" (Auto,
-    High, Medium, Low), "Frame rate" (Auto, 60 fps, 30 fps), and "Wireframe" (Off, On, 4.5). "Scene"
-    comes first and "Section size" next, because both change what stands on the stage. "Auto" names
-    its current value, such as "Auto (High)". `SETTING_HELP` gives the help lines. A counter beside
-    "Frame rate" shows the drawn rate (`measuredFrameRate()`). The note lights and the sheet music
-    take one place, so "Show notes" selects one of them or none (11.6). "Wireframe" starts off, and
-    the page does not store its state (2.7).
+  - **Settings**: "Scene" (Concert hall, Wood hall, Town, Island, 4.5), "Section size" (Auto, One
+    per part, Full, 3.8), "Show notes" (Off, Note lights, Sheet music, `NOTES_OPTIONS`), "Quality"
+    (Auto, High, Medium, Low), "Frame rate" (Auto, 60 fps, 30 fps), and "Wireframe" (Off, On, 4.5).
+    "Scene" comes first and "Section size" next, because both change what stands on the stage.
+    "Auto" names its current value, such as "Auto (High)". `SETTING_HELP` gives the help lines. A
+    counter beside "Frame rate" shows the drawn rate (`measuredFrameRate()`). The note lights and
+    the sheet music take one place, so "Show notes" selects one of them or none (11.6). "Wireframe"
+    starts off, and the page does not store its state (2.7).
   - **Scene pictures**: each button of "Scene" is a card with a picture of its venue above its name,
-    and the current scene has a gold line around its picture. A picture shows the venue with no
+    and the current scene has a gold line around its picture. The cards stand in two columns. A picture shows the venue with no
     stage and no players, because the scene changes only the place around the stage. The pictures
     are frames of the app at 192 × 120 px in `apps/web/public/scenes/` (`pnpm scene-pictures`), and
     they load lazily, so the first download does not hold them (7.2).

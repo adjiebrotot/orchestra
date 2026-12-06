@@ -75,7 +75,7 @@ export const WIREFRAME_OPTIONS = [
 /** The help line below each setting (design 2.8). */
 export const SETTING_HELP = {
   scene:
-    'The place around the stage. Town puts it in the Christmas market of an old Nordic town, under a great lit tree. Island puts it on the beach of a tropical island on a sunny day.',
+    'The place around the stage. Wood hall puts it in a modern hall of curved maple shells. Town puts it in the Christmas market of an old Nordic town, under a great lit tree. Island puts it on the beach of a tropical island on a sunny day.',
   notes:
     'Note lights show the notes of each instrument as lights at the bottom of the page. Sheet music shows the score above the bar. The keys N and S also turn them on and off.',
   sectionSize:
