@@ -25,8 +25,7 @@ export const CEILING = {
   beam: { width: 0.06, depth: 0.03, boss: 0.022, drop: 0.008 },
   /**
    * A chandelier of crystal on gilded rings, as the chandeliers of the Golden Hall of Vienna. It
-   * hangs close under the ceiling, so that it does not hide the top of the wall behind the stage
-   * from the seats.
+   * hangs close under the ceiling, so that it does not hide the top of the organ from the seats.
    * It has the length of its chain from the ceiling to its top ring, the radius and the height of
    * the gilded rose on the ceiling, and the tiers from the top down. Each tier is a gilded ring:
    * its distance under the top ring, its radius, the number of lamps on it, and the number of

@@ -13,7 +13,7 @@ import type { HallPalette, HallRoom } from './hall-room.ts';
  * the gilded frieze ({@link HALL_KIND}.stageWall).
  */
 export const STAGE_WALL = {
-  /** The height of the panelled wall. */
+  /** The height of the panelled wall. The organ stands on its cornice. */
   height: 0.34,
   /** The height of the cornice at the top of the wall. */
   cornice: 0.03,

@@ -1,4 +1,5 @@
 import type { Vec3 } from '../models/tuples.ts';
+import { ORGAN } from './hall-organ.ts';
 import { addFacing } from './hall-mesh.ts';
 import type { TriangleList, WallFrame } from './hall-mesh.ts';
 import { FIXED_KIND, HALL_KIND } from './hall-shader.ts';
@@ -6,15 +7,12 @@ import type { HallPalette, HallRoom } from './hall-room.ts';
 
 /**
  * The slat walls at the stage end (design 4.5, hall), as in `docs/reference/hall-target.webp`: on
- * each side of the wall behind the stage, a tall wall of vertical slats of wood angles toward the
- * audience, from the edge of that wall to the side wall, like a shell around the stage.
+ * each side of the organ, a tall wall of vertical slats of wood angles toward the audience, from
+ * the edge of the organ to the side wall, like a shell around the stage.
  */
 export const SPLAY = {
-  /**
-   * The distance from the stage axis to the inner end of each wall, as a part of the hall unit.
-   * The wall behind the stage shows between the two inner ends.
-   */
-  inner: 0.42,
+  /** The distance from the stage axis to the edge of the organ case, as a part of the hall unit. */
+  inner: ORGAN.halfWidth + 0.015,
   /** How far each wall reaches toward the audience, in bays of the side wall. */
   bays: 2,
 } as const;
@@ -32,7 +30,7 @@ export function splayDepth(room: HallRoom): number {
 
 /** One slat wall on the floor plan, as a wall for the parts of the order that stand on it. */
 export interface SplayWall {
-  /** The frame of the wall: the origin at its inner end, on the wall behind the stage. */
+  /** The frame of the wall: the origin at its inner end, at the edge of the organ. */
   readonly frame: WallFrame;
   /** The length of the wall on the floor plan, in meters. */
   readonly length: number;

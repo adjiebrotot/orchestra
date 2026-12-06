@@ -186,7 +186,7 @@ const NO_TINT: Rgb = [0, 0, 0];
 /**
  * The air of the concert hall in the final pass (design 4.5, light and render). Fine dust and the
  * warmth of the room hold a light haze in the upper volume, lit by the lamps. It gives the upper
- * wall, the crown, the far boxes, and the back of the room an aerial depth: their darks lift, and
+ * wall, the organ, the far boxes, and the back of the room an aerial depth: their darks lift, and
  * their contrast drops a little.
  * The haze starts behind the subject and fades out toward the floor, so no veil lies over the
  * stage, the players, or the stalls. The bloom keeps only a small part of all light below its

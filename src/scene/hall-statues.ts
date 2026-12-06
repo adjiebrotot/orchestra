@@ -169,7 +169,8 @@ function addStatue(
  * Adds the niches with their urns (design 4.5, hall): one in the middle of each bay that has no
  * window, on the two
  * long walls and on the wall at the audience end, over the upper balcony. The wall behind the
- * stage has its own decor, and the bays of the boxes have their canopy, so they have none.
+ * stage has the frame and the organ, and the bays of the boxes have their canopy, so they have
+ * none.
  *
  * @param list The triangles of the shell.
  * @param room The plan.

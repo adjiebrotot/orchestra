@@ -27,6 +27,7 @@ import { addBoxesSteps, boxUniforms } from './hall-boxes.ts';
 import { addCeiling, ceilingPlan, ceilingUniforms } from './hall-ceiling.ts';
 import { nameUniforms } from './hall-names.ts';
 import { frontCenter, stageFront } from './hall-front.ts';
+import { ORGAN, addOrgan, organUniforms } from './hall-organ.ts';
 import { addOrder, orderUniforms } from './hall-order.ts';
 import { addWalls, oddBays, roomCenter } from './hall-room.ts';
 import type { HallPalette, HallRoom } from './hall-room.ts';
@@ -129,7 +130,8 @@ export const HALL = {
   glow: { rail: 0.45, wall: 0.7, chandelier: 0.9 },
   /**
    * The size of a cell of the solid parts of a bay for the see-through test, in meters. A bay
-   * becomes see-through only where a seat row or a balcony of the bay hides a player ({@link SeeThrough}). A cell of 0.5 m gave 8,800 boxes, and the test took 1.0 ms of
+   * becomes see-through only where a seat row, a balcony, or an organ pipe of the bay hides a
+   * player ({@link SeeThrough}). A cell of 0.5 m gave 8,800 boxes, and the test took 1.0 ms of
    * the main thread in each frame, because the rows of the stalls near the curved stage edge stand
    * in the view of the players. A cell of 1 m gives 1,950 boxes and 0.3 ms.
    */
@@ -150,7 +152,7 @@ export const HALL_COLORS = {
   plaster: '#e9c69c',
   /** The red brown wood of the panelled wall behind the stage and of the fields of the walls. */
   shell: '#6c2c15',
-  /** The deep red brown wood of the lower pilasters, of the box caps, and of the stage front. */
+  /** The deep red brown wood of the organ case, of the lower pilasters, and of the stage front. */
   caseWood: '#7a3418',
   /**
    * The rich orange brown wood of the slats at the stage end, lighter than the case, so that the
@@ -168,8 +170,8 @@ export const HALL_COLORS = {
 
 /**
  * The tone of the wood of the hall (design 4.5, hall). The target image of the hall
- * (`docs/reference/hall-target.webp`) shows a deep red brown wood on the slat walls, the skirt, and the
- * boards. The change of the tone from one board to the next keeps the wood from
+ * (`docs/reference/hall-target.webp`) shows a deep red brown wood on the slat walls, the organ case,
+ * the skirt, and the boards. The change of the tone from one board to the next keeps the wood from
  * reading as one flat color.
  */
 export const HALL_WOOD = {
@@ -265,6 +267,11 @@ export const HALL_LIGHT = {
    */
   fall: 1.2,
   /**
+   * The warm wash of the pipes of the organ from above, as a color. The pipes glow gold at their
+   * tops, as in the target image, and the case below them stays darker.
+   */
+  organWash: [1.5, 0.9, 0.3],
+  /**
    * The faint warm edge on the cap of each seat back, as a color. The rows of an empty house
    * read as velvet and not as a black hole. The edge falls with the distance from the stage
    * ({@link HALL_LIGHT}.fall), so the rows nearest to the camera fall into a deep warm shade.
@@ -300,8 +307,8 @@ export const HALL_LIGHT = {
    */
   ceiling: [0.12, 0.6],
   /**
-   * The warm wash of the lamps on the stage end, in linear values: the wall behind the players
-   * and the parts on it. The stage end ranks above the side walls.
+   * The warm wash of the lamps on the stage end, in linear values: the wall behind the players,
+   * the case of the organ, and its ledge. The stage end ranks above the side walls.
    */
   endWash: 0.35,
   /**
@@ -430,6 +437,8 @@ export function* buildHallSteps(stageSide: number): Steps<HallData> {
   addStatues(shell, room, palette);
   yield;
   addBalconies(shell, room, palette);
+  yield;
+  addOrgan(shell, room, palette);
   yield;
   addSplay(shell, room, palette);
   yield;
@@ -625,11 +634,13 @@ function shellMaterial(
           (_, k) => new Vector2(...(ceiling.chandeliers[k] ?? [1e6, 1e6])),
         ),
       },
+      ...organUniforms(),
       uFloorY: { value: floorY },
       uWallHeight: { value: HALL.wallHeight },
       uGlow: { value: new Vector4(light.glow, light.glowReach, light.ambient, light.fall) },
       uTop: { value: light.top },
       uRows: { value: new Vector3(...rows) },
+      uOrganWash: { value: new Vector3(...light.organWash) },
       uSeatEdge: { value: new Vector3(...light.seatEdge) },
       uSeatGlow: { value: light.seatGlow },
       uGlint: { value: HALL_MATERIAL.metalGlint },
@@ -638,6 +649,9 @@ function shellMaterial(
       uApronSpill: { value: light.apronSpill },
       uCeilingLight: { value: new Vector2(...light.ceiling) },
       uEndWash: { value: light.endWash },
+      uOrgan: {
+        value: new Vector2(floorY + ORGAN.base * unit, (ORGAN.halfWidth + 0.2) * unit),
+      },
       uWindow: { value: new Vector2(HALL.window.bottom * unit, HALL.window.top * unit) },
       uMoon: { value: new Vector3(...HALL_LIGHT.moon) },
       uSpans: {
@@ -662,7 +676,7 @@ function shellMaterial(
         ),
       },
       uFront: {
-        value: new Vector2(apronHeight(room), SKIRT.plinth.height),
+        value: new Vector3(apronHeight(room), ORGAN.ledge.height * unit, SKIRT.plinth.height),
       },
       uArc: { value: new Vector2(frontCenter(room.front), room.front.radius) },
       uStageBand: { value: new Vector2(STAGE_WALL.cornice * unit, STAGE_WALL.frieze * unit) },
@@ -775,7 +789,7 @@ export function* createHallSteps(stageSide: number): Steps<Group> {
       }
       return bayOf(mesh.anchors[k * 2] ?? 0, mesh.anchors[k * 2 + 1] ?? 0);
     });
-  // A bay hides a player where its seats or balconies stand. The walls and the ceiling
+  // A bay hides a player where its seats, balconies, or organ stand. The walls and the ceiling
   // face into the hall, so a camera outside never sees them, and they take no part.
   const shellBays = baysOf(data.shell);
   yield;
