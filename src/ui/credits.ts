@@ -11,7 +11,7 @@ import {
   creditTexts,
 } from '../app/credits.ts';
 import type { PieceCredit, SoundCredit } from '../app/credits.ts';
-import type { CreditLink, DemoId } from '../contract/demos.ts';
+import type { CreditLink, DemoId } from '@pawchestra/core/contract/demos.ts';
 import { createElement } from './dom.ts';
 import { createIcon } from './icons.ts';
 

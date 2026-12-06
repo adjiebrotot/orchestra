@@ -6,7 +6,7 @@ import type { Browser, CDPSession, Page, Route } from '@playwright/test';
 import { preview } from 'vite';
 
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
-import { DEFAULT_DEMO, DEMOS } from '../src/contract/demos.ts';
+import { DEFAULT_DEMO, DEMOS } from '@pawchestra/core/contract/demos.ts';
 import { FILE_FAILURE_TEXT } from '../src/app/messages.ts';
 import { REPOSITORY_LABEL, REPOSITORY_TEXT, REPOSITORY_URL } from '../src/app/page-title.ts';
 import { chromiumArgs } from './chromium-args.ts';

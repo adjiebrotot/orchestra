@@ -23,7 +23,7 @@ import { join, resolve } from 'node:path';
 import type { Browser } from '@playwright/test';
 import type { Plugin } from 'vite';
 
-import { DEFAULT_DEMO } from '../src/contract/demos.ts';
+import { DEFAULT_DEMO } from '@pawchestra/core/contract/demos.ts';
 import { FIRST_PLAY, SAMPLES_READY } from '../src/app/dev-hook.ts';
 import { SHARE_IMAGE } from '../src/app/page-title.ts';
 import type { CameraPose } from '../src/shots/types.ts';

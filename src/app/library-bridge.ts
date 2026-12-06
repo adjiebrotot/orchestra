@@ -8,9 +8,9 @@ import { PAW_MARKUP, WORDMARK_PATH, WORDMARK_VIEW_BOX, createIcon } from '../ui/
 import { CLOSE_DIALOG_LABEL, ModalDialog } from '../ui/modal-dialog.ts';
 import type { Ui } from '../ui/ui.ts';
 import { ACCOUNTS } from './accounts.ts';
-import { DEFAULT_DEMO, DEMOS, DEMO_IDS } from '../contract/demos.ts';
+import { DEFAULT_DEMO, DEMOS, DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import { FEATURED_DEMO, isDemoId } from './demos.ts';
-import type { StageFile } from '../contract/demos.ts';
+import type { StageFile } from '@pawchestra/core/contract/demos.ts';
 import { FILE_ERROR_TEXTS, MIDI_FILE_TYPES, readScoreFile } from './file-rules.ts';
 import type { TitleLines } from './file-rules.ts';
 import { failureMessage, textMessage } from './messages.ts';

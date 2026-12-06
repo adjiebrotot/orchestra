@@ -6,7 +6,7 @@ import { gunzipSync, gzipSync } from 'node:zlib';
 import type { Manifest } from 'vite';
 
 import { castBodies } from '../src/app/body-loads.ts';
-import { DEFAULT_DEMO } from '../src/contract/demos.ts';
+import { DEFAULT_DEMO } from '@pawchestra/core/contract/demos.ts';
 import { buildScore } from '../src/score/score.ts';
 import { isGzip } from './gzip-site.ts';
 import { ROOT, optionValue, shortHash, withRefBuild } from './ref-tree.ts';

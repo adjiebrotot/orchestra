@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import type { ConfigEnv, Connect, Plugin, ProxyOptions, UserConfig } from 'vite';
 import { LICENSES_FILE } from './src/app/credits.ts';
-import { DEFAULT_DEMO, DEMOS } from './src/contract/demos.ts';
+import { DEFAULT_DEMO, DEMOS } from '@pawchestra/core/contract/demos.ts';
 import { demoUrl } from './src/app/demos.ts';
 import { FLAGS_KEY } from './src/library/api.ts';
 import {

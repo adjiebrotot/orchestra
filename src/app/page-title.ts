@@ -1,4 +1,4 @@
-import { DEFAULT_DEMO, DEMOS } from '../contract/demos.ts';
+import { DEFAULT_DEMO, DEMOS } from '@pawchestra/core/contract/demos.ts';
 import type { TitleLines } from './file-rules.ts';
 
 /** The name of the app, at the end of the title of the page (design 2.8). */

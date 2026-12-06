@@ -20,10 +20,10 @@ import type { AgentControls, OpenFailure, StageState } from './agent-controls.ts
 import { DEFAULT_VOLUME, uiShown } from './bar-rules.ts';
 import { nextMode } from './camera-mode.ts';
 import type { CameraEvent, CameraMode } from './camera-mode.ts';
-import { DEMOS, PERF_60 } from '../contract/demos.ts';
+import { DEMOS, PERF_60 } from '@pawchestra/core/contract/demos.ts';
 import { isDemoId } from './demos.ts';
 import { endCardView, nextDemo } from './end-card.ts';
-import type { StageFile } from '../contract/demos.ts';
+import type { StageFile } from '@pawchestra/core/contract/demos.ts';
 import { FILE_ERROR_TEXTS, fileTitle, readScoreFile } from './file-rules.ts';
 import { keyAction, keySeekPoint, keyVolume } from './keys.ts';
 import { METER_BARS, meterLevels, meterTrack, seatLevels, seatSpans } from './meter.ts';

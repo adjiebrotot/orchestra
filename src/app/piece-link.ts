@@ -2,7 +2,7 @@ import { DEFAULT_SCENE } from '../scene/venue.ts';
 import type { SceneId } from '../scene/venue.ts';
 import { demoHash, fileFromHash } from './demos.ts';
 import { isDemoId } from './demos.ts';
-import type { StageFile } from '../contract/demos.ts';
+import type { StageFile } from '@pawchestra/core/contract/demos.ts';
 
 /** The path of the link of a piece of a library: `/m/<id>` (design 10.3). */
 const PIECE_PATH = '/m/';

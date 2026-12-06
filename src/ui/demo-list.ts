@@ -1,7 +1,7 @@
 import { ACCOUNTS } from '../app/accounts.ts';
 import { demoRowLabel } from '../app/demos.ts';
-import { DEMOS, DEMO_IDS } from '../contract/demos.ts';
-import type { DemoId } from '../contract/demos.ts';
+import { DEMOS, DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
+import type { DemoId } from '@pawchestra/core/contract/demos.ts';
 import { METER_BARS } from '../app/meter.ts';
 import { clockText, spokenTime } from '../app/time-text.ts';
 import { createButton, createElement, setAttribute } from './dom.ts';

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 
 import { beforeAll, describe, expect, it } from 'vitest';
 
-import { DEMO_IDS } from './contract/demos.ts';
+import { DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import {
   controlChange,
   noteOff,

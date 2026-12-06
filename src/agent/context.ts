@@ -1,6 +1,6 @@
 import type { AgentControls, Strip } from '../app/agent-controls.ts';
 import type { CameraMode } from '../app/camera-mode.ts';
-import type { DemoId } from '../contract/demos.ts';
+import type { DemoId } from '@pawchestra/core/contract/demos.ts';
 import type { AgentIndicator } from './indicator.ts';
 import { AGENT_LIMITS } from './limits.ts';
 

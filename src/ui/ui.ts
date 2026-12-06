@@ -1,4 +1,4 @@
-import type { DemoId } from '../contract/demos.ts';
+import type { DemoId } from '@pawchestra/core/contract/demos.ts';
 import type { AppPage } from '../app/pages.ts';
 import type { SeatFlag } from '../app/seat-flags.ts';
 import { ACCOUNTS } from '../app/accounts.ts';

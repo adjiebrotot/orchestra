@@ -1,7 +1,7 @@
 import { DEFAULT_SCENE, isSceneId } from '../scene/venue.ts';
 import type { SceneId } from '../scene/venue.ts';
-import { DEFAULT_DEMO, DEMOS, DEMO_IDS, PERF_60 } from '../contract/demos.ts';
-import type { DemoId, StageFile } from '../contract/demos.ts';
+import { DEFAULT_DEMO, DEMOS, DEMO_IDS, PERF_60 } from '@pawchestra/core/contract/demos.ts';
+import type { DemoId, StageFile } from '@pawchestra/core/contract/demos.ts';
 import { spokenTime } from './time-text.ts';
 
 /** The demo of the featured card of the page "Discover" (design 2.3). */

@@ -41,7 +41,7 @@ import { join, resolve } from 'node:path';
 
 import { chromium } from '@playwright/test';
 
-import { DEFAULT_DEMO } from '../src/contract/demos.ts';
+import { DEFAULT_DEMO } from '@pawchestra/core/contract/demos.ts';
 import { checkLook, parseLook, soloSeats } from '../src/scene/look-values.ts';
 import type { LookChanges } from '../src/scene/look-values.ts';
 import { demoLayout } from './demo-layout.ts';

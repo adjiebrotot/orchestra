@@ -3,7 +3,7 @@ import { join } from 'node:path';
 
 import { describe, expect, it } from 'vitest';
 
-import { DEMOS } from '../contract/demos.ts';
+import { DEMOS } from '@pawchestra/core/contract/demos.ts';
 import { fileTitle } from './file-rules.ts';
 import { pageTitle } from './page-title.ts';
 

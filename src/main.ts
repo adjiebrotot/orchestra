@@ -7,7 +7,7 @@ import { App } from './app/app.ts';
 import { ACCOUNTS, checkFeatureFlags } from './app/accounts.ts';
 import { loadBodies } from './app/body-loads.ts';
 import { filmFromHash, sceneFromHash } from './app/demos.ts';
-import { DEFAULT_DEMO } from './contract/demos.ts';
+import { DEFAULT_DEMO } from '@pawchestra/core/contract/demos.ts';
 import type { DevHook } from './app/dev-hook.ts';
 import { NO_WEBGL2_TEXT } from './app/messages.ts';
 import { linkTarget } from './app/piece-link.ts';
