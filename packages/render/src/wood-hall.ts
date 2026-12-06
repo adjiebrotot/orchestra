@@ -33,8 +33,6 @@ export const WOOD_HALL_COLORS = {
   deck: '#6f4a2c',
   floor: '#241a13',
   tin: '#b9b2a6',
-  /** The panel behind the pipes of the organ. */
-  panel: '#5e3d24',
 } as const;
 
 /** The build values of the wood hall (design 4.5, wood hall). */
@@ -150,7 +148,6 @@ interface Palette {
   readonly deck: Rgb;
   readonly floor: Rgb;
   readonly tin: Rgb;
-  readonly panel: Rgb;
 }
 
 /** Adds the terrace behind a front. `front` is the index of the occluder of that front. */
@@ -259,7 +256,7 @@ function addRoom(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: P
   );
 }
 
-/** Adds the organ: the ledge, the panel behind the pipes, and the pipes. */
+/** Adds the organ: the ledge, the plaster wall behind the pipes, and the pipes. */
 function addOrgan(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: Palette): void {
   const organ = WOOD_ORGAN;
   const pieces = 12;
@@ -272,15 +269,15 @@ function addOrgan(faces: WoodHallFaces, unit: number, bake: BakeLight, palette: 
   const middle = at(pieces / 2, organ.ledge, organ.foot);
   const share = shareAt(bake, [middle[0], middle[1] + 1, middle[2]]);
   const ledge: FaceLook = { color: palette.deck, kind: WOOD_KIND.deck, share };
-  const panel: FaceLook = { color: palette.panel, kind: WOOD_KIND.deck, share: share * 0.6 };
-  // The front of the ledge goes down behind the terrace, so that no wall shows below the organ.
+  const panel: FaceLook = { color: palette.plaster, kind: WOOD_KIND.plaster, share: share * 0.6 };
+  // The wall below the ledge goes down behind the terrace.
   const base = loftSurface(
     (s, t) => at(s * pieces, organ.ledge, organ.foot * t),
     pieces,
     2,
     roomHeart(unit),
   );
-  faces.addGrid(base, palette.shell, WOOD_KIND.shell, share);
+  faces.addGrid(base, palette.plaster, WOOD_KIND.plaster, share * 0.6);
   for (let k = 0; k < pieces; k++) {
     faces.addQuad(
       [
@@ -354,7 +351,6 @@ export function* createWoodHallSteps(stageSide: number): Steps<Group> {
     deck: srgb(WOOD_HALL_COLORS.deck),
     floor: srgb(WOOD_HALL_COLORS.floor),
     tin: srgb(WOOD_HALL_COLORS.tin),
-    panel: srgb(WOOD_HALL_COLORS.panel),
   };
   const faces = new WoodHallFaces();
 
