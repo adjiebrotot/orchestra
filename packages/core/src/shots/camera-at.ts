@@ -16,11 +16,6 @@ import { isCloseShot } from './types.ts';
 import type { CameraPose, CameraPoseBuffer, CameraView, Shot, ShotKey, ShotPlan } from './types.ts';
 import { FIELD_OF_VIEW, defaultView, wideView } from './view.ts';
 
-/**
- * Makes a camera buffer for {@link cameraAt}.
- *
- * @returns A buffer at the origin.
- */
 export function createCameraPose(): CameraPoseBuffer {
   return {
     position: [0, 0, 0],
@@ -49,18 +44,14 @@ export const FOCUS_PULL = {
    * of the focus has a limit (`LENS.maxNearBlur`), so the subject is only a little soft.
    */
   start: 1.3,
-  /** The length of the pull, in song seconds. */
+  /** In song seconds. */
   seconds: 0.7,
 } as const;
 
 /**
  * The establishing move of the opening shot (design 5.6). The film starts from black (2.5), so the
- * first camera can stand higher and farther than the default view of the first screen. It then
- * cranes down and pushes in to the low wide view over the opening, a reveal of the whole
- * orchestra, as the first shot of a concert film. The end key of the opening does not change, so
- * the shots after it do not change. With reduced motion, the opening holds the default view. In a
- * venue with walls, the rise and the pull-back shrink to the largest share at which the first
- * camera stands inside the room.
+ * first camera can stand higher and farther than the default view of the first screen. The end key
+ * of the opening does not change, so the shots after it do not change.
  */
 export const ESTABLISH_MOVE = {
   /** The rise of the first camera above the elevation of the default view, in degrees. */
@@ -69,10 +60,8 @@ export const ESTABLISH_MOVE = {
   pullBack: 1.2,
 } as const;
 
-/** The number of halvings that find the share of {@link ESTABLISH_MOVE} inside the room. */
 const ESTABLISH_ITERATIONS = 20;
 
-/** The key of the frame, which `cameraAt()` writes before it reads it. */
 interface ScratchKey {
   azimuth: number;
   elevation: number;
@@ -82,10 +71,8 @@ interface ScratchKey {
 
 const scratchKey: ScratchKey = { azimuth: 0, elevation: 0, zoom: 1, fov: FIELD_OF_VIEW };
 
-/** The first key of the establishing move, which `cameraAt()` writes before it reads it. */
 const establishKey: ScratchKey = { azimuth: 0, elevation: 0, zoom: 1, fov: FIELD_OF_VIEW };
 
-/** The first camera of the establishing move, which `establishFrom()` writes before it reads it. */
 const establishPoint: [number, number, number] = [0, 0, 0];
 
 const establishLook: [number, number, number] = [0, 0, 0];
@@ -96,26 +83,15 @@ const blendLook: [number, number, number] = [0, 0, 0];
 
 const driftTurn: [number, number] = [0, 0];
 
-/** The key of the camera after {@link fitKeyToRoom}, which `writeShotCamera()` writes before it reads it. */
 const roomKey: RoomKey = { azimuth: 0, elevation: 0, distance: 0 };
 
-/** The number of parts of a move that `topFactor()` tests against the top of the room. */
 const TOP_SAMPLES = 32;
 
-/** The key of a part of the move, which `topFactor()` writes before it reads it. */
 const topKey: ScratchKey = { azimuth: 0, elevation: 0, zoom: 1, fov: FIELD_OF_VIEW };
 
 /**
- * Writes the key of a shot at a part of its move, and gives its distance (design 5.6). A wide shot
- * follows the landscape rule and the portrait rule of design 4.5.
- *
- * @param plan The plan.
- * @param shot The shot.
- * @param u The eased part of the move, from 0 to 1.
- * @param aspect The aspect of the view.
- * @param from The key at the start of the move.
- * @param key The key to write.
- * @returns The distance of the camera from the target of the shot, in meters.
+ * Writes the key of a shot at the eased part `u` (from 0 to 1) of its move, and gives its distance
+ * from the target, in meters (design 5.6).
  */
 function writeMoveKey(
   plan: ShotPlan,
@@ -144,19 +120,10 @@ function writeMoveKey(
 }
 
 /**
- * Gives the factor of the distance that keeps the whole move of a shot under the top of a room
- * (design 5.6), such as under the chandeliers of the hall. The factor holds for the whole move, so
- * the path keeps its form: it comes nearer to the target, with the same angles, and it never bends
- * at the top or turns back. A move that stays under the top keeps the factor 1. The test reads
- * {@link TOP_SAMPLES} parts of the move. A part between two of them can stand a little higher,
- * and the fit of the room takes it under the top along its line of sight.
- *
- * @param plan The plan.
- * @param shot The shot.
- * @param aspect The aspect of the view.
- * @param from The key at the start of the move.
- * @param room The room.
- * @returns The factor, from 0 to 1.
+ * Gives the factor of the distance, from 0 to 1, that keeps the whole move of a shot under the top
+ * of a room (design 5.6), such as under the chandeliers of the hall. The factor holds for the whole
+ * move, so the path never bends at the top or turns back. A part between two samples can stand a
+ * little higher, and the fit of the room takes it under the top along its line of sight.
  */
 function topFactor(
   plan: ShotPlan,
@@ -179,20 +146,8 @@ function topFactor(
 }
 
 /**
- * Writes the camera of a shot at a part of its move, and the point that it looks at for the
- * composition of the shot (design 5.6), from the key of {@link writeMoveKey}.
- *
- * @param plan The plan.
- * @param shot The shot.
- * @param u The eased part of the move, from 0 to 1.
- * @param aspect The aspect of the view.
- * @param out The position to write.
- * @param look The point to write that the camera looks at.
- * @param from The key at the start of the move: the `from` key of the shot by default.
- * @param room The free space of the venue, or `null` for a venue with no walls. A move that would
- *   rise above its top comes nearer as a whole ({@link topFactor}), and a camera outside it swings
- *   toward the audience axis until it stands inside ({@link fitKeyToRoom}).
- * @returns The vertical field of view, in degrees.
+ * Writes the camera position (`out`) and the point that it looks at (`look`) at the eased part `u`
+ * (from 0 to 1) of a shot, and returns the vertical field of view, in degrees (design 5.6).
  */
 function writeShotCamera(
   plan: ShotPlan,
@@ -217,13 +172,6 @@ function writeShotCamera(
   return key.fov;
 }
 
-/**
- * Writes the first key of the establishing move at a share of its rise and its pull-back
- * ({@link ESTABLISH_MOVE}).
- *
- * @param from The `from` key of the opening shot: the default view.
- * @param share The share of the move: 0 gives the default view, and 1 the full move.
- */
 function writeEstablishKey(from: ShotKey, share: number): void {
   const key = establishKey;
   key.azimuth = from.azimuth;
@@ -232,34 +180,15 @@ function writeEstablishKey(from: ShotKey, share: number): void {
   key.fov = from.fov;
 }
 
-/**
- * Tells if the first camera of the establishing move, at the key that {@link writeEstablishKey}
- * wrote, stands inside a room.
- *
- * @param plan The plan.
- * @param shot The opening shot.
- * @param aspect The aspect of the view.
- * @param room The room.
- * @returns True inside the room.
- */
 function establishInside(plan: ShotPlan, shot: Shot, aspect: number, room: ShotRoom): boolean {
   writeShotCamera(plan, shot, 0, aspect, establishPoint, establishLook, establishKey);
   return roomExcess(room, establishPoint) <= 0;
 }
 
 /**
- * Writes the first key of the establishing move ({@link ESTABLISH_MOVE}): the `from` key of the
- * opening shot, higher and farther. In a venue with walls, the rise and the pull-back take the
- * largest share at which the first camera stands inside the room, such as under the chandeliers
- * of the hall. The move then goes from one key inside the room to the other with its smoothstep,
- * so the fit of the room does not bend it or turn it back. The default view stands inside the
- * room, so a share of 0 fits.
- *
- * @param plan The plan.
- * @param shot The opening shot. Its `from` key is the default view.
- * @param aspect The aspect of the view.
- * @param room The free space of the venue, or `null` for a venue with no walls.
- * @returns The key.
+ * Finds the largest share of {@link ESTABLISH_MOVE} at which the first camera stands inside
+ * `room`, so the fit of the room does not bend the move or turn it back. The default view stands
+ * inside the room, so a share of 0 fits.
  */
 function establishFrom(plan: ShotPlan, shot: Shot, aspect: number, room: ShotRoom | null): ShotKey {
   writeEstablishKey(shot.from, 1);
@@ -282,25 +211,12 @@ function establishFrom(plan: ShotPlan, shot: Shot, aspect: number, room: ShotRoo
   return establishKey;
 }
 
-/**
- * Copies a point into a writable tuple.
- *
- * @param from The point.
- * @param out The tuple to write.
- */
 function copyPoint(from: Vec3, out: [number, number, number]): void {
   out[0] = from[0];
   out[1] = from[1];
   out[2] = from[2];
 }
 
-/**
- * Gives the factor of the focus distance of the focus pull after a hard cut into a close shot
- * ({@link FOCUS_PULL}).
- *
- * @param sinceCut The song time since the cut, in seconds.
- * @returns The factor: {@link FOCUS_PULL}.start at the cut, 1 at the end of the pull.
- */
 function pullAt(sinceCut: number): number {
   if (sinceCut >= FOCUS_PULL.seconds) {
     return 1;
@@ -310,17 +226,9 @@ function pullAt(sinceCut: number): number {
 }
 
 /**
- * Writes the camera of a detail insert (design 5.6): a hard cut into the insert, its slow
- * push-in, and the focus pull onto the detail. The main shot moves on under the insert, so the
- * cut back shows the main shot at its time, with no focus pull, as the camera of the main shot
- * kept its focus. With `still`, the insert holds its `from` key and its focus.
- *
- * @param plan The plan.
- * @param insert The insert of the time.
- * @param time The time of the frame, in song seconds.
- * @param view The aspect and the motion preference.
- * @param out The camera to write.
- * @returns `out`.
+ * Writes the camera of a detail insert (design 5.6). The main shot moves on under the insert, so
+ * the cut back shows the main shot at its time, with no focus pull, as the camera of the main shot
+ * kept its focus.
  */
 function writeInsert(
   plan: ShotPlan,
@@ -361,43 +269,9 @@ function writeInsert(
 }
 
 /**
- * Calculates the camera of one frame from the song time (design 5.6). Pure: the same plan, song
- * time, transport, and view give the same camera, so a seek, a pause, and a speed change are
- * always correct.
- *
- * 1. Before the first play, the camera is the default view of design 4.5.
- * 2. During play, the time is at least the start point, so the count-in holds the camera of the
- *    start point. While paused, the time is the song time.
- * 3. The shot of the time moves from its `from` key to its `to` key with a smoothstep. With
- *    `still`, it holds its `from` key. A wide shot follows the landscape rule and the portrait
- *    rule of design 4.5. With no `still`, the opening shot starts higher and farther
- *    ({@link ESTABLISH_MOVE}).
- * 4. In the blend time after its start, the shot blends from the end camera of the previous
- *    shot. With `still`, each cut is hard.
- * 5. The factor of the beam opacity comes from the kind of the shot, so it is constant in a
- *    shot. A blend blends it with the camera. The default view has the full beam.
- * 6. A close shot sets `close`, so that its full frame stands in the free area of the page. Its
- *    camera looks at the point of its composition, so that the subject stands on a third line.
- *    The camera turns around the target of the shot.
- * 7. The weights of the light of a close shot and of the follow-spot come from the kind of the
- *    shot, as the factor of the beam. The default view has the light of the stage.
- * 8. The view drifts a little around the camera position ({@link CAMERA_DRIFT}), with the size of
- *    the kind of the shot, blended as the beam. With `still`, it does not drift.
- * 9. The pose names the hero of the shot, whose nearer eye the scene finds and focuses on. A
- *    blend moves the focus from the eye of the hero of the previous shot. After a hard cut into a
- *    close shot, the focus pulls onto the eye ({@link FOCUS_PULL}). With `still`, the focus is
- *    on the eye.
- * 10. A shot from the front of players fits the shadow map of the key light to a sphere around
- *    its target (`writeShadowFit()`). A blend holds the spheres of both shots.
- * 11. In the time of a detail insert, the insert takes the frame, with a hard cut in and out
- *    (`writeInsert()`). The main shot of the time moves on under it.
- *
- * @param plan The plan from `prepareShots()`.
- * @param songTime The song time, in seconds.
- * @param transport The play state.
- * @param view The aspect and the motion preference.
- * @param out The camera to write. A new buffer by default.
- * @returns `out`, with the camera of the frame.
+ * Calculates the camera of one frame from `songTime`, in seconds, and writes it into `out` (design
+ * 5.6). Pure: the same plan, song time, transport, and view give the same camera, so a seek, a
+ * pause, and a speed change are always correct.
  */
 export function cameraAt(
   plan: ShotPlan,

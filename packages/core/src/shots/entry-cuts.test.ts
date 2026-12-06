@@ -12,11 +12,9 @@ const SCENES = await demoShotScenes();
  * measure.
  */
 const MEASURE = {
-  /** The shortest rest before an entry, in full bars. */
+  /** In full bars. */
   restBars: 2,
-  /** The shortest rest before an entry, in seconds. */
   restSec: 4,
-  /** The time after an entry in which the seat plays its passage, in seconds. */
   passageSec: 8,
   /** The notes of the passage cover this part of that time, or more. */
   passageShare: 0.3,
@@ -28,52 +26,31 @@ const MEASURE = {
 
 /** The seats that enter together: within a quarter of a bar of the first one. */
 interface EntryEvent {
-  /** The first note of the first seat, in song seconds. */
+  /** In song seconds. */
   readonly start: number;
   /** The length of the bar at the start, in seconds. */
   readonly bar: number;
-  /** The entering seats. */
   readonly seats: readonly number[];
 }
 
-/** The first note of a seat after its rest. */
 interface SeatEntry {
-  /** The start of the note, in song seconds. */
+  /** In song seconds. */
   readonly start: number;
-  /** The seat. */
   readonly seat: number;
 }
 
-/** The entries of one demo and the cuts at them. */
 interface EntryCuts {
-  /** The name of the demo file. */
   readonly file: string;
-  /** The number of entry events before the last shot. */
   readonly events: number;
-  /** The number of entry events with a cut to an entering seat within the reach. */
   readonly cut: number;
 }
 
-/**
- * Counts the full bars in a rest: the downbeats in it, less the bar of its end.
- *
- * @param downbeats The times of the downbeats, sorted.
- * @param from The start of the rest.
- * @param to The end of the rest.
- * @returns The number of full bars.
- */
+/** Counts the full bars in a rest: the downbeats in it, less the bar of its end. */
 function fullBars(downbeats: readonly number[], from: number, to: number): number {
   const before = (time: number): number => downbeats.filter((d) => d <= time).length;
   return before(to) - before(from - 1e-9) - 1;
 }
 
-/**
- * Gives the length of the bar at a time.
- *
- * @param downbeats The times of the downbeats, sorted.
- * @param time The time, in song seconds.
- * @returns The bar length, in seconds.
- */
 function barAt(downbeats: readonly number[], time: number): number {
   const i = Math.max(
     0,
@@ -82,15 +59,6 @@ function barAt(downbeats: readonly number[], time: number): number {
   return (downbeats[i + 1] ?? 0) - (downbeats[i] ?? 0);
 }
 
-/**
- * Gives the part of a time range that the notes of a seat cover.
- *
- * @param score The score.
- * @param seat The seat.
- * @param from The start of the range.
- * @param to The end of the range.
- * @returns The covered part, from 0 to 1.
- */
 function coveredPart(score: Score, seat: number, from: number, to: number): number {
   const spans = score.notes
     .filter((n) => n.seatIndex === seat && n.endSec > from && n.startSec < to)
@@ -105,14 +73,7 @@ function coveredPart(score: Score, seat: number, from: number, to: number): numb
   return covered / (to - from);
 }
 
-/**
- * Finds the entry events of a score: the first note of a seat with players after a rest of at
- * least two full bars and 4 s, when the seat then plays a passage. The song start counts as the
- * end of a rest.
- *
- * @param score The score.
- * @returns The events, sorted by start.
- */
+/** The song start counts as the end of a rest. */
 function entryEvents(score: Score): EntryEvent[] {
   const m = MEASURE;
   const downbeats = score.beats.filter((b) => b.indexInBar === 0).map((b) => b.timeSec);
@@ -148,14 +109,6 @@ function entryEvents(score: Score): EntryEvent[] {
   return events;
 }
 
-/**
- * Counts the entry events of a demo before its last shot, and the events with a cut to an
- * entering seat: the first cut from a quarter of a bar before the event goes to a shot of an
- * entering seat, at most one bar after the event.
- *
- * @param scene The scene and the plan of the demo.
- * @returns The counts.
- */
 function entryCutsOf(scene: ShotScene): EntryCuts {
   const m = MEASURE;
   const { shots } = scene.plan;
@@ -176,8 +129,6 @@ function entryCutsOf(scene: ShotScene): EntryCuts {
 
 describe('the cuts at the entries of the demos (design 5.6)', () => {
   it('cuts to a seat that enters, within one bar, at half of the entries or more', () => {
-    // The cinematic camera films the player who just started to play. The numbers of each demo
-    // are in design 5.6.
     const counts = SCENES.map(entryCutsOf);
     const events = counts.reduce((sum, c) => sum + c.events, 0);
     const cut = counts.reduce((sum, c) => sum + c.cut, 0);

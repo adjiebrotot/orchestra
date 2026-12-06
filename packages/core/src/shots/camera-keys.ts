@@ -5,16 +5,10 @@ import type { ShotKey } from './types.ts';
 import { defaultDistance } from './view.ts';
 
 /**
- * Calculates the distance of a camera key from its target (design 5.6). A close shot stands at
- * the distance at which its field of view shows half its frame height at the target. Thus the
- * frame does not depend on the aspect of the view.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param halfHeight Half the height of the frame of a close shot at its target, or 0 for a wide
- *   or a high shot. These use the distance of the default view.
- * @param key The key.
- * @param aspect The width of the view divided by its height.
- * @returns The distance in meters.
+ * Calculates the distance of a camera key from its target, in meters (design 5.6). A close shot
+ * stands at the distance at which its field of view shows `halfHeight` at the target, so the frame
+ * does not depend on the aspect. A `halfHeight` of 0 uses the default distance for `stageSide`, in
+ * meters.
  */
 export function keyDistance(
   stageSide: number,
@@ -30,14 +24,8 @@ export function keyDistance(
 }
 
 /**
- * Writes the camera position of a key: `target + d × (sin az × cos el, sin el, cos az × cos el)`
- * (design 5.6).
- *
- * @param target The target of the shot.
- * @param azimuth The azimuth, in radians from +z to +x.
- * @param elevation The elevation, in radians above the stage plane.
- * @param distance The distance from the target, in meters.
- * @param out The position to write.
+ * Writes the camera position of a key into `out` (design 5.6). `azimuth` is in radians from +z to
+ * +x, `elevation` is in radians above the stage plane, and `distance` is in meters.
  */
 export function writeKeyPosition(
   target: Vec3,
@@ -53,12 +41,8 @@ export function writeKeyPosition(
 }
 
 /**
- * Calculates the angle between the view directions of two keys. The jump cut rule of design 5.6
- * compares it with 30°.
- *
- * @param a A key.
- * @param b Another key.
- * @returns The angle in radians, from 0 to π.
+ * Calculates the angle between the view directions of two keys, in radians from 0 to π. The jump
+ * cut rule of design 5.6 compares it with 30°.
  */
 export function viewAngle(a: ShotKey, b: ShotKey): number {
   const dot =
@@ -67,36 +51,26 @@ export function viewAngle(a: ShotKey, b: ShotKey): number {
   return Math.acos(Math.min(1, Math.max(-1, dot)));
 }
 
-/** The axes of a camera with no roll, which {@link cameraAxes} writes before each read. */
+/**
+ * The forward (`f`), right (`r`), and up (`u`) axes of a camera with no roll, which
+ * {@link cameraAxes} writes before each read. The right axis lies in the stage plane.
+ */
 export interface CameraAxes {
-  /** The x of the forward axis. */
   fx: number;
-  /** The y of the forward axis. */
   fy: number;
-  /** The z of the forward axis. */
   fz: number;
-  /** The x of the right axis, which lies in the stage plane. */
   rx: number;
-  /** The z of the right axis. */
   rz: number;
-  /** The x of the up axis. */
   ux: number;
-  /** The y of the up axis. */
   uy: number;
-  /** The z of the up axis. */
   uz: number;
 }
 
-/** The axes that {@link cameraAxes} writes. Each call writes all fields before a read. */
 const axes: CameraAxes = { fx: 0, fy: 0, fz: 1, rx: 1, rz: 0, ux: 0, uy: 1, uz: 0 };
 
 /**
- * Writes the axes of a camera that looks at a point with no roll, as `lookAt()` of three.js.
- *
- * @param camera The camera.
- * @param look The point that the camera looks at.
- * @returns The axes. The function writes them into one shared object, so a caller reads them
- *   before the next call.
+ * Writes the axes of a camera that looks at `look` with no roll, as `lookAt()` of three.js. The
+ * function writes them into one shared object, so a caller reads them before the next call.
  */
 export function cameraAxes(camera: Vec3, look: Vec3): CameraAxes {
   let fx = look[0] - camera[0];
@@ -119,24 +93,12 @@ export function cameraAxes(camera: Vec3, look: Vec3): CameraAxes {
   return axes;
 }
 
-/**
- * Gives the azimuth of a direction in the stage plane.
- *
- * @param x The x of the direction.
- * @param z The z of the direction.
- * @returns The azimuth in radians, from +z to +x.
- */
+/** Gives the azimuth of a direction in the stage plane, in radians from +z to +x. */
 export function azimuthOf(x: number, z: number): number {
   return Math.atan2(x, z);
 }
 
-/**
- * Gives the difference of two angles, in the range from -π to π.
- *
- * @param a An angle in radians.
- * @param b Another angle in radians.
- * @returns `a - b`, wrapped.
- */
+/** Gives `a - b` in radians, wrapped to the range from -π to π. */
 export function angleDifference(a: number, b: number): number {
   const d = (a - b) % (2 * Math.PI);
   if (d > Math.PI) {

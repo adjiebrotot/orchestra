@@ -17,14 +17,6 @@ import { VIEW_OFFSET_Y } from './view.ts';
 
 const OPEN = { right: 0, lift: 0, strip: 0 } as const;
 
-/**
- * Gives the box of the frame on the canvas.
- *
- * @param width The width of the canvas, in CSS pixels.
- * @param height The height of the canvas, in CSS pixels.
- * @param frame The frame.
- * @returns The box, in CSS pixels.
- */
 function frameBox(width: number, height: number, frame: ViewFrame): ScreenBox {
   const halfWidth = (width * frame.scale) / 2;
   const halfHeight = (height * frame.scale) / 2;
@@ -36,14 +28,6 @@ function frameBox(width: number, height: number, frame: ViewFrame): ScreenBox {
   };
 }
 
-/**
- * Projects a point of the units of the full view to the canvas with three.js and a view offset.
- *
- * @param args The arguments of `setViewOffset()`.
- * @param x The x of the point in the units of the full view.
- * @param y The y of the point in the units of the full view.
- * @returns The point on the canvas, in CSS pixels.
- */
 function throughCamera(
   args: [number, number, number, number, number, number],
   x: number,
@@ -53,7 +37,6 @@ function throughCamera(
   const camera = new PerspectiveCamera(30, width / height, 0.1, 100);
   camera.updateMatrixWorld();
   camera.updateProjectionMatrix();
-  // A point of the plain projection at a depth of 10 m.
   const point = new Vector3(x, y, 0.5).unproject(camera);
   camera.setViewOffset(...args);
   camera.updateProjectionMatrix();
@@ -142,7 +125,6 @@ describe('clearFirstScreen (design 2.2, 2.8)', () => {
     expect(clear.x).toBe(700);
     expect(clear.y).toBe(120);
     const frame = clearedFrame({ scale: 1, x: 700, y: 416 }, clear);
-    // The bottom of the stage moves to 12 px above the ring.
     expect(clear.y + (stage.bottom - clear.y) * clear.factor).toBeCloseTo(588, 9);
     expect(frame.scale).toBeCloseTo(clear.factor, 9);
     expect(frame.y).toBeCloseTo(120 + (416 - 120) * clear.factor, 9);

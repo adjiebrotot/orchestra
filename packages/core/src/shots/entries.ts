@@ -12,7 +12,7 @@ const ENTRY_REST_SEC = 4;
 
 /** An entry of a seat after a long rest: a cut point and a subject of the camera. */
 interface Entry {
-  /** The start of the first note of the entry, in song seconds. */
+  /** In song seconds. */
   readonly start: number;
   readonly seatIndex: number;
   /** The start of the rest before the entry: the end of the last note before it, or 0. */
@@ -21,13 +21,8 @@ interface Entry {
 
 /**
  * Finds each entry of a seat for the camera (design 5.6): the first note of a seat after a rest of
- * at least two full bars and at least 4 s. The start of the song counts as the end of a rest.
- *
- * @param beats The conducted beats of the score.
- * @param notes The notes of the score, sorted by start.
- * @param seats The number of seats of the score.
- * @param hasPlayers Tells whether a seat has players. The sound-only seat has none.
- * @returns The entries, sorted by start, then by seat.
+ * at least two full bars and at least 4 s, sorted by start then by seat. The start of the song
+ * counts as the end of a rest, and `notes` must be sorted by start.
  */
 export function findEntries(
   beats: readonly Beat[],

@@ -51,24 +51,10 @@ export const FILM_GRAMMAR = {
  */
 export type Motion = readonly [number, number, number];
 
-/**
- * Gives the sign of a part of a move that counts.
- *
- * @param share The part of the move, as a part of the distance to the target.
- * @returns -1, 0, or 1.
- */
 function moveSign(share: number): number {
   return Math.abs(share) < FILM_GRAMMAR.moveShare ? 0 : Math.sign(share);
 }
 
-/**
- * Gives the move of a shot from its keys (design 5.6). An arc around the target moves the camera
- * to the right when the azimuth grows, a rise moves it up, and a push-in moves it forward.
- *
- * @param from The key at the start.
- * @param to The key at the end.
- * @returns The move.
- */
 export function motionOf(from: ShotKey, to: ShotKey): Motion {
   const elevation = (from.elevation + to.elevation) / 2;
   return [
@@ -82,12 +68,8 @@ export function motionOf(from: ShotKey, to: ShotKey): Motion {
 const NEUTRAL_TIE = 1e-9;
 
 /**
- * Gives the screen direction of a look: the side of the frame to which a subject that faces an
- * azimuth looks, for a camera at an azimuth seen from the subject (design 5.6).
- *
- * @param facing The azimuth of the front of the subject, in radians.
- * @param azimuth The azimuth of the camera seen from the subject, in radians.
- * @returns 1 for the right, -1 for the left, 0 for a neutral look.
+ * Gives the screen direction of a subject facing `facing` seen from `azimuth`, both in radians
+ * (design 5.6): 1 for the right, -1 for the left, or 0 for a neutral look.
  */
 export function lookSide(facing: number, azimuth: number): -1 | 0 | 1 {
   const x = Math.sin(facing - azimuth);
@@ -98,47 +80,22 @@ export function lookSide(facing: number, azimuth: number): -1 | 0 | 1 {
   return x > 0 ? 1 : -1;
 }
 
-/**
- * Gives the azimuth of a camera seen from a point.
- *
- * @param camera The camera.
- * @param point The point.
- * @returns The azimuth, in radians from +z to +x.
- */
+/** Gives the azimuth of `camera` seen from `point`, in radians from +z to +x. */
 export function azimuthFrom(camera: Vec3, point: Vec3): number {
   return Math.atan2(camera[0] - point[0], camera[2] - point[2]);
 }
 
-/**
- * Tells if a camera keeps the line of the stage (design 5.6): its view direction turns at most
- * {@link FILM_GRAMMAR.lineAzimuth} from the audience axis.
- *
- * @param camera The camera.
- * @param look The point that the camera looks at.
- * @returns True if the camera keeps the line.
- */
 export function keepsLine(camera: Vec3, look: Vec3): boolean {
   return Math.abs(azimuthFrom(camera, look)) <= FILM_GRAMMAR.lineAzimuth;
 }
 
-/** The steps of the correction of the point that a camera looks at for a composition. */
 const LOOK_STEPS = 3;
 
 /**
- * Writes the point that a camera looks at for the composition of a close shot (design 5.6): the
- * target stands on its third line, with the look room on the side of the look, and the eyes stand
- * on the upper third line. The camera keeps its position: it only turns, with no roll. Each step
- * measures the target and the eyes in the frame and moves the point by the errors, because a turn
- * of a steep camera with no roll also moves the points up or down.
- *
- * @param camera The camera.
- * @param target The target of the shot.
- * @param composition The composition, or `null` for the target in the middle.
- * @param fov The vertical field of view, in degrees.
- * @param aspect The width of the frame divided by its height.
- * @param out The point to write.
- * @returns The height of the target in the frame, as a part of half the frame height above the
- *   middle: 0 for no composition.
+ * Writes the look point for `composition` into `out` (design 5.6), with `fov` in degrees, and
+ * returns the height of `target` as a part of half the frame height above the middle. Each step
+ * moves the point by the errors, because a turn of a steep camera with no roll also moves the
+ * points up or down.
  */
 export function writeLookPoint(
   camera: Vec3,
@@ -189,14 +146,8 @@ export function writeLookPoint(
 }
 
 /**
- * Gives the highest place of points in the frame of a camera with no roll.
- *
- * @param camera The camera.
- * @param look The point that the camera looks at.
- * @param points The points, in front of the camera.
- * @param fov The vertical field of view, in degrees.
- * @returns The highest y, as a part of half the frame height above the middle, or `-Infinity`
- *   with no points.
+ * Gives the highest y of `points` in the frame, as a part of half the frame height above the
+ * middle (`fov` is in degrees).
  */
 export function highestInFrame(
   camera: Vec3,
@@ -218,12 +169,8 @@ export function highestInFrame(
 }
 
 /**
- * Gives the third line of a subject that faces an azimuth, for a camera at an azimuth seen from
- * the subject (design 5.6): the side of the frame away from its look.
- *
- * @param facing The azimuth of the front of the subject, in radians.
- * @param azimuth The azimuth of the camera seen from the subject, in radians.
- * @returns -1 for the left third, 1 for the right third, or 0 for the middle.
+ * Gives the third line away from the look of a subject (design 5.6), for `facing` and `azimuth` in
+ * radians: -1 for the left third, 1 for the right third, or 0 for the middle.
  */
 export function thirdOf(facing: number, azimuth: number): -1 | 0 | 1 {
   const side = lookSide(facing, azimuth);

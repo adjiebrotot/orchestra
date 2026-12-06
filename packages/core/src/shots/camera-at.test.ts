@@ -12,15 +12,6 @@ const SCENES = await demoShotScenes();
 
 const DESKTOP: CameraView = { aspect: 1440 / 900, still: false };
 
-/**
- * Gives a copy of the camera of a time.
- *
- * @param plan The plan.
- * @param time The song time.
- * @param transport The transport.
- * @param view The view.
- * @returns A new camera.
- */
 function cameraOf(
   plan: ShotPlan,
   time: number,
@@ -39,13 +30,6 @@ function cameraOf(
   };
 }
 
-/**
- * Gives the distance between the positions of two cameras.
- *
- * @param a A camera.
- * @param b Another camera.
- * @returns The distance.
- */
 function moved(a: CameraPose, b: CameraPose): number {
   return Math.hypot(
     a.position[0] - b.position[0],
@@ -86,7 +70,6 @@ describe('cameraAt and the transport (design 5.6)', () => {
     expect(first.target).toEqual(before.target);
     expect(first.fov).toBe(before.fov);
     expect(first.beam).toBe(before.beam);
-    // A play from a pause point: the count-in holds the camera of the pause point.
     const resume: Transport = { ...PLAYING, startSec: 100 };
     expect(cameraOf(plan, 99.5, resume)).toEqual(cameraOf(plan, 100));
   });
@@ -135,7 +118,6 @@ describe('cameraAt and the moves (design 5.6)', () => {
       }
       const next = plan.shots[i + 1];
       if (next) {
-        // The camera at the cut is the first camera of the next shot: no blend frames.
         const at = cameraOf(plan, next.startSec, PLAYING, still);
         expect(cameraOf(plan, next.startSec + 0.05, PLAYING, still)).toEqual(at);
       }

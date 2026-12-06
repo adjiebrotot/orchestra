@@ -15,15 +15,6 @@ const SCENES = await demoShotScenes();
 
 const DESKTOP: CameraView = { aspect: 1440 / 900, still: false };
 
-/**
- * Gives the factor of the beam opacity of the camera of a time.
- *
- * @param plan The plan.
- * @param time The song time.
- * @param view The view.
- * @param transport The transport.
- * @returns The factor.
- */
 function beamOf(
   plan: ShotPlan,
   time: number,
@@ -33,14 +24,6 @@ function beamOf(
   return cameraAt(plan, time, transport, view, createCameraPose()).beam;
 }
 
-/**
- * Gives the song times of the samples of a shot, every quarter second after its blend.
- *
- * @param start The start of the shot, in song seconds.
- * @param blendSec The blend time of the shot.
- * @param end The end of the shot, in song seconds.
- * @returns The times.
- */
 function shotTimes(start: number, blendSec: number, end: number): number[] {
   const times: number[] = [];
   for (let t = start + blendSec; t < end; t += 0.25) {
@@ -49,14 +32,7 @@ function shotTimes(start: number, blendSec: number, end: number): number[] {
   return times;
 }
 
-/**
- * Gives a camera on the ray of the default view at a factor of the default distance. The portrait
- * rule moves the default view nearer than the default distance (design 4.5).
- *
- * @param factor The factor of the default distance.
- * @param aspect The aspect of the view.
- * @returns The camera position.
- */
+/** The portrait rule moves the default view nearer than the default distance (design 4.5). */
 function cameraAtRatio(factor: number, aspect: number): Vec3 {
   const view = defaultView(SIDE, aspect, 1);
   const scale = (factor * defaultDistance(SIDE, aspect)) / view.distance;
@@ -203,7 +179,6 @@ describe('cameraAt and the beam (design 5.6)', () => {
       expect(last - beam).toBeLessThanOrEqual(limit);
       last = beam;
     }
-    // With reduced motion, the cut is hard.
     expect(beamOf(blended, start, { ...DESKTOP, still: true })).toBe(CLOSE_BEAM_OPACITY);
   });
 });

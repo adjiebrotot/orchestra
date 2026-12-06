@@ -3,25 +3,15 @@ import { CONDUCTOR_OWNER } from './clearance.ts';
 import type { WindowMusic } from './music.ts';
 import type { StageSubjects, Subject } from './subjects.ts';
 
-/** The seat and the number in the seat of one player, by its index in `SceneLayout.players`. */
 interface HeroSeat {
-  /** The seat of the player. */
   readonly seat: number;
   /** The number of the player in its seat: 0 is the principal player. */
   readonly player: number;
-  /** The middle of the head of the player on the stage. */
   readonly head: Vec3;
 }
 
-/** The seat of each player of a set of subjects, which {@link seatsOf} makes one time. */
 const heroSeats = new WeakMap<StageSubjects, ReadonlyMap<number, HeroSeat>>();
 
-/**
- * Gives the seat, the number in the seat, and the head of each player of the subjects.
- *
- * @param subjects The subjects of a layout.
- * @returns The seats, by the index of each player in `SceneLayout.players`.
- */
 function seatsOf(subjects: StageSubjects): ReadonlyMap<number, HeroSeat> {
   const known = heroSeats.get(subjects);
   if (known) {
@@ -39,16 +29,8 @@ function seatsOf(subjects: StageSubjects): ReadonlyMap<number, HeroSeat> {
 }
 
 /**
- * Chooses the hero among some players (design 5.6): the player of the seat that carries the lead
- * with the most activity in the window, then of the seat with the most activity. In one seat, the
- * principal player wins, as the first chair leads its section. Then the player nearest to the
- * point wins.
- *
- * @param subjects The subjects of the layout.
- * @param window The music of the window after the cut.
- * @param owners The players, by their index in `SceneLayout.players`.
- * @param point The point that the camera looks at.
- * @returns The hero, or `null` with no player.
+ * Chooses the hero among `owners`, by their index in `SceneLayout.players` (design 5.6). In one
+ * seat, the principal player wins, as the first chair leads its section.
  */
 function bestOf(
   subjects: StageSubjects,
@@ -78,21 +60,8 @@ function bestOf(
 }
 
 /**
- * Chooses the hero of a close shot (design 5.6): the player whose nearer eye takes the focus, as a
- * focus puller keeps the face of the subject sharp.
- *
- * - A solo shot: its player.
- * - A section shot or a side view: the principal player of the seat with the lead, else of the
- *   seat with the most activity, among the subject players.
- * - The close view of the conductor from behind: the conductor. Its eyes face away, so the scene
- *   focuses on its head.
- * - The view over the shoulder of the conductor: the players face the camera, so the hero is the
- *   lead player in the sphere of the frame.
- *
- * @param subjects The subjects of the layout.
- * @param window The music of the window after the cut.
- * @param subject The subject of the shot.
- * @returns The index of the hero in `SceneLayout.players`, `CONDUCTOR_OWNER`, or `null`.
+ * Chooses the hero of a close shot (design 5.6): the player whose nearer eye takes the focus, as
+ * its index in `SceneLayout.players`, `CONDUCTOR_OWNER`, or `null`.
  */
 export function subjectHero(
   subjects: StageSubjects,
@@ -118,14 +87,8 @@ export function subjectHero(
 }
 
 /**
- * Chooses the hero of a wide or a high shot (design 5.6): the lead player of the window. The
- * aperture of a wide view is closed, so the full stage stays sharp, and the hero only names the
- * player that the music follows.
- *
- * @param subjects The subjects of the layout.
- * @param window The music of the window after the cut.
- * @param target The point that the camera looks at.
- * @returns The index of the hero in `SceneLayout.players`, or `null` with no player.
+ * Chooses the hero of a wide or a high shot (design 5.6). The aperture of a wide view is closed,
+ * so the full stage stays sharp, and the hero only names the player that the music follows.
  */
 export function leadHero(
   subjects: StageSubjects,

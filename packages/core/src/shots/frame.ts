@@ -46,23 +46,11 @@ export const BAR_COVER = 2 * VIEW_OFFSET_Y;
  */
 export const DRAWER_COVER = 352;
 
-/**
- * The share of the height of the window that the sheet of a phone moves the frame up, less
- * {@link SHEET_LIFT.below} (design 2.8).
- */
 const SHEET_LIFT = { share: 0.3, below: 20 } as const;
 
 /**
- * Calculates the frame of the camera on the canvas (design 4.5, camera). The middle of the frame
- * is the middle of the free area: above the bar, and left of the open drawer of a wide window.
- * The sheet of a phone moves it up. A close shot fits its full frame into the free area (design
- * 5.6), so that the bar and the drawer cover no part of it.
- *
- * @param width The width of the canvas, in CSS pixels.
- * @param height The height of the canvas, in CSS pixels.
- * @param cover The parts of the page over the canvas.
- * @param fit The share of the fit of a close shot, from 0 (none) to 1 (full).
- * @returns The frame.
+ * Calculates the frame of the camera on the canvas, in CSS pixels (design 4.5, camera). `fit` is
+ * the share of the fit of a close shot into the free area, from 0 to 1 (design 5.6).
  */
 export function viewFrame(width: number, height: number, cover: FrameCover, fit = 0): ViewFrame {
   const freeWidth = width - cover.right;
@@ -82,17 +70,9 @@ export function viewFrame(width: number, height: number, cover: FrameCover, fit 
 const STRIP_FIT = { top: 136, least: 0.25 } as const;
 
 /**
- * Fits the stage and the players above the strip of the note lights or of the sheet music (design
- * 2.5, 11.6). The frame moves up until the top of the stage reaches {@link STRIP_FIT.top}. Then it
- * shrinks toward the top of the stage until the front edge of the stage is above the strip. A
- * stage that is clear of the strip keeps its frame. The strip covers the canvas from its bottom
- * edge, or from the front edge of a stage below that edge, so that a strip of 0 changes nothing.
- *
- * @param frame The frame with no strip.
- * @param stage The box of the stage on the canvas in that frame.
- * @param height The height of the canvas, in CSS pixels.
- * @param strip The height that the strip covers (`FrameCover.strip`), in CSS pixels.
- * @returns The frame.
+ * Fits the stage and the players above the strip of the note lights or of the sheet music, in CSS
+ * pixels (design 2.5, 11.6). The strip covers the canvas from its bottom edge, or from the front
+ * edge of a stage below that edge, so that a strip of 0 changes nothing.
  */
 export function fitAboveStrip(
   frame: ViewFrame,
@@ -120,25 +100,16 @@ export function fitAboveStrip(
 const FIRST_SCREEN_MARGIN = 12;
 
 /**
- * Gives the move of the frame above the sheet of a phone (design 2.8): 30% of the height less
- * 20 px, so that the stage shows between the title and the sheet.
- *
- * @param height The height of the window, in CSS pixels.
- * @returns The move up, in CSS pixels.
+ * Gives the move of the frame up above the sheet of a phone, in CSS pixels, so that the stage
+ * shows between the title and the sheet (design 2.8). `height` is in CSS pixels.
  */
 export function sheetLift(height: number): number {
   return SHEET_LIFT.share * height - SHEET_LIFT.below;
 }
 
 /**
- * Gives the arguments of `PerspectiveCamera.setViewOffset()` that show a frame on the canvas.
- * The full image of the camera is the frame, and the sub-view is the canvas.
- *
- * @param width The width of the canvas, in CSS pixels.
- * @param height The height of the canvas, in CSS pixels.
- * @param frame The frame.
- * @returns The full width, the full height, the x and the y of the sub-view, its width, and its
- *   height.
+ * Gives the arguments of `PerspectiveCamera.setViewOffset()` for a canvas in CSS pixels. The full
+ * image of the camera is the frame, and the sub-view is the canvas.
  */
 export function viewOffset(
   width: number,
@@ -151,14 +122,8 @@ export function viewOffset(
 }
 
 /**
- * Gives the box of the stage on the canvas from its box in the units of the view of the full
- * canvas (from -1 to 1, y up).
- *
- * @param box The box in the units of the view: left, bottom, right, and top.
- * @param width The width of the canvas, in CSS pixels.
- * @param height The height of the canvas, in CSS pixels.
- * @param frame The frame.
- * @returns The box on the canvas.
+ * Gives the box on the canvas, in CSS pixels, from its box in the units of the view (from -1 to 1,
+ * y up).
  */
 export function boxOnCanvas(
   box: ScreenBox,
@@ -185,7 +150,6 @@ export interface FrameClear {
   readonly y: number;
 }
 
-/** The clear of no play button: the frame does not change. */
 export const NO_CLEAR: FrameClear = { factor: 1, x: 0, y: 0 };
 
 /**
@@ -195,16 +159,9 @@ export const NO_CLEAR: FrameClear = { factor: 1, x: 0, y: 0 };
 const MIN_CLEAR_FACTOR = 0.2;
 
 /**
- * Calculates the scale of the frame that keeps the stage clear of the play button of the first
- * screen (design 2.2, 2.8). Below the stage, the stage shrinks toward its top, so that its front
- * edge stands 12 px above the load ring. Right of the stage, as on a short and wide screen, the
- * stage shrinks toward its left edge, so that it ends 12 px left of the ring. A stage that is
- * clear already keeps its size. A stage whose top stands below that line already, as in a low
- * view of the hall, shrinks toward the top of the canvas.
- *
- * @param stage The box of the stage on the canvas, in the frame with no clear.
- * @param ring The box of the load ring around the play button, in CSS pixels.
- * @returns The clear.
+ * Calculates the scale of the frame that keeps `stage` clear of the load ring `ring` on the first
+ * screen, in CSS pixels (design 2.2, 2.8). On a short and wide screen the ring stands to the right
+ * of the stage, and in a low view of the hall the top of the stage stands below the clearance line.
  */
 export function clearFirstScreen(stage: ScreenBox, ring: ScreenBox): FrameClear {
   const middle = (stage.left + stage.right) / 2;
@@ -226,13 +183,6 @@ export function clearFirstScreen(stage: ScreenBox, ring: ScreenBox): FrameClear 
   return { factor, x: middle, y: stage.top };
 }
 
-/**
- * Applies a clear to a frame: it scales the frame by the factor around the fixed point.
- *
- * @param frame The frame.
- * @param clear The clear.
- * @returns The frame with the clear.
- */
 export function clearedFrame(frame: ViewFrame, clear: FrameClear): ViewFrame {
   const { factor, x, y } = clear;
   return {

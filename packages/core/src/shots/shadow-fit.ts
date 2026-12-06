@@ -34,12 +34,6 @@ const SHADOW_FIT = {
   },
 } as const satisfies { frames: number; kinds: Record<ShotKind, boolean> };
 
-/**
- * Writes the sphere of the shadow map of a shot ({@link SHADOW_FIT}).
- *
- * @param shot The shot.
- * @param out The center and the radius, in meters. A radius of 0 holds the whole stage.
- */
 function writeShotSphere(shot: Shot, out: [number, number, number, number]): void {
   out[0] = shot.target[0];
   out[1] = shot.target[1];
@@ -48,17 +42,12 @@ function writeShotSphere(shot: Shot, out: [number, number, number, number]): voi
   out[3] = SHADOW_FIT.kinds[shot.kind] ? shot.halfHeight * zoom * SHADOW_FIT.frames : 0;
 }
 
-/** The sphere of the previous shot of a blend, which {@link writeShadowFit} reuses. */
 const previousSphere: [number, number, number, number] = [0, 0, 0, 0];
 
 /**
- * Writes the sphere that the shadow map of the key light holds in a frame of a shot (design 4.5):
- * the sphere of the shot, or during a blend the smallest sphere that holds the spheres of both
- * shots. When one of the shots keeps the map of the stage, the frame keeps it too.
- *
- * @param current The shot of the frame.
- * @param previous The shot that the frame blends from, or `null` after the blend.
- * @param out The center and the radius, in meters. A radius of 0 holds the whole stage.
+ * Writes the center and the radius, in meters, of the sphere that the shadow map of the key light
+ * holds into `out` (design 4.5), or during a blend the smallest sphere that holds both shots. A
+ * radius of 0 holds the whole stage.
  */
 export function writeShadowFit(
   current: Shot,

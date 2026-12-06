@@ -28,7 +28,6 @@ export const CAMERA_DRIFT = {
    * seconds. They have no common factor, so the path does not repeat in a piece.
    */
   periods: [11.3, 7.1, 13.7, 5.9],
-  /** The weights of the two sines of each turn. Their sum is 1. */
   weights: [0.65, 0.35],
 } as const satisfies {
   readonly angle: number;
@@ -37,15 +36,12 @@ export const CAMERA_DRIFT = {
   readonly weights: readonly [number, number];
 };
 
-/** The fixed phases of the four sines, in radians. */
+/** In radians. */
 const PHASES = [0.4, 2.1, 1.3, 4.0] as const;
 
 /**
- * Calculates the turn of the drift at a song time (design 5.6).
- *
- * @param songTime The song time, in seconds.
- * @param share The part of the full drift: the share of the kind of the shot, or a blend of two.
- * @param out The side turn and the up turn to write, in radians.
+ * Writes the side turn and the up turn of the drift into `out`, in radians, for `songTime` in
+ * seconds (design 5.6).
  */
 export function writeDrift(songTime: number, share: number, out: [number, number]): void {
   const { angle, periods, weights } = CAMERA_DRIFT;
@@ -57,12 +53,8 @@ export function writeDrift(songTime: number, share: number, out: [number, number
 }
 
 /**
- * Turns the point that a camera looks at by a drift, around the camera position (design 5.6).
- * The point keeps its distance from the camera to first order.
- *
- * @param position The camera position.
- * @param target The point that the camera looks at, which this function moves.
- * @param turn The side turn and the up turn, in radians, from {@link writeDrift}.
+ * Turns `target` around `position` by the side turn and the up turn in `turn`, in radians (design
+ * 5.6). The point keeps its distance from the camera to first order.
  */
 export function turnTarget(
   position: readonly [number, number, number],

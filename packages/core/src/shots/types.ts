@@ -19,12 +19,6 @@ export type InsertDetail =
   | 'bars'
   | 'baton';
 
-/**
- * Tells if a kind of shot is a close shot, which fits the frame to its subject.
- *
- * @param kind The kind.
- * @returns True for a conductor, side, section, solo, or insert shot.
- */
 export function isCloseShot(kind: ShotKind): boolean {
   return kind !== 'wide' && kind !== 'high';
 }
@@ -77,9 +71,8 @@ export interface Shot {
   /** The middle of the subject. The camera turns around it at its distance. */
   readonly target: Vec3;
   /**
-   * Half the height of the frame of a close shot at the distance of its target, at the zoom 1, in
-   * meters. The camera stands at the distance that gives this frame with its field of view. 0 for
-   * a wide or a high shot: these use the default distance of design 4.5.
+   * Half the height of the frame of a close shot at its target, at the zoom 1, in meters. 0 for a
+   * wide or a high shot, which use the default distance of design 4.5.
    */
   readonly halfHeight: number;
   /**
@@ -87,7 +80,6 @@ export interface Shot {
    * high, or an over-the-shoulder conductor shot.
    */
   readonly composition: Composition | null;
-  /** The camera at the start of the move. */
   readonly from: ShotKey;
   /** The camera at `moveEndSec`. */
   readonly to: ShotKey;
@@ -99,11 +91,9 @@ export interface Shot {
    * the point that the camera looks at.
    */
   readonly hero: number | null;
-  /** The detail of an insert. The other kinds have none. */
   readonly detail?: InsertDetail;
 }
 
-/** The shots of one score. `prepareShots()` makes it. */
 export interface ShotPlan {
   /** The stage side `S`, in meters. */
   readonly stageSide: number;
@@ -113,46 +103,37 @@ export interface ShotPlan {
   readonly starts: Float64Array;
   /**
    * The detail inserts, sorted by `startSec` (design 5.6). Each one cuts away from the main shot
-   * of its time and back to it. The main shot moves on under the insert, as the camera of a live
-   * concert film keeps its shot while the director cuts to another camera.
+   * of its time and back to it while the main shot moves on under it.
    */
   readonly inserts: readonly Shot[];
-  /** The `startSec` of each insert, for the search by time. */
   readonly insertStarts: Float64Array;
 }
 
-/** The camera of one frame. */
 export interface CameraPose {
   readonly position: Vec3;
   readonly target: Vec3;
   /** The vertical field of view, in degrees. */
   readonly fov: number;
-  /**
-   * The factor of the opacity of the visible beam, from 0 to 1 (design 4.5, 5.6). It is constant
-   * in a shot, and it changes at a cut or over a blend.
-   */
+  /** The factor of the opacity of the visible beam, from 0 to 1 (design 4.5, 5.6). */
   readonly beam: number;
   /**
-   * True in a close shot: a conductor, side, section, or solo shot. Its full frame stands in the
-   * free area above the bar and left of the open drawer (design 4.5, 5.6).
+   * True in a close shot, so that its full frame stands in the free area above the bar and left of
+   * the open drawer (design 4.5, 5.6).
    */
   readonly close: boolean;
-  /**
-   * The weight of the light of a close shot, from 0 (the light of the stage) to 1 (design 4.5,
-   * 5.6). It is constant in a shot, and it changes at a cut or over a blend.
-   */
+  /** The weight of the light of a close shot, from 0 (the light of the stage) to 1 (design 4.5, 5.6). */
   readonly light: number;
-  /** The weight of the follow-spot of a solo shot, from 0 to 1, as {@link CameraPose.light}. */
+  /** The weight of the follow-spot of a solo shot, from 0 to 1. */
   readonly spot: number;
   /**
    * The factor of the focus distance (design 4.5, 5.6): 1 on the subject. After a hard cut into a
-   * close shot, the focus starts behind the subject and pulls onto it (`FOCUS_PULL`). A pose with
-   * no value has the focus on the subject.
+   * close shot, the focus pulls from behind the subject (`FOCUS_PULL`). A pose with no value uses
+   * 1.
    */
   readonly focusPull?: number;
   /**
-   * The hero of the shot ({@link Shot.hero}). The scene finds the nearer eye of its posed head and
-   * focuses on it (design 4.5, 5.6). A pose with no value focuses on the point that it looks at.
+   * The hero of the shot ({@link Shot.hero}) whose nearer eye takes the focus (design 4.5, 5.6).
+   * A pose with no value focuses on the point that it looks at.
    */
   readonly hero?: number | null;
   /**
@@ -168,14 +149,12 @@ export interface CameraPose {
    */
   readonly detail?: boolean;
   /**
-   * The sphere that the shadow map of the key light holds (design 4.5): the center and the radius,
-   * in meters. It is constant in a shot (`writeShadowFit()`). A radius of 0, or a pose with no
-   * value, holds the whole stage.
+   * The sphere `[x, y, z, radius]`, in meters, that the shadow map of the key light holds (design
+   * 4.5). A radius of 0, or a pose with no value, holds the whole stage.
    */
   readonly shadowFit?: readonly [number, number, number, number];
 }
 
-/** A `CameraPose` with writable values. `cameraAt()` writes each frame into it. */
 export interface CameraPoseBuffer {
   position: [number, number, number];
   target: [number, number, number];
@@ -192,7 +171,6 @@ export interface CameraPoseBuffer {
   shadowFit: [number, number, number, number];
 }
 
-/** The view of one frame. */
 export interface CameraView {
   /** The width of the canvas divided by its height. */
   readonly aspect: number;
