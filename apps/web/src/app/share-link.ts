@@ -1,25 +1,12 @@
-/** The text of the button that copies or shares the link of the page (design 2.2, 2.8). */
 export const SHARE_TEXT = 'Share';
 
-/** The status after the link is in the clipboard (design 2.8). */
 const LINK_COPIED_TEXT = 'The link is copied.';
 
-/** The status after the browser did not copy the link (design 2.8). */
 const LINK_FAILED_TEXT = 'The link did not copy. Copy it from the address bar.';
 
-/** The result of a click on "Share". */
 type ShareResult = 'shared' | 'copied' | 'cancelled' | 'failed';
 
-/**
- * Gives the link of the page to the user (design 2.2): the share sheet of the system on a touch
- * device, because a phone shares a link from there, else the clipboard.
- *
- * @param browser The navigator of the page.
- * @param url The link: the URL of the page with its hash.
- * @param title The title of the page.
- * @param touch True on a touch device (`(pointer: coarse)`).
- * @returns The result. A closed share sheet gives `cancelled`.
- */
+/** Shares via the system sheet on touch devices, else copies to the clipboard (design 2.2). */
 export async function shareLink(
   browser: Navigator,
   url: string,
@@ -44,12 +31,6 @@ export async function shareLink(
   }
 }
 
-/**
- * Gives the status text of a result (design 2.8).
- *
- * @param result The result of {@link shareLink}.
- * @returns The text, or '' when the share sheet shows the result.
- */
 export function shareStatusText(result: ShareResult): string {
   switch (result) {
     case 'copied':

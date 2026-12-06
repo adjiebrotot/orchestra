@@ -5,31 +5,14 @@ import type { CameraEvent } from './camera-mode.ts';
 import { isClick } from './pick.ts';
 import type { PointerPoint, Ray } from './pick.ts';
 
-/** The actions of the pointers on the stage (design 2.3, 2.5). */
 interface StagePointerActions {
-  /**
-   * Gets a motion of the view: a drag of more than 4 px, a pinch, or a wheel.
-   *
-   * @param event `drag`, `pinch`, or `wheel`.
-   */
   onMotion(event: CameraEvent): void;
-  /**
-   * Gets a click on the stage: a press and a release of one pointer with no drag.
-   *
-   * @param point The point of the click on the canvas, in CSS pixels.
-   */
+  /** `point` is in CSS pixels on the canvas. */
   onClick(point: PointerPoint): void;
 }
 
-/**
- * Follows the pointers on the stage: a drag of more than 4 px, a pinch, or a wheel is a motion of
- * the view, and a press and a release of one pointer with no drag is a click (design 2.3, 2.5).
- *
- * @param canvas The canvas of the stage.
- * @param actions The actions of the motions and the clicks.
- */
+/** Tracks drag, pinch, wheel, and single-pointer clicks on the stage (design 2.3, 2.5). */
 export function listenToStage(canvas: HTMLCanvasElement, actions: StagePointerActions): void {
-  /** The press of each pointer that is down on the stage. */
   const presses = new Map<number, PointerPoint>();
   canvas.addEventListener('pointerdown', (event) => {
     presses.set(event.pointerId, { x: event.offsetX, y: event.offsetY });
@@ -64,14 +47,7 @@ export function listenToStage(canvas: HTMLCanvasElement, actions: StagePointerAc
   );
 }
 
-/**
- * Gives the ray of a click on the stage, from the camera of the view through the point.
- *
- * @param camera The camera of the view.
- * @param canvas The canvas of the stage.
- * @param point The point of the click on the canvas, in CSS pixels.
- * @returns The ray in the stage axes.
- */
+/** Gives the ray in stage axes for a click at `point` in CSS pixels. */
 export function stageRay(
   camera: PerspectiveCamera,
   canvas: HTMLCanvasElement,

@@ -35,7 +35,6 @@ describe('startPoint (design 6.5)', () => {
 });
 
 describe('changeTransport (design 5.1, 5.2)', () => {
-  /** The height of the instruments of the conductor: a lift of 0.3 s and a lowering of 0.6 s. */
   const height = (transport: Transport, wall: number): number =>
     transportHeight(CONDUCTOR_MOTION, transport, wall);
 
@@ -122,7 +121,6 @@ describe('changeTransport (design 5.1, 5.2)', () => {
 });
 
 describe('changeAudibility (design 5.5, 6.6)', () => {
-  /** The height of the instruments of the conductor: a lift of 0.3 s and a lowering of 0.6 s. */
   const height = (audibility: SeatAudibility | undefined, wall: number): number =>
     seatHeight(CONDUCTOR_MOTION, audibility, wall);
 

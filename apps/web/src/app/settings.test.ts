@@ -14,15 +14,6 @@ import {
 } from './settings.ts';
 import type { TierWatch } from './settings.ts';
 
-/**
- * Runs frames at a fixed interval.
- *
- * @param watch The watch before the frames.
- * @param from The wall time of the first frame, in seconds.
- * @param intervalSec The time between two frames, in seconds.
- * @param count The number of frames.
- * @returns The watch after the frames.
- */
 function run(watch: TierWatch, from: number, intervalSec: number, count: number): TierWatch {
   let next = watch;
   for (let i = 0; i < count; i++) {

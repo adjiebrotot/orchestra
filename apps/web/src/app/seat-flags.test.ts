@@ -10,12 +10,6 @@ import {
 } from './seat-flags.ts';
 import type { SeatFlags } from './seat-flags.ts';
 
-/**
- * Clicks the buttons of the seat list in order, from no flags.
- *
- * @param clicks The seat and the button of each click.
- * @returns The flags after the clicks.
- */
 function click(...clicks: readonly (readonly [number, 'muted' | 'soloed'])[]): SeatFlags[] {
   let flags: SeatFlags[] = [];
   for (const [seat, flag] of clicks) {

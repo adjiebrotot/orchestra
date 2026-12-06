@@ -17,24 +17,11 @@ import {
   sourceLine,
 } from './seat-text.ts';
 
-/**
- * Gives the seat names of a score, with the player counts of its layout and its soloist.
- *
- * @param score The score.
- * @returns One name for each seat.
- */
 function namesOf(score: Score): string[] {
   const casts = layoutScene(score, new ModelCache()).players.map((player) => player.cast);
   return seatNames(score.seats, playerCounts(casts, score.seats.length), score.soloist);
 }
 
-/**
- * Builds the score of a demo after `demos/patches.json`.
- *
- * @param file The file name of the demo, for example "mozart-k315.mid".
- * @param sectionSize The section size.
- * @returns The score.
- */
 async function demoScore(file: string, sectionSize: SectionSize = 'auto'): Promise<Score> {
   return scoreOf((await patchedDemo(file)).bytes, sectionSize);
 }

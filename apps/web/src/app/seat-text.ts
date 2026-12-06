@@ -28,10 +28,6 @@ const SECTION_NAMES = {
   'sound-only': 'Other sounds',
 } as const satisfies Readonly<Record<SectionId, string>>;
 
-/**
- * The name of each section for a seat with one player (design 2.8). One singer of the choir is a
- * voice. The names of the other sections stay the same.
- */
 const SECTION_SINGULARS = {
   ...SECTION_NAMES,
   violin: 'Violin',
@@ -48,11 +44,7 @@ const SECTION_SINGULARS = {
   choir: 'Voice',
 } as const satisfies Readonly<Record<SectionId, string>>;
 
-/**
- * The name of a seat of the section "piano" after its first program (design 2.8): the section holds
- * the pianos, the celesta, and the organs (3.5). Each entry gives the highest program of a group of
- * GM programs. The piano model stays.
- */
+/** Highest GM program of each keyboard group (design 2.8, 3.5). */
 const KEYBOARD_NAMES: readonly (readonly [number, string])[] = [
   [5, 'Piano'],
   [6, 'Harpsichord'],
@@ -64,12 +56,6 @@ const KEYBOARD_NAMES: readonly (readonly [number, string])[] = [
   [23, 'Accordion'],
 ];
 
-/**
- * Gives the name of a seat of the section "piano" after its first program.
- *
- * @param program The first program of the seat, or undefined for none.
- * @returns For example "Celesta" for program 8, or "Piano".
- */
 export function keyboardName(program: number | undefined): string {
   if (program === undefined) {
     return SECTION_NAMES.piano;
@@ -77,12 +63,6 @@ export function keyboardName(program: number | undefined): string {
   return KEYBOARD_NAMES.find(([last]) => program <= last)?.[1] ?? SECTION_NAMES.piano;
 }
 
-/**
- * Joins the items of a list (design 2.8): "a", "a and b", or "a, b, and c".
- *
- * @param items The items.
- * @returns The text of the list.
- */
 export function listText(items: readonly string[]): string {
   if (items.length <= 2) {
     return items.join(' and ');
@@ -91,17 +71,8 @@ export function listText(items: readonly string[]): string {
 }
 
 /**
- * Gives the name of each seat in the seat list (design 2.8). A seat of the section "piano" takes
- * the name of its first program, for example "Celesta". A seat with one player takes the singular,
- * for example "Flute", and the soloist that does not play a keyboard is "Flute soloist". With the
- * name "Solo flute", the solo button of the row would read "Solo Solo flute". If more than one seat
- * of a section has a name, the name gets the number of the seat in that section, from 1:
- * "Violins 1", "Violin 2". The soloist gets no number.
- *
- * @param seats The seats of a score, `Score.seats`.
- * @param counts The number of players of each seat, from {@link playerCounts}.
- * @param soloist The seat of the soloist, `Score.soloist`, or `null` for none.
- * @returns One name for each seat, in the order of the seats.
+ * Gives the name of each seat (design 2.8). Uses "Flute soloist" rather than "Solo flute" so the
+ * solo button does not read "Solo Solo flute".
  */
 export function seatNames(
   seats: readonly Seat[],
@@ -133,15 +104,6 @@ export function seatNames(
   });
 }
 
-/**
- * Adds the number of a seat in its section to its name when the section has more than one seat.
- *
- * @param name The name of the seat, for example "Violins".
- * @param key The section of the seat, or the keyboard name of a seat of the section "piano".
- * @param sizes The number of named seats of each key.
- * @param numbers The last number of each key. The function writes the new number.
- * @returns For example "Violins 2", or the name alone.
- */
 function numbered(
   name: string,
   key: string,
@@ -156,13 +118,6 @@ function numbered(
   return `${name} ${number}`;
 }
 
-/**
- * Gives a counted part of a source line, for example "program 40" or "programs 40 and 45".
- *
- * @param noun The noun for one item.
- * @param values The numbers.
- * @returns The part, or '' with no numbers.
- */
 function countedPart(noun: string, values: readonly number[]): string {
   if (values.length === 0) {
     return '';
@@ -170,13 +125,7 @@ function countedPart(noun: string, values: readonly number[]): string {
   return `${noun}${values.length > 1 ? 's' : ''} ${listText(values.map(String))}`;
 }
 
-/**
- * Gives the part of a source line that names the ports and the channels (design 2.8). The UI
- * shows the channels as 1 to 16 and the ports from 0.
- *
- * @param sources The (port, channel) pairs of a seat, with channels from 0.
- * @returns For example "Port 0, channels 4 and 5", or "Port 0 channel 4, port 1 channel 2".
- */
+/** Shows channels as 1 to 16 and ports from 0 (design 2.8). */
 function channelPart(sources: Seat['sources']): string {
   const ports = new Set(sources.map((source) => source.port));
   const [first] = sources;
@@ -191,24 +140,10 @@ function channelPart(sources: Seat['sources']): string {
   return capitalize(items.join(', '));
 }
 
-/**
- * Makes the first letter of a text upper case.
- *
- * @param text The text.
- * @returns The text with an upper case first letter.
- */
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
 
-/**
- * Gives the source line of a seat in the seat list (design 2.8): the ports, the channels, the
- * programs in the order of first use, and the drum kits. The sound-only seat names only its
- * programs and kits.
- *
- * @param seat The seat.
- * @returns For example "Port 0, channel 12, programs 40 and 45", or "Programs 80 and 81".
- */
 export function sourceLine(seat: Seat): string {
   const parts = [countedPart('program', seat.programs), countedPart('kit', seat.kits)];
   if (seat.section !== 'sound-only') {
@@ -217,7 +152,6 @@ export function sourceLine(seat: Seat): string {
   return capitalize(parts.filter((part) => part !== '').join(', '));
 }
 
-/** The name of each species in the seat list: one animal, and more than one (design 2.8). */
 const SPECIES_NAMES = {
   rabbit: ['rabbit', 'rabbits'],
   'fox-red': ['red fox', 'red foxes'],
@@ -241,16 +175,8 @@ const SPECIES_NAMES = {
   mannequin: ['mannequin', 'mannequins'],
 } as const satisfies Readonly<Record<SpeciesId, readonly [string, string]>>;
 
-/** The animal line of the sound-only seat, which has no animal (design 2.8). */
 export const NO_ANIMAL_TEXT = 'No animal';
 
-/**
- * Gives the animal line of a seat (design 2.8): the number of players and their species.
- *
- * @param species The species of the seat, or `null` for the sound-only seat.
- * @param count The number of players of the seat.
- * @returns For example "5 rabbits", "1 deer", or "No animal".
- */
 export function animalText(species: SpeciesId | null, count: number): string {
   if (!species || count === 0) {
     return NO_ANIMAL_TEXT;
@@ -259,13 +185,6 @@ export function animalText(species: SpeciesId | null, count: number): string {
   return `${count} ${count === 1 ? one : more}`;
 }
 
-/**
- * Counts the players of each seat.
- *
- * @param players The players of the scene, each with the index of its seat.
- * @param seatCount The number of seats.
- * @returns The number of players of each seat, in the order of the seats.
- */
 export function playerCounts(
   players: readonly { readonly seatIndex: number }[],
   seatCount: number,
@@ -277,62 +196,36 @@ export function playerCounts(
   return counts;
 }
 
-/** The texts and the dot color of one row of the seat list (design 2.8). */
 export interface SeatRowText {
-  /** For example "Violins 1". */
   readonly name: string;
-  /** The players of the seat, for example "5 rabbits" (design 2.8). */
   readonly animals: string;
-  /** For example "Port 0, channel 12, programs 40 and 45". */
   readonly source: string;
-  /** The fur color of the species of the seat, or `null` for the sound-only seat. */
   readonly color: string | null;
-  /**
-   * The color of the ring on the dot while the seat plays, from {@link ringColor}, or `null` for
-   * the sound-only seat. `ui.css` then uses the color of its border.
-   */
   readonly ring: string | null;
 }
 
-/** The red, green, and blue bytes of a color, from 0 to 255. */
+/** From 0 to 255. */
 type Rgb = readonly [number, number, number];
 
-/** The color of `--text` in `ui.css`. A dark ring moves toward it. */
+/** Matches `--text` in `ui.css`. */
 const RING_LIGHT: Rgb = [0xef, 0xe8, 0xdc];
 
-/**
- * The lightest backdrop of a ring: the hover row (`--line-faint`) on the drawer panel
- * (`--panel-glass`), with white fur behind the panel.
- */
+/** The lightest backdrop of a ring: `--line-faint` on `--panel-glass` over white fur. */
 const RING_BACKDROP: Rgb = [44, 40, 37];
 
-/** The least contrast of a ring with its backdrop: 3:1 for a part of the UI (WCAG 1.4.11). */
+/** WCAG 1.4.11 non-text contrast. */
 const RING_CONTRAST = 3;
 
-/** The step of the share of {@link RING_LIGHT} in a ring. */
 const RING_STEP = 0.05;
 
-/**
- * Calculates the contrast of two colors (WCAG 2.2).
- *
- * @param a The first color.
- * @param b The second color.
- * @returns The contrast, from 1 to 21.
- */
+/** WCAG 2.2 contrast ratio, from 1 to 21. */
 function contrastOf(a: Rgb, b: Rgb): number {
   const la = relativeLuminance(...a);
   const lb = relativeLuminance(...b);
   return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
 }
 
-/**
- * Gives the color of the ring on the dot of a seat row (design 2.8): the fur color, mixed with
- * the smallest share of `--text` that gives 3:1 on the lightest backdrop of the row. A light fur
- * keeps its own color, and a dark fur, such as the penguin, gets a lighter ring.
- *
- * @param fur The fur color, as `#rrggbb`.
- * @returns The ring color, as `#rrggbb`.
- */
+/** Mixes `fur` (`#rrggbb`) with `--text` until it reaches 3:1 on `RING_BACKDROP` (design 2.8). */
 function ringColor(fur: string): string {
   const value = Number.parseInt(fur.slice(1), 16);
   const base: Rgb = [(value >> 16) & 0xff, (value >> 8) & 0xff, value & 0xff];
@@ -349,16 +242,7 @@ function ringColor(fur: string): string {
   return `#${ring.map((byte) => byte.toString(16).padStart(2, '0')).join('')}`;
 }
 
-/**
- * Gives the rows of the seat list of a score (design 2.8): the name, the animal line, the source
- * line, and the color of the dot. The sound-only seat has no animal, so its dot has no color.
- *
- * @param seats The seats of a score, `Score.seats`.
- * @param counts The number of players of each seat, from {@link playerCounts}.
- * @param soloist The seat of the soloist, `Score.soloist`, or `null` for none. A chamber group
- *   (design 4.2) names no soloist, because the soloist rule does not apply to it.
- * @returns One row for each seat, in the order of the seats.
- */
+/** Gives the rows of the seat list (design 2.8). A chamber group names no soloist (design 4.2). */
 export function seatRows(
   seats: readonly Seat[],
   counts: readonly number[],
