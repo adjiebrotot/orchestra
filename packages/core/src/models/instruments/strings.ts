@@ -56,7 +56,7 @@ const CELLO_END_PIN = 0.2;
 /**
  * In meters below the tail end at each size (design 4.6, `docs/reference/string-technique.md`
  * 2.8). The hippo has low shoulders under a large head: with 0.2 m, its left upper arm and forearm
- * went up to 7 cm into the upper bout.
+ * go into the upper bout.
  */
 const BASS_END_PIN = 0.05;
 
