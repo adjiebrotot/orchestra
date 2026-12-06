@@ -75,7 +75,7 @@ export class FirstScreen {
   }
 
   /**
-   * Moves keyboard focus to `focusAfterHide()` when hiding; pointer focus goes to the page so
+   * Moves keyboard focus to `focusAfterHide()` when hiding. Pointer focus goes to the page so
    * that the bar can hide during play (design 2.8).
    */
   update(view: FirstScreenView): void {

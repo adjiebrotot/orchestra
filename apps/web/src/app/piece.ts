@@ -97,7 +97,7 @@ export function stageFileTitle(file: StageFile): TitleLines {
   return isDemoId(file) ? DEMOS[file] : { title: `${PERF_60}.mid`, composer: '' };
 }
 
-/** Fetches a demo or `perf-60.mid`; the build gzips each demo file (design 8.3). */
+/** Fetches a demo or `perf-60.mid`. The build gzips each demo file (design 8.3). */
 export async function fetchStageFile(file: StageFile): Promise<Uint8Array> {
   const base = import.meta.env.BASE_URL;
   return fetchPlainBytes(file === PERF_60 ? `${base}perf/perf-60.mid` : demoUrl(file, base));

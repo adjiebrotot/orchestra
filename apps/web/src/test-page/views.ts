@@ -14,7 +14,7 @@ interface ViewAngles {
   readonly azimuth: number;
   /** In degrees above the stage top, inside the orbit limits of 10° to 80°. */
   readonly elevation: number;
-  /** True to show the whole animal; false for a close view at the near limit of Free mode. */
+  /** True to show the whole animal. False is for a close view at the near limit of Free mode. */
   readonly whole: boolean;
 }
 

@@ -60,7 +60,7 @@ export async function startPlayer(
 
 declare global {
   interface Navigator {
-    /** Safari 16.4 and later; not in the DOM types of TypeScript. */
+    /** Safari 16.4 and later. It is not in the DOM types of TypeScript. */
     readonly audioSession?: AudioSessionLike;
   }
 }

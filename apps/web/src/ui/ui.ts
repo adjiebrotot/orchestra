@@ -476,7 +476,7 @@ export class Ui {
   }
 
   /**
-   * Moves focus to the drawer button only when the drawer held keyboard focus; pointer focus
+   * Moves focus to the drawer button only when the drawer held keyboard focus. Pointer focus
    * blurs so that the bar hides during play, no tooltip stays, and Space pauses (design 2.3, 2.8).
    */
   closeDrawerForFilm(): void {

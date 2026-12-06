@@ -51,7 +51,7 @@ export class ModalDialog {
     return this.element.open;
   }
 
-  /** True while a dialog is open; page keys do not act then (design 2.8, 10.2). */
+  /** True while a dialog is open. Page keys do not act then (design 2.8, 10.2). */
   static get anyOpen(): boolean {
     return openDialogs.size > 0;
   }

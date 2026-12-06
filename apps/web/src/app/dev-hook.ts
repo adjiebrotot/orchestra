@@ -2,7 +2,7 @@ import type { BoneName } from '@pawchestra/core/models/rig.ts';
 import type { CameraMode } from './camera-mode.ts';
 import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 
-/** Read by `tools/measure/src/smoke.ts`; set only on the dev server (design 9.3). */
+/** Read by `tools/measure/src/smoke.ts`. The dev server alone sets it (design 9.3). */
 export interface DevHook {
   /** In seconds. */
   readonly songTime: number;
