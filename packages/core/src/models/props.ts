@@ -44,7 +44,7 @@ export type Support = 'chair' | 'stool' | 'bench' | 'stand' | 'riser';
 export const CHAIR = {
   seatWidth: 0.42,
   seatDepth: 0.4,
-  /** Above the seat; the top rail starts above the red fox tail (0.34 m above the seat). */
+  /** Above the seat. The top rail starts above the red fox tail (0.34 m above the seat). */
   back: 0.45,
   rail: 0.1,
 } as const;
@@ -97,7 +97,7 @@ interface StairStep {
   readonly top: number;
 }
 
-/** The right-end stair; the left stair mirrors the angles across 0° (design 4.5). */
+/** The right-end stair. The left stair mirrors the angles across 0° (design 4.5). */
 interface RiserStair {
   /** The distance of the front face from the podium center, in meters. */
   readonly inner: number;

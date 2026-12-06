@@ -546,7 +546,7 @@ export function retargetClip(file: SourceFile, clip: SourceClip, target: ClipTar
     meetPaws(target.skeleton, out, clearChain, meet);
     clearArms(target.body, target.skeleton, out, clearChain, front);
 
-    // The hips move across the floor in leg lengths; a move in `H` slid the short feet of the
+    // The hips move across the floor in leg lengths. A move in `H` slid the short feet of the
     // animals. The floor rule sets the height.
     const move = (pose.positions[hips] ?? new Vector3())
       .clone()

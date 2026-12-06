@@ -1030,7 +1030,7 @@ function crossAt(strokes: readonly Stroke[], index: number, time: number, out: B
 
 /**
  * Calculates the bow and the hands of a bowed string player at `time`, in song seconds (design
- * 5.3). Each note event happens at the note start; the shift and the finger land earlier
+ * 5.3). Each note event happens at the note start. The shift and the finger land earlier
  * (`LEFT_HAND.landSec`), and the string crossing ends `BOW_MOTION.crossLeadSec` before the note.
  */
 export function bowStateAt(

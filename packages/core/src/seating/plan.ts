@@ -121,7 +121,7 @@ function orchestraRows(players: readonly Player[]): RowDraft[] {
 
 /**
  * Places rows on arcs around the podium center, from the front. Each side of a desk row sits in
- * the middle of its half of the arc; other rows pack around their center player at 0° or as a
+ * the middle of its half of the arc. Other rows pack around their center player at 0° or as a
  * centered group.
  */
 function placeRows(drafts: readonly RowDraft[], halfSpan: number): PlacedRows {

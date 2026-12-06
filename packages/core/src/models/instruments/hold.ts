@@ -33,7 +33,7 @@ export interface HoldBody {
 
 export interface PlacedPiece {
   readonly piece: InstrumentPiece;
-  /** Piece axes to model axes; `at.position` is the bind position of the bone. */
+  /** Piece axes to model axes. `at.position` is the bind position of the bone. */
   readonly at: Transform;
 }
 
@@ -44,7 +44,7 @@ export interface PianoKeys {
   /** Prefix offsets in the mesh in MIDI order: key `i` spans `[corners[i], corners[i + 1])`. */
   readonly corners: Uint32Array;
   readonly pivot: Vec3;
-  /** Unit direction; a positive turn moves the front of a key down. */
+  /** Unit direction. A positive turn moves the front of a key down. */
   readonly axis: Vec3;
   /** In radians. */
   readonly angle: number;

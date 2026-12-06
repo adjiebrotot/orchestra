@@ -102,7 +102,7 @@ export function stageMix(
     });
 }
 
-/** Indexed by synth channel; missing channels get 0 dB (design 6.1). */
+/** Indexed by synth channel. Missing channels get 0 dB (design 6.1). */
 export function channelGainsDb(mix: readonly ChannelMix[]): number[] {
   const gains: number[] = [];
   for (const entry of mix) {

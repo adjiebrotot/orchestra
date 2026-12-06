@@ -30,7 +30,7 @@ export interface Part {
 }
 
 export interface Orchestra {
-  /** In the order of the score; the first part of a section leads it. */
+  /** In the order of the score. The first part of a section leads it. */
   readonly parts: readonly Part[];
 }
 
@@ -45,7 +45,7 @@ export interface Seat {
   readonly area: SeatArea;
   /** The index into `SeatingPlan.rows` for the area `row`, else `null`. */
   readonly row: number | null;
-  /** 0 is the stage floor; the choir stands on level 1 and up. */
+  /** 0 is the stage floor. The choir stands on level 1 and up. */
   readonly riser: number;
   /** Relative to the podium center, in meters. -z points to the back, and -x to the left. */
   readonly position: Vec3;

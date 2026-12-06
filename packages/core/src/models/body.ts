@@ -309,7 +309,7 @@ interface PlayerTexture {
    */
   readonly uvs: Float32Array;
   /**
-   * False before the point module loads; placeholder point indices keep shared vertices
+   * False before the point module loads. Placeholder point indices keep shared vertices
    * (`shareCorners()`) stable when the real points arrive ({@link playerUvs}).
    */
   readonly loaded: boolean;

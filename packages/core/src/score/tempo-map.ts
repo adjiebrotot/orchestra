@@ -45,7 +45,7 @@ export class TempoMap {
     return seconds + ((tick - start) * tempo) / (this.#ticksPerQuarter * 1_000_000);
   }
 
-  /** In microseconds for each quarter note; `tick` is at least 0. */
+  /** In microseconds for each quarter note. `tick` is at least 0. */
   tempoAt(tick: number): number {
     return this.#tempos[this.#segment(tick)] ?? DEFAULT_MICROSECONDS_PER_QUARTER;
   }

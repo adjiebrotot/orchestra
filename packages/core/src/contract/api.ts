@@ -219,7 +219,7 @@ export const DISCOVER = {
 export interface ScoreAnswer {
   revision: number;
   kind: RevisionKind;
-  /** The score text, or `null` for the kind `midi`; the page then makes the text (design 11.3). */
+  /** The score text, or `null` for the kind `midi`. The page then makes the text (design 11.3). */
   text: string | null;
 }
 

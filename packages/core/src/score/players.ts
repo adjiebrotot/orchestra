@@ -15,7 +15,7 @@ export interface PlayerAssignment {
   readonly soloist: number | null;
   readonly vocalSoloists: number | null;
   readonly seats: readonly Seat[];
-  /** Sorted by `startSec`; sound-only notes give none. */
+  /** Sorted by `startSec`. Sound-only notes give none. */
   readonly notes: readonly PlayerNote[];
 }
 
@@ -46,7 +46,7 @@ const BASE_SIZES: ReadonlyMap<SectionId, number> = new Map<SectionId, number>([
 ]);
 
 /**
- * Sections that make a file orchestral; timpani counts only via {@link hasTimpani} (design 3.8).
+ * Sections that make a file orchestral. Timpani counts only via {@link hasTimpani} (design 3.8).
  */
 const ORCHESTRAL_SECTIONS: ReadonlySet<SectionId> = new Set<SectionId>([
   'flute',

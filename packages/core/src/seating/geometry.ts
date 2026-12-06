@@ -27,8 +27,8 @@ export const SOLOIST = {
 } as const;
 
 /**
- * The standard room of one player along a row, in meters (at least `ROW_GEOMETRY.seatArc`; a real
- * string desk is 1.5 m to 1.8 m wide, `docs/reference/orchestra-seating.md`). A keyboard stands
+ * The standard room of one player along a row, in meters (at least `ROW_GEOMETRY.seatArc`). A real
+ * string desk is 1.5 m to 1.8 m wide (`docs/reference/orchestra-seating.md`). A keyboard stands
  * with its long side along the row.
  */
 export const SEAT_ROOM: Readonly<Record<Instrument, number>> = {

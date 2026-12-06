@@ -141,7 +141,7 @@ function bodyPart(bone: number, corners: readonly Vec3[], h: number): BodyPart |
   };
 }
 
-/** Builds the arm-clearance slices of a body in its bind pose (design 4.4); `h` is in meters. */
+/** Builds the arm-clearance slices of a body in its bind pose (design 4.4). `h` is in meters. */
 export function sliceBody(mesh: MeshData, h: number): SliceBody {
   const parts: BodyPart[] = [];
   for (const name of SLICE_BONES) {

@@ -85,7 +85,7 @@ export const TURN_STEPS = {
   headEaseSec: 0.3,
 } as const;
 
-/** Angles are in radians; turns around +y are positive to the left. */
+/** Angles are in radians. Turns around +y are positive to the left. */
 export interface EndMotion {
   /** The share of the playing pose that the arms keep, from 1 (up) to 0 (down at the sides). */
   arms: number;

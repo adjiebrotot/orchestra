@@ -276,7 +276,7 @@ export function alternateHands(
 /**
  * Gives the strikes of a player whose hands do not cross to its two hands (design 5.3,
  * `docs/reference/percussion-technique.md` 4). A hand that takes a fast target on the other side
- * strikes its own last target in place of it, and the sound plays the pitch of each note; with
+ * strikes its own last target in place of it, and the sound plays the pitch of each note. With
  * one hand alone, a run of 9 notes each second showed 4 strikes each second of one paw, and the
  * other paw did not move. `groups` is sorted by start, and `own` is the target of each hand before
  * its first strike (`undefined` for a hand that takes no target of the other side before its first

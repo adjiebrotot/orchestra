@@ -1500,7 +1500,7 @@ function highFraming(planner: Planner): Framing | null {
 /**
  * Makes the framing of a conductor shot (design 5.6). The shots take turns between over the
  * shoulder of the bear (view 02 of `scene.png`) and close behind it (view 05), both on the
- * audience side; when one has no clear camera, the other fills in.
+ * audience side. When one has no clear camera, the other fills in.
  */
 function conductorFraming(planner: Planner, window: WindowMusic): Framing | null {
   const { subjects } = planner;

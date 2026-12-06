@@ -22,7 +22,7 @@ export const LENS = {
   maxBlur: 0.015,
   /**
    * In front of the focus, as a part of the image height: about 3.5 px at 900 px. The full limit
-   * blurred the bear in front of the over-the-shoulder shot to 31 px; in view 02 of `scene.png`,
+   * blurred the bear in front of the over-the-shoulder shot to 31 px. In view 02 of `scene.png`,
    * the bear is only a little soft.
    */
   maxNearBlur: 0.0035,
@@ -68,7 +68,7 @@ export interface Focus {
 
 /**
  * A focus band (design 4.5): no blur between `near` and `far`, with a smoothstep ramp in front
- * and behind. The depths and the ramps (more than 0) are in meters; the blurs are parts of the
+ * and behind. The depths and the ramps (more than 0) are in meters. The blurs are parts of the
  * image height.
  */
 interface FocusBand {

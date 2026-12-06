@@ -74,7 +74,7 @@ export const HARP_PLACE = {
   tilt: 0,
   /**
    * Around the vertical, so the column goes to the front left. At 43°, the chest goes 1.5 cm into
-   * the neck in 29% of the samples; at 49°, 1.6 cm into the soundbox in 85%.
+   * the neck in 29% of the samples. At 49°, it goes 1.6 cm into the soundbox in 85%.
    */
   turn: 46 * MathUtils.DEG2RAD,
 };
@@ -85,7 +85,7 @@ const SOUNDBOX = {
   board: 0.019,
   /**
    * The half width at the bottom and at the top. With 0.05 and depth 0.059 at the top, the chest
-   * of the Tripo fawn went 1.4 cm into the soundbox in 91% of the play; with this top, it stays
+   * of the Tripo fawn went 1.4 cm into the soundbox in 91% of the play. With this top, it stays
    * out.
    */
   width: [0.14, 0.03],
@@ -111,7 +111,7 @@ const NECK = {
   /**
    * At the column and at the top of the soundbox. With height 0.065 and half thickness 0.024 at
    * the soundbox, the right upper arm of the Tripo fawn went 1.8 cm into the neck in 93% of the
-   * play; with this end, more than 1.0 cm in 0.2%.
+   * play. With this end, it goes more than 1.0 cm in 0.2%.
    */
   height: [0.1, 0.04],
   /** The half thickness on x, at the column and at the soundbox. */
@@ -186,7 +186,7 @@ export const HARP_PEDALS = {
   notch: { flat: 0.006, natural: -0.012, sharp: -0.03 },
   /**
    * The share of the length of a pedal where the hoof presses it. At 0.75 on the 0.975 harp, the
-   * right hoof went 3.0 cm into the base in pedal moves; at 1, 2.6 cm.
+   * right hoof went 3.0 cm into the base in pedal moves. At 1, it went 2.6 cm.
    */
   foot: 1,
   /** The width and the thickness of a pedal. */
@@ -207,12 +207,12 @@ const STRINGS = {
   wires: 12,
   /** The first nylon string. The strings between the wires and it are gut. */
   nylon: 35,
-  /** Two rings make one straight segment; the scene draws the swing separately (design 4.6). */
+  /** Two rings make one straight segment. The scene draws the swing separately (design 4.6). */
   rings: 2,
   /**
    * The largest swing of the bass string and of the treble string at the scale 1; strings between
    * take the geometric mean. The largest measured bass release is about 7 mm
-   * (`docs/reference/harp-technique.md` 5); no source gives the treble.
+   * (`docs/reference/harp-technique.md` 5). No source gives the treble.
    */
   swing: [0.007, 0.0015],
   /** The angle out of the plane of the strings. A measure gives 7° to 43°. */

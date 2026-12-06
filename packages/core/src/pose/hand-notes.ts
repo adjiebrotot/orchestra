@@ -45,7 +45,7 @@ export const HAND_MOTION = {
   /**
    * The mean speed of the palm of a piano hand moving out of the way of the other hand and back,
    * in meters per second. At 1.2 meters per second, the eased move is at most 1.8 meters per
-   * second; a hand that cannot clear in time lifts over the other hand ({@link HAND_MOTION.over}).
+   * second. A hand that cannot clear in time lifts over the other hand ({@link HAND_MOTION.over}).
    */
   yieldSpeed: 1.2,
   /**
@@ -58,7 +58,7 @@ export const HAND_MOTION = {
   /**
    * The distance that a piano hand draws back toward the player at full `over` height when it
    * makes way for one note and returns, in meters. With no draw back, the paws touched when
-   * passing at the same height in `bach-bwv1050`; a draw back toward the fallboard put them 0.1
+   * passing at the same height in `bach-bwv1050`. A draw back toward the fallboard put them 0.1
    * to 0.2 cm into each other, and drawing back every yield added 3 frames over 1,000° per second.
    */
   overBack: 0.03,

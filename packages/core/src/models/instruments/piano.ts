@@ -12,14 +12,14 @@ import type { InstrumentModel, KeyTurn } from './types.ts';
 /**
  * The lift of the case, keys, lid, desk, and lyre bar over the floor, in meters before
  * {@link PIANO_SCALE} (design 4.6). With no lift at scale 1.24, the forearms of the polar bear
- * sloped 35° to 38° down to the keys; with this lift, they slope 4° to 10°, and the lid hides less
+ * sloped 35° to 38° down to the keys. With this lift, they slope 4° to 10°, and the lid hides less
  * of the players behind it than a larger scale.
  */
 const PIANO_LIFT = 0.17;
 
 /**
  * In meters before {@link PIANO_SCALE} (design 4.6). The origin is on the floor below the middle
- * of the front edge of the keys; the player sits at +z, the case runs to -z, and the lowest key
+ * of the front edge of the keys. The player sits at +z, the case runs to -z, and the lowest key
  * is at -x.
  */
 export const PIANO = {
@@ -40,7 +40,7 @@ export const PIANO = {
   caseTop: 0.95 + PIANO_LIFT,
   /**
    * The angle of the short prop stick. At 25°, both hippos behind the piano show over the lid in
-   * `bach-bwv1050` at 20 s; at 35°, the lid hides the face of the right hippo up to its ears.
+   * `bach-bwv1050` at 20 s. At 35°, the lid hides the face of the right hippo up to its ears.
    */
   lidAngle: 25 * MathUtils.DEG2RAD,
 } as const;
@@ -55,13 +55,13 @@ export const PIANO_SCALE = 1.16;
 /**
  * The distance of the front of the keys in front of the floor point of the pianist, in head
  * heights `H`, before a further 0.05 m (design 4.6). At 0.9 H, the left shoulder folds up to 3
- * more faces; at 1.05 H or 1.1 H, only 89% or 72% of `bach-bwv1050` targets lie within 5 mm (99%
+ * more faces. At 1.05 H or 1.1 H, only 89% or 72% of `bach-bwv1050` targets lie within 5 mm (99%
  * at 1.0 H).
  */
 export const PIANO_FRONT_H = 1.0;
 
 /**
- * Design 4.5. `pad`, `apron`, and `foot` are shares of the seat height; the other sizes are in
+ * Design 4.5. `pad`, `apron`, and `foot` are shares of the seat height. The other sizes are in
  * meters.
  */
 export const PIANO_BENCH = {
@@ -922,7 +922,7 @@ export function buildPiano(): InstrumentModel {
   const damper = new PieceBuilder(PIANO_SCALE);
   addPedal(damper, 'damper');
 
-  // At 0.55 H + 0.05 m, the keys go 15 cm into the belly of the polar bear; at 1.37 H, the elbows
+  // At 0.55 H + 0.05 m, the keys go 15 cm into the belly of the polar bear. At 1.37 H, the elbows
   // stretch to 117°. At `PIANO_FRONT_H`, the elbows bend 97° to 103° and the forearms stay under
   // the 9 cm belly limit.
   const instrument = piece.build(

@@ -182,7 +182,7 @@ export const HANDS_HOLDS = {
     span: HAND_MOTION.span,
     most: Infinity,
     // The wide paws of the polar bear go up to 4.7 cm into each other when the palms are nearer
-    // than 24 semitones. At 24 they go at most 0.2 cm in, and at 22 up to 1.1 cm; at 25 and more,
+    // than 24 semitones. At 24 they go at most 0.2 cm in, and at 22 up to 1.1 cm. At 25 and more,
     // the right paw turns more than 15° further from its accepted grip.
     apart: 24,
     // With the elbows 0.3 down, the right arm goes 6.2 cm (forearm) and 7.5 cm (upper arm) into
@@ -374,7 +374,7 @@ export function handsRig(model: PlayerModel, instrument: HandsInstrument, scale 
 
 /**
  * Gives the place of a palm for the keys of a note, in the model axes. `fingered` and `depth` are
- * in the axes of the instrument; `null` uses the middle of the keys. `HandNote.shift` does not
+ * in the axes of the instrument. `null` uses the middle of the keys. `HandNote.shift` does not
  * move the palm off its claws, because the fingering puts the palm away from the other hand
  * (`PIANO_FINGERING_COSTS.room`).
  */

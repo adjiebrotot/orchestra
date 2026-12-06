@@ -43,7 +43,7 @@ export interface SceneLayout {
   /** In meters (design 4.5). */
   readonly stageSide: number;
   /**
-   * The center of the seat arcs; the podium stands here only when {@link conductor} is present
+   * The center of the seat arcs. The podium stands here only when {@link conductor} is present
    * (design 4.5).
    */
   readonly podium: Vec3;
@@ -64,7 +64,8 @@ export const SEATED_ARC = ROW_GEOMETRY.seatArc;
 export const FIRST_ROW_RADIUS = ROW_GEOMETRY.firstRowRadius;
 
 /**
- * In meters; keeps 0.1 m from the chair back of the row in front at a 1.2 m row step (design 4.5).
+ * In meters. It keeps 0.1 m from the chair back of the row in front at a 1.2 m row step (design
+ * 4.5).
  */
 export const STAND_DISTANCE = 0.65;
 

@@ -15,7 +15,7 @@ import type { InstrumentModel } from './types.ts';
 export const CHOIR_FOLDER = {
   /**
    * One cover width, in meters. Grips at 0.19 m from the spine pushed the flippers 2.7 cm into the
-   * chest; at 0.23 m that dropped to 1.5 cm.
+   * chest. At 0.23 m that dropped to 1.5 cm.
    */
   width: 0.2,
   /** In meters. */
@@ -27,7 +27,7 @@ export const CHOIR_FOLDER = {
    */
   drop: 1.25,
   /**
-   * Forward of the head center, in head heights. At 1.1 H, the palms missed the grips by 74 mm; at
+   * Forward of the head center, in head heights. At 1.1 H, the palms missed the grips by 74 mm. At
    * 0.74 H, the miss is at most 1 mm.
    */
   forward: 0.74,
@@ -35,7 +35,7 @@ export const CHOIR_FOLDER = {
   tilt: 35 * MathUtils.DEG2RAD,
   /**
    * Grip inset from the outer edge of each cover, in meters (negative is outside the edge). At
-   * +3 cm on a 0.26 m cover, the flippers pierced the cover; at -3 cm with 1 cm forward, the tips
+   * +3 cm on a 0.26 m cover, the flippers pierced the cover. At -3 cm with 1 cm forward, the tips
    * stood off it.
    */
   gripIn: -0.02,

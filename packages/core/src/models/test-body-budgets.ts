@@ -11,7 +11,7 @@ interface BodyBudget {
 const BODY_BUDGET: BodyBudget = { triangles: 7_800, meshGzip: 49_000 };
 
 /**
- * The rhino and bear sources have about 5,700 faces against 3,500 for others; the hippo raise
+ * The rhino and bear sources have about 5,700 faces against 3,500 for others. The hippo raise
  * shapes add 1,175 bytes.
  */
 const BODY_BUDGET_EXCEPTIONS: ReadonlyMap<string, BodyBudget> = new Map([

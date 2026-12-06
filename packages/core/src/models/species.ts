@@ -14,7 +14,7 @@ export interface SpeciesParams {
   readonly headHeight: number;
   /** The height of the seat above the floor, in H (design 4.5). */
   readonly seatHeight: number;
-  /** Instrument scale factors relative to the default model (design 4.6); each defaults to 1. */
+  /** Instrument scale factors relative to the default model (design 4.6). Each defaults to 1. */
   readonly violinScale?: number;
   readonly violaScale?: number;
   readonly celloScale?: number;
@@ -131,7 +131,7 @@ function speciesTable(): Readonly<Record<SpeciesId, SpeciesParams>> {
 const SPECIES_ENTRIES = {
   /**
    * With a violin of 0.9, the left paw stopped the strings only from 0.64 of the fingerboard.
-   * With the bow through the middle of the paw, the paw read as a mitten on a skewer; moving the
+   * With the bow through the middle of the paw, the paw read as a mitten on a skewer. Moving the
    * grip 1.6 cm toward the tip pushed the frog into the heel, and 3 cm toward the frog exposed
    * 4 cm of stick under the little finger (`pnpm wind-grip violinist`).
    */
@@ -220,7 +220,7 @@ const SPECIES_ENTRIES = {
   },
   /**
    * Matches the 1/10 body share scaled to the beagle `H` (`node tools/rig/src/cello-size.ts dog`).
-   * With `BOW_GRIP`, the tips stayed 5.2 cm from the stick; a grip through the middle of the paw
+   * With `BOW_GRIP`, the tips stayed 5.2 cm from the stick. A grip through the middle of the paw
    * needed a 105° curl that folded the knuckles (`DOG_HOLD.curlR` of `pose/bowed-rig.ts`).
    */
   dog: {
@@ -261,7 +261,7 @@ const SPECIES_ENTRIES = {
     body: 'polar-bear',
   },
   /**
-   * Test body only (design 4.4, `tools/rig/blender/mannequin.py`); no section casts it and the app
+   * Test body only (design 4.4, `tools/rig/blender/mannequin.py`). No section casts it and the app
    * does not load it.
    */
   mannequin: {

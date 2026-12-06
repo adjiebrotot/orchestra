@@ -470,7 +470,7 @@ describe('layoutScene', () => {
   });
 
   it('hides no first desk of the violins behind the soloist or a keyboard (audit 2, N1)', () => {
-    // Checks non-piano soloists and orchestral keyboards; a concerto piano case sits in front of
+    // Checks non-piano soloists and orchestral keyboards. A concerto piano case sits in front of
     // the violins.
     const found: string[] = [];
     for (const { name, score, layout } of LAYOUTS) {

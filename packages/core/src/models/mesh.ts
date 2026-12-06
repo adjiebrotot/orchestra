@@ -53,7 +53,7 @@ export interface MeshData {
   readonly colors: Float32Array;
   /** The main bone of each corner, or 0 for a static mesh (design 4.4). */
   readonly bones: Uint8Array;
-  /** The second bone of each corner; equals `bones` for a rigid corner. */
+  /** The second bone of each corner. It equals `bones` for a rigid corner. */
   readonly blendBones: Uint8Array;
   /** Weight of the second bone, from 0 to 0.5. */
   readonly blendWeights: Float32Array;

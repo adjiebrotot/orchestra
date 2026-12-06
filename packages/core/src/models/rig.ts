@@ -91,7 +91,7 @@ const BONE_PARENTS = {
   slide: 'instrument',
 } as const satisfies Readonly<Record<Exclude<BoneName, 'instrument'>, BoneName | null>>;
 
-/** Bind-pose skeleton in {@link BONE_NAMES} order; all bones have identity bind rotation. */
+/** Bind-pose skeleton in {@link BONE_NAMES} order. All bones have identity bind rotation. */
 export interface Skeleton {
   readonly positions: readonly Vec3[];
   /** Parent index, or -1 for the root. */

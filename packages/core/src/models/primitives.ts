@@ -93,7 +93,7 @@ export function cylinder(
   );
 }
 
-/** Centered sphere on the y axis; `rings` must be at least 2. */
+/** Centered sphere on the y axis. `rings` must be at least 2. */
 export function ball(radius: number, segments: number, rings: number): number[] {
   const profile: ProfilePoint[] = [];
   for (let k = 0; k <= rings; k++) {

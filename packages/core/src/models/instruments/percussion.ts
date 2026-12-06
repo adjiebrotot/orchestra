@@ -28,11 +28,11 @@ type MalletSpot = readonly [palm: number, fingers: number, thumb: number];
 
 /**
  * The grip of the mallets in the paws of the badger mesh, where the claws curled 90° close on it.
- * At 120° curl, 11 to 20 faces at the knuckles turn over; at 90°, at most 5.
+ * At 120° curl, 11 to 20 faces at the knuckles turn over. At 90°, at most 5 do.
  */
 const PAW_SPOT: MalletSpot = [0.08, -0.04, 0.018];
 
-/** In meters (design 4.6); the heads have their real size (32, 29, 26, and 23 inches). */
+/** In meters (design 4.6). The heads have their real size (32, 29, 26, and 23 inches). */
 export const TIMPANI = {
   /** The radius of each kettle at the corners of its first bowl of 8 faces, from the largest. */
   radii: [0.431, 0.391, 0.35, 0.31],
@@ -61,7 +61,7 @@ export const TIMPANI = {
   malletSpotR: [0.06, 0.06, 0],
   /**
    * In meters (`docs/reference/percussion-technique.md` 1). At 0.165 m, the butt came out of the
-   * lower forearm of the elephant; at 0.07 m, its tip showed on the side of the stump.
+   * lower forearm of the elephant. At 0.07 m, its tip showed on the side of the stump.
    */
   // SAFETY: the literal widens to a number, so that a hold tool can set it in memory.
   malletButt: 0.04 as number,
@@ -79,11 +79,11 @@ export const XYLOPHONE = {
   keys: [72, 101],
   /**
    * Below the shoulders of the badger (0.64 m). At 0.40 m, the mallets missed the far bars by 1.2
-   * cm; at 0.72 m, they struck from below.
+   * cm. At 0.72 m, they struck from below.
    */
   barHeight: 0.44,
   pitch: 0.03,
-  /** With 12 cm to 8 cm, 88% of right strikes land within 5 mm; with 11 cm to 7 cm, 93%. */
+  /** With 12 cm to 8 cm, 88% of right strikes land within 5 mm. With 11 cm to 7 cm, 93% do. */
   longest: 0.11,
   shortest: 0.07,
   /**
@@ -118,7 +118,7 @@ export const SNARE_DRUM = {
   stick: 0.3 as number,
   /**
    * In meters (`docs/reference/percussion-technique.md` 6): one third of the whole stick. With
-   * 0.24 m in front of the grip, the badger missed strikes by 3.5 cm; with 0.04 m behind, the grip
+   * 0.24 m in front of the grip, the badger missed strikes by 3.5 cm. With 0.04 m behind, the grip
    * sat 12% up from the butt.
    */
   // SAFETY: the literal widens to a number, so that a hold tool can set it in memory.
@@ -274,7 +274,7 @@ const KETTLE_SEGMENTS = 16;
 /** Scales the 16-face kettle radius so its bounding box matches the earlier 8-face kettle. */
 const KETTLE_FIT = Math.cos(Math.PI / 8) / Math.cos(Math.PI / 16);
 
-/** In meters; `index` 0 is the largest kettle. */
+/** In meters. `index` 0 is the largest kettle. */
 export function kettleHeadRadius(index: number): number {
   return (TIMPANI.radii[index] ?? 0) * KETTLE_FIT;
 }

@@ -1050,7 +1050,7 @@ function topTurn(
  * Writes the module values `wrist` and `turn` for a hand with a mallet (design 5.3), and writes
  * the head into `point`. With `PercussionHold.strikeRoll`, the forearm of the strike comes from
  * the two-bone solution on `PercussionRig.steadyChest`, two times, because the wrist follows the
- * roll; with the posed arm, the right paw of the bass drummer turned 54° in one frame where the
+ * roll. With the posed arm, the right paw of the bass drummer turned 54° in one frame where the
  * two rolls of {@link gripRoll} met. `pole` is in the axes of the chest.
  */
 function malletHand(

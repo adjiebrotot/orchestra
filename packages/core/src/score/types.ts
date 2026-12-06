@@ -3,7 +3,7 @@ import type { MidiError } from '../midi/types.ts';
 /** Design 2.8, 3.3. */
 export type FileError = MidiError | 'no-notes';
 
-/** In seat order; `sound-only` holds notes with no animal (design 3.2, 3.5). */
+/** In seat order. `sound-only` holds notes with no animal (design 3.2, 3.5). */
 export const SECTION_ORDER = [
   'violin',
   'viola',
@@ -54,7 +54,7 @@ export interface PlayerNote {
   /** 1 to 127. */
   readonly velocity: number;
   readonly startSec: number;
-  /** In seconds, at key release; the sustain pedal does not extend it. */
+  /** In seconds, at key release. The sustain pedal does not extend it. */
   readonly endSec: number;
   readonly technique: Technique;
   /** `port * 16 + channel` of the note on, for per-channel controllers (design 3.4, 5.3). */
@@ -96,7 +96,7 @@ export interface Score {
   readonly beats: readonly Beat[];
   /** Sorted by `timeSec`. */
   readonly synthEvents: readonly SynthEvent[];
-  /** Used presets in the order of first use; drum kits use bank 128. */
+  /** Used presets in the order of first use. Drum kits use bank 128. */
   readonly presets: readonly ScorePreset[];
 }
 

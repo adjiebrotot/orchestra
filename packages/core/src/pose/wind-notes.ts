@@ -180,7 +180,7 @@ function slideMoves(slide: Float32Array, starts: Float64Array): Float64Array {
 
 /**
  * Calculates the note data of a wind player for `notes` and `beats` sorted by time (design 5.3).
- * `loudness` is in the order of `notes`; with none, each phrase breathes as a loud phrase. With
+ * `loudness` is in the order of `notes`. With none, each phrase breathes as a loud phrase. With
  * fewer than two beats, each breath in takes {@link WIND_MOTION.inhaleSec}.
  */
 export function buildWindTrack(

@@ -8,7 +8,7 @@ const TOP_BONE = 'Hips';
 
 /** The rest-pose Mixamo skeleton in file axes (y up, +z front, +x left; design 4.4). */
 interface SourceSkeleton {
-  /** Prefix-stripped; every parent comes before its children. */
+  /** Prefix-stripped. Every parent comes before its children. */
   readonly names: readonly string[];
   /** The parent index, or -1 for the top bone. */
   readonly parents: readonly number[];

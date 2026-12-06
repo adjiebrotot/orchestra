@@ -92,7 +92,7 @@ export interface WindHold {
    * The move of the instrument at the middle of the lift and the lowering, in head heights: out
    * to the left, up, and forward (design 5.2, "Wind moves around the chest"). The move grows and
    * shrinks with `4 w (1 - w)` of the weight `w` of the playing pose. On a straight line, the left
-   * arm of the tan fox went 7.9 cm into the chest; a large move turned the arms of the monkey up
+   * arm of the tan fox went 7.9 cm into the chest. A large move turned the arms of the monkey up
    * to 1333° each second.
    */
   readonly moveArc?: Vec3;
@@ -278,7 +278,7 @@ const FOX_HEAD_TURN = 30;
 /**
  * The turn of the right end of the flute of the flutist fox back from square to the face, in
  * degrees. Square to the face, or at 5° or 12° back, the front of the right shoulder folds in
- * each play sample; from 7° to 11° back it folds 0.7% of the play samples.
+ * each play sample. From 7° to 11° back it folds 0.7% of the play samples.
  */
 export const FOX_FLUTE_BACK = 9;
 
@@ -427,7 +427,7 @@ export const WIND_HOLDS = {
   // the paws of most recast bodies miss the valves. With the head up (no `farMouth`), 11 recast
   // bodies missed the valves by 9 mm to 229 mm. With the roll of the shoulder, the right paw of
   // each recast body stood up behind the valves, 53° to 70° from the palm of the monkey. With
-  // `reach` at 34°, the right paw of the dog missed its grip by 1.4 mm; with 45°, the right arm of
+  // `reach` at 34°, the right paw of the dog missed its grip by 1.4 mm. With 45°, the right arm of
   // the deer folded. With `aimSide` at 0.8, the right paw of the dog missed its grip by 24 mm.
   trumpet: {
     ...WOODWIND,
@@ -476,31 +476,31 @@ export const WIND_HOLDS = {
  * - `reachL`: with a square left shoulder, the root of the left upper arm goes 2.4 cm into the
  *   shoulder in each play sample, and with 10°, 1.6 cm.
  * - `gripShiftL`: with 0.12 H across, the paw lay 0.8 cm off the flute and its finger tips 1.5 cm
- *   off; with 0.04 H, the finger tips stood 1.3 cm off.
+ *   off. With 0.04 H, the finger tips stood 1.3 cm off.
  * - `aimSigns`: the right paw lies nearly in the plane of its shoulder and its tube, so the sign
  *   from the geometry flipped from -1 to 1 on the short arms of the Tripo fox and turned the right
  *   palm up under the flute.
- * - `aimSide` and `poleR`: with -0.5 on the right, the paw bent 57°; with -0.6, 70° (the limit);
- *   with -0.4, the palm turned 58° from the axis. With `poleR` at (1.2, -1.4, -0.3), the right
- *   forearm twisted 48° against 39° now.
+ * - `aimSide` and `poleR`: with -0.5 on the right, the paw bent 57°. With -0.6, it bent 70° (the
+ *   limit). With -0.4, the palm turned 58° from the axis. With `poleR` at (1.2, -1.4, -0.3), the
+ *   right forearm twisted 48° against 39° now.
  * - `restAim` and `gripStep`: with the roll of the play at rest, the right paw passes through the
- *   tube and turns 175°; with a rest grip 0.376 H nearer the lip plate, the flute slid 16 cm
- *   through the paw. With `gripStep` at 0.3, the free left paw twisted up to 143° on its forearm;
- *   with 1, it closed on the flute only at the end of the lift.
+ *   tube and turns 175°. With a rest grip 0.376 H nearer the lip plate, the flute slid 16 cm
+ *   through the paw. With `gripStep` at 0.3, the free left paw twisted up to 143° on its forearm.
+ *   With 1, it closed on the flute only at the end of the lift.
  * - `restFreeL`: the top of the left thigh lies about 0.45 m below the shoulder, past the 0.338 m
  *   reach of the left arm, so the paw rests on the haunch near the hip (out of reach, the forearm
  *   turned 2219° each second in the lift). With the palm toward the body and the fingers down, the
- *   paw twisted 77° at rest; in line with no roll, 124°. With no `hangRoll`, the hanging left paw
- *   twisted 138° on its forearm; with 90°, 53°. With no `moveReach`, the arm stayed straight over
- *   most of the lift and the elbow folded 11° in 0.01 s.
+ *   paw twisted 77° at rest. In line with no roll, it twisted 124°. With no `hangRoll`, the
+ *   hanging left paw twisted 138° on its forearm. With 90°, it twisted 53°. With no `moveReach`,
+ *   the arm stayed straight over most of the lift and the elbow folded 11° in 0.01 s.
  * - `restPoleL` and `restPoleR`: with (-0.3, -1, 0.7), the left upper arm went 1.8 cm into the
- *   body at rest and 2.5 cm in the lift; with (-0.6, -1, 0.4), it rolled 34° against 28°. With
+ *   body at rest and 2.5 cm in the lift. With (-0.6, -1, 0.4), it rolled 34° against 28°. With
  *   (0.8, -1, 0.6) on the right, the right forearm twisted 55°.
  * - `gripCurl`: with 90° on the left, the knuckle crease folded 20 faces on the mesh with 12
- *   knuckle steps; with 65° on the right, the right paw let the flute go at rest and in the lift
+ *   knuckle steps. With 65° on the right, the right paw let the flute go at rest and in the lift
  *   (1.1 cm in place of 0.6 cm).
  * - `restShift` and `lap.offset`: the rest values in H are scaled by 0.835 from the 0.323 m head
- *   to the 0.387 m head; with the old values, the flute moved 20% further out and the right
+ *   to the 0.387 m head. With the old values, the flute moved 20% further out and the right
  *   forearm twisted 47°. With (0.668, -0.758, 0.313), the foot hung beside the right thigh.
  */
 const FOX_FLUTE = {
@@ -566,10 +566,10 @@ const PANDA_PLAY_TURN = toQuat(
  *
  * - `reach`: a turn of more than 70° adds no reach.
  * - `gripShiftL` and `gripShiftR`: with 0.07 H toward the tubes on the left, the finger tips
- *   stood 3 cm off them; with 0.2 H down and 0.05 H away on the right, the paw lay a fist below
+ *   stood 3 cm off them. With 0.2 H down and 0.05 H away on the right, the paw lay a fist below
  *   and beside the slide.
  * - `poleR` and `restPoleR`: with 0.2 out in the play, the right upper arm went 2.6 cm into the
- *   body. At rest, (1.2, -0.7, 0) keeps the roll of the right upper arm at 44° or less; further
+ *   body. At rest, (1.2, -0.7, 0) keeps the roll of the right upper arm at 44° or less. Further
  *   out, it rolled 47°.
  * - `restShift`: at 0.425 H forward, the left paw missed its grip by 6.4 cm.
  */
@@ -609,20 +609,20 @@ const MOUSE_OBOE_FIT = 1.067;
  * - `lipShift`: with 0.23 H back, the reed went into the underside of the muzzle 5.1 cm behind
  *   the mouth point.
  * - Play angle (30° from `WIND_HOLDS.oboe`): at 40°, the right paw grasped the oboe in 14% of
- *   the play samples; at 35°, the arm was straight with 0.3 cm to spare.
+ *   the play samples. At 35°, the arm was straight with 0.3 cm to spare.
  * - `reach` and `reachL`: with 20° and 0° of `WIND_HOLDS`, the paws missed their grips by 2.7 cm
  *   and 5.2 cm, and the left upper arm went 2.3 cm into the shoulder.
- * - `gripShiftL` and `gripShiftR`: with -0.08 H on the left, the thumb lay over the reed; with
- *   0.05 H down on the right, the paw lay on the bell; with 0.04 H toward the axis, the left
+ * - `gripShiftL` and `gripShiftR`: with -0.08 H on the left, the thumb lay over the reed. With
+ *   0.05 H down on the right, the paw lay on the bell. With 0.04 H toward the axis, the left
  *   grip lay on the axis and the paw turned over.
- * - `gripCurl`: with 110° on the left or 90° on the right, that paw grasped in no rest sample;
- *   with 130° and 110°, the digits folded more faces at rest.
+ * - `gripCurl`: with 110° on the left or 90° on the right, that paw grasped in no rest sample.
+ *   With 130° and 110°, the digits folded more faces at rest.
  * - `restShift` and `restAim`: 0.45 H below the mouth put an arm 1.3 cm to 1.9 cm into the body.
  *   With `restAim` at 0, the left paw turned 177° on its forearm at rest and flipped in the
  *   lowering.
  * - Elbows: with the level right elbow of `WIND_HOLDS`, the right paw turned 160° on its
  *   forearm. At rest, `restPoleL` at (-1, -0.75, -1) stood out as a cone, and (-0.5, -1, -0.3)
- *   or (-0.7, -1, -0.5) grasped in no rest sample; a lower right elbow put the upper arm 0.8 cm
+ *   or (-0.7, -1, -0.5) grasped in no rest sample. A lower right elbow put the upper arm 0.8 cm
  *   into the body against 0.6 cm now.
  */
 const MOUSE_OBOE = {
@@ -647,7 +647,7 @@ const MOUSE_OBOE = {
 
 /** In degrees. */
 const BEAVER_SHOULDER_TURN = {
-  /** With 35°, the left paw grasped in no play sample; with 45°, in no rest sample. */
+  /** With 35°, the left paw grasped in no play sample. With 45°, it grasped in no rest sample. */
   left: 40,
   /** With 40°, the right paw missed the boot joint by 1.2 cm on the bassoon of 0.7. */
   right: 55,
@@ -657,7 +657,7 @@ const BEAVER_SHOULDER_TURN = {
  * The play turn of the bassoon of the beaver, in degrees from the 35° bind lean of
  * `woodwindRotation()` (`docs/reference/wind-technique.md` 3). With the lower end 18° further
  * back, the boot of a bassoon of 0.8 went 8 cm into the belly. Turning the left side 25° forward
- * around the vertical keeps the long joint clear of the left eye from the front left; with 20°
+ * around the vertical keeps the long joint clear of the left eye from the front left. With 20°
  * and 5° to the right, the bell top crossed the eye.
  */
 const BEAVER_PLAY_TURN = {
@@ -684,9 +684,9 @@ const BEAVER_REST = holdTurn(0, 20);
  *   paw alone at the side, the bassoon went through the head in the lift and 13.6 cm into the
  *   right thigh in the lowering.
  * - `gripShiftR` and `restGripShiftL`: with 0.15 H up on the right, the arm did not reach the
- *   boot; with 0.25 H up and 0.08 H across, the claws went 1.6 cm into the boot against 1.1 cm
+ *   boot. With 0.25 H up and 0.08 H across, the claws went 1.6 cm into the boot against 1.1 cm
  *   now. At rest, the play grip left the left finger tips 0.6 cm off the wing joint.
- * - `lipShift`: the reed sits beside the big front teeth; with 0.28 H back on the middle line, it
+ * - `lipShift`: the reed sits beside the big front teeth. With 0.28 H back on the middle line, it
  *   lay behind the teeth.
  * - `gripCurl`: with 100° on the left, the left paw grasped in no rest sample.
  */
@@ -718,7 +718,7 @@ const BEAVER_BASSOON = {
  * - `gripShiftL`: on the grip of the instrument, the toes went into the valve slides and the hoof
  *   grasped the lever line in 27% of the play samples.
  * - Right hoof (`WIND_HOLDS.horn`): with the aim from the shoulder, the hoof went 0.6 cm through
- *   the bell wall; with the palm facing the axis, it twisted 166° against 16° now.
+ *   the bell wall. With the palm facing the axis, it twisted 166° against 16° now.
  * - `restPoleL`: with a lower elbow, the left upper arm went 1.7 cm into the shoulder (limit
  *   1.5 cm).
  */
@@ -747,13 +747,13 @@ const WOLF_CLARINET_FORWARD = 10;
  *   and a side aim of 0.25, the finger tips stood 2.2 cm to 2.6 cm off the tube. Moving the left
  *   grip 0.15 H down keeps `PAW_TURN` of `models/body-rig.ts` from turning the paw up along the
  *   tube.
- * - `gripCurl`: with 115° on the right, the paw grasped in 79% of the play samples; with 125°
+ * - `gripCurl`: with 115° on the right, the paw grasped in 79% of the play samples. With 125°
  *   and more, the tips curl past the tube.
  * - Rest pose: with a rest grip 0.45 H up the tube, the clarinet slid 16 cm through the right
  *   paw. With the upper arm straight down and the elbow bent 70°, the right forearm went 3.8 cm
  *   into the belly at the start of the lift (1.0 cm now, limit 1.5 cm). With both paws in front
- *   of the belly, the arms went up to 10.6 cm into it; a left paw on the thigh went 14 cm into
- *   it; with `restArms.L` at 20° and 30°, the paw stood in the air in front of the hip.
+ *   of the belly, the arms went up to 10.6 cm into it. A left paw on the thigh went 14 cm into
+ *   it. With `restArms.L` at 20° and 30°, the paw stood in the air in front of the hip.
  */
 const WOLF_CLARINET = {
   ...WIND_HOLDS.clarinet,
@@ -782,17 +782,17 @@ const WOLF_CLARINET = {
  * The trumpet hold of the monkey (design 5.3; `docs/reference/wind-technique.md` 2.1).
  *
  * - `farMouth`, `play`, and `lean` (with `SpeciesParams.trumpetScale` at 0.75): with the full
- *   trumpet at this angle, the right paw missed its grip by 2.4 cm; with the trumpet 25° further
+ *   trumpet at this angle, the right paw missed its grip by 2.4 cm. With the trumpet 25° further
  *   down and the spine 12° back, the bell went behind the music stand.
  * - `gripCurl` and `playCurl`: with 109° on the left, the finger tips stood 1.1 cm off, and with
  *   110° in the play the left paw let the casings go. On the right, 92° in the play folded 21
- *   faces against 18 with 85° on the mesh with 12 knuckle steps; 80° held the valves in only 81%
+ *   faces against 18 with 85° on the mesh with 12 knuckle steps. 80° held the valves in only 81%
  *   of the play samples and 39% of the lift.
  * - `aimSide` and `gripShiftR`: with 0.7 on the right, the paw bent 37° against 20° now. With no
- *   move toward the shoulder, the right palm grasped in 21% of the play samples; with 0.04 H, the
+ *   move toward the shoulder, the right palm grasped in 21% of the play samples. With 0.04 H, the
  *   two paws went 1.6 cm into each other.
  * - `restArms`: with both paws on the trumpet at the hanging arms, the elbows went 5.7 cm into
- *   the belly; with the right elbow bent 60°, the paw stood up at the wrist; with the right upper
+ *   the belly. With the right elbow bent 60°, the paw stood up at the wrist. With the right upper
  *   arm 20° forward, its root went 1.7 cm into the body.
  */
 const MONKEY_TRUMPET = {
@@ -834,11 +834,11 @@ const MONKEY_TRUMPET = {
  * - Elbows: elbows further out (-1.2, -1, 0) changed the belly depth of 5.5 cm of the thick
  *   upper arms by 0.5 cm or less.
  * - `restShift` and `restAim`: with 0.26 H back, the right paw missed its grip by 3.9 cm and the
- *   left claws went 4.7 cm into the tuba; with the small move of `WIND_HOLDS`, the mouthpiece
+ *   left claws went 4.7 cm into the tuba. With the small move of `WIND_HOLDS`, the mouthpiece
  *   stayed on the lips. With `restAim` at 0, the left paw flipped in the lowering (17960° each
  *   second).
  * - `gripShiftL` and `aimSide`: with 0.03 H away from the shoulder and no side aim, the finger
- *   tips stood 1.9 cm off the branch and the paw went 2.1 cm into it; with 0.03 H or 0.09 H toward
+ *   tips stood 1.9 cm off the branch and the paw went 2.1 cm into it. With 0.03 H or 0.09 H toward
  *   the shoulder, the tips stood 0.7 cm off.
  * - `gripShiftR`: the move puts the right paw at the front right of the valve branch so the
  *   branch does not hide it from the front and the right front.
@@ -1573,7 +1573,7 @@ function poseSide(
   grip.sub(pivotBind.fromArray(rig.pivot)).applyQuaternion(rotation).add(pivot);
   poseShoulder(side.arm, chest, rig.chestBind, turn, shoulder);
   // A free paw takes the play aim by `step` alone: with the roll of the grip at rest, the mix
-  // from its rest paw flips across the forearm; with no roll in the play, the left flute paw of
+  // from its rest paw flips across the forearm. With no roll in the play, the left flute paw of
   // the tan fox points at the flute from below and misses it.
   const aim = free ? step : rig.hold.restAim + (1 - rig.hold.restAim) * step;
   handOnGrip(rig, side, shoulder, grip, aim, hand);
@@ -1690,7 +1690,7 @@ function turnedMouth(rig: Omit<WindRig, 'slideReach'>, yaw: number, bow: number)
 /**
  * Maps a share of the full slide travel (0 at the first position, 1 at the seventh) to the
  * reached travel by `x (2 - x)` (design 5.3). With the linear share, the second position of the
- * panda moved the slide only 1.4 cm of 10 cm; the curve doubles the move of the near positions to
+ * panda moved the slide only 1.4 cm of 10 cm. The curve doubles the move of the near positions to
  * 2.7 cm.
  */
 function reachedShare(share: number): number {
@@ -1732,7 +1732,7 @@ export function windGrips(rig: WindRig, weight: number): Readonly<Record<'L' | '
 
 /**
  * Writes the arms, the fingers, the instrument, and the slide of a wind player for the eased
- * weight `weight` of the playing pose (0 is the rest pose; design 4.7, 5.2, 5.3, 5.5).
+ * weight `weight` of the playing pose (design 4.7, 5.2, 5.3, 5.5). 0 is the rest pose.
  *
  * The caller writes the breath into the spine, and the head lift of the rest pose into the neck
  * and the head, before it calculates `frames`.

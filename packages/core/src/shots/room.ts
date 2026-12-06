@@ -82,7 +82,7 @@ function levelExcess(room: ShotRoom, target: Vec3, elevation: number, distance: 
  * Keeps the camera of a key inside `room` and writes it into `out` (design 5.6). After coming
  * between the top and the floor, a camera outside the walls swings toward the audience axis at the
  * same distance and elevation so the frame keeps its size and height. `target` must stand inside
- * the room; `azimuth` (from +z to +x) and `elevation` are in radians, and `distance` is in meters.
+ * the room. `azimuth` (from +z to +x) and `elevation` are in radians, and `distance` is in meters.
  */
 export function fitKeyToRoom(
   room: ShotRoom,

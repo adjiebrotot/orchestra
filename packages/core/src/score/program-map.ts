@@ -10,7 +10,7 @@ type PitchBands = 'strings' | 'brass';
 
 type Band = readonly [lowestKey: number, section: SectionId];
 
-/** Highest section first; each boundary is the lowest key of the higher instrument. */
+/** Highest section first. Each boundary is the lowest key of the higher instrument. */
 const STRING_BANDS: readonly Band[] = [
   [55, 'violin'],
   [48, 'viola'],

@@ -124,7 +124,7 @@ export const CONDUCTOR_STAND = {
   tilt: 30 * MathUtils.DEG2RAD,
   /**
    * In front of the podium center (-z), keeping 8 cm from the podium front. At 0.35 m, the bear
-   * belly went through the score; at 0.6 m, the base stood 4.5 cm inside the podium.
+   * belly went through the score. At 0.6 m, the base stood 4.5 cm inside the podium.
    */
   forward: 0.73,
   baseRadius: 0.12,
@@ -481,7 +481,7 @@ export function buildSheets(layout: SceneLayout, models: ModelCache): Float32Arr
 }
 
 /**
- * The venue-supplied top and edge of the stage; the outline, y = 0 top, and podium stay fixed
+ * The venue-supplied top and edge of the stage. The outline, y = 0 top, and podium stay fixed
  * (design 4.5).
  */
 export interface StageParts {

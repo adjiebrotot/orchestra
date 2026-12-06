@@ -6,7 +6,7 @@ import { buildMusicStand, buildSupport } from './props.ts';
 import { boneIndex } from './rig.ts';
 
 /**
- * Local-axis boxes of an item on the stage; for a player, it faces -z from the floor under the
+ * Local-axis boxes of an item on the stage. For a player, it faces -z from the floor under the
  * seat.
  */
 export interface Footprint {
@@ -135,7 +135,7 @@ export function playerFootprint(player: PlayerModel): Footprint {
 
 const standFootprints = new Map<number, Footprint>();
 
-/** Cached music-stand footprint for a desk height in meters; the reader is at +z. */
+/** Cached music-stand footprint for a desk height in meters. The reader is at +z. */
 export function standFootprint(deskHeight: number): Footprint {
   const known = standFootprints.get(deskHeight);
   if (known) {
@@ -232,8 +232,8 @@ export interface Obstacle {
 const BOUND_BOXES = 4;
 
 /**
- * In meters; larger than box-test rounding errors so missing the bound guarantees missing every
- * box.
+ * In meters. It is larger than box-test rounding errors so missing the bound guarantees missing
+ * every box.
  */
 const BOUND_MARGIN = 1e-6;
 
@@ -276,7 +276,7 @@ export function obstacleOf(label: string, boxes: readonly PlacedBox[]): Obstacle
   return { label, boxes, x, z, radius, bound };
 }
 
-/** In meters; larger than rounding errors so the broad phase matches {@link boxesTouch}. */
+/** In meters. It is larger than rounding errors so the broad phase matches {@link boxesTouch}. */
 const BROAD_MARGIN = 1e-9;
 
 /** Packed `[uMin, uMax, vMin, vMax]` per box along the two axes of a reference box. */

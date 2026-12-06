@@ -82,7 +82,7 @@ export interface InstrumentPart {
 /** The balance-rail hinge of keyboard keys, in piece axes (design 4.6, 5.3). */
 export interface KeyTurn {
   readonly pivot: Vec3;
-  /** Unit direction; a positive turn moves the front of a key down. */
+  /** Unit direction. A positive turn moves the front of a key down. */
   readonly axis: Vec3;
   /** The turn at the key bottom, in radians. */
   readonly angle: number;
@@ -91,7 +91,7 @@ export interface KeyTurn {
 /** The turn of one harp pedal around its root from the natural notch (design 4.6, 5.3). */
 export interface PedalTurn {
   readonly pivot: Vec3;
-  /** Unit direction; a positive angle moves the end of the pedal down. */
+  /** Unit direction. A positive angle moves the end of the pedal down. */
   readonly axis: Vec3;
   /** In radians: positive down, negative up. */
   readonly sharp: number;

@@ -1245,7 +1245,7 @@ function* sightSweepSteps(search: RowSearch, fit = false): Steps<number[]> {
   const left = angles.flatMap((a, i) => (a < 0 ? [i] : [])).toReversed();
   const between = left[0] !== undefined ? (arcs[left[0]] ?? 0) : 0;
   const bond = left[0] !== undefined ? (bonds[left[0]] ?? Infinity) : Infinity;
-  // The right side goes first; centered rows keep their inner arc and bond across 0°.
+  // The right side goes first. Centered rows keep their inner arc and bond across 0°.
   for (const side of [1, -1] as const) {
     const order = side > 0 ? right : left;
     const other = (side > 0 ? left : right)[0];
@@ -1297,7 +1297,7 @@ function* sightSweepSteps(search: RowSearch, fit = false): Steps<number[]> {
 }
 
 /**
- * Tests whether one player and its own stand fit at `angle`; shared stands still need {@link
+ * Tests whether one player and its own stand fit at `angle`. Shared stands still need {@link
  * rowFits}.
  */
 function fitsAt(member: Member | undefined, angle: number, search: RowSearch): boolean {

@@ -170,7 +170,7 @@ export function lampFootprint(
   };
 }
 
-/** In stage sides (design 5.6); keeps the shot planner clear of the lamp cones. */
+/** In stage sides (design 5.6). It keeps the shot planner clear of the lamp cones. */
 const BEAM_HEIGHT_IN_SIDES = 1.2;
 
 /** In stage sides (design 4.5). */

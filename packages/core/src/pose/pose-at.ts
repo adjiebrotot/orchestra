@@ -486,7 +486,7 @@ function swayPhase(pulses: Float64Array, time: number, lag: number): number {
 }
 
 /**
- * Gives the song time of a phase of the beat sway ({@link swayPhase}); `pulses` must have at least
+ * Gives the song time of a phase of the beat sway ({@link swayPhase}). `pulses` must have at least
  * 2 times.
  */
 function phaseTime(pulses: Float64Array, phase: number, lag: number): number {
@@ -616,7 +616,7 @@ const ACCENT_NODS: Partial<Readonly<Record<InstrumentId, number>>> = {
 };
 
 /**
- * Gives the lean of a player into its loud chords, in radians; a positive lean goes forward
+ * Gives the lean of a player into its loud chords, in radians. A positive lean goes forward
  * (design 5.1, 5.3).
  */
 function accentLean(
@@ -1230,7 +1230,7 @@ export function playerWeight(
  * Calculates the poses of all players and of the conductor for one frame, as a pure function of
  * the inputs (design 5.1, 5.2, 5.5). `songTime` and `wallTime` are in seconds. A missing or
  * `undefined` entry of `audibility` sounds. `needed` is a flag for each player, then one for the
- * conductor, or `null` for all; a pose with the flag 0 keeps its old values (design 9.7).
+ * conductor, or `null` for all. A pose with the flag 0 keeps its old values (design 9.7).
  */
 export function poseAt(
   plan: PosePlan,

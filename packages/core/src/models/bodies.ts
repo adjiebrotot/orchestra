@@ -65,7 +65,7 @@ export const BODIES: Readonly<Partial<Record<BodyName, Body>>> = {
 } satisfies Readonly<Record<BodyName, Body>>;
 
 /**
- * Packed texture points for Node tools and tests (design 4.5, 7.2); empty in browser builds,
+ * Packed texture points for Node tools and tests (design 4.5, 7.2). It is empty in browser builds,
  * which load them through `loadBodyUvs()`.
  */
 export const BODY_UVS: Readonly<Partial<Record<BodyName, string>>> = {

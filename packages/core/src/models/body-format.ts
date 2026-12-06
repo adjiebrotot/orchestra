@@ -230,7 +230,7 @@ export type BodyArmBone = (typeof BODY_ARM_BONES)[number];
 
 /** The standing pose of a seated body that also stands, such as a soloist (design 4.4). */
 export interface BodyStanding {
-  /** The move from seated to standing; the lowest standing sole sets the height. */
+  /** The move from seated to standing. The lowest standing sole sets the height. */
   readonly lift: Vec3;
   /** The world turns from the bind pose to the pose of the sheet. */
   readonly turns: Readonly<Record<BodyLegBone, Quat>>;
@@ -280,7 +280,7 @@ export interface BodyEyes {
 interface BodyLids {
   /** The turn from open to closed, in radians. */
   readonly angle: number;
-  /** The unit hinge axis in the bind pose; a positive turn closes the lid down over the eye. */
+  /** The unit hinge axis in the bind pose. A positive turn closes the lid down over the eye. */
   readonly axes: Readonly<Record<Side, Vec3>>;
 }
 
@@ -331,7 +331,7 @@ export interface Body {
   readonly chairWidth?: number;
   readonly benchDepth?: number;
   /**
-   * `null` when the body never switches stance; otherwise the leg correctives follow the arm
+   * `null` when the body never switches stance. Otherwise the leg correctives follow the arm
    * correctives.
    */
   readonly standing: BodyStanding | null;
@@ -396,7 +396,7 @@ export interface BodyTriangle {
 export interface BodyMesh {
   /** In meters. */
   readonly positions: Float32Array;
-  /** Four bone indices for each vertex; unused slots are 0. */
+  /** Four bone indices for each vertex. Unused slots are 0. */
   readonly joints: Uint8Array;
   /** Four weights for each vertex, summing to 1. */
   readonly weights: Float32Array;

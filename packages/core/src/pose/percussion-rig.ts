@@ -293,7 +293,7 @@ interface PercussionHold {
 /**
  * The place of a drum on a stand from the body (design 5.3,
  * `docs/reference/percussion-technique.md` 6). The drum only goes up and forward from its bind
- * place; these values keep the accepted badger in place.
+ * place. These values keep the accepted badger in place.
  */
 interface DrumFit {
   /** The least drop of the head below the elbows of the hanging upper arms, in head heights. */
@@ -359,9 +359,9 @@ export const PERCUSSION_HOLDS = {
   // The elephant has short arms behind a deep belly and a trunk between the two front kettles, so
   // the outer kettles are beyond its reach (`pair`), and hanging paws reach into the kettles
   // (`ready`). The homes at 0.66 H out give a V of about 60° (with 0.7 H, a right strike missed by
-  // 7 mm); lower than -0.25 H puts the stump paws into the kettles. `across.pitch` of 0.3 lifts
-  // the ball about one inch over the head: with 0.1, the balls lay on the heads; with lift 0.2 and
-  // peak 8, the lift was only a few cm; turning across the forearm lays the right mallet across
+  // 7 mm). Lower than -0.25 H puts the stump paws into the kettles. `across.pitch` of 0.3 lifts
+  // the ball about one inch over the head: with 0.1, the balls lay on the heads. With lift 0.2 and
+  // peak 8, the lift was only a few cm. Turning across the forearm lays the right mallet across
   // the belly. The poles point down and a little out so the upper arms roll less and go less into
   // the belly.
   timpani: {
@@ -382,7 +382,7 @@ export const PERCUSSION_HOLDS = {
     across: { rest: -1.2, lift: 0.65, pitch: 0.3, peak: 4 },
     ready: true,
     // No source gives the rest of a timpanist. With 0.5, each ball touches its head (0.1 cm, limit
-    // 1.5 cm); with 0, the balls went 2.4 cm into the heads.
+    // 1.5 cm). With 0, the balls went 2.4 cm into the heads.
     restPitch: 0.5,
     pair: true,
     // The left kettle is nearer than the right one, so each side has its own `reach`. A `turn` of
@@ -406,18 +406,18 @@ export const PERCUSSION_HOLDS = {
       arc: 0.04,
     },
     // The stump has one bone for its end and no fingers. With 45°, 16 faces of the nail ring
-    // folded; with 60°, the sole stood out as a wedge; with 100°, 44 and 43 faces folded.
+    // folded. With 60°, the sole stood out as a wedge. With 100°, 44 and 43 faces folded.
     curl: [30 * MathUtils.DEG2RAD, 30 * MathUtils.DEG2RAD],
     // The shaft runs along the stump, so a roll around it twists the paws 59° to 76° and puts the
-    // nails 2.8 cm into the heads; with no roll, they twist 8° to 9° (`pnpm hold-fit timpanist`).
+    // nails 2.8 cm into the heads. With no roll, they twist 8° to 9° (`pnpm hold-fit timpanist`).
     strikeRoll: false,
   },
   // The beater runs nearly parallel to the head (`docs/reference/percussion-technique.md` 5), and
   // the free left paw rests on the far hoop (`HOOP_PAW`). With the right elbow out, the forearm
-  // came within 26° of the shaft; with the elbow a little in, it went 3.4 cm into the belly. With
-  // the strike spot 12 cm from the middle, the upper arm slanted 33° back; with 6 cm, the arm
+  // came within 26° of the shaft. With the elbow a little in, it went 3.4 cm into the belly. With
+  // the strike spot 12 cm from the middle, the upper arm slanted 33° back. With 6 cm, the arm
   // stretched to 0.88 (0.84 here). At the damp, a `turn` of 20° put the left forearm 2.2 cm into
-  // the belly, and no turn put the left upper arm 4.8 cm into the body; a `yaw` of 37° bends the
+  // the belly, and no turn put the left upper arm 4.8 cm into the body. A `yaw` of 37° bends the
   // paw 2° at p95 (47° flat).
   'bass-drum': {
     ...PERCUSSION_BASE,
@@ -430,7 +430,7 @@ export const PERCUSSION_HOLDS = {
     home: [0.425, -0.455, -0.128],
     ready: true,
     lean: 0.22,
-    // The head turns back up so the head skin stays at least 6.7 cm from the drum; with no head
+    // The head turns back up so the head skin stays at least 6.7 cm from the drum. With no head
     // lift, the snout came within 1.0 cm of the top hoop.
     headUp: 1,
     damp: {
@@ -448,7 +448,7 @@ export const PERCUSSION_HOLDS = {
   // 0.5 H out and no `lean`, the sticks missed by up to 1.4 cm. With the rest direction across the
   // forearm instead of `across.pitch`, the tips swung out over the rim. At the bind place with no
   // `fit`, the forearms or the paws of the recast elephant, bear, hippo, and panda went 6.4 cm to
-  // 7.8 cm into the belly; with a `gap` of 0.3 H, the hippo and the panda missed by 4.7 cm to
+  // 7.8 cm into the belly. With a `gap` of 0.3 H, the hippo and the panda missed by 4.7 cm to
   // 5.8 cm more, and with the full raise for each body, the sticks of the wolf and the deer went
   // into the drum.
   'snare-drum': {
@@ -515,8 +515,8 @@ export const PERCUSSION_HOLDS = {
     offsetR: [0, 0, -0.02],
     // With no lift, half of the head went into the bar.
     ballLift: XYLOPHONE.head,
-    // With the right elbow at [2, -1, 0.3], the right upper arm stood up to 70° out (58° here); at
-    // [1, -1, 0.3], paw swing p95 was 59° (54° here, limit 70°); at [0.7, -1, 0.5], the right
+    // With the right elbow at [2, -1, 0.3], the right upper arm stood up to 70° out (58° here). At
+    // [1, -1, 0.3], paw swing p95 was 59° (54° here, limit 70°). At [0.7, -1, 0.5], the right
     // mallet missed a bar by 5.4 mm.
     poleL: [-0.5, -1, 0.6],
     poleR: [0.75, -1, 0.5],
@@ -558,13 +558,13 @@ export const PERCUSSION_HOLDS = {
  * The hold of a suspended cymbal (`SpeciesParams.cymbalForm`), in place of
  * `PERCUSSION_HOLDS.cymbals` (design 5.3, `docs/reference/percussion-technique.md` 7). The offsets
  * sit 1.3 cm in from the rim of a scale 1 cymbal. With the homes 0.45 H out, the upper arms stood
- * 37° to 42° out as wings (23° median here); with snare poles `[±0.3, -1, 0.5]`, the upper arms
+ * 37° to 42° out as wings (23° median here). With snare poles `[±0.3, -1, 0.5]`, the upper arms
  * went 3.1 cm into the body at rest (2.4 cm here, limit 2.5 cm). With the rest direction across
  * the forearm, the heads swung past the rim. For `set.rise`, 0° and 9° up crossed the shafts in an
  * X, and 7° down on the right turned the right paw 37° from its grip (limit 30°). For `damp`, no
- * extra `lean` stretched the arm 0.12 of the upper arm; `around` at 0 twisted the arm 64° in a
- * lift; a `grip` 3 cm out and 5 cm down hung the paw below the rim; 8 shares pointed the mallet
- * 55° up toward the chin; and without `speed`, the mallet head moved 7 cm in one frame.
+ * extra `lean` stretched the arm 0.12 of the upper arm. `around` at 0 twisted the arm 64° in a
+ * lift. A `grip` 3 cm out and 5 cm down hung the paw below the rim. 8 shares pointed the mallet
+ * 55° up toward the chin. Without `speed`, the mallet head moved 7 cm in one frame.
  */
 export const SUSPENDED_CYMBAL_HOLD: PercussionHold = {
   ...PERCUSSION_BASE,
@@ -636,7 +636,7 @@ export const PERCUSSION_PLACES = {
   crash: [0, -0.09, -1.1],
   /**
    * The grip of the triangle clip from the left shoulder joint. A clip 0.4 H higher put the left
-   * claws 5.8 cm into the badger snout; at `[0.1, 0.15, -0.65]`, the right forearm went 5.3 cm
+   * claws 5.8 cm into the badger snout. At `[0.1, 0.15, -0.65]`, the right forearm went 5.3 cm
    * into the belly (2.8 cm into the right shoulder here, `pnpm hold-fit percussionist`).
    */
   triangleClip: [0.3, 0.12, -0.75],
@@ -1443,7 +1443,7 @@ function switchRig(
 }
 
 /**
- * Gives `[normal, up, toward]` for a drum head that stands on its side; the player faces -z (design
+ * Gives `[normal, up, toward]` for a drum head that stands on its side. The player faces -z (design
  * 5.3).
  */
 function headAxes(normal: Vec3): readonly [normal: Vector3, up: Vector3, toward: Vector3] {

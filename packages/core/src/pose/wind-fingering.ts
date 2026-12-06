@@ -297,7 +297,7 @@ export function planSlide(
 
 /**
  * Gives the fingering of one note of a wind player (`docs/reference/wind-technique.md` 7). `key`
- * is the MIDI key of the sound, and `position` is the trombone position ({@link planSlide}); the
+ * is the MIDI key of the sound, and `position` is the trombone position ({@link planSlide}). The
  * other instruments ignore it.
  */
 export function windFingering(

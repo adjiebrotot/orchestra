@@ -427,7 +427,7 @@ function findBreaths(
 
 /**
  * Finds the beat indices of the climaxes of a score, sorted (design 5.4): a loud downbeat after a
- * rise of the level. Of the climax downbeats within `climaxGroupSec`, the largest rise wins; at
+ * rise of the level. Of the climax downbeats within `climaxGroupSec`, the largest rise wins. At
  * most one stays for each `climaxEverySec`, at least `climaxGapSec` apart.
  */
 function findClimaxes(

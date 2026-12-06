@@ -410,9 +410,9 @@ function segmentHitsBounds(from: Vec3, to: Vec3, b: Bounds): boolean {
 }
 
 export interface SightBlockers {
-  /** Players with their instruments and seats; they hide every target. */
+  /** Players with their instruments and seats. They hide every target. */
   readonly solid: readonly Obstacle[];
-  /** Music stands; they hide only the head targets. */
+  /** Music stands. They hide only the head targets. */
   readonly stands: readonly Obstacle[];
 }
 
@@ -428,7 +428,7 @@ export interface SightResult {
   readonly hidden: number;
 }
 
-/** In meters; the farthest conductor target from the podium center in the stage plane. */
+/** In meters. It is the farthest conductor target from the podium center in the stage plane. */
 const SIGHT_REACH = 0.9;
 
 /** Measures how much of the conductor a player sees (design 4.5). */

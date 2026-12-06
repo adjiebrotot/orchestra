@@ -274,7 +274,7 @@ export function measureSoloists(
 
 /**
  * Finds the soloist seat at the front left of the conductor, or `null` (design 3.8, 4.2). A
- * piano seat with players wins directly; otherwise exactly one seat must pass
+ * piano seat with players wins directly. Otherwise exactly one seat must pass
  * {@link passesSoloistRule}.
  */
 export function findSoloist(

@@ -116,7 +116,7 @@ const UPRIGHT_HOLDS = {
 interface BodyOutline {
   readonly half: readonly OutlinePoint[];
   /**
-   * The indices of the corner tips and C-bout starts; segments between consecutive sharp indices
+   * The indices of the corner tips and C-bout starts. Segments between consecutive sharp indices
    * stay straight.
    */
   readonly sharp: readonly number[];
@@ -215,7 +215,7 @@ function smoothHalf(outline: BodyOutline, count: number): OutlinePoint[] {
   for (let k = 0; k + 1 < breaks.length; k++) {
     const from = breaks[k] ?? 0;
     const to = breaks[k + 1] ?? 0;
-    // Mirror over the axis at the ends so the two halves meet smoothly; extend straight at corners.
+    // Mirror over the axis at the ends so the two halves meet smoothly. Extend straight at corners.
     const before = (i: number): OutlinePoint => {
       if (i > from) {
         return point(i - 1);
@@ -1605,7 +1605,7 @@ export const BOW_GRIP = [-0.127, 0.005, 0] as const satisfies Vec3;
 export interface BowGrip {
   /** From the middle of the right palm, in head heights. */
   readonly at: Vec3;
-  /** Around the normal of the palm, in radians; positive moves the tip from -z toward +y. */
+  /** Around the normal of the palm, in radians. Positive moves the tip from -z toward +y. */
   readonly turn: number;
 }
 
@@ -1645,7 +1645,7 @@ function buildBow(size: number, grip: BowGrip): BowPiece {
 
 /**
  * Builds a bowed string instrument and its bow (design 4.6). The violin and the viola run along +x
- * from the tail end with the top at +y; the cello and the contrabass run along +y from the end pin
+ * from the tail end with the top at +y. The cello and the contrabass run along +y from the end pin
  * tip with the top at -z. `endPin` (in meters) applies only to the cello.
  */
 export function buildBowedString(

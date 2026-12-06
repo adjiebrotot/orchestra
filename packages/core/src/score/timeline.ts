@@ -310,7 +310,7 @@ class NotePairing {
   }
 }
 
-/** Defaults to 4/4 before the first event; later tracks win at the same tick (design 3.3). */
+/** Defaults to 4/4 before the first event. Later tracks win at the same tick (design 3.3). */
 function timeSignatures(file: MidiFile): TimeSignature[] {
   const result: TimeSignature[] = [{ tick: 0, numerator: 4, denominator: 4 }];
   for (const event of eventsOfType(file, 'time-signature')) {

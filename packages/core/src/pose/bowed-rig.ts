@@ -423,9 +423,9 @@ const BOWED_BASE = {
 
 /**
  * The shared chin hold of the violin and the viola. With the left elbow out and down, the upper
- * arm stands 45° out from the side; straight down puts the elbow into the haunch. The instrument
+ * arm stands 45° out from the side. Straight down puts the elbow into the haunch. The instrument
  * moves forward and down so that the frog on the lowest string keeps the hand off the chin and the
- * fox muzzle; with a move of 0.08 H to the left, the bow arm goes 0.065 H into the chest.
+ * fox muzzle. With a move of 0.08 H to the left, the bow arm goes 0.065 H into the chest.
  *
  * The string planes are 17° apart (`docs/reference/string-technique.md`, section 2.2; the viola
  * takes the angle of the violin), the stick leans 30° (section 2.1), and the bow plays at 1/8 in
@@ -564,13 +564,13 @@ const HANGING_BOW = {
  * of 17°, the jaw goes 2.2 cm into the rim of the chin rest (1.5 cm with 10°). With `poleR`
  * `(1.5, -1.5, -1)`, the broad upper arm faces the front as a flat plank, and with
  * `(1.8, -0.7, -1)`, 9 faces fold (limit 8) against 7 here. With `frogHair` 0.09 m, the right
- * forearm goes 1.7 cm into the body; with the chin-hold `pluckPlace`, 3.5 cm. Pointing `poleTipR`
- * up folds the skin of the upper arm of the rabbit, and pointing `poleL` further in twists the left
- * paw 174° (limit 170). With `stringTurn` 17°, 11.1% of play samples fold (2.5% at 10°) and the bow
- * paw goes into the violin on the E string.
+ * forearm goes 1.7 cm into the body. With the chin-hold `pluckPlace`, it goes 3.5 cm. Pointing
+ * `poleTipR` up folds the skin of the upper arm of the rabbit, and pointing `poleL` further in
+ * twists the left paw 174° (limit 170). With `stringTurn` 17°, 11.1% of play samples fold (2.5%
+ * at 10°) and the bow paw goes into the violin on the E string.
  *
  * At rest, `rest.lap` 0.05 H down sinks the lower end into the knee, and 0.85 along the thigh puts
- * the violin 4.8 cm into the belly; `restPlace` 0.1 puts the paw over the scroll. In the moves,
+ * the violin 4.8 cm into the belly. `restPlace` 0.1 puts the paw over the scroll. In the moves,
  * omitting the forward `liftReach` puts the bow 3.6 cm into the body, omitting `restYawL` flattens
  * the wrist skin, and `liftPoleL` `(0, -1, -0.5)` puts the left upper arm 2.5 cm into the body.
  * With `UPRIGHT_BOW.via`, the right paw turns 5,188°/s in a lowering, and omitting the upward
@@ -616,19 +616,19 @@ const SHOULDER_HOLD = {
  * the violin and the bow paw at the frog.
  *
  * With a square head and `frogHair` 0.12 m, the bow paw went 5.0 cm into the head and the violin
- * 3.9 cm into the jaw; with the 50° top-plate tilt of `CHIN_HOLD`, the bow at the frog stood
+ * 3.9 cm into the jaw. With the 50° top-plate tilt of `CHIN_HOLD`, the bow at the frog stood
  * across the eye. With the bow `slant` and `reach` of the rabbit (5°, 30°), the right shoulder
- * skin folds in 18% of play samples; with `stringTurn` 17° and `bowTilt` 30°, 21.7% fold (6.1%
+ * skin folds in 18% of play samples. With `stringTurn` 17° and `bowTilt` 30°, 21.7% fold (6.1%
  * here). With `poleR` `(3, -0.3, -0.6)` and `poleTipR` `(1, -0.15, -1)`, the right forearm twisted
  * 59° and 69°. With `poleL` further under the violin, the left paw turns 9° to 15° further from
  * its accepted grip, and with `elbowPerString` 5°, the left forearm goes 2.4 cm into the violin in
  * the moves. In pizzicato, plucking over the end of the fingerboard puts the right upper arm
- * 7.6 cm into the body and the forearm 3.5 cm into the neck; the rabbit `pizzicatoTip` passes
+ * 7.6 cm into the body and the forearm 3.5 cm into the neck. The rabbit `pizzicatoTip` passes
  * across the face.
  *
- * At rest, `rest.lap` keeps the grip inside the reach of the short left arm (further forward locks
- * the arm straight; closer to the hip hangs the violin off the thigh; `restPlace` 0.2 puts the paw
- * over the scroll). With `restYawL` -45°, the back of the paw faced up over the neck. The short
+ * At rest, `rest.lap` keeps the grip inside the reach of the short left arm. Further forward locks
+ * the arm straight. Closer to the hip hangs the violin off the thigh. `restPlace` 0.2 puts the paw
+ * over the scroll. With `restYawL` -45°, the back of the paw faced up over the neck. The short
  * right arm does not reach the right thigh, and a grip 0.15 H out puts the forearm 1.7 cm into the
  * belly. In the moves, omitting upward `liftReach` puts the lower bout in front of the crotch,
  * omitting `moveReach` locks the bow arm straight, and a level `restBow.via` tip puts the bow
@@ -675,7 +675,7 @@ const FOX_HOLD = {
 } as const satisfies BowedHold;
 
 /**
- * The recast test hold `violinist@wolf` (design 4.4); no wolf plays the violin in the app. With
+ * The recast test hold `violinist@wolf` (design 4.4). No wolf plays the violin in the app. With
  * the 0.11 m `frogHair` of the rabbit, the bow paw goes 3.8 cm into the body at the frog.
  */
 const WOLF_VIOLIN_HOLD = {
@@ -795,31 +795,31 @@ export const BOWED_HOLDS = {
  * The viola hold of the cat (design 4.4, 4.6, 5.3; `docs/reference/string-technique.md`, sections
  * 1.9, 1.10, and 2.9).
  *
- * With the fixed viola place, the viola hung 3.2 cm to 3.5 cm off the chest; with `press` 0.02 H,
- * it went 1.8 cm into the left shoulder; with `back` 0.25 H, the brow hid the eyes from the stage
+ * With the fixed viola place, the viola hung 3.2 cm to 3.5 cm off the chest. With `press` 0.02 H,
+ * it went 1.8 cm into the left shoulder. With `back` 0.25 H, the brow hid the eyes from the stage
  * camera, so `restHeadLift` keeps the eyes visible at rest. With a 60° top-plate tilt, the bow at
- * the frog stood across the eye; with `reachL` 35°, the back of the left arm root sank into pits
- * of 14.5 cm³; with `slant` -20°, the right paw swung 76° on the wrist in the lift (limit 70).
+ * the frog stood across the eye. With `reachL` 35°, the back of the left arm root sank into pits
+ * of 14.5 cm³. With `slant` -20°, the right paw swung 76° on the wrist in the lift (limit 70).
  *
- * With `poleL` `(-0.5, -1, -0.5)`, the left arm root went 2.8 cm into the chest; with `poleR`
+ * With `poleL` `(-0.5, -1, -0.5)`, the left arm root went 2.8 cm into the chest. With `poleR`
  * `(2, -0.45, -0.7)`, the arms folded as a Z, and with `(1, -1, 0.3)` the right upper arm went
- * 8.1 cm into the chest. Without `stickTurnR`, the right paw bent 106° on the wrist (34° with it);
- * without `frogHair`, the bow claws went 2.0 cm into the viola at the frog. With `stringTurn` 11°,
- * the bow arm stops 2 cm short of the hair end; with `elbowPerString` 5°, the left upper arm goes
+ * 8.1 cm into the chest. Without `stickTurnR`, the right paw bent 106° on the wrist (34° with it).
+ * Without `frogHair`, the bow claws went 2.0 cm into the viola at the frog. With `stringTurn` 11°,
+ * the bow arm stops 2 cm short of the hair end. With `elbowPerString` 5°, the left upper arm goes
  * 1.5 cm into the chest. Without `highTilt`, the left forearm goes 2.7 cm into the upper bout in
- * fifth position; at 45° the wrist bends 75° (a broken wrist), so the remaining depth at 20° is
+ * fifth position. At 45° the wrist bends 75° (a broken wrist), so the remaining depth at 20° is
  * accepted. In pizzicato, plucking over the strings puts the right upper arm 2.1 cm into the
  * chest.
  *
  * At rest, the round belly covers the thighs and the thighs are thinner than the lower bout, so
- * the viola rests at the outer front of the left knee (on the thigh at 0.7, the elbow folded to
- * 41°; with `rest.top` to the left, the viola turns the long way in the lift). With `restCurlL`
+ * the viola rests at the outer front of the left knee. On the thigh at 0.7, the elbow folded to
+ * 41°. With `rest.top` to the left, the viola turns the long way in the lift. With `restCurlL`
  * 115°, the palm crease folded 37 faces, and with 80°, the paw went 1.6 cm into the viola in a
  * lowering. With `restYawL` 0 and the 5-step `pawTurn` of the cat rig, the forearm twist passes
  * through 0 instead of turning over at 180°. The root of the left upper arm goes 2.2 cm to 2.4 cm
  * into the deep chest at rest and in the lift, hidden by the skin of the arm root. For the bow arm,
- * the round belly keeps the upper arm near 30° from the vertical (closer in puts it 4.1 cm into the
- * belly; a grip at 0.7 straightens the elbow to 180°).
+ * the round belly keeps the upper arm near 30° from the vertical. Closer in puts it 4.1 cm into the
+ * belly. A grip at 0.7 straightens the elbow to 180°.
  *
  * In the moves, `liftReach` 0.1 H up only puts the viola 7.5 cm into the belly, and omitting
  * `moveReach` straightens the left arm. With the tip of the bow via forward and up, the bow stood
@@ -873,17 +873,17 @@ const CAT_HOLD = {
  * The cello hold of the dog (design 4.6, 5.3; `docs/reference/string-technique.md`, sections 1.8,
  * 2.2, and 2.7).
  *
- * Without `fit.across`, the upper bout stood 12.3 cm deep in the chest; with `CELLO_PLACE` back
+ * Without `fit.across`, the upper bout stood 12.3 cm deep in the chest. With `CELLO_PLACE` back
  * lean 25.7° or trunk `lean` 3°, the short right arm (0.30 m) missed the bow targets by 2.0 cm to
- * 3.2 cm; with `fit.left` 14°, the nut stood in front of the muzzle. With `CELLO_HOLD` `poleR`,
- * the right upper arm goes 2.1 cm into the chest; with `reach` 20°, the paw missed the strings,
+ * 3.2 cm. With `fit.left` 14°, the nut stood in front of the muzzle. With `CELLO_HOLD` `poleR`,
+ * the right upper arm goes 2.1 cm into the chest. With `reach` 20°, the paw missed the strings,
  * and with 40°, the right shoulder folds in 27% of the play. With `CELLO_HOLD` pizzicato, the
  * right upper arm goes 3.0 cm into the chest.
  *
  * With `slant` -20°, the right arm folds 22 faces in the play (11 with -5°). With `highElbow` 6°,
  * the left forearm goes 1.7 cm into the cello in a high position. With `CELLO_HOLD` `restPoleL`,
- * the left upper arm goes 3.2 cm into the chest; at `restPlace` 0.3, the paw went 2.1 cm into the
- * upper bout in a lowering; from the nut (`stopStart` 0), two pegs went through the back of the
+ * the left upper arm goes 3.2 cm into the chest. At `restPlace` 0.3, the paw went 2.1 cm into the
+ * upper bout in a lowering. From the nut (`stopStart` 0), two pegs went through the back of the
  * paw. At rest, `restBow.forearm` twisted the right paw 94° to 105° (81° with this lap grip).
  * Without `stickTurnR`, the bow paw flipped by about 180° in 1.4% of play samples, and with
  * `forearm` 26°, the right arm folded 10 faces (limit 8) against 4 here. With `curlR` 75° or more,
@@ -920,16 +920,16 @@ const DOG_HOLD = {
  * The standing contrabass hold of the hippo (design 4.6, 5.3; `docs/reference/string-technique.md`,
  * sections 1.9, 2.1, and 2.8; `assets/models/hippo/README.md`).
  *
- * Without a gap from the round belly, the bass went 15 cm into the belly; further left (`side`
- * -0.55), the back missed the belly and the bow went into it; with `gap` 0.22 H, the lower bout
- * pressed 2.8 cm into the left thigh; with `back` 22°, the left paw swung 71° on the wrist (limit
- * 70); with `lean` 9°, the left forearm went 3.2 cm into the bass. With the cello sounding point,
+ * Without a gap from the round belly, the bass went 15 cm into the belly. Further left (`side`
+ * -0.55), the back missed the belly and the bow went into it. With `gap` 0.22 H, the lower bout
+ * pressed 2.8 cm into the left thigh. With `back` 22°, the left paw swung 71° on the wrist (limit
+ * 70). With `lean` 9°, the left forearm went 3.2 cm into the bass. With the cello sounding point,
  * the bow forearm flipped by about 150° on the lowest string.
  *
  * `reach` 56°, `fit.turn` 16°, `stringTurn` 4°, and a fixed `soundingPoint` let the short arm
- * reach 0.15 m of hair over the round belly (with 48°, 8°, and 6°, it reached only 0.01 m; at
- * `reach` 60°, 47 faces fold against 41 at 56°). With `poleR` down and back, the forearm lay on
- * the belly at the tip; `stopStart` keeps the wide paw off the machine heads. `pawBendR` follows
+ * reach 0.15 m of hair over the round belly. With 48°, 8°, and 6°, it reached only 0.01 m. At
+ * `reach` 60°, 47 faces fold against 41 at 56°. With `poleR` down and back, the forearm lay on
+ * the belly at the tip. `stopStart` keeps the wide paw off the machine heads. `pawBendR` follows
  * the French bow hold (section 2.1).
  *
  * At rest, `restPlace` 0.4 puts the left claws 2.8 cm into the bass (4.7 cm at 0.6), and
@@ -983,16 +983,16 @@ const HIPPO_HOLD = {
  * With the 50° top-plate tilt of `CHIN_HOLD`, the bow at the frog stood up beside the face. The
  * rabbit head is wide and low over the shoulders: with the place and 10° `headDrop` of
  * {@link SHOULDER_HOLD}, the jaw went 2.1 cm into the violin and the bow paw 2.0 cm into the
- * cheek. With `poleL` `(-0.3, -1, -0.5)`, the left upper arm went 4.5 cm into the belly; with
+ * cheek. With `poleL` `(-0.3, -1, -0.5)`, the left upper arm went 4.5 cm into the belly. With
  * `gapL` 0.05 H, the large left paw went 1.8 cm into the violin in a lowering. Without `highTilt`,
  * the paw went 1.8 cm into the upper bout in high positions, while 10° or more put the carried
  * violin 2.2 cm to 2.3 cm into the head at the end of a lift. `stickTurnR` keeps the stick under
  * the curled digits (with `PAW_TURN` alone, they moved up to 3 cm off the stick). With `frogHair`
- * 0.11 m, the bow fingers went 1.9 cm into the top plate; with `slant` -15°, the stick went 2.0 cm
+ * 0.11 m, the bow fingers went 1.9 cm into the top plate. With `slant` -15°, the stick went 2.0 cm
  * into the left cheek.
  *
  * At rest, `restArms.L` stays `null` because the hanging left wrist hung the violin 4 cm off the
- * thigh; at 0.5 along the thigh, the lower bout went 1.6 cm into the belly; at `restPlace` 0.45,
+ * thigh. At 0.5 along the thigh, the lower bout went 1.6 cm into the belly. At `restPlace` 0.45,
  * the large paw went 1.7 cm into the upper bout in the lift. With the -8 ring steps of `pawTurn` of
  * the rabbit rig, the lift turns the left paw through 0. With `restGapL` -0.08 H, the paw went 1.6
  * cm into the violin in the lift, and with `restCurlL` 85° or more, the paw faces fold at rest. For
@@ -1179,7 +1179,7 @@ export interface BowedRig {
   /** The part of the bow hair that the bow arm reaches on all strings (design 5.3). */
   readonly bowRange: BowRange;
   /**
-   * False when the bow arm reaches no place of the hair on all strings; then
+   * False when the bow arm reaches no place of the hair on all strings. Then
    * {@link BowedRig.bowRange} is the 0.04 m around the nearest place.
    */
   readonly bowReached: boolean;

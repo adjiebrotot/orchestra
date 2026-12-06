@@ -25,7 +25,7 @@ export const WOODWINDS = {
 
 /**
  * The reed tip in the bassoon drawing axes (boot at origin, tube along +y). At z = 0.155 m behind
- * the tube, the long joint crossed the beaver's left eye; shifting back along `BOCAL_END` (paired
+ * the tube, the long joint crossed the beaver's left eye. Shifting back along `BOCAL_END` (paired
  * with `lipShift` of `BEAVER_BASSOON`) keeps the reed between the lips beside the front teeth.
  */
 const BASSOON_REED: Vec3 = [0.117, 0.73, 0.035];
@@ -358,7 +358,7 @@ function bassoonParts(piece: PieceBuilder): void {
   ] as const) {
     piece.rod(at([0, y - 0.008, z]), at([0, y + 0.008, z]), radius, TUBE_SEGMENTS, metal, 'metal');
   }
-  // Each cup sits on the wood; at (0.03, 0.27) between the two joints, the upper cup floated 1.8 cm
+  // Each cup sits on the wood. At (0.03, 0.27) between the two joints, the upper cup floated 1.8 cm
   // off both.
   for (const [x, from, to] of [
     [0.027, 0.07, 0.62],
@@ -411,7 +411,7 @@ function bassoonParts(piece: PieceBuilder): void {
 
 /**
  * Direction of the straight bocal end (`wind-technique.md` 3). With the beaver's play turn
- * (`BEAVER_PLAY`), the reed stays beside the front teeth; along +z, the bocal crossed in front of
+ * (`BEAVER_PLAY`), the reed stays beside the front teeth. Along +z, the bocal crossed in front of
  * the teeth.
  */
 const BOCAL_END: Vec3 = (() => {

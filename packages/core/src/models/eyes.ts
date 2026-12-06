@@ -113,7 +113,7 @@ function lightAcross(
   return Math.min(EYE_LIGHT_ACROSS, Math.max(-EYE_LIGHT_ACROSS, place(side, 1)));
 }
 
-/** Bends the corners of a unit ball of radius 0.5 along its z axis; `bend` is in H. */
+/** Bends the corners of a unit ball of radius 0.5 along its z axis. `bend` is in H. */
 function bentBall(corners: readonly number[], bend: (u: number, v: number) => number): number[] {
   const out = [...corners];
   for (let c = 0; c < out.length; c += 3) {
@@ -141,7 +141,7 @@ export function eyeAxes(normal: Vec3): EyeAxes {
 const EYE_ROLL_LIMIT = (35 * Math.PI) / 180;
 
 /**
- * The lean of the long axis of an oval in the front view, in radians; positive puts the top on +x.
+ * The lean of the long axis of an oval in the front view, in radians. Positive puts the top on +x.
  */
 function frontLean(across: Vector3, up: Vector3): number {
   const a2 = (0.5 * EYE[0]) ** 2;
@@ -215,7 +215,7 @@ interface OvalCorner {
   readonly depth: number;
 }
 
-/** Gives the oval corners as {@link addEye} places them; `h` is the head height in meters. */
+/** Gives the oval corners as {@link addEye} places them. `h` is the head height in meters. */
 export function ovalCorners(
   eye: SurfacePoint,
   h: number,

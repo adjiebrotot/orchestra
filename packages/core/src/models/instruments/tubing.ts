@@ -112,7 +112,7 @@ export function rounded(points: readonly Vec3[], radius: number, steps: number):
 }
 
 /**
- * `steps + 1` points on an arc in the plane of unit vectors `u` (0) and `v` (π/2); angles in
+ * `steps + 1` points on an arc in the plane of unit vectors `u` (0) and `v` (π/2). Angles are in
  * radians.
  */
 export function arc(

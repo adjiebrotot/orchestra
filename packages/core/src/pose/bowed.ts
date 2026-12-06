@@ -1212,7 +1212,7 @@ function bodyTwist(rig: RigPoints, hand: Quaternion, palmTurn: number): number {
 
 /**
  * Mixes two turns of the left paw in the frame of its arm ({@link armFrame}, design 5.2) by
- * separating the swing and the twist; a mix of the whole turns can bend the wrist far past both
+ * separating the swing and the twist. A mix of the whole turns can bend the wrist far past both
  * ends in the middle. The twist follows `pawChange` (from -2π to 2π) so the twist of the body paw
  * stays between -π and π and the twist bone of the forearm does not turn over. `out` must not be
  * `from` or `to`.

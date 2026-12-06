@@ -261,7 +261,7 @@ function formatCount(value: number): string {
 
 /**
  * Replaces each `[Q:]` field with spaces before calling `setUpAudio()` (design 11.4), because
- * abcjs scales the times after a tempo change; spaces preserve character offsets.
+ * abcjs scales the times after a tempo change. Spaces preserve character offsets.
  */
 function soundingNotes(
   text: string,
