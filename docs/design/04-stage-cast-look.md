@@ -2095,38 +2095,31 @@ declare function castScore(score: Score): PlayerCast[];
 ### Sizes and holds
 
 The instruments follow the reference images, and their sizes fit the animals. The chairs, the
-stands, and the podium keep their sizes in meters. The arms of each body keep their chosen
-length, and a species with short arms plays a smaller instrument (`SCALED_INSTRUMENTS`, the scale
-fields of `SpeciesParams`), as a child plays a fractional violin or a small lever harp. A smaller
-instrument shrinks toward the mouth or the base, so the mouth keeps its place. A violin shop
-sizes a violin so that, with the left arm extended, the scroll lies in the middle of the palm (`pnpm
-hold-reach`). The cat viola is larger than this rule gives, near the size that a size chart gives
-for its arm, and the largest viola with which its left paw reaches the fingerboard near the nut from
-the place on the collarbone (`BowedRig.stopRange`). The bow plays only the part of the hair that the
-right arm reaches (`BowedRig.bowRange`). Reason: at the size of the rule, the instrument read as a
-toy under the paws in the hall view, and with a larger viola, the paw stopped the first position
-over the upper bout. The rabbit has longer arms (`armStretch`, 4.4) and a violin a little larger
-than the rule gives, so its left paw stops the strings from the nut. Reason: in the first position,
-the left hand of a violinist is near the scroll. The cello rule (`celloRule()` of
-`tools/rig/src/cello-size.ts`) sizes a cello as a cellist does: the largest cello at
-which the left paw reaches the first position with the elbow bent to at most `CELLO_ELBOW`, the
-end pin fits the chest, and the lower bout is not below the knees, clamped to the real sizes
-(`REAL_CELLOS`, from a 1/10 to a 4/4). The cast matrix gives this size to a recast cellist, and a
-new cellist species takes it as its `celloScale`. The reach limit of the Tripo beagle fails at
-each size, so the rule gives it the clamp. Its cello keeps the share of the body that the clamp
-has at the H of the dog of main, because the body scales to a larger H (4.4), and the scroll must stay beside the left ear (`celloScale` of the dog). Each cello
-gets the end pin of its body (`celloPinOf()`), so that the top of its back rests on the chest at
-the lean of `CELLO_PLACE`, as a cellist sets the end pin.
+stands, and the podium keep their sizes in meters. The arms of each body keep their chosen length,
+and a species with short arms plays a smaller instrument (`SCALED_INSTRUMENTS`, the scale fields
+of `SpeciesParams`), as a child plays a fractional violin or a small lever harp. A smaller
+instrument shrinks toward the mouth or the base, so the mouth keeps its place.
 
-The size rule of the winds (`windRule()` of `tools/rig/src/wind-size.ts`) sizes a trumpet, a clarinet, or
-a flute for the arms: the largest size at which each palm reaches its grip in the playing pose
-with at most `WIND_REACH_SHARE` of the arm, so that each elbow keeps a bend, as the monkey at its
-trumpet. The size stays between the smallest real instrument with the same hold and fingering (a
-pocket trumpet, an E-flat clarinet, a piccolo) and the size of the app (`REAL_WIND_SIZES`), because
-a player with long arms bends the elbows more and plays the standard instrument. When no real size
-passes, the rule takes the real size with the nearest grips. The cast matrix gives this size to a
-recast wind player. A smaller wind does not bring a mouth that is far in front of the shoulders
-nearer, so a long muzzle or a deep body still misses its grips at the smallest size.
+- **Violin rule.** A violin shop sizes a violin so that, with the left arm extended, the scroll
+  lies in the middle of the palm (`pnpm hold-reach`). A species can take a larger violin or viola
+  than the rule gives, up to the largest size with which its left paw reaches the fingerboard near
+  the nut from the place on the collarbone (`BowedRig.stopRange`), because an instrument at the
+  size of the rule reads as a toy in the hall view. The bow plays only the part of the hair that
+  the right arm reaches (`BowedRig.bowRange`).
+- **Cello rule** (`celloRule()` of `tools/rig/src/cello-size.ts`). The largest cello at which the
+  left paw reaches the first position with the elbow bent to at most `CELLO_ELBOW`, the end pin
+  fits the chest, and the lower bout is not below the knees, clamped to the real sizes
+  (`REAL_CELLOS`). The cast matrix gives this size to a recast cellist, and a new cellist species
+  takes it as its `celloScale`. Each cello gets the end pin of its body (`celloPinOf()`), so that
+  the top of its back rests on the chest at the lean of `CELLO_PLACE`, as a cellist sets the end
+  pin.
+- **Wind rule** (`windRule()` of `tools/rig/src/wind-size.ts`). The largest trumpet, clarinet, or
+  flute at which each palm reaches its grip in the playing pose with at most `WIND_REACH_SHARE` of
+  the arm, so that each elbow keeps a bend. The size stays between the smallest real instrument
+  with the same hold and fingering (a pocket trumpet, an E-flat clarinet, a piccolo) and the size
+  of the app (`REAL_WIND_SIZES`), because a player with long arms plays the standard instrument.
+  When no real size passes, the rule takes the real size with the nearest grips. A smaller wind
+  does not bring a mouth that is far in front of the shoulders nearer.
 
 The hold gives the place of each piece in the bind pose of 4.7, in the axes of the model: the
 player faces -z, and its left is -x. An offset in `H` uses the head height of the player. Where
@@ -2134,307 +2127,139 @@ the body sets the hold, the instrument fits the body, as the table names.
 
 | Instrument | Model and hold |
 | --- | --- |
-| Violin, viola | An arched body with f-holes, a scroll, a bridge, four strings, a chin rest, a shoulder rest, and a bow. Under the chin on the left shoulder. The shared violin hold places the violin on the left collarbone from the body (5.3). The cat plays a small viola near the neck. A species grip puts the bow stick in the closed right paw, with the frog under the little-finger side (`SpeciesParams.bowGrip`, `pnpm wind-grip`). The rabbit holds it across the palm in the hollow under the curled digits, and its bow paw turns on the stick (`stickTurnR`, 5.3), so that the digits close over the stick in each pose. Reason: with the stick through the middle of the rabbit paw, the stick went through the flesh, and the digit tips stood 3 cm off it. |
-| Cello, contrabass | The violin form with an end pin of a thin steel rod and a round rubber tip (`celloPinOf()`, `endPinLength()`, `END_PIN`). The cello leans back between the knees, at a place from the body (5.3). The contrabass has sloped shoulders and machine heads, and stands upright at the left side of the standing hippo, in front of its belly, at a place from the body (5.3). The hippo plays a smaller contrabass (`bassScale`) on a short end pin (`BASS_END_PIN`), so that the upper bout stands below the left shoulder and the left arm passes over it. |
-| Harp | The base on the floor with the pedals at the hooves, in front of the chest, and the top of the soundbox against the chest, in front of and below the right shoulder. The deer plays a harp of 0.975 (`harpScale`), upright, diagonal, and as near to the stool as the chest lets it (`HARP_PLACE`). The right arm passes outside the top of the soundbox with the elbow up. Reason for the size: a smaller harp read as the harp of a child. Reason for the place: at the right of the chest, the shortest treble strings of a harp larger than 0.85 stand beside the right shoulder, so the right upper arm goes through them. |
+| Violin, viola | Under the chin on the left shoulder. The shared violin hold places the violin on the left collarbone from the body (5.3). A species grip puts the bow stick in the closed right paw, with the frog under the little-finger side (`SpeciesParams.bowGrip`, `pnpm wind-grip`). A bow paw can turn on the stick (`stickTurnR`, 5.3), so that the digits close over the stick in each pose. |
+| Cello, contrabass | An end pin of a thin steel rod with a round rubber tip (`celloPinOf()`, `endPinLength()`, `END_PIN`). The cello leans back between the knees, at a place from the body (5.3). The contrabass stands upright at the left side of the standing hippo, in front of its belly (5.3). The hippo plays a smaller contrabass (`bassScale`) on a short end pin (`BASS_END_PIN`), so that the left arm passes over the upper bout. |
+| Harp | The base on the floor with the pedals at the hooves, and the top of the soundbox against the chest, in front of and below the right shoulder (`HARP_PLACE`), upright and diagonal. The right arm passes outside the top of the soundbox with the elbow up, because at the right of the chest the treble strings stand beside the right shoulder. The deer plays a harp a little smaller than the app harp (`harpScale`), because a smaller harp reads as the harp of a child. |
 | Piano | Larger than a real grand piano (`PIANO_SCALE`), on longer legs (`PIANO_LIFT`), so the forearms of the polar bear are almost level with the keys. The keys stand in front of its belly (`PIANO_FRONT_H`). |
-| Flute, oboe, clarinet, bassoon | The lip plate, the reed, or the mouthpiece at the mouth. The flute points to the right, and the bassoon crosses the body to the left. The shared flute and clarinet holds take their arms from the body (5.3). The mouse plays a smaller oboe (`oboeScale`), and its shoulders turn forward, so that the short arms of its source reach the grips (5.3). A recast flute or clarinet takes the size rule of the winds. |
-| Horn, trumpet, trombone, tuba | The mouthpiece at the mouth. The coil of the horn stands in front of the right side of the chest, and its bell opens back and to the right beside the belly (`HORN_PLANE`). The monkey plays a smaller trumpet (`trumpetScale`), and the rhino has a longer lead pipe (`tubaPipe`). A recast trumpet takes the size rule of the winds. A smaller trumpet or trombone keeps the footprint of the instrument of the app, so that no seat moves. |
+| Flute, oboe, clarinet, bassoon | The lip plate, the reed, or the mouthpiece at the mouth. The flute points to the right, and the bassoon crosses the body to the left. The shared flute and clarinet holds take their arms from the body (5.3). The mouse plays a smaller oboe (`oboeScale`), and its shoulders turn forward, so that its short arms reach the grips (5.3). |
+| Horn, trumpet, trombone, tuba | The mouthpiece at the mouth. The coil of the horn stands in front of the right side of the chest, and its bell opens back and to the right beside the belly (`HORN_PLANE`). The monkey plays a smaller trumpet (`trumpetScale`), and the rhino has a longer lead pipe (`tubaPipe`). A smaller trumpet or trombone keeps the footprint of the instrument of the app, so that no seat moves. |
 | Timpani | Kettles of the real size in an arc. The kettles of the elephant move to its short arms, with a gap for its trunk (`TIMPANI`). |
-| Percussion | Drums, a xylophone, a triangle, and a tambourine within the reach of the badger, and a suspended cymbal (`cymbalForm`, `SUSPENDED_CYMBAL`). The bass drum has the size of a person-sized drum at the scale of the badger crown (`BADGER_SCALE`), so it follows the body. Its beater keeps the real length in front of the grip, as the snare sticks (`BASS_DRUM.mallet`), because a beater at the scale looked as a ball on the fist. The xylophone bars stand below the shoulder joints of the badger (`XYLOPHONE.barHeight`). The section "Percussion" below gives their parts. |
+| Percussion | Drums, a xylophone, a triangle, and a tambourine within the reach of the badger, and a suspended cymbal (`cymbalForm`, `SUSPENDED_CYMBAL`). The bass drum follows the body (`BADGER_SCALE`), and its beater keeps the real length in front of the grip (`BASS_DRUM.mallet`), because a beater at the scale looks like a ball on the fist. The xylophone bars stand below the shoulder joints of the badger (`XYLOPHONE.barHeight`). |
 | Choir folder | In both flippers, in front of the chest (`CHOIR_FOLDER`). |
-| Baton | The handle in the closed paw, and the stick out between two digits on the thumb side, as a conductor holds it between the thumb and the first finger with the handle in the hand (`BATON_GRIP`, `BATON_ALONG`). |
+| Baton | The handle in the closed paw, and the stick out between two digits on the thumb side, as a conductor holds it between the thumb and the first finger (`BATON_GRIP`, `BATON_ALONG`). |
 
 Each mallet, stick, and beater slants down toward the line of the forearm, as a real player holds
 the shaft along the thumb (`malletTilt`). Each shaft of the badger but the triangle beater takes
-one angle (`PAW_TILT`), so that it crosses the palm under the curled claws and leaves the fist at
-the thumb side. The triangle beater slants a little less (`TRIANGLE.malletTilt`), and the claws
-also close on it. The timpani mallet slants further, so that the shaft runs along the stump of
-the elephant and leaves its end below the nails (`TIMPANI.malletTilt`, `malletSpotL`). The paw holds each snare stick one third up from the
-butt (`SNARE_DRUM.malletButt`), as a real player holds the fulcrum, and keeps the full length in
-front of the grip (`SNARE_DRUM.stick`), because the short arms reach the head only with it. No
-vertex of a player is below the floor.
+one angle (`PAW_TILT`), so that it crosses the palm under the curled claws. The triangle beater
+slants a little less (`TRIANGLE.malletTilt`). The timpani mallet slants further, so that the
+shaft runs along the stump of the elephant (`TIMPANI.malletTilt`, `malletSpotL`). The paw holds
+each snare stick one third up from the butt (`SNARE_DRUM.malletButt`), as a real player holds the
+fulcrum, with the full length in front of the grip (`SNARE_DRUM.stick`). No vertex of a player is
+below the floor.
 
-**Bowed strings** (`models/instruments/strings.ts`). The strings stay at one height over the board
-(`VIOLIN`), because the holds and the play targets read that height. On the violin and the viola,
-the body tilts against the strings by the neck set (`NECK_SET`), as the neck angle of a real violin.
-The neck end of the body rises toward the strings, and the tail end keeps the place of the chin
-rest. Thus the bridge is as high as a real bridge, the neck stands a little over the top edge, and
-the end of the board stands clear of the arch. The bridge, the tailpiece, the saddle, the foot of the
-chin rest, the shoulder rest, and the heel follow the body. With the body parallel to the strings,
-the side view did not read as a violin. Past the heel, the neck and the
-board are as deep as a real neck at the scale of the model (`NECK_RINGS`), so the neck reads thin
-under the left paw, and the paw of the hippo does not go through it. The violin board is thinner,
-with near-vertical sides, and the top of the neck is as wide as its underside (`FINGERBOARD.violin`,
-`FINGERBOARD.sides`). Reason: the dark underside of a sloped side read as a gap between the board
-and the neck. The top of the violin board lies just under the strings, as on a real violin: the
-strings are low at the nut, higher at the end, and highest over the side of the G string. The neck
-and the head rise with the board (`NECK_LIFT`), so the neck keeps the depth of a real neck and the
-nut does not stand as a post over the board. The play targets stay on the strings, so no pose
-changes. The cello and the contrabass keep a lower board, because a higher board put the left paw
-of the hippo deeper into it. The chin rest of the violin and
-the viola is at the left of the tailpiece, on the side of the G string (`CHIN_REST`), because a
-violinist rests the left side of the jaw on it. It is a thin cup in the form of a kidney, as a
-Guarneri chin rest, on a narrow foot near the tail end (`chinRestCup()`). Its outer side follows the
-edge of the lower bout, its tail side stays inside the edge, and its rim is higher on that side. The chin grip stays a little above the
-dish, so the holds do not change. Two silver barrels clamp it to the rib under its outer side, off
-the middle of the tail end, so that the rest place beside the thigh (5.2) does not put them into the
-body. It is a dark rosewood, lighter than the ebony (`chinRest`), because a black cup read as a
-solid block. The shoulder rest is a bent bar under the back of the lower bout, with a foot on each
-rib (`SHOULDER_REST`), because a violinist holds the instrument between the chin rest and the
-shoulder rest. Its high end is on the side of the E string, because the left shoulder and the upper
-arm lie under that side in the hold. The ridge of the bar points to the violin, and the outer face
-of each foot stays inside the edge of the top. Thus only a small foot shows at each rib from the
-front, and no edge stands out at the sides. The bar and the feet stay close under the back, because
-longer feet read as black spikes out of the side of the body in a side view. It is a dark gray plastic (`shoulderRest`). The strings
-of the violin and the viola have a triangle section (`STRING_SECTION`), because they are about 1 mm
-thick on the stage, so the rests fit in the triangle budget. The layout reads a simple box of each
-bowed string (`addLayoutSpace()`), so a change of the detail does not move the seats. The parts
-follow a real instrument, and the points that the holds read stay: the nut, the bridge, the strings,
-the bow contact, and the end pin.
+These rules hold for each instrument model:
 
-- **Body.** A smooth curve through the points of the outline gives the upper bout, the C-bouts,
-  and the lower bout (`VIOLIN_OUTLINE`, `BASS_OUTLINE`, `smoothHalf()`). The tip of each corner
-  stays sharp. The cello and the contrabass have more points than the violin (`OUTLINE_POINTS`),
-  because they are large in the close shots. The top and the back rise in an arch of several
-  levels to a flat middle under the bridge (`TOP_LEVELS`). The violin has a higher back arch and
-  lower ribs than the cello (`VIOLIN_LEVELS`, `CELLO_LEVELS`), as a real violin. The contrabass has a flat back with a
-  break near the neck (`BASS_BREAK`). The curve and the arches stay inside the earlier outline of
-  straight segments, except near the two ends of the outline. Reason: a curve through the points
-  of the earlier outline put the paws of the hippo deeper into the contrabass.
-- **Head.** The pegbox is hollow, with a dark open slot (`PEGBOX`). Its back slopes down from
-  the neck to the scroll (`SCROLL.nutRing`). The ebony pegs cross the slot, with a collar and a
-  round thumb piece that stand out as far as on a real violin (`PEG_PROFILE`). The contrabass has brass machine heads: a
-  plate on each side, keys with an oval paddle, and a roller across the slot for each string
-  (`MACHINES`).
-- **Tail end.** The ebony tailpiece has a round top end (`TAILPIECE`), and an ebony saddle lies on
-  the edge of the top. On the cello and the contrabass, a tailgut goes over the saddle to the end
-  pin holder (`TAIL_END`). The cello has four silver fine tuners (`FINE_TUNERS`). The cello and
-  the contrabass have light metal strings.
-- **End pin.** A thin steel rod with a round black rubber tip, and an ebony holder with a silver
-  ring at the tail end (`END_PIN`). Each ring of the tip stands high enough over the floor point,
-  so that no point of the tip goes below the floor at the lean of the cello.
-- **Depth.** No two faces that face the same way lie close over each other, as on the piano. The
-  slot of the pegbox is a hollow with its floor far below the walls. The f-holes are the only
-  marks on a face, and they lie `F_HOLE.lift` above the arch.
+- **Real parts.** Each model follows the parts of a real concert instrument, in the style of the
+  scene. The technique references of `docs/reference/` give the real parts. The points that the
+  holds and the play targets read stay when the detail changes: the nut, the bridge, the strings,
+  the bow contact, the end pin, the mouth, the grips, the grip tubes, the bell of the horn, the
+  slide line, the heads, the bars, and the strike targets.
+- **Layout.** The layout reads the simple form of each bowed string, wind, and percussion piece
+  (`addLayoutSpace()`, `wind-space.ts`, `InstrumentPiece.footprint`, `PieceBuilder.space()`,
+  `MalletHold.space`), so a change of the detail does not move the seats. The layout reads the
+  parts of the piano, so a change of its case or its lid moves the seats near it.
+- **Depth.** Two faces that face the same way and cover each other lie at least 2 cm apart, or
+  the hidden face is not there (`PIANO_INSIDE`). Reason: the depth steps of the far camera are some
+  millimeters, so nearer faces flash.
+- **Round parts.** A large round part, such as a bass drum head, a cymbal rim, or a mallet head,
+  has more faces around its axis (`CYMBAL_SEGMENTS`, `roundMallet()`), because its corners show in
+  a close shot.
+- **Closed solids.** The clearance probes read only the closed shells of an instrument
+  (`instrumentSurface()` of `pose/test-sweep-roles.ts`, 9.3). Thus each kettle and each drum is one
+  closed profile from head to head over its hoops, and each cymbal one closed profile.
+
+**Bowed strings** (`models/instruments/strings.ts`). The strings stay at one height over the
+board (`VIOLIN`), because the holds and the play targets read that height. On the violin and the
+viola, the body tilts against the strings by the neck set (`NECK_SET`), as the neck angle of a real
+violin, because a body parallel to the strings does not read as a violin from the side. The neck
+and the board have the depth of a real neck at the scale of the model (`NECK_RINGS`,
+`FINGERBOARD`, `NECK_LIFT`). The cello and the contrabass keep a lower board, so that the left paw
+of the hippo stays out of it. The chin rest is at the left of the tailpiece (`CHIN_REST`,
+`chinRestCup()`), because a violinist rests the left side of the jaw on it. The shoulder rest is a
+bent bar under the back of the lower bout (`SHOULDER_REST`), with its high end on the side of the E
+string. The strings of the violin and the viola have a triangle section (`STRING_SECTION`), so the
+rests fit in the triangle budget. The body comes from a smooth curve through the points of the
+outline (`VIOLIN_OUTLINE`, `BASS_OUTLINE`, `smoothHalf()`, `TOP_LEVELS`), and it stays inside the
+straight outline of the older model, so the paws of the hippo do not go deeper into the
+contrabass.
 
 **Piano** (`models/instruments/piano.ts`). A concert grand: 88 separate keys, a lyre, and three
 brass pedals in the sizes of a real grand piano (`PIANO_PEDALS`). The lift raises the case, the
 keys, the lid, and the bar of the lyre, and the pedals stay on the floor. Each key turns down with
-its notes (`PIANO.keyDip`), and the damper pedal goes down under the right foot (5.3). The parts
-follow a real grand:
-
-- **Case.** The plan has a straight bass side at the left of the player, a short straight treble
-  side, a bent side in an S curve, and a round tail (`CASE_PLAN`). A smooth curve through its
-  points gives a round rim with no facets. The rim wall has one thickness (`PIANO_INSIDE.rim`) and
-  is open at the front between its two arms.
-- **Inside.** A gold plate covers the soundboard to a narrow band at the rim, with a row of round
-  holes through it. Two rows of tuning pins stand on its front. Thin steel strings run from the pins back to
-  the edge of the plate, and the copper bass strings fan out over them to the tail, as the
-  overstrung bass. A row of dampers lies on the strings behind the desk, and the highest strings
-  have none (`PIANO_INSIDE`).
-- **Front.** A cheek block closes each end of the keys, a key slip runs in front of them, and the
-  open fallboard stands over their back ends. The music desk stands on a rail on the front of the
-  rim, just behind the fallboard, and leans back with a ledge for the music (`PIANO_FRONT`). The
-  sheet music lies in a frame of the desk, and the scene prints music on it, as on the stands.
-- **Lid.** The lid has the outline of the rim and closes onto it. It hinges on the bass side, and
-  its front flap lies folded back on it, so the desk stands in front of the lid. The prop stick
-  stands on the rim of the bent side near the front and holds the lid near its edge (`PIANO_LID`).
-- **Legs and lyre.** Three legs taper down to a wider foot (`PIANO_LEGS`). The lyre has two flat
-  posts, the rod of the sostenuto pedal between them, and two braces back to the case.
-- **Depth.** Two faces that face the same way and cover each other lie at least 2 cm apart, or
-  the hidden face is not there (`PIANO_INSIDE`). Reason: the far hall camera has a near plane of
-  0.1 m and a 24-bit depth buffer, so its depth steps are some millimeters. Faces nearer than that
-  flashed, such as the pin block in the plane of the plate.
-
-The layout reads the parts of the piano, so a change of the case or the lid moves the seats near
-it by a few centimeters.
+its notes (`PIANO.keyDip`), and the damper pedal goes down under the right foot (5.3). The case
+(`CASE_PLAN`), the inside (`PIANO_INSIDE`), the front (`PIANO_FRONT`), the lid (`PIANO_LID`), and
+the legs (`PIANO_LEGS`) follow a real grand. The sheet music lies in a frame of the desk.
 
 **Harp** (`models/instruments/harp.ts`). A concert pedal harp in the varnished maple of
-`harpFrame`, with gilded parts, as a natural Lyon & Healy Style 23. The parts follow a real
-pedal harp (`docs/reference/harp-technique.md`):
+`harpFrame`, with gilded parts, as a natural Lyon & Healy Style 23
+(`docs/reference/harp-technique.md`).
 
-- **Column.** A fluted shaft between a gilded foot and a gilded crown (`COLUMN`). The crown is
-  low, so that it stands below the muzzle of the deer in a side view.
-- **Neck.** An S curve (`HARP.neck`): it falls from the crown, rises in a hump over the middle
-  strings, and falls onto the top of the soundbox. It is thinner and lower toward the soundbox
-  (`NECK`), so that its slim end fits on the narrow top of the soundbox and stays off the right
-  shoulder of the player. A brass plate covers the bottom of each side
-  over the strings (`NECK`), as the plates of the action. The crown and the neck near it stand
-  lower than on a concert harp (`HARP.column`). Reason: the long muzzle of the deer reaches over
-  the neck near the crown, and the head of a harpist does not rest on the harp.
-- **Soundbox.** A round back of five staves and a flat spruce soundboard, wide and deep at the
-  base and narrow and shallow at the top (`SOUNDBOX`). The strings start in a center strip of the
-  soundboard, and the middle stave of the back has four holes. Reason for the narrow top: it stands
-  at the right side of the chest of the player, and a wider and deeper top went into the chest of the
-  deer.
-- **Base.** A bevelled pedestal with seven brass pedals in a fan at the end of the player: D, C,
-  and B at the left, and E, F, G, and A at the right, as the harpist sees them (`HARP_PEDALS`).
-  Each pedal is one part, in the order of `HARP_PEDALS.order`, so that a pose can move it. A pedal
-  has three notches: flat at the top, natural in the middle, and sharp at the bottom.
-  `harpPedalEnds()` gives a pedal in a notch, and `harpPedalFoot()` the point where the hoof
-  presses it. The model shows each pedal in the natural notch, and the scene turns each pedal
-  around its root into the notch of the pose (`PedalTurn`, `applyPedals()` of `scene/player.ts`),
-  as it turns the piano keys.
-- **Strings.** 47 strings, one for each natural note from C1 to G7 (`HARP.strings`), so that the
-  colors of a real harp fall on the correct notes. The C strings are red and the F strings dark
-  blue. The bass strings are silver wound wire, the middle strings gut, and the treble strings a lighter
-  nylon, thinner toward the treble (`STRINGS`). Each string is one part: a prism of three sides
-  with open ends, from the center strip up into the neck. Thus the clearance probes do not read
-  the strings as a part of the frame. A bronze wire under the warm light read as one red area
-  beside the red C strings, so the wires are silver. The strings fill the frame, as on a concert
-  harp: the bass string starts near the bottom of the soundboard and ends in the neck near the
-  column, and the treble string ends where the neck meets the soundbox (`STRINGS.ends`). The
-  foot of the soundbox stands near the foot of the column (`HARP.soundbox`), so that the long bass
-  strings can start low.
+- **Frame.** The crown and the neck near it stand lower than on a concert harp (`COLUMN`,
+  `HARP.column`, `NECK`), because the long muzzle of the deer reaches over the neck near the crown.
+  The top of the soundbox is narrow (`SOUNDBOX`), because it stands at the right side of the chest
+  of the player.
+- **Pedals.** Seven pedals in a fan at the end of the player (`HARP_PEDALS`). Each pedal is one
+  part, so that a pose can move it into its notch (`harpPedalEnds()`, `harpPedalFoot()`), and the
+  scene turns each pedal around its root (`PedalTurn`, `applyPedals()` of `scene/player.ts`), as it
+  turns the piano keys.
+- **Strings.** One string for each natural note from C1 to G7 (`HARP.strings`), so that the colors
+  of a real harp fall on the correct notes: the C strings red and the F strings dark blue. The bass
+  wires are silver, because a bronze wire reads as one red area beside the red C strings. Each
+  string is one part, so that the clearance probes do not read the strings as a part of the frame.
+  The strings fill the frame, as on a concert harp (`STRINGS.ends`).
 - **Pluck points.** `harpStringPosition()` gives the pluck point of the string of the key: the
-  share `PLUCK.share` of the string from the soundboard up to the bottom of the neck, as harpists
-  pluck at one third to two fifths of the string (harp 7.3). Thus the bass strings are plucked
-  low, and the treble strings near the top of the soundbox.
-- **Swing.** A plucked string swings (5.3), and the scene draws it as a camera with a long
-  shutter sees it: the envelope of the swing, as a translucent band (`scene/harp-strings.ts`).
-  A sampled swing flickers at each frame rate, and the envelope stays steady. Each string line
-  (`InstrumentStrings`) holds the largest swing of a loudest pluck (`STRINGS.swing`), larger in
-  the bass than in the treble. The swing follows an ellipse whose long axis lies across the
-  string, near the plane of the strings (`STRINGS.swingTilt`, `swingCross`), as a measure of real
-  plucks gives (harp 5).
-
-The band of a string is a strip of `BAND_SEGMENTS` segments, one border at the pluck point. The
-vertex shader turns it to the camera and widens it by the radius of the wire and the part of the
-swing that the camera sees across the string. The form goes from the triangle of the pluck to
-the arc of the first mode. Each pixel takes the share of the time in which the wire covers it,
-as a mean over the pixel, so the band is brightest at its edges, where the wire turns. The
-normal of a round wire across the band keeps the light along the string. While a band shows,
-the part of its string closes onto its line (`applyStrings()` of `scene/player.ts`), so the
-player of a harp has positions of its own, as a pianist has for its keys.
-
-- **Strength.** `STRING_SWING.strength` scales the real swing, because a swing of a few
-  millimeters on the harp of the deer does not show in a stage shot. `STRING_SWING.density`
-  scales the coverage, because the blur of a thin pale string on the pale harp almost
-  disappears. `STRING_SWING.opacity` caps the opacity of each pixel of a band, because the bass
-  strings stand closer than the width of their bands: with no cap, a group of plucked bass
-  strings filled one solid area. All three are look paths (`LOOK_ROOTS`), such as
-  `?look={"STRING_SWING.strength":3}` on the dev server.
+  share `PLUCK.share` of the string from the soundboard, as harpists pluck at one third to two
+  fifths of the string (harp 7.3).
+- **Swing.** A plucked string swings (5.3), and the scene draws it as a camera with a long shutter
+  sees it: the envelope of the swing, as a translucent band (`scene/harp-strings.ts`), because a
+  sampled swing flickers at each frame rate. The swing of a loudest pluck (`STRINGS.swing`) follows
+  an ellipse across the string (`STRINGS.swingTilt`, `swingCross`), as a measure of real plucks
+  gives (harp 5). Each band is a strip of `BAND_SEGMENTS` segments that the vertex shader turns to
+  the camera, and each pixel takes the share of the time in which the wire covers it. While a band
+  shows, the part of its string closes onto its line (`applyStrings()` of `scene/player.ts`).
+- **Look of the swing.** `STRING_SWING.strength` scales the real swing, because a swing of a few
+  millimeters does not show in a stage shot. `STRING_SWING.density` scales the coverage, and
+  `STRING_SWING.opacity` caps the opacity of a pixel, so that a group of plucked bass strings does
+  not fill one solid area. All three are look paths (`LOOK_ROOTS`).
 - **Cost.** The bands are one draw for each harp player, with alpha blend and no depth write, so
-  the depth passes and the shadow map skip them. A still harp has an empty draw range, so it
-  draws no band. The bands are not in the triangle budget of the harp, because they are no part
-  of the model. All tiers show them.
-
-The frame stays in the triangle budget of the harp (`INSTRUMENT_BUDGETS`).
+  the depth passes and the shadow map skip them. A still harp draws no band. The bands are not in
+  the triangle budget of the harp (`INSTRUMENT_BUDGETS`), because they are no part of the model.
 
 **Percussion** (`models/instruments/percussion.ts`). Each instrument follows a real concert
-instrument, with the polished finishes of the other instruments
-(`docs/reference/percussion-technique.md` 10). The heads, the bars, the strike targets, and the
-grips keep their places, so the holds and the strikes do not change with the detail.
-
-- **Timpani.** Each kettle follows the timpani of `orchestra-latest.png` and a Ludwig Grand
-  Symphonic timpano (`KETTLE`): a deep copper bowl, a black counter hoop with a chrome top that
-  slopes down from the edge of the head, eight black tension rods with chrome lugs down to a base
-  ring, three legs with casters, and a balanced action pedal at the side of the player.
-- **Drums.** One builder makes the shell, the heads, the hoops, the lugs, and the tension rods of
-  each drum (`addDrum()`). The bass drum has wood hoops and 12 lugs, as a Yamaha CB-7036
-  (`BASS_DRUM_LOOK`), and lies on the rubber pads of two black A frames with casters. It has more
-  faces around its axis than the snare drum, because its large round head showed its corners. The
-  snare
-  drum has triple flanged chrome hoops and 10 lugs, as a Ludwig Supraphonic (`SNARE_DRUM_LOOK`),
-  a strainer, snare wires under the bottom head, and a basket stand. Both shells have one
-  lacquer, as a matched set. Each hoop rises a few millimeters over its head, so that a stick or a
-  beater at the head does not touch it.
-- **Cymbals.** A bell, a domed bow, and a thin rim (`CYMBAL_RINGS`). The rings of the bow
-  alternate a polished and a groove bronze, as the lathe grooves of a cymbal. The bow stays near
-  the straight bow of the layout form, so that a mallet at the edge strikes it at the same height.
-  The cymbal has more faces around its axis than the snare drum (`CYMBAL_SEGMENTS`), because the
-  rim of the suspended cymbal showed its corners in the close shots.
-  A hand cymbal has a leather strap, and the suspended cymbal sits between felt washers under a
-  wing nut.
-- **Small percussion.** A padded trap table stands in front of the player, and a stand with a hook
-  for the triangle at its left (`TRAP_TABLE`). The post of the stand is out to the left of the hook
-  (`TRAP_TABLE.post`), so that it stays clear of the left arm. The tambourine, the triangle, and the
-  beater each have a copy on the table or the stand and a copy in a paw (`TABLE_PLACES`,
-  `PieceCopies`). The scene moves the corners of the copy that the pose does not show to one point.
-  The table keeps the footprint of the old tambourine stand, so the seats do not move. The
-  tambourine has a wood frame, a head, and five pairs of jingles in slots. The triangle is one rod
-  with round corners and one open corner (`TRIANGLE`).
-- **Xylophone.** Rosewood bars in the layout of a keyboard, at the small sizes of `XYLOPHONE`.
-  Under each bar hangs an aluminum tube a quarter of the wavelength of its note long, and a rail
-  runs under each node line of the bars, where a free bar does not move (`XYLOPHONE_FRAME`).
-- **Mallets.** Each mallet has a look of its own (`MalletLook`): a felt ball on the timpani
-  mallets and the bass drum beater, a yarn ball on the cymbal mallets, a rubber head on the
-  xylophone mallets, a hickory snare stick with a taper and a bead, and a steel triangle beater
-  with a grip sleeve. The felt and the yarn heads take the finish `felt` (4.5), and the hard
-  rubber heads take the soft gloss of `varnish`, so that each head shades round. A larger head
-  has more faces around its axis (`roundMallet()`), because a head of 6 faces showed a hexagon
-  in its outline. The timpani mallets have thicker shafts of a warm maple (`TIMPANI.shaft`,
-  `malletShaft`), as the mallets of `orchestra-latest.png`, because thin pale shafts read as
-  sticks in the large stump paws of the elephant.
-
-These rules hold for the models:
-
-- **Closed solids.** The clearance probes read only the closed shells of an instrument
-  (`instrumentSurface()` of `pose/test-sweep-roles.ts`, 9.3). Thus each kettle and each drum is
-  one closed profile from head to head over its hoops, and each cymbal one closed profile. The
-  hoops are a part of the profile, because a point in two overlapping shells reads as outside.
-- **Layout.** Each piece adds its old simple form to its footprint (`PieceBuilder.space()`,
-  `MalletHold.space`), as the bowed strings do, so that a change of the detail does not move the
-  seats.
+instrument (`docs/reference/percussion-technique.md` 10): the timpani of `orchestra-latest.png`
+and a Ludwig Grand Symphonic timpano (`KETTLE`), drums of one builder (`addDrum()`,
+`BASS_DRUM_LOOK`, `SNARE_DRUM_LOOK`), cymbals with lathe rings (`CYMBAL_RINGS`), a xylophone with
+a tube under each bar (`XYLOPHONE`, `XYLOPHONE_FRAME`), and a mallet look for each mallet
+(`MalletLook`). Each hoop rises a little over its head, so that a stick at the head does not touch
+it. A padded trap table stands in front of the player, with a stand for the triangle at its left
+(`TRAP_TABLE`), and the post of the stand stays clear of the left arm (`TRAP_TABLE.post`). The
+tambourine, the triangle, and the beater each have a copy on the table and a copy in a paw
+(`TABLE_PLACES`, `PieceCopies`), and the scene moves the corners of the copy that the pose does not
+show to one point. The timpani mallets have thick shafts of a warm maple (`TIMPANI.shaft`,
+`malletShaft`), because thin pale shafts read as sticks in the large stump paws of the elephant.
 
 **Winds** (`models/instruments/woodwinds.ts`, `brass.ts`). Each wind follows the parts of a real
-orchestral instrument (`docs/reference/wind-technique.md` 6), in the style of the scene.
-A bent brass tube is one smooth solid along its path (`tubeAlong()` and `rounded()` of
-`tubing.ts`), so it shows no seam at a bend.
+orchestral instrument (`docs/reference/wind-technique.md` 6). A bent brass tube is one smooth
+solid along its path (`tubeAlong()` and `rounded()` of `tubing.ts`), so it shows no seam at a
+bend. The mouthpieces, the ferrules, the valve caps, the levers, and the garland of the tuba are
+nickel silver.
 
-- **Flute.** Silver: the head joint with the crown and the lip plate around the dark embouchure
-  hole, the body joint and the foot joint with a ring at each tenon, and the key cups on the top
-  with their rod at the side of the audience.
-- **Oboe and clarinet.** The polished black wood with silver rings at the joints, and the silver
-  key cups and rods on the front, where the fingers close the holes. The oboe has a double reed of
-  cane bound with thread, and a narrow bell with a rim. The clarinet has a black mouthpiece with
-  the cane reed on the side of the player, a silver ligature with two screws, a barrel, two
-  joints, a thumb rest at the back, and a wide bell that turns in at the rim.
-- **Bassoon.** A dark red stained maple (`bassoonStain`): the boot joint as an oval around both
-  bores with the silver cap of its U-tube, the wing joint, the long joint, and the bell joint, with
-  silver rings, key rods, and cups. The silver bocal rises from the wing joint in an S curve and ends
-  in a straight part that comes into the mouth from the front left (`BOCAL_END`), with the reed, a
-  blade of cane bound with thread. Reason: with a short straight part and a thin tube, the bocal
-  read as a vertical wire that ended at the front teeth. The reed lies near the long joint (`BASSOON_REED`), so that the long
-  joint passes beside the long muzzle of the beaver. The beaver turns the left side of the bassoon
-  forward (`BEAVER_PLAY_TURN`), so that from the front left the long joint crosses the muzzle in
-  front of the eye, in place of the cheek next to the eye.
-- **Trumpet** (`TRUMPET`). The lead pipe passes the valves at their left to the main tuning slide
-  in front of them. The bell bow behind the valves brings the bell pipe forward at the height of
-  the valve tops, so the bell lies above the lead pipe, as on a real trumpet. Three piston valves
-  with pearl buttons, the saddle of the first valve slide, and the ring of the third valve slide.
-- **Trombone.** The inner slide and its stockings are nickel silver. The outer slide is one bent
-  tube with a ferrule at each open end and a dark bumper on its bow. The bell section has a short
-  tuning slide that ends beside the cheek (`TROMBONE_BACK`), so that it stays out of the big head
-  of the panda with the slide toward the audience. The counterweight touches the outer side of the
-  bow, at the middle between its legs.
-- **Horn** (`HORN`). A double horn in the axes of its coil. The lead pipe goes along the tangent
-  to the hoop and then around the hoop to the valves. The bell branch leaves the last valve, goes
-  out to the outer hoop (`HORN.hoopFrom`), and widens along the hoop into the bell tail, which
-  leaves the coil outside the hoop and ends inside the throat of the bell. The throat of the bell
-  is wide (`HORN_FLARE`). Four rotary valves with silver caps and the levers of the left fingers,
-  the loops of the F side and the B♭ side, and the valve slides. `HORN_PLANE` puts the coil in front
-  of the right side of the chest. Reason: a straight lead pipe from the lips to a coil at the
-  belly looked like a drinking straw, and the throat of a real horn takes the right hand. The
-  space of the layout keeps the older horn, so that no seat moves.
-- **Tuba.** A top-action tuba: the bell branch widens more and more toward the bell, and above the
-  grip of the left paw it leans out to the left (`TUBA_BELL_LEAN`), so that the rim of the bell
-  stays off the cheek and the eye of the rhino. The bell flares fast near the rim to a bead, and a
-  garland of nickel silver goes around the flare (`TUBA_FLARE`, `TUBA_GARLAND`), because a
-  straight cone up to the rim read as a funnel. The bottom bow joins it to the valves, and four
-  piston valves have pearl buttons. The long slide of the first valve crosses the front of the
-  tuba below the grip of the left paw (`TUBA_LONG_SLIDE`), and the slides of the other valves hang
-  at the right of the valves. Reason: with only short slides at the right, the tuba read as a cone
-  and a bow, as a large saxophone. The lead pipe
-  starts at the end of the mouthpiece shank and goes down in front of the chin, so that no part of
-  it goes into the face. It goes into the front of the first valve casing below its top, so that
-  it stays off the finger buttons.
-
-The mouthpieces, the ferrules, the valve caps, the levers, and the garland of the tuba are nickel
-silver, as on the real instruments. The points that the holds read stay: the mouth, the grips, the grip tubes, the bell
-of the horn, and the slide line. The layout reads the space of the simpler model of each wind
-(`wind-space.ts`, `InstrumentPiece.footprint`), so the detail does not move the seats.
+- **Bassoon.** The bocal ends in a straight part that comes into the mouth from the front left
+  (`BOCAL_END`), because a short straight part reads as a wire that ends at the teeth. The reed
+  lies near the long joint (`BASSOON_REED`), and the beaver turns the left side of the bassoon
+  forward (`BEAVER_PLAY_TURN`), so that the long joint passes in front of the eye.
+- **Trumpet** (`TRUMPET`). The bell lies above the lead pipe, as on a real trumpet.
+- **Trombone.** The bell section has a short tuning slide that ends beside the cheek
+  (`TROMBONE_BACK`), so that it stays out of the big head of the panda.
+- **Horn** (`HORN`, `HORN_FLARE`). A double horn with a wide throat of the bell. `HORN_PLANE` puts
+  the coil in front of the right side of the chest, because a straight lead pipe from the lips to
+  a coil at the belly looks like a drinking straw, and the throat of a real horn takes the right
+  hand. The space of the layout keeps the older horn, so that no seat moves.
+- **Tuba.** A top-action tuba. Above the grip of the left paw, the bell leans out to the left
+  (`TUBA_BELL_LEAN`), so that its rim stays off the face of the rhino. The bell flares fast near the
+  rim (`TUBA_FLARE`, `TUBA_GARLAND`), and the long slide of the first valve crosses the front
+  (`TUBA_LONG_SLIDE`), because a straight cone and short slides read as a funnel or a large
+  saxophone. The lead pipe goes down in front of the chin, so that no part of it goes into the face.
 
 ### Instrument data
 
