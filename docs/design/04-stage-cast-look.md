@@ -1823,33 +1823,28 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
 
 **Camera**
 
-`shots/view.ts` holds the field of view (30°), the default view, the screen rules, and the orbit
-limits. `shots/frame.ts` holds the frame.
+`shots/view.ts` holds the field of view (`FIELD_OF_VIEW`), the default view, the screen rules,
+and the orbit limits. `shots/frame.ts` holds the frame.
 
+- The field of view stays at 30° or less, in each venue and each mode, because a wide lens bends
+  the boxes at the edges of the frame. A change of the default view is a product choice.
 - The default view stands on the audience axis behind the conductor, as `orchestra-latest.png`,
   and looks down at `DEFAULT_ELEVATION` at `DEFAULT_TARGET`. It looks a little less steeply down
-  than the image. This product choice wins over the image. The wide shots of 5.6 look at the same
-  target, and Free mode turns around it (2.5).
-- Each venue changes the default view of Free mode by one shared value (`VENUE_VIEW`, the
-  `VenueView` of `VenueLook`), so that a change of the venue keeps the camera. The view comes
-  from `town-target.webp`: a lower camera, a little farther, with a higher target. The
-  players are in the middle of the frame, and the front edge of the stage is in its lower third.
-  The hall shows the organ and the boxes, the town shows the tree and the cottages, and the
-  island shows the lagoon and the pier. The change fades out with the portrait rule, because a
-  portrait view already shows the venue above the stage. The shots of Cinematic mode do not
-  change.
-- Reason: the user asked for the same camera angle in all venues. A lower view hid the back rows
-  behind the front players, and the plain view showed less of the venue. The hall had a view of
-  its own with a wider lens for a short time, and the user rejected it: a wide lens bends the
-  boxes at the edges of the frame. Do not give a venue a wider lens than the field of view.
+  than the image, and this product choice wins over the image. The wide shots of 5.6 look at the
+  same target, and Free mode turns around it (2.5). The players fill the frame, because a farther
+  and higher view makes them too small and too low in the frame.
+- All venues share one camera angle. Each venue changes the default view of Free mode by one
+  shared value (`VENUE_VIEW`, the `VenueView` of `VenueLook`), so that a change of the venue keeps
+  the camera. The view comes from `town-target.webp`: a lower camera, a little farther, with a
+  higher target. The players are in the middle of the frame, and the front edge of the stage is in
+  its lower third. The change fades out with the portrait rule, because a portrait view already
+  shows the venue above the stage. The shots of Cinematic mode do not change. A lower view hides
+  the back rows behind the front players.
 - The first screen shrinks the frame until the stage is clear of the play button
-  (`clearFirstScreen()`). A stage whose top is below the line of the button already, as in a low
-  view, shrinks toward the top of the canvas, and the factor has a least value, so that a frame
-  never has no size.
+  (`clearFirstScreen()`). A stage whose top is below the line of the button already shrinks toward
+  the top of the canvas, and the factor has a least value.
 - The orbit of Free mode goes down to the default view of a venue when that view is lower than
   the lower limit of the elevation (`lowestElevation()`).
-- Reason: the earlier views stood up to 1.2 times farther with a target 2.6 m higher. The user
-  found the players too small and too low in the frame.
 - The far plane follows the distance to the target (`farPlane()`). A venue can keep a smallest
   far plane (`far` of `VenueLook`), such as the island with its boats on the sea.
 - The default distance (`DEFAULT_DISTANCE_IN_SIDES × S`) is the unit of the wide shots, the
@@ -1857,16 +1852,12 @@ limits. `shots/frame.ts` holds the frame.
   (`PORTRAIT_RULE`). Each player stays whole in each wide shot (`wideView()`), and the frame
   centers on the free area of 2.8 (`viewFrame()`).
 - In the hall, the default view stands inside the room of the film cameras (`ShotRoom`,
-  `StageCamera`, 5.6). The default view of a tall window stands farther than the hall is long,
-  so it moves along its line of sight toward the target, up to the first wall of that room
-  (`fitViewToRoom()`). The default view of a wide window stands inside, so it does not move. The
-  field of view does not change, so the stage of a tall window in the hall fills more of the
-  frame. A narrow phone shows the middle of a large stage, and its outer players touch the edges
-  of the frame or go out of it. The box of the first screen comes from the same camera, so the
-  stage stays clear of the play button. A drag or a zoom of Free mode keeps the camera inside
-  the same room (2.5).
-- Reason: a camera outside the hall saw the stage through the wall at the audience end and
-  through the ceiling.
+  `StageCamera`, 5.6), because a camera outside the hall sees the stage through the walls. The
+  default view of a tall window stands farther than the hall is long, so it moves along its line
+  of sight toward the target, up to the first wall of that room (`fitViewToRoom()`). The field of
+  view does not change, so the stage of a tall window fills more of the frame, and a narrow phone
+  shows the middle of a large stage. The box of the first screen comes from the same camera. A
+  drag or a zoom of Free mode keeps the camera inside the same room (2.5).
 - In Cinematic mode, `setViewOffset()` puts the image of the camera into the letterbox of 2.5,
   with the aspect `CINEMA_ASPECT`. The canvas keeps the size of the window.
 
@@ -1892,34 +1883,31 @@ flute, the oboe, the clarinet, the horn, the trumpet, or the trombone, as in a c
 | Stage           | A slab of side `S` with cut corners (`STAGE_CORNER_CUT`). The walnut stage has a raised lip (`STAGE_LIP`) and lacquered planks. A venue can give its own top, edge, and surface (materials). |
 | Choir risers    | Up to three arc levels behind the orchestra, and a curved stair at each side end (`RISER`).              |
 
-The props give the sheets as plain corners (`buildSheets()` of `models/stage.ts`). The piano does
-not move in a pose, so the sheet of its desk (`pianoSheetCorners()`) stays at its place in the bind
-pose of the pianist. The scene draws the music into one canvas texture of 256 pixels at start,
-with no file, and lays it on the white sheets with a polygon offset. The lines fade to gray with the mip levels at a distance, so they
-make no moiré. Reason: the close shots showed the sheets as blank white quads.
+The props give the sheets as plain corners (`buildSheets()` of `models/stage.ts`). The sheet of
+the piano desk (`pianoSheetCorners()`) stays at its place in the bind pose of the pianist, because
+the piano does not move in a pose. The scene draws the music into one small canvas texture at
+start, with no file, and lays it on the white sheets with a polygon offset, so that a close shot
+shows no blank white quad. The lines fade to gray with the mip levels, so they make no moiré.
 
 **Choir risers.** The risers follow real choral risers and stage stairs (`buildRisers()`):
 
 - Each level is a tread of boards with a lighter nosing lip that passes the riser face below it,
   as the nosing of a stair tread [IBC 1011.5]. A riser face of darker wood joins two levels.
-- The front of the lowest level and the back of the top level are dark skirt faces. A groove at
-  each joint of the arc faces copies the panels of the stage skirt, so the risers sit on the stage.
-  In the hall, the stage shader finds the skirt color and makes the skirt a red brown wood with a
-  board line, so that the risers read as wood steps (`HALL_WOOD.stepTone`,
-  `StageBakeUniforms.uStepTone`). The other venues keep the dark skirt.
+- The front of the lowest level and the back of the top level are dark skirt faces, with a
+  groove at each joint, as the panels of the stage skirt. In the hall, the stage shader makes the
+  skirt a red brown wood with a board line, so that the risers read as wood steps
+  (`HALL_WOOD.stepTone`, `StageBakeUniforms.uStepTone`).
 - A curved stair at each side end of the lowest level wraps around the end of the arc, as the end
-  stair of a curved choral riser (`riserStair()`, `RISER.stairs`). Each step is a wedge of an
-  annulus around the podium center, at the front of the level. The steps continue the arc past
-  the end and go down to the stage top. The singers use the higher levels as steps.
-- Each step has a tread with a lighter nosing, a riser face of darker wood, and dark skirt faces
-  at its front and its back, as the levels.
+  stair of a curved choral riser (`riserStair()`, `RISER.stairs`), and goes down to the stage top.
+  The singers use the higher levels as steps. Each step has the tread, the nosing, the riser face,
+  and the skirt of a level.
 - A step rises at most 8 in, as a Wenger Signature riser step [Wenger Signature] and a StageRight
-  stair [StageRight stairs]. The steps divide the height of the level evenly. The tread is 11 in,
-  as a Wenger stairway [Wenger stairway] and the least tread of [IBC 1011.5].
-- The obstacle of the lowest level holds one arc block for each step. Thus the fit of the choir,
+  stair [StageRight stairs], and the steps divide the height of the level evenly. The tread is 11
+  in, as a Wenger stairway [Wenger stairway] and the least tread of [IBC 1011.5].
+- The obstacle of the lowest level holds one arc block for each step, so the fit of the choir,
   the stage size, and the wing of the risers keep the stairs clear of the other items.
-- The risers and the stairs have no guard rails and no hand rails.
-- The treads keep the wood of the reference images in place of the gray carpet of a Wenger riser.
+- The risers and the stairs have no guard rails and no hand rails. The treads keep the wood of the
+  reference images in place of the gray carpet of a Wenger riser.
 
 Sources: [Wenger Signature](https://www.wengercorp.com/Lit/Wenger_Signature%20Choral%20Riser_TS.pdf),
 [Wenger stairway](https://shop.wengercorp.com/education/fixed-height-stairway.html),
