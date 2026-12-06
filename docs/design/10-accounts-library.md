@@ -421,7 +421,7 @@ The server answers `GET /m/<id>` with the HTML of the start page and new share t
   and writes the title. Each other path under `/m/` gets the same answer.
 - **No index.** Each `/m/` page has `<meta name="robots" content="noindex">` at the end of the
   share block, because the project has no moderation for pages that a search engine lists.
-- **Escape.** Each value goes through `escapeHtml()` of `tools/site-pages.ts`, in a tag text and
+- **Escape.** Each value goes through `escapeHtml()` of `contract/html.ts`, in a tag text and
   in an attribute.
 - **Cache.** A public page sends `Cache-Control: public, max-age=60`. Each other answer sends
   `private, no-store`.
@@ -978,7 +978,7 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 - **Shared code.** The server imports these parts of `src/` with relative paths: `midi/`,
   `score/`, `notation/` (11.9), `contract/api.ts`, `fileTitle()` of `contract/file-title.ts` (8.2), and
   `pageTitle()` and `SHARE_IMAGE` of `contract/page-title.ts` (10.4). It also imports `escapeHtml()`
-  of `tools/site-pages.ts`. Each one is pure or holds only types and constants, so one function
+  of `contract/html.ts`. Each one is pure or holds only types and constants, so one function
   gives each text on both sides. A workspace package for them would move the pure core out of
   `src/` (7.1).
 - **Node runs the server from its TypeScript files**, as it runs the tools. The server code

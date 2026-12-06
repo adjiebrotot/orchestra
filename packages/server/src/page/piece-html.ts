@@ -1,6 +1,6 @@
 import { APP_NAME, pageTitle, SHARE_IMAGE } from '@pawchestra/core/contract/page-title.ts';
 import { PIECE_ID_PATTERN, SHARE_IMAGE_SIZE } from '@pawchestra/core/contract/api.ts';
-import { escapeHtml } from '../../../../tools/site-pages.ts';
+import { escapeHtml } from '@pawchestra/core/contract/html.ts';
 
 /** The facts of a public piece that its page shows (design 10.4). */
 export interface SharedPiece {

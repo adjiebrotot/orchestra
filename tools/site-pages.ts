@@ -3,6 +3,7 @@ import type { ToolSpec } from '../src/agent/specs.ts';
 import { SPEEDS } from '../src/app/bar-rules.ts';
 import { AUTHOR_LINK, LICENSES_FILE } from '../src/app/credits.ts';
 import { DEMO_IDS, DEMOS } from '@pawchestra/core/contract/demos.ts';
+import { escapeHtml } from '@pawchestra/core/contract/html.ts';
 import {
   APP_NAME,
   REPOSITORY_URL,
@@ -431,21 +432,6 @@ const NOT_FOUND: SitePage = {
     },
   ],
 };
-
-/**
- * Escapes a text for the text or an attribute of an HTML element.
- *
- * @param text The text.
- * @returns The HTML text.
- */
-export function escapeHtml(text: string): string {
-  return text
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
 
 /**
  * Gives the URL of a link target.

@@ -16,7 +16,8 @@ import {
 import { unwatchedPaths } from './tools/dev-server.ts';
 import { gzipSiteAudio } from './tools/gzip-site.ts';
 import { licenseDocument, licenseEntries } from './tools/licenses.ts';
-import { escapeHtml, sitePages } from './tools/site-pages.ts';
+import { sitePages } from './tools/site-pages.ts';
+import { escapeHtml } from '@pawchestra/core/contract/html.ts';
 import { configDefaults, defineConfig } from 'vitest/config';
 
 /** The speed tests: each one compares the time of a work with a reference work (design 9.3). */
