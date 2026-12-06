@@ -23,9 +23,9 @@ history keeps the old decision files and research reports.
 | [`04-stage-cast-look.md`](design/04-stage-cast-look.md) | 4. Stage, cast, and look: look, layout, species, models, visual values, model inventory, and rig (4.1 to 4.7)                         |
 | [`05-animation.md`](design/05-animation.md)             | 5. Animation: pose index, pose function, rest pose, instrument motion, conductor, silent seats, and camera shots (5.1 to 5.6)         |
 | [`06-audio.md`](design/06-audio.md)                     | 6. Audio: engine, SoundFont, load flow, block scheduler, seek and pause, mute and solo, clock, and interfaces (6.1 to 6.8)            |
-| [`07-architecture.md`](design/07-architecture.md)       | 7. Architecture: modules, first download, third-party licenses, and search and share (7.1 to 7.4)                                     |
+| [`07-architecture.md`](design/07-architecture.md)       | 7. Architecture: modules, first download, third-party licenses, and search and share (7.1 to 7.4); the workspace layout is in 10.12                                     |
 | [`08-demos.md`](design/08-demos.md)                     | 8. Demos: license rules, list, changes to the files, OpenScore files, and demo tests (8.1 to 8.5)                                     |
 | [`09-process.md`](design/09-process.md)                 | 9. Process: repository, CI, tests, manual test, order of work, docs, targets, and reviews (9.1 to 9.8)                                |
-| [`10-accounts-library.md`](design/10-accounts-library.md) | 10. Accounts and library: screens, links, Open Graph, data, HTTP API, auth, security, privacy, server, workspace, and rounds (10.1 to 10.13) |
+| [`10-accounts-library.md`](design/10-accounts-library.md) | 10. Accounts and library: scope, screens, links, Open Graph, data, HTTP API, auth, security, privacy, first download, server, workspace, and rounds (10.1 to 10.13) |
 | [`11-score-ai.md`](design/11-score-ai.md)               | 11. Score and AI: engine, score text, conversions, revisions, sheet music, editor, AI, and modules (11.1 to 11.9)                     |
 | [`12-agent-tools.md`](design/12-agent-tools.md)         | 12. Agent tools: scope, WebMCP, results, tools, security and consent, modules, discovery, refused tools, and round 7 (12.1 to 12.9)   |
