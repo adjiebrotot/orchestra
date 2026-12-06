@@ -1,6 +1,8 @@
 import { readFile } from 'node:fs/promises';
 
-/** `tools/site/src/vercel-output.ts` copies the built `index.html` beside the bundle (design 10.11). */
+/**
+ * `tools/site/src/vercel-output.ts` copies the built `index.html` beside the bundle (design 10.11).
+ */
 export const TEMPLATE_FILE = 'index.html';
 
 export type TemplateSource = () => Promise<string>;

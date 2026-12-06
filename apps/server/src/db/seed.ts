@@ -12,8 +12,8 @@ const SEED_USER = {
 } as const;
 
 /**
- * Stores one public piece of a MIDI file for `tools/site/src/serve-output.ts`, because the bundle refuses
- * the dev sign-in (design 10.11).
+ * Stores one public piece of a MIDI file for `tools/site/src/serve-output.ts`, because the bundle
+ * refuses the dev sign-in (design 10.11).
  */
 export async function seedPiece(db: Db, midi: Uint8Array, fileName: string): Promise<string> {
   const built = buildScore(midi, 'auto');

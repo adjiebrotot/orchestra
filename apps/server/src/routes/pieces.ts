@@ -73,7 +73,9 @@ export async function publicNameOf(db: Db, userId: string): Promise<string | nul
   return rows[0]?.publicName ?? null;
 }
 
-/** Measures the bytes with no decode, so that the size check comes before the decode (design 10.8). */
+/**
+ * Measures the bytes with no decode, so that the size check comes before the decode (design 10.8).
+ */
 function base64Bytes(text: string): number | null {
   if (text.length % 4 !== 0 || !BASE64.test(text)) {
     return null;
