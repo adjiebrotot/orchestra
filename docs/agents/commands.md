@@ -20,8 +20,8 @@ and `rig` (design 10.12).
   (`tools/rig/src/glb-swap.ts`), with no `pnpm body-module`. With `--base`, only the working tree
   takes it.
 - **Recast role `<role>@<species>`.** The role tools take a role with another species, such as
-  `violinist@wolf`, with the size rule of `tools/rig/src/recast-scale.ts`. `close-views play
-  --recast` puts it into the app.
+  `violinist@wolf`, with the size rule of `tools/rig/src/recast-scale.ts`.
+  `close-views play --recast` puts it into the app.
 - **`--midi <path>`.** A MIDI file of the user, read from its path and never copied into the
   repository. In `pose-depth`, `hold-fit`, `arm-check`, and `clip-probe`, it is one more `--demo`.
 - **Image tools.** The tools of the table "Images" use headless Chromium with ANGLE on Metal

@@ -114,8 +114,9 @@ These rules hold for each test:
   it. Run it with `node scratch/<name>.ts`. Import a package by its name, such as
   `@pawchestra/core/models/species.ts` or `@pawchestra/render/player.ts`, and the other code
   with relative imports, such as `../apps/web/src/app/app.ts`.
-- Run an image probe in Python with `uv run --no-project --with pillow --with numpy --with scipy
-  python -I <script>`. The other Pythons of the machine have no numpy or no Pillow.
+- Run an image probe in Python with
+  `uv run --no-project --with pillow --with numpy --with scipy python -I <script>`. The other
+  Pythons of the machine have no numpy or no Pillow.
 - Read the text of a PDF with `uv run --no-project --with pypdf python -I <script>`, because the
   machine has no `pdftotext`.
 - Start each long job in the background: a render, a measure, a sweep, or a check script. Wait for

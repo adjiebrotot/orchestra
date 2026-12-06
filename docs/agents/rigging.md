@@ -70,8 +70,8 @@ Two routes make the rig file `<s>.rig.glb`, and `pnpm body-module` packs each on
 - **Hand rig.** A person or an agent makes the `.blend` in Blender, and `pnpm rig-export` exports
   it. A script chain makes the `.blend` of each Tripo body.
 
-Test a change of a shared hold on the mannequin with `pnpm arm-check violinist@mannequin
-clarinetist@mannequin`.
+Test a change of a shared hold on the mannequin with
+`pnpm arm-check violinist@mannequin clarinetist@mannequin`.
 
 ### Steps of a new body
 
@@ -101,11 +101,11 @@ Write the exact call and values of each scripted edit of a `.blend` in the `READ
 file. Try each scripted edit on a copy with `pnpm rig-trial`, and find thin faces and sharp edges
 with `pnpm bind-view`.
 
-1. **Mesh.** Edit the mesh, and keep its UVs. Run `sa.add_surface(mesh, '<s>', <texture>,
-   eye_fans=False)` one time for the face colors and the gloss nose. For the color map of the
-   source (design 4.5), give each new face UVs of the fur next to it, by hand. Set the property
-   `texture` of the mesh object to a web copy `<name>-color.webp`, and the face attribute
-   `plain` on a fur face that keeps its color, such as a whisker.
+1. **Mesh.** Edit the mesh, and keep its UVs. Run
+   `sa.add_surface(mesh, '<s>', <texture>, eye_fans=False)` one time for the face colors and the
+   gloss nose. For the color map of the source (design 4.5), give each new face UVs of the fur next
+   to it, by hand. Set the property `texture` of the mesh object to a web copy `<name>-color.webp`,
+   and the face attribute `plain` on a fur face that keeps its color, such as a whisker.
 2. **Rig.** Put `palm`, `seat`, `hinges`, and the facts of `BODY_FACTS` (at least `height` and
    `crease`) on the armature object. Fit the bones, run `sa.fix_rolls(rig)`, and give Automatic
    Weights (Limit Total 4, Normalize All), then exact rows. Pose the bind, run
