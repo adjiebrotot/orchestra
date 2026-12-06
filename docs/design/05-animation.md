@@ -961,102 +961,93 @@ The rest of each family follows these rules:
 - **Pedal.** The right foot presses the damper pedal with the sustain pedal of the score (CC 64,
   `pedalLevelAt()`), and the synth reads the same events.
 
-**Harp** (harp 6): the palm faces the string of its note and pulls away to pluck. The left palm
-also faces down (`HANDS_HOLDS.harp.faceL`), so that the left wrist stays near straight,
-as the wrists of a harpist go only a little down (harp 4). Reason: the short upper arm of the deer
-cannot bring the left elbow near the plane of the strings, so the left forearm points into the
-strings. With the palm square to the strings, the left wrist bent back past the paw swing limit of
-the arm gate in the rest, in the lift, and in the play. The turned paw comes nearer to the
-strings at the knuckles, so the left palm stays further from the strings (`palmL`), and the
-fingers stay out of the strings. Reason: the fingers of the deer curl toward the palm, and with
-the palm nearer, they went through the strings. The offsets of the palms are in `H`, so they grow
-with the deer (4.4).
-The highest strings of the left hand lie near the chest, so for them the left palm moves nearer to
-the strings, lower, and toward the column (`highL`), and the paw stays out of the chest.
-The top of the soundbox rests against the chest, below the right shoulder (4.6), so the right
-elbow points out and up (`poleR`), and the right arm passes outside the top of the soundbox to the strings,
-as the elbows of a harpist rise (harp 4). Reason: with the elbow down, the right upper arm went
-into the top of the soundbox. The highest strings of the right hand lie near the right shoulder,
-so for them the right palm moves down the strings and a little away from them (`highR`), as the
-right wrist of a harpist comes near the soundboard in the upper register (harp 4). Reason: near
-the neck of the harp, the right elbow folded back. The right palm stands above the pluck point
-(`palmR`), so the right paw reaches its lowest strings. The right palm faces a little down and a
-little back to the player (`faceR`), so that the right forearm twists at most 45° in the chord and
-the pluck.
+**Harp** (harp 6): the palm faces the string of its note and pulls away to pluck. The offsets of
+the palms are in `H`, so they grow with the deer (4.4).
+
+- **Left paw.** The left palm also faces down (`HANDS_HOLDS.harp.faceL`), so that the left wrist
+  stays near straight, as the wrists of a harpist go only a little down (harp 4). The short upper
+  arm of the deer cannot bring the left elbow near the plane of the strings, so with the palm
+  square to the strings the left wrist bends back past the arm gate. The turned paw comes nearer to
+  the strings at the knuckles, so the left palm stays further from the strings (`palmL`), and the
+  curled fingers stay out of the strings. For the highest strings of the left hand, near the chest,
+  the left palm moves nearer to the strings, lower, and toward the column (`highL`).
+- **Right paw.** The top of the soundbox rests against the chest, below the right shoulder (4.6),
+  so the right elbow points out and up (`poleR`), and the right arm passes outside the top of the
+  soundbox to the strings, as the elbows of a harpist rise (harp 4). For the highest strings of the
+  right hand, near the right shoulder, the right palm moves down the strings and a little away from
+  them (`highR`), as the right wrist of a harpist comes near the soundboard in the upper register
+  (harp 4). The right palm stands above the pluck point (`palmR`), so the right paw reaches its
+  lowest strings. The right palm faces a little down and a little back to the player (`faceR`), so
+  that the right forearm twists at most 45° in the chord and the pluck.
 
 Each hand plays the fingering of a harpist (harp 7, `planHarpFingerings()` of
 `pose/harp-fingering.ts`), a pure function of the notes of the hands:
 
 - **Hands.** The right hand plays down to about G2, and the left hand up to about C5
   (`HANDS_HOLDS.harp.reach`). One hand reaches a tenth (`span`) and plays at most four strings
-  (`most`): a chord with more strings splits between the hands, and a hand keeps four strings of
-  a chord that does not split. The sound keeps each note.
+  (`most`): a chord with more strings splits between the hands, and a hand keeps four strings of a
+  chord that does not split. The sound keeps each note.
 - **Groups.** The notes of a hand go into groups of at most four strings within a tenth, one
-  position of the hand each. A note after a gap of `HARP_FINGERING.groupGapSec` starts a new
-  group. The thumb (finger 1) plays the highest string of a group and finger 4 the lowest, so a
-  scale plays 4321 up and 1234 down (harp 7.4). A crossing flag marks a group that goes on with a
-  run: finger 4 under the thumb up, or the thumb over finger 4 down.
+  position of the hand each. A note after a gap of `HARP_FINGERING.groupGapSec` starts a new group.
+  The thumb (finger 1) plays the highest string of a group and finger 4 the lowest, so a scale plays
+  4321 up and 1234 down (harp 7.4). A crossing flag marks a group that goes on with a run: finger 4
+  under the thumb up, or the thumb over finger 4 down.
 - **Placing.** The palm stands at the middle of the strings of its group, so the hand moves once
-  for each group and stays still in the group. It places the next group right after the last
-  pluck of the group before (`HarpFingering.places`), and rests on the strings until the pluck,
-  as a harpist places the fingers before they sound (harp 7.2). A move takes the time of its
-  length at `HAND_MOTION.placeSpeed`, on a smooth path (harp 7.8). The first group of a hand
-  places that time before its first pluck. A move with too little time after the pluck before
-  starts at that pluck. Each move ends before the first pluck of its note. Reason: a move in
-  0.15 s turned the forearm more than 30° in one frame at 30 frames per second.
+  for each group and stays still in the group. It places the next group right after the last pluck
+  of the group before (`HarpFingering.places`), and rests on the strings until the pluck, as a
+  harpist places the fingers before they sound (harp 7.2). A move takes the time of its length at
+  `HAND_MOTION.placeSpeed`, on a smooth path (harp 7.8). The first group of a hand places that time
+  before its first pluck. A move with too little time after the pluck before starts at that pluck.
+  Each move ends before the first pluck of its note.
 - **Pluck.** The last pluck of a group pulls the palm away from the strings, and a pluck inside a
   group pulls it only a little (`HAND_MOTION.groupPull`), because the hand stays still and the
   fingers move (harp 7.3). The thumb closes on its own after its pluck (`thumbClosed`, digit 1 of
   `AnimalPose.digits`), and fingers 2 to 4 close as one group on the `fingers` bone after the last
   of their plucks in the group (`fingerClosesAt()`). The deer paw is a fist with a free thumb, so
-  fingers 2 to 4 have no bones of their own. The pull of a pluck starts at its full speed and
-  slows to a stop (`pluckAt()`), as the pizzicato of the strings does. Then the palm floats on for
-  `HAND_MOTION.float` of the pull, on a slower curve that stops before the next move and at most
-  `HAND_MOTION.floatSec` after the pluck (`pullAt()`). Reason: a pluck is a release, and the
-  smooth step of the pull started slowly and then stopped dead.
-- **Rolled chords.** A chord of three or more strings of both hands rolls from the lowest string
-  to the highest, with the last pluck on the note start (`HARP_FINGERING.rollSec`). A chord of two
+  fingers 2 to 4 have no bones of their own. The pull of a pluck starts at its full speed and slows
+  to a stop (`pluckAt()`), as a pluck is a release. Then the palm floats on for `HAND_MOTION.float`
+  of the pull, on a slower curve that stops before the next move and at most
+  `HAND_MOTION.floatSec` after the pluck (`pullAt()`).
+- **Rolled chords.** A chord of three or more strings of both hands rolls from the lowest string to
+  the highest, with the last pluck on the note start (`HARP_FINGERING.rollSec`). A chord of two
   strings, such as an octave, does not roll. Each string swings from the pluck of its finger
   (`notePlucks()`), and the sound keeps one start.
 - **Damping.** After the last note before a rest of at least `HAND_MOTION.dampRestSec`, the palm
-  opens flat at the place of its group, with the fingers open, and leaves before the hand places
-  the next group (harp 7.6). The palm does not move in toward the strings (`dampPress`), because
-  the treble strings of the near harp lie near the chest of the deer.
+  opens flat at the place of its group, with the fingers open, and leaves before the hand places the
+  next group (harp 7.6). The palm does not move in toward the strings (`dampPress`), because the
+  treble strings of the near harp lie near the chest of the deer.
 - **Pedals.** Each note needs the pedal of its string in its notch (`planPedals()` of
-  `pose/harp-pedals.ts`): natural for a white key, and sharp for a black key, which the app plays
-  on the string of the natural below it (`harpString()`). Each pedal starts in the notch of its
-  first note. A pedal changes as early as the music lets it, after the last pluck in its old
-  notch, and the changes of one foot keep `PEDAL_MOTION.footGapSec` apart when the music lets
-  them, as a harpist moves 1 to 2 pedals each second (harp 7.7). The left foot moves D, C, and B,
-  and the right foot E, F, G, and A (`PEDAL_FEET`). For each change, the foot goes from its rest
-  to the pedal, lifted by `PEDAL_LIFT` over the line of its move, presses the pedal into the notch,
-  and goes back to its rest (`poseHarpFeet()` of `pose/harp-feet.ts`). A move that starts on the
-  pedal of the change before goes from that pedal, and the return after the press goes to the
-  rest. Reason: a return to the pedal before kept the hoof at the height of a press, through the
-  corner of the base. Each foot starts from its rest place (`LEG_RESTS`): the left hoof rests
-  to the left of the base, behind the foot of the soundbox, with the knee out and forward, so the
-  harp stands between the knees, as a harpist sits (harp 2). Reason: the near diagonal harp puts
-  the foot of its soundbox and its base over the bind place of the left hoof, so the left hoof
-  and shin went through them. The base stands to the right of the middle, so the right hoof rests
-  a little to the right of its bind place, and its pedal moves stay out of the base. The pedals stand on the floor (4.6), so the hoof turns up around its
-  heel until the front of its sole is on the pedal, as a harpist keeps the heel on the floor and
-  presses with the ball of the foot (harp 7.7). Above `HEEL_PITCH`, the whole hoof lifts. For a
-  pedal behind the rest place of the toe, the heel lifts (`HEEL_LIFT`). Reason: the pedals of the
-  near harp lie under the knees, and a heel on the floor there puts the shin into the stool. The
-  two-bone IK of the leg places the knee. The pedal turns into its notch with the press
-  (`pedalNotchesAt()`, 4.6).
+  `pose/harp-pedals.ts`): natural for a white key, and sharp for a black key, which the app plays on
+  the string of the natural below it (`harpString()`). Each pedal starts in the notch of its first
+  note. A pedal changes as early as the music lets it, after the last pluck in its old notch, and
+  the changes of one foot keep `PEDAL_MOTION.footGapSec` apart when the music lets them, as a
+  harpist moves 1 to 2 pedals each second (harp 7.7). The left foot moves D, C, and B, and the right
+  foot E, F, G, and A (`PEDAL_FEET`).
+- **Feet.** For each change, the foot goes from its rest to the pedal, lifted by `PEDAL_LIFT` over
+  the line of its move, presses the pedal into the notch, and goes back to its rest
+  (`poseHarpFeet()` of `pose/harp-feet.ts`). A move that starts on the pedal of the change before
+  goes from that pedal, and the return after the press goes to the rest, so that the hoof stays out
+  of the base. Each foot starts from its rest place (`LEG_RESTS`): the left hoof rests to the left
+  of the base, behind the foot of the soundbox, with the knee out and forward, so the harp stands
+  between the knees, as a harpist sits (harp 2). The right hoof rests a little to the right of its
+  bind place, so that its pedal moves stay out of the base. The pedals stand on the floor (4.6), so
+  the hoof turns up around its heel until the front of its sole is on the pedal, as a harpist keeps
+  the heel on the floor and presses with the ball of the foot (harp 7.7). Above `HEEL_PITCH`, the
+  whole hoof lifts. For a pedal behind the rest place of the toe, the heel lifts (`HEEL_LIFT`), so
+  that the shin stays out of the stool. The two-bone IK of the leg places the knee. The pedal turns
+  into its notch with the press (`pedalNotchesAt()`, 4.6).
 
 Each note plucks the string of its key (`harpString()`), and the string swings (harp 5,
-`pose/harp-strings.ts`). `stringSwingsAt()` gives the swing of each string at a song time as a
-pure function of the pluck track, so a seek, a pause, and a change of speed show the correct
-swing. A paused song keeps the swing of its time, as a film camera sees a string that rings.
+`pose/harp-strings.ts`). `stringSwingsAt()` gives the swing of each string at a song time as a pure
+function of the pluck track, so a seek, a pause, and a change of speed show the correct swing. A
+paused song keeps the swing of its time, as a film camera sees a string that rings.
 
-- The swing starts at its full size at the note start, because the finger releases the string in
-  1 to 6 ms. The velocity sets its size (`STRING_MOTION.softShare`).
-- The swing decays with the time constant of its register (`STRING_MOTION.ringSec`, geometric
-  from the bass to the treble), and faster after the note end (`dampSec`), as the hand damps it.
-- The triangle of the pluck rounds off to the arc of the first mode (`roundSec`), because the
-  high partials decay first.
+- The swing starts at its full size at the note start, because the finger releases the string in 1
+  to 6 ms. The velocity sets its size (`STRING_MOTION.softShare`).
+- The swing decays with the time constant of its register (`STRING_MOTION.ringSec`, geometric from
+  the bass to the treble), and faster after the note end (`dampSec`), as the hand damps it.
+- The triangle of the pluck rounds off to the arc of the first mode (`roundSec`), because the high
+  partials decay first.
 - A new pluck of a string replaces the swing before it, as the finger stops the string.
 - The swing takes the weight of the playing pose, so a resting or a muted harpist shows still
   strings (5.5).
