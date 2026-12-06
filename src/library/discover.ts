@@ -1,6 +1,6 @@
 import { createButton, createElement, setAttribute, setText } from '../ui/dom.ts';
-import { DISCOVER } from './api.ts';
-import type { DiscoverPiece } from './api.ts';
+import { DISCOVER } from '@pawchestra/core/contract/api.ts';
+import type { DiscoverPiece } from '@pawchestra/core/contract/api.ts';
 import { listDiscover } from './client.ts';
 import { textButton } from './dialogs.ts';
 import type { LibraryHost } from './host.ts';

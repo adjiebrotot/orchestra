@@ -1,5 +1,5 @@
-import { PIECE_ID_PATTERN } from './api.ts';
-import type { PieceDetail } from './api.ts';
+import { PIECE_ID_PATTERN } from '@pawchestra/core/contract/api.ts';
+import type { PieceDetail } from '@pawchestra/core/contract/api.ts';
 import { ApiFailure, getPiece, getScore, pieceMidi } from './client.ts';
 import { LIBRARY_TEXTS } from './texts.ts';
 

@@ -1,7 +1,12 @@
 import { createButton, createElement, setAttribute, setText } from '../../ui/dom.ts';
 import type { ModalDialog } from '../../ui/modal-dialog.ts';
-import { AI_BAR_COUNTS, AI_LIMITS, AI_PROVIDERS } from '../api.ts';
-import type { AiBarCount, AiEvent, AiProvider, GenerateRequest } from '../api.ts';
+import { AI_BAR_COUNTS, AI_LIMITS, AI_PROVIDERS } from '@pawchestra/core/contract/api.ts';
+import type {
+  AiBarCount,
+  AiEvent,
+  AiProvider,
+  GenerateRequest,
+} from '@pawchestra/core/contract/api.ts';
 import { ApiFailure, deleteKey, listKeys, putKey } from '../client.ts';
 import { libraryDialog, textButton } from '../dialogs.ts';
 import { LIBRARY_TEXTS } from '../texts.ts';

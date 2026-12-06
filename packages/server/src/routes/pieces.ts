@@ -4,8 +4,8 @@ import { Hono } from 'hono';
 import { z } from 'zod';
 
 import { fileTitle } from '../../../../src/app/file-rules.ts';
-import type { PieceDetail, PieceList, PieceSummary } from '../../../../src/library/api.ts';
-import { LIMITS } from '../../../../src/library/api.ts';
+import type { PieceDetail, PieceList, PieceSummary } from '@pawchestra/core/contract/api.ts';
+import { LIMITS } from '@pawchestra/core/contract/api.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import type { PieceRow } from '../access.ts';
 import { ownedPiece, PIECE_COLUMNS, readablePiece } from '../access.ts';

@@ -365,7 +365,7 @@ A piece has the link `<site>/m/<id>`, for example `https://www.pawchestra.com/m/
 - **Path.** The link is a path, because a crawler does not send a hash to the server. The server
   writes the Open Graph tags of 10.4 for each path. `PIECE_PATH` of `app/piece-link.ts` is `/m/`.
 - **Id.** The id has 12 characters of the lower-case Crockford base 32 alphabet
-  (`PIECE_ID_ALPHABET` of `library/api.ts`). `newPieceId()` of `packages/server/src/ids.ts` takes
+  (`PIECE_ID_ALPHABET` of `contract/api.ts`). `newPieceId()` of `packages/server/src/ids.ts` takes
   the low 5 bits of each of 12 bytes from the random source of the system. The id holds 60 bits,
   so a person cannot guess an id. Lower case only keeps a typed link correct. `PIECE_ID_PATTERN`
   lets the server and the page refuse each other text before a request.
@@ -501,7 +501,7 @@ type RevisionOrigin = 'upload' | 'manual' | 'ai-generate' | 'ai-edit' | 'restore
   `hasShareImage` in place of the image bytes. Thus a list of 100 pieces and each access check read
   no image. Only `GET .../share.jpg` reads the bytes.
 
-`LIMITS` of `src/library/api.ts` holds the limits. The server refuses a request above a limit,
+`LIMITS` of `packages/core/src/contract/api.ts` holds the limits. The server refuses a request above a limit,
 and the page checks the same limit first. `AI_LIMITS` of the same file holds the limits of 11.8,
 and `DISCOVER` the page size, the longest search text, and the hide rule of the list (10.8).
 
@@ -519,7 +519,7 @@ and `DISCOVER` the page size, the longest search text, and the hide rule of the 
 ## 10.6 HTTP API
 
 All routes are under `/api` on the origin of the site. A body is JSON unless the table says
-bytes. The session cookie identifies the user. `src/library/api.ts` holds the types of each body,
+bytes. The session cookie identifies the user. `packages/core/src/contract/api.ts` holds the types of each body,
 and the server and the page import them, so the two sides cannot differ. It also holds `Problem`
 (11.4), because an error body gives it: `notation/` imports the type from there. `MeUser`,
 `MeUpdate`, `DevSignInRequest`, `AiModelInfo`, `PieceList`, `PieceUpload`, `PieceUpdate`,
@@ -976,7 +976,7 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   only abcjs is new. Each server package is a dependency of `@pawchestra/server`, so the build of
   the player cannot import one.
 - **Shared code.** The server imports these parts of `src/` with relative paths: `midi/`,
-  `score/`, `notation/` (11.9), `library/api.ts`, `fileTitle()` of `app/file-rules.ts` (8.2), and
+  `score/`, `notation/` (11.9), `contract/api.ts`, `fileTitle()` of `app/file-rules.ts` (8.2), and
   `pageTitle()` and `SHARE_IMAGE` of `app/page-title.ts` (10.4). It also imports `escapeHtml()`
   of `tools/site-pages.ts`. Each one is pure or holds only types and constants, so one function
   gives each text on both sides. A workspace package for them would move the pure core out of
@@ -1031,7 +1031,7 @@ design text. A "done" check needs only `pnpm dev` and a browser, with no secret.
 
 Rounds 2 and 3 can run at the same time in two worktrees, and so can rounds 4 and 5. In each
 pair, the two rounds change different files. The web round owns `src/`, and the server round
-changes only one file of `src/`: the API types of `src/library/api.ts`, which the web round does
+changes only one file of `src/`: the API types of `packages/core/src/contract/api.ts`, which the web round does
 not change.
 
 **Round 1: base.** It runs alone. It is built.
@@ -1042,7 +1042,7 @@ not change.
   `.gitignore`, `.env.example`, `vite.config.ts` (the constant and the proxy), `tools/dev.ts`,
   `tools/licenses.ts`, `assets/google-g/README.md`, `docs/agents/commands.md`, `CONTRIBUTING.md`,
   and `packages/server/` with `env.ts`, `app.ts`, `dev.ts`, `auth.ts`, `db/`, `drizzle/`, and the
-  routes `config`, `me`, and `dev-sign-in`. It also makes `src/library/api.ts` with the types of
+  routes `config`, `me`, and `dev-sign-in`. It also makes `packages/core/src/contract/api.ts` with the types of
   10.6.
 - **Done when.** `pnpm dev` runs with no `.env` file. `http://localhost:5173/api/config` shows
   `devSignIn: true`. In the console of the page, `POST /api/dev/sign-in` with the user `fox` and
@@ -1067,7 +1067,7 @@ not change.
   limits. The page of a link with its tags (10.3 to 10.8).
 - **Owns.** `packages/server/src/` (`access.ts`, `ids.ts`, `limits.ts`, `routes/pieces.ts`,
   `routes/share-image.ts`, `routes/page.ts`, `page/piece-html.ts`, `admin.ts`), a migration,
-  `src/library/api.ts`, and the marks of 10.4 in `index.html`. It edits the design file 10.
+  `packages/core/src/contract/api.ts`, and the marks of 10.4 in `index.html`. It edits the design file 10.
 - **Done when.** From the console of the page: Fox uploads a demo file with `POST /api/pieces`,
   lists it, and makes it public. In a private window, the source of `/m/<id>` holds the title in
   `og:title`. After a change to private, the same request gives the status 404 and the tags of
@@ -1093,7 +1093,7 @@ not change.
   the usage limits (11.7, 11.8). The deploy build of 10.11, with no deploy.
 - **Owns.** `packages/server/src/` (`routes/revisions.ts`, `routes/ai.ts`, `routes/keys.ts`,
   `ai/`), a migration, `tools/vercel-output.ts`, `tools/serve-output.ts`,
-  `tools/deploy-vercel.sh`, `vercel.json`, `src/library/api.ts`, and the scripts of
+  `tools/deploy-vercel.sh`, `vercel.json`, `packages/core/src/contract/api.ts`, and the scripts of
   `package.json`. It imports `src/notation/` and changes no other file of `src/`. It edits the
   design files 09 and 11, and its report gives each needed change of 10.11, because round 4 owns
   the design file 10.

@@ -1,4 +1,4 @@
-import type { AuthProvider, DevSignInRequest, DevUser } from './api.ts';
+import type { AuthProvider, DevSignInRequest, DevUser } from '@pawchestra/core/contract/api.ts';
 import { ApiFailure, request } from './client.ts';
 
 /** The answer of `POST /api/auth/sign-in/social` of better-auth that the page reads. */

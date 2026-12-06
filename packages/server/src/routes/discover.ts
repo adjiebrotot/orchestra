@@ -2,8 +2,8 @@ import { and, desc, eq, ilike, isNotNull, lt, or, sql } from 'drizzle-orm';
 import { Hono } from 'hono';
 import { z } from 'zod';
 
-import type { DiscoverList, DiscoverPiece } from '../../../../src/library/api.ts';
-import { DISCOVER, REPORT_REASONS } from '../../../../src/library/api.ts';
+import type { DiscoverList, DiscoverPiece } from '@pawchestra/core/contract/api.ts';
+import { DISCOVER, REPORT_REASONS } from '@pawchestra/core/contract/api.ts';
 import { readablePiece } from '../access.ts';
 import type { AppEnv } from '../app-env.ts';
 import { readBody } from '../body.ts';

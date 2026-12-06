@@ -1,6 +1,6 @@
 import { count, eq, sql } from 'drizzle-orm';
 
-import { LIMITS } from '../../../src/library/api.ts';
+import { LIMITS } from '@pawchestra/core/contract/api.ts';
 import type { Db } from './db/client.ts';
 import { piece, rateBucket, revision } from './db/schema.ts';
 

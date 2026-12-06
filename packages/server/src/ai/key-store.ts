@@ -1,7 +1,7 @@
 import { and, eq } from 'drizzle-orm';
 
-import type { AiKeyInfo, AiProvider } from '../../../../src/library/api.ts';
-import { AI_PROVIDERS } from '../../../../src/library/api.ts';
+import type { AiKeyInfo, AiProvider } from '@pawchestra/core/contract/api.ts';
+import { AI_PROVIDERS } from '@pawchestra/core/contract/api.ts';
 import type { Db } from '../db/client.ts';
 import { aiKey } from '../db/schema.ts';
 import { lastChars, openKey, sealKey } from './keys.ts';

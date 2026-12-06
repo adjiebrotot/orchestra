@@ -1,4 +1,9 @@
-import type { AiKeyInfo, PieceDetail, PieceSummary, ServerConfig } from '../api.ts';
+import type {
+  AiKeyInfo,
+  PieceDetail,
+  PieceSummary,
+  ServerConfig,
+} from '@pawchestra/core/contract/api.ts';
 import type { LibraryHost } from '../host.ts';
 
 /** The AI facts of the server and of the user, for the key line and the requests (design 11.8). */

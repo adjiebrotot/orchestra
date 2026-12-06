@@ -1,4 +1,4 @@
-import { LIMITS, SHARE_IMAGE_SIZE } from './api.ts';
+import { LIMITS, SHARE_IMAGE_SIZE } from '@pawchestra/core/contract/api.ts';
 import type { LibraryTools, StageCapture } from './host.ts';
 
 /** The JPEG qualities that the image tries, from the best, until the file fits its limit. */

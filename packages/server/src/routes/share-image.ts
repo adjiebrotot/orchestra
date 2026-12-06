@@ -2,7 +2,7 @@ import { and, eq } from 'drizzle-orm';
 import type { Context } from 'hono';
 import { Hono } from 'hono';
 
-import { LIMITS, SHARE_IMAGE_SIZE } from '../../../../src/library/api.ts';
+import { LIMITS, SHARE_IMAGE_SIZE } from '@pawchestra/core/contract/api.ts';
 import { ownedPiece, readablePiece } from '../access.ts';
 import type { AppEnv } from '../app-env.ts';
 import type { Db } from '../db/client.ts';

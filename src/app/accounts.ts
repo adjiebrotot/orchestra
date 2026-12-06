@@ -1,5 +1,5 @@
-import { FLAGS_KEY, FLAGS_PATH } from '../library/api.ts';
-import type { FeatureFlags } from '../library/api.ts';
+import { FLAGS_KEY, FLAGS_PATH } from '@pawchestra/core/contract/api.ts';
+import type { FeatureFlags } from '@pawchestra/core/contract/api.ts';
 
 /** True in a build with the server of the accounts (`vite.config.ts`, design 10.11). */
 declare const PAWCHESTRA_ACCOUNTS: boolean;

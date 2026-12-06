@@ -1,6 +1,6 @@
 import { Hono } from 'hono';
 
-import type { AuthProvider, ServerConfig } from '../../../../src/library/api.ts';
+import type { AuthProvider, ServerConfig } from '@pawchestra/core/contract/api.ts';
 import { hasFreeRequests } from '../ai/limits.ts';
 import { AI_MODELS, USER_MODEL } from '../ai/models.ts';
 import type { AppEnv } from '../app-env.ts';

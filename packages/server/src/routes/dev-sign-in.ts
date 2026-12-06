@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 
-import type { DevUser } from '../../../../src/library/api.ts';
+import type { DevUser } from '@pawchestra/core/contract/api.ts';
 import type { AppEnv } from '../app-env.ts';
 import type { Auth } from '../auth.ts';
 import { readBody } from '../body.ts';

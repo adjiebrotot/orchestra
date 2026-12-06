@@ -10,8 +10,8 @@ import type {
   RevisionList,
   RevisionOrigin,
   ScoreAnswer,
-} from '../../../../src/library/api.ts';
-import { LIMITS } from '../../../../src/library/api.ts';
+} from '@pawchestra/core/contract/api.ts';
+import { LIMITS } from '@pawchestra/core/contract/api.ts';
 import { normalizeScore } from '../../../../src/notation/bars.ts';
 import { checkScore } from '../../../../src/notation/check.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';

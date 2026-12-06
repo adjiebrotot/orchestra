@@ -1,4 +1,4 @@
-import type { Problem } from '../library/api.ts';
+import type { Problem } from '@pawchestra/core/contract/api.ts';
 import type { FileError } from '@pawchestra/core/score/types.ts';
 import { scoreLines } from './bars.ts';
 import { readScore } from './engine.ts';

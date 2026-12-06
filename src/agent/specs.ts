@@ -1,4 +1,4 @@
-import { LIMITS } from '../library/api.ts';
+import { LIMITS } from '@pawchestra/core/contract/api.ts';
 import { GUIDE_TOPICS } from '../notation/guide.ts';
 import { AGENT_LIMITS } from './limits.ts';
 import type { CallKind } from './limits.ts';

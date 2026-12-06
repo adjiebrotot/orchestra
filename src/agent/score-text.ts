@@ -1,5 +1,5 @@
 import type { AgentTools } from '../app/agent-controls.ts';
-import type { Problem } from '../library/api.ts';
+import type { Problem } from '@pawchestra/core/contract/api.ts';
 import { normalizeScore, scoreLines, sliceBars } from '../notation/bars.ts';
 import { readScore } from '../notation/engine.ts';
 import { transcribeSteps } from '../notation/from-midi.ts';

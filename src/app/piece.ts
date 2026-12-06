@@ -1,6 +1,6 @@
 import type { LoadProgress } from '../audio/player.ts';
 import { fetchPlainBytes } from '../audio/plain-bytes.ts';
-import type { RevisionKind } from '../library/api.ts';
+import type { RevisionKind } from '@pawchestra/core/contract/api.ts';
 import type { PosePlan } from '../pose/plan.ts';
 import { createScenePose } from '../pose/pose-at.ts';
 import type { ScenePoseBuffer } from '../pose/pose-at.ts';

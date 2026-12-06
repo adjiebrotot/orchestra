@@ -1,4 +1,4 @@
-import type { DiscoverPiece } from '../library/api.ts';
+import type { DiscoverPiece } from '@pawchestra/core/contract/api.ts';
 import type { AppPage } from './pages.ts';
 import type { LibraryHost, LibraryPiece, StageCapture } from '../library/host.ts';
 import type { LibraryPanel } from '../library/panel.ts';

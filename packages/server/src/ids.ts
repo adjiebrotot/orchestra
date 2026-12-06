@@ -1,6 +1,10 @@
 import { randomBytes } from 'node:crypto';
 
-import { PIECE_ID_ALPHABET, PIECE_ID_LENGTH, PIECE_ID_PATTERN } from '../../../src/library/api.ts';
+import {
+  PIECE_ID_ALPHABET,
+  PIECE_ID_LENGTH,
+  PIECE_ID_PATTERN,
+} from '@pawchestra/core/contract/api.ts';
 
 /** The mask of the low 5 bits of a random byte, which give one character of an id. */
 const CHAR_MASK = PIECE_ID_ALPHABET.length - 1;

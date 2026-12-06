@@ -45,7 +45,7 @@ first download                                lazy, after the first frame
 | `test-page/` | The development page `test.html`, at `/test`. | no | own build pass |
 | `tools/` | The build scripts, the tools of a body (4.4), the probes, and the image tools (`docs/agents/commands.md`). | no | build only |
 
-The server package `packages/server/` (10.12) imports the pure modules and `library/api.ts`
+The server package `packages/server/` (10.12) imports the pure modules and `contract/api.ts`
 (11.9).
 
 ### Pure modules

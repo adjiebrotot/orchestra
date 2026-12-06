@@ -1,8 +1,8 @@
 import { Hono } from 'hono';
 import { z } from 'zod';
 
-import type { AiKeyList, AiProvider } from '../../../../src/library/api.ts';
-import { AI_PROVIDERS } from '../../../../src/library/api.ts';
+import type { AiKeyList, AiProvider } from '@pawchestra/core/contract/api.ts';
+import { AI_PROVIDERS } from '@pawchestra/core/contract/api.ts';
 import { keyInfos, removeKey, storeKey } from '../ai/key-store.ts';
 import type { AppEnv } from '../app-env.ts';
 import { readBody } from '../body.ts';

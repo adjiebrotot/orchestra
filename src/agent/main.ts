@@ -1,7 +1,7 @@
 import { ACCOUNTS } from '../app/accounts.ts';
 import type { AgentControls } from '../app/agent-controls.ts';
-import { SESSION_EVENT } from '../library/api.ts';
-import type { Me, SessionChange } from '../library/api.ts';
+import { SESSION_EVENT } from '@pawchestra/core/contract/api.ts';
+import type { Me, SessionChange } from '@pawchestra/core/contract/api.ts';
 import { AgentContext } from './context.ts';
 import type { AgentLoaders } from './context.ts';
 import { AGENT_TEXTS, AgentIndicator } from './indicator.ts';

@@ -2,8 +2,8 @@ import { createOpenRouter } from '@openrouter/ai-sdk-provider';
 import type { LanguageModel } from 'ai';
 import { createGateway } from 'ai';
 
-import type { AiProvider } from '../../../../src/library/api.ts';
-import { AI_PROVIDERS } from '../../../../src/library/api.ts';
+import type { AiProvider } from '@pawchestra/core/contract/api.ts';
+import { AI_PROVIDERS } from '@pawchestra/core/contract/api.ts';
 import type { AiKeySource } from '../db/schema.ts';
 import type { ServerEnv } from '../env.ts';
 import { SERVER_MODEL, USER_MODEL } from './models.ts';

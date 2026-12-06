@@ -1,4 +1,4 @@
-import type { AiModelInfo } from '../../../../src/library/api.ts';
+import type { AiModelInfo } from '@pawchestra/core/contract/api.ts';
 
 /** The default model with a key of the user (design 11.8). */
 export const USER_MODEL = 'anthropic/claude-sonnet-5.5';

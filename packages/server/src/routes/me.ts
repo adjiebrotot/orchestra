@@ -3,8 +3,8 @@ import { Hono } from 'hono';
 import { deleteCookie } from 'hono/cookie';
 import { z } from 'zod';
 
-import type { Me } from '../../../../src/library/api.ts';
-import { LIMITS } from '../../../../src/library/api.ts';
+import type { Me } from '@pawchestra/core/contract/api.ts';
+import { LIMITS } from '@pawchestra/core/contract/api.ts';
 import { keyInfos } from '../ai/key-store.ts';
 import { accountKey, freeLeftOf, usageCounts } from '../ai/limits.ts';
 import type { AppEnv, SessionUser } from '../app-env.ts';

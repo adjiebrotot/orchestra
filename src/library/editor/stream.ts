@@ -1,4 +1,4 @@
-import type { AiEvent, EditRequest, GenerateRequest } from '../api.ts';
+import type { AiEvent, EditRequest, GenerateRequest } from '@pawchestra/core/contract/api.ts';
 import { ApiFailure, request } from '../client.ts';
 
 /**

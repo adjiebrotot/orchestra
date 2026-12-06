@@ -1,6 +1,6 @@
 import { createButton, createElement, setText } from '../ui/dom.ts';
 import type { ModalDialog } from '../ui/modal-dialog.ts';
-import { LIMITS, REPORT_REASONS } from './api.ts';
+import { LIMITS, REPORT_REASONS } from '@pawchestra/core/contract/api.ts';
 import type {
   AuthProvider,
   DevUser,
@@ -8,7 +8,7 @@ import type {
   PieceUpdate,
   ReportReason,
   ServerConfig,
-} from './api.ts';
+} from '@pawchestra/core/contract/api.ts';
 import { shareImageUrl } from './client.ts';
 import type { LibraryTools } from './host.ts';
 import { googleMark, libraryIcon } from './icons.ts';

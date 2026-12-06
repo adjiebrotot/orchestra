@@ -1,4 +1,10 @@
-import type { AiBarCount, AiErrorCode, AiEvent, AiProvider, RevisionInfo } from '../api.ts';
+import type {
+  AiBarCount,
+  AiErrorCode,
+  AiEvent,
+  AiProvider,
+  RevisionInfo,
+} from '@pawchestra/core/contract/api.ts';
 import type { EditRefusal } from '../../notation/edit.ts';
 import { LIBRARY_TEXTS } from '../texts.ts';
 

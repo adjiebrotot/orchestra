@@ -1,7 +1,7 @@
 import { betterAuth } from 'better-auth';
 import { drizzleAdapter } from 'better-auth/adapters/drizzle';
 
-import type { AuthProvider } from '../../../src/library/api.ts';
+import type { AuthProvider } from '@pawchestra/core/contract/api.ts';
 import type { Db } from './db/client.ts';
 import * as schema from './db/schema.ts';
 import type { OAuthClient, ServerEnv } from './env.ts';

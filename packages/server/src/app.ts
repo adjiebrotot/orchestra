@@ -4,7 +4,7 @@ import { bodyLimit } from 'hono/body-limit';
 import { csrf } from 'hono/csrf';
 import { HTTPException } from 'hono/http-exception';
 
-import { FLAGS_PATH, LIMITS } from '../../../src/library/api.ts';
+import { FLAGS_PATH, LIMITS } from '@pawchestra/core/contract/api.ts';
 import type { AppEnv } from './app-env.ts';
 import type { Auth } from './auth.ts';
 import type { Db } from './db/client.ts';

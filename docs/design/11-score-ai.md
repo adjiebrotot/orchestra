@@ -199,7 +199,7 @@ type ScoreCheck =
 The checks run in this order, and a failed step ends the run:
 
 1. **Size.** At most `SCORE_LIMITS.chars` characters, the value of `LIMITS.scoreChars` (10.5).
-   `notation/` imports only the types of `library/api.ts`, so that the chunk `sheet` and the
+   `notation/` imports only the types of `contract/api.ts`, so that the chunk `sheet` and the
    server hold no API code.
 2. **Profile.** `readHeader()` and `scoreLines()` of `notation/` read the header and the lines
    with their own small reader. They give the problems of the header, of the layout, and of each
@@ -659,7 +659,7 @@ stays below the function limit of Vercel (10.11). After the last
 call, `error` with the code `invalid` gives the problems and the text. The page then offers the
 text in the tab "Text" of the editor, where the user corrects it by hand.
 
-**Limits.** `AI_LIMITS` of `library/api.ts` holds each value, because the page checks the same
+**Limits.** `AI_LIMITS` of `contract/api.ts` holds each value, because the page checks the same
 limits first, as for `LIMITS` (10.5). `usageCounts()` of `ai/limits.ts` counts the rows of
 `ai_usage` (10.5) since the start of the UTC day and in the last minute. Above `perMinute`, the
 answer is `rate`. Above `perDay` or the free limit, it is `limit`. The counts of a user use the
@@ -794,7 +794,7 @@ files of `notation/` are `types.ts`, `profile.ts`, `bars.ts`, `engine.ts`, `scor
 pure helpers of the strip), and `sheet.css`.
 
 `notation/types.ts` holds the types, with `readonly` on each field. The snippet leaves it out.
-`Problem` comes from `library/api.ts` as a type.
+`Problem` comes from `contract/api.ts` as a type.
 
 ```typescript
 /** The header of a score text (11.2). */

@@ -22,7 +22,7 @@ import type {
   SaveRequest,
   ScoreAnswer,
   ServerConfig,
-} from './api.ts';
+} from '@pawchestra/core/contract/api.ts';
 
 /** The root of the routes of the server, on the origin of the page (design 10.6). */
 const API_ROOT = '/api';

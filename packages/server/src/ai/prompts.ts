@@ -1,4 +1,4 @@
-import type { EditScope, Problem } from '../../../../src/library/api.ts';
+import type { EditScope, Problem } from '@pawchestra/core/contract/api.ts';
 import { SCORE_GUIDE } from '../../../../src/notation/guide.ts';
 
 /**

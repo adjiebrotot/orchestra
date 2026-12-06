@@ -7,8 +7,14 @@ import type { PageText, ScoreCheck, ScoreElement, ScoreSystem } from '../../nota
 import { SHEET, drawnElements, scaleDrawing } from '../../sheet/sheet.ts';
 import type { DrawnElement } from '../../sheet/sheet.ts';
 import { createButton, createElement, focusKindOf, setAttribute, setText } from '../../ui/dom.ts';
-import { AI_LIMITS, LIMITS } from '../api.ts';
-import type { EditRequest, PieceDetail, PieceSummary, Problem, RevisionInfo } from '../api.ts';
+import { AI_LIMITS, LIMITS } from '@pawchestra/core/contract/api.ts';
+import type {
+  EditRequest,
+  PieceDetail,
+  PieceSummary,
+  Problem,
+  RevisionInfo,
+} from '@pawchestra/core/contract/api.ts';
 import {
   ApiFailure,
   deleteRevision,

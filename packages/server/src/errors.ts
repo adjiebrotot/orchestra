@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 import type { ContentfulStatusCode } from 'hono/utils/http-status';
 
-import type { ApiError, ErrorCode } from '../../../src/library/api.ts';
+import type { ApiError, ErrorCode } from '@pawchestra/core/contract/api.ts';
 
 /** The fields of an error that give a detail of the request: the reason of a file, or problems. */
 type ErrorDetail = Pick<ApiError['error'], 'fileError' | 'problems'>;

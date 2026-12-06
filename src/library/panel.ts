@@ -1,5 +1,5 @@
 import { createButton, createElement, setAttribute, setText } from '../ui/dom.ts';
-import { LIMITS, PIECE_EVENT, SESSION_EVENT } from './api.ts';
+import { LIMITS, PIECE_EVENT, SESSION_EVENT } from '@pawchestra/core/contract/api.ts';
 import type {
   AuthProvider,
   DevUser,
@@ -10,7 +10,7 @@ import type {
   ReportReason,
   ServerConfig,
   SessionChange,
-} from './api.ts';
+} from '@pawchestra/core/contract/api.ts';
 import { devSignIn, signIn, signOut } from './auth-client.ts';
 import {
   ApiFailure,

@@ -16,7 +16,7 @@ import type {
   RevisionKind,
   RevisionOrigin,
   Visibility,
-} from '../../../../src/library/api.ts';
+} from '@pawchestra/core/contract/api.ts';
 
 /**
  * The key of an AI request (design 11.8): a key of the user, the key of the server, or the offline

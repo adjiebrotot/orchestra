@@ -6,7 +6,7 @@ import { Hono } from 'hono';
 import { getCookie } from 'hono/cookie';
 import { z } from 'zod';
 
-import type { FeatureFlags } from '../../../src/library/api.ts';
+import type { FeatureFlags } from '@pawchestra/core/contract/api.ts';
 import type { AppEnv } from './app-env.ts';
 import type { ServerEnv } from './env.ts';
 

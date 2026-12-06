@@ -1,6 +1,6 @@
 import { createCipheriv, createDecipheriv, randomBytes } from 'node:crypto';
 
-import type { AiProvider } from '../../../../src/library/api.ts';
+import type { AiProvider } from '@pawchestra/core/contract/api.ts';
 
 /** The cipher of the stored AI keys (design 11.8). */
 const CIPHER = 'aes-256-gcm';

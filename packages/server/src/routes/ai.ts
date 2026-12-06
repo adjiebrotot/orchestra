@@ -4,8 +4,8 @@ import { Hono } from 'hono';
 import { streamSSE } from 'hono/streaming';
 import { z } from 'zod';
 
-import type { AiEvent, Problem } from '../../../../src/library/api.ts';
-import { AI_BAR_COUNTS, AI_LIMITS, AI_PROVIDERS, LIMITS } from '../../../../src/library/api.ts';
+import type { AiEvent, Problem } from '@pawchestra/core/contract/api.ts';
+import { AI_BAR_COUNTS, AI_LIMITS, AI_PROVIDERS, LIMITS } from '@pawchestra/core/contract/api.ts';
 import {
   normalizeScore,
   scoreLines,

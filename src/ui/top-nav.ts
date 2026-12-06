@@ -1,7 +1,7 @@
 import { PAGE_LINKS, pagePath } from '../app/pages.ts';
 import type { AppPage } from '../app/pages.ts';
-import { SESSION_EVENT } from '../library/api.ts';
-import type { SessionChange } from '../library/api.ts';
+import { SESSION_EVENT } from '@pawchestra/core/contract/api.ts';
+import type { SessionChange } from '@pawchestra/core/contract/api.ts';
 import { createElement, setAttribute } from './dom.ts';
 
 /** The text of the button that opens the sign-in dialog (design 10.2). */

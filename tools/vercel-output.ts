@@ -13,7 +13,7 @@ import { build } from 'vite';
 
 import { DISCOVERY_PATH } from '../packages/server/src/flags.ts';
 import { TEMPLATE_FILE } from '../packages/server/src/page/template.ts';
-import { AI_LIMITS } from '../src/library/api.ts';
+import { AI_LIMITS } from '@pawchestra/core/contract/api.ts';
 
 /** The root of the repository. */
 const ROOT = join(import.meta.dirname, '..');

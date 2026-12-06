@@ -2,7 +2,7 @@ import { createHmac } from 'node:crypto';
 
 import { and, count, eq, gte, inArray } from 'drizzle-orm';
 
-import { AI_LIMITS } from '../../../../src/library/api.ts';
+import { AI_LIMITS } from '@pawchestra/core/contract/api.ts';
 import type { Db } from '../db/client.ts';
 import type { AiKeySource } from '../db/schema.ts';
 import { aiUsage } from '../db/schema.ts';

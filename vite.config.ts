@@ -5,7 +5,7 @@ import type { ConfigEnv, Connect, Plugin, ProxyOptions, UserConfig } from 'vite'
 import { LICENSES_FILE } from './src/app/credits.ts';
 import { DEFAULT_DEMO, DEMOS } from '@pawchestra/core/contract/demos.ts';
 import { demoUrl } from './src/app/demos.ts';
-import { FLAGS_KEY } from './src/library/api.ts';
+import { FLAGS_KEY } from '@pawchestra/core/contract/api.ts';
 import {
   APP_NAME,
   SHARE_IMAGE,

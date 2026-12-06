@@ -1,11 +1,11 @@
-import { PIECE_EVENT, PIECE_ID_PATTERN } from '../library/api.ts';
+import { PIECE_EVENT, PIECE_ID_PATTERN } from '@pawchestra/core/contract/api.ts';
 import type {
   PieceDetail,
   PieceSummary,
   PieceUpdate,
   ScoreAnswer,
   ScoreSave,
-} from '../library/api.ts';
+} from '@pawchestra/core/contract/api.ts';
 import {
   ApiFailure,
   base64Text,

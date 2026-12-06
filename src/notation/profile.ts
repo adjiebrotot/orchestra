@@ -1,4 +1,4 @@
-import type { Problem } from '../library/api.ts';
+import type { Problem } from '@pawchestra/core/contract/api.ts';
 import type { Clef, Meter, ScoreHeader, VoiceInfo } from './types.ts';
 
 /** The number of bars of a system, and thus of a page of the sheet music (design 11.2, 11.6). */
@@ -6,7 +6,7 @@ export const PAGE_BARS = 4;
 
 /**
  * The limits of a score text (design 11.3, 11.4): the characters, the bars, and the voices. The
- * characters are `LIMITS.scoreChars` of `library/api.ts` (10.5). A symphony movement has about
+ * characters are `LIMITS.scoreChars` of `contract/api.ts` (10.5). A symphony movement has about
  * 160,000 characters, 600 bars, and 30 voices.
  */
 export const SCORE_LIMITS = { chars: 400_000, bars: 2000, voices: 64 } as const;

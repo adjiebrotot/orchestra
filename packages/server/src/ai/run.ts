@@ -1,8 +1,8 @@
 import type { LanguageModel, ModelMessage } from 'ai';
 import { streamText } from 'ai';
 
-import type { AiEvent, Problem } from '../../../../src/library/api.ts';
-import { AI_LIMITS } from '../../../../src/library/api.ts';
+import type { AiEvent, Problem } from '@pawchestra/core/contract/api.ts';
+import { AI_LIMITS } from '@pawchestra/core/contract/api.ts';
 import { answerText, repairMessage, SCORE_PROMPT } from './prompts.ts';
 
 /** The result of the check of one answer: the final text, or the problems. */

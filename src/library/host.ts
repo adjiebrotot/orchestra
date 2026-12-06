@@ -5,7 +5,7 @@ import type { ViewFrame } from '../shots/frame.ts';
 import type { IconName } from '../ui/icons.ts';
 import type { ModalDialog } from '../ui/modal-dialog.ts';
 import type { BytesCheck } from '../notation/score-check.ts';
-import type { DiscoverPiece, RevisionKind } from './api.ts';
+import type { DiscoverPiece, RevisionKind } from '@pawchestra/core/contract/api.ts';
 import type * as EditorScreens from './editor/editor.ts';
 
 /** A demo for the classics of the page "Discover" (design 2.3, 8.2). */

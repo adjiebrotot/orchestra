@@ -1,4 +1,4 @@
-import type { ReportReason } from './api.ts';
+import type { ReportReason } from '@pawchestra/core/contract/api.ts';
 
 /** The texts of the library screens (design 10.2). */
 export const LIBRARY_TEXTS = {
