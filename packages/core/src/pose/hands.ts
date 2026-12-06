@@ -446,9 +446,9 @@ const KEY_DEPTH = {
 /**
  * Gives the place of the palm in toward the keys for each note of a piano paw, in the axes of the
  * instrument (design 5.3, `docs/reference/piano-technique.md` section 5). A paw that went in for
- * each black key and out for each white key shook 12 cm in and out at each note of a fast
- * alternation of two chords a semitone apart. A note with no keys takes the depth of the near
- * notes, or `null` when there is none.
+ * each black key and out for each white key shook in and out at each note of a fast alternation of
+ * two chords a semitone apart. A note with no keys takes the depth of the near notes, or `null`
+ * when there is none.
  */
 function keyDepths(rig: HandsRig, notes: readonly HandNote[]): (number | null)[] {
   const { holdSec, outSpeed } = KEY_DEPTH;

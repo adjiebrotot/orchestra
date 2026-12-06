@@ -113,7 +113,7 @@ const PIANO_FINGERING_COSTS = {
    * The points for each white key that the palm stands nearer to the other hand than the shift of
    * the note asks (`FingeringNote.shift`). Thus a paw near the other paw takes the claws on the
    * side of the other paw, and each claw stays on its key. A palm that moved off its claws by the
-   * shift jumped 12 cm between two notes of `bach-bwv1050`.
+   * shift jumped between two notes of `bach-bwv1050`.
    */
   room: 4,
   /** The points of a pair past MinPrac or MaxPrac in legato: a hard limit. */
