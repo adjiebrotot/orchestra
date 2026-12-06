@@ -2,3 +2,12 @@
 # the server of the accounts and the library.
 packages:
   - packages/*
+
+# pnpm reads its settings only from this file. pnpm 11 and later do not read the field `pnpm` of
+# `package.json`.
+
+# The versions of the audio research (design 6.1). spessasynth_core declares stb-vorbis as
+# "latest", so the override is necessary.
+overrides:
+  spessasynth_core: 4.3.22
+  stb-vorbis: 0.0.6

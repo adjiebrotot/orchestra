@@ -100,11 +100,5 @@
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@10.8.0",
-  "pnpm": {
-    "overrides": {
-      "spessasynth_core": "4.3.22",
-      "stb-vorbis": "0.0.6"
-    }
-  }
+  "packageManager": "pnpm@10.8.0"
 }
