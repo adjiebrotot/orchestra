@@ -1,7 +1,7 @@
 import { Vector3 } from 'three';
 import { describe, expect, it } from 'vitest';
 
-import { bodyBudget } from '../../tools/body-budgets.ts';
+import { bodyBudget } from './test-body-budgets.ts';
 import type { BodyBoneName } from './biped.ts';
 import { seated } from './body-frame.ts';
 import { BONE_NAMES, boneIndex, makeSkeleton } from './rig.ts';

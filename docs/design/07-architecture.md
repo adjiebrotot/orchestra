@@ -285,7 +285,7 @@ export function loadBodies(names?: readonly BodyName[]): Promise<void>;
 export function castBodies(score: Score): BodyName[];
 ```
 
-Each packed mesh has a gzip budget (`bodyBudget()` of `tools/body-budgets.ts`, 4.4), and the
+Each packed mesh has a gzip budget (`bodyBudget()` of `src/models/test-body-budgets.ts`, 4.4), and the
 bodies of the default demo count against the limit. `pnpm body-module` stops above the budget. `packBodyMesh()` writes one stream for
 each kind of number, so that gzip finds the repeats.
 

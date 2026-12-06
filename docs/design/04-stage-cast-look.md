@@ -325,7 +325,7 @@ each vertex and each joint by one rule, and a run gives the same bytes again. Th
 - **Intake spec.** A new mesh comes with its arms apart from the trunk and with clean quad rings,
   as the table below gives, so that the rig keeps its faces and adds only the arm segments and the
   weights.
-- **Triangle budget.** The budget of a body (`BODY_BUDGET` of `tools/body-budgets.ts`) gives the
+- **Triangle budget.** The budget of a body (`BODY_BUDGET` of `src/models/test-body-budgets.ts`) gives the
   most triangles and the largest gzip size of the packed mesh, a little above the largest Tripo
   body. `pnpm body-module` stops above it and writes no module. The rhino and the bear have budgets
   of their own (`BODY_BUDGET_EXCEPTIONS`), because their Tripo sources have about 1.6 times the

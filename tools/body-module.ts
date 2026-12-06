@@ -43,7 +43,7 @@ import type {
   BodyVertex,
 } from '../src/models/body-format.ts';
 import type { Quat, Vec3 } from '../src/models/tuples.ts';
-import { bodyBudget, gzipSize } from './body-budgets.ts';
+import { bodyBudget, gzipSize } from '../src/models/test-body-budgets.ts';
 import { ROOT, sha256 } from './ref-tree.ts';
 import { paletteMap } from './body-palette.ts';
 import type { PaletteMap } from './body-palette.ts';
@@ -3842,7 +3842,7 @@ async function readBodyGlb(file: string, animal: string): Promise<Buffer> {
 }
 
 /**
- * Stops a body above its budget (`bodyBudget()` of `tools/body-budgets.ts`, design 4.4, 7.2).
+ * Stops a body above its budget (`bodyBudget()` of `src/models/test-body-budgets.ts`, design 4.4, 7.2).
  *
  * @param animal The id of the animal.
  * @param body The body.
@@ -3864,7 +3864,7 @@ function checkBudget(animal: string, body: Body): void {
   }
   if (faults.length > 0) {
     throw new Error(
-      `The body ${animal} is above its budget: ${faults.join(' and ')}. The module stays as it was. Make the mesh smaller, or change the budget in tools/body-budgets.ts with its reason.`,
+      `The body ${animal} is above its budget: ${faults.join(' and ')}. The module stays as it was. Make the mesh smaller, or change the budget in src/models/test-body-budgets.ts with its reason.`,
     );
   }
   console.log(

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bodyBudget, gzipSize } from '../../tools/body-budgets.ts';
+import { bodyBudget, gzipSize } from './test-body-budgets.ts';
 import { BODIES } from './bodies.ts';
 
 describe('the size of the bodies (design 7.2)', () => {

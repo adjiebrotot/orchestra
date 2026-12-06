@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { bodyBudget } from '../../tools/body-budgets.ts';
+import { bodyBudget } from './test-body-budgets.ts';
 import { CONDUCTOR, SECTION_INSTRUMENTS, SECTION_SPECIES } from './cast.ts';
 import type { PlayingSection } from './cast.ts';
 import type { MeshData } from './mesh.ts';
