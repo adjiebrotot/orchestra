@@ -733,10 +733,9 @@ const ROLL_SPREAD = 30 * MathUtils.DEG2RAD;
  * lift and the lowering, in meters (design 5.2). The bow rises to this height over the part of the
  * move next to the play ({@link MOVE_LIFT_SPAN}), so that it leaves the strings first in a
  * lowering and comes down onto them last in a lift. The pose mixes the rest bow and the playing
- * bow, and with no lift, the small turn toward the rest bow near the play turned the bow on its
- * grip, so that the hair and the stick went up to 2.3 cm into the body of the instrument of the
- * cat and 2.1 cm into the violin of the red fox (`pnpm carry-check`). With 10 cm over a share of
- * 0.15, the bow still went 0.2 cm into the viola of the cat.
+ * bow, and with no lift, the small turn toward the rest bow near the play turns the bow on its
+ * grip, so that the hair and the stick go into the body of the instrument (`pnpm carry-check`).
+ * With 10 cm over a share of 0.15, the bow still goes into the body of the instrument.
  */
 const MOVE_LIFT = 0.1;
 
@@ -1033,8 +1032,8 @@ const seenMix = new Quaternion();
  * (design 5.2, 4.4): the paw leads and the instrument hangs from the seen paw
  * ({@link turnedPaw}), or with `BowedHold.carryVia`, the instrument leads on {@link viaTurn} and
  * the paw follows. Without a via, the palm turn uses `(1 - weight)²`: with `1 - weight`, the claws
- * of the cat go 2.4 cm into the viola in a lowering. It returns `pawTurnL` of `AnimalPose`, or
- * `null` when the paw does not carry the instrument or at the play.
+ * go into the instrument in a lowering. It returns `pawTurnL` of `AnimalPose`, or `null` when the
+ * paw does not carry the instrument or at the play.
  */
 function carryLift(
   rig: RigPoints,
@@ -1605,8 +1604,8 @@ export function poseBowed(
   const pawTurnL = carryLift(rig, frames, state, weightL, note, poleL, place, handL);
   const carried = pawTurnL !== null;
   // In a move, the bow goes to the strings of the instrument on its short path from the rest to
-  // the play: on the strings of the carried instrument, the bow arm goes 6.3 cm into the body of
-  // the cat in a lowering. The two paths meet at the play.
+  // the play: on the strings of the carried instrument, the bow arm goes into the body of the
+  // player in a lowering. The two paths meet at the play.
   const bowPlace = carries ? instrumentAt(rig, frames, weightR, bowInstrument) : place;
   turnToPlay(rig, frames, bowPlace);
   soundingPointAt(rig, state.loudness, stringsAt(rig, bowPlace, strings));
