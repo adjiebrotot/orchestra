@@ -3,8 +3,9 @@
 Pawchestra is a WebGL MIDI player in which 3D animals play orchestral music on a small stage.
 It uses Three.js, TypeScript, Vite, and pnpm, and it is a static site on Vercel.
 
-This file holds the rules of each round, and the modules in `docs/agents/` hold the details.
-[`CONTRIBUTING.md`](CONTRIBUTING.md) gives the setup, the workspace, and the core commands.
+This file holds the rules of each round for an agent, and the modules in `docs/agents/` hold the
+details. [`CONTRIBUTING.md`](CONTRIBUTING.md) gives the setup, the workspace, and the core commands.
+Read only those sections of it: its other sections serve a person who sends a pull request.
 
 ## Where the truth lives
 
@@ -52,8 +53,8 @@ This file holds the rules of each round, and the modules in `docs/agents/` hold 
   User-Agent, a URL, or a payload. When an API asks for contact data, send a neutral value such as
   `pawchestra-build/1.0`.
 - **Work order.** Follow the steps of design 9.5, which put the largest risks first. A step is
-  done when its "done" criterion is true and the manager accepts the report and the images
-  (design 9.8).
+  done when its "done" criterion is true and the manager (the agent or the person who gave the
+  task) accepts the report and the images (design 9.8).
 
 ## Work rules
 

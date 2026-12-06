@@ -1,6 +1,7 @@
 # Contributing to Pawchestra
 
-This file gives the setup, the commands, the checks, and the rules of a change. The design in
+This file gives the setup, the commands, and the checks of a pull request. The hard rules of
+[`AGENTS.md`](AGENTS.md) hold for each change, by a person or by an agent. The design in
 [`docs/design.md`](docs/design.md) is the source of truth for the product. Read the design
 section of an area before you change it. A pointer "design X.Y" in the code names the heading
 "X.Y" of the design file whose number is X.
@@ -87,28 +88,12 @@ open a pull request.
 - Stage each path by its name. Do not use `git add -A` or `git add .`.
 - A change of behavior updates its design section in the same pull request. A new decision goes
   into its design section, with its reason.
-- A change that moves the size of the first download by more than 5 KB states the reason in its
-  commit message.
 
 ## Rules of the code
 
-[`docs/agents/code.md`](docs/agents/code.md) gives the compiler options, the lint rules, and the
-code style. These rules of the architecture hold for each change:
-
-- **Pure core.** `@pawchestra/core` (`packages/core/src/`) and the block scheduler of the audio
-  worklet (`packages/audio/src/block-scheduler.ts`) are pure. They get all inputs as arguments,
-  read no clock, use only seeded randomness, and touch no DOM. They can use the math classes of
-  Three.js (`Vector3`, `Quaternion`, `Matrix4`), and no scene-graph object (`Object3D`, `Mesh`,
-  geometry, material). The data that they return stays plain: typed arrays, tuples, or plain
-  objects.
-- **Stateless poses.** `poseAt()` calculates each pose only from the score, the scene layout, the
-  song time, the wall time, the transport, the audibility of the seats, and the seed.
-  `cameraAt()` calculates the camera only from the shot plan, the song time, the transport, and
-  the view. Thus seek, pause, speed, mute, and solo are always correct.
-- **One score.** The sound and the visuals both come from one `Score`. Each MIDI rule lives in
-  `score/`, so the synth and the animals follow the same rule.
-
-The data flow of a frame:
+The hard rules of [`AGENTS.md`](AGENTS.md) give the pure core, the stateless poses, the one score,
+the size budget, and the licenses. [`docs/agents/code.md`](docs/agents/code.md) gives the compiler
+options, the lint rules, and the code style. The data flow of a frame:
 
 ```text
              @pawchestra/core                    @pawchestra/audio
@@ -118,16 +103,8 @@ MIDI file ──> midi/ ──> score/ ──> Score ──┬──> worklet, S
                                                  shots/ cameraAt() ──┴──> stage scene ──> canvas
 ```
 
-## Budgets
-
-- **Size.** The first download is less than 1 MB after gzip (design 7.2). The audio code, the
-  Worker, the worklet, and the SoundFont files load with a dynamic import or a fetch after the
-  first frame.
-- **Frame time.** Run `pnpm frame` only for a change whose goal is speed, or on request, and give
-  its table in the pull request. CI has no GPU, so this check is local (design 9.7).
-- **Licenses.** Before you add a MIDI file, a SoundFont, or a dependency, check the rules of
-  design 8.1 and 7.3. Add each new dependency to `BUNDLED_PACKAGES` or `SERVER_PACKAGES` of
-  `tools/site/src/licenses.ts`.
+A change whose goal is speed runs `pnpm frame` and gives its table in the pull request. CI has no
+GPU, so this check is local (design 9.7).
 
 ## Tests
 
