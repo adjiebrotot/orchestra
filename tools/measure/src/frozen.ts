@@ -16,7 +16,6 @@
  * 255), the largest difference, the count of changed pixels, and the part of the pixels with a
  * difference above 16. It exits with 1 when a pixel changed.
  */
-import { existsSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join, relative, resolve } from 'node:path';
 
@@ -307,10 +306,7 @@ export function diffLine(shot: FrozenShot, diff: PixelDiff): string {
 
 async function writeAssets(dir: string): Promise<void> {
   for (const name of ASSET_SCRIPTS) {
-    const script = toolPath(dir, name);
-    if (existsSync(join(dir, script))) {
-      await runChild('node', [script], dir);
-    }
+    await runChild('node', [toolPath(dir, name)], dir);
   }
 }
 
