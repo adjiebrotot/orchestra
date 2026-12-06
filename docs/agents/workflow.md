@@ -16,14 +16,13 @@ branches, or compatibility aliases.
   decision files. The git history keeps the old records.
 - A research result goes into the design, or into a technique reference of `docs/reference/`, with
   a source for each fact.
-- A design section holds the current state, the rules, and the reasons. It names the constant of a
-  tuned value, such as a color, a size, or a test result, in place of the value.
-  [`writing.md`](writing.md) gives the length limits.
-- When you move or delete code, update all pointers and comments. Grep for the
-  old names before you finish.
-- A commit that changes a setting or its reason updates its design text and its code comment in the
-  same commit. Before the commit, grep `docs/`, `packages/`, `apps/`, and `tools/` for the words of the
-  old reason.
+- A design section follows the rule of [`writing.md`](writing.md) ("Length limits"): it names the
+  constant of a tuned value in place of the value.
+- When you move or delete code, update all pointers and comments. Grep for the old names before
+  you finish.
+- A commit that changes a setting or its reason updates its design text and its code comment in
+  the same commit. Before the commit, grep `docs/`, `packages/`, `apps/`, and `tools/` for the
+  words of the old reason.
 - `AGENTS.md` and its modules in `docs/agents/` are in scope. Update them when one of their
   statements becomes wrong.
 
@@ -38,8 +37,9 @@ that stay on. Each other check of this module runs on request.
   lower case, and with no full stop. Wrap the body at 75 characters.
 - The types are `feat`, `fix`, `refactor`, `perf`, `test`, `docs`, `style`, `build`, `ci`, and
   `revert`. A revert names the reverted commit in its body.
-- The scope names the area: a module (`midi`, `score`, `pose`, `models`, `scene`, `audio`, `ui`,
-  `app`), or `demos`, `tools`, `ci`, `design`, or `agents`. Reuse the spelling of the log.
+- The scope names the area: a module (`midi`, `score`, `pose`, `models`, `shots`, `scene`,
+  `audio`, `ui`, `app`), a package (`core`, `render`, `web`, `server`), or `demos`, `tools`, `ci`,
+  `design`, or `agents`. Reuse the spelling of the log.
 - Split a refactor of several steps into separate commits. For example, add the new path first,
   then remove the old code.
 - Commit each change before the next edit. Never stage zero-context hunks
@@ -48,32 +48,30 @@ that stay on. Each other check of this module runs on request.
 
 ### The check script
 
-- The script runs on request. Then, before your report, run `tools/measure/check-commits.sh --tip <base>`
-  one time, with a clean tree. `<base>` is `main` on a branch. On `main`, `<base>` is the parent
-  of your first commit.
-- The script checks each commit in a temporary worktree, and caches each passed result by tree, so
-  the merge gets a `hit` for each commit.
-- Run it in the background, because a run with no cache can take more than 10 minutes. A new commit
+`tools/measure/check-commits.sh` runs on request. Its head comment gives the cache and the exit
+codes.
+
+- Before your report, run `tools/measure/check-commits.sh --tip <base>` one time. `<base>` is
+  `main` on a branch. On `main`, `<base>` is the parent of your first commit.
+- The script caches each passed result by tree, so the merge gets a `hit` for each commit.
+- Run it in the background, and wait for its exit notice ("Probes and the shell"). A new commit
   during the run gives the exit code 4: run it again.
-- Wait for the exit notice of the background run ("Probes and the shell").
-- When the script runs on request, also run `tools/measure/check-commits.sh HEAD~1` after each commit
-  that moves code between files, before the next commit.
+- Also run `tools/measure/check-commits.sh HEAD~1` after each commit that moves code between
+  files, before the next commit.
 
 ## Where to work
 
 An agent that works alone commits on `main` in the main checkout, so that each commit shows at once
-in the running app. It needs no merge, and it pushes nothing. An agent uses its own worktree only
-when another agent works on the repository at the same time. Then these rules hold:
+in the running app. An agent uses its own worktree only when another agent works on the repository
+at the same time. Then these rules hold:
 
 - The manager makes the worktree with `git worktree add --detach .claude/worktrees/<name> main`.
   At the start, check its base. When `git merge-base HEAD main` differs from `git rev-parse main`,
   run `git reset --hard main` before your first change.
 - Give the start commit of your worktree to each `--base` option. The other agent commits on `main`
   during your round, so `--base main` also shows its changes as false differences.
-- Stage each path by its name: `git add <path>`. `git add -A` and `git add .` also stage the files
-  of the other agents.
-- The manager merges a round with `tools/rig/merge-worktree.sh <name>` from the main checkout. Its head
-  comment gives the steps. It stops before the cherry-pick when the main checkout has an
+- The manager merges a round with `tools/rig/merge-worktree.sh <name>` from the main checkout. Its
+  head comment gives the steps. It stops before the cherry-pick when the main checkout has an
   uncommitted edit of a file that the commits touch: wait, and run it again.
 - Never merge a conflict in a generated file by hand. The merge script writes a body module or
   `packages/core/src/models/body-heights.ts` again. Write a fitted table, such as `DEMO_LOUDNESS`
@@ -83,13 +81,11 @@ when another agent works on the repository at the same time. Then these rules ho
 
 In both cases:
 
-- At the end of a round, run `tools/measure/round-checks.sh`, with `--fast` when the app and the UI do not
-  change, and read the exit code of each line. On request, a change of `apps/web/src/ui/` runs
-  `pnpm e2e-base <base>`: the Chromium tests on the tree and on the base, with the failures of the
-  tree that pass on the base. Run Firefox and WebKit too only for code that one browser alone
-  uses. A failure is a fault of the change only when the same test passes on the base.
-- Stop each dev server, preview server, and browser that you start, before you end your turn.
-  `pgrep -fl 'vite|playwright|chrome-headless'` shows the processes that remain.
+- On request, a change of `apps/web/src/ui/` runs `pnpm e2e-base <base>`: the Chromium tests on
+  the tree and on the base, with the failures of the tree that pass on the base. Run Firefox and
+  WebKit too only for code that one browser alone uses. A failure is a fault of the change only
+  when the same test passes on the base.
+- `pgrep -fl 'vite|playwright|chrome-headless'` shows the servers and browsers that remain.
 
 ## Tests
 
@@ -107,20 +103,19 @@ These rules hold for each test:
 - A unit test goes beside its module, as `<name>.test.ts`. Build its inputs with the real `midi/`
   and `score/` modules.
 - The lint refuses `vi.mock`. Move the logic under test into a function with plain values, as
-  `renderScenePass()` of `scene/stage-scene.ts` does.
+  `renderScenePass()` of `packages/render/src/stage-scene.ts` does.
 
 ## Probes and the shell
 
-- In an isolated worktree, the guard of the shell refuses a heredoc, a `$VAR` operand, and several
-  git calls in one line. Write a command of many steps as a script in `scratch/` and run it, and
-  keep each git call plain.
+- In an isolated worktree, the guard of the shell can refuse a heredoc, a `$VAR` operand, and
+  several git calls in one line. Write a command of many steps as a script in `scratch/` and run
+  it, and keep each git call plain.
 - Put a probe script in `scratch/` of your worktree. Git ignores the folder, and the checks skip
   it. Run it with `node scratch/<name>.ts`. Import a package by its name, such as
   `@pawchestra/core/models/species.ts` or `@pawchestra/render/player.ts`, and the other code
-  with relative imports, such as `../src/app/app.ts`.
-- Run an image probe in Python with
-  `uv run --no-project --with pillow --with numpy --with scipy python -I <script>`. The other
-  Pythons of the machine have no numpy or no Pillow.
+  with relative imports, such as `../apps/web/src/app/app.ts`.
+- Run an image probe in Python with `uv run --no-project --with pillow --with numpy --with scipy
+  python -I <script>`. The other Pythons of the machine have no numpy or no Pillow.
 - Read the text of a PDF with `uv run --no-project --with pypdf python -I <script>`, because the
   machine has no `pdftotext`.
 - Start each long job in the background: a render, a measure, a sweep, or a check script. Wait for
@@ -143,31 +138,26 @@ These rules hold for each test:
 
 ## Performance rounds
 
-- Run each timed measure through `tools/measure/measure-lock.sh run --owner <name> -- <cmd>`: a trace,
-  `pnpm frame`, and each timed probe. The lock serves the tickets in order, so two agents do not
-  measure at the same time. `--gate <load>` also waits for a quiet CPU.
-- Run `pnpm load-probe`, `pnpm lighthouse`, `pnpm frame-compare`, and `tools/measure/src/plan-time.ts`
-  directly. They take the lock themselves, and the lock is not reentrant, so a second lock around
-  them waits forever.
-- Run a long `pnpm loudness` fit through `tools/measure/measure-lock.sh run --owner <name> -- <cmd>` when
-  another agent measures. Two runs at the same time make each run about 3 times slower.
-- Run a headless Blender build or render through the same lock when another agent measures. A
-  Blender job takes about 5 CPU cores, so the gates of `pnpm frame` refuse runs, and a shot of
-  `pnpm frozen` can change.
+- Run each timed measure through `tools/measure/measure-lock.sh run --owner <name> -- <cmd>`: a
+  trace, `pnpm frame`, and each timed probe. The lock serves the tickets in order, so two agents do
+  not measure at the same time. `--gate <load>` also waits for a quiet CPU.
+- Run `pnpm load-probe`, `pnpm lighthouse`, `pnpm frame-compare`, and `pnpm plan-time` directly.
+  They take the lock themselves, and the lock is not reentrant, so a second lock around them waits
+  forever.
+- When another agent measures, run a long `pnpm loudness` fit and each headless Blender build or
+  render through the same lock. These jobs use many CPU cores, so the gates of `pnpm frame` refuse
+  runs, and a shot of `pnpm frozen` can change.
 - A load round measures the times of the app with `pnpm load-probe`, and the scores and the metrics
   of Lighthouse with `pnpm lighthouse`. Use the saved tool, because the Lighthouse of the
-  chrome-devtools MCP server has no performance category. `--url https://www.pawchestra.com/` audits
-  the live site. Use `--quick` while you change the page, and the default runs for a report.
+  chrome-devtools MCP server has no performance category. `--url https://www.pawchestra.com/`
+  audits the live site. Use `--quick` while you change the page, and the default runs for a report.
 - An ablation of a GPU cost reads the Metal trace of `pnpm frame`. With no frame cap, the main
   thread limits the frame rate, so the frame time alone does not show a GPU change.
 - A change of the material IDs can change the order of the draws, and thus the pixels. Run
   `pnpm frozen` after such a change.
-- `pnpm frozen` does not repeat exactly. One tree against itself (`--base HEAD`) changes up to
-  about 15 pixels of `conductor` and 8 of `perf-wide`, by small steps. Compare a difference with
-  such a run before you look for its cause.
-- `pnpm close-views` does not repeat exactly either. Two runs of one tree differ in about 240,000
-  pixels of the role views (steps up to about 220), 20,000 of a lineup (up to 78), and 1.2 million
-  of a play frame (up to 15). Run the same mode two times on one tree before you compare two trees.
+- `pnpm frozen` and `pnpm close-views` do not repeat exactly: one tree against itself
+  (`--base HEAD`) changes some pixels by small steps. Run the same tree two times, and compare a
+  difference with that run before you look for its cause.
 
 These traps make a load measure wrong:
 
@@ -178,8 +168,9 @@ These traps make a load measure wrong:
   request handler stops all other answers, so the first preset of a run gets wrong times.
 - To see the static HTML in a Playwright probe, hold `**/*.js` and wait for `commit`. A module
   script runs before `DOMContentLoaded`, so a probe at that event sees the page after the script.
-- Skip each CSS file of the Vite manifest that the page does not link, as `tools/measure/src/size.ts` does.
-  The build puts the CSS inline, and the manifest still names the removed file.
+- Skip each CSS file of the Vite manifest that the page does not link, as
+  `tools/measure/src/size.ts` does. The build puts the CSS inline, and the manifest still names
+  the removed file.
 - Commit or set aside each later edit before a build for a measure. The build reads the working
   tree, so the edit goes into the measure.
 - Check the chunks of the build after a new dynamic import. The top-level await of
@@ -188,22 +179,22 @@ These traps make a load measure wrong:
 
 These traps make a task of the main thread long:
 
-- Compile each pass with its render target set (`compileInto()` of `packages/render/src/programs.ts`).
-  `renderer.compile()` with no target makes the programs of the canvas, and a pass into a target
-  needs other programs.
+- Compile each pass with its render target set (`compileInto()` of
+  `packages/render/src/programs.ts`). `renderer.compile()` with no target makes the programs of
+  the canvas, and a pass into a target needs other programs.
 - With `KHR_parallel_shader_compile`, poll `isReady()` of each program in steps, then call
   `getUniforms()` before the first frame. The first draw with a new program waits for the link.
 - Keep one `PMREMGenerator`, because a disposed generator frees its programs. three.js r187 makes
   the blur, GGX, and integration materials only in the first draw. Make them with no draw, and
-  compile them with `_compileMaterial()` (`createMaterials()` of `packages/render/src/pmrem-steps.ts`).
+  compile them with `_compileMaterial()` (`createMaterials()` of
+  `packages/render/src/pmrem-steps.ts`).
 - Wait on a fence at the end of each long GPU step, such as the bake. With no wait, the next buffer
-  upload blocked the main thread for about 100 ms.
+  upload blocks the main thread.
 - Call `navigator.mediaDevices.enumerateDevices()` at the start of the app
   (`apps/web/src/app/audio-session.ts`). It starts the audio service of Chrome, so the first
-  `AudioContext` takes about 1 ms in place of about 145 ms.
+  `AudioContext` starts fast.
 - Read no layout value, such as `clientWidth`, in the start task, and make no throwaway WebGL2
-  context. A layout read puts the first layout into that task (about 10 ms), and each context
-  costs about 4 ms.
+  context. A layout read puts the first layout into that task, and each context costs time.
 - Yield with `scheduler.yield()` or a `MessageChannel` message, as `runSliced()` of
   `packages/render/src/slices.ts` does. The browser clamps nested `setTimeout` calls to 4 ms.
 - Let a step poll a fence or a program status, and never wait on a promise. `runAll()` runs the
@@ -212,11 +203,10 @@ These traps make a task of the main thread long:
 ## Report images
 
 Write the images of a report into `reports/<date>-<topic>/` of your checkout. Git ignores this
-folder, and the manager reads the images there before the merge. `tools/rig/merge-worktree.sh` copies
-the folder and `scratch/` into the main checkout before it removes the worktree. Commit no report
-image. The hook `tools/git-hooks/pre-commit` stops a commit that adds an image or a video outside
-the folders of the product images, such as `apps/web/src/`, `apps/web/public/`, and
-`docs/reference/`, because report images made most of the size of the git history.
+folder, and the manager reads the images there before the merge. Commit no report image. The hook
+`tools/git-hooks/pre-commit` stops a commit that adds an image or a video outside the folders of
+the product images, such as `apps/web/src/`, `apps/web/public/`, and `docs/reference/`, because
+report images make the git history large.
 
 ## Images of a mesh
 
