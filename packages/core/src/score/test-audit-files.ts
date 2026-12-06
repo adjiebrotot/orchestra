@@ -9,17 +9,9 @@ import {
 } from '../midi/smf.ts';
 import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 
-/** The ticks of one quarter note. */
 const Q = 480;
 
-/**
- * Makes one note for each step of a part, with a velocity.
- *
- * @param channel The channel.
- * @param steps The start, the length, and the keys of each step, in quarter notes.
- * @param velocity The velocity of each note.
- * @returns The events.
- */
+/** `start` and `length` are in quarter notes. */
 function part(
   channel: number,
   steps: readonly (readonly [start: number, length: number, keys: readonly number[]])[],
@@ -33,14 +25,6 @@ function part(
   );
 }
 
-/**
- * Makes the steps of a part that repeats a pattern for some bars of 4/4.
- *
- * @param count The number of bars.
- * @param pattern The start in the bar, the length, and the keys of each step of one bar.
- * @param from The first bar.
- * @returns The steps.
- */
 function bars(
   count: number,
   pattern: readonly (readonly [start: number, length: number, keys: readonly number[]])[],
@@ -55,13 +39,8 @@ function bars(
   ).flat();
 }
 
-/** The bars of the violin concertino: 25 bars of 4/4 at 120 BPM, 50 s. */
 const CONCERTINO_BARS = 25;
 
-/**
- * Gives the melody of the solo violin: phrases of four bars in eighth notes, from 76 to 88, with
- * a rest of one beat at the end of each phrase.
- */
 function soloMelody(): [number, number, readonly number[]][] {
   const steps: [number, number, readonly number[]][] = [];
   for (let bar = 0; bar < CONCERTINO_BARS; bar++) {
@@ -74,14 +53,7 @@ function soloMelody(): [number, number, readonly number[]][] {
   return steps;
 }
 
-/**
- * Builds a violin concertino: a solo violin on the first channel at the velocity 112, above a
- * string ensemble in the range of the violins, a viola, a cello, a flute, and a horn at the
- * velocity 80. It lasts 50 s and has no sequence name. The soloist rule gives the solo violin
- * one player.
- *
- * @returns The test file.
- */
+/** A 50 s violin concertino with no sequence name, where the soloist rule gives the solo violin one player. */
 export function violinConcertinoFile(): SmfFile {
   return {
     tracks: [
@@ -138,12 +110,6 @@ export function violinConcertinoFile(): SmfFile {
   };
 }
 
-/**
- * Builds a piano piece: one piano, 51 s, with the sequence name "Morning Study". The left hand
- * plays chords, and the right hand a melody.
- *
- * @returns The test file.
- */
 export function pianoSoloFile(): SmfFile {
   const left = bars(25, [
     [0, 2, [48, 55, 60]],

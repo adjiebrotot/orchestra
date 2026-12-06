@@ -8,17 +8,11 @@ import { timelineOf } from './test-score.ts';
 import { SECTION_ORDER } from './types.ts';
 import type { Seat, SectionId, SectionSize } from './types.ts';
 
-/** The demo files, with the bytes before and after the changes of `demos/patches.json`. */
 const DEMOS = await patchedDemos();
 
-/** The names of the demo files. */
 const FILES = DEMOS.map((item) => item.file);
 
-/**
- * Gives the source bytes of a demo, before the changes of the programs.
- *
- * @throws Error if the demo does not exist.
- */
+/** Source bytes before `demos/patches.json`. */
 function demo(name: string): Uint8Array {
   const found = DEMOS.find((item) => item.file === name);
   if (!found) {
@@ -27,7 +21,6 @@ function demo(name: string): Uint8Array {
   return found.source;
 }
 
-/** Counts the seats of each section, in the order of `SECTION_ORDER`. */
 function seatCounts(seats: readonly Seat[]): Map<SectionId, number> {
   const counts = new Map<SectionId, number>();
   for (const section of SECTION_ORDER) {
@@ -40,10 +33,8 @@ function seatCounts(seats: readonly Seat[]): Map<SectionId, number> {
 }
 
 /**
- * The expected seats of the demos (design 8.5): the seat count of each section of each demo,
- * after the changes of `demos/patches.json` (8.3). The piano seat of the Boulanger demo is the
- * celesta, and the piano seat of the Bach demo is the harpsichord. The percussion seat of the
- * Beethoven 9 demo has the triangle, the cymbals, and the bass drum.
+ * Expected seat counts after `demos/patches.json` (design 8.3, 8.5): Boulanger's piano is celesta,
+ * Bach's is harpsichord, and Beethoven 9's percussion holds triangle, cymbals, and bass drum.
  */
 const EXPECTED_SECTIONS: ReadonlyMap<string, ReadonlyMap<SectionId, number>> = new Map([
   ['mozart-k315.mid', sectionTable({ flute: 1, oboe: 1, horn: 1, violin: 2, viola: 1, cello: 1 })],
@@ -266,7 +257,6 @@ const EXPECTED_SECTIONS: ReadonlyMap<string, ReadonlyMap<SectionId, number>> = n
   ],
 ]);
 
-/** Puts the seat counts of one row of the table in the order of `SECTION_ORDER`. */
 function sectionTable(row: Partial<Record<SectionId, number>>): Map<SectionId, number> {
   return new Map(
     SECTION_ORDER.flatMap((section) => {
@@ -278,7 +268,6 @@ function sectionTable(row: Partial<Record<SectionId, number>>): Map<SectionId, n
 
 const SECTION_SIZES: readonly SectionSize[] = ['auto', 'one-per-part', 'full'];
 
-/** Each demo with each section size. */
 const DEMO_CASES = FILES.flatMap((file) => SECTION_SIZES.map((size) => [file, size] as const));
 
 describe('the timeline, the seats, and the players of the demo files', () => {

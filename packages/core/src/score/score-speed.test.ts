@@ -10,28 +10,18 @@ import { runAll } from './steps.ts';
 import { timelineOf } from './test-score.ts';
 
 /**
- * The most time of `buildScore()` for the largest demo, as a multiple of the time of the
- * reference work of {@link timeRatio} (design 9.7). On the development Mac, the ratio is 6.1 to
- * 6.6 at a load average of 25, and the limit is 2 times 6.5. Thus a build that is 3 times slower
- * fails (18.7), and the limit stays below the 100 ms of design 9.7 on that Mac (about 34 ms).
+ * The limit of `buildScore()` as a multiple of the reference work of {@link timeRatio} (design
+ * 9.7): 6.1 to 6.6 on the development Mac (about 34 ms at the limit of 13, below the 100 ms
+ * target).
  */
 const BUILD_LIMIT = 13;
 
-/**
- * The rounds of the score build time. Each round times one build and one reference work. With
- * 16 busy processes, at a load average of 260 to 330, 20 rounds gave ratios up to 8.9, and 40
- * rounds up to 6.3.
- */
+/** With 16 busy processes, 20 rounds gave ratios up to 8.9, and 40 rounds up to 6.3. */
 const BUILD_ROUNDS = 40;
 
-/**
- * The most time of `assignPlayersSteps()` for a flute chord of 16,000 notes, as a multiple of the time
- * of the reference work of {@link timeRatio}. On the development Mac, the ratio is 3.0 (about
- * 8 ms), and the limit is 2 times the ratio. Thus an assignment that is 3 times slower fails.
- */
+/** As a multiple of the reference work of {@link timeRatio}: 3.0 (about 8 ms) on the Mac. */
 const CHORD_LIMIT = 6;
 
-/** The rounds of the chord time. Each round times one assignment and one reference work. */
 const CHORD_ROUNDS = 20;
 
 describe('the time of the score (design 9.7)', () => {

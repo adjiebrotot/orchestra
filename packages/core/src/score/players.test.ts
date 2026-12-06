@@ -14,7 +14,6 @@ function cast(file: SmfFile, sectionSize: SectionSize = 'auto'): PlayerAssignmen
   return runAll(assignPlayersSteps(timeline, assignSeats(timeline), sectionSize));
 }
 
-/** Makes a part: a program change at tick 0, then chords of quarter notes, one after another. */
 function part(
   channel: number,
   program: number,
@@ -26,12 +25,10 @@ function part(
   );
 }
 
-/** Lists the player count of each seat as text, for example "violin 4". */
 function counts(result: PlayerAssignment): string[] {
   return result.seats.map((seat) => `${seat.section} ${seat.playerCount}`);
 }
 
-/** Lists the players of each note of one seat, as `pitch: players`. */
 function players(result: PlayerAssignment, seatIndex = 0): string[] {
   const map = new Map<string, number[]>();
   for (const note of result.notes.filter((item) => item.seatIndex === seatIndex)) {

@@ -18,17 +18,10 @@ import type { ChannelMix } from './stage-mix.ts';
 import { scoreOf } from './test-score.ts';
 import type { Score, SectionId } from './types.ts';
 
-/** One model cache for all layouts of this file, so that each kind of player builds once. */
 const models = new ModelCache();
 
-/** The patched demo files. */
 const DEMOS = await patchedDemos();
 
-/**
- * Builds the score of a demo with the real modules.
- *
- * @throws Error if the demo does not exist.
- */
 function demoScore(name: string): Score {
   const found = DEMOS.find((item) => item.file === name);
   if (!found) {
@@ -37,11 +30,6 @@ function demoScore(name: string): Score {
   return scoreOf(found.bytes);
 }
 
-/**
- * Gives the mix of the first channel that feeds a seat of a section.
- *
- * @throws Error if no seat of the section has a channel in the mix.
- */
 function mixOf(score: Score, mix: readonly ChannelMix[], section: SectionId): ChannelMix {
   const seat = score.seats.find((s) => s.section === section);
   const source = seat?.sources[0];

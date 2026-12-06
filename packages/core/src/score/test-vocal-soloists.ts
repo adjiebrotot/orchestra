@@ -1,10 +1,8 @@
 import { chord, note, programChange, tempo, track } from '../midi/smf.ts';
 import type { SmfEvent, SmfFile } from '../midi/smf.ts';
 
-/** The ticks of one quarter note. */
 const Q = 480;
 
-/** The strings and the timpani of a test piece, 16 bars: an orchestral file. */
 export const ORCHESTRA: readonly SmfEvent[][] = [
   track(
     [programChange(0, 0, 40)],
@@ -20,10 +18,7 @@ export const ORCHESTRA: readonly SmfEvent[][] = [
   ),
 ];
 
-/**
- * The vocal soloists on channel 8: a recitative of one voice in bars 0 to 3, then a quartet of
- * four voices in bars 4 to 7.
- */
+/** One-voice recitative in bars 0 to 3, then a four-voice quartet in bars 4 to 7. */
 export const SOLOISTS: SmfEvent[] = track(
   [programChange(0, 8, 52)],
   ...Array.from({ length: 16 }, (_, b) => note(b * Q, 8, 50 + (b % 5), b * Q + Q - 20)),
@@ -32,12 +27,7 @@ export const SOLOISTS: SmfEvent[] = track(
   ),
 );
 
-/**
- * Makes the choir on channel 10: four voices in chords for 8 bars.
- *
- * @param from The first bar: 8 after the soloists, or 4 to sing with them.
- * @returns The track of the choir.
- */
+/** Four-voice choir for 8 bars starting at bar `from`. */
 export function choir(from: number): SmfEvent[] {
   return track(
     [programChange(0, 10, 52)],
@@ -47,13 +37,7 @@ export function choir(from: number): SmfEvent[] {
   );
 }
 
-/**
- * Makes a test file with four vocal soloists beside a choir (design 3.8): the orchestra, the
- * soloists in bars 0 to 7, and the choir in bars 8 to 15. With it, the tests of the soloists do
- * not depend on a demo file.
- *
- * @returns The file at 120 BPM.
- */
+/** Test file with four vocal soloists beside a choir (design 3.8). */
 export function vocalSoloistsFile(): SmfFile {
   return { tracks: [[tempo(0, 120)], ...ORCHESTRA, SOLOISTS, choir(8)] };
 }

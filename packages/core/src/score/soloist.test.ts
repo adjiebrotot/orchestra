@@ -8,18 +8,9 @@ import { scoreOf } from './test-score.ts';
 import { measureSoloists, passesSoloistRule } from './soloist.ts';
 import type { Score, SectionSize } from './types.ts';
 
-/** The beats of a test piece: 32 quarter notes at 120 BPM, 16 s. */
+/** 32 quarter notes at 120 BPM (16 s). */
 const BEATS = 32;
 
-/**
- * Makes one part of a test piece: one note on each beat.
- *
- * @param channel The channel.
- * @param program The program.
- * @param key The key of each beat, or `null` for a rest.
- * @param velocity The velocity of each note.
- * @returns The events of the track.
- */
 function line(
   channel: number,
   program: number,
@@ -36,7 +27,6 @@ function line(
   return track([programChange(0, channel, program)], notes);
 }
 
-/** The strings of a test piece: violins, viola, cello, and contrabass, from 50 to 76. */
 function strings(top = 76): SmfEvent[][] {
   return [
     line(0, 40, (b) => top - (b % 3)),
@@ -46,24 +36,15 @@ function strings(top = 76): SmfEvent[][] {
   ];
 }
 
-/**
- * Builds a test piece and gives its soloist.
- *
- * @param parts The tracks.
- * @param sectionSize The section size setting.
- * @returns The score.
- */
 function piece(parts: readonly SmfEvent[][], sectionSize: SectionSize = 'auto'): Score {
   const file: SmfFile = { tracks: [[], ...parts] };
   return scoreOf(file, sectionSize);
 }
 
-/** Gives the section of the soloist of a score, or `none`. */
 function soloistOf(score: Score): string {
   return score.soloist === null ? 'none' : (score.seats[score.soloist]?.section ?? 'none');
 }
 
-/** A flute that rests for the first 4 beats, then plays above the strings. */
 const FLUTE_SOLO = line(4, 73, (b) => (b < 4 ? null : 84 + (b % 5)));
 
 describe('findSoloist (design 3.8)', () => {
@@ -204,7 +185,6 @@ describe('findSoloist (design 3.8)', () => {
   });
 });
 
-/** The demo files, after the changes of `demos/patches.json`. */
 const DEMOS = await patchedDemos();
 
 describe('the soloist of each demo (design 3.8, 8.2)', () => {
