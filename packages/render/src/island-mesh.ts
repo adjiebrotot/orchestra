@@ -3,8 +3,8 @@ import { BufferAttribute, BufferGeometry } from 'three';
 import { clamp01 } from '@pawchestra/core/math.ts';
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { normalOf } from './christmas-town-mesh.ts';
 import { NO_SEE } from './see-through.ts';
+import { OCTAHEDRON_AXES, OCTAHEDRON_FACES, normalOf } from './venue-mesh.ts';
 
 /**
  * The mesh helpers of the sunny island (design 4.5, venues): flat triangles with the baked light of
@@ -445,27 +445,6 @@ export function addCap(
     }
   }
 }
-
-export const OCTAHEDRON_AXES: readonly Vec3[] = [
-  [1, 0, 0],
-  [0, 1, 0],
-  [0, 0, 1],
-  [-1, 0, 0],
-  [0, -1, 0],
-  [0, 0, -1],
-];
-
-/** Counterclockwise from the outside. */
-export const OCTAHEDRON_FACES: readonly (readonly [number, number, number])[] = [
-  [0, 1, 2],
-  [2, 1, 3],
-  [3, 1, 5],
-  [5, 1, 0],
-  [2, 4, 0],
-  [3, 4, 2],
-  [5, 4, 3],
-  [0, 4, 5],
-];
 
 export const BOULDER = {
   /** 2 gives 128 faces. */

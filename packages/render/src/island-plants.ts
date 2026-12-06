@@ -1,7 +1,7 @@
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
-import { mix, normalOf } from './christmas-town-mesh.ts';
+import { mix, normalOf } from './venue-mesh.ts';
 import {
   ISLAND_CASTS,
   ISLAND_SURFACES,

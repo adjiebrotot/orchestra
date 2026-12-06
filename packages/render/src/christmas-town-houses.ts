@@ -1,4 +1,4 @@
-import { smoothstep } from '@pawchestra/core/math.ts';
+import { DEG, smoothstep } from '@pawchestra/core/math.ts';
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
@@ -28,8 +28,9 @@ import type {
   WindowPlan,
   WindowStyle,
 } from './christmas-town-facade.ts';
-import { SURFACES, lightAt, mix } from './christmas-town-mesh.ts';
+import { SURFACES, lightAt } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
+import { mix } from './venue-mesh.ts';
 import {
   ROOFS,
   addChimney,
@@ -44,8 +45,6 @@ import type { ChimneyPlan, RoofForm, RoofLook } from './christmas-town-roofs.ts'
  * The cottages of the square of the town (design 4.5, venues): low houses of one floor under big,
  * steep roofs with thick snow, as in a winter village of a fairy tale. The values are in meters.
  */
-
-const DEG = Math.PI / 180;
 
 /**
  * The kind of a cottage: a half-timbered cottage, a cottage of whitewashed stone, or a timber

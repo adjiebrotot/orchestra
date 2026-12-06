@@ -4,8 +4,8 @@ import { clamp01 } from '@pawchestra/core/math.ts';
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
-import { mix, normalOf } from './christmas-town-mesh.ts';
-import { IslandFaces, OCTAHEDRON_AXES, OCTAHEDRON_FACES, SUN_DIRECTION } from './island-mesh.ts';
+import { IslandFaces, SUN_DIRECTION } from './island-mesh.ts';
+import { OCTAHEDRON_AXES, OCTAHEDRON_FACES, mix, normalOf } from './venue-mesh.ts';
 
 /** The sky, the clouds, the far islands, and the gulls of the sunny island (design 4.5, venues). */
 const ISLAND_SKY = {

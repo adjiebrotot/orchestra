@@ -17,7 +17,6 @@ import {
 import type {
   BufferGeometry,
   Camera,
-  Material,
   Object3D,
   PerspectiveCamera,
   SkinnedMesh,
@@ -47,7 +46,7 @@ import { buildSceneProps } from '@pawchestra/core/models/props.ts';
 import { STAGE_THICKNESS, buildSheets } from '@pawchestra/core/models/stage.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { StageCamera } from './camera.ts';
-import { disposeTree } from './dispose.ts';
+import { disposeTree, materialsOf } from './dispose.ts';
 import {
   CAPTURE,
   ENVIRONMENT,
@@ -393,10 +392,7 @@ export function lightEffects(scene: Object3D): Object3D[] {
       return;
     }
     // The haze cone has a list of two materials, one for each side (`createBeam()`).
-    const own: readonly Material[] = Array.isArray(object.material)
-      ? object.material
-      : [object.material];
-    if (own.every((material) => !material.depthWrite)) {
+    if (materialsOf(object).every((material) => !material.depthWrite)) {
       effects.push(object);
     }
   });

@@ -3,7 +3,8 @@ import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
 import { flatDistance, landHeight } from './christmas-town-land.ts';
 import type { Land } from './christmas-town-land.ts';
-import { MOON, lightAt, mix, normalOf, roundNormal, softNormal } from './christmas-town-mesh.ts';
+import { MOON, lightAt, roundNormal, softNormal } from './christmas-town-mesh.ts';
+import { mix, normalOf } from './venue-mesh.ts';
 import type { Bake, Triangles } from './christmas-town-mesh.ts';
 
 /** The forest of the Christmas town (design 4.5, venues): the pines on the hills around the town. */

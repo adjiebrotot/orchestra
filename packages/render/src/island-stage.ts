@@ -6,7 +6,7 @@ import { quad } from '@pawchestra/core/models/primitives.ts';
 import { STAGE_THICKNESS, addBand, addCap, stageOutline } from '@pawchestra/core/models/stage.ts';
 import type { FloorPoint, StageParts } from '@pawchestra/core/models/stage.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { mix } from './christmas-town-mesh.ts';
+import { mix } from './venue-mesh.ts';
 import { BUILDING_COLORS, ISLAND_BUILDINGS } from './island-buildings.ts';
 import { SUN, SUN_DIRECTION } from './island-mesh.ts';
 import { NOISE_GLSL, SHADOW_GLSL, SUN_GLSL } from './island-shaders.ts';

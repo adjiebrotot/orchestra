@@ -8,6 +8,7 @@ import {
 import type { BufferGeometry, Material, MaterialEventMap, Object3D, RenderItem } from 'three';
 
 import { depthGeometryOf } from './shared-corners.ts';
+import { materialsOf } from './dispose.ts';
 
 declare module 'three' {
   interface Material<TEventMap extends MaterialEventMap = MaterialEventMap> {
@@ -40,13 +41,7 @@ function programVariant(mesh: Mesh): string {
 }
 
 function writesDepth(object: Object3D): object is Mesh {
-  if (!(object instanceof Mesh)) {
-    return false;
-  }
-  const own: readonly Material[] = Array.isArray(object.material)
-    ? object.material
-    : [object.material];
-  return own.every((material) => material.depthWrite);
+  return object instanceof Mesh && materialsOf(object).every((material) => material.depthWrite);
 }
 
 interface DepthMesh {
@@ -152,7 +147,7 @@ export class VariantMaterials {
   }
 
   #ownOf(mesh: Mesh): readonly MeshStandardMaterial[] {
-    const own: readonly Material[] = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    const own = materialsOf(mesh);
     const standard = own.filter((material) => material instanceof MeshStandardMaterial);
     return standard.length === own.length ? standard : this.#shared;
   }

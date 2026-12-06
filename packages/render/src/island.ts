@@ -14,6 +14,7 @@ import { STAGE_CORNER_CUT } from '@pawchestra/core/models/stage.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import { mulberry32 } from '@pawchestra/core/pose/random.ts';
+import { FAR_ORDER, bakedMaterial } from './venue-mesh.ts';
 import {
   addBoardwalk,
   addCanoe,
@@ -111,12 +112,6 @@ const ISLAND = {
   pier: { out: 1.55, along: 1.4 },
 } as const;
 
-/**
- * The far parts draw after the opaque parts, with the depth test and no depth write, so they shade
- * only the pixels that no part covers, and still draw before the blended parts.
- */
-const FAR_ORDER = 1000;
-
 /** The first corner of the detail of the high tier in the near parts ({@link setSunnyIslandTier}). */
 const DETAIL_STARTS = new WeakMap<BufferGeometry, number>();
 
@@ -131,26 +126,6 @@ export function setSunnyIslandTier(island: Group, tier: QualityTier): void {
       child.geometry.setDrawRange(0, tier === 'high' ? Infinity : start);
     }
   }
-}
-
-function islandMaterial(
-  vertex: string,
-  fragment: string,
-  far = false,
-  colors = true,
-): ShaderMaterial {
-  const material = new ShaderMaterial({
-    vertexShader: vertex,
-    fragmentShader: fragment,
-    vertexColors: colors,
-    uniforms: { uTime: { value: 0 } },
-  });
-  if (far) {
-    material.depthWrite = false;
-  }
-  // A depth pass keeps this material, so that the waves, the sway, and the opacity match.
-  material.allowOverride = false;
-  return material;
 }
 
 function part(
@@ -299,7 +274,7 @@ export function* createSunnyIslandSteps(stageSide: number): Steps<Group> {
   const bake: IslandBake = { casters };
   const floorAt = (x: number, z: number): number => groundAt(plan, x, z).y;
 
-  const skyMaterial = islandMaterial(FAR_VERTEX, SKY_FRAGMENT, true, false);
+  const skyMaterial = bakedMaterial(FAR_VERTEX, SKY_FRAGMENT, true, false);
   skyMaterial.uniforms['uDrift'] = { value: 0 };
   skyMaterial.side = BackSide;
   const sky = part(skyGeometry(), skyMaterial, 'sky', FAR_ORDER);
@@ -307,7 +282,7 @@ export function* createSunnyIslandSteps(stageSide: number): Steps<Group> {
   // The capture of the environment sees the pale clear color of the venue in place of the deep
   // blue sky, because the blue reflection turned the warm floor of the stage lilac.
   sky.userData['captureHidden'] = true;
-  const cloudMaterial = islandMaterial(FAR_VERTEX, FAR_FRAGMENT, true);
+  const cloudMaterial = bakedMaterial(FAR_VERTEX, FAR_FRAGMENT, true);
   cloudMaterial.uniforms['uDrift'] = { value: ISLAND.cloudDrift };
   cloudMaterial.uniforms['uHaze'] = { value: 0.5 };
   cloudMaterial.uniforms['uDetail'] = { value: 0 };
@@ -315,7 +290,7 @@ export function* createSunnyIslandSteps(stageSide: number): Steps<Group> {
   const clouds = part(cloudGeometry(), cloudMaterial, 'clouds', FAR_ORDER + 1);
   clouds.frustumCulled = false;
   clouds.userData['captureHidden'] = true;
-  const farMaterial = islandMaterial(FAR_VERTEX, FAR_FRAGMENT, true);
+  const farMaterial = bakedMaterial(FAR_VERTEX, FAR_FRAGMENT, true);
   farMaterial.uniforms['uDrift'] = { value: 0 };
   farMaterial.uniforms['uHaze'] = { value: 0.05 };
   farMaterial.uniforms['uDetail'] = { value: 1 };
@@ -393,7 +368,7 @@ export function* createSunnyIslandSteps(stageSide: number): Steps<Group> {
   }
   const boatGeometry = boats.geometry();
   boatGeometry.setAttribute('pivot', new BufferAttribute(new Float32Array(pivots), 4));
-  const boatMaterial = islandMaterial(FLOAT_VERTEX, FLAT_FRAGMENT);
+  const boatMaterial = bakedMaterial(FLOAT_VERTEX, FLAT_FRAGMENT);
   boatMaterial.side = DoubleSide;
   const boatMesh = part(boatGeometry, boatMaterial, 'boats', -13);
 
@@ -412,10 +387,10 @@ export function* createSunnyIslandSteps(stageSide: number): Steps<Group> {
     uSpit: { value: new Vector3(plan.spit[0], plan.spit[1], plan.spit[2]) },
   };
   yield;
-  const groundMaterial = islandMaterial(GROUND_VERTEX, GROUND_FRAGMENT, false, false);
+  const groundMaterial = bakedMaterial(GROUND_VERTEX, GROUND_FRAGMENT, false, false);
   Object.assign(groundMaterial.uniforms, shadows, shore);
   const ground = part(groundGeometry(plan), groundMaterial, 'ground', -17);
-  const seaMaterial = islandMaterial(SEA_VERTEX, SEA_FRAGMENT, false, false);
+  const seaMaterial = bakedMaterial(SEA_VERTEX, SEA_FRAGMENT, false, false);
   const reef = { uReef: { value: ISLAND_WATER.reef.distance * unit } };
   Object.assign(seaMaterial.uniforms, shadows, shore, reef);
   const sea = part(seaGeometry(plan), seaMaterial, 'sea', -16);
@@ -425,7 +400,7 @@ export function* createSunnyIslandSteps(stageSide: number): Steps<Group> {
   const nearMesh = part(near.geometry(), nearMaterial(shadows, see.uniform), 'island-parts', -10);
   DETAIL_STARTS.set(nearMesh.geometry, detailStart);
 
-  const gullMaterial = islandMaterial(GULL_VERTEX, FLAT_FRAGMENT);
+  const gullMaterial = bakedMaterial(GULL_VERTEX, FLAT_FRAGMENT);
   gullMaterial.side = DoubleSide;
   const gulls = part(gullGeometry(plan.center, unit, water), gullMaterial, 'gulls', -5);
   gulls.frustumCulled = false;
@@ -493,7 +468,7 @@ function stageFaces(plan: IslandPlan): IslandFaces {
 }
 
 function nearMaterial(shadows: ShadowUniforms, uSee: { value: DataTexture }): ShaderMaterial {
-  const material = islandMaterial(NEAR_VERTEX, NEAR_FRAGMENT);
+  const material = bakedMaterial(NEAR_VERTEX, NEAR_FRAGMENT);
   material.side = DoubleSide;
   // The multisample target turns the alpha of a leaf into its cover, so the cut edge is smooth.
   material.alphaToCoverage = true;

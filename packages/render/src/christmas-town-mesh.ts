@@ -2,6 +2,7 @@ import { BufferAttribute, BufferGeometry } from 'three';
 
 import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import { OCTAHEDRON_AXES, OCTAHEDRON_FACES, mix, normalOf } from './venue-mesh.ts';
 
 /**
  * The mesh helpers of the Christmas town (design 4.5, venues): flat triangles with a baked light
@@ -205,21 +206,6 @@ export class Triangles {
   }
 }
 
-/** Gives the unit normal of a triangle whose corners are counterclockwise from the outside. */
-export function normalOf(a: Vec3, b: Vec3, c: Vec3): Vec3 {
-  const ux = b[0] - a[0];
-  const uy = b[1] - a[1];
-  const uz = b[2] - a[2];
-  const vx = c[0] - a[0];
-  const vy = c[1] - a[1];
-  const vz = c[2] - a[2];
-  const x = uy * vz - uz * vy;
-  const y = uz * vx - ux * vz;
-  const z = ux * vy - uy * vx;
-  const l = Math.hypot(x, y, z) || 1;
-  return [x / l, y / l, z / l];
-}
-
 /**
  * Gives the unit normal of a round part at `turn` (in radians) around its upright axis. `rise` is
  * how much the normal points up for a length of 1 on the floor.
@@ -251,10 +237,6 @@ export function towardHint(
   return n[0] * hint[0] + n[1] * hint[1] + n[2] * hint[2] < 0 ? [s, r, q, p] : [p, q, r, s];
 }
 
-export function mix(a: Rgb, b: Rgb, t: number): Rgb {
-  return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
-}
-
 /** `color` is in linear values, and `size` is in meters. */
 export interface Bulb {
   readonly at: Vec3;
@@ -276,24 +258,6 @@ export function addBall(
   gloss = 0.55,
   levels = 1,
 ): void {
-  const axes: Vec3[] = [
-    [1, 0, 0],
-    [0, 1, 0],
-    [0, 0, 1],
-    [-1, 0, 0],
-    [0, -1, 0],
-    [0, 0, -1],
-  ];
-  const faces: [number, number, number][] = [
-    [0, 1, 2],
-    [2, 1, 3],
-    [3, 1, 5],
-    [5, 1, 0],
-    [2, 4, 0],
-    [3, 4, 2],
-    [5, 4, 3],
-    [0, 4, 5],
-  ];
   const at = (v: Vec3): Vec3 => {
     const l = Math.hypot(v[0], v[1], v[2]);
     return [c[0] + (v[0] / l) * s, c[1] + (v[1] / l) * s, c[2] + (v[2] / l) * s];
@@ -318,8 +282,8 @@ export function addBall(
     split(da, bd, d, level - 1);
     split(ab, bd, da, level - 1);
   };
-  for (const [i, j, k] of faces) {
-    split(axes[i]!, axes[j]!, axes[k]!, levels);
+  for (const [i, j, k] of OCTAHEDRON_FACES) {
+    split(OCTAHEDRON_AXES[i]!, OCTAHEDRON_AXES[j]!, OCTAHEDRON_AXES[k]!, levels);
   }
 }
 

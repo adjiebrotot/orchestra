@@ -3,6 +3,11 @@ import type { BufferGeometry, Material, Object3D } from 'three';
 
 import { depthGeometryOf } from './shared-corners.ts';
 
+/** Returns the material list of a mesh or points object as an array. */
+export function materialsOf(object: Mesh | Points): readonly Material[] {
+  return Array.isArray(object.material) ? object.material : [object.material];
+}
+
 /**
  * Frees the GPU resources of `root` and of all its children, except the materials in `keep`.
  * Players of one kind share one geometry. A pianist has a geometry of its own that shares all
@@ -16,10 +21,7 @@ export function disposeTree(root: Object3D, keep: ReadonlySet<Material> = new Se
   root.traverse((object) => {
     if (object instanceof Mesh || object instanceof Points) {
       geometries.add(object.geometry);
-      const own: readonly Material[] = Array.isArray(object.material)
-        ? object.material
-        : [object.material];
-      for (const material of own) {
+      for (const material of materialsOf(object)) {
         if (!keep.has(material)) {
           materials.add(material);
         }

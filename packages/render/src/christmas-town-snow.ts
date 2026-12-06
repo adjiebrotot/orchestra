@@ -148,18 +148,22 @@ export function glslFloat(value: number): string {
   return value.toFixed(4);
 }
 
+/** The 2D hash of the snow noise and snow glints, matching `snowHash()` in TypeScript. */
+export const SNOW_HASH_GLSL = /* glsl */ `
+float snowHash(vec2 i) {
+  i = mod(i, 289.0);
+  float a = mod((i.x * 34.0 + 1.0) * i.x, 289.0) + i.y;
+  return mod((a * 34.0 + 1.0) * a, 289.0) / 289.0;
+}
+`;
+
 /**
  * The GLSL twins of the functions of this module: `snowHash()`, `snowNoise()`, `snowWander()`,
  * which the shader adds to `paved()` of `PAVING_GLSL` to get {@link snowEdge}, and `snowBank()`,
  * the height of {@link bankHeight} at a distance past that edge, with no path.
  */
 export const SNOW_GLSL = /* glsl */ `
-float snowHash(vec2 i) {
-  i = mod(i, 289.0);
-  float a = mod((i.x * 34.0 + 1.0) * i.x, 289.0) + i.y;
-  return mod((a * 34.0 + 1.0) * a, 289.0) / 289.0;
-}
-
+${SNOW_HASH_GLSL}
 float snowNoise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);

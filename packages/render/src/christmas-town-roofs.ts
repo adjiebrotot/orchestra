@@ -3,7 +3,8 @@ import type { Rgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { FACADE_COLORS, grid, onFacade } from './christmas-town-facade.ts';
 import type { Facade, FacadePoint } from './christmas-town-facade.ts';
-import { SURFACES, lightAt, mix, normalOf, towardHint } from './christmas-town-mesh.ts';
+import { SURFACES, lightAt, towardHint } from './christmas-town-mesh.ts';
+import { mix, normalOf } from './venue-mesh.ts';
 import type { Bake, Bulb, Surface, Triangles } from './christmas-town-mesh.ts';
 
 /**

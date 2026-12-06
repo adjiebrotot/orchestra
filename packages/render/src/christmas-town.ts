@@ -49,8 +49,10 @@ import {
   placeFarCottages,
 } from './christmas-town-land.ts';
 import type { FarCottage, Flat, Land } from './christmas-town-land.ts';
-import { MOON, SURFACES, Triangles, addBall, mix, roundNormal } from './christmas-town-mesh.ts';
+import { MOON, SURFACES, Triangles, addBall, roundNormal } from './christmas-town-mesh.ts';
 import type { Bake, BakeLight, Bulb } from './christmas-town-mesh.ts';
+import { SNOW_HASH_GLSL } from './christmas-town-snow.ts';
+import { FAR_ORDER, bakedMaterial, mix } from './venue-mesh.ts';
 import { addBush, addGarland, addMound, addSnowBanks, addSteps } from './christmas-town-props.ts';
 import { addCap } from './christmas-town-caps.ts';
 import { addFence } from './christmas-town-clutter.ts';
@@ -766,6 +768,7 @@ const BUILDING_FRAGMENT = /* glsl */ `
 ${SEE_FRAGMENT_HEAD}
 ${LAMP_GLSL}
 ${GRAIN_GLSL}
+${SNOW_HASH_GLSL}
 ${GLINT_GLSL}
 uniform float uFloor;
 varying vec3 vColor;
@@ -922,6 +925,7 @@ void main() {
 const NEAR_FRAGMENT = /* glsl */ `
 ${LAMP_GLSL}
 ${GRAIN_GLSL}
+${SNOW_HASH_GLSL}
 ${GLINT_GLSL}
 varying vec3 vColor;
 varying vec3 vWorld;
@@ -1174,34 +1178,6 @@ function snowPoints(unit: number, half: number): Points {
   points.name = 'snowfall';
   points.frustumCulled = false;
   return points;
-}
-
-/**
- * The render order of the parts at the far plane (the sky, the clouds, the far hills). They draw
- * after the opaque parts, with the depth test and no depth write, so they shade only the pixels
- * that no part covers. They still draw before the blended parts.
- */
-const FAR_ORDER = 1000;
-
-/** `far` is true for a part at the far plane, with no depth write ({@link FAR_ORDER}). */
-function bakedMaterial(
-  vertex: string,
-  fragment: string,
-  far: boolean,
-  colors = true,
-): ShaderMaterial {
-  const material = new ShaderMaterial({
-    vertexShader: vertex,
-    fragmentShader: fragment,
-    vertexColors: colors,
-    uniforms: { uTime: { value: 0 } },
-  });
-  if (far) {
-    material.depthWrite = false;
-  }
-  // A depth pass keeps this material, so that it also shows the opacity of the buildings.
-  material.allowOverride = false;
-  return material;
 }
 
 function placeYoungPines(stageSide: number): Pine[] {

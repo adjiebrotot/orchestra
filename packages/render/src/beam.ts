@@ -21,13 +21,14 @@ import {
   Vector4,
   WebGLRenderTarget,
 } from 'three';
-import type { Camera, IUniform, Material, Object3D, PerspectiveCamera, Scene } from 'three';
+import type { Camera, IUniform, Object3D, PerspectiveCamera, Scene } from 'three';
 
 import { smoothstep } from '@pawchestra/core/math.ts';
 import { LAMP_RIG, lampBeam } from '@pawchestra/core/models/beam.ts';
 import type { LampBeam, LampSet } from '@pawchestra/core/models/beam.ts';
 import { plankHash } from '@pawchestra/core/models/stage.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
+import { materialsOf } from './dispose.ts';
 import { cropTarget } from './letterbox.ts';
 import type { UvRect } from './letterbox.ts';
 import type { StagePair } from './light-pool.ts';
@@ -862,8 +863,5 @@ function shaderMaterials(child: Object3D): ShaderMaterial[] {
   if (!(child instanceof Mesh || child instanceof Points)) {
     return [];
   }
-  const own: readonly Material[] = Array.isArray(child.material)
-    ? child.material
-    : [child.material];
-  return own.filter((material) => material instanceof ShaderMaterial);
+  return materialsOf(child).filter((material) => material instanceof ShaderMaterial);
 }
