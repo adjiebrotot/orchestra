@@ -29,17 +29,7 @@ import { toVec3 } from './tuples.ts';
 import type { Quat, Vec3 } from './tuples.ts';
 import { clamp01 } from '../math.ts';
 
-/**
- * The bone of the player that each bone of a body follows (design 4.4, 4.7). A bone of the
- * trunk, the head, the legs, or the tail moves as its bone of the player. The root of the tail
- * follows `tail1`, the tip of a tail of two bones follows `tail2`, and the jaw of a beak follows
- * `jaw`, which the choir pose opens (design 5.3). The arm bones of the body take the joints and
- * the hand of the player, with the bend of the elbow of the body and the twist split of the
- * forearm ({@link poseBodyBones}). The arm segments and the elbow helper follow the upper arm or
- * the forearm of their part, the wrist helper the forearm, and the digits of a hand rig the
- * fingers. The readers of the bind mesh, such
- * as the footprints, read the bone of the player of the largest weight.
- */
+/** The bone of the player that each bone of a body follows (design 4.4, 4.7). */
 export const BODY_FOLLOWS = {
   root: 'root',
   hips: 'hips',
@@ -114,16 +104,13 @@ export const BODY_FOLLOWS = {
 export const TWIST_SHARE = 0.5;
 
 /**
- * The turn of a paw in the plane of its palm toward the forearm (design 4.4). The hand of the
- * player holds the baton across the palm and points the fingers along the places of the left
- * hand, so its fingers stand at 45° to 150° from the forearm in the conductor poses. The skin of
- * a body bends well up to about 50° at the wrist. The turn in the plane of the palm keeps
- * the palm, the baton across it, and the curl of the fingers, and it brings the paw toward the
- * line of the forearm. The right paw turns only by positive angles: toward the baton, which runs
- * forward from the fist. A turn away from the baton takes the baton out of the paw.
+ * The turn of a paw in the plane of its palm toward the forearm (design 4.4). The skin of a body
+ * bends well up to about 50° at the wrist, so the turn brings the paw toward the forearm while
+ * keeping the palm and the curl of the fingers. The right paw turns only toward the baton, because
+ * a turn away from it takes the baton out of the paw.
  */
 export const PAW_TURN = {
-  /** The largest turn, in radians. The baton stays in the paw up to about 70°. */
+  /** In radians. The baton stays in the paw up to about 70°. */
   max: (70 * Math.PI) / 180,
   /**
    * The length of the part of the unit forearm in the plane of the palm, from 0 to 1, below which
@@ -131,14 +118,13 @@ export const PAW_TURN = {
    */
   fade: [0.2, 0.5],
   /**
-   * The angle of the forearm in the plane of the palm, in radians, from which the turn fades out
-   * toward the angle π: there, the angle jumps from π to -π, and with no fade, the turn jumps from
-   * the largest turn to the other side in one frame.
+   * In radians. From this angle, the turn fades out toward π, where the angle jumps from π to -π
+   * and would otherwise flip the turn in one frame.
    */
   back: (150 * Math.PI) / 180,
 } as const;
 
-/** The direction down: the bones of each arm of the player point down in the bind pose. */
+/** The arm bones of the player point down in the bind pose. */
 const DOWN: Vec3 = [0, -1, 0];
 
 /**
@@ -147,141 +133,91 @@ const DOWN: Vec3 = [0, -1, 0];
  */
 const PALMS: Readonly<Record<Side, Vec3>> = { L: [1, 0, 0], R: [-1, 0, 0] };
 
-/** The constants of one arm of a body for {@link poseBodyBones}. */
 interface BodyArm {
   readonly side: Side;
-  /** The body bones of the arm, as indices in `BODY_BONES`. */
+  /** The indices of the arm bones in `BODY_BONES`. */
   readonly bones: Readonly<
     Record<'clavicle' | 'upper' | 'fore' | 'twist' | 'hand' | 'fingers', number>
   >;
-  /** The bones of the player that drive the arm, as indices in `BONE_NAMES`. */
+  /** The indices of the driver bones in `BONE_NAMES`. */
   readonly drivers: Readonly<Record<'upper' | 'fore' | 'hand' | 'fingers', number>>;
-  /** The unit direction of the upper arm in the bind pose of the body: shoulder to elbow. */
+  /** The unit direction from the shoulder to the elbow in the bind pose. */
   readonly upper: Vec3;
-  /** The unit direction of the forearm in the bind pose of the body: elbow to wrist. */
+  /** The unit direction from the elbow to the wrist in the bind pose. */
   readonly fore: Vec3;
-  /**
-   * The unit axis of the elbow in the bind pose of the body: {@link Body.hinges}, or
-   * upper × fore for a bent bind arm.
-   */
+  /** The unit axis of the elbow in the bind pose: {@link Body.hinges}, or upper × fore. */
   readonly hinge: Vec3;
   /** The part of the way from the elbow to the wrist at the head of the twist bone. */
   readonly twistAt: number;
-  /**
-   * The rotation from the paw of the body in its bind pose to the paw of the player in its bind
-   * pose: the fingers down, and the palm inward.
-   */
+  /** The rotation from the paw of the body in its bind pose to the paw of the player in its bind pose. */
   readonly paw: Quat;
-  /**
-   * The unit axis around which the fingers of the body curl toward the palm, in the bind pose
-   * of the body: the paw axis × the palm normal.
-   */
+  /** The unit axis around which the fingers curl toward the palm in the bind pose: paw axis × palm normal. */
   readonly curl: Vec3;
   /** The direction of the upper arm in the axes of the chest in the pose of the sheet. */
   readonly sheet: Vec3;
-  /** The arm segments and the helpers of a body with them, or `null` (design 4.4, 4.7). */
   readonly segments: BodyArmSegments | null;
-  /**
-   * The digit bones of a hand rig, from the thumb side: the index in `BODY_BONES` and the head
-   * in the bind pose, or `null` for a body with no digits (`DIGIT_BONES` of
-   * `models/body-format.ts`).
-   */
+  /** The indices in `BODY_BONES` and the bind heads from the thumb side, or `null` (`DIGIT_BONES` of `models/body-format.ts`). */
   readonly digits: readonly { readonly index: number; readonly head: Vec3 }[] | null;
 }
 
-/**
- * The arm segments and the helpers of one arm, as indices in `BODY_BONES`
- * (`ARM_SEGMENT_BONES` of `models/body-format.ts`).
- */
+/** The indices of the arm segments and helpers in `BODY_BONES` (`ARM_SEGMENT_BONES` of `models/body-format.ts`). */
 interface BodyArmSegments {
-  /** The segments of the upper arm, from the shoulder out. */
+  /** From the shoulder out. */
   readonly upper: readonly number[];
-  /** The segments of the forearm, from the elbow out. */
+  /** From the elbow out. */
   readonly fore: readonly number[];
-  /** The elbow helper. */
   readonly elbow: number;
-  /** The wrist helper. */
   readonly wrist: number;
 }
 
-/**
- * A body that is ready to pose: the unpacked mesh, the skeleton of the player, and the
- * constants of the arms (design 4.4).
- */
+/** A body ready to pose (design 4.4). */
 export interface BodyRig {
   readonly body: Body;
   readonly mesh: BodyMesh;
   /**
-   * The bind positions of the body bones of the player. The trunk, the head, and the legs have the
-   * joints of the body. Each arm hangs straight down from the shoulder joint of the body, with
-   * the lengths of the arm of the body, as the pose code of section 5 needs.
+   * The bind positions of the body bones of the player. Each arm hangs straight down from the
+   * shoulder with the lengths of the body, as the pose code of section 5 needs.
    */
   readonly positions: Readonly<Record<BodyBoneName, Vec3>>;
-  /**
-   * The bone of the player that each skin joint follows, as indices in `BONE_NAMES`: one for each
-   * body bone. The readers of the bind mesh read the skin by this map.
-   */
+  /** The index in `BONE_NAMES` that each body bone follows. */
   readonly follows: Uint8Array;
   readonly arms: Readonly<Record<Side, BodyArm>>;
 }
 
-/**
- * The pose of the bones of a body for one frame: one matrix for each bone of the body,
- * then one for each bone of the player, which moves the instrument.
- */
 export interface BodyPose {
   /**
-   * 16 numbers for each bone, column by column: the move of a point from the bind pose to the
-   * pose, in the model axes. The body bones come first, then the bones of `BONE_NAMES`.
+   * 16 numbers for each bone, column by column, moving a point from the bind pose to the pose in
+   * the model axes. The body bones come first, then the bones of `BONE_NAMES`.
    */
   readonly matrices: Float32Array;
   /**
-   * The weight of each arm corrective shape, from 0 to 1, in the order of the shapes of a packed
-   * body mesh: the left arm down, the right arm down, and the shapes of
-   * {@link Body.raises} in their order. It holds {@link BODY_RAISES} weights after the two
-   * arm-down shapes, and each weight past the shapes of the body is 0.
+   * The weight of each arm corrective shape, from 0 to 1: left arm down, right arm down, then
+   * {@link BODY_RAISES} slots in the order of {@link Body.raises}.
    */
   readonly correctives: Float32Array;
 }
 
-/**
- * The offsets of a pose of the player that move bones from their bind places (design 5.1): the
- * root offset, and the offsets of the instrument bone and of the slide bone. Two values of the
- * paws also come with them: the turn of the left paw, and the bend of the right paw off its
- * forearm.
- */
+/** The offsets and paw overrides of a pose of the player (design 5.1). */
 interface BoneOffsets {
-  /** The offset of the root bone, in the model axes. */
+  /** In the model axes. */
   readonly root: Vec3;
-  /** The offset of the `instrument` bone, in the axes of its parent. */
+  /** In the axes of its parent. */
   readonly instrument: Vec3;
-  /** The offset of the `slide` bone, in the axes of its parent, the `instrument` bone. */
+  /** In the axes of its parent, the `instrument` bone. */
   readonly slide: Vec3;
-  /**
-   * The turn of the left paw in the plane of its palm, in radians, in place of the turn toward
-   * the forearm ({@link PAW_TURN}), or `null` for that turn (`pawTurnL` of `AnimalPose`).
-   */
+  /** In the plane of the palm, in radians, or `null` for {@link PAW_TURN}. */
   readonly pawTurnL: number | null;
-  /**
-   * The turn of the right paw in the plane of its palm, in radians, in place of the turn toward
-   * the forearm ({@link PAW_TURN}), or `null` for that turn (`pawTurnR` of `AnimalPose`).
-   */
+  /** In the plane of the palm, in radians, or `null` for {@link PAW_TURN}. */
   readonly pawTurnR: number | null;
   /**
    * The bend of the right paw off the line of its forearm, in the plane of its palm, in radians,
-   * after the turn toward the forearm ({@link PAW_TURN}): 0 puts the paw on the line of the
-   * forearm (`pawBendR` of `AnimalPose`). The bend counts from the forearm, so a new bind of the
-   * body keeps the paw in the world.
+   * after {@link PAW_TURN}. Counting from the forearm keeps the paw in the world across a new bind.
    */
   readonly pawBendR: number;
-  /**
-   * The bend of each digit around the curl axis of its paw, in radians, the left paw first
-   * (`digits` of `AnimalPose`), or `null` for no bend.
-   */
+  /** In radians around the curl axis of each paw, the left paw first, or `null`. */
   readonly digits: Float32Array | null;
 }
 
-/** The offsets of a pose that moves no bone from its bind place. */
 export const NO_OFFSETS: BoneOffsets = {
   root: [0, 0, 0],
   instrument: [0, 0, 0],
@@ -292,34 +228,19 @@ export const NO_OFFSETS: BoneOffsets = {
   digits: null,
 };
 
-/** The offsets that a pose of a player holds (`AnimalPose` of `pose/types.ts`, design 5.1). */
+/** The offsets of `AnimalPose` (`pose/types.ts`, design 5.1). */
 interface PoseOffsets {
-  /** The offset of the root bone. */
   readonly rootOffset: Vec3;
-  /** The offset of the `instrument` bone, or none for no move. */
   readonly instrumentOffset?: Vec3;
-  /** The offset of the `slide` bone. */
   readonly slideOffset: Vec3;
-  /** The turn of the left paw in the plane of its palm, or none for the turn of the retarget. */
   readonly pawTurnL?: number | null;
-  /** The turn of the right paw in the plane of its palm, or none for the turn of the retarget. */
   readonly pawTurnR?: number | null;
-  /** The bend of the right paw off the line of its forearm, in radians, or none for 0. */
   readonly pawBendR?: number;
-  /** The bend of each digit, or none for no bend. */
   readonly digits?: Float32Array | null;
 }
 
-/** Bone offsets that {@link bodyOffsets} writes in place, such as a scratch object of a frame. */
 export type WritableBoneOffsets = { -readonly [K in keyof BoneOffsets]: BoneOffsets[K] };
 
-/**
- * Gives the bone offsets of a pose of a player.
- *
- * @param pose The pose.
- * @param out The offsets to write. A new object by default.
- * @returns `out`, with the offsets of the root, the instrument, and the slide.
- */
 export function bodyOffsets(
   pose: PoseOffsets,
   out: WritableBoneOffsets = { ...NO_OFFSETS },
@@ -334,26 +255,16 @@ export function bodyOffsets(
   return out;
 }
 
-/** The index of the `instrument` bone of the player. */
 const INSTRUMENT = boneIndex('instrument');
 
-/** The index of the `slide` bone of the player. */
 const SLIDE = boneIndex('slide');
 
-/** The number of matrices of a {@link BodyPose}: the bones of the body, then of the player. */
+/** The number of matrices in a {@link BodyPose}: the body bones, then the player bones. */
 export const BODY_POSE_BONES = BODY_BONES.length + BONE_NAMES.length;
 
-/**
- * The index of the weight of the first shape of a raised arm or of a bent wrist in
- * {@link BodyPose.correctives}.
- */
+/** The index of the first raised-arm or bent-wrist weight in {@link BodyPose.correctives}. */
 const RAISED = 2;
 
-/**
- * Makes a body pose to write.
- *
- * @returns The pose of the bind pose.
- */
 export function createBodyPose(): BodyPose {
   const matrices = new Float32Array(BODY_POSE_BONES * 16);
   for (let b = 0; b < BODY_POSE_BONES; b++) {
@@ -365,13 +276,6 @@ export function createBodyPose(): BodyPose {
 /**
  * Gives the rotation that turns the frame (`aFrom`, `bFrom`) into the frame (`aTo`, `bTo`): `a`
  * goes to `a`, and the plane of `a` and `b` goes to the plane of the other `a` and `b`.
- *
- * @param aFrom The first axis of the first frame.
- * @param bFrom A second axis of the first frame, not along `aFrom`.
- * @param aTo The first axis of the second frame.
- * @param bTo A second axis of the second frame.
- * @param out The quaternion to write.
- * @returns `out`.
  */
 function alignFrames(
   aFrom: Vector3,
@@ -391,13 +295,7 @@ const ax = new Vector3();
 const bx = new Vector3();
 const cx = new Vector3();
 
-/**
- * Writes the orthonormal frame of two axes: `a`, `b` made normal to `a`, and `a × b`.
- *
- * @param a The first axis.
- * @param b The second axis.
- * @param out The matrix to write, with the three axes as its columns.
- */
+/** Writes the orthonormal frame of `a`, `b` made normal to `a`, and `a × b` as columns of `out`. */
 function basisOf(a: Vector3, b: Vector3, out: Matrix4): void {
   ax.copy(a).normalize();
   bx.copy(b).addScaledVector(ax, -b.dot(ax)).normalize();
@@ -405,25 +303,13 @@ function basisOf(a: Vector3, b: Vector3, out: Matrix4): void {
   out.makeBasis(ax, bx, cx);
 }
 
-/**
- * Gives the angle of the twist of a rotation around an axis (the swing and twist split).
- *
- * @param q The rotation.
- * @param axis The unit axis.
- * @returns The angle, from -π to π.
- */
+/** Gives the twist angle of `q` around the unit `axis`, from -π to π. */
 export function twistAngle(q: Quaternion, axis: Vector3): number {
   const angle = 2 * Math.atan2(q.x * axis.x + q.y * axis.y + q.z * axis.z, q.w);
   return ((((angle + Math.PI) % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI)) - Math.PI;
 }
 
-/**
- * Gives the bind positions of the body bones of the player for a body. The arms hang
- * straight down, because the pose code reads the hanging arm of the bind pose (design 4.7, 5.2).
- *
- * @param body The body.
- * @returns The positions.
- */
+/** The arms hang straight down, because the pose code reads a hanging bind arm (design 4.7, 5.2). */
 function playerPositions(body: Body): Record<BodyBoneName, Vec3> {
   const h = body.heads;
   const below = (from: Vec3, length: number): Vec3 => [from[0], from[1] - length, from[2]];
@@ -473,13 +359,6 @@ function playerPositions(body: Body): Record<BodyBoneName, Vec3> {
   };
 }
 
-/**
- * Gives the turns of the standing pose of a seated body: each leg bone, each bone of a tail
- * of two bones, and each bone of a reclined trunk.
- *
- * @param standing The standing pose.
- * @returns The world turn from the bind pose of each bone that has a turn of its own.
- */
 function standingTurns(standing: BodyStanding): Map<BodyBone, Quat> {
   const turns = new Map<BodyBone, Quat>(
     BODY_LEG_BONES.map((bone) => [bone, standing.turns[bone]] as const),
@@ -498,59 +377,36 @@ function standingTurns(standing: BodyStanding): Map<BodyBone, Quat> {
   return turns;
 }
 
-/**
- * Finds if a text names a bone of a body.
- *
- * @param name The text.
- * @returns True for a bone of `BODY_BONES`.
- */
 function isBodyBone(name: string): name is BodyBone {
   return BODY_BONES.some((bone) => bone === name);
 }
 
-/** A body with its unpacked mesh, in the stance of a player. */
 interface PosedBody {
-  /** The body, with the bind places of its bones in the stance. */
   readonly body: Body;
-  /** The mesh, with its bind places in the stance and the arm corrective shapes only. */
   readonly mesh: BodyMesh;
   /**
-   * The move of each bone from the bind pose of the export to the stance, with the lift or the
-   * drop of the body: 16 numbers for each bone of `BODY_BONES`, column by column. A tool that
-   * skins the mesh of the export puts it before the pose of a frame (`pnpm pose-preview`).
+   * The move of each bone from the export bind pose to the stance, 16 numbers for each bone of
+   * `BODY_BONES`, column by column. Tools that skin the export mesh apply it before a frame pose
+   * (`pnpm pose-preview`).
    */
   readonly stance: Float32Array;
 }
 
-/**
- * Gives the number of the arm corrective shapes of a body, the first shapes of its packed
- * mesh: the two arm-down shapes, and the shapes of a raised arm or of a bent wrist of the body.
- *
- * @param body The body.
- * @returns The number.
- */
 function armCorrectives(body: Body): number {
   return RAISED + (body.raises?.length ?? 0);
 }
 
-/** The bones of a body in a pose of world turns from the bind pose. */
 interface ChainPose {
-  /** The matrix of each bone, in the order of `BODY_BONES`. */
+  /** In the order of `BODY_BONES`. */
   readonly matrices: Float32Array;
-  /** The posed head of each bone that has a head. */
   readonly heads: Partial<Record<BodyBone, Vec3>>;
   /** The world turn of each turned bone from the bind pose. */
   readonly turns: ReadonlyMap<BodyBone, Quaternion>;
 }
 
 /**
- * Poses the bones of a body by world turns from the bind pose: each bone with a turn of its
- * own turns around its head, each other bone turns with its parent, and the heads follow their
- * parents from the root out. A bone with no turn of its own and no turned parent keeps its place.
- *
- * @param body The body.
- * @param own The world turn of each bone that has a turn of its own.
- * @returns The pose.
+ * Poses the bones of a body by world turns from the bind pose. Each bone with a turn in `own`
+ * turns around its head, and each other bone turns with its parent from the root out.
  */
 function chainPose(body: Body, own: ReadonlyMap<BodyBone, Quat>): ChainPose {
   const pose = createBodyPose();
@@ -582,23 +438,9 @@ function chainPose(body: Body, own: ReadonlyMap<BodyBone, Quat>): ChainPose {
 }
 
 /**
- * Solves the arm corrective shapes of a standing body again (`BodyStanding.armTurns`): the move
- * of each vertex of an arm shape in the standing bind pose that the arms of the pose of the sheet
- * take to the one blend of the clip of the sheet. That blend is the seated bind with all corrective
- * shapes, except the shapes of a raised arm or of a bent wrist, and the world turns of the standing
- * pose and of the arms of the sheet. The vertex blends the moves of its bones from the standing
- * bind to the sheet, and the solve inverts that blend, as `correctives()` of
- * `tools/rig/blender/rig_mesh.py` does for the seated bind. Each move splits into the left and the
- * right shape as the shapes of the export split it. Each shape of a raised arm or of a bent wrist
- * turns with the blend of the standing turns of its vertex.
- *
- * @param body The seated body.
- * @param mesh The unpacked mesh of the body.
- * @param own The world turn of each bone with a turn of its own in the standing pose.
- * @param stand The standing pose.
- * @param standing The skin of the standing pose with the leg shapes, before its lift.
- * @param arms The world turn of each arm bone in the pose of the sheet.
- * @returns The arm corrective shapes of the standing body.
+ * Solves the arm corrective shapes of a standing body again (`BodyStanding.armTurns`) by inverting
+ * the bone blend from the standing bind to the sheet pose, as `correctives()` of
+ * `tools/rig/blender/rig_mesh.py` does for the seated bind.
  */
 function standingArmCorrectives(
   body: Body,
@@ -617,8 +459,6 @@ function standingArmCorrectives(
   all.fill(0, RAISED, armCorrectives(body));
   const target = skinBodyMesh(mesh, { matrices: sheet.matrices, correctives: all });
 
-  // The move of each bone from the standing bind to the sheet, and the turn of each bone from the
-  // seated bind to the standing bind.
   const second = BODY_BONES.map((_, b) =>
     new Matrix4()
       .fromArray(sheet.matrices, b * 16)
@@ -669,16 +509,6 @@ function standingArmCorrectives(
   return moves;
 }
 
-/**
- * Writes the blend of the matrices of the bones of a vertex by its weights.
- *
- * @param mesh The skin of the mesh.
- * @param v The index of the vertex.
- * @param matrices The matrix of each bone, in the order of `BODY_BONES`.
- * @param out The matrix to write.
- * @param part A scratch matrix.
- * @returns `out`.
- */
 function blended(
   mesh: Pick<BodyMesh, 'joints' | 'weights'>,
   v: number,
@@ -701,19 +531,9 @@ function blended(
 }
 
 /**
- * Makes the standing body of a seated body that also stands, such as the violinist rabbit
- * as a soloist (design 4.4). The legs take the turns of the pose of the sheet, with the leg
- * corrective shapes of the body at their full weight, and the body moves from its seat to stand
- * over the origin. A body with a reclined trunk also turns its trunk upright, and solves its arm
- * corrective shapes again ({@link BodyStanding.armTurns}). The bind places of the mesh, of the
- * bones, and of the points of the holds become the standing places, so that the rig poses the
- * standing body as it poses a body that the body built standing.
- *
- * @param body The seated body, with its standing pose.
- * @param mesh The unpacked mesh of the body, with the leg corrective shapes after the arm shapes.
- * @returns The standing body and its mesh, with the arm corrective shapes only, and the move of
- *   each bone from the bind pose to the stance.
- * @throws Error if the body has no standing pose.
+ * Makes the standing body of a seated body that also stands, such as the violinist rabbit as a
+ * soloist (design 4.4). The bind places of the mesh, the bones, and the hold points become the
+ * standing places, and the returned mesh keeps only the arm corrective shapes.
  */
 export function standingBody(body: Body, mesh: BodyMesh): PosedBody {
   const standing = body.standing;
@@ -751,13 +571,6 @@ export function standingBody(body: Body, mesh: BodyMesh): PosedBody {
   };
 }
 
-/**
- * Gives a copy of the matrices of the bones that adds one move after each matrix.
- *
- * @param matrices 16 numbers for each bone, column by column.
- * @param move The move.
- * @returns The new matrices.
- */
 function movedMatrices(matrices: Float32Array, move: Vector3): Float32Array {
   const out = matrices.slice();
   for (let b = 0; b < out.length; b += 16) {
@@ -768,12 +581,6 @@ function movedMatrices(matrices: Float32Array, move: Vector3): Float32Array {
   return out;
 }
 
-/**
- * Moves each point of a list of x, y, z by one move, in place.
- *
- * @param positions The points.
- * @param move The move.
- */
 function moveAll(positions: Float32Array, move: Vector3): void {
   for (let v = 0; v < positions.length; v += 3) {
     positions[v] = (positions[v] ?? 0) + move.x;
@@ -782,17 +589,6 @@ function moveAll(positions: Float32Array, move: Vector3): void {
   }
 }
 
-/**
- * Gives the places of a body in a new stance: the head of each bone in a chain pose, and the
- * points of the holds, which move with their bones: the head center, the nose, and the mouth of a
- * body with a mouth of its own with the head, and each finger tip and palm with its fingers. Each
- * place then takes one more move.
- *
- * @param body The body in its bind pose.
- * @param pose The chain pose of the stance.
- * @param lift The move of the body after the pose.
- * @returns The places of the stance.
- */
 function stancePlaces(
   body: Body,
   pose: ChainPose,
@@ -833,27 +629,15 @@ function stancePlaces(
   return body.mouth ? { ...places, mouth: moved('head', body.mouth) } : places;
 }
 
-/**
- * Gives the matrix of a bone of a chain pose.
- *
- * @param pose The pose.
- * @param bone The bone.
- * @returns The matrix.
- */
 function boneMatrix(pose: ChainPose, bone: BodyBone): Matrix4 {
   return new Matrix4().fromArray(pose.matrices, BODY_BONES.indexOf(bone) * 16);
 }
 
-/** The unpacked mesh of each body with its own palette, made on its first use. */
 const unpackedMeshes = new WeakMap<Body, BodyMesh>();
 
 /**
- * Gives the mesh of a body with its own palette (`unpackBodyMesh()`). Each body unpacks one
- * time: the rig of each stance and the color map share the arrays. No reader changes them, and
- * a reader that needs other values copies them first, as {@link standingBody} does.
- *
- * @param body The body, as the export wrote it.
- * @returns The mesh.
+ * Unpacks and caches a body mesh. Callers share the returned arrays and must copy them before
+ * mutating them, as {@link standingBody} does.
  */
 export function unpackedBodyMesh(body: Body): BodyMesh {
   let mesh = unpackedMeshes.get(body);
@@ -865,14 +649,8 @@ export function unpackedBodyMesh(body: Body): BodyMesh {
 }
 
 /**
- * Prepares a body to pose (design 4.4): unpacks its mesh ({@link unpackedBodyMesh}), and finds
- * the skeleton of the player and the constants of the arms. A seated body that also stands gets
- * its standing body ({@link standingBody}) for a player that stands. Each other body keeps the
- * stance of its role.
- *
- * @param bound The body, as the export wrote it.
- * @param stands True for a player that stands.
- * @returns The rig.
+ * Prepares a body to pose (design 4.4). A seated body with a standing pose switches to
+ * {@link standingBody} when `stands` is true.
  */
 export function bodyRig(bound: Body, stands = false): BodyRig {
   const unpacked = unpackedBodyMesh(bound);
@@ -957,14 +735,6 @@ export function bodyRig(bound: Body, stands = false): BodyRig {
   };
 }
 
-/**
- * Gives the indices of the segments of one arm part in `BODY_BONES`, from the joint at its start
- * out.
- *
- * @param part The arm part.
- * @param side The side of the arm.
- * @returns The indices.
- */
 function segmentIndices(part: 'upper_arm' | 'forearm', side: Side): number[] {
   return Array.from({ length: ARM_SEGMENTS }, (_, k) => {
     const name = `${part}_seg${String(k)}_${side}`;
@@ -972,25 +742,11 @@ function segmentIndices(part: 'upper_arm' | 'forearm', side: Side): number[] {
   });
 }
 
-/**
- * Gives the share of the twist that the segment k of an arm part takes: the middle of the segment,
- * from 0 at the joint at the start of the part to 1 at the joint at its end (`segment_share()` of
- * `tools/rig/blender/rig_mesh.py`).
- *
- * @param k The index of the segment from the start of the part.
- * @returns The share, from 0 to 1.
- */
+/** The twist share at the middle of segment `k`, from 0 to 1 (`segment_share()` of `tools/rig/blender/rig_mesh.py`). */
 function segmentShare(k: number): number {
   return (k + 0.5) / ARM_SEGMENTS;
 }
 
-/**
- * Gives the bone of the player that each skin joint of a body follows
- * ({@link BodyRig.follows}): the bone of {@link BODY_FOLLOWS} for each body bone. Thus a vertex
- * of the upper arm stays on the upper arm for the readers of the bind mesh, such as the parts of the clearance sweep.
- *
- * @returns The bone of the player for each index of a skin joint, up to {@link BODY_POSE_BONES}.
- */
 function skinFollows(): Uint8Array {
   const follows = new Uint8Array(BODY_POSE_BONES);
   for (const [k, bone] of BODY_BONES.entries()) {
@@ -999,10 +755,7 @@ function skinFollows(): Uint8Array {
   return follows;
 }
 
-/** The world rotation of each bone of the player. Each call writes them before it reads them. */
 const rotations = BONE_NAMES.map(() => new Quaternion());
-
-/** The posed position of each bone of the player. Each call writes them before it reads them. */
 const places = BONE_NAMES.map(() => new Vector3());
 
 const local = new Quaternion();
@@ -1042,13 +795,10 @@ const lidAxis = new Vector3();
 const span = new Vector3();
 const current = new Vector3();
 
-/** The shapes of a raised arm of a body with none. */
 const NO_RAISES: readonly BodyRaise[] = [];
 
-/** The turn of an arm bone for {@link raiseWeight}. Each call writes it before it reads it. */
 const raiseTurn: [number, number, number, number] = [0, 0, 0, 0];
 
-/** The index of the `chest` bone of the player. */
 const CHEST = boneIndex('chest');
 
 /**
@@ -1057,10 +807,8 @@ const CHEST = boneIndex('chest');
  */
 export const CLOSED_EYE_SCALE = 0.05;
 
-/** The indices of the eye bones of the body, and of the bones of the player that they follow. */
 const EYE_BONES = [BODY_BONES.indexOf('eye_L'), BODY_BONES.indexOf('eye_R')] as const;
 
-/** The names of the heads of the arm bones of each side in {@link BodyHeads}. */
 const ARM_HEADS = {
   L: {
     upper: 'upper_arm_L',
@@ -1078,15 +826,7 @@ const ARM_HEADS = {
   },
 } as const satisfies Record<Side, Record<string, keyof BodyHeads>>;
 
-/**
- * Writes the matrix that moves a point from the bind pose to the pose: `T(head) R T(-bind)`.
- *
- * @param out The matrices.
- * @param index The bone index in the matrices.
- * @param turn The world rotation from the bind pose.
- * @param from The bind position of the bone.
- * @param to The posed position of the bone.
- */
+/** Writes `T(to) R T(-from)`, moving a point from the bind pose to the pose. */
 function writeMatrix(
   out: Float32Array,
   index: number,
@@ -1100,15 +840,7 @@ function writeMatrix(
   matrix.toArray(out, index * 16);
 }
 
-/**
- * Gives the roll of an upper arm from the chest: the twist of the turn of the upper arm around its
- * bind axis, from the frame with no roll, which is the chest swung onto the upper arm.
- *
- * @param armTurn The world turn of the upper arm from the bind pose.
- * @param chestTurn The world turn of the chest from the bind pose.
- * @param armBind The unit direction of the upper arm in the bind pose.
- * @returns The roll, in radians, from -π to π.
- */
+/** Gives the roll of an upper arm from the chest around its unit bind axis, in radians, from -π to π. */
 function upperRoll(armTurn: Quaternion, chestTurn: Quaternion, armBind: Vector3): number {
   rollAxis.copy(armBind).applyQuaternion(chestTurn);
   rollFrame.setFromUnitVectors(rollAxis, rollEnd.copy(armBind).applyQuaternion(armTurn));
@@ -1117,32 +849,8 @@ function upperRoll(armTurn: Quaternion, chestTurn: Quaternion, armBind: Vector3)
 }
 
 /**
- * Calculates the bones of a body from a pose of the player (design 4.4, 5.1): the
- * retarget. Each bone of the trunk, the head, the legs, and the tail moves as its bone of the
- * player. Each arm of the body takes the posed shoulder, elbow, and wrist of the player: the
- * upper arm and the forearm turn with the elbow axis of the body onto the plane of the arm, so
- * that the elbow bends as the body built it. The paw takes the rotation of the hand of the
- * player, turned in the plane of its palm toward the forearm by up to {@link PAW_TURN} (the right
- * paw only toward the baton), or by the turn of the pose (`pawTurnL`, `pawTurnR`). The right
- * paw then bends past it by the bend of the pose (`pawBendR`), and the
- * forearm twist bone takes {@link TWIST_SHARE} of the twist
- * from the forearm to the paw. The fingers of the body curl around their own axis by the curl
- * of the fingers of the player. The arm-down shape of each arm takes its weight from the
- * direction of the upper arm between the bind pose of the body and the pose of the sheet, as in
- * the body. Each shape of a raised arm takes its weight from the turn of its upper arm, each
- * shape of a bent elbow from the turn of its forearm from the upper arm, and each shape of a bent
- * wrist from the turn of its paw from the forearm ({@link raiseWeight}). The eyes
- * scale on y for a blink, or the lids of a body with lids turn down over the eyes. The bones of the player follow, for the instrument, with the offsets of
- * the instrument and of the slide, as the scene moves them (design 5.1).
- *
- * @param rig The body rig.
- * @param skeleton The skeleton of the player, with the positions of {@link BodyRig.positions}.
- * @param pose The local rotations of the bones of the player, four numbers for each bone.
- * @param offsets The offsets of the root, the instrument, and the slide.
- * @param eyeScale The scale of the eyes on y: 1 is open. A lid turns by the share of the way from
- *   1 to {@link CLOSED_EYE_SCALE}, so that it closes when a bead eye closes.
- * @param out The pose to write.
- * @returns `out`.
+ * Retargets a player pose onto the bones of a body (design 4.4, 5.1). `pose` holds four quaternion
+ * numbers for each player bone, and `eyeScale` is 1 when open and {@link CLOSED_EYE_SCALE} when shut.
  */
 export function poseBodyBones(
   rig: BodyRig,
@@ -1181,7 +889,6 @@ export function poseBodyBones(
     );
   }
 
-  // The rigid bones of the body move as their bones of the player.
   for (let s = 0; s < bodyCount; s++) {
     out.matrices.copyWithin(
       s * 16,
@@ -1194,12 +901,10 @@ export function poseBodyBones(
     const a = rig.follows[s] ?? 0;
     matrix.makeRotationFromQuaternion(rotations[a] ?? new Quaternion());
     if (lids) {
-      // T(place) R L T(-bind): the lid turns about its hinge axis through the middle of the eye.
       const shut = Math.min(1, (1 - eyeScale) / (1 - CLOSED_EYE_SCALE));
       lidAxis.fromArray(s === EYE_BONES[0] ? lids.axes.L : lids.axes.R);
       matrix.multiply(lidTurn.makeRotationAxis(lidAxis, shut * lids.angle));
     } else {
-      // T(place) R S T(-bind): the eye scales on y around its bone.
       matrix.multiply(scaleY.makeScale(1, eyeScale, 1));
     }
     bind.fromArray(skeleton.positions[a] ?? [0, 0, 0]).applyMatrix4(matrix);
@@ -1214,8 +919,6 @@ export function poseBodyBones(
   for (let side = 0; side < 2; side++) {
     const arm = side === 0 ? rig.arms.L : rig.arms.R;
     poseArm(rig, arm, pose, offsets, out);
-    // The corrective weight: the place of the upper arm on the way from the bind pose of the
-    // body to the pose of the sheet, in the axes of the chest.
     current.copy(upper).applyQuaternion(chestInverse);
     span.fromArray(arm.sheet).sub(upperBind.fromArray(arm.upper));
     const weight = current.sub(upperBind).dot(span) / span.lengthSq();
@@ -1225,9 +928,6 @@ export function poseBodyBones(
       if (!raise || raise.side !== arm.side) {
         continue;
       }
-      // The shape of a bent wrist reads the turn of the paw from the forearm, the shape of a bent
-      // elbow the turn of the forearm from the upper arm, and the shape of a raised arm the turn
-      // of the upper arm in the axes of the chest.
       if (raise.bone === 'hand') {
         relative.copy(foreTurn).invert().multiply(handTurn);
       } else if (raise.bone === 'forearm') {
@@ -1246,14 +946,8 @@ export function poseBodyBones(
 }
 
 /**
- * Gives the weight of the corrective shape of a raised arm from the turn of its upper arm (design
- * 4.4): 1 while the turn is at most the first angle of the fade from the turn of the shape, 0
- * from the second angle, and a smooth step between them. The angle of a turn is the angle of the
- * rotation from one turn to the other, so a quaternion and its negative give one weight.
- *
- * @param raise The pose of the shape.
- * @param turn The world turn of the upper arm from the bind pose, in the axes of the chest.
- * @returns The weight, from 0 to 1.
+ * Gives the weight of a corrective shape, from 0 to 1, from the world turn of its bone in the
+ * parent frame (design 4.4).
  */
 export function raiseWeight(raise: BodyRaise, turn: Quat): number {
   const [x, y, z, w] = raise.turn;
@@ -1268,16 +962,8 @@ const palmFore = new Vector3();
 const palmHand = new Quaternion();
 
 /**
- * Gives the turn of a paw in the plane of its palm toward the forearm ({@link PAW_TURN}, design
- * 4.4): the angle of the forearm in the plane of the palm, faded where the forearm comes near the
- * palm normal and near the back of the palm, and limited to `PAW_TURN.max`. The right paw turns
- * only toward the baton. The pose of a carried violin uses it too, so that the instrument hangs
- * from the paw that the viewer sees (`carryLift()` of `pose/bowed.ts`).
- *
- * @param side The side of the arm.
- * @param hand The world rotation of the hand of the player. Its x axis is the normal of its palm.
- * @param forearm The unit direction of the forearm, from the elbow to the wrist.
- * @returns The angle of the turn around the x axis of the hand, in radians.
+ * Gives the turn of a paw around the x axis of `hand` (the palm normal) toward the unit `forearm`,
+ * in radians ({@link PAW_TURN}, design 4.4). `carryLift()` of `pose/bowed.ts` also uses it.
  */
 export function palmTurnAngle(side: Side, hand: Quaternion, forearm: Vector3): number {
   palmFore.copy(forearm).applyQuaternion(palmHand.copy(hand).invert());
@@ -1293,15 +979,9 @@ export function palmTurnAngle(side: Side, hand: Quaternion, forearm: Vector3): n
   return side === 'R' ? Math.max(0, limited) : limited;
 }
 
-/** The bind of the paw of one body arm that the twist of the paw counts from. */
 export type PawBind = Pick<BodyArm, 'fore' | 'hinge' | 'paw'>;
 
-/**
- * Copies the bind of a paw of a body arm, so that a pose rig holds plain values only.
- *
- * @param arm The body arm.
- * @returns The bind of its paw.
- */
+/** Copies the bind of a paw so that a pose rig holds plain values only. */
 export function pawBindOf(arm: PawBind): PawBind {
   return { fore: arm.fore, hinge: arm.hinge, paw: arm.paw };
 }
@@ -1315,18 +995,7 @@ const twistFrame = new Quaternion();
 const twistHand = new Quaternion();
 const twistPaw = new Quaternion();
 
-/**
- * Gives the turn of the forearm bone of a body arm from its bind, as {@link poseBodyBones}
- * gives it: the bind forearm goes to the posed forearm, and the bind elbow hinge to the posed
- * hinge. The turn of a paw on its forearm counts in this frame.
- *
- * @param pawBind The bind of the paw of the arm ({@link BodyRig.arms}).
- * @param shoulderAt The posed shoulder joint.
- * @param elbowAt The posed elbow joint.
- * @param wristAt The posed wrist joint.
- * @param out The quaternion to write.
- * @returns `out`.
- */
+/** Gives the turn of the forearm bone of a body arm from its bind, matching {@link poseBodyBones}. */
 export function bodyForearmTurn(
   pawBind: PawBind,
   shoulderAt: Vector3,
@@ -1350,18 +1019,8 @@ export function bodyForearmTurn(
 }
 
 /**
- * Gives the twist of a paw of a body arm on its forearm from the bind of the body, as the
- * twist bone of the arm takes it (design 4.4, 5.2). A pose that moves a paw through a large turn
- * reads it, so that the twist stays between -π and π on the way and the twist bone does not turn
- * over.
- *
- * @param pawBind The bind of the paw of the arm ({@link BodyRig.arms}).
- * @param shoulderAt The posed shoulder joint.
- * @param elbowAt The posed elbow joint.
- * @param wristAt The posed wrist joint.
- * @param hand The world rotation of the hand of the player.
- * @param turn The turn of the paw in the plane of its palm, in radians ({@link palmTurnAngle}).
- * @returns The twist, from -π to π.
+ * Gives the twist of a paw on its forearm from the bind of the body, from -π to π (design 4.4,
+ * 5.2). Poses with large paw turns read it so that the twist bone does not flip over.
  */
 export function bodyPawTwist(
   pawBind: PawBind,
@@ -1380,18 +1039,7 @@ export function bodyPawTwist(
   return twistAngle(twistFrame.invert().multiply(twistHand), twistForeBind);
 }
 
-/**
- * Writes the bones of one arm of a body: the upper arm, the forearm, the twist bone, the
- * paw, and the fingers. It leaves the module vector `upper` at the posed direction of the upper
- * arm.
- *
- * @param rig The body rig.
- * @param arm The arm.
- * @param pose The local rotations of the bones of the player.
- * @param offsets The offsets of the pose: the turn of each paw in the plane of its palm, and the
- *   bend of the right paw off its forearm.
- * @param out The pose to write.
- */
+/** Writes one arm of a body and leaves the module vector `upper` at the posed upper arm direction. */
 function poseArm(
   rig: BodyRig,
   arm: BodyArm,
@@ -1417,8 +1065,6 @@ function poseArm(
   alignFrames(upperBind, hingeBind, upper, hinge, upperTurn);
   alignFrames(foreBind, hingeBind, fore, hinge, foreTurn);
 
-  // The paw turns in the plane of its palm toward the forearm, or by the turn of the pose. The
-  // right paw then bends off the forearm by the bend of the pose.
   const hand = rotations[arm.drivers.hand] ?? local;
   const ownTurn = arm.side === 'L' ? offsets.pawTurnL : offsets.pawTurnR;
   const bend = arm.side === 'R' ? offsets.pawBendR : 0;
@@ -1426,8 +1072,6 @@ function poseArm(
   paw.fromArray(arm.paw);
   handTurn.copy(hand).multiply(palmTurn).multiply(paw);
 
-  // The fingers of the player curl around the z axis of the hand. The fingers of the body take
-  // the same angle around their own axis.
   const curlLocal = relative.fromArray(pose, arm.drivers.fingers * 4);
   const curl = 2 * Math.atan2(curlLocal.z, curlLocal.w) * (arm.side === 'L' ? 1 : -1);
   curlTurn.setFromAxisAngle(curlAxis.fromArray(arm.curl), curl);
@@ -1443,7 +1087,6 @@ function poseArm(
   head.copy(elbow).lerp(wrist, arm.twistAt);
   writeMatrix(out.matrices, arm.bones.twist, twistTurn, bind.fromArray(h[keys.twist]), head);
   writeMatrix(out.matrices, arm.bones.hand, handTurn, bind.fromArray(h[keys.hand]), wrist);
-  // The fingers start at the knuckle of the turned paw.
   head
     .fromArray(h[keys.fingers])
     .sub(bind.fromArray(h[keys.hand]))
@@ -1459,16 +1102,8 @@ function poseArm(
 }
 
 /**
- * Writes the digit bones of one paw of a hand rig (design 4.4, 5.3) from the turn of the fingers
- * that {@link poseArm} leaves in the module values. Each digit takes the turn of the fingers, then
- * its own bend around the curl axis of the paw, and it turns around its head on the posed fingers.
- * A positive bend curls the claw down toward the palm, as the curl of the fingers does.
- *
- * @param rig The body rig.
- * @param arm The arm, with its digits.
- * @param bends The bend of each digit, the left paw first, or `null` for no bend.
- * @param fingersAt The posed head of the fingers.
- * @param out The pose to write.
+ * Writes the digit bones of one paw from the `fingersTurn` that {@link poseArm} leaves in module
+ * state (design 4.4, 5.3). A positive bend curls the claw down toward the palm.
  */
 function poseDigits(
   rig: BodyRig,
@@ -1504,19 +1139,8 @@ function poseDigits(
 }
 
 /**
- * Writes the arm segments and the helpers of one arm (design 4.4, 4.7) from the turns of the arm
- * that {@link poseArm} leaves in the module values. Each segment of the upper arm takes its share
- * ({@link segmentShare}) of the roll of the upper arm from the chest, and each segment of the
- * forearm its share of the twist from the forearm to the paw. The elbow helper turns halfway from
- * the upper arm to the forearm, and the wrist helper halfway from the forearm with all of the
- * twist to the paw, as the helpers of the Rigify rabbit (`driven_turns()` of
- * `tools/rig/blender/rig_mesh.py`). Each bone turns around the joint at its start.
- *
- * @param rig The body rig.
- * @param segments The bones of the arm.
- * @param side The side of the arm.
- * @param twist The twist from the forearm to the paw around the bind axis of the forearm.
- * @param out The pose to write.
+ * Writes the arm segments and helpers from the turns that {@link poseArm} leaves in module state
+ * (design 4.4, 4.7), matching `driven_turns()` of `tools/rig/blender/rig_mesh.py`.
  */
 function poseSegments(
   rig: BodyRig,
@@ -1554,14 +1178,9 @@ function poseSegments(
 }
 
 /**
- * Moves the vertices of a body mesh to a pose, as the GPU does (design 4.4): the corrective
- * shapes by their weights in the bind pose, then the blend of up to four bones. The loops use
- * indexes and skip each corrective shape with no weight, because an iterator for each vertex
- * made most of the time of a test that posed the mesh for each tested camera.
- *
- * @param mesh The body mesh.
- * @param pose The pose of the bones.
- * @returns The posed places, three numbers for each vertex.
+ * Skins a body mesh to a pose on the CPU, matching the GPU (design 4.4). The loops use indices and
+ * skip zero-weight corrective shapes because an iterator for each vertex dominated multi-camera
+ * pose tests.
  */
 export function skinBodyMesh(mesh: BodyMesh, pose: BodyPose): Float32Array {
   const out = new Float32Array(mesh.positions.length);

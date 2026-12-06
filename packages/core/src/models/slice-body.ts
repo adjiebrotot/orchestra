@@ -5,13 +5,12 @@ import { boneIndex } from './rig.ts';
 import type { BoneName } from './rig.ts';
 import type { Vec3 } from './tuples.ts';
 
-/** The number of angle bins of a slice of a body part. */
 const SLICE_BINS = 24;
 
-/** The height step of the slices of a body part, in head heights. */
+/** In head heights. */
 const SLICE_STEP = 0.04;
 
-/** The bones of the body that the arms keep clear of (design 4.4). */
+/** The bones that the arms keep clear of (design 4.4). */
 const SLICE_BONES: readonly BoneName[] = [
   'hips',
   'spine',
@@ -34,42 +33,25 @@ const SLICE_BONES: readonly BoneName[] = [
   'footR',
 ];
 
-/**
- * One part of the body: horizontal slices through the corners of one bone in the bind pose. Each
- * slice has a middle, and the largest distance of the corners from it in each of
- * {@link SLICE_BINS} angle bins.
- */
+/** The horizontal bind-pose slices of one bone, binned across {@link SLICE_BINS} angles. */
 export interface BodyPart {
   readonly bone: number;
-  /** The height of the first slice, in the bind pose. */
   readonly bottom: number;
-  /** The height step between two slices. */
   readonly step: number;
-  /** The number of slices: 2 or more. */
   readonly slices: number;
-  /** The x and the z of the middle of each slice. */
+  /** The packed `(x, z)` center of each slice. */
   readonly middles: Float32Array;
-  /** The distance of each angle bin of each slice from its middle. */
+  /** The packed radii (`slices × SLICE_BINS`). */
   readonly radii: Float32Array;
-  /** The middle of a sphere around the part, in the bind pose. */
+  /** The center of the bounding sphere in the bind pose. */
   readonly center: Vec3;
-  /** The radius of the sphere. */
   readonly radius: number;
 }
 
-/** The body of the clearance rules of the arms (design 4.4), one time for each body. */
 interface SliceBody {
-  /** One part for each bone of {@link SLICE_BONES} with enough corners. */
   readonly parts: readonly BodyPart[];
 }
 
-/**
- * Gives the different corners of some bones of a mesh in the bind pose.
- *
- * @param mesh The mesh in the bind pose.
- * @param bone The bone.
- * @returns The corners.
- */
 export function boneCorners(mesh: MeshData, bone: number): Vec3[] {
   const { positions, bones } = mesh;
   const seen = new Set<string>();
@@ -92,11 +74,6 @@ export function boneCorners(mesh: MeshData, bone: number): Vec3[] {
   return out;
 }
 
-/**
- * Fills each empty angle bin of a slice with a linear blend of the nearest full bins.
- *
- * @param radii The bins of one slice. An empty bin is negative.
- */
 function fillBins(radii: Float32Array): void {
   const full = [...radii.keys()].filter((b) => (radii[b] ?? -1) >= 0);
   if (full.length === 0) {
@@ -116,15 +93,6 @@ function fillBins(radii: Float32Array): void {
   }
 }
 
-/**
- * Makes the slices of one bone. The radius of each angle bin is the largest distance of a corner
- * in the bin, with the empty bins filled ({@link fillBins}).
- *
- * @param bone The bone.
- * @param corners The corners of the bone in the bind pose.
- * @param h The head height.
- * @returns The part, or `null` for a bone with too few corners.
- */
 function bodyPart(bone: number, corners: readonly Vec3[], h: number): BodyPart | null {
   if (corners.length < 4) {
     return null;
@@ -173,13 +141,7 @@ function bodyPart(bone: number, corners: readonly Vec3[], h: number): BodyPart |
   };
 }
 
-/**
- * Makes the body of the clearance rules of the arms (design 4.4), one time for each body.
- *
- * @param mesh The mesh in the bind pose.
- * @param h The head height `H`, in meters.
- * @returns The body.
- */
+/** Builds the arm-clearance slices of a body in its bind pose (design 4.4); `h` is in meters. */
 export function sliceBody(mesh: MeshData, h: number): SliceBody {
   const parts: BodyPart[] = [];
   for (const name of SLICE_BONES) {
@@ -193,14 +155,8 @@ export function sliceBody(mesh: MeshData, h: number): SliceBody {
 }
 
 /**
- * Gives the depth of a point in one body part, in the bind axes of the part, and the direction out
- * of the part.
- *
- * @param part The part.
- * @param local The point, moved into the bind pose of the bone of the part.
- * @param out The vector to write with the direction out, in the bind axes. It does not change when
- *   the point is above or below the part.
- * @returns The depth, in meters, or `-Infinity` when the point is above or below the part.
+ * Returns the depth of `local` (in bind axes) inside `part`, in meters, or `-Infinity` outside its
+ * height range, and writes the outward unit direction to `out`.
  */
 export function bindDepth(part: BodyPart, local: Vector3, out: Vector3): number {
   const at = (local.y - part.bottom) / part.step;

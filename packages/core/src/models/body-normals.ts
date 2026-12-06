@@ -3,31 +3,12 @@ import type { Steps } from '../score/steps.ts';
 import { FINISH_ORDER } from './mesh.ts';
 import type { BodyMesh } from './body-format.ts';
 
-/** The index of the `matte` finish, the only finish that a body smooths (design 4.5). */
 const MATTE = FINISH_ORDER.indexOf('matte');
 
 /**
- * Calculates the normal of each corner of a body mesh with a crease angle (design 4.4, 4.5). A
- * corner of a `matte` face gets the mean of the normals of the `matte` faces at its vertex whose
- * normals turn from the normal of its own face by at most the crease angle. Each face counts with
- * the angle of its corner at the vertex. Thus the small angles of the fur look smooth, and an
- * edge with a larger angle, such as an ear rim, stays sharp. A face of another finish, such as
- * the gloss of an eye, keeps its own normal at each corner, so it stays flat.
- *
- * The faces of `rim` are the faces of a fold of the bind that a hand rig marks, such as a seated
- * crotch. They turn more than the crease angle from the skin around them, and a pose shows them as
- * a dark crack. So a corner of a rim face gets the mean of the normals of all `matte` faces at its
- * vertex, with no crease angle.
- *
- * The faces of `eyeballs` are the `eye` faces of the mesh of a hand rig. A corner of such a
- * face gets the mean of the normals of the eyeball faces at its vertex, with no crease angle, so
- * that the highlight of the gloss moves smoothly over the ball.
- *
- * @param mesh The places of the welded vertices, the corners, and the finishes of the mesh.
- * @param crease The crease angle in degrees.
- * @param rim The `matte` triangles of the folds of the body (`Body.rim`).
- * @param eyeballs The triangles of the eyes of the mesh (`Body.eyeballs`).
- * @returns x, y, z of the unit normal of each corner, in the order of `mesh.corners`.
+ * Calculates per-corner unit normals with a crease angle in degrees (design 4.4, 4.5). Only
+ * `matte` faces smooth across creases; `rim` fold faces smooth across all `matte` neighbors with
+ * no crease limit, and `eyeballs` smooth across eyeball neighbors with no crease limit.
  */
 export function bodyNormals(
   mesh: Pick<BodyMesh, 'positions' | 'corners' | 'finishes'>,
@@ -38,27 +19,15 @@ export function bodyNormals(
   return runAll(bodyCorrectiveNormalsSteps(mesh, crease, [], rim, eyeballs)).corners;
 }
 
-/** The normals of the corners of a body mesh, and their changes for each corrective shape. */
 export interface CorrectiveNormals {
-  /** x, y, z of the unit normal of each corner, in the order of the corners of the mesh. */
   readonly corners: Float32Array;
-  /** The change of each normal for each corrective shape at full weight: x, y, z for each corner. */
+  /** Per-corner normal delta for each corrective shape at full weight. */
   readonly moves: readonly Float32Array[];
 }
 
 /**
- * Calculates the normals of a body mesh as {@link bodyNormals} does, and the change of each
- * normal for each corrective shape at its full weight. A shape moves only some vertices, such as
- * the skin of a shoulder. Only a corner at a vertex of a triangle with a moved vertex can get
- * another normal, so the steps calculate only these corners again, and the changes of the other
- * corners are 0. The work runs in steps, one for each shape (design 7.2).
- *
- * @param mesh The places of the welded vertices, the corners, and the finishes of the mesh.
- * @param crease The crease angle in degrees.
- * @param correctives The move of each welded vertex for each shape: x, y, z.
- * @param rim The `matte` triangles of the folds of the body (`Body.rim`).
- * @param eyeballs The triangles of the eyes of the mesh (`Body.eyeballs`).
- * @returns The steps, which return the normals and their changes.
+ * Calculates the base normals and each corrective normal delta in steps, recomputing only vertices
+ * adjacent to moved vertices (design 7.2).
  */
 export function* bodyCorrectiveNormalsSteps(
   mesh: Pick<BodyMesh, 'positions' | 'corners' | 'finishes'>,
@@ -81,16 +50,6 @@ export function* bodyCorrectiveNormalsSteps(
   return { corners, moves };
 }
 
-/**
- * Calculates the change of each corner normal of a body mesh for one corrective shape.
- *
- * @param mesh The places of the welded vertices and the corners of the mesh.
- * @param rules The rules of the normals of the mesh.
- * @param frame The frame of the mesh with no shape.
- * @param base The normals of the mesh with no shape.
- * @param corrective The move of each welded vertex: x, y, z.
- * @returns x, y, z of the change of each corner normal.
- */
 function correctiveMove(
   mesh: Pick<BodyMesh, 'positions' | 'corners'>,
   rules: NormalRules,
@@ -108,8 +67,6 @@ function correctiveMove(
     const z = corrective[v * 3 + 2] ?? 0;
     moves[v] = x !== 0 || y !== 0 || z !== 0 ? 1 : 0;
   }
-  // The triangles with a moved vertex get a new normal and new angles. Their vertices are the
-  // vertices whose corners can change.
   const faces = frame.faces.slice();
   const angles = frame.angles.slice();
   const near = new Uint8Array(vertexCount);
@@ -140,29 +97,14 @@ function correctiveMove(
   return move;
 }
 
-/** The rules of the corner normals of a body mesh, the same for each corrective of the mesh. */
 interface NormalRules {
-  /** The welded vertex of each corner. */
   readonly corners: Uint32Array;
-  /** The finish of each triangle. */
   readonly finishes: Uint8Array;
-  /** 1 for each triangle of a fold (`Body.rim`), else 0. */
   readonly isRim: Uint8Array;
-  /** 1 for each triangle of an eye (`Body.eyeballs`), else 0. */
   readonly isBall: Uint8Array;
-  /** The cosine of the crease angle, less a small margin. */
   readonly limit: number;
 }
 
-/**
- * Gives the rules of the corner normals of a body mesh.
- *
- * @param mesh The corners and the finishes of the mesh.
- * @param crease The crease angle in degrees.
- * @param rim The `matte` triangles of the folds of the body.
- * @param eyeballs The triangles of the eyes of the mesh.
- * @returns The rules.
- */
 function normalRules(
   mesh: Pick<BodyMesh, 'corners' | 'finishes'>,
   crease: number,
@@ -179,14 +121,6 @@ function normalRules(
   };
 }
 
-/**
- * Calculates the normal of one corner of a body mesh with the rules of {@link bodyNormals}.
- *
- * @param rules The rules of the normals of the mesh.
- * @param frame The face normals, the corner angles, and the corners around each vertex.
- * @param c The corner.
- * @param out The normals: the function writes x, y, z of the corner at `c * 3`.
- */
 function writeCornerNormal(
   rules: NormalRules,
   frame: MeshFrame,
@@ -207,7 +141,6 @@ function writeCornerNormal(
     sx = 0;
     sy = 0;
     sz = 0;
-    // A rim face takes the skin at the vertex with no crease angle.
     const whole = isRim[own] === 1;
     const v = corners[c] ?? 0;
     for (let i = start[v] ?? 0; i < (start[v + 1] ?? 0); i++) {
@@ -218,7 +151,6 @@ function writeCornerNormal(
       const fz = faces[face * 3 + 2] ?? 0;
       const skin = finishes[face] === MATTE;
       let counts = whole ? skin : other === c || (skin && ox * fx + oy * fy + oz * fz >= limit);
-      // An eyeball face takes the other faces of its ball at the vertex, with no crease angle.
       if (ball) {
         counts = isBall[face] === 1;
       }
@@ -232,7 +164,6 @@ function writeCornerNormal(
   }
   let length = Math.hypot(sx, sy, sz);
   if (length === 0) {
-    // A face with no area, or a cap with no skin at its vertex: it takes its own normal, or up.
     [sx, sy, sz] = ox !== 0 || oy !== 0 || oz !== 0 ? [ox, oy, oz] : [0, 1, 0];
     length = 1;
   }
@@ -241,26 +172,11 @@ function writeCornerNormal(
   out[c * 3 + 2] = sz / length;
 }
 
-/** The number of corners of one step of {@link bodyCornerColorsSteps}. */
 const COLOR_CORNERS_PER_STEP = 4000;
 
 /**
- * Calculates the color of each corner of a body mesh with a blend of the colors of the fur
- * (design 4.5). A corner of a `matte` face gets the mean of the colors of the `matte` faces at its
- * vertex whose normals turn from the normal of its own face by at most the crease angle, and
- * whose colors differ from the color of its own face by at most `blend` in each sRGB channel.
- * Each face counts with the angle of its corner at the vertex. Thus the small steps of the paint
- * and of the baked occlusion fade across the fur, and a large step, such as the edge of a muzzle
- * or of a brow, stays sharp. A corner of another finish, such as a claw, and a corner of a cap
- * keep the color of their face. The work runs in steps (design 7.2).
- *
- * @param mesh The places of the welded vertices, the corners, and the finishes of the mesh.
- * @param colors Linear r, g, b of each triangle.
- * @param crease The crease angle in degrees.
- * @param blend The largest difference of two face colors that blend, in each sRGB channel from
- *   0 to 1. With 0, each corner keeps the color of its face.
- * @returns The steps, which return linear r, g, b of each corner, in the order of
- *   `mesh.corners`.
+ * Blends per-triangle linear `colors` across `matte` corners within `crease` degrees and `blend`
+ * sRGB channel difference, in steps (design 4.5, 7.2).
  */
 export function* bodyCornerColorsSteps(
   mesh: Pick<BodyMesh, 'positions' | 'corners' | 'finishes'>,
@@ -331,23 +247,10 @@ export function* bodyCornerColorsSteps(
   return out;
 }
 
-/**
- * Converts a linear color channel to sRGB.
- *
- * @param value The linear value from 0 to 1.
- * @returns The sRGB value from 0 to 1.
- */
 function toSrgb(value: number): number {
   return value <= 0.0031308 ? 12.92 * value : 1.055 * value ** (1 / 2.4) - 0.055;
 }
 
-/**
- * Marks a list of triangles.
- *
- * @param count The number of triangles.
- * @param list The indices of the marked triangles.
- * @returns 1 for each marked triangle, else 0.
- */
 function faceFlags(count: number, list: readonly number[]): Uint8Array {
   const flags = new Uint8Array(count);
   for (const t of list) {
@@ -356,28 +259,13 @@ function faceFlags(count: number, list: readonly number[]): Uint8Array {
   return flags;
 }
 
-/** The face normals, the corner angles, and the corners around each vertex of a mesh. */
 interface MeshFrame {
-  /** The unit normal of each triangle: x, y, z, or 0 for a triangle with no area. */
   readonly faces: Float32Array;
-  /** The angle of each corner, between the edges to the two other corners of its triangle. */
   readonly angles: Float32Array;
-  /** The first place of the corners of each vertex in {@link MeshFrame.around}, and the end. */
   readonly start: Uint32Array;
-  /** The corners of each vertex, one vertex after the other. */
   readonly around: Uint32Array;
 }
 
-/**
- * Calculates the unit normal and the corner angles of one triangle of a mesh.
- *
- * @param p The places of the welded vertices: x, y, z.
- * @param corners The welded vertex of each corner.
- * @param t The triangle.
- * @param faces The face normals: the function writes x, y, z of the triangle at `t * 3`, or 0
- *   for a triangle with no area.
- * @param angles The corner angles: the function writes the angles of its three corners.
- */
 function frameTriangle(
   p: Float32Array,
   corners: Uint32Array,
@@ -405,7 +293,6 @@ function frameTriangle(
   } else {
     faces.fill(0, t * 3, t * 3 + 3);
   }
-  // The angle at each corner, between the edges to the two other corners.
   const ends = [a, b, c];
   for (let k = 0; k < 3; k++) {
     const o = ends[k] ?? 0;
@@ -425,12 +312,6 @@ function frameTriangle(
   }
 }
 
-/**
- * Calculates the face normals, the corner angles, and the corners around each vertex of a mesh.
- *
- * @param mesh The places of the welded vertices and the corners of the mesh.
- * @returns The frame of the mesh.
- */
 function meshFrame(mesh: Pick<BodyMesh, 'positions' | 'corners'>): MeshFrame {
   const { positions: p, corners } = mesh;
   const cornerCount = corners.length;
@@ -440,7 +321,6 @@ function meshFrame(mesh: Pick<BodyMesh, 'positions' | 'corners'>): MeshFrame {
     frameTriangle(p, corners, t, faces, angles);
   }
 
-  // The corners of each vertex, as a list for each vertex.
   const vertexCount = p.length / 3;
   const start = new Uint32Array(vertexCount + 1);
   for (const v of corners) {
