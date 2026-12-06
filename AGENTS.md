@@ -61,7 +61,8 @@ This file holds the rules of each round, and the modules in `docs/agents/` hold 
   beside another agent works in its own detached worktree. Push nothing.
 - **Commits.** Make very fine-grained commits: one logical change in each, with a Conventional
   Commit subject. Stage each path by its name, never with `git add -A` or `git add .`.
-- **Checks.** The user verifies each result by hand in the app. These gates stay on:
+- **Checks.** The user verifies each result by hand in the app. Each commit passes `pnpm lint`,
+  `pnpm typecheck`, and `pnpm format:check`. These gates also stay on:
   - At the end of a round: `pnpm round-checks`, with `--fast` when the app and the UI do not
     change.
   - The pre-commit hook.
