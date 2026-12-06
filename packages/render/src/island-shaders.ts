@@ -16,7 +16,10 @@ export const ISLAND_WATER = {
   swash: 0.1,
   /** In radians each second. */
   swashRate: 0.6,
-  /** The width of the band of wet sand that stays wet in a lull, as a share of the reach of the swash. */
+  /**
+   * The width of the band of wet sand that stays wet in a lull, as a share of the reach of the
+   * swash.
+   */
   wetFoot: 0.85,
   /** The cover of the thin line of old foam at the top of the last runs of the swash. */
   oldFoam: 0.5,
@@ -354,7 +357,9 @@ vec3 rollerAt(float s, float phase, float peak) {
 }
 `;
 
-/** Mirrors `frondCover()`, `bladeCover()`, `bananaCover()`, and `broadCover()` of `island-mesh.ts`. */
+/**
+ * Mirrors `frondCover()`, `bladeCover()`, `bananaCover()`, and `broadCover()` of `island-mesh.ts`.
+ */
 const LEAF_GLSL = /* glsl */ `
 float wave(float x) {
   return 1.0 - abs(fract(x) * 2.0 - 1.0);
