@@ -23,7 +23,6 @@ const LIBRARY_ICONS = {
   link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
   search: '<circle cx="11" cy="11" r="6"/><path d="M15.5 15.5L20 20"/>',
   flag: '<path d="M6 20V4.5M6 5h11l-2.5 3.5L17 12H6"/>',
-  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
   play: '<path d="M8 5.5v13l10.5-6.5z"/>',
   bars: '<path d="M6 15v4M10 9v10M14 5v14M18 11v8"/>',
   'arrow-right': '<path d="M5 12h14M13 6l6 6-6 6"/>',

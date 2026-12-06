@@ -18,10 +18,6 @@ export type ProcessorCommand =
   | SeatCommand;
 
 export type ProcessorReply =
-  | {
-      readonly type: 'ready';
-      /** The number of banks that the processor added. */
-      readonly banks: number;
-    }
+  | { readonly type: 'ready' }
   | { readonly type: 'anchor'; readonly anchor: ClockAnchor }
   | { readonly type: 'error'; readonly message: string };

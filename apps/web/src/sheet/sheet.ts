@@ -78,7 +78,6 @@ export interface DrawnElement {
 
 interface DrawnPage {
   readonly key: string;
-  readonly page: number;
   readonly host: HTMLElement;
   readonly line: HTMLElement;
   /** By character index in the score text. */
@@ -353,7 +352,6 @@ export class SheetMusic {
     const onsets = pageOnsets(score.table, elements, firstBar, barCount, endSec, lastBarX(tune));
     return {
       key,
-      page,
       host,
       line,
       elements,

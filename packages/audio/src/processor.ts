@@ -61,7 +61,7 @@ class SynthProcessor extends AudioWorkletProcessor {
           break;
         case 'banks':
           this.#engine.addBanks(command.banks);
-          this.#reply({ type: 'ready', banks: command.banks.length });
+          this.#reply({ type: 'ready' });
           break;
         default:
           this.#engine.enqueue(command);

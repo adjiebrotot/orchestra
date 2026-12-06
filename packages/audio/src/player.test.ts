@@ -302,7 +302,7 @@ async function loadFully(player: WorkletPlayer, score: PlayerScore): Promise<voi
   const worker = last(workers);
   worker.decode(last(worker.requests));
   await flush();
-  last(nodes).port.reply({ type: 'ready', banks: 1 });
+  last(nodes).port.reply({ type: 'ready' });
   await loading;
 }
 
@@ -377,7 +377,7 @@ describe('WorkletPlayer commands during a load (design 6.8)', () => {
       'banks',
       'seat',
     ]);
-    node.port.reply({ type: 'ready', banks: 1 });
+    node.port.reply({ type: 'ready' });
     await loading;
   });
 });
@@ -557,7 +557,7 @@ describe('WorkletPlayer load progress (design 2.8, audit 2026-10-05-ux-design, L
     ]);
     worker.decode(request);
     await flush();
-    last(nodes).port.reply({ type: 'ready', banks: 2 });
+    last(nodes).port.reply({ type: 'ready' });
     await loading;
   });
 });
@@ -599,9 +599,9 @@ describe('WorkletPlayer loads at the same time', () => {
     ]);
 
     // The first ready reply belongs to the banks of the first load.
-    node.port.reply({ type: 'ready', banks: 1 });
+    node.port.reply({ type: 'ready' });
     expect(await stateOf(second)).toBe('pending');
-    node.port.reply({ type: 'ready', banks: 1 });
+    node.port.reply({ type: 'ready' });
     expect(await stateOf(second)).toBe('resolved');
   });
 });

@@ -129,14 +129,9 @@ export interface OutputChain {
   readonly input: GainNode;
   /** It is silent until it gets the impulse response. */
   readonly convolver: ConvolverNode;
-  readonly dry: GainNode;
-  readonly wet: GainNode;
   /** The last filter of the tone EQ. */
   readonly tone: BiquadFilterNode;
-  readonly glue: DynamicsCompressorNode;
   readonly glueTrim: GainNode;
-  readonly limiter: DynamicsCompressorNode;
-  readonly trim: GainNode;
   /** At the end of the chain, so a mute also stops the reverb tail. */
   readonly volume: GainNode;
 }
@@ -251,7 +246,7 @@ export function createOutputChain(context: BaseAudioContext, bus: MixBus): Outpu
   limiter.connect(trim);
   trim.connect(volume);
   volume.connect(context.destination);
-  return { bus, input, convolver, dry, wet, tone, glue, glueTrim, limiter, trim, volume };
+  return { bus, input, convolver, tone, glueTrim, volume };
 }
 
 /** Moves the volume gain with {@link VOLUME_TIME_CONSTANT} (design 6.6, 6.8). `gain` is 0 for a mute. */

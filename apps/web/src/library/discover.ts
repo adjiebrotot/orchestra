@@ -129,10 +129,6 @@ export class DiscoverPanel {
     this.#render();
   }
 
-  has(id: string): boolean {
-    return this.#rows.has(id);
-  }
-
   show(): void {
     if (this.#state === 'idle' || this.#state === 'failed' || this.#stale) {
       this.#load(false, this.#stale).catch(reportError);

@@ -389,10 +389,6 @@ export class ShareDialog {
     return this.#dialog.element;
   }
 
-  get piece(): PieceSummary | null {
-    return this.#piece;
-  }
-
   show(piece: PieceSummary, publicName: string | null, opener: HTMLElement): void {
     this.#piece = piece;
     this.#name.value = publicName ?? '';

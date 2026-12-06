@@ -15,7 +15,6 @@ import type {
   PieceSummary,
   PieceUpdate,
   PieceUpload,
-  Problem,
   ReportReason,
   RevisionInfo,
   RevisionList,
@@ -32,13 +31,11 @@ type FailureCode = ErrorCode | 'network';
 export class ApiFailure extends Error {
   readonly code: FailureCode;
   readonly fileError: FileError | undefined;
-  readonly problems: readonly Problem[];
 
-  constructor(code: FailureCode, fileError?: FileError, problems: readonly Problem[] = []) {
+  constructor(code: FailureCode, fileError?: FileError) {
     super(`The request failed: ${code}.`);
     this.code = code;
     this.fileError = fileError;
-    this.problems = problems;
   }
 }
 
@@ -62,7 +59,7 @@ export async function request(path: string, init: RequestInit = {}): Promise<Res
   const body = (await answer.json().catch(() => null)) as Partial<ApiError> | null;
   const error = body?.error;
   if (error?.code) {
-    throw new ApiFailure(error.code, error.fileError, error.problems);
+    throw new ApiFailure(error.code, error.fileError);
   }
   // An answer with no error body, such as a 401 of better-auth or a proxy error, keeps its sense.
   throw new ApiFailure(answer.status === 401 ? 'signed-out' : 'server');

@@ -42,7 +42,6 @@ export interface ConductorRole extends RoleFacts {
 export type TestRole = PlayerRole | ConductorRole;
 
 interface SpeciesRoles {
-  readonly species: SpeciesId;
   readonly title: string;
   readonly roles: readonly TestRole[];
 }
@@ -177,7 +176,6 @@ export function rolesBySpecies(roles: readonly TestRole[]): SpeciesRoles[] {
     }
   }
   return [...groups].map(([species, members]) => ({
-    species,
     title: speciesName(species),
     roles: members,
   }));

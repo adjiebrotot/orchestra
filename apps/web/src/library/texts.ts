@@ -80,7 +80,6 @@ export const LIBRARY_TEXTS = {
 export const PAGE_TEXTS = {
   discover: 'Discover',
   discoverLead: 'Find music to watch on the stage: the classics, and the music that people share.',
-  search: 'Search by title, composer, or name',
   featured: 'Featured',
   featuredLine: 'Of a spring morning: a short, bright piece for the full orchestra.',
   featuredAlt:
@@ -141,7 +140,6 @@ export function pieceCountText(count: number): string {
 
 /** The texts of the list "Discover" and of a report (design 10.2). */
 export const DISCOVER_TEXTS = {
-  intro: 'Music that other people shared.',
   search: 'Search by title, composer, or name',
   loading: 'Loading Discover',
   loadFailed: 'Discover did not load. Check the connection.',
