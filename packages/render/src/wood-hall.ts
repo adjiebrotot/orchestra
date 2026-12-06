@@ -40,7 +40,7 @@ export const WOOD_HALL_COLORS = {
 /** The build values of the wood hall (design 4.5, wood hall). */
 export const WOOD_HALL = {
   /** The thickness of a shell, in meters. */
-  thickness: 0.12,
+  thickness: 0.035,
   /** The largest change of the tone of the wood from one shell to the next, as a factor. */
   tone: 0.14,
   /** The stride of the grid of a shell in its occluder (`gridOccluder()`). */
