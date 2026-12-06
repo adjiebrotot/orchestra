@@ -983,6 +983,15 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   `src/` (7.1).
 - **Node runs the server from its TypeScript files**, as it runs the tools. The server code
   follows `docs/agents/code.md`.
+- **pnpm.** `packageManager` and `devEngines.packageManager` of `package.json` pin pnpm 12. pnpm
+  reads its settings only from `pnpm-workspace.yaml`: the default catalog with the version of each
+  outside dependency (each `package.json` names it with `catalog:`, so two packages cannot get two
+  versions), the overrides of 6.1, the supply-chain settings (`minimumReleaseAge`,
+  `strictDepBuilds`, and `blockExoticSubdeps`, the defaults of pnpm 12), and `allowBuilds`. The
+  user asked for this restructure of the workspace on 2026-12-05. `allowBuilds` denies the install
+  script of esbuild, which works with the binary of its platform package. `trustPolicy:
+  no-downgrade` stays off: it rejects six locked entries, and an exclude list for them is a
+  decision of the owner.
 
 | Package | Version | License | Use |
 |---|---|---|---|
