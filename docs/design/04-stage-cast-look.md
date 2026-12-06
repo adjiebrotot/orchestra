@@ -1772,10 +1772,6 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   a soft maximum with a small knee lifts each channel of the hall to a deep warm brown, so no part
   of the hall is pure black. Only the letterbox bars are black. The other venues have a floor
   of 0.
-- **Lens fringe** (`LENS_FRINGE`). The final pass can move the red of the scene a little outward
-  and the blue a little inward, as the lateral color of a real film lens. No tier turns it on
-  (`lensFringe` of `TIER_SETTINGS`), because the shifted samples soften the edges of the whole
-  frame, and the image must stay crisp.
 - **Contact shade** (`CONTACT_SHADE` of `packages/render/src/surface.ts`). A pass at half size reads
   the depth of the beam pass and finds the soft dark where two surfaces meet: under the feet, the
   chairs, and the stands, and in the crease between an arm and the trunk. The final pass multiplies

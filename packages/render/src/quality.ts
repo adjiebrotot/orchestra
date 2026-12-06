@@ -20,8 +20,6 @@ interface TierSettings {
   readonly bloomLevels: number;
   /** The number of samples of the depth of field for each pixel. 0 turns it off. */
   readonly blurSamples: number;
-  /** True for the lateral color of the lens at the frame edges (`LENS_FRINGE` of `post.ts`). */
-  readonly lensFringe: boolean;
   readonly motes: number;
   readonly beamSamples: number;
   /**
@@ -50,7 +48,6 @@ const MEDIUM_TIER = {
   maxPixelRatio: 1.5,
   bloomLevels: 5,
   blurSamples: 16,
-  lensFringe: false,
   motes: 70,
   beamSamples: 3,
   contactSamples: 6,
@@ -62,9 +59,7 @@ const MEDIUM_TIER = {
 /**
  * The values of each tier (design 2.6). The low tier keeps the final pass of the post effects
  * (the tone mapping, the color grade, the vignette, and the grain), because it costs one sample
- * for each pixel. It drops the bloom, the depth of field, and the dust motes. No tier has the lens
- * fringe: its shift of the red and the blue softened the edges in the whole frame, as the boxes
- * of the hall and the hut of the island, and the user wants a crisp image.
+ * for each pixel. It drops the bloom, the depth of field, and the dust motes.
  * The high tier has the surface pass of the contact shade and the floor gloss at half size. The
  * medium tier has only a cheap contact shade, at a quarter size with fewer samples, so that a
  * phone does not look flat. The floor gloss traces a ray for each floor pixel, so it stays on the
@@ -88,7 +83,6 @@ export const TIER_SETTINGS = {
     maxPixelRatio: 1.5,
     bloomLevels: 6,
     blurSamples: 32,
-    lensFringe: false,
     motes: 140,
     beamSamples: 4,
     contactSamples: 10,
@@ -105,7 +99,6 @@ export const TIER_SETTINGS = {
     maxPixelRatio: 1,
     bloomLevels: 0,
     blurSamples: 0,
-    lensFringe: false,
     motes: 0,
     beamSamples: 2,
     contactSamples: 0,

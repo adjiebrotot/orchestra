@@ -275,17 +275,17 @@ page starts in Free mode (`app/camera-mode.ts`).
 ## 2.6 Quality tiers and browser support
 
 The tiers are High, Medium, and Low (`TIER_SETTINGS` of `packages/render/src/quality.ts`). The low
-tier has no bloom, no depth of field, and no dust motes. No tier has the lens fringe (4.5). Only the
-high tier has the floor gloss and the full contact shade at half size (4.5), because they read the
-depth many times for each pixel. The medium tier has a cheap contact shade at a quarter size, so a
-phone does not look flat. The low tier has neither. The medium and the low tiers load the color maps
-and the normal maps of the bodies at half size (`bodyMapScale`), because the maps of a large cast at
-full size take four times the GPU memory, and a phone browser can lose the WebGL context. A map
-keeps the size of its load when the tier drops later. No tier has side light shadows, because they
-cost GPU time in each frame and change only small shadows on the players. Each tier keeps MSAA,
-because with no MSAA the outlines of the players and the hard edges of the props and the instruments
-show steps (4.5). No tier uses the full pixel ratio of a Retina screen, because the GPU time grows
-with the pixels and the frame target of 9.7 comes first. The image is a little softer.
+tier has no bloom, no depth of field, and no dust motes. Only the high tier has the floor gloss and
+the full contact shade at half size (4.5), because they read the depth many times for each pixel.
+The medium tier has a cheap contact shade at a quarter size, so a phone does not look flat. The low
+tier has neither. The medium and the low tiers load the color maps and the normal maps of the bodies
+at half size (`bodyMapScale`), because the maps of a large cast at full size take four times the GPU
+memory, and a phone browser can lose the WebGL context. A map keeps the size of its load when the
+tier drops later. No tier has side light shadows, because they cost GPU time in each frame and
+change only small shadows on the players. Each tier keeps MSAA, because with no MSAA the outlines of
+the players and the hard edges of the props and the instruments show steps (4.5). No tier uses the
+full pixel ratio of a Retina screen, because the GPU time grows with the pixels and the frame target
+of 9.7 comes first. The image is a little softer.
 
 - A touch screen (`(pointer: coarse)`) or a small screen starts at the medium tier, and other
   devices at the high tier. The app does not read the GPU name, because Safari on iOS gives only

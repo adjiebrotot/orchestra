@@ -298,9 +298,6 @@ uniform float uCinema;
 uniform vec2 uFrameVignette;
 uniform float uGrain;
 uniform float uSeed;
-// The lateral color of the lens: the shift of the red and the blue at a corner of the frame, as a
-// part of the distance from the middle.
-uniform float uFringe;
 #ifdef DEPTH_OF_FIELD
 ${VIEW_DEPTH}
 #endif
@@ -407,16 +404,6 @@ void main() {
   }
   vec2 halfUv = clamp(vUv, uHalfClamp.xy, uHalfClamp.zw);
   vec3 color = texture(uScene, vUv).rgb;
-#ifdef LENS_FRINGE
-  // The lateral color of a real lens: the red image is a little larger and the blue image a
-  // little smaller, with the square of the distance from the middle of the frame. The middle stays
-  // sharp.
-  vec2 middle = (uFrame.xy + uFrame.zw) * 0.5;
-  vec2 inFrame = (vUv - middle) / max((uFrame.zw - uFrame.xy) * 0.5, vec2(1e-5));
-  vec2 shift = (vUv - middle) * uFringe * 0.5 * dot(inFrame, inFrame);
-  color.r = texture(uScene, clamp(vUv - shift, uFrame.xy, uFrame.zw)).r;
-  color.b = texture(uScene, clamp(vUv + shift, uFrame.xy, uFrame.zw)).b;
-#endif
 #ifdef DEPTH_OF_FIELD
   // The blur at full size decides how much of the soft image the pixel takes, so the outline of a
   // sharp subject stays sharp.

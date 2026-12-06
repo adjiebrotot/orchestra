@@ -74,15 +74,6 @@ export const POST_LOOK = {
   grain: 0.035,
 } as const;
 
-/** The lateral color of the lens (design 4.5). */
-export const LENS_FRINGE = {
-  /**
-   * The shift of the red and of the blue at a corner of the frame, as a part of the distance from
-   * the middle: about 3 px at a corner of a frame of 1440 × 617 CSS pixels.
-   */
-  shift: 0.004,
-} as const;
-
 /**
  * The oval vignette of the letterbox in Cinematic mode (design 2.5, 4.5). The round vignette of
  * `POST_LOOK` darkened the middle of the top edge by only about 12%.
@@ -562,7 +553,6 @@ export class PostPipeline {
     setUniform(final.uniforms, 'uCinema', view.cinema);
     setUniform(final.uniforms, 'uGrain', frame.grain);
     setUniform(final.uniforms, 'uSeed', grainSeed(timeSec));
-    setUniform(final.uniforms, 'uFringe', LENS_FRINGE.shift);
     this.#pass(final, null);
   }
 
@@ -998,9 +988,6 @@ function createFinal(tier: QualityTier): ShaderMaterial {
   if (settings.blurSamples > 0) {
     defines['DEPTH_OF_FIELD'] = 1;
   }
-  if (settings.lensFringe) {
-    defines['LENS_FRINGE'] = 1;
-  }
   if (settings.contactSamples > 0 || settings.floorGloss) {
     defines['SURFACE'] = 1;
   }
@@ -1045,7 +1032,6 @@ function createFinal(tier: QualityTier): ShaderMaterial {
       uFrameVignette: { value: new Vector2(...FRAME_VIGNETTE.fall) },
       uGrain: { value: look.grain },
       uSeed: { value: 0 },
-      uFringe: { value: LENS_FRINGE.shift },
       ...focusUniforms(),
     },
     defines,
