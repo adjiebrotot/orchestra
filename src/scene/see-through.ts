@@ -3,7 +3,7 @@ import type { Object3D } from 'three';
 
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
-import type { FocusSpot } from '../lens/focus.ts';
+import type { FocusSpot } from '@pawchestra/core/lens/focus.ts';
 
 /**
  * The see-through objects of the venues (design 4.5, venues). An object of a venue, such as a

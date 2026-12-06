@@ -2,8 +2,8 @@ import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { smoothstep } from '@pawchestra/core/math.ts';
 import { fitViewToRoom, roomExcess } from '../shots/room.ts';
 import type { ShotRoom } from '../shots/room.ts';
-import { mixFocus } from '../lens/focus.ts';
-import type { Focus } from '../lens/focus.ts';
+import { mixFocus } from '@pawchestra/core/lens/focus.ts';
+import type { Focus } from '@pawchestra/core/lens/focus.ts';
 
 /**
  * The blend between Free mode and Cinematic mode (design 2.5). A change of the mode moves the

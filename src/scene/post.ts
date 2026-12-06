@@ -26,13 +26,13 @@ import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 
 import type { DepthDraw } from './beam.ts';
-import { LENS } from '../lens/focus.ts';
+import { LENS } from '@pawchestra/core/lens/focus.ts';
 import { cropTarget } from './letterbox.ts';
 import type { UvRect } from './letterbox.ts';
 import { gradeLut } from './grade.ts';
 import { compileInto, programsReadySteps, setUniform } from './programs.ts';
 import type { UniformValue } from './programs.ts';
-import type { Focus } from '../lens/focus.ts';
+import type { Focus } from '@pawchestra/core/lens/focus.ts';
 import {
   BLOOM_DOWN_FRAGMENT,
   BLOOM_UP_FRAGMENT,

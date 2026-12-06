@@ -1,5 +1,5 @@
-import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { smoothstep } from '@pawchestra/core/math.ts';
+import type { Vec3 } from '../models/tuples.ts';
+import { smoothstep } from '../math.ts';
 
 /**
  * The lens of the depth of field of the close shots (design 4.5, post effects). The focus follows

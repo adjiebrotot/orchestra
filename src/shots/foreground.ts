@@ -1,5 +1,5 @@
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
-import { LENS, apertureAt, blurScale } from '../lens/focus.ts';
+import { LENS, apertureAt, blurScale } from '@pawchestra/core/lens/focus.ts';
 import { cameraAxes } from './camera-keys.ts';
 import type { CameraAxes } from './camera-keys.ts';
 import type { StageClearance } from './clearance.ts';

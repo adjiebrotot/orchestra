@@ -9,7 +9,7 @@ import { BEAM_LOOK } from './beam.ts';
 import type { BeamPalette } from './beam.ts';
 import { ENVIRONMENT } from './environment.ts';
 import type { EnvironmentPalette } from './environment.ts';
-import type { BackdropLens } from '../lens/focus.ts';
+import type { BackdropLens } from '@pawchestra/core/lens/focus.ts';
 import { BACK_ROW_LIGHT, FILL, KEY_LIGHT, RIM_LIGHT, SIDE_LIGHT } from './lights.ts';
 import type { StageLightPalette } from './lights.ts';
 import { LAMP_POOL } from './light-pool.ts';

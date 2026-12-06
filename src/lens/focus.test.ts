@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { FIELD_OF_VIEW } from '../shots/view.ts';
-import { LENS, apertureAt, blurAt, blurScale, focusOf } from './focus.ts';
+import { LENS, apertureAt, blurAt, blurScale, focusOf } from '@pawchestra/core/lens/focus.ts';
 
 describe('blurScale', () => {
   it('follows the thin lens: the scale halves when the focus distance doubles', () => {

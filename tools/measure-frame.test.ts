@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
 import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import type { Transport } from '../src/pose/types.ts';
-import { focusOf } from '../src/lens/focus.ts';
+import { focusOf } from '@pawchestra/core/lens/focus.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import { cameraAt } from '../src/shots/camera-at.ts';
 import { SHOT_SEED, prepareShots } from '../src/shots/prepare.ts';
