@@ -160,7 +160,6 @@ import {
   bodyOffsets,
   twistAngle,
 } from '@pawchestra/core/models/body-rig.ts';
-import * as bodyRig from '@pawchestra/core/models/body-rig.ts';
 import type { BodyRig } from '@pawchestra/core/models/body-rig.ts';
 import { countInAt } from '@pawchestra/core/pose/count-in.ts';
 import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
@@ -170,21 +169,6 @@ import type { Transport } from '@pawchestra/core/pose/types.ts';
 import { WIND_HOLDS, windHoldOf } from '@pawchestra/core/pose/winds.ts';
 
 const SIDES = ['L', 'R'] as const;
-
-/**
- * The older trees with no supinated bind of the left paws unwind the left forearm twist near 180°.
- * A gate of such a base reads it, so that the base keeps its own measure.
- */
-interface UnwindTree {
-  readonly skinTwist?: (twist: number, fade: number) => number;
-}
-
-interface UnwindPose {
-  readonly twistFadeL?: number;
-}
-
-// SAFETY: only the module of an older tree has `skinTwist`, so the field can be missing.
-const sharedTwist = (bodyRig as UnwindTree).skinTwist ?? ((twist: number) => twist);
 
 export const MEASURES = [
   'folds',
@@ -1066,10 +1050,7 @@ export function probeMoves(role: RoleSource, demos: readonly DemoFile[]): Sample
                 MOVE_STEP
               : 0;
             const values = store.values[side];
-            // SAFETY: only the pose of an older tree has `twistFadeL`, so the field can be missing.
-            const fade = side === 'L' ? ((pose as UnwindPose).twistFadeL ?? 0) : 0;
-            const shared = sharedTwist(twistAngle(paw, foreBind), fade);
-            values.moveTwist.push(Math.abs((shared * 180) / Math.PI));
+            values.moveTwist.push(Math.abs((twistAngle(paw, foreBind) * 180) / Math.PI));
             values.moveTurn.push(rate);
           }
         }
