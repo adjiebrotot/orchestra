@@ -46,7 +46,7 @@ const HANG = {
    * near the knees.
    */
   bend: 60 * MathUtils.DEG2RAD,
-  /** The paws of the bear rest on the front of its round belly: at 8°, they go 2.2 cm into it. */
+  /** The paws of the bear rest on the front of its round belly: at 8°, they go into it. */
   minOut: 16 * MathUtils.DEG2RAD,
   maxOut: 50 * MathUtils.DEG2RAD,
   step: 1 * MathUtils.DEG2RAD,
