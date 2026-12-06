@@ -999,8 +999,8 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   `site`, and `rig` imports both. The Vite config of the app imports the build steps of
   `@pawchestra/site`, and these read data of the app, such as the specs of the agent tools. pnpm
   warns about that cycle, so `pnpm-workspace.yaml` sets `ignoreWorkspaceCycles`. A tool finds a
-  script in the tree of a commit with `toolPath()` of `tools/site/src/ref-tree.ts`: the path in its
-  package, or `tools/<name>` in an older tree.
+  script in the tree of a commit with `toolPath()` of `tools/site/src/ref-tree.ts`, which gives the
+  path of the script in its package.
 - **Shared code.** The server imports these parts of `@pawchestra/core`: `score/`, `notation/`
   (11.9), `contract/api.ts`, `fileTitle()` of `contract/file-title.ts` (8.2), `pageTitle()` and
   `SHARE_IMAGE` of `contract/page-title.ts` (10.4), and `escapeHtml()` of `contract/html.ts`.

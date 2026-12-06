@@ -301,10 +301,10 @@ export function probeScripts(files: readonly string[], own: readonly string[]): 
 
 const TOOL_PACKAGES: readonly string[] = ['site', 'measure', 'rig'];
 
-/** The path of a script of `tools/` in a tree of a commit before the packages (design 10.12). */
-const SCRIPT_PATH = /^tools\/(?:(?:site|measure|rig)\/src\/)?([^/]+)$/u;
+/** The path of a script of a package of `tools/` (design 10.12). */
+const SCRIPT_PATH = /^tools\/(?:site|measure|rig)\/src\/([^/]+)$/u;
 
-/** In a tree before the packages of `tools/`, each script is at `tools/<name>` (design 10.12). */
+/** @throws Error if no package of `tools/` of the tree holds the script. */
 export function toolPath(tree: string, name: string): string {
   for (const tools of TOOL_PACKAGES) {
     const path = join('tools', tools, 'src', name);
@@ -312,18 +312,13 @@ export function toolPath(tree: string, name: string): string {
       return path;
     }
   }
-  return join('tools', name);
+  throw new Error(`The tree ${tree} has no script ${name} in a package of tools/.`);
 }
 
 function scriptsOf(tree: string): Map<string, string> {
-  const folders = [
-    'tools',
-    ...TOOL_PACKAGES.map((tools) => join('tools', tools, 'src')).filter((folder) =>
-      existsSync(join(tree, folder)),
-    ),
-  ];
   const scripts = new Map<string, string>();
-  for (const folder of folders) {
+  for (const tools of TOOL_PACKAGES) {
+    const folder = join('tools', tools, 'src');
     for (const entry of readdirSync(join(tree, folder), { withFileTypes: true })) {
       if (entry.isFile()) {
         scripts.set(entry.name, join(folder, entry.name));
@@ -333,20 +328,15 @@ function scriptsOf(tree: string): Map<string, string> {
   return scripts;
 }
 
-/**
- * A copy goes to the same path in a tree with the packages of `tools/`, and to `tools/<name>` in
- * a tree of an older commit, where `tools/link-modules.sh` gives the names of the packages.
- */
+/** A script that the commit has in another package of `tools/` replaces the file of the commit. */
 function copyScripts(dir: string, replace: readonly string[]): void {
   const own = scriptsOf(dir);
   const working = scriptsOf(ROOT);
   const names = [...probeScripts([...working.keys()], [...own.keys()]), ...replace];
-  const packages = existsSync(join(dir, 'tools', 'site', 'package.json'));
   for (const name of names) {
     const from = working.get(name);
     if (from) {
-      const to = own.get(name) ?? (packages ? from : join('tools', name));
-      copyFileSync(join(ROOT, from), join(dir, to));
+      copyFileSync(join(ROOT, from), join(dir, own.get(name) ?? from));
     }
   }
 }

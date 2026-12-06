@@ -161,9 +161,11 @@ describe('withProbeTree', () => {
     }
   }, 20_000);
 
-  it('gives no keys of a module or a table that the tree does not have', () => {
-    expect(refRoleKeys(ROOT, { name: 'x', module: 'no-such.ts', table: 'X' })).toBeNull();
+  it('gives no keys of a table that the tree does not have, and stops on an unknown module', () => {
     expect(refRoleKeys(ROOT, { name: 'x', module: 'fold-probe.ts', table: 'NO_SUCH' })).toBeNull();
+    expect(() => refRoleKeys(ROOT, { name: 'x', module: 'no-such.ts', table: 'X' })).toThrow(
+      'has no script no-such.ts',
+    );
   });
 });
 
@@ -523,9 +525,9 @@ describe('withRefTree after Ctrl-C', () => {
     const roles = join(parent, 'roles');
     try {
       // A module of roles whose import waits, so that the stop comes during the read of its keys.
-      mkdirSync(join(roles, 'tools'), { recursive: true });
+      mkdirSync(join(roles, 'tools', 'rig', 'src'), { recursive: true });
       writeFileSync(
-        join(roles, 'tools', 'slow.mjs'),
+        join(roles, 'tools', 'rig', 'src', 'slow.mjs'),
         `import { writeFileSync } from 'node:fs';\nwriteFileSync(${JSON.stringify(join(roles, 'started'))}, 'started');\nawait new Promise((resolve) => setTimeout(resolve, 20000));\nexport const ROLES = { flutist: 1 };\n`,
       );
       const holder = hold(
