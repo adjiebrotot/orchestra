@@ -375,7 +375,8 @@ export class WorkletPlayer implements Player {
     }
     const index = fetchOk(new URL(INDEX_FILE, this.#baseUrl)).then(
       async (response): Promise<readonly PresetFileEntry[]> => {
-        // SAFETY: tools/site/src/split-soundfont.ts writes this file as an array of PresetFileEntry.
+        // SAFETY: tools/site/src/split-soundfont.ts writes this file as an array of
+        // PresetFileEntry.
         return (await response.json()) as PresetFileEntry[];
       },
     );

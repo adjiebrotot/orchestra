@@ -3,7 +3,9 @@ import { join } from 'node:path';
 
 import { BasicSoundBank, SoundBankLoader } from 'spessasynth_core';
 
-/** The path of the source SoundFont, which `tools/site/src/build-soundfont.ts` writes (design 6.2). */
+/**
+ * The path of the source SoundFont, which `tools/site/src/build-soundfont.ts` writes (design 6.2).
+ */
 export const SOUNDFONT_PATH = join(
   import.meta.dirname,
   '..',

@@ -12,7 +12,10 @@ const TICKS_PER_QUARTER = 20_000;
 
 const TICK_SEC = 0.5 / TICKS_PER_QUARTER;
 
-/** The downbeat, then notes from 50 ms. The step of 534 ticks (13.35 ms) puts each note at a new block offset. */
+/**
+ * The downbeat, then notes from 50 ms. The step of 534 ticks (13.35 ms) puts each note at a new
+ * block offset.
+ */
 const NOTE_TICKS = [0, ...Array.from({ length: 24 }, (...[, i]) => 2_000 + i * 534)];
 
 interface RenderCase {

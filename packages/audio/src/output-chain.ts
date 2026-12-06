@@ -172,7 +172,10 @@ interface WidthStage {
   readonly output: ChannelMergerNode;
 }
 
-/** Makes the mid-side width stage of the reverb return (design 6.8): scales the side signal by `width`. */
+/**
+ * Makes the mid-side width stage of the reverb return (design 6.8): scales the side signal by
+ * `width`.
+ */
 function widthStage(context: BaseAudioContext, width: number): WidthStage {
   const input = context.createChannelSplitter(2);
   const output = context.createChannelMerger(2);
@@ -249,7 +252,10 @@ export function createOutputChain(context: BaseAudioContext, bus: MixBus): Outpu
   return { bus, input, convolver, tone, glueTrim, volume };
 }
 
-/** Moves the volume gain with {@link VOLUME_TIME_CONSTANT} (design 6.6, 6.8). `gain` is 0 for a mute. */
+/**
+ * Moves the volume gain with {@link VOLUME_TIME_CONSTANT} (design 6.6, 6.8). `gain` is 0 for a
+ * mute.
+ */
 export function setOutputVolume(chain: OutputChain, gain: number): void {
   chain.volume.gain.setTargetAtTime(gain, chain.volume.context.currentTime, VOLUME_TIME_CONSTANT);
 }
