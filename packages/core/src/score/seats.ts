@@ -1,4 +1,5 @@
 import { drumPart, RHYTHM_CHANNEL } from './drum-map.ts';
+import { MAX_PLAYERS } from './players.ts';
 import { programPlace, sectionByPitch } from './program-map.ts';
 import { runAll } from './steps.ts';
 import type { Steps } from './steps.ts';
@@ -118,15 +119,12 @@ function orderSeats(groups: ReadonlyMap<number, SeatGroup>): KeyedGroup[] {
     );
 }
 
-/** Design 3.8. */
-const MAX_SEATS = 60;
-
 interface NoteKeys {
   readonly keys: readonly number[];
   readonly sections: readonly SectionId[];
 }
 
-/** Moves the smallest seats above {@link MAX_SEATS} to `sound-only` (later seat first on ties, design 3.7). */
+/** Moves the smallest seats above {@link MAX_PLAYERS} to `sound-only` (later seat first on ties, design 3.7). */
 function limitSeats(
   notes: readonly Note[],
   sections: readonly SectionId[],
@@ -135,7 +133,7 @@ function limitSeats(
   const seated = orderSeats(groupSeats(notes, sections, keys)).filter(
     (item) => item.group.section !== 'sound-only',
   );
-  const excess = seated.length - MAX_SEATS;
+  const excess = seated.length - MAX_PLAYERS;
   if (excess <= 0) {
     return { keys, sections };
   }

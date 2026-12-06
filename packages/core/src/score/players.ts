@@ -62,8 +62,8 @@ const TIMPANI_PROGRAM = 47;
 /** Ensembles and contrabass (design 3.8). */
 const ORCHESTRAL_PROGRAMS: ReadonlySet<number> = new Set([43, 44, 45, 48, 49, 50, 51]);
 
-/** Excludes the conductor (design 3.8). */
-const MAX_PLAYERS = 60;
+/** Excludes the conductor (design 3.7, 3.8). */
+export const MAX_PLAYERS = 60;
 
 /** Overlaps up to this length, in seconds, count as legato or a grace note rather than a chord. */
 const OVERLAP_SEC = 0.05;
