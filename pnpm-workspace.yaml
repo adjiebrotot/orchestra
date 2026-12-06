@@ -6,10 +6,44 @@ packages:
 # pnpm reads its settings only from this file. pnpm 11 and later do not read the field `pnpm` of
 # `package.json`.
 
+# The version of each outside dependency of the workspace. Each package.json names its
+# dependencies with `catalog:`, so that two packages cannot get two versions of one dependency.
+catalog:
+  '@electric-sql/pglite': 0.5.16
+  '@electric-sql/pglite-socket': 0.2.19
+  '@hono/node-server': 2.1.8
+  '@openrouter/ai-sdk-provider': 3.1.0
+  '@oxlint/plugins': 1.86.0
+  '@playwright/test': 1.63.0
+  '@types/node': '^24.19.1'
+  '@types/pg': 8.23.1
+  '@types/three': 0.187.0
+  '@vercel/analytics': 2.0.1
+  '@vercel/flags-core': 1.12.0
+  abcjs: 6.7.2
+  ai: 7.0.173
+  better-auth: 1.7.25
+  drizzle-kit: 0.31.11
+  drizzle-orm: 0.45.4
+  flags: 4.6.1
+  hono: 4.13.18
+  lighthouse: 12.6.1
+  oxfmt: '^0.71.0'
+  oxlint: 1.86.0
+  oxlint-tsgolint: '^7.0.2003'
+  pg: 8.23.1
+  spessasynth_core: 4.3.22
+  three: 0.187.0
+  typescript: '^7.0.2'
+  vite: '^8.3.2'
+  vitest: '^5.0.3'
+  wasm-media-encoders: 0.7.0
+  zod: 4.6.7
+
 # The versions of the audio research (design 6.1). spessasynth_core declares stb-vorbis as
 # "latest", so the override is necessary.
 overrides:
-  spessasynth_core: 4.3.22
+  spessasynth_core: 'catalog:'
   stb-vorbis: 0.0.6
 
 # The build scripts that pnpm can run. esbuild (from drizzle-kit and the dev tools) works with the

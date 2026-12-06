@@ -78,24 +78,24 @@
     "frame-compare": "node tools/frame-compare.ts"
   },
   "dependencies": {
-    "@vercel/analytics": "2.0.1",
-    "abcjs": "6.7.2",
-    "spessasynth_core": "4.3.22",
-    "three": "0.187.0"
+    "@vercel/analytics": "catalog:",
+    "abcjs": "catalog:",
+    "spessasynth_core": "catalog:",
+    "three": "catalog:"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.86.0",
-    "@playwright/test": "1.63.0",
-    "@types/node": "^24.19.1",
-    "@types/three": "0.187.0",
-    "lighthouse": "12.6.1",
-    "oxfmt": "^0.71.0",
-    "oxlint": "1.86.0",
-    "oxlint-tsgolint": "^7.0.2003",
-    "typescript": "^7.0.2",
-    "vite": "^8.3.2",
-    "vitest": "^5.0.3",
-    "wasm-media-encoders": "0.7.0"
+    "@oxlint/plugins": "catalog:",
+    "@playwright/test": "catalog:",
+    "@types/node": "catalog:",
+    "@types/three": "catalog:",
+    "lighthouse": "catalog:",
+    "oxfmt": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:",
+    "wasm-media-encoders": "catalog:"
   },
   "devEngines": {
     "packageManager": {

@@ -181,6 +181,96 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+catalogs:
+  default:
+    '@electric-sql/pglite':
+      specifier: 0.5.16
+      version: 0.5.16
+    '@electric-sql/pglite-socket':
+      specifier: 0.2.19
+      version: 0.2.19
+    '@hono/node-server':
+      specifier: 2.1.8
+      version: 2.1.8
+    '@openrouter/ai-sdk-provider':
+      specifier: 3.1.0
+      version: 3.1.0
+    '@oxlint/plugins':
+      specifier: 1.86.0
+      version: 1.86.0
+    '@playwright/test':
+      specifier: 1.63.0
+      version: 1.63.0
+    '@types/node':
+      specifier: ^24.19.1
+      version: 24.19.1
+    '@types/pg':
+      specifier: 8.23.1
+      version: 8.23.1
+    '@types/three':
+      specifier: 0.187.0
+      version: 0.187.0
+    '@vercel/analytics':
+      specifier: 2.0.1
+      version: 2.0.1
+    '@vercel/flags-core':
+      specifier: 1.12.0
+      version: 1.12.0
+    abcjs:
+      specifier: 6.7.2
+      version: 6.7.2
+    ai:
+      specifier: 7.0.173
+      version: 7.0.173
+    better-auth:
+      specifier: 1.7.25
+      version: 1.7.25
+    drizzle-kit:
+      specifier: 0.31.11
+      version: 0.31.11
+    drizzle-orm:
+      specifier: 0.45.4
+      version: 0.45.4
+    flags:
+      specifier: 4.6.1
+      version: 4.6.1
+    hono:
+      specifier: 4.13.18
+      version: 4.13.18
+    lighthouse:
+      specifier: 12.6.1
+      version: 12.6.1
+    oxfmt:
+      specifier: ^0.71.0
+      version: 0.71.0
+    oxlint:
+      specifier: 1.86.0
+      version: 1.86.0
+    oxlint-tsgolint:
+      specifier: ^7.0.2003
+      version: 7.0.2003
+    pg:
+      specifier: 8.23.1
+      version: 8.23.1
+    three:
+      specifier: 0.187.0
+      version: 0.187.0
+    typescript:
+      specifier: ^7.0.2
+      version: 7.0.2
+    vite:
+      specifier: ^8.3.2
+      version: 8.3.2
+    vitest:
+      specifier: ^5.0.3
+      version: 5.0.3
+    wasm-media-encoders:
+      specifier: 0.7.0
+      version: 0.7.0
+    zod:
+      specifier: 4.6.7
+      version: 4.6.7
+
 overrides:
   spessasynth_core: 4.3.22
   stb-vorbis: 0.0.6
@@ -190,99 +280,99 @@ importers:
   .:
     dependencies:
       '@vercel/analytics':
-        specifier: 2.0.1
+        specifier: 'catalog:'
         version: 2.0.1
       abcjs:
-        specifier: 6.7.2
+        specifier: 'catalog:'
         version: 6.7.2
       spessasynth_core:
         specifier: 4.3.22
         version: 4.3.22
       three:
-        specifier: 0.187.0
+        specifier: 'catalog:'
         version: 0.187.0
     devDependencies:
       '@oxlint/plugins':
-        specifier: 1.86.0
+        specifier: 'catalog:'
         version: 1.86.0
       '@playwright/test':
-        specifier: 1.63.0
+        specifier: 'catalog:'
         version: 1.63.0
       '@types/node':
-        specifier: ^24.19.1
+        specifier: 'catalog:'
         version: 24.19.1
       '@types/three':
-        specifier: 0.187.0
+        specifier: 'catalog:'
         version: 0.187.0
       lighthouse:
-        specifier: 12.6.1
+        specifier: 'catalog:'
         version: 12.6.1
       oxfmt:
-        specifier: ^0.71.0
+        specifier: 'catalog:'
         version: 0.71.0
       oxlint:
-        specifier: 1.86.0
+        specifier: 'catalog:'
         version: 1.86.0(oxlint-tsgolint@7.0.2003)
       oxlint-tsgolint:
-        specifier: ^7.0.2003
+        specifier: 'catalog:'
         version: 7.0.2003
       typescript:
-        specifier: ^7.0.2
+        specifier: 'catalog:'
         version: 7.0.2
       vite:
-        specifier: ^8.3.2
+        specifier: 'catalog:'
         version: 8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15)
       vitest:
-        specifier: ^5.0.3
+        specifier: 'catalog:'
         version: 5.0.3(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15))
       wasm-media-encoders:
-        specifier: 0.7.0
+        specifier: 'catalog:'
         version: 0.7.0
 
   packages/server:
     dependencies:
       '@hono/node-server':
-        specifier: 2.1.8
+        specifier: 'catalog:'
         version: 2.1.8(hono@4.13.18)
       '@openrouter/ai-sdk-provider':
-        specifier: 3.1.0
+        specifier: 'catalog:'
         version: 3.1.0(ai@7.0.173(zod@4.6.7))(zod@4.6.7)
       '@vercel/flags-core':
-        specifier: 1.12.0
+        specifier: 'catalog:'
         version: 1.12.0(ws@8.22.0)
       ai:
-        specifier: 7.0.173
+        specifier: 'catalog:'
         version: 7.0.173(zod@4.6.7)
       better-auth:
-        specifier: 1.7.25
+        specifier: 'catalog:'
         version: 1.7.25(drizzle-kit@0.31.11)(drizzle-orm@0.45.4(@electric-sql/pglite@0.5.16)(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1))(pg@8.23.1)(vitest@5.0.3(@types/node@24.19.1)(vite@8.3.2(@types/node@24.19.1)(esbuild@0.28.2)(tsx@4.23.15)))
       drizzle-orm:
-        specifier: 0.45.4
+        specifier: 'catalog:'
         version: 0.45.4(@electric-sql/pglite@0.5.16)(@types/pg@8.23.1)(kysely@0.29.9)(pg@8.23.1)
       flags:
-        specifier: 4.6.1
+        specifier: 'catalog:'
         version: 4.6.1
       hono:
-        specifier: 4.13.18
+        specifier: 'catalog:'
         version: 4.13.18
       pg:
-        specifier: 8.23.1
+        specifier: 'catalog:'
         version: 8.23.1
       zod:
-        specifier: 4.6.7
+        specifier: 'catalog:'
         version: 4.6.7
     devDependencies:
       '@electric-sql/pglite':
-        specifier: 0.5.16
+        specifier: 'catalog:'
         version: 0.5.16
       '@electric-sql/pglite-socket':
-        specifier: 0.2.19
+        specifier: 'catalog:'
         version: 0.2.19(@electric-sql/pglite-age@0.0.17(@electric-sql/pglite@0.5.16))(@electric-sql/pglite-pg_hashids@0.0.17(@electric-sql/pglite@0.5.16))(@electric-sql/pglite-pg_ivm@0.0.17(@electric-sql/pglite@0.5.16))(@electric-sql/pglite-pg_textsearch@0.0.18(@electric-sql/pglite@0.5.16))(@electric-sql/pglite-pg_uuidv7@0.0.17(@electric-sql/pglite@0.5.16))(@electric-sql/pglite-pgtap@0.0.17(@electric-sql/pglite@0.5.16))(@electric-sql/pglite-pgvector@0.0.17(@electric-sql/pglite@0.5.16))(@electric-sql/pglite@0.5.16)
       '@types/pg':
-        specifier: 8.23.1
+        specifier: 'catalog:'
         version: 8.23.1
       drizzle-kit:
-        specifier: 0.31.11
+        specifier: 'catalog:'
         version: 0.31.11
 
 packages:
