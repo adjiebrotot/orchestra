@@ -678,283 +678,11 @@ import of the GLB file into Blender shows the skin of the app, because its rest 
 ### Simple route
 
 A clean quad mesh with the arms apart from the trunk, such as a Tripo mesh in a T-pose, can take
-the simple route: `tools/rig/blender/simple_rig.py` with a config of `tools/rig/mesh-rigs/simple/`. It
-makes no cut, no cap, no remesh, and no rebuild, so the body keeps the form of its source. It
-writes the `.blend` of a hand rig, and `pnpm rig-export` and `pnpm body-module` follow ("Hand
-rig"). The first Tripo P2 rabbit was a trial of this route that the app does not use. A hand rig
-of the fifth Tripo P2 rabbit (`assets/models/rabbit/tripo-p2/`) with no arm cut
-(`assets/models/rabbit/tripo-hand/`) is the body of the rabbit. Its source FBX is the
-target of its look, as for the Tripo wolf. It keeps the eyeballs of the source in their sockets,
-with no bead eyes, the finish `eye`, the eye light, and a blink lid on each eye ("Hand rig").
-Reason: the map paints a full eye on each eyeball (a black pupil, a brown ring, and a light). The
-skin of the upper lids turns up 11° (`lidLower`, with a negative angle). Reason: the head of the
-violinist turns to the violin, and the default view then looks at each eye from 60° to 100° off its
-axis and 30° above it. The socket rim of the source hid most of the ball there, and the eyes read
-sleepy. The balls and the lids keep their size. Its
-color map (`rabbit-color.webp`, `tools/rig/rabbit-maps.py`) gives the fur the chroma of the reference
-images (`FUR_CHROMA`) and adds fur strands (`STRANDS`). The pink skin, the eyes, and the brows
-keep the paint of the source. Reason: the source paints the fur cream and smooth, and the
-reference images show a white rabbit. Its chain turns the source 2.1° about the up axis
-(`sourceTurn`). Reason: the source faces a little to its right, and the left joints of the rig
-config fit both arms only when the two sides are mirror images. Its arms keep the girth of the
-source, which is within 5% of the girth of the third Tripo rabbit. Its seated eyes are at the
-height of the eyes of the third rabbit (`metersPerUnit` of its chain, 4.2). Its upper arms and
-forearms are 1.28 times longer than in the source (the point edit `armStretch`, as on the red
-fox). Reason: the source arm reaches 0.296 m from the shoulder joint to the palm (0.97 H), and
-the left paw stops the strings from the nut only with the reach of the earlier rabbit. The edit
-moves each point of the arm and the paw fully along the arm, so each ring keeps its form. Reason:
-with a share that faded from 0.05 to 0.07 units from the arm line, the outer half of each paw
-moved up to 2.5 cm less than the rest, and the arm showed a dent. Its front paws are 0.88 times
-smaller past the wrist in each axis (the point edit `paw`, `assets/models/rabbit/README.md`,
-"Paw size"). Reason: the source paws are 1.4 times as wide as the wrists, and they read too large
-in the app. The left paw turns about the forearm by whole ring steps, and the right paw keeps
-the turn of the source. Reason: with the turn of the source, the lift turned the left paw the long
-way (5.2), and a turn of the forearm rings in place of the paw turn twisted the forearm far in one
-pose. A corrective shape of the bent left elbow (`raise` of its chain, with `keep`) holds the
-skin of the inner elbow out at the rest grip. Reason: at that bend of 106°, the skin collapsed
-toward the arm line with no triangle turned over, and it showed as a dent. The shape has no
-weight at the play. The arm now reaches 0.363 m (1.19 H). Its violin
-is 0.75 of the
-violin of the app (4.6, `violinScale`). The Tripo bear (`assets/models/bear/tripo-hand/`) is the
-body of the conductor, by the rules of the badger. The source FBX is the target of its look: it
-keeps the eyeballs and the eye paint of the source with lids, the brows, the claws, the round belly,
-and the tail ball. It stands with the bind of the older bear, and its eyes stand at the height of
-the eyes of the older bear (`metersPerUnit` of its chain), so that the layout and the camera framing
-stay (4.2). Its front paws keep the size of the source, 0.79 H long. Reason: a paw 0.75 times as
-long and 0.8 times as wide was thinner than its wrist, and the conductor did not look as the source
-does. Each paw turns by whole
-steps of a closed wrist ring, so that the forearms of the conductor do not twist. The weight rows of
-each arm follow the place along the rest arm (`rows.axial` of its chain). Reason: the arms of the
-source point 36° forward, so rows by x gave the front and the back of one ring other shares, and the
-elbows folded. The skin of the upper lids turns down a little over the iris (`lidLower`). Reason: a
-full ring of white around the iris read startled. Its color map keeps the colors of the source at a
-lower lightness (`LIGHTNESS` of `tools/rig/bear-maps.py`). Reason: the key light of the hall made the
-fur of the source colors lighter than the source. A
-hand rig of the fourth Tripo P2 cat (`assets/models/cat/tripo-hand/`) is the body of the cat
-violist, by the route of the Tripo wolf. The source FBX is the target of its look: no point edit
-changes its trunk, limbs, legs, or tail, its map keeps the colors of the source
-(`tools/rig/tripo-maps.py cat`), its crease angle is 180°, and it scales only to H of the cat of main.
-Its chair fits its legs: the shins of its bind stand nearly vertical and the heels are a little up,
-with the toes on the floor. Reason: with flat feet, the chair read too low. The higher eyes
-change the sight pass of the layout (4.5) in five demos. The only form edits are those of the eyes, of the mouth corners, and of the
-front paws. The point edit `paw` makes each front paw shorter, narrower, and a little thinner
-past the wrist joint, and the digits a little shorter again past the knuckles (the values are in
-its README). Reason: the paws and the digits of the source read too large in the app. The cat
-sheet (`cat-views.png`) sets the size: against the head and the forearm, its paw has about the
-length of the paw of the edit, and it is narrower. Thus the edit takes more width than length. Its
-eyeballs and sockets are smaller than in the source, each ball sits a little deeper, and the skin of
-each upper lid turns down a little over the top of the iris (`assets/models/cat/README.md`, "Eyes").
-Reason: at the source size, each eye opening was about 0.15 of the head width, the ball bulged out
-of the face, and white showed above the iris in the play view. These faults made the eyes of the
-third cat read uncanny. The corners of its mouth lift a little up and back, with the cheeks and the
-pads over them, so the mouth reads as a slight smile (`assets/models/cat/README.md`, "Smile").
-Reason: in the stage light, the slit under the muzzle pads shades as a dark line that fell to the
-corners, and the mouth read sad. The map paints a soft light in each pupil, so the eyes take the
-finish `varnish` and no eye light, with one light in each eye. Its arms and paws keep the form
-of the source, with rings and one scale of each paw (0.8 in each axis past the wrist). Its paws
-turn about the forearms by whole ring steps. The turn of the left paw is the bind supination of that side by the rule below. Reason: with the
-turn of the source, the playing grip lay past 180° of supination from the bind, so the lift
-turned the paw the long way, and a turn of the forearm rings twisted the rest forearm far. Its elbow axes
-turn, and its bind upper arm points down and forward. Its thighs spread 20° in the seated bind. Reason: with less spread, its round belly
-covered the lap point, and the rest lifted the viola and the bow to the chest. Its tail goes back
-over the back edge of the seat and hangs down behind the chair between the back posts (the key
-`bind_tail`), and it does not sway. Reason: a tail on the seat beside the haunch went through the
-seat or near a back post. Its first arm row starts near the clavicle share that bone heat gives
-the armpit (`rows.control`), and the key `bind_pit` keeps the bind mesh of the earlier rows
-(`rows.bindControl`). Reason: a first row of 0.4 that fell to 0 in 0.04 units folded the front of
-the right armpit in the bow stroke. With no key, a first row of 0.6 moved the bind of the
-shoulder front by up to 2 cm. The large tail of the Tripo fox goes back over the back edge of the
-seat and hangs down behind the chair (`bind.tailBind`), and its rows start at the root loop of the
-tail on the back. Reason: with rows from the bone heat, the root of the tail counted as the body, the chair grew
-deeper, and the tail went into the seat.
-A hand rig of the Tripo P2 fox (`assets/models/fox/tripo-hand/`) is the body of the red fox and the
-tan fox. It follows the route of the Tripo wolf (below): the colors and the eye paint of its source,
-the crease angle 180°, and a scale to the eye height of the older fox (4.2). Reason: the look target
-of this body is its source FBX. The red fox takes one step of its orange fur to a darker, redder
-fur (`RED_STEP` of `tools/rig/fox-maps.py`). Reason: the owner asked for a redder fox. Its point edits serve only the rig and the holds
-(`assets/models/fox/README.md`). The left paw moves in to the length of the mirror of the right
-arm (`armEven`), because the left forearm of the source has one longer quad band. The upper arms
-and the forearms are 1.25 times longer (`armStretch`). Reason: the source arm reached 0.82 H from
-the shoulder joint to the palm, and both flute grips lay out of reach. It now reaches 1.0 H, as
-the older fox. Its violin is 0.83 of the violin of the app (4.6, `violinScale`). Reason: with the
-full violin, the short arm stopped the strings only over the upper bout, and the thick left paw
-went into the violin. The fore paw past the wrist joint is a little smaller than the source paw
-(the edit `paw`): about 0.42 H long, as the paw of the wolf (0.43 H), and wider than the wrist. Its
-middle two digits stay the longest. Reason: the source paw was 0.47 H long and 1.8 wrist diameters
-wide, and a paw of 0.34 H, at the wrist ratio of the wolf, read too small on the forearm. The edit
-scales about the wrist joint after the arm stretch, so the forearm keeps its girth up to the joint,
-and the wrist and the knuckles of the mesh lie at their joints. Reason: about the source wrist, the
-edit made a narrow neck before the joint, and a wrist bend turned the paw heel. The legs and the right ear of the source are no mirrors of the left
-ones, so they take joints of their own. Its eyes are the flat eye domes of the mesh, because the
-map paints a full eye on each, with a light in each pupil. So the eyes take the finish `varnish`
-and no eye light. Each dome lies on its own sphere (`ballSphere`), and each blink lid turns 60°
-about the deep middle of that sphere and covers only the eye opening. Reason: the app turns a lid
-about the middle of the sphere of its eyeball, and a lid of the usual size and turn left the head.
-Its legs keep the length of the source, and its feet stay flat in the bind. The Tripo polar bear
-(`assets/models/polar-bear/tripo-hand/`) keeps the eyeballs of its source, and its irises take the
-middle of the opening in the view of the play of the pianist (`gaze_targets()` of
-`tools/rig/gaze_shift.py`), its painted light gives the `varnish` finish and no eye light, and
-its eyes keep the size of the source ball. Its map also gives each eye a darker iris and a softer
-warm white (`far_tone()`), with the values of the dark iris of the earlier fox map tool. Reason: in the hall view
-each eye is a few pixels across, and the bright white read dim. Its source paints white only at the
-outer corner, so it takes no round iris. Its arm, leg, and trunk girths and
-its paws are those of the main polar bear, and its head keeps the round form of the sheet. The
-Tripo wolf (`assets/models/wolf/tripo-hand/`) has no change of its map colors, and it
-scales only to H of the wolf of main. Reason: the look target of this body is its source FBX in an
-FBX viewer. Its one point edit makes the front paws smaller past the wrist (the edit `paw` of its
-build, `assets/models/wolf/README.md`, "Paw size"). Reason: against the distance of the shoulder
-joints, the source paws are larger than the paws of the beagle and the rabbit, and they read too
-large on the short arms. Its source has no eyeball, so the head faces of each
-painted eye take the face attribute `eye`, the finish `varnish`, and a blink lid. Its crease angle
-is 180°, as the smooth shading of an FBX viewer. Its paws turn about the forearms by whole ring
-steps, so that each part of each arm takes at most about 45° in the moments of the clarinetist. The
-Tripo beagle of the dog (`assets/models/dog/tripo-hand/`) follows the same rules, and it
-scales to a larger H than the dog of main (`metersPerUnit` of its config). Reason: the beagle sits
-beside the Tripo cat of the violas, and it must read a little larger. The top of its head stands
-a little higher than the top of the head of the cat, seated and standing (the ears of the
-cat do not count, because the ears of the beagle hang). Its source has eyeballs with painted
-irises and lights, so the eyeballs stay, with the finish `varnish` and a blink lid. Its short legs
-give a lower chair. Its front paws are the first exception to the form of the source: the point edit
-`paw` of its build makes each paw shorter and narrower past the wrist joint (the values are in its
-README). Reason: the arms are short and the head is large, so the paws of the source read too large
-in the app, and against the width of the trunk they were much larger than the paws of the dog of
-main. Its head is the second exception: after the weights, its build makes the head, the ears, the
-eyes, and the muzzle smaller about the neck joint, with the head weight as the share, and its lids
-fit the scaled eyes. The armature keeps the factor (`headFactor`), so H and the holds do not
-change. Reason: against the width of the trunk, the head read too large, and larger than the head
-of the Tripo cat.
-Its paws and elbow axes turn so that each part of each arm takes at most 45° in the play of the
-cellist. The rest of the bow forearm keeps a larger twist, because the cello hold sets it. The
-Tripo monkey (`assets/models/monkey/tripo-hand/`) follows the same rules for the trumpet.
-It scales to 1.2 times H of the monkey of main (`metersPerUnit` of its config). Reason: at H of
-the monkey of main, it was one of the smallest bodies of the lineup, and its trumpet read small.
-Its source has eyeballs, so the faces of each ball take the face attribute `eye`, the finish
-`varnish`, and a blink lid. It has no chair, as the monkey of main. Its bind has its own leg turns
-and a small trunk lean: the thighs hang straight down, the knees bend a little, and the shoulders
-stay over the hips. Reason: with the leg turns and the trunk lean of the monkey of main, the large
-head and the chest leaned far forward of the haunch. It relaxes the small folds of the source
-below the neck (`fold_relax()`, as on the beaver). Reason: the fur tufts along the back and the
-creases at the backs of the knees showed as dark spikes and dark creases. Its tail keeps
-the curl of the source and follows the root bone of the tail alone. Reason: a second tail bone bent
-the curl in the bind. The Tripo hippo (`assets/models/hippo/tripo-hand/`) follows the same rules
-for the contrabass. Its eyeballs and its two loose teeth stay. It stands in the pose of the
-source, and its bind keeps the legs of the source. Reason: seated thighs push into the round belly
-in the bind, and the normals of the export then show the dents in the standing pose. Its upper
-arms and forearms are longer than in the source (the point edit `armStretch` of its build,
-`assets/models/hippo/README.md`), and the paws keep their size. Reason: with the arms of the
-source, no upright hold of the contrabass reached the strings and the neck over the round belly.
-Its paws and its elbow axes turn so that each part of each arm takes at most 45° in the moments of
-the bassist. The Tripo pig (`assets/models/pig/tripo-hand/`) is the body of the hornist, by the
-same rules. Its source paints each eye on faces of the head with no light, so the eye faces take
-the face attribute `eye`, the finish `eye` with the eye light, and a blink lid. Its arms keep the
-short length of the source, so the form of the horn puts its coil and its bell in their reach
-(`HORN_PLANE`, 4.6), and the shoulders turn forward (`PIG_HORN`, 5.3). Its arm loops stop at
-poles, so no ring takes a split: each
-hoof turns by whole steps of the one closed wrist ring, and a bridge of new quads joins the ring
-again (`turn_hooves()` of its build). Each elbow axis also turns. Each part of each arm then takes
-at most 45° in the moments of the hornist. Its face takes the head bone alone above the chin,
-because the bone heat of the hanging head gave the snout shares of the shoulders. The thigh
-shares of its belly fall to 0 below the arms (`belly_rows()` of its build). Reason: the bone heat
-gave the belly thigh shares up to the arms and none from there, so the seated bind pulled the
-belly back under the chest, and a pale flat panel with a hard corner showed in front of each upper
-arm. The key `bind_belly` of its build relaxes the lower belly into the thigh tops (`belly` of the
-params). Reason: with the belly rows, the round belly hung over the thigh tops, and a black wedge
-of shadow showed in the lap. Its arm rows reach the vertices under each arm root (`rows.reach`
-of the params). Reason: the bone heat rows there gave two neighbors at the front of the left
-armpit trunk shares of 0.44 and 0, and their faces folded in each sample. The Tripo
-penguin (`assets/models/penguin/tripo-hand/`) is the body of the singer, by the same rules. Its
-eyeballs stay, with the finish `varnish` and a blink lid. The flat flippers are its arms: each
-flipper takes edge-ring rings at the shoulder, the elbow, and the wrist, and the paw bones take the
-flipper tip. Its beak opens: the build cuts the whole closed beak of the source along the mouth
-plane, back to the mouth slit of the source at the end of the orange mouth line, and a dark cap
-closes each part. The lower beak and the chin in front of the slit follow the jaw bone (`jaw`),
-which turns at the back of the slit, as the jaw of a real bird turns at the back of the gape. It stands in the pose of the source, with its legs and its
-upright trunk, and its center of mass lies over the back of the soles, as on a real penguin. Its
-flippers start at the back half of the sides, so the choir folder is nearer to the chest than for
-the earlier penguin (`CHOIR_FOLDER`, 5.3). The Tripo elephant
-(`assets/models/elephant/tripo-hand/`) is the body of the timpanist, by the same rules. Its source
-paints each eye on faces of the head with no light, so it takes the eyes of the pig. Its stump
-paws turn by whole steps of one closed wrist ring, as the hooves of the pig, and each elbow axis
-turns, so that each part of each arm takes at most 45° in the moments of the timpanist. Its
-trunk, tusks, and lips take the head bone and a share of the neck bone toward the tip of the
-trunk, and its large ears take the ear bones and the head bone alone. Reason: bone heat gave the
-trunk shares of the chest, and the low ear lobes shares of the shoulders. The Tripo beaver (`assets/models/beaver/tripo-hand/`) is the body of the bassoonist, by the same rules. Its
-eyeballs, its teeth, and its whisker strips stay, and the eyes take the finish `varnish` and a
-blink lid. It has no chair, and its bind keeps the legs, the trunk, and the flat tail of the source,
-so it stands on its short legs with the tail on the floor behind it. Its one form edit relaxes the
-small folds of the source surface (`fold_relax()` of its build). Reason: the FBX viewer shades
-them with the custom normals of the file, but the app makes its normals from the form, and the
-folds showed as dark triangles on the back and the cheeks. Its paws and elbow axes turn so that
-each part of each arm takes at most 45° in the moments of the bassoonist. Its arms are short, so
-it plays a smaller bassoon, and its hold turns both shoulders forward (`BEAVER_BASSOON`, 5.3).
-The bassoon is the largest at which both paws reach their grips with the boot joint in front of the
-round belly. Its first arm row starts near the clavicle share that bone heat gives the armpit
-(`rows.control`), as on the polar bear. Reason: a first row of 0.4 that fell to 0 in 0.04 units
-folded the front of the right armpit at the rest of the bassoon into a dark slot. The ring between
-the two elbow bands goes through two poles, so one edge ring cut halves each band (`seed_rings()`
-of its build), and the elbow helper ramp spans three rings on each side of the joint. The turned
-band of each paw takes one cut too (`turnBandCuts`). Reason: over bands of 0.03 units, the bent
-right arm of the bassoonist was a box, with a sharp elbow corner and a square step at the wrist.
-The Tripo badger (`assets/models/badger/tripo-hand/`) is the body of the
-percussionist, by the rules of the beaver. Its right eyeball is a loose part in an open socket,
-and the source joins its left eyeball to the rim of the socket, so a sphere fit finds the faces of
-that ball (`fused_ball()` of its build). Both eyes keep the paint of the source, with the finish
-`varnish` and a blink lid. No arm band of the source is a closed loop of quads. Each of the three
-bands of the elbow is a ring of quads through one triangle, and one edge ring cut halves each band
-(`seed_rings()` of its build), with no paw turn. Its elbow helper share rises to 1 at the elbow
-joint and falls to 0 on each side, so that the bend share grows linearly. Reason: with rings 0.6
-arm radii apart and a helper share of 0.75 at the joint, the bend share jumped at the joint, and
-the bent elbow showed a faceted point with a dark notch. Its arm rows start near the bone heat
-clavicle share as on the beaver, and the trunk vertices of the back wall of each armpit give their
-arm shares to the clavicle (`back_rows()` of its build). Reason: when the elbow went back, those
-arm shares pulled the back of the armpit into a fold, and a dark slit showed behind the upper arm.
-Its normal map keeps only the tilt of the fur strands on the back of the neck (`FLAT` of
-`tools/rig/badger-maps.py`). Reason: the source paints small bumps there, which showed as red and brown
-dots in the warm light.
-It has no chair, and its bind keeps the legs, the trunk, and the tail of the
-source. Its standing crown matches the crown of the older badger (`metersPerUnit` of its chain),
-and its upper arms and forearms are 1.2 times longer than in the source (the point edit
-`armStretch`, as on the panda). Reason: at the H of the older badger, the body stood 13% lower
-and the short arms missed the bass drum, the small percussion, and the xylophone. The Tripo mouse
-(`assets/models/mouse/tripo-hand/`) is the body of the oboist, by the rules of the beaver. Its
-standing eyes are at the height of the eyes of the older mouse (`metersPerUnit` of its chain).
-Reason: the seat search reads the eye height and the mesh of each body (4.2), and at the H of the
-older mouse its eyes and its large ears stood higher and moved players of 14 of 18 demos. The Tripo panda (`assets/models/panda/tripo-hand/`) is the body of the
-trombonist, by the same rules. Its eyeballs keep the paint and the size of the source, with the
-finish `varnish` and a blink lid. Its front paws are smaller than in the source (the point edit
-`paw`), as on the Tripo wolf. Reason: against its short arms, the paws of the source read too
-large. Its round tail is a bump of the haunch, and it moves with the hips. Reason: the bone heat
-gave the tail bones shares of the lower back, and the bump swayed into the chair back. Each paw
-turns by whole ring steps, so that each part of each arm takes at most 45° in the moments of the
-trombonist. Its mouth lies far in front of its short arms, so its upper arms and forearms are
-longer than in the source (the point edit `armStretch`, as on the hippo), and it plays the
-trombone of the app. Reason: with the arms of the source, the right arm reached almost none of
-the slide travel of the trombone of the app, and a smaller trombone of 0.75 read as a toy. The Tripo fawn (`assets/models/deer/tripo-hand/`) is the body of the harpist, by the same rules. Its source
-paints a full eye with a light on each eyeball, so the eyeballs take the finish `varnish`, no eye
-light, and a blink lid. Its eyeballs and their sockets are smaller than in the source, because the
-eye opening was about 0.18 of the head width in the play view, above the limit of about 0.14 of
-the other bodies. Its scale (`metersPerUnit` of its config) puts its seated crown, with no ears,
-at the seated crown of the Tripo wolf, and its ears rise above the ears of the wolf. Reason: with
-the standing shoulders of the old deer, the slim fawn was the smallest body of the orchestra. Its
-head is small, so a scale that keeps H of the old deer made it 1.6 times taller. The stool grows
-with the body (4.6), and the palm offsets of the harp hold are in `H` (5.3). Its
-upper arms and forearms are 1.5 times longer than in the source (`armStretch`), as on the Tripo
-hippo, and the hooves keep their size. Reason: the harp stands in front of the chest (4.6), and
-with arms of 1.4, the hooves missed their places on the bass strings by up to 2.3 cm. The arms are
-0.69 of the trunk, against 0.52 to 0.65 for the other hand bodies. The spine
-stays erect, so that the muzzle stays off the neck of the harp. The left hoof turns
-by one step of a closed wrist ring, and each elbow axis turns, so that each part of each arm
-takes at most 45° in the moments of the harpist. The paws of the fox turn about the
-forearms by whole ring steps, and the holds of
-the red fox and the tan fox (`FOX_HOLD`, `FOX_FLUTE`) give each part of each arm at most about 45°
-of roll or twist in the moments of both roles. Reason: one body plays the violin and the flute, and
-with the paws and the holds of the fox of main, a forearm twisted up to 168°. The turn takes each
-vertex that the edges join to the far ring of the turned band, and no vertex of the near ring.
-Reason: a cut by the place along the forearm also turned vertices of the slanted near ring, and
-they made fins and slits at the wrist. Past the far ring, the turned part changes from the form of
-the ring before the turn to its own turned form over `turnFit`. Reason: over a shorter fade, the
-turn of the right paw left a step on the edge of the forearm. The simple route takes no mesh whose arms join
-the trunk (the intake table of "Source meshes").
+the simple route: `tools/rig/blender/simple_rig.py` with a config of
+`tools/rig/mesh-rigs/simple/`. It makes no cut, no cap, no remesh, and no rebuild, so the body
+keeps the form of its source. It writes the `.blend` of a hand rig, and `pnpm rig-export` and
+`pnpm body-module` follow ("Hand rig"). The simple route takes no mesh whose arms join the trunk
+(the intake table of "Source meshes").
 
 ```text
 source (FBX with quads, or GLB) + base color  ->  weld, face colors (add_surface())
@@ -969,15 +697,67 @@ source (FBX with quads, or GLB) + base color  ->  weld, face colors (add_surface
   of the old body (`limbs`). Each factor is a plain stretch along the bone or the height.
 - **Rings.** A new ring halfway between two arm rings splits each edge of the quad edge ring
   between them at its middle (`rings.subdivide`), so that each roll segment has about two rings and
-  each elbow the joint rings of the intake table. Reason: a plane cut goes through the faces at any angle
-  and leaves slivers, and a new ring on the quads follows them. An edge ring that holds a triangle
-  or a pole takes no split.
+  each elbow the joint rings of the intake table. Reason: a plane cut goes through the faces at any
+  angle and leaves slivers, and a new ring on the quads follows them. An edge ring that holds a
+  triangle or a pole takes no split.
 - **Roll split.** Each vertex keeps its weight on the roll segments of its arm part, and the
   segments share it by the place of the vertex along the bone (`rollSplit`). Reason: bone heat
   gives each segment its weights by distance, so the roll gathered in bands at the segment
-  borders, and the faces twisted into a spiral of long facets.
+  borders, and the faces twisted into a spiral.
 - **Loose parts.** Each part other than the body, such as an eyeball or a whisker strip, takes the
   head bone alone, because bone heat gives a loose part no sure weights.
+
+**Rules of the Tripo bodies.** Each body of the app is the hand rig of a Tripo P2 mesh that a
+chain makes (`tools/rig/blender/hand/<s>/`). The `README.md` of `assets/models/<s>/` gives the
+source, each point edit with its values and its reason, and the scale of the body. These rules
+hold for all of them:
+
+- **Look target.** The source FBX is the target of the look of its body. The color map keeps the
+  colors and the eye paint of the source (`tools/rig/tripo-maps.py`), and the crease angle is 180°,
+  as the smooth shading of an FBX viewer. A map tool of the species (`tools/rig/<s>-maps.py`) can
+  move the fur toward the reference images or add fur strands (`STRANDS`), and its README gives
+  the reason. The red fox takes a darker, redder fur (`RED_STEP` of `tools/rig/fox-maps.py`), a
+  product choice.
+- **Scale.** A body that replaces a body keeps the eye height or the crown of the old body
+  (`metersPerUnit` of its chain), so that the layout and the camera framing stay (4.2). A body
+  that must read larger than its neighbor takes a larger scale for that product reason, and its
+  README gives it (the dog, the monkey, the deer).
+- **Eyes.** A mesh keeps the eyeballs of its source, with a blink lid on each eye ("Hand rig").
+  A source with no eyeball gives the faces of each painted eye the face attribute `eye`. An eye
+  whose map paints a light takes the finish `varnish` and no eye light. An eye with no painted
+  light takes the finish `eye` and the eye light (4.5). An eye that reads too large, or that shows
+  white above the iris in the play view, gets a smaller ball, and its upper lid turns down a
+  little (`lidLower`).
+- **Paws.** A front paw that reads too large on its arm gets smaller past the wrist joint (the
+  point edit `paw`). The edit scales about the wrist joint after an arm stretch, so the forearm
+  keeps its girth up to the joint. The bear keeps the paws of its source.
+- **Reach.** A body whose arms cannot reach the grips of its role takes longer upper arms and
+  forearms (the point edit `armStretch`), and its paws keep their size. The edit moves each point
+  of the arm and the paw fully along the arm, so each ring keeps its form. A species with short
+  arms can also play a smaller instrument (4.6).
+- **Paw turns.** A paw turns about its forearm by whole steps of a closed wrist ring, and each
+  elbow axis turns, so that each part of each arm takes at most about 45° of roll or twist in the
+  moments of its role. The turn takes each vertex that the edges join to the far ring of the
+  turned band, and the part past that ring fades to its turned form over `turnFit`. Where the arm
+  loops stop at poles, a bridge of new quads joins the ring again (`turn_hooves()`). Where an elbow
+  band holds a triangle or a pole, one edge ring cut halves each band (`seed_rings()`).
+- **Weights.** The first arm row starts near the clavicle share that bone heat gives the armpit
+  (`rows.control`), and the key `bind_pit` keeps the bind mesh of the earlier rows. An arm that
+  points forward in the source takes rows by the place along the rest arm (`rows.axial`). A
+  muzzle, a trunk, or a low ear lobe that bone heat gives shares of the chest or the shoulders
+  takes the head bone, with a share of the neck bone toward the tip of a trunk.
+- **Folds.** A small fold of the source surface that the app shades as a dark triangle gets a
+  relax (`fold_relax()`), because the app makes its normals from the form and not from the custom
+  normals of the file.
+- **Stance.** A body with no chair (4.3), and a body that stands in the pose of its source, such
+  as the hippo and the penguin, keep the legs of the source in the bind.
+- **Tails.** A long tail of a seated body goes back over the back edge of the seat and hangs
+  behind the chair (`bind.tailBind`, the key `bind_tail`), and its rows start at the root loop of
+  the tail. Reason: a tail on the seat went through the seat, or made the chair deeper. A round
+  tail is a bump of the haunch, and it moves with the hips.
+- **Beak.** The beak of the penguin opens: the build cuts the closed beak along the mouth plane, a
+  dark cap closes each part, and the lower beak follows the jaw bone (`jaw`), which turns at the
+  back of the slit, as the jaw of a real bird does.
 
 ### Seat
 
