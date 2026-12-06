@@ -1,3 +1,22 @@
+/**
+ * Probes the rest joints and a hash of the body mesh of each species on each support, and the
+ * skeleton and a hash of the mesh of each player of the section cast and of the conductor (design
+ * 4.3, 4.4). It also probes a hash of the poses of each player of each demo in each set of
+ * samples: the rest pose, the lift, the play, and the return to rest after a pause (design 5.1,
+ * 5.2). Two runs on two commits show if a change moved a body or a pose: the JSON of the same code
+ * is the same, byte for byte.
+ *
+ * Usage: pnpm body-probe [--out <file>] [--no-poses]
+ *        pnpm body-probe --compare <base.json> <new.json>
+ *        pnpm body-probe --base <ref>
+ *
+ * --out <file>                      Writes the JSON in addition to the summary and SHA-256.
+ *                                   Default: none.
+ * --no-poses                        Probes only the bodies and the players. Default: includes poses.
+ * --compare <base.json> <new.json>  Compares two JSON files and exits with 1 on a difference.
+ * --base <ref>                      Probes <ref> and the working tree, and exits with 1 on a
+ *                                   difference.
+ */
 import { createHash } from 'node:crypto';
 import type { Hash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
