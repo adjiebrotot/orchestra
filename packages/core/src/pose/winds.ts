@@ -188,7 +188,7 @@ export interface FreePaw extends LapHand {
 /**
  * The elbows of a wind player point out and forward, level with the line of the arm, unless a
  * hold turns them down. The elbows down and out, (0.6, -1, 0.2), put the arms of the woodwinds and
- * the horn up to 0.3 H into the thighs and 0.2 H into the belly in the play.
+ * the horn into the thighs and into the belly in the play.
  */
 const POLE_L: Vec3 = [-1, 0, -1];
 const POLE_R: Vec3 = [1, 0, -1];
@@ -276,8 +276,8 @@ const FOX_HEAD_TURN = 30;
 
 /**
  * The turn of the right end of the flute of the flutist fox back from square to the face, in
- * degrees. Square to the face, or at 5° or 12° back, the front of the right shoulder folds in
- * each play sample. From 7° to 11° back it folds 0.7% of the play samples.
+ * degrees. Square to the face, or at 5° or 12° back, the front of the right shoulder folds in each
+ * play sample. From 7° to 11° back it folds in almost no play sample.
  */
 export const FOX_FLUTE_BACK = 9;
 
@@ -352,9 +352,8 @@ export const WIND_HOLDS = {
     gripCurl: curls(115, 106),
     gripAround: true,
   },
-  // With no `reach`, the right palm is at 1.04 of 97% of the reach. With `restPoleL` at
-  // (-1, -1, -1), the left upper arm of the mouse goes 0.027 H into the trunk at the start of the
-  // lift.
+  // With no `reach`, the right palm is past 97% of the reach. With `restPoleL` at (-1, -1, -1),
+  // the left upper arm of the mouse goes into the trunk at the start of the lift.
   oboe: {
     ...WOODWIND,
     reach: 20 * MathUtils.DEG2RAD,
@@ -397,7 +396,7 @@ export const WIND_HOLDS = {
     restAim: 1,
     gripCurl: curls(115, 115),
   },
-  // With no play turn, the right forearm goes 0.21 H into the right thigh.
+  // With no play turn, the right forearm goes into the right thigh.
   bassoon: {
     ...WOODWIND,
     play: holdTurn(20, 20),
@@ -423,10 +422,10 @@ export const WIND_HOLDS = {
   },
   // Both shoulders turn forward (`docs/reference/wind-technique.md` 2.1): with square shoulders,
   // the paws of most recast bodies miss the valves. With the head up (no `farMouth`), 11 recast
-  // bodies missed the valves by 9 mm to 229 mm. With the roll of the shoulder, the right paw of
-  // each recast body stood up behind the valves, 53° to 70° from the palm of the monkey. With
-  // `reach` at 34°, the right paw of the dog missed its grip by 1.4 mm. With 45°, the right arm of
-  // the deer folded. With `aimSide` at 0.8, the right paw of the dog missed its grip by 24 mm.
+  // bodies missed the valves. With the roll of the shoulder, the right paw of each recast body
+  // stood up behind the valves, far from the palm of the monkey. With `reach` at 34°, the right
+  // paw of the dog missed its grip. With 45°, the right arm of the deer folded. With `aimSide` at
+  // 0.8, the right paw of the dog missed its grip.
   trumpet: {
     ...WOODWIND,
     reach: 37 * MathUtils.DEG2RAD,
@@ -538,8 +537,8 @@ const FOX_FLUTE = {
 /**
  * The turns of the trombone hold of the panda, in degrees (design 5.3;
  * `docs/reference/wind-technique.md` 1.1). At 40° below the level (`down` 25° past the 15° bind
- * angle), the right arm reaches 0.125 m of the slide travel, against 0.095 m at 35°. With the
- * slide 20° to the right, the bell stood at the right knee.
+ * angle), the right arm reaches more of the slide travel than at 35°. With the slide 20° to the
+ * right, the bell stood at the right knee.
  *
  * A chest that leans forward or turns in the far positions adds no reach: the head and the
  * mouthpiece follow the chest, so the shoulder and the slide move together.
@@ -595,7 +594,7 @@ const PANDA_TROMBONE = {
  * The mouth share that the oboe hold of the mouse fits (`WindHold.farMouth`). The Tripo mouse
  * has a mouth share of 1.32, so the head bows 15° in the play. With the head up, the arms
  * pointed straight forward, and turning the oboe 15° or 27° forward made the right paw miss its
- * grip by 1.0 cm or 3.1 cm.
+ * grip, by more at 27°.
  */
 const MOUSE_OBOE_FIT = 1.067;
 
@@ -644,7 +643,7 @@ const MOUSE_OBOE = {
 const BEAVER_SHOULDER_TURN = {
   /** With 35°, the left paw grasped in no play sample. With 45°, it grasped in no rest sample. */
   left: 40,
-  /** With 40°, the right paw missed the boot joint by 1.2 cm on the bassoon of 0.7. */
+  /** With 40°, the right paw missed the boot joint on the bassoon of 0.7. */
   right: 55,
 } as const;
 
@@ -1240,7 +1239,7 @@ function roundElbows(
 /**
  * Gives the twist around the long axis of the hanging left paw that matches the roll of its play
  * grip, in the axes of the hanging paw ({@link WindHold.restArms}). A paw that keeps the roll of
- * the hanging arm turns up to 220° around its forearm in the lift, and the twist bone flips.
+ * the hanging arm turns more than 180° around its forearm in the lift, and the twist bone flips.
  */
 function freeRoll(rig: Omit<WindRig, 'slideReach'>, hang: HangingArm): Quat {
   const chest = { rotation: new Quaternion(), position: new Vector3(...rig.chestBind) };
@@ -1680,8 +1679,7 @@ function turnedMouth(rig: Omit<WindRig, 'slideReach'>, yaw: number, bow: number)
 /**
  * Maps a share of the full slide travel (0 at the first position, 1 at the seventh) to the
  * reached travel by `x (2 - x)` (design 5.3). With the linear share, the second position of the
- * panda moved the slide only 1.4 cm of 10 cm. The curve doubles the move of the near positions to
- * 2.7 cm.
+ * panda moved the slide only a little. The curve doubles the move of the near positions.
  */
 function reachedShare(share: number): number {
   return share * (2 - share);
