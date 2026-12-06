@@ -3,9 +3,9 @@
 ## 4.1 Look
 
 - Animal bodies from Tripo source meshes, each with a color map, a normal map, and glossy eyes
-  with blink lids (4.4). The fur is matte, with a sheen and fine strands. It shades smooth. Only
-  the polar bear keeps its larger edges (`crease: 55`). The props and the plain parts of
-  the instruments keep flat faces. The glossy parts of the instruments shade soft (4.5,
+  with blink lids (4.4). The fur is matte, with a sheen and fine strands, and it shades smooth.
+  Only the polar bear keeps its larger edges (`crease` of its body). The props and the plain parts
+  of the instruments keep flat faces. The glossy parts of the instruments shade soft (4.5,
   materials).
 - A cinematic stage light. The key light goes from the front of the stage to the back, so the
   shadows fall back. Rim lights behind the stage light the heads. Lamps hidden in the ceiling
@@ -13,34 +13,31 @@
   with dust motes (4.5, light and render).
 - A warm shoebox concert hall: a tall rectangular room with cream and gold walls, the stage at one
   end, and rows of small warm lamps along the walls (4.5, Hall and venues). The low row of wall
-  lamps has a gap behind the stage, so that no lamp floats above the orchestra. The lamps bloom, and
-  in a close shot they become soft discs. Settings also offers a Nordic Christmas town at night and
-  a tropical island on a sunny day, in the same style.
+  lamps has a gap behind the stage, so that no lamp floats above the orchestra. Settings also
+  offers a Nordic Christmas town at night and a tropical island on a sunny day, in the same style.
 - A square stage of glossy walnut planks with cut corners, a raised lip, and no steps, as in
   `orchestra-latest.png`. Yellow chairs and black music stands.
 - Post effects make the image of a film: a bloom, a depth of field that is shallow in the close
   shots and slight in the far views, a thin haze in the hall, a warm color grade, a vignette, and
   a fine grain (4.5, post effects).
-- The bear conductor stands on a podium at the front center. A chamber group of at most 5
-  players has no conductor and no podium (4.2).
+- The bear conductor stands on a podium at the front center. A chamber group has no conductor
+  and no podium (4.2).
 
 These product choices apply to each area:
 
-- **Reference images first.** The reference images win over the values in the code. The
-  values that 4.5 to 4.7 name describe the current models, and they are no targets. Design 1
-  says which image wins where two images differ. A newer product choice wins over an image, and
-  its section names it.
+- **Reference images first.** The reference images win over the values in the code. The values
+  that 4.5 to 4.7 name describe the current models, and they are no targets. Design 1 says which
+  image wins where two images differ. A newer product choice wins over an image, and its section
+  names it.
 - **Happy faces.** Each animal has a happy face. A face rule of the rig removes a sad look, such
-  as raised inner brows or a crease that goes down over the eyes (4.4). The faces have
-  no blush.
+  as raised inner brows or a crease that goes down over the eyes (4.4). The faces have no blush.
 - **Natural balance.** A body that stands, or that plays with no chair, keeps its center of mass
   over the middle of its soles, where a real stance is most stable (4.4, seat).
 - **Fur by shading only.** A body with a color map gets a sheen and strand normals on its fur
-  faces (4.5, materials). The strands of the fur are only in the color map and the normal map
-  (4.5, "Added strands"). The material has no shells, no tufts, no fins, and no hair cards, in
-  each shot and on each tier. Reason: shell fur put dark fuzz on the paws and noise over the
-  face of a close body. Thus the same animal had two looks in the close and the wide shots. The
-  shells also cost about 1.5 ms of GPU time for each close body.
+  faces (4.5, materials). The strands are only in the color map and the normal map (4.5, "Added
+  strands"). The material has no shells, tufts, fins, or hair cards, in each shot and on each
+  tier. Reason: shell fur put dark fuzz on the paws and noise on a close face, so one animal had
+  two looks in the close and the wide shots.
 
 ## 4.2 Layout
 
@@ -69,41 +66,35 @@ in a line at the back, as the Vienna Philharmonic seats them. The diagram shows 
   it, so a large section has more rows. The rows spread to the side edges, as in the reference
   image (4.5, seat geometry).
 - A harpsichord that is not the soloist of 3.8 plays the continuo. It stands on the center line
-  (0°) of the first row behind the strings, with its tip straight toward the audience, so that its
-  player faces the conductor over the case. It keeps 0° also when its row is not balanced, and the
-  fit does not move it along the row (4.5, seat geometry). The contrabasses leave the back row and
-  stand at its two sides: the first half, rounded up, at its left, and the rest at its right. The
-  other groups of the row keep their sides. This is the plan of Quantz for a concert in a hall: the harpsichord stands in the middle with its tip toward
-  the listeners, and the bass instruments stand at the two sides of the keyboard player (*Versuch
-  einer Anweisung die Flöte traversiere zu spielen*, 1752, chapter XVII, section 1, §14). Reason:
-  at the place of the piano soloist, the case and the open lid stood across the front of the
-  stage and hid many string players. With the tip to the front, the audience sees only the narrow
-  end of the case, and no player sits behind it.
+  (0°) of the first row behind the strings, with its tip toward the audience, so that its player
+  faces the conductor over the case. The fit does not move it along the row (4.5, seat
+  geometry). The contrabasses leave the back row and stand at its two sides: the first half,
+  rounded up, at its left, and the rest at its right. This is the plan of Quantz for a concert in
+  a hall (*Versuch einer Anweisung die Flöte traversiere zu spielen*, 1752, chapter XVII,
+  section 1, §14). Reason: with the tip to the front, the audience sees only the narrow end of
+  the case, and the case hides no string player.
 - Another keyboard of the orchestra (a celesta or an organ that is not the soloist of 3.8) sits at
   the place of the piano soloist when the score has no soloist, as the piano of
-  `orchestra-latest.png`. In the first back row, its case and its open lid hid the conductor from
-  the players behind it. With a soloist, it sits at the left of the harp, as the celesta of a
+  `orchestra-latest.png`. In a back row, its case and its open lid hide the conductor from the
+  players behind it. With a soloist, it sits at the left of the harp, as the celesta of a
   professional orchestra. With no harp and no woodwinds, it then sits in the middle behind the
   strings.
 - The instrument rows stand on the stage floor. Only the choir stands on risers. The layout
-  clears the sight lines by the seat places only (4.5, seat geometry). The players look through
-  the gaps of the rows in front. A back desk of the strings looks through the gap between the two
-  players of the desk in front of it, so the desks in front move a little to give each such gap
-  the room of a desk. The winds, the brass, and the percussion look through the gap of the
-  conductor between the second violins and the violas, so the inner first desks move out to make
-  this gap wide. A joint search of all rows then opens lanes for the players behind (4.5, lanes).
-  A few players behind the strings stay blocked.
+  clears the sight lines by the seat places only (4.5, seat geometry, lanes). A back desk of the
+  strings looks through the gap between the two players of the desk in front of it. The winds,
+  the brass, and the percussion look through the gap of the conductor between the second violins
+  and the violas. A few players behind the strings stay blocked.
 - The vocal soloists of 3.8 stand in front of the choir, on the lowest level of the risers,
   because a place beside the conductor covers the first violins or the cellos.
 - The soloist of 3.8 stands or sits at the front left of the conductor, as in a concerto. A
   piano seat is always the soloist (3.8), so the piano stands there. Another soloist leaves its
   section row and stands next to the podium (4.5, seat geometry). It has no music stand, because
   a soloist plays from memory.
-- **Chamber group.** A score with at most 5 players has no conductor and no podium, because a
-  conductor for one pianist looks wrong. The players sit in a small arc at the stage center and
-  face each other a little, as a real chamber group does. A score with no players keeps the
-  conductor, so that the stage is not empty. `seatingFormOf()` of `seating/form.ts` gives one of
-  three forms:
+- **Chamber group.** A score with at most `CHAMBER_PLAYERS` players has no conductor and no
+  podium, because a conductor for one pianist looks wrong. The players sit in a small arc at the
+  stage center and face each other a little, as a real chamber group does. A score with no
+  players keeps the conductor, so that the stage is not empty. `seatingFormOf()` of
+  `seating/form.ts` gives one of three forms:
 
   ```text
      solo              recital                  chamber (a string quartet)
@@ -126,14 +117,9 @@ in a line at the back, as the Vienna Philharmonic seats them. The diagram shows 
 - Larger species sit farther back, so that a big animal hides no smaller animal. In the default
   view, a large species hides less than 10% of the head of each smaller animal.
 - The joint search of the seats reads the footprint, the eye height, and the mesh of each body
-  (4.5, lanes). A new body with the same footprint can thus move the seats of other rows, because
-  its eyes see other lanes and its head hides other sight lines. A body that replaces the body of
-  a species thus keeps the eye height of the old body, as the Tripo mouse, the Tripo fox, and the
-  Tripo bear do (4.4, hand rig). The form of its footprint and its mesh can still move seats. For
-  example, the tail of the Tripo mouse lies straight back, and the tail of the old mouse curled to
-  the side. The whiskers of the Tripo rabbit make its head box wider, and its ears hide other
-  sight lines. The trunk of the Tripo fox is deeper than that of the older fox, so its chair is
-  deeper, and its head and trunk hide other sight lines.
+  (4.5, lanes). A body that replaces the body of a species thus keeps the eye height of the old
+  body (4.4, hand rig). The form of its footprint and of its mesh can still move the seats of
+  other rows.
 
 ### Seating plan
 
@@ -162,19 +148,18 @@ animals into its rows (4.5, seat geometry).
   wedges.
 - **Desk rows.** `deskRowsOfSide()` gives the desk rows of each side: the violins on the left, and
   the violas and the cellos on the right. The first desk of each section sits in desk row 0. The
-  other desks use the fewest rows whose arcs hold them (`desksInRow()`), and each row takes a
-  share in proportion to its arc. In each row, each section with desks left gets one desk, and the
-  rest of the row goes to the sections in proportion to their desks left. Thus the first part of a
-  section sits in front of its later parts.
+  other desks use the fewest rows whose arcs hold them (`desksInRow()`). In each row, each section
+  with desks left gets one desk, and the rest of the row goes to the sections in proportion to
+  their desks left. Thus the first part of a section sits in front of its later parts.
 - **Back rows.** `BACK_ROWS` gives the rows behind the strings. With a harpsichord of the
   continuo, the double basses stand at its two sides (`backRowsOf()`). A group that a row lists
   twice splits its players: the first half, rounded up, at its first place (`playersOfRow()`).
-  The harpsichord is the center seat of its row (`SeatingRow.centerSeat`): it sits at 0°, and the
-  players at its sides pack outward from it. Another back row is centered as a group.
+  The harpsichord is the center seat of its row (`SeatingRow.centerSeat`), and the players at its
+  sides pack outward from it. Another back row is centered as a group.
 - **Positions.** Each row stands at least `ROW_GEOMETRY.rowStep` behind the row in front, on an
   arc around the podium center. It moves back until its players fit with the standard room of
-  their instruments (`SEAT_ROOM`). These positions serve each user of the module. The scene keeps
-  the rows and their order, and calculates its own positions from the meshes.
+  their instruments (`SEAT_ROOM`). The scene keeps the rows and their order, and calculates its
+  own positions from the meshes.
 
 The terms of the module:
 
@@ -212,8 +197,8 @@ body of its own (4.4). The table gives the species of each section.
 | Conductor           | bear (reference)                              |          |                            |
 
 - The fox plays in two sections, in the two colors of the reference image (`fox-red` and
-  `fox-tan`). The two foxes share one mesh and one rig, and the tan fox takes another palette of
-  the same faces (`palette`) and, on a body with a color map, the color map of that palette.
+  `fox-tan`). The two foxes share one mesh and one rig. The tan fox takes another palette of the
+  same faces (`palette`) and, on a body with a color map, the color map of that palette.
 - The polar bear plays the piano and each keyboard seat of 3.8. The penguins look like a choir in
   robes.
 - The mouse, the beaver, and the monkey play with no chair (`noChair`), as a real mouse, beaver,
@@ -257,8 +242,8 @@ interface SpeciesParams {
 ```
 
 The head height `H` is the unit of the body. The head height and the seat height of a species
-come from its body (`Body.headHeight`, `Body.seatHeight`). The bear has no
-body seat, so it uses a seat of 0.75 H. The holds of 4.6 and the pose holds of 5.3 give each
+come from its body (`Body.headHeight`, `Body.seatHeight`). The bear has no body seat, so it uses
+the fixed `seatHeight` of its species entry. The holds of 4.6 and the pose holds of 5.3 give each
 value that follows the body in `H`, so one hold serves the species of different sizes, and a body
 size change needs no hold edit (5.3, "Units").
 
