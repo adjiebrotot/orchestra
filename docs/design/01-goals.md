@@ -59,20 +59,18 @@ keeps its own anatomy, with short animal legs, small paws, and a tail that shows
 choices win over the images:
 
 - **Seat.** The feet of a seated player rest on the floor, also where a sheet shows them above it.
-
 - **Conductor.** The bear holds one baton, in the right paw. Its sheet shows a baton in each paw.
 - **Species with no reference image.** The mouse, the beaver, the pig, the rhino, the badger,
-  the monkey, and the deer have no image. The source mesh sets the form. The head top keeps the
-  height of the earlier body of the species (`height` of `ANIMALS` in `tools/rig/src/body-module.ts`),
-  and the monkey and the deer are a little larger.
-- **Penguin.** The Tripo FBX sets the form and the colors, and the head height H keeps the H of
-  the earlier penguin. The orchestra images set the folder.
+  the monkey, and the deer have no image. The source mesh sets the form, and `height` of `ANIMALS`
+  in `tools/rig/src/body-module.ts` sets the size.
+- **Penguin.** The Tripo FBX sets the form and the colors, and `height` of `ANIMALS` sets the
+  size. The orchestra images set the folder.
 - **Wolf.** The body is lower and wider than the orchestra images give, with a head of the size
   of the red fox. Thus the seated wolf is about as high as the dog cellists.
 - **Badger.** The bass drum stands in front of the badger, as for a real player. Thus from the
   front, the drum hides the right arm and the beater.
 - **Polar bear.** The size comes from the keys of the piano. The body keeps the part ratios and
-  the legs of its mesh, because longer legs made the bear look human. Thus the bear sits on a low
+  the legs of its mesh, because longer legs make the bear look human. Thus the bear sits on a low
   bench, with the feet flat. The piano is larger than a real piano (`PIANO_SCALE`), so that the
   elbows stand a little above the keys.
 - **Cat.** A seated cat curls its tail on the seat.
