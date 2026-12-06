@@ -24,7 +24,7 @@ function loadSource(): Promise<BasicSoundBank> {
 
 /**
  * Makes the entries of `sf/index.json` from the source SoundFont, as the build split does. Only
- * tests and `tools/measure-targets.ts` use this function.
+ * tests and `tools/measure/src/measure-targets.ts` use this function.
  *
  * @returns The entries, with the size 0, because the split does not run.
  */
@@ -40,7 +40,7 @@ export async function testIndex(): Promise<PresetFileEntry[]> {
  * Makes PCM SF2 banks from the presets of the source SoundFont, in the same way as the build split
  * and the decode Worker. The presets go through `resolvePresetFiles()`, as in the app, so a
  * preset with no file falls back, and presets that share a file give one bank. Only tests and
- * `tools/measure-targets.ts` use this function.
+ * `tools/measure/src/measure-targets.ts` use this function.
  *
  * @param presets The presets. Drum kits use bank 128.
  * @returns One bank for each file, in the order of `resolvePresetFiles()`. The id of a bank is
@@ -77,7 +77,7 @@ export function copyBanks(banks: readonly EngineBank[]): EngineBank[] {
 
 /**
  * A synth engine that renders offline at {@link TEST_SAMPLE_RATE}, for the Node tests and
- * `tools/measure-targets.ts`. It clears the output buffers for each block, as a worklet gets
+ * `tools/measure/src/measure-targets.ts`. It clears the output buffers for each block, as a worklet gets
  * clear buffers, because spessasynth_core adds into them.
  */
 export class OfflineHarness {

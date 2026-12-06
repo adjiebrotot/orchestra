@@ -4,14 +4,6 @@
     "lib": ["ES2023", "DOM", "DOM.Iterable"],
     "types": ["node", "vite/client"]
   },
-  "include": [
-    "tools",
-    "e2e",
-    "*.ts",
-    "packages/*/src",
-    "packages/*/*.ts",
-    "apps/*/src",
-    "apps/*/*.ts"
-  ],
-  "exclude": ["tools/oxlint-plugin", "tools/site"]
+  "include": ["tools", "*.ts", "packages/*/src", "packages/*/*.ts", "apps/*/src", "apps/*/*.ts"],
+  "exclude": ["tools/oxlint-plugin", "tools/site", "tools/measure"]
 }

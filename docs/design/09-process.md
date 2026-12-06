@@ -30,7 +30,7 @@ GitHub Actions runs these checks:
   Mac, so both checks stay local.
 - While all tests are paused (9.3), the step `pnpm test:perf` and the job `playwright` have
   `if: false`. To end the pause, set `ALL_TESTS_PAUSED` of `vitest.config.ts` to false, add
-  `pnpm test` and `pnpm test:e2e` to `tools/round-checks.sh`, and remove each `if: false`. Then run
+  `pnpm test` and `pnpm test:e2e` to `tools/measure/round-checks.sh`, and remove each `if: false`. Then run
   `pnpm test`, `pnpm test:perf`, and `pnpm test:e2e` before the next merge.
 
 `pnpm deploy:vercel` builds the site at the base path `/` with Vercel Web Analytics (2.7), and
@@ -71,7 +71,7 @@ check runs goes out of date. A change that needs a check runs one file with
   The work loop of a round sweeps one demo with `--every 4`, which keeps each fourth play sample.
   One full sweep runs at the end of the round, because a full sweep of all demos takes minutes.
   The row `tree` of its tables is the working tree, and the commit of `--base` has its own row.
-- The Playwright smoke test (`e2e/smoke.e2e.ts`) plays the default demo on the built site, so that
+- The Playwright smoke test (`tools/measure/e2e/smoke.e2e.ts`) plays the default demo on the built site, so that
   it tests the files that deploy. The built site has no dev hook, so `App` writes the song time
   into the attribute `data-song-time` of the stage canvas.
 
@@ -123,16 +123,16 @@ The development Mac is an Apple M1 Max with Chrome.
 | Clock | `Player.now()` within 20 ms of the audible time | an offline render, and the two clock methods of 6.7 in each browser | 1, 3 |
 | Pose timing | each note event of `poseAt()` within 5 ms of its note, before the seeded offset | `pose/pose-timing.test.ts` | 5 |
 | Seeded offset | at most ±20 ms for each player | Vitest | 5 |
-| Audio render | at most 1.3 ms for each 128-frame block (half of the budget) | `node tools/measure-targets.ts`, also for a seek and a solo | 2 |
-| Frame time | 120 fps on the high tier, `perf-60.mid`, 1440 × 900 and 1728 × 1117 at the device scale 2, in each venue, in Free mode at the default view and in Cinematic mode: GPU time and main-thread time each at most 6 ms for 99% of the frames (`FRAME_LIMIT_MS`, `FRAME_SHARE`), and no frame above 8.3 ms (`FRAME_MAX_MS`) | `pnpm frame --scene=<id> [--free]` (`tools/measure-frame.ts`) | 5 |
+| Audio render | at most 1.3 ms for each 128-frame block (half of the budget) | `node tools/measure/src/measure-targets.ts`, also for a seek and a solo | 2 |
+| Frame time | 120 fps on the high tier, `perf-60.mid`, 1440 × 900 and 1728 × 1117 at the device scale 2, in each venue, in Free mode at the default view and in Cinematic mode: GPU time and main-thread time each at most 6 ms for 99% of the frames (`FRAME_LIMIT_MS`, `FRAME_SHARE`), and no frame above 8.3 ms (`FRAME_MAX_MS`) | `pnpm frame --scene=<id> [--free]` (`tools/measure/src/measure-frame.ts`) | 5 |
 | Load | the presets of the default demo load and decode in at most 2 s at 50 Mbit/s | `pnpm load-probe` | 1 |
 | First sound | the first note sounds at its song time after the downbeat, never late. The count-in starts at most 300 ms after the click | `audio/clock-render.test.ts`, and the first anchor against the click in the browser | 1 |
-| Memory | at most 100 MB of decoded samples for each demo | `tools/pcm-memory.test.ts` | 2 |
+| Memory | at most 100 MB of decoded samples for each demo | `tools/measure/src/pcm-memory.test.ts` | 2 |
 | Shot plan | `prepareShots()` at most 20 ms for the largest demo | `shots/shots-speed.test.ts` | 6b |
 | Camera | `cameraAt()` at most 0.01 ms for each call | the same test | 6b |
 | Model shading | `shadeMesh()` of the models of `perf-60.mid` at most 90 ms | `models/shading-speed.test.ts` | 8 |
 
-- Each timed measure runs through the fair lock `tools/measure-lock.sh`, so that two agents on one
+- Each timed measure runs through the fair lock `tools/measure/measure-lock.sh`, so that two agents on one
   machine do not measure at the same time.
 - A timed test fails when the ratio of its work to the reference work is more than 2 times its
   ratio on the development Mac. Thus a loaded machine passes, and a work 3 times slower fails.
@@ -211,7 +211,7 @@ The development Mac is an Apple M1 Max with Chrome.
 No round gets a review agent. The manager reviews each round from the report and the images, and
 the project owner judges the look from the images. The implementation agent or a fix agent makes
 each requested change as a commit in the same worktree. `tools/merge-worktree.sh` merges the
-round and runs the end checks of `tools/round-checks.sh`. `AGENTS.md` ("Checks") lists the gates
+round and runs the end checks of `tools/measure/round-checks.sh`. `AGENTS.md` ("Checks") lists the gates
 that stay on. Each other gate, such as the arm gate (`pnpm arm-check`, 4.4), runs on request.
 
 When the manager asks at the end of a step or a round of the look, take the images at 1440 × 900

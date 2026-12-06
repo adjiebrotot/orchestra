@@ -1289,7 +1289,7 @@ export class App {
     // The button "Auto" of the section size names the size of the new piece (design 2.8).
     this.#applySettings();
     this.#playback.load(piece);
-    // The screenshot script (tools/screenshots.ts) waits for this attribute. A file of the user
+    // The screenshot script (tools/measure/src/screenshots.ts) waits for this attribute. A file of the user
     // has the value `file`.
     this.#canvas.dataset['demo'] = piece.file ?? 'file';
     this.#canvas.dataset['scene'] = venue;

@@ -18,11 +18,11 @@ import { mkdir } from 'node:fs/promises';
 import { chromium } from '@playwright/test';
 
 import { GALLERY_PROBES } from '@pawchestra/web/gallery/items.ts';
-import { chromiumArgs } from './chromium-args.ts';
+import { chromiumArgs } from '@pawchestra/measure/chromium-args.ts';
 import { setHolds } from './hold-sets.ts';
 import { ROOT, shortHash } from '@pawchestra/site/ref-tree.ts';
-import { startSite } from './screenshots.ts';
-import type { Site } from './screenshots.ts';
+import { startSite } from '@pawchestra/measure/screenshots.ts';
+import type { Site } from '@pawchestra/measure/screenshots.ts';
 import { CLOSE_ROLES, NO_FILL_FLAG, setFillLux } from './close-views/roles.ts';
 import {
   APP_ENTRY,

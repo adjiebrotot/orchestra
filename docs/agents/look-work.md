@@ -27,7 +27,7 @@ their traps. The head comment of each tool file gives its options.
 - The query `solo` takes seats or species, such as `panda` or `13,14`. It clicks the solo buttons
   after the load, so the light, the sound, and the poses follow the solo.
 - The regions of the camera `default` of `pnpm look-lab` come from the layout of the default demo
-  (`tools/look-regions.ts`). Check `regions-default.png` after a change of the layout or the camera.
+  (`tools/measure/src/look-regions.ts`). Check `regions-default.png` after a change of the layout or the camera.
 
 ## Traps
 

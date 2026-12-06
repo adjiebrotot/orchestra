@@ -13,9 +13,9 @@
 # tool stays in it. It has no index, so run a tool with a cache by tree with PROBE_NO_CACHE=1.
 #
 # The file .main-checkout of the folder holds the path of the main checkout of the caller, and
-# tools/measure-lock.sh reads it. Thus a timed run from the folder waits for the shared lock of
+# tools/measure/measure-lock.sh reads it. Thus a timed run from the folder waits for the shared lock of
 # scratch/measure.lock/ in the main checkout. When the folder has tools/, the script also copies
-# the tools/measure-lock.sh of the caller into it, because the script of an old commit does not read
+# the tools/measure/measure-lock.sh of the caller into it, because the script of an old commit does not read
 # the file.
 #
 # Remove the folder at the end with --remove. It removes only a folder base-tree-* of the
@@ -99,7 +99,7 @@ if ! git rev-parse --verify --quiet "$ref^{commit}" >/dev/null; then
   echo "base-tree: git does not know the commit $ref." >&2
   exit 2
 fi
-# The main checkout of the caller, by the rule of tools/measure-lock.sh.
+# The main checkout of the caller, by the rule of tools/measure/measure-lock.sh.
 if [ -f "$top/.main-checkout" ]; then
   main=$(cat "$top/.main-checkout")
 else
@@ -126,7 +126,10 @@ fi
 "$top/tools/site/link-modules.sh" "$top" "$dir"
 git -C "$dir" init --quiet
 echo "$main" >"$dir/.main-checkout"
-if [ -d "$dir/tools" ]; then
-  cp "$top/tools/measure-lock.sh" "$dir/tools/measure-lock.sh"
+if [ -d "$dir/tools/measure" ]; then
+  cp "$top/tools/measure/measure-lock.sh" "$dir/tools/measure/measure-lock.sh"
+elif [ -d "$dir/tools" ]; then
+  # A tree of a commit before the packages of tools/ has the lock script in tools/ itself.
+  cp "$top/tools/measure/measure-lock.sh" "$dir/tools/measure-lock.sh"
 fi
 echo "$dir"

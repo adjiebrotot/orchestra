@@ -438,7 +438,7 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   one shade. A shade that started below the nav showed a straight edge there. In Cinematic mode it
   covers only the logo line. A shade for each line, with a
   level from a read of the frame behind it, showed as a dark smudge on the light beam, and the
-  read raised the p95 of the main thread by about 1 ms. `e2e/title-shade.e2e.ts` checks the
+  read raised the p95 of the main thread by about 1 ms. `tools/measure/e2e/title-shade.e2e.ts` checks the
   contrast and the edges.
 - **Title card**: in Cinematic mode, the song start shows the composer in spaced gold capitals, a
   short gold rule, and the piece title in the serif, centered in the lower part of the frame, as

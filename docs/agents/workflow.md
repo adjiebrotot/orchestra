@@ -48,7 +48,7 @@ that stay on. Each other check of this module runs on request.
 
 ### The check script
 
-- The script runs on request. Then, before your report, run `tools/check-commits.sh --tip <base>`
+- The script runs on request. Then, before your report, run `tools/measure/check-commits.sh --tip <base>`
   one time, with a clean tree. `<base>` is `main` on a branch. On `main`, `<base>` is the parent
   of your first commit.
 - The script checks each commit in a temporary worktree, and caches each passed result by tree, so
@@ -56,7 +56,7 @@ that stay on. Each other check of this module runs on request.
 - Run it in the background, because a run with no cache can take more than 10 minutes. A new commit
   during the run gives the exit code 4: run it again.
 - Wait for the exit notice of the background run ("Probes and the shell").
-- When the script runs on request, also run `tools/check-commits.sh HEAD~1` after each commit
+- When the script runs on request, also run `tools/measure/check-commits.sh HEAD~1` after each commit
   that moves code between files, before the next commit.
 
 ## Where to work
@@ -83,7 +83,7 @@ when another agent works on the repository at the same time. Then these rules ho
 
 In both cases:
 
-- At the end of a round, run `tools/round-checks.sh`, with `--fast` when the app and the UI do not
+- At the end of a round, run `tools/measure/round-checks.sh`, with `--fast` when the app and the UI do not
   change, and read the exit code of each line. On request, a change of `apps/web/src/ui/` runs
   `pnpm e2e-base <base>`: the Chromium tests on the tree and on the base, with the failures of the
   tree that pass on the base. Run Firefox and WebKit too only for code that one browser alone
@@ -143,13 +143,13 @@ These rules hold for each test:
 
 ## Performance rounds
 
-- Run each timed measure through `tools/measure-lock.sh run --owner <name> -- <cmd>`: a trace,
+- Run each timed measure through `tools/measure/measure-lock.sh run --owner <name> -- <cmd>`: a trace,
   `pnpm frame`, and each timed probe. The lock serves the tickets in order, so two agents do not
   measure at the same time. `--gate <load>` also waits for a quiet CPU.
-- Run `pnpm load-probe`, `pnpm lighthouse`, `pnpm frame-compare`, and `tools/plan-time.ts`
+- Run `pnpm load-probe`, `pnpm lighthouse`, `pnpm frame-compare`, and `tools/measure/src/plan-time.ts`
   directly. They take the lock themselves, and the lock is not reentrant, so a second lock around
   them waits forever.
-- Run a long `pnpm loudness` fit through `tools/measure-lock.sh run --owner <name> -- <cmd>` when
+- Run a long `pnpm loudness` fit through `tools/measure/measure-lock.sh run --owner <name> -- <cmd>` when
   another agent measures. Two runs at the same time make each run about 3 times slower.
 - Run a headless Blender build or render through the same lock when another agent measures. A
   Blender job takes about 5 CPU cores, so the gates of `pnpm frame` refuse runs, and a shot of
@@ -178,7 +178,7 @@ These traps make a load measure wrong:
   request handler stops all other answers, so the first preset of a run gets wrong times.
 - To see the static HTML in a Playwright probe, hold `**/*.js` and wait for `commit`. A module
   script runs before `DOMContentLoaded`, so a probe at that event sees the page after the script.
-- Skip each CSS file of the Vite manifest that the page does not link, as `tools/size.ts` does.
+- Skip each CSS file of the Vite manifest that the page does not link, as `tools/measure/src/size.ts` does.
   The build puts the CSS inline, and the manifest still names the removed file.
 - Commit or set aside each later edit before a build for a measure. The build reads the working
   tree, so the edit goes into the measure.

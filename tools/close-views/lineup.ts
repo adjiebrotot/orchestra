@@ -10,7 +10,7 @@ import { GALLERY_FOV_DEG } from '@pawchestra/web/gallery/items.ts';
 import { SPECIES } from '@pawchestra/core/models/species.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import { optionValue } from '@pawchestra/site/ref-tree.ts';
-import { openShot } from '../screenshots.ts';
+import { openShot } from '@pawchestra/measure/screenshots.ts';
 import { baseGridLabels, grid, writeImage } from './images.ts';
 import type { CommitRender, TreeSite } from './site.ts';
 

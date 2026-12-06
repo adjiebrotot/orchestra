@@ -441,7 +441,7 @@ export default defineConfig({
     // deploy, and `pnpm vercel-output` read.
     outDir: resolve(REPO, 'dist'),
     emptyOutDir: true,
-    // tools/size.ts reads the manifest to find the static imports of the entry chunk.
+    // tools/measure/src/size.ts reads the manifest to find the static imports of the entry chunk.
     manifest: true,
     // The largest chunk, `renderer`, holds three.js and the scene code: about 941 kB, or 275 kB
     // after gzip. Each body is a chunk of its own (`BROWSER_BODIES`). The limit of

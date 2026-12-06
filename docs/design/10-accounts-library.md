@@ -875,7 +875,7 @@ The server is one Hono app (`createApp()` of `apps/server/src/app.ts`) with two 
 - The server reads the template of 10.4 from `<BETTER_AUTH_URL>/index.html`, which the dev server
   answers (`devTemplate()`). The function gives `createApp()` the `fileTemplate()` of the built
   `index.html`.
-- `pnpm dev:static` starts only Vite, as before. `tools/smoke.ts` and `tools/round-checks.sh`
+- `pnpm dev:static` starts only Vite, as before. `tools/measure/src/smoke.ts` and `tools/measure/round-checks.sh`
   start no server, so they check the player with no accounts.
 
 | Variable | Read by | Meaning | With no value |
@@ -970,7 +970,7 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 | `@pawchestra/audio` | `packages/audio/` | The audio of 7.1 (`audio/`): the `Player`, the decode Worker, the worklet processor, and the output chain (6.8). |
 | `@pawchestra/server` | `apps/server/` | The server: Hono, better-auth, Drizzle, the AI SDK, and the routes. |
 
-- **A thin root.** The root holds `tools/`, `e2e/`, `demos/`, `assets/`, `docs/`, and the
+- **A thin root.** The root holds `tools/`, `tools/measure/e2e/`, `demos/`, `assets/`, `docs/`, and the
   configs of the workspace. Each root script keeps its name: `pnpm build` and `pnpm dev:static`
   forward to `@pawchestra/web`, and `pnpm dev` starts the server and the Vite dev server of the
   app (`tools/site/src/dev.ts`). The Vite config sets the root of the app to `apps/web/` and reads
@@ -980,7 +980,7 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   the app at its root, still works. A path of the app in the design, such as `index.html` or
   `vite.config.ts`, starts at `apps/web/`.
 - **One set of checks.** `tsconfig.json` includes `packages/` and `apps/`, and the lint and
-  the format scripts read them too. Thus `tools/round-checks.sh` checks the workspace with no change
+  the format scripts read them too. Thus `tools/measure/round-checks.sh` checks the workspace with no change
   of its steps. `tsconfig.base.json` holds the shared compiler options, and each `tsconfig.json`
   extends it. `pnpm typecheck` also runs `packages/core/tsconfig.json`, which has no DOM lib and
   no Node types, so the compiler refuses a DOM call or a Node global in the pure core (7.1). It
@@ -1049,7 +1049,7 @@ its rules in `assets/google-g/README.md`.
 ## 10.13 Rounds
 
 Rounds 1 to 6 build sections 10 and 11, and round 8 adds "Discover" and the screens as they are
-now. Round 7 builds the agent tools (12.9). Each round ends with `tools/round-checks.sh` and its
+now. Round 7 builds the agent tools (12.9). Each round ends with `tools/measure/round-checks.sh` and its
 design text. A "done" check needs only `pnpm dev` and a browser, with no secret.
 
 ```text
@@ -1075,7 +1075,7 @@ which the web round does not change.
 - **Done when.** `pnpm dev` runs with no `.env` file. `http://localhost:5173/api/config` shows
   `devSignIn: true`. In the console of the page, `POST /api/dev/sign-in` with the user `fox` and
   then `GET /api/me` give "Dev Fox". The default demo plays as before, and
-  `tools/round-checks.sh` passes.
+  `tools/measure/round-checks.sh` passes.
 
 **Round 2: score core and sheet.** After round 1, beside round 3.
 
@@ -1109,7 +1109,7 @@ which the web round does not change.
 - **Owns.** `apps/web/src/library/` (with no `editor/`), `apps/web/src/app/piece-link.ts`, the
   changes of `apps/web/src/app/app.ts`, `apps/web/src/main.ts`, `apps/web/src/ui/drawer.ts`,
   `apps/web/src/ui/demo-list.ts`, and `apps/web/src/ui/ui.ts`, `tools/site/src/site-pages.ts`, and
-  `tools/size.ts` when the size report needs the new chunks. It edits the design files 02, 07, and
+  `tools/measure/src/size.ts` when the size report needs the new chunks. It edits the design files 02, 07, and
   10.
 - **Done when.** In the browser: "Library", "Sign in", and "Dev sign-in: Fox" show the library. An
   uploaded file plays and has a row. "Share" makes it public, and the copied link plays the

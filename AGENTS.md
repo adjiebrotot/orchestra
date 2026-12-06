@@ -63,7 +63,7 @@ This file holds the rules of each round. The modules in `docs/agents/` hold the 
 - **Commits.** Make very fine-grained commits: one logical change in each, with a Conventional
   Commit subject. Stage each path by its name, never with `git add -A` or `git add .`.
 - **Checks.** The user verifies each result by hand in the app. Gates that stay on:
-  - At the end of a round: `tools/round-checks.sh`, with `--fast` when the app and the UI do not
+  - At the end of a round: `tools/measure/round-checks.sh`, with `--fast` when the app and the UI do not
     change.
   - The pre-commit hook.
   - The fast loop (`loop`) of the skill `pawchestra-body`, in a body round.

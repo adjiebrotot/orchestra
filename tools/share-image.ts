@@ -30,8 +30,8 @@ import type { CameraPose } from '@pawchestra/core/shots/types.ts';
 import { aimPlugin, startVariantSite } from './close-views/site.ts';
 import { webRoot } from '@pawchestra/site/dev-server.ts';
 import { ROOT, optionValue } from '@pawchestra/site/ref-tree.ts';
-import { openShot } from './screenshots.ts';
-import type { Site } from './screenshots.ts';
+import { openShot } from '@pawchestra/measure/screenshots.ts';
+import type { Site } from '@pawchestra/measure/screenshots.ts';
 import { composeCard } from './share-card.ts';
 import type { CardSize } from './share-card.ts';
 

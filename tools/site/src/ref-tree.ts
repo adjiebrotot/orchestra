@@ -889,7 +889,7 @@ export function probeCacheDir(): string {
 
 /**
  * Gives the file of the cache of the probe of a commit: `probe-cache/<key>.json` in the common
- * folder of git, which each worktree shares, as the cache of `tools/check-commits.sh` does. The
+ * folder of git, which each worktree shares, as the cache of `tools/measure/check-commits.sh` does. The
  * key ({@link baseCacheKey}) holds the trees of {@link PROBE_PATHS} of the commit, the scripts of
  * the working tree that the probe copies, the arguments of the probe with the hash of each MIDI file
  * ({@link keyArgs}), Node, and the lockfile of `node_modules`. A branch that moves to a new commit with new code thus gets a new key, and a

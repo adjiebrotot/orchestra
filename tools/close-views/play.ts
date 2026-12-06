@@ -12,7 +12,7 @@ import type { Browser, Page } from '@playwright/test';
 
 import { FIRST_PLAY, SAMPLES_READY } from '@pawchestra/web/app/dev-hook.ts';
 import { LOWER_MAX_SEC, REST_TIMES } from '@pawchestra/core/pose/rest.ts';
-import { startCinematic } from '../cinematic-mode.ts';
+import { startCinematic } from '@pawchestra/measure/cinematic-mode.ts';
 import { setHolds } from '../hold-sets.ts';
 import {
   PROBE_NO_CACHE,
@@ -21,7 +21,7 @@ import {
   sha256,
   shortHash,
 } from '@pawchestra/site/ref-tree.ts';
-import { openShot } from '../screenshots.ts';
+import { openShot } from '@pawchestra/measure/screenshots.ts';
 import { baseGridLabels, grid, writeImage } from './images.ts';
 import type { CellSize, RenderedViews } from './images.ts';
 import { FREEZE_KEY, FREEZE_WALL, HOLDS_QUERY, RECAST_QUERY } from './site.ts';
@@ -543,7 +543,7 @@ async function writeStrip(
 /**
  * Gives the folder of the cache of the frames of a strip of one camera on a commit:
  * `probe-cache/strip-<key>/` in the common folder of git. The key holds the tree of the commit,
- * the entry and each module of this tool, `tools/screenshots.ts`, the lockfile of `node_modules`,
+ * the entry and each module of this tool, `tools/measure/src/screenshots.ts`, the lockfile of `node_modules`,
  * the piece (the bytes of the file of `--midi`, or the demo), the camera with the camera of `--at`,
  * the size of the frames, Cinematic mode, and the times of the strip. A frozen song time makes the
  * frames of one key the same, so a second run reads them.

@@ -50,7 +50,7 @@ import { findRole, roleBodies, roleScene, roleSpecies } from './fold-probe.ts';
 import type { RoleSource } from './fold-probe.ts';
 import { patchedDemo } from '@pawchestra/core/test-demos.ts';
 import { ROOT, runChild } from '@pawchestra/site/ref-tree.ts';
-import { toWebp } from './screenshots.ts';
+import { toWebp } from '@pawchestra/measure/screenshots.ts';
 import { DEMOS, DEMO_IDS } from '@pawchestra/core/contract/demos.ts';
 import type { DemoId } from '@pawchestra/core/contract/demos.ts';
 import { bodyBoundsOf, speciesItems } from '@pawchestra/web/gallery/items.ts';

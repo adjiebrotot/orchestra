@@ -37,8 +37,8 @@ import { NOT_STARTED, PLAYING, allAudible, sceneOf } from '@pawchestra/core/pose
 import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
 import type { AnimalPose, Transport } from '@pawchestra/core/pose/types.ts';
 import { patchedDemos } from '@pawchestra/core/test-demos.ts';
-import { probeCommit, probeJson, runCompareModes } from './probe-compare.ts';
-import type { ProbeComparison } from './probe-compare.ts';
+import { probeCommit, probeJson, runCompareModes } from '@pawchestra/measure/probe-compare.ts';
+import type { ProbeComparison } from '@pawchestra/measure/probe-compare.ts';
 
 /** The supports of each species in the probe: each seat, and standing. */
 const PROBE_SUPPORTS = ['chair', 'stool', 'bench', 'stand'] as const satisfies readonly Support[];

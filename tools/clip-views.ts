@@ -45,7 +45,7 @@ import { posedCorner } from '@pawchestra/core/pose/test-skin.ts';
 import { SWEEP_ROLES } from '@pawchestra/core/pose/test-sweep-roles.ts';
 import { BODY_OBSTACLE } from '@pawchestra/core/pose/test-sweep.ts';
 import type { SweepObstacle } from '@pawchestra/core/pose/test-sweep.ts';
-import { chromiumArgs } from './chromium-args.ts';
+import { chromiumArgs } from '@pawchestra/measure/chromium-args.ts';
 import { grid } from './close-views/images.ts';
 import { devServerConfig } from '@pawchestra/site/dev-server.ts';
 import { ROOT, optionValue } from '@pawchestra/site/ref-tree.ts';

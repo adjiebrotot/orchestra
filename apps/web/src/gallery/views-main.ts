@@ -259,7 +259,7 @@ camera.lookAt(halfWidth, -halfHeight, 0);
 
 function frame(): void {
   renderer.render(scene, camera);
-  // The screenshot script (tools/screenshots.ts) waits for this attribute, and thus for the
+  // The screenshot script (tools/measure/src/screenshots.ts) waits for this attribute, and thus for the
   // color map of each body whose load the render started (design 4.5).
   if (bodyMapsSettled()) {
     canvas.dataset['ready'] = 'views';

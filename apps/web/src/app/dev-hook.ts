@@ -3,7 +3,7 @@ import type { CameraMode } from './camera-mode.ts';
 import type { InstrumentId } from '@pawchestra/core/models/instruments/types.ts';
 
 /**
- * The values of the page that the smoke test reads (`tools/smoke.ts`, design 9.3). Only the dev
+ * The values of the page that the smoke test reads (`tools/measure/src/smoke.ts`, design 9.3). Only the dev
  * server gives `window.pawchestra`, so the build does not hold it.
  */
 export interface DevHook {

@@ -150,20 +150,20 @@ All tests are paused ([`workflow.md`](workflow.md), "Tests").
 | `pnpm test` | Runs the Vitest project `unit` (design 9.3). During the pause, it runs no test. |
 | `pnpm test:paused [--base <ref>] [<path>]...` | Runs the paused tests, or only the file of each path. `--base` prints only the failures of the working tree. |
 | `pnpm test:perf` | Runs the speed tests (`*-speed.test.ts`) one file at a time. |
-| `pnpm test:e2e` | Runs the Playwright tests of `e2e/*.e2e.ts` on the built site, on the port `PAWCHESTRA_E2E_PORT` (4182 by default). |
+| `pnpm test:e2e` | Runs the Playwright tests of `tools/measure/e2e/*.e2e.ts` on the built site, on the port `PAWCHESTRA_E2E_PORT` (4182 by default). |
 | `pnpm e2e-base <ref>` | Runs the Chromium e2e tests on the working tree and on `<ref>`, and prints the failures of the tree that pass on the base. |
 | `pnpm smoke [--port <p>]` | Runs the smoke test on the Vite dev server: the bow arm of a violin and the camera modes. `--port` sets the port of the server (default 4180). |
 | `pnpm agent-check [--url <page>] [--out <dir>] [--size-base <ref>]` | Runs the done steps of the agent tools (design 12.9) against `pnpm dev` with the dev sign-in and the variables of the head comment. `--size-base` also builds both trees for the size step. |
-| `pnpm round-checks [--fast] [<log dir>]` | Runs the end checks of a round (`AGENTS.md`, "Checks") one at a time. `--fast` skips the smoke test. Code: `tools/round-checks.sh`. |
-| `pnpm frame [--demo=<id>] [--scene=<id>] [--free] [--size=<w>x<h>] [--keep=<dir>] [--port=<p>]` | Measures the frame target of design 9.7 in Google Chrome with a Metal System Trace (`tools/measure-frame.ts`). `--scene` opens a venue, such as `sunny-island`. `--free` measures Free mode, and the default is Cinematic mode. `--size` sets the page size in CSS pixels. `--keep` saves the raw traces. `--port` sets the port of the dev server (default 4191). The tool pins "Quality" at "High". About 7 minutes. |
+| `pnpm round-checks [--fast] [<log dir>]` | Runs the end checks of a round (`AGENTS.md`, "Checks") one at a time. `--fast` skips the smoke test. Code: `tools/measure/round-checks.sh`. |
+| `pnpm frame [--demo=<id>] [--scene=<id>] [--free] [--size=<w>x<h>] [--keep=<dir>] [--port=<p>]` | Measures the frame target of design 9.7 in Google Chrome with a Metal System Trace (`tools/measure/src/measure-frame.ts`). `--scene` opens a venue, such as `sunny-island`. `--free` measures Free mode, and the default is Cinematic mode. `--size` sets the page size in CSS pixels. `--keep` saves the raw traces. `--port` sets the port of the dev server (default 4191). The tool pins "Quality" at "High". About 7 minutes. |
 | `pnpm frozen [--base <ref>] [--port <p>]` | Renders the frozen shots: four of the hall, and `town` and `island`. `--base` also renders the commit, and exits with 1 when a pixel changed. `--port` sets the port of the dev server (default 4192). |
 | `pnpm cpu-profile [--demo <id>] [--scene <id>] [--cinematic] [--port <p>]` | Profiles the main thread during play, and prints the top functions for each frame. `--port` sets the port of the dev server (default 4196). |
 | `pnpm frame-compare <ref\|patch>...` | Measures `pnpm frame` in turns on each commit, or on `HEAD` with each `.patch` file, and compares the frozen shots. |
-| `tools/check-commits.sh <base>` | Checks each commit of `<base>..HEAD` ([`workflow.md`](workflow.md), "The check script"): the lint, the typecheck, the format, and the tests that a commit reaches. |
-| `tools/measure-lock.sh run --owner <name> -- <cmd>`, or `status` | The fair lock of the timed measures ([`workflow.md`](workflow.md), "Performance rounds"). |
+| `tools/measure/check-commits.sh <base>` | Checks each commit of `<base>..HEAD` ([`workflow.md`](workflow.md), "The check script"): the lint, the typecheck, the format, and the tests that a commit reaches. |
+| `tools/measure/measure-lock.sh run --owner <name> -- <cmd>`, or `status` | The fair lock of the timed measures ([`workflow.md`](workflow.md), "Performance rounds"). |
 | `tools/merge-worktree.sh [--into <path>] [--resume] <name> [<base>]` | Merges the round of `.claude/worktrees/<name>` into the main checkout with cherry-picks ([`workflow.md`](workflow.md), "Where to work"). Its head comment gives the steps and the exit codes. |
 | `tools/site/base-tree.sh <ref>`, or `--remove <folder>...` | Extracts a commit into a temporary folder for a base run of a tool with no `--base`. There, `measure-lock.sh` uses the lock of the main checkout. `--remove` removes only `base-tree-*` temporary folders. |
-| `tools/break-test.sh '<perl expr>' <file> <test files>...` | Applies one temporary break to a tracked file, and prints each test that fails. |
+| `tools/measure/break-test.sh '<perl expr>' <file> <test files>...` | Applies one temporary break to a tracked file, and prints each test that fails. |
 
 ## CI
 

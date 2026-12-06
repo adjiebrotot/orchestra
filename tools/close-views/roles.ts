@@ -414,7 +414,7 @@ const ROLE_VIEW_TABLE = {
     species: 'penguin',
     views: FOUR_VIEWS,
     // The default test notes sound from 0 s to 2.5 s and from 3 s to 4 s, so the beak is open at
-    // 1.75 s and closed at 2.75 s (`CHOIR_VIEWS` of `tools/choir-check.ts`).
+    // 1.75 s and closed at 2.75 s (`CHOIR_VIEWS` of `tools/measure/src/choir-check.ts`).
     moments: [
       { name: 'note', time: 1.75, rest: false },
       { name: 'between', time: 2.75, rest: false },

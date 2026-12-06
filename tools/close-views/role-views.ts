@@ -7,7 +7,7 @@ import { join } from 'node:path';
 import type { Browser } from '@playwright/test';
 
 import type { GalleryProbe } from '@pawchestra/web/gallery/items.ts';
-import { toWebp } from '../screenshots.ts';
+import { toWebp } from '@pawchestra/measure/screenshots.ts';
 import { ROLE_VIEWS, headViews } from './roles.ts';
 import type { BodyCamera, CloseViewAngle, LineAim, LineCamera, RoleViews } from './roles.ts';
 import { CELL, baseGridLabels, grid, renderViews, writeImage } from './images.ts';

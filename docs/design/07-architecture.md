@@ -270,11 +270,11 @@ the review checks open the first two on the built site, and a person opens the t
 
 ## 7.2 First download
 
-The first download is less than 1 MB (`SIZE_LIMIT_BYTES` of `tools/size.ts`). CI fails above the
+The first download is less than 1 MB (`SIZE_LIMIT_BYTES` of `tools/measure/src/size.ts`). CI fails above the
 limit and prints the size on each run. The limit goes up only with the approval of the project
 owner. A change that moves the size by more than 5 KB states the reason in its commit message.
 
-`pnpm size` (`tools/size.ts`) sums the gzip sizes of `index.html`, the CSS, the entry chunk with
+`pnpm size` (`tools/measure/src/size.ts`) sums the gzip sizes of `index.html`, the CSS, the entry chunk with
 its static imports and their assets, the MIDI file of the default demo (`DEFAULT_DEMO`, 8.2), and
 the chunks of the bodies that the default demo casts. It does not count the audio code, the SF3 files, the development pages, the other demos, and the texture points of the bodies. The
 app loads the audio code and the texture points after the first frame, another demo when the user selects it, the

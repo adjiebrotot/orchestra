@@ -15,7 +15,7 @@
 #   4. Copy scratch/ and reports/ of the worktree into <path> with `rsync -a --update`, and replace
 #      the absolute path of the worktree with <path> in each copied text file of scratch/.
 #   5. Remove the worktree, and delete its branch if it has one.
-#   6. Run tools/round-checks.sh in <path>, with --fast when no file of the app changed. The logs go
+#   6. Run tools/measure/round-checks.sh in <path>, with --fast when no file of the app changed. The logs go
 #      into scratch/checks/merge-<name>/.
 #
 # --resume starts at step 3. Use it after you resolve a conflict by hand and finish the cherry-pick.

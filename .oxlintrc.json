@@ -52,7 +52,7 @@
   },
   "overrides": [
     {
-      "files": ["tools/**", "e2e/**"],
+      "files": ["tools/**", "tools/measure/e2e/**"],
       "rules": {
         "eslint/no-await-in-loop": "off"
       }

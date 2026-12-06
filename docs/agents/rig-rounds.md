@@ -43,7 +43,7 @@ Start commit `<hash>`. <Alone on `main`, or detached worktree `.claude/worktrees
 2. <the pose claims: the seat, the feet, the hold>.
 3. The role is in `SWEEP_ROLES`, `FOLD_ROLES`, `ROLE_VIEWS`, and "Bodies and roles".
 4. On request only: `pnpm arm-check <role> --base <start> --views <dir>` gives no `FAIL`.
-5. The docs checklist is true. On request only: `tools/check-commits.sh --tip <base>` passed.
+5. The docs checklist is true. On request only: `tools/measure/check-commits.sh --tip <base>` passed.
 
 ## Facts and baseline
 <the output of "Before the brief", and the open form rounds of the body>
@@ -73,7 +73,7 @@ brief asks for them (`AGENTS.md`, "Checks").
   the full sweep only on the final rig.
 - Before a bind move edits a config, gate the straight variant with supination 0
   (`pnpm arm-check <role> --glb <file> --base <start>`). Two parallel rounds run each sweep
-  through `tools/measure-lock.sh`.
+  through `tools/measure/measure-lock.sh`.
 - Make the images with one `pnpm close-views batch`, from the four sides of
   [`workflow.md`](workflow.md), at a note and at rest. Run `pnpm close-views audit` before the
   report.
@@ -98,7 +98,7 @@ Each brief of a round needs these rules. Copy this list into `<scratch>/rules-co
 - Never take ports 5173, 5190, or 4182. Stop each process that you start by its PID.
 - Do not edit the working tree while a tool builds the site.
 - No merge and no push. End with a clean tree and no rebase in progress.
-- At the end, run `tools/round-checks.sh scratch/<round>/checks`, with `--fast` when the app and
+- At the end, run `tools/measure/round-checks.sh scratch/<round>/checks`, with `--fast` when the app and
   the UI do not change. Read the exit code of each line.
 - Ask no questions when the user is not available. Report each open choice.
 - Write all prose in ASD-STE100 Simplified Technical English, with no em dashes. Keep the handoff

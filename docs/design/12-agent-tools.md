@@ -413,22 +413,22 @@ The draft defines no way to find the tools of a site before a visit (12.2). Thus
 ## 12.9 Round 7
 
 Round 7 built this section, at the same time as round 6 of 10.13 in a different worktree. It
-ended with `tools/round-checks.sh`.
+ended with `tools/measure/round-checks.sh`.
 
 - **Goal.** The tools of 12.4, the rules of 12.5, the page `/agents`, and the check.
 - **Owns.** `apps/web/src/agent/`, `apps/web/src/app/agent-controls.ts`,
   `packages/core/src/notation/guide.ts`, and the changes of `apps/web/src/app/app.ts`,
-  `apps/web/src/main.ts`, and `apps/server/src/ai/prompts.ts`. It also owns `tools/agent-check.ts`,
-  `tools/agent-stub.ts`, `tools/site/src/site-pages.ts`, `apps/web/public/sitemap.xml`, `vercel.json`, the
+  `apps/web/src/main.ts`, and `apps/server/src/ai/prompts.ts`. It also owns `tools/measure/src/agent-check.ts`,
+  `tools/measure/src/agent-stub.ts`, `tools/site/src/site-pages.ts`, `apps/web/public/sitemap.xml`, `vercel.json`, the
   script of `package.json`, and `docs/agents/commands.md`. It edits the design files 02, 07, 09, and
   12. It also changed `Bar.showSpeed()` of `ui/bar.ts`, the test parser of `midi/` (12.6), and the
   import of `PROMPT_INSTRUMENTS` in `ai/fake.ts`, which now comes from `notation/guide.ts`. The
   files of round 6 (`apps/web/src/library/`, design 10 and 11) stay as they are.
-- **Check.** `pnpm agent-check` (`tools/agent-check.ts`) opens the page of `pnpm dev` in headless
-  Chromium, as `tools/smoke.ts` does, with the dev sign-in and no secret. It runs on request
+- **Check.** `pnpm agent-check` (`tools/measure/src/agent-check.ts`) opens the page of `pnpm dev` in headless
+  Chromium, as `tools/measure/src/smoke.ts` does, with the dev sign-in and no secret. It runs on request
   after the round (`AGENTS.md`, "Checks"). `--size-base <ref>` also builds both trees for the
   size step, and the screenshots go into `reports/<date>-agent/`.
-- **Stub.** `MODEL_CONTEXT_STUB` of `tools/agent-stub.ts` is an init script that adds
+- **Stub.** `MODEL_CONTEXT_STUB` of `tools/measure/src/agent-stub.ts` is an init script that adds
   `document.modelContext` with `registerTool()`, `getTools()`, and `executeTool()`. It follows
   the draft for the name rule, the removal by `signal`, and the JSON string result. A stub gives
   the check no dependency. The polyfills (S9) stay out, because the round cannot pin them to a

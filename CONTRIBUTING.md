@@ -75,7 +75,7 @@ CI runs them, the build, and the size check on each push. Do not read the exit c
 through a pipe: `pnpm lint | tail` always exits with 0. Use `set -o pipefail`, or run the check
 alone.
 
-`tools/check-commits.sh --tip <base>` runs the checks of a merge on each commit after `<base>`,
+`tools/measure/check-commits.sh --tip <base>` runs the checks of a merge on each commit after `<base>`,
 and keeps the result of each passed commit in a cache. Run it on a clean tree before you open a
 pull request.
 

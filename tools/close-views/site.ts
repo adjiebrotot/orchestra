@@ -16,8 +16,8 @@ import { glbModule, speciesAnimal } from '../glb-swap.ts';
 import { setHolds } from '../hold-sets.ts';
 import { webRoot } from '@pawchestra/site/dev-server.ts';
 import { ROOT, withRefBuild } from '@pawchestra/site/ref-tree.ts';
-import { startSite } from '../screenshots.ts';
-import type { Site } from '../screenshots.ts';
+import { startSite } from '@pawchestra/measure/screenshots.ts';
+import type { Site } from '@pawchestra/measure/screenshots.ts';
 import { roleName, viewsOf } from './role-args.ts';
 import type { CloseViewsArgs } from './role-args.ts';
 

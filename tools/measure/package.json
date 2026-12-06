@@ -1,0 +1,27 @@
+{
+  "name": "@pawchestra/measure",
+  "version": "0.0.0",
+  "private": true,
+  "license": "(Apache-2.0 AND CC-BY-NC-4.0)",
+  "type": "module",
+  "exports": {
+    "./*": "./src/*"
+  },
+  "dependencies": {
+    "@pawchestra/audio": "workspace:*",
+    "@pawchestra/core": "workspace:*",
+    "@pawchestra/render": "workspace:*",
+    "@pawchestra/site": "workspace:*",
+    "@pawchestra/web": "workspace:*",
+    "@playwright/test": "catalog:",
+    "lighthouse": "catalog:",
+    "spessasynth_core": "catalog:",
+    "three": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "@types/three": "catalog:"
+  }
+}

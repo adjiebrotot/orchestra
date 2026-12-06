@@ -6,7 +6,7 @@ export const SHADE_ALPHA = 0.8;
 
 /**
  * The margin around the text of a line of the title that keeps 4.5:1 over the shade, in CSS pixels
- * (e2e/title-shade.e2e.ts). It holds the smoothed edges of the letters and their text shadow.
+ * (tools/measure/e2e/title-shade.e2e.ts). It holds the smoothed edges of the letters and their text shadow.
  */
 export const LINE_MARGIN = 4;
 

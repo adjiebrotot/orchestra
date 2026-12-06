@@ -815,7 +815,7 @@ function frame(): void {
     const y = ((1 - projected.y) / 2) * height;
     label.style.transform = `translate(${x}px, ${y}px) translate(-50%, 0)`;
   }
-  // The screenshot script (tools/screenshots.ts) waits for this attribute, and thus for the
+  // The screenshot script (tools/measure/src/screenshots.ts) waits for this attribute, and thus for the
   // color map of each body whose load the render started (design 4.5).
   if (bodyMapsSettled()) {
     canvas.dataset['ready'] = page;
