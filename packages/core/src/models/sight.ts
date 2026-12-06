@@ -7,25 +7,19 @@ import { PODIUM_SIZE } from './stage.ts';
 import type { Vec3 } from './tuples.ts';
 import { clamp01 } from '../math.ts';
 
-/** The podium center: the origin of the points of {@link sightTargets}. */
 const PODIUM_CENTER: Vec3 = [0, 0, 0];
 
 /**
- * The points of the conductor that each player sees (design 4.5, seat geometry), relative to the
- * point on the podium top under the bear, in the axes of the bear, which faces the players (-z).
- * They cover the parts of the posed conductor that the `sight-lines` probe measures over the song:
- * the head from 1.1 m to 1.5 m above the podium top and 0.2 m to each side, with its front and
- * its back; the right paw with the baton at 0.3 m to 0.6 m to the right and 1.2 m to 1.4 m high,
- * with the baton to 0.6 m in front of the bear; and the left paw.
+ * The conductor sight targets relative to the podium top under the bear, in meters (design 4.5).
+ * Matches the posed regions that the `sight-lines` probe measures.
  */
 export const CONDUCTOR_SIGHT = {
-  /** The grid of the head points: the x values, the heights, and the z values, in meters. */
+  /** The grid of `[x, y, z]` values of the head points, in meters. */
   head: [
     [-0.2, 0, 0.2],
     [1.15, 1.45],
     [-0.3, 0.02],
   ],
-  /** The points of the right paw and the baton: x, the height above the podium top, and z. */
   baton: [
     [0.34, 1.2, -0.22],
     [0.42, 1.2, -0.22],
@@ -36,42 +30,24 @@ export const CONDUCTOR_SIGHT = {
     [0.4, 1.3, -0.45],
     [0.4, 1.4, -0.6],
   ],
-  /** The points of the left paw. */
   cue: [
     [-0.5, 1.09, -0.3],
     [-0.34, 1.09, -0.3],
     [-0.5, 1.28, -0.3],
     [-0.34, 1.28, -0.3],
   ],
-  /**
-   * The largest move of a player along its row off its spread angle, in radians: 15°, about half
-   * the angle between two players of the first row, so that a back desk can sit in the gaps.
-   */
+  /** The largest row nudge off the spread angle, in radians. */
   nudge: (15 * Math.PI) / 180,
-  /** The step of the move, in radians: 1°. */
+  /** In radians. */
   nudgeStep: Math.PI / 180,
 } as const;
 
-/**
- * Moves a point of a model into the stage axes.
- *
- * @param p The point in the model axes.
- * @param position The place of the model origin.
- * @param facing The turn of the model around y, in radians.
- * @returns The point on the stage.
- */
 export function pointOnStage(p: Vec3, position: Vec3, facing: number): Vec3 {
   const c = Math.cos(facing);
   const s = Math.sin(facing);
   return [position[0] + p[0] * c + p[2] * s, position[1] + p[1], position[2] - p[0] * s + p[2] * c];
 }
 
-/**
- * Gives the middle of the two eye bones of a model, in the model axes, in the bind pose.
- *
- * @param model The model.
- * @returns The point.
- */
 export function eyesOf(model: PlayerModel): Vec3 {
   const [l, r] = (['eyeL', 'eyeR'] as const).map(
     (bone): Vec3 => model.skeleton.positions[boneIndex(bone)] ?? [0, 0, 0],
@@ -83,21 +59,16 @@ export function eyesOf(model: PlayerModel): Vec3 {
   ];
 }
 
-/** The points of the conductor that the players see, relative to the podium center. */
+/** Relative to the podium center. */
 export interface SightTargets {
-  /** The points of the head. A music stand can hide them. */
+  /** A music stand can hide these points. */
   readonly head: readonly Vec3[];
-  /** The points of the right paw and the baton. A music stand does not hide them. */
+  /** A music stand does not hide these points. */
   readonly baton: readonly Vec3[];
-  /** The points of the left paw. A music stand does not hide them. */
+  /** A music stand does not hide these points. */
   readonly cue: readonly Vec3[];
 }
 
-/**
- * Gives the points of the conductor that the players see ({@link CONDUCTOR_SIGHT}).
- *
- * @returns The points, relative to the podium center.
- */
 export function sightTargets(): SightTargets {
   const top = PODIUM_SIZE[1];
   const lift = (points: readonly (readonly number[])[]): Vec3[] =>
@@ -110,16 +81,7 @@ export function sightTargets(): SightTargets {
   };
 }
 
-/**
- * Finds if a segment crosses a placed box.
- *
- * @param from The start of the segment.
- * @param to The end of the segment.
- * @param b The box.
- * @returns True if a part of the segment is inside the box.
- */
 function segmentHitsBox(from: Vec3, to: Vec3, b: PlacedBox): boolean {
-  // A point goes into the axes of the box by the turn back of `placeFootprint()`.
   const fx = from[0] - b.x;
   const fz = from[2] - b.z;
   const tx = to[0] - b.x;
@@ -128,9 +90,7 @@ function segmentHitsBox(from: Vec3, to: Vec3, b: PlacedBox): boolean {
   const az = fx * b.sin + fz * b.cos;
   const ex = tx * b.cos - tz * b.sin;
   const ez = tx * b.sin + tz * b.cos;
-  // The slabs of the three axes: the start, the move, and the two faces. The sight sweep calls
-  // this function millions of times, so it makes no arrays of the axes. It makes only one small
-  // span object.
+  // Called millions of times in the sight sweep, so it allocates only one small span object.
   const span: Span = { t0: 0, t1: 1 };
   return (
     slabHit(ax, ex - ax, -b.halfX, b.halfX, span) &&
@@ -139,24 +99,11 @@ function segmentHitsBox(from: Vec3, to: Vec3, b: PlacedBox): boolean {
   );
 }
 
-/** The part of a segment that is inside the slabs so far, as fractions of the segment. */
 interface Span {
-  /** The fraction at which the segment goes into all slabs. */
   t0: number;
-  /** The fraction at which the segment comes out of a slab first. */
   t1: number;
 }
 
-/**
- * Clips the span of a segment by one slab: the space between two parallel faces of a box.
- *
- * @param start The start of the segment on the axis of the slab.
- * @param d The move of the segment on the axis.
- * @param low The lower face.
- * @param high The upper face.
- * @param span The span so far. The function makes it smaller.
- * @returns False if no part of the segment is inside all slabs so far.
- */
 function slabHit(start: number, d: number, low: number, high: number, span: Span): boolean {
   if (Math.abs(d) < 1e-12) {
     return !(start < low || start > high);
@@ -168,61 +115,33 @@ function slabHit(start: number, d: number, low: number, high: number, span: Span
   return !(span.t0 > span.t1);
 }
 
-/** A node of the box tree of a sight mesh, in the model axes. */
 interface SightNode extends Bounds {
-  /** The two children, or `null` for a leaf. */
   readonly kids: readonly [SightNode, SightNode] | null;
-  /** 9 numbers for each triangle of a leaf. */
   readonly corners: Float32Array;
 }
 
-/** The triangles of a player model for the sight lines, in a box tree, in the model axes. */
 interface SightMesh {
-  /** The largest distance of a box corner from the model origin in the plane of the stage. */
+  /** The largest horizontal radius from the model origin. */
   readonly reach: number;
   readonly root: SightNode;
 }
 
-/** The model of a placed player, for the sight lines on its mesh. */
 interface MeshPlace {
-  /** The model. */
   readonly model: PlayerModel;
-  /**
-   * The sight mesh of the model, or `null` until the first sight line that passes near the model
-   * ({@link placedMesh}).
-   */
   mesh: SightMesh | null;
-  /** The place of the model origin. */
   readonly position: Vec3;
-  /** The cosine and the sine of the facing of the model. */
   readonly cos: number;
   readonly sin: number;
 }
 
-/** The largest number of triangles in a leaf of a sight mesh. */
 const SIGHT_LEAF = 8;
 
-/**
- * The sight mesh of each model. Like a footprint, a model gets its mesh one time, at the first
- * sight line that passes near it.
- */
 const sightMeshes = new WeakMap<PlayerModel, SightMesh>();
 
-/**
- * The model of each player obstacle ({@link attachSightMesh}). The sight lines test the triangles
- * of the player, because the boxes of a footprint are much larger than the ears and the paws.
- */
+/** Sight lines test the mesh triangles because footprint boxes are much larger than ears and paws. */
 const meshPlaces = new WeakMap<Obstacle, MeshPlace>();
 
-/**
- * Links the obstacle of a player to its model, so that the sight lines test the triangles of the
- * model in place of the boxes of the obstacle.
- *
- * @param obstacle The obstacle of the player.
- * @param model The model of the player.
- * @param position The place of the model origin.
- * @param facing The facing of the model.
- */
+/** Links an obstacle to its player model so sight lines test triangles in place of footprint boxes. */
 export function attachSightMesh(
   obstacle: Obstacle,
   model: PlayerModel,
@@ -238,15 +157,6 @@ export function attachSightMesh(
   });
 }
 
-/**
- * Calculates the box around some triangles of a corner list, with no copy of the corners.
- *
- * @param p The corner list, 9 numbers for each triangle.
- * @param ids The indices of the triangles.
- * @param lo The first slot of the triangles in `ids`.
- * @param hi The slot after the last triangle. There is at least one triangle.
- * @returns The box.
- */
 function trianglesBounds(p: Float32Array, ids: Uint32Array, lo: number, hi: number): Bounds {
   let minX = Infinity;
   let minY = Infinity;
@@ -271,19 +181,7 @@ function trianglesBounds(p: Float32Array, ids: Uint32Array, lo: number, hi: numb
   return { min: [minX, minY, minZ], max: [maxX, maxY, maxZ] };
 }
 
-/**
- * Moves the triangles of a range of slots so that the slot `k` holds the triangle with the k-th
- * smallest middle on an axis, each slot before it a triangle with a middle that is not larger,
- * and each slot after it a triangle with a middle that is not smaller (the selection of Hoare, in
- * the form of Wirth). It takes about two passes of the range, with no sort.
- *
- * @param ids The indices of the triangles.
- * @param middles Three times the middle of each triangle: 3 numbers for each triangle.
- * @param axis The axis: 0, 1, or 2.
- * @param lo The first slot of the range.
- * @param hi The slot after the range.
- * @param k The slot of the selected triangle, from `lo` to `hi - 1`.
- */
+/** Partitions `ids` from `lo` to `hi` around slot `k` by Hoare selection so no full sort is needed. */
 function selectMiddle(
   ids: Uint32Array,
   middles: Float64Array,
@@ -323,17 +221,6 @@ function selectMiddle(
   }
 }
 
-/**
- * Gives the sight mesh of a model: its triangles in a box tree. Each node splits its triangles
- * into two halves at the median of their middles on the longest side of its box, down to
- * {@link SIGHT_LEAF} triangles. A selection puts the median in its slot with no sort
- * ({@link selectMiddle}), so the build takes a few passes of the triangles for each level of the
- * tree. A sight line tests each triangle under each box that it crosses, so the order of the
- * triangles between the two halves does not change a result.
- *
- * @param model The model.
- * @returns The mesh.
- */
 function sightMeshOf(model: PlayerModel): SightMesh {
   const known = sightMeshes.get(model);
   if (known) {
@@ -383,27 +270,11 @@ function sightMeshOf(model: PlayerModel): SightMesh {
   return mesh;
 }
 
-/**
- * Gives the sight mesh of a placed model, and keeps it in the place, so that the sight lines on
- * the model look up the mesh of the model one time.
- *
- * @param placed The model at its place.
- * @returns The mesh.
- */
 function placedMesh(placed: MeshPlace): SightMesh {
   placed.mesh ??= sightMeshOf(placed.model);
   return placed.mesh;
 }
 
-/**
- * Finds if a segment crosses a box that is parallel to the axes.
- *
- * @param o The start.
- * @param d The vector from the start to the end.
- * @param min The low corner.
- * @param max The high corner.
- * @returns True if a part of the segment is inside the box.
- */
 export function rayHitsBox(o: Vec3, d: Vec3, min: Vec3, max: Vec3): boolean {
   const span: Span = { t0: 0, t1: 1 };
   return (
@@ -413,16 +284,7 @@ export function rayHitsBox(o: Vec3, d: Vec3, min: Vec3, max: Vec3): boolean {
   );
 }
 
-/**
- * Finds if a segment crosses a triangle (Moller and Trumbore), away from its ends, as the
- * `sight-lines` probe does.
- *
- * @param o The start.
- * @param d The vector from the start to the end.
- * @param c The corners of the triangles.
- * @param i The index of the first number of the triangle.
- * @returns True on a hit.
- */
+/** Tests segment `(o, o + d)` against triangle `i` by Moller and Trumbore, matching the `sight-lines` probe. */
 export function rayHitsTriangle(
   o: Vec3,
   d: Vec3,
@@ -464,15 +326,6 @@ export function rayHitsTriangle(
   return t > 1e-4 && t < 0.999;
 }
 
-/**
- * Finds if a segment crosses a triangle of a placed player model. The segment goes into the axes
- * of the model by the turn back of its facing.
- *
- * @param from The start of the segment.
- * @param to The end of the segment.
- * @param placed The model at its place.
- * @returns True on a hit.
- */
 function segmentHitsMesh(from: Vec3, to: Vec3, placed: MeshPlace): boolean {
   const { position, cos, sin } = placed;
   const local = (p: Vec3): Vec3 => {
@@ -501,31 +354,10 @@ function segmentHitsMesh(from: Vec3, to: Vec3, placed: MeshPlace): boolean {
   return false;
 }
 
-/**
- * Finds if an obstacle comes within a distance of a segment in the plane of the stage: its circle,
- * or the circle of its mesh, grown by the distance.
- *
- * @param from The start of the segment.
- * @param to The end of the segment.
- * @param o The obstacle.
- * @param margin The distance, in meters.
- * @returns True if the obstacle is near.
- */
 function nearSegment(from: Vec3, to: Vec3, o: Obstacle, margin: number): boolean {
   return nearPlaced(from, to, o, margin, meshPlaces.get(o));
 }
 
-/**
- * Finds if an obstacle comes within a distance of a segment in the plane of the stage, as
- * {@link nearSegment} does, with the model of the obstacle that the caller already has.
- *
- * @param from The start of the segment.
- * @param to The end of the segment.
- * @param o The obstacle.
- * @param margin The distance, in meters.
- * @param placed The model of the obstacle ({@link attachSightMesh}), or `undefined`.
- * @returns True if the obstacle is near.
- */
 function nearPlaced(
   from: Vec3,
   to: Vec3,
@@ -545,16 +377,6 @@ function nearPlaced(
   return ex * ex + ez * ez <= reach * reach;
 }
 
-/**
- * Finds if a segment crosses an obstacle: the triangles of a player, or the boxes of another item.
- * The circle of the obstacle in the plane of the stage skips most obstacles. The bound of an item
- * with many boxes, such as a piano, skips most of the others.
- *
- * @param from The start of the segment.
- * @param to The end of the segment.
- * @param o The obstacle.
- * @returns True if a part of the segment is inside the obstacle.
- */
 function segmentHitsObstacle(from: Vec3, to: Vec3, o: Obstacle): boolean {
   const placed = meshPlaces.get(o);
   if (!nearPlaced(from, to, o, 0, placed)) {
@@ -569,15 +391,6 @@ function segmentHitsObstacle(from: Vec3, to: Vec3, o: Obstacle): boolean {
   return o.boxes.some((b) => segmentHitsBox(from, to, b));
 }
 
-/**
- * Finds if a segment crosses a box that is parallel to the axes, as {@link rayHitsBox} does,
- * with no vector of the move.
- *
- * @param from The start of the segment.
- * @param to The end of the segment.
- * @param b The box.
- * @returns True if a part of the segment is inside the box.
- */
 function segmentHitsBounds(from: Vec3, to: Vec3, b: Bounds): boolean {
   const span: Span = { t0: 0, t1: 1 };
   return (
@@ -587,45 +400,26 @@ function segmentHitsBounds(from: Vec3, to: Vec3, b: Bounds): boolean {
   );
 }
 
-/** The items that can hide the conductor from the players of a row. */
 export interface SightBlockers {
-  /** The players with their instruments and seats. They hide each point. */
+  /** Players with their instruments and seats; they hide every target. */
   readonly solid: readonly Obstacle[];
-  /** The music stands. They hide only the head. */
+  /** Music stands; they hide only the head targets. */
   readonly stands: readonly Obstacle[];
 }
 
-/**
- * The sight of a player to the conductor (design 4.5, seat geometry): 0 if it sees each point, 1
- * if it sees the head and the baton paw but not the whole left paw, and 2 if an item hides a point
- * of the head or of the baton paw.
- */
+/** 0: all targets clear; 1: head and baton clear, left paw blocked; 2: head or baton blocked (design 4.5). */
 type Sight = 0 | 1 | 2;
 
-/** The sight of a player, with the hidden share of its head and its baton paw. */
 export interface SightResult {
   readonly sight: Sight;
-  /** The hidden share of the head points plus the hidden share of the baton points: 0 to 2. */
+  /** The hidden share of the head points plus the hidden share of the baton points, from 0 to 2. */
   readonly hidden: number;
 }
 
-/**
- * The largest distance of a target from the podium center in the plane of the stage, in meters.
- * An item farther from the line from the eyes to the podium center hides no target.
- */
+/** In meters; the farthest conductor target from the podium center in the stage plane. */
 const SIGHT_REACH = 0.9;
 
-/**
- * Finds how much of the conductor a player sees (design 4.5, seat geometry). The lines go from
- * the eyes of the player to the points of {@link CONDUCTOR_SIGHT}, and the triangles of the
- * players and the boxes of the other items can hide them.
- *
- * @param eyes The middle of the eyes of the player in its model axes ({@link eyesOf}).
- * @param place The place of the player.
- * @param targets The points of the conductor.
- * @param blockers The items that can hide the points.
- * @returns The sight.
- */
+/** Measures how much of the conductor a player sees (design 4.5). */
 export function sightOf(
   eyes: Vec3,
   place: PlayerPlace,
@@ -652,16 +446,7 @@ export function sightOf(
   return { sight, hidden: head + baton };
 }
 
-/**
- * Lists the items that hide a point of the head or of the baton paw of the conductor from a
- * player, as {@link sightOf} counts them. A music stand can hide only the head.
- *
- * @param eyes The middle of the eyes of the player in its model axes ({@link eyesOf}).
- * @param place The place of the player.
- * @param targets The points of the conductor.
- * @param blockers The items that can hide the points.
- * @returns The items that hide at least one point.
- */
+/** Lists the obstacles that hide at least one head or baton point from a player. */
 export function hidersOf(
   eyes: Vec3,
   place: PlayerPlace,
@@ -679,12 +464,7 @@ export function hidersOf(
   ];
 }
 
-/**
- * The view of the audience on the rows behind the strings (design 4.5, seat geometry). A small
- * animal there can hide behind the strings in the low wide shots of Cinematic. The points stand
- * for those shots and the default view, as multiples of the stage side, relative to the podium
- * center: the low and the middle camera at the front, and the two side cameras.
- */
+/** Audience camera positions as multiples of the stage side from the podium center (design 4.5). */
 export const AUDIENCE = {
   cameras: [
     [0, 0.36, 1.3],
@@ -692,7 +472,7 @@ export const AUDIENCE = {
     [-0.9, 0.5, 1.4],
     [0.9, 0.5, 1.4],
   ],
-  /** The points of the head around the eyes: the side move and the height, in meters. */
+  /** Offsets around the eyes (side and height), in meters. */
   head: [
     [0, 0],
     [-0.1, 0.05],
@@ -701,22 +481,10 @@ export const AUDIENCE = {
   ],
 } as const;
 
-/**
- * The distance from a line of the view of the audience in the plane of the stage beyond which an
- * item hides no point of the head, in meters. It holds the side moves of {@link AUDIENCE}.head.
- */
+/** In meters. */
 const VIEW_MARGIN = 0.3;
 
-/**
- * Finds the share of the head of a player that the items in front hide from the audience
- * ({@link AUDIENCE}).
- *
- * @param eyes The middle of the eyes of the player in its model axes ({@link eyesOf}).
- * @param place The place of the player.
- * @param solid The items that can hide the head.
- * @param side The stage side, in meters.
- * @returns The share, from 0 to 1.
- */
+/** Gives the share of a player head hidden from {@link AUDIENCE}, from 0 to 1. */
 export function audienceShare(
   eyes: Vec3,
   place: PlayerPlace,
@@ -737,17 +505,7 @@ export function audienceShare(
   return hidden / (AUDIENCE.cameras.length * points.length);
 }
 
-/**
- * Finds if an item can change the sight of a player ({@link sightOf}) or the view of the
- * audience on it ({@link audienceShare}). An item that is not near changes neither, because both
- * functions skip it.
- *
- * @param eyes The middle of the eyes of the player in its model axes ({@link eyesOf}).
- * @param place The place of the player.
- * @param o The item.
- * @param side The stage side when the view of the audience counts, or `null`.
- * @returns True if the item is near a line of the sight or of the view.
- */
+/** Returns true if `o` can affect {@link sightOf} or (when `side` is non-null) {@link audienceShare}. */
 export function sightNear(
   eyes: Vec3,
   place: PlayerPlace,
@@ -766,15 +524,7 @@ export function sightNear(
   );
 }
 
-/**
- * Gives the cost of a sight in the searches of the layout. A blocked player outweighs all partial
- * sights, and a partial sight outweighs all moves of 1° steps. Among the blocked places, a place
- * with less of the head and the baton paw hidden costs less, so that the search keeps the player
- * near a gap.
- *
- * @param result The sight.
- * @returns The cost.
- */
+/** Blocked outweighs partial sight, partial outweighs 1° nudges, and `hidden` guides blocked seats toward a gap. */
 export function sightCost(result: SightResult): number {
   return ([0, 1000, 1_000_000][result.sight] ?? 0) + 300 * result.hidden;
 }

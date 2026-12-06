@@ -10,52 +10,35 @@ import { box, cylinder, quad } from './primitives.ts';
 import type { SceneLayout } from './layout.ts';
 import { STAGE_COLORS, addDesk, deskSheetCorners, standSheetCorners } from './props.ts';
 
-/** The thickness of the stage slab (design 4.5, props). The floor is at y = -STAGE_THICKNESS. */
+/** In meters (design 4.5). The floor is at y = -STAGE_THICKNESS. */
 export const STAGE_THICKNESS = 0.4;
 
-/**
- * The width of one plank of the stage top. The planks run from the left to the right, as in
- * `mockup.png`, and each row has planks of several lengths with staggered joints. The boards of
- * `orchestra-latest.png` are about 0.1 m wide and 0.5 m long, against the podium top of 1.05 m,
- * so the planks are a step finer than the first planks of 0.22 m by 2.4 m to 4.8 m.
- */
+/** In meters. */
 export const PLANK_WIDTH = 0.14;
 
-/** The width of the dark line between two planks. */
+/** In meters. */
 export const PLANK_LINE_WIDTH = 0.012;
 
-/** The shortest plank and the length that a plank can add to it, in meters. */
+/** In meters. */
 export const PLANK_LENGTH = { min: 0.9, extra: 1.2 } as const;
 
-/** The largest change of the tone of one plank from the mean plank color, as a factor. */
+/** The largest tone factor around the mean plank color. */
 export const PLANK_TONE = 0.2;
 
 /**
- * The cut of each of the four corners of the stage outline, as a part of the stage side (design
- * 4.5, props). The outline has eight sides, as the stage of `orchestra-latest.png`. Each cut takes
- * this part of the side from each of the two edges at its corner. The layout keeps each footprint
- * 0.3 m from the cut (`models/layout-scene.ts`). The footprints of the demos allow up to 0.115.
+ * The share of the stage side cut from each corner (design 4.5). The demo footprints allow up to
+ * 0.115 while keeping 0.3 m from the cut (`models/layout-scene.ts`).
  */
 export const STAGE_CORNER_CUT = 0.1;
 
-/**
- * The raised lip around the top of the stage (design 4.5, props), as the edge of the stage of
- * `orchestra-latest.png`. Its profile goes from the top of the skirt up the outer face, over a
- * round top, and down an inner bevel to the planks. The distances are from the outline, in meters.
- */
+/** Design 4.5, in meters from the outline. */
 export const STAGE_LIP = {
-  /** The width of the lip, from the outline to the planks. */
   width: 0.1,
-  /** The height of the top of the lip above the stage top. */
   height: 0.045,
-  /** The depth below the stage top of the lower end of the outer face, at the top of the skirt. */
   drop: 0.06,
 } as const;
 
-/**
- * The profile of the lip ({@link STAGE_LIP}): each point is the distance in from the outline and
- * the height above the stage top, from the top of the skirt to the planks.
- */
+/** Pairs of `[inset from outline, height above stage top]`, in meters. */
 const LIP_PROFILE: readonly (readonly [number, number])[] = [
   [0, -STAGE_LIP.drop],
   [0, STAGE_LIP.height - 0.02],
@@ -64,18 +47,10 @@ const LIP_PROFILE: readonly (readonly [number, number])[] = [
   [STAGE_LIP.width, 0],
 ];
 
-/** A point on the stage top: x and z. */
+/** `[x, z]` on the stage top. */
 export type FloorPoint = readonly [number, number];
 
-/**
- * Gives the eight corners of a square with cut corners around the origin, in the order of the
- * sides: the front, the right, the back, and the left side, each followed by its corner cut. Seen
- * from above, the corners go around counterclockwise in the axes of the stage.
- *
- * @param half Half the side of the square, in meters.
- * @param cut The length that each cut takes from each of the two edges at its corner, in meters.
- * @returns The corners, as x and z.
- */
+/** Counterclockwise from above: front, right, back, and left sides, each followed by its corner cut. */
 function octagon(half: number, cut: number): FloorPoint[] {
   const h = half;
   const c = cut;
@@ -91,53 +66,19 @@ function octagon(half: number, cut: number): FloorPoint[] {
   ];
 }
 
-/**
- * Gives the outline of the stage at a distance in from the outline of the slab: the octagon of
- * {@link STAGE_CORNER_CUT}, with each side moved in by the distance.
- *
- * @param side The stage side `S`, in meters.
- * @param inset The distance in from the outline, in meters.
- * @returns The eight corners, as in {@link octagon}.
- */
 export function stageOutline(side: number, inset = 0): FloorPoint[] {
   return insetOctagon(side / 2, STAGE_CORNER_CUT * side, inset);
 }
 
-/**
- * Gives an octagon of {@link octagon} with each side moved in by a distance. A side of a corner
- * cut moves in by the same distance as the other sides.
- *
- * @param half Half the side of the square, in meters.
- * @param cut The corner cut of the octagon, in meters.
- * @param inset The distance in, in meters.
- * @returns The eight corners, as in {@link octagon}.
- */
 function insetOctagon(half: number, cut: number, inset: number): FloorPoint[] {
   return octagon(half - inset, cut - (2 - Math.SQRT2) * inset);
 }
 
-/**
- * Moves the corners of an outline on the stage top.
- *
- * @param points The corners.
- * @param x The move along x.
- * @param z The move along z.
- * @returns The moved corners.
- */
 function moved(points: readonly FloorPoint[], x: number, z: number): FloorPoint[] {
   return points.map(([px, pz]) => [px + x, pz + z]);
 }
 
-/**
- * Finds if a point of the stage top keeps a margin from the outline of the stage: from the four
- * edges and from the four corner cuts (design 4.5, stage origin).
- *
- * @param x The x of the point, from the stage center.
- * @param z The z of the point, from the stage center.
- * @param side The stage side `S`, in meters.
- * @param margin The margin, in meters.
- * @returns True if the point keeps the margin.
- */
+/** Tests whether `(x, z)` from the stage center keeps `margin` from all eight edges (design 4.5). */
 export function keepsStageMargin(x: number, z: number, side: number, margin: number): boolean {
   const half = side / 2;
   return (
@@ -147,73 +88,42 @@ export function keepsStageMargin(x: number, z: number, side: number, margin: num
   );
 }
 
-/** The panels of the skirt (the sides of the stage): a panel width and a groove between panels. */
 const SKIRT = { panel: 0.5, groove: 0.03 } as const;
 
-/**
- * The front distance `F` from the front edge of the stage to the podium center, with no piano
- * (design 4.5, stage origin).
- */
+/** The distance from the front edge of the stage to the podium center with no piano, in meters (design 4.5). */
 export const PODIUM_FROM_FRONT = 1.0;
 
-/** The podium box: width, height, and depth (design 4.5, props). */
+/** Width, height, and depth in meters (design 4.5). */
 export const PODIUM_SIZE: Vec3 = [1.05, 0.35, 1.05];
 
-/** The thickness of the lighter top plate of the podium. */
 const PODIUM_PLATE = 0.04;
 
-/**
- * The cut corners and the frames of the podium (design 4.5, props), as the podium of
- * `orchestra-latest.png` and `orchestra-side.png`: a box with cut corners, a top plate that stands
- * out a little, a framed panel on the top, and a framed panel on each of the four main sides.
- */
+/** Design 4.5, in meters. */
 export const PODIUM_TRIM = {
-  /** The length that each corner cut of the top plate takes from each of its two edges. */
   cut: 0.1,
-  /** How far the top plate stands out over the body on each side. */
   overhang: 0.02,
-  /** The width of the frame around the panel of the top. */
   topFrame: 0.07,
-  /** The width of the dark groove between the frame of the top and its panel. */
   groove: 0.012,
-  /** The width of the frame around the panel of each main side of the body. */
   sideFrame: 0.05,
-  /** How far a panel of a side stands out of the body. It stays inside the top plate. */
   panelOut: 0.003,
 } as const;
 
-/** The conductor stand on the podium (design 4.5, props). */
+/** Design 4.5, in meters and radians. */
 export const CONDUCTOR_STAND = {
   deskWidth: 0.6,
   deskDepth: 0.45,
-  /**
-   * The height of the desk center above the top of the podium: just below the chest of the bear,
-   * so that the top edge of the desk is at its shoulders. With 1.10 m, the desk is above the
-   * shoulders of the bear, and the beat must stay at the height of its head.
-   */
+  /** Above the podium top. At 1.10 m, the desk stood above the bear shoulders. */
   deskHeight: 0.8,
-  /** The tilt of the desk toward the conductor, as for a music stand. */
   tilt: 30 * MathUtils.DEG2RAD,
   /**
-   * The distance of the post in front of the podium center, toward the orchestra (-z). The stand
-   * stands on the stage, just in front of the podium: its base keeps 8 cm from the front of the
-   * podium. At 0.35 m on the podium, the lower edge of the desk is 0.24 m in front of the bear,
-   * and the belly of the bear (0.36 m) goes through the desk and the score. At 0.6 m in front of
-   * the podium of 1.05 m, the base stands 4.5 cm inside the podium.
+   * In front of the podium center (-z), keeping 8 cm from the podium front. At 0.35 m, the bear
+   * belly went through the score; at 0.6 m, the base stood 4.5 cm inside the podium.
    */
   forward: 0.73,
-  /** The radius of the round base of the post. */
   baseRadius: 0.12,
 } as const;
 
-/**
- * Gives a number from 0 to 1 for two whole numbers, with no state, so that the planks of a stage
- * are the same on each build.
- *
- * @param a The first number.
- * @param b The second number.
- * @returns The number.
- */
+/** Gives a stateless hash from 0 to 1. */
 export function plankHash(a: number, b: number): number {
   let h = Math.imul(a + 0x9e37, 0x85ebca6b) ^ Math.imul(b + 0x7f4a, 0xc2b2ae35);
   h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d);
@@ -221,29 +131,14 @@ export function plankHash(a: number, b: number): number {
   return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
 }
 
-/**
- * Gives the color of one plank: the mean plank color, lighter or darker by up to
- * {@link PLANK_TONE}.
- *
- * @param row The row of the plank, from the back.
- * @param index The plank in its row, from the left.
- * @returns The linear color.
- */
+/** In linear values. */
 export function plankColor(row: number, index: number): Rgb {
   const tone = 1 + PLANK_TONE * (2 * plankHash(row, index) - 1);
   const [r, g, b] = STAGE_COLORS.plank;
   return [r * tone, g * tone, b * tone];
 }
 
-/**
- * Clips a convex polygon of the stage top to the half plane `nx × x + nz × z <= limit`.
- *
- * @param points The corners of the polygon.
- * @param nx The x of the normal of the boundary.
- * @param nz The z of the normal of the boundary.
- * @param limit The limit.
- * @returns The corners of the clipped polygon, in the same order.
- */
+/** Clips a convex polygon to `nx * x + nz * z <= limit`. */
 function clipHalfPlane(
   points: readonly FloorPoint[],
   nx: number,
@@ -267,23 +162,11 @@ function clipHalfPlane(
   return out;
 }
 
-/** The area of the planks: a square with cut corners around the stage center. */
 interface PlankArea {
-  /** Half the side of the square, in meters. */
   readonly half: number;
-  /** The largest `|x| + |z|`: the line of the corner cuts. */
   readonly diagonal: number;
 }
 
-/**
- * Adds a rectangle of the stage top at y = 0, clipped to the area of the planks, as a fan of
- * triangles that face up. A rectangle outside the area adds nothing.
- *
- * @param builder The builder.
- * @param rect The smallest and the largest x, then the smallest and the largest z.
- * @param area The area of the planks.
- * @param color The color.
- */
 function addTopPiece(
   builder: MeshBuilder,
   rect: readonly [number, number, number, number],
@@ -329,14 +212,6 @@ function addTopPiece(
   builder.add(corners, { color });
 }
 
-/**
- * Adds one side of the skirt: panels with grooves between them, from the floor to the lip. The
- * side runs from `from` to `to` on the floor, and its face points out of the stage.
- *
- * @param builder The builder.
- * @param from The start of the side, as x and z.
- * @param to The end of the side, as x and z.
- */
 function addSkirt(builder: MeshBuilder, from: FloorPoint, to: FloorPoint): void {
   const length = Math.hypot(to[0] - from[0], to[1] - from[1]);
   const at = (d: number, y: number): Vec3 => [
@@ -362,23 +237,12 @@ function addSkirt(builder: MeshBuilder, from: FloorPoint, to: FloorPoint): void 
   }
 }
 
-/** One closed outline at one height, for a band of {@link addBand}. */
 export interface Ring {
-  /** The corners, in the order of {@link octagon}. */
+  /** In the order of {@link octagon}. */
   readonly points: readonly FloorPoint[];
-  /** The height of the outline. */
   readonly y: number;
 }
 
-/**
- * Adds a band between two closed outlines of the same count of corners: one quad for each side.
- * The faces point out of the outline and up, when the second outline is higher or further in.
- *
- * @param builder The builder.
- * @param from The first outline.
- * @param to The second outline.
- * @param color The color.
- */
 export function addBand(builder: MeshBuilder, from: Ring, to: Ring, color: Rgb): void {
   const count = from.points.length;
   const corners: number[] = [];
@@ -395,15 +259,6 @@ export function addBand(builder: MeshBuilder, from: Ring, to: Ring, color: Rgb):
   builder.add(corners, { color });
 }
 
-/**
- * Adds a flat polygon at one height as a fan of triangles.
- *
- * @param builder The builder.
- * @param points The corners, in the order of {@link octagon}.
- * @param y The height.
- * @param up True for faces that point up, false for faces that point down.
- * @param color The color.
- */
 export function addCap(
   builder: MeshBuilder,
   points: readonly FloorPoint[],
@@ -421,13 +276,6 @@ export function addCap(
   builder.add(corners, { color });
 }
 
-/**
- * Adds the slab of the stage: the skirt on the eight sides, the bottom, and the raised lip around
- * the top.
- *
- * @param builder The builder.
- * @param side The stage side `S`, in meters.
- */
 function addSlab(builder: MeshBuilder, side: number): void {
   const outline = stageOutline(side);
   for (let i = 0; i < outline.length; i++) {
@@ -447,14 +295,6 @@ function addSlab(builder: MeshBuilder, side: number): void {
   }
 }
 
-/**
- * Adds the planks of the stage top inside the lip: rows from the back to the front, and in each
- * row planks of several lengths from the left to the right, with dark lines between them. The
- * planks at the corners end at the corner cuts.
- *
- * @param builder The builder.
- * @param side The stage side `S`, in meters.
- */
 function addPlanks(builder: MeshBuilder, side: number): void {
   const inner = side / 2 - STAGE_LIP.width;
   const [corner] = stageOutline(side, STAGE_LIP.width);
@@ -473,7 +313,6 @@ function addPlanks(builder: MeshBuilder, side: number): void {
     if (!isLast) {
       addTopPiece(builder, [-inner, inner, plankZ1, z1 + half], area, STAGE_COLORS.seam);
     }
-    // The first plank of a row starts at a staggered place, before the left edge.
     let x0 = -inner - plankHash(row, -1) * (PLANK_LENGTH.min + PLANK_LENGTH.extra);
     for (let index = 0; x0 < inner - 1e-9; index++) {
       const x1 = x0 + PLANK_LENGTH.min + PLANK_LENGTH.extra * plankHash(row, index);
@@ -501,7 +340,6 @@ function addPodium(builder: MeshBuilder, podium: Vec3, stand = true): void {
   const plate = PODIUM_PLATE;
   const body = h - plate;
 
-  // The body: a box with cut corners under the top plate.
   const bodyOutline = moved(insetOctagon(w / 2, trim.cut, trim.overhang), px, pz);
   addBand(
     builder,
@@ -510,7 +348,6 @@ function addPodium(builder: MeshBuilder, podium: Vec3, stand = true): void {
     STAGE_COLORS.podium,
   );
 
-  // A darker panel on each of the four main sides, inside a frame of the body color.
   for (let i = 0; i < bodyOutline.length; i += 2) {
     const [ax, az] = bodyOutline[i] ?? [0, 0];
     const [bx, bz] = bodyOutline[i + 1] ?? [0, 0];
@@ -528,7 +365,6 @@ function addPodium(builder: MeshBuilder, podium: Vec3, stand = true): void {
     });
   }
 
-  // The top plate: its sides, its lower face where it stands out, and a framed panel on the top.
   const plateOutline = moved(octagon(w / 2, trim.cut), px, pz);
   addBand(
     builder,
@@ -552,7 +388,6 @@ function addPodium(builder: MeshBuilder, podium: Vec3, stand = true): void {
     return;
   }
 
-  // The stand stands on the stage in front of the podium, and its desk is below the chest of the bear.
   const desk = CONDUCTOR_STAND;
   const top = h;
   const z = pz - desk.forward;
@@ -563,7 +398,6 @@ function addPodium(builder: MeshBuilder, podium: Vec3, stand = true): void {
     at: transform([px, 0, z]),
   });
   builder.add(box(0.025, post, 0.025), { color, at: transform([px, post / 2, z]) });
-  // The desk is a vertical plate that leans back by the tilt, so its face points to the conductor.
   const tilt = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), -desk.tilt);
   const deskCenter = new Vector3(px, top + desk.deskHeight, z);
   addDesk(
@@ -571,7 +405,6 @@ function addPodium(builder: MeshBuilder, podium: Vec3, stand = true): void {
     box(desk.deskWidth, desk.deskDepth, 0.015),
     transform(toVec3(deskCenter), toQuat(tilt)),
   );
-  // The open score: two pages with a small gap, on the front face of the desk.
   const lift = new Vector3(0, 0, SCORE_PAGE.lift).applyQuaternion(tilt);
   for (const sign of [-1, 1]) {
     const page = box(2 * SCORE_PAGE.halfWidth, 2 * SCORE_PAGE.halfHeight, SCORE_PAGE.thickness);
@@ -583,22 +416,14 @@ function addPodium(builder: MeshBuilder, podium: Vec3, stand = true): void {
   }
 }
 
-/** A page of the open score on the conductor stand, in meters (design 4.5). */
+/** In meters (design 4.5). */
 const SCORE_PAGE = {
   halfWidth: CONDUCTOR_STAND.deskWidth / 4 - 0.015,
   halfHeight: CONDUCTOR_STAND.deskDepth / 2 - 0.03,
   thickness: 0.004,
-  /** The distance of the middle of the page in front of the middle of the desk. */
   lift: 0.0095,
 } as const;
 
-/**
- * Gives the place of an object that stands on the stage and turns around y.
- *
- * @param position The position on the stage.
- * @param facing The turn around y, in radians.
- * @returns The place.
- */
 function stagePlace(position: Vec3, facing: number): Transform {
   return transform(
     position,
@@ -607,15 +432,8 @@ function stagePlace(position: Vec3, facing: number): Transform {
 }
 
 /**
- * Gives the sheets of music of a layout (design 4.5): the sheet of each music stand, the sheet on
- * the desk of each piano, and the two pages of the score on the conductor stand. The scene draws
- * staff lines and notes on them. The piano does not move in a pose, so its sheet stays at its
- * place in the bind pose of the player.
- *
- * @param layout The layout of a score.
- * @param models The player models of the score, which give the place of each piano.
- * @returns 12 numbers for each sheet: x, y, z of its corners at the lower left, the lower right,
- *   the upper right, and the upper left, as its reader sees it ({@link deskSheetCorners}).
+ * Gives the music sheet quads of a layout as 12 numbers for each sheet in {@link deskSheetCorners}
+ * order (design 4.5).
  */
 export function buildSheets(layout: SceneLayout, models: ModelCache): Float32Array {
   const corners: number[] = [];
@@ -655,54 +473,21 @@ export function buildSheets(layout: SceneLayout, models: ModelCache): Float32Arr
   return new Float32Array(corners);
 }
 
-/**
- * The parts of the stage mesh that a venue can give (design 4.5, props): the top and the edge.
- * The outline of the stage ({@link stageOutline}), its top at y = 0, the podium, and the conductor
- * stand are the same in each venue, because the layout, the seats, the poses, and the camera
- * depend on them.
- */
+/** The venue-supplied top and edge of the stage; the outline, y = 0 top, and podium stay fixed (design 4.5). */
 export interface StageParts {
-  /**
-   * Adds the top of the stage: faces that point up at y = 0, from the edge in.
-   *
-   * @param builder The builder.
-   * @param side The stage side `S`, in meters.
-   */
   readonly addTop: (builder: MeshBuilder, side: number) => void;
-  /**
-   * Adds the edge of the stage: its sides, from the floor at -{@link STAGE_THICKNESS} up, and its
-   * rim around the top. The edge stays in the outline and within {@link STAGE_EDGE_ROOM} of it,
-   * so that it touches no player and no prop.
-   *
-   * @param builder The builder.
-   * @param side The stage side `S`, in meters.
-   */
+  /** Must stay inside the outline and within {@link STAGE_EDGE_ROOM} so it touches no player or prop. */
   readonly addEdge: (builder: MeshBuilder, side: number) => void;
 }
 
-/**
- * The width of the band of the stage top along the outline that the edge of a venue can use, in
- * meters. The layout keeps each chair, stand, and instrument farther from the outline
- * (`EDGE_MARGIN` of `models/layout-scene.ts`).
- */
+/** In meters (`EDGE_MARGIN` of `models/layout-scene.ts`). */
 export const STAGE_EDGE_ROOM = 0.3;
 
-/** The parts of the walnut stage of the concert hall: the planks, and the skirt with the lip. */
 export const WALNUT_PARTS: StageParts = { addTop: addPlanks, addEdge: addSlab };
 
 /**
- * Builds the static mesh of the stage: the edge and the top of the venue, the podium, and the
- * conductor stand (design 4.4, 4.5). The walnut stage has a skirt, a raised lip, and planks. The
- * outline has eight sides: the corners are cut, as in `orchestra-latest.png`. The stage has no
- * steps, as in `mockup.png` and `scene.png`. The world origin is the stage center on the top of
- * the stage, and +z points to the audience.
- *
- * @param stageSide The stage side `S`, in meters.
- * @param podium The podium center of the layout, or `null` for a chamber group, which has no
- *   podium (design 4.2). The podium is 1.0 m behind the front edge, or further with a soloist
- *   (design 4.5, stage origin).
- * @param parts The top and the edge of the venue.
- * @returns The mesh data. All vertices follow bone 0.
+ * Builds the static stage mesh centered on the origin at y = 0 with +z toward the audience
+ * (design 4.2, 4.4, 4.5). Pass `null` for `podium` in a chamber group.
  */
 export function buildStage(
   stageSide: number,
@@ -718,13 +503,7 @@ export function buildStage(
   return builder.build();
 }
 
-/**
- * Builds the podium with the conductor stand on it (design 4.5, props), for a view of the
- * conductor alone. The podium center is on the origin, and its bottom is at y = 0.
- *
- * @param stand False for the podium alone.
- * @returns The mesh data. All vertices follow bone 0.
- */
+/** Builds the podium at the origin with its bottom at y = 0 (design 4.5). */
 export function buildPodium(stand = true): MeshData {
   const builder = new MeshBuilder();
   addPodium(builder, [0, 0, 0], stand);
