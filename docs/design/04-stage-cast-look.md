@@ -841,7 +841,7 @@ interface SeatExtras {
                                                 |
                                                 v
                                             the scene: one SkinnedMesh, 4 bones and morph
-                                            targets (scene/player.ts)
+                                            targets (packages/render/src/player.ts)
 ```
 
 - **Retarget.** The app keeps its own motion (5.3, 5.4), so it drives the body bones from the
@@ -954,11 +954,11 @@ when no light value can match the lit pixels of the reference.
 **Colors**
 
 - **Scene colors.** `SCENE_COLORS` of `models/colors.ts` (chairs, stands, sheets), `STAGE_COLORS`
-  of `models/props.ts` (stage, risers, podium), and `HALL_COLORS` of `scene/hall.ts`. The hall is
-  a room of warm cream plaster, deep red brown wood, gold, and red cloth under an amber light
-  (`HALL_LIGHT`). The wood of the walls, the organ case, and the skirt of the stage is a deep red
-  brown with no green and no gray in it, as in `hall-target.webp`. The ivory has a little pink in
-  it, so that it does not read as khaki in a dim light. The boards of the stage get a red tint in
+  of `models/props.ts` (stage, risers, podium), and `HALL_COLORS` of `packages/render/src/hall.ts`.
+  The hall is a room of warm cream plaster, deep red brown wood, gold, and red cloth under an amber
+  light (`HALL_LIGHT`). The wood of the walls, the organ case, and the skirt of the stage is a deep
+  red brown with no green and no gray in it, as in `hall-target.webp`. The ivory has a little pink
+  in it, so that it does not read as khaki in a dim light. The boards of the stage get a red tint in
   the hall only (`HALL_WOOD.stageTint`). The room above the stage is darker than the stage. The
   stage is an amber wood with a tone for each plank and dark seams, and a baked light
   (`SIDE_GLOW`) keeps its sides from black. The chairs are a honey wood. The music stands are
@@ -984,15 +984,16 @@ when no light value can match the lit pixels of the reference.
 All meshes share the values of one `MeshStandardMaterial` with vertex colors and crease normals
 (`models/shading.ts`), so each player has one material and one draw call. Each program variant
 of the players (skin, morph count) gets its own copy of the material and a depth material
-(`scene/variants.ts`), and the scene pass draws the players of one copy together. A pass draws a
-player only when its camera sees the sphere of the pose (`scene/bounds.ts`). A frame poses only
-the players whose cull sphere or whose shadow meets the view of the camera (`scene/pose-cull.ts`,
-9.7). The corners with the same values share one vertex, and the depth passes and the shadow maps
-draw a depth geometry with only the positions, the skin, and the morph positions
-(`scene/shared-corners.ts`), so the GPU skins each vertex one time. The bone matrices of a player
-are the matrices of its pose in the axes of the mesh, and the mesh uses the detached bind mode of
-three.js with the identity bind matrix (`FrameSkeleton` of `scene/player.ts`). Each triangle has a
-finish (`FINISHES` of `models/mesh.ts`):
+(`packages/render/src/variants.ts`), and the scene pass draws the players of one copy together. A
+pass draws a player only when its camera sees the sphere of the pose
+(`packages/render/src/bounds.ts`). A frame poses only the players whose cull sphere or whose shadow
+meets the view of the camera (`packages/render/src/pose-cull.ts`, 9.7). The corners with the same
+values share one vertex, and the depth passes and the shadow maps draw a depth geometry with only
+the positions, the skin, and the morph positions (`packages/render/src/shared-corners.ts`), so the
+GPU skins each vertex one time. The bone matrices of a player are the matrices of its pose in the
+axes of the mesh, and the mesh uses the detached bind mode of three.js with the identity bind matrix
+(`FrameSkeleton` of `packages/render/src/player.ts`). Each triangle has a finish (`FINISHES` of
+`models/mesh.ts`):
 
 | Finish    | Parts                                                     | Intent                                                                |
 | --------- | --------------------------------------------------------- | --------------------------------------------------------------------- |
@@ -1007,21 +1008,21 @@ finish (`FINISHES` of `models/mesh.ts`):
 
 Each finish also has a factor of the reflection of the environment (`reflection`). The red
 channel of the finish table holds it, and the player shader scales the reflection by it
-(`addFinishReflection()` of `scene/geometry.ts`). Reason: the hall is dark, so the physical
-reflection of a polished finish shows almost nothing, and a full metalness looks black. With the
-factor, the brass, the copper, the lacquer, and the string varnish show the warm lamps and the lit
-stage. The fur stays matte with the factor 1.
+(`addFinishReflection()` of `packages/render/src/geometry.ts`). Reason: the hall is dark, so the
+physical reflection of a polished finish shows almost nothing, and a full metalness looks black.
+With the factor, the brass, the copper, the lacquer, and the string varnish show the warm lamps and
+the lit stage. The fur stays matte with the factor 1.
 
 A body shows a color map of its fur in place of its face colors (`Body.texture`). The module
 holds the image path and the code of the texture point of each fur corner, and the module
 `<s>-uvs.ts` holds the points, which load after the first frame (7.2). A player of such a body
 takes a copy of the shared material with the map (`bodyMapMaterial()` of
-`scene/body-texture.ts`), and its geometry holds the points as `uv1`. The shader takes the texel in
-place of the vertex color of each corner with a point, so the light, the finish table, the fill,
-and the grade stay. The gloss nose, the whiskers, the bead eyes, and the instrument keep their
-colors. The eyes of the mesh take the map with the finish of 4.4 ("Rules of the Tripo bodies").
-Until the image is on the GPU, the body shows its face colors. The first draw starts the load of
-the image (7.2).
+`packages/render/src/body-texture.ts`), and its geometry holds the points as `uv1`. The shader takes
+the texel in place of the vertex color of each corner with a point, so the light, the finish table,
+the fill, and the grade stay. The gloss nose, the whiskers, the bead eyes, and the instrument keep
+their colors. The eyes of the mesh take the map with the finish of 4.4 ("Rules of the Tripo
+bodies"). Until the image is on the GPU, the body shows its face colors. The first draw starts the
+load of the image (7.2).
 
 The map tools of `tools/rig/` make the color maps from the map of each Tripo FBX
 (`tools/rig/tripo-maps.py <s>`, or a tool of the species, such as `tools/rig/polar-bear-maps.py`).
@@ -1031,9 +1032,9 @@ its palette (`bodyMapOf()`), and a palette with no map shows its face colors, so
 shows the red map. The tan map moves only the orange fur of the source (`TAN_STEP` of
 `tools/rig/fox-maps.py`), because the tan fox needs the smallest change that reads as tan.
 
-Such a body also gets the fur shading of `scene/fur.ts` (`FUR_LOOK`), only on its fur faces: the
-faces with texture points and the finish `matte`. The eyeballs, the gloss nose, and the `plain`
-faces keep the shared shading.
+Such a body also gets the fur shading of `packages/render/src/fur.ts` (`FUR_LOOK`), only on its fur
+faces: the faces with texture points and the finish `matte`. The eyeballs, the gloss nose, and the
+`plain` faces keep the shared shading.
 
 - **Sheen.** The shader turns on the sheen lobe of three.js ("Charlie", Estevez and Kulla 2017),
   as velvet has it. It is strong where the view grazes the surface and weak where the surface
@@ -1057,8 +1058,8 @@ faces keep the shared shading.
   gives both maps, so each dark groove of the color map is also a groove of the normals. Thus
   short and weak strands keep the fur from a look of carved wood or clay.
 
-Each venue can have its own stage (`StageStyle` of `scene/stage.ts`). A style holds the parts of
-the stage mesh (`StageParts` of `models/stage.ts`) and its surface (`StageSurface`):
+Each venue can have its own stage (`StageStyle` of `packages/render/src/stage.ts`). A style holds
+the parts of the stage mesh (`StageParts` of `models/stage.ts`) and its surface (`StageSurface`):
 
 - **Fixed parts.** The outline with its cut corners (`stageOutline()`), the top at y = 0, the
   podium, and the conductor stand are the same in each venue, because the layout, the seats, the
@@ -1089,8 +1090,9 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
 
 **Light and render**
 
-`scene/lights.ts` holds the lights, `scene/light-pool.ts` the pool, `models/beam.ts` and
-`scene/beam.ts` the light places and the beams, and `scene/solo-light.ts` the solo light.
+`packages/render/src/lights.ts` holds the lights, `packages/render/src/light-pool.ts` the pool,
+`models/beam.ts` and `packages/render/src/beam.ts` the light places and the beams, and
+`packages/render/src/solo-light.ts` the solo light.
 
 ```text
           rim light (behind, high, no shadow)
@@ -1121,13 +1123,13 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
   stage, because their frames hold players outside such a sphere.
 - **Rim lights** (`RIM_LIGHT`, `RIM_PLACE`). Warm spotlights far behind and high light the heads
   and the shoulders, so the players stand out of the dark hall. They cast no shadow, so the shadows
-  keep one direction. The vertex shaders calculate them (`scene/rim-light.ts`), because a
-  spotlight costs GPU time on each lit pixel (9.7). On the players, the rim light wraps a little
-  past the edge of each body (`RIM_LIGHT.wrap`), because fur scatters the light under its tips.
-  The stage floor takes only the part `RIM_LIGHT.floor` of a rim light (`rimFloor` of the venue
-  look), because a full rim light on the floor would fill the shadows of the key light. A thin ear
-  passes a part of the rim light to its side away from the lamp, with a warm tint (`EAR_GLOW`), as
-  the skin of a real ear glows in a back light. The vertex shader finds the ears by the skin
+  keep one direction. The vertex shaders calculate them (`packages/render/src/rim-light.ts`),
+  because a spotlight costs GPU time on each lit pixel (9.7). On the players, the rim light wraps a
+  little past the edge of each body (`RIM_LIGHT.wrap`), because fur scatters the light under its
+  tips. The stage floor takes only the part `RIM_LIGHT.floor` of a rim light (`rimFloor` of the
+  venue look), because a full rim light on the floor would fill the shadows of the key light. A thin
+  ear passes a part of the rim light to its side away from the lamp, with a warm tint (`EAR_GLOW`),
+  as the skin of a real ear glows in a back light. The vertex shader finds the ears by the skin
   weights of the bones `ear_L` and `ear_R`.
 - **Side and back-row lights** (`SIDE_LIGHT`, `BACK_ROW_LIGHT`). Weak cross lights from the
   front corners. They cast no shadow (2.6), so the key light alone casts the shadows. The
@@ -1143,10 +1145,11 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
   of the key light. The pool has the shape of the cone cut by the stage top, with a flat middle
   and a soft edge, and it follows the slant of the beam. A mirror pair of lamps has mirror pools.
   Only the hall has pools (`lampPool` of the venue look).
-- **Eye light** (`EYE_LIGHT_LOOK`, `scene/eye-light.ts`). As the eye light of a film set, a lamp
-  up and to the left of the camera gives each eyeball of the finish `eye` a soft highlight. Only
-  these pixels see it, and it follows the camera in each camera mode. Reason: the key light comes
-  from the back, so the stage lamps give such an eye no clear highlight from the front.
+- **Eye light** (`EYE_LIGHT_LOOK`, `packages/render/src/eye-light.ts`). As the eye light of a film
+  set, a lamp up and to the left of the camera gives each eyeball of the finish `eye` a soft
+  highlight. Only these pixels see it, and it follows the camera in each camera mode. Reason: the
+  key light comes from the back, so the stage lamps give such an eye no clear highlight from the
+  front.
   - The highlight is a GGX lobe scaled to 1 at its middle, so `strength` gives its light and
     `roughness` its size and its soft edge. It reads the normal of the true sphere of the ball,
     so it stays round on the few faces of the ball.
@@ -1157,12 +1160,12 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
     (`eyeBallsOf()`). The axis is their vector area, which is zero on a closed ball, so a hand rig
     deletes the back faces of a closed ball.
   - It adds only a highlight. Each other body keeps its material (`eyeLightMaterial()` of
-    `scene/player.ts`).
+    `packages/render/src/player.ts`).
 - **Beams** (`LAMP_RIG`, `BEAM_LOOK`). Each lamp gives one beam: a cone from its lens to its foot
   on the stage top. In the hall, the lamps hang out of sight in the ceiling over the audience
-  (`lampsOf()` of `scene/venue.ts`, `HALL_SLOTS`). A lamp so far from the stage has a narrow cone
-  that starts as wide as its lens, so its pool stays as wide as the pool of a near lamp. The other
-  venues keep the row of `LAMP_RIG` over the stage.
+  (`lampsOf()` of `packages/render/src/venue.ts`, `HALL_SLOTS`). A lamp so far from the stage has a
+  narrow cone that starts as wide as its lens, so its pool stays as wide as the pool of a near lamp.
+  The other venues keep the row of `LAMP_RIG` over the stage.
   - The lamps stand in mirror pairs about the middle line of the stage, with one lamp on the line,
     and each pair aims inward at mirror feet (`LAMP_RIG.focus`). Each lamp has the same strength.
     Thus the beams, their cones, and their pools are mirror images. The key light keeps its place
@@ -1198,10 +1201,11 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
   body, because a coarse box gives a hard, boxy shadow, and the shadow map holds the shadows of
   the players. The other venues keep a value of 0.
 - **Other terms.** Each layout bakes the soft key shadow on the stage one time
-  (`scene/stage-bake.ts`), because the props and the stage do not move. A close shot adds a soft
-  key and a kicker on the shade side of the subject (`scene/shot-light.ts`, 5.6). Room haze gives
-  the back rows of the other venues an aerial depth (`ROOM_HAZE`). A solo turns the key light, the
-  pool, and the beams to the soloed players (`soloAim()`, 2.4).
+  (`packages/render/src/stage-bake.ts`), because the props and the stage do not move. A close shot
+  adds a soft key and a kicker on the shade side of the subject
+  (`packages/render/src/shot-light.ts`, 5.6). Room haze gives the back rows of the other venues an
+  aerial depth (`ROOM_HAZE`). A solo turns the key light, the pool, and the beams to the soloed
+  players (`soloAim()`, 2.4).
 - **Hall air** (`HALL_AIR`). The hall has a thin haze of its own, as the fine dust in the air of a
   real hall. It gives the upper wall, the organ, the far boxes, and the back of the room a faint
   aerial depth: their darks lift a little, and they stay crisp. It starts behind the subject and
@@ -1220,11 +1224,11 @@ the sky), except on a slope of the lip, where it reads the bake a little beside 
 
 **Hall and venues**
 
-The concert hall (`HALL` of `scene/hall.ts`) is the default venue (`DEFAULT_SCENE` of
-`scene/venue.ts`) and scales with the stage side (`hallUnit()`). It is a shoebox hall, as the
-Golden Hall of Vienna or Boston Symphony Hall: a tall rectangular room with straight walls. This
-form of a real hall wins over the round hall that `scene.png` shows (design 1). The section "Use
-in the app" of `docs/reference/hall-reference.md` gives the forms of each part, with their
+The concert hall (`HALL` of `packages/render/src/hall.ts`) is the default venue (`DEFAULT_SCENE` of
+`packages/render/src/venue.ts`) and scales with the stage side (`hallUnit()`). It is a shoebox hall,
+as the Golden Hall of Vienna or Boston Symphony Hall: a tall rectangular room with straight walls.
+This form of a real hall wins over the round hall that `scene.png` shows (design 1). The section
+"Use in the app" of `docs/reference/hall-reference.md` gives the forms of each part, with their
 sources. This section gives the rules and the code of each part.
 
 - **Motifs.** The organ has no crest, and no emblem stands over it. As ornament, the hall uses
@@ -1243,16 +1247,16 @@ sources. This section gives the rules and the code of each part.
   behind the back edge of the stage outline, so that the stage is as deep as the orchestra and the
   choir need (`HALL.length`, `HALL.centerZ`). The wall at the audience end is behind the default
   camera of a wide window. The default view of a tall window comes into the room (camera).
-- **Walls.** Each wall is one quad that turns into the room. The shader (`scene/hall-shader.ts`)
-  draws the wainscot, the pilasters, the fields of wood, the curtains, and the tall windows from
-  the world position, and the attic over the order (`atticPanel()`). Wood is the largest part of
-  the room, ivory the second, and gold and red velvet the accents. Under the lowest balcony, real
-  pilasters stand at the edges of the bays (`addWallPilasters()` of `scene/hall-pilaster.ts`,
-  `PILASTER`). The wall at the audience end has a door of two leaves (`stageDoorBay()`,
-  `doorLeaves()`). A wall holds an odd number of bays (`HALL.bay`), so that its middle bay stands at
-  its middle. A window stands in every second bay, except the bays of the slat walls and of the
-  boxes (`uPlain`). Where a pane or a slat is smaller than a few pixels, its lines fade to their
-  mean, so that the grid makes no moiré.
+- **Walls.** Each wall is one quad that turns into the room. The shader
+  (`packages/render/src/hall-shader.ts`) draws the wainscot, the pilasters, the fields of wood, the
+  curtains, and the tall windows from the world position, and the attic over the order
+  (`atticPanel()`). Wood is the largest part of the room, ivory the second, and gold and red velvet
+  the accents. Under the lowest balcony, real pilasters stand at the edges of the bays
+  (`addWallPilasters()` of `packages/render/src/hall-pilaster.ts`, `PILASTER`). The wall at the
+  audience end has a door of two leaves (`stageDoorBay()`, `doorLeaves()`). A wall holds an odd
+  number of bays (`HALL.bay`), so that its middle bay stands at its middle. A window stands in every
+  second bay, except the bays of the slat walls and of the boxes (`uPlain`). Where a pane or a slat
+  is smaller than a few pixels, its lines fade to their mean, so that the grid makes no moiré.
 - **Light of the room.** The hall is at night, so the windows give no light (`HALL_LIGHT.moon`
   gives only a faint reflection). No light in the hall is cool or blue, because a cool light made
   the room look cold and empty. The light of the room is amber (`HALL_LIGHT`), and the room above
@@ -1268,15 +1272,16 @@ sources. This section gives the rules and the code of each part.
   the room is never an empty black box, and no surface is gray. The stage keeps the amber of its
   wood, so the stage and the players stay the warmest part of each frame.
 - **Order.** One Corinthian order of pilasters runs around the room on the upper level (`ORDER`,
-  `addOrder()` of `scene/hall-order.ts`), as a superposed order puts the lightest order on the top
-  story. The full entablature runs over the pilasters at one height (`ORDER.top`), around the room
-  and over the organ. In the middle of each bay, the frieze holds the name of a composer in gilded
-  capitals (`COMPOSERS` and `nameUniforms()` of `scene/hall-names.ts`). The app draws the names
-  into a canvas at run time (`NAME_ATLAS`), with classical serif fonts and the common serif fonts
-  of each platform, so the download does not grow. The bays count from the stage, so Beethoven
-  stands nearest to the stage. The frieze over the organ has no name, so that the wall over the
-  organ stays calm. Without a canvas, each bay keeps a wreath. A quad gives the place across its
-  face to the shader (`vAcross`), so the flutes and the leaves fit each face.
+  `addOrder()` of `packages/render/src/hall-order.ts`), as a superposed order puts the lightest
+  order on the top story. The full entablature runs over the pilasters at one height (`ORDER.top`),
+  around the room and over the organ. In the middle of each bay, the frieze holds the name of a
+  composer in gilded capitals (`COMPOSERS` and `nameUniforms()` of
+  `packages/render/src/hall-names.ts`). The app draws the names into a canvas at run time
+  (`NAME_ATLAS`), with classical serif fonts and the common serif fonts of each platform, so the
+  download does not grow. The bays count from the stage, so Beethoven stands nearest to the stage.
+  The frieze over the organ has no name, so that the wall over the organ stays calm. Without a
+  canvas, each bay keeps a wreath. A quad gives the place across its face to the shader (`vAcross`),
+  so the flutes and the leaves fit each face.
 - **Corner shade** (`HALL_AO`). The shell shader darkens the corners softly, as the ambient
   occlusion of a film render: where a wall meets the floor or the stage, under a slab and the
   ceiling, in a box, and at the foot of a seat back. It finds the shade from the height above the
@@ -1288,88 +1293,89 @@ sources. This section gives the rules and the code of each part.
   (`HALL_MATERIAL.metalGlint`), so the gilding sparkles as the camera moves. A glint is small and
   never a wet or a plastic sheen. The seats add a soft light at a flat angle, as velvet does.
 - **Stage wall.** The wall behind the stage has a panelled part under the organ (`STAGE_WALL`,
-  `addStageWall()` of `scene/hall-stage-wall.ts`), the backdrop of nearly each shot. Its parts
-  have a fixed kind (`FIXED_KIND`), so that they never fade. A warm wash (`HALL_LIGHT.endWash`)
-  lights this wall, the case of the organ, and its ledge, so that the stage end ranks above the
-  side walls and below the players.
+  `addStageWall()` of `packages/render/src/hall-stage-wall.ts`), the backdrop of nearly each shot.
+  Its parts have a fixed kind (`FIXED_KIND`), so that they never fade. A warm wash
+  (`HALL_LIGHT.endWash`) lights this wall, the case of the organ, and its ledge, so that the stage
+  end ranks above the side walls and below the players.
 - **Stage.** The stage fills the room from the left wall to the right wall and from the wall
-  behind it to a curved front edge (`hallStage()` of `scene/hall-stage.ts`), an arc that bulges
-  toward the audience (`StageFront` of `scene/hall-front.ts`, `HALL.front`). The arc keeps each
-  footprint of the layout on the stage. The top has boards across the full width with the tones of
-  the walnut stage (`HALL_WOOD.stageTint`) and no raised lip, cut at the arc and at the slat walls.
-  The cut at the slat walls leaves no floor behind them, because the floor gloss (`FLOOR_GLOSS`)
-  reads the depth of the stage mesh and showed a veil on the slat walls. The top is at y = 0, so
-  the podium stands on it with no seam. The layout of the players does not change.
+  behind it to a curved front edge (`hallStage()` of `packages/render/src/hall-stage.ts`), an arc
+  that bulges toward the audience (`StageFront` of `packages/render/src/hall-front.ts`,
+  `HALL.front`). The arc keeps each footprint of the layout on the stage. The top has boards across
+  the full width with the tones of the walnut stage (`HALL_WOOD.stageTint`) and no raised lip, cut
+  at the arc and at the slat walls. The cut at the slat walls leaves no floor behind them, because
+  the floor gloss (`FLOOR_GLOSS`) reads the depth of the stage mesh and showed a veil on the slat
+  walls. The top is at y = 0, so the podium stands on it with no seam. The layout of the players
+  does not change.
 - **Stalls.** The floor in front of the stage holds flat rows of red seats that face the stage
-  (`addStalls()` of `scene/hall-seats.ts`, `SEATS`, `seatBlocks()`). The first row stands
-  `SEATS.stalls.frontGap` in front of the curved edge, and the front of the stalls follows the
-  curve in steps. A seat has the size of a person in meters, for each size of the stage. A red
+  (`addStalls()` of `packages/render/src/hall-seats.ts`, `SEATS`, `seatBlocks()`). The first row
+  stands `SEATS.stalls.frontGap` in front of the curved edge, and the front of the stalls follows
+  the curve in steps. A seat has the size of a person in meters, for each size of the stage. A red
   carpet lies in front of the stage and in each aisle (`addCarpets()`). The seats stay empty, and
   the house is the lowest rank of the light. A soft warm fall of the light
   (`HALL_LIGHT.seatGlow`) and a faint warm edge (`HALL_LIGHT.seatEdge`) keep the rows from black
   slabs, and the rows nearest to the camera fall into a deep warm shade.
 - **Apron.** The front of the stage runs along its curved front edge (`addApron()` of
-  `scene/hall-apron.ts`, `frontCorners()`): a dark plinth, a panelled skirt of warm wood, a gilded
-  bead (`SKIRT`), and a round lip of polished wood (`NOSING`, kind `lip`) that covers the ends of
-  the boards. The lit stage spills a warm light on the skirt (`HALL_LIGHT.apronSpill`), so the
-  skirt is never a black band.
+  `packages/render/src/hall-apron.ts`, `frontCorners()`): a dark plinth, a panelled skirt of warm
+  wood, a gilded bead (`SKIRT`), and a round lip of polished wood (`NOSING`, kind `lip`) that covers
+  the ends of the boards. The lit stage spills a warm light on the skirt (`HALL_LIGHT.apronSpill`),
+  so the skirt is never a black band.
 - **Balconies.** Two tiers of balcony (`HALL.tiers`) run along the two long walls and the wall at
-  the audience end, as a U (`addBalconies()` of `scene/hall-balcony.ts`, `BALCONY`, `addPillar()`).
-  The mouldings and the pillars are boxes (`addBox()`), so that they have depth.
+  the audience end, as a U (`addBalconies()` of `packages/render/src/hall-balcony.ts`, `BALCONY`,
+  `addPillar()`). The mouldings and the pillars are boxes (`addBox()`), so that they have depth.
 - **Boxes.** On each side wall, the first bays after the slat walls (`BALCONY.boxBays`) hold
-  separate boxes on three levels (`addBoxesSteps()` of `scene/hall-boxes.ts`, `BOXES`). A box has
-  a front that curves toward the hall and swells as a bowl (`BOXES.profile`), with a carved band
-  (`boxCarving()`, `boxUniforms()`). The gold stays in thin beads, in edges, and in carving, and
-  never makes a broad flat band. A warm wash lights the fronts of the boxes and of the balconies
-  (`HALL_LIGHT.boxWash`). The drapes stay narrow at the lintel, so that the opening reads as a
-  frame. A box takes the place of the open front, the pillars, and the seats of the balcony in its
-  bays.
+  separate boxes on three levels (`addBoxesSteps()` of `packages/render/src/hall-boxes.ts`,
+  `BOXES`). A box has a front that curves toward the hall and swells as a bowl (`BOXES.profile`),
+  with a carved band (`boxCarving()`, `boxUniforms()`). The gold stays in thin beads, in edges, and
+  in carving, and never makes a broad flat band. A warm wash lights the fronts of the boxes and of
+  the balconies (`HALL_LIGHT.boxWash`). The drapes stay narrow at the lintel, so that the opening
+  reads as a frame. A box takes the place of the open front, the pillars, and the seats of the
+  balcony in its bays.
 - **Statues.** A niche stands above the upper balcony, in the middle of each bay that has no
-  window and no box (`STATUES`, `addStatues()` of `scene/hall-statues.ts`). Each niche holds a
-  classical urn on a pedestal (`addUrn()`), because a figure of a few boxes looks crude at the
-  distances of the app.
+  window and no box (`STATUES`, `addStatues()` of `packages/render/src/hall-statues.ts`). Each niche
+  holds a classical urn on a pedestal (`addUrn()`), because a figure of a few boxes looks crude at
+  the distances of the app.
 - **Organ.** The organ stands on the wall behind the stage, high above the stage, as the crown of
-  the room (`ORGAN`, `addOrgan()` of `scene/hall-organ.ts`), symmetric about the stage axis. The
-  case has towers and flats (`ORGAN.sections`). A pipe shade of gilded carving fills the space over
-  the pipes (kind `tracery`). The carving is a trellis of diagonal bars, because a lattice of
-  quatrefoils reads as the tracery of a church. The shader draws the mouth of each pipe (`uPipe` of
-  `organUniforms()`) and the bands of polished tin (`ORGAN.pipe.tin`). A warm wash from above
-  (`HALL_LIGHT.organWash`) tints the upper part of the pipes a soft gold. Each other face of the
-  case has the kind offset `ORGAN_KIND`, so that the wash of the stage end lights it. No window
+  the room (`ORGAN`, `addOrgan()` of `packages/render/src/hall-organ.ts`), symmetric about the stage
+  axis. The case has towers and flats (`ORGAN.sections`). A pipe shade of gilded carving fills the
+  space over the pipes (kind `tracery`). The carving is a trellis of diagonal bars, because a
+  lattice of quatrefoils reads as the tracery of a church. The shader draws the mouth of each pipe
+  (`uPipe` of `organUniforms()`) and the bands of polished tin (`ORGAN.pipe.tin`). A warm wash from
+  above (`HALL_LIGHT.organWash`) tints the upper part of the pipes a soft gold. Each other face of
+  the case has the kind offset `ORGAN_KIND`, so that the wash of the stage end lights it. No window
   stands in the part of the wall behind the organ.
 - **Slat walls.** On each side of the organ, a tall wall of vertical slats of warm wood angles
   toward the audience like a shell around the stage (`SPLAY`, `addSplay()`, `splayWalls()` of
-  `scene/hall-splay.ts`, kind `slat`). The slats are lighter than the case (`HALL_COLORS.slat`), and
-  each slat has a small change of tone and of hue toward red (`HALL_WOOD.slatTone`,
-  `HALL_WOOD.slatHue`), so that no slat turns olive or gray in the dark. A hidden lamp at the foot
-  (`HALL_WOOD.slatGlow`, `HALL_WOOD.slatReach`), a wash along the wall (`HALL_WOOD.slatWash`,
-  `HALL_WOOD.slatWashReach`), and a soft band on each slat (`HALL_WOOD.slatBand`) make the wall glow
-  amber, below the players in the rank of the light. The wall reaches `SPLAY.bays` bays of the side
-  wall.
+  `packages/render/src/hall-splay.ts`, kind `slat`). The slats are lighter than the case
+  (`HALL_COLORS.slat`), and each slat has a small change of tone and of hue toward red
+  (`HALL_WOOD.slatTone`, `HALL_WOOD.slatHue`), so that no slat turns olive or gray in the dark. A
+  hidden lamp at the foot (`HALL_WOOD.slatGlow`, `HALL_WOOD.slatReach`), a wash along the wall
+  (`HALL_WOOD.slatWash`, `HALL_WOOD.slatWashReach`), and a soft band on each slat
+  (`HALL_WOOD.slatBand`) make the wall glow amber, below the players in the rank of the light. The
+  wall reaches `SPLAY.bays` bays of the side wall.
 - **Ceiling.** The ceiling is one quad that turns down (`addCeiling()` of
-  `scene/hall-ceiling.ts`), with coffers (`ceilingPlan()`, `CEILING.coffer`), beams (`CEILING.beam`,
-  `addBeams()`, `ceilingUniforms()`), a cove (`COVE`, `addCove()` of `scene/hall-cove.ts`), and a
-  cornice (`CEILING.cornice`). A chandelier hangs in every second coffer of the middle column
-  (`CEILING.chandelier`, `addRing()`, `addBeads()`), close under the ceiling, so that it does not
-  hide the top of the organ. The crystal is a warm champagne white (`lampMaterial()` of
-  `scene/hall-lamps.ts`), and a hash turns each facet a little, so the glints sparkle as the camera
-  moves. A faint warm base light (`HALL_LIGHT.ceiling`) keeps the coffers readable in a deep
-  shade. A chandelier never fades, because it hangs high.
+  `packages/render/src/hall-ceiling.ts`), with coffers (`ceilingPlan()`, `CEILING.coffer`), beams
+  (`CEILING.beam`, `addBeams()`, `ceilingUniforms()`), a cove (`COVE`, `addCove()` of
+  `packages/render/src/hall-cove.ts`), and a cornice (`CEILING.cornice`). A chandelier hangs in
+  every second coffer of the middle column (`CEILING.chandelier`, `addRing()`, `addBeads()`), close
+  under the ceiling, so that it does not hide the top of the organ. The crystal is a warm champagne
+  white (`lampMaterial()` of `packages/render/src/hall-lamps.ts`), and a hash turns each facet a
+  little, so the glints sparkle as the camera moves. A faint warm base light (`HALL_LIGHT.ceiling`)
+  keeps the coffers readable in a deep shade. A chandelier never fades, because it hangs high.
 - **Beam slots.** Each lamp of the beams stands in a dark slot in the middle of a coffer of one
-  row, in mirror pairs (`HALL_SLOTS`, `slotLamps()` of `scene/hall-slots.ts`, `uSlots`). Its lens
-  shows as a small, dim, warm point (`HALL_SLOTS.lensLight`) only to a camera in front of the
-  lamp, so a camera behind the lamp sees no glare spot.
+  row, in mirror pairs (`HALL_SLOTS`, `slotLamps()` of `packages/render/src/hall-slots.ts`,
+  `uSlots`). Its lens shows as a small, dim, warm point (`HALL_SLOTS.lensLight`) only to a camera in
+  front of the lamp, so a camera behind the lamp sees no glare spot.
 - **Lamps.** Each lamp of the walls, of the rails, and of the boxes is a brass sconce with a glass
-  shade (`addSconce()` and `SCONCE` of `scene/hall-lamps.ts`), with a soft glow disc (`HALL.glow`).
-  The wall behind the stage has no lamp in the middle (`HALL.wallLamps.backGap`), because a lamp
-  there floats above the orchestra and near the title of the first screen (2.8). The shell shader
-  gives each sconce of the wall a scallop of warm light (`lampPools()`), and this light does not
-  touch the stage.
+  shade (`addSconce()` and `SCONCE` of `packages/render/src/hall-lamps.ts`), with a soft glow disc
+  (`HALL.glow`). The wall behind the stage has no lamp in the middle (`HALL.wallLamps.backGap`),
+  because a lamp there floats above the orchestra and near the title of the first screen (2.8). The
+  shell shader gives each sconce of the wall a scallop of warm light (`lampPools()`), and this light
+  does not touch the stage.
 - **Floor.** The floor is a plane of the size of the room (`createFloor()` of
-  `scene/hall-floor.ts`). It holds a baked light that fades with the distance in front of the stage,
-  because lights cost GPU time on large surfaces. Its shader finds the point of the wall that the
-  reflected view ray hits, with no extra pass. The floor near a wall takes the warm house light of
-  the sconces (`HALL_FLOOR.house`).
+  `packages/render/src/hall-floor.ts`). It holds a baked light that fades with the distance in front
+  of the stage, because lights cost GPU time on large surfaces. Its shader finds the point of the
+  wall that the reflected view ray hits, with no extra pass. The floor near a wall takes the warm
+  house light of the sconces (`HALL_FLOOR.house`).
 - **Near faces.** All faces point into the room, so the near wall is culled for a camera outside
   the room. A part inside the band along a wall (`WALL_BAND`), such as a lamp, fades out when the
   camera is beyond that wall (`OUTSIDE_FADE`).
@@ -1381,12 +1387,12 @@ sources. This section gives the rules and the code of each part.
   sets both (`HALL_AIR.hazeHeight`, `HALL_AIR.hazeReach`).
 
 **See-through objects.** An object of a venue stays solid until it hides a player from the camera
-(`SeeThrough` of `scene/see-through.ts`). The objects are the bays of the hall (the cells of a grid
-over its floor plan, `hallBay()`), and each palm, plant, hut, surfboard, parasol, and lighthouse of
-the island, and each building, lamp post, and pine of the town. The walls and the ceiling of the
-hall take no part, because a camera outside never sees their inner faces. Each frame, the CPU
-tests a few segments from the camera to each player (the feet, the body, the head, and the two
-sides of the body) against the solid parts of each object: boxes of `HALL.seeCell`,
+(`SeeThrough` of `packages/render/src/see-through.ts`). The objects are the bays of the hall (the
+cells of a grid over its floor plan, `hallBay()`), and each palm, plant, hut, surfboard, parasol,
+and lighthouse of the island, and each building, lamp post, and pine of the town. The walls and the
+ceiling of the hall take no part, because a camera outside never sees their inner faces. Each frame,
+the CPU tests a few segments from the camera to each player (the feet, the body, the head, and the
+two sides of the body) against the solid parts of each object: boxes of `HALL.seeCell`,
 `ISLAND.seeCell`, or `TOWN.seeCell`, from the triangles of the object. Two box tests reject most
 objects before the slab test, and the test makes no allocation. An object that hides a player
 fades to the opacity `SEE.opacity`, which is lower for an object near the camera, because a near
@@ -1396,7 +1402,7 @@ see-through, because the segments start inside it. The vertex shader reads the o
 object from a one-row texture, and the materials use alpha to coverage, so the fade needs no sort
 and no discard, and the depth stays right. The shadows of the venue do not change.
 
-`SCENE_IDS` of `scene/venue.ts` names the three venues: `hall`, `christmas-town`, and
+`SCENE_IDS` of `packages/render/src/venue.ts` names the three venues: `hall`, `christmas-town`, and
 `sunny-island`. `venueLookOf()` gives each venue its lights, beam scale, atmospheric haze, clear
 color, and fallback environment (`TOWN_LOOK`, `ISLAND_LOOK`). It also gives the values that
 daylight changes: the threshold of the bloom, the smallest far plane of the camera, the factor of
@@ -1404,8 +1410,8 @@ the vignette, and the factor of the floor gloss (`ISLAND_DAYLIGHT`). The night v
 values of the hall (`nightValues()`). A venue with a beam scale of 0 draws no beam. `StageScene`
 rebuilds only the venue scene on a venue switch, so playback and seat state stay intact.
 
-- **Christmas town** (`TOWN` and `TOWN_COLORS` of `scene/christmas-town.ts`, and the modules
-  `scene/christmas-town-*.ts`). The square of an old Nordic town on a winter evening, with a
+- **Christmas town** (`TOWN` and `TOWN_COLORS` of `packages/render/src/christmas-town.ts`, and the
+  modules `scene/christmas-town-*.ts`). The square of an old Nordic town on a winter evening, with a
   Christmas market, surrounds the stage, which is the timber stage of the market.
   `town-target.webp` is the target of this venue (design 1). A lit Christmas tree with a star
   stands close behind the stage, and two small cottages stand right behind the tree. Market stalls
@@ -1421,83 +1427,85 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     pine, or a far cottage becomes see-through where it hides a player (`TOWN.seeCell`). The bulbs
     of a building take the opacity of the building as their light. The contact shade on the ground
     stays.
-  - **Cottages** (`HOUSES`, `HOUSE_COLORS` of `scene/christmas-town-houses.ts`, `ROOFS`, `FACADE`).
-    Each cottage has low walls of one floor under a big, steep roof. The town plans its cottages by
-    name (`TOWN.cottages`, `TOWN.corners`) and in rows (`TOWN.rows`, `planRow()`), and a row takes
-    as many cottages as fit in its length. Each cottage is smaller than a real cottage, as in a toy
-    village, so that its roof stays in the frame of the default view: the town builds it at its
-    full size and then moves its points toward its foot. Each window is lit (`HOUSES.litShare`).
-    Each cottage draws its details from its own seed, so that a change of one cottage keeps the
-    others. No cottage has a string of bulbs, so the cottages are calm, large forms with a few lit
-    windows. `planHouse()` also has a half-timbered kind, which the town does not use.
+  - **Cottages** (`HOUSES`, `HOUSE_COLORS` of `packages/render/src/christmas-town-houses.ts`,
+    `ROOFS`, `FACADE`). Each cottage has low walls of one floor under a big, steep roof. The town
+    plans its cottages by name (`TOWN.cottages`, `TOWN.corners`) and in rows (`TOWN.rows`,
+    `planRow()`), and a row takes as many cottages as fit in its length. Each cottage is smaller
+    than a real cottage, as in a toy village, so that its roof stays in the frame of the default
+    view: the town builds it at its full size and then moves its points toward its foot. Each window
+    is lit (`HOUSES.litShare`). Each cottage draws its details from its own seed, so that a change
+    of one cottage keeps the others. No cottage has a string of bulbs, so the cottages are calm,
+    large forms with a few lit windows. `planHouse()` also has a half-timbered kind, which the town
+    does not use.
   - **Streets** (`TOWN.paving`, `TOWN.streets`, `planStreets()`). Plain cottages with lit windows
     stand beside the streets and on the rising ground behind the square (`placePlainCottages()`,
     `TOWN.hillside`), so the default view shows warm windows behind the square. A plain cottage is
     a simple box, because a camera is seldom near it. Each lamp post of a street is in the mesh of
     the buildings, because a post can stand between the camera and the stage.
-  - **Church** (`BUILDINGS` of `scene/christmas-town-buildings.ts`, `TOWN.church`). The church
-    stands on a level place of a hill far behind the town, and the back street ends at its portal.
-    Reason: close behind the cottages, its tower filled the top of the default view. The portal
-    (`BUILDINGS.church.portal`) has dark leaves and thin lit lines, because one lit face read as a
-    flat bright slab at the top of the wide shots.
+  - **Church** (`BUILDINGS` of `packages/render/src/christmas-town-buildings.ts`, `TOWN.church`).
+    The church stands on a level place of a hill far behind the town, and the back street ends at
+    its portal. Reason: close behind the cottages, its tower filled the top of the default view. The
+    portal (`BUILDINGS.church.portal`) has dark leaves and thin lit lines, because one lit face read
+    as a flat bright slab at the top of the wide shots.
   - **Surfaces.** Each vertex of a building holds a kind of surface (`SURFACES` of
-    `scene/christmas-town-mesh.ts`), and the shader of the buildings draws the pattern of the kind
-    in world space. Each pattern fades to its mean far from the camera, so it does not shimmer. The
-    snow of the roofs shows only a little of the tiles, so a roof is a calm white form. The snow of
-    the heaps, the banks, the rim of the stage, the caps, and the snowmen has the kind
+    `packages/render/src/christmas-town-mesh.ts`), and the shader of the buildings draws the pattern
+    of the kind in world space. Each pattern fades to its mean far from the camera, so it does not
+    shimmer. The snow of the roofs shows only a little of the tiles, so a roof is a calm white form.
+    The snow of the heaps, the banks, the rim of the stage, the caps, and the snowmen has the kind
     `SURFACES.snow`, with the snow grain and the sky sheen.
-  - **Land** (`LAND`, `FAR_COTTAGES` of `scene/christmas-town-land.ts`). The ground is flat under
-    the square, its cottages, and the main street (`Land.flats`, `TOWN.square`), and soft hills
-    rise around it (`landHeight()`, `LAND.hills`). A hill stays below a fixed slope from the stage
-    middle, so it stays below the lowest camera of Free mode. The bake of the light reads steeper
-    slopes than the hill has (`LAND.hills.relief`), so each hill has a clear light side toward the
-    moon. Far cottages stand on level places (`Land.pads`), and no far cottage or pine stands on a
-    street.
-  - **Forest** (`FOREST` of `scene/christmas-town-forest.ts`, `plantForest()`). Pines stand on the
-    hills in clumps, with tall pines in the middle and young pines at the edge (`FOREST.clump`),
-    because an even spread of one size looks like dots on a grid. The rim of each tier is uneven
-    (`FOREST.rim`), because an even rim looks like a perfect cone. A near pine has more sides than a
-    far pine (`FOREST.nearReach`), so the triangles go where a camera can be near. Each corner takes
-    a normal between the face and the round tier (`softNormal()`, `FOREST.soft`), so the flat faces
-    show only a little. A pine takes more light of the moon than the bake gives (`FOREST.moon`).
-    The young pines of the square take the same rules (`TOWN.young`).
-  - **Ground snow** (`GROUND_FRAGMENT`, `GROUND`, and `SNOW` of `scene/christmas-town-snow.ts`).
-    The shader draws the cobblestones and the snow from one height, so thin snow fills the joints
-    first and the edge of the snow has no hard line, which looks cut out of paper. The stones are a
-    calm warm brown with near tones, and each row and each stone has its own size and shift, so
-    that no lattice shows. A layer of old, packed snow lies over most of the paving
-    (`GROUND.street`), and the stones show only where people wore it away: the middle of the main
-    street, a ring around the stage, and the lane around it, with slush and ruts at the edges. The
-    edge of the snow wanders (`SNOW.wander`), because a straight edge looks like a carpet, and a
-    bank of cleared snow lies along it (`SNOW.bank`, `addBanks()`, `SNOW.mesh`). The slope of the
-    height sets the light of each place (`GROUND.form`). The mesh and the shader read the same edge
-    and bank, because each such function of `christmas-town-snow.ts` has a twin in GLSL
-    (`SNOW_GLSL`), with noise that is exact in 32-bit floats. A trodden path goes from each door of
-    the square to the paving, and around each snowman (`planPaths()`, `walkToPaving()`,
-    `SNOW.path`). The shader reads the distance from the nearest path from a small texture of half
-    floats (`troddenMap()`), and it mixes the four texels itself, because the GPU filter and 8 bits
-    gave rings. The shader skips each term that a zero weight hides, and each skip gives the value
-    of the full term. Ice crystals glitter near the camera (`snowGlints()` of
-    `scene/christmas-town-grain.ts`).
-  - **Snowfall** (`SNOW_VERTEX`, `SNOW_COUNTS`, `TOWN.snow` of `scene/christmas-town.ts`). The
-    flakes are few, large, soft, and slow, because a dense fall of small flakes puts bright points
-    over all of the frame. A flake leaves the view when the line of sight through it goes near the
-    players (`TOWN.snow.clear`), so no flake covers a player.
-  - **Sky** (`SKY_FRAGMENT` of `scene/christmas-town-sky.ts`). A clear winter dusk in a deep blue
-    violet, with the last glow of the sunset, stars, the moon with a halo, thin low clouds, and a
-    gentle aurora of two curtains. The dome has few faces, because the shader reads the direction
-    of each pixel.
-  - **Far land** (`FAR_LAND` of `scene/christmas-town-far.ts`, `LAND_FRAGMENT`). Three ranges of
-    mountains draw at the far plane (`FAR_LAND.ranges`), with spurs, a snow line, a light from the
-    side of the moon (`FAR_LAND.light`), mist at their feet (`FAR_LAND.mist`), and gullies of rock
-    (`FAR_LAND.gullies`), because slopes of one flat color look like paper cut-outs. The noise
-    wraps once around the horizon, so it has no seam. The sky and the far hills draw after the
+  - **Land** (`LAND`, `FAR_COTTAGES` of `packages/render/src/christmas-town-land.ts`). The ground is
+    flat under the square, its cottages, and the main street (`Land.flats`, `TOWN.square`), and soft
+    hills rise around it (`landHeight()`, `LAND.hills`). A hill stays below a fixed slope from the
+    stage middle, so it stays below the lowest camera of Free mode. The bake of the light reads
+    steeper slopes than the hill has (`LAND.hills.relief`), so each hill has a clear light side
+    toward the moon. Far cottages stand on level places (`Land.pads`), and no far cottage or pine
+    stands on a street.
+  - **Forest** (`FOREST` of `packages/render/src/christmas-town-forest.ts`, `plantForest()`). Pines
+    stand on the hills in clumps, with tall pines in the middle and young pines at the edge
+    (`FOREST.clump`), because an even spread of one size looks like dots on a grid. The rim of each
+    tier is uneven (`FOREST.rim`), because an even rim looks like a perfect cone. A near pine has
+    more sides than a far pine (`FOREST.nearReach`), so the triangles go where a camera can be near.
+    Each corner takes a normal between the face and the round tier (`softNormal()`, `FOREST.soft`),
+    so the flat faces show only a little. A pine takes more light of the moon than the bake gives
+    (`FOREST.moon`). The young pines of the square take the same rules (`TOWN.young`).
+  - **Ground snow** (`GROUND_FRAGMENT`, `GROUND`, and `SNOW` of
+    `packages/render/src/christmas-town-snow.ts`). The shader draws the cobblestones and the snow
+    from one height, so thin snow fills the joints first and the edge of the snow has no hard line,
+    which looks cut out of paper. The stones are a calm warm brown with near tones, and each row and
+    each stone has its own size and shift, so that no lattice shows. A layer of old, packed snow
+    lies over most of the paving (`GROUND.street`), and the stones show only where people wore it
+    away: the middle of the main street, a ring around the stage, and the lane around it, with slush
+    and ruts at the edges. The edge of the snow wanders (`SNOW.wander`), because a straight edge
+    looks like a carpet, and a bank of cleared snow lies along it (`SNOW.bank`, `addBanks()`,
+    `SNOW.mesh`). The slope of the height sets the light of each place (`GROUND.form`). The mesh and
+    the shader read the same edge and bank, because each such function of `christmas-town-snow.ts`
+    has a twin in GLSL (`SNOW_GLSL`), with noise that is exact in 32-bit floats. A trodden path goes
+    from each door of the square to the paving, and around each snowman (`planPaths()`,
+    `walkToPaving()`, `SNOW.path`). The shader reads the distance from the nearest path from a small
+    texture of half floats (`troddenMap()`), and it mixes the four texels itself, because the GPU
+    filter and 8 bits gave rings. The shader skips each term that a zero weight hides, and each skip
+    gives the value of the full term. Ice crystals glitter near the camera (`snowGlints()` of
+    `packages/render/src/christmas-town-grain.ts`).
+  - **Snowfall** (`SNOW_VERTEX`, `SNOW_COUNTS`, `TOWN.snow` of
+    `packages/render/src/christmas-town.ts`). The flakes are few, large, soft, and slow, because a
+    dense fall of small flakes puts bright points over all of the frame. A flake leaves the view
+    when the line of sight through it goes near the players (`TOWN.snow.clear`), so no flake covers
+    a player.
+  - **Sky** (`SKY_FRAGMENT` of `packages/render/src/christmas-town-sky.ts`). A clear winter dusk in
+    a deep blue violet, with the last glow of the sunset, stars, the moon with a halo, thin low
+    clouds, and a gentle aurora of two curtains. The dome has few faces, because the shader reads
+    the direction of each pixel.
+  - **Far land** (`FAR_LAND` of `packages/render/src/christmas-town-far.ts`, `LAND_FRAGMENT`). Three
+    ranges of mountains draw at the far plane (`FAR_LAND.ranges`), with spurs, a snow line, a light
+    from the side of the moon (`FAR_LAND.light`), mist at their feet (`FAR_LAND.mist`), and gullies
+    of rock (`FAR_LAND.gullies`), because slopes of one flat color look like paper cut-outs. The
+    noise wraps once around the horizon, so it has no seam. The sky and the far hills draw after the
     opaque parts with the depth test (`FAR_ORDER`). All far pines have one tone, because a tone for
     each pine gives upright stripes in a view from above.
-  - **Far plane.** The camera keeps a far plane past the hills (`TOWN_FAR` of `scene/venue.ts`),
-    so that a far cottage does not show its back walls through its front. The mist of the town is
-    a deep night blue (`TOWN_LOOK`), because a lighter mist puts a milky veil over the roofs and the
-    hills.
+  - **Far plane.** The camera keeps a far plane past the hills (`TOWN_FAR` of
+    `packages/render/src/venue.ts`), so that a far cottage does not show its back walls through its
+    front. The mist of the town is a deep night blue (`TOWN_LOOK`), because a lighter mist puts a
+    milky veil over the roofs and the hills.
   - **Light.** The venue is amber near the stage and cold only far from it, as in
     `town-target.webp`. The key light of `TOWN_LOOK` is amber, its fill is violet, and the light of
     the sky of the bake is a blue violet (`SKY_LIGHT`). Thus the snow is amber near the stage,
@@ -1509,19 +1517,19 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     deep night blue. The bake of a point reads only the lights that reach its cell of a coarse grid
     (`BAKE_CUTOFF`), so the town builds in a short task. The capture of the environment hides each
     part with `userData.captureHidden`, such as the bulbs, which made the reflections too light.
-  - **Lamp layer** (`LAMP_LOOK` of `scene/christmas-town-lamps.ts`). A short list of the strongest
-    lights gives the baked pools a direction (`lampUniforms()`), so the relief of the snow takes
-    its light from the lamps. The damp stones and the dust of snow show each lamp as a soft warm
-    streak that fades with the size of the stones on the screen, so that the cobbles do not
-    sparkle. Snow takes a cold blue sheen of the sky at a flat view angle (`LAMP_LOOK.sheen`), as a
-    real snow face does. The low tier turns the lamp part off (`setChristmasTownTier()`), and keeps
-    the sheen.
-  - **Snow grain** (`GRAIN` of `scene/christmas-town-grain.ts`). A small texture of soft lumps
-    tiles over the snow at two sizes, the second turned, so that no repeat shows. The code makes
-    the texture at the build of the town (`snowGrainTexture()`), so the first download holds no
-    image for it. The grain fades out over a short distance (`GRAIN.fade`), because a longer reach
-    shows blotches in the plan view. The lumps have no sparkle, because the town must stay calm.
-    The snow of the parts reads the same texture (`grainShade()`, `reliefLight()`).
+  - **Lamp layer** (`LAMP_LOOK` of `packages/render/src/christmas-town-lamps.ts`). A short list of
+    the strongest lights gives the baked pools a direction (`lampUniforms()`), so the relief of the
+    snow takes its light from the lamps. The damp stones and the dust of snow show each lamp as a
+    soft warm streak that fades with the size of the stones on the screen, so that the cobbles do
+    not sparkle. Snow takes a cold blue sheen of the sky at a flat view angle (`LAMP_LOOK.sheen`),
+    as a real snow face does. The low tier turns the lamp part off (`setChristmasTownTier()`), and
+    keeps the sheen.
+  - **Snow grain** (`GRAIN` of `packages/render/src/christmas-town-grain.ts`). A small texture of
+    soft lumps tiles over the snow at two sizes, the second turned, so that no repeat shows. The
+    code makes the texture at the build of the town (`snowGrainTexture()`), so the first download
+    holds no image for it. The grain fades out over a short distance (`GRAIN.fade`), because a
+    longer reach shows blotches in the plan view. The lumps have no sparkle, because the town must
+    stay calm. The snow of the parts reads the same texture (`grainShade()`, `reliefLight()`).
   - **Tree** (`TOWN.tree`). The great tree is of medium size and wide, so that its star stays below
     the top of the frame of the default view. Snow lies on its branch tips (`TOWN.tree.tips`), and
     three garlands of warm lights wind up it (`TOWN.tree.lights`). It has no ornaments and no
@@ -1529,49 +1537,54 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
   - **Small lights.** All bulbs of the square have one warm color (`TOWN_COLORS.fairy`). No string
     of bulbs hangs between lamp posts, and no paper lantern stands on the ground. Reason: many small
     bright points over the frame draw the eye from the players.
-  - **Contact shade** (`Shade`, `shadeGeometry()` of `scene/christmas-town-shade.ts`). Each part
-    that stands on the ground has a soft dark quad under it, because the ground has no shadow map,
-    and the parts seemed to float. The shade of a building leaves the view with its building.
-  - **Stage** (`TOWN_STAGE`, `TIMBER`, and `TIMBER_COLORS` of `scene/christmas-town-stage.ts`). The
-    orchestra plays on the timber stage of an outdoor market, which is the stage style of the town
-    (materials). A real market puts its band on a stage of boards. Its wood is matte, with no clear
-    layer, so that it does not look like the walnut stage of the hall. The board detail is faint
-    (`TIMBER.calm`), because strong tones and dark gaps draw the eye from the players. Snow lies on
-    the edge of the top (`RIM` of `scene/christmas-town-rim.ts`), and the middle, where the players
-    sit, is clear. Snow lies against the foot of the skirt at the back only (`BANKS`). Two wooden
-    steps stand at the cut of the front right corner (`STEPS`), outside the outline, with boot
-    prints in the snow on the treads (`PRINT`).
-  - **Props** (`GARLAND` of `scene/christmas-town-props.ts`, `scene/christmas-town-clutter.ts`,
-    `scene/christmas-town-caps.ts`). A garland hangs on the fascia board of the stage. The square
-    has few props, as the target: the snowmen (`TOWN.snowmen`) with a fence (`addFence()`), round
-    heaps of snow (`MOUND`), and small bushes (`addBush()`). Each lamp post is a black Victorian
-    post with amber glass (`TOWN.lanterns`), with a heap of snow at its foot
-    (`TOWN.lanterns.heap`). Small flat tops carry caps of snow (`addCap()`). A heap and a cap take
-    the light of a round dome, because flat faces look like a gray rock.
+  - **Contact shade** (`Shade`, `shadeGeometry()` of `packages/render/src/christmas-town-shade.ts`).
+    Each part that stands on the ground has a soft dark quad under it, because the ground has no
+    shadow map, and the parts seemed to float. The shade of a building leaves the view with its
+    building.
+  - **Stage** (`TOWN_STAGE`, `TIMBER`, and `TIMBER_COLORS` of
+    `packages/render/src/christmas-town-stage.ts`). The orchestra plays on the timber stage of an
+    outdoor market, which is the stage style of the town (materials). A real market puts its band on
+    a stage of boards. Its wood is matte, with no clear layer, so that it does not look like the
+    walnut stage of the hall. The board detail is faint (`TIMBER.calm`), because strong tones and
+    dark gaps draw the eye from the players. Snow lies on the edge of the top (`RIM` of
+    `packages/render/src/christmas-town-rim.ts`), and the middle, where the players sit, is clear.
+    Snow lies against the foot of the skirt at the back only (`BANKS`). Two wooden steps stand at
+    the cut of the front right corner (`STEPS`), outside the outline, with boot prints in the snow
+    on the treads (`PRINT`).
+  - **Props** (`GARLAND` of `packages/render/src/christmas-town-props.ts`,
+    `packages/render/src/christmas-town-clutter.ts`, `packages/render/src/christmas-town-caps.ts`).
+    A garland hangs on the fascia board of the stage. The square has few props, as the target: the
+    snowmen (`TOWN.snowmen`) with a fence (`addFence()`), round heaps of snow (`MOUND`), and small
+    bushes (`addBush()`). Each lamp post is a black Victorian post with amber glass
+    (`TOWN.lanterns`), with a heap of snow at its foot (`TOWN.lanterns.heap`). Small flat tops carry
+    caps of snow (`addCap()`). A heap and a cap take the light of a round dome, because flat faces
+    look like a gray rock.
   - **Stalls** (`BUILDINGS.stall.snow`, `addStallSnow()`, `addBarrel()`, `addCrate()`). Thick snow
     with a round lip lies on the roof of each stall, because a flat sheet looks thin and sharp next
     to the stage. The snow is shoveled to the sides, as at a real market. All parts of a stall are
     in its cutaway group, so they leave the view with it.
 
-- **Sunny island** (`ISLAND` of `scene/island.ts`, and the modules `scene/island-*.ts`).
-  `island-target.webp` is the target of the scene (design 1). The stage is a deck of weathered
-  brown wood on the white beach of a tropical island on a clear day. Turquoise shallows go to a
-  deep blue sea behind the stage. Coconut palms lean over the beach at the two sides of the stage.
-  A pier leads to huts on stilts in the lagoon at the back right. A white house with a red roof and
-  a lighthouse stand on a rocky point at the back left. Two steps and a boardwalk lead from the
-  front of the stage through a grove of palms, ferns, flowers, and banana plants. A parasol, a
-  canoe, surfboards, and driftwood lie on the sand, boats rock on the sea, gulls glide over the
-  lagoon, and far islands stand on the horizon. The module loads when a layout first needs it.
-  - **Land** (`ISLAND_LAND` of `scene/island-land.ts`). The shore is an ellipse with a soft wave
-    in its outline, joined with the spit and the point (`shoreDistance()`). The beach rises to the
-    floor of the stage (`beachRise()`) and stays flat around the stage. The ground takes rings at
-    the same distances on each ray from the middle of the island, because rings at a share of the
-    shore sheared the faces beside the spit. In front of the stage, the ground rises over a longer
-    distance, so that no flat face of the ground stands above the planks of the boardwalk.
-  - **Wood** (`ISLAND_WOOD` of `scene/island-wood.ts`). All wood of the island is one timber with
-    no finish, weathered by the sun and the salt: the deck, the steps, the boardwalk, the pier, and
-    the posts. One GLSL draws it (`weatheredWood()`, `woodNail()`), and the parts take their colors
-    from the same constants (`plank`, `plankLight`, and `post` of `BUILDING_COLORS`,
+- **Sunny island** (`ISLAND` of `packages/render/src/island.ts`, and the modules
+  `scene/island-*.ts`). `island-target.webp` is the target of the scene (design 1). The stage is a
+  deck of weathered brown wood on the white beach of a tropical island on a clear day. Turquoise
+  shallows go to a deep blue sea behind the stage. Coconut palms lean over the beach at the two
+  sides of the stage. A pier leads to huts on stilts in the lagoon at the back right. A white house
+  with a red roof and a lighthouse stand on a rocky point at the back left. Two steps and a
+  boardwalk lead from the front of the stage through a grove of palms, ferns, flowers, and banana
+  plants. A parasol, a canoe, surfboards, and driftwood lie on the sand, boats rock on the sea,
+  gulls glide over the lagoon, and far islands stand on the horizon. The module loads when a layout
+  first needs it.
+  - **Land** (`ISLAND_LAND` of `packages/render/src/island-land.ts`). The shore is an ellipse with a
+    soft wave in its outline, joined with the spit and the point (`shoreDistance()`). The beach
+    rises to the floor of the stage (`beachRise()`) and stays flat around the stage. The ground
+    takes rings at the same distances on each ray from the middle of the island, because rings at a
+    share of the shore sheared the faces beside the spit. In front of the stage, the ground rises
+    over a longer distance, so that no flat face of the ground stands above the planks of the
+    boardwalk.
+  - **Wood** (`ISLAND_WOOD` of `packages/render/src/island-wood.ts`). All wood of the island is one
+    timber with no finish, weathered by the sun and the salt: the deck, the steps, the boardwalk,
+    the pier, and the posts. One GLSL draws it (`weatheredWood()`, `woodNail()`), and the parts take
+    their colors from the same constants (`plank`, `plankLight`, and `post` of `BUILDING_COLORS`,
     `plankColor()`). The near shader calls `weatheredWood()` at one place, because three calls gave
     the Metal compiler a slow code path. The bleach of the sun is light (`bleach`, `bleachShare`),
     so the deck stays a warm honey brown beside the warm sand. The wood has no gloss and shows no
@@ -1579,10 +1592,10 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     wood. Each pattern fades to its mean where a pixel is wider than the pattern. The top of a
     plank holds its place along the plank and its number (`addPlankTop()`), so the nails of a walk
     stand in lines.
-  - **Stage** (`ISLAND_STAGE`, `DECK`, and `DECK_COLORS` of `scene/island-stage.ts`). The orchestra
-    plays on a raised deck on posts in the sand, which is the stage style of the island
-    (materials). A built deck suits the square outline with cut corners, and natural rock has no
-    such outline. The boards are planks of the pier (`plank` of `ISLAND_BUILDINGS.pier`), with
+  - **Stage** (`ISLAND_STAGE`, `DECK`, and `DECK_COLORS` of `packages/render/src/island-stage.ts`).
+    The orchestra plays on a raised deck on posts in the sand, which is the stage style of the
+    island (materials). A built deck suits the square outline with cut corners, and natural rock has
+    no such outline. The boards are planks of the pier (`plank` of `ISLAND_BUILDINGS.pier`), with
     blown sand near the edge (`gapSand`) and a clean middle. Posts with pointed caps stand at the
     corners and along the sides (`deckPosts()`), and a skirt of two boards goes down to the sand
     (`fascia`), because an open space under the deck showed a dark band in the low default view. A
@@ -1598,14 +1611,14 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     score keep a gloss (`stand` of `DECK`). The floor gloss of the post effects is off on the island
     (`floorGloss` of `ISLAND_DAYLIGHT`), because dry boards show no reflection. The players keep the
     pool.
-  - **Shadow map** (`ISLAND_SHADOW` of `scene/island-shadow.ts`, `bakeShadowMap()`). The build
-    draws the shadows of the sun on a level plane into one texture. The ground, the sea, the tops of
-    the planks, and the deck read the map. A point above or below the plane reads the map where the
-    ray of the sun through the point meets the plane. Three channels keep the still low parts, the
-    parts that sway, and the still parts above the pier deck (`ISLAND_CASTS`), so the shadow of the
-    leaves moves with the wind. The fourth channel holds a soft contact shade around the foot of
-    each part. The walls, the plants, and the props keep a bake of soft ball casters in their vertex
-    colors, because the map holds one plane only.
+  - **Shadow map** (`ISLAND_SHADOW` of `packages/render/src/island-shadow.ts`, `bakeShadowMap()`).
+    The build draws the shadows of the sun on a level plane into one texture. The ground, the sea,
+    the tops of the planks, and the deck read the map. A point above or below the plane reads the
+    map where the ray of the sun through the point meets the plane. Three channels keep the still
+    low parts, the parts that sway, and the still parts above the pier deck (`ISLAND_CASTS`), so the
+    shadow of the leaves moves with the wind. The fourth channel holds a soft contact shade around
+    the foot of each part. The walls, the plants, and the props keep a bake of soft ball casters in
+    their vertex colors, because the map holds one plane only.
   - **Sand** (`sandColor()`, `sandTilt()`). The sand is coral sand with a warm golden tone
     (`SAND_DARK`, `SAND_LIGHT`), darker than white coral sand, so the shadows on it stay clear
     after the tone mapping and it does not look gray beside the sea. Wind ripples take the light of
@@ -1613,15 +1626,15 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     (`swashMemory()`), and the foot of the beach stays wet in a lull (`ISLAND_WATER.wetFoot`). A
     thin line of old foam lies at the top of the last runs (`ISLAND_WATER.oldFoam`). The wet sand
     shows a part of the sky at a grazing view (`SHEEN`).
-  - **Sea** (`ISLAND_WATER` of `scene/island-shaders.ts`, `WAVES_GLSL`). The water is clear: the
-    shader draws the bed, with coral, sea grass, and caustics (`bedNet()`). The water takes the red
-    light first with the depth (`absorb`), so the color goes from pale aqua over turquoise to deep
-    blue. The lagoon is shallow as far as the reef (`lagoon`, `reef`), and the deep blue starts at
-    the reef. The shader takes the light from the slope of the swell, the rollers, and the ripples,
-    because a face with one normal looks like a pane of glass. The swell fades far out, so the far
-    sea does not shimmer. A crest glows pale turquoise toward the sun (`crestGlow`). Far out, the
-    sea goes over to an even deep blue (`FAR_SEA`) before the glints are added, so the glints and
-    the lanes of wind show up to the horizon.
+  - **Sea** (`ISLAND_WATER` of `packages/render/src/island-shaders.ts`, `WAVES_GLSL`). The water is
+    clear: the shader draws the bed, with coral, sea grass, and caustics (`bedNet()`). The water
+    takes the red light first with the depth (`absorb`), so the color goes from pale aqua over
+    turquoise to deep blue. The lagoon is shallow as far as the reef (`lagoon`, `reef`), and the
+    deep blue starts at the reef. The shader takes the light from the slope of the swell, the
+    rollers, and the ripples, because a face with one normal looks like a pane of glass. The swell
+    fades far out, so the far sea does not shimmer. A crest glows pale turquoise toward the sun
+    (`crestGlow`). Far out, the sea goes over to an even deep blue (`FAR_SEA`) before the glints are
+    added, so the glints and the lanes of wind show up to the horizon.
   - **Swash and foam** (`swash()`, `swash` and `swashRate` of `ISLAND_WATER`, `swashOf()`). The
     water runs up the flat foot of the beach fast and goes back slowly, in lobes and in sets. The
     ground and the sea calculate the film of the swash at each pixel from the exact distance to
@@ -1630,8 +1643,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     `IslandPlan`), so no gap shows the sky beside the spit. The foam is a lace of thin lines
     (`foamLine()`). Low rollers break before the sand (`rollerAt()`), the waves break on the reef,
     and foam rings each post and rock in the water.
-  - **Leaves** (`PLANT_COLORS` of `scene/island-plants.ts`). A leaf is a strip of a few triangles
-    with a `uv`, and the shader cuts its leaflets, outline, and tears (`frondCover()`,
+  - **Leaves** (`PLANT_COLORS` of `packages/render/src/island-plants.ts`). A leaf is a strip of a
+    few triangles with a `uv`, and the shader cuts its leaflets, outline, and tears (`frondCover()`,
     `bladeCover()`, `bananaCover()`, `broadCover()`). The shadow map uses the same rules. The
     leaves have a deep tropical green, because a brighter green looks lime beside the target image.
     The alpha of a leaf holds its cover, and the multisample target turns it into coverage, so a
@@ -1649,31 +1662,31 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     shader draws its pattern: thatch, woven bamboo, trunk rings, the top of planks, rock, old paint,
     and timber. Rock and timber that stands are dark and wet near the water. Each pattern fades to
     its mean far from the camera.
-  - **Rocks** (`BOULDER` of `scene/island-mesh.ts`). Each rock is a round boulder of a light warm
-    gray (`rock`, `rockDark` of `BUILDING_COLORS`). The boulders that frame the default view near
-    the camera have more faces (`BOULDER.nearSplits`), so that their outline is round.
+  - **Rocks** (`BOULDER` of `packages/render/src/island-mesh.ts`). Each rock is a round boulder of a
+    light warm gray (`rock`, `rockDark` of `BUILDING_COLORS`). The boulders that frame the default
+    view near the camera have more faces (`BOULDER.nearSplits`), so that their outline is round.
   - **Openings** (`addOpening()`, `opening` of `ISLAND_BUILDINGS`). A pane stands between the wall
     and the front of its frame, because a pane in the plane of its frame flickers in stripes at the
     distance of the lighthouse. The window glass holds the blue of the sky (`glassSky`,
     `glassDeep`).
-  - **Sky** (`ISLAND_SKY` of `scene/island-sky.ts`, `SKY_GLSL`, `FAR_FRAGMENT`). The sky is deep
-    blue at the zenith, with a thin bright band at the horizon, because a wide pale band looks like
-    mist and cuts the sky from the sea. Clouds stand in a bank over the horizon and in a row above
-    it (`clouds`), and no cloud stands high in the sky, because a view from below shows its flat
-    bottom. Each puff takes the color of its normal and its height (`cloudColor()`), so a cloud is
-    soft, white on top, and blue gray at its bottom. The far islands (`hills`, `cape`) fill the
-    horizon behind the lighthouse. The mist of the far sea covers their foot (`uMist`), and its band
-    is low, so they keep their green.
-  - **Daylight** (`ISLAND_LOOK`, `SUN` of `scene/island-mesh.ts`). The key light is the warm sun
-    from the front left, and the fill is the blue sky and the bounce of the sand. The light of the
-    sun is a warm gold and the light of the sky a deep blue (`light`, `sky` of `SUN`), because a
-    white sun and a pale sky make the island flat. The key light of the players has the tint of the
-    sun (`keyColor`), and the sun of the island stands near the key light, so the players and the
-    island stand in one sun. The island has no beam. The bloom starts higher, and the vignette is
-    lighter (`ISLAND_DAYLIGHT`), because the bright sky and sand gave a milky veil and a gray sky.
-    The haze is very thin (`hazeDensity`), so that the island stays crisp. The capture of the
-    environment does not see the sky dome, the clouds, or the far islands, because their deep blue
-    turned the warm floor of the stage lilac.
+  - **Sky** (`ISLAND_SKY` of `packages/render/src/island-sky.ts`, `SKY_GLSL`, `FAR_FRAGMENT`). The
+    sky is deep blue at the zenith, with a thin bright band at the horizon, because a wide pale band
+    looks like mist and cuts the sky from the sea. Clouds stand in a bank over the horizon and in a
+    row above it (`clouds`), and no cloud stands high in the sky, because a view from below shows
+    its flat bottom. Each puff takes the color of its normal and its height (`cloudColor()`), so a
+    cloud is soft, white on top, and blue gray at its bottom. The far islands (`hills`, `cape`) fill
+    the horizon behind the lighthouse. The mist of the far sea covers their foot (`uMist`), and its
+    band is low, so they keep their green.
+  - **Daylight** (`ISLAND_LOOK`, `SUN` of `packages/render/src/island-mesh.ts`). The key light is
+    the warm sun from the front left, and the fill is the blue sky and the bounce of the sand. The
+    light of the sun is a warm gold and the light of the sky a deep blue (`light`, `sky` of `SUN`),
+    because a white sun and a pale sky make the island flat. The key light of the players has the
+    tint of the sun (`keyColor`), and the sun of the island stands near the key light, so the
+    players and the island stand in one sun. The island has no beam. The bloom starts higher, and
+    the vignette is lighter (`ISLAND_DAYLIGHT`), because the bright sky and sand gave a milky veil
+    and a gray sky. The haze is very thin (`hazeDensity`), so that the island stays crisp. The
+    capture of the environment does not see the sky dome, the clouds, or the far islands, because
+    their deep blue turned the warm floor of the stage lilac.
   - **Far plane.** The camera keeps a far plane past the boats and the far shore (`far` of
     `ISLAND_DAYLIGHT`), so that the faces of the sea do not hide a boat or a hut. The sky, the
     clouds, and the far islands draw at the far plane, after the opaque parts (`FAR_ORDER`).
@@ -1688,8 +1701,8 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
     side shot.
   - **See-through objects.** A palm, a banana plant, a hut, a surfboard, the parasol, or the
     lighthouse that hides a player becomes see-through (`ISLAND.seeCell`). Each anchor of
-    `scene/island-mesh.ts` is one object. Its shadow stays. Only low plants grow in front of the
-    stage (`inFront()`).
+    `packages/render/src/island-mesh.ts` is one object. Its shadow stays. Only low plants grow in
+    front of the stage (`inFront()`).
 - **Reduced motion.** With reduced motion on, snowfall, aurora, and fairy-light twinkle freeze at
   time zero, and so do the waves, the sway of the plants, the boats, the gulls, and the clouds of
   the island, with the shadows of its leaves and the water at its shore.
@@ -1697,7 +1710,7 @@ rebuilds only the venue scene on a venue switch, so playback and seat state stay
 **Post effects**
 
 The scene renders into a target with MSAA, then the post effects make the image of the canvas
-(`scene/post.ts`, `POST_LOOK`).
+(`packages/render/src/post.ts`, `POST_LOOK`).
 
 ```text
 scene ──> [scene target, MSAA] ──┬──> bloom down 1/2 ... ──> bloom up ──────────┐
@@ -1727,8 +1740,9 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
 - **Soft backdrop.** A venue can have a soft backdrop in Free mode (`BackdropLens`,
   `backdropFocusOf()` of `lens/focus.ts`): the blur starts behind the stage, grows with the
   distance, and gives no blur in front of its start (`Focus.nearBlur`). The Christmas town uses
-  it (`TOWN_BACKDROP` of `scene/venue.ts`), because `town-target.webp` shows a sharp stage in
-  front of a soft far town, and a thin lens that blurs the far town also blurs the near players.
+  it (`TOWN_BACKDROP` of `packages/render/src/venue.ts`), because `town-target.webp` shows a sharp
+  stage in front of a soft far town, and a thin lens that blurs the far town also blurs the near
+  players.
 - **Depth of the blur.** The blur reads a depth at half size with the hall, and the depth pass of
   the beam has no hall. A pass copies the depth of the beam pass to half size
   (`DEPTH_COPY_FRAGMENT`), and a draw of only the hall adds the hall, so each player and each prop
@@ -1741,8 +1755,8 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
 - **Bloom.** The bloom keeps a small part of all light, as a diffusion filter, with a warm
   halation. Each venue sets the threshold of the bloom (`bloomThreshold` of `VenueLook`), and a
   venue in daylight starts it higher. The Christmas town has a glow of its own (`TOWN_GLOW` of
-  `scene/venue.ts`): a larger bloom strength gives each lamp, window, bulb, and the star a wide
-  halo, with a smaller diffusion, so that the dark snow does not turn milky.
+  `packages/render/src/venue.ts`): a larger bloom strength gives each lamp, window, bulb, and the
+  star a wide halo, with a smaller diffusion, so that the dark snow does not turn milky.
 - **Shadow tint** (`shadowTint` of `VenueGlow`). The final pass adds a tint to the dark parts of
   the image after the grade, with a weight that falls to zero at white. The Christmas town sets a
   cold tint (`TOWN_GLOW`), so the warm pools stand out against the dark snow. The hall sets a warm
@@ -1762,10 +1776,10 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   and the blue a little inward, as the lateral color of a real film lens. No tier turns it on
   (`lensFringe` of `TIER_SETTINGS`), because the shifted samples soften the edges of the whole
   frame, and the image must stay crisp.
-- **Contact shade** (`CONTACT_SHADE` of `scene/surface.ts`). A pass at half size reads the depth
-  of the beam pass and finds the soft dark where two surfaces meet: under the feet, the chairs,
-  and the stands, and in the crease between an arm and the trunk. The final pass multiplies the
-  scene by it, before the haze, as the ambient occlusion of a film render. A sample counts only
+- **Contact shade** (`CONTACT_SHADE` of `packages/render/src/surface.ts`). A pass at half size reads
+  the depth of the beam pass and finds the soft dark where two surfaces meet: under the feet, the
+  chairs, and the stands, and in the crease between an arm and the trunk. The final pass multiplies
+  the scene by it, before the haze, as the ambient occlusion of a film render. A sample counts only
   above a small angle over the face (`bias`), so a curved body gives no shade on itself. Each
   pixel turns its samples by a 4 × 4 pattern, and a blur of 4 × 4 pixels removes the pattern. The
   room of the hall gets no shade, because the depth pass has no hall. In the hall, the stage takes
@@ -1774,8 +1788,8 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
   (`TIER_SETTINGS.high.contactSamples`). The medium tier has a cheap shade at a quarter size with
   fewer samples (`surfaceLevel`, `contactSamples`), because a phone image with no shade looks flat.
   The low tier has none (2.6).
-- **Floor gloss** (`FLOOR_GLOSS` of `scene/surface.ts`). The same pass traces each pixel of the
-  stage top along its mirror ray through the depth.
+- **Floor gloss** (`FLOOR_GLOSS` of `packages/render/src/surface.ts`). The same pass traces each
+  pixel of the stage top along its mirror ray through the depth.
   - The thickness of a surface follows the step of the ray, so that a ray that passes behind a
     thin leg goes on and draws no streak. The flat floor never hides its own mirror ray, so a step
     over a depth texel of the floor goes on. Without this test, false hits at a flat angle drew
@@ -1798,25 +1812,26 @@ beam depth ──> surface 1/2 ──> surface blur 1/2 ────────
 - **Streaks.** The app has no anamorphic streaks, because only the hall lamps pass the bloom
   threshold and the shots do not show them.
 - **Grade.** The final pass does the tone mapping, a grade (`gradeColor()`, `GRADE` of
-  `scene/grade.ts`), a vignette, and a grain. `pnpm look-lab` fits the grade to
+  `packages/render/src/grade.ts`), a vignette, and a grain. `pnpm look-lab` fits the grade to
   `orchestra-latest.png`. The curve keeps the soft shoulder of AgX, because a steep shoulder
   clips the floor and the white fur.
 - **Letterbox** (2.5). Each target keeps the size of the canvas, and a scissor limits each pass to
-  the letterbox (`cropTarget()` of `scene/letterbox.ts`). Each sample stays in the written part of
-  its source (`SOURCE_CLAMP` of `scene/post-shaders.ts`), and the final pass writes the black bars
-  with no sample. Thus no pass renders the scene under the bars, and the move of the bars
-  allocates no target. The blur of the depth of field is a part of the height of the letterbox.
+  the letterbox (`cropTarget()` of `packages/render/src/letterbox.ts`). Each sample stays in the
+  written part of its source (`SOURCE_CLAMP` of `packages/render/src/post-shaders.ts`), and the
+  final pass writes the black bars with no sample. Thus no pass renders the scene under the bars,
+  and the move of the bars allocates no target. The blur of the depth of field is a part of the
+  height of the letterbox.
 - **Vignette.** Free mode has a round vignette from the middle of the canvas (`POST_LOOK`). The
   letterbox has an oval vignette with the shape of the frame (`FRAME_VIGNETTE`), so that the top
   and the bottom edges darken as much as the sides. A close shot gets the stronger vignette of
   `SHOT_LOOK`, and the letterbox takes the same ratio as a boost (`vignetteOf()` of
-  `scene/stage-scene.ts`). Each venue scales the vignette (`vignette` of `VenueLook`), and a venue
-  in daylight takes less.
-- **Wireframe mode** (2.8, `WIREFRAME_LOOK` of `scene/wireframe.ts`). The setting "Wireframe"
-  renders the stage, props, and players as front wireframes over dark backing, and the venue as
-  translucent wireframe. The player wireframe tints the bodies and the instruments apart by their
-  skin bone indices. An instanced bone armature renders in front of the meshes, with colors for
-  the trunk, the left side, the right side, and the instrument bones. The pass renders into the
+  `packages/render/src/stage-scene.ts`). Each venue scales the vignette (`vignette` of `VenueLook`),
+  and a venue in daylight takes less.
+- **Wireframe mode** (2.8, `WIREFRAME_LOOK` of `packages/render/src/wireframe.ts`). The setting
+  "Wireframe" renders the stage, props, and players as front wireframes over dark backing, and the
+  venue as translucent wireframe. The player wireframe tints the bodies and the instruments apart by
+  their skin bone indices. An instanced bone armature renders in front of the meshes, with colors
+  for the trunk, the left side, the right side, and the instrument bones. The pass renders into the
   multisampled scene target and blits straight to the canvas (`PostPipeline.renderRaw()`,
   `RAW_FRAGMENT`), so the lines keep MSAA and the letterbox with no blur, bloom, or grade. The
   module loads on the first enable (7.2).
@@ -1877,7 +1892,7 @@ flute, the oboe, the clarinet, the horn, the trumpet, or the trombone, as in a c
 | Stool           | For the harp, with no back (`STOOL`). It fits the legs, so the knees and the hooves stay out of it.       |
 | Piano bench     | A padded seat with four tapered legs (`PIANO_BENCH`). It fits the legs and holds the whole haunch.        |
 | Music stand     | A tripod and a tilted desk with a sheet (`MUSIC_STAND`), below the eyes of its players.                   |
-| Sheet music     | Staff lines, bar lines, and notes on each stand sheet, the sheet on each piano desk, and each page of the conductor score (`SHEET_PRINT` of `scene/sheets.ts`). |
+| Sheet music     | Staff lines, bar lines, and notes on each stand sheet, the sheet on each piano desk, and each page of the conductor score (`SHEET_PRINT` of `packages/render/src/sheets.ts`). |
 | Podium          | A box with cut corners and framed panels (`PODIUM_SIZE`, `PODIUM_TRIM`).                                  |
 | Conductor stand | A desk on a post in front of the podium (`CONDUCTOR_STAND`), with its top edge at the bear shoulders.     |
 | Stage           | A slab of side `S` with cut corners (`STAGE_CORNER_CUT`). The walnut stage has a raised lip (`STAGE_LIP`) and lacquered planks. A venue can give its own top, edge, and surface (materials). |
@@ -2200,8 +2215,8 @@ the legs (`PIANO_LEGS`) follow a real grand. The sheet music lies in a frame of 
   of the player.
 - **Pedals.** Seven pedals in a fan at the end of the player (`HARP_PEDALS`). Each pedal is one
   part, so that a pose can move it into its notch (`harpPedalEnds()`, `harpPedalFoot()`), and the
-  scene turns each pedal around its root (`PedalTurn`, `applyPedals()` of `scene/player.ts`), as it
-  turns the piano keys.
+  scene turns each pedal around its root (`PedalTurn`, `applyPedals()` of
+  `packages/render/src/player.ts`), as it turns the piano keys.
 - **Strings.** One string for each natural note from C1 to G7 (`HARP.strings`), so that the colors
   of a real harp fall on the correct notes: the C strings red and the F strings dark blue. The bass
   wires are silver, because a bronze wire reads as one red area beside the red C strings. Each
@@ -2211,12 +2226,13 @@ the legs (`PIANO_LEGS`) follow a real grand. The sheet music lies in a frame of 
   share `PLUCK.share` of the string from the soundboard, as harpists pluck at one third to two
   fifths of the string (harp 7.3).
 - **Swing.** A plucked string swings (5.3), and the scene draws it as a camera with a long shutter
-  sees it: the envelope of the swing, as a translucent band (`scene/harp-strings.ts`), because a
-  sampled swing flickers at each frame rate. The swing of a loudest pluck (`STRINGS.swing`) follows
-  an ellipse across the string (`STRINGS.swingTilt`, `swingCross`), as a measure of real plucks
-  gives (harp 5). Each band is a strip of `BAND_SEGMENTS` segments that the vertex shader turns to
-  the camera, and each pixel takes the share of the time in which the wire covers it. While a band
-  shows, the part of its string closes onto its line (`applyStrings()` of `scene/player.ts`).
+  sees it: the envelope of the swing, as a translucent band (`packages/render/src/harp-strings.ts`),
+  because a sampled swing flickers at each frame rate. The swing of a loudest pluck
+  (`STRINGS.swing`) follows an ellipse across the string (`STRINGS.swingTilt`, `swingCross`), as a
+  measure of real plucks gives (harp 5). Each band is a strip of `BAND_SEGMENTS` segments that the
+  vertex shader turns to the camera, and each pixel takes the share of the time in which the wire
+  covers it. While a band shows, the part of its string closes onto its line (`applyStrings()` of
+  `packages/render/src/player.ts`).
 - **Look of the swing.** `STRING_SWING.strength` scales the real swing, because a swing of a few
   millimeters does not show in a stage shot. `STRING_SWING.density` scales the coverage, and
   `STRING_SWING.opacity` caps the opacity of a pixel, so that a group of plucked bass strings does
@@ -2302,7 +2318,8 @@ interface InstrumentPiece {
   the pose moves the `slide` bone (`AnimalPose.slideOffset`, 5.1).
 - The piano keys are parts of the `instrument` piece, in MIDI order. A bone for each key adds 88
   bones, so the scene turns the keys in the positions of the mesh (`applyKeys()` of
-  `scene/player.ts`). Each pianist has positions of its own and shares the other attributes.
+  `packages/render/src/player.ts`). Each pianist has positions of its own and shares the other
+  attributes.
 
 ## 4.7 Rig
 

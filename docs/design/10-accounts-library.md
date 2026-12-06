@@ -949,8 +949,8 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 | `pawchestra` | the root | The root scripts and the configs of the workspace. |
 | `@pawchestra/web` | `apps/web/` | The player: the app modules of 7.1, the HTML entries, `public/`, and `vite.config.ts`. |
 | `@pawchestra/core` | `packages/core/` | The pure core of 7.1: `midi/`, `score/`, `notation/`, `seating/`, `models/`, `pose/`, `shots/`, `lens/`, `contract/`, and `math.ts`. |
-| `@pawchestra/render` | `packages/render/` | The Three.js scene of 7.1 (`scene/`): the stage, the venues, the lights, the camera, the quality tiers, and the post passes. |
-| `@pawchestra/audio` | `packages/audio/` | The audio of 7.1 (`audio/`): the `Player`, the decode Worker, the worklet processor, and the output chain (6.8). |
+| `@pawchestra/render` | `packages/render/` | The Three.js scene of 7.1: the stage, the venues, the lights, the camera, the quality tiers, and the post passes. |
+| `@pawchestra/audio` | `packages/audio/` | The audio of 7.1: the `Player`, the decode Worker, the worklet processor, and the output chain (6.8). |
 | `@pawchestra/server` | `apps/server/` | The server: Hono, better-auth, Drizzle, the AI SDK, and the routes. |
 | `@pawchestra/site` | `tools/site/` | The site tools: the dev server, the build steps of the site, the deploy, and the trees of a commit (`ref-tree.ts`, `base-tree.sh`, `link-modules.sh`). |
 | `@pawchestra/measure` | `tools/measure/` | The checks and the measures: the frame rate, the frozen shots, the smoke test, the size, Lighthouse, the screenshots, the e2e tests of `e2e/`, and the round checks. |

@@ -181,13 +181,13 @@ page starts in Free mode (`app/camera-mode.ts`).
 - **Free** is the orbit camera. After a drag, a pinch, or a wheel in Cinematic mode, it starts
   from the current camera, so the view does not jump. It cannot go below the stage, and a zoom
   stops outside the box of the stage and the players.
-- **The room of the free camera** (`#keepInRoom()` of `scene/camera.ts`). In a venue with walls, the
-  free camera stays inside the room of the films (5.6), as a game camera at a wall. After each move
-  of the orbit controls, the camera comes along its line of sight toward the point that it looks at,
-  up to the first wall (`roomReach()`). When the wall is no longer in the way, the camera goes back
-  out to the distance that the user chose. The room is convex and holds that point, so the reach
-  changes continuously with the direction: a drag moves the camera with no jump. A zoom in starts
-  from the camera on the screen. A zoom out slows down over the last part of the reach
+- **The room of the free camera** (`#keepInRoom()` of `packages/render/src/camera.ts`). In a venue
+  with walls, the free camera stays inside the room of the films (5.6), as a game camera at a wall.
+  After each move of the orbit controls, the camera comes along its line of sight toward the point
+  that it looks at, up to the first wall (`roomReach()`). When the wall is no longer in the way, the
+  camera goes back out to the distance that the user chose. The room is convex and holds that point,
+  so the reach changes continuously with the direction: a drag moves the camera with no jump. A zoom
+  in starts from the camera on the screen. A zoom out slows down over the last part of the reach
   (`zoomOutToReach()`, `ZOOM_STOP_SHARE`) and stops softly at the wall. It does nothing while a wall
   holds the camera nearer than the distance of the user. The limits of the drag, the default view,
   and "Reset view" do not change. After a close shot, the orbit target moves back to the stage
@@ -210,11 +210,11 @@ page starts in Free mode (`app/camera-mode.ts`).
   below it says "Turn the phone for a larger film." (`TURN_HINT_TEXT`). A portrait shot plan
   would break the rule of the same film on each screen, so the frame stays. The open sheet music
   (11.6) takes the space below the frame, so the line does not show with it.
-- **Mode blend** (`MODE_BLEND`, `scene/mode-blend.ts`). The toggle moves the camera into the new
-  mode as a crane move of a film, with a smoothstep, because a cut from the orbit view into a close
-  shot is jarring. A blend into Cinematic mode goes to the live camera of the shots, which moves on.
-  A blend into Free mode goes back to the camera of Free mode at the last change into Cinematic
-  mode, or else to the default view.
+- **Mode blend** (`MODE_BLEND`, `packages/render/src/mode-blend.ts`). The toggle moves the camera
+  into the new mode as a crane move of a film, with a smoothstep, because a cut from the orbit view
+  into a close shot is jarring. A blend into Cinematic mode goes to the live camera of the shots,
+  which moves on. A blend into Free mode goes back to the camera of Free mode at the last change
+  into Cinematic mode, or else to the default view.
 - The blend turns around the points that the two cameras look at. The point moves on a line, and the
   camera moves on a sphere around it: the azimuth turns the short way, so a camera on the other side
   of the stage goes around the players. A camera that comes nearer first turns and then dollies in
@@ -259,8 +259,8 @@ page starts in Free mode (`app/camera-mode.ts`).
     the box of the first screen, so a zoom stays. A stage that is clear of the strip keeps its
     frame.
   - In Cinematic mode, the frame is the largest 21:9 box above the strip, as near to the middle
-    of the viewport as the strip lets it be (`letterbox()` of `scene/letterbox.ts`). The shots
-    keep their aspect, and the strip covers no part of the film.
+    of the viewport as the strip lets it be (`letterbox()` of `packages/render/src/letterbox.ts`).
+    The shots keep their aspect, and the strip covers no part of the film.
   - Both modes take the place of the strip while the bar shows (`STRIP_BASE`), so that a tap that
     shows the bar does not move the strip over the stage.
   - The frame glides to its new place, as for the drawer.
@@ -274,18 +274,18 @@ page starts in Free mode (`app/camera-mode.ts`).
 
 ## 2.6 Quality tiers and browser support
 
-The tiers are High, Medium, and Low (`TIER_SETTINGS` of `scene/quality.ts`). The low tier has no
-bloom, no depth of field, and no dust motes. No tier has the lens fringe (4.5). Only the high tier
-has the floor gloss and the full contact shade at half size (4.5), because they read the depth many
-times for each pixel. The medium tier has a cheap contact shade at a quarter size, so a phone does
-not look flat. The low tier has neither. The medium and the low tiers load the color maps and the
-normal maps of the bodies at half size (`bodyMapScale`), because the maps of a large cast at full
-size take four times the GPU memory, and a phone browser can lose the WebGL context. A map keeps the
-size of its load when the tier drops later. No tier has side light shadows, because they cost GPU
-time in each frame and change only small shadows on the players. Each tier keeps MSAA, because with
-no MSAA the outlines of the players and the hard edges of the props and the instruments show steps
-(4.5). No tier uses the full pixel ratio of a Retina screen, because the GPU time grows with the
-pixels and the frame target of 9.7 comes first. The image is a little softer.
+The tiers are High, Medium, and Low (`TIER_SETTINGS` of `packages/render/src/quality.ts`). The low
+tier has no bloom, no depth of field, and no dust motes. No tier has the lens fringe (4.5). Only the
+high tier has the floor gloss and the full contact shade at half size (4.5), because they read the
+depth many times for each pixel. The medium tier has a cheap contact shade at a quarter size, so a
+phone does not look flat. The low tier has neither. The medium and the low tiers load the color maps
+and the normal maps of the bodies at half size (`bodyMapScale`), because the maps of a large cast at
+full size take four times the GPU memory, and a phone browser can lose the WebGL context. A map
+keeps the size of its load when the tier drops later. No tier has side light shadows, because they
+cost GPU time in each frame and change only small shadows on the players. Each tier keeps MSAA,
+because with no MSAA the outlines of the players and the hard edges of the props and the instruments
+show steps (4.5). No tier uses the full pixel ratio of a Retina screen, because the GPU time grows
+with the pixels and the frame target of 9.7 comes first. The image is a little softer.
 
 - A touch screen (`(pointer: coarse)`) or a small screen starts at the medium tier, and other
   devices at the high tier. The app does not read the GPU name, because Safari on iOS gives only

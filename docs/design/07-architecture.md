@@ -32,9 +32,9 @@ first download                                lazy, after the first frame
 | `pose/` | `poseAt()` (5.1). | yes | first download |
 | `models/` | The species, the bodies, the instruments, and `layoutScene()`. | yes | first download. Each body loads with the piece that casts it, and its texture points load after the first frame (7.2). |
 | `shots/` | The camera shots of 5.6: `prepareShots()` and `cameraAt()`. | yes | first download |
-| `lens/` | The thin lens and the focus bands of the depth of field (4.5): `LENS` and `focusOf()`. `shots/` and `scene/` both use it. | yes | first download |
-| `scene/` | The package `@pawchestra/render`. Three.js: stage, venues (`hall`, `christmas-town`, `sunny-island`), lights, camera, quality tiers, poses applied to bones, and the slices of the main thread (`scene/slices.ts`, 7.2). | no | first download. The modules of the Christmas town and of the sunny island load when a layout first needs them (`StageScene`). |
-| `audio/` | The package `@pawchestra/audio`: the `Player`, the Worker, the worklet processor, and the output chain. | no (the block scheduler is pure) | lazy |
+| `lens/` | The thin lens and the focus bands of the depth of field (4.5): `LENS` and `focusOf()`. `shots/` and `@pawchestra/render` both use it. | yes | first download |
+| `packages/render/` | The package `@pawchestra/render`. Three.js: stage, venues (`hall`, `christmas-town`, `sunny-island`), lights, camera, quality tiers, poses applied to bones, and the slices of the main thread (`packages/render/src/slices.ts`, 7.2). | no | first download. The modules of the Christmas town and of the sunny island load when a layout first needs them (`StageScene`). |
+| `packages/audio/` | The package `@pawchestra/audio`: the `Player`, the Worker, the worklet processor, and the output chain. | no (the block scheduler is pure) | lazy |
 | `contract/` | The pure parts that the browser, the server, and the tools share: the demo catalog (`contract/demos.ts`, 8.2), the API types and limits (`contract/api.ts`, 10.2), `fileTitle()` (`contract/file-title.ts`, 8.2), the name, the URLs, and `pageTitle()` of the site (`contract/page-title.ts`, 10.4), and `escapeHtml()` (`contract/html.ts`). | yes | first download |
 | `notation/` | The score text of section 11: the profile, the lines, the checks, both conversions, the cursor table (11.9), and the score guide (12.4). | yes | chunk `sheet`, the score code of the agent tools, and the server |
 | `sheet/` | The sheet music: the pages that abcjs draws, the play line, and the staves (11.6). | no | chunk `sheet` |
@@ -46,18 +46,18 @@ first download                                lazy, after the first frame
 | `tools/` | The build scripts, the tools of a body (4.4), the probes, and the image tools (`docs/agents/commands.md`), in the packages `@pawchestra/site`, `@pawchestra/measure`, `@pawchestra/rig`, and `@pawchestra/oxlint-plugin` (10.12). | no | build only |
 
 The pure modules (the column "Pure" says yes) and `math.ts` are the package `@pawchestra/core` in
-`packages/core/src/` (10.12). `scene/` is the package `@pawchestra/render` in
-`packages/render/src/`, and `audio/` is the package `@pawchestra/audio` in `packages/audio/src/`.
+`packages/core/src/` (10.12). The package `@pawchestra/render` is in `packages/render/src/`, and
+the package `@pawchestra/audio` is in `packages/audio/src/`.
 The other modules are the app `@pawchestra/web` in `apps/web/src/`, with the HTML entries,
 `public/`, and `vite.config.ts` in `apps/web/`. The root of the repository holds `tools/` and the
 configs of the workspace (10.12). Each folder of `tools/`, except `git-hooks/`, is a package, and
 the e2e tests are in `tools/measure/e2e/`. A module path in the design, such as `score/score.ts`,
-starts at the `src/` folder of its package. `scene/` and `audio/` each name a whole package, so
-`scene/stage-scene.ts` is `packages/render/src/stage-scene.ts`, and `audio/player.ts` is
-`packages/audio/src/player.ts`. Code outside a package imports its files by the package name, such
-as `@pawchestra/core/score/score.ts` or `@pawchestra/render/stage-scene.ts`. A path of the app, such
-as `index.html` or `public/`, starts at `apps/web/`. The server package `apps/server/` (10.12)
-imports the pure modules and `contract/` of the core (11.9).
+starts at the `src/` folder of its package. A path of the render and audio packages starts at the
+root of the repository, such as `packages/render/src/stage-scene.ts`. Code outside a package
+imports its files by the package name, such as `@pawchestra/core/score/score.ts` or
+`@pawchestra/render/stage-scene.ts`. A path of the app, such as `index.html` or `public/`, starts at
+`apps/web/`. The server package `apps/server/` (10.12) imports the pure modules and `contract/` of
+the core (11.9).
 
 ### Pure modules
 
@@ -77,7 +77,7 @@ the core uses and that each runtime has: `TextDecoder`, `TextEncoder`, `atob`, a
 type files of three and abcjs name DOM types, and `skipLibCheck` skips them. A test file
 (`*.test.ts`) and a test helper (`test-*.ts`) can use Node, such as `node:fs`, so the root check
 reads them in place of the core check. A test that needs a module outside the core goes next to
-that module, such as `scene/posed-part.test.ts`.
+that module, such as `packages/render/src/posed-part.test.ts`.
 
 A point or a rotation at a module boundary is a readonly tuple of `models/tuples.ts`. A function
 converts it with `new Vector3(...p)`, and gives back a tuple with `toVec3()` or `toQuat()`. The
@@ -315,12 +315,12 @@ each kind of number, so that gzip finds the repeats.
 
 The color map of a body (4.5) is not in the first download. The first draw of the body starts
 the load of its image in the next animation frame, from a lazy URL chunk of Vite
-(`import.meta.glob` of `scene/body-texture.ts`), and `createImageBitmap()` decodes it off the
-main thread. Its size is the smallest that shows the fur strands in a close view at a device
+(`import.meta.glob` of `packages/render/src/body-texture.ts`), and `createImageBitmap()` decodes it
+off the main thread. Its size is the smallest that shows the fur strands in a close view at a device
 pixel ratio of 2. The normal map of the fur (`<name>-normal.webp`) loads in the same way and in
 the same frame. A tier that loads the maps at half size (2.6) decodes and resizes them in a Worker
-(`scene/map-worker.ts`), because the resize of a bitmap runs in the thread of the call, and on the
-main thread it makes a long task. The Worker gives the same pixels.
+(`packages/render/src/map-worker.ts`), because the resize of a bitmap runs in the thread of the
+call, and on the main thread it makes a long task. The Worker gives the same pixels.
 
 The color map and the normal map of a body wait together in a queue of uploads (`queueUpload()`).
 The queue gives the maps of at most one body to the GPU in each animation frame. Thus the uploads
@@ -334,11 +334,11 @@ gives the place of the point of each corner among the points of its vertex. The 
 predict each value from two known corners of the triangle and the places of the vertices, as the
 parallelogram rule of a mesh codec does, and hold only the miss. The new points are most of the gzip
 size, and they go into a module of their own (`bodies/<name>-uvs.ts`), a lazy chunk that
-`loadBodyUvs()` of `scene/body-uvs.ts` loads. Only the code of the corners stays in the body
-module. Before the points load, `uv1` of a player geometry holds the number of the point of each
-corner (`PlayerTexture.loaded`). Two corners have the same number exactly when they have the same
-point, so `shareCorners()` makes the same vertices and the same index as with the points, and the
-geometry needs no new build. When the points come in, a task reads them, and a later task writes
+`loadBodyUvs()` of `packages/render/src/body-uvs.ts` loads. Only the code of the corners stays in
+the body module. Before the points load, `uv1` of a player geometry holds the number of the point of
+each corner (`PlayerTexture.loaded`). Two corners have the same number exactly when they have the
+same point, so `shareCorners()` makes the same vertices and the same index as with the points, and
+the geometry needs no new build. When the points come in, a task reads them, and a later task writes
 the point of each vertex into each waiting geometry (`fillUvsOnLoad()`). A map turns on only
 after its image and the points of its body are in, so no frame shows a map with the numbers in
 place of the points.
@@ -386,10 +386,10 @@ module task ─> probe of WebGL2 ─> renderer ─> app and fetch ─> slices of
 - **Step form.** A long pure calculation has a step form: a generator that yields between its
   steps (`Steps` of `score/steps.ts`). A step reads no clock, so `runAll()` of a tool and the
   slices of the app give the same result.
-- **Slices.** `runSliced()` of `scene/slices.ts` runs steps until `SLICE_MS` pass, and then gives
-  the main thread back with `scheduler.yield()`, or a `MessageChannel` message. A step that waits
-  for the GPU yields `wait`. A step that needs a load yields its promise, and the slices wait
-  for it. A later selection stops a build at its next slice. The builds run
+- **Slices.** `runSliced()` of `packages/render/src/slices.ts` runs steps until `SLICE_MS` pass, and
+  then gives the main thread back with `scheduler.yield()`, or a `MessageChannel` message. A step
+  that waits for the GPU yields `wait`. A step that needs a load yields its promise, and the slices
+  wait for it. A later selection stops a build at its next slice. The builds run
   one after the other, because they share the renderer.
 - **Scene build.** `StageScene.prepareSteps()` builds the scene of a layout, and `show()` swaps
   it in one task. The steps compile the programs of each pass with a render target, as the pass
@@ -397,9 +397,9 @@ module task ─> probe of WebGL2 ─> renderer ─> app and fetch ─> slices of
   capture render in steps, with a fence wait at the end of each, because an upload waits on the
   main thread while the GPU is busy. One draw of each player geometry on a warm layer uploads its
   buffers and builds its morph texture. The first frame thus compiles and uploads nothing new.
-  The hall builds in steps too (`createHallSteps()` of `scene/hall.ts`): one step for each part
-  of the shell, each level of the boxes, and each part of its see-through test. The Christmas
-  town (`createChristmasTownSteps()`) has one step for each building, lamp post, and
+  The hall builds in steps too (`createHallSteps()` of `packages/render/src/hall.ts`): one step for
+  each part of the shell, each level of the boxes, and each part of its see-through test. The
+  Christmas town (`createChristmasTownSteps()`) has one step for each building, lamp post, and
   pine, and the island (`createSunnyIslandSteps()`) one step for each group of its parts. Both
   run the steps of their see-through test (`seePartsSteps()`), and the ground of the town is one
   step. One step for a whole venue would stop the frames during a venue switch.

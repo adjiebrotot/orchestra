@@ -126,7 +126,7 @@ The development Mac is an Apple M1 Max with Chrome.
 | Audio render | at most 1.3 ms for each 128-frame block (half of the budget) | `node tools/measure/src/measure-targets.ts`, also for a seek and a solo | 2 |
 | Frame time | 120 fps on the high tier, `perf-60.mid`, 1440 × 900 and 1728 × 1117 at the device scale 2, in each venue, in Free mode at the default view and in Cinematic mode: GPU time and main-thread time each at most 6 ms for 99% of the frames (`FRAME_LIMIT_MS`, `FRAME_SHARE`), and no frame above 8.3 ms (`FRAME_MAX_MS`) | `pnpm frame --scene=<id> [--free]` (`tools/measure/src/measure-frame.ts`) | 5 |
 | Load | the presets of the default demo load and decode in at most 2 s at 50 Mbit/s | `pnpm load-probe` | 1 |
-| First sound | the first note sounds at its song time after the downbeat, never late. The count-in starts at most 300 ms after the click | `audio/clock-render.test.ts`, and the first anchor against the click in the browser | 1 |
+| First sound | the first note sounds at its song time after the downbeat, never late. The count-in starts at most 300 ms after the click | `packages/audio/src/clock-render.test.ts`, and the first anchor against the click in the browser | 1 |
 | Memory | at most 100 MB of decoded samples for each demo | `tools/measure/src/pcm-memory.test.ts` | 2 |
 | Shot plan | `prepareShots()` at most 20 ms for the largest demo | `shots/shots-speed.test.ts` | 6b |
 | Camera | `cameraAt()` at most 0.01 ms for each call | the same test | 6b |
@@ -162,22 +162,23 @@ The development Mac is an Apple M1 Max with Chrome.
   goal is speed, with the table in the report or the commit message, because its guards often
   refuse the GPU phase while other work runs, and a run for each change costs more than it finds.
   CI has no GPU, so this check is local.
-- A frame poses only the players that it can draw (`scene/pose-cull.ts`). Each player has a cull
-  sphere: its bind sphere plus `POSE_CULL.margin`, which holds the largest move of its pose sphere
-  past the bind sphere over all demos with a margin. After the stage sets the camera and the key
-  shadow, it needs each player whose sphere meets the view of the camera. It also needs each player
-  in the view of the key shadow whose shadow can fall into the view of the camera: the capsule from
-  the sphere along the line from the key light down to the hall floor. Its radius reaches the far
-  point of the ellipse where the shadow cone meets the floor, so the capsule holds each shaded
-  point. A cone whose far edge is almost level keeps its player (`markNeeded()`). Thus a zoomed view
-  of Free mode skips the players outside it, though its key shadow holds the full stage. Then the
-  stage calls `poseAt()` with the flags of the needed players (`FramePoser`). Each other player gets
-  no pose and no bone matrices, and hides. The pose is a function of the song time (5.1), so a
-  player that shows again has the correct pose. No player reads the pose of another player, so the
-  bone matrices of a posed player do not change. The frozen shots keep each pixel.
+- A frame poses only the players that it can draw (`packages/render/src/pose-cull.ts`). Each player
+  has a cull sphere: its bind sphere plus `POSE_CULL.margin`, which holds the largest move of its
+  pose sphere past the bind sphere over all demos with a margin. After the stage sets the camera and
+  the key shadow, it needs each player whose sphere meets the view of the camera. It also needs each
+  player in the view of the key shadow whose shadow can fall into the view of the camera: the
+  capsule from the sphere along the line from the key light down to the hall floor. Its radius
+  reaches the far point of the ellipse where the shadow cone meets the floor, so the capsule holds
+  each shaded point. A cone whose far edge is almost level keeps its player (`markNeeded()`). Thus a
+  zoomed view of Free mode skips the players outside it, though its key shadow holds the full stage.
+  Then the stage calls `poseAt()` with the flags of the needed players (`FramePoser`). Each other
+  player gets no pose and no bone matrices, and hides. The pose is a function of the song time
+  (5.1), so a player that shows again has the correct pose. No player reads the pose of another
+  player, so the bone matrices of a posed player do not change. The frozen shots keep each pixel.
 - The stage, the hall, the props, and the player meshes do not move after the build, so they keep
-  their matrices (`fixMatrices()` of `scene/stage-scene.ts`), and the scene root does not update
-  all world matrices in each frame. Only a moved object, such as a light, updates its matrices.
+  their matrices (`fixMatrices()` of `packages/render/src/stage-scene.ts`), and the scene root does
+  not update all world matrices in each frame. Only a moved object, such as a light, updates its
+  matrices.
 - The frame target leaves a margin of about 4 times for an integrated GPU of the Intel Iris Xe
   class. The manual test (9.4) checks on a real phone which step of the automatic tier (2.6) holds
   30 fps or more.
