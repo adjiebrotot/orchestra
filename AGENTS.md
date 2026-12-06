@@ -17,11 +17,9 @@ Read only those sections of it: its other sections serve a person who sends a pu
   same commit.
 - **Reference images.** The images of `docs/reference/` win over the values of design 4.5 to 4.7.
   Design 1 gives the role of each image and the image that wins where they differ.
-- **Technique references.** The motion of each player follows a real musician, the cinematic
-  camera follows a concert film, and the concert hall follows real shoebox halls. The
-  `*-technique.md` files and `hall-reference.md` of `docs/reference/` give each target with its
-  sources. A change of the motion, the shots, or the hall updates the section "Use in the app" of
-  its reference in the same commit.
+- **Technique references.** The `*-technique.md` files and `hall-reference.md` of
+  `docs/reference/` give the real targets of the motion, the shots, and the hall, with sources. A
+  change of one of these updates the section "Use in the app" of its reference in the same commit.
 - **UI.** `docs/prototype/ui.html`. Design 2.8 gives the tokens and the exact message texts.
   `docs/prototype/library.html` shows the screens of design 10 and 11.
 - **Assets.** The `README.md` files of `demos/` and of each folder of `assets/` give the sources,
@@ -34,9 +32,7 @@ Read only those sections of it: its other sections serve a person who sends a pu
   use only seeded randomness, and touch no DOM. They can use the math classes of `three/src/math/`,
   and `notation/` can use `parseOnly()` and `setUpAudio()` of abcjs. They use no scene-graph object,
   such as `Object3D`, `Mesh`, or a material. Their results stay plain: typed arrays, tuples, or
-  plain objects. A point or a rotation at a module boundary is a `Vec3` or a `Quat` of
-  `models/tuples.ts`. A module scratch object holds no state. `pnpm typecheck` refuses a DOM or Node
-  global in the core (design 7.1).
+  plain objects. `pnpm typecheck` refuses a DOM or Node global in the core (design 7.1).
 - **Stateless poses.** `poseAt()` calculates each pose only from the score, the scene layout, the
   song time, the wall time, the transport, the audibility of the seats, and the seed. Thus seek,
   pause, speed, mute, and solo changes are always correct. `cameraAt()` calculates the camera only
@@ -71,8 +67,7 @@ Read only those sections of it: its other sections serve a person who sends a pu
   Each other gate runs only on request: `tools/measure/check-commits.sh`, the arm gate, the
   clearance sweep, the body probe, the cast matrix, and the image sets. A change whose goal is speed
   also runs `pnpm frame` and puts its table into the commit message (design 9.7). This rule wins
-  over the check rules of the modules. Use a probe that finds a cause (`fold-probe`, `arm-shape`,
-  `pose-depth`, a render) when it is faster than a guess.
+  over the check rules of the modules.
 - **Tests.** All tests are paused. A change adds no test and runs no break test. A change that
   needs a check runs one file with `pnpm test:paused <path>`.
 - **Docs.** A change of behavior updates its design section in the same session. Write all prose

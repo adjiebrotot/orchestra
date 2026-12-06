@@ -107,6 +107,8 @@ These rules hold for each test:
 
 ## Probes and the shell
 
+- Use a probe that finds a cause (`fold-probe`, `arm-shape`, `pose-depth`, a render) when it is
+  faster than a guess.
 - In an isolated worktree, the guard of the shell can refuse a heredoc, a `$VAR` operand, and
   several git calls in one line. Write a command of many steps as a script in `scratch/` and run
   it, and keep each git call plain.

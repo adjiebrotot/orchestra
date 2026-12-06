@@ -47,6 +47,8 @@ This module of `AGENTS.md` gives the rules of the TypeScript code and its style.
 
 ## Code style
 
+- **Values of the core.** A point or a rotation at a module boundary of the core is a `Vec3` or a
+  `Quat` of `models/tuples.ts`. A module scratch object holds no state.
 - **Format.** oxfmt formats TypeScript with `.oxfmtrc.json`: a print width of 100, 2 spaces,
   semicolons, and single quotes. CI checks the format. It checks `tools/` with its subfolders,
   except the plugin code of `tools/oxlint-plugin/src/anti-slop/`. Format a Python script of
