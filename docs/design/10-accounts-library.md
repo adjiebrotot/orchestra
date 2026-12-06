@@ -86,10 +86,9 @@ bar, so the film needs no new rule.
 so a user does not read a control that cannot act.
 
 **Components.** The screens use the components of 2.8 with no change of their style: the file
-button, the segmented control, the demo row, and the modal dialog. A dialog of the library is
-440 px wide, and a wide dialog 520 px, as in the prototype (`.library-dialog`). A row has the
-class `library-row`. The class `piece` is a row of the credits (2.8), and it gave the rows a dim
-title.
+button, the segmented control, the demo row, and the modal dialog. A dialog of the library has the
+width of the prototype (`.library-dialog`). A row has the class `library-row`. The class `piece` is
+a row of the credits (2.8), so a row of the library does not use it.
 
 **Pages.** "Discover" shows its heading with the search field, a featured demo with a large
 render of the stage, the classics (the demos) in two columns, the list "Discover" of the
