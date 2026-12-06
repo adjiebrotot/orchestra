@@ -365,7 +365,7 @@ A piece has the link `<site>/m/<id>`, for example `https://www.pawchestra.com/m/
 - **Path.** The link is a path, because a crawler does not send a hash to the server. The server
   writes the Open Graph tags of 10.4 for each path. `PIECE_PATH` of `app/piece-link.ts` is `/m/`.
 - **Id.** The id has 12 characters of the lower-case Crockford base 32 alphabet
-  (`PIECE_ID_ALPHABET` of `contract/api.ts`). `newPieceId()` of `packages/server/src/ids.ts` takes
+  (`PIECE_ID_ALPHABET` of `contract/api.ts`). `newPieceId()` of `apps/server/src/ids.ts` takes
   the low 5 bits of each of 12 bytes from the random source of the system. The id holds 60 bits,
   so a person cannot guess an id. Lower case only keeps a typed link correct. `PIECE_ID_PATTERN`
   lets the server and the page refuse each other text before a request.
@@ -392,7 +392,7 @@ A piece has the link `<site>/m/<id>`, for example `https://www.pawchestra.com/m/
 ## 10.4 Open Graph
 
 The server answers `GET /m/<id>` with the HTML of the start page and new share tags
-(`pieceHtml()` of `packages/server/src/page/piece-html.ts`).
+(`pieceHtml()` of `apps/server/src/page/piece-html.ts`).
 
 - **Template.** The template is the built `index.html`. Two comment pairs mark the parts that the
   server replaces. `<!--share-->` and `<!--/share-->` stand around the title, the description,
@@ -441,7 +441,7 @@ of a title.
   `LIMITS.shareImageBytes`.
 - The first change to "Public" makes the image, and "Use the current view" makes it again.
 - The server accepts only a JPEG of exactly `SHARE_IMAGE_SIZE` from the owner. `jpegSize()` of
-  `packages/server/src/jpeg.ts` reads the size from the frame header of the file, with no image
+  `apps/server/src/jpeg.ts` reads the size from the frame header of the file, with no image
   library. Each other body gives 400 `invalid`. The server serves the image with
   `X-Content-Type-Options: nosniff` and the time of the image as the `ETag`. A public piece sends
   `public, max-age=60`, as its page does, and the owner of a private piece gets
@@ -449,7 +449,7 @@ of a title.
 
 ## 10.5 Data
 
-The database is PostgreSQL. `packages/server/src/db/schema.ts` holds the tables for Drizzle. The
+The database is PostgreSQL. `apps/server/src/db/schema.ts` holds the tables for Drizzle. The
 five tables of better-auth (`user`, `session`, `account`, `verification`, `rate_limit`) come from
 its schema tool (10.7). Each time is a `timestamptz`. Each foreign key deletes its rows with the
 parent row, except `ai_usage.user_id`, which becomes null.
@@ -672,7 +672,7 @@ The page shows its own text for each code (10.2, 11). `message` is for a develop
 ## 10.7 Auth
 
 The server uses better-auth with its Drizzle adapter (`createAuth()` of
-`packages/server/src/auth.ts`). The page uses no client library of better-auth: three `fetch`
+`apps/server/src/auth.ts`). The page uses no client library of better-auth: three `fetch`
 calls do the work (`library/auth-client.ts`), so the lazy chunk stays small.
 
 | Step | Request |
@@ -848,11 +848,11 @@ before it. A failure of this load shows no message, and the first use loads the 
 
 ## 10.11 Server, local run, and deploy
 
-The server is one Hono app (`createApp()` of `packages/server/src/app.ts`) with two entries.
+The server is one Hono app (`createApp()` of `apps/server/src/app.ts`) with two entries.
 
 | Entry | Use | Database | Dev flags |
 |---|---|---|---|
-| `src/dev.ts` | The local server, on Node with `@hono/node-server` | PGlite in `packages/server/.data/`, or `DATABASE_URL` | on by default |
+| `src/dev.ts` | The local server, on Node with `@hono/node-server` | PGlite in `apps/server/.data/`, or `DATABASE_URL` | on by default |
 | `src/vercel.ts` | The function on Vercel | `DATABASE_URL` (PostgreSQL) | refused |
 
 **Local run with no secret.** `pnpm dev` starts the server and the dev server of Vite
@@ -884,7 +884,7 @@ The server is one Hono app (`createApp()` of `packages/server/src/app.ts`) with 
 | `BETTER_AUTH_URL` | server | The origin of the site. | `http://localhost:5173`. Production stops. |
 | `BETTER_AUTH_SECRET` | server | The secret of the sessions, 32 or more random characters. | a dev value. Production stops. |
 | `DATABASE_URL` | server | The PostgreSQL database. | PGlite. Production stops. |
-| `PAWCHESTRA_DB_DIR` | server | The folder of PGlite, or `memory`. | `packages/server/.data/pglite` |
+| `PAWCHESTRA_DB_DIR` | server | The folder of PGlite, or `memory`. | `apps/server/.data/pglite` |
 | `PAWCHESTRA_DB_POOL` | server | The largest number of database connections of one instance. | `DB_POOL_SIZE` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | server | The OAuth client of Google. | no Google button |
 | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | server | The OAuth app of GitHub. | no GitHub button |
@@ -967,7 +967,7 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 | `@pawchestra/core` | `packages/core/` | The pure core of 7.1: `midi/`, `score/`, `notation/`, `seating/`, `models/`, `pose/`, `shots/`, `lens/`, `contract/`, and `math.ts`. |
 | `@pawchestra/render` | `packages/render/` | The Three.js scene of 7.1 (`scene/`): the stage, the venues, the lights, the camera, the quality tiers, and the post passes. |
 | `@pawchestra/audio` | `packages/audio/` | The audio of 7.1 (`audio/`): the `Player`, the decode Worker, the worklet processor, and the output chain (6.8). |
-| `@pawchestra/server` | `packages/server/` | The server: Hono, better-auth, Drizzle, the AI SDK, and the routes. |
+| `@pawchestra/server` | `apps/server/` | The server: Hono, better-auth, Drizzle, the AI SDK, and the routes. |
 
 - **The player stays at the root.** The root of a pnpm workspace is a package of the workspace.
   More than 100 tools, the docs, and the checks name `src/` and `tools/`. A move into a
@@ -1058,7 +1058,7 @@ not change.
 - **Owns.** `pnpm-workspace.yaml`, `package.json`, `pnpm-lock.yaml`, `tsconfig.json`,
   `.gitignore`, `.env.example`, `vite.config.ts` (the constant and the proxy), `tools/dev.ts`,
   `tools/licenses.ts`, `assets/google-g/README.md`, `docs/agents/commands.md`, `CONTRIBUTING.md`,
-  and `packages/server/` with `env.ts`, `app.ts`, `dev.ts`, `auth.ts`, `db/`, `drizzle/`, and the
+  and `apps/server/` with `env.ts`, `app.ts`, `dev.ts`, `auth.ts`, `db/`, `drizzle/`, and the
   routes `config`, `me`, and `dev-sign-in`. It also makes `packages/core/src/contract/api.ts` with the types of
   10.6.
 - **Done when.** `pnpm dev` runs with no `.env` file. `http://localhost:5173/api/config` shows
@@ -1082,7 +1082,7 @@ not change.
 
 - **Goal.** The routes of the pieces and of the share image, with the access checks and the
   limits. The page of a link with its tags (10.3 to 10.8).
-- **Owns.** `packages/server/src/` (`access.ts`, `ids.ts`, `limits.ts`, `routes/pieces.ts`,
+- **Owns.** `apps/server/src/` (`access.ts`, `ids.ts`, `limits.ts`, `routes/pieces.ts`,
   `routes/share-image.ts`, `routes/page.ts`, `page/piece-html.ts`, `admin.ts`), a migration,
   `packages/core/src/contract/api.ts`, and the marks of 10.4 in `index.html`. It edits the design file 10.
 - **Done when.** From the console of the page: Fox uploads a demo file with `POST /api/pieces`,
@@ -1108,7 +1108,7 @@ not change.
 
 - **Goal.** The routes of the revisions, the AI routes with the offline model, the AI keys, and
   the usage limits (11.7, 11.8). The deploy build of 10.11, with no deploy.
-- **Owns.** `packages/server/src/` (`routes/revisions.ts`, `routes/ai.ts`, `routes/keys.ts`,
+- **Owns.** `apps/server/src/` (`routes/revisions.ts`, `routes/ai.ts`, `routes/keys.ts`,
   `ai/`), a migration, `tools/vercel-output.ts`, `tools/serve-output.ts`,
   `tools/deploy-vercel.sh`, `vercel.json`, `packages/core/src/contract/api.ts`, and the scripts of
   `package.json`. It imports `packages/core/src/notation/` and changes no other file of `src/`. It edits the
@@ -1141,7 +1141,7 @@ built.
   (10.2, 10.8, 11.8).
 - **Owns.** `src/library/`, `src/ui/music-switch.ts`, `src/ui/first-screen.ts`,
   `src/ui/file-picker.ts`, the hooks of `src/app/app.ts` and `src/ui/ui.ts`,
-  `packages/server/src/routes/discover.ts`, `admin.ts`, a migration, and `tools/site-pages.ts`.
+  `apps/server/src/routes/discover.ts`, `admin.ts`, a migration, and `tools/site-pages.ts`.
   It edits the design files 02, 10, and 11.
 - **Done when.** In the browser, with no session: "Make music with AI" of the first screen opens
   the sign-in dialog with its reason. After "Dev sign-in: Fox", the AI dialog opens, and the new

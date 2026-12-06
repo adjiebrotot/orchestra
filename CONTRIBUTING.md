@@ -22,7 +22,7 @@ section of an area before you change it. A pointer "design X.Y" in the code name
    pnpm dev
    ```
 
-   `pnpm dev` also starts the local server of the accounts (`packages/server/`, design 10.11)
+   `pnpm dev` also starts the local server of the accounts (`apps/server/`, design 10.11)
    with an embedded database and the dev sign-in, so it needs no `.env` file and no secret.
    `.env.example` lists the variables. `pnpm dev:static` starts only the player.
 
@@ -53,7 +53,7 @@ with their options and their outputs.
 The repository is a pnpm workspace. The root package is the player. `packages/core/`
 (`@pawchestra/core`) holds the pure modules that the player, the server, and the tools share
 (design 7.1). `packages/render/` (`@pawchestra/render`) holds the Three.js scene, and
-`packages/audio/` (`@pawchestra/audio`) holds the audio code. `packages/server/`
+`packages/audio/` (`@pawchestra/audio`) holds the audio code. `apps/server/`
 (`@pawchestra/server`) is the server of the accounts and the library, and each server dependency
 belongs to it (design 10.12). Import a file of a package by the package name, such as
 `@pawchestra/core/score/score.ts`. The typecheck, the lint, and the format check read all

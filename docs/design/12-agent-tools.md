@@ -417,7 +417,7 @@ ended with `tools/round-checks.sh`.
 
 - **Goal.** The tools of 12.4, the rules of 12.5, the page `/agents`, and the check.
 - **Owns.** `src/agent/`, `src/app/agent-controls.ts`, `packages/core/src/notation/guide.ts`, and the changes
-  of `src/app/app.ts`, `src/main.ts`, and `packages/server/src/ai/prompts.ts`. It also owns
+  of `src/app/app.ts`, `src/main.ts`, and `apps/server/src/ai/prompts.ts`. It also owns
   `tools/agent-check.ts`, `tools/agent-stub.ts`, `tools/site-pages.ts`, `public/sitemap.xml`,
   `vercel.json`, the script of `package.json`, and `docs/agents/commands.md`. It edits the design
   files 02, 07, 09, and 12. It also changed `Bar.showSpeed()` of `ui/bar.ts`, the test parser of

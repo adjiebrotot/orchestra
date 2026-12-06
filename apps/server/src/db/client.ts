@@ -20,7 +20,7 @@ export type Db = PgDatabase<PgQueryResultHKT, Schema>;
 export interface Database {
   /** The Drizzle database. */
   readonly db: Db;
-  /** A text for the log, such as `PGlite in packages/server/.data/pglite`. It holds no secret. */
+  /** A text for the log, such as `PGlite in apps/server/.data/pglite`. It holds no secret. */
   readonly label: string;
   /** Closes the connections. */
   close(): Promise<void>;

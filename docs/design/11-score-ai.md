@@ -778,9 +778,9 @@ of a full library (10.2).
 | `sheet/` | The strip: the pages that abcjs draws, the play line, and the staves | no | chunk `sheet` |
 | `library/` | The API client, the library panel, the dialogs, and the share image | no | chunk `library` |
 | `library/editor/` | The score editor, the versions, and the AI screens: `editor.ts` (`ScoreEditor`), `state.ts` (`EditorState`), `ai-dialogs.ts` (`GenerateForm`, `KeysDialog`), `stream.ts`, `context.ts` (`EditorContext`), `texts.ts`, and `editor.css` | no | chunk `editor` |
-| `packages/server/` | The server of 10.11 | no | server only |
+| `apps/server/` | The server of 10.11 | no | server only |
 
-The AI code of the server is in `packages/server/src/ai/`: `keys.ts` (`sealKey()`, `openKey()`),
+The AI code of the server is in `apps/server/src/ai/`: `keys.ts` (`sealKey()`, `openKey()`),
 `key-store.ts` (the rows of `ai_key`), `limits.ts` (the counts), `models.ts` (`AI_MODELS`),
 `prompts.ts`, `providers.ts`, `run.ts` (the calls, the checks, and the repairs), and `fake.ts`.
 The routes are `routes/revisions.ts` (11.5, 11.7), `routes/keys.ts`, and `routes/ai.ts` (11.8).

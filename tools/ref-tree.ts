@@ -407,7 +407,9 @@ export function withRefTree<T>(
 const PROBE_PATHS: readonly string[] = [
   'src',
   'packages',
+  'apps',
   'package.json',
+  'pnpm-workspace.yaml',
   'demos/src',
   'demos/patches.json',
   'demos/README.md',
@@ -1247,9 +1249,10 @@ export function withRefBuild<T>(
 
 /**
  * Links the installed packages of the repository into a tree of a commit: the root
- * `node_modules`, and the `node_modules` of each package of the workspace (`packages/*`) that the
- * tree holds. pnpm installs the dependencies of a workspace package into its own folder, so a
- * build of the tree, such as the server bundle and the license file (design 10.12), needs both.
+ * `node_modules`, and the `node_modules` of each package of the workspace (`packages/*`,
+ * `apps/*`, and `tools/*`) that the tree holds. pnpm installs the dependencies of a workspace
+ * package into its own folder, so a build of the tree, such as the server bundle and the license
+ * file (design 10.12), needs both.
  * `tools/link-modules.sh` makes each folder of links, so that a link to a workspace package, such
  * as `@pawchestra/core`, goes to the package of the tree and not to the package of the checkout.
  *

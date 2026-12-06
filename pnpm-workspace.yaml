@@ -1,7 +1,8 @@
-# The packages of the workspace (design 10.12). The root is the player, and `packages/server/` is
-# the server of the accounts and the library.
+# The packages of the workspace (design 10.12). The root is the player, `packages/` holds the
+# shared packages, and `apps/server/` is the server of the accounts and the library.
 packages:
   - packages/*
+  - apps/*
 
 # pnpm reads its settings only from this file. pnpm 11 and later do not read the field `pnpm` of
 # `package.json`.

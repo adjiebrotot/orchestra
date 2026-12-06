@@ -40,6 +40,8 @@ export const PAUSED_PATHS: readonly string[] = [
   'tsconfig.json',
   'tsconfig.base.json',
   'packages',
+  'apps',
+  'pnpm-workspace.yaml',
   'vite.config.ts',
 ];
 

@@ -125,7 +125,8 @@ remove_worktree() {
   if [ -z "${CHECK_WT:-}" ] || [ ! -e "$CHECK_WT" ]; then
     return 0
   fi
-  rm -rf "$CHECK_WT/node_modules" "$CHECK_WT"/packages/*/node_modules
+  rm -rf "$CHECK_WT/node_modules" "$CHECK_WT"/packages/*/node_modules \
+    "$CHECK_WT"/apps/*/node_modules "$CHECK_WT"/tools/*/node_modules
   if ! git -C "$TOP" worktree remove --force "$CHECK_WT" >/dev/null 2>&1; then
     rm -rf "$CHECK_WT"
     git -C "$TOP" worktree prune

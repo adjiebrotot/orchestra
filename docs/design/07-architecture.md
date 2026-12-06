@@ -54,7 +54,7 @@ whole package, so `scene/stage-scene.ts` is `packages/render/src/stage-scene.ts`
 `audio/player.ts` is `packages/audio/src/player.ts`. Code outside a package imports its files
 by the package name, such as `@pawchestra/core/score/score.ts` or
 `@pawchestra/render/stage-scene.ts`. The server
-package `packages/server/` (10.12) imports the pure modules and `contract/` of the core (11.9).
+package `apps/server/` (10.12) imports the pure modules and `contract/` of the core (11.9).
 
 ### Pure modules
 

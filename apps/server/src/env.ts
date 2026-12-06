@@ -74,7 +74,7 @@ export const DEFAULT_SITE_URL = 'http://localhost:5173';
  */
 const DB_POOL_SIZE = 5;
 
-/** The folder of PGlite with no `PAWCHESTRA_DB_DIR`. Git ignores `packages/server/.data/`. */
+/** The folder of PGlite with no `PAWCHESTRA_DB_DIR`. Git ignores `apps/server/.data/`. */
 const DEFAULT_DB_DIR = join(import.meta.dirname, '..', '.data', 'pglite');
 
 /** The value of `PAWCHESTRA_DB_DIR` for a database in memory. */

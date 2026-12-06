@@ -16,7 +16,7 @@ export const UNWATCHED_FOLDERS = [
   'reports',
   'playwright-report',
   '.vercel',
-  'packages/server/.data',
+  'apps/server/.data',
 ] as const;
 
 /**

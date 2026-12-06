@@ -1,7 +1,7 @@
 // Usage: node tools/vercel-output.ts   (pnpm vercel-output, after a build with PAWCHESTRA_ACCOUNTS=1)
 //
 // Writes .vercel/output/ in the Build Output API of Vercel, version 3 (design 10.11): static/ holds
-// dist/, functions/api.func/ holds one bundle of packages/server/src/vercel.ts with dist/index.html
+// dist/, functions/api.func/ holds one bundle of apps/server/src/vercel.ts with dist/index.html
 // as the template of a link page, and config.json holds the routes of vercel.json and three routes
 // that send /api/, /m/, and the flag discovery of the Vercel Toolbar to the function. Vite bundles the function with each package of the
 // server, and leaves out PGlite, which only the local server opens. The tool deploys nothing:
@@ -34,7 +34,7 @@ export const FUNCTION_DIR = join(OUTPUT_DIR, 'functions', `${FUNCTION_PATH.slice
 export const FUNCTION_FILE = 'index.mjs';
 
 /** The entry of the function. */
-const ENTRY = join(ROOT, 'packages', 'server', 'src', 'vercel.ts');
+const ENTRY = join(ROOT, 'apps', 'server', 'src', 'vercel.ts');
 
 /**
  * The longest run of the function, in seconds: the limit of each plan of Vercel with fluid

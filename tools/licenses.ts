@@ -36,7 +36,7 @@ const SERVER_PACKAGES: readonly string[] = [
 const SERVER_GROUP = 'Server';
 
 /** The folder of the server package, relative to the root. */
-const SERVER_DIR = join('packages', 'server');
+const SERVER_DIR = join('apps', 'server');
 
 /** The scope of the packages of the workspace, which are code of this repository. */
 const WORKSPACE_SCOPE = '@pawchestra/';

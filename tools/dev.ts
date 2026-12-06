@@ -1,6 +1,6 @@
 // Usage: node tools/dev.ts [<vite option>...]   (pnpm dev runs it after prepare-site)
 //
-// Starts the local server of the accounts (packages/server/src/dev.ts) and the Vite dev server
+// Starts the local server of the accounts (apps/server/src/dev.ts) and the Vite dev server
 // with PAWCHESTRA_API, the URL of the server (design 10.11). Vite then proxies /api/ and /m/ to
 // the server. The script reads .env of the root when it exists. Vite takes the port of
 // BETTER_AUTH_URL (default 5173) with --strictPort, because the origin check of the sign-in needs
@@ -47,7 +47,7 @@ function main(): void {
   const site = process.env['BETTER_AUTH_URL'] || DEFAULT_SITE_URL;
   const api = `http://${DEV_HOST}:${port}`;
 
-  const server = startNode([join('packages', 'server', 'src', 'dev.ts')], process.env);
+  const server = startNode([join('apps', 'server', 'src', 'dev.ts')], process.env);
   const vite = startNode(
     [
       join('node_modules', 'vite', 'bin', 'vite.js'),
