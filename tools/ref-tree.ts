@@ -351,6 +351,23 @@ export async function withTempFolder<T>(
 }
 
 /**
+ * Gives the paths of a list that a commit holds, so that `git archive` of an older commit does not
+ * stop at a path that the commit does not have, such as `packages` before the workspace packages.
+ * A pathspec with magic, such as `:(exclude)docs/reference`, stays.
+ *
+ * @param ref The commit, a branch, or a tag.
+ * @param paths The paths, relative to the root.
+ * @returns The paths that the commit holds, in their order.
+ */
+export function pathsInRef(ref: string, paths: readonly string[]): string[] {
+  return paths.filter(
+    (path) =>
+      path.startsWith(':') ||
+      spawnSync('git', ['cat-file', '-e', `${ref}:${path}`], { cwd: ROOT }).status === 0,
+  );
+}
+
+/**
  * Extracts the tree of a commit into a new temporary folder of {@link withTempFolder}, and gives
  * the folder to a function. The extraction and the start of the function run before the first
  * `await`. The folder goes away at the end, also after a failure or a stop (INT or TERM).
@@ -370,7 +387,7 @@ export function withRefTree<T>(
     (dir) => {
       run(
         'git',
-        ['archive', '--output', join(dir, 'ref.tar'), ref, ...(options.paths ?? [])],
+        ['archive', '--output', join(dir, 'ref.tar'), ref, ...pathsInRef(ref, options.paths ?? [])],
         ROOT,
       );
       run('tar', ['-xf', 'ref.tar'], dir);

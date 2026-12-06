@@ -3,8 +3,8 @@
 # of the repository (tools/link-modules.sh), and prints the folder. Thus a tool with no --base
 # runs on the code of the commit: copy a newer tool into the folder if the commit does not have
 # it, and run it there. The default paths are the paths of a probe of a commit (PROBE_PATHS of
-# tools/ref-tree.ts). A tool that reads a model or a reference file needs its path too, such as
-# assets/models/wolf.
+# tools/ref-tree.ts), each one only when the commit holds it. A tool that reads a model or a
+# reference file needs its path too, such as assets/models/wolf.
 #
 # Usage: tools/base-tree.sh <ref> [<path>...]
 #        tools/base-tree.sh --remove <folder>...
@@ -84,8 +84,11 @@ if [ $# -lt 1 ] || [[ "$1" == --* ]]; then
 fi
 ref=$1
 shift
+defaults=0
 if [ $# -eq 0 ]; then
-  set -- src packages package.json demos/src demos/patches.json demos/README.md tools
+  defaults=1
+  set -- src packages apps package.json pnpm-workspace.yaml demos/src demos/patches.json \
+    demos/README.md tools
 fi
 
 top=$(git rev-parse --show-toplevel 2>/dev/null) || {
@@ -101,6 +104,17 @@ if [ -f "$top/.main-checkout" ]; then
   main=$(cat "$top/.main-checkout")
 else
   main=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")
+fi
+
+# A default path that the commit does not hold, such as packages/ in an older commit, drops out, so
+# that git archive does not stop.
+if [ "$defaults" = 1 ]; then
+  for path in "$@"; do
+    shift
+    if git cat-file -e "$ref:$path" 2>/dev/null; then
+      set -- "$@" "$path"
+    fi
+  done
 fi
 
 dir=$(mktemp -d "${TMPDIR:-/tmp}/base-tree-XXXXXX")
