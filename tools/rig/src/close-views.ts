@@ -213,6 +213,7 @@ async function main(): Promise<void> {
     }
   }
   if (mode.kind === 'play') {
+    // The hold changes stay in memory, so that the player of --at is the player of the variant.
     const { demo, midi, time, at, holds, recast } = mode.args;
     try {
       const [only] = holds;
