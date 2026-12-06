@@ -1384,8 +1384,8 @@ const rollCross = new Vector3();
 /**
  * The angle between the side of a paw and its tube above which the roll of {@link faceTube} turns
  * around the long axis of the hand. Near 180°, the cross product of the two directions vanishes,
- * and `Quaternion.setFromUnitVectors()` takes any axis square to them, so the paw of the wolf can
- * flip in the lift (the wrist turns 9978° each second).
+ * and `Quaternion.setFromUnitVectors()` takes any axis square to them, so the paw can flip in the
+ * lift.
  */
 const OPPOSITE = Math.cos(170 * MathUtils.DEG2RAD);
 
