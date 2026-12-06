@@ -12,16 +12,12 @@ import type { TestScene } from './test-scene.ts';
  * The most time of the poses of one frame, as a multiple of the time of the reference work of
  * {@link timeRatio}. On the development Mac, the ratios are 0.044 (perf-60.mid) and 0.046
  * (60 violins), and each limit is 2 times the ratio. Thus a pose that is 3 times slower fails,
- * and the limits stay below the 1 ms of design 9.7 on that Mac. A slower machine passes, because
- * its reference work is slower too. The ratios were 0.14 and 0.177 before the math of three.js
- * replaced the tuple math.
+ * and the limits stay below the 1 ms of design 9.7 on that Mac.
  */
 const LIMITS = { perf60: 0.088, violins: 0.092 } as const;
 
-/** The rounds of a measurement. Each round times one batch of poses and one reference work. */
 const ROUNDS = 60;
 
-/** The song times of the poses of one round: one frame in each second of the test files. */
 const SONG_TIMES = [0.5, 1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5] as const;
 
 /** Ten violin seats of six players: 60 bowed string players, the slowest family of step 5. */
@@ -45,13 +41,6 @@ const SIXTY_VIOLINS: SmfFile = {
   ],
 };
 
-/**
- * Measures the time of `poseAt()` for one frame, as a multiple of the time of the reference work
- * of {@link timeRatio}. Each round times a batch of poses for {@link SONG_TIMES}.
- *
- * @param scene The scene.
- * @returns The least time of one pose, divided by the least time of the reference work.
- */
 function frameRatio(scene: TestScene): number {
   const audible = allAudible(scene.score);
   const buffer = createScenePose(scene.plan);

@@ -19,7 +19,6 @@ import {
 import type { RestMotion } from './rest.ts';
 import type { SeatAudibility, Transport } from './types.ts';
 
-/** A player that lifts 0.2 s after a play in 0.8 s, and lowers 0.4 s after the hold in 1.2 s. */
 const SLOW: RestMotion = {
   lift: { delaySec: 0.2, durationSec: 0.8, skew: 1 },
   lower: { delaySec: 0.4, durationSec: 1.2, skew: 1 },
@@ -45,7 +44,6 @@ function transport(
   };
 }
 
-/** A transport that plays since long ago, so each player holds its instruments up. */
 const UP = transport(true, -100);
 
 describe('transportHeight (design 5.2)', () => {
@@ -74,7 +72,6 @@ describe('transportHeight (design 5.2)', () => {
   });
 
   it('starts each move from the height at the change', () => {
-    // A play at 10 s and a pause at 10.6 s, half way up, then a play at 11 s.
     const play = transport(true, 10);
     const pause = transport(false, 10.6, play);
     const again = transport(true, 11, pause);
@@ -83,7 +80,6 @@ describe('transportHeight (design 5.2)', () => {
     expect(transportHeight(SLOW, again, 11.2)).toBeCloseTo(0.5, 9);
     expect(transportHeight(SLOW, again, 11.6)).toBeCloseTo(0.75, 9);
     expect(transportHeight(SLOW, again, 12)).toBe(1);
-    // A play in a lowering holds the height for the delay, then lifts from it.
     const lowering = transport(false, 20, UP, 0);
     const back = transport(true, 21, lowering);
     expect(transportHeight(SLOW, back, 21)).toBeCloseTo(0.5, 9);
@@ -157,7 +153,6 @@ describe('smoothstep', () => {
   });
 });
 
-/** Gives the rest motions of the players of one seat, with the seeds of the plan. */
 function seatMotions(
   seatSeed: number,
   count: number,
@@ -197,7 +192,6 @@ describe('restMotion (design 5.2)', () => {
         for (let i = 1; i < delays.length; i++) {
           expect(delays[i]).toBeGreaterThan(delays[i - 1] ?? Infinity);
         }
-        // The principal waits only for the delay of its seat, and the ripple stays below 0.5 s.
         expect((delays.at(-1) ?? 0) - (delays[0] ?? 0)).toBeLessThan(REST_MOTION.rippleSec);
         expect((delays[1] ?? 0) - (delays[0] ?? 0)).toBeGreaterThan(0.1);
       }
@@ -210,7 +204,6 @@ describe('restMotion (design 5.2)', () => {
     ).flat();
     const liftOrder = motions.map((m) => m.lift.delaySec + m.lift.durationSec);
     const lowerOrder = motions.map((m) => m.lower.delaySec + m.lower.durationSec);
-    // The players that end the lift early include players that end the lowering early too.
     const early = (values: number[]): Set<number> => {
       const sorted = values.toSorted((a, b) => a - b);
       const limit = sorted[Math.floor(values.length / 4)] ?? 0;

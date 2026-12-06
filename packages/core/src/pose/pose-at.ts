@@ -103,7 +103,6 @@ export interface WritablePose extends AnimalPose {
   readonly held?: Float32Array | null;
 }
 
-/** The poses of a scene that `poseAt()` writes in place. */
 export interface ScenePoseBuffer extends ScenePose {
   readonly players: readonly WritablePose[];
   readonly conductor: WritablePose | null;
@@ -111,27 +110,22 @@ export interface ScenePoseBuffer extends ScenePose {
 
 /** The angles of the body layer (design 5.1). */
 const BODY_MOTION = {
-  /** The turn of the spine and of the chest at the top of a breath. */
   breathSpine: 0.6 * MathUtils.DEG2RAD,
   breathChest: 1 * MathUtils.DEG2RAD,
   /** The largest side sway of the spine with the beat, for a gesture size of 1. */
   sway: 2 * MathUtils.DEG2RAD,
   /**
-   * The factor of the breath and the sway of a player. A player in the default view is about 110
-   * pixels high, so the base angles move the head about 2 pixels. The instruments of
-   * {@link BASE_BODY_INSTRUMENTS} keep the base angles.
+   * A player in the default view is about 110 pixels high, so the base angles move the head about
+   * 2 pixels.
    */
   scale: 1.5,
-  /** The part of a look that the neck turns. The head turns the rest. */
   lookNeck: NECK_SHARE,
   /**
    * The largest turn of the head around y of a wind player in a planned look while it plays: a
    * small turn that keeps the mouthpiece on the lips.
    */
   peek: 4 * MathUtils.DEG2RAD,
-  /** The turn of each ear at the top of a twitch. */
   ear: 12 * MathUtils.DEG2RAD,
-  /** The turns of the two tail bones at the end of a sway. */
   tail1: 8 * MathUtils.DEG2RAD,
   tail2: 12 * MathUtils.DEG2RAD,
 } as const;
@@ -142,7 +136,6 @@ const BODY_MOTION = {
  * in the last `lagSec`, so the pose stays a function of the times.
  */
 const OVERLAP = {
-  /** The time over which the change of the angles is taken, in seconds. */
   lagSec: 0.08,
   /** The turn of each ear for each radian of change of the angles of the head. */
   ear: 1,
@@ -154,10 +147,6 @@ const OVERLAP = {
   hanging: 0.5,
   /** The turn of the first tail bone for each radian of change of the side sway of the spine. */
   tail: 3,
-  /**
-   * The largest drag of the first tail bone. The second bone turns in the ratio of the tail sway,
-   * from the idle sway and the drag one `lagSec` earlier.
-   */
   tailMax: 8 * MathUtils.DEG2RAD,
 } as const;
 
@@ -175,13 +164,6 @@ const BONES = {
   slide: boneIndex('slide'),
 } as const;
 
-/**
- * Makes the pose of one animal in the bind pose.
- *
- * @param player The plan of the animal. A pianist gets the levels of its keys, all up, and a harp
- *   player the swings of its strings, all still.
- * @returns The pose.
- */
 function createPose(player: PlayerPlan): WritablePose {
   const { note } = player;
   return {
@@ -206,12 +188,6 @@ function createPose(player: PlayerPlan): WritablePose {
   };
 }
 
-/**
- * Makes the poses of a scene for {@link poseAt}, in the bind pose.
- *
- * @param plan The plan of the score.
- * @returns One pose for each player, and one for the conductor of a plan with a conductor.
- */
 export function createScenePose(plan: PosePlan): ScenePoseBuffer {
   return {
     players: plan.players.map(createPose),
@@ -220,19 +196,11 @@ export function createScenePose(plan: PosePlan): ScenePoseBuffer {
 }
 
 /**
- * Gives the side sway of the beat layer at a song time (design 5.1). The sway goes to one side
- * on one beat and to the other side on the next beat. Its phase is the count of beats since the
- * first beat, which has no jump at a beat or at a change of the tempo. A lag subtracts a part of
- * a beat from the phase, so that a change of the beat length does not move the sway. The sway is
- * 0 until the lagged phase reaches 0, and it fades to 0 in the last beat, so that it stops at the
- * last beat with no jump.
- *
- * @param beats The times of the beats, sorted.
- * @param time The song time.
- * @param beatsPerSide The number of beats of the sway to one side. A singer sways to each side
- *   in 2 pulses of the felt pulse (design 5.3).
- * @param lagBeats The lag of the sway behind the beat, as a part of a beat.
- * @returns The sway, from -1 to 1.
+ * Gives the side sway of the beat layer at a song time, from -1 to 1, for sorted `beats` (design
+ * 5.1). Its phase is the count of beats since the first beat, which has no jump at a beat or at a
+ * change of the tempo. A lag subtracts a part of a beat from the phase, so that a change of the
+ * beat length does not move the sway. The sway fades to 0 in the last beat, so that it stops with
+ * no jump.
  */
 export function beatSway(
   beats: Float64Array,
@@ -257,10 +225,6 @@ export function beatSway(
   return fade * Math.sin((Math.PI * phase) / beatsPerSide);
 }
 
-/**
- * The bones of the look and the part of the look that each one turns (design 5.1). A module
- * constant, so that a frame makes no new list for each animal.
- */
 const HEAD_SHARES = [
   [BONES.neck, BODY_MOTION.lookNeck],
   [BONES.head, 1 - BODY_MOTION.lookNeck],
@@ -268,7 +232,7 @@ const HEAD_SHARES = [
 
 const turn = new Quaternion();
 const second = new Quaternion();
-/** The stance of the conductor in a turn with steps at the song end. Each frame writes it first. */
+/** Each frame writes it first. */
 const stance: Stance = {
   turn: 0,
   footL: 0,
@@ -285,8 +249,7 @@ const rollAxis = new Vector3();
 interface BodyAngles {
   /**
    * The share of the idle breath that turns the spine and the chest. A wind player or a singer
-   * that plays a phrase breathes with the phrase (5.3), so its idle breath fades out with the
-   * weight of the playing pose times the passage weight.
+   * that plays a phrase breathes with the phrase (5.3).
    */
   breath: number;
   /**
@@ -295,7 +258,7 @@ interface BodyAngles {
    * chest while it plays: the violin under the chin, and the mouthpiece of a wind player.
    */
   level: number;
-  /** The side sway of the spine with the beat, in radians. */
+  /** In radians. */
   sway: number;
   /** The change of {@link BodyAngles.sway} in the last `OVERLAP.lagSec`, for the drag of the tail. */
   swayStep: number;
@@ -306,11 +269,7 @@ interface BodyAngles {
   swayStepBefore: number;
   /** The forward lean of the spine, in radians. */
   lean: number;
-  /**
-   * The seeded slouch of the player, in radians, on top of {@link BodyAngles.lean}: 0 for an
-   * instrument of {@link BASE_BODY_INSTRUMENTS}, because a lean brings the head to the neck of the
-   * cello, and the right upper arm into the neck of the harp.
-   */
+  /** In radians, on top of {@link BodyAngles.lean}. */
   slouch: number;
   /**
    * The part of the look at the conductor that the head turns. A wind player does not turn the
@@ -335,7 +294,7 @@ interface BodyAngles {
   headTurn: number;
   /**
    * The lean of the count-in of the leader of a chamber group, in radians, on top of
-   * {@link BodyAngles.lean} (design 5.4). It is 0 for the other animals.
+   * {@link BodyAngles.lean} (design 5.4).
    */
   nod: number;
   /** The upward turn of the head with the nod, on top of {@link BodyAngles.lift}. */
@@ -351,7 +310,7 @@ interface BodyAngles {
    * The forward lean of the spine, in radians, that the turns of the neck and the head undo in
    * their axes: the look to the side turns the head around the vertical of the world, and the
    * roll around the forward direction of the world. Thus a look to the side keeps the eyes level
-   * over a leaned spine. It is 0 for each family but the percussion.
+   * over a leaned spine.
    */
   upright: number;
 }
@@ -376,27 +335,10 @@ const FREE_HEADS: ReadonlySet<NoteLayer['family']> = new Set<NoteLayer['family']
  */
 const FLOOR_INSTRUMENTS: ReadonlySet<InstrumentId> = new Set<InstrumentId>(['cello', 'contrabass']);
 
-/**
- * Gives the drag of an ear or of the tail behind a change of the head or of the sway.
- *
- * @param change The change since one `lagSec` before, in radians.
- * @param factor The share of the change that the part turns back.
- * @param max The largest drag, in radians.
- * @returns The drag, in radians.
- */
 function drag(change: number, factor: number, max: number): number {
   return MathUtils.clamp(-factor * change, -max, max);
 }
 
-/**
- * Writes the turn of one ear: first the roll, then the yaw, then the pitch.
- *
- * @param r The rotations of the pose to write.
- * @param bone The bone of the ear.
- * @param roll The roll, with the twitch and the drag, in radians.
- * @param yaw The yaw of the drag, in radians.
- * @param pitch The pitch of the drag, in radians.
- */
 function writeEar(r: Float32Array, bone: number, roll: number, yaw: number, pitch: number): void {
   turn.setFromAxisAngle(Z_AXIS, roll);
   turn.multiply(second.setFromAxisAngle(Y_AXIS, yaw));
@@ -405,42 +347,21 @@ function writeEar(r: Float32Array, bone: number, roll: number, yaw: number, pitc
 
 /**
  * Gives the share of the turn of the head toward the conductor (design 5.1). A planned look comes
- * before an idle look, and the idle look fills the rest of the turn. A busy player makes no idle
- * look: the gate follows the note rate with no jump (`Activity.busy`).
- *
- * @param planned The planned look at the time.
- * @param idle The idle motion at the time.
- * @param activity The activity of the player at the time.
- * @returns The share.
+ * before an idle look, and the idle look fills the rest of the turn.
  */
 function lookShare(planned: PlannedLook, idle: IdleState, activity: Activity): number {
   return planned.weight + idle.look * (1 - activity.busy) * (1 - clamp01(planned.weight));
 }
 
-/**
- * Gives the peek of the head toward the conductor in a planned look: the yaw of the look, at most
- * `BODY_MOTION.peek`, by the weight of the look and the peek share of the body.
- *
- * @param player The plan of the animal.
- * @param planned The planned look at the time.
- * @param body The body angles of the animal.
- * @returns The peek, in radians.
- */
 function peekOf(player: PlayerPlan, planned: PlannedLook, body: BodyAngles): number {
   const m = BODY_MOTION;
   return MathUtils.clamp(player.lookYaw, -m.peek, m.peek) * planned.weight * body.peek;
 }
 
 /**
- * Writes the body layer of one animal: the breath and the sway of the spine, the look at the
- * conductor, the ears, the tail, and the blink (design 5.1). The legs keep the bind pose (4.7),
- * except the right leg of a pianist on the damper pedal and the legs of a side move (5.3).
- * Then it calculates the frames of the torso with the root offset of the pose, from which the
- * note layer hangs the arms.
- *
- * @param pose The pose to write.
- * @param player The plan of the animal.
- * @param scratch The states of the frame, with the idle motion and the body angles of the animal.
+ * Writes the body layer of one animal (design 5.1) and calculates the frames of the torso from
+ * which the note layer hangs the arms. The legs keep the bind pose (4.7), except the right leg of
+ * a pianist on the damper pedal and the legs of a side move (5.3).
  */
 function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch): void {
   const m = BODY_MOTION;
@@ -464,7 +385,6 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
   );
   yawAxis.set(0, Math.cos(body.upright), Math.sin(body.upright));
   rollAxis.set(0, -Math.sin(body.upright), Math.cos(body.upright));
-  // The share of the look comes from the planned look and the idle look (`lookShare()`).
   const { planned, activity, activityBefore } = scratch;
   const look = lookShare(planned, idle, activity);
   const peek = peekOf(player, planned, body);
@@ -473,8 +393,6 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
   const { posture } = player;
   const yaw = (player.lookYaw * look + posture.turn) * body.look + peek + body.headTurn;
   const roll = body.roll + posture.tilt * body.look;
-  // The neck and the head turn back by the breath of the spine and the chest, so that the gaze
-  // stays level (`BodyAngles.level`).
   const level = breath * (m.breathSpine + m.breathChest) * body.level;
   const pitch = player.lookPitch * look * body.look + body.lift + body.nodHead + level;
   for (const [bone, part] of HEAD_SHARES) {
@@ -482,7 +400,6 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
     turn.multiply(second.setFromAxisAngle(yawAxis, yaw * part));
     setBoneRotation(r, bone, turn.multiply(second.setFromAxisAngle(X_AXIS, pitch * part)));
   }
-  // The ears lag behind the turn of the head and the sway, and the tail behind the sway.
   const { idleBefore, plannedBefore } = scratch;
   const lookBefore = lookShare(plannedBefore, idleBefore, activityBefore);
   const peekBefore = peekOf(player, plannedBefore, body);
@@ -495,7 +412,6 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
   );
   const dragPitch = drag(player.lookPitch * (look - lookBefore) * body.look, o.ear, earMax);
   const dragRoll = drag(body.swayStep, o.ear, earMax);
-  // Each ear twitches out on its own, and the seeded spread turns both ears out.
   const spread = posture.ear * (player.earTwitch === 0 ? o.hanging : 1);
   const twitchL = idle.earL * player.earTwitch * m.ear + spread;
   const twitchR = -(idle.earR * player.earTwitch * m.ear + spread);
@@ -512,19 +428,7 @@ function writeBody(pose: WritablePose, player: PlayerPlan, scratch: FrameScratch
   chainFrames(player.skeleton, r, scratch.chain, pose.rootOffset);
 }
 
-/**
- * Gives the side sway of the spine of a player (design 5.1, the beat layer). The player sways
- * with the felt pulse while it plays, and the gesture size follows the loudness of its passage
- * (5.3). The seeded sway of the player gives the side, the lag behind the pulse, and the pulse
- * level (`PlayerPlan.sway`).
- *
- * @param plan The plan of the score.
- * @param player The plan of the player.
- * @param noteTime The song time of the note layer.
- * @param weight The eased weight of the playing pose.
- * @param activity The activity of the player at `noteTime` (`activityAt()`).
- * @returns The sway angle, in radians.
- */
+/** Gives the side sway of the spine of a player, in radians (design 5.1, 5.3). */
 function swayOf(
   plan: PosePlan,
   player: PlayerPlan,
@@ -540,15 +444,7 @@ function swayOf(
   return size * sign * beatSway(plan.pulses, noteTime, pulsesPerSide, lag);
 }
 
-/**
- * Gives the size of the side sway of the spine of a player ({@link swayOf}): its angle at the top
- * of a sway side.
- *
- * @param player The plan of the player.
- * @param weight The eased weight of the playing pose.
- * @param activity The activity of the player at the time (`activityAt()`).
- * @returns The size, in radians, 0 or more.
- */
+/** Gives the angle at the top of a sway side, in radians. */
 function swaySize(player: PlayerPlan, weight: number, activity: Activity): number {
   if (activity.weight === 0 || weight === 0) {
     return 0;
@@ -575,13 +471,7 @@ const LEAN_RAMP = 0.3;
 const sideActivity = createActivity();
 
 /**
- * Gives the phase of the beat sway of a player at a song time: the number of pulses since the
- * first pulse, less the lag (`beatSway()`).
- *
- * @param pulses The pulse times.
- * @param time The song time.
- * @param lag The lag of the player, in pulses.
- * @returns The phase, or -1 out of the pulses.
+ * Gives the number of pulses since the first pulse, less `lag` in pulses, or -1 out of the pulses.
  */
 function swayPhase(pulses: Float64Array, time: number, lag: number): number {
   const b = lastAtOrBefore(pulses, time);
@@ -594,12 +484,8 @@ function swayPhase(pulses: Float64Array, time: number, lag: number): number {
 }
 
 /**
- * Gives the song time of a phase of the beat sway ({@link swayPhase}).
- *
- * @param pulses The pulse times, at least 2.
- * @param phase The phase.
- * @param lag The lag of the player, in pulses.
- * @returns The song time.
+ * Gives the song time of a phase of the beat sway ({@link swayPhase}); `pulses` must have at least
+ * 2 times.
  */
 function phaseTime(pulses: Float64Array, phase: number, lag: number): number {
   const at = phase + lag;
@@ -610,16 +496,8 @@ function phaseTime(pulses: Float64Array, phase: number, lag: number): number {
 }
 
 /**
- * Gives the form of the lean of a keyboard player in one sway side, from the lean and the sway
- * size at the middle of the side (design 5.3, {@link leanedSway}).
- *
- * @param plan The plan of the score.
- * @param player The plan of the player.
- * @param note The note layer of the player.
- * @param side The index of the sway side.
- * @returns {@link SIDE_AWAY} for a side away from the lean in which the spine sways across the
- *   middle, {@link SIDE_HELD} for a side away from the lean in which the lean holds, or
- *   {@link SIDE_TOWARD} for a side toward the lean, with the sign of the lean at the middle.
+ * Gives the form of the lean of a keyboard player in one sway side, with the sign of the lean at
+ * the middle of the side (design 5.3, {@link leanedSway}).
  */
 function sideForm(plan: PosePlan, player: PlayerPlan, note: HandsLayer, side: number): number {
   const { sign, lag, pulsesPerSide } = player.sway;
@@ -641,31 +519,12 @@ const SIDE_HELD = 2;
 const SIDE_TOWARD = 3;
 
 /**
- * Adds the side lean of a keyboard player toward its keys to its beat sway (design 5.3), so that
- * the spine changes its side only at the turns of the beat sway. The form of each sway side comes
- * from the lean and the sway size at the middle of the side ({@link sideForm}):
- *
- * - In a side away from a lean less than the sway size, the spine sways across the middle, and
- *   the lean makes the side smaller, by at most {@link LEAN_SHARE} of the sway. The spine is
- *   upright at the turns of the side.
- * - In a side away from a lean of the sway size or more, the lean holds, and the sway takes at
- *   most {@link LEAN_SHARE} of the lean off it.
- * - A side toward the lean adds the lean. At each turn, it meets the form of the next side.
- * - In a side toward the lean and in a side in which the lean holds, the lean stays on the side of
- *   the lean at the middle of the side, or goes to 0.
+ * Adds the side lean of a keyboard player toward its keys to its beat sway, in radians (design
+ * 5.3), so that the spine changes its side only at the turns of the beat sway.
  *
  * Reason: with the lean added to the sway, the spine changed its side where the sway came near the
  * lean, or where the lean crossed the middle at a leap of the paws, and a side of 0.1 s to 0.5 s
  * came between two sides of the beat.
- *
- * @param plan The plan of the score.
- * @param player The plan of the player.
- * @param note The note layer of the player.
- * @param noteTime The song time of the note layer.
- * @param trunk The weight of the trunk in the playing pose (`trunkWeight()`).
- * @param activity The activity of the player at `noteTime`.
- * @param sway The beat sway at `noteTime` ({@link swayOf}).
- * @returns The side angle of the spine, in radians.
  */
 function leanedSway(
   plan: PosePlan,
@@ -685,7 +544,6 @@ function leanedSway(
   }
   const side = Math.floor(phase / pulsesPerSide);
   const along = phase / pulsesPerSide - side;
-  // The part of the sway side that is done: 0 at a turn and 1 at the top of the side.
   const swayed = Math.min(Math.abs(sway) / size, 1);
   const form = sideForm(plan, player, note, side);
   if (Math.abs(form) === SIDE_AWAY) {
@@ -695,9 +553,8 @@ function leanedSway(
   // the middle does not move the spine across it in the side.
   const toward = Math.sign(form);
   const kept = toward * Math.max(0, toward * lean);
-  // The share of the lean at each turn: 0 next to a side in which the spine comes upright, and
-  // next to a side with the lean on the other side. A share of 0 at a turn changes to the full
-  // lean in the first or the last part of the side (LEAN_RAMP), so that the trunk follows a leap.
+  // A share of 0 at a turn changes to the full lean in the first or the last part of the side
+  // (LEAN_RAMP), so that the trunk follows a leap.
   const from = turnShare(form, sideForm(plan, player, note, side - 1));
   const to = turnShare(form, sideForm(plan, player, note, side + 1));
   const ramp = LEAN_RAMP / pulsesPerSide;
@@ -711,30 +568,19 @@ function leanedSway(
   return sway + kept * share;
 }
 
-/**
- * Gives the share of the lean at the turn between two sway sides ({@link leanedSway}).
- *
- * @param form The form of one side ({@link sideForm}).
- * @param next The form of the other side.
- * @returns 1 when both sides keep the lean on the same side, else 0.
- */
 function turnShare(form: number, next: number): number {
   return Math.abs(next) !== SIDE_AWAY && Math.sign(next) === Math.sign(form) ? 1 : 0;
 }
 
-/** The largest accent lean (design 5.1), in radians. */
+/** The largest accent lean (design 5.1). */
 const ACCENT_LEAN = 1.5 * MathUtils.DEG2RAD;
 
 /**
  * The lean of the spine forward into a full accent of each instrument that leans (`accentAt()`,
- * design 5.1, 5.3), at an effort of 1 (`PlayerPlan.effort`). An instrument that is not in the
- * table takes no lean. The violin and the viola lie on the chest, and a wind player holds the
- * instrument with the paws and the mouth, so the paws and the mouthpiece move with the trunk. The
- * keys, the strings of a floor instrument, and the bars stay in place, and the paws keep their
- * targets in the axes of the instrument, so a lean changes only the form of the arms: these
- * instruments take the angle that their arm gate and clearance sweep permit. The contrabass takes
- * no lean of the spine, because a lean of 0.5° folded the bow arm of the bassist past the base: a
- * bassist nods the head ({@link ACCENT_NODS}).
+ * design 5.1, 5.3), at an effort of 1 (`PlayerPlan.effort`). The keys, the strings of a floor
+ * instrument, and the bars stay in place, so these instruments take the angle that their arm gate
+ * and clearance sweep permit. The contrabass takes no lean of the spine, because a lean of 0.5°
+ * folded the bow arm of the bassist past the base: a bassist nods the head ({@link ACCENT_NODS}).
  */
 const ACCENT_LEANS: Partial<Readonly<Record<InstrumentId, number>>> = {
   violin: ACCENT_LEAN,
@@ -766,16 +612,8 @@ const ACCENT_NODS: Partial<Readonly<Record<InstrumentId, number>>> = {
 };
 
 /**
- * Gives the lean of a player into its loud chords (design 5.1, 5.3): the accent of its chords,
- * with the seeded effort of the player, in its passages and in the playing pose.
- *
- * @param player The plan of the player.
- * @param noteTime The song time of the note layer.
- * @param trunk The weight of the trunk in the playing pose (`trunkWeight()`).
- * @param activity The activity of the player at `noteTime`.
- * @param leans The angle of a full accent of each instrument: {@link ACCENT_LEANS} for the spine,
- *   or {@link ACCENT_NODS} for the neck and the head.
- * @returns The lean, in radians. A positive lean goes forward.
+ * Gives the lean of a player into its loud chords, in radians; a positive lean goes forward
+ * (design 5.1, 5.3).
  */
 function accentLean(
   player: PlayerPlan,
@@ -792,13 +630,6 @@ function accentLean(
   return size * effort * accentAt(player.passages, noteTime);
 }
 
-/**
- * Gives the factor of the breath and the sway of an animal (`BODY_MOTION.scale`).
- *
- * @param player The plan of the animal.
- * @returns 1 for the conductor and a player of {@link BASE_BODY_INSTRUMENTS}, else
- *   `BODY_MOTION.scale`.
- */
 function bodyScale(player: PlayerPlan): number {
   return player.seatIndex < 0 || BASE_BODY_INSTRUMENTS.has(player.instrument)
     ? 1
@@ -819,24 +650,19 @@ const BASE_BODY_INSTRUMENTS: ReadonlySet<InstrumentId> = new Set<InstrumentId>([
 ]);
 
 /**
- * The states that `poseAt()` writes for each player. One module object holds them, so that a
- * frame makes no new objects. Each call writes each field before it reads it, so the object holds
- * no state from one call to the next: `poseAt()` writes the inputs of the frame first, and the
- * functions of the note layer write each state of an animal before its pose reads it.
+ * The states that `poseAt()` writes for each player, so that a frame makes no new objects. Each
+ * call writes each field before it reads it, so the object holds no state from one call to the
+ * next.
  */
 interface FrameScratch {
   /** The frames of the root, the hips, the spine, and the chest of the current animal. */
   readonly chain: readonly Frame[];
-  /** The root and the chest of {@link FrameScratch.chain}. */
   readonly torso: TorsoFrames;
-  /** The idle motion of the current animal at the wall clock time. */
   readonly idle: IdleState;
-  /** The planned look of the current animal at the song time. */
   readonly planned: PlannedLook;
   /** The idle motion and the planned look of the current animal `OVERLAP.lagSec` earlier. */
   readonly idleBefore: IdleState;
   readonly plannedBefore: PlannedLook;
-  /** The body angles of the current animal. */
   readonly body: BodyAngles;
   /**
    * The activity of the current animal at the song time, `OVERLAP.lagSec` earlier, and two
@@ -853,25 +679,17 @@ interface FrameScratch {
   readonly conductor: ConductorState;
   /** The cue motion of the conductor `CUE_MOTION.headLeadSec` after the song time. */
   readonly leadCue: CueState;
-  /** The expression of the conductor at the song time (design 5.4). */
   readonly expression: ExpressionState;
   /** The point of the baton at the start of the final chord (design 5.4). */
   readonly chordPoint: BatonState;
-  /** The audibility of the seats and the wall clock time, for the cues of the conductor. */
   audibility: readonly (SeatAudibility | undefined)[];
   wallTime: number;
   /** The count-in of the last play, or `NO_COUNT_IN` after a seek during play (5.2, 5.4). */
   countIn: CountIn;
-  /** The song time of the frame, for the preparatory beat of a count-in after a pause. */
   songTime: number;
-  /** The play state, for the motion of the conductor at the song end. */
   transport: Transport;
-  /** The motion of the conductor at the song end (design 5.4). */
   readonly end: EndMotion;
-  /**
-   * The nod of the current animal in the count-in, in radians: the nod of the leader of a chamber
-   * group, scaled by its playing pose, or 0 (design 5.4).
-   */
+  /** The nod of the leader of a chamber group in the count-in, in radians, or 0 (design 5.4). */
   leaderNod: number;
 }
 
@@ -890,11 +708,6 @@ const NO_TRANSPORT: Transport = {
 /** The audibility of {@link FRAME} between two calls, so that it keeps no array of a caller. */
 const NO_SEATS: readonly (SeatAudibility | undefined)[] = [];
 
-/**
- * Makes the states of a frame for {@link FRAME}.
- *
- * @returns The states, with the rest values.
- */
 function createFrameScratch(): FrameScratch {
   const root = createFrame();
   const chest = createFrame();
@@ -971,20 +784,6 @@ const FRAME = createFrameScratch();
 /** The count-in of the frame, which each call of `poseAt()` writes ({@link countInAt}). */
 const COUNT_IN_SCRATCH = createCountIn();
 
-/**
- * Calculates the pose of a bowed player, after the shared part of {@link poseAnimal}: the body
- * angles of the hold, the body layer, then the arms and the bow.
- *
- * @param player The plan of the player.
- * @param note The note layer of the player.
- * @param noteTime The song time of the note layer.
- * @param trunk The weight of the trunk in the playing pose (`trunkWeight()`).
- * @param held The weight of the arms and the instrument in the playing pose (`armsWeight()`).
- * @param floor True for an instrument of {@link FLOOR_INSTRUMENTS}.
- * @param activity The activity of the player at `noteTime`.
- * @param scratch The states of the frame.
- * @param pose The pose to write.
- */
 function poseBowedAnimal(
   player: PlayerPlan,
   note: Extract<NoteLayer, { family: 'bowed' }>,
@@ -999,18 +798,15 @@ function poseBowedAnimal(
   const { body, bow } = scratch;
   const { hold } = note.rig;
   body.lean = hold.lean * trunk;
-  // A violinist rests the jaw on the chin rest while it plays (`BowedHold.headDrop`). A hold can
-  // lift the head at rest (`BowedHold.restHeadLift`). The head of a carried instrument moves with
-  // the instrument, which leads the bow, and a free head leads with the trunk.
+  // The head of a carried instrument moves with the instrument, which leads the bow, and a free
+  // head leads with the trunk.
   const head = floor ? trunk : instrumentWeight(hold, held);
   body.lift = -hold.headDrop * head + (hold.restHeadLift ?? 0) * (1 - head);
   body.headTurn = hold.headTurn * head;
   // The violin and the viola lie under the chin while they play, so the head follows the chest. A
   // floor instrument leaves the head free.
   body.level = floor ? 1 : 1 - head;
-  // The trunk leans a little into a loud chord.
   body.lean += accentLean(player, noteTime, trunk, activity);
-  // A bassist nods the head into a loud chord, and the trunk keeps still (`ACCENT_NODS`).
   body.nodHead -= accentLean(player, noteTime, trunk, activity, ACCENT_NODS);
   writeBody(pose, player, scratch);
   bowStateAt(note.strokes, note.starts, noteTime, bow);
@@ -1025,19 +821,6 @@ function poseBowedAnimal(
   );
 }
 
-/**
- * Calculates the pose of a woodwind or brass player, after the shared part of
- * {@link poseAnimal}: the breath and the body angles of the hold, the body layer, then the arms
- * and the instrument. A wind player moves as one, so the trunk and the arms take `weight`.
- *
- * @param player The plan of the player.
- * @param note The note layer of the player.
- * @param noteTime The song time of the note layer.
- * @param weight The eased weight of the playing pose.
- * @param activity The activity of the player at `noteTime`.
- * @param scratch The states of the frame.
- * @param pose The pose to write.
- */
 function poseWindAnimal(
   player: PlayerPlan,
   note: Extract<NoteLayer, { family: 'woodwind' | 'brass' }>,
@@ -1050,12 +833,8 @@ function poseWindAnimal(
   const { body, wind } = scratch;
   windStateAt(note.track, noteTime, wind);
   body.breath = 1 - weight * activity.weight;
-  // The head lifts off the mouthpiece in the rest pose, and keeps still while it plays. A hold can
-  // turn the head to the left while the player plays, as a real flutist does, bow it toward a far
-  // mouthpiece, and turn the spine back (design 5.3).
   body.lean = (note.rig.hold.lean - wind.breath * WIND_BODY.breath * player.amplitude) * weight;
-  // The upper body leans a little into a loud chord. The head and the instrument follow the
-  // chest, so the mouthpiece stays at the mouth.
+  // The head and the instrument follow the chest, so the mouthpiece stays at the mouth.
   body.lean += accentLean(player, noteTime, weight, activity);
   body.look = 1 - weight;
   body.level = 1 - weight;
@@ -1066,21 +845,6 @@ function poseWindAnimal(
   poseWind(note.rig, scratch.torso, wind, weight, pose);
 }
 
-/**
- * Calculates the pose of a keyboard or harp player, after the shared part of {@link poseAnimal}:
- * the body angles of the hold and the side lean, the body layer, then the arms, the pedal foot,
- * the keys or the strings, the claws, and the harp pedals.
- *
- * @param plan The plan of the score.
- * @param player The plan of the player.
- * @param note The note layer of the player.
- * @param noteTime The song time of the note layer.
- * @param trunk The weight of the trunk in the playing pose (`trunkWeight()`).
- * @param held The weight of the arms and the instrument in the playing pose (`armsWeight()`).
- * @param activity The activity of the player at `noteTime`.
- * @param scratch The states of the frame.
- * @param pose The pose to write.
- */
 function poseHandsAnimal(
   plan: PosePlan,
   player: PlayerPlan,
@@ -1097,8 +861,6 @@ function poseHandsAnimal(
   handStateAt(note.right, noteTime, hands.right);
   const { lean, restLean, restHeadLift } = note.rig.hold;
   body.lean = restLean + (lean - restLean) * trunk;
-  // The trunk leans a little into a loud chord. The palms stay on their keys or strings, so only
-  // the arms change their form.
   body.lean += accentLean(player, noteTime, trunk, activity);
   body.lift = restHeadLift * (1 - trunk);
   // The head turns back by the side lean toward the far keys, so that the eyes stay level and the
@@ -1115,22 +877,18 @@ function poseHandsAnimal(
     const level = pedalLevelAt(note.pedal, noteTime);
     pose.slideOffset[1] = -posePedalFoot(note.rig.foot, level, held, pose.rotations);
   }
-  // The keys go down at the note times of the paws, and all keys are up in the rest pose.
   if (note.keys && pose.keys) {
     keyLevelsAt(note.keys, noteTime, pose.keys);
     for (let k = 0; k < pose.keys.length; k++) {
       pose.keys[k] = (pose.keys[k] ?? 0) * held;
     }
   }
-  // A plucked string swings and decays. The strings of a resting harpist are damped, and a muted
-  // harpist plays no string.
   if (note.strings && pose.strings) {
     stringSwingsAt(note.strings, noteTime, pose.strings);
     for (let k = 0; k < pose.strings.length; k += 2) {
       pose.strings[k] = (pose.strings[k] ?? 0) * held;
     }
   }
-  // The claw of each key presses it, and the claw of the next key lifts before its strike.
   if (note.digits && pose.digits) {
     digitBendsAt(note.digits.left, noteTime, held, pose.digits, 0);
     digitBendsAt(note.digits.right, noteTime, held, pose.digits, DIGITS);
@@ -1141,7 +899,6 @@ function poseHandsAnimal(
     pose.digits[0] = hands.left.thumb * thumbClosed * held;
     pose.digits[DIGITS] = hands.right.thumb * thumbClosed * held;
   }
-  // The pedals of a harp go into the notches of the score, and the feet move them.
   if (note.family === 'harp' && note.pedals && pose.pedals) {
     pedalNotchesAt(note.pedals, noteTime, pose.pedals);
     if (note.rig.feet) {
@@ -1150,20 +907,6 @@ function poseHandsAnimal(
   }
 }
 
-/**
- * Calculates the pose of a singer, after the shared part of {@link poseAnimal}: the breath, the
- * twist, and the lift of the phrase, the body layer, then the jaw and the arms.
- *
- * @param plan The plan of the score.
- * @param player The plan of the singer.
- * @param note The note layer of the singer.
- * @param noteTime The song time of the note layer.
- * @param weight The eased weight of the playing pose, for the jaw.
- * @param trunk The weight of the trunk in the playing pose (`trunkWeight()`).
- * @param activity The activity of the singer at `noteTime`.
- * @param scratch The states of the frame.
- * @param pose The pose to write.
- */
 function poseChoirAnimal(
   plan: PosePlan,
   player: PlayerPlan,
@@ -1178,10 +921,6 @@ function poseChoirAnimal(
   const { body, choir } = scratch;
   choirStateAt(note.track, noteTime, choir);
   body.breath = 1 - trunk * activity.weight;
-  // The chest turns from side to side with the phrase and the felt pulse, with the seeded lag and
-  // size of the singer, and neighbor voices turn to opposite sides. The size stays within the
-  // largest base size of the singer. The neck and the head lift a little in each phrase and keep
-  // still on each note. The spine leans back with the breath in before a phrase.
   const { lag, size } = player.sway;
   const reach = Math.min(
     CHOIR_MOTION.sway * choir.sway * size,
@@ -1199,20 +938,6 @@ function poseChoirAnimal(
   poseChoir(note.rig, scratch.torso, pose.rotations);
 }
 
-/**
- * Calculates the pose of a percussion player, after the shared part of {@link poseAnimal}: the
- * strikes, the damps, and the small instruments, the lean, the turn, and the side move of the
- * body, the body layer, then the arms, the feet, and the swing of a cymbal.
- *
- * @param player The plan of the player.
- * @param note The note layer of the player.
- * @param noteTime The song time of the note layer.
- * @param trunk The weight of the trunk in the playing pose (`trunkWeight()`).
- * @param held The weight of the arms and the instrument in the playing pose (`armsWeight()`).
- * @param activity The activity of the player at `noteTime`.
- * @param scratch The states of the frame.
- * @param pose The pose to write.
- */
 function posePercussionAnimal(
   player: PlayerPlan,
   note: Extract<NoteLayer, { family: 'percussion' }>,
@@ -1232,30 +957,20 @@ function posePercussionAnimal(
   }
   dampStateAt(note.damp, noteTime, strikes.damp);
   dampStateAt(note.ring, noteTime, strikes.ring);
-  // The switch between the triangle and the held tambourine (`SmallTracks`).
   smallStateAt(note.small, note.right, noteTime, strikes.swap, strikes.small);
   if (note.small && pose.held) {
     pose.held.set(strikes.swap.held);
   }
-  // The spine leans over the instrument (`PercussionHold.lean`), also in the rest pose of a player
-  // that stays ready at its instrument (`PercussionHold.ready`). The body moves to the side behind
-  // the notes, and the instrument and the feet stay in place (`PercussionHold.side`). A positive
-  // sway leans to the left, and a positive share moves to the right. The neck and the head turn
-  // back by the side lean, so that the eyes stay level over the bars.
   const { legs } = note.rig;
   const ready = note.rig.hold.ready ? 1 : trunk;
   body.lean = note.rig.hold.lean * ready;
-  // The neck and the head turn back up by a share of the lean (`PercussionHold.headUp`).
   body.lift = note.rig.hold.headUp * body.lean;
-  // At a damp of the bass drum, the upper body turns the left shoulder toward the far head, and
-  // the head turns back (`PalmDamp.turn`).
+  // At a damp of the bass drum, the upper body turns the left shoulder toward the far head.
   const damp = note.rig.hold.damp;
   if (damp?.kind === 'palm') {
     body.turn = -damp.turn * strikes.damp.weight * ready;
     body.headTurn = -body.turn;
   }
-  // At a damp of the suspended cymbal, the spine leans further over the cymbal (`EdgeDamp`), and
-  // at a muffle of the timpani over the kettle (`FingersDamp`), also at rest.
   if (damp?.kind === 'edge') {
     body.lean += damp.lean * strikes.damp.weight * trunk;
   }
@@ -1265,15 +980,13 @@ function posePercussionAnimal(
     body.turn = (strikes.damp.key === 1 ? 1 : -1) * damp.turn * strikes.damp.weight * ready;
     body.headTurn = -body.turn;
   }
-  // At the trap table, the spine leans over the table (`TAMBOURINE_HOLD.tableLean`).
   if (note.small) {
     body.lean += TAMBOURINE_HOLD.tableLean * strikes.swap.table * ready;
   }
-  // The trunk of a timpanist or a mallet player leans a little into a loud stroke. The heads of
-  // the mallets stay on their targets, so only the arms change their form.
   body.lean += accentLean(player, noteTime, trunk, activity);
   body.upright = body.lean;
   if (note.side && legs) {
+    // A positive sway leans to the left, and a positive share moves to the right.
     const share = sideMoveAt(note.side, noteTime) * trunk;
     body.sway -= share * note.side.move.spine;
     body.roll = share * note.side.move.spine;
@@ -1283,39 +996,22 @@ function posePercussionAnimal(
     pose.instrumentOffset[1] = -y;
     pose.instrumentOffset[2] = -z;
   }
-  // A drum that takes its place from the body moves there (`PercussionRig.place`).
   const [px, py, pz] = note.rig.place;
   pose.instrumentOffset[0] += px;
   pose.instrumentOffset[1] += py;
   pose.instrumentOffset[2] += pz;
   writeBody(pose, player, scratch);
-  // In a long rest of the music, the sticks go to their set position (`setRests()`).
   const set = note.rests ? setWeightAt(note.rests, noteTime) : 1;
   posePercussion(note.rig, scratch.torso, strikes, held * set, pose.rotations, pose);
   if (note.side && legs) {
     plantFeet(legs, pose.rootOffset, pose.rotations);
   }
-  // The plate of a suspended cymbal swings after each strike, and the paw of a damp stops it.
   if (note.swing) {
     const tilt = cymbalSwingAt(note.swing, noteTime) * (1 - strikes.damp.weight);
     setBoneRotation(pose.rotations, BONES.slide, turn.setFromAxisAngle(X_AXIS, tilt));
   }
 }
 
-/**
- * Calculates the pose of the conductor, after the shared part of {@link poseAnimal}: the motion
- * at the song end, the baton, the expression, the cues, and the left hand, the turn, the lean,
- * and the stance of the body, the body layer, then the feet and the arms. It writes the module
- * {@link stance} in a turn with steps.
- *
- * @param plan The plan of the score.
- * @param player The plan of the conductor.
- * @param note The note layer of the conductor.
- * @param noteTime The song time of the note layer.
- * @param weight The eased weight of the playing pose. The conductor moves as one.
- * @param scratch The states of the frame.
- * @param pose The pose to write.
- */
 function poseConductorAnimal(
   plan: PosePlan,
   player: PlayerPlan,
@@ -1326,8 +1022,6 @@ function poseConductorAnimal(
   pose: WritablePose,
 ): void {
   const { body, conductor, expression, chordPoint, end } = scratch;
-  // At the song end, the arms come down, and the bear turns to the audience and bows. A play
-  // during the bow turns the bear back from where it is.
   transportEndMotion(scratch.transport, scratch.wallTime, note.audienceTurn, end);
   const arms = weight * end.arms;
   conductor.ready = readyAt(scratch.countIn, noteTime);
@@ -1339,7 +1033,6 @@ function poseConductorAnimal(
   batonAt(note.baton, noteTime + BATON_LEAD.wristSec, batonLead, conductor.ready);
   batonLead.x = (batonLead.x - conductor.baton.x) * lead;
   batonLead.y = (batonLead.y - conductor.baton.y) * lead;
-  // The expression changes the beat at a climax and on the final chord (design 5.4).
   expressionAt(note.expression, noteTime, expression);
   const { final } = note.expression;
   if (final) {
@@ -1347,7 +1040,6 @@ function poseConductorAnimal(
   }
   expressBaton(note.expression, expression, noteTime, final ? chordPoint : null, conductor.baton);
   conductor.baton.y += resumeLift(note.baton, scratch.countIn, scratch.songTime);
-  // The head and the upper body turn to a cued section, only in the playing pose.
   const { cue } = conductor;
   cueStateAt(note.cues, noteTime, scratch.audibility, scratch.wallTime, cue);
   // The head leads the upper body by `CUE_MOTION.headLeadSec`: it takes the aim of the head and
@@ -1359,7 +1051,6 @@ function poseConductorAnimal(
   cue.headYaw = leadCue.headYaw + leadCue.torsoYaw - cue.torsoYaw;
   cue.headPitch = leadCue.headPitch;
   leftHandAt(note.left, noteTime, conductor.left);
-  // The left palm keeps a soft passage down, holds the final chord up, and closes at the cut-off.
   const { left } = conductor;
   left.fade = eitherWeight(left.fade, EXPRESSION_MOTION.softPalm * expression.soft);
   left.hold = eitherWeight(left.hold, expression.hold);
@@ -1368,9 +1059,7 @@ function poseConductorAnimal(
   cue.headYaw *= arms;
   cue.headPitch *= arms;
   body.turn = cue.torsoYaw;
-  // In a turn with steps at the song end, the head turns ahead of the hips.
   body.headTurn = cue.headYaw + end.headLead;
-  // The body comes up from a forward lean for a cue of the left hand.
   const upright = 1 - EXPRESSION_MOTION.cueUpright * cue.hand;
   conductor.lean = expression.lean * arms * (expression.lean > 0 ? upright : 1);
   conductor.climax = expression.climax * arms;
@@ -1379,7 +1068,6 @@ function poseConductorAnimal(
   body.twist = EXPRESSION_MOTION.cueTwist * cue.torsoYaw;
   body.headTurn -= body.twist;
   cue.handYaw += body.twist;
-  // The hips drop with the knees. The feet stay, except in the steps of a turn at the song end.
   const stepping = stepsLegs(end);
   if (stepping) {
     const height = note.rig.headHeight;
@@ -1398,11 +1086,8 @@ function poseConductorAnimal(
   }
   conductor.shift = pose.rootOffset[0];
   conductor.drop = -pose.rootOffset[1];
-  // The bow at the song end bends the spine and the head forward, and the body turns around the
-  // root over the feet (design 5.4).
   body.lean = end.bend + conductor.lean;
   body.lift = cue.headPitch - end.bend * END_BOW.head + expression.head * arms;
-  // The upper body, the head, and the right shoulder follow the beat a little (`BEAT_BODY`).
   conductor.follow = beatFollowAt(note.baton.beats, noteTime, conductor.baton.rise) * arms;
   body.lean -= BEAT_BODY.lean * conductor.follow;
   body.lift += BEAT_BODY.head * conductor.follow;
@@ -1418,17 +1103,6 @@ function poseConductorAnimal(
   pose.pawTurnR = CONDUCTOR_HOLD.pawTurn;
 }
 
-/**
- * Calculates the pose of one animal. It writes the shared body angles, then it calls the function
- * of the motion family, such as {@link poseBowedAnimal}, which writes the rest of the pose.
- *
- * @param plan The plan of the score.
- * @param player The plan of the animal.
- * @param noteTime The song time of the note layer: the song time minus the seeded offset.
- * @param weight The eased weight of the playing pose: 0 is the rest pose (design 5.2, 5.5).
- * @param scratch The states of the frame, with the idle motion of the animal.
- * @param pose The pose to write.
- */
 function poseAnimal(
   plan: PosePlan,
   player: PlayerPlan,
@@ -1444,7 +1118,6 @@ function poseAnimal(
   pose.pawTurnR = null;
   pose.pawBendR = 0;
   const note = player.note;
-  // The conductor does not sway with the beat. It sways with the phrase (design 5.4).
   const body = scratch.body;
   const lagged = noteTime - OVERLAP.lagSec;
   const earlier = lagged - OVERLAP.lagSec;
@@ -1452,6 +1125,7 @@ function poseAnimal(
   activityAt(player.passages, noteTime, activity);
   activityAt(player.passages, lagged, activityBefore);
   activityAt(player.passages, earlier, activityEarlier);
+  // The conductor does not sway with the beat. It sways with the phrase (design 5.4).
   const sways = note.family !== 'conductor';
   // In a lift, the trunk leads, and the held parts (the arms, the paws, and the instrument)
   // follow. A lowering takes the reverse order. The conductor gives the count-in, so it moves as
@@ -1489,12 +1163,9 @@ function poseAnimal(
   body.nod = floor ? 0 : scratch.leaderNod;
   body.roll = 0;
   body.upright = 0;
-  // A leader of a floor instrument lifts the head with the breath and drops it to level, and a
-  // free head nods with the upper body (`FREE_HEADS`).
   const freeNod = FREE_HEADS.has(note.family) ? -scratch.leaderNod : 0;
   body.nodHead = floor ? Math.max(0, -scratch.leaderNod) : freeNod;
-  // The head of a keyboard, harp, or percussion player nods toward the instrument before the hands
-  // start the approach to a phrase (`headLeadAt()`). A planned look at the conductor comes first.
+  // A planned look at the conductor comes first.
   body.nodHead -=
     headLeadAt(player.headLead, noteTime) * trunk * (1 - clamp01(scratch.planned.weight));
   switch (note.family) {
@@ -1532,16 +1203,9 @@ function poseAnimal(
 }
 
 /**
- * Calculates the weight of the playing pose of one player (design 5.2, 5.5): 0 is the rest pose,
- * and 1 is the playing pose. The player lifts and lowers its instruments with its seeded rest
- * motion, for the transport, for the audibility of its seat, and for its long rests in the music.
- *
- * @param player The plan of the player.
- * @param transport The play state.
- * @param seat The audibility of the seat of the player, or `undefined` for a seat that sounds.
- * @param wallTime The wall clock time, in seconds.
- * @param noteTime The song time of the note layer of the player, for its long rests.
- * @returns The weight, in [0, 1].
+ * Calculates the weight of the playing pose of one player, from 0 to 1 (design 5.2, 5.5): 0 is the
+ * rest pose, and 1 is the playing pose. An `undefined` `seat` sounds, and `wallTime` and
+ * `noteTime` are in seconds.
  */
 export function playerWeight(
   player: PlayerPlan,
@@ -1559,27 +1223,10 @@ export function playerWeight(
 }
 
 /**
- * Calculates the poses of all players and of the conductor for one frame (design 5.1). The
- * pose is a pure function of the plan of the score, the song time, the wall clock time, the
- * transport, and the audibility of the seats. Thus seek, pause, speed, mute, and solo changes
- * are always correct.
- *
- * The pose has three layers. The note layer and the beat layer follow the song time, with the
- * seeded offset of each player. The idle layer follows the wall clock time. The transport and
- * the audibility of the seat lift or lower the instruments, with the seeded rest motion of each
- * player (5.2, 5.5).
- *
- * @param plan The plan of the score, from `preparePoses()`.
- * @param songTime The song time, in seconds.
- * @param wallTime The wall clock time, in seconds.
- * @param transport The play state.
- * @param audibility One entry for each seat of the score. A missing or `undefined` entry sounds:
- *   the seat has no mute or solo change.
- * @param out The poses to write, from {@link createScenePose}. A new buffer by default.
- * @param needed A flag for each player, then one for the conductor, or `null` for all. A pose
- *   with the flag 0 keeps its old values (design 9.7). The pose of each other player does not
- *   change, because no player reads the pose of another player.
- * @returns `out`, with the poses of the frame.
+ * Calculates the poses of all players and of the conductor for one frame, as a pure function of
+ * the inputs (design 5.1, 5.2, 5.5). `songTime` and `wallTime` are in seconds. A missing or
+ * `undefined` entry of `audibility` sounds. `needed` is a flag for each player, then one for the
+ * conductor, or `null` for all; a pose with the flag 0 keeps its old values (design 9.7).
  */
 export function poseAt(
   plan: PosePlan,
@@ -1611,7 +1258,6 @@ export function poseAt(
     idleAt(player.idle, wallTime, scratch.idle);
     const own = noteTime - player.timeOffset;
     const weight = playerWeight(player, transport, audibility[player.seatIndex], wallTime, own);
-    // The leader of a chamber group gives the count-in with a breath and a nod (design 5.4).
     scratch.leaderNod = i === plan.leader ? leaderNodAt(scratch.countIn, songTime) * weight : 0;
     poseAnimal(plan, player, own, weight, scratch, pose);
   }

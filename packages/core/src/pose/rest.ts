@@ -13,14 +13,11 @@ export const REST_TIMES = {
   hold: 3,
 } as const;
 
-/**
- * The timing of one move of the instruments of an animal: a lift or a lowering (design 5.2). The
- * move starts after its delay and eases from the height at its start to the new height.
- */
+/** The timing of a lift or a lowering (design 5.2). */
 interface RestMove {
-  /** The wait before the move starts, in wall clock seconds. */
+  /** In wall clock seconds. */
   readonly delaySec: number;
-  /** The duration of the move, in wall clock seconds, above 0. */
+  /** In wall clock seconds, above 0. */
   readonly durationSec: number;
   /**
    * The seeded skew of the curve of the move, near 1. A value below 1 moves the largest speed
@@ -43,7 +40,6 @@ export interface RestMotion {
   readonly fitSec: number;
 }
 
-/** A range of seeded values. */
 interface Range {
   readonly min: number;
   readonly max: number;
@@ -61,7 +57,6 @@ export const REST_MOTION = {
     carried: { min: 1.1, max: 1.5 },
     others: { min: 0.6, max: 0.9 },
   },
-  /** The duration of the lowering of a player. */
   lowerSec: { min: 1, max: 1.6 },
   /**
    * The delay of the lift of the principal of a seat. The woodwinds and the brass lift a moment
@@ -80,7 +75,6 @@ export const REST_MOTION = {
   rippleSec: 0.45,
   /** Each player after the principal closes this seeded part of the ripple that remains. */
   rippleStep: { min: 0.3, max: 0.5 },
-  /** The skew of the curve of each move ({@link RestMove.skew}). */
   skew: { min: 0.8, max: 1.25 },
   /** The lifts of a play end at least this time before its first sound. */
   leadMarginSec: 0.05,
@@ -88,11 +82,7 @@ export const REST_MOTION = {
 
 /**
  * Tells if a player carries its instrument from the lap to the jaw or to the lips in a lift
- * (design 5.2): a violin, a viola, a woodwind, or a brass instrument. A cellist, a contrabassist, a
- * pianist, a harpist, a percussionist, and a singer lift only the paws and the bow.
- *
- * @param instrument The instrument of the player.
- * @returns True for a carried instrument.
+ * (design 5.2).
  */
 function carriesInstrument(instrument: InstrumentId): boolean {
   return (
@@ -102,14 +92,6 @@ function carriesInstrument(instrument: InstrumentId): boolean {
   );
 }
 
-/**
- * Gives the longest lift of a kind of player, with its delay: the longest delay of a seat, the
- * full ripple, and the longest lift of the kind (design 5.2). The lifts of the players of one kind
- * scale together by it in a count-in, and a long rest starts the lift by it.
- *
- * @param carried True for a player with a carried instrument ({@link carriesInstrument}).
- * @returns The time, in seconds.
- */
 function liftFitSec(carried: boolean): number {
   const m = REST_MOTION;
   return (
@@ -131,7 +113,7 @@ export const LOWER_MAX_SEC =
 
 /**
  * The lift and the lowering of the conductor (design 5.2, 5.4). The conductor gives the count-in,
- * so it does not vary: it lifts in 0.3 s and lowers in 0.6 s, with no delay.
+ * so it does not vary.
  */
 export const CONDUCTOR_MOTION: RestMotion = {
   lift: { delaySec: 0, durationSec: 0.3, skew: 1 },
@@ -139,30 +121,12 @@ export const CONDUCTOR_MOTION: RestMotion = {
   fitSec: 0.3,
 };
 
-/**
- * Gives a seeded value in a range.
- *
- * @param range The range.
- * @param unit A seeded number in [0, 1).
- * @returns The value.
- */
 function inRange(range: Range, unit: number): number {
   return range.min + unit * (range.max - range.min);
 }
 
-/** The slots of the seeded values of a seat, for {@link hashUnit}. */
 const SEAT_SLOTS = { liftDelay: 0, lowerDelay: 1, liftRipple: 2, lowerRipple: 3 } as const;
 
-/**
- * Calculates the ripple delay of a player of a seat (design 5.2). The principal (index 0) has no
- * delay. Each later player closes a seeded part of the ripple that remains, so the delays rise
- * with the index, and come nearer to {@link REST_MOTION.rippleSec}.
- *
- * @param seatSeed The seed of the seat. The players of one seat share it.
- * @param slot The slot of the move: one value for the lift and one for the lowering.
- * @param index The index of the player in its seat.
- * @returns The delay, in seconds, from 0 to below `rippleSec`.
- */
 function rippleDelay(seatSeed: number, slot: number, index: number): number {
   const m = REST_MOTION;
   const seed = mixHash(seatSeed, slot);
@@ -174,15 +138,9 @@ function rippleDelay(seatSeed: number, slot: number, index: number): number {
 }
 
 /**
- * Chooses the seeded lift and lowering of a player (design 5.2). The principal of a seat moves
- * first, after the seeded delay of its seat, and the later players follow in a ripple. Each move
- * has its own seeded duration and curve, so a player that lifts early does not lower late.
- *
- * @param instrument The instrument of the player.
- * @param index The index of the player in its seat: 0 is the principal.
- * @param seatSeed The seed of the seat. The players of one seat share it.
- * @param next The seeded random numbers of the player, in [0, 1).
- * @returns The rest motion of the player.
+ * Chooses the seeded lift and lowering of a player (design 5.2). The principal (`index` 0) moves
+ * first after the delay of `seatSeed`, and the later players follow in a ripple. Each move has its
+ * own duration and curve from `next` in [0, 1), so a player that lifts early does not lower late.
  */
 export function restMotion(
   instrument: InstrumentId,
@@ -214,62 +172,40 @@ export function restMotion(
   };
 }
 
-/**
- * Eases the progress of a move: a smoothstep of the progress with a seeded skew of the time. The
- * move starts and ends with no speed. With the skew 1, it is the curve of the conductor.
- *
- * @param x The linear progress, in [0, 1].
- * @param skew The skew of the move, near 1.
- * @returns The eased progress, in [0, 1].
- */
+/** Eases the linear progress `x`, in [0, 1], with a seeded `skew`, near 1. */
 export function easeMove(x: number, skew: number): number {
   return smoothstep(clamp01(x) ** skew);
 }
 
 /**
- * The overlap of the parts of the body in a lift and a lowering (design 5.2). The trunk and a free
- * head take {@link trunkWeight} of the weight of the playing pose, and the arms, the paws, the
- * instrument, and a head that holds the instrument take {@link armsWeight}. Thus in a lift the
- * trunk starts first and the paws settle last, and a lowering takes the reverse order, as a real
- * player sits up before the instrument comes up. Each remap keeps 0 and 1, so the rest pose and
- * the playing pose do not change. The conductor and the winds keep one weight for all parts.
+ * The overlap of the parts of the body in a lift and a lowering (design 5.2). In a lift the trunk
+ * starts first and the paws settle last, and a lowering takes the reverse order, as a real player
+ * sits up before the instrument comes up. The conductor and the winds keep one weight for all
+ * parts.
  */
 const MOVE_OVERLAP = {
-  /** The exponent of the trunk: `1 - (1 - w) ** trunk`. A larger value leads more. */
+  /** A larger value leads more. */
   trunk: 2,
-  /** The exponent of the arms: `w ** arms`. A larger value follows later. */
+  /** A larger value follows later. */
   arms: 1.5,
 } as const;
 
-/**
- * Gives the weight of the trunk in a move (design 5.2): ahead of the weight of the playing pose,
- * with the same ends.
- *
- * @param weight The eased weight of the playing pose, in [0, 1].
- * @returns The weight of the trunk, in [0, 1].
- */
+/** Gives the weight of the trunk in a move (design 5.2): ahead of `weight`, in [0, 1]. */
 export function trunkWeight(weight: number): number {
   return 1 - (1 - weight) ** MOVE_OVERLAP.trunk;
 }
 
 /**
- * Gives the weight of the arms and the instrument in a move (design 5.2): behind the weight of the
- * playing pose, with the same ends.
- *
- * @param weight The eased weight of the playing pose, in [0, 1].
- * @returns The weight of the arms, in [0, 1].
+ * Gives the weight of the arms and the instrument in a move (design 5.2): behind `weight`, in
+ * [0, 1].
  */
 export function armsWeight(weight: number): number {
   return weight ** MOVE_OVERLAP.arms;
 }
 
 /**
- * Gives the eased progress of a move at a time after its start point (design 5.2).
- *
- * @param move The timing of the move.
- * @param elapsed The wall clock seconds since the change, or since the end of the hold.
- * @param scale The factor of the delay and the duration: 1, or less to fit a short count-in.
- * @returns The eased progress, from 0 before the delay ends to 1 at the end of the move.
+ * Gives the eased progress of a move, in [0, 1], at `elapsed` wall clock seconds since the change
+ * (design 5.2). `scale` scales the delay and the duration to fit a short count-in.
  */
 export function moveProgress(move: RestMove, elapsed: number, scale: number): number {
   const delay = move.delaySec * scale;
@@ -281,26 +217,14 @@ export function moveProgress(move: RestMove, elapsed: number, scale: number): nu
 }
 
 /**
- * Gives the factor by which a play scales the lifts of a group (design 5.2). The lifts end
- * {@link REST_MOTION.leadMarginSec} before the first sound, also in a short count-in, and they
- * keep their order.
- *
- * @param motion The rest motion of an animal of the group.
- * @param leadSec The wall clock seconds from the play to its first sound.
- * @returns The factor, from 0 to 1.
+ * Gives the factor, from 0 to 1, by which a play scales the lifts of a group (design 5.2), so they
+ * end {@link REST_MOTION.leadMarginSec} before the first sound at `leadSec` wall clock seconds.
  */
 export function liftScale(motion: RestMotion, leadSec: number): number {
   return Math.min(1, Math.max(0, leadSec - REST_MOTION.leadMarginSec) / motion.fitSec);
 }
 
-/**
- * Gives the speed of the eased progress of a move: the time derivative of {@link moveProgress}.
- *
- * @param move The timing of the move.
- * @param elapsed The wall clock seconds since the change, or since the end of the hold.
- * @param scale The factor of the delay and the duration.
- * @returns The speed, in progress each second, 0 outside the move.
- */
+/** Gives the time derivative of {@link moveProgress}, in progress each second. */
 function moveRate(move: RestMove, elapsed: number, scale: number): number {
   const duration = move.durationSec * scale;
   const x = duration > 0 ? (elapsed - move.delaySec * scale) / duration : 0;
@@ -318,27 +242,19 @@ function moveRate(move: RestMove, elapsed: number, scale: number): number {
  * caller reads them, so the object holds no state from one call to the next.
  */
 const MOVE = {
-  /** The height of the instruments, in [0, 1]. */
+  /** In [0, 1]. */
   height: 0,
-  /** The speed of the height, in heights each second. */
+  /** In heights each second. */
   speed: 0,
 };
 
 /**
- * Gives the time in which a move brings the speed at its change to 0 (design 5.2): the duration
- * of the move, or less when the room is small, so that the curve keeps the full speed and stays
- * in [0, 1]. The carried part of the curve, `carry × s × (1 - s)²` with `carry` the speed times
- * this time, is at most `4/27 × carry`. So a speed away from the end height takes at most the room
- * to the near limit, multiplied by 27/4. A speed toward the end height takes at most
- * `|to - from| × min(1, skew)²`, because the eased progress of the move stays at least that far
- * from its end.
- *
- * @param speed The speed at the change, in heights each second, not 0.
- * @param from The height at the change.
- * @param to The end height of the move.
- * @param skew The skew of the move.
- * @param span The duration of the move, in seconds.
- * @returns The time, in seconds, from 0 to `span`.
+ * Gives the time in which a move brings `speed` (not 0) to 0 (design 5.2): `span` or less, so
+ * that the curve keeps the full speed and stays in [0, 1]. The carried part of the curve,
+ * `carry × s × (1 - s)²` with `carry` the speed times this time, is at most `4/27 × carry`. So a
+ * speed away from `to` takes at most the room to the near limit, multiplied by 27/4. A speed
+ * toward `to` takes at most `|to - from| × min(1, skew)²`, because the eased progress of the move
+ * stays at least that far from its end.
  */
 function carrySec(speed: number, from: number, to: number, skew: number, span: number): number {
   const delta = to - from;
@@ -350,19 +266,10 @@ function carrySec(speed: number, from: number, to: number, skew: number, span: n
 }
 
 /**
- * Writes the height and the speed of one move into {@link MOVE} (design 5.2). The eased
- * progress takes the height from `from` to `to`. A Hermite term keeps the speed at the change:
- * `speed × T × s × (1 - s)²`, with `T` from {@link carrySec} and `s` the part of `T` since the
- * change. The term starts with the speed `speed` and ends with no height and no speed. With no
- * speed at the change, the move is the eased progress alone.
- *
- * @param from The height at the change.
- * @param speed The speed at the change, in heights each second.
- * @param to The end height of the move.
- * @param move The timing of the move.
- * @param elapsed The wall clock seconds since the change.
- * @param holdSec The wait before the delay of the move: the hold of a pause, or 0.
- * @param scale The factor of the delay and the duration: 1, or less to fit a short count-in.
+ * Writes the height and the speed of one move into {@link MOVE} (design 5.2). A Hermite term
+ * keeps the speed at the change: `speed × T × s × (1 - s)²`, with `T` from {@link carrySec} and
+ * `s` the part of `T` since the change. The term starts with the speed `speed` and ends with no
+ * height and no speed.
  */
 function moveAt(
   from: number,
@@ -389,16 +296,9 @@ function moveAt(
 }
 
 /**
- * Writes the height and the speed of the instruments of an animal from the transport into
- * {@link MOVE} (design 5.2): 0 is the rest pose, and 1 is the playing pose. Before the first
- * play, it is 0. A play lifts the instruments with the lift of the animal, scaled to fit the
- * count-in. A pause keeps them for `transport.holdSec`, then lowers them with the lowering of the
- * animal. Each move starts from the height and the speed of the animal at the change, in
- * `transport.before`, so fast changes make no jump and no stop.
- *
- * @param motion The rest motion of the animal.
- * @param transport The play state.
- * @param wallTime The wall clock time, in seconds.
+ * Writes the height (0 for the rest pose, 1 for the playing pose) and the speed of the instruments
+ * of an animal from the transport into {@link MOVE} (design 5.2). Each move starts from the height
+ * and the speed at the change, in `transport.before`, so fast changes make no jump and no stop.
  */
 function transportMove(motion: RestMotion, transport: Transport, wallTime: number): void {
   const changed = transport.changedAtWall;
@@ -420,13 +320,8 @@ function transportMove(motion: RestMotion, transport: Transport, wallTime: numbe
 }
 
 /**
- * Calculates the height of the instruments of an animal from the transport (design 5.2), with
- * {@link transportMove}.
- *
- * @param motion The rest motion of the animal.
- * @param transport The play state.
- * @param wallTime The wall clock time, in seconds.
- * @returns The height, in [0, 1].
+ * Calculates the height of the instruments of an animal, in [0, 1], at `wallTime` seconds from the
+ * transport (design 5.2).
  */
 export function transportHeight(
   motion: RestMotion,
@@ -438,15 +333,9 @@ export function transportHeight(
 }
 
 /**
- * Writes the height and the speed of the instruments of a player from the audibility of its seat
- * into {@link MOVE} (design 5.5). A seat with no change sounds: the height is 1. A silent seat
- * lowers the instruments with the lowering of the player, and a seat that sounds again lifts them
- * with the lift of the player. Each move starts from the height and the speed of the player at
- * the change, in `audibility.before`.
- *
- * @param motion The rest motion of the player.
- * @param audibility The mute and solo result of the seat, or `undefined` for a seat with no change.
- * @param wallTime The wall clock time, in seconds.
+ * Writes the height (1 for audible, 0 for silent) and the speed of the instruments of a player
+ * from the audibility of its seat into {@link MOVE} (design 5.5). Each move starts from the height
+ * and the speed at the change, in `audibility.before`.
  */
 function seatMove(
   motion: RestMotion,
@@ -474,13 +363,9 @@ function seatMove(
 }
 
 /**
- * Calculates the height of the instruments of a player from the audibility of its seat (design
- * 5.5), with {@link seatMove}.
- *
- * @param motion The rest motion of the player.
- * @param audibility The mute and solo result of the seat, or `undefined` for a seat with no change.
- * @param wallTime The wall clock time, in seconds.
- * @returns The height, in [0, 1].
+ * Calculates the height of the instruments of a player, in [0, 1], at `wallTime` seconds from the
+ * audibility of its seat (design 5.5). With `undefined`, the seat has no change and the height is
+ * 1.
  */
 export function seatHeight(
   motion: RestMotion,
@@ -492,12 +377,8 @@ export function seatHeight(
 }
 
 /**
- * Tells if all animals end the move of a transport by a wall time (design 5.2). After that time,
- * the height of each animal is the end of the move, whatever came before the transport.
- *
- * @param transport The play state.
- * @param wallTime The wall clock time, in seconds.
- * @returns True if no animal moves for this transport after `wallTime`.
+ * Tells if all animals end the move of a transport by `wallTime` seconds (design 5.2). After that
+ * time, the height of each animal is the end of the move, whatever came before the transport.
  */
 export function transportSettled(transport: Transport, wallTime: number): boolean {
   const changed = transport.changedAtWall;
@@ -509,11 +390,8 @@ export function transportSettled(transport: Transport, wallTime: number): boolea
 }
 
 /**
- * Tells if all players of a seat end the move of its audibility by a wall time (design 5.5).
- *
- * @param audibility The mute and solo result of the seat.
- * @param wallTime The wall clock time, in seconds.
- * @returns True if no player of the seat moves for this audibility after `wallTime`.
+ * Tells if all players of a seat end the move of its audibility by `wallTime` seconds (design
+ * 5.5).
  */
 export function seatSettled(audibility: SeatAudibility, wallTime: number): boolean {
   const end = audibility.audible ? LIFT_FIT_SEC : LOWER_MAX_SEC;

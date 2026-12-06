@@ -64,7 +64,6 @@ const FILE: SmfFile = {
   ],
 };
 
-/** One note event of a player: its time in the score and its technique. */
 interface NoteEvent {
   readonly time: number;
   readonly note: PlayerNote;
@@ -85,12 +84,6 @@ function noteEvents(notes: readonly PlayerNote[]): NoteEvent[] {
   return events;
 }
 
-/**
- * Makes a vector from a point.
- *
- * @param p The point.
- * @returns A new vector.
- */
 function v(p: Vec3): Vector3 {
   return new Vector3(...p);
 }
@@ -122,8 +115,6 @@ function measure(posed: PosedSkeleton, pizzicato: boolean): Vec3 {
 /**
  * Finds the time of a note event in the pose: the first sample after which the bow moves in the
  * direction of the new stroke while it did not before, or the plucking palm starts to move.
- *
- * @returns The time, or `null` if the pose shows no event in the window.
  */
 function eventInPose(
   scene: TestScene,
@@ -143,15 +134,12 @@ function eventInPose(
   return firstChange(samples, moves, true);
 }
 
-/** The result of a check of the note events. */
 interface EventCheck {
-  /** The largest error of a note event, in seconds. */
+  /** In seconds. */
   readonly error: number;
-  /** The number of note events. */
   readonly count: number;
 }
 
-/** Checks the note events of all bowed players of a scene, and gives the largest error. */
 function largestError(scene: TestScene, until: number, principalsOnly: boolean): EventCheck {
   let error = 0;
   let count = 0;
@@ -189,15 +177,8 @@ function largestError(scene: TestScene, until: number, principalsOnly: boolean):
   return { error, count };
 }
 
-/** The scenes of the demos, by the start of the file name. The tests share them. */
 const demoScenes = new Map<string, Promise<TestScene>>();
 
-/**
- * Builds the scene of a demo one time.
- *
- * @param file The start of the file name of the demo.
- * @returns The scene.
- */
 function demoScene(file: string): Promise<TestScene> {
   let scene = demoScenes.get(file);
   if (!scene) {
@@ -254,7 +235,6 @@ const WIND_FILE: SmfFile = {
   ],
 };
 
-/** Measures the fingers and the slide of a wind player, which arrive at a note. */
 function windMeasure(pose: AnimalPose): Vec3 {
   return [
     turnOf(pose.rotations, boneIndex('fingersL')),
@@ -266,15 +246,12 @@ function windMeasure(pose: AnimalPose): Vec3 {
 /**
  * Finds the time at which the fingers or the slide of a wind player arrive at a note: the first
  * sample after which they stop, after a move. The move starts at most 0.1 s before the note.
- *
- * @returns The time, or `null` if the pose shows no arrival in the window.
  */
 function arrivalInPose(scene: TestScene, index: number, around: number): number | null {
   const samples = sampleAround(scene.plan, index, around - 0.12, around + 0.03, windMeasure);
   return firstChange(samples, (from, to) => v(to).distanceTo(v(from)) > 1e-6, false);
 }
 
-/** Checks the note events of all wind players of a scene, and gives the largest error. */
 function largestWindError(scene: TestScene, until: number): EventCheck {
   let error = 0;
   let count = 0;
@@ -325,7 +302,6 @@ describe('the pose timing of the winds (design 9.7)', () => {
   });
 });
 
-/** Measures the palm of one hand of a player, in the model axes. */
 function palmMeasure(model: PlayerModel, side: 'L' | 'R'): (pose: AnimalPose) => Vec3 {
   return (pose) => {
     const posed = poseSkeleton(model, pose);
@@ -336,7 +312,6 @@ function palmMeasure(model: PlayerModel, side: 'L' | 'R'): (pose: AnimalPose) =>
 }
 
 /**
- * Checks the note events of all piano and harp players of a scene, and gives the largest error.
  * A piano palm stops on its keys at the note start. A harp palm rests on its string, and starts
  * to pluck at the note start.
  */
@@ -420,8 +395,6 @@ describe('the pose timing of the piano and the harp (design 9.7)', () => {
 /**
  * Finds the time at which the jaw of a singer is open for a note: the first sample after which
  * it stops, after it opens.
- *
- * @returns The time, or `null` if the pose shows no stop in the window.
  */
 function jawOpenInPose(scene: TestScene, index: number, around: number): number | null {
   const samples = sampleAround(scene.plan, index, around - 0.03, around + 0.03, (pose) => [
@@ -432,7 +405,6 @@ function jawOpenInPose(scene: TestScene, index: number, around: number): number 
   return firstChange(samples, (from, to) => Math.abs(to[0] - from[0]) > STILL, false);
 }
 
-/** Checks the sung notes of all singers of a scene, and gives the largest error. */
 function largestChoirError(scene: TestScene, until: number): EventCheck {
   let error = 0;
   let count = 0;
@@ -538,9 +510,8 @@ function strikeMeasure(
 }
 
 /**
- * Checks the strikes of all percussion players of a scene, and gives the largest error. A mallet
- * head comes down to its target and rebounds: the strike is the first sample after which it
- * rises again.
+ * A mallet head comes down to its target and rebounds: the strike is the first sample after which
+ * it rises again.
  */
 function largestStrikeError(scene: TestScene, until: number): EventCheck {
   let error = 0;
@@ -625,9 +596,8 @@ describe('the pose timing of the percussion (design 9.7)', () => {
 });
 
 /**
- * Checks the beats of the conductor of a scene, and gives the largest error. The tip of the baton
- * comes down into the point of each beat and leaves it upward: the beat is the first sample after
- * which the tip rises again.
+ * The tip of the baton comes down into the point of each beat and leaves it upward: the beat is
+ * the first sample after which the tip rises again.
  */
 function largestBeatError(scene: TestScene, until: number): EventCheck {
   const model = buildPlayer(CONDUCTOR.species, CONDUCTOR.instrument);
@@ -663,7 +633,6 @@ function largestBeatError(scene: TestScene, until: number): EventCheck {
   return { error, count };
 }
 
-/** Two bars each of 4/4, 3/4, 6/8, and 5/4 at 70 BPM, with a violin note in each bar. */
 const BEATS_FILE: SmfFile = {
   tracks: [
     [

@@ -75,7 +75,7 @@ import type { WindRig } from './winds.ts';
 
 /** The seeded offsets of each player (design 5.3). */
 export const PLAYER_OFFSETS = {
-  /** The largest timing offset, in seconds. The offset of a player is from -0.02 to 0.02. */
+  /** The offset of a player is from -0.02 to 0.02. */
   timeSec: 0.02,
   /** The amplitude of a player is from `1 - amplitude` to `1 + amplitude`. */
   amplitude: 0.15,
@@ -93,10 +93,9 @@ const EFFORT_VARIETY = { size: 0.35 } as const;
  */
 const SWAY_VARIETY = {
   /**
-   * The least time of one sway pulse, in seconds: the sway keeps each k-th beat of the felt pulse,
-   * with the least k that lasts this long ({@link pulseTimes}). A real player sways with the bar
-   * or the phrase. Reason: a sway with each beat of the felt pulse changed its side up to 120
-   * times each minute, and the players looked as if they jumped.
+   * The least time of one sway pulse, in seconds ({@link pulseTimes}). A real player sways with
+   * the bar or the phrase. Reason: a sway with each beat of the felt pulse changed its side up to
+   * 120 times each minute, and the players looked as if they jumped.
    */
   sideSec: 1.5,
   /** The largest lag of the sway behind the pulse, as a part of a sway pulse. */
@@ -127,37 +126,26 @@ interface PlayerSway {
  * radians, so that the players of a section do not look like copies.
  */
 const POSTURE_VARIETY = {
-  /** The side tilt of the head. */
   tilt: 3 * MathUtils.DEG2RAD,
-  /** The turn of the head around y. */
   turn: 4 * MathUtils.DEG2RAD,
-  /** The forward lean of the spine: a positive value slouches, and a negative value sits taller. */
   slouch: 2 * MathUtils.DEG2RAD,
-  /** The spread of the ears at rest. */
   ear: 8 * MathUtils.DEG2RAD,
 } as const;
 
-/** The seeded posture of one player (design 5.1), in radians: each value is within the range of {@link POSTURE_VARIETY}. */
+/** The seeded posture of one player (design 5.1), in radians. */
 interface PlayerPosture {
   /** The side tilt of the head: a positive tilt turns the head to the left. */
   readonly tilt: number;
   /** The turn of the head around y. */
   readonly turn: number;
-  /** The forward lean of the spine. */
+  /** The forward lean of the spine: a positive value slouches, and a negative value sits taller. */
   readonly slouch: number;
   /** The spread of the ears at rest: a positive spread turns each ear out. */
   readonly ear: number;
 }
 
-/** The posture of the conductor: no seeded difference. */
 const PLAIN_POSTURE: PlayerPosture = { tilt: 0, turn: 0, slouch: 0, ear: 0 };
 
-/**
- * Chooses the seeded posture of a player (design 5.1).
- *
- * @param seed The seed of the player.
- * @returns The posture.
- */
 function postureOfSeed(seed: number): PlayerPosture {
   const s = mixHash(seed, 4);
   const signed = (slot: number): number => 2 * hashUnit(s, slot) - 1;
@@ -170,15 +158,8 @@ function postureOfSeed(seed: number): PlayerPosture {
   };
 }
 
-/** The sway of the conductor and of a player with no seeded sway: with the pulse, to the left. */
 const PLAIN_SWAY: PlayerSway = { sign: 1, lag: 0, pulsesPerSide: 1, size: 1 };
 
-/**
- * Chooses the seeded sway of a player (design 5.1).
- *
- * @param seed The seed of the player.
- * @returns The sway.
- */
 function swayOfSeed(seed: number): PlayerSway {
   const s = mixHash(seed, 3);
   return {
@@ -189,10 +170,9 @@ function swayOfSeed(seed: number): PlayerSway {
   };
 }
 
-/** The largest turns of the head for a look at the conductor, in radians. */
+/** In radians. */
 const LOOK_LIMITS = { yaw: 1.2, pitch: 0.5 } as const;
 
-/** The note layer of a bowed string player (design 5.3). */
 interface BowedLayer {
   readonly family: 'bowed';
   readonly rig: BowedRig;
@@ -201,14 +181,12 @@ interface BowedLayer {
   readonly starts: Float64Array;
 }
 
-/** The note layer of a woodwind or brass player (design 5.3). */
 interface WindLayer {
   readonly family: 'woodwind' | 'brass';
   readonly rig: WindRig;
   readonly track: WindTrack;
 }
 
-/** The note layer of a piano or harp player: the two hands (design 5.3). */
 export interface HandsLayer {
   readonly family: 'keyboard' | 'harp';
   readonly rig: HandsRig;
@@ -226,21 +204,18 @@ export interface HandsLayer {
   readonly pedals: PedalPlan | null;
 }
 
-/** The note layer of a singer: the jaw and the sway of the phrases (design 5.3). */
 interface ChoirLayer {
   readonly family: 'choir';
   readonly rig: ChoirRig;
   readonly track: ChoirTrack;
 }
 
-/** The note layer of a percussion player: the strikes of the two hands (design 5.3). */
 export interface PercussionLayer {
   readonly family: 'percussion';
   readonly rig: PercussionRig;
   /** The strikes of each hand. The cymbals share one track, and a free hand has `null`. */
   readonly left: StrikeTrack | null;
   readonly right: StrikeTrack | null;
-  /** The side move of the body behind the notes (`PercussionHold.side`), or `null`. */
   readonly side: SideTrack | null;
   /** The long rests with the sticks in their set position (`setRests()`), or `null`. */
   readonly rests: Float64Array | null;
@@ -248,16 +223,12 @@ export interface PercussionLayer {
   readonly damp: DampTrack | null;
   /** The follow move of the hand cymbals after a crash (`CRASH_MOTION`), or `null`. */
   readonly ring: DampTrack | null;
-  /** The switches and the rolls of the small percussion player, or `null`. */
   readonly small: SmallTracks | null;
   /** The strikes that swing the plate of a suspended cymbal (`cymbalSwingAt()`), or `null`. */
   readonly swing: Float64Array | null;
 }
 
-/**
- * The note layer of the conductor: the baton, the cues, the left hand, and the expression of the
- * body (design 5.4).
- */
+/** The note layer of the conductor (design 5.4). */
 export interface ConductorLayer {
   readonly family: 'conductor';
   readonly rig: ConductorRig;
@@ -273,9 +244,8 @@ export interface ConductorLayer {
 }
 
 /**
- * The note data of one animal, by motion family. A switch on `family` selects the data. Each
- * family has its own member, its branch in `noteLayerSteps()`, and its pose function in
- * `pose-at.ts`, such as `poseBowedAnimal()`, which `poseAnimal()` calls.
+ * The note data of one animal, by motion family (design 5.3, 5.4). Each family has its own
+ * member, its branch in `noteLayerSteps()`, and its pose function in `pose-at.ts`.
  */
 export type NoteLayer =
   | BowedLayer
@@ -290,7 +260,6 @@ export interface PlayerPlan {
   /** The index of the seat in `Score.seats`, or -1 for the conductor. */
   readonly seatIndex: number;
   readonly instrument: InstrumentId;
-  /** The bind skeleton of the player model. */
   readonly skeleton: Skeleton;
   /**
    * The seeded timing offset, in seconds. The note layer of the player runs this much later than
@@ -299,10 +268,6 @@ export interface PlayerPlan {
   readonly timeOffset: number;
   /** The seeded amplitude of the gestures, near 1 (design 5.3). */
   readonly amplitude: number;
-  /**
-   * The seeded lift and lowering of the instruments of the player, with the ripple of its seat
-   * (design 5.2, 5.5). The conductor has {@link CONDUCTOR_MOTION}.
-   */
   readonly motion: RestMotion;
   readonly idle: IdleParams;
   /**
@@ -319,11 +284,8 @@ export interface PlayerPlan {
   /** The turn of the head to the conductor, around y then around x, in radians. */
   readonly lookYaw: number;
   readonly lookPitch: number;
-  /** The spans in which the player plays, for the sway of the beat layer. */
   readonly passages: Passages;
-  /** The seeded sign, lag, and pulse level of the sway of the beat layer. */
   readonly sway: PlayerSway;
-  /** The seeded head tilt, head turn, slouch, and ear spread of the player. */
   readonly posture: PlayerPosture;
   /**
    * The seeded factor of the lean of the trunk into a loud chord (design 5.1, `EFFORT_VARIETY`). 1
@@ -340,9 +302,7 @@ export interface PlayerPlan {
    * four song times for each. It is empty for a family that keeps the playing pose in a rest.
    */
   readonly longRests: Float64Array;
-  /** The lead of the head into the phrases (design 5.1), or `NO_HEAD_LEAD`. */
   readonly headLead: HeadLead;
-  /** The note data and the rig of the motion family of the player. */
   readonly note: NoteLayer;
 }
 
@@ -374,25 +334,15 @@ export interface PosePlan {
  * players. Players of one kind share them.
  */
 interface RigCache {
-  /** The rig of each bowed model. */
   readonly bowedRigs: Map<PlayerModel, BowedRig>;
-  /** The rig of each wind model. */
   readonly windRigs: Map<PlayerModel, WindRig>;
-  /** The rig of each keyboard or harp model. */
   readonly handsRigs: Map<PlayerModel, HandsRig>;
-  /** The rig of each singer model. */
   readonly choirRigs: Map<PlayerModel, ChoirRig>;
-  /** The rig of each percussion model. */
   readonly percussionRigs: Map<PlayerModel, PercussionRig>;
   /** The plans of the left hand of the bowed players, which a section with the same notes shares. */
   readonly handPlans: HandPlans;
 }
 
-/**
- * Makes an empty rig cache.
- *
- * @returns The cache.
- */
 export function createRigCache(): RigCache {
   return {
     bowedRigs: new Map(),
@@ -407,7 +357,6 @@ export function createRigCache(): RigCache {
 /** The inputs of the plan of one player. A page with no `Score`, such as the gallery, gives them. */
 interface PlayerInputs {
   readonly model: PlayerModel;
-  /** The place of the player on the stage, with its seat and its instrument. */
   readonly place: PlayerPlace;
   /** The notes of the player, sorted by start. */
   readonly notes: readonly PlayerNote[];
@@ -437,7 +386,6 @@ interface PlayerInputs {
   readonly endSec?: number;
 }
 
-/** The inputs of the plan of the conductor (design 5.4). */
 interface ConductorInputs {
   readonly model: PlayerModel;
   readonly place: ConductorPlace;
@@ -447,20 +395,10 @@ interface ConductorInputs {
   readonly notes: readonly PlayerNote[];
   /** The loudness of each note, in the order of `notes`. */
   readonly loudness: ArrayLike<number>;
-  /** The number of seats. */
   readonly seatCount: number;
-  /** The places of the players. A cue turns to the middle of the players of its seats. */
   readonly players: readonly PlayerPlace[];
 }
 
-/**
- * Gives the value of a key from a cache, and makes the value one time.
- *
- * @param cache The cache.
- * @param key The key.
- * @param make Makes the value of a key that is not in the cache.
- * @returns The value.
- */
 function cached<K, V>(cache: Map<K, V>, key: K, make: () => V): V {
   let value = cache.get(key);
   if (value === undefined) {
@@ -471,14 +409,9 @@ function cached<K, V>(cache: Map<K, V>, key: K, make: () => V): V {
 }
 
 /**
- * Calculates the turn of the head of a player to look at a point (design 5.1, the looks at the
- * conductor). The player model faces -z, and `facing` turns it around y.
- *
- * @param skeleton The bind skeleton of the player.
- * @param position The place of the player on the stage.
- * @param facing The facing of the player.
- * @param target The point to look at.
- * @returns The yaw around y and the pitch around x, in radians, within {@link LOOK_LIMITS}.
+ * Calculates the turn of the head of a player to look at a point (design 5.1). The player model
+ * faces -z, and `facing` turns it around y. The result is the yaw around y and the pitch around
+ * x, in radians, within {@link LOOK_LIMITS}.
  */
 export function lookAngles(
   skeleton: Skeleton,
@@ -497,19 +430,11 @@ export function lookAngles(
   return [limit(yaw, LOOK_LIMITS.yaw), limit(pitch, LOOK_LIMITS.pitch)];
 }
 
-/** The notes of one player, with their loudness. */
 interface PlayerNotes {
   readonly notes: PlayerNote[];
   readonly loudness: number[];
 }
 
-/**
- * Gives the notes of each player of a layout.
- *
- * @param score The score.
- * @param layout The layout.
- * @returns One entry for each player of the layout, with the notes sorted by start.
- */
 function notesOfPlayers(score: Score, layout: SceneLayout, loudness: Float32Array): PlayerNotes[] {
   const out = layout.players.map((): PlayerNotes => ({ notes: [], loudness: [] }));
   const byPlayer = new Map<string, PlayerNotes>();
@@ -529,22 +454,7 @@ function notesOfPlayers(score: Score, layout: SceneLayout, loudness: Float32Arra
   return out;
 }
 
-/**
- * Calculates the note layer of one player from its notes (design 5.3).
- *
- * @param rigs The rigs of the score.
- * @param model The player model.
- * @param species The species of the player. A species can hold a bowed string or a wind
- *   instrument in its own way.
- * @param instrument The instrument of the player.
- * @param notes The notes of the player, sorted by start.
- * @param loudness The loudness of each note.
- * @param amplitude The seeded amplitude of the player.
- * @param seed The seed of the player. The rate of the vibrato of a bowed string comes from it.
- * @param beats The times of the conducted beats, sorted. The slurs of a bowed string read them.
- * @param pedal The sustain pedal of the seat, for the foot of a pianist.
- * @returns The note layer of the motion family of the instrument.
- */
+/** Calculates the note layer of one player from its notes (design 5.3). */
 function* noteLayerSteps(
   rigs: RigCache,
   model: PlayerModel,
@@ -627,51 +537,24 @@ function* noteLayerSteps(
 /**
  * Gives the seed of a seat (design 5.2). The players of the seat share it, for the delay of the
  * seat and the ripple of the lift and the lowering.
- *
- * @param seed The seed of the scene.
- * @param seatIndex The index of the seat.
- * @returns The seed of the seat.
  */
 export function seatSeedOf(seed: number, seatIndex: number): number {
   return mixHash(mixHash(seed, -2), seatIndex);
 }
 
-/**
- * Gives the share of the idle sway of the tail of a player (design 5.1): 0 for a seated player
- * whose species has a tail that lies curled on the seat (`SpeciesParams.seatedTail`), and 1 for
- * each other player.
- *
- * @param model The player model. A seated model has a seat.
- * @param species The species of the player.
- * @returns The share, 0 or 1.
- */
 function tailSwayOf(model: PlayerModel, species: SpeciesId): number {
   const params: SpeciesParams = SPECIES[species];
   return model.seat && params.seatedTail === 'curl' ? 0 : 1;
 }
 
-/**
- * Gives the share of the idle twitch of the ears of a species (design 5.1): 0 for a species whose
- * ears hang (`SpeciesParams.hangingEars`), and 1 for each other species.
- *
- * @param species The species of the player.
- * @returns The share, 0 or 1.
- */
 function earTwitchOf(species: SpeciesId): number {
   const params: SpeciesParams = SPECIES[species];
   return params.hangingEars ? 0 : 1;
 }
 
 /**
- * Calculates the data of one player that the pose needs at each frame (design 5.1, 5.3): the
- * seeded offsets, the seeded rest motion (5.2), the idle values, the look at the conductor, the
- * passages, and the note layer. Pure: the same inputs give the same plan.
- *
- * @param inputs The model, the place, and the notes of the player.
- * @param seed The seed of the player. `preparePoses()` mixes the seed of the scene with the index
- *   of the player.
- * @param rigs The rigs of the score, which the players of one model share. A new cache by default.
- * @returns The plan of the player.
+ * Calculates the data of one player that the pose needs at each frame (design 5.1, 5.2, 5.3).
+ * Pure: the same inputs give the same plan.
  */
 export function preparePlayer(
   inputs: PlayerInputs,
@@ -681,14 +564,7 @@ export function preparePlayer(
   return runAll(preparePlayerSteps(inputs, seed, rigs));
 }
 
-/**
- * Calculates the plan of one player as {@link preparePlayer} does, in steps (design 7.2).
- *
- * @param inputs The model, the place, the notes, and the other inputs of the player.
- * @param seed The seed of the player.
- * @param rigs The rigs of the score, which the players of one model share.
- * @returns The steps, which return the plan of the player.
- */
+/** Calculates the plan of one player as {@link preparePlayer} does, in steps (design 7.2). */
 function* preparePlayerSteps(
   inputs: PlayerInputs,
   seed: number,
@@ -751,12 +627,8 @@ function* preparePlayerSteps(
 }
 
 /**
- * Gives the place of the head of an animal on the stage, for the looks of the players: the
- * conductor, or the leader of a chamber group.
- *
- * @param model The model of the animal.
- * @param place The place of the animal.
- * @returns The point of the `head` bone in the bind pose.
+ * Gives the place of the `head` bone of an animal on the stage in the bind pose, for the looks of
+ * the players.
  */
 export function headOf(
   model: PlayerModel,
@@ -770,13 +642,8 @@ export function headOf(
 }
 
 /**
- * Gives the seats of a score as the cues see them (design 5.4): the motion family of each seat,
- * its players, and the middle of their eyes in the model axes of the conductor.
- *
- * @param place The place of the conductor.
- * @param players The places of the players.
- * @param seatCount The number of seats.
- * @returns One entry for each seat, `null` for a seat with no players.
+ * Gives the seats of a score as the cues see them (design 5.4), with the middle of the eyes of
+ * each seat in the model axes of the conductor, or `null` for a seat with no players.
  */
 function cueSeats(
   place: ConductorPlace,
@@ -804,12 +671,9 @@ function cueSeats(
 }
 
 /**
- * Gives the times of the sway pulses (design 5.1): each k-th beat of the felt pulse from the first,
- * with the least k for which k times the median time of a beat of the felt pulse is at least
- * `SWAY_VARIETY.sideSec`.
- *
- * @param beats The conducted beats, sorted by time.
- * @returns The times of the sway pulses, sorted.
+ * Gives the times of the sway pulses (design 5.1) from `beats` sorted by time: each k-th beat of
+ * the felt pulse from the first, with the least k for which k times the median time of a beat of
+ * the felt pulse is at least `SWAY_VARIETY.sideSec`.
  */
 export function pulseTimes(beats: readonly Beat[]): Float64Array {
   const felt = beats.filter((beat) => beat.pulse).map((beat) => beat.timeSec);
@@ -821,12 +685,8 @@ export function pulseTimes(beats: readonly Beat[]): Float64Array {
 }
 
 /**
- * Gives the facts of the body of the conductor that limit a cue (design 5.4): the largest turn of
- * the head to each side and the angle up of the left hand, from degrees to radians. A body with no
- * such fact takes the values of `CUE_MOTION`.
- *
- * @param model The model of the conductor.
- * @returns The limits that the body gives.
+ * Gives the cue limits of the body of the conductor, from degrees to radians (design 5.4). A body
+ * with no such fact takes the values of `CUE_MOTION`.
  */
 function cueFacts(model: PlayerModel): CueFacts {
   const { cueHeadLeft, cueHeadRight, cueLift } = model.bodyRig.body;
@@ -844,26 +704,14 @@ function cueFacts(model: PlayerModel): CueFacts {
 }
 
 /**
- * Calculates the data of the conductor that the pose needs at each frame (design 5.4): the beats
- * of the baton, the cues with the turns to the cued seats, the levels, the trends, and the held
- * chords for the left hand, and the expression of the body. The conductor has no timing offset, no look, and a rest motion
- * that does not vary. Pure: the same inputs give the same plan.
- *
- * @param inputs The model, the place, the beats, and the notes of the score.
- * @param seed The seed of the conductor.
- * @returns The plan of the conductor.
+ * Calculates the data of the conductor that the pose needs at each frame (design 5.4). Pure: the
+ * same inputs give the same plan.
  */
 export function prepareConductor(inputs: ConductorInputs, seed: number): PlayerPlan {
   return runAll(prepareConductorSteps(inputs, seed));
 }
 
-/**
- * Calculates the plan of the conductor as {@link prepareConductor} does, in steps (design 7.2).
- *
- * @param inputs The model, the place, the beats, and the notes.
- * @param seed The seed of the conductor.
- * @returns The steps, which return the plan of the conductor.
- */
+/** Calculates the plan of the conductor as {@link prepareConductor} does, in steps (design 7.2). */
 function* prepareConductorSteps(inputs: ConductorInputs, seed: number): Steps<PlayerPlan> {
   const { model, place, beats, notes, loudness, players } = inputs;
   const rig = conductorRig(model);
@@ -915,12 +763,9 @@ function* prepareConductorSteps(inputs: ConductorInputs, seed: number): Steps<Pl
 }
 
 /**
- * Gives the turn of the conductor from its facing to the audience (design 5.4). The audience sits
- * at +z, so a facing of 0 (to -z, the orchestra) gives a half turn. The bear turns to its left,
- * past the first violins and the leader of the orchestra, also in a half turn.
- *
- * @param facing The facing of the conductor, in radians around y: 0 faces -z.
- * @returns The turn, in radians, from above -pi to pi, positive to the left.
+ * Gives the turn of the conductor from `facing` (in radians around y, where 0 faces -z) to the
+ * audience at +z, from above -pi to pi, positive to the left (design 5.4). The bear turns to its
+ * left, past the first violins and the leader of the orchestra, also in a half turn.
  */
 function audienceTurnOf(facing: number): number {
   const turn = MathUtils.euclideanModulo(Math.PI - facing + Math.PI, 2 * Math.PI) - Math.PI;
@@ -942,14 +787,8 @@ const LEADER_SECTIONS: readonly SectionId[] = [
 ];
 
 /**
- * Finds the leader of a chamber group (design 5.4): the principal player of the first seat of the
- * first section of {@link LEADER_SECTIONS}, such as the first violin of a string quartet or the
- * pianist of a piano trio. With none of these sections, the principal player of the first seat
- * leads.
- *
- * @param score The score.
- * @param layout The layout of the score.
- * @returns The index of the player in `layout.players`, or `null` with no players.
+ * Finds the index in `layout.players` of the leader of a chamber group (design 5.4), or `null`
+ * with no players.
  */
 function leaderOf(score: Score, layout: SceneLayout): number | null {
   const principals = layout.players.flatMap((place, index) => {
@@ -974,14 +813,9 @@ function leaderOf(score: Score, layout: SceneLayout): number | null {
 }
 
 /**
- * Gives the point of each player of a chamber group for its idle looks (design 5.1, 5.4). The
- * players look at the head of the leader, and the leader looks at the middle of the heads of the
- * others. A player alone looks ahead, to the audience.
- *
- * @param layout The layout of the group.
- * @param models The player models.
- * @param leader The index of the leader.
- * @returns The point of each player, in the order of `layout.players`.
+ * Gives the point of each player of a chamber group for its idle looks, in the order of
+ * `layout.players` (design 5.1, 5.4). The players look at the head of the leader, and the leader
+ * looks at the middle of the heads of the others. A player alone looks ahead, to the audience.
  */
 function chamberLooks(layout: SceneLayout, models: ModelCache, leader: number): Vec3[] {
   const heads = layout.players.map((place) => {
@@ -1021,19 +855,9 @@ interface PlanReuse {
 export const POSE_SEED = 1;
 
 /**
- * Calculates the data of a score that the pose needs at each frame (design 5.1): the plan of each
- * player and of the conductor. Pure: the same inputs give the same plan.
- *
- * @param score The score.
- * @param layout The layout of the score, from `layoutScene()`.
- * @param seed The seed of the scene.
- * @param models The player models of the score, which the layout and the scene can share. A new
- *   cache by default.
- * @param reuse The plan of the same score, layout, seed, and models, and the indices of the
- *   players to prepare again. Each other player keeps its plan. A tool that changes one hold in
- *   memory, such as `pnpm hold-scan`, prepares only the players of that hold. `null` prepares
- *   each player.
- * @returns The plan for `poseAt()`.
+ * Calculates the pose plan of a score for `poseAt()` (design 5.1). Pure: the same inputs give the
+ * same plan. With `reuse`, each player not in `reuse.players` keeps its plan, for a tool such as
+ * `pnpm hold-scan`.
  */
 export function preparePoses(
   score: Score,
@@ -1045,16 +869,7 @@ export function preparePoses(
   return runAll(preparePosesSteps(score, layout, seed, models, reuse));
 }
 
-/**
- * Calculates the pose plan of a score as {@link preparePoses} does, in steps (design 7.2).
- *
- * @param score The score.
- * @param layout The layout of the score.
- * @param seed The seed of the scene.
- * @param models The player models of the score.
- * @param reuse The plan to reuse for the players that do not change, or `null`.
- * @returns The steps, which return the plan.
- */
+/** Calculates the pose plan of a score as {@link preparePoses} does, in steps (design 7.2). */
 export function* preparePosesSteps(
   score: Score,
   layout: SceneLayout,
@@ -1142,13 +957,8 @@ export function* preparePosesSteps(
 
 /**
  * Gives the looks of a score that its players share (design 5.1): a look at each cue of the
- * conductor to the seats of the cue, and a look at the final chord for each seat.
- *
- * @param score The score.
- * @param beats The times of the conducted beats.
- * @param conductor The plan of the conductor, or `null` for a chamber group.
- * @returns The looks of the seat of a player, two song times each: the head comes onto the target
- *   at the first and leaves it at the second.
+ * conductor to the seats of the cue, and a look at the final chord for each seat. Each look is two
+ * song times: the head comes onto the target at the first and leaves it at the second.
  */
 function scoreLooks(
   score: Score,

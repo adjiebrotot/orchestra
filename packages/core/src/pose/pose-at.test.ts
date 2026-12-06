@@ -61,7 +61,6 @@ const FILE: SmfFile = {
   ],
 };
 
-/** The bones of the legs and of the trunk. No layer of the pose moves them (design 4.7). */
 const STILL_BONES = [
   'thighL',
   'shinL',
@@ -82,7 +81,6 @@ function isIdentity(pose: AnimalPose, bone: number): boolean {
 describe('poseAt (design 5.1)', () => {
   const scene = sceneOf(FILE);
   const audible = allAudible(scene.score);
-  // The timpani player shows the idle layer and the beat layer.
   const timpani = scene.layout.players.findIndex((p) => p.cast.instrument === 'timpani');
 
   it('gives one pose for each player and one for the conductor, with unit rotations', () => {
@@ -106,9 +104,7 @@ describe('poseAt (design 5.1)', () => {
 
   it('gives each player of each motion family the same pose alone and in the scene', () => {
     // The frame path writes scratch objects in place. Each player must write them before it
-    // reads them, so that no player and no frame changes the pose of another. The states seek
-    // back and forth, and cover the rest pose, a lowering after a pause, a lift, a silent seat,
-    // pizzicato, tremolo, and a cue of the conductor.
+    // reads them, so that no player and no frame changes the pose of another.
     const articulations: SmfFile = {
       tracks: [
         [tempo(0, 120), timeSignature(0, 4, 4)],
@@ -141,7 +137,6 @@ describe('poseAt (design 5.1)', () => {
     ] as const;
     for (const all of [sceneOf(perf60File(), 1, 'one-per-part'), sceneOf(articulations)]) {
       for (const [k, { time, wall, transport, muted }] of states.entries()) {
-        // The first seat went silent at the wall time 3.9 s.
         const audibility = allAudible(all.score).map((a, seat) =>
           muted && seat === 0 ? { audible: false, changedAtWall: 3.9, before: null } : a,
         );
@@ -209,11 +204,9 @@ describe('poseAt (design 5.1)', () => {
     expect(idle.look).toBeGreaterThan(0.99);
     const head = (time: number): number => {
       const pose = poseAt(scene.plan, 0, time, NOT_STARTED, audible).players[timpani];
-      // The x part of the rotation: the turn up around x.
       return pose ? boneRotation(pose.rotations, boneIndex('head')).x : 0;
     };
     expect(head(wall)).toBeGreaterThan(0.5 * Math.sin((0.6 * player.lookPitch) / 2));
-    // 5 s later, the look is over, and the head turns back.
     idleAt(player.idle, wall + 5, idle);
     expect(idle.look).toBe(0);
     expect(head(wall + 5)).toBe(0);
@@ -284,7 +277,6 @@ describe('preparePoses (design 5.1, 5.3)', () => {
     expect(a.map((p) => p.timeOffset)).toEqual(b.map((p) => p.timeOffset));
     expect(a.map((p) => p.timeOffset)).not.toEqual(c.map((p) => p.timeOffset));
     expect(new Set(a.map((p) => p.timeOffset)).size).toBe(a.length);
-    // Players in unison do not move as copies.
     const offsets = a.map((p) => p.timeOffset);
     expect(Math.max(...offsets) - Math.min(...offsets)).toBeGreaterThan(0.005);
   });
@@ -398,7 +390,6 @@ describe('preparePlayer and prepareConductor (design 5.1, 5.4)', () => {
 describe('lookAngles (design 5.1)', () => {
   const { skeleton } = buildPlayer('rabbit', 'violin', 4);
   const head = skeleton.positions[boneIndex('head')] ?? [0, 0, 0];
-  /** Gives the look at a point above the head and in front of it. */
   const lookAt = (up: number, ahead: number): readonly [number, number] => {
     const target: Vec3 = [head[0], head[1] + up, head[2] - ahead];
     return lookAngles(skeleton, [0, 0, 0], 0, target);
@@ -443,7 +434,6 @@ describe('poseAt in a count-in (design 5.2)', () => {
     for (const time of [0.75, 1, 1.2]) {
       expect(poseAt(scene.plan, time, 8, resume, audible).players, `${time}`).toEqual(held);
     }
-    // After the pause point, the bow moves on.
     const later = poseAt(scene.plan, 1.35, 8, resume, audible).players[violin];
     expect(later?.rotations).not.toEqual(held[violin]?.rotations);
   });
@@ -457,8 +447,7 @@ describe('poseAt in a count-in (design 5.2)', () => {
 
   it('has the instruments up before the downbeat after a play from the song start', () => {
     // The count-in of the file is 1.2 s and one beat of 0.5 s. The slowest lift ends after
-    // LIFT_FIT_SEC (5.2). A play at the wall time 10 s reaches the song time -0.01 s at 11.69 s.
-    // The poses equal the poses of a play long before.
+    // LIFT_FIT_SEC (5.2).
     const wall = 10 + 1.7 - 0.01;
     const play: Transport = { ...PLAYING, changedAtWall: 10 };
     const up = structuredClone(poseAt(scene.plan, -0.01, wall, PLAYING, audible).players);
@@ -497,7 +486,6 @@ function changed(
   };
 }
 
-/** Gives the weight of each player of a plan at a wall time, with all seats audible. */
 function weightsAt(
   players: readonly PlayerPlan[],
   transport: Transport,
@@ -507,10 +495,8 @@ function weightsAt(
   return players.map((p) => playerWeight(p, transport, seats[p.seatIndex], wall, 0));
 }
 
-/** The scene of the Boulanger demo, the default demo, built one time for the tests. */
 let boulangerScene: TestScene | undefined;
 
-/** Gives the scene of the Boulanger demo, the default demo. */
 async function boulanger(): Promise<TestScene> {
   if (!boulangerScene) {
     boulangerScene = await demoSceneOf('boulanger-matin.mid');
@@ -529,14 +515,12 @@ describe('the seeded rest motions (design 5.2, 5.5)', () => {
       expect(motion.lower.durationSec).toBeLessThanOrEqual(m.lowerSec.max);
       expect(motion.lift.delaySec + motion.lift.durationSec).toBeLessThanOrEqual(LIFT_FIT_SEC);
     }
-    // The starts of the players spread over 0.5 s to 0.8 s, for the lift and the lowering.
     for (const move of ['lift', 'lower'] as const) {
       const delays = players.map((p) => p.motion[move].delaySec);
       const spread = Math.max(...delays) - Math.min(...delays);
       expect(spread, move).toBeGreaterThan(0.5);
       expect(spread, move).toBeLessThan(0.8);
     }
-    // No two players have the same lift.
     expect(new Set(players.map((p) => p.motion.lift.durationSec)).size).toBe(players.length);
   });
 
@@ -565,16 +549,15 @@ describe('the seeded rest motions (design 5.2, 5.5)', () => {
         expect(ordered[k]?.lower).toBeGreaterThan(ordered[k - 1]?.lower ?? Infinity);
       }
     }
-    // The same seed gives the same motions, and another seed gives other motions.
     expect(sceneOf(FILE).plan.players.map((p) => p.motion)).toEqual(
       plan.players.map((p) => p.motion),
     );
     expect(sceneOf(FILE, 2).plan.players.map((p) => p.motion)).not.toEqual(
       plan.players.map((p) => p.motion),
     );
-    // Each player has its own durations, and the conductor does not vary (design 5.4).
     const durations = plan.players.map((p) => p.motion.lift.durationSec);
     expect(new Set(durations).size).toBe(plan.players.length);
+    // The conductor does not vary (design 5.4).
     expect(ofConductor(plan.conductor).motion).toEqual(CONDUCTOR_MOTION);
   });
 
@@ -584,7 +567,6 @@ describe('the seeded rest motions (design 5.2, 5.5)', () => {
     const lifting = weightsAt(players, play, 10.6);
     expect(Math.min(...lifting)).toBeLessThan(0.2);
     expect(Math.max(...lifting)).toBeGreaterThan(0.6);
-    // No player is up 0.55 s after the play, and all players are up after LIFT_FIT_SEC.
     expect(Math.max(...weightsAt(players, play, 10.55))).toBeLessThan(1);
     expect(weightsAt(players, play, 10 + LIFT_FIT_SEC)).toEqual(players.map(() => 1));
   });
@@ -597,7 +579,6 @@ describe('the seeded rest motions (design 5.2, 5.5)', () => {
     expect(Math.min(...lowering)).toBeLessThan(0.6);
     expect(Math.max(...lowering)).toBeGreaterThan(0.9);
     expect(weightsAt(players, pause, 23 + LOWER_MAX_SEC)).toEqual(players.map(() => 0));
-    // All seats go silent at the wall time 30 s.
     const silent = allAudible(scene.score).map((): SeatAudibility => ({
       audible: false,
       changedAtWall: 30,
@@ -610,7 +591,6 @@ describe('the seeded rest motions (design 5.2, 5.5)', () => {
   });
 
   it('has the instruments of all players up before the downbeat, at each tempo and speed', async () => {
-    // The Bach demo has the shortest count-in of the demos: 1.5 s.
     const demos = await patchedDemos();
     const counts = demos.map((demo) => {
       const beats = Float64Array.from(scoreOf(demo.bytes).beats, (b) => b.timeSec);
@@ -628,14 +608,12 @@ describe('the seeded rest motions (design 5.2, 5.5)', () => {
       const count = countInAt(all.plan.beats, 0);
       expect(count.lengthSec).toBeLessThan(1.51);
       for (const speed of [0.5, 1, FASTEST]) {
-        // The downbeat comes T / speed of wall time after the play.
         const lead = count.lengthSec / speed;
         const play = changed(NOT_STARTED, true, 10, 0, REST_TIMES.hold, lead);
         const wall = 10 + lead - 0.001;
         expect(weightsAt(all.plan.players, play, wall), `speed ${speed}`).toEqual(
           all.plan.players.map(() => 1),
         );
-        // The poses equal the poses of a play long before.
         const audible = allAudible(all.score);
         const up = structuredClone(poseAt(all.plan, -0.001, wall, PLAYING, audible));
         expect(poseAt(all.plan, -0.001, wall, play, audible)).toEqual(up);
@@ -654,9 +632,8 @@ describe('the seeded rest motions (design 5.2, 5.5)', () => {
   });
 
   it('has the instruments up before the pause point on a resume, at each speed', async () => {
-    // A pause long ago, then a play at the pause point 20 s of the Boulanger demo. Its beats are
-    // the shortest beats of the demos: 0.417 s.
     const all = await boulanger();
+    // Its beats are the shortest beats of the demos: 0.417 s.
     const pause = changed(PLAYING, false, 5, 20);
     const beat = countInAt(all.plan.beats, 20).beatSec;
     for (const speed of [0.5, 1, 1.25, FASTEST]) {
@@ -694,8 +671,6 @@ describe('the seeded rest motions (design 5.2, 5.5)', () => {
       current = changed(current, c.playing, c.wall, c.startSec, c.holdSec, lead);
       transports.push(current);
     }
-    // The first seat goes silent at 1.5 s in the lift, sounds again at 1.8 s, and goes silent
-    // at 2.3 s.
     const seats = (wall: number): SeatAudibility[] => {
       let seat: SeatAudibility | null = null;
       for (const [at, audible] of [
@@ -731,11 +706,9 @@ describe('the seeded rest motions (design 5.2, 5.5)', () => {
       before = now;
     }
     expect(worst.step, worst.at).toBeLessThan(largest);
-    // The poses of a smaller scene also move with no jump: each part of each rotation changes by
-    // less than 0.06 in 2 ms. The song time stays, so only the weights and the idle layer move. A
-    // rotation has two quaternions, q and -q, and the blends take the nearer one (`blend.ts`). The
-    // left hand of the side rest of the rabbit changes from one to the other in the lift (at the
-    // wall time 3.79 s) with no move, so the test compares each rotation with the nearer one.
+    // A rotation has two quaternions, q and -q, and the blends take the nearer one (`blend.ts`).
+    // The left hand of the side rest of the rabbit changes from one to the other in the lift (at
+    // the wall time 3.79 s) with no move, so the test compares each rotation with the nearer one.
     const small = sceneOf(FILE).plan;
     let last = createScenePose(small);
     let next = createScenePose(small);

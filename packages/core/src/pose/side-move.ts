@@ -34,9 +34,7 @@ export interface SideMove {
   readonly moveSec: number;
 }
 
-/** The side move data of a player that the pose looks up at each frame. */
 export interface SideTrack {
-  /** The side move of the hold. */
   readonly move: SideMove;
   /** The start of each strike group, sorted. */
   readonly starts: Float64Array;
@@ -45,11 +43,8 @@ export interface SideTrack {
 }
 
 /**
- * Calculates the side move data of a player (design 5.3).
- *
- * @param move The side move of the hold.
- * @param groups The start and the mean side place of each strike group, sorted by start.
- * @returns The data, or `null` for a player with no strikes.
+ * Calculates the side move data of a player from `groups` sorted by start (design 5.3), or `null`
+ * for a player with no strikes.
  */
 export function buildSideTrack(
   move: SideMove,
@@ -66,15 +61,10 @@ export function buildSideTrack(
 }
 
 /**
- * Calculates the side move of the body at a song time (design 5.3): the body moves toward the
- * side place of each note in the time `SideMove.moveSec` before its start, with an eased step,
- * and it stays at that place until the next move. Thus near notes give a mean place, and the
- * move has no jump. The share follows a quarter of a sine up to `SideMove.span`, so that the body
- * slows before its full move.
- *
- * @param track The side move data.
- * @param time The song time of the note layer.
- * @returns The share of the full move, from -1 (left) to 1 (right).
+ * Calculates the share of the full side move at song time `time`, from -1 (left) to 1 (right)
+ * (design 5.3). The body eases toward each note in `SideMove.moveSec` before its start, so near
+ * notes give a mean place with no jump, and a quarter of a sine slows the body before its full
+ * move.
  */
 export function sideMoveAt(track: SideTrack, time: number): number {
   const { move, starts, places } = track;
@@ -91,36 +81,24 @@ export function sideMoveAt(track: SideTrack, time: number): number {
   return Math.sin((Math.PI / 2) * MathUtils.clamp(place / move.span, -1, 1));
 }
 
-/** One leg of a standing player in the bind pose, with the bones of the thigh, shin, and foot. */
 interface Leg {
   /** The hip joint, the knee, and the ankle in the bind pose. */
   readonly bind: ArmBind;
   /** The direction to which the knee points: from the middle of the hip and the ankle. */
   readonly pole: Vec3;
-  /** The index of the thigh bone. */
   readonly thigh: number;
-  /** The index of the shin bone. */
   readonly shin: number;
-  /** The index of the foot bone. */
   readonly foot: number;
 }
 
 /** The two legs of a standing player whose feet stay on the floor while the hips move. */
 export interface PlantedLegs {
-  /** The left leg. */
   readonly left: Leg;
-  /** The right leg. */
   readonly right: Leg;
   /** The bind position of the root bone, around which the body turns. */
   readonly root: Vec3;
 }
 
-/**
- * Finds the legs of a standing player.
- *
- * @param model The player model.
- * @returns The legs.
- */
 export function plantedLegs(model: PlayerModel): PlantedLegs {
   const p = model.skeleton.positions;
   const leg = (side: 'L' | 'R'): Leg => {
@@ -143,12 +121,8 @@ export function plantedLegs(model: PlayerModel): PlantedLegs {
 }
 
 /**
- * Gives the drop of the hips that a side move needs, so that the leg that the move stretches
- * keeps its bind length from the hip joint to the ankle, with the ankle in its bind place.
- *
- * @param leg The leg.
- * @param x The side move of the hips, in meters.
- * @returns The drop, in meters, 0 or more.
+ * Gives the drop of the hips (in meters, 0 or more) that a side move `x` (in meters) needs, so
+ * that the leg that the move stretches keeps its bind length with the ankle in its bind place.
  */
 function legDrop(leg: Leg, x: number): number {
   const [hx, hy, hz] = leg.bind.shoulder;
@@ -161,12 +135,9 @@ function legDrop(leg: Leg, x: number): number {
 }
 
 /**
- * Writes the root offset of a side move of the hips (design 5.3): the move to the side, and the
- * drop that keeps both feet on the floor with no leg longer than in the bind pose.
- *
- * @param legs The legs.
- * @param x The side move of the hips, in meters.
- * @param out The root offset to write.
+ * Writes into `out` the root offset of a side move of the hips of `x` meters (design 5.3): the
+ * move to the side, and the drop that keeps both feet on the floor with no leg longer than in the
+ * bind pose.
  */
 export function hipsOffset(legs: PlantedLegs, x: number, out: [number, number, number]): void {
   out[0] = x;
@@ -188,12 +159,8 @@ const half = new Vector3();
 
 /**
  * Writes the local rotations of the thigh, the shin, and the foot of each leg, so that each ankle
- * stays in its bind place and each foot stays flat while the root moves (design 5.3). The hips
- * keep the rotation of the bind pose.
- *
- * @param legs The legs.
- * @param root The offset of the root bone.
- * @param rotations The rotations of the pose to write.
+ * stays in its bind place and each foot stays flat while the root moves by `root` (design 5.3).
+ * The hips keep the rotation of the bind pose.
  */
 export function plantFeet(legs: PlantedLegs, root: Vec3, rotations: Float32Array): void {
   for (let side = 0; side < 2; side++) {
@@ -219,13 +186,13 @@ export function plantFeet(legs: PlantedLegs, root: Vec3, rotations: Float32Array
 export interface Stance {
   /** The turn of the root bone around +y, in radians, positive to the left. */
   turn: number;
-  /** The turn of the left foot around the root, in radians. */
+  /** In radians. */
   footL: number;
-  /** The turn of the right foot around the root, in radians. */
+  /** In radians. */
   footR: number;
-  /** The lift of the left ankle, in meters. */
+  /** In meters. */
   liftL: number;
-  /** The lift of the right ankle, in meters. */
+  /** In meters. */
   liftR: number;
   /**
    * The move of the hips from the middle of the ankles toward the left ankle (positive) or the
@@ -236,17 +203,6 @@ export interface Stance {
   drop: number;
 }
 
-/**
- * Writes the place of an ankle in a stance: its bind place turned around the root by the turn of
- * its foot, and lifted.
- *
- * @param legs The legs.
- * @param leg The leg.
- * @param yaw The turn of the foot, in radians.
- * @param lift The lift of the ankle, in meters.
- * @param out The vector to write.
- * @returns `out`.
- */
 function stanceAnkle(
   legs: PlantedLegs,
   leg: Leg,
@@ -261,13 +217,9 @@ function stanceAnkle(
 }
 
 /**
- * Writes the root offset of a stance (design 5.4): the hips over the middle of the feet, moved
- * toward the foot that carries the weight, and the drop that keeps each leg
- * at most as long as in the bind pose, plus the drop of the stance.
- *
- * @param legs The legs.
- * @param stance The stance.
- * @param out The root offset to write.
+ * Writes into `out` the root offset of a stance (design 5.4): the hips over the middle of the
+ * feet, moved toward the foot that carries the weight, and the drop that keeps each leg at most as
+ * long as in the bind pose, plus `stance.drop`.
  */
 export function stanceOffset(
   legs: PlantedLegs,
@@ -315,15 +267,9 @@ export function stanceOffset(
 }
 
 /**
- * Writes the local rotations of the thigh, the shin, and the foot of each leg for a stance
- * (design 5.4): each ankle at its place of {@link stanceAnkle}, each foot flat with its turn, and
- * each knee toward the toes of its foot. The root bone turns by the turn of the stance, and the
- * hips keep the rotation of the bind pose, so the thigh turns from the hips to the foot.
- *
- * @param legs The legs.
- * @param stance The stance.
- * @param root The offset of the root bone ({@link stanceOffset}).
- * @param rotations The rotations of the pose to write.
+ * Writes the local rotations of the thigh, the shin, and the foot of each leg for a stance with
+ * the root offset `root` ({@link stanceOffset}, design 5.4). The root bone turns by `stance.turn`,
+ * and the hips keep the rotation of the bind pose, so the thigh turns from the hips to the foot.
  */
 export function stepFeet(
   legs: PlantedLegs,
