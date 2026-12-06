@@ -99,7 +99,7 @@ its review (9.8) is done.
 | 6. UI | The bar, the drawer, the lists, the settings, the credits, the tiers, the file drop, the hash, and the messages of 2.8. | The UI matches `docs/prototype/ui.html` at both sizes, and a keyboard alone can use each control. |
 | 6b. Cinematic camera | `shots/` (5.6) and the two camera modes of 2.5. | The shot targets and the frame target pass in Cinematic mode. |
 | 7. Deploy | The demo build, the Playwright tests, and the deploy to Vercel. | CI passes on `main`, and the site deploys and plays the default demo. |
-| 8. Accounts, library, score, and AI | The six rounds of 10.13. | The "done" check of each round passes on a local machine with no secret. |
+| 8. Accounts, library, score, and AI | The rounds of 10.13. | The "done" check of each round passes on a local machine with no secret. |
 | 9. Agent tools | Round 7 of 12.9: the WebMCP tools, the agent chip, the page `/agents`, and `pnpm agent-check`. | `pnpm agent-check` passes each step of 12.9 against `pnpm dev` with no secret. |
 
 ## 9.6 Docs
