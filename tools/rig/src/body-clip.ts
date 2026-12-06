@@ -15,9 +15,9 @@
  *   in a part when the winding number of the part around it is more than 0.5 (`closedDepth()`).
  *   The depth is the distance to the nearest triangle of the part.
  * - **Samples.** `play`: each song time from 0 to the song end at steps of `--step` seconds. A role
- *   adds the other sample sets of its sweep (`packages/core/src/pose/test-sweep-roles.ts`), such as `lift`,
- *   `rest`, and `lower`. A `<species>:<instrument>` player and each player of a demo with no
- *   target add the general sets ({@link generalSets}).
+ *   adds the other sample sets of its sweep (`packages/core/src/pose/test-sweep-roles.ts`), such as
+ *   `lift`, `rest`, and `lower`. A `<species>:<instrument>` player and each player of a demo with
+ *   no target add the general sets ({@link generalSets}).
  * - **Limit.** The limit is a share of the head height H of the species, so that it grows with the
  *   body. The default {@link DEFAULT_LIMIT} is 1.0 cm at the H 0.221 m of the old deer.
  *
@@ -31,8 +31,8 @@
  *        [--limit <H share>] [--json <file>] [--set <changes>]..., or pnpm body-clip --demo
  *        <id>... for each player of each demo. A role is a role of `pnpm pose-depth`, also a
  *        recast role `<role>@<species>`. With no `--demo`, a target runs on the first demo that has
- *        it. `--set` changes the holds in memory before the run (`tools/rig/src/hold-sets.ts`), as one
- *        variant, so that a hold change can be measured with no edit of a source file.
+ *        it. `--set` changes the holds in memory before the run (`tools/rig/src/hold-sets.ts`), as
+ *        one variant, so that a hold change can be measured with no edit of a source file.
  */
 import { writeFileSync } from 'node:fs';
 
@@ -66,7 +66,6 @@ import type { SampleSet, SweepSample } from '@pawchestra/core/pose/test-sweep.ts
 import type { AnimalPose, Transport } from '@pawchestra/core/pose/types.ts';
 import { scoreOf } from '@pawchestra/core/score/test-score.ts';
 
-/** The usage text of `pnpm body-clip`. */
 const USAGE = `Usage: pnpm body-clip <role|species:instrument> [--demo <id>]... [--step <s>] [--limit <H share>] [--json <file>] [--set <changes>]...
        pnpm body-clip --demo <id>... [--step <s>] [--limit <H share>] [--json <file>]
 
@@ -87,22 +86,16 @@ instrument and into its seat, over the play, and the lift, the rest, and the low
 
 A row clips when its depth is over the limit. The exit code is 1 when a row clips.`;
 
-/** The format version of the JSON of `--json`. */
 const FORMAT = 1;
 
-/** The step of the song time between two play samples with no `--step`, in seconds. */
 const DEFAULT_STEP = 0.1;
 
 /**
- * The clip limit with no `--limit`, as a share of the head height H: 1.0 cm at the H 0.221 m of
- * the deer before its growth to 1.3 times its size (1.0 / 22.1 = 0.045).
+ * In H units: 1.0 cm at the H 0.221 m of the deer before its growth to 1.3 times its size (1.0 /
+ * 22.1 = 0.045).
  */
 const DEFAULT_LIMIT = 0.045;
 
-/**
- * The regions of the body, by their bones. The chest has the spine and the chest bones. The belly
- * is the hips bone: the lower belly and the haunch.
- */
 const REGIONS: readonly (readonly [string, readonly BoneName[]])[] = [
   ['upper arm L', ['shoulderL', 'upperArmL']],
   ['upper arm R', ['shoulderR', 'upperArmR']],
@@ -123,7 +116,6 @@ const REGIONS: readonly (readonly [string, readonly BoneName[]])[] = [
   ['tail', ['tail1', 'tail2']],
 ];
 
-/** The bones of the instrument and of the held parts, with the name of each in the rows. */
 const INSTRUMENT_BONES: ReadonlyMap<number, string> = new Map(
   (
     [
@@ -137,124 +129,70 @@ const INSTRUMENT_BONES: ReadonlyMap<number, string> = new Map(
   ).map(([bone, label]) => [boneIndex(bone), label]),
 );
 
-/** The smallest ratio of the area of a closed shell to the diagonal of its box, in meters. */
 const SHEET_RATIO = 0.05;
 
-/** The transport of a stop at the wall time 10 s, after a play. */
 const STOPPED: Transport = { ...PLAYING, playing: false, changedAtWall: 10, before: PLAYING };
 
-/** The steps of the wall time between two samples of a lowering, in seconds. */
 const LOWER_STEP = { hold: 0.5, move: 0.1 } as const;
 
-/** The options of a run. */
 interface ClipOptions {
-  /** The role or the `<species>:<instrument>` target, or `null` for each player of the demos. */
   readonly target: string | null;
-  /** The demos of `--demo`, with no `.mid`. */
   readonly demos: readonly string[];
-  /** The step of the play samples, in seconds. */
   readonly step: number;
-  /** The clip limit, as a share of H. */
   readonly limit: number;
-  /** The file of `--json`, or `null`. */
   readonly json: string | null;
-  /** The hold changes of each `--set`, separated by `;`, or `null` for the holds of the source. */
   readonly holds: string | null;
 }
 
-/** A player to measure. */
 interface ClipPlayer {
-  /** The name in the report, such as `harpist 12`. */
   readonly name: string;
-  /** The species of the body. */
   readonly species: SpeciesId;
-  /** The instrument. */
   readonly instrument: InstrumentId;
-  /** The model, with its mesh. */
   readonly model: PlayerModel;
-  /** Gives the pose of the player at a sample. */
   readonly poseAt: (sample: SweepSample) => AnimalPose;
-  /** The sample sets after the play: the lift, the rest, and the lowering. */
   readonly sets: readonly SampleSet[];
 }
 
-/** The scene of a demo and the players of the target in it. */
 interface DemoPlayers {
-  /** The scene. */
   readonly scene: TestScene;
-  /** The players. */
   readonly players: readonly ClipPlayer[];
 }
 
-/** One closed shell of the instrument mesh. */
 interface Shell {
-  /** The first corner of each triangle. */
   readonly firsts: readonly number[];
-  /** The number of open loops of the shell in the bind pose. */
   readonly loops: number;
 }
 
-/** A part that the body must not enter: a group of closed shells of one bone, or the seat. */
 interface ClipPart {
-  /** The name in the rows, such as `violin` or `stool`. */
   readonly name: string;
-  /** The number of triangles. */
   readonly triangles: number;
-  /** Gives the surface of the part in a pose. */
   readonly surface: (posed: PosedSkeleton) => ClosedSurface | null;
 }
 
-/** The deepest point of one region in one part over one sample set. */
 interface ClipRow {
-  /** The sample set. */
   readonly set: string;
-  /** The region of the body. */
   readonly region: string;
-  /** The part. */
   readonly part: string;
-  /** The largest depth, in meters. */
   depth: number;
-  /** The song time of the deepest point, in seconds. */
   song: number;
-  /** The wall time of the deepest point, in seconds. */
   wall: number;
-  /** The number of samples over the limit. */
   over: number;
-  /** The number of samples. */
   samples: number;
 }
 
-/** The result of one player. */
 interface PlayerResult {
-  /** The demo, with no `.mid`. */
   readonly demo: string;
-  /** The name of the player. */
   readonly name: string;
-  /** The species. */
   readonly species: SpeciesId;
-  /** The head height H of the species, in meters. */
   readonly headHeight: number;
-  /** The clip limit, in meters. */
   readonly limit: number;
-  /** The number of body points that the probe tests in each region. */
   readonly points: Readonly<Record<string, number>>;
-  /** The number of triangles of each part. */
   readonly parts: Readonly<Record<string, number>>;
-  /** The number of samples of each set. */
   readonly samples: Readonly<Record<string, number>>;
-  /** The rows with a depth, from the deepest. */
   readonly rows: readonly ClipRow[];
-  /** The run time, in seconds. */
   readonly seconds: number;
 }
 
-/**
- * Reads the options of the command line.
- *
- * @param args The arguments.
- * @returns The options.
- * @throws Error if an option is unknown or has a wrong value, or if no target and no demo is given.
- */
 function readOptions(args: readonly string[]): ClipOptions {
   let target: string | null = null;
   const demos: string[] = [];
@@ -296,14 +234,6 @@ function readOptions(args: readonly string[]): ClipOptions {
   return { target, demos, step, limit, json, holds: sets.length > 0 ? sets.join(';') : null };
 }
 
-/**
- * Gives the general sample sets after the play: the lift of 3 s at the play start, the rest
- * before the first play, and the lowering after a stop at the song end, as the sweep of the
- * violinist makes them.
- *
- * @param scene The scene.
- * @returns The sets.
- */
 function generalSets(scene: TestScene): SampleSet[] {
   const start = -countInAt(scene.plan.beats, 0).lengthSec;
   const play: Transport = { ...PLAYING, changedAtWall: 10 };
@@ -323,14 +253,6 @@ function generalSets(scene: TestScene): SampleSet[] {
   ];
 }
 
-/**
- * Gives the player of the scene at a layout index, or the conductor at the index -1, with the
- * general sample sets.
- *
- * @param scene The scene.
- * @param index The index of the player in the layout, or -1 for the conductor.
- * @returns The player.
- */
 function scenePlayer(scene: TestScene, index: number): ClipPlayer {
   const buffer = createScenePose(scene.plan);
   const audible = allAudible(scene.score);
@@ -359,13 +281,6 @@ function scenePlayer(scene: TestScene, index: number): ClipPlayer {
   };
 }
 
-/**
- * Finds the species and the instrument of a model of a scene.
- *
- * @param scene The scene.
- * @param model The model.
- * @returns The species and the instrument: the conductor when no player of the layout has it.
- */
 function castOf(
   scene: TestScene,
   model: PlayerModel,
@@ -378,12 +293,6 @@ function castOf(
   return CONDUCTOR;
 }
 
-/**
- * Reads a `<species>:<instrument>` target.
- *
- * @param target The target.
- * @returns The species and the instrument, or `null` for another text.
- */
 function speciesTarget(
   target: string,
 ): { readonly species: SpeciesId; readonly instrument: InstrumentId } | null {
@@ -392,14 +301,6 @@ function speciesTarget(
   return isSpeciesId(species) && id ? { species, instrument: id } : null;
 }
 
-/**
- * Gives the scene of a demo and the players of the target in it.
- *
- * @param target The target, or `null` for each player and the conductor.
- * @param demo The demo file.
- * @returns The scene and the players, or `null` when the demo does not have the target.
- * @throws Error if the target is no role and no `<species>:<instrument>`.
- */
 function demoPlayers(target: string | null, demo: DemoFile): DemoPlayers | null {
   if (target === null) {
     const scene = sceneOf(demo.bytes);
@@ -445,17 +346,6 @@ function demoPlayers(target: string | null, demo: DemoFile): DemoPlayers | null 
   return players.length > 0 ? { scene, players } : null;
 }
 
-/**
- * Tells the part of the harp of a closed shell from its place in the harp axes, before the scale:
- * the base and the pedals at the floor, the column at the front, the neck at the top, and the
- * soundbox.
- *
- * @param model The model of the harp player.
- * @param scale The scale of the harp of the species.
- * @param triangles The triangles of the shell, in the bind pose.
- * @param loops The open loops of the shell.
- * @returns The name of the part, or `null` for an open sheet, such as a string or a plate.
- */
 function harpPart(
   model: PlayerModel,
   scale: number,
@@ -496,13 +386,6 @@ function harpPart(
   return box.min.y > 0.9 ? 'neck' : 'soundbox';
 }
 
-/**
- * Gives the bind triangles of some first corners.
- *
- * @param model The model.
- * @param firsts The first corner of each triangle.
- * @returns The triangles.
- */
 function bindTriangles(model: PlayerModel, firsts: readonly number[]): Triangle[] {
   const p = model.mesh.positions;
   const corner = (c: number): Vector3 =>
@@ -510,13 +393,6 @@ function bindTriangles(model: PlayerModel, firsts: readonly number[]): Triangle[
   return firsts.map((v) => new Triangle(corner(v), corner(v + 1), corner(v + 2)));
 }
 
-/**
- * Finds the shells of the instrument bones of a model: the triangles that share an edge in the
- * bind pose are in the same shell.
- *
- * @param model The model.
- * @returns The first corners of the triangles of each shell, by the bone of its first triangle.
- */
 function instrumentShells(model: PlayerModel): Map<number, number[][]> {
   const { mesh } = model;
   const firsts: number[] = [];
@@ -526,7 +402,6 @@ function instrumentShells(model: PlayerModel): Map<number, number[][]> {
     }
   }
 
-  // Each triangle starts as its own shell. An edge joins the shells of its two triangles.
   const parent = firsts.map((_, i) => i);
   const rootOf = (i: number): number => {
     let r = i;
@@ -568,14 +443,6 @@ function instrumentShells(model: PlayerModel): Map<number, number[][]> {
   return byBone;
 }
 
-/**
- * Makes the surface of a part in a pose: its shown shells, posed, with a cap on each open loop.
- * The surface of the last pose stays when the frame of the bone and the shown shells are the same.
- *
- * @param bone The bone of the part.
- * @param shells The shells.
- * @returns The function that gives the surface, or `null` when no shell shows.
- */
 function movingSurface(
   bone: number,
   shells: readonly Shell[],
@@ -605,13 +472,6 @@ function movingSurface(
   };
 }
 
-/**
- * Finds the parts of a player: the closed shells of each instrument bone (the named parts of a
- * harp), and the seat.
- *
- * @param player The player.
- * @returns The parts.
- */
 function playerParts(player: ClipPlayer): ClipPart[] {
   const { model } = player;
   const groups = new Map<string, { bone: number; shells: Shell[] }>();
@@ -663,12 +523,6 @@ function playerParts(player: ClipPlayer): ClipPart[] {
   return parts;
 }
 
-/**
- * Gives the body corners of each region: one corner for each distinct bind point.
- *
- * @param model The model.
- * @returns The corners of each region that has some.
- */
 function regionCorners(model: PlayerModel): Map<string, number[]> {
   const regionOf = new Map<number, string>();
   for (const [region, bones] of REGIONS) {
@@ -691,15 +545,6 @@ function regionCorners(model: PlayerModel): Map<string, number[]> {
   return corners;
 }
 
-/**
- * Measures one player over the play and its other sample sets.
- *
- * @param demo The demo, with no `.mid`.
- * @param scene The scene of the player.
- * @param player The player.
- * @param options The options.
- * @returns The result.
- */
 function measurePlayer(
   demo: string,
   scene: TestScene,
@@ -713,7 +558,6 @@ function measurePlayer(
   const parts = playerParts(player);
   const corners = regionCorners(model);
 
-  // The play samples, from the song start, then the other sets of the player.
   const play: SweepSample[] = [];
   for (let song = 0; song <= scene.score.durationSec; song += options.step) {
     play.push(playSample(scene, song));
@@ -775,13 +619,6 @@ function measurePlayer(
   };
 }
 
-/**
- * Writes the table of one player.
- *
- * @param result The result.
- * @param step The step of the play samples, in seconds.
- * @returns The lines.
- */
 function resultLines(result: PlayerResult, step: number): string[] {
   const cm = (m: number): string => (m * 100).toFixed(1);
   const points = Object.values(result.points).reduce((a, b) => a + b, 0);
@@ -812,13 +649,6 @@ function resultLines(result: PlayerResult, step: number): string[] {
   return lines;
 }
 
-/**
- * Runs the probe: each player of the target in each demo.
- *
- * @param options The options.
- * @returns The results.
- * @throws Error if a demo is unknown or no demo has the target.
- */
 async function runProbe(options: ClipOptions): Promise<PlayerResult[]> {
   const all = await probeDemos();
   for (const id of options.demos) {

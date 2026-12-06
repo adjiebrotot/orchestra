@@ -11,12 +11,8 @@ import type { ClosedSurface } from '@pawchestra/core/pose/test-clearance.ts';
 export const GRIP_GAP = 0.01;
 
 /**
- * Gives the middle of a closed surface: the middle of its volume. Each triangle and a point near
- * the surface make a tetrahedron, and the middles of the tetrahedra add up with their signed
- * volumes.
- *
- * @param surface The closed surface, with its faces turned out.
- * @returns The middle, in the axes of the surface.
+ * Each triangle and a point near the surface make a tetrahedron, and the middles of the tetrahedra
+ * add up with their signed volumes.
  */
 export function volumeMiddle(surface: ClosedSurface): Vector3 {
   const origin = surface.box.getCenter(new Vector3());

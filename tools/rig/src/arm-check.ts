@@ -6,38 +6,35 @@
  * arm-shape`, and `pnpm hold-fit` together, for each arm, over the rest, play, and lift samples of
  * `probeFolds()` of `tools/rig/src/fold-probe.ts`:
  *
- * - `folds`: the folded faces of the arm ({@link armFaces}), as `pnpm fold-probe` finds them. The
- *   value is the 95th percentile of the count.
+ * - `folds`: the folded faces of the arm ({@link armFaces}). The value is the 95th percentile of
+ *   the count.
  * - `twist`: the largest roll step of the skin from the chest along the upper arm, over the rings
- *   of {@link ARM_RINGS}, as `measureArm()` of `tools/rig/src/arm-shape.ts` gives it. `forearm twist`: the
- *   same step from the elbow ring to the wrist ring, which a turn of the paw makes larger.
+ *   of {@link ARM_RINGS}, as `measureArm()` of `tools/rig/src/arm-shape.ts` gives it. `forearm
+ *   twist`: the same step from the elbow ring to the wrist ring.
  * - `flat`: the narrow axis of the flattest ring as a share of its bind value. The value is the 5th
  *   percentile.
  * - `paw twist` and `paw swing`: the turn of the paw on its forearm from the bind pose, split into
- *   the twist around the forearm and the swing, as `pawAngles()` of `tools/rig/src/hold-fit.ts` gives them
- *   for the mean turn.
+ *   the twist around the forearm and the swing, as `pawAngles()` of `tools/rig/src/hold-fit.ts`
+ *   gives them for the mean turn.
  * - `paw jumps`: the share of the play and lift samples whose paw twist changes by more than
  *   {@link JUMP_ANGLE} from the sample before, such as a flip of a bow paw.
  * - `stretch`: the largest growth of an edge of the faces of the forearm and the paw from the rest
- *   sample of the same body and demo, as a share of the length of the upper arm, such as a spike
- *   from the paw to the upper arm. A face that is long in the rest too does not count.
+ *   sample of the same body and demo, as a share of the length of the upper arm. A face that is
+ *   long in the rest too does not count.
  * - `grip turn`: the turn of the paw in the play from the accepted grip of its arm
  *   ({@link ACCEPTED_GRIPS}). The grip is the twist of the paw in the frame of the posed forearm
- *   ({@link GripFrames}), which no bind moves. The value is the median, so a paw that holds its
- *   prop in another grip fails with no base. For a role with no entry, the tool prints a ready
- *   entry under the table ({@link gripLines}), and the grip of the role is `OPEN` with no value.
+ *   ({@link GripFrames}), which no bind moves. The value is the median. For a role with no entry,
+ *   the tool prints a ready entry under the table ({@link gripLines}), and the grip of the role is
+ *   `OPEN` with no value.
  * - `palm turn`: in place of the grip turn, for a paw that faces its tube in a shared wind hold
  *   with the elbow rule ({@link sharedPaws}): the angle in the play between the palm of the paw
  *   and the palm of the accepted player of the role, both in the axes of the instrument
- *   ({@link ACCEPTED_PALMS}). The elbow rule turns the forearm of a round body while the paw stays
- *   on its keys, so the grip turn of such a paw grows with no fault. The value is the median. For
- *   an instrument with no entry, the tool prints a ready entry from the own role
- *   ({@link palmLines}). The trace (`--trace`) gives the grip turn of each paw.
- *
+ *   ({@link ACCEPTED_PALMS}). The value is the median. The trace (`--trace`) gives the grip turn of
+ *   each paw.
  * - `move twist` and `move turn`: the largest paw twist on the forearm, and the largest turn rate of
  *   the wrist in degrees per second, over the lifts and the lowerings of {@link probeMoves} at
  *   steps of 0.01 s (the set `move`). A paw twist past 180° makes the twist bone of the forearm
- *   jump by 180° in one step, and a mix of two turns near 180° apart jumps to the other side.
+ *   jump by 180° in one step.
  *
  * The other values are the 95th percentiles of the samples. Each value has a p50, a p95 (a p5 for
  * the flat share), and its worst sample (the demo and the time) in each sample set. The value of
@@ -51,73 +48,59 @@
  * is not, or when it is worse than the base by more than its margin and past {@link NEAR_LIMIT}
  * of its limit; `WORSE` when it is worse than the base by more than its margin and inside that
  * share; `OPEN` when it is over its limit and not worse than the base (a known open item); else
- * `PASS`. With no `--base`, each value over its limit fails. A role that the commit does not have
- * has no base. The exit code is 1 when a value fails.
+ * `PASS`. With no `--base`, each value over its limit fails. The exit code is 1 when a value
+ * fails.
  *
  * A body whose bind differs from the bind of the base ({@link bindKey}) is a rebind. Each value of
  * {@link BIND_MEASURES} of a rebind counts from another zero than its base, so it takes only its
- * limit: `FAIL` over the limit, and `REBIND` in place of a `FAIL` of the margin. The other values
- * keep the margin. The run then prints the narrow axes of the elbow ring and the wrist ring in
- * centimeters against the base ({@link rebindLines}), because the flat share no longer compares.
+ * limit: `FAIL` over the limit, and `REBIND` in place of a `FAIL` of the margin. The run then
+ * prints the narrow axes of the elbow ring and the wrist ring in centimeters against the base
+ * ({@link rebindLines}).
  *
  * `--glb <file>` gives the working tree the body of another GLB file, such as a file of
- * `pnpm rig-export --out`, in a copy of `src/` (`tools/rig/src/glb-swap.ts`). Each role runs in a
- * child of its own, so each role must have the animal of the file: a role of its species, or a
- * recast role `<role>@<species>` of that species ({@link checkGlbRoles}). Thus one run gates the
- * own role of a new body and its recast roles.
+ * `pnpm rig-export --out`, in a copy of `src/` (`tools/rig/src/glb-swap.ts`). Each role must have
+ * the animal of the file: a role of its species, or a recast role `<role>@<species>` of that
+ * species ({@link checkGlbRoles}).
  *
  * The JSON of each role of the working tree goes into a cache by tree ({@link armCacheFile}), so a
- * second run on the same tree, such as the merge gate after the gate of the branch, reads it and
- * prints `tree: cached`. A change of a file of `src/`, `tools/`, or the demos gives a new key.
+ * second run on the same tree reads it and prints `tree: cached`. A change of a file of `src/`,
+ * `tools/`, or the demos gives a new key.
  *
  * The tool imports only the modules and the exports that the older trees of a probe have too,
- * because a probe of an older commit copies it into the tree of the commit (`withProbeTree()`). A
- * tree with no label of the fold visit gets the labels of its samples from the plan of the demo.
+ * because a probe of an older commit copies it into the tree of the commit (`withProbeTree()`).
  *
  * `--views <dir>` renders the worst play sample of each arm that fails, or of each arm with
  * `--views-all`, a strike, and a rest of the player, with `pnpm close-views play --at <species>`,
  * and writes one image of each frame: a 2x crop of each arm in each view, the commit on the left
- * and the working tree on the right (`tools/rig/src/arm-views.ts`). A recast role renders with `--recast`
- * of `close-views play`, in the seats of the role.
+ * and the working tree on the right (`tools/rig/src/arm-views.ts`).
  *
  * `--trace <demo>:<from>-<to>` prints the paws of one role at each step of a range of song times,
  * or of wall times of the lift with `lift<from>-<to>`, with no sweep ({@link traceLines}). The
- * step is {@link TRACE_STEP} with no `--step`. A trace of 0.4 s takes about 1 s.
+ * step is {@link TRACE_STEP} with no `--step`.
  *
  * `--states <ref>,...` runs the gate of the working tree on the code of each commit, in the probe
  * tree of the commit with this script in place of its own ({@link measureStates}), and prints one
- * table with a column for each commit and one for the working tree ({@link stateLines}). The exit
- * code reads the working tree, as the gate with no base.
+ * table with a column for each commit and one for the working tree ({@link stateLines}).
  *
  * `--explain <measure>` explains `stretch` or `flat` of one role in this tree, with no child and
- * no cache ({@link explainLines}): the value of each arm in each sample set against the rest
- * sample and against the bind, with the mark `MOVES` at a stretch that is larger from the rest
- * than from the bind, the narrow axis p5 of each ring in each sample set for `flat`, the part of
- * the rest sample of each demo that shrinks most from the bind, and the worst edges or rings of
- * the worst sample of each arm, with the bone of each. With
- * `--glb <file>`, it explains the body of the file, in a copy of `src/`
- * (`tools/rig/src/glb-swap.ts`), so that each try body of a rig gives its rings at the same samples.
+ * no cache ({@link explainLines}). With `--glb <file>`, it explains the body of the file, in a
+ * copy of `src/` (`tools/rig/src/glb-swap.ts`).
  *
  * `--json <file>` writes each line of the table of the gate with its values, its verdicts, and
  * its ring widths ({@link GateFile}). `--compare <file>` reads such a file of an earlier run, and
- * prints each value whose verdict or written value changed ({@link compareLines}), so that a try
- * of a weight or a hold shows its changes against the last try with no scratch reader.
+ * prints each value whose verdict or written value changed ({@link compareLines}).
  *
  * `--rings` prints the narrow axes of the elbow ring and the wrist ring of each arm of each run
- * ({@link ringLines}), also with no rebind, in place of the lines of a rebind.
+ * ({@link ringLines}), also with no rebind.
  *
  * `--world --base <ref>` gives the largest move of the posed joints and palms of each arm between
- * the commit and the working tree at the samples of the gate ({@link probeWorld}), with no gate. A
- * rebind round thus proves in one run that the new bind poses the same bones. It takes `--set` and
- * `--glb` for the working tree, and exits with 1 when a joint or a palm moves.
+ * the commit and the working tree at the samples of the gate ({@link probeWorld}), with no gate. It
+ * takes `--set` and `--glb` for the working tree, and exits with 1 when a joint or a palm moves.
  *
  * `--variant <name>` starts a variant of the holds, and each `--set` after it adds its changes to
  * the variant. Several `--variant` groups give several variants in one run ({@link checkVariants}).
- * Each variant of each role runs as one child, as a run with its `--set` options alone, with its
- * own cache by tree, and at most `--jobs` children run at the same time. One table gives a block
- * of rows for each variant. A variant with no `--set` is the working tree with no change. The
- * scene of one variant takes almost all the time of a child, and a change of a hold can change
- * the scene, so each child builds its own scenes.
+ * Each variant of each role runs as one child, with its own cache by tree, and at most `--jobs`
+ * children run at the same time. A variant with no `--set` is the working tree with no change.
  *
  * Usage: pnpm arm-check <role>... | --all [--base <ref>] [--set <changes>]...
  * [--variant <name> [--set <changes>]...]... [--glb <file>] [--views <dir> [--views-all]]
@@ -187,32 +170,23 @@ import { PLAYING, allAudible } from '@pawchestra/core/pose/test-scene.ts';
 import type { Transport } from '@pawchestra/core/pose/types.ts';
 import { WIND_HOLDS, windHoldOf } from '@pawchestra/core/pose/winds.ts';
 
-/** The sides of the arms. */
 const SIDES = ['L', 'R'] as const;
 
 /**
- * The unwind of the left forearm twist near 180° in the older trees with no supinated bind of the
- * left paws. A gate of such a base reads it, so that the base keeps its own measure.
+ * The older trees with no supinated bind of the left paws unwind the left forearm twist near 180°.
+ * A gate of such a base reads it, so that the base keeps its own measure.
  */
 interface UnwindTree {
-  /** Gives the twist that the twist bone and the segments of a forearm share (`skinTwist()`). */
   readonly skinTwist?: (twist: number, fade: number) => number;
 }
 
-/** The share of the unwind in a pose of such a tree (`twistFadeL` of `AnimalPose`). */
 interface UnwindPose {
-  /** The share of the unwind of the left forearm, from 0 to 1. */
   readonly twistFadeL?: number;
 }
 
-/**
- * Gives the twist that the twist bone and the segments of a forearm share: the twist itself, or
- * the twist with the unwind in the tree of a commit that has it ({@link UnwindTree}).
- */
 // SAFETY: only the module of an older tree has `skinTwist`, so the field can be missing.
 const sharedTwist = (bodyRig as UnwindTree).skinTwist ?? ((twist: number) => twist);
 
-/** The measures of the gate. */
 export const MEASURES = [
   'folds',
   'twist',
@@ -228,17 +202,13 @@ export const MEASURES = [
   'moveTurn',
 ] as const;
 
-/** A measure of the gate. */
 export type Measure = (typeof MEASURES)[number];
 
-/** The measures of the moves: the lifts and the lowerings of {@link probeMoves}. */
 const MOVE_MEASURES = ['moveTwist', 'moveTurn'] as const satisfies readonly Measure[];
 
 /**
- * The measures that count from the bind pose of the body: the twists and the swing of the paw on
- * its forearm from the bind paw, and the flat share against the bind ring. A new bind moves their
- * zero with the same pose of the bones, so a rebind judges them only by their limits (design 4.4,
- * "Arm gate").
+ * A new bind moves their zero with the same pose of the bones, so a rebind judges them only by
+ * their limits (design 4.4, "Arm gate").
  */
 const BIND_MEASURES = [
   'foreTwist',
@@ -248,7 +218,6 @@ const BIND_MEASURES = [
   'moveTwist',
 ] as const satisfies readonly Measure[];
 
-/** The arm bones whose bind heads, with the palm and the elbow axis, give the bind of an arm. */
 const BIND_BONES = [
   'clavicle',
   'upper_arm',
@@ -258,49 +227,27 @@ const BIND_BONES = [
   'fingers',
 ] as const;
 
-/** The rings whose narrow axes a rebind prints in place of the flat share ({@link ARM_RINGS}). */
 const REBIND_RINGS = ['elbow', 'wrist'] as const;
 
-/** A ring of {@link REBIND_RINGS}. */
 type RebindRing = (typeof REBIND_RINGS)[number];
 
-/**
- * The sample sets of the gate: the sets of `probeFolds()`, and `move`, the lifts and the
- * lowerings of {@link probeMoves} at steps of {@link MOVE_STEP}.
- */
 const GATE_SETS = [...SAMPLE_SETS, 'move'] as const;
 
-/** A sample set of the gate. */
 type GateSet = (typeof GATE_SETS)[number];
 
-/** The limit of one measure of the gate. */
 interface ArmLimit {
-  /** The name of the measure in the tables. */
   readonly name: string;
-  /**
-   * The value of a sample set that the limit reads: a share of the samples, a percentile, or the
-   * worst sample.
-   */
   readonly stat: 'share' | 'p50' | 'p95' | 'p5' | 'worst';
-  /** The limit of the value. */
   readonly limit: number;
-  /** True when a larger value is worse, false when a smaller value is worse. */
   readonly up: boolean;
-  /**
-   * The change from the base above which a value is worse than the base, or `null` for a measure
-   * that takes only its limit, such as a value of one worst sample.
-   */
   readonly margin: number | null;
-  /** The number of digits of the value in the tables. */
   readonly digits: number;
-  /** The source of the limit. */
   readonly source: string;
 }
 
 /**
- * The limits of the gate. Each limit comes from arms that look good (the rabbit and the red fox of
- * `pnpm arm-shape`, and the other roles with no open arm item), or from anatomy, with a margin
- * above the good arms. Each row names its source.
+ * Each limit comes from arms that look good (the rabbit and the red fox of `pnpm arm-shape`, and
+ * the other roles with no open arm item), or from anatomy, with a margin above the good arms.
  */
 export const ARM_LIMITS: Readonly<Record<Measure, ArmLimit>> = {
   folds: {
@@ -416,129 +363,73 @@ export const ARM_LIMITS: Readonly<Record<Measure, ArmLimit>> = {
   },
 };
 
-/** The paw twist change between two samples above which the change is a jump, in degrees. */
+/** In degrees. */
 const JUMP_ANGLE = 90;
 
 /**
- * The accepted grip of each arm of each role: the median grip of the arm in the play of accepted
- * arms ({@link GripFrames}), in degrees, with the sign of the right arm turned, so that a positive
- * grip turns each palm toward pronation. The grip counts from the posed forearm, so a new bind
- * keeps each entry, and the entry of a role holds for each body in the role.
- * The entries of the older frame of the bind moved into this frame by the shift of the median of
- * each arm on `27b9fc24`. The value `grip` is the turn of the paw from its accepted grip. A hold
- * change that changes a grip on purpose gives its new median here, with the accepted crops. The
- * grip of a role with no entry is `OPEN` with no value.
+ * The median grip of the arm in the play of accepted arms ({@link GripFrames}), in degrees, with
+ * the sign of the right arm turned, so that a positive grip turns each palm toward pronation. The
+ * grip counts from the posed forearm, so a new bind keeps each entry, and the entry of a role
+ * holds for each body in the role. The grip of a role with no entry is `OPEN` with no value.
  */
 export const ACCEPTED_GRIPS: ReadonlyMap<string, Readonly<Record<Side, number>>> = new Map<
   string,
   Readonly<Record<Side, number>>
 >([
-  // The smooth bear with the baton along the index finger.
   ['conductor', { L: -46, R: 2 }],
-  // The T-pose polar bear mesh.
   ['pianist', { L: 39, R: 30 }],
   ['harpist', { L: 22, R: -35 }],
-  // The good left paws of the violins and the viola turn 148° to 175° toward supination.
   ['violinist', { L: -171, R: -29 }],
   ['fox-violinist', { L: -152, R: -33 }],
-  // The cat violist with the right elbow down at the tip, which rolls the right forearm, from
-  // accepted 2x paw crops.
+  // Accepted 2x paw crops.
   ['violist', { L: -175, R: -17 }],
   ['cellist', { L: -90, R: 72 }],
-  // The hippo bow arm with the elbow out and a little up, so that the forearm slopes down to the
-  // bow with a nearly straight wrist.
   ['bassist', { L: -98, R: 57 }],
-  // The panda holds the low part of the slide brace from its right side, with the right palm to
-  // the left and the thumb up the brace, from accepted 3x crops. A palm that faces out with the
-  // thumb down is the fault.
+  // A palm that faces out with the thumb down is the fault.
   ['trombonist', { L: -50, R: -32 }],
-  // The paws of the timpanist and of the badger close on their mallets, sticks, and beaters, so
-  // that each paw holds its stick, from accepted 3x crops. Each timpani paw turns around the shaft
-  // at the strike (strikeRoll), so that the shaft stays in the closed paw. This turns the left paw
-  // 12° and the right paw 13° further.
+  // Each timpani paw turns around the shaft at the strike (strikeRoll), so that the shaft stays in the closed paw.
   ['timpanist', { L: 75, R: 61 }],
   ['bassoonist', { L: -41, R: -2 }],
-  // The right hoof of the pig lies across the mouth of the horn bell, with the right elbow out to
-  // the side, from 2x crops of the right side and the 3/4 views.
   ['hornist', { L: -92, R: -84 }],
-  // The wolf and the mouse close their paws around the tube, with the palms toward its axis and
-  // the grips moved around it, so that each paw holds the instrument, from accepted 2x crops.
   ['clarinetist', { L: -14, R: 4 }],
-  // The recast role of the wolf with the shoulder hold of the rabbit (WOLF_VIOLIN_HOLD). The left
-  // grip lies inside the grips of the good left paws of the violins.
   ['violinist@wolf', { L: -148, R: -55 }],
-  // The mouse holds the 40° oboe from the side of each paw, with the left paw on the upper joint
-  // and the thumbs up the tube, from accepted crops. A palm that faces out with the thumb down is
-  // the fault. The left elbow points down, so that the left arm does not read as a raised wing.
+  // A palm that faces out with the thumb down is the fault.
   ['oboist', { L: -11, R: -18 }],
-  // The paws of the woodwinds of the tan fox face its tube (faceTube of pose/winds.ts). The left
-  // paw holds the flute from its front, with its fingers over the top, and the right paw lies
-  // behind the flute with its fingers over the top, on the hand rig of the Tripo fox, from
-  // accepted 2x paw crops. The right paw points up with its palm to the audience, as a flutist
-  // turns the right palm away from the body, from the 2x paw crops of 2026-11-14. The right grip
-  // of -169 had the palm up under the flute.
+  // The right grip of -169 had the palm up under the flute.
   ['flutist', { L: -98, R: 4 }],
-  // The Tripo monkey with the head bowed and the right paw over the valves, palm down, from
-  // accepted 2x paw crops.
   ['trumpeter', { L: -43, R: 5 }],
-  // The rhino with the rebuilt arms, the bind elbow bent forward, and the tuba elbows down and out
-  // (from accepted 2x paw crops).
   ['tubist', { L: -80, R: -29 }],
   ['singer', { L: -34, R: -34 }],
-  // The hanging left arm of the badger, from accepted 2x crops. The paw hangs free and holds
-  // nothing. `hangingHand()` of `pose/hang.ts` turns the bind paw by the shortest arc from straight
-  // down, so the straight bind of the freed arm turns the hanging paw from -22 to -44.
+  // `hangingHand()` of `pose/hang.ts` turns the bind paw by the shortest arc from straight down, so the straight bind of the freed arm turns the hanging paw from -22 to -44.
   ['bass-drummer', { L: -44, R: 74 }],
-  // The wrist lifts the tip of the stick or the mallet over its spot between strikes, and the paws
-  // close on their sticks and mallets, from accepted paw crops.
   ['snare-drummer', { L: 65, R: 66 }],
-  // The mallets of the suspended cymbal lie almost level a few cm over the plate between strikes
-  // (SUSPENDED_CYMBAL_HOLD.across), so each paw turns 25° (L) and 36° (R) from the grip of the old
-  // high mallets, from the close views of 2026-11-08.
+  // The mallets lie almost level a few cm over the plate between strikes (SUSPENDED_CYMBAL_HOLD.across), so each paw turns 25° (L) and 36° (R) from the grip of the old high mallets.
   ['cymbalist', { L: 42, R: 31 }],
   ['percussionist', { L: -7, R: 35 }],
-  // The spine leans over the bars, and the wrist lifts the head of each mallet over its bar
-  // between strikes, from accepted 2x paw crops.
   ['xylophonist', { L: 29, R: 46 }],
 ]);
 
 /**
- * The accepted palm of each paw of the shared hold of an instrument, in the bind axes of the
- * instrument ({@link palmTurns}): the mean palm of the accepted player of the role in the play of
- * the gate, as a unit vector. The shared hold copies the hold of that player, and a real player
- * keeps the turn of the hand on the instrument with any build of the arm. Each instrument whose
- * shared hold rolls a paw to face its tube has an entry. For an instrument with no entry, the tool
- * prints a ready entry from the own role under the table ({@link palmLines}).
+ * The mean palm of the accepted player of the role in the play of the gate, as a unit vector, in
+ * the bind axes of the instrument ({@link palmTurns}). The shared hold copies the hold of that
+ * player, and a real player keeps the turn of the hand on the instrument with any build of the arm.
+ * For an instrument with no entry, the tool prints a ready entry ({@link palmLines}).
  */
 export const ACCEPTED_PALMS: ReadonlyMap<InstrumentId, Readonly<Record<Side, Vec3>>> = new Map<
   InstrumentId,
   Readonly<Record<Side, Vec3>>
 >([
-  // The tan fox (FOX_FLUTE), the wolf (WOLF_CLARINET), and the monkey (MONKEY_TRUMPET): the
-  // accepted players that the shared holds fit (ROUND_ARMS_FIT of pose/winds.ts). The right palm
-  // of the monkey faces down onto the valve tops. The shared trumpet hold rolls only the right
-  // paw, so the left paw of a recast trumpeter keeps the grip turn.
+  // The accepted players that the shared holds fit (ROUND_ARMS_FIT of pose/winds.ts). The right palm of the monkey faces down onto the valve tops. The shared trumpet hold rolls only the right paw, so the left paw of a recast trumpeter keeps the grip turn.
   ['flute', { L: [0.195, 0.909, 0.369], R: [-0.215, -0.388, -0.896] }],
   ['clarinet', { L: [0.977, -0.09, 0.192], R: [-0.984, -0.076, 0.163] }],
   ['trumpet', { L: [0.959, -0.17, 0.225], R: [-0.184, -0.981, 0.061] }],
 ]);
 
-/** The parts of a wind hold that the line of the palm reads, which an older tree can leave out. */
 interface PalmHold {
-  /** The out swing of the body that the shared hold fits, or `null` for an own hold. */
   readonly roundArms?: number | null;
-  /** The side of each paw that faces its tube. */
   readonly faceTube?: readonly [left: string, right: string];
 }
 
-/**
- * Gives the wind holds of the players of a role (`windHoldOf()`), or none for a role with no
- * wind.
- *
- * @param role The role.
- * @param shared True for the shared hold of the instrument in place of the hold of each species.
- * @returns The holds.
- */
 function windHolds(role: RoleSource, shared: boolean): PalmHold[] {
   if (role.kind !== 'player' || !Object.hasOwn(WIND_HOLDS, role.instrument)) {
     return [];
@@ -551,13 +442,9 @@ function windHolds(role: RoleSource, shared: boolean): PalmHold[] {
 }
 
 /**
- * Tells for each paw if all holds are shared holds with the elbow rule (`WindHold.roundArms`,
- * design 5.3) that roll the paw to face its tube (`WindHold.faceTube`). The elbow rule turns the
- * forearms of a round body, and the hold keeps such a paw on its tube, so the grip of the paw
- * counts from the instrument ({@link palmTurns}) and not from the forearm.
- *
- * @param holds The holds, none for a role with no wind.
- * @returns For each side, true when the paw faces the tube in such holds.
+ * The elbow rule (`WindHold.roundArms`, design 5.3) turns the forearms of a round body, and the
+ * hold keeps such a paw on its tube, so the grip of the paw counts from the instrument ({@link
+ * palmTurns}) and not from the forearm.
  */
 function tubePaws(holds: readonly PalmHold[]): Readonly<Record<Side, boolean>> {
   const shared = holds.length > 0 && holds.every((hold) => (hold.roundArms ?? null) !== null);
@@ -566,28 +453,14 @@ function tubePaws(holds: readonly PalmHold[]): Readonly<Record<Side, boolean>> {
   return { L: faces(0), R: faces(1) };
 }
 
-/**
- * Tells for each paw of a role if it faces its tube in the shared hold of a wind with the elbow
- * rule ({@link tubePaws}).
- *
- * @param role The role.
- * @returns For each side, true when the grip of the paw counts from the instrument.
- */
 function sharedPaws(role: RoleSource): Readonly<Record<Side, boolean>> {
   return tubePaws(windHolds(role, false));
 }
 
 /**
- * Gives the accepted palm of each paw of a role whose grip counts from the instrument: a paw that
- * faces its tube in a shared hold with the elbow rule ({@link sharedPaws}). The value `palm` of
- * such a paw is the angle in the play between its palm and the accepted palm, both in the bind axes
- * of the instrument ({@link ACCEPTED_PALMS}), and the paw has no value `grip`. The instrument
- * moves with the mouth, and the paw stays on its keys, so the angle does not see the turn of the
- * forearm that the elbow rule adds.
- *
- * @param role The role.
- * @returns The accepted palm of each such paw, else `null` for the paw, or `null` when the
- *   instrument has no entry.
+ * The value `palm` of such a paw is the angle in the play between its palm and the accepted palm
+ * ({@link ACCEPTED_PALMS}). The instrument moves with the mouth, and the paw stays on its keys, so
+ * the angle does not see the turn of the forearm that the elbow rule adds.
  */
 export function palmTurns(role: RoleSource): Readonly<Record<Side, Vector3 | null>> | null {
   const accepted = role.kind === 'player' ? ACCEPTED_PALMS.get(role.instrument) : undefined;
@@ -601,15 +474,14 @@ export function palmTurns(role: RoleSource): Readonly<Record<Side, Vector3 | nul
 }
 
 /**
- * The smallest share of the weight of the three corners of a face on the bones of one arm, from
- * the clavicle to the fingers, that makes the face a face of that arm.
+ * The smallest share of the weight of the three corners of a face on the bones of one arm, from the
+ * clavicle to the fingers, that makes the face a face of that arm.
  */
 const ARM_FACE_SHARE = 0.5;
 
 /**
- * The rings of each arm, from the shoulder out: the four rings of `ARM_RINGS` of
- * `tools/rig/src/arm-shape.ts`, and a ring near the wrist, because a forearm can go flat with a round
- * upper arm.
+ * The four rings of `ARM_RINGS` of `tools/rig/src/arm-shape.ts`, and a ring near the wrist, because
+ * a forearm can go flat with a round upper arm.
  */
 export const ARM_RINGS: readonly ArmRing[] = [
   { name: 'shoulder', bone: 'upper', at: 0.15 },
@@ -619,82 +491,39 @@ export const ARM_RINGS: readonly ArmRing[] = [
   { name: 'wrist', bone: 'fore', at: 0.85 },
 ];
 
-/** The earliest song time of a view, in seconds, after the seek lead of `pnpm close-views play`. */
 const VIEW_FROM_SEC = 5;
 
-/** The bind facts of one arm. */
 interface ArmBind {
-  /** The indices of the chest and the arm bones in `BODY_BONES`. */
   readonly bones: Readonly<Record<'chest' | 'upper' | 'fore' | 'hand', number>>;
-  /** The bind heads of the shoulder, the elbow, and the wrist. */
   readonly joints: Readonly<Record<'shoulder' | 'elbow' | 'wrist', Vector3>>;
-  /** The rings of {@link ARM_RINGS}. */
   readonly rings: readonly RingBind[];
-  /** The faces of the arm ({@link armFaces}). */
   readonly faces: ReadonlySet<number>;
-  /** The three vertices of each face of the arm. */
   readonly corners: Uint32Array;
-  /** The three vertices of each face of the forearm and the paw ({@link armFaces}). */
   readonly lower: Uint32Array;
-  /** The index in the skin of each face of {@link ArmBind.lower}. */
   readonly lowerFaces: readonly number[];
-  /** The bind length of the three edges of each face of {@link ArmBind.lower}. */
   readonly lengths: Float32Array;
-  /** The bind length of the upper arm. */
   readonly upper: number;
-  /** The frames of the grip ({@link GripFrames}). */
   readonly grip: GripFrames;
-  /** The unit palm of the bind paw (`Body.palms`). */
   readonly palm: Vector3;
 }
 
 /**
- * The bind frames of the grip of one arm. The grip is the twist of the paw in the frame of the
- * posed forearm: the axis from the elbow to the wrist, and the elbow axis of the retarget
- * (`poseBodyBones()`). Both come from the posed skeleton of the player, and the palm of the paw
- * comes from the hand of the player, so a new bind of the same pose gives the same grip. The zero
- * is the hanging arm of the player in its bind pose: the palm inward, along the elbow axis. A
- * positive grip turns the palm of each arm toward pronation.
+ * The grip is the twist of the paw in the frame of the posed forearm: the axis from the elbow to
+ * the wrist, and the elbow axis of the retarget (`poseBodyBones()`). The zero is the hanging arm of
+ * the player in its bind pose: the palm inward, along the elbow axis. A positive grip turns the
+ * palm of each arm toward pronation.
  */
 interface GripFrames {
-  /**
-   * The turn from the frame of the player to the bind forearm: the down axis to the axis from the
-   * elbow to the wrist, and +x to the elbow axis (`BodyRig.arms`).
-   */
   readonly fore: Quaternion;
-  /**
-   * The turn from the frame of the player to the bind paw: the down axis to the axis from the
-   * wrist to the fingers, and the inward palm of the player to the palm of the body
-   * (`Body.palms`).
-   */
   readonly paw: Quaternion;
 }
 
-/** The values of one arm in one sample, by measure. */
 export type ArmSample = Readonly<Record<Measure, number>> & {
-  /** The signed twist of the paw on its forearm from the bind, in degrees, for the jumps. */
   readonly pawRoll: number;
-  /**
-   * The signed twist of the paw in the frame of the posed forearm, in degrees ({@link GripFrames}).
-   */
   readonly gripRoll: number;
-  /**
-   * The unit palm of the posed paw in the bind axes of the posed instrument ({@link palmTurns}).
-   */
   readonly palmOn: Vec3;
 };
 
-/**
- * Gives the skin joints of one arm: the body bones from the upper arm to the fingers, the arm
- * segments and the helpers of a body with them (`sideSegmentBones()`), the clavicle when asked,
- * and each extra joint that follows the upper arm, such as the twist bone of the upper arm
- * (`BodyRig.follows`).
- *
- * @param rig The body rig.
- * @param side The side.
- * @param clavicle True to add the clavicle.
- * @returns The indices of the skin joints.
- */
 function armJoints(rig: BodyRig, side: Side, clavicle: boolean): number[] {
   const names: BodyBone[] = [
     ...(clavicle ? [`clavicle_${side}` as const] : []),
@@ -713,14 +542,6 @@ function armJoints(rig: BodyRig, side: Side, clavicle: boolean): number[] {
   return [...own, ...extra];
 }
 
-/**
- * Finds the faces of one arm: the faces whose corners hold {@link ARM_FACE_SHARE} of their weight
- * or more on the joints of the arm, from the clavicle to the fingers.
- *
- * @param mesh The skin.
- * @param joints The joints of the arm.
- * @returns The indices of the faces.
- */
 function armFaces(
   mesh: Pick<BodyMesh, 'joints' | 'weights' | 'corners'>,
   joints: readonly number[],
@@ -738,13 +559,6 @@ function armFaces(
   return faces;
 }
 
-/**
- * Finds the bind facts of one arm.
- *
- * @param rig The body rig.
- * @param side The side.
- * @returns The facts.
- */
 function armBind(rig: BodyRig, side: Side): ArmBind {
   const { mesh } = rig;
   const h = rig.body.heads;
@@ -798,42 +612,21 @@ function armBind(rig: BodyRig, side: Side): ArmBind {
   };
 }
 
-/** The down axis: each bone of each arm of the player points down in its bind pose. */
 const DOWN = new Vector3(0, -1, 0);
 
-/**
- * The index of the `instrument` bone in the skin matrices: the bones of the player follow the
- * body bones (`BodyPose.matrices`).
- */
 const INSTRUMENT_BONE = BODY_BONES.length + BONE_NAMES.indexOf('instrument');
 
-/** The elbow axis of each arm of the player in its bind pose (`poseBodyBones()`). */
 const PLAYER_HINGE = new Vector3(1, 0, 0);
 
-/**
- * The palm of each hand of the player in its bind pose: inward, as `PALMS` of
- * `models/body-rig.ts` gives it.
- */
 const PLAYER_PALMS: Readonly<Record<Side, Vector3>> = {
   L: new Vector3(1, 0, 0),
   R: new Vector3(-1, 0, 0),
 };
 
-/** The arm constants of a rig that an older tree of a probe can give with no elbow axis. */
 interface ArmHinge {
-  /** The unit elbow axis of the bind pose of the body. */
   readonly hinge?: Vec3;
 }
 
-/**
- * Gives the bind frames of the grip of one arm ({@link GripFrames}). A rig with no elbow axis
- * takes the axis of its bind arm: the upper arm × the forearm.
- *
- * @param rig The body rig.
- * @param side The side.
- * @param joints The bind heads of the shoulder, the elbow, and the wrist.
- * @returns The frames.
- */
 function gripFrames(
   rig: BodyRig,
   side: Side,
@@ -852,14 +645,6 @@ function gripFrames(
   };
 }
 
-/**
- * Gives the turn from one frame of two axes to another: the first axis onto the first axis, and
- * the second axis, made normal to the first, onto the second.
- *
- * @param from The two axes of the first frame.
- * @param to The two axes of the second frame.
- * @returns The turn.
- */
 function frameTurn(from: readonly [Vector3, Vector3], to: readonly [Vector3, Vector3]): Quaternion {
   const basis = ([a, b]: readonly [Vector3, Vector3]): Matrix4 => {
     const x = a.clone().normalize();
@@ -869,13 +654,6 @@ function frameTurn(from: readonly [Vector3, Vector3], to: readonly [Vector3, Vec
   return new Quaternion().setFromRotationMatrix(basis(to).multiply(basis(from).transpose()));
 }
 
-/**
- * Gives the length of the three edges of each triangle, from each corner to the next.
- *
- * @param positions The places of the vertices.
- * @param corners The three vertices of each triangle.
- * @returns The lengths.
- */
 function edgeLengths(positions: ArrayLike<number>, corners: Uint32Array): Float32Array {
   const lengths = new Float32Array(corners.length);
   const a = new Vector3();
@@ -890,15 +668,8 @@ function edgeLengths(positions: ArrayLike<number>, corners: Uint32Array): Float3
   return lengths;
 }
 
-/** The bind facts of the arms of each rig. */
 const binds = new WeakMap<BodyRig, Readonly<Record<Side, ArmBind>>>();
 
-/**
- * Gives the bind facts of both arms of a rig, made one time for each rig.
- *
- * @param rig The rig.
- * @returns The facts of each side.
- */
 export function armBinds(rig: BodyRig): Readonly<Record<Side, ArmBind>> {
   let found = binds.get(rig);
   if (!found) {
@@ -908,48 +679,21 @@ export function armBinds(rig: BodyRig): Readonly<Record<Side, ArmBind>> {
   return found;
 }
 
-/**
- * Gives the vertices of the faces of one arm ({@link armFaces}), such as for the box of the arm in
- * a view.
- *
- * @param rig The body rig.
- * @param side The side.
- * @returns The indices of the vertices.
- */
 export function armVertices(rig: BodyRig, side: Side): number[] {
   return [...new Set(armBinds(rig)[side].corners)];
 }
 
-/**
- * Gives the edge lengths of the faces of the forearm and the paw of one arm in a pose.
- *
- * @param arm The bind facts of the arm.
- * @param posed The posed places of the vertices.
- * @returns The length of the three edges of each face of {@link ArmBind.lower}.
- */
 function lowerLengths(arm: ArmBind, posed: ArrayLike<number>): Float32Array {
   return edgeLengths(posed, arm.lower);
 }
 
-/** The posed joints and bone axes of one arm. */
 interface ArmAxes {
-  /** The posed shoulder joint. */
   readonly shoulder: Vector3;
-  /** The posed elbow joint. */
   readonly elbow: Vector3;
-  /** The unit axis from the shoulder to the elbow. */
   readonly upperAxis: Vector3;
-  /** The unit axis from the elbow to the wrist. */
   readonly foreAxis: Vector3;
 }
 
-/**
- * Gives the posed joints and bone axes of one arm.
- *
- * @param arm The bind facts of the arm.
- * @param matrices The skin matrices of the pose.
- * @returns The joints and the axes.
- */
 function armAxes(arm: ArmBind, matrices: ArrayLike<number>): ArmAxes {
   const place = (joint: Vector3, bone: number): Vector3 =>
     joint.clone().applyMatrix4(matrixOf(matrices, bone));
@@ -964,15 +708,6 @@ function armAxes(arm: ArmBind, matrices: ArrayLike<number>): ArmAxes {
   };
 }
 
-/**
- * Gives the posed crossings of one ring, each as its part normal to the axis of its bone.
- *
- * @param ring The bind facts of the ring.
- * @param posed The posed places of the vertices.
- * @param origin The posed joint at the head of the bone of the ring.
- * @param axis The posed unit axis of the bone.
- * @returns The x, y, z of each crossing.
- */
 function ringRadials(
   ring: RingBind,
   posed: ArrayLike<number>,
@@ -993,20 +728,10 @@ function ringRadials(
 }
 
 /**
- * Measures one arm of a posed body. The rolls of the rings of the upper arm are turns around the
- * posed axis against the chest swung onto the upper arm, and the rolls of the rings of the forearm
- * against the upper arm swung onto the forearm, as in `measureArm()` of `tools/rig/src/arm-shape.ts`. The
- * twist is the largest step from the chest to the shoulder ring, between the rings of the upper
- * arm, from the elbow ring to the forearm ring (both against the upper arm bone), and between the
- * rings of the forearm.
- *
- * @param arm The bind facts of the arm.
- * @param matrices The skin matrices of the pose.
- * @param posed The posed places of the vertices.
- * @param folded The folded faces of the body.
- * @param rest The edge lengths of the faces of the forearm and the paw in the rest sample of the
- *   same body ({@link lowerLengths}), from which the stretch counts, or `null` for the bind.
- * @returns The values.
+ * The rolls of the rings of the upper arm are turns around the posed axis against the chest swung
+ * onto the upper arm, and the rolls of the rings of the forearm against the upper arm swung onto
+ * the forearm. `rest` holds the edge lengths of the faces of the forearm and the paw in the rest
+ * sample of the same body ({@link lowerLengths}), or `null` for the bind.
  */
 export function measureArm(
   arm: ArmBind,
@@ -1068,9 +793,7 @@ export function measureArm(
   const pawTwist = twistAngle(paw, foreBind);
   const swing = paw.clone().multiply(new Quaternion().setFromAxisAngle(foreBind, -pawTwist));
   const pawSwing = (2 * Math.acos(Math.min(1, Math.abs(swing.w))) * 180) / Math.PI;
-  // The paw in the frame of the posed forearm: the frame of the player on both sides.
   const grip = arm.grip.fore.clone().invert().multiply(paw).multiply(arm.grip.paw);
-  // The palm in the axes of the instrument. The matrix of the instrument can hold its scale.
   const instrument = new Quaternion();
   matrixOf(matrices, INSTRUMENT_BONE).decompose(new Vector3(), instrument, new Vector3());
   const palmOn = arm.palm
@@ -1103,46 +826,24 @@ export function measureArm(
   };
 }
 
-/** The summary of the values of one measure of one arm in one sample set. */
 interface SetStats {
-  /** The number of samples. */
   readonly samples: number;
-  /** The median. */
   readonly p50: number;
-  /** The 95th percentile. */
   readonly p95: number;
-  /** The 5th percentile. */
   readonly p5: number;
-  /** The share of the samples with a value above 0, for a count of faces. */
   readonly share: number;
-  /** The worst value: the largest, or the smallest for a measure whose smaller values are worse. */
   readonly worst: number;
-  /** The demo and the time of the worst value. */
   readonly at: string;
-  /**
-   * The demo and the time of the worst play sample at or after {@link VIEW_FROM_SEC}, for
-   * `--views`, or empty when the play has no such sample.
-   */
   readonly view: string;
 }
 
-/**
- * Gives a quantile of some values.
- *
- * @param sorted The values, sorted up.
- * @param share The share, from 0 to 1.
- * @returns The value at the share, or `NaN` with no value.
- */
 function quantile(sorted: readonly number[], share: number): number {
   return sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))] ?? Number.NaN;
 }
 
 /**
- * Gives the median of some angles, measured from their circular mean, so that a paw near 180° does
- * not split into two ends of the range.
- *
- * @param angles The angles, in degrees.
- * @returns The median in -180° to 180°, or `null` with no angle.
+ * The angles are in degrees. The median counts from their circular mean, so that a paw near 180°
+ * does not split into two ends of the range.
  */
 function angleMedian(angles: readonly number[]): number | null {
   if (angles.length === 0) {
@@ -1161,25 +862,11 @@ function angleMedian(angles: readonly number[]): number | null {
   return wrap(mean + quantile(offsets, 0.5));
 }
 
-/**
- * Gives the song time of a play label, such as `beethoven-9.mid 12.25 s`.
- *
- * @param label The label of a sample.
- * @returns The song time, in seconds, or `null` for a label of the rest or the lift.
- */
 export function labelTime(label: string): number | null {
   const found = /^\S+\.mid (-?\d+(?:\.\d+)?) s$/.exec(label);
   return found ? Number(found[1]) : null;
 }
 
-/**
- * Sums up the values of one measure in one sample set.
- *
- * @param values The value of each sample.
- * @param labels The label of each sample.
- * @param up True when a larger value is worse.
- * @returns The summary.
- */
 export function setStats(
   values: readonly number[],
   labels: readonly string[],
@@ -1211,76 +898,42 @@ export function setStats(
   };
 }
 
-/** The summaries of one arm: by measure, then by sample set. */
 type ArmStats = Readonly<Record<Measure, Partial<Record<GateSet, SetStats>>>>;
 
-/** The report of one role. */
 export interface RoleReport {
-  /** The demos with the role. */
   readonly demos: readonly string[];
-  /** The summaries of each arm. */
   readonly arms: Readonly<Record<Side, ArmStats>>;
   /**
-   * The median grip of each arm in the play ({@link angleMedian}, {@link GripFrames}), in whole
-   * degrees, with the sign of the right arm turned, as an entry of {@link ACCEPTED_GRIPS} gives it.
-   * A role with no play sample and a JSON text before format 3 have none.
+   * In whole degrees, with the sign of the right arm turned, as an entry of {@link ACCEPTED_GRIPS}
+   * gives it.
    */
   readonly grips?: Readonly<Record<Side, number>>;
   /**
-   * The mean palm of each paw in the play, in the bind axes of the instrument ({@link palmTurns}),
-   * rounded to 0.001, as an entry of {@link ACCEPTED_PALMS} gives it. A role with no play sample
-   * and a JSON text before format 6 have none.
+   * In the bind axes of the instrument, rounded to 0.001, as an entry of {@link ACCEPTED_PALMS}
+   * gives it.
    */
   readonly palms?: Readonly<Record<Side, Vec3>>;
-  /**
-   * The key of the bind of the bodies of the role ({@link bindKey}). A JSON text before format 5
-   * has none.
-   */
   readonly bind?: string;
-  /**
-   * The narrow axis of each ring of {@link REBIND_RINGS} of each arm, in meters: the 5th
-   * percentile of the worst sample set of the rest, the play, and the lift. A JSON text before
-   * format 5 has none.
-   */
+  /** In meters: the 5th percentile of the worst sample set of the rest, the play, and the lift. */
   readonly rings?: Readonly<Record<Side, Readonly<Record<RebindRing, number>>>>;
 }
 
-/** The JSON text of a run of the tool for one tree (`--json`). */
 interface ArmJson {
-  /** The format version (`probeFormat()` of `tools/site/src/ref-tree.ts`). */
   readonly version: number;
-  /** The oldest version that this version only adds fields to. */
   readonly since: number;
-  /** The report of each role. */
   readonly roles: Readonly<Partial<Record<string, RoleReport>>>;
-  /** The roles that the tree does not have. */
   readonly missing: readonly string[];
 }
 
-/**
- * The format version of {@link ArmJson}. Version 4 gives the grips in the frame of the posed
- * forearm ({@link GripFrames}), so it changes the grips of the older versions. Version 5 adds the
- * key of the bind and the ring widths of each role ({@link RoleReport.bind}). Version 6 adds the
- * palm turn on the instrument ({@link palmTurns}) and the mean palms ({@link RoleReport.palms}).
- */
 const ARM_FORMAT = 6;
 
-/** The oldest format version that {@link ARM_FORMAT} only adds fields to. */
 const ARM_SINCE = 4;
 
-/** The values and the labels of the samples of one role, by sample set. */
 interface Samples {
-  /** The label of each sample. */
   readonly labels: string[];
-  /** The values of each arm, one list for each measure. */
   readonly values: Readonly<Record<Side, Readonly<Record<Measure, number[]>>>>;
 }
 
-/**
- * Makes the store of the samples of one sample set.
- *
- * @returns The empty store.
- */
 function emptySamples(): Samples {
   const lists = (): Readonly<Record<Measure, number[]>> => ({
     folds: [],
@@ -1299,15 +952,6 @@ function emptySamples(): Samples {
   return { labels: [], values: { L: lists(), R: lists() } };
 }
 
-/**
- * Gives the labels of the samples of `probeFolds()` for a tree whose fold visit gives no label:
- * the rest, each play time from the count-in at the step, and the lift times of 0.1 s.
- *
- * @param role The role.
- * @param demo The demo.
- * @param step The step of the play, in seconds.
- * @returns A function that gives the label of the visit of a sample set, by its index.
- */
 function planLabels(
   role: RoleSource,
   demo: DemoFile,
@@ -1327,37 +971,19 @@ function planLabels(
   };
 }
 
-/**
- * Tells if a measure is a measure of the moves ({@link MOVE_MEASURES}).
- *
- * @param measure The measure.
- * @returns True for a measure of the moves.
- */
 function isMoveMeasure(measure: Measure): boolean {
   return MOVE_MEASURES.some((m) => m === measure);
 }
 
-/** The step of the wall time of the samples of the moves, in seconds. */
 export const MOVE_STEP = 0.01;
 
-/** The number of pause points of each demo with a lowering and a lift in the moves. */
 const MOVE_PAUSES = 2;
 
-/** One move of {@link probeMoves}: a lift or a lowering at a song time. */
 interface Move {
-  /** The kind of the move. */
   readonly kind: 'lift' | 'lower';
-  /** The song time of the pause point: 0 for the lift at the song start. */
   readonly at: number;
 }
 
-/**
- * Gives the moves of a demo: the lift at the song start, a lowering and a lift at each of
- * {@link MOVE_PAUSES} pause points, and the lowering at the song end.
- *
- * @param duration The song length, in seconds.
- * @returns The moves.
- */
 export function demoMoves(duration: number): Move[] {
   const points = Array.from(
     { length: MOVE_PAUSES },
@@ -1374,19 +1000,10 @@ export function demoMoves(duration: number): Move[] {
 }
 
 /**
- * Samples the lifts and the lowerings of the body of a role at steps of {@link MOVE_STEP}
- * ({@link demoMoves}). A lift starts from the rest pose and takes the time of its seeded motion,
- * with no count-in limit, as the set `lift` of `probeFolds()`: a short count-in only makes it
- * faster. A lowering starts from the play pose at its pause point, after the hold. Each sample of
- * each arm gives two values: `moveTwist`, the size of the paw twist on the forearm that the twist
- * bone and the segments of the forearm share ({@link sharedTwist}), and
- * `moveTurn`, the turn rate of the wrist from the sample before, in degrees per second: the
- * larger turn of the twist bone of the forearm on the forearm and of the paw on the twist bone. A
- * shared twist past 180° makes the twist bone, which takes half of it, jump by 180°.
- *
- * @param role The role.
- * @param demos The demos. A demo with no body of the role adds nothing.
- * @returns The samples of the set `move`.
+ * A lift starts from the rest pose and takes the time of its seeded motion, with no count-in limit,
+ * as the set `lift` of `probeFolds()`. A lowering starts from the play pose at its pause point,
+ * after the hold. `moveTurn` is the turn rate of the wrist from the sample before, in degrees per
+ * second. A shared twist past 180° makes the twist bone, which takes half of it, jump by 180°.
  */
 export function probeMoves(role: RoleSource, demos: readonly DemoFile[]): Samples {
   const store = emptySamples();
@@ -1444,7 +1061,6 @@ export function probeMoves(role: RoleSource, demos: readonly DemoFile[]): Sample
                 MOVE_STEP
               : 0;
             const values = store.values[side];
-            // The twist that the twist bone and the segments of the forearm share.
             // SAFETY: only the pose of an older tree has `twistFadeL`, so the field can be missing.
             const fade = side === 'L' ? ((pose as UnwindPose).twistFadeL ?? 0) : 0;
             const shared = sharedTwist(twistAngle(paw, foreBind), fade);
@@ -1458,30 +1074,12 @@ export function probeMoves(role: RoleSource, demos: readonly DemoFile[]): Sample
   return store;
 }
 
-/**
- * Gives the angle between two turns, in degrees. A quaternion and its negative give one turn.
- *
- * @param a The first turn.
- * @param b The second turn.
- * @returns The angle, from 0° to 180°.
- */
 function turnDegrees(a: Quaternion, b: Quaternion): number {
   return (2 * Math.acos(Math.min(1, Math.abs(a.dot(b)))) * 180) / Math.PI;
 }
 
-/** The key of the bind of each body rig that {@link bindKey} gave. */
 const bindKeys = new WeakMap<BodyRig, string>();
 
-/**
- * Gives the key of the bind of the arms of a body: a hash of the bind heads of the arm
- * bones ({@link BIND_BONES}) from the clavicle, the palms, and the elbow axes
- * (`Body.hinges`), each rounded to 1e-5. Two bodies with one key bind their arms in one
- * pose, so the values of {@link BIND_MEASURES} count from one zero. A move of the whole body, such
- * as a new seat, keeps the key.
- *
- * @param rig The body rig.
- * @returns The first 12 hex digits of the SHA-256 of the bind data.
- */
 function bindKey(rig: BodyRig): string {
   const found = bindKeys.get(rig);
   if (found !== undefined) {
@@ -1502,29 +1100,12 @@ function bindKey(rig: BodyRig): string {
   return key;
 }
 
-/**
- * Tells if the bodies of a role bind their arms in another pose than the bodies of the base: both
- * reports have a key of the bind ({@link bindKey}), and the keys differ.
- *
- * @param tree The report of the working tree.
- * @param base The report of the base, or `null` with no base.
- * @returns True for a rebind.
- */
 function isRebind(tree: RoleReport, base: RoleReport | null): boolean {
   return (
     base !== null && tree.bind !== undefined && base.bind !== undefined && tree.bind !== base.bind
   );
 }
 
-/**
- * Measures the arms of the body of a role over demos.
- *
- * @param role The role.
- * @param demos The demos. A demo with no body of the role adds nothing.
- * @param step The step of the song time of the play, in seconds.
- * @param grips The accepted grip of each arm ({@link ACCEPTED_GRIPS}), or `null` for none.
- * @returns The report.
- */
 export function probeRole(
   role: RoleSource,
   demos: readonly DemoFile[],
@@ -1563,7 +1144,6 @@ export function probeRole(
     let plan: ((set: SampleSet, index: number) => string) | null = null;
     const report = probeFolds(role, [demo], step, (...visit) => {
       const [rig, bodyPose, posed, folded, set] = visit;
-      // A tree before the label of the visit passes five arguments.
       const given: string | undefined = visit[5];
       plan ??= given === undefined ? planLabels(role, demo, step) : null;
       const label = given ?? plan?.(set, counts[set]) ?? '';
@@ -1573,7 +1153,6 @@ export function probeRole(
       const store = sets[set];
       store.labels.push(label);
       for (const side of SIDES) {
-        // The rest sample of a demo comes first, and the stretch counts from it.
         if (set === 'rest') {
           rests[side] = lowerLengths(arms[side], posed);
         }
@@ -1640,7 +1219,6 @@ export function probeRole(
       moveTurn: of('moveTurn'),
     };
   };
-  // The narrowest ring of each arm: the 5th percentile of the worst sample set.
   const ringWidth = (side: Side, k: number): number =>
     Math.min(
       ...SAMPLE_SETS.map((set) => {
@@ -1674,13 +1252,6 @@ export function probeRole(
   };
 }
 
-/**
- * Gives a ready entry of {@link ACCEPTED_GRIPS} for each role that has none: the median grip of
- * each arm in the play ({@link GripFrames}), as the line of the map.
- *
- * @param reports The report of each role.
- * @returns The lines, empty when each role has an entry or no play sample.
- */
 function gripLines(
   reports: readonly { readonly role: string; readonly tree: RoleReport | null }[],
 ): string[] {
@@ -1700,12 +1271,8 @@ function gripLines(
 }
 
 /**
- * Gives a ready entry of {@link ACCEPTED_PALMS} for each instrument that has none, from the role
- * that plays its own hold of an instrument whose shared hold takes the palm turn
+ * From the role that plays its own hold of an instrument whose shared hold takes the palm turn
  * ({@link sharedPaws}): the mean palm of each paw in the play, as the line of the map.
- *
- * @param reports The report of each role.
- * @returns The lines, empty when no such role is in the run.
  */
 function palmLines(
   reports: readonly { readonly role: string; readonly tree: RoleReport | null }[],
@@ -1734,13 +1301,8 @@ function palmLines(
 }
 
 /**
- * Gives the value of the gate of one measure of one arm: the value of {@link ArmLimit.stat} of
- * the worst sample set, with the set.
- *
- * @param stats The summaries of the measure by sample set, or `undefined` for a JSON text of a
- *   tool before the measure.
- * @param limit The limit of the measure.
- * @returns The value and the set, or `null` with no sample.
+ * The value of {@link ArmLimit.stat} of the worst sample set, with the set. `stats` is `undefined`
+ * for a JSON text of a tool before the measure.
  */
 function gateValue(
   stats: Partial<Record<GateSet, SetStats>> | undefined,
@@ -1760,31 +1322,17 @@ function gateValue(
   return found;
 }
 
-/** The verdict of one value of the gate. */
 export type Verdict = 'PASS' | 'OPEN' | 'WORSE' | 'REBIND' | 'FAIL';
 
-/**
- * The share of its limit past which a value that is worse than the base fails. Inside this share,
- * such a value is `WORSE` with exit code 0. For a measure whose smaller values are worse, the
- * value fails below the limit divided by this share.
- */
 const NEAR_LIMIT = 0.8;
 
 /**
- * Gives the verdict of one value against its limit and the base. A value that is worse than the
- * base by more than the margin fails past {@link NEAR_LIMIT} of its limit, because a goal on one
- * measure can move a twist to a joint that no goal measures. Inside that share, it is `WORSE`,
- * which stops nothing. A value over its limit fails when the base has no value or is within the
- * limit, and else it is open: a known item that the change does not make worse. Each other value
- * passes. A value that counts from another bind than its base
- * (`rebind`) takes only its limit: it fails over the limit, and is `REBIND` when the margin alone
- * would fail it.
- *
- * @param value The value of the working tree.
- * @param base The value of the base, or `null` with no base.
- * @param limit The limit.
- * @param rebind True for a value of {@link BIND_MEASURES} of a rebind ({@link isRebind}).
- * @returns The verdict.
+ * A value that is worse than the base by more than the margin fails past {@link NEAR_LIMIT} of its
+ * limit, because a goal on one measure can move a twist to a joint that no goal measures. Inside
+ * that share, it is `WORSE`, which stops nothing. A value over its limit fails when the base has no
+ * value or is within the limit, and else it is open: a known item that the change does not make
+ * worse. A value with `rebind` takes only its limit: it fails over the limit, and is `REBIND` when
+ * the margin alone would fail it.
  */
 export function verdictOf(
   value: number,
@@ -1813,27 +1361,17 @@ export function verdictOf(
   return worse ? 'WORSE' : 'PASS';
 }
 
-/** One value of the gate: one measure of one arm of one role. */
 export interface GateRow {
-  /** The role. */
   readonly role: string;
-  /** The arm. */
   readonly side: Side;
-  /** The measure. */
   readonly measure: Measure;
-  /** The worst sample set. */
   readonly set: GateSet;
-  /** The summary of the worst sample set. */
   readonly stats: SetStats;
-  /** The value of the gate. */
   readonly value: number;
-  /** The value of the gate of the base, or `null` with no base. */
   readonly base: number | null;
-  /** The verdict. */
   readonly verdict: Verdict;
 }
 
-/** The summary of a sample set with no sample, for the value of a grip with no accepted entry. */
 const NO_STATS: SetStats = {
   samples: 0,
   p50: Number.NaN,
@@ -1846,14 +1384,9 @@ const NO_STATS: SetStats = {
 };
 
 /**
- * Gives the values of the gate of one role. An arm with play samples and no grip value or palm
- * value has no entry in {@link ACCEPTED_GRIPS}: its grip is `OPEN`, with no value, until the
- * entry is accepted from the crops ({@link gripLines}).
- *
- * @param role The role.
- * @param tree The report of the working tree.
- * @param base The report of the base, or `null` with no base or when the base has no such role.
- * @returns The values, by arm and measure.
+ * An arm with play samples and no grip value or palm value has no entry in {@link ACCEPTED_GRIPS}:
+ * its grip is `OPEN`, with no value, until the entry is accepted from the crops ({@link
+ * gripLines}).
  */
 export function gateRows(role: string, tree: RoleReport, base: RoleReport | null): GateRow[] {
   const rebind = isRebind(tree, base);
@@ -1882,7 +1415,6 @@ export function gateRows(role: string, tree: RoleReport, base: RoleReport | null
             ]
           : [];
       }
-      // A JSON text of a tool before a measure has no stats of it.
       const baseStats: ArmStats[Measure] | undefined = base?.arms[side][measure];
       const before = baseStats ? gateValue(baseStats, limit) : null;
       const value = found.value;
@@ -1893,13 +1425,6 @@ export function gateRows(role: string, tree: RoleReport, base: RoleReport | null
   );
 }
 
-/**
- * Writes a number of a measure.
- *
- * @param value The value.
- * @param measure The measure.
- * @returns The text: a share as a percent for a count measure, else the digits of the limit.
- */
 function show(value: number | null, measure: Measure): string {
   if (value === null || !Number.isFinite(value)) {
     return '-';
@@ -1908,14 +1433,6 @@ function show(value: number | null, measure: Measure): string {
   return limit.stat === 'share' ? `${(100 * value).toFixed(1)}%` : value.toFixed(limit.digits);
 }
 
-/**
- * Writes the table of the gate: one row for each arm of each role, with the value of each
- * measure, its base in parentheses, and the mark of a value that does not pass.
- *
- * @param rows The values of the gate.
- * @param base True when the run has a base.
- * @returns The lines of the table.
- */
 function summaryLines(rows: readonly GateRow[], base: boolean): string[] {
   const head = MEASURES.map((m) => `${ARM_LIMITS[m].name} (${show(ARM_LIMITS[m].limit, m)})`);
   const lines = [
@@ -1945,13 +1462,8 @@ function summaryLines(rows: readonly GateRow[], base: boolean): string[] {
 }
 
 /**
- * Writes the lines of the roles whose bodies bind their arms in another pose than the base
- * ({@link isRebind}): the keys of the binds, and the narrow axis of the elbow ring and the wrist
- * ring of each arm in centimeters, with the base in parentheses. The flat share of a rebind
- * counts from another bind ring, so these widths compare the skin in place of it.
- *
- * @param reports The reports of each role.
- * @returns The lines, empty with no rebind.
+ * The flat share of a rebind counts from another bind ring, so these widths compare the skin in
+ * place of it. In centimeters.
  */
 function rebindLines(
   reports: readonly {
@@ -1960,7 +1472,6 @@ function rebindLines(
     readonly base: RoleReport | null;
   }[],
 ): string[] {
-  // A width with no sample is Infinity, which the JSON text of a child holds as null.
   const inCm = (value: number | undefined): string =>
     Number.isFinite(value) ? (100 * (value ?? 0)).toFixed(2) : '-';
   const rows = reports.flatMap(({ role, tree, base }) =>
@@ -1985,58 +1496,32 @@ function rebindLines(
   ];
 }
 
-/** One value of a line of {@link GateFile}: one measure of one arm. */
 interface GateValue {
-  /** The measure. */
   readonly measure: Measure;
-  /** The worst sample set. */
   readonly set: GateSet;
-  /** The value of the gate. */
   readonly value: number;
-  /** The value of the base, or `null` with no base. */
   readonly base: number | null;
-  /** The verdict. */
   readonly verdict: Verdict;
 }
 
-/** One line of {@link GateFile}: one arm of one role, as a row of the table of the gate. */
 interface GateLine {
-  /** The role. */
   readonly role: string;
-  /** The arm. */
   readonly side: Side;
-  /** The verdict of the line: the worst verdict of its values. */
   readonly verdict: Verdict;
-  /** The values. */
   readonly values: readonly GateValue[];
-  /** The narrow axis p5 of each ring of {@link REBIND_RINGS}, in meters, or `null` for none. */
   readonly rings: Readonly<Record<RebindRing, number | null>> | null;
 }
 
-/** The file of `--json`: the lines of one run of the gate, which `--compare` reads. */
 interface GateFile {
-  /** The format version ({@link GATE_FILE_FORMAT}). */
   readonly version: number;
-  /** The commit of `--base`, or `null`. */
   readonly base: string | null;
-  /** The lines. */
   readonly lines: readonly GateLine[];
 }
 
-/** The format version of {@link GateFile}. */
 const GATE_FILE_FORMAT = 1;
 
-/** The verdicts from the worst to the best, for the verdict of a line. */
 const VERDICT_ORDER: readonly Verdict[] = ['FAIL', 'OPEN', 'WORSE', 'REBIND', 'PASS'];
 
-/**
- * Gives the lines of the gate of a run for the file of `--json`.
- *
- * @param rows The values of the gate.
- * @param reports The report of each role, for the ring widths.
- * @param base The commit of `--base`, or `null`.
- * @returns The file.
- */
 function gateFile(
   rows: readonly GateRow[],
   reports: readonly { readonly role: string; readonly tree: RoleReport | null }[],
@@ -2049,7 +1534,6 @@ function gateFile(
     const role = first?.role ?? '';
     const side = first?.side ?? 'L';
     const rings = reports.find((report) => report.role === role)?.tree?.rings?.[side];
-    // A width with no sample is Infinity, which JSON holds as null.
     const width = (value: number | undefined): number | null =>
       value !== undefined && Number.isFinite(value) ? value : null;
     return {
@@ -2069,16 +1553,6 @@ function gateFile(
   return { version: GATE_FILE_FORMAT, base, lines };
 }
 
-/**
- * Writes the changes of a run against the file of an earlier run (`--compare`): one row for each
- * value whose verdict or written value changed, and for each ring width that changed by 0.01 cm
- * or more. A line that only one run has gives one row.
- *
- * @param before The file of the earlier run.
- * @param now The lines of this run.
- * @param name The name of the file, for the head of the table.
- * @returns The lines.
- */
 export function compareLines(before: GateFile, now: GateFile, name: string): string[] {
   const rows: string[] = [];
   const key = (line: GateLine): string => `${line.role} ${line.side}`;
@@ -2125,13 +1599,6 @@ export function compareLines(before: GateFile, now: GateFile, name: string): str
   ];
 }
 
-/**
- * Reads the file of `--compare`.
- *
- * @param path The path.
- * @returns The file.
- * @throws Error if the file has no lines of the gate of {@link GATE_FILE_FORMAT}.
- */
 async function readGateFile(path: string): Promise<GateFile> {
   // SAFETY: the file comes from --json of this tool, and the check below reads its version.
   const file = JSON.parse(await readFile(path, 'utf8')) as Partial<GateFile>;
@@ -2141,15 +1608,6 @@ async function readGateFile(path: string): Promise<GateFile> {
   return { version: file.version, base: file.base ?? null, lines: file.lines };
 }
 
-/**
- * Writes the narrow axis of the elbow ring and the wrist ring of each arm of each role in cm, with
- * the base in parentheses (`--rings`): the 5th percentile of the worst sample set, as
- * {@link rebindLines} writes it for a rebind. A try of a weight then reads the widths of each run.
- *
- * @param reports The reports of each role.
- * @param base True when the run has a base.
- * @returns The lines.
- */
 function ringLines(
   reports: readonly {
     readonly role: string;
@@ -2178,14 +1636,6 @@ function ringLines(
   ];
 }
 
-/**
- * Writes the table of the gate of several variants ({@link summaryLines}), with a column of the
- * name of the variant: one block of rows for each variant, in the order of the variants.
- *
- * @param blocks The name and the values of the gate of each variant.
- * @param base True when the run has a base.
- * @returns The lines of the table.
- */
 export function variantLines(
   blocks: readonly { readonly name: string; readonly rows: readonly GateRow[] }[],
   base: boolean,
@@ -2202,13 +1652,6 @@ export function variantLines(
   ];
 }
 
-/**
- * Writes the table of the details: the set, p50, p95 (p5 for the flat share), the worst sample,
- * the limit, the base, and the verdict of each value.
- *
- * @param rows The values to write.
- * @returns The lines of the table.
- */
 function detailLines(rows: readonly GateRow[]): string[] {
   const lines = [
     '| Role | Arm | Measure | Set | Samples | p50 | p95 or p5 | Share > 0 | Worst (demo, time) | Value | Limit | Base | Verdict |',
@@ -2226,67 +1669,35 @@ function detailLines(rows: readonly GateRow[]): string[] {
   return lines;
 }
 
-/** The command line of the tool. */
 export interface CheckArgs {
-  /** The roles. */
   readonly roles: readonly string[];
-  /** The commit, the branch, or the tag of the base, or `null`. */
   readonly base: string | null;
-  /** The options that both trees take: `--demo`, `--midi`, and `--step`. */
   readonly shared: readonly string[];
-  /** The absolute paths of the MIDI files of the user of `--midi`. */
   readonly midi: readonly string[];
-  /** The options that only the working tree takes: `--set` and `--glb`. */
   readonly own: readonly string[];
-  /** The variants of `--variant`, or empty for a run with one variant ({@link variantGroups}). */
   readonly variants: readonly ArmVariant[];
-  /** The folder of `--views`, or `null`. */
   readonly views: string | null;
-  /** True to render each arm with `--views`, also an arm that passes. */
   readonly viewsAll: boolean;
-  /** The number of roles that run at the same time. */
   readonly jobs: number;
-  /** True to write the details of each value, also of a value that passes. */
   readonly long: boolean;
-  /** The range of `--trace`, or `null` for the gate. */
   readonly trace: TraceRange | null;
-  /** The step of `--step`, in seconds, or `null` for the default step of the run. */
   readonly step: number | null;
-  /** The commits of `--states`, each a column of one table, or empty for the gate. */
   readonly states: readonly string[];
-  /** The measure of `--explain`, or `null` for the gate. */
   readonly explain: Explained | null;
-  /** The file of `--json` for the lines of the gate ({@link GateFile}), or `null`. */
   readonly json: string | null;
-  /** True for `--world`: the posed joints and palms against the base ({@link checkWorld}). */
   readonly world: boolean;
-  /** True for `--rings`: the ring widths of each arm of each run ({@link ringLines}). */
   readonly rings: boolean;
-  /** The file of `--compare`: the lines of an earlier run ({@link GateFile}), or `null`. */
   readonly compare: string | null;
 }
 
-/** The usage text. */
 const USAGE =
   'Usage: pnpm arm-check <role>... | --all [--base <ref>] [--set <changes>]... [--variant <name> [--set <changes>]...]... [--glb <file>] [--views <dir> [--views-all]] [--demo <id>]... [--midi <path>]... [--step <seconds>] [--jobs <n>] [--long] [--states <ref>,...] [--json <file>] [--compare <file>] [--rings], or pnpm arm-check <role>... | --all --world --base <ref> [--set <changes>]... [--glb <file>], or pnpm arm-check <role> --trace <demo>:[lift]<from>-<to> [--midi <path>] [--step <seconds>] [--set <changes>]..., or pnpm arm-check <role> --explain <stretch | flat> [--demo <id>]... [--midi <path>]... [--step <seconds>] [--set <changes>]... [--glb <file>]';
 
-/** One variant of `--variant`: a name and the changes of the holds of its `--set` options. */
 interface ArmVariant {
-  /** The name of the variant, which the table gives. */
   readonly name: string;
-  /** The value of each `--set` option of the variant, in their order. */
   readonly sets: readonly string[];
 }
 
-/**
- * Reads the variants of the command line: each `--variant <name>` starts a variant, and each
- * `--set` after it adds to that variant.
- *
- * @param args The arguments.
- * @returns The variants in their order, or none when no `--variant` comes.
- * @throws Error if a `--set` comes before the first `--variant`, if a name comes more than one
- *   time, or if `--variant` has no name.
- */
 function variantGroups(args: readonly string[]): ArmVariant[] {
   if (!args.includes('--variant')) {
     return [];
@@ -2321,13 +1732,9 @@ function variantGroups(args: readonly string[]): ArmVariant[] {
 }
 
 /**
- * Checks the roles of `--glb <file>`. Each role takes the body of the file in a child of its
- * own ({@link childMain}), so each role must have the animal of the file: a role of the species of
- * the file, such as `clarinetist` for a file of the wolf, or a recast role of that species, such as
- * `violinist@wolf`.
- *
- * @param roles The roles of the command line.
- * @throws Error if the roles have more than one animal, or if a role has no body.
+ * Each role takes the body of the file in a child of its own ({@link childMain}), so each role must
+ * have the animal of the file: a role of the species of the file, such as `clarinetist` for a file
+ * of the wolf, or a recast role of that species, such as `violinist@wolf`.
  */
 function checkGlbRoles(roles: readonly string[]): void {
   const animals = roles.map((role) => {
@@ -2347,14 +1754,6 @@ function checkGlbRoles(roles: readonly string[]): void {
   }
 }
 
-/**
- * Reads the command line of the tool.
- *
- * @param args The arguments.
- * @returns The command line.
- * @throws Error for an unknown role or option, a missing value, or roles of `--glb` with more than
- *   one animal ({@link checkGlbRoles}).
- */
 function checkArgs(args: readonly string[]): CheckArgs {
   const valued = new Set([
     '--base',
@@ -2475,7 +1874,6 @@ function checkArgs(args: readonly string[]): CheckArgs {
   if (variants.length > 0 && single.length > 0) {
     throw new Error(`The option --variant goes with none of ${single.join(', ')}.\n${USAGE}`);
   }
-  // Each change must fit before the first child, so that a typing fault stops the run at once.
   for (const variant of variants) {
     setHolds(variant.sets.join(';')).undo();
   }
@@ -2505,30 +1903,14 @@ function checkArgs(args: readonly string[]): CheckArgs {
   };
 }
 
-/** The range of `--trace`: a demo and a range of song times, or of wall times of the lift. */
 export interface TraceRange {
-  /** The file of the demo, such as `beethoven-1.mid`. */
   readonly demo: string;
-  /**
-   * True for wall times from the press of play, as the sample set `lift` of `probeFolds()` takes
-   * them, and false for song times of the play.
-   */
+  /** True for wall times from the press of play, as the sample set `lift` takes them. */
   readonly lift: boolean;
-  /** The first time, in seconds. */
   readonly from: number;
-  /** The last time, in seconds. */
   readonly to: number;
 }
 
-/**
- * Reads the range of `--trace`: `<demo>:<from>-<to>` in song times, such as `beethoven-1:12-13`
- * or `beethoven-1:-1.5-0.5` in the count-in, or `<demo>:lift<from>-<to>` in wall times from the
- * press of play, such as `beethoven-1:lift0-0.4`.
- *
- * @param text The value of the option.
- * @returns The range.
- * @throws Error for a text of another form, or a range whose end is not after its start.
- */
 export function traceRange(text: string): TraceRange {
   const found = /^([^:]+):(lift)?(-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)$/.exec(text);
   const [, name = '', lift, from = '', to = ''] = found ?? [];
@@ -2545,30 +1927,17 @@ export function traceRange(text: string): TraceRange {
   };
 }
 
-/**
- * Writes an angle in whole degrees, with no sign on 0.
- *
- * @param angle The angle, in degrees.
- * @returns The text.
- */
 function wholeDegrees(angle: number): string {
   return String(Math.round(angle) + 0);
 }
 
-/** The default step of `--trace`, in seconds. */
 export const TRACE_STEP = 0.01;
 
-/** The most lines of a trace, so that a wrong range does not print for minutes. */
 const TRACE_LINES = 5000;
 
 /**
- * Reads the MIDI files of `--midi`, by the names that `userDemoFile()` of
- * `tools/rig/src/probe-demos.ts` gives them: the base name with one `.mid`. The gate keeps its own reader,
- * because it runs in the probe tree of an older commit too ({@link GATE_SCRIPTS}), whose
- * `probeDemos()` does not read these files.
- *
- * @param paths The absolute paths of the files.
- * @returns The files.
+ * The gate keeps its own reader, because it runs in the probe tree of an older commit too ({@link
+ * GATE_SCRIPTS}), whose `probeDemos()` does not read these files.
  */
 function userFiles(paths: readonly string[]): DemoFile[] {
   return paths.map((path) => {
@@ -2578,17 +1947,6 @@ function userFiles(paths: readonly string[]): DemoFile[] {
   });
 }
 
-/**
- * Gives the demos of a run: the demos of `--demo` and the files of `--midi` ({@link userFiles}),
- * or each demo and tool score of `probeDemos()` with neither option.
- *
- * @param asked The demos of `--demo`, with or with no `.mid`.
- * @param midi The absolute paths of the files of `--midi`.
- * @param strict True to stop on a demo of `--demo` that does not exist. A child on the tree of a
- *   commit skips it, because the commit can lack a new demo.
- * @returns The demos.
- * @throws Error for a demo of `--demo` that does not exist, when strict.
- */
 async function gateDemos(
   asked: readonly string[],
   midi: readonly string[],
@@ -2608,20 +1966,9 @@ async function gateDemos(
 }
 
 /**
- * Traces the paws of the first body of a role at each step of a range, with no sweep: for each
- * arm, the signed paw twist on the forearm from the bind, its change from the line before, the paw
- * swing, the signed turn of the grip ({@link GripFrames}) from the accepted grip
- * ({@link ACCEPTED_GRIPS}, with the sign of the right arm turned), and the forearm twist ({@link measureArm}). A play sample poses the song time
- * as `probeFolds()` does, and a lift sample the wall time from the press of play. The modules of
- * the pose load only here, so the gate imports no more exports of an old tree.
- *
- * @param role The role.
- * @param range The demo and the range.
- * @param step The step, in seconds.
- * @param midi The absolute paths of the files of `--midi`, whose demos the range can name.
- * @returns The lines: a title and a table.
- * @throws Error for a demo with no body of the role, or a range of more than {@link TRACE_LINES}
- *   steps.
+ * A play sample poses the song time as `probeFolds()` does, and a lift sample the wall time from
+ * the press of play. The modules of the pose load only here, so the gate imports no more exports of
+ * an old tree.
  */
 export async function traceLines(
   role: string,
@@ -2699,61 +2046,34 @@ export async function traceLines(
   return lines;
 }
 
-/** The step of the song time of the play samples of the gate with no `--step`, in seconds. */
 export const GATE_STEP = 0.25;
 
-/** The measures that `--explain` takes. */
 const EXPLAINED = ['stretch', 'flat'] as const;
 
-/** A measure of `--explain`. */
 type Explained = (typeof EXPLAINED)[number];
 
-/** The number of edges of the worst sample that `--explain stretch` lists for each arm. */
 const EXPLAIN_EDGES = 8;
 
-/** The parts of one posed arm that `--explain` reads. */
 interface ArmParts {
-  /** The length of each edge of the faces of the forearm and the paw ({@link lowerLengths}). */
   readonly lengths: Float32Array;
-  /** The narrow axis of each ring of {@link ArmBind.rings}, or `NaN` for a ring with no value. */
   readonly narrows: readonly number[];
 }
 
-/** One sample of one arm for `--explain`. */
 interface ExplainSample {
-  /** The demo and the time. */
   readonly label: string;
-  /** The sample set. */
   readonly set: SampleSet;
-  /** The value of the measure against the rest sample of the same demo. */
   readonly rest: number;
-  /** The value of the measure against the bind pose. */
   readonly bind: number;
 }
 
-/** One sample of one arm with its parts, for the tables of `--explain`. */
 interface PartSample {
-  /** The values. */
   readonly sample: ExplainSample;
-  /** The parts of the sample. */
   readonly parts: ArmParts;
-  /** The parts of the rest sample of the same demo, or `null` before the rest sample. */
   readonly rest: ArmParts | null;
-  /** The bind facts of the arm. */
   readonly arm: ArmBind;
-  /** The skin, for the bone of an edge. */
   readonly mesh: Pick<BodyMesh, 'joints' | 'weights'>;
 }
 
-/**
- * Gives the narrow axis of each ring of one posed arm, as {@link measureArm} reads it for the flat
- * share.
- *
- * @param arm The bind facts of the arm.
- * @param matrices The skin matrices of the pose.
- * @param posed The posed places of the vertices.
- * @returns The narrow axis of each ring, in meters, or `NaN` for a ring that the flat share skips.
- */
 function ringNarrows(
   arm: ArmBind,
   matrices: ArrayLike<number>,
@@ -2771,17 +2091,6 @@ function ringNarrows(
   });
 }
 
-/**
- * Gives the value of a measure of `--explain` for one posed arm, as {@link measureArm} gives it
- * against a reference: the stretch from the edge lengths of the reference, or the flat share
- * against the narrow axes of the reference.
- *
- * @param measure The measure.
- * @param arm The bind facts of the arm.
- * @param parts The parts of the sample.
- * @param reference The parts of the reference sample, or `null` for the bind pose.
- * @returns The value.
- */
 function partValue(
   measure: Explained,
   arm: ArmBind,
@@ -2807,14 +2116,6 @@ function partValue(
   return Number.isFinite(least) ? least : 1;
 }
 
-/**
- * Names the joint with the most weight on the two vertices of an edge.
- *
- * @param mesh The skin.
- * @param a The first vertex.
- * @param b The second vertex.
- * @returns The name of the body bone, or `joint <index>` for an extra joint.
- */
 function edgeBone(mesh: Pick<BodyMesh, 'joints' | 'weights'>, a: number, b: number): string {
   const sums = new Map<number, number>();
   for (const v of [a, b]) {
@@ -2827,35 +2128,15 @@ function edgeBone(mesh: Pick<BodyMesh, 'joints' | 'weights'>, a: number, b: numb
   return BODY_BONES[joint] ?? `joint ${joint}`;
 }
 
-/**
- * Gives the two vertices of an edge of the faces of the forearm and the paw.
- *
- * @param arm The bind facts of the arm.
- * @param k The index of the edge in {@link ArmBind.lengths}: three for each face.
- * @returns The vertex at the start of the edge and the vertex at its end.
- */
 function edgeEnds(arm: ArmBind, k: number): [number, number] {
   const face = Math.floor(k / 3);
   return [arm.lower[k] ?? 0, arm.lower[face * 3 + ((k + 1) % 3)] ?? 0];
 }
 
-/**
- * Writes a length in cm.
- *
- * @param meters The length, in meters.
- * @returns The text, such as `1.25`.
- */
 function cm(meters: number | undefined): string {
   return meters === undefined || !Number.isFinite(meters) ? '-' : (meters * 100).toFixed(2);
 }
 
-/**
- * Writes the tables of the worst edges of the stretch of one arm in its worst sample: the edges
- * that grow most from the reference of the gate, the rest sample.
- *
- * @param worst The worst sample.
- * @returns The lines of the table.
- */
 function stretchRows(worst: PartSample): string[] {
   const { arm, parts, rest, mesh } = worst;
   const from = rest?.lengths ?? arm.lengths;
@@ -2863,7 +2144,6 @@ function stretchRows(worst: PartSample): string[] {
   const order = Array.from(arm.lengths, (...[, k]) => k).toSorted(
     (x, y) => (parts.lengths[y] ?? 0) - (from[y] ?? 0) - ((parts.lengths[x] ?? 0) - (from[x] ?? 0)),
   );
-  // Two faces share an edge, so each edge gets one row with the faces of each of its sides.
   const edges = new Map<string, { readonly k: number; readonly faces: number[] }>();
   for (const k of order) {
     const [a, b] = edgeEnds(arm, k);
@@ -2901,14 +2181,6 @@ function stretchRows(worst: PartSample): string[] {
   return lines;
 }
 
-/**
- * Writes the table of the rings of the flat share of one arm in its worst sample, the flattest
- * ring against the bind first.
- *
- * @param worst The worst sample.
- * @param side The side of the arm.
- * @returns The lines of the table.
- */
 function flatRows(worst: PartSample, side: Side): string[] {
   const { arm, parts, rest } = worst;
   const ratio = (value: number | undefined, from: number | undefined): string => {
@@ -2940,26 +2212,15 @@ function flatRows(worst: PartSample, side: Side): string[] {
   return lines;
 }
 
-/** The part of a rest sample that shrinks most from the bind ({@link restShrink}). */
 interface RestShrink {
-  /** The edge or the ring, with its bone. */
   readonly part: string;
-  /** The change of the edge as a signed share of the upper arm, or the share of the ring. */
   readonly value: number;
-  /** The shrink: the edge shorter than in the bind, or the ring narrower, 0 for none. */
   readonly shrink: number;
 }
 
 /**
- * Gives the part of a rest sample that shrinks most from the bind: the edge whose length falls
- * most, as a share of the upper arm, or the ring whose narrow axis falls most, as a share of the
- * bind. A short edge in the rest makes each stretch from the rest larger, and a narrow ring makes
- * each flat share from the rest larger.
- *
- * @param measure The measure.
- * @param entry The rest sample.
- * @param side The side of the arm.
- * @returns The part, its change, and the shrink.
+ * A short edge in the rest makes each stretch from the rest larger, and a narrow ring makes each
+ * flat share from the rest larger.
  */
 function restShrink(measure: Explained, entry: PartSample, side: Side): RestShrink {
   const { arm, parts, mesh } = entry;
@@ -2990,20 +2251,6 @@ function restShrink(measure: Explained, entry: PartSample, side: Side): RestShri
   return best;
 }
 
-/**
- * Explains one measure of the gate for one role (`--explain`): the value of each arm in each
- * sample set against the rest sample and against the bind, with the mark `MOVES` when the stretch
- * from the rest is larger than from the bind (the rest sample moves the reference of the gate),
- * the part of the rest sample of each demo that shrinks most from the bind ({@link restShrink}),
- * and the worst edges or rings of the worst sample of each arm.
- *
- * @param role The name of the role.
- * @param source The role.
- * @param demos The demos.
- * @param step The step of the play, in seconds.
- * @param measure The measure.
- * @returns The lines.
- */
 function explainLines(
   role: string,
   source: RoleSource,
@@ -3031,7 +2278,6 @@ function explainLines(
           lengths: lowerLengths(arm, posed),
           narrows: ringNarrows(arm, bodyPose.matrices, posed),
         };
-        // The rest sample of a demo comes first, and the stretch of the gate counts from it.
         if (set === 'rest') {
           restOf[side] = parts;
         }
@@ -3091,8 +2337,6 @@ function explainLines(
         limit.up,
       );
       const value = (stats: SetStats): number => (limit.stat === 'p5' ? stats.p5 : stats.p95);
-      // The stretch from the rest is larger than from the bind only when the rest sample
-      // shrinks edges that the samples of the set stretch.
       const moves = fromRest && value(rest) > value(bind);
       if (moves) {
         moved.push(`${side} ${set}`);
@@ -3176,16 +2420,6 @@ function explainLines(
   return lines;
 }
 
-/**
- * Explains a measure for one role of the command line in this tree (`--explain`), over the demos
- * of `--demo` or all demos, at the step of `--step` or {@link GATE_STEP}.
- *
- * @param role The role.
- * @param measure The measure.
- * @param options The command line.
- * @returns The lines of {@link explainLines}.
- * @throws Error for a demo of `--demo` that does not exist.
- */
 async function explainRole(
   role: string,
   measure: Explained,
@@ -3200,48 +2434,25 @@ async function explainRole(
   return explainLines(role, source, demos, options.step ?? GATE_STEP, measure);
 }
 
-/** The format version of {@link WorldJson}. */
 const WORLD_FORMAT = 1;
 
-/** The numbers of each sample of one arm in {@link WorldSamples}: a place for each bone, a palm. */
 const WORLD_STRIDE = BIND_BONES.length * 3 + 3;
 
-/** The posed joints and palms of one role at each sample of the gate (`--world`). */
 interface WorldSamples {
-  /** The label of each sample: the demo and the time. */
   readonly labels: readonly string[];
-  /**
-   * For each sample of each arm: the posed head of each bone of {@link BIND_BONES} in meters, then
-   * the unit palm, as {@link WORLD_STRIDE} numbers.
-   */
   readonly arms: Readonly<Record<Side, readonly number[]>>;
 }
 
-/** The JSON text of a child of `--world` for one tree. */
 interface WorldJson {
-  /** The format version ({@link WORLD_FORMAT}). */
   readonly version: number;
-  /** The samples of each role. */
   readonly roles: Readonly<Partial<Record<string, WorldSamples>>>;
 }
 
-/** A move of a joint above this distance, in meters, is no longer the same bone. */
 const WORLD_MOVE = 1e-4;
 
-/** A turn of a palm above this angle, in degrees, is no longer the same palm. */
 const WORLD_TURN = 0.1;
 
-/**
- * Gives the posed head of each bone of {@link BIND_BONES} and the posed palm of each arm at each
- * sample of the rest, the play, and the lift of `probeFolds()`: the bind head and the bind palm
- * through the skin matrix of the bone. A body with another bind in the same pose of the bones
- * gives the same places and palms.
- *
- * @param role The role.
- * @param demos The demos.
- * @param step The step of the play, in seconds.
- * @returns The samples.
- */
+/** A body with another bind in the same pose of the bones gives the same places and palms. */
 function probeWorld(role: RoleSource, demos: readonly DemoFile[], step: number): WorldSamples {
   const labels: string[] = [];
   const arms: Record<Side, number[]> = { L: [], R: [] };
@@ -3266,33 +2477,16 @@ function probeWorld(role: RoleSource, demos: readonly DemoFile[], step: number):
   return { labels, arms };
 }
 
-/** The largest move of one arm of one role between two trees (`--world`). */
 interface WorldMove {
-  /** The role. */
   readonly role: string;
-  /** The arm. */
   readonly side: Side;
-  /** The number of samples that both trees have. */
   readonly samples: number;
-  /** The largest move of a posed joint, in meters. */
   readonly move: number;
-  /** The bone and the sample of the largest move. */
   readonly moveAt: string;
-  /** The largest turn of the posed palm, in degrees. */
   readonly turn: number;
-  /** The sample of the largest turn. */
   readonly turnAt: string;
 }
 
-/**
- * Gives the largest move of the posed joints and the largest turn of the posed palm of each arm
- * between the samples of the base and of the working tree with the same label.
- *
- * @param role The role.
- * @param base The samples of the base.
- * @param tree The samples of the working tree.
- * @returns The move of each arm.
- */
 function worldMoves(role: string, base: WorldSamples, tree: WorldSamples): WorldMove[] {
   const index = new Map(base.labels.map((label, k) => [label, k]));
   return SIDES.map((side) => {
@@ -3319,8 +2513,6 @@ function worldMoves(role: string, base: WorldSamples, tree: WorldSamples): World
       const palm = BIND_BONES.length * 3;
       const [tx = 0, ty = 0, tz = 0] = [0, 1, 2].map((c) => at(tree.arms[side], k, palm + c));
       const [bx = 0, by = 0, bz = 0] = [0, 1, 2].map((c) => at(base.arms[side], b, palm + c));
-      // The angle from the cross product and the dot product stays exact near 0°, where an arc
-      // cosine of the rounded palms gives about 0.1°.
       const cross = Math.hypot(ty * bz - tz * by, tz * bx - tx * bz, tx * by - ty * bx);
       const angle = (Math.atan2(cross, tx * bx + ty * by + tz * bz) * 180) / Math.PI;
       if (angle > turn) {
@@ -3333,15 +2525,6 @@ function worldMoves(role: string, base: WorldSamples, tree: WorldSamples): World
   });
 }
 
-/**
- * Writes the table of `--world`: the largest move of a posed joint and the largest turn of the
- * posed palm of each arm, with `SAME` when both stay within {@link WORLD_MOVE} and
- * {@link WORLD_TURN}, and `MOVED` else.
- *
- * @param moves The moves of each arm of each role.
- * @param ref The commit of the base.
- * @returns The lines.
- */
 function worldLines(moves: readonly WorldMove[], ref: string): string[] {
   return [
     `The posed joints (${BIND_BONES.join(', ')}) and palms of the working tree against ${ref}, at each sample of the rest, the play, and the lift that both trees have. SAME: no joint moves more than ${(WORLD_MOVE * 100).toFixed(2)} cm, and no palm turns more than ${WORLD_TURN}°.`,
@@ -3355,13 +2538,6 @@ function worldLines(moves: readonly WorldMove[], ref: string): string[] {
   ];
 }
 
-/**
- * Runs `--world` on each role: the base and the working tree, each in a child process
- * (`probeBeside()`), with the gate of the working tree on both.
- *
- * @param options The command line, with a base.
- * @returns The exit code: 1 when a joint or a palm of an arm moves.
- */
 async function checkWorld(options: CheckArgs): Promise<number> {
   const base = options.base ?? '';
   const started = performance.now();
@@ -3393,21 +2569,12 @@ async function checkWorld(options: CheckArgs): Promise<number> {
 }
 
 /**
- * The mark of a child of the tool on its command line: a child writes {@link ArmJson} into the
- * file of `--json`, and a run with no mark writes the lines of the gate there ({@link GateFile}).
- * A child of `--base` and `--states` runs the gate of the working tree, so each child has the mark.
+ * A child writes {@link ArmJson} into the file of `--json`, and a run with no mark writes the lines
+ * of the gate there ({@link GateFile}). A child of `--base` and `--states` runs the gate of the
+ * working tree, so each child has the mark.
  */
 const CHILD = '--child';
 
-/**
- * Runs the tool as a child ({@link CHILD}): it measures the roles of the command line in this
- * tree, and writes {@link ArmJson} into the file of `--json`. A role that the tree does not have goes into
- * `missing`. With `--glb <file>`, the tool runs again in a copy of `src/` with the body of
- * the file (`tools/rig/src/glb-swap.ts`).
- *
- * @param args The arguments, with {@link CHILD} and `--json <file>` at the end.
- * @returns The exit code.
- */
 async function childMain(args: readonly string[]): Promise<number> {
   const { glb, rest } = takeGlb(args);
   const roles = rest.filter((arg, i) => !arg.startsWith('--') && !rest[i - 1]?.startsWith('--'));
@@ -3464,13 +2631,8 @@ async function childMain(args: readonly string[]): Promise<number> {
 }
 
 /**
- * Sets the hold changes of a run in memory, with the scale of the size rule of each recast role,
- * as the cast matrix gives it (`setRecastHolds()` of `tools/rig/src/recast-scale.ts`). The module of the
- * rule loads only for a recast role, because the probe tree of an older commit can lack it.
- *
- * @param roles The roles of the run.
- * @param holds The hold changes of `--set`, or `''`.
- * @returns The changes with a function that puts the old values back, or `null` for no change.
+ * The module of the size rule loads only for a recast role, because the probe tree of an older
+ * commit can lack it.
  */
 async function setRunHolds(
   roles: readonly string[],
@@ -3483,27 +2645,15 @@ async function setRunHolds(
   return setRecastHolds(roles, holds);
 }
 
-/**
- * Reads the JSON text of a child.
- *
- * @param text The text.
- * @returns The JSON.
- */
 function readArmJson(text: string): ArmJson {
   // SAFETY: the text comes from childMain() of this tool, and probeFormat() checked its version.
   return JSON.parse(text) as ArmJson;
 }
 
 /**
- * Gives the cache file of the JSON text of a role of the working tree (`treeCacheFile()` of
- * `tools/site/src/ref-tree.ts`). The key holds the tree of `src/`, `tools/`, and the demos of the working
- * tree, which holds the code of the gate, {@link ARM_FORMAT}, and the arguments of the role. A run
- * with `--glb`, whose file is outside the tree, or with `PROBE_NO_CACHE=1` has no cache. The
+ * A run with `--glb`, whose file is outside the tree, or with `PROBE_NO_CACHE=1` has no cache. The
  * function of the key loads only here, because an older tree does not export it, and a probe of
  * such a commit copies the gate into its tree.
- *
- * @param args The arguments of the role on the working tree, with no `--json`.
- * @returns The file, or `null`.
  */
 async function armCacheFile(args: readonly string[]): Promise<string | null> {
   if (args.includes('--glb') || process.env[PROBE_NO_CACHE] === '1') {
@@ -3513,15 +2663,6 @@ async function armCacheFile(args: readonly string[]): Promise<string | null> {
   return treeCacheFile('arm-check.ts', [`format ${ARM_FORMAT}`, ...args]);
 }
 
-/**
- * Measures one role in a child process: the working tree, and the base beside it. The text of the
- * working tree comes from its cache when the key is the same ({@link armCacheFile}), and the run
- * then prints `tree: cached`.
- *
- * @param role The role.
- * @param options The command line.
- * @returns The reports of the working tree and of the base, or `null` for no base.
- */
 async function measureRole(
   role: string,
   options: CheckArgs,
@@ -3563,14 +2704,6 @@ async function measureRole(
   return { tree: readArmJson(text).roles[role] ?? null, base: null };
 }
 
-/**
- * Runs a function on each item, with at most a number of calls at the same time.
- *
- * @param items The items.
- * @param jobs The largest number of calls at the same time.
- * @param work The function.
- * @returns The results, in the order of the items.
- */
 export async function eachLimited<T, R>(
   items: readonly T[],
   jobs: number,
@@ -3592,22 +2725,11 @@ export async function eachLimited<T, R>(
 }
 
 /**
- * The scripts of the gate that `--base` and `--states` copy into the tree of each commit. The size
- * rule of a recast role ({@link setRunHolds}) goes with the gate, so that both trees measure the
- * recast pair at the size of their own rule.
+ * The size rule of a recast role ({@link setRunHolds}) goes with the gate, so that both trees
+ * measure the recast pair at the size of their own rule.
  */
 const GATE_SCRIPTS: readonly string[] = ['arm-check.ts', 'recast-scale.ts'];
 
-/**
- * Opens the probe tree of each commit (`withProbeTree()` of `tools/site/src/ref-tree.ts`), with the gate of
- * the working tree in place of the gate of the commit, and gives the folders to a function. Each
- * folder goes away at the end, also after a failure or a stop.
- *
- * @param refs The commits.
- * @param use The function that reads the folders, in the order of the commits.
- * @param dirs The folders that are open already.
- * @returns The result of the function.
- */
 function withStateTrees<T>(
   refs: readonly string[],
   use: (dirs: readonly string[]) => Promise<T>,
@@ -3623,22 +2745,11 @@ function withStateTrees<T>(
   });
 }
 
-/** The reports of the roles on one state of `--states`, or on the working tree. */
 interface StateRun {
-  /** The name of the column: the commit as the command line gives it, or `tree`. */
   readonly name: string;
-  /** The report of each role, or `null` for a role that the state does not have. */
   readonly reports: ReadonlyMap<string, RoleReport | null>;
 }
 
-/**
- * Runs the gate of the working tree on the code of each commit of `--states`, each role in a child
- * process in the tree of the commit, and on the working tree ({@link measureRole}, with its
- * cache). At most `--jobs` children run at the same time.
- *
- * @param options The command line.
- * @returns The runs: one for each commit, then the working tree.
- */
 async function measureStates(options: CheckArgs): Promise<StateRun[]> {
   return withStateTrees(options.states, async (dirs) => {
     const work = [
@@ -3666,15 +2777,6 @@ async function measureStates(options: CheckArgs): Promise<StateRun[]> {
   });
 }
 
-/**
- * Writes the table of `--states`: one row for each measure of each arm of each role, and one column
- * for each run, with the value of the gate and the mark `FAIL` of a value over its limit, as the
- * gate with no base gives it.
- *
- * @param roles The roles.
- * @param runs The runs, one column each.
- * @returns The lines of the table.
- */
 function stateLines(roles: readonly string[], runs: readonly StateRun[]): string[] {
   const lines = [
     `| Role | Arm | Measure (limit) | ${runs.map((run) => run.name).join(' | ')} |`,
@@ -3703,16 +2805,8 @@ function stateLines(roles: readonly string[], runs: readonly StateRun[]): string
 }
 
 /**
- * Runs the gate on each variant of `--variant`: one child for each variant of each role
- * ({@link measureRole}), with the `--set` options of the variant alone, so that each result is
- * the result of a run with these options and has its cache by tree. At most `--jobs` children
- * run at the same time. With `--base`, the first variant of each role runs first, so that the
- * other variants read the base from its cache. The tool writes one table with a block of rows for
- * each variant ({@link variantLines}), and the details of each value that does not pass, or of
- * each value with `--long`.
- *
- * @param options The command line, with variants.
- * @returns The exit code: 1 when a value of a variant fails.
+ * With `--base`, the first variant of each role runs first, so that the other variants read the
+ * base from its cache.
  */
 async function checkVariants(options: CheckArgs): Promise<number> {
   const started = performance.now();
@@ -3789,11 +2883,6 @@ async function checkVariants(options: CheckArgs): Promise<number> {
   return blocks.some(({ rows }) => rows.some((row) => row.verdict === 'FAIL')) ? 1 : 0;
 }
 
-/**
- * Runs the tool from the command line.
- *
- * @returns The exit code: 1 when a value fails.
- */
 async function main(): Promise<number> {
   const args = process.argv.slice(2);
   if (args.includes(CHILD)) {
@@ -3802,7 +2891,6 @@ async function main(): Promise<number> {
   const options = checkArgs(args);
   const { glb, rest } = takeGlb(args);
   if (options.explain && glb) {
-    // The explain runs again in a copy of `src/` with the body of the file.
     const source = findRole(options.roles[0] ?? '');
     if (!source) {
       throw new Error(`No role has the name ${options.roles.join(', ')}.`);

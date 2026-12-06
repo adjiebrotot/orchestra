@@ -7,11 +7,11 @@
  * crossings of its angle, and its tempo is 60 divided by that time.
  *
  * A row with a limit gives the song time over the limit: the sum of the events faster than the
- * limit (with {@link LIMIT_SLACK}), for the player with the most. The sway and the singer sway take `--limit`, and the
- * conducted beat takes {@link CONDUCTED_LIMIT}. The verdict is `FAIL` when a row has more than
- * {@link MAX_OVER_SEC} over its limit, and the tool then exits with 1. With `--base <ref>`, the
- * commit and the working tree run at the same time, each in a child process (`probeBeside()`),
- * and the tool prints one table for each file with the values of both.
+ * limit (with {@link LIMIT_SLACK}), for the player with the most. The sway and the singer sway take
+ * `--limit`, and the conducted beat takes {@link CONDUCTED_LIMIT}. The verdict is `FAIL` when a
+ * row has more than {@link MAX_OVER_SEC} over its limit, and the tool then exits with 1. With
+ * `--base <ref>`, the commit and the working tree run at the same time, each in a child process
+ * (`probeBeside()`), and the tool prints one table for each file with the values of both.
  *
  * `--trace <from>-<to>` prints the side sway of the spine of one player of one file at steps of
  * {@link TRACE_STEP} ({@link traceLines}): the player of `--player`, or the player with the largest
@@ -39,142 +39,77 @@ import { PLAYING, allAudible, sceneOf } from '@pawchestra/core/pose/test-scene.t
 import type { TestScene } from '@pawchestra/core/pose/test-scene.ts';
 import { buildTimeline } from '@pawchestra/core/score/timeline.ts';
 
-/** The usage text of `pnpm beat-rates`. */
 const USAGE =
   'Usage: pnpm beat-rates [--midi <path>]... [--demo <id>]... [--limit <bpm>] [--step <s>] [--base <ref>] [--json <file>], or pnpm beat-rates --midi <path> | --demo <id> --trace <from>-<to> [--player <n>] [--base <ref>]';
 
-/** The format version of the JSON text of `--json` (`formatVersion()` of `tools/site/src/ref-tree.ts`). */
 const RATES_FORMAT = 1;
 
-/**
- * The default limit of the sway tempo, in sides for each minute: the limit of the felt pulse
- * (`PULSE_TEMPO` of `packages/core/src/score/beats.ts`).
- */
 const DEFAULT_LIMIT = 120;
 
-/**
- * The limit of the conducted beat, in beats for each minute: the beat tempo from which a bar gets
- * fewer conducted beats (`ONE_BEAT_TEMPO` of `packages/core/src/score/beats.ts`). The tool keeps its own copy,
- * because a commit of `--base` can lack the export.
- */
 const CONDUCTED_LIMIT = 168;
 
-/**
- * The share above a limit that an event can have and still count as within it. The seeded timing
- * offsets of up to 20 ms (`PLAYER_OFFSETS` of `packages/core/src/pose/plan.ts`) and the sample step move a
- * measured sway side by a few percent, so a pulse of exactly the limit measures up to about 1%
- * above it.
- */
 const LIMIT_SLACK = 0.03;
 
-/** The most song time over a limit that passes, in seconds: a short bar, such as a pickup. */
 const MAX_OVER_SEC = 2;
 
-/** The default step of the pose samples, in song seconds. */
 const DEFAULT_STEP = 0.02;
 
-/** The step of the samples of `--trace`, in song seconds. */
 const TRACE_STEP = 0.01;
 
-/** The most samples of `--trace`: 20 s at {@link TRACE_STEP}. */
 const TRACE_SAMPLES = 2001;
 
-/** The format version of the JSON text of `--trace` with `--json`. */
 const TRACE_FORMAT = 1;
 
-/** The smallest peak of a sway side that counts, in radians. A smaller side is noise of a fade. */
 const MIN_PEAK = 0.05 * (Math.PI / 180);
 
-/** The largest angle that counts as no sway, in radians: the rounding of a rotation. */
 const ZERO_ANGLE = 1e-5;
 
-/** The options of `pnpm beat-rates`. */
 interface RatesOptions {
-  /** The MIDI files to probe, by path. */
   readonly midi: readonly string[];
-  /** The demos to probe, with no `.mid`. All demos when both lists are empty. */
   readonly demos: readonly string[];
-  /** The limit of the sway tempo. */
   readonly limit: number;
-  /** The step of the pose samples, in seconds. */
   readonly step: number;
-  /** The commit, the branch, or the tag to compare with the working tree, or `null`. */
   readonly base: string | null;
-  /** The file into which the tool writes its rows as JSON, or `null` for none. */
   readonly json: string | null;
-  /** The range of song times of `--trace`, or `null` for the rates. */
   readonly trace: TraceRange | null;
-  /** The player of `--player`, by its index in the layout, or `null` for the player of the trace. */
   readonly player: number | null;
 }
 
-/** The range of song times of `--trace`, in seconds. */
 interface TraceRange {
-  /** The first song time. */
   readonly from: number;
-  /** The last song time. */
   readonly to: number;
 }
 
-/** The sway of each player of one file over the range of `--trace`, as the JSON of a child. */
 interface SwayTrace {
-  /** The format version ({@link TRACE_FORMAT}). */
   readonly version: number;
-  /** The name of the file. */
   readonly file: string;
-  /** The name of each player, such as `rabbit violin (seat 0)`, by its index in the layout. */
   readonly players: readonly string[];
-  /** The song time of each sample, in seconds. */
   readonly times: readonly number[];
-  /** The side sway of the spine of each player at each sample, in degrees. */
   readonly angles: readonly (readonly number[])[];
 }
 
-/** One event of a motion: the tempo from it to the next event. */
 interface TempoEvent {
-  /** The tempo, in events for each minute. */
   readonly tempo: number;
-  /** The song time of the event, in seconds. */
   readonly at: number;
-  /** The player of the event, for the time over the limit. 0 for a motion of the whole stage. */
   readonly group: number;
 }
 
-/** The rate of one motion over a song. */
 interface MotionRate {
-  /** The name of the motion. */
   readonly motion: string;
-  /** The median tempo, in events for each minute, or `null` with no event. */
   readonly p50: number | null;
-  /** The largest tempo, or `null` with no event. */
   readonly max: number | null;
-  /** The song time of the largest tempo, in seconds. */
   readonly atSec: number | null;
-  /** The number of events. */
   readonly count: number;
-  /** A note, such as the conducted patterns. */
   readonly note: string;
-  /** The limit of the tempo, or `null` for a motion with no limit. */
   readonly limit: number | null;
-  /** The song time over the limit, in seconds, for the player with the most. */
   readonly overSec: number;
 }
 
-/** The rates of one file. */
 interface FileRates {
-  /** The name of the file. */
   readonly file: string;
-  /** The rows of the motions. */
   readonly rates: readonly MotionRate[];
 }
 
-/**
- * Reads the options of the command line.
- *
- * @param args The arguments after the script.
- * @returns The options.
- * @throws Error if an option is not known, has no value, or has a value that is not a number.
- */
 function parseOptions(args: readonly string[]): RatesOptions {
   const midi: string[] = [];
   const demos: string[] = [];
@@ -192,7 +127,6 @@ function parseOptions(args: readonly string[]): RatesOptions {
     }
     switch (flag) {
       case '--midi':
-        // The path is absolute, so that the child on the commit of --base reads the same file.
         midi.push(midiPath(value));
         break;
       case '--demo':
@@ -232,14 +166,6 @@ function parseOptions(args: readonly string[]): RatesOptions {
   return { midi, demos, limit, step, base, json, trace, player };
 }
 
-/**
- * Reads the range of `--trace`, such as `12-13.5`.
- *
- * @param text The value of the option.
- * @returns The range.
- * @throws Error for a text of another form, a range whose end is not after its start, or a range
- *   of more than {@link TRACE_SAMPLES} samples.
- */
 function traceRange(text: string): TraceRange {
   const found = /^(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)$/.exec(text);
   const from = Number(found?.[1]);
@@ -257,14 +183,6 @@ function traceRange(text: string): TraceRange {
   return { from, to };
 }
 
-/**
- * Reads a positive number of the command line.
- *
- * @param flag The option, for the message.
- * @param text The text of the number.
- * @returns The number.
- * @throws Error if the text is not a positive number.
- */
 function numberOf(flag: string, text: string): number {
   const value = Number(text);
   if (!Number.isFinite(value) || value <= 0) {
@@ -273,15 +191,6 @@ function numberOf(flag: string, text: string): number {
   return value;
 }
 
-/**
- * Gives the rate of a list of event times: the tempo of each gap between two events.
- *
- * @param motion The name of the motion.
- * @param times The event times, sorted.
- * @param note The note of the row.
- * @param limit The limit of the tempo, or `null`.
- * @returns The rate.
- */
 function rateOf(
   motion: string,
   times: readonly number[],
@@ -291,13 +200,6 @@ function rateOf(
   return rateRow(motion, eventsOf(times, 0), note, limit);
 }
 
-/**
- * Gives the events of a list of event times: the tempo of each gap between two events.
- *
- * @param times The event times, sorted.
- * @param group The player of the events.
- * @returns The events.
- */
 function eventsOf(times: readonly number[], group: number): TempoEvent[] {
   const events: TempoEvent[] = [];
   for (let k = 1; k < times.length; k++) {
@@ -309,15 +211,6 @@ function eventsOf(times: readonly number[], group: number): TempoEvent[] {
   return events;
 }
 
-/**
- * Makes the row of a motion from its events.
- *
- * @param motion The name of the motion.
- * @param events The events.
- * @param note The note of the row.
- * @param limit The limit of the tempo, or `null`.
- * @returns The row.
- */
 function rateRow(
   motion: string,
   events: readonly TempoEvent[],
@@ -348,13 +241,6 @@ function rateRow(
   };
 }
 
-/**
- * Gives the notated beat of each bar: the tempo of the beat unit (the denominator of the time
- * signature) at the downbeat, as the table of design 5.4 reads it.
- *
- * @param bytes The bytes of the file.
- * @returns The row of the notated beat.
- */
 function notatedRate(bytes: Uint8Array): MotionRate {
   const result = buildTimeline(bytes);
   if (!result.ok) {
@@ -378,54 +264,26 @@ function notatedRate(bytes: Uint8Array): MotionRate {
   return rateRow('notated beat', events, signatures.join(' '));
 }
 
-/** The x axis, for the sway of a spine. */
 const X_AXIS = new Vector3(1, 0, 0);
 
-/** The z axis, for the twist of a chest. */
 const Z_AXIS = new Vector3(0, 0, 1);
 
-/** The turned axis of an angle. Each call writes it before it reads it. */
 const axis = new Vector3();
 
-/** The rotation of a bone. Each call writes it before it reads it. */
 const rotation = new Quaternion();
 
-/**
- * Gives the side sway of a spine: the turn around z of its local rotation, read from the turned
- * x axis (`writeBody()` of `pose/pose-at.ts` turns the spine by y, then z, then x).
- *
- * @param rotations The local rotations of a pose.
- * @param bone The bone.
- * @returns The angle in radians.
- */
 function swayAngle(rotations: Float32Array, bone: number): number {
   rotation.fromArray(rotations, bone * 4);
   axis.copy(X_AXIS).applyQuaternion(rotation);
   return Math.asin(Math.max(-1, Math.min(1, axis.y)));
 }
 
-/**
- * Gives the turn of a chest around y, read from the turned z axis (the chest turns by y, then x).
- *
- * @param rotations The local rotations of a pose.
- * @param bone The bone.
- * @returns The angle in radians.
- */
 function twistAngle(rotations: Float32Array, bone: number): number {
   rotation.fromArray(rotations, bone * 4);
   axis.copy(Z_AXIS).applyQuaternion(rotation);
   return Math.atan2(axis.x, axis.z);
 }
 
-/**
- * Finds the sides of a sway in a series of angles: each run between two zero crossings whose peak
- * is at least {@link MIN_PEAK}. A crossing time comes from a linear step between two samples.
- *
- * @param times The sample times.
- * @param angles The angle at each sample.
- * @param group The player.
- * @returns The sides.
- */
 function sidesOf(times: Float64Array, angles: Float64Array, group: number): TempoEvent[] {
   const sides: TempoEvent[] = [];
   let start: number | null = null;
@@ -438,7 +296,6 @@ function sidesOf(times: Float64Array, angles: Float64Array, group: number): Temp
     }
     const a = angles[last] ?? 0;
     if (last < 0 || i - last > 2) {
-      // The first sway, or a sway after a stop: no side ends here.
       start = null;
       peak = Math.abs(b);
     } else if (Math.sign(a) !== Math.sign(b)) {
@@ -458,22 +315,11 @@ function sidesOf(times: Float64Array, angles: Float64Array, group: number): Temp
   return sides;
 }
 
-/** The sides of the sways of the players of a song. */
 interface SwaySides {
-  /** The sides of the spine sway of each player. */
   readonly sway: readonly TempoEvent[];
-  /** The sides of the chest twist of each singer. */
   readonly singer: readonly TempoEvent[];
 }
 
-/**
- * Samples the poses of a scene over the whole song and gives the sides of the spine sway of each
- * player and of the chest twist of each singer.
- *
- * @param scene The scene.
- * @param step The step of the samples, in seconds.
- * @returns The sides of the sways and of the singer sways.
- */
 function swaySides(scene: TestScene, step: number): SwaySides {
   const { plan, score, layout } = scene;
   const audible = allAudible(score);
@@ -502,15 +348,6 @@ function swaySides(scene: TestScene, step: number): SwaySides {
   return { sway, singer };
 }
 
-/**
- * Samples the side sway of the spine of each player of a file at each step of a range, as
- * {@link swaySides} samples it.
- *
- * @param file The name of the file.
- * @param bytes The bytes of the file.
- * @param range The range of song times.
- * @returns The trace.
- */
 function swayTrace(file: string, bytes: Uint8Array, range: TraceRange): SwayTrace {
   const { plan, score, layout } = sceneOf(bytes);
   const audible = allAudible(score);
@@ -534,15 +371,6 @@ function swayTrace(file: string, bytes: Uint8Array, range: TraceRange): SwayTrac
   return { version: TRACE_FORMAT, file, players, times, angles };
 }
 
-/**
- * Chooses the player of a trace: the player of `--player`, or the player with the largest sway
- * in the range of the working tree.
- *
- * @param trace The trace of the working tree.
- * @param asked The player of `--player`, or `null`.
- * @returns The index of the player.
- * @throws Error for a player that the file does not have.
- */
 function tracePlayer(trace: SwayTrace, asked: number | null): number {
   if (asked !== null) {
     if (asked >= trace.players.length) {
@@ -556,16 +384,6 @@ function tracePlayer(trace: SwayTrace, asked: number | null): number {
   return peaks.reduce((best, peak, p) => (peak > (peaks[best] ?? 0) ? p : best), 0);
 }
 
-/**
- * Writes the lines of `--trace`: the side sway of the spine of one player at each sample, in
- * degrees, with the angle of the commit before the angle of the working tree. The mark `side`
- * shows a zero crossing between a sample and the sample before.
- *
- * @param tree The trace of the working tree.
- * @param base The trace of the commit and its label, or `null`.
- * @param asked The player of `--player`, or `null`.
- * @returns The lines: a title and a table.
- */
 function traceLines(
   tree: SwayTrace,
   base: { readonly trace: SwayTrace; readonly label: string } | null,
@@ -608,14 +426,6 @@ function traceLines(
   return lines;
 }
 
-/**
- * Runs `--trace`: the trace of the working tree, and with `--base` the trace of the commit with this
- * script of the working tree in place of its own (`probeBeside()`). With `--json`, it writes the
- * trace of all players.
- *
- * @param options The options, with a trace.
- * @param trace The range of the trace.
- */
 async function runTrace(options: RatesOptions, trace: TraceRange): Promise<void> {
   if (options.base !== null) {
     const args = withoutOptions(process.argv.slice(2), ['--base', '--midi']);
@@ -647,12 +457,6 @@ async function runTrace(options: RatesOptions, trace: TraceRange): Promise<void>
   console.log(traceLines(result, null, options.player).join('\n'));
 }
 
-/**
- * Gives the rate of the bow changes of all bowed players: the start of each new bow.
- *
- * @param scene The scene.
- * @returns The rate of the bow changes.
- */
 function bowRate(scene: TestScene): MotionRate {
   const events: TempoEvent[] = [];
   for (const [p, player] of scene.plan.players.entries()) {
@@ -668,15 +472,6 @@ function bowRate(scene: TestScene): MotionRate {
   return rateRow('bow change', events, 'note-driven');
 }
 
-/**
- * Probes one file: the rows of each motion.
- *
- * @param file The name of the file.
- * @param bytes The bytes of the file.
- * @param step The step of the pose samples.
- * @param limit The limit of the sway tempo.
- * @returns The rates of the file.
- */
 function probeFile(file: string, bytes: Uint8Array, step: number, limit: number): FileRates {
   const scene = sceneOf(bytes);
   const { score, plan } = scene;
@@ -704,35 +499,14 @@ function probeFile(file: string, bytes: Uint8Array, step: number, limit: number)
   };
 }
 
-/**
- * Gives the verdict of a file: `FAIL` when a row has more than {@link MAX_OVER_SEC} over its
- * limit.
- *
- * @param rates The rates of the file.
- * @returns `PASS` or `FAIL`.
- */
 function verdictOf(rates: FileRates): 'PASS' | 'FAIL' {
   return rates.rates.some((r) => r.overSec > MAX_OVER_SEC) ? 'FAIL' : 'PASS';
 }
 
-/**
- * Writes a number with one decimal, or `-`.
- *
- * @param value The number, or `null`.
- * @returns The text.
- */
 function fixed(value: number | null): string {
   return value === null ? '-' : value.toFixed(1);
 }
 
-/**
- * Gives the lines of the table of one file. With the rates of a commit, each row gives the values
- * of the commit, then the values of the working tree.
- *
- * @param rates The rates of the working tree.
- * @param base The rates of the commit and its label, or `null`.
- * @returns The lines.
- */
 function tableLines(rates: FileRates, base: { rates: FileRates; label: string } | null): string[] {
   const verdict = verdictOf(rates);
   if (!base) {
@@ -765,13 +539,6 @@ function tableLines(rates: FileRates, base: { rates: FileRates; label: string } 
   return lines;
 }
 
-/**
- * Reads the files of the options: each `--midi` path and each `--demo`, or each demo.
- *
- * @param options The options.
- * @returns The name and the bytes of each file.
- * @throws Error if a demo is not known.
- */
 async function filesOf(options: RatesOptions): Promise<{ file: string; bytes: Uint8Array }[]> {
   const files = options.midi.map((path) => ({
     file: basename(path),
@@ -793,14 +560,6 @@ async function filesOf(options: RatesOptions): Promise<{ file: string; bytes: Ui
   return files;
 }
 
-/**
- * Probes the commit of `--base` and the working tree at the same time, each in a child process
- * (`probeBeside()`), and prints one table for each file.
- *
- * @param ref The commit, the branch, or the tag.
- * @param options The options, with the absolute paths of `--midi`.
- * @returns True when a file of the working tree fails.
- */
 async function compareRates(ref: string, options: RatesOptions): Promise<boolean> {
   const args = withoutOptions(process.argv.slice(2), ['--base', '--midi']);
   args.push(...options.midi.flatMap((path) => ['--midi', path]));
@@ -822,7 +581,6 @@ async function compareRates(ref: string, options: RatesOptions): Promise<boolean
   return tree.some((rates) => verdictOf(rates) === 'FAIL');
 }
 
-/** Runs the tool: `node tools/rig/src/beat-rates.ts [options]`. */
 async function main(): Promise<void> {
   const options = parseOptions(process.argv.slice(2));
   if (options.trace !== null) {

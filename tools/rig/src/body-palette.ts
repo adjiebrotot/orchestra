@@ -4,14 +4,8 @@ import type { Finish } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { clamp01 } from '@pawchestra/core/math.ts';
 
-/**
- * The map of another palette of a body (design 4.4, 4.5): the colors of the species of the
- * mesh, and the colors of the species that takes the palette.
- */
 export interface PaletteMap {
-  /** The colors of the species whose colors the mesh has, such as the red fox. */
   readonly from: SpeciesColors;
-  /** The colors of the species that takes the palette, such as the tan fox. */
   readonly to: SpeciesColors;
 }
 
@@ -21,15 +15,8 @@ export interface PaletteMap {
  */
 const SPREAD = 0.08;
 
-/** The classes of the colors of a species, in the order of their steps. */
 const CLASSES = ['fur', 'belly', 'accent'] as const;
 
-/**
- * Converts a linear color to Oklab (Björn Ottosson, 2020).
- *
- * @param rgb The linear color.
- * @returns L, a, b.
- */
 export function oklab([r, g, b]: Vec3): Vec3 {
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
@@ -41,12 +28,6 @@ export function oklab([r, g, b]: Vec3): Vec3 {
   ];
 }
 
-/**
- * Converts an Oklab color to a linear color, with each channel clipped to 0 to 1.
- *
- * @param lab L, a, b.
- * @returns The linear color.
- */
 export function linearOfOklab([lightness, a, b]: Vec3): Vec3 {
   const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
@@ -60,17 +41,12 @@ export function linearOfOklab([lightness, a, b]: Vec3): Vec3 {
 }
 
 /**
- * Gives the color map of another palette of a body (design 4.4, 4.5). The map moves the
- * Oklab color of each matte face
- * by the step from each color of the species of the mesh (the fur, the belly, and the accent) to
- * the same color of the other species. It blends the steps by the nearness of the face to each
- * color of the species of the mesh ({@link SPREAD}), and a face far from each color takes the step
- * of its nearest color. The hue step of the fur shrinks with the chroma of the face, so a face of
- * low chroma does not turn green. The faces of the other finishes, the gloss of the eyes and of
- * the nose, keep their colors.
- *
- * @param map The colors of the two species.
- * @returns The map of a linear color and its finish to the new linear color.
+ * The map moves the Oklab color of each matte face by the step from each color of the species of
+ * the mesh (the fur, the belly, and the accent) to the same color of the other species. It blends
+ * the steps by the nearness of the face to each color of the species of the mesh
+ * ({@link SPREAD}), and a face far from each color takes the step of its nearest color. The hue
+ * step of the fur shrinks with the chroma of the face, so a face of low chroma does not turn
+ * green. The faces of the other finishes, the gloss of the eyes and of the nose, keep their colors.
  */
 export function paletteMap(map: PaletteMap): (color: Vec3, finish: Finish) => Vec3 {
   const anchors = CLASSES.map((name) => oklab(srgb(map.from[name])));
@@ -100,7 +76,6 @@ export function paletteMap(map: PaletteMap): (color: Vec3, finish: Finish) => Ve
     const moved: [number, number, number] = [lab[0], lab[1], lab[2]];
     for (const [k, step] of steps.entries()) {
       const share = (shares[k] ?? 0) / total;
-      // The hue step of the fur shrinks with the chroma of the face.
       const hue = k === 0 ? chroma : 1;
       moved[0] += share * (step[0] ?? 0);
       moved[1] += share * hue * (step[1] ?? 0);

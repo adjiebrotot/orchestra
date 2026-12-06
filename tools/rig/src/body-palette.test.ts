@@ -5,13 +5,6 @@ import { srgb } from '@pawchestra/core/models/mesh.ts';
 import type { Vec3 } from '@pawchestra/core/models/tuples.ts';
 import { linearOfOklab, oklab, paletteMap } from './body-palette.ts';
 
-/**
- * Gives the Oklab distance of two linear colors.
- *
- * @param a The first color.
- * @param b The second color.
- * @returns The distance.
- */
 function distance(a: Vec3, b: Vec3): number {
   const [p, q] = [oklab(a), oklab(b)];
   return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);

@@ -54,53 +54,33 @@ import { SWEEP_ROLES } from '@pawchestra/core/pose/test-sweep-roles.ts';
 import { weightOn } from './skin-weight.ts';
 import { clamp01 } from '@pawchestra/core/math.ts';
 
-/** The text of the usage. */
 const USAGE = 'Usage: pnpm body-shape <role> [--demo <id>] [--base <ref>] [--json <file>]';
 
-/** The version of the JSON format of `--json`. */
 const FORM_FORMAT = 1;
 
-/** The number of heights of the trunk and of the back line. */
 const LEVELS = 10;
 
-/** The share of a ratio off 1 that the table marks. */
 const RATIO_LIMIT = 0.15;
 
-/** The difference of a back bulge that the table marks, in centimeters. */
 const BULGE_LIMIT = 1;
 
-/** One measure. */
 interface FormRow {
-  /** The name, such as `W3` or `paw L above hips`. */
   readonly name: string;
-  /** The value, in centimeters. */
   readonly value: number;
 }
 
-/** A point of a cut of the mesh. */
 interface CutPoint {
-  /** The point in the 2D axes of the cut. */
   readonly flat: readonly [number, number];
-  /** The point in 3D. */
   readonly point: Vec3;
-  /** The weight of the leg bones. */
   readonly leg: number;
-  /** The weight of the arm bones. */
   readonly arm: number;
 }
 
-/** A cut of the mesh by a plane: its points and its loops of segments. */
 interface MeshCut {
   readonly points: readonly CutPoint[];
   readonly loops: readonly (readonly (readonly [number, number])[])[];
 }
 
-/**
- * Gives the indices of the body bones whose names match a pattern.
- *
- * @param pattern The pattern.
- * @returns The indices.
- */
 function boneSet(pattern: RegExp): ReadonlySet<number> {
   const set = new Set<number>();
   for (const [i, name] of BODY_BONES.entries()) {
@@ -111,51 +91,24 @@ function boneSet(pattern: RegExp): ReadonlySet<number> {
   return set;
 }
 
-/** The bones of the legs. */
 const LEG_BONES = boneSet(/thigh|shin|foot|toes/);
 
-/** The bones of the arms. */
 const ARM_BONES = boneSet(/upper_arm|forearm|hand|fingers|elbow|wrist/);
 
-/** The bones that the bind back line leaves out: the limbs, the tail, and the head. */
 const NOT_BACK = boneSet(
   /upper_arm|forearm|hand|fingers|elbow|wrist|thigh|shin|foot|toes|^tail|^head|^ear|^eye|jaw/,
 );
 
-/** The bones that the posed back line leaves out: the legs and the tail. */
 const NOT_POSED_BACK = boneSet(/thigh|shin|foot|toes|^tail/);
 
-/**
- * Gives a point of a list of positions.
- *
- * @param positions The positions.
- * @param v The vertex.
- * @returns The point.
- */
 function pointAt(positions: ArrayLike<number>, v: number): Vec3 {
   return [positions[v * 3] ?? 0, positions[v * 3 + 1] ?? 0, positions[v * 3 + 2] ?? 0];
 }
 
-/**
- * Gives the dot product of two vectors.
- *
- * @param a The first vector.
- * @param b The second vector.
- * @returns The product.
- */
 function dot(a: Vec3, b: Vec3): number {
   return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 }
 
-/**
- * Cuts the bind mesh by the plane through a point with a normal, and joins the segments into
- * loops.
- *
- * @param mesh The mesh.
- * @param center The point of the plane, which is the origin of the 2D axes.
- * @param axes The normal of the plane and the two axes of the cut.
- * @returns The cut.
- */
 function cutMesh(mesh: BodyMesh, center: Vec3, axes: readonly [Vec3, Vec3, Vec3]): MeshCut {
   const [normal, s, w] = axes;
   const ids = new Map<string, number>();
@@ -231,13 +184,6 @@ function cutMesh(mesh: BodyMesh, center: Vec3, axes: readonly [Vec3, Vec3, Vec3]
   return { points, loops: [...loops.values()] };
 }
 
-/**
- * Gives the loops of a cut that hold a 2D point, from the smallest to the largest.
- *
- * @param cut The cut.
- * @param at The point.
- * @returns The loops.
- */
 function loopsAround(
   cut: MeshCut,
   at: readonly [number, number],
@@ -259,12 +205,6 @@ function loopsAround(
   return cut.loops.filter(holds).toSorted((a, b) => a.length - b.length);
 }
 
-/**
- * Gives the perimeter of the convex hull of 2D points.
- *
- * @param points The points.
- * @returns The perimeter.
- */
 function hullPerimeter(points: readonly (readonly [number, number])[]): number {
   const sorted = points.toSorted((a, b) => a[0] - b[0] || a[1] - b[1]);
   const cross = (o: readonly number[], a: readonly number[], b: readonly number[]): number =>
@@ -289,12 +229,6 @@ function hullPerimeter(points: readonly (readonly [number, number])[]): number {
   return sum;
 }
 
-/**
- * Measures the trunk widths and depths of the bind mesh.
- *
- * @param rig The body rig.
- * @returns The rows.
- */
 function trunkRows(rig: BodyRig): FormRow[] {
   const heads = rig.body.heads;
   const bottom = rig.body.seatHeight ?? heads.hips[1];
@@ -333,7 +267,6 @@ function trunkRows(rig: BodyRig): FormRow[] {
   return rows;
 }
 
-/** A limb bone of the body with two sides. */
 type LimbBone = 'upper_arm' | 'forearm' | 'hand' | 'thigh' | 'shin' | 'foot';
 
 /**
@@ -341,12 +274,8 @@ type LimbBone = 'upper_arm' | 'forearm' | 'hand' | 'thigh' | 'shin' | 'foot';
  * convex hull of the points of the cut on its side of the middle, so that a thigh that joins the
  * other thigh in the cut keeps its own girth.
  *
- * @param rig The body rig.
- * @param from The bone at the start of the limb part, such as `upper_arm`.
- * @param to The bone at its end, such as `forearm`.
  * @param ownWeight True to take only the points with more than half of their weight on a limb,
  *   for a thigh that the cut joins to the belly.
- * @returns The girth in centimeters.
  */
 function limbGirth(rig: BodyRig, from: LimbBone, to: LimbBone, ownWeight = false): number {
   let sum = 0;
@@ -372,13 +301,6 @@ function limbGirth(rig: BodyRig, from: LimbBone, to: LimbBone, ownWeight = false
   return sum * 100;
 }
 
-/**
- * Measures the gap between the inner sides of the legs near a joint of the bind mesh.
- *
- * @param rig The body rig.
- * @param joint The joint, such as `shin` for the knee.
- * @returns The gap in centimeters.
- */
 function legGap(rig: BodyRig, joint: 'shin' | 'foot'): number {
   const left = rig.body.heads[`${joint}_L`];
   const right = rig.body.heads[`${joint}_R`];
@@ -402,19 +324,7 @@ function legGap(rig: BodyRig, joint: 'shin' | 'foot'): number {
   return (innerR - innerL) * 100;
 }
 
-/**
- * Measures the bulge of the back line from the side: at 10 heights from the hips joint to the
- * neck joint, the rear outline (the largest z) of the points off the bones of `skip`, and the
- * largest distance of that outline behind the chord from the waist to the last height. A view at
- * an elevation sees the height `y cos e + x sin e`.
- *
- * @param mesh The mesh, for the triangles and the weights.
- * @param positions The positions of the vertices, with the front of the body to -z.
- * @param ends The hips joint and the neck joint.
- * @param skip The bones that the outline leaves out.
- * @param elevation The elevation of the view, in degrees.
- * @returns The bulge in centimeters.
- */
+/** A view at an elevation sees the height `y cos e + x sin e`, with `elevation` in degrees. */
 function backBulge(
   mesh: BodyMesh,
   positions: ArrayLike<number>,
@@ -484,12 +394,6 @@ function backBulge(
   return bulge * 100;
 }
 
-/**
- * Measures the seated bind of a body rig.
- *
- * @param rig The body rig.
- * @returns The rows.
- */
 function bindRows(rig: BodyRig): FormRow[] {
   const heads = rig.body.heads;
   const length = (a: Vec3, b: Vec3): number =>
@@ -519,14 +423,6 @@ function bindRows(rig: BodyRig): FormRow[] {
   ];
 }
 
-/**
- * Measures the first sample of the set `rest` of a player.
- *
- * @param role The role.
- * @param player The player.
- * @param scene The scene.
- * @returns The rows.
- */
 function restRows(
   role: RoleSweep,
   player: SweepPlayer,
@@ -586,14 +482,6 @@ function restRows(
   return rows;
 }
 
-/**
- * Measures the back bulge of the posed mesh of a player, with the arms, the clavicles, and the
- * head, from the side. The mesh first turns about the vertical, so that the hips face -z.
- *
- * @param player The player.
- * @param posed The posed skeleton.
- * @returns The bulge in centimeters.
- */
 function restBulge(player: SweepPlayer, posed: PosedSkeleton): number {
   const rig = player.model.bodyRig;
   const pose = poseBodyBones(
@@ -622,13 +510,6 @@ function restBulge(player: SweepPlayer, posed: PosedSkeleton): number {
   return backBulge(rig.mesh, out, [at('hips'), at('neck')], NOT_POSED_BACK, 0);
 }
 
-/**
- * Measures the first player of a role in the first demo of the role.
- *
- * @param name The name of the role.
- * @param demo The demo, or `null` for the first demo of the role.
- * @returns The rows.
- */
 async function measureRows(name: string, demo: string | null): Promise<FormRow[]> {
   const role = Object.entries(SWEEP_ROLES).find(([key]) => key === name)?.[1];
   if (!role) {
@@ -646,13 +527,6 @@ async function measureRows(name: string, demo: string | null): Promise<FormRow[]
   return [...bindRows(player.model.bodyRig), ...restRows(role, player, scene)];
 }
 
-/**
- * Gives the lines of the table.
- *
- * @param rows The rows of the working tree.
- * @param base The rows of the commit, or `null`.
- * @returns The lines.
- */
 function tableLines(rows: readonly FormRow[], base: readonly FormRow[] | null): string[] {
   const head = base ? ['measure', 'base', 'tree', 'base/tree', 'tree - base'] : ['measure', 'tree'];
   const lines = [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`];
@@ -678,20 +552,12 @@ function tableLines(rows: readonly FormRow[], base: readonly FormRow[] | null): 
   return lines;
 }
 
-/**
- * Reads the rows of the --json output of this script. JSON writes NaN as `null`, so `null` gives
- * NaN again.
- *
- * @param text The JSON text.
- * @returns The rows.
- */
 function parseRows(text: string): FormRow[] {
   // SAFETY: the text comes from the --json output of this script in a child process.
   const json = JSON.parse(text) as { readonly rows: { name: string; value: number | null }[] };
   return json.rows.map((row) => ({ name: row.name, value: row.value ?? Number.NaN }));
 }
 
-/** Runs the tool: `node tools/rig/src/body-shape.ts <role> [options]`. */
 async function main(): Promise<void> {
   const args = process.argv.slice(2);
   const [name] = args;

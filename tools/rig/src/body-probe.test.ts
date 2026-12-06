@@ -35,24 +35,12 @@ import {
 import type { DemoPoses, Probe } from './body-probe.ts';
 import { formatVersion } from '@pawchestra/site/ref-tree.ts';
 
-/**
- * Builds a mesh of one triangle.
- *
- * @param x The x of the first corner.
- * @returns The mesh data.
- */
 function triangle(x: number): MeshData {
   const builder = new MeshBuilder();
   builder.add([x, 0, 0, 1, 0, 0, 0, 1, 0], { color: srgb('#808080') });
   return builder.build();
 }
 
-/**
- * Builds a pose with no rotation, with one changed value of the rotations.
- *
- * @param change The change of the x of the rotation of the head.
- * @returns The pose.
- */
 function pose(change: number): AnimalPose {
   const rotations = new Float32Array(BONE_NAMES.length * 4);
   for (let bone = 0; bone < BONE_NAMES.length; bone++) {
@@ -62,12 +50,6 @@ function pose(change: number): AnimalPose {
   return { rotations, rootOffset: [0, 0, 0], slideOffset: [0, 0, 0], blink: 0 };
 }
 
-/**
- * Builds a probe that holds only the poses of one demo.
- *
- * @param poses The poses of the demo.
- * @returns The probe.
- */
 function posesProbe(poses: DemoPoses): Probe {
   return { species: {}, players: {}, poses: { demo: poses } };
 }

@@ -43,17 +43,13 @@ import { twistAngle } from '@pawchestra/core/models/body-rig.ts';
 import type { BodyRig } from '@pawchestra/core/models/body-rig.ts';
 import { weightOn } from './skin-weight.ts';
 
-/** A ring of the arm skin: the bone of its axis and its place along the bone. */
 export interface ArmRing {
   /** The name of the ring. Only `pnpm arm-check` measures the wrist ring. */
   readonly name: 'shoulder' | 'upper' | 'elbow' | 'forearm' | 'wrist';
-  /** The bone of the axis: the upper arm or the forearm. */
   readonly bone: 'upper' | 'fore';
-  /** The place along the bone, from 0 at its head to 1 at the head of the next bone. */
   readonly at: number;
 }
 
-/** The rings of each arm, from the shoulder out. */
 export const ARM_RINGS: readonly ArmRing[] = [
   { name: 'shoulder', bone: 'upper', at: 0.15 },
   { name: 'upper', bone: 'upper', at: 0.5 },
@@ -61,95 +57,48 @@ export const ARM_RINGS: readonly ArmRing[] = [
   { name: 'forearm', bone: 'fore', at: 0.5 },
 ];
 
-/**
- * The smallest weight of a vertex of a ring on the bones of its arm, from the upper arm out. A
- * vertex of the trunk near the shoulder has less.
- */
+/** A vertex of the trunk near the shoulder has less. */
 const RING_WEIGHT = 0.25;
 
-/**
- * The largest distance of a vertex of a ring from the bind axis, as a factor of the median
- * distance of the vertices of the ring with a weight on the arm of 0.9 or more.
- */
 const RING_REACH = 2;
 
-/** The growth of the longest edge of a face above which the face is a spike. */
 const SPIKE_GROWTH = 1.8;
 
-/**
- * The largest distance of the bind middle of a face of the shoulder or the armpit from the
- * shoulder joint, as a share of the length of the upper arm.
- */
 const SPIKE_REACH = 0.6;
 
-/**
- * The smallest weight of a corner on the upper arm or the clavicle that puts a face in the spike
- * region.
- */
 const SPIKE_WEIGHT = 0.05;
 
-/** The bind facts of one ring of one arm. */
 export interface RingBind {
   readonly ring: ArmRing;
-  /** The two vertices of each edge that crosses the plane of the ring. */
   readonly edges: Uint32Array;
-  /** The place of the crossing along each edge, from 0 at its first vertex to 1 at its second. */
   readonly along: Float32Array;
-  /** The bind vector of each crossing from the axis, normal to the axis: x, y, z of each one. */
   readonly radial: Float32Array;
-  /** The mean length of the bind vectors. */
   readonly mean: number;
-  /** The narrowest axis of the bind ring: the root of the smaller principal value. */
   readonly narrow: number;
 }
 
-/** The bind facts of one arm. */
 interface ArmBind {
   readonly side: Side;
-  /** The indices of the arm bones and of the chest in `BODY_BONES`. */
   readonly bones: Readonly<Record<'chest' | 'upper' | 'fore' | 'hand', number>>;
-  /** The bind heads of the shoulder, the elbow, and the wrist. */
   readonly joints: Readonly<Record<'shoulder' | 'elbow' | 'wrist', Vector3>>;
   readonly rings: readonly RingBind[];
-  /** The three vertices of each face of the shoulder and the armpit. */
   readonly corners: Uint32Array;
-  /** The bind length of the longest edge of each face of the shoulder and the armpit. */
   readonly edges: Float32Array;
 }
 
-/** The values of one arm in one sample. */
 export interface ArmSample {
-  /** The roll of the upper arm bone against the chest, in degrees. */
   readonly boneRoll: number;
-  /** The roll of each ring, in degrees, in the order of {@link ARM_RINGS}. */
   readonly rolls: readonly number[];
-  /** The twist: the largest change of the roll along the upper arm, in degrees. */
   readonly twist: number;
-  /** The mean distance share of each ring. */
   readonly collapses: readonly number[];
-  /** The narrow axis share of each ring. */
   readonly flats: readonly number[];
-  /** The number of spikes. */
   readonly spikes: number;
 }
 
-/**
- * Gives the index of a bone in `BODY_BONES`.
- *
- * @param bone The bone.
- * @returns The index.
- */
 function boneAt(bone: BodyBone): number {
   return BODY_BONES.indexOf(bone);
 }
 
-/**
- * Gives the root of the smaller principal value of some vectors in the plane normal to an axis.
- *
- * @param vectors The vectors, x, y, z of each one.
- * @param axis The unit axis.
- * @returns The root, in the units of the vectors.
- */
 export function narrowAxis(vectors: ArrayLike<number>, axis: Vector3): number {
   const e1 = new Vector3(1, 0, 0);
   if (Math.abs(axis.x) > 0.9) {
@@ -182,13 +131,6 @@ export function narrowAxis(vectors: ArrayLike<number>, axis: Vector3): number {
   return Math.sqrt(Math.max(0, half - root));
 }
 
-/**
- * Finds the bind facts of one arm: the vertices of each ring and the faces of the shoulder.
- *
- * @param rig The body rig.
- * @param side The side.
- * @returns The facts.
- */
 function armBind(rig: BodyRig, side: Side): ArmBind {
   const { mesh } = rig;
   const h = rig.body.heads;
@@ -203,8 +145,6 @@ function armBind(rig: BodyRig, side: Side): ArmBind {
     fore: boneAt(`forearm_${side}`),
     hand: boneAt(`hand_${side}`),
   };
-  // The arm segments and helpers (`sideSegmentBones()`) hold the arm weight of a body with them,
-  // so the rings of such a body take the same vertices as with no such bone.
   const armBones = [
     bones.upper,
     bones.fore,
@@ -253,13 +193,6 @@ function armBind(rig: BodyRig, side: Side): ArmBind {
   };
 }
 
-/**
- * Gives each edge of some faces one time.
- *
- * @param corners The three vertices of each triangle.
- * @param faces The faces, or `null` for all.
- * @returns The two vertices of each edge, the smaller index first.
- */
 export function faceEdges(corners: Uint32Array, faces: ReadonlySet<number> | null): Uint32Array {
   const seen = new Set<number>();
   const out: number[] = [];
@@ -282,20 +215,6 @@ export function faceEdges(corners: Uint32Array, faces: ReadonlySet<number> | nul
   return Uint32Array.from(out);
 }
 
-/**
- * Finds the bind facts of one ring: the cross section of the skin with the plane of the ring,
- * normal to the bone, as the crossings of the mesh edges. A crossing takes the weights of its
- * edge by its place, and a crossing with too little weight on the arm, or too far from the axis,
- * is part of the trunk ({@link RING_WEIGHT}, {@link RING_REACH}).
- *
- * @param mesh The skin.
- * @param edges The edges of the mesh ({@link faceEdges}).
- * @param ring The ring.
- * @param head The bind head of the bone.
- * @param tail The bind head of the next bone.
- * @param armBones The indices of the bones of the arm, from the upper arm out.
- * @returns The facts.
- */
 export function ringBind(
   mesh: Pick<BodyMesh, 'positions' | 'joints' | 'weights'>,
   edges: Uint32Array,
@@ -352,27 +271,12 @@ export function ringBind(
   };
 }
 
-/**
- * Gives the longest edge of a triangle.
- *
- * @param a The first corner.
- * @param b The second corner.
- * @param c The third corner.
- * @returns The length.
- */
 function longestEdge(a: Vector3, b: Vector3, c: Vector3): number {
   return Math.max(a.distanceTo(b), b.distanceTo(c), c.distanceTo(a));
 }
 
-/** The bind facts of the arms of each rig. */
 const binds = new WeakMap<BodyRig, Readonly<Record<Side, ArmBind>>>();
 
-/**
- * Gives the bind facts of both arms of a rig, made one time for each rig.
- *
- * @param rig The rig.
- * @returns The facts of each side.
- */
 export function armBinds(rig: BodyRig): Readonly<Record<Side, ArmBind>> {
   let found = binds.get(rig);
   if (!found) {
@@ -382,14 +286,6 @@ export function armBinds(rig: BodyRig): Readonly<Record<Side, ArmBind>> {
   return found;
 }
 
-/**
- * Measures one arm of a posed body.
- *
- * @param arm The bind facts of the arm.
- * @param matrices The skin matrices of the pose.
- * @param posed The posed places of the vertices.
- * @returns The values.
- */
 export function measureArm(
   arm: ArmBind,
   matrices: ArrayLike<number>,
@@ -407,8 +303,6 @@ export function measureArm(
   const upperAxis = elbow.clone().sub(shoulder).normalize();
   const foreAxis = wrist.clone().sub(elbow).normalize();
 
-  // The frames with no roll: the chest swung onto the upper arm, and the upper arm swung onto the
-  // forearm.
   const upperFrame = new Quaternion()
     .setFromUnitVectors(upperBind.clone().applyQuaternion(chest), upperAxis)
     .multiply(chest);
@@ -475,19 +369,12 @@ export function measureArm(
   return { boneRoll, rolls, twist, collapses, flats, spikes };
 }
 
-/** The samples of one side in one sample set. */
 interface SideSamples {
   readonly samples: ArmSample[];
 }
 
-/** The samples of a role, by the sample set and the side. */
 type ArmSamples = Readonly<Record<SampleSet, Readonly<Record<Side, SideSamples>>>>;
 
-/**
- * Makes an empty store of samples.
- *
- * @returns The store.
- */
 function emptySamples(): ArmSamples {
   const sides = (): Readonly<Record<Side, SideSamples>> => ({
     L: { samples: [] },
@@ -496,41 +383,21 @@ function emptySamples(): ArmSamples {
   return { rest: sides(), play: sides(), lift: sides() };
 }
 
-/**
- * Gives a quantile of some values.
- *
- * @param values The values.
- * @param share The share, from 0 to 1.
- * @returns The value at the share of the sorted values, or `NaN` with no value.
- */
 export function quantile(values: readonly number[], share: number): number {
   const sorted = values.toSorted((a, b) => a - b);
   return sorted[Math.min(sorted.length - 1, Math.floor(share * sorted.length))] ?? Number.NaN;
 }
 
-/** The summary of the samples of one side in one sample set. */
 interface ArmSummary {
   readonly samples: number;
-  /** The median roll of the upper arm bone, in degrees. */
   readonly boneRoll: number;
-  /** The median and the 95th percentile of the twist, in degrees. */
   readonly twist: readonly [number, number];
-  /** The median and the 5th percentile of the smallest collapse share of the rings. */
   readonly collapse: readonly [number, number];
-  /** The median and the 5th percentile of the smallest flat share of the rings. */
   readonly flat: readonly [number, number];
-  /** The mean and the largest number of spikes. */
   readonly spikes: readonly [number, number];
-  /** The median roll, collapse, and flat share of each ring. */
   readonly rings: readonly { roll: number; collapse: number; flat: number }[];
 }
 
-/**
- * Sums up the samples of one side in one sample set.
- *
- * @param samples The samples.
- * @returns The summary.
- */
 export function summarize(samples: readonly ArmSample[]): ArmSummary {
   const twists = samples.map((s) => s.twist);
   const collapses = samples.map((s) => Math.min(...s.collapses));
@@ -566,22 +433,11 @@ export function summarize(samples: readonly ArmSample[]): ArmSummary {
   };
 }
 
-/** The report of a role: the arm samples and the folds of `pnpm fold-probe`. */
 interface ArmReport {
   readonly samples: ArmSamples;
   readonly folds: FoldReport;
 }
 
-/**
- * Measures the arm skin of the body of a role over demos, in the samples of
- * `probeFolds()` of `tools/rig/src/fold-probe.ts`.
- *
- * @param role The name of a role of `FOLD_ROLES`.
- * @param demos The demos.
- * @param step The step of the song time of the play, in seconds.
- * @returns The report.
- * @throws Error for an unknown role.
- */
 async function probeArms(
   role: string,
   demos: Awaited<ReturnType<typeof patchedDemos>>,
@@ -601,25 +457,10 @@ async function probeArms(
   return { samples, folds };
 }
 
-/**
- * Writes a value with a fixed number of digits.
- *
- * @param value The value.
- * @param digits The digits after the point.
- * @returns The text.
- */
 function fixed(value: number, digits: number): string {
   return Number.isFinite(value) ? value.toFixed(digits) : '-';
 }
 
-/**
- * Writes a report as lines: one row for each sample set and side.
- *
- * @param role The name of the role.
- * @param report The report.
- * @param rings True to add the median values of each ring.
- * @returns The lines.
- */
 function armLines(role: string, report: ArmReport, rings: boolean): string[] {
   const lines = [
     `Arm skin of ${role} over ${report.folds.demos.length} demos: twist and roll in degrees, collapse and flat as shares of the bind, spikes of the shoulder and the armpit (edge growth > ${SPIKE_GROWTH}).`,
@@ -658,12 +499,6 @@ function armLines(role: string, report: ArmReport, rings: boolean): string[] {
   return lines;
 }
 
-/**
- * Gives the values of the table of a report for `--json`.
- *
- * @param report The report.
- * @returns The JSON text.
- */
 function armJson(report: ArmReport): string {
   const sets = Object.fromEntries(
     SAMPLE_SETS.map((set) => {
@@ -681,10 +516,6 @@ function armJson(report: ArmReport): string {
   return `${JSON.stringify({ demos: report.folds.demos, sets }, null, 1)}\n`;
 }
 
-/**
- * Runs the tool from the command line. With `--glb <file>`, the role gets the body that
- * the export makes from the file, in a copy of `src/` (`tools/rig/src/glb-swap.ts`).
- */
 async function main(): Promise<void> {
   const { glb, rest: args } = takeGlb(process.argv.slice(2));
   const role = args[0] ?? '';

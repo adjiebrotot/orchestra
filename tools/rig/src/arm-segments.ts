@@ -9,13 +9,8 @@ import { ARM_SEGMENT_BONES } from '@pawchestra/core/models/body-format.ts';
 import type { ArmSegmentBone, Side } from '@pawchestra/core/models/body-format.ts';
 
 /**
- * Gives the arm segments and the helpers of one side. With `part`, it gives only the segments of
- * the upper arm and the elbow helper (`upper`), or the segments of the forearm and the wrist
- * helper (`fore`).
- *
- * @param side The side.
- * @param part The part of the arm, or none for both parts.
- * @returns The bones, from the shoulder out.
+ * With `part`, it gives only the segments of the upper arm and the elbow helper (`upper`), or the
+ * segments of the forearm and the wrist helper (`fore`).
  */
 export function sideSegmentBones(side: Side, part?: 'upper' | 'fore'): ArmSegmentBone[] {
   const ofPart = (bone: ArmSegmentBone): boolean =>

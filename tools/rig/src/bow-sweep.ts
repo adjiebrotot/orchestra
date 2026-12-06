@@ -1,8 +1,8 @@
 /**
  * Measures the bow of a player in the samples of a sweep at a point at each 1 cm along each edge
- * of the bow (`bowPoints()` of `tools/rig/src/lap-rest.ts`). The stick is one long box, so its corners
- * alone miss a thigh or an arm that the middle of the stick goes through. `pnpm pose-depth
- * --soloist` measures the standing soloist with it.
+ * of the bow (`bowPoints()` of `tools/rig/src/lap-rest.ts`). The stick is one long box, so its
+ * corners alone miss a thigh or an arm that the middle of the stick goes through.
+ * `pnpm pose-depth --soloist` measures the standing soloist with it.
  */
 import type { Vector3 } from 'three';
 
@@ -12,34 +12,18 @@ import type { ClosedSurface } from '@pawchestra/core/pose/test-clearance.ts';
 import type { PosedSkeleton } from '@pawchestra/core/pose/test-kinematics.ts';
 import type { PairDepth, PairGap, SweepVisit } from '@pawchestra/core/pose/test-sweep.ts';
 
-/** The name of the moving part of the bow in the results, as the part `bow` of a bowed role. */
 export const BOW_PART = 'bow';
 
-/** The name of the upper arms and the forearms as an obstacle of the bow. */
 const ARMS_OBSTACLE = 'arms';
 
-/** The name of the floor in the gap of the lowest point of the bow. */
 const FLOOR = 'floor';
 
-/** The bow of a player in one sample. */
 interface BowSample {
-  /** The depth of the deepest point of the bow in each obstacle, by its name, in meters. */
   readonly depths: ReadonlyMap<string, number>;
-  /** The height of the lowest point of the bow above the floor, in meters: below 0 under it. */
   readonly floor: number;
 }
 
-/**
- * Measures the bow of a player in one posed sample: the depth of its deepest point in each
- * obstacle and in the upper arms and the forearms ({@link ARMS_OBSTACLE}, `armSurface()` of
- * `tools/rig/src/lap-rest.ts`), and the height of its lowest point above the floor. The paws hold the bow,
- * so they do not count.
- *
- * @param points The points of the bow ({@link bowPoints}), in the model axes.
- * @param surfaces The closed surface of each obstacle, by its name.
- * @param arms The closed surface of the upper arms and the forearms.
- * @returns The bow, or `null` for a player with no bow point.
- */
+/** The paws hold the bow, so they do not count. */
 function measureBow(
   points: readonly Vector3[],
   surfaces: ReadonlyMap<string, ClosedSurface>,
@@ -55,26 +39,13 @@ function measureBow(
   return { depths, floor: Math.min(...points.map((p) => p.y)) };
 }
 
-/** The deepest points and the lowest point of the bow over the samples of a sweep. */
 interface BowSweep {
-  /** Measures the bow of one posed sample. Give it to `sweepDepths()`. */
   readonly visit: SweepVisit;
-  /**
-   * Gives the deepest point of the bow in each obstacle over the samples so far, in the order of
-   * the first sample. A depth of 0 has no bone, as in `sweepDepths()`.
-   */
   readonly depths: () => PairDepth[];
-  /** Gives the lowest point of the bow over the samples so far, as a gap to the floor. */
   readonly floor: () => PairGap;
 }
 
-/**
- * Starts the sweep of the bow: in each sample, it poses the bow and the arms with the skin of the
- * GPU, and keeps the deepest point of the bow in each obstacle and its lowest point
- * ({@link measureBow}). A sample with no bow point counts as no sample.
- *
- * @returns The sweep.
- */
+/** A sample with no bow point counts as no sample. */
 export function bowSweep(): BowSweep {
   const deepest = new Map<string, PairDepth>();
   let lowest: PairGap = {

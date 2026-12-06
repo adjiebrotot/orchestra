@@ -112,16 +112,6 @@ describe('pnpm body-module with a tail of two bones (design 4.4)', async () => {
 });
 
 describe('eyeOnHead (design 4.5)', () => {
-  /**
-   * Makes a vertex of a test mesh.
-   *
-   * @param x The x of the place.
-   * @param y The y of the place.
-   * @param z The z of the place.
-   * @param material The material.
-   * @param head The weight of the head bone. The neck takes the rest.
-   * @returns The vertex.
-   */
   const vertex = (x: number, y: number, z: number, material = 'fur', head = 1) => ({
     position: new Vector3(x, y, z),
     skin:
@@ -182,13 +172,6 @@ describe('eyeOnHead (design 4.5)', () => {
 });
 
 describe('eyePush (design 4.5)', () => {
-  /**
-   * Makes a square of two faces through the origin, with a unit normal.
-   *
-   * @param normal The normal of the square.
-   * @param at The place of the middle of the square.
-   * @returns The two faces, counterclockwise from outside.
-   */
   const square = (normal: Vector3, at = new Vector3()): Triangle[] => {
     const u = new Vector3(1, 0, 0).cross(normal).normalize();
     const w = normal.clone().cross(u);
