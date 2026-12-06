@@ -13,7 +13,10 @@ import {
 import { MAX_FILE_BYTES } from '@pawchestra/core/midi/parse.ts';
 import { GUIDE_TOPICS, SCORE_GUIDE } from '@pawchestra/core/notation/guide.ts';
 
-/** A text can hold links in the Markdown form `[text](target)`. A target that starts with `/` is a path of the site. */
+/**
+ * A text can hold links in the Markdown form `[text](target)`. A target that starts with `/` is a
+ * path of the site.
+ */
 type Block =
   | {
       readonly kind: 'heading';
@@ -372,7 +375,9 @@ const AGENTS: SitePage = {
 
 const TRUST_PAGES: readonly SitePage[] = [ABOUT, CONTACT, PRIVACY, AGENTS];
 
-/** The Markdown body of a missing page (design 7.4). It names the pages that guide an agent back. */
+/**
+ * The Markdown body of a missing page (design 7.4). It names the pages that guide an agent back.
+ */
 const NOT_FOUND: SitePage = {
   path: '404',
   title: 'Page not found',
@@ -508,7 +513,10 @@ ${body.join('\n')}
 `;
 }
 
-/** `vercel.json` sends a Markdown file for a request that accepts `text/markdown` (design 7.4, 12.7). */
+/**
+ * `vercel.json` sends a Markdown file for a request that accepts `text/markdown` (design 7.4,
+ * 12.7).
+ */
 export function sitePages(base: string): ReadonlyMap<string, string> {
   const home = pageMarkdown(HOME);
   const files = new Map([

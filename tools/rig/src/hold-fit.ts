@@ -1432,7 +1432,8 @@ async function compareFit(options: FitOptions, ref: string): Promise<void> {
   const label = `${ref} (${shortHash(ref)})`;
   const args = withoutOptions(absoluteMidi(process.argv.slice(2)), ['--base']);
   if (options.demos.length === 0) {
-    // The hold-fit of an older commit takes all demos of a role that no demo of FIT_DEMOS has, so the one demo with the most notes goes to both children by name.
+    // The hold-fit of an older commit takes all demos of a role that no demo of FIT_DEMOS has, so
+    // the one demo with the most notes goes to both children by name.
     const ids = (await fitDemos(options)).demos.map((demo) => demo.id);
     if (!ids.some((id) => FIT_DEMOS.includes(id))) {
       args.push(...ids.flatMap((id) => ['--demo', id]));

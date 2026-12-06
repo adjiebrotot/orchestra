@@ -688,7 +688,8 @@ async function main(): Promise<void> {
   if (!measureOnly) {
     const cameras = LOOK_CAMERAS.flatMap((camera) => ['--camera', camera]);
     const play = ['play', dir, '--time', String(LOOK_TIME_SEC), ...cameras, ...passed];
-    // With --url, close-views renders the running site. The build also writes `dist/` while another run can read it.
+    // With --url, close-views renders the running site. The build also writes `dist/` while another
+    // run can read it.
     const [command, line] = passed.includes('--url')
       ? [process.execPath, [join(ROOT, 'tools/rig/src/close-views.ts'), ...play]]
       : ['pnpm', ['close-views', ...play]];

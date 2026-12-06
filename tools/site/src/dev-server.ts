@@ -19,13 +19,19 @@ export const UNWATCHED_FOLDERS = [
   'apps/server/.data',
 ] as const;
 
-/** The filter compares full paths, so that a tree in `.claude/worktrees/` still watches its own files. */
+/**
+ * The filter compares full paths, so that a tree in `.claude/worktrees/` still watches its own
+ * files.
+ */
 export function unwatchedPaths(root: string): (path: string) => boolean {
   const folders = UNWATCHED_FOLDERS.map((folder) => join(resolve(root), folder));
   return (path) => folders.some((folder) => path === folder || path.startsWith(folder + sep));
 }
 
-/** The folder `apps/web/` holds `vite.config.ts`, the HTML entries, and `public/`. The tree of an older commit has the app at its root. */
+/**
+ * The folder `apps/web/` holds `vite.config.ts`, the HTML entries, and `public/`. The tree of an
+ * older commit has the app at its root.
+ */
 export function webRoot(tree: string): string {
   const web = join(tree, 'apps', 'web');
   return existsSync(join(web, 'vite.config.ts')) ? web : tree;

@@ -1,8 +1,8 @@
 /**
  * Measures each pair of a species and a role: the cast matrix (design 4.4, "Cast matrix"). It
  * recasts each species into each role (`findRole()` of `tools/rig/src/fold-probe.ts`), and measures
- * the pair with the arm gate (`probeRole()` of `tools/rig/src/arm-check.ts`) and the clearance sweep
- * (`sweepDemos()` of `tools/rig/src/pose-depth.ts`), with its note targets, on a short sample
+ * the pair with the arm gate (`probeRole()` of `tools/rig/src/arm-check.ts`) and the clearance
+ * sweep (`sweepDemos()` of `tools/rig/src/pose-depth.ts`), with its note targets, on a short sample
  * ({@link CAST_SAMPLE}). Thus the table shows which species can play which instrument.
  *
  * - **Hold.** A recast pair plays the shared hold of the instrument: the tool removes the own hold

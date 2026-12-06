@@ -33,7 +33,10 @@ import {
 
 export const ROOT = join(import.meta.dirname, '..', '..', '..');
 
-/** Gives the lines before the first line of the stack, such as the place and the message of a `SyntaxError`. */
+/**
+ * Gives the lines before the first line of the stack, such as the place and the message of a
+ * `SyntaxError`.
+ */
 export function errorCause(errors: string): string {
   const lines = errors.trim().split('\n');
   const stack = lines.findIndex((line) => /^\s+at /.test(line));
@@ -372,14 +375,19 @@ interface ProbeTreeOptions {
   readonly parent?: string;
   readonly prefix: string;
   readonly role?: RefRole;
-  /** True to keep the JSON text of the probe of the commit in the cache of {@link baseCacheFile}. */
+  /**
+   * True to keep the JSON text of the probe of the commit in the cache of {@link baseCacheFile}.
+   */
   readonly cache?: boolean;
   /**
    * The cache file of the JSON text of the probe of the working tree ({@link treeCacheFile}), or
    * none.
    */
   readonly treeCache?: string | null;
-  /** The scripts of the working tree that replace the scripts of the commit, such as the gate of `pnpm arm-check --states`. */
+  /**
+   * The scripts of the working tree that replace the scripts of the commit, such as the gate of
+   * `pnpm arm-check --states`.
+   */
   readonly scripts?: readonly string[];
 }
 

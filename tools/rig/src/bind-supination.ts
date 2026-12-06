@@ -21,7 +21,8 @@
  * `tools/site/src/ref-tree.ts`). With `--glb <file>`, the tool runs again in a copy of `src/` with
  * the body of the file (`tools/rig/src/glb-swap.ts`), with no cache.
  *
- * Usage: pnpm bind-supination <species> [--glb <file>] [--from <L>,<R>] [--summary <file>] [--jobs <n>]
+ * Usage: pnpm bind-supination <species> [--glb <file>] [--from <L>,<R>] [--summary <file>] [--jobs
+ * <n>]
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';

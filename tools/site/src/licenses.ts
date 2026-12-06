@@ -21,7 +21,10 @@ const BUNDLED_PACKAGES: readonly string[] = [
   'abcjs',
 ];
 
-/** The function of the site runs them, so the license file lists them in the group {@link SERVER_GROUP}. */
+/**
+ * The function of the site runs them, so the license file lists them in the group {@link
+ * SERVER_GROUP}.
+ */
 const SERVER_PACKAGES: readonly string[] = [
   'hono',
   '@hono/node-server',
@@ -49,7 +52,10 @@ const SITE_DIRS: readonly string[] = [
 
 const WORKSPACE_SCOPE = '@pawchestra/';
 
-/** The package `drizzle-orm` names Apache-2.0 in its package.json, and `LICENSE` of the root holds that text. */
+/**
+ * The package `drizzle-orm` names Apache-2.0 in its package.json, and `LICENSE` of the root holds
+ * that text.
+ */
 const NO_LICENSE_FILE: ReadonlyMap<string, 'Apache-2.0'> = new Map([['drizzle-orm', 'Apache-2.0']]);
 
 const CC0_LINK = 'CC0 1.0 Universal: https://creativecommons.org/publicdomain/zero/1.0/legalcode';
@@ -145,7 +151,10 @@ async function packageEntry(dir: string, licenseRoot: string): Promise<LicenseEn
   };
 }
 
-/** Throws if a package is not installed, or if it has no license file and no entry in `NO_LICENSE_FILE`. */
+/**
+ * Throws if a package is not installed, or if it has no license file and no entry in
+ * `NO_LICENSE_FILE`.
+ */
 export async function packageEntries(
   root: string,
   names: readonly string[],
@@ -162,7 +171,9 @@ export async function packageEntries(
   return entries;
 }
 
-/** A package of the workspace (`@pawchestra/*`) is code of this repository, so the result skips it. */
+/**
+ * A package of the workspace (`@pawchestra/*`) is code of this repository, so the result skips it.
+ */
 async function unlistedDependencies(
   manifestPath: string,
   listed: readonly string[],
@@ -249,7 +260,10 @@ export async function soundFontEntries(root: string): Promise<LicenseEntry[]> {
   ];
 }
 
-/** Throws if a dependency of a package of {@link SITE_DIRS} or of the server is not in its list (design 7.3, 10.12). */
+/**
+ * Throws if a dependency of a package of {@link SITE_DIRS} or of the server is not in its list
+ * (design 7.3, 10.12).
+ */
 export async function licenseEntries(root: string): Promise<LicenseEntry[]> {
   const unlisted = new Set<string>();
   for (const site of SITE_DIRS) {

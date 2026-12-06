@@ -15,7 +15,10 @@ import { webRoot } from './dev-server.ts';
 
 const PERF_60_CHORDS = 60;
 
-/** Only the Vite dev server serves it, at `/perf/perf-60.mid`. The build does not copy it into `dist/` (design 9.5). */
+/**
+ * Only the Vite dev server serves it, at `/perf/perf-60.mid`. The build does not copy it into
+ * `dist/` (design 9.5).
+ */
 const PERF_60_DIR = join(webRoot(join(import.meta.dirname, '..', '..', '..')), 'perf');
 
 /** The tests and the file have one source (design 9.5). */

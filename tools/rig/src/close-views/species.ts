@@ -69,8 +69,8 @@ export interface SpeciesArgs {
   readonly views: readonly CloseViewAngle[];
   readonly moment: CloseMoment;
   /**
-   * The zoom of the camera around the body (`--zoom`), 1 or more: 1 shows the whole body, and 3 shows
-   * the middle third of its box, such as the armpits and the lap of a seated player.
+   * The zoom of the camera around the body (`--zoom`), 1 or more: 1 shows the whole body, and 3
+   * shows the middle third of its box, such as the armpits and the lap of a seated player.
    */
   readonly zoom: number;
   /** The angle of the camera above the floor of all views (`--elevation`), in degrees. */

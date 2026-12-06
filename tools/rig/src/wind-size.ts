@@ -2,8 +2,8 @@
  * The size rule of the trumpet, the clarinet, and the flute (design 4.6): the size of the
  * instrument for a seated body, as a child plays a smaller instrument. The instrument sits at the
  * mouth in the hold of the species (`windHoldOf()`), and shrinks toward the mouth. The rule takes
- * the largest size at which each palm reaches its grip in the playing pose with at most
- * {@link WIND_REACH_SHARE} of its arm (`windReach()` of `tools/rig/src/hold-reach.ts`), so that each elbow
+ * the largest size at which each palm reaches its grip in the playing pose with at most {@link
+ * WIND_REACH_SHARE} of its arm (`windReach()` of `tools/rig/src/hold-reach.ts`), so that each elbow
  * keeps a bend. The size is then clamped to the real sizes ({@link REAL_WIND_SIZES}). When no real
  * size passes, the rule takes the real size with the nearest grips.
  *

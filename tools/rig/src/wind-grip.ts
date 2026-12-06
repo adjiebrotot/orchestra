@@ -47,8 +47,9 @@
  * Usage: pnpm wind-grip <role>... [--demo <id>]... [--every <n>] [--set <changes>] [--lines]
  *
  * `--every <n>` takes each n-th play sample (8 by default), `--set` changes the holds in memory
- * (`tools/rig/src/hold-sets.ts`), and `--lines` prints each sample. With several `--set` options, the tool
- * prints a scan: one row for the working tree and one row for each variant (about 3 s each).
+ * (`tools/rig/src/hold-sets.ts`), and `--lines` prints each sample. With several `--set` options,
+ * the tool prints a scan: one row for the working tree and one row for each variant (about 3 s
+ * each).
  */
 import { MathUtils, Matrix3, Matrix4, Quaternion, Triangle, Vector3 } from 'three';
 
@@ -116,13 +117,17 @@ const OWN_MALLETS: RoleGrip['parts'] = { L: ['malletL'], R: ['malletR'] };
 const ROLES = {
   clarinetist: wind('clarinetist', 'wolf', 'clarinet', { L: [-1, 0, 0], R: [1, 0, 0] }),
   oboist: wind('oboist', 'mouse', 'oboe', { L: [-1, 0, 0], R: [1, 0, 0] }),
-  // A flutist holds the flute on the base of the left index finger, with the back of the left hand to the audience, so the middle of the left paw is in front of the flute and a little below. The right fingers curve over the keys on its top in a C (wind-technique 2.4). So the middle of the right paw is behind the flute and a little below.
+  // A flutist holds the flute on the base of the left index finger, with the back of the left hand
+  // to the audience, so the middle of the left paw is in front of the flute and a little below. The
+  // right fingers curve over the keys on its top in a C (wind-technique 2.4). So the middle of the
+  // right paw is behind the flute and a little below.
   flutist: wind('flutist', 'fox-tan', 'flute', { L: [0, -0.5, 1], R: [0, -0.5, -1] }),
   bassoonist: wind('bassoonist', 'beaver', 'bassoon', { L: [-1, 0, 0], R: [1, 0, 0] }),
   trombonist: wind('trombonist', 'panda', 'trombone', { L: [0, 0, -1], R: [0, 0, 1] }, 'slide'),
   trumpeter: wind('trumpeter', 'monkey', 'trumpet', { L: [-1, 0, 0], R: [0, 1, 0] }),
   tubist: wind('tubist', 'rhino', 'tuba', { R: [1, 0, 0] }),
-  // A hoof has no fingers to close, so the gap, the tips, and the axis tell more than the share of the grasps.
+  // A hoof has no fingers to close, so the gap, the tips, and the axis tell more than the share of
+  // the grasps.
   hornist: {
     sweep: 'hornist',
     species: 'pig',
@@ -161,7 +166,8 @@ const ROLES = {
     parts: { L: ['instrument'], R: ['instrument'] },
     shafts: [],
   },
-  // A violinist holds the stick in the fingers, with the frog at the side of the little finger (string-technique 2.1).
+  // A violinist holds the stick in the fingers, with the frog at the side of the little finger
+  // (string-technique 2.1).
   violinist: bowedGrip('rabbit', 'violin'),
   'fox-bow': bowedGrip('fox-red', 'violin'),
   violist: {

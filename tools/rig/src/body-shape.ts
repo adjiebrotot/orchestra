@@ -22,8 +22,8 @@
  * the neck joint), and the back bulge of the posed mesh with the arms.
  *
  * With `--base <ref>`, the commit and the working tree run at the same time, each in a child
- * process (`probeBeside()` of `tools/site/src/ref-tree.ts`), and the table gives the ratio commit / tree.
- * A star marks a ratio outside 15 %, or a bulge that differs by more than 1 cm.
+ * process (`probeBeside()` of `tools/site/src/ref-tree.ts`), and the table gives the ratio commit /
+ * tree. A star marks a ratio outside 15 %, or a bulge that differs by more than 1 cm.
  *
  * Usage: pnpm body-shape <role> [--demo <id>] [--base <ref>] [--json <file>]
  */

@@ -1,8 +1,9 @@
 /**
  * The size rule of the cello (design 4.6): the size of a cello for a seated body, as a real cellist
  * sizes a cello (`docs/reference/string-technique.md`, section 2.7). The cello stands at the place
- * of the shared hold (`BOWED_HOLDS.cello`, `fitCelloPlace()` of `packages/core/src/pose/cello-place.ts`), and
- * its end pin fits the chest (`celloPinOf()`). The rule takes the largest size for which:
+ * of the shared hold (`BOWED_HOLDS.cello`, `fitCelloPlace()` of
+ * `packages/core/src/pose/cello-place.ts`), and its end pin fits the chest (`celloPinOf()`). The
+ * rule takes the largest size for which:
  *
  * - **Reach.** The left paw reaches the first position near the nut with the elbow bent to at most
  *   {@link CELLO_ELBOW}.

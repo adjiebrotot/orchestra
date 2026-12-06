@@ -38,7 +38,10 @@ interface VenueShot {
   readonly crop: readonly [number, number, number, number];
 }
 
-/** The hall comes after the town, because the first layout of the page shows before the tool wraps `show()`, so the hall needs a second build. */
+/**
+ * The hall comes after the town, because the first layout of the page shows before the tool wraps
+ * `show()`, so the hall needs a second build.
+ */
 const VENUES: readonly VenueShot[] = [
   { id: 'christmas-town', label: 'Town', crop: [640, 400, 230, 0] },
   { id: 'hall', label: 'Concert hall', crop: [832, 520, 129, 0] },

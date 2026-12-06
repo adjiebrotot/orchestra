@@ -41,15 +41,14 @@
  * the gate comes from the worst sample set.
  *
  * With `--base <ref>`, the commit runs beside the working tree, each role in a child process
- * (`probeBeside()` of `tools/site/src/ref-tree.ts`), with the gate of the working tree in place of its own
- * ({@link GATE_SCRIPTS}), so that both trees have the same measures. The JSON of the commit goes
- * into the cache by tree.
- * Each value then has a verdict ({@link verdictOf}): `FAIL` when it is over its limit and the base
- * is not, or when it is worse than the base by more than its margin and past {@link NEAR_LIMIT}
- * of its limit; `WORSE` when it is worse than the base by more than its margin and inside that
- * share; `OPEN` when it is over its limit and not worse than the base (a known open item); else
- * `PASS`. With no `--base`, each value over its limit fails. The exit code is 1 when a value
- * fails.
+ * (`probeBeside()` of `tools/site/src/ref-tree.ts`), with the gate of the working tree in place of
+ * its own ({@link GATE_SCRIPTS}), so that both trees have the same measures. The JSON of the commit
+ * goes into the cache by tree. Each value then has a verdict ({@link verdictOf}): `FAIL` when it is
+ * over its limit and the base is not, or when it is worse than the base by more than its margin and
+ * past {@link NEAR_LIMIT} of its limit; `WORSE` when it is worse than the base by more than its
+ * margin and inside that share; `OPEN` when it is over its limit and not worse than the base (a
+ * known open item); else `PASS`. With no `--base`, each value over its limit fails. The exit code
+ * is 1 when a value fails.
  *
  * A body whose bind differs from the bind of the base ({@link bindKey}) is a rebind. Each value of
  * {@link BIND_MEASURES} of a rebind counts from another zero than its base, so it takes only its
@@ -387,7 +386,8 @@ export const ACCEPTED_GRIPS: ReadonlyMap<string, Readonly<Record<Side, number>>>
   ['bassist', { L: -98, R: 57 }],
   // A palm that faces out with the thumb down is the fault.
   ['trombonist', { L: -50, R: -32 }],
-  // Each timpani paw turns around the shaft at the strike (strikeRoll), so that the shaft stays in the closed paw.
+  // Each timpani paw turns around the shaft at the strike (strikeRoll), so that the shaft stays in
+  // the closed paw.
   ['timpanist', { L: 75, R: 61 }],
   ['bassoonist', { L: -41, R: -2 }],
   ['hornist', { L: -92, R: -84 }],
@@ -400,10 +400,13 @@ export const ACCEPTED_GRIPS: ReadonlyMap<string, Readonly<Record<Side, number>>>
   ['trumpeter', { L: -43, R: 5 }],
   ['tubist', { L: -80, R: -29 }],
   ['singer', { L: -34, R: -34 }],
-  // `hangingHand()` of `pose/hang.ts` turns the bind paw by the shortest arc from straight down, so the straight bind of the freed arm turns the hanging paw from -22 to -44.
+  // `hangingHand()` of `pose/hang.ts` turns the bind paw by the shortest arc from straight down, so
+  // the straight bind of the freed arm turns the hanging paw from -22 to -44.
   ['bass-drummer', { L: -44, R: 74 }],
   ['snare-drummer', { L: 65, R: 66 }],
-  // The mallets lie almost level a few cm over the plate between strikes (SUSPENDED_CYMBAL_HOLD.across), so each paw turns 25° (L) and 36° (R) from the grip of the old high mallets.
+  // The mallets lie almost level a few cm over the plate between strikes
+  // (SUSPENDED_CYMBAL_HOLD.across), so each paw turns 25° (L) and 36° (R) from the grip of the old
+  // high mallets.
   ['cymbalist', { L: 42, R: 31 }],
   ['percussionist', { L: -7, R: 35 }],
   ['xylophonist', { L: 29, R: 46 }],
@@ -419,7 +422,9 @@ export const ACCEPTED_PALMS: ReadonlyMap<InstrumentId, Readonly<Record<Side, Vec
   InstrumentId,
   Readonly<Record<Side, Vec3>>
 >([
-  // The accepted players that the shared holds fit (ROUND_ARMS_FIT of pose/winds.ts). The right palm of the monkey faces down onto the valve tops. The shared trumpet hold rolls only the right paw, so the left paw of a recast trumpeter keeps the grip turn.
+  // The accepted players that the shared holds fit (ROUND_ARMS_FIT of pose/winds.ts). The right
+  // palm of the monkey faces down onto the valve tops. The shared trumpet hold rolls only the right
+  // paw, so the left paw of a recast trumpeter keeps the grip turn.
   ['flute', { L: [0.195, 0.909, 0.369], R: [-0.215, -0.388, -0.896] }],
   ['clarinet', { L: [0.977, -0.09, 0.192], R: [-0.984, -0.076, 0.163] }],
   ['trumpet', { L: [0.959, -0.17, 0.225], R: [-0.184, -0.981, 0.061] }],

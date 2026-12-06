@@ -90,7 +90,10 @@ function median(values: Float32Array): number {
   return sorted[Math.floor(sorted.length / 2)] ?? 0;
 }
 
-/** The onset is the first window within `thresholdDb` of the loudest window, less a pre-roll of 2 ms. */
+/**
+ * The onset is the first window within `thresholdDb` of the loudest window, less a pre-roll of 2
+ * ms.
+ */
 export function onsetFrame(data: Float32Array, sampleRate: number, thresholdDb: number): number {
   const envelope = levelEnvelope(data, sampleRate);
   const limit = Math.max(...envelope) * 10 ** (thresholdDb / 20);

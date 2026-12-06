@@ -116,7 +116,10 @@ function regionOf(opcodes: ReadonlyMap<string, string>): SfzRegion {
   };
 }
 
-/** A region inherits the opcodes of the headers before it. The parser reads only the opcodes of {@link SfzRegion}. */
+/**
+ * A region inherits the opcodes of the headers before it. The parser reads only the opcodes of
+ * {@link SfzRegion}.
+ */
 export function parseSfz(text: string): SfzRegion[] {
   const scopes = new Map<SfzHeader, ReadonlyMap<string, string>>();
   const result: SfzRegion[] = [];

@@ -1,4 +1,5 @@
-// Usage: node tools/site/src/vercel-output.ts   (pnpm vercel-output, after a build with PAWCHESTRA_ACCOUNTS=1)
+// Usage: node tools/site/src/vercel-output.ts   (pnpm vercel-output, after a build with
+// PAWCHESTRA_ACCOUNTS=1)
 //
 // Writes .vercel/output/ in the Build Output API of Vercel, version 3 (design 10.11): static/ holds
 // dist/, functions/api.func/ holds one bundle of apps/server/src/vercel.ts with dist/index.html
@@ -37,7 +38,10 @@ const ENTRY = join(ROOT, 'apps', 'server', 'src', 'vercel.ts');
  */
 const MAX_DURATION_SEC = 300;
 
-/** PGlite and its Drizzle driver only the local server loads (`openDatabase()`). The native driver of `pg` loads only on request. */
+/**
+ * PGlite and its Drizzle driver only the local server loads (`openDatabase()`). The native driver
+ * of `pg` loads only on request.
+ */
 const EXTERNAL = [
   '@electric-sql/pglite',
   'drizzle-orm/pglite',
@@ -57,7 +61,10 @@ const FUNCTION_ROUTES: readonly OutputRoute[] = [
   { src: `^${DISCOVERY_PATH.replaceAll('.', '\\.')}$`, dest: FUNCTION_PATH },
 ];
 
-/** The routes of the function go before the phase `filesystem`, so that no file and no Markdown route of the site takes `/m/`. */
+/**
+ * The routes of the function go before the phase `filesystem`, so that no file and no Markdown
+ * route of the site takes `/m/`.
+ */
 function outputRoutes(routes: readonly OutputRoute[]): OutputRoute[] {
   const phase = routes.findIndex((route) => route.handle === 'filesystem');
   const at = phase < 0 ? routes.length : phase;

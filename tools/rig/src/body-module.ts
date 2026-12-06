@@ -187,7 +187,8 @@ const FOX_TEXTURE_COLORS: SpeciesColors = {
 
 export const ANIMALS: ReadonlyMap<string, AnimalEntry> = new Map<string, AnimalEntry>([
   // The hand rig of the Tripo P2 mesh (`assets/models/bear/tripo-hand/bear.blend`) of the chain
-  // `tools/rig/blender/hand/bear/`. The scale keeps the eye height of the older Tripo bear (1.481 m).
+  // `tools/rig/blender/hand/bear/`. The scale keeps the eye height of the older Tripo bear (1.481
+  // m).
   [
     'bear',
     {
@@ -1854,7 +1855,9 @@ function sceneFrame(
       : bench
         ? round(bench.ahead + bench.behind)
         : seat.depth;
-  // A chair keeps its back at the back of the chair of design 4.5, and a shorter seat ends further back. The bench stands around the floor point, and the body sits with the front edge of the seat of the rig the reach under the thighs behind its front edge.
+  // A chair keeps its back at the back of the chair of design 4.5, and a shorter seat ends further
+  // back. The bench stands around the floor point, and the body sits with the front edge of the
+  // seat of the rig the reach under the thighs behind its front edge.
   const appFront =
     seat.prop === 'chair' ? depth - CHAIR.seatDepth / 2 : depth / 2 - (bench?.ahead ?? 0);
   const frame = {
@@ -1971,7 +1974,8 @@ function chairDepthOf(
 function seatHeightOf(glb: Glb, mesh: SourceMesh, frame: SceneFrame): number {
   const seat = seatOf(glb);
   const halfX = (frame.chairWidth ?? seat.width) / 2 / frame.scale;
-  // The haunch sets the bench top: the part of the bench behind the front edge of the seat of the rig.
+  // The haunch sets the bench top: the part of the bench behind the front edge of the seat of the
+  // rig.
   const fit = frame.bench;
   const bench = fit ? fit.ahead + fit.behind : seat.depth;
   const back = frame.chairDepth === null ? -bench / 2 : -CHAIR.seatDepth / 2;
@@ -2108,7 +2112,9 @@ export function glbBody(bytes: Uint8Array, source: string, entry: AnimalEntry): 
   const model = (p: Vector3): Vec3 => toModelAxes(p.clone().add(frame.offset), scale);
   const direction = (d: Vector3): Vec3 => toModelAxes(d.clone().normalize(), 1);
 
-  // The faces under the gloss fan of a mesh rig have the color of the fur around the eye. A hand rig holds its bead eyes, or shows the eyes of its mesh with no bead eyes, so no rule of the settings places them (design 4.5).
+  // The faces under the gloss fan of a mesh rig have the color of the fur around the eye. A hand
+  // rig holds its bead eyes, or shows the eyes of its mesh with no bead eyes, so no rule of the
+  // settings places them (design 4.5).
   const fileEyes = eyesOf(glb);
   const ownEyes = ownEyesOf(glb);
   const handEyes = fileEyes !== null || ownEyes !== null;
@@ -2178,7 +2184,8 @@ export function glbBody(bytes: Uint8Array, source: string, entry: AnimalEntry): 
     min: new Vector3(Infinity, Infinity, Infinity),
     max: new Vector3(-Infinity, -Infinity, -Infinity),
   };
-  // Only the vertices within NOSE_PLANE of the middle plane count, so that the tip of a whisker does not become the tip of the nose. With no such vertex, the tip comes from all vertices.
+  // Only the vertices within NOSE_PLANE of the middle plane count, so that the tip of a whisker
+  // does not become the tip of the nose. With no such vertex, the tip comes from all vertices.
   let nose = new Vector3(0, 0, -Infinity);
   let snout = new Vector3(0, 0, -Infinity);
   let farNose = new Vector3(0, 0, -Infinity);
@@ -2255,7 +2262,8 @@ export function glbBody(bytes: Uint8Array, source: string, entry: AnimalEntry): 
     const at = new Vector3(...model(point));
     const near = facesNear(at, 0.3 * eyeHeight);
     const facing = direction(out);
-    // A bent eye has its middle on the head surface, so that its rim lies at the fur and the facets of the head between the corners of the oval cover little of its front.
+    // A bent eye has its middle on the head surface, so that its rim lies at the fur and the facets
+    // of the head between the corners of the oval cover little of its front.
     const eye = { point: model(point), normal: facing };
     const bend = eyeBend(near, model(point), facing, eyeSize);
     const push = eyePush(near, eye, eyeSize, bend);
@@ -2264,7 +2272,9 @@ export function glbBody(bytes: Uint8Array, source: string, entry: AnimalEntry): 
     const head: Vec3 = [round(moved.x), round(moved.y), round(moved.z)];
     return { head, facing, bend, shift, push: push / eyeHeight };
   };
-  // The bend of the oval is a measure of the head surface where the axis of the eye meets it, so that the eye can stand in front of the surface. The push only reports a front that the head covers.
+  // The bend of the oval is a measure of the head surface where the axis of the eye meets it, so
+  // that the eye can stand in front of the surface. The push only reports a front that the head
+  // covers.
   const handEye = (eye: FileEye, side: Side) => {
     const head = model(eye.middle);
     const facing = direction(eye.direction);
@@ -2301,7 +2311,8 @@ export function glbBody(bytes: Uint8Array, source: string, entry: AnimalEntry): 
   }
 
   const ordered = orderByFirstUse(withoutEyes);
-  // The `.blend` gives each lid vertex the row `head` 1, so that Blender shows the open lid on the head.
+  // The `.blend` gives each lid vertex the row `head` 1, so that Blender shows the open lid on the
+  // head.
   const lidSides = new Map<number, Side>();
   const others = new Set<number>();
   for (const [t, triangle] of ordered.faces.entries()) {

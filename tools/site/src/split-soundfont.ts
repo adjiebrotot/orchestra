@@ -17,7 +17,10 @@ import type { ScorePreset } from '@pawchestra/core/score/types.ts';
 
 import { webRoot } from './dev-server.ts';
 
-/** A new SoundFont thus gives new names, and a host can keep each preset file in the cache with no new check (design 6.2). */
+/**
+ * A new SoundFont thus gives new names, and a host can keep each preset file in the cache with no
+ * new check (design 6.2).
+ */
 function hashedPresetFilePath(target: ScorePreset, data: ArrayBuffer): string {
   const hash = createHash('sha256').update(new Uint8Array(data)).digest('hex').slice(0, 10);
   return presetFilePath(target).replace(/\.sf3$/u, `.${hash}.sf3`);

@@ -1,4 +1,5 @@
-// Usage: node tools/site/src/serve-output.ts [--port <n>]   (pnpm serve-output, after pnpm vercel-output)
+// Usage: node tools/site/src/serve-output.ts [--port <n>]   (pnpm serve-output, after pnpm
+// vercel-output)
 //
 // Serves .vercel/output/ on one local port (default 4190), so that a person checks the bundle of
 // the function with no deploy (design 10.11). The bundle refuses each dev flag, so the tool gives
@@ -151,7 +152,10 @@ async function route(
   response.end('Not found\n');
 }
 
-/** The build gzips the demo files in place, so the tool removes the gzip layer when the file has one. */
+/**
+ * The build gzips the demo files in place, so the tool removes the gzip layer when the file has
+ * one.
+ */
 async function demoBytes(file: string): Promise<Uint8Array> {
   const bytes = await readFile(file);
   const gzipped = bytes[0] === 0x1f && bytes[1] === 0x8b;
@@ -188,7 +192,8 @@ async function main(): Promise<void> {
     delete process.env[name];
   }
 
-  // SAFETY: the bundle of tools/site/src/vercel-output.ts exports the listener of getRequestListener().
+  // SAFETY: the bundle of tools/site/src/vercel-output.ts exports the listener of
+  // getRequestListener().
   const bundle = (await import(pathToFileURL(join(FUNCTION_DIR, FUNCTION_FILE)).href)) as {
     default: Listener;
   };

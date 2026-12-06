@@ -23,8 +23,8 @@
  *   move with such a point.
  *
  * With `--base <ref>`, the commit and the working tree run at the same time, each in a child
- * process (`probeBeside()` of `tools/site/src/ref-tree.ts`), and each value of the commit follows in
- * parentheses. `--set` changes the holds of the working tree only.
+ * process (`probeBeside()` of `tools/site/src/ref-tree.ts`), and each value of the commit follows
+ * in parentheses. `--set` changes the holds of the working tree only.
  *
  * Usage: pnpm carry-check <role,...> [--demo <id>]... [--set <changes>] [--base <ref>]
  *        [--json <file>]

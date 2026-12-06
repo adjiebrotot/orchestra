@@ -1,8 +1,9 @@
 /**
- * The in-repo stub of `document.modelContext` (WebMCP, design 12.9). `tools/measure/src/agent-check.ts`
- * adds it to a page as an init script, before the scripts of the page run. It follows the draft of
- * 13 November 2026 (S1 of design 12.2) for the parts that the check needs. The polyfills (S9)
- * stay out, because the round cannot pin them to a date of the draft.
+ * The in-repo stub of `document.modelContext` (WebMCP, design 12.9).
+ * `tools/measure/src/agent-check.ts` adds it to a page as an init script, before the scripts of the
+ * page run. It follows the draft of 13 November 2026 (S1 of design 12.2) for the parts that the
+ * check needs. The polyfills (S9) stay out, because the round cannot pin them to a date of the
+ * draft.
  */
 export const MODEL_CONTEXT_STUB = `(() => {
   const NAME = /^[A-Za-z0-9_.-]{1,128}$/;

@@ -1,6 +1,6 @@
 /**
- * Gives the share of the samples in which each named face of a body skin folds, for `--faces-of`
- * of `pnpm hold-fit` and `pnpm fold-probe`. The face indices are those of `pnpm fold-probe --faces`.
+ * Gives the share of the samples in which each named face of a body skin folds, for `--faces-of` of
+ * `pnpm hold-fit` and `pnpm fold-probe`. The face indices are those of `pnpm fold-probe --faces`.
  */
 import type { SampleSet } from './fold-probe.ts';
 

@@ -270,7 +270,8 @@ async function main(): Promise<void> {
   const failed: string[] = [];
   const log = join(args.out, 'dev-server.log');
   const server = await startServer(port, log);
-  // The handler of `stop-cleanup.ts` stops the server and each run by its PID, and this one ends the process group of each run.
+  // The handler of `stop-cleanup.ts` stops the server and each run by its PID, and this one ends
+  // the process group of each run.
   process.on('SIGINT', stopGroups);
   process.on('SIGTERM', stopGroups);
   console.log(`dev server: ${server.url} (PID ${server.child.pid}), log ${log}`);
@@ -291,7 +292,8 @@ async function main(): Promise<void> {
     console.log(`dev server: stopped (PID ${server.child.pid})`);
   }
 
-  // The browser decodes the PNG files with no GPU flags, as `pnpm look-lab` does, so that the pixels of the reference are the same in both tools.
+  // The browser decodes the PNG files with no GPU flags, as `pnpm look-lab` does, so that the
+  // pixels of the reference are the same in both tools.
   const browser = await chromium.launch();
   const regions = await lookRegions();
   const orchestraRows: [string, SummaryRow][] = [];

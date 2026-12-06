@@ -103,7 +103,8 @@ function castBodyFiles(manifest: Manifest, demo: Uint8Array): string[] {
   if (!result.ok) {
     throw new Error(`The default demo ${DEFAULT_DEMO} is not valid: ${result.error}.`);
   }
-  // A key of the manifest is the path from the root of the app, which is `apps/web/` or, in an older commit, the root of the repository.
+  // A key of the manifest is the path from the root of the app, which is `apps/web/` or, in an
+  // older commit, the root of the repository.
   const keys = Object.keys(manifest);
   return castBodies(result.score)
     .flatMap((name) => keys.filter((key) => key.endsWith(`src/models/bodies/${name}.ts`)))
@@ -148,7 +149,8 @@ async function measureBuild(root: string): Promise<DownloadPart[]> {
   const manifest = JSON.parse(manifestText) as Manifest;
   const demo = defaultDemoFile(dist, join(root, 'demos'));
   const html = await readFile(join(dist, 'index.html'), 'utf8');
-  // The build puts the CSS of index.html inline (design 7.2), so the check counts only the CSS files that the page links.
+  // The build puts the CSS of index.html inline (design 7.2), so the check counts only the CSS
+  // files that the page links.
   const linked = htmlAssetFiles(html);
   const chunks = staticChunkFiles(manifest, 'index.html').filter(
     (file) => !file.endsWith('.css') || linked.includes(file),

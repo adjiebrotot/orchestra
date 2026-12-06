@@ -116,7 +116,8 @@ const ROLE_VIEW_TABLE = {
     species: 'polar-bear',
     views: [
       ...FOUR_VIEWS,
-      // The lid of the piano hides the paws in the front view. From above, the muzzle hides them. This low view from the left, 15° to the front, shows the left paw on the keys.
+      // The lid of the piano hides the paws in the front view. From above, the muzzle hides them.
+      // This low view from the left, 15° to the front, shows the left paw on the keys.
       { name: 'keys', azimuth: -75, elevation: 25 },
     ],
     moments: [
@@ -127,7 +128,9 @@ const ROLE_VIEW_TABLE = {
       { name: 'rest', time: 0, rest: true },
     ],
     camera: { kind: 'body', zoom: 1, elevation: 35 },
-    // A wide chord splits into C3 E3 G3 for the left paw and C5 E5 G5 for the right paw, then A2 C3 E3 and A4 C5 E5 (design 5.3). Then the left paw plays the lowest keys, A0 C1 E1, and the right paw the highest keys, E7 G7 C8.
+    // A wide chord splits into C3 E3 G3 for the left paw and C5 E5 G5 for the right paw, then A2 C3
+    // E3 and A4 C5 E5 (design 5.3). Then the left paw plays the lowest keys, A0 C1 E1, and the
+    // right paw the highest keys, E7 G7 C8.
     notes: [
       '0.5 0.8 C3',
       '0.5 0.8 E3',
