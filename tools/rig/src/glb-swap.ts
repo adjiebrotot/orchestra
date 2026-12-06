@@ -16,7 +16,7 @@ import type { SpeciesId, SpeciesParams } from '@pawchestra/core/models/species.t
 import { isBodyName } from '@pawchestra/core/models/body.ts';
 import type { BodyName } from '@pawchestra/core/models/body.ts';
 import type { Body } from '@pawchestra/core/models/body-format.ts';
-import { ROOT, toolPath } from '@pawchestra/site/ref-tree.ts';
+import { ROOT, linkModules, toolPath } from '@pawchestra/site/ref-tree.ts';
 import { trackChild, trackFolder } from '@pawchestra/site/stop-cleanup.ts';
 import { ANIMALS, glbBody, bodyModule, bodyUvsModule } from './body-module.ts';
 import type { AnimalEntry } from './body-module.ts';
@@ -36,8 +36,8 @@ const NOT_COPIED: ReadonlySet<string> = new Set([
   join(ROOT, 'apps', 'server', '.data'),
 ]);
 
-/** The folders of the working tree that the copy links: the packages and the demo files. */
-const LINKED = ['node_modules', 'demos'] as const;
+/** The folders of the working tree that the copy links: the demo files. */
+const LINKED = ['demos'] as const;
 
 /** The folder of the Blender scripts, which `pnpm fold-probe --faces` runs. */
 const BLENDER_SCRIPTS = join(import.meta.dirname, '..', 'blender');
@@ -212,8 +212,8 @@ export function glbModule(
  * Makes a copy of the working tree in which the body of an animal comes from another GLB
  * file, runs a work in it, and removes it. The copy holds `packages/`, `apps/` with no ignored
  * folder of {@link NOT_COPIED}, `package.json`, and the scripts of `tools/` ({@link copiedTool}),
- * with links to `node_modules/`
- * and `demos/`. The copy is also an empty git repository, as the probe tree of
+ * with a link to `demos/` and the installed packages of `linkModules()`, so that an import of
+ * a package name, such as `@pawchestra/core`, goes to the package of the copy. The copy is also an empty git repository, as the probe tree of
  * `withProbeTree()` of `tools/site/src/ref-tree.ts` is, so that a git command of a tool works there, such as
  * `probeCacheDir()`. The caches and the times that a tool writes there go away with the folder.
  * Its module of the animal and the module of its texture points are the export of the file. The folder goes away at the end, also after a failure. After a stop (INT or TERM), `tools/site/src/stop-cleanup.ts`
@@ -242,13 +242,14 @@ export async function withGlbBody<T>(
     for (const path of COPIED) {
       cpSync(join(ROOT, path), join(dir, path), {
         recursive: true,
-        filter: (source) => !NOT_COPIED.has(source),
+        filter: (source) => !NOT_COPIED.has(source) && basename(source) !== 'node_modules',
       });
     }
     cpSync(join(ROOT, 'tools'), join(dir, 'tools'), { recursive: true, filter: copiedTool });
     for (const path of LINKED) {
       symlinkSync(join(ROOT, path), join(dir, path), 'dir');
     }
+    linkModules(dir);
     execFileSync('git', ['init', '--quiet'], { cwd: dir, stdio: 'ignore' });
     await writeFile(join(dir, 'packages', 'core', 'src', 'models', 'bodies', `${animal}.ts`), text);
     if (uvsText !== null) {
