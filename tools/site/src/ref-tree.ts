@@ -744,6 +744,7 @@ function formatNote(
   if (base.version === tree.version) {
     return null;
   }
+  const path = toolPath(ROOT, script);
   const treeNewer = tree.version > base.version;
   const [older, newer] = treeNewer ? [base, tree] : [tree, base];
   if (newer.since > older.version) {
@@ -752,15 +753,15 @@ function formatNote(
         ? `the format version ${newer.version}`
         : `a format version from ${newer.since} to ${newer.version}`;
     const fix = treeNewer
-      ? `compare with a commit whose tools/${script} writes ${range}`
+      ? `compare with a commit whose ${path} writes ${range}`
       : `rebase the working tree onto ${ref}`;
     throw new Error(
-      `The JSON of tools/${script} on ${ref} has the format version ${base.version}, and the working tree has the format version ${tree.version}. The field since of the version ${newer.version} is ${newer.since}, so the version ${newer.version} can change or remove a field of the version ${older.version}, and a compare can give false differences. To fix it, ${fix}.`,
+      `The JSON of ${path} on ${ref} has the format version ${base.version}, and the working tree has the format version ${tree.version}. The field since of the version ${newer.version} is ${newer.since}, so the version ${newer.version} can change or remove a field of the version ${older.version}, and a compare can give false differences. To fix it, ${fix}.`,
     );
   }
   return treeNewer
-    ? `The JSON of tools/${script} on the working tree has the format version ${tree.version}, which only adds fields to the version ${base.version} of ${ref}. The compare gives - for each new field on ${ref}.`
-    : `The JSON of tools/${script} on ${ref} has the format version ${base.version}, which only adds fields to the version ${tree.version} of the working tree. The compare shows the fields of the version ${tree.version}.`;
+    ? `The JSON of ${path} on the working tree has the format version ${tree.version}, which only adds fields to the version ${base.version} of ${ref}. The compare gives - for each new field on ${ref}.`
+    : `The JSON of ${path} on ${ref} has the format version ${base.version}, which only adds fields to the version ${tree.version} of the working tree. The compare shows the fields of the version ${tree.version}.`;
 }
 
 /**
