@@ -1,10 +1,9 @@
 /**
- * Probes if the camera of Cinematic mode stands inside the concert hall (design 5.6). For each
- * demo, after the changes of `demos/patches.json`, and for each section size, the probe builds the
- * score, the layout, and the shot plan as the app does. Then it samples `cameraAt()` each
- * {@link STEP} from 0 to the end of the song, with the view of Cinematic mode in the hall, and it
- * tests each camera against the space inside the fronts of the boxes and the balconies, with a
- * margin of {@link HALL_CAMERA_MARGIN}.
+ * Probes if the camera of Cinematic mode stands inside the room of a venue with walls (design 5.6).
+ * For each demo, after the changes of `demos/patches.json`, and for each section size, the probe
+ * builds the score, the layout, and the shot plan as the app does. Then it samples `cameraAt()`
+ * each {@link STEP} from 0 to the end of the song, with the view of Cinematic mode in the venue,
+ * and it tests each camera against the camera room of the venue, with its margin.
  *
  * The tool prints, for each kind of shot, the samples, the shots, and the songs with a camera
  * outside the room. With the room, it also prints how far the room moved the cameras: the swing
@@ -13,13 +12,15 @@
  * line of sight or the distance to a box, as the planner tests them). It counts the cuts that
  * break the 30° rule (5.6) with no room and with the room.
  *
- * `--no-room` gives the camera no room, so it shows the cameras of the plan as they were before
+ * `--scene` sets the venue: `hall` (the default) or `wood-hall`. `--no-room` gives the camera no
+ * room, so it shows the cameras of the plan as they were before
  * the room. `--worst <n>` sets the number of printed samples, and `--kind <kind>` keeps one kind
  * of shot in that list. `--json <file>` writes the worst sample of each shot of the list, with its
  * song time, for the choice of frames to render. `--verbose` prints each close shot that is not
  * clear now.
  *
- * Usage: pnpm room-probe [--no-room] [--worst <n>] [--kind <kind>] [--json <file>] [--verbose]
+ * Usage: pnpm room-probe [--scene <id>] [--no-room] [--worst <n>] [--kind <kind>] [--json <file>]
+ * [--verbose]
  */
 import { writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
@@ -28,6 +29,7 @@ import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
 import { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import type { Transport } from '@pawchestra/core/pose/types.ts';
 import { HALL_CAMERA_MARGIN, hallCameraRoom } from '@pawchestra/render/hall-interior.ts';
+import { WOOD_ROOM, woodHallCameraRoom } from '@pawchestra/render/wood-hall-room.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
 import type { Score, SectionSize } from '@pawchestra/core/score/types.ts';
 import { cameraAt, createCameraPose } from '@pawchestra/core/shots/camera-at.ts';
@@ -57,7 +59,7 @@ const PLAYING: Transport = {
   leadSec: Infinity,
 };
 
-const WALLS = [
+const HALL_PLANES = [
   'floor',
   'ceiling',
   'stage wall',
@@ -68,6 +70,22 @@ const WALLS = [
   'right slat wall',
   'organ',
 ];
+
+interface VenueRoom {
+  readonly room: (stageSide: number) => ShotRoom;
+  /** In meters. */
+  readonly margin: number;
+  /** The name of each plane, in the order of `ShotRoom.planes`. */
+  readonly planes: readonly string[];
+}
+
+const VENUE_ROOMS: ReadonlyMap<string, VenueRoom> = new Map([
+  ['hall', { room: hallCameraRoom, margin: HALL_CAMERA_MARGIN, planes: HALL_PLANES }],
+  [
+    'wood-hall',
+    { room: woodHallCameraRoom, margin: WOOD_ROOM.cameraMargin, planes: ['floor', 'top'] },
+  ],
+]);
 
 interface Count {
   samples: number;
@@ -109,6 +127,7 @@ interface Totals {
 }
 
 interface Options {
+  readonly venue: VenueRoom;
   readonly useRoom: boolean;
   readonly verbose: boolean;
 }
@@ -131,7 +150,7 @@ function newCount(): Count {
   };
 }
 
-function worstWall(room: ShotRoom, position: readonly number[]): string {
+function worstWall(venue: VenueRoom, room: ShotRoom, position: readonly number[]): string {
   let best = 0;
   let worst = -Infinity;
   room.planes.forEach(([nx, ny, nz, d], i) => {
@@ -141,7 +160,7 @@ function worstWall(room: ShotRoom, position: readonly number[]): string {
       best = i;
     }
   });
-  return WALLS[best] ?? `plane ${best}`;
+  return venue.planes[best] ?? `plane ${best}`;
 }
 
 function fromTarget(
@@ -210,7 +229,7 @@ function probeSong(
   const layout = layoutScene(score, models);
   const plan = prepareShots(score, layout, SHOT_SEED, models);
   const clearance = prepareClearance(layout, models);
-  const room = hallCameraRoom(layout.stageSide);
+  const room = options.venue.room(layout.stageSide);
   const view: CameraView = {
     aspect: CINEMA_ASPECT,
     still: false,
@@ -286,7 +305,7 @@ function probeSong(
     }
     const excess = roomExcess(room, camera.position);
     if (excess > 0) {
-      const wall = worstWall(room, camera.position);
+      const wall = worstWall(options.venue, room, camera.position);
       for (const c of counts) {
         c.outside++;
         c.shotsOutside.add(key);
@@ -328,6 +347,7 @@ function describe(name: string, c: Count, useRoom: boolean): string {
 
 const { values } = parseArgs({
   options: {
+    scene: { type: 'string', default: 'hall' },
     'no-room': { type: 'boolean', default: false },
     worst: { type: 'string', default: '12' },
     json: { type: 'string' },
@@ -335,7 +355,13 @@ const { values } = parseArgs({
     verbose: { type: 'boolean', default: false },
   },
 });
-const options: Options = { useRoom: !values['no-room'], verbose: values.verbose };
+const venue = VENUE_ROOMS.get(values.scene);
+if (!venue) {
+  throw new Error(
+    `--scene takes ${[...VENUE_ROOMS.keys()].join(' or ')}. The other venues have no walls.`,
+  );
+}
+const options: Options = { venue, useRoom: !values['no-room'], verbose: values.verbose };
 const totals: Totals = {
   byKind: new Map(),
   total: newCount(),
@@ -356,7 +382,7 @@ for (const demo of await patchedDemos()) {
 }
 
 const mode = options.useRoom ? 'with the room' : 'with no room';
-console.log(`Room probe ${mode}, margin ${HALL_CAMERA_MARGIN} m, step ${STEP} s.`);
+console.log(`Room probe of ${values.scene} ${mode}, margin ${venue.margin} m, step ${STEP} s.`);
 console.log(
   `Songs with a camera outside the room: ${totals.songsOutside.size} of ${totals.songs.size}.`,
 );

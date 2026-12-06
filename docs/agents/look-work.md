@@ -45,7 +45,9 @@ files.
 4. Add the crop of the venue to `tools/site/src/scene-pictures.ts`, and run `pnpm scene-pictures`.
 5. Describe the venue in design 4.5, its camera room in design 5.6, and the setting in design 2.8.
 6. Check `pnpm size`, a still of each view, and `pnpm frozen --base main` for the other venues.
-   Compare `pnpm frame --free --scene=<id>` with `--scene=hall`.
+   Compare `pnpm frame --free --scene=<id>` with `--scene=hall`. For a venue with walls, add its
+   room to `VENUE_ROOMS` of `tools/measure/src/room-probe.ts`, and run
+   `pnpm room-probe --scene <id>`.
 
 Keep the rules of the venues: a flat orchestra floor, the shared default view `VENUE_VIEW`, and no
 camera inside a wall or a shell.
