@@ -955,7 +955,8 @@ function workingTrees(): string {
       }
       return result.stdout.trim();
     };
-    git(['add', '-A', '--', ...PROBE_PATHS]);
+    // git refuses a path that matches no file, such as `src` of an old commit.
+    git(['add', '-A', '--', ...PROBE_PATHS.filter((path) => existsSync(join(ROOT, path)))]);
     return git(['ls-tree', git(['write-tree']), '--', ...PROBE_PATHS]);
   } finally {
     rmSync(dir, { recursive: true, force: true });
