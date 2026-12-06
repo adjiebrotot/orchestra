@@ -28,12 +28,12 @@ The sound is full and professional, in the room of a concert hall, and never dry
 - **Velocity curve.** The demo files give each dynamic mark only as a note velocity, with CC 7 at
   100 and no CC 11. The SF2 default curve (960 cB) puts pp (velocity 28) 21 dB below f (velocity
   96), and p (velocity 40) 15 dB below f. A soft sample layer adds `LAYER_STEP_DB`. Thus
-  `narrowVelocityCurve()` of `audio/velocity-curve.ts` sets the amount of this modulator in each
-  bank to `VELOCITY_ATTENUATION_CB`. Each modulator of GeneralUser GS with the same source and
-  destination gets the same share. `SynthEngine.addBanks()` applies it before the synth makes a
-  voice. The curve acts on each note, so it has no pumping, and each crescendo keeps its timing.
-  The synth gets the velocity of the file, so it selects the same sample layer. 6.8 gives the rule
-  for the amount.
+  `narrowVelocityCurve()` of `packages/audio/src/velocity-curve.ts` sets the amount of this
+  modulator in each bank to `VELOCITY_ATTENUATION_CB`. Each modulator of GeneralUser GS with the
+  same source and destination gets the same share. `SynthEngine.addBanks()` applies it before the
+  synth makes a voice. The curve acts on each note, so it has no pumping, and each crescendo keeps
+  its timing. The synth gets the velocity of the file, so it selects the same sample layer. 6.8
+  gives the rule for the amount.
 - `mixSynthEvents()` replaces the pan (CC 10) and the reverb send (CC 91) of the file with the mix.
 - **Room and hall.** The synth has no chorus. Its reverb is the short GS room "Room 1", locked
   with `reverbLock` over each reset. The worklet has one stereo output, so the hall reverb of the
@@ -45,21 +45,21 @@ The sound is full and professional, in the room of a concert hall, and never dry
 
 ## 6.2 SoundFont
 
-The SoundFont has high quality, and a larger download is acceptable for it: about 10 MB of
-preset files for one piece, after the first frame. The first download stays below 1 MB (7.2).
+The SoundFont has high quality, and a larger download is acceptable for it: the preset files of
+one piece load after the first frame. The first download stays below 1 MB (7.2).
 
 - `tools/site/src/build-soundfont.ts` makes `assets/soundfont/Pawchestra.sf3` from locked sources
   (`tools/site/src/soundfont-lock.json`), so two builds write the same bytes.
 - The base is GeneralUser GS. Its license asks us not to link to the files of the author, so the
   site serves its own copy. The orchestral presets come from the CC0 libraries VSCO 2 CE and VCSL
-  (`tools/site/src/soundfont-recipes.ts`). No source with a usable license has a choir, a celesta, or a
-  section of basses.
+  (`tools/site/src/soundfont-recipes.ts`). No source with a usable license has a choir, a celesta,
+  or a section of basses.
 - Each new preset matches the level of the GeneralUser GS preset that it replaces. Every preset
   gets the headroom `SOUNDFONT_HEADROOM_DB`, which the output chain adds back.
 - `tools/site/src/split-soundfont.ts` writes one file for each preset at
   `sf/<bank>/<program>.<hash>.sf3`, and `sf/index.json` with the path and the size of each file.
-  The hash is the first 10 hex digits of the SHA-256 of the file, so a host can keep each preset
-  file in the cache for a long time and check only the index. The app finds a preset or its fallback in the index
+  The hash comes from the SHA-256 of the file, so a host can keep each preset file in the cache
+  for a long time and check only the index. The app finds a preset or its fallback in the index
   (bank 0, or kit 0). The build gzips each preset file in place (7.2).
 - The hall impulse response of St Paul's Hall (CC BY 4.0) is in `assets/hall/`.
 
@@ -75,7 +75,7 @@ the file loads (the default demo: right after the first frame)
 main thread: parse the file -> Score -> list of presets
    │ fetch each preset file that the synth does not have: sf/<bank>/<program>.sf3
    v
-Web Workers (1 to 4): spessasynth_core converts each SF3 file to a PCM SF2 (no cache)
+Web Workers (MAX_DECODE_WORKERS): spessasynth_core converts each SF3 file to a PCM SF2 (no cache)
    │ transfer the PCM buffers (transferable objects, no copy)
    v
 AudioWorklet: add the new banks (each add resets the synth) ── kept for the session
@@ -89,7 +89,7 @@ play is enabled
 - The synth keeps each bank for the session, and the `Player` asks only for the presets that the
   synth does not have. Thus each preset is in memory one time.
 - The decode starts when `sf/index.json` arrives. `splitDecodes()` spreads the files over up to
-  four Workers, because one Worker made the decode the slowest part of the load.
+  `MAX_DECODE_WORKERS` Workers, because one Worker makes the decode the slowest part of the load.
 - The `Player` keeps the decode of each bank by the URL of its file until a load sends the bank to
   the synth. A load that replaces a pending load (6.8) waits for the same decodes, and the Workers
   decode only the other files. Thus a quick change of the piece decodes each file one time. The
@@ -118,8 +118,9 @@ Main thread                           AudioWorklet thread (our processor)
 └──────────────────────────┘          └───────────────────────────────────┘
 ```
 
-- `SynthEngine` (`audio/engine.ts`) holds the synth and the pure scheduler with no Web Audio code,
-  so the Node tests render it offline. The events arrive as a `SynthEventTable` of typed arrays.
+- `SynthEngine` (`packages/audio/src/engine.ts`) holds the synth and the pure scheduler with no Web
+  Audio code, so the Node tests render it offline. The events arrive as a `SynthEventTable` of typed
+  arrays.
 - An event sounds from the start of the block that holds its song time: up to one block early,
   and never late.
 - The processor makes all synth channels before the first event, and `process()` catches a render
@@ -143,9 +144,9 @@ Main thread                           AudioWorklet thread (our processor)
   after the app pauses, and it ignores the next play.
 - **Count-in.** The conductor gives a count-in before the music (5.4). The song time starts one
   count-in before the start point (the pause point, or 0), in song seconds. `startPlay()` of
-  `app/transport.ts` gives both values, so the `Player` and the pose use one count-in. With a
-  short pickup (5.4), the preparatory beat has the length of the conducted beat of the first full
-  bar, and the count-in still ends at the first sound.
+  `apps/web/src/app/transport.ts` gives both values, so the `Player` and the pose use one count-in.
+  With a short pickup (5.4), the preparatory beat has the length of the conducted beat of the first
+  full bar, and the count-in still ends at the first sound.
 - A seek during play moves the start point to the seek point and sets `Transport.seekStart`
   (`seekPlayState()`). The pose then gives no count-in (5.4), also for a seek to the song
   start.
@@ -188,8 +189,8 @@ often add more than 100 ms of output latency, so the sync of the animation needs
   Thus `chooseHeardTime()` takes `currentTime - outputLatency` when the timestamp is later by more
   than half of the latency, with no check of the browser name.
 - `now()` uses the last anchor at or before the heard time, so after a seek the old anchor stays
-  in effect until the listener hears the seek. `addAnchor()` keeps the anchors of the last 1 s,
-  because 1 s is more than the largest output latency.
+  in effect until the listener hears the seek. `addAnchor()` keeps the anchors of the last
+  `ANCHOR_WINDOW_SEC`, which is more than the largest output latency.
 
 ## 6.8 Interfaces
 
@@ -239,9 +240,9 @@ interface PlayerScore extends Pick<Score, 'durationSec' | 'synthEvents' | 'prese
 
 ### Output chain
 
-`createOutputChain()` of `audio/output-chain.ts` makes this chain one time for the session, with
-the mix bus of the mix preset. Its constants hold the gains, the mix buses, the limiter, and the
-time constant.
+`createOutputChain()` of `packages/audio/src/output-chain.ts` makes this chain one time for the
+session, with the mix bus of the mix preset. Its constants hold the gains, the mix buses, the
+limiter, and the time constant.
 
 ```text
 AudioWorkletNode (stereo)
@@ -314,35 +315,36 @@ interface Tone {
   gives the decay of a large hall. Both files are measured halls with a CC BY 4.0 license (8.1),
   and `assets/hall/README.md` gives their sources. The wet gain of each preset sets the share of
   the hall in the output, because the energy of the two files differs by about 13 dB.
-- **Query flag.** `mixOfQuery()` of `app/mix-query.ts` reads `?mix=hall` or `?mix=cinematic`, and
-  gives `hall` with no query or with an unknown value. The app gives the preset to the `Player`
-  and to `pieceGainDb()`. The flag is for a listening test of the two presets. The settings have
-  no control for it.
+- **Query flag.** `mixOfQuery()` of `apps/web/src/app/mix-query.ts` reads `?mix=hall` or
+  `?mix=cinematic`, and gives `hall` with no query or with an unknown value. The app gives the
+  preset to the `Player` and to `pieceGainDb()`. The flag is for a listening test of the two
+  presets. The settings have no control for it.
 - **Reverb return.** The pre-delay keeps the onset of each note clear before the hall starts. The
   high-pass keeps the low notes of the reverb from a boom, and the low-pass removes the hiss of
   the noise floor of the measurement. The width stage changes only the side signal of the return
   (mid-side), so the dry path keeps the pan of each seat (6.1).
 - **Tone EQ.** The low shelf gives the body of the low strings and the brass. The cut in the low
   mids removes the mud of many instruments that sum there. The high shelf gives air. The presence
-  peak cuts a harsh band of the SoundFont: in the 1/3-octave spectrum of a tutti, a chamber
-  demo, and the choir demo, the band at 3.15 kHz is 4 dB to 6 dB above a line fit.
-- **Glue.** The glue compressor joins the sections in a tutti with a little gain reduction: about
-  1 dB to 2 dB with `hall` (`pnpm loudness`). Its slow attack lets the onsets pass, and its trim
-  removes its makeup gain, as the trim of the limiter does. The knee is 0, so `makeupTrimDb()` is exact. Each compressor delays the output by
-  6 ms in Chromium, and the clock (6.7) does not correct this small delay.
+  peak cuts a harsh band of the SoundFont, which stands above a line fit in the 1/3-octave spectrum
+  of a tutti, a chamber demo, and the choir demo.
+- **Glue.** The glue compressor joins the sections in a tutti with a little gain reduction, which
+  `pnpm loudness` measures. Its slow attack lets the onsets pass, and its trim removes its makeup
+  gain, as the trim of the limiter does. The knee is 0, so `makeupTrimDb()` is exact. Each
+  compressor delays the output by 6 ms in Chromium, and the clock (6.7) does not correct this small
+  delay.
 - **Gain of the piece.** `pieceGainDb()` brings each demo to `TARGET_LOUDNESS` (integrated) with
   the values of `DEMO_LOUDNESS` of the mix preset. The target is the music loudness of AES TD1008,
   because a louder target needs more gain reduction on the dynamic demos. A file of the user gets
   0 dB. `pnpm loudness --fit --write --mix <name>` measures and writes the values again after a
   change of a demo, the SoundFont, the velocity curve, the mix, the mix bus, the hall, or the
   limiter.
-- **Loudness range.** A soft passage must stay audible at a volume that suits the loud passages.
-  The median short-term loudness of the first 10 s of `beethoven-8` and `brahms-2` must be at most
-  12 LU below `TARGET_LOUDNESS` (`st10` of `pnpm loudness`). `VELOCITY_ATTENUATION_CB` (6.1) is the
-  largest amount of a sweep that obeys this rule and the limit of the limiter of
-  `TARGET_LOUDNESS`. Thus each demo keeps as much range as the rule permits. A public domain
-  recording of Brahms 2 mvt 4 by the Musopen Symphony
-  ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Brahms_-_Symphony_No._2_in_D_major,_Op._73_-_IV._Allegro_con_spirito_%28Musopen_Symphony%29.flac))
+- **Loudness range.** A soft passage must stay audible at a volume that suits the loud passages. The
+  median short-term loudness of the first 10 s of `beethoven-8` and `brahms-2` must be at most 12 LU
+  below `TARGET_LOUDNESS` (`st10` of `pnpm loudness`). `VELOCITY_ATTENUATION_CB` (6.1) is the
+  largest amount of a sweep that obeys this rule and the limit of the limiter of `TARGET_LOUDNESS`.
+  Thus each demo keeps as much range as the rule permits. A public domain recording of Brahms 2 mvt
+  4 by the Musopen Symphony ([Wikimedia
+  Commons](https://commons.wikimedia.org/wiki/File:Brahms_-_Symphony_No._2_in_D_major,_Op._73_-_IV._Allegro_con_spirito_%28Musopen_Symphony%29.flac))
   starts 13 LU to 14 LU below its integrated loudness. The piece gain does not compress a demo.
 - **Limiter.** The trim removes the makeup gain of the compressor, so the chain does not change the
   level below the threshold. The threshold keeps the true peak of each demo at or below -1 dBTP
