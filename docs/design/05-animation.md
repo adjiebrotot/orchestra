@@ -1455,13 +1455,13 @@ interface ShotPlan {
 ```
 
 Each camera stands on a sphere around its target. Cinematic mode always shows a frame of
-`CINEMA_ASPECT` (21:9, design 2.5), so the planner fits and tests each shot at that aspect. A wide
-or a high shot takes `WIDE_FOV`: at 21:9 it shows the horizontal angle of the stage view of a
-desktop, so the stage fills the width of the frame. The wide camera cannot come nearer, so that
-it stays out of the beam fade of Free mode (4.5) and keeps the full beam. A wide shot after the
-opening looks at `WIDE_TARGET`, near the eyes of the players, so the low camera shows the stage
-with the hall behind it and little of the dark floor in front of it. The opening and the last
-shot keep the target of the default view, because they join that view.
+`CINEMA_ASPECT` (21:9, 2.5), so the planner fits and tests each shot at that aspect. A wide or a
+high shot takes `WIDE_FOV`: at 21:9 it shows the horizontal angle of the stage view of a desktop,
+so the stage fills the width of the frame. The wide camera stays out of the beam fade of Free mode
+(4.5), so it keeps the full beam. A wide shot after the opening looks at `WIDE_TARGET`, near the
+eyes of the players, so the low camera shows the stage with the hall behind it and little of the
+dark floor. The opening and the last shot keep the target of the default view, because they join
+that view.
 
 | Kind | Camera | Shot size |
 |---|---|---|
@@ -1473,51 +1473,49 @@ shot keep the target of the default view, because they join that view.
 | solo | from the face side of one player, at most a front three-quarter view: low, or over the front rows | a long shot of the player and its neighbors from `GROUP_DISTANCE` or more |
 
 - The shots follow the views of `scene.png`. The conductor shows only from behind, as in the
-  reference images (1). The view over the shoulder differs from view 02: it shows the whole bear
-  on its podium (see "The frame of a close shot").
+  reference images (1). The view over the shoulder differs from view 02: it shows the whole bear on
+  its podium ("The frame of a close shot").
 - All shots stand low, near the eye height of the players, as the cameras on the railings of a
-  concert hall. A low angle that looks level or a little up at the players looks more like a
-  film than a view from above. The wanted camera of each kind stands at `CAMERA_LOWER` of the
-  height above the stage top that its nominal elevation gives (`SHOT_KEYS`, `WIDE_VARIANTS`).
-  The high shot keeps its elevation, because it gives the overview of the stage. It comes rarely
-  (`CHOICE_WEIGHTS.high`): mostly in a tutti of many seats, or as the far shot that is due when a
-  wide shot cannot come. Free mode and its default view keep `DEFAULT_ELEVATION`.
+  concert hall, because a low angle that looks level or a little up at the players looks more like
+  a film. The wanted camera of each kind stands at `CAMERA_LOWER` of the height above the stage top
+  that its nominal elevation gives (`SHOT_KEYS`, `WIDE_VARIANTS`). The high shot keeps its
+  elevation, because it gives the overview of the stage. It comes rarely (`CHOICE_WEIGHTS.high`):
+  mostly in a tutti of many seats, or as the far shot that is due when a wide shot cannot come.
+  Free mode and its default view keep `DEFAULT_ELEVATION`.
 - A close camera first tries the wanted elevation with each azimuth of the grid (the low band).
   Only then it rises in small steps (`KEY_SEARCH.elevationSteps`) up to the tops of
-  `KEY_SEARCH.bands`, because a low camera sees more heads in the foreground. Most cameras that
-  rise stop at the top of the first band, so that band stays low, and a close camera that rises
-  looks down only a little. No close camera rises above the top of the last band, so a subject
-  with no clear low camera gives its cut to another shot. Each candidate gets the low band and
-  the first band before a candidate gets a higher band, except the best candidate at its entry.
+  `KEY_SEARCH.bands`, because a low camera sees more heads in the foreground. No close camera rises
+  above the top of the last band, so a subject with no clear low camera gives its cut to another
+  shot. Each candidate gets the low band and the first band before a candidate gets a higher band,
+  except the best candidate at its entry.
 - Each move blends its keys with a smoothstep over the full shot and turns around the target, so
   it starts and ends at rest and never cuts through the subject.
 - **Drift** (`CAMERA_DRIFT`, `shots/drift.ts`). The view turns a little around the camera
   position, as a camera on a fluid head or a steadicam, so a shot does not look like a still
-  render. The turn is a sum of sines of the song time with fixed phases, so the same time gives
-  the same camera, a pause holds it, and a blend has no jump. The position does not move, so the
+  render. The turn is a sum of sines of the song time with fixed phases, so the same time gives the
+  same camera, a pause holds it, and a blend has no jump. The position does not move, so the
   distance floor to each animal holds. A wide or a high shot stands on a crane and drifts less.
   With reduced motion, the view does not drift (2.5).
 - **Focus on the eye** (`subjectHero()`, `heroFocusDepth()`, `EYE_FOCUS`). A focus puller keeps
   the eyes of a close face sharp, the eye nearer to the camera in a shallow focus
-  (`camera-technique.md`). Each shot names its hero, and the scene focuses on the nearer eye of
-  the posed head of the hero (4.5). The hero of a solo is its player. The hero of a section or a
-  side view is the principal player of the seat with the lead in the frame, else of the most active
+  (`camera-technique.md`). Each shot names its hero, and the scene focuses on the nearer eye of the
+  posed head of the hero (4.5). The hero of a solo is its player. The hero of a section or a side
+  view is the principal player of the seat with the lead in the frame, else of the most active
   seat. The view over the shoulder of the conductor faces the players, so its hero is the lead
-  player in its sphere. The close view of the conductor from behind names the conductor, and
-  its eyes face away, so the focus takes the middle of its head. A wide shot names the lead
-  player, and the lens of the far views (4.5) holds all the players sharp. A blend moves the
-  focus from the eye of the old hero to the eye of the new hero.
-- **The eye of a body.** The scene reads the posed eye bones `eye_L` and `eye_R` of the body: the
-  middle of a bead eye, or of the sphere of an eye of the mesh (4.4). Thus each body, also a new
-  one, gives its own eye places, with no constant of a species. An eye counts when it is in the
-  frame and the front of the head, from the middle of the head to the middle of the eyes, turns
-  toward the camera. Else the focus takes the middle of the head, and a hero out of the frame
-  keeps the focus on the point that the camera looks at. The pose cull (9.7) poses each hero of
-  a frame. The focus is the view depth of the eye, because the blur of 4.5 reads the view depth.
+  player in its sphere. The close view of the conductor from behind names the conductor, and its
+  eyes face away, so the focus takes the middle of its head. A wide shot names the lead player, and
+  the lens of the far views (4.5) holds all the players sharp. A blend moves the focus from the eye
+  of the old hero to the eye of the new hero.
+- **The eye of a body.** The scene reads the posed eye bones `eye_L` and `eye_R` of the body (4.4),
+  so each body, also a new one, gives its own eye places, with no constant of a species. An eye
+  counts when it is in the frame and the front of the head turns toward the camera. Else the focus
+  takes the middle of the head, and a hero out of the frame keeps the focus on the point that the
+  camera looks at. The pose cull (9.7) poses each hero of a frame. The focus is the view depth of
+  the eye, because the blur of 4.5 reads the view depth.
 - **Focus pull** (`FOCUS_PULL`, `CameraPose.focusPull`). After a hard cut into a close shot, the
-  focus starts a little behind the eye and pulls onto it in under a second, as a
-  focus puller finds the subject after a cut. The blur in front of the focus has a limit (4.5), so
-  the subject is only a little soft. With reduced motion, the focus stays on the eye.
+  focus starts a little behind the eye and pulls onto it in under a second, as a focus puller finds
+  the subject after a cut. The blur in front of the focus has a limit (4.5), so the subject is only
+  a little soft. With reduced motion, the focus stays on the eye.
 
 **The frame of a close shot.** A 21:9 frame that fits the height of one player shows about 2.3
 times its width. Thus a close shot fits the width of its subject with the shot size of its kind
@@ -1526,68 +1524,59 @@ times its width. Thus a close shot fits the width of its subject with the shot s
 - The outline of the subject fills a share of the frame width, seen from each camera, with the
   perspective of its distance. The outline is the hull of the footprints of the subject players,
   with their instruments and seats, up to `SUBJECT_SIZES.outlineReach` from each player.
-- Each rule of the frame holds at the end of the push-in, the closest moment of the move, so a
-  move never ends closer than its shot size. A close shot of one animal shows too little of the
-  orchestra and looks cramped. Thus a section shot shows the stage around its group. No shot is a
+- Each rule of the frame holds at the end of the push-in, the closest moment of the move, so a move
+  never ends closer than its shot size. A close shot of one animal shows too little of the
+  orchestra and looks cramped, so a section shot shows the stage around its group. No shot is a
   close-up of a face, a paw, or an instrument.
 - **The distance floor** (`ShotSize.distance`). A solo and the two views of the conductor keep
-  their camera at least `GROUP_DISTANCE` from the target at the end of the push-in. The frame
-  grows with the distance, and the field of view stays. Thus the shot shows the full body of its
-  subject, the chair or the podium, the stand, and the players around it. A concert film frames
-  a player in its group in the same way. A fit to the subject alone put one animal across most of
-  the frame height. The subject fills a smaller part of the larger frame, so the test of a head
-  over the subject scales that part by the fit with no floor (`MoveCameras.scale`). From that
-  distance, a low camera often sees the body of a player of the front rows in front of the
-  subject (`FOREGROUND.bodyShare`). Thus many solos take a higher band of the search, over the
-  front rows. The view over the shoulder holds the bear and the feet of the players (below), so
-  its camera stands farther than the floor.
+  their camera at least `GROUP_DISTANCE` from the target at the end of the push-in. The frame grows
+  with the distance, and the field of view stays. Thus the shot shows the full body of its subject,
+  the chair or the podium, the stand, and the players around it, as a concert film frames a player
+  in its group. The subject fills a smaller part of the larger frame, so the test of a head over the
+  subject scales that part by the fit with no floor (`MoveCameras.scale`). From that distance, a
+  low camera often sees the body of a player of the front rows in front of the subject
+  (`FOREGROUND.bodyShare`), so many solos take a higher band of the search.
 - A solo, a section, or the conductor stays inside the side edges, with the target on its third
   line and the look room on the other side. A side view and the view over the shoulder fit a
   sphere, and the frame cuts its deep part. A side view holds the heads and the hands of the
   players in its sphere.
-- The view over the shoulder holds the bear from the top of its head to the foot of its podium,
-  and the place of each player, with the target in the middle of the frame. Thus it cuts no animal
-  at its bottom edge. View 02 cuts the bear there, as the shoulder of a film shot, and the frame of
-  the sphere alone also cut a player of the front row. A cut animal at the edge of the frame
-  looks like a close-up of a part of it. These points stand far in front of the target, so the
-  camera stands farther, and the bear stands whole near the bottom of a frame wider than the
-  stage. From that distance, no frame of the demos cuts the bear at a side edge. The fit solves
-  the frame of these points at once, because the passes of the perspective come short for a point
-  far in front of the target.
-- A side view is a group-shot, so it shows one clear group. Only the players in its sphere are
+- The view over the shoulder holds the bear from the top of its head to the foot of its podium, and
+  the place of each player, with the target in the middle of the frame. Thus it cuts no animal at
+  its bottom edge, because a cut animal at the edge of the frame looks like a close-up of a part of
+  it. The fit solves the frame of these points at once, because the passes of the perspective come
+  short for a point far in front of the target.
+- A side view is a group shot, so it shows one clear group. Only the players in its sphere are
   subject players: a head of another player in front of them counts in the foreground rule. Their
-  eyes and their look set the composition, because the frame holds only them. The eyes of the
-  players out of the frame would move the eyes of the group off the upper third line. The side
-  camera stays at or below `KEY_SEARCH.sideCeiling`, because views 03 and 04 film the side low,
-  and a higher camera looked down on the side over the heads of the front rows.
-- At the push-in of the end of the move, the frame then grows until it holds the top of each
-  head and the hands and the instruments, with the eyes on the upper third line
-  (`FRAME_MARGINS`). A solo also holds the feet of its player, and the close view of the
-  conductor the foot of the podium under the bear, so the full body and the podium show by rule.
-  The foot of the podium puts the close conductor camera a little farther than
-  `GROUP_DISTANCE`. The head has no ears (`HEAD_BONES`): a closer shot needs less headroom, and
-  a close shot can cut the top of the head (`camera-technique.md`). With the ears, a waist shot
-  of a rabbit or a fox showed about seven players. The fit reads each point with the perspective of the camera: a near head
-  looks larger, and a high camera sees a back row higher in the frame. A last test reads the
-  tops of the heads with the composed camera at the push-in, because the fit does not tilt the
-  camera (`HEAD_TEST_PASSES`).
-- The shot keeps half the height of its frame (`halfHeight`). The camera stands at the distance
-  at which its field of view shows that frame, so the camera does not depend on the aspect of
-  the view.
+  eyes and their look set the composition. The side camera stays at or below
+  `KEY_SEARCH.sideCeiling`, because views 03 and 04 film the side low.
+- At the push-in of the end of the move, the frame grows until it holds the top of each head and
+  the hands and the instruments, with the eyes on the upper third line (`FRAME_MARGINS`). A solo
+  also holds the feet of its player, and the close view of the conductor the foot of the podium
+  under the bear, so the full body and the podium show by rule. The head has no ears
+  (`HEAD_BONES`): a closer shot needs less headroom, and a close shot can cut the top of the head
+  (`camera-technique.md`). The fit reads each point with the perspective of the camera. A last test
+  reads the tops of the heads with the composed camera at the push-in, because the fit does not
+  tilt the camera (`HEAD_TEST_PASSES`).
+- The shot keeps half the height of its frame (`halfHeight`). The camera stands at the distance at
+  which its field of view shows that frame, so the camera does not depend on the aspect of the view.
 
 **Cuts and choice.** A cut falls on a downbeat or on the middle beat of a bar, with a bonus for a
-phrase line (`CUT_BONUS`). The camera films the player who just started to play: a cut at an
-entry gets the largest bonus. The first shot is the establishing shot of a concert film. In the
-plan, it starts at the default view, and it cranes down to the low wide view while it pushes in and
-zooms in to `WIDE_FOV`. `cameraAt()` starts it higher and farther than the default view
-(`ESTABLISH_MOVE`), so the move reveals the whole orchestra over the opening bars. The picture
-fades in from black at the play (2.5), so the jump from the first screen does not show. The end
-key does not change, so the shots after the opening do not change. The first camera is farther
-from each animal than the default view, so the distance floor holds. With reduced motion, the
-opening holds the default view, as the plan says. The last shot cranes up from the low wide view into the default view, so a play from
-the start after the end makes no cut. The planner reads the music after the cut (`MUSIC_RULES`): the share of each group, the
-entries, a tutti, and the lead, because a concert film follows the melody. Then these rules apply,
-in this order (`CHOICE_WEIGHTS`, `SHOT_TIMES`):
+phrase line (`CUT_BONUS`). The camera films the player who just started to play: a cut at an entry
+gets the largest bonus.
+
+- The first shot is the establishing shot of a concert film. In the plan, it starts at the default
+  view, and it cranes down to the low wide view while it pushes in and zooms in to `WIDE_FOV`.
+  `cameraAt()` starts it higher and farther than the default view (`ESTABLISH_MOVE`), so the move
+  reveals the whole orchestra over the opening bars. The picture fades in from black at the play
+  (2.5). The end key does not change, so the shots after the opening do not change. The first
+  camera is farther from each animal than the default view, so the distance floor holds. With
+  reduced motion, the opening holds the default view.
+- The last shot cranes up from the low wide view into the default view, so a play from the start
+  after the end makes no cut.
+
+The planner reads the music after the cut (`MUSIC_RULES`): the share of each group, the entries, a
+tutti, and the lead, because a concert film follows the melody. Then these rules apply, in this
+order (`CHOICE_WEIGHTS`, `SHOT_TIMES`):
 
 1. No repeat of the kind and the subject of the previous shot.
 2. No section or solo shot of the group of the previous shot.
@@ -1604,20 +1593,20 @@ bear gives weak frames of a solo. Mute and solo do not change the plan.
 `pnpm shot-trace --rules` counts the breaks of each rule over all demos.
 
 - **The line.** The default view is the master shot. Each camera looks at most `lineAzimuth` away
-  from the audience axis, so the stage keeps its left and right sides on the screen. A close
-  camera also keeps the screen direction of the look of its subject in the master shot: its
-  seeded offset goes to the side of the front where the master camera stands. A look within
-  `neutral` of the camera axis has no direction, so it fits both sides.
+  from the audience axis, so the stage keeps its left and right sides on the screen. A close camera
+  also keeps the screen direction of the look of its subject in the master shot: its seeded offset
+  goes to the side of the front where the master camera stands. A look within `neutral` of the
+  camera axis has no direction, so it fits both sides.
 - **The 30° rule.** Each shot turns the camera by at least `jumpAngle` around its target from the
   end of the previous shot, or it changes the size of the frame at the target by `jumpSize`. The
-  planner tests each shot against the previous shot, also of another subject, so the rule holds
-  for two shots of one subject. A wide shot takes the next variant that passes, a high shot takes
-  its largest azimuth on the same side, and else the candidate has no camera.
+  planner tests each shot against the previous shot, also of another subject, so the rule holds for
+  two shots of one subject. A wide shot takes the next variant that passes, a high shot takes its
+  largest azimuth on the same side, and else the candidate has no camera.
 - **Moves across a cut.** A move goes on three axes: an arc to the right or the left, a rise or a
-  fall, and a push-in or a pull-out. A part of at least `moveShare` of the distance counts. The
-  arc of a shot goes in the direction of the arc of the previous shot, so no move reverses at the
-  cut. When that arc would leave the front range, the shot only pushes in. After a still axis,
-  the seeded direction holds. The last shot cranes up into the default view, because a pull-out
+  fall, and a push-in or a pull-out. A part of at least `moveShare` of the distance counts. The arc
+  of a shot goes in the direction of the arc of the previous shot, so no move reverses at the cut.
+  When that arc would leave the front range, the shot only pushes in. After a still axis, the
+  seeded direction holds. The last shot cranes up into the default view, because a pull-out
   reverses the push-in of the shot before it.
 - **Look room and headroom.** A close shot of a player, a section, a side, or the conductor has a
   `composition`. Its camera turns with no roll, so that the eyes of the subject stand on the upper
@@ -1627,119 +1616,97 @@ bear gives weak frames of a solo. Mute and solo do not change the plan.
   The foreground tests read the frame of the composition, with the middle of the subject at the
   place of the target.
 
-**Clearance.** The camera never stands inside a player, and the subject does not hide. The
-planner tests each move and sight line against the boxes of `layoutObstacles()`, at
-`CINEMA_ASPECT`, because each view shows that frame. The frame tests (`shots/test-shot-frames.ts`)
-copy these numbers of the design:
+**Clearance.** The camera never stands inside a player, and the subject does not hide. The planner
+tests each move and sight line against the boxes of `layoutObstacles()`, at `CINEMA_ASPECT`,
+because each view shows that frame (`shots/clearance.ts`, `shots/foreground.ts`). The frame tests
+(`shots/test-shot-frames.ts`) check these rules:
 
-- The line of sight from 0.3 m outside the target crosses no box, except the boxes within 0.4 m of
-  the target.
-- No head in the foreground of a close shot has a radius above 0.24 of half the frame height,
-  also in a dirty frame. No head of another player at the depth of the subject or behind it has
-  a radius above `FOREGROUND.besideRadius`, so a neighbor with a large head, such as an elephant,
-  does not fill the frame.
-- No other object nearer than 0.9 of the focus depth covers more than 15% of a 20 × 20 grid,
-  except the blurred boxes of a dirty frame.
+- The line of sight from `CLEARANCE.sightStart` outside the target crosses no box, except the boxes
+  within `CLEARANCE.bodyReach` of the target.
+- No head in the foreground of a close shot has a radius above `FOREGROUND.edgeRadius` of half the
+  frame height, also in a dirty frame. No head of another player at the depth of the subject or
+  behind it has a radius above `FOREGROUND.besideRadius`, so a neighbor with a large head, such as
+  an elephant, does not fill the frame.
+- No other object nearer than `FOREGROUND.objectNear` of the focus depth covers more than
+  `FOREGROUND.objectShare` of a grid of `FOREGROUND.cells` cells on each side, except the blurred
+  boxes of a dirty frame.
 - The body of no other animal in front of the subject covers more than `FOREGROUND.bodyShare` of
   the frame, or more than `FOREGROUND.subjectCover` of the outline of the subject, also in a dirty
   frame (`foregroundBody()`). An animal is in front when the middle of its body is nearer than the
-  focus, and then its whole body counts: a count of only its near points misses the half of a
-  large body at the depth of the focus. The podium counts with the body of the bear
-  (`StageBody.base`), because the eye reads the two as one form. The share limit is about the share of a solo subject, so
-  no animal in front looks larger than the subject, and the eye goes to the subject. Each row of
-  the grid (`FOREGROUND.bodyGrid`) counts the cells from the first to the last point of a body. A
-  neighbor at about the depth of the subject covers about as much of the frame as the subject, so
-  it passes when it does not cover the subject. The wide frames of the close shots show the
-  neighbors, as the frames of a concert film do. A choir shot has no such test, because the
-  orchestra stands under the singers.
-- A section camera sees the face of each subject player whose head is nearer than the target:
-  the line from the head to the camera turns at most `FACE_TURN` (a profile) from the front of the
-  player (`Subject.faces`). A camera behind the first desk showed the back of the head of the
-  nearest player in the middle of the frame. The pianists do not count, because the camera of a
-  piano shot stands at the side of the keys.
+  focus, and then its whole body counts. The podium counts with the body of the bear
+  (`StageBody.base`), because the eye reads the two as one form. The share limit is about the share
+  of a solo subject, so no animal in front looks larger than the subject. Each row of the grid
+  (`FOREGROUND.bodyGrid`) counts the cells from the first to the last point of a body. A neighbor at
+  about the depth of the subject passes when it does not cover the subject. A choir shot has no
+  such test, because the orchestra stands under the singers.
+- A section camera sees the face of each subject player whose head is nearer than the target: the
+  line from the head to the camera turns at most `FACE_TURN` (a profile) from the front of the
+  player (`Subject.faces`). The pianists do not count, because the camera of a piano shot stands at
+  the side of the keys.
 - A solo camera stands on the face side of its player: it turns at most `SOLO_FACE_TURN` (a front
-  three-quarter view) from the front of the player (`Subject.faceTurn`), so both eyes show. A
-  camera farther around hid the far eye behind the snout, and for a player of the front row it
-  stood behind the bear. A piano solo turns at most a profile (`KEYBOARD_VIEW.faceTurn`), because
-  its camera stands at the side of the keys. The search skips the other cameras with no test.
+  three-quarter view) from the front of the player (`Subject.faceTurn`), so both eyes show. A piano
+  solo turns at most a profile (`KEYBOARD_VIEW.faceTurn`), because its camera stands at the side of
+  the keys. The search skips the other cameras with no test.
 - A solo of the soloist can show the bear and the podium, because the soloist stands beside the
-  podium (3.8). The long shot of a solo shows them at the side of the soloist, as a concert film
-  shows the soloist with the conductor. The foreground rules above still hold for them, so the
-  bear never stands in front of the soloist. Few cameras pass these rules and the face rule, so a
-  concerto has few solos of its soloist, and the other shots fill that time.
-- Each camera keeps 0.6 m from each box, 1.0 m from the podium and the conductor, and 0.6 m above
-  the stage top.
-- A camera stays on one side of the beam cone for a full shot, because a crossing darkens the
-  image at once.
+  podium (3.8), as a concert film shows the soloist with the conductor. The foreground rules above
+  still hold for them, so the bear never stands in front of the soloist.
+- Each camera keeps `CLEARANCE.box` from each box, `CLEARANCE.conductor` from the podium and the
+  conductor, and `CLEARANCE.height` above the stage top.
+- A camera stays on one side of the beam cone for a full shot, because a crossing darkens the image
+  at once.
 
 **The room of the venue.** A venue with walls, such as the concert hall (4.5), gives the free space
 in which a film camera stands (`ShotRoom`, `CameraView.room`, `shots/room.ts`). In the hall, it is
 the room inside the fronts of the boxes and of the balconies, in front of the wall behind the stage
 and of the wall at the audience end, and under the lowest point of the chandeliers
 (`chandelierBottom()`), with a margin of `HALL_CAMERA_MARGIN` from each wall (`hallCameraRoom()`).
-The walls of the stage end keep the margin from the front of their pilasters. The organ stands out
-of the wall behind the stage by more than the margin, so one tilted plane goes from the foot of
-that wall to the lower front edge of the organ, at the margin (`organBounds()`). Thus a low camera
-behind the stage keeps most of the space under the organ, and the room stays convex. Only the free
-camera (2.5) goes behind the stage, so these planes do not move a film camera.
-The chandeliers hang in a row over the audience axis, where the opening cranes, so the top of the
-room stands under them in the whole hall. Its floor is the floor of the hall, with no margin,
-because the fit needs the target of a shot inside the room, and the default view, the opening, and
-the high shots look at the stage top or a little under it. The town and the island have no walls,
-so their cameras do not change. The plan does not know the room, because one plan serves each
-venue. The default view of Free mode stands in the same room (4.5, camera).
-`cameraAt()` keeps each camera inside it (`fitKeyToRoom()`). A camera outside the room swings around
-its target toward the audience axis, at the same distance and at the same elevation, up to the first
-azimuth that stands inside. Thus the size of the frame and the height of the camera hold, and the
-subject stays in the frame. A camera that no azimuth brings inside moves along its line of sight
-toward the target. A camera above the top of the room first moves along its line of sight until it
-stands under the top, because a swing keeps the height. Thus a camera that crosses the top does not
-jump to the audience axis. The room is convex, so a blend between two cameras inside it stays
-inside it, and a camera that moves never jumps. The room holds for the opening, for the blends,
-and for the view with reduced motion. The wide shots at a large azimuth turn most, because their
-cameras stand beyond the side walls. `pnpm room-probe` counts the cameras outside the room.
+Its floor is the floor of the hall, with no margin, because the fit needs the target of a shot
+inside the room. Behind the stage, one tilted plane goes from the foot of the wall to the lower
+front edge of the organ (`organBounds()`), so the room stays convex. The town and the island have
+no walls, so their cameras do not change. The plan does not know the room, because one plan serves
+each venue. The default view of Free mode stands in the same room (4.5, camera).
 
-A swing keeps the height of the camera, so the top of the room (`roomTop()`) takes another rule. A
-move that would rise above it comes nearer to its target by one factor for the whole move
-(`topFactor()`). Thus the path keeps its form and its angles, and it does not bend at the top. A
-move under the top does not change.
+- `cameraAt()` keeps each camera inside the room (`fitKeyToRoom()`). A camera outside the room
+  swings around its target toward the audience axis, at the same distance and at the same
+  elevation, up to the first azimuth that stands inside. Thus the size of the frame and the height
+  of the camera hold. A camera that no azimuth brings inside moves along its line of sight toward
+  the target. A camera above the top of the room first moves along its line of sight until it
+  stands under the top. The room is convex, so a blend between two cameras inside it stays inside
+  it. The room holds for the opening, for the blends, and for the view with reduced motion.
+  `pnpm room-probe` counts the cameras outside the room.
+- A move that would rise above the top of the room (`roomTop()`) comes nearer to its target by one
+  factor for the whole move (`topFactor()`), so the path keeps its form and does not bend at the
+  top.
+- The rise and the pull-back of the opening (`ESTABLISH_MOVE`) take the largest share at which the
+  first camera stands inside. A share of 0 gives the default view, which stands inside.
 
-The opening starts inside the room. Its rise and its pull-back (`ESTABLISH_MOVE`) take the largest
-share at which the first camera stands inside. A share of 0 gives the default view, which stands
-inside. Thus the crane goes from one key inside the room to the other with its smoothstep, and its
-end key does not change. A first camera above the room would slide along the ceiling plane, and
-then turn back to push in, at the point where the move leaves the plane.
-
-**The dirty frame.** A low close camera sees the heads of the rows in front of its subject. As
-the shoulder of an over-the-shoulder shot (`camera-technique.md`), a near head or a near box of
-another object can stand at one side edge of the frame, when the depth of field of 4.5 blurs it
+**The dirty frame.** A low close camera sees the heads of the rows in front of its subject. As the
+shoulder of an over-the-shoulder shot (`camera-technique.md`), a near head or a near box of another
+object can stand at one side edge of the frame, when the depth of field of 4.5 blurs it
 (`FOREGROUND.dirtyBlur`). Its inner edge stays in the outer part of the frame width
-(`FOREGROUND.dirtyShare`), and all dirty heads of a frame stay at one side. A head over the
-subject and a large head (`FOREGROUND.edgeRadius`) always count, so a dirty head stays small.
-Thus a solo camera can stay low behind the front rows. The lens blurs a near point only a little
-(4.5), so a dirty head stays almost sharp. Thus the part is a fifth, less than the third of a soft
-shoulder in a film: with a third, the sharp head of another player took the eye from the subject.
-For the same reason, a dirty body still keeps the limit of the body cover: only a thin strip of it
-stays at the edge.
+(`FOREGROUND.dirtyShare`), and all dirty heads of a frame stay at one side. A head over the subject
+and a large head (`FOREGROUND.edgeRadius`) always count, so a dirty head stays small. Thus a solo
+camera can stay low behind the front rows. The lens blurs a near point only a little (4.5), so a
+dirty head stays almost sharp. Thus the part is smaller than the third of a soft shoulder in a
+film, so that the head of another player does not take the eye from the subject. For the same
+reason, a dirty body still keeps the limit of the body cover.
 
 **The distance to the animals.** No point of an animal body in the frame of a close camera comes
-nearer than `ANIMAL_FLOOR` at a sample of the move (`NEAR_SAMPLES`). The rule holds for each
-animal in the frame: the subject, a neighbor, and a blurred head or body of a dirty frame. A
-blend keeps the floor at the same samples of its own path, because its camera moves between the
-moves of two shots. A blend that cannot keep it becomes a hard cut. A close
-shot of one animal shows too little of the orchestra and looks cramped. At the floor, the
-head of a seated player fills less than half of the height of a solo frame, so no close shot
-becomes a close-up of a face. The body is the mesh of the animal in the bind pose, with no
-instrument.
+nearer than `ANIMAL_FLOOR` at a sample of the move (`NEAR_SAMPLES`). The rule holds for each animal
+in the frame: the subject, a neighbor, and a blurred head or body of a dirty frame. A blend keeps
+the floor at the same samples of its own path. A blend that cannot keep it becomes a hard cut. At
+the floor, the head of a seated player fills less than half of the height of a solo frame, so no
+close shot becomes a close-up of a face. The body is the mesh of the animal in the bind pose, with
+no instrument.
 
 **Transitions, beam, and light.** A hard cut is the default. A blend is a short camera move in a
 slow or quiet window between two close shots (`BLEND_RULES`, `isCloseShot`), because a true
-dissolve needs two renders for each frame.
-The beam fades in the close shots, because a close camera sees the additive beam over the full
-image. Each close camera stays nearer than the end of the beam fade of Free mode
-(`CLOSE_DISTANCE_SHARE`), so a change from a close shot to Free mode never gives the full beam. A close shot gets its own soft key, a kicker, and a stronger vignette, as a film crew
-lights each setup again (`SHOT_LIGHT`). The weights come from the kind of the shot, so they do not
-change in a shot.
+dissolve needs two renders for each frame. The beam fades in the close shots, because a close
+camera sees the additive beam over the full image. Each close camera stays nearer than the end of
+the beam fade of Free mode (`CLOSE_DISTANCE_SHARE`), so a change from a close shot to Free mode
+never gives the full beam. A close shot gets its own soft key, a kicker, and a stronger vignette,
+as a film crew lights each setup again (`SHOT_LIGHT`). The weights come from the kind of the shot,
+so they do not change in a shot.
 
 ```typescript
 const SHOT_BEAM_OPACITY = {
@@ -1753,11 +1720,10 @@ const SHOT_BEAM_OPACITY = {
 ```
 
 **No detail inserts.** A concert film cuts away to short inserts of a detail of the playing
-(`camera-technique.md`, section 6). The planner makes none, so `ShotPlan.inserts` is empty. An
-insert frames the paws or the instrument of one player from near, and such a close shot shows too
-little of the orchestra and looks cramped. The solo shots show the paws and the
-instrument in a wider frame. `cameraAt()` and the scene still show the insert of a plan that has
-one.
+(`camera-technique.md`, section 6). The planner makes none, so `ShotPlan.inserts` is empty, because
+an insert frames the paws or the instrument of one player from near and shows too little of the
+orchestra. The solo shots show the paws and the instrument in a wider frame. `cameraAt()` and the
+scene still show the insert of a plan that has one.
 
 During play, `cameraAt()` uses `t = max(songTime, transport.startSec)`, so the count-in holds the
 camera of the start point.
