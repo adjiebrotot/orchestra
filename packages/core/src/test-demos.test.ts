@@ -25,7 +25,6 @@ import {
 } from './test-demos.ts';
 import type { DemoFile } from './test-demos.ts';
 
-/** Lists the programs of the program changes of each track, at the offsets of `programOffsets()`. */
 function trackPrograms(bytes: Uint8Array): number[][] {
   // Bytes 10 and 11 of the MThd chunk give the number of tracks.
   const tracks = ((bytes[10] ?? 0) << 8) | (bytes[11] ?? 0);
@@ -135,10 +134,7 @@ describe('the demo files after demos/patches.json (design 8.3)', () => {
     demos = await patchedDemos();
   });
 
-  /**
-   * The tracks and the new program of each change of demos/README.md. No demo file needs a
-   * change (design 8.2, 8.3).
-   */
+  /** The tracks and the new program of each change of demos/README.md (design 8.2, 8.3). */
   const CHANGES = new Map<string, ReadonlyMap<number, number>>([
     [
       'bach-bwv1047.mid',

@@ -23,43 +23,33 @@ export const DEMO_IDS = [
   'mendelssohn-op61',
 ] as const;
 
-/** The hash id of one demo (design 8.2). */
 export type DemoId = (typeof DEMO_IDS)[number];
 
-/**
- * The default demo: the first demo of the list. The first screen shows it, and it is part of the
- * first download (design 2.2, 7.2).
- */
+/** The first screen shows it, and it is part of the first download (design 2.2, 7.2). */
 export const DEFAULT_DEMO: DemoId = DEMO_IDS[0];
 
 /** A link of the credits dialog (design 2.8). */
 export interface CreditLink {
-  /** The text of the link. */
   readonly text: string;
-  /** The URL. */
   readonly href: string;
 }
 
-/** The texts and the length of one demo (design 8.2). */
+/** Design 8.2. */
 export interface DemoInfo {
-  /**
-   * The title of the piece at the top left of the page and in the demo list, in one pattern:
-   * "{work}, {catalogue number}: {movement}".
-   */
+  /** The pattern is "{work}, {catalogue number}: {movement}". */
   readonly title: string;
   readonly composer: string;
-  /** The credit line of the credits dialog. */
   readonly credit: string;
   /**
-   * The links after the credit line: the source and the license of a CC BY file, because CC BY 4.0
-   * asks for a link to the license, section 3(a)(1)(C) (design 8.1). No other demo has links.
+   * The source and the license of a CC BY file, because CC BY 4.0 asks for a link to the license,
+   * section 3(a)(1)(C) (design 8.1).
    */
   readonly links?: readonly CreditLink[];
-  /** The song length in whole seconds, from `wholeSeconds()` of `app/time-text.ts`. */
+  /** In whole seconds, from `wholeSeconds()` of `app/time-text.ts`. */
   readonly lengthSec: number;
 }
 
-/** The texts and the length of each demo (design 8.2). */
+/** Design 8.2. */
 export const DEMOS = {
   'mozart-k191': {
     title: 'Bassoon Concerto, K. 191: III',
@@ -186,5 +176,4 @@ export const DEMOS = {
  */
 export const PERF_60 = 'perf-60';
 
-/** A file that the stage can show: a demo, or `perf-60.mid` on the dev server. */
 export type StageFile = DemoId | typeof PERF_60;

@@ -2,55 +2,38 @@ import type { Vec3 } from '../models/tuples.ts';
 import { smoothstep } from '../math.ts';
 
 /**
- * The lens of the depth of field of the close shots (design 4.5, post effects). The focus follows
- * the nearer eye of the hero of a shot, else the point that the camera looks at. A close camera
- * has the full aperture and a shallow depth of field. Between two focus distances, the lens
- * changes to the lens of the far views ({@link HOLD_LENS}), so that the wide views keep each
- * player sharp, as in `scene.png`.
+ * The lens of the depth of field of the close shots (design 4.5, post effects). Between two focus
+ * distances, it changes to {@link HOLD_LENS}, so that the wide views keep each player sharp, as
+ * in `scene.png`.
  */
 export const LENS = {
   /**
-   * The diameter of the full aperture, in meters. With 0.025 m, a close shot at 4 m blurs the
-   * back of the hall to a disc of about 1.2% of the image height. An aperture of 0.07 m copies the
-   * close shots of `scene.png`, but its area in focus is too small.
+   * In meters. At 0.025 m, a close shot at 4 m blurs the back of the hall to about 1.2% of the
+   * image height. At 0.07 m, the area in focus was too small.
    */
   aperture: 0.025,
   /**
-   * The aperture starts to close at this focus distance, and it is closed at the second one, in
-   * stage sides. Over the same range, the lens of the far views takes over ({@link holdShare}).
-   * The close shots stand at 0.4 to 0.6 S from their subject, and the default view at 1.85 S.
-   * With a fixed aperture, the default view blurred the near stage corner by 0.4% of the image
-   * height.
+   * The aperture starts to close at the first distance and is closed at the second, in stage
+   * sides. With a fixed aperture, the default view at 1.85 S blurred the near stage corner by
+   * 0.4% of the image height.
    */
   closing: [1.0, 1.5],
-  /** The largest diameter of the blur disc, as a part of the image height. */
+  /** As a part of the image height. */
   maxBlur: 0.015,
   /**
-   * The largest diameter of the blur disc in front of the focus, as a part of the image height:
-   * about 3.5 px at the height 900 px. The over-the-shoulder conductor shot focuses on the middle
-   * of the orchestra, and the full limit blurred the bear in front to a disc of 31 px. In view 02
-   * of `scene.png`, the bear in front is only a little soft.
+   * In front of the focus, as a part of the image height: about 3.5 px at 900 px. The full limit
+   * blurred the bear in front of the over-the-shoulder shot to 31 px; in view 02 of `scene.png`,
+   * the bear is only a little soft.
    */
   maxNearBlur: 0.0035,
-  /**
-   * A blur disc below this part of the image height counts as sharp, and the frame skips the
-   * blur passes. 0.0012 is about 1 px at the height 900 px.
-   */
+  /** Below this part of the image height (about 1 px at 900 px), the frame skips the blur passes. */
   sharpBlur: 0.0012,
 } as const;
 
 /**
- * Calculates the blur scale of a thin lens. The diameter of the blur disc at the view depth `d`,
- * as a part of the image height, is `scale × |1 - focus / d|`.
- *
- * The thin lens gives the disc `A × f / (s - f) × |1 - s / d|` on the sensor, for the aperture
- * `A`, the focal length `f`, and the focus distance `s`. The sensor height is
- * `2 × f × tan(fov / 2)`, and `f` is much smaller than `s`.
- *
- * @param focusDistance The distance from the camera to the point in focus, in meters.
- * @param fovDegrees The vertical field of view, in degrees.
- * @param aperture The diameter of the aperture, in meters.
- * @returns The blur scale, as a part of the image height.
+ * Calculates the thin-lens blur scale as a part of the image height, so the blur disc at depth
+ * `d` is `scale × |1 - focus / d|`. `focusDistance` and `aperture` are in meters, and
+ * `fovDegrees` is in degrees.
  */
 export function blurScale(focusDistance: number, fovDegrees: number, aperture: number): number {
   const halfFov = (fovDegrees * Math.PI) / 360;
@@ -58,14 +41,8 @@ export function blurScale(focusDistance: number, fovDegrees: number, aperture: n
 }
 
 /**
- * Calculates the signed blur of a point at a view depth (design 4.5). A point nearer than the
- * focus gets a negative value, and a point farther gets a positive value. The size is limited to
- * {@link LENS}.maxNearBlur in front of the focus and to {@link LENS}.maxBlur behind it.
- *
- * @param depth The view depth of the point, in meters. It is more than 0.
- * @param focusDistance The distance of the focus, in meters.
- * @param scale The blur scale of {@link blurScale}.
- * @returns The diameter of the blur disc, as a signed part of the image height.
+ * Calculates the signed blur disc as a part of the image height (design 4.5): negative in front
+ * of the focus, positive behind it. `depth` (more than 0) and `focusDistance` are in meters.
  */
 export function blurAt(depth: number, focusDistance: number, scale: number): number {
   const blur = scale * (1 - focusDistance / depth);
@@ -74,60 +51,36 @@ export function blurAt(depth: number, focusDistance: number, scale: number): num
 
 /** The focus of one frame (design 4.5, post effects). */
 export interface Focus {
-  /** The distance from the camera to the point that it looks at, in meters. */
+  /** In meters. */
   readonly distance: number;
-  /** The blur scale of {@link blurScale}, as a part of the image height. */
+  /** From {@link blurScale}, as a part of the image height. */
   readonly scale: number;
-  /**
-   * The largest diameter of the blur disc in front of the focus, as a part of the image height:
-   * {@link LENS}.maxNearBlur for a lens, and 0 for a soft backdrop ({@link backdropFocusOf}).
-   */
+  /** In front of the focus, as a part of the image height: 0 for a soft backdrop. */
   readonly nearBlur: number;
-  /**
-   * True if a point at the far plane gets a blur disc larger than {@link LENS}.sharpBlur. Else
-   * the frame skips the blur passes. The near side does not count, because a far camera has
-   * nothing near it. A focus band counts when one of its two blurs is larger.
-   */
+  /** When false, the frame skips the blur passes. */
   readonly active: boolean;
-  /** The focus band of the far views ({@link holdFocusOf}). */
   readonly band: FocusBand;
-  /**
-   * The share of the focus band in the blur, from 0 to 1: 0 for the thin lens alone, and 1 for
-   * the band alone.
-   */
+  /** From 0 (the thin lens alone) to 1 (the band alone). */
   readonly bandShare: number;
 }
 
 /**
- * A focus band (design 4.5), as the Gaussian depth of field of a game engine: no blur between two
- * view depths, and a blur that ramps up in front of the band and behind it with a smoothstep.
+ * A focus band (design 4.5): no blur between `near` and `far`, with a smoothstep ramp in front
+ * and behind. The depths and the ramps (more than 0) are in meters; the blurs are parts of the
+ * image height.
  */
 export interface FocusBand {
-  /** The nearest view depth with no blur, in meters. */
   readonly near: number;
-  /** The farthest view depth with no blur, in meters. */
   readonly far: number;
-  /** The length of the ramp in front of the band, in meters. More than 0. */
   readonly nearRamp: number;
-  /** The length of the ramp behind the band, in meters. More than 0. */
   readonly farRamp: number;
-  /** The full diameter of the blur disc in front of the band, as a part of the image height. */
   readonly nearBlur: number;
-  /** The full diameter of the blur disc behind the band, as a part of the image height. */
   readonly farBlur: number;
 }
 
-/** The band of a focus with no band: its share is 0, so its values have no effect. */
 const NO_BAND: FocusBand = { near: 0, far: 0, nearRamp: 1, farRamp: 1, nearBlur: 0, farBlur: 0 };
 
-/**
- * Mixes two focus bands linearly.
- *
- * @param from The first band.
- * @param to The second band.
- * @param w The weight of the second band, from 0 to 1.
- * @returns The mixed band.
- */
+/** `w` is the weight of `to`, from 0 to 1. */
 function mixBand(from: FocusBand, to: FocusBand, w: number): FocusBand {
   const mix = (a: number, b: number): number => a + (b - a) * w;
   return {
@@ -141,41 +94,22 @@ function mixBand(from: FocusBand, to: FocusBand, w: number): FocusBand {
 }
 
 /**
- * Calculates the share of the lens of the far views in the focus of a shot (design 4.5): 0 up to
- * the first distance of {@link LENS}.closing, 1 from the second, with a smoothstep between.
- *
- * @param distance The distance from the camera to the point that it looks at, in meters.
- * @param stageSide The stage side `S`, in meters.
- * @returns The share, from 0 to 1.
+ * The share of {@link HOLD_LENS}, from 0 to 1 (design 4.5). `distance` and `stageSide` are in
+ * meters.
  */
 export function holdShare(distance: number, stageSide: number): number {
   const [open, closed] = LENS.closing;
   return smoothstep((distance / stageSide - open) / (closed - open));
 }
 
-/**
- * Calculates the aperture of the lens of the close shots for a focus distance (design 4.5): the
- * full aperture up to the first distance of {@link LENS}.closing, closed from the second, with a
- * smoothstep between.
- *
- * @param distance The focus distance, in meters.
- * @param stageSide The stage side `S`, in meters.
- * @returns The diameter of the aperture, in meters.
- */
+/** The close-shot aperture in meters (design 4.5). `distance` and `stageSide` are in meters. */
 export function apertureAt(distance: number, stageSide: number): number {
   return LENS.aperture * (1 - holdShare(distance, stageSide));
 }
 
 /**
- * Mixes two focuses (design 2.5, 4.5): the distance, the scale, the near limit, and the share of
- * the band go linearly from the first to the second. A focus with no share of a band gives the
- * band of the other focus, so the band does not move from a depth of 0. The mix is active when
- * one of the two is active.
- *
- * @param from The first focus.
- * @param to The second focus.
- * @param w The weight of the second focus, from 0 to 1.
- * @returns The mixed focus.
+ * Mixes two focuses with weight `w` from 0 to 1 (design 2.5, 4.5). A focus with no share of a
+ * band gives the band of the other focus, so the band does not move from a depth of 0.
  */
 export function mixFocus(from: Focus, to: Focus, w: number): Focus {
   return {
@@ -194,23 +128,9 @@ export function mixFocus(from: Focus, to: Focus, w: number): Focus {
 }
 
 /**
- * Calculates the focus of a shot from the camera and the point that it looks at (design 4.5). A
- * close camera has the thin lens of {@link LENS} on the point or on the eye of the hero. A far
- * camera has the lens of the far views ({@link holdFocusOf}), and a camera between the two
- * distances of {@link LENS}.closing mixes them ({@link holdShare}).
- *
- * @param position The camera position.
- * @param target The point that the camera looks at.
- * @param fovDegrees The vertical field of view, in degrees.
- * @param far The far plane, in meters.
- * @param stageSide The stage side `S`, in meters.
- * @param spots The players and the conductor, for the lens of the far views.
- * @param pull The factor of the focus distance of a focus pull, 1 on the point. The aperture
- *   follows the distance to the point, so a pull does not open or close it.
- * @param depth The view depth of the point in focus, such as an eye of the hero
- *   ({@link heroFocusDepth}), or `null` for the point that the camera looks at. The aperture
- *   follows the distance to the point that the camera looks at, so the eye does not open it.
- * @returns The focus.
+ * Calculates the focus of a shot (design 4.5). `far`, `stageSide`, and `depth` are in meters, and
+ * `fovDegrees` is in degrees. `pull` scales the focus distance without changing the aperture, and
+ * `depth` overrides the focus point (such as an eye) without opening the aperture.
  */
 export function focusOf(
   position: Vec3,
@@ -240,55 +160,33 @@ export function focusOf(
   return share > 0 ? mixFocus(close, holdFocusOf(position, target, spots), share) : close;
 }
 
-/**
- * The rule of the focus on an eye (design 4.5, 5.6). A focus puller keeps the eyes of a face in a
- * close shot sharp, and with a shallow depth of field the eye nearer to the camera
- * (`camera-technique.md`).
- */
+/** Design 4.5, 5.6; `camera-technique.md`. */
 const EYE_FOCUS = {
   /**
-   * An eye shows when the front of the head turns at most about 100° away from the camera: the
-   * cosine between the front of the head and the line from the eye to the camera is at least this
-   * value. Thus a profile keeps the focus on its nearer eye, and a head seen from behind focuses on
-   * the middle of the head.
+   * The least cosine between the front of the head and the line to the camera (about 100°), so a
+   * profile keeps the focus on its nearer eye and a head seen from behind focuses on its middle.
    */
   facing: -0.17,
-  /**
-   * A body whose eye bones lie nearer than this to the middle of its head, in meters, has no eye
-   * facts. Its focus goes to the middle of the head.
-   */
+  /** Eye bones nearer than this to the middle of the head, in meters, mean no eye facts. */
   eyeOffset: 0.01,
 } as const;
 
-/** The middles of the eyes and of the head of a posed hero, in world axes. */
+/** In world axes. */
 interface HeroHead {
-  /** The middle of the left eye. */
   readonly eyeL: Vec3;
-  /** The middle of the right eye. */
   readonly eyeR: Vec3;
-  /** The middle of the head. */
   readonly head: Vec3;
 }
 
-/** The view of a camera for {@link heroFocusDepth}. */
 export interface FocusView {
-  /** The camera position. */
   readonly position: Vec3;
-  /** The point that the camera looks at. */
   readonly target: Vec3;
   /** The vertical field of view, in degrees. */
   readonly fov: number;
-  /** The width of the frame divided by its height. */
   readonly aspect: number;
 }
 
-/**
- * Gives the view depth of a point, and tells if the point is in the frame of a camera.
- *
- * @param view The camera.
- * @param point The point.
- * @returns The depth along the view axis, in meters, or `null` for a point out of the frame.
- */
+/** Gives the view depth of `point` in meters, or `null` when out of the frame. */
 function depthInFrame(view: FocusView, point: Vec3): number | null {
   const { position: c, target: t } = view;
   let fx = t[0] - c[0];
@@ -323,23 +221,9 @@ function depthInFrame(view: FocusView, point: Vec3): number | null {
 }
 
 /**
- * Gives the view depth of the focus on the hero of a shot (design 4.5, 5.6), as a focus puller
- * focuses on the eye nearer to the camera:
- *
- * 1. The nearer eye, when it is in the frame and the front of the head turns toward the camera
- *    ({@link EYE_FOCUS}).
- * 2. Else, out of a detail insert, the middle of the head when it is in the frame: a head seen
- *    from behind, or a body with no eye facts.
- * 3. Else `null`: the focus stays on the point that the camera looks at, such as the detail of an
- *    insert.
- *
- * The front of the head goes from the middle of the head to the middle of the eyes, so the rule
- * reads only the eye places of the body.
- *
- * @param view The camera of the frame.
- * @param hero The posed head of the hero.
- * @param detail True in a detail insert.
- * @returns The view depth, in meters, or `null`.
+ * Gives the view depth of the focus on the hero, in meters (design 4.5, 5.6): the nearer eye when
+ * it is in the frame and turns toward the camera, else the middle of the head when `detail` is
+ * false, else `null`.
  */
 export function heroFocusDepth(view: FocusView, hero: HeroHead, detail: boolean): number | null {
   const { eyeL, eyeR, head } = hero;
@@ -366,61 +250,38 @@ export function heroFocusDepth(view: FocusView, hero: HeroHead, detail: boolean)
 }
 
 /**
- * The lens of the far views (design 4.5): each view of Free mode, and the wide and the high shots
- * of Cinematic mode. A camera operator holds all the players in focus. A thin lens cannot also
- * soften the stage wall, 1.5 m behind the back row, so the far views use a focus band in its
- * place, as the Gaussian depth of field of a game engine: no blur in the depth range of the
- * players, and a blur that ramps up in front of it and behind it. Thus each player stays sharp,
- * and the near frame, the floor in front of the stage, and the far walls soften, as in a film of
- * a real concert.
+ * The lens of the far views (design 4.5): a focus band over the depth range of the players,
+ * because a thin lens cannot hold all the players sharp while softening the stage wall 1.5 m
+ * behind the back row.
  */
 export const HOLD_LENS = {
-  /**
-   * The full blur disc in front of the players, as a part of the image height: 2.4 px at the
-   * height 900 px. The near frame of a far view is the hall, the floor, or a plant, and no player.
-   * At 0.0045, the near frame was too soft, and the user wanted a crisper depth.
-   */
+  /** As a part of the image height (2.4 px at 900 px). At 0.0045, the near frame was too soft. */
   nearBlur: 0.0027,
   /**
-   * The full blur disc behind the players, as a part of the image height: 1.8 px at 900 px. At
-   * 0.0033, the far walls, the sea, and the hut were too soft.
+   * As a part of the image height (1.8 px at 900 px). At 0.0033, the far walls, the sea, and the
+   * hut were too soft.
    */
   farBlur: 0.002,
-  /** The length of the ramp from the nearest player to the full near blur, in meters. */
+  /** In meters. */
   nearRamp: 3,
-  /**
-   * The length of the ramp from the farthest player to the full far blur, in meters. The stage
-   * wall, about 1.5 m behind the back row, gets about half of the far blur.
-   */
+  /** In meters. The stage wall, about 1.5 m behind the back row, gets about half of the far blur. */
   farRamp: 3,
-  /**
-   * The radius of the column of a player around the middle of its head, in meters: the body and
-   * the instrument around the head.
-   */
+  /** The radius of the column of a player around the middle of its head, in meters. */
   radius: 0.3,
 } as const;
 
-/** The place of one player for the lens of the far views: a column from the stage top to its head. */
+/** A player column from the stage top to the middle of its head, in meters. */
 export interface FocusSpot {
-  /** The x of the middle of the head, in meters. */
   readonly x: number;
-  /** The z of the middle of the head, in meters. */
   readonly z: number;
   /** The height of the middle of the head above the stage top, in meters. */
   readonly top: number;
 }
 
 /**
- * Gives the depth range of the players in the view of a camera (design 4.5): the nearest and the
- * farthest view depth of the column of each player, from the stage top to the head, with the
- * radius {@link HOLD_LENS}.radius. The range counts each player, also out of the frame, so that it
- * changes smoothly when the camera moves.
- *
- * @param position The camera position.
- * @param target The point that the camera looks at.
- * @param spots The players and the conductor.
- * @returns The nearest and the farthest view depth, in meters, or `null` with no player or no
- *   view axis.
+ * Gives the nearest and farthest view depth of all player columns, in meters (design 4.5). The
+ * range counts each player, also out of the frame, so that it changes smoothly when the camera
+ * moves.
  */
 export function playerDepths(
   position: Vec3,
@@ -451,15 +312,7 @@ export function playerDepths(
   return [near - r, far + r];
 }
 
-/**
- * Calculates the focus of the lens of the far views (design 4.5, {@link HOLD_LENS}): a focus band
- * over the depth range of the players ({@link playerDepths}).
- *
- * @param position The camera position.
- * @param target The point that the camera looks at.
- * @param spots The players and the conductor. With no player, the band is the depth of the point.
- * @returns The focus.
- */
+/** The focus band of {@link HOLD_LENS} over {@link playerDepths} (design 4.5). */
 export function holdFocusOf(position: Vec3, target: Vec3, spots: readonly FocusSpot[]): Focus {
   const toPoint = Math.hypot(
     target[0] - position[0],
@@ -485,34 +338,25 @@ export function holdFocusOf(position: Vec3, target: Vec3, spots: readonly FocusS
 }
 
 /**
- * The soft backdrop of a venue in Free mode (design 4.5, post effects): the parts of the venue
- * behind the stage get a blur that grows with their distance, and the stage and the players stay
- * sharp. A thin lens cannot give this image: an aperture that blurs the far town also blurs the
- * near players.
+ * The soft backdrop of a venue in Free mode (design 4.5, post effects). A thin lens cannot give
+ * this image: an aperture that blurs the far town also blurs the near players.
  */
 export interface BackdropLens {
   /**
-   * The distance behind the orbit target at which the blur starts, in stage sides. The far
-   * corners of the stage are 0.65 stage sides behind the target of the default view.
+   * The distance behind the orbit target where the blur starts, in stage sides. The far corners
+   * of the stage are 0.65 stage sides behind the target of the default view.
    */
   readonly start: number;
   /**
-   * The diameter of the blur disc of a point at an infinite distance, as a part of the image
-   * height. A point at two times the distance of the start gets half of it.
+   * The blur disc at an infinite distance, as a part of the image height. A point at two times
+   * the distance of the start gets half of it.
    */
   readonly scale: number;
 }
 
 /**
- * Calculates the focus of a frame of Free mode in a venue with a soft backdrop (design 4.5). The
- * blur starts behind the stage and grows with the distance, and no point in front of the start
- * gets a blur.
- *
- * @param orbitDistance The distance from the camera to the orbit target, in meters.
- * @param far The far plane, in meters.
- * @param stageSide The stage side `S`, in meters.
- * @param lens The soft backdrop of the venue.
- * @returns The focus.
+ * Calculates the focus of Free mode in a venue with a soft backdrop (design 4.5). The distances
+ * are in meters.
  */
 export function backdropFocusOf(
   orbitDistance: number,

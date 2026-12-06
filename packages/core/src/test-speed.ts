@@ -1,8 +1,6 @@
 /**
  * Does a fixed amount of float math on new small arrays, as the pose code does. It takes about
  * 2.6 ms on the development Mac.
- *
- * @returns A sum, so that the work has a result.
  */
 function referenceWork(): number {
   let sum = 0;
@@ -14,16 +12,9 @@ function referenceWork(): number {
 }
 
 /**
- * Measures the time of a work as a multiple of the time of a fixed reference work of float math.
- * Each round times the reference work and the work in turn. Load on the machine only adds time,
- * and a short work often runs with no stop. Thus the least time of each over all rounds is near
- * its time with no load. A slower machine also does the reference work more slowly, so the ratio
- * stays almost the same. Only tests use this function, so it does not enter the first download.
- *
- * @param work The work to time.
- * @param rounds The number of rounds.
- * @returns The least time of the work, divided by the least time of the reference work.
- * @throws Error if the reference work gives no result.
+ * Measures the least time of `work` divided by the least time of {@link referenceWork} over
+ * `rounds` rounds. Load on the machine only adds time, and a slower machine also does the
+ * reference work more slowly, so the ratio stays almost the same.
  */
 export function timeRatio(work: () => void, rounds: number): number {
   let least = Infinity;

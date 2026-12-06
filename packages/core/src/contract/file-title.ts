@@ -6,14 +6,9 @@ export interface TitleLines {
 }
 
 /**
- * Gives the title lines of a file that the user selected or dropped (design 8.2). The title is
- * the sequence name of the file, and the second line shows the file name. With no usable
- * sequence name, the title is the file name with no extension, and the second line is empty, so
- * that the page does not show the name two times.
- *
- * @param sequenceName `Score.sequenceName`: '' for no name or a generic name.
- * @param fileName The name of the file, for example `bolero.mid`.
- * @returns The title and the second line.
+ * Gives the title lines of a file of the user (design 8.2). With no usable `sequenceName` (`''`),
+ * the title is the file name with no extension and the second line is empty, so that the page does
+ * not show the name two times.
  */
 export function fileTitle(sequenceName: string, fileName: string): TitleLines {
   if (sequenceName) {
