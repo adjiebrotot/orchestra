@@ -110,7 +110,7 @@ export function addWalls(list: TriangleList, room: HallRoom, palette: HallPalett
   const wall = (a: Vec3, b: Vec3, c: Vec3, d: Vec3, facing: Vec3): void => {
     addFacing(list, [a, b, c, d], palette.wood, HALL_KIND.wall, facing);
   };
-  // The wall behind the stage has a panelled part at the foot, and the crown of the room above it.
+  // The wall behind the stage has a panelled part at the foot, and the plaster above it.
   const panelTop = room.stageWallTop;
   addFacing(
     list,
@@ -124,18 +124,7 @@ export function addWalls(list: TriangleList, room: HallRoom, palette: HallPalett
     HALL_KIND.stageWall,
     [0, 0, 1],
   );
-  addFacing(
-    list,
-    [
-      [x0, panelTop, z0],
-      [x1, panelTop, z0],
-      [x1, top, z0],
-      [x0, top, z0],
-    ],
-    palette.wood,
-    HALL_KIND.crown,
-    [0, 0, 1],
-  );
+  wall([x0, panelTop, z0], [x1, panelTop, z0], [x1, top, z0], [x0, top, z0], [0, 0, 1]);
   wall([x0, floorY, z1], [x1, floorY, z1], [x1, top, z1], [x0, top, z1], [0, 0, -1]);
   wall([x0, floorY, z0], [x0, floorY, z1], [x0, top, z1], [x0, top, z0], [1, 0, 0]);
   wall([x1, floorY, z0], [x1, floorY, z1], [x1, top, z1], [x1, top, z0], [-1, 0, 0]);

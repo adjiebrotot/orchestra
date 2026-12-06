@@ -1673,7 +1673,7 @@ hall wins over the round hall that `scene.png` shows (design 1).
 
 - **Motifs.** No emblem stands over the stage. As ornament, the hall uses
   only secular motifs of music and of classical architecture: lyres, laurel, urns, masks,
-  trophies of instruments, rosettes of round petals, and the names of composers. It uses no church motif: no glory or
+  rosettes of round petals, and the names of composers. It uses no church motif: no glory or
   sunburst, no cross, no halo or star in a ring, no saint or angel, no rose window, and no Gothic
   tracery. A concert hall is a secular room, and one church motif is enough to make the stage end
   with the choir read as the front of a church. For the same reason the hall has no organ: the organ
@@ -1867,21 +1867,10 @@ hall wins over the round hall that `scene.png` shows (design 1).
   warm marble with gilded bands. The local value of a ring is high where its face turns up, so
   that the urn takes the light from above. The parts have a fixed kind, so that they never hide a
   player.
-- **Crown.** The hall has no organ. An organ above the stage made the stage end feel like the front
-  of a church (the user, 2026-12-05). In its place, the upper order of the room runs on across the
-  wall behind the stage, over the stage wall, as the crown of the room (`CROWN`, `addCrown()` of
-  `scene/hall-crown.ts`). The crown must keep the stage end as rich as the organ made it, with only
-  secular forms. A belt runs at the base line. Under the belt, a podium of dark wood has a raised
-  red field with a gilded scroll in each bay. Four Corinthian pilasters on panelled pedestals make
-  three bays (`crownPlan()`). Each side bay holds a niche with an urn (`addNiche()` of
-  `scene/hall-statues.ts`) under a gilded festoon of laurel. The middle bay holds an ivory panel in
-  a gilded frame, with a hood and a sill, and a gilded trophy of music in relief on it (kind
-  `trophy`, `trophy()` of the shell shader): a lyre on two crossed trumpets, hung from a ribbon with
-  a bow, with a pendant of laurel at each side and a drop of laurel under it. No part of the trophy
-  closes into a wreath or a ring. The entablature and the attic run over the crown. Hidden lamps on
-  the cornice of the stage wall graze the crown with a warm light that falls with the height, and a
-  soft pool lights the trophy (`HALL_LIGHT.crown`). No window stands in this wall. The parts have a
-  fixed kind, so that they never hide a player.
+- **No organ.** The hall has no organ. An organ above the stage made the stage end feel like the
+  front of a church (the user, 2026-12-05), so the app removed it. Over the stage wall, the wall
+  behind the stage has the wood fields and the flat pilasters of the walls, and the entablature and
+  the attic run over it. No window stands in this wall.
 - **Slat walls.** On each side of the wall behind the stage, a tall wall of vertical slats of warm
   wood angles toward the audience, from the edge of that wall to the side wall, like a shell around
   the stage (`SPLAY` of `scene/hall-splay.ts`, `addSplay()`), as in `hall-target.webp`. The wall is

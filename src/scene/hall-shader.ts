@@ -37,8 +37,6 @@ export const HALL_KIND = {
   velvet: 25,
   cove: 27,
   lip: 28,
-  crown: 29,
-  trophy: 30,
 } as const;
 
 /**
@@ -48,7 +46,6 @@ export const HALL_KIND = {
 const SOLID_KINDS: ReadonlySet<number> = new Set([
   HALL_KIND.wall,
   HALL_KIND.stageWall,
-  HALL_KIND.crown,
   HALL_KIND.ceiling,
   HALL_KIND.chandelier,
   HALL_KIND.cove,
@@ -192,9 +189,6 @@ uniform vec2 uBox;
 uniform vec4 uSlatWash;
 uniform vec2 uSlatReach;
 uniform vec2 uBeam;
-uniform vec2 uCrown;
-uniform vec3 uTrophy;
-uniform vec4 uCrownLight;
 uniform sampler2D uNames;
 uniform vec4 uNameGrid;
 varying vec3 vColor;
@@ -214,113 +208,6 @@ float sdBox(vec2 p, vec2 b) {
 // soft edge of one pixel, so that a small carved form stays sharp in a close view.
 float aa(float d) {
   return clamp(0.5 - d / max(fwidth(d), 1e-5), 0.0, 1.0);
-}
-
-// The distance from p to the segment from a to b.
-float sdSegment(vec2 p, vec2 a, vec2 b) {
-  vec2 pa = p - a;
-  vec2 ba = b - a;
-  return length(pa - ba * clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0));
-}
-
-// A festoon of laurel: a stem that sags from its two ends to its middle, with pairs of leaves along
-// it that grow toward the middle. q is the place from the middle of the line between the two ends,
-// in meters, hw the half span, and sag the drop of the middle. The result is the part of the point
-// that is gilded.
-float laurelFestoon(vec2 q, float hw, float sag) {
-  float pitch = 0.013 * uUnit;
-  float cover = 0.0;
-  for (int i = -1; i <= 1; i++) {
-    float k = floor(q.x / pitch) + float(i);
-    float kx = (k + 0.5) * pitch;
-    float u = clamp(kx / hw, -1.0, 1.0);
-    float ky = -sag * (1.0 - u * u);
-    float slope = 2.0 * sag * u / hw;
-    float size = 0.55 + 0.55 * (1.0 - u * u);
-    vec2 axes = vec2(0.0105, 0.0042) * uUnit * size;
-    for (int j = 0; j < 2; j++) {
-      // A pair of leaves at each step: one turns up and one turns down from the stem, and each
-      // points along the stem toward the middle of the festoon.
-      float toward = q.x > 0.0 ? 3.14159 : 0.0;
-      float ang = atan(slope) + toward + (j == 0 ? 0.6 : -0.6);
-      vec2 c = vec2(q.x - kx, q.y - ky) - 0.8 * axes.x * vec2(cos(ang), sin(ang));
-      vec2 l = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * c;
-      cover = max(cover, aa((length(l / axes) - 1.0) * axes.y));
-    }
-  }
-  float u = clamp(q.x / hw, -1.0, 1.0);
-  float stem = abs(q.y + sag * (1.0 - u * u)) - 0.0018 * uUnit;
-  return max(cover, aa(stem));
-}
-
-// A trumpet from its mouthpiece a to the rim of its bell b: a thin tube that flares into a bell
-// over the last part of its length, with a straight rim. The result is the distance to its
-// outline.
-float trumpet(vec2 q, vec2 a, vec2 b) {
-  vec2 ba = b - a;
-  float len = length(ba);
-  vec2 dir = ba / len;
-  float along = dot(q - a, dir);
-  float across = abs(dot(q - a, vec2(-dir.y, dir.x)));
-  float t = clamp(along / len, 0.0, 1.0);
-  float r = 0.01 + 0.055 * pow(smoothstep(0.7, 1.0, t), 2.2);
-  float tube = max(max(across - r, along - len), -along);
-  float knob = length(q - a) - 0.016;
-  float rim = max(abs(along - len + 0.008) - 0.008, across - r - 0.008);
-  return min(min(tube, knob), rim);
-}
-
-// The gilded trophy of music on the panel of the crown (design 4.5, hall): a lyre on two crossed
-// trumpets, hung from a cord and a ribbon with a bow, with a drop of laurel leaves under it. q is
-// the place on the panel, with its half height as the unit and its middle at 0. The result is the
-// part of the point that is gilded. No part closes into a wreath or a ring.
-float trophy(vec2 q) {
-  vec2 m = vec2(abs(q.x), q.y);
-  // The bow: a knot, two loops, and two tails that fall out to the sides.
-  float d = length(q - vec2(0.0, 0.8)) - 0.032;
-  vec2 loop = (m - vec2(0.1, 0.81)) / vec2(0.085, 0.048);
-  d = min(d, (abs(length(loop) - 1.0) - 0.36) * 0.048);
-  float tail = sdSegment(m, vec2(0.02, 0.78), vec2(0.25 + 0.02 * sin(m.y * 30.0), 0.6)) - 0.016;
-  d = min(d, tail);
-  // The cord from the knot to the lyre.
-  d = min(d, sdSegment(q, vec2(0.0, 0.77), vec2(0.0, 0.47)) - 0.008);
-  // The two crossed trumpets behind the lyre.
-  d = min(d, trumpet(q, vec2(-0.27, -0.66), vec2(0.27, 0.3)));
-  d = min(d, trumpet(q, vec2(0.27, -0.66), vec2(-0.27, 0.3)));
-  // The lyre: a sound box, two arms that swell out and turn in with a scroll at each tip, a yoke,
-  // and five strings.
-  d = min(d, sdBox(q - vec2(0.0, -0.37), vec2(0.1, 0.045)) - 0.03);
-  float t = clamp((m.y + 0.32) / 0.76, 0.0, 1.0);
-  float armX = 0.085 + 0.16 * sin(3.14159 * 0.85 * t) - 0.05 * t;
-  float slope = (0.16 * 3.14159 * 0.85 * cos(3.14159 * 0.85 * t) - 0.05) / 0.76;
-  float arm = abs(m.x - armX) / sqrt(1.0 + slope * slope) - (0.03 - 0.014 * t);
-  arm = max(arm, max(-0.32 - m.y, m.y - 0.44));
-  d = min(d, arm);
-  d = min(d, abs(length(m - vec2(0.155, 0.47)) - 0.03) - 0.011);
-  d = min(d, sdSegment(q, vec2(-0.15, 0.36), vec2(0.15, 0.36)) - 0.016);
-  float strings = abs(fract(q.x / 0.032 + 0.5) - 0.5) * 0.032 - 0.0035;
-  d = min(d, max(strings, max(abs(q.x) - 0.07, max(-0.33 - q.y, q.y - 0.36))));
-  // The drop of laurel under the lyre: a stem with a pair of leaves at each step, and a bud.
-  d = min(d, sdSegment(q, vec2(0.0, -0.42), vec2(0.0, -0.86)) - 0.008);
-  float k = clamp(floor((-0.46 - q.y) / 0.075 + 0.5), 0.0, 5.0);
-  vec2 c = vec2(m.x - 0.03, q.y + 0.46 + k * 0.075 + 0.012);
-  vec2 leaf = mat2(0.8, 0.6, -0.6, 0.8) * c;
-  d = min(d, (length(leaf / vec2(0.042, 0.016)) - 1.0) * 0.016);
-  d = min(d, length(q - vec2(0.0, -0.89)) - 0.022);
-  // A pendant of laurel hangs from the end of each tail of the ribbon, down the side of the panel,
-  // and ends with a bud. The two pendants never meet, so they make no wreath.
-  float px = 0.27 + 0.025 * sin((q.y - 0.5) * 4.0);
-  d = min(d, max(abs(m.x - px) - 0.006, max(-0.18 - q.y, q.y - 0.62)));
-  float pk = clamp(floor((0.5 - q.y) / 0.07 + 0.5), 0.0, 9.0);
-  vec2 pc = vec2(m.x - px, q.y - 0.5 + pk * 0.07);
-  for (int j = 0; j < 2; j++) {
-    float ang = j == 0 ? -0.75 : -2.39;
-    vec2 off = pc - 0.034 * vec2(cos(ang), sin(ang));
-    vec2 pl = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * off;
-    d = min(d, (length(pl / vec2(0.04, 0.015)) - 1.0) * 0.015);
-  }
-  d = min(d, length(m - vec2(px, -0.21)) - 0.018);
-  return aa(d);
 }
 
 // The place along a slat wall from its inner end at the wall behind the stage. The two walls
@@ -689,97 +576,6 @@ void main() {
         relief = 0.75 + 0.35 * (1.0 - t);
       }
     }
-  } else if (kind == ${HALL_KIND.crown}) {
-    // The crown of the room: the wall behind the stage over the stage wall, between the slat
-    // walls, on the bays of the crown (uCrown). The belt, the pedestals, the pilasters, the niches,
-    // and the panel of the trophy are geometry. The attic stands over the order on the same bays.
-    float cb = uCrown.y;
-    float cx = p.x - uRoom.x;
-    float cdx = (fract(cx / cb + 0.5) - 0.5) * cb;
-    float ce = 0.5 * cb - abs(cdx);
-    float pier = 0.042 * uUnit;
-    float beltFoot = uOrder.x - uBands.z;
-    if (a > uOrder.z) {
-      albedo = atticPanel(cdx, cb, a, metal, relief);
-    } else if (a > beltFoot) {
-      // The upper order: a field of wood in each bay with a raised panel, a gilded bead at its
-      // edge, and a fine gilded line inside it, as the fields of the side walls. The top of the
-      // panel is in shade, and its foot takes the light.
-      float board = floor((cx + 0.37 * cb) / (0.03 * uUnit));
-      float grain = 1.0 + 0.5 * uWoodTone.x * (2.0 * hash2(vec2(board, 7.9)) - 1.0);
-      float lo = uOrder.x + 0.02 * uUnit;
-      float hi = uOrder.y - 0.02 * uUnit;
-      float inner = min(min(a - lo, hi - a), ce - pier - 0.012 * uUnit);
-      albedo = uShell * 0.7 * grain;
-      if (inner > 0.0) {
-        float t = (a - lo) / (hi - lo);
-        albedo = uShell * 1.05 * grain;
-        relief = 0.78 + 0.32 * (1.0 - t);
-        albedo = gild(albedo, uGold * 0.75, aa(abs(inner - 0.02 * uUnit) - 0.0015 * uUnit), metal);
-      }
-      albedo = gild(albedo, uGold * 0.9, aa(abs(inner) - 0.003 * uUnit), metal);
-      // A gilded festoon of laurel in each bay under the capitals: it hangs from a rosette at each
-      // pilaster and sags to the middle of the bay, and ribbons fall from the rosettes.
-      float top = uOrder.y - 0.035 * uUnit;
-      float hw = 0.5 * cb - pier;
-      float festoon = laurelFestoon(vec2(cdx, a - top), hw, 0.05 * uUnit) * step(abs(cdx), hw);
-      vec2 rose = vec2(ce - pier, a - top - 0.004 * uUnit);
-      float knot = rosette(rose, 0.014 * uUnit);
-      float wave = 0.004 * uUnit * sin(a / (0.02 * uUnit));
-      float ribbon = aa(abs(ce - pier + 0.004 * uUnit + wave) - 0.0028 * uUnit);
-      ribbon *= step(top - 0.12 * uUnit, a) * step(a, top);
-      albedo = gild(albedo, uGold * 0.95, max(max(festoon, knot), ribbon), metal);
-    } else {
-      // The podium between the cornice of the stage wall and the belt: dark wood with a raised
-      // field of red in each bay, framed by a gilded bead, with a fine gilded scroll of leaves and
-      // a rosette at each turn, as the scroll of the frieze.
-      float lo = uStageWall.x + 0.03 * uUnit;
-      float hi = beltFoot - 0.03 * uUnit;
-      float h = hi - lo;
-      float inner = min(min(a - lo, hi - a), ce - pier - 0.02 * uUnit);
-      albedo = uWood * 1.3;
-      relief = 0.9;
-      if (inner > 0.0) {
-        float v = (a - lo) / h;
-        float period = 0.55 * h;
-        float x = cx / period;
-        float stem = 0.5 + 0.2 * sin(6.28318 * x);
-        float slope = 0.2 * 6.28318 * h / period * cos(6.28318 * x);
-        float gilt = aa(abs(v - stem) * h / sqrt(1.0 + slope * slope) - 0.014 * h);
-        float k = floor(x * 2.0);
-        float up = mod(k, 2.0) < 0.5 ? -1.0 : 1.0;
-        vec2 c = vec2(cx - (k + 0.5) * 0.5 * period, (v - 0.5 - up * 0.1) * h);
-        gilt = max(gilt, aa(abs(length(c) - 0.13 * h) - 0.016 * h) * step(0.0, -up * c.y + 0.1 * h));
-        gilt = max(gilt, rosette(c, 0.075 * h));
-        vec2 lf = vec2(cx - (k + 0.25) * 0.5 * period, (v - stem - up * 0.07) * h);
-        gilt = max(gilt, aa((length(lf / vec2(0.07 * h, 0.028 * h)) - 1.0) * 0.028 * h));
-        gilt *= step(0.06 * h, inner);
-        albedo = gild(uFabric * 0.62, uGold, gilt, metal);
-        relief = 0.85 + 0.25 * (1.0 - v);
-      }
-      albedo = gild(albedo, uGold * 0.9, aa(abs(inner) - 0.004 * uUnit), metal);
-      albedo = gild(albedo, uGold * 0.7, aa(abs(inner - 0.035 * h) - 0.0016 * uUnit), metal);
-    }
-  } else if (kind == ${HALL_KIND.trophy}) {
-    // The panel of the trophy: a recessed field of ivory with a fine gilded line near its frame,
-    // and the gilded trophy of music carved in relief on it, as the carved panels of the music
-    // rooms of the 18th century. The trophy is found also a little above and below each point,
-    // so that its carving has a bright top edge and a darker foot, and it throws a soft shade on
-    // the field under it and to its right.
-    vec2 q = vec2(p.x - uRoom.x, a - uTrophy.y) / uTrophy.z;
-    float e = 0.01;
-    float g = trophy(q);
-    float above = trophy(q + vec2(0.0, e));
-    float below = trophy(q - vec2(0.0, e));
-    float shade = trophy(q + vec2(-1.6 * e, 2.2 * e));
-    vec3 field = uPlaster * (0.78 - 0.32 * max(shade - g, 0.0));
-    float border = min(uTrophy.x / uTrophy.z - abs(q.x), 1.0 - abs(q.y));
-    field *= 0.8 + 0.2 * smoothstep(0.0, 0.08, border);
-    field = gild(field, uGold * 0.8, aa(abs(border - 0.045) - 0.006), metal);
-    vec3 gold = uGold * (0.82 + 0.5 * max(g - above, 0.0) - 0.4 * max(g - below, 0.0));
-    albedo = gild(field, gold, g, metal);
-    relief = 1.0;
-    poolScale = 0.4;
   } else if (kind == ${HALL_KIND.apron}) {
     // The panelled skirt of the stage, between the plinth (uFront.y) and the foot of the lip
     // (uFront.x). The place along the curved front is the length of the arc from the stage axis.
@@ -1214,16 +1010,6 @@ void main() {
     // The warm wash of the lamps on the stage end: the wall behind the players glows, so that it
     // ranks below the players and above the side walls.
     light += uWarm * uEndWash;
-  }
-  float fromEnd = p.z - (uRoom.y - uRoom.w);
-  if (fromEnd < 0.12 * uUnit && abs(p.x - uRoom.x) < uCrown.x + 0.01 * uUnit && a > uStageWall.x - 0.01 * uUnit) {
-    // The light of the crown: a base, a warm grazing light from hidden lamps on the cornice of the
-    // stage wall that falls with the height, and a soft pool on the panel of the trophy, so that
-    // the crown glows as the head of the room and its relief reads.
-    float rise = exp(-max(a - uStageWall.x, 0.0) / (uCrownLight.z * uUnit));
-    vec2 d = vec2((p.x - uRoom.x) / (1.6 * uTrophy.x), (a - uTrophy.y) / (1.3 * uTrophy.z));
-    float pool = exp(-dot(d, d));
-    light += uWarm * (uCrownLight.x + uCrownLight.y * rise + uCrownLight.w * pool);
   }
   if (kind == ${HALL_KIND.boxFront} || kind == ${HALL_KIND.trim}) {
     // The warm wash of the sconces and the spill of the stage on the fronts of the boxes and of the
