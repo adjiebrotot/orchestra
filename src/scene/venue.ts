@@ -185,20 +185,21 @@ const NO_TINT: Rgb = [0, 0, 0];
 
 /**
  * The air of the concert hall in the final pass (design 4.5, light and render). Fine dust and the
- * warmth of the room hold a light haze in the upper volume, lit by the lamps. It gives the upper
- * wall, the organ, the far boxes, and the back of the room an aerial depth: their darks lift, and
- * their contrast drops a little.
+ * warmth of the room hold a thin haze in the upper volume, lit by the lamps. It gives the upper
+ * wall, the organ, the far boxes, and the back of the room a faint aerial depth: their darks lift
+ * a little, and they stay crisp.
  * The haze starts behind the subject and fades out toward the floor, so no veil lies over the
  * stage, the players, or the stalls. The bloom keeps only a small part of all light below its
  * threshold.
  */
 export const HALL_AIR = {
   /**
-   * The density of the room haze for each stage side of distance, above the fade. In the default
-   * view, the darks of the upper wall lift by about 8 of 255. At 0.18, the lift was about 1 of 255,
-   * and the haze did not show.
+   * The density of the room haze for each stage side of distance, above the fade. The light of the
+   * haze covers at most 1 - exp(-hazeDensity * hazeReach) of a far pixel: about 22%. At 1 (39%),
+   * the darks of the upper wall lifted by about 8 of 255, and the veil over the organ and the
+   * boxes made the hall soft. At 0.18, the lift was about 1 of 255, and the haze did not show.
    */
-  hazeDensity: 1,
+  hazeDensity: 0.5,
   /**
    * The light of the haze in all directions, in linear values, before the phase: a warm brown
    * with the hue of the wood of the hall, so that a dark red wall keeps its hue in the haze.
