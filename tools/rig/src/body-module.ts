@@ -176,7 +176,7 @@ export type AnimalEntry = AnimalSettings | Omit<AnimalSettings, BodyFact>;
 
 /**
  * The tan palette maps the face colors before the color shift (`COLOR_1`: `colors.shift` of
- * `tools/rig/mesh-rigs/fox.json` at cbc8db5e4), so the tan fox keeps its colors when the shift of
+ * `tools/mesh-rigs/fox.json` at cbc8db5e4), so the tan fox keeps its colors when the shift of
  * the red fox changes.
  */
 const FOX_TEXTURE_COLORS: SpeciesColors = {
