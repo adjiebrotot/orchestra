@@ -10,7 +10,8 @@
  * `tools/measure-lock.sh run --owner frame-compare --gate <load>` (default 12). A refusal of
  * `pnpm frame` (exit code 2: the CPU gate or the guard of the GPU phase) waits 60 s outside the
  * lock and runs again, at most 3 times. Then `pnpm frozen --tree` renders the frozen shots of each
- * tree through the lock, and the tool compares each item with the first item.
+ * tree through the lock, on the port of the flag `--port=<p>` of `pnpm frame` when it is set, and
+ * the tool compares each item with the first item.
  *
  * It prints one table: the median of the runs for each item, with the main thread, the GPU row
  * of the Metal trace, and the frame rate with no frame cap, and then the pixel difference of each
@@ -357,6 +358,11 @@ async function main(): Promise<void> {
     for (const [i, item] of items.entries()) {
       const folder = join(args.out, `frozen-item${i + 1}`);
       const frozen = ['node', 'tools/frozen.ts', '--tree', roots[i] ?? ROOT, '--out', folder];
+      // The frozen shots take the port of `pnpm frame`, so that a round keeps to its own ports.
+      const port = args.frameFlags.find((flag) => flag.startsWith('--port='));
+      if (port) {
+        frozen.push('--port', port.slice('--port='.length));
+      }
       const code = await runLogged(
         join(ROOT, 'tools', 'measure-lock.sh'),
         ['run', '--owner', OWNER, '--', ...frozen],

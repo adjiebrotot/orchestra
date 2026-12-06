@@ -1,12 +1,13 @@
 /**
  * Renders the frozen shots of the stage and compares the pixels of two trees (design 9.7):
- * `pnpm frozen [--base <ref>] [--shots <list>] [--out <dir>] [--tree <dir>] [--canvas-only]`. A
- * frozen shot holds the song time and the wall time, so that two runs of one tree give the same
- * pixels. A cut of the frame time that must keep the look runs `pnpm frozen --base main`
- * (`docs/agents/commands.md`). `--tree` renders another folder in place of the working tree.
- * `--canvas-only` hides the parts of the page over the canvas before each shot, so that a shot
- * holds only the pixels of the canvas. A refactor check against the base of a round with a
- * planned change of the UI then shows only the changes of the scene.
+ * `pnpm frozen [--base <ref>] [--shots <list>] [--out <dir>] [--tree <dir>] [--canvas-only]
+ * [--port <p>]`. A frozen shot holds the song time and the wall time, so that two runs of one tree
+ * give the same pixels. The shots `town` and `island` show the other venues. A cut of the frame
+ * time that must keep the look runs `pnpm frozen --base main` (`docs/agents/commands.md`).
+ * `--tree` renders another folder in place of the working tree. `--canvas-only` hides the parts
+ * of the page over the canvas before each shot, so that a shot holds only the pixels of the
+ * canvas. A refactor check against the base of a round with a planned change of the UI then shows
+ * only the changes of the scene. `--port` sets the port of the dev server (default 4192).
  *
  * The tool serves the working tree with the Vite dev server, opens each shot in Google Chrome at
  * 1440 × 900 and the device scale 2, and writes `<out>/tree/<shot>.png`. With `--base`, it
@@ -39,13 +40,22 @@ const FROZEN_SHOTS = {
   conductor: { demo: 'boulanger-matin', seek: 73, free: false },
   'perf-wide': { demo: 'perf-60', seek: 5, free: false },
   'perf-section': { demo: 'perf-60', seek: 36, free: false },
+  town: { demo: 'boulanger-matin', seek: 30, free: true, scene: 'christmas-town' },
+  island: { demo: 'boulanger-matin', seek: 30, free: true, scene: 'sunny-island' },
 } as const;
 
 /** The name of a frozen shot. */
 type FrozenShot = keyof typeof FROZEN_SHOTS;
 
 /** The names of the frozen shots in their order. */
-export const SHOT_NAMES: readonly FrozenShot[] = ['play', 'conductor', 'perf-wide', 'perf-section'];
+export const SHOT_NAMES: readonly FrozenShot[] = [
+  'play',
+  'conductor',
+  'perf-wide',
+  'perf-section',
+  'town',
+  'island',
+];
 
 /**
  * The scripts that write the files of the dev server that git does not hold: the presets of the
@@ -57,7 +67,7 @@ const ASSET_SCRIPTS = [
   'tools/write-perf-60.ts',
 ] as const;
 
-/** The first port of the dev server. 4182 is the port of the end-to-end tests. */
+/** The default port of the dev server (`--port`). 4182 is the port of the end-to-end tests. */
 const PORT = 4192;
 
 /** The difference of the channels above which a pixel counts in {@link PixelDiff.above}. */
@@ -101,6 +111,8 @@ interface FrozenArgs {
   readonly tree: string | null;
   /** True with `--canvas-only`: each shot hides the parts of the page over the canvas. */
   readonly canvasOnly: boolean;
+  /** The port of the dev server. */
+  readonly port: number;
 }
 
 /**
@@ -125,10 +137,17 @@ function frozenArgs(args: readonly string[]): FrozenArgs {
   const shots = optionValue(args, '--shots');
   const out = optionValue(args, '--out');
   const tree = optionValue(args, '--tree');
-  if (base === undefined || shots === undefined || out === undefined || tree === undefined) {
+  const port = optionValue(args, '--port');
+  if (
+    base === undefined ||
+    shots === undefined ||
+    out === undefined ||
+    tree === undefined ||
+    port === undefined
+  ) {
     throw new Error(
       'Usage: pnpm frozen [--base <ref>] [--shots <list>] [--out <dir>] [--tree <dir>] ' +
-        '[--canvas-only]',
+        '[--canvas-only] [--port <p>]',
     );
   }
   const names = shots === null ? [...SHOT_NAMES] : shots.split(',');
@@ -142,6 +161,7 @@ function frozenArgs(args: readonly string[]): FrozenArgs {
     out: resolve(out ?? join(ROOT, 'scratch', 'frozen')),
     tree: tree === null ? null : resolve(tree),
     canvasOnly: args.includes('--canvas-only'),
+    port: port === null ? PORT : Number(port),
   };
 }
 
@@ -149,6 +169,8 @@ function frozenArgs(args: readonly string[]): FrozenArgs {
 interface RenderOptions {
   /** True to hide the parts of the page over the canvas before each shot. */
   readonly canvasOnly: boolean;
+  /** The port of the dev server. */
+  readonly port: number;
   /**
    * The cache folder of Vite, or `undefined` for the cache of the tree. A temporary tree gets its
    * own, so that it does not write the cache of the repository through its link to
@@ -176,7 +198,7 @@ async function renderShots(
 ): Promise<void> {
   await mkdir(out, { recursive: true });
   const config: InlineConfig = {
-    ...devServerConfig(root, PORT),
+    ...devServerConfig(root, options.port),
     configFile: join(root, 'vite.config.ts'),
   };
   if (options.cacheDir) {
@@ -194,7 +216,8 @@ async function renderShots(
       });
       try {
         await page.addInitScript(FREEZE);
-        await page.goto(`${base}#demo=${shot.demo}`);
+        const venue = 'scene' in shot ? `&scene=${shot.scene}` : '';
+        await page.goto(`${base}#demo=${shot.demo}${venue}`);
         await page.waitForSelector(SAMPLES_READY, { timeout: 120_000 });
         if (!shot.free) {
           await startCinematic(page);
@@ -361,12 +384,13 @@ async function main(): Promise<void> {
   const browser = await chromium.launch({ channel: 'chrome', args: chromiumArgs('darwin') });
   try {
     const tree = join(args.out, 'tree');
-    const { canvasOnly } = args;
+    const { canvasOnly, port } = args;
     if (args.tree === null) {
-      await renderShots(browser, ROOT, tree, args.shots, { canvasOnly });
+      await renderShots(browser, ROOT, tree, args.shots, { canvasOnly, port });
     } else {
       await renderShots(browser, args.tree, tree, args.shots, {
         canvasOnly,
+        port,
         cacheDir: join(args.tree, '.vite-cache'),
       });
     }
@@ -383,6 +407,7 @@ async function main(): Promise<void> {
         await writeAssets(dir);
         await renderShots(browser, dir, baseDir, args.shots, {
           canvasOnly,
+          port,
           cacheDir: join(dir, '.vite-cache'),
         });
       },
