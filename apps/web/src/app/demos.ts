@@ -33,16 +33,21 @@ export function fileFromHash(hash: string, devServer: boolean): StageFile {
   return isDemoId(value) ? value : DEFAULT_DEMO;
 }
 
-/** Gives the URL hash of a demo (design 2.2). */
-export function demoHash(id: DemoId, film = false, scene: SceneId = DEFAULT_SCENE): string {
-  const parts = [`demo=${id}`];
+/** Builds the optional `film=1` and `scene=<id>` hash segments (design 2.2, 10.3). */
+export function hashOptions(film: boolean, scene: SceneId): string[] {
+  const parts: string[] = [];
   if (film) {
     parts.push('film=1');
   }
   if (scene !== DEFAULT_SCENE) {
     parts.push(`scene=${scene}`);
   }
-  return `#${parts.join('&')}`;
+  return parts;
+}
+
+/** Gives the URL hash of a demo (design 2.2). */
+export function demoHash(id: DemoId, film = false, scene: SceneId = DEFAULT_SCENE): string {
+  return `#${[`demo=${id}`, ...hashOptions(film, scene)].join('&')}`;
 }
 
 export function filmFromHash(hash: string): boolean {

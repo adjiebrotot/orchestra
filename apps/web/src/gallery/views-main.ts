@@ -33,6 +33,7 @@ import { demoUrl } from '../app/demos.ts';
 import { fetchPlainBytes } from '@pawchestra/audio/plain-bytes.ts';
 import { layoutScene } from '@pawchestra/core/models/layout-scene.ts';
 import { buildScore } from '@pawchestra/core/score/score.ts';
+import { pageElement } from './items.ts';
 import { conductorPose, gripPose, playingPoses } from './view-poses.ts';
 import { VIEWS_PAGE_SIZE, VIEW_ELEVATION_DEG, VIEW_LIGHT, viewPageOf, viewTurn } from './views.ts';
 import type { ViewGroup, ViewSide } from './views.ts';
@@ -54,14 +55,6 @@ const PAGE = viewPageOf(window.location.search);
 
 /** The views of each group, in the order of {@link ViewGroup.centers}. */
 const VIEWS: readonly ViewSide[] = ['front', 'side', 'back'];
-
-function element<T extends HTMLElement>(selector: string, type: new () => T): T {
-  const found = document.querySelector(selector);
-  if (!(found instanceof type)) {
-    throw new Error(`The views page has no element "${selector}".`);
-  }
-  return found;
-}
 
 function buildView(
   group: Pick<ViewGroup, 'stand' | 'podium'>,
@@ -95,8 +88,8 @@ function buildView(
   return view;
 }
 
-const canvas = element('#views', HTMLCanvasElement);
-const labels = element('#labels', HTMLDivElement);
+const canvas = pageElement('views', '#views', HTMLCanvasElement);
+const labels = pageElement('views', '#labels', HTMLDivElement);
 const pageWidth = VIEWS_PAGE_SIZE;
 const pageHeight = VIEWS_PAGE_SIZE;
 canvas.style.width = `${pageWidth}px`;

@@ -1,17 +1,11 @@
 import { INTRO_TEXT, SELECT_PIECE_TEXT, WATCH_FILM_TEXT } from '../app/play-control.ts';
 import type { ScreenBox } from '@pawchestra/core/shots/frame.ts';
 import { createButton, createElement, setAttribute, setText } from './dom.ts';
-import { createIcon, setIcon } from './icons.ts';
-
-/** In the view box of 84 × 84. */
-const RING_RADIUS = 40;
+import { createIcon, createRing, setIcon } from './icons.ts';
+import type { ProgressRing } from './icons.ts';
 
 /** In CSS pixels. */
 const RING_MARGIN = 6;
-
-const RING_LENGTH = 2 * Math.PI * RING_RADIUS;
-
-const SVG_NS = 'http://www.w3.org/2000/svg';
 
 export interface FirstScreenView {
   readonly shown: boolean;
@@ -25,22 +19,12 @@ export interface FirstScreenView {
   readonly loadText: string;
 }
 
-function createRingCircle(className: string): SVGCircleElement {
-  const circle = document.createElementNS(SVG_NS, 'circle');
-  circle.setAttribute('class', className);
-  circle.setAttribute('cx', '42');
-  circle.setAttribute('cy', '42');
-  circle.setAttribute('r', String(RING_RADIUS));
-  return circle;
-}
-
 /** The center play button, load ring, and intro actions of the first screen (design 2.2, 2.8). */
 export class FirstScreen {
   readonly element: HTMLElement;
   readonly #button: HTMLButtonElement;
   readonly #icon: SVGSVGElement;
-  readonly #ring: SVGSVGElement;
-  readonly #done: SVGCircleElement;
+  readonly #ring: ProgressRing;
   readonly #status: HTMLElement;
   readonly #intro: HTMLElement;
   readonly #focusAfterHide: () => void;
@@ -57,15 +41,9 @@ export class FirstScreen {
     button.addEventListener('click', onPlay);
     this.#button = button;
     this.#icon = createIcon('play', 'icon');
-    this.#ring = document.createElementNS(SVG_NS, 'svg');
-    this.#ring.setAttribute('class', 'ring');
-    this.#ring.setAttribute('viewBox', '0 0 84 84');
-    this.#ring.setAttribute('aria-hidden', 'true');
-    this.#done = createRingCircle('done');
-    this.#done.setAttribute('stroke-dasharray', RING_LENGTH.toFixed(1));
-    this.#done.setAttribute('stroke-dashoffset', RING_LENGTH.toFixed(1));
-    this.#ring.append(createRingCircle('track'), this.#done);
-    button.append(this.#ring, this.#icon);
+    this.#ring = createRing('ring', 84, 40);
+    this.#ring.done.setAttribute('stroke-dashoffset', this.#ring.length.toFixed(1));
+    button.append(this.#ring.svg, this.#icon);
     this.#status = createElement('div', 'status');
     this.#status.setAttribute('aria-live', 'polite');
     this.#intro = createElement('div', 'intro');
@@ -117,9 +95,9 @@ export class FirstScreen {
       this.#icon.dataset['shown'] = view.playLabel;
       setIcon(this.#icon, view.playLabel === 'Play' ? 'play' : 'pause');
     }
-    this.#ring.style.visibility = view.loading ? '' : 'hidden';
-    const offset = (RING_LENGTH * (1 - view.loadShare)).toFixed(1);
-    setAttribute(this.#done, 'stroke-dashoffset', offset);
+    this.#ring.svg.style.visibility = view.loading ? '' : 'hidden';
+    const offset = (this.#ring.length * (1 - view.loadShare)).toFixed(1);
+    setAttribute(this.#ring.done, 'stroke-dashoffset', offset);
     setText(this.#status, view.loading ? view.loadText : '');
   }
 }

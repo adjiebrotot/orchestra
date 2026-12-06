@@ -1,10 +1,14 @@
 import type { Bounds } from '@pawchestra/core/models/bounds.ts';
-import { CONDUCTOR, SECTION_INSTRUMENTS, SECTION_SPECIES } from '@pawchestra/core/models/cast.ts';
+import {
+  CONDUCTOR,
+  PLAYING_SECTIONS,
+  SECTION_INSTRUMENTS,
+  SECTION_SPECIES,
+} from '@pawchestra/core/models/cast.ts';
 import { boundsAround, cornerBounds } from '@pawchestra/core/models/footprint.ts';
 import type { MeshData } from '@pawchestra/core/models/mesh.ts';
 import { INSTRUMENT_SUPPORTS } from '@pawchestra/core/models/player.ts';
 import type { Support } from '@pawchestra/core/models/props.ts';
-import type { PlayingSection } from '@pawchestra/core/models/cast.ts';
 import { isSpeciesId } from '@pawchestra/core/models/species.ts';
 import type { SpeciesId } from '@pawchestra/core/models/species.ts';
 import { INSTRUMENT_IDS } from '@pawchestra/core/models/instruments/catalog.ts';
@@ -29,14 +33,9 @@ interface ItemSize {
   readonly height: number;
 }
 
-/** The sections in the order of design 4.3. */
-const SECTIONS = Object.keys(SECTION_SPECIES).filter(
-  (key): key is PlayingSection => key in SECTION_INSTRUMENTS,
-);
-
 /** Lists each species with each instrument of its section (design 4.3, 4.6, 7.1), then the bear with the baton. */
 export function speciesItems(): GalleryItem[] {
-  const items = SECTIONS.flatMap((section) =>
+  const items = PLAYING_SECTIONS.flatMap((section) =>
     SECTION_SPECIES[section].flatMap((species) =>
       SECTION_INSTRUMENTS[section].map((instrument): GalleryItem => ({
         label: `${species}\n${instrument}`,
@@ -56,7 +55,7 @@ export function speciesItems(): GalleryItem[] {
  */
 export function instrumentItems(): GalleryItem[] {
   return INSTRUMENT_IDS.map((instrument): GalleryItem => {
-    const section = SECTIONS.find((s) =>
+    const section = PLAYING_SECTIONS.find((s) =>
       SECTION_INSTRUMENTS[s].some((id: InstrumentId) => id === instrument),
     );
     const species = section ? SECTION_SPECIES[section][0] : CONDUCTOR.species;
@@ -345,4 +344,17 @@ export function gridPlaces(
 
 export function boundsOf(meshes: readonly MeshData[]): Bounds {
   return boundsAround(meshes.map((mesh) => cornerBounds(mesh.positions)));
+}
+
+/** Queries a required DOM element of a tool page or throws an error naming the selector. */
+export function pageElement<T extends Element>(
+  page: string,
+  selector: string,
+  type: abstract new () => T,
+): T {
+  const found = document.querySelector(selector);
+  if (!(found instanceof type)) {
+    throw new Error(`The ${page} page has no element "${selector}".`);
+  }
+  return found;
 }

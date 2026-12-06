@@ -17,33 +17,34 @@ export function shownVoices(
   return (solo.length > 0 ? solo : voices).map((voice) => voice.id);
 }
 
-/** `bar` starts at 0. */
-export function pageAt(systems: readonly ScoreSystem[], bar: number): number {
+/** Finds the last index with `keyOf(items[i]) <= target`, or 0 when `items` is empty or starts after `target`. */
+function lastAtOrBefore<T>(
+  items: readonly T[],
+  target: number,
+  keyOf: (item: T) => number,
+): number {
   let low = 0;
-  let high = systems.length - 1;
+  let high = items.length - 1;
   while (low < high) {
     const middle = (low + high + 1) >> 1;
-    if ((systems[middle]?.firstBar ?? 0) <= bar) {
+    const item = items[middle];
+    if (item && keyOf(item) <= target) {
       low = middle;
     } else {
       high = middle - 1;
     }
   }
-  return Math.max(0, low);
+  return low;
+}
+
+/** `bar` starts at 0. */
+export function pageAt(systems: readonly ScoreSystem[], bar: number): number {
+  return lastAtOrBefore(systems, bar, (system) => system.firstBar);
 }
 
 /** Gives the x of the play line in CSS pixels for `songSec` in seconds (design 11.6). */
 export function playLineX(onsets: readonly Onset[], songSec: number, still: boolean): number {
-  let low = 0;
-  let high = onsets.length - 1;
-  while (low < high) {
-    const middle = (low + high + 1) >> 1;
-    if ((onsets[middle]?.sec ?? 0) <= songSec) {
-      low = middle;
-    } else {
-      high = middle - 1;
-    }
-  }
+  const low = lastAtOrBefore(onsets, songSec, (onset) => onset.sec);
   const from = onsets[low];
   const to = onsets[low + 1];
   if (!from) {

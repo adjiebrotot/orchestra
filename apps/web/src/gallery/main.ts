@@ -73,6 +73,7 @@ import {
   headBoundsOf,
   instrumentItems,
   moveTransport,
+  pageElement,
   selectItems,
   speciesItems,
 } from './items.ts';
@@ -115,13 +116,8 @@ interface GalleryModel {
   readonly player: { readonly mesh: SkinnedMesh; readonly model: PlayerModel } | null;
 }
 
-function element<T extends HTMLElement>(selector: string, type: new () => T): T {
-  const found = document.querySelector(selector);
-  if (!(found instanceof type)) {
-    throw new Error(`The gallery page has no element "${selector}".`);
-  }
-  return found;
-}
+const element = <T extends Element>(selector: string, type: abstract new () => T): T =>
+  pageElement('gallery', selector, type);
 
 function buildSpeciesModel(
   item: GalleryItem,

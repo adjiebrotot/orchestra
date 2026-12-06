@@ -37,7 +37,7 @@ interface StripFrame {
  * Turning one on turns the other off.
  */
 export class Strips {
-  readonly #ui: Pick<Ui, 'placeNoteLights' | 'placeSheet'>;
+  readonly #ui: Pick<Ui, 'placeStrip'>;
   readonly #host: StripHost;
   #noteLightsSetting: NoteLightsSetting = 'off';
   #noteLights: NoteLights | null = null;
@@ -49,7 +49,7 @@ export class Strips {
   #sheetBytes: Uint8Array | null = null;
   #sheetHead: LibraryHead | null = null;
 
-  constructor(ui: Pick<Ui, 'placeNoteLights' | 'placeSheet'>, host: StripHost) {
+  constructor(ui: Pick<Ui, 'placeStrip'>, host: StripHost) {
     this.#ui = ui;
     this.#host = host;
   }
@@ -95,7 +95,7 @@ export class Strips {
     import('../ui/note-lights.ts')
       .then(({ NoteLights: Lights }) => {
         const lights = new Lights(window);
-        this.#ui.placeNoteLights(lights.element);
+        this.#ui.placeStrip(lights.element);
         lights.setShown(this.#noteLightsSetting === 'on');
         this.#noteLights = lights;
       })
@@ -133,7 +133,7 @@ export class Strips {
           },
           sheetTools(),
         );
-        this.#ui.placeSheet(sheet.element);
+        this.#ui.placeStrip(sheet.element);
         sheet.setShown(this.#sheetSetting === 'on');
         this.#sheet = sheet;
       })

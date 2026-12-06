@@ -61,6 +61,35 @@ export type IconName = keyof typeof ICONS;
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
+/** A progress ring SVG with its animated circle and circumference. */
+export interface ProgressRing {
+  readonly svg: SVGSVGElement;
+  readonly done: SVGCircleElement;
+  readonly length: number;
+}
+
+/** Creates an aria-hidden progress ring SVG on a `size` by `size` view box. */
+export function createRing(className: string, size: number, radius: number): ProgressRing {
+  const length = 2 * Math.PI * radius;
+  const center = String(size / 2);
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', className);
+  svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+  svg.setAttribute('aria-hidden', 'true');
+  const makeCircle = (name: string): SVGCircleElement => {
+    const circle = document.createElementNS(SVG_NS, 'circle');
+    circle.setAttribute('class', name);
+    circle.setAttribute('cx', center);
+    circle.setAttribute('cy', center);
+    circle.setAttribute('r', String(radius));
+    return circle;
+  };
+  const done = makeCircle('done');
+  done.setAttribute('stroke-dasharray', length.toFixed(2));
+  svg.append(makeCircle('track'), done);
+  return { svg, done, length };
+}
+
 export function createIcon(name: IconName, className = ''): SVGSVGElement {
   const svg = document.createElementNS(SVG_NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');

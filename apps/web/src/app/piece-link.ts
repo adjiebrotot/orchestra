@@ -1,8 +1,7 @@
 import { PIECE_PATH, piecePath } from '@pawchestra/core/contract/api.ts';
 import { DEFAULT_SCENE } from '@pawchestra/render/venue.ts';
 import type { SceneId } from '@pawchestra/render/venue.ts';
-import { demoHash, fileFromHash } from './demos.ts';
-import { isDemoId } from './demos.ts';
+import { demoHash, fileFromHash, hashOptions, isDemoId } from './demos.ts';
 import type { StageFile } from '@pawchestra/core/contract/demos.ts';
 
 export const LIBRARY_HASH = '#library';
@@ -35,13 +34,7 @@ export function pieceLink(
   base: string,
   scene: SceneId,
 ): string {
-  const extra: string[] = [];
-  if (film) {
-    extra.push('film=1');
-  }
-  if (scene !== DEFAULT_SCENE) {
-    extra.push(`scene=${scene}`);
-  }
+  const extra = hashOptions(film, scene);
   if ('piece' in shown) {
     const hash = extra.length > 0 ? `#${extra.join('&')}` : '';
     return `${piecePath(shown.piece)}${search}${hash}`;

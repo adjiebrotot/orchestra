@@ -25,6 +25,27 @@ export interface PlayerCast {
 
 export type PlayingSection = Exclude<SectionId, 'sound-only'>;
 
+/** The playing sections in the order of design 4.3. */
+export const PLAYING_SECTIONS: readonly PlayingSection[] = [
+  'violin',
+  'viola',
+  'cello',
+  'contrabass',
+  'harp',
+  'piano',
+  'flute',
+  'oboe',
+  'clarinet',
+  'bassoon',
+  'horn',
+  'trumpet',
+  'trombone',
+  'tuba',
+  'timpani',
+  'percussion',
+  'choir',
+];
+
 /** Design 4.3. Violin seats alternate rabbit and red fox. */
 export const SECTION_SPECIES = {
   violin: ['rabbit', 'fox-red'],

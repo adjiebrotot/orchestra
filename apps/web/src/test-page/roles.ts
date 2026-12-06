@@ -1,5 +1,6 @@
 import {
   CONDUCTOR,
+  PLAYING_SECTIONS,
   SECTION_INSTRUMENTS,
   SECTION_SPECIES,
   speciesOf,
@@ -56,18 +57,13 @@ const RECAST_INSTRUMENTS = [
   'snare-drum',
 ] as const satisfies readonly PlayedInstrument[];
 
-/** The sections in the order of design 4.3. */
-const SECTIONS = Object.keys(SECTION_SPECIES).filter(
-  (key): key is PlayingSection => key in SECTION_INSTRUMENTS,
-);
-
 function speciesName(species: SpeciesId): string {
   const name = animalText(species, 1).replace(/^1 /u, '');
   return name.charAt(0).toUpperCase() + name.slice(1);
 }
 
 function sectionOf(instrument: PlayedInstrument): PlayingSection {
-  const section = SECTIONS.find((s) =>
+  const section = PLAYING_SECTIONS.find((s) =>
     SECTION_INSTRUMENTS[s].some((played: PlayedInstrument) => played === instrument),
   );
   if (!section) {
@@ -101,7 +97,7 @@ function labelOf(
 
 /** Lists each role of the test page in the order of the sections of design 4.3 (design 7.1). */
 export function testRoles(): TestRole[] {
-  const own = SECTIONS.flatMap((section) =>
+  const own = PLAYING_SECTIONS.flatMap((section) =>
     SECTION_SPECIES[section].flatMap((species: SpeciesId) =>
       SECTION_INSTRUMENTS[section].map((instrument: PlayedInstrument) => ({
         species,

@@ -14,7 +14,7 @@ import {
 import type { PlayState } from '../app/transport.ts';
 import { probeWebgl2 } from '../app/webgl.ts';
 import type { Player } from '@pawchestra/audio/player.ts';
-import { boundsOf } from '../gallery/items.ts';
+import { boundsOf, pageElement } from '../gallery/items.ts';
 import { keyName } from '../gallery/notes.ts';
 import type { TestNote } from '../gallery/notes.ts';
 import { CONDUCTOR } from '@pawchestra/core/models/cast.ts';
@@ -91,13 +91,8 @@ interface Audio {
   readonly replaced: (error: Error) => boolean;
 }
 
-function element<T extends Element>(selector: string, type: abstract new () => T): T {
-  const found = document.querySelector(selector);
-  if (!(found instanceof type)) {
-    throw new Error(`The test page has no element "${selector}".`);
-  }
-  return found;
-}
+const element = <T extends Element>(selector: string, type: abstract new () => T): T =>
+  pageElement('test', selector, type);
 
 function* scoreSteps(file: Uint8Array, role: TestRole): Steps<Score> {
   const result = yield* buildScoreSteps(file, 'one-per-part');

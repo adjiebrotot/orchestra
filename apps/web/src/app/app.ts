@@ -1,10 +1,9 @@
 import type { PosePlan } from '@pawchestra/core/pose/plan.ts';
-import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
+import { poseAt } from '@pawchestra/core/pose/pose-at.ts';
 import type { ScenePoseBuffer } from '@pawchestra/core/pose/pose-at.ts';
 import type { FramePoser, PreparedLayout, StageScene } from '@pawchestra/render/stage-scene.ts';
 import { DEFAULT_SCENE } from '@pawchestra/render/venue.ts';
 import type { SceneId } from '@pawchestra/render/venue.ts';
-import { stageMix } from '@pawchestra/core/score/stage-mix.ts';
 import { cameraAt, createCameraPose } from '@pawchestra/core/shots/camera-at.ts';
 import type { CameraPose } from '@pawchestra/core/shots/types.ts';
 import { CINEMA_ASPECT } from '@pawchestra/core/shots/view.ts';
@@ -28,7 +27,7 @@ import type { StageFile } from '@pawchestra/core/contract/demos.ts';
 import { FILE_ERROR_TEXTS, readScoreFile } from './file-rules.ts';
 import { fileTitle } from '@pawchestra/core/contract/file-title.ts';
 import { keyAction, keySeekPoint, keyVolume } from './keys.ts';
-import { METER_BARS, meterLevels, meterTrack, seatLevels, seatSpans } from './meter.ts';
+import { METER_BARS, meterLevels, seatLevels } from './meter.ts';
 import { failureMessage, followMessage, textMessage } from './messages.ts';
 import type { Message } from './messages.ts';
 import type { TitleLines } from '@pawchestra/core/contract/file-title.ts';
@@ -38,6 +37,7 @@ import {
   fetchStageFile,
   pieceSeatRows,
   preparePiece,
+  sceneParts,
   sectionSizeOf,
   stageFileTitle,
 } from './piece.ts';
@@ -564,16 +564,7 @@ export class App {
       return;
     }
     const { score, scene, prepared } = built;
-    const { layout, plan, shots } = scene;
-    piece.score = score;
-    piece.scene = scene;
-    piece.clearance = null;
-    piece.mix = stageMix(score, layout);
-    piece.plan = plan;
-    piece.shots = shots;
-    piece.meter = meterTrack(score.notes, score.durationSec);
-    piece.glow = seatSpans(score.notes, score.seats.length);
-    piece.poses = createScenePose(plan);
+    Object.assign(piece, sceneParts(score, scene));
     this.#scene.show(prepared);
     this.#canvas.dataset['scene'] = venue;
     // The player counts of the seat rows change with the section size (design 2.8).

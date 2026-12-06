@@ -103,17 +103,27 @@ export async function fetchStageFile(file: StageFile): Promise<Uint8Array> {
   return fetchPlainBytes(file === PERF_60 ? `${base}perf/perf-60.mid` : demoUrl(file, base));
 }
 
-export function preparePiece(source: PieceFile, scene: ScoreScene, playWhenReady: boolean): Piece {
-  const { score } = source;
+/** Derives the score- and scene-dependent fields shared by a new piece and a scene rebuild. */
+export function sceneParts(score: Score, scene: ScoreScene) {
   const { layout, plan, shots } = scene;
-  const piece: Piece = {
-    ...source,
+  return {
+    score,
+    scene,
+    clearance: null,
     mix: stageMix(score, layout),
     plan,
     shots,
     meter: meterTrack(score.notes, score.durationSec),
     glow: seatSpans(score.notes, score.seats.length),
     poses: createScenePose(plan),
+  };
+}
+
+export function preparePiece(source: PieceFile, scene: ScoreScene, playWhenReady: boolean): Piece {
+  const { score } = source;
+  const piece: Piece = {
+    ...source,
+    ...sceneParts(score, scene),
     library: null,
     givenText: null,
     startSec: 0,
@@ -123,8 +133,6 @@ export function preparePiece(source: PieceFile, scene: ScoreScene, playWhenReady
     playWhenReady,
     played: false,
     flags: [],
-    scene,
-    clearance: null,
     audible: score.seats.map(() => true),
     audibility: [],
   };

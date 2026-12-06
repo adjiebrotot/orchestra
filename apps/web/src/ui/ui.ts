@@ -384,11 +384,7 @@ export class Ui {
     this.#topNav?.account.append(account);
   }
 
-  placeNoteLights(strip: HTMLElement): void {
-    this.#parent.insertBefore(strip, this.titleCard.element);
-  }
-
-  placeSheet(strip: HTMLElement): void {
+  placeStrip(strip: HTMLElement): void {
     this.#parent.insertBefore(strip, this.titleCard.element);
   }
 
