@@ -155,123 +155,105 @@ demo shows the same motion on each visit.
 
 - **Motion families.** Each instrument has a family with its own note layer: `bowed`,
   `woodwind`, `brass`, `keyboard`, `harp`, `percussion`, `choir`, or `conductor`.
-- **Beat layer.** In a passage, a player sways from side to side with the felt pulse (`beatSway()`).
-  A real player sways with a slow level of the meter, so the pulse is the conducted beat (5.4) up to
-  `PULSE_TEMPO`, the preferred tempo of a listener, and 2 or 4 conducted beats above it
-  (`markPulses()`). The sway keeps each k-th beat of the felt pulse, with the least k that lasts at
-  least `SWAY_VARIETY.sideSec` (`pulseTimes()`), so that a side lasts about a bar. Reason: a sway
-  with each beat of the felt pulse changed its side up to 120 times each minute, and the players
-  looked as if they jumped. Each player has a seeded side, a seeded lag behind the pulse, and a
-  seeded level of one or two sway pulses to each side (`PlayerPlan.sway`, `SWAY_VARIETY`), so that a
-  section does not sway as one copy. The lag is a part of a sway pulse that `beatSway()` subtracts
-  from the pulse phase, the count of sway pulses since the first one. A lag in seconds would step
-  with the pulse length at each tempo change, and all players would jump to the side in one frame.
-  The sway fades to 0 over the last pulse, so that it stops at the last pulse with no jump. The size
-  of the sway follows the loudness of the passage (5.3). Where one passage fades out and the next
-  one rises, the loudness of each passage counts with its envelope as its weight (`spanMix()` of
-  `pose/note-groups.ts`). Reason: with the loudness of the passage with the larger envelope, the
-  size of the sway jumped in one frame where the two envelopes crossed. The sway and the breath of a
-  player are `BODY_MOTION.scale` times the base angles, because the base angles move the head of a
-  player in the default view by about 2 pixels. The cello, the contrabass, and the harp keep the
-  base angles (`BASE_BODY_INSTRUMENTS`): a floor instrument does not lean with the body, and a
-  larger sway put the right upper arm of the harpist deeper into the neck of the harp.
+- **Beat layer.** In a passage, a player sways from side to side with the felt pulse
+  (`beatSway()`). A real player sways with a slow level of the meter, so the pulse is the
+  conducted beat (5.4) up to `PULSE_TEMPO`, the preferred tempo of a listener, and 2 or 4
+  conducted beats above it (`markPulses()`). The sway keeps each k-th beat of the felt pulse, with
+  the least k that lasts at least `SWAY_VARIETY.sideSec` (`pulseTimes()`), so that a side lasts
+  about a bar and the players do not jump. Each player has a seeded side, a seeded lag behind the
+  pulse, and a seeded level of one or two sway pulses to each side (`PlayerPlan.sway`,
+  `SWAY_VARIETY`), so that a section does not sway as one copy. The lag is a part of a sway pulse,
+  because a lag in seconds steps at each tempo change. The sway fades to 0 over the last pulse. The
+  size of the sway follows the loudness of the passage (5.3). Where one passage fades out and the
+  next one rises, the loudness of each passage counts with its envelope as its weight (`spanMix()`
+  of `pose/note-groups.ts`), so the size does not jump. The sway and the breath of a player are
+  `BODY_MOTION.scale` times the base angles, so that they show in the default view. The cello, the
+  contrabass, and the harp keep the base angles (`BASE_BODY_INSTRUMENTS`), because a floor
+  instrument does not lean with the body.
 - **Accent lean.** The spine of a player leans a little forward into a loud chord (`accentAt()` of
-  `pose/passages.ts`, `ACCENT_MOTION`), by the angle of its instrument (`ACCENT_LEANS`): a chord
-  gives an accent only when it is loud (above `ACCENT_MOTION.soft`) and clearly louder than the mean
-  of the chords in the `contextSec` before it (`rise`), and when the last accent is at least
-  `gapSec` before it (`accentSizes()`). A chord with no chord in its context is an entry. Each
-  accent peaks at `peakSec` and is gone at `endSec`, and the largest accent counts. Reason: with an
-  accent on each loud chord, a run of loud notes pumped the trunk and the head forward up to four
-  times each second, and the players looked as if they jumped. A seeded factor of each player scales
-  it (`PlayerPlan.effort`, `EFFORT_VARIETY`), and it takes the passage weight and the trunk weight
-  (5.2), so it is 0 at rest. The violin and the viola lie on the chest, and the paws hold them. A
-  wind player holds the instrument with the paws and the mouth, and the lean turns the full upper
-  body from the hips, so the head, the instrument, and both arms move as one and the mouthpiece
-  stays at the mouth. The palms of a pianist keep their places on the keys, and the palms of a
-  harpist on the strings, so a lean changes only the form of the arms. A pianist takes a smaller
-  lean, because a larger lean put the belly into the paws. The mallet heads of a timpanist and a
-  xylophonist keep their targets in the same way. A xylophonist takes a smaller lean, because a
-  larger lean folded the right arm. The other percussion players take no lean. The cello stands on
-  the floor, and the bow and the left paw keep their places on it in the same way. A bassist keeps
-  the trunk still and nods the neck and the head into the accent (`ACCENT_NODS`), because a lean of
-  the spine or of the chest only folded the bow arm past the base (`pnpm arm-check bassist`). The
-  arms hang from the chest, so the nod leaves them as they are. Reason: a trunk that kept still in a
-  loud attack read as a machine.
-- **Section variety.** Each player has a seeded posture (`PlayerPlan.posture`, `POSTURE_VARIETY`):
-  a head tilt, a head turn, a slouch of the spine, and an ear spread, so that the players of a
-  section do not look like copies. A wind player that plays keeps the head on the mouthpiece, and
-  the cello, the contrabass, and the harp take no slouch (`BASE_BODY_INSTRUMENTS`), because a
-  slouch brings the head to the cello neck and the right upper arm into the neck of the harp. A
-  hanging ear takes a part of the spread (`OVERLAP.hanging`).
+  `pose/passages.ts`, `ACCENT_MOTION`), by the angle of its instrument (`ACCENT_LEANS`). A chord
+  gives an accent only when it is loud (above `ACCENT_MOTION.soft`), clearly louder than the mean
+  of the chords in the `contextSec` before it (`rise`), and at least `gapSec` after the last accent
+  (`accentSizes()`), so that a run of loud notes does not pump the trunk. A chord with no chord in
+  its context is an entry. Each accent peaks at `peakSec` and is gone at `endSec`, and the largest
+  accent counts. A seeded factor of each player scales it (`PlayerPlan.effort`, `EFFORT_VARIETY`),
+  and it takes the passage weight and the trunk weight (5.2), so it is 0 at rest.
+  - A wind player turns the full upper body from the hips, so the head, the instrument, and both
+    arms move as one and the mouthpiece stays at the mouth.
+  - The palms of a pianist and of a harpist, the mallet heads of a timpanist and a xylophonist, and
+    the bow and the left paw of a cellist keep their places, so a lean changes only the form of the
+    arms. A pianist and a xylophonist take a smaller lean, so that the belly stays out of the paws
+    and the right arm does not fold. The other percussion players take no lean.
+  - A bassist keeps the trunk still and nods the neck and the head (`ACCENT_NODS`), because a lean
+    of the spine folds the bow arm.
+- **Section variety.** Each player has a seeded posture (`PlayerPlan.posture`,
+  `POSTURE_VARIETY`): a head tilt, a head turn, a slouch of the spine, and an ear spread, so that
+  the players of a section do not look like copies. A wind player that plays keeps the head on the
+  mouthpiece. The cello, the contrabass, and the harp take no slouch (`BASE_BODY_INSTRUMENTS`),
+  because a slouch brings the head to the cello neck and the right upper arm into the neck of the
+  harp. A hanging ear takes a part of the spread (`OVERLAP.hanging`).
 - **Clips.** A clip of a person (4.4) gives a pose from the clip and the clip time alone
   (`clipPoseAt()`), so it keeps the rule of stateless poses. Only the gallery plays a clip now.
 - **Idle layer.** The idle layer uses the wall clock, so the animals stay alive while the music
   stops. Its motions come at seeded times in windows of the wall clock, so they need no state
-  (`IDLE_MOTION`). Hanging ears do not twitch, as a real hanging ear does not
-  (`SpeciesParams.hangingEars`). The breath has a seeded period. It breathes in for the part
-  `IDLE_MOTION.breathIn` of it, breathes out for `breathOut`, and pauses for the rest, with each
-  step eased (`riseFallCycle()` of `pose/curves.ts`), as a breath at rest breathes in for a
-  shorter time than it breathes out. Reason: a sine breathed as a machine. A tail sways with a
-  seeded time (`IDLE_MOTION.tailSec`) and a smaller, faster second sway (`tailSecond`,
-  `tailSecondSize`), so that the tails do not swing as copies of one pendulum. In a seeded part of
-  the ear twitches (`IDLE_MOTION.earBoth`), both ears twitch. In each other twitch, a hash of the
-  window picks one ear, as a real ear turns on its own. The neck and the head turn back by the
-  breath turn of the spine and the chest, so that the gaze stays level (`BodyAngles.level`). A
-  head that holds the instrument follows the chest while it plays: the violin and the viola under
-  the chin, and the mouthpiece of a wind player. Reason: the head sits on the chest, so it bobbed
-  with each breath. A wind player or a singer breathes with its phrases while it
-  plays (5.3), so its idle breath takes `1 - weight × passage`, with the weight of the playing
-  pose and the passage weight (`BodyAngles.breath`). Reason: the idle breath of the wall clock
-  turned the spine and the chest against the breath of the phrase.
+  (`IDLE_MOTION`).
+  - Hanging ears do not twitch, as a real hanging ear does not (`SpeciesParams.hangingEars`). In a
+    seeded part of the twitches, both ears twitch (`IDLE_MOTION.earBoth`), and in each other
+    twitch, a hash of the window picks one ear.
+  - The breath has a seeded period. It breathes in for the part `IDLE_MOTION.breathIn`, breathes
+    out for `breathOut`, and pauses for the rest, each step eased (`riseFallCycle()` of
+    `pose/curves.ts`), as a breath at rest breathes in for a shorter time than it breathes out.
+  - A tail sways with a seeded time (`IDLE_MOTION.tailSec`) and a smaller, faster second sway
+    (`tailSecond`, `tailSecondSize`), so that the tails do not swing as copies of one pendulum.
+  - The neck and the head turn back by the breath turn of the spine and the chest, so that the gaze
+    stays level (`BodyAngles.level`). A head that holds the instrument follows the chest while it
+    plays: the violin and the viola under the chin, and the mouthpiece of a wind player.
+  - A wind player or a singer breathes with its phrases while it plays (5.3), so its idle breath
+    takes `1 - weight × passage` (`BodyAngles.breath`), and the two breaths do not work against
+    each other.
 - **Planned looks.** A real player looks up at the conductor for a reason, so most looks come
   from the music (`planLooks()` of `pose/looks.ts`, `LOOK_PLAN`): before an entry after a rest of
   at least `restSec`, at each cue of the conductor to the seat of the player (`findCues()`, 5.4),
   and on the final chord (`findFinal()`). In a chamber group the target is the leader. The plan
   keeps two song times for each look (`PlayerPlan.looks`), so the look is a function of the song
   time. A planned look and its blink take the weight of the trunk in the lift and the lowering
-  (5.2), so a player at rest makes no planned look. Reason: at a play, the song time jumps from the
-  start point to the start of the count-in, and a look on the downbeat cue that held at rest
-  snapped every head back in one frame. The idle look of the wall clock fills the time between
-  the planned looks. A busy player
-  makes no idle look: the idle look takes `1 - busy`, where `busy` is the passage weight times a
-  ramp of the note rate (`PASSAGE_MOTION.busyRate`, `Activity.busy`). The note rate counts the
-  chords in `rateWindowSec` around each chord, and goes in a straight line from chord to chord,
-  so a look that meets a fast run fades out with no jump. Reason: a real player does not look up
-  in the middle of a fast run, and an idle look of the wall clock started anywhere. A wind player
-  that plays turns only a little of a planned look (`BODY_MOTION.peek`), so that the mouthpiece
-  stays on the lips. Each look, planned or idle, starts with a blink that closes in
-  `LOOK_BLINK.closeSec` and opens in `openSec`, as a real blink closes fast and opens slower. Each
-  turn of a look passes its end by `LOOK_OVERSHOOT.size` and settles (`overshoot()`), as a real
-  head passes the end of a fast turn a little.
+  (5.2), so a player at rest makes no planned look, and the jump of the song time at a play snaps
+  no head.
+  - The idle look of the wall clock fills the time between the planned looks. A busy player makes
+    no idle look: the idle look takes `1 - busy`, where `busy` is the passage weight times a ramp of
+    the note rate (`PASSAGE_MOTION.busyRate`, `Activity.busy`). The note rate counts the chords in
+    `rateWindowSec` around each chord and goes in a straight line from chord to chord, so a look
+    that meets a fast run fades out with no jump.
+  - A wind player that plays turns only a little of a planned look (`BODY_MOTION.peek`), so that
+    the mouthpiece stays on the lips.
+  - Each look starts with a blink that closes in `LOOK_BLINK.closeSec` and opens in `openSec`, as
+    a real blink closes fast and opens slower. Each turn passes its end by `LOOK_OVERSHOOT.size`
+    and settles (`overshoot()`), as a real head does.
 - **Head lead.** The head of a keyboard, harp, or percussion player nods toward the instrument
   before the hands start the approach to a phrase after a rest of at least `HEAD_LEAD.restBeats`
-  beats, and comes back as the phrase starts (`pose/head-lead.ts`). The hands of a keyboard or a
-  harp start `HAND_MOTION.moveSec` before the note, and the mallets one beat before it, at most
-  `STRIKE_MOTION.leadSec`. The nod starts a seeded `HEAD_LEAD.leadSec` earlier, with a seeded
-  size (`HEAD_LEAD.size`), and turns with `LOOK_PLAN.turnSec` and `overshoot()`. The plan keeps
-  the starts of the leads (`PlayerPlan.headLead`), so the nod is a function of the song time. A
-  planned look comes first: the nod takes `1 - weight` of the look. A bowed, wind, or choir head
-  takes no lead, because the instrument holds the head, or a nod brings the head of a cellist to
-  the neck of the cello (5.4). Reason: a real player looks at the place of the first note before
-  the hands go there.
+  beats, and comes back as the phrase starts (`pose/head-lead.ts`), because a real player looks at
+  the place of the first note before the hands go there. The hands of a keyboard or a harp start
+  `HAND_MOTION.moveSec` before the note, and the mallets one beat before it, at most
+  `STRIKE_MOTION.leadSec`. The nod starts a seeded `HEAD_LEAD.leadSec` earlier, with a seeded size
+  (`HEAD_LEAD.size`), and turns with `LOOK_PLAN.turnSec` and `overshoot()`. The plan keeps the
+  starts of the leads (`PlayerPlan.headLead`). A planned look comes first: the nod takes
+  `1 - weight` of the look. A bowed, wind, or choir head takes no lead, because the instrument holds
+  the head, or a nod brings the head of a cellist to the neck of the cello (5.4).
 - **Overlap.** The ears lag behind the head, and the tail behind the sway, as loose parts do
   (`OVERLAP` of `pose/pose-at.ts`). The drag is the change of the look and of the side sway in the
-  last `lagSec`, from the closed forms of the look and the sway at the two times, so the pose
-  keeps no state. Each drag has a limit, and a hanging ear takes a part of it, because the hanging
-  ear of the dog lies near the cello. The second tail bone takes the idle sway and the drag one
-  `lagSec` later than the first bone, from the closed forms at one more earlier time, so that the
-  motion travels down the tail. Reason: with one lag, the two bones turned in phase as one stiff
-  part.
-- **Blink.** Each blink closes in `LOOK_BLINK.closeSec` and opens in `openSec`, as the blink of a
-  look. The idle blinks fall at seeded times in windows of a seeded length for each animal
-  (`IDLE_MOTION.blinkWindowSec`). A seeded part of the windows (`doubleBlink`) holds a second
-  blink `doubleBlinkSec` after the first, as a real animal blinks twice at times. The windows of
-  an animal have one length, so the window of a time is a function of the time alone. Reason: a
-  symmetric blink in each window of one length read as a machine. A bead eye scales on y by
-  `max(CLOSED_EYE_SCALE, 1 - blink)` about its eye bone. A body with lids (4.4, "Hand rig") turns
-  each eye bone about the hinge axis of its lid, through the middle of the eyeball, by the share
-  of the way of a bead eye from open to closed, times the angle of the lids
-  (`poseBodyBones()`). So the lid closes when a bead eye closes, at the same seeded times.
+  last `lagSec`, from the closed forms at the two times, so the pose keeps no state. Each drag has
+  a limit, and a hanging ear takes a part of it, because the hanging ear of the dog lies near the
+  cello. The second tail bone takes the idle sway and the drag one `lagSec` later than the first
+  bone, so that the motion travels down the tail.
+- **Blink.** Each blink closes in `LOOK_BLINK.closeSec` and opens in `openSec`. The idle blinks
+  fall at seeded times in windows of a seeded length for each animal
+  (`IDLE_MOTION.blinkWindowSec`), and a seeded part of the windows (`doubleBlink`) holds a second
+  blink `doubleBlinkSec` after the first, as a real animal blinks twice at times. The windows of an
+  animal have one length, so the window of a time is a function of the time alone. A bead eye
+  scales on y by `max(CLOSED_EYE_SCALE, 1 - blink)` about its eye bone. A body with lids (4.4,
+  "Hand rig") turns each eye bone about the hinge axis of its lid, through the middle of the
+  eyeball, by the share of the way of a bead eye from open to closed, times the angle of the lids
+  (`poseBodyBones()`), so the lid closes at the same seeded times.
 
 ## 5.2 Rest pose
 
