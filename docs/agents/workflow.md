@@ -149,5 +149,5 @@ report images make the git history large.
 ## Ending a turn
 
 When work remains open, end the turn with the next concrete step. Give one recommendation, or two
-for different goals, with its cost and scope, from the work order of design 9.5. When the task is
-finished, or when you answer a direct question, give no next step.
+for different goals, with its cost and scope. When the task is finished, or when you answer a
+direct question, give no next step.

@@ -52,14 +52,12 @@ Read only those sections of it: its other sections serve a person who sends a pu
 - **Privacy.** Send no email address or name of the user to an outside service, in a header, a
   User-Agent, a URL, or a payload. When an API asks for contact data, send a neutral value such as
   `pawchestra-build/1.0`.
-- **Work order.** Follow the steps of design 9.5, which put the largest risks first. A step is
-  done when its "done" criterion is true and the manager (the agent or the person who gave the
-  task) accepts the report and the images (design 9.8).
 
 ## Work rules
 
 - **Where.** An agent that works alone commits on `main` in the main checkout. An agent that works
-  beside another agent works in its own detached worktree. Push nothing.
+  beside another agent works in its own detached worktree. Push nothing. The manager (the agent or
+  the person who gave the task) accepts the report and the images (design 9.8).
 - **Commits.** Make very fine-grained commits: one logical change in each, with a Conventional
   Commit subject. Stage each path by its name, never with `git add -A` or `git add .`. Add no
   attribution line, such as `Co-Authored-By`.
