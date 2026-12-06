@@ -965,6 +965,8 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 |---|---|---|
 | `pawchestra` | the root | The player, the tools, and the modules of `src/`. |
 | `@pawchestra/core` | `packages/core/` | The pure core of 7.1: `midi/`, `score/`, `notation/`, `seating/`, `models/`, `pose/`, `shots/`, `lens/`, `contract/`, and `math.ts`. |
+| `@pawchestra/render` | `packages/render/` | The Three.js scene of 7.1 (`scene/`): the stage, the venues, the lights, the camera, the quality tiers, and the post passes. |
+| `@pawchestra/audio` | `packages/audio/` | The audio of 7.1 (`audio/`): the `Player`, the decode Worker, the worklet processor, and the output chain (6.8). |
 | `@pawchestra/server` | `packages/server/` | The server: Hono, better-auth, Drizzle, the AI SDK, and the routes. |
 
 - **The player stays at the root.** The root of a pnpm workspace is a package of the workspace.
@@ -974,7 +976,9 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
   scripts read it too. Thus `tools/round-checks.sh` checks the workspace with no change of its
   steps. `tsconfig.base.json` holds the shared compiler options, and each `tsconfig.json`
   extends it. `pnpm typecheck` also runs `packages/core/tsconfig.json`, which has no DOM lib and
-  no Node types, so the compiler refuses a DOM call or a Node global in the pure core (7.1).
+  no Node types, so the compiler refuses a DOM call or a Node global in the pure core (7.1). It
+  runs the `tsconfig.json` of render and of audio too, with the DOM lib and the client types of
+  Vite, so a Node global in the browser code does not compile.
 - **Source packages.** A package of the workspace has `"exports": { "./*": "./src/*" }`, no
   build step, and no barrel file. An import names the file, such as
   `@pawchestra/core/score/score.ts`, and no relative import goes across the root of a package.
@@ -985,7 +989,9 @@ The repository is a pnpm workspace (`pnpm-workspace.yaml`).
 - **Dependencies by package.** A package that the browser loads is a dependency of the root:
   only abcjs is new. Each server package is a dependency of `@pawchestra/server`, so the build of
   the player cannot import one. Each package lists only the outside packages that it imports: the
-  core lists abcjs and three. The root and the server depend on the core with `workspace:*`.
+  core lists abcjs and three, render lists three, and audio lists spessasynth_core. Each internal
+  dependency uses `workspace:*`: render, audio, the root, and the server depend on the core, and
+  the root depends on render and audio.
 - **Shared code.** The server imports these parts of `@pawchestra/core`: `score/`, `notation/`
   (11.9), `contract/api.ts`, `fileTitle()` of `contract/file-title.ts` (8.2), `pageTitle()` and
   `SHARE_IMAGE` of `contract/page-title.ts` (10.4), and `escapeHtml()` of `contract/html.ts`.
