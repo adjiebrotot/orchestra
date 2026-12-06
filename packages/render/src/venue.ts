@@ -108,7 +108,10 @@ export const TOWN_GLOW = {
 
 const NO_TINT: Rgb = [0, 0, 0];
 
-/** The air and the shadow grade of the concert hall in the final pass (design 4.5, light and render). */
+/**
+ * The air and the shadow grade of the concert hall in the final pass (design 4.5, light and
+ * render).
+ */
 export const HALL_AIR = {
   /**
    * The density of the room haze for each stage side of distance, above the fade. The haze covers
@@ -123,7 +126,9 @@ export const HALL_AIR = {
    * sees the haze.
    */
   hazeForward: 0.15,
-  /** Above the stage top, in meters: no haze below the first, and the full density above the second. */
+  /**
+   * Above the stage top, in meters: no haze below the first, and the full density above the second.
+   */
   hazeHeight: [2, 8],
   /**
    * The longest path of the haze, in stage sides. Without the limit, the haze hid the upper
@@ -131,7 +136,10 @@ export const HALL_AIR = {
    */
   hazeReach: 0.5,
   diffusion: 0.004,
-  /** The warm tint keeps the shadows of the hall deep brown and burgundy, and never gray or pale beige. */
+  /**
+   * The warm tint keeps the shadows of the hall deep brown and burgundy, and never gray or pale
+   * beige.
+   */
   shadowTint: [0.014, 0.004, 0.003],
   toe: 0.35,
   /** In display values: about sRGB 23, 13, 7, so no part of the hall is pure black. */
@@ -144,10 +152,16 @@ export const HALL_AIR = {
  */
 const VENUE_VIEW: VenueView = { lower: 11 * MathUtils.DEG2RAD, zoom: 1.03, lift: 0.9 };
 
-/** The soft backdrop of the Christmas town in Free mode (design 4.5, post effects), as in `town-target.webp`. */
+/**
+ * The soft backdrop of the Christmas town in Free mode (design 4.5, post effects), as in
+ * `town-target.webp`.
+ */
 export const TOWN_BACKDROP: BackdropLens = { start: 0.85, scale: 0.03 };
 
-/** The look values of the Christmas town (design 4.5), as in `town-target.webp`. Illuminances are in lux. */
+/**
+ * The look values of the Christmas town (design 4.5), as in `town-target.webp`. Illuminances are in
+ * lux.
+ */
 export const TOWN_LOOK = {
   clearColor: '#0b0a1e',
   keyColor: '#ffb86e',
@@ -182,7 +196,10 @@ export const TOWN_LOOK = {
 
 /** The look values of the sunny island (design 4.5). Illuminances are in lux. */
 const ISLAND_LOOK = {
-  /** Only the capture of the environment sees this pale sky, so the stage reflections get a nearly white sky light. */
+  /**
+   * Only the capture of the environment sees this pale sky, so the stage reflections get a nearly
+   * white sky light.
+   */
   clearColor: '#d3e0ea',
   /** The key spotlight takes the tint of `SUN.light` of `island-mesh.ts`. */
   keyColor: '#ffebcc',
@@ -220,7 +237,9 @@ type DaylightValues = Pick<
 >;
 
 const ISLAND_DAYLIGHT = {
-  /** In linear brightness. With the threshold of the hall, the sky and the sand made a milky veil. */
+  /**
+   * In linear brightness. With the threshold of the hall, the sky and the sand made a milky veil.
+   */
   bloomThreshold: 4.5,
   /** In meters, past the boats and the far shore. */
   far: 320,

@@ -53,10 +53,15 @@ export function gridOccluder(grid: SurfaceGrid, stride: number): Occluder {
   };
 }
 
-/** The part of a segment at each end that hits no triangle, so that a surface does not shade its own edge. */
+/**
+ * The part of a segment at each end that hits no triangle, so that a surface does not shade its own
+ * edge.
+ */
 const END_GAP = 0.02;
 
-/** Tells if the segment from `from` along `step` (to its end) goes through a triangle of `occluder`. */
+/**
+ * Tells if the segment from `from` along `step` (to its end) goes through a triangle of `occluder`.
+ */
 function isBlocked(occluder: Occluder, from: Vec3, step: Vec3): boolean {
   const [px, py, pz] = from;
   const [dx, dy, dz] = step;

@@ -43,7 +43,9 @@ export interface PlacedShell {
   readonly spec: ShellSpec;
 }
 
-/** Below the floor, so that the foot of a terrace front meets the stage and the floor with no gap. */
+/**
+ * Below the floor, so that the foot of a terrace front meets the stage and the floor with no gap.
+ */
 const GROUND = -0.07;
 
 type ShellPart = Partial<ShellSpec> & Pick<ShellSpec, 'reach' | 'top'>;
@@ -230,7 +232,9 @@ export function shellGrid(spec: ShellSpec, stageSide: number): SurfaceGrid {
   );
 }
 
-/** Gives the angle (in degrees) and the plan scale of the top edge of a shell at `s`, from 0 to 1. */
+/**
+ * Gives the angle (in degrees) and the plan scale of the top edge of a shell at `s`, from 0 to 1.
+ */
 export function shellRim(spec: ShellSpec, s: number): readonly [angle: number, scale: number] {
   return [
     blend(spec.span, s) + spec.rake,

@@ -45,7 +45,10 @@ export const WOOD_HALL = {
   tone: 0.14,
   /** The stride of the grid of a shell in its occluder (`gridOccluder()`). */
   occluderStride: 2,
-  /** The seat: its width, the depth and the height of its cushion, and the height and the depth of its back, in meters. */
+  /**
+   * The seat: its width, the depth and the height of its cushion, and the height and the depth of
+   * its back, in meters.
+   */
   seat: { width: 0.46, depth: 0.44, height: 0.42, back: 0.86, backDepth: 0.07 },
   /** The height of the top of the plaster wall, in hall units above the stage top. */
   wallTop: 1.2,
@@ -89,7 +92,9 @@ export const WOOD_HALL_LIGHT = {
   wash: [0.5, 0.33, 0.18],
   /** The distance along the shell at which that light falls to 1/e, in hall units. */
   washReach: 0.3,
-  /** The part of the light that a shell keeps at the floor, and the height of this shade in meters. */
+  /**
+   * The part of the light that a shell keeps at the floor, and the height of this shade in meters.
+   */
   contact: [0.5, 0.7],
 } as const;
 

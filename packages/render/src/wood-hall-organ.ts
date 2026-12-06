@@ -11,7 +11,10 @@ import { planNormal, planPoint } from './wood-hall-room.ts';
  * around the middle of the plan, and a height is in hall units above the stage top.
  */
 export const WOOD_ORGAN = {
-  /** The plan scale of the line of the pipes, of the front of the ledge, and of the panel behind the pipes. */
+  /**
+   * The plan scale of the line of the pipes, of the front of the ledge, and of the panel behind the
+   * pipes.
+   */
   reach: 1.52,
   ledge: 1.45,
   panel: 1.57,

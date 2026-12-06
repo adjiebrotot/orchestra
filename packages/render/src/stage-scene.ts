@@ -381,12 +381,17 @@ interface LayoutBake {
   target: WebGLRenderTarget;
 }
 
-/** Returns the wall time of `nowMs` (in milliseconds) in seconds, or 0 with reduced motion (design 2.5, 4.5). */
+/**
+ * Returns the wall time of `nowMs` (in milliseconds) in seconds, or 0 with reduced motion (design
+ * 2.5, 4.5).
+ */
 export function effectTime(nowMs: number, reducedMotion: boolean): number {
   return reducedMotion ? 0 : nowMs / 1000;
 }
 
-/** Finds the objects whose materials write no depth, which the depth pass of the post effects hides. */
+/**
+ * Finds the objects whose materials write no depth, which the depth pass of the post effects hides.
+ */
 export function lightEffects(scene: Object3D): Object3D[] {
   const effects: Object3D[] = [];
   scene.traverse((object) => {
@@ -1017,7 +1022,10 @@ export class StageScene {
     );
   }
 
-  /** `width` and `height` are in CSS pixels. Updates the pixel ratio when `devicePixelRatio` changes. */
+  /**
+   * `width` and `height` are in CSS pixels. Updates the pixel ratio when `devicePixelRatio`
+   * changes.
+   */
   resize(width: number, height: number, devicePixelRatio: number): void {
     this.#width = width;
     this.#height = height;
@@ -1129,7 +1137,9 @@ export class StageScene {
     return this.#view?.camera.moved ?? false;
   }
 
-  /** The frame of the camera on the canvas, in CSS pixels (design 4.5), or `null` with no layout. */
+  /**
+   * The frame of the camera on the canvas, in CSS pixels (design 4.5), or `null` with no layout.
+   */
   get frame(): ViewFrame | null {
     return this.#view?.camera.frame ?? null;
   }
@@ -1438,7 +1448,10 @@ export class StageScene {
     }
   }
 
-  /** Sets the light and exposure of a close shot (design 4.5, 5.6). `light` and `spot` are from 0 to 1. */
+  /**
+   * Sets the light and exposure of a close shot (design 4.5, 5.6). `light` and `spot` are from 0 to
+   * 1.
+   */
   #lightShot(view: LayoutView, light: number, spot: number): void {
     const camera = view.camera.camera;
     const rig = shotRig(camera.position.toArray(), view.camera.target, camera.fov, spot);
@@ -1470,7 +1483,10 @@ export class StageScene {
     return view.venue === 'hall' ? { ...frame, shell: hallShell(view.stageSide) } : frame;
   }
 
-  /** Eases the stage lights to the solo aim and returns the feet of the visible beams (design 2.4, 4.5). */
+  /**
+   * Eases the stage lights to the solo aim and returns the feet of the visible beams (design 2.4,
+   * 4.5).
+   */
   #followAim(view: LayoutView, nowMs: number): readonly StagePair[] | undefined {
     const from = this.#aim;
     const target = this.#aimTarget;

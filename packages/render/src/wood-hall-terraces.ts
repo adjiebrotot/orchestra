@@ -8,11 +8,15 @@ import { TERRACE_DEPTH, shellRim } from './wood-hall-shells.ts';
 import type { ShellSpec } from './wood-hall-shells.ts';
 import { WOOD_STAGE, woodStageArc } from './wood-hall-stage.ts';
 
-/** The seats of the wood hall (design 4.5, wood hall), in meters. A seat has the size of a person. */
+/**
+ * The seats of the wood hall (design 4.5, wood hall), in meters. A seat has the size of a person.
+ */
 export const WOOD_SEATS = {
   /** From one seat to the next in a row. */
   pitch: 0.56,
-  /** From one row to the next: the least depth of a row of a terrace, and the step of the stalls. */
+  /**
+   * From one row to the next: the least depth of a row of a terrace, and the step of the stalls.
+   */
   row: 0.95,
   /** The rise from one row of a terrace to the next. */
   rise: 0.38,
@@ -36,7 +40,10 @@ export const WOOD_SEATS = {
   stallTurn: 75,
 } as const;
 
-/** A seat: the middle of its foot in meters, and the direction that it faces, in radians from +z to +x. */
+/**
+ * A seat: the middle of its foot in meters, and the direction that it faces, in radians from +z to
+ * +x.
+ */
 export interface SeatPlace {
   readonly position: Vec3;
   readonly facing: number;
@@ -88,7 +95,8 @@ export function terraceRows(parapet: ShellSpec, stageSide: number): TerraceRow[]
     const outer = line(inset + (row + 1) * step);
     const y = base + row * seats.rise;
 
-    // The seats stand on the middle line of the row, one pitch apart, with the same gap at each end.
+    // The seats stand on the middle line of the row, one pitch apart, with the same gap at each
+    // end.
     const middle = line(inset + (row + 0.55) * step);
     const lengths = middle.slice(1).map((point, k) => between(middle[k] ?? point, point));
     const total = lengths.reduce((sum, value) => sum + value, 0);

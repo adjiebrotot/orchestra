@@ -88,7 +88,9 @@ function stageBack(unit: number): number {
   return (WOOD_ROOM.centerZ - WOOD_STAGE.back * WOOD_ROOM.reach[0]) * unit;
 }
 
-/** Adds the boards of the stage top, with the plank rules of `packages/core/src/models/stage.ts`. */
+/**
+ * Adds the boards of the stage top, with the plank rules of `packages/core/src/models/stage.ts`.
+ */
 function addBoards(builder: MeshBuilder, stageSide: number): void {
   const unit = woodHallUnit(stageSide);
   const arc = woodStageArc(stageSide);
