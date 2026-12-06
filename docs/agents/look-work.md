@@ -5,11 +5,10 @@ their traps. The head comment of each tool file gives its options.
 
 ## The loop of a round
 
-1. Probe the direct light with no render: `pnpm light-probe` (about 1 s). `--grid` and `--goal`
-   solve the lux of the back-row lights for each cell.
-2. Render the variants: `pnpm look-variants <file> --out <dir>` (about 40 s for each variant). Each
-   variant holds look paths and values, and the key `solo`. The tool prints one row of the measures
-   for each variant.
+1. Probe the direct light with no render: `pnpm light-probe`. `--grid` and `--goal` solve the
+   lux of the back-row lights for each cell.
+2. Render the variants: `pnpm look-variants <file> --out <dir>`. Each variant holds look paths and
+   values, and the key `solo`. The tool prints one row of the measures for each variant.
 3. Change the code to the chosen variant, and compare it with `pnpm look-lab <dir> --base <start>`.
 4. After each look change, render the close shots of `beethoven-9` at 28 s and 146 s
    (`pnpm close-views play <dir> --demo beethoven-9 --cinematic --time 28 --time 146`), and
@@ -22,12 +21,13 @@ their traps. The head comment of each tool file gives its options.
 - The dev server reads the query `look`: JSON of look paths, such as `BACK_ROW_LIGHT.position.1`,
   and their values (`apps/web/src/app/look-override.ts`). Add a new constant of the look to
   `LOOK_ROOTS` of `packages/render/src/look-values.ts`.
-- A value that a module reads at its load needs a read at use time, as `gradeLutDataSteps()` reads the
-  tone curve. Until then, `LOAD_TIME_PATHS` refuses its path.
+- A value that a module reads at its load needs a read at use time, as `gradeLutDataSteps()` reads
+  the tone curve. Until then, `LOAD_TIME_PATHS` refuses its path.
 - The query `solo` takes seats or species, such as `panda` or `13,14`. It clicks the solo buttons
   after the load, so the light, the sound, and the poses follow the solo.
 - The regions of the camera `default` of `pnpm look-lab` come from the layout of the default demo
-  (`tools/measure/src/look-regions.ts`). Check `regions-default.png` after a change of the layout or the camera.
+  (`tools/measure/src/look-regions.ts`). Check `regions-default.png` after a change of the layout or
+  the camera.
 
 ## Traps
 
