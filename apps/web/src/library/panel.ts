@@ -537,8 +537,8 @@ export class LibraryPanel {
         this.#statusLine.show(aiMadeText(piece.title));
         this.#play(piece).catch(reportError);
       },
-      onFailure: (error, fallback) => {
-        this.#fail(error, fallback);
+      onFailure: (error) => {
+        this.#fail(error, LIBRARY_TEXTS.serverFailed);
       },
       openKeys: (opener) => {
         this.#withScreens((screens) => {
@@ -995,7 +995,7 @@ export class LibraryPanel {
       const bytes = later.checked?.bytes ?? new Uint8Array(await later.file.arrayBuffer());
       keepFile(later.file.name, base64Text(bytes));
     }
-    const left = signIn(provider, window).then(() => true);
+    const left = signIn(provider).then(() => true);
     if (!(await this.#attempt(left, LIBRARY_TEXTS.serverFailed))) {
       takeIntent();
       takeFile();

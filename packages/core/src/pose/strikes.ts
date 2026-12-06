@@ -285,7 +285,6 @@ export function alternateHands(
 export function sideHands(
   groups: readonly StrikeGroup[],
   own: readonly [left: StrikeTarget | undefined, right: StrikeTarget | undefined],
-  alternateSec: number = STRIKE_MOTION.sideAlternateSec,
 ): readonly [left: Strike[], right: Strike[]] {
   const left: Strike[] = [];
   const right: Strike[] = [];
@@ -313,7 +312,8 @@ export function sideHands(
     } else {
       const onSide: 'L' | 'R' = first.point[0] < 0 ? 'L' : 'R';
       const other: 'L' | 'R' = last === 'L' ? 'R' : 'L';
-      const fast: boolean = last !== 'both' && group.start - lastStart < alternateSec;
+      const fast: boolean =
+        last !== 'both' && group.start - lastStart < STRIKE_MOTION.sideAlternateSec;
       const taken: StrikeTarget | undefined =
         fast && other !== onSide ? (other === 'L' ? ownL : ownR) : undefined;
       const side: 'L' | 'R' = taken ? other : onSide;

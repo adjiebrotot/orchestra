@@ -41,8 +41,7 @@ const bend = new Vector3();
 
 /**
  * Solves the analytic two-bone IK of design 4.7. `pole` must not be parallel to the direction from
- * `shoulder` to `target`. `out` must not hold `shoulder`, `target`, or `pole`. `softness` is the
- * length below the full reach, in meters ({@link softLimit}).
+ * `shoulder` to `target`. `out` must not hold `shoulder`, `target`, or `pole`.
  */
 export function solveTwoBone(
   shoulder: Vector3,
@@ -51,11 +50,10 @@ export function solveTwoBone(
   lowerLength: number,
   pole: Vector3,
   out: ArmJoints = createJoints(),
-  softness = 0,
 ): ArmJoints {
   direction.subVectors(target, shoulder);
   const reach = Math.max(
-    softLimit(direction.length(), upperLength + lowerLength - 1e-6, softness),
+    Math.min(direction.length(), upperLength + lowerLength - 1e-6),
     Math.abs(upperLength - lowerLength) + 1e-6,
   );
   direction.normalize();

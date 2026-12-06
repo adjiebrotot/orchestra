@@ -9,8 +9,8 @@ interface SocialSignIn {
  * Sends the browser to the sign-in page of a provider (design 10.7). The page uses no client
  * library of better-auth, so that the chunk stays small.
  */
-export async function signIn(provider: AuthProvider, target: Window): Promise<void> {
-  const { pathname, search } = target.location;
+export async function signIn(provider: AuthProvider): Promise<void> {
+  const { pathname, search } = window.location;
   const body = {
     provider,
     callbackURL: `${pathname}${search}#library`,
@@ -26,7 +26,7 @@ export async function signIn(provider: AuthProvider, target: Window): Promise<vo
   if (!url) {
     throw new ApiFailure('server');
   }
-  target.location.assign(url);
+  window.location.assign(url);
 }
 
 /** Signs in a fixed user on a local server (design 10.7). */

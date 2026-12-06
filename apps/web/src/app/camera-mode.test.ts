@@ -10,9 +10,8 @@ describe('the camera mode (design 2.5)', () => {
     }
   });
 
-  it('keeps the mode on a click of 4 px or less, and on a new piece', () => {
+  it('keeps the mode on a new piece', () => {
     for (const mode of ['cinematic', 'free'] as const) {
-      expect(nextMode(mode, 'click')).toBe(mode);
       expect(nextMode(mode, 'new-piece')).toBe(mode);
     }
   });

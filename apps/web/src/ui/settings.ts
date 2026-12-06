@@ -117,10 +117,7 @@ function createGroup(
     head.append(value);
   }
   const group = createElement('div', 'setting');
-  group.append(head, control);
-  if (help) {
-    group.append(createElement('p', 'setting-help', help));
-  }
+  group.append(head, control, createElement('p', 'setting-help', help));
   return group;
 }
 

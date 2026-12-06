@@ -286,7 +286,7 @@ export class GenerateForm {
   }
 
   #showProgress(event: Extract<AiEvent, { type: 'status' }>): void {
-    setText(this.#progressText, progressText(event, AI_LIMITS.calls));
+    setText(this.#progressText, progressText(event));
     const known = event.phase !== 'repair';
     const share = event.phase === 'check' ? 1 : Math.min(1, event.bars / this.#bars);
     this.#progressBar.classList.toggle('known', known);
@@ -480,7 +480,7 @@ export class KeysDialog {
   #fail(error: Error): void {
     if (error instanceof ApiFailure && error.code === 'signed-out') {
       this.#dialog.close();
-      this.#context.onFailure(error, LIBRARY_TEXTS.serverFailed);
+      this.#context.onFailure(error);
       return;
     }
     setText(

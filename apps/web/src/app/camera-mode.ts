@@ -4,7 +4,7 @@ import type { PointerPoint } from './pick.ts';
 /** The two camera modes (design 2.5). */
 export type CameraMode = 'cinematic' | 'free';
 
-export type CameraEvent = 'drag' | 'wheel' | 'pinch' | 'click' | 'toggle' | 'reset' | 'new-piece';
+export type CameraEvent = 'drag' | 'wheel' | 'pinch' | 'toggle' | 'reset' | 'new-piece';
 
 /** Gives the camera mode after an event (design 2.5). */
 export function nextMode(mode: CameraMode, event: CameraEvent): CameraMode {
@@ -16,7 +16,6 @@ export function nextMode(mode: CameraMode, event: CameraEvent): CameraMode {
       return 'free';
     case 'toggle':
       return mode === 'cinematic' ? 'free' : 'cinematic';
-    case 'click':
     case 'new-piece':
       return mode;
   }

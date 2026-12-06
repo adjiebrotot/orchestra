@@ -20,6 +20,6 @@ export interface EditorContext {
   showPiece(piece: PieceSummary, play: boolean): Promise<boolean>;
   onPiece(piece: PieceSummary): void;
   onNewPiece(piece: PieceDetail): void;
-  onFailure(error: Error, fallback: string): void;
+  onFailure(error: Error): void;
   openKeys(opener: HTMLElement): void;
 }

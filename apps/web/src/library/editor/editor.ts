@@ -511,7 +511,7 @@ export class ScoreEditor {
       return;
     }
     const loaded = await this.#loadHead(piece.id).catch((error: Error) => {
-      this.#context.onFailure(error, LIBRARY_TEXTS.serverFailed);
+      this.#context.onFailure(error);
       return null;
     });
     if (ticket !== this.#ticket || !loaded) {
@@ -591,7 +591,7 @@ export class ScoreEditor {
       return;
     }
     const loaded = await this.#loadHead(piece.id).catch((error: Error) => {
-      this.#context.onFailure(error, LIBRARY_TEXTS.serverFailed);
+      this.#context.onFailure(error);
       return null;
     });
     if (loaded) {
@@ -1091,7 +1091,7 @@ export class ScoreEditor {
     } else if (error.code === 'score') {
       this.#showTab('text');
     } else {
-      this.#context.onFailure(error, LIBRARY_TEXTS.serverFailed);
+      this.#context.onFailure(error);
     }
   }
 
@@ -1111,7 +1111,7 @@ export class ScoreEditor {
       revisions = await listRevisions(piece.id);
     } catch (error) {
       if (error instanceof Error) {
-        this.#context.onFailure(error, LIBRARY_TEXTS.serverFailed);
+        this.#context.onFailure(error);
       }
       return;
     }
@@ -1174,7 +1174,7 @@ export class ScoreEditor {
       await this.#context.host.replaceBytes(content.bytes, content.text, 0, true);
     } catch (error) {
       if (error instanceof Error) {
-        this.#context.onFailure(error, LIBRARY_TEXTS.serverFailed);
+        this.#context.onFailure(error);
       }
     }
   }
@@ -1264,17 +1264,14 @@ export class ScoreEditor {
     this.#progress.hidden = false;
     setText(
       this.#progressText,
-      progressText(
-        { type: 'status', phase: 'write', call: 1, bars: 0, problems: 0 },
-        AI_LIMITS.calls,
-      ),
+      progressText({ type: 'status', phase: 'write', call: 1, bars: 0, problems: 0 }),
     );
     let text: string | null = null;
     let message: string | null = null;
     try {
       const last = await runAiRequest('/ai/edit', body, run.signal, (event) => {
         if (event.type === 'status') {
-          setText(this.#progressText, progressText(event, AI_LIMITS.calls));
+          setText(this.#progressText, progressText(event));
         }
       });
       if (last?.type === 'done' && last.text !== undefined) {

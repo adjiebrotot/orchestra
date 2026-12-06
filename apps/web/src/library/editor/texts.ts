@@ -1,3 +1,4 @@
+import { AI_LIMITS } from '@pawchestra/core/contract/api.ts';
 import type {
   AiBarCount,
   AiErrorCode,
@@ -163,14 +164,14 @@ export function restoredText(parent: number): string {
   return `Restored from version ${parent}`;
 }
 
-export function progressText(event: Extract<AiEvent, { type: 'status' }>, calls: number): string {
+export function progressText(event: Extract<AiEvent, { type: 'status' }>): string {
   switch (event.phase) {
     case 'write':
       return `The AI writes the music: ${event.bars} bars`;
     case 'check':
       return 'The app checks the score.';
     case 'repair':
-      return `The AI corrects ${event.problems} problems (call ${event.call} of ${calls}).`;
+      return `The AI corrects ${event.problems} problems (call ${event.call} of ${AI_LIMITS.calls}).`;
   }
 }
 

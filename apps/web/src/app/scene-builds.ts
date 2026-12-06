@@ -2,7 +2,6 @@ import type { SceneLayout } from '@pawchestra/core/models/layout.ts';
 import type { ModelCache } from '@pawchestra/core/models/model-cache.ts';
 import { createScenePose, poseAt } from '@pawchestra/core/pose/pose-at.ts';
 import type { PreparedLayout, StageScene } from '@pawchestra/render/stage-scene.ts';
-import { DEFAULT_SCENE } from '@pawchestra/render/venue.ts';
 import type { SceneId } from '@pawchestra/render/venue.ts';
 import type { Steps } from '@pawchestra/core/score/steps.ts';
 import type { BuiltScore } from './piece.ts';
@@ -30,7 +29,7 @@ export class SceneBuilds {
   async build(
     planned: Steps<PlannedScore>,
     live: () => boolean,
-    venue: SceneId = DEFAULT_SCENE,
+    venue: SceneId,
   ): Promise<BuiltScore | null> {
     const before = this.#last;
     const scene = this.#scene;

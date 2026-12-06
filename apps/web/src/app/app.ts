@@ -163,10 +163,6 @@ export class App {
         onPlay: () => {
           this.#clickPlay();
         },
-        onFirstPlay: () => {
-          // The large button follows the rules of the play button of the bar (design 2.2).
-          this.#clickPlay();
-        },
         onWatchFilm: () => {
           this.#watchFilm();
         },

@@ -34,7 +34,7 @@ export function pieceLink(
   path: string,
   search: string,
   base: string,
-  scene: SceneId = DEFAULT_SCENE,
+  scene: SceneId,
 ): string {
   const extra: string[] = [];
   if (film) {

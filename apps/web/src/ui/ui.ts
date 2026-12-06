@@ -51,7 +51,6 @@ const LINK_STATUS_MS = 4000;
 
 interface UiActions extends BarActions, SettingsActions {
   readonly onResetView: () => void;
-  readonly onFirstPlay: () => void;
   readonly onWatchFilm: () => void;
   readonly onSelectDemo: (id: DemoId) => void;
   readonly onSelectFile: () => void;
@@ -128,7 +127,7 @@ export class Ui {
     this.bar = new Bar(actions, volume, canFullScreen, this.#tooltips);
     this.endCard = new EndCard({ onPlayAgain: actions.onPlay, onNext: actions.onNextDemo });
     this.firstScreen = new FirstScreen(
-      actions.onFirstPlay,
+      actions.onPlay,
       () => {
         this.#openDemoList();
       },
