@@ -293,13 +293,13 @@ lights, so "Show notes" selects one of them or none. The first use loads the chu
 The chunk gets the functions of the first download that it uses from the app (`SheetTools`), because
 an import of such a module makes common chunks (7.2).
 
-**Place.** The strip follows the place rules of the note lights (2.8). It stands above the bar,
-and it moves down while the bar hides. It ends at the left of the open drawer. Its height is the
-height of its staves, at most 45% of the window, and 40% on a phone (`sheet/sheet.css`). A taller
-system scrolls inside the strip. A `ResizeObserver` gives the height (`SheetMusic.height`), so a frame
+**Place.** The strip follows the place rules of the note lights (2.8). It stands above the bar, and
+it moves down while the bar hides. It ends at the left of the open drawer. Its height is the height
+of its staves, at most 45% of the window, and 40% on a phone (`sheet/sheet.css`). A taller system
+scrolls inside the strip. A `ResizeObserver` gives the height (`SheetMusic.height`), so a frame
 reads no layout. The camera fits the stage and the players between the top of the page and the
-strip, in Free mode and in Cinematic mode (`stageCover()`, 2.5). The
-hint "Drag to look around" hides while the strip shows, because it would stand behind it.
+strip, in Free mode and in Cinematic mode (`stageCover()`, 2.5). The hint "Drag to look around"
+hides while the strip shows, because it would stand behind it.
 
 **First screen.** The strip can show before the first play, as the note lights cannot. The page
 gives its height to the CSS (`--sheet-height`, `showSheetHeight()` of `ui/ui.ts`), and the play
@@ -319,14 +319,14 @@ transform and keeps the large layout box.
 voices of these seats. Thus a click on an animal (2.3) also shows its part. `Transcript.seats` and
 `ScoreMidi.channels` give the seat of each voice.
 
-**Text.** A `score` revision of a library gives its text from the server (10.6):
-`loadScoreText()` of `library/piece-client.ts` reads it when a shown strip prepares the piece. A
-draft of the editor gives its own text. A piece of `play_abc` (12.4) gives the text of the agent
-(`Piece.givenText` of `app/piece.ts`), so it shows no chip. For each other piece, and after a failed
-load, the page makes the text with `transcribe()` from the bytes that play (11.5), in slices of
-the main thread (7.2). `readLayout()` then reads it in one task. A given text gives each voice the seat of the
-first note on its port and channel (`voiceChannels()`, `voiceSeats()` of `sheet/pages.ts`). A
-shown strip prepares a new piece at its first frame. A hidden strip prepares nothing.
+**Text.** A `score` revision of a library gives its text from the server (10.6): `loadScoreText()`
+of `library/piece-client.ts` reads it when a shown strip prepares the piece. A draft of the editor
+gives its own text. A piece of `play_abc` (12.4) gives the text of the agent (`Piece.givenText` of
+`app/piece.ts`), so it shows no chip. For each other piece, and after a failed load, the page makes
+the text with `transcribe()` from the bytes that play (11.5), in slices of the main thread (7.2).
+`readLayout()` then reads it in one task. A given text gives each voice the seat of the first note
+on its port and channel (`voiceChannels()`, `voiceSeats()` of `sheet/pages.ts`). A shown strip
+prepares a new piece at its first frame. A hidden strip prepares nothing.
 
 **Pages.** A page is one system. `pageText()` of `notation/bars.ts` makes the text of a page: the
 meter and the key in effect at the system, the lines of the shown voices, and the lines of the
@@ -370,8 +370,8 @@ score" and "Close the score" keep their size, 44 px on a touch screen.
 SVG is hidden from a screen reader. A screen reader reads the notes in the editor (11.7). The
 strip itself takes no focus, and its buttons do.
 
-**Size.** The chunk `sheet` is about 160 kB after gzip, and abcjs is most of it. The toggle, the
-key, the setting, and the code that loads the chunk add about 0.6 kB to the first download.
+**Size.** abcjs is most of the chunk `sheet`. Only the toggle, the key, the setting, and the code
+that loads the chunk are in the first download.
 
 | Case | Text |
 |---|---|
@@ -389,7 +389,7 @@ nav to the bar, and it closes the drawer. "Edit" on the page "Create" shows the 
 because the page covers the stage. A piece that the stage does not show opens
 there first, with no play. The bar stays, so the user plays the music during an edit. The
 strip of the sheet music and the note lights hide while the editor shows, because the editor
-covers them, and a strip that moves down with the hidden bar (2.3) showed below the editor.
+covers them, and a strip that moves down with the hidden bar (2.3) shows below the editor.
 "Close the editor" shows the stage again.
 
 ```text
@@ -641,11 +641,11 @@ type AiErrorCode = 'no-key' | 'bad-key' | 'limit' | 'rate' | 'invalid' | 'servic
    the hi-hat and the crash cymbal (3.6).
 4. The example of 11.2.
 
-The user message of a new score is the text of the user and the number of bars. The user message
-of a change is the instruction, the scope, and the score text. Each message starts with fixed
-words (`GENERATE_START`, `EDIT_START`, `REPAIR_START`), which the offline model reads. The model has no tools, and the
-server uses its answer only as a score text. Thus a text of the user cannot make the server do a
-different task.
+The user message of a new score is the text of the user and the number of bars. The user message of
+a change is the instruction, the scope, and the score text. Each message starts with fixed words
+(`GENERATE_START`, `EDIT_START`, `REPAIR_START`), which the offline model reads. The model has no
+tools, and the server uses its answer only as a score text. Thus a text of the user cannot make the
+server do a different task.
 
 **Check and repair.** The server takes the code block of the answer (`answerText()`), and runs
 `normalizeScore()` and `checkScore()` (11.4). With problems, it calls the model again with its
@@ -667,17 +667,17 @@ account key of a row (`accountKey()`): the HMAC-SHA256 of the email address in l
 the secret of the sessions. A delete of the account keeps the rows, so a new account with the same
 address cannot reset the limits.
 
-| Limit | First value | Reason |
-|---|---|---|
-| `promptChars` | 2,000 | A description of music is short. |
-| `outputTokens` | 32,000 | Several times the text of 64 bars of 12 voices. |
-| `calls` | 3 | One call and two repairs. |
-| `problems` | 20 | The first problems show the faults of a text, and a long list costs tokens. |
-| `callSeconds` | 120 | A call that hangs must end. |
-| `taskSeconds` | 270 | The stream ends with an event before the 300 s limit of the function. |
-| `perMinute`, `perDay` | 4, 100 | For each user, with each key. |
-| `freePerDay`, `freeTotalPerDay` | 5, 100 | With the key of the server: for each user, and for all users. |
-| `editChars`, `editBars` | 24,000, 32 | The largest whole-score change, and the largest bar range. |
+| Limit | Reason |
+|---|---|
+| `promptChars` | A description of music is short. |
+| `outputTokens` | Several times the text of 64 bars of 12 voices. |
+| `calls` | One call and two repairs. |
+| `problems` | The first problems show the faults of a text, and a long list costs tokens. |
+| `callSeconds` | A call that hangs must end. |
+| `taskSeconds` | The stream ends with an event before the 300 s limit of the function. |
+| `perMinute`, `perDay` | For each user, with each key. |
+| `freePerDay`, `freeTotalPerDay` | With the key of the server: for each user, and for all users. |
+| `editChars`, `editBars` | The largest whole-score change, and the largest bar range. |
 
 The free limit is the cost guard. A call of 3,000 input tokens and 8,000 output tokens costs
 about 0.005 USD with the model of the server key. Thus 100 free requests of three calls each
@@ -688,11 +688,10 @@ cost at most about 1.50 USD for each day.
 run needs no key, and the stream, the checks, and the repair run through the code of
 production. The module loads only with the variable.
 
-- With no key of the user, the offline model serves the free requests as a key of the server
-  does: the row has the key source `fake`, the free limit counts it, and `ServerConfig.ai.serverKey`
-  is true. Thus the local run shows the key line and the free count of production.
-  `AI_FREE_PER_DAY` raises the limit for a long check.
-
+- With no key of the user, the offline model serves the free requests as a key of the server does:
+  the row has the key source `fake`, the free limit counts it, and `ServerConfig.ai.serverKey` is
+  true. Thus the local run shows the key line and the free count of production. `AI_FREE_PER_DAY`
+  raises the limit for a long check.
 - `fakeScore()` makes the text from the prompt with a seeded generator. The word "waltz" gives
   3/4, and each other prompt gives 4/4. The voices are the instruments that the prompt names, or
   flute, violin, and cello. The title is the first six words of the prompt.
@@ -742,9 +741,10 @@ of a full library (10.2).
   the end. An `invalid` result with a text becomes one undo step, and the tab "Text" shows its
   problems.
 - **AI keys.** A dialog with one row for each service: the state, a password field, "Save", and
-  "Remove". Its first line tells that the free requests need no key, and what an own key gives. The page checks the form of a key before the request. The status line tells each
-  result. A link "Get a key" opens the key page of the service in a new tab, with no referrer
-  (2.7): `KEY_PAGES` of `library/editor/texts.ts`.
+  "Remove". Its first line tells that the free requests need no key, and what an own key gives. The
+  page checks the form of a key before the request. The status line tells each result. A link "Get a
+  key" opens the key page of the service in a new tab, with no referrer (2.7): `KEY_PAGES` of
+  `library/editor/texts.ts`.
 
 | Case | Text |
 |---|---|
@@ -963,9 +963,9 @@ function elementLabel(text: string, layout: ScoreLayout, element: ScoreElement):
 function elementMarks(text: string, layout: ScoreLayout, element: ScoreElement): ElementMarks | null;
 ```
 
-The server imports `notation/` with relative paths, as the tools do: `checkScore()` of
-`packages/core/src/notation/check.ts` gives the bytes of a saved text. It runs in Node with no DOM, because
-`notation/engine.ts` imports the CommonJS entry of abcjs as a default import.
+The server imports `notation/` by the package name, as the tools do: `checkScore()` of
+`@pawchestra/core/notation/check.ts` gives the bytes of a saved text. It runs in Node with no DOM,
+because `notation/engine.ts` imports the CommonJS entry of abcjs as a default import.
 
 The app shows a piece of a library with `App.openPiece()` (10.3). The piece carries its owner
 flag, the kind of its head, and its score text when the page has it (`LibraryPiece`). The
