@@ -79,13 +79,13 @@ the diagram, `[1.0×]` is the speed menu, `[c]` is "Cinematic camera", `[ ]` is 
   "Cinematic camera", full screen, and the drawer button. The speed menu is a pill with the current
   speed (`SPEEDS`), because a user changes the speed during play, as in a video player. The volume
   is a mute button with its slider beside it. The slider always shows, so that the user sees the
-  volume at once. The bar keeps only the
-  controls of each play, and the tab "Settings" of the drawer holds the rest. "Reset view" (2.5)
-  stands over the stage at the bottom right. During play, the bar and the pointer hide after a short
-  time with no pointer motion. A hidden bar ignores the pointer, so the first tap only shows it.
+  volume at once. The bar keeps only the controls of each play, and the tab "Settings" of the drawer
+  holds the rest. "Reset view" (2.5) stands over the stage at the bottom right. During play, the bar
+  and the pointer hide after a short time with no pointer motion. A hidden bar ignores the pointer,
+  so the first tap only shows it.
 - The bar keeps its place at the bottom of the window in both camera modes. In Cinematic mode it
-  covers the bottom of the frame when it shows, because a bar that moved at each change of the
-  mode looked like a fault.
+  covers the bottom of the frame when it shows, because a bar that moves at each change of the mode
+  looks like a fault.
 - In Cinematic mode, the piece title, the composer, and the link to GitHub fade out and stay
   hidden, because the title card shows the piece in the frame. The logo stays at the top-left
   corner of the frame and moves with the bars (`--letterbox`, `--letterbox-bottom`, and
@@ -96,12 +96,11 @@ the diagram, `[1.0×]` is the speed menu, `[c]` is "Cinematic camera", `[ ]` is 
   the title shade covers it (in portrait, at the top of the window). Thus the logo is the mark of
   the film. A change back to Free mode shows the nav. A page always shows the nav.
 - In Cinematic mode during play, all controls and panels hide after the same time: the bar, the
-  drawer (also when it is open), each tooltip, and the pointer (`uiShown()` of
-  `app/bar-rules.ts`). A pointer motion, a tap, or Tab shows them all. They stay while the
-  pointer is over the bar or the drawer, while one of these has the keyboard focus, and while a
-  dialog or a message is open. A pause shows them, and an open drawer comes back open. They fade in 0.2 s, at
-  once with reduced motion. Free mode hides only the bar, because there the user works with the
-  view and the drawer.
+  drawer (also when it is open), each tooltip, and the pointer (`uiShown()` of `app/bar-rules.ts`).
+  A pointer motion, a tap, or Tab shows them all. They stay while the pointer is over the bar or the
+  drawer, while one of these has the keyboard focus, and while a dialog or a message is open. A
+  pause shows them, and an open drawer comes back open. They fade in 0.2 s, at once with reduced
+  motion. Free mode hides only the bar, because there the user works with the view and the drawer.
 - Each change from Free mode to Cinematic mode closes the drawer, so that the film starts with no
   panel. A pointer motion, a tap, or Tab then shows the bar, and the drawer stays closed. The
   drawer button opens it. A change back to Free mode does not open the drawer again, so that a
@@ -114,7 +113,7 @@ the diagram, `[1.0×]` is the speed menu, `[c]` is "Cinematic camera", `[ ]` is 
   shows a 16 px icon before its text: two notes for "Music", a seat of a hall for "Seats", and
   two sliders for "Settings" (`TAB_ICONS` of `ui/drawer.ts`).
 - Each seat row has a mute button and a solo button. In Free mode, a click on an animal toggles the
-  solo of its seat, and a label shows the seat for 2 s above the click, for example "Violins 1, 4
+  solo of its seat, and a label shows the seat above the click, for example "Violins 1, 4
   rabbits" (`PICK_LABEL_MS`). A click on the floor or the empty space clears each solo, and a
   click on the conductor does nothing. A child asks what one animal sounds like, and the animal
   on the screen is the clearest control. The ray of the click tests the player boxes of
@@ -129,12 +128,11 @@ the diagram, `[1.0×]` is the speed menu, `[c]` is "Cinematic camera", `[ ]` is 
 
 - Play waits until all samples of the file are loaded and decoded. The speed goes from 0.5× to
   1.5×.
-- Space plays and pauses. The left and the right arrows seek 5 s, and Home goes to the start. The
-  up and the down arrows move the volume slider by 5 of 100, and turn the mute off, as the slider
-  does. C toggles the cinematic camera, N the note lights (2.8), S the sheet music (11.6), M the
-  mute, and F the full screen. Escape closes the
-  drawer, a message, or the dialog. The keys do nothing in a text
-  field, with Ctrl, Alt, or Meta, while a dialog is open (`ModalDialog.anyOpen`), and when the
+- Space plays and pauses. The left and the right arrows seek 5 s, and Home goes to the start. The up
+  and the down arrows move the volume slider by 5 of 100, and turn the mute off, as the slider does.
+  C toggles the cinematic camera, N the note lights (2.8), S the sheet music (11.6), M the mute, and
+  F the full screen. Escape closes the drawer, a message, or the dialog. The keys do nothing in a
+  text field, with Ctrl, Alt, or Meta, while a dialog is open (`ModalDialog.anyOpen`), and when the
   focused control uses the key (`keyAction()` in `app/keys.ts`). C also acts on a focused button or
   slider, because no control uses it. A row of the piece list uses only Enter, so Space plays and
   pauses after a click on a piece. A button or a tab that a click focused gives each key to the page
@@ -183,81 +181,77 @@ page starts in Free mode (`app/camera-mode.ts`).
 - **Free** is the orbit camera. After a drag, a pinch, or a wheel in Cinematic mode, it starts
   from the current camera, so the view does not jump. It cannot go below the stage, and a zoom
   stops outside the box of the stage and the players.
-- **The room of the free camera** (`#keepInRoom()` of `scene/camera.ts`). In a venue with walls,
-  the free camera stays inside the room of the films (5.6), as a game camera at a wall. After
-  each move of the orbit controls, the camera comes along its line of sight toward the point
-  that it looks at, up to the first wall (`roomReach()`). When the wall is no longer in the way,
-  the camera goes back out to the distance that the user chose. The room is convex and holds
-  that point, so the reach changes continuously with the direction: a drag moves the camera
-  with no jump. A zoom in starts from the camera on the screen. A zoom out slows down over the
-  last part of the reach (`zoomOutToReach()`, `ZOOM_STOP_SHARE`) and stops softly at the wall. It
-  does nothing while a wall holds the camera nearer than the distance of the user. The
-  limits of the drag, the default view, and "Reset view" do not change. After a close shot, the
-  orbit target moves back to the stage center (`FREE_TARGET_GLIDE`), and this move stays inside
-  the room in the same way. Reason: a drag of about 22° to the side, a drag up past about 34°,
-  or a zoom out past 1.2 times the default distance took the camera behind a wall or above the
-  chandeliers.
+- **The room of the free camera** (`#keepInRoom()` of `scene/camera.ts`). In a venue with walls, the
+  free camera stays inside the room of the films (5.6), as a game camera at a wall. After each move
+  of the orbit controls, the camera comes along its line of sight toward the point that it looks at,
+  up to the first wall (`roomReach()`). When the wall is no longer in the way, the camera goes back
+  out to the distance that the user chose. The room is convex and holds that point, so the reach
+  changes continuously with the direction: a drag moves the camera with no jump. A zoom in starts
+  from the camera on the screen. A zoom out slows down over the last part of the reach
+  (`zoomOutToReach()`, `ZOOM_STOP_SHARE`) and stops softly at the wall. It does nothing while a wall
+  holds the camera nearer than the distance of the user. The limits of the drag, the default view,
+  and "Reset view" do not change. After a close shot, the orbit target moves back to the stage
+  center (`FREE_TARGET_GLIDE`), and this move stays inside the room in the same way. Reason: with no
+  room, a small drag or zoom out takes the camera behind a wall or above the chandeliers.
 - "Watch as a film" on the first screen (2.8) and `film=1` in the hash (2.2) change to Cinematic
   mode at the next play. A change of the mode by the user before the play cancels it.
-- **Cinematic** takes each frame from `cameraAt()`: the shots of 5.6, with short cutaways to
-  details of the playing, and the focus on the eye of the hero of each shot. The first shot
-  starts from the default view, so a click on play makes no cut. A drag, a pinch, or a wheel changes to Free
-  at once. The change to Cinematic mode closes the drawer (2.3).
+- **Cinematic** takes each frame from `cameraAt()`: the shots of 5.6, with short cutaways to details
+  of the playing, and the focus on the eye of the hero of each shot. The first shot starts from the
+  default view, so a click on play makes no cut. A drag, a pinch, or a wheel changes to Free at
+  once.
 - **Letterbox.** Cinematic mode shows the scene in the largest box of the aspect 21:9
-  (`CINEMA_ASPECT`) at the middle of the viewport, as a film. Pure black bars fill the rest: at
-  the top and the bottom of a view narrower than 21:9, and at the sides of a wider view. The
-  frame is the same in each view, also on a phone in portrait, as a film player shows a film. The
-  shots of 5.6 take this aspect in each view, so a piece gives the same film on each screen. The
-  drawer and the bar do not move the frame, and a strip above the bar does (Strip). The title
-  stands at its top-left corner (2.3). Free
-  mode has no bars.
+  (`CINEMA_ASPECT`) at the middle of the viewport, as a film. Pure black bars fill the rest: at the
+  top and the bottom of a view narrower than 21:9, and at the sides of a wider view. The frame is
+  the same in each view, also on a phone in portrait, as a film player shows a film. The shots of
+  5.6 take this aspect in each view, so a piece gives the same film on each screen. The drawer and
+  the bar do not move the frame, and a strip above the bar does (Strip). The title stands at its
+  top-left corner (2.3). Free mode has no bars.
 - On a touch screen in portrait, the frame fills about a fifth of the screen height, so one line
   below it says "Turn the phone for a larger film." (`TURN_HINT_TEXT`). A portrait shot plan
   would break the rule of the same film on each screen, so the frame stays. The open sheet music
   (11.6) takes the space below the frame, so the line does not show with it.
 - **Mode blend** (`MODE_BLEND`, `scene/mode-blend.ts`). The toggle moves the camera into the new
-  mode as a crane move of a film, with a smoothstep, because a cut from the orbit view into a
-  close shot was jarring. A blend into Cinematic mode goes to the live camera of the shots, which
-  moves on. A blend into Free mode goes back to the camera of Free mode at the last change into
-  Cinematic mode, or else to the default view.
-- The blend turns around the points that the two cameras look at. The point moves on a line, and
-  the camera moves on a sphere around it: the azimuth turns the short way, so a camera on the
-  other side of the stage goes around the players. A camera that comes nearer first turns and
-  then dollies in on the line of sight of the new camera, and a camera that goes away first
-  dollies out. The distance swells with the turn in the middle, as a crane swings out. A blend
-  with one weight for all parts came nearer than `ANIMAL_FLOOR` (5.6) to an animal in the middle
-  of many blends into a low shot. The ends keep the floor, and a few blends into a low solo or
-  section shot still come near for a short time.
+  mode as a crane move of a film, with a smoothstep, because a cut from the orbit view into a close
+  shot is jarring. A blend into Cinematic mode goes to the live camera of the shots, which moves on.
+  A blend into Free mode goes back to the camera of Free mode at the last change into Cinematic
+  mode, or else to the default view.
+- The blend turns around the points that the two cameras look at. The point moves on a line, and the
+  camera moves on a sphere around it: the azimuth turns the short way, so a camera on the other side
+  of the stage goes around the players. A camera that comes nearer first turns and then dollies in
+  on the line of sight of the new camera, and a camera that goes away first dollies out. The
+  distance swells with the turn in the middle, as a crane swings out. A blend with one weight for
+  all parts comes nearer than `ANIMAL_FLOOR` (5.6) to an animal in the middle of a blend into a low
+  shot. The ends keep the floor, and a few blends into a low solo or section shot still come near
+  for a short time.
 - In a venue with walls, the camera of the blend stays inside the room of the films (5.6). A crane
-  move that would go behind a wall or above the chandeliers leans toward the straight move from
-  the camera of the change to the live camera, by one share for the whole blend (`leanOf()`). The
-  room is convex, so the straight move stays inside it, and the blend keeps one smooth form. A
-  live camera that moves or cuts in the blend can still take the camera out. That camera comes
-  along its line of sight toward the point that it looks at, up to the first wall. A free camera
-  outside the room starts the blend where it stands, and the blend brings it inside. Reason: the
-  swell and the turn at a far distance took the camera through the side boxes and the
-  chandeliers, and "Watch as a film" on a phone started the film above the chandeliers.
-- Each change of the mode blends the bars, the field of view, the beam, the light of the shot,
-  and the focus over the same time, so the frame does not jump. The image of the camera moves with the
+  move that would go behind a wall or above the chandeliers leans toward the straight move from the
+  camera of the change to the live camera, by one share for the whole blend (`leanOf()`). The room
+  is convex, so the straight move stays inside it, and the blend keeps one smooth form. A live
+  camera that moves or cuts in the blend can still take the camera out. That camera comes along its
+  line of sight toward the point that it looks at, up to the first wall. A free camera outside the
+  room starts the blend where it stands, and the blend brings it inside. Reason: with no room, the
+  swell and the turn at a far distance take the camera through the side boxes and the chandeliers.
+- Each change of the mode blends the bars, the field of view, the beam, the light of the shot, and
+  the focus over the same time, so the frame does not jump. The image of the camera moves with the
   bars (`StageCamera.frameTo()`). A drag, a pinch, a wheel, or "Reset view" moves the camera at
-  once, because the user takes the camera. A drag, a pinch, or a wheel during a blend into Free
-  mode stops it, and the orbit continues from the camera on the screen.
+  once, because the user takes the camera. A drag, a pinch, or a wheel during a blend into Free mode
+  stops it, and the orbit continues from the camera on the screen.
 - Each frame of a blend moves the values on the screen a part of the rest of the way to the live
   values (`blendShare()`). Thus a cut of the shots or a seek during the blend does not jump, and a
   change during a blend starts a new blend from the frame on the screen. The blend runs on the wall
   time, so it also runs during a pause.
 - On the first screen in Free mode, the frame shrinks until the stage is clear of the play button
   (2.8). Cinematic mode keeps the full letterbox frame, and the button shows over the film for a
-  moment, because a shrink that grows back at the first play reads as a zoom of the film. The
-  frame uses the view of the stage at the default distance in the current direction, so a drag
-  changes it and a zoom does not. Thus a wheel or a pinch zooms the camera there as during play,
-  and a zoom in can move the stage under the play button. In the hall, that distance is the
-  distance of the default view inside the room, the same in each direction. Reason: a fit into
-  the room in each direction brought this view near the stage after a drag to the side, and the
-  frame shrank to 0.2 and moved off the stage.
-- **Strip.** The note lights (2.8) and the sheet music (11.6) stand in a strip above the bar, up
-  to 45% of the window. The stage and the players then fit between the top of the page and the
-  strip (`stageCover()` of `app/stage-cover.ts`). A move up by half of the strip cut the heads of
+  moment, because a shrink that grows back at the first play reads as a zoom of the film. The frame
+  uses the view of the stage at the default distance in the current direction, so a drag changes it
+  and a zoom does not. Thus a wheel or a pinch zooms the camera there as during play, and a zoom in
+  can move the stage under the play button. In the hall, that distance is the distance of the
+  default view inside the room, the same in each direction. Reason: a fit into the room in each
+  direction brings this view near the stage after a drag to the side, and the frame then shrinks off
+  the stage.
+- **Strip.** The note lights (2.8) and the sheet music (11.6) stand in a strip above the bar, up to
+  45% of the window. The stage and the players then fit between the top of the page and the strip
+  (`stageCover()` of `app/stage-cover.ts`). A plain move up by half of the strip cuts the heads of
   the back row.
   - In Free mode, the frame moves up until the top of the stage reaches `STRIP_FIT.top`, below
     the logo and the title. Then it shrinks toward the top of the stage until the front edge of
@@ -281,37 +275,37 @@ page starts in Free mode (`app/camera-mode.ts`).
 ## 2.6 Quality tiers and browser support
 
 The tiers are High, Medium, and Low (`TIER_SETTINGS` of `scene/quality.ts`). The low tier has no
-bloom, no depth of field, and no dust motes. No tier has the lens fringe (4.5). Only the high
-tier has the floor gloss and the full contact shade at half size (4.5), because they read the
-depth many times for each pixel. The medium tier has a cheap contact shade at a quarter size, so
-a phone does not look flat. The low tier has neither. The medium and the low tiers load the color maps and the normal
-maps of the bodies at half size (`bodyMapScale`), because the maps of a large cast at full size
-took about four times the GPU memory, and a phone browser can lose the WebGL context. A map keeps
-the size of its load when the tier drops later. No tier has side light shadows, because they cost GPU time in each frame and changed only small shadows on the players. Each tier
-keeps MSAA, because with no MSAA the outlines of the players and the hard edges of the props and
-the instruments show steps (4.5). No tier uses the full pixel ratio of a Retina screen, because the
-GPU time grows with the pixels and the frame target of 9.7 comes first. The image is a little
-softer.
+bloom, no depth of field, and no dust motes. No tier has the lens fringe (4.5). Only the high tier
+has the floor gloss and the full contact shade at half size (4.5), because they read the depth many
+times for each pixel. The medium tier has a cheap contact shade at a quarter size, so a phone does
+not look flat. The low tier has neither. The medium and the low tiers load the color maps and the
+normal maps of the bodies at half size (`bodyMapScale`), because the maps of a large cast at full
+size take four times the GPU memory, and a phone browser can lose the WebGL context. A map keeps the
+size of its load when the tier drops later. No tier has side light shadows, because they cost GPU
+time in each frame and change only small shadows on the players. Each tier keeps MSAA, because with
+no MSAA the outlines of the players and the hard edges of the props and the instruments show steps
+(4.5). No tier uses the full pixel ratio of a Retina screen, because the GPU time grows with the
+pixels and the frame target of 9.7 comes first. The image is a little softer.
 
 - A touch screen (`(pointer: coarse)`) or a small screen starts at the medium tier, and other
   devices at the high tier. The app does not read the GPU name, because Safari on iOS gives only
   "Apple GPU".
-- The automatic tier drops one step when the frames are slow for a time window (`followFrame()`
-  in `app/settings.ts`). The steps are High, Medium, Medium at the pixel ratio 1.25 and then 1.0
+- The automatic tier drops one step when the frames are slow for a time window (`followFrame()` in
+  `app/settings.ts`). The steps are High, Medium, Medium at the pixel ratio 1.25 and then 1.0
   (`medium-125`, `medium-100`), and Low (`LOWER_TIER`). The pixel count goes down before the post
-  effects, because it is a smooth lever and the post effects make the look of the film. The
-  settings show a step as "Auto (Medium)". On a screen with the device pixel ratio 1, the two
-  steps change nothing, so the drop to Low takes two more windows. It measures the time between frames, because the work time of a frame
-  does not hold the GPU time. It measures only during play, with a visible tab, with no build of a
-  scene, and with the setting "Auto". The slices of a build make the frames slow on each GPU. The
-  tier only goes down, so the quality does not go down and up many times.
-- The limit of a slow window follows the refresh rate of the display (`slowWindow()`). The
-  browser gives no refresh rate, so a window reads it from its fast intervals: a window with at
-  least `RATE_SHARE` of its intervals near the interval of 120, 144, 165, or 240 Hz measures
-  against that display. Its mean interval must stay within `SLOW_SHARE` of the display interval,
-  so a display at 120 Hz drops the tier above 9 ms, and the app aims at 120 fps there. Any other
-  window measures against 60 Hz, with the limit of 18 ms. No frame limiter or fixed step caps the
-  rate at 60 fps: the setting "Frame rate" draws at each refresh in the mode "Auto".
+  effects, because it is a smooth lever and the post effects make the look of the film. The settings
+  show a step as "Auto (Medium)". On a screen with the device pixel ratio 1, the two steps change
+  nothing, so the drop to Low takes two more windows. It measures the time between frames, because
+  the work time of a frame does not hold the GPU time. It measures only during play, with a visible
+  tab, with no build of a scene, and with the setting "Auto". The slices of a build make the frames
+  slow on each GPU. The tier only goes down, so the quality does not go down and up many times.
+- The limit of a slow window follows the refresh rate of the display (`slowWindow()`). The browser
+  gives no refresh rate, so a window reads it from its fast intervals: a window with at least
+  `RATE_SHARE` of its intervals near the interval of 120, 144, 165, or 240 Hz measures against that
+  display. Its mean interval must stay within `SLOW_SHARE` of the display interval, so the app aims
+  at 120 fps on a display at 120 Hz. Any other window measures against 60 Hz. No frame limiter or
+  fixed step caps the rate at 60 fps: the setting "Frame rate" draws at each refresh in the mode
+  "Auto".
 - A steady 30 fps or 50 fps does not drop the tier (`slowWindow()`), because energy saver modes
   and 50 Hz displays cap the rate, and a lower tier does not make these frames faster.
 - A manual setting overrides the automatic tier. The setting "Frame rate" draws at each refresh
@@ -327,10 +321,10 @@ softer.
 ## 2.7 Privacy
 
 The site counts the page views with Vercel Web Analytics (`@vercel/analytics`), and has no cookies
-and no service worker. A sign-in at a provider writes one word into the session storage of the tab until the return, and for "Save
-to the library" also the file of the device (10.2). The owner
-of the project needs the number of visits, and Web Analytics gives it with no cookie and no
-identifier that follows a visitor to other sites.
+and no service worker. A sign-in at a provider writes one word into the session storage of the tab
+until the return, and for "Save to the library" also the file of the device (10.2). The owner of the
+project needs the number of visits, and Web Analytics gives it with no cookie and no identifier that
+follows a visitor to other sites.
 
 - Only the build of `pnpm deploy:vercel` loads the analytics. The script sets
   `PAWCHESTRA_ANALYTICS=1`, and `apps/web/vite.config.ts` gives the constant `PAWCHESTRA_ANALYTICS`
@@ -404,14 +398,13 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
 - **Title**: the logo (a gold paw and the wordmark "Pawchestra" in Fraunces, one SVG path
   `WORDMARK_PATH`, so no font file loads), the piece title, and the composer. The wordmark is the
   `h1` of the page, with the name as its accessible name, because the page is the app. The piece
-  title is an `h2`. A gray pill with the
-  GitHub mark and "Open source" (`REPOSITORY_TEXT`) links to `REPOSITORY_URL`. It is gray, because
-  the logo rules of GitHub permit only white, black, or gray. `index.html` holds the title lines
-  of the default demo, and the app keeps that header, so the piece title paints with the first
-  paint (7.2). A hash that names a demo clears the lines before the first paint, and the app
-  writes the title of its demo. The full-page message of 2.6 removes the header. In Cinematic
-  mode, the header shows only the logo (2.3). With the server and the launch flag, the logo and
-  the pill "Open source" move into the top nav.
+  title is an `h2`. A gray pill with the GitHub mark and "Open source" (`REPOSITORY_TEXT`) links to
+  `REPOSITORY_URL`. It is gray, because the logo rules of GitHub permit only white, black, or gray.
+  `index.html` holds the title lines of the default demo, and the app keeps that header, so the
+  piece title paints with the first paint (7.2). A hash that names a demo clears the lines before
+  the first paint, and the app writes the title of its demo. The full-page message of 2.6 removes
+  the header. In Cinematic mode, the header shows only the logo (2.3). With the server and the
+  launch flag, the logo and the pill "Open source" move into the top nav.
 - **Top nav**: a bar of `--nav-height` with no panel and no line at its foot, so it blends into the
   hall (2.3). The logo has the inset of the title (`--title-left`), so that it stands above the
   title. The group at the right ("Share", "Sign in", or the account) ends at the inset of the bar
@@ -430,16 +423,14 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   `--panel` (10.2). The renders of the pages are frames of the app in `apps/web/public/pages/`, and
   they load lazily with the page, so the first download does not hold them.
 - **Title shade**: one fixed gradient in `--title-shade` from the top-left corner of the frame
-  covers the title and fades out below it and right of it (`.title::before` of `ui/ui.css`), with
-  a tight text shadow on the letters. It keeps 4.5:1 for each line over a white animal, and it has
-  no visible shape: it fades out with an ease right of the title and below it (`--shade-fade-x`,
-  `--shade-fade-y`).
-  With the top nav, it starts at the top of the window, so that it and the shade of the nav make
-  one shade. A shade that started below the nav showed a straight edge there. In Cinematic mode it
-  covers only the logo line. A shade for each line, with a
-  level from a read of the frame behind it, showed as a dark smudge on the light beam, and the
-  read raised the p95 of the main thread by about 1 ms. `tools/measure/e2e/title-shade.e2e.ts` checks the
-  contrast and the edges.
+  covers the title and fades out below it and right of it (`.title::before` of `ui/ui.css`), with a
+  tight text shadow on the letters. It keeps 4.5:1 for each line over a white animal, and it has no
+  visible shape: it fades out with an ease right of the title and below it (`--shade-fade-x`,
+  `--shade-fade-y`). With the top nav, it starts at the top of the window, so that it and the shade
+  of the nav make one shade. A shade that starts below the nav shows a straight edge there. In
+  Cinematic mode it covers only the logo line. A shade for each line, with a level from a read of
+  the frame behind it, shows as a dark smudge on the light beam, and the read costs time on the main
+  thread. `tools/measure/e2e/title-shade.e2e.ts` checks the contrast and the edges.
 - **Title card**: in Cinematic mode, the song start shows the composer in spaced gold capitals, a
   short gold rule, and the piece title in the serif, centered in the lower part of the frame, as
   the main title of a film (`ui/title-card.ts`). A window in portrait shows it in the top bar of
@@ -449,15 +440,15 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   it shows and hides with no fade. A soft shade keeps 4.5:1 over the stage. A screen reader skips
   it (`aria-hidden`), because the live region of the title reads the piece. Free mode has no card,
   because the title shows there.
-- **End card**: at the song end, after the bow of the conductor, the card shows the composer,
-  the piece title, "Play again", and "Next: {title}" with a ring that counts down 10 s
-  (`END_CARD` of `app/end-card.ts`). At the end of the count, the next demo of `DEMO_IDS`
-  starts, and the last demo goes back to the first. A tap or a key stops the count, and the ring
-  goes. The end of a performance is the moment of the next choice, and a stop with no next step
-  ended the session. The opacity is a function of the song end and the time since the transport
-  stopped there (`endCardView()`), as `titleCardLevel()` is of the song time, so a seek back or a
-  play hides it. A file of the user has no next demo, so its card shows only "Play again". The
-  card shows in both modes, with no fade with reduced motion.
+- **End card**: at the song end, after the bow of the conductor, the card shows the composer, the
+  piece title, "Play again", and "Next: {title}" with a ring that counts down (`END_CARD` of
+  `app/end-card.ts`). At the end of the count, the next demo of `DEMO_IDS` starts, and the last demo
+  goes back to the first. A tap or a key stops the count, and the ring goes. The end of a
+  performance is the moment of the next choice, and a stop with no next step ends the session. The
+  opacity is a function of the song end and the time since the transport stopped there
+  (`endCardView()`), as `titleCardLevel()` is of the song time, so a seek back or a play hides it. A
+  file of the user has no next demo, so its card shows only "Play again". The card shows in both
+  modes, with no fade with reduced motion.
 - **Bar**: a floating panel with the look of the drawer (`--panel-glass`, the same blur, line, and
   shadow), so that the two panels match. "Cinematic camera" is pressed in Cinematic mode. A line
   divides the volume from the buttons of the view. At the song end, play becomes "Play again" (6.5),
@@ -471,19 +462,19 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   the orchestra. In Free mode, the camera frame shrinks until the stage is clear of it
   (`clearFirstScreen()`). Cinematic mode keeps its full frame (2.5). Only a wide window less than
   600 px tall, such as a phone in landscape, puts the first screen at the right of the stage,
-  because the stage above it would be too small. Reason: up to 799 px, the side place put the stage
-  left of the middle, the button on the balconies, and the intro line over the stage. A ring shows
-  the load progress of the bytes, and the load text counts the files (`loadText()`). Until the first
-  play, an intro line tells what the app does, "Watch as a film" starts the piece in Cinematic mode,
-  and "Select music" opens the demo list. The line names the classical music before the MIDI file,
-  because most visitors have no MIDI file. The film is the best view of the app, and its icon in the
-  bar has no text and no tooltip on a touch screen, so the first screen names it. While the drawer
-  shows the demo list, "Select music" has nothing to open, so it hides. "Watch as a film" keeps the
-  height of the line, so that the first screen keeps its size. A wide window opens the drawer at the
-  demo list at start, so there the film button shows with no "Select music". ASD-STE100 has no verb
-  "choose", so the buttons say "Select". The AI has its place on the page "Create" (10.2).
-  `index.html` holds the same load state as static HTML and the style sheets in its head (inline
-  in the build, 7.2), so the first paint shows no unstyled page.
+  because the stage above it would be too small. Reason: in a taller window, the side place puts the
+  stage left of the middle, the button on the balconies, and the intro line over the stage. A ring
+  shows the load progress of the bytes, and the load text counts the files (`loadText()`). Until the
+  first play, an intro line tells what the app does, "Watch as a film" starts the piece in Cinematic
+  mode, and "Select music" opens the demo list. The line names the classical music before the MIDI
+  file, because most visitors have no MIDI file. The film is the best view of the app, and its icon
+  in the bar has no text and no tooltip on a touch screen, so the first screen names it. While the
+  drawer shows the demo list, "Select music" has nothing to open, so it hides. "Watch as a film"
+  keeps the height of the line, so that the first screen keeps its size. A wide window opens the
+  drawer at the demo list at start, so there the film button shows with no "Select music".
+  ASD-STE100 has no verb "choose", so the buttons say "Select". The AI has its place on the page
+  "Create" (10.2). `index.html` holds the same load state as static HTML and the style sheets in its
+  head (inline in the build, 7.2), so the first paint shows no unstyled page.
 - **Drawer**: a floating panel in `--panel-glass`, translucent with a blur of the stage. Its
   opacity is the lowest at which its dim text keeps 4.5:1 over white fur. With the top nav, a wide
   drawer starts at the bottom edge of the nav, so the gap below the nav controls is the same as
@@ -491,8 +482,7 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   move between the tabs, as the tabs pattern of WAI-ARIA says. While the drawer is open in Free
   mode, the camera moves its frame with `setViewOffset()` (`stageCover()`), and the canvas fills
   the window, so the opaque canvas shows no edge. A wide window opens the drawer at start
-  (`isWideLayout()`), so that the stage does not move at the click on play. The change to
-  Cinematic mode closes it (2.3).
+  (`isWideLayout()`), so that the stage does not move at the click on play.
   - **Demos**: a row with the title, the composer, and the length, and no cover. A long title
     wraps, because an ellipsis would hide a part of it. The current row has a level meter from the
     notes of the score (`meterLevels()`), so the UI owns no audio code. The meter has a column of
@@ -516,11 +506,11 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
     "Frame rate" shows the drawn rate (`measuredFrameRate()`). The note lights and the sheet music
     take one place, so "Show notes" selects one of them or none (11.6). "Wireframe" starts off, and
     the page does not store its state (2.7).
-  - **Scene pictures**: each button of "Scene" is a card with a picture of its venue above its
-    name, and the current scene has a gold line around its picture. A picture shows the venue
-    with no stage and no players, because the scene changes only the place around the stage. The
-    pictures are frames of the app at 192 × 120 px in `apps/web/public/scenes/` (`pnpm
-    scene-pictures`), and they load lazily, so the first download does not hold them (7.2).
+  - **Scene pictures**: each button of "Scene" is a card with a picture of its venue above its name,
+    and the current scene has a gold line around its picture. A picture shows the venue with no
+    stage and no players, because the scene changes only the place around the stage. The pictures
+    are frames of the app at 192 × 120 px in `apps/web/public/scenes/` (`pnpm scene-pictures`), and
+    they load lazily, so the first download does not hold them (7.2).
   - **Credits**: the link "Credits" at the end of the tab "Settings" is a `button` with
     `aria-haspopup="dialog"`, because it opens a native `<dialog>` and goes to no page. The dialog
     has the layout of the end credits of a film: a title card with the author, then "Now playing"
@@ -533,16 +523,16 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   seat give the height of a note in its lane. The notes move to the left through a play line in
   `--accent`. A note that starts throws sparks, and a held note has a flare and leaves embers
   (`sparkAt()`, `emberAt()` of `app/note-lights.ts`).
-  - **Lanes.** One roll for all seats did not show the instrument of a note. The roll has a lane
+  - **Lanes.** One roll for all seats does not show the instrument of a note. The roll has a lane
     of `ROLL_HEIGHT.lane` for each seat, up to a share of the height of the window
     (`noteLightsHeight()`).
   - **Names.** The name of a seat stands in spaced capitals, as the composer line of the title
     card, with a lamp between the name and the lane. While the seat plays, the name is bright in
     a soft glow, the lamp shines, and a beam goes from the lamp to the play line. The lamp grows
-    for a moment at the start of each note. Plain names did not fit the lights of the roll.
-  - **Colors.** Each family of the orchestra has one color (`TONE_COLORS`), so the lanes of a
-    family read as a group. Many fur colors are near to each other, so they do not tell the lanes apart. A silent seat (6.6) is
-    gray and gives no light.
+    for a moment at the start of each note. Plain names do not fit the lights of the roll.
+  - **Colors.** Each family of the orchestra has one color (`TONE_COLORS`), so the lanes of a family
+    read as a group. Many fur colors are near to each other, so they do not tell the lanes apart. A
+    silent seat (6.6) is gray and gives no light.
   - **No state.** The song time alone gives each bar, spark, and ember, with seeded paths. Thus
     the lights follow a seek, a pause, and the speed. All players of a section give one note
     (`noteTrack()`), so the section size does not change the roll.
@@ -590,9 +580,8 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   file (`pageTitle()`). The default demo keeps the title of the start page (7.4).
 - **Tooltips** name the action and its key: "Play (Space)", "Pause (Space)", "Play again (Space)",
   "Seek (← →, Home)", "Mute (M)", "Volume (↑ ↓)", "Cinematic camera (C)", "Full screen (F)", "Exit
-  full screen (F)", and "Speed", "Share the link of this piece", and "Open the drawer" with no
-  key. The
-  tooltip of the seek bar adds the time under the pointer before its text, "1:23 · Seek (← →,
+  full screen (F)", and "Speed", "Share the link of this piece", and "Open the drawer" with no key.
+  The tooltip of the seek bar adds the time under the pointer before its text, "1:23 · Seek (← →,
   Home)", and follows the pointer. The link to GitHub shows "Pawchestra on GitHub". The tooltips
   keep their keys, although the mockup shows only the names, because they are the only visible hint
   of the keys. A tooltip follows WCAG 1.4.13, and never shows for a touch. A bar that hides hides
@@ -600,11 +589,12 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
   has the focus. A screen reader skips it, because `aria-label` and `aria-keyshortcuts` give the
   name and the key.
 - **Icons**: inline SVG, 20 × 20, stroke width 1.75, round caps and joins, `currentColor`
-  (`ui/icons.ts`). "Cinematic camera" shows an open clapperboard. It reads as film at 20 px,
-  with the stroke weight of the other icons. A movie camera with two reels is too busy at 20 px,
-  a frame with filled letterbox bars reads as a card, a film strip reads as a media file, and a
-  still camera looks like a button that takes a photo. "Note lights" shows three notes of a roll
-  below a spark. "Sheet music" shows three staff lines and one note. A play line through three notes read as letters at 20 px.
+  (`ui/icons.ts`). "Cinematic camera" shows an open clapperboard. It reads as film at 20 px, with
+  the stroke weight of the other icons. A movie camera with two reels is too busy at 20 px, a frame
+  with filled letterbox bars reads as a card, a film strip reads as a media file, and a still camera
+  looks like a button that takes a photo. "Note lights" shows three notes of a roll below a spark.
+  "Sheet music" shows three staff lines and one note. A play line through three notes reads as
+  letters at 20 px.
 
 **Seat texts**
 
@@ -668,7 +658,7 @@ instant with reduced motion. Each text keeps the contrast 4.5:1 of WCAG AA over 
 | Over the stage in Free mode, until the first drag | Drag to look around |
 | Demo list, the row of the last file of the user | Your file: {title} |
 | End card, the two buttons | Play again / Next: {title} |
-| Label above a clicked animal, for 2 s | {seat name}, {animal line} |
+| Label above a clicked animal (`PICK_LABEL_MS`) | {seat name}, {animal line} |
 | Below the frame of Cinematic mode on a phone in portrait | Turn the phone for a larger film. |
 | Status after the link is in the clipboard | The link is copied. |
 | Status after the browser did not copy the link | The link did not copy. Copy it from the address bar. |
