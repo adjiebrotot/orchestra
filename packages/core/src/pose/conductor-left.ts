@@ -197,8 +197,8 @@ function mirrorBursts(beats: Float64Array, weights: Float32Array): Float32Array 
 /**
  * Gives the weight of a place that two gestures ask for, from 0 to 1 (design 5.4): smooth, so the
  * place changes its speed with no step when one weight takes over from the other. With the larger
- * of the two weights, the speed of the left wrist stepped by 0.14 m/s in one frame at 165.4 s of
- * Vivaldi "Summer" III.
+ * of the two weights, the speed of the left wrist stepped in one frame at 165.4 s of Vivaldi
+ * "Summer" III.
  */
 export function eitherWeight(a: number, b: number): number {
   return a + b - a * b;
