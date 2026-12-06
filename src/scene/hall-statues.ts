@@ -109,7 +109,7 @@ function addUrn(list: TriangleList, foot: Vec3, height: number, palette: HallPal
  * @param unit The hall unit.
  * @param palette The colors.
  */
-export function addNiche(
+function addStatue(
   list: TriangleList,
   spot: WallSpot,
   floor: number,
@@ -196,7 +196,7 @@ export function addStatues(list: TriangleList, room: HallRoom, palette: HallPale
         run.origin[0] + run.along[0] * s,
         run.origin[1] + run.along[1] * s,
       ];
-      addNiche(list, { at, inward: run.inward }, room.floorY, room.unit, palette);
+      addStatue(list, { at, inward: run.inward }, room.floorY, room.unit, palette);
     }
   }
 }
