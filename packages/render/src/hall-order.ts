@@ -71,7 +71,7 @@ export const ORDER = {
     { height: 0.012, out: 0.066, color: 'plaster', kind: HALL_KIND.ornament },
     { height: 0.008, out: 0.07, color: 'gold', kind: HALL_KIND.ornament },
   ] satisfies readonly EntablatureBand[],
-  /** The brackets under the corona; they fill the seventh band of the entablature. */
+  /** The brackets under the corona. They fill the seventh band of the entablature. */
   modillion: { perBay: 4, half: 0.007, out: 0.062 },
   /** The belt on each slat wall at the base line of the order, on which its pilasters stand. */
   belt: [

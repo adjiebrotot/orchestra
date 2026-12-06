@@ -10,7 +10,7 @@ import { OCTAHEDRON_AXES, OCTAHEDRON_FACES, mix, normalOf } from './venue-mesh.t
  */
 
 /**
- * In linear values. It is dim beside the moon ({@link MOON}); with a stronger sky light, all the
+ * In linear values. It is dim beside the moon ({@link MOON}). With a stronger sky light, all the
  * roofs and the hills behind the square were one flat lavender.
  */
 const SKY_LIGHT: Rgb = [0.024, 0.029, 0.072];

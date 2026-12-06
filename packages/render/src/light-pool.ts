@@ -34,7 +34,7 @@ export const LIGHT_POOL = {
    */
   spotBoost: 2.5,
   /**
-   * In stage sides. The pool of `orchestra-latest.png` reaches from the piano to the cellos; a
+   * In stage sides. The pool of `orchestra-latest.png` reaches from the piano to the cellos. A
    * radius of 2 m lit only the stage near the podium.
    */
   spotRadiusX: 0.4,

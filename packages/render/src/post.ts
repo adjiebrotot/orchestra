@@ -219,7 +219,7 @@ export function bloomSizes(width: number, height: number, levels: number): [numb
   return sizes;
 }
 
-/** Creates a float render target; `packed` has no alpha channel. */
+/** Creates a float render target. `packed` has no alpha channel. */
 function floatTarget(
   width: number,
   height: number,

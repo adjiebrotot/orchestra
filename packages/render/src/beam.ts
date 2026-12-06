@@ -524,7 +524,7 @@ function coneUniforms(stageSide: number, color: string = BEAM_LOOK.color) {
   };
 }
 
-/** Made at the first haze; each layout build uses the same texels. */
+/** Made at the first haze. Each layout build uses the same texels. */
 let noiseData: Uint8Array | null = null;
 
 function noiseTexture(): Data3DTexture {

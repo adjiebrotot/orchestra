@@ -125,7 +125,7 @@ const BAND_COVERAGE = /* glsl */ `
 }
 `;
 
-/** The normal of a round wire across the band; a wide swing spreads it toward the face. */
+/** The normal of a round wire across the band. A wide swing spreads it toward the face. */
 const BAND_NORMAL = /* glsl */ `
 {
   float width = vBandRadius + vBandSwing;

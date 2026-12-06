@@ -68,7 +68,7 @@ export const SIDE_LIGHT = {
 export const BACK_ROW_LIGHT = {
   /**
    * The position of the light at the right, in stage sides. Lower than the side lights so the
-   * floor behind the back row gets less light; from 1.7 S it got about 1.8 times as much.
+   * floor behind the back row gets less light. From 1.7 S it got about 1.8 times as much.
    */
   position: [1.2, 1.0, 0.6],
   /** The aim of the light at the right, in stage sides: the chests of the back row at the left. */
@@ -553,9 +553,9 @@ function createKeyLight(
 }
 
 interface LightOptions {
-  /** The default is true; the gallery passes false. */
+  /** The default is true. The gallery passes false. */
   readonly beam?: boolean;
-  /** The default is true; the gallery passes false. */
+  /** The default is true. The gallery passes false. */
   readonly backRows?: boolean;
   readonly palette?: StageLightPalette;
   readonly beamPalette?: BeamPalette;

@@ -357,7 +357,7 @@ export class StageCamera {
     return [x, y, z];
   }
 
-  /** True after the view left the default view; a reset makes it false (design 2.5). */
+  /** True after the view left the default view. A reset makes it false (design 2.5). */
   get moved(): boolean {
     return this.#moved;
   }

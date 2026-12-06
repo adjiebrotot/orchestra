@@ -42,7 +42,7 @@ export const ORGAN = {
   back: 0.01,
   plane: 0.035,
   post: { width: 0.016, out: 0.012 },
-  /** The sections of the right half, from the middle outward; the left half mirrors the others. */
+  /** The sections of the right half, from the middle outward. The left half mirrors the others. */
   sections: [
     { width: 0.198, out: 0.06, front: 0.6, pipes: [3, 5, 3], length: 0.52, step: -0.01, top: 0.58 },
     { width: 0.126, out: 0, front: 1, pipes: [9], length: 0.24, step: 0.018, top: 0.34 },

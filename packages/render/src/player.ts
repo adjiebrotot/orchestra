@@ -650,7 +650,7 @@ function applyStrings(mesh: SkinnedMesh, swings: Float32Array | null | undefined
   }
 }
 
-/** `angle` is in radians; a positive turn moves the front of the key down (design 4.6). */
+/** `angle` is in radians. A positive turn moves the front of the key down (design 4.6). */
 function turnKey(
   keys: PianoKeys,
   bind: Float32Array,

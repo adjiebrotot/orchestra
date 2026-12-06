@@ -43,7 +43,7 @@ const TIMBER = {
   /** Weathered wood has no sheen. */
   gloss: 0.22,
   /**
-   * The baked light of the skirt, as a part of its base color; the key light does not reach the
+   * The baked light of the skirt, as a part of its base color. The key light does not reach the
    * skirt.
    */
   sideGlow: 1,

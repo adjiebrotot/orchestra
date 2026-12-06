@@ -224,7 +224,7 @@ const BANKS = {
 } as const;
 
 /**
- * Adds the snow banks at the foot of the stage; only the back sides have a bank, as in
+ * Adds the snow banks at the foot of the stage. Only the back sides have a bank, as in
  * `town-target.webp`. `outline` holds the corners (x and z, counterclockwise from above), `snow`
  * is in linear values, and `sides` holds the index of the first corner of each side with a bank.
  */

@@ -109,7 +109,7 @@ export const HALL = {
   glow: { rail: 0.45, wall: 0.7, chandelier: 0.9 },
   /**
    * The cell size of the see-through test ({@link SeeThrough}), in meters. A cell of 0.5 m gave
-   * 8,800 boxes and 1.0 ms a frame; a cell of 1 m gives 1,950 boxes and 0.3 ms.
+   * 8,800 boxes and 1.0 ms a frame. A cell of 1 m gives 1,950 boxes and 0.3 ms.
    */
   seeCell: 1,
   /**
@@ -247,7 +247,7 @@ export function hallUnit(stageSide: number): number {
   return Math.max(stageSide, HALL.minUnit);
 }
 
-/** Gives the plan of the room in meters (design 4.5, hall; `stageSide` in meters). */
+/** Gives the plan of the room in meters (design 4.5, hall). `stageSide` is in meters. */
 export function hallRoom(stageSide: number): HallRoom {
   const unit = hallUnit(stageSide);
   const floorY = -STAGE_THICKNESS;
@@ -583,8 +583,8 @@ export function hallShell(stageSide: number): readonly [Vec3, Vec3] {
 }
 
 /**
- * Creates the hall in steps (`stageSide` in meters; design 4.5, hall, and 7.2). The meshes take no
- * light and cast no shadow, so they cost one draw call each.
+ * Creates the hall in steps (design 4.5, hall, and 7.2). `stageSide` is in meters. The meshes take
+ * no light and cast no shadow, so they cost one draw call each.
  */
 export function* createHallSteps(stageSide: number): Steps<Group> {
   const data = yield* buildHallSteps(stageSide);

@@ -129,7 +129,7 @@ function addBand(
     const b = point(low, k + 1);
     const c = point(high, k + 1);
     const d = point(high, k);
-    // The normal of [a, d, c] faces out of the axis; the reverse order faces in.
+    // The normal of [a, d, c] faces out of the axis. The reverse order faces in.
     const [lowColor, highColor] = colors;
     if (inside) {
       list.add([a, b, c], highColor, axis, 0, [0, 0, 0]);

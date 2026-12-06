@@ -148,8 +148,8 @@ function addBoards(builder: MeshBuilder, room: HallRoom): void {
 }
 
 /**
- * Gives the parts of the stage of the concert hall (design 4.5, hall; `stageSide` in meters). The
- * front of the stage and its edge are in the shell of the hall (`addApron()`), so `addEdge` is
+ * Gives the parts of the stage of the concert hall (design 4.5, hall). `stageSide` is in meters.
+ * The front of the stage and its edge are in the shell of the hall (`addApron()`), so `addEdge` is
  * empty.
  */
 function hallStageParts(stageSide: number): StageParts {
@@ -162,7 +162,9 @@ function hallStageParts(stageSide: number): StageParts {
   };
 }
 
-/** Gives the style of the stage of the concert hall (design 4.5, hall; `stageSide` in meters). */
+/**
+ * Gives the style of the stage of the concert hall (design 4.5, hall). `stageSide` is in meters.
+ */
 export function hallStage(stageSide: number): StageStyle {
   return { parts: hallStageParts(stageSide), surface: WALNUT_STAGE.surface };
 }
