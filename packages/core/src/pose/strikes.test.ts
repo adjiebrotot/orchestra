@@ -13,17 +13,15 @@ import type { Strike, StrikeGroup, StrikeState, StrikeTarget, StrikeTrack } from
 
 const UP: Vec3 = [0, 1, 0];
 
-/** A target at x on a head 0.7 m high. */
 function at(x: number): StrikeTarget {
   return { point: [x, 0.7, -0.5], normal: UP };
 }
 
-/** A group of strikes with the loudness 2/3: a gesture size of 1. */
+/** A loudness of 2/3 gives a gesture size of 1. */
 function group(start: number, ...xs: number[]): StrikeGroup {
   return { start, loudness: 2 / 3, targets: xs.map(at) };
 }
 
-/** Shows the strikes of a hand as `start:x`. */
 function show(strikes: readonly Strike[]): string[] {
   return strikes.map((s) => `${s.start}:${s.point[0]}`);
 }
@@ -62,8 +60,6 @@ describe('alternateHands (design 5.3)', () => {
   });
 
   it('keeps a hand from crossing the other hand in a fast run', () => {
-    // A run up to the right: the left hand would cross the right hand at 0.4 s and 0.6 s, so the
-    // right hand strikes again.
     const [left, right] = alternateHands([
       group(0, -0.4),
       group(0.2, 0),
@@ -74,8 +70,6 @@ describe('alternateHands (design 5.3)', () => {
     expect(show(left)).toEqual(['0:-0.4', '0.8:0.1']);
     expect(show(right)).toEqual(['0.2:0', '0.4:0.2', '0.6:0.4']);
     const [down] = alternateHands([group(0, 0.4), group(0.2, 0.2), group(0.4, -0.2)]);
-    // The right hand strikes 0.4, then the left hand 0.2, then the left hand again at -0.2,
-    // because the right hand would cross it.
     expect(show(down)).toEqual(['0.2:0.2', '0.4:-0.2']);
   });
 
@@ -99,7 +93,6 @@ describe('strikeStateAt (design 5.3)', () => {
     const strike = stateAt(track, 1);
     expect(strike.point).toEqual([0.3, 0.7, -0.5]);
     expect(strike.height).toBe(0);
-    // The head comes down before the start and goes up after it.
     const before = stateAt(track, 1 - 0.001).height;
     const after = stateAt(track, 1 + 0.001).height;
     expect(before).toBeGreaterThan(0.001);

@@ -27,19 +27,14 @@ import type { PosedSkeleton } from './test-kinematics.ts';
 import { NOT_STARTED, PLAYING, allAudible, firstPlayers, sceneOf } from './test-scene.ts';
 import type { ScenePlayer } from './test-scene.ts';
 
-/** The timpani keys: two notes on each of the four kettles, then a roll on one kettle. */
+/** The timpani keys: two notes on each of the four kettles. */
 const TIMPANI_KEYS = [38, 41, 45, 47, 50, 53, 55, 57] as const;
 
 /** The keys of the Orchestra kit: bass drum, snare drum, cymbals, triangle, and tambourine. */
 const DRUM_KEYS = [35, 38, 57, 81, 54, 35, 38, 57, 81, 54] as const;
 
-/** The xylophone keys: naturals and sharps, low and high. */
 const XYLOPHONE_KEYS = [72, 73, 79, 84, 90, 96, 101, 74] as const;
 
-/**
- * The timpani, the percussion of the Orchestra kit, and the xylophone at 120 BPM, one note each
- * 0.5 s, then a fast roll of the timpani.
- */
 const FILE: SmfFile = {
   tracks: [
     [tempo(0, 120)],
@@ -97,17 +92,14 @@ function offsetOf(player: ScenePlayer): number {
   return scene.plan.players[player.index]?.timeOffset ?? 0;
 }
 
-/** Gives a point of a flat list of points. */
 function pointOf(list: Float64Array, i: number): Vector3 {
   return new Vector3(list[3 * i] ?? 0, list[3 * i + 1] ?? 0, list[3 * i + 2] ?? 0);
 }
 
-/** Gives the target of a piece of the player in the bind pose. */
 function bindPoint(player: ScenePlayer, point: PiecePoint): Vector3 {
   return new Vector3(...placePoint(player.model.pieces, point));
 }
 
-/** Gives the posed head of the mallet of a hand. */
 function malletHead(posed: PosedSkeleton, side: 'L' | 'R'): Vector3 {
   const bone = side === 'L' ? 'malletL' : 'malletR';
   const target = posed.model.instrument.targets.find(
@@ -119,7 +111,6 @@ function malletHead(posed: PosedSkeleton, side: 'L' | 'R'): Vector3 {
   return new Vector3(...posedPiecePoint(posed, { bone, at: target.from }));
 }
 
-/** Gives each strike of a track: the time of the note and the target. */
 function strikesOf(hand: StrikeTrack | null): { start: number; point: Vector3 }[] {
   return Array.from(hand?.starts ?? [], (start, i) => ({
     start,
@@ -134,7 +125,6 @@ describe('percussionTracks (design 5.3)', () => {
     expect(kettleOf(44, 4)).toBe(1);
     expect(kettleOf(48, 4)).toBe(2);
     expect(kettleOf(57, 4)).toBe(3);
-    // With two kettles, a high note plays on the smaller kettle.
     expect(kettleOf(57, 2)).toBe(1);
     expect(kettleOf(30, 3)).toBe(0);
     expect(TIMPANI.keys[1]).toEqual([41, 48]);
@@ -334,7 +324,6 @@ describe('posePercussion (design 5.3, 4.7)', () => {
     const turn = (bone: BoneName): number =>
       turnOf(pose?.rotations ?? new Float32Array(0), boneIndex(bone));
     expect(turn('fingersR')).toBeCloseTo(GRIP_CURL, 5);
-    // The free arm hangs as in the rest pose, with open fingers.
     for (const bone of ['upperArmL', 'forearmL', 'handL', 'fingersL'] as const) {
       const at = boneIndex(bone) * 4;
       expect([...(pose?.rotations.subarray(at, at + 4) ?? [])], bone).toEqual(

@@ -62,30 +62,25 @@ import {
 } from './strikes.ts';
 import type { Strike, StrikeGroup, StrikeState, StrikeTarget, StrikeTrack } from './strikes.ts';
 
-/** The strike data of the two hands. A hand with no strikes has `null`. */
 interface PercussionTracks {
   readonly left: StrikeTrack | null;
   readonly right: StrikeTrack | null;
-  /** The side move of the body behind the notes (`PercussionHold.side`), or `null`. */
   readonly side: SideTrack | null;
   /**
-   * The long rests in which the sticks go to their set position (`PercussionHold.set`), or the
-   * hand cymbals go down, or `null` for another hold or a ready hold ({@link setRests}).
+   * The long rests in which the sticks go to their set position, or the hand cymbals go down
+   * ({@link setRests}).
    */
   readonly rests: Float64Array | null;
-  /** The damps of the hand cymbals against the chest (`PercussionHold.damp`), or `null`. */
   readonly damp: DampTrack | null;
-  /** The follow move of the hand cymbals after a crash ({@link CRASH_MOTION}), or `null`. */
+  /** The follow move of the hand cymbals after a crash ({@link CRASH_MOTION}). */
   readonly ring: DampTrack | null;
-  /** The switches and the rolls of the small percussion player, or `null`. */
   readonly small: SmallTracks | null;
-  /** The strikes that swing the plate of a suspended cymbal ({@link cymbalSwingAt}), or `null`. */
+  /** The strikes that swing the plate of a suspended cymbal ({@link cymbalSwingAt}). */
   readonly swing: Float64Array | null;
 }
 
 /** The motion of the small percussion player with the held tambourine (design 5.3). */
 export interface SmallTracks {
-  /** The switches between the triangle and the held tambourine. */
   readonly switches: SwitchTrack;
   /**
    * The rolls of the held tambourine, three numbers for each, sorted: the start, the end, and 1
@@ -104,17 +99,10 @@ export interface SmallTracks {
  * two beats before an entrance (`docs/reference/percussion-technique.md` 6).
  */
 const SET_MOTION = {
-  /**
-   * A rest of at least this length takes the set position. The rest starts at the end of the move
-   * of the hands after the strike before it, such as a damp, and ends at the next strike.
-   */
+  /** A rest of at least this length takes the set position. */
   restBeats: 6,
-  /** The sticks go down to the set position in this time after the last strike. */
   lowerBeats: 1,
-  /**
-   * The sticks lift from the set position from this time before the next strike to the time of
-   * {@link liftEndBeats} before it. The lift of the strike from the rest height follows.
-   */
+  /** The sticks lift from the set position from this time before the next strike. */
   liftStartBeats: 2,
   /** The lift from the set position ends this time before the next strike. */
   liftEndBeats: 1,
@@ -123,19 +111,12 @@ const SET_MOTION = {
 } as const;
 
 /**
- * Finds the long rests of a player in which the sticks go to their set position (design 5.3).
- * Before the first strike, the sticks stay in the set position until the lift before it, and after
- * the last strike, they go down and stay. A rest counts from the end of the move of the hands
- * after its first strike, because the lowering starts there. A rest that counted from the strike
- * could end its lowering after its lift, and the sticks then jumped back to the playing position
- * in one frame. A rest whose lowering ends after the start of its lift keeps the playing position.
- *
- * @param starts The starts of the strikes of the player, sorted.
- * @param beats The times of the conducted beats, sorted.
- * @param after The end of the move of the hands after each strike, such as a damp, in the order
- *   of `starts`. The lowering starts there. A strike with no value starts it at the strike.
- * @returns Four times for each rest: the start and the end of the lowering, and the start and the
- *   end of the lift. A rest with no lowering or no lift has infinite times there.
+ * Finds the long rests in which the sticks go to their set position (design 5.3). A rest counts
+ * from the end of the move of the hands after its first strike (`after`), because the lowering
+ * starts there. A rest that counted from the strike could end its lowering after its lift, and the
+ * sticks then jumped back to the playing position in one frame. `starts` and `beats` are sorted.
+ * Returns four times for each rest: the start and the end of the lowering, and the start and the
+ * end of the lift. A rest with no lowering or no lift has infinite times there.
  */
 function setRests(
   starts: readonly number[],
@@ -169,29 +150,19 @@ function setRests(
   return Float64Array.from(rests);
 }
 
-/**
- * The swing of the plate of a suspended cymbal after a strike (design 5.3). The plate rocks on the
- * felt of its stand: a damped sine of the time since each strike.
- */
+/** The swing of the plate of a suspended cymbal after a strike (design 5.3). */
 const CYMBAL_SWING = {
-  /** The largest tilt of one strike of the loudness 1, in radians. */
   angle: 3 * MathUtils.DEG2RAD,
-  /** The rate of the swing, in swings for each second. */
   hz: 1.4,
-  /** The time in which the swing falls to 1/e, in seconds. */
   decaySec: 0.9,
-  /** The largest tilt of the sum of the strikes, in radians, for a roll. */
   maxAngle: 4 * MathUtils.DEG2RAD,
 } as const;
 
 /**
- * Gives the tilt of the plate of a suspended cymbal at a song time (design 5.3): the sum of a
- * damped sine for each strike before the time. The sum of the swings of a linear rocker makes no
- * jump at a strike, and the pose keeps no state.
- *
- * @param swings Two numbers for each strike, sorted: the start and the size of the strike.
- * @param time The song time of the note layer.
- * @returns The tilt around x, in radians: a positive tilt lowers the near edge.
+ * Gives the tilt of the plate of a suspended cymbal around x, in radians (design 5.3): a positive
+ * tilt lowers the near edge. The sum of the swings of a linear rocker makes no jump at a strike,
+ * and the pose keeps no state. `swings` holds two numbers for each strike, sorted: the start and
+ * the size of the strike.
  */
 export function cymbalSwingAt(swings: Float64Array, time: number): number {
   const s = CYMBAL_SWING;
@@ -211,12 +182,8 @@ export function cymbalSwingAt(swings: Float64Array, time: number): number {
 }
 
 /**
- * Gives the weight of the playing position against the set position at a song time (design 5.3):
- * 0 in the set position of a long rest, and 1 in a passage.
- *
- * @param rests The long rests of the player ({@link setRests}).
- * @param time The song time of the note layer.
- * @returns The weight, from 0 to 1.
+ * Gives the weight of the playing position against the set position, from 0 in the set position of
+ * a long rest to 1 in a passage (design 5.3).
  */
 export function setWeightAt(rests: Float64Array, time: number): number {
   for (let k = 0; k + 3 < rests.length; k += 4) {
@@ -241,19 +208,8 @@ export function setWeightAt(rests: Float64Array, time: number): number {
 }
 
 /**
- * Calculates the strike data of the two hands of a percussion player (design 5.3). The notes that
- * start within 50 ms of each other strike together ({@link chordStrikes}). A fast roll strikes
- * only on some of its notes ({@link thinRolls}). A hold with a side move
- * (`PercussionHold.side`) moves the body toward the mean side place of the targets of each strike
- * group.
- *
- * @param rig The points of the player.
- * @param notes The notes of the player, sorted by start.
- * @param loudness The loudness of each note, in the order of `notes`.
- * @param amplitude The seeded amplitude of the player.
- * @param beats The times of the conducted beats, sorted: the lift before an entry and the set
- *   position of a long rest follow them.
- * @returns The strike data of each hand.
+ * Calculates the strike data of the two hands of a percussion player (design 5.3). `notes` and
+ * `beats` are sorted, and `loudness` is in the order of `notes`.
  */
 export function percussionTracks(
   rig: PercussionRig,
@@ -266,7 +222,6 @@ export function percussionTracks(
   const noteGroups = groupChords(notes, loudness);
   const runs = rig.switch ? instrumentRuns(noteGroups) : null;
   const chords = chordStrikes(rig, notes, noteGroups, runs);
-  // A fast roll keeps the strikes of a rate that reads as a roll: two hands in turn, or one hand.
   const kept = thinRolls(
     chords,
     hold.hands === 'alternate' || hold.hands === 'sides'
@@ -308,9 +263,6 @@ export function percussionTracks(
           damp,
         )
       : null;
-  // A hold with a set position and no ready pose puts the sticks there in a long rest, and the
-  // hand cymbals go down. The move down starts after the damp and the follow move of the last
-  // strike.
   const rests =
     (hold.set || hold.hands === 'pair') && !hold.ready
       ? setRests(
@@ -332,7 +284,6 @@ export function percussionTracks(
           ),
         }
       : null;
-  // Each strike of a suspended cymbal swings its plate (`CYMBAL_SWING`).
   const plateSwings =
     hold === SUSPENDED_CYMBAL_HOLD
       ? Float64Array.from(groups.flatMap((g) => [g.start, g.loudness * amplitude]))
@@ -340,37 +291,21 @@ export function percussionTracks(
   return { left, right, side, rests, damp, ring, small, swing: plateSwings };
 }
 
-/**
- * Tells if a note group is a note of a run of the tambourine that the left paw holds.
- *
- * @param runs The runs of the player ({@link instrumentRuns}).
- * @param group The note group.
- * @returns True for a held tambourine note.
- */
 function inHeldRun(runs: readonly InstrumentRun[], group: StrikeGroup | NoteGroup): boolean {
   return runs.some(
     (run) => run.held && group.start >= run.start - 1e-9 && group.start <= run.end + 1e-9,
   );
 }
 
-/** The strikes of the small percussion player with the rolls of the held tambourine. */
 interface TambourineRolls {
-  /** The kept strike groups, with no target in a roll. */
   readonly groups: StrikeGroup[];
-  /** The rolls (`SmallTracks.rolls`). */
   readonly rolls: Float64Array;
 }
 
 /**
- * Finds the rolls of the held tambourine (design 5.3): a run of notes of the held tambourine,
- * each within `TRIANGLE_ROLL.rollSec` of the note before it. A loud roll is a shake roll of the
- * left forearm, and a soft roll is a thumb roll along the rim, as a real player plays a long note
- * (`docs/reference/percussion-technique.md` 8). The right paw does not strike the notes of a roll.
- *
- * @param chords All strike groups of the player, sorted by start.
- * @param groups The kept strike groups, sorted by start.
- * @param runs The runs of the player.
- * @returns The kept groups with no target in a roll, and the rolls.
+ * Finds the rolls of the held tambourine (design 5.3). A loud roll is a shake roll of the left
+ * forearm, and a soft roll is a thumb roll along the rim, as a real player plays a long note
+ * (`docs/reference/percussion-technique.md` 8). `chords` and `groups` are sorted by start.
  */
 function tambourineRolls(
   chords: readonly StrikeGroup[],
@@ -411,16 +346,8 @@ function tambourineRolls(
 }
 
 /**
- * Gives the targets of each note group of a percussion player (design 5.3). A drum player strikes
- * its own instrument for each of its notes, also for the notes of another key group (design 3.8).
- * Of a chord of the small percussion player, the triangle sounds unless all notes are the
- * tambourine. A timpani hold with a pair of front kettles (`PercussionHold.pair`) plays each note
- * on one of them.
- *
- * @param rig The points of the player.
- * @param notes The notes of the player, sorted by start.
- * @param noteGroups The note groups of the notes, sorted by start.
- * @returns One strike group for each note group.
+ * Gives the targets of each note group (design 5.3). A drum player strikes its own instrument for
+ * each of its notes, also for the notes of another key group (design 3.8).
  */
 function chordStrikes(
   rig: PercussionRig,
@@ -430,7 +357,6 @@ function chordStrikes(
 ): StrikeGroup[] {
   const { hold, instrument } = rig;
   const kettles = instrument === 'timpani' ? rig.targets.size : 4;
-  // With a pair of front kettles, a note below the middle key of the part plays on the left one.
   const pair = hold.pair;
   const [frontL, frontR] = frontKettles(kettles);
   let lowest = Infinity;
@@ -444,8 +370,6 @@ function chordStrikes(
   const keyOf = (pitch: number): number =>
     pair ? (pitch < middle ? frontL : frontR) : targetKeyOf(instrument, pitch, kettles, shift);
   return noteGroups.map((group): StrikeGroup => {
-    // The right paw strikes the held tambourine near the rim for a soft note, and nearer to the
-    // middle for a louder note (`TAMBOURINE_HOLD`).
     if (rig.switch && runs && onlyTambourine(group) && inHeldRun(runs, group)) {
       const { head, toRight } = rig.switch;
       const t = TAMBOURINE_HOLD;
@@ -476,20 +400,6 @@ function chordStrikes(
   });
 }
 
-/**
- * Gives the strikes of a percussion player to its hands and calculates the strike data of each
- * hand (design 5.3). An alternate hold shares the strikes between the two hands
- * ({@link alternateHands}), and a hold of two sides gives each hand the targets on its side
- * ({@link sideHands}). The pair of hand cymbals strikes each note with both hands, and a louder
- * crash meets higher. Another hold strikes with the right hand alone.
- *
- * @param rig The points of the player.
- * @param groups The strike groups of the player, sorted by start.
- * @param side The side move of the body behind the notes, or `null`.
- * @param amplitude The seeded amplitude of the player.
- * @param beats The times of the conducted beats, sorted.
- * @returns The strike data of the left and the right hand, `null` for a hand with no strikes.
- */
 function handTracks(
   rig: PercussionRig,
   groups: readonly StrikeGroup[],
@@ -501,7 +411,6 @@ function handTracks(
   // With a gap, a hand waits at its rest target before its first strike, and the other hand keeps
   // the gap from that place.
   const waits = hold.gap > 0;
-  // Each strike point rises out of its surface by the radius of the mallet head (ballLift).
   const lifted = (s: Strike, offset: Vec3): Vec3 => {
     const [nx, ny, nz] = s.normal;
     const lift = hold.ballLift;
@@ -516,7 +425,6 @@ function handTracks(
       beats,
     );
   if (hold.hands === 'sides') {
-    // With a pair of front kettles, each paw waits over the kettle of its side.
     const [frontL, frontR] = frontKettles(rig.targets.size);
     const [strikesL, strikesR] = sideHands(
       groups,
@@ -548,7 +456,6 @@ function handTracks(
     if (!target) {
       return [];
     }
-    // A louder crash of the hand cymbals meets higher.
     const raise = hold.hands === 'pair' ? CRASH_MOTION.raise * rig.headHeight * g.loudness : 0;
     return [{ ...offsetTarget(target, [0, raise, 0]), start: g.start, loudness: g.loudness }];
   });
@@ -557,15 +464,8 @@ function handTracks(
 }
 
 /**
- * Moves the strikes of a triangle roll into the closed corner ({@link TRIANGLE_ROLL}). A roll is a
- * run of notes on the triangle, each within `rollSec` of the note before it. Its kept strikes
- * ({@link thinRolls}) strike the two sides of the corner in turn, from inside, from the bottom
- * side. Another strike keeps the outer face of the right side.
- *
- * @param rig The points of the small percussion player.
- * @param chords All strikes of the player, sorted by start.
- * @param groups The kept strikes, sorted by start.
- * @returns The kept strikes with the roll targets.
+ * Moves the strikes of a triangle roll into the closed corner ({@link TRIANGLE_ROLL}). Its kept
+ * strikes strike the two sides of the corner in turn, from inside, from the bottom side.
  */
 function triangleRolls(
   rig: PercussionRig,
@@ -575,7 +475,6 @@ function triangleRolls(
   const bar = rig.targets.get(0);
   const corner = TRIANGLE_ROLL.keys.map((key) => rig.targets.get(key));
   const onBar = (g: StrikeGroup | undefined): boolean => !!g && g.targets[0] === bar;
-  // The spans of the rolls: from the first to the last note of each run.
   const spans: [number, number][] = [];
   for (const [i, g] of chords.entries()) {
     const before = chords[i - 1];
@@ -605,10 +504,6 @@ function triangleRolls(
 /**
  * Gives the times at which the moves after each strike end their stay at the place: the start of
  * the move back of the last window that starts before the next strike, or the strike itself.
- *
- * @param groups The strikes, sorted by start.
- * @param tracks The moves after the strikes.
- * @returns One time for each strike.
  */
 function afterEnds(
   groups: readonly StrikeGroup[],
@@ -633,20 +528,8 @@ function afterEnds(
 }
 
 /**
- * Finds the damps of a player (`PercussionHold.damp`, design 5.3). A note is damped at its end
- * when the silence to the next note of the player is at least `restSec`. The hand cymbals go to
- * the chest: the move starts at the crash of the note and ends before the next lift. The free paw
- * of the bass drum goes to the far head, and the paw that did not strike a note of the suspended
- * cymbal grips its rim: the move starts after the rebound of the strike, and ends at the next note
- * or before the next lift of a paw. The paw of the timpani that struck the note lays its end on the
- * head, until the next note or the next lift of that paw. The key of each window is the hand: 0
- * for the left hand, and 1 for the right hand.
- *
- * @param rule The rule of the damp.
- * @param groups The note groups of the player, sorted by start.
- * @param left The strikes of the left hand, or `null`.
- * @param right The strikes of the right hand: the hand cymbals, the beater, or the right mallet.
- * @returns The damps.
+ * Finds the damps of a player (`PercussionHold.damp`, design 5.3). The key of each window is the
+ * hand: 0 for the left hand, and 1 for the right hand.
  */
 function dampTrackOf(
   rule: DampRule,
@@ -657,7 +540,6 @@ function dampTrackOf(
 ): DampTrack {
   const m = DAMP_MOTION;
   const wishes: DampWish[] = [];
-  // The last strike of a hand at or before a time, or -1.
   const lastOf = (track: StrikeTrack | null, time: number): number =>
     track ? lastAtOrBefore(track.starts, time + 1e-6) : -1;
   for (const [k, g] of groups.entries()) {
@@ -688,7 +570,6 @@ function dampTrackOf(
     const rightLater = (right.starts[i] ?? -Infinity) > (left?.starts[j] ?? -Infinity);
     const free =
       rule.kind === 'palm' || (rule.kind === 'edge' ? rightLater : !rightLater) ? left : right;
-    // The next lift of a paw with a mallet.
     const liftOf = (track: StrikeTrack | null): number =>
       track ? (track.upStarts[lastOf(track, g.start) + 1] ?? Infinity) : Infinity;
     // A paw of the timpani muffles its own kettle, so only its own next lift ends the muffle.
@@ -715,15 +596,9 @@ function dampTrackOf(
 }
 
 /**
- * Finds the follow moves of the hand cymbals after each crash ({@link CRASH_MOTION}): the plates
- * turn out from the crash, and turn back before the damp of the note or the next lift. A crash
- * with too little time has no follow move, so a short note goes to the chest at once. The key of
- * each move is the loudness of its crash.
- *
- * @param crashes The crashes.
- * @param loudness The loudness of each crash.
- * @param damps The damps of the crashes.
- * @returns The follow moves.
+ * Finds the follow moves of the hand cymbals after each crash ({@link CRASH_MOTION}). A crash with
+ * too little time has no follow move, so a short note goes to the chest at once. The key of each
+ * move is the loudness of its crash.
  */
 function ringTrack(
   crashes: StrikeTrack,
@@ -756,13 +631,6 @@ function ringTrack(
   return dampTrack(wishes);
 }
 
-/**
- * Finds the target of the nearest key, for a key that the instrument does not have.
- *
- * @param rig The points of the player.
- * @param key The key of the target.
- * @returns The target, or `undefined` if the instrument has no targets.
- */
 function nearestTarget(rig: PercussionRig, key: number): StrikeTarget | undefined {
   let best: StrikeTarget | undefined;
   let distance = Infinity;
@@ -775,17 +643,13 @@ function nearestTarget(rig: PercussionRig, key: number): StrikeTarget | undefine
   return best;
 }
 
-/** The motion of the two hands of a percussion player at one time. */
 export interface PercussionState {
   readonly left: StrikeState;
   readonly right: StrikeState;
-  /** The damp of the hand cymbals against the chest (`PercussionHold.damp`). */
   readonly damp: DampState;
   /** The follow move of the hand cymbals after a crash ({@link CRASH_MOTION}). */
   readonly ring: DampState;
-  /** The switch of the small percussion player between the triangle and the tambourine. */
   readonly swap: SwitchState;
-  /** The small percussion player at the held tambourine ({@link smallStateAt}). */
   readonly small: SmallState;
 }
 
@@ -793,9 +657,7 @@ export interface PercussionState {
 interface SmallState {
   /** The roll of the held tambourine: -1 for no roll, 0 for a thumb roll, 1 for a shake roll. */
   roll: number;
-  /** The share of the time of the roll, from 0 to 1. */
   rollShare: number;
-  /** The time since the start of the roll, in seconds. */
   rollSec: number;
   /** The loudness of the last or the next strike of the right paw, from 0 to 1. */
   loudness: number;
@@ -807,11 +669,6 @@ interface SmallState {
   readonly point: [number, number, number];
 }
 
-/**
- * Makes a state with no roll and no loudness.
- *
- * @returns The state.
- */
 export function createSmallState(): SmallState {
   return {
     roll: -1,
@@ -827,12 +684,6 @@ export function createSmallState(): SmallState {
 /**
  * Calculates the switch, the roll, and the loudness of the strike of the right paw of the small
  * percussion player at a song time (design 5.3).
- *
- * @param small The tracks of the player, or `null` for another player.
- * @param right The strikes of the right paw, or `null`.
- * @param time The song time of the note layer.
- * @param swap Gets the switch.
- * @param out Gets the roll and the loudness.
  */
 export function smallStateAt(
   small: SmallTracks | null,
@@ -886,14 +737,12 @@ const offset = new Vector3();
 const wristBind = new Vector3();
 const grip = new Vector3();
 const homeShift = new Vector3();
-/** The chest and a shoulder of the body that only leans ({@link steadyRoll}). */
 const steadyChest = createFrame();
 const steadyShoulder = createFrame();
 const steadyPole = new Vector3();
 const steadyHead = new Vector3();
-/** The head of a mallet at the damp of its paw. */
 const dampHead = new Vector3();
-/** No move of the home of a mallet. Nothing writes it. */
+/** Nothing writes it. */
 const NO_SHIFT = new Vector3();
 const tablePole = new Vector3();
 const playPole = new Vector3();
@@ -926,18 +775,10 @@ const strikeDirection = new Vector3();
 const inward = new Vector3();
 
 /**
- * Writes the turn of a paw that holds its mallet across the forearm with no bend and the
- * direction of the mallet: the mallet points at an angle around the forearm from the direction of
- * no twist, and the top of the grip points along the forearm toward the elbow. A mallet that
- * slants toward the wrist in the bind pose keeps that slant.
- *
- * @param side The hand with a mallet.
- * @param armForearm The unit direction of the posed forearm, from the elbow to the wrist. The
- *   module vectors `acrossUp` and `acrossOut` hold its axes ({@link acrossAxes}).
- * @param angle The angle of the mallet around the forearm from the direction of no twist toward
- *   the out side of the hand, in radians.
- * @param out Gets the world rotation of the hand from the bind pose.
- * @param direction Gets the unit direction of the mallet.
+ * Writes the world rotation of a paw from the bind pose (`out`) and the unit direction of its
+ * mallet (`direction`) across `armForearm` with no bend. `angle` is around the forearm from the
+ * direction of no twist toward the out side of the hand, in radians. The module vectors `acrossUp`
+ * and `acrossOut` hold the axes of `armForearm` ({@link acrossAxes}).
  */
 function crossTurn(
   side: Extract<PercussionSide, { kind: 'mallet' }>,
@@ -958,18 +799,12 @@ function crossTurn(
 }
 
 /**
- * Writes the turn of a hand with a mallet across the forearm and the direction of the mallet,
- * for one share of the turn toward the rest direction (see `acrossHand()`). The roll of the paw
- * around the mallet comes from the rest direction, where the top of the grip points along the
- * forearm toward the elbow, and the swings carry it to the strike.
- *
- * @param side The hand with a mallet across the forearm.
- * @param armForearm The unit direction of the posed forearm, from the elbow to the wrist. The
- *   module vectors `acrossUp` and `acrossOut` hold its axes ({@link acrossAxes}).
- * @param share The share of the turn toward the rest direction, from 0 at a strike to 1. With a
- *   pitch, a share above 1 lifts the head higher than between strikes (`MalletAcross.peak`).
- * @param out Gets the world rotation of the hand from the bind pose.
- * @param direction Gets the unit direction of the mallet.
+ * Writes the world rotation (`out`) and the unit direction of the mallet (`direction`) for a hand
+ * with a mallet across the forearm, at `share` from 0 at a strike to 1 at rest (above 1 lifts the
+ * head higher with a pitch, `MalletAcross.peak`). The roll of the paw around the mallet comes from
+ * the rest direction, and the swings carry it to the strike. The module vectors `acrossUp`,
+ * `acrossOut`, and `strikeAlong` hold the axes of `armForearm` ({@link acrossAxes}) and the strike
+ * direction.
  */
 function holdTurn(
   side: Extract<PercussionSide, { kind: 'mallet' }>,
@@ -982,25 +817,20 @@ function holdTurn(
   if (!across) {
     return;
   }
-  // The rest direction across the armForearm, and the paw that holds it with no swing.
   crossTurn(side, armForearm, across.rest, out, direction);
-  // The wrist lifts the head: a out of the paw around the level axis normal to the armForearm,
-  // with no twist on the armForearm.
+  // The wrist lifts the head around the level axis normal to the forearm, with no twist on the
+  // forearm.
   level.crossVectors(armForearm, Y_AXIS);
   if (across.lift !== 0 && level.lengthSq() > 1e-8) {
     swing.setFromAxisAngle(level.normalize(), across.lift);
     out.premultiply(swing);
     direction.applyQuaternion(swing);
   }
-  // The smallest turn from the rest direction to the strike direction, by the share left. A share
-  // above 1 turns past the rest direction, away from the strike.
   swing
     .setFromUnitVectors(direction, strikeAlong)
     .slerp(NO_TURN, across.pitch === null ? share : 0);
   out.premultiply(swing);
   direction.applyQuaternion(swing);
-  // With a pitch, the paw keeps the out of the strike, and the wrist lifts the head over its
-  // spot by a share of the pitch.
   level.crossVectors(armForearm, Y_AXIS);
   if (across.pitch !== null && level.lengthSq() > 1e-8) {
     swing.setFromAxisAngle(level.normalize(), across.pitch * share);
@@ -1012,24 +842,14 @@ function holdTurn(
 /**
  * Gives the roll of a mallet in its paw that removes the side bend of the paw on the forearm at
  * a strike (design 5.3). The retarget turns each body paw in the plane of its palm toward the
- * forearm (`PAW_TURN` of `models/body-rig.ts`), but the mallet follows the hand of the player.
- * With a side bend, the shaft thus moves in the visible paw and leaves it along the fingers. The
- * hand turns around the shaft until its thumb
- * axis is normal to the forearm: then the retarget turns no paw, and the shaft stays where the
- * bind pose holds it. Of the two turns, the function takes the smaller one. When the forearm is
- * nearer to the shaft than the shaft to the fingers in the bind pose, no turn removes the side
- * bend, and the function takes the turn with the least side bend. Near the line of the shaft, the
- * roll fades out ({@link GRIP_FADE}). The paw keeps the roll through the stroke, because a roll
- * for each moment of the stroke turns the paws up to 79° in 0.01 s. A small move of the forearm
- * can change the roll by 20° where the two turns meet, so a mallet across the forearm takes the
- * roll of the body that only leans ({@link steadyRoll}).
- *
- * @param side The hand with a mallet.
- * @param direction The unit direction of the mallet at the strike, from the grip to the head.
- * @param armForearm The unit direction of the posed forearm, from the elbow to the wrist.
- * @param out The world rotation of the hand at the strike. Gets the roll, as a rotation in the
- *   axes of the hand.
- * @returns `out`.
+ * forearm (`PAW_TURN` of `models/body-rig.ts`), but the mallet follows the hand of the player;
+ * with a side bend, the shaft moves in the visible paw and leaves it along the fingers. The hand
+ * turns around the shaft until its thumb axis is normal to the forearm, so the retarget turns no
+ * paw. The paw keeps the roll through the stroke, because a roll for each moment of the stroke
+ * turns the paws up to 79° in 0.01 s. A small move of the forearm can change the roll by 20°
+ * where the two turns meet, so a mallet across the forearm takes the roll of the body that only
+ * leans ({@link steadyRoll}). `out` enters as the world rotation of the hand at the strike and
+ * gets the roll in the axes of the hand.
  */
 function gripRoll(
   side: Extract<PercussionSide, { kind: 'mallet' }>,
@@ -1067,25 +887,14 @@ function gripRoll(
 
 const GRIP_FADE = [30 * MathUtils.DEG2RAD, 10 * MathUtils.DEG2RAD] as const;
 
-/**
- * Gives the axis of a mallet in the axes of its hand, from the grip to the head.
- *
- * @param side The hand with a mallet.
- * @param out Gets the unit axis.
- * @returns `out`.
- */
+/** Gives the unit axis of a mallet in the axes of its hand, from the grip to the head. */
 function shaftOf(side: Extract<PercussionSide, { kind: 'mallet' }>, out: Vector3): Vector3 {
   return out.set(1, 0, 0).applyQuaternion(inverse.fromArray(side.inverse).invert());
 }
 
 /**
- * Turns the strike direction of a mallet up, so that its grip is at most the height of
- * `PercussionHold.gripRise` over its target (design 5.3). The heading of the mallet on the floor
- * plane stays. A mallet that slopes down less, or a hold with no limit, keeps its direction.
- *
- * @param direction The unit direction of the mallet at the strike, from the grip to the head. The
- *   function changes it.
- * @param side The hand with a mallet.
+ * Turns `direction` up so that the grip is at most `PercussionHold.gripRise` over its target,
+ * keeping its heading on the floor plane (design 5.3).
  */
 function limitRise(direction: Vector3, side: Extract<PercussionSide, { kind: 'mallet' }>): void {
   if (side.gripRise === null) {
@@ -1101,30 +910,11 @@ function limitRise(direction: Vector3, side: Extract<PercussionSide, { kind: 'ma
 }
 
 /**
- * Writes the wrist and the world rotation of a hand with a mallet across the forearm between
- * strikes (`PercussionHold.across`, design 5.3). At a strike, the mallet points from the home of
- * the hand to the target, and the grip stays at that place. A hold can turn the mallet up
- * ({@link limitRise}). The paw at rest holds the mallet
- * across the forearm, at its angle in the frame of the elbow, with the top of the grip along the
- * forearm toward the elbow, and the wrist lifts the head by `MalletAcross.lift`. Between the
- * two, the paw turns around the grip by a share of the smallest turn from the rest direction to
- * the strike direction. With `MalletAcross.pitch`, the paw keeps the turn of the strike, and the
- * wrist lifts the head by a share of the pitch around the level axis normal to the forearm, so
- * that the tip stays over its spot. The forearm comes from the
- * two-bone solution to the wrist, two times, because the wrist follows the turn of the paw. The
- * function writes the module vectors `wrist` and `turn`, and it writes the head into `point`.
- *
- * @param side The hand with a mallet across the forearm.
- * @param point The target of the mallet head. The function writes the head into it.
- * @param share The share of the turn toward the rest direction, from 0 at a strike to 1. With a
- *   pitch, a share above 1 lifts the head higher than between strikes (`MalletAcross.peak`).
- * @param joint The posed shoulder joint of the side.
- * @param pole The direction to which the elbow points, in the model axes.
- * @param shift The move of the home of the mallet, in meters: the move of the paw at a damp that
- *   keeps the direction of the mallet (`DampHand.keep`).
- * @param held The roll of the mallet in the paw ({@link steadyRoll}), in radians, or `null` for
- *   the roll that has no side bend on the forearm of this arm at the strike ({@link gripRoll}).
- * @returns The roll of the mallet in the paw, in radians: 0 for a paw with no bend rule.
+ * Writes the module values `wrist` and `turn` for a hand with a mallet across the forearm
+ * (`PercussionHold.across`, design 5.3), and writes the head into `point`. The forearm comes from
+ * the two-bone solution to the wrist, two times, because the wrist follows the turn of the paw.
+ * `pole` is in the model axes, and `held` is the roll of the mallet in the paw, in radians, or
+ * `null` for {@link gripRoll}. Returns the roll in radians.
  */
 function acrossHand(
   side: Extract<PercussionSide, { kind: 'mallet' }>,
@@ -1151,8 +941,6 @@ function acrossHand(
     forearm.subVectors(joints.wrist, joints.elbow).normalize();
     acrossAxes(forearm, upperArm.subVectors(joints.elbow, joint), arm.side, acrossUp, acrossOut);
     holdTurn(side, forearm, share, turn, along);
-    // A paw with a bend rule holds the mallet with no side bend on the forearm at the strike, and
-    // keeps that roll of the mallet in the paw through the stroke.
     if (side.strikeRoll && held === null) {
       holdTurn(side, forearm, 0, strikeTurn, strikeDirection);
       gripRoll(side, strikeDirection, forearm, rollTurn.copy(strikeTurn));
@@ -1175,19 +963,11 @@ function acrossHand(
 }
 
 /**
- * Gives the roll of a mallet across the forearm in its paw for a target (design 5.3): the roll
- * that has no side bend at the strike ({@link gripRoll}) on the arm of the body that only leans
- * over the instrument (`PercussionRig.steadyChest`). The sway, the breath, and the damp of the
- * body thus do not turn the paw around the shaft, as a real player keeps one grip. The roll of
- * the posed arm changed by up to 20° in one frame, because the forearm of the elephant stands
- * where the two turns of {@link gripRoll} meet. The function writes the module vectors of
- * {@link acrossHand}.
- *
- * @param rig The points of the player.
- * @param side The hand with a mallet across the forearm and a bend rule.
- * @param target The target of the mallet head. The function does not change it.
- * @param pole The direction to which the elbow points, in the axes of the chest.
- * @returns The roll, in radians.
+ * Gives the roll of a mallet across the forearm in its paw, in radians (design 5.3), solved on
+ * `PercussionRig.steadyChest` so that the sway, the breath, and the damp of the body do not turn
+ * the paw around the shaft. The roll of the posed arm changed by up to 20° in one frame, because
+ * the forearm of the elephant stands where the two turns of {@link gripRoll} meet. `pole` is in
+ * the axes of the chest. The function writes the module vectors of {@link acrossHand}.
  */
 function steadyRoll(
   rig: PercussionRig,
@@ -1211,21 +991,9 @@ function steadyRoll(
 }
 
 /**
- * Moves the wrist and the hand of the rest pose to the set position of the sticks
- * (`PercussionHold.set`, design 5.2). The wrist goes up from its place on the hanging arm by the
- * raise, the elbow points as on the hanging arm, and the paw turns on the forearm with no bend
- * until its stick points in across the body, level, and then up by the rise of its side. The
- * slant of the stick toward the wrist (`PercussionSide.tilt`) also points it forward.
- *
- * @param side The hand with a mallet.
- * @param set The set position.
- * @param h The head height `H` of the body, in meters: the unit of `set.raise`.
- * @param pole The direction to which the elbow of the hanging arm points, in the axes of the
- *   chest.
- * @param joint The posed shoulder joint of the side.
- * @param chest The posed frame of the chest.
- * @param wristOut The wrist of the hanging arm. Gets the wrist of the set position.
- * @param handOut Gets the world rotation of the hand.
+ * Moves `wristOut` from the hanging arm and writes `handOut` for the set position of the sticks
+ * (`PercussionHold.set`, design 5.2). `h` is the head height of the body, in meters, and `pole` is
+ * in the axes of the chest.
  */
 function setHand(
   side: Extract<PercussionSide, { kind: 'mallet' }>,
@@ -1254,15 +1022,8 @@ function setHand(
 }
 
 /**
- * Writes the world rotation of a hand whose mallet points along a direction, with the top of the
- * mallet up or toward the shoulder joint (`PercussionHold.top`).
- *
- * @param side The hand with a mallet.
- * @param direction The unit direction of the mallet, from the grip to the head.
- * @param at The head of the mallet.
- * @param joint The posed shoulder joint of the side.
- * @param out Gets the world rotation of the hand from the bind pose.
- * @returns `out`.
+ * Writes the world rotation of a hand from the bind pose whose mallet points along `direction`,
+ * with the top up or toward the shoulder joint (`PercussionHold.top`).
  */
 function topTurn(
   side: Extract<PercussionSide, { kind: 'mallet' }>,
@@ -1286,24 +1047,11 @@ function topTurn(
 }
 
 /**
- * Writes the wrist and the world rotation of a hand with a mallet (design 5.3). The head is at
- * the height of the strike state above its target, and the mallet points from the home of the
- * hand to the head, so that the mallet turns around the home in the stroke. The top of the mallet
- * points up or toward the shoulder joint (`PercussionHold.top`). With `PercussionHold.strikeRoll`,
- * the paw also turns around the shaft until it has no side bend on the forearm at the strike
- * ({@link gripRoll}), and keeps that roll through the stroke. The forearm of the strike comes
- * from the two-bone solution to the wrist on the steady arm (`PercussionRig.steadyChest`), two
- * times, because the wrist follows the roll. Thus the sway and the turn of the body at a damp do
- * not turn the paw around the shaft: with the posed arm, the right paw of the bass drummer turned
- * 54° in one frame where the two rolls of {@link gripRoll} met. The function writes the module
- * vectors `wrist` and `turn`, and it changes `point`.
- *
- * @param rig The points of the player.
- * @param side The hand with a mallet.
- * @param point The target of the mallet head. The function writes the head into it.
- * @param hand The strike state of the hand.
- * @param joint The posed shoulder joint of the side.
- * @param pole The direction to which the elbow points, in the axes of the chest.
+ * Writes the module values `wrist` and `turn` for a hand with a mallet (design 5.3), and writes
+ * the head into `point`. With `PercussionHold.strikeRoll`, the forearm of the strike comes from
+ * the two-bone solution on `PercussionRig.steadyChest`, two times, because the wrist follows the
+ * roll; with the posed arm, the right paw of the bass drummer turned 54° in one frame where the
+ * two rolls of {@link gripRoll} met. `pole` is in the axes of the chest.
  */
 function malletHand(
   rig: PercussionRig,
@@ -1342,20 +1090,8 @@ function malletHand(
 }
 
 /**
- * Writes the wrist and the world rotation of a hand with a cymbal (design 5.3,
- * {@link CRASH_MOTION}). The rims of the two plates meet at the crash point at the note start, and
- * part along the crash normal by the height of the strike state. The plates slide along their
- * faces by the slide of the strike state: the right plate down past the left plate, and the left
- * plate up by a share. After a crash, each plate turns out to the front and up, parts further,
- * and rises, by the follow weight and the loudness. At a damp, the crash point
- * goes to the chest, and the plates close. The function writes the module vectors `wrist` and
- * `turn`.
- *
- * @param rig The points of the player.
- * @param side The hand with a cymbal.
- * @param hand The strike state of the pair.
- * @param damp The damp of the pair.
- * @param ring The follow move of the pair.
+ * Writes the module values `wrist` and `turn` for a hand with a cymbal (design 5.3,
+ * {@link CRASH_MOTION}).
  */
 function plateHand(
   rig: PercussionRig,
@@ -1400,12 +1136,8 @@ function plateHand(
 }
 
 /**
- * Gives the height of the lowest corner of a posed paw.
- *
- * @param paw The corners of the paw in the bind pose, from the bind wrist.
- * @param at The posed wrist.
- * @param hand The world rotation of the hand from the bind pose.
- * @returns The height, in meters.
+ * Gives the height of the lowest corner of a posed paw, in meters. `paw` holds the corners in the
+ * bind pose, from the bind wrist.
  */
 function lowestPoint(paw: Float32Array, at: Vector3, hand: Quaternion): number {
   let low = Infinity;
@@ -1417,17 +1149,9 @@ function lowestPoint(paw: Float32Array, at: Vector3, hand: Quaternion): number {
 }
 
 /**
- * Writes one arm and its fingers. An arm with no instrument hangs, also while the player plays.
- *
- * @param rig The points of the player.
- * @param which The hand: `L` for the left hand and `R` for the right hand.
- * @param state The motion of the hands at the song time of the note layer.
- * @param chest The posed frame of the chest.
- * @param weight The eased weight of the playing pose.
- * @param rotations The rotations of the pose to write.
- * @returns The turn of the paw in the plane of its palm (`pawTurnL`, `pawTurnR` of `AnimalPose`):
- *   0 for a paw that a hold with `keepPaw` keeps on the hand of the player, the mixed turn of the
- *   left paw or of a kept paw at a switch, or `null` for the turn of the body.
+ * Writes one arm and its fingers. Returns the turn of the paw in the plane of its palm
+ * (`pawTurnL`, `pawTurnR` of `AnimalPose`): 0 for a paw kept by `keepPaw`, the mixed turn at a
+ * switch, or `null` for the turn of the body.
  */
 function poseHand(
   rig: PercussionRig,
@@ -1443,14 +1167,13 @@ function poseHand(
   const hand = left ? state.left : state.right;
   // With no beater in the right paw, the fingers strike the held tambourine.
   const fingers = !left && rig.switch !== null && state.swap.held[2] === 0;
-  // The direction to which the elbow points while the player plays. The right elbow points
-  // further out at the held tambourine, so that the forearm stays out of the belly.
+  // The right elbow points further out at the held tambourine, so that the forearm stays out of
+  // the belly.
   const pole = left ? rig.hold.poleL : fingers ? TAMBOURINE_HOLD.poleR : rig.hold.poleR;
   const { arm } = side;
   poseShoulder(arm, chest, rig.chestBind, NO_TURN, shoulder);
   hangingWrist(hang, shoulder, hanging);
   hangingHand(hang, shoulder, restHand);
-  // A hold with a set position holds the sticks across the body at rest.
   if (side.kind === 'mallet' && rig.hold.set) {
     setHand(
       side,
@@ -1463,8 +1186,6 @@ function poseHand(
       restHand,
     );
   }
-  // A paw goes to its place at a damp of its hand (`PalmDamp`, `EdgeDamp`) while the player
-  // plays. The free paw else rests on the instrument while the player plays, or hangs.
   const index = left ? 0 : 1;
   const damped = rig.dampHands[index];
   // The muffle of the timpani does not follow the lift and the lowering: the paws of the ready
@@ -1482,11 +1203,9 @@ function poseHand(
   if (side.kind === 'mallet' && side.across && !fingers) {
     const rest = rig.hold.sizes.rest;
     let share = MathUtils.clamp(rest > 0 ? hand.height / rest : 0, 0, side.across.peak);
-    // A ready hold lowers the heads toward their targets in the rest pose (`restPitch`).
     if (rig.hold.ready) {
       share *= rig.hold.restPitch + (1 - rig.hold.restPitch) * weight;
     }
-    // At a damp, the grip goes to its place, and the wrist lifts the head of the mallet.
     homeShift.set(0, 0, 0);
     // The paw keeps the roll of the mallet of its target on the steady arm, also at a muffle of
     // the timpani. The roll of the posed forearm turned a paw 22° in 1/30 s on the way to the
@@ -1495,14 +1214,12 @@ function poseHand(
     if (damped?.kind === 'grip' && muffle > 0) {
       grip.fromArray(damped.grip);
       if (damped.keep) {
-        // The paw moves to the grip and keeps the direction of the mallet at its target.
         along.copy(head).sub(offset.fromArray(side.home)).normalize();
         homeShift.copy(grip).addScaledVector(along, side.length).sub(head).multiplyScalar(muffle);
         head.add(homeShift);
       } else {
         along.copy(grip).sub(offset.fromArray(side.home)).normalize();
         dampHead.copy(grip).addScaledVector(along, side.length);
-        // The roll goes to the roll of the place of the damp, the shorter way around the shaft.
         if (held !== null) {
           const change = steadyRoll(rig, side, dampHead, pole) - held;
           held += Math.atan2(Math.sin(change), Math.cos(change)) * muffle;
@@ -1527,7 +1244,6 @@ function poseHand(
   } else if (side.kind === 'plate') {
     plateHand(rig, side, hand, state.damp, state.ring);
   } else if (side.kind === 'hold' && rig.switch && state.swap.held[0] === 1) {
-    // The left paw holds the tambourine, and turns the forearm to and fro in a shake roll.
     wrist.fromArray(rig.switch.tambourine.wrist);
     turn.fromArray(rig.switch.tambourine.hand);
     if (state.small.roll === 1) {
@@ -1543,7 +1259,6 @@ function poseHand(
     wrist.fromArray(side.wrist);
     turn.fromArray(side.hand);
   } else if (side.kind === 'free' && side.steady) {
-    // The free paw goes from its rest on the hoop to the far head at a damp.
     wrist.fromArray(side.steady.wrist);
     turn.fromArray(side.steady.hand);
     if (damped?.kind === 'palm' && muffle > 0) {
@@ -1567,8 +1282,6 @@ function poseHand(
   // A hold with keepPaw keeps each paw that holds a piece on the hand of the player, so that the
   // piece stays where the bind pose holds it in the closed paw.
   const keep = rig.hold.keepPaw && side.kind !== 'free' && side.kind !== 'plate';
-  // At a switch, the paws go to the trap table: the left paw from the place of the instrument that
-  // it puts down to the place of the instrument that it takes, and the right paw to the beater.
   const swap = state.swap;
   let pawTurn: number | null = keep ? 0 : null;
   if (rig.switch && swap.table > 0) {
@@ -1577,8 +1290,6 @@ function poseHand(
     playPole.fromArray(mixPole(hang.pole, pole, 1)).applyQuaternion(chest.rotation);
     tablePole.fromArray(mixPole(hang.pole, pole, 0)).applyQuaternion(chest.rotation);
     nowPole.fromArray(mixPole(hang.pole, pole, 1 - swap.table)).applyQuaternion(chest.rotation);
-    // The left paw goes from the piece that it puts down to the piece that it takes. The right
-    // wrist goes on an arc in front of the belly (`TAMBOURINE_HOLD.beaterArc`).
     const from = !left ? s.tableBeater : swap.toTambourine ? s.tableTriangle : s.tableTambourine;
     const to = !left ? s.tableBeater : swap.toTambourine ? s.tableTambourine : s.tableTriangle;
     const palm = tablePaw(
@@ -1600,7 +1311,6 @@ function poseHand(
   armTask.shoulder = shoulder;
   armTask.wrist = wrist.lerpVectors(hanging, wrist, play);
   armTask.hand = mixRotation(restHand, turn, play, turn);
-  // The elbow of the hanging arm points back and out, also at the trap table.
   armTask.pole = mixPole(hang.pole, pole, rig.switch ? play * (1 - state.swap.table) : play);
   writeArm(armTask, chest.rotation, rotations);
   // A paw with a mallet holds it also at rest and in the lift. The free paw keeps its fingers
@@ -1631,26 +1341,11 @@ const twistAxis = new Vector3();
 
 /**
  * Writes the wrist and the hand of a paw at a switch (design 5.3) into the module values `wrist`
- * and `turn`, which hold the play place. The paw goes from the play place to the place of the
- * piece that it puts down, then to the place of the piece that it takes, and back to the play
- * place. The turn of the paw mixes in the frame of the body forearm ({@link mixPawKeys}), as the
- * arm gate measures it, so that the twist of the paw changes on a straight line between its places
- * and the twist bones do not turn over. The turn in the plane of the palm mixes too. The left
- * body paw takes it from the pose (`pawTurnL` of `AnimalPose`), so it takes exactly the mixed
- * turn. The elbow points to the module values `playPole` at the play place, `tablePole` at the
- * table, and `nowPole` at this time.
- *
- * @param bind The bind of the body paw of the arm.
- * @param arm The arm.
- * @param joint The posed shoulder joint.
- * @param from The place of the piece that the paw puts down.
- * @param to The place of the piece that the paw takes.
- * @param across The share of the move from `from` to `to` (`SwitchState.across`).
- * @param table The weight of the table (`SwitchState.table`).
- * @param arc The move of the wrist forward in the middle of the move to the table, in meters.
- * @param keep True: the paw at the play place keeps the turn of the hand of the player
- *   (`PercussionHold.keepPaw`).
- * @returns The turn of the paw in the plane of its palm, in radians.
+ * and `turn`, which enter with the play place, using `playPole`, `tablePole`, and `nowPole`. The
+ * turn of the paw mixes in the frame of the body forearm ({@link mixPawKeys}), as the arm gate
+ * measures it, so that the twist of the paw changes on a straight line between its places and the
+ * twist bones do not turn over. `arc` is in meters. Returns the turn in the plane of the palm, in
+ * radians.
  */
 function tablePaw(
   bind: PawBind,
@@ -1685,14 +1380,7 @@ function tablePaw(
   return keyNow.palm;
 }
 
-/**
- * Solves the joints of an arm into the module value `joints`.
- *
- * @param arm The arm.
- * @param joint The posed shoulder joint.
- * @param at The wrist.
- * @param pole The direction to which the elbow points, in the model axes.
- */
+/** Solves the joints of an arm into the module value `joints`. `pole` is in the model axes. */
 function armJoints(arm: ArmRig, joint: Vector3, at: Vector3, pole: Vector3): void {
   const upper = arm.bind.upperLength;
   const lower = arm.bind.lowerLength;
@@ -1700,17 +1388,8 @@ function armJoints(arm: ArmRig, joint: Vector3, at: Vector3, pole: Vector3): voi
 }
 
 /**
- * Finds the turn of a body paw on its forearm for a wrist and a hand of the player.
- *
- * @param bind The bind of the body paw of the arm.
- * @param arm The arm.
- * @param joint The posed shoulder joint.
- * @param at The wrist. A wrist out of reach comes in ({@link limitReach}).
- * @param pole The direction to which the elbow points, in the model axes.
- * @param hand The world rotation of the hand of the player.
- * @param out The key to write.
- * @param keep True: the body paw keeps the turn of the hand, with no turn in the plane of its
- *   palm (`PercussionHold.keepPaw`).
+ * Finds the turn of a body paw on its forearm (`out`). `pole` is in the model axes, and `hand` is
+ * the world rotation of the hand of the player.
  */
 function pawKey(
   bind: PawBind,
@@ -1734,14 +1413,8 @@ function pawKey(
 
 /**
  * Mixes two turns of the body paw: the twist around the bind forearm goes on a straight line
- * from its first angle to its second angle, between -π and π, and the bend of the wrist mixes on
- * its own. The twist of the mix around the bind forearm is then exactly the mixed angle, because a
- * mix of two bends has no twist.
- *
- * @param a The turn at the share 0.
- * @param b The turn at the share 1.
- * @param share The share of `b`, from 0 to 1.
- * @param out The key to write. It must not be `a` or `b`.
+ * between -π and π, and the bend of the wrist mixes on its own, because a mix of two bends has no
+ * twist. `share` is the weight of `b`, from 0 to 1, and `out` must not be `a` or `b`.
  */
 function mixPawKeys(a: PawKey, b: PawKey, share: number, out: PawKey): void {
   const twistA = twistAngle(a.paw, twistAxis);
@@ -1755,12 +1428,9 @@ function mixPawKeys(a: PawKey, b: PawKey, share: number, out: PawKey): void {
 }
 
 /**
- * Gives the curl of the right fingers on the held tambourine by the loudness
+ * Gives the curl of the right fingers on the held tambourine, in radians
  * (`TAMBOURINE_HOLD.curls`): open fingertips for a soft note, bunched fingers for a middle note,
  * and a loose fist for a loud note.
- *
- * @param small The state of the small percussion player.
- * @returns The curl, in radians.
  */
 function fingerCurl(small: SmallState): number {
   const t = TAMBOURINE_HOLD;
@@ -1771,15 +1441,8 @@ function fingerCurl(small: SmallState): number {
 }
 
 /**
- * Writes the wrist and the world rotation of the right paw that strikes the held tambourine
- * (design 5.3). The palm faces the head, and the fingers point away from the right shoulder. The tip
- * of the middle claw goes to the height of the strike state over its spot. In a thumb roll, the tip
- * moves along the rim on the side of the right paw, on the head. In a shake roll, it rests over the
- * spot of a soft note. The function writes the module vectors `wrist` and `turn`.
- *
- * @param rig The points of the player, with the held tambourine.
- * @param hand The strike state of the right paw.
- * @param small The state of the small percussion player.
+ * Writes the module values `wrist` and `turn` for the right paw that strikes the held tambourine
+ * (design 5.3).
  */
 function fingerHand(rig: PercussionRig, hand: StrikeState, small: SmallState): void {
   const s = rig.switch;
@@ -1799,8 +1462,6 @@ function fingerHand(rig: PercussionRig, hand: StrikeState, small: SmallState): v
       .add(top.fromArray(s.head.point));
     height = 0;
   } else if (small.roll === 1 || !small.onHead) {
-    // In a shake roll and before the first strike on the head, the paw rests over the spot of a
-    // soft note.
     head.fromArray(s.toRight).multiplyScalar(t.rimSpot).add(top.fromArray(s.head.point));
     height = rig.hold.sizes.rest;
   } else {
@@ -1813,18 +1474,8 @@ function fingerHand(rig: PercussionRig, hand: StrikeState, small: SmallState): v
 }
 
 /**
- * Writes the arms and the fingers of a percussion player (design 5.3, 4.7). Each mallet head goes
- * to the place of its strike state, and the two-bone IK places each arm. The rims of the hand
- * cymbals meet at the crash point at the note start ({@link plateHand}). In the rest pose, the
- * arms hang a little out to the sides, clear of the body (design 5.2).
- *
- * @param rig The points of the player.
- * @param frames The posed frames of the root and of the chest.
- * @param state The motion of the hands at the song time of the note layer.
- * @param weight The eased weight of the playing pose: 0 is the rest pose (5.2, 5.5).
- * @param rotations The rotations of the pose to write.
- * @param turns Gets the turn of each paw in the plane of its palm (`pawTurnL`, `pawTurnR` of
- *   `AnimalPose`), or `null` for the turn of the body.
+ * Writes the arms and the fingers of a percussion player (design 5.3, 4.7). `weight` is the eased
+ * weight of the playing pose, with 0 as the rest pose (design 5.2, 5.5).
  */
 export function posePercussion(
   rig: PercussionRig,
@@ -1838,10 +1489,11 @@ export function posePercussion(
   turns.pawTurnR = poseHand(rig, 'R', state, frames.chest, weight, rotations);
 }
 
-/** The turns of the paws in the planes of their palms that a percussion pose writes. */
+/**
+ * The turns of the paws in the planes of their palms (`AnimalPose`), or `null` for the turn of the
+ * body.
+ */
 interface PawTurns {
-  /** The turn of the left paw, or `null` for the turn of the body. */
   pawTurnL: number | null;
-  /** The turn of the right paw, or `null` for the turn of the body. */
   pawTurnR: number | null;
 }
